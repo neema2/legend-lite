@@ -269,11 +269,10 @@ public class LegendHttpServer {
      * 2026-11-17 ~23:31: 404), {@code request} for any other request it refuses -- a malformed request (a path it does
      * not serve, a body or a parameter it cannot read, a search with no term) at 400 whatever the store's status, the
      * kind read from the store's own, never from the status (PR #118 fix round, 2026-11-18): lite's own route. The edge's adapter at legend-engine's path wraps the store in legend-engine's shape
-     * ({@link #storeRoutes(String, SavedQueries, SavedCubes, java.util.function.Function)}).
+     * from the same typed answers ({@link #storeAnswer}).
      */
     public static Routes storeRoutes(String prefix, @com.legend.base.Nullable SavedQueries queryStore,
             @com.legend.base.Nullable SavedCubes cubeStore) {
-        Routes store = storeRoutes(prefix, queryStore, cubeStore, SavedQueries.LITES_WORDS);
         return new Routes() {
             @Override
             public String prefix() {
@@ -288,16 +287,16 @@ public class LegendHttpServer {
             @Override
             public LiteV1Api.Answer answer(String method, String path, @com.legend.base.Nullable String rawQuery,
                     String body) throws IOException {
-                LiteV1Api.Answer a = store.answer(method, path, rawQuery, body);
-                if (a.status() < 400) {
-                    return a;
+                SavedQueries.Answer a = storeAnswer(prefix, queryStore, cubeStore, method, path, rawQuery, body);
+                SavedQueries.Refusal refusal = a.refusal();
+                if (refusal == null) {
+                    return new LiteV1Api.Answer(a.status(), a.json());
                 }
-                // the store's refusal, its words its own message, its kind the store's own (SavedQueries.refused writes
-                // it as data): lite's shape, the store's status
-                com.legend.json.Json.Obj said = com.legend.json.Json.parse(a.json()) instanceof com.legend.json.Json.Obj o
-                        ? o : new com.legend.json.Json.Obj(new java.util.LinkedHashMap<>());
-                String message = said.fields().get("message") instanceof com.legend.json.Json.Str m ? m.value() : a.json();
-                String storeKind = said.fields().get("kind") instanceof com.legend.json.Json.Str k ? k.value() : "";
+                // the store's refusal, its words its own message, its kind the store's own (read from the typed
+                // refusal since the one-edition program's L7, C39, 2026-12-03: until then from the JSON the store
+                // wrote): lite's shape, the store's status
+                String message = String.valueOf(refusal.getMessage());
+                String storeKind = refusal.kind() == null ? "" : refusal.kind().name().toLowerCase(java.util.Locale.ROOT);
                 // a record missing first, whatever the store's status (a batch's is upstream's 500), answered with its
                 // kind's 404; any other refusal its store's status
                 if (MISSING.contains(storeKind)) {
@@ -314,33 +313,18 @@ public class LegendHttpServer {
         };
     }
 
-    /** {@link #storeRoutes(String, SavedQueries, SavedCubes)}, a refusal worded by {@code words}: the edge's mount at
-     *  legend-engine's path speaks legend-engine's words (D1.8, W8 of docs/records/d-plan-2026-11-16.md). */
-    public static Routes storeRoutes(String prefix, @com.legend.base.Nullable SavedQueries queryStore,
-            @com.legend.base.Nullable SavedCubes cubeStore,
-            java.util.function.Function<SavedQueries.Refusal, String> words) {
-        return new Routes() {
-            @Override
-            public String prefix() {
-                return prefix;
-            }
-
-            @Override
-            public boolean rawPath() {
-                return true;
-            }
-
-            @Override
-            public LiteV1Api.Answer answer(String method, String path, @com.legend.base.Nullable String rawQuery,
-                    String body) {
-                String rest = path.substring(prefix.length());
-                SavedQueries.Answer a = rest.equals("/dataCube") || rest.startsWith("/dataCube/")
-                        ? SavedCubes.answer(cubeStore, method, rest.substring("/dataCube".length()), rawQuery, body,
-                                SavedQueries.ANONYMOUS, words)
-                        : SavedQueries.answer(queryStore, method, rest, rawQuery, body, SavedQueries.ANONYMOUS, words);
-                return new LiteV1Api.Answer(a.status(), a.json());
-            }
-        };
+    /** A store request under {@code prefix} answered by the stores' own operations ({@code /dataCube...} the pages,
+     *  anything else the queries) for the anonymous user: their typed answer, which each mount presents -- lite's route
+     *  in lite's one error shape ({@link #storeRoutes}), the edge's at legend-engine's path in legend-engine's shape and
+     *  words (D1.8; the one-edition program's L7, C39, 2026-12-03: until then the mount handed the store its words). */
+    public static SavedQueries.Answer storeAnswer(String prefix, @com.legend.base.Nullable SavedQueries queryStore,
+            @com.legend.base.Nullable SavedCubes cubeStore, String method, String path,
+            @com.legend.base.Nullable String rawQuery, String body) {
+        String rest = path.substring(prefix.length());
+        return rest.equals("/dataCube") || rest.startsWith("/dataCube/")
+                ? SavedCubes.answer(cubeStore, method, rest.substring("/dataCube".length()), rawQuery, body,
+                        SavedQueries.ANONYMOUS)
+                : SavedQueries.answer(queryStore, method, rest, rawQuery, body, SavedQueries.ANONYMOUS);
     }
 
     /** A mounted module's route ({@link Routes}): the CORS preflight answered, the body read RAW, the module's answer

@@ -56,12 +56,11 @@ class EditionReadsLedgerTest {
             // a door handing its code's edition or a reader after the type-checker still to move
             "com.legend.compiler.spec.edition.Edition",
             "com.legend.compiler.spec.edition.EditionRules",
-            "com.legend.platform.Feature",
+            "com.legend.platform.Feature");
             // widened to every mechanism of the code census (the one-edition program's L1, 2026-12-02,
             // docs/records/edition-homework/one-edition-code-census-2026-12-02.md): the rules the edition's table names
-            // (C18: deleted 2026-12-02, L4) and the product writers' cell texts (C34); the style's kinds were counted
-            // already
-            "com.legend.result.CellText$Forms");
+            // (C18: deleted 2026-12-02, L4) and the product writers' cell texts (C34: CellText$Forms, deleted
+            // 2026-12-03, L7); the style's kinds were counted already
 
     /** Members that hand out a carrier's value from a class that is no carrier itself: the spec compiler's edition
      *  (the one-edition program's E-2, 2026-12-01; the independent review's should-fix of that day: a read of it after
@@ -76,7 +75,8 @@ class EditionReadsLedgerTest {
             "com.legend.sql.dialect.SqlDialect.raw",
             // (TypedNativeCall.outsideStore and stampedOutsideStore, C19: deleted 2026-12-02, L4)
             "com.legend.result.ResultSink.execution", "com.legend.result.ResultSink.planned",
-            "com.legend.result.ResultSink.needsAPlan",
+            // (com.legend.result.ResultSink.needsAPlan, C35: deleted 2026-12-03, L7 -- no test body's run makes
+            // legend-engine's answer, SystemArchitectureTest.noTestBodyRunMakesLegendEnginesAnswer)
             // (com.legend.parser.EngineQuirks.RELATIONAL_ARITH_MISASSOCIATION, census C44, a constant always true and
             // inlined where it was read: deleted 2026-12-02, the one-edition program's L2)
             "com.legend.exec.ProgramRunner$ProgramSink.seeded", "com.legend.exec.ProgramRunner$ProgramSink.effectRan",
@@ -130,10 +130,14 @@ class EditionReadsLedgerTest {
      *  edition's, item 8 of the plan's section 2). L5 (2026-12-03, the one-edition program, census C16b; a shrink): gone,
      *  Placement's programsRunInTheStore (1) and the door's PCT edition (PureText -> EngineEdition.PCT, 1): legend-engine's
      *  PCT door writes each case under {@code ->from(runtime)} as upstream's adapter sends it, and every program is
-     *  placed by its shape. */
+     *  placed by its shape. L7 (2026-12-03, the one-edition program, census C38 and C35; a shrink of one site, one read
+     *  moved): the compiler names lite's edition three times, not four (the overload that took a caller's words of a
+     *  compile error is deleted, a door words the errors it is handed), and lite's model check names it at its door
+     *  (server.LiteV1Planning, 1: a door names the edition it admits code in); gone, the writers' question whether
+     *  they need a plan (ResultSink.needsAPlan, read by exec's program runner and the edge's witness, 2). */
     private static final Map<String, Integer> CORE_READS = Map.ofEntries(
             // the doors at the core's front: the compiler's entries and the typed query
-            Map.entry("Compiler -> compiler.spec.edition.Edition.LITE", 4),
+            Map.entry("Compiler -> compiler.spec.edition.Edition.LITE", 3),
             Map.entry("Compiler -> database.PlanStyle.PRODUCT", 1),
             Map.entry("Compiler -> database.PlanStyle.dialect", 1),
             Map.entry("TypedQuery -> database.PlanStyle.PRODUCT", 3),
@@ -209,6 +213,9 @@ class EditionReadsLedgerTest {
             // (planner.ProductStatements -> planner.Edition.writtenFlagsRead, 2: deleted, every door reads the written flags (2026-12-03, the one-edition program's L4, census C16c and C25: the flags settled by the planner, OfTheDatabase; a down move))
             Map.entry("planner.SystemCatalog -> database.PlanStyle.dialect", 1),
             Map.entry("planner.SystemRoutes -> database.PlanStyle.dialect", 1),
+            // lite's model check names the edition it admits a model in, where the compiler named it for a caller's words
+            // until 2026-12-03 (the one-edition program's L7, census C38: a door words the errors it is handed)
+            Map.entry("server.LiteV1Planning -> compiler.spec.edition.Edition.LITE", 1),
             // the lowering
             // (lowering.FeatureRules -> platform.Feature.*, 4: the class deleted (2026-12-03, the one-edition program's L4, census C16c and C25: the flags settled by the planner, OfTheDatabase; a down move))
             // (lowering.Lowerer -> lowering.LoweringForms.existsJoin and .whereZones, 1 each: deleted 2026-12-02, the one-edition program's L2, census C12e/C12f: every door writes the EXISTS as lowered and appends its conjuncts (S367 amended by the user's word); a down move)
@@ -230,11 +237,9 @@ class EditionReadsLedgerTest {
             Map.entry("edge.EngineAnswers -> result.ResultSink.execution", 2),
             Map.entry("edge.EngineAnswers -> result.ResultSink.planned", 1),
             Map.entry("edge.PrintedRelations -> result.ResultSink.execution", 1),
-            Map.entry("edge.PrintedRelations -> result.ResultSink.needsAPlan", 1),
             Map.entry("edge.PrintedRelations -> result.ResultSink.planned", 1),
             Map.entry("exec.PlanRunner -> result.ResultSink.execution", 1),
             Map.entry("exec.ProgramRunner -> result.ResultSink.execution", 1),
-            Map.entry("exec.ProgramRunner -> result.ResultSink.needsAPlan", 1),
             Map.entry("exec.ProgramRunner -> result.ResultSink.planned", 1),
             Map.entry("result.Output -> result.ResultSink.execution", 1),
             Map.entry("result.Output -> result.ResultSink.planned", 1),

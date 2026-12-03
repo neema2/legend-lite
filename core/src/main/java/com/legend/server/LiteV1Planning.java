@@ -51,8 +51,8 @@ public final class LiteV1Planning {
     /** {@code model/check}: {@code {errors: [{kind, message, where?}]}}, every error the model has, empty when it
      *  compiles ({@code Compiler.compileErrors}: the first element error alone, else every body's). */
     public static String modelCheck(String model) {
-        List<Json.Node> errors = com.legend.Compiler.compileErrors(model, e -> LiteV1Api.refusal(e).json()).stream()
-                .map(Json::parse).toList();
+        List<Json.Node> errors = com.legend.Compiler.compileFailures(model, com.legend.compiler.spec.edition.Edition.LITE)
+                .stream().map(e -> Json.parse(LiteV1Api.refusal(e).json())).toList();
         return Json.toCompact(Map.of("errors", errors));
     }
 
@@ -286,7 +286,7 @@ public final class LiteV1Planning {
                     throw new IllegalStateException("the run told its columns before its answer's shape");
                 }
                 return told;
-            }, com.legend.result.CellText.PRODUCT);
+            });
         }
 
         @Override

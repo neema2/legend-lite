@@ -56,7 +56,7 @@ class EditionRowsTest {
     void theCompileCheckIsTheEditions() {
         assertTrue(Compiler.compileErrors(MODEL).stream().anyMatch(m -> m.contains("compares Integer with Float")),
                 Compiler.compileErrors(MODEL).toString());
-        assertEquals(List.of(), Compiler.compileErrors(MODEL, e -> String.valueOf(e.getMessage()), Edition.ENGINE));
+        assertEquals(List.of(), Compiler.compileFailures(MODEL, Edition.ENGINE));
     }
 
     @Test

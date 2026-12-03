@@ -34,7 +34,7 @@ public interface EdgeHearing {
     // A4 of the compatibility program, stage A ratified by the user 2026-11-19)
 
     // (raisedWords, legend-pure's words of a planned site looked up in the plan's records (K10b): deleted 2026-11-20
-    // with stage B's B1 -- the edge's words of a raise read its site's record, HostForms#caught)
+    // with stage B's B1 -- the edge's words of a raise read its site's record, EdgeHearing#caught)
 
     // (json, how the run's host judge read a JSON text, census C1, 2026-11-17: deleted 2026-11-24, B3 step 2 of the
     // compatibility program -- the judge reads strict JSON on every route, and the two goldens json-simple read past are
@@ -71,9 +71,12 @@ public interface EdgeHearing {
     boolean printedBoolean(com.legend.testexecutionplan.Extension print,
             List<com.legend.executionplan.ExecutionPlan.Column> columns, List<List<Object>> rows);
 
-    /** The host judge's behaviours (census C1's step 2c, 2026-11-17): the product's {@link LiteHostForms#STRICT},
-     *  compiled legend-pure's at the edge. */
-    HostForms hostForms();
+    /** The message an assertError matches a caught {@code error} by (K10 of the edge audit, the orchestrator's ruling
+     *  (A) of 2026-11-17): lite's runs, the error's own message; the edge's, legend-pure's words of it (a raise of a
+     *  planned site worded from its record after the run, stage B's B1, 2026-11-20). An error's words, never an
+     *  assert's failure: those are one catalog's on every route. The hearing's own since the one-edition program's L7,
+     *  C29b, 2026-12-03: until then asked of a hook type of its own, {@code HostForms}, which held only this. */
+    String caught(RuntimeException error);
 
     /** A step of the body that writes is about to run. */
     void writing();

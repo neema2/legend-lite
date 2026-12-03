@@ -23,17 +23,13 @@ import java.util.function.Function;
  */
 public final class NoEdgeRun implements EdgeRun {
 
-    /** Lite's runs: no appeal is heard, lite's host forms. */
-    public static final NoEdgeRun NONE = new NoEdgeRun(LiteHostForms.STRICT);
+    /** Lite's runs: no appeal is heard, a caught error in lite's words. */
+    public static final NoEdgeRun NONE = new NoEdgeRun();
 
     private static final String WHY = "needs the compatibility edge's run (com.legend.edge): lite's own rules hear no"
             + " appeal and judge no engine text";
 
-    /** The host forms the run's asserts are judged by. */
-    private final HostForms forms;
-
-    private NoEdgeRun(HostForms forms) {
-        this.forms = java.util.Objects.requireNonNull(forms, "the run's host forms");
+    private NoEdgeRun() {
     }
 
     // (with(HostForms), a run that heard no appeal with another run's host forms -- a legend-engine project's own tests,
@@ -45,11 +41,11 @@ public final class NoEdgeRun implements EdgeRun {
         if (!plan.extensionsByVerdict().isEmpty()) {
             throw new NotImplementedException("a test plan naming the compatibility edge's appeals " + WHY);
         }
-        return new Hearing(callers, forms);
+        return new Hearing(callers);
     }
 
     /** A run that hears no appeal: the caller's listener as it is. */
-    private record Hearing(@Nullable AssertListener listener, HostForms forms) implements EdgeHearing {
+    private record Hearing(@Nullable AssertListener listener) implements EdgeHearing {
 
         @Override
         public TypedSide judged(HostJudgment.EdgeJudged j, List<TypedSide> sides, boolean messaged) {
@@ -81,9 +77,9 @@ public final class NoEdgeRun implements EdgeRun {
         }
 
         @Override
-        public HostForms hostForms() {
-            // the run's: lite's own runs a Float compared exactly (S15), a caught error in lite's words
-            return forms;
+        public String caught(RuntimeException error) {
+            // lite's words of a caught error: its own message (K10)
+            return String.valueOf(error.getMessage());
         }
 
         @Override

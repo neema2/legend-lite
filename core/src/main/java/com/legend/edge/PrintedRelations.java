@@ -144,11 +144,6 @@ public final class PrintedRelations {
         }
 
         @Override
-        public boolean needsAPlan() {
-            return printer.needsAPlan();
-        }
-
-        @Override
         public void columns(List<com.legend.executionplan.ExecutionPlan.Column> columns) throws java.io.IOException {
             printer.columns(columns);
         }

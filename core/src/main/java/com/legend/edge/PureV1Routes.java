@@ -191,7 +191,7 @@ public final class PureV1Routes {
     public static Answer compile(String body) {
         List<String> errors = new ArrayList<>();
         Answer a = answer(400, "COMPILATION", () -> {
-            errors.addAll(ModelInput.of(request(body)).compileErrors(PureMessages::compile));
+            ModelInput.of(request(body)).compileFailures().forEach(e -> errors.add(PureMessages.compile(e)));
             return "{\"message\":\"OK\",\"defects\":[]}";
         });
         // a body's message names its element ("in function '...'")

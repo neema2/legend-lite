@@ -130,12 +130,12 @@ class HookLambdasTest {
             // 59719a0153's train, train 11; HookRulingTest pins the kind; measured 2026-11-18)
             // (ProductDatabaseSettings: no hook kind since the one-edition proof's P8, 2026-12-02 -- a database's settings
             // are its connection's data, DatabaseSettingsForm no two-form kind; a shrink)
-            // the run's forms' product forms (J36 of the edge audit, 2026-11-18, RUN_FORMS): a cell's, S312's dates and a
-            // structure's JSON (CellText.PRODUCT); lite's host forms, a Float exact and a caught error's own words (its S127
-            // number-kind rule went to the judge itself 2026-11-24, B3 step 1a); lite's
-            // rendered-text rule, two strings that differ never held
-            Map.entry("com.legend.result.CellText$1", Set.of("com.legend.result.CellText$Forms")),
-            Map.entry("com.legend.testexec.LiteHostForms", Set.of("com.legend.testexec.HostForms")),
+            // (the run's forms' product forms, J36 of the edge audit, 2026-11-18: a cell's, CellText.PRODUCT, gone
+            // 2026-12-03 with its kind, the one-edition program's L7, census C34 -- the product's writers write one text
+            // a type, legend-pure's words a receiver at the edge; lite's host forms and its rendered-text rule went
+            // before, below; a shrink)
+            // (com.legend.testexec.LiteHostForms, lite's host forms: no form since 2026-12-03, the one-edition program's
+            // L7, census C29b -- the hook type HostForms deleted, a caught error's words the hearing's; a shrink)
             // (LiteRenderedTexts, lite's rendered-text rule: deleted with its kind 2026-11-24, B3 step 2b -- the two texts
             // are the verdict on every route, a printed side read and printed before the body, compat.UpstreamPrints)
             // (D's train 4's three product forms -- a rendered golden's null word, a date literal's message text, the
@@ -258,20 +258,17 @@ class HookLambdasTest {
         return out;
     }
 
-    /** The forms a run's hearing or a writer is handed, the edge's beside the product's, which are none of the ruled
-     *  hooks, facet kinds or two-form kinds (J36 of the edge audit, 2026-11-18: "unpinned hooks"): a cell's forms, the
-     *  host judge's behaviours and the rendered-text rule. Each is a hook type here, so its product implementers are
-     *  pinned in {@link #CLASS_HOOKS} and a product lambda of one would be {@link #LAMBDA_HOOKS}'s. */
-    static final List<Class<?>> RUN_FORMS = List.of(com.legend.result.CellText.Forms.class,
-            com.legend.testexec.HostForms.class);   // (RenderedTexts: deleted 2026-11-24, B3 step 2b)
+    // (The run's forms, J36 of the edge audit, 2026-11-18, "unpinned hooks": the forms a run's hearing or a writer was
+    // handed, the edge's beside the product's. All three are gone, so the list went with them: RenderedTexts, deleted
+    // 2026-11-24, B3 step 2b; HostForms, the host judge's behaviours, deleted 2026-12-03, the one-edition program's L7,
+    // census C29b; CellText.Forms, a cell's forms, deleted the same day, census C34.)
 
-    /** The hook types: the ruled hooks, the facet kinds, the two-form kinds, the run's forms, the plan style. */
+    /** The hook types: the ruled hooks, the facet kinds, the two-form kinds, the plan style. */
     static Set<String> hookTypes() {
         Set<String> out = new TreeSet<>();
         HookRulingTest.RULED.keySet().forEach(c -> out.add(c.getName()));
         SystemArchitectureTest.FACET_KINDS.forEach(c -> out.add(c.getName()));
         com.legend.edge.PlanStyleFacets.TWO_FORMS.forEach(c -> out.add(c.getName()));
-        RUN_FORMS.forEach(c -> out.add(c.getName()));
         out.add(PlanStyle.class.getName());
         return out;
     }
@@ -463,7 +460,7 @@ class HookLambdasTest {
     @Test
     void theGuardBites() {
         JavaClasses classes = new ClassFileImporter().importClasses(PlantedHookLambda.class, PlantedSubTexts.class,
-                PlantedTwoForm.class, PlantedFactory.class, PlantedRunForm.class);
+                PlantedTwoForm.class, PlantedFactory.class);
         Map<String, ConstantPools.Pool> pools = new TreeMap<>();
         for (Class<?> c : List.of(PlantedHookLambda.class, PlantedHookLambda.Twice.class)) {
             pools.put(c.getName(), ConstantPools.pool(ConstantPools.bytesOf(c)));
@@ -474,9 +471,8 @@ class HookLambdasTest {
                         + " ask(int)'s, the nested Twice's), a sub-interface's too; a Supplier, a Function, a BiFunction"
                         + " or a Runnable of other types is no hook");
         assertEquals(Map.of(PlantedSubTexts.class.getName(), Set.of("com.legend.lowering.DateTimeTexts"),
-                PlantedTwoForm.class.getName(), Set.of("com.legend.lowering.ListTexts"),
-                PlantedRunForm.class.getName(), Set.of("com.legend.testexec.HostForms")), classHooks(classes,
-                hookTypes()), "a class implementing a two-form kind, a sub-interface of one and a run's form are read");
+                PlantedTwoForm.class.getName(), Set.of("com.legend.lowering.ListTexts")), classHooks(classes,
+                hookTypes()), "a class implementing a two-form kind and a sub-interface of one are read");
         assertEquals(Set.of(PlantedFactory.class.getName() + "#proxy()", PlantedFactory.class.getName()
                 + "#metafactory()", PlantedFactory.class.getName() + "#byReference()"), directFactories(classes),
                 "a direct factory call or reference is read; a lambda is not one");
@@ -529,9 +525,7 @@ class HookLambdasTest {
     interface PlantedSubTexts extends com.legend.lowering.DateTimeTexts {
     }
 
-    /** Planted: a product form of a run's form (J36, 2026-11-18) -- the host judge's behaviours. */
-    abstract static class PlantedRunForm implements com.legend.testexec.HostForms {
-    }
+    // (PlantedRunForm, a product form of a run's form: gone 2026-12-03 with the last run's form, L7's C34)
 
     /** A planted class implementing a two-form kind. */
     abstract static class PlantedTwoForm implements com.legend.lowering.ListTexts {

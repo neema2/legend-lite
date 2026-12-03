@@ -3,18 +3,17 @@
 
 package com.legend.compat;
 
-import com.legend.edge.PureMessages;
-
 /**
- * THE EDGE'S FORM OF THE RUN HOOK'S {@link com.legend.testexec.HostForms} (census C1's step 2c, the orchestrator's ruling
- * of 2026-11-17: moved from {@code testexec.Equality}): what is left of compatibility's own host rules while B3 lands its
+ * THE EDGE'S FORM OF THE RUN HOOK'S HOST FORMS (census C1's step 2c, the orchestrator's ruling of 2026-11-17: moved from
+ * {@code testexec.Equality}): what is left of compatibility's own host rules while B3 lands its
  * one rulebook, lite's (E1 withdrawn 2026-11-20 ~21:00). Its crossing, date and Decimal rules went 2026-11-24 (B3
  * step 1a: they moved no test), and its Float tolerance for two values (S15) the same day (B3 step 1b: legend-engine
  * compares exactly, and the two tests it carried were a lite bug, fixed); the 2-ULP bound stays for S132's printed
- * texts until B3's lift (and for the referee's and EqualToJson's own comparisons); the caught error's words are
- * presentation.
+ * texts until B3's lift (and for the referee's and EqualToJson's own comparisons). The caught error's words went
+ * 2026-12-03 (the one-edition program's L7, C29b: the run's hearing words a caught error, {@code Appeals#caught} and
+ * {@code ProjectRun}'s, and the hook type {@code testexec.HostForms} is deleted).
  */
-public enum CompiledPureHostForms implements com.legend.testexec.HostForms {
+public enum CompiledPureHostForms {
     INSTANCE;
 
     /** The units in the last place two Floats may differ by and be equal: compiled legend-pure's 2 -- S132's printed
@@ -39,13 +38,5 @@ public enum CompiledPureHostForms implements com.legend.testexec.HostForms {
             }
         }
         return ok;
-    }
-
-    /** legend-pure's words of a caught error (K10 of the edge audit, 2026-11-18): a raise of a planned site worded
-     *  from its site's record, after the run (stage B's B1, 2026-11-20: {@link PureMessages#worded}); any other error
-     *  its own message -- the edge's one wording of an error, the pure/v1 routes' too. */
-    @Override
-    public String caught(RuntimeException error, com.legend.testexec.EdgeHearing hearing) {
-        return PureMessages.compile(error);
     }
 }

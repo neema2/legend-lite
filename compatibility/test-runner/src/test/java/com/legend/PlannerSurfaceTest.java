@@ -1049,19 +1049,13 @@ class PlannerSurfaceTest {
             Map.entry("Compiler#compileAllBodies(ModelContext)", List.of(MODEL)),
             Map.entry("Compiler#compileErrors(String)", List.of(MODEL_TEXT)),
             Map.entry("Compiler#compileErrors(Protocol.PureModelContextData)", List.of(MODEL)),
-            // each error worded by the caller (the edge's route: legend-engine's words of a compile error's kind; D1.6,
-            // W7 of docs/records/d-plan-2026-11-16.md, 2026-11-16)
-            Map.entry("Compiler#compileErrors(String, Function<Throwable, String>)", List.of(MODEL_TEXT, CALLBACK)),
-            // 2026-11-26 (the edition program's step 4): a model's compile check takes its door's comparison setting,
-            // the door's own object as TypedQuery#comparing's was (a callback: typed code in, typed code out), so a
-            // compatibility door's compile route does not refuse a comparison across types in a function's body. The
-            // protocol form's two-argument entry went with it: legend-engine's compile route was its one caller
-            // 2026-12-01 (the one-edition program's E-2): the door names the edition it admits the model in, an option
-            // the type-checker reads, no longer a comparison setting of its own (a callback)
-            Map.entry("Compiler#compileErrors(String, Function<Throwable, String>, Edition)",
-                    List.of(MODEL_TEXT, CALLBACK, OPTION)),
-            Map.entry("Compiler#compileErrors(Protocol.PureModelContextData, Function<Throwable, String>, Edition)",
-                    List.of(MODEL, CALLBACK, OPTION)),
+            // a model's errors themselves, in the edition a door admits it in: each door words them (the edge's route
+            // legend-engine's words of a compile error's kind, D1.6; lite's as its refusal record). 2026-12-03 (the
+            // one-edition program's L7, C38): the three entries that took the caller's words (a Function<Throwable,
+            // String>; D1.6, W7 of docs/records/d-plan-2026-11-16.md, 2026-11-16; an edition beside them since the
+            // edition program's step 4, 2026-11-26, and E-2, 2026-12-01) went; these two return the typed errors
+            Map.entry("Compiler#compileFailures(String, Edition)", List.of(MODEL_TEXT, OPTION)),
+            Map.entry("Compiler#compileFailures(Protocol.PureModelContextData, Edition)", List.of(MODEL, OPTION)),
             Map.entry("Compiler#query(ModelContext, String)", List.of(MODEL, LAMBDA)),
             Map.entry("Compiler#query(ModelContext, ValueSpecification)", List.of(MODEL, LAMBDA)),
             Map.entry("Compiler#queryResolved(ModelContext, ValueSpecification)", List.of(MODEL, LAMBDA)),

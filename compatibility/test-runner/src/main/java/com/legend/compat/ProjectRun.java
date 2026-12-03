@@ -8,7 +8,6 @@ import com.legend.error.NotImplementedException;
 import com.legend.exec.Sessions;
 import com.legend.executionplan.ExecutionPlan;
 import com.legend.testexec.EdgeHearing;
-import com.legend.testexec.HostForms;
 import com.legend.testexecutionplan.AssertListener;
 import com.legend.testexecutionplan.HostJudgment;
 import com.legend.testexecutionplan.TestPlan;
@@ -78,8 +77,9 @@ public enum ProjectRun implements com.legend.testexec.EdgeRun {
         }
 
         @Override
-        public HostForms hostForms() {
-            return CompiledPureHostForms.INSTANCE;
+        public String caught(RuntimeException error) {
+            // legend-pure's words of a caught error, the edge's one wording (Appeals#caught)
+            return com.legend.edge.PureMessages.compile(error);
         }
 
         @Override

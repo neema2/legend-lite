@@ -145,11 +145,13 @@ final class Appeals implements com.legend.testexec.EdgeHearing {
     // (join, the agreement judge's database half's second hearing of an appeal, A1 of 2026-11-08: deleted with the
     // database judge's appeal path, A4 of the compatibility program, stage A ratified by the user 2026-11-19)
 
-    /** Compiled legend-pure's host forms (census C1's step 2c, 2026-11-17): the Float's 2-ULP tolerance (S15/S132, until
-     *  B3 step 1b) and the caught error's words; its number-kind, date and Decimal rules went 2026-11-24 (B3 step 1a). */
+    /** legend-pure's words of a caught error (K10 of the edge audit, 2026-11-18): a raise of a planned site worded from
+     *  its site's record, after the run (stage B's B1, 2026-11-20); any other error its own message -- the edge's one
+     *  wording of an error, the pure/v1 routes' too ({@code PureMessages.compile}; the hearing's own since the
+     *  one-edition program's L7, C29b, 2026-12-03: until then asked of {@code CompiledPureHostForms}). */
     @Override
-    public com.legend.testexec.HostForms hostForms() {
-        return CompiledPureHostForms.INSTANCE;
+    public String caught(RuntimeException error) {
+        return com.legend.edge.PureMessages.compile(error);
     }
 
     /** A step of the body that writes is about to run ({@code PlanRunner.ProgramSink#writing}), told to the body's open

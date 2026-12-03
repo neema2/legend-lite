@@ -83,29 +83,30 @@ public final class StoreWords {
     /** The kinds legend-engine answers in its error envelope ({@code {"code":-1,"message",...,"status":"error"}}): a
      *  store not configured, a path it does not serve, an exception's 500; every other refusal is {@code {"message"}}
      *  alone. */
-    private static final java.util.Set<String> ENVELOPED = java.util.Set.of(
-            "store_not_configured", "no_such_route", "malformed", "field_unread", "unreadable");
+    private static final java.util.Set<SavedQueries.Refusal.Kind> ENVELOPED = java.util.EnumSet.of(
+            SavedQueries.Refusal.Kind.STORE_NOT_CONFIGURED, SavedQueries.Refusal.Kind.NO_SUCH_ROUTE,
+            SavedQueries.Refusal.Kind.MALFORMED, SavedQueries.Refusal.Kind.FIELD_UNREAD,
+            SavedQueries.Refusal.Kind.UNREADABLE);
 
-    /** The product store's answer ({@code {"kind", "message"}}, the message already worded by {@link #of}) in
-     *  legend-engine's shape, byte for byte: an enveloped kind's {@code {"code":-1,"message",...,"status":"error"}},
-     *  any other refusal's {@code {"message"}}; a success as it is. Every edge mount of the stores answers through it
-     *  (the server's, EdgeServer; the native library's, SavedQueriesHome). J9 of the edge audit, 2026-11-17: the
-     *  envelope moved here from the product's store. */
-    public static String engineShape(int status, String json) {
-        // the store's refusal read here, the edge's own reader of lite's answer (J40.SavedQueries, 2026-11-18: moved
-        // from the product's SavedQueries.reshaped, which only this read)
-        if (status < 400 || !(com.legend.json.Json.parse(json) instanceof com.legend.json.Json.Obj o)
-                || !(o.fields().get("kind") instanceof com.legend.json.Json.Str kind)
-                || !(o.fields().get("message") instanceof com.legend.json.Json.Str message)) {
-            return json;
+    /** The product store's answer in legend-engine's shape and words, byte for byte: a refusal ({@link
+     *  SavedQueries.Answer#refusal}, lite's typed record) worded by {@link #of} -- an enveloped kind's {@code
+     *  {"code":-1,"message",...,"status":"error"}}, any other refusal's {@code {"message"}}; a success as it is. Every
+     *  edge mount of the stores answers through it (the server's, EdgeServer; the native library's,
+     *  SavedQueriesHome). J9 of the edge audit, 2026-11-17: the envelope moved here from the product's store; the
+     *  one-edition program's L7, C39, 2026-12-03: the words with it, from the refusal itself (until then the store
+     *  took the edge's words and this re-read the JSON it wrote). */
+    public static String engineAnswer(SavedQueries.Answer answer) {
+        SavedQueries.Refusal r = answer.refusal();
+        if (r == null) {
+            return answer.json();
         }
         java.util.Map<String, Object> out = new java.util.LinkedHashMap<>();
-        if (ENVELOPED.contains(kind.value())) {
+        if (r.kind() != null && ENVELOPED.contains(r.kind())) {
             out.put("code", -1);
-            out.put("message", message.value());
+            out.put("message", of(r));
             out.put("status", "error");
         } else {
-            out.put("message", message.value());
+            out.put("message", of(r));
         }
         return com.legend.json.Json.toCompact(out);
     }

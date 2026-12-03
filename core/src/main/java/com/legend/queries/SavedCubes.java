@@ -72,16 +72,9 @@ public final class SavedCubes {
      */
     public static SavedQueries.Answer answer(@com.legend.base.Nullable SavedCubes store, String method, String rest,
             @com.legend.base.Nullable String rawQuery, String body, String user) {
-        return answer(store, method, rest, rawQuery, body, user, SavedQueries.LITES_WORDS);
-    }
-
-    /** {@link #answer(SavedCubes, String, String, String, String, String)}, a refusal worded by {@code words} (D1.8). */
-    public static SavedQueries.Answer answer(@com.legend.base.Nullable SavedCubes store, String method, String rest,
-            @com.legend.base.Nullable String rawQuery, String body, String user,
-            java.util.function.Function<SavedQueries.Refusal, String> words) {
         if (store == null) {
             return SavedQueries.refused(new SavedQueries.Refusal(SavedQueries.Refusal.Kind.STORE_NOT_CONFIGURED,
-                    java.util.List.of("page"), 500), words);
+                    java.util.List.of("page"), 500));
         }
         return SavedQueries.served(() -> {
             String[] parts = rest.isEmpty() ? new String[0] : rest.substring(1).split("/", -1);
@@ -93,16 +86,16 @@ public final class SavedCubes {
             }
             return switch (method + " " + parts.length) {
                 case "POST 0" -> ok(store.create(object(body), user));
-                case "POST 1" -> "search".equals(id) ? ok(store.search(object(body), user)) : notFound(rest, words);
+                case "POST 1" -> "search".equals(id) ? ok(store.search(object(body), user)) : notFound(rest);
                 case "GET 1" -> ok(store.get(id));
                 case "PUT 1" -> ok(store.update(id, object(body), user));
                 case "DELETE 1" -> {
                     store.delete(id, user);
                     yield new SavedQueries.Answer(204, "");
                 }
-                default -> notFound(rest, words);
+                default -> notFound(rest);
             };
-        }, words);
+        });
     }
 
     private static SavedQueries.Answer ok(Object json) {
@@ -110,9 +103,8 @@ public final class SavedCubes {
     }
 
     /** A path the page store does not serve, under the query store's {@code /dataCube} ({@link SavedQueries#notFound}). */
-    private static SavedQueries.Answer notFound(String rest,
-            java.util.function.Function<SavedQueries.Refusal, String> words) {
-        return SavedQueries.notFound("/dataCube" + rest, words);
+    private static SavedQueries.Answer notFound(String rest) {
+        return SavedQueries.notFound("/dataCube" + rest);
     }
 
     private static Json.Obj object(String body) {

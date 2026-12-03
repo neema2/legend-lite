@@ -971,17 +971,21 @@ public final class Compiler {
      * signature-broken walls under the plain FQN.
      */
     public static java.util.Map<String, String> compileAllBodies(ModelContext ctx) {
-        return compileAllBodies(ctx, e -> String.valueOf(e.getMessage()), com.legend.compiler.spec.edition.Edition.LITE);
+        java.util.Map<String, String> walls = new java.util.LinkedHashMap<>();
+        bodyFailures(ctx, com.legend.compiler.spec.edition.Edition.LITE)
+                .forEach((where, e) -> walls.put(where, String.valueOf(e.getMessage())));
+        return walls;
     }
 
-    /** {@link #compileAllBodies(ModelContext)}, each wall worded by {@code words} (a compile error's kind in the
-     *  product's sentence, or the edge's: D1.6, W7 of docs/records/d-plan-2026-11-16.md). */
-    private static java.util.Map<String, String> compileAllBodies(ModelContext ctx,
-            java.util.function.Function<Throwable, String> words, com.legend.compiler.spec.edition.Edition edition) {
+    /** {@link #compileAllBodies(ModelContext)}'s errors themselves, typed in {@code edition}: a door words them
+     *  (lite's error record is its typed output; the edge words upstream's sentence from it, tenet 3 of the six --
+     *  the one-edition program's L7, C38, 2026-12-03: until then a door handed the core its words). */
+    private static java.util.Map<String, RuntimeException> bodyFailures(ModelContext ctx,
+            com.legend.compiler.spec.edition.Edition edition) {
         // a compile check is the door's: each body typed in the edition the door admits it in (lite's refuses a
         // comparison across types in a body; a compatibility edition accepts it)
         SpecCompiler specs = new SpecCompiler(ctx, edition);
-        java.util.Map<String, String> walls = new java.util.LinkedHashMap<>();
+        java.util.Map<String, RuntimeException> walls = new java.util.LinkedHashMap<>();
         // the MODULE's own bodies: the boot layer's (the system metamodel's
         // functions, the prelude's lifted derived properties and constraints)
         // are compiled once per process and typed by the spec census
@@ -996,8 +1000,7 @@ public final class Compiler {
             try {
                 overloads = ctx.findFunction(fqn);
             } catch (RuntimeException e) {
-                // the caller's words (the P2 checkpoint audit's S7, 2026-11-16: the edge's are upstream's)
-                walls.put(fqn, words.apply(e));
+                walls.put(fqn, e);
                 continue;
             }
             for (com.legend.compiler.element.TypedFunction tf : overloads) {
@@ -1010,7 +1013,7 @@ public final class Compiler {
                 try {
                     specs.compile(tf);
                 } catch (RuntimeException e) {
-                    walls.put(tf.id().qualified(), words.apply(e));
+                    walls.put(tf.id().qualified(), e);
                 }
             }
         }
@@ -1027,47 +1030,47 @@ public final class Compiler {
      * listed as one of its errors.
      */
     public static java.util.List<String> compileErrors(String model) {
-        return compileErrorsOf(() -> compileModel(model), e -> String.valueOf(e.getMessage()), com.legend.compiler.spec.edition.Edition.LITE);
-    }
-
-    /** {@link #compileErrors(String)}, each error worded by {@code words}: the compatibility edge's route words a compile
-     *  error's kind as legend-engine does ({@code edge.PureMessages.compile}; D1.6, W7). */
-    public static java.util.List<String> compileErrors(String model, java.util.function.Function<Throwable, String> words) {
-        return compileErrorsOf(() -> compileModel(model), words, com.legend.compiler.spec.edition.Edition.LITE);
-    }
-
-    /** {@link #compileErrors(String, java.util.function.Function)} in the edition a door admits the model in: a
-     *  compatibility door's compile route checks a model as its audience does, so a comparison across types in a
-     *  function's body is no error there (the edition program's step 4, 2026-11-26; an edition, not a comparison
-     *  setting, since the one-edition program's E-2, 2026-12-01). */
-    public static java.util.List<String> compileErrors(String model, java.util.function.Function<Throwable, String> words,
-            com.legend.compiler.spec.edition.Edition edition) {
-        return compileErrorsOf(() -> compileModel(model), words, edition);
+        return messages(compileFailures(model, com.legend.compiler.spec.edition.Edition.LITE));
     }
 
     /** {@link #compileErrors(String)} for a model given as protocol records ({@link
      *  #compileModel(com.legend.protocol.Protocol.PureModelContextData)}, leg 8 step 3: a client's
      *  {@code PureModelContextData}). */
     public static java.util.List<String> compileErrors(com.legend.protocol.Protocol.PureModelContextData model) {
-        return compileErrorsOf(() -> compileModel(model), e -> String.valueOf(e.getMessage()), com.legend.compiler.spec.edition.Edition.LITE);
+        return messages(compileFailures(model, com.legend.compiler.spec.edition.Edition.LITE));
     }
 
-    /** {@link #compileErrors(com.legend.protocol.Protocol.PureModelContextData)}, each error worded by {@code words},
-     *  in the edition a door admits the model in (legend-engine's compile route its one caller). */
-    public static java.util.List<String> compileErrors(com.legend.protocol.Protocol.PureModelContextData model,
-            java.util.function.Function<Throwable, String> words, com.legend.compiler.spec.edition.Edition edition) {
-        return compileErrorsOf(() -> compileModel(model), words, edition);
+    /** {@link #compileErrors(String)}'s errors themselves, in the edition a door admits the model in: each door words
+     *  them (lite's route as its refusal record, the compatibility edge's as legend-engine does, {@code
+     *  edge.PureMessages.compile}), and a compatibility door's check types a model as its audience does, so a
+     *  comparison across types in a function's body is no error there (the edition program's step 4, 2026-11-26).
+     *  The core takes no words (the one-edition program's L7, C38, 2026-12-03: until then each door handed it a
+     *  {@code Function<Throwable, String>}). */
+    public static java.util.List<RuntimeException> compileFailures(String model,
+            com.legend.compiler.spec.edition.Edition edition) {
+        return failuresOf(() -> compileModel(model), edition);
     }
 
-    private static java.util.List<String> compileErrorsOf(java.util.function.Supplier<ModelContext> model,
-            java.util.function.Function<Throwable, String> words, com.legend.compiler.spec.edition.Edition edition) {
+    /** {@link #compileFailures(String, com.legend.compiler.spec.edition.Edition)} for a model given as protocol
+     *  records. */
+    public static java.util.List<RuntimeException> compileFailures(com.legend.protocol.Protocol.PureModelContextData model,
+            com.legend.compiler.spec.edition.Edition edition) {
+        return failuresOf(() -> compileModel(model), edition);
+    }
+
+    private static java.util.List<RuntimeException> failuresOf(java.util.function.Supplier<ModelContext> model,
+            com.legend.compiler.spec.edition.Edition edition) {
         ModelContext ctx;
         try {
             ctx = model.get();
         } catch (com.legend.error.LegendCompileException | com.legend.error.NotImplementedException e) {
-            return java.util.List.of(words.apply(e));
+            return java.util.List.of(e);
         }
-        return java.util.List.copyOf(compileAllBodies(ctx, words, edition).values());
+        return java.util.List.copyOf(bodyFailures(ctx, edition).values());
+    }
+
+    private static java.util.List<String> messages(java.util.List<RuntimeException> failures) {
+        return failures.stream().map(e -> String.valueOf(e.getMessage())).toList();
     }
 
 }

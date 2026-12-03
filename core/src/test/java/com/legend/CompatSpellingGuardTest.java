@@ -327,7 +327,7 @@ class CompatSpellingGuardTest {
             // edge (edge.EnginePlans, EngineText, PlanEnvelope, EngineAllocations), the planner reaching it as the
             // style's facet planner.UpstreamPlans; its routine table (UpstreamPlans.routines) asks the facet when called
             // queries/SavedCubes.java and SavedQueries.java | Can't find: gone 2026-11-16 (W8): a refusal's kind
-            // (SavedQueries.Refusal.Kind), legend-engine's words at the edge's mount (EdgeServer.storeWords)
+            // (SavedQueries.Refusal.Kind), legend-engine's words at the edge's mount (StoreWords.engineAnswer)
             // 2026-11-14 (merged main 3a217086a, #81): the #TS island reads a Pure date literal's own text into its SQL
             // literal, dropping the zone the compiler's text writes ("+0000"): input read, not a spelling written
             "protocol/ts/TsShow.java | +0000 | 1 | STAYS",
@@ -342,7 +342,7 @@ class CompatSpellingGuardTest {
             // type check raises its kind (Lite.TYPE_RAISE: CAST_IMPOSSIBLE, INSTANCE_NOT_OF), the sentence the edge's
             // result/CellText.java | @_: gone 2026-11-16 (W4 of docs/records/d-plan-2026-11-16.md): lite's writers refuse
             // an instance's text (S314). +0000: back 2026-11-16 (W4's audit, DoD-2): legend-pure's date text, the pure/v1
-            // Arrow route's (CellText.DateText.LEGEND_PURE), where the product writes S312's six digits and Z; it moves to
+            // Arrow route's (edge.Presenter#legendPureCells), where the product writes S312's six digits and Z; it moves to
             // the edge with the engine writers. +0000 and presentedName: gone 2026-11-16 (W8 of
             // docs/records/d-plan-2026-11-16.md): legend-pure's date text and legend-engine's pivot quoting are
             // edge.Presenter

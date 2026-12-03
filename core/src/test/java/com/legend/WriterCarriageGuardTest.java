@@ -106,7 +106,7 @@ class WriterCarriageGuardTest {
                     // a date's own precision, carried in the value (a day or less; from a minute on, legend-pure's zone
                     // rule, 2026-10-29): Pure's print form and legend-engine's day rule read it, never a clock
                     // 5 -> 7 (2026-11-16, W4's audit): legend-pure's date text for the pure/v1 Arrow route
-                    // (CellText.DateText.LEGEND_PURE) beside the product's, each reading the value's own precision
+                    // (edge.Presenter#legendPureCells since 2026-12-03, L7) beside the product's, each reading the value's own precision
                     // 7 -> 3, and trimmed 2 GONE (2026-11-16, W8 of docs/records/d-plan-2026-11-16.md: legend-engine's tokens and legend-pure's date text moved to edge.EngineCells (edge.Presenter since Phase 3 of the edge program, 2026-11-16), registered below)
                     Map.entry("atLeast", 3),
                     // a day's digits (year, month, day), spelled from the value's floor

@@ -4,12 +4,14 @@
 package com.legend.testexec;
 
 /**
- * THE PRODUCT'S FORM OF {@link HostForms} (GUARD's C.9, the orchestrator's ruling of 2026-11-17: a two-form kind is
- * types only, its product form a class of its own beside it): a caught error in lite's words (its Float form went
- * 2026-11-24, B3 step 1b: a Float compared exactly on every route). Its number-kind and Decimal forms went with B3 step 1a, 2026-11-24 (the judge's own rules on every route, in
+ * THE HOST JUDGE'S DATE RULE, ON EVERY ROUTE: what is left of the product's form of the run hook's host forms (GUARD's
+ * C.9, the orchestrator's ruling of 2026-11-17). Its caught error's words went 2026-12-03 (the one-edition program's L7,
+ * C29b: the hearing's own, {@link EdgeHearing#caught}, and the hook type {@code HostForms} with them); its Float form
+ * 2026-11-24, B3 step 1b (a Float compared exactly on every route). Its name is kept so the comparison ledgers' file
+ * rows stand (OneEqualityLedgerTest counts comparison code by file); the rule moves with step 5's one equality. Its number-kind and Decimal forms went with B3 step 1a, 2026-11-24 (the judge's own rules on every route, in
  * {@code Equality}); its date rule stays here, the judge's on every route, until step 5.
  */
-public enum LiteHostForms implements HostForms {
+public enum LiteHostForms {
     STRICT;
 
     /** Lite compares two dates by their kind and their instant (register S399, the user's ruling of 2026-11-22: a
@@ -31,11 +33,5 @@ public enum LiteHostForms implements HostForms {
         com.legend.values.PureDateLiteral.Precision p = d.precision();
         return p.atLeast(com.legend.values.PureDateLiteral.Precision.HOUR)
                 ? com.legend.values.PureDateLiteral.Precision.HOUR : p;
-    }
-
-    /** Lite's words of a caught error: its own message (K10). */
-    @Override
-    public String caught(RuntimeException error, EdgeHearing hearing) {
-        return String.valueOf(error.getMessage());
     }
 }

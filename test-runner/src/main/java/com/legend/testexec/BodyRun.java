@@ -35,9 +35,9 @@ final class BodyRun {
         this.equality = equality;
     }
 
-    /** The rules the host judge judges this body's verdicts by: the run hook's words, the body's own equality. */
+    /** The rules the host judge judges this body's verdicts by: the body's own equality. */
     HostRules rules() {
-        return new HostRules(hearing.hostForms(), equality);
+        return new HostRules(equality);
     }
 
     EdgeHearing hearing() {
@@ -50,7 +50,7 @@ final class BodyRun {
      *  2026-11-20); any other error its own message. */
     String caughtMessage(RuntimeException e) {
         // whose words: the run hook's (census J29, 2026-11-18), never a branch of the judge's
-        return hearing.hostForms().caught(e, hearing);
+        return hearing.caught(e);
     }
 
     /** The listener the run's judges tell: the caller's, its reports kept back while an appeal is held. */

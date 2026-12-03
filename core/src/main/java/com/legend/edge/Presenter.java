@@ -20,12 +20,12 @@ import java.util.Map;
  * docs/records/d-plan-2026-11-16.md): the one formatter family the compatibility edge spells a value with, in Java
  * over typed values, never the database's printed text -- legend-engine's JSON token of a cell ({@code pure/v1}
  * execute's, its service tests' and its TDS objects': {@link #engine}), a pivot column's presented name
- * ({@link #presentedName}), legend-pure's date text the {@code pure/v1} Arrow route hands its writer
- * ({@link #LEGEND_PURE}) and legend-engine's text of an empty TDS cell ({@link #TDS_NULL}); legend-pure's print of a
+ * ({@link #presentedName}), legend-pure's text of the cells the {@code pure/v1} Arrow route's writer writes as text
+ * ({@link #legendPureCells}) and legend-engine's text of an empty TDS cell ({@link #TDS_NULL}); legend-pure's print of a
  * value, a second Float printer with no caller since the catalog's sentences (BE, 84a063611), was deleted by B2b's
  * design audit of 2026-11-25 (G1: a relation's cell is printed by {@link PureValueText}, legend-pure's own
- * DecimalFormat; a Float inside a list or a map under {@link #LEGEND_PURE} is still {@link CellText#element}'s
- * {@code carriedFloat}, which differs on values such as {@code 1e23}, recorded in B2b's record). The
+ * DecimalFormat; a Float inside a list or a map in the Arrow route's answer is the product writer's, which differs on
+ * values such as {@code 1e23}, recorded in B2b's record). The
  * product writes its own forms ({@link CellText}); the rules here are the same serialization rule, never a
  * computation: each chooses digits for a value it holds whole, converts no kind, shifts no zone and defaults no null.
  */
@@ -162,41 +162,150 @@ public final class Presenter {
 
     // ---- legend-pure's date text ----------------------------------------------------------------------------------
 
-    /** legend-pure's text of a date in a cell, which the {@code pure/v1} Arrow route hands its writer (W4's audit,
-     *  2026-11-16, DoD-2: an edge answer does not move with the product's S312): a value with no time of day, or a
-     *  column that holds days, as its day; a value carried at the precision it was written, a nested value and a mixed
-     *  column's winner at the precision its digits show, with {@code +0000} from a minute on; a relation's timestamp
-     *  cell at nine fraction digits and {@code +0000}. Handed to a writer the edge's receiver makes (W8: a run is
-     *  handed the receiver, never this text). */
-    public static final CellText.Forms LEGEND_PURE = new CellText.Forms() {
-        @Override
-        public String date(PureDateLiteral d, String type, ExecutionPlan.Column c, boolean nested) {
-            return legendPure(d, type, c, nested);
+    /**
+     * LEGEND-PURE'S TEXT OF THE CELLS A WRITER WRITES AS TEXT (the one-edition program's L7, census C34, 2026-12-03:
+     * until then a cell's forms, {@code CellText.Forms}, which this edge handed the product's Arrow writer): a receiver
+     * in front of {@code writer} that re-spells, in legend-pure's words, each date {@code writer} writes as Pure's text
+     * ({@link com.legend.result.ArrowWriter.Kind#PURE_TEXT}, a column's or a structure's element's) or inside a
+     * structure's JSON ({@link com.legend.result.ArrowWriter.Kind#JSON_TEXT}), by the writer's own rule ({@link
+     * com.legend.result.ArrowWriter#kind}), into the text the product's writer then writes as it is -- a String is its
+     * own text, a String in a structure its own JSON string. Every other cell, and every batch of columns with no such
+     * cell, passes as it is. (A List's, a Pair's and a Map's legend-pure text went with the forms: the writer writes a
+     * collection as an Arrow list, struct or map, never as Pure's text, so they were never reached.) The pure/v1 Arrow
+     * route's and the host's (W4's audit, 2026-11-16, DoD-2: an edge answer does not move with the product's S312).
+     */
+    public static com.legend.result.ResultSink legendPureCells(com.legend.result.ResultSink writer) {
+        return new LegendPureCells(writer);
+    }
+
+    /** {@link #legendPureCells}' receiver. */
+    private static final class LegendPureCells implements com.legend.result.ResultSink {
+        private final com.legend.result.ResultSink writer;
+        private List<ExecutionPlan.Column> columns = List.of();
+        private boolean respells;
+
+        LegendPureCells(com.legend.result.ResultSink writer) {
+            this.writer = writer;
         }
 
-        /** legend-pure's text of a List (the prelude's List.toString(): its values' texts joined, joinStrings('[',
-         *  ', ', ']')) and of a Map (its entries as 'key=value' in braces, comma-joined: its Java map's text), moved here
-         *  from result.CellText (the audit's K13, 2026-11-17: the product writes each as its JSON). */
         @Override
-        public String structure(Object value, String type, ExecutionPlan.Column c) {
-            java.util.List<String> args = CellText.typeArguments(type);
-            StringBuilder out = new StringBuilder();
-            if (value instanceof java.util.List<?> l) {
-                out.append('[');
-                for (int i = 0; i < l.size(); i++) {
-                    out.append(i == 0 ? "" : ", ").append(CellText.element(l.get(i), args.get(0), c, this));
-                }
-                return out.append(']').toString();
-            }
-            java.util.Map<?, ?> m = (java.util.Map<?, ?>) value;
-            out.append('{');
-            for (java.util.Map.Entry<?, ?> e : m.entrySet()) {
-                out.append(out.length() > 1 ? ", " : "").append(CellText.element(e.getKey(), args.get(0), c, this))
-                        .append('=').append(CellText.element(e.getValue(), args.get(1), c, this));
-            }
-            return out.append('}').toString();
+        public void answers(ExecutionPlan.TdsResult.Shape shape) {
+            writer.answers(shape);
         }
-    };
+
+        @Override
+        public void execution(java.util.UUID id) {
+            writer.execution(id);
+        }
+
+        @Override
+        public void planned(ExecutionPlan plan) {
+            writer.planned(plan);
+        }
+
+        @Override
+        public void columns(List<ExecutionPlan.Column> columns) throws java.io.IOException {
+            this.columns = columns;
+            this.respells = columns.stream().anyMatch(Presenter::holdsText);
+            writer.columns(columns);
+        }
+
+        @Override
+        public void batch(com.legend.result.Batch batch) throws java.io.IOException {
+            if (!respells) {
+                writer.batch(batch);
+                return;
+            }
+            com.legend.result.Batch.Builder out = com.legend.result.Batch.builder(columns, batch.size());
+            for (int row = 0; row < batch.size(); row++) {
+                List<Object> cells = new java.util.ArrayList<>(columns.size());
+                for (int i = 0; i < columns.size(); i++) {
+                    ExecutionPlan.Column c = columns.get(i);
+                    Object cell = batch.get(row, i);
+                    if (cell != null && com.legend.result.ArrowWriter.kind(c) == com.legend.result.ArrowWriter.Kind.UNION) {
+                        int slot = batch.tag(row, i);
+                        cell = new com.legend.result.TaggedCell(slot,
+                                legendPureCell(com.legend.result.RowDecode.taggedSlots(c).get(slot), cell));
+                    } else {
+                        cell = legendPureCell(c, cell);
+                    }
+                    cells.add(cell);
+                }
+                out.add(cells);
+            }
+            writer.batch(out.build());
+        }
+
+        @Override
+        public void end() throws java.io.IOException {
+            writer.end();
+        }
+    }
+
+    /** Whether a writer writes some cell of {@code c}, or of a column inside it, as text a date is spelled in. */
+    private static boolean holdsText(ExecutionPlan.Column c) {
+        return switch (com.legend.result.ArrowWriter.kind(c)) {
+            case PURE_TEXT, JSON_TEXT -> true;
+            case LIST -> holdsText(com.legend.result.RowDecode.element(c));
+            case STRUCT -> com.legend.result.RowDecode.fields(c).stream().anyMatch(Presenter::holdsText);
+            case MAP -> java.util.Arrays.stream(com.legend.result.RowDecode.mapSlots(c)).anyMatch(Presenter::holdsText);
+            case UNION -> com.legend.result.RowDecode.taggedSlots(c).stream().anyMatch(Presenter::holdsText);
+            default -> false;
+        };
+    }
+
+    /** {@code cell} of column {@code c} as the writer is to write it in legend-pure's words: a date it writes as text
+     *  re-spelled, a structure's cells each by its own column, any other cell as it is. */
+    private static @com.legend.base.Nullable Object legendPureCell(ExecutionPlan.Column c,
+            @com.legend.base.Nullable Object cell) {
+        if (cell == null) {
+            return null;
+        }
+        return switch (com.legend.result.ArrowWriter.kind(c)) {
+            case PURE_TEXT -> cell instanceof PureDateLiteral d ? legendPure(d, c.type(), c, false) : cell;
+            case JSON_TEXT -> cell instanceof PureDateLiteral d ? legendPure(d, c.type(), c, false) : nestedDates(cell, c);
+            case LIST -> cell instanceof List<?> l
+                    ? l.stream().map(x -> legendPureCell(com.legend.result.RowDecode.element(c), x)).toList() : cell;
+            case STRUCT -> {
+                if (!(cell instanceof Map<?, ?> m)) {
+                    yield cell;
+                }
+                Map<Object, Object> out = new java.util.LinkedHashMap<>(m);
+                for (ExecutionPlan.Column f : com.legend.result.RowDecode.fields(c)) {
+                    if (m.containsKey(f.name())) {
+                        out.put(f.name(), legendPureCell(f, m.get(f.name())));
+                    }
+                }
+                yield out;
+            }
+            case MAP -> {
+                if (!(cell instanceof Map<?, ?> m)) {
+                    yield cell;
+                }
+                ExecutionPlan.Column[] kv = com.legend.result.RowDecode.mapSlots(c);
+                Map<Object, Object> out = new java.util.LinkedHashMap<>();
+                m.forEach((k, v) -> out.put(legendPureCell(kv[0], k), legendPureCell(kv[1], v)));
+                yield out;
+            }
+            // a union's cell is re-spelled by its slot's column, read with its tag (LegendPureCells#batch); one inside a
+            // structure the writer refuses as it is
+            default -> cell;
+        };
+    }
+
+    /** A structure's dates in legend-pure's words, as a nested value is written ({@code nested}), the rest as it is. */
+    private static Object nestedDates(Object v, ExecutionPlan.Column c) {
+        return switch (v) {
+            case PureDateLiteral d -> legendPure(d, "Date", c, true);
+            case Map<?, ?> m -> {
+                Map<Object, Object> out = new java.util.LinkedHashMap<>();
+                m.forEach((k, x) -> out.put(k, x == null ? null : nestedDates(x, c)));
+                yield out;
+            }
+            case List<?> l -> l.stream().map(x -> x == null ? null : nestedDates(x, c)).toList();
+            default -> v;
+        };
+    }
 
     private static String legendPure(PureDateLiteral d, String type, ExecutionPlan.Column c, boolean nested) {
         if (nested) {

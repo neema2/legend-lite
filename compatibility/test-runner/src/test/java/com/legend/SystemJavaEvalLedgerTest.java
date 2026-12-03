@@ -743,9 +743,10 @@ class SystemJavaEvalLedgerTest {
                     "EdgeRun.java", "EdgeHearing.java", "NoEdgeRun.java",
                     // (RenderedTexts.java, whether a rendered text that differs from its golden is held, census C1,
                     // 2026-11-17: deleted 2026-11-24, B3 step 2b -- the two texts are the verdict on every route)
-                    // the host judge's behaviours the run hook answers, and the plan's rules carried with them (census
-                    // C1's step 2c, 2026-11-17): signatures, lite's form and a record; nothing evaluated
-                    "HostForms.java", "HostRules.java",
+                    // the plan's rules carried with the run (census C1's step 2c, 2026-11-17): a record; nothing
+                    // evaluated (HostForms.java, the host judge's behaviours the run hook answered: deleted 2026-12-03,
+                    // the one-edition program's L7, census C29b -- a caught error's words the run's hearing's)
+                    "HostRules.java",
                     // the equality functions the host judge implements, one constant each, chosen by the function's id
                     // the body's plan names (P7 of the one-edition program, reworked in its L3, 2026-12-02: until then
                     // a flag in the plan, whether the body's equality was lite's); a lookup, nothing evaluated

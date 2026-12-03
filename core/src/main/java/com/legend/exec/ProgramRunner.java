@@ -198,11 +198,6 @@ public final class ProgramRunner {
         }
 
         @Override
-        public boolean needsAPlan() {
-            return sink.needsAPlan();
-        }
-
-        @Override
         public void columns(List<ExecutionPlan.Column> columns) throws IOException {
             sink.columns(columns);
         }

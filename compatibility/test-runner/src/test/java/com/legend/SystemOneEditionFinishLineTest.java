@@ -43,7 +43,10 @@ class SystemOneEditionFinishLineTest extends OneEditionFinishLineTest {
             // its edition, and the host judge implements that function (testexec.HostEquality), asked of no audience
             new Row("C29a the host judge's equality by audience", "com.legend.testexec.HostForms#exactNumbersByValue",
                     Fate.EDITION_ROW, false),
-            live("C29b a caught error's words", "com.legend.testexec.HostForms#caught", Fate.PRESENTER),
+            // gone 2026-12-03, L7: the run's hearing words a caught error itself (EdgeHearing#caught, C28's harness hook:
+            // lite's its own message, the edge's PureMessages.compile), and the hook type HostForms, which held only
+            // that, is deleted
+            new Row("C29b a caught error's words", "com.legend.testexec.HostForms#caught", Fate.PRESENTER, false),
             // the census's HARNESS. Marked DELETED by L1 (2026-12-02), reading the plan's "folded in" as deleted; corrected
             // by L8 on the user's word the same day (option A, "Okay"): the audience is the Pure test runner's one handoff
             // of a door's parts, which the runner (below compatibility) cannot look up itself and asks for per test; it is
@@ -93,7 +96,7 @@ class SystemOneEditionFinishLineTest extends OneEditionFinishLineTest {
 
     /** The rows still to leave over the whole system: measured 2026-12-02 (L1), 50 of 65 (the core's 37; C26's link,
      *  C29a, C29b, C30, C42 and C43; and H01 twice, H02, H04, H05, H11 and H12). The finish line is 0. */
-    private static final int SYSTEM_TO_GO = 22;   // item 22 (3) of the plan of record, each a deletion: 50 -> 49, L8.1 (2026-12-02): H05 left; 49 -> 45, L8.2: H01 twice, H02, H04; 45 -> 44, L8's C26: the judge's link to the audience; 44 -> 43, L8's C30 relabelled a harness hook on the user's word (option A), not deleted; 43 -> 35, L2 (2026-12-02): C12e, C12f, C37, C42, C43, C44, H11, H12; 35 -> 34, L3 (P7 reworked): C29a, the host judge implements the equality function the body's plan names; 34 -> 33, L3: C12a, parseDecimal Pure's exact decimal in every edition (option A, S365); 33 -> 29, L4: C16d, C17, C18, C19, the tables and the stamp; 29 -> 26, L4: C02, C08, C12b; 26 -> 24, L4 (2026-12-03): C16c, C25, the flags settled by the planner; 24 -> 23, L6 (2026-12-03): C03, H2's settings a list, its connection's data; 23 -> 22, L5 (2026-12-03): C16b, legend-engine's PCT door writes the store query
+    private static final int SYSTEM_TO_GO = 18;   // item 22 (3) of the plan of record, each a deletion: 50 -> 49, L8.1 (2026-12-02): H05 left; 49 -> 45, L8.2: H01 twice, H02, H04; 45 -> 44, L8's C26: the judge's link to the audience; 44 -> 43, L8's C30 relabelled a harness hook on the user's word (option A), not deleted; 43 -> 35, L2 (2026-12-02): C12e, C12f, C37, C42, C43, C44, H11, H12; 35 -> 34, L3 (P7 reworked): C29a, the host judge implements the equality function the body's plan names; 34 -> 33, L3: C12a, parseDecimal Pure's exact decimal in every edition (option A, S365); 33 -> 29, L4: C16d, C17, C18, C19, the tables and the stamp; 29 -> 26, L4: C02, C08, C12b; 26 -> 24, L4 (2026-12-03): C16c, C25, the flags settled by the planner; 24 -> 23, L6 (2026-12-03): C03, H2's settings a list, its connection's data; 23 -> 22, L5 (2026-12-03): C16b, legend-engine's PCT door writes the store query; 22 -> 21, L7 (2026-12-03): C38, a door words a model's compile errors; 21 -> 20, L7: C39, a mount words a store's refusal; 20 -> 19, L7: C29b, the run's hearing words a caught error; 19 -> 18, L7: C35's needsAPlan
 
     @Override
     protected List<Row> rows() {
@@ -159,17 +162,18 @@ class SystemOneEditionFinishLineTest extends OneEditionFinishLineTest {
         Set<String> all = new TreeSet<>(super.notInAPlan());
         // the test runner's carriers a test plan never names (L1's review): the audience, the run hook and its hearing,
         // the host judge's forms, the engine-text arm and its collector
+        // (com.legend.testexec.HostForms: deleted 2026-12-03, L7's C29b)
         all.addAll(Set.of("com.legend.test.Audience", "com.legend.testexec.EdgeRun", "com.legend.testexec.EdgeHearing",
-                "com.legend.testexec.HostForms", "com.legend.testplan.EngineTestText",
-                "com.legend.testplan.TextCollector"));
+                "com.legend.testplan.EngineTestText", "com.legend.testplan.TextCollector"));
         return all;
     }
 
     @Override
     protected Set<String> hookTypes() {
         Set<String> all = new TreeSet<>(super.hookTypes());
+        // (com.legend.testexec.HostForms: deleted 2026-12-03, L7's C29b)
         all.addAll(Set.of("com.legend.testexec.EdgeRun", "com.legend.testexecutionplan.Edge",
-                "com.legend.testexec.HostForms", "com.legend.testexecutionplan.Extension",
+                "com.legend.testexecutionplan.Extension",
                 "com.legend.testplan.EngineTestText",
                 // closed over the census (L1's review): the audience, the engine-text collector, the run hook's hearing
                 // (the one-form JSON grammar, JsonGrammar: deleted 2026-12-02, L2, census C42)
@@ -193,7 +197,8 @@ class SystemOneEditionFinishLineTest extends OneEditionFinishLineTest {
             // forms (NoEdgeRun.with, deleted), whose hearing refused every printed side
             Map.entry("com.legend.testexec.EdgeHearing", Set.of("com.legend.compat.Appeals", "com.legend.compat.ProjectRun$Hearing", "com.legend.testexec.NoEdgeRun$Hearing")),
             Map.entry("com.legend.testexec.EdgeRun", Set.of("com.legend.compat.AppealRun", "com.legend.compat.ProjectRun", "com.legend.testexec.NoEdgeRun")),
-            Map.entry("com.legend.testexec.HostForms", Set.of("com.legend.compat.CompiledPureHostForms", "com.legend.testexec.LiteHostForms")),
+            // (com.legend.testexec.HostForms, implemented by compat.CompiledPureHostForms and testexec.LiteHostForms:
+            // deleted 2026-12-03, L7's C29b -- the hearing words a caught error)
             Map.entry("com.legend.testexecutionplan.Edge", Set.of("com.legend.compat.CompatEdge", "com.legend.testexecutionplan.NoEdge")),
             Map.entry("com.legend.testexecutionplan.Extension", Set.of("com.legend.compat.Appeal", "com.legend.compat.EffectTexts", "com.legend.compat.EngineTextJudgment", "com.legend.compat.PrintedSides$Print", "com.legend.compat.RefereeLoad")),
             Map.entry("com.legend.testplan.EngineTestText", Set.of("com.legend.compat.EdgeEngineTestText")),

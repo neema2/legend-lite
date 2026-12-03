@@ -177,27 +177,37 @@ class OneEditionFinishLineTest {
             live("C32 the print rule's typed note", "com.legend.compiler.spec.typed.TypedPrinted", Fate.KEEP),
             // the census's DOOR'S INPUT, already at the door (each door its own strip rule): kept there
             live("C33 the print-strip rule per door", "com.legend.edge.PrintedRelations#lift", Fate.KEEP),
-            live("C34 a cell's text in the product writers", "com.legend.result.CellText$Forms", Fate.PRESENTER),
+            // gone 2026-12-03, L7: the product's writers write one text a type; legend-pure's words for a date, a List, a
+            // Pair and a Map are the edge's receiver in front of the writer (edge.Presenter#legendPureCells), by the
+            // writer's own rule of which cells it writes as text (result.ArrowWriter#kind)
+            new Row("C34 a cell's text in the product writers", "com.legend.result.CellText$Forms", Fate.PRESENTER,
+                    false),
             // its three members, each its own anchor (the review of L1: one could outlive another)
             live("C35 writer hooks only the edge's writers use: execution", "com.legend.result.ResultSink#execution",
                     Fate.PRESENTER),
             live("C35 writer hooks only the edge's writers use: planned", "com.legend.result.ResultSink#planned",
                     Fate.PRESENTER),
-            live("C35 writer hooks only the edge's writers use: needsAPlan", "com.legend.result.ResultSink#needsAPlan",
-                    Fate.PRESENTER),
+            // gone 2026-12-03, L7: a test body's run is never handed legend-engine's answer, by construction
+            // (SystemArchitectureTest.noTestBodyRunMakesLegendEnginesAnswer), so the receiver is asked nothing
+            new Row("C35 writer hooks only the edge's writers use: needsAPlan", "com.legend.result.ResultSink#needsAPlan",
+                    Fate.PRESENTER, false),
             live("C36 which doors a server serves", "com.legend.server.LegendHttpServer$Mount", Fate.KEEP),
             // gone 2026-12-02, L2: the host doors name their own style, nothing to check
             new Row("C37 the pure/v1-only guard", "com.legend.edge.PureText#requirePureV1", Fate.DELETED, false),
-            live("C38 compile errors' words", "com.legend.Compiler#compileErrors(java.util.function.Function)",
-                    Fate.PRESENTER),
-            live("C39 saved queries' refusal words", "com.legend.queries.SavedQueries#answer(java.util.function.Function)",
-                    Fate.PRESENTER),
+            // gone 2026-12-03, L7: the core returns a model's errors themselves (Compiler#compileFailures), and each
+            // door words them -- lite's route as its refusal record, legend-engine's as PureMessages.compile
+            new Row("C38 compile errors' words", "com.legend.Compiler#compileErrors(java.util.function.Function)",
+                    Fate.PRESENTER, false),
+            // gone 2026-12-03, L7: the stores answer a typed refusal (SavedQueries.Answer#refusal), and each mount
+            // words it -- lite's route its own message, legend-engine's path StoreWords.engineAnswer
+            new Row("C39 saved queries' refusal words", "com.legend.queries.SavedQueries#answer(java.util.function.Function)",
+                    Fate.PRESENTER, false),
             // gone 2026-12-02, L2: a constant always true, inlined at its one reader
             new Row("C44 a quirk constant", "com.legend.parser.EngineQuirks#RELATIONAL_ARITH_MISASSOCIATION",
                     Fate.DELETED, false));
 
     /** The rows still to leave, over the core's rows: measured 2026-12-02 (L1), 37 of 45. The finish line is 0. */
-    private static final int CORE_TO_GO = 21;   // item 22 (3) of the plan of record, each a deletion: 37 -> 33, L2 (2026-12-02): C44, C37, C12e, C12f; 33 -> 32, L3: C12a; 32 -> 28, L4: C16d, C17, C18, C19; 28 -> 25, L4: C02, C08, C12b; 25 -> 23, L4 (2026-12-03): C16c, C25, the flags settled by the planner; 23 -> 22, L6 (2026-12-03): C03, H2's settings a list, its connection's data; 22 -> 21, L5 (2026-12-03): C16b, legend-engine's PCT door writes the store query
+    private static final int CORE_TO_GO = 17;   // item 22 (3) of the plan of record, each a deletion: 37 -> 33, L2 (2026-12-02): C44, C37, C12e, C12f; 33 -> 32, L3: C12a; 32 -> 28, L4: C16d, C17, C18, C19; 28 -> 25, L4: C02, C08, C12b; 25 -> 23, L4 (2026-12-03): C16c, C25, the flags settled by the planner; 23 -> 22, L6 (2026-12-03): C03, H2's settings a list, its connection's data; 22 -> 21, L5 (2026-12-03): C16b, legend-engine's PCT door writes the store query; 21 -> 20, L7 (2026-12-03): C38, a door words a model's compile errors; 20 -> 19, L7: C39, a mount words a store's refusal; 19 -> 18, L7: C35's needsAPlan, no test body's run makes legend-engine's answer; 18 -> 17, L7: C34, legend-pure's cell text a receiver at the edge
 
     /** The rows this measure holds. */
     protected List<Row> rows() {
@@ -221,8 +231,8 @@ class OneEditionFinishLineTest {
                 "com.legend.compiler.spec.edition.Edition", "com.legend.compiler.spec.edition.EditionRules",
                 "com.legend.compiler.spec.CrossTypeRule", "com.legend.planner.Edition", "com.legend.planner.LiteEdition",
                 // (lowering.EditionTable, LiteEditionTable and NamedRule: deleted 2026-12-02, L4)
-                "com.legend.database.PlanStyle", "com.legend.platform.Feature", "com.legend.parser.GrammarLevel",
-                "com.legend.result.CellText$Forms"));
+                "com.legend.database.PlanStyle", "com.legend.platform.Feature", "com.legend.parser.GrammarLevel"));
+                // (result.CellText$Forms: deleted 2026-12-03, L7, census C34)
         com.legend.edge.PlanStyleFacets.KINDS.forEach(k -> all.add(k.getName()));
         com.legend.edge.PlanStyleFacets.TWO_FORMS.forEach(k -> all.add(k.getName()));
         return all;
@@ -248,7 +258,7 @@ class OneEditionFinishLineTest {
             Map.entry("com.legend.planner.Edition", Set.of("com.legend.edge.EngineEdition", "com.legend.edge.PureEdition", "com.legend.planner.LiteEdition")),
             Map.entry("com.legend.planner.RoutedQueries", Set.of("com.legend.edge.PureText (lambda, 1)", "com.legend.planner.PlanAllocations (lambda, 1)")),
             Map.entry("com.legend.planner.UpstreamPlans", Set.of("com.legend.edge.EnginePlans (anonymous, 1)")),
-            Map.entry("com.legend.result.CellText$Forms", Set.of("com.legend.edge.Presenter (anonymous, 1)", "com.legend.result.CellText (anonymous, 1)")),
+            // (com.legend.result.CellText$Forms: deleted 2026-12-03, L7, census C34)
             Map.entry("com.legend.server.MountProvider", Set.of("com.legend.edge.EngineMount")),
             // (com.legend.sql.dialect.DatabaseSettingsForm: deleted 2026-12-03, L6, census C03: H2's settings a list)
             Map.entry("com.legend.testdatagen.TestDataPlanner$Printing", Set.of("com.legend.edge.TestDataRoutes$EngineTestDataPrinting", "com.legend.edge.TestDataRoutes$RouteForm", "com.legend.testdatagen.LitePrinting")));
@@ -426,7 +436,8 @@ class OneEditionFinishLineTest {
                 "com.legend.database.PlanStyle", "com.legend.planner.Edition",
                 // (com.legend.sql.dialect.DatabaseSettingsForm: deleted 2026-12-03, L6)
                 "com.legend.lowering.LoweringForms",
-                "com.legend.result.CellText$Forms", "com.legend.exec.ProgramRunner$ProgramSink",
+                // (com.legend.result.CellText$Forms: deleted 2026-12-03, L7, census C34)
+                "com.legend.exec.ProgramRunner$ProgramSink",
                 // closed over the census (the review of L1): the comparison rule, the where-zones form, the server's
                 // doors
                 "com.legend.compiler.spec.CrossTypeRule",

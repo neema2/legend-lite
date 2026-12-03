@@ -45,25 +45,24 @@ public final class ArrowWriter implements ResultSink {
     private final OutputStream out;
     private final java.util.function.Function<List<ExecutionPlan.Column>, Map<String, String>> metadata;
     private List<Enc> encoders = List.of();
-    /** A date's text in a text column (W4's audit, 2026-11-16): the product's ({@link CellText#PRODUCT}), or the one a
-     *  compatibility route hands its writer -- legend-pure's, for the edge's pure/v1 Arrow answer. */
-    private final CellText.Forms dates;
+    // (dates, a date's text in a text column, the product's or the one a compatibility route handed this writer --
+    // legend-pure's, for the edge's pure/v1 Arrow answer (W4's audit, 2026-11-16): deleted 2026-12-03, the one-edition
+    // program's L7, census C34 -- the edge re-spells the cells this writer writes as text before they reach it, by this
+    // writer's own rule, kind(Column))
 
     /** Onto {@code out}; {@code schemaMetadata} the stream's custom metadata (key to value), in order, made from the
      *  columns the result announces (an envelope of a dynamic pivot's columns is known only then). An activity in it
      *  names the execution its maker was given (the door's id, {@code Output.writerFor}: 2026-11-12, the exec-id item --
      *  until then the run told this writer, and a writer made after the run was told nothing). */
     public ArrowWriter(OutputStream out,
-            java.util.function.Function<List<ExecutionPlan.Column>, Map<String, String>> schemaMetadata,
-            CellText.Forms dates) {
+            java.util.function.Function<List<ExecutionPlan.Column>, Map<String, String>> schemaMetadata) {
         this.out = out;
         this.metadata = schemaMetadata;
-        this.dates = dates;
     }
 
-    /** Onto {@code out} with a fixed metadata, a date written as the product writes one. */
+    /** Onto {@code out} with a fixed metadata. */
     public ArrowWriter(OutputStream out, Map<String, String> schemaMetadata) {
-        this(out, columns -> schemaMetadata, CellText.PRODUCT);
+        this(out, columns -> schemaMetadata);
     }
 
     @Override
@@ -133,51 +132,72 @@ public final class ArrowWriter implements ResultSink {
     private static final java.util.Set<String> NUMERIC_SLOTS = java.util.Set.of("BIGINT", "INTEGER", "SMALLINT",
             "TINYINT", "HUGEINT", "DOUBLE", "FLOAT", "REAL", "DECIMAL", "NUMERIC");
 
-    private Enc encoder(ExecutionPlan.Column c, String name, Map<String, String> metadata) {
+    /** HOW THIS WRITER WRITES A COLUMN, from the plan's facts alone: the encoder a column takes (the one-edition
+     *  program's L7, census C34, 2026-12-03: read by this writer, and by the compatibility edge, which re-spells the
+     *  cells written as Pure's text, {@link #PURE_TEXT}, or as a structure's JSON, {@link #JSON_TEXT}, in legend-pure's
+     *  words before they reach it -- until then it handed this writer its forms, {@code CellText.Forms}). */
+    public enum Kind {
+        /** int64. */
+        INT64,
+        /** decimal128(38, 0). */
+        HUGEINT,
+        /** float64. */
+        FLOAT64,
+        /** decimal128(p, s) at the slot's declared scale. */
+        DECIMAL128,
+        /** utf8: a decimal's plain digits. */
+        DIGITS,
+        /** bool. */
+        BOOLS,
+        /** utf8: a text as it is. */
+        TEXT,
+        /** date32. */
+        DATE32,
+        /** timestamp[ns, UTC]. */
+        TIMESTAMP,
+        /** utf8: Pure's text of a cell ({@link CellText#pure}: a written temporal, a partial date). */
+        PURE_TEXT,
+        /** time64[ns]. */
+        TIME64,
+        /** list of the element's kind. */
+        LIST,
+        /** struct of the fields' kinds. */
+        STRUCT,
+        /** map of the key's and the value's kinds. */
+        MAP,
+        /** a dense union of the slots' kinds. */
+        UNION,
+        /** utf8: an object's compact JSON, as the JSON route writes it ({@link CellText#pureJson}). */
+        JSON_TEXT
+    }
+
+    /** The kind {@code c} is written as: by its slot, or where it has none (or a JSON one) by its Pure type -- the
+     *  decoders' own rule ({@link RowDecode#cell}). */
+    public static Kind kind(ExecutionPlan.Column c) {
         String word = RowDecode.slotWord(c.slot());
         if (NUMERIC_SLOTS.contains(word) && !RowDecode.numericPure(c.type())) {
             // the decoders' rule (RowDecode.cell, JdbcDecode.cell): a non-numeric Pure type over a numeric slot (a
             // String-typed property over an INT column, measured on the corpus 2026-10-18) carries the column's own
             // text -- the type from the plan's two facts, never a fallback (the track A audit, finding 3)
-            return new Text(name, metadata, c, Text.Form.TEXT, dates);
+            return Kind.TEXT;
         }
         return switch (word) {
-            case "BIGINT", "INTEGER", "SMALLINT", "TINYINT" -> new Int64(name, metadata, c);
-            case "HUGEINT" -> new Decimal128(name, metadata, c, 38, 0);
-            case "DOUBLE", "FLOAT", "REAL" -> new Float64(name, metadata, c);
-            case "DECIMAL", "NUMERIC" -> {
-                int[] ps = precisionAndScale(c.slot());
-                yield ps == null ? new Text(name, metadata, c, Text.Form.DIGITS, dates)
-                        : new Decimal128(name, metadata, c, ps[0], ps[1]);
-            }
-            case "DECIMAL_TEXT" -> new Text(name, metadata, c, Text.Form.DIGITS, dates);
-            case "BOOLEAN" -> new Bools(name, metadata, c);
-            case "VARCHAR", "CHAR", "TEXT" -> new Text(name, metadata, c, Text.Form.TEXT, dates);
-            case "DATE" -> new Date32(name, metadata, c);
-            case "TIMESTAMP", "TIMESTAMPTZ" -> new TimestampNanos(name, metadata, c);
-            case "TEMPORAL_TEXT" -> new Text(name, metadata, c, Text.Form.PURE, dates);
-            case "TIME" -> new Time64(name, metadata, c);
-            case "ARRAY" -> new ListOf(name, metadata, c, encoder(RowDecode.element(c), "item", Map.of()));
-            case "STRUCT" -> {
-                List<Enc> fields = new ArrayList<>();
-                for (ExecutionPlan.Column f : RowDecode.fields(c)) {
-                    fields.add(encoder(f, f.name(), Map.of()));
-                }
-                yield new StructOf(name, metadata, c, fields);
-            }
-            case "MAP" -> {
-                ExecutionPlan.Column[] kv = RowDecode.mapSlots(c);
-                yield new MapOf(name, metadata, c, encoder(kv[0], "key", Map.of()), encoder(kv[1], "value", Map.of()));
-            }
-            case "TAGGED" -> {
-                List<ExecutionPlan.Column> slots = RowDecode.taggedSlots(c);
-                List<Enc> members = new ArrayList<>(slots.size());
-                for (ExecutionPlan.Column s : slots) {
-                    members.add(encoder(s, s.type(), Map.of("legend.kind", s.type())));
-                }
-                yield new UnionOf(name, metadata, c, members);
-            }
-            default -> byPureType(c, name, metadata);
+            case "BIGINT", "INTEGER", "SMALLINT", "TINYINT" -> Kind.INT64;
+            case "HUGEINT" -> Kind.HUGEINT;
+            case "DOUBLE", "FLOAT", "REAL" -> Kind.FLOAT64;
+            case "DECIMAL", "NUMERIC" -> precisionAndScale(c.slot()) == null ? Kind.DIGITS : Kind.DECIMAL128;
+            case "DECIMAL_TEXT" -> Kind.DIGITS;
+            case "BOOLEAN" -> Kind.BOOLS;
+            case "VARCHAR", "CHAR", "TEXT" -> Kind.TEXT;
+            case "DATE" -> Kind.DATE32;
+            case "TIMESTAMP", "TIMESTAMPTZ" -> Kind.TIMESTAMP;
+            case "TEMPORAL_TEXT" -> Kind.PURE_TEXT;
+            case "TIME" -> Kind.TIME64;
+            case "ARRAY" -> Kind.LIST;
+            case "STRUCT" -> Kind.STRUCT;
+            case "MAP" -> Kind.MAP;
+            case "TAGGED" -> Kind.UNION;
+            default -> byPureType(c);
         };
     }
 
@@ -185,43 +205,83 @@ public final class ArrowWriter implements ResultSink {
      *  ({@link RowDecode#cell}); a variant's value is the JSON text the database built, carried as it is; a class's
      *  (or Any's: a struct's field, a map's slot) is the object the decoder read, written as the JSON route writes it
      *  ({@link CellText#pureJson}, compact) -- Arrow has no object type (the track A audit, finding 11). */
-    private Enc byPureType(ExecutionPlan.Column c, String name, Map<String, String> metadata) {
+    private static Kind byPureType(ExecutionPlan.Column c) {
         String type = c.type();
         if (type.equals("Integer")) {
-            return new Int64(name, metadata, c);
+            return Kind.INT64;
         }
         if (type.equals("Float")) {
-            return new Float64(name, metadata, c);
+            return Kind.FLOAT64;
         }
         if (type.equals("Decimal") || type.startsWith("Decimal(")) {
-            return new Text(name, metadata, c, Text.Form.DIGITS, dates);
+            return Kind.DIGITS;
         }
         if (type.equals("Boolean")) {
-            return new Bools(name, metadata, c);
+            return Kind.BOOLS;
         }
         if (type.equals("String")) {
-            return new Text(name, metadata, c, Text.Form.TEXT, dates);
+            return Kind.TEXT;
         }
         if (type.equals("StrictDate")) {
-            return new Date32(name, metadata, c);
+            return Kind.DATE32;
         }
         if (type.equals("DateTime") || type.startsWith("DateTime(")) {
-            return new TimestampNanos(name, metadata, c);
+            return Kind.TIMESTAMP;
         }
         if (type.equals("Date")) {
-            return new Text(name, metadata, c, Text.Form.PURE, dates);
+            return Kind.PURE_TEXT;
         }
         if (type.equals("StrictTime")) {
-            return new Time64(name, metadata, c);
+            return Kind.TIME64;
         }
         if (type.equals(RowDecode.VARIANT)) {
-            return new Text(name, metadata, c, Text.Form.TEXT, dates);
+            return Kind.TEXT;
         }
         if (type.contains("::")) {
-            return new Text(name, metadata, c, Text.Form.JSON, dates);
+            return Kind.JSON_TEXT;
         }
         throw new com.legend.error.NotImplementedException("column '" + c.name() + "' (" + type + ", slot "
                 + c.slot() + "): no Arrow type for it yet");
+    }
+
+    private Enc encoder(ExecutionPlan.Column c, String name, Map<String, String> metadata) {
+        return switch (kind(c)) {
+            case INT64 -> new Int64(name, metadata, c);
+            case HUGEINT -> new Decimal128(name, metadata, c, 38, 0);
+            case FLOAT64 -> new Float64(name, metadata, c);
+            case DECIMAL128 -> {
+                int[] ps = java.util.Objects.requireNonNull(precisionAndScale(c.slot()), "a declared scale");
+                yield new Decimal128(name, metadata, c, ps[0], ps[1]);
+            }
+            case DIGITS -> new Text(name, metadata, c, Text.Form.DIGITS);
+            case BOOLS -> new Bools(name, metadata, c);
+            case TEXT -> new Text(name, metadata, c, Text.Form.TEXT);
+            case DATE32 -> new Date32(name, metadata, c);
+            case TIMESTAMP -> new TimestampNanos(name, metadata, c);
+            case PURE_TEXT -> new Text(name, metadata, c, Text.Form.PURE);
+            case TIME64 -> new Time64(name, metadata, c);
+            case JSON_TEXT -> new Text(name, metadata, c, Text.Form.JSON);
+            case LIST -> new ListOf(name, metadata, c, encoder(RowDecode.element(c), "item", Map.of()));
+            case STRUCT -> {
+                List<Enc> fields = new ArrayList<>();
+                for (ExecutionPlan.Column f : RowDecode.fields(c)) {
+                    fields.add(encoder(f, f.name(), Map.of()));
+                }
+                yield new StructOf(name, metadata, c, fields);
+            }
+            case MAP -> {
+                ExecutionPlan.Column[] kv = RowDecode.mapSlots(c);
+                yield new MapOf(name, metadata, c, encoder(kv[0], "key", Map.of()), encoder(kv[1], "value", Map.of()));
+            }
+            case UNION -> {
+                List<ExecutionPlan.Column> slots = RowDecode.taggedSlots(c);
+                List<Enc> members = new ArrayList<>(slots.size());
+                for (ExecutionPlan.Column s : slots) {
+                    members.add(encoder(s, s.type(), Map.of("legend.kind", s.type())));
+                }
+                yield new UnionOf(name, metadata, c, members);
+            }
+        };
     }
 
     /** {@code DECIMAL(p,s)}'s p and s ({@code DECIMAL(p)} SQL's scale of zero), or null for a bare {@code DECIMAL}. */
@@ -403,12 +463,10 @@ public final class ArrowWriter implements ResultSink {
         enum Form { TEXT, DIGITS, PURE, JSON }
 
         private final Form form;
-        private final CellText.Forms dates;
 
-        Text(String name, Map<String, String> metadata, ExecutionPlan.Column c, Form form, CellText.Forms dates) {
+        Text(String name, Map<String, String> metadata, ExecutionPlan.Column c, Form form) {
             super(new ArrowField(name, new ArrowType.Utf8(), true, List.of(), metadata), c);
             this.form = form;
-            this.dates = dates;
         }
 
         @Override
@@ -428,8 +486,8 @@ public final class ArrowWriter implements ResultSink {
                         case Long l -> Long.toString(l);
                         default -> refusedText(cell, "a decimal's digits");
                     };
-                    case PURE -> CellText.pure(cell, column, dates);
-                    case JSON -> Json.toCompact(CellText.pureJson(cell, column, dates));
+                    case PURE -> CellText.pure(cell, column);
+                    case JSON -> Json.toCompact(CellText.pureJson(cell, column));
                 };
                 v[i] = text.getBytes(StandardCharsets.UTF_8);
             }

@@ -149,7 +149,7 @@ class ResultWritersTest {
         // the same way spells as legend-engine's TDS does, nine digits (INSTANT, 2026-10-29: ColumnFacts.precision gives
         // the fact by the result's shape)
         // every time-bearing value in S312's one form, six digits and Z (W4's audit, 2026-11-16; a value's written
-        // precision is legend-pure's print form, the edge's: Presenter.LEGEND_PURE)
+        // precision is legend-pure's print form, the edge's: Presenter.legendPureCells)
         assertEquals("2024-01-02T10:30:00.000000000Z", CellText.pure(PureDateLiteral.parse("2024-01-02T10:30"),
                 col("t", "DateTime", "TEMPORAL_TEXT", ExecutionPlan.Precision.WRITTEN)));
         assertEquals("2024-01-02T10:00:00.000000000Z", CellText.pure(PureDateLiteral.parse("2024-01-02T10"),

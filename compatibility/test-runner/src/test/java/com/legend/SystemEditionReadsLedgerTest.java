@@ -56,12 +56,15 @@ class SystemEditionReadsLedgerTest extends EditionReadsLedgerTest {
             // option (C40), the one-form JSON grammar (C42), a side's shape asked with a style (C43), the raw-SQL hook
             // (C04) and the writer hooks (C35): 66 kinds, 77 call sites, L8's ground
             Map.entry("compat.AppealRun -> compat.Appeals.<init>", 1),
-            Map.entry("compat.Appeals -> compat.CompiledPureHostForms.INSTANCE", 1),
+            // (compat.Appeals -> compat.CompiledPureHostForms.INSTANCE and compat.ProjectRun -> the same, 1 each: gone
+            // 2026-12-03, the one-edition program's L7, census C29b -- each hearing words a caught error itself, and the
+            // hook type HostForms is deleted; testexec.BodyRun -> testexec.HostForms.caught, testexec.HostRules ->
+            // testexec.LiteHostForms.STRICT and testexec.NoEdgeRun -> testexec.LiteHostForms.STRICT, 1 each, went with
+            // it, and BodyRun reads the hearing once, for a caught error's words, not twice)
             // L8, defect F01 (2026-12-02): a legend-engine project's tests run compat.ProjectRun, which prints a side at the
             // edge (compat.EngineProjectAudience -> compat.CompiledPureHostForms.INSTANCE and -> testexec.NoEdgeRun.with,
             // 1 each: gone)
             Map.entry("compat.EngineProjectAudience -> compat.ProjectRun.INSTANCE", 1),
-            Map.entry("compat.ProjectRun -> compat.CompiledPureHostForms.INSTANCE", 1),
             // L4 (2026-12-03, defect F09; item 22 (5) of the plan of record, "tests yes", its pins by kind under item 22
             // (3)): a legend-engine project's service tests run at legend-engine's door, its audience's one choice --
             // the audience and its three answers (admitted, edgeRun, options) in place of lite's edition and the
@@ -81,17 +84,15 @@ class SystemEditionReadsLedgerTest extends EditionReadsLedgerTest {
             Map.entry("testdoor.ExecuteOptions -> testexecutionplan.NoEdge.NONE", 1),
             Map.entry("testdoor.ExecuteOptions -> testplan.PlanningOptions.catalogPreloaded", 1),
             Map.entry("testdoor.ExecuteOptions -> testplan.PlanningOptions.withCatalogPreloaded", 1),
-            Map.entry("testexec.BodyRun -> testexec.EdgeHearing.hostForms", 2),
+            Map.entry("testexec.BodyRun -> testexec.EdgeHearing.caught", 1),
             Map.entry("testexec.BodyRun -> testexec.EdgeHearing.judged", 1),
             Map.entry("testexec.BodyRun -> testexec.EdgeHearing.listener", 1),
             Map.entry("testexec.BodyRun -> testexec.EdgeHearing.writing", 1),
-            Map.entry("testexec.BodyRun -> testexec.HostForms.caught", 1),
             Map.entry("testexec.Equality -> testexec.LiteHostForms.STRICT", 1),
             Map.entry("testexec.Equality -> testexec.LiteHostForms.equalDates", 1),
-            Map.entry("testexec.HostRules -> testexec.LiteHostForms.STRICT", 1),
-            Map.entry("testexec.NoEdgeRun -> testexec.LiteHostForms.STRICT", 1),
             Map.entry("testexec.SideShapes -> result.ResultSink.execution", 1),
-            Map.entry("testexec.TestRunner -> result.ResultSink.needsAPlan", 1),
+            // (testexec.TestRunner -> result.ResultSink.needsAPlan, 1: gone 2026-12-03, L7's C35 -- the test run's refusal
+            // of a receiver that needs a plan, deleted with the question)
             Map.entry("testexec.TestRunner -> testexec.EdgeHearing.afterFailure", 1),
             Map.entry("testexec.TestRunner -> testexec.EdgeHearing.decide", 1),
             Map.entry("testexec.TestRunner -> testexec.EdgeHearing.listener", 1),
@@ -154,7 +155,9 @@ class SystemEditionReadsLedgerTest extends EditionReadsLedgerTest {
     private static final Set<String> SYSTEM_CARRIERS = Set.of(
             "com.legend.testplan.EngineTestText", "com.legend.testplan.TextCollector",
             "com.legend.testexecutionplan.Edge", "com.legend.testexec.EdgeRun", "com.legend.testexec.EdgeHearing",
-            "com.legend.testexec.HostForms", "com.legend.test.Audience");
+            "com.legend.test.Audience");
+    // (com.legend.testexec.HostForms: deleted 2026-12-03, the one-edition program's L7, census C29b -- it held a caught
+    // error's words alone, now the hearing's, EdgeHearing#caught)
     // (com.legend.testexecutionplan.JsonGrammar: deleted 2026-12-02, the one-edition program's L2, census C42 -- a
     // two-form kind of one form, its readers' rows gone with it: JudgeJson reached through it, 9 sites)
 

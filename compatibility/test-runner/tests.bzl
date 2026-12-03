@@ -153,6 +153,8 @@ COMPAT_GUARD_SRCS = [
     "src/test/java/com/legend/UpstreamBranchesTest.java",
     "src/test/java/com/legend/planner/PlantedCompatReach.java",
     "src/test/java/com/legend/edge/PlantedCoreInternalsReach.java",
+    # a test body's run makes no legend-engine answer (the one-edition program's L7, census C35, 2026-12-03)
+    "src/test/java/com/legend/testexec/PlantedEngineAnswer.java",
 ]
 
 # The core's ArchitectureTest rules that hold of every class whatever its module: run again here, over every module's

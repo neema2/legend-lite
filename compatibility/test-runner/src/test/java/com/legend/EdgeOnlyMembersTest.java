@@ -278,10 +278,10 @@ class EdgeOnlyMembersTest {
             // (2026-11-26, the edition program's step 4: the two-argument form went; the route passes its door's
             // comparison setting too, so that lite's strictness inside bodies does not reach legend-engine's compile
             // route -- the same door, the same ruling, one more argument; the text form's twin joins it)
-            Map.entry("com.legend.Compiler#compileErrors(com.legend.protocol.Protocol$PureModelContextData, java.util.function.Function, com.legend.compiler.spec.edition.Edition)",
-                    "2026-11-18, 2026-11-26, 2026-12-01: lite's compiler door over its own protocol records, the caller wording each error and naming its edition (the orchestrator's ruling; an edition since the one-edition program's E-2)"),
-            Map.entry("com.legend.Compiler#compileErrors(java.lang.String, java.util.function.Function, com.legend.compiler.spec.edition.Edition)",
-                    "2026-11-26, 2026-12-01: the same door over a model's text, for legend-engine's compile route (the edition program's step 4; an edition since E-2)"),
+            Map.entry("com.legend.Compiler#compileFailures(com.legend.protocol.Protocol$PureModelContextData, com.legend.compiler.spec.edition.Edition)",
+                    "2026-11-18, 2026-11-26, 2026-12-01, 2026-12-03: lite's compiler door over its own protocol records, the caller naming its edition (the orchestrator's ruling; an edition since the one-edition program's E-2) and wording each error it returns (the words the caller's, not handed in, since L7's C38)"),
+            Map.entry("com.legend.Compiler#compileFailures(java.lang.String, com.legend.compiler.spec.edition.Edition)",
+                    "2026-11-26, 2026-12-01, 2026-12-03: the same door over a model's text, for legend-engine's compile route (the edition program's step 4; an edition since E-2; the errors returned typed since L7's C38)"),
             // stage B's B1 (2026-11-20, errors as records; D2, the user's pre-approval of B1's guard moves, ~17:00): a raised
             // error's site record, read by type (the edge's WebAssembly planner holds no exec class) -- the edge words
             // legend-pure's sentence from it after the run

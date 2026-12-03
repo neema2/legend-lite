@@ -18,8 +18,10 @@ import java.util.List;
  * receiver the answer's shape, its execution and the plan's stated answer before any statement runs
  * ({@link ResultSink#planned}), so a relation's envelope is made -- and a column with no builder entry, a value whose
  * type the engine's builder has no spelling of, a value or a graph fetch under Arrow refused -- before a write program
- * changes anything, as before. A receiver no plan was told (a test body's answer) refuses by name
- * ({@link ResultSink#needsAPlan}). Since step 8's part B (items 8 and 9, 2026-11-30) a value is answered too: a
+ * changes anything, as before. A receiver no plan was told refuses by name at its first column; a test body's
+ * answer is never one of these, by construction (no class of the test runner or of compatibility makes one,
+ * {@code SystemArchitectureTest.noTestBodyRunMakesLegendEnginesAnswer}; the one-edition program's L7, census C35,
+ * 2026-12-03: until then the receiver answered {@code ResultSink#needsAPlan} and the test run refused it). Since step 8's part B (items 8 and 9, 2026-11-30) a value is answered too: a
  * statement's elements in legend-engine's relational frame of a {@code dataTypeBuilder}, and a folded constant bare
  * ({@link PureV1Writer#value}, {@link PureV1Writer#bare}); a print at the end of a query is the door's
  * ({@code PureV1Routes.execute}), written by {@link PureV1Writer#printed}.
@@ -70,7 +72,7 @@ public final class EngineAnswers {
     }
 
     /** legend-engine's Arrow answer onto {@code out}: a relation under the envelope's metadata, a date's text in
-     *  legend-pure's form ({@link Presenter#LEGEND_PURE}); a graph fetch and a value refused. */
+     *  legend-pure's text ({@link Presenter#legendPureCells}); a graph fetch and a value refused. */
     public static ResultSink arrow(java.io.OutputStream out, PureV1Writer.Facts facts) {
         return new Planned((plan, execution) -> switch (plan.answerShape()) {
             case OBJECTS -> throw new IllegalArgumentException("ARROW_IPC answers a relation query; a graph fetch "
@@ -81,12 +83,12 @@ public final class EngineAnswers {
                 // the JSON route's rule (engine above); the metadata's activity names the execution (the door's id)
                 java.util.UUID ran = PureV1Writer.ran(execution);
                 if (stated == null) {
-                    yield new ArrowWriter(out, columns -> PureV1Writer.arrowMetadata(facts, sql, columns, ran),
-                            Presenter.LEGEND_PURE);
+                    yield Presenter.legendPureCells(new ArrowWriter(out,
+                            columns -> PureV1Writer.arrowMetadata(facts, sql, columns, ran)));
                 }
                 PureV1Writer.envelope(facts, sql, stated);
-                yield new ArrowWriter(out, columns -> PureV1Writer.arrowMetadata(facts, sql, stated, ran),
-                        Presenter.LEGEND_PURE);
+                yield Presenter.legendPureCells(new ArrowWriter(out,
+                        columns -> PureV1Writer.arrowMetadata(facts, sql, stated, ran)));
             }
             // a value under ARROW_IPC: what legend-engine answers is unasked, so refused by name (answered in JSON)
             case VALUE -> throw new com.legend.error.NotImplementedException("execute: a " + facts.value().shape()
@@ -110,11 +112,6 @@ public final class EngineAnswers {
         Planned(Maker maker, String what) {
             this.maker = maker;
             this.what = what;
-        }
-
-        @Override
-        public boolean needsAPlan() {
-            return true;
         }
 
         @Override

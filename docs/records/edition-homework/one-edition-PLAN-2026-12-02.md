@@ -295,6 +295,28 @@ Every landing step reports these numbers first, before and after. The guard that
    product's by its style alone, and its canaries hold that (a door whose code is typed in legend-engine's edition and
    writes nothing of its own is identical). The finish line: the core's rows to go 23 -> 22 (L6) -> 21 (L5), the
    system's 24 -> 23 -> 22.
+27. **L7's slices 2 and 3, what they did** (2026-12-03, the same branch; no ruling needed, item 22's (3) for the pins).
+   The core hands out lite's typed values and each door words or spells them; four hooks that carried a door's words
+   or forms into the core are deleted, none replaced by another. **C38:** a model's compile errors come out typed,
+   `Compiler.compileFailures(model, edition)`; lite's `compilation/compile` route words each as its refusal record,
+   legend-engine's as `edge.PureMessages.compile`; the `words` overloads are deleted (`compileErrors` keeps lite's
+   messages). **C39:** the saved-query and saved-cube stores answer a typed refusal (`SavedQueries.Answer#refusal`);
+   lite's mount words it, legend-engine's path `edge.StoreWords.engineAnswer`; `LITES_WORDS` and every `words`
+   parameter are deleted. **C29b** (the system's): a caught error's words are the run's hearing's
+   (`EdgeHearing#caught`), the host judge's `HostForms` type deleted. **C35's `needsAPlan`:** deleted from the result
+   sink and its two delegations; the receivers that need a stated answer are legend-engine's, which no test body's run
+   makes -- now a structural rule, `SystemArchitectureTest.noTestBodyRunMakesLegendEnginesAnswer`, bitten by a planted
+   maker. **C34:** the product's writers write one text a type; `CellText.Forms`, its product form and the Arrow
+   writer's forms constructor are deleted. legend-pure's date text on the pure/v1 Arrow route and the host's is a
+   receiver at the edge in front of the product's writer (`edge.Presenter.legendPureCells`), which re-spells only the
+   dates the writer writes as text, by the writer's own rule (`ArrowWriter.kind`), so the bytes are the same; the
+   legend-pure text of a List, a Pair and a Map that went with the forms was never reached (the writer writes a
+   collection as an Arrow list, struct or map). The finish line: the core's rows to go 21 -> 17 (C38, C39, C35's
+   `needsAPlan`, C34), the system's 22 -> 17 (and C29b). **Waiting on the user:** C12c (may `serialize`, read through
+   `execute(...).values`, join the print rule's strip list -- the spike moved no answer), and with it C12d, which
+   re-encodes the reference at the same print sites; C35's `execution` and `planned` ((a) fold into the data
+   `answers` carries, recommended, or (b) keep as writer data); and slices 4 to 6's batch (C07a, C07b, C13, C14, C15,
+   C05, C06).
 
 ## 3. What is proven (branch `claude/edition-proof-z7trsb`, draft PR #147 for CI)
 

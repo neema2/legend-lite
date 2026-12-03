@@ -29,8 +29,14 @@ class SavedQueriesTest {
         clock.addAndGet(10);
         // legend-engine's query API, its refusals in its words as the edge mounts it (D1.8, W8 of
         // docs/records/d-plan-2026-11-16.md: the product's own path speaks lite's, theProductsPathSpeaksLitesWords)
-        return SavedQueries.answer(new SavedQueries(new FileRecords(dir), clock::get), method, rest, query, body, user,
-                com.legend.edge.EdgeServer::storeWords);
+        return engines(SavedQueries.answer(new SavedQueries(new FileRecords(dir), clock::get), method, rest, query, body,
+                user));
+    }
+
+    /** The store's answer as the edge's mount at legend-engine's path answers it: its shape and words, worded from the
+     *  typed refusal ({@code edge.StoreWords.engineAnswer}; the one-edition program's L7, C39, 2026-12-03). */
+    private static SavedQueries.Answer engines(SavedQueries.Answer a) {
+        return new SavedQueries.Answer(a.status(), com.legend.edge.StoreWords.engineAnswer(a), a.refusal());
     }
 
     @Test
@@ -202,7 +208,7 @@ class SavedQueriesTest {
 
     @Test
     void withoutAStoreEveryCallIsRefused_andTheCubeStoreIsNotServed() {
-        SavedQueries.Answer a = SavedQueries.answer(null, "GET", "/q1", null, "", "a", com.legend.edge.EdgeServer::storeWords);
+        SavedQueries.Answer a = engines(SavedQueries.answer(null, "GET", "/q1", null, "", "a"));
         assertEquals(500, a.status());
         assertEquals("Query store has not been configured properly (legend-lite: start the server with --query-store"
                 + " DIR)", obj(a).getString("message"));

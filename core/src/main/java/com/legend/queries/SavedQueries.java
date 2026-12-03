@@ -125,9 +125,6 @@ public final class SavedQueries {
         }
     }
 
-    /** A refusal in the product's words: its own message. */
-    public static final java.util.function.Function<Refusal, String> LITES_WORDS = r -> String.valueOf(r.getMessage());
-
     private static final Pattern VALID_ARTIFACT_ID = Pattern.compile("^[a-z][a-z0-9_]*+(-[a-z][a-z0-9_]*+)*+$");
     private static final Pattern JAVA_NAME = Pattern.compile("^[A-Za-z_$][A-Za-z0-9_$]*(\\.[A-Za-z_$][A-Za-z0-9_$]*)*$");
     private static final int MAX_NUMBER_OF_QUERIES = 100;
@@ -162,8 +159,15 @@ public final class SavedQueries {
         return java.util.Collections.unmodifiableMap(out);
     }
 
-    /** An answer as the engine gives it: its status, and its JSON (empty for a 204). */
-    public record Answer(int status, String json) {
+    /** An answer: its status, and its JSON (empty for a 204) -- a refusal's lite's {@code {"kind", "message"}}, the
+     *  {@code refusal} itself beside it, which a mount at another audience's path words in its own sentence and shape
+     *  (the edge's, legend-engine's: {@code edge.StoreWords.engineAnswer}). The one-edition program's L7, C39,
+     *  2026-12-03: until then each mount handed the store its words. */
+    public record Answer(int status, String json, @com.legend.base.Nullable Refusal refusal) {
+        /** A route served: no refusal. */
+        public Answer(int status, String json) {
+            this(status, json, null);
+        }
     }
 
     private final Records records;
@@ -187,26 +191,18 @@ public final class SavedQueries {
      */
     public static Answer answer(@com.legend.base.Nullable SavedQueries store, String method, String rest,
             @com.legend.base.Nullable String rawQuery, String body, String user) {
-        return answer(store, method, rest, rawQuery, body, user, LITES_WORDS);
-    }
-
-    /** {@link #answer(SavedQueries, String, String, String, String, String)}, a refusal worded by {@code words} (the
-     *  edge's route at legend-engine's path: legend-engine's words; D1.8). */
-    public static Answer answer(@com.legend.base.Nullable SavedQueries store, String method, String rest,
-            @com.legend.base.Nullable String rawQuery, String body, String user,
-            java.util.function.Function<Refusal, String> words) {
         if (store == null) {
-            return refused(new Refusal(Refusal.Kind.STORE_NOT_CONFIGURED, List.of("query"), 500), words);
+            return refused(new Refusal(Refusal.Kind.STORE_NOT_CONFIGURED, List.of("query"), 500));
         }
         return served(() -> {
             String[] parts = rest.isEmpty() ? new String[0] : rest.substring(1).split("/", -1);
             String id = parts.length > 0 ? java.net.URLDecoder.decode(parts[0], StandardCharsets.UTF_8) : "";
             if (parts.length > 0 && "dataCube".equals(parts[0])) {
-                return notFound(rest, words);
+                return notFound(rest);
             }
             return switch (method + " " + parts.length + " " + (parts.length > 1 ? parts[1] : "")) {
                 case "POST 0 " -> ok(store.create(body, user));
-                case "POST 1 " -> "search".equals(id) ? ok(store.search(body, user)) : notFound(rest, words);
+                case "POST 1 " -> "search".equals(id) ? ok(store.search(body, user)) : notFound(rest);
                 case "GET 1 " -> "batch".equals(id) ? ok(store.batch(queryParams(rawQuery, "queryIds"))) : ok(store.get(id));
                 case "PUT 1 " -> ok(store.update(id, body, user));
                 case "DELETE 1 " -> {
@@ -218,23 +214,23 @@ public final class SavedQueries {
                     yield ok(store.history(id, v.isEmpty() ? null : version(v.get(0))));
                 }
                 case "PUT 2 patchQuery" -> ok(store.patch(id, body, user));
-                default -> notFound(rest, words);
+                default -> notFound(rest);
             };
-        }, words);
+        });
     }
 
-    /** A route served, its refusal or failure answered in {@code words} -- the one catch both stores share (J9 of the
+    /** A route served, its refusal or failure answered as data -- the one catch both stores share (J9 of the
      *  edge audit, 2026-11-17): a {@link Refusal} is its kind's answer -- a request the store cannot read is one,
      *  raised where it is read ({@link Refusal.Kind#UNREADABLE}, {@link Refusal.Kind#FIELD_UNREAD}; lite's route answers
      *  it as a malformed request: PR #118 fix round, 2026-11-18); any other failure, the store's disk failing among
      *  them, is {@link Refusal.Kind#MALFORMED}: each a 500 naming the exception, as legend-engine answers both. */
-    static Answer served(java.util.function.Supplier<Answer> route, java.util.function.Function<Refusal, String> words) {
+    static Answer served(java.util.function.Supplier<Answer> route) {
         try {
             return route.get();
         } catch (Refusal r) {
-            return refused(r, words);
+            return refused(r);
         } catch (java.io.UncheckedIOException | IllegalArgumentException | ClassCastException e) {
-            return failed(e, words);
+            return failed(e);
         }
     }
 
@@ -285,30 +281,31 @@ public final class SavedQueries {
         }
     }
 
-    /** A refusal answered: its status, and {@code {"kind", "message"}} -- its kind as data (lower case; {@code refused}
-     *  where it names none) and its words its mount's ({@code words}: lite's on lite's route; the edge's mount at
-     *  legend-engine's path rewrites the shape too, edge.StoreWords). J9 of the edge audit, 2026-11-17: the engine's
-     *  envelope ({@code code}, {@code status}) is the edge's alone. */
-    static Answer refused(Refusal r, java.util.function.Function<Refusal, String> words) {
+    /** A refusal answered: its status, {@code {"kind", "message"}} -- its kind as data (lower case; {@code refused}
+     *  where it names none) and lite's words of it -- and the refusal itself, which the edge's mount at
+     *  legend-engine's path words and shapes as legend-engine does (edge.StoreWords). J9 of the edge audit,
+     *  2026-11-17: the engine's envelope ({@code code}, {@code status}) is the edge's alone; L7's C39, 2026-12-03: so
+     *  are its words. */
+    static Answer refused(Refusal r) {
         Map<String, Object> out = new LinkedHashMap<>();
         out.put("kind", r.kind() == null ? "refused" : r.kind().name().toLowerCase(java.util.Locale.ROOT));
-        out.put("message", words.apply(r));
-        return new Answer(r.status, Json.toCompact(out));
+        out.put("message", String.valueOf(r.getMessage()));
+        return new Answer(r.status, Json.toCompact(out), r);
     }
 
     /** A 500 for an exception: {@link Refusal.Kind#MALFORMED}, naming it. */
-    static Answer failed(RuntimeException e, java.util.function.Function<Refusal, String> words) {
+    static Answer failed(RuntimeException e) {
         return refused(new Refusal(Refusal.Kind.MALFORMED, List.of(e.getClass().getSimpleName(),
-                String.valueOf(e.getMessage())), 500), words);
+                String.valueOf(e.getMessage())), 500));
     }
 
     private static Answer ok(String json) {
         return new Answer(200, json);
     }
 
-    /** A path the store does not serve ({@code rest}, under the store), worded by its mount's {@code words}. */
-    static Answer notFound(String rest, java.util.function.Function<Refusal, String> words) {
-        return refused(new Refusal(Refusal.Kind.NO_SUCH_ROUTE, List.of(rest), 404), words);
+    /** A path the store does not serve ({@code rest}, under the store). */
+    static Answer notFound(String rest) {
+        return refused(new Refusal(Refusal.Kind.NO_SUCH_ROUTE, List.of(rest), 404));
     }
 
     private static List<String> queryParams(@com.legend.base.Nullable String rawQuery, String name) {

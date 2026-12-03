@@ -31,15 +31,11 @@ public final class TestRunner {
     }
 
 
-    /** A test body's answer is written in lite's formats, refused before anything is opened or sent otherwise (the
-     *  follow-up audit, 2026-11-09: the engine's answer, which needs a plan's statement and columns, was refused only
-     *  when its writer was first asked for -- after the body's writes, where the answer was not sent early). */
-    private static void lites(@Nullable Output answer) {
-        if (answer instanceof Output.Rows rows && rows.sink().needsAPlan()) {
-            throw new IllegalArgumentException("a test body's answer is written in lite's formats (JSON rows, CSV, or "
-                    + "the caller's receiver): the engine's answer needs a product plan's statement and columns");
-        }
-    }
+    // (lites, a test body's answer refused before anything is opened or sent where its receiver needed a product plan
+    // -- legend-engine's answer, which needs a plan's statement and columns: the follow-up audit, 2026-11-09 -- deleted
+    // 2026-12-03 with the receiver's question it asked, ResultSink#needsAPlan, the one-edition program's L7, census
+    // C35: no class of the test runner or of compatibility makes legend-engine's answer, so no test body is handed one,
+    // by construction -- SystemArchitectureTest.noTestBodyRunMakesLegendEnginesAnswer)
 
     /** THE CORPUS'S PRELOAD, RUN (2026-12-01; docs/records/corpus-catalog-preload-2026-12-01.md): the process's catalog
      *  opened for {@code preload} ({@code TestPlanner.catalogPreload}: the catalog named for a model, with the loads that
@@ -61,7 +57,6 @@ public final class TestRunner {
             com.legend.executionplan.DataStores stores, Edge edge,
             @Nullable AssertListener callers, EdgeRun edgeRun, @Nullable Output answer,
             java.util.UUID execution) {
-        lites(answer);
         // both judges isolated: each plan its own run, then compared (IsolatedRun)
         if (plan.steps().size() == 1 && plan.steps().get(0) instanceof com.legend.testexecutionplan.TestPlan.Isolated pair) {
             IsolatedRun.run(pair, sessions, (p, s, l, a) -> run(p, s, stores, edge, l, edgeRun, a,
@@ -93,12 +88,10 @@ public final class TestRunner {
             @Nullable Output answer, com.legend.exec.StatementOrigin origin, java.util.UUID execution) {
         if (plan.steps().size() == 1 && plan.steps().get(0) instanceof TestPlan.Isolated pair) {
             // both judges isolated on the caller's own session: read-only plans alone (IsolatedRun's refusal)
-            lites(answer);
             IsolatedRun.run(pair, com.legend.exec.SessionSource.given(session), (p, s, l, a) -> run(p, s, stores, edge,
                     l, edgeRun, a, origin, execution), callers, answer);
             return;
         }
-        lites(answer);
         // the caller's answer sink and listener are called back during the run, and before its plan's run scope opens
         // (the answer's sink is made first): they plan nothing (the full audit's must-fix, 2026-11-09)
         try (var callbacks = com.legend.base.RunScope.callingBack()) {

@@ -1976,6 +1976,32 @@ class SystemArchitectureTest {
                 "the server's two host doors, one mint each");
     }
 
+    /**
+     * A TEST BODY'S ANSWER IS WRITTEN IN LITE'S FORMATS, BY CONSTRUCTION (the one-edition program's L7, census C35,
+     * 2026-12-03): legend-engine's answer ({@code edge.EngineAnswers}) needs a product plan's statement and columns, so
+     * no class of the test runner or of compatibility makes one, and no test body's run is handed one. Until then the
+     * test run asked its receiver ({@code ResultSink#needsAPlan}) and refused it before anything ran (the follow-up
+     * audit, 2026-11-09); the question and the refusal are deleted, the rule holds the property instead. A call and a
+     * method reference alike; {@link #theEngineAnswerRuleBitesAPlantedMaker} shows it bites.
+     */
+    @Test
+    void noTestBodyRunMakesLegendEnginesAnswer() {
+        NO_TEST_BODY_RUN_MAKES_LEGEND_ENGINES_ANSWER.check(CORE_PROD_CLASSES);
+    }
+
+    /** The rule of {@link #noTestBodyRunMakesLegendEnginesAnswer}. */
+    static final com.tngtech.archunit.lang.ArchRule NO_TEST_BODY_RUN_MAKES_LEGEND_ENGINES_ANSWER = noClasses()
+            .that().resideInAnyPackage("com.legend.test..", "com.legend.testplan..", "com.legend.testexecutionplan..",
+                    "com.legend.testexec..", "com.legend.testdoor..", "com.legend.probe..", "com.legend.compat..")
+            .should().dependOnClassesThat().haveFullyQualifiedName("com.legend.edge.EngineAnswers");
+
+    /** {@link #noTestBodyRunMakesLegendEnginesAnswer} fails on a class of the test run's package that makes
+     *  legend-engine's answer ({@code testexec.PlantedEngineAnswer}, a test class planted for this alone). */
+    @Test
+    void theEngineAnswerRuleBitesAPlantedMaker() {
+        bites(NO_TEST_BODY_RUN_MAKES_LEGEND_ENGINES_ANSWER, com.legend.testexec.PlantedEngineAnswer.class);
+    }
+
     /** {@link #onlyThePlansReadersMintPlannedSql} fails on a class of exec's package that mints a PlannedSql, by a call
      *  and by a method reference ({@code exec.PlantedPlanText}, a test class planted for this alone; the C final
      *  audit's J2, 2026-11-12: until then the rule had no planted violator). */

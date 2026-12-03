@@ -180,8 +180,7 @@ class CrossTypeRuleTest {
         assertTrue(Compiler.compileErrors(MODEL).stream().anyMatch(m -> m.contains("> compares Integer with Float")),
                 Compiler.compileErrors(MODEL).toString());
         var refused = assertThrows(com.legend.error.NotImplementedException.class,
-                () -> Compiler.compileErrors(MODEL, e -> String.valueOf(e.getMessage()),
-                        com.legend.compiler.spec.edition.Edition.ENGINE));
+                () -> Compiler.compileFailures(MODEL, com.legend.compiler.spec.edition.Edition.ENGINE));
         assertTrue(refused.getMessage().contains("the engine edition is not installed in this build"),
                 refused.getMessage());
     }

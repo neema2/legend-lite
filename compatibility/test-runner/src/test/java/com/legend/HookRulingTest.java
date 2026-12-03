@@ -537,8 +537,10 @@ class HookRulingTest {
         // the host judge is the only judge in compatibility, so no compatibility body runs both judges isolated)
         // (renderedTexts, lite's runs holding two differing strings as differing: the hook deleted 2026-11-24, B3 step
         // 2b -- the two texts are the verdict on every route)
-        assertTrue(productHearing().hostForms() == com.legend.testexec.LiteHostForms.STRICT,
-                "lite's runs never equal two number kinds");
+        // (productHearing().hostForms() == LiteHostForms.STRICT: the hook type deleted 2026-12-03, the one-edition
+        // program's L7, census C29b; lite's hearing words a caught error as its own message)
+        assertEquals("raised", productHearing().caught(new IllegalStateException("raised")),
+                "lite's runs word a caught error as its own message");
         assertTrue(com.legend.testdoor.ExecuteOptions.NONE.edge() == com.legend.testexecutionplan.NoEdge.NONE,
                 "the product's options carry the product's edge hook, never a null");
     }

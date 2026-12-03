@@ -62,7 +62,7 @@ class PureOnlyTextsEditionTest {
         StringBuilder model = new StringBuilder(CLASS);
         REFUSED.keySet().forEach(f -> model.append(f).append('\n'));
         for (Edition e : List.of(Edition.PURE, Edition.ENGINE)) {
-            assertEquals(List.of(), Compiler.compileErrors(model.toString(), t -> String.valueOf(t.getMessage()), e),
+            assertEquals(List.of(), Compiler.compileFailures(model.toString(), e),
                     e.name());
         }
     }

@@ -36,11 +36,9 @@ public interface ResultSink {
     default void planned(ExecutionPlan plan) {
     }
 
-    /** Whether this receiver writes only an answer a plan states ({@link #planned}): a test body's answer, which no
-     *  product plan states, is refused before its run where it is (W8; until then by Output's engine variants). */
-    default boolean needsAPlan() {
-        return false;
-    }
+    // (needsAPlan, whether this receiver writes only an answer a plan states, which a test body's run refused before
+    // anything ran: deleted 2026-12-03, the one-edition program's L7, census C35 -- the receivers that need a plan are the
+    // compatibility edge's, which no test body's run makes, SystemArchitectureTest.noTestBodyRunMakesLegendEnginesAnswer)
 
     /** The result's columns, in order, before any batch. */
     void columns(List<ExecutionPlan.Column> columns) throws IOException;

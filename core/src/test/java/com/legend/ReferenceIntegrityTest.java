@@ -47,7 +47,9 @@ class ReferenceIntegrityTest {
     /** legend-engine's words of each error (the edge's, {@code PureMessages.compile}; D1.6, W7 of
      *  docs/records/d-plan-2026-11-16.md): this test holds lite's refusals to upstream's, word for word. The product
      *  says the same sentence of each kind since the one catalog ({@link #theProductWordsAKindAsUpstreamDoes}). */
-    private static final java.util.function.Function<Throwable, String> UPSTREAM = com.legend.edge.PureMessages::compile;
+    private static List<String> upstream(List<RuntimeException> failures) {
+        return failures.stream().map(com.legend.edge.PureMessages::compile).toList();
+    }
 
     /** The product's sentence of a kind: legend-engine's, the one catalog's (stage B's BE, the user's ruling of
      *  2026-11-21; lite's own words from D1.6 until then). */
@@ -64,16 +66,18 @@ class ReferenceIntegrityTest {
     private static void refused(String model, String expected) {
         String text = BASE + model;
         assertTrue(engineReads(text), "legend-engine's grammar reads it (else refusedAsText): " + model);
-        assertOneError(Compiler.compileErrors(text, UPSTREAM), expected, "the text");
-        assertOneError(Compiler.compileErrors(ModelReader.read(com.legend.json.Json.parse(ProtocolEmitter.emit(PmcdParser.parseModel(text)), new com.legend.json.Json.Config(4096))),
-                UPSTREAM, com.legend.compiler.spec.edition.Edition.ENGINE), expected, "the JSON");
+        assertOneError(upstream(Compiler.compileFailures(text, com.legend.compiler.spec.edition.Edition.LITE)), expected,
+                "the text");
+        assertOneError(upstream(Compiler.compileFailures(ModelReader.read(com.legend.json.Json.parse(ProtocolEmitter.emit(PmcdParser.parseModel(text)), new com.legend.json.Json.Config(4096))),
+                com.legend.compiler.spec.edition.Edition.ENGINE)), expected, "the JSON");
     }
 
     /** As {@link #refused}, for a construct only lite's dialect reads as written (a generic class, which
      *  legend-engine's grammar refuses; a function's constraints and a supertype's arguments, which it drops: rule A,
      *  S89), so only the text carries it. */
     private static void refusedAsText(String model, String expected) {
-        assertOneError(Compiler.compileErrors(BASE + model, UPSTREAM), expected, "the text");
+        assertOneError(upstream(Compiler.compileFailures(BASE + model, com.legend.compiler.spec.edition.Edition.LITE)),
+                expected, "the text");
     }
 
     /** Compiled with no error from its text and from its JSON (asserted readable, as {@link #refused}). */
