@@ -25,16 +25,30 @@ public final class StepAfterInlining {
     private StepAfterInlining() {
     }
 
-    /** {@code statement} handed to {@code env}'s step and taken back checked: its type intact, no user call in it, and
-     *  no call left of a function whose value the core does not compute (refused by name). With no step installed, the
-     *  statement as it is, any such call in it refused by name. */
-    public static TypedSpec handed(TypedSpec statement, List<TypedSpec> letPrefix, SpecCompiler specs, PlanEnv env) {
-        AfterInlining step = env.afterInlining();
-        if (step == null) {
-            refuseAny(statement, true);
-            return statement;
+    /** The product's step, every program's but the tests' harness's: it answers nothing, and a call in the statement of
+     *  a function whose value the core does not compute, a plan handle's included, is refused by name ({@link
+     *  #refusal}). A step is always installed (the one-edition program's audit of 2026-12-03: an absent step, checked
+     *  where it was read, was a decision by who is asking in every reader; it is an object of its own now, as {@code
+     *  NoEdgeRun.NONE} is the product's run hook). */
+    public static final AfterInlining REFUSING = StepAfterInlining::refusing;
+
+    private static TypedSpec refusing(TypedSpec statement, List<TypedSpec> letPrefix, SpecCompiler specs, PlanEnv env) {
+        refuseAny(statement, true);
+        return statement;
+    }
+
+    /** The refusal of a call whose value the core does not compute: its own kind, so a caller that tolerates a plan's
+     *  named refusals as "no rows" never takes it for one ({@code PlanAllocations.registerPlanRows}). */
+    public static final class Refused extends com.legend.error.NotImplementedException {
+        Refused(String message) {
+            super(message);
         }
-        TypedSpec back = step.statement(statement, letPrefix, specs, env);
+    }
+
+    /** {@code statement} handed to {@code env}'s step and taken back checked: its type intact, no user call in it, and
+     *  no call left of a function whose value the core does not compute (refused by name). */
+    public static TypedSpec handed(TypedSpec statement, List<TypedSpec> letPrefix, SpecCompiler specs, PlanEnv env) {
+        TypedSpec back = env.afterInlining().statement(statement, letPrefix, specs, env);
         if (back != statement) {
             if (!back.info().equals(statement.info())) {
                 throw new IllegalStateException("the step after inlining changed a statement's type, "
@@ -51,8 +65,8 @@ public final class StepAfterInlining {
     }
 
     /** The refusal by name of a call of a function whose value the core does not compute (register S427). */
-    public static com.legend.error.NotImplementedException refusal() {
-        return new com.legend.error.NotImplementedException("legend-engine's plan-text functions (toSQLString,"
+    public static Refused refusal() {
+        return new Refused("legend-engine's plan-text functions (toSQLString,"
                 + " toSQLStringPretty, toNonExecutableSQLString, planToString, planToStringWithoutFormatting,"
                 + " executionPlan and the DDL text generators) are not a user's to call: no door answers them"
                 + " (legend-engine refuses a query or a model that calls one when it compiles it, \"Function does not"

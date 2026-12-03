@@ -74,9 +74,10 @@ public interface ProgramKinds {
     }
 
     /** The step the program's statements are handed to after inlining ({@link AfterInlining}; census C07b of the
-     *  one-edition program, 2026-12-03), or none: the query door's and every product program's. The test planner hands
-     *  the one its run's options carry, which the tests' harness alone installs. */
-    default @com.legend.base.Nullable AfterInlining afterInlining() {
-        return null;
+     *  one-edition program, 2026-12-03): the product's ({@link StepAfterInlining#REFUSING}), the query door's and every
+     *  product program's. The test planner hands the one its run's options carry: the product's, or the tests'
+     *  harness's own. */
+    default AfterInlining afterInlining() {
+        return StepAfterInlining.REFUSING;
     }
 }

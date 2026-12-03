@@ -91,20 +91,20 @@ public final class ProgramFrames {
      *  test body's, a product write program at pure/v1 among them). */
     private final boolean testBody;
 
-    /** The step the program's statements are handed to after inlining ({@link ProgramKinds#afterInlining}), or none. */
-    private final @com.legend.base.Nullable AfterInlining afterInlining;
+    /** The step the program's statements are handed to after inlining ({@link ProgramKinds#afterInlining}). */
+    private final AfterInlining afterInlining;
 
     ProgramFrames() {
-        this(false, null);
+        this(false, StepAfterInlining.REFUSING);
     }
 
-    ProgramFrames(boolean testBody, @com.legend.base.Nullable AfterInlining afterInlining) {
+    ProgramFrames(boolean testBody, AfterInlining afterInlining) {
         this.testBody = testBody;
-        this.afterInlining = afterInlining;
+        this.afterInlining = java.util.Objects.requireNonNull(afterInlining, "the step after inlining");
     }
 
-    /** The step the program's statements are handed to after inlining, or none ({@link AfterInlining}). */
-    public @com.legend.base.Nullable AfterInlining afterInlining() {
+    /** The step the program's statements are handed to after inlining ({@link AfterInlining}). */
+    public AfterInlining afterInlining() {
         return afterInlining;
     }
 

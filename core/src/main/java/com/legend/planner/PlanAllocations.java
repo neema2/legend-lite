@@ -84,14 +84,13 @@ public final class PlanAllocations {
         TypedNativeCall pnBound =
                 (TypedNativeCall) pn.withChildren(bound);
         // the handle's call handed to the step after inlining its program installed, which registers the handle's rows
-        // under its scope (census C07b, 2026-12-03: until then asked of the plan style's facet); with none installed it
-        // is refused by name BEFORE the walk's refusals are caught (J16/K4 of the edge audit, 2026-11-17, G7): that
-        // refusal fails the body -- it is never "no rows"
-        if (env.afterInlining() == null) {
-            throw StepAfterInlining.refusal();
-        }
+        // under its scope (census C07b, 2026-12-03: until then asked of the plan style's facet); the product's step
+        // refuses it by name, and that refusal fails the body -- it is never "no rows" (J16/K4 of the edge audit,
+        // 2026-11-17, G7)
         try {
             StepAfterInlining.handed(pnBound, letPrefix, specs, env);
+        } catch (StepAfterInlining.Refused e) {
+            throw e;
         } catch (NotImplementedException | com.legend.sql.DialectCapability
                 | com.legend.lowering.Lowerer.IsolationWall e) {
             // the plan model's NAMED refusals alone (C5-J item 4, 2026-11-15, G7: until then any IllegalStateException

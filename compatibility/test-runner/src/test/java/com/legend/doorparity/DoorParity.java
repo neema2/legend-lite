@@ -273,7 +273,7 @@ public final class DoorParity {
      *  product's options carry none (L8, 2026-12-02: until then a facet of the style, its answer the observer's). */
     private static ExecuteOptions observedIn(ExecuteOptions options, PlanStyle style, Set<String> product) {
         ExecuteOptions observed = options.withStyle(new Observed(style, product));
-        return product.contains(ENGINE_TEXT) ? observed.withSqlTextArm(null) : observed;
+        return product.contains(ENGINE_TEXT) ? observed.withSqlTextArm(com.legend.testplan.NoEngineTestText.NONE) : observed;
     }
 
     /** The door's plan with each part in {@code product} given the product's answer; a refusal as its own text. */

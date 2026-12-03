@@ -12,8 +12,10 @@ import java.util.List;
  * THE TEST PLANNER'S QUESTIONS TO THE ENGINE-TEXT HOOK (census C4, the orchestrator's ruling of 2026-11-17): each asks
  * the run's options for the {@link EngineTestText} arm the tests' harness installed ({@link PlanningOptions#sqlTextArm};
  * the one-edition program's L8, 2026-12-02: until then the plan style was asked whether it answered the facet,
- * {@code PlanStyle.answers}, census C09). Where none is installed every answer is "no", so an engine-text assert takes the
- * ordinary path and its upstream text native is refused by name at lowering. No knowledge of upstream's text here --
+ * {@code PlanStyle.answers}, census C09). The product's arm ({@link NoEngineTestText#NONE}, every run's but the harness's
+ * that asserts legend-engine's SQL text) answers "no" to each, so an engine-text assert takes the ordinary path and its
+ * upstream text native is refused by name at lowering (an absent arm checked in each gate until the one-edition program's
+ * audit, 2026-12-03). No knowledge of upstream's text here --
  * the gates themselves (which helpers are roots, what reaches upstream's text) are the arm's answers.
  */
 final class EngineTextGates {
@@ -21,42 +23,37 @@ final class EngineTextGates {
     private EngineTextGates() {
     }
 
-    /** The engine-text arm the harness installed in the run's options; null where none is (every product run). */
-    static @com.legend.base.Nullable EngineTestText facet(BodyDriver.ExecEnv env) {
+    /** The engine-text arm the run's options carry: the harness's, or the product's, which claims nothing. */
+    static EngineTestText facet(BodyDriver.ExecEnv env) {
         return env.options().sqlTextArm();
     }
 
-    /** Whether {@code fqn} is an engine-text ROOT arm's helper, on this style. */
+    /** Whether {@code fqn} is an engine-text ROOT arm's helper. */
     static boolean isRoot(BodyDriver.ExecEnv env, @com.legend.base.Nullable String fqn) {
-        EngineTestText f = facet(env);
-        return fqn != null && f != null && f.isRoot(fqn);
+        return fqn != null && facet(env).isRoot(fqn);
     }
 
-    /** Whether an equality's sides reach upstream's text, on this style. */
+    /** Whether an equality's sides reach upstream's text. */
     static boolean reachesUpstreamText(BodyDriver.ExecEnv env, String name, boolean wantEqual, List<TypedSpec> args,
             List<TypedSpec> letPrefix, SpecCompiler specs) {
-        EngineTestText f = facet(env);
-        return f != null && f.reachesUpstreamText(name, wantEqual, args, letPrefix, specs);
+        return facet(env).reachesUpstreamText(name, wantEqual, args, letPrefix, specs);
     }
 
-    /** The engine-text arm's check for {@code bare}, on this style: null where it judges none or does not claim it. */
+    /** The engine-text arm's check for {@code bare}: null where it judges none or does not claim it. */
     static HostSides.@com.legend.base.Nullable Check armFor(TypedSpec bare, List<TypedSpec> letPrefix,
             SpecCompiler specs, BodyDriver.ExecEnv env, AssertVerdicts.@com.legend.base.Nullable SpliceHook hook) {
-        EngineTestText f = facet(env);
-        TextPlanned p = f == null ? null : f.plan(new TextAsk(bare, letPrefix, specs, env, hook));
+        TextPlanned p = facet(env).plan(new TextAsk(bare, letPrefix, specs, env, hook));
         return p == null ? null : p.check;
     }
 
-    /** Whether {@code check} is the arm's not-a-constant answer, on this style. */
+    /** Whether {@code check} is the arm's not-a-constant answer. */
     static boolean notAConstant(BodyDriver.ExecEnv env, HostSides.@com.legend.base.Nullable Check check) {
-        EngineTestText f = facet(env);
-        return f != null && f.notAConstant(check);
+        return facet(env).notAConstant(check);
     }
 
     /** The side a not-a-constant check names (asked only where {@link #notAConstant} holds). */
     static String why(BodyDriver.ExecEnv env, HostSides.@com.legend.base.Nullable Check check) {
-        return java.util.Objects.requireNonNull(facet(env), "a not-a-constant answer with no engine-text facet")
-                .why(check);
+        return facet(env).why(check);
     }
 
     /** The statement origin put in force on {@code env}'s text collector: what was in force before, to restore; none

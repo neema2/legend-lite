@@ -10,8 +10,9 @@ import java.util.List;
  * of 2026-12-03, plan of record item 35, "Yes to the first two"): what legend-engine prints at planning that its own
  * tests and legend-pure's compute with or send to the database. Installed in a run's options by the door definitions
  * that run those tests ({@link PlanningOptions#withUpstreamPlans}: {@code compat.HarnessDoor} and legend-engine's project
- * door; its implementation {@code compat.EnginePlanTexts}), never by a product caller; where none is installed each is
- * refused by name. Until 2026-12-03 a facet of the door's plan style ({@code PlanStyle.facet}, the core's
+ * door; its implementation {@code compat.EnginePlanTexts}), never by a product caller; every other run's is the
+ * product's, {@link NoUpstreamPlans#NONE}, which refuses each by name (never an absent hook: the one-edition program's
+ * audit, 2026-12-03). Until 2026-12-03 a facet of the door's plan style ({@code PlanStyle.facet}, the core's
  * {@code planner.UpstreamPlans}), asked inside the planner.
  */
 @com.legend.base.OpenLine("B2") public interface UpstreamPlans {
@@ -29,4 +30,7 @@ import java.util.List;
     /** {@link #engineSeedSql} for a seed written as records. */
     List<String> engineSeedSqlFromRecords(List<List<String>> records, com.legend.model.DatabaseDefinition db,
             java.util.function.Function<String, java.util.Optional<com.legend.model.DatabaseDefinition>> lookup);
+
+    /** The body checked before either judge plans it: what this hook cannot answer refused by name there, once. */
+    void check(com.legend.TypedQuery body);
 }

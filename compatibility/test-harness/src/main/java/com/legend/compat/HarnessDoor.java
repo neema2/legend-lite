@@ -40,7 +40,7 @@ public enum HarnessDoor {
     // lite's own door: the body and the query as written, lite's own words, no print lifted (lite's route prints in the
     // database), the product's style, no edge recorded and no appeal heard, any judge
     LITE(typed -> typed, typed -> typed, e -> String.valueOf(e.getMessage()), query -> null, (query, runtime) -> query,
-            PlanStyle.PRODUCT, null, false, EnumSet.allOf(JudgeMode.class), JudgeMode.BOTH),
+            PlanStyle.PRODUCT, null, Edge.NONE, EnumSet.allOf(JudgeMode.class), JudgeMode.BOTH),
     // legend-pure's door: a body read as legend-pure's tests read it (the edge's test-body door, B3 step 2, 2026-11-24),
     // a query's comparisons across types answered Pure's way, legend-pure's words, a final print lifted (a value's too),
     // legend-pure's style (UPSTREAM, in the harness's dialects where its setup SQL is H2's), the compatibility edge, the
@@ -48,7 +48,7 @@ public enum HarnessDoor {
     // its PCT with no store)
     PURE(UpstreamTestBodies::admittedForPure, com.legend.edge.PureComparisons::asPures,
             com.legend.edge.PureMessages::compile, query -> com.legend.edge.PrintedRelations.lift(query, true),
-            (query, runtime) -> query, com.legend.edge.PureText.UPSTREAM, HarnessText.UPSTREAM, true,
+            (query, runtime) -> query, com.legend.edge.PureText.UPSTREAM, HarnessText.UPSTREAM, Edge.COMPATIBILITY,
             EnumSet.of(JudgeMode.HOST), JudgeMode.HOST),
     // legend-engine's door: a body read and planned as the product's legend-engine door for a body reads and plans it
     // (EngineProjectAudience, a project's own tests: the door defined once there, this one built on it -- L8, C30, the
@@ -58,7 +58,7 @@ public enum HarnessDoor {
     ENGINE(EngineProjectAudience::read, com.legend.edge.EngineComparisons::asTheDatabases,
             com.legend.edge.PureMessages::compile, query -> com.legend.edge.PrintedRelations.lift(query, false),
             HarnessDoor::underTheRuntime, EngineProjectAudience.BODY_STYLE, HarnessText.ENGINE_TESTS,
-            true, EnumSet.of(JudgeMode.HOST), JudgeMode.HOST);
+            Edge.COMPATIBILITY, EnumSet.of(JudgeMode.HOST), JudgeMode.HOST);
 
     /** The property, read here alone. */
     public static final String PROPERTY = "legend.harness.door";
@@ -80,13 +80,13 @@ public enum HarnessDoor {
     private final Send sends;
     private final PlanStyle bodyStyle;
     private final @Nullable PlanStyle harnessStyle;
-    private final boolean compatibility;
+    private final Edge edge;
     private final Set<JudgeMode> judges;
     private final JudgeMode judge;
 
     HarnessDoor(UnaryOperator<TypedQuery> admitsBody, UnaryOperator<TypedQuery> admitsQuery,
             Function<Throwable, String> words, Lift lifts, Send sends, PlanStyle bodyStyle,
-            @Nullable PlanStyle harnessStyle, boolean compatibility, Set<JudgeMode> judges, JudgeMode judge) {
+            @Nullable PlanStyle harnessStyle, Edge edge, Set<JudgeMode> judges, JudgeMode judge) {
         this.admitsBody = admitsBody;
         this.admitsQuery = admitsQuery;
         this.words = words;
@@ -94,7 +94,7 @@ public enum HarnessDoor {
         this.sends = sends;
         this.bodyStyle = bodyStyle;
         this.harnessStyle = harnessStyle;
-        this.compatibility = compatibility;
+        this.edge = edge;
         this.judges = judges;
         this.judge = judge;
     }
@@ -147,8 +147,7 @@ public enum HarnessDoor {
     /** A test body as this door reads it, before it is planned; where the harness asks for it, each print that is an
      *  assert's argument taken off (the print rule, 2026-11-28: {@code compat.UpstreamPrints.marked}). */
     public TypedQuery admittedBody(TypedQuery typed, Harness harness) {
-        TypedQuery admitted = admitsBody.apply(typed);
-        return compatibility && harness.marksPrints() ? UpstreamPrints.marked(admitted) : admitted;
+        return edge.marks().apply(harness).apply(admitsBody.apply(typed));
     }
 
     /** A query (a PCT case) as this door admits each comparison across types in it (B3 step 5, the one equality). */
@@ -169,13 +168,11 @@ public enum HarnessDoor {
     /** The plan style of this door for {@code harness}: its one style, in the harness's dialects where the harness's
      *  setup SQL is H2's. */
     public PlanStyle style(Harness harness) {
-        if (harness.setupSqlIsUpstreams()) {
-            if (harnessStyle == null) {
-                throw new IllegalArgumentException(harness + " at " + this + "'s door: no style of this door in the"
-                        + " harness's dialects (its setup SQL is H2's)");
-            }
-            return harnessStyle;
-        }
+        return harness.style(this);
+    }
+
+    /** This door's own style for a test body (its harness's when its setup SQL is not H2's). */
+    public PlanStyle bodyStyle() {
         return bodyStyle;
     }
 
@@ -184,7 +181,13 @@ public enum HarnessDoor {
      *  wrote them (legend-engine's PCT adapter: the case under {@code ->from(runtime)}, {@link #underTheRuntime});
      *  itself otherwise. */
     public TypedQuery sent(TypedQuery query, Harness harness, String runtime) {
-        return harness.wholeInTheStore() ? sends.of(query, runtime) : query;
+        return harness.sent(this, query, runtime);
+    }
+
+    /** {@code query} written as upstream's harness sent its programs whole (a PCT case by legend-engine's adapter): this
+     *  door's own sending ({@link Harness#sent}). */
+    public TypedQuery sentWhole(TypedQuery query, String runtime) {
+        return sends.of(query, runtime);
     }
 
     /** {@code query} as legend-engine's own PCT adapter sends a case to the database
@@ -223,6 +226,11 @@ public enum HarnessDoor {
                         && g.arguments().stream().anyMatch(HarnessDoor::holdsCode);
     }
 
+    /** What this door installs of the compatibility edge ({@link Edge}): its parts, asked; never which door it is. */
+    public Edge edge() {
+        return edge;
+    }
+
     /** This door's style in the harness's dialects ({@code compat.HarnessText}: a test that sends legend-engine's H2
      *  text to another database plans in it); refused by name at a door that has none. */
     public PlanStyle harnessStyle() {
@@ -237,28 +245,26 @@ public enum HarnessDoor {
      *  parts for the harness ({@link #dressed}). */
     public com.legend.testdoor.ExecuteOptions options(Harness harness, RawLedger.Recorder recorder,
             com.legend.executionplan.DataStores stores) {
-        return dressed(compatibility
-                ? com.legend.testdoor.ExecuteOptions.recording(new CompatEdge(recorder, stores), stores)
-                : com.legend.testdoor.ExecuteOptions.NONE, harness);
+        return dressed(edge.base().apply(recorder, stores), harness);
     }
 
-    /** {@code options} with this door's planning parts for {@code harness}: its style ({@link #style}); at a compatibility
-     *  door for a harness whose tests assert legend-engine's SQL text, the harness's arm that judges such an assert
-     *  ({@code EdgeEngineTestText}; census C09, L8, 2026-12-02: until then a facet of the harness's styles, asked of the
-     *  style by {@code PlanStyle.answers}), none otherwise -- lite's door installs none: where the arm runs a failed text
-     *  is appealed, and no lite run judges legend-engine's text; and the judges this door allows, so options asking any
-     *  other are refused by name wherever they are made, a test runner's own judge included (rule 4 of the compatibility
-     *  program's rules of record at a compatibility door: census C26's link "onto the setting's judges", L8; until then
-     *  the test planner asked the run's style whether it was the product's). And at a compatibility door, legend-engine's
-     *  plan text ({@link EnginePlanTexts}: the step after inlining that answers the plan-text functions legend-engine's
-     *  and legend-pure's tests call, and their seeds' setup SQL in its text; census C07a and C07b of the one-edition
-     *  program, 2026-12-03: until then a facet of the door's styles), none at lite's, where each is refused by name.
-     *  Refused by name here where {@code options}' judge is not one of them. A measure that plans a harness's bodies with
+    /** {@code options} with this door's planning parts for {@code harness}: its style ({@link #style}); the arm that
+     *  judges an assert on legend-engine's SQL text its edge names for the harness ({@link Edge#sqlTextArm}: the
+     *  harness's own at a compatibility door, {@code EdgeEngineTestText} where its tests assert that text; census C09,
+     *  L8, 2026-12-02: until then a facet of the harness's styles) -- lite's door installs the product's, which claims
+     *  none: where the harness's arm runs a failed text is appealed, and no lite run judges legend-engine's text; the
+     *  plan text its edge names ({@link Edge#plans}: legend-engine's, {@link EnginePlanTexts}, the step after inlining
+     *  that answers the plan-text functions legend-engine's and legend-pure's tests call and their seeds' setup SQL in
+     *  its text, census C07a and C07b, 2026-12-03 -- the product's at lite's door, which refuses each by name); and the
+     *  judges this door allows, so options asking any other are refused by name wherever they are made, a test runner's
+     *  own judge included (rule 4 of the compatibility program's rules of record at a compatibility door: census C26's
+     *  link "onto the setting's judges", L8; until then the test planner asked the run's style whether it was the
+     *  product's). Refused by name here where {@code options}' judge is not one of them. A measure that plans a harness's bodies with
      *  options of its own takes the door's parts here. */
     public com.legend.testdoor.ExecuteOptions dressed(com.legend.testdoor.ExecuteOptions options, Harness harness) {
         return options.withStyle(style(harness))
-                .withSqlTextArm(compatibility && harness.assertsUpstreamsSqlText() ? EdgeEngineTestText.INSTANCE : null)
-                .withUpstreamPlans(compatibility ? EnginePlanTexts.INSTANCE : null)
+                .withSqlTextArm(edge.sqlTextArm().apply(harness))
+                .withUpstreamPlans(edge.plans())
                 .withJudges(judges);
     }
 
@@ -302,7 +308,7 @@ public enum HarnessDoor {
     /** The run hook at this door: the compatibility edge's appeals, decided by {@code referee} where the harness has
      *  one; none at lite's own door. */
     public com.legend.testexec.EdgeRun run(@Nullable SqlReplayReferee referee) {
-        return compatibility ? AppealRun.with(referee) : com.legend.testexec.NoEdgeRun.NONE;
+        return edge.run().apply(referee);
     }
 
     /** The judge {@code asked} names ({@code null}: this door's own), refused by name where this door does not allow it
@@ -315,5 +321,41 @@ public enum HarnessDoor {
                     + " record)");
         }
         return mode;
+    }
+
+    /**
+     * WHAT A DOOR INSTALLS OF THE COMPATIBILITY EDGE, as parts (the one-edition program's audit of 2026-12-03: a boolean
+     * until then, read by five branches here, two of which handed out an absent hook that the test runner and the core
+     * checked). Lite's door installs the product's objects, each refusing or claiming nothing by name ({@link #NONE});
+     * legend-pure's and legend-engine's install the edge's ({@link #COMPATIBILITY}), and a harness's own parts (its arm,
+     * its print marks) only through it. Nothing asks which of the two a door holds: each part is called.
+     *
+     * @param base       the run's options before the door dresses them: the product's, or the edge's recorder over the
+     *                   referee's raw-SQL ledger
+     * @param run        the run hook: no appeal heard, or the edge's appeals decided by the referee
+     * @param plans      the plan text: the product's, which refuses each plan-text call, or the harness's
+     * @param marks      a harness's print marks at this door: none, or the harness's own
+     * @param sqlTextArm a harness's arm for an assert on legend-engine's SQL text at this door: the product's, which claims
+     *                   none, or the harness's own
+     */
+    public record Edge(
+            java.util.function.BiFunction<RawLedger.Recorder, com.legend.executionplan.DataStores,
+                    com.legend.testdoor.ExecuteOptions> base,
+            Function<SqlReplayReferee, com.legend.testexec.EdgeRun> run,
+            com.legend.testplan.UpstreamPlans plans,
+            Function<Harness, UnaryOperator<TypedQuery>> marks,
+            Function<Harness, com.legend.testplan.EngineTestText> sqlTextArm) {
+
+        /** Lite's own door: the product's options, run hook, plan text and arm; no print marked. */
+        static final Edge NONE = new Edge((recorder, stores) -> com.legend.testdoor.ExecuteOptions.NONE,
+                referee -> com.legend.testexec.NoEdgeRun.NONE, com.legend.testplan.NoUpstreamPlans.NONE,
+                harness -> UnaryOperator.identity(), harness -> com.legend.testplan.NoEngineTestText.NONE);
+
+        /** A compatibility door: the edge's recorder, its appeals, the harness's plan text, and the harness's own marks
+         *  and arm. */
+        static final Edge COMPATIBILITY = new Edge(
+                (recorder, stores) -> com.legend.testdoor.ExecuteOptions.recording(new CompatEdge(recorder, stores),
+                        stores),
+                AppealRun::with, EnginePlanTexts.INSTANCE, harness -> harness::marked, Harness::sqlTextArm);
     }
 }

@@ -564,8 +564,8 @@ class GeneratedTestDataProgramTest {
                             : com.legend.compat.AppealRun.with(null), ExecuteOptions.NONE.withJudgeMode(judge).withStyle(style)
                             // the plan handle's answer is the harness's step after inlining (C07, 2026-12-03), installed
                             // with the edge's style as the harness's door installs it
-                            .withUpstreamPlans(style == com.legend.database.PlanStyle.PRODUCT ? null
-                                    : com.legend.compat.EnginePlanTexts.INSTANCE));
+                            .withUpstreamPlans(style == com.legend.database.PlanStyle.PRODUCT
+                                    ? com.legend.testplan.NoUpstreamPlans.NONE : com.legend.compat.EnginePlanTexts.INSTANCE));
         } catch (com.legend.error.NotImplementedException e) {
             verdicts.add("NotImplementedException: " + e.getMessage());
         } catch (AssertionError | RuntimeException e) {

@@ -16,9 +16,9 @@ package com.legend.testplan;
  * @param style        where the body's statements take their dialects (phase D's D1.0: the product's own, or the
  *                     compatibility edge's)
  * @param sqlTextArm   the arm that judges an assert on legend-engine's SQL text, where the tests' harness installed it
- *                     (its door definition, {@code compat.HarnessDoor}, for a harness whose tests assert that text); none
- *                     elsewhere, where such an assert takes the ordinary path and its upstream text native is refused by
- *                     name at lowering (the one-edition program's L8, 2026-12-02, census C09: until then a facet of the
+ *                     (its door definition, {@code compat.HarnessDoor}, for a harness whose tests assert that text); the
+ *                     product's elsewhere, {@link NoEngineTestText#NONE}, which claims no assert, so such an assert
+ *                     takes the ordinary path and its upstream text native is refused by name at lowering (the one-edition program's L8, 2026-12-02, census C09: until then a facet of the
  *                     plan style, asked by {@code PlanStyle.answers})
  * @param judges       the judges the run's door allows (the one-edition program's L8, 2026-12-02, census C26's link "onto
  *                     the setting's judges"): options whose judge is not among them are refused by name wherever they are
@@ -27,9 +27,10 @@ package com.legend.testplan;
  *                     planner held rule 4 by asking the run's style whether it was the product's.
  * @param upstreamPlans the tests' harness's plan text ({@link UpstreamPlans}: the step after inlining that answers the
  *                     plan-text functions a body calls, and its seeds' setup SQL in legend-engine's text), where the door
- *                     definition that runs legend-engine's or legend-pure's tests installed it; none elsewhere, where
- *                     each such call is refused by name (census C07a and C07b of the one-edition program, 2026-12-03:
- *                     until then a facet of the plan style)
+ *                     definition that runs legend-engine's or legend-pure's tests installed it; the product's elsewhere,
+ *                     {@link NoUpstreamPlans#NONE}, which refuses each such call by name (census C07a and C07b of the
+ *                     one-edition program, 2026-12-03: until then a facet of the plan style; never absent since the
+ *                     program's audit of that day)
  */
 public record PlanningOptions(
         com.legend.testexecutionplan.Edge edge,
@@ -39,12 +40,14 @@ public record PlanningOptions(
         java.util.Set<com.legend.platform.PlanOption> options,
         com.legend.database.PlanStyle style,
         boolean catalogPreloaded,
-        @com.legend.base.Nullable EngineTestText sqlTextArm,
+        EngineTestText sqlTextArm,
         java.util.Set<JudgeMode> judges,
-        @com.legend.base.Nullable UpstreamPlans upstreamPlans) {
+        UpstreamPlans upstreamPlans) {
 
     public PlanningOptions {
         java.util.Objects.requireNonNull(edge, "edge");
+        java.util.Objects.requireNonNull(upstreamPlans, "upstreamPlans");
+        java.util.Objects.requireNonNull(sqlTextArm, "sqlTextArm");
         java.util.Objects.requireNonNull(stores, "stores");
         java.util.Objects.requireNonNull(style, "style");
         features = java.util.Collections.unmodifiableSet(new java.util.LinkedHashSet<>(features));
@@ -65,8 +68,8 @@ public record PlanningOptions(
     public PlanningOptions(com.legend.testexecutionplan.Edge edge, com.legend.executionplan.DataStores stores,
             java.util.Set<com.legend.platform.Feature> features, JudgeMode judgeMode,
             java.util.Set<com.legend.platform.PlanOption> options, com.legend.database.PlanStyle style) {
-        this(edge, stores, features, judgeMode, options, style, false, null, java.util.EnumSet.allOf(JudgeMode.class),
-                null);
+        this(edge, stores, features, judgeMode, options, style, false, NoEngineTestText.NONE,
+                java.util.EnumSet.allOf(JudgeMode.class), NoUpstreamPlans.NONE);
     }
 
     /** The assert judge of a RUN (docs/JUDGING_TWO_MODES): HOST -- the verdict of record, judged in Java over each
@@ -111,16 +114,17 @@ public record PlanningOptions(
                 upstreamPlans);
     }
 
-    /** These options with the tests' harness's SQL-text arm installed ({@code arm}), or none ({@code null}). */
-    public PlanningOptions withSqlTextArm(@com.legend.base.Nullable EngineTestText arm) {
+    /** These options with the SQL-text arm {@code arm} installed: the tests' harness's, or the product's, {@link
+     *  NoEngineTestText#NONE}, which claims no assert. */
+    public PlanningOptions withSqlTextArm(EngineTestText arm) {
         return new PlanningOptions(edge, stores, features, judgeMode, options, style, catalogPreloaded, arm, judges,
                 upstreamPlans);
     }
 
-    /** These options with the tests' harness's plan text installed ({@code plans}: the step after inlining that
-     *  answers the plan-text functions a body calls, and its seeds' setup SQL in legend-engine's text), or none
-     *  ({@code null}): each such call refused by name (census C07b, 2026-12-03). */
-    public PlanningOptions withUpstreamPlans(@com.legend.base.Nullable UpstreamPlans plans) {
+    /** These options with the plan text {@code plans} installed: the tests' harness's (the step after inlining that
+     *  answers the plan-text functions a body calls, and its seeds' setup SQL in legend-engine's text), or the
+     *  product's, {@link NoUpstreamPlans#NONE}, which refuses each such call by name (census C07b, 2026-12-03). */
+    public PlanningOptions withUpstreamPlans(UpstreamPlans plans) {
         return new PlanningOptions(edge, stores, features, judgeMode, options, style, catalogPreloaded, sqlTextArm,
                 judges, plans);
     }

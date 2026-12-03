@@ -80,14 +80,14 @@ public final class ProductStatements {
     public static Statement prepare(TypedQuery query, List<TypedSpec> statements,
             @Nullable String runtime, @Nullable Integer mark,
             Set<Feature> features, com.legend.database.PlanStyle style) {
-        return prepare(query, statements, runtime, mark, features, (AfterInlining) null, style);
+        return prepare(query, statements, runtime, mark, features, StepAfterInlining.REFUSING, style);
     }
 
-    /** {@link #prepare} with no frames, its statement handed to {@code afterInlining} after inlining, or to none
-     *  ({@link AfterInlining}; census C07b, 2026-12-03): a test program's effect statement. */
+    /** {@link #prepare} with no frames, its statement handed to {@code afterInlining} after inlining ({@link
+     *  AfterInlining}; census C07b, 2026-12-03): a test program's effect statement. */
     public static Statement prepare(TypedQuery query, List<TypedSpec> statements,
             @Nullable String runtime, @Nullable Integer mark,
-            Set<Feature> features, @Nullable AfterInlining afterInlining, com.legend.database.PlanStyle style) {
+            Set<Feature> features, AfterInlining afterInlining, com.legend.database.PlanStyle style) {
         return prepare(query, statements, runtime, mark, features, new ProgramFrames(false, afterInlining), style);
     }
 

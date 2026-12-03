@@ -104,12 +104,11 @@ final class TestKinds implements ProgramKinds {
      *  ({@link #catalogPreloaded}). */
     private final boolean catalogPreloaded;
 
-    /** The step the body's statements are handed to after inlining, the run's options' ({@link #afterInlining}), or
-     *  none. */
-    private final com.legend.planner.@com.legend.base.Nullable AfterInlining afterInlining;
+    /** The step the body's statements are handed to after inlining, the run's options' ({@link #afterInlining}). */
+    private final com.legend.planner.AfterInlining afterInlining;
 
     TestKinds(TypedQuery body, String runtime, TestDoor.Asserts asserts, com.legend.executionplan.DataStores stores,
-            boolean catalogPreloaded, com.legend.planner.@com.legend.base.Nullable AfterInlining afterInlining) {
+            boolean catalogPreloaded, com.legend.planner.AfterInlining afterInlining) {
         this.scan = new QueryDoor.Scan(body, runtime);
         this.asserts = asserts;
         this.body = body;
@@ -118,11 +117,11 @@ final class TestKinds implements ProgramKinds {
         this.afterInlining = afterInlining;
     }
 
-    /** The tests' harness's step after inlining, where the run's door installed it ({@link PlanningOptions#upstreamPlans};
-     *  census C07b of the one-edition program, 2026-12-03), or none: the planner refuses by name a call of a function
-     *  whose value the core does not compute. */
+    /** The run's step after inlining ({@link PlanningOptions#upstreamPlans}; census C07b of the one-edition program,
+     *  2026-12-03): the tests' harness's, or the product's, which refuses by name a call of a function whose value the
+     *  core does not compute. */
     @Override
-    public com.legend.planner.@com.legend.base.Nullable AfterInlining afterInlining() {
+    public com.legend.planner.AfterInlining afterInlining() {
         return afterInlining;
     }
 

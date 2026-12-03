@@ -850,32 +850,7 @@ public final class BodyDriver {
                 + " computed text) would run a statement while the body is planned");
     }
 
-    /** A plan handle ({@code executionPlan}'s value: legend-engine's plan, its nodes and its text) is the tests'
-     *  harness's alone (D's hook fold, a4ac096b5, 2026-11-16): where the run's door installed no step after inlining
-     *  ({@link PlanningOptions#upstreamPlans}; census C07b, 2026-12-03: until then the style's facet) the body is
-     *  refused BY NAME before either judge plans it ({@code planner.StepAfterInlining#refusal}), one place, so every judge
-     *  reports the same failure -- where it had walled late, in the store resolver, under a generic message. */
-    static void refusePlanHandlesOffTheEdge(com.legend.TypedQuery typed, PlanningOptions options) {
-        if (options.upstreamPlans() != null) {
-            return;
-        }
-        for (com.legend.compiler.spec.typed.TypedSpec statement : typed.body()) {
-            if (bindsAPlanHandle(statement)) {
-                throw com.legend.planner.StepAfterInlining.refusal();
-            }
-        }
-    }
-
-    private static boolean bindsAPlanHandle(com.legend.compiler.spec.typed.TypedSpec s) {
-        if (s instanceof com.legend.compiler.spec.typed.TypedNativeCall n
-                && com.legend.compiler.element.type.PlatformTypes.EXECUTION_PLAN.equals(n.callee().qualifiedName())) {
-            return true;
-        }
-        for (com.legend.compiler.spec.typed.TypedSpec c : s.children()) {
-            if (bindsAPlanHandle(c)) {
-                return true;
-            }
-        }
-        return false;
-    }
+    // (refusePlanHandlesOffTheEdge, a body binding a plan handle refused where the run's door installed no plan text --
+    // an absent hook checked here: since 2026-12-03, the one-edition program's audit, the product's hook refuses it
+    // itself, testplan.NoUpstreamPlans#check, and every run checks its body with its own hook)
 }

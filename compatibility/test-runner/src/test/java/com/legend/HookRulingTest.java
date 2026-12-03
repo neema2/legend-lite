@@ -20,6 +20,7 @@ import java.util.Set;
 import java.util.TreeSet;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -107,39 +108,46 @@ class HookRulingTest {
             Map.entry(com.legend.testplan.TextCollector.class, List.of()));
 
     /** C4's CAPABILITY (the orchestrator's ruling of 2026-11-17), census C09 since the one-edition program's L8
-     *  (2026-12-02): the product's options carry no arm for legend-engine's SQL text -- the test planner takes the
-     *  ordinary path -- and the tests' harness's door installs it exactly for a harness whose tests assert that text, at
-     *  every door that harness runs at (each a compatibility door). Until L8 the arm was a facet of the harness's styles,
-     *  asked of the style ({@code PlanStyle.answers}, deleted), and its appeal asked the style who it was. */
+     *  (2026-12-02): the product's options carry the product's arm for legend-engine's SQL text, which claims no assert
+     *  -- the test planner takes the ordinary path -- and a door installs the arm its own parts name ({@code
+     *  HarnessDoor.Edge}): the product's, or the harness's own. Until L8 the arm was a facet of the harness's styles,
+     *  asked of the style ({@code PlanStyle.answers}, deleted), and its appeal asked the style who it was; until the
+     *  program's audit of 2026-12-03 an absent arm, chosen by the door's flag. No door is named here: each is held to
+     *  its own parts. */
     @Test
     void onlyTheHarnessesDoorInstallsTheSqlTextArm() {
-        assertEquals(null, com.legend.testdoor.ExecuteOptions.NONE.planning().sqlTextArm());
+        assertSame(com.legend.testplan.NoEngineTestText.NONE,
+                com.legend.testdoor.ExecuteOptions.NONE.planning().sqlTextArm());
         for (com.legend.compat.Harness harness : com.legend.compat.Harness.values()) {
             for (com.legend.compat.HarnessDoor door : harness.doors()) {
-                boolean armed = door.dressed(com.legend.testdoor.ExecuteOptions.NONE, harness).planning()
-                        .sqlTextArm() != null;
-                assertEquals(harness.assertsUpstreamsSqlText(), armed, harness + " at " + door.value() + "'s door");
+                com.legend.testplan.EngineTestText arm = door.dressed(com.legend.testdoor.ExecuteOptions.NONE, harness)
+                        .planning().sqlTextArm();
+                assertSame(door.edge().sqlTextArm().apply(harness), arm, harness + " at " + door.value() + "'s door");
+                assertTrue(arm == com.legend.testplan.NoEngineTestText.NONE || arm == harness.sqlTextArm(),
+                        harness + " at " + door.value() + "'s door: an arm neither the product's nor its harness's");
             }
         }
     }
 
     /** C07a AND C07b OF THE ONE-EDITION PROGRAM (2026-12-03, the user's "Yes to the first two", plan of record item
-     *  35): the product's options carry no plan texts -- a call of legend-engine's plan-text functions is refused by name
-     *  -- and the tests' harness's door installs them at every compatibility door (its step after inlining and the seed
-     *  SQL texts, {@code compat.EnginePlanTexts}); lite's door installs none. Until then the product's style refused a
-     *  facet the edge's styles answered ({@code planner.UpstreamPlans}, {@code PlanStyle.facet}, deleted). */
+     *  35): the product's options carry the product's plan text, which refuses a call of legend-engine's plan-text
+     *  functions by name ({@code testplan.NoUpstreamPlans}), and a door installs the plan text its own parts name
+     *  ({@code HarnessDoor.Edge}): the product's, or the tests' harness's ({@code compat.EnginePlanTexts}, its step after
+     *  inlining and the seed SQL texts). Until then the product's style refused a facet the edge's styles answered
+     *  ({@code planner.UpstreamPlans}, {@code PlanStyle.facet}, deleted); until the program's audit of the same day, an
+     *  absent hook chosen by the door's flag. No door is named here: each is held to its own parts. */
     @Test
     void onlyTheHarnessesDoorInstallsThePlanTexts() {
-        assertEquals(null, com.legend.testdoor.ExecuteOptions.NONE.planning().upstreamPlans());
+        assertSame(com.legend.testplan.NoUpstreamPlans.NONE,
+                com.legend.testdoor.ExecuteOptions.NONE.planning().upstreamPlans());
         for (com.legend.compat.Harness harness : com.legend.compat.Harness.values()) {
             for (com.legend.compat.HarnessDoor door : harness.doors()) {
                 com.legend.testplan.UpstreamPlans plans = door.dressed(com.legend.testdoor.ExecuteOptions.NONE, harness)
                         .planning().upstreamPlans();
-                // a compatibility door is the one whose run hears the edge's appeals (its record, asked: never which
-                // door it is, L8.3)
-                boolean compatibility = door.run(null) != com.legend.testexec.NoEdgeRun.NONE;
-                assertEquals(compatibility ? com.legend.compat.EnginePlanTexts.INSTANCE : null, plans,
-                        harness + " at " + door.value() + "'s door");
+                assertSame(door.edge().plans(), plans, harness + " at " + door.value() + "'s door");
+                assertTrue(plans == com.legend.testplan.NoUpstreamPlans.NONE
+                                || plans == com.legend.compat.EnginePlanTexts.INSTANCE,
+                        harness + " at " + door.value() + "'s door: plan texts neither the product's nor the harness's");
             }
         }
     }

@@ -42,7 +42,7 @@ public record PlanEnv(ModelContext ctx, @Nullable String runtimeFqn,
         com.legend.compiler.spec.typed.@Nullable ExecutionContext frame,
         Set<Feature> features,
         Set<com.legend.platform.PlanOption> options,
-        @Nullable AfterInlining afterInlining,
+        AfterInlining afterInlining,
         List<String> stamps) {
 
     /** A body's planning environment at its start: empty accumulators, no renames, no frame, no protocol body.
@@ -50,8 +50,9 @@ public record PlanEnv(ModelContext ctx, @Nullable String runtimeFqn,
      *  parameters a frame's pre-planned activity rows carry as cells ({@code LazyRows.Parameter}), which every
      *  statement lowered on this environment binds as a String plan parameter ({@code BodyPlanner.lowererFor}) -- the
      *  comment of a frame run by the program's check step at its let, read by a side planned before the program ran.
-     *  No step after inlining ({@link #withAfterInlining}; census C07b, 2026-12-03: in its place until then the
-     *  test-data generator's plan text, a function the driver handed in, which the harness's step answers now). */
+     *  The product's step after inlining ({@link StepAfterInlining#REFUSING}, {@link #withAfterInlining}; census C07b,
+     *  2026-12-03: in its place until then the test-data generator's plan text, a function the driver handed in, which
+     *  the harness's step answers now). */
     public static PlanEnv of(ModelContext ctx, @Nullable String runtimeFqn,
             com.legend.sql.dialect.@Nullable SqlDialect dialect,
             com.legend.database.PlanStyle style,
@@ -61,15 +62,15 @@ public record PlanEnv(ModelContext ctx, @Nullable String runtimeFqn,
                 // spelling until its layouts converge on the product's (the plan's M5)
                 new ObjectSites("i"), new LinkedHashMap<>(), List.of(), null,
                 features, Set.of(),
-                null, new java.util.ArrayList<>());
+                StepAfterInlining.REFUSING, new java.util.ArrayList<>());
     }
 
     /** This environment handing each statement it plans, after inlining, to {@code step} ({@link AfterInlining}): the
-     *  step its program installed (a program's kinds, {@link ProgramKinds#afterInlining}; the tests' harness alone
-     *  installs one), or none ({@code null}). */
-    public PlanEnv withAfterInlining(@Nullable AfterInlining step) {
+     *  step its program installed (a program's kinds, {@link ProgramKinds#afterInlining}: the product's, {@link
+     *  StepAfterInlining#REFUSING}, or the tests' harness's own). */
+    public PlanEnv withAfterInlining(AfterInlining step) {
         return new PlanEnv(ctx, runtimeFqn, dialect, style, queryLets, tableReplace, instanceIds, planRows, protocolBody,
-                frame, features, options, step, stamps);
+                frame, features, options, java.util.Objects.requireNonNull(step, "the step after inlining"), stamps);
     }
 
     /** This environment reading and registering the plan rows {@code rows} (a program's, shared by its statements:

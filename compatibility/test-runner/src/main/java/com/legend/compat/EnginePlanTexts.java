@@ -38,4 +38,9 @@ public final class EnginePlanTexts implements com.legend.testplan.UpstreamPlans 
             java.util.function.Function<String, java.util.Optional<com.legend.model.DatabaseDefinition>> lookup) {
         return com.legend.edge.EnginePlans.engineSeedSqlFromRecords(records, db, lookup);
     }
+
+    /** Every body is admitted: the harness answers what its tests call. */
+    @Override
+    public void check(com.legend.TypedQuery body) {
+    }
 }

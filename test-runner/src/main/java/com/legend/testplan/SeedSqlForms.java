@@ -52,12 +52,9 @@ final class SeedSqlForms {
                 "String");
     }
 
-    /** The tests' harness's plan text, where the run's door installed it ({@link PlanningOptions#upstreamPlans}), or
-     *  refused by name (census C07b, 2026-12-03: until then the plan style's facet). */
+    /** The run's plan text ({@link PlanningOptions#upstreamPlans}): the tests' harness's, or the product's, which refuses
+     *  by name (census C07b, 2026-12-03: until then the plan style's facet). */
     private static UpstreamPlans upstream(BodyDriver.ExecEnv env) {
-        if (env.options().upstreamPlans() == null) {
-            throw com.legend.planner.StepAfterInlining.refusal();
-        }
         return env.options().upstreamPlans();
     }
 
