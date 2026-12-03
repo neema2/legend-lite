@@ -1,0 +1,4 @@
+# G6 (report-only, S0): today's branches on which edge style, by call site
+java.lang.Boolean.getBoolean	1
+  com.legend.TypedQuery.planned(299)
+total	1

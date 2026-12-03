@@ -1,0 +1,775 @@
+shape	site	code
+PARSE_NAME_LOOKUP	/builtin/DynaFn.java:332	return Optional.ofNullable(BY_NAME.get(dynaName));
+NAME_COMPARE	/builtin/NativeFn.java:92	if (m.fqn().equals(fqn)) {
+NAME_AFFIX_TEST	/builtin/NativeFn.java:54	|| appliedName.endsWith("::" + bareName());
+NAME_CUTTING	/builtin/NativeFn.java:46	return f.substring(f.lastIndexOf(':') + 1);
+NAME_CUTTING	/builtin/NativeFn.java:1328	int cut = appliedName.lastIndexOf("::");
+NAME_COMPARE	/builtin/Prelude.java:140	.filter(e -> e instanceof ClassDefinition && e.qualifiedName().equals(fqn))
+NAME_COMPARE	/builtin/Prelude.java:148	.filter(e -> e instanceof EnumDefinition && e.qualifiedName().equals(fqn))
+NAME_COMPARE	/builtin/Pure.java:1122	String bare = nfd.qualifiedName().contains("::")
+NAME_COMPARE	/builtin/Pure.java:1125	boolean userResolvable = !nfd.qualifiedName().startsWith(Lite.PKG)
+LITERAL_NAME_COMPARE	/builtin/Pure.java:1028	return "meta::pure::functions::multiplicity::toOne".equals(qualifiedName)
+NAME_AFFIX_TEST	/builtin/Pure.java:1122	String bare = nfd.qualifiedName().contains("::")
+NAME_AFFIX_TEST	/builtin/Pure.java:1228	if (!fqn.contains("::")) {
+NAME_CUTTING	/builtin/Pure.java:1123	? nfd.qualifiedName().substring(nfd.qualifiedName().lastIndexOf("::") + 2)
+CATALOG_LOOKUP_BY_NAME	/builtin/Pure.java:1208	overloads.addAll(nativeFunctionsAt(fqn));
+CATALOG_LOOKUP_BY_NAME	/builtin/Pure.java:1227	public static List<NativeFunctionDefinition> nativeFunctionsAt(String fqn) {
+NAME_COMPARE	/builtin/SystemMetamodel.java:1570	&& el.qualifiedName().equals(fqn)) {
+NAME_CUTTING	/builtin/TdsLegacy.java:53	return fqn.substring(fqn.lastIndexOf("::") + 2);
+NAME_COMPARE	/compiler/BareNames.java:78	out.removeIf(t -> t.fqn().startsWith(Pure.Lite.PKG) && !userResolvable.contains(t.fqn()));
+NAME_CUTTING	/compiler/BareNames.java:69	if (fqn.substring(fqn.lastIndexOf("::") + 2).equals(name)) {
+CATALOG_LOOKUP_BY_NAME	/compiler/BareNames.java:105	natives = Pure.nativeFunctionsAt(t.fqn());
+PARSE_NAME_LOOKUP	/compiler/BareNames.java:66	CoreFn form = CoreFn.parseNames().get(name);
+NAME_COMPARE_REVERSED	/compiler/NameResolver.java:1889	yield q.equals(ptr.fullPath()) ? ptr : new PackageableElementPtr(q);
+NAME_COMPARE_REVERSED	/compiler/NameResolver.java:1905	yield r.equals(ptr.fullPath()) ? ptr : new PackageableElementPtr(r);
+NAME_COMPARE_REVERSED	/compiler/NameResolver.java:1909	yield r.equals(ev.fullPath()) ? ev : new EnumValue(r, ev.value());
+NAME_COMPARE_REVERSED	/compiler/NameResolver.java:1925	yield (fn.equals(af.function()) && params == af.parameters() && candidates.isEmpty()) ? af
+NAME_AFFIX_TEST	/compiler/NameResolver.java:585	boolean bare = !name.contains("::");
+NAME_AFFIX_TEST	/compiler/NameResolver.java:752	if (name.contains("::")) return List.of(name);
+NAME_AFFIX_TEST	/compiler/NameResolver.java:1780	if (name.contains("::")) {
+NAME_CUTTING	/compiler/NameResolver.java:232	int cut0 = fqn0.lastIndexOf("::");
+NAME_CUTTING	/compiler/NameResolver.java:559	return first.substring(0, first.lastIndexOf("::") + 2) + id;
+SIGNATURE_ID_CUTTING	/compiler/NameResolver.java:554	var res = com.legend.model.SignatureMangle.resolve(id, base -> callTierMatches(base, scope), fqn -> null);
+NAME_COMPARE	/compiler/ResolvedNames.java:28	return af.function().contains("::") ? List.of(af.function()) : af.referents();
+NAME_AFFIX_TEST	/compiler/ResolvedNames.java:28	return af.function().contains("::") ? List.of(af.function()) : af.referents();
+CATALOG_LOOKUP_BY_NAME	/compiler/ResolvedNames.java:37	out.addAll(com.legend.builtin.Pure.nativeFunctionsAt(fqn));
+FORM_DISPATCH_BY_NAME	/compiler/ResolvedNames.java:61	? com.legend.platform.CoreFn.of(af.function()) : java.util.Optional.empty();
+FAMILY_LOOKUP_BY_NAME	/compiler/ResolvedNames.java:61	? com.legend.platform.CoreFn.of(af.function()) : java.util.Optional.empty();
+NAME_COMPARE	/compiler/StatementInline.java:203	List<String> names = af.function().contains("::")
+NAME_AFFIX_TEST	/compiler/StatementInline.java:203	List<String> names = af.function().contains("::")
+CATALOG_LOOKUP_BY_NAME	/compiler/StatementInline.java:213	for (var n : com.legend.builtin.Pure.nativeFunctionsAt(fqn)) {
+CATALOG_LOOKUP_BY_NAME	/compiler/StatementInline.java:292	.flatMap(fqn -> com.legend.builtin.Pure.nativeFunctionsAt(fqn).stream())
+MINT_BY_NAME	/compiler/StatementInline.java:172	out.add(Calls.platform("letFunction",
+FUNCTION_CATEGORY_CHECK	/compiler/StatementInline.java:193	|| PlatformTypes.isVerdictFunction(fd.qualifiedName())
+FUNCTION_CATEGORY_CHECK	/compiler/StatementInline.java:283	return callee != null && !PlatformTypes.isVerdictFunction(callee.qualifiedName())
+FUNCTION_CATEGORY_CHECK	/compiler/StatementInline.java:293	.anyMatch(d -> PlatformTypes.isStatementOnly(com.legend.model.FunctionId.of(d)))) {
+LOCAL_NAME_COMPARE	/compiler/TableIndex.java:84	if (schema.equals("default")) {
+NAME_COMPARE	/compiler/element/ClassLayouts.java:236	&& g.rawFqn().equals(PlatformTypes.FUNCTION))
+NAME_AFFIX_TEST	/compiler/element/FunctionCompiler.java:35	if (!fqn.contains("::")) {
+CATALOG_LOOKUP_BY_NAME	/compiler/element/FunctionCompiler.java:48	List<Function> all = new ArrayList<>(Pure.nativeFunctionsAt(fqn));
+NAME_COMPARE_REVERSED	/compiler/element/ModelIntegrity.java:573	|| cr.databaseName().equals(db.qualifiedName())) {
+LOCAL_NAME_COMPARE	/compiler/element/ModelIntegrity.java:611	if (!schema.equals("default") && !schemaDeclared(model, db.qualifiedName(), schema, new java.util.HashSet<>())) {
+NAME_COMPARE	/compiler/element/PureModelContext.java:552	&& overlayRuntime.qualifiedName().equals(fqn)) {
+NAME_COMPARE	/compiler/element/PureModelContext.java:650	&& overlayConnection.qualifiedName().equals(fqn)) {
+LITERAL_NAME_COMPARE	/compiler/element/PureModelContext.java:821	} else if ("meta::pure::metamodel::relationship::Association"
+NAME_CUTTING	/compiler/element/PureModelContext.java:461	String[] segs = el.split("::");
+LOCAL_NAME_COMPARE	/compiler/element/Temporal.java:20	&& (prop.equals("businessDate")
+LOCAL_NAME_COMPARE	/compiler/element/Temporal.java:22	|| prop.equals("processingDate")
+LOCAL_NAME_COMPARE	/compiler/element/Temporal.java:29	if (prop.equals("milestoning") && strat != null) {
+LOCAL_NAME_COMPARE	/compiler/element/Temporal.java:39	if ((classFqn.equals(
+LOCAL_NAME_COMPARE	/compiler/element/Temporal.java:41	|| classFqn.equals(
+LOCAL_NAME_COMPARE	/compiler/element/ViewSignatures.java:123	return new Type.Column(cm.name(), out, fn.equals("sum")
+NAME_COMPARE	/compiler/element/type/PlatformTypes.java:50	return t instanceof Type.ClassType c && c.fqn().equals(TDS_NULL_FQN);
+NAME_COMPARE	/compiler/element/type/PlatformTypes.java:59	return t instanceof Type.ClassType c && c.fqn().equals(SQL_NULL_FQN);
+NAME_COMPARE	/compiler/element/type/PlatformTypes.java:698	return t instanceof Type.ClassType c && c.fqn().equals(ANY);
+NAME_COMPARE	/compiler/element/type/PlatformTypes.java:703	return t instanceof Type.ClassType c && c.fqn().equals(ENUM);
+NAME_COMPARE	/compiler/element/type/PlatformTypes.java:708	return g.rawFqn().equals(CLASS_METACLASS);
+NAME_COMPARE	/compiler/element/type/PlatformTypes.java:715	return Type.Primitive.findByFqn(fqn).filter(p -> p.qualifiedName().equals(fqn))
+NAME_COMPARE	/compiler/element/type/PlatformTypes.java:726	return t instanceof Type.ClassType c && c.fqn().equals(NIL);
+NAME_COMPARE	/compiler/element/type/PlatformTypes.java:736	&& (c.fqn().equals(VARIANT) || JSON_FAMILY.contains(c.fqn()));
+NAME_COMPARE	/compiler/element/type/PlatformTypes.java:766	return t instanceof Type.GenericType g && g.rawFqn().equals(LIST)
+NAME_COMPARE	/compiler/element/type/PlatformTypes.java:772	return t instanceof Type.GenericType g && g.rawFqn().equals(PAIR)
+NAME_COMPARE	/compiler/element/type/PlatformTypes.java:779	&& g.rawFqn().equals("meta::pure::functions::collection::Map")
+NAME_COMPARE	/compiler/element/type/PlatformTypes.java:805	return t instanceof Type.GenericType g && g.rawFqn().equals(FUNCTION);
+NAME_COMPARE_REVERSED	/compiler/element/type/PlatformTypes.java:219	&& TDS_RELATION_CLASS.equals(g.rawFqn());
+NAME_COMPARE_REVERSED	/compiler/element/type/PlatformTypes.java:226	&& TABULAR_DATA_SET.equals(ct.fqn())
+NAME_COMPARE_REVERSED	/compiler/element/type/PlatformTypes.java:228	&& TABULAR_DATA_SET.equals(gt.rawFqn());
+LOCAL_NAME_COMPARE	/compiler/element/type/PlatformTypes.java:34	|| fqn.equals("meta::pure::metamodel::type::Type")
+LOCAL_NAME_COMPARE	/compiler/element/type/PlatformTypes.java:35	|| fqn.equals("meta::pure::metamodel::type::PrimitiveType")
+LOCAL_NAME_COMPARE	/compiler/element/type/PlatformTypes.java:36	|| fqn.equals("meta::pure::metamodel::type::DataType")
+LOCAL_NAME_COMPARE	/compiler/element/type/PlatformTypes.java:37	|| fqn.equals("meta::pure::metamodel::type::Enumeration");
+FAMILY_LOOKUP_BY_NAME	/compiler/element/type/PlatformTypes.java:372	if (com.legend.builtin.NativeFn.Handle.of(id).isEmpty()) {
+FAMILY_LOOKUP_BY_NAME	/compiler/element/type/PlatformTypes.java:669	var handle = com.legend.builtin.NativeFn.Handle.of(id).orElse(null);
+FAMILY_LOOKUP_BY_NAME	/compiler/element/type/PlatformTypes.java:675	|| com.legend.builtin.NativeFn.Carrier.of(id).orElse(null)
+FUNCTION_CATEGORY_CHECK	/compiler/element/type/PlatformTypes.java:428	public static final String PCT_PROFILE = "meta::pure::test::pct::PCT";
+FUNCTION_CATEGORY_CHECK	/compiler/element/type/PlatformTypes.java:628	public static boolean isVerdictFunction(String fqn) {
+FUNCTION_CATEGORY_CHECK	/compiler/element/type/PlatformTypes.java:668	public static boolean isStatementOnly(com.legend.model.FunctionId id) {
+NAME_AFFIX_TEST	/compiler/element/type/Type.java:119	return qualifiedName.contains("::")
+NAME_AFFIX_TEST	/compiler/element/type/Type.java:357	String simple = rawFqn.contains("::")
+NAME_CUTTING	/compiler/element/type/Type.java:120	? qualifiedName.substring(qualifiedName.lastIndexOf("::") + 2)
+NAME_CUTTING	/compiler/element/type/Type.java:358	? rawFqn.substring(rawFqn.lastIndexOf("::") + 2)
+NAME_COMPARE	/compiler/spec/AssertConditions.java:236	&& d.callee().qualifiedName().equals("meta::pure::functions::collection::distinct")
+NAME_COMPARE	/compiler/spec/AssertConditions.java:263	&& fa.callee().qualifiedName().equals(
+NAME_COMPARE	/compiler/spec/AssertConditions.java:300	&& z.callee().qualifiedName().equals(
+NAME_COMPARE	/compiler/spec/AssertConditions.java:392	&& (n.callee().qualifiedName().equals("meta::json::toPrettyJSONString")
+NAME_COMPARE	/compiler/spec/AssertConditions.java:811	&& one.callee().qualifiedName().equals(com.legend.builtin.Pure.Lite.TRUST_ONE)) {
+LITERAL_NAME_COMPARE	/compiler/spec/AssertConditions.java:113	} else if ("meta::pure::functions::asserts::assertEqWithinTolerance".equals(fqn)) {
+LOCAL_NAME_COMPARE	/compiler/spec/AssertConditions.java:492	if (fqn.equals("meta::pure::functions::asserts::assertEqWithinTolerance") && a.size() >= 3) {
+NAME_CUTTING	/compiler/spec/CallShapes.java:40	String simple = fn.substring(fn.lastIndexOf(':') + 1);
+MINT_BY_NAME	/compiler/spec/CallShapes.java:48	return Calls.platform("toOne", java.util.List.of(source));
+MINT_BY_NAME	/compiler/spec/CallShapes.java:51	return Calls.platform("toOneMany", java.util.List.of(source));
+MINT_BY_NAME	/compiler/spec/CallShapes.java:90	return t.synth(Calls.platform("map", List.of(af.parameters().get(0),
+MINT_BY_NAME	/compiler/spec/CallShapes.java:171	out.add(Calls.platform("toString", List.of(srcElems.get(i))));
+LOCAL_NAME_COMPARE	/compiler/spec/CallShapes.java:41	if (!simple.equals("toMultiplicity") || af.parameters().size() != 2
+NAME_COMPARE	/compiler/spec/CastChecker.java:51	if (a.chosen().qualifiedName().equals("meta::pure::functions::lang::cast")
+NAME_COMPARE	/compiler/spec/CastChecker.java:57	&& (sc.fqn().equals(tc.fqn()) || t.model().isSubtype(sc.fqn(), tc.fqn()))) {
+NAME_COMPARE	/compiler/spec/CastChecker.java:72	if (a.chosen().qualifiedName().equals("meta::pure::functions::lang::cast")
+NAME_COMPARE	/compiler/spec/CastChecker.java:102	&& ic.fqn().equals("meta::pure::metamodel::valuespecification::InstanceValue")
+NAME_COMPARE_REVERSED	/compiler/spec/CastChecker.java:37	.equals(g.rawFqn())
+NAME_COMPARE_REVERSED	/compiler/spec/CastChecker.java:57	&& (sc.fqn().equals(tc.fqn()) || t.model().isSubtype(sc.fqn(), tc.fqn()))) {
+LITERAL_NAME_COMPARE	/compiler/spec/CastChecker.java:95	&& "meta::pure::functions::collection::at".equals(at.callee().qualifiedName())
+NAME_CUTTING	/compiler/spec/CypherIslands.java:131	int i = fqn.lastIndexOf("::");
+NAME_COMPARE	/compiler/spec/DistinctChecker.java:29	if (af.function().contains("::")) {
+NAME_AFFIX_TEST	/compiler/spec/DistinctChecker.java:29	if (af.function().contains("::")) {
+MINT_BY_NAME	/compiler/spec/DistinctChecker.java:30	af = Calls.platform("distinct", af.parameters());
+NAME_COMPARE	/compiler/spec/ExecuteChainAssembly.java:655	&& !actual.fqn().equals(declared.fqn())
+NAME_COMPARE_REVERSED	/compiler/spec/ExecuteChainAssembly.java:655	&& !actual.fqn().equals(declared.fqn())
+LITERAL_NAME_COMPARE	/compiler/spec/ExecuteChainAssembly.java:143	&& "meta::pure::mapping::Mapping".equals(sni.classFqn());
+LITERAL_NAME_COMPARE	/compiler/spec/ExecuteChainAssembly.java:329	&& "meta::pure::functions::collection::pair"
+LITERAL_NAME_COMPARE	/compiler/spec/ExecuteChainAssembly.java:338	&& "meta::pure::functions::collection::Pair".equals(ni.classFqn())
+NAME_COMPARE	/compiler/spec/ExtendChecker.java:47	if (af.function().contains("::")) {
+NAME_COMPARE	/compiler/spec/ExtendChecker.java:127	&& (pep.fullPath().equals("BasicColumnSpecification")
+NAME_COMPARE	/compiler/spec/ExtendChecker.java:128	|| pep.fullPath().equals(
+NAME_AFFIX_TEST	/compiler/spec/ExtendChecker.java:47	if (af.function().contains("::")) {
+MINT_BY_NAME	/compiler/spec/ExtendChecker.java:48	af = Calls.platform("extend", af.parameters());
+NAME_COMPARE	/compiler/spec/FoldChecker.java:36	if (af.function().contains("::")) {
+NAME_COMPARE	/compiler/spec/FoldChecker.java:140	&& leftAf.function().equals(af.function())) {
+NAME_COMPARE_REVERSED	/compiler/spec/FoldChecker.java:140	&& leftAf.function().equals(af.function())) {
+NAME_AFFIX_TEST	/compiler/spec/FoldChecker.java:36	if (af.function().contains("::")) {
+MINT_BY_NAME	/compiler/spec/FoldChecker.java:37	af = Calls.platform("fold", af.parameters());
+NAME_COMPARE	/compiler/spec/FromChecker.java:73	&& (ct.fqn().equals(PlatformTypes.RUNTIME)
+MINT_BY_NAME	/compiler/spec/GroupByChecker.java:130	return check(t, Calls.platform("groupBy", List.of(ps.get(0),
+MINT_BY_NAME	/compiler/spec/GroupByChecker.java:203	: Calls.platform("groupBy", args);
+MINT_BY_NAME	/compiler/spec/GroupByChecker.java:270	return Calls.platform("groupBy", List.of(ps.get(0),
+MINT_BY_NAME	/compiler/spec/GroupLambdaAggs.java:101	new LambdaFunction(List.of(y), List.of(Calls.platform("count", List.of(y))), null));
+MINT_BY_NAME	/compiler/spec/GroupLambdaAggs.java:114	Calls.platform("joinStrings", List.of(y, call.parameters().get(2)))), null);
+LITERAL_NAME_COMPARE	/compiler/spec/IfChecker.java:155	|| !"meta::pure::functions::asserts::fail"
+NAME_COMPARE_REVERSED	/compiler/spec/ImportDataFlow.java:83	|| !PlatformTypes.RELATIONAL_EXECUTION_CONTEXT.equals(ct.fqn())) {
+NAME_COMPARE	/compiler/spec/InferenceKernel.java:84	&& (ag0.rawFqn().equals(g.rawFqn())
+NAME_COMPARE	/compiler/spec/InferenceKernel.java:92	Type.GenericType ag = ag0.rawFqn().equals(g.rawFqn()) ? ag0
+NAME_COMPARE	/compiler/spec/InferenceKernel.java:135	&& !na2.rawFqn().equals(nf2.rawFqn())
+NAME_COMPARE	/compiler/spec/InferenceKernel.java:154	case Type.ClassType c when c.fqn().equals(ANY_FQN) -> { }
+NAME_COMPARE	/compiler/spec/InferenceKernel.java:170	boolean metaclass = e.fqn().equals(ENUM_METACLASS_FQN)
+NAME_COMPARE	/compiler/spec/InferenceKernel.java:172	if (!metaclass && !(actual instanceof Type.EnumType ae && ae.fqn().equals(e.fqn()))) {
+NAME_COMPARE	/compiler/spec/InferenceKernel.java:179	when c.fqn().equals(PlatformTypes.TABULAR_DATA_SET)
+NAME_COMPARE	/compiler/spec/InferenceKernel.java:188	&& (ac.fqn().equals(c.fqn()) || ctx.isSubtype(ac.fqn(), c.fqn()));
+NAME_COMPARE	/compiler/spec/InferenceKernel.java:193	&& (ag.rawFqn().equals(c.fqn()) || ctx.isSubtype(ag.rawFqn(), c.fqn()));
+NAME_COMPARE	/compiler/spec/InferenceKernel.java:205	case Type.GenericType g when g.rawFqn().equals(RELATION_FQN) -> {
+NAME_COMPARE	/compiler/spec/InferenceKernel.java:207	&& (ag.rawFqn().equals(RELATION_FQN)
+NAME_COMPARE	/compiler/spec/InferenceKernel.java:219	when g.rawFqn().equals(PlatformTypes.TABULAR_DATA_SET)
+NAME_COMPARE	/compiler/spec/InferenceKernel.java:226	when g.rawFqn().equals(
+NAME_COMPARE	/compiler/spec/InferenceKernel.java:237	&& !g.rawFqn().equals(RELATION_FQN)
+NAME_COMPARE	/compiler/spec/InferenceKernel.java:279	if (formalParam instanceof Type.ClassType c && c.fqn().equals(NIL_FQN)) {
+NAME_COMPARE	/compiler/spec/InferenceKernel.java:597	if (ac.fqn().equals(ec.fqn()) || ctx.isSubtype(ac.fqn(), ec.fqn())) {
+NAME_COMPARE	/compiler/spec/InferenceKernel.java:614	&& eg.rawFqn().equals(ag.rawFqn())
+NAME_COMPARE	/compiler/spec/InferenceKernel.java:731	&& c.fqn().equals(NIL_FQN);
+NAME_COMPARE	/compiler/spec/InferenceKernel.java:1760	&& !na2.rawFqn().equals(nf2.rawFqn())
+NAME_COMPARE	/compiler/spec/InferenceKernel.java:1776	case Type.ClassType c when c.fqn().equals(ANY_FQN) -> 0;
+NAME_COMPARE	/compiler/spec/InferenceKernel.java:1783	when fc.fqn().equals(PlatformTypes.TABULAR_DATA_SET)
+NAME_COMPARE	/compiler/spec/InferenceKernel.java:1789	yield ag.rawFqn().equals(fc.fqn()) ? 2
+NAME_COMPARE	/compiler/spec/InferenceKernel.java:1795	yield ac.fqn().equals(fc.fqn()) ? 2 : (ctx.isSubtype(ac.fqn(), fc.fqn()) ? 1 : -1);
+NAME_COMPARE	/compiler/spec/InferenceKernel.java:1798	(actual instanceof Type.EnumType ae && ae.fqn().equals(fe.fqn())) ? 2 : -1;
+NAME_COMPARE	/compiler/spec/InferenceKernel.java:1800	case Type.GenericType g when g.rawFqn().equals(RELATION_FQN) ->
+NAME_COMPARE	/compiler/spec/InferenceKernel.java:1805	when g.rawFqn().equals(PlatformTypes.TABULAR_DATA_SET)
+NAME_COMPARE	/compiler/spec/InferenceKernel.java:1814	if (!ag.rawFqn().equals(g.rawFqn())) {
+NAME_COMPARE	/compiler/spec/InferenceKernel.java:1967	return (a instanceof Type.ClassType c && b instanceof Type.GenericType g && g.rawFqn().equals(c.fqn()))
+NAME_COMPARE	/compiler/spec/InferenceKernel.java:1968	|| (b instanceof Type.ClassType c2 && a instanceof Type.GenericType g2 && g2.rawFqn().equals(c2.fqn()));
+NAME_COMPARE	/compiler/spec/InferenceKernel.java:1998	&& ga.rawFqn().equals(gb.rawFqn())
+NAME_COMPARE	/compiler/spec/InferenceKernel.java:2013	&& gpa.rawFqn().equals(gpb.rawFqn())
+NAME_COMPARE	/compiler/spec/InferenceKernel.java:2364	return t instanceof Type.ClassType c && c.fqn().equals(ANY_FQN);
+NAME_COMPARE	/compiler/spec/InferenceKernel.java:2408	if (ca.fqn().equals(cb.fqn())) {
+NAME_COMPARE_REVERSED	/compiler/spec/InferenceKernel.java:84	&& (ag0.rawFqn().equals(g.rawFqn())
+NAME_COMPARE_REVERSED	/compiler/spec/InferenceKernel.java:92	Type.GenericType ag = ag0.rawFqn().equals(g.rawFqn()) ? ag0
+NAME_COMPARE_REVERSED	/compiler/spec/InferenceKernel.java:135	&& !na2.rawFqn().equals(nf2.rawFqn())
+NAME_COMPARE_REVERSED	/compiler/spec/InferenceKernel.java:172	if (!metaclass && !(actual instanceof Type.EnumType ae && ae.fqn().equals(e.fqn()))) {
+NAME_COMPARE_REVERSED	/compiler/spec/InferenceKernel.java:188	&& (ac.fqn().equals(c.fqn()) || ctx.isSubtype(ac.fqn(), c.fqn()));
+NAME_COMPARE_REVERSED	/compiler/spec/InferenceKernel.java:193	&& (ag.rawFqn().equals(c.fqn()) || ctx.isSubtype(ag.rawFqn(), c.fqn()));
+NAME_COMPARE_REVERSED	/compiler/spec/InferenceKernel.java:597	if (ac.fqn().equals(ec.fqn()) || ctx.isSubtype(ac.fqn(), ec.fqn())) {
+NAME_COMPARE_REVERSED	/compiler/spec/InferenceKernel.java:614	&& eg.rawFqn().equals(ag.rawFqn())
+NAME_COMPARE_REVERSED	/compiler/spec/InferenceKernel.java:1760	&& !na2.rawFqn().equals(nf2.rawFqn())
+NAME_COMPARE_REVERSED	/compiler/spec/InferenceKernel.java:1789	yield ag.rawFqn().equals(fc.fqn()) ? 2
+NAME_COMPARE_REVERSED	/compiler/spec/InferenceKernel.java:1795	yield ac.fqn().equals(fc.fqn()) ? 2 : (ctx.isSubtype(ac.fqn(), fc.fqn()) ? 1 : -1);
+NAME_COMPARE_REVERSED	/compiler/spec/InferenceKernel.java:1798	(actual instanceof Type.EnumType ae && ae.fqn().equals(fe.fqn())) ? 2 : -1;
+NAME_COMPARE_REVERSED	/compiler/spec/InferenceKernel.java:1814	if (!ag.rawFqn().equals(g.rawFqn())) {
+NAME_COMPARE_REVERSED	/compiler/spec/InferenceKernel.java:1967	return (a instanceof Type.ClassType c && b instanceof Type.GenericType g && g.rawFqn().equals(c.fqn()))
+NAME_COMPARE_REVERSED	/compiler/spec/InferenceKernel.java:1968	|| (b instanceof Type.ClassType c2 && a instanceof Type.GenericType g2 && g2.rawFqn().equals(c2.fqn()));
+NAME_COMPARE_REVERSED	/compiler/spec/InferenceKernel.java:1998	&& ga.rawFqn().equals(gb.rawFqn())
+NAME_COMPARE_REVERSED	/compiler/spec/InferenceKernel.java:2013	&& gpa.rawFqn().equals(gpb.rawFqn())
+NAME_COMPARE_REVERSED	/compiler/spec/InferenceKernel.java:2408	if (ca.fqn().equals(cb.fqn())) {
+MINT_BY_NAME	/compiler/spec/IsDistinctChecker.java:63	AppliedFunction mapped = Calls.platform("map", List.of(
+MINT_BY_NAME	/compiler/spec/IsDistinctChecker.java:66	return t.synth(Calls.platform("isDistinct", List.of(mapped)), env);
+NAME_COMPARE	/compiler/spec/JoinChecker.java:49	boolean liteSlotSpelling = af.function()
+NAME_COMPARE	/compiler/spec/JoinChecker.java:54	if (af.function().contains("::")) {
+NAME_COMPARE	/compiler/spec/JoinChecker.java:246	|| !(kind.fullPath().equals("meta::relational::metamodel::join::JoinType")
+NAME_COMPARE	/compiler/spec/JoinChecker.java:247	|| kind.fullPath().equals("JoinType"))) {
+NAME_COMPARE	/compiler/spec/JoinChecker.java:299	|| !(kind.fullPath().equals("meta::relational::metamodel::join::JoinType")
+NAME_COMPARE	/compiler/spec/JoinChecker.java:300	|| kind.fullPath().equals("JoinType"))) {
+NAME_AFFIX_TEST	/compiler/spec/JoinChecker.java:54	if (af.function().contains("::")) {
+MINT_BY_NAME	/compiler/spec/JoinChecker.java:55	af = Calls.platform("join", af.parameters());
+MINT_BY_NAME	/compiler/spec/JoinChecker.java:268	ValueSpecification eq = Calls.platform("equal", List.of(
+MINT_BY_NAME	/compiler/spec/JoinChecker.java:271	cond = cond == null ? eq : Calls.platform("and", List.of(cond, eq));
+MINT_BY_NAME	/compiler/spec/JoinChecker.java:321	ValueSpecification eq = Calls.platform("equal", List.of(
+MINT_BY_NAME	/compiler/spec/JoinChecker.java:323	cond = cond == null ? eq : Calls.platform("and", List.of(cond, eq));
+MINT_BY_NAME	/compiler/spec/JoinChecker.java:325	AppliedFunction modern = Calls.platform("join", List.of(
+FAMILY_LOOKUP_BY_NAME	/compiler/spec/JoinChecker.java:169	return com.legend.builtin.NativeFn.RowGetter.of(gf.function()).isPresent()
+MINT_BY_NAME	/compiler/spec/JsonChecker.java:47	return t.synth(Calls.platform("map", List.of(ap.receiver(),
+MINT_BY_NAME	/compiler/spec/JsonChecker.java:124	return t.synth(Calls.platform("map", List.of(kvs.receiver(),
+MINT_BY_NAME	/compiler/spec/JsonChecker.java:156	return t.synth(Calls.platform("cast", List.of(
+MINT_BY_NAME	/compiler/spec/JsonChecker.java:157	Calls.exact("meta::pure::functions::variant::convert::toVariant",
+LOCAL_NAME_COMPARE	/compiler/spec/JsonChecker.java:54	if (PlatformTypes.JSON_OBJECT.equals(fqn) && p.equals("keyValuePairs")) {
+LOCAL_NAME_COMPARE	/compiler/spec/JsonChecker.java:59	if (PlatformTypes.JSON_ARRAY.equals(fqn) && p.equals("values")) {
+LOCAL_NAME_COMPARE	/compiler/spec/JsonChecker.java:63	if (PlatformTypes.JSON_STRING.equals(fqn) && p.equals("value")) {
+LOCAL_NAME_COMPARE	/compiler/spec/JsonChecker.java:67	if (PlatformTypes.JSON_NUMBER.equals(fqn) && p.equals("value")) {
+LOCAL_NAME_COMPARE	/compiler/spec/JsonChecker.java:71	if (PlatformTypes.JSON_BOOLEAN.equals(fqn) && p.equals("value")) {
+LOCAL_NAME_COMPARE	/compiler/spec/JsonChecker.java:75	if (PlatformTypes.JSON_KEY_VALUE.equals(fqn) && p.equals("value")) {
+LOCAL_NAME_COMPARE	/compiler/spec/JsonChecker.java:79	if (PlatformTypes.JSON_KEY_VALUE.equals(fqn) && p.equals("key")) {
+NAME_COMPARE	/compiler/spec/LambdaBodies.java:104	if (!cands.stream().allMatch(f -> f.qualifiedName().equals(fqn))
+NAME_CUTTING	/compiler/spec/LambdaBodies.java:122	Guard guard = switch (fqn.substring(fqn.lastIndexOf(':') + 1)) {
+MINT_BY_NAME	/compiler/spec/LambdaBodies.java:124	case "assertFalse" -> new Guard(Calls.platform("not", condIn), com.legend.sql.RaiseKind.ASSERT_FALSE);
+MINT_BY_NAME	/compiler/spec/LambdaBodies.java:125	case "assertEquals" -> new Guard(Calls.platform("equal", condIn), com.legend.sql.RaiseKind.ASSERT_TRUE);
+MINT_BY_NAME	/compiler/spec/LambdaBodies.java:126	case "assertNotEquals" -> new Guard(Calls.platform("not",
+MINT_BY_NAME	/compiler/spec/LambdaBodies.java:127	List.of(Calls.platform("equal", condIn))), com.legend.sql.RaiseKind.ASSERT_TRUE);
+MINT_BY_NAME	/compiler/spec/LambdaBodies.java:128	case "assertEmpty" -> new Guard(Calls.platform("isEmpty", condIn), com.legend.sql.RaiseKind.ASSERT_TRUE);
+MINT_BY_NAME	/compiler/spec/LambdaBodies.java:129	case "assertNotEmpty" -> new Guard(Calls.platform("isNotEmpty", condIn),
+MINT_BY_NAME	/compiler/spec/LambdaBodies.java:149	message = t.synth(Calls.platform("format", msgArgs), scope);
+NAME_COMPARE	/compiler/spec/LiteralUnroll.java:415	return bool(lr.fullPath().equals(rr.fullPath()));
+NAME_COMPARE_REVERSED	/compiler/spec/LiteralUnroll.java:415	return bool(lr.fullPath().equals(rr.fullPath()));
+NAME_AFFIX_TEST	/compiler/spec/LiteralUnroll.java:162	if (!armType.contains("::") && simpleArm.equals(simpleCls)) {
+NAME_CUTTING	/compiler/spec/LiteralUnroll.java:160	String simpleArm = armType.substring(armType.lastIndexOf(':') + 1);
+NAME_CUTTING	/compiler/spec/LiteralUnroll.java:161	String simpleCls = cls.substring(cls.lastIndexOf(':') + 1);
+LOCAL_NAME_COMPARE	/compiler/spec/LiteralUnroll.java:166	if (armType.equals("meta::pure::metamodel::type::Enum") && ctx.findEnum(cls).isPresent()) {
+LOCAL_NAME_COMPARE	/compiler/spec/LiteralUnroll.java:178	if (inst instanceof TypedEnumValue ev && prop.equals("name")) {
+LOCAL_NAME_COMPARE	/compiler/spec/LiteralUnroll.java:201	return prop.equals("first") ? Optional.of(c.args().get(0))
+LOCAL_NAME_COMPARE	/compiler/spec/LiteralUnroll.java:202	: prop.equals("second") ? Optional.of(c.args().get(1)) : Optional.empty();
+NAME_CUTTING	/compiler/spec/MatchChecker.java:406	String simple = n.substring(n.lastIndexOf(':') + 1);
+FAMILY_LOOKUP_BY_NAME	/compiler/spec/NativeDispatch.java:55	.or(() -> com.legend.builtin.NativeFn.JavaRoutine.ofDerived(nc.callee().qualifiedName()));
+NAME_COMPARE_REVERSED	/compiler/spec/NavigateChecker.java:157	|| !com.legend.builtin.Pure.Lite.ROUTE.equals(r.function())
+MINT_BY_NAME	/compiler/spec/NewChecker.java:55	overrideExpr = Calls.platform("concatenate", java.util.List.of(propRead, key.value()));
+LITERAL_NAME_COMPARE	/compiler/spec/NormalizeFolds.java:68	&& "meta::pure::functions::meta::evaluateAndDeactivate"
+LITERAL_NAME_COMPARE	/compiler/spec/NormalizeFolds.java:82	if (("meta::pure::functions::collection::size".equals(fqn)
+LITERAL_NAME_COMPARE	/compiler/spec/NormalizeFolds.java:83	|| "meta::pure::functions::relation::size".equals(fqn))
+LITERAL_NAME_COMPARE	/compiler/spec/NormalizeFolds.java:95	if (("meta::pure::functions::boolean::eq".equals(fqn)
+LITERAL_NAME_COMPARE	/compiler/spec/NormalizeFolds.java:96	|| "meta::pure::functions::boolean::equal".equals(fqn))
+LITERAL_NAME_COMPARE	/compiler/spec/NormalizeFolds.java:106	boolean isAnd = "meta::pure::functions::boolean::and".equals(fqn);
+LITERAL_NAME_COMPARE	/compiler/spec/NormalizeFolds.java:107	if ((isAnd || "meta::pure::functions::boolean::or".equals(fqn))
+NAME_COMPARE	/compiler/spec/OverChecker.java:61	&& (ct.fqn().equals(com.legend.compiler.element.type.PlatformTypes.ROWS)
+NAME_COMPARE	/compiler/spec/OverChecker.java:62	|| ct.fqn().equals("meta::pure::functions::relation::_Range")
+NAME_COMPARE	/compiler/spec/OverChecker.java:63	|| ct.fqn().equals("meta::pure::functions::relation::_RangeInterval"));
+NAME_COMPARE	/compiler/spec/Overloads.java:827	&& ac0.fqn().equals(com.legend.compiler.element.type.PlatformTypes.ANY)) {
+NAME_COMPARE	/compiler/spec/Overloads.java:937	return t instanceof Type.GenericType g && g.rawFqn().equals(rawFqn);
+NAME_COMPARE	/compiler/spec/Overloads.java:1182	&& nil.fqn().equals(com.legend.compiler.element.type.PlatformTypes.NIL)) {
+NAME_COMPARE_REVERSED	/compiler/spec/Overloads.java:675	&& "meta::pure::functions::string::parseDate".equals(chosen.qualifiedName())
+NAME_COMPARE_REVERSED	/compiler/spec/Overloads.java:1129	&& com.legend.compiler.element.type.PlatformTypes.ANY.equals(ct.fqn())) {
+NAME_COMPARE_REVERSED	/compiler/spec/Overloads.java:1206	.equals(nbc.fqn());
+LITERAL_NAME_COMPARE	/compiler/spec/Overloads.java:305	|| "meta::pure::tds::TDSColumn".equals(raw)
+LITERAL_NAME_COMPARE	/compiler/spec/Overloads.java:312	|| "meta::pure::tds::ColumnSpecification".equals(raw)
+LITERAL_NAME_COMPARE	/compiler/spec/Overloads.java:313	|| "meta::pure::tds::BasicColumnSpecification".equals(raw)
+LITERAL_NAME_COMPARE	/compiler/spec/Overloads.java:318	|| "meta::pure::functions::collection::AggregateValue".equals(raw)
+LITERAL_NAME_COMPARE	/compiler/spec/Overloads.java:675	&& "meta::pure::functions::string::parseDate".equals(chosen.qualifiedName())
+NAME_CUTTING	/compiler/spec/Overloads.java:187	int cut = af.function().lastIndexOf("::");
+FUNCTION_CATEGORY_CHECK	/compiler/spec/Overloads.java:277	.anyMatch(s -> s.stereotypeName().equals("NormalizeRequiredFunction"));
+NAME_AFFIX_TEST	/compiler/spec/PlatformConstants.java:54	if (b == null || name.contains("::")) {
+NAME_COMPARE	/compiler/spec/ProjectChecker.java:45	if (af.function().contains("::")) {
+NAME_AFFIX_TEST	/compiler/spec/ProjectChecker.java:45	if (af.function().contains("::")) {
+MINT_BY_NAME	/compiler/spec/ProjectChecker.java:46	af = Calls.platform("project", af.parameters());
+NAME_COMPARE	/compiler/spec/ReceiverOwnedFunctions.java:87	&& (nc.fqn().equals(raw) || t.model().isSubtype(raw, nc.fqn()))) {
+FUNCTION_CATEGORY_CHECK	/compiler/spec/ReceiverOwnedFunctions.java:67	&& "_this".equals(f.parameters().get(0).name()))
+NAME_COMPARE_REVERSED	/compiler/spec/ResultEnvelopeSplice.java:574	&& classFqn.equals(cr.fullPath());
+NAME_COMPARE_REVERSED	/compiler/spec/SortChecker.java:237	&& PlatformTypes.NULL_ORDER.equals(ev.fullPath()))) {
+NAME_COMPARE_REVERSED	/compiler/spec/SourceSubst.java:205	&& CREATE_TEMPORAL_MILESTONING_DATES.equals(af.function());
+NAME_COMPARE	/compiler/spec/SpecCompiler.java:136	if (trace != null && fn.qualifiedName().contains(trace)) {
+NAME_COMPARE	/compiler/spec/SpecCompiler.java:250	if (fn.qualifiedName().contains("$class$")) {
+NAME_CUTTING	/compiler/spec/SpecCompiler.java:548	int idx = typeName.lastIndexOf("::");
+FUNCTION_CATEGORY_CHECK	/compiler/spec/StatementEffects.java:143	return callee != null && (com.legend.compiler.element.type.PlatformTypes.isVerdictFunction(callee)
+NAME_CUTTING	/compiler/spec/StaticFold.java:950	int cut = qn.lastIndexOf("::");
+MINT_BY_NAME	/compiler/spec/StaticFold.java:917	: Calls.platform("pair", List.of(f, s));
+NAME_CUTTING	/compiler/spec/TdsChecker.java:58	int colon = c.indexOf(':');
+LOCAL_NAME_COMPARE	/compiler/spec/TdsChecker.java:103	if (cell.isEmpty() || cell.equals("null")) {
+LOCAL_NAME_COMPARE	/compiler/spec/TdsChecker.java:214	if (v.isEmpty() || v.equals("null") || v.equals("TDSNull")) {
+LOCAL_NAME_COMPARE	/compiler/spec/TdsChecker.java:234	if (v.equals("true") || v.equals("false")) {
+LOCAL_NAME_COMPARE	/compiler/spec/TdsChecker.java:234	if (v.equals("true") || v.equals("false")) {
+NAME_COMPARE	/compiler/spec/TdsDesugars.java:880	|| !gt.rawFqn().equals(com.legend.compiler.element.type.PlatformTypes.ENUMERATION)
+NAME_COMPARE_REVERSED	/compiler/spec/TdsDesugars.java:476	return g.property().equals(af.function());
+NAME_CUTTING	/compiler/spec/TdsDesugars.java:444	return fqn.substring(fqn.lastIndexOf("::") + 2);
+MINT_BY_NAME	/compiler/spec/TdsDesugars.java:170	Calls.platform("toString", List.of(
+MINT_BY_NAME	/compiler/spec/TdsDesugars.java:222	Calls.platform("if", List.of(
+MINT_BY_NAME	/compiler/spec/TdsDesugars.java:223	Calls.platform("isEmpty", List.of(cell)),
+MINT_BY_NAME	/compiler/spec/TdsDesugars.java:229	List.of(Calls.platform("cast", List.of(
+MINT_BY_NAME	/compiler/spec/TdsDesugars.java:237	return synth(Calls.platform("map", List.of(
+MINT_BY_NAME	/compiler/spec/TdsDesugars.java:265	return synth(Calls.platform("rename", List.of(
+MINT_BY_NAME	/compiler/spec/TdsDesugars.java:312	return synth(Calls.platform("slice", List.of(
+MINT_BY_NAME	/compiler/spec/TdsDesugars.java:314	Calls.infixRun("times", List.of(Calls.infixRun("minus", List.of(pg, new CInteger(1L))), sz)),
+MINT_BY_NAME	/compiler/spec/TdsDesugars.java:314	Calls.infixRun("times", List.of(Calls.infixRun("minus", List.of(pg, new CInteger(1L))), sz)),
+MINT_BY_NAME	/compiler/spec/TdsDesugars.java:315	Calls.infixRun("times", List.of(pg, sz)))), env);
+MINT_BY_NAME	/compiler/spec/TdsDesugars.java:336	acc = Calls.platform("concatenate", List.of(acc, m));
+MINT_BY_NAME	/compiler/spec/TdsDesugars.java:338	return synth(Calls.platform("distinct", List.of(acc)), env);
+MINT_BY_NAME	/compiler/spec/TdsDesugars.java:343	return synth(Calls.platform("map", List.of(
+MINT_BY_NAME	/compiler/spec/TdsDesugars.java:346	List.of(Calls.platform("get", List.of(
+MINT_BY_NAME	/compiler/spec/TdsDesugars.java:430	return Calls.platform("extend", List.of(ps.get(0),
+MINT_BY_NAME	/compiler/spec/TdsDesugars.java:431	Calls.platform("over", overArgs), col));
+MINT_BY_NAME	/compiler/spec/TdsDesugars.java:543	projCols.add(Calls.platform("col",
+MINT_BY_NAME	/compiler/spec/TdsDesugars.java:548	projCols.add(Calls.platform("col",
+MINT_BY_NAME	/compiler/spec/TdsDesugars.java:553	ValueSpecification chain = Calls.platform("project",
+MINT_BY_NAME	/compiler/spec/TdsDesugars.java:563	chain = Calls.platform("extend", List.of(chain,
+MINT_BY_NAME	/compiler/spec/TdsDesugars.java:564	Calls.platform("over",
+MINT_BY_NAME	/compiler/spec/TdsDesugars.java:571	return Calls.platform("restrict",
+MINT_BY_NAME	/compiler/spec/TdsDesugars.java:626	return Calls.platform("project", List.of(ps.get(0),
+MINT_BY_NAME	/compiler/spec/TdsDesugars.java:716	Calls.platform("at", List.of(
+MINT_BY_NAME	/compiler/spec/TdsDesugars.java:864	acc = Calls.platform("rename", List.of(acc,
+LOCAL_NAME_COMPARE	/compiler/spec/TdsDesugars.java:424	List<ValueSpecification> rankArgs = rankFn.equals("rowNumber")
+FAMILY_LOOKUP_BY_NAME	/compiler/spec/TdsDesugars.java:306	if (com.legend.builtin.NativeFn.TyperForm.PAGINATED.matches(af.function())
+FAMILY_LOOKUP_BY_NAME	/compiler/spec/TdsDesugars.java:328	if (com.legend.builtin.NativeFn.TyperForm.UNION.matches(af.function()) && af.parameters().size() == 2) {
+NAME_COMPARE	/compiler/spec/TdsNullForms.java:26	&& (ref.fullPath().equals("TDSNull")
+NAME_COMPARE	/compiler/spec/TdsNullForms.java:27	|| ref.fullPath().equals("meta::pure::tds::TDSNull"));
+LOCAL_NAME_COMPARE	/compiler/spec/TdsSurfaceReads.java:59	boolean reflectionName = prop.equals("values") || prop.equals("columns")
+LOCAL_NAME_COMPARE	/compiler/spec/TdsSurfaceReads.java:59	boolean reflectionName = prop.equals("values") || prop.equals("columns")
+LOCAL_NAME_COMPARE	/compiler/spec/TdsSurfaceReads.java:60	|| prop.equals("columnNames");
+NAME_AFFIX_TEST	/compiler/spec/TsIslands.java:234	return fqn.startsWith(prefix) && !fqn.substring(prefix.length()).contains("::")
+LOCAL_NAME_COMPARE	/compiler/spec/TsIslands.java:420	r.columns().stream().map(Type.Column::name).filter(n -> !n.equals("key") && !n.equals("date"))
+LOCAL_NAME_COMPARE	/compiler/spec/TsIslands.java:420	r.columns().stream().map(Type.Column::name).filter(n -> !n.equals("key") && !n.equals("date"))
+NAME_AFFIX_TEST	/compiler/spec/TypeAnnotations.java:166	.or(() -> name.contains("::")
+NAME_COMPARE	/compiler/spec/Typer.java:642	when ref.fullPath().equals("TDSNull")
+NAME_COMPARE	/compiler/spec/Typer.java:643	|| ref.fullPath().equals("meta::pure::tds::TDSNull") ->
+NAME_COMPARE	/compiler/spec/Typer.java:894	&& (pep.fullPath().equals("meta::pure::tds::TDSNull")
+NAME_COMPARE	/compiler/spec/Typer.java:895	|| pep.fullPath().equals("TDSNull"))) {
+NAME_COMPARE	/compiler/spec/Typer.java:1314	if (ref.fullPath().equals("::")) {
+NAME_COMPARE	/compiler/spec/Typer.java:1383	if (ref.fullPath().equals("Root") || ctx.isPackage(ref.fullPath())) {
+NAME_COMPARE	/compiler/spec/Typer.java:1472	+ (ref.fullPath().contains("::")
+NAME_COMPARE	/compiler/spec/Typer.java:1741	&& (mc.fqn().equals(
+NAME_COMPARE	/compiler/spec/Typer.java:1743	|| mc.fqn().equals(
+NAME_COMPARE	/compiler/spec/Typer.java:1900	&& !g.rawFqn().equals(com.legend.compiler.element.type.PlatformTypes.RELATION)
+NAME_COMPARE	/compiler/spec/Typer.java:2070	&& ev.fullPath().contains("DatabaseType")) {
+NAME_COMPARE_REVERSED	/compiler/spec/Typer.java:1136	if (com.legend.builtin.Pure.Lite.CAST_AS_DECLARED.equals(af.function())) {
+NAME_AFFIX_TEST	/compiler/spec/Typer.java:1472	+ (ref.fullPath().contains("::")
+NAME_CUTTING	/compiler/spec/Typer.java:856	int sep = af.function().lastIndexOf("::");
+NAME_CUTTING	/compiler/spec/Typer.java:922	int qcut = af.function().lastIndexOf("::");
+SIGNATURE_ID_CUTTING	/compiler/spec/Typer.java:1419	var res = com.legend.model.SignatureMangle.resolve(ref.fullPath(), ctx::findFunction,
+MINT_BY_NAME	/compiler/spec/Typer.java:827	AppliedFunction select = Calls.platform("select",
+MINT_BY_NAME	/compiler/spec/Typer.java:831	? Calls.platform("distinct", List.of(select)) : select, env);
+MINT_BY_NAME	/compiler/spec/Typer.java:896	return synth(Calls.platform("isEmpty",
+MINT_BY_NAME	/compiler/spec/Typer.java:942	return synth(Calls.platform("map", List.of(
+MINT_BY_NAME	/compiler/spec/Typer.java:1586	return synth(Calls.platform("map", List.of(
+MINT_BY_NAME	/compiler/spec/Typer.java:1798	return synth(Calls.platform("map", List.of(ap.receiver(),
+FAMILY_LOOKUP_BY_NAME	/compiler/spec/Typer.java:797	var getter = com.legend.builtin.NativeFn.RowGetter.of(af.function());
+FAMILY_LOOKUP_BY_NAME	/compiler/spec/Typer.java:834	if (com.legend.builtin.NativeFn.TyperForm.EXTRACT_ENUM_VALUE.matches(af.function())
+NAME_COMPARE	/compiler/spec/UserCallInliner.java:1123	|| ct.fqn().equals(com.legend.compiler.element.type.PlatformTypes.ANY)) {
+NAME_COMPARE	/compiler/spec/UserCallInliner.java:1292	&& af.function().equals(callee.qualifiedName())) {
+NAME_COMPARE	/compiler/spec/UserCallInliner.java:1304	&& g.rawFqn().equals("meta::pure::metamodel::relation::Relation")
+NAME_COMPARE_REVERSED	/compiler/spec/UserCallInliner.java:1292	&& af.function().equals(callee.qualifiedName())) {
+LITERAL_NAME_COMPARE	/compiler/spec/UserCallInliner.java:1837	if ("meta::pure::functions::collection::map"
+NAME_CUTTING	/compiler/spec/UserCallInliner.java:1029	int cut = fn.lastIndexOf("::");
+NAME_COMPARE	/compiler/spec/edition/PureOnlyTexts.java:123	&& !c.fqn().equals(PlatformTypes.TDS_NULL_FQN) && !PlatformTypes.isTypeClassifier(c.fqn());
+NAME_COMPARE	/compiler/spec/edition/TraceComments.java:40	return receiver instanceof Type.ClassType ct && ct.fqn().equals(ACTIVITY) && property.equals("comment");
+LOCAL_NAME_COMPARE	/compiler/spec/edition/TraceComments.java:40	return receiver instanceof Type.ClassType ct && ct.fqn().equals(ACTIVITY) && property.equals("comment");
+NAME_COMPARE	/compiler/spec/typed/ContextReading.java:343	|| c.callee().qualifiedName()
+LITERAL_NAME_COMPARE	/compiler/spec/typed/ContextReading.java:255	&& "meta::relational::postProcessor::postprocess"
+NAME_AFFIX_TEST	/compiler/spec/typed/ContextReading.java:344	.endsWith("::toOneMany"))) {
+LITERAL_NAME_COMPARE	/compiler/spec/typed/TypedFold.java:59	&& "meta::pure::functions::collection::concatenate"
+NAME_COMPARE	/edge/AggAwareActivities.java:72	&& pa.source().info().type() instanceof Type.ClassType ct && ct.fqn().equals(ACTIVITY);
+LITERAL_NAME_COMPARE	/edge/AggAwareActivities.java:297	&& "meta::pure::functions::boolean::equal"
+NAME_CUTTING	/edge/AggAwareActivities.java:129	return new Routed(mainSet, root.classFqn().substring(root.classFqn().lastIndexOf("::") + 2),
+NAME_COMPARE	/edge/EnginePlans.java:114	if (com.legend.builtin.NativeFn.JavaRoutine.TO_NON_EXECUTABLE_SQL_STRING.fqn().equals(call.fqn())) {
+NAME_COMPARE_REVERSED	/edge/EnginePlans.java:114	if (com.legend.builtin.NativeFn.JavaRoutine.TO_NON_EXECUTABLE_SQL_STRING.fqn().equals(call.fqn())) {
+LITERAL_NAME_COMPARE	/edge/EnginePlans.java:945	&& "meta::pure::functions::collection::in"
+LOCAL_NAME_COMPARE	/edge/EngineSpans.java:165	return key.equals("sourceInformation") || key.endsWith("SourceInformation");
+NAME_AFFIX_TEST	/edge/PlanText.java:561	|| em.enumName().endsWith("::" + simple))
+NAME_CUTTING	/edge/PlanText.java:557	String simple = enumFqn.substring(enumFqn.lastIndexOf(':') + 1);
+NAME_COMPARE	/edge/PrintedRelations.java:304	&& (c.callee().qualifiedName().equals(RELATION_TO_STRING)
+NAME_COMPARE	/edge/PrintedRelations.java:305	|| c.callee().qualifiedName().equals(PlatformTypes.TO_CSV))
+NAME_COMPARE	/edge/PrintedRelations.java:449	&& one.callee().qualifiedName().equals(com.legend.builtin.Pure.Lite.TRUST_ONE) ? one.args().get(0) : e;
+NAME_CUTTING	/edge/PurePrint.java:82	return fqn.substring(fqn.lastIndexOf(':') + 1);
+NAME_COMPARE	/edge/RelationalMapperRenames.java:262	|| c.callee().qualifiedName()
+NAME_AFFIX_TEST	/edge/RelationalMapperRenames.java:263	.endsWith("::toOneMany"))) {
+NAME_CUTTING	/edge/SetImplementations.java:58	m.qualifiedName().lastIndexOf(':') + 1);
+NAME_COMPARE	/edge/SqlTextInputs.java:56	&& com.legend.builtin.NativeFn.Handle.TO_SQL.fqn()
+FAMILY_LOOKUP_BY_NAME	/edge/SqlTextInputs.java:52	if (com.legend.builtin.NativeFn.JavaRoutine.ofDerived(fqn).isPresent()
+NAME_CUTTING	/exec/RaisedErrors.java:182	int colon = pos.indexOf(':');
+NAME_CUTTING	/executionplan/DataRef.java:150	if (name.isEmpty() || name.startsWith("/") || name.indexOf('\\') >= 0 || name.indexOf(':') >= 0
+LOCAL_NAME_COMPARE	/lineage/ColumnLineageRows.java:100	if (schemaHint == null || schemaHint.equals("default")) {
+NAME_CUTTING	/lineage/PkInference.java:47	.substring(af.function().lastIndexOf(':') + 1);
+NAME_AFFIX_TEST	/lineage/ScanRelations.java:2385	String wt = written.contains("::")
+NAME_AFFIX_TEST	/lineage/ScanRelations.java:2387	String ft = fqn.contains("::")
+NAME_AFFIX_TEST	/lineage/ScanRelations.java:2390	&& (!written.contains("::") || !fqn.contains("::"));
+NAME_AFFIX_TEST	/lineage/ScanRelations.java:2390	&& (!written.contains("::") || !fqn.contains("::"));
+NAME_CUTTING	/lineage/ScanRelations.java:179	.substring(af.function().lastIndexOf(':') + 1))
+NAME_CUTTING	/lineage/ScanRelations.java:192	.substring(jf.function().lastIndexOf(':') + 1))
+NAME_CUTTING	/lineage/ScanRelations.java:283	.substring(w.function().lastIndexOf(':') + 1)
+NAME_CUTTING	/lineage/ScanRelations.java:371	&& !w.function().substring(w.function().lastIndexOf(':') + 1)
+NAME_CUTTING	/lineage/ScanRelations.java:373	&& !w.function().substring(w.function().lastIndexOf(':') + 1)
+NAME_CUTTING	/lineage/ScanRelations.java:380	.substring(af.function().lastIndexOf(':') + 1)
+NAME_CUTTING	/lineage/ScanRelations.java:470	&& eq.function().substring(eq.function().lastIndexOf(':') + 1)
+NAME_CUTTING	/lineage/ScanRelations.java:525	&& af.function().substring(af.function().lastIndexOf(':') + 1)
+NAME_CUTTING	/lineage/ScanRelations.java:546	.substring(af.function().lastIndexOf(':') + 1)
+NAME_CUTTING	/lineage/ScanRelations.java:577	colFn.function().lastIndexOf(':') + 1)
+NAME_CUTTING	/lineage/ScanRelations.java:779	.substring(af.function().lastIndexOf(':') + 1))) {
+NAME_CUTTING	/lineage/ScanRelations.java:2386	? written.substring(written.lastIndexOf("::") + 2) : written;
+NAME_CUTTING	/lineage/ScanRelations.java:2388	? fqn.substring(fqn.lastIndexOf("::") + 2) : fqn;
+NAME_CUTTING	/lineage/ScanRelations.java:2645	return f.substring(f.lastIndexOf(':') + 1);
+NAME_CUTTING	/lowering/CheckedEnvelope.java:86	String simple = cc.definerFqn().substring(cc.definerFqn().lastIndexOf(':') + 1);
+NAME_COMPARE	/lowering/CollectionLanes.java:373	case TypedNativeCall nc when nc.callee().qualifiedName()
+NAME_COMPARE	/lowering/Comparators.java:108	|| !cc.callee().qualifiedName().equals("meta::pure::functions::lang::compare")
+LITERAL_NAME_COMPARE	/lowering/ConstBounds.java:29	&& ("meta::pure::functions::collection::first".equals(nc.callee().qualifiedName())
+NAME_COMPARE_REVERSED	/lowering/EqMember.java:112	&& PlatformTypes.TDS_NULL_FQN.equals(nc0.fqn())) {
+LITERAL_NAME_COMPARE	/lowering/Fold.java:1090	&& "meta::pure::functions::collection::concatenate"
+NAME_COMPARE	/lowering/InstanceEquality.java:249	return !((Type.EnumType) a).fqn().equals(((Type.EnumType) b).fqn());
+NAME_COMPARE	/lowering/InstanceEquality.java:300	&& c.fqn().equals(PlatformTypes.TDS_NULL_FQN))
+LITERAL_NAME_COMPARE	/lowering/InstanceEquality.java:98	equality(n, "meta::pure::functions::boolean::eq"
+CASE_NAME_LABEL	/lowering/InstanceEquality.java:69	case "meta::pure::functions::boolean::eq" ->
+CASE_NAME_LABEL	/lowering/InstanceEquality.java:96	case "meta::pure::functions::boolean::eq",
+NAME_CUTTING	/lowering/JsonEmission.java:128	int cut = tn.lastIndexOf("::");
+NAME_COMPARE_REVERSED	/lowering/LiteralSpelling.java:101	if ("meta::pure::metamodel::type::Enum".equals(et.fqn())) {
+LITERAL_NAME_COMPARE	/lowering/LiteralSpelling.java:101	if ("meta::pure::metamodel::type::Enum".equals(et.fqn())) {
+NAME_COMPARE	/lowering/Lowerer.java:2166	&& dn.callee().qualifiedName().equals(
+NAME_COMPARE	/lowering/Lowerer.java:4595	&& g.rawFqn().equals(
+LITERAL_NAME_COMPARE	/lowering/Lowerer.java:4805	"meta::pure::functions::relation::toString"
+NAME_CUTTING	/lowering/Lowerer.java:4881	int idx = fqn.lastIndexOf("::");
+LOCAL_NAME_COMPARE	/lowering/Lowerer.java:1499	if (fqn.equals("meta::pure::functions::collection::at")
+LOCAL_NAME_COMPARE	/lowering/Lowerer.java:1512	if ((fqn.equals("meta::pure::functions::collection::first")
+LOCAL_NAME_COMPARE	/lowering/Lowerer.java:1513	|| fqn.equals("meta::pure::functions::collection::head"))
+NAME_COMPARE	/lowering/MatchFold.java:54	if (p.qualifiedName().equals(armFqn)) {
+LITERAL_NAME_COMPARE	/lowering/MatchFold.java:57	if ("meta::pure::metamodel::type::Date".equals(armFqn)) {
+LITERAL_NAME_COMPARE	/lowering/MatchFold.java:60	return "meta::pure::metamodel::type::Number".equals(armFqn)
+NAME_COMPARE_REVERSED	/lowering/MixedEncoding.java:125	return t instanceof Type.EnumType et && !ABSTRACT_ENUM.equals(et.fqn()) ? et.fqn() : null;
+NAME_AFFIX_TEST	/lowering/MixedEncoding.java:118	return kind.contains("::") ? kind : null;
+NAME_CUTTING	/lowering/MixedEncoding.java:1187	int cut = qn.lastIndexOf("::");
+NAME_COMPARE	/lowering/PureSql.java:161	if (g.rawFqn().equals(
+NAME_COMPARE	/lowering/RelationPredicates.java:154	n.callee().qualifiedName().endsWith("::exists") ? 0 : 1).info());
+NAME_AFFIX_TEST	/lowering/RelationPredicates.java:154	n.callee().qualifiedName().endsWith("::exists") ? 0 : 1).info());
+FAMILY_LOOKUP_BY_NAME	/lowering/RowGetters.java:24	return NativeFn.RowGetter.ofLifted(g.callee().qualifiedName()).isPresent()
+NAME_COMPARE	/lowering/Scalars.java:2355	&& (actual instanceof Type.ClassType a && a.fqn().equals(target)
+NAME_COMPARE	/lowering/Scalars.java:3677	&& dc.callee().qualifiedName().equals("meta::pure::functions::date::date")) {
+NAME_CUTTING	/lowering/Scalars.java:1815	p.qualifiedName().substring(p.qualifiedName().lastIndexOf(':') + 1);
+LOCAL_NAME_COMPARE	/lowering/Scalars.java:2925	|| (cell.equals("null") && !PlatformTypes.isVariant(type))) {
+LOCAL_NAME_COMPARE	/lowering/Scalars.java:3168	if (!fqn.equals("meta::pure::functions::boolean::eq")
+LOCAL_NAME_COMPARE	/lowering/Scalars.java:3169	&& !fqn.equals("meta::pure::functions::boolean::equal")) {
+LOCAL_NAME_COMPARE	/lowering/Scalars.java:4049	if (family.equals("number") && value instanceof java.math.BigDecimal bd) {
+NAME_CUTTING	/lowering/SnapshotEnvelope.java:29	int cut = classFqn.lastIndexOf("::");
+NAME_CUTTING	/lowering/StampCensus.java:203	.lastIndexOf(':') + 1)).append(')');
+LITERAL_NAME_COMPARE	/lowering/ValueCollectionOps.java:35	return "meta::pure::functions::collection::sort"
+LITERAL_NAME_COMPARE	/lowering/ValueCollectionOps.java:52	return "meta::pure::functions::collection::removeDuplicates"
+NAME_AFFIX_TEST	/model/ImportScope.java:57	if (!path.endsWith("::*") || path.length() == 3) {
+NAME_COMPARE	/model/MappingDefinition.java:464	if (!path.contains("::") && md.qualifiedName().contains("::")) {
+NAME_AFFIX_TEST	/model/MappingDefinition.java:464	if (!path.contains("::") && md.qualifiedName().contains("::")) {
+NAME_AFFIX_TEST	/model/MappingDefinition.java:464	if (!path.contains("::") && md.qualifiedName().contains("::")) {
+NAME_CUTTING	/model/MappingDefinition.java:466	md.qualifiedName().lastIndexOf("::")) + "::" + path;
+NAME_AFFIX_TEST	/model/MappingFromProtocol.java:482	: head.contains("::") ? "Package path not allowed in types: " : null;
+NAME_COMPARE	/model/SignatureMangle.java:49	return mangle(def, !(def instanceof NativeFunctionDefinition) && !def.qualifiedName().startsWith("meta::"));
+NAME_AFFIX_TEST	/model/SignatureMangle.java:49	return mangle(def, !(def instanceof NativeFunctionDefinition) && !def.qualifiedName().startsWith("meta::"));
+NAME_CUTTING	/model/SignatureMangle.java:100	int cut = q.lastIndexOf("::");
+NAME_CUTTING	/model/SignatureMangle.java:135	int from = Math.max(ref.lastIndexOf("::") + 2, 0);
+NAME_AFFIX_TEST	/normalizer/AssociationSynthesis.java:377	if (direct.isPresent() || name.contains("::")) {
+NAME_CUTTING	/normalizer/AssociationSynthesis.java:387	int cut = md.qualifiedName().lastIndexOf("::");
+NAME_AFFIX_TEST	/normalizer/DeclaredCoercions.java:87	if (!name.contains("::") && model.knowledge().hierarchyClass(name).isEmpty()) {
+NAME_AFFIX_TEST	/normalizer/DeclaredCoercions.java:90	if (name.startsWith("meta::pure::metamodel::type::")) {
+MINT_BY_NAME	/normalizer/DeclaredCoercions.java:173	return Calls.platform("cast", List.of(read,
+NAME_COMPARE	/normalizer/GroupBySynthesis.java:87	&& nav.function().equals(Pure.Lite.LEGACY_NAVIGATE)
+CATALOG_LOOKUP_BY_NAME	/normalizer/GroupBySynthesis.java:247	for (var native_ : Pure.nativeFunctionsAt(fqn)) {
+MINT_BY_NAME	/normalizer/JoinChainEmission.java:398	new LambdaFunction(List.of(), List.of(Calls.platform("getAll", List.of(new PackageableElementPtr(Objects
+MINT_BY_NAME	/normalizer/JoinChainEmission.java:409	: Calls.platform("tableReference", List.of(
+MINT_BY_NAME	/normalizer/JoinChainEmission.java:438	: Calls.platform("tableReference",
+MINT_BY_NAME	/normalizer/JoinChainEmission.java:477	: Calls.platform("tableReference", List.of(
+MINT_BY_NAME	/normalizer/JoinChainEmission.java:569	: Calls.platform("tableReference", List.of(
+MINT_BY_NAME	/normalizer/JoinChainEmission.java:972	ValueSpecification src = Calls.platform("filter", List.of(p.expr,
+MINT_BY_NAME	/normalizer/JoinChainEmission.java:999	return Calls.platform("project", List.of(src,
+LOCAL_NAME_COMPARE	/normalizer/JoinChainEmission.java:629	|| propName.equals("columns")
+NAME_COMPARE	/normalizer/MappingClosures.java:372	if (!path.contains("::") && md.qualifiedName().contains("::")) {
+NAME_AFFIX_TEST	/normalizer/MappingClosures.java:372	if (!path.contains("::") && md.qualifiedName().contains("::")) {
+NAME_AFFIX_TEST	/normalizer/MappingClosures.java:372	if (!path.contains("::") && md.qualifiedName().contains("::")) {
+NAME_CUTTING	/normalizer/MappingClosures.java:374	md.qualifiedName().lastIndexOf("::")) + "::" + path;
+NAME_COMPARE	/normalizer/MappingNormalizer.java:2825	|| af.function().equals(Pure.Lite.LEGACY_NAVIGATE)
+NAME_COMPARE	/normalizer/MappingNormalizer.java:2826	|| af.function().equals(Pure.Lite.OTHERWISE)
+NAME_COMPARE_REVERSED	/normalizer/MappingNormalizer.java:577	if ("tableReference".equals(af.function())) {
+NAME_COMPARE_REVERSED	/normalizer/MappingNormalizer.java:596	&& "tableReference".equals(tr.function())
+NAME_COMPARE_REVERSED	/normalizer/MappingNormalizer.java:760	&& Pure.Lite.LEGACY_LOCAL_PROPERTY.equals(af2.function())) {
+NAME_COMPARE_REVERSED	/normalizer/MappingNormalizer.java:2814	if (v instanceof AppliedFunction gf && com.legend.builtin.NativeFn.RowGetter.GET.property().equals(gf.function())
+NAME_AFFIX_TEST	/normalizer/MappingNormalizer.java:2811	: ptName.startsWith("meta::pure::metamodel::type::")
+NAME_CUTTING	/normalizer/MappingNormalizer.java:2779	int idx = name.lastIndexOf("::");
+MINT_BY_NAME	/normalizer/MappingNormalizer.java:827	return Calls.platform("map", List.of(pipeline,
+MINT_BY_NAME	/normalizer/MappingNormalizer.java:1157	ValueSpecification source = Calls.platform("getAll",
+MINT_BY_NAME	/normalizer/MappingNormalizer.java:1160	source = Calls.platform("filter", List.of(source,
+MINT_BY_NAME	/normalizer/MappingNormalizer.java:1206	return Calls.platform("map", List.of(source,
+MINT_BY_NAME	/normalizer/MappingNormalizer.java:1598	ValueSpecification get = Calls.platform("get", List.of(
+MINT_BY_NAME	/normalizer/MappingNormalizer.java:1604	? Calls.platform("to", List.of(get,
+MINT_BY_NAME	/normalizer/MappingNormalizer.java:1609	return Calls.platform("map", List.of(source,
+MINT_BY_NAME	/normalizer/MappingNormalizer.java:1681	return Calls.platform("map", List.of(parts.pipeline(),
+MINT_BY_NAME	/normalizer/MappingNormalizer.java:1729	: Calls.platform("tableReference",
+MINT_BY_NAME	/normalizer/MappingNormalizer.java:1837	p.expr = Calls.platform("select",
+MINT_BY_NAME	/normalizer/MappingNormalizer.java:1839	p.expr = Calls.platform("distinct", List.of(p.expr));
+MINT_BY_NAME	/normalizer/MappingNormalizer.java:1856	p.expr = Calls.platform("distinct",
+MINT_BY_NAME	/normalizer/MappingNormalizer.java:2298	return Calls.platform("filter", List.of(source,
+MINT_BY_NAME	/normalizer/MappingNormalizer.java:2337	return Calls.platform("filter", List.of(source,
+MINT_BY_NAME	/normalizer/MappingNormalizer.java:2496	ValueSpecification eq = Calls.platform("equal",
+MINT_BY_NAME	/normalizer/MappingNormalizer.java:2499	: Calls.platform("or", List.of(disj, eq));
+MINT_BY_NAME	/normalizer/MappingNormalizer.java:2509	tail = Calls.platform("if", List.of(disj,
+MINT_BY_NAME	/normalizer/MappingNormalizer.java:2749	return Calls.platform("new", List.of(
+MINT_BY_NAME	/normalizer/MappingNormalizer.java:2816	v = Calls.platform("to", List.of(v,
+NAME_COMPARE	/normalizer/ModelJoinNesting.java:80	.map(x -> x.qualifiedName()
+NAME_COMPARE_REVERSED	/normalizer/ModelJoinNesting.java:81	.equals(nad.qualifiedName()))
+MINT_BY_NAME	/normalizer/RelOpTranslator.java:165	return Calls.platform("cast", List.of(v,
+MINT_BY_NAME	/normalizer/RelOpTranslator.java:252	Calls.platform("hash", List.of(
+MINT_BY_NAME	/normalizer/RelOpTranslator.java:261	Calls.platform("toString", List.of(Calls.platform("dayOfWeek", translateArgs(call, tableScope,
+MINT_BY_NAME	/normalizer/RelOpTranslator.java:261	Calls.platform("toString", List.of(Calls.platform("dayOfWeek", translateArgs(call, tableScope,
+MINT_BY_NAME	/normalizer/RelOpTranslator.java:286	ValueSpecification iso = Calls.platform("dayOfWeekNumber",
+MINT_BY_NAME	/normalizer/RelOpTranslator.java:291	: Calls.infixRun("plus", List.of(
+MINT_BY_NAME	/normalizer/RelOpTranslator.java:292	Calls.platform("mod", List.of(iso,
+MINT_BY_NAME	/normalizer/RelOpTranslator.java:302	yield Calls.platform("adjust", List.of(
+MINT_BY_NAME	/normalizer/RelOpTranslator.java:363	yield Calls.platform("splitPart", List.of(a0,
+MINT_BY_NAME	/normalizer/RelOpTranslator.java:365	Calls.infixRun("minus", List.of(
+MINT_BY_NAME	/normalizer/RelOpTranslator.java:366	Calls.platform("cast", List.of(toOne(a2),
+MINT_BY_NAME	/normalizer/RelOpTranslator.java:385	tail = Calls.platform("if", List.of(cond,
+MINT_BY_NAME	/normalizer/RelOpTranslator.java:422	: Calls.infixRun("plus", parts);
+MINT_BY_NAME	/normalizer/RelOpTranslator.java:434	Calls.platform("to", List.of(
+MINT_BY_NAME	/normalizer/RelOpTranslator.java:435	Calls.platform("get", List.of(
+MINT_BY_NAME	/normalizer/RelOpTranslator.java:488	Calls.infixRun("plus", toOneAll(translateArgs(call,
+MINT_BY_NAME	/normalizer/RelOpTranslator.java:493	Calls.infixRun("minus", toOneAll(translateArgs(call,
+MINT_BY_NAME	/normalizer/RelOpTranslator.java:514	Calls.platform("isEmpty", List.of(translate(call.args().get(0),
+MINT_BY_NAME	/normalizer/RelOpTranslator.java:518	Calls.platform("isNotEmpty", List.of(translate(call.args().get(0),
+MINT_BY_NAME	/normalizer/RelOpTranslator.java:526	Calls.platform("if", List.of(
+MINT_BY_NAME	/normalizer/RelOpTranslator.java:586	? Calls.platform("not", List.of(c)) : c;
+MINT_BY_NAME	/normalizer/RelOpTranslator.java:597	case RelationalOperation.IsNull n -> Calls.platform("isEmpty",
+MINT_BY_NAME	/normalizer/RelOpTranslator.java:600	case RelationalOperation.IsNotNull n -> Calls.platform("isNotEmpty",
+NAME_AFFIX_TEST	/normalizer/StoreSubstitutionRewrite.java:337	if (!path.contains("::") && cut >= 0) {
+NAME_AFFIX_TEST	/normalizer/StoreSubstitutionRewrite.java:371	if (r == null || r.contains("::") || model.hasDatabaseExact(r)) {
+NAME_CUTTING	/normalizer/StoreSubstitutionRewrite.java:336	int cut = includer.lastIndexOf("::");
+NAME_COMPARE	/normalizer/UnionSynthesis.java:720	&& af.function().equals(Pure.Lite.LEGACY_NAVIGATE)
+MINT_BY_NAME	/normalizer/UnionSynthesis.java:149	out = out == null ? call : Calls.platform("concatenate", List.of(out, call));
+MINT_BY_NAME	/normalizer/ViewRelation.java:65	: Calls.platform("tableReference", List.of(
+MINT_BY_NAME	/normalizer/ViewRelation.java:112	: Calls.platform("tableReference",
+MINT_BY_NAME	/normalizer/ViewRelation.java:178	src = Calls.platform("filter", List.of(src,
+MINT_BY_NAME	/normalizer/ViewRelation.java:223	Calls.platform("first", List.of(wVals)))))));
+MINT_BY_NAME	/normalizer/ViewRelation.java:256	src = Calls.platform("project", List.of(src, new ColSpecArray(cols)));
+MINT_BY_NAME	/normalizer/ViewRelation.java:275	src = Calls.platform("project",
+MINT_BY_NAME	/normalizer/ViewRelation.java:278	src = Calls.platform("distinct", List.of(src));
+NAME_AFFIX_TEST	/parser/DatabaseProtocolParser.java:175	if (!first.contains("::") && isIdentifierToken(peek())
+NAME_CUTTING	/parser/DatabaseProtocolParser.java:144	int cut = qn.lastIndexOf("::");
+NAME_COMPARE	/parser/ElementParser.java:1749	if (!simpleCall.equals(sig.qualifiedName().contains("::")
+NAME_AFFIX_TEST	/parser/ElementParser.java:919	return f.contains("::") ? f.substring(f.lastIndexOf("::") + 2) : f;
+NAME_AFFIX_TEST	/parser/ElementParser.java:1747	String simpleCall = callName.contains("::")
+NAME_AFFIX_TEST	/parser/ElementParser.java:1749	if (!simpleCall.equals(sig.qualifiedName().contains("::")
+NAME_CUTTING	/parser/ElementParser.java:919	return f.contains("::") ? f.substring(f.lastIndexOf("::") + 2) : f;
+NAME_CUTTING	/parser/ElementParser.java:1748	? callName.substring(callName.lastIndexOf("::") + 2) : callName;
+NAME_CUTTING	/parser/ElementParser.java:1750	? sig.qualifiedName().substring(sig.qualifiedName().lastIndexOf("::") + 2)
+NAME_COMPARE	/parser/MappingProtocolParser.java:1092	&& !ptr.fullPath().contains("::")) {
+NAME_AFFIX_TEST	/parser/MappingProtocolParser.java:1092	&& !ptr.fullPath().contains("::")) {
+NAME_CUTTING	/parser/MappingProtocolParser.java:126	int cut = qn.lastIndexOf("::");
+NAME_CUTTING	/parser/MappingProtocolParser.java:352	int cut = qn.lastIndexOf("::");
+MINT_BY_NAME	/parser/OperatorParts.java:154	af = new AppliedFunction("divide", List.of(left, other),
+NAME_CUTTING	/parser/PmcdParser.java:774	int cut = imp.lastIndexOf("::");
+NAME_COMPARE	/parser/QuotedSpecParser.java:54	if (!(call.function().equals("compileLegendValueSpecification")
+NAME_COMPARE	/parser/QuotedSpecParser.java:55	|| call.function().equals(
+NAME_COMPARE	/parser/QuotedSpecParser.java:136	&& (pf.function().equals("plus")
+NAME_COMPARE	/parser/QuotedSpecParser.java:137	|| pf.function().equals("meta::pure::functions::math::plus"))) {
+NAME_CUTTING	/parser/SpecParser.java:3425	int pathEnd = content.lastIndexOf("::");
+MINT_BY_NAME	/parser/SpecParser.java:511	return new AppliedFunction(
+MINT_BY_NAME	/parser/SpecParser.java:676	AppliedFunction eq = new AppliedFunction("equal", List.of(expr, right),
+MINT_BY_NAME	/parser/SpecParser.java:679	: new AppliedFunction("not", List.of(eq), List.of(),
+MINT_BY_NAME	/parser/SpecParser.java:702	return new AppliedFunction("not", List.of(operand), List.of(),
+MINT_BY_NAME	/parser/SpecParser.java:725	return unitLiteral(new AppliedFunction("minus", List.of(n),
+MINT_BY_NAME	/parser/SpecParser.java:728	return new AppliedFunction("minus", List.of(parseExpression()),
+MINT_BY_NAME	/parser/SpecParser.java:742	return new AppliedFunction("plus", List.of(parseExpression()),
+MINT_BY_NAME	/parser/SpecParser.java:1125	return new AppliedFunction("range", List.of(
+MINT_BY_NAME	/parser/SpecParser.java:1146	return new AppliedFunction("range", args, List.of(),
+MINT_BY_NAME	/parser/SpecParser.java:1250	return new AppliedFunction("newUnit", List.of(parseQualifiedNameStart(), number));
+MINT_BY_NAME	/parser/SpecParser.java:1365	return new AppliedFunction("getAll", args, java.util.List.of(),
+MINT_BY_NAME	/parser/SpecParser.java:1389	return new AppliedFunction("getAllVersions",
+MINT_BY_NAME	/parser/SpecParser.java:1414	return new AppliedFunction("getAllVersionsInRange",
+MINT_BY_NAME	/parser/SpecParser.java:2860	result = new AppliedFunction("at", List.of(receiver, index));
+NAME_CUTTING	/parser/section/ConnectionSectionGrammar.java:113	int cut = qn.lastIndexOf("::");
+NAME_CUTTING	/parser/section/DataSpaceSectionGrammar.java:73	int cut = qn.lastIndexOf("::");
+NAME_CUTTING	/parser/section/DiagramSectionGrammar.java:159	int cut = qn.lastIndexOf("::");
+NAME_CUTTING	/parser/section/FileGenerationSectionGrammar.java:58	int cut = qn.lastIndexOf("::");
+NAME_CUTTING	/parser/section/FunctionActivatorSectionGrammar.java:118	int cut = qn.lastIndexOf("::");
+NAME_CUTTING	/parser/section/FunctionActivatorSectionGrammar.java:170	int cut = qn.lastIndexOf("::");
+NAME_AFFIX_TEST	/parser/section/PersistenceSectionGrammar.java:693	&& !head.contains("::")
+NAME_CUTTING	/parser/section/PersistenceSectionGrammar.java:74	int cut = qn.lastIndexOf("::");
+NAME_CUTTING	/parser/section/PersistenceSectionGrammar.java:936	int cut = qn.lastIndexOf("::");
+NAME_CUTTING	/parser/section/QueryPostProcessorSectionGrammar.java:51	int cut = qn.lastIndexOf("::");
+NAME_CUTTING	/parser/section/RuntimeSectionGrammar.java:84	int cut = qn.lastIndexOf("::");
+NAME_CUTTING	/parser/section/SectionParse.java:41	int cut = qn.lastIndexOf("::");
+NAME_COMPARE_REVERSED	/parser/section/ServiceSectionGrammar.java:368	&& "minus".equals(af.function())
+NAME_CUTTING	/parser/section/ServiceSectionGrammar.java:102	int cut = qn.lastIndexOf("::");
+NAME_CUTTING	/parser/section/ServiceSectionGrammar.java:1347	int cut = qn.lastIndexOf("::");
+NAME_AFFIX_TEST	/plan/EnumMappings.java:49	|| em.enumName().endsWith("::" + simple)) {
+NAME_CUTTING	/plan/EnumMappings.java:41	String simple = enumFqn.substring(enumFqn.lastIndexOf(':') + 1);
+NAME_COMPARE	/planner/BodyPlanner.java:347	&& NativeFn.Effect.CONNECTION_BY_ELEMENT.fqn()
+NAME_COMPARE	/planner/BodyPlanner.java:412	boolean sqlCarrier = NativeFn.Effect.EXECUTE_IN_DB.fqn().equals(fqn);
+NAME_COMPARE_REVERSED	/planner/BodyPlanner.java:378	&& ("meta::core::runtime::Runtime".equals(hct.fqn())
+NAME_COMPARE_REVERSED	/planner/BodyPlanner.java:379	|| "meta::core::runtime::ConnectionStore".equals(hct.fqn())
+LITERAL_NAME_COMPARE	/planner/BodyPlanner.java:352	&& ("meta::core::runtime::Runtime".equals(rni.classFqn())
+LITERAL_NAME_COMPARE	/planner/BodyPlanner.java:353	|| "meta::core::runtime::ConnectionStore"
+LITERAL_NAME_COMPARE	/planner/BodyPlanner.java:378	&& ("meta::core::runtime::Runtime".equals(hct.fqn())
+LITERAL_NAME_COMPARE	/planner/BodyPlanner.java:379	|| "meta::core::runtime::ConnectionStore".equals(hct.fqn())
+NAME_AFFIX_TEST	/planner/MetamodelSeeds.java:220	if (!path.contains("::") && includer.contains("::")) {
+NAME_AFFIX_TEST	/planner/MetamodelSeeds.java:220	if (!path.contains("::") && includer.contains("::")) {
+NAME_CUTTING	/planner/MetamodelSeeds.java:116	int cut = fqn.lastIndexOf("::");
+NAME_CUTTING	/planner/MetamodelSeeds.java:127	int cut = fqn.lastIndexOf("::");
+NAME_CUTTING	/planner/MetamodelSeeds.java:221	String inPkg = includer.substring(0, includer.lastIndexOf("::"))
+NAME_CUTTING	/planner/MetamodelSeeds.java:251	: em.enumName().substring(em.enumName().lastIndexOf(':') + 1);
+NAME_CUTTING	/planner/MetamodelSeeds.java:663	int cut = dbFqn.lastIndexOf("::");
+NAME_COMPARE	/planner/QueryDoor.java:124	if (named.isPresent() && !named.get().fullPath().equals(runtime)
+LOCAL_NAME_COMPARE	/planner/Synthesize.java:171	if (!value.equals("true") && !value.equals("false")) {
+LOCAL_NAME_COMPARE	/planner/Synthesize.java:171	if (!value.equals("true") && !value.equals("false")) {
+PARSE_NAME_LOOKUP	/platform/CoreFn.java:460	CoreFn direct = BY_NAME.get(parseName);
+LITERAL_NAME_COMPARE	/protocol/CaretSpecials.java:35	if ("Pair".equals(spelled) || "meta::pure::functions::collection::Pair".equals(spelled)) {
+LITERAL_NAME_COMPARE	/protocol/CaretSpecials.java:38	if ("BasicColumnSpecification".equals(spelled) || "meta::pure::tds::BasicColumnSpecification".equals(spelled)) {
+LITERAL_NAME_COMPARE	/protocol/CaretSpecials.java:41	if ("TdsOlapRank".equals(spelled) || "meta::pure::tds::TdsOlapRank".equals(spelled)) {
+NAME_COMPARE_REVERSED	/protocol/EmbeddedDataComposer.java:230	if (vs instanceof AppliedFunction af && AppliedFunction.NEW.equals(af.function()) && af.parameters().size() == 2
+NAME_CUTTING	/protocol/PersistenceReader.java:215	int colon = k.indexOf(':');
+NAME_CUTTING	/protocol/Protocol.java:3105	int i = full.lastIndexOf("::");
+NAME_COMPARE	/protocol/ProtocolEmitter.java:2265	if (ptr.fullPath().equals("::")) {
+NAME_COMPARE_REVERSED	/protocol/ProtocolEmitter.java:2659	if ("letFunction".equals(f.function())) {
+NAME_COMPARE_REVERSED	/protocol/ProtocolEmitter.java:2686	if ("new".equals(f.function()) && !f.parameters().isEmpty()
+NAME_COMPARE_REVERSED	/protocol/ProtocolEmitter.java:2840	&& "::".equals(root.fullPath())) {
+NAME_COMPARE_REVERSED	/protocol/ProtocolEmitter.java:3400	&& "new".equals(f.function()) && !f.parameters().isEmpty()
+LITERAL_NAME_COMPARE	/protocol/ProtocolUpgrade.java:109	if (!("meta::pure::mapping::Result".equals(path) || "Result".equals(path))
+NAME_COMPARE_REVERSED	/protocol/PureComposer.java:549	return name.equals(af.function());
+NAME_CUTTING	/protocol/PureComposer.java:330	int index = fullName.lastIndexOf("::");
+NAME_CUTTING	/protocol/PureComposer.java:919	if (s.indexOf("::") < 0) {
+NAME_COMPARE_REVERSED	/protocol/TailEmitter.java:1474	&& com.legend.protocol.spec.AppliedFunction.LIST.equals(af.function())
+NAME_COMPARE	/protocol/cypher/Shares.java:84	return n instanceof AppliedFunction f && f.function().equals(function);
+NAME_COMPARE	/protocol/spec/AppliedFunction.java:258	return af.function().equals(NEW);
+NAME_COMPARE_REVERSED	/protocol/spec/AppliedFunction.java:220	&& function.equals(other.function())
+MINT_BY_NAME	/protocol/spec/AppliedFunction.java:120	return new AppliedFunction("tableReference", rest == null ? List.of(store)
+NAME_COMPARE_REVERSED	/protocol/spec/EnumValue.java:75	&& fullPath.equals(other.fullPath()) && value.equals(other.value());
+NAME_COMPARE_REVERSED	/protocol/spec/PackageableElementPtr.java:43	return o instanceof PackageableElementPtr other && fullPath.equals(other.fullPath());
+MINT_BY_NAME	/protocol/spec/TdsLiteral.java:47	return new TdsLiteral(tdsString, new AppliedFunction("meta::legend::lite::tds",
+NAME_CUTTING	/protocol/spec/TypeAnnotation.java:162	int cut = name.lastIndexOf("::");
+NAME_CUTTING	/protocol/ts/TsWords.java:577	String type = p.type().substring(p.type().lastIndexOf(':') + 1);
+NAME_COMPARE	/resolver/Anchors.java:171	|| nc.callee().qualifiedName().equals(
+NAME_COMPARE	/resolver/Anchors.java:196	return nc.args().size() == 1 && nc.callee().qualifiedName()
+NAME_COMPARE_REVERSED	/resolver/Anchors.java:369	&& com.legend.compiler.element.type.PlatformTypes.RESULT.equals(rg.rawFqn())) {
+LITERAL_NAME_COMPARE	/resolver/Anchors.java:188	&& "meta::pure::functions::collection::at".equals(c.callee().qualifiedName())
+NAME_CUTTING	/resolver/Anchors.java:303	.substring(nc.callee().qualifiedName().lastIndexOf(':') + 1);
+NAME_CUTTING	/resolver/Anchors.java:305	.qualifiedName().substring(uc.callee().qualifiedName().lastIndexOf(':') + 1);
+NAME_COMPARE	/resolver/AssociationJoins.java:1226	|| !call.callee().qualifiedName().equals(com.legend.builtin.Pure.LEGACY_ASSOC_PREDICATE_FQN)
+NAME_COMPARE	/resolver/AssociationJoins.java:1398	|| w.callee().qualifiedName().equals(
+NAME_COMPARE	/resolver/AssociationJoins.java:1400	|| w.callee().qualifiedName().equals(
+NAME_COMPARE	/resolver/AssociationJoins.java:1430	|| oneW.callee().qualifiedName().equals(
+NAME_COMPARE	/resolver/AssociationJoins.java:1923	&& lpc.callee().qualifiedName().equals(
+NAME_CUTTING	/resolver/CastReRoot.java:126	String prefix = "as_" + subFqn.substring(subFqn.lastIndexOf(':') + 1)
+NAME_CUTTING	/resolver/ChainDispatch.java:226	return fqn.substring(fqn.lastIndexOf(':') + 1);
+NAME_COMPARE	/resolver/ClassSources.java:1012	boolean selfSourced = srcType.fqn().equals(classFqn)
+NAME_COMPARE_REVERSED	/resolver/ClassSources.java:1013	|| binding.classFqn().equals(srcType.fqn());
+NAME_COMPARE	/resolver/CorrelatedSubselects.java:1889	if (nc.callee().qualifiedName().equals(
+NAME_COMPARE	/resolver/CorrelatedSubselects.java:2112	&& io.callee().qualifiedName()
+NAME_COMPARE	/resolver/CorrelatedSubselects.java:2437	&& tc.callee().qualifiedName().equals(
+NAME_COMPARE_REVERSED	/resolver/CorrelatedSubselects.java:1889	if (nc.callee().qualifiedName().equals(
+LITERAL_NAME_COMPARE	/resolver/CorrelatedSubselects.java:664	&& "meta::pure::functions::collection::zip".equals(
+LITERAL_NAME_COMPARE	/resolver/CorrelatedSubselects.java:1804	&& "meta::pure::functions::boolean::or"
+LOCAL_NAME_COMPARE	/resolver/CorrelatedSubselects.java:945	if (q.equals("meta::pure::functions::boolean::and")
+LOCAL_NAME_COMPARE	/resolver/CorrelatedSubselects.java:946	|| q.equals("meta::pure::functions::boolean::or")) {
+LOCAL_NAME_COMPARE	/resolver/CorrelatedSubselects.java:957	if (q.equals("meta::pure::functions::boolean::equal")
+LOCAL_NAME_COMPARE	/resolver/CorrelatedSubselects.java:982	if (q.equals("meta::pure::functions::boolean::and")) {
+LOCAL_NAME_COMPARE	/resolver/CorrelatedSubselects.java:986	if (q.equals("meta::pure::functions::boolean::equal")
+LOCAL_NAME_COMPARE	/resolver/CorrelatedSubselects.java:1876	return q.equals("meta::pure::functions::collection::count")
+LOCAL_NAME_COMPARE	/resolver/CorrelatedSubselects.java:1877	|| q.equals("meta::pure::functions::collection::size");
+LOCAL_NAME_COMPARE	/resolver/CorrelatedSubselects.java:2833	return n.equals("meta::pure::functions::math::sum")
+LOCAL_NAME_COMPARE	/resolver/CorrelatedSubselects.java:2834	|| n.equals("meta::pure::functions::math::average")
+LOCAL_NAME_COMPARE	/resolver/CorrelatedSubselects.java:2835	|| n.equals("meta::pure::functions::math::mean");
+NAME_COMPARE	/resolver/GraphEmission.java:1043	|| fw.callee().qualifiedName().equals(
+NAME_COMPARE	/resolver/GraphEmission.java:2276	|| w.callee().qualifiedName().equals(
+NAME_COMPARE	/resolver/GraphEmission.java:2292	|| w.callee().qualifiedName().equals(
+NAME_COMPARE	/resolver/GraphEmission.java:2363	|| bw.callee().qualifiedName().equals(
+NAME_COMPARE	/resolver/GraphEmission.java:2447	|| w.callee().qualifiedName().equals(
+NAME_COMPARE	/resolver/GraphEmission.java:2457	|| w2.callee().qualifiedName().equals(
+NAME_COMPARE	/resolver/GraphEmission.java:2465	&& uc.callee().qualifiedName().contains("$prop$")) {
+NAME_COMPARE	/resolver/GraphEmission.java:2478	|| w4.callee().qualifiedName().equals(
+NAME_COMPARE	/resolver/GraphEmission.java:2494	|| w3.callee().qualifiedName().equals(
+NAME_COMPARE	/resolver/GraphEmission.java:2701	|| w.callee().qualifiedName().equals(
+NAME_COMPARE	/resolver/GraphEmission.java:2732	|| mw.callee().qualifiedName().equals(
+NAME_COMPARE	/resolver/GraphEmission.java:2769	&& (ec.callee().qualifiedName().equals(
+NAME_COMPARE	/resolver/GraphEmission.java:2771	|| ec.callee().qualifiedName().equals(
+LITERAL_NAME_COMPARE	/resolver/GraphEmission.java:3084	|| !"meta::pure::graphFetch::execution::AlloySerializationConfig"
+LOCAL_NAME_COMPARE	/resolver/GraphEmission.java:176	if ((!prop.equals("businessDate") && !prop.equals("processingDate"))
+LOCAL_NAME_COMPARE	/resolver/GraphEmission.java:176	if ((!prop.equals("businessDate") && !prop.equals("processingDate"))
+LOCAL_NAME_COMPARE	/resolver/GraphEmission.java:184	TypedSpec ctxDate = prop.equals("businessDate")
+LOCAL_NAME_COMPARE	/resolver/GraphEmission.java:193	String col = mc.get(prop.equals("processingDate")
+NAME_COMPARE	/resolver/InnerDemand.java:383	|| w.callee().qualifiedName().equals(
+NAME_COMPARE	/resolver/InnerDemand.java:385	|| w.callee().qualifiedName().equals(
+NAME_COMPARE	/resolver/InnerDemand.java:548	|| w.callee().qualifiedName().equals(
+NAME_COMPARE	/resolver/InnerDemand.java:550	|| w.callee().qualifiedName().equals(
+NAME_COMPARE	/resolver/InnerDemand.java:578	|| w.callee().qualifiedName().equals(
+NAME_COMPARE	/resolver/InnerDemand.java:580	|| w.callee().qualifiedName().equals(
+LITERAL_NAME_COMPARE	/resolver/InnerDemand.java:445	&& "meta::pure::functions::collection::concatenate"
+LITERAL_NAME_COMPARE	/resolver/ObjectReferenceArms.java:103	|| !"meta::pure::functions::collection::newMap"
+LITERAL_NAME_COMPARE	/resolver/ObjectReferenceArms.java:116	|| !"meta::pure::functions::collection::pair"
+CATALOG_LOOKUP_BY_NAME	/resolver/ObjectReferenceArms.java:65	var defs = com.legend.builtin.Pure.nativeFunctionsAt(fqn);
+NAME_COMPARE	/resolver/Pipelines.java:1361	&& (c.callee().qualifiedName().equals(
+NAME_COMPARE	/resolver/StoreResolver.java:521	&& (nc.callee().qualifiedName().equals(
+NAME_COMPARE	/resolver/StoreResolver.java:523	|| nc.callee().qualifiedName().equals(
+NAME_COMPARE	/resolver/StoreResolver.java:2879	if (!tct.fqn().equals(sct.fqn())
+NAME_COMPARE_REVERSED	/resolver/StoreResolver.java:2879	if (!tct.fqn().equals(sct.fqn())
+LITERAL_NAME_COMPARE	/resolver/StoreResolver.java:408	|| "meta::pure::functions::meta::evaluateAndDeactivate"
+LITERAL_NAME_COMPARE	/resolver/StoreResolver.java:425	&& "meta::pure::functions::collection::zip".equals(
+NAME_COMPARE	/resolver/SubQueryLift.java:118	|| c.callee().qualifiedName().equals(
+NAME_COMPARE	/resolver/Substitution.java:896	&& argCt.fqn().equals(sct.fqn());
+NAME_COMPARE	/resolver/Substitution.java:2010	&& lpc.callee().qualifiedName().equals(
+NAME_COMPARE	/resolver/Substitution.java:2248	&& (navigated.fqn().equals(hct.fqn())
+NAME_COMPARE	/resolver/Substitution.java:2278	when c.callee().qualifiedName().equals(ELEMENT_TO_PATH_FQN)
+NAME_COMPARE	/resolver/Substitution.java:2284	when c.callee().qualifiedName().equals(ELEMENT_TO_PATH_FQN)
+NAME_COMPARE	/resolver/Substitution.java:3164	|| c.callee().qualifiedName().equals(
+NAME_COMPARE	/resolver/Substitution.java:3166	|| c.callee().qualifiedName().equals(
+NAME_COMPARE_REVERSED	/resolver/Substitution.java:896	&& argCt.fqn().equals(sct.fqn());
+NAME_COMPARE_REVERSED	/resolver/Substitution.java:2248	&& (navigated.fqn().equals(hct.fqn())
+LITERAL_NAME_COMPARE	/resolver/Substitution.java:974	&& "meta::pure::functions::collection::concatenate"
+LITERAL_NAME_COMPARE	/resolver/Substitution.java:1706	|| "meta::pure::functions::collection::first"
+LOCAL_NAME_COMPARE	/resolver/Substitution.java:206	TypedSpec d = prop.equals("businessDate")
+LOCAL_NAME_COMPARE	/resolver/Substitution.java:211	+ (prop.equals("businessDate") ? "business"
+LOCAL_NAME_COMPARE	/resolver/Substitution.java:1629	if ((prop.equals("businessDate") || prop.equals("processingDate"))
+LOCAL_NAME_COMPARE	/resolver/Substitution.java:1629	if ((prop.equals("businessDate") || prop.equals("processingDate"))
+LOCAL_NAME_COMPARE	/resolver/Substitution.java:1638	if (prop.equals("businessDate") || prop.equals("processingDate")) {
+LOCAL_NAME_COMPARE	/resolver/Substitution.java:1638	if (prop.equals("businessDate") || prop.equals("processingDate")) {
+LOCAL_NAME_COMPARE	/resolver/Substitution.java:1652	if (prop.equals("businessDate") || prop.equals("processingDate")) {
+LOCAL_NAME_COMPARE	/resolver/Substitution.java:1652	if (prop.equals("businessDate") || prop.equals("processingDate")) {
+LOCAL_NAME_COMPARE	/resolver/Substitution.java:1654	prop.equals("processingDate")
+LOCAL_NAME_COMPARE	/resolver/Substitution.java:2473	if (head.equals("milestoning")
+LOCAL_NAME_COMPARE	/resolver/Substitution.java:2482	if (head.equals("milestoning")
+LOCAL_NAME_COMPARE	/resolver/Substitution.java:2609	if (leaf.equals("businessDate") || leaf.equals("processingDate")) {
+LOCAL_NAME_COMPARE	/resolver/Substitution.java:2609	if (leaf.equals("businessDate") || leaf.equals("processingDate")) {
+LOCAL_NAME_COMPARE	/resolver/Substitution.java:2821	return dates.size() == 2 && prop.equals("businessDate")
+NAME_COMPARE	/resolver/SyntheticHeads.java:1399	&& c.callee().qualifiedName()
+NAME_COMPARE	/resolver/SyntheticHeads.java:1508	return c.callee().qualifiedName()
+NAME_COMPARE	/resolver/SyntheticHeads.java:1601	|| c.callee().qualifiedName().equals(
+NAME_COMPARE	/resolver/SyntheticHeads.java:1603	|| c.callee().qualifiedName().equals(
+NAME_COMPARE	/resolver/SyntheticHeads.java:1628	&& ex.callee().qualifiedName()
+LITERAL_NAME_COMPARE	/resolver/SyntheticHeads.java:820	|| "meta::pure::functions::boolean::not"
+LITERAL_NAME_COMPARE	/resolver/TemporalFrame.java:854	if (r instanceof TypedNativeCall c && "meta::pure::functions::date::adjust"
+NAME_AFFIX_TEST	/result/ArrowWriter.java:240	if (type.contains("::")) {
+NAME_COMPARE	/server/DiagramService.java:90	&& !pd.qualifiedName().equals(DOC_PROFILE)) {
+NAME_CUTTING	/server/DiagramService.java:227	int cut = fqn.lastIndexOf("::");
+NAME_CUTTING	/server/DiagramService.java:232	int cut = fqn.lastIndexOf("::");
+LOCAL_NAME_COMPARE	/server/LegendHttpServer.java:559	if (sources.equals("any") || sources.equals(NO_SOURCES)) {
+LOCAL_NAME_COMPARE	/setup/RowLoad.java:258	return (schema == null || schema.equals("default") ? "" : schema + ".") + table;
+NAME_COMPARE_REVERSED	/testdatagen/TestDataGenerationNatives.java:166	&& GET_TABLE_FQN.equals(gt.function())
+NAME_CUTTING	/testdatagen/TestDataGenerationNatives.java:262	int i = fn.lastIndexOf("::");
+NAME_COMPARE	/testdatagen/TestDataPlanner.java:866	if (last instanceof com.legend.protocol.spec.AppliedFunction af && (af.function().equals("from")
+NAME_COMPARE	/testdatagen/TestDataPlanner.java:867	|| af.function().equals(FROM))) {
+NAME_COMPARE	/validation/ValidateDesugar.java:291	if (fd.isEmpty() && !af.function().contains("::")) {
+NAME_COMPARE_REVERSED	/validation/ValidateDesugar.java:146	&& "new".equals(nw.function()))) {
+NAME_AFFIX_TEST	/validation/ValidateDesugar.java:291	if (fd.isEmpty() && !af.function().contains("::")) {
+NAME_CUTTING	/validation/ValidateDesugar.java:257	.substring(af.function().lastIndexOf(':') + 1);
+NAME_CUTTING	/validation/ValidateDesugar.java:317	.substring(af.function().lastIndexOf(':') + 1))
+MINT_BY_NAME	/validation/ValidateDesugar.java:194	: Calls.platform("concatenate", List.of(tds, one));
+MINT_BY_NAME	/validation/ValidateDesugar.java:208	return Calls.platform("execute", List.of(
+MINT_BY_NAME	/validation/ValidateDesugar.java:344	: Calls.platform("not", List.of(body));
+MINT_BY_NAME	/validation/ValidateDesugar.java:345	ValueSpecification filtered = Calls.platform("filter", List.of(
+MINT_BY_NAME	/validation/ValidateDesugar.java:388	return Calls.platform("project", List.of(
+LOCAL_NAME_COMPARE	/validation/ValidateDesugar.java:258	if (simple.equals("createConstraintContextInformation")
+NAME_CUTTING	/test/PureTests.java:70	int cut = fqn.lastIndexOf("::");
+NAME_CUTTING	/test/PureTests.java:116	String[] a = fqnA.split("::");
+NAME_CUTTING	/test/PureTests.java:117	String[] b = fqnB.split("::");
+NAME_CUTTING	/testexec/PureAsserts.java:89	return rawType.substring(rawType.lastIndexOf(':') + 1);
+NAME_CUTTING	/testexec/RootLoops.java:281	int at = listenerName.lastIndexOf("::");
+NAME_CUTTING	/testexecutionplan/VerdictCensus.java:92	int c = reason.indexOf(':');
+NAME_COMPARE	/testplan/AssertVerdicts.java:1066	&& c.callee().qualifiedName().equals(
+NAME_COMPARE	/testplan/AssertVerdicts.java:1824	&& g.rawFqn().equals(
+NAME_COMPARE_REVERSED	/testplan/AssertVerdicts.java:1724	if (fqn.equals(com.legend.builtin.Pure.TO_ONE__T_MANY.qualifiedName())
+NAME_COMPARE_REVERSED	/testplan/AssertVerdicts.java:1726	|| (fqn.equals(com.legend.builtin.Pure.AT__T_MANY__INTEGER_1.qualifiedName())
+LITERAL_NAME_COMPARE	/testplan/AssertVerdicts.java:1125	&& "meta::pure::functions::collection::at".equals(c.callee().qualifiedName())
+LITERAL_NAME_COMPARE	/testplan/AssertVerdicts.java:1754	&& "meta::pure::functions::collection::forAll"
+LITERAL_NAME_COMPARE	/testplan/AssertVerdicts.java:1762	&& "meta::pure::functions::collection::contains"
+NAME_COMPARE_REVERSED	/testplan/BodyClass.java:975	&& !PlatformTypes.ANY.equals(ct.fqn())
+LITERAL_NAME_COMPARE	/testplan/BodyDriver.java:462	&& "meta::pure::functions::collection::pair"
+NAME_COMPARE_REVERSED	/testplan/CanonWrapSql.java:184	&& "meta::pure::metamodel::type::Enum".equals(aet.fqn())) {
+LITERAL_NAME_COMPARE	/testplan/CanonWrapSql.java:184	&& "meta::pure::metamodel::type::Enum".equals(aet.fqn())) {
+LITERAL_NAME_COMPARE	/testplan/ConnectionLets.java:91	&& "meta::relational::metamodel::execute::executeInDb"
+LITERAL_NAME_COMPARE	/testplan/DatabaseJudge.java:515	|| "meta::pure::functions::collection::Map".equals(f);
+LOCAL_NAME_COMPARE	/testplan/DatabaseJudge.java:177	: objects && (name.equals("assertEq") || name.equals("assertIs"))
+LOCAL_NAME_COMPARE	/testplan/DatabaseJudge.java:177	: objects && (name.equals("assertEq") || name.equals("assertIs"))
+LITERAL_NAME_COMPARE	/testplan/SeedSqlForms.java:76	|| !"meta::pure::functions::collection::list"
+NAME_CUTTING	/testplan/VerdictBatch.java:104	int i = name.lastIndexOf("::");
+NAME_COMPARE	/testplan/VerdictRoutes.java:21	&& nc.callee().qualifiedName().startsWith(com.legend.compiler.element.type.PlatformTypes.ASSERTS_PACKAGE)
+NAME_AFFIX_TEST	/testplan/VerdictRoutes.java:38	&& !f.startsWith("meta::pure::executionPlan::");
+LOCAL_NAME_COMPARE	/testplan/VerdictRoutes.java:35	return !f.equals("meta::pure::tds::TabularDataSet")
+LOCAL_NAME_COMPARE	/testplan/VerdictRoutes.java:36	&& !f.equals("meta::pure::mapping::Result")
+LOCAL_NAME_COMPARE	/testplan/VerdictRoutes.java:37	&& !f.equals("meta::pure::tds::TDSRow")

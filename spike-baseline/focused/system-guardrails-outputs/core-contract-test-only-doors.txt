@@ -1,0 +1,240 @@
+com.legend.builtin.NativeFn$Effect#argumentReadAtPlanning(com.legend.model.FunctionId,int)	com.legend.testplan.BodyClass com.legend.testplan.ElementConsumption
+com.legend.builtin.NativeFn$Effect#readsArgumentsAtPlanning(com.legend.model.FunctionId)	com.legend.testplan.BodyClass com.legend.testplan.ElementConsumption
+com.legend.builtin.SystemMetamodel#isSystemElement(java.lang.String)	com.legend.testplan.BodyClass
+com.legend.compiler.element.EqualityKeys#declaresKeys(com.legend.compiler.element.ModelContext,java.lang.String)	com.legend.testplan.JudgmentFacts
+com.legend.compiler.element.EqualityKeys#resolve(com.legend.compiler.element.ModelContext,java.lang.String)	com.legend.testplan.JudgmentFacts
+com.legend.compiler.element.PureModelContext#findData(java.lang.String)	com.legend.compat.ServiceTestRunner
+com.legend.compiler.element.PureModelContext#withExecutionOverlay(com.legend.model.RuntimeDefinition,com.legend.model.ConnectionDefinition)	com.legend.compat.ServiceTestRunner
+com.legend.compiler.spec.AssertConditions#assertAsPredicate(com.legend.compiler.spec.typed.TypedSpec,com.legend.compiler.spec.SpecCompiler)	com.legend.testplan.AssertVerdicts
+com.legend.compiler.spec.AssertConditions#assertEqualsOf(com.legend.compiler.spec.typed.TypedSpec,com.legend.compiler.spec.typed.TypedSpec,com.legend.compiler.spec.SpecCompiler)	com.legend.testplan.AssertVerdicts
+com.legend.compiler.spec.AssertConditions#atMostOne(com.legend.compiler.spec.typed.TypedSpec)	com.legend.testplan.DatabaseJudge
+com.legend.compiler.spec.AssertConditions#boundSide(java.lang.String,com.legend.compiler.element.type.Type,boolean)	com.legend.testplan.DatabaseJudge
+com.legend.compiler.spec.AssertConditions#callerMessage(com.legend.compiler.spec.typed.TypedSpec)	com.legend.testplan.AssertVerdicts com.legend.testplan.DatabaseJudge
+com.legend.compiler.spec.AssertConditions#canonicalJsonGolden(java.lang.Object)	com.legend.testplan.DatabaseJudge
+com.legend.compiler.spec.AssertConditions#cellsAlike(com.legend.compiler.element.type.Type,com.legend.compiler.element.type.Type,com.legend.compiler.element.type.Type,com.legend.compiler.element.type.Type,boolean,com.legend.compiler.spec.SpecCompiler)	com.legend.testplan.DatabaseJudge
+com.legend.compiler.spec.AssertConditions#containsOf(com.legend.compiler.spec.typed.TypedSpec,com.legend.compiler.spec.typed.TypedSpec,com.legend.compiler.spec.SpecCompiler)	com.legend.testplan.AssertVerdicts com.legend.testplan.DatabaseJudge
+com.legend.compiler.spec.AssertConditions#distinctTrueWrapper(com.legend.compiler.spec.typed.TypedSpec)	com.legend.testplan.AssertVerdicts
+com.legend.compiler.spec.AssertConditions#forAllAsQuantified(com.legend.compiler.spec.typed.TypedSpec)	com.legend.testplan.AssertVerdicts
+com.legend.compiler.spec.AssertConditions#holdsNothing(com.legend.compiler.spec.typed.TypedSpec,com.legend.compiler.spec.SpecCompiler)	com.legend.testplan.DatabaseJudge
+com.legend.compiler.spec.AssertConditions#instanceOfCondition(com.legend.compiler.spec.typed.TypedSpec,com.legend.compiler.spec.typed.TypedSpec,com.legend.compiler.spec.SpecCompiler)	com.legend.testplan.DatabaseJudge
+com.legend.compiler.spec.AssertConditions#jsonRootElements(java.lang.Object)	com.legend.testplan.DatabaseJudge
+com.legend.compiler.spec.AssertConditions#judgedPairs(com.legend.compiler.spec.typed.TypedMap,boolean,com.legend.compiler.spec.SpecCompiler)	com.legend.testplan.DatabaseJudge
+com.legend.compiler.spec.AssertConditions#pairsVector(com.legend.compiler.spec.typed.TypedSpec,com.legend.compiler.spec.typed.TypedLambda,com.legend.compiler.spec.typed.TypedSpec,com.legend.compiler.spec.typed.TypedSpec,com.legend.compiler.element.ModelContext)	com.legend.testplan.AssertVerdicts
+com.legend.compiler.spec.AssertConditions#predicateVector(com.legend.compiler.spec.typed.TypedMap,com.legend.compiler.spec.typed.TypedLambda,com.legend.compiler.spec.typed.TypedSpec)	com.legend.testplan.AssertVerdicts
+com.legend.compiler.spec.AssertConditions#predicateVectorOver(com.legend.compiler.spec.typed.TypedSpec,com.legend.compiler.spec.typed.TypedMap,com.legend.compiler.spec.typed.TypedLambda,com.legend.compiler.spec.typed.TypedSpec)	com.legend.testplan.AssertVerdicts
+com.legend.compiler.spec.AssertConditions#raisedAs(java.lang.String,java.lang.Long,java.lang.Long,com.legend.compiler.spec.SpecCompiler)	com.legend.testplan.DatabaseAsserts
+com.legend.compiler.spec.AssertConditions#renderedSide(com.legend.compiler.spec.typed.TypedSpec,java.util.function.UnaryOperator)	com.legend.testplan.AssertVerdicts
+com.legend.compiler.spec.AssertConditions#sameElements(com.legend.compiler.spec.typed.TypedSpec,com.legend.compiler.spec.typed.TypedSpec,com.legend.compiler.spec.SpecCompiler)	com.legend.testplan.AssertVerdicts com.legend.testplan.DatabaseJudge
+com.legend.compiler.spec.AssertConditions#sameOnlyWhereBothEmpty(com.legend.compiler.spec.typed.TypedSpec,com.legend.compiler.spec.typed.TypedSpec,com.legend.compiler.spec.SpecCompiler)	com.legend.testplan.DatabaseJudge
+com.legend.compiler.spec.AssertConditions#sameSides(com.legend.compiler.spec.typed.TypedSpec,com.legend.compiler.spec.typed.TypedSpec,com.legend.compiler.spec.SpecCompiler)	com.legend.testplan.AssertVerdicts com.legend.testplan.DatabaseJudge
+com.legend.compiler.spec.AssertConditions#sameValue(com.legend.compiler.element.type.ExprType,com.legend.compiler.element.type.ExprType,boolean,com.legend.compiler.spec.SpecCompiler)	com.legend.testplan.DatabaseJudge
+com.legend.compiler.spec.AssertConditions#sizeOf(com.legend.compiler.spec.typed.TypedSpec,com.legend.compiler.spec.SpecCompiler)	com.legend.testplan.DatabaseJudge
+com.legend.compiler.spec.AssertConditions#stringToken(com.legend.compiler.spec.typed.TypedSpec)	com.legend.testplan.DatabaseJudge
+com.legend.compiler.spec.AssertConditions#tdsNullSentinel(com.legend.compiler.spec.typed.TypedSpec)	com.legend.testplan.DatabaseJudge com.legend.testplan.HostJudge
+com.legend.compiler.spec.AssertConditions#throughJsonPrettyPrint(com.legend.compiler.spec.typed.TypedSpec)	com.legend.testplan.DatabaseJudge
+com.legend.compiler.spec.AssertConditions#unrollElements(com.legend.compiler.spec.typed.TypedSpec,java.util.List,com.legend.compiler.element.ModelContext)	com.legend.testplan.AssertVerdicts com.legend.testplan.DatabaseJudge
+com.legend.compiler.spec.AssertConditions#unrolledElement(com.legend.compiler.spec.SpecCompiler,java.util.List,com.legend.compiler.spec.typed.TypedLambda,com.legend.compiler.spec.typed.TypedSpec,java.util.function.BiFunction)	com.legend.testplan.AssertVerdicts
+com.legend.compiler.spec.AssertConditions#valuesOf(com.legend.compiler.spec.typed.TypedSpec,com.legend.compiler.element.type.Type)	com.legend.testplan.DatabaseJudge
+com.legend.compiler.spec.AssertConditions#vectorContract(com.legend.compiler.spec.typed.TypedSpec,com.legend.compiler.spec.typed.TypedLambda,com.legend.compiler.spec.typed.TypedSpec,com.legend.compiler.spec.typed.TypedSpec)	com.legend.testplan.AssertVerdicts
+com.legend.compiler.spec.AssertConditions#withinTolerance(com.legend.compiler.element.type.Type,com.legend.compiler.element.type.Type,com.legend.compiler.element.type.Type,com.legend.compiler.spec.SpecCompiler)	com.legend.testplan.DatabaseJudge
+com.legend.compiler.spec.AssertConditions#zeroLiteral()	com.legend.testplan.DatabaseJudge
+com.legend.compiler.spec.AssertConditions$RenderedSide#grid()	com.legend.testplan.AssertVerdicts
+com.legend.compiler.spec.AssertConditions$RenderedSide#value()	com.legend.testplan.AssertVerdicts
+com.legend.compiler.spec.AssertLift#lift(java.util.List)	com.legend.testplan.TestPlanner
+com.legend.compiler.spec.AssertMessages#holds(com.legend.compiler.spec.SpecCompiler)	com.legend.testplan.AssertBranch com.legend.testplan.BodyDriver
+com.legend.compiler.spec.AssertMessages#split(com.legend.compiler.spec.typed.TypedSpec,com.legend.compiler.spec.SpecCompiler)	com.legend.testplan.AssertVerdicts
+com.legend.compiler.spec.AssertMessages$Split#base()	com.legend.testplan.AssertVerdicts
+com.legend.compiler.spec.AssertMessages$Split#message()	com.legend.testplan.AssertVerdicts
+com.legend.compiler.spec.ExecuteChainAssembly#narrowSideStamps(java.util.List,java.util.List,com.legend.compiler.spec.SpecCompiler)	com.legend.compat.EdgeEngineTestText com.legend.compat.SqlTextVerdicts com.legend.testplan.AssertVerdicts
+com.legend.compiler.spec.GeneratorSplice#holdsAGenerator(java.util.List)	com.legend.testplan.GeneratedTestData
+com.legend.compiler.spec.GeneratorSplice#refuseEffectsBeforeAReadOf(java.util.List,java.util.Set,com.legend.compiler.spec.SpecCompiler)	com.legend.testplan.GeneratedTestData
+com.legend.compiler.spec.GeneratorSplice#relationalCsvData(java.util.List)	com.legend.testplan.GeneratedTestData
+com.legend.compiler.spec.GeneratorSplice#spliced(java.util.List,com.legend.compiler.element.ModelContext,com.legend.compiler.spec.SpecCompiler,com.legend.compiler.spec.GeneratorSplice$Generator)	com.legend.testplan.GeneratedTestData
+com.legend.compiler.spec.GeneratorSplice$Same$Compared#<init>(com.legend.sql.SqlQuery,com.legend.sql.SqlQuery)	com.legend.testplan.GeneratedTestData
+com.legend.compiler.spec.GeneratorSplice$Same$Fails#<init>(java.lang.String)	com.legend.testplan.GeneratedTestData
+com.legend.compiler.spec.GeneratorSplice$Slice#<init>(java.util.Set,java.util.Map)	com.legend.testplan.GeneratedTestData
+com.legend.compiler.spec.OrderedAsserts#refuse(java.util.List)	com.legend.testplan.TestPlanner
+com.legend.compiler.spec.OrderedAsserts#refused(com.legend.compiler.spec.typed.TypedNativeCall,com.legend.builtin.NativeFn$Verdict,int,java.util.List)	com.legend.testplan.BodyDriver
+com.legend.compiler.spec.OrderedAsserts#rewrite(com.legend.compiler.spec.typed.TypedSpec,java.util.List,com.legend.compiler.spec.OrderedAsserts$AtAssert)	com.legend.compat.UpstreamTestBodies com.legend.testplan.BodyDriver
+com.legend.compiler.spec.SpecCompiler#equalityFunction()	com.legend.testplan.TestPlanner
+com.legend.compiler.spec.StatementEffects#callsVerdict(com.legend.compiler.spec.typed.TypedSpec,com.legend.compiler.spec.SpecCompiler,java.util.Map)	com.legend.testplan.AssertVerdicts com.legend.testplan.ProgramFacts
+com.legend.compiler.spec.StatementEffects#containsTdgGenerator(com.legend.compiler.spec.typed.TypedSpec)	com.legend.testplan.BodyClass com.legend.testplan.BodyKinds com.legend.testplan.ProgramFacts
+com.legend.compiler.spec.UserCallInliner#bindStringParam(com.legend.compiler.spec.typed.TypedSpec,java.lang.String,java.lang.String)	com.legend.testplan.TestKinds
+com.legend.compiler.spec.UserCallInliner#forVerdictSource(com.legend.compiler.spec.SpecCompiler,java.util.function.BiFunction)	com.legend.testplan.AssertVerdicts
+com.legend.compiler.spec.UserCallInliner#reduceVerdictSource(com.legend.compiler.spec.typed.TypedSpec,java.util.List)	com.legend.testplan.AssertVerdicts
+com.legend.compiler.spec.typed.ExecutionContext#rawLanguage(com.legend.compiler.spec.typed.TypedSpec)	com.legend.testplan.EffectPlanner
+com.legend.compiler.spec.typed.ExecutionContext$Reader#csvSetups(com.legend.compiler.spec.typed.TypedSpec)	com.legend.testplan.ProgramFacts
+com.legend.compiler.spec.typed.Lets#binding(java.util.List,java.lang.String)	com.legend.compat.EdgeEngineTestText com.legend.compat.LineageTreeLines com.legend.compat.ReplayGates com.legend.compat.SqlTextVerdicts
+com.legend.compiler.spec.typed.Lets#binds(java.util.List,java.lang.String)	com.legend.testplan.AssertVerdicts
+com.legend.compiler.spec.typed.Literals#bare(com.legend.compiler.spec.typed.TypedSpec,java.util.List)	com.legend.testplan.BodyDriver
+com.legend.compiler.spec.typed.Literals#isConstant(com.legend.compiler.spec.typed.TypedSpec,java.util.List)	com.legend.testplan.AssertErrorNative com.legend.testplan.BodyClass
+com.legend.compiler.spec.typed.Literals#joined(com.legend.compiler.spec.typed.TypedSpec,java.util.List)	com.legend.testplan.BodyClass com.legend.testplan.BodyDriver com.legend.testplan.DatabaseJudge com.legend.testplan.Seeds com.legend.testplan.TestKinds
+com.legend.compiler.spec.typed.Literals#tokens(com.legend.compiler.spec.typed.TypedSpec,java.util.List)	com.legend.testplan.AssertErrorNative com.legend.testplan.BodyDriver
+com.legend.compiler.spec.typed.TypedCsvCensus#mappingFqn()	com.legend.testplan.GeneratedTestData
+com.legend.compiler.spec.typed.TypedCsvCensus#query()	com.legend.testplan.GeneratedTestData
+com.legend.compiler.spec.typed.TypedPrinted#<init>(com.legend.compiler.spec.typed.TypedSpec,com.legend.compiler.spec.typed.TypedPrinted$Print,com.legend.compiler.element.type.ExprType)	com.legend.compat.UpstreamPrints
+com.legend.compiler.spec.typed.TypedPrinted#operand()	com.legend.testplan.HostJudge com.legend.testplan.JudgePlans
+com.legend.compiler.spec.typed.TypedPrinted#print()	com.legend.testplan.JudgePlans
+com.legend.compiler.spec.typed.TypedTestDataGen#timestampText()	com.legend.testplan.GeneratedTestData
+com.legend.compiler.spec.typed.TypedUserCall#pos()	com.legend.compat.LineageTreeLines
+com.legend.compiler.spec.typed.VariantEquality#asItsVariant(com.legend.compiler.spec.typed.TypedSpec)	com.legend.testplan.HostSides
+com.legend.compiler.spec.typed.VariantEquality#sideType(com.legend.compiler.spec.typed.TypedSpec)	com.legend.testplan.JudgmentFacts
+com.legend.diagnostics.Census#unplannedAssert(java.lang.String)	com.legend.testplan.AssertVerdicts com.legend.testplan.HostAsserts
+com.legend.diagnostics.Diagnostics#judgeDecline(java.lang.String,java.lang.String,java.lang.String)	com.legend.testexecutionplan.VerdictCensus com.legend.testplan.AssertVerdicts com.legend.testplan.DatabaseAsserts com.legend.testplan.HostAsserts
+com.legend.diagnostics.Diagnostics#judgeSend(java.lang.String,java.lang.String)	com.legend.testexec.RootLoops com.legend.testplan.DatabaseAsserts
+com.legend.error.AssertFailed#<init>(java.lang.String)	com.legend.compat.SqlTextReferee com.legend.testexecutionplan.Failures
+com.legend.error.AssertFailed#unjudged(java.lang.String,java.lang.String)	com.legend.testexecutionplan.Failures com.legend.testplan.DatabaseJudge
+com.legend.error.AssertFailed#unjudgedReason()	com.legend.testexec.AssertRecords com.legend.testexec.AssertRuns com.legend.testexec.HostJudgments com.legend.testexec.RootLoops com.legend.testexecutionplan.Failures
+com.legend.error.AssertKind#arity()	com.legend.testexecutionplan.HostJson
+com.legend.error.AssertKind#condition(boolean,java.lang.String)	com.legend.testplan.AssertVerdicts com.legend.testplan.DatabaseJudge
+com.legend.error.CompileKind#atRun()	com.legend.testexecutionplan.Failures
+com.legend.error.DataError#<init>(com.legend.error.ErrorRecord)	com.legend.testexecutionplan.Failures
+com.legend.error.IslandSyntaxException#<init>(com.legend.error.ErrorRecord)	com.legend.testexecutionplan.Failures
+com.legend.error.LegendCompileException$Phase#valueOf(java.lang.String)	com.legend.testexecutionplan.HostJson
+com.legend.error.MappingResolutionException#<init>(com.legend.error.ErrorRecord,java.lang.String)	com.legend.testexecutionplan.Failures
+com.legend.error.ResolutionException#<init>(com.legend.error.ErrorRecord)	com.legend.testexecutionplan.Failures
+com.legend.error.SchemaInvariantException#<init>(com.legend.error.ErrorRecord)	com.legend.testexecutionplan.Failures
+com.legend.exec.PlanSessions#marked(com.legend.exec.PlanSessions$Source,com.legend.exec.StatementOrigin)	com.legend.compat.Appeals com.legend.testexec.TestRunner
+com.legend.exec.ProgramRunner#run(com.legend.exec.ProgramRunner$Program,java.util.Map,com.legend.exec.PlanSessions$Source,com.legend.executionplan.DataStores,com.legend.exec.ProgramRunner$Callbacks,com.legend.exec.ProgramRunner$ProgramSink,java.util.UUID)	com.legend.testexec.TestRun
+com.legend.exec.ProgramRunner$Callback#<init>(int,java.util.List,com.legend.exec.StatementOrigin)	com.legend.testexec.TestRun
+com.legend.exec.ProgramRunner$OpenProgram#guarded(com.legend.exec.ProgramRunner$Savepoint,com.legend.exec.ProgramRunner$Work,com.legend.exec.ProgramRunner$Failed)	com.legend.testexec.TestRun
+com.legend.exec.ProgramRunner$OpenProgram#insideATransaction()	com.legend.testexec.TestRun
+com.legend.exec.ProgramRunner$OpenProgram#read(com.legend.executionplan.ExecutionPlan$Node,com.legend.exec.StatementOrigin,java.util.Map,com.legend.result.ResultSink)	com.legend.testexec.Rows
+com.legend.exec.ProgramRunner$Savepoint#<init>(com.legend.executionplan.PlannedSql,com.legend.executionplan.PlannedSql,com.legend.executionplan.PlannedSql)	com.legend.testexec.TestRun
+com.legend.exec.SessionSource#given(com.legend.exec.Sessions$Session)	com.legend.compat.ServiceTestRunner com.legend.testexec.TestRunner
+com.legend.executionplan.ExecutionPlan$Multiplicity#text()	com.legend.testexec.TestRunner
+com.legend.executionplan.PlanJson#columnsJson(java.util.List)	com.legend.testexecutionplan.TestPlanJson
+com.legend.executionplan.PlanJson#columnsOf(com.legend.json.Json$Arr)	com.legend.testexecutionplan.TestPlanJson
+com.legend.executionplan.PlanJson#loadStepJson(com.legend.executionplan.ExecutionPlan$LoadStep)	com.legend.compat.EdgeCodec
+com.legend.executionplan.PlanJson#loadStepOf(com.legend.json.Json$Obj)	com.legend.compat.EdgeCodec
+com.legend.executionplan.PlanJson#nodeJson(com.legend.executionplan.ExecutionPlan$Node)	com.legend.testexecutionplan.TestPlanJson
+com.legend.executionplan.PlanJson#nodeOf(com.legend.json.Json$Obj)	com.legend.testexecutionplan.TestPlanJson
+com.legend.executionplan.PlanJson#parameterOf(com.legend.json.Json$Obj)	com.legend.testexecutionplan.TestPlanJson
+com.legend.executionplan.PlanJson#targetJson(com.legend.executionplan.ExecutionPlan$Target)	com.legend.compat.AppealJson com.legend.testexecutionplan.TestPlanJson
+com.legend.executionplan.PlanJson#targetOf(com.legend.json.Json$Obj)	com.legend.compat.AppealJson com.legend.testexecutionplan.TestPlanJson
+com.legend.executionplan.PlanJson#textCells(com.legend.json.Json$Arr,java.lang.String)	com.legend.testexecutionplan.TestPlanJson
+com.legend.lowering.CanonicalRenderSql#declaredDouble(com.legend.sql.SqlExpr)	com.legend.testplan.CanonWrapSql
+com.legend.lowering.CanonicalRenderSql#gridEgress(com.legend.sql.SqlSelect)	com.legend.testplan.CanonWrapSql
+com.legend.lowering.CanonicalRenderSql#mapCanon(com.legend.sql.SqlExpr,com.legend.sql.SqlType,java.lang.String)	com.legend.testplan.CanonWrapSql
+com.legend.lowering.CanonicalRenderSql#scalarCanon(com.legend.sql.SqlExpr,com.legend.compiler.element.type.Type)	com.legend.testplan.CanonWrapSql
+com.legend.lowering.CanonicalRenderSql#slotCanon(com.legend.sql.SqlExpr,java.lang.String)	com.legend.testplan.CanonWrapSql
+com.legend.lowering.EqForm#eitherHoldsAnObject(com.legend.compiler.spec.typed.TypedSpec,com.legend.compiler.spec.typed.TypedSpec)	com.legend.testplan.DatabaseJudge com.legend.testplan.HostJudge
+com.legend.lowering.EqForm#held(java.util.List)	com.legend.testplan.AssertVerdicts
+com.legend.lowering.SideEqualities#boundOnce(com.legend.sql.SqlQuery,com.legend.compiler.element.type.Type,boolean,com.legend.sql.SqlQuery,com.legend.compiler.element.type.Type,boolean,java.util.function.BiFunction)	com.legend.testplan.DatabaseJudge
+com.legend.lowering.SideEqualities#boundOnce(com.legend.sql.SqlQuery,com.legend.compiler.element.type.Type,boolean,com.legend.sql.SqlQuery,com.legend.compiler.element.type.Type,boolean,java.util.function.BiFunction,com.legend.compiler.element.EqualityKeys,com.legend.compiler.element.EqualityKeys)	com.legend.testplan.DatabaseJudge
+com.legend.lowering.SideEqualities#documentTexts(com.legend.sql.SqlQuery)	com.legend.testplan.VerdictSql
+com.legend.lowering.SideEqualities#emptyKind(com.legend.compiler.element.type.Type,com.legend.sql.SqlQuery)	com.legend.testplan.DatabaseJudge
+com.legend.lowering.SideEqualities#jsonDocuments(java.lang.String,com.legend.sql.SqlQuery)	com.legend.testplan.VerdictSql
+com.legend.lowering.SideEqualities#kindedRows(com.legend.sql.SqlQuery,com.legend.compiler.element.type.Type,java.util.SortedMap)	com.legend.testplan.VerdictSql
+com.legend.lowering.SideEqualities#kindsOf(com.legend.sql.SqlQuery,com.legend.compiler.element.type.Type,java.util.Map)	com.legend.testplan.VerdictSql
+com.legend.lowering.SideEqualities#nullOf(com.legend.sql.SqlType)	com.legend.testplan.VerdictSql
+com.legend.lowering.SideEqualities#refuseIdentityOnly(com.legend.compiler.spec.typed.TypedSpec,com.legend.compiler.spec.typed.TypedSpec)	com.legend.testplan.JudgmentFacts
+com.legend.lowering.SideEqualities#single(java.lang.String,com.legend.sql.SqlQuery)	com.legend.testplan.VerdictSql
+com.legend.lowering.SideEqualities#unprintedGrid(com.legend.lowering.SideEqualities$GridSide)	com.legend.testplan.VerdictSql
+com.legend.lowering.SideEqualities#valueCells(com.legend.lowering.SideEqualities$GridSide,java.lang.String,java.util.List)	com.legend.testplan.VerdictSql
+com.legend.lowering.SideEqualities$Bound#<init>(com.legend.sql.SqlExpr,com.legend.sql.SqlQuery)	com.legend.testplan.VerdictSql
+com.legend.lowering.SideEqualities$Bound#rows()	com.legend.testplan.DatabaseJudge
+com.legend.lowering.SideEqualities$Bound#value()	com.legend.testplan.DatabaseJudge
+com.legend.lowering.SideEqualities$Compared#held()	com.legend.testplan.VerdictSql
+com.legend.lowering.SideEqualities$Held#kind()	com.legend.testplan.VerdictSql
+com.legend.lowering.SideEqualities$Held#many()	com.legend.testplan.VerdictSql
+com.legend.lowering.SideEqualities$Held#type()	com.legend.testplan.VerdictSql
+com.legend.lowering.SideEqualities$Held#value()	com.legend.testplan.VerdictSql
+com.legend.lowering.SideOrdinal#inBranchOrder(com.legend.sql.SqlQuery)	com.legend.testplan.VerdictSql
+com.legend.lowering.TypedRows#dynamicPivotUnnamed(com.legend.sql.SqlQuery,com.legend.compiler.element.type.Type$RelationType)	com.legend.testplan.JudgePlans
+com.legend.model.ConnectionSpecification#carryingTestData(java.lang.String)	com.legend.compat.ServiceTestRunner
+com.legend.plan.ResultShape#values()	com.legend.testplan.JudgePlans
+com.legend.planner.BodyPlanner#inlinedSide(com.legend.compiler.spec.typed.TypedSpec,java.util.List,com.legend.compiler.spec.SpecCompiler,com.legend.planner.PlanEnv,java.util.function.BiFunction)	com.legend.testplan.BodyDriver
+com.legend.planner.BodyPlanner#sideBody(com.legend.compiler.spec.typed.TypedSpec,java.util.List,com.legend.compiler.spec.SpecCompiler,com.legend.planner.PlanEnv,java.util.function.BiFunction)	com.legend.testplan.BodyDriver
+com.legend.planner.BodyPlanner#stagedSide(java.util.List,com.legend.compiler.spec.SpecCompiler,com.legend.planner.PlanEnv)	com.legend.testplan.BodyDriver
+com.legend.planner.BodyPlanner#viewFetch(java.lang.String,java.lang.String,java.util.Set,java.util.Map,com.legend.compiler.spec.SpecCompiler,com.legend.planner.PlanEnv)	com.legend.testplan.GeneratedTestData
+com.legend.planner.BodyPlanner$Bare#<init>(com.legend.sql.SqlQuery,com.legend.compiler.spec.typed.TypedSpec)	com.legend.testplan.TestKinds
+com.legend.planner.BodyPlanner$Bare#plan()	com.legend.testplan.FrameCtePlanner
+com.legend.planner.BodyPlanner$Bare#root()	com.legend.testplan.FrameCtePlanner
+com.legend.planner.FramePlanner#bareLowering(com.legend.planner.FramePlanner$FrameChain,java.util.List,com.legend.compiler.spec.SpecCompiler)	com.legend.testplan.FrameCtePlanner
+com.legend.planner.FramePlanner#chain(com.legend.compiler.spec.typed.TypedNativeCall,java.util.List,com.legend.compiler.spec.SpecCompiler,com.legend.planner.PlanEnv)	com.legend.testplan.BodyDriver com.legend.testplan.TestKinds
+com.legend.planner.FramePlanner#relationRooted(com.legend.compiler.spec.typed.TypedNativeCall,java.util.List,com.legend.compiler.spec.SpecCompiler)	com.legend.testplan.BodyClass com.legend.testplan.BodyKinds
+com.legend.planner.FramePlanner$FrameChain#env()	com.legend.testplan.BodyDriver com.legend.testplan.FrameCtePlanner com.legend.testplan.TestKinds
+com.legend.planner.FramePlanner$FrameChain#runChain()	com.legend.testplan.TestKinds
+com.legend.planner.LetPlanner#badAliasIndex(com.legend.compiler.spec.typed.TypedSpec,java.util.function.Predicate)	com.legend.testplan.BodyClass com.legend.testplan.BodyKinds
+com.legend.planner.LetPlanner#doesNoWork(com.legend.compiler.spec.typed.TypedSpec,java.util.List,com.legend.compiler.element.ModelContext)	com.legend.testplan.HostAsserts
+com.legend.planner.LetPlanner#unreadAsStatements(java.util.List,com.legend.protocol.spec.ValueSpecification,com.legend.compiler.element.ModelContext)	com.legend.testplan.TestPlanner
+com.legend.planner.LoadPlanner#statementSeeds(com.legend.compiler.spec.typed.TypedSpec,java.lang.String,com.legend.compiler.element.ModelContext,com.legend.sql.dialect.SqlDialect)	com.legend.testplan.TestKinds
+com.legend.planner.PlanAllocations#registerHandlesIn(java.lang.String,com.legend.compiler.spec.typed.TypedSpec,java.util.List,com.legend.compiler.spec.SpecCompiler,com.legend.planner.PlanEnv)	com.legend.testplan.DatabaseAsserts com.legend.testplan.HostAsserts
+com.legend.planner.PlanEnv#stamp(java.lang.String)	com.legend.testplan.BodyDriver
+com.legend.planner.PlanEnv#withDialect(com.legend.sql.dialect.SqlDialect)	com.legend.testplan.BodyDriver com.legend.testplan.TestKinds
+com.legend.planner.PlanEnv#withOwnQueryLets()	com.legend.testplan.EngineTextPlanning
+com.legend.planner.PlanEnv#withProtocolBody(java.util.List)	com.legend.testplan.BodyDriver
+com.legend.planner.PlanEnv#writtenIn()	com.legend.testplan.BodyDriver com.legend.testplan.EffectPlanner
+com.legend.planner.PlanMaker#program(com.legend.TypedQuery,java.lang.String,java.util.Set,com.legend.planner.ProgramKinds,boolean,com.legend.database.PlanStyle)	com.legend.testplan.TestDoor
+com.legend.planner.PlanMaker#readsGridReport(com.legend.sql.SqlQuery)	com.legend.testplan.JudgePlans
+com.legend.planner.PlanMaker#repeatableTarget(com.legend.compiler.element.ModelContext,java.lang.String,com.legend.database.PlanStyle)	com.legend.testplan.TestDoor
+com.legend.planner.PlanMaker#systemBeside(com.legend.executionplan.ExecutionPlan$Target,com.legend.compiler.element.ModelContext,boolean)	com.legend.testplan.TestKinds
+com.legend.planner.PlanMaker$Program#parameters()	com.legend.testplan.TestDoor
+com.legend.planner.PlanMaker$Program#steps()	com.legend.testplan.TestDoor
+com.legend.planner.PlannedStep$Extension#handle()	com.legend.testplan.TestDoor
+com.legend.planner.Prepared$Effect#body()	com.legend.testplan.BodyDriver com.legend.testplan.TestKinds
+com.legend.planner.Prepared$Effect#env()	com.legend.testplan.BodyDriver com.legend.testplan.TestKinds
+com.legend.planner.ProductStatements#lowerTestDataSeed(com.legend.TypedQuery,java.lang.String)	com.legend.testplan.GeneratedTestData
+com.legend.planner.ProductStatements#prepare(com.legend.TypedQuery,java.util.List,java.lang.String,java.lang.Integer,java.util.Set,com.legend.planner.ProgramFrames,java.util.Map,com.legend.database.PlanStyle)	com.legend.testplan.TestKinds
+com.legend.planner.ProductStatements#toOneReader(com.legend.compiler.spec.typed.TypedSpec)	com.legend.testplan.BodyClass
+com.legend.planner.ProgramFrames#adoptStamp(java.lang.String)	com.legend.testplan.TestKinds
+com.legend.planner.ProgramFrames#consumed(java.util.Map)	com.legend.testplan.TestKinds
+com.legend.planner.ProgramFrames#let(java.lang.String,com.legend.planner.ProgramFrames$Frame)	com.legend.testplan.TestKinds
+com.legend.planner.ProgramFrames#planRows()	com.legend.testplan.TestKinds
+com.legend.planner.ProgramFrames$Frame#<init>(com.legend.compiler.spec.typed.TypedSpec,boolean,com.legend.compiler.spec.typed.TypedNativeCall,java.util.Map,com.legend.planner.FramePlanner$Cte,java.lang.String)	com.legend.testplan.TestKinds
+com.legend.planner.ProgramState#addExtension(int,java.util.List)	com.legend.testplan.TestKinds
+com.legend.planner.ProgramState#addFrameRun(com.legend.executionplan.ExecutionPlan$Check)	com.legend.testplan.TestKinds
+com.legend.planner.ProgramState#statement(com.legend.sql.SqlQuery)	com.legend.testplan.TestKinds
+com.legend.planner.QueryDoor$TestOnly#values()	com.legend.testplan.TestKinds
+com.legend.planner.QueryDoor$TestOnly#what()	com.legend.testplan.TestKinds
+com.legend.planner.SidePlanner#over(com.legend.compiler.spec.typed.TypedSpec,java.util.Map,com.legend.planner.PlanEnv)	com.legend.testplan.DatabaseAsserts com.legend.testplan.DatabaseJudge
+com.legend.planner.SidePlanner#overSides(com.legend.compiler.spec.typed.TypedSpec,java.util.IdentityHashMap,java.util.IdentityHashMap,com.legend.planner.PlanEnv)	com.legend.testplan.DatabaseJudge
+com.legend.planner.SidePlanner#staged(java.util.List,com.legend.planner.PlanEnv,boolean)	com.legend.testplan.BodyDriver
+com.legend.planner.SidePlanner$Bare#declaredInfo()	com.legend.testplan.BodyDriver
+com.legend.planner.SidePlanner$Bare#env()	com.legend.testplan.BodyDriver
+com.legend.planner.SidePlanner$Bare#plan()	com.legend.testplan.BodyDriver
+com.legend.planner.SidePlanner$Bare#root()	com.legend.testplan.BodyDriver
+com.legend.planner.SidePlanner$Bare#storeFree()	com.legend.testplan.BodyDriver
+com.legend.planner.SidePlanner$Staged#route()	com.legend.testplan.BodyDriver
+com.legend.planner.SidePlanner$Unplanned#prepared()	com.legend.testplan.BodyDriver
+com.legend.planner.SystemCatalog#preload(com.legend.compiler.element.ModelContext,com.legend.executionplan.DatabaseType)	com.legend.testplan.TestPlanner
+com.legend.planner.SystemRoutes#route(com.legend.compiler.element.ModelContext,java.lang.String)	com.legend.testplan.BodyDriver
+com.legend.planner.SystemRoutes$Route#engine()	com.legend.testplan.BodyDriver com.legend.testplan.TestPlanner
+com.legend.platform.DeclarationTable#duplicates()	com.legend.probe.Shadow
+com.legend.platform.Implementation$Form#alsoLowered()	com.legend.probe.Shadow
+com.legend.platform.Implementation$Form#form()	com.legend.probe.Shadow
+com.legend.protocol.EmbeddedDataKinds#name(com.legend.protocol.Protocol$PEmbeddedDataValue)	com.legend.compat.ServiceTestRunner
+com.legend.resolver.ChainNormalizer#identityCondition(com.legend.compiler.element.ModelContext,com.legend.compiler.spec.typed.TypedSpec,com.legend.compiler.spec.typed.TypedSpec)	com.legend.testplan.DatabaseJudge com.legend.testplan.HostJudge
+com.legend.resolver.StoreResolver#plainClassPipeline(com.legend.compiler.spec.typed.TypedFrom,com.legend.compiler.spec.typed.TypedGetAll)	com.legend.testplan.FrameCtePlanner
+com.legend.result.Batch#row(int)	com.legend.testexec.Collector
+com.legend.result.Output#writerFor(com.legend.executionplan.ExecutionPlan$TdsResult$Shape,java.util.UUID)	com.legend.testexec.SideShapes com.legend.testexec.TestRunner
+com.legend.setup.CsvSeed#blocks(java.lang.String)	com.legend.testplan.GeneratedTestData
+com.legend.setup.CsvSeed#sqls(java.lang.String,java.lang.String,com.legend.compiler.element.ModelContext,com.legend.sql.dialect.SqlDialect)	com.legend.testplan.Seeds
+com.legend.setup.CsvSeed$Block#header()	com.legend.testplan.GeneratedTestData
+com.legend.setup.CsvSeed$Block#rows()	com.legend.testplan.GeneratedTestData
+com.legend.setup.CsvSeed$Block#schema()	com.legend.testplan.GeneratedTestData
+com.legend.setup.CsvSeed$Block#table()	com.legend.testplan.GeneratedTestData
+com.legend.setup.CsvSeed$Step#texts(com.legend.sql.dialect.SqlDialect)	com.legend.testplan.RefereeCopy
+com.legend.setup.LoadSteps#reads(com.legend.sql.dialect.SqlDialect$CsvLoad)	com.legend.testplan.EffectPlanner
+com.legend.setup.RowLoad#writtenIn(com.legend.sql.dialect.SqlDialect)	com.legend.testplan.RefereeCopy
+com.legend.sql.Json#canonical(java.lang.Object)	com.legend.testexec.LiteWords
+com.legend.sql.SqlDml$LoadCsv#<init>(java.lang.String,java.lang.String,com.legend.sql.NameQuoting,java.util.List,java.util.Set,java.util.List,char,char,int)	com.legend.testplan.EffectPlanner
+com.legend.sql.SqlExpr#raisesItself(com.legend.sql.SqlExpr)	com.legend.testplan.VerdictBatch
+com.legend.sql.dialect.SqlDialect#failureSavepoint()	com.legend.testplan.HostAsserts com.legend.testplan.JudgePlans
+com.legend.sql.dialect.SqlDialect#script(java.util.List)	com.legend.testplan.TestKinds
+com.legend.sql.dialect.SqlDialect#scriptAbort()	com.legend.testplan.TestKinds
+com.legend.sql.dialect.SqlDialect#statementCharacterBudget()	com.legend.testplan.JudgePlans
+com.legend.sql.dialect.SqlDialect#unionMemberBudget()	com.legend.testplan.JudgePlans
+com.legend.sql.dialect.SqlDialect$Savepoint#release()	com.legend.testplan.HostAsserts com.legend.testplan.JudgePlans
+com.legend.sql.dialect.SqlDialect$Savepoint#rollbackTo()	com.legend.testplan.HostAsserts com.legend.testplan.JudgePlans
+com.legend.sql.dialect.SqlDialect$Savepoint#set()	com.legend.testplan.HostAsserts com.legend.testplan.JudgePlans
+com.legend.testdatagen.TestDataPlanner#plan(com.legend.compiler.element.ModelContext,com.legend.protocol.spec.LambdaFunction,java.lang.String,java.util.List,com.legend.testdatagen.TestDataGenerator$MilestoningDates,boolean,com.legend.testdatagen.TestDataPlanner$Views,com.legend.testdatagen.LitePrinting)	com.legend.testplan.GeneratedTestData
+com.legend.testdatagen.TestDataPlanner#same(com.legend.testdatagen.TestDataPlanner$Planned,java.util.List,com.legend.compiler.element.ModelContext,java.lang.String,java.lang.String)	com.legend.testplan.GeneratedTestData
+com.legend.testdatagen.TestDataPlanner#seedString(com.legend.compiler.element.ModelContext,com.legend.testdatagen.TestDataPlanner$Seed)	com.legend.testplan.GeneratedTestData
+com.legend.testdatagen.TestDataPlanner#slice(com.legend.testdatagen.TestDataPlanner$Planned,com.legend.compiler.element.ModelContext,java.lang.String)	com.legend.testplan.GeneratedTestData
+com.legend.testdatagen.TestDataPlanner$Comparison#differences()	com.legend.testplan.GeneratedTestData
+com.legend.testdatagen.TestDataPlanner$Comparison#fails()	com.legend.testplan.GeneratedTestData
+com.legend.testdatagen.TestDataPlanner$Comparison#holds()	com.legend.testplan.GeneratedTestData
+com.legend.testdatagen.TestDataPlanner$Expected#<init>(java.lang.String,java.lang.String,java.util.List,java.util.List)	com.legend.testplan.GeneratedTestData
+com.legend.testdatagen.TestDataPlanner$Planned#fetches()	com.legend.testplan.GeneratedTestData
