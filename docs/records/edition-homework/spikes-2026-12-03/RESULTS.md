@@ -330,6 +330,11 @@ bind `$db`.
   legend-engine has a DB2 writer and passes it; lite has none and refuses the database by name (the compatibility
   program's A2). A moved answer, owed to the user with that reason; the build includes the vector rule's fix so the
   message is the DB2 refusal and not "not statically readable".
+- **Built and measured** (commit `949b3d7`, `AssertVerdicts.answeredAtPlanning`; record `spike-b/FOLLOW-UP.md`, head
+  `eb8e8b4`): against the baseline DuckDB stays 2,277 / 279 / 7 and H2 2,148 / 414 / 7; the rosters, the host judge's
+  ledger and every test's statement census identical; ONE failure message moves a lane, this test's, to the DB2
+  refusal. (The written list is `[DatabaseType.DB2]`, bound by a let, `testSqlFunctionsInMapping.pure:627`; the
+  `[H2, Composite]` body the earlier audit named is another test, `testToSQLStringWithLength`.)
 
 **For the real build** (its list): decide first whether the host judge's fold may see the step's answers (that decides
 three roads or two); memoize a handle's rows by scope without reading planner state, or accept recomputing; delete
