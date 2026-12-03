@@ -426,6 +426,11 @@ class SystemArchitectureTest {
             // the harness's SQL-text arm in the options (the one-edition program's L8, 2026-12-02, census C09: the door
             // definition installs it through ExecuteOptions#withSqlTextArm; a facet of the harness's styles until then)
             "testplan.PlanningOptions#withSqlTextArm(com.legend.testplan.EngineTestText)", "com.legend.testdoor.ExecuteOptions",
+            // the harness's plan texts in the options (the one-edition program's L7, 2026-12-03, census C07a and C07b: the
+            // door definition installs them through ExecuteOptions#withUpstreamPlans; a facet of the door's style until
+            // then)
+            "testplan.PlanningOptions#withUpstreamPlans(com.legend.testplan.UpstreamPlans)",
+            "com.legend.testdoor.ExecuteOptions",
             // the judges a door allows in the options (L8, 2026-12-02, census C26's link "onto the setting's judges"; the
             // independent audit's finding 1): set by the doors through ExecuteOptions#withJudges
             "testplan.PlanningOptions#withJudges(java.util.Set)", "com.legend.testdoor.ExecuteOptions",
@@ -919,8 +924,10 @@ class SystemArchitectureTest {
     /** A DOOR'S PARTS IN A RUN'S OPTIONS ARE INSTALLED BY THE DOORS ALONE (the one-edition program's L8, 2026-12-02; the
      *  independent audit's findings 1 and 2): the SQL-text arm (census C09) -- where it runs a failed text is appealed,
      *  which holds only if a compatibility door installs it -- and the judges a door allows (C26: rule 4, the host judge
-     *  compatibility's only judge). In main code each is set by the doors' one definition (compat.HarnessDoor) and, for
-     *  the judges, by a legend-engine project's own tests' door (compat.EngineProjectAudience); test code that plans a
+     *  compatibility's only judge), and the harness's plan texts (census C07a and C07b, 2026-12-03: where they are
+     *  installed, legend-engine's plan-text functions are answered, after inlining). In main code each is set by the
+     *  doors' one definition (compat.HarnessDoor) and, for the judges and the plan texts, by a legend-engine project's
+     *  own tests' door (compat.EngineProjectAudience); test code that plans a
      *  harness's bodies with options of its own takes them from the door (HarnessDoor.dressed). */
     @Test
     void aDoorsPartsAreInstalledByTheDoorsAlone() {
@@ -928,14 +935,18 @@ class SystemArchitectureTest {
         for (com.tngtech.archunit.core.domain.JavaClass c : CORE_AND_EDGE_CLASSES) {
             for (com.tngtech.archunit.core.domain.JavaMethodCall call : c.getMethodCallsFromSelf()) {
                 if (call.getTargetOwner().getName().equals("com.legend.testdoor.ExecuteOptions")
-                        && (call.getName().equals("withSqlTextArm") || call.getName().equals("withJudges"))) {
+                        && (call.getName().equals("withSqlTextArm") || call.getName().equals("withJudges")
+                                || call.getName().equals("withUpstreamPlans"))) {
                     callers.computeIfAbsent(call.getName(), k -> new java.util.TreeSet<>()).add(topLevel(c));
                 }
             }
         }
         org.junit.jupiter.api.Assertions.assertEquals(java.util.Map.of(
                 "withSqlTextArm", java.util.Set.of("com.legend.compat.HarnessDoor"),
-                "withJudges", java.util.Set.of("com.legend.compat.EngineProjectAudience", "com.legend.compat.HarnessDoor")),
+                "withJudges", java.util.Set.of("com.legend.compat.EngineProjectAudience", "com.legend.compat.HarnessDoor"),
+                // the harness's plan texts (census C07a and C07b, 2026-12-03): admitted where a harness's door installs them
+                "withUpstreamPlans", java.util.Set.of("com.legend.compat.EngineProjectAudience",
+                        "com.legend.compat.HarnessDoor")),
                 callers, "a door's parts in a run's options set outside the doors");
     }
 

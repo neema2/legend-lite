@@ -56,7 +56,7 @@ final class SeedSqlForms {
      *  refused by name (census C07b, 2026-12-03: until then the plan style's facet). */
     private static UpstreamPlans upstream(BodyDriver.ExecEnv env) {
         if (env.options().upstreamPlans() == null) {
-            throw com.legend.planner.AfterInlining.refusal();
+            throw com.legend.planner.StepAfterInlining.refusal();
         }
         return env.options().upstreamPlans();
     }

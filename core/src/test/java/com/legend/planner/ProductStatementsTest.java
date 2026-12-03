@@ -228,26 +228,28 @@ class ProductStatementsTest {
     }
 
     @Test
-    void aDdlTextIsThePlansConstantAndHasNoSqlText() {
-        // D17: a DDL text generator's text is the model's, answered with nothing sent; the query's SQL text (the
-        // lowering, the planner's road: Lowered.lower in tests) has none, refused by name
+    void aDdlTextIsRefusedByNameAtTheQueryDoorInEveryStyle() {
+        // D17: a DDL text generator's text is not a value the core computes; the query door and the lowering refuse it
+        // by name
         String query = "|meta::relational::functions::toDDL::createTableStatement(test::DB, 'T')";
         com.legend.TypedQuery typed = Compiler.query(Compiler.compileModel(StorelessRuntime.with(LEGACY,
                 Databases.PLATFORM)), query);
-        // legend-engine's DDL text is the edge's (phase D's O3, S309, 2026-11-13): the product refuses it by name
-        com.legend.error.NotImplementedException refused = assertThrows(
-                com.legend.error.NotImplementedException.class, () -> typed.executionPlan(StorelessRuntime.RUNTIME));
-        assertTrue(refused.getMessage().contains("compatibility edge"), refused.getMessage());
-        ExecutionPlan.Constant c = assertInstanceOf(ExecutionPlan.Constant.class,
-                typed.inEdition(com.legend.testing.Lean.editionOf(com.legend.edge.PureText.UPSTREAM))
-                        .executionPlan(StorelessRuntime.RUNTIME, java.util.Set.of(), com.legend.edge.PureText.UPSTREAM)
-                        .root());
-        assertTrue(c.cells().get(0).get(0).toUpperCase(java.util.Locale.ROOT).startsWith("CREATE TABLE"),
-                c.cells().toString());
+        // legend-engine's DDL text is no door's (the one-edition program's C07, 2026-12-03, the user's "Yes to the first
+        // two"; register S427): the query door refuses it by name in every style -- the tests' harness alone answers
+        // its own tests' calls, after inlining (planner.AfterInlining). Until then the edge's plan style answered it
+        // here as a plan constant (phase D's O3, S309, 2026-11-13)
+        for (com.legend.database.PlanStyle style : java.util.List.of(com.legend.database.PlanStyle.PRODUCT,
+                com.legend.edge.PureText.UPSTREAM)) {
+            com.legend.error.NotImplementedException refused = assertThrows(
+                    com.legend.error.NotImplementedException.class,
+                    () -> typed.inEdition(com.legend.testing.Lean.editionOf(style))
+                            .executionPlan(StorelessRuntime.RUNTIME, java.util.Set.of(), style));
+            assertTrue(refused.getMessage().contains("are not a user's to call"), refused.getMessage());
+        }
         // the product's lowering refuses it too, by the same name (S309; before 2026-11-13: "DDL text")
         com.legend.error.NotImplementedException none = assertThrows(com.legend.error.NotImplementedException.class,
                 () -> Lowered.lower(typed, StorelessRuntime.RUNTIME, false));
-        assertTrue(none.getMessage().contains("compatibility edge"), none.getMessage());
+        assertTrue(none.getMessage().contains("are not a user's to call"), none.getMessage());
     }
 
     @Test

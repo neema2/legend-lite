@@ -108,14 +108,14 @@ public final class PlantedLowering {
         }
     }
 
-    /** A statement handed to the step after inlining (AfterInlining.handed, the test planner's; the executor's routine
+    /** A statement handed to the step after inlining (StepAfterInlining.handed, the test planner's; the executor's routine
      *  table, PlanTextRoutines.of, until 2026-12-03, census C07b of the one-edition program: the step in its place). */
     public static final class Routines {
         private Routines() {
         }
 
         public static Object routines() {
-            return com.legend.planner.AfterInlining.handed(null, null, null, null);
+            return com.legend.planner.StepAfterInlining.handed(null, null, null, null);
         }
     }
 

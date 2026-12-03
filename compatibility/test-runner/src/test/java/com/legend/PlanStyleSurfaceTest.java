@@ -60,7 +60,7 @@ class PlanStyleSurfaceTest {
 
     /** PlanStyle's declared methods. */
     static final Set<String> STYLE_METHODS = Set.of(
-            "public abstract <F> F facet(java.lang.Class<F>)",
+            // (facet(kind): deleted 2026-12-03, L7 of the one-edition program, census C07a and C07b, the user's "Yes to the first two" -- the plan texts are answered after inlining by the step the harness's door installs, planner.AfterInlining, never asked of the style; a down move)
             // (facet(kind, refusal): deleted 2026-12-03, L4 of the one-edition plan of record, census C08 -- legend-pure's texts are refused by lite's edition where they are typed, never by a style at lowering; a down move under its item 22 (3))
             "public abstract <F> F twoForm(java.lang.Class<F>, F)",
             // (judgesEngineText(): the facet question answers(Class) since step 9's S7, 2026-11-30; answers(Class) deleted
@@ -79,8 +79,9 @@ class PlanStyleSurfaceTest {
             // (plainRaises(): gone from the style 2026-11-17, d-int6)
 
     /** Every style method by name: each style implements them all today. */
-    private static final Set<String> ALL = Set.of("dialect", "facet", "objectReferenceConnection",
-            "twoForm");   // + objectReferenceConnection (2026-12-03, C12d); - graphKeyDate, graphKeyString (2026-12-03, C06)
+    private static final Set<String> ALL = Set.of("dialect", "objectReferenceConnection",
+            "twoForm");   // + objectReferenceConnection (2026-12-03, C12d); - graphKeyDate, graphKeyString (2026-12-03, C06);
+                          // - facet (2026-12-03, C07a and C07b)
             // (answers: 2026-11-30, step 9's S7, judgesEngineText() became the facet question answers(Class), a rename;
             // deleted 2026-12-02, L8, census C09, a down move)
 
@@ -234,7 +235,7 @@ class PlanStyleSurfaceTest {
     static final Set<String> STYLE_SURFACE = Set.of(
             "$1 (anonymous or local class)",
             "$1#<init>()",
-            "$1#public F facet(java.lang.Class<F>)",
+            // ($1#facet(kind): deleted 2026-12-03, L7 of the one-edition program, census C07a and C07b, the user's "Yes to the first two" -- the plan texts are answered after inlining by the step the harness's door installs, planner.AfterInlining, never asked of the style; a down move)
             // (facet(kind, refusal): deleted 2026-12-03, L4 of the one-edition plan of record, census C08 -- legend-pure's texts are refused by lite's edition where they are typed, never by a style at lowering; a down move under its item 22 (3))
             "$1#public F twoForm(java.lang.Class<F>, F)",
             "$1#public com.legend.sql.dialect.SqlDialect dialect(com.legend.model.ConnectionDefinition$DatabaseType)",
@@ -245,7 +246,7 @@ class PlanStyleSurfaceTest {
             // lowering.LoweringForms, which held it as a form, deleted with it; the member leaves with the style at L9
             "$1#public java.lang.String objectReferenceConnection()",
             // (siteWords, K10b's offer of a statement and its sites: deleted, stage B's B1, 2026-11-20, errors as records: the edge words a site from its record after the run; a down move, the user's standing approval and D2 of 2026-11-20 ~17:00)
-            "public abstract F facet(java.lang.Class<F>)",
+            // (facet(kind): deleted 2026-12-03, L7 of the one-edition program, census C07a and C07b, the user's "Yes to the first two" -- the plan texts are answered after inlining by the step the harness's door installs, planner.AfterInlining, never asked of the style; a down move)
             // (facet(kind, refusal): deleted 2026-12-03, L4 of the one-edition plan of record, census C08 -- legend-pure's texts are refused by lite's edition where they are typed, never by a style at lowering; a down move under its item 22 (3))
             "public abstract F twoForm(java.lang.Class<F>, F)",
             // (traceCell() and its type TraceCell: deleted 2026-12-03, C05 of the one-edition program -- an activity's comment in legend-engine's words is its edition's, the type-checker's, compiler.spec.edition.TraceComments; a down move)

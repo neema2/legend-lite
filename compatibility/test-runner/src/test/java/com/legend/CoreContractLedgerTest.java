@@ -131,8 +131,14 @@ class CoreContractLedgerTest {
      *  1,371 -> 1,370 (2026-12-03, the one-edition program's L7, census C06; a shrink): PlanStyle#graphKeyDate and
      *  #graphKeyString (-2), which compat.HarnessText's style overrode -- deleted with the style's graph keys (a key is
      *  the call as Pure writes it on every door); Presenter#engineKeys (+1), which compat.PrintedSides calls where
-     *  legend-engine's door prints a serialize's text, as the server's writer does. */
-    static final int CONTRACT_MEMBERS = 1370;
+     *  legend-engine's door prints a serialize's text, as the server's writer does.
+     *  1,370 -> 1,365 (2026-12-03, the one-edition program's L7, census C07a and C07b, the user's "Yes to the first
+     *  two"; a shrink): the planner's plan-text facet, which the test planner and compat.HarnessText asked
+     *  (PlanStyle#facet, planner.UpstreamPlans, planner.PlanTextRoutines), left for the one neutral step after inlining
+     *  the harness's door installs (planner.AfterInlining: #handed and #refusal, PlanEnv#withAfterInlining), whose
+     *  answers are the edge's (edge.EnginePlans#AFTER_INLINING and the two seed texts compat.EnginePlanTexts forwards);
+     *  measured, the lists in the test's outputs. */
+    static final int CONTRACT_MEMBERS = 1365;
 
     /** Count 5's public face: the core's test-only units the test runner and compatibility call directly. Measured
      *  2026-11-30, as above: 240 (of 442 test-only units in all: the count 5 research's 769, less the collector's and
@@ -159,8 +165,10 @@ class CoreContractLedgerTest {
      *  244 -> 245 (2026-12-03, the one-edition program's L7, census C13 (ii), the user's "Test data - okay"; the same
      *  word): TestDataPlanner$Planned#csv(), already a member of count 9, now test-only -- legend-engine's routes lay out
      *  the tables the generator's plan states (edge.TestDataRoutes.routesText, TestDataPlanner#lines) and no longer read
-     *  the function's whole text, which testplan.GeneratedTestData alone reads. */
-    static final int TEST_ONLY_DOORS = 245;
+     *  the function's whole text, which testplan.GeneratedTestData alone reads.
+     *  245 -> 242 (2026-12-03, the one-edition program's L7, census C07a and C07b; a shrink): the plan-text facet's
+     *  test-only units the test planner called (the style's facet ask and the routines' staging) went with it, above. */
+    static final int TEST_ONLY_DOORS = 242;
 
     static final Set<String> MACHINERY_PACKAGES = Set.of("com.legend.testplan", "com.legend.testexec",
             "com.legend.testexecutionplan", "com.legend.test", "com.legend.testdoor", "com.legend.probe");

@@ -134,6 +134,9 @@ class GuardNamesExistTest {
             Map.entry("OneEditionFinishLineTest.java | com.legend.database.PlanStyle#graphKeyDate",
                     "held deleted (C06, L7: a graph key the call as Pure writes it; legend-engine's presenter re-spells"
                             + " it, edge.Presenter#engineKeys), 2026-12-03"),
+            Map.entry("OneEditionFinishLineTest.java | com.legend.planner.UpstreamPlans",
+                    "held deleted (C07a and C07b, L7: the plan texts answered after inlining by the step the harness's"
+                            + " door installs, planner.AfterInlining), 2026-12-03"),
             Map.entry("OneEditionFinishLineTest.java | com.legend.database.PlanStyle#traceCell",
                     "held deleted (C05, L7: an activity's comment in legend-engine's words is its edition's), 2026-12-03"),
             Map.entry("OneEditionFinishLineTest.java | com.legend.result.ResultSink#execution",

@@ -505,8 +505,10 @@ class GeneratedTestDataProgramTest {
                 + "t::assertTestData('" + pure(SLICE) + "', $testData.dataCsvString, t::DB);\n"
                 + "t::loadAndTestExecution($query, [], $mapping, $runtime, $testData.dataCsvString, t::DB);}",
                 com.legend.edge.PureText.UPSTREAM), "t::RT",
-                // the edge's style: the generator's body binds legend-engine's plan handle (as run's, 2026-11-16)
-                ExecuteOptions.NONE.withJudgeMode(judge).withStyle(com.legend.edge.PureText.UPSTREAM));
+                // the edge's style: the generator's body binds legend-engine's plan handle (as run's, 2026-11-16),
+                // which the harness's step after inlining answers (C07, 2026-12-03)
+                ExecuteOptions.NONE.withJudgeMode(judge).withStyle(com.legend.edge.PureText.UPSTREAM)
+                        .withUpstreamPlans(com.legend.compat.EnginePlanTexts.INSTANCE));
         org.junit.jupiter.api.Assertions.assertNull(com.legend.testexecutionplan.TestPlanJson.roundTripDifference(plan),
                 backend.name() + " " + judge);
     }
@@ -559,7 +561,11 @@ class GeneratedTestDataProgramTest {
             TestExecution.runProgram(typed(ctx, body, style), "t::RT", new com.legend.exec.SessionSource.Fresh(seeded),
                     // the run's hook goes with its style (census C1, the orchestrator's ruling of 2026-11-17)
                     listener, style == com.legend.database.PlanStyle.PRODUCT ? com.legend.testexec.NoEdgeRun.NONE
-                            : com.legend.compat.AppealRun.with(null), ExecuteOptions.NONE.withJudgeMode(judge).withStyle(style));
+                            : com.legend.compat.AppealRun.with(null), ExecuteOptions.NONE.withJudgeMode(judge).withStyle(style)
+                            // the plan handle's answer is the harness's step after inlining (C07, 2026-12-03), installed
+                            // with the edge's style as the harness's door installs it
+                            .withUpstreamPlans(style == com.legend.database.PlanStyle.PRODUCT ? null
+                                    : com.legend.compat.EnginePlanTexts.INSTANCE));
         } catch (com.legend.error.NotImplementedException e) {
             verdicts.add("NotImplementedException: " + e.getMessage());
         } catch (AssertionError | RuntimeException e) {

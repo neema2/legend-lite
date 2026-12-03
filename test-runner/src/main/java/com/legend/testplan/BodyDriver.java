@@ -301,7 +301,7 @@ public final class BodyDriver {
                 hook);
         final java.util.List<com.legend.compiler.spec.typed.TypedSpec> stageEnv = body;
         // the one step after inlining (census C07b, 2026-12-03): each statement handed out and taken back checked
-        body.replaceAll(b -> com.legend.planner.AfterInlining.handed(b, stageEnv, specs, env.plan()));
+        body.replaceAll(b -> com.legend.planner.StepAfterInlining.handed(b, stageEnv, specs, env.plan()));
         TypedSpec preRoot = com.legend.compiler.spec.typed.Lets.bare(body.get(body.size() - 1));
         while (preRoot instanceof com.legend.compiler.spec.typed.TypedFrom pf) {
             preRoot = pf.source();
@@ -853,7 +853,7 @@ public final class BodyDriver {
     /** A plan handle ({@code executionPlan}'s value: legend-engine's plan, its nodes and its text) is the tests'
      *  harness's alone (D's hook fold, a4ac096b5, 2026-11-16): where the run's door installed no step after inlining
      *  ({@link PlanningOptions#upstreamPlans}; census C07b, 2026-12-03: until then the style's facet) the body is
-     *  refused BY NAME before either judge plans it ({@code planner.AfterInlining#refusal}), one place, so every judge
+     *  refused BY NAME before either judge plans it ({@code planner.StepAfterInlining#refusal}), one place, so every judge
      *  reports the same failure -- where it had walled late, in the store resolver, under a generic message. */
     static void refusePlanHandlesOffTheEdge(com.legend.TypedQuery typed, PlanningOptions options) {
         if (options.upstreamPlans() != null) {
@@ -861,7 +861,7 @@ public final class BodyDriver {
         }
         for (com.legend.compiler.spec.typed.TypedSpec statement : typed.body()) {
             if (bindsAPlanHandle(statement)) {
-                throw com.legend.planner.AfterInlining.refusal();
+                throw com.legend.planner.StepAfterInlining.refusal();
             }
         }
     }

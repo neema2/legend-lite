@@ -41,8 +41,7 @@ public final class OutsideAStoreQuery {
         }
         // what the code wrote kept: Pure's own may itself be a function an edition writes in place of the code's call
         // (a written DateTime's text, dateTimeTextAsPure: census C11, 2026-12-03)
-        return acrossTypesAsPure(new TypedNativeCall(fn.get(0), call.args(), call.info(), call.pos(), call.written()),
-                ctx);
+        return acrossTypesAsPure(call.calling(fn.get(0)), ctx);
     }
 
     /** {@code call}, a comparison a door writes as written ({@code builtin.Comparisons}), whose two sides' types differ:

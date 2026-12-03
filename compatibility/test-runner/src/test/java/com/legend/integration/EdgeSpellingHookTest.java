@@ -112,7 +112,7 @@ class EdgeSpellingHookTest {
      *  ({@code compat.EnginePlanTexts}; {@code HookRulingTest.onlyTheHarnessesDoorInstallsThePlanTexts}). */
     @Test
     void theProductRefusesEngineTextByNameAndTheEdgeAnswersIt() {
-        String refused = com.legend.planner.AfterInlining.refusal().getMessage();
+        String refused = com.legend.planner.StepAfterInlining.refusal().getMessage();
         assertTrue(refused.contains("legend-engine's plan-text functions") && refused.contains("are not a user's to call"),
                 refused);
         org.junit.jupiter.api.Assertions.assertSame(com.legend.edge.EnginePlans.AFTER_INLINING,

@@ -128,6 +128,13 @@ public record TypedNativeCall(TypedFunction callee, List<TypedSpec> args, ExprTy
         return new TypedNativeCall(callee, args, info, pos, written);
     }
 
+    /** This call with {@code other} in its callee's place: its arguments, type and position, and what its code wrote,
+     *  kept (an edition's function that answers by another, a database's or Pure's own: census C11, 2026-12-03). What
+     *  the code wrote is carried here, never read out of the call (ArchitectureTest.nothingDecidesByWhatAnEditionSwapped). */
+    public TypedNativeCall calling(TypedFunction other) {
+        return new TypedNativeCall(other, args, info, pos, written);
+    }
+
     /** The id of the function this call's code wrote: the overload the written call resolved to, where its edition
      *  chose another function for it; the callee's own for any other call. */
     public com.legend.model.FunctionId writtenId() {

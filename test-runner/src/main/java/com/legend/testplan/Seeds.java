@@ -154,9 +154,9 @@ public final class Seeds {
         List<String> texts = new ArrayList<>(elements.size());
         for (TypedSpec e : elements) {
             if (e instanceof TypedNativeCall call && NativeFn.DdlStatement.of(call.callee().id()).isPresent()) {
-                if (!(com.legend.planner.AfterInlining.handed(call, lets, specs, env)
+                if (!(com.legend.planner.StepAfterInlining.handed(call, lets, specs, env)
                         instanceof com.legend.compiler.spec.typed.TypedCString text)) {
-                    throw com.legend.planner.AfterInlining.refusal();
+                    throw com.legend.planner.StepAfterInlining.refusal();
                 }
                 texts.add(text.value());
             } else {

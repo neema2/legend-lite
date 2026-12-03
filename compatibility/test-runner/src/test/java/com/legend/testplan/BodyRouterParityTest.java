@@ -1902,28 +1902,28 @@ class BodyRouterParityTest {
         return text.replace("\\", "\\\\").replace("'", "\\'");
     }
 
-    /** The one text {@code query} answers through the PRODUCT's query door ({@link Execution#run}: what a service
-     *  serves), on a fresh database the harness first sends {@code setup} to -- a golden the walk read off a body
-     *  answering the query alone until the walk was deleted (2026-11-06; the router refuses a value through a class's
-     *  extent as a body's answer: BodyClass.answered). */
+    /** The one text {@code query} answers as a test body at the corpus's door (legend-pure's, the harness's), on a fresh
+     *  database the harness first sends {@code setup} to; the query door refuses it by name in every style. Until the
+     *  one-edition program's C07 (2026-12-03, the user's "Yes to the first two"; register S427) the golden was read
+     *  through the product's query door in the edge's style, which answered the engine-text natives inside the planner
+     *  (S309); they are answered after inlining by the step the harness's door installs since. */
     private static String productText(TestBackend backend, ModelContext ctx, String runtime, String query,
             List<String> setup) throws Exception {
-        try (Connection c = backend.open(com.legend.edge.PureText.UPSTREAM)) {   // the edge's style runs it (J22)
-            try (Statement st = c.createStatement()) {
-                for (String sql : setup) {
-                    st.execute(sql);
-                }
-            }
-            Capture capture = new Capture();
-            Sessions.Session session = Sessions.borrowed(c);
-            // the engine-text natives' answer is the compatibility edge's (S309, RULED by the user 2026-11-14: the
-            // product refuses it by name), so the golden is read through the edge's style
-            Execution.run(typed(ctx, query).inEdition(com.legend.testing.Lean.editionOf(com.legend.edge.PureText.UPSTREAM)),
-                    runtime, com.legend.exec.SessionSource.given(session),
-                    com.legend.exec.PlanSessions.of(session), com.legend.exec.ProductRun.Establish.AS_GIVEN,
-                    java.util.Set.of(), com.legend.edge.PureText.UPSTREAM, new com.legend.result.Output.Rows(capture),
-                    com.legend.result.Batcher.DEFAULT_CAPACITY);
-            return text(new Run("ok", null, List.of(), capture.toString(), "", 0, "", 0, List.of(), List.of(), "", 0));
+        for (com.legend.database.PlanStyle style : List.of(com.legend.database.PlanStyle.PRODUCT,
+                com.legend.edge.PureText.UPSTREAM)) {
+            com.legend.error.NotImplementedException refused = org.junit.jupiter.api.Assertions.assertThrows(
+                    com.legend.error.NotImplementedException.class,
+                    () -> typed(ctx, query).inEdition(com.legend.testing.Lean.editionOf(style))
+                            .executionPlan(runtime, java.util.Set.of(), style));
+            assertTrue(refused.getMessage().contains("are not a user's to call"), refused.getMessage());
+        }
+        boolean was = COMPAT.get();
+        COMPAT.set(Boolean.TRUE);
+        try {
+            return text(run(backend, ctx, runtime, query, "select count(*) from FIRM", setup,
+                    com.legend.testplan.PlanningOptions.JudgeMode.HOST));
+        } finally {
+            COMPAT.set(was);
         }
     }
 

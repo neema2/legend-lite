@@ -436,6 +436,37 @@ class EdgeOnlyMembersTest {
                     "2026-12-02: the harness's SQL-text arm installed by the door definition (compat.HarnessDoor.dressed)"),
             Map.entry("com.legend.testplan.PlanningOptions#withSqlTextArm(com.legend.testplan.EngineTestText)",
                     "2026-12-02: the test planner's options with the arm, ExecuteOptions#withSqlTextArm's one step"),
+            // the plan texts answered after inlining by the step the harness's door installs (the one-edition program's
+            // L7, census C07a and C07b, 2026-12-03, the user's "Yes to the first two": until then a facet of the door's
+            // style the planner asked, planner.UpstreamPlans): the test runner's own API, which the doors' one
+            // definition alone calls; and the core's staging of a routine's value, a compiler layer's (invariant 7: the
+            // literal it mints is compiler work), which the edge's step alone calls since the product's planner refuses
+            // every plan-text call (planner.StepAfterInlining.refusal)
+            Map.entry("com.legend.testdoor.ExecuteOptions#withUpstreamPlans(com.legend.testplan.UpstreamPlans)",
+                    "2026-12-03: the harness's plan texts installed by the door definition (compat.HarnessDoor.dressed)"),
+            Map.entry("com.legend.testplan.PlanningOptions#withUpstreamPlans(com.legend.testplan.UpstreamPlans)",
+                    "2026-12-03: the test planner's options with the plan texts, ExecuteOptions#withUpstreamPlans's one step"),
+            Map.entry("com.legend.compiler.spec.NativeDispatch#stage(com.legend.compiler.spec.typed.TypedSpec,"
+                    + " java.util.List, java.util.Map)",
+                    "2026-12-03: lite's staging of a routine's value as a typed literal, compiler work (invariant 7)"),
+            Map.entry("com.legend.compiler.spec.NativeDispatch$Routine#value(com.legend.compiler.spec.NativeDispatch"
+                    + "$RoutineCall, java.util.List)",
+                    "2026-12-03: lite's native dispatch's routine, the value a staged call takes"),
+            Map.entry("com.legend.compiler.spec.NativeDispatch$RoutineCall#<init>(java.lang.String, java.util.List,"
+                    + " com.legend.compiler.element.type.ExprType)",
+                    "2026-12-03: lite's native dispatch's routine call (a JAVA_ROUTINE's fqn and args)"),
+            Map.entry("com.legend.compiler.spec.NativeDispatch$RoutineCall#of(com.legend.compiler.spec.typed"
+                    + ".TypedNativeCall)",
+                    "2026-12-03: lite's native dispatch's routine call (a JAVA_ROUTINE's fqn and args)"),
+            Map.entry("com.legend.compiler.spec.NativeDispatch$RoutineCall#of(com.legend.compiler.spec.typed"
+                    + ".TypedUserCall)",
+                    "2026-12-03: lite's native dispatch's routine call (a JAVA_ROUTINE's fqn and args)"),
+            // a query's declared parameters, lite's own fact about the user's query (as #multiplicity above, the
+            // orchestrator's ruling at J40), read by the edge's plan text alone since the planner's facet went (C07)
+            Map.entry("com.legend.planner.QueryParameters#of(com.legend.compiler.spec.typed.TypedLambda)",
+                    "2026-12-03: lite's own fact about the user's query, its declared parameters"),
+            Map.entry("com.legend.planner.QueryParameters$Declared#type()",
+                    "2026-12-03: lite's own fact about the user's query, a declared parameter's type"),
             Map.entry("com.legend.testdoor.ExecuteOptions#withStyle(com.legend.database.PlanStyle)",
                     "2026-11-30: the test door's options in a plan style, the test runner's API an audience reads"),
             Map.entry("com.legend.testplan.PlanningOptions#withStyle(com.legend.database.PlanStyle)",

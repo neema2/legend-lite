@@ -63,7 +63,12 @@ class HookRulingsAgreeTest {
             // serves lite unless --engine names a module a MountProvider answers -- no product class names it as
             // compatibility, so no map counts it; proven by HookRulingTest.RULED (2026-11-18)
             "com.legend.server.MountProvider", "K2 HOOK-RULED 2026-11-18 (the server's opt-in: an unknown --engine refused"
-                    + " by name; EngineMount, the edge's, the one provider)");
+                    + " by name; EngineMount, the edge's, the one provider)",
+            // the one neutral step after inlining (the one-edition program's L7, census C07a and C07b, the user's "Yes to
+            // the first two", 2026-12-03): no product class names it as compatibility -- it names no legend-engine, and
+            // the harness alone installs one (testplan.UpstreamPlans, counted) -- so no map counts it
+            "com.legend.planner.AfterInlining", "B2 HOOK-RULED 2026-11-17; C07 2026-12-03 (the step after inlining:"
+                    + " StepAfterInlining refuses where none is installed)");
 
     private static final String STANDS = "(stands in a product package)";
 

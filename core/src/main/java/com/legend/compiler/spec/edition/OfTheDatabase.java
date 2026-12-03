@@ -103,6 +103,6 @@ public final class OfTheDatabase {
         }
         // what the code wrote kept: the database's own answer, or Pure's, may itself be a function an edition writes in
         // place of the code's call (a written DateTime's text, dateTimeTextAsPure: census C11, 2026-12-03)
-        return new TypedNativeCall(fn.get(0), c.args(), c.info(), c.pos(), c.written());
+        return c.calling(fn.get(0));
     }
 }

@@ -49,14 +49,15 @@ class OpenClassMembersTest {
             // (B5, com.legend.lowering.ResultEnvelopes, a ruled hook: gone 2026-11-30 with the facet, part B's B8a --
             // legend-engine's result JSON is printed at the edge where a test reads it, edge.JsonWalk; a shrink)
             // B2
-            Map.entry("com.legend.planner.UpstreamPlans", Set.of(
-                    // planModel -> planRows (2026-11-17, J4/K3 by 0001a56387, D's train 4: the facet answers the
-                    // handle's rows; its signature names no com.legend.plan type)
-                    "public abstract java.util.Map<java.lang.String, java.util.List<java.util.List<java.lang.String>>> planRows(java.lang.String, com.legend.compiler.spec.typed.TypedNativeCall, java.lang.String, java.lang.String, java.util.List<java.lang.String>, com.legend.compiler.spec.SpecCompiler, com.legend.planner.PlanEnv)",
-                    // (activitySql: gone 2026-11-18, J40.PlanStyle -- the two-form ActivityTexts, the edge's form EnginePlans.activitySql)
-                    "public abstract java.lang.String ddlText(com.legend.compiler.spec.typed.TypedNativeCall, com.legend.planner.PlanEnv)",
-                    "public abstract java.lang.String generatedTestDataPlan(com.legend.compiler.spec.typed.TypedTestDataGen, com.legend.compiler.element.ModelContext)",
-                    "public abstract java.lang.String routineText(com.legend.builtin.NativeFn$JavaRoutine, com.legend.compiler.spec.NativeDispatch$RoutineCall, java.util.List<com.legend.compiler.spec.typed.TypedSpec>, com.legend.compiler.spec.SpecCompiler, com.legend.planner.PlanEnv)",
+            // (com.legend.planner.UpstreamPlans, B2's planRows, ddlText, generatedTestDataPlan and routineText: gone
+            // 2026-12-03 with the style's facet, the one-edition program's L7, census C07a and C07b, the user's "Yes to
+            // the first two" -- the plan texts are answered on the body after inlining through one neutral core step,
+            // planner.AfterInlining, which the harness installs, its answers the edge's EnginePlans.AFTER_INLINING; a
+            // shrink. What is left is the test runner's own hook, below)
+            // B2, moved to the test runner 2026-12-03 (C07): the harness's plan texts, which its door hands the test
+            // planner -- the step after inlining and the seeds' setup SQL in legend-engine's text
+            Map.entry("com.legend.testplan.UpstreamPlans", Set.of(
+                    "public abstract com.legend.planner.AfterInlining afterInlining()",
                     "public abstract java.util.List<java.lang.String> engineSeedSql(java.lang.String, com.legend.model.DatabaseDefinition, java.util.function.Function<java.lang.String, java.util.Optional<com.legend.model.DatabaseDefinition>>)",
                     "public abstract java.util.List<java.lang.String> engineSeedSqlFromRecords(java.util.List<java.util.List<java.lang.String>>, com.legend.model.DatabaseDefinition, java.util.function.Function<java.lang.String, java.util.Optional<com.legend.model.DatabaseDefinition>>)"
                     // (testDataTimestampText: gone 2026-12-03, C13 -- LitePrinting.TO_THE_SECOND, the core's)

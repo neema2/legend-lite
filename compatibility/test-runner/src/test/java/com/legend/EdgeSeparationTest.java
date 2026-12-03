@@ -149,8 +149,8 @@ class EdgeSeparationTest {
                     "B2 HOOK-RULED 2026-11-17; C07 moved 2026-12-03 (L7)"),
             Map.entry("com.legend.testplan.TestPlanner -> com.legend.testplan.UpstreamPlans",
                     "B2 HOOK-RULED 2026-11-17; C07 moved 2026-12-03 (L7)"),
-            Map.entry("com.legend.testplan.BodyDriver -> com.legend.testplan.UpstreamPlans",
-                    "B2 HOOK-RULED 2026-11-17; C07 moved 2026-12-03 (L7)"),
+            // (BodyDriver -> UpstreamPlans, B2 HOOK-RULED 2026-11-17: gone with C07, 2026-12-03 -- the body's driver asks
+            // the planner's step after inlining, never the harness's plan texts; a shrink)
             // (PlanStyleFacets -> UpstreamPlans, B2 HOOK-RULED 2026-11-17: gone with step 9's S3, 2026-11-30 -- the
             // facet list is the edge's, edge.PlanStyleFacets, and its edges to the kinds the edge's own; a shrink)
             // (Seeds -> planner.UpstreamPlans: gone 2026-12-03, census C07b -- a DDL text is handed to the step after

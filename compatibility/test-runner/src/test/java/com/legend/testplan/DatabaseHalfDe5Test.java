@@ -53,7 +53,10 @@ class DatabaseHalfDe5Test {
 
     /** The compatibility edge's options: the plan handle ({@code executionPlan}'s value, its nodes and text) is
      *  legend-engine's, so a body that reads one runs on the edge's style (D's hook fold, a4ac096b5, 2026-11-16). */
-    private static final ExecuteOptions EDGE = ExecuteOptions.NONE.withStyle(com.legend.edge.PureText.UPSTREAM);
+    private static final ExecuteOptions EDGE = ExecuteOptions.NONE.withStyle(com.legend.edge.PureText.UPSTREAM)
+            // the plan handle's rows are the harness's step after inlining (C07, 2026-12-03), installed with the edge's
+            // style as the harness's door installs it
+            .withUpstreamPlans(com.legend.compat.EnginePlanTexts.INSTANCE);
 
     /** The judges a body on the edge runs under: the host's alone (rule 4 of the compatibility program's rules of
      *  record; A4 of the compatibility program, stage A ratified by the user 2026-11-19: until A4 every judge, the
@@ -144,7 +147,8 @@ class DatabaseHalfDe5Test {
                 + " assertNotEmpty($p.rootExecutionNode.executionNodes);}";
         for (PlanningOptions.JudgeMode mode : PlanningOptions.JudgeMode.values()) {
             String got = run(UNMAPPED, body, mode);
-            assertTrue(got.startsWith("NotImplementedException") && got.contains("compatibility edge"),
+            // refused by name where no step after inlining is installed (C07, 2026-12-03; register S427)
+            assertTrue(got.startsWith("NotImplementedException") && got.contains("are not a user's to call"),
                     mode + ": " + got);
         }
     }

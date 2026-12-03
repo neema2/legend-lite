@@ -88,10 +88,10 @@ public final class PlanAllocations {
         // is refused by name BEFORE the walk's refusals are caught (J16/K4 of the edge audit, 2026-11-17, G7): that
         // refusal fails the body -- it is never "no rows"
         if (env.afterInlining() == null) {
-            throw AfterInlining.refusal();
+            throw StepAfterInlining.refusal();
         }
         try {
-            AfterInlining.handed(pnBound, letPrefix, specs, env);
+            StepAfterInlining.handed(pnBound, letPrefix, specs, env);
         } catch (NotImplementedException | com.legend.sql.DialectCapability
                 | com.legend.lowering.Lowerer.IsolationWall e) {
             // the plan model's NAMED refusals alone (C5-J item 4, 2026-11-15, G7: until then any IllegalStateException

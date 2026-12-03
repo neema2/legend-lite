@@ -179,7 +179,21 @@ class HookLambdasTest {
             Map.entry("com.legend.testplan.PlanningOptions#sqlTextArm()", "com.legend.testplan.EngineTestText"),
             // the environment's collector, handed on to the test planner's judges
             Map.entry("com.legend.testplan.EngineTextPlanning#collector(com.legend.testplan.BodyDriver$ExecEnv)",
-                    "com.legend.testplan.TextCollector"));
+                    "com.legend.testplan.TextCollector"),
+            // the plan texts the harness's door installs (the one-edition program's L7, 2026-12-03, census C07a and C07b,
+            // the user's "Yes to the first two": asked of the style until then, PlanStyle.facet): read from the run's
+            // options, and the step after inlining they hand out carried down to the planner's environment, where the
+            // planner hands it each statement (planner.StepAfterInlining.handed); and the seeds' setup SQL in legend-engine's
+            // text, read where a seed is spelled
+            Map.entry("com.legend.testplan.PlanningOptions#upstreamPlans()", "com.legend.testplan.UpstreamPlans"),
+            Map.entry("com.legend.testplan.SeedSqlForms#upstream(com.legend.testplan.BodyDriver$ExecEnv)",
+                    "com.legend.testplan.UpstreamPlans"),
+            Map.entry("com.legend.testplan.TestPlanner#afterInlining(com.legend.testplan.PlanningOptions)",
+                    "com.legend.planner.AfterInlining"),
+            Map.entry("com.legend.testplan.TestKinds#afterInlining()", "com.legend.planner.AfterInlining"),
+            Map.entry("com.legend.planner.ProgramKinds#afterInlining()", "com.legend.planner.AfterInlining"),
+            Map.entry("com.legend.planner.ProgramFrames#afterInlining()", "com.legend.planner.AfterInlining"),
+            Map.entry("com.legend.planner.PlanEnv#afterInlining()", "com.legend.planner.AfterInlining"));
 
     /** The facet hooks: the facet kinds, and the hook only the engine-text facet's answers hand out (the collector,
      *  HookRulingTest.RULED's; the database judge's batch, BatchTexts, was the second until A4 of the compatibility

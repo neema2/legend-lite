@@ -3,21 +3,18 @@
 
 package com.legend.planner;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.legend.Compiler;
 import com.legend.database.Databases;
-import com.legend.executionplan.ExecutionPlan;
 import com.legend.testbackend.StorelessRuntime;
 import com.legend.testbackend.TestBackends;
 import java.sql.Connection;
 import org.junit.jupiter.api.Test;
 
-/** ProductStatementsTest's case that compares a staged {@code toSQLString}'s plan constant with the text a test body
- *  answers at the edge's door (step 9, 2026-11-30: out of the core's tests, which run no test body). */
+/** ProductStatementsTest's case for {@code toSQLString}: refused at the query door, answered by a test body at the
+ *  edge's door (step 9, 2026-11-30: out of the core's tests, which run no test body). */
 class ProductStatementsEdgeTest {
 
     private static final String LEGACY = """
@@ -28,24 +25,28 @@ class ProductStatementsEdgeTest {
             """;
 
     @Test
-    void aStagedToSqlStringIsThePlansConstantAndTheTestRoadsText() throws Exception {
-        // D14: toSQLString's engine text is a plan-time value (staged), so a plan answers it as its own constant; the
-        // text is the test road's for the same statement. Legend-engine's text is the edge's (phase D's O3, S309,
-        // 2026-11-13): the edge's plan style answers it, the product's refuses it by name
+    void aToSqlStringIsRefusedAtTheQueryDoorAndAnsweredOnTheTestRoad() throws Exception {
+        // D14, as the one-edition program's C07 left it (2026-12-03, the user's "Yes to the first two"; register S427):
+        // toSQLString's text is no door's -- the query door refuses it by name in every style -- and the tests'
+        // harness answers its own tests' calls after inlining (planner.AfterInlining, the step its door installs).
+        // Until then the edge's plan style answered it at the query door as a plan constant (phase D's O3, S309)
         String query = "|meta::relational::functions::sqlstring::toSQLString(|#>{test::DB.T}#->select(~[id, name]),"
                 + " test::M, meta::relational::runtime::DatabaseType.H2, [])";
         String model = StorelessRuntime.with(LEGACY, Databases.PLATFORM);
         com.legend.TypedQuery typed = Compiler.query(Compiler.compileModel(model), query);
-        com.legend.error.NotImplementedException refused = assertThrows(
-                com.legend.error.NotImplementedException.class, () -> typed.executionPlan(StorelessRuntime.RUNTIME));
-        assertTrue(refused.getMessage().contains("compatibility edge"), refused.getMessage());
-        ExecutionPlan plan = typed.inEdition(com.legend.testing.Lean.editionOf(com.legend.edge.PureText.UPSTREAM))
-                .executionPlan(StorelessRuntime.RUNTIME, java.util.Set.of(), com.legend.edge.PureText.UPSTREAM);
-        ExecutionPlan.Constant c = assertInstanceOf(ExecutionPlan.Constant.class, plan.root());
-        try (Connection conn = TestBackends.platform().open()) {
-            assertEquals(String.valueOf(com.legend.testing.EdgeProgram.last(model, query, StorelessRuntime.RUNTIME, conn, com.legend.testing.EdgeProgram.upstream()).one()), c.cells().get(0).get(0));
+        for (com.legend.database.PlanStyle style : java.util.List.of(com.legend.database.PlanStyle.PRODUCT,
+                com.legend.edge.PureText.UPSTREAM)) {
+            com.legend.error.NotImplementedException refused = assertThrows(
+                    com.legend.error.NotImplementedException.class,
+                    () -> typed.inEdition(com.legend.testing.Lean.editionOf(style))
+                            .executionPlan(StorelessRuntime.RUNTIME, java.util.Set.of(), style));
+            assertTrue(refused.getMessage().contains("are not a user's to call"), refused.getMessage());
         }
-        // lite's own text since A2 (2026-11-19, CP-4)
-        assertTrue(c.cells().get(0).get(0).startsWith("SELECT "), c.cells().toString());
+        try (Connection conn = TestBackends.platform().open()) {
+            String text = String.valueOf(com.legend.testing.EdgeProgram.last(model, query, StorelessRuntime.RUNTIME,
+                    conn, com.legend.testing.EdgeProgram.upstream()).one());
+            // lite's own text since A2 (2026-11-19, CP-4)
+            assertTrue(text.startsWith("SELECT "), text);
+        }
     }
 }

@@ -29,13 +29,15 @@ class SystemEditionReadsLedgerTest extends EditionReadsLedgerTest {
             // the test door and the test planner (the test runner's)
             Map.entry("testdoor.ExecuteOptions -> database.PlanStyle.PRODUCT", 1),
             Map.entry("testplan.BodyDriver -> database.PlanStyle.dialect", 1),
-            Map.entry("testplan.BodyDriver -> database.PlanStyle.facet", 2),
-            Map.entry("testplan.BodyDriver -> planner.UpstreamPlans.generatedTestDataPlan", 1),
-            Map.entry("testplan.SeedSqlForms -> database.PlanStyle.facet", 2),
-            Map.entry("testplan.SeedSqlForms -> planner.UpstreamPlans.engineSeedSql", 1),
-            Map.entry("testplan.SeedSqlForms -> planner.UpstreamPlans.engineSeedSqlFromRecords", 1),
-            Map.entry("testplan.Seeds -> database.PlanStyle.facet", 1),
-            Map.entry("testplan.Seeds -> planner.UpstreamPlans.ddlText", 1),
+            // (testplan.BodyDriver -> database.PlanStyle.facet, 2, and -> planner.UpstreamPlans.generatedTestDataPlan, 1;
+            // testplan.SeedSqlForms -> database.PlanStyle.facet, 2; testplan.Seeds -> database.PlanStyle.facet and
+            // -> planner.UpstreamPlans.ddlText, 1 each: gone 2026-12-03, the one-edition program's L7, census C07a and C07b, the user's "Yes to the first two" -- the harness's plan
+            // texts are its door's input, read from the run's options, below; 7 call sites to 3)
+            // the harness's plan texts, its door's input (C07, 2026-12-03): the step after inlining the test planner
+            // installs, and the seeds' setup SQL in legend-engine's text (re-keyed from planner.UpstreamPlans)
+            Map.entry("testplan.SeedSqlForms -> testplan.UpstreamPlans.engineSeedSql", 1),
+            Map.entry("testplan.SeedSqlForms -> testplan.UpstreamPlans.engineSeedSqlFromRecords", 1),
+            Map.entry("testplan.TestPlanner -> testplan.UpstreamPlans.afterInlining", 1),
             Map.entry("testplan.TestDoor -> database.PlanStyle.PRODUCT", 1),
             // (testplan.TestPlanner -> database.PlanStyle.PRODUCT, 1: the judge's link to the audience, census C26,
             // deleted 2026-12-02 by L8 -- rule 4 held where the judge is chosen, the doors' one definition)
@@ -44,9 +46,8 @@ class SystemEditionReadsLedgerTest extends EditionReadsLedgerTest {
             // generator's printing asked of the style, deleted 2026-12-03 by C13 of the one-edition program -- a fact of
             // the generator's code's edition, its node's)
             // compatibility: the harness's styles and the test bodies' door
-            // 2 -> 1 (2026-12-03, L4 of the one-edition plan of record, census C08, a shrink under its item 22 (3)): the
-            // style's facet(kind, refusal) gone with legend-pure's texts' refusal at lowering, the harness's delegation with it
-            Map.entry("compat.HarnessText -> database.PlanStyle.facet", 1),
+            // (compat.HarnessText -> database.PlanStyle.facet: 2 -> 1 (2026-12-03, L4, census C08), then 1 -> 0
+            // (2026-12-03, the one-edition program's L7, census C07a and C07b, the user's "Yes to the first two"): the style's facet deleted, the harness's delegation with it)
             // (compat.HarnessText -> database.PlanStyle.graphKeyDate and graphKeyString, 1 each: the style's graph keys deleted 2026-12-03, the one-edition program's L7, census C06, the user's rulings of that day: a key with arguments is the property call as Pure writes it on every door, and legend-engine's presenter re-spells it, edge.Presenter#engineKeys; a down move)
             // + (2026-12-03, the one-edition program's L7, census C12d, the user's "Connection - okay": an object
             // reference's connection is the door's connection data, which the harness's style passes on from the edge's;
@@ -135,6 +136,10 @@ class SystemEditionReadsLedgerTest extends EditionReadsLedgerTest {
             // (compat.HarnessText -> database.PlanStyle.answers, testplan.EngineTextGates -> database.PlanStyle.answers and
             // -> database.PlanStyle.facet, 1 each: deleted with PlanStyle.answers, the same step)
             Map.entry("compat.HarnessDoor -> compat.EdgeEngineTestText.INSTANCE", 1),
+            // the harness's plan texts, installed by the doors (C07, 2026-12-03): the door definition's and legend-engine's
+            // project door's
+            Map.entry("compat.HarnessDoor -> compat.EnginePlanTexts.INSTANCE", 1),
+            Map.entry("compat.EngineProjectAudience -> compat.EnginePlanTexts.INSTANCE", 1),
             // legend-engine's door for a test body built on the product's (L8, 2026-12-02, C30 option A, the user's word):
             // its body style and its body reader, defined once in compat.EngineProjectAudience
             Map.entry("compat.HarnessDoor -> compat.EngineProjectAudience.BODY_STYLE", 1),

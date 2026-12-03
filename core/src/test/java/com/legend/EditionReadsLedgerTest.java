@@ -164,7 +164,8 @@ class EditionReadsLedgerTest {
             // (edge.PureText -> database.PlanStyle.answers, 1: deleted 2026-12-02, the one-edition program's L8, census C09 --
             // the SQL-text arm installed in a run's options by the door definition, never asked of a style)
             Map.entry("edge.PureText -> database.PlanStyle.dialect", 2),
-            Map.entry("edge.PureText -> database.PlanStyle.facet", 2),
+            // (edge.PureText -> database.PlanStyle.facet, 2: the style's facet deleted (2026-12-03, the one-edition program's L7, census C07a and C07b, the user's "Yes to the first two": the plan texts are
+            // answered after inlining by the step the harness's door installs, planner.AfterInlining); a down move)
             // (edge.PureText -> database.PlanStyle.graphKeyDate and graphKeyString, 2 each: the style's graph keys deleted 2026-12-03, the one-edition program's L7, census C06, the user's rulings of that day: a key with arguments is the property call as Pure writes it on every door, and legend-engine's presenter re-spells it, edge.Presenter#engineKeys; a down move)
             Map.entry("edge.PureText -> database.PlanStyle.twoForm", 2),
             // (edge.PureText -> edge.EdgeDateTimeTexts.INSTANCE, 1: the class deleted (2026-12-03, the one-edition program's L7, census C10 and C11, the user's "Okay let's do it": a list's text is Pure's [a, b] in every edition, and a written DateTime's legend-pure's where legend-pure's and legend-engine's editions write dateTimeTextAsPure and formatAsPure -- the two-form kinds ListTexts and DateTimeTexts deleted with their forms and the lowering's Styled; a down move))
@@ -180,9 +181,12 @@ class EditionReadsLedgerTest {
             // TestDataPlanner.Printing itself left the style's kinds the same day, C13 (ii), the user's "Test data -
             // okay": the routes lay out the tables and rows the generator's plan states, so LitePrinting is no carrier)
             // the planner
-            Map.entry("planner.BodyPlanner -> database.PlanStyle.facet", 2),
             // (planner.BodyPlanner -> database.PlanStyle.graphKeyDate and graphKeyString, 1 each: the style's graph keys deleted 2026-12-03, the one-edition program's L7, census C06, the user's rulings of that day: a key with arguments is the property call as Pure writes it on every door, and legend-engine's presenter re-spells it, edge.Presenter#engineKeys; a down move)
-            Map.entry("planner.BodyPlanner -> planner.UpstreamPlans.ddlText", 2),
+            // (planner.BodyPlanner -> database.PlanStyle.facet and -> planner.UpstreamPlans.ddlText, 2 each;
+            // planner.PlanAllocations -> database.PlanStyle.facet and -> planner.UpstreamPlans.planRows, 1 each; and
+            // planner.PlanTextRoutines -> database.PlanStyle.facet and -> planner.UpstreamPlans.routineText, 1 each: gone
+            // 2026-12-03, the one-edition program's L7, census C07a and C07b, the user's "Yes to the first two" -- the planner hands each statement to the step a program installed, in one
+            // place, below; 10 call sites to 1)
             // (planner.BodyPlanner -> platform.Feature.CORRECT_SQL_SUBSTRING_INDEXING, 1: the resolver hands the settle the flags whole (2026-12-03, the one-edition program's L4, census C16c and C25: the flags settled by the planner, OfTheDatabase; a down move))
             // the one place the program's flags are read refuses one nothing consumes, by name (2026-12-03, the one-edition
             // program's L4, census C16c and C25, under item 22 (3) of the plan of record: a flag is a fact of the program,
@@ -195,14 +199,12 @@ class EditionReadsLedgerTest {
             // (planner.Placement -> planner.Edition.programsRunInTheStore, 1: gone 2026-12-03, L5, census C16b -- every
             // program placed by its shape; legend-engine's PCT door writes the store query, ->from(runtime))
             Map.entry("planner.PlanAllocations -> database.PlanStyle.dialect", 1),
-            Map.entry("planner.PlanAllocations -> database.PlanStyle.facet", 1),
             // (planner.PlanAllocations -> database.PlanStyle.twoForm: 2 -> 1 (2026-12-03, C14: ActivityTexts deleted), gone
             // 2026-12-03, L7, census C15: RoutedQueries deleted, the routed set a product fact)
             // (planner.PlanAllocations -> planner.ActivityTexts.activitySql: gone 2026-12-03, L7, census C14 -- every
             // door's activity reports lite's own SQL)
             // (planner.PlanAllocations -> planner.RoutedQueries.routingActivity: gone 2026-12-03, L7, census C15 -- the
             // set an aggregation-aware query was routed to is a product fact, legend-engine's door prints its text)
-            Map.entry("planner.PlanAllocations -> planner.UpstreamPlans.planRows", 1),
             Map.entry("planner.PlanEnv -> database.PlanStyle.dialect", 1),
             Map.entry("planner.PlanEnv -> database.PlanStyle.twoForm", 1),   // 3 -> 1 (2026-12-03, the one-edition program's L7, census C10 and C11, the user's "Okay let's do it": a list's text is Pure's [a, b] in every edition, and a written DateTime's legend-pure's where legend-pure's and legend-engine's editions write dateTimeTextAsPure and formatAsPure -- the two-form kinds ListTexts and DateTimeTexts deleted with their forms and the lowering's Styled; a down move); 4 -> 3 (2026-12-03, the one-edition program's L7, census C12d, the user's "Connection - okay": the two-form kind lowering.LoweringForms deleted with its last form; an object reference's connection is the door's connection data, PlanStyle#objectReferenceConnection, L6's kind)
             Map.entry("planner.PlanEnv -> database.PlanStyle.objectReferenceConnection", 1),   // + (2026-12-03, the one-edition program's L7, census C12d, the user's "Connection - okay": the two-form kind lowering.LoweringForms deleted with its last form; an object reference's connection is the door's connection data, PlanStyle#objectReferenceConnection, L6's kind)
@@ -216,8 +218,8 @@ class EditionReadsLedgerTest {
             Map.entry("planner.PlanEnv -> planner.LiteEdition.INSTANCE", 1),
             Map.entry("planner.PlanMaker -> database.PlanStyle.PRODUCT", 3),
             Map.entry("planner.PlanMaker -> database.PlanStyle.dialect", 1),
-            Map.entry("planner.PlanTextRoutines -> database.PlanStyle.facet", 1),
-            Map.entry("planner.PlanTextRoutines -> planner.UpstreamPlans.routineText", 1),
+            // the one place the planner hands a statement to the step after inlining a program installed (C07)
+            Map.entry("planner.StepAfterInlining -> planner.AfterInlining.statement", 1),
             Map.entry("planner.ProductStatements -> database.PlanStyle.PRODUCT", 1),
             // (planner.ProductStatements -> planner.Edition.writtenFlagsRead, 2: deleted, every door reads the written flags (2026-12-03, the one-edition program's L4, census C16c and C25: the flags settled by the planner, OfTheDatabase; a down move))
             Map.entry("planner.SystemCatalog -> database.PlanStyle.dialect", 1),

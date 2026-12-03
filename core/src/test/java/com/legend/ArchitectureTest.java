@@ -1157,7 +1157,9 @@ final class ArchitectureTest {
             "planner.PlanEnv#ctx()",
             "com.legend.edge.EngineAllocations com.legend.edge.EnginePlans com.legend.edge.PlanEnvelope",
             "planner.PlanEnv#features()", "com.legend.edge.EnginePlans",
-            "planner.PlanEnv#generatorPlanText()", "com.legend.edge.EnginePlans",
+            // (planner.PlanEnv#generatorPlanText() left 2026-12-03 with the style's plan-text facet, census C07: the edge's
+            // step after inlining answers a generator's plan text itself; it registers a plan handle's rows instead)
+            "planner.PlanEnv#planRows()", "com.legend.edge.EnginePlans",
             "planner.PlanEnv#options()", "com.legend.edge.EnginePlans",
             "planner.PlanEnv#queryLets()", "com.legend.edge.EnginePlans",
             "planner.PlanEnv#runtimeFqn()", "com.legend.edge.EnginePlans",
@@ -1826,7 +1828,11 @@ final class ArchitectureTest {
         return classes().that().areAssignableTo(kind).and().areNotInterfaces()
                 // compatibility's package as the edge's (step 9's S11, 2026-11-30: the tests' harness and legend-engine's test runner were in the edge's package until then; a rename)
                 .should().resideInAnyPackage("com.legend.edge..", "com.legend.compat..")
-                .as("a plan style's facet " + kind.getSimpleName() + " is implemented by the compatibility edge alone");
+                .as("a plan style's facet " + kind.getSimpleName() + " is implemented by the compatibility edge alone")
+                // the rule is that no implementer stands outside the edge, not that one exists: the step after inlining
+                // (planner.AfterInlining, census C07, 2026-12-03) is the edge's method reference, no class (the planted
+                // implementers prove each rule bites)
+                .allowEmptyShould(true);
     }
 
     /** The facet rule fails on an implementer outside the edge ({@code planner.PlantedDialect.Facet}, a test class

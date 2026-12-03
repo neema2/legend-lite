@@ -219,7 +219,7 @@ public final class BodyPlanner {
     public static List<TypedSpec> stagedSide(List<TypedSpec> body,
             SpecCompiler specs, PlanEnv env) {
         final List<TypedSpec> stageEnv = body;
-        body.replaceAll(b -> AfterInlining.handed(b, stageEnv, specs, env));
+        body.replaceAll(b -> StepAfterInlining.handed(b, stageEnv, specs, env));
         return resolvedToExecute(resolver(specs, env, ProductStatements.sideStamp(body)), body, env);
     }
 
@@ -316,8 +316,8 @@ public final class BodyPlanner {
         // (a toDDL string generator's text, evaluated here from the plan style's facet, Prepared.DdlText: gone
         // 2026-12-03, census C07b -- a DDL text is a function whose value the core does not compute, answered by the step
         // after inlining its program installed, or refused by name, AfterInlining; one the step left is refused here)
-        if (root instanceof TypedNativeCall ds && AfterInlining.noValueOfTheCores(ds, false)) {
-            throw AfterInlining.refusal();
+        if (root instanceof TypedNativeCall ds && StepAfterInlining.noValueOfTheCores(ds, false)) {
+            throw StepAfterInlining.refusal();
         }
         com.legend.compiler.element.type.@Nullable Type handle = handleType(root, env.ctx());
         if (handle != null) {

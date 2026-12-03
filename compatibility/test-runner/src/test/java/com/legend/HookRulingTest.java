@@ -83,7 +83,7 @@ class HookRulingTest {
             // record item 35): the facet deleted, the plan texts answered after inlining through the core's one neutral
             // step, planner.AfterInlining, which the tests' harness alone installs through its door's input,
             // testplan.UpstreamPlans. The product hands neither out: its options carry no step, and a call of one of
-            // those functions where none is installed is refused by name (AfterInlining.refusal, EdgeSpellingHookTest;
+            // those functions where none is installed is refused by name (StepAfterInlining.refusal, EdgeSpellingHookTest;
             // onlyTheHarnessesDoorInstallsThePlanTexts below) -- so no product call is listed
             Map.entry(com.legend.planner.AfterInlining.class, List.of()),
             Map.entry(com.legend.testplan.UpstreamPlans.class, List.of()),
@@ -135,8 +135,10 @@ class HookRulingTest {
             for (com.legend.compat.HarnessDoor door : harness.doors()) {
                 com.legend.testplan.UpstreamPlans plans = door.dressed(com.legend.testdoor.ExecuteOptions.NONE, harness)
                         .planning().upstreamPlans();
-                assertEquals(door != com.legend.compat.HarnessDoor.LITE ? com.legend.compat.EnginePlanTexts.INSTANCE
-                        : null, plans,
+                // a compatibility door is the one whose run hears the edge's appeals (its record, asked: never which
+                // door it is, L8.3)
+                boolean compatibility = door.run(null) != com.legend.testexec.NoEdgeRun.NONE;
+                assertEquals(compatibility ? com.legend.compat.EnginePlanTexts.INSTANCE : null, plans,
                         harness + " at " + door.value() + "'s door");
             }
         }
@@ -321,7 +323,11 @@ class HookRulingTest {
             // C12d -- an object reference's connection is the door's connection data; a shrink)
             // (com.legend.testdatagen.TestDataPlanner$NoRowIdentifiers: no hook's argument since 2026-12-03, the
             // one-edition program's L7, census C13 (i) -- Printing is no style's two-form kind; a shrink)
-            "com.legend.testplan.HostSides$Check", "com.legend.testplan.TextAsk"));
+            "com.legend.testplan.HostSides$Check", "com.legend.testplan.TextAsk",
+            // (2026-12-03, the one-edition program's L7, census C07a and C07b: the harness's plan texts,
+            // testplan.UpstreamPlans, hand out the step after inlining, itself a ruled hook, planner.AfterInlining; the
+            // facet's PlanEnv and Edition arguments stay with the step's own)
+            "com.legend.planner.AfterInlining"));
 
     /** A ruled hook's static FORWARDERS (the orchestrator's facade rule, 2026-11-17): each forwards one call to a
      *  helper the product itself uses, and the set is pinned exactly -- shrink-only, a new one is seen. Every other
