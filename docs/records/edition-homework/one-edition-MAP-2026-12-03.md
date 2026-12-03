@@ -168,7 +168,7 @@ All on one scratch branch, measured in one round, then an independent audit of t
 - The cost, from the guards: the test runner reaches 12 more of the core's members (the contract count goes from 1,360
   to 1,372), and the stage mints typed nodes outside the compiler (a pinned rule). Most of the new reaches are the
   staging walk and the plan-text catalog. The build should give the test runner one core entry for this instead.
-- Verdicts: being measured (corpus and PCT, base against spike).
+- Verdicts: no corpus test's verdict or failure message moves (below, "The measurements").
 
 **Spike 2, the H2 setup SQL translated outside the core:**
 - Built. Setup SQL comes from three places, and the test runner now translates the two that need it before the core
@@ -184,12 +184,78 @@ All on one scratch branch, measured in one round, then an independent audit of t
   should add one narrow core method for replacing the setup statements instead.
 - Like spike 1, it reads a statement through the test's helpers (`testplan.ThroughHelpers`) and leaves an assert's
   sides to where the judge plans them, so a setup text a helper writes is met, and none is translated twice.
-- Verdicts: being measured with spike 1.
+- Verdicts: measured with spike 1 (below).
 
 **Spike 3, the small format moves** (read only, no code): the results are in the rows above. Two recommendations
 changed: the graph keys go to the edition, not the presenter, and the object reference's connection goes to
 connection data. The SQL writer choice is already connection data. The writer hooks need four more facts on the
 result. The routing activity's deletion is six files.
+
+### The measurements (2026-12-03, a worker session, base `1560db354` against the spike `d4b95f1b0`)
+
+- **Corpus on DuckDB:** 2,278 pass, 278 fail, 7 skipped on both commits; the fail, skipped and unordered rosters
+  identical, and every failure message the same. The lane is red on both, by the same three tests against its
+  committed roster (two now pass, one now fails): a drift already on the base, not the spike's.
+- **Corpus on H2:** 2,148 pass, 414 fail, 7 skipped on both, green, every failure message the same.
+- **Corpus on Postgres:** the full run runs out of memory on both commits (the nine `debugPrint` tests); a subset of
+  2,380 tests (every test with an assert verdict on DuckDB but those nine) gives 484 pass, 1,889 fail, 7 skipped on both,
+  with no verdict or message moved.
+- **PCT** (channels A and B on DuckDB and H2): green on the two earlier spike commits; asked again of `d4b95f1b0`.
+- The earlier spike commits moved 55, then 27 and 28, corpus tests to failing; `d4b95f1b0`'s fixes removed all of them.
+
+### The independent audit (2026-12-03, of this map and both spikes; read only)
+
+What it found, most severe first. The two marked "Confirmed" were checked against the code by this session; the
+others are the audit's, each checked when its piece is built:
+
+1. **Spike 1 stages the body as written, before the core inlines it.** The core answered each plan-text call after
+   inlining (`ProductStatements`, `BodyPlanner.stagedSide` on the base). So the stage enters a lambda before a `map`
+   over a written list is unrolled: a `toSQLString(..., $db, ...)` inside `[H2, Composite]->map(db| ...)`
+   (`testToSQLString.pure`'s `testToSQLStringWithLength`; `testSqlFunctionsInMapping.pure`'s
+   `testAdjustDateTranslationInMappingAndQuery` and its three copies) reaches `EnginePlans.toSqlString` with `$db`
+   unbound, which then takes H2 (`EnginePlans.java:86`, a default already on the base, against invariant 4). No corpus
+   verdict moves (those bodies fail earlier for other reasons), so the defect is latent, not measured. Confirmed.
+2. **The stage's planning environment is not the planner's:** it is built afresh (`PlanTextStage.staged`), without the
+   body's lets, its feature flags or the inlined lets before it, and a handle registered for the body wins over one a
+   side would compute.
+3. **Any call of the test's own that answers a Boolean counts as an assert** (`PlanTextStage.judged`), where the base
+   used the assert-shaped rule (`BodyDriver.helperAssertRoot`). `testDataGeneration.pure`'s `loadAndTestExecution`
+   (a Boolean helper that runs `executionPlan` and `executeInDb`, called 33 times) is left to the side stage. Confirmed.
+4. **A statement that holds a plan-text call both directly and through a helper** is staged as written, so the helper's
+   call is left to the core, which now refuses it.
+5. **Spike 2 misses setup SQL the core builds at planning:** the runtime handed to `execute(...)` in a body
+   (`ExecuteChainAssembly`, its `testDataSetupSqls` to `LoadPlanner.statementSeeds`), and in principle `from()`'s
+   element runtime's declared steps. On the base both went through `SqlDialect.raw`'s H2 translation. No corpus test
+   exercises either. (So "a model connection's declared test data never needed translation" holds for model
+   connections alone.)
+6. **Wrong home, missing from this map:** legend-engine's plan machinery stays in the core and the spike widened it for
+   the harness (`edge.EnginePlans`, its `TEXTS` and `engineSeedSql` made public, `SqlTextInputs`, `EngineSeedText`), as
+   do the plan-handle rows the resolver reads (`plan.PlanRows`) and the body environment's slot for them.
+7. **The deferred failures:** a failure in `handles()` is raised at once, outside the try, and a deferred failure is
+   matched back by its message's text, not by its statement.
+8. **Graph keys (C06):** how a key is written is format, the door's by section 1's rule, not the edition's.
+9. **The routing activity (C15):** 12 more corpus tests read the activity list (4 in `rewrite/objectGroupBy.pure`, 8 in
+   `rewrite/NOP/nonAggregationAware.pure`), each asserting that no `AggregationAwareActivity` is present. They would
+   keep passing after the deletion and test nothing.
+10. **Smaller:** `NoPlanTexts` names legend-engine at lite's own door; the side stage answers a table's DDL in more
+    places than the base; `readByJudgesOnly` reads top-level statements alone; `SetupTextStage` rebuilds the 16-part
+    execution context by hand; PCT channel A and legend-pure's door no longer answer plan-text natives (intended; to be
+    stated).
+11. **Not in the census:** legend-engine's DDL type spellings (`setup.Ddl.dataTypeToSqlText`,
+    `sql.dialect.DdlSpelling.engineText`) sit in the core with no main caller, only a test.
+12. **The contract:** the 12 new reaches are avoidable with two core entries (findings 1, 2 and 4 with them).
+
+**What changes, as recommended to the user the same day:**
+- **Spike 1, staged after inlining:** the core offers one generic step, a body as the planner reads it after inlining
+  and unrolling, in the planner's own environment; the test runner answers the plan-text calls on that and hands the
+  body back. Nothing in it is legend-engine's, so section 1's rule holds, and `ThroughHelpers`' copy of the helper
+  reading goes. `EnginePlans.toSqlString`'s H2 default is replaced by a refusal.
+- **Spike 2:** the setup stage is handed the statements the core builds from an `execute(...)` runtime too, or the
+  core refuses an H2 statement there by name.
+- **Pieces added to the map:** `EnginePlans` and its helpers, the plan-handle rows and their slot, to compatibility
+  (the rows the harness's data, handed in through one entry); legend-engine's DDL type spellings deleted.
+- **C06 back to the door:** the key's parts carried as data to the edge's printer.
+- **C15's register row** names all 17 tests.
 
 ## 6. Then build, in this order
 
@@ -207,9 +273,12 @@ result. The routing activity's deletion is six files.
 - **One result as a bare object** at legend-engine's door only (C12): recommended.
 - **The writer hooks** (C35): the run's id a product feature, and no writer ever sees the plan. Recommended.
 - **The generator's layout** at the route's presenter (C13, its second half): recommended.
-- **The routing activity** deleted with a register row (C15; 5 corpus tests a lane): recommended.
-- **Graph keys** in legend-engine's edition (C06): recommended. Changed by spike 3 from "at the door's presenter",
-  which cannot work (above).
+- **The routing activity** deleted with a register row (C15; 5 corpus tests a lane fail, and 12 more keep passing but
+  test nothing; the row names all 17): recommended.
+- **Graph keys** (C06): spike 3 moved this to legend-engine's edition, because the key is built at planning; the audit
+  moved it back to the door, where a format belongs, with the key's parts carried as data to the edge's printer.
+  Recommended.
+- **Spike 1's staging after inlining**, through one generic core step (the audit's finding 1): recommended.
 - **An object reference's connection** as connection data (C12d), and the base64 alphabet: legend-engine's URL-safe
   alphabet at its door, a difference to post (spike 3).
 
