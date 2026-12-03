@@ -339,3 +339,56 @@ bind `$db`.
 **For the real build** (its list): decide first whether the host judge's fold may see the step's answers (that decides
 three roads or two); memoize a handle's rows by scope without reading planner state, or accept recomputing; delete
 `NativeDispatch.stage` and `Routine`. Not run by the spike: PCT, the database lanes, Postgres.
+
+## Spike A, the H2 setup SQL at the step after inlining, then `PlanStyle` deleted: PASS as reported, both parts (branch `claude/spike-a-setup-sql-f4703r`; A1 `b677cacd`, A2 `b915ee98`; its own report `spike-a-report.md` on that branch); its independent audit pending
+
+**A1, the question.** Can legend-engine's H2 setup SQL be translated by the harness at the step after inlining, so
+that `SqlDialect.raw` and the harness's two SQL writers are deleted, with no corpus verdict or message moved?
+
+**The answer, as its session reported it.** Yes. `SqlDialect.raw`, `AnsiSqlRenderer.raw` and `HarnessText`'s `DuckDb`
+and `Postgres` are deleted; the core runs every raw statement as written. The harness's step
+(`compat.H2SetupText`: the plan texts' step, then a walk) translates text written for H2 when the statement's database
+is DuckDB or Postgres, in three places: an `executeInDb` text (folded as the effect planner folds it, translated a
+statement at a time); a raw SQL relation's text (a third caller of `raw` the brief did not list:
+`AnsiSqlRenderer`'s arm for `SqlSource.RawSql`); and an execution context's setup SQL, through ONE new core entry
+(`ExecutionContext.withSqlSetups`). Installed for the corpus's harness alone.
+- *Its weak point, named by itself:* the ledger's authored text is found through a table the harness keeps from the
+  translated text back to the authored one -- static, mutable, keyed by text. Measured: 2 collisions on DuckDB, both
+  differing in white space alone. The build needs a carrier that holds both texts.
+- *Not covered* (the earlier audit's finding 5): the runtime handed to `execute(...)` is assembled AFTER the step
+  (`ExecuteChainAssembly.chain`), so the step never sees its setup SQL. No corpus test reaches it.
+
+**A2, the question.** With the harness needing no SQL writer of its own, can `database.PlanStyle` and
+`planner.Edition` be deleted?
+
+**The answer, as reported.** Yes. `planner.Edition` (with `LiteEdition`, `PureEdition`, `EngineEdition`,
+`PlanEnv.edition`, `refuseAnothersEdition` and the style's `twoForm`) is deleted. `PlanStyle` is a final record of
+connection data that nothing implements: H2's settings and the object reference's connection. The edge's three styles
+are one value.
+
+**The measurement, as reported.** Corpus on DuckDB, base / A1 / A2: 2,277 pass, 279 fail, 7 skipped each; the three
+rosters and all 279 failure messages identical to the baseline. On H2: 2,148 / 414 / 7 on all three, identical. No
+test moved. By the first guard's measure:
+
+| | Hooks | Call sites | "What am I" |
+|---|---|---|---|
+| The base | 33 | 297 | 21 |
+| A1 | 31 | 177 | 9 |
+| A2 | 29 | 159 | 8 |
+
+**What it leaves red.** Compatibility's own tests (not the criterion): 4 after A1 (a pin whose subject is deleted; two
+tests that plan in the harness's style without the new step), 128 after A2 -- nearly all a test helper that read an
+edition off the style and must now be handed it; 77 of them one parity test's class-level check; the door-parity
+canary no longer compiles. Guards: 24 after A1 and 18 more after A2, most rows naming what was deleted; the core
+contract count 1,366 -> 1,372 and its test-only doors 240 -> 242; two new edge-only members; a new literal-join site.
+Real problems in the spike's own code: the reverse table (static mutable state), a log line, and a translation table
+that names databases.
+
+**For the real build** (its list): a typed carrier (the text sent and the text authored) on `executeInDb`'s text and
+the setup SQL, in place of the reverse table; the session's database handed to the step as data; the `execute(...)`
+ordering fixed; `PlanStyle` renamed for what it is and its H2 choice moved into `Databases`. Not run by the spike:
+PCT, Postgres, the focused round.
+
+**The working session's reading, before the audit.** A2's corpus result proves legend-engine's edition alone. Whether
+legend-pure's door still types its code in legend-pure's edition, now that the three styles are one value and the
+planner's check is gone, is the first thing the audit is asked, and PCT at legend-pure's door is the lane that shows it.
