@@ -119,6 +119,13 @@ class EdgeOnlyDataTest {
                     "DEAD (2026-11-18): read by no one, no host or codec either; deleted in train 17 by sql's owner"),
             Map.entry("variant com.legend.sql.SqlDml$InsertFromTable: by none",
                     "DEAD (2026-11-18): made by no one; deleted in train 17 by sql's owner"),
+            // what an edition swapped (2026-12-03): provenance the reference lane reads, which no main class may read
+            // (ArchitectureTest.nothingDecidesByWhatAnEditionSwapped) -- the user: "Yes add the original when we swap
+            // function but make sure nothing uses it for any real decision"
+            Map.entry("component com.legend.compiler.spec.typed.TypedNativeCall$Written#args: by none",
+                    "RULED (2026-12-03): read by the reference lane alone, never by a product decision (the user)"),
+            Map.entry("component com.legend.compiler.spec.typed.TypedNativeCall$Written#callee: by none",
+                    "RULED (2026-12-03): read by the reference lane alone, never by a product decision (the user)"),
             // the user's pending proposal A
             Map.entry("component com.legend.executionplan.ExecutionPlan$Sql#tree: by none",
                     "RULED_PENDING (2026-11-18): the user's proposal A -- drop the unread MIR tree from run plans (G11)"),
