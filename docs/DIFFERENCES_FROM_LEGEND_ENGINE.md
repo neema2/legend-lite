@@ -812,3 +812,11 @@ legend-engine writes no check for these, so the database answers. Lite raises Pu
 - **What to do:** read a value's answer by its rows, never by its column's label. A client that parses the relational
   frame for a written String or Boolean under `->from` reads a bare value from lite.
 
+### 35. The SQL an execute's activity reports (the one-edition program's C14, 2026-12-03; ruled by the user, register S461)
+- **You read** the SQL in an execute's activity (`RelationalActivity.sql`, a test's `$result->sqlRemoveFormatting()`).
+- **legend-engine** reports the SQL it generated, in its own spelling (H2's quoted aliases, `as "tradeDateEventType"`).
+- **Lite** reports the SQL it ran, for the database it ran on, at every door: on DuckDB the alias is bare,
+  `AS tradeDateEventType`. A test that edits the reported text looking for legend-engine's spelling (a `replace` of
+  `'"tradeDateEventType"'`) finds nothing: `testQualifierFunctionConsistencyWithDataTypeProperty` fails on DuckDB.
+- **What to do:** never compare or edit the activity's SQL text; compare the rows. The activity says what ran.
+

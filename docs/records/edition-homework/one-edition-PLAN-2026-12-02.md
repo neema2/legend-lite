@@ -467,7 +467,12 @@ Every landing step reports these numbers first, before and after. The guard that
      pass (`testSubAggregationMultiLevelJoinString`, `testBase64H2`) and one pass -> fail,
      `testQualifierFunctionConsistencyWithDataTypeProperty`: it edits the reported SQL with `replace` looking for
      legend-engine's quoted alias, which lite's DuckDB SQL writes bare -- a print in the middle of a computation (the
-     print rule's 5), posted to the user as a register row the same day, its ruling pending.
+     print rule's 5), posted to the user as a register row the same day and ruled ("yes activity reports"): register S461,
+     which replaces S310's second half, and `docs/DIFFERENCES_FROM_LEGEND_ENGINE.md` section 35.
+   - **Slice 7's 17 research branches** ("okay delete the branches if not needed"): every tip is kept by one archive
+     commit, `e2a91bfd5` on `claude/archive-slice7-research-z7trsb` (an empty tree, one parent a branch), so each
+     commit the records cite still resolves. Deleting the 17 from a session is refused by GitHub's proxy (403); they are
+     deleted from GitHub's branch page by the owner.
    - **C13(i) done** (the test door's half): a generator's timestamp text is a fact of its code's edition, written by the
      type-checker on its node (`TypedTestDataGen#timestampsToTheSecond`, from the edition rows'
      `generatedTimestampsToTheSecond`); legend-engine's to-the-second form is the core's (`LitePrinting.TO_THE_SECOND`);
