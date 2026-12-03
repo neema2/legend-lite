@@ -35,22 +35,84 @@ final class SetupTextStage {
         if (text == null) {
             return typed;
         }
-        List<TypedSpec> out = new ArrayList<>(typed.body().size());
+        List<TypedSpec> body = typed.body();
+        List<TypedSpec> out = new ArrayList<>(body.size());
         boolean changed = false;
-        for (TypedSpec statement : typed.body()) {
-            TypedSpec staged = staged(statement, text, session);
+        java.util.Map<com.legend.model.FunctionId, Boolean> memo = new java.util.HashMap<>();
+        for (int i = 0; i < body.size(); i++) {
+            TypedSpec statement = body.get(i);
+            TypedSpec read = throughHelpers(statement, List.copyOf(out), i, typed.specs(), memo);
+            TypedSpec staged = staged(read, text, session, true);
+            if (staged == read) {
+                staged = statement;
+            }
             changed |= staged != statement;
             out.add(staged);
         }
         return changed ? typed.withBody(out) : typed;
     }
 
-    private static TypedSpec staged(TypedSpec s, SetupText text, @Nullable DatabaseType session) {
+    /** An assert's side, inlined by its judge, with every setup text in it translated, where the tests' harness
+     *  installed a translator: an assert's sides are left by the body's stage ({@link #staged(TypedQuery, SetupText,
+     *  DatabaseType)}) to where its judge plans them, after inlining, as the plan-text stage leaves them
+     *  ({@link PlanTextStage#stagedSide}), so a text a helper writes is met and none is translated twice. */
+    static List<TypedSpec> stagedSide(List<TypedSpec> inlined, @Nullable SetupText text,
+            @Nullable DatabaseType session) {
+        if (text == null) {
+            return inlined;
+        }
+        inlined.replaceAll(s -> staged(s, text, session, false));
+        return inlined;
+    }
+
+    /** {@code statement} as the planner plans it where it reaches a setup text only through a helper of the test's own
+     *  outside an assert's sides ({@link ThroughHelpers}: asked in the form the planner reads, handed in the form read
+     *  alone); else as written. */
+    private static TypedSpec throughHelpers(TypedSpec statement, List<TypedSpec> before, int at,
+            com.legend.compiler.spec.SpecCompiler specs, java.util.Map<com.legend.model.FunctionId, Boolean> memo) {
+        TypedSpec value = statement instanceof com.legend.compiler.spec.typed.TypedLet let ? let.value() : statement;
+        if (PlanTextStage.judged(value) || !com.legend.compiler.spec.StatementEffects.reaches(value,
+                SetupTextStage::isSetupText, specs, memo) || holdsOutsideHelpers(value)) {
+            return statement;
+        }
+        TypedSpec asPlanned = ThroughHelpers.asPlanned(statement, before, at, specs);
+        if (asPlanned == null || !holdsOutsideHelpers(asPlanned)) {
+            return statement;
+        }
+        TypedSpec alone = ThroughHelpers.alone(statement, at, specs);
+        return alone == null ? statement : alone;
+    }
+
+    private static boolean holdsOutsideHelpers(TypedSpec s) {
+        if (PlanTextStage.judged(s)) {
+            return false;
+        }
+        if (isSetupText(s)) {
+            return true;
+        }
+        for (TypedSpec c : s.children()) {
+            if (holdsOutsideHelpers(c)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean isSetupText(TypedSpec s) {
+        return s instanceof TypedRawSqlRelation raw && raw.database() != null
+                || s instanceof TypedFrom from && !from.context().sqlSetups().isEmpty();
+    }
+
+    /** {@code s} with every setup text translated; an assert's sides left to its judge where {@code skipJudged}. */
+    private static TypedSpec staged(TypedSpec s, SetupText text, @Nullable DatabaseType session, boolean skipJudged) {
+        if (skipJudged && PlanTextStage.judged(s)) {
+            return s;
+        }
         if (s instanceof TypedRawSqlRelation raw && raw.database() != null) {
             String translated = text.translated(raw.sql(), raw.database(), session);
             return translated.equals(raw.sql()) ? raw : new TypedRawSqlRelation(translated, raw.database(), raw.info());
         }
-        TypedSpec mapped = s.mapChildren(c -> staged(c, text, session));
+        TypedSpec mapped = s.mapChildren(c -> staged(c, text, session, skipJudged));
         if (mapped instanceof TypedFrom from && !from.context().sqlSetups().isEmpty()) {
             ExecutionContext c = from.context();
             String writtenFor = c.rawLanguage();

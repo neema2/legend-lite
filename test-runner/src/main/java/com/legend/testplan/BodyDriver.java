@@ -297,12 +297,12 @@ public final class BodyDriver {
         // code stamped where the door's edition stamps test bodies)
         java.util.List<TypedSpec> body = com.legend.planner.BodyPlanner.inlinedSide(bare, letPrefix, specs, env.plan(),
                 hook);
+        // the inlined helper's plan-text calls and setup texts: the tests' harness's, answered here, after inlining (the
+        // one-edition map's spikes, 2026-12-03); a plan-text call none answers is refused by name by the core
+        body = harnessStaged(body, specs, env);
         final java.util.List<TypedSpec> stageEnv = body;
         body.replaceAll(b -> com.legend.compiler.spec.NativeDispatch
-                .stage(b, stageEnv, env.options().upstreamPlans() == null ? com.legend.planner.PlanTextRoutines.REFUSED
-                        // the plan-text calls of the inlined helper: the tests' harness's answers, the test planner's
-                        // (C07b, the one-edition map of 2026-12-03), refused by name where none is installed
-                        : PlanTextStage.routines(env.options().upstreamPlans(), specs, env.plan())));
+                .stage(b, stageEnv, com.legend.planner.PlanTextRoutines.REFUSED));
         TypedSpec preRoot = com.legend.compiler.spec.typed.Lets.bare(body.get(body.size() - 1));
         while (preRoot instanceof com.legend.compiler.spec.typed.TypedFrom pf) {
             preRoot = pf.source();
@@ -744,7 +744,8 @@ public final class BodyDriver {
             com.legend.compiler.spec.SpecCompiler specs, ExecEnv env, boolean identity, HostSides.Fold fold,
             java.util.function.@com.legend.base.Nullable BiFunction<TypedSpec,
                     java.util.Set<String>, TypedSpec> hook) {
-        java.util.List<TypedSpec> inlined = com.legend.planner.BodyPlanner.inlinedSide(value, letPrefix, specs, env.plan(), hook);
+        java.util.List<TypedSpec> inlined = harnessStaged(
+                com.legend.planner.BodyPlanner.inlinedSide(value, letPrefix, specs, env.plan(), hook), specs, env);
         TypedSide constant = fold.any() ? foldedSide(inlined.get(inlined.size() - 1),
                 inlined.subList(0, inlined.size() - 1), fold) : null;
         if (constant != null) {
@@ -794,7 +795,18 @@ public final class BodyDriver {
             @com.legend.base.Nullable CanonRider rider,
             java.util.function.@com.legend.base.Nullable BiFunction<TypedSpec,
                     java.util.Set<String>, TypedSpec> hook) {
-        return planStaged(com.legend.planner.BodyPlanner.sideBody(value, letPrefix, specs, env.plan(), hook), value, env, rider, false, false);
+        return planStaged(com.legend.planner.BodyPlanner.stagedSide(harnessStaged(
+                com.legend.planner.BodyPlanner.inlinedSide(value, letPrefix, specs, env.plan(), hook), specs, env), specs,
+                env.plan()), value, env, rider, false, false);
+    }
+
+    /** An assert's side, inlined, with the tests' harness's answers written in where one is installed: its plan-text
+     *  calls answered and its setup texts translated, where the core's own staging met them until both left the core
+     *  (the one-edition map's spikes 1 and 2, 2026-12-03). The body's own stages leave an assert's sides to here. */
+    private static java.util.List<TypedSpec> harnessStaged(java.util.List<TypedSpec> inlined,
+            com.legend.compiler.spec.SpecCompiler specs, ExecEnv env) {
+        return SetupTextStage.stagedSide(PlanTextStage.stagedSide(inlined, env.options().upstreamPlans(), specs,
+                env.plan()), env.options().setupText(), env.plan().database());
     }
 
     /** {@link #planBare} over a side already inlined, staged and resolved ({@code body}); {@code identityLane} the

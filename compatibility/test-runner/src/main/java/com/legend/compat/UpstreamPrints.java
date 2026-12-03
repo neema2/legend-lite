@@ -175,16 +175,13 @@ public final class UpstreamPrints {
                 // reading never reaches, a recursion -- is not read through: the statement stays as written, planned as
                 // before (the round of B8 on DuckDB, 2026-11-30: toPostgresModel's testConvertSubqueryPredicates, whose
                 // assertConversion reaches convertSemiStructuredArrayFlatten). Only those two named refusals
-                TypedSpec inlined;
-                try {
-                    inlined = new com.legend.compiler.spec.UserCallInliner(typed.specs())
-                            .inlineBody(List.of(value), i).get(0);
-                } catch (com.legend.error.LegendCompileException | com.legend.error.NotImplementedException refused) {
+                // (the reading is the test runner's one, testplan.ThroughHelpers, since the one-edition map's spikes,
+                // 2026-12-03: the plan-text and setup-text stages read through helpers the same way)
+                TypedSpec read = com.legend.testplan.ThroughHelpers.alone(statement, i, typed.specs());
+                if (read == null) {
                     out.add(statement);
                     continue;
                 }
-                TypedSpec read = statement instanceof TypedLet let ? new TypedLet(let.name(), inlined, let.info())
-                        : inlined;
                 if (marksAPrint(read, out, typed)) {
                     out.add(read);
                     changed = true;
@@ -212,32 +209,8 @@ public final class UpstreamPrints {
      */
     private static boolean holdsAPrintAsPlanned(TypedSpec statement, List<TypedSpec> before, int at,
             com.legend.TypedQuery typed) {
-        List<TypedSpec> program = new ArrayList<>(letsRead(statement, before));
-        program.add(statement instanceof TypedLet let ? let.value() : statement);
-        TypedSpec inlined;
-        try {
-            inlined = new com.legend.compiler.spec.UserCallInliner(typed.specs()).inlineBody(program, at).get(0);
-        } catch (com.legend.error.LegendCompileException | com.legend.error.NotImplementedException refused) {
-            return false;
-        }
-        return marksAPrint(statement instanceof TypedLet let ? new TypedLet(let.name(), inlined, let.info()) : inlined,
-                before, typed);
-    }
-
-    /** The lets among {@code before} that {@code statement} reads, directly or through another of them, in their
-     *  order: for each name, the last let before the statement that binds it. */
-    private static List<TypedSpec> letsRead(TypedSpec statement, List<TypedSpec> before) {
-        Set<String> wanted = new java.util.HashSet<>(com.legend.compiler.spec.typed.FreeVars.of(
-                statement instanceof TypedLet let ? let.value() : statement));
-        List<TypedSpec> read = new ArrayList<>();
-        for (int j = before.size() - 1; j >= 0 && !wanted.isEmpty(); j--) {
-            if (before.get(j) instanceof TypedLet let && wanted.remove(let.name())) {
-                read.add(let);
-                wanted.addAll(com.legend.compiler.spec.typed.FreeVars.of(let.value()));
-            }
-        }
-        java.util.Collections.reverse(read);
-        return read;
+        TypedSpec read = com.legend.testplan.ThroughHelpers.asPlanned(statement, before, at, typed.specs());
+        return read != null && marksAPrint(read, before, typed);
     }
 
     /** Whether {@code statement}, a call of the test's own, answers what a statement holding a print the door marks

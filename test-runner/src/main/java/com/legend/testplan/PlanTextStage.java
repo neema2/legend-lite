@@ -36,6 +36,11 @@ import java.util.Optional;
  * computes each handle's rows, BEFORE the core plans the body: the core's planner answers none of these functions and
  * refuses any call it still meets by name ({@code planner.NoPlanTexts}). Where none is installed, the body is left as
  * it is and the core refuses.
+ *
+ * <p>Answered where the core answered them until this stage left the core (the spikes' round, 2026-12-03): in the form
+ * the planner plans, its helpers inlined. A statement whose helpers reach a call is read through them
+ * ({@link ThroughHelpers}, the print door's reading); an assert's sides are left to where its judge plans them, after
+ * inlining ({@link #stagedSide}), so a judge that reads a call itself (the SQL-text assert's producer) still meets it.
  */
 final class PlanTextStage {
 
@@ -76,12 +81,18 @@ final class PlanTextStage {
         List<TypedSpec> out = new ArrayList<>(body.size());
         boolean changed = false;
         RuntimeException failure = null;
-        for (TypedSpec statement : body) {
+        Map<com.legend.model.FunctionId, Boolean> memo = new java.util.HashMap<>();
+        for (int i = 0; i < body.size(); i++) {
+            TypedSpec statement = body.get(i);
             List<TypedSpec> letPrefix = List.copyOf(out);
             TypedSpec staged;
             try {
                 handles(statement, letPrefix, specs, env, plans, rows);
-                staged = ddl(NativeDispatch.stage(statement, letPrefix, routines), plans, env);
+                TypedSpec read = throughHelpers(statement, letPrefix, i, specs, memo);
+                staged = stage(read, letPrefix, routines, plans, env, specs);
+                if (staged == read) {
+                    staged = statement;
+                }
             } catch (RuntimeException e) {
                 // a statement whose answer cannot be written is left as written, its failure kept: the core raises it
                 // only where it reaches the call (Staged.reached), as its own staging did, so a body the core refuses
@@ -106,12 +117,93 @@ final class PlanTextStage {
         return table;
     }
 
-    /** {@code s} with each deprecated {@code toDDL} statement replaced by its text. */
-    private static TypedSpec ddl(TypedSpec s, UpstreamPlans plans, PlanEnv env) {
+    /** {@code s} with each plan-text call and each deprecated {@code toDDL} statement outside an assert's sides
+     *  replaced by its text (bottom-up, as the core's staging walked: a call whose arguments' evaluation it owns, an
+     *  {@code assertError}'s, is not entered). */
+    private static TypedSpec stage(TypedSpec s, List<TypedSpec> letPrefix, Map<String, NativeDispatch.Routine> routines,
+            UpstreamPlans plans, PlanEnv env, SpecCompiler specs) {
+        if (judged(s) || s instanceof TypedNativeCall co
+                && NativeFn.ContextOwner.of(co.callee().id()).isPresent()) {
+            return s;
+        }
+        TypedSpec n = s.mapChildren(c -> stage(c, letPrefix, routines, plans, env, specs));
+        if (NativeDispatch.RoutineCall.routineOf(n).isPresent()) {
+            return NativeDispatch.stage(n, letPrefix, routines);
+        }
+        if (n instanceof TypedNativeCall ds && NativeFn.DdlStatement.of(ds.callee().id()).isPresent()) {
+            return new TypedCString(plans.ddlText(ds, env), ds.info());
+        }
+        return n;
+    }
+
+    /** An assert, or a call of the test's own that answers a Boolean (an assert helper's answer): its sides are
+     *  planned by its judge, which inlines them and stages them there ({@link #stagedSide}); the core's own staging
+     *  never reached them either (they were never the planner's statements). */
+    static boolean judged(TypedSpec s) {
+        return s instanceof TypedNativeCall nc && NativeFn.Verdict.of(nc.callee().id()).isPresent()
+                || s instanceof com.legend.compiler.spec.typed.TypedUserCall
+                        && s.info().type() == Type.Primitive.BOOLEAN;
+    }
+
+    /** {@code statement} as the planner plans it where it reaches a plan-text call only through a helper of the test's
+     *  own outside an assert's sides ({@link ThroughHelpers}: asked in the form the planner reads, handed in the form
+     *  read alone); else as written. */
+    private static TypedSpec throughHelpers(TypedSpec statement, List<TypedSpec> before, int at, SpecCompiler specs,
+            Map<com.legend.model.FunctionId, Boolean> memo) {
+        TypedSpec value = statement instanceof com.legend.compiler.spec.typed.TypedLet let ? let.value() : statement;
+        if (judged(value) || !com.legend.compiler.spec.StatementEffects.reaches(value, PlanTextStage::isPlanText, specs,
+                memo) || holdsOutsideHelpers(value)) {
+            return statement;
+        }
+        TypedSpec asPlanned = ThroughHelpers.asPlanned(statement, before, at, specs);
+        if (asPlanned == null || !holdsOutsideHelpers(asPlanned)) {
+            return statement;
+        }
+        TypedSpec alone = ThroughHelpers.alone(statement, at, specs);
+        return alone == null ? statement : alone;
+    }
+
+    /** Whether {@code s} holds a plan-text call outside an assert's sides, a helper's body unread. */
+    private static boolean holdsOutsideHelpers(TypedSpec s) {
+        if (judged(s)) {
+            return false;
+        }
+        if (isPlanText(s)) {
+            return true;
+        }
+        for (TypedSpec c : s.children()) {
+            if (holdsOutsideHelpers(c)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean isPlanText(TypedSpec s) {
+        return NativeDispatch.RoutineCall.routineOf(s).isPresent()
+                || s instanceof TypedNativeCall ds && NativeFn.DdlStatement.of(ds.callee().id()).isPresent();
+    }
+
+    /** An assert's side, inlined by its judge ({@code planner.BodyPlanner.inlinedSide}), with every plan-text call and
+     *  DDL statement in it answered by the tests' harness, where one is installed: where the core's own staging answered
+     *  a side until this stage left the core (the spikes' round, 2026-12-03). A call no harness answers is left for the
+     *  core to refuse by name. */
+    static List<TypedSpec> stagedSide(List<TypedSpec> inlined, @Nullable UpstreamPlans plans, SpecCompiler specs,
+            PlanEnv env) {
+        if (plans == null) {
+            return inlined;
+        }
+        Map<String, NativeDispatch.Routine> routines = routines(plans, specs, env);
+        final List<TypedSpec> stageEnv = inlined;
+        inlined.replaceAll(b -> sideDdl(NativeDispatch.stage(b, stageEnv, routines), plans, env));
+        return inlined;
+    }
+
+    private static TypedSpec sideDdl(TypedSpec s, UpstreamPlans plans, PlanEnv env) {
         if (s instanceof TypedNativeCall ds && NativeFn.DdlStatement.of(ds.callee().id()).isPresent()) {
             return new TypedCString(plans.ddlText(ds, env), ds.info());
         }
-        return s.mapChildren(c -> ddl(c, plans, env));
+        return s.mapChildren(c -> sideDdl(c, plans, env));
     }
 
     /** The rows of every {@code executionPlan} handle in {@code s}, under its scope as written and as its arguments
