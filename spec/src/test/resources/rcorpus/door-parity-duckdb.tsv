@@ -1,6 +1,6 @@
-# DoorParity's pins (A10 of step 8): the counts, then each EXPLAINED body with what explains it and each held body (FEWER, STAMPS, UNEXPLAINED, OBSERVER_MOVED) with the parts that account for it; the refusals' counts are ceilings
-# 2026-12-02, the one-edition program's L3 (the proof ported: P1-P10 and parseDecimal option A on the user's word; P7 reworked to the equality function the body's plan names; F2 on the user's ruling of 2026-11-30): meaning chosen by the type-checker as plain functions, placement by the program's shape, legend-engine's H2 settings the connection's data
-#bodies=2613	IDENTICAL=570	FEWER=0	EXPLAINED=14	STAMPS=10	UNEXPLAINED=1093	DOOR_REFUSES=212	PRODUCT_REFUSES=714	OBSERVER_MOVED=0
+# DoorParity's pins (A10 of step 8): the counts, then each held body (FEWER, UNEXPLAINED, OBSERVER_MOVED) with the parts that account for it; the refusals' counts are ceilings
+# 2026-12-03, the one-edition program's L4, L6 and L5 (approved by kind under item 22 (3) of its plan of record): every meaning a function the type-checker writes for the code's edition, every program placed by its shape (legend-engine's PCT door writes the store query, ->from(runtime)), so the edition moves no planning -- the part `edition`, the verdicts EXPLAINED and STAMPS deleted, a door's plan differs from the product's by its style alone
+#bodies=2613	IDENTICAL=591	FEWER=0	UNEXPLAINED=1096	DOOR_REFUSES=212	PRODUCT_REFUSES=714	OBSERVER_MOVED=0
 meta::external::store::relational::modelJoins::test::testJoinWithConstantDate	UNEXPLAINED	engineText	the style's own parts write it; against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legen...
 meta::external::store::relational::modelJoins::test::testJoinWithConstantDouble	UNEXPLAINED	engineText	the style's own parts write it; against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legen...
 meta::external::store::relational::modelJoins::test::testJoinWithConstantString	UNEXPLAINED	engineText	the style's own parts write it; against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legen...
@@ -16,7 +16,7 @@ meta::pure::alloy::connections::tests::relationalMapper::testRelationalMapperWit
 meta::pure::alloy::connections::tests::relationalMapper::testRelationalSchemaMapper	UNEXPLAINED	engineText	the style's own parts write it; against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legen...
 meta::pure::alloy::connections::tests::relationalMapper::testRelationalSchemaTableMapper	UNEXPLAINED	engineText	the style's own parts write it; against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legen...
 meta::pure::alloy::connections::tests::relationalMapper::testRelationalTableMapper	UNEXPLAINED	engineText	the style's own parts write it; against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legen...
-meta::pure::executionPlan::m2m2r::tests::executeProjectWithNestedDerivedProperty	UNEXPLAINED	dialect,engineText,edition,rows	the style's own parts write it; against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legen...
+meta::pure::executionPlan::m2m2r::tests::executeProjectWithNestedDerivedProperty	UNEXPLAINED	dialect,engineText	the style's own parts write it; against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legen...
 meta::pure::executionPlan::m2m2r::tests::planProjectWithDerivedProperty	UNEXPLAINED	engineText	the style's own parts write it; against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legen...
 meta::pure::executionPlan::m2m2r::tests::planProjectWithDerivedProperty1	UNEXPLAINED	engineText	the style's own parts write it; against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legen...
 meta::pure::executionPlan::m2m2r::tests::planProjectWithNestedDerivedProperty	UNEXPLAINED	engineText	the style's own parts write it; against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legen...
@@ -38,8 +38,8 @@ meta::pure::executionPlan::tests::testExecutionPLanGenerationForFromInAllocation
 meta::pure::executionPlan::tests::testExecutionPLanGenerationForFromWithMultiClusters	UNEXPLAINED	engineText	the style's own parts write it; against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legen...
 meta::pure::executionPlan::tests::testIfOpFilterEnumValueWithClassPropInProject	UNEXPLAINED	engineText	the style's own parts write it; against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legen...
 meta::pure::executionPlan::tests::testMapWithOpenVariableOutsideBlock	UNEXPLAINED	engineText	the style's own parts write it; against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legen...
-meta::pure::executionPlan::tests::testModelConnectionAgg	UNEXPLAINED	engineText,edition,rows	the style's own parts write it; against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legen...
-meta::pure::executionPlan::tests::testModelConnectionMultipleAgg	UNEXPLAINED	engineText,edition,rows	the style's own parts write it; against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legen...
+meta::pure::executionPlan::tests::testModelConnectionAgg	UNEXPLAINED	engineText	the style's own parts write it; against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legen...
+meta::pure::executionPlan::tests::testModelConnectionMultipleAgg	UNEXPLAINED	engineText	the style's own parts write it; against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legen...
 meta::pure::executionPlan::tests::testModelConnectionSimple	UNEXPLAINED	engineText	the style's own parts write it; against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legen...
 meta::pure::executionPlan::tests::testQuoteIdentifiersFlag	UNEXPLAINED	engineText	the style's own parts write it; against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legen...
 meta::pure::executionPlan::tests::testQuoteIdentifiersFlagInGroupBy	UNEXPLAINED	engineText	the style's own parts write it; against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legen...
@@ -63,8 +63,8 @@ meta::pure::graphFetch::tests::XStore::milestoning::CrossStoreGraphFetchWithRela
 meta::pure::graphFetch::tests::XStore::milestoning::CrossStoreGraphFetchWithRelationalMilestonedAllversions	UNEXPLAINED	dialect,form:LoweringForms	the style's own parts write it
 meta::pure::graphFetch::tests::XStore::milestoning::CrossStoreGraphFetchWithRelationalMilestonedFlowDown	UNEXPLAINED	dialect,form:LoweringForms	the style's own parts write it
 meta::pure::graphFetch::tests::XStore::milestoning::CrossStoreGraphFetchWithRelationalMilestonedFlowDownM2M	UNEXPLAINED	dialect,form:LoweringForms	the style's own parts write it
-meta::pure::graphFetch::tests::XStore::ordered::testOrderedCrossStoreGraphFetchWithComplexQualifierExpression	UNEXPLAINED	form:LoweringForms,edition,rows	the style's own parts write it; against the door's query in the product's style (the product refuses: IllegalStateException: resolver bug: row-read rewrite hit ...
-meta::pure::graphFetch::tests::XStore::ordered::testOrderedCrossStoreGraphFetchWithComplexQualifierExpressionReuse	UNEXPLAINED	form:LoweringForms,edition,rows	the style's own parts write it; against the door's query in the product's style (the product refuses: IllegalStateException: resolver bug: row-read rewrite hit ...
+meta::pure::graphFetch::tests::XStore::ordered::testOrderedCrossStoreGraphFetchWithComplexQualifierExpression	UNEXPLAINED	form:LoweringForms	the style's own parts write it; against the door's query in the product's style (the product refuses: IllegalStateException: resolver bug: row-read rewrite hit ...
+meta::pure::graphFetch::tests::XStore::ordered::testOrderedCrossStoreGraphFetchWithComplexQualifierExpressionReuse	UNEXPLAINED	form:LoweringForms	the style's own parts write it; against the door's query in the product's style (the product refuses: IllegalStateException: resolver bug: row-read rewrite hit ...
 meta::pure::graphFetch::tests::XStore::ordered::testSimpleOrderedCrossStoreGraphFetchMissingProperty	UNEXPLAINED	form:LoweringForms	the style's own parts write it; against the door's query in the product's style (the product refuses: IllegalStateException: resolver bug: row-read rewrite hit ...
 meta::pure::graphFetch::tests::XStore::ordered::testSimpleOrderedCrossStoreGraphFetchMultiLevelXStoreRequirements	UNEXPLAINED	form:LoweringForms	the style's own parts write it; against the door's query in the product's style (the product refuses: IllegalStateException: resolver bug: row-read rewrite hit ...
 meta::pure::graphFetch::tests::XStore::ordered::testSimpleOrderedCrossStoreGraphFetchPropertyLevel	UNEXPLAINED	form:LoweringForms	the style's own parts write it; against the door's query in the product's style (the product refuses: IllegalStateException: resolver bug: row-read rewrite hit ...
@@ -80,10 +80,6 @@ meta::pure::graphFetch::tests::m2m2r::milestoning::milestonedSourceToNonMileston
 meta::pure::graphFetch::tests::m2m2r::milestoning::milestonedSourceToNonMilestonedTargetProperty::testFlatten_ViaHardcodedDateMapping	UNEXPLAINED	dialect,form:LoweringForms	the style's own parts write it
 meta::pure::graphFetch::tests::m2m2r::milestoning::milestonedSourceToNonMilestonedTargetProperty::test_ViaAllVersionsMapping	UNEXPLAINED	dialect,form:LoweringForms	the style's own parts write it
 meta::pure::graphFetch::tests::m2m2r::milestoning::nonMilestonedSourceToMilestonedTargetProperty::testWithHardcodedDate	UNEXPLAINED	dialect,graphKeys,form:LoweringForms	the style's own parts write it
-meta::pure::tds::tests::extensions::columnValueDifferenceTest	EXPLAINED	edition,row:EMPTY_CELL_TEXT_AS_TDS_NULL
-meta::pure::tds::tests::extensions::columnValueDifferenceWithoutPrevalTest	EXPLAINED	edition,row:EMPTY_CELL_TEXT_AS_TDS_NULL
-meta::pure::tds::tests::extensions::rowValueDifferenceTest	EXPLAINED	edition,row:EMPTY_CELL_TEXT_AS_TDS_NULL
-meta::pure::tds::tests::extensions::testExtendDigest_Relational	EXPLAINED	edition,row:FLOAT_TEXT_BY_CAST
 meta::relational::graphFetch::tests::chain::testRelationalChainExecutionFlat	UNEXPLAINED	form:LoweringForms	the style's own parts write it
 meta::relational::graphFetch::tests::chain::testRelationalChainExecutionNested	UNEXPLAINED	form:LoweringForms	the style's own parts write it
 meta::relational::graphFetch::tests::chain::testRelationalChainExecutionWithFilter	UNEXPLAINED	form:LoweringForms	the style's own parts write it
@@ -264,12 +260,12 @@ meta::relational::testDataGeneration::tests::testUnionToUnionMultipleLevels	UNEX
 meta::relational::testDataGeneration::tests::testUnionToUnionMultipleLevelsWithStringHashing	UNEXPLAINED	dialect	the style's own parts write it; against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legen...
 meta::relational::testDataGeneration::tests::testUnionViewOnView	UNEXPLAINED	dialect,form:Printing	the style's own parts write it; against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legen...
 meta::relational::testDataGeneration::tests::testViewEmbeddedInChainedJoin	UNEXPLAINED	dialect	the style's own parts write it; against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legen...
-meta::relational::tests::advanced::failures::moveFilterInOnClause::failMoveFilterInOnClauseJoin	UNEXPLAINED	engineText,form:ActivityTexts,edition,rows	the style's own parts write it
-meta::relational::tests::advanced::failures::moveFilterInOnClause::failMoveFilterInOnClauseModel	UNEXPLAINED	engineText,form:ActivityTexts,edition,rows	the style's own parts write it
+meta::relational::tests::advanced::failures::moveFilterInOnClause::failMoveFilterInOnClauseJoin	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
+meta::relational::tests::advanced::failures::moveFilterInOnClause::failMoveFilterInOnClauseModel	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::advanced::forced::filter::testFilterMappingWithProjectionOverlappForcedCorrelated	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::advanced::forced::filter::testFilterMappingWithProjectionOverlappForcedOnClause	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
-meta::relational::tests::advanced::forced::qualifier::testDerivedWithFilteringTwoPropertiesForcedCorrelated	UNEXPLAINED	engineText,form:ActivityTexts,edition,rows	the style's own parts write it
-meta::relational::tests::advanced::forced::qualifier::testDerivedWithFilteringTwoPropertiesForcedOnClause	UNEXPLAINED	engineText,form:ActivityTexts,edition,rows	the style's own parts write it
+meta::relational::tests::advanced::forced::qualifier::testDerivedWithFilteringTwoPropertiesForcedCorrelated	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
+meta::relational::tests::advanced::forced::qualifier::testDerivedWithFilteringTwoPropertiesForcedOnClause	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::advanced::forced::structure::testQualifierQuery	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::advanced::forced::structure::testQualifierQueryWithOr	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::advanced::forced::structure::testQualifierWithOperation	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
@@ -312,18 +308,16 @@ meta::relational::tests::functions::objectReferenceIn::testObjectReferenceInWith
 meta::relational::tests::functions::objectReferenceIn::testObjectReferenceInWithMilestonedProperty	UNEXPLAINED	form:LoweringForms	the style's own parts write it
 meta::relational::tests::functions::objectReferenceIn::testObjectReferenceInWithObjReferenceOutput	UNEXPLAINED	form:LoweringForms	the style's own parts write it
 meta::relational::tests::functions::objectReferenceIn::testObjectReferneceInWithMilestonedRootClass	UNEXPLAINED	form:LoweringForms	the style's own parts write it
-meta::relational::tests::functions::pureToSqlQuery::tesIsToOneDataTypeFunctionExpressionSequence	STAMPS	edition
-meta::relational::tests::functions::pureToSqlQuery::tesIsToOneDataTypeFunctionExpressionSequenceWithCastExpressions	STAMPS	edition
 meta::relational::tests::functions::pureToSqlQuery::tesIsToOneDataTypeFunctionExpressionSequenceWithQualifiers	UNEXPLAINED		beyond the style: the door's plan with every part of its style the product's is not the product's: statement 37692 at 5169: all_0 FROM ( SELECT * FROM (VALUES (...
 meta::relational::tests::functions::sqlstring::testEnumPropertyEqualityIsNotNullSafe	UNEXPLAINED	engineText	the style's own parts write it; against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legen...
 meta::relational::tests::functions::sqlstring::testEqualityInFilterOnOptionalProperties	UNEXPLAINED	engineText	the style's own parts write it; against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legen...
 meta::relational::tests::functions::sqlstring::testGenerateDateDiffExpressionForH2ForDifferenceInDays	UNEXPLAINED	engineText	the style's own parts write it; against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legen...
-meta::relational::tests::functions::sqlstring::testGenerateDateDiffExpressionForH2ForDifferenceInHours	UNEXPLAINED	engineText,edition,rows	the style's own parts write it; against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legen...
+meta::relational::tests::functions::sqlstring::testGenerateDateDiffExpressionForH2ForDifferenceInHours	UNEXPLAINED	engineText	the style's own parts write it; against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legen...
 meta::relational::tests::functions::sqlstring::testGenerateDateDiffExpressionForH2ForDifferenceInMilliseconds	UNEXPLAINED	engineText	the style's own parts write it; against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legen...
-meta::relational::tests::functions::sqlstring::testGenerateDateDiffExpressionForH2ForDifferenceInMinutes	UNEXPLAINED	engineText,edition,rows	the style's own parts write it; against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legen...
+meta::relational::tests::functions::sqlstring::testGenerateDateDiffExpressionForH2ForDifferenceInMinutes	UNEXPLAINED	engineText	the style's own parts write it; against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legen...
 meta::relational::tests::functions::sqlstring::testGenerateDateDiffExpressionForH2ForDifferenceInMonths	UNEXPLAINED	engineText	the style's own parts write it; against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legen...
-meta::relational::tests::functions::sqlstring::testGenerateDateDiffExpressionForH2ForDifferenceInSeconds	UNEXPLAINED	engineText,edition,rows	the style's own parts write it; against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legen...
-meta::relational::tests::functions::sqlstring::testGenerateDateDiffExpressionForH2ForDifferenceInWeeks	UNEXPLAINED	engineText,edition,rows	the style's own parts write it; against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legen...
+meta::relational::tests::functions::sqlstring::testGenerateDateDiffExpressionForH2ForDifferenceInSeconds	UNEXPLAINED	engineText	the style's own parts write it; against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legen...
+meta::relational::tests::functions::sqlstring::testGenerateDateDiffExpressionForH2ForDifferenceInWeeks	UNEXPLAINED	engineText	the style's own parts write it; against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legen...
 meta::relational::tests::functions::sqlstring::testGenerateDateDiffExpressionForH2ForDifferenceInYears	UNEXPLAINED	engineText	the style's own parts write it; against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legen...
 meta::relational::tests::functions::sqlstring::testHashFunctions	UNEXPLAINED	engineText	the style's own parts write it; against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legen...
 meta::relational::tests::functions::sqlstring::testNonExecutableSQLString	UNEXPLAINED	engineText	the style's own parts write it; against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legen...
@@ -337,9 +331,9 @@ meta::relational::tests::functions::sqlstring::testToSQLStringChar	UNEXPLAINED	e
 meta::relational::tests::functions::sqlstring::testToSQLStringForTDSStringJoin	UNEXPLAINED	engineText	the style's own parts write it; against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legen...
 meta::relational::tests::functions::sqlstring::testToSQLStringJoinStrings	UNEXPLAINED	engineText	the style's own parts write it; against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legen...
 meta::relational::tests::functions::sqlstring::testToSQLStringNonPrestoSchemaNameShouldNotConvertDollarSign	UNEXPLAINED	engineText	the style's own parts write it; against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legen...
-meta::relational::tests::functions::sqlstring::testToSQLStringSplitPart	UNEXPLAINED	engineText,edition,rows	the style's own parts write it; against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legen...
-meta::relational::tests::functions::sqlstring::testToSQLStringSubstrFoldsLiteralIndexes	UNEXPLAINED	engineText,edition,rows	the style's own parts write it; against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legen...
-meta::relational::tests::functions::sqlstring::testToSQLStringSubstrWithComputedIndex	UNEXPLAINED	engineText,edition,rows	the style's own parts write it; against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legen...
+meta::relational::tests::functions::sqlstring::testToSQLStringSplitPart	UNEXPLAINED	engineText	the style's own parts write it; against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legen...
+meta::relational::tests::functions::sqlstring::testToSQLStringSubstrFoldsLiteralIndexes	UNEXPLAINED	engineText	the style's own parts write it; against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legen...
+meta::relational::tests::functions::sqlstring::testToSQLStringSubstrWithComputedIndex	UNEXPLAINED	engineText	the style's own parts write it; against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legen...
 meta::relational::tests::functions::sqlstring::testToSQLStringSubstringIsUncorrectedByDefault	UNEXPLAINED	engineText	the style's own parts write it; against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legen...
 meta::relational::tests::functions::sqlstring::testToSQLStringToNumericCasts	UNEXPLAINED	engineText	the style's own parts write it; against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legen...
 meta::relational::tests::functions::sqlstring::testToSqlGenerationFirstDayOfWeek	UNEXPLAINED	engineText	the style's own parts write it; against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legen...
@@ -557,18 +551,13 @@ meta::relational::tests::mapping::propertyfunc::simple::testSimplePropertyFuncGe
 meta::relational::tests::mapping::propertyfunc::simple::testSimplePropertyFuncProject	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::mapping::propertyfunc::withjoin::testSimplePropertyFuncProjectWithJoin	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::mapping::propertyfunc::withjoin::testSimplePropertyFuncQueryWithJoin	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
-meta::relational::tests::mapping::relation::testAutoInferPKEmptyForAggregate	STAMPS	edition
 meta::relational::tests::mapping::relation::testAutoInferPKEmptyForNonAccessorLeaf	UNEXPLAINED		beyond the style: the door's plan with every part of its style the product's is not the product's: statement 188 at 220:        SELECT *       FROM (VALUES ('fn...
-meta::relational::tests::mapping::relation::testAutoInferPKEmptyForPivot	STAMPS	edition
-meta::relational::tests::mapping::relation::testAutoInferPKFromGroupBy	STAMPS	edition
 meta::relational::tests::mapping::relation::testAutoInferPKFromInnerJoinWithExtend	UNEXPLAINED		beyond the style: the door's plan with every part of its style the product's is not the product's: statement 211 at 226:        SELECT *       FROM (VALUES ('fn...
 meta::relational::tests::mapping::relation::testAutoInferPKFromJoin	UNEXPLAINED		beyond the style: the door's plan with every part of its style the product's is not the product's: statement 211 at 226:        SELECT *       FROM (VALUES ('fn...
 meta::relational::tests::mapping::relation::testAutoInferPKThroughComposedFilter	UNEXPLAINED		beyond the style: the door's plan with every part of its style the product's is not the product's: statement 191 at 226:        SELECT *       FROM (VALUES ('fn...
 meta::relational::tests::mapping::relation::testAutoInferPKThroughComposedGroupBy	UNEXPLAINED		beyond the style: the door's plan with every part of its style the product's is not the product's: statement 191 at 226:        SELECT *       FROM (VALUES ('fn...
 meta::relational::tests::mapping::relation::testAutoInferPKThroughComposedJoin	UNEXPLAINED		beyond the style: the door's plan with every part of its style the product's is not the product's: statement 211 at 226:        SELECT *       FROM (VALUES ('fn...
 meta::relational::tests::mapping::relation::testAutoInferPKThroughDistinctThenFilter	UNEXPLAINED		beyond the style: the door's plan with every part of its style the product's is not the product's: statement 211 at 226:        SELECT *       FROM (VALUES ('fn...
-meta::relational::tests::mapping::relation::testAutoInferPKThroughExtend	STAMPS	edition
-meta::relational::tests::mapping::relation::testAutoInferPKThroughExtendThenSelectDroppingPK	STAMPS	edition
 meta::relational::tests::mapping::relation::testAutoInferPKThroughFilter	UNEXPLAINED		beyond the style: the door's plan with every part of its style the product's is not the product's: statement 191 at 227:       SELECT *       FROM (VALUES ('fn:...
 meta::relational::tests::mapping::relation::testAutoInferPKThroughFilterExtendDistinct	UNEXPLAINED		beyond the style: the door's plan with every part of its style the product's is not the product's: statement 191 at 226:        SELECT *       FROM (VALUES ('fn...
 meta::relational::tests::mapping::relation::testAutoInferPKThroughFilterSortLimit	UNEXPLAINED		beyond the style: the door's plan with every part of its style the product's is not the product's: statement 191 at 226:        SELECT *       FROM (VALUES ('fn...
@@ -576,25 +565,22 @@ meta::relational::tests::mapping::relation::testAutoInferPKThroughFilterThenLimi
 meta::relational::tests::mapping::relation::testAutoInferPKThroughFilterThenRename	UNEXPLAINED		beyond the style: the door's plan with every part of its style the product's is not the product's: statement 191 at 226:        SELECT *       FROM (VALUES ('fn...
 meta::relational::tests::mapping::relation::testAutoInferPKThroughGroupByExtendFilterSelect	UNEXPLAINED		beyond the style: the door's plan with every part of its style the product's is not the product's: statement 191 at 226:        SELECT *       FROM (VALUES ('fn...
 meta::relational::tests::mapping::relation::testAutoInferPKThroughGroupByThenFilter	UNEXPLAINED		beyond the style: the door's plan with every part of its style the product's is not the product's: statement 191 at 227:       SELECT *       FROM (VALUES ('fn:...
-meta::relational::tests::mapping::relation::testAutoInferPKThroughGroupByThenRename	STAMPS	edition
-meta::relational::tests::mapping::relation::testAutoInferPKThroughGroupByThenSelectDroppingPK	STAMPS	edition
 meta::relational::tests::mapping::relation::testAutoInferPKThroughJoinExtendFilterSelect	UNEXPLAINED		beyond the style: the door's plan with every part of its style the product's is not the product's: statement 211 at 226:        SELECT *       FROM (VALUES ('fn...
 meta::relational::tests::mapping::relation::testAutoInferPKThroughJoinThenFilterSort	UNEXPLAINED		beyond the style: the door's plan with every part of its style the product's is not the product's: statement 211 at 226:        SELECT *       FROM (VALUES ('fn...
 meta::relational::tests::mapping::relation::testAutoInferPKThroughJoinThenGroupBy	UNEXPLAINED		beyond the style: the door's plan with every part of its style the product's is not the product's: statement 191 at 226:        SELECT *       FROM (VALUES ('fn...
-meta::relational::tests::mapping::relation::testAutoInferPKThroughRenameThenGroupBy	STAMPS	edition
 meta::relational::tests::mapping::relation::testAutoInferPKThroughSelectThenRenameThenFilter	UNEXPLAINED		beyond the style: the door's plan with every part of its style the product's is not the product's: statement 191 at 226:        SELECT *       FROM (VALUES ('fn...
 meta::relational::tests::mapping::relation::testAutoInferPKThroughSortLimitFilterRename	UNEXPLAINED		beyond the style: the door's plan with every part of its style the product's is not the product's: statement 191 at 226:        SELECT *       FROM (VALUES ('fn...
 meta::relational::tests::mapping::selfJoin::testSelfJoinPropertyMappingOverlap	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::mapping::selfJoin::testSelfJoinPropertyMappingWithDynaFunction	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
-meta::relational::tests::mapping::sqlFunction::acos::testFilter	UNEXPLAINED	engineText,form:ActivityTexts,edition,rows	the style's own parts write it
-meta::relational::tests::mapping::sqlFunction::acos::testProject	UNEXPLAINED	engineText,form:ActivityTexts,edition,rows	the style's own parts write it
-meta::relational::tests::mapping::sqlFunction::asin::testFilter	UNEXPLAINED	engineText,form:ActivityTexts,edition,rows	the style's own parts write it
-meta::relational::tests::mapping::sqlFunction::asin::testProject	UNEXPLAINED	engineText,form:ActivityTexts,edition,rows	the style's own parts write it
+meta::relational::tests::mapping::sqlFunction::acos::testFilter	UNEXPLAINED		beyond the style: the door's plan with every part of its style the product's is not the product's: statement 15 at 7: SELECT (CASE WHEN ((CAST(t0.int1 AS DOUBLE...
+meta::relational::tests::mapping::sqlFunction::acos::testProject	UNEXPLAINED		beyond the style: the door's plan with every part of its style the product's is not the product's: statement 15 at 7: SELECT (CASE WHEN ((CAST(t0.int1 AS DOUBLE...
+meta::relational::tests::mapping::sqlFunction::asin::testFilter	UNEXPLAINED		beyond the style: the door's plan with every part of its style the product's is not the product's: statement 15 at 7: SELECT (CASE WHEN ((CAST(t0.int1 AS DOUBLE...
+meta::relational::tests::mapping::sqlFunction::asin::testProject	UNEXPLAINED		beyond the style: the door's plan with every part of its style the product's is not the product's: statement 15 at 7: SELECT (CASE WHEN ((CAST(t0.int1 AS DOUBLE...
 meta::relational::tests::mapping::sqlFunction::atan2::testProject	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::mapping::sqlFunction::atan::testFilter	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::mapping::sqlFunction::atan::testProject	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
-meta::relational::tests::mapping::sqlFunction::castInteger::testFilter	UNEXPLAINED	engineText,form:ActivityTexts,edition,rows	the style's own parts write it
-meta::relational::tests::mapping::sqlFunction::castInteger::testProject	UNEXPLAINED	engineText,form:ActivityTexts,edition,rows	the style's own parts write it
+meta::relational::tests::mapping::sqlFunction::castInteger::testFilter	UNEXPLAINED		beyond the style: the door's plan with every part of its style the product's is not the product's: statement 15 at 7: SELECT CAST(t0.string3 AS BIGINT) AS castI...
+meta::relational::tests::mapping::sqlFunction::castInteger::testProject	UNEXPLAINED		beyond the style: the door's plan with every part of its style the product's is not the product's: statement 15 at 7: SELECT CAST(t0.string3 AS BIGINT) AS castI...
 meta::relational::tests::mapping::sqlFunction::ceiling::testFilter	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::mapping::sqlFunction::ceiling::testProject	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::mapping::sqlFunction::cos::testFilter	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
@@ -605,8 +591,8 @@ meta::relational::tests::mapping::sqlFunction::exp::testProject	UNEXPLAINED	engi
 meta::relational::tests::mapping::sqlFunction::floor::testFilter	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::mapping::sqlFunction::floor::testProject	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::mapping::sqlFunction::indexOf::testProject	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
-meta::relational::tests::mapping::sqlFunction::isNumeric::testFilter	EXPLAINED	edition,row:TEXT_HAS_NO_CASED_LETTER
-meta::relational::tests::mapping::sqlFunction::isNumeric::testProject	EXPLAINED	edition,row:TEXT_HAS_NO_CASED_LETTER
+meta::relational::tests::mapping::sqlFunction::isNumeric::testFilter	UNEXPLAINED		beyond the style: the door's plan with every part of its style the product's is not the product's: statement 15 at 7: SELECT lower(t0.stringToInt) = upper(t0.st...
+meta::relational::tests::mapping::sqlFunction::isNumeric::testProject	UNEXPLAINED		beyond the style: the door's plan with every part of its style the product's is not the product's: statement 15 at 7: SELECT lower(t0.stringToInt) = upper(t0.st...
 meta::relational::tests::mapping::sqlFunction::left::testFilter	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::mapping::sqlFunction::left::testProject	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::mapping::sqlFunction::log::testProject	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
@@ -620,7 +606,7 @@ meta::relational::tests::mapping::sqlFunction::parseDate::testToSQLStringParseDa
 meta::relational::tests::mapping::sqlFunction::parseDate::testToSQLStringWithParseDateInQueryForH2	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::mapping::sqlFunction::parseDecimal::testToSQLStringParseDecimalExecutioninH2	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::mapping::sqlFunction::parseDecimal::testToSQLStringParseDecimalSQLCompilationinH2	UNEXPLAINED		beyond the style: the door's plan with every part of its style the product's is not the product's: statement 15 at 40: SELECT CAST(rtrim(trim(t0.string2Decimal)...
-meta::relational::tests::mapping::sqlFunction::parseInteger::testToSQLStringParseIntegerinH2	UNEXPLAINED	engineText,edition,rows	the style's own parts write it; against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legen...
+meta::relational::tests::mapping::sqlFunction::parseInteger::testToSQLStringParseIntegerinH2	UNEXPLAINED	engineText	the style's own parts write it; against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legen...
 meta::relational::tests::mapping::sqlFunction::pow::testProject	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::mapping::sqlFunction::rem::testFilter	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::mapping::sqlFunction::rem::testProject	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
@@ -628,19 +614,19 @@ meta::relational::tests::mapping::sqlFunction::replace::testFilter	UNEXPLAINED	e
 meta::relational::tests::mapping::sqlFunction::replace::testProject	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::mapping::sqlFunction::right::testFilter	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::mapping::sqlFunction::right::testProject	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
-meta::relational::tests::mapping::sqlFunction::round::testFilter	UNEXPLAINED	engineText,form:ActivityTexts,edition,rows	the style's own parts write it
-meta::relational::tests::mapping::sqlFunction::round::testProject	UNEXPLAINED	engineText,form:ActivityTexts,edition,rows	the style's own parts write it
+meta::relational::tests::mapping::sqlFunction::round::testFilter	UNEXPLAINED		beyond the style: the door's plan with every part of its style the product's is not the product's: statement 15 at 17: SELECT CAST(ROUND(t0.float1) AS BIGINT) A...
+meta::relational::tests::mapping::sqlFunction::round::testProject	UNEXPLAINED		beyond the style: the door's plan with every part of its style the product's is not the product's: statement 15 at 17: SELECT CAST(ROUND(t0.float1) AS BIGINT) A...
 meta::relational::tests::mapping::sqlFunction::rtrim::testFilter	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::mapping::sqlFunction::rtrim::testProject	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::mapping::sqlFunction::sin::testProject	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
-meta::relational::tests::mapping::sqlFunction::sqrt::testFilter	UNEXPLAINED	engineText,form:ActivityTexts,edition,rows	the style's own parts write it
-meta::relational::tests::mapping::sqlFunction::sqrt::testProject	UNEXPLAINED	engineText,form:ActivityTexts,edition,rows	the style's own parts write it
+meta::relational::tests::mapping::sqlFunction::sqrt::testFilter	UNEXPLAINED		beyond the style: the door's plan with every part of its style the product's is not the product's: statement 15 at 7: SELECT sqrt(t0.int1) AS sqrt FROM dataTabl...
+meta::relational::tests::mapping::sqlFunction::sqrt::testProject	UNEXPLAINED		beyond the style: the door's plan with every part of its style the product's is not the product's: statement 15 at 7: SELECT sqrt(t0.int1) AS sqrt FROM dataTabl...
 meta::relational::tests::mapping::sqlFunction::stddev::population::testProject	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::mapping::sqlFunction::stddev::sample::testProject	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::mapping::sqlFunction::stringToDate::testToSQLStringconvertToDateinH2	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::mapping::sqlFunction::stringToDate::testToSQLStringconvertToDateinH2UserDefinedFormat	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
-meta::relational::tests::mapping::sqlFunction::stringToFloat::testFilter	EXPLAINED	edition,row:TEXT_CAST_TO_FLOAT
-meta::relational::tests::mapping::sqlFunction::stringToFloat::testProject	UNEXPLAINED	engineText,form:ActivityTexts,edition,rows	the style's own parts write it
+meta::relational::tests::mapping::sqlFunction::stringToFloat::testFilter	UNEXPLAINED		beyond the style: the door's plan with every part of its style the product's is not the product's: statement 15 at 7: SELECT CAST(t0.string2float AS DOUBLE) AS ...
+meta::relational::tests::mapping::sqlFunction::stringToFloat::testProject	UNEXPLAINED		beyond the style: the door's plan with every part of its style the product's is not the product's: statement 15 at 7: SELECT CAST(t0.string2float AS DOUBLE) AS ...
 meta::relational::tests::mapping::sqlFunction::tan::testFilter	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::mapping::sqlFunction::tan::testProject	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::mapping::sqlFunction::toString::testFilter	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
@@ -660,9 +646,6 @@ meta::relational::tests::mapping::union::biTemporal::testBiTemporalUnionAsJoinTa
 meta::relational::tests::mapping::union::biTemporal::testBiTemporalUnionJoin_milestoningColumnInOnClause	UNEXPLAINED	form:ActivityTexts	the style's own parts write it
 meta::relational::tests::mapping::union::biTemporal::testBiTemporalUnionWithSelfJoin_duplicateColumnRegression	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::mapping::union::extend::testSimpleQueryFromWithFilterInMapping	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
-meta::relational::tests::mapping::union::partial::testProject	EXPLAINED	edition,row:EMPTY_CELL_TEXT_AS_TDS_NULL
-meta::relational::tests::mapping::union::partial::testProjectAutoMap	EXPLAINED	edition,row:EMPTY_CELL_TEXT_AS_TDS_NULL
-meta::relational::tests::mapping::union::partial::testProjectShareSet	EXPLAINED	edition,row:EMPTY_CELL_TEXT_AS_TDS_NULL
 meta::relational::tests::mapping::union::testChainedUnions	UNEXPLAINED	form:ActivityTexts	the style's own parts write it
 meta::relational::tests::mapping::union::testProjectThroughAsso	UNEXPLAINED	form:ActivityTexts	the style's own parts write it
 meta::relational::tests::mapping::union::testProjectThroughAssoWithJoinInMapping	UNEXPLAINED	form:ActivityTexts	the style's own parts write it
@@ -698,14 +681,14 @@ meta::relational::tests::projection::aggregation::testSubAggregationWithJoinStri
 meta::relational::tests::projection::aggregation::testSubAggregationWithMax	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::projection::aggregation::testSubAggregationWithTopLevelIf	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::projection::aggregation::testTwoSubAggregationSameProperty	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
-meta::relational::tests::projection::association::toMany::testAssociationToMany	UNEXPLAINED	engineText,form:ActivityTexts,edition,rows	the style's own parts write it
-meta::relational::tests::projection::association::toMany::testAssociationToManyColumnProtocol	UNEXPLAINED	engineText,form:ActivityTexts,edition,rows	the style's own parts write it
-meta::relational::tests::projection::association::toMany::testAssociationToManyColumnProtocolOneColumn	UNEXPLAINED	engineText,form:ActivityTexts,edition,rows	the style's own parts write it
-meta::relational::tests::projection::association::toMany::testAssociationToManyColumnProtocolWithDoc	UNEXPLAINED	engineText,form:ActivityTexts,edition,rows	the style's own parts write it
-meta::relational::tests::projection::association::toMany::testAssociationToManyDeepTwo	UNEXPLAINED	engineText,form:ActivityTexts,edition,rows	the style's own parts write it
+meta::relational::tests::projection::association::toMany::testAssociationToMany	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
+meta::relational::tests::projection::association::toMany::testAssociationToManyColumnProtocol	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
+meta::relational::tests::projection::association::toMany::testAssociationToManyColumnProtocolOneColumn	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
+meta::relational::tests::projection::association::toMany::testAssociationToManyColumnProtocolWithDoc	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
+meta::relational::tests::projection::association::toMany::testAssociationToManyDeepTwo	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::projection::association::toMany::testQualifiedPropertyUsingColumnProtocol	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
-meta::relational::tests::projection::association::toOne::testAssociationToOne	UNEXPLAINED	engineText,form:ActivityTexts,edition,rows	the style's own parts write it
-meta::relational::tests::projection::association::toOne::testAssociationToOneWithQuery	UNEXPLAINED	engineText,form:ActivityTexts,edition,rows	the style's own parts write it
+meta::relational::tests::projection::association::toOne::testAssociationToOne	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
+meta::relational::tests::projection::association::toOne::testAssociationToOneWithQuery	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::projection::association::toOne::testTwoAssociationsToOneBranchWithQuery	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::projection::drop::testSimpleDrop	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::projection::drop::testSimpleNestedDrop	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
@@ -761,13 +744,13 @@ meta::relational::tests::projection::filter::testIsNotNullColumn	UNEXPLAINED	eng
 meta::relational::tests::projection::filter::testIsNullColumn	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::projection::filter::testParametrizedEnumFilter	UNEXPLAINED	form:LoweringForms	the style's own parts write it
 meta::relational::tests::projection::function::abs::testAbs	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
-meta::relational::tests::projection::function::date::testDateDiffZeroToOne	UNEXPLAINED	engineText,form:ActivityTexts,edition,rows	the style's own parts write it
+meta::relational::tests::projection::function::date::testDateDiffZeroToOne	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::projection::function::date::testDayOfMonth	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::projection::function::date::testMonthNumberZeroToOne	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::projection::function::date::testWeekOfYearWithZeroToOne	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::projection::function::date::testYearZeroToOne	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
-meta::relational::tests::projection::function::testFunctionAndPathOneSide	UNEXPLAINED	engineText,form:ActivityTexts,edition,rows	the style's own parts write it
-meta::relational::tests::projection::function::testFunctionAndPathOtherSide	UNEXPLAINED	engineText,form:ActivityTexts,edition,rows	the style's own parts write it
+meta::relational::tests::projection::function::testFunctionAndPathOneSide	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
+meta::relational::tests::projection::function::testFunctionAndPathOtherSide	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::projection::function::testFunctionWithMapAndMultiply	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::projection::function::testFunctionWithMapAndMultiplyLegacyTds	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::projection::function::testFunctionWithMapAndUnaryMinus	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
@@ -777,22 +760,21 @@ meta::relational::tests::projection::function::testNestedPlusFunctionAndMappingD
 meta::relational::tests::projection::function::testNestedPlusFunctionAndNestedMappingDynaFunction	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::projection::function::testSameBehaviorForNestedAddAndPlus	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::projection::function::testSimpleFunction	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
-meta::relational::tests::projection::function::testSimpleFunctionWithToManyMap	UNEXPLAINED	engineText,form:ActivityTexts,edition,rows	the style's own parts write it
-meta::relational::tests::projection::function::testSimpleFunctionWithToOne	UNEXPLAINED	engineText,form:ActivityTexts,edition,rows	the style's own parts write it
-meta::relational::tests::projection::function::testSimpleFunctionWithTwoToManyMap	UNEXPLAINED	engineText,form:ActivityTexts,edition,rows	the style's own parts write it
-meta::relational::tests::projection::function::testSimpleRealFunction	UNEXPLAINED	engineText,form:ActivityTexts,edition,rows	the style's own parts write it
+meta::relational::tests::projection::function::testSimpleFunctionWithToManyMap	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
+meta::relational::tests::projection::function::testSimpleFunctionWithToOne	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
+meta::relational::tests::projection::function::testSimpleFunctionWithTwoToManyMap	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
+meta::relational::tests::projection::function::testSimpleRealFunction	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::projection::functionvariables::testProjectOnQualifiedPropertyReturningAConstant	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::projection::functionvariables::testProjectReferenceInRhsFilterWithConflictingVarNamesViaQualifiedProperty	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::projection::functionvariables::testProjectReferenceInRhsFilterWithDistinctVarNamesViaNonPropertyFunctionExpression	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::projection::functionvariables::testProjectReferenceInRhsFilterWithDistinctVarNamesViaQualifiedProperty	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::projection::functionvariables::testProjectReferenceInRhsFilterWithPotentiallyConflictingVarNamesViaQualifiedProperty	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
-meta::relational::tests::projection::functionvariables::testVariableReferenceInFilterWithSameNameAsThatInParentProject	EXPLAINED	edition,row:EMPTY_CELL_TEXT_AS_TDS_NULL
-meta::relational::tests::projection::functionvariables::testVariableReferenceInMapWithNestedFilter	UNEXPLAINED	engineText,form:ActivityTexts,edition,rows	the style's own parts write it
-meta::relational::tests::projection::functionvariables::testVariableReferenceInMapWithSameNameAsThatInParentProject	UNEXPLAINED	engineText,form:ActivityTexts,edition,rows	the style's own parts write it
-meta::relational::tests::projection::functionvariables::testVariableReferenceWithNestedFilterMultiple	UNEXPLAINED	engineText,form:ActivityTexts,edition,rows	the style's own parts write it
+meta::relational::tests::projection::functionvariables::testVariableReferenceInMapWithNestedFilter	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
+meta::relational::tests::projection::functionvariables::testVariableReferenceInMapWithSameNameAsThatInParentProject	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
+meta::relational::tests::projection::functionvariables::testVariableReferenceWithNestedFilterMultiple	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::projection::limit::testSimpleLimit	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
-meta::relational::tests::projection::qualifier::testDerivedWithFiltering	UNEXPLAINED	engineText,form:ActivityTexts,edition,rows	the style's own parts write it
-meta::relational::tests::projection::qualifier::testDerivedWithFilteringTwoProperties	UNEXPLAINED	engineText,form:ActivityTexts,edition,rows	the style's own parts write it
+meta::relational::tests::projection::qualifier::testDerivedWithFiltering	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
+meta::relational::tests::projection::qualifier::testDerivedWithFilteringTwoProperties	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::projection::qualifier::testFilterInQualifierWithFilterInMappingInAggGroupBy	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::projection::qualifier::testFilterInQualifierWithFilterInMappingInProjectGroupBy	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::projection::qualifier::testFilterOnRootTypeWithOrWithFilterInQualifier	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
@@ -801,20 +783,20 @@ meta::relational::tests::projection::qualifier::testQualifierFunctionConsistency
 meta::relational::tests::projection::qualifier::testQualifierFunctionConsistencyWithDataTypeProperty	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::projection::qualifier::testQualifierInLambdaDeep	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::projection::qualifier::testQualifierWithFilterWithDataTypeResult	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
-meta::relational::tests::projection::qualifier::testQualifierWithFilteringAndParameters	UNEXPLAINED	engineText,form:ActivityTexts,edition,rows	the style's own parts write it
+meta::relational::tests::projection::qualifier::testQualifierWithFilteringAndParameters	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::projection::qualifier::testQualifierWithVariableArg	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::projection::qualifier::testQualifierWithVariableArgReferencedFirstInFilterEqualCriteria	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::projection::qualifier::testQualifierWithVariableArgWithComplexTypeProperty	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::projection::qualifier::testQualifierWithVariableArgWithComplexTypePropertyAndSubsequentComplexTypePropertyCall	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
-meta::relational::tests::projection::qualifier::testSimpleDerived	UNEXPLAINED	engineText,form:ActivityTexts,edition,rows	the style's own parts write it
+meta::relational::tests::projection::qualifier::testSimpleDerived	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::projection::qualifier::testSimpleDerivedThroughAssociation	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::projection::qualifier::testTwoQualifiersUsingSameJoinWithNoUserParams	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
-meta::relational::tests::projection::simple::testAllOneSimpleProperty	UNEXPLAINED	engineText,form:ActivityTexts,edition,rows	the style's own parts write it
-meta::relational::tests::projection::simple::testAllOneSimplePropertyUsingOpenVariables	UNEXPLAINED	engineText,form:ActivityTexts,edition,rows	the style's own parts write it
-meta::relational::tests::projection::simple::testAllOneSimplePropertyUsingVariable	UNEXPLAINED	engineText,form:ActivityTexts,edition,rows	the style's own parts write it
-meta::relational::tests::projection::simple::testAllOneSimplePropertyUsingVariables	UNEXPLAINED	engineText,form:ActivityTexts,edition,rows	the style's own parts write it
-meta::relational::tests::projection::simple::testAllOneSimplePropertyWithColsFromFunction	UNEXPLAINED	engineText,form:ActivityTexts,edition,rows	the style's own parts write it
-meta::relational::tests::projection::simple::testAllTwoSimpleProperties	UNEXPLAINED	engineText,form:ActivityTexts,edition,rows	the style's own parts write it
+meta::relational::tests::projection::simple::testAllOneSimpleProperty	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
+meta::relational::tests::projection::simple::testAllOneSimplePropertyUsingOpenVariables	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
+meta::relational::tests::projection::simple::testAllOneSimplePropertyUsingVariable	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
+meta::relational::tests::projection::simple::testAllOneSimplePropertyUsingVariables	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
+meta::relational::tests::projection::simple::testAllOneSimplePropertyWithColsFromFunction	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
+meta::relational::tests::projection::simple::testAllTwoSimpleProperties	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::projection::simple::testRoutingWithSubtypePropagation	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::projection::take::testSimpleTake	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::projection::union::testSimpleRelationalUnion	UNEXPLAINED	engineText	the style's own parts write it; against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legen...
@@ -823,7 +805,7 @@ meta::relational::tests::projection::view::testJoinThroughView	UNEXPLAINED	engin
 meta::relational::tests::projection::view::testJoinToView	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::projection::view::testProjectionOfPropertyJoinedToViewWithGroupByAndFilter	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::projection::view::testUnionOnViewsMapping	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
-meta::relational::tests::projection::view::testViewAllOneSimpleProperty	UNEXPLAINED	engineText,form:ActivityTexts,edition,rows	the style's own parts write it
+meta::relational::tests::projection::view::testViewAllOneSimpleProperty	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::projection::view::testViewOnView	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::projection::view::testViewWithGroupBy	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::query::association::toOne::testAssociationToOne	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
@@ -873,18 +855,18 @@ meta::relational::tests::query::filter::in::testInWithVariables	UNEXPLAINED	engi
 meta::relational::tests::query::filter::in::testInWithinQualifiedPropertyCollectionAsLiteralList	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::query::filter::in::testNotContains	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::query::filter::in::testNotIn	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
-meta::relational::tests::query::filter::isolation::testIsolationOfCaseStmtTrueFalseFilters	UNEXPLAINED	engineText,form:ActivityTexts,edition,rows	the style's own parts write it
-meta::relational::tests::query::filter::isolation::testIsolationOfClassFiltersOperatingOnParametersReferencedInIf	UNEXPLAINED	engineText,form:ActivityTexts,edition,rows	the style's own parts write it
+meta::relational::tests::query::filter::isolation::testIsolationOfCaseStmtTrueFalseFilters	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
+meta::relational::tests::query::filter::isolation::testIsolationOfClassFiltersOperatingOnParametersReferencedInIf	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::query::filter::isolation::testLateIsolationOfTypeFilterDoesntPreventMerging	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::query::filter::lessThan::testLessThan	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::query::filter::lessThanEqual::testLessThanEqual	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::query::filter::lessThanEqual::testLessThanEqualString	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
-meta::relational::tests::query::filter::multipleFilters::testFilterAfterFilter	UNEXPLAINED	engineText,form:ActivityTexts,edition,rows	the style's own parts write it
-meta::relational::tests::query::filter::multipleFilters::testFilterInWithJoin	UNEXPLAINED	engineText,form:ActivityTexts,edition,rows	the style's own parts write it
-meta::relational::tests::query::filter::multipleFilters::testMultipleFilters	UNEXPLAINED	engineText,form:ActivityTexts,edition,rows	the style's own parts write it
+meta::relational::tests::query::filter::multipleFilters::testFilterAfterFilter	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
+meta::relational::tests::query::filter::multipleFilters::testFilterInWithJoin	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
+meta::relational::tests::query::filter::multipleFilters::testMultipleFilters	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::query::filter::notEqual::testSelectNotEqual	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::query::filter::notEqual::testSelectNotEqualWithEnumMappedToConstant	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
-meta::relational::tests::query::filter::or::testOrFilterWithTypeFilter	UNEXPLAINED	engineText,form:ActivityTexts,edition,rows	the style's own parts write it
+meta::relational::tests::query::filter::or::testOrFilterWithTypeFilter	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::query::function::concatenate::testAll	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::query::function::concatenate::testAllWithProperty	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::query::function::concatenate::testConcatenateClass	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
@@ -903,7 +885,7 @@ meta::relational::tests::query::function::testFilterUsingIfFunction	UNEXPLAINED	
 meta::relational::tests::query::function::testFilterUsingLengthFunction	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::query::function::testFilterUsingMatchesFunction	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::query::function::testFilterUsingParseDecimalFunction	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
-meta::relational::tests::query::function::testFilterUsingParseIntegerFunction	UNEXPLAINED	engineText,form:ActivityTexts,edition,rows	the style's own parts write it
+meta::relational::tests::query::function::testFilterUsingParseIntegerFunction	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::query::function::testFilterUsingPlusFunction	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::query::function::testFilterUsingStartsWithFunction	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::query::function::testFilterUsingSubstringFunction	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
@@ -980,30 +962,30 @@ meta::relational::tests::tds::groupBy::simpleGroupDistinctCountWithExtendedPrimi
 meta::relational::tests::tds::groupBy::testTableToTDSWithQuotedColumns	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::tds::slice::testSimpleSlice	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::tds::slice::testSimpleSliceZeroSameAsTake	UNEXPLAINED	form:ActivityTexts	the style's own parts write it
-meta::relational::tests::tds::sort::testDoubleSortAsc1	UNEXPLAINED	engineText,form:ActivityTexts,edition,rows	the style's own parts write it
-meta::relational::tests::tds::sort::testDoubleSortAsc1Chain	UNEXPLAINED	engineText,form:ActivityTexts,edition,rows	the style's own parts write it
-meta::relational::tests::tds::sort::testDoubleSortAsc1Helper	UNEXPLAINED	engineText,form:ActivityTexts,edition,rows	the style's own parts write it
-meta::relational::tests::tds::sort::testDoubleSortAsc2	UNEXPLAINED	engineText,form:ActivityTexts,edition,rows	the style's own parts write it
-meta::relational::tests::tds::sort::testDoubleSortAsc2Chain	UNEXPLAINED	engineText,form:ActivityTexts,edition,rows	the style's own parts write it
-meta::relational::tests::tds::sort::testDoubleSortAsc2Helper	UNEXPLAINED	engineText,form:ActivityTexts,edition,rows	the style's own parts write it
-meta::relational::tests::tds::sort::testDoubleSortDesc1Chain	UNEXPLAINED	engineText,form:ActivityTexts,edition,rows	the style's own parts write it
-meta::relational::tests::tds::sort::testDoubleSortDesc1Helper	UNEXPLAINED	engineText,form:ActivityTexts,edition,rows	the style's own parts write it
-meta::relational::tests::tds::sort::testDoubleSortDesc2Chain	UNEXPLAINED	engineText,form:ActivityTexts,edition,rows	the style's own parts write it
-meta::relational::tests::tds::sort::testDoubleSortDesc2Helper	UNEXPLAINED	engineText,form:ActivityTexts,edition,rows	the style's own parts write it
-meta::relational::tests::tds::sort::testDoubleSortMixed	UNEXPLAINED	engineText,form:ActivityTexts,edition,rows	the style's own parts write it
-meta::relational::tests::tds::sort::testDoubleSortMixedChain	UNEXPLAINED	engineText,form:ActivityTexts,edition,rows	the style's own parts write it
-meta::relational::tests::tds::sort::testSimpleSortAsc	UNEXPLAINED	engineText,form:ActivityTexts,edition,rows	the style's own parts write it
-meta::relational::tests::tds::sort::testSimpleSortAscHelper	UNEXPLAINED	engineText,form:ActivityTexts,edition,rows	the style's own parts write it
+meta::relational::tests::tds::sort::testDoubleSortAsc1	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
+meta::relational::tests::tds::sort::testDoubleSortAsc1Chain	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
+meta::relational::tests::tds::sort::testDoubleSortAsc1Helper	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
+meta::relational::tests::tds::sort::testDoubleSortAsc2	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
+meta::relational::tests::tds::sort::testDoubleSortAsc2Chain	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
+meta::relational::tests::tds::sort::testDoubleSortAsc2Helper	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
+meta::relational::tests::tds::sort::testDoubleSortDesc1Chain	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
+meta::relational::tests::tds::sort::testDoubleSortDesc1Helper	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
+meta::relational::tests::tds::sort::testDoubleSortDesc2Chain	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
+meta::relational::tests::tds::sort::testDoubleSortDesc2Helper	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
+meta::relational::tests::tds::sort::testDoubleSortMixed	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
+meta::relational::tests::tds::sort::testDoubleSortMixedChain	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
+meta::relational::tests::tds::sort::testSimpleSortAsc	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
+meta::relational::tests::tds::sort::testSimpleSortAscHelper	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::tds::sort::testSimpleSortAscInputToProject	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
-meta::relational::tests::tds::sort::testSimpleSortAscWithPreval	UNEXPLAINED	engineText,form:ActivityTexts,edition,rows	the style's own parts write it
-meta::relational::tests::tds::sort::testSimpleSortDesc	UNEXPLAINED	engineText,form:ActivityTexts,edition,rows	the style's own parts write it
-meta::relational::tests::tds::sort::testSimpleSortDescHelper	UNEXPLAINED	engineText,form:ActivityTexts,edition,rows	the style's own parts write it
+meta::relational::tests::tds::sort::testSimpleSortAscWithPreval	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
+meta::relational::tests::tds::sort::testSimpleSortDesc	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
+meta::relational::tests::tds::sort::testSimpleSortDescHelper	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::tds::sort::testTableToTDSWithQuotes	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::tds::tabletds::testExtendStringLiteral	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::tds::tabletds::testProjectStringColumn	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::tds::tabletds::testSimpleConcatenate	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::tds::tabletds::testSimpleFilter	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
-meta::relational::tests::tds::tabletds::testSimpleSortAsc	UNEXPLAINED	engineText,form:ActivityTexts,edition,rows	the style's own parts write it
+meta::relational::tests::tds::tabletds::testSimpleSortAsc	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::tds::tdsConcatenate::testConcatenateWithJoin	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::tds::tdsConcatenate::testConcatenateWithPostOperation1	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::tds::tdsConcatenate::testConcatenateWithPostOperation2	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
@@ -1057,16 +1039,16 @@ meta::relational::tests::tds::tdsFilter::testFirstNotNullFunction	UNEXPLAINED	en
 meta::relational::tests::tds::tdsFilter::testInOnColumnInSubselect	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::tds::tdsFilter::testSimpleFilter	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::tds::tdsJoin::testTableToTDSWithQuotesGroupBy	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
-meta::relational::tests::tds::tdsProject::testDropAfterLimit	UNEXPLAINED	engineText,form:ActivityTexts,edition,rows	the style's own parts write it
-meta::relational::tests::tds::tdsProject::testFilterAfterLimit	UNEXPLAINED	engineText,form:ActivityTexts,edition,rows	the style's own parts write it
+meta::relational::tests::tds::tdsProject::testDropAfterLimit	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
+meta::relational::tests::tds::tdsProject::testFilterAfterLimit	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::tds::tdsProject::testFilterAfterLimit2	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::tds::tdsProject::testGetNumber	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
-meta::relational::tests::tds::tdsProject::testLimitAfterDrop	UNEXPLAINED	engineText,form:ActivityTexts,edition,rows	the style's own parts write it
+meta::relational::tests::tds::tdsProject::testLimitAfterDrop	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::tds::tdsProject::testLimitAfterLimit	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
-meta::relational::tests::tds::tdsProject::testLimitAfterSlice	UNEXPLAINED	engineText,form:ActivityTexts,edition,rows	the style's own parts write it
-meta::relational::tests::tds::tdsProject::testLimitAfterTake	UNEXPLAINED	engineText,form:ActivityTexts,edition,rows	the style's own parts write it
+meta::relational::tests::tds::tdsProject::testLimitAfterSlice	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
+meta::relational::tests::tds::tdsProject::testLimitAfterTake	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::tds::tdsProject::testOptionalLimit_NoValue	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
-meta::relational::tests::tds::tdsProject::testOptionalLimit_WithValue	UNEXPLAINED	engineText,form:ActivityTexts,edition,rows	the style's own parts write it
+meta::relational::tests::tds::tdsProject::testOptionalLimit_WithValue	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::tds::tdsProject::testProjectAndProjectAgain	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::tds::tdsProject::testProjectEnumFromOpenVariable	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::tds::tdsProject::testProjectFunctionOnStringColumn	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
@@ -1078,21 +1060,21 @@ meta::relational::tests::tds::tdsProject::testProjectReduceColumns	UNEXPLAINED	e
 meta::relational::tests::tds::tdsProject::testProjectStringColumn	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::tds::tdsProject::testProjectStringLiteral	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::tds::tdsProject::testProjectWithAdjustFunction	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
-meta::relational::tests::tds::tdsProject::testProjectWithColumnSubSet	UNEXPLAINED	engineText,form:ActivityTexts,edition,rows	the style's own parts write it
-meta::relational::tests::tds::tdsProject::testProjectWithColumnSubSetFunctions	UNEXPLAINED	engineText,form:ActivityTexts,edition,rows	the style's own parts write it
-meta::relational::tests::tds::tdsProject::testProjectWithColumnSubSetSQLTest	UNEXPLAINED	engineText,form:ActivityTexts,edition,rows	the style's own parts write it
+meta::relational::tests::tds::tdsProject::testProjectWithColumnSubSet	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
+meta::relational::tests::tds::tdsProject::testProjectWithColumnSubSetFunctions	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
+meta::relational::tests::tds::tdsProject::testProjectWithColumnSubSetSQLTest	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::tds::tdsProject::testProjectWithQuotedColumnFromTableToTDS	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
-meta::relational::tests::tds::tdsProject::testSliceAfterLimit	UNEXPLAINED	engineText,form:ActivityTexts,edition,rows	the style's own parts write it
+meta::relational::tests::tds::tdsProject::testSliceAfterLimit	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::tds::tdsProject::testSortAfterLimit	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
-meta::relational::tests::tds::tdsProject::testTakeAfterLimit	UNEXPLAINED	engineText,form:ActivityTexts,edition,rows	the style's own parts write it
+meta::relational::tests::tds::tdsProject::testTakeAfterLimit	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::tds::tdsRename::testChainedRenameColumns	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::tds::tdsRename::testRenameColumns	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::tds::tdsRename::testRenameColumnsAfterConcatenate	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
-meta::relational::tests::tds::tdsRename::testRenameColumnsAfterGroupBy	UNEXPLAINED	engineText,form:ActivityTexts,edition,rows	the style's own parts write it
+meta::relational::tests::tds::tdsRename::testRenameColumnsAfterGroupBy	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::tds::tdsRename::testRenameColumnsWithQuotes	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::tds::tdsRestrict::testLowerProjectColsEliminated	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::tds::tdsRestrict::testLowerProjectColsNotEliminatedWithDistinct	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
-meta::relational::tests::tds::tdsRestrict::testLowerProjectColsNotEliminatedWithSort	UNEXPLAINED	engineText,form:ActivityTexts,edition,rows	the style's own parts write it
+meta::relational::tests::tds::tdsRestrict::testLowerProjectColsNotEliminatedWithSort	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::tds::tdsRestrict::testProjectAllColumns_Mulitple	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::tds::tdsRestrict::testProjectAllColumns_Single	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::tds::tdsRestrict::testRestrictOnGroupByColumn_DropAllAggColumns	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
@@ -1101,12 +1083,12 @@ meta::relational::tests::tds::tdsRestrict::testRestrictOnGroupByEleminatesUncess
 meta::relational::tests::tds::tdsRestrict::testRestrictOnGroupByEleminatesUnnecessaryAggsWithDistinct	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::tds::tdsRestrict::testRestrictWithPostProcessor	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::tds::tdsRestrictDistinct::testRestrictDistinct_ColumnOrdering	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
-meta::relational::tests::tds::tdsRestrictDistinct::testRestrictDistinct_JoinCutDown_ColumnSpecs	UNEXPLAINED	engineText,form:ActivityTexts,edition,rows	the style's own parts write it
-meta::relational::tests::tds::tdsRestrictDistinct::testRestrictDistinct_JoinCutDown_PostTdsOperations	UNEXPLAINED	engineText,form:ActivityTexts,edition,rows	the style's own parts write it
-meta::relational::tests::tds::tdsRestrictDistinct::testRestrictDistinct_JoinCutDown_ProjectFunctions	UNEXPLAINED	engineText,form:ActivityTexts,edition,rows	the style's own parts write it
+meta::relational::tests::tds::tdsRestrictDistinct::testRestrictDistinct_JoinCutDown_ColumnSpecs	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
+meta::relational::tests::tds::tdsRestrictDistinct::testRestrictDistinct_JoinCutDown_PostTdsOperations	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
+meta::relational::tests::tds::tdsRestrictDistinct::testRestrictDistinct_JoinCutDown_ProjectFunctions	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::tds::tdsRestrictDistinct::testRestrictDistinct_NoJoinCutDown	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
-meta::relational::tests::tds::tdsRestrictDistinct::testRestrictDistinct_NoOptimization_NotAfterProject	UNEXPLAINED	engineText,form:ActivityTexts,edition,rows	the style's own parts write it
-meta::relational::tests::tds::tdsRestrictDistinct::testRestrictDistinct_NoOptimization_NotRestrictFollowedByDistinct	UNEXPLAINED	engineText,form:ActivityTexts,edition,rows	the style's own parts write it
+meta::relational::tests::tds::tdsRestrictDistinct::testRestrictDistinct_NoOptimization_NotAfterProject	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
+meta::relational::tests::tds::tdsRestrictDistinct::testRestrictDistinct_NoOptimization_NotRestrictFollowedByDistinct	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::tds::tdsRestrictDistinct::testRestrictDistinct_NoOptimization_WindowColumns	UNEXPLAINED	engineText	the style's own parts write it; against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legen...
 meta::relational::tests::tds::tdsUnion::testMultiUnion	UNEXPLAINED	engineText	the style's own parts write it; against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legen...
 meta::relational::tests::tds::tdsUnion::testSimpleUnion	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
@@ -1115,6 +1097,3 @@ meta::relational::tests::tds::tdsUnion::testUnionWithJoin	UNEXPLAINED	engineText
 meta::relational::tests::tds::tdsUnion::testUnionWithPostOperation	UNEXPLAINED	engineText	the style's own parts write it; against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legen...
 meta::relational::tests::tds::tdsUnion::testUnionWithPreOperation	UNEXPLAINED	engineText	the style's own parts write it; against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legen...
 meta::relational::tests::tds::tdsUnion::testUnionWithPrePostOperation	UNEXPLAINED	engineText	the style's own parts write it; against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legen...
-meta::relational::validation::showcase::standalone::validateAllConstraints	EXPLAINED	edition,row:FLOAT_TEXT_BY_CAST
-meta::relational::validation::showcase::standalone::validateAllConstraintsWithInnerJoinInFilter	EXPLAINED	edition,row:FLOAT_TEXT_BY_CAST
-meta::relational::validation::showcase::standalone::validateAllConstraintsWithPostTDSOperation2	EXPLAINED	edition,row:FLOAT_TEXT_BY_CAST

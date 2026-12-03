@@ -28,7 +28,7 @@ meta::pure::alloy::connections::tests::relationalMapper::testRelationalSchemaTab
     statement 0 at 0: constant | rows
 meta::pure::alloy::connections::tests::relationalMapper::testRelationalTableMapper	UNEXPLAINED	engineText
     statement 0 at 0: constant | rows
-meta::pure::executionPlan::m2m2r::tests::executeProjectWithNestedDerivedProperty	UNEXPLAINED	engineText,edition,rows
+meta::pure::executionPlan::m2m2r::tests::executeProjectWithNestedDerivedProperty	UNEXPLAINED	engineText
     statement 0 at 0: constant | rows
 meta::pure::executionPlan::m2m2r::tests::planProjectWithDerivedProperty	UNEXPLAINED	engineText
     statement 0 at 0: constant | fusedCell
@@ -72,9 +72,9 @@ meta::pure::executionPlan::tests::testIfOpFilterEnumValueWithClassPropInProject	
     statement 0 at 0: constant | fusedCell
 meta::pure::executionPlan::tests::testMapWithOpenVariableOutsideBlock	UNEXPLAINED	engineText
     statement 0 at 0: constant | fusedCell
-meta::pure::executionPlan::tests::testModelConnectionAgg	UNEXPLAINED	engineText,edition,rows
+meta::pure::executionPlan::tests::testModelConnectionAgg	UNEXPLAINED	engineText
     statement 0 at 0: constant | fusedCell
-meta::pure::executionPlan::tests::testModelConnectionMultipleAgg	UNEXPLAINED	engineText,edition,rows
+meta::pure::executionPlan::tests::testModelConnectionMultipleAgg	UNEXPLAINED	engineText
     statement 0 at 0: constant | fusedCell
 meta::pure::executionPlan::tests::testModelConnectionSimple	UNEXPLAINED	engineText
     statement 0 at 0: constant | fusedCell
@@ -118,9 +118,9 @@ meta::pure::graphFetch::tests::XStore::milestoning::CrossStoreGraphFetchWithRela
     statement 0 at 13: SELECT CAST(CASE WHEN COUNT(*) = 1 THEN MIN(JSON_OBJECT('customer($processingDate, $businessD | SELECT CAST(COALESCE(JSON_ARRAYAGG(JSON_OBJECT('customer($processingDate, $businessDate)': (S
 meta::pure::graphFetch::tests::XStore::milestoning::CrossStoreGraphFetchWithRelationalMilestonedFlowDownM2M	UNEXPLAINED	form:LoweringForms
     statement 0 at 13: SELECT CAST(CASE WHEN COUNT(*) = 1 THEN MIN(JSON_OBJECT('customer($processingDate, $businessD | SELECT CAST(COALESCE(JSON_ARRAYAGG(JSON_OBJECT('customer($processingDate, $businessDate)': (S
-meta::pure::graphFetch::tests::XStore::ordered::testOrderedCrossStoreGraphFetchWithComplexQualifierExpression	UNEXPLAINED	form:LoweringForms,edition,rows
+meta::pure::graphFetch::tests::XStore::ordered::testOrderedCrossStoreGraphFetchWithComplexQualifierExpression	UNEXPLAINED	form:LoweringForms
     statement 0 at 13: SELECT CAST(CASE WHEN COUNT(*) = 1 THEN MIN(JSON_OBJECT('trade': (SELECT JSON_OBJECT('tradeId | SELECT CAST(COALESCE(JSON_ARRAYAGG(JSON_OBJECT('trade': (SELECT JSON_OBJECT('tradeId': CAST(C
-meta::pure::graphFetch::tests::XStore::ordered::testOrderedCrossStoreGraphFetchWithComplexQualifierExpressionReuse	UNEXPLAINED	form:LoweringForms,edition,rows
+meta::pure::graphFetch::tests::XStore::ordered::testOrderedCrossStoreGraphFetchWithComplexQualifierExpressionReuse	UNEXPLAINED	form:LoweringForms
     statement 0 at 13: SELECT CAST(CASE WHEN COUNT(*) = 1 THEN MIN(JSON_OBJECT('trade': (SELECT JSON_OBJECT('tradeId | SELECT CAST(COALESCE(JSON_ARRAYAGG(JSON_OBJECT('trade': (SELECT JSON_OBJECT('tradeId': CAST(C
 meta::pure::graphFetch::tests::XStore::ordered::testSimpleOrderedCrossStoreGraphFetchMultiLevelXStoreRequirements	UNEXPLAINED	form:LoweringForms
     statement 0 at 13: SELECT CAST(CASE WHEN COUNT(*) = 1 THEN MIN(JSON_OBJECT('tradeId': CAST(CASE WHEN CAST(("t0". | SELECT CAST(COALESCE(JSON_ARRAYAGG(JSON_OBJECT('tradeId': CAST(CASE WHEN CAST(("t0".data)."s_
@@ -368,18 +368,18 @@ meta::relational::testDataGeneration::tests::testSimpleViewRootToJoin	UNEXPLAINE
     statement 0 at 123: ID" AS VARCHAR) END AS "v1", CASE WHEN (formatdatetime("_u"."SETTLEMENTDATETIME", 'yyyy''-''MM''-''dd'' ''HH'':''mm'':'' | ID" AS VARCHAR) END AS "v1", CASE WHEN (CASE WHEN "_u"."SETTLEMENTDATETIME" IS NULL THEN CAST(NULL AS VARCHAR) ELSE form
 meta::relational::testDataGeneration::tests::testUnionViewOnView	UNEXPLAINED	form:Printing
     statement 0 at 123: ID" AS VARCHAR) END AS "v1", CASE WHEN (formatdatetime("_u"."SETTLEMENTDATETIME", 'yyyy''-''MM''-''dd'' ''HH'':''mm'':'' | ID" AS VARCHAR) END AS "v1", CASE WHEN (CASE WHEN "_u"."SETTLEMENTDATETIME" IS NULL THEN CAST(NULL AS VARCHAR) ELSE form
-meta::relational::tests::advanced::failures::moveFilterInOnClause::failMoveFilterInOnClauseJoin	UNEXPLAINED	engineText,edition,rows
-    statement 0 at 35: SELECT coalesce((SELECT STRING_AGG(coalesce(CAST("_cells"."v" AS VARCHAR), 'TDSNull'), ',' ORDER BY "_cells"."v" AS | SELECT coalesce((SELECT STRING_AGG(CAST("_cells"."v" AS VARCHAR), ',' ORDER BY "_cells"."v" ASC NULLS LAST) FROM ( 
-meta::relational::tests::advanced::failures::moveFilterInOnClause::failMoveFilterInOnClauseModel	UNEXPLAINED	engineText,edition,rows
-    statement 0 at 35: SELECT coalesce((SELECT STRING_AGG(coalesce(CAST("_cells"."v" AS VARCHAR), 'TDSNull'), ',' ORDER BY "_cells"."v" AS | SELECT coalesce((SELECT STRING_AGG(CAST("_cells"."v" AS VARCHAR), ',' ORDER BY "_cells"."v" ASC NULLS LAST) FROM ( 
+meta::relational::tests::advanced::failures::moveFilterInOnClause::failMoveFilterInOnClauseJoin	UNEXPLAINED	engineText
+    statement 0 at 0: constant | fusedCell
+meta::relational::tests::advanced::failures::moveFilterInOnClause::failMoveFilterInOnClauseModel	UNEXPLAINED	engineText
+    statement 0 at 0: constant | fusedCell
 meta::relational::tests::advanced::forced::filter::testFilterMappingWithProjectionOverlappForcedCorrelated	UNEXPLAINED	engineText
     statement 0 at 0: meta::relational::functions::asserts::assertSameSQL | assertEquals
 meta::relational::tests::advanced::forced::filter::testFilterMappingWithProjectionOverlappForcedOnClause	UNEXPLAINED	engineText
     statement 0 at 0: meta::relational::functions::asserts::assertSameSQL | assertEquals
-meta::relational::tests::advanced::forced::qualifier::testDerivedWithFilteringTwoPropertiesForcedCorrelated	UNEXPLAINED	engineText,edition,rows
-    statement 0 at 35: SELECT coalesce((SELECT STRING_AGG(coalesce(CAST("_cells"."v" AS VARCHAR), 'TDSNull'), ',' ORDER BY "_cells"."v" AS | SELECT coalesce((SELECT STRING_AGG(CAST("_cells"."v" AS VARCHAR), ',' ORDER BY "_cells"."v" ASC NULLS LAST) FROM ( 
-meta::relational::tests::advanced::forced::qualifier::testDerivedWithFilteringTwoPropertiesForcedOnClause	UNEXPLAINED	engineText,edition,rows
-    statement 0 at 35: SELECT coalesce((SELECT STRING_AGG(coalesce(CAST("_cells"."v" AS VARCHAR), 'TDSNull'), ',' ORDER BY "_cells"."v" AS | SELECT coalesce((SELECT STRING_AGG(CAST("_cells"."v" AS VARCHAR), ',' ORDER BY "_cells"."v" ASC NULLS LAST) FROM ( 
+meta::relational::tests::advanced::forced::qualifier::testDerivedWithFilteringTwoPropertiesForcedCorrelated	UNEXPLAINED	engineText
+    statement 0 at 0: constant | fusedCell
+meta::relational::tests::advanced::forced::qualifier::testDerivedWithFilteringTwoPropertiesForcedOnClause	UNEXPLAINED	engineText
+    statement 0 at 0: constant | fusedCell
 meta::relational::tests::advanced::forced::structure::testQualifierQuery	UNEXPLAINED	engineText
     statement 0 at 0: constant | fusedCell
 meta::relational::tests::advanced::forced::structure::testQualifierQueryWithOr	UNEXPLAINED	engineText
@@ -448,10 +448,6 @@ meta::relational::tests::functions::objectReferenceIn::testObjectReferenceInWith
     statement 0 at 13: SELECT CAST(CASE WHEN COUNT(*) = 1 THEN MIN(JSON_OBJECT('id': "t0".id, 'product(2015-10-16)': | SELECT CAST(COALESCE(JSON_ARRAYAGG(JSON_OBJECT('id': "t0".id, 'product(2015-10-16)': (SELECT 
 meta::relational::tests::functions::objectReferenceIn::testObjectReferneceInWithMilestonedRootClass	UNEXPLAINED	form:LoweringForms
     statement 0 at 13: SELECT CAST(CASE WHEN COUNT(*) = 1 THEN MIN(JSON_OBJECT('id': "t0".id, 'name': "t0".name, 'ty | SELECT CAST(COALESCE(JSON_ARRAYAGG(JSON_OBJECT('id': "t0".id, 'name': "t0".name, 'type': "t0"
-meta::relational::tests::functions::pureToSqlQuery::tesIsToOneDataTypeFunctionExpressionSequence	STAMPS	edition
-    statement 0 at 123: ll_0" FROM ( SELECT * FROM (VALUES ('fn:c1891bf5:8965', NULL)) AS "_tds0"("id", "name") WHERE "_tds0"."id" = 'fn:c1891bf | ll_0" FROM ( SELECT * FROM (VALUES ('fn:dcbd61a5:8851', NULL)) AS "_tds0"("id", "name") WHERE "_tds0"."id" = 'fn:dcbd61a
-meta::relational::tests::functions::pureToSqlQuery::tesIsToOneDataTypeFunctionExpressionSequenceWithCastExpressions	STAMPS	edition
-    statement 0 at 123: ll_0" FROM ( SELECT * FROM (VALUES ('fn:68ba1e4:5003', NULL)) AS "_tds0"("id", "name") WHERE "_tds0"."id" = 'fn:68ba1e4: | ll_0" FROM ( SELECT * FROM (VALUES ('fn:a503fd01:4946', NULL)) AS "_tds0"("id", "name") WHERE "_tds0"."id" = 'fn:a503fd0
 meta::relational::tests::functions::pureToSqlQuery::tesIsToOneDataTypeFunctionExpressionSequenceWithQualifiers	UNEXPLAINED	
     beyond the style: the door's plan with every part of its style the product's is not the product's: statement 37661 at 5543: ll_0" FROM ( SELECT * FROM (VALUES ('fn:e5fd2d02:3600', NULL)) AS "_tds0"("id", "name") WHERE "_tds0"."id" = 'fn:e5fd2d0 | ll_0" FROM ( SELECT * FROM (VALUES ('fn:d2ee0683:3600', NULL)) AS "_tds0"("id", "name") WHERE "_tds0"."id" = 'fn:d2ee068
 meta::relational::tests::functions::sqlstring::testEnumPropertyEqualityIsNotNullSafe	UNEXPLAINED	engineText
@@ -460,17 +456,17 @@ meta::relational::tests::functions::sqlstring::testEqualityInFilterOnOptionalPro
     statement 0 at 0: constant | fusedCell
 meta::relational::tests::functions::sqlstring::testGenerateDateDiffExpressionForH2ForDifferenceInDays	UNEXPLAINED	engineText
     statement 0 at 0: constant | fusedCell
-meta::relational::tests::functions::sqlstring::testGenerateDateDiffExpressionForH2ForDifferenceInHours	UNEXPLAINED	engineText,edition,rows
+meta::relational::tests::functions::sqlstring::testGenerateDateDiffExpressionForH2ForDifferenceInHours	UNEXPLAINED	engineText
     statement 0 at 0: constant | fusedCell
 meta::relational::tests::functions::sqlstring::testGenerateDateDiffExpressionForH2ForDifferenceInMilliseconds	UNEXPLAINED	engineText
     statement 0 at 0: constant | fusedCell
-meta::relational::tests::functions::sqlstring::testGenerateDateDiffExpressionForH2ForDifferenceInMinutes	UNEXPLAINED	engineText,edition,rows
+meta::relational::tests::functions::sqlstring::testGenerateDateDiffExpressionForH2ForDifferenceInMinutes	UNEXPLAINED	engineText
     statement 0 at 0: constant | fusedCell
 meta::relational::tests::functions::sqlstring::testGenerateDateDiffExpressionForH2ForDifferenceInMonths	UNEXPLAINED	engineText
     statement 0 at 0: constant | fusedCell
-meta::relational::tests::functions::sqlstring::testGenerateDateDiffExpressionForH2ForDifferenceInSeconds	UNEXPLAINED	engineText,edition,rows
+meta::relational::tests::functions::sqlstring::testGenerateDateDiffExpressionForH2ForDifferenceInSeconds	UNEXPLAINED	engineText
     statement 0 at 0: constant | fusedCell
-meta::relational::tests::functions::sqlstring::testGenerateDateDiffExpressionForH2ForDifferenceInWeeks	UNEXPLAINED	engineText,edition,rows
+meta::relational::tests::functions::sqlstring::testGenerateDateDiffExpressionForH2ForDifferenceInWeeks	UNEXPLAINED	engineText
     statement 0 at 0: constant | fusedCell
 meta::relational::tests::functions::sqlstring::testGenerateDateDiffExpressionForH2ForDifferenceInYears	UNEXPLAINED	engineText
     statement 0 at 0: constant | fusedCell
@@ -500,13 +496,13 @@ meta::relational::tests::functions::sqlstring::testToSQLStringNonPrestoSchemaNam
     statement 0 at 0: constant | fusedCell
 meta::relational::tests::functions::sqlstring::testToSQLStringSplitPart	UNEXPLAINED	engineText
     statement 0 at 0: constant | fusedCell
-meta::relational::tests::functions::sqlstring::testToSQLStringSubstrFoldsLiteralIndexes	UNEXPLAINED	engineText,edition,rows
+meta::relational::tests::functions::sqlstring::testToSQLStringSubstrFoldsLiteralIndexes	UNEXPLAINED	engineText
     statement 0 at 0: constant | fusedCell
-meta::relational::tests::functions::sqlstring::testToSQLStringSubstrWithComputedIndex	UNEXPLAINED	engineText,edition,rows
+meta::relational::tests::functions::sqlstring::testToSQLStringSubstrWithComputedIndex	UNEXPLAINED	engineText
     statement 0 at 0: constant | fusedCell
 meta::relational::tests::functions::sqlstring::testToSQLStringSubstringIsUncorrectedByDefault	UNEXPLAINED	engineText
     statement 0 at 0: constant | fusedCell
-meta::relational::tests::functions::sqlstring::testToSQLStringToNumericCasts	UNEXPLAINED	engineText,edition,rows
+meta::relational::tests::functions::sqlstring::testToSQLStringToNumericCasts	UNEXPLAINED	engineText
     statement 0 at 0: constant | fusedCell
 meta::relational::tests::functions::sqlstring::testToSqlGenerationFirstDayOfWeek	UNEXPLAINED	engineText
     statement 0 at 0: constant | fusedCell
@@ -932,14 +928,8 @@ meta::relational::tests::mapping::propertyfunc::withjoin::testSimplePropertyFunc
     statement 0 at 0: constant | fusedCell
 meta::relational::tests::mapping::propertyfunc::withjoin::testSimplePropertyFuncQueryWithJoin	UNEXPLAINED	engineText
     statement 0 at 0: constant | fusedCell
-meta::relational::tests::mapping::relation::testAutoInferPKEmptyForAggregate	STAMPS	edition
-    statement 0 at 123:        SELECT *       FROM (VALUES ('fn:464bdba0:5210', NULL)) AS "_tds0"("id", "name")       WHERE "_tds0"."id" = 'fn:4 |        SELECT *       FROM (VALUES ('fn:a859aa49:5191', NULL)) AS "_tds0"("id", "name")       WHERE "_tds0"."id" = 'fn:a
 meta::relational::tests::mapping::relation::testAutoInferPKEmptyForNonAccessorLeaf	UNEXPLAINED	
     beyond the style: the door's plan with every part of its style the product's is not the product's: statement 178 at 244:        SELECT *       FROM (VALUES ('fn:41a97e2c:5881', NULL)) AS "_tds0"("id", "name")       WHERE "_tds0"."id" = 'fn:4 |        SELECT *       FROM (VALUES ('fn:12cc71b9:5730', NULL)) AS "_tds0"("id", "name")       WHERE "_tds0"."id" = 'fn:1
-meta::relational::tests::mapping::relation::testAutoInferPKEmptyForPivot	STAMPS	edition
-    statement 0 at 123:        SELECT *       FROM (VALUES ('fn:5a455898:5617', NULL)) AS "_tds0"("id", "name")       WHERE "_tds0"."id" = 'fn:5 |        SELECT *       FROM (VALUES ('fn:bb6a9acd:5598', NULL)) AS "_tds0"("id", "name")       WHERE "_tds0"."id" = 'fn:b
-meta::relational::tests::mapping::relation::testAutoInferPKFromGroupBy	STAMPS	edition
-    statement 0 at 123:        SELECT *       FROM (VALUES ('fn:db13ba7e:5336', NULL)) AS "_tds0"("id", "name")       WHERE "_tds0"."id" = 'fn:d |        SELECT *       FROM (VALUES ('fn:a932de3d:5317', NULL)) AS "_tds0"("id", "name")       WHERE "_tds0"."id" = 'fn:a
 meta::relational::tests::mapping::relation::testAutoInferPKFromInnerJoinWithExtend	UNEXPLAINED	
     beyond the style: the door's plan with every part of its style the product's is not the product's: statement 201 at 250:        SELECT *       FROM (VALUES ('fn:4ff50451:17807', NULL)) AS "_tds0"("id", "name")       WHERE "_tds0"."id" = 'fn: |        SELECT *       FROM (VALUES ('fn:2adac67b:17737', NULL)) AS "_tds0"("id", "name")       WHERE "_tds0"."id" = 'fn:
 meta::relational::tests::mapping::relation::testAutoInferPKFromJoin	UNEXPLAINED	
@@ -952,10 +942,6 @@ meta::relational::tests::mapping::relation::testAutoInferPKThroughComposedJoin	U
     beyond the style: the door's plan with every part of its style the product's is not the product's: statement 201 at 250:        SELECT *       FROM (VALUES ('fn:29c98968:11528', NULL)) AS "_tds0"("id", "name")       WHERE "_tds0"."id" = 'fn: |        SELECT *       FROM (VALUES ('fn:9b567295:11311', NULL)) AS "_tds0"("id", "name")       WHERE "_tds0"."id" = 'fn:
 meta::relational::tests::mapping::relation::testAutoInferPKThroughDistinctThenFilter	UNEXPLAINED	
     beyond the style: the door's plan with every part of its style the product's is not the product's: statement 201 at 250:        SELECT *       FROM (VALUES ('fn:fc6ff9f1:4874', NULL)) AS "_tds0"("id", "name")       WHERE "_tds0"."id" = 'fn:f |        SELECT *       FROM (VALUES ('fn:b130a39c:4725', NULL)) AS "_tds0"("id", "name")       WHERE "_tds0"."id" = 'fn:b
-meta::relational::tests::mapping::relation::testAutoInferPKThroughExtend	STAMPS	edition
-    statement 0 at 123:        SELECT *       FROM (VALUES ('fn:f68521bf:6595', NULL)) AS "_tds0"("id", "name")       WHERE "_tds0"."id" = 'fn:f |        SELECT *       FROM (VALUES ('fn:4057e233:6557', NULL)) AS "_tds0"("id", "name")       WHERE "_tds0"."id" = 'fn:4
-meta::relational::tests::mapping::relation::testAutoInferPKThroughExtendThenSelectDroppingPK	STAMPS	edition
-    statement 0 at 123:        SELECT *       FROM (VALUES ('fn:636eae87:7072', NULL)) AS "_tds0"("id", "name")       WHERE "_tds0"."id" = 'fn:6 |        SELECT *       FROM (VALUES ('fn:42b73a97:7034', NULL)) AS "_tds0"("id", "name")       WHERE "_tds0"."id" = 'fn:4
 meta::relational::tests::mapping::relation::testAutoInferPKThroughFilter	UNEXPLAINED	
     beyond the style: the door's plan with every part of its style the product's is not the product's: statement 181 at 251:       SELECT *       FROM (VALUES ('fn:6e22506e:5621', NULL)) AS "_tds0"("id", "name")       WHERE "_tds0"."id" = 'fn:6e |       SELECT *       FROM (VALUES ('fn:6486c927:5474', NULL)) AS "_tds0"("id", "name")       WHERE "_tds0"."id" = 'fn:64
 meta::relational::tests::mapping::relation::testAutoInferPKThroughFilterExtendDistinct	UNEXPLAINED	
@@ -970,18 +956,12 @@ meta::relational::tests::mapping::relation::testAutoInferPKThroughGroupByExtendF
     beyond the style: the door's plan with every part of its style the product's is not the product's: statement 181 at 250:        SELECT *       FROM (VALUES ('fn:6895e7f9:12713', NULL)) AS "_tds0"("id", "name")       WHERE "_tds0"."id" = 'fn: |        SELECT *       FROM (VALUES ('fn:bb8306fa:12564', NULL)) AS "_tds0"("id", "name")       WHERE "_tds0"."id" = 'fn:
 meta::relational::tests::mapping::relation::testAutoInferPKThroughGroupByThenFilter	UNEXPLAINED	
     beyond the style: the door's plan with every part of its style the product's is not the product's: statement 181 at 251:       SELECT *       FROM (VALUES ('fn:7463f770:8190', NULL)) AS "_tds0"("id", "name")       WHERE "_tds0"."id" = 'fn:74 |       SELECT *       FROM (VALUES ('fn:7725a8dd:8041', NULL)) AS "_tds0"("id", "name")       WHERE "_tds0"."id" = 'fn:77
-meta::relational::tests::mapping::relation::testAutoInferPKThroughGroupByThenRename	STAMPS	edition
-    statement 0 at 123:        SELECT *       FROM (VALUES ('fn:8a6b35d6:5738', NULL)) AS "_tds0"("id", "name")       WHERE "_tds0"."id" = 'fn:8 |        SELECT *       FROM (VALUES ('fn:ec21dd97:5719', NULL)) AS "_tds0"("id", "name")       WHERE "_tds0"."id" = 'fn:e
-meta::relational::tests::mapping::relation::testAutoInferPKThroughGroupByThenSelectDroppingPK	STAMPS	edition
-    statement 0 at 123:        SELECT *       FROM (VALUES ('fn:dc39d3a6:5637', NULL)) AS "_tds0"("id", "name")       WHERE "_tds0"."id" = 'fn:d |        SELECT *       FROM (VALUES ('fn:bafcc201:5618', NULL)) AS "_tds0"("id", "name")       WHERE "_tds0"."id" = 'fn:b
 meta::relational::tests::mapping::relation::testAutoInferPKThroughJoinExtendFilterSelect	UNEXPLAINED	
     beyond the style: the door's plan with every part of its style the product's is not the product's: statement 201 at 250:        SELECT *       FROM (VALUES ('fn:9f3083e1:18585', NULL)) AS "_tds0"("id", "name")       WHERE "_tds0"."id" = 'fn: |        SELECT *       FROM (VALUES ('fn:855fc008:18368', NULL)) AS "_tds0"("id", "name")       WHERE "_tds0"."id" = 'fn:
 meta::relational::tests::mapping::relation::testAutoInferPKThroughJoinThenFilterSort	UNEXPLAINED	
     beyond the style: the door's plan with every part of its style the product's is not the product's: statement 201 at 250:        SELECT *       FROM (VALUES ('fn:edc6494c:13027', NULL)) AS "_tds0"("id", "name")       WHERE "_tds0"."id" = 'fn: |        SELECT *       FROM (VALUES ('fn:20045c03:12810', NULL)) AS "_tds0"("id", "name")       WHERE "_tds0"."id" = 'fn:
 meta::relational::tests::mapping::relation::testAutoInferPKThroughJoinThenGroupBy	UNEXPLAINED	
     beyond the style: the door's plan with every part of its style the product's is not the product's: statement 181 at 250:        SELECT *       FROM (VALUES ('fn:a8f651e8:11757', NULL)) AS "_tds0"("id", "name")       WHERE "_tds0"."id" = 'fn: |        SELECT *       FROM (VALUES ('fn:edc2534e:11689', NULL)) AS "_tds0"("id", "name")       WHERE "_tds0"."id" = 'fn:
-meta::relational::tests::mapping::relation::testAutoInferPKThroughRenameThenGroupBy	STAMPS	edition
-    statement 0 at 123:        SELECT *       FROM (VALUES ('fn:96d9655f:6117', NULL)) AS "_tds0"("id", "name")       WHERE "_tds0"."id" = 'fn:9 |        SELECT *       FROM (VALUES ('fn:ed0264fc:6098', NULL)) AS "_tds0"("id", "name")       WHERE "_tds0"."id" = 'fn:e
 meta::relational::tests::mapping::relation::testAutoInferPKThroughSelectThenRenameThenFilter	UNEXPLAINED	
     beyond the style: the door's plan with every part of its style the product's is not the product's: statement 181 at 250:        SELECT *       FROM (VALUES ('fn:1b65f8a:5636', NULL)) AS "_tds0"("id", "name")       WHERE "_tds0"."id" = 'fn:1b |        SELECT *       FROM (VALUES ('fn:f19e46a3:5487', NULL)) AS "_tds0"("id", "name")       WHERE "_tds0"."id" = 'fn:f
 meta::relational::tests::mapping::relation::testAutoInferPKThroughSortLimitFilterRename	UNEXPLAINED	
@@ -990,24 +970,24 @@ meta::relational::tests::mapping::selfJoin::testSelfJoinPropertyMappingOverlap	U
     statement 0 at 0: constant | fusedCell
 meta::relational::tests::mapping::selfJoin::testSelfJoinPropertyMappingWithDynaFunction	UNEXPLAINED	engineText
     statement 0 at 0: constant | fusedCell
-meta::relational::tests::mapping::sqlFunction::acos::testFilter	UNEXPLAINED	engineText,edition,rows
-    statement 0 at 7: SELECT (CASE WHEN ((CAST("t0".int1 AS DOUBLE) / CAST(2 AS DOUBLE))) BETWEEN -1 AND 1 TH | SELECT CASE WHEN abs((CAST("t0".int1 AS DOUBLE) / CAST(2 AS DOUBLE))) > 1 THEN SIGNAL('
-meta::relational::tests::mapping::sqlFunction::acos::testProject	UNEXPLAINED	engineText,edition,rows
-    statement 0 at 7: SELECT (CASE WHEN ((CAST("t0".int1 AS DOUBLE) / CAST(2 AS DOUBLE))) BETWEEN -1 AND 1 TH | SELECT CASE WHEN abs((CAST("t0".int1 AS DOUBLE) / CAST(2 AS DOUBLE))) > 1 THEN SIGNAL('
-meta::relational::tests::mapping::sqlFunction::asin::testFilter	UNEXPLAINED	engineText,edition,rows
-    statement 0 at 7: SELECT (CASE WHEN ((CAST("t0".int1 AS DOUBLE) / CAST(2 AS DOUBLE))) BETWEEN -1 AND 1 TH | SELECT CASE WHEN abs((CAST("t0".int1 AS DOUBLE) / CAST(2 AS DOUBLE))) > 1 THEN SIGNAL('
-meta::relational::tests::mapping::sqlFunction::asin::testProject	UNEXPLAINED	engineText,edition,rows
-    statement 0 at 7: SELECT (CASE WHEN ((CAST("t0".int1 AS DOUBLE) / CAST(2 AS DOUBLE))) BETWEEN -1 AND 1 TH | SELECT CASE WHEN abs((CAST("t0".int1 AS DOUBLE) / CAST(2 AS DOUBLE))) > 1 THEN SIGNAL('
+meta::relational::tests::mapping::sqlFunction::acos::testFilter	UNEXPLAINED	
+    beyond the style: the door's plan with every part of its style the product's is not the product's: statement 11 at 7: SELECT (CASE WHEN ((CAST("t0".int1 AS DOUBLE) / CAST(2 AS DOUBLE))) BETWEEN -1 AND 1 TH | SELECT CASE WHEN abs((CAST("t0".int1 AS DOUBLE) / CAST(2 AS DOUBLE))) > 1 THEN SIGNAL('
+meta::relational::tests::mapping::sqlFunction::acos::testProject	UNEXPLAINED	
+    beyond the style: the door's plan with every part of its style the product's is not the product's: statement 11 at 7: SELECT (CASE WHEN ((CAST("t0".int1 AS DOUBLE) / CAST(2 AS DOUBLE))) BETWEEN -1 AND 1 TH | SELECT CASE WHEN abs((CAST("t0".int1 AS DOUBLE) / CAST(2 AS DOUBLE))) > 1 THEN SIGNAL('
+meta::relational::tests::mapping::sqlFunction::asin::testFilter	UNEXPLAINED	
+    beyond the style: the door's plan with every part of its style the product's is not the product's: statement 11 at 7: SELECT (CASE WHEN ((CAST("t0".int1 AS DOUBLE) / CAST(2 AS DOUBLE))) BETWEEN -1 AND 1 TH | SELECT CASE WHEN abs((CAST("t0".int1 AS DOUBLE) / CAST(2 AS DOUBLE))) > 1 THEN SIGNAL('
+meta::relational::tests::mapping::sqlFunction::asin::testProject	UNEXPLAINED	
+    beyond the style: the door's plan with every part of its style the product's is not the product's: statement 11 at 7: SELECT (CASE WHEN ((CAST("t0".int1 AS DOUBLE) / CAST(2 AS DOUBLE))) BETWEEN -1 AND 1 TH | SELECT CASE WHEN abs((CAST("t0".int1 AS DOUBLE) / CAST(2 AS DOUBLE))) > 1 THEN SIGNAL('
 meta::relational::tests::mapping::sqlFunction::atan::testFilter	UNEXPLAINED	engineText
     statement 0 at 0: constant | fusedCell
 meta::relational::tests::mapping::sqlFunction::atan::testProject	UNEXPLAINED	engineText
     statement 0 at 0: constant | fusedCell
 meta::relational::tests::mapping::sqlFunction::atan2::testProject	UNEXPLAINED	engineText
     statement 0 at 0: constant | fusedCell
-meta::relational::tests::mapping::sqlFunction::castInteger::testFilter	UNEXPLAINED	engineText,edition,rows
-    statement 0 at 7: SELECT CAST("t0".string3 AS BIGINT) AS "castInteger" FROM dataTable AS "t0" WHERE CAST( | SELECT (CASE WHEN "t0".string3 IS NULL THEN NULL WHEN REGEXP_LIKE("t0".string3, '^[+-]?
-meta::relational::tests::mapping::sqlFunction::castInteger::testProject	UNEXPLAINED	engineText,edition,rows
-    statement 0 at 7: SELECT CAST("t0".string3 AS BIGINT) AS "castInteger" FROM dataTable AS "t0" | SELECT (CASE WHEN "t0".string3 IS NULL THEN NULL WHEN REGEXP_LIKE("t0".string3, '^[+-]?
+meta::relational::tests::mapping::sqlFunction::castInteger::testFilter	UNEXPLAINED	
+    beyond the style: the door's plan with every part of its style the product's is not the product's: statement 11 at 7: SELECT CAST("t0".string3 AS BIGINT) AS "castInteger" FROM dataTable AS "t0" WHERE CAST( | SELECT (CASE WHEN "t0".string3 IS NULL THEN NULL WHEN REGEXP_LIKE("t0".string3, '^[+-]?
+meta::relational::tests::mapping::sqlFunction::castInteger::testProject	UNEXPLAINED	
+    beyond the style: the door's plan with every part of its style the product's is not the product's: statement 11 at 7: SELECT CAST("t0".string3 AS BIGINT) AS "castInteger" FROM dataTable AS "t0" | SELECT (CASE WHEN "t0".string3 IS NULL THEN NULL WHEN REGEXP_LIKE("t0".string3, '^[+-]?
 meta::relational::tests::mapping::sqlFunction::ceiling::testFilter	UNEXPLAINED	engineText
     statement 0 at 0: constant | fusedCell
 meta::relational::tests::mapping::sqlFunction::ceiling::testProject	UNEXPLAINED	engineText
@@ -1028,6 +1008,10 @@ meta::relational::tests::mapping::sqlFunction::floor::testProject	UNEXPLAINED	en
     statement 0 at 0: constant | fusedCell
 meta::relational::tests::mapping::sqlFunction::indexOf::testProject	UNEXPLAINED	engineText
     statement 0 at 0: constant | fusedCell
+meta::relational::tests::mapping::sqlFunction::isNumeric::testFilter	UNEXPLAINED	
+    beyond the style: the door's plan with every part of its style the product's is not the product's: statement 11 at 43: ECT REGEXP_LIKE("t0".stringToInt, '^(?:[-]?[0-9]+([.][0-9]+)?)$') AS "isNumeric" FROM dataTable AS "t0" WHERE REGEXP_LIK | ECT REGEXP_LIKE("t0".stringToInt, '^(?:[+-]?([0-9]+([.][0-9]*)?|[.][0-9]+)([eE][+-]?[0-9]+)?)$') AS "isNumeric" FROM dat
+meta::relational::tests::mapping::sqlFunction::isNumeric::testProject	UNEXPLAINED	
+    beyond the style: the door's plan with every part of its style the product's is not the product's: statement 11 at 43: ECT REGEXP_LIKE("t0".stringToInt, '^(?:[-]?[0-9]+([.][0-9]+)?)$') AS "isNumeric" FROM dataTable AS "t0" | ECT REGEXP_LIKE("t0".stringToInt, '^(?:[+-]?([0-9]+([.][0-9]*)?|[.][0-9]+)([eE][+-]?[0-9]+)?)$') AS "isNumeric" FROM dat
 meta::relational::tests::mapping::sqlFunction::left::testFilter	UNEXPLAINED	engineText
     statement 0 at 0: constant | fusedCell
 meta::relational::tests::mapping::sqlFunction::left::testProject	UNEXPLAINED	engineText
@@ -1050,7 +1034,7 @@ meta::relational::tests::mapping::sqlFunction::parseDecimal::testToSQLStringPars
     statement 0 at 0: constant | fusedCell
 meta::relational::tests::mapping::sqlFunction::parseDecimal::testToSQLStringParseDecimalSQLCompilationinH2	UNEXPLAINED	
     beyond the style: the door's plan with every part of its style the product's is not the product's: statement 11 at 42: LECT CAST(rtrim(trim("t0".string2Decimal), 'dD') AS DECIMAL(38, 18)) AS "parseDecimal" FROM dataTable AS "t0" | LECT CAST(rtrim(trim("t0".string2Decimal, '	  '), 'dD') AS DECIMAL(38, 18)) AS "parseDecimal" FROM dataTable AS "t0"
-meta::relational::tests::mapping::sqlFunction::parseInteger::testToSQLStringParseIntegerinH2	UNEXPLAINED	engineText,edition,rows
+meta::relational::tests::mapping::sqlFunction::parseInteger::testToSQLStringParseIntegerinH2	UNEXPLAINED	engineText
     statement 0 at 0: constant | fusedCell
 meta::relational::tests::mapping::sqlFunction::pow::testProject	UNEXPLAINED	engineText
     statement 0 at 0: constant | fusedCell
@@ -1066,20 +1050,20 @@ meta::relational::tests::mapping::sqlFunction::right::testFilter	UNEXPLAINED	eng
     statement 0 at 0: constant | fusedCell
 meta::relational::tests::mapping::sqlFunction::right::testProject	UNEXPLAINED	engineText
     statement 0 at 0: constant | fusedCell
-meta::relational::tests::mapping::sqlFunction::round::testFilter	UNEXPLAINED	engineText,edition,rows
-    statement 0 at 12: SELECT CAST(ROUND("t0".float1) AS BIGINT) AS "round" FROM dataTable AS "t0" WHERE CAST(ROUND | SELECT CAST((CASE WHEN ("t0".float1 * 1) - FLOOR(("t0".float1 * 1)) = 0.5 THEN (CASE WHEN MO
-meta::relational::tests::mapping::sqlFunction::round::testProject	UNEXPLAINED	engineText,edition,rows
-    statement 0 at 12: SELECT CAST(ROUND("t0".float1) AS BIGINT) AS "round" FROM dataTable AS "t0" | SELECT CAST((CASE WHEN ("t0".float1 * 1) - FLOOR(("t0".float1 * 1)) = 0.5 THEN (CASE WHEN MO
+meta::relational::tests::mapping::sqlFunction::round::testFilter	UNEXPLAINED	
+    beyond the style: the door's plan with every part of its style the product's is not the product's: statement 11 at 12: SELECT CAST(ROUND("t0".float1) AS BIGINT) AS "round" FROM dataTable AS "t0" WHERE CAST(ROUND | SELECT CAST((CASE WHEN ("t0".float1 * 1) - FLOOR(("t0".float1 * 1)) = 0.5 THEN (CASE WHEN MO
+meta::relational::tests::mapping::sqlFunction::round::testProject	UNEXPLAINED	
+    beyond the style: the door's plan with every part of its style the product's is not the product's: statement 11 at 12: SELECT CAST(ROUND("t0".float1) AS BIGINT) AS "round" FROM dataTable AS "t0" | SELECT CAST((CASE WHEN ("t0".float1 * 1) - FLOOR(("t0".float1 * 1)) = 0.5 THEN (CASE WHEN MO
 meta::relational::tests::mapping::sqlFunction::rtrim::testFilter	UNEXPLAINED	engineText
     statement 0 at 0: constant | fusedCell
 meta::relational::tests::mapping::sqlFunction::rtrim::testProject	UNEXPLAINED	engineText
     statement 0 at 0: constant | fusedCell
 meta::relational::tests::mapping::sqlFunction::sin::testProject	UNEXPLAINED	engineText
     statement 0 at 0: constant | fusedCell
-meta::relational::tests::mapping::sqlFunction::sqrt::testFilter	UNEXPLAINED	engineText,edition,rows
-    statement 0 at 7: SELECT sqrt("t0".int1) AS "sqrt" FROM dataTable AS "t0" WHERE sqrt("t0".int1) = 1 | SELECT CASE WHEN CAST("t0".int1 AS DOUBLE PRECISION) < 0 THEN SIGNAL('45000', CHAR(31) 
-meta::relational::tests::mapping::sqlFunction::sqrt::testProject	UNEXPLAINED	engineText,edition,rows
-    statement 0 at 7: SELECT sqrt("t0".int1) AS "sqrt" FROM dataTable AS "t0" | SELECT CASE WHEN CAST("t0".int1 AS DOUBLE PRECISION) < 0 THEN SIGNAL('45000', CHAR(31) 
+meta::relational::tests::mapping::sqlFunction::sqrt::testFilter	UNEXPLAINED	
+    beyond the style: the door's plan with every part of its style the product's is not the product's: statement 11 at 7: SELECT sqrt("t0".int1) AS "sqrt" FROM dataTable AS "t0" WHERE sqrt("t0".int1) = 1 | SELECT CASE WHEN CAST("t0".int1 AS DOUBLE PRECISION) < 0 THEN SIGNAL('45000', CHAR(31) 
+meta::relational::tests::mapping::sqlFunction::sqrt::testProject	UNEXPLAINED	
+    beyond the style: the door's plan with every part of its style the product's is not the product's: statement 11 at 7: SELECT sqrt("t0".int1) AS "sqrt" FROM dataTable AS "t0" | SELECT CASE WHEN CAST("t0".int1 AS DOUBLE PRECISION) < 0 THEN SIGNAL('45000', CHAR(31) 
 meta::relational::tests::mapping::sqlFunction::stddev::population::testProject	UNEXPLAINED	engineText
     statement 0 at 0: constant | fusedCell
 meta::relational::tests::mapping::sqlFunction::stddev::sample::testProject	UNEXPLAINED	engineText
@@ -1088,8 +1072,10 @@ meta::relational::tests::mapping::sqlFunction::stringToDate::testToSQLStringconv
     statement 0 at 0: constant | fusedCell
 meta::relational::tests::mapping::sqlFunction::stringToDate::testToSQLStringconvertToDateinH2UserDefinedFormat	UNEXPLAINED	engineText
     statement 0 at 0: constant | fusedCell
-meta::relational::tests::mapping::sqlFunction::stringToFloat::testProject	UNEXPLAINED	engineText,edition,rows
-    statement 0 at 7: SELECT CAST("t0".string2float AS DOUBLE PRECISION) AS "string2Float" FROM dataTable AS  | SELECT (CASE WHEN "t0".string2float IS NULL THEN NULL WHEN REGEXP_LIKE("t0".string2floa
+meta::relational::tests::mapping::sqlFunction::stringToFloat::testFilter	UNEXPLAINED	
+    beyond the style: the door's plan with every part of its style the product's is not the product's: statement 11 at 7: SELECT CAST("t0".string2float AS DOUBLE PRECISION) AS "string2Float" FROM dataTable AS  | SELECT (CASE WHEN "t0".string2float IS NULL THEN NULL WHEN REGEXP_LIKE("t0".string2floa
+meta::relational::tests::mapping::sqlFunction::stringToFloat::testProject	UNEXPLAINED	
+    beyond the style: the door's plan with every part of its style the product's is not the product's: statement 11 at 7: SELECT CAST("t0".string2float AS DOUBLE PRECISION) AS "string2Float" FROM dataTable AS  | SELECT (CASE WHEN "t0".string2float IS NULL THEN NULL WHEN REGEXP_LIKE("t0".string2floa
 meta::relational::tests::mapping::sqlFunction::tan::testFilter	UNEXPLAINED	engineText
     statement 0 at 0: constant | fusedCell
 meta::relational::tests::mapping::sqlFunction::tan::testProject	UNEXPLAINED	engineText
@@ -1178,22 +1164,22 @@ meta::relational::tests::projection::aggregation::testSubAggregationWithTopLevel
     statement 0 at 0: constant | fusedCell
 meta::relational::tests::projection::aggregation::testTwoSubAggregationSameProperty	UNEXPLAINED	engineText
     statement 0 at 0: constant | fusedCell
-meta::relational::tests::projection::association::toMany::testAssociationToMany	UNEXPLAINED	engineText,edition,rows
-    statement 0 at 35: SELECT coalesce((SELECT STRING_AGG(coalesce(CAST("_cells"."v" AS VARCHAR), 'TDSNull'), ',' ORDER BY "_cells"."v" AS | SELECT coalesce((SELECT STRING_AGG(CAST("_cells"."v" AS VARCHAR), ',' ORDER BY "_cells"."v" ASC NULLS LAST) FROM ( 
-meta::relational::tests::projection::association::toMany::testAssociationToManyColumnProtocol	UNEXPLAINED	engineText,edition,rows
-    statement 0 at 35: SELECT coalesce((SELECT STRING_AGG(coalesce(CAST("_cells"."v" AS VARCHAR), 'TDSNull'), ',' ORDER BY "_cells"."v" AS | SELECT coalesce((SELECT STRING_AGG(CAST("_cells"."v" AS VARCHAR), ',' ORDER BY "_cells"."v" ASC NULLS LAST) FROM ( 
-meta::relational::tests::projection::association::toMany::testAssociationToManyColumnProtocolOneColumn	UNEXPLAINED	engineText,edition,rows
-    statement 0 at 35: SELECT coalesce((SELECT STRING_AGG(coalesce(CAST("_cells"."v" AS VARCHAR), 'TDSNull'), ',' ORDER BY "_cells"."v" AS | SELECT coalesce((SELECT STRING_AGG(CAST("_cells"."v" AS VARCHAR), ',' ORDER BY "_cells"."v" ASC NULLS LAST) FROM ( 
-meta::relational::tests::projection::association::toMany::testAssociationToManyColumnProtocolWithDoc	UNEXPLAINED	engineText,edition,rows
-    statement 0 at 35: SELECT coalesce((SELECT STRING_AGG(coalesce(CAST("_cells"."v" AS VARCHAR), 'TDSNull'), ',' ORDER BY "_cells"."v" AS | SELECT coalesce((SELECT STRING_AGG(CAST("_cells"."v" AS VARCHAR), ',' ORDER BY "_cells"."v" ASC NULLS LAST) FROM ( 
-meta::relational::tests::projection::association::toMany::testAssociationToManyDeepTwo	UNEXPLAINED	engineText,edition,rows
-    statement 0 at 35: SELECT coalesce((SELECT STRING_AGG(coalesce(CAST("_cells"."v" AS VARCHAR), 'TDSNull'), ',' ORDER BY "_cells"."v" AS | SELECT coalesce((SELECT STRING_AGG(CAST("_cells"."v" AS VARCHAR), ',' ORDER BY "_cells"."v" ASC NULLS LAST) FROM ( 
+meta::relational::tests::projection::association::toMany::testAssociationToMany	UNEXPLAINED	engineText
+    statement 0 at 0: constant | fusedCell
+meta::relational::tests::projection::association::toMany::testAssociationToManyColumnProtocol	UNEXPLAINED	engineText
+    statement 0 at 0: constant | fusedCell
+meta::relational::tests::projection::association::toMany::testAssociationToManyColumnProtocolOneColumn	UNEXPLAINED	engineText
+    statement 0 at 0: constant | fusedCell
+meta::relational::tests::projection::association::toMany::testAssociationToManyColumnProtocolWithDoc	UNEXPLAINED	engineText
+    statement 0 at 0: constant | fusedCell
+meta::relational::tests::projection::association::toMany::testAssociationToManyDeepTwo	UNEXPLAINED	engineText
+    statement 0 at 0: constant | fusedCell
 meta::relational::tests::projection::association::toMany::testQualifiedPropertyUsingColumnProtocol	UNEXPLAINED	engineText
     statement 0 at 0: constant | fusedCell
-meta::relational::tests::projection::association::toOne::testAssociationToOne	UNEXPLAINED	engineText,edition,rows
-    statement 0 at 35: SELECT coalesce((SELECT STRING_AGG(coalesce(CAST("_cells"."v" AS VARCHAR), 'TDSNull'), ',' ORDER BY "_cells"."v" AS | SELECT coalesce((SELECT STRING_AGG(CAST("_cells"."v" AS VARCHAR), ',' ORDER BY "_cells"."v" ASC NULLS LAST) FROM ( 
-meta::relational::tests::projection::association::toOne::testAssociationToOneWithQuery	UNEXPLAINED	engineText,edition,rows
-    statement 0 at 35: SELECT coalesce((SELECT STRING_AGG(coalesce(CAST("_cells"."v" AS VARCHAR), 'TDSNull'), ',' ORDER BY "_cells"."v" AS | SELECT coalesce((SELECT STRING_AGG(CAST("_cells"."v" AS VARCHAR), ',' ORDER BY "_cells"."v" ASC NULLS LAST) FROM ( 
+meta::relational::tests::projection::association::toOne::testAssociationToOne	UNEXPLAINED	engineText
+    statement 0 at 0: constant | fusedCell
+meta::relational::tests::projection::association::toOne::testAssociationToOneWithQuery	UNEXPLAINED	engineText
+    statement 0 at 0: constant | fusedCell
 meta::relational::tests::projection::association::toOne::testTwoAssociationsToOneBranchWithQuery	UNEXPLAINED	engineText
     statement 0 at 0: constant | fusedCell
 meta::relational::tests::projection::drop::testSimpleDrop	UNEXPLAINED	engineText
@@ -1304,7 +1290,7 @@ meta::relational::tests::projection::filter::testParametrizedEnumFilter	UNEXPLAI
     statement 0 at 13: SELECT CAST(CASE WHEN COUNT(*) = 1 THEN MIN(JSON_OBJECT('name': "t0".NAME)) ELSE COALESCE(JSO | SELECT CAST(COALESCE(JSON_ARRAYAGG(JSON_OBJECT('name': "t0".NAME) ORDER BY "t0".ID ASC NULLS 
 meta::relational::tests::projection::function::abs::testAbs	UNEXPLAINED	engineText
     statement 0 at 0: constant | fusedCell
-meta::relational::tests::projection::function::date::testDateDiffZeroToOne	UNEXPLAINED	engineText,edition,rows
+meta::relational::tests::projection::function::date::testDateDiffZeroToOne	UNEXPLAINED	engineText
     statement 0 at 0: constant | fusedCell
 meta::relational::tests::projection::function::date::testDayOfMonth	UNEXPLAINED	engineText
     statement 0 at 0: constant | fusedCell
@@ -1314,10 +1300,10 @@ meta::relational::tests::projection::function::date::testWeekOfYearWithZeroToOne
     statement 0 at 0: constant | fusedCell
 meta::relational::tests::projection::function::date::testYearZeroToOne	UNEXPLAINED	engineText
     statement 0 at 0: constant | fusedCell
-meta::relational::tests::projection::function::testFunctionAndPathOneSide	UNEXPLAINED	engineText,edition,rows
-    statement 0 at 35: SELECT coalesce((SELECT STRING_AGG(coalesce(CAST("t1"."value" AS VARCHAR), 'TDSNull'), ',' ORDER BY "t1"."value" AS | SELECT coalesce((SELECT STRING_AGG(CAST("t1"."value" AS VARCHAR), ',' ORDER BY "t1"."value" ASC NULLS LAST) AS "val
-meta::relational::tests::projection::function::testFunctionAndPathOtherSide	UNEXPLAINED	engineText,edition,rows
-    statement 0 at 35: SELECT coalesce((SELECT STRING_AGG(coalesce(CAST("t1"."value" AS VARCHAR), 'TDSNull'), ',' ORDER BY "t1"."value" AS | SELECT coalesce((SELECT STRING_AGG(CAST("t1"."value" AS VARCHAR), ',' ORDER BY "t1"."value" ASC NULLS LAST) AS "val
+meta::relational::tests::projection::function::testFunctionAndPathOneSide	UNEXPLAINED	engineText
+    statement 0 at 0: constant | fusedCell
+meta::relational::tests::projection::function::testFunctionAndPathOtherSide	UNEXPLAINED	engineText
+    statement 0 at 0: constant | fusedCell
 meta::relational::tests::projection::function::testFunctionWithMapAndMultiply	UNEXPLAINED	engineText
     statement 0 at 0: constant | fusedCell
 meta::relational::tests::projection::function::testFunctionWithMapAndMultiplyLegacyTds	UNEXPLAINED	engineText
@@ -1336,14 +1322,14 @@ meta::relational::tests::projection::function::testSameBehaviorForNestedAddAndPl
     statement 0 at 0: constant | fusedCell
 meta::relational::tests::projection::function::testSimpleFunction	UNEXPLAINED	engineText
     statement 0 at 0: constant | fusedCell
-meta::relational::tests::projection::function::testSimpleFunctionWithToManyMap	UNEXPLAINED	engineText,edition,rows
-    statement 0 at 35: SELECT coalesce((SELECT STRING_AGG(coalesce(CAST("t2"."value" AS VARCHAR), 'TDSNull'), ',' ORDER BY "t2"."value" AS | SELECT coalesce((SELECT STRING_AGG(CAST("t2"."value" AS VARCHAR), ',' ORDER BY "t2"."value" ASC NULLS LAST) AS "val
-meta::relational::tests::projection::function::testSimpleFunctionWithToOne	UNEXPLAINED	engineText,edition,rows
-    statement 0 at 35: SELECT coalesce((SELECT STRING_AGG(coalesce(CAST("t2"."value" AS VARCHAR), 'TDSNull'), ',' ORDER BY "t2"."value" AS | SELECT coalesce((SELECT STRING_AGG(CAST("t2"."value" AS VARCHAR), ',' ORDER BY "t2"."value" ASC NULLS LAST) AS "val
-meta::relational::tests::projection::function::testSimpleFunctionWithTwoToManyMap	UNEXPLAINED	engineText,edition,rows
-    statement 0 at 35: SELECT coalesce((SELECT STRING_AGG(coalesce(CAST("t2"."value" AS VARCHAR), 'TDSNull'), ',' ORDER BY "t2"."value" AS | SELECT coalesce((SELECT STRING_AGG(CAST("t2"."value" AS VARCHAR), ',' ORDER BY "t2"."value" ASC NULLS LAST) AS "val
-meta::relational::tests::projection::function::testSimpleRealFunction	UNEXPLAINED	engineText,edition,rows
-    statement 0 at 35: SELECT coalesce((SELECT STRING_AGG(coalesce(CAST("t1"."value" AS VARCHAR), 'TDSNull'), ',' ORDER BY "t1"."value" AS | SELECT coalesce((SELECT STRING_AGG(CAST("t1"."value" AS VARCHAR), ',' ORDER BY "t1"."value" ASC NULLS LAST) AS "val
+meta::relational::tests::projection::function::testSimpleFunctionWithToManyMap	UNEXPLAINED	engineText
+    statement 0 at 0: constant | fusedCell
+meta::relational::tests::projection::function::testSimpleFunctionWithToOne	UNEXPLAINED	engineText
+    statement 0 at 0: constant | fusedCell
+meta::relational::tests::projection::function::testSimpleFunctionWithTwoToManyMap	UNEXPLAINED	engineText
+    statement 0 at 0: constant | fusedCell
+meta::relational::tests::projection::function::testSimpleRealFunction	UNEXPLAINED	engineText
+    statement 0 at 0: constant | fusedCell
 meta::relational::tests::projection::functionvariables::testProjectOnQualifiedPropertyReturningAConstant	UNEXPLAINED	engineText
     statement 0 at 0: constant | fusedCell
 meta::relational::tests::projection::functionvariables::testProjectReferenceInRhsFilterWithConflictingVarNamesViaQualifiedProperty	UNEXPLAINED	engineText
@@ -1354,18 +1340,18 @@ meta::relational::tests::projection::functionvariables::testProjectReferenceInRh
     statement 0 at 0: constant | fusedCell
 meta::relational::tests::projection::functionvariables::testProjectReferenceInRhsFilterWithPotentiallyConflictingVarNamesViaQualifiedProperty	UNEXPLAINED	engineText
     statement 0 at 0: constant | fusedCell
-meta::relational::tests::projection::functionvariables::testVariableReferenceInMapWithNestedFilter	UNEXPLAINED	engineText,edition,rows
-    statement 0 at 13: SELECT concat(coalesce(CAST(concat("t0".FIRSTNAME, ' ', "t0".LASTNAME) AS VARCHAR), 'TDSNull' | SELECT concat_ws('~', CAST(concat("t0".FIRSTNAME, ' ', "t0".LASTNAME) AS VARCHAR), CAST("t7".
-meta::relational::tests::projection::functionvariables::testVariableReferenceInMapWithSameNameAsThatInParentProject	UNEXPLAINED	engineText,edition,rows
-    statement 0 at 13: SELECT concat(coalesce(CAST(concat("t0".FIRSTNAME, ' ', "t0".LASTNAME) AS VARCHAR), 'TDSNull' | SELECT concat_ws('~', CAST(concat("t0".FIRSTNAME, ' ', "t0".LASTNAME) AS VARCHAR), CAST("t1".
-meta::relational::tests::projection::functionvariables::testVariableReferenceWithNestedFilterMultiple	UNEXPLAINED	engineText,edition,rows
-    statement 0 at 13: SELECT concat(coalesce(CAST("t0".LASTNAME AS VARCHAR), 'TDSNull'), '~', coalesce(CAST("t8"."a | SELECT concat_ws('~', CAST("t0".LASTNAME AS VARCHAR), CAST("t8"."address_NAME" AS VARCHAR)) A
+meta::relational::tests::projection::functionvariables::testVariableReferenceInMapWithNestedFilter	UNEXPLAINED	engineText
+    statement 0 at 0: constant | fusedCell
+meta::relational::tests::projection::functionvariables::testVariableReferenceInMapWithSameNameAsThatInParentProject	UNEXPLAINED	engineText
+    statement 0 at 0: constant | fusedCell
+meta::relational::tests::projection::functionvariables::testVariableReferenceWithNestedFilterMultiple	UNEXPLAINED	engineText
+    statement 0 at 0: constant | fusedCell
 meta::relational::tests::projection::limit::testSimpleLimit	UNEXPLAINED	engineText
     statement 0 at 0: constant | fusedCell
-meta::relational::tests::projection::qualifier::testDerivedWithFiltering	UNEXPLAINED	engineText,edition,rows
-    statement 0 at 35: SELECT coalesce((SELECT STRING_AGG(coalesce(CAST("_cells"."v" AS VARCHAR), 'TDSNull'), ',' ORDER BY "_cells"."v" AS | SELECT coalesce((SELECT STRING_AGG(CAST("_cells"."v" AS VARCHAR), ',' ORDER BY "_cells"."v" ASC NULLS LAST) FROM ( 
-meta::relational::tests::projection::qualifier::testDerivedWithFilteringTwoProperties	UNEXPLAINED	engineText,edition,rows
-    statement 0 at 35: SELECT coalesce((SELECT STRING_AGG(coalesce(CAST("_cells"."v" AS VARCHAR), 'TDSNull'), ',' ORDER BY "_cells"."v" AS | SELECT coalesce((SELECT STRING_AGG(CAST("_cells"."v" AS VARCHAR), ',' ORDER BY "_cells"."v" ASC NULLS LAST) FROM ( 
+meta::relational::tests::projection::qualifier::testDerivedWithFiltering	UNEXPLAINED	engineText
+    statement 0 at 0: constant | fusedCell
+meta::relational::tests::projection::qualifier::testDerivedWithFilteringTwoProperties	UNEXPLAINED	engineText
+    statement 0 at 0: constant | fusedCell
 meta::relational::tests::projection::qualifier::testFilterInQualifierWithFilterInMappingInAggGroupBy	UNEXPLAINED	engineText
     statement 0 at 0: constant | fusedCell
 meta::relational::tests::projection::qualifier::testFilterInQualifierWithFilterInMappingInProjectGroupBy	UNEXPLAINED	engineText
@@ -1382,8 +1368,8 @@ meta::relational::tests::projection::qualifier::testQualifierInLambdaDeep	UNEXPL
     statement 0 at 0: constant | fusedCell
 meta::relational::tests::projection::qualifier::testQualifierWithFilterWithDataTypeResult	UNEXPLAINED	engineText
     statement 0 at 0: constant | fusedCell
-meta::relational::tests::projection::qualifier::testQualifierWithFilteringAndParameters	UNEXPLAINED	engineText,edition,rows
-    statement 0 at 35: SELECT coalesce((SELECT STRING_AGG(coalesce(CAST("_cells"."v" AS VARCHAR), 'TDSNull'), ',' ORDER BY "_cells"."v" AS | SELECT coalesce((SELECT STRING_AGG(CAST("_cells"."v" AS VARCHAR), ',' ORDER BY "_cells"."v" ASC NULLS LAST) FROM ( 
+meta::relational::tests::projection::qualifier::testQualifierWithFilteringAndParameters	UNEXPLAINED	engineText
+    statement 0 at 0: constant | fusedCell
 meta::relational::tests::projection::qualifier::testQualifierWithVariableArg	UNEXPLAINED	engineText
     statement 0 at 0: constant | fusedCell
 meta::relational::tests::projection::qualifier::testQualifierWithVariableArgReferencedFirstInFilterEqualCriteria	UNEXPLAINED	engineText
@@ -1392,24 +1378,24 @@ meta::relational::tests::projection::qualifier::testQualifierWithVariableArgWith
     statement 0 at 0: constant | fusedCell
 meta::relational::tests::projection::qualifier::testQualifierWithVariableArgWithComplexTypePropertyAndSubsequentComplexTypePropertyCall	UNEXPLAINED	engineText
     statement 0 at 0: constant | fusedCell
-meta::relational::tests::projection::qualifier::testSimpleDerived	UNEXPLAINED	engineText,edition,rows
-    statement 0 at 35: SELECT coalesce((SELECT STRING_AGG(coalesce(CAST("_cells"."v" AS VARCHAR), 'TDSNull'), ',' ORDER BY "_cells"."v" AS | SELECT coalesce((SELECT STRING_AGG(CAST("_cells"."v" AS VARCHAR), ',' ORDER BY "_cells"."v" ASC NULLS LAST) FROM ( 
+meta::relational::tests::projection::qualifier::testSimpleDerived	UNEXPLAINED	engineText
+    statement 0 at 0: constant | fusedCell
 meta::relational::tests::projection::qualifier::testSimpleDerivedThroughAssociation	UNEXPLAINED	engineText
     statement 0 at 0: constant | fusedCell
 meta::relational::tests::projection::qualifier::testTwoQualifiersUsingSameJoinWithNoUserParams	UNEXPLAINED	engineText
     statement 0 at 0: constant | fusedCell
-meta::relational::tests::projection::simple::testAllOneSimpleProperty	UNEXPLAINED	engineText,edition,rows
-    statement 0 at 35: SELECT coalesce((SELECT STRING_AGG(coalesce(CAST("_cells"."v" AS VARCHAR), 'TDSNull'), ',' ORDER BY "_cells"."v" AS | SELECT coalesce((SELECT STRING_AGG(CAST("_cells"."v" AS VARCHAR), ',' ORDER BY "_cells"."v" ASC NULLS LAST) FROM ( 
-meta::relational::tests::projection::simple::testAllOneSimplePropertyUsingOpenVariables	UNEXPLAINED	engineText,edition,rows
-    statement 0 at 35: SELECT coalesce((SELECT STRING_AGG(coalesce(CAST("_cells"."v" AS VARCHAR), 'TDSNull'), ',' ORDER BY "_cells"."v" AS | SELECT coalesce((SELECT STRING_AGG(CAST("_cells"."v" AS VARCHAR), ',' ORDER BY "_cells"."v" ASC NULLS LAST) FROM ( 
-meta::relational::tests::projection::simple::testAllOneSimplePropertyUsingVariable	UNEXPLAINED	engineText,edition,rows
-    statement 0 at 35: SELECT coalesce((SELECT STRING_AGG(coalesce(CAST("_cells"."v" AS VARCHAR), 'TDSNull'), ',' ORDER BY "_cells"."v" AS | SELECT coalesce((SELECT STRING_AGG(CAST("_cells"."v" AS VARCHAR), ',' ORDER BY "_cells"."v" ASC NULLS LAST) FROM ( 
-meta::relational::tests::projection::simple::testAllOneSimplePropertyUsingVariables	UNEXPLAINED	engineText,edition,rows
-    statement 0 at 35: SELECT coalesce((SELECT STRING_AGG(coalesce(CAST("_cells"."v" AS VARCHAR), 'TDSNull'), ',' ORDER BY "_cells"."v" AS | SELECT coalesce((SELECT STRING_AGG(CAST("_cells"."v" AS VARCHAR), ',' ORDER BY "_cells"."v" ASC NULLS LAST) FROM ( 
-meta::relational::tests::projection::simple::testAllOneSimplePropertyWithColsFromFunction	UNEXPLAINED	engineText,edition,rows
-    statement 0 at 35: SELECT coalesce((SELECT STRING_AGG(coalesce(CAST("_cells"."v" AS VARCHAR), 'TDSNull'), ',' ORDER BY "_cells"."v" AS | SELECT coalesce((SELECT STRING_AGG(CAST("_cells"."v" AS VARCHAR), ',' ORDER BY "_cells"."v" ASC NULLS LAST) FROM ( 
-meta::relational::tests::projection::simple::testAllTwoSimpleProperties	UNEXPLAINED	engineText,edition,rows
-    statement 0 at 35: SELECT coalesce((SELECT STRING_AGG(coalesce(CAST("_cells"."v" AS VARCHAR), 'TDSNull'), ',' ORDER BY "_cells"."v" AS | SELECT coalesce((SELECT STRING_AGG(CAST("_cells"."v" AS VARCHAR), ',' ORDER BY "_cells"."v" ASC NULLS LAST) FROM ( 
+meta::relational::tests::projection::simple::testAllOneSimpleProperty	UNEXPLAINED	engineText
+    statement 0 at 0: constant | fusedCell
+meta::relational::tests::projection::simple::testAllOneSimplePropertyUsingOpenVariables	UNEXPLAINED	engineText
+    statement 0 at 0: constant | fusedCell
+meta::relational::tests::projection::simple::testAllOneSimplePropertyUsingVariable	UNEXPLAINED	engineText
+    statement 0 at 0: constant | fusedCell
+meta::relational::tests::projection::simple::testAllOneSimplePropertyUsingVariables	UNEXPLAINED	engineText
+    statement 0 at 0: constant | fusedCell
+meta::relational::tests::projection::simple::testAllOneSimplePropertyWithColsFromFunction	UNEXPLAINED	engineText
+    statement 0 at 0: constant | fusedCell
+meta::relational::tests::projection::simple::testAllTwoSimpleProperties	UNEXPLAINED	engineText
+    statement 0 at 0: constant | fusedCell
 meta::relational::tests::projection::simple::testRoutingWithSubtypePropagation	UNEXPLAINED	engineText
     statement 0 at 0: constant | fusedCell
 meta::relational::tests::projection::take::testSimpleTake	UNEXPLAINED	engineText
@@ -1426,8 +1412,8 @@ meta::relational::tests::projection::view::testProjectionOfPropertyJoinedToViewW
     statement 0 at 0: constant | fusedCell
 meta::relational::tests::projection::view::testUnionOnViewsMapping	UNEXPLAINED	engineText
     statement 0 at 0: constant | fusedCell
-meta::relational::tests::projection::view::testViewAllOneSimpleProperty	UNEXPLAINED	engineText,edition,rows
-    statement 0 at 35: SELECT coalesce((SELECT STRING_AGG(coalesce(CAST("t5"."value" AS VARCHAR), 'TDSNull'), ',') AS "value" FROM ( SELEC | SELECT coalesce((SELECT STRING_AGG(CAST("t5"."value" AS VARCHAR), ',') AS "value" FROM ( SELECT "t4"."pnl" AS "valu
+meta::relational::tests::projection::view::testViewAllOneSimpleProperty	UNEXPLAINED	engineText
+    statement 0 at 0: constant | fusedCell
 meta::relational::tests::projection::view::testViewOnView	UNEXPLAINED	engineText
     statement 0 at 0: constant | fusedCell
 meta::relational::tests::projection::view::testViewWithGroupBy	UNEXPLAINED	engineText
@@ -1526,10 +1512,10 @@ meta::relational::tests::query::filter::in::testNotContains	UNEXPLAINED	engineTe
     statement 0 at 0: constant | fusedCell
 meta::relational::tests::query::filter::in::testNotIn	UNEXPLAINED	engineText
     statement 0 at 0: constant | fusedCell
-meta::relational::tests::query::filter::isolation::testIsolationOfCaseStmtTrueFalseFilters	UNEXPLAINED	engineText,edition,rows
-    statement 0 at 35: SELECT coalesce((SELECT STRING_AGG(coalesce(CAST("t3"."u_map__value" AS VARCHAR), 'TDSNull'), '') AS "u_map__value" | SELECT coalesce((SELECT STRING_AGG(CAST("t3"."u_map__value" AS VARCHAR), '') AS "u_map__value" FROM ( SELECT concat
-meta::relational::tests::query::filter::isolation::testIsolationOfClassFiltersOperatingOnParametersReferencedInIf	UNEXPLAINED	engineText,edition,rows
-    statement 0 at 35: SELECT coalesce((SELECT STRING_AGG(coalesce(CAST("t3"."u_map__value" AS VARCHAR), 'TDSNull'), '') AS "u_map__value" | SELECT coalesce((SELECT STRING_AGG(CAST("t3"."u_map__value" AS VARCHAR), '') AS "u_map__value" FROM ( SELECT concat
+meta::relational::tests::query::filter::isolation::testIsolationOfCaseStmtTrueFalseFilters	UNEXPLAINED	engineText
+    statement 0 at 0: constant | fusedCell
+meta::relational::tests::query::filter::isolation::testIsolationOfClassFiltersOperatingOnParametersReferencedInIf	UNEXPLAINED	engineText
+    statement 0 at 0: constant | fusedCell
 meta::relational::tests::query::filter::isolation::testLateIsolationOfTypeFilterDoesntPreventMerging	UNEXPLAINED	engineText
     statement 0 at 0: constant | fusedCell
 meta::relational::tests::query::filter::lessThan::testLessThan	UNEXPLAINED	engineText
@@ -1538,18 +1524,18 @@ meta::relational::tests::query::filter::lessThanEqual::testLessThanEqual	UNEXPLA
     statement 0 at 0: constant | fusedCell
 meta::relational::tests::query::filter::lessThanEqual::testLessThanEqualString	UNEXPLAINED	engineText
     statement 0 at 0: constant | fusedCell
-meta::relational::tests::query::filter::multipleFilters::testFilterAfterFilter	UNEXPLAINED	engineText,edition,rows
-    statement 0 at 35: SELECT coalesce((SELECT STRING_AGG(coalesce(CAST("t5"."u_map__value" AS VARCHAR), 'TDSNull'), '') AS "u_map__value" | SELECT coalesce((SELECT STRING_AGG(CAST("t5"."u_map__value" AS VARCHAR), '') AS "u_map__value" FROM ( SELECT concat
-meta::relational::tests::query::filter::multipleFilters::testFilterInWithJoin	UNEXPLAINED	engineText,edition,rows
-    statement 0 at 35: SELECT coalesce((SELECT STRING_AGG(coalesce(CAST("t4"."u_map__value" AS VARCHAR), 'TDSNull'), '') AS "u_map__value" | SELECT coalesce((SELECT STRING_AGG(CAST("t4"."u_map__value" AS VARCHAR), '') AS "u_map__value" FROM ( SELECT concat
-meta::relational::tests::query::filter::multipleFilters::testMultipleFilters	UNEXPLAINED	engineText,edition,rows
-    statement 0 at 35: SELECT coalesce((SELECT STRING_AGG(coalesce(CAST("t1"."u_map__value" AS VARCHAR), 'TDSNull'), '') AS "u_map__value" | SELECT coalesce((SELECT STRING_AGG(CAST("t1"."u_map__value" AS VARCHAR), '') AS "u_map__value" FROM ( SELECT concat
+meta::relational::tests::query::filter::multipleFilters::testFilterAfterFilter	UNEXPLAINED	engineText
+    statement 0 at 0: constant | fusedCell
+meta::relational::tests::query::filter::multipleFilters::testFilterInWithJoin	UNEXPLAINED	engineText
+    statement 0 at 0: constant | fusedCell
+meta::relational::tests::query::filter::multipleFilters::testMultipleFilters	UNEXPLAINED	engineText
+    statement 0 at 0: constant | fusedCell
 meta::relational::tests::query::filter::notEqual::testSelectNotEqual	UNEXPLAINED	engineText
     statement 0 at 0: constant | fusedCell
 meta::relational::tests::query::filter::notEqual::testSelectNotEqualWithEnumMappedToConstant	UNEXPLAINED	engineText
     statement 0 at 0: constant | fusedCell
-meta::relational::tests::query::filter::or::testOrFilterWithTypeFilter	UNEXPLAINED	engineText,edition,rows
-    statement 0 at 35: SELECT coalesce((SELECT STRING_AGG(coalesce(CAST("t4"."u_map__value" AS VARCHAR), 'TDSNull'), '') AS "u_map__value" | SELECT coalesce((SELECT STRING_AGG(CAST("t4"."u_map__value" AS VARCHAR), '') AS "u_map__value" FROM ( SELECT concat
+meta::relational::tests::query::filter::or::testOrFilterWithTypeFilter	UNEXPLAINED	engineText
+    statement 0 at 0: constant | fusedCell
 meta::relational::tests::query::function::concatenate::testAll	UNEXPLAINED	engineText
     statement 0 at 0: meta::relational::functions::asserts::assertSameSQL | assertEquals
 meta::relational::tests::query::function::concatenate::testAllWithProperty	UNEXPLAINED	engineText
@@ -1586,8 +1572,8 @@ meta::relational::tests::query::function::testFilterUsingMatchesFunction	UNEXPLA
     statement 0 at 0: constant | fusedCell
 meta::relational::tests::query::function::testFilterUsingParseDecimalFunction	UNEXPLAINED	engineText
     statement 0 at 0: constant | fusedCell
-meta::relational::tests::query::function::testFilterUsingParseIntegerFunction	UNEXPLAINED	engineText,edition,rows
-    statement 0 at 123: result" FROM accountTable AS "t0" WHERE CAST(substr("t0".name, 9, 1) AS BIGINT) = 1 | result" FROM accountTable AS "t0" WHERE (CASE WHEN substr("t0".name, 9, 1) IS NULL THEN NULL WHEN REGEXP_LIKE(substr("t0
+meta::relational::tests::query::function::testFilterUsingParseIntegerFunction	UNEXPLAINED	engineText
+    statement 0 at 0: constant | fusedCell
 meta::relational::tests::query::function::testFilterUsingPlusFunction	UNEXPLAINED	engineText
     statement 0 at 0: constant | fusedCell
 meta::relational::tests::query::function::testFilterUsingStartsWithFunction	UNEXPLAINED	engineText
@@ -1736,42 +1722,42 @@ meta::relational::tests::tds::groupBy::testTableToTDSWithQuotedColumns	UNEXPLAIN
     statement 0 at 0: constant | fusedCell
 meta::relational::tests::tds::slice::testSimpleSlice	UNEXPLAINED	engineText
     statement 0 at 0: constant | fusedCell
-meta::relational::tests::tds::sort::testDoubleSortAsc1	UNEXPLAINED	engineText,edition,rows
-    statement 0 at 86: ", ',') AS "value" FROM ( SELECT concat(coalesce(CAST("t0".FIRSTNAME AS VARCHAR), 'TDSNull'), ',', coalesce(CAST("t1".NA | ", ',') AS "value" FROM ( SELECT concat(CAST("t0".FIRSTNAME AS VARCHAR), ',', CAST("t1".NAME AS VARCHAR)) AS "value" FRO
-meta::relational::tests::tds::sort::testDoubleSortAsc1Chain	UNEXPLAINED	engineText,edition,rows
-    statement 0 at 86: ", ',') AS "value" FROM ( SELECT concat(coalesce(CAST("t2"."name" AS VARCHAR), 'TDSNull'), ',', coalesce(CAST("t2"."addr | ", ',') AS "value" FROM ( SELECT concat(CAST("t2"."name" AS VARCHAR), ',', CAST("t2"."address" AS VARCHAR)) AS "value" F
-meta::relational::tests::tds::sort::testDoubleSortAsc1Helper	UNEXPLAINED	engineText,edition,rows
-    statement 0 at 86: ", ',') AS "value" FROM ( SELECT concat(coalesce(CAST("t0".FIRSTNAME AS VARCHAR), 'TDSNull'), ',', coalesce(CAST("t1".NA | ", ',') AS "value" FROM ( SELECT concat(CAST("t0".FIRSTNAME AS VARCHAR), ',', CAST("t1".NAME AS VARCHAR)) AS "value" FRO
-meta::relational::tests::tds::sort::testDoubleSortAsc2	UNEXPLAINED	engineText,edition,rows
-    statement 0 at 86: ", ',') AS "value" FROM ( SELECT concat(coalesce(CAST("t0".FIRSTNAME AS VARCHAR), 'TDSNull'), ',', coalesce(CAST("t1".NA | ", ',') AS "value" FROM ( SELECT concat(CAST("t0".FIRSTNAME AS VARCHAR), ',', CAST("t1".NAME AS VARCHAR)) AS "value" FRO
-meta::relational::tests::tds::sort::testDoubleSortAsc2Chain	UNEXPLAINED	engineText,edition,rows
-    statement 0 at 86: ", ',') AS "value" FROM ( SELECT concat(coalesce(CAST("t2"."name" AS VARCHAR), 'TDSNull'), ',', coalesce(CAST("t2"."addr | ", ',') AS "value" FROM ( SELECT concat(CAST("t2"."name" AS VARCHAR), ',', CAST("t2"."address" AS VARCHAR)) AS "value" F
-meta::relational::tests::tds::sort::testDoubleSortAsc2Helper	UNEXPLAINED	engineText,edition,rows
-    statement 0 at 86: ", ',') AS "value" FROM ( SELECT concat(coalesce(CAST("t0".FIRSTNAME AS VARCHAR), 'TDSNull'), ',', coalesce(CAST("t1".NA | ", ',') AS "value" FROM ( SELECT concat(CAST("t0".FIRSTNAME AS VARCHAR), ',', CAST("t1".NAME AS VARCHAR)) AS "value" FRO
-meta::relational::tests::tds::sort::testDoubleSortDesc1Chain	UNEXPLAINED	engineText,edition,rows
-    statement 0 at 86: ", ',') AS "value" FROM ( SELECT concat(coalesce(CAST("t2"."name" AS VARCHAR), 'TDSNull'), ',', coalesce(CAST("t2"."addr | ", ',') AS "value" FROM ( SELECT concat(CAST("t2"."name" AS VARCHAR), ',', CAST("t2"."address" AS VARCHAR)) AS "value" F
-meta::relational::tests::tds::sort::testDoubleSortDesc1Helper	UNEXPLAINED	engineText,edition,rows
-    statement 0 at 86: ", ',') AS "value" FROM ( SELECT concat(coalesce(CAST("t0".FIRSTNAME AS VARCHAR), 'TDSNull'), ',', coalesce(CAST("t1".NA | ", ',') AS "value" FROM ( SELECT concat(CAST("t0".FIRSTNAME AS VARCHAR), ',', CAST("t1".NAME AS VARCHAR)) AS "value" FRO
-meta::relational::tests::tds::sort::testDoubleSortDesc2Chain	UNEXPLAINED	engineText,edition,rows
-    statement 0 at 86: ", ',') AS "value" FROM ( SELECT concat(coalesce(CAST("t2"."name" AS VARCHAR), 'TDSNull'), ',', coalesce(CAST("t2"."addr | ", ',') AS "value" FROM ( SELECT concat(CAST("t2"."name" AS VARCHAR), ',', CAST("t2"."address" AS VARCHAR)) AS "value" F
-meta::relational::tests::tds::sort::testDoubleSortDesc2Helper	UNEXPLAINED	engineText,edition,rows
-    statement 0 at 86: ", ',') AS "value" FROM ( SELECT concat(coalesce(CAST("t0".FIRSTNAME AS VARCHAR), 'TDSNull'), ',', coalesce(CAST("t1".NA | ", ',') AS "value" FROM ( SELECT concat(CAST("t0".FIRSTNAME AS VARCHAR), ',', CAST("t1".NAME AS VARCHAR)) AS "value" FRO
-meta::relational::tests::tds::sort::testDoubleSortMixed	UNEXPLAINED	engineText,edition,rows
-    statement 0 at 86: ", ',') AS "value" FROM ( SELECT concat(coalesce(CAST("t0".FIRSTNAME AS VARCHAR), 'TDSNull'), ',', coalesce(CAST("t1".NA | ", ',') AS "value" FROM ( SELECT concat(CAST("t0".FIRSTNAME AS VARCHAR), ',', CAST("t1".NAME AS VARCHAR)) AS "value" FRO
-meta::relational::tests::tds::sort::testDoubleSortMixedChain	UNEXPLAINED	engineText,edition,rows
+meta::relational::tests::tds::sort::testDoubleSortAsc1	UNEXPLAINED	engineText
     statement 0 at 0: constant | fusedCell
-meta::relational::tests::tds::sort::testSimpleSortAsc	UNEXPLAINED	engineText,edition,rows
-    statement 0 at 35: SELECT coalesce((SELECT STRING_AGG(coalesce(CAST("t1"."value" AS VARCHAR), 'TDSNull'), ',') AS "value" FROM ( SELEC | SELECT coalesce((SELECT STRING_AGG(CAST("t1"."value" AS VARCHAR), ',') AS "value" FROM ( SELECT "t0".FIRSTNAME AS "
-meta::relational::tests::tds::sort::testSimpleSortAscHelper	UNEXPLAINED	engineText,edition,rows
-    statement 0 at 35: SELECT coalesce((SELECT STRING_AGG(coalesce(CAST("t1"."value" AS VARCHAR), 'TDSNull'), ',') AS "value" FROM ( SELEC | SELECT coalesce((SELECT STRING_AGG(CAST("t1"."value" AS VARCHAR), ',') AS "value" FROM ( SELECT "t0".FIRSTNAME AS "
+meta::relational::tests::tds::sort::testDoubleSortAsc1Chain	UNEXPLAINED	engineText
+    statement 0 at 0: constant | fusedCell
+meta::relational::tests::tds::sort::testDoubleSortAsc1Helper	UNEXPLAINED	engineText
+    statement 0 at 0: constant | fusedCell
+meta::relational::tests::tds::sort::testDoubleSortAsc2	UNEXPLAINED	engineText
+    statement 0 at 0: constant | fusedCell
+meta::relational::tests::tds::sort::testDoubleSortAsc2Chain	UNEXPLAINED	engineText
+    statement 0 at 0: constant | fusedCell
+meta::relational::tests::tds::sort::testDoubleSortAsc2Helper	UNEXPLAINED	engineText
+    statement 0 at 0: constant | fusedCell
+meta::relational::tests::tds::sort::testDoubleSortDesc1Chain	UNEXPLAINED	engineText
+    statement 0 at 0: constant | fusedCell
+meta::relational::tests::tds::sort::testDoubleSortDesc1Helper	UNEXPLAINED	engineText
+    statement 0 at 0: constant | fusedCell
+meta::relational::tests::tds::sort::testDoubleSortDesc2Chain	UNEXPLAINED	engineText
+    statement 0 at 0: constant | fusedCell
+meta::relational::tests::tds::sort::testDoubleSortDesc2Helper	UNEXPLAINED	engineText
+    statement 0 at 0: constant | fusedCell
+meta::relational::tests::tds::sort::testDoubleSortMixed	UNEXPLAINED	engineText
+    statement 0 at 0: constant | fusedCell
+meta::relational::tests::tds::sort::testDoubleSortMixedChain	UNEXPLAINED	engineText
+    statement 0 at 0: constant | fusedCell
+meta::relational::tests::tds::sort::testSimpleSortAsc	UNEXPLAINED	engineText
+    statement 0 at 0: constant | fusedCell
+meta::relational::tests::tds::sort::testSimpleSortAscHelper	UNEXPLAINED	engineText
+    statement 0 at 0: constant | fusedCell
 meta::relational::tests::tds::sort::testSimpleSortAscInputToProject	UNEXPLAINED	engineText
     statement 0 at 0: constant | fusedCell
-meta::relational::tests::tds::sort::testSimpleSortAscWithPreval	UNEXPLAINED	engineText,edition,rows
-    statement 0 at 35: SELECT coalesce((SELECT STRING_AGG(coalesce(CAST("t1"."value" AS VARCHAR), 'TDSNull'), ',') AS "value" FROM ( SELEC | SELECT coalesce((SELECT STRING_AGG(CAST("t1"."value" AS VARCHAR), ',') AS "value" FROM ( SELECT "t0".FIRSTNAME AS "
-meta::relational::tests::tds::sort::testSimpleSortDesc	UNEXPLAINED	engineText,edition,rows
-    statement 0 at 35: SELECT coalesce((SELECT STRING_AGG(coalesce(CAST("t1"."value" AS VARCHAR), 'TDSNull'), ',') AS "value" FROM ( SELEC | SELECT coalesce((SELECT STRING_AGG(CAST("t1"."value" AS VARCHAR), ',') AS "value" FROM ( SELECT "t0".FIRSTNAME AS "
-meta::relational::tests::tds::sort::testSimpleSortDescHelper	UNEXPLAINED	engineText,edition,rows
-    statement 0 at 35: SELECT coalesce((SELECT STRING_AGG(coalesce(CAST("t1"."value" AS VARCHAR), 'TDSNull'), ',') AS "value" FROM ( SELEC | SELECT coalesce((SELECT STRING_AGG(CAST("t1"."value" AS VARCHAR), ',') AS "value" FROM ( SELECT "t0".FIRSTNAME AS "
+meta::relational::tests::tds::sort::testSimpleSortAscWithPreval	UNEXPLAINED	engineText
+    statement 0 at 0: constant | fusedCell
+meta::relational::tests::tds::sort::testSimpleSortDesc	UNEXPLAINED	engineText
+    statement 0 at 0: constant | fusedCell
+meta::relational::tests::tds::sort::testSimpleSortDescHelper	UNEXPLAINED	engineText
+    statement 0 at 0: constant | fusedCell
 meta::relational::tests::tds::sort::testTableToTDSWithQuotes	UNEXPLAINED	engineText
     statement 0 at 0: constant | fusedCell
 meta::relational::tests::tds::tabletds::testExtendStringLiteral	UNEXPLAINED	engineText
@@ -1782,8 +1768,8 @@ meta::relational::tests::tds::tabletds::testSimpleConcatenate	UNEXPLAINED	engine
     statement 0 at 0: constant | fusedCell
 meta::relational::tests::tds::tabletds::testSimpleFilter	UNEXPLAINED	engineText
     statement 0 at 0: constant | fusedCell
-meta::relational::tests::tds::tabletds::testSimpleSortAsc	UNEXPLAINED	engineText,edition,rows
-    statement 0 at 35: SELECT coalesce((SELECT STRING_AGG(coalesce(CAST("t1"."value" AS VARCHAR), 'TDSNull'), ',') AS "value" FROM ( SELEC | SELECT coalesce((SELECT STRING_AGG(CAST("t1"."value" AS VARCHAR), ',') AS "value" FROM ( SELECT "t0".FIRSTNAME AS "
+meta::relational::tests::tds::tabletds::testSimpleSortAsc	UNEXPLAINED	engineText
+    statement 0 at 0: constant | fusedCell
 meta::relational::tests::tds::tdsConcatenate::testConcatenateWithJoin	UNEXPLAINED	engineText
     statement 0 at 0: constant | fusedCell
 meta::relational::tests::tds::tdsConcatenate::testConcatenateWithPostOperation1	UNEXPLAINED	engineText
@@ -1890,26 +1876,26 @@ meta::relational::tests::tds::tdsFilter::testSimpleFilter	UNEXPLAINED	engineText
     statement 0 at 0: constant | fusedCell
 meta::relational::tests::tds::tdsJoin::testTableToTDSWithQuotesGroupBy	UNEXPLAINED	engineText
     statement 0 at 0: constant | fusedCell
-meta::relational::tests::tds::tdsProject::testDropAfterLimit	UNEXPLAINED	engineText,edition,rows
-    statement 0 at 35: SELECT coalesce((SELECT STRING_AGG(coalesce(CAST("t3"."value" AS VARCHAR), 'TDSNull'), ',') AS "value" FROM ( SELEC | SELECT coalesce((SELECT STRING_AGG(CAST("t3"."value" AS VARCHAR), ',') AS "value" FROM ( SELECT coalesce(CAST("t2".
-meta::relational::tests::tds::tdsProject::testFilterAfterLimit	UNEXPLAINED	engineText,edition,rows
-    statement 0 at 35: SELECT coalesce((SELECT STRING_AGG(coalesce(CAST("t2"."value" AS VARCHAR), 'TDSNull'), ',') AS "value" FROM ( SELEC | SELECT coalesce((SELECT STRING_AGG(CAST("t2"."value" AS VARCHAR), ',') AS "value" FROM ( SELECT coalesce(CAST("t1".
+meta::relational::tests::tds::tdsProject::testDropAfterLimit	UNEXPLAINED	engineText
+    statement 0 at 0: constant | fusedCell
+meta::relational::tests::tds::tdsProject::testFilterAfterLimit	UNEXPLAINED	engineText
+    statement 0 at 0: constant | fusedCell
 meta::relational::tests::tds::tdsProject::testFilterAfterLimit2	UNEXPLAINED	engineText
     statement 0 at 0: constant | fusedCell
 meta::relational::tests::tds::tdsProject::testGetNumber	UNEXPLAINED	engineText
     statement 0 at 0: constant | fusedCell
-meta::relational::tests::tds::tdsProject::testLimitAfterDrop	UNEXPLAINED	engineText,edition,rows
-    statement 0 at 35: SELECT coalesce((SELECT STRING_AGG(coalesce(CAST("t2"."value" AS VARCHAR), 'TDSNull'), ',') AS "value" FROM ( SELEC | SELECT coalesce((SELECT STRING_AGG(CAST("t2"."value" AS VARCHAR), ',') AS "value" FROM ( SELECT coalesce(CAST("t1".
+meta::relational::tests::tds::tdsProject::testLimitAfterDrop	UNEXPLAINED	engineText
+    statement 0 at 0: constant | fusedCell
 meta::relational::tests::tds::tdsProject::testLimitAfterLimit	UNEXPLAINED	engineText
     statement 0 at 0: constant | fusedCell
-meta::relational::tests::tds::tdsProject::testLimitAfterSlice	UNEXPLAINED	engineText,edition,rows
-    statement 0 at 35: SELECT coalesce((SELECT STRING_AGG(coalesce(CAST("t3"."value" AS VARCHAR), 'TDSNull'), ',') AS "value" FROM ( SELEC | SELECT coalesce((SELECT STRING_AGG(CAST("t3"."value" AS VARCHAR), ',') AS "value" FROM ( SELECT coalesce(CAST("t2".
-meta::relational::tests::tds::tdsProject::testLimitAfterTake	UNEXPLAINED	engineText,edition,rows
-    statement 0 at 35: SELECT coalesce((SELECT STRING_AGG(coalesce(CAST("t3"."value" AS VARCHAR), 'TDSNull'), ',') AS "value" FROM ( SELEC | SELECT coalesce((SELECT STRING_AGG(CAST("t3"."value" AS VARCHAR), ',') AS "value" FROM ( SELECT coalesce(CAST("t2".
+meta::relational::tests::tds::tdsProject::testLimitAfterSlice	UNEXPLAINED	engineText
+    statement 0 at 0: constant | fusedCell
+meta::relational::tests::tds::tdsProject::testLimitAfterTake	UNEXPLAINED	engineText
+    statement 0 at 0: constant | fusedCell
 meta::relational::tests::tds::tdsProject::testOptionalLimit_NoValue	UNEXPLAINED	engineText
     statement 0 at 0: constant | fusedCell
-meta::relational::tests::tds::tdsProject::testOptionalLimit_WithValue	UNEXPLAINED	engineText,edition,rows
-    statement 0 at 35: SELECT coalesce((SELECT STRING_AGG(coalesce(CAST("t2"."value" AS VARCHAR), 'TDSNull'), ',') AS "value" FROM ( SELEC | SELECT coalesce((SELECT STRING_AGG(CAST("t2"."value" AS VARCHAR), ',') AS "value" FROM ( SELECT coalesce(CAST("t1".
+meta::relational::tests::tds::tdsProject::testOptionalLimit_WithValue	UNEXPLAINED	engineText
+    statement 0 at 0: constant | fusedCell
 meta::relational::tests::tds::tdsProject::testProjectAndProjectAgain	UNEXPLAINED	engineText
     statement 0 at 0: constant | fusedCell
 meta::relational::tests::tds::tdsProject::testProjectEnumFromOpenVariable	UNEXPLAINED	engineText
@@ -1932,36 +1918,36 @@ meta::relational::tests::tds::tdsProject::testProjectStringLiteral	UNEXPLAINED	e
     statement 0 at 0: constant | fusedCell
 meta::relational::tests::tds::tdsProject::testProjectWithAdjustFunction	UNEXPLAINED	engineText
     statement 0 at 0: constant | fusedCell
-meta::relational::tests::tds::tdsProject::testProjectWithColumnSubSet	UNEXPLAINED	engineText,edition,rows
+meta::relational::tests::tds::tdsProject::testProjectWithColumnSubSet	UNEXPLAINED	engineText
     statement 0 at 0: constant | fusedCell
-meta::relational::tests::tds::tdsProject::testProjectWithColumnSubSetFunctions	UNEXPLAINED	engineText,edition,rows
+meta::relational::tests::tds::tdsProject::testProjectWithColumnSubSetFunctions	UNEXPLAINED	engineText
     statement 0 at 0: constant | fusedCell
-meta::relational::tests::tds::tdsProject::testProjectWithColumnSubSetSQLTest	UNEXPLAINED	engineText,form:ActivityTexts,edition,rows
+meta::relational::tests::tds::tdsProject::testProjectWithColumnSubSetSQLTest	UNEXPLAINED	engineText,form:ActivityTexts
     statement 0 at 0: constant | fusedCell
 meta::relational::tests::tds::tdsProject::testProjectWithQuotedColumnFromTableToTDS	UNEXPLAINED	engineText
     statement 0 at 0: constant | fusedCell
-meta::relational::tests::tds::tdsProject::testSliceAfterLimit	UNEXPLAINED	engineText,edition,rows
-    statement 0 at 35: SELECT coalesce((SELECT STRING_AGG(coalesce(CAST("t3"."value" AS VARCHAR), 'TDSNull'), ',') AS "value" FROM ( SELEC | SELECT coalesce((SELECT STRING_AGG(CAST("t3"."value" AS VARCHAR), ',') AS "value" FROM ( SELECT coalesce(CAST("t2".
+meta::relational::tests::tds::tdsProject::testSliceAfterLimit	UNEXPLAINED	engineText
+    statement 0 at 0: constant | fusedCell
 meta::relational::tests::tds::tdsProject::testSortAfterLimit	UNEXPLAINED	engineText
     statement 0 at 0: constant | fusedCell
-meta::relational::tests::tds::tdsProject::testTakeAfterLimit	UNEXPLAINED	engineText,edition,rows
-    statement 0 at 35: SELECT coalesce((SELECT STRING_AGG(coalesce(CAST("t3"."value" AS VARCHAR), 'TDSNull'), ',') AS "value" FROM ( SELEC | SELECT coalesce((SELECT STRING_AGG(CAST("t3"."value" AS VARCHAR), ',') AS "value" FROM ( SELECT coalesce(CAST("t2".
+meta::relational::tests::tds::tdsProject::testTakeAfterLimit	UNEXPLAINED	engineText
+    statement 0 at 0: constant | fusedCell
 meta::relational::tests::tds::tdsRename::testChainedRenameColumns	UNEXPLAINED	engineText
     statement 0 at 0: constant | fusedCell
 meta::relational::tests::tds::tdsRename::testRenameColumns	UNEXPLAINED	engineText
     statement 0 at 0: constant | fusedCell
 meta::relational::tests::tds::tdsRename::testRenameColumnsAfterConcatenate	UNEXPLAINED	engineText
     statement 0 at 0: constant | fusedCell
-meta::relational::tests::tds::tdsRename::testRenameColumnsAfterGroupBy	UNEXPLAINED	engineText,edition,rows
-    statement 0 at 35: SELECT coalesce((SELECT STRING_AGG(coalesce(CAST("t2"."value" AS VARCHAR), 'TDSNull'), ',') AS "value" FROM ( SELEC | SELECT coalesce((SELECT STRING_AGG(CAST("t2"."value" AS VARCHAR), ',') AS "value" FROM ( SELECT concat_ws('|', CAST
+meta::relational::tests::tds::tdsRename::testRenameColumnsAfterGroupBy	UNEXPLAINED	engineText
+    statement 0 at 0: constant | fusedCell
 meta::relational::tests::tds::tdsRename::testRenameColumnsWithQuotes	UNEXPLAINED	engineText
     statement 0 at 0: constant | fusedCell
 meta::relational::tests::tds::tdsRestrict::testLowerProjectColsEliminated	UNEXPLAINED	engineText
     statement 0 at 0: constant | fusedCell
 meta::relational::tests::tds::tdsRestrict::testLowerProjectColsNotEliminatedWithDistinct	UNEXPLAINED	engineText
     statement 0 at 0: constant | fusedCell
-meta::relational::tests::tds::tdsRestrict::testLowerProjectColsNotEliminatedWithSort	UNEXPLAINED	engineText,edition,rows
-    statement 0 at 35: SELECT coalesce((SELECT STRING_AGG(coalesce(CAST("t2"."value" AS VARCHAR), 'TDSNull'), ',') AS "value" FROM ( SELEC | SELECT coalesce((SELECT STRING_AGG(CAST("t2"."value" AS VARCHAR), ',') AS "value" FROM ( SELECT coalesce(CAST("t1".
+meta::relational::tests::tds::tdsRestrict::testLowerProjectColsNotEliminatedWithSort	UNEXPLAINED	engineText
+    statement 0 at 0: constant | fusedCell
 meta::relational::tests::tds::tdsRestrict::testProjectAllColumns_Mulitple	UNEXPLAINED	engineText
     statement 0 at 0: constant | fusedCell
 meta::relational::tests::tds::tdsRestrict::testProjectAllColumns_Single	UNEXPLAINED	engineText
@@ -1978,18 +1964,18 @@ meta::relational::tests::tds::tdsRestrict::testRestrictWithPostProcessor	UNEXPLA
     statement 0 at 0: constant | fusedCell
 meta::relational::tests::tds::tdsRestrictDistinct::testRestrictDistinct_ColumnOrdering	UNEXPLAINED	engineText
     statement 0 at 0: constant | fusedCell
-meta::relational::tests::tds::tdsRestrictDistinct::testRestrictDistinct_JoinCutDown_ColumnSpecs	UNEXPLAINED	engineText,edition,rows
-    statement 0 at 35: SELECT coalesce((SELECT STRING_AGG(coalesce(CAST("t2"."firstName" AS VARCHAR), 'TDSNull'), ',') AS "firstName" FROM | SELECT coalesce((SELECT STRING_AGG(CAST("t2"."firstName" AS VARCHAR), ',') AS "firstName" FROM ( SELECT DISTINCT "t
-meta::relational::tests::tds::tdsRestrictDistinct::testRestrictDistinct_JoinCutDown_PostTdsOperations	UNEXPLAINED	engineText,edition,rows
-    statement 0 at 35: SELECT coalesce((SELECT STRING_AGG(coalesce(CAST("t5"."cnt" AS VARCHAR), 'TDSNull'), ',') AS "cnt" FROM ( SELECT *  | SELECT coalesce((SELECT STRING_AGG(CAST("t5"."cnt" AS VARCHAR), ',') AS "cnt" FROM ( SELECT * FROM ( SELECT COUNT(*
-meta::relational::tests::tds::tdsRestrictDistinct::testRestrictDistinct_JoinCutDown_ProjectFunctions	UNEXPLAINED	engineText,edition,rows
-    statement 0 at 35: SELECT coalesce((SELECT STRING_AGG(coalesce(CAST("t2"."firstName" AS VARCHAR), 'TDSNull'), ',') AS "firstName" FROM | SELECT coalesce((SELECT STRING_AGG(CAST("t2"."firstName" AS VARCHAR), ',') AS "firstName" FROM ( SELECT DISTINCT "t
+meta::relational::tests::tds::tdsRestrictDistinct::testRestrictDistinct_JoinCutDown_ColumnSpecs	UNEXPLAINED	engineText
+    statement 0 at 0: constant | fusedCell
+meta::relational::tests::tds::tdsRestrictDistinct::testRestrictDistinct_JoinCutDown_PostTdsOperations	UNEXPLAINED	engineText
+    statement 0 at 0: constant | fusedCell
+meta::relational::tests::tds::tdsRestrictDistinct::testRestrictDistinct_JoinCutDown_ProjectFunctions	UNEXPLAINED	engineText
+    statement 0 at 0: constant | fusedCell
 meta::relational::tests::tds::tdsRestrictDistinct::testRestrictDistinct_NoJoinCutDown	UNEXPLAINED	engineText
     statement 0 at 0: constant | fusedCell
-meta::relational::tests::tds::tdsRestrictDistinct::testRestrictDistinct_NoOptimization_NotAfterProject	UNEXPLAINED	engineText,edition,rows
-    statement 0 at 35: SELECT coalesce((SELECT STRING_AGG(coalesce(CAST("t3"."firstName" AS VARCHAR), 'TDSNull'), ',') AS "firstName" FROM | SELECT coalesce((SELECT STRING_AGG(CAST("t3"."firstName" AS VARCHAR), ',') AS "firstName" FROM ( SELECT DISTINCT "t
-meta::relational::tests::tds::tdsRestrictDistinct::testRestrictDistinct_NoOptimization_NotRestrictFollowedByDistinct	UNEXPLAINED	engineText,edition,rows
-    statement 0 at 35: SELECT coalesce((SELECT STRING_AGG(coalesce(CAST("t3"."firstName" AS VARCHAR), 'TDSNull'), ',') AS "firstName" FROM | SELECT coalesce((SELECT STRING_AGG(CAST("t3"."firstName" AS VARCHAR), ',') AS "firstName" FROM ( SELECT * FROM ( SE
+meta::relational::tests::tds::tdsRestrictDistinct::testRestrictDistinct_NoOptimization_NotAfterProject	UNEXPLAINED	engineText
+    statement 0 at 0: constant | fusedCell
+meta::relational::tests::tds::tdsRestrictDistinct::testRestrictDistinct_NoOptimization_NotRestrictFollowedByDistinct	UNEXPLAINED	engineText
+    statement 0 at 0: constant | fusedCell
 meta::relational::tests::tds::tdsRestrictDistinct::testRestrictDistinct_NoOptimization_WindowColumns	UNEXPLAINED	engineText
     statement 0 at 0: constant | fusedCell
 meta::relational::tests::tds::tdsUnion::testMultiUnion	UNEXPLAINED	engineText
