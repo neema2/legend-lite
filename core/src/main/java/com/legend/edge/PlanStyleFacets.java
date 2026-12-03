@@ -33,18 +33,18 @@ public final class PlanStyleFacets {
 
     /** The TWO-FORM kinds ({@code PlanStyle.twoForm}, the orchestrator's ruling of 2026-11-17, census B9): each a value
      *  the product answers in its own canonical form and the edge in upstream's. A closed list, each kind added with its
-     *  family and its dated reason: a DateTime's text in a message (census B9, 2026-11-17: {@code lowering.DateTimeTexts},
-     *  lite's DATETIME_TO_TEXT in the product; at the edge a literal's written text, as legend-pure prints it, and since
-     *  2026-11-26 lite's too for a computed value). (It and the list's text are census C11 and C10, still to become
-     *  functions of legend-pure's edition: the one-edition plan of record's item 8, a mid-calculation text faithful as
-     *  an edition row.) */
+     *  family and its dated reason. (The DateTime's and the list's texts, census C11 and C10, became functions of
+     *  legend-pure's and legend-engine's editions and one list text, 2026-12-03.) */
     // A4 of the compatibility program (stage A ratified by the user 2026-11-19; rule 4 of the rules of record: the host
     // judge is the only judge in compatibility): six kinds left the list with the database judge's compatibility arms
     // -- JsonGrammar's planning read, CrossKindNumbers, VerdictNumbers, RenderedTextRule, DateLiteralTexts,
     // GoldenNullWord
-    public static final List<Class<?>> TWO_FORMS = List.of(com.legend.lowering.DateTimeTexts.class,
-            // a list's text (F's B8, 2026-11-17: TEXT_FORMS left the MIR): the product's JSON array, the edge's [a, b]
-            com.legend.lowering.ListTexts.class,
+    public static final List<Class<?>> TWO_FORMS = List.of(
+            // (lowering.DateTimeTexts, a DateTime's text in a message (census B9, 2026-11-17), and lowering.ListTexts, a
+            // list's text (F's B8, 2026-11-17: the product's JSON array, the edge's [a, b]): deleted 2026-12-03, census
+            // C11 and C10 of the one-edition program -- a list's text is Pure's in every edition (the user's ruling that
+            // day, register S316), and legend-pure's and legend-engine's editions write dateTimeTextAsPure and
+            // formatAsPure for a written DateTime's text; a shrink)
             // (RelationCounting, how a test counts a relation passed to assertSize/assertEmpty/assertNotEmpty, census
             // C1's of 2026-11-17, register S137: left 2026-11-24, B3 step 2 -- the planner refuses it, and upstream's
             // count is a body rewritten by the edge's test-body door before planning, compat.UpstreamTestBodies)

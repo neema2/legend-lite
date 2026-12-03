@@ -101,6 +101,8 @@ public final class OfTheDatabase {
         if (fn.size() != 1) {
             throw new IllegalStateException(f + " is declared " + fn.size() + " times");
         }
-        return new TypedNativeCall(fn.get(0), c.args(), c.info(), c.pos());
+        // what the code wrote kept: the database's own answer, or Pure's, may itself be a function an edition writes in
+        // place of the code's call (a written DateTime's text, dateTimeTextAsPure: census C11, 2026-12-03)
+        return new TypedNativeCall(fn.get(0), c.args(), c.info(), c.pos(), c.written());
     }
 }

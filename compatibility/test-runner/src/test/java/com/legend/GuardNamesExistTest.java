@@ -148,6 +148,11 @@ class GuardNamesExistTest {
                     "held deleted (C13, L7: legend-engine's routes lay out the tables and rows the plan states), 2026-12-03"),
             Map.entry("OneEditionFinishLineTest.java | com.legend.lowering.LoweringForms",
                     "held deleted (C12, L7: the two-form kind gone with its last form, C12d), 2026-12-03"),
+            Map.entry("OneEditionFinishLineTest.java | com.legend.lowering.ListTexts",
+                    "held deleted (C10, L7: a list's text Pure's [a, b] in every edition, one printer), 2026-12-03"),
+            Map.entry("OneEditionFinishLineTest.java | com.legend.lowering.DateTimeTexts",
+                    "held deleted (C11, L7: a written DateTime's text a function legend-pure's and legend-engine's"
+                    + " editions write), 2026-12-03"),
             // the one-edition finish line's bite (L1, 2026-12-02): an absent member of the planted reader reads absent
             Map.entry("OneEditionFinishLineTest.java | com.legend.planner.PlantedEditionReader#noSuchMember",
                     "planted, 2026-12-02"),

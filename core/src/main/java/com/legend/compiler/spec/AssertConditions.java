@@ -486,7 +486,7 @@ public final class AssertConditions {
             return native1(ctx, "meta::pure::functions::boolean::not", a.get(0), Type.Primitive.BOOLEAN);
         }
         if (fqn.equals(com.legend.compiler.element.type.PlatformTypes.ASSERT_EQUALS) && a.size() >= 2) {
-            return specs.asThisQueryCompares(native2(ctx, "meta::pure::functions::boolean::equal", a.get(0), a.get(1),
+            return specs.asTheEditionMeans(native2(ctx, "meta::pure::functions::boolean::equal", a.get(0), a.get(1),
                     Type.Primitive.BOOLEAN));
         }
         if (fqn.equals("meta::pure::functions::asserts::assertEqWithinTolerance") && a.size() >= 3) {
@@ -552,7 +552,7 @@ public final class AssertConditions {
         TypedSpec over = java.util.Objects.requireNonNull(minus(specs.ctx(), declared(specs,
                 com.legend.builtin.Pure.ABS__NUMBER_1, List.of(apart), Type.Primitive.NUMBER), declared(specs,
                 com.legend.builtin.Pure.ABS__NUMBER_1, List.of(tolerance), Type.Primitive.NUMBER)), "minus over Numbers");
-        return java.util.Objects.requireNonNull(specs.asThisQueryCompares(declared(specs,
+        return java.util.Objects.requireNonNull(specs.asTheEditionMeans(declared(specs,
                 com.legend.builtin.Pure.LESS_THAN_EQUAL__NUMBER_1__NUMBER_1, List.of(over, zeroLiteral()),
                 Type.Primitive.BOOLEAN)));
     }

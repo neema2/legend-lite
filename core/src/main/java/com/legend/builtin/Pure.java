@@ -816,6 +816,15 @@ public final class Pure {
         /** L4: {@code parseJSON} as legend-pure's parser reads a text (json-simple 1.1.1): two objects with no comma
          *  between them, {@code }{}, read as two elements, {@code },{}. */
         public static final String PARSE_JSON_LENIENTLY = PKG + "parseJsonLeniently";
+        /** The one-edition program's census C11 (2026-12-03): a DateTime's text as legend-pure prints it, which
+         *  legend-pure's edition, and legend-engine's outside a store query, write for {@code toString} of a DateTime: a
+         *  written DateTime its written text and {@code +0000} (legend-pure keeps a literal's written precision, which
+         *  no timestamp carries), any other lite's own text (the user's "go with lite in the middle", 2026-11-26). */
+        public static final String DATE_TIME_TEXT_AS_PURE = PKG + "dateTimeTextAsPure";
+        /** C11: {@code format} as legend-pure prints a written DateTime in a {@code %s} or bare {@code %t} slot
+         *  ({@link #DATE_TIME_TEXT_AS_PURE}'s text), which legend-pure's and legend-engine's editions write for
+         *  {@code format}. */
+        public static final String FORMAT_AS_PURE = PKG + "formatAsPure";
 
         private Lite() {
         }
@@ -885,7 +894,9 @@ public final class Pure {
             Lite.LEAST_KEEPING_TIES,
             Lite.CELL_TEXT_WRITING_EMPTY,
             Lite.MAKE_STRING_WRITING_EMPTY,
-            Lite.PARSE_JSON_LENIENTLY);
+            Lite.PARSE_JSON_LENIENTLY,
+            Lite.DATE_TIME_TEXT_AS_PURE,
+            Lite.FORMAT_AS_PURE);
 
     /** The functions the type-checker alone writes, and only IN PLACE OF a call the code wrote (an edition's function
      *  for it, {@code compiler.spec.Typer.doorsOwn}), whose readers recognise the call by what its code wrote (the print
@@ -897,7 +908,8 @@ public final class Pure {
     public static final java.util.Set<String> WRITTEN_IN_PLACE_OF_A_CALL = java.util.Set.of(
             Lite.CELL_TEXT_WRITING_EMPTY, Lite.MAKE_STRING_WRITING_EMPTY, Lite.FLOAT_TEXT_AS_THE_DATABASE,
             Lite.DATE_TIME_TEXT_AS_THE_DATABASE, Lite.TO_ONE_OF_EMPTY_AS_THE_DATABASE, Lite.TO_ONE_AS_THE_DATABASE,
-            Lite.MAX_OF_TWO_AS_THE_DATABASE, Lite.MIN_OF_TWO_AS_THE_DATABASE, Lite.PARSE_JSON_LENIENTLY);
+            Lite.MAX_OF_TWO_AS_THE_DATABASE, Lite.MIN_OF_TWO_AS_THE_DATABASE, Lite.PARSE_JSON_LENIENTLY,
+            Lite.DATE_TIME_TEXT_AS_PURE, Lite.FORMAT_AS_PURE);
 
     /** The compiler's own natives, which only the compiler writes (PR #118 fix round, 2026-11-18, N1; the edge
      *  follow-ups' F32): a call born with its record after the name resolver ({@code compiler.spec.Calls}) -- the type
@@ -964,6 +976,8 @@ public final class Pure {
         own.add(Lite.CELL_TEXT_WRITING_EMPTY);
         own.add(Lite.MAKE_STRING_WRITING_EMPTY);
         own.add(Lite.PARSE_JSON_LENIENTLY);
+        own.add(Lite.DATE_TIME_TEXT_AS_PURE);
+        own.add(Lite.FORMAT_AS_PURE);
         return java.util.Collections.unmodifiableSet(own);
     }
 
@@ -1418,6 +1432,8 @@ public final class Pure {
     public static final NativeFunctionDefinition LEAST_KEEPING_TIES__T_1_MANY = signature("native function meta::legend::lite::leastKeepingTies<T>(values:T[1..*]):T[1];");
     public static final NativeFunctionDefinition CELL_TEXT_WRITING_EMPTY__STRING_0_1__STRING_1 = signature("native function meta::legend::lite::cellTextWritingEmpty(text:meta::pure::metamodel::type::String[0..1], word:meta::pure::metamodel::type::String[1]):meta::pure::metamodel::type::String[1];");
     public static final NativeFunctionDefinition PARSE_JSON_LENIENTLY__STRING_1 = signature("native function meta::legend::lite::parseJsonLeniently(string:meta::pure::metamodel::type::String[1]):meta::json::JSONElement[1];");
+    public static final NativeFunctionDefinition DATE_TIME_TEXT_AS_PURE__DATE_TIME_1 = signature("native function meta::legend::lite::dateTimeTextAsPure(value:meta::pure::metamodel::type::DateTime[1]):meta::pure::metamodel::type::String[1];");
+    public static final NativeFunctionDefinition FORMAT_AS_PURE__STRING_1__ANY_MANY = signature("native function meta::legend::lite::formatAsPure(format:meta::pure::metamodel::type::String[1], args:meta::pure::metamodel::type::Any[*]):meta::pure::metamodel::type::String[1];");
     public static final NativeFunctionDefinition MAKE_STRING_WRITING_EMPTY__ANY_MANY__STRING_1 = signature("native function meta::legend::lite::makeStringWritingEmpty(any:meta::pure::metamodel::type::Any[*], word:meta::pure::metamodel::type::String[1]):meta::pure::metamodel::type::String[1];");
     public static final NativeFunctionDefinition MAKE_STRING_WRITING_EMPTY__ANY_MANY__STRING_1__STRING_1 = signature("native function meta::legend::lite::makeStringWritingEmpty(any:meta::pure::metamodel::type::Any[*], separator:meta::pure::metamodel::type::String[1], word:meta::pure::metamodel::type::String[1]):meta::pure::metamodel::type::String[1];");
     public static final NativeFunctionDefinition MAKE_STRING_WRITING_EMPTY__ANY_MANY__STRING_1__STRING_1__STRING_1__STRING_1 = signature("native function meta::legend::lite::makeStringWritingEmpty(any:meta::pure::metamodel::type::Any[*], prefix:meta::pure::metamodel::type::String[1], separator:meta::pure::metamodel::type::String[1], suffix:meta::pure::metamodel::type::String[1], word:meta::pure::metamodel::type::String[1]):meta::pure::metamodel::type::String[1];");
@@ -1488,6 +1504,7 @@ public final class Pure {
                 CELL_TEXT_WRITING_EMPTY__STRING_0_1__STRING_1,
                 MAKE_STRING_WRITING_EMPTY__ANY_MANY__STRING_1, MAKE_STRING_WRITING_EMPTY__ANY_MANY__STRING_1__STRING_1, MAKE_STRING_WRITING_EMPTY__ANY_MANY__STRING_1__STRING_1__STRING_1__STRING_1,
                 PARSE_JSON_LENIENTLY__STRING_1,
+                DATE_TIME_TEXT_AS_PURE__DATE_TIME_1, FORMAT_AS_PURE__STRING_1__ANY_MANY,
                 // the doors' comparisons, every overload (step 6B, slice 7)
                 EQUAL_AS_WRITTEN__ANY_MANY__ANY_MANY, EQUAL_AS_WRITTEN_IN_PLACE__ANY_MANY__ANY_MANY,
                 EQ_AS_WRITTEN__ANY_1__ANY_1, CONTAINS_AS_WRITTEN__ANY_MANY__ANY_1,
@@ -3131,6 +3148,7 @@ public final class Pure {
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_DATE_DIFF_AS_THE_DATABASE = com.legend.model.FunctionId.ofAll(DATE_DIFF_AS_THE_DATABASE__DATE_1__DATE_1__DURATION_UNIT_1, DATE_DIFF_AS_THE_DATABASE__DATE_0_1__DATE_0_1__DURATION_UNIT_1);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_DATE_DIFF_OF_THE_DATABASE = com.legend.model.FunctionId.ofAll(DATE_DIFF_OF_THE_DATABASE__DATE_1__DATE_1__DURATION_UNIT_1, DATE_DIFF_OF_THE_DATABASE__DATE_0_1__DATE_0_1__DURATION_UNIT_1);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_DATE_TIME_OF_TEXT = com.legend.model.FunctionId.ofAll(DATE_TIME_OF_TEXT__STRING_0_1);
+    public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_DATE_TIME_TEXT_AS_PURE = com.legend.model.FunctionId.ofAll(DATE_TIME_TEXT_AS_PURE__DATE_TIME_1);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_DATE_TIME_TEXT_AS_THE_DATABASE = com.legend.model.FunctionId.ofAll(DATE_TIME_TEXT_AS_THE_DATABASE__DATE_TIME_1);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_DATE_TIME_TEXT_OF_THE_DATABASE = com.legend.model.FunctionId.ofAll(DATE_TIME_TEXT_OF_THE_DATABASE__DATE_TIME_1);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_DELETE = com.legend.model.FunctionId.ofAll(DELETE__ACCESSOR_1__FUNCTION_1);
@@ -3146,6 +3164,7 @@ public final class Pure {
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_FLOAT_TEXT_AS_THE_DATABASE = com.legend.model.FunctionId.ofAll(FLOAT_TEXT_AS_THE_DATABASE__FLOAT_1);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_FLOAT_TEXT_OF_THE_DATABASE = com.legend.model.FunctionId.ofAll(FLOAT_TEXT_OF_THE_DATABASE__FLOAT_1);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_FLOAT_TEXT_OF_THE_DATABASES_DOUBLE = com.legend.model.FunctionId.ofAll(FLOAT_TEXT_OF_THE_DATABASES_DOUBLE__FLOAT_1);
+    public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_FORMAT_AS_PURE = com.legend.model.FunctionId.ofAll(FORMAT_AS_PURE__STRING_1__ANY_MANY);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_GREATER_THAN = com.legend.model.FunctionId.ofAll(GREATER_THAN_ANY__ANY_1__ANY_1);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_GREATER_THAN_AS_WRITTEN = com.legend.model.FunctionId.ofAll(GREATER_THAN_AS_WRITTEN__ANY_0_1__ANY_0_1);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_GREATER_THAN_EQUAL = com.legend.model.FunctionId.ofAll(GREATER_THAN_EQUAL_ANY__ANY_1__ANY_1);

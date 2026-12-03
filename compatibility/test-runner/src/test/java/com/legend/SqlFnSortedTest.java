@@ -242,29 +242,10 @@ class SqlFnSortedTest {
             // COALESCE and CONCAT: + lowering.Equalities (2026-11-27, the edition program's step 6, the user's "4 agreed"): a
             // comparison of two types that can never be equal still evaluates both its sides, so a side that raises still
             // raises as Pure says (Equalities.neverEqualButEvaluated: each side's text behind a different letter, compared)
-            Map.entry("COALESCE", Set.of(
-                    "com.legend.testplan.CanonWrapSql",   // 2026-11-30, step 9's S10: the canon wrap (wrapWithCanon and its kin) moved from lowering.CanonicalRenderSql to the test planner, a path move
-                    "com.legend.lowering.EqMember",   // 2026-11-29, phase 3: contains, in and indexOf moved whole from Scalars to the equality classes
-                    "com.legend.lowering.EqOverRows",   // 2026-11-29: one value against a list bound from rows (oneBesideAList), moved from SideEqualities
-                    "com.legend.lowering.EqForm", "com.legend.lowering.EqSame", "com.legend.lowering.EqTagged",   // 2026-11-29, the clean equality (lowering/Eq*): the product's one comparison rule's own classes write it -- the plan of that day, phase 0; the old writers leave as phases 2 and 3 delete them
-                    // (lowering.SideEqualities: gone 2026-11-29, a shrink -- no empty list is written for a side that
-                    // holds no row, SideEqualities.boundOnce; lowering.InstanceEquality: gone the same day, a
-                    // shrink -- its list comparisons are EqSame's)
-                    "com.legend.lowering.Equalities",
-                    // (lowering.NamedRules, an empty cell's text as the door's table's word since 2026-11-30: gone
-                    // 2026-12-02 with the class, the one-edition program's L4 -- the edition's function
-                    // cellTextWritingEmpty, Scalars' rule, writes it; a shrink)
-                    "com.legend.lowering.ProductRelationText",   // 2026-11-25, B2b S5a: lite's relation toString
-                    // (lowering.LiteVerdictWords, census J29's lite verdict sentences: gone 2026-11-22, item 3's S4 step 4)
-                    "com.legend.lowering.CanonicalRenderSql", "com.legend.lowering.CollectionLanes",
-                    "com.legend.lowering.Dedup", "com.legend.lowering.GraphAggDecorrelate",
-                    "com.legend.lowering.JsonEmission",
-                    "com.legend.lowering.MixedEncoding", "com.legend.lowering.Scalars",
-                    "com.legend.lowering.TaggedLists", "com.legend.lowering.ToOneGuard",
-                    "com.legend.lowering.ValueCollections", "com.legend.testplan.VerdictSql",
-                    "com.legend.sql.dialect.CarrierStrategies", "com.legend.sql.dialect.CellTexts",
-                    "com.legend.sql.dialect.CheckedDefectsToLists", "com.legend.sql.dialect.FoldToListReduce",
-                    "com.legend.testdatagen.TestDataPlanner")),
+            // (COALESCE: both sides' no more, 2026-12-03, a shrink -- census C10 of the one-edition program, the user's
+            // ruling that day, "Okay let's do it": the edge's PureListTexts, which wrote it for legend-pure's list text, is
+            // deleted; a list prints Pure's [a, b] in every edition, written by the core's TaggedLists.print and
+            // Scalars.bracketed, and the product's writers keep theirs)
             Map.entry("CONCAT", Set.of(
                     "com.legend.lowering.PureTexts",   // 2026-12-03, L4 (census C08): legend-pure's texts as the core's functions, moved from the edge's EdgePureOnlyTexts as they stood
                     "com.legend.testplan.CanonWrapSql",   // 2026-11-30, step 9's S10: the canon wrap (wrapWithCanon and its kin) moved from lowering.CanonicalRenderSql to the test planner, a path move
@@ -279,9 +260,10 @@ class SqlFnSortedTest {
                     // comment's words joined in SQL, went; the type-checker writes the words as an edition row)
                     "com.legend.sql.dialect.CarrierStrategies", "com.legend.sql.dialect.CellTexts",
                     "com.legend.sql.dialect.DateTimeCanonText", "com.legend.testdatagen.TestDataPlanner")),
-            Map.entry("DATETIME_TO_TEXT", Set.of(
-                    "com.legend.lowering.Styled",
-                    "com.legend.sql.dialect.DateTimeText", "com.legend.testdatagen.LitePrinting")),
+            // (DATETIME_TO_TEXT: both sides' no more, 2026-12-03, a shrink -- census C11 of the one-edition program, the
+            // user's ruling that day: the edge's EdgeDateTimeTexts, which wrote it, is deleted; a written DateTime's text
+            // legend-pure's is the core function its edition writes, Scalars.dateTimeTextAsPure, and the product's
+            // writers keep theirs)
             // (ENDS_WITH: both sides' no more, 2026-11-25, a shrink -- edge.RelationTextLowering, which wrote it,
             // went with stage B's B2b S5c (a TDS's csv refused by name in the product until the user's ruling of 2026-11-25, S405, a last step's printed by the doors' Java
             // printer); the product's writers keep theirs)
@@ -418,17 +400,7 @@ class SqlFnSortedTest {
                     "com.legend.lowering.Scalars",
                     "com.legend.sql.dialect.CarrierStrategies",
                     "com.legend.sql.dialect.WindowAggregatesAsCorrelated", "com.legend.testdatagen.TestDataPlanner")),
-            Map.entry("LIST_TRANSFORM", Set.of(
-                    "com.legend.lowering.EqDistinct",   // 2026-11-29, phase 3: the list rules that decide which values are the same one moved to the equality classes
-                    "com.legend.lowering.EqForm", "com.legend.lowering.EqTagged",   // 2026-11-29, the clean equality (lowering/Eq*): the product's one comparison rule's own classes write it -- the plan of that day, phase 0; the old writers leave as phases 2 and 3 delete them
-                    "com.legend.lowering.CanonicalRenderSql", "com.legend.lowering.CastPolicy",
-                    "com.legend.lowering.ConstructionCanon", "com.legend.lowering.Dedup",
-                    "com.legend.lowering.InstanceEquality", "com.legend.lowering.LambdaBinding",
-                    "com.legend.lowering.ListEncodings", "com.legend.lowering.Lowerer",
-                    "com.legend.lowering.MixedEncoding", "com.legend.lowering.Scalars",
-                    "com.legend.lowering.TaggedLists", "com.legend.sql.dialect.CarrierStrategies",
-                    "com.legend.sql.dialect.CellTexts", "com.legend.sql.dialect.CheckedDefectsToLists",
-                    "com.legend.sql.dialect.CommonSubexpressions", "com.legend.sql.dialect.FoldToListReduce")),
+            // (LIST_TRANSFORM: both sides' no more, 2026-12-03, a shrink -- census C10, as COALESCE above)
             // (LOWER and UPPER: both sides' no more, 2026-11-26, a shrink -- the edition program's step 5: legend-engine's
             // isNumeric, lower(x) = upper(x), is a rule the lowering holds, lowering.NamedRules, which the door's table
             // names; the edge's forms, which wrote the two since J20, 2026-11-18, write neither)
@@ -782,13 +754,9 @@ class SqlFnSortedTest {
             // depend on without ordering"): the scan-order imitation deleted -- its edge writer, StableScanOrder, which
             // read a LIST collect as order-sensitive, went with it, and the edge writes no LIST; a shrink, LIST the
             // product's alone)
-            Map.entry("STRING_AGG", Set.of(
-                    "com.legend.lowering.ProductRelationText",   // 2026-11-25, B2b S5a: lite's relation toString
-                    "com.legend.lowering.Aggregates", "com.legend.lowering.Fold", "com.legend.lowering.Lowerer",
-                    "com.legend.lowering.Scalars", "com.legend.lowering.TaggedLists",
-                    "com.legend.lowering.ValueCollections",
-                    "com.legend.sql.dialect.CarrierStrategies", "com.legend.sql.dialect.CellTexts",
-                    "com.legend.sql.dialect.WindowAggregatesAsCorrelated", "com.legend.testdatagen.TestDataPlanner")));
+            // (STRING_AGG: both sides' no more, 2026-12-03, a shrink -- census C10, as COALESCE above: the edge's
+            // PureListTexts joined a list's texts with it; the product's writers keep theirs)
+            );
 
     @Test
     void theAggregatesAreSortedByTheirWriters() {

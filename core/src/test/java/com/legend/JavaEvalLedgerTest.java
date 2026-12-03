@@ -1185,9 +1185,9 @@ class JavaEvalLedgerTest {
                             // (EngineResultEnvelopes.java, legend-engine's result envelopes composed in SQL, moved from
                             // lowering.JsonEmission by Phase 6's B5, 2026-11-17: deleted 2026-11-30, part B's B8a --
                             // the result JSON is printed in Java at the edge, PrintedSides and JsonWalk below; a shrink)
-                            // the two-form hook DateTimeTexts' edge form (census B9, 2026-11-17): names legend-pure's
-                            // DateTime node, decides nothing
-                            "EdgeDateTimeTexts.java",
+                            // (EdgeDateTimeTexts.java, the two-form hook DateTimeTexts' edge form, census B9,
+                            // 2026-11-17: deleted 2026-12-03 with the kind, census C11 of the one-edition program --
+                            // legend-pure's and legend-engine's editions write dateTimeTextAsPure; a shrink)
                             // (EdgeLoweringForms.java, the two-form LoweringForms kind's edge forms, the audit's K5,
                             // 2026-11-17: deleted 2026-12-03 with the kind, the one-edition program's L7, census C12d --
                             // its last form, an object reference's connection, is the door's connection data in PureText;
@@ -1305,10 +1305,10 @@ class JavaEvalLedgerTest {
                             // facet, census B8 (i), 2026-11-17: deleted 2026-12-02, L4 of the one-edition program, census
                             // C08 -- legend-pure's texts are the core's lowering.PureTexts, reached in legend-pure's and
                             // legend-engine's editions; a shrink)
-                            // legend-pure's text of a list (a list's toString, a mixed list's elements printed), the
-                            // edge's form of the two-form ListTexts kind (the separation census's B8, TEXT_FORMS gone
-                            // from SqlFn 2026-11-17) -- planning work, no session, no value computed
-                            "PureListTexts.java",
+                            // (PureListTexts.java, legend-pure's text of a list, the edge's form of the two-form
+                            // ListTexts kind, the separation census's B8, 2026-11-17: deleted 2026-12-03 with the kind,
+                            // census C10 of the one-edition program -- a list's text is Pure's [a, b] in every edition,
+                            // the lowering's own; a shrink)
                             // (PureDateTimePrint.java, legend-pure's print form of a DateTime composed from the
                             // product's nodes, census B12: deleted 2026-11-26, the edition program's step 8 -- a
                             // computed DateTime's print is Java's at a last step and lite's own text used further,

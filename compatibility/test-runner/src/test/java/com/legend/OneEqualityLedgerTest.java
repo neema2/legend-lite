@@ -202,7 +202,10 @@ class OneEqualityLedgerTest {
     // comparison's side holds through arithmetic by the one join, compiler.spec.typed.HeldValues.joinedType, which the
     // lowering reads too, and EqualityClasses' own copy of HeldValues.valuesOf deleted; the user: "Find cause, if not
     // crazy expensive fix it").
-    private static final int LINES = 12_093;
+    // 12,093 -> 12,070 (2026-12-03, the one-edition program's L7, census C10 and C11, a shrink: the plan style's two-form
+    // list and DateTime texts deleted -- a list's text Pure's [a, b] in every edition, TaggedLists.print over
+    // Scalars.bracketed, its JSON form and the edge's forms gone).
+    private static final int LINES = 12_070;
 
     /** The ceiling of the CLEAN equality's own classes ({@link #CLEAN_EQUALITY}), counted apart from the
      *  old code (the user, 2026-11-28: "Yes own pin for new classes"; the ceiling ruled the same day with the design,

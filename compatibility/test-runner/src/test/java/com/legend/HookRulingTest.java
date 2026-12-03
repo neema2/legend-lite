@@ -289,8 +289,10 @@ class HookRulingTest {
     static final Set<String> HOOK_ARGUMENT_TYPES = new java.util.TreeSet<>(Set.of(
             "com.legend.planner.Edition", "com.legend.planner.PlanEnv",
             // (com.legend.lowering.EditionTable: gone 2026-12-02 with the class, the one-edition program's L4; a shrink)
-            "com.legend.lowering.ListTexts", "com.legend.lowering.DateTimeTexts",
-            "com.legend.lowering.Styled",
+            // (com.legend.lowering.ListTexts, com.legend.lowering.DateTimeTexts and com.legend.lowering.Styled: gone
+            // 2026-12-03 with the two kinds, the one-edition program's L7, census C10 and C11 -- a list's text is Pure's
+            // in every edition, a written DateTime's legend-pure's a function its edition and legend-engine's write; a
+            // shrink)
             // (com.legend.lowering.LoweringForms: gone 2026-12-03 with the kind, the one-edition program's L7, census
             // C12d -- an object reference's connection is the door's connection data; a shrink)
             // (com.legend.testdatagen.TestDataPlanner$NoRowIdentifiers: no hook's argument since 2026-12-03, the
@@ -434,12 +436,15 @@ class HookRulingTest {
     @Test
     void theTwoFormKindsAreAClosedListTheProductAnswersItsOwnForm() {
         // the two-form kinds, an exact set; each added with its family and its dated reason:
-        // DateTimeTexts (census B9, 2026-11-17: a DateTime's text in a message); ListTexts (census B8, 2026-11-17,
-        // TEXT_FORMS: a list's text, the product's JSON form, the edge's legend-pure one); JsonGrammar (census C1,
+        // (DateTimeTexts (census B9, 2026-11-17: a DateTime's text in a message) and ListTexts (census B8, 2026-11-17,
+        // TEXT_FORMS: a list's text, the product's JSON form, the edge's legend-pure one): gone 2026-12-03, the
+        // one-edition program's L7, census C11 and C10 -- a list's text is Pure's [a, b] in every edition (the user's
+        // ruling that day, register S316), and legend-pure's and legend-engine's editions write dateTimeTextAsPure and
+        // formatAsPure for a written DateTime's text; a shrink); JsonGrammar (census C1,
         // 2026-11-17, register S144: a judge's JSON grammar, the product's strict JSON, the edge's json-simple);
         // (RelationCounting, census C1, 2026-11-17, register S137: left 2026-11-24, B3 step 2 -- the planner refuses a
         // relation counted as one, upstream's count a body rewritten by the edge's test-body door before planning)
-        assertEquals(List.of(com.legend.lowering.DateTimeTexts.class, com.legend.lowering.ListTexts.class,
+        assertEquals(List.of(
                 // A4 of the compatibility program (stage A ratified by the user 2026-11-19; moved down by the user's
                 // ruling of 2026-11-19 ~20:45 ("Approved to move guards down"); rule 4 of the rules of record):
                 // JsonGrammar, CrossKindNumbers, VerdictNumbers, RenderedTextRule, DateLiteralTexts and GoldenNullWord
@@ -472,20 +477,8 @@ class HookRulingTest {
                 "the two-form kinds, an exact set: a kind is added here with its family and its dated reason");
         // (the routing activity's two forms, RoutedQueries: gone 2026-12-03, census C15 -- the product's fact at every
         // door, legend-engine's print at its door where a test reads it)
-        assertTrue(PlanStyle.PRODUCT.twoForm(com.legend.lowering.DateTimeTexts.class,
-                com.legend.lowering.Styled.LITE_DATE_TIMES) == com.legend.lowering.Styled.LITE_DATE_TIMES,
-                "the product's DateTime text is lite's");
-        Object edgeDateTimes = com.legend.edge.PureText.UPSTREAM.twoForm(com.legend.lowering.DateTimeTexts.class,
-                com.legend.lowering.Styled.LITE_DATE_TIMES);
-        assertTrue(edgeDateTimes != com.legend.lowering.Styled.LITE_DATE_TIMES
-                && edgeDateTimes.getClass().getPackageName().equals("com.legend.edge"),
-                "the edge answers its own DateTime text: " + edgeDateTimes.getClass());
-        assertTrue(PlanStyle.PRODUCT.twoForm(com.legend.lowering.ListTexts.class,
-                com.legend.lowering.ProductListTexts.INSTANCE) == com.legend.lowering.ProductListTexts.INSTANCE,
-                "the product answers its own list text");
-        assertTrue(com.legend.edge.PureText.UPSTREAM.twoForm(com.legend.lowering.ListTexts.class,
-                com.legend.lowering.ProductListTexts.INSTANCE) != com.legend.lowering.ProductListTexts.INSTANCE,
-                "the edge answers legend-pure's list text");
+        // (a DateTime's text and a list's text, each the product's own on the product's style and the edge's on the
+        // edge's: gone 2026-12-03 with the two kinds, census C10 and C11)
         // (Printing, the generator's text's form (J7/K12 of the edge audit, 2026-11-17): no style answered it since C13's
         // first half (2026-12-03) -- a generator's timestamp a fact of its code's edition, LitePrinting.of -- and the kind
         // is deleted since its second half the same day: the routes lay out the tables and rows the plan states,

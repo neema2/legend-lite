@@ -92,7 +92,11 @@ class TerminalRowsFrozenTest {
             Map.entry("lowering/DateFormats.java | +0000 | 1 | STAYS", "D register 2026-11-12 (pattern letter Z)"),
             // INPUT read, no spelling written
             Map.entry("lowering/LiteralSpelling.java | +0000 | 1 | STAYS", "C5 step C 2026-11-17 (input read)"),
-            Map.entry("lowering/Scalars.java | +0000 | 1 | STAYS", "D1.2 2026-11-15 (input read)"),
+            // (1 STAYS -> 2 RULED, 2026-12-03, census C11: the written DateTime's text legend-pure's and legend-engine's
+            // editions call, Scalars.dateTimeTextAsPure, beside the input read)
+            Map.entry("lowering/Scalars.java | +0000 | 2 | RULED", "the user's ruling of 2026-12-03 (census C11, \"Okay"
+                    + " let's do it\"): a written DateTime prints its written text and +0000 in legend-pure's and"
+                    + " legend-engine's editions; D1.2 2026-11-15's input read beside it"),
             Map.entry("protocol/ts/TsShow.java | +0000 | 1 | STAYS", "main 3a217086a (#81) 2026-11-14 (input read)"),
             // the user's ruling on H2's keywords and its session half
             Map.entry("sql/dialect/H2.java | ENGINE_LEXICON | 3 | RULED", "the user's ruling (H2's lexicon), listed 2026-11-16"),

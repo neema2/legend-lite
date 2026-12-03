@@ -75,19 +75,32 @@ public final class PureEditionRows implements EditionRows {
     static final Map<FunctionId, java.util.List<WhenTyped>> LENIENT_JSON = Map.of(
             FunctionId.of(Pure.PARSE_JSON__STRING_1), java.util.List.of(new WhenTyped(Fact.ALWAYS, Pure.AT_LEGEND_LITE_PARSE_JSON_LENIENTLY.get(0))));
 
+    /** {@code format} as legend-pure prints a written DateTime in a {@code %s} or bare {@code %t} slot, its written
+     *  text and {@code +0000} (census C11 of the one-edition program, 2026-12-03: the plan style's two-form text until
+     *  then, which every call of a compatibility door's plan read). legend-engine's edition writes it too: its tests
+     *  answered so on its door, inside a store query and outside one, and still do. */
+    static final Map<FunctionId, java.util.List<WhenTyped>> FORMAT_AS_PURE = Map.of(
+            FunctionId.of(Pure.FORMAT__STRING_1__ANY_MANY),
+            java.util.List.of(new WhenTyped(Fact.ALWAYS, Pure.AT_LEGEND_LITE_FORMAT_AS_PURE.get(0))));
+
     private static final Map<FunctionId, java.util.List<WhenTyped>> TYPED = typed();
 
     private static Map<FunctionId, java.util.List<WhenTyped>> typed() {
         Map<FunctionId, java.util.List<WhenTyped>> m = new java.util.LinkedHashMap<>(UpstreamTies.TYPED);
         m.putAll(EmptyCellTexts.TYPED);
         m.putAll(LENIENT_JSON);
+        m.putAll(FORMAT_AS_PURE);
+        // a DateTime's text as legend-pure prints it: a written one its written text and +0000 (census C11)
+        m.put(FunctionId.of(Pure.TO_STRING__ANY_1), java.util.List.of(
+                new WhenTyped(Fact.FIRST_OPERAND_A_DATE_TIME, Pure.AT_LEGEND_LITE_DATE_TIME_TEXT_AS_PURE.get(0))));
         return java.util.Collections.unmodifiableMap(m);
     }
 
     /** Where equal numbers of different types land and which a sort, {@code max}, {@code min}, {@code greatest} and
      *  {@code least} keep ({@link UpstreamTies}; a sort's since P5, the rest since L4, 2026-12-02), and an empty TDS
-     *  cell's text ({@link EmptyCellTexts}, since L4): legend-pure's PureTable's rows until then; and its lenient
-     *  {@code parseJSON} ({@link #LENIENT_JSON}). */
+     *  cell's text ({@link EmptyCellTexts}, since L4): legend-pure's PureTable's rows until then; its lenient
+     *  {@code parseJSON} ({@link #LENIENT_JSON}); and a written DateTime's text in {@code toString} and {@code format}
+     *  ({@link #FORMAT_AS_PURE}; census C11, 2026-12-03). */
     @Override
     public Map<FunctionId, java.util.List<WhenTyped>> typedFunctions() {
         return TYPED;

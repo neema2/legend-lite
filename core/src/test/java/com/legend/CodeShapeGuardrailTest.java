@@ -326,12 +326,10 @@ class CodeShapeGuardrailTest {
             // lite's own planning options (PlanOption, 2026-11-07: the deterministic as-of join): builder-style, set
             // once before lower() beside the features, same lifecycle
             "Lowerer.deterministicAsOf",
-            // the plan style's text forms and plain raises the static helpers read (lowering.Styled: legend-pure's only
-            // texts, a list's text -- the product's own or the edge's -- and the raises written plain), builder-style,
-            // set once by PlanEnv.configure before lower(), same lifecycle (the separation census's B8, TEXT_FORMS,
-            // 2026-11-17; Lowerer.plainRaises, B7's of the same day, folded into it). Made visible 2026-11-17:
-            // declared over two lines since B17/B8, unseen by the line-based guard; not new state
-            "Lowerer.styled",
+            // (Lowerer.styled, the plan style's text forms the static helpers read (the separation census's B8,
+            // 2026-11-17): deleted 2026-12-03 with census C10 and C11 of the one-edition program -- a list's text is
+            // Pure's in every edition, and a written DateTime's legend-pure's where an edition writes dateTimeTextAsPure;
+            // a guard moving down)
             // + 2026-12-03 (the one-edition program's L7, census C12d, the user's "Connection - okay"): an object
             // reference's connection, the door's connection data the planner hands the lowering (PlanStyle
             // #objectReferenceConnection), builder-style, set once by PlanEnv.configure before lower(), the same lifecycle

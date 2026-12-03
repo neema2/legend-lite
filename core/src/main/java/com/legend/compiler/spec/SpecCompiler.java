@@ -348,11 +348,13 @@ public final class SpecCompiler {
         return typer.typeBody(expr, env, Expected.infer());
     }
 
-    /** {@code call}, a comparison a planner builds for this query after it was typed (an assert's condition written
-     *  as the comparison it means, {@code AssertConditions.assertAsPredicate}), as a call of the function this query's
-     *  code compares by: the type-checker's choice, asked of it. Itself where it is no comparison of the
-     *  families ({@code builtin.Comparisons}), where the query is lite's own, and for no call at all. */
-    public @com.legend.base.Nullable TypedSpec asThisQueryCompares(@com.legend.base.Nullable TypedSpec call) {
+    /** {@code call}, a call a planner builds for this query after it was typed (an assert's condition written as the
+     *  comparison it means, {@code AssertConditions.assertAsPredicate}; an assert's message written as the
+     *  {@code format} it means, {@code AssertMessages}), as a call of the function this query's code means by it: the
+     *  type-checker's choice in the code's edition, asked of it. Itself where the edition writes no other function for
+     *  it, and for no call at all. (Named {@code asThisQueryCompares} until census C11 of the one-edition program,
+     *  2026-12-03, when the assert's message became its second use.) */
+    public @com.legend.base.Nullable TypedSpec asTheEditionMeans(@com.legend.base.Nullable TypedSpec call) {
         return call == null ? null : typer.doorsOwn(call);
     }
 

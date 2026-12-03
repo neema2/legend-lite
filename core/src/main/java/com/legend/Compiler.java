@@ -959,8 +959,6 @@ public final class Compiler {
                 f -> ctx.findClass(f).isPresent(), ctx.implementations())
                 .withInstanceKeys(t -> com.legend.compiler.element.EqualityKeys.resolve(ctx, t))
                 .withObjectIdentity(new com.legend.lowering.ObjectSites()::idOf)
-                // the product's text facets and raises, chosen explicitly (the audit's K6, 2026-11-17)
-                .withStyled(com.legend.lowering.Styled.PRODUCT)
                 // the product's connection data: its object references name none (register S362; census C12d)
                 .withObjectReferenceConnection(com.legend.database.PlanStyle.PRODUCT.objectReferenceConnection())
                 // a Float literal as the runtime's database computes it in the product (register S20, Phase 5b)

@@ -121,10 +121,12 @@ public final class AssertMessages {
     }
 
     /** {@code format(formatString, formatArgs)}: upstream's {@code assert(condition, formatString, formatArgs)} is
-     *  {@code assert(condition, | format(formatString, formatArgs))}. */
+     *  {@code assert(condition, | format(formatString, formatArgs))}, the function the code's edition means by it
+     *  ({@link SpecCompiler#asTheEditionMeans}: legend-pure's and legend-engine's {@code formatAsPure}, census C11 of
+     *  the one-edition program, 2026-12-03). */
     private static @Nullable TypedSpec format(TypedSpec formatString, TypedSpec formatArgs, SpecCompiler specs) {
         TypedFunction f = overload(PlatformTypes.FORMAT, 2, specs);
-        return f == null ? null : new TypedNativeCall(f, List.of(formatString, formatArgs),
-                new ExprType(Type.Primitive.STRING, Multiplicity.Bounded.ONE));
+        return f == null ? null : specs.asTheEditionMeans(new TypedNativeCall(f, List.of(formatString, formatArgs),
+                new ExprType(Type.Primitive.STRING, Multiplicity.Bounded.ONE)));
     }
 }

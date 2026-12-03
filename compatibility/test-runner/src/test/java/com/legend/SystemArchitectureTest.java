@@ -866,7 +866,9 @@ class SystemArchitectureTest {
      *       written as a JSON object (legend-engine's serializer's layout; {@code EdgeLoweringForms}, MEANING, until
      *       2026-12-03: census C12c, printed by legend-engine's door in Java since), a
      *       graph fetch key's date-time in legend-engine's spelling (the style's graph keys), and legend-pure's
-     *       date-time text folded into a SQL literal ({@code EdgeDateTimeTexts}, CONSTANT).</li>
+     *       date-time text folded into a SQL literal ({@code EdgeDateTimeTexts}, CONSTANT, until 2026-12-03: census
+     *       C11, a constant of the function legend-pure's and legend-engine's editions write since,
+     *       {@code dateTimeTextAsPure}).</li>
      * </ul>
      * What it holds: a direct dependency of the compiled class on the SQL tree or a dialect. What it does not: that a
      * named class writes only what its kind allows -- that is the reviewer's, and the drift alarm is the register.
@@ -890,8 +892,10 @@ class SystemArchitectureTest {
             // (com.legend.edge.EdgePureOnlyTexts: deleted 2026-12-02, the one-edition program's L4, census C08 --
             // legend-pure's texts a function defines are the core's lowering.PureTexts, reached in legend-pure's and
             // legend-engine's editions, refused by name in lite's at the type-checker; a down move)
-            java.util.Map.entry("com.legend.edge.PureListTexts", "FORMAT THE FUNCTION DEFINES"),
-            java.util.Map.entry("com.legend.edge.EdgeDateTimeTexts", "CONSTANT"),
+            // (com.legend.edge.PureListTexts, FORMAT THE FUNCTION DEFINES, and com.legend.edge.EdgeDateTimeTexts,
+            // CONSTANT: deleted 2026-12-03, the one-edition program's L7, census C10 and C11 (the user's "Okay let's do
+            // it"): a list's text is Pure's [a, b] in every edition, the lowering's own, and a written DateTime's
+            // legend-pure's text a function its edition and legend-engine's write, dateTimeTextAsPure; a down move)
             java.util.Map.entry("com.legend.edge.PureText", "DIALECT"),
             // the tests' render target, the edge's dialects with the corpus's two hooks (the edition program's step 9,
             // slice 2, 2026-11-26; named here when slice 2 was re-based onto this rule, step 9 of 2026-11-30)

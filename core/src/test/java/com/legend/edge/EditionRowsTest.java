@@ -235,10 +235,15 @@ class EditionRowsTest {
                         || Pure.AT_LEGEND_LITE_TRUST_ONE.contains(of.databases()), of.databases().qualified());
             }
             if (e.getValue().pures() != null) {
-                // Pure's own function, where the row names one: a platform function, never one of the compiler's own
-                assertTrue(e.getValue().pures().qualified().startsWith("meta::pure::functions::")
-                        && !Pure.COMPILER_OWN_IDS.containsKey(e.getValue().pures().qualified()),
-                        e.getValue().pures().qualified());
+                // Pure's own function, where the row names one: a platform function, never one of the compiler's own,
+                // or the function legend-pure's edition writes in a platform function's place (a written DateTime's
+                // text, dateTimeTextAsPure: census C11, 2026-12-03)
+                var pures = e.getValue().pures();
+                assertTrue(pures.qualified().startsWith("meta::pure::functions::")
+                        && !Pure.COMPILER_OWN_IDS.containsKey(pures.qualified())
+                        || new PureEditionRows().typedFunctions().values().stream().flatMap(java.util.List::stream)
+                                .anyMatch(w -> w.becomes().equals(pures)),
+                        pures.qualified());
             }
         }
     }

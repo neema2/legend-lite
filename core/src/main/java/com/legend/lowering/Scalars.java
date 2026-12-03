@@ -52,28 +52,11 @@ import java.util.regex.Pattern;
 final class Scalars {
 
 
-    /** A rule receives the ALREADY-LOWERED argument expressions. */
+    /** A rule receives the ALREADY-LOWERED argument expressions. (Until the one-edition program's C10 and C11,
+     *  2026-12-03, a rule could also read the plan style's text facets, {@code StyledRule}: a list's and a DateTime's
+     *  text were the style's; a list now has one text in every edition, and a DateTime literal's written text is a
+     *  function legend-pure's and legend-engine's editions write, {@code dateTimeTextAsPure}.) */
     interface Rule extends BiFunction<TypedNativeCall, List<SqlExpr>, SqlExpr> {
-        /** The rule under the plan style's text facets (a plain rule reads none). */
-        default SqlExpr apply(TypedNativeCall call, List<SqlExpr> args, Styled styled) {
-            return apply(call, args);
-        }
-    }
-
-    /** A rule that reads the plan style's text facets ({@link Styled}): reached only through {@link #lower}. */
-    interface StyledRule extends Rule {
-        SqlExpr styled(TypedNativeCall call, List<SqlExpr> args, Styled styled);
-
-        @Override
-        default SqlExpr apply(TypedNativeCall call, List<SqlExpr> args, Styled styled) {
-            return styled(call, args, styled);
-        }
-
-        @Override
-        default SqlExpr apply(TypedNativeCall call, List<SqlExpr> args) {
-            throw new IllegalStateException(call.callee().qualifiedName()
-                    + "'s rule reads the plan style's text facets: it is lowered through Scalars.lower alone");
-        }
     }
 
     /** PURE'S substring, the one rule for {@code substring} and {@code substr}, its synonym in Pure (A3 of the
@@ -86,7 +69,7 @@ final class Scalars {
      *  unconditionally would change the results of existing queries") and its processSubstr "is always corrected and
      *  needs no flag" (PR #5045); neither raises -- inside a store query legend-engine's substring is a function of
      *  its edition the planner settles (compiler.spec.edition.OfTheDatabase). */
-    private static final StyledRule PURE_SUBSTRING = Scalars::pureSubstring;
+    private static final Rule PURE_SUBSTRING = Scalars::pureSubstring;
 
     private static final com.legend.base.Sealed.SealedMap<com.legend.model.FunctionId, Rule> RULES =
             com.legend.base.Sealed.map(new HashMap<>());
@@ -406,7 +389,7 @@ final class Scalars {
             // Decimal kind preservation lives in DecimalKindRules
             // (X-audit); the integer÷integer zero guard lives there too
             // (Part-1 fix — pure's BigDecimal lane raises)
-            RULES.put(f, (StyledRule) DecimalKindRules::divide);
+            RULES.put(f, (Rule) DecimalKindRules::divide);
         }
         // P1 (2026-12-02): a cast as the database: the value itself (legend-engine's processCast of a scalar); where it
         // runs outside a store query the planner has made it Pure's cast already (OutsideAStoreQuery)
@@ -417,7 +400,7 @@ final class Scalars {
         // which writes no zero-divisor check for it ({@link #checked}); outside a store query the planner has made it
         // Pure's divide already (OutsideAStoreQuery)
         for (com.legend.model.FunctionId f : Pure.AT_LEGEND_LITE_DIVIDE_AS_THE_DATABASE) {
-            RULES.put(f, (StyledRule) DecimalKindRules::divide);
+            RULES.put(f, (Rule) DecimalKindRules::divide);
         }
         family(SqlFn.MOD, Pure.AT_MATH_MOD);
         // rem(a, 0): real pure raises 'Cannot divide 5 by zero'
@@ -967,9 +950,9 @@ final class Scalars {
         // 2026-11-15: CELL_TEXT); legend-engine's 'TDSNull' cell is the
         // editions' own join (makeStringWritingEmpty, below; L4 of the one-edition program, 2026-12-02).
         for (com.legend.model.FunctionId f : Pure.AT_STRING_MAKE_STRING) {
-            RULES.put(f, (StyledRule) (n, args, styled) -> rowCellTexts(n, args) instanceof List<SqlExpr> cells
+            RULES.put(f, (n, args) -> rowCellTexts(n, args) instanceof List<SqlExpr> cells
                     ? rowCellsJoined(cells, args)
-                    : makeString(n, args, styled, text -> SqlExpr.Call.of(SqlFn.CELL_TEXT, text)));
+                    : makeString(n, args, text -> SqlExpr.Call.of(SqlFn.CELL_TEXT, text)));
         }
         // L4 (2026-12-02): an edition's text of a cell that writes its word for an empty cell, the word the call's
         // last argument (legend-engine's TDSNull, the compatibility edge's rows: edge.EmptyCellTexts): a cell's own
@@ -978,14 +961,14 @@ final class Scalars {
             RULES.put(f, (n, args) -> SqlExpr.Call.of(SqlFn.COALESCE, args.get(0), args.get(1)));
         }
         for (com.legend.model.FunctionId f : Pure.AT_LEGEND_LITE_MAKE_STRING_WRITING_EMPTY) {
-            RULES.put(f, (StyledRule) (n, args, styled) -> {
+            RULES.put(f, (n, args) -> {
                 SqlExpr word = args.get(args.size() - 1);
                 List<SqlExpr> own = args.subList(0, args.size() - 1);
                 java.util.function.UnaryOperator<SqlExpr> cell = t -> SqlExpr.Call.of(SqlFn.COALESCE, t, word);
                 return rowCellTexts(n, own) instanceof List<SqlExpr> cells
                         ? ValueCollections.rowCellsInterleaved(cells.stream().map(cell).toList(),
                                 own.subList(1, own.size()))
-                        : makeString(n, own, styled, cell);
+                        : makeString(n, own, cell);
             });
         }
         // joinStrings over a LIST value: (list), (list, sep), or
@@ -1545,8 +1528,7 @@ final class Scalars {
             // a USER's toRepresentation: legend-pure's text (the user's ruling of 2026-11-16, §10 item 8: "refuse in
             // product but not in compatibility"), written on every door; lite's edition refuses it where it is typed
             // (L4 of the one-edition program, 2026-12-02, census C08: until then the style's facet, refused at lowering)
-            RULES.put(f, (StyledRule) (n, args, styled) ->
-                    PureTexts.representationOf(styled, n.args().get(0).info().type(), args.get(0)));
+            RULES.put(f, (n, args) -> PureTexts.representationOf(n.args().get(0).info().type(), args.get(0)));
         }
         // chunk(s, n): fixed-size chunking IS the regex '.{1,n}' swept
         // globally (chunk.pure spec: 'abcdefghijklmnop'->chunk(5) =
@@ -2003,40 +1985,12 @@ final class Scalars {
         // (strftime, pattern converted), and bare %f is pure's MINIMAL float
         // repr, not printf's fixed six decimals.
         for (com.legend.model.FunctionId f : Pure.AT_STRING_FORMAT) {
-            RULES.put(f, (StyledRule) (n, args, styled) -> {
-                List<SqlExpr> spread = new ArrayList<>();
-                spread.add(args.get(0));
-                // typed elements ride along so %s can print CLASS-typed
-                // values (Pair -> '<f, s>') by their STATIC type
-                List<TypedSpec> typedElems =
-                        n.args().get(1) instanceof TypedCollection tc
-                                ? tc.elements() : List.of(n.args().get(1));
-                SqlExpr argColl = args.get(1);
-                if (argColl instanceof SqlExpr.TaggedList tla) {
-                    // a MIXED argument list is a tagged list (track L): each argument its own value, in its kind
-                    List<SqlExpr.Tagged.Candidate> elements = tla.literalElements();
-                    if (elements == null) {
-                        throw new com.legend.error.NotImplementedException("format over a computed mixed list:"
-                                + " not lowered (its arguments are not literals)");
-                    }
-                    argColl = new SqlExpr.ArrayLit(elements.stream().map(SqlExpr.Tagged.Candidate::value).toList());
-                }
-                if (argColl instanceof SqlExpr.ArrayLit arr) {
-                    // A MIXED argument list arrives variant-wrapped (its LUB
-                    // is Any) — printf wants the raw values back, each
-                    // substitution slot carries its own kind already.
-                    for (int i = 0; i < arr.elements().size(); i++) {
-                        spread.add(MixedEncoding.unwrapVariant(
-                                arr.elements().get(i)));
-                    }
-                } else {
-                    spread.add(argColl);
-                }
-                if (spread.get(0) instanceof SqlExpr.StringLit fmt) {
-                    rewriteFormatDirectives(fmt.value(), spread, typedElems, styled);
-                }
-                return new SqlExpr.Call(SqlFn.FORMAT, spread);
-            });
+            RULES.put(f, (n, args) -> format(n, args, Scalars::dateTimeText));
+        }
+        // C11 of the one-edition program (2026-12-03): format as legend-pure prints a written DateTime in a %s or bare
+        // %t slot, its written text and +0000, which legend-pure's and legend-engine's editions write for format
+        for (com.legend.model.FunctionId f : Pure.AT_LEGEND_LITE_FORMAT_AS_PURE) {
+            RULES.put(f, (n, args) -> format(n, args, Scalars::dateTimeTextAsPure));
         }
         // REAL pure hash(text, HashType.X): the enum value picks the digest
         // (the relational md5/sha dynafunctions translate here — the lite
@@ -2062,7 +2016,7 @@ final class Scalars {
         // (2014-01-01T00:00:00.000+0000) — SQL's VARCHAR cast uses a space
         // separator and no offset. Other types keep the plain cast.
         for (com.legend.model.FunctionId f : com.legend.model.FunctionId.all(Pure.AT_RELATION_TO_STRING, Pure.AT_STRING_TO_STRING)) {
-            RULES.put(f, (StyledRule) (n, args, styled) -> {
+            RULES.put(f, (n, args) -> {
                 Type t = n.args().get(0).info().type();
                 // A LATE-BOUND grid cell read (Phase 1c) is PHYSICAL —
                 // present it as the map-binder scalar cell (the
@@ -2073,12 +2027,11 @@ final class Scalars {
                             Type.RelationType.trustedColumn(
                                     com.legend.sql.SqlSelect.SYNTH_MAP_COL)));
                 }
-                // a DateTime's text, the style's two-form text (the audit's K15, 2026-11-17): the product's lite's
-                // (D1.2, 2026-11-15: ISO 8601 with Z), the value alone; the edge's the same for a computed value since
-                // 2026-11-26, and for a literal its written text, as legend-pure prints it
-                // (%2014-01-01T00:00:00.00 prints '.00' there, which no timestamp carrier retains)
+                // a DateTime's text, lite's (D1.2, 2026-11-15: ISO 8601 with Z), the value alone, a literal's too;
+                // legend-pure's and legend-engine's editions write dateTimeTextAsPure for it (census C11, 2026-12-03:
+                // until then the plan style's two-form text, the audit's K15, 2026-11-17)
                 if (t == Type.Primitive.DATE_TIME) {
-                    return dateTimeOf(styled, n.args().get(0), args.get(0));
+                    return dateTimeText(n.args().get(0), args.get(0));
                 }
                 // any other date literal's text is fully static: as written
                 SqlExpr lit = dateLiteralText(n.args().get(0));
@@ -2088,8 +2041,13 @@ final class Scalars {
                 if (t == Type.Primitive.FLOAT) {
                     return floatRepr(args.get(0));
                 }
-                return pureToString(styled, t, args.get(0));
+                return pureToString(t, args.get(0));
             });
+        }
+        // C11 of the one-edition program (2026-12-03): a DateTime's text as legend-pure prints it, which legend-pure's
+        // and legend-engine's editions write for toString of a DateTime: a written one its written text and +0000
+        for (com.legend.model.FunctionId f : Pure.AT_LEGEND_LITE_DATE_TIME_TEXT_AS_PURE) {
+            RULES.put(f, (n, args) -> dateTimeTextAsPure(n.args().get(0), args.get(0)));
         }
         // hasSameElements: answered as a query's last statement (planner.RootComparison); its rule here is the refusal
         // every other position gets (the lowering refuses it before its sides are lowered, Lowerer.scalarInner)
@@ -2133,7 +2091,7 @@ final class Scalars {
         // bound: DuckDB's string→DECIMAL(p,s) cast rounds half away from
         // zero and raises on overflow, both matching.
         for (com.legend.model.FunctionId f : Pure.AT_STRING_PARSE_DECIMAL) {
-            RULES.put(f, (StyledRule) (n, args, styled) -> {
+            RULES.put(f, (n, args) -> {
                 if (args.size() == 3) {
                     if (!(args.get(1) instanceof SqlExpr.IntLit p
                             && args.get(2) instanceof SqlExpr.IntLit s)) {
@@ -2410,7 +2368,7 @@ final class Scalars {
      *  product's {@link SqlFn#CELL_TEXT}, which its join skips, or an edition's word where the cell is empty
      *  ({@code makeStringWritingEmpty}). The honest {@code [0..1]} source and a mixed list's elements are written the
      *  same under either. */
-    private static SqlExpr makeString(TypedNativeCall n, List<SqlExpr> args, Styled styled,
+    private static SqlExpr makeString(TypedNativeCall n, List<SqlExpr> args,
             java.util.function.UnaryOperator<SqlExpr> cell) {
         SqlExpr sep = args.size() == 2 ? args.get(1)
                 : args.size() == 4 ? args.get(2) : new SqlExpr.StringLit("");
@@ -2431,7 +2389,7 @@ final class Scalars {
         if (mixed != null) {
             // a mixed list (track L): each element printed as its kind
             strs = SqlExpr.Call.of(SqlFn.LIST_TRANSFORM, mixed.positions(),
-                    new SqlExpr.Lambda(List.of("_tlp"), pureToString(styled, Type.Primitive.STRING,
+                    new SqlExpr.Lambda(List.of("_tlp"), pureToString(Type.Primitive.STRING,
                             mixed.element(SqlExpr.Column.derived(null, "_tlp")))));
         } else {
             SqlExpr coll = PureSql.asList(args.get(0),
@@ -2476,7 +2434,7 @@ final class Scalars {
      *  selected a rule here until L4 of the one-edition program, 2026-12-03: the planner settles each flag into the
      *  functions it makes, compiler.spec.edition.OfTheDatabase.) */
     static SqlExpr lower(TypedNativeCall call, List<SqlExpr> loweredArgs,
-            com.legend.platform.ImplementationTable implementations, Styled styled) {
+            com.legend.platform.ImplementationTable implementations) {
         com.legend.model.FunctionId key = call.callee().id();
         // (an edition's table named another rule for a call here until L4 of the one-edition program, 2026-12-02:
         // every such row is a function of the core's now, which the type-checker writes, with its own rule)
@@ -2512,7 +2470,7 @@ final class Scalars {
         if (ORDERINGS.contains(key) && loweredArgs.stream().anyMatch(a -> a instanceof SqlExpr.Tagged)) {
             loweredArgs = MixedEncoding.comparables(loweredArgs);
         }
-        return rule.apply(call, loweredArgs, styled);
+        return rule.apply(call, loweredArgs);
     }
 
     /** The natives that compare or order their arguments: over a tagged value they read its comparable. Equality
@@ -2587,15 +2545,15 @@ final class Scalars {
      */
     /** Package-visible for the RENDER phase (F4.2): the CSV cell rule is
      *  {@code toString()->escapeCSVString()} — one print form, one owner. */
-    static SqlExpr pureToString(Styled styled, Type t, SqlExpr x) {
+    static SqlExpr pureToString(Type t, SqlExpr x) {
         if (x instanceof SqlExpr.TaggedList tl) {
-            return TaggedLists.print(styled, tl);   // a mixed list prints as Pure's [e1, e2, ...], each as its kind (track L)
+            return TaggedLists.print(tl);   // a mixed list prints as Pure's [e1, e2, ...], each as its kind (track L)
         }
         if (x instanceof SqlExpr.Tagged tg) {
             // a mixed selection's winner prints as the candidate it is, each by its own static kind; a Decimal with
             // its D, as the spelling carrier's print form kept it (LiteralSpelling.printForm: "D-decimals")
             return MixedEncoding.perCandidate(tg, (k, v) -> k == Type.Primitive.DECIMAL
-                    ? LiteralSpelling.decimalPrintD(v) : pureToString(styled, k, v));
+                    ? LiteralSpelling.decimalPrintD(v) : pureToString(k, v));
         }
         if (t == Type.Primitive.FLOAT) {
             return floatRepr(x);
@@ -2611,9 +2569,10 @@ final class Scalars {
                     SqlExpr.Call.of(SqlFn.EQUAL,
                             SqlExpr.Call.of(SqlFn.JSON_TYPE, x),
                             new SqlExpr.JsonKindLit(com.legend.sql.JsonKind.ARRAY)),
-                    // a list's text, the style's two-form kind (B8, 2026-11-17): the product's JSON array (the user's
-                    // ruling of 2026-11-10), legend-pure's [a, b] the edge's
-                    styled.lists().anyList(x))),
+                    // a list's text, Pure's [a, b] in every edition (census C10, 2026-12-03: until then the style's
+                    // two-form kind, B8, 2026-11-17, lite's a JSON array, the user's ruling of 2026-11-10; S316)
+                    bracketed(new SqlExpr.Cast(x, new SqlType.Array(SqlType.Scalar.VARCHAR),
+                            SqlExpr.Reason.CARRIER)))),
                     new SqlExpr.Cast(
                             SqlExpr.Call.of(SqlFn.VARIANT_GET, x, new SqlExpr.StringLit("$")),
                             PureSql.type(Type.Primitive.STRING), SqlExpr.Reason.CARRIER), SqlExpr.Reason.CARRIER);
@@ -2794,7 +2753,7 @@ final class Scalars {
     }
 
     /** {@link #PURE_SUBSTRING}'s body: Pure's substring, raising out of range (S383). */
-    static SqlExpr pureSubstring(TypedNativeCall n, List<SqlExpr> args, Styled styled) {
+    static SqlExpr pureSubstring(TypedNativeCall n, List<SqlExpr> args) {
         SqlExpr value = correctedSubstring(args);
         SqlExpr start = args.get(1);
         SqlExpr length = SqlExpr.Call.of(SqlFn.LENGTH, args.get(0));
@@ -3252,19 +3211,66 @@ final class Scalars {
         };
     }
 
+    /** A list's text as Pure prints it: the elements' {@code texts}, joined {@code ', '} in brackets ({@code []} for none). */
+    static SqlExpr bracketed(SqlExpr texts) {
+        SqlExpr joined = SqlExpr.Call.of(SqlFn.COALESCE,
+                new SqlExpr.ReduceCollection(SqlAgg.Fn.STRING_AGG, texts, List.of(new SqlExpr.StringLit(", "))),
+                new SqlExpr.StringLit(""));
+        return SqlExpr.Call.of(SqlFn.CONCAT, SqlExpr.Call.of(SqlFn.CONCAT, new SqlExpr.StringLit("["), joined),
+                new SqlExpr.StringLit("]"));
+    }
+
     /** Whether a type is an instance kind (a user class or parameterized class), not a primitive. */
     /** Pure Float minimal-decimal PRINT form — owned by
      * {@link LiteralSpelling#floatPrint} (F10 proper slice 1). */
     static SqlExpr floatRepr(SqlExpr x) {
         return LiteralSpelling.floatPrint(x);
     }
+    /** {@code format('%s...', [args])}: printf over the spread arguments, a DateTime in a {@code %s} or bare {@code %t}
+     *  slot written by {@code dateTimes} (lite's {@link #dateTimeText}; legend-pure's {@link #dateTimeTextAsPure}, the
+     *  rule of {@code formatAsPure}, census C11, 2026-12-03). */
+    private static SqlExpr format(TypedNativeCall n, List<SqlExpr> args, DateTimeText dateTimes) {
+        List<SqlExpr> spread = new ArrayList<>();
+        spread.add(args.get(0));
+        // typed elements ride along so %s can print CLASS-typed
+        // values (Pair -> '<f, s>') by their STATIC type
+        List<TypedSpec> typedElems =
+                n.args().get(1) instanceof TypedCollection tc
+                        ? tc.elements() : List.of(n.args().get(1));
+        SqlExpr argColl = args.get(1);
+        if (argColl instanceof SqlExpr.TaggedList tla) {
+            // a MIXED argument list is a tagged list (track L): each argument its own value, in its kind
+            List<SqlExpr.Tagged.Candidate> elements = tla.literalElements();
+            if (elements == null) {
+                throw new com.legend.error.NotImplementedException("format over a computed mixed list:"
+                        + " not lowered (its arguments are not literals)");
+            }
+            argColl = new SqlExpr.ArrayLit(elements.stream().map(SqlExpr.Tagged.Candidate::value).toList());
+        }
+        if (argColl instanceof SqlExpr.ArrayLit arr) {
+            // A MIXED argument list arrives variant-wrapped (its LUB
+            // is Any) — printf wants the raw values back, each
+            // substitution slot carries its own kind already.
+            for (int i = 0; i < arr.elements().size(); i++) {
+                spread.add(MixedEncoding.unwrapVariant(
+                        arr.elements().get(i)));
+            }
+        } else {
+            spread.add(argColl);
+        }
+        if (spread.get(0) instanceof SqlExpr.StringLit fmt) {
+            rewriteFormatDirectives(fmt.value(), spread, typedElems, dateTimes);
+        }
+        return new SqlExpr.Call(SqlFn.FORMAT, spread);
+    }
+
     /**
      * Scans a LITERAL printf format string for the pure-only directives,
      * rewriting each to %s and wrapping the matching spread argument
      * (spread = [fmt, arg1, ...]; directive order maps to argument order).
      */
     private static void rewriteFormatDirectives(String fmt, List<SqlExpr> spread,
-            List<TypedSpec> typedElems, Styled styled) {
+            List<TypedSpec> typedElems, DateTimeText dateTimes) {
         StringBuilder out = new StringBuilder();
         int argIdx = 1;
         int i = 0;
@@ -3304,7 +3310,7 @@ final class Scalars {
             if (d == 'r') {
                 // legend-pure's representation (census B12's 2b, 2026-11-17; the user's §10 item 8: "%r and padding
                 // at the edge"), written on every door; lite's edition refuses %r where it is typed (L4, census C08)
-                spread.set(argIdx, PureTexts.formatR(styled, typed, spread.get(argIdx)));
+                spread.set(argIdx, PureTexts.formatR(typed, spread.get(argIdx)));
                 out.append("%s");
                 argIdx++;
                 i += 2;
@@ -3332,7 +3338,7 @@ final class Scalars {
             // %s / bare %t over a DATE argument: pure's default date print
             // (the ISO T-form with +0000), not SQL's space-separated cast.
             if ((d == 's' || d == 't') && typed != null) {
-                SqlExpr dp = datePrintOf(styled, typed, spread.get(argIdx));
+                SqlExpr dp = datePrintOf(dateTimes, typed, spread.get(argIdx));
                 if (dp != null) {
                     spread.set(argIdx, dp);
                     out.append("%s");
@@ -3347,7 +3353,7 @@ final class Scalars {
             if (d == 's' && typed != null && typed.info().type() instanceof Type.Primitive p
                     && (p == Type.Primitive.INTEGER || p == Type.Primitive.FLOAT || p == Type.Primitive.DECIMAL
                             || p == Type.Primitive.NUMBER)) {
-                spread.set(argIdx, pureToString(styled, p, spread.get(argIdx)));
+                spread.set(argIdx, pureToString(p, spread.get(argIdx)));
                 out.append("%s");
                 argIdx++;
                 i += 2;
@@ -3409,19 +3415,36 @@ final class Scalars {
 
 
 
-    /** A date's text in a format slot ({@code %s}), or null when not a date: a DateTime's the product's
-     *  ({@link SqlFn#DATETIME_TO_TEXT}, D1.2), any other date literal's as written. */
-    static @com.legend.base.Nullable SqlExpr datePrintOf(Styled styled, TypedSpec typed, SqlExpr e) {
+    /** A date's text in a format slot ({@code %s}), or null when not a date: a DateTime's {@code dateTimes}'s, any
+     *  other date literal's as written. */
+    static @com.legend.base.Nullable SqlExpr datePrintOf(DateTimeText dateTimes, TypedSpec typed, SqlExpr e) {
         if (typed.info().type() == Type.Primitive.DATE_TIME) {
-            return dateTimeOf(styled, typed, e);
+            return dateTimes.text(typed, e);
         }
         return dateLiteralText(typed);
     }
 
-    /** A DateTime's text under the style ({@link Styled#dateTimes}, the audit's K15, 2026-11-17): a literal's written
-     *  text handed to the style's form, which the product's ignores and the edge's prints. */
-    static SqlExpr dateTimeOf(Styled styled, TypedSpec spec, SqlExpr e) {
-        return styled.dateTimes().dateTimeText(e, spec instanceof TypedCDate cd ? cd.value().canonicalText() : null);
+    /** A DateTime's text, written by a rule: {@code typed} the DateTime as the code wrote it, {@code e} its lowering. */
+    @FunctionalInterface
+    interface DateTimeText {
+        SqlExpr text(TypedSpec typed, SqlExpr e);
+    }
+
+    /** Lite's text of a DateTime: its canonical text ({@link SqlFn#DATETIME_TO_TEXT}, ISO 8601 in UTC, nine fraction
+     *  digits and {@code Z}, S312; D1.2, 2026-11-15), the value alone, a written one's too. */
+    static SqlExpr dateTimeText(TypedSpec typed, SqlExpr e) {
+        return SqlExpr.Call.of(SqlFn.DATETIME_TO_TEXT, e);
+    }
+
+    /** legend-pure's text of a DateTime ({@code dateTimeTextAsPure}, census C11 of the one-edition program,
+     *  2026-12-03): a written DateTime its written text and {@code +0000}, as legend-pure prints it -- the parser already
+     *  shifted a zone-carrying literal to GMT, so the text is a constant and no SQL computes it (census B12,
+     *  2026-11-17; {@code %2014-01-01T00:00:00.00} prints {@code .00}, which no timestamp carries); any other, read or
+     *  computed, lite's own text (the edition program's step 8, 2026-11-26, the user's "go with lite in the middle": a
+     *  computed DateTime printed at a last step is the edge's, in Java, {@code edge.PureValueText#dateTime}). */
+    static SqlExpr dateTimeTextAsPure(TypedSpec typed, SqlExpr e) {
+        return typed instanceof TypedCDate cd ? new SqlExpr.StringLit(cd.value().canonicalText() + "+0000")
+                : dateTimeText(typed, e);
     }
 
     // (FORMAT_R_DATE_TIMES, format's %r of a DateTime in legend-pure's print form on every style: gone 2026-11-17 with

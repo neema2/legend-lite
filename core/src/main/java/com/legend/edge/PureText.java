@@ -140,17 +140,15 @@ public final class PureText {
         @Override
         public <F> F twoForm(Class<F> kind, F productForm) {
             java.util.Objects.requireNonNull(productForm, "a two-form hook's product form");
-            if (kind == com.legend.lowering.ListTexts.class) {
-                return kind.cast(PureListTexts.INSTANCE);
-            }
+            // (lowering.ListTexts, legend-pure's [a, b] for a list's text (B8, 2026-11-17), and lowering.DateTimeTexts,
+            // a DateTime literal's written text (census B9): deleted 2026-12-03, census C10 and C11 of the one-edition
+            // program -- a list's text is Pure's in every edition, and a written DateTime's legend-pure's where
+            // legend-pure's and legend-engine's editions write dateTimeTextAsPure and formatAsPure)
             // (DatabaseSettingsForm, legend-engine's H2 database settings: the door's connection data since P8 of the
             // one-edition proof, 2026-12-02 -- the product's H2 dialect on legend-engine's database, dialect(H2))
             // (LoweringForms, the lowering's two-form choices (the audit's K5, 2026-11-17): deleted 2026-12-03 with its last
             // form, census C12d -- an object reference's connection is the door's connection data,
             // objectReferenceConnection())
-            if (kind == com.legend.lowering.DateTimeTexts.class) {
-                return kind.cast(EdgeDateTimeTexts.INSTANCE);
-            }
             // (planner.ExecutedValues, legend-engine's json-builder envelope around a serialized root's text composed in
             // SQL, train 17 item 2: gone 2026-11-30, part B's B8b -- printed here, at the edge, where a test reads it:
             // UpstreamPrints, PrintedSides.jsonBuilder)

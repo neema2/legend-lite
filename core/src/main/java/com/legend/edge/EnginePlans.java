@@ -167,7 +167,7 @@ public final class EnginePlans {
                 t -> com.legend.compiler.element.ClassLayouts.layoutOf(env.ctx(), t),
                 f -> env.ctx().findClass(f).isPresent(), env.ctx().implementations())
                 .withOptions(env.options())
-                .withFloatLiteralKind(env::floatLiteralKind).withStyled(env.styled())
+                .withFloatLiteralKind(env::floatLiteralKind)
                 .withObjectReferenceConnection(env.objectReferenceConnection());
         // a field read through a parameter is legend-engine's dotted placeholder, resolved here (the audit's J31)
         EngineParams.Resolved dotted = planParams.resolveDotted(body);

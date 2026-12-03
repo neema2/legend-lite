@@ -182,10 +182,12 @@ public final class EngineEditionRows implements EditionRows {
                 new Of(PureText.ENGINE_DATABASES, Pure.AT_LEGEND_LITE_FLOAT_TEXT_OF_THE_DATABASE.get(0))),
                 FunctionId.of(Pure.TO_STRING__ANY_1), "toString(Float)"));
         // a DateTime's text, a literal's too: the database's own (legend-engine casts every type to varchar; "datetime
-        // for engine should use engines database form", "match engine for engine"), Pure's text on any other
+        // for engine should use engines database form", "match engine for engine"), Pure's text on any other (a
+        // written one's legend-pure's, dateTimeTextAsPure: census C11, 2026-12-03, lite's toString until then, whose
+        // literal's text the door's style answered legend-pure's way)
         m.put(Pure.AT_LEGEND_LITE_DATE_TIME_TEXT_AS_THE_DATABASE.get(0), new DatabaseRow(PureText.ENGINE_DATABASES,
-                Pure.AT_LEGEND_LITE_DATE_TIME_TEXT_OF_THE_DATABASE.get(0), FunctionId.of(Pure.TO_STRING__ANY_1),
-                "toString(DateTime)"));
+                Pure.AT_LEGEND_LITE_DATE_TIME_TEXT_OF_THE_DATABASE.get(0),
+                Pure.AT_LEGEND_LITE_DATE_TIME_TEXT_AS_PURE.get(0), "toString(DateTime)"));
         // toOne of an operand that is always empty: no check, the operand's SQL null (legend-engine's processNoOp)
         m.put(Pure.AT_LEGEND_LITE_TO_ONE_OF_EMPTY_AS_THE_DATABASE.get(0), new DatabaseRow(PureText.ENGINE_FUNCTIONS_READ,
                 Pure.AT_LEGEND_LITE_TRUST_ONE.get(0), null, "toOne(empty)"));
@@ -231,6 +233,8 @@ public final class EngineEditionRows implements EditionRows {
         m.putAll(EmptyCellTexts.TYPED);
         // legend-pure's parseJSON, which legend-engine's tests run (PureEditionRows.LENIENT_JSON)
         m.putAll(PureEditionRows.LENIENT_JSON);
+        // legend-pure's format of a written DateTime (PureEditionRows.FORMAT_AS_PURE; census C11, 2026-12-03)
+        m.putAll(PureEditionRows.FORMAT_AS_PURE);
         m.put(FunctionId.of(Pure.TO_STRING__ANY_1), java.util.List.of(
                 new WhenTyped(Fact.FIRST_OPERAND_A_FLOAT, Pure.AT_LEGEND_LITE_FLOAT_TEXT_AS_THE_DATABASE.get(0)),
                 new WhenTyped(Fact.FIRST_OPERAND_A_DATE_TIME, Pure.AT_LEGEND_LITE_DATE_TIME_TEXT_AS_THE_DATABASE.get(0))));
@@ -256,7 +260,8 @@ public final class EngineEditionRows implements EditionRows {
 
     private static final Map<FunctionId, FunctionId> OUTSIDE = Map.of(
             Pure.AT_LEGEND_LITE_FLOAT_TEXT_AS_THE_DATABASE.get(0), FunctionId.of(Pure.TO_STRING__ANY_1),
-            Pure.AT_LEGEND_LITE_DATE_TIME_TEXT_AS_THE_DATABASE.get(0), FunctionId.of(Pure.TO_STRING__ANY_1),
+            // a written DateTime's text legend-pure's (census C11, 2026-12-03)
+            Pure.AT_LEGEND_LITE_DATE_TIME_TEXT_AS_THE_DATABASE.get(0), Pure.AT_LEGEND_LITE_DATE_TIME_TEXT_AS_PURE.get(0),
             Pure.AT_LEGEND_LITE_TO_ONE_OF_EMPTY_AS_THE_DATABASE.get(0), FunctionId.of(Pure.TO_ONE__T_MANY),
             Pure.AT_LEGEND_LITE_TO_ONE_AS_THE_DATABASE.get(0), FunctionId.of(Pure.TO_ONE__T_MANY),
             Pure.AT_LEGEND_LITE_TO_ONE_AS_THE_DATABASE.get(1), FunctionId.of(Pure.TO_ONE__T_MANY__STRING_1),

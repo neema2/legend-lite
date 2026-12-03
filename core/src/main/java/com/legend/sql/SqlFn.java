@@ -206,8 +206,9 @@ public enum SqlFn {
     /** A DateTime's text ({@code toString}, {@code format}'s {@code %s}): the product's is ISO 8601 in UTC, nine fraction
      *  digits and {@code Z} (2026-11-10, D_BRIEF §1; D1.2; nine since 2026-11-22; MongoDB's six), a STRFTIME the
      *  base renderer expands it to ({@code dialect.DateTimeText}). One operand, the value (the audit's K15, 2026-11-17:
-     *  a literal's written text, which legend-pure prints at its written precision, is the edge's alone, through the
-     *  style's two-form DateTimeTexts). The compatibility edge's dialects write it as the product's do (until
+     *  a literal's written text, which legend-pure prints at its written precision, is a constant of the function
+     *  legend-pure's and legend-engine's editions write, {@code dateTimeTextAsPure}, census C11, 2026-12-03; the
+     *  style's two-form DateTimeTexts until then). The compatibility edge's dialects write it as the product's do (until
      *  2026-11-26 a pass of theirs composed legend-pure's print for it, edge.PureDateTimePrint, deleted: the edition
      *  program's step 8). */
     DATETIME_TO_TEXT,
@@ -238,8 +239,9 @@ public enum SqlFn {
     // (a user's toRepresentation: gone 2026-11-17, the separation census's B8 (i) -- the edge
     // writes legend-pure's representation at lowering, through the plan style's PureOnlyTexts facet until L4,
     // 2026-12-02: lowering.PureTexts now)
-    // (a value's text in two forms: gone 2026-11-17, the separation census's B8 -- a list's text is the
-    // plan style's two-form kind lowering.ListTexts: the product's JSON array, the edge's legend-pure [a, b])
+    // (a value's text in two forms: gone 2026-11-17, the separation census's B8 -- a list's text was then the
+    // plan style's two-form kind lowering.ListTexts: the product's JSON array, the edge's legend-pure [a, b]; one text,
+    // Pure's [a, b], in every edition since 2026-12-03, census C10 of the one-edition program)
     // (an execution's trace text: gone 2026-11-17, the separation census's B8 (ii) -- the plan style's trace text
     // then, written at lowering; since 2026-12-03, C05, legend-engine's edition's words, written by the type-checker)
     // Variant navigation: logical JSON access; text-extraction idioms are rendering

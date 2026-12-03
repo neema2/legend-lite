@@ -122,8 +122,15 @@ class OneEditionFinishLineTest {
             // (compiler.spec.edition.PureOnlyTexts, item 22 (7)); legend-pure's and legend-engine's editions write them
             // through the core's lowering.PureTexts
             new Row("C08 legend-pure-only texts", "com.legend.lowering.PureOnlyTexts", Fate.EDITION_ROW, false),
-            live("C10 a list's text in SQL", "com.legend.lowering.ListTexts", Fate.PRESENTER),
-            live("C11 a date-time literal's text in SQL", "com.legend.lowering.DateTimeTexts", Fate.PRESENTER),
+            // gone 2026-12-03, L7 (the user's ruling that day, "Okay let's do it", to Pure's [a, b] for every list in
+            // every edition): a list's text is one, the lowering's own (Scalars.bracketed); the two-form kind, its
+            // product form and its edge form are deleted (register S316 amended)
+            new Row("C10 a list's text in SQL", "com.legend.lowering.ListTexts", Fate.DELETED, false),
+            // gone 2026-12-03, L7 (the same ruling): a written DateTime's text as legend-pure prints it is a function
+            // legend-pure's and legend-engine's editions write for toString and format (dateTimeTextAsPure,
+            // formatAsPure; edge.PureEditionRows); the two-form kind and its forms are deleted
+            new Row("C11 a date-time literal's text in SQL", "com.legend.lowering.DateTimeTexts", Fate.EDITION_ROW,
+                    false),
             // gone 2026-12-03, L7 (census C12d, the user's "Connection - okay", plan of record item 35): its last form,
             // an object reference's connection, is the door's connection data (PlanStyle#objectReferenceConnection, L6's
             // kind, leaving with the style at L9); the kind, its product form and its edge form are deleted
@@ -232,7 +239,7 @@ class OneEditionFinishLineTest {
                     Fate.DELETED, false));
 
     /** The rows still to leave, over the core's rows: measured 2026-12-02 (L1), 37 of 45. The finish line is 0. */
-    private static final int CORE_TO_GO = 7;   // item 22 (3) of the plan of record, each a deletion: 37 -> 33, L2 (2026-12-02): C44, C37, C12e, C12f; 33 -> 32, L3: C12a; 32 -> 28, L4: C16d, C17, C18, C19; 28 -> 25, L4: C02, C08, C12b; 25 -> 23, L4 (2026-12-03): C16c, C25, the flags settled by the planner; 23 -> 22, L6 (2026-12-03): C03, H2's settings a list, its connection's data; 22 -> 21, L5 (2026-12-03): C16b, legend-engine's PCT door writes the store query; 21 -> 20, L7 (2026-12-03): C38, a door words a model's compile errors; 20 -> 19, L7: C39, a mount words a store's refusal; 19 -> 18, L7: C35's needsAPlan, no test body's run makes legend-engine's answer; 18 -> 17, L7: C34, legend-pure's cell text a receiver at the edge; 17 -> 16, L7 (2026-12-03, the user's "yes the sql lite ran!"): C14, every door's activity reports lite's SQL; 16 -> 15, L7 (2026-12-03, the user's "7 okay"): C05, the trace comment an edition row; 15 -> 13, L7 (2026-12-03, the user's "Yes on run id"): C35's execution and planned, the run's id a fact of every answer; 13 -> 12, L7 (2026-12-03, the user's "One object - okay"): C12c, legend-engine's one object bare printed at its door; 12 -> 10, L7 (2026-12-03, the user's "Connection - okay"): C12d, a reference's connection the door's connection data, and with it C12, the lowering's two-form kind, its last form gone; 10 -> 9, L7 (2026-12-03, the user's "Test data - okay"): C13, the generator's printing, the routes laying out the tables and rows the plan states; 9 -> 8, L7 (2026-12-03, the user's ruling of that day, item 35): C15, the routing activity a product fact, legend-engine's print of the routed query at its door; 8 -> 7, L7 (2026-12-03, item 35): C06, a graph key the call as Pure writes it, legend-engine's presenter re-spells it
+    private static final int CORE_TO_GO = 5;   // item 22 (3) of the plan of record, each a deletion: 37 -> 33, L2 (2026-12-02): C44, C37, C12e, C12f; 33 -> 32, L3: C12a; 32 -> 28, L4: C16d, C17, C18, C19; 28 -> 25, L4: C02, C08, C12b; 25 -> 23, L4 (2026-12-03): C16c, C25, the flags settled by the planner; 23 -> 22, L6 (2026-12-03): C03, H2's settings a list, its connection's data; 22 -> 21, L5 (2026-12-03): C16b, legend-engine's PCT door writes the store query; 21 -> 20, L7 (2026-12-03): C38, a door words a model's compile errors; 20 -> 19, L7: C39, a mount words a store's refusal; 19 -> 18, L7: C35's needsAPlan, no test body's run makes legend-engine's answer; 18 -> 17, L7: C34, legend-pure's cell text a receiver at the edge; 17 -> 16, L7 (2026-12-03, the user's "yes the sql lite ran!"): C14, every door's activity reports lite's SQL; 16 -> 15, L7 (2026-12-03, the user's "7 okay"): C05, the trace comment an edition row; 15 -> 13, L7 (2026-12-03, the user's "Yes on run id"): C35's execution and planned, the run's id a fact of every answer; 13 -> 12, L7 (2026-12-03, the user's "One object - okay"): C12c, legend-engine's one object bare printed at its door; 12 -> 10, L7 (2026-12-03, the user's "Connection - okay"): C12d, a reference's connection the door's connection data, and with it C12, the lowering's two-form kind, its last form gone; 10 -> 9, L7 (2026-12-03, the user's "Test data - okay"): C13, the generator's printing, the routes laying out the tables and rows the plan states; 9 -> 8, L7 (2026-12-03, the user's ruling of that day, item 35): C15, the routing activity a product fact, legend-engine's print of the routed query at its door; 8 -> 7, L7 (2026-12-03, item 35): C06, a graph key the call as Pure writes it, legend-engine's presenter re-spells it; 7 -> 5, L7 (2026-12-03, the user's "Okay let's do it"): C10, a list's text Pure's in every edition, and C11, a written DateTime's text legend-pure's a function its edition and legend-engine's write
 
     /** The rows this measure holds. */
     protected List<Row> rows() {
@@ -272,10 +279,10 @@ class OneEditionFinishLineTest {
             // (PureCrossTypes moved to the edge 2026-12-02, L3: legend-pure's rule is the edition rows' provider's)
             Map.entry("com.legend.database.PlanStyle", Set.of("com.legend.database.PlanStyle (anonymous, 1)", "com.legend.edge.PureText (anonymous, 3)")),
             Map.entry("com.legend.exec.ProgramRunner$ProgramSink", Set.of("com.legend.exec.ProgramRunner$Through")),
-            Map.entry("com.legend.lowering.DateTimeTexts", Set.of("com.legend.edge.EdgeDateTimeTexts", "com.legend.lowering.Styled (lambda, 1)")),
+            // (com.legend.lowering.DateTimeTexts: deleted 2026-12-03, L7, census C11)
             // (com.legend.lowering.PureOnlyTexts: deleted 2026-12-02, L4, census C08)
             // (com.legend.lowering.EditionTable: deleted 2026-12-02, L4, census C17)
-            Map.entry("com.legend.lowering.ListTexts", Set.of("com.legend.edge.PureListTexts", "com.legend.lowering.ProductListTexts")),
+            // (com.legend.lowering.ListTexts: deleted 2026-12-03, L7, census C10)
             // (com.legend.lowering.LoweringForms: deleted 2026-12-03, L7, census C12 and C12d)
             // (com.legend.lowering.WhereZones: deleted 2026-12-02, L2, census C12f)
             // (com.legend.planner.ActivityTexts: deleted 2026-12-03, L7, census C14)

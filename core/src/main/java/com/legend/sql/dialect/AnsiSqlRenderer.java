@@ -270,8 +270,9 @@ public abstract class AnsiSqlRenderer implements SqlDialect {
         // a joined element's text (phase D's D1.3, 2026-11-15): the product's join skips an empty element
         ps.add(new CellTexts.Expansion());
         ps.add(new CellTexts.Rest());
-        // (TextForms.Product and PureOnlyText.Refusal: gone 2026-11-17 with B8 -- a list's text is the style's two-form
-        // kind, and every text only legend-pure writes is refused at lowering)
+        // (TextForms.Product and PureOnlyText.Refusal: gone 2026-11-17 with B8 -- a list's text was then the style's
+        // two-form kind, one text since 2026-12-03, census C10; every text only legend-pure writes is refused in lite's
+        // edition by the type-checker since L4, 2026-12-02)
         // (FloatShortestText.Expansion: gone 2026-11-26, the edition program's step 8 -- legend-pure's print of a Float
         // is Java's at a last step, at the edge; no SQL composes it)
         ps.addAll(passes());

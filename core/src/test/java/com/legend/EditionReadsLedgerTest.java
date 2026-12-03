@@ -165,13 +165,13 @@ class EditionReadsLedgerTest {
             Map.entry("edge.PureText -> database.PlanStyle.facet", 2),
             // (edge.PureText -> database.PlanStyle.graphKeyDate and graphKeyString, 2 each: the style's graph keys deleted 2026-12-03, the one-edition program's L7, census C06, the user's rulings of that day: a key with arguments is the property call as Pure writes it on every door, and legend-engine's presenter re-spells it, edge.Presenter#engineKeys; a down move)
             Map.entry("edge.PureText -> database.PlanStyle.twoForm", 2),
-            Map.entry("edge.PureText -> edge.EdgeDateTimeTexts.INSTANCE", 1),
+            // (edge.PureText -> edge.EdgeDateTimeTexts.INSTANCE, 1: the class deleted (2026-12-03, the one-edition program's L7, census C10 and C11, the user's "Okay let's do it": a list's text is Pure's [a, b] in every edition, and a written DateTime's legend-pure's where legend-pure's and legend-engine's editions write dateTimeTextAsPure and formatAsPure -- the two-form kinds ListTexts and DateTimeTexts deleted with their forms and the lowering's Styled; a down move))
             // (edge.PureText -> edge.EdgeLoweringForms.INSTANCE, 1: the class deleted (2026-12-03, the one-edition program's L7, census C12d, the user's "Connection - okay": the two-form kind lowering.LoweringForms deleted with its last form; an object reference's connection is the door's connection data, PlanStyle#objectReferenceConnection, L6's kind); a down move)
             Map.entry("edge.PureText -> database.PlanStyle.objectReferenceConnection", 2),   // + (2026-12-03, the one-edition program's L7, census C12d, the user's "Connection - okay": the two-form kind lowering.LoweringForms deleted with its last form; an object reference's connection is the door's connection data, PlanStyle#objectReferenceConnection, L6's kind)
             Map.entry("edge.PureText -> edge.EngineEdition.DOOR", 2),
             // (edge.PureText -> edge.EngineEdition.PCT, 1: gone 2026-12-03, L5, census C16b -- the PCT style deleted)
             Map.entry("edge.PureText -> edge.PureEdition.DOOR", 1),
-            Map.entry("edge.PureText -> edge.PureListTexts.INSTANCE", 1),
+            // (edge.PureText -> edge.PureListTexts.INSTANCE, 1: the class deleted (2026-12-03, the one-edition program's L7, census C10 and C11, the user's "Okay let's do it": a list's text is Pure's [a, b] in every edition, and a written DateTime's legend-pure's where legend-pure's and legend-engine's editions write dateTimeTextAsPure and formatAsPure -- the two-form kinds ListTexts and DateTimeTexts deleted with their forms and the lowering's Styled; a down move))
             // (edge.TestDataRoutes -> testdatagen.LitePrinting.INSTANCE and the five TestDataPlanner$Printing members, 1
             // each: gone 2026-12-03, the one-edition program's L7, census C13 (i) -- the routes' printing is the
             // generator's own, LitePrinting, its timestamps a fact of the code's edition on the generator's node; and
@@ -202,9 +202,9 @@ class EditionReadsLedgerTest {
             // set an aggregation-aware query was routed to is a product fact, legend-engine's door prints its text)
             Map.entry("planner.PlanAllocations -> planner.UpstreamPlans.planRows", 1),
             Map.entry("planner.PlanEnv -> database.PlanStyle.dialect", 1),
-            Map.entry("planner.PlanEnv -> database.PlanStyle.twoForm", 3),   // 4 -> 3 (2026-12-03, the one-edition program's L7, census C12d, the user's "Connection - okay": the two-form kind lowering.LoweringForms deleted with its last form; an object reference's connection is the door's connection data, PlanStyle#objectReferenceConnection, L6's kind)
+            Map.entry("planner.PlanEnv -> database.PlanStyle.twoForm", 1),   // 3 -> 1 (2026-12-03, the one-edition program's L7, census C10 and C11, the user's "Okay let's do it": a list's text is Pure's [a, b] in every edition, and a written DateTime's legend-pure's where legend-pure's and legend-engine's editions write dateTimeTextAsPure and formatAsPure -- the two-form kinds ListTexts and DateTimeTexts deleted with their forms and the lowering's Styled; a down move); 4 -> 3 (2026-12-03, the one-edition program's L7, census C12d, the user's "Connection - okay": the two-form kind lowering.LoweringForms deleted with its last form; an object reference's connection is the door's connection data, PlanStyle#objectReferenceConnection, L6's kind)
             Map.entry("planner.PlanEnv -> database.PlanStyle.objectReferenceConnection", 1),   // + (2026-12-03, the one-edition program's L7, census C12d, the user's "Connection - okay": the two-form kind lowering.LoweringForms deleted with its last form; an object reference's connection is the door's connection data, PlanStyle#objectReferenceConnection, L6's kind)
-            Map.entry("planner.PlanEnv -> lowering.ProductListTexts.INSTANCE", 1),
+            // (planner.PlanEnv -> lowering.ProductListTexts.INSTANCE, 1: the class deleted (2026-12-03, the one-edition program's L7, census C10 and C11, the user's "Okay let's do it": a list's text is Pure's [a, b] in every edition, and a written DateTime's legend-pure's where legend-pure's and legend-engine's editions write dateTimeTextAsPure and formatAsPure -- the two-form kinds ListTexts and DateTimeTexts deleted with their forms and the lowering's Styled; a down move))
             // (planner.PlanEnv -> lowering.ProductLoweringForms.INSTANCE, 1: the class deleted (2026-12-03, the one-edition program's L7, census C12d, the user's "Connection - okay": the two-form kind lowering.LoweringForms deleted with its last form; an object reference's connection is the door's connection data, PlanStyle#objectReferenceConnection, L6's kind); a down move)
             Map.entry("planner.PlanEnv -> planner.Edition.typedIn", 1),
             // + 2026-12-01 (E-2, the independent review's should-fix): the typed query's edition, read by the same
@@ -230,13 +230,11 @@ class EditionReadsLedgerTest {
             // (lowering.Lowerer -> lowering.LoweringForms.objectReferenceConnection, 1: the Lowerer writes the connection
             // its planner hands it, withObjectReferenceConnection (2026-12-03, the one-edition program's L7, census C12d, the user's "Connection - okay": the two-form kind lowering.LoweringForms deleted with its last form; an object reference's connection is the door's connection data, PlanStyle#objectReferenceConnection, L6's kind); a down move)
             // (lowering.Lowerer -> platform.Feature.LEGACY_SQL_NULL_UNSAFE_EQUALS, 1: no flag reaches the lowering (2026-12-03, the one-edition program's L4, census C16c and C25: the flags settled by the planner, OfTheDatabase; a down move))
-            Map.entry("lowering.ProductRelationText -> lowering.DateTimeTexts.dateTimeText", 1),
-            Map.entry("lowering.PureTexts -> lowering.DateTimeTexts.dateTimeText", 2),
-            Map.entry("lowering.Scalars -> lowering.DateTimeTexts.dateTimeText", 1),
-            Map.entry("lowering.Scalars -> lowering.ListTexts.anyList", 1),
-            Map.entry("lowering.Styled -> lowering.ProductListTexts.INSTANCE", 1),
+            // (lowering.ProductRelationText, lowering.PureTexts and lowering.Scalars -> lowering.DateTimeTexts.dateTimeText,
+            // 1, 2 and 1; lowering.Scalars -> lowering.ListTexts.anyList, 1; lowering.Styled ->
+            // lowering.ProductListTexts.INSTANCE, 1: the kinds and the class deleted (2026-12-03, the one-edition program's L7, census C10 and C11, the user's "Okay let's do it": a list's text is Pure's [a, b] in every edition, and a written DateTime's legend-pure's where legend-pure's and legend-engine's editions write dateTimeTextAsPure and formatAsPure -- the two-form kinds ListTexts and DateTimeTexts deleted with their forms and the lowering's Styled; a down move))
             // (lowering.Styled -> lowering.ProductLoweringForms.INSTANCE, 1: the class deleted (2026-12-03, the one-edition program's L7, census C12d, the user's "Connection - okay": the two-form kind lowering.LoweringForms deleted with its last form; an object reference's connection is the door's connection data, PlanStyle#objectReferenceConnection, L6's kind); a down move)
-            Map.entry("lowering.TaggedLists -> lowering.ListTexts.mixedList", 1),
+            // (lowering.TaggedLists -> lowering.ListTexts.mixedList, 1: the kind deleted (2026-12-03, the one-edition program's L7, census C10 and C11, the user's "Okay let's do it": a list's text is Pure's [a, b] in every edition, and a written DateTime's legend-pure's where legend-pure's and legend-engine's editions write dateTimeTextAsPure and formatAsPure -- the two-form kinds ListTexts and DateTimeTexts deleted with their forms and the lowering's Styled; a down move))
             // the dialects
             // L1 (2026-12-02, the one-edition program's finish line): the census's other mechanisms counted -- the
             // rules the edition's table names (C18, NamedRule: its switch reads an ordinal per arm), the outside-any-store

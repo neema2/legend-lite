@@ -291,7 +291,12 @@ class CompatSpellingGuardTest {
             // 2 -> 1 (2026-11-15, D1.2: a DateTime literal's text is a node carrying its written text, the edge's +0000).
             // What stays reads a TDS cell's zone suffix as INPUT (a PCT fixture's +0000 or Z dropped), no spelling
             // written: D2 reviews it
-            "lowering/Scalars.java | +0000 | 1 | STAYS",
+            // 1 -> 2 (2026-12-03, census C11 of the one-edition program, the user's ruling that day, "Okay let's do it"):
+            // a written DateTime's text as legend-pure prints it, its written text and +0000, is the core function
+            // legend-pure's and legend-engine's editions call (Scalars.dateTimeTextAsPure; until then the plan style's
+            // two-form DateTimeTexts, the edge's EdgeDateTimeTexts writing the same text): a format the function
+            // defines, a constant folded from the written token
+            "lowering/Scalars.java | +0000 | 2 | RULED",
             // lowering/Scalars.java | @_: gone 2026-11-15 (D1.3: an instance's toString is the INSTANCE_TEXT node, refused
             // by the product's renderer -- an object is written by graph fetch -- and composed by the edge)
             // back as a core function's, RULED (2026-12-03, L4 of the one-edition plan of record, census C08): legend-pure's

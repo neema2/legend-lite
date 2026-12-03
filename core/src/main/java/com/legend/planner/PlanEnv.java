@@ -166,14 +166,10 @@ public record PlanEnv(ModelContext ctx, @Nullable String runtimeFqn,
     }
 
 
-    /** The style's text forms as the lowering's static helpers read them (a judge's lowering, which holds no
-     *  Lowerer; the Lowerer's own, {@link #configure}; B8, 2026-11-17). (Its facet of the texts only legend-pure writes
-     *  went with L4 of the one-edition program, 2026-12-02: refused in lite's edition by the type-checker, census C08.) */
-    public com.legend.lowering.Styled styled() {
-        return new com.legend.lowering.Styled(
-                style.twoForm(com.legend.lowering.DateTimeTexts.class, com.legend.lowering.Styled.LITE_DATE_TIMES),
-                style.twoForm(com.legend.lowering.ListTexts.class, com.legend.lowering.ProductListTexts.INSTANCE));
-    }
+    // (styled(), the style's text forms as the lowering's static helpers read them (B8, 2026-11-17): gone with census
+    // C10 and C11 of the one-edition program, 2026-12-03 -- a list's text is Pure's [a, b] in every edition, and a
+    // written DateTime's text legend-pure's where legend-pure's and legend-engine's editions write dateTimeTextAsPure
+    // or formatAsPure. Its facet of the texts only legend-pure writes went with L4, 2026-12-02, census C08.)
 
     /** P2: the database this environment's statements run on, as the runtime's connections declare it; null for none
      *  (no runtime, or one that binds model data alone). */
@@ -210,15 +206,14 @@ public record PlanEnv(ModelContext ctx, @Nullable String runtimeFqn,
         }
     }
 
-    /** A Lowerer configured by this environment: its frame's time zone, its style's text facets ({@link #styled}: the
-     *  texts only legend-pure writes, B8 (i)). (The trace text, an activity's comment cell: gone 2026-12-03, C05 of the
+    /** A Lowerer configured by this environment: its frame's time zone and its door's connection data. (Its style's
+     *  text facets went with census C10 and C11, 2026-12-03.) (The trace text, an activity's comment cell: gone 2026-12-03, C05 of the
      *  one-edition program, the type-checker's words in legend-engine's edition, compiler.spec.edition.TraceComments.) (A relation's text facet, B17, went 2026-11-25 with stage
      *  B's B2b S5c: a relation's toString, its toCSV and a TDS's csv are lite's own texts, ProductRelationText; this
      *  javadoc stood orphaned above the trace text until the review of d6e94cdfe.) */
     public com.legend.lowering.Lowerer configure(com.legend.lowering.Lowerer lowerer) {
         return lowerer.withDbTimeZone(timeZone())
-                .withObjectReferenceConnection(objectReferenceConnection())
-                .withStyled(styled());
+                .withObjectReferenceConnection(objectReferenceConnection());
     }
 
     /** The connection an object reference names, the door's connection data ({@code PlanStyle#objectReferenceConnection},

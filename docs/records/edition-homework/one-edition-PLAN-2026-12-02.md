@@ -574,6 +574,24 @@ Every landing step reports these numbers first, before and after. The guard that
      references) apply to those too. A key through the after-inlining step
      (the door setting each property's alias) was put and withdrawn the same day: a door editing the program partway
      through planning is neither its input nor its output.
+   - **A list's text and a written DateTime's text** (C10 and C11, built 2026-12-03). First built as a two-value
+     lowering enum each text rule took (lite's form, legend-pure's form), in place of the plan style's two kinds; the
+     user stopped it half-built: "But the enum is just another mode flag disguised as an enum - this is exactly what we
+     are trying to delete isn't it? Why do we need this if we have the right function twin?" The enum existed because
+     the list printer recursed and its leaves differed; worked through with the user the same day, the differences
+     that remained were two. A LIST's text: legend-pure prints `[a, b]`, lite printed a JSON array (S316 (c), the
+     user's ruling of 2026-11-10). Offered "all JSON, all Pure, or mixed", the user: "I would pick the one that makes
+     the code most simple and fast", then, to the recommendation of Pure's form everywhere, "Okay let's do it": one
+     text in every edition, `[a, b]` (register S466), the two-form kind `ListTexts` and its forms deleted. A WRITTEN
+     DATETIME's text: legend-pure prints it at its written precision with `+0000` (`%2014-01-01T00:00:00.00` prints
+     `.00`, which no timestamp carries); lite prints its canonical text (S312). The user: "And we def need it for
+     datetime literal yes?" -- yes: a function legend-pure's edition, and legend-engine's outside a store query (and
+     on a database it has no text of its own for), write for `toString` of a DateTime (`dateTimeTextAsPure`) and for
+     `format` (`formatAsPure`, a written DateTime in a `%s` or bare `%t` slot): a constant where the DateTime is
+     written, lite's text otherwise (a computed DateTime is printed at a last step in Java, the user's "go with lite in
+     the middle" of 2026-11-26). An assert's message `format`, built after typing, is the edition's function too
+     (`SpecCompiler.asTheEditionMeans`). The two-form kind `DateTimeTexts`, its forms, the lowering's `Styled` and the
+     rules' `StyledRule` deleted; `Edition` is the last two-form kind, leaving with the style at L9.
 
 ## 3. What is proven (branch `claude/edition-proof-z7trsb`, draft PR #147 for CI)
 

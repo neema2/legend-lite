@@ -294,8 +294,9 @@ class UpstreamBranchesTest {
         // is LoweringForms since A4 of the compatibility program (stage A ratified by the user 2026-11-19; moved down
         // by the user's ruling of 2026-11-19 ~20:45 ("Approved to move guards down")): VerdictNumbers, the kind it
         // named until then, left the two-form list with the database judge's compatibility arms. ListTexts since
-        // 2026-12-03 (the one-edition program's L7, census C12d): LoweringForms left the list with its last form
-        String hooked = blankLiterals(stripComments("class H { boolean f(ListTexts numbers, JudgingRules rules,"
+        // 2026-12-03 (the one-edition program's L7, census C12d): LoweringForms left the list with its last form. Edition
+        // since the same day (census C10 and C11): ListTexts and DateTimeTexts left the list, Edition its one kind
+        String hooked = blankLiterals(stripComments("class H { boolean f(Edition numbers, JudgingRules rules,"
                 + " Other other) { if (numbers.floatTolerance()) { return true; }"
                 + " return rules.floatTolerance() && other.floatUlps() > 0 && numbers.floatTolerance() ? true : false; } }"));
         assertEquals(Set.of("numbers"), hookReceivers(hooked), "a parameter typed by a two-form kind is a hook receiver");

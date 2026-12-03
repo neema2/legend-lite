@@ -85,10 +85,13 @@ class EngineDateTimeTextRowTest {
             String day = printed("$r.DAY->toOne()");
             assertEquals(asWritten(c, day), engines(c, day), type + " " + day);
             if (!PureText.ENGINE_DATABASES.contains(type)) {
-                // no row where legend-engine has no such database: the call's own rule, a literal its written text
+                // where legend-engine has no such database the row settles on legend-pure's text: a column's the call's
+                // own rule, a literal its written text (dateTimeTextAsPure), which lite's own toString, as written with
+                // no row, does not print (census C11, 2026-12-03: until then lite's toString printed it too)
                 assertEquals(asWritten(c, column), engines(c, column), type + " " + column);
-                assertEquals(asWritten(c, literal), engines(c, literal), type + " " + literal);
+                assertNotEquals(asWritten(c, literal), engines(c, literal), type + " " + literal);
                 assertTrue(engines(c, literal).contains("2014-01-01T00:00:00.000+0000"), type + ": " + engines(c, literal));
+                assertTrue(!asWritten(c, literal).contains("+0000"), type + ": " + asWritten(c, literal));
                 continue;
             }
             assertNotEquals(asWritten(c, column), engines(c, column), type + " " + column);
@@ -104,9 +107,9 @@ class EngineDateTimeTextRowTest {
             assertTrue(!sent.contains("TO_CHAR") && !sent.contains("FORMAT_DATETIME") && !sent.contains("REGEXP_REPLACE"),
                     type + ": " + sent);
             // a literal is cast too, as legend-engine casts the timestamp it writes for one: its written text, which
-            // legend-pure prints and legend-engine does not, is gone from the statement
+            // legend-pure prints and legend-engine does not, is not in the statement (lite's own toString, as written
+            // with no row, prints lite's text of it since census C11, 2026-12-03: its written text until then)
             assertNotEquals(asWritten(c, literal), engines(c, literal), type + " " + literal);
-            assertTrue(asWritten(c, literal).contains("2014-01-01T00:00:00.000+0000"), type + ": " + asWritten(c, literal));
             assertTrue(!engines(c, literal).contains("+0000"), type + ": " + engines(c, literal));
             // outside any store query legend-engine's own Java prints: no row, the door's plan as written
             String host = "{|let x = %2014-01-01T10:20:30.250+0000->adjust(1,"

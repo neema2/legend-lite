@@ -963,11 +963,10 @@ final class ArchitectureTest {
             // (ReprParts#cat and #dateLiteralText, DateTimeTexts#dateTimeText, Styled#dateTimes) went 2026-12-02 with
             // EdgePureOnlyTexts, L4 of the one-edition program, census C08 -- legend-pure's texts are the lowering's own,
             // lowering.PureTexts, reached in legend-pure's and legend-engine's editions and refused by name in lite's at
-            // the type-checker; a shrink. The edge's list text, PureListTexts, still reads pureToString (B17 below)
-            // + edge.PureListTexts (2026-11-25, stage B's B2b S5c: its mixed list's elements printed by this same
-            // pureToString, which it read through lowering.RelationTexts until that facade was deleted)
-            "lowering.ReprParts#pureToString(com.legend.lowering.Styled, com.legend.compiler.element.type.Type, "
-                    + "com.legend.sql.SqlExpr)", "com.legend.edge.PureListTexts",
+            // the type-checker; a shrink. (The edge's list text, PureListTexts, read pureToString through it,
+            // ReprParts#pureToString, from 2026-11-25, stage B's B2b S5c, until 2026-12-03: both deleted with census C10
+            // of the one-edition program -- a list's text is Pure's [a, b] in every edition, the lowering's own; a
+            // shrink)
             // (lowering.ReprParts#heldAsInteger left 2026-11-24, B2a's end design audit: since B2a the product prints
             // every Float by one rule, so the integer-held question is the edge's alone, EdgePureOnlyTexts; a shrink)
             // (the styled string entry's parts, lowering.EnvelopeParts and RelationParts, asked by the edge's
@@ -1040,12 +1039,11 @@ final class ArchitectureTest {
             "lowering.Lowerer#withFloatLiteralKind(java.util.function.Supplier)",
             "com.legend.Compiler com.legend.edge.EnginePlans",
             "planner.PlanEnv#floatLiteralKind()", "com.legend.edge.EnginePlans",
-            // the audit's K6 (2026-11-17, the orchestrator's ruling (a)): a Lowerer's style is chosen, never an implicit
-            // product default -- the product's lowerResolved chooses the product's, the edge's engine SQL its plan
-            // environment's (it ran with the implicit product default until then)
-            "lowering.Lowerer#withStyled(com.legend.lowering.Styled)", "com.legend.Compiler com.legend.edge.EnginePlans",
-            "lowering.Styled#PRODUCT", "com.legend.Compiler",
-            "planner.PlanEnv#styled()", "com.legend.edge.EnginePlans",
+            // (the audit's K6, 2026-11-17: a Lowerer's style chosen, never an implicit product default --
+            // Lowerer#withStyled, Styled#PRODUCT and PlanEnv#styled(): deleted 2026-12-03 with the plan style's text
+            // facets, census C10 and C11 of the one-edition program -- a list's text is Pure's in every edition, and a
+            // written DateTime's text legend-pure's where legend-pure's and legend-engine's editions write
+            // dateTimeTextAsPure and formatAsPure; a shrink)
             // census C12d (2026-12-03, the one-edition program's L7; the user's ruling that day, plan of record item 35,
             // "Connection - okay"): an object reference's connection is connection data the Lowerer is given, chosen as
             // its style is -- the product's lowerResolved the product's (none), the edge's engine SQL its plan

@@ -92,6 +92,8 @@ public enum OrderView {
             com.legend.builtin.Pure.MAKE_STRING_WRITING_EMPTY__ANY_MANY__STRING_1.qualifiedName(),
             com.legend.builtin.Pure.FLOAT_TEXT_AS_THE_DATABASE__FLOAT_1.qualifiedName(),
             com.legend.builtin.Pure.DATE_TIME_TEXT_AS_THE_DATABASE__DATE_TIME_1.qualifiedName(),
+            // a DateTime's text as legend-pure prints it (census C11, 2026-12-03)
+            com.legend.builtin.Pure.DATE_TIME_TEXT_AS_PURE__DATE_TIME_1.qualifiedName(),
             com.legend.builtin.Pure.TO_ONE_OF_EMPTY_AS_THE_DATABASE__T_MANY.qualifiedName(),
             com.legend.builtin.Pure.TO_ONE_AS_THE_DATABASE__T_MANY.qualifiedName(),
             com.legend.builtin.Pure.TO_CSV__TDS.qualifiedName(),
