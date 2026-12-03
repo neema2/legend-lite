@@ -3,6 +3,33 @@
 *Filed as each spike reports. The briefs are `BRIEFS.md` beside this page; the list and its order are the plan of
 record's section 0a, "As amended". Each entry: the question, the answer, the evidence, and what it changes.*
 
+## The baseline: the corpus on the base (a measure-only session; branch `claude/spike-baseline-f4703r`, `28f8e8e5`)
+
+Batch A had only ever run the focused round. This is its first measurement on the corpus, at `6e8cd3b0d` (the corpus
+lanes took 2 minutes 35 seconds wall, the host passes 109 seconds on DuckDB and 80 on H2):
+
+| Lane | Pass | Fail | Skipped | Against the committed rosters |
+|---|---|---|---|---|
+| H2 | 2,148 | 414 | 7 | identical, all three rosters |
+| DuckDB | 2,277 | 279 | 7 | 4 tests differ (below) |
+
+On DuckDB, against the committed rosters:
+- NEWLY FAILS, `sqlFunction::testAdjustDateTranslationInMappingAndQuery`: "NotImplementedException: toSQLString over a
+  database argument whose type is not statically readable". **This is batch A's** (the sentence is its new refusal,
+  where the facet defaulted to H2). The body calls `toSQLString(..., $db, ...)` inside a map over a written list; the
+  earlier spike's audit named this very body (the map's section 5, audit finding 1). After inlining and unrolling the
+  step should see `$db` bound; it does not, so one of the five roads hands the step a statement before its map is
+  unrolled. An answer batch A moved, owed to the user; spike B was told to find the road.
+- NEWLY FAILS, `projection::qualifier::testQualifierFunctionConsistencyWithDataTypeProperty`: an SQL-text assert,
+  expected alias `tradeDateEventType`, actual `tradeDateEventTypeInlined`; passes on H2.
+- NEWLY PASS, `map::testSubAggregationMultiLevelJoinString` and `sqlFunction::base64::testBase64H2` (both still fail
+  on H2, as committed).
+
+The last three have the shape of a drift recorded before batch A ("the lane is red on both, by the same three tests
+against its committed roster (two now pass, one now fails)", the map's measurements at `1560db354`). The baseline
+session is asked to run all four at `0784e1c79` to settle which moved with batch A. The spikes compare against the
+measured rosters in `spike-baseline/`, never the committed ones.
+
 ## The scoreboard: PASS (the working session; branch `claude/spike-scoreboard-f4703r`)
 
 **The question.** Can the amended goal's number -- the calls into a hook type from outside its place -- be measured from
