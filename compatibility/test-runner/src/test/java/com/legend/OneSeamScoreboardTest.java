@@ -187,6 +187,45 @@ class OneSeamScoreboardTest {
         return out;
     }
 
+    /** THROUGH A WRAPPER, as the first guard counts it: a static method outside the edge and outside the hook's place
+     *  that calls the hook is a gate ({@code EngineTextGates.isRoot}); each call of it from ANOTHER class is a place
+     *  where behaviour differs, so it is a call from outside too. One level, static only -- the first guard's rule,
+     *  kept so the two measures compare. */
+    static List<Site> throughWrappers(JavaClasses classes, String hook, @com.legend.base.Nullable String placeClass) {
+        Set<String> wrappers = new TreeSet<>();
+        for (JavaClass c : classes) {
+            if (inEdge(c.getName()) || !ours(c.getName()) || atPlace(c.getName(), placeClass)
+                    || c.getName().equals(hook) || c.isAssignableTo(hook)) {
+                continue;
+            }
+            for (JavaAccess<?> a : c.getMethodCallsFromSelf()) {
+                if (a.getTargetOwner().getName().equals(hook)
+                        && a.getOrigin() instanceof com.tngtech.archunit.core.domain.JavaMethod m
+                        && m.getModifiers().contains(JavaModifier.STATIC)) {
+                    wrappers.add(m.getFullName());
+                }
+            }
+        }
+        List<Site> out = new ArrayList<>();
+        for (JavaClass c : classes) {
+            if (inEdge(c.getName()) || !ours(c.getName()) || atPlace(c.getName(), placeClass)) {
+                continue;
+            }
+            for (JavaAccess<?> a : c.getMethodCallsFromSelf()) {
+                if (a.getTarget() instanceof com.tngtech.archunit.core.domain.AccessTarget.CodeUnitAccessTarget t
+                        && wrappers.contains(t.getFullName()) && !a.getTargetOwner().getName().equals(c.getName())) {
+                    out.add(new Site(c.getName(), a.getOrigin().getName(), a.getLineNumber(),
+                            a.getTargetOwner().getSimpleName() + "." + a.getName() + " (a wrapper)", false));
+                }
+            }
+        }
+        return out;
+    }
+
+    static boolean atPlace(String callerClass, @com.legend.base.Nullable String placeClass) {
+        return placeClass != null && (callerClass.equals(placeClass) || callerClass.startsWith(placeClass + "$"));
+    }
+
     private static boolean functionType(String name) {
         return name.startsWith("java.util.function.") || name.equals("java.lang.Runnable")
                 || name.equals("java.util.concurrent.Callable");
@@ -271,10 +310,9 @@ class OneSeamScoreboardTest {
             List<Site> in = new ArrayList<>();
             List<Site> out = new ArrayList<>();
             for (Site s : all) {
-                boolean atPlace = placed != null && (s.callerClass().equals(placed.placeClass())
-                        || s.callerClass().startsWith(placed.placeClass() + "$"));
-                (atPlace ? in : out).add(s);
+                (atPlace(s.callerClass(), placed == null ? null : placed.placeClass()) ? in : out).add(s);
             }
+            out.addAll(throughWrappers(classes, hook, placed == null ? null : placed.placeClass()));
             List<Site> waysIn = placed == null ? List.of()
                     : waysIn(classes, placed.placeClass(), reaching(classes, placed.placeClass(), hook));
             int references = (int) all.stream().filter(Site::reference).count();
