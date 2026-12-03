@@ -40,7 +40,8 @@ import java.util.TreeSet;
  * pinned down in its change; a pin moves up only on the user's word. The finish line is the goal's table: four seams, one
  * hook each, each called once (the edition rows from the type-checker's one reader). The limits, said plainly: a hook
  * held as a {@code java.util.function} value (a door's parts) is not a {@code com.legend} type and is not counted here;
- * a call through a method reference is not counted as a call. Both are the next measures to add, not exemptions.
+ * a call through a method reference is not counted as a call; a wrapper is followed one level, and only a static one
+ * (an instance method that calls a hook hides its callers). Each is a next measure to add, not an exemption.
  */
 class OneSeamLedgerTest {
 
@@ -84,12 +85,16 @@ class OneSeamLedgerTest {
     }
 
     /** Each hook's call sites in {@code classes}: the calls written outside the edge to a method of the hook's own type,
-     *  each by its caller, method and line. */
+     *  and -- one level through a wrapper -- the calls from another class to a static method that calls one (a gate
+     *  like {@code EngineTextGates.isRoot} or {@code StepAfterInlining.handed}: its callers are where behaviour differs,
+     *  not the one line inside it); each by its caller, method and line. */
     static Map<String, Set<String>> callSites(JavaClasses classes, Set<String> hooks) {
         Map<String, Set<String>> out = new TreeMap<>();
         for (String hook : hooks) {
             out.put(hook, new TreeSet<>());
         }
+        // the static wrappers: a static method outside the edge whose body calls a hook's method
+        Map<String, Set<String>> wrappers = new TreeMap<>();
         for (JavaClass c : classes) {
             if (inEdge(c.getName())) {
                 continue;
@@ -99,6 +104,24 @@ class OneSeamLedgerTest {
                 if (hooks.contains(owner) && !c.getName().equals(owner) && !c.isAssignableTo(owner)) {
                     out.get(owner).add(c.getName() + "#" + call.getOrigin().getName() + ":" + call.getLineNumber()
                             + " -> " + call.getName());
+                    if (call.getOrigin() instanceof JavaMethod m && m.getModifiers().contains(JavaModifier.STATIC)) {
+                        wrappers.computeIfAbsent(m.getFullName(), k -> new TreeSet<>()).add(owner);
+                    }
+                }
+            }
+        }
+        for (JavaClass c : classes) {
+            if (inEdge(c.getName())) {
+                continue;
+            }
+            for (JavaMethodCall call : c.getMethodCallsFromSelf()) {
+                Set<String> through = wrappers.get(call.getTarget().getFullName());
+                if (through == null || call.getTargetOwner().getName().equals(c.getName())) {
+                    continue;
+                }
+                for (String hook : through) {
+                    out.get(hook).add(c.getName() + "#" + call.getOrigin().getName() + ":" + call.getLineNumber()
+                            + " -> " + call.getTargetOwner().getSimpleName() + "." + call.getName() + " (a wrapper)");
                 }
             }
         }
@@ -138,7 +161,31 @@ class OneSeamLedgerTest {
     static final Map<String, Integer> HOOK_CALL_SITES = Map.ofEntries();
 
     /** Each hook's "what am I" methods (each a flag in disguise, to delete). */
-    static final Set<String> WHAT_AM_I = Set.of();
+    static final Set<String> WHAT_AM_I = Set.of(
+            // measured 2026-12-03 (the guard's first reading): the dialects' capability questions (a hook while the
+            // harness subclasses a dialect, compat.HarnessText, until C04), the run's recorder's records(), the
+            // comparison rule's and the edition rows' own questions, the interim planner.Edition
+            "com.legend.compiler.spec.CrossTypeRule#answersAKeptComparisonByItsTypes",
+            "com.legend.compiler.spec.CrossTypeRule#readsBodies",
+            "com.legend.compiler.spec.edition.EditionRows#edition",
+            "com.legend.compiler.spec.edition.EditionRows#impossibleCastIsTheDatabases",
+            "com.legend.planner.Edition#typedIn",
+            "com.legend.server.LegendHttpServer$Routes#rawPath",
+            "com.legend.sql.dialect.AnsiSqlRenderer#floatLiteralKind",
+            "com.legend.sql.dialect.AnsiSqlRenderer#labelsResults",
+            "com.legend.sql.dialect.AnsiSqlRenderer#supportsQualify",
+            "com.legend.sql.dialect.AnsiSqlRenderer#writesGridReports",
+            "com.legend.sql.dialect.SqlDialect#dropsStagedTablesWithTheirTransaction",
+            "com.legend.sql.dialect.SqlDialect#floatLiteralKind",
+            "com.legend.sql.dialect.SqlDialect#inProcess",
+            "com.legend.sql.dialect.SqlDialect#keysSnapshot",
+            "com.legend.sql.dialect.SqlDialect#needsStaticPivot",
+            "com.legend.sql.dialect.SqlDialect#relational",
+            "com.legend.sql.dialect.SqlDialect#stagesSharedRelations",
+            "com.legend.sql.dialect.SqlDialect#writesEachReadOfAWithAgain",
+            "com.legend.testexecutionplan.Edge#records",
+            "com.legend.testexecutionplan.Failure$Kinded#failureKind",
+            "com.legend.testplan.TextCollector#planning");
 
     @Test
     void theHooksAndTheirCallSitesAreThePinnedOnes_shrinkOnly() {
@@ -181,8 +228,12 @@ class OneSeamLedgerTest {
                 com.legend.compat.PlantedSeamHookImpl.class, com.legend.testexec.PlantedSeamCaller.class);
         Set<String> hooks = hooks(planted, Map.of());
         assertTrue(hooks.contains("com.legend.testplan.PlantedSeamHook"), "the planted hook unseen: " + hooks);
-        assertEquals(2, callSites(planted, hooks).get("com.legend.testplan.PlantedSeamHook").size(),
-                "the planted call sites miscounted");
+        // two direct calls, each in a static method (so each a wrapper too), and one call to a wrapper from another
+        // class (PlantedSeamWrapperCaller): three
+        assertEquals(3, callSites(new ClassFileImporter().importClasses(com.legend.testplan.PlantedSeamHook.class,
+                com.legend.compat.PlantedSeamHookImpl.class, com.legend.testexec.PlantedSeamCaller.class,
+                com.legend.testexec.PlantedSeamWrapperCaller.class), hooks).get("com.legend.testplan.PlantedSeamHook")
+                .size(), "the planted call sites miscounted");
         assertEquals(Set.of("com.legend.testplan.PlantedSeamHook#isTheEdges"), whatAmI(planted, hooks),
                 "the planted flag unseen");
     }

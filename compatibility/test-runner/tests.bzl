@@ -163,6 +163,7 @@ COMPAT_GUARD_SRCS = [
     "src/test/java/com/legend/testplan/PlantedSeamHook.java",
     "src/test/java/com/legend/compat/PlantedSeamHookImpl.java",
     "src/test/java/com/legend/testexec/PlantedSeamCaller.java",
+    "src/test/java/com/legend/testexec/PlantedSeamWrapperCaller.java",
 ]
 
 # The core's ArchitectureTest rules that hold of every class whatever its module: run again here, over every module's
