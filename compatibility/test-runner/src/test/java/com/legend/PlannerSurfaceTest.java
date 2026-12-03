@@ -1038,6 +1038,9 @@ class PlannerSurfaceTest {
             Map.entry("Compiler#compileModel(String, String)", List.of(MODEL_TEXT, MODEL_TEXT)),
             Map.entry("Compiler#compileModel(Protocol.PureModelContextData)", List.of(MODEL)),
             Map.entry("Compiler#compileModel(List<Compiler.ModelSource>)", List.of(MODEL_TEXT)),
+            // 2026-12-03 (the one-edition program's F02): a model's text in the grammar its door reads it in
+            // (legend-engine's routes, edge.ModelInput: a lite extension refused in its words)
+            Map.entry("Compiler#compileModel(String, GrammarLevel)", List.of(MODEL_TEXT, OPTION)),
             Map.entry("Compiler#parseSources(List<Compiler.ModelSource>)", List.of(MODEL_TEXT)),
             // the parser's warnings to the caller, and the dialect a section is parsed in
             Map.entry("Compiler#parseSources(List<Compiler.ModelSource>, BiConsumer<String, String>)",
@@ -1056,6 +1059,8 @@ class PlannerSurfaceTest {
             // edition program's step 4, 2026-11-26, and E-2, 2026-12-01) went; these two return the typed errors
             Map.entry("Compiler#compileFailures(String, Edition)", List.of(MODEL_TEXT, OPTION)),
             Map.entry("Compiler#compileFailures(Protocol.PureModelContextData, Edition)", List.of(MODEL, OPTION)),
+            // 2026-12-03 (the one-edition program's F02): a model's errors with its text read in its door's grammar
+            Map.entry("Compiler#compileFailures(String, GrammarLevel, Edition)", List.of(MODEL_TEXT, OPTION, OPTION)),
             Map.entry("Compiler#query(ModelContext, String)", List.of(MODEL, LAMBDA)),
             Map.entry("Compiler#query(ModelContext, ValueSpecification)", List.of(MODEL, LAMBDA)),
             Map.entry("Compiler#queryResolved(ModelContext, ValueSpecification)", List.of(MODEL, LAMBDA)),

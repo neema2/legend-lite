@@ -75,8 +75,10 @@ class DoorInputsRegistryTest {
             // naming its code's edition, the kind E-2 pinned)
             "com.legend.compiler.spec.edition.Edition", Set.of("com.legend.Compiler", "com.legend.TypedQuery", "com.legend.compiler.spec.SpecCompiler", "com.legend.compiler.spec.Typer", "com.legend.edge.EngineComparisons", "com.legend.edge.EngineEdition", "com.legend.edge.EngineEditionRows", "com.legend.edge.ModelInput", "com.legend.edge.PureComparisons", "com.legend.edge.PureEdition", "com.legend.edge.PureEditionRows", "com.legend.planner.Edition", "com.legend.planner.LiteEdition", "com.legend.server.LiteV1Planning"),
             // the doors that read text: the compiler's entries, the platform's own sources (the prelude, the catalog,
-            // the system metamodel: legend-pure's grammar), the model and query doors, and the editor's
-            "com.legend.parser.GrammarLevel", Set.of("com.legend.Compiler", "com.legend.builtin.Prelude", "com.legend.builtin.Pure", "com.legend.builtin.SystemMetamodel", "com.legend.door.ModelFromText", "com.legend.door.Parse", "com.legend.ide.DocumentParse", "com.legend.ide.ModelOrchestrator"));
+            // the system metamodel: legend-pure's grammar), the model and query doors, and the editor's; and
+            // legend-engine's model input, which reads a model in legend-engine's grammar (+ 2026-12-03, the one-edition
+            // program's F02: a lite extension refused in its words where until then its routes read lite's grammar)
+            "com.legend.parser.GrammarLevel", Set.of("com.legend.Compiler", "com.legend.builtin.Prelude", "com.legend.builtin.Pure", "com.legend.builtin.SystemMetamodel", "com.legend.door.ModelFromText", "com.legend.door.Parse", "com.legend.edge.ModelInput", "com.legend.ide.DocumentParse", "com.legend.ide.ModelOrchestrator"));
 
     /** The doors pinned. */
     protected Map<String, Set<String>> doors() {

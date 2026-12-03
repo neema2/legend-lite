@@ -114,8 +114,11 @@ class CoreContractLedgerTest {
      *  2026-12-02, "Contract is okay to bump up", and of 2026-12-03, "4 (i) okay"): TypedTestDataGen
      *  #timestampsToTheSecond and LitePrinting#of(boolean) (+2), which testplan.GeneratedTestData reads where the
      *  generator's timestamp cut is a fact of its code's edition; UpstreamPlans#testDataTimestampText (-1), deleted with
-     *  the style's form of it. */
-    static final int CONTRACT_MEMBERS = 1361;
+     *  the style's form of it.
+     *  1,361 -> 1,360 (2026-12-03, the one-edition program's L7, census C05; a shrink): PlanStyle#traceCell (-1),
+     *  which compat.HarnessText's style forwarded -- deleted with the style's trace cell: the comment's words are an
+     *  edition row the type-checker writes around each read of the comment (EditionRows.TraceWords). */
+    static final int CONTRACT_MEMBERS = 1360;
 
     /** Count 5's public face: the core's test-only units the test runner and compatibility call directly. Measured
      *  2026-11-30, as above: 240 (of 442 test-only units in all: the count 5 research's 769, less the collector's and

@@ -146,6 +146,10 @@ class EdgeOnlyMembersTest {
                     + "com.legend.compiler.spec.edition.EditionRows$Fact, com.legend.model.FunctionId, java.lang.String)",
                     "2026-12-03: the function the type-checker writes when a typed fact holds, with its last argument's"
                             + " word, a row an edition the edge contributes states"),
+            // L7 (2026-12-03, census C05, the user's "7 okay"): the words an activity's comment is joined into, a row
+            // legend-engine's and legend-pure's editions the edge contributes state; the type-checker writes the join
+            Map.entry("com.legend.compiler.spec.edition.EditionRows$TraceWords#<init>(java.lang.String, java.lang.String)",
+                    "2026-12-03: the words a trace comment is joined into, a row an edition the edge contributes states"),
             Map.entry("com.legend.TypedQuery#inEdition(com.legend.compiler.spec.edition.Edition)",
                     "2026-11-26, 2026-12-01: the edition a door types the query it admits in (the edition program's step"
                             + " 2b, as a comparison setting, comparing(CrossTypeRule); the one value since the"

@@ -274,7 +274,9 @@ class SqlFnSortedTest {
                     "com.legend.lowering.DateCtorRule", "com.legend.lowering.DateShifts", "com.legend.lowering.LiteralSpelling",
                     "com.legend.lowering.Lowerer", "com.legend.lowering.Pivots", "com.legend.lowering.RegexpRules",
                     "com.legend.lowering.Render", "com.legend.lowering.Scalars",
-                    "com.legend.lowering.SnapshotEnvelope", "com.legend.lowering.ValueCollections", "com.legend.planner.PlanEnv",
+                    "com.legend.lowering.SnapshotEnvelope", "com.legend.lowering.ValueCollections",
+                    // (- planner.PlanEnv, 2026-12-03, the one-edition program's L7, census C05: its trace text, the
+                    // comment's words joined in SQL, went; the type-checker writes the words as an edition row)
                     "com.legend.sql.dialect.CarrierStrategies", "com.legend.sql.dialect.CellTexts",
                     "com.legend.sql.dialect.DateTimeCanonText", "com.legend.testdatagen.TestDataPlanner")),
             Map.entry("DATETIME_TO_TEXT", Set.of(
