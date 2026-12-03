@@ -97,3 +97,44 @@ server's mounts at `server.LegendHttpServer`; the test audience at `test.PureTes
 **What it changes.** The first guard's two numbers are replaced, once the user rules on the definition above, by:
 calls from outside a hook's place (247 today, to 0), flags (27, to 0), ways into each point place (the step after
 inlining 5, to 1), and the hook types of each place, listed. `OneSeamLedgerTest` stays as it is until then.
+
+## Spike C, printing through one presenter call: PASS as reported (branch `claude/spike-c-one-print-f4703r`, `80796da3`); its independent audit pending
+
+**The question.** Can a test run's printing go through one call, covering the four printed answers and a caught
+error's words?
+
+**The answer, as its session reported it.** Five calls to two, with the reason.
+- *Printing, one call.* `EdgeHearing`'s four members (`printedText`, `printedLines`, `printedInteger`,
+  `printedBoolean`) become one, `Rows printed(TestPlan.Side.Printed side, Rows operand)`, called once, in
+  `TestRunner.Moved#printed`. The switch on the plan's `Answers` and the "one value, operand holds none" rule move to
+  the edge (`compat.PrintedSides.value`); the test runner reads neither the answer nor the print. No flag, no enum.
+- *An error's words, a second call, in one place.* The three catches of `AssertErrorRuns` hand the exception to
+  `AssertErrorRuns#judged`, which asks the hearing once (`BodyRun#caughtMessage` deleted). Through the hearing and not
+  `error.ErrorRecord.Words`: for an error that has a record the edge's `Words` gives the product's own catalog sentence;
+  every difference the edge makes is outside the record (a planned site's sentence, the carriage mark, the parameter
+  refusals, the test-data generator's errors: `PureMessages.compile`).
+- *Why two and not one.* A printed side is presented while its rows are shaped, before the judge runs; an error is
+  caught inside the assertError judge, and in two of its three cases it was never a side's rows (an inner assert's
+  failure the judge computes; a failure caught at planning, carried as plan data).
+- *One behaviour-bearing move:* the database judge's `RAISED_MESSAGE` binding (`TestRun`) is the error's own message,
+  where it asked the run's hearing: the database judge runs at no compatibility door, and lite's hearing answered
+  exactly that. A convention, not yet a refusal.
+
+**The measurement, as reported, against the baseline.** Corpus DuckDB 2,277 / 279 / 7 and H2 2,148 / 414 / 7 on both;
+the three rosters byte-identical on each lane; the failure messages' diff empty. `//compatibility/test-runner:tests` and
+`:tests_as_legend_engine` 360 of 360 each, as on the base. No test moved. By the first guard's measure: hooks 33 ->
+33, call sites 297 -> 294 (`EdgeHearing` 13 -> 10; the other eight are spike D's).
+
+**Guards it leaves red** (none re-pinned): `OneSeamLedgerTest` (the shrink), `SystemEditionReadsLedgerTest` (five rows
+gone, two new: a move, net down), `SystemJavaEvalLedgerTest` (`AssertErrorRuns` 56 -> 57 lines),
+`ValueTextCensusTest` (`TestRun.java` 0 -> 1: the database judge's binding).
+
+**For the real build** (its session's list): a neutral columns-and-rows record outside `testexec` in the hook's
+signature, so neither hearing wraps; "the database judge is the product's alone" as a refusal where the edge's hearing
+opens; the value-text row for the database judge's binding; the print rule's sentence in `AGENTS.md` that names the
+four members. Not run by the spike: PCT's two channels, the corpus on Postgres, the other judge lanes of the focused
+round.
+
+**The working session's reading.** The diff is what the report says (11 files, +82 / -152). Two calls at two points,
+both where a typed value is back in Java for the host judge; which ONE class is this hook's place is settled with
+spike D, which decides what else of `EdgeHearing` stays.
