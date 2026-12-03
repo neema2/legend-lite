@@ -544,9 +544,20 @@ Every landing step reports these numbers first, before and after. The guard that
    - **The run's id** (C35): a fact of every answer, a product feature; no writer is handed the plan -- the four facts
      legend-engine's answer reads from it (its SQL, whether the run writes, whether an answer is sent, its stated
      columns) are facts the result states before it runs. `ResultSink.execution` and `planned` go.
-   - **Asked the same day, waiting:** the plan texts answered on the body after inlining, through one neutral core step
-     (C07b); the graph keys through the same step, written by legend-engine's door as each property's alias (C06); the
-     routing activity kept as a product fact the door prints (C15), in place of its deletion.
+   - **The plan texts** (C07b; the user: "Yes to the first two"): answered on the body after inlining, where the core
+     answered them before the spike, through one neutral core step that hands the body out and takes it back checked
+     (no user call left, its types intact). The harness alone uses it; nothing in it names legend-engine. The spike's
+     staging before inlining (`PlanTextStage`'s walk, `ThroughHelpers`' copy, `BodyDriver.harnessStaged`) goes, and
+     `EnginePlans.toSqlString`'s H2 default becomes a refusal.
+   - **The routing activity** (C15; the same answer): kept, as a product fact -- the set an aggregation-aware query was
+     routed to -- which legend-engine's door prints in its own text from that fact and the query it was given. The
+     core's hook (`RoutedQueries`) and the edge's second call of the router go; the 17 tests keep their meaning.
+   - **The graph keys** (C06; the user: "For graph I'm fine with presentation rewrite"): the plan states the answer's
+     graph shape (each property and its typed arguments), and legend-engine's presenter spells its keys from it,
+     rewriting each row's keys. The shape is read by that door alone until the typed struct (the map's section 8) gives
+     it a product reader: a ruled entry of `EdgeOnlyDataTest`, the first piece of the struct. A key through the
+     after-inlining step (the door setting each property's alias) was put and withdrawn the same day: a door editing
+     the program partway through planning is neither its input nor its output.
 
 ## 3. What is proven (branch `claude/edition-proof-z7trsb`, draft PR #147 for CI)
 
