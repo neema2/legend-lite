@@ -291,10 +291,14 @@ Every landing step reports these numbers first, before and after. The guard that
    `Placement.anyOutside` and the door's PCT edition and style (`EngineEdition.PCT`, `PureText.ENGINE_PCT`: its
    dialects, forms and facets were `ENGINE_TESTS`', so the door plans in `ENGINE_TESTS`). Every program is placed by
    its shape; a test body's own code is placed as a test body's whatever the door. Door parity's `edition` part and
-   its `EXPLAINED` verdict are deleted with it: the edition now moves no planning, so a door's plan differs from the
-   product's by its style alone, and its canaries hold that (a door whose code is typed in legend-engine's edition and
-   writes nothing of its own is identical). The finish line: the core's rows to go 23 -> 22 (L6) -> 21 (L5), the
-   system's 24 -> 23 -> 22.
+   its `EXPLAINED` verdict are deleted with it: the edition now moves no planning -- the planner asks the edition
+   nothing -- so a door's plan differs from the product's by its style and by the functions the type-checker writes
+   for the code's edition (its edition rows), and its canaries hold that a door whose code is typed in legend-engine's
+   edition and writes nothing of its own is identical. Re-pinned (2026-12-03): of the bodies the deleted parts
+   explained, the PCT door's 7 are all identical (1,243 of 1,249); each corpus's 24 are 21 identical and 3 held as
+   UNEXPLAINED with the statement that differs -- isNumeric's two and stringToFloat's filter, whose legend-engine
+   meaning is an edition row (the parts called them EXPLAINED by those rows). The finish line: the core's rows to go
+   23 -> 22 (L6) -> 21 (L5), the system's 24 -> 23 -> 22.
 27. **L7's slices 2 and 3, what they did** (2026-12-03, the same branch; no ruling needed, item 22's (3) for the pins).
    The core hands out lite's typed values and each door words or spells them; four hooks that carried a door's words
    or forms into the core are deleted, none replaced by another. **C38:** a model's compile errors come out typed,
