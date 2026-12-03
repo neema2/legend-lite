@@ -858,8 +858,8 @@ class HookRulingTest {
                     t + ": the product raises its site's token");
             // no product dialect refuses a raise today (measured 2026-11-18): one that does is pinned here, by kind
             assertEquals(java.util.Set.of(), refused, t + ": a product dialect refuses a raise");
-            assertEquals("Create Table f(x FLOAT)", d.raw("Create Table f(x FLOAT)", "ENGINE_TEXT"),
-                    t + ": the product runs a raw statement as written");
+            // (spike A, 2026-12-03: SqlDialect.raw deleted -- every raw statement runs as written, by construction; its pin
+            // that the product's raw wrote a statement as written went with it)
             // (the pin that the product's scanOrderPasses adds none: 2026-11-30, step 8's part B's B9, carried by step 9, the scan-order
             // imitation deleted, the hook with it)
         }

@@ -85,7 +85,7 @@ public final class H2SetupText {
         private final PlanEnv env;
         private final List<TypedSpec> lets;
         private boolean read;
-        private UnaryOperator<String> translation;
+        private @com.legend.base.Nullable UnaryOperator<String> translation;
 
         Target(PlanEnv env, List<TypedSpec> lets) {
             this.env = env;
@@ -93,10 +93,10 @@ public final class H2SetupText {
         }
 
         /** The translation for the session's database, or null where it runs H2 text as written. */
-        UnaryOperator<String> translation() {
+        @com.legend.base.Nullable UnaryOperator<String> translation() {
             if (!read) {
                 read = true;
-                DatabaseType db = env.runtimeFqn() == null ? null : env.database();
+                @com.legend.base.Nullable DatabaseType db = env.runtimeFqn() == null ? null : env.database();
                 translation = db == null ? null : TRANSLATIONS.get(db);
             }
             return translation;
@@ -122,7 +122,7 @@ public final class H2SetupText {
 
     private static TypedSpec node(TypedSpec n, Target t) {
         if (n instanceof TypedRawSqlRelation raw && RawSqlBoundary.ENGINE_TEXT.equals(raw.database())) {
-            UnaryOperator<String> tr = t.translation();
+            @com.legend.base.Nullable UnaryOperator<String> tr = t.translation();
             if (tr == null) {
                 return n;
             }
@@ -131,7 +131,7 @@ public final class H2SetupText {
         }
         if (n instanceof TypedFrom from && !from.sqlSetups().isEmpty()
                 && RawSqlBoundary.ENGINE_TEXT.equals(from.context().databaseType())) {
-            UnaryOperator<String> tr = t.translation();
+            @com.legend.base.Nullable UnaryOperator<String> tr = t.translation();
             if (tr == null) {
                 return n;
             }
@@ -147,7 +147,7 @@ public final class H2SetupText {
                 && RawSqlBoundary.ENGINE_TEXT.equals(ExecutionContext.declaredDatabase(
                         Lets.bound(call.args().get(1), t.lets), ExecutionContext.reader()))
                 && Literals.joined(call.args().get(0), t.lets) instanceof String text) {
-            UnaryOperator<String> tr = t.translation();
+            @com.legend.base.Nullable UnaryOperator<String> tr = t.translation();
             if (tr == null) {
                 return n;
             }
