@@ -360,10 +360,15 @@ public class ManifestWorldCensusTest {
             // files and the 5 twin files load; the 18 mapping files, 4 unit files and 5 parser gaps remain; item 4
             // typed the 391 `serializerExtension` bodies; docs/build-inventory/program/PHASE_3B_LANDING.md). A growth
             // here is a finding, never a pin to raise.
+            // 1,120 -> 928 bodies (2026-12-03, the one-edition program's heavy round, plan of record item 30): the closure
+            // typed in legend-pure's edition, its own meaning, 104 bodies typed that lite's edition refuses (53 of
+            // legend-pure's texts, 51 comparisons across types); 979 at the base 1351b116b, none newly failing. The 28th
+            // load wall (legend-pure's cast.pure, Container2's P(8): "Wrong type variables count (1) for type: P") was
+            // there before that base, at 3ba3f6249 too: a finding of its own, not raised here.
             org.junit.jupiter.api.Assertions.assertTrue(loadWalls.size() <= 27,
                     "manifest-world load walls grew: " + loadWalls.size() + " > 27");
-            org.junit.jupiter.api.Assertions.assertTrue(failures.size() <= 1120,
-                    "manifest-world failing bodies grew: " + failures.size() + " > 1120");
+            org.junit.jupiter.api.Assertions.assertTrue(failures.size() <= 928,
+                    "manifest-world failing bodies grew: " + failures.size() + " > 928");
         }
     }
 

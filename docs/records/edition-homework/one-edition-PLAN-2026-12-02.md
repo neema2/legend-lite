@@ -422,7 +422,12 @@ Every landing step reports these numbers first, before and after. The guard that
      back which overload the code chose. It needs the type-checker to keep a rewritten call's own resolution beside
      the function it becomes; until then it is red, as it was before this work (its golden lists 970 failing bodies
      against 1,011 at the base, and its `PACKAGE assert` class has no reason row). A follow-up of this program, named
-     here.
+     here. Measured again in legend-pure's edition (`7921985a0`), the world census's failing bodies went 1,032 -> 928
+     (979 at the base): the 53, and 51 comparisons across types that lite's edition refuses and legend-pure's answers;
+     none newly fail. Its ceiling is lowered to 928. It stays red on a load wall that is not this work's: 28 walls
+     against its pin of 27 at the base and at `3ba3f6249` before it, the 28th legend-pure's own `cast.pure`
+     (`Container2`'s parameterised primitive `P(8)`, "Wrong type variables count (1) for type: P"), the same wall
+     channel B lists; a finding of its own, not raised.
    - `update_ratchets_test` was red on both commits: every channel B judge size measured below its pin, and none had
      been lowered; the one that moved between the two commits went down (`channel_b.grammar.judge.plan`, -79). The eight
      are lowered to what they measure (`bazel run //pct:update_ratchets`, 2026-12-03), a shrink; no discovery count
