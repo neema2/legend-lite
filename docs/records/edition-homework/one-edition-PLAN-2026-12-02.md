@@ -355,6 +355,27 @@ Every landing step reports these numbers first, before and after. The guard that
    corpus and PCT answers. **N5:** the refusal names the function the flag makes (`substr`), no fix. **N6:**
    `OfTheDatabase` stands in the edition's package and reads no edition, as checked.
 
+29. **C04 mapped; its ruled form is larger than item 19 assumed** (2026-12-03, a read-only map of every site). The hook
+   `SqlDialect.raw` (identity in the product) is overridden only by the harness's DuckDB and Postgres dialects
+   (`compat.HarnessText`), which translate legend-engine's H2 text (`RawSqlBoundary`: a function of the statement and the
+   target database, at planning) when the text's connection declares H2. Its three callers read text that is folded
+   late: a `from()`'s inline setup SQL by the type-checker's context reader (`CsvSeed`), a literal single-SELECT
+   `executeInDb` at typing (rendered from `SqlSource.RawSql`), and every other `executeInDb` by the test planner after
+   inlining (`EffectPlanner`, its fold `Literals.joined` over lets, `+` and `joinStrings`). In the corpus's sources
+   (83 files) 2,155 calls take a literal and 57 test lines do not: 48 `let` concatenations, one `let` whose `INSERT`
+   column list is split across literals, two wrappers (`executeInDb2(sql, ...)`) that carry 149 literal call sites
+   through a parameter, six maps over lists generated at test planning. Item 19's form -- the corpus door rewriting the
+   parsed model before compiling -- therefore needs a second fold of Pure string expressions at the door (lets,
+   concatenations, wrapper parameters across functions) beside the test planner's, cannot reach the texts generated at
+   test planning, and must keep a map back to the H2 text for the replay referee, whose H2 upper-cases unquoted names:
+   about 500 to 700 lines. **Waiting on the user** (section 6): (a) item 19's form as ruled; (b) the translation where
+   the test planner already folds the text: the harness door hands the test planner a translator (test machinery,
+   behind the one harness setting), which rewrites the raw texts of the inlined body -- the folded `executeInDb`
+   statements, a raw SELECT's text and a `from()`'s setup statements -- before planning, keeping the original for the
+   referee as it does today; `SqlDialect.raw`, its base arm, `CsvSeed.Step.Sql.runOn` and `HarnessText` deleted, one
+   fold, no core hook; C04 relabelled from the door's input to a harness hook, as C30 was (recommended); (c) leave C04
+   until `PlanStyle`'s deletion needs it.
+
 ## 3. What is proven (branch `claude/edition-proof-z7trsb`, draft PR #147 for CI)
 
 | Kind | Proof |
@@ -438,6 +459,9 @@ Every step's report leads with section 1's numbers.
 4. **An Integer and a Float compared outside a store query at legend-engine's door** (item 28, 2026-12-03):
    legend-engine's Java answers `1 == 1.0` true (two primitives, Java's `==`), legend-pure false, lite false since L4.
    Keep Pure's answer and register it (S461, recommended: item 14's rule and the tenet), or answer legend-engine's.
+5. **C04's form** (item 29, 2026-12-03): item 19's door rewrite needs a second fold of Pure string expressions at the
+   door; or the test planner's one fold, with a translator the harness door hands it (recommended); or C04 left until
+   `PlanStyle` goes.
 
 ## 7. Overlaps
 
