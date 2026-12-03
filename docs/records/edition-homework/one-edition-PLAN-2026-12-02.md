@@ -440,8 +440,13 @@ Every landing step reports these numbers first, before and after. The guard that
    module (`ArchitectureTest.nothingDecidesByWhatAnEditionSwapped`, run again over the system's jars, bitten by a planted
    reader; `EdgeOnlyDataTest` rules its two components read by no product code). `WrittenAs` and its readers (the
    print door, the asserts, the order-free join) are unchanged: the new field drives no decision. The reference lane
-   (`OurResolutions`) types `core_relational` in legend-pure's edition and reports the written overload. The lane's
-   re-run and golden: the heavy session's report, recorded when it is in.
+   (`OurResolutions`) types `core_relational` in legend-pure's edition and reports the written overload. The heavy
+   session's re-run: our failing bodies 1,064 at `1aa40bab9` -> 960 (104 stopped failing, the 53 edition-text bodies
+   and 51 comparisons across types; none newly fail), AGREE 73,147 -> 74,637, the OVERLOAD, PACKAGE and DRIFT rows the
+   same as at `1aa40bab9`. The golden, last blessed before this program (970 failing then), re-blessed at `87624afbf`.
+   The lane was red since before `3ba3f6249` on one class with no reason, PACKAGE `assert`: an in-body `assert` with no
+   message is typed as an `if` raising the assert's kind (`assertRaise`, `e13a9c6d6`, 2026-11-23) at the assert's
+   position; `reasons.tsv` says so now.
 32. **The 30 November list's decisions, re-checked** (2026-12-03, a read-only pass over the records; the newest copy of
    `WHAT-IS-LEFT-2026-11-30.md` is on `claude/peaceful-wright-7z5yr2`, `063d68dea`, not on `main`). Already ruled, off
    the list: `eq` of two Pairs or Lists built apart (S436, the user's "Yes to all decision", 2026-11-29); slice 7's
