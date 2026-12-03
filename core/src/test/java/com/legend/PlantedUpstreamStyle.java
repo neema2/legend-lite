@@ -24,23 +24,10 @@ final class PlantedUpstreamStyle implements PlanStyle {
         throw new UnsupportedOperationException("planted");
     }
 
-
     @Override
     public <F> F twoForm(Class<F> kind, F productForm) {
         throw new UnsupportedOperationException("planted");
     }
-
-
-    @Override
-    public String graphKeyDate(String written) {
-        throw new UnsupportedOperationException("planted");
-    }
-
-    @Override
-    public String graphKeyString(String value) {
-        throw new UnsupportedOperationException("planted");
-    }
-
 
     @Override
     public <F> F facet(Class<F> kind) {

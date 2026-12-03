@@ -654,11 +654,25 @@ public record ExecutionPlan(List<Parameter> parameters, Node root, boolean write
      *  matched the slot's spelling for it) -- null when no temporal stands in the column itself. */
     public record Column(String name, String type, Multiplicity multiplicity, @com.legend.base.Nullable String slot,
             com.legend.sql.SqlDdl.@com.legend.base.Nullable ColumnType store,
-            @com.legend.base.Nullable Precision precision, @com.legend.base.Nullable DecimalDigits decimal) {
+            @com.legend.base.Nullable Precision precision, @com.legend.base.Nullable DecimalDigits decimal,
+            List<GraphKey> graphKeys) {
         public Column {
             Objects.requireNonNull(name, "name");
             Objects.requireNonNull(type, "type");
             Objects.requireNonNull(multiplicity, "multiplicity");
+            graphKeys = graphKeys == null ? List.of() : List.copyOf(graphKeys);
+        }
+
+        /** A column whose cells hold no graph's JSON with keys that carry arguments: no {@link #graphKeys}. */
+        public Column(String name, String type, Multiplicity multiplicity, @com.legend.base.Nullable String slot,
+                com.legend.sql.SqlDdl.@com.legend.base.Nullable ColumnType store,
+                @com.legend.base.Nullable Precision precision, @com.legend.base.Nullable DecimalDigits decimal) {
+            this(name, type, multiplicity, slot, store, precision, decimal, List.of());
+        }
+
+        /** This column stating {@code keys}, the keys with arguments of the graph JSON its cells hold. */
+        public Column withGraphKeys(List<GraphKey> keys) {
+            return new Column(name, type, multiplicity, slot, store, precision, decimal, keys);
         }
 
         /** A column whose type is no precise decimal: no {@link #decimal}. */
@@ -675,6 +689,34 @@ public record ExecutionPlan(List<Parameter> parameters, Node root, boolean write
         public static String taggedSlotColumn(String column, int i) {
             return com.legend.sql.SqlType.Tagged.slotColumn(column, i);
         }
+    }
+
+    /**
+     * A key of the graph JSON a column's cells hold that carries arguments (census C06 of the one-edition program,
+     * 2026-12-03, the user's ruling of that day, plan of record item 35: "the plan states the answer's graph shape (each
+     * property and its typed arguments)"): {@code key} as the product spelled it, its {@code property} and its
+     * {@code arguments}, each its kind and its text as written. The first piece of the answer's graph shape, read by
+     * legend-engine's door alone, which spells each key its own way (register S312), until the typed struct gives it a
+     * product reader ({@code EdgeOnlyDataTest}, a ruled entry).
+     */
+    public record GraphKey(String key, String property, List<Argument> arguments) {
+        public GraphKey {
+            Objects.requireNonNull(key, "key");
+            Objects.requireNonNull(property, "property");
+            arguments = List.copyOf(arguments);
+        }
+
+        /** One argument of a key: its kind, and its text as written (a date's without {@code %}, a String's value, a
+         *  variable's name). */
+        public record Argument(Kind kind, String written) {
+            public Argument {
+                Objects.requireNonNull(kind, "kind");
+                Objects.requireNonNull(written, "written");
+            }
+        }
+
+        /** An argument's kind. */
+        public enum Kind { BOOLEAN, INTEGER, STRING, DATE, VARIABLE }
     }
 
     /** A precise decimal column's digits, the compiler's {@code Decimal(precision, scale)} written as data beside the

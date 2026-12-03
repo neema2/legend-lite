@@ -104,13 +104,9 @@ public final class StoreResolver {
     /** Pre-seed the let env with bindings a caller already consumed
      * (the inliner β-reduces query lets, but graph-tree date args keep
      * their source spelling and resolve here — engine inScopeVars). */
-    private @com.legend.base.Nullable GraphKeyText graphKeyText;
-
-    /** A graph fetch's key arguments spelled in the plan's style ({@link GraphKeyText}, D1.2), its planner's. */
-    public StoreResolver withGraphKeyText(GraphKeyText text) {
-        this.graphKeyText = text;
-        return this;
-    }
+    // (graphKeyText, a graph fetch's key arguments spelled in the plan's style, D1.2: deleted 2026-12-03, census C06 of
+    // the one-edition program -- the product spells every key its own way and states the keys with arguments in the
+    // plan, TypedSerializeGraph#argumentKeys, where legend-engine's door spells its own)
 
     /** P2 (2026-12-02): the planner's settling of each function whose answer depends on the statement's database
      *  ({@code compiler.spec.edition.OfTheDatabase}), applied to each statement once it is resolved. */
@@ -3352,11 +3348,14 @@ public final class StoreResolver {
         }
 
         if (tree != null) {   // 4a. GRAPH terminal (H4a snapshot envelope)
+            // the keys with arguments the tree's emissions spell, stated by its root (census C06, 2026-12-03)
+            List<TypedSerializeGraph.ArgumentKey> argumentKeys = new ArrayList<>();
             TypedSerializeGraph env = new GraphEmission(ctx, sources, assocMaterial, temporal, this::dispatch, () -> freshVarCounter++)
-                    .withKeyText(graphKeyText).buildGraphNode(cs, pipeline, m.slotPrefixes(), m.stripped(), fresh, tree, context, /*arrayWrap*/ true, g.info(), checkedEnvelope);
-            return serializeTypeCfg == null ? env : GraphEmission.withTypeKey(
+                    .withKeys(argumentKeys).buildGraphNode(cs, pipeline, m.slotPrefixes(), m.stripped(), fresh, tree, context, /*arrayWrap*/ true, g.info(), checkedEnvelope);
+            TypedSerializeGraph typed = serializeTypeCfg == null ? env : GraphEmission.withTypeKey(
                     env, serializeTypeCfg, GraphEmission.stringPlusCallee(ctx),
                     serializeTypeCfg.includeObjectReference() ? GraphEmission.asorPrefix(ctx, cs) : null);
+            return typed.withArgumentKeys(List.copyOf(new java.util.LinkedHashSet<>(argumentKeys)));
         }
 
         // 4. The relation-shaping boundary: info UNCHANGED.

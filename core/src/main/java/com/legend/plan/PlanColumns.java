@@ -33,6 +33,34 @@ public final class PlanColumns {
         };
     }
 
+    /** The keys with arguments of the graph {@code root} answers, as the plan states them (census C06 of the
+     *  one-edition program, 2026-12-03): its resolved graph's ({@code TypedSerializeGraph#argumentKeys}), under its
+     *  {@code from()}s; none for a root that answers no graph's JSON. */
+    public static List<ExecutionPlan.GraphKey> graphKeys(com.legend.compiler.spec.typed.TypedSpec root) {
+        com.legend.compiler.spec.typed.TypedSpec r = root;
+        while (r instanceof com.legend.compiler.spec.typed.TypedFrom f) {
+            r = f.source();
+        }
+        if (!(r instanceof com.legend.compiler.spec.typed.TypedSerializeGraph g)) {
+            return List.of();
+        }
+        List<ExecutionPlan.GraphKey> keys = new java.util.ArrayList<>(g.argumentKeys().size());
+        for (com.legend.compiler.spec.typed.TypedSerializeGraph.ArgumentKey k : g.argumentKeys()) {
+            List<ExecutionPlan.GraphKey.Argument> args = new java.util.ArrayList<>(k.arguments().size());
+            for (com.legend.compiler.spec.typed.TypedSerializeGraph.Argument a : k.arguments()) {
+                args.add(new ExecutionPlan.GraphKey.Argument(switch (a.kind()) {
+                    case BOOLEAN -> ExecutionPlan.GraphKey.Kind.BOOLEAN;
+                    case INTEGER -> ExecutionPlan.GraphKey.Kind.INTEGER;
+                    case STRING -> ExecutionPlan.GraphKey.Kind.STRING;
+                    case DATE -> ExecutionPlan.GraphKey.Kind.DATE;
+                    case VARIABLE -> ExecutionPlan.GraphKey.Kind.VARIABLE;
+                }, a.written()));
+            }
+            keys.add(new ExecutionPlan.GraphKey(k.key(), k.property(), args));
+        }
+        return keys;
+    }
+
     /** A column's multiplicity in the plan's terms (a column's is always bounded). */
     public static ExecutionPlan.Multiplicity multiplicity(Multiplicity m) {
         Multiplicity.Bounded b = m.requireBounded("a result column's multiplicity");

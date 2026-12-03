@@ -130,13 +130,16 @@ public final class PrintedSides {
     }
 
     /** The one text a serialized root answers: {@code rows}' one cell, the database's, its object references in
-     *  legend-engine's URL-safe alphabet (census C12d, 2026-12-03: {@code edge.Presenter#engineReferences}). */
+     *  legend-engine's URL-safe alphabet (census C12d, 2026-12-03: {@code edge.Presenter#engineReferences}) and its keys
+     *  with arguments in legend-engine's spelling, from the ones its column states (census C06, 2026-12-03:
+     *  {@code edge.GraphKeys#engine}). */
     private static String serializedText(List<ExecutionPlan.Column> columns, List<List<Object>> rows) {
         if (columns.size() != 1 || rows.size() != 1 || !(rows.get(0).get(0) instanceof String text)) {
             throw new IllegalStateException("a serialized root's answer is its one text; the side holds " + rows.size()
                     + " row(s) of " + columns.size() + " column(s)");
         }
-        return com.legend.edge.Presenter.engineReferences(text);
+        return com.legend.edge.GraphKeys.engine(com.legend.edge.Presenter.engineReferences(text),
+                columns.get(0).graphKeys());
     }
 
     /**

@@ -337,7 +337,8 @@ class CompatSpellingGuardTest {
             // cell, which a literal cell reads as NULL as it read TDSNull -- an internal marker, never a spelling)
             // resolver/GraphEmission.java | +0000: gone 2026-11-15 (D1.2, the orchestrator's ruling under the user's of
             // 2026-11-10, S312: a graph fetch's key arguments in the plan style's text, PlanStyle.graphKeyDate/String;
-            // legend-engine's +0000 and quoting the edge's)
+            // legend-engine's +0000 and quoting the edge's; since C06 of the one-edition program, 2026-12-03, the
+            // product's text everywhere and legend-engine's spelled from the plan's stated keys, edge.GraphKeys)
             // resolver/Substitution.java | Cast exception: gone 2026-11-16 (W5 of docs/records/d-plan-2026-11-16.md): a run-time
             // type check raises its kind (Lite.TYPE_RAISE: CAST_IMPOSSIBLE, INSTANCE_NOT_OF), the sentence the edge's
             // result/CellText.java | @_: gone 2026-11-16 (W4 of docs/records/d-plan-2026-11-16.md): lite's writers refuse

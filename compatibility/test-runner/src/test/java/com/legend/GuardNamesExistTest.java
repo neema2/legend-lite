@@ -131,6 +131,9 @@ class GuardNamesExistTest {
             Map.entry("OneEditionFinishLineTest.java | com.legend.planner.RoutedQueries",
                     "held deleted (C15, L7: the set a query was routed to a product fact; legend-engine's door prints"
                             + " the routed query), 2026-12-03"),
+            Map.entry("OneEditionFinishLineTest.java | com.legend.database.PlanStyle#graphKeyDate",
+                    "held deleted (C06, L7: the plan states each graph key's arguments; legend-engine's presenter"
+                            + " spells the keys, edge.GraphKeys), 2026-12-03"),
             Map.entry("OneEditionFinishLineTest.java | com.legend.database.PlanStyle#traceCell",
                     "held deleted (C05, L7: an activity's comment in legend-engine's words is its edition's), 2026-12-03"),
             Map.entry("OneEditionFinishLineTest.java | com.legend.result.ResultSink#execution",

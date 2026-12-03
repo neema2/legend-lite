@@ -123,6 +123,34 @@ class EdgeOnlyDataTest {
             // lane alone: gone the same day, when builtin.WrittenAs merged into the call's own record -- the user, "ideally
             // merges into one way of writing", then "Okay agree with all" -- and its readers ask the call, writtenId,
             // writtenName and writtenArgs, the same in every edition)
+            // the answer's graph shape (census C06 of the one-edition program, 2026-12-03, the user's ruling, plan of record
+            // item 35: "For graph I'm fine with presentation rewrite"): legend-engine's presenter spells its keys from it
+            // (edge.GraphKeys); "the shape is read by that door alone until the typed struct gives it a product reader: a
+            // ruled entry of EdgeOnlyDataTest, the first piece of the struct"
+            Map.entry("component com.legend.executionplan.ExecutionPlan$Column#graphKeys: by the edge",
+                    "READ_API (2026-12-03): the answer's graph shape, each key spelled with arguments and its typed arguments,"
+                            + " read by legend-engine's door alone until the typed struct gives it a product reader (census"
+                            + " C06, the user's ruling, plan of record item 35)"),
+            Map.entry("component com.legend.executionplan.ExecutionPlan$GraphKey#arguments: by the edge",
+                    "READ_API (2026-12-03): the answer's graph shape, each key spelled with arguments and its typed arguments,"
+                            + " read by legend-engine's door alone until the typed struct gives it a product reader (census"
+                            + " C06, the user's ruling, plan of record item 35)"),
+            Map.entry("component com.legend.executionplan.ExecutionPlan$GraphKey#key: by the edge",
+                    "READ_API (2026-12-03): the answer's graph shape, each key spelled with arguments and its typed arguments,"
+                            + " read by legend-engine's door alone until the typed struct gives it a product reader (census"
+                            + " C06, the user's ruling, plan of record item 35)"),
+            Map.entry("component com.legend.executionplan.ExecutionPlan$GraphKey#property: by the edge",
+                    "READ_API (2026-12-03): the answer's graph shape, each key spelled with arguments and its typed arguments,"
+                            + " read by legend-engine's door alone until the typed struct gives it a product reader (census"
+                            + " C06, the user's ruling, plan of record item 35)"),
+            Map.entry("component com.legend.executionplan.ExecutionPlan$GraphKey$Argument#kind: by the edge",
+                    "READ_API (2026-12-03): the answer's graph shape, each key spelled with arguments and its typed arguments,"
+                            + " read by legend-engine's door alone until the typed struct gives it a product reader (census"
+                            + " C06, the user's ruling, plan of record item 35)"),
+            Map.entry("component com.legend.executionplan.ExecutionPlan$GraphKey$Argument#written: by the edge",
+                    "READ_API (2026-12-03): the answer's graph shape, each key spelled with arguments and its typed arguments,"
+                            + " read by legend-engine's door alone until the typed struct gives it a product reader (census"
+                            + " C06, the user's ruling, plan of record item 35)"),
             // the user's pending proposal A
             Map.entry("component com.legend.executionplan.ExecutionPlan$Sql#tree: by none",
                     "RULED_PENDING (2026-11-18): the user's proposal A -- drop the unread MIR tree from run plans (G11)"),

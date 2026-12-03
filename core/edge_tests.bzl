@@ -100,6 +100,9 @@ EDGE_TEST_SRCS = [
     "src/test/java/com/legend/edge/PresenterTest.java",
     "src/test/java/com/legend/edge/PureComparisonsTest.java",
     "src/test/java/com/legend/edge/EngineTablePlacementTest.java",
+    # legend-engine's keys of a graph's JSON, spelled at its door from the keys the plan states (census C06 of the
+    # one-edition program, 2026-12-03; integration.GraphKeyTextTest until then, the plan style's two spellings)
+    "src/test/java/com/legend/edge/GraphKeysTest.java",
     # where equal numbers of different types land, at lite's door, legend-pure's and legend-engine's (the edition
     # program's step 6, slice 6.2, 2026-11-26)
     "src/test/java/com/legend/edge/PureMeaningEngineTest.java",
@@ -119,7 +122,6 @@ EDGE_TEST_SRCS = [
     # legend-pure's text of a relation in Java against the edge's SQL text, carrier by carrier, on each lane (stage B's
     # B2b S1, 2026-11-24)
     "src/test/java/com/legend/integration/PureRelationTextParityTest.java",
-    "src/test/java/com/legend/integration/GraphKeyTextTest.java",
     "src/test/java/com/legend/integration/JoinedTextTest.java",
     # the edge golden net's missing cases, EDGE-1 to EDGE-3 on DuckDB and H2 under both edge styles (S0 of the
     # presentation program, 2026-11-18)

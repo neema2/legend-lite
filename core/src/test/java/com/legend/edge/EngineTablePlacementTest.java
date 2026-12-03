@@ -110,21 +110,10 @@ class EngineTablePlacementTest {
             return PureText.PURE_V1.objectReferenceConnection();
         }
 
-
         @Override
         public <F> F twoForm(Class<F> kind, F productForm) {
             return kind == com.legend.planner.Edition.class ? productForm
                     : PureText.PURE_V1.twoForm(kind, productForm);
-        }
-
-        @Override
-        public String graphKeyDate(String written) {
-            return PureText.PURE_V1.graphKeyDate(written);
-        }
-
-        @Override
-        public String graphKeyString(String value) {
-            return PureText.PURE_V1.graphKeyString(value);
         }
 
         @Override

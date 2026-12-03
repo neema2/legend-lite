@@ -376,13 +376,14 @@ class CodeShapeGuardrailTest {
             // serialize arm, consumed at the envelope build — same
             // per-resolution frame lifecycle
             "StoreResolver.checkedEnvelope",
-            // a graph fetch's key arguments in the plan's style (D1.2, 2026-11-15): set once by the planner that
-            // builds the resolver (BodyPlanner.resolver), read at the envelope build, carried to each emission it
-            // copies -- the same per-resolution frame lifecycle as serializeTypeCfg
-            "StoreResolver.graphKeyText", "GraphEmission.keyText",
+            // the keys a graph fetch's emission spells with arguments, each with its typed arguments (C06 of the
+            // one-edition program, 2026-12-03: until then the plan style's spelling, StoreResolver.graphKeyText and
+            // GraphEmission.keyText): set once at the envelope build, shared with each emission it copies, read when the
+            // root is built -- the same per-resolution frame lifecycle as serializeTypeCfg
+            "GraphEmission.keys",
             // 2026-12-02 (P2 of the one-edition proof): the planner's settling of a function whose answer depends on the
             // statement's database, set once by the planner that builds the resolver (BodyPlanner.resolver), as
-            // graphKeyText
+            // graphKeyText was until C06
             "StoreResolver.settled",
             "SyntheticHeads.count", "Lowerer.tdsCounter", "Lowerer.aliasCounter",
             "UserCallInliner.fresh", "Bindings.contravariantDepth",

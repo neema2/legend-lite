@@ -163,8 +163,7 @@ class EditionReadsLedgerTest {
             // the SQL-text arm installed in a run's options by the door definition, never asked of a style)
             Map.entry("edge.PureText -> database.PlanStyle.dialect", 2),
             Map.entry("edge.PureText -> database.PlanStyle.facet", 2),
-            Map.entry("edge.PureText -> database.PlanStyle.graphKeyDate", 2),
-            Map.entry("edge.PureText -> database.PlanStyle.graphKeyString", 2),
+            // (edge.PureText -> database.PlanStyle.graphKeyDate and graphKeyString, 2 each: the style's graph keys deleted 2026-12-03, the one-edition program's L7, census C06, the user's ruling of that day, plan of record item 35: the plan states each graph key's typed arguments and legend-engine's presenter spells the keys, edge.GraphKeys; a down move)
             Map.entry("edge.PureText -> database.PlanStyle.twoForm", 2),
             Map.entry("edge.PureText -> edge.EdgeDateTimeTexts.INSTANCE", 1),
             // (edge.PureText -> edge.EdgeLoweringForms.INSTANCE, 1: the class deleted (2026-12-03, the one-edition program's L7, census C12d, the user's "Connection - okay": the two-form kind lowering.LoweringForms deleted with its last form; an object reference's connection is the door's connection data, PlanStyle#objectReferenceConnection, L6's kind); a down move)
@@ -180,8 +179,7 @@ class EditionReadsLedgerTest {
             // okay": the routes lay out the tables and rows the generator's plan states, so LitePrinting is no carrier)
             // the planner
             Map.entry("planner.BodyPlanner -> database.PlanStyle.facet", 2),
-            Map.entry("planner.BodyPlanner -> database.PlanStyle.graphKeyDate", 1),
-            Map.entry("planner.BodyPlanner -> database.PlanStyle.graphKeyString", 1),
+            // (planner.BodyPlanner -> database.PlanStyle.graphKeyDate and graphKeyString, 1 each: the style's graph keys deleted 2026-12-03, the one-edition program's L7, census C06, the user's ruling of that day, plan of record item 35: the plan states each graph key's typed arguments and legend-engine's presenter spells the keys, edge.GraphKeys; a down move)
             Map.entry("planner.BodyPlanner -> planner.UpstreamPlans.ddlText", 2),
             // (planner.BodyPlanner -> platform.Feature.CORRECT_SQL_SUBSTRING_INDEXING, 1: the resolver hands the settle the flags whole (2026-12-03, the one-edition program's L4, census C16c and C25: the flags settled by the planner, OfTheDatabase; a down move))
             // the one place the program's flags are read refuses one nothing consumes, by name (2026-12-03, the one-edition

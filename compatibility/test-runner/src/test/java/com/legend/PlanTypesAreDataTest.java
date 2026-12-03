@@ -235,6 +235,8 @@ class PlanTypesAreDataTest {
                     // a routed query's print, the steps of the query the program wrote after its class's all(), as
                     // legend-engine writes a query (census C15 of the one-edition program, 2026-12-03)
                     "AggAwareActivities$Routed.steps",
+                    // a graph key's argument as the program wrote it (census C06 of the one-edition program, 2026-12-03)
+                    "ExecutionPlan$GraphKey$Argument.written",
                     "PureRelationText$RowPart$Literal.text",
                     "Appeal$InListSeed.values", "Appeal$TempTable.values", "ErrorRecord$Frame.values",
                     "ErrorRecord.position", "ErrorRecord.values", "ExecutionPlan$Constant.cells",
@@ -306,6 +308,8 @@ class PlanTypesAreDataTest {
                     "PrintedSides$Ties.keys", "PureRelationText$RowPart$Cell.column",
                     // a routed query's print: the class's name and its mapping's main set (census C15, 2026-12-03)
                     "AggAwareActivities$Routed.className", "AggAwareActivities$Routed.mainSet",
+                    // a graph's key in the product's spelling and the property it names (census C06, 2026-12-03)
+                    "ExecutionPlan$GraphKey.key", "ExecutionPlan$GraphKey.property",
                     "Appeal$Enums.enums", "Appeal$Enums.properties", "Appeal$Rows.classFqn",
                     "Appeal$Rows.mappingFqn", "Appeal$TempTable.name", "Appeal$Unlisted.simpleName", "Appeal.name",
                     "Assertion.listenerName", "EngineTextJudgment.name", "ExecutionPlan$Column.name",

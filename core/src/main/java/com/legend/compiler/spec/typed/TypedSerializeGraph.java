@@ -46,6 +46,10 @@ import java.util.List;
  *                  call (its root's presentation was the plan style's until
  *                  census C12c, 2026-12-03: lite's array on every
  *                  door, legend-engine's fold printed at the edge)
+ * @param argumentKeys the keys of this graph's JSON that carry arguments, each as the product spelled it and with
+ *                  the arguments it was spelled from (census C06 of the one-edition program, 2026-12-03, the user's
+ *                  ruling of that day, plan of record item 35): the root's alone, for its whole tree -- the planner
+ *                  states them in the plan, where legend-engine's door spells each key its own way; empty elsewhere
  */
 public record TypedSerializeGraph(TypedSpec source, String rowVar,
                                   List<TypedFuncCol> leaves, List<Child> nested,
@@ -61,8 +65,61 @@ public record TypedSerializeGraph(TypedSpec source, String rowVar,
                                   boolean removeNullKeys,
                                   boolean removeEmptySets,
                                   @com.legend.base.Nullable String objectRefPrefix,
-                                  boolean readThroughExecuteValues)
+                                  boolean readThroughExecuteValues,
+                                  List<ArgumentKey> argumentKeys)
         implements TypedSpec {
+
+    /**
+     * A key of a graph's JSON that carries arguments ({@code synonyms(2023-10-15T00:00:00.000000000Z)}), as the product
+     * spelled it ({@code key}: the property and each argument's product text of its type, register S312), with the
+     * property and the arguments it was spelled from: what the program wrote, or the date a milestoned child takes from
+     * its context. A fact of the resolution, carried to the plan (census C06, 2026-12-03).
+     */
+    public record ArgumentKey(String key, String property, List<Argument> arguments) {
+        public ArgumentKey {
+            java.util.Objects.requireNonNull(key, "key");
+            java.util.Objects.requireNonNull(property, "property");
+            arguments = List.copyOf(arguments);
+        }
+    }
+
+    /** One argument of a key: its kind, and its text as written ({@code canonicalText} for a date, no {@code %}; a
+     *  String's value; a variable's name). */
+    public record Argument(Kind kind, String written) {
+        public Argument {
+            java.util.Objects.requireNonNull(kind, "kind");
+            java.util.Objects.requireNonNull(written, "written");
+        }
+    }
+
+    /** An argument's kind: the literal kinds a key's argument may be, and a variable the program named. */
+    public enum Kind { BOOLEAN, INTEGER, STRING, DATE, VARIABLE }
+
+    /** Every component, no argument keys: a graph's node before its root states them. */
+    public TypedSerializeGraph(TypedSpec source, String rowVar,
+            List<TypedFuncCol> leaves, List<Child> nested, boolean arrayWrap,
+            boolean bareValue, @com.legend.base.Nullable String classFqn, ExprType info,
+            boolean inlineChild, List<SubTypePatch> subTypePatches,
+            List<TypedFuncCol> orderKeys,
+            @com.legend.base.Nullable String typeKeyName,
+            boolean fqTypePath,
+            @com.legend.base.Nullable List<CheckedConstraint> checkedConstraints,
+            boolean removeNullKeys, boolean removeEmptySets,
+            @com.legend.base.Nullable String objectRefPrefix, boolean readThroughExecuteValues) {
+        this(source, rowVar, leaves, nested, arrayWrap, bareValue, classFqn,
+                info, inlineChild, subTypePatches, orderKeys, typeKeyName,
+                fqTypePath, checkedConstraints, removeNullKeys,
+                removeEmptySets, objectRefPrefix, readThroughExecuteValues, List.of());
+    }
+
+    /** This graph stating {@code keys}, the argument keys of its whole tree (its root's, census C06); every other
+     *  component verbatim. */
+    public TypedSerializeGraph withArgumentKeys(List<ArgumentKey> keys) {
+        return new TypedSerializeGraph(source, rowVar, leaves, nested, arrayWrap,
+                bareValue, classFqn, info, inlineChild, subTypePatches, orderKeys,
+                typeKeyName, fqTypePath, checkedConstraints, removeNullKeys,
+                removeEmptySets, objectRefPrefix, readThroughExecuteValues, keys);
+    }
 
     /** The same graph over another row source (a resolver fusing two
      * terminals of one layout over the union of their sources). */
@@ -70,7 +127,7 @@ public record TypedSerializeGraph(TypedSpec source, String rowVar,
         return new TypedSerializeGraph(newSource, rowVar, leaves, nested, arrayWrap,
                 bareValue, classFqn, info, inlineChild, subTypePatches, orderKeys,
                 typeKeyName, fqTypePath, checkedConstraints, removeNullKeys,
-                removeEmptySets, objectRefPrefix, readThroughExecuteValues);
+                removeEmptySets, objectRefPrefix, readThroughExecuteValues, argumentKeys);
     }
 
     /** Engine-execute-cardinality compat: every construction but the
@@ -99,7 +156,7 @@ public record TypedSerializeGraph(TypedSpec source, String rowVar,
                 rowVar, leaves, nested, arrayWrap, bareValue, classFqn, info,
                 inlineChild, subTypePatches, orderKeys, typeKeyName, fqTypePath,
                 checkedConstraints, removeNullKeys, removeEmptySets,
-                objectRefPrefix, true);
+                objectRefPrefix, true, argumentKeys);
     }
 
     /** Config compat (no objectReference channel). */
@@ -140,7 +197,7 @@ public record TypedSerializeGraph(TypedSpec source, String rowVar,
                 leaves, nested, true, bareValue, classFqn, info,
                 inlineChild, subTypePatches, orderKeys, typeKeyName,
                 fqTypePath, checkedConstraints, removeNullKeys,
-                removeEmptySets, objectRefPrefix, readThroughExecuteValues);
+                removeEmptySets, objectRefPrefix, readThroughExecuteValues, argumentKeys);
     }
 
     /** Name prefix marking a PK DETERMINISM order key (ASC, best-effort at
@@ -178,6 +235,7 @@ public record TypedSerializeGraph(TypedSpec source, String rowVar,
         subTypePatches = subTypePatches == null ? List.of()
                 : List.copyOf(subTypePatches);
         orderKeys = orderKeys == null ? List.of() : List.copyOf(orderKeys);
+        argumentKeys = argumentKeys == null ? List.of() : List.copyOf(argumentKeys);
     }
 
     /** Type-key-free compat (includeType off — the common shape). */
@@ -316,10 +374,10 @@ public record TypedSerializeGraph(TypedSpec source, String rowVar,
         return new TypedSerializeGraph(kids.get(0), rowVar, ls, ns, arrayWrap,
                 bareValue, classFqn, info, inlineChild, sps, oks, typeKeyName,
                 fqTypePath, ccs, removeNullKeys, removeEmptySets,
-                objectRefPrefix, readThroughExecuteValues);
+                objectRefPrefix, readThroughExecuteValues, argumentKeys);
     }
     @Override
     public TypedSpec withInfo(ExprType info) {
-        return new TypedSerializeGraph(source, rowVar, leaves, nested, arrayWrap, bareValue, classFqn, info, inlineChild, subTypePatches, orderKeys, typeKeyName, fqTypePath, checkedConstraints, removeNullKeys, removeEmptySets, objectRefPrefix, readThroughExecuteValues);
+        return new TypedSerializeGraph(source, rowVar, leaves, nested, arrayWrap, bareValue, classFqn, info, inlineChild, subTypePatches, orderKeys, typeKeyName, fqTypePath, checkedConstraints, removeNullKeys, removeEmptySets, objectRefPrefix, readThroughExecuteValues, argumentKeys);
     }
 }

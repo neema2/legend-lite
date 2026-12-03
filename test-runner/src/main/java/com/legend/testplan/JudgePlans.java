@@ -273,7 +273,7 @@ public final class JudgePlans {
         BodyDriver.ExecEnv env = env0.withTarget(w.target());
         ExprType info = w.shapeInfo();
         return switch (w.shape()) {
-            case GRAPH -> new PlannedSide(new TestPlan.Side.Rows(objectsPlan(w, env)), Kind.GRAPH, w, null,
+            case GRAPH -> new PlannedSide(new TestPlan.Side.Rows(objectsPlan(w, env, root)), Kind.GRAPH, w, null,
                     root, null);
             case TABULAR -> tabularPlanned(w, env, assertBoundary, root);
             // a side that is a UNION ALL read in its branches' order, the order the database judge numbers it by
@@ -377,7 +377,8 @@ public final class JudgePlans {
     /** A graph fetch side's statement: its one cell, the objects' JSON array as the database built it (the side's
      *  graph root), read as a typed value of one text column -- the plan asks the database for no output text
      *  (docs/RESULT_BOUNDARY_PROGRAM_2026_10_26.md, the end state of 2026-10-27). */
-    private static ExecutionPlan.TdsResult objectsPlan(BodyDriver.WrappedSide w, BodyDriver.ExecEnv env) {
+    private static ExecutionPlan.TdsResult objectsPlan(BodyDriver.WrappedSide w, BodyDriver.ExecEnv env,
+            @com.legend.base.Nullable TypedSpec root) {
         SqlQuery plan = env.read(withFrames(w.plan(), env));
         List<OutputCol> outs = plan.outputs();
         if (outs.size() != 1) {
@@ -386,7 +387,9 @@ public final class JudgePlans {
         }
         return new ExecutionPlan.TdsResult(ExecutionPlan.TdsResult.Shape.VALUE,
                 List.of(new ExecutionPlan.Column(outs.get(0).name(), "String", new ExecutionPlan.Multiplicity(0, 1),
-                        com.legend.executionplan.ColumnFacts.slot(outs.get(0).type()), null, null)),
+                        com.legend.executionplan.ColumnFacts.slot(outs.get(0).type()), null, null, null,
+                        // the keys with arguments its objects' JSON holds (census C06, 2026-12-03)
+                        root == null ? List.of() : com.legend.plan.PlanColumns.graphKeys(root))),
                 PlanMaker.sql(plan, env.dialect(), env.target()));
     }
 

@@ -76,9 +76,8 @@ public final class BodyPlanner {
                 // written in the statements are the environment's by here, ProductStatements and EnginePlans)
                 .withDatabaseSettled(n -> com.legend.compiler.spec.edition.OfTheDatabase.settle(n, env::database,
                         featuresOf(env, List.of()), env.ctx()))
-                // a graph fetch's key arguments in the plan's style (D1.2, register S312)
-                .withGraphKeyText(new com.legend.resolver.GraphKeyText(env.style()::graphKeyDate,
-                        env.style()::graphKeyString))
+                // (a graph fetch's key arguments in the plan's style, D1.2: gone 2026-12-03, census C06 -- the product
+                // spells every key its own way and the plan states the keys with arguments, legend-engine's door its own)
                 .withLetBindings(env.queryLets()).withPlanRows(env.planRows())
                 .withHandleRegistrar(pn -> {
                     // an INLINE handle met by the resolver: build its rows

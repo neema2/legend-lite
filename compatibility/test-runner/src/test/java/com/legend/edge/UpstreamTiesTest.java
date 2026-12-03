@@ -650,20 +650,9 @@ class UpstreamTiesTest {
                 return base.objectReferenceConnection();
             }
 
-
             @Override
             public <F> F twoForm(Class<F> kind, F productForm) {
                 return kind == com.legend.planner.Edition.class ? productForm : base.twoForm(kind, productForm);
-            }
-
-            @Override
-            public String graphKeyDate(String written) {
-                return base.graphKeyDate(written);
-            }
-
-            @Override
-            public String graphKeyString(String value) {
-                return base.graphKeyString(value);
             }
 
             @Override

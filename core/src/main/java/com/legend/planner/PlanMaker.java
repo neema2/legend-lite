@@ -1000,7 +1000,9 @@ public final class PlanMaker {
                                 ColumnFacts.slot(outs.get(0).type()), null,
                                 ColumnFacts.precision(PureSpelling.typePath(root.type()),
                                         outs.get(0).type(), ExecutionPlan.TdsResult.Shape.OBJECTS),
-                                PlanColumns.decimal(root.type()))),
+                                PlanColumns.decimal(root.type()),
+                                // the keys with arguments its objects' JSON holds (census C06, 2026-12-03)
+                                PlanColumns.graphKeys(rootSpec))),
                         sql(lowered, dialect, target));
             }
             case TABULAR -> {

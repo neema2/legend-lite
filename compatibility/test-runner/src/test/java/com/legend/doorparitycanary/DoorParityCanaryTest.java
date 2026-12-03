@@ -102,21 +102,10 @@ class DoorParityCanaryTest {
             return PlanStyle.PRODUCT.objectReferenceConnection();
         }
 
-
         @Override
         public <F> F twoForm(Class<F> kind, F productForm) {
             return kind == Edition.class && engine ? kind.cast(new Engine()) : PlanStyle.PRODUCT.twoForm(kind,
                     productForm);
-        }
-
-        @Override
-        public String graphKeyDate(String written) {
-            return PlanStyle.PRODUCT.graphKeyDate(written);
-        }
-
-        @Override
-        public String graphKeyString(String value) {
-            return PlanStyle.PRODUCT.graphKeyString(value);
         }
 
         @Override

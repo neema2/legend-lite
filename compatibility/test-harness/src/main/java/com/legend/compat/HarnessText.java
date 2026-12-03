@@ -81,17 +81,6 @@ public final class HarnessText {
             return base.objectReferenceConnection();
         }
 
-
-        @Override
-        public String graphKeyDate(String written) {
-            return base.graphKeyDate(written);
-        }
-
-        @Override
-        public String graphKeyString(String value) {
-            return base.graphKeyString(value);
-        }
-
         /** Every declared kind the edge's. */
         @Override
         public <F> F facet(Class<F> kind) {

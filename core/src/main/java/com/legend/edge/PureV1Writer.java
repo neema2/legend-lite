@@ -383,8 +383,9 @@ public final class PureV1Writer implements ResultSink {
                 if (!(batch.get(r, 0) instanceof String text)) {
                     throw new IllegalStateException("a graph fetch's row holds no object's JSON text: " + batch.get(r, 0));
                 }
-                // its object references in legend-engine's alphabet (census C12d)
-                String object = Presenter.engineReferences(text);
+                // its object references in legend-engine's alphabet (census C12d), and its keys with arguments in
+                // legend-engine's spelling from the ones the plan states (census C06)
+                String object = GraphKeys.engine(Presenter.engineReferences(text), columns.get(0).graphKeys());
                 if (rows == 0) {
                     firstObject = object;
                 } else {

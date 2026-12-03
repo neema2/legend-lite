@@ -57,12 +57,14 @@ final class GraphEmission {
      * through a checked emitter, and its children through the same. */
     private final boolean checked;
 
-    /** The key arguments' text, the plan's style's (D1.2); none where the resolver was given none. */
-    private com.legend.resolver.@com.legend.base.Nullable GraphKeyText keyText;
+    /** The keys with arguments this emission spelled, shared by the emissions of one graph's tree: its root states
+     *  them ({@link TypedSerializeGraph#argumentKeys}; census C06 of the one-edition program, 2026-12-03: until then
+     *  the keys' argument text was the plan style's, handed in as {@code GraphKeyText}). */
+    private List<TypedSerializeGraph.ArgumentKey> keys = new ArrayList<>();
 
-    /** This emission with its keys' argument text ({@link GraphKeyText}, D1.2). */
-    GraphEmission withKeyText(com.legend.resolver.@com.legend.base.Nullable GraphKeyText text) {
-        this.keyText = text;
+    /** This emission recording its keys with arguments into {@code shared}, its tree's (census C06). */
+    GraphEmission withKeys(List<TypedSerializeGraph.ArgumentKey> shared) {
+        this.keys = shared;
         return this;
     }
 
@@ -237,7 +239,7 @@ final class GraphEmission {
             ExprType info, boolean checked) {
         GraphEmission em = checked == this.checked ? this
                 : new GraphEmission(ctx, sources, assocMaterial, temporal, dispatch, freshVar, checked)
-                        .withKeyText(keyText);
+                        .withKeys(keys);
         return em.buildGraphNode0(cs, pipeline, slotPrefixes, stripped, rowVar, tree,
                 context, arrayWrap, info, checked);
     }
@@ -578,7 +580,7 @@ final class GraphEmission {
                 checkedConstraints(cs, slotPrefixes, stripped, rowVar,
                         rowType, context, toRow),
                 node.removeNullKeys(), node.removeEmptySets(),
-                node.objectRefPrefix(), node.readThroughExecuteValues());
+                node.objectRefPrefix(), node.readThroughExecuteValues(), node.argumentKeys());
     }
 
     /** The CHECKED envelope's constraint set — the class hierarchy's
@@ -992,7 +994,7 @@ final class GraphEmission {
                                                 temporal.normalizeContextDates(
                                                         ma0.dates()),
                                                 ma0.sweep()))),
-                        dispatch, freshVar).withKeyText(keyText);
+                        dispatch, freshVar).withKeys(keys);
                 if (ctx.findAssociationOf(mSrc.fqn(), ma0.property())
                         .isPresent()) {
                     return em0.m2mAssocChild(cs, node, mSrc.fqn(),
@@ -1408,7 +1410,7 @@ final class GraphEmission {
                 node.property());
         GraphEmission em = childFrame == null ? this
                 : new GraphEmission(ctx, sources, assocMaterial, childFrame,
-                        dispatch, freshVar, checked).withKeyText(keyText);
+                        dispatch, freshVar, checked).withKeys(keys);
         Set<String> childStripped = new LinkedHashSet<>(
                 Pipelines.slotAliases(target.pipeline()));
         childStripped.removeAll(slotPrefixes.keySet());
@@ -1831,8 +1833,13 @@ final class GraphEmission {
                     : temporal.rootContextDate(
                             strat != MilestoningStrategy.PROCESSING);
             if (d instanceof com.legend.compiler.spec.typed.TypedCDate cd) {
-                // the context date in the plan's style (D1.2, register S312)
-                return node.property() + "(" + keyText().date().apply(cd.value().canonicalText()) + ")";
+                // the context date, the product's text of its type (register S312); the key recorded with the date it
+                // was spelled from, for legend-engine's door (census C06)
+                String written = cd.value().canonicalText();
+                String key = node.property() + "(" + dateText(written) + ")";
+                keys.add(new TypedSerializeGraph.ArgumentKey(key, node.property(), List.of(
+                        new TypedSerializeGraph.Argument(TypedSerializeGraph.Kind.DATE, written))));
+                return key;
             }
         }
         return keyOf(node);
@@ -2901,17 +2908,34 @@ final class GraphEmission {
      * call spelling — {@code fullName(false)}, {@code name()}. Literal
      * args render in pure form; non-literal args require an alias
      * (loud). */
-    /** The key arguments' text this emission was given; refused by name where it was given none (D1.2). */
-    private GraphKeyText keyText() {
-        if (keyText == null) {
-            throw new IllegalStateException("resolver bug: a graph fetch's key with a literal argument, planned by a"
-                    + " resolver its planner gave no key text (BodyPlanner.resolver hands the plan style's)");
+    /** A literal date's written text ({@code 2023-10-15}, {@code 2023-10-15T10}, {@code 2023-10-15T10:30:00.5}) as the
+     *  product's text of its type: a date with no time as written; a DateTime ISO 8601 in UTC with nine fraction digits
+     *  and {@code Z}, its missing parts zero (the literal is already in UTC; a tenth digit is refused). A constant
+     *  spelled at planning, as its written text was (register S312, amended 2026-11-22; the plan style's product form
+     *  until census C06, 2026-12-03). */
+    static String dateText(String written) {
+        int t = written.indexOf('T');
+        if (t < 0) {
+            return written;
         }
-        return keyText;
+        String[] hms = written.substring(t + 1).split(":", -1);
+        String seconds = hms.length > 2 ? hms[2] : "00";
+        int dot = seconds.indexOf('.');
+        String whole = dot < 0 ? seconds : seconds.substring(0, dot);
+        String written9 = dot < 0 ? "" : seconds.substring(dot + 1);
+        if (written9.length() > 9 && !written9.substring(9).matches("0*")) {
+            // a digit past the ninth is never cut (the audit of 2026-11-22): refused, as the literal's lowering refuses it
+            throw new com.legend.error.NotImplementedException("a date-time's text holds nine fraction digits: "
+                    + written + " has a nonzero digit past the ninth");
+        }
+        String fraction = (written9 + "000000000").substring(0, 9);
+        return written.substring(0, t) + "T" + hms[0] + ":" + (hms.length > 1 ? hms[1] : "00") + ":" + whole + "."
+                + fraction + "Z";
     }
 
     private String callKey(TypedGraphTree node) {
         StringBuilder k = new StringBuilder(node.property()).append('(');
+        List<TypedSerializeGraph.Argument> arguments = new ArrayList<>();
         for (int i = 0; i < node.args().size(); i++) {
             if (i > 0) {
                 k.append(", ");
@@ -2919,21 +2943,30 @@ final class GraphEmission {
             TypedSpec a = node.args().get(i);
             if (a instanceof com.legend.compiler.spec.typed.TypedCBoolean b) {
                 k.append(b.value());
+                arguments.add(new TypedSerializeGraph.Argument(TypedSerializeGraph.Kind.BOOLEAN,
+                        String.valueOf(b.value())));
             } else if (a instanceof
                     com.legend.compiler.spec.typed.TypedCInteger ci) {
                 k.append(ci.value());
+                arguments.add(new TypedSerializeGraph.Argument(TypedSerializeGraph.Kind.INTEGER,
+                        String.valueOf(ci.value())));
             } else if (a instanceof
                     com.legend.compiler.spec.typed.TypedCString cstr) {
-                k.append(keyText().string().apply(cstr.value()));
+                // the String itself, the product's text of its type (register S312); legend-engine's door quotes it
+                k.append(cstr.value());
+                arguments.add(new TypedSerializeGraph.Argument(TypedSerializeGraph.Kind.STRING, cstr.value()));
             } else if (a instanceof
                     com.legend.compiler.spec.typed.TypedCDate cd) {
-                // the date in the plan's style (D1.2, register S312): the product's text, legend-engine's at the edge
-                k.append(keyText().date().apply(cd.value().canonicalText()));
+                // the date, the product's text of its type (register S312); legend-engine's door spells its own
+                String written = cd.value().canonicalText();
+                k.append(dateText(written));
+                arguments.add(new TypedSerializeGraph.Argument(TypedSerializeGraph.Kind.DATE, written));
             } else if (a instanceof
                     com.legend.compiler.spec.typed.TypedVariable v) {
                 // a VARIABLE arg keeps its source spelling — the engine
                 // key is "classification($bd)" verbatim
                 k.append('$').append(v.name());
+                arguments.add(new TypedSerializeGraph.Argument(TypedSerializeGraph.Kind.VARIABLE, v.name()));
             } else {
                 throw new NotImplementedException("parameterized qualifier"
                         + " tree leaf '" + node.property() + "' with a"
@@ -2941,7 +2974,10 @@ final class GraphEmission {
                         + " rendered-key form only covers literals");
             }
         }
-        return k.append(')').toString();
+        String key = k.append(')').toString();
+        // the key recorded with the arguments it was spelled from, for legend-engine's door (census C06)
+        keys.add(new TypedSerializeGraph.ArgumentKey(key, node.property(), arguments));
+        return key;
     }
 
     /**
@@ -3186,7 +3222,7 @@ final class GraphEmission {
                         .toList(),
                 g.orderKeys(), c.typeKey(), c.fq(),
                 g.checkedConstraints(), c.removeNull(), c.removeEmpty(),
-                objectRefPrefix, g.readThroughExecuteValues());
+                objectRefPrefix, g.readThroughExecuteValues(), g.argumentKeys());
     }
 
     /** The ASOR objectReference STATIC prefix (engine store-object-

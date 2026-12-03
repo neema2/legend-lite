@@ -178,8 +178,12 @@ public final class PlanJson {
      *  (VALUE_NOT_HELD, FRACTION_NOT_KEPT and the old CSV_TOO_WIDE went); a v59 plan is refused by its version.
      *  61 since 2026-11-25 (stage B's B2b S7a, the user's ruling "go with A"; the slice's review): a raise record carries
      *  no {@code asData} (a checked graph's unevaluable-constraint defect is a string literal) and the raise kind
-     *  CONSTRAINT_UNEVALUABLE went; a v60 plan, which may carry either, is refused by its version. */
-    public static final int VERSION = 61;
+     *  CONSTRAINT_UNEVALUABLE went; a v60 plan, which may carry either, is refused by its version.
+     *  62 since 2026-12-03 (census C06 of the one-edition program, the user's ruling of that day, plan of record item
+     *  35): a column may carry {@code graphKeys}, the keys with arguments of the graph JSON its cells hold (each its
+     *  {@code key}, {@code property} and {@code arguments}, an argument its {@code kind} and {@code written} text),
+     *  omitted when none; a v61 plan is refused by its version. */
+    public static final int VERSION = 62;
 
     private PlanJson() {
     }
@@ -730,9 +734,49 @@ public final class PlanJson {
             }
             // omitted when null (2026-11-18, ruling (A): lean SQL's G3; the reader reads it absent as null)
             if (digits != null) co.put("decimal", digits);
+            // omitted when none (v62, census C06): the keys with arguments of the graph JSON the cells hold
+            if (!c.graphKeys().isEmpty()) co.put("graphKeys", graphKeys(c.graphKeys()));
             cols.add(co);
         }
         return cols;
+    }
+
+    private static List<Object> graphKeys(List<ExecutionPlan.GraphKey> keys) {
+        List<Object> out = new ArrayList<>(keys.size());
+        for (ExecutionPlan.GraphKey k : keys) {
+            Map<String, Object> ko = new LinkedHashMap<>();
+            ko.put("key", k.key());
+            ko.put("property", k.property());
+            List<Object> args = new ArrayList<>(k.arguments().size());
+            for (ExecutionPlan.GraphKey.Argument a : k.arguments()) {
+                Map<String, Object> ao = new LinkedHashMap<>();
+                ao.put("kind", a.kind().name());
+                ao.put("written", a.written());
+                args.add(ao);
+            }
+            ko.put("arguments", args);
+            out.add(ko);
+        }
+        return out;
+    }
+
+    /** {@link #graphKeys}'s inverse; absent reads as none. */
+    private static List<ExecutionPlan.GraphKey> readGraphKeys(Json.@com.legend.base.Nullable Arr keys) {
+        if (keys == null) {
+            return List.of();
+        }
+        List<ExecutionPlan.GraphKey> out = new ArrayList<>(keys.items().size());
+        for (Json.Node n : keys.items()) {
+            Json.Obj ko = (Json.Obj) n;
+            List<ExecutionPlan.GraphKey.Argument> args = new ArrayList<>();
+            for (Json.Node a : ko.getArr("arguments").items()) {
+                Json.Obj ao = (Json.Obj) a;
+                args.add(new ExecutionPlan.GraphKey.Argument(ExecutionPlan.GraphKey.Kind.valueOf(ao.getString("kind")),
+                        ao.getString("written")));
+            }
+            out.add(new ExecutionPlan.GraphKey(ko.getString("key"), ko.getString("property"), args));
+        }
+        return out;
     }
 
     private static Map<String, Object> sql(Sql s) {
@@ -1314,7 +1358,7 @@ public final class PlanJson {
                     readMultiplicity(c.getObj("multiplicity")), c.getStringOr("slot", null),
                     readStore(c.getObjOr("store", null)),
                     precision == null ? null : ExecutionPlan.Precision.valueOf(precision),
-                    readDecimal(c.getObjOr("decimal", null))));
+                    readDecimal(c.getObjOr("decimal", null)), readGraphKeys(c.getArrOr("graphKeys", null))));
         }
         return cols;
     }

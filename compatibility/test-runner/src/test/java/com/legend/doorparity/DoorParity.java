@@ -41,7 +41,7 @@ import java.util.TreeSet;
  * compared with that.
  *
  * <p>A DOOR'S PLAN DIFFERS FROM THE PRODUCT'S BY ITS STYLE ALONE. The body is planned again with parts of the door's
- * style answering as the product's style answers -- its dialect, its graph keys' spelling, its judging of upstream's SQL
+ * style answering as the product's style answers -- its dialect, its judging of upstream's SQL
  * text, its trace cell and each two-form it is asked for ({@code form:<kind>}); with every part the product's, the plan
  * must be the product's. The door's edition is the body's, held fixed with it: since the one-edition program's L5
  * (2026-12-03) the planner reads of it only which edition the code was typed in, so no planning differs by it. (Until
@@ -227,7 +227,7 @@ public final class DoorParity {
                             + cut(observedPlan.json(), doorPlan.json()));
         }
         // the door's own parts: every part of its style the plan reads
-        List<String> own = new ArrayList<>(List.of(DIALECT, CONNECTION, GRAPH_KEYS, ENGINE_TEXT));
+        List<String> own = new ArrayList<>(List.of(DIALECT, CONNECTION, ENGINE_TEXT));
         own.addAll(observed.forms);
         Set<String> all = new java.util.LinkedHashSet<>(own);
         Planned allProduct = plannedOrRefused(door, runtime, doorOptions, style, all);
@@ -250,14 +250,15 @@ public final class DoorParity {
                         + (against.isEmpty() ? "" : (fewer ? "" : "; ") + against));
     }
 
-    /** The parts of a door's style: its dialect, its graph keys' spelling, its judging of upstream's SQL text, its trace
+    /** The parts of a door's style: its dialect, its judging of upstream's SQL text, its trace
      *  cell, and each two-form it is asked for ({@code form:<kind>}). (ROWS, its table's rows alone: gone 2026-12-02
      *  with the table, the one-edition program's L4; EDITION, its edition: gone 2026-12-03, L5.) */
     static final String DIALECT = "dialect";
     /** The connection its object references name, the door's connection data beside its dialect (census C12d,
      *  2026-12-03: until then the two-form part {@code form:LoweringForms}). */
     static final String CONNECTION = "connection";
-    static final String GRAPH_KEYS = "graphKeys";
+    // (GRAPH_KEYS, its graph keys' spelling: gone 2026-12-03, C06 of the one-edition program -- the plan states each
+    // key's arguments and legend-engine's presenter spells them, nothing of the style)
     static final String ENGINE_TEXT = "engineText";
     // (the style's trace cell part: gone 2026-12-03, C05 of the one-edition program -- an activity's comment in
     // legend-engine's words is its edition's, written by the type-checker)
@@ -265,7 +266,7 @@ public final class DoorParity {
     /** Every part the product's: the product's style but the door's facets and its comparison setting. A two-form is
      *  named by {@link Observed} as it is asked; {@link #ANY_FORM} stands for all of them. */
     static final String ANY_FORM = "form:*";
-    static final Set<String> ALL = Set.of(DIALECT, CONNECTION, GRAPH_KEYS, ENGINE_TEXT, ANY_FORM);
+    static final Set<String> ALL = Set.of(DIALECT, CONNECTION, ENGINE_TEXT, ANY_FORM);
 
     /** {@code options} with the door's style observed, each part in {@code product} given the product's answer: the
      *  style's parts by the observer, and the SQL-text arm ({@link #ENGINE_TEXT}) left out of the options, as the
@@ -361,7 +362,6 @@ public final class DoorParity {
                     : base.objectReferenceConnection();
         }
 
-
         @Override
         public <F> F twoForm(Class<F> kind, F productForm) {
             if (kind == Edition.class) {
@@ -372,17 +372,6 @@ public final class DoorParity {
             String part = "form:" + kind.getSimpleName();
             forms.add(part);
             return product.contains(part) || product.contains(ANY_FORM) ? productForm : base.twoForm(kind, productForm);
-        }
-
-        @Override
-        public String graphKeyDate(String written) {
-            return product.contains(GRAPH_KEYS) ? PlanStyle.PRODUCT.graphKeyDate(written) : base.graphKeyDate(written);
-        }
-
-        @Override
-        public String graphKeyString(String value) {
-            return product.contains(GRAPH_KEYS) ? PlanStyle.PRODUCT.graphKeyString(value)
-                    : base.graphKeyString(value);
         }
 
         @Override

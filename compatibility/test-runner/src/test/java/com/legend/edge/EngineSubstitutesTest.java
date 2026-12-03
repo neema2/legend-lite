@@ -120,23 +120,12 @@ class EngineSubstitutesTest {
             return com.legend.database.PlanStyle.PRODUCT.objectReferenceConnection();
         }
 
-
         @Override
         public <F> F twoForm(Class<F> kind, F productForm) {
             // legend-engine's door's edition, read through pure/v1's public style (step 9's S11, 2026-11-30: the edge's
             // package-private EngineTable.DOOR until then, which this test, compatibility's, reached by its package)
             return kind == com.legend.planner.Edition.class ? com.legend.edge.PureText.PURE_V1.twoForm(kind, productForm)
                     : productForm;
-        }
-
-        @Override
-        public String graphKeyDate(String written) {
-            return com.legend.database.PlanStyle.PRODUCT.graphKeyDate(written);
-        }
-
-        @Override
-        public String graphKeyString(String value) {
-            return com.legend.database.PlanStyle.PRODUCT.graphKeyString(value);
         }
 
         @Override

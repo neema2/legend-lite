@@ -172,20 +172,8 @@ public final class PureText {
             throw new com.legend.error.NotImplementedException("the two-form kind " + kind.getName()
                     + " is none of the declared kinds (com.legend.edge.PlanStyleFacets.TWO_FORMS)");
         }
-
-
-
-        /** legend-engine's key argument: the date's written text, {@code +0000} after a time (D1.2). */
-        @Override
-        public String graphKeyDate(String written) {
-            return written + (written.indexOf('T') >= 0 ? "+0000" : "");
-        }
-
-        /** legend-engine's key argument: the String quoted (D1.2). */
-        @Override
-        public String graphKeyString(String value) {
-            return "'" + value + "'";
-        }
+        // (graphKeyDate and graphKeyString, legend-engine's key arguments (D1.2): gone 2026-12-03, census C06 -- the
+        // door spells a graph's keys from the arguments the plan states, edge.GraphKeys)
 
 
     };
@@ -208,17 +196,6 @@ public final class PureText {
         @Override
         public String objectReferenceConnection() {
             return UPSTREAM.objectReferenceConnection();
-        }
-
-
-        @Override
-        public String graphKeyDate(String written) {
-            return UPSTREAM.graphKeyDate(written);
-        }
-
-        @Override
-        public String graphKeyString(String value) {
-            return UPSTREAM.graphKeyString(value);
         }
 
         @Override
@@ -288,17 +265,6 @@ public final class PureText {
             @Override
             public String objectReferenceConnection() {
                 return base.objectReferenceConnection();
-            }
-
-
-            @Override
-            public String graphKeyDate(String written) {
-                return base.graphKeyDate(written);
-            }
-
-            @Override
-            public String graphKeyString(String value) {
-                return base.graphKeyString(value);
             }
 
             @Override
