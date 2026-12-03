@@ -2711,14 +2711,13 @@ class SystemArchitectureTest {
             "com.legend.testplan.NoEngineTestText");
 
     static final java.util.List<Class<?>> FACET_KINDS = java.util.List.of(com.legend.planner.AfterInlining.class,
-            com.legend.testplan.UpstreamPlans.class, com.legend.testplan.EngineTestText.class);
+            com.legend.testplan.EngineTestText.class);
 
     /** The test-planning facets' planted host implementers, one per kind of {@link #FACET_KINDS} (the relation
      *  text's gone 2026-11-25 with its facet, stage B's B2b S5c; the result envelope's 2026-11-30 with its facet, part
      *  B's B8a; shrinks). */
     static final java.util.Map<Class<?>, Class<?>> FACET_PLANTS = java.util.Map.of(
             com.legend.planner.AfterInlining.class, planner.PlantedHostDoors.Step.class,
-            com.legend.testplan.UpstreamPlans.class, planner.PlantedHostDoors.Facet.class,
             com.legend.testplan.EngineTestText.class, planner.PlantedHostDoors.TestText.class);
             // (lowering.PureOnlyTexts: gone 2026-12-02 with its facet, L4 of the one-edition program, census C08; a
             // shrink)

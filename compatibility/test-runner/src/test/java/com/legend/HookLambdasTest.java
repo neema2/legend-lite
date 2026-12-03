@@ -534,10 +534,6 @@ class HookLambdasTest {
      *  the facet, census C07a and C07b of the one-edition program.) */
     @SuppressWarnings("unused")
     static final class PlantedFacetReach {
-        static com.legend.testplan.UpstreamPlans plans() {
-            return null;
-        }
-
         static com.legend.planner.AfterInlining step() {
             return null;
         }

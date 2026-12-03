@@ -87,7 +87,6 @@ class HookRulingTest {
             // those functions where none is installed is refused by name (StepAfterInlining.refusal, EdgeSpellingHookTest;
             // onlyTheHarnessesDoorInstallsThePlanTexts below) -- so no product call is listed
             Map.entry(com.legend.planner.AfterInlining.class, List.of()),
-            Map.entry(com.legend.testplan.UpstreamPlans.class, List.of()),
             // (census B5, 2026-11-17 (Phase 6), lowering.ResultEnvelopes, legend-engine's result envelope composed at
             // lowering: gone 2026-11-30 with the facet, part B's B8a -- printed at the edge where a test reads it; a shrink)
             // (census B8 (i), 2026-11-17, lowering.PureOnlyTexts, the texts only legend-pure writes composed at
@@ -138,15 +137,15 @@ class HookRulingTest {
      *  absent hook chosen by the door's flag. No door is named here: each is held to its own parts. */
     @Test
     void onlyTheHarnessesDoorInstallsThePlanTexts() {
-        assertSame(com.legend.testplan.NoUpstreamPlans.NONE,
-                com.legend.testdoor.ExecuteOptions.NONE.planning().upstreamPlans());
+        assertSame(com.legend.planner.StepAfterInlining.REFUSING,
+                com.legend.testdoor.ExecuteOptions.NONE.planning().afterInlining());
         for (com.legend.compat.Harness harness : com.legend.compat.Harness.values()) {
             for (com.legend.compat.HarnessDoor door : harness.doors()) {
-                com.legend.testplan.UpstreamPlans plans = door.dressed(com.legend.testdoor.ExecuteOptions.NONE, harness)
-                        .planning().upstreamPlans();
+                com.legend.planner.AfterInlining plans = door.dressed(com.legend.testdoor.ExecuteOptions.NONE, harness)
+                        .planning().afterInlining();
                 assertSame(door.edge().plans(), plans, harness + " at " + door.value() + "'s door");
-                assertTrue(plans == com.legend.testplan.NoUpstreamPlans.NONE
-                                || plans == com.legend.compat.EnginePlanTexts.INSTANCE,
+                assertTrue(plans == com.legend.planner.StepAfterInlining.REFUSING
+                                || plans == com.legend.edge.EnginePlans.AFTER_INLINING,
                         harness + " at " + door.value() + "'s door: plan texts neither the product's nor the harness's");
             }
         }

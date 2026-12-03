@@ -508,7 +508,7 @@ class GeneratedTestDataProgramTest {
                 // the edge's style: the generator's body binds legend-engine's plan handle (as run's, 2026-11-16),
                 // which the harness's step after inlining answers (C07, 2026-12-03)
                 ExecuteOptions.NONE.withJudgeMode(judge).withStyle(com.legend.edge.PureText.UPSTREAM)
-                        .withUpstreamPlans(com.legend.compat.EnginePlanTexts.INSTANCE));
+                        .withAfterInlining(com.legend.edge.EnginePlans.AFTER_INLINING));
         org.junit.jupiter.api.Assertions.assertNull(com.legend.testexecutionplan.TestPlanJson.roundTripDifference(plan),
                 backend.name() + " " + judge);
     }
@@ -564,8 +564,8 @@ class GeneratedTestDataProgramTest {
                             : com.legend.compat.AppealRun.with(null), ExecuteOptions.NONE.withJudgeMode(judge).withStyle(style)
                             // the plan handle's answer is the harness's step after inlining (C07, 2026-12-03), installed
                             // with the edge's style as the harness's door installs it
-                            .withUpstreamPlans(style == com.legend.database.PlanStyle.PRODUCT
-                                    ? com.legend.testplan.NoUpstreamPlans.NONE : com.legend.compat.EnginePlanTexts.INSTANCE));
+                            .withAfterInlining(style == com.legend.database.PlanStyle.PRODUCT
+                                    ? com.legend.planner.StepAfterInlining.REFUSING : com.legend.edge.EnginePlans.AFTER_INLINING));
         } catch (com.legend.error.NotImplementedException e) {
             verdicts.add("NotImplementedException: " + e.getMessage());
         } catch (AssertionError | RuntimeException e) {
