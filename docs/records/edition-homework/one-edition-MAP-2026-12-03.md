@@ -200,7 +200,9 @@ result. The routing activity's deletion is six files.
 - **Corpus on Postgres:** the full run runs out of memory on both commits (the nine `debugPrint` tests); a subset of
   2,380 tests (every test with an assert verdict on DuckDB but those nine) gives 484 pass, 1,889 fail, 7 skipped on both,
   with no verdict or message moved.
-- **PCT** (channels A and B on DuckDB and H2): green on the two earlier spike commits; asked again of `d4b95f1b0`.
+- **PCT** (channels A and B on DuckDB and H2): green on `d4b95f1b0`, 39 of 39 targets, as on the two earlier spike
+  commits; every measured roster equals its committed pin, so no PCT test moved. This does not answer the audit's first
+  finding: no PCT test on these lanes calls a plan-text function after a user function has been inlined into it.
 - The earlier spike commits moved 55, then 27 and 28, corpus tests to failing; `d4b95f1b0`'s fixes removed all of them.
 
 ### The independent audit (2026-12-03, of this map and both spikes; read only)
@@ -262,7 +264,10 @@ others are the audit's, each checked when its piece is built:
 1. **The ruled items (2026-12-03):**
    - one way to record what the code wrote (`WrittenAs` deleted);
    - `is` for objects, refused for primitives;
-   - the model-to-model placement fix, test first.
+   - the model-to-model placement fix, test first. Found while building it and left for now: under a chained
+     connection, the transforms substituted into a filter legend-engine pushes into its source query are still placed
+     outside the store, where legend-engine writes them into its SQL. A smaller case of the same rule; what it
+     moves is not measured yet.
 2. **The spiked moves,** each deleting its census row, then `PlanStyle` itself (L9).
 3. **The matrix test** (L10): every edition row in every edition, and a lite project that depends on a legend-engine
    project.
