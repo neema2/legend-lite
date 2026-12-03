@@ -83,15 +83,79 @@ level and only when static. The table below was the grep estimate of the same da
 | `testplan.UpstreamPlans` | seed setup-SQL text, plan texts | 4 | folded into the step above, or the door's input |
 | `planner.Edition` (`LiteEdition`, the edge's two) | one interim check (C16a) | ~2 | deleted |
 
-The order of work (each step reports the guard's numbers first, before and after, and gets an independent audit):
+The order of work as first written (each step reports the guard's numbers first, before and after, and gets an
+independent audit). **Superseded the same day by "As amended" below**; kept for what it said:
 1. `OneSeamLedgerTest` built and its bite tests, pinned at the measured numbers (2026-12-03, batch A's commit).
 2. Batch A landed under it (the user's "we can do A"): the test generator's route on the product's one statement;
-   the absent hooks and the harness tables' flags replaced; C13 as data; F9, F11. No call site added.
+   the absent hooks and the harness tables' flags replaced; C13 as data; F9, F11. ~~No call site added.~~ (Retracted:
+   nothing had measured the base. Measured since, below.)
 3. `PlanStyle` and the planner's `Edition` deleted (C01, C16a).
 4. `AfterInlining` and `UpstreamPlans` to one call.
 5. The harness's assert machinery (`EngineTestText`, `Edge`, `EdgeRun`) collapsed to the door's input and one
    post-run call: designed first, brought to the user before it is coded.
 6. The second audit's parallel paths (F2, F4-F8), each a decision brought to the user (`handoff-2026-12-03/`).
+
+### As amended, 2026-12-03 (late): the goal corrected, batch A not landed, the work done by spikes
+
+**The base measured.** `OneSeamLedgerTest` run on the base (`0784e1c79`) and on batch A: hooks 31 -> 33, call sites
+315 -> 297, "what am I" methods 22 -> 21. The plan-text decision went from 15 call sites to 14; the other 17 that left
+were the same facet asks counted a second time under `PlanStyle`. An independent audit of batch A reached the same
+verdict from the code: it moves the decision and does not consolidate it
+(`handoff-2026-12-03/audit-batch-a-2026-12-03.md`).
+
+**The goal corrected** (the user: "is the goal even correct? if no, what should it be?", then "yes to both";
+`AGENTS.md`, the one-seam goal's amendment). Five places, not four: the type-checker (the edition), the door's input,
+the door's presenter, the planner's one step after inlining, the harness's door table. And the finish line is ZERO
+CALLS FROM OUTSIDE A HOOK'S PLACE, with the flags, not "4 and 4", which the design the spikes proved cannot reach (the
+result writer is the product's own streaming protocol; the type-checker asks the edition ten questions).
+
+**What is proven and what is not.** The five places are backed by spikes for the core: the type-checker by P1 to P9
+(section 3), the door's input and presenter by step 8 and L7, the step after inlining by the map's spike 1 and its
+audit, the H2 setup translation outside the core by spike 2 (`one-edition-MAP-2026-12-03.md`, section 5, recovered
+onto this branch the same day). NOT proven: that the test run's machinery fits them -- 84 call sites over 13 hook
+types (the SQL-text assert arm, its collector, the referee's recorder, the run hook and its hearing, the side reader,
+the assert listener, the plan's extension and its codec, the failure kind, the print note, the assert rewrite, the
+test audience). The map called them "already home"; the one-seam goal overruled that; nothing was spiked after.
+
+**Where the 297 call sites sit** (the guard's own list, batch A):
+
+| Group | Hook types | Call sites | Place | State |
+|---|---|---|---|---|
+| The SQL writers (`SqlDialect`, `AnsiSqlRenderer`): hooks only because the harness subclasses two of them to translate H2 setup SQL. The translation is called from two places (`setup.CsvSeed`, `testplan.EffectPlanner`) | 2 | 120 | after inlining | ruled ("11 okay"); spike 2 measured |
+| `PlanStyle`, the planner's `Edition` | 2 | 18 | deleted: connection data, the type-checker | ruled |
+| The plan texts (`AfterInlining`, `testplan.UpstreamPlans`, `NativeDispatch.Routine`) | 3 | 14 | after inlining | ruled; built as 14 calls over five planner roads |
+| The edition rows, the comparison rule | 2 | 36 | the type-checker | all 36 inside the type-checker; not one reader |
+| The result writers, an error's words, the server's mounts, the test-data route | 11 | 25 | door or presenter | not classified one by one yet |
+| The test run | 13 | 84 | not designed | open |
+
+**Batch A is not landed** (the user: "is landing A even the right thing to do? or should we take over and do everything
+properly"). It is the working base on its scratch branch with the audit's truth fixes. Nothing goes to the step branch
+until a piece is in its final form: proven by a spike, measured on the corpus, independently audited.
+
+**The spikes, each with a pass or fail measured by the real suites** (the user: "the thing that has been working is real
+spikes for each thing we are unsure about instead of trying to guess and then doing the work expertly after spike
+proves"). Run in parallel, grouped by what depends on what (the user: "do we want to do the spikes all in parallel in
+opus high/xhigh sessions?"); a spike is throwaway code whose product is its answer:
+1. **The scoreboard.** The guard reports each hook type's place and the calls into it from outside that place, and
+   covers what the audit found it cannot see (function-typed parts, install points, concrete superclasses). No product
+   code. The working session's.
+2. **The H2 setup SQL translated at the step after inlining**, `SqlDialect.raw` and the harness's two SQL writers
+   deleted; spike 2 redone on today's base with the source its audit found it missed (the runtime handed to
+   `execute(...)`). Pass: corpus verdicts and messages identical on DuckDB and H2.
+3. **`PlanStyle` and the planner's `Edition` deleted** (after 2: the style is how the harness's writers get in).
+4. **The step after inlining as ONE call** that writes nothing into the planner's state.
+5. **A printed side and a caught error's words through one presenter call** at the point the print rule names.
+6. **One SQL-text assert shape judged at the verdict:** our rows read at the assert as a side (the plan already has a
+   side read only on failure, an assert's message), the referee called once there; no hold, no decision after the run.
+   The hold-then-decide dance is history: the rows were once planned during the run, so the appeal moved after it;
+   since 2026-11-06 they are planned with the assert. Open: on the H2 lane the referee replays on the body's own
+   session, a statement outside the plan in the middle of the run.
+7. **The referee's ledger** (after 6: its shape depends on whether judging is in the run).
+8. **The edition's comparison rule as data** (ten calls, two flags).
+
+Then each piece that passed is built in order, with an independent audit, and every moved answer posted to the user
+before it lands. The second audit's parallel paths (F2, F4 to F8) and the decisions of `handoff-2026-12-03/START_HERE.md`
+section 7 stay as listed there.
 
 ## 1. The finish line, in numbers
 

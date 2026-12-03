@@ -5,6 +5,32 @@ page names is on GitHub; nothing depends on the container it was written in. Wri
 "if we run out of token credits here that I can move to another account and pick up the final work from there ...
 collect any local context, research, homework, work and write up that is only available here").
 
+## State as of 2026-12-03 (late): read this before the sections below
+
+A session in another account picked this handoff up the same day. What changed, in the order it matters:
+
+1. **Read more than this page names.** Sections 1 to 8 send a fresh session to three documents. That was not enough:
+   the design of record and its proof are `../one-edition-holistic-design-2026-12-02.md` (what we want, each kind of
+   difference and its one home, how a request flows) and `../one-edition-proof-2026-12-02.md` (spikes P1 to P9), and
+   the spikes of the map are in `../one-edition-MAP-2026-12-03.md`, section 5. That section lived only on
+   `claude/one-edition-spikes-z7trsb` until it was recovered onto this branch; a session without it designs from a
+   one-line sketch and repeats a spike that already failed.
+2. **The goal is corrected** (`AGENTS.md`, the one-seam goal's amendment; the user's "yes to both"). Five places: the
+   type-checker, the door's input, the door's presenter, the planner's one step after inlining, the harness's door
+   table. The finish line is zero calls from outside a hook's place, with the flags, not "4 and 4".
+3. **Batch A is NOT landed.** Section 4's "order to land it" (the audit, then a squash into commits (a) to (h)) is
+   withdrawn. The audit ran (`audit-batch-a-2026-12-03.md`); the guard was run on the base (hooks 31 -> 33, call sites
+   315 -> 297: a move, not consolidation); the squash was dropped as work that moves nothing. Batch A is the working
+   base on `claude/c07-wip-z7trsb` with the audit's truth fixes. Nothing goes to `claude/one-edition-l4-z7trsb` until a
+   piece is in its final form: proven by a spike, measured on the corpus, independently audited.
+4. **The work is done by spikes** (`../one-edition-PLAN-2026-12-02.md`, section 0a, "As amended"): eight, each with a
+   pass or fail, run in parallel sessions grouped by dependency; then what passed is built in order. Section 5 below
+   ("what is left after batch A") is replaced by that list. Its step 3's one line ("the harness door rewrites such an
+   assert before planning") was never designed or spiked; do not build from it.
+5. **Section 7's decisions** still wait on the user, with two corrections: "S464" names no register row on any branch
+   (the rows go S463, S465); and the pure/v1 refusal sentence is no longer a moved answer (restored to the wording
+   ruled on 2026-11-26).
+
 ## 0. Before anything: access, branches, environment
 
 - **GitHub.** The session's account must reach `neema2/legend-lite` (claude.ai's GitHub connector, with the Claude

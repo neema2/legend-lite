@@ -211,6 +211,7 @@
 > | The door's input | admit: program -> program, or a refusal | the door, before the planner |
 > | The door's presenter | present: typed answer -> text | the door, after the run |
 > | The harness | the harness's door table | the harness's run entry, once |
+> | The planner after inlining (added 2026-12-03, below) | the step: statement -> statement (`planner.AfterInlining`) | the planner's one point after inlining (`planner.StepAfterInlining`) |
 >
 > Connection data (which database, its settings) is data the dialect reads, not a hook. A seam is added only on the
 > user's word, as a row of this table.
@@ -232,6 +233,35 @@
 > - **Every report leads with the numbers** ("hooks N -> target 4; call sites M -> target 4"). "Are we consolidating?"
 >   is answered by those two numbers, never by a description. Every step that claims to lower them gets an independent
 >   audit given this definition and the diff, never the author's conclusion.
+>
+> **Amended the same day, once the goal was measured against the code** (the user, 2026-12-03: "is the goal even
+> correct? if no, what should it be?", then "yes to both", to the two asks put to them: "the corrected finish line: five
+> places, and zero calls from outside a hook's place", and "adding the after-inlining row to the goal's table")
+> `[CONVENTION until the guard measures it: the one-seam program's first spike, the scoreboard]`.
+> 1. **The fifth place is the planner's one step after inlining**, the table's last row. Ruled for legend-engine's
+>    plan texts the same day (the plan of record's item 35, "one neutral core step") and proven needed: the spike that
+>    answered them before inlining broke three ways, and its audit found a wrong default it hid
+>    (`docs/records/edition-homework/one-edition-MAP-2026-12-03.md`, section 5). It was missing from the table.
+> 2. **The finish line is ZERO CALLS FROM OUTSIDE A HOOK'S PLACE, not "4 and 4".** The rule stands as written: a
+>    difference by who is asking lives only at a named place, and nothing in between calls out. What changes is the
+>    number that proves it. One hook called once cannot be reached by the design the spikes proved, and the guard's own
+>    list of call sites shows why: the result writer (`result.ResultSink`) is the product's own streaming protocol (its
+>    columns, its batches, its end), which the JSON, CSV and Arrow writers implement too, so one call would hold every
+>    answer whole; and the type-checker asks the edition rows ten different questions, every one of them inside the
+>    type-checker. Chasing "4 and 4" is how a step came to move a decision and call it progress (batch A: hooks 31 to
+>    33, the plan-text decision 15 calls to 14, measured by the guard on both commits). So:
+>    - every hook type belongs to exactly ONE of the five places, named as one class;
+>    - the number that must reach zero is the calls into a hook from outside its place, and the flags with them;
+>    - the hook types of each place are listed, and the list grows only on the user's word.
+>
+>    A report then leads with "calls from outside a hook's place N -> 0; flags M -> 0; hook types K, each listed".
+>    Until the guard measures that number, a report leads with the two old numbers and says they are the old measure.
+> 3. **Unchanged:** what a hook and a flag are; what is NOT consolidation (fewer ifs, an if moved behind an interface, a
+>    do-nothing object in place of a null); proof by a guard that reads the compiled classes, never a list a session
+>    keeps; an independent audit of every step. And how the work is done (the user, the same day): "the thing that has
+>    been working is real spikes for each thing we are unsure about instead of trying to guess and then doing the work
+>    expertly after spike proves" -- each uncertain piece gets a spike with a pass or fail measured by the real suites,
+>    and only what passed is built and landed.
 >
 > Two readings were ruled the same minute. **Folds:** the compiler may fold
 > constants and facts fixed by the types, never row data. *Made precise by the
