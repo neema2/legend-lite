@@ -158,7 +158,45 @@ class OneSeamLedgerTest {
     // user's word). The goal's finish line: the four seams' hooks, each called once.
 
     /** Each hook, and how many call sites the product and the test runner have into it. */
-    static final Map<String, Integer> HOOK_CALL_SITES = Map.ofEntries();
+    static final Map<String, Integer> HOOK_CALL_SITES = Map.ofEntries(
+            // the first reading, 2026-12-03 (batch A, one level of static wrappers followed): 33 hooks, 297 call sites.
+            // The four seams' hooks are among them (the edition rows; the door's input and presenter, ResultSink among
+            // the presenter's; the harness's door table, whose parts are function values this measure does not see yet);
+            // every other row is a hook to delete or fold into a seam, and every count above one is call sites to
+            // collapse (the plan of record, section 0a)
+            Map.entry("com.legend.compiler.spec.CrossTypeRule", 10),
+            Map.entry("com.legend.compiler.spec.NativeDispatch$Routine", 1),
+            Map.entry("com.legend.compiler.spec.OrderedAsserts$AtAssert", 3),
+            Map.entry("com.legend.compiler.spec.edition.EditionRows", 26),
+            Map.entry("com.legend.compiler.spec.typed.TypedPrinted$Print", 5),
+            Map.entry("com.legend.database.PlanStyle", 17),
+            Map.entry("com.legend.error.ErrorRecord$Words", 1),
+            Map.entry("com.legend.planner.AfterInlining", 6),
+            Map.entry("com.legend.planner.Edition", 1),
+            Map.entry("com.legend.result.ResultSink", 5),
+            Map.entry("com.legend.server.LegendHttpServer$Mount", 1),
+            Map.entry("com.legend.server.LegendHttpServer$Routes", 3),
+            Map.entry("com.legend.server.LiteV1Api$Models", 6),
+            Map.entry("com.legend.server.LiteV1Api$Runner", 0),
+            Map.entry("com.legend.server.LiteV1Planning$Runner", 2),
+            Map.entry("com.legend.server.MountProvider", 3),
+            Map.entry("com.legend.sql.SqlRewriter", 1),
+            Map.entry("com.legend.sql.dialect.AnsiSqlRenderer", 10),
+            Map.entry("com.legend.sql.dialect.SqlDialect", 110),
+            Map.entry("com.legend.test.Audience", 4),
+            Map.entry("com.legend.testdatagen.TestDataPlanner$Queries", 2),
+            Map.entry("com.legend.testdatagen.TestDataPlanner$Views", 1),
+            Map.entry("com.legend.testexec.EdgeHearing", 13),
+            Map.entry("com.legend.testexec.EdgeRun", 3),
+            Map.entry("com.legend.testexec.SideReader", 5),
+            Map.entry("com.legend.testexecutionplan.AssertListener", 10),
+            Map.entry("com.legend.testexecutionplan.Edge", 9),
+            Map.entry("com.legend.testexecutionplan.Extension", 2),
+            Map.entry("com.legend.testexecutionplan.ExtensionCodec", 4),
+            Map.entry("com.legend.testexecutionplan.Failure$Kinded", 2),
+            Map.entry("com.legend.testplan.EngineTestText", 15),
+            Map.entry("com.legend.testplan.TextCollector", 9),
+            Map.entry("com.legend.testplan.UpstreamPlans", 7));
 
     /** Each hook's "what am I" methods (each a flag in disguise, to delete). */
     static final Set<String> WHAT_AM_I = Set.of(

@@ -135,7 +135,19 @@ class SystemEditionReadsLedgerTest extends EditionReadsLedgerTest {
             // (compat.HarnessText -> compat.EdgeEngineTestText.INSTANCE, 2: gone)
             // (compat.HarnessText -> database.PlanStyle.answers, testplan.EngineTextGates -> database.PlanStyle.answers and
             // -> database.PlanStyle.facet, 1 each: deleted with PlanStyle.answers, the same step)
-            Map.entry("compat.HarnessDoor -> compat.EdgeEngineTestText.INSTANCE", 1),
+            // (compat.HarnessDoor -> compat.EdgeEngineTestText.INSTANCE, 1: moved to the harness's own row, below)
+            // the one-seam audit, 2026-12-03, the user's "we can do A" (batch A; a GROWTH of this ledger put to the user
+            // with it): the harness tables' flags replaced by parts -- each harness row names its arm (the product's,
+            // which claims none, or the harness's), each door's Edge its plan text and arm; the options' defaults the
+            // product's objects, never an absent hook; the test planner asks the run's plan text to check the body (the
+            // product's refuses a plan handle). INTERIM under the one-seam goal: OneSeamLedgerTest counts these hooks
+            Map.entry("compat.Harness -> compat.EdgeEngineTestText.INSTANCE", 1),
+            Map.entry("compat.Harness -> testplan.NoEngineTestText.NONE", 3),
+            Map.entry("compat.HarnessDoor -> testplan.NoEngineTestText.NONE", 1),
+            Map.entry("compat.HarnessDoor -> testplan.NoUpstreamPlans.NONE", 1),
+            Map.entry("testplan.PlanningOptions -> testplan.NoEngineTestText.NONE", 1),
+            Map.entry("testplan.PlanningOptions -> testplan.NoUpstreamPlans.NONE", 1),
+            Map.entry("testplan.TestPlanner -> testplan.UpstreamPlans.check", 1),
             // the harness's plan texts, installed by the doors (C07, 2026-12-03): the door definition's and legend-engine's
             // project door's
             Map.entry("compat.HarnessDoor -> compat.EnginePlanTexts.INSTANCE", 1),
