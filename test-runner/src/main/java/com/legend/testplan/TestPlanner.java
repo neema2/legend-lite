@@ -60,9 +60,13 @@ public final class TestPlanner {
         // a test-data generator the body binds planned first (B2d.2, 2026-11-11): its reads the values they are, so the
         // body is classed and planned as any other; its texts print a timestamp as its code's edition means (C13, the
         // one-edition program's L7, 2026-12-03: a fact on the generator's node; the style's two-form printing until then)
-        return plan(withUnreadLets(GeneratedTestData.planned(setUp, dialect, runtimeFqn,
-                options.style())), runtimeFqn,
-                dialect, options, facts, staged.handleRows());
+        try {
+            return plan(withUnreadLets(GeneratedTestData.planned(setUp, dialect, runtimeFqn,
+                    options.style())), runtimeFqn,
+                    dialect, options, facts, staged.handleRows());
+        } catch (RuntimeException e) {
+            throw staged.reached(e);
+        }
     }
 
     // THE HOST JUDGE IS THE ONLY JUDGE IN COMPATIBILITY (rule 4 of the compatibility program's rules of record, the user's

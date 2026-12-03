@@ -146,7 +146,9 @@ class DatabaseHalfDe5Test {
                 + " assertNotEmpty($p.rootExecutionNode.executionNodes);}";
         for (PlanningOptions.JudgeMode mode : PlanningOptions.JudgeMode.values()) {
             String got = run(UNMAPPED, body, mode);
-            assertTrue(got.startsWith("NotImplementedException") && got.contains("compatibility edge"),
+            // the core's one sentence for a plan-text call no harness answers (the one-edition map's spike 1,
+            // 2026-12-03, C07b: until then the test planner's own, naming the compatibility edge)
+            assertEquals("NotImplementedException: " + com.legend.planner.NoPlanTexts.refusal().getMessage(), got,
                     mode + ": " + got);
         }
     }

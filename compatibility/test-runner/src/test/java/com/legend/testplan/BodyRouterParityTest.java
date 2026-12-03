@@ -8,7 +8,6 @@ import com.legend.compat.RawLedger;
 
 import com.legend.Compiler;
 import com.legend.testdoor.ExecuteOptions;
-import com.legend.Execution;
 import com.legend.testdoor.TestExecution;
 import com.legend.TypedQuery;
 import com.legend.compiler.element.ModelContext;
@@ -1902,13 +1901,15 @@ class BodyRouterParityTest {
         return text.replace("\\", "\\\\").replace("'", "\\'");
     }
 
-    /** The one text {@code query} answers through the PRODUCT's query door ({@link Execution#run}: what a service
-     *  serves), on a fresh database the harness first sends {@code setup} to -- a golden the walk read off a body
-     *  answering the query alone until the walk was deleted (2026-11-06; the router refuses a value through a class's
-     *  extent as a body's answer: BodyClass.answered). */
+    /** The one text {@code query} answers as a test body of legend-engine's, through the test runner with the tests'
+     *  harness's options (the corpus's road), on a fresh database the harness first sends {@code setup} to -- a golden
+     *  the walk read off a body answering the query alone until the walk was deleted (2026-11-06). Until the one-edition
+     *  map's spike 1 (2026-12-03, C07b: the plan-text answers are the tests' harness's, written into the body by the
+     *  test planner before the core plans it; the core answers none) it was read through the product's query door in
+     *  the edge's style, whose planner answered them. */
     private static String productText(TestBackend backend, ModelContext ctx, String runtime, String query,
             List<String> setup) throws Exception {
-        try (Connection c = backend.open(com.legend.edge.PureText.UPSTREAM)) {   // the edge's style runs it (J22)
+        try (Connection c = backend.open(com.legend.compat.HarnessText.UPSTREAM)) {   // the edge's style runs it (J22)
             try (Statement st = c.createStatement()) {
                 for (String sql : setup) {
                     st.execute(sql);
@@ -1916,13 +1917,12 @@ class BodyRouterParityTest {
             }
             Capture capture = new Capture();
             Sessions.Session session = Sessions.borrowed(c);
-            // the engine-text natives' answer is the compatibility edge's (S309, RULED by the user 2026-11-14: the
-            // product refuses it by name), so the golden is read through the edge's style
-            Execution.run(typed(ctx, query).inEdition(com.legend.testing.Lean.editionOf(com.legend.edge.PureText.UPSTREAM)),
-                    runtime, com.legend.exec.SessionSource.given(session),
-                    com.legend.exec.PlanSessions.of(session), com.legend.exec.ProductRun.Establish.AS_GIVEN,
-                    java.util.Set.of(), com.legend.edge.PureText.UPSTREAM, new com.legend.result.Output.Rows(capture),
-                    com.legend.result.Batcher.DEFAULT_CAPACITY);
+            ExecuteOptions options = UPSTREAMS.dressed(ExecuteOptions.NONE, com.legend.compat.Harness.CORPUS)
+                    .withJudgeMode(com.legend.testplan.PlanningOptions.JudgeMode.HOST);
+            TypedQuery q = com.legend.testing.Program.asItsStylesDoorTypes(options).apply(typed(ctx, query));
+            TestExecution.runProgram(q, runtime, com.legend.exec.SessionSource.given(session),
+                    (assertName, pass, detail) -> { }, com.legend.testexec.NoEdgeRun.NONE, options,
+                    new com.legend.result.Output.Rows(capture));
             return text(new Run("ok", null, List.of(), capture.toString(), "", 0, "", 0, List.of(), List.of(), "", 0));
         }
     }

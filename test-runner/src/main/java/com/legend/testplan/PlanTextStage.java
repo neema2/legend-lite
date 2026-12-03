@@ -44,7 +44,20 @@ final class PlanTextStage {
 
     /** {@code body} with every plan-text call replaced by its text, and the rows of every plan handle it binds, by the
      *  handle's scope ({@code plan.PlanRows.scopeId}): what the body's planning environments start from. */
-    record Staged(TypedQuery body, Map<String, Map<String, List<List<String>>>> handleRows) {
+    record Staged(TypedQuery body, Map<String, Map<String, List<List<String>>>> handleRows,
+            @Nullable RuntimeException failure) {
+
+        /** What the core's refusal {@code e} of a plan-text call stands for: where staging a statement failed (the
+         *  statement left as written, below), that failure, raised where the core reached the call -- the point the
+         *  core's own staging raised it until this stage moved out of the core -- else {@code e} itself. */
+        RuntimeException reached(RuntimeException e) {
+            if (failure != null && e instanceof com.legend.error.NotImplementedException
+                    && java.util.Objects.equals(e.getMessage(), com.legend.planner.NoPlanTexts.refusal().getMessage())) {
+                failure.addSuppressed(e);
+                return failure;
+            }
+            return e;
+        }
     }
 
     /** {@code typed} staged with the harness's answers in {@code options}, on {@code runtimeFqn}'s database written in
@@ -52,7 +65,7 @@ final class PlanTextStage {
     static Staged staged(TypedQuery typed, @Nullable String runtimeFqn, SqlDialect dialect, PlanningOptions options) {
         UpstreamPlans plans = options.upstreamPlans();
         if (plans == null || runtimeFqn == null) {
-            return new Staged(typed, Map.of());
+            return new Staged(typed, Map.of(), null);
         }
         PlanEnv env = PlanEnv.of(typed.context(), runtimeFqn, dialect, options.style(), options.features())
                 .withOptions(options.options());
@@ -62,14 +75,26 @@ final class PlanTextStage {
         List<TypedSpec> body = typed.body();
         List<TypedSpec> out = new ArrayList<>(body.size());
         boolean changed = false;
+        RuntimeException failure = null;
         for (TypedSpec statement : body) {
             List<TypedSpec> letPrefix = List.copyOf(out);
-            handles(statement, letPrefix, specs, env, plans, rows);
-            TypedSpec staged = ddl(NativeDispatch.stage(statement, letPrefix, routines), plans, env);
+            TypedSpec staged;
+            try {
+                handles(statement, letPrefix, specs, env, plans, rows);
+                staged = ddl(NativeDispatch.stage(statement, letPrefix, routines), plans, env);
+            } catch (RuntimeException e) {
+                // a statement whose answer cannot be written is left as written, its failure kept: the core raises it
+                // only where it reaches the call (Staged.reached), as its own staging did, so a body the core refuses
+                // earlier for another reason is refused for that one, as before (the spike's round, 2026-12-03)
+                staged = statement;
+                if (failure == null) {
+                    failure = e;
+                }
+            }
             changed |= staged != statement;
             out.add(staged);
         }
-        return new Staged(changed ? typed.withBody(out) : typed, rows);
+        return new Staged(changed ? typed.withBody(out) : typed, rows, failure);
     }
 
     /** The routine table of the plan-text natives (the catalog's JAVA_ROUTINE rows), each answered by the harness. */

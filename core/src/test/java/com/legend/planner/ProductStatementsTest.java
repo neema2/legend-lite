@@ -228,26 +228,22 @@ class ProductStatementsTest {
     }
 
     @Test
-    void aDdlTextIsThePlansConstantAndHasNoSqlText() {
-        // D17: a DDL text generator's text is the model's, answered with nothing sent; the query's SQL text (the
-        // lowering, the planner's road: Lowered.lower in tests) has none, refused by name
+    void aDdlTextIsRefusedByTheCoreUnderEveryStyle() {
+        // D17, re-homed by the one-edition map's spike 1 (2026-12-03, C07b): a DDL text generator's text is the tests'
+        // harness's, written into a test body before the core plans it; the core answers it under no style, refused by
+        // name (NoPlanTexts) by its query door, in the edge's style and by its lowering alike
         String query = "|meta::relational::functions::toDDL::createTableStatement(test::DB, 'T')";
         com.legend.TypedQuery typed = Compiler.query(Compiler.compileModel(StorelessRuntime.with(LEGACY,
                 Databases.PLATFORM)), query);
-        // legend-engine's DDL text is the edge's (phase D's O3, S309, 2026-11-13): the product refuses it by name
-        com.legend.error.NotImplementedException refused = assertThrows(
-                com.legend.error.NotImplementedException.class, () -> typed.executionPlan(StorelessRuntime.RUNTIME));
-        assertTrue(refused.getMessage().contains("compatibility edge"), refused.getMessage());
-        ExecutionPlan.Constant c = assertInstanceOf(ExecutionPlan.Constant.class,
-                typed.inEdition(com.legend.testing.Lean.editionOf(com.legend.edge.PureText.UPSTREAM))
-                        .executionPlan(StorelessRuntime.RUNTIME, java.util.Set.of(), com.legend.edge.PureText.UPSTREAM)
-                        .root());
-        assertTrue(c.cells().get(0).get(0).toUpperCase(java.util.Locale.ROOT).startsWith("CREATE TABLE"),
-                c.cells().toString());
-        // the product's lowering refuses it too, by the same name (S309; before 2026-11-13: "DDL text")
-        com.legend.error.NotImplementedException none = assertThrows(com.legend.error.NotImplementedException.class,
-                () -> Lowered.lower(typed, StorelessRuntime.RUNTIME, false));
-        assertTrue(none.getMessage().contains("compatibility edge"), none.getMessage());
+        String refusal = NoPlanTexts.refusal().getMessage();
+        assertEquals(refusal, assertThrows(com.legend.error.NotImplementedException.class,
+                () -> typed.executionPlan(StorelessRuntime.RUNTIME)).getMessage());
+        assertEquals(refusal, assertThrows(com.legend.error.NotImplementedException.class,
+                () -> typed.inEdition(com.legend.testing.Lean.editionOf(com.legend.edge.PureText.UPSTREAM))
+                        .executionPlan(StorelessRuntime.RUNTIME, java.util.Set.of(), com.legend.edge.PureText.UPSTREAM))
+                .getMessage());
+        assertEquals(refusal, assertThrows(com.legend.error.NotImplementedException.class,
+                () -> Lowered.lower(typed, StorelessRuntime.RUNTIME, false)).getMessage());
     }
 
     @Test
