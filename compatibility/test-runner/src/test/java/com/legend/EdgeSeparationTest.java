@@ -147,7 +147,8 @@ class EdgeSeparationTest {
             Map.entry("com.legend.testplan.SeedSqlForms -> com.legend.planner.UpstreamPlans", "B2 HOOK-RULED 2026-11-17"),
             // TestPlanner: asks the hook for the test-data generator's timestamp text when one is printed (B13)
             // TestPlanner -> UpstreamPlans gone (census C1, 2026-11-17: the test-data timestamp text is the two-form
-            // TestDataPlanner.Printing kind, asked of the style)
+            // TestDataPlanner.Printing kind, asked of the style; the kind itself deleted 2026-12-03, the one-edition
+            // program's L7, census C13 (ii): the routes lay out the tables the generator's plan states)
             // (B5, 2026-11-17 (Phase 6): legend-engine's result envelope, a hook from birth -- the interface and the
             // product classes that asked the style for it (Lowerer, JsonEmission, PlanEnv): gone 2026-11-30 with the
             // facet, part B's B8a; a shrink)

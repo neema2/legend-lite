@@ -29,9 +29,9 @@ import java.util.Map;
  * <ul>
  *   <li>{@code generateSeedData}: the seed's chosen keys of the query's starting table, as upstream's JSON
  *       ({@link TestDataPlanner#seedJson}; register S198's order).</li>
- *   <li>{@code generateTestData_WithSeed}: the test data from the given identifiers ({@link TestDataPlanner#plan} in
- *       the routes' form, {@link #ROUTE}), as {@code text/plain}: the routes' table order, the function's cells (R5,
- *       register S191).</li>
+ *   <li>{@code generateTestData_WithSeed}: the test data from the given identifiers ({@link TestDataPlanner#plan}),
+ *       as {@code text/plain}: the routes' layout of the plan's tables and rows ({@link #routesText}), the function's
+ *       cells (R5, register S191).</li>
  *   <li>{@code generateTestData_WithDefaultSeed}: the same from the default seed, its keys the statement's first clause
  *       (one statement, where upstream runs two plans).</li>
  *   <li>{@code DONOTUSE_generateTestData}: the census ({@link TestDataCensus}) as upstream's embedded data.</li>
@@ -53,89 +53,87 @@ public final class TestDataRoutes {
     // a fact of the generator's code, its edition's, LitePrinting.TO_THE_SECOND)
 
     /**
-     * THE SERVER ROUTES' FORM OF THE GENERATOR'S TEXT (J7/K12 of the edge audit, 2026-11-17: the routes' rules, which a
-     * boolean chose inside the product's generator until then, are the edge's, handed to {@code TestDataPlanner.plan}).
-     * Upstream's {@code TestDataGenerationAPI} runs the generator's PLAN form
+     * LEGEND-ENGINE'S ROUTES' TEXT OF THE GENERATED DATA, laid out from the tables and rows the generator's plan states
+     * (census C13 of the one-edition program, 2026-12-03; the user's ruling that day, plan of record item 35, "Test data
+     * - okay": until then the routes handed the product's generator a form of their own, {@code TestDataPlanner.Printing},
+     * J7/K12 of the edge audit, 2026-11-17). Upstream's {@code TestDataGenerationAPI} runs the generator's PLAN form
      * ({@code planTestDataGenerationWithParameterValuePairs}) and writes its rows with
-     * {@code TestDataGeneration.manageTestDataResult}: a timestamp as legend-engine's test-data CSV writes it (L9); a
-     * root no identifier names and no seed starts, upstream's error node ({@link Unseeded}); the tables by schema then
-     * table ({@code manageTestDataResult}, :282); each table's columns by their model names and its header their
-     * declared names (the B2d.3 audit's M1); a view in the query's relation tree refused by name. Public for its tests
-     * (the generator's own, which pin the routes' header beside the function's).
+     * {@code TestDataGeneration.manageTestDataResult}: the tables by schema then table (:282, {@code schemaName + '.' +
+     * relationName}); each table's columns by their model names, its header their declared names (the B2d.3 audit's M1).
+     * The lines are the product's ({@link TestDataPlanner#lines}), asked in the route's column order: each cell as lite's
+     * text writes it (a timestamp to the second, the generator's code's edition's, {@code LitePrinting.TO_THE_SECOND}),
+     * the lines ordered by those cells, by the database. {@code run} answers a lines statement: its one text. Public for
+     * its tests (the generator's own, which pin the routes' text beside the function's).
      */
-    public static final TestDataPlanner.Printing ROUTE = new RouteForm();
-
-    /** {@link #ROUTE}'s rules (J7/K12 of the edge audit, 2026-11-17: moved from testdatagen.TestDataPlanner's route
-     *  branch, unchanged). */
-    private static final class RouteForm implements TestDataPlanner.Printing {
-        @Override
-        public com.legend.sql.SqlExpr timestampText(com.legend.sql.SqlExpr x) {
-            return com.legend.testdatagen.LitePrinting.TO_THE_SECOND.timestampText(x);
+    public static String routesText(TestDataPlanner.Planned planned, java.util.function.Function<SqlQuery, String> run) {
+        List<Integer> order = new ArrayList<>();
+        for (int i = 0; i < planned.tables().size(); i++) {
+            order.add(i);
         }
-
-        /** Upstream's plan form's error node (TDG:1244-1252), which the route answers as its 500's text
-         *  ({@link #answer}). */
-        @Override
-        public RuntimeException unidentified(TestDataPlanner.NoRowIdentifiers facts) {
-            return new Unseeded(PureMessages.unidentified(facts), facts.database(), facts.schema(), facts.table());
+        order.sort(java.util.Comparator.comparing(i -> planned.tables().get(i).schema() + "."
+                + planned.tables().get(i).table()));
+        StringBuilder text = new StringBuilder();
+        for (int i : order) {
+            TestDataPlanner.Table t = planned.tables().get(i);
+            List<String> columns = routesOrder(t.def(), t.columns());
+            text.append(t.schema()).append('\n').append(t.table()).append('\n')
+                    .append(String.join(",", columns.stream().map(c -> headerName(t.def(), c)).toList())).append('\n');
+            String lines = run.apply(TestDataPlanner.lines(planned, t, columns));
+            // a table with no row is a blank line, as upstream writes it (the B2d.3 audit's M2, 2026-11-12)
+            text.append(lines.isEmpty() ? "\n" : lines).append("-----\n");
         }
+        return text.toString();
+    }
 
-        /** The server's routes' order: by schema and table, as upstream's writer sorts its blocks
-         *  ({@code manageTestDataResult}, :282: {@code schemaName + '.' + relationName}) -- the model's names, a
-         *  planning constant. */
-        @Override
-        public List<TestDataPlanner.Table> tableOrder(List<TestDataPlanner.Table> tables) {
-            List<TestDataPlanner.Table> order = new ArrayList<>(tables);
-            order.sort(java.util.Comparator.comparing(t -> t.schema() + "." + t.table()));
-            return order;
-        }
+    /** {@code cols} of {@code def} in the server routes' order (the B2d.3 audit's M1): upstream's plan form sorts a
+     *  table's columns by their model names ({@code sortBy(x | $x.name)}, TDG:885, :1043) -- Pure's string order,
+     *  case-sensitive, a quoted name with its quotes -- before it aliases each, and the route writes them in that
+     *  order. A planning constant: the model's names. */
+    private static List<String> routesOrder(com.legend.model.DatabaseDefinition.TableDefinition def, List<String> cols) {
+        List<String> cs = new ArrayList<>(cols);
+        cs.sort(java.util.Comparator.comparing(c -> {
+            // the model's name, a quoted name with its quotes (J40, 2026-11-18: the edge's own)
+            com.legend.model.DatabaseDefinition.ColumnDefinition cd = TestDataGenerator.column(def, c);
+            return cd.quoted() ? "\"" + cd.name() + "\"" : cd.name();
+        }));
+        return cs;
+    }
 
-        /** {@code cols} of {@code def} in the server routes' order (the B2d.3 audit's M1): upstream's plan form sorts a
-         *  table's columns by their model names ({@code sortBy(x | $x.name)}, TDG:885, :1043) -- Pure's string order,
-         *  case-sensitive, a quoted name with its quotes -- before it aliases each, and the route writes them in that
-         *  order. A planning constant: the model's names. */
-        @Override
-        public List<String> headerOrder(com.legend.model.DatabaseDefinition.TableDefinition def, List<String> cols) {
-            List<String> cs = new ArrayList<>(cols);
-            cs.sort(java.util.Comparator.comparing(c -> {
-                // the model's name, a quoted name with its quotes (J40, 2026-11-18: the edge's own)
-                com.legend.model.DatabaseDefinition.ColumnDefinition cd = TestDataGenerator.column(def, c);
-                return cd.quoted() ? "\"" + cd.name() + "\"" : cd.name();
-            }));
-            return cs;
-        }
+    /** A column's name in the server routes' header (the B2d.3 audit's M1): upstream aliases it
+     *  {@code $y.name->addQuotesIfNoQuotes()} (TDG:885) and its writer prints the label without its quotes, in double
+     *  quotes where it holds a space ({@code SQLResultColumn.getQuotedLabelIfContainSpace}, TestDataGeneration.java:306):
+     *  the declared name, its case kept. */
+    private static String headerName(com.legend.model.DatabaseDefinition.TableDefinition def, String col) {
+        String name = TestDataGenerator.column(def, col).name();
+        return name.contains(" ") ? "\"" + name + "\"" : name;
+    }
 
-        /** A column's name in the server routes' header (the B2d.3 audit's M1): upstream aliases it
-         *  {@code $y.name->addQuotesIfNoQuotes()} (TDG:885) and its writer prints the label without its quotes, in
-         *  double quotes where it holds a space ({@code SQLResultColumn.getQuotedLabelIfContainSpace},
-         *  TestDataGeneration.java:306): the declared name, its case kept. */
-        @Override
-        public String headerName(com.legend.model.DatabaseDefinition.TableDefinition def, String col) {
-            String name = TestDataGenerator.column(def, col).name();
-            return name.contains(" ") ? "\"" + name + "\"" : name;
+    /** A view in the query's relation tree, refused by name before anything is fetched -- the routes' input check (a
+     *  hook of the generator's form until census C13, 2026-12-03): upstream's plan form fetches a view's own rows
+     *  {@code top 20} and a child view's main table through its parent (TDG:1023-1201), which lite does not plan on
+     *  the routes (B2d.3e). */
+    static void refuseViews(ModelContext ctx, List<com.legend.lineage.ScanRelations.Rel> roots) {
+        for (com.legend.lineage.ScanRelations.Rel r : roots) {
+            noView(ctx, r);
         }
+    }
 
-        /** A view in the query's relation tree, refused by name before anything is fetched: upstream's plan form
-         *  fetches a view's own rows {@code top 20} and a child view's main table through its parent (TDG:1023-1201),
-         *  which lite does not plan (B2d.3e). */
-        @Override
-        public void checkTree(ModelContext ctx, List<com.legend.lineage.ScanRelations.Rel> roots) {
-            for (com.legend.lineage.ScanRelations.Rel r : roots) {
-                noView(ctx, r);
-            }
+    private static void noView(ModelContext ctx, com.legend.lineage.ScanRelations.Rel rel) {
+        if (com.legend.lineage.ScanRelations.isView(ctx, rel.db(), rel.table())) {
+            throw new com.legend.error.NotImplementedException("testDataGen: the view '" + rel.table()
+                    + "' in the query's relation tree on the server's route: not planned (B2d.3e; upstream's plan"
+                    + " form fetches a view's own rows top 20 and a child view's main table through its parent,"
+                    + " TDG:1023-1201)");
         }
+        for (com.legend.lineage.ScanRelations.Rel c : rel.children()) {
+            noView(ctx, c);
+        }
+    }
 
-        private static void noView(ModelContext ctx, com.legend.lineage.ScanRelations.Rel rel) {
-            if (com.legend.lineage.ScanRelations.isView(ctx, rel.db(), rel.table())) {
-                throw new com.legend.error.NotImplementedException("testDataGen: the view '" + rel.table()
-                        + "' in the query's relation tree on the server's route: not planned (B2d.3e; upstream's plan"
-                        + " form fetches a view's own rows top 20 and a child view's main table through its parent,"
-                        + " TDG:1023-1201)");
-            }
-            for (com.legend.lineage.ScanRelations.Rel c : rel.children()) {
-                noView(ctx, c);
-            }
-        }
+    /** A root no identifier names and no seed starts, the generator's fact, as upstream's error node: its message
+     *  worded from the fact (TDG:1244-1252), which the route answers as its 500's text ({@link #answer}). */
+    static Unseeded unseeded(TestDataPlanner.NoRowIdentifiers facts) {
+        return new Unseeded(PureMessages.unidentified(facts), facts.database(), facts.schema(), facts.table());
     }
 
     /**
@@ -240,16 +238,22 @@ public final class TestDataRoutes {
                 // 9af16fbe58's J8, 2026-11-14); the seed's entry refuses raw SQL inside itself too
                 doored(ctx, r);
                 List<TestDataGenerator.TableRowIds> ids = defaultSeed ? List.of() : identifiers(r.json());
-                // a view root's main table admitted, so a view is refused by the route's own rule (ROUTE.checkTree)
+                // a view root's main table admitted, so a view is refused by the route's own input check (refuseViews)
                 TestDataPlanner.Seed seed = defaultSeed ? seed(ctx, r, true) : null;
-                // a root no identifier names and no seed starts: upstream's error node, answered by unseeded below; a
-                // view is refused before it is fetched (ROUTE.checkTree), so its own fetch is never planned here
-                TestDataPlanner.Planned planned = TestDataPlanner.plan(ctx, r.query(), r.mapping(), ids, null,
-                        r.json().getBoolOr("hashStrings", false), (db, view, reads, tables) -> {
-                            throw new IllegalStateException("a view on the server's route is refused before it is"
-                                    + " fetched");
-                        }, seed, ROUTE);
-                return run(ctx, planned.csv(), r.runtime(), runner);
+                // a view is refused before it is fetched, so its own fetch is never planned here
+                refuseViews(ctx, com.legend.lineage.ScanRelations.relTree(ctx, r.query(), r.mapping()));
+                TestDataPlanner.Planned planned;
+                try {
+                    planned = TestDataPlanner.plan(ctx, r.query(), r.mapping(), ids, null,
+                            r.json().getBoolOr("hashStrings", false), (db, view, reads, tables) -> {
+                                throw new IllegalStateException("a view on the server's route is refused before it is"
+                                        + " fetched");
+                            }, seed, com.legend.testdatagen.LitePrinting.TO_THE_SECOND);
+                } catch (TestDataPlanner.NoRowIdentifiers facts) {
+                    // a root no identifier names and no seed starts: upstream's error node, answered by answer below
+                    throw unseeded(facts);
+                }
+                return routesText(planned, lines -> run(ctx, lines, r.runtime(), runner));
             });
         });
         return a.status() == 200 ? new LiteV1Api.Answer(200, a.json(), "text/plain") : a;
@@ -269,7 +273,7 @@ public final class TestDataRoutes {
                         new com.legend.sql.SqlExpr.StringLit("+0000")), com.legend.sql.SqlExpr.Reason.DECLARED);
     }
 
-    /** A route's root no identifier names ({@link Unseeded}, raised at planning by {@link #ROUTE}): upstream's error
+    /** A route's root no identifier names ({@link Unseeded}, the generator's fact worded by {@link #unseeded}): upstream's error
      *  node's answer, its message, {@code Example:\n} and the table's identifiers -- none -- as the 500's text
      *  ({@code TestDataGeneration.manageTestDataResult}, :230-262). {@link #answer} answers it so. */
     static LiteV1Api.Answer unseeded(Unseeded e) {

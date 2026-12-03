@@ -489,13 +489,10 @@ class HookRulingTest {
         assertTrue(com.legend.edge.PureText.UPSTREAM.twoForm(com.legend.lowering.ListTexts.class,
                 com.legend.lowering.ProductListTexts.INSTANCE) != com.legend.lowering.ProductListTexts.INSTANCE,
                 "the edge answers legend-pure's list text");
-        // Printing (J7/K12 of the edge audit, 2026-11-17): no style answers it since C13 (2026-12-03) -- a generator's
-        // timestamp is a fact of its code's edition (LitePrinting.of); the server routes' layout is the edge's own form
-        // (edge.TestDataRoutes.ROUTE), passed by the route, never a boolean in the product
-        assertTrue(!com.legend.edge.PlanStyleFacets.TWO_FORMS.contains(com.legend.testdatagen.TestDataPlanner.Printing.class),
-                "no style answers the generator's text: it is no two-form kind");
-        assertTrue(com.legend.edge.TestDataRoutes.ROUTE.getClass().getPackageName().equals("com.legend.edge"),
-                "the server routes' form is the edge's");
+        // (Printing, the generator's text's form (J7/K12 of the edge audit, 2026-11-17): no style answered it since C13's
+        // first half (2026-12-03) -- a generator's timestamp a fact of its code's edition, LitePrinting.of -- and the kind
+        // is deleted since its second half the same day: the routes lay out the tables and rows the plan states,
+        // edge.TestDataRoutes.routesText)
         // (a database's settings: the connection's data since P8 of the one-edition proof, 2026-12-02, no two-form kind;
         // the lowering's forms, LoweringForms, gone 2026-12-03 with the kind, census C12d -- an object reference's
         // connection is the door's connection data, the product's none and legend-engine's door its tests' declared one)

@@ -117,7 +117,8 @@ class HookLambdasTest {
             Map.entry("com.legend.planner.LiteEdition", Set.of("com.legend.planner.Edition")),
             // (testdatagen.LitePrinting -> TestDataPlanner$Printing: no hook type's implementer since 2026-12-03, the
             // one-edition program's L7, census C13 (i) -- Printing is no style's two-form kind, the generator's timestamp
-            // cut a fact of its code's edition; the interface stays for the pure/v1 route's layout, C13 (ii); a shrink)
+            // cut a fact of its code's edition; the interface stayed for the pure/v1 route's layout until C13 (ii), the same day,
+            // the user's "Test data - okay": deleted, the routes laying out the tables the generator's plan states; a shrink)
             // the failure words' product form (C1 item 4, 3120418b2a, train 8; measured 2026-11-18); census J29 (train 14's
             // 21a9734475) renamed it LiteVerdictWords, of the VerdictWords kind (re-measured 2026-11-18 on 1931d419b1)
             // (LiteVerdictWords: VerdictWords left the two-form kinds 2026-11-21, item 3's S3)

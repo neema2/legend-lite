@@ -69,10 +69,11 @@ public final class TestDataPlanner {
 
     /** The generator's plan: one text per fetch ({@code sqls}), and the statement answering the test-data text in its
      *  one cell ({@code csv}), both written in the dialect the caller renders them in; and what a comparison with an
-     *  expected text and the slice read ({@link #same}, {@link #slice}): the fetches' clauses in order, each table
-     *  fetched, whether its text cells are hashed, and how its text prints a timestamp. */
+     *  expected text and the slice read ({@link #same}, {@link #slice}), and a door that lays the text out its own way
+     *  ({@link #lines}): the fetches' clauses in order, each table fetched, in the walk's order, whether its text cells
+     *  are hashed, and how its text prints a timestamp. */
     public record Planned(List<SqlQuery> fetches, SqlQuery csv, List<SqlWith.Cte> clauses, List<Table> tables,
-            boolean hashStrings, Printing printing) {
+            boolean hashStrings, LitePrinting printing) {
         public Planned {
             fetches = List.copyOf(fetches);
             clauses = List.copyOf(clauses);
@@ -80,38 +81,33 @@ public final class TestDataPlanner {
         }
     }
 
-    /**
-     * How the generator's texts print a timestamp cell (L9; the user's ruling of 2026-11-12: "Our clean sheet lite plan
-     * should always do the clean/nice/right thing. In backwards compat we can chop the timestamp and we can make float a
-     * known divergence"), each spelled by the database ({@link #timestampText}). A date is {@code yyyy-MM-dd} and a float
-     * the database's own text in both (register S306).
-     */
-    public interface Printing {
-        /** The text of a timestamp cell {@code x}. */
-        SqlExpr timestampText(SqlExpr x);
-
-        /** The refusal of a starting table no identifier names and no seed starts (J7/K12 of the edge audit,
-         *  2026-11-17): its facts in, the exception the plan raises out -- the product's, the facts themselves
-         *  ({@link NoRowIdentifiers}); the server's legend-engine routes', upstream's error node (the edge's). */
-        RuntimeException unidentified(NoRowIdentifiers facts);
-
-        /** The order of the text's table blocks over {@code tables}, each fetched table in the walk's order (J7/K12 of
-         *  the edge audit, 2026-11-17): the product's, the walk's; the server's routes', by schema and table. */
-        List<Table> tableOrder(List<Table> tables);
-
-        /** The order of the header's (and each line's) columns over {@code cols} of {@code def} (J7/K12 of the edge
-         *  audit, 2026-11-17): the product's, by the display name ({@link #headerCase}). */
-        List<String> headerOrder(DatabaseDefinition.TableDefinition def, List<String> cols);
-
-        /** The header's name of column {@code col} of {@code def} (J7/K12 of the edge audit, 2026-11-17): the
-         *  product's, its display name ({@link #headerCase}). */
-        String headerName(DatabaseDefinition.TableDefinition def, String col);
-
-        /** The check of the query's relation tree {@code roots} before anything is fetched (J7/K12 of the edge audit,
-         *  2026-11-17): the product's admits every tree (a view's own fetch is planned); the server's routes refuse a
-         *  view by name. */
-        void checkTree(ModelContext ctx, List<ScanRelations.Rel> roots);
+    /** {@code table}'s lines, as one statement's one cell (the plan's clauses before it): its fetches' distinct rows,
+     *  each line its cells in {@code columns}' order -- a cell as the text writes it, joined by commas, ending in a line
+     *  break -- the lines ordered by those cells, the empty text for no row. The tables and their rows as data, which a
+     *  door that lays the text out its own way reads (census C13 of the one-edition program, 2026-12-03: legend-engine's
+     *  routes, {@code edge.TestDataRoutes}, which handed the generator a form of their own until then); {@code columns}
+     *  are the table's own, in any order, every one once. */
+    public static SqlQuery lines(Planned planned, Table table, List<String> columns) {
+        if (!planned.tables().contains(table) || columns.size() != table.columns().size()
+                || !new java.util.HashSet<>(columns).equals(new java.util.HashSet<>(table.columns()))) {
+            throw new IllegalArgumentException("testDataGen: the lines of " + table.schema() + "." + table.table()
+                    + " in the columns " + columns + ": the table's own are " + table.columns());
+        }
+        SqlSource lines = new SqlSource.Subselect(lines(table.def(), table.clauses(), columns, planned.hashStrings(),
+                planned.printing()), "_t", null);
+        SqlSelect cell = new SqlSelect(List.of(new SqlSelect.Projection(SqlExpr.Call.of(SqlFn.COALESCE,
+                SqlExpr.Column.derived("_t", LINES), new SqlExpr.StringLit("")), "lines", null)), false, lines, null,
+                List.of(), null, null, List.of(), null, null, List.of());
+        return SqlWith.prepend(planned.clauses(), cell);
     }
+
+    // (Printing, how the generator's text was laid out -- a timestamp cell's text, the refusal of a starting table no
+    // identifier names, the tables' order, the columns' order and header names, the check of the relation tree --
+    // handed by the door (J7/K12 of the edge audit, 2026-11-17): deleted 2026-12-03, census C13 of the one-edition
+    // program, the user's ruling that day, plan of record item 35 ("Test data - okay"). The text is lite's on every
+    // door, its timestamp a fact of the generator's code's edition (LitePrinting); the tables and their rows are data
+    // (Planned#lines), which legend-engine's routes lay out their own way, and a starting table no identifier names is
+    // the fact NoRowIdentifiers, which they word.)
 
     /** One table the generator fetched: its schema and name, its definition, its fetched columns in the test-data
      *  text's order (by display name) and the clauses that fetch it. */
@@ -139,7 +135,7 @@ public final class TestDataPlanner {
      *  {@code views}, a timestamp printed as {@code printing} says. */
     public static Planned plan(ModelContext ctx, LambdaFunction query, String mappingFqn,
             List<TestDataGenerator.TableRowIds> rowIds, TestDataGenerator.@com.legend.base.Nullable MilestoningDates dates,
-            boolean hashStrings, Views views, Printing printing) {
+            boolean hashStrings, Views views, LitePrinting printing) {
         return plan(ctx, query, mappingFqn, rowIds, dates, hashStrings, views, null, printing);
     }
 
@@ -147,22 +143,20 @@ public final class TestDataPlanner {
      * {@link #plan}, a root no identifier names started from {@code seed} where one is given (B2d.3e; the default seed
      * of the server's routes, upstream's {@code generateTestData_WithDefaultSeed}: its chosen keys the statement's first
      * clause and the root's rows read through it -- every row, by key, where it holds none: upstream's
-     * {@code orFilters([])}); the text written as {@code printing}'s form says (J7/K12 of the edge audit, 2026-11-17:
-     * the server's routes hand their own form, the edge's {@code TestDataRoutes}, where a boolean chose the route's
-     * rules here until then).
+     * {@code orFilters([])}); a timestamp written as {@code printing} says. A starting table no identifier names and
+     * no seed starts is refused as {@link NoRowIdentifiers}, the fact a door words its own way.
      */
     public static Planned plan(ModelContext ctx, LambdaFunction query, String mappingFqn,
             List<TestDataGenerator.TableRowIds> rowIds, TestDataGenerator.@com.legend.base.Nullable MilestoningDates dates,
-            boolean hashStrings, Views views, @com.legend.base.Nullable Seed seed, Printing printing) {
+            boolean hashStrings, Views views, @com.legend.base.Nullable Seed seed, LitePrinting printing) {
         List<ScanRelations.Rel> roots = ScanRelations.relTree(ctx, query, mappingFqn);
-        printing.checkTree(ctx, roots);
         // the engine's generateRelationColumnMap: a table's demanded columns merged across every node that fetches it
         // (a view's: its own tables', and its children's, TDG:567-583)
         Map<String, List<String>> colMap = new LinkedHashMap<>();
         for (ScanRelations.Rel r : roots) {
             columns(ctx, r, colMap);
         }
-        Walk walk = new Walk(ctx, colMap, rowIds, dates, views, seed, printing);
+        Walk walk = new Walk(ctx, colMap, rowIds, dates, views, seed);
         for (ScanRelations.Rel r : roots) {
             walk.root(r);
         }
@@ -216,8 +210,6 @@ public final class TestDataPlanner {
         private final Views views;
         /** The default seed a root no identifier names starts from, or null. */
         private final @com.legend.base.Nullable Seed seed;
-        /** The text's form: its refusal of a starting table no identifier names ({@link Printing#unidentified}). */
-        private final Printing printing;
         private final List<SqlWith.Cte> ctes = new ArrayList<>();
         private final Map<String, Fetched> fetched = new LinkedHashMap<>();
         /** Each table clause's table, by physical name: what a view's own fetch reads it from. */
@@ -227,14 +219,13 @@ public final class TestDataPlanner {
 
         Walk(ModelContext ctx, Map<String, List<String>> colMap, List<TestDataGenerator.TableRowIds> rowIds,
                 TestDataGenerator.@com.legend.base.Nullable MilestoningDates dates, Views views,
-                @com.legend.base.Nullable Seed seed, Printing printing) {
+                @com.legend.base.Nullable Seed seed) {
             this.ctx = ctx;
             this.colMap = colMap;
             this.rowIds = rowIds;
             this.dates = dates;
             this.views = views;
             this.seed = seed;
-            this.printing = printing;
         }
 
         void root(ScanRelations.Rel rel) {
@@ -357,7 +348,7 @@ public final class TestDataPlanner {
         }
 
         /** The starting rows of {@code table}: its given identifiers' rows (by key, at most 20), as the next clause; no
-         *  identifiers refused as the text's form says ({@link Printing#unidentified} of {@link #noIdentifiers}). */
+         *  identifiers refused as the fact {@link #noIdentifiers} states, which a door words its own way. */
         private String startingRows(String db, TestDataGenerator.Located loc, String table,
                 @com.legend.base.Nullable String view) {
             TestDataGenerator.TableRowIds ids = null;
@@ -376,7 +367,7 @@ public final class TestDataPlanner {
                 if (s != null && view == null && s.table().equals(table) && s.loc().schema().equals(loc.schema())) {
                     return seeded(loc, table, s);
                 }
-                throw printing.unidentified(noIdentifiers(ctx, db, loc, table, view));
+                throw noIdentifiers(ctx, db, loc, table, view);
             }
             List<String> cols = cols(loc, table);
             return add(loc, table, cols, idFetch(ids, loc, table, cols));
@@ -458,7 +449,8 @@ public final class TestDataPlanner {
      * own sentence, its kind and where, no value. Upstream's words (legend-pure's {@code getRowIdentifiersForTable},
      * TDG:482-518: "Row Identifers should be provided for the root table ...") are the compatibility edge's, worded from
      * these facts ({@code edge.PureMessages}, after the run: stage B's B1, 2026-11-20); the server's legend-engine routes
-     * answer upstream's error node from them (their form, {@link Printing#unidentified}). A failed assert where a test
+     * answer upstream's error node from them ({@code edge.TestDataRoutes}; census C13, 2026-12-03: through the door's
+     * form of the text until then). A failed assert where a test
      * plan records it, as upstream's is.
      */
     public static final class NoRowIdentifiers extends RuntimeException
@@ -602,37 +594,21 @@ public final class TestDataPlanner {
      *  inside a common table expression -- as the database judge's verdict statement places a side (measured
      *  2026-11-11: "Table not found"; from a derived table in the body's FROM it resolves them, as DuckDB and SQLite
      *  do either way). */
-    private static SqlQuery csv(Walk walk, boolean hashStrings, Printing printing) {
+    private static SqlQuery csv(Walk walk, boolean hashStrings, LitePrinting printing) {
         if (walk.fetched.isEmpty()) {
             throw new IllegalStateException("testDataGen: a relation tree with no table");
         }
-        // the blocks in the form's order (J7/K12 of the edge audit, 2026-11-17): each fetched table as a Table, its
-        // fetch found again by its schema and name
-        List<Table> fetchedTables = new ArrayList<>(walk.fetched.size());
-        for (Fetched f : walk.fetched.values()) {
-            fetchedTables.add(new Table(f.schema(), f.table(), f.def(), f.cols(), f.ctes()));
-        }
-        List<Fetched> order = new ArrayList<>(fetchedTables.size());
-        for (Table t : printing.tableOrder(fetchedTables)) {
-            order.add(java.util.Objects.requireNonNull(walk.fetched.get(t.schema() + "\n" + t.table()),
-                    () -> "testDataGen: the form ordered a table not fetched: " + t.table()));
-        }
-        if (order.size() != walk.fetched.size()) {
-            throw new IllegalStateException("testDataGen: the form ordered " + order.size() + " of the "
-                    + walk.fetched.size() + " tables fetched");
-        }
+        // the blocks in the walk's order, a parent before its children; each header H2-folded (upper case) and sorted
+        // so (J7/K12 of the edge audit, 2026-11-17: the order and the header a form's until census C13, 2026-12-03)
         List<SqlExpr> blocks = new ArrayList<>();
         SqlSource from = null;
         int n = 0;
-        for (Fetched f : order) {
-            // the header as the form writes it (J7/K12 of the edge audit, 2026-11-17): the function's, its H2-folded
-            // header (upper case, sorted so); the server's routes', their writer's (the edge's TestDataRoutes)
-            List<String> cs = printing.headerOrder(f.def(), f.cols());
+        for (Fetched f : walk.fetched.values()) {
+            List<String> cs = headerOrder(f.cols());
             String header = f.schema() + "\n" + f.table() + "\n"
-                    + String.join(",", cs.stream().map(c -> printing.headerName(f.def(), c)).toList())
-                    + "\n";
+                    + String.join(",", cs.stream().map(TestDataPlanner::headerCase).toList()) + "\n";
             String alias = "_t" + n++;
-            SqlSource lines = new SqlSource.Subselect(lines(walk, f, cs, hashStrings, printing), alias, null);
+            SqlSource lines = new SqlSource.Subselect(lines(f.def(), f.ctes(), cs, hashStrings, printing), alias, null);
             from = from == null ? lines : new SqlSource.Join(from, lines, SqlSource.Join.Kind.CROSS, null);
             blocks.add(new SqlExpr.StringLit(header));
             // a table with no row is a blank line, as upstream writes it on both paths (the B2d.3 audit's M2,
@@ -653,13 +629,14 @@ public final class TestDataPlanner {
 
     /** {@code f}'s lines as one text: its fetches' distinct rows, each cell's display text (a text cell hashed or
      *  quoted where it holds a comma, a quote or a line break, a NULL {@code ---null---}) joined by commas, each line ending in a line break, in the cells' order. */
-    private static SqlQuery lines(Walk walk, Fetched f, List<String> cs, boolean hashStrings, Printing printing) {
-        SqlQuery distinct = fetchedRows(f.ctes());
+    private static SqlQuery lines(DatabaseDefinition.TableDefinition def, List<String> ctes, List<String> cs,
+            boolean hashStrings, LitePrinting printing) {
+        SqlQuery distinct = fetchedRows(ctes);
         List<SqlSelect.Projection> projs = new ArrayList<>(cs.size());
         for (String c : cs) {
-            String tc = tempColumn(f.def(), c);
+            String tc = tempColumn(def, c);
             SqlExpr cell = SqlExpr.Column.derived("_u", tc);
-            RelationalDataType type = column(f.def(), c).dataType();
+            RelationalDataType type = column(def, c).dataType();
             if (timestamp(type)) {
                 projs.add(new SqlSelect.Projection(timestampText(cell, printing), tc, null));
             } else if (!isText(type)) {
@@ -678,14 +655,14 @@ public final class TestDataPlanner {
                 parts.add(new SqlExpr.StringLit(","));
             }
             parts.add(SqlExpr.Call.of(SqlFn.COALESCE, new SqlExpr.Cast(SqlExpr.Column.derived(CSV_ROW,
-                    tempColumn(f.def(), c)), SqlType.Scalar.VARCHAR, SqlExpr.Reason.DECLARED), new SqlExpr.StringLit("---null---")));
+                    tempColumn(def, c)), SqlType.Scalar.VARCHAR, SqlExpr.Reason.DECLARED), new SqlExpr.StringLit("---null---")));
         }
         parts.add(new SqlExpr.StringLit("\n"));
         SqlExpr line = new SqlExpr.Call(SqlFn.CONCAT, parts, SqlTyping.UNKNOWN);
         // NULLS LAST named: a database's own default differs (SQLite's first, DuckDB's and H2's last), and one text is
         // one text on every database (L9, 2026-11-12: found by the printing test's NULL row)
         List<SqlSelect.SortKey> order = cs.stream()
-                .map(c -> new SqlSelect.SortKey(SqlExpr.Column.derived(CSV_ROW, tempColumn(f.def(), c)), true,
+                .map(c -> new SqlSelect.SortKey(SqlExpr.Column.derived(CSV_ROW, tempColumn(def, c)), true,
                         SqlSelect.SortKey.NullOrder.NULLS_LAST, null)).toList();
         SqlExpr joined = new SqlAgg.Reducer(SqlAgg.Fn.STRING_AGG, List.of(line, new SqlExpr.StringLit("")), false,
                 order);
@@ -1274,13 +1251,13 @@ public final class TestDataPlanner {
     /** {@code g}'s rows as its text writes them -- its fetches' distinct rows, each cell's text before quoting (a text
      *  cell hashed where the text hashes it, NULL where the text writes {@code ---null---}) -- each cell by upstream's
      *  rule ({@link #upstreamCell}). */
-    private static SqlQuery generatedCells(Table g, boolean hashStrings, Printing printing) {
+    private static SqlQuery generatedCells(Table g, boolean hashStrings, LitePrinting printing) {
         List<SqlSelect.Projection> ps = new ArrayList<>(g.columns().size());
         for (int i = 0; i < g.columns().size(); i++) {
             String c = g.columns().get(i);
             RelationalDataType type = column(g.def(), c).dataType();
             SqlExpr cell = sliceCell(g.def(), c, "_u", hashStrings);
-            // a timestamp as the text prints it ({@link Printing}), so the comparison reads what the text wrote
+            // a timestamp as the text prints it ({@link LitePrinting}), so the comparison reads what the text wrote
             ps.add(new SqlSelect.Projection(upstreamCell(timestamp(type) ? timestampText(cell, printing)
                     : new SqlExpr.Cast(cell, SqlType.Scalar.VARCHAR, SqlExpr.Reason.DECLARED), type), "v" + i, null));
         }
@@ -1337,7 +1314,7 @@ public final class TestDataPlanner {
         return new SqlExpr.Case(whens, x, SqlExpr.Reason.DECLARED);
     }
 
-    /** Whether {@code t} is a timestamp column's type, printed by {@link Printing}. */
+    /** Whether {@code t} is a timestamp column's type, printed by {@link LitePrinting}. */
     private static boolean timestamp(RelationalDataType t) {
         return t instanceof RelationalDataType.Timestamp || t instanceof RelationalDataType.TimestampNs;
     }
@@ -1345,7 +1322,7 @@ public final class TestDataPlanner {
     /** A timestamp's spelling in {@code printing}, written by the database (each dialect's strftime of the typed
      *  format): {@link LitePrinting}'s, the product's ({@code yyyy-MM-ddTHH:mm:ss.ffffffZ}, register S312), or upstream's (the edge's)
      *  {@code yyyy-MM-dd HH:mm:ss}; a NULL stays NULL. */
-    private static SqlExpr timestampText(SqlExpr x, Printing printing) {
+    private static SqlExpr timestampText(SqlExpr x, LitePrinting printing) {
         return printing.timestampText(x);
     }
 

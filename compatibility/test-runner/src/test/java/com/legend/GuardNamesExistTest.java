@@ -138,6 +138,8 @@ class GuardNamesExistTest {
                     "held deleted (C12c, L7: legend-engine's one object bare printed at its door), 2026-12-03"),
             Map.entry("OneEditionFinishLineTest.java | com.legend.lowering.LoweringForms#objectReferenceConnection",
                     "held deleted (C12d, L7: an object reference's connection is the door's connection data), 2026-12-03"),
+            Map.entry("OneEditionFinishLineTest.java | com.legend.testdatagen.TestDataPlanner$Printing",
+                    "held deleted (C13, L7: legend-engine's routes lay out the tables and rows the plan states), 2026-12-03"),
             Map.entry("OneEditionFinishLineTest.java | com.legend.lowering.LoweringForms",
                     "held deleted (C12, L7: the two-form kind gone with its last form, C12d), 2026-12-03"),
             // the one-edition finish line's bite (L1, 2026-12-02): an absent member of the planted reader reads absent

@@ -147,8 +147,12 @@ class CoreContractLedgerTest {
      *  and a query's lets are placed by the query rule). Already a member of count 9; now test-only.
      *  242 -> 244 (2026-12-03, the one-edition program's L7, census C13 (i); the same word): TypedTestDataGen
      *  #timestampsToTheSecond and LitePrinting#of(boolean), count 9's new members above, read by testplan.GeneratedTestData
-     *  alone. */
-    static final int TEST_ONLY_DOORS = 244;
+     *  alone.
+     *  244 -> 245 (2026-12-03, the one-edition program's L7, census C13 (ii), the user's "Test data - okay"; the same
+     *  word): TestDataPlanner$Planned#csv(), already a member of count 9, now test-only -- legend-engine's routes lay out
+     *  the tables the generator's plan states (edge.TestDataRoutes.routesText, TestDataPlanner#lines) and no longer read
+     *  the function's whole text, which testplan.GeneratedTestData alone reads. */
+    static final int TEST_ONLY_DOORS = 245;
 
     static final Set<String> MACHINERY_PACKAGES = Set.of("com.legend.testplan", "com.legend.testexec",
             "com.legend.testexecutionplan", "com.legend.test", "com.legend.testdoor", "com.legend.probe");

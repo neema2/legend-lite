@@ -3,28 +3,26 @@
 
 package com.legend.testdatagen;
 
-import com.legend.compiler.element.ModelContext;
-import com.legend.lineage.ScanRelations;
-import com.legend.model.DatabaseDefinition;
 import com.legend.sql.SqlExpr;
 import com.legend.sql.SqlFn;
 import com.legend.sql.SqlType;
 
 import java.util.List;
 
-/** Lite's own: a timestamp in full, as lite's writers spell a relation's time-bearing cell
- *  ({@code result.CellText}): the product's text of a DateTime, {@code yyyy-MM-ddTHH:mm:ss.ffffffZ} on every
- *  database (register S312; W4, 2026-11-16); a NULL stays NULL. A generator whose code's edition writes it to the
- *  second ({@code toCSVString}'s, legend-engine's) is {@link #TO_THE_SECOND} (C13 of the one-edition program,
- *  2026-12-03: the edge's form through the plan style until then). The rest lite's own too (J7/K12 of the
- *  edge audit, 2026-11-17): a starting table with no identifiers refused as {@link TestDataPlanner.NoRowIdentifiers}, the
- *  tables in the walk's order, the columns by their display names, every relation tree admitted.
+/** How the generator's text spells a timestamp cell, a fact of the generator's code's edition: lite's own, in full, as
+ *  lite's writers spell a relation's time-bearing cell ({@code result.CellText}): the product's text of a DateTime,
+ *  {@code yyyy-MM-ddTHH:mm:ss.ffffffZ} on every database (register S312; W4, 2026-11-16); a NULL stays NULL. A generator
+ *  whose code's edition writes it to the second ({@code toCSVString}'s, legend-engine's) is {@link #TO_THE_SECOND} (C13
+ *  of the one-edition program, 2026-12-03: the edge's form through the plan style until then).
  *
- * <p>The generator's form of {@link TestDataPlanner.Printing} on every door (the server's legend-engine routes pass
- * their own layout, the edge's {@code TestDataRoutes.ROUTE}); a class of its own beside the kind (the kind declares
- * types only, hook criterion (a): GUARD's C.9 finding, 2026-11-17).
+ * <p>The rest of the text is lite's on every door (census C13's second half, 2026-12-03, the user's ruling that day,
+ * plan of record item 35): the tables in the walk's order, the columns by their display names, every relation tree
+ * admitted, a starting table with no identifiers refused as the fact {@link TestDataPlanner.NoRowIdentifiers}. Until
+ * then this class was the product's form of the generator's {@code Printing}, the door's hook, and legend-engine's
+ * routes passed their own; they now lay out the tables and rows the plan states ({@code TestDataPlanner.Planned#lines})
+ * in Java ({@code edge.TestDataRoutes}).
  */
-public final class LitePrinting implements TestDataPlanner.Printing {
+public final class LitePrinting {
 
     /** The product's form. */
     public static final LitePrinting INSTANCE = new LitePrinting(false);
@@ -52,7 +50,7 @@ public final class LitePrinting implements TestDataPlanner.Printing {
         return toTheSecond ? TO_THE_SECOND : INSTANCE;
     }
 
-    @Override
+    /** The text of a timestamp cell {@code x}, written by the database. */
     public SqlExpr timestampText(SqlExpr x) {
         if (toTheSecond) {
             return SqlExpr.Call.of(SqlFn.STRFTIME, x, new SqlExpr.FormatLit(SECONDS));
@@ -60,30 +58,5 @@ public final class LitePrinting implements TestDataPlanner.Printing {
         return new SqlExpr.Case(List.of(new SqlExpr.Case.When(SqlExpr.Call.of(SqlFn.IS_NULL, x),
                 new SqlExpr.Cast(new SqlExpr.NullLit(), SqlType.Scalar.VARCHAR, SqlExpr.Reason.DECLARED))),
                 SqlExpr.Call.of(SqlFn.DATETIME_TO_TEXT, x), SqlExpr.Reason.DECLARED);
-    }
-
-    @Override
-    public RuntimeException unidentified(TestDataPlanner.NoRowIdentifiers facts) {
-        return facts;
-    }
-
-    @Override
-    public List<TestDataPlanner.Table> tableOrder(List<TestDataPlanner.Table> tables) {
-        return tables;
-    }
-
-    @Override
-    public List<String> headerOrder(DatabaseDefinition.TableDefinition def, List<String> cols) {
-        return TestDataPlanner.headerOrder(cols);
-    }
-
-    @Override
-    public String headerName(DatabaseDefinition.TableDefinition def, String col) {
-        return TestDataPlanner.headerCase(col);
-    }
-
-    @Override
-    public void checkTree(ModelContext ctx, List<ScanRelations.Rel> roots) {
-        // every relation tree admitted: a view's own fetch is planned (Views)
     }
 }

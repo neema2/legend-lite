@@ -175,7 +175,9 @@ class EditionReadsLedgerTest {
             Map.entry("edge.PureText -> edge.PureListTexts.INSTANCE", 1),
             // (edge.TestDataRoutes -> testdatagen.LitePrinting.INSTANCE and the five TestDataPlanner$Printing members, 1
             // each: gone 2026-12-03, the one-edition program's L7, census C13 (i) -- the routes' printing is the
-            // generator's own, LitePrinting, its timestamps a fact of the code's edition on the generator's node)
+            // generator's own, LitePrinting, its timestamps a fact of the code's edition on the generator's node; and
+            // TestDataPlanner.Printing itself left the style's kinds the same day, C13 (ii), the user's "Test data -
+            // okay": the routes lay out the tables and rows the generator's plan states, so LitePrinting is no carrier)
             // the planner
             Map.entry("planner.BodyPlanner -> database.PlanStyle.facet", 2),
             Map.entry("planner.BodyPlanner -> database.PlanStyle.graphKeyDate", 1),
