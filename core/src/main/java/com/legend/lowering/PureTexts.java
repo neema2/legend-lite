@@ -18,8 +18,9 @@ import com.legend.sql.SqlFn;
  * ({@code compiler.spec.edition.PureOnlyTexts}; the user's ruling of 2026-12-02, item 22 (7) of the one-edition plan of
  * record, "okay": "lite keeps refusing the legend-pure-only texts, at the type-checker"), legend-pure's and
  * legend-engine's write them. Until then a facet of the plan style, the edge's {@code EdgePureOnlyTexts} answering and
- * the product's style throwing the call's refusal at lowering ({@code TextRefusals}); moved unchanged (a DateTime's
- * text is still the style's two-form text, {@link Styled#dateTimes}, census C11).
+ * the product's style throwing the call's refusal at lowering ({@code TextRefusals}); moved unchanged. Each writes
+ * legend-pure's text of a list and of a DateTime literal, {@link TextForm#PURE} (census C10 and C11, 2026-12-03: the
+ * style's two-form texts until then, which only a compatibility door's style reached here with).
  */
 final class PureTexts {
 
@@ -47,7 +48,7 @@ final class PureTexts {
     /** The TYPE-directed spelling (the {@code toRepresentation} native's rule): strings quote and backslash-escape,
      *  temporals take the {@code %} literal prefix, Decimal the {@code D} suffix; everything else is the toString
      *  spelling. */
-    static SqlExpr representationOf(Styled styled, Type t, SqlExpr x) {
+    static SqlExpr representationOf(Type t, SqlExpr x) {
         if (t == Type.Primitive.STRING) {
             // CAST first: identity for a real string, and keeps a DEAD size-1 branch (assertEquals' %r fast path over a
             // known-many collection) VALID SQL -- DuckDB type-checks dead branches
@@ -55,40 +56,40 @@ final class PureTexts {
             SqlExpr esc = SqlExpr.Call.of(SqlFn.REPLACE, SqlExpr.Call.of(SqlFn.REPLACE, SqlExpr.Call.of(SqlFn.REPLACE,
                     sx, new SqlExpr.StringLit("\\"), new SqlExpr.StringLit("\\\\")), new SqlExpr.StringLit("'"),
                     new SqlExpr.StringLit("\\'")), new SqlExpr.StringLit("\n"), new SqlExpr.StringLit("\\n"));
-            return ReprParts.cat(new SqlExpr.StringLit("'"), ReprParts.cat(esc, new SqlExpr.StringLit("'")));
+            return Scalars.cat(new SqlExpr.StringLit("'"), Scalars.cat(esc, new SqlExpr.StringLit("'")));
         }
         if (t == Type.Primitive.DATE_TIME && x.type() instanceof com.legend.sql.TypeFact.Typed ty
                 && (ty.type() == com.legend.sql.SqlType.Scalar.TIMESTAMP
                         || ty.type() == com.legend.sql.SqlType.Scalar.TIMESTAMPTZ)) {
             // a timestamp as every output of one writes it -- upstream's toRepresentation writes
             // '%2020-01-01T10:00:00+0000' (the engine runner, 2026-11-04, the assert bar); its digits lite's text
-            return ReprParts.cat(new SqlExpr.StringLit("%"), styled.dateTimes().dateTimeText(x, null));
+            return Scalars.cat(new SqlExpr.StringLit("%"), TextForm.PURE.dateTimeText(x, null));
         }
         if (t == Type.Primitive.DATE || t == Type.Primitive.STRICT_DATE || t == Type.Primitive.DATE_TIME) {
-            return ReprParts.cat(new SqlExpr.StringLit("%"), ReprParts.pureToString(styled, t, x));
+            return Scalars.cat(new SqlExpr.StringLit("%"), Scalars.pureToString(TextForm.PURE, t, x));
         }
         if (t == Type.Primitive.DECIMAL || t instanceof Type.PrecisionDecimal) {
             // a declared-precision Decimal IS a Decimal: its representation carries the D too
-            return ReprParts.cat(ReprParts.pureToString(styled, Type.Primitive.DECIMAL, x),
+            return Scalars.cat(Scalars.pureToString(TextForm.PURE, Type.Primitive.DECIMAL, x),
                     new SqlExpr.StringLit("D"));
         }
         // a Float (the edition program's step 8, 2026-11-26): the toString spelling, lite's own text of a Float, as
         // every text the program goes on computing with is (tenet 1 as the user amended it on 2026-11-25); numbers,
         // booleans, and the Any carrier: the toString spelling IS the representation
-        return ReprParts.pureToString(styled, t, x);
+        return Scalars.pureToString(TextForm.PURE, t, x);
     }
 
     /** The NODE-directed spelling ({@code format('%r', x)}): a date literal prints its {@code %} form as written; strings
      *  quote with backslash-escapes. */
-    static SqlExpr formatR(Styled styled, @com.legend.base.Nullable TypedSpec typed, SqlExpr e) {
+    static SqlExpr formatR(@com.legend.base.Nullable TypedSpec typed, SqlExpr e) {
         if (typed != null) {
-            SqlExpr dp = dateReprOf(styled, typed, e);
+            SqlExpr dp = dateReprOf(typed, e);
             if (dp != null) {
-                return ReprParts.cat(new SqlExpr.StringLit("%"), dp);
+                return Scalars.cat(new SqlExpr.StringLit("%"), dp);
             }
             if (typed.info().type() instanceof Type.Primitive p && p != Type.Primitive.STRING) {
                 // a number, a Boolean, a Decimal: pure's representation by its type
-                return representationOf(styled, p, e);
+                return representationOf(p, e);
             }
         }
         // CAST first: identity for a real string; keeps a DEAD branch VALID SQL -- DuckDB type-checks dead branches
@@ -96,15 +97,15 @@ final class PureTexts {
         SqlExpr escaped = SqlExpr.Call.of(SqlFn.REPLACE, SqlExpr.Call.of(SqlFn.REPLACE, se,
                 new SqlExpr.StringLit("\\"), new SqlExpr.StringLit("\\\\")), new SqlExpr.StringLit("'"),
                 new SqlExpr.StringLit("\\'"));
-        return ReprParts.cat(new SqlExpr.StringLit("'"), escaped, new SqlExpr.StringLit("'"));
+        return Scalars.cat(new SqlExpr.StringLit("'"), escaped, new SqlExpr.StringLit("'"));
     }
 
-    /** A date's representation, or null when not a date: a DateTime's the style's text ({@link Styled#dateTimes}: a
-     *  literal's written text handed to it), any other date literal's as written. */
-    private static @com.legend.base.Nullable SqlExpr dateReprOf(Styled styled, TypedSpec typed, SqlExpr e) {
+    /** A date's representation, or null when not a date: a DateTime's legend-pure's text ({@link TextForm#PURE}: a
+     *  literal's written text), any other date literal's as written. */
+    private static @com.legend.base.Nullable SqlExpr dateReprOf(TypedSpec typed, SqlExpr e) {
         if (typed.info().type() == Type.Primitive.DATE_TIME) {
-            return styled.dateTimes().dateTimeText(e, typed instanceof TypedCDate cd ? cd.value().canonicalText() : null);
+            return TextForm.PURE.dateTimeText(e, typed instanceof TypedCDate cd ? cd.value().canonicalText() : null);
         }
-        return ReprParts.dateLiteralText(typed);
+        return Scalars.dateLiteralText(typed);
     }
 }

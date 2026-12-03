@@ -30,7 +30,7 @@ import java.util.function.Function;
  * of 2026-11-19 ~20:05, "toCSV yes toString or another easy database sql that makes sense"; a date-time cell lite's
  * DateTime text, S312, relayed by the orchestrator 2026-11-25). Like any other function, the database computes the text
  * (tenet 1): one scalar subquery, a {@code STRING_AGG} of the relation's rows in the relation's own order. Each cell is
- * the PRODUCT's own text node of its value on every plan style ({@link Styled#PRODUCT}: the cells of a text used further
+ * the PRODUCT's own text node of its value on every door ({@link TextForm#LITE}: the cells of a text used further
  * in a query are lite's text, the user's ~18:12 ruling, "Yes record it"; until B2b's S6, under the edge's style the edge
  * dialect's value passes re-spell a Float and a DateTime cell as they re-spell any such text there -- a window recorded
  * in docs/records/compat-b2-progress.md's S5a, pinned by FloatTextTest; closed for toCSV's Float cell, the
@@ -374,16 +374,16 @@ final class ProductRelationText {
         return SqlExpr.Call.of(SqlFn.FLOAT_FULL_TEXT, d);
     }
 
-    /** The product's text of a value of type {@code t}: the scalar toString rule's arms ({@link Scalars}), under the
-     *  product's style. */
+    /** The product's text of a value of type {@code t}: the scalar toString rule's arms ({@link Scalars}), in lite's
+     *  form. */
     private static SqlExpr valueText(Type t, SqlExpr x) {
         if (t == Type.Primitive.DATE_TIME) {
-            return Styled.PRODUCT.dateTimes().dateTimeText(x, null);
+            return TextForm.LITE.dateTimeText(x, null);
         }
         if (t == Type.Primitive.FLOAT) {
             return Scalars.floatRepr(x);
         }
-        return Scalars.pureToString(Styled.PRODUCT, t, x);
+        return Scalars.pureToString(TextForm.LITE, t, x);
     }
 
     private static SqlExpr quoted(SqlExpr s) {

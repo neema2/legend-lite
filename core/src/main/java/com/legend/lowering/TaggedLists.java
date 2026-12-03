@@ -834,19 +834,19 @@ public final class TaggedLists {
     }
 
     /** The list's print, Pure's: {@code [e1, e2, ...]}, each element printed as its kind. */
-    static SqlExpr print(Styled styled, SqlExpr.TaggedList tl) {
-        // the style's two-form kind (B8, 2026-11-17): the product's JSON array (the user's ruling of 2026-11-10), the
-        // edge's legend-pure [e1, e2]
-        return styled.lists().mixedList(styled, tl);
+    static SqlExpr print(TextForm form, SqlExpr.TaggedList tl) {
+        // the calling function's own form (census C10, 2026-12-03; the style's two-form kind until then, B8,
+        // 2026-11-17): lite's JSON array (the user's ruling of 2026-11-10), legend-pure's [e1, e2]
+        return form.mixedList(tl);
     }
 
     /** A mixed list as a JSON array: each element as its kind writes a JSON value -- a number and a Boolean as their
      *  text, anything else a JSON string of its text. */
-    static SqlExpr json(Styled styled, SqlExpr.TaggedList tl) {
+    static SqlExpr json(TextForm form, SqlExpr.TaggedList tl) {
         String p = "_tlj";
         // through map's one carrier emission (the carrier purity ratchet: no new direct LIST_ site)
         SqlExpr texts = map(tl, new SqlExpr.Lambda(List.of(p),
-                MixedEncoding.perCandidate(tl.element(SqlExpr.Column.derived(null, p)), (k, v) -> jsonValue(styled, k, v))));
+                MixedEncoding.perCandidate(tl.element(SqlExpr.Column.derived(null, p)), (k, v) -> jsonValue(form, k, v))));
         return Scalars.cat(new SqlExpr.StringLit("["),
                 SqlExpr.Call.of(SqlFn.COALESCE,
                         new SqlExpr.ReduceCollection(SqlAgg.Fn.STRING_AGG, texts, List.of(new SqlExpr.StringLit(","))),
@@ -855,8 +855,8 @@ public final class TaggedLists {
     }
 
     /** {@code v} of kind {@code k} as a JSON value's text. */
-    static SqlExpr jsonValue(Styled styled, Type k, SqlExpr v) {
-        SqlExpr text = Scalars.pureToString(styled, k, v);
+    static SqlExpr jsonValue(TextForm form, Type k, SqlExpr v) {
+        SqlExpr text = Scalars.pureToString(form, k, v);
         if (k == Type.Primitive.INTEGER || k == Type.Primitive.FLOAT || k == Type.Primitive.DECIMAL
                 || k == Type.Primitive.NUMBER || k == Type.Primitive.BOOLEAN) {
             return text;

@@ -243,30 +243,11 @@ public final class Lowerer {
     // (traceText, an execution's trace text in a TDS cell: gone 2026-12-03, C05 of the one-edition program -- the
     // cell is the id, and legend-engine's edition writes its words around a read of the comment, TraceComments)
 
-    /** The plan style's lowering forms (the separation census's B8 and B7, 2026-11-17). (The door's edition's table
-     *  went with L4 of the one-edition program, 2026-12-02: each of its rows, and each check its audience does not
-     *  write, is a function the type-checker writes for the edition, settled by the planner from where it runs; and with
-     *  it the style's text facets: the texts only legend-pure writes, refused in lite's edition by the type-checker
-     *  (census C08), a DateTime's text and a list's, lite's on every door (C11, C10).) A Lowerer no planner handed a style
-     *  has none and refuses by name when a rule asks (the audit's K6, 2026-11-17: no implicit "no edge" default, G7);
-     *  the product's is {@link Styled#PRODUCT}, chosen explicitly. */
-    private @com.legend.base.Nullable Styled styled;
-
-    /** The planner's style's text facets and plain raises ({@code PlanEnv.styled}). */
-    public Lowerer withStyled(Styled style) {
-        this.styled = style;
-        return this;
-    }
-
-    /** The style's text facets a native's rule reads ({@link Styled}). */
-    private Styled styled() {
-        Styled s = styled;
-        if (s == null) {
-            throw new IllegalStateException("a native's text facets and plain raises: a Lowerer no planner handed a"
-                    + " plan style (PlanEnv.configure, or withStyled(Styled.PRODUCT) explicitly) has none");
-        }
-        return s;
-    }
+    // (The plan style's text facets, Styled, handed here by withStyled, went with census C10 and C11 of the
+    // one-edition program, 2026-12-03: a list's and a DateTime literal's text are the calling function's own,
+    // TextForm, lite's toString and format writing lite's, the functions legend-pure's and legend-engine's editions
+    // write for them legend-pure's. The door's edition's table went with L4, 2026-12-02; the texts only legend-pure
+    // writes are refused in lite's edition by the type-checker, census C08.)
 
     // (legend-engine's result envelope, the plan style's ResultEnvelopes facet: gone 2026-11-30, part B's B8a -- a
     // compatibility door prints it at the edge where a test reads it, edge.UpstreamPrints and edge.JsonWalk)
@@ -414,7 +395,7 @@ public final class Lowerer {
      * Here, because every position passes here: a window's column and a reducer's input never pass {@link #scalar}.
      */
     private SqlExpr written(TypedNativeCall call, List<SqlExpr> args) {
-        SqlExpr e = Scalars.lower(call, args, implementations, styled());
+        SqlExpr e = Scalars.lower(call, args, implementations);
         if (verbatimEquality) {
             return EqNot.verbatim(true, e);
         }
@@ -5015,7 +4996,8 @@ public final class Lowerer {
     /** {@code format} over a literal argument list: printf's slots, each of its OWN static kind, never a collection
      *  value. */
     private static boolean formatOverSlots(TypedNativeCall n) {
-        return Pure.AT_STRING_FORMAT.contains(n.callee().id()) && n.args().get(1) instanceof TypedCollection slots
+        return (Pure.AT_STRING_FORMAT.contains(n.callee().id()) || Pure.AT_LEGEND_LITE_FORMAT_AS_PURE.contains(n.callee().id()))
+                && n.args().get(1) instanceof TypedCollection slots
                 && !slots.elements().isEmpty();
     }
 
