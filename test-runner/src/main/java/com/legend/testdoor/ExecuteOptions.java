@@ -98,6 +98,14 @@ public record ExecuteOptions(PlanningOptions planning, com.legend.executionplan.
         return new ExecuteOptions(planning.withUpstreamPlans(plans), stores);
     }
 
+    /** These options with the tests' harness's translator of setup SQL written for another database (legend-engine's
+     *  H2 text on DuckDB or Postgres) installed, or none ({@code null}): set by the door definition that runs the harness
+     *  ({@code compat.HarnessDoor}), never by a product caller (census C04, 2026-12-03: until then the harness's own
+     *  subclasses of the product's DuckDB and Postgres dialects translated it, {@code SqlDialect.raw}). */
+    public ExecuteOptions withSetupText(com.legend.testplan.@com.legend.base.Nullable SetupText text) {
+        return new ExecuteOptions(planning.withSetupText(text), stores);
+    }
+
     /** These options over the corpus's PRELOADED catalog (2026-12-01; {@code TestExecution.preloadCatalog}): the body
      *  names the catalog named for its model and places no registration of the model's rows. Nothing is trusted: where
      *  no preload made that catalog, or the process's catalog is another, exec refuses the run by the catalog's name. */

@@ -136,13 +136,14 @@ public final class TestDoor {
             com.legend.testexecutionplan.BodyFacts facts,
             boolean catalogPreloaded) {
         return planned(body, runtime, features, asserts, systemRouted, stores, edge, style, facts, catalogPreloaded,
-                Map.of());
+                Map.of(), null);
     }
 
     /** {@link #planned(TypedQuery, String, Set, Asserts, boolean, com.legend.executionplan.DataStores,
      *  com.legend.testexecutionplan.Edge, com.legend.database.PlanStyle, com.legend.testexecutionplan.BodyFacts,
      *  boolean)} with the rows of the body's plan handles the tests' harness computed ({@code PlanTextStage}), which the
-     *  program's statements start from. */
+     *  program's statements start from, and the harness's translator of setup SQL written for another database
+     *  ({@link SetupText}; none: as written), which each {@code executeInDb} statement takes. */
     static TestPlan planned(TypedQuery body, String runtime, Set<Feature> features, Asserts asserts,
             boolean systemRouted,
             com.legend.executionplan.DataStores stores,
@@ -150,8 +151,9 @@ public final class TestDoor {
             com.legend.database.PlanStyle style,
             com.legend.testexecutionplan.BodyFacts facts,
             boolean catalogPreloaded,
-            Map<String, Map<String, List<List<String>>>> handleRows) {
-        TestKinds kinds = new TestKinds(body, runtime, asserts, stores, catalogPreloaded, handleRows);
+            Map<String, Map<String, List<List<String>>>> handleRows,
+            @com.legend.base.Nullable SetupText setupText) {
+        TestKinds kinds = new TestKinds(body, runtime, asserts, stores, catalogPreloaded, handleRows, setupText);
         PlanMaker.Program program = PlanMaker.program(body, runtime, features, kinds, systemRouted, style);
         List<PlannedStep> planned = program.steps();
         // each step the planner holds as the test plan holds it: a product node, a frame let's eager run (M9: sent under

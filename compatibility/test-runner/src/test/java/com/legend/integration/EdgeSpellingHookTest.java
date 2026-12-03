@@ -196,7 +196,10 @@ class EdgeSpellingHookTest {
     private static final Map<String, Set<String>> HARNESS_OVERRIDES = new TreeMap<>(Map.of(
             // (DuckDB's scanOrderPasses: 2026-11-30, step 8's part B's B9, carried by step 9 -- the scan-order imitation
             // deleted, the hook with it; a shrink)
-            "DuckDb", Set.of("raw"), "Postgres", Set.of("raw")));
+            // (DuckDb's and Postgres's raw, legend-engine's H2 setup SQL translated: deleted 2026-12-03, census C04 of the
+            // one-edition program -- the harness's translator is the test runner's option, compat.HarnessText.SETUP_TEXT,
+            // applied before the core plans a body; the core's SqlDialect.raw went with it; a shrink)
+            ));
 
     /** The methods {@code c} declares that override a product dialect's method which is not a
      *  {@link com.legend.sql.dialect.SpellingArm}: a decision the edge must not take ({@code EdgeMayOverride}, used
@@ -274,7 +277,9 @@ class EdgeSpellingHookTest {
                 own.add(type.name());
             }
         }
-        assertEquals(Set.of("DuckDB", "Postgres"), own, "the databases the harness has its own dialect of");
+        // (DuckDB and Postgres, the harness's own two dialects until 2026-12-03, census C04: deleted with their
+        // translation hook, now the test runner's option compat.HarnessText.SETUP_TEXT; a shrink)
+        assertEquals(Set.of(), own, "the databases the harness has its own dialect of");
     }
 
     /** The tests' harness's dialects, checked as the edge's are (2026-11-26, the edition program's step 9, slice 2;

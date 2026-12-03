@@ -109,8 +109,14 @@ final class TestKinds implements ProgramKinds {
     private final java.util.Map<String, java.util.Map<String, List<List<String>>>> handleRows;
     private boolean seeded;
 
+    /** The tests' harness's translator of setup SQL written for another database ({@link SetupText}), which each
+     *  {@code executeInDb} statement takes; null: as written. */
+    private final @com.legend.base.Nullable SetupText setupText;
+
     TestKinds(TypedQuery body, String runtime, TestDoor.Asserts asserts, com.legend.executionplan.DataStores stores,
-            boolean catalogPreloaded, java.util.Map<String, java.util.Map<String, List<List<String>>>> handleRows) {
+            boolean catalogPreloaded, java.util.Map<String, java.util.Map<String, List<List<String>>>> handleRows,
+            @com.legend.base.Nullable SetupText setupText) {
+        this.setupText = setupText;
         this.scan = new QueryDoor.Scan(body, runtime);
         this.asserts = asserts;
         this.body = body;
@@ -539,7 +545,7 @@ final class TestKinds implements ProgramKinds {
             // load (B1, 2026-11-11, census M7-seed STAYING: as a load they lost the script's transaction bracket and
             // abort, its ledger on failure and the B8 refusal -- the M1 correctness audit's C3, 2026-11-09)
             script.addAll(EffectPlanner.statements(e.call(), values, e.body(),
-                    e.env().withDialect(program.dialect())));
+                    e.env().withDialect(program.dialect()), setupText));
         }
         if (last) {
             close(program);

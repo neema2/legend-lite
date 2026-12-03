@@ -284,13 +284,6 @@ public abstract class AnsiSqlRenderer implements SqlDialect {
         return v.toPlainString();
     }
 
-    /** {@inheritDoc} A raw statement AS WRITTEN (Phase 6's B4 (ii), 2026-11-17): a SPELLING arm -- the statement's
-     *  text, no decision -- so the tests' harness's DuckDB and Postgres translate legend-engine's H2 text here. */
-    @SpellingArm
-    @Override
-    public String raw(String statement, @com.legend.base.Nullable String writtenFor) {
-        return statement;
-    }
 
     /** Whether this dialect reads a column STORED as {@code t} other than as the database holds
      *  it ({@link SqlExpr.StoredRead}). Base: a type Pure cannot name ({@code OTHER},
@@ -665,9 +658,10 @@ public abstract class AnsiSqlRenderer implements SqlDialect {
             // execution): written by the compatibility edge's engine-text dialect until A2 (2026-11-19, CP-4), refused
             // by name by the product's (J6 of the edge audit, 2026-11-17: the base renderer wrote the FreeMarker)
             case SqlSource.Values v -> valuesSource(writer, v);
-            // authored raw SQL as a relation source (the typed executeInDb grid) — carried text, parenthesized, in
-            // this session's language (raw: the engine's H2 text translated, any other as written)
-            case SqlSource.RawSql r -> writer.append("(").append(raw(r.sql(), r.writtenFor()))
+            // authored raw SQL as a relation source (the typed executeInDb grid) — carried text, parenthesized, AS
+            // WRITTEN (text written for another database is translated by the tests' harness before the core plans the
+            // body, testplan.SetupTextStage; census C04, 2026-12-03)
+            case SqlSource.RawSql r -> writer.append("(").append(r.sql())
                     .append(") AS ").append(aliasIdent(r.alias()));
             // a catalog grid of the session's database: where it keeps its catalog is the dialect's
             case SqlSource.GridReport g -> gridReport(writer.append("("), g).append(") AS ").append(aliasIdent(g.alias()));

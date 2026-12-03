@@ -836,14 +836,14 @@ class HookRulingTest {
     @Test
     void eachSpellingHooksProductDefault() throws Exception {
         for (com.legend.model.ConnectionDefinition.DatabaseType t : com.legend.database.Databases.implemented()) {
-            com.legend.sql.dialect.SqlDialect d = com.legend.database.Databases.dialect(t);
             java.util.Set<String> refused = new java.util.TreeSet<>();
             assertEquals(List.of(), productRaiseDiffers(() -> com.legend.database.Databases.dialect(t), refused),
                     t + ": the product raises its site's token");
             // no product dialect refuses a raise today (measured 2026-11-18): one that does is pinned here, by kind
             assertEquals(java.util.Set.of(), refused, t + ": a product dialect refuses a raise");
-            assertEquals("Create Table f(x FLOAT)", d.raw("Create Table f(x FLOAT)", "ENGINE_TEXT"),
-                    t + ": the product runs a raw statement as written");
+            // (the pin that the product runs a raw statement as written, d.raw(...): deleted 2026-12-03 with
+            // SqlDialect.raw, census C04 -- no core dialect has a raw statement's arm; the test planner translates where
+            // the tests' harness installed a translator, testplan.SetupText)
             // (the pin that the product's scanOrderPasses adds none: 2026-11-30, step 8's part B's B9, carried by step 9, the scan-order
             // imitation deleted, the hook with it)
         }

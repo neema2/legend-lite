@@ -47,16 +47,20 @@ public final class TestPlanner {
         com.legend.testexecutionplan.BodyFacts facts = facts(typed);
         // none given: the one runtime the body's from()s name (A5, PlanMaker.runtimeOf)
         String runtimeFqn = com.legend.planner.PlanMaker.runtimeOf(typed, given);
-        SqlDialect dialect = options.style().dialect(com.legend.Compiler.executesOn(typed.context(),
-                runtimeFqn).type());
+        com.legend.model.ConnectionDefinition.DatabaseType session = com.legend.Compiler.executesOn(typed.context(),
+                runtimeFqn).type();
+        SqlDialect dialect = options.style().dialect(session);
         BodyDriver.refusePlanHandlesOffTheEdge(typed, options);
         // legend-engine's plan-text calls answered by the tests' harness, and its plan handles' rows, BEFORE the core
         // plans the body: the core answers none of them (C07b, the one-edition map of 2026-12-03, piece B)
         PlanTextStage.Staged staged = PlanTextStage.staged(typed, runtimeFqn, dialect, options);
+        // setup SQL written for another database translated for this one, where the tests' harness installed a
+        // translator, BEFORE the core plans the body: the core runs every statement as written (C04, the map's piece C)
+        TypedQuery setUp = SetupTextStage.staged(staged.body(), options.setupText(), session);
         // a test-data generator the body binds planned first (B2d.2, 2026-11-11): its reads the values they are, so the
         // body is classed and planned as any other; its texts print a timestamp as its code's edition means (C13, the
         // one-edition program's L7, 2026-12-03: a fact on the generator's node; the style's two-form printing until then)
-        return plan(withUnreadLets(GeneratedTestData.planned(staged.body(), dialect, runtimeFqn,
+        return plan(withUnreadLets(GeneratedTestData.planned(setUp, dialect, runtimeFqn,
                 options.style())), runtimeFqn,
                 dialect, options, facts, staged.handleRows());
     }
@@ -209,7 +213,8 @@ public final class TestPlanner {
         try (var p = com.legend.base.RunScope.plans("a test body's program")) {
             plan = TestDoor.planned(typed, runtimeFqn, options.features(),
                     asserts == null ? TestDoor.Asserts.NONE : asserts, systemRouted, options.stores(),
-                    options.edge(), options.style(), facts, options.catalogPreloaded(), handleRows);
+                    options.edge(), options.style(), facts, options.catalogPreloaded(), handleRows,
+                    options.setupText());
         }
         // the caller's sink for an answer a statement sends is asked for before anything is sent, as the walk asks
         // for it before its last statement runs (M5f's audit S1: a caller may refuse the shape); a constant's when the

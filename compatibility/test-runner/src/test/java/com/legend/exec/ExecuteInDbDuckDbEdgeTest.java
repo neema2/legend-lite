@@ -24,9 +24,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class ExecuteInDbDuckDbEdgeTest {
 
-    /** The compatibility edge's road, in the tests' harness's dialects. */
+    /** The compatibility edge's road, in the tests' harness's dialects, with the harness's translator of legend-engine's
+     *  H2 setup SQL (census C04, 2026-12-03: until then the harness's own DuckDB dialect translated it). */
     private static final com.legend.testdoor.ExecuteOptions EDGE =
-            com.legend.testdoor.ExecuteOptions.NONE.withStyle(com.legend.testing.EdgeProgram.harnessStyle());
+            com.legend.testdoor.ExecuteOptions.NONE.withStyle(com.legend.testing.EdgeProgram.harnessStyle())
+                    .withSetupText(com.legend.compat.HarnessText.SETUP_TEXT);
 
     private Connection conn;
 

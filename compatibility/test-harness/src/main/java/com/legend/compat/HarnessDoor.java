@@ -258,6 +258,9 @@ public enum HarnessDoor {
         return options.withStyle(style(harness))
                 .withSqlTextArm(compatibility && harness.assertsUpstreamsSqlText() ? EdgeEngineTestText.INSTANCE : null)
                 .withUpstreamPlans(compatibility ? EnginePlanTexts.INSTANCE : null)
+                // the harness's setup SQL is H2's: translated for a lane on DuckDB or Postgres by the test planner before
+                // the core plans a body (census C04, 2026-12-03: until then the harness's own dialects, SqlDialect.raw)
+                .withSetupText(harness.setupSqlIsUpstreams() ? HarnessText.SETUP_TEXT : null)
                 .withJudges(judges);
     }
 
