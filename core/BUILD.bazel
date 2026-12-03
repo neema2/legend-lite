@@ -777,6 +777,8 @@ legend_java_library(
     deps = [
         ":core_tests_lib",
         ":edge",
+        # legend-engine's store refusal words (L7's C39, 2026-12-03): the saved-query tests read the edge's answer
+        ":edge_store_words",
         # the shipped server's root (D1.0b, 2026-11-12): the HTTP tests start the server legend-engine's clients call
         ":edge_server",
         # (the tests' harness, the replay referee's database, legend-engine projects' own tests and their service tests,

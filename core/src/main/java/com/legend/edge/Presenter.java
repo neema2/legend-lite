@@ -224,8 +224,9 @@ public final class Presenter {
                     Object cell = batch.get(row, i);
                     if (cell != null && com.legend.result.ArrowWriter.kind(c) == com.legend.result.ArrowWriter.Kind.UNION) {
                         int slot = batch.tag(row, i);
-                        cell = new com.legend.result.TaggedCell(slot,
-                                legendPureCell(com.legend.result.RowDecode.taggedSlots(c).get(slot), cell));
+                        // a cell that is there spells as a cell that is there (legendPureCell keeps null for null only)
+                        cell = new com.legend.result.TaggedCell(slot, java.util.Objects.requireNonNull(
+                                legendPureCell(com.legend.result.RowDecode.taggedSlots(c).get(slot), cell)));
                     } else {
                         cell = legendPureCell(c, cell);
                     }
