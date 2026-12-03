@@ -432,6 +432,26 @@ Every landing step reports these numbers first, before and after. The guard that
      been lowered; the one that moved between the two commits went down (`channel_b.grammar.judge.plan`, -79). The eight
      are lowered to what they measure (`bazel run //pct:update_ratchets`, 2026-12-03), a shrink; no discovery count
      moved.
+31. **A swapped call keeps what its code wrote; the reference lane types in legend-pure's edition** (the user,
+   2026-12-03: "Yes add the original when we swap function but make sure nothing uses it for any real decision"; the
+   follow-up item 30 names). Where the type-checker gives a call its edition's own function (`Typer.doorsOwn`), the call
+   keeps the overload its code resolved to and how many arguments the code wrote (`TypedNativeCall.written`,
+   `87624afbf`): provenance for a measurement, left out of equality and the record's text, read by no main class of any
+   module (`ArchitectureTest.nothingDecidesByWhatAnEditionSwapped`, run again over the system's jars, bitten by a planted
+   reader; `EdgeOnlyDataTest` rules its two components read by no product code). `WrittenAs` and its readers (the
+   print door, the asserts, the order-free join) are unchanged: the new field drives no decision. The reference lane
+   (`OurResolutions`) types `core_relational` in legend-pure's edition and reports the written overload. The lane's
+   re-run and golden: the heavy session's report, recorded when it is in.
+32. **The 30 November list's decisions, re-checked** (2026-12-03, a read-only pass over the records; the newest copy of
+   `WHAT-IS-LEFT-2026-11-30.md` is on `claude/peaceful-wright-7z5yr2`, `063d68dea`, not on `main`). Already ruled, off
+   the list: `eq` of two Pairs or Lists built apart (S436, the user's "Yes to all decision", 2026-11-29); slice 7's
+   pins 314 / 17 / 102 (F5, the user's "okay", 2026-11-30; the two guards' comments now quote it). Still open, put to
+   the user again the same day: `is` (identity in the product, or a ruled refusal on lite's door); "the same JSON
+   document" (a product function, or the assert's own definition); the recorded inconsistency of
+   `abs(1.5 - 2.5)->cast(@Number) <= 1->cast(@Number)`, false, beside the same arithmetic cast inside, true (fix, or a
+   register row); B10, reading the golden instead of printing the actual (unparked: step 9 merged 2026-12-01); and
+   deleting the slice 7 scratch branches (17 on the remote). The newer copy adds three of the next program's: phase
+   1's design, the core API proposal's decisions A to H, the shrink-only script following a renamed file.
 
 ## 3. What is proven (branch `claude/edition-proof-z7trsb`, draft PR #147 for CI)
 

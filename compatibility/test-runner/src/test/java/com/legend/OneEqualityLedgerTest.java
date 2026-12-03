@@ -226,7 +226,9 @@ class OneEqualityLedgerTest {
      *  {@code Scalars} before the file first landed, on the user's "Yes fix the other comparisons" of the same day;
      *  {@code Scalars} is no file of the ledger, so no counted line became uncounted). The number was put to the
      *  user as a new pin needing confirmation, twice, 2026-11-28; the answer: "Let's land this" -- a go for the
-     *  landing, not a yes to the number, which is put to the user again by name in the landing report. */
+     *  landing, not a yes to the number, which is put to the user again by name in the landing report. Confirmed: the
+     *  user's "okay" to F5, "slice 7's 314 / 17 / 102" (2026-11-30, step-6b/ONE-EQUALITY-BURNDOWN.md, the F table;
+     *  recorded here 2026-12-03 by the re-check of that day's open decisions). */
     private static final int DOORS_RULES_LINES = 314;
 
     @Test
