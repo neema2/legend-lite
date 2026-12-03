@@ -82,9 +82,19 @@ final class PlanTextStage {
         boolean changed = false;
         RuntimeException failure = null;
         Map<com.legend.model.FunctionId, Boolean> memo = new java.util.HashMap<>();
+        java.util.Set<String> judgesOnly = readByJudgesOnly(body);
         for (int i = 0; i < body.size(); i++) {
             TypedSpec statement = body.get(i);
             List<TypedSpec> letPrefix = List.copyOf(out);
+            if (statement instanceof com.legend.compiler.spec.typed.TypedLet let && judgesOnly.contains(let.name())) {
+                // a let only asserts read is no statement of the planner's (it is read where each assert's side is
+                // planned, after inlining): left as written for its judges, which stage it there (stagedSide), so a
+                // judge that reads its producer itself (the SQL-text assert's `assertSameSQL(golden, $sql)`) still
+                // meets it (the spikes' round, 2026-12-03: three corpus bodies refused until then)
+                handles(statement, letPrefix, specs, env, plans, rows);
+                out.add(statement);
+                continue;
+            }
             TypedSpec staged;
             // a handle's rows the harness's plan model cannot build register nothing (its named refusals); any other
             // failure refuses the body at planning, as it did where the core registered them (DatabaseHalfDe5Test's
@@ -136,6 +146,45 @@ final class PlanTextStage {
             return new TypedCString(plans.ddlText(ds, env), ds.info());
         }
         return n;
+    }
+
+    /** The lets of {@code body} read, directly or through another let, by asserts ({@link #judged}) alone: never by a
+     *  statement the planner plans itself, nor by a let no statement reads (the planner plans that one as a
+     *  statement, {@code TestPlanner.withUnreadLets}). */
+    private static java.util.Set<String> readByJudgesOnly(List<TypedSpec> body) {
+        java.util.Set<String> byJudges = new java.util.HashSet<>();
+        java.util.Set<String> byPlanner = new java.util.HashSet<>();
+        for (int i = 0; i < body.size(); i++) {
+            TypedSpec statement = body.get(i);
+            List<TypedSpec> before = body.subList(0, i);
+            java.util.Set<String> read = new java.util.HashSet<>();
+            for (TypedSpec let : ThroughHelpers.letsRead(statement, before)) {
+                read.add(((com.legend.compiler.spec.typed.TypedLet) let).name());
+            }
+            if (statement instanceof com.legend.compiler.spec.typed.TypedLet let) {
+                if (!readLater(let.name(), body.subList(i + 1, body.size()))) {
+                    byPlanner.add(let.name());
+                    byPlanner.addAll(read);
+                }
+            } else if (judged(statement)) {
+                byJudges.addAll(read);
+            } else {
+                byPlanner.addAll(read);
+            }
+        }
+        byJudges.removeAll(byPlanner);
+        return byJudges;
+    }
+
+    /** Whether a statement of {@code after} reads {@code name}. */
+    private static boolean readLater(String name, List<TypedSpec> after) {
+        for (TypedSpec s : after) {
+            if (com.legend.compiler.spec.typed.FreeVars.of(
+                    s instanceof com.legend.compiler.spec.typed.TypedLet let ? let.value() : s).contains(name)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** An assert, or a call of the test's own that answers a Boolean (an assert helper's answer): its sides are
