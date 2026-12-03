@@ -184,8 +184,8 @@ public final class PlanAllocations {
      *  form computes its own text alone). */
     static String activitySql(List<TypedSpec> chain, @Nullable String mappingFqn, SpecCompiler specs, PlanEnv env,
             boolean recorded) {
-        return env.style().twoForm(ActivityTexts.class, LITE_ACTIVITY).activitySql(chain, mappingFqn, specs, env,
-                recorded);
+        // SPIKE (C14, measure only): every door's activity SQL is lite's own, for the database the statement runs on
+        return activityLiteSql(chain, mappingFqn, specs, env);
     }
 
     /** The product's form of {@link ActivityTexts}: lite's own SQL for the chain ({@link #activityLiteSql}). */
