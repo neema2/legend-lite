@@ -98,7 +98,7 @@ server's mounts at `server.LegendHttpServer`; the test audience at `test.PureTes
 calls from outside a hook's place (247 today, to 0), flags (27, to 0), ways into each point place (the step after
 inlining 5, to 1), and the hook types of each place, listed. `OneSeamLedgerTest` stays as it is until then.
 
-## Spike C, printing through one presenter call: PASS as reported (branch `claude/spike-c-one-print-f4703r`, `80796da3`); its independent audit pending
+## Spike C, printing through one presenter call: PASS, with conditions for the build (branch `claude/spike-c-one-print-f4703r`, `80796da3`; audited)
 
 **The question.** Can a test run's printing go through one call, covering the four printed answers and a caught
 error's words?
@@ -138,6 +138,36 @@ round.
 **The working session's reading.** The diff is what the report says (11 files, +82 / -152). Two calls at two points,
 both where a typed value is back in Java for the host judge; which ONE class is this hook's place is settled with
 spike D, which decides what else of `EdgeHearing` stays.
+
+**The independent audit** (a subagent given the brief and the diff, not the report; read only; its findings are
+`audit-spike-c.md` beside this page): **the PASS stands with conditions.** The printing half keeps its behaviour; two
+calls is the honest answer; the error's words through the hearing and not `ErrorRecord.Words` is right. What the build
+must do differently:
+1. **Keep the hook typed out.** The user's word on this very hook (2026-11-29): "make it all strongly typed both ways
+   in and out". The four members answered a `String`, a `List<String>`, a `long` and a `boolean`; the spike's one
+   member answers untyped rows, and the edge makes the column facts the host judge types the side by, checked against
+   nothing. The build's one member answers a sealed result in `testexecutionplan` (a text, its lines, an Integer, a
+   Boolean), each variant giving its own rows: still one call, still no switch in the run.
+2. **No second copy of lite's words.** The database judge's binding now hard-codes `String.valueOf(error.getMessage())`
+   in `TestRun` where `NoEdgeRun#caught` already holds it. It answers the same on every run a door builds (both
+   compatibility doors allow the host judge alone, enforced where the options are made), but only by convention: the
+   hearing and the options are handed in apart, and under both judges with an edge's hearing the two halves would word
+   an error differently. The build makes the edge's hearings refuse a plan whose judge is not the host's when they are
+   opened (tenet 5 as a refusal, in edge code), and keeps lite's words in one function both sites call.
+3. **The product's hearing refuses at a different moment.** A printed side of one value whose operand held none was
+   answered empty without asking the hearing; now the product's hearing refuses every printed side by name. Stricter,
+   and in line with invariant 4, but a change nothing tests: decided and tested in the build.
+4. **By the amended measure the two calls are still outside every place** (a verdict step; the assertError judge's
+   catch): 5 to 2, not to 0, until the table says where a test run's presenter is called. The print rule's step 3 names
+   that point; it is the user's to add.
+5. **Run what the spike did not:** `//test-runner:tests` (its `AssertBarTest` cases under the database judge and both
+   are the only tests that reach the changed binding), PCT's channel B at lite's door under both judges and at
+   legend-pure's door (a value's print answers an Integer and a Boolean through the moved switch), the corpus at
+   legend-pure's door, the service tests through `compat.ProjectRun`.
+6. **The guards it moves**, each in the change with its dated note: `OneSeamLedgerTest` (13 to 10),
+   `SystemJavaEvalLedgerTest` (`AssertErrorRuns` 56 to 57), `ValueTextCensusTest` (gone with 2), and
+   `SystemEditionReadsLedgerTest`, which grows by two keys while five leave and so needs the user's word (keeping the
+   `caught` call in `BodyRun` avoids one of the two).
 
 ## Spike D, an SQL-text assert judged at the verdict: PARTIAL as reported -- the shape passes, one answer moves (branch `claude/spike-d-replay-f4703r`, code `efefdb60`); its independent audit pending
 
