@@ -109,27 +109,7 @@ class EngineSubstitutesTest {
 
     /** The product's style handed legend-engine's edition: the product's own dialects and session settings (the
      *  backends' sessions are the product's), every store-bound {@code substring} lowered by the table's row. */
-    private static final com.legend.database.PlanStyle PRODUCT_WITH_THE_TABLE = new com.legend.database.PlanStyle() {
-        @Override
-        public com.legend.sql.dialect.SqlDialect dialect(DatabaseType type) {
-            return com.legend.database.PlanStyle.PRODUCT.dialect(type);
-        }
-
-        @Override
-        public String objectReferenceConnection() {
-            return com.legend.database.PlanStyle.PRODUCT.objectReferenceConnection();
-        }
-
-        @Override
-        public <F> F twoForm(Class<F> kind, F productForm) {
-            // legend-engine's door's edition, read through pure/v1's public style (step 9's S11, 2026-11-30: the edge's
-            // package-private EngineTable.DOOR until then, which this test, compatibility's, reached by its package)
-            return kind == com.legend.planner.Edition.class ? com.legend.edge.PureText.PURE_V1.twoForm(kind, productForm)
-                    : productForm;
-        }
-
-
-    };
+    private static final com.legend.database.PlanStyle PRODUCT_WITH_THE_TABLE = com.legend.database.PlanStyle.PRODUCT /* spike A2: data; legend-engine's edition is the type-checker's */;
 
     private static String query(String subject, String args) {
         return "|" + TABLE + "->extend(~x: r|" + subject + "->substring(" + args.replace("$", subject) + "))"
@@ -255,7 +235,7 @@ class EngineSubstitutesTest {
     void substrAsGivenLowersToTheDatabasesSubstringOverSqlArithmetic_noFoldNoClampNoCheck() {
         ModelContext ctx = Compiler.compileModel(model("type: H2; specification: LocalH2 { }; auth: DefaultH2;"));
         TypedQuery q = Compiler.query(ctx, "|" + TABLE + "->extend(~a: r|" + COLUMN + "->substr(1, 3))->from(t::RT)")
-                .inEdition(com.legend.testing.Lean.editionOf(com.legend.edge.PureText.PURE_V1));
+                .inEdition(com.legend.compiler.spec.edition.Edition.ENGINE);
         String sql = q.plan("t::RT", com.legend.edge.PureText.PURE_V1).sql().toLowerCase(java.util.Locale.ROOT);
         assertTrue(sql.matches("(?s).*substr(ing)?\\(\"?[a-z0-9_]*\"?\\.?desk, \\(?1 \\+ 1\\)?, \\(?3 - 1\\)?\\).*"), sql);
         assertFalse(sql.contains("case"), sql);

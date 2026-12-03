@@ -50,23 +50,7 @@ class HostOnlyCompatibilityTest {
     private static final String BODY = "|meta::pure::functions::asserts::assertEquals(1, x::Firm.all()->size())";
 
     /** THE PLANT: a style that is not the product's, every answer the product's. */
-    private static final PlanStyle PLANTED = new PlanStyle() {
-        @Override
-        public SqlDialect dialect(DatabaseType type) {
-            return PlanStyle.PRODUCT.dialect(type);
-        }
-
-        @Override
-        public String objectReferenceConnection() {
-            return PlanStyle.PRODUCT.objectReferenceConnection();
-        }
-
-        @Override
-        public <F> F twoForm(Class<F> kind, F productForm) {
-            return PlanStyle.PRODUCT.twoForm(kind, productForm);
-        }
-
-    };
+    private static final PlanStyle PLANTED = new PlanStyle(PlanStyle.PRODUCT.h2Settings(), PlanStyle.PRODUCT.objectReferenceConnection()) /* spike A2: data */;
 
     private static TypedQuery body() {
         return Compiler.query(Compiler.compileModel(MODEL), BODY);

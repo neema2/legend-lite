@@ -144,10 +144,8 @@ public final class TestPlanner {
             BodyDriver.ExecEnv bodyEnv = runtimeFqn == null ? null
                     : BodyDriver.bodyEnv(typed, runtimeFqn, dialect, options);
             BodyDriver.ExecEnv env = bodyEnv;
-            if (bodyEnv != null) {
-                // (a body typed under one door's comparison setting is planned in that door's style, or refused)
-                bodyEnv.plan().refuseAnothersEdition(typed.specs());
-            }
+            // (the check that a body was typed in its style's edition: deleted by spike A2, 2026-12-03 -- the style carries
+            // no edition)
             textAppeals = bodyEnv == null ? null : bodyEnv.appeals();
             if (systemRouted) {
                 BodyDriver.ExecEnv on = java.util.Objects.requireNonNull(bodyEnv);

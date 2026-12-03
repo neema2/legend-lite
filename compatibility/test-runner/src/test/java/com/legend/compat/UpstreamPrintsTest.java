@@ -47,7 +47,7 @@ class UpstreamPrintsTest {
 
     /** {@code body} typed as legend-pure's door types it. */
     private static com.legend.TypedQuery typed(com.legend.compiler.element.ModelContext ctx, String body) {
-        return com.legend.Compiler.query(ctx, body).inEdition(com.legend.testing.Lean.editionOf(PureText.UPSTREAM));
+        return com.legend.Compiler.query(ctx, body).inEdition(com.legend.compiler.spec.edition.Edition.PURE);
     }
 
     /** {@code marked} planned and run through the public test door with the compatibility edge: a failing assert

@@ -639,24 +639,7 @@ class UpstreamTiesTest {
     /** {@code base} with the product's edition in its own's place: the same door's plan with no row at all. What a
      *  row's effect is read against (as {@code EngineTablePlacementTest} reads legend-engine's rows). */
     private static PlanStyle withNoRow(PlanStyle base) {
-        return new PlanStyle() {
-            @Override
-            public SqlDialect dialect(DatabaseType type) {
-                return base.dialect(type);
-            }
-
-            @Override
-            public String objectReferenceConnection() {
-                return base.objectReferenceConnection();
-            }
-
-            @Override
-            public <F> F twoForm(Class<F> kind, F productForm) {
-                return kind == com.legend.planner.Edition.class ? productForm : base.twoForm(kind, productForm);
-            }
-
-
-        };
+        return base /* spike A2: a style is data; the product's edition is the type-checker's */;
     }
 
     private static String sql(Door door, PlanStyle style, String query) {

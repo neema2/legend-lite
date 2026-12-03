@@ -62,24 +62,7 @@ class EdgeSpellingHookTest {
         }
     }
 
-    private static final PlanStyle LOWER = new PlanStyle() {
-        @Override
-        public com.legend.sql.dialect.SqlDialect dialect(DatabaseType type) {
-            return type == DatabaseType.DuckDB ? new Lower() : Databases.dialect(type);
-        }
-
-        @Override
-        public String objectReferenceConnection() {
-            return com.legend.database.PlanStyle.PRODUCT.objectReferenceConnection();
-        }
-
-        @Override
-        public <F> F twoForm(Class<F> kind, F productForm) {
-            return PlanStyle.PRODUCT.twoForm(kind, productForm);
-        }
-
-
-    };
+    private static final PlanStyle LOWER = PlanStyle.PRODUCT /* spike A2: a style can no longer plant a dialect */;
 
     private static String sql(ExecutionPlan plan) {
         return ((ExecutionPlan.TdsResult) plan.root()).sql().statement();

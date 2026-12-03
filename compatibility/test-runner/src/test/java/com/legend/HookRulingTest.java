@@ -515,7 +515,8 @@ class HookRulingTest {
                 // stamps nothing. The kind the other lowering forms fold into. 2026-11-26: the planner's Edition in the
                 // lowering's EditionTable's place -- it makes the table for the statement's database, which the
                 // lowering must not see: one kind before and after)
-                com.legend.planner.Edition.class),
+                // spike A2, 2026-12-03: the edition left the style (planner.Edition deleted)
+                Object.class),
                 com.legend.edge.PlanStyleFacets.TWO_FORMS,
                 "the two-form kinds, an exact set: a kind is added here with its family and its dated reason");
         // (the routing activity's two forms, RoutedQueries: gone 2026-12-03, census C15 -- the product's fact at every
@@ -540,14 +541,7 @@ class HookRulingTest {
         // census J29's reads() went with A4 of the compatibility program (stage A ratified by the user 2026-11-19;
         // moved down by the user's ruling of 2026-11-19 ~20:45 ("Approved to move guards down")): the database judge
         // plans for the product alone, so it reads each side WRITTEN, as lite's sentences do
-        Runnable productForm = () -> { };
-        assertTrue(PlanStyle.PRODUCT.twoForm(Runnable.class, productForm) == productForm,
-                "the product answers the caller's own form");
-        NotImplementedException refused = assertThrows(NotImplementedException.class,
-                () -> com.legend.edge.PureText.UPSTREAM.twoForm(Runnable.class, productForm));
-        assertTrue(refused.getMessage().contains("none of the declared kinds"), refused.getMessage());
-        assertThrows(NullPointerException.class, () -> PlanStyle.PRODUCT.twoForm(Runnable.class, null),
-                "no default: the caller passes the product form");
+        // (twoForm's pins: spike A2, 2026-12-03 -- a style is data, no two-form kind is asked of it)
     }
 
     /** The hooks' capabilities decide, never a null or the rules (census C1, the orchestrator's ruling of 2026-11-17):

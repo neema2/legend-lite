@@ -99,25 +99,7 @@ class EngineTablePlacementTest {
         return typed.unchecked();
     }
 
-    static final PlanStyle AS_WRITTEN = new PlanStyle() {
-        @Override
-        public SqlDialect dialect(DatabaseType type) {
-            return PureText.PURE_V1.dialect(type);
-        }
-
-        @Override
-        public String objectReferenceConnection() {
-            return PureText.PURE_V1.objectReferenceConnection();
-        }
-
-        @Override
-        public <F> F twoForm(Class<F> kind, F productForm) {
-            return kind == com.legend.planner.Edition.class ? productForm
-                    : PureText.PURE_V1.twoForm(kind, productForm);
-        }
-
-
-    };
+    static final PlanStyle AS_WRITTEN = PureText.PURE_V1 /* spike A2: a style is data; the edition is the type-checker's */;
 
     private static final ModelContext MODELLED = Compiler.compileModel(MODEL);
 
