@@ -380,9 +380,11 @@ public final class PureV1Writer implements ResultSink {
     public void batch(Batch batch) throws IOException {
         if (shape == ExecutionPlan.TdsResult.Shape.OBJECTS) {
             for (int r = 0; r < batch.size(); r++) {
-                if (!(batch.get(r, 0) instanceof String object)) {
+                if (!(batch.get(r, 0) instanceof String text)) {
                     throw new IllegalStateException("a graph fetch's row holds no object's JSON text: " + batch.get(r, 0));
                 }
+                // its object references in legend-engine's alphabet (census C12d)
+                String object = Presenter.engineReferences(text);
                 if (rows == 0) {
                     firstObject = object;
                 } else {

@@ -97,6 +97,11 @@ class DoorParityCanaryTest {
             return dialect ? new TextDuckDb() : new TrimDuckDb();
         }
 
+        @Override
+        public String objectReferenceConnection() {
+            return PlanStyle.PRODUCT.objectReferenceConnection();
+        }
+
 
         @Override
         public <F> F twoForm(Class<F> kind, F productForm) {

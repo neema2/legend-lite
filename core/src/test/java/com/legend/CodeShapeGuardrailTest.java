@@ -332,6 +332,11 @@ class CodeShapeGuardrailTest {
             // 2026-11-17; Lowerer.plainRaises, B7's of the same day, folded into it). Made visible 2026-11-17:
             // declared over two lines since B17/B8, unseen by the line-based guard; not new state
             "Lowerer.styled",
+            // + 2026-12-03 (the one-edition program's L7, census C12d, the user's "Connection - okay"): an object
+            // reference's connection, the door's connection data the planner hands the lowering (PlanStyle
+            // #objectReferenceConnection), builder-style, set once by PlanEnv.configure before lower(), the same lifecycle
+            // as the time zone's; a lowering form of the style's two-form kind until then (LoweringForms)
+            "Lowerer.objectReferenceConnection",
             // the planner's answer for a comparison of two whole sides met inside an expression (2026-11-27, the
             // edition program's step 6; the user: "why cant we do the work we promised to get to one equality?"):
             // builder-style, set by the planner's lowerer factories (withWholeComparisons) before lower(); and, since

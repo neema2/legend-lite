@@ -171,7 +171,6 @@ public record PlanEnv(ModelContext ctx, @Nullable String runtimeFqn,
      *  went with L4 of the one-edition program, 2026-12-02: refused in lite's edition by the type-checker, census C08.) */
     public com.legend.lowering.Styled styled() {
         return new com.legend.lowering.Styled(
-                style.twoForm(com.legend.lowering.LoweringForms.class, com.legend.lowering.ProductLoweringForms.INSTANCE),
                 style.twoForm(com.legend.lowering.DateTimeTexts.class, com.legend.lowering.Styled.LITE_DATE_TIMES),
                 style.twoForm(com.legend.lowering.ListTexts.class, com.legend.lowering.ProductListTexts.INSTANCE));
     }
@@ -218,6 +217,13 @@ public record PlanEnv(ModelContext ctx, @Nullable String runtimeFqn,
      *  javadoc stood orphaned above the trace text until the review of d6e94cdfe.) */
     public com.legend.lowering.Lowerer configure(com.legend.lowering.Lowerer lowerer) {
         return lowerer.withDbTimeZone(timeZone())
+                .withObjectReferenceConnection(objectReferenceConnection())
                 .withStyled(styled());
+    }
+
+    /** The connection an object reference names, the door's connection data ({@code PlanStyle#objectReferenceConnection},
+     *  census C12d, 2026-12-03): the product's none, legend-engine's door its tests' declared connection. */
+    public String objectReferenceConnection() {
+        return style.objectReferenceConnection();
     }
 }

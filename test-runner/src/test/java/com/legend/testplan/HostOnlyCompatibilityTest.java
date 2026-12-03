@@ -56,6 +56,11 @@ class HostOnlyCompatibilityTest {
             return PlanStyle.PRODUCT.dialect(type);
         }
 
+        @Override
+        public String objectReferenceConnection() {
+            return PlanStyle.PRODUCT.objectReferenceConnection();
+        }
+
 
         @Override
         public <F> F twoForm(Class<F> kind, F productForm) {

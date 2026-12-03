@@ -105,6 +105,11 @@ class EngineTablePlacementTest {
             return PureText.PURE_V1.dialect(type);
         }
 
+        @Override
+        public String objectReferenceConnection() {
+            return PureText.PURE_V1.objectReferenceConnection();
+        }
+
 
         @Override
         public <F> F twoForm(Class<F> kind, F productForm) {

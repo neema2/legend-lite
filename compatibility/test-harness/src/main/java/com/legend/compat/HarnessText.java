@@ -75,6 +75,12 @@ public final class HarnessText {
             return HarnessText.dialect(type);
         }
 
+        /** The base style's: the connection its door's tests declare (census C12d). */
+        @Override
+        public String objectReferenceConnection() {
+            return base.objectReferenceConnection();
+        }
+
 
         @Override
         public String graphKeyDate(String written) {

@@ -645,6 +645,11 @@ class UpstreamTiesTest {
                 return base.dialect(type);
             }
 
+            @Override
+            public String objectReferenceConnection() {
+                return base.objectReferenceConnection();
+            }
+
 
             @Override
             public <F> F twoForm(Class<F> kind, F productForm) {

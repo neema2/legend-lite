@@ -58,8 +58,9 @@ class HookLambdasTest {
             // L4 of the one-edition program, census C08; a shrink)
             Map.entry("com.legend.planner.PlanEnv#styled()", Set.of("com.legend.lowering.DateTimeTexts",
                     "com.legend.lowering.ListTexts",
-                    // + LoweringForms (K5, train 5)
-                    "com.legend.lowering.LoweringForms", "(twoForm reaches 3)")),
+                    // (+ LoweringForms, K5, train 5: gone 2026-12-03 with the kind, the one-edition program's L7, census
+                    // C12d -- an object reference's connection is the door's connection data; 3 reaches -> 2, a shrink)
+                    "(twoForm reaches 2)")),
             // the door's edition (the edition program's step 2, 2026-11-25; its own method since 2026-11-26, when the
             // kind became the planner's Edition: the statement road asks it what to stamp before a lowering is made)
             Map.entry("com.legend.planner.PlanEnv#edition()", Set.of("com.legend.planner.Edition",
@@ -110,7 +111,7 @@ class HookLambdasTest {
             // user 2026-11-19; moved down by the user's ruling of 2026-11-19 ~20:45 ("Approved to move guards down"))
             // trains 5 and 6 (2026-11-17): the lowering forms' product answer, an anonymous class in the kind (K5,
             // fd1df9928, a criterion (a) exception); the test-data printing's product form, its own class (K12, a095d0b56)
-            Map.entry("com.legend.lowering.ProductLoweringForms", Set.of("com.legend.lowering.LoweringForms")),
+            // (ProductLoweringForms -> LoweringForms: gone 2026-12-03 with the kind, census C12d; a shrink)
             // the edition's product form, no row and no stamp (the edition program's step 2, 2026-11-25; the planner's
             // LiteEdition since 2026-11-26, with the kind)
             Map.entry("com.legend.planner.LiteEdition", Set.of("com.legend.planner.Edition")),

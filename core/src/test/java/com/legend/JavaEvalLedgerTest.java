@@ -1188,10 +1188,10 @@ class JavaEvalLedgerTest {
                             // the two-form hook DateTimeTexts' edge form (census B9, 2026-11-17): names legend-pure's
                             // DateTime node, decides nothing
                             "EdgeDateTimeTexts.java",
-                            // the two-form LoweringForms kind's edge forms (the audit's K5, 2026-11-17): legend-engine's
-                            // plain raises (B7's census class A), a view nested and a wire cast left to the reader --
-                            // picks a lowered shape, planning work, no session, no value computed
-                            "EdgeLoweringForms.java",
+                            // (EdgeLoweringForms.java, the two-form LoweringForms kind's edge forms, the audit's K5,
+                            // 2026-11-17: deleted 2026-12-03 with the kind, the one-edition program's L7, census C12d --
+                            // its last form, an object reference's connection, is the door's connection data in PureText;
+                            // a shrink)
                             // (EngineDatabaseSettings.java, the two-form DatabaseSettingsForm kind's edge form, the audit's
                             // J22, 2026-11-17: deleted 2026-12-03, the one-edition program's L6, census C03 -- legend-engine's
                             // H2 settings are a constant list in PureText, the data its door's H2 is made with; a shrink)

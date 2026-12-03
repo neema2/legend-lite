@@ -293,10 +293,17 @@ class EdgeOnlyMembersTest {
             // (Failures$Planned#compile(), a planned failure's kinded part riding the failure the run rebuilt: deleted
             // 2026-11-21 with the one error model, stage B's BE -- the run rebuilds the error from its record, which
             // the product reads; a down move, the user's standing approval)
-            // a plan's answer columns, read by the product's TestDoor until its answer's size words were deleted with B1
-            // (the edge's routes read them)
-            Map.entry("com.legend.executionplan.ExecutionPlan#answerColumns()",
-                    "2026-11-20: a plan's own answer columns (its product reader went with B1's size words)"),
+            // (ExecutionPlan#answerColumns(), a plan's answer columns: the product reads them again since 2026-12-03, the
+            // one-edition program's L7, census C35 -- result.Answer.of states them to every writer; unpinned)
+            // what a plan states of its answer before any statement runs (2026-12-03, the one-edition program's L7, census
+            // C35, the user's "Yes on run id"): the product's own record of its plan -- the statement whose rows are the
+            // answer, its columns, whether the run writes -- told to every writer with the answer in place of the whole
+            // plan (ResultSink.planned, deleted); legend-engine's writers read it (edge.EngineAnswers, PrintedRelations)
+            Map.entry("com.legend.result.Answer#stated()", "2026-12-03: what a plan states of its answer before it runs, the product's own record (census C35)"),
+            Map.entry("com.legend.result.Answer$Stated#columns()", "2026-12-03: what a plan states of its answer before it runs, the product's own record (census C35)"),
+            Map.entry("com.legend.result.Answer$Stated#sendsTheAnswer()", "2026-12-03: what a plan states of its answer before it runs, the product's own record (census C35)"),
+            Map.entry("com.legend.result.Answer$Stated#statement()", "2026-12-03: what a plan states of its answer before it runs, the product's own record (census C35)"),
+            Map.entry("com.legend.result.Answer$Stated#writes()", "2026-12-03: what a plan states of its answer before it runs, the product's own record (census C35)"),
             // (RaisedErrors$Raised#statement(), the statement's text the edge keyed its recorded words on: deleted
             // with the recorder, stage B's B1, 2026-11-20, errors as records: the edge words a site from its record after the run; a down move, the user's standing approval and D2 of 2026-11-20 ~17:00)
             Map.entry("com.legend.plan.QueryPlan#columns()",

@@ -49,6 +49,10 @@ class SystemEditionReadsLedgerTest extends EditionReadsLedgerTest {
             Map.entry("compat.HarnessText -> database.PlanStyle.facet", 1),
             Map.entry("compat.HarnessText -> database.PlanStyle.graphKeyDate", 1),
             Map.entry("compat.HarnessText -> database.PlanStyle.graphKeyString", 1),
+            // + (2026-12-03, the one-edition program's L7, census C12d, the user's "Connection - okay": an object
+            // reference's connection is the door's connection data, which the harness's style passes on from the edge's;
+            // a two-form kind's form until then, read through twoForm, lowering.LoweringForms)
+            Map.entry("compat.HarnessText -> database.PlanStyle.objectReferenceConnection", 1),
             Map.entry("compat.HarnessText -> database.PlanStyle.twoForm", 1),
             // L1 (2026-12-02, the one-edition finish line): the test runner's and compatibility's reads of the census's
             // harness mechanisms -- the test audience (C30), the run hook and its hearing (C28), the ledger recorder

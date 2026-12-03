@@ -58,10 +58,9 @@ public final class PlanStyleFacets {
             com.legend.planner.RoutedQueries.class,
             // (an execute's activity SQL, ActivityTexts: deleted 2026-12-03, C14 of the one-edition program -- every
             // door's activity reports lite's own SQL)
-            // the lowering's two-form choices (the audit's K5, the orchestrator's ruling of 2026-11-17: the product
-            // branched on edge-only flags): a raise (B7's plain set), a view's nesting and a wire cast -- the product
-            // writes every check, lowers a view flat and writes the cast; the edge's forms legend-engine's
-            com.legend.lowering.LoweringForms.class,
+            // (lowering.LoweringForms, the lowering's two-form choices (the audit's K5, the orchestrator's ruling of
+            // 2026-11-17): deleted 2026-12-03 with its last form, census C12d -- an object reference's connection is the
+            // door's connection data, PlanStyle#objectReferenceConnection; a shrink)
             // (VerdictWords, the database judge's words of a failure, census J29's: left 2026-11-21, item 3's S3 -- one
             // catalog words every assert failure, and the database judge plans for lite's flow alone)
             // (DatabaseSettingsForm, the settings an H2 database has: the door's connection data since P8 of the

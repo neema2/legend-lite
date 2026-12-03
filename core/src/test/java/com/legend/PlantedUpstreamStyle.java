@@ -19,6 +19,11 @@ final class PlantedUpstreamStyle implements PlanStyle {
         throw new UnsupportedOperationException("planted");
     }
 
+    @Override
+    public String objectReferenceConnection() {
+        throw new UnsupportedOperationException("planted");
+    }
+
 
     @Override
     public <F> F twoForm(Class<F> kind, F productForm) {

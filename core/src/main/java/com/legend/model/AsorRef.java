@@ -31,14 +31,16 @@ public final class AsorRef {
 
     // (ENGINE_TEST_CONNECTION, legend-engine's H2 test-connection JSON as the reference's connection segment: moved
     // 2026-11-17 to the edge's lowering form, the audit's J12 -- the product's reference names no connection, an EMPTY
-    // segment, LoweringForms#objectReferenceConnection)
+    // segment; the door's connection data since 2026-12-03, census C12d: PlanStyle#objectReferenceConnection, the
+    // edge's edge.PureText.ENGINES_TEST_CONNECTION)
 
     public static String seg(String v) {
         return String.format(java.util.Locale.ROOT, "%010d", v.length()) + ":" + v + ":";
     }
 
-    /** The STATIC head -- everything before the connection segment, which the plan style writes (the audit's J12,
-     *  2026-11-17: {@code LoweringForms#objectReferenceConnection}, the product's empty, the edge's legend-engine's). */
+    /** The STATIC head -- everything before the connection segment, the door's connection data (the audit's J12,
+     *  2026-11-17; census C12d, 2026-12-03: {@code PlanStyle#objectReferenceConnection}, the product's empty, the
+     *  edge's legend-engine's). */
     public static String head(String definingMapping, String rootSetId,
             String setId) {
         return "001:010:" + seg(KIND) + seg(definingMapping)

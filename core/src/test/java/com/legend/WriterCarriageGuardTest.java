@@ -143,7 +143,11 @@ class WriterCarriageGuardTest {
                     Map.entry("trimmed", 2),
                     Map.entry("contains(\"\")", 1),
                     Map.entry("endsWith(\"\")", 1),
-                    Map.entry("startsWith(\"\")", 1))),
+                    Map.entry("startsWith(\"\")", 1),
+                    // + 2026-12-03 (the one-edition program's L7, census C12d, the user's "Connection - okay"): an object
+                    // reference found in legend-engine's printed JSON by its marker, its payload re-spelled in legend-
+                    // engine's URL-safe base64 alphabet -- the same bytes, a representation operation (engineReferences)
+                    Map.entry("indexOf(\"\")", 1))),
             // added 2026-11-21 (stage B's BE, the one catalog, the user's ruling that day: upstream's sentence wherever
             // upstream has one): a planned raise's sentence prints each operand as legend-pure's sentence prints it,
             // the operations legend-pure's own printing performs and the edge's PureMessages performed until then (its

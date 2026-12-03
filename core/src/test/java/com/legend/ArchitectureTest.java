@@ -1046,6 +1046,13 @@ final class ArchitectureTest {
             "lowering.Lowerer#withStyled(com.legend.lowering.Styled)", "com.legend.Compiler com.legend.edge.EnginePlans",
             "lowering.Styled#PRODUCT", "com.legend.Compiler",
             "planner.PlanEnv#styled()", "com.legend.edge.EnginePlans",
+            // census C12d (2026-12-03, the one-edition program's L7; the user's ruling that day, plan of record item 35,
+            // "Connection - okay"): an object reference's connection is connection data the Lowerer is given, chosen as
+            // its style is -- the product's lowerResolved the product's (none), the edge's engine SQL its plan
+            // environment's (a lowering form of the style's two-form kind until then, LoweringForms)
+            "lowering.Lowerer#withObjectReferenceConnection(java.lang.String)",
+            "com.legend.Compiler com.legend.edge.EnginePlans",
+            "planner.PlanEnv#objectReferenceConnection()", "com.legend.edge.EnginePlans",
             "lowering.Lowerer#withInstanceKeys(java.util.function.Function)", "com.legend.Compiler",
             "lowering.Lowerer#withObjectIdentity(java.util.function.Function)", "com.legend.Compiler",
             "lowering.ObjectSites#<init>()", "com.legend.Compiler",

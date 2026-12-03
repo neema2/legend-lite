@@ -110,7 +110,8 @@ final class SnapshotEnvelope {
         SqlExpr pkJson = new SqlExpr.Call(com.legend.sql.SqlFn.CONCAT, parts);
         SqlExpr full = new SqlExpr.Call(com.legend.sql.SqlFn.CONCAT,
                 java.util.List.of(
-                        // the head, then the connection segment the plan style writes (the audit's J12)
+                        // the head, then the connection segment, the door's connection data (the audit's J12;
+                        // census C12d)
                         new SqlExpr.StringLit(java.util.Objects
                                 .requireNonNull(g.objectRefPrefix()) + String.format(java.util.Locale.ROOT,
                                 "%0" + com.legend.model.AsorRef.SEG_LEN_WIDTH + "d:%s:", connection.length(),

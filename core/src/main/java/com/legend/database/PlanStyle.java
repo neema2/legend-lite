@@ -23,6 +23,14 @@ public interface PlanStyle {
      *  {@link Databases#dialect} refuses it. */
     SqlDialect dialect(DatabaseType type);
 
+    /** An object reference's connection segment, CONNECTION DATA beside {@link #dialect}'s (census C12d, the
+     *  one-edition program's L7; the user's ruling of 2026-12-03, plan of record item 35, "Connection - okay"): the
+     *  connection a reference names, as the door hands it. The product's names none, the empty text (register S362);
+     *  legend-engine's door its test connection as its tests declare it, printed as legend-engine's connection JSON
+     *  ({@code edge.PureText}). The lowering writes it as it is given and decides nothing from it. (A two-form kind's
+     *  form until then, {@code LoweringForms#objectReferenceConnection}.) */
+    String objectReferenceConnection();
+
     // (traceCell, an execution's trace text in a TDS cell: gone 2026-12-03, C05 of the one-edition program -- an
     // activity's comment read in legend-engine's edition is its words joined around the id by the type-checker,
     // compiler.spec.edition.TraceComments)
@@ -80,6 +88,11 @@ public interface PlanStyle {
             return Databases.dialect(type);
         }
 
+        /** No connection: the product's reference names none (register S362). */
+        @Override
+        public String objectReferenceConnection() {
+            return "";
+        }
 
         @Override
         public <F> F facet(Class<F> kind) {

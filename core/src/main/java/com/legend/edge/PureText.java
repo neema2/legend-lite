@@ -102,6 +102,13 @@ public final class PureText {
             return PureText.dialect(type);
         }
 
+        /** legend-engine's test connection as its tests declare it, the connection its object references name
+         *  ({@link #ENGINES_TEST_CONNECTION}; census C12d). */
+        @Override
+        public String objectReferenceConnection() {
+            return ENGINES_TEST_CONNECTION;
+        }
+
 
 
         @Override
@@ -138,10 +145,9 @@ public final class PureText {
             }
             // (DatabaseSettingsForm, legend-engine's H2 database settings: the door's connection data since P8 of the
             // one-edition proof, 2026-12-02 -- the product's H2 dialect on legend-engine's database, dialect(H2))
-            if (kind == com.legend.lowering.LoweringForms.class) {
-                // the lowering's two-form choices (the audit's K5, 2026-11-17), every edge style's alike
-                return kind.cast(EdgeLoweringForms.INSTANCE);
-            }
+            // (LoweringForms, the lowering's two-form choices (the audit's K5, 2026-11-17): deleted 2026-12-03 with its last
+            // form, census C12d -- an object reference's connection is the door's connection data,
+            // objectReferenceConnection())
             if (kind == com.legend.lowering.DateTimeTexts.class) {
                 return kind.cast(EdgeDateTimeTexts.INSTANCE);
             }
@@ -198,6 +204,11 @@ public final class PureText {
         @Override
         public SqlDialect dialect(DatabaseType type) {
             return UPSTREAM.dialect(type);
+        }
+
+        @Override
+        public String objectReferenceConnection() {
+            return UPSTREAM.objectReferenceConnection();
         }
 
 
@@ -275,6 +286,11 @@ public final class PureText {
                 return base.dialect(type);
             }
 
+            @Override
+            public String objectReferenceConnection() {
+                return base.objectReferenceConnection();
+            }
+
 
             @Override
             public String graphKeyDate(String written) {
@@ -318,6 +334,29 @@ public final class PureText {
      *  L6, 2026-12-03, census C03.) */
     private static final java.util.List<SqlDialect.Setting> ENGINES_H2_SETTINGS = java.util.List.of(
             new SqlDialect.Setting("MODE", "LEGACY"), new SqlDialect.Setting("DEFAULT_NULL_ORDERING", "HIGH"));
+
+    /** legend-engine's test connection as its tests declare it, printed as legend-engine's connection JSON: the
+     *  connection its object references name, whatever database a lane runs on (census C12d, the one-edition program's
+     *  L7; the user's ruling of 2026-12-03, plan of record item 35, "Connection - okay"). Its tests' {@code testRuntime()}
+     *  declares {@code ^TestDatabaseConnection(type = DatabaseType.H2, timeZone = 'GMT')} (relationalSetUp.pure,
+     *  legend-engine 4.145.0), the door's input before the harness moves a lane's connection off H2; legend-engine's
+     *  protocol writes that connection into a reference as below (its keys in order: a RelationalDatabaseConnection on
+     *  H2's local datasource with H2's default authentication, no element, no post-processor), the text its goldens hold
+     *  (testSimpleRelationalGraphFetch.pure, testObjectReferenceIn.pure). Data: the lowering writes it as given. (The
+     *  edge's lowering form's constant until then, {@code EdgeLoweringForms.ENGINE_TEST_CONNECTION}, the audit's J12 of
+     *  2026-11-17; register S362.) */
+    private static final String ENGINES_TEST_CONNECTION = engineTestConnection("GMT");
+
+    /** legend-engine's connection JSON of its test connection in {@code timeZone}: H2's, the one database legend-engine's
+     *  tests declare (whatever database a lane runs on, the connection the tests declare is the one a reference names). */
+    static String engineTestConnection(String timeZone) {
+        if (!timeZone.matches("[A-Za-z0-9_/+-]+")) {
+            throw new IllegalArgumentException("a time zone's name, written into a connection's JSON: " + timeZone);
+        }
+        return "{\"_type\":\"RelationalDatabaseConnection\"," + "\"authenticationStrategy\":{\"_type\":\"h2Default\"},"
+                + "\"datasourceSpecification\":{\"_type\":\"h2Local\"}," + "\"element\":\"\",\"postProcessorWithParameter\":[],"
+                + "\"postProcessors\":[],\"timeZone\":\"" + timeZone + "\"," + "\"type\":\"H2\"}";
+    }
 
     /** The dialect a door plans {@code type}'s statements in: the product's own (com.legend.database.Databases), H2's
      *  given legend-engine's session settings (C03, its connection's data, P8; a list since L6, 2026-12-03). Since the one-edition

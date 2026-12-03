@@ -117,8 +117,14 @@ class CoreContractLedgerTest {
      *  the style's form of it.
      *  1,361 -> 1,360 (2026-12-03, the one-edition program's L7, census C05; a shrink): PlanStyle#traceCell (-1),
      *  which compat.HarnessText's style forwarded -- deleted with the style's trace cell: the comment's words are an
-     *  edition row the type-checker writes around each read of the comment (EditionRows.TraceWords). */
-    static final int CONTRACT_MEMBERS = 1360;
+     *  edition row the type-checker writes around each read of the comment (EditionRows.TraceWords).
+     *  1,360 -> 1,364 (2026-12-03, the one-edition program's L7, census C35 and C12d; the user's "Contract is okay to bump
+     *  up", 2026-12-02, for the program's moves): Answer#execution and Answer#shape (+2, C35: the run's id and what the
+     *  plan states of its answer are facts every answer carries, which compatibility's writers read in place of the plan
+     *  a sink was handed), PlanStyle#objectReferenceConnection (+1, C12d: compat.HarnessText's style passes the door's
+     *  connection data on) and Presenter#engineReferences (+1, C12d: PrintedSides prints a reference in legend-engine's
+     *  URL-safe alphabet, as the server's writer does). */
+    static final int CONTRACT_MEMBERS = 1364;
 
     /** Count 5's public face: the core's test-only units the test runner and compatibility call directly. Measured
      *  2026-11-30, as above: 240 (of 442 test-only units in all: the count 5 research's 769, less the collector's and

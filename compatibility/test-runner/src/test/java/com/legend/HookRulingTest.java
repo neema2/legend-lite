@@ -290,7 +290,9 @@ class HookRulingTest {
             "com.legend.planner.Edition", "com.legend.planner.PlanEnv",
             // (com.legend.lowering.EditionTable: gone 2026-12-02 with the class, the one-edition program's L4; a shrink)
             "com.legend.lowering.ListTexts", "com.legend.lowering.DateTimeTexts",
-            "com.legend.lowering.Styled", "com.legend.lowering.LoweringForms",
+            "com.legend.lowering.Styled",
+            // (com.legend.lowering.LoweringForms: gone 2026-12-03 with the kind, the one-edition program's L7, census
+            // C12d -- an object reference's connection is the door's connection data; a shrink)
             // (com.legend.testdatagen.TestDataPlanner$NoRowIdentifiers: no hook's argument since 2026-12-03, the
             // one-edition program's L7, census C13 (i) -- Printing is no style's two-form kind; a shrink)
             "com.legend.testplan.HostSides$Check", "com.legend.testplan.TextAsk"));
@@ -452,8 +454,9 @@ class HookRulingTest {
                 com.legend.planner.RoutedQueries.class,
                 // (ActivityTexts, an execute's activity SQL: gone 2026-12-03, C14 of the one-edition program -- every
                 // door's activity reports lite's own SQL; a shrink)
-                // LoweringForms (the audit's K5, 2026-11-17: the lowering's two-form choices, a raise among them)
-                com.legend.lowering.LoweringForms.class,
+                // (LoweringForms, the audit's K5, 2026-11-17, the lowering's two-form choices: gone 2026-12-03 with its
+                // last form, the one-edition program's L7, census C12d -- an object reference's connection is the door's
+                // connection data, PlanStyle#objectReferenceConnection; a shrink)
                 // (VerdictWords, census J29's: left 2026-11-21, item 3's S3 -- one catalog words every assert failure)
                 // (DatabaseSettingsForm, a database's settings: the door's connection data since P8 of the one-edition
                 // proof, 2026-12-02, no style's kind; a shrink)
@@ -493,15 +496,15 @@ class HookRulingTest {
                 "no style answers the generator's text: it is no two-form kind");
         assertTrue(com.legend.edge.TestDataRoutes.ROUTE.getClass().getPackageName().equals("com.legend.edge"),
                 "the server routes' form is the edge's");
-        assertTrue(PlanStyle.PRODUCT.twoForm(com.legend.lowering.LoweringForms.class,
-                com.legend.lowering.ProductLoweringForms.INSTANCE) == com.legend.lowering.ProductLoweringForms.INSTANCE,
-                "the product lowers in its own forms");
-        // (a database's settings: the connection's data since P8 of the one-edition proof, 2026-12-02, no two-form kind)
-        Object edgeForms = com.legend.edge.PureText.UPSTREAM.twoForm(com.legend.lowering.LoweringForms.class,
-                com.legend.lowering.ProductLoweringForms.INSTANCE);
-        assertTrue(edgeForms != com.legend.lowering.ProductLoweringForms.INSTANCE
-                && edgeForms.getClass().getPackageName().equals("com.legend.edge"),
-                "the edge answers its own lowering forms: " + edgeForms.getClass());
+        // (a database's settings: the connection's data since P8 of the one-edition proof, 2026-12-02, no two-form kind;
+        // the lowering's forms, LoweringForms, gone 2026-12-03 with the kind, census C12d -- an object reference's
+        // connection is the door's connection data, the product's none and legend-engine's door its tests' declared one)
+        assertTrue(PlanStyle.PRODUCT.objectReferenceConnection().isEmpty(),
+                "the product's object reference names no connection (register S362)");
+        assertTrue(com.legend.edge.PureText.UPSTREAM.objectReferenceConnection()
+                        .startsWith("{\"_type\":\"RelationalDatabaseConnection\""),
+                "legend-engine's door names its tests' declared connection: "
+                        + com.legend.edge.PureText.UPSTREAM.objectReferenceConnection());
         // (VerdictWords' two forms -- lite's for the product, legend-pure's for the edge, one name in the plan -- went
         // 2026-11-21, item 3's S3: one catalog words every assert failure, so the style answers no words)
         // census J29's reads() went with A4 of the compatibility program (stage A ratified by the user 2026-11-19;

@@ -68,6 +68,11 @@ class EdgeSpellingHookTest {
             return type == DatabaseType.DuckDB ? new Lower() : Databases.dialect(type);
         }
 
+        @Override
+        public String objectReferenceConnection() {
+            return com.legend.database.PlanStyle.PRODUCT.objectReferenceConnection();
+        }
+
 
         @Override
         public <F> F twoForm(Class<F> kind, F productForm) {

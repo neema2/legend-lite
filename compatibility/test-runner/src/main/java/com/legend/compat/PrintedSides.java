@@ -116,13 +116,14 @@ public final class PrintedSides {
         return oneBare(serializedText(columns, rows));
     }
 
-    /** The one text a serialized root answers: {@code rows}' one cell, the database's. */
+    /** The one text a serialized root answers: {@code rows}' one cell, the database's, its object references in
+     *  legend-engine's URL-safe alphabet (census C12d, 2026-12-03: {@code edge.Presenter#engineReferences}). */
     private static String serializedText(List<ExecutionPlan.Column> columns, List<List<Object>> rows) {
         if (columns.size() != 1 || rows.size() != 1 || !(rows.get(0).get(0) instanceof String text)) {
             throw new IllegalStateException("a serialized root's answer is its one text; the side holds " + rows.size()
                     + " row(s) of " + columns.size() + " column(s)");
         }
-        return text;
+        return com.legend.edge.Presenter.engineReferences(text);
     }
 
     /**

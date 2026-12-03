@@ -227,7 +227,7 @@ public final class DoorParity {
                             + cut(observedPlan.json(), doorPlan.json()));
         }
         // the door's own parts: every part of its style the plan reads
-        List<String> own = new ArrayList<>(List.of(DIALECT, GRAPH_KEYS, ENGINE_TEXT));
+        List<String> own = new ArrayList<>(List.of(DIALECT, CONNECTION, GRAPH_KEYS, ENGINE_TEXT));
         own.addAll(observed.forms);
         Set<String> all = new java.util.LinkedHashSet<>(own);
         Planned allProduct = plannedOrRefused(door, runtime, doorOptions, style, all);
@@ -254,6 +254,9 @@ public final class DoorParity {
      *  cell, and each two-form it is asked for ({@code form:<kind>}). (ROWS, its table's rows alone: gone 2026-12-02
      *  with the table, the one-edition program's L4; EDITION, its edition: gone 2026-12-03, L5.) */
     static final String DIALECT = "dialect";
+    /** The connection its object references name, the door's connection data beside its dialect (census C12d,
+     *  2026-12-03: until then the two-form part {@code form:LoweringForms}). */
+    static final String CONNECTION = "connection";
     static final String GRAPH_KEYS = "graphKeys";
     static final String ENGINE_TEXT = "engineText";
     // (the style's trace cell part: gone 2026-12-03, C05 of the one-edition program -- an activity's comment in
@@ -262,7 +265,7 @@ public final class DoorParity {
     /** Every part the product's: the product's style but the door's facets and its comparison setting. A two-form is
      *  named by {@link Observed} as it is asked; {@link #ANY_FORM} stands for all of them. */
     static final String ANY_FORM = "form:*";
-    static final Set<String> ALL = Set.of(DIALECT, GRAPH_KEYS, ENGINE_TEXT, ANY_FORM);
+    static final Set<String> ALL = Set.of(DIALECT, CONNECTION, GRAPH_KEYS, ENGINE_TEXT, ANY_FORM);
 
     /** {@code options} with the door's style observed, each part in {@code product} given the product's answer: the
      *  style's parts by the observer, and the SQL-text arm ({@link #ENGINE_TEXT}) left out of the options, as the
@@ -350,6 +353,12 @@ public final class DoorParity {
         @Override
         public SqlDialect dialect(DatabaseType type) {
             return product.contains(DIALECT) ? PlanStyle.PRODUCT.dialect(type) : base.dialect(type);
+        }
+
+        @Override
+        public String objectReferenceConnection() {
+            return product.contains(CONNECTION) ? PlanStyle.PRODUCT.objectReferenceConnection()
+                    : base.objectReferenceConnection();
         }
 
 

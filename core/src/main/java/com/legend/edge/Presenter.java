@@ -121,6 +121,41 @@ public final class Presenter {
         return name.contains("__|__") && !(name.startsWith("'") && name.endsWith("'")) ? "'" + name + "'" : name;
     }
 
+    /**
+     * legend-engine's OBJECT REFERENCES in a JSON text it prints (census C12d, the one-edition program's L7; the user's
+     * ruling of 2026-12-03, plan of record item 35, "Connection - okay"): each string that begins {@code ASOR:} spelled in
+     * legend-engine's URL-safe base64 alphabet -- its payload's {@code +} written {@code -} and its {@code /} (or JSON's
+     * {@code \/}) written {@code _}, as its {@code Base64.encodeBase64URLSafeString} writes the bytes. The database wrote
+     * the reference in the standard alphabet, the product's (register S362); the bytes are the same, so this re-spells
+     * and computes nothing (tenet 3 of the six). Called where legend-engine's door prints a graph's objects or a
+     * serialize's text at the end; a reference read in the middle of a computation stays the database's.
+     */
+    public static String engineReferences(String json) {
+        int at = json.indexOf("\"ASOR:");
+        if (at < 0) {
+            return json;
+        }
+        StringBuilder b = new StringBuilder(json.length());
+        int i = 0;
+        while (at >= 0) {
+            int j = at + "\"ASOR:".length();
+            b.append(json, i, j);
+            while (j < json.length() && json.charAt(j) != '"') {
+                char c = json.charAt(j);
+                if (c == '\\' && j + 1 < json.length() && json.charAt(j + 1) == '/') {
+                    b.append('_');
+                    j += 2;
+                } else {
+                    b.append(c == '+' ? '-' : c == '/' ? '_' : c);
+                    j++;
+                }
+            }
+            i = j;
+            at = json.indexOf("\"ASOR:", i);
+        }
+        return b.append(json, i, json.length()).toString();
+    }
+
     /** legend-engine's token of a double: Java's {@code Double.toString}; a non-finite double, which JSON has no token
      *  for, as its name in a string -- the form its JSON library gives a NESTED value (Jackson's
      *  {@code QUOTE_NON_NUMERIC_NUMBERS}; not measured). A relation's cell is {@link #engineCell}'s. */

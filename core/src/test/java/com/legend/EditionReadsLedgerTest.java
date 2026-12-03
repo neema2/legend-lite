@@ -143,7 +143,8 @@ class EditionReadsLedgerTest {
     private static final Map<String, Integer> CORE_READS = Map.ofEntries(
             // the doors at the core's front: the compiler's entries and the typed query
             Map.entry("Compiler -> compiler.spec.edition.Edition.LITE", 3),
-            Map.entry("Compiler -> database.PlanStyle.PRODUCT", 1),
+            Map.entry("Compiler -> database.PlanStyle.PRODUCT", 2),   // 1 -> 2 (2026-12-03, the one-edition program's L7, census C12d, the user's "Connection - okay": the two-form kind lowering.LoweringForms deleted with its last form; an object reference's connection is the door's connection data, PlanStyle#objectReferenceConnection, L6's kind)
+            Map.entry("Compiler -> database.PlanStyle.objectReferenceConnection", 1),   // + (2026-12-03, the one-edition program's L7, census C12d, the user's "Connection - okay": the two-form kind lowering.LoweringForms deleted with its last form; an object reference's connection is the door's connection data, PlanStyle#objectReferenceConnection, L6's kind)
             Map.entry("Compiler -> database.PlanStyle.dialect", 1),
             Map.entry("TypedQuery -> database.PlanStyle.PRODUCT", 3),
             // the edge: the styles, the doors' editions, legend-engine's feature flags
@@ -166,7 +167,8 @@ class EditionReadsLedgerTest {
             Map.entry("edge.PureText -> database.PlanStyle.graphKeyString", 2),
             Map.entry("edge.PureText -> database.PlanStyle.twoForm", 2),
             Map.entry("edge.PureText -> edge.EdgeDateTimeTexts.INSTANCE", 1),
-            Map.entry("edge.PureText -> edge.EdgeLoweringForms.INSTANCE", 1),
+            // (edge.PureText -> edge.EdgeLoweringForms.INSTANCE, 1: the class deleted (2026-12-03, the one-edition program's L7, census C12d, the user's "Connection - okay": the two-form kind lowering.LoweringForms deleted with its last form; an object reference's connection is the door's connection data, PlanStyle#objectReferenceConnection, L6's kind); a down move)
+            Map.entry("edge.PureText -> database.PlanStyle.objectReferenceConnection", 2),   // + (2026-12-03, the one-edition program's L7, census C12d, the user's "Connection - okay": the two-form kind lowering.LoweringForms deleted with its last form; an object reference's connection is the door's connection data, PlanStyle#objectReferenceConnection, L6's kind)
             Map.entry("edge.PureText -> edge.EngineEdition.DOOR", 2),
             // (edge.PureText -> edge.EngineEdition.PCT, 1: gone 2026-12-03, L5, census C16b -- the PCT style deleted)
             Map.entry("edge.PureText -> edge.PureEdition.DOOR", 1),
@@ -185,7 +187,8 @@ class EditionReadsLedgerTest {
             // never who is asking; it replaces the reads above and below, FeatureRules' four, the Lowerer's and the
             // door's writtenFlagsRead -- a net shrink)
             Map.entry("planner.BodyPlanner -> platform.Feature.answered", 1),
-            Map.entry("planner.FramePlanner -> lowering.ProductLoweringForms.envelopeRefused", 2),
+            // (planner.FramePlanner -> lowering.ProductLoweringForms.envelopeRefused, 2: the refusal is the frame
+            // planner's own, FramePlanner.envelopeRefused (2026-12-03, the one-edition program's L7, census C12d, the user's "Connection - okay": the two-form kind lowering.LoweringForms deleted with its last form; an object reference's connection is the door's connection data, PlanStyle#objectReferenceConnection, L6's kind); a down move)
             Map.entry("planner.OutputPlan -> database.PlanStyle.PRODUCT", 1),
             // (planner.Placement -> planner.Edition.programsRunInTheStore, 1: gone 2026-12-03, L5, census C16b -- every
             // program placed by its shape; legend-engine's PCT door writes the store query, ->from(runtime))
@@ -197,9 +200,10 @@ class EditionReadsLedgerTest {
             Map.entry("planner.PlanAllocations -> planner.RoutedQueries.routingActivity", 1),
             Map.entry("planner.PlanAllocations -> planner.UpstreamPlans.planRows", 1),
             Map.entry("planner.PlanEnv -> database.PlanStyle.dialect", 1),
-            Map.entry("planner.PlanEnv -> database.PlanStyle.twoForm", 4),
+            Map.entry("planner.PlanEnv -> database.PlanStyle.twoForm", 3),   // 4 -> 3 (2026-12-03, the one-edition program's L7, census C12d, the user's "Connection - okay": the two-form kind lowering.LoweringForms deleted with its last form; an object reference's connection is the door's connection data, PlanStyle#objectReferenceConnection, L6's kind)
+            Map.entry("planner.PlanEnv -> database.PlanStyle.objectReferenceConnection", 1),   // + (2026-12-03, the one-edition program's L7, census C12d, the user's "Connection - okay": the two-form kind lowering.LoweringForms deleted with its last form; an object reference's connection is the door's connection data, PlanStyle#objectReferenceConnection, L6's kind)
             Map.entry("planner.PlanEnv -> lowering.ProductListTexts.INSTANCE", 1),
-            Map.entry("planner.PlanEnv -> lowering.ProductLoweringForms.INSTANCE", 1),
+            // (planner.PlanEnv -> lowering.ProductLoweringForms.INSTANCE, 1: the class deleted (2026-12-03, the one-edition program's L7, census C12d, the user's "Connection - okay": the two-form kind lowering.LoweringForms deleted with its last form; an object reference's connection is the door's connection data, PlanStyle#objectReferenceConnection, L6's kind); a down move)
             Map.entry("planner.PlanEnv -> planner.Edition.typedIn", 1),
             // + 2026-12-01 (E-2, the independent review's should-fix): the typed query's edition, read by the same
             // check against the style's (PlanEnv.refuseAnothersEdition), counted since SpecCompiler.edition is a
@@ -221,14 +225,15 @@ class EditionReadsLedgerTest {
             // (lowering.FeatureRules -> platform.Feature.*, 4: the class deleted (2026-12-03, the one-edition program's L4, census C16c and C25: the flags settled by the planner, OfTheDatabase; a down move))
             // (lowering.Lowerer -> lowering.LoweringForms.existsJoin and .whereZones, 1 each: deleted 2026-12-02, the one-edition program's L2, census C12e/C12f: every door writes the EXISTS as lowered and appends its conjuncts (S367 amended by the user's word); a down move)
             // (lowering.Lowerer -> lowering.LoweringForms.executeValues, 2: gone 2026-12-03 with the form, the one-edition program's L7, census C12c, the user's "One object - okay" -- a shrink: legend-engine's JsonBuilder fold is printed in Java at its door, compat.PrintedSides)
-            Map.entry("lowering.Lowerer -> lowering.LoweringForms.objectReferenceConnection", 1),
+            // (lowering.Lowerer -> lowering.LoweringForms.objectReferenceConnection, 1: the Lowerer writes the connection
+            // its planner hands it, withObjectReferenceConnection (2026-12-03, the one-edition program's L7, census C12d, the user's "Connection - okay": the two-form kind lowering.LoweringForms deleted with its last form; an object reference's connection is the door's connection data, PlanStyle#objectReferenceConnection, L6's kind); a down move)
             // (lowering.Lowerer -> platform.Feature.LEGACY_SQL_NULL_UNSAFE_EQUALS, 1: no flag reaches the lowering (2026-12-03, the one-edition program's L4, census C16c and C25: the flags settled by the planner, OfTheDatabase; a down move))
             Map.entry("lowering.ProductRelationText -> lowering.DateTimeTexts.dateTimeText", 1),
             Map.entry("lowering.PureTexts -> lowering.DateTimeTexts.dateTimeText", 2),
             Map.entry("lowering.Scalars -> lowering.DateTimeTexts.dateTimeText", 1),
             Map.entry("lowering.Scalars -> lowering.ListTexts.anyList", 1),
             Map.entry("lowering.Styled -> lowering.ProductListTexts.INSTANCE", 1),
-            Map.entry("lowering.Styled -> lowering.ProductLoweringForms.INSTANCE", 1),
+            // (lowering.Styled -> lowering.ProductLoweringForms.INSTANCE, 1: the class deleted (2026-12-03, the one-edition program's L7, census C12d, the user's "Connection - okay": the two-form kind lowering.LoweringForms deleted with its last form; an object reference's connection is the door's connection data, PlanStyle#objectReferenceConnection, L6's kind); a down move)
             Map.entry("lowering.TaggedLists -> lowering.ListTexts.mixedList", 1),
             // the dialects
             // L1 (2026-12-02, the one-edition program's finish line): the census's other mechanisms counted -- the

@@ -863,7 +863,8 @@ class SystemArchitectureTest {
      *       OPEN since part B's B8a (2026-11-30, when legend-engine's result JSON moved to the edge's Java), but three
      *       presentations in SQL are open inside classes named with another kind, found by A10's door-versus-product
      *       comparison (BURNDOWN's A10, findings 2, 5 and 8), each moved by round 2's R1: a graph fetch's one root
-     *       written as a JSON object (legend-engine's serializer's layout; {@code EdgeLoweringForms}, MEANING), a
+     *       written as a JSON object (legend-engine's serializer's layout; {@code EdgeLoweringForms}, MEANING, until
+     *       2026-12-03: census C12c, printed by legend-engine's door in Java since), a
      *       graph fetch key's date-time in legend-engine's spelling (the style's graph keys), and legend-pure's
      *       date-time text folded into a SQL literal ({@code EdgeDateTimeTexts}, CONSTANT).</li>
      * </ul>
@@ -882,7 +883,10 @@ class SystemArchitectureTest {
             java.util.Map.entry("com.legend.edge.InProtocol", "PLAN TEXT"),
             java.util.Map.entry("com.legend.edge.EngineSeedText", "PLAN TEXT"),
             java.util.Map.entry("com.legend.edge.TestDataPlanText", "PLAN TEXT"),
-            java.util.Map.entry("com.legend.edge.EdgeLoweringForms", "MEANING"),
+            // (com.legend.edge.EdgeLoweringForms: deleted 2026-12-03, the one-edition program's L7, census C12c and C12d (the
+            // user's "One object - okay", "Connection - okay"): one object is printed bare by legend-engine's door in Java,
+            // and an object reference's connection is the door's connection data, PlanStyle#objectReferenceConnection; a
+            // down move)
             // (com.legend.edge.EdgePureOnlyTexts: deleted 2026-12-02, the one-edition program's L4, census C08 --
             // legend-pure's texts a function defines are the core's lowering.PureTexts, reached in legend-pure's and
             // legend-engine's editions, refused by name in lite's at the type-checker; a down move)

@@ -1,7 +1,7 @@
 // Copyright 2026 Legend Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-package com.legend.lowering;
+package com.legend.planner;
 
 import com.legend.error.LegendCompileException;
 import com.legend.error.ModelException;
@@ -16,7 +16,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  * pointing to the product's result writers. (Until 2026-11-30 the product's form of the planner's
  * {@code ExecutedValues} kind refused a serialized root's and the plan style's {@code lowering.ResultEnvelopes} facet
  * the rest at lowering: both gone, part B's B8a and B8b -- the doors print the envelopes in Java where a test reads
- * them.)
+ * them.) In the planner since 2026-12-03 (census C12d: the product's lowering form that held it went with its kind).
  */
 class ResultEnvelopeRefusalTest {
 
@@ -26,7 +26,7 @@ class ResultEnvelopeRefusalTest {
 
     @Test
     void theRefusalIsOneSentenceInTheLowerPhase() {
-        ModelException e = ProductLoweringForms.envelopeRefused();
+        ModelException e = FramePlanner.envelopeRefused();
         assertEquals(LegendCompileException.Phase.LOWER, e.phase());
         assertEquals(SENTENCE, e.getMessage());
     }

@@ -200,6 +200,17 @@ public final class Lowerer {
         return this;
     }
 
+    /** The connection an object reference names, its fifth segment: the door's connection data (census C12d, the
+     *  one-edition program's L7, 2026-12-03; {@code PlanStyle#objectReferenceConnection}), written as given -- the
+     *  product's the empty text (register S362), legend-engine's door its tests' declared connection. Null until a
+     *  planner hands it: a reference then is refused by name (no default, G7). */
+    private @com.legend.base.Nullable String objectReferenceConnection;
+
+    public Lowerer withObjectReferenceConnection(String connection) {
+        this.objectReferenceConnection = java.util.Objects.requireNonNull(connection, "an object reference's connection");
+        return this;
+    }
+
     /** Query-level let bindings ({@code |let a = ...; ...$a...}), lowered once. */
     private final Map<String, SqlExpr> letBindings = new HashMap<>();
 
@@ -1918,7 +1929,12 @@ public final class Lowerer {
                     cc -> envelopeScalar(cc, fr[0], "checked constraint"), hoists);
         }
         if (g.objectRefPrefix() != null) {   // ASOR {objectReference, value}
-            obj = SnapshotEnvelope.asorWrap(g, styled().forms().objectReferenceConnection(), obj,
+            String connection = objectReferenceConnection;
+            if (connection == null) {
+                throw new IllegalStateException("an object reference names the connection its door hands the planner"
+                        + " (PlanEnv.configure, or withObjectReferenceConnection): this Lowerer was handed none");
+            }
+            obj = SnapshotEnvelope.asorWrap(g, connection, obj,
                     k -> envelopeScalar(k, fr[0], "objectReference pk"));
         }
         SqlSelect envelope = fr[0];

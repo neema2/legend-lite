@@ -73,14 +73,18 @@ class PlanStyleSurfaceTest {
             "public abstract com.legend.sql.dialect.SqlDialect dialect(com.legend.model.ConnectionDefinition$DatabaseType)",
             // (errorWords: deleted 2026-11-20, stage B's B1: a planned failure carries lite's message and its kinded part as data; a down move)
             "public abstract java.lang.String graphKeyDate(java.lang.String)",
-            "public abstract java.lang.String graphKeyString(java.lang.String)");
+            "public abstract java.lang.String graphKeyString(java.lang.String)",
+            // + 2026-12-03 (the one-edition program's L7, census C12d, the user's "Connection - okay", plan of record item 35):
+            // an object reference's connection, CONNECTION DATA beside the dialect's (L6's kind) -- the two-form kind
+            // lowering.LoweringForms, which held it as a form, deleted with it; the member leaves with the style at L9
+            "public abstract java.lang.String objectReferenceConnection()");
             // (siteWords(String, List<RaiseSite>), the planner's offer of each statement and its sites to the edge's
             // recorder (K10b, 2026-11-17): deleted, stage B's B1, 2026-11-20, errors as records: the edge words a site from its record after the run; a down move, the user's standing approval and D2 of 2026-11-20 ~17:00)
             // (plainRaises(): gone from the style 2026-11-17, d-int6)
 
     /** Every style method by name: each style implements them all today. */
     private static final Set<String> ALL = Set.of("dialect", "facet", "graphKeyDate",
-            "graphKeyString", "twoForm");
+            "graphKeyString", "objectReferenceConnection", "twoForm");   // + objectReferenceConnection (2026-12-03, C12d)
             // (answers: 2026-11-30, step 9's S7, judgesEngineText() became the facet question answers(Class), a rename;
             // deleted 2026-12-02, L8, census C09, a down move)
 
@@ -247,6 +251,10 @@ class PlanStyleSurfaceTest {
             // ($1#errorWords: deleted 2026-11-20, stage B's B1: a planned failure carries lite's message and its kinded part as data; a down move)
             "$1#public java.lang.String graphKeyDate(java.lang.String)",
             "$1#public java.lang.String graphKeyString(java.lang.String)",
+            // + 2026-12-03 (the one-edition program's L7, census C12d, the user's "Connection - okay", plan of record item 35):
+            // an object reference's connection, CONNECTION DATA beside the dialect's (L6's kind) -- the two-form kind
+            // lowering.LoweringForms, which held it as a form, deleted with it; the member leaves with the style at L9
+            "$1#public java.lang.String objectReferenceConnection()",
             // (siteWords, K10b's offer of a statement and its sites: deleted, stage B's B1, 2026-11-20, errors as records: the edge words a site from its record after the run; a down move, the user's standing approval and D2 of 2026-11-20 ~17:00)
             "private static java.lang.String dateTimeText(java.lang.String)",
             "public abstract F facet(java.lang.Class<F>)",
@@ -257,6 +265,7 @@ class PlanStyleSurfaceTest {
             // (errorWords: deleted 2026-11-20, stage B's B1: a planned failure carries lite's message and its kinded part as data; a down move)
             "public abstract java.lang.String graphKeyDate(java.lang.String)",
             "public abstract java.lang.String graphKeyString(java.lang.String)",
+            "public abstract java.lang.String objectReferenceConnection()",   // + 2026-12-03, C12d, as above
             "public static final com.legend.database.PlanStyle PRODUCT",
             "static {}");
 
