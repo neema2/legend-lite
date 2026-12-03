@@ -99,3 +99,24 @@ one statement under the arm's mark: [] expected <1> but was <0>".
 
 PCT (channels A and B), the database lanes, Postgres; the product-door case of a plan-handle let no statement reads
 (no test has one).
+
+## The orchestrator's question: `testAdjustDateTranslationInMappingAndQuery` (fails on the base: `$db` unbound)
+
+Probed with temporary debug lines (not committed), `bazel run //spec:corpus_one -- duckdb <fqn>`, on variant (a):
+- **Road:** a side. `HostAsserts.planAssert` -> `AssertVerdicts.planQuantified` (the body's
+  `$toAssertDbTypes->map({db | let s1 = toSQLString(.., $db, ..); let s2 = ...; assert($s1 == $s2)})` is a quantified
+  assert, its lets dissolved, its root an `assert` with no message, so `simplePredicate`) -> the VECTOR form
+  (`AssertConditions.predicateVector`) -> `HostJudge.planAllRows` -> `JudgePlans.plannedSide` ->
+  `BodyDriver.planHostSide` -> `BodyPlanner.stagedSide` -> the one point. On the base the same road ends in
+  `StepAfterInlining.handed` from `stagedSide`.
+- **What the step is handed:** `[DB2]->map(db | equalAsWritten(toSQLString(.., $db, ..), toSQLString(.., $db, ..)))`,
+  one statement. The map is not unrolled: the test planner chose the vector form, in which the database judges a
+  predicate per element, so `$db` is a row of the vector and no value at planning. Before batch A it passed on DuckDB
+  only because `toSqlString` defaulted an unreadable database to H2 (both texts H2's, equal).
+- **Would one point after unrolling bind `$db`?** Nothing unrolls this map on either road: not the inliner, and not a
+  point after it. The test planner keeps it a map on purpose. Probe: refusing the vector form when the lambda holds a
+  call whose value the core does not compute (`StepAfterInlining.noValueOfTheCores`) sends it to the unroll
+  (`AssertConditions.unrolledElement`); `$db` is then bound -- the step is handed
+  `equalAsWritten(toSQLString(.., DB2, ..), ...)` -- and the test fails by name: "SQL dialect for database type 'DB2'
+  is not implemented yet". So the fix is the vector forms' rule (`quantifiedShape`'s `simplePredicate` and
+  `vectorContract`), not the step's place.
