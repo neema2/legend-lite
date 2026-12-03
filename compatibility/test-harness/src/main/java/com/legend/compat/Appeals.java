@@ -101,7 +101,8 @@ final class Appeals implements com.legend.testexec.EdgeHearing {
     @Override
     public com.legend.testexec.Rows printed(com.legend.testexecutionplan.TestPlan.Side.Printed side,
             com.legend.testexec.Rows operand) {
-        return PrintedSides.value(side, operand);
+        PrintedSides.Value v = PrintedSides.value(side, operand.columns(), operand.rows());
+        return new com.legend.testexec.Rows(v.columns(), v.rows());
     }
 
     @Override

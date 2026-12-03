@@ -204,8 +204,8 @@ public final class PrintedSides {
      *  print of one value whose operand holds none leaves the side empty where one value is declared, and the host
      *  judge answers it as it answers any. Until then the run made this switch on the plan's {@code Answers} and asked
      *  one of four members of its hearing at each arm. */
-    public static com.legend.testexec.Rows value(com.legend.testexecutionplan.TestPlan.Side.Printed side,
-            com.legend.testexec.Rows operand) {
+    public static Value value(com.legend.testexecutionplan.TestPlan.Side.Printed side,
+            List<ExecutionPlan.Column> operandColumns, List<List<Object>> operandRows) {
         com.legend.testexecutionplan.TestPlan.Side.Printed.Answers answers = side.answers();
         boolean many = answers == com.legend.testexecutionplan.TestPlan.Side.Printed.Answers.LINES;
         String type = switch (answers) {
@@ -215,11 +215,11 @@ public final class PrintedSides {
         };
         List<ExecutionPlan.Column> value = List.of(new ExecutionPlan.Column("value", type,
                 new ExecutionPlan.Multiplicity(many ? 0 : 1, many ? null : Integer.valueOf(1)), null, null, null));
-        List<List<Object>> fetched = operand.rows();
+        List<List<Object>> fetched = operandRows;
         if (side.oneValue() && (fetched.isEmpty() || fetched.get(0).get(0) == null)) {
-            return new com.legend.testexec.Rows(value, List.of());
+            return new Value(value, List.of());
         }
-        List<ExecutionPlan.Column> columns = operand.columns();
+        List<ExecutionPlan.Column> columns = operandColumns;
         List<List<Object>> cells = new ArrayList<>();
         switch (answers) {
             case TEXT -> cells.add(java.util.Collections.singletonList(text(side.print(), columns, fetched)));
@@ -231,7 +231,12 @@ public final class PrintedSides {
             case INTEGER -> cells.add(java.util.Collections.singletonList(integer(side.print(), columns, fetched)));
             case BOOLEAN -> cells.add(java.util.Collections.singletonList(truth(side.print(), columns, fetched)));
         }
-        return new com.legend.testexec.Rows(value, cells);
+        return new Value(value, cells);
+    }
+
+    /** A printed side's value: its one column and its rows (plain data: the printer reaches nothing of the run's,
+     *  {@code SystemArchitectureTest.thePrintDoorPlansAndRunsNothing}; the hearing carries it back as the run's rows). */
+    public record Value(List<ExecutionPlan.Column> columns, List<List<Object>> rows) {
     }
 
     /** The side's text: what upstream prints for {@code rows} by {@code print}, its tail applied. */
