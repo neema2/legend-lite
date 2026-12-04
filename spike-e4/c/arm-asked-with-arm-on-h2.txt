@@ -1,0 +1,50 @@
+      1 meta::external::store::relational::modelJoins::test::testPersonToFirmUsingFromProject	meta::pure::functions::asserts::assertEquals	DECLINED
+      1 meta::pure::executionPlan::m2m2r::tests::executeProjectWithNestedDerivedProperty	meta::pure::functions::asserts::assertEquals	DECLINED
+      1 meta::pure::executionPlan::tests::execution::testSQLCommentsInPlan	meta::pure::functions::asserts::assertEquals	DECLINED
+      1 meta::pure::executionPlan::tests::testClassPropertyOpenVariable	meta::relational::functions::sqlQueryToString::h2::assertEqualsH2Compatible	RAISED DialectCapability
+      1 meta::pure::executionPlan::tests::testFilterEqualAndInWithEnumParameter	meta::pure::functions::asserts::assertEquals	RAISED DialectCapability
+      1 meta::pure::executionPlan::tests::testFilterEqualAndInWithMultipleEnumParameters	meta::pure::functions::asserts::assertEquals	RAISED DialectCapability
+      1 meta::pure::executionPlan::tests::testFilterEqualsWithOptionalParameterDate	meta::relational::functions::sqlQueryToString::h2::assertEqualsH2Compatible	RAISED DialectCapability
+      1 meta::pure::executionPlan::tests::testFilterEqualsWithTwoOptionalParameterDateTimeWithTimeZone	meta::relational::functions::sqlQueryToString::h2::assertEqualsH2Compatible	RAISED DialectCapability
+      1 meta::pure::executionPlan::tests::testFilterEqualsWithTwoOptionalParametersDate	meta::relational::functions::sqlQueryToString::h2::assertEqualsH2Compatible	RAISED DialectCapability
+      1 meta::pure::executionPlan::tests::testFilterEqualsWithTwoOptionalParametersDateTimeWithNoTimeZone	meta::relational::functions::sqlQueryToString::h2::assertEqualsH2Compatible	RAISED DialectCapability
+      1 meta::pure::executionPlan::tests::testFilterEqualsWithTwoOptionalParametersFloat	meta::relational::functions::sqlQueryToString::h2::assertEqualsH2Compatible	RAISED DialectCapability
+      1 meta::pure::executionPlan::tests::testFilterNotEqualAndNotInWithEnumParameter	meta::pure::functions::asserts::assertEquals	RAISED DialectCapability
+      1 meta::pure::executionPlan::tests::testGroupByWithOpenVariableInAgg	meta::relational::functions::sqlQueryToString::h2::assertEqualsH2Compatible	RAISED DialectCapability
+      1 meta::pure::executionPlan::tests::testGroupByWithTwoOpenVariablesInAggAndFilter	meta::relational::functions::sqlQueryToString::h2::assertEqualsH2Compatible	RAISED DialectCapability
+      1 meta::pure::executionPlan::tests::testIfEnumParameterInProject	meta::pure::functions::asserts::assertEquals	RAISED DialectCapability
+      1 meta::pure::executionPlan::tests::testIfEnumParameterWithClassPropInProject	meta::pure::functions::asserts::assertEquals	RAISED DialectCapability
+      1 meta::pure::executionPlan::tests::testOptionalEnumParameterEqualsClassProp	meta::pure::functions::asserts::assertEquals	RAISED DialectCapability
+      1 meta::pure::executionPlan::tests::testPlanGenerationForInWithCollectionParameterHavingTimeZoneForH2	meta::relational::functions::sqlQueryToString::h2::assertEqualsH2Compatible	RAISED DialectCapability
+      1 meta::pure::executionPlan::tests::testSupportStreamFlagFromSimple	meta::pure::functions::asserts::assertEquals	DECLINED
+      1 meta::pure::executionPlan::tests::testSupportStreamFlagGraphFetchSimple	meta::pure::functions::asserts::assertEquals	DECLINED
+      1 meta::pure::executionPlan::tests::testSupportStreamFlagSimple	meta::pure::functions::asserts::assertEquals	DECLINED
+      1 meta::pure::executionPlan::tests::testSupportStreamFlagWithSupportedAndUnSupportedUsages	meta::pure::functions::asserts::assertEquals	DECLINED
+      1 meta::pure::executionPlan::tests::testSupportStreamFlagWithTdsJoinForOneDB	meta::pure::functions::asserts::assertEquals	DECLINED
+      1 meta::pure::executionPlan::tests::testSupportStreamFlagithTdsJoinForTwoDB	meta::pure::functions::asserts::assertEquals	DECLINED
+      1 meta::pure::executionPlan::tests::testTemporalDateVariableAtRoot	meta::relational::functions::sqlQueryToString::h2::assertEqualsH2Compatible	RAISED NotImplementedException
+      1 meta::pure::executionPlan::tests::testTemporalDateVariableInFunctionExpression	meta::relational::functions::sqlQueryToString::h2::assertEqualsH2Compatible	RAISED NotImplementedException
+      1 meta::pure::executionPlan::tests::testTemporalDateVariableInFunctionExpressionWithPropagation	meta::relational::functions::sqlQueryToString::h2::assertEqualsH2Compatible	RAISED NotImplementedException
+      1 meta::pure::executionPlan::tests::testTemporalDateVariableInPropertySequence	meta::relational::functions::sqlQueryToString::h2::assertEqualsH2Compatible	RAISED NotImplementedException
+      1 meta::pure::graphFetch::tests::XStore::inMemoryAndRelational::testCrossStoreWithCSVDataSource	meta::pure::functions::asserts::assertEquals	DECLINED
+      1 meta::relational::testDataGeneration::tests::alloy::testDataGenerationWithBiTemporalMilestoning_WithMilestoningDates_Alloy	meta::relational::functions::sqlQueryToString::h2::assertEqualsH2Compatible	DECLINED
+      1 meta::relational::testDataGeneration::tests::alloy::testDataGenerationWithBusinessDateMilestoning_WithMilestoningDates_Alloy	meta::relational::functions::sqlQueryToString::h2::assertEqualsH2Compatible	DECLINED
+      1 meta::relational::testDataGeneration::tests::alloy::testDataGenerationWithSnapshotMilestoning_WithMilestoningDates_Alloy	meta::relational::functions::sqlQueryToString::h2::assertEqualsH2Compatible	DECLINED
+      1 meta::relational::testDataGeneration::tests::testQualifier	meta::pure::functions::asserts::assertEquals	DECLINED
+      1 meta::relational::testDataGeneration::tests::testQualifier	meta::relational::functions::sqlQueryToString::h2::assertEqualsH2Compatible	DECLINED
+      1 meta::relational::testDataGeneration::tests::testSimpleSingleTableWithNoDataToInsert	meta::pure::functions::asserts::assertEquals	DECLINED
+      1 meta::relational::tests::m2m2r::testPreeavalOnSort	meta::pure::functions::asserts::assertEquals	DECLINED
+      1 meta::relational::tests::m2m2r::testProp3	meta::relational::functions::sqlQueryToString::h2::assertEqualsH2Compatible	RAISED DialectCapability
+      1 meta::relational::tests::mapping::union::testEnumFilterWithUnionMappingPlanGeneration	meta::pure::functions::asserts::assertEquals	RAISED DialectCapability
+      1 meta::relational::tests::milestoning::businessdate::testBusinessDatePropagationInColFunction_asQueryParam	meta::relational::functions::sqlQueryToString::h2::assertEqualsH2Compatible	RAISED DialectCapability
+      1 meta::relational::tests::milestoning::businessdate::testDerivedDateArgFromPlanParamInProjectLambda	meta::relational::functions::sqlQueryToString::h2::assertEqualsH2Compatible	RAISED DialectCapability
+      1 meta::relational::tests::milestoning::businessdate::testDerivedDateArgLiteralRootWithPlanParamOffset	meta::relational::functions::sqlQueryToString::h2::assertEqualsH2Compatible	RAISED DialectCapability
+      1 meta::relational::tests::milestoning::businessdate::testDerivedDateArgMixedConcreteRootWithPlanParamOffset	meta::relational::functions::sqlQueryToString::h2::assertEqualsH2Compatible	RAISED DialectCapability
+      1 meta::relational::tests::milestoning::businessdate::testExecutionPlanForQueryWithVariableRundateWithinLambda	meta::relational::functions::sqlQueryToString::h2::assertEqualsH2Compatible	RAISED DialectCapability
+      1 meta::relational::tests::milestoning::contextpropagation::testMilestoneDatePropogationThruExistsIsIndenpendentOfDateManipulationWithinTheFilter	meta::pure::functions::asserts::assertEquals	DECLINED
+      1 meta::relational::tests::milestoning::contextpropagation::testMilestoneDatePropogationThruFilterIsIndenpendentOfDateManipulationWithinTheFilter	meta::pure::functions::asserts::assertEquals	DECLINED
+      1 meta::relational::tests::projection::qualifier::testQualifierFunctionConsistencyWithComplexTypeProperty	meta::pure::functions::asserts::assertEquals	DECLINED
+      1 meta::relational::tests::projection::qualifier::testQualifierFunctionConsistencyWithDataTypeProperty	meta::pure::functions::asserts::assertEquals	DECLINED
+      1 meta::relational::tests::tds::slice::testSimpleSliceZeroSameAsTake	meta::pure::functions::asserts::assertEquals	DECLINED
+      1 meta::relational::tests::tds::sort::testSortQuotes	meta::pure::functions::asserts::assertEquals	RAISED NotImplementedException
+      2 meta::relational::tests::tds::tdsExtend::testStringConcatSQLGeneration	meta::pure::functions::asserts::assertEquals	DECLINED

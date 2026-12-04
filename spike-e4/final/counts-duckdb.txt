@@ -1,0 +1,3 @@
+[corpus2] pass=2275 fail=281 skipped=7 of 2613 in 109s
+[corpus2] accepted divergences 50
+[corpus2] statement-origins body=301 let=1939 mirror_seed=88562 other=6357 referee_golden=1631 referee_ours=1711 seed=3708 session=5193 statement=21 system=157
