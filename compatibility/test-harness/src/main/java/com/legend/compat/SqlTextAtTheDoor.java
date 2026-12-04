@@ -603,6 +603,13 @@ public final class SqlTextAtTheDoor {
         }
         TypedLet frameLet = com.legend.compiler.spec.typed.Lets.binding(lets, rv.name());
         TypedSpec rhs = frameLet == null ? null : com.legend.planner.LetPlanner.rhs(frameLet);
+        if (rhs instanceof com.legend.compiler.spec.typed.TypedVariable) {
+            // SPIKE E4: a frame let naming another let (a helper the body holds inlined: its own frame let)
+            TypedSpec b = com.legend.compiler.spec.typed.Lets.bound(rhs, lets);
+            if (b instanceof TypedNativeCall) {
+                rhs = b;
+            }
+        }
         if (rhs instanceof TypedUserCall helper) {
             // SPIKE E4: a frame that is a helper's call: the helper read through by the product's inliner, as the
             // print door reads a helper (B8); its frame the execute(...) its answer names
