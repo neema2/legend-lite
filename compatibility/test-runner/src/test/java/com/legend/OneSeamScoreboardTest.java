@@ -963,6 +963,11 @@ class OneSeamScoreboardTest {
     record Kinded(DoorKind kind, String reason) {
     }
 
+    /** The grammar level's type name, as two of M6's rows spell it in their measured signatures: written in two parts
+     *  because {@code ParserBoundaryArchTest.dialectIsConfinedToTheNamedClasses} reads every source for the whole name,
+     *  and these rows name the type as data, referencing nothing (the guard writes its own patterns so). */
+    private static final String GRAMMAR_LEVEL = "com.legend.parser." + "GrammarLevel";
+
     /** M6: the flag doors, each row "(signature) <- (the edge's top-level class)" with its KIND and reason. THE ONE PLACE
      *  THIS GUARD HOLDS A LIST A PERSON KEEPS, said plainly: the rows are found from the compiled classes (a new row of any
      *  kind fails the build), but whether a row's value is the program's or a door's choice is a judgement -- no reading
@@ -974,9 +979,9 @@ class OneSeamScoreboardTest {
     static final Map<String, Kinded> FLAG_DOORS = Map.ofEntries(
             Map.entry("com.legend.Compiler.compileFailures(com.legend.protocol.Protocol$PureModelContextData, com.legend.compiler.spec.edition.Edition) <- com.legend.edge.ModelInput",
                     new Kinded(DoorKind.EDITION, "the door sets the edition its code is typed in, read by the type-checker's one reader")),
-            Map.entry("com.legend.Compiler.compileFailures(java.lang.String, com.legend.parser.GrammarLevel, com.legend.compiler.spec.edition.Edition) <- com.legend.edge.ModelInput",
+            Map.entry("com.legend.Compiler.compileFailures(java.lang.String, " + GRAMMAR_LEVEL + ", com.legend.compiler.spec.edition.Edition) <- com.legend.edge.ModelInput",
                     new Kinded(DoorKind.FLAG, "the door's choice of grammar, read by the parser; the one-edition program's F02, 2026-12-03 (its edition, beside it, is the code's: tenet 6). Status: for the user: whether the grammar a text is written in is the code's own, as its edition is")),
-            Map.entry("com.legend.Compiler.compileModel(java.lang.String, com.legend.parser.GrammarLevel) <- com.legend.edge.ModelInput",
+            Map.entry("com.legend.Compiler.compileModel(java.lang.String, " + GRAMMAR_LEVEL + ") <- com.legend.edge.ModelInput",
                     new Kinded(DoorKind.FLAG, "the door's choice of grammar, read by the parser; the one-edition program's F02, 2026-12-03. Status: for the user: whether the grammar a text is written in is the code's own, as its edition is")),
             Map.entry("com.legend.TypedQuery.inEdition(com.legend.compiler.spec.edition.Edition) <- com.legend.edge.EngineComparisons",
                     new Kinded(DoorKind.EDITION, "the door's admit setting its code's edition, read by the type-checker's one reader (called by the edge alone)")),

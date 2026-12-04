@@ -38,10 +38,10 @@ testexecutionplan.Edge                             PLACE  HARNESS              9
 testexecutionplan.Extension                        LAYER  -                    2       0       2  the test plan's codec: a test plan is portable data (goal G11) and carries a harness's record as an opaque extension, read back by that harness alone (a plan format's extension point; as a place, every codec caller is a way in)
 testexecutionplan.ExtensionCodec                   LAYER  -                    4       0       4  the test plan's codec: the harness's record's reader and writer, found by the codec
 testplan.UpstreamPlans                             PLACE  HARNESS              9       5       0  testplan.SeedSqlForms: legend-engine's setup SQL for a seed (setUpDataSqls), the harness's; its plan texts go with build 3
-        remains  com.legend.testplan.TestPlanner#plan:54 -> check
         remains  com.legend.testplan.TestPlanner#afterInlining:275 -> afterInlining
-        remains  com.legend.testdoor.TestExecution#runProgram:49 -> TestPlanner.plan (a wrapper)
+        remains  com.legend.testplan.TestPlanner#plan:54 -> check
         remains  com.legend.testdoor.TestExecution#planBody:91 -> TestPlanner.plan (a wrapper)
+        remains  com.legend.testdoor.TestExecution#runProgram:49 -> TestPlanner.plan (a wrapper)
         remains  com.legend.testplan.BodyDriver$ExecEnv#of:80 -> TestPlanner.afterInlining (a wrapper)
 
 THE BOTTOM LINE, if the user accepts the proposal and the types TO GO are deleted by their builds:

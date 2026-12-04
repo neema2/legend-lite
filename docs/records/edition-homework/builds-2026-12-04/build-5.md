@@ -399,7 +399,12 @@ change.
 - `compatibility/test-runner/tests.bzl` (the five files listed in `COMPAT_GUARD_SRCS`, so `:guardrails` runs the guard
   and `CompatTestsHaveATargetTest` finds them)
 
-Not touched: `OneSeamLedgerTest` (it stays as it is until the user retires it), `AGENTS.md`, any main code.
+Not touched: `OneSeamLedgerTest` (it stays as it is until the user retires it), `AGENTS.md`, any main code, any other
+guard's rows. One other guard read the new file: `ParserBoundaryArchTest.dialectIsConfinedToTheNamedClasses` scans every
+source, test sources included, for the grammar level's full name, and two of M6's pinned rows spell it in their measured
+signatures (`Compiler.compileModel(String, GrammarLevel)` and `compileFailures(String, GrammarLevel, Edition)`). The rows
+name the type as data and reference nothing, and a core guard may hold no row naming a compatibility file (step 9's
+rule), so the guard file writes the name in two parts (`GRAMMAR_LEVEL`), as that guard writes its own patterns.
 
 ## What was run
 
