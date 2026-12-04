@@ -2,12 +2,121 @@
 
 Branch `claude/build-sqltext-f4703r`, from `claude/c07-wip-z7trsb` at 2a4d5ed. Commits: c79354c (stage 1), a5542f5
 (stages 2 and 3), 2eca1c7 (stage 4: the focused round's test fixes), 973d66d (the record at stage 4), 4f41c58 (the
-independent audit's eleven fixes), and this record's commit (three defects the fixed tree's lanes found in those
-fixes, the last guard rows, and the numbers on the fixed tree). The plan is `../one-edition-BUILD-PLAN-2026-12-04.md`;
+independent audit's eleven fixes), 71908c3 (three defects the fixed tree's lanes found in those fixes, the last guard
+rows, the numbers on the fixed tree), 62546aa (the second audit's six items), 174a3eb (build 4 merged), and this
+record's commit (the numbers on the merged tree). The plan is `../one-edition-BUILD-PLAN-2026-12-04.md`;
 the orchestrator's GO added amendments 1 to 7, quoted where they apply. Sections after "Before the audit" are the
 stage-4 record, kept as it was measured, each statement the fixes changed marked where it stands.
 
-## The numbers first, on the fixed tree
+## After the second audit: its six items (62546aa) and build 4 merged (174a3eb)
+
+The orchestrator's second independent audit read 4f41c58 against the eleven fixes, given the list and the diff: seven
+done as asked, one done differently (the typed-tree liveness, which 71908c3 had already replaced: it lost a verdict),
+and six items left. Each is a new commit's; then build 4 (`d44b2afc`) merged in, a merge commit, and the tree
+re-measured with both builds in.
+
+| Measure, on the merged tree | Base 2a4d5ed | Build 1 with build 4 |
+|---|---|---|
+| Corpus, DuckDB / H2: pass / fail | 2,277 / 279; 2,148 / 414 | 2,287 / 270; 2,158 / 405 (as on 71908c3) |
+| Verdicts up / down, each lane | | 10 up (the same ten); 1 down, `testToSqlGenerationFirstDayOfWeek` (an accepted row whose witness the caller's message no longer carries) |
+| Moved failure messages | | 109 DuckDB, 108 H2: the same tests, causes and words as on 71908c3 (0 failure messages differ, test for test) |
+| SQL-text asserts unclaimed, by reason | | 120 a lane, the same reasons, read from the core's census now |
+| Nodes the door writes | | 1,774 a lane; every one of the 36 asserts behind the base arm's 38 judgments claimed |
+| Scoreboard: calls from outside a hook's place; hook types; flags | 244; 35; 27 | 178; 30; 24 (build 1 alone 195; 31; 25) |
+| Old measure: hook types / call sites | 33 / 294 | 28 / 229 (build 1 alone 29 / 246; build 4 alone 32 / 277) |
+| Focused round (42 targets), `spec_tests`, PCT (17 targets) | | 58 of 60 targets green; red: compatibility's guardrails (the equality ledger alone, by design, below) and `spec_tests` (its native-registry census: the same three checks fail identically on the base 2a4d5ed, measured -- `SpecBodyCensusTest`, `ImplementationTableTest` (Intrinsic 843 against 841), `CatalogUpstreamDiffTest` (181 overloads); neither build touches the registry) |
+| `OneEqualityLedgerTest` | 12,070 | RED by design: 12,112 measured against the base's pin (below) |
+
+1. **The comparison ledger.** The pin a note raised (12,038 -> 12,112) is back at the base's 12,070: that ledger moves
+   up on the user's quoted word alone. No comparison code the build made dead was left to delete (no method of the
+   counted files lost its last caller), so `OneEqualityLedgerTest` is RED, named, for the user: measured 12,112, +42 =
+   `EdgeJudgedPlans` +86 and `SqlTextReads` +144 (counted where they landed), `AssertVerdicts` -105, `JudgmentFacts`
+   -83; the SQL-text assert's own files fell 1,290 lines net (3,009 -> 1,719). The `JudgmentFacts` (193 -> 123) and
+   `AssertVerdicts` (1,269 -> 1,184) eval pins and the value-text census row are labelled as MOVES with their nets
+   (+2 and +6 stripped lines across the files; the census site net 0).
+2. **No silent path.** A `map` the door could not unroll is counted by its reason (it was set and never read); a
+   helper the inliner refuses keeps its own reason (a more general one overwrote it); `lookThrough` catches a named
+   refusal alone and returns its reason, any other error raising as itself (invariant 4); `EdgeCodec`'s element casts
+   fail by name. A plan text a helper produces, which `readsSqlText` does not look through, is left to build 3's
+   refusal by name (said in the door's javadoc). The dual golden has been counted before its rewrite since 71908c3.
+3. **No side channel.** The recognition RETURNS its reason as a value (`Claim`: the node, or why not; `Unroll`;
+   `FrameRead`), and the count lives in the core's census, `diagnostics.Census` -- the one census owner, where the
+   corpus's other per-run counts live -- family `SqlTextAtTheDoor.UNCLAIMED_CENSUS`. The thread-local `WHY` and the
+   static `UNCLAIMED` map are deleted, their two static-state rows with them. No hook and no parameter through the test
+   runner were needed; the cost, PENDING THE USER'S WORD: one core-contract member (`Census#incKeyed`) and the door's
+   size, 766 -> 797 stripped lines.
+4. **The zone shift's defect.** The referee shifts only a value written as an ISO timestamp; a `Year` or a year and
+   month in a date-time in-list is seeded as written, as before the move (shifted, `2014` raised a
+   `DateTimeParseException`). `ReplayRefereeSeedsTest`.
+5. **The missing tests.** `EdgeJudgedPlansTest`: an unlisted planning failure of a class of lite's own (no JDK class)
+   raises as itself; a carried side planned once is handed on and not planned again. `BodyRouterParityTest`: a
+   caller's message that raises at run on a holding SQL-text assert leaves it passing; a message lite cannot plan is
+   answered as the same message on any assert is (where it is refused, refused at planning by the BE audit's rule of
+   2026-11-21; where it plans, it raises at run and the holding assert passes).
+6. **Clean-up.** The door's javadoc (the message a planned child read where the assert fails; why a dual golden is
+   rewritten at the top level only); `JudgmentFacts` and `AssertVerdicts` name `SqlTextReads`; the unused
+   `RefereeVerify.REFEREE_OURS` deleted; `PlanTypesAreData`'s zone row pending (since 71908c3).
+
+**Build 4 merged** (`d44b2afc`, a merge commit; the working branch's tip, 862b8ae, adds only two record files after
+it). Seven files conflicted, each resolved from both sides' intent: `HarnessText` (build 4's wording, the deleted arm
+named as deleted); `TestPlanner` (build 4's deletion of the edition check, build 1's system-routed refusal, the
+deleted arm's appeals read dropped); `PlantedHostDoors` (both builds' plants); `HookRulingsAgreeTest` (both deleted
+non-hooks gone, the map empty, its bite unchanged); `DoorParity` (build 4's style rebuilt part by part with neither the
+two-form parts nor the deleted arm's); `SystemArchitectureTest` (build 1's two guards, build 4's plant rename);
+`CoreContractLedgerTest` (both builds' notes; the merged tree's measure, count 9 1,379 and count 5's doors 249).
+
+**The hidden-switch checklist for 62546aa's main code and the merge's.**
+1. No new interface or function type: `Claim`, `Unroll` and `FrameRead` are the door's own records (`Claim.after` a
+   method on one), read inside the door alone.
+2. No new value a door writes that the test runner or the product branches on: the three records' fields are read in
+   the door; the census's family name is a constant the corpus reads.
+3. No new `instanceof` outside compatibility.
+4. to 6. None.
+7. `SqlTextVerdicts.lookThrough`'s catch narrowed to a named refusal (a reason, the statement left as written; any
+   other error raises); no default arm; the liveness never assumes a read.
+8. Guard rows: the equality pin back to 12,070 (red, for the user); the core contract +1 (`Census#incKeyed`), then the
+   merged tree's measure; the door's size 797 (+31, pending); `SqlTextVerdicts` 317 -> 312 (a shrink); two static-state
+   rows deleted; three rows labelled as moves with their nets.
+The merge added no main code beyond its resolutions (`TestPlanner` keeps both sides' deletions and build 1's refusal;
+`HarnessText` a javadoc). Build 4's own main code is its own audit's.
+
+**The names guard caught one merge defect**, fixed in the merge commit: `HookRulingsAgreeTest`'s bite plant named
+`PlanStyleFacets`, which build 4 deleted; it names a class that stands now (`lowering.Scalars`, no hook).
+
+## What is the user's, in one list (build 1 with build 4 merged)
+
+1. `OneEqualityLedgerTest`: RED by design, measured 12,112 against the base's 12,070 (+42: the node's planning and the
+   door's reads counted where they landed; the SQL-text code fell 1,290 lines net). Raise the pin, or ask for 42 lines
+   deleted first.
+2. `TypedJudgedAtEdge.Judgment` as a listed hook type of the door's input (`OneSeamLedgerTest`, 0 call sites;
+   `SystemOneEditionFinishLineTest`: `SqlTextAtTheDoor$Judged` an `Extension` implementer, C09's fate `DOOR_INPUT`).
+3. The core's contract: count 9 and count 5's doors on the merged tree 1,379 and 249, build 1's growth over the base:
+   the node's constructor and accessors, the source reads for liveness (`TypedQuery#resolved`, `SourceSubst#letName`,
+   `#freeVarsOfBody`) and `Census#incKeyed`.
+4. `TypedSpecChildrenTest`'s exemption `NOT_WALKED` (the node's carried sides and lets).
+5. `PlanTypesAreDataTest`'s new plan facts: `Appeal$InListSeed.zone`, `SqlTextAtTheDoor$Judged.spellings`,
+   `.contract`.
+6. Java-evaluation sizes: the door 797, `SqlTextReads` 116, `EdgeJudgedPlans` 54 (new ceilings); `SqlTextVerdicts`
+   294 -> 312 within the build (net 1,084 -> 312); the registrations of the three new files; `SystemErrorShape`'s one
+   broad catch in `EdgeJudgedPlans`; `OpenClassMembersTest`'s scan floor 100 -> 80.
+7. A messaged SQL-text assert fails with the caller's message alone; the rows' reason is not in the failure (the
+   harness's referee knows it). One accepted row now fails for it: `testToSqlGenerationFirstDayOfWeek`, its witness
+   (`2014-11-30`) to be re-worded. Its message prints lite's SQL text, computed by the test's own message expression.
+8. A LISTED planning refusal on a carried side fails the assert (as "rows underivable"), where the same refusal on a
+   compared side refuses the body.
+9. A caller's message lite cannot plan refuses the body at planning, on the node as on any assert (the BE audit's rule,
+   2026-11-21), even where the assert would hold.
+10. The system-routed limit: a body routed to the system store holding the door's node is refused by name; six corpus
+    tests a lane, all failing on the base (ruled on my wrong count of zero).
+11. The hidden-switch checklist's findings put by name: line 2, the node's `message`, `context`, `carried` and
+    `CarriedRead.side` (data a door writes that the test runner branches on); line 3, the seven places outside
+    compatibility that test for the node (one new in the fixes, `TestPlanner`'s refusal).
+12. The 120 unclaimed SQL-text asserts a lane, each by its reason (24 dual goldens over a text the door reads no rows
+    of, the function's own `assertEquals(upgraded, actual)`); a plan text a helper produces is not seen by the census
+    and is left to build 3's refusal by name.
+13. F-P1 (the goals' P1 line on the appeal, from the D5 audit).
+
+## The numbers on the fixed tree (71908c3, before the second audit)
 
 | Measure | Base 2a4d5ed | Build 1, fixed |
 |---|---|---|
