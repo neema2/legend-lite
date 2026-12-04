@@ -222,8 +222,9 @@ public final class JudgePlans {
         ExprType info = com.legend.plan.ResultShape.valueInfo(arg.info());
         Type type = info.type();
         return switch (node) {
+            // the constant's own column type (a value declared Any is the literal the program wrote)
             case ExecutionPlan.Constant c -> new Read(new TestPlan.Side.Constant(c.columns(), c.cells(), false),
-                    sideShape(com.legend.testexecutionplan.SideShape.Kind.CONSTANT, type.typeName(), List.of(),
+                    sideShape(com.legend.testexecutionplan.SideShape.Kind.CONSTANT, c.columns().get(0).type(), List.of(),
                             List.of(), false, !info.multiplicity().isMany(), 0, "", false, false, false));
             case ExecutionPlan.Keyed k -> {
                 Type.RelationType schema = TypedRows.schema(arg.info());
