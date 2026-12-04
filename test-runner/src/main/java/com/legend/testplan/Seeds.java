@@ -142,8 +142,13 @@ public final class Seeds {
         return coll.elements();
     }
 
-    // (ddlTexts, the elements spelled by asking the step after inlining here, a second way into it: gone 2026-12-04
-    // with the one-seam program's build 2 -- each element is prepared by the planner's one preparation, TestKinds.ddlTexts)
+    /** One element of {@link #ddlTextSource} as the planner's one preparation left it, the planned root of the element
+     *  prepared as a statement of its own: its text (the step after inlining answered a generator with a String
+     *  literal; a String literal folded), or null (the one-seam program's build 2, 2026-12-04: until then
+     *  {@code ddlTexts} asked the step here, a second way into it, in an environment of its own). */
+    public static @Nullable String ddlText(TypedSpec preparedRoot) {
+        return Literals.joined(preparedRoot, List.of()) instanceof String text ? text : null;
+    }
 
     /** Whether {@code map}'s lambda is ONE db-effect statement the test door writes, over its one parameter ({@code sql |
      *  executeInDb($sql, $connection)}): the shape the seed-form map runs (item 7c), by the rule a literal effect
