@@ -187,7 +187,7 @@ public final class HostSides {
                 lets.addAll(a.lets());
             }
             JudgePlans.PlannedSide p = a.planned() != null ? a.planned()
-                    : written ? JudgePlans.written(a.arg())
+                    : written ? JudgePlans.written(a.arg(), a.lets())
                     : JudgePlans.plannedSide(a.arg(), lets, specs, a.at() != null ? a.at() : env, a.identity(),
                             a.fold(), a.hook());
             planned.add(p);

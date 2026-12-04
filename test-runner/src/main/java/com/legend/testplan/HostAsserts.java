@@ -510,14 +510,23 @@ final class HostAsserts implements TestDoor.Asserts {
 
     /** The WRITTEN sides of the assert planned at {@code statement}, in order: the statements the body's program
      *  holds in its place (piece 2's spike); null where it holds its own step. */
+    /** The written sides of the assert at {@code statement} with the lets of their own before them, in order; null
+     *  where it holds its own step. A statement of the list is a side where {@link #isSide} says so. */
     @Nullable List<TypedSpec> written(int statement) {
         Planned p = byStatement.get(statement);
         if (p == null || !p.written()) {
             return null;
         }
         List<TypedSpec> out = new ArrayList<>();
+        java.util.Set<TypedSpec> letsWritten = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
         for (JudgePlans.PlannedSide side : p.sides().sides()) {
             if (side.kind() == JudgePlans.Kind.WRITTEN) {
+                // the lets of its own a side is read after (an edge-judged assert's carried lets), each once, before it
+                for (TypedSpec let : side.lets()) {
+                    if (letsWritten.add(let)) {
+                        out.add(let);
+                    }
+                }
                 TypedSpec root = java.util.Objects.requireNonNull(side.root(), "a written side's statement");
                 // a door's print: its operand is the statement, the print the side's record (the print rule)
                 out.add(root instanceof com.legend.compiler.spec.typed.TypedPrinted printed ? printed.operand() : root);
@@ -544,7 +553,8 @@ final class HostAsserts implements TestDoor.Asserts {
                 for (TypedSpec side : sides) {
                     out.add(side);
                     originalOf.add(-1);
-                    assertOf.add(i);
+                    // a carried let is a statement of the program before its side, no read
+                    assertOf.add(side instanceof TypedLet ? -1 : i);
                 }
             }
         }

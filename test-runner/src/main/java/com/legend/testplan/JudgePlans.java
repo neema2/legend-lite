@@ -179,8 +179,8 @@ public final class JudgePlans {
 
     /** A side WRITTEN into the body's program as a statement whose answer the test planner reads (piece 2's spike,
      *  2026-12-04): the product planner plans it with the program; nothing is planned here. */
-    static PlannedSide written(TypedSpec arg) {
-        return new PlannedSide(UNPLANNED, Kind.WRITTEN, null, null, arg, null);
+    static PlannedSide written(TypedSpec arg, List<TypedSpec> lets) {
+        return new PlannedSide(UNPLANNED, Kind.WRITTEN, null, null, arg, null, lets);
     }
 
     /** A written side's place-holder: no plan value (it is the program's read), never placed in a verdict. */
@@ -282,7 +282,18 @@ public final class JudgePlans {
      */
     public record PlannedSide(TestPlan.Side side, Kind kind, BodyDriver.@com.legend.base.Nullable WrappedSide wrapped,
             @com.legend.base.Nullable TypedSide answered, @com.legend.base.Nullable TypedSpec root,
-            Type.@com.legend.base.Nullable RelationType schema) {
+            Type.@com.legend.base.Nullable RelationType schema, List<TypedSpec> lets) {
+
+        public PlannedSide {
+            lets = List.copyOf(lets);
+        }
+
+        /** A side planned after the step's lets alone. */
+        public PlannedSide(TestPlan.Side side, Kind kind, BodyDriver.@com.legend.base.Nullable WrappedSide wrapped,
+                @com.legend.base.Nullable TypedSide answered, @com.legend.base.Nullable TypedSpec root,
+                Type.@com.legend.base.Nullable RelationType schema) {
+            this(side, kind, wrapped, answered, root, schema, List.of());
+        }
 
         BodyDriver.WrappedSide wrappedSide() {
             return java.util.Objects.requireNonNull(wrapped, "a planned side with no plan: a constant");

@@ -41,20 +41,14 @@ final class EdgeJudgedPlans {
             asks.add(new HostSides.Ask(side, false, HostSides.Fold.TOKENS, hook, j.context() == null ? null : sideEnv));
         }
         BodyDriver.ExecEnv carriedEnv = underContext(env.withPlan(env.plan().withOwnQueryLets()), j.context());
-        List<TypedSpec> lets = new java.util.ArrayList<>(letPrefix);
-        lets.addAll(j.carriedLets());
         List<HostJudgment.CarriedRead> reads = new java.util.ArrayList<>(j.carried().size());
+        // each carried side WRITTEN as a statement of the body's program after the node's carried lets (piece 2's spike,
+        // the orchestrator's addition): planned by the product with the program, read at the verdict step, the edge's
+        // hearing there unchanged; a carried side whose planning raises now fails the program's planning (F2)
         for (TypedSpec carried : j.carried()) {
-            JudgePlans.PlannedSide planned;
-            try {
-                planned = JudgePlans.plannedSide(carried, lets, specs, carriedEnv, false, HostSides.Fold.TOKENS, hook);
-            } catch (RuntimeException e) {
-                reads.add(new HostJudgment.CarriedRead(null, listedFailure(e)));
-                continue;
-            }
             reads.add(new HostJudgment.CarriedRead(asks.size(), null));
             asks.add(new HostSides.Ask(carried, false, HostSides.Fold.TOKENS, hook, carriedEnv, j.carriedLets(),
-                    planned));
+                    null));
         }
         HostJudgment.EdgeJudged judged = new HostJudgment.EdgeJudged(record, reads, env.target());
         HostSides.Check check = new HostSides.Check(asks, judged);
