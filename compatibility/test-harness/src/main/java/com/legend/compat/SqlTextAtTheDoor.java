@@ -168,7 +168,10 @@ public final class SqlTextAtTheDoor {
             // SPIKE E4 (a): a caller's message: the base overload's node, the message one more side
             com.legend.compiler.spec.AssertMessages.Split split = com.legend.compiler.spec.AssertMessages.split(mcall,
                     specs);
-            TypedSpec base = split == null ? null : judgedOrNull(split.base(), lets, typed);
+            if (split == null) {
+                return null;
+            }
+            TypedSpec base = judgedOrNull(split.base(), lets, typed);
             return base instanceof TypedJudgedAtEdge j && j.message() == null
                     ? j.withLetsAndMessage(j.lets(), split.message()) : null;
         }
