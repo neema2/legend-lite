@@ -439,9 +439,8 @@ class EdgeOnlyMembersTest {
             // the plan texts answered after inlining by the step the harness's door installs (the one-edition program's
             // L7, census C07a and C07b, 2026-12-03, the user's "Yes to the first two": until then a facet of the door's
             // style the planner asked, planner.UpstreamPlans): the test runner's own API, which the doors' one
-            // definition alone calls; and the core's staging of a routine's value, a compiler layer's (invariant 7: the
-            // literal it mints is compiler work), which the edge's step alone calls since the product's planner refuses
-            // every plan-text call (planner.StepAfterInlining.refusal)
+            // definition alone calls (the core's staging walk, NativeDispatch.stage, edge-only until 2026-12-04: the
+            // planner's one point after inlining walks through it since the one-seam program's build B)
             // (withUpstreamPlans, ExecuteOptions' and PlanningOptions', renamed 2026-12-04, the one-seam program's build B, to the step itself)
             Map.entry("com.legend.testdoor.ExecuteOptions#withAfterInlining(com.legend.planner.AfterInlining)",
                     "2026-12-03: the harness's step after inlining installed by the door definition"

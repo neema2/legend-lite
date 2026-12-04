@@ -108,8 +108,9 @@ public final class PlantedLowering {
         }
     }
 
-    /** A statement handed to the step after inlining (StepAfterInlining.handed, the test planner's; the executor's routine
-     *  table, PlanTextRoutines.of, until 2026-12-03, census C07b of the one-edition program: the step in its place). */
+    /** A statement handed to the step after inlining (StepAfterInlining.afterInlining, the planner's one point since
+     *  2026-12-04, the one-seam program's build B: StepAfterInlining.handed until then; the executor's routine table,
+     *  PlanTextRoutines.of, until 2026-12-03, census C07b of the one-edition program: the step in its place). */
     public static final class Routines {
         private Routines() {
         }

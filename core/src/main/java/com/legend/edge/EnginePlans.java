@@ -313,11 +313,16 @@ public final class EnginePlans {
         }
         // J4 of the edge audit, 2026-11-17: legend-engine's node model and template functions are the edge's
         TypedSpec answered = n;
+        // its arguments bound through the lets where a side leaves a let-bound lambda unsubstituted: the plan model
+        // needs the lambda itself (as PlanAllocations.registerPlanRows bound them until the one-seam program's build B;
+        // its audit's P4, 2026-12-04); the call put back as written
+        com.legend.compiler.spec.typed.TypedNativeCall bound = (com.legend.compiler.spec.typed.TypedNativeCall)
+                ep.mapChildren(a -> com.legend.compiler.spec.typed.Lets.bound(a, letPrefix));
         try {
             answered = new com.legend.compiler.spec.typed.TypedPlanHandleRows(ep, EnginePlanRows.rows(
-                    com.legend.plan.PlanRows.scopeId(ep), planModel(ep, specs, env),
-                    EnginePlanRows.templateFunctions(planTimeZone(ep, letPrefix), planMapping(ep),
-                            planEnumParameters(ep), env.ctx())));
+                    com.legend.plan.PlanRows.scopeId(ep), planModel(bound, specs, env),
+                    EnginePlanRows.templateFunctions(planTimeZone(bound, letPrefix), planMapping(bound),
+                            planEnumParameters(bound), env.ctx())));
         } catch (com.legend.error.NotImplementedException | com.legend.sql.DialectCapability
                 | com.legend.lowering.Lowerer.IsolationWall e) {
             // the plan model's NAMED refusals alone (C5-J item 4, 2026-11-15, G7): a shape the plan walk does not
@@ -405,6 +410,10 @@ public final class EnginePlans {
         // `let plan = executionPlan(...)` then `$plan->planToString(...)`
         // inside an assert — the handle is a symbolic binding)
         TypedSpec a0 = com.legend.compiler.spec.typed.Lets.bound(call.args().get(0), letPrefix);
+        if (a0 instanceof com.legend.compiler.spec.typed.TypedPlanHandleRows held) {
+            // a handle the planner holds the answer of, handed answered (StepAfterInlining.afterInlining): its call
+            a0 = held.handle();
+        }
         if (a0 instanceof com.legend.compiler.spec.typed.TypedTestDataGen tg) {
             // the generator's plan names the engine's test connection, as every engine test of it does (its
             // runtime argument is not read)

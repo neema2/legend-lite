@@ -420,7 +420,9 @@ class TypedSpecChildrenTest {
         }
         if (type == com.legend.compiler.spec.typed.TypedNativeCall.class) {
             // TypedPlanHandleRows.handle (the one-seam program's build B, 2026-12-04): the plan handle's call the step
-            // after inlining answered, the node's one child
+            // after inlining answered, the node's one child. The node itself, a new permitted variant of the sealed
+            // typed tree, is PENDING THE USER'S WORD (posted 2026-12-04): a plan handle's rows returned as data where
+            // the step answers it, which the planner registers and replaces by the call at its one point
             return new com.legend.compiler.spec.typed.TypedNativeCall(
                     (com.legend.compiler.element.TypedFunction) dummy(com.legend.compiler.element.TypedFunction.class,
                             null), List.of(), one());

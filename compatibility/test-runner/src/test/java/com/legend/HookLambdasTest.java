@@ -189,7 +189,8 @@ class HookLambdasTest {
             // the plan texts the harness's door installs (the one-edition program's L7, 2026-12-03, census C07a and C07b,
             // the user's "Yes to the first two": asked of the style until then, PlanStyle.facet): read from the run's
             // options, and the step after inlining they hand out carried down to the planner's environment, where the
-            // planner hands it each statement (planner.StepAfterInlining.handed); and the seeds' setup SQL in legend-engine's
+            // planner hands it each statement (planner.StepAfterInlining.afterInlining since 2026-12-04, the one-seam program's
+            // build B: StepAfterInlining.handed until then); and the seeds' setup SQL in legend-engine's
             // text, read where a seed is spelled
             // (PlanningOptions#upstreamPlans() and SeedSqlForms#upstream, of testplan.UpstreamPlans: gone 2026-12-04, the one-seam program's build B:
             // the options carry the step after inlining itself, and the harness's step answers the seeds' setup SQL; a

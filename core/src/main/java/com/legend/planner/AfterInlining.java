@@ -16,7 +16,8 @@ import java.util.List;
  *
  * <p>The planner hands each statement of a body, inlined and unrolled, with the lets before it and the planner's own
  * environment, to the step the program installed ({@link PlanEnv#afterInlining}; a program's kinds hand it in, {@link
- * ProgramKinds#afterInlining}), at its one point after inlining ({@link StepAfterInlining#afterInlining}), and plans
+ * ProgramKinds#afterInlining}), at its one point after inlining ({@link StepAfterInlining#afterInlining}, reached three
+ * ways: the statement road, the side road and a helper's assert root; and a let's turn), and plans
  * what it takes back: the statement's type intact and no user call in it. The product's programs install {@link
  * StepAfterInlining#REFUSING}. Some functions the platform declares have no value the core computes -- a plan's text
  * and a table's DDL (the catalog's routines, {@code NativeFn.JavaRoutine} and {@code NativeFn.DdlStatement}), a plan's

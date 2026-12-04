@@ -86,7 +86,7 @@ class OneSeamLedgerTest {
 
     /** Each hook's call sites in {@code classes}: the calls written outside the edge to a method of the hook's own type,
      *  and -- one level through a wrapper -- the calls from another class to a static method that calls one (a gate
-     *  like {@code EngineTextGates.isRoot} or {@code StepAfterInlining.handed}: its callers are where behaviour differs,
+     *  like {@code EngineTextGates.isRoot} or {@code StepAfterInlining.afterInlining}: its callers are where behaviour differs,
      *  not the one line inside it); each by its caller, method and line. */
     static Map<String, Set<String>> callSites(JavaClasses classes, Set<String> hooks) {
         Map<String, Set<String>> out = new TreeMap<>();
@@ -165,11 +165,16 @@ class OneSeamLedgerTest {
             // every other row is a hook to delete or fold into a seam, and every count above one is call sites to
             // collapse (the plan of record, section 0a).
             // 2026-12-04, the one-seam program's build B (a shrink): 31 hooks, 287 call sites.
-            // NativeDispatch$Routine went (the edge's step walks a statement through the core's one
-            // NativeDispatch.stage); testplan.UpstreamPlans went (its members folded into the step after inlining:
-            // the run's options carry the step, the seed's setup SQL is the step's answer, the product's check is
-            // REFUSING at the one point); AfterInlining 6 -> 4, its one call StepAfterInlining#afterInlining, reached
-            // by ProductStatements#prepared, BodyPlanner#stagedSide and BodyPlanner#stagedRoot (wrappers)
+            // NativeDispatch$Routine was RETYPED, not removed: NativeDispatch.stage takes a java.util.function
+            // .UnaryOperator, a JDK function type this measure does not count (above). Who passes what into it: the
+            // edge's own step its answers (edge.EnginePlans.answered: the plan and DDL texts, the seeds' setup SQL, a
+            // plan handle's rows), the core fixed walks of its own (planner.StepAfterInlining: the answer handed again,
+            // the rows' registration, the refusal, the holds-a-call checks), so no core caller differs by who is asking.
+            // testplan.UpstreamPlans went (its members folded into the step after inlining: the run's options carry the
+            // step, the seed's setup SQL is the step's answer, the product's check is REFUSING at the one point).
+            // AfterInlining 6 -> 4: its ONE call, StepAfterInlining#afterInlining, reached THREE ways from outside its
+            // class (ProductStatements#prepared, BodyPlanner#stagedSide, BodyPlanner#stagedRoot: the wrappers counted
+            // here, one level; the test runner's callers of those, BodyDriver and TestKinds, not seen at that depth)
             Map.entry("com.legend.compiler.spec.CrossTypeRule", 10),
             Map.entry("com.legend.compiler.spec.OrderedAsserts$AtAssert", 3),
             Map.entry("com.legend.compiler.spec.edition.EditionRows", 26),

@@ -598,9 +598,14 @@ final class ArchitectureTest {
         for (com.tngtech.archunit.core.domain.JavaMethod scan : scans) {
             org.junit.jupiter.api.Assertions.assertFalse(scan.getTryCatchBlocks().isEmpty(),
                     "the plan handle's scan catches no failure: name the one that answers no rows");
+            // in the catch's handler: after every line its try block reaches (2026-12-04, the build's audit: any
+            // instanceof in the method passed). The rethrow itself is no class fact ArchUnit imports (a throw is an
+            // instruction, not an access): DatabaseHalfDe5Test's plan-handle tests pin the behaviour
+            int tryEnds = scan.getTryCatchBlocks().stream().flatMap(b -> b.getAccessesContainedInTryBlock().stream())
+                    .mapToInt(com.tngtech.archunit.core.domain.JavaAccess::getLineNumber).max().orElse(0);
             org.junit.jupiter.api.Assertions.assertTrue(scan.getInstanceofChecks().stream().anyMatch(i ->
-                    i.getRawType().getName().equals("com.legend.error.RawSqlRefusal")),
-                    "the plan handle's scan answers no rows without telling the raw-SQL refusal apart");
+                    i.getRawType().getName().equals("com.legend.error.RawSqlRefusal") && i.getLineNumber() > tryEnds),
+                    "the plan handle's scan answers no rows without telling the raw-SQL refusal apart in its catch");
         }
         // registerLineageRows answers no rows for no failure since C5-J item 4 (2026-11-15, G7): it catches nothing, so
         // every failure -- the raw-SQL refusal among them -- propagates as itself

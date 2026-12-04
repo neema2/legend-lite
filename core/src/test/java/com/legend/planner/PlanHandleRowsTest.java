@@ -107,19 +107,66 @@ class PlanHandleRowsTest {
                 "a handle the step met and left standing: no rows, its reads keep their walls");
     }
 
+    /** A step answering every plan handle with rows that differ by its arguments. */
+    private static AfterInlining answeringByCall() {
+        return (statement, lets, specs, env) -> com.legend.compiler.spec.NativeDispatch.stage(statement,
+                n -> n instanceof TypedNativeCall nc && com.legend.compiler.element.type.PlatformTypes.EXECUTION_PLAN
+                        .equals(nc.callee().qualifiedName()) ? new TypedPlanHandleRows(nc,
+                                Map.of("plans", List.of(List.of(String.valueOf(nc.args().size()),
+                                        String.valueOf(nc.args().get(nc.args().size() - 1)))))) : n);
+    }
+
+    /** A handle met again as the same call is answered once: the step is not asked again (the build's audit, P1: a
+     *  compatibility door computes a handle's rows once), so a second step's other answer is never read. */
     @Test
-    void aHandleAnsweredTwoWaysIsRefusedByName() {
+    void aHandleMetAgainAsTheSameCallIsAnsweredOnce() {
         TypedQuery q = query();
         PlanEnv first = env(q, answering(ROWS));
         StepAfterInlining.afterInlining(body(q), q.specs(), first);
         assertSame(first.planRows(), first.withAfterInlining(answering(ROWS)).planRows());
-        StepAfterInlining.afterInlining(body(q), q.specs(), first.withAfterInlining(answering(ROWS)));
-        IllegalStateException other = assertThrows(IllegalStateException.class, () -> StepAfterInlining.afterInlining(
-                body(q), q.specs(), first.withAfterInlining(answering(Map.of("plans", List.of())))));
-        assertTrue(other.getMessage().contains("two ways"), other.getMessage());
-        IllegalStateException none = assertThrows(IllegalStateException.class, () -> StepAfterInlining.afterInlining(
-                body(q), q.specs(), first.withAfterInlining(answering(null))));
-        assertTrue(none.getMessage().contains("two ways"), none.getMessage());
+        int[] asked = {0};
+        AfterInlining counting = (statement, lets, specs, env) -> {
+            com.legend.compiler.spec.NativeDispatch.stage(statement, n -> {
+                if (n instanceof TypedNativeCall nc && com.legend.compiler.element.type.PlatformTypes.EXECUTION_PLAN
+                        .equals(nc.callee().qualifiedName())) {
+                    asked[0]++;
+                }
+                return n;
+            });
+            return answering(Map.of("plans", List.of())).statement(statement, lets, specs, env);
+        };
+        List<TypedSpec> again = StepAfterInlining.afterInlining(body(q), q.specs(), first.withAfterInlining(counting));
+        assertEquals(0, asked[0], "the step is handed the handle answered, never the call");
+        assertEquals(ROWS, PlanAllocations.registerHandleRows("", handleIn(again.get(0)), List.of(), q.specs(), first));
+    }
+
+    /** One place in the source met with different arguments, the plans differing (a function's {@code executionPlan}
+     *  inlined at two calls): refused by name, never the first plan's rows for the second (the build's audit, P3). */
+    @Test
+    void aHandleWrittenOnceMetWithOtherArgumentsIsRefusedByName() {
+        TypedQuery q = query();
+        PlanEnv env = env(q, answeringByCall());
+        TypedNativeCall handle = handleIn(q.body().get(0));
+        int[] k = {0};
+        TypedSpec other = handle.mapChildren(c -> k[0]++ == handle.args().size() - 1 ? handle.args().get(0) : c);
+        StepAfterInlining.afterInlining(new ArrayList<>(List.of(handle)), q.specs(), env);
+        com.legend.error.NotImplementedException e = assertThrows(com.legend.error.NotImplementedException.class,
+                () -> StepAfterInlining.afterInlining(new ArrayList<>(List.of(other)), q.specs(), env));
+        assertTrue(e.getMessage().startsWith("executionPlan written at ")
+                && e.getMessage().contains("is met with different arguments"), e.getMessage());
+    }
+
+    /** Lite's query door: a let that binds a plan handle nothing reads is refused by name at the let's turn, as a test
+     *  body's is (the build's audit, P1: until the one-seam program's build B the query door answered such a query, the
+     *  let never planned; register S427). */
+    @Test
+    void theQueryDoorRefusesALetBindingAPlanHandleNothingReads() {
+        ModelContext ctx = Compiler.compileModel(StorelessRuntime.with(MODEL, com.legend.database.Databases.PLATFORM));
+        TypedQuery q = Compiler.query(ctx, "{| let p = meta::pure::executionPlan::executionPlan(|p::A.all()->project("
+                + "[a|$a.x], ['x']), p::M, " + StorelessRuntime.RUNTIME + ".runtimeValue, []); 1;}");
+        com.legend.error.NotImplementedException e = assertThrows(com.legend.error.NotImplementedException.class,
+                () -> q.executionPlan(StorelessRuntime.RUNTIME));
+        assertEquals(StepAfterInlining.refusal().getMessage(), e.getMessage());
     }
 
     @Test

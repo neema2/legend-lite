@@ -148,6 +148,13 @@ public final class ProductStatements {
         // edition named the flags it read, census C16c)
         PlanEnv env = made.withFeatures(BodyPlanner.featuresOf(made, statements));
         List<TypedSpec> lets = statements.subList(0, statements.size() - 1);
+        // a plan handle a let binds that nothing after it reads, at the let's turn, where the statements are a whole
+        // body (no mark: the query door's one statement; a program's statement is handed its lets so far, and the
+        // program road hands such a let at its own turn, PlanMaker): the inliner below drops such a let (the one-seam
+        // program's build B's audit, P1, 2026-12-04: the query door answered it, never planned)
+        if (mark == null && !frame) {
+            StepAfterInlining.atUnreadLets(statements, specs, env);
+        }
         // P10 (2026-12-02): where code runs, for every program (Placement); a test body's statement is its own code
         // around its frames, a product program's and a query's are placed by the query rule (the program's kind,
         // ProgramFrames.ofATestBody: the L3 audit's SF1, 2026-12-03 -- until then any statement with a mark)

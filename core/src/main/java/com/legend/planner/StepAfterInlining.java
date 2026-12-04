@@ -43,25 +43,52 @@ public final class StepAfterInlining {
         return statement;
     }
 
-    /** What the planner registers for a plan handle the step met and left standing, its plan answering no rows (the
-     *  harness's own tolerance: its reads keep their walls). Distinct by identity from every answer's rows; never
-     *  handed to the resolver ({@link #registeredRows}). */
-    private static final java.util.Map<String, List<List<String>>> NO_ROWS =
-            java.util.Collections.unmodifiableMap(new java.util.LinkedHashMap<>());
+    /** A plan handle's answer as the planner holds it under the handle's scope: the handle the step answered, and its
+     *  rows ({@code none}: the step met it and left it standing -- the harness's own tolerance, its reads keep their
+     *  walls -- never handed to the resolver, {@link #registeredRows}). A map of the rows, so the resolver reads it as
+     *  any rows; the handle, so a handle met again is answered once (the one-seam program's build B's audit, P1). */
+    private static final class Answer extends java.util.AbstractMap<String, List<List<String>>> {
+        private final TypedNativeCall handle;
+        private final java.util.Map<String, List<List<String>>> rows;
+        private final boolean none;
+        /** The answer as the step returned it, handed again where the handle is met again (null: none). */
+        private final @com.legend.base.Nullable TypedPlanHandleRows returned;
+
+        private Answer(TypedNativeCall handle, java.util.Map<String, List<List<String>>> rows, boolean none,
+                @com.legend.base.Nullable TypedPlanHandleRows returned) {
+            this.handle = handle;
+            this.rows = rows;
+            this.none = none;
+            this.returned = returned;
+        }
+
+        @Override
+        public java.util.Set<Entry<String, List<List<String>>>> entrySet() {
+            return rows.entrySet();
+        }
+    }
 
     /** THE PLANNER'S ONE POINT AFTER INLINING (the one-seam program's build B, 2026-12-04): each statement of
      *  {@code body}, a body as the planner's inliner left it (its lets dissolved into their readers), handed to
      *  {@code env}'s step and taken back checked -- its type intact, no user call written into it, no call left of a
      *  function whose value the core does not compute (refused by name). The rows of each plan handle the step answered
      *  as data ({@link TypedPlanHandleRows}) are registered by the planner under the handle's scope, the handle's call
-     *  put back; a handle the step left standing is registered as met with no rows. A handle met again is answered the
-     *  same, or refused by name: the planner keeps one answer a scope. The step's one call: its contract is its
-     *  signature, a statement in and a statement out. */
+     *  put back; a handle the step left standing is registered as met with no rows. A handle met again as the same call
+     *  is handed answered, never computed again; one place met with other arguments, the plans differing, is refused by
+     *  name. The step's one call, reached three ways (ProductStatements#prepared, BodyPlanner#stagedSide,
+     *  BodyPlanner#stagedRoot) and at a let's turn ({@link #atALetsTurn}): its contract is its signature, a statement
+     *  in and a statement out. */
     public static List<TypedSpec> afterInlining(List<TypedSpec> body, SpecCompiler specs, PlanEnv env) {
         for (int i = 0; i < body.size(); i++) {
             TypedSpec statement = body.get(i);
-            TypedSpec back = env.afterInlining().statement(statement, body, specs, env);
-            if (back != statement) {
+            // a plan handle the planner already holds an answer for, met as the same call, is handed the answer the
+            // step returned for it: the step leaves an answer standing, so a handle's plan is computed once (the build's
+            // audit, P1; a handle whose plan the step could not build is asked again)
+            TypedSpec handed = NativeDispatch.stage(statement, n -> isAPlanHandle(n)
+                    && env.planRows().get(com.legend.plan.PlanRows.scopeId((TypedNativeCall) n)) instanceof Answer a
+                    && a.returned != null && a.handle.equals(n) ? a.returned : n);
+            TypedSpec back = env.afterInlining().statement(handed, body, specs, env);
+            if (back != handed) {
                 if (!back.info().equals(statement.info())) {
                     throw new IllegalStateException("the step after inlining changed a statement's type, "
                             + statement.info() + " to " + back.info() + ": it answers a call in place, its type kept");
@@ -75,7 +102,7 @@ public final class StepAfterInlining {
             back = NativeDispatch.stage(back, n -> {
                 if (n instanceof TypedPlanHandleRows rows) {
                     String scope = com.legend.plan.PlanRows.scopeId(rows.handle());
-                    register(scope, rows.rows(), env);
+                    register(scope, new Answer(rows.handle(), rows.rows(), false, rows), env);
                     answered.add(scope);
                     return rows.handle();
                 }
@@ -84,7 +111,8 @@ public final class StepAfterInlining {
             // a plan handle still standing the step met and left: its reads keep their walls
             NativeDispatch.stage(back, n -> {
                 if (isAPlanHandle(n) && !answered.contains(com.legend.plan.PlanRows.scopeId((TypedNativeCall) n))) {
-                    register(com.legend.plan.PlanRows.scopeId((TypedNativeCall) n), NO_ROWS, env);
+                    register(com.legend.plan.PlanRows.scopeId((TypedNativeCall) n),
+                            new Answer((TypedNativeCall) n, java.util.Map.of(), true, null), env);
                 }
                 return n;
             });
@@ -94,19 +122,79 @@ public final class StepAfterInlining {
         return body;
     }
 
-    /** {@code rows} registered for the plan handle {@code scope}, where none is; where the scope holds an answer, the
-     *  same answer, or a refusal by name (a handle answered two ways would read one or the other by the order the
-     *  planner met it). */
-    private static void register(String scope, java.util.Map<String, List<List<String>>> rows, PlanEnv env) {
+    /** THE PLAN HANDLES A LET BINDS, at the let's turn (Pure evaluates a let, read or not): each standing in {@code
+     *  value}, its arguments bound through {@code lets}, handed alone to the planner's one point ({@link
+     *  #afterInlining}), so the product refuses it by name where it is written and the harness's answer is registered
+     *  once. The planner calls it for a let no later statement reads (one that is read reaches the one point where it
+     *  is read: never twice); the test runner's judges hand theirs at the let's turn, their errors held as theirs. */
+    public static void atALetsTurn(TypedSpec value, List<TypedSpec> lets, SpecCompiler specs, PlanEnv env) {
+        List<TypedSpec> handles = new java.util.ArrayList<>();
+        NativeDispatch.stage(value, n -> {
+            if (isAPlanHandle(n)) {
+                handles.add(n.mapChildren(a -> com.legend.compiler.spec.typed.Lets.bound(a, lets)));
+            }
+            return n;
+        });
+        afterInlining(handles, specs, env);
+    }
+
+    /** {@link #atALetsTurn} for each let of {@code statements} (all but the last) that binds a plan handle no later
+     *  statement reads: the lets a statement's inliner drops. */
+    static void atUnreadLets(List<TypedSpec> statements, SpecCompiler specs, PlanEnv env) {
+        for (int k = 0; k < statements.size() - 1; k++) {
+            if (statements.get(k) instanceof com.legend.compiler.spec.typed.TypedLet l && holdsAPlanHandle(l.value())
+                    && !readLater(l.name(), statements, k)) {
+                atALetsTurn(l.value(), statements.subList(0, k), specs, env);
+            }
+        }
+    }
+
+    /** Whether a statement after {@code i} of {@code body} reads the let {@code name}, itself read: a let no later
+     *  statement reads reads nothing (a lambda's parameter of that name counts as a read: the step then meets the handle
+     *  where it is read, or nowhere -- never twice). */
+    static boolean readLater(String name, List<TypedSpec> body, int i) {
+        java.util.Set<String> live = new java.util.HashSet<>();
+        for (int j = body.size() - 1; j > i; j--) {
+            TypedSpec s = body.get(j);
+            if (s instanceof com.legend.compiler.spec.typed.TypedLet l && j < body.size() - 1
+                    && !live.contains(l.name())) {
+                continue;
+            }
+            collectReads(s, live);
+        }
+        return live.contains(name);
+    }
+
+    private static void collectReads(TypedSpec n, java.util.Set<String> into) {
+        if (n instanceof com.legend.compiler.spec.typed.TypedVariable v) {
+            into.add(v.name());
+        }
+        for (TypedSpec c : n.children()) {
+            collectReads(c, into);
+        }
+    }
+
+    /** {@code answer} registered for the plan handle {@code scope}, where none is; where the scope holds an answer, the
+     *  same one, or a refusal by name: one place in the source written with different arguments (a function's
+     *  {@code executionPlan} inlined at two calls, an assert over a list unrolled per element) answers one plan a
+     *  place -- the planner holds a handle's rows by where it is written. */
+    private static void register(String scope, Answer answer, PlanEnv env) {
         java.util.Map<String, List<List<String>>> held = env.planRows().get(scope);
         if (held == null) {
-            env.planRows().put(scope, rows);
-        } else if (held == NO_ROWS ? rows != NO_ROWS : rows == NO_ROWS || !held.equals(rows)) {
-            throw new IllegalStateException("the step after inlining answered the plan handle " + scope
-                    + " two ways (" + (held == NO_ROWS ? "no rows" : "rows") + ", then "
-                    + (rows == NO_ROWS ? "no rows" : "other rows") + "): a handle is answered the same wherever the"
-                    + " planner meets it");
+            env.planRows().put(scope, answer);
+            return;
         }
+        if (held instanceof Answer h && h.none == answer.none && h.rows.equals(answer.rows)) {
+            return;
+        }
+        if (held instanceof Answer h && !h.handle.equals(answer.handle)) {
+            throw new com.legend.error.NotImplementedException("executionPlan written at " + scope + " is met with"
+                    + " different arguments (a function that calls it inlined at two calls, or an assert over a list"
+                    + " unrolled per element), and the two plans differ: a plan handle's nodes are read by where it is"
+                    + " written, so one place cannot answer two plans");
+        }
+        throw new IllegalStateException("the step after inlining answered the plan handle " + scope + " two ways"
+                + " for one call: a step answers a call the same wherever the planner meets it");
     }
 
     /** The plan handles' rows the resolver reads: {@code planRows} without the handles met with no rows. */
@@ -114,7 +202,7 @@ public final class StepAfterInlining {
             java.util.Map<String, java.util.Map<String, List<List<String>>>> planRows) {
         java.util.Map<String, java.util.Map<String, List<List<String>>>> out = new java.util.LinkedHashMap<>();
         planRows.forEach((scope, rows) -> {
-            if (rows != NO_ROWS) {
+            if (!(rows instanceof Answer a && a.none)) {
                 out.put(scope, rows);
             }
         });
@@ -131,7 +219,7 @@ public final class StepAfterInlining {
         if (held == null) {
             throw refusal();
         }
-        return held == NO_ROWS ? null : held;
+        return held instanceof Answer a && a.none ? null : held;
     }
 
     /** Whether a plan handle stands in {@code n} (outside the arguments of a call that owns their evaluation, where the

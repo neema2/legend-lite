@@ -169,6 +169,52 @@ class DatabaseHalfDe5Test {
         }
     }
 
+    private static final String HANDLE = "meta::pure::executionPlan::executionPlan(|p::A.all()->project([a|$a.x],"
+            + " ['x']), p::M, " + StorelessRuntime.RUNTIME + ".runtimeValue, [])";
+
+    /** The build's audit, P1: a let that binds a plan handle nothing reads, at the harness's door, is the base's: its
+     *  mapping error refuses the body at planning, an assert before it reporting nothing (register S393), the handle's
+     *  plan computed once (at the let's turn: no reader meets it again). */
+    @Test
+    void anUnreadLetsPlanHandleAtTheHarnessIsTheBases() {
+        String let = " let p = meta::pure::executionPlan::executionPlan(|p::B.all()->project([b|$b.x], ['x']),"
+                + " p::M, " + StorelessRuntime.RUNTIME + ".runtimeValue, []); assertEquals(1, 1);}";
+        for (String before : List.of("{|", "{| assertEquals(1, 2);")) {
+            String got = onTheEdge(UNMAPPED, before + let, PlanningOptions.JudgeMode.HOST);
+            assertTrue(got.startsWith("MappingResolutionException"), before + ": " + got);
+        }
+    }
+
+    /** The build's audit, P2: a plan handle that stands only inside an {@code assertError}'s function is refused by name
+     *  on the product's door under every judge, never taken for the error the assert expects; at the harness's door its
+     *  plan is built as the same handle's anywhere (the storeless runtime maps no class: the plan's mapping error, the
+     *  body's, never taken for the error the assert expects). */
+    @Test
+    void aPlanHandleOnlyInsideAnAssertErrorIsRefusedOnTheProductAndPlannedAtTheHarness() {
+        String body = "{| meta::pure::functions::asserts::assertError(|" + HANDLE
+                + ".rootExecutionNode.executionNodes->size(), 'x');}";
+        String sentence = "NotImplementedException: " + com.legend.planner.StepAfterInlining.refusal().getMessage();
+        for (PlanningOptions.JudgeMode mode : PlanningOptions.JudgeMode.values()) {
+            assertEquals(sentence, run(UNMAPPED, body, mode), mode + ": refused by name");
+        }
+        String edge = onTheEdge(UNMAPPED, body, PlanningOptions.JudgeMode.HOST);
+        assertEquals(onTheEdge(UNMAPPED, "{| assertNotEmpty(" + HANDLE + ".rootExecutionNode.executionNodes);}",
+                PlanningOptions.JudgeMode.HOST), edge, "the harness: the handle's plan built as anywhere");
+    }
+
+    /** The build's audit, P4: a plan handle whose query is a let-bound function, on a side: its arguments bound through
+     *  the lets, its plan built as the same handle's with the function written in place (as the base's harness bound
+     *  them; without the binding the plan model refused the variable and the handle stood with no rows). */
+    @Test
+    void aPlanHandleOverALetBoundFunctionIsPlannedAtTheHarness() {
+        String body = "{| let q = {|p::A.all()->project([a|$a.x], ['x'])};"
+                + " let p = meta::pure::executionPlan::executionPlan($q, p::M, " + StorelessRuntime.RUNTIME
+                + ".runtimeValue, []); assertNotEmpty($p.rootExecutionNode.executionNodes);}";
+        String written = "{| let p = " + HANDLE + "; assertNotEmpty($p.rootExecutionNode.executionNodes);}";
+        assertEquals(onTheEdge(UNMAPPED, written, PlanningOptions.JudgeMode.HOST),
+                onTheEdge(UNMAPPED, body, PlanningOptions.JudgeMode.HOST));
+    }
+
     private static final String SEEDED = """
             ###Relational
             Database p::DB ( Table T ( ID INTEGER PRIMARY KEY, NAME VARCHAR(20) ) )

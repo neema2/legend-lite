@@ -62,6 +62,7 @@ TEST_RUNNER_TEST_SRCS = [
     "src/test/java/com/legend/testplan/RenderedTextTest.java",
     "src/test/java/com/legend/testplan/TestDoorTest.java",
     "src/test/java/com/legend/testplan/TestPlannerIsolationTest.java",
+    "src/test/java/com/legend/testplan/VectorRuleTest.java",
     "src/test/java/com/legend/testplan/VerdictBatchSplitRungTest.java",
     "src/test/java/com/legend/testplan/VerdictIdsTest.java",
     "src/test/java/com/legend/testplan/VerdictRowOrderTest.java",

@@ -23,11 +23,9 @@ public final class NativeDispatch {
     private NativeDispatch() {
     }
 
-    /** The call a routine computes — a JAVA_ROUTINE native call, or a call
-     *  to the QUALIFIED PROPERTY a routine implements ({@code
-     *  toSQL(…).toSQLString(…)}, {@code NativeFn.JavaRoutine.implementedDerived}):
-     *  one shape for both node kinds — the callee's FQN, the arguments, the
-     *  checked type. */
+    /** The call a routine computes — a JAVA_ROUTINE native call: the callee's FQN, the arguments, the checked type (a
+     *  call to the QUALIFIED PROPERTY a routine implements, {@code NativeFn.JavaRoutine.implementedDerived}, had this
+     *  shape too through {@code of(TypedUserCall)}, deleted 2026-12-04, the one-seam program's build B: no caller left). */
     public record RoutineCall(String fqn, java.util.List<TypedSpec> args,
             com.legend.compiler.element.type.ExprType info) {
         public static RoutineCall of(TypedNativeCall nc) {
@@ -57,11 +55,16 @@ public final class NativeDispatch {
      *  parameter fails LOUDLY in its routine (non-literal arguments rejected) -- never silently wrong. A call that OWNS
      *  its arguments' evaluation context (assertError's catch, {@code NativeFn.ContextOwner}) is left whole, its
      *  arguments never entered and {@code answer} not applied to it: a wall staged inside it would escape the catch;
-     *  they are staged where it plans them, inside that context. */
+     *  they are staged where it plans them, inside that context. A plan handle answered with its rows ({@link
+     *  com.legend.compiler.spec.typed.TypedPlanHandleRows}) is an answer: {@code answer} is applied to it, its handle
+     *  never entered (the one-seam program's build B, 2026-12-04). */
     public static TypedSpec stage(TypedSpec stmt, java.util.function.UnaryOperator<TypedSpec> answer) {
         if (stmt instanceof TypedNativeCall co
                 && com.legend.builtin.NativeFn.ContextOwner.of(co.callee().id()).isPresent()) {
             return stmt;
+        }
+        if (stmt instanceof com.legend.compiler.spec.typed.TypedPlanHandleRows) {
+            return answer.apply(stmt);
         }
         return answer.apply(stmt.mapChildren(c -> stage(c, answer)));
     }

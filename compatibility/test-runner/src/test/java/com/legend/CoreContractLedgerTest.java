@@ -142,10 +142,11 @@ class CoreContractLedgerTest {
      *  StepAfterInlining#REFUSING, the product's step, which the test runner's door hands the planner where a test plans
      *  with none named (testplan.TestDoor) -- INTERIM under the one-seam goal (AGENTS.md).
      *  1,366 -> 1,367 PENDING THE USER'S WORD (posted 2026-12-04): 2026-12-04, the one-seam program's build B, one
-     *  member more the test runner reaches, net (the list was not read: core-contract-members.txt in the test's outputs;
-     *  from the change, the reaches added are StepAfterInlining#holdsAnAnswer, BodyPlanner#stagedRoot,
-     *  Literals#records and Prepared$EffectfulMap#writtenElements, and gone are StepAfterInlining#handed,
-     *  EnginePlans#engineSeedSql and #engineSeedSqlFromRecords, Prepared$EffectfulMap#map). */
+     *  member more the test runner reaches, net (the lists were not read: core-contract-members.txt in the test's
+     *  outputs, and the base's to compare with; from the change against the base, the reaches added are
+     *  StepAfterInlining#holdsAnAnswer, BodyPlanner#stagedRoot, Literals#records,
+     *  Prepared$EffectfulMap#writtenElements and PlanningOptions' AfterInlining, and gone are StepAfterInlining#handed,
+     *  EnginePlans#engineSeedSql and #engineSeedSqlFromRecords). */
     static final int CONTRACT_MEMBERS = 1367;
 
     /** Count 5's public face: the core's test-only units the test runner and compatibility call directly. Measured
@@ -184,8 +185,11 @@ class CoreContractLedgerTest {
      *  core-contract-test-only-doors.txt in the test's outputs).
      *  240 -> 241 PENDING THE USER'S WORD (posted 2026-12-04): 2026-12-04, the one-seam program's build B, one
      *  test-only door more, net (the list was not read; from the change: StepAfterInlining#holdsAnAnswer, the vector
-     *  rule's read, and BodyPlanner#stagedRoot, the helper root's way to the step, are read by the test runner alone). */
-    static final int TEST_ONLY_DOORS = 241;
+     *  rule's read, and BodyPlanner#stagedRoot, the helper root's way to the step, are read by the test runner alone).
+     *  241 -> 240 (2026-12-04, the one-seam program's build B, its audit's fixes, a shrink measured by the guard's round:
+     *  one test-only door fewer -- by the change, ProductStatements#env, which the planner's let pass now calls too
+     *  (PlanMaker); the list not read). */
+    static final int TEST_ONLY_DOORS = 240;
 
     static final Set<String> MACHINERY_PACKAGES = Set.of("com.legend.testplan", "com.legend.testexec",
             "com.legend.testexecutionplan", "com.legend.test", "com.legend.testdoor", "com.legend.probe");

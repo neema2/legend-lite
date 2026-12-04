@@ -434,7 +434,8 @@ class SystemArchitectureTest {
             "com.legend.testdoor.ExecuteOptions",
             // the product's plan text and SQL-text arm, which a door's parts name (the one-seam audit, 2026-12-03, the user's "we can do A": the product's own object where an absent hook was checked at each reader -- INTERIM under the one-seam goal (AGENTS.md): still a hook, its call sites counted by OneSeamLedgerTest and to collapse to one)
             // (testplan.NoUpstreamPlans#NONE, the product's plan text, went with its hook 2026-12-04, the one-seam
-            // program's build B: the product's step after inlining in its place, below)
+            // program's build B: the product's step after inlining in its place, below -- a RENAME of that row, the
+            // reach from compat.HarnessDoor kept, its target the core's)
             "planner.StepAfterInlining#REFUSING", "com.legend.compat.HarnessDoor",
             "testplan.NoEngineTestText#NONE", "com.legend.compat.HarnessDoor com.legend.compat.Harness",
             // the judges a door allows in the options (L8, 2026-12-02, census C26's link "onto the setting's judges"; the
