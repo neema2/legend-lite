@@ -151,6 +151,15 @@ detour after the run), not what it IS. The form it should have: the door rewrite
 way declined. NOT MEASURED: how many of the 1,598 matches hold under the product's comparison. It gathers items 4, 5 and
 D4 of this list into one piece, spiked first; it is not part of piece 1.
 
+**Found by piece 1's database lanes, 2026-12-04, red on `main` too and not this program's change** (each lane compared
+`origin/main` f9d7c7c5 with PR #148's head 87b198c8 test by test; nothing differed on any of them):
+- **BigQuery, PCT channel B:** 19 tests fail on both commits, unledgered (essential 16: the date constructors,
+  `datePart`, `adjust` and `parseDate`; unclassified 3: `coalesce*_AllEmpty`), each "Column N in UNION ALL has
+  incompatible types: INT64, STRING". A product defect in what lite writes for BigQuery.
+- **MariaDB, PCT channel B:** fails on both commits, a different set each run (six runs, 79 failure lines over 40
+  tests), every one the same elements in another order; the "expected" side is itself often scrambled. A list's order is
+  not stable on that path. Not a regression; needs its own cause.
+
 ## 11. What is red today, measured
 
 *Measured: `bazel test //... --keep_going` on the working branch, code at `46a364e6` (builds 1, 3 and 4 and the landing
