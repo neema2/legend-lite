@@ -1,0 +1,14 @@
+# bad: [0784e1c795a19426463b9b974ea2578c19e17b25] C10/C11: a list prints [a, b] in every edition; a written DateTime's text is a function of the edition
+# good: [d94a88ed6edcc5d5052185b6bf659cf6fd05f125] reference lane re-blessed at 87624afbf (measurement)
+git bisect start '0784e1c79' 'd94a88e'
+# good: [538bc867650eaad5d37cc75c7ba2ec089f65b520] One record of what a call's code wrote: the call's own; builtin.WrittenAs deleted
+git bisect good 538bc867650eaad5d37cc75c7ba2ec089f65b520
+# good: [d7a7106f25a6ac41f5fd459b4c19c99a4d4fcb83] C35: the run's id a fact of every answer; no writer handed the plan
+git bisect good d7a7106f25a6ac41f5fd459b4c19c99a4d4fcb83
+# good: [c92dd0001702b769d935f8995be92f21a03a600c] C12d: an object reference's connection is the door's connection data; LoweringForms deleted
+git bisect good c92dd0001702b769d935f8995be92f21a03a600c
+# good: [cff0d8a5a61aa0060396f88ebbca9c80e1422b69] C15: the routing a product fact, legend-engine's door prints the routed query; RoutedQueries deleted
+git bisect good cff0d8a5a61aa0060396f88ebbca9c80e1422b69
+# good: [4b82c42a4f85c8adc46eaf5a82926a17758b62cc] C06: a graph key is the call as Pure writes it; legend-engine's presenter re-spells it
+git bisect good 4b82c42a4f85c8adc46eaf5a82926a17758b62cc
+# first bad commit: [0784e1c795a19426463b9b974ea2578c19e17b25] C10/C11: a list prints [a, b] in every edition; a written DateTime's text is a function of the edition

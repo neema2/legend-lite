@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?><testsuites><testsuite errors="0" failures="1" hostname="vm" name="JUnit Jupiter" skipped="0" tests="1" time="21.144" timestamp="2026-12-04T00:53:56">
+
+<testcase classname="org.finos.legend.lite.pct.channelb.ChannelBEssentialTest" name="essentialCensus()" time="21.083">
+<failure message="Essential judge characters grew: 667997 &gt; 667950 (ratchets.tsv)" type="java.lang.AssertionError"><![CDATA[java.lang.AssertionError: Essential judge characters grew: 667997 > 667950 (ratchets.tsv)
+	at org.finos.legend.lite.pct.channelb.ChannelBLane.held(ChannelBLane.java:56)
+	at org.finos.legend.lite.pct.channelb.ChannelBLane.judgeSqlHeld(ChannelBLane.java:48)
+	at org.finos.legend.lite.pct.channelb.ChannelBLane.judge(ChannelBLane.java:97)
+	at org.finos.legend.lite.pct.channelb.ChannelBEssentialTest.essentialCensus(ChannelBEssentialTest.java:72)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+]]></failure>
+<system-out><![CDATA[
+unique-id: [engine:junit-jupiter]/[class:org.finos.legend.lite.pct.channelb.ChannelBEssentialTest]/[method:essentialCensus()]
+display-name: essentialCensus()
+]]></system-out>
+</testcase>
+<system-out><![CDATA[
+unique-id: [engine:junit-jupiter]
+display-name: JUnit Jupiter
+]]></system-out>
+</testsuite><testsuite errors="0" failures="0" hostname="vm" name="JUnit Platform Suite" skipped="0" tests="0" time="0" timestamp="2026-12-04T00:53:56">
+
+<system-out><![CDATA[
+unique-id: [engine:junit-platform-suite]
+display-name: JUnit Platform Suite
+]]></system-out>
+</testsuite><testsuite errors="0" failures="0" hostname="vm" name="JUnit Vintage" skipped="0" tests="0" time="0.001" timestamp="2026-12-04T00:53:56">
+
+<system-out><![CDATA[
+unique-id: [engine:junit-vintage]
+display-name: JUnit Vintage
+]]></system-out>
+</testsuite></testsuites>

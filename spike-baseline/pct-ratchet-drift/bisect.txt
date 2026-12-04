@@ -1,0 +1,5 @@
+538bc86 chars=<=pin fails=0 
+d7a7106 chars=<=pin fails=0 
+c92dd00 chars=<=pin fails=0 
+cff0d8a chars=<=pin fails=0 
+4b82c42 chars=<=pin fails=0 
