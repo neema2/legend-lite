@@ -59,11 +59,11 @@ class OpenClassMembersTest {
             // until build 3 of the one-edition program deleted the step whole, its commit Z, 2026-12-04; a shrink)
             Map.entry("com.legend.testplan.UpstreamPlans", Set.of(
                     "public abstract java.util.List<java.lang.String> engineSeedSql(java.lang.String, com.legend.model.DatabaseDefinition, java.util.function.Function<java.lang.String, java.util.Optional<com.legend.model.DatabaseDefinition>>)",
-                    "public abstract java.util.List<java.lang.String> engineSeedSqlFromRecords(java.util.List<java.util.List<java.lang.String>>, com.legend.model.DatabaseDefinition, java.util.function.Function<java.lang.String, java.util.Optional<com.legend.model.DatabaseDefinition>>)",
+                    "public abstract java.util.List<java.lang.String> engineSeedSqlFromRecords(java.util.List<java.util.List<java.lang.String>>, com.legend.model.DatabaseDefinition, java.util.function.Function<java.lang.String, java.util.Optional<com.legend.model.DatabaseDefinition>>)"
                     // (testDataTimestampText: gone 2026-12-03, C13 -- LitePrinting.TO_THE_SECOND, the core's)
                     // the body checked before either judge plans it, the product's object refusing a plan handle there
                     // (the one-seam audit, 2026-12-03, the user's "we can do A" -- INTERIM under the one-seam goal (AGENTS.md): still a hook, its call sites counted by OneSeamLedgerTest; BodyDriver.refusePlanHandlesOffTheEdge's absent-hook check until then)
-                    "public abstract void check(com.legend.TypedQuery)"
+                    // (check(TypedQuery): deleted 2026-12-04, the audit of build 3 of the one-edition program, its fix F1; a shrink)
                     ))
             // (B12, sql.dialect.DateTimePrintText: deleted 2026-11-17 with train 7's B12 close, a8b7e2e32e -- the edge's
             // PureDateTimePrint composed legend-pure's DateTime print until 2026-11-26, deleted with step 8)

@@ -6,14 +6,17 @@ package com.legend.testplan;
 import java.util.List;
 
 /**
- * UPSTREAM'S PLAN TEXT, A HOOK OF THE TESTS' HARNESS (census C07a and C07b of the one-edition program; the user's ruling
- * of 2026-12-03, plan of record item 35, "Yes to the first two"): what legend-engine prints at planning that its own
- * tests and legend-pure's compute with or send to the database. Installed in a run's options by the door definitions
+ * UPSTREAM'S SEED SQL, A HOOK OF THE TESTS' HARNESS (census C07a and C07b of the one-edition program; the user's ruling
+ * of 2026-12-03, plan of record item 35, "Yes to the first two"): the setup SQL legend-engine prints for a seed's data
+ * on its test database, which its own tests send to the database. Installed in a run's options by the door definitions
  * that run those tests ({@link PlanningOptions#withUpstreamPlans}: {@code compat.HarnessDoor} and legend-engine's project
  * door; its implementation {@code compat.EnginePlanTexts}), never by a product caller; every other run's is the
  * product's, {@link NoUpstreamPlans#NONE}, which refuses each by name (never an absent hook: the one-edition program's
  * audit, 2026-12-03). Until 2026-12-03 a facet of the door's plan style ({@code PlanStyle.facet}, the core's
- * {@code planner.UpstreamPlans}), asked inside the planner.
+ * {@code planner.UpstreamPlans}), asked inside the planner. It carried legend-engine's plan text too, and its step after
+ * inlining and its check of a body, until build 3 of the one-edition program (2026-12-04: the plan text, the user's
+ * ruling "Okay we can delete the second PlanGen"; the step, its commit Z; the check, its audit's fix F1); the name is
+ * kept (its header said "plan text" until that audit's fix F5).
  */
 @com.legend.base.OpenLine("B2") public interface UpstreamPlans {
 
@@ -30,6 +33,6 @@ import java.util.List;
     List<String> engineSeedSqlFromRecords(List<List<String>> records, com.legend.model.DatabaseDefinition db,
             java.util.function.Function<String, java.util.Optional<com.legend.model.DatabaseDefinition>> lookup);
 
-    /** The body checked before either judge plans it: what this hook cannot answer refused by name there, once. */
-    void check(com.legend.TypedQuery body);
+    // (check(body), the body checked before either judge planned it: deleted 2026-12-04, the audit of build 3 of the one-edition program, its fix F1 -- its two implementations
+    // differed by who was asking, lite's refusing any plan handle, the harness's none)
 }

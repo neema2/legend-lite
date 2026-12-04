@@ -144,7 +144,7 @@ class SystemEditionReadsLedgerTest extends EditionReadsLedgerTest {
             // product's refuses a plan handle). INTERIM under the one-seam goal: OneSeamLedgerTest counts these hooks
             Map.entry("compat.HarnessDoor -> testplan.NoUpstreamPlans.NONE", 1),
             Map.entry("testplan.PlanningOptions -> testplan.NoUpstreamPlans.NONE", 1),
-            Map.entry("testplan.TestPlanner -> testplan.UpstreamPlans.check", 1),
+            // (testplan.TestPlanner -> testplan.UpstreamPlans.check, 1: deleted 2026-12-04, the audit of build 3 of the one-edition program, its fix F1; a down move)
             // the harness's plan texts, installed by the doors (C07, 2026-12-03): the door definition's and legend-engine's
             // project door's
             Map.entry("compat.HarnessDoor -> compat.EnginePlanTexts.INSTANCE", 1),

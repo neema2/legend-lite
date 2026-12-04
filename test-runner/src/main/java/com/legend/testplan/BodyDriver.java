@@ -278,7 +278,7 @@ public final class BodyDriver {
                 hook);
         // a call of a function whose value the core does not compute refused by name (the step after inlining it was
         // handed to went with build 3 of the one-edition program's commit Z, 2026-12-04)
-        body.replaceAll(com.legend.planner.StepAfterInlining::checked);
+        com.legend.planner.StepAfterInlining.checked(body);
         TypedSpec preRoot = com.legend.compiler.spec.typed.Lets.bare(body.get(body.size() - 1));
         while (preRoot instanceof com.legend.compiler.spec.typed.TypedFrom pf) {
             preRoot = pf.source();
@@ -815,6 +815,7 @@ public final class BodyDriver {
     }
 
     // (refusePlanHandlesOffTheEdge, a body binding a plan handle refused where the run's door installed no plan text --
-    // an absent hook checked here: since 2026-12-03, the one-edition program's audit, the product's hook refuses it
-    // itself, testplan.NoUpstreamPlans#check, and every run checks its body with its own hook)
+    // an absent hook checked here: from 2026-12-03, the one-edition program's audit, the product's hook refused it
+    // itself, testplan.NoUpstreamPlans#check, until the audit of build 3, its fix F1, 2026-12-04, deleted that member:
+    // the planner and the resolver refuse every handle the plan-execute normalization does not consume, on every door)
 }
