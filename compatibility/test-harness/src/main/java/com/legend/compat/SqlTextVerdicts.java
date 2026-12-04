@@ -9,13 +9,12 @@ import com.legend.compiler.spec.SpecCompiler;
 import com.legend.compiler.spec.typed.TypedLambda;
 import com.legend.compiler.spec.typed.TypedNativeCall;
 import com.legend.compiler.spec.typed.TypedSpec;
-import com.legend.testplan.EngineTextPlanning;
 
 import java.util.List;
 
 /**
- * THE SHAPES OF AN SQL-TEXT ASSERT, read off the typed tree (SQLTEXT_ROW_VERDICT_CHARTER §3.4; the user's ruling of
- * 2026-09-21, option 1): the producers of legend-engine's text -- {@code toSQLString} and its kin, a plan handle
+ * THE SHAPES OF AN SQL-TEXT ASSERT, read off the typed tree (SQLTEXT_ROW_VERDICT_CHARTER §3.4): the producers of
+ * legend-engine's text -- {@code toSQLString} and its kin, a plan handle
  * ({@code executionPlan}), the frame's {@code sql} and {@code sqlRemoveFormatting} reads -- found by EXACT callee FQN
  * through the lets, never by text; and the facts of the golden's statement routes (its statement lets, a population
  * golden, an in-list's seed, a plan text's one SQL node). The door reads them ({@link SqlTextAtTheDoor}).
@@ -209,7 +208,10 @@ final class SqlTextVerdicts {
             TypedNativeCall producer = findPlanProducer(reduced.get(reduced.size() - 1), prefix);
             return producer == null ? null : new LookThrough(producer, prefix);
         } catch (RuntimeException e) {
-            return null;   // an un-inlinable helper: no producer, as before
+            // an un-inlinable helper: no producer, the assert unclaimed for that reason, counted (the build's audit,
+            // 2026-12-04, fix 8)
+            return SqlTextAtTheDoor.declined("a helper the door could not inline (" + e.getClass().getSimpleName()
+                    + ")");
         }
     }
 
@@ -278,7 +280,10 @@ final class SqlTextVerdicts {
      *  temp table's name is the golden's, read at the verdict ({@code SqlTextRuns.inListTemps}). The engine numbers
      *  {@code tempTableForIn_N} by plan node and fills it with the query's literal collection, so the table's rows ARE
      *  the query's {@code in([...])} literal, read off the typed query (exactly one inline in-collection). */
-    record InListSeed(String kind, List<String> values) {
+    /** An in-list's values as written (a date-time's as its UTC ISO text) and the connection's zone the engine seeds a
+     *  date-time temp in, or none: the referee shifts them when it seeds (the build's audit, 2026-12-04: no zone
+     *  arithmetic in the harness's main code). */
+    record InListSeed(String kind, List<String> values, @com.legend.base.Nullable String zone) {
     }
 
     static @com.legend.base.Nullable InListSeed inListSeed(TypedSpec query, List<TypedSpec> letPrefix,
@@ -314,11 +319,9 @@ final class SqlTextVerdicts {
             if (e instanceof com.legend.compiler.spec.typed.TypedCDate d) {
                 k = d.value() instanceof com.legend.values.PureDateLiteral
                         .StrictDate ? "date" : "datetime";
-                // the engine seeds the temp in the connection's zone (batch 86)
-                String iso = EngineTextPlanning.isoTimestamp(d.value());
-                v = iso != null && zone != null
-                        ? EngineTextPlanning.inZone(iso, zone)
-                        : d.value().canonicalText();
+                // the engine seeds the temp in the connection's zone (batch 86): the referee shifts the UTC text there
+                String iso = isoTimestamp(d.value());
+                v = iso != null ? iso : d.value().canonicalText();
             } else if (e instanceof com.legend.compiler.spec.typed.TypedCString s) {
                 k = "string";
                 v = s.value();
@@ -334,7 +337,7 @@ final class SqlTextVerdicts {
             kind = k;
             values.add(v);
         }
-        return kind == null ? null : new InListSeed(kind, values);
+        return kind == null ? null : new InListSeed(kind, values, "datetime".equals(kind) ? zone : null);
     }
 
     /** The producer node in an argument tree, by EXACT callee FQN
@@ -386,4 +389,42 @@ final class SqlTextVerdicts {
                         .ClassType ct
                 ? ct.fqn() : null;
     }
+
+    /** Whether {@code statement} is an assert that reads legend-engine's SQL text (through the lets it reads): a
+     *  text producer ({@code toSQLString} and its kin), a plan handle, an execute's SQL read, or one of the SQL asserts
+     *  ({@code assertSameSQL}, the dual golden) -- the asserts whose being unclaimed the door counts (fix 8). */
+    static boolean readsSqlText(TypedSpec statement, List<TypedSpec> lets) {
+        TypedSpec bare = com.legend.compiler.spec.typed.Lets.bare(statement);
+        if (bare instanceof com.legend.compiler.spec.typed.TypedUserCall u
+                && (com.legend.compiler.element.type.PlatformTypes.ASSERT_SAME_SQL.equals(u.callee().qualifiedName())
+                        || com.legend.compiler.element.type.PlatformTypes.ASSERT_EQUALS_DUAL_GOLDEN.equals(
+                                u.callee().qualifiedName()))) {
+            return true;
+        }
+        boolean anAssert = bare instanceof TypedNativeCall n
+                && com.legend.builtin.NativeFn.Verdict.of(com.legend.compiler.spec.typed.Calls.calleeIdOf(n))
+                        .isPresent();
+        return anAssert && (findProducer(bare, lets) != null || findPlanProducer(bare, lets) != null
+                || findSqlRead(bare, lets) != null);
+    }
+
+    // ---- the door's own reads (the one-seam program's build 1 and its audit, 2026-12-04: moved from the test planner's
+    // EngineTextPlanning facade, deleted, and the lowering; each reads public typed and model API alone) ----------------
+
+    /** A date-time literal's ISO timestamp, its missing smaller fields zero; null for a date with no hour (the
+     *  lowering's {@code LiteralSpelling.isoTimestamp}, which the lowering keeps for its own use: the harness's own
+     *  text of a golden's temp seed over the public literal types, the zone the referee's to apply). */
+    private static @com.legend.base.Nullable String isoTimestamp(com.legend.values.PureDateLiteral d) {
+        return switch (d) {
+            case com.legend.values.PureDateLiteral.DateWithHour h -> h.canonicalText() + ":00:00";
+            case com.legend.values.PureDateLiteral.DateWithMinute mi -> mi.canonicalText() + ":00";
+            case com.legend.values.PureDateLiteral.DateWithSecond se -> se.canonicalText();
+            case com.legend.values.PureDateLiteral.DateWithSubsecond su -> su.canonicalText();
+            // a date with no hour is no date-time: its own arms, no default (the hidden-switch checklist's line 7)
+            case com.legend.values.PureDateLiteral.Year y -> null;
+            case com.legend.values.PureDateLiteral.YearMonth ym -> null;
+            case com.legend.values.PureDateLiteral.StrictDate sd -> null;
+        };
+    }
+
 }

@@ -61,12 +61,13 @@ public final class BodyDriver {
             PlanningOptions options,
             com.legend.testplan.@com.legend.base.Nullable VerdictBatch verdictBatch,
             VerdictSql.@com.legend.base.Nullable FailureMessage failureMessage,
-            BodyDriver.@com.legend.base.Nullable ExecEnv appealOn,
             // the body's verdict ids, one counter shared by every copy of the environment and every planner of the body
             // (the plan-as-data design's step 0, 2026-11-08): planning state, never read at run
             com.legend.testplan.VerdictIds verdictIds) {
         // (engineText, the old SQL-text arm's collector, and appeals, the body's engine-text appeals by number: deleted
-        // with the arm and the hold, the one-seam program's build 1, 2026-12-04)
+        // with the arm and the hold, the one-seam program's build 1, 2026-12-04; appealOn, the body's own environment a
+        // system-routed body's engine-text appeal read the user's tables on: deleted with the build's audit, the same
+        // day -- such a body is refused by name, TestPlanner)
 
         /** A body's environment at its start: its planning half fresh ({@link com.legend.planner.PlanEnv#of}, the
          *  options' features), a fresh trace, no batch. */
@@ -78,7 +79,7 @@ public final class BodyDriver {
                             // the step after inlining the run's door installed, or none (census C07b, 2026-12-03)
                             .withAfterInlining(TestPlanner.afterInlining(options)),
                     JudgePlans.target(com.legend.Compiler.executesOn(ctx, runtimeFqn), dialect),
-                    options, null, null, null,
+                    options, null, null,
                     new com.legend.testplan.VerdictIds());
         }
 
@@ -122,16 +123,16 @@ public final class BodyDriver {
         ExecEnv withPlan(com.legend.planner.PlanEnv p) {
             return p == plan ? this
                     : new ExecEnv(p, target, options, verdictBatch,
-                            failureMessage, appealOn, verdictIds);
+                            failureMessage, verdictIds);
         }
         /** Leg 3.4: the body's deferred verdicts (database mode). */
         ExecEnv withVerdictBatch(com.legend.testplan.VerdictBatch b) {
-            return new ExecEnv(plan, target, options, b, failureMessage, appealOn, verdictIds);
+            return new ExecEnv(plan, target, options, b, failureMessage, verdictIds);
         }
         /** The caller's execute options (the PCT wire render); their features are the planning half's. */
         ExecEnv withOptions(PlanningOptions o) {
             return new ExecEnv(plan.withFeatures(o.features()).withOptions(o.options()), target, o,
-                    verdictBatch, failureMessage, appealOn, verdictIds);
+                    verdictBatch, failureMessage, verdictIds);
         }
         /** The executing frame's bound context (post-processors, time zone,
          * options) — set where an execute frame is entered. */
@@ -146,17 +147,8 @@ public final class BodyDriver {
          *  or none. */
         ExecEnv withFailureMessage(VerdictSql.@com.legend.base.Nullable FailureMessage m) {
             return new ExecEnv(plan, target, options, verdictBatch,
-                    m, appealOn, verdictIds);
+                    m, verdictIds);
         }
-        /** The same environment with {@code on} the environment a compatibility APPEAL's rows are planned under (a
-         *  system-routed body's engine-text assert under the database judge: its rows read the user's tables on the
-         *  body's own environment while its verdict row runs on the program's; the walk deletion's step 3,
-         *  2026-11-06), or none: the appeal planned under this environment. */
-        ExecEnv withAppealOn(@com.legend.base.Nullable ExecEnv on) {
-            return new ExecEnv(plan, target, options, verdictBatch,
-                    failureMessage, on, verdictIds);
-        }
-
         /** The same environment over another target -- the process's catalog for a body that reads the metamodel
          *  (targets compare by value: two sides on one database name one target) -- written in that target's dialect:
          *  the catalog's where it is not the runtime's own engine (B4, 2026-11-11: a side of a body on a server, which
@@ -170,7 +162,7 @@ public final class BodyDriver {
             com.legend.planner.PlanEnv p = from == to ? plan : plan.withDialect(options.style().dialect(
                     to != null ? com.legend.planner.ConnectionPlans.model(to)
                             : com.legend.Compiler.executesOn(ctx(), runtimeFqn()).type()));
-            return new ExecEnv(p, other, options, verdictBatch, failureMessage, appealOn, verdictIds);
+            return new ExecEnv(p, other, options, verdictBatch, failureMessage, verdictIds);
         }
 
         /** The engine of the catalog {@code t} names where it is not the runtime's own engine (a body on a server);

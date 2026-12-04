@@ -113,12 +113,13 @@ final class AppealJson {
         Map<String, Object> o = new LinkedHashMap<>();
         o.put("kind", x.kind());
         o.put("values", list(x.values(), e0 -> e0));
+        o.put("zone", x.zone());
         return o;
     }
 
     static Appeal.InListSeed rAppealSeed(Json.Obj o) {
         String v_kind = str(field(o, "kind", "InListSeed"));
         List<String> v_values = readList(field(o, "values", "InListSeed"), n0 -> str(n0));
-        return new Appeal.InListSeed(v_kind, v_values);
+        return new Appeal.InListSeed(v_kind, v_values, o.getStringOr("zone", null));
     }
 }

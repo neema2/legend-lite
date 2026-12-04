@@ -64,7 +64,7 @@ class OpenClassMembersTest {
                     // the body checked before either judge plans it, the product's object refusing a plan handle there
                     // (the one-seam audit, 2026-12-03, the user's "we can do A" -- INTERIM under the one-seam goal (AGENTS.md): still a hook, its call sites counted by OneSeamLedgerTest; BodyDriver.refusePlanHandlesOffTheEdge's absent-hook check until then)
                     "public abstract void check(com.legend.TypedQuery)"
-                    )),
+                    ))
             // (B12, sql.dialect.DateTimePrintText: deleted 2026-11-17 with train 7's B12 close, a8b7e2e32e -- the edge's
             // PureDateTimePrint composed legend-pure's DateTime print until 2026-11-26, deleted with step 8)
             // (C4, the ruled hook testplan.EngineTestText -- isRoot, notAConstant, reachesUpstreamText, plan, why: deleted
@@ -77,22 +77,9 @@ class OpenClassMembersTest {
             // edge's engine-text rows under the database judge, deleted with its appeal path -- A4 of the compatibility
             // program, stage A ratified by the user 2026-11-19; moved down by the user's ruling of 2026-11-19 ~20:45
             // ("Approved to move guards down"))
-            Map.entry("com.legend.testplan.EngineTextPlanning", Set.of(
-                    // judgingRules replaced by style 2026-11-18 (E-Java's c732a61c4, train 18: the appeal asked of the
-                    // style, the judging rules deleted whole, 070c4ea3e); style deleted 2026-12-02 (the one-edition
-                    // program's L8, census C09: the arm appeals wherever the harness's door installs it; a down move)
-                    // (notAConstantError: deleted 2026-11-18 by E-Java's train-17 item 5, 645c3e4464 -- NotAConstant is the
-                    // edge's, raised by its collector)
-                    "private <init>()",
-                    // 2026-12-04, the one-seam program's build 1 (a shrink): the old SQL-text arm deleted, the facade is the
-                    // four reads its door makes -- 26 members gone (values, ctx, specs, frame, bare, splice, target,
-                    // judgment, shapeOf, side, evalSide, hook, appealOn, env, withCollector, withFrame, withOwnLets,
-                    // withTableReplace, both asks, check, plannedSide, collector, planned, appeal, calleeFqn, marking,
-                    // letPrefix, tableReplace, restoreMarking)
-                    "public static com.legend.compiler.spec.typed.TypedSpec unpagedRead(com.legend.compiler.spec.typed.TypedSpec)",
-                    "public static com.legend.testexecutionplan.EnumFacts enumsOf(com.legend.compiler.element.ModelContext, java.lang.String, java.lang.String, com.legend.testexecutionplan.SideShape)",
-                    "public static java.lang.String inZone(java.lang.String, java.lang.String)",
-                    "public static java.lang.String isoTimestamp(com.legend.values.PureDateLiteral)"))
+            // (EngineTextPlanning, the facade of the door's four reads -- unpagedRead, enumsOf, inZone, isoTimestamp, and its
+            // private constructor: deleted 2026-12-04, the one-seam program's build 1 and its audit (fix 3), its reads
+            // moved to compatibility; a shrink)
             // (C4, the closed list of kinds, com.legend.edge.PlanStyleFacets: no open class since step 9's S3, 2026-11-30 --
             // it moved to the edge's own package, where an open line closes; a shrink)
             );
@@ -258,8 +245,10 @@ class OpenClassMembersTest {
         }
         // a floor that shows the scan reads the edge's accesses at all (an empty import passes nothing): 100 until
         // 2026-12-04, when the one-seam program's build 1 deleted the old SQL-text arm and its reads of the planners
-        // (measured 93 after it); 80 -> 15 on 2026-12-04, the one-edition program's build 3, the user's ruling "Okay we can delete the second PlanGen": legend-engine's plan text,
-        // the edge's main reader of the planners, deleted (measured 21 after it); the rows themselves are exact, below
+        // (measured 93 after it, 85 after its audit's fixes deleted the test planner's facade) -- 100 -> 80, a looser
+        // floor, PENDING THE USER'S WORD (the one-seam program's build 1); 80 -> 15 on 2026-12-04, the one-edition
+        // program's build 3, the user's ruling "Okay we can delete the second PlanGen": legend-engine's plan text, the
+        // edge's main reader of the planners, deleted (measured 21 after it); the rows themselves are exact, below
         assertTrue(reads > 15, "the edge's reads of the planners are read, its nested classes' too: " + reads);
         assertEquals(List.of(), unlisted, "an edge read of the planners keyed other than by its member, or unlisted");
     }

@@ -318,14 +318,9 @@ class SystemArchitectureTest {
             // the door reads it to name the database its ledger is spelt in (the old arm's SqlTextVerdicts until build 1,
             // 2026-12-04: a move)
             "testplan.RefereeCopy#DATABASE", "com.legend.compat.SqlTextAtTheDoor",
-            "testplan.EngineTextPlanning#enumsOf(com.legend.compiler.element.ModelContext, java.lang.String, "
-                    + "java.lang.String, com.legend.testexecutionplan.SideShape)",
-            "com.legend.compat.SqlTextAtTheDoor",
-            "testplan.EngineTextPlanning#inZone(java.lang.String, java.lang.String)", "com.legend.compat.SqlTextVerdicts",
-            "testplan.EngineTextPlanning#isoTimestamp(com.legend.values.PureDateLiteral)",
-            "com.legend.compat.SqlTextVerdicts",
-            "testplan.EngineTextPlanning#unpagedRead(com.legend.compiler.spec.typed.TypedSpec)",
-            "com.legend.compat.SqlTextAtTheDoor",
+            // (EngineTextPlanning's four reads -- enumsOf, inZone, isoTimestamp, unpagedRead: gone 2026-12-04, the one-seam
+            // program's build 1 and its audit (fix 3), the facade deleted and its reads moved to compatibility (inZone to
+            // the harness's referee, which shifts a seed's date-time into the connection's zone); a shrink)
             // (census J29's legend-pure words of the database judge's failures, the edge's UpstreamVerdictWords, and the
             // product parts it read -- VerdictSql#represented, gone at item 3's S0, and VerdictSql#quoted: gone from this
             // census 2026-11-21, item 3's S3, a shrink, with UpstreamVerdictWords)
@@ -2117,6 +2112,11 @@ class SystemArchitectureTest {
             java.util.Map.entry("com.legend.testexec.CanonicalDivergence.QUARANTINED_WALL_TESTS",
                     StaticKind.MEASUREMENT),
             java.util.Map.entry("com.legend.probe.Shadow.SEEN", StaticKind.MEASUREMENT),
+            // NEW, PENDING THE USER'S WORD (2026-12-04, the one-seam program's build 1 and its audit, fix 8): the corpus's
+            // door's census of the SQL-text asserts it saw and did not claim, by reason, and the reason of the statement
+            // it is reading (a thread's holder, read only to name the census line): read through the door's own report
+            java.util.Map.entry("com.legend.compat.SqlTextAtTheDoor.UNCLAIMED", StaticKind.MEASUREMENT),
+            java.util.Map.entry("com.legend.compat.SqlTextAtTheDoor.WHY", StaticKind.MEASUREMENT),
             java.util.Map.entry("com.legend.probe.Shadow.TABLES", StaticKind.MEASUREMENT),
             java.util.Map.entry("com.legend.probe.Shadow.ROWS", StaticKind.MEASUREMENT),
             // (com.legend.compat.StableScanOrder.FIRINGS: 2026-11-30, step 8's part B's B9, carried by step 9, with its class; a shrink)
@@ -2617,6 +2617,39 @@ class SystemArchitectureTest {
         org.junit.jupiter.api.Assertions.assertEquals(java.util.List.of(planner.PlantedHostDoors.NoExtensionJudgment.class.getName()),
                 judgmentsThatAreNoExtension(new ClassFileImporter().importClasses(
                         planner.PlantedHostDoors.NoExtensionJudgment.class)));
+    }
+
+    /** ONLY A COMPATIBILITY DOOR WRITES AN ASSERT FOR ITS EDGE TO JUDGE (the one-seam program's build 1 and its audit,
+     *  2026-12-04, fix 9): no class outside {@code com.legend.compat} constructs {@code TypedJudgedAtEdge} (the node's
+     *  own withers aside), by a call or a constructor reference; the rule bites a planted writer. */
+    @Test
+    void onlyACompatibilityDoorWritesTheJudgedAtEdgeNode() {
+        org.junit.jupiter.api.Assertions.assertEquals(java.util.List.of(), nodeWritersOutsideTheDoor(CORE_AND_EDGE_CLASSES),
+                "a class outside compatibility that writes an assert for the edge to judge");
+        org.junit.jupiter.api.Assertions.assertEquals(java.util.List.of(planner.PlantedHostDoors.WritesTheNode.class.getName()),
+                nodeWritersOutsideTheDoor(new ClassFileImporter().importClasses(
+                        planner.PlantedHostDoors.WritesTheNode.class)));
+    }
+
+    private static java.util.List<String> nodeWritersOutsideTheDoor(JavaClasses classes) {
+        java.util.Set<String> out = new java.util.TreeSet<>();
+        for (com.tngtech.archunit.core.domain.JavaClass c : classes) {
+            if (c.getPackageName().equals("com.legend.compat")
+                    || c.isEquivalentTo(com.legend.compiler.spec.typed.TypedJudgedAtEdge.class)) {
+                continue;
+            }
+            for (var call : c.getConstructorCallsFromSelf()) {
+                if (call.getTargetOwner().isEquivalentTo(com.legend.compiler.spec.typed.TypedJudgedAtEdge.class)) {
+                    out.add(c.getName());
+                }
+            }
+            for (var ref : c.getConstructorReferencesFromSelf()) {
+                if (ref.getTargetOwner().isEquivalentTo(com.legend.compiler.spec.typed.TypedJudgedAtEdge.class)) {
+                    out.add(c.getName());
+                }
+            }
+        }
+        return new java.util.ArrayList<>(out);
     }
 
     private static java.util.List<String> judgmentsThatAreNoExtension(JavaClasses classes) {

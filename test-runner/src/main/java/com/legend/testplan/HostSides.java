@@ -53,19 +53,20 @@ public final class HostSides {
     }
 
     /** One side an arm asks for: the argument and the flags {@link JudgePlans#evalSide} took for it; {@code lets}, lets
-     *  of its own it is planned after, after the step's (an edge-judged assert's carried side: the one-seam program's
-     *  build 1, 2026-12-04). */
+     *  of its own it is planned after, after the step's; {@code planned}, the side as the arm already planned it from
+     *  these same inputs, or none (an edge-judged assert's carried side, planned once where the arm read whether its
+     *  planning failed: the one-seam program's build 1 and its audit, 2026-12-04). */
     public record Ask(TypedSpec arg, boolean identity, Fold fold,
             AssertVerdicts.@com.legend.base.Nullable SpliceHook hook, BodyDriver.@com.legend.base.Nullable ExecEnv at,
-            List<TypedSpec> lets) {
+            List<TypedSpec> lets, JudgePlans.@com.legend.base.Nullable PlannedSide planned) {
         public Ask {
             lets = List.copyOf(lets);
         }
 
-        /** An ask planned after the step's lets alone. */
+        /** An ask planned under {@code at}, after the step's lets alone. */
         Ask(TypedSpec arg, boolean identity, Fold fold, AssertVerdicts.@com.legend.base.Nullable SpliceHook hook,
                 BodyDriver.@com.legend.base.Nullable ExecEnv at) {
-            this(arg, identity, fold, hook, at, List.of());
+            this(arg, identity, fold, hook, at, List.of(), null);
         }
 
         /** An ask planned under the step's environment. */
@@ -166,14 +167,15 @@ public final class HostSides {
         for (Ask a : asks) {
             // an ask the arm read under an environment of its own (`at`: a text side of a runtime-dialect form, its
             // frame and table replaces rebound; 2026-11-06) is planned there, as the arm read it
-            // an ask with lets of its own (an edge-judged assert's carried side) is planned after the step's and its own
+            // an ask with lets of its own (an edge-judged assert's carried side) is planned after the step's and its
+            // own; one the arm already planned from these inputs is not planned again
             List<TypedSpec> lets = letPrefix;
             if (!a.lets().isEmpty()) {
                 lets = new ArrayList<>(letPrefix);
                 lets.addAll(a.lets());
             }
-            JudgePlans.PlannedSide p = JudgePlans.plannedSide(a.arg(), lets, specs, a.at() != null ? a.at() : env,
-                    a.identity(), a.fold(), a.hook());
+            JudgePlans.PlannedSide p = a.planned() != null ? a.planned() : JudgePlans.plannedSide(a.arg(), lets, specs,
+                    a.at() != null ? a.at() : env, a.identity(), a.fold(), a.hook());
             planned.add(p);
             base.add(p.side());
             if (p.wrapped() != null) {

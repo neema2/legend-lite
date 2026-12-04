@@ -53,7 +53,7 @@ class EdgeSeparationTest {
             // (B2, com.legend.planner.UpstreamPlans: deleted 2026-12-03, census C07a and C07b of the one-edition program
             // -- the plan texts the test planner's hook of the harness, testplan.UpstreamPlans, which the harness's door
             // installs; the core's step after inlining, planner.AfterInlining, names none of legend-engine's)
-            Map.entry("com.legend.testplan.UpstreamPlans", "B2"),
+            Map.entry("com.legend.testplan.UpstreamPlans", "B2")
             // (B17, com.legend.lowering.RelationTexts: gone 2026-11-25 with the facet, stage B's B2b S5c; a shrink)
             // (sql.dialect.DateTimePrintText: deleted 2026-11-17, census B12 -- the edge composes legend-pure's DateTime
             // print, edge.PureDateTimePrint)
@@ -68,7 +68,9 @@ class EdgeSeparationTest {
             // 2026-11-30, where the shrink-only check reads a grow-only removal's note)
             // (com.legend.testplan.EngineTestText, C4: gone 2026-12-04 with the old SQL-text arm, the one-seam program's
             // build 1; a shrink)
-            Map.entry("com.legend.testplan.EngineTextPlanning", "C4"));
+            // (com.legend.testplan.EngineTextPlanning, C4: gone 2026-12-04, the build's audit (fix 3) -- the facade
+            // deleted, its four reads moved to compatibility, compat.SqlTextReads and SqlTextVerdicts; a shrink)
+            );
     // (com.legend.testexec.PureAsserts, legend-pure's assert family: decisions only since C5's step B, its every word
     // the PureWords hook's -- mapped 2026-11-18, census J17, as CompatSpellingGuardTest.WORDED_BY_HOOK, whose check
     // reads its source; a dependency graph cannot see a string)
@@ -164,7 +166,7 @@ class EdgeSeparationTest {
             // SeedSqlForms: the test planner's arm of legend-engine's setUpDataSQLs (toDDL.pure): it reads the call's
             // arguments and asks the hook for the statements' text, holding none itself
             Map.entry("com.legend.testplan.SeedSqlForms -> com.legend.testplan.UpstreamPlans",
-                    "B2 HOOK-RULED 2026-11-17; C07 moved 2026-12-03 (L7)"),
+                    "B2 HOOK-RULED 2026-11-17; C07 moved 2026-12-03 (L7)")
             // TestPlanner: asks the hook for the test-data generator's timestamp text when one is printed (B13)
             // TestPlanner -> UpstreamPlans gone (census C1, 2026-11-17: the test-data timestamp text is the two-form
             // TestDataPlanner.Printing kind, asked of the style; the kind itself deleted 2026-12-03, the one-edition
@@ -195,9 +197,10 @@ class EdgeSeparationTest {
             // user's ruling of 2026-11-19 ~20:45 ("Approved to move guards down"))
             // (EngineTestText standing in a product package, EngineTextGates -> EngineTestText, and ExecuteOptions and
             // PlanningOptions -> EngineTestText (C09, L8): gone 2026-12-04 with the old SQL-text arm, the one-seam
-            // program's build 1 -- the corpus's door recognises such an assert itself; a shrink. EngineTextPlanning stays,
-            // the facade of the door's four reads)
-            Map.entry("com.legend.testplan.EngineTextPlanning -> (stands in a product package)", "C4 HOOK-RULED 2026-11-17"));
+            // program's build 1 -- the corpus's door recognises such an assert itself; a shrink)
+            // (EngineTextPlanning standing in a product package, the facade of the door's four reads: gone 2026-12-04, the
+            // build's audit (fix 3), its reads moved to compatibility; a shrink)
+            );
 
     // ---- the guards ---------------------------------------------------------------------------------------------
 

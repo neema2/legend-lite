@@ -147,6 +147,19 @@ class CoreContractLedgerTest {
      *  compared, carried, carriedLets, context, origin, counted, judgment, info), which the door and the test planner
      *  read (testplan.EdgeJudgedPlans#plan, JudgePlans#edgeRecord): +11. Measured, the lists in the test's
      *  outputs against the base's (2a4d5ed); the old arm's reaches it replaced were already members.
+     *  1,377 -> 1,378, PENDING THE USER'S WORD (2026-12-04, the one-seam program's build 1 and its audit; measured, the
+     *  lists in the test's outputs): the node's three census labels' accessors gone (family, origin, counted, fix 4) and
+     *  its message() added (fix 1); Judgment#getClass gone; the lowering's LiteralSpelling#inZone and #isoTimestamp no
+     *  longer reached (fix 3: the door's reads moved to compatibility, the zone shift to the harness's referee); the
+     *  planner's FreeVars#ofBodyReadingTrees in place of FreeVars#of (fix 2: the door reads liveness as the planner
+     *  does); four public PureDateLiteral#canonicalText reads (the harness's own spelling of a temp seed, the lowering's
+     *  isoTimestamp kept for its own use).
+     *  1,378 -> 1,381, PENDING THE USER'S WORD (2026-12-04, the one-seam program's build 1, after its audit's fixes: the
+     *  fixed tree's lanes found fix 2's liveness read the typed tree alone, which misses a let the typer substituted into
+     *  the lambdas that read it -- testCrossDbPlanGenerationWithRelationFromWithOnlyRuntimes lost its verdict): the door
+     *  asks the source too, as the planner's LetPlanner.unreadAsStatements does, through the compiler's own helpers --
+     *  TypedQuery#resolved(), SourceSubst#letName, SourceSubst#freeVarsOfBody: +3. Measured, the lists in the test's
+     *  outputs.
      *  1,377 -> 1,368 (2026-12-04, the one-edition program's build 3, the user's ruling "Okay we can delete the second
      *  PlanGen", a shrink, measured against a5542f5b's lists): the test runner no longer reaches NativeFn$JavaRoutine's
      *  PLAN_TO_STRING, PLAN_TO_STRING_WITHOUT_FORMATTING, TO_SQL_STRING and TO_SQL_STRING_PRETTY (the body driver's
@@ -159,8 +172,9 @@ class CoreContractLedgerTest {
     // writers call the product's owner, Databases.dialect, not the style's PRODUCTS
     // 1,364 -> 1,363 (the audit of build 4 (one-edition program), 2026-12-04, a shrink: HarnessText's two constants one, HARNESS_CONNECTION, and EngineProjectAudience's
     // BODY_STYLE gone -- one edge constant, PureText.EDGE_CONNECTION, read in their place)
-    // MERGED, build 4 into build 3 (2026-12-04, the orchestrator's word: "the measured number on the merged tree"): MEASURE
-    static final int CONTRACT_MEMBERS = 1365;
+    // MERGED, build 4 and build 1 at 71908c3 into build 3 (2026-12-04, the orchestrator's word: "the measured number on
+    // the merged tree"): MEASURE
+    static final int CONTRACT_MEMBERS = 1369;
 
     /** Count 5's public face: the core's test-only units the test runner and compatibility call directly. Measured
      *  2026-11-30, as above: 240 (of 442 test-only units in all: the count 5 research's 769, less the collector's and
@@ -198,6 +212,9 @@ class CoreContractLedgerTest {
      *  core-contract-test-only-doors.txt in the test's outputs).
      *  240 -> 250, PENDING THE USER'S WORD (2026-12-04, the one-seam program's build 1): the same node's constructor and
      *  its nine accessors the test runner and compatibility alone call (all but name), each a test-only door.
+     *  250 -> 248 (2026-12-04, the one-seam program's build 1 and its audit; a shrink, measured): the node's census
+     *  labels' accessors gone (family, origin, counted) and its message() added; FreeVars#of(Collection) no longer
+     *  called.
      *  250 -> 254, PENDING THE USER'S WORD (2026-12-04, the one-edition program's build 3, the user's ruling "Okay we
      *  can delete the second PlanGen", measured against a5542f5b's lists): four members the test runner, compatibility
      *  and the corpus's harness already called, whose one PRODUCT caller was legend-engine's plan text for tests,
@@ -213,8 +230,9 @@ class CoreContractLedgerTest {
     // 240 -> 241 (build 4 of the one-edition program, 2026-12-04; GROWN, pending the user's word): PlanStyle#withWriters, called by compat.HarnessText alone
     // (its two constants hand the edge's connection data the harness's writers, its DuckDB and Postgres); until then the
     // harness wrapped a style of its own, HarnessText.Style, and reached no core member to do it
-    // MERGED, build 4 into build 3 (2026-12-04, the orchestrator's word: "the measured number on the merged tree"): MEASURE
-    static final int TEST_ONLY_DOORS = 255;
+    // MERGED, build 4 and build 1 at 71908c3 into build 3 (2026-12-04, the orchestrator's word: "the measured number on
+    // the merged tree"): MEASURE
+    static final int TEST_ONLY_DOORS = 253;
 
     static final Set<String> MACHINERY_PACKAGES = Set.of("com.legend.testplan", "com.legend.testexec",
             "com.legend.testexecutionplan", "com.legend.test", "com.legend.testdoor", "com.legend.probe");

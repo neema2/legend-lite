@@ -54,6 +54,7 @@ TEST_RUNNER_TEST_SRCS = [
     "src/test/java/com/legend/testplan/BodyClassTest.java",
     "src/test/java/com/legend/testplan/ConstantPlanParityTest.java",
     "src/test/java/com/legend/testplan/ConstantSideTest.java",
+    "src/test/java/com/legend/testplan/EdgeJudgedPlansTest.java",
     "src/test/java/com/legend/testplan/ElementConsumptionTest.java",
     "src/test/java/com/legend/testplan/HostOnlyCompatibilityTest.java",
     "src/test/java/com/legend/testplan/QuantifiedRowsTest.java",

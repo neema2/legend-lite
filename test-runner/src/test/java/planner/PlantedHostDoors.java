@@ -64,6 +64,17 @@ public final class PlantedHostDoors {
     public static final class NoExtensionJudgment implements com.legend.compiler.spec.typed.TypedJudgedAtEdge.Judgment {
     }
 
+    /** A class outside compatibility that writes the door's node: what {@code
+     *  SystemArchitectureTest.onlyACompatibilityDoorWritesTheJudgedAtEdgeNode} refuses (the one-seam program's build 1
+     *  and its audit, 2026-12-04). */
+    public static final class WritesTheNode {
+        static Object node(com.legend.compiler.spec.typed.TypedJudgedAtEdge.Judgment j,
+                com.legend.compiler.element.type.ExprType info) {
+            return new com.legend.compiler.spec.typed.TypedJudgedAtEdge("planted", java.util.List.of(),
+                    java.util.List.of(), java.util.List.of(), null, null, j, info);
+        }
+    }
+
     /** A host implementing the plan style's writers (build 4 of the one-edition program, 2026-12-04: until then a host
      *  implementing a plan style, {@code Style}; the style is a record since, its writers the one part a class can
      *  implement). */

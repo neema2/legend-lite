@@ -144,6 +144,14 @@ public final class TestPlanner {
             // (the check that a body was typed in its style's edition, C16a: deleted by build 4 of the one-edition
             // program, 2026-12-04 -- the style is connection data and carries no edition; the door that admits the
             // body sets it, TypedQuery.inEdition)
+            if (systemRouted && carriesRows(typed)) {
+                // a deliberate limit (the one-seam program's build 1 and its audit, 2026-12-04, the orchestrator's
+                // ruling): an assert judged at the edge reads the rows it carries on the user's tables, and a verdict
+                // step's sides run on one database, the system store's here -- refused by name, nothing sent
+                throw new com.legend.error.NotImplementedException("the program road does not plan this body: an"
+                        + " assert judged at the edge in a body routed to the system store is not judged -- the rows it"
+                        + " reads are the user's tables");
+            }
             if (systemRouted) {
                 BodyDriver.ExecEnv on = java.util.Objects.requireNonNull(bodyEnv);
                 com.legend.planner.SystemRoutes.Route route = BodyDriver.systemRouteOf(typed.context(),
@@ -166,8 +174,8 @@ public final class TestPlanner {
                 // under the database judge alone)
                 boolean judgesNothing = bodyClass == BodyClass.FRAME_PROGRAM && !BodyClass.anAssert(typed, runtime);
                 switch (judgesNothing ? PlanningOptions.JudgeMode.HOST : mode) {
-                    case HOST -> host = HostAsserts.plan(typed, runtime, on, systemRouted ? bodyEnv : null);
-                    case DATABASE -> database = DatabaseAsserts.plan(typed, runtime, on, systemRouted ? bodyEnv : null);
+                    case HOST -> host = HostAsserts.plan(typed, runtime, on, systemRouted);
+                    case DATABASE -> database = DatabaseAsserts.plan(typed, runtime, on, systemRouted);
                     // both judges are planned ISOLATED, each alone (planIsolated): the fused agreement is deleted
                     // (the orchestrator's (b), 2026-11-17)
                     case BOTH -> throw new IllegalStateException("BOTH is planned isolated, each judge alone");
@@ -265,5 +273,17 @@ public final class TestPlanner {
      *  one-edition program, 2026-12-03. */
     static com.legend.planner.AfterInlining afterInlining(PlanningOptions options) {
         return options.upstreamPlans().afterInlining();
+    }
+
+    /** Whether a statement of {@code typed}'s body is an assert judged at the edge that carries rows beside its compared
+     *  sides ({@code TypedJudgedAtEdge}'s carried sides): the reads a body routed to the system store cannot make. */
+    private static boolean carriesRows(TypedQuery typed) {
+        for (com.legend.compiler.spec.typed.TypedSpec statement : typed.body()) {
+            if (com.legend.compiler.spec.typed.Lets.bare(statement)
+                    instanceof com.legend.compiler.spec.typed.TypedJudgedAtEdge j && !j.carried().isEmpty()) {
+                return true;
+            }
+        }
+        return false;
     }
 }

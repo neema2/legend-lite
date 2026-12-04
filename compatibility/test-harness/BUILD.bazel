@@ -39,6 +39,7 @@ legend_java_library(
     deps = [
         "//base", "//json", "//core:builtin", "//core:compiler", "//core:compiler_element_type", "//core:database",
         "//core:diagnostics", "//core:edge", "//core:error", "//core:exec", "//core:execution_plan", "//core:model",
+        "//core:plan",
         "//core:planner", "//core:protocol", "//core:result", "//core:sql", "//core:sql_dialect", "//core:values",
         "//compatibility/test-runner:test_runner",
         "//test-runner:test", "//test-runner:test_execution", "//test-runner:test_plan", "//test-runner:testexec",

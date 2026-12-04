@@ -38,7 +38,8 @@ class SystemOneEditionFinishLineTest extends OneEditionFinishLineTest {
             // gone 2026-12-04, the one-seam program's build 1: the arm deleted -- an assert on legend-engine's SQL text is
             // recognised where the corpus's door admits the body (compat.SqlTextAtTheDoor, Harness.CORPUS's marks) and
             // judged at the edge from its planned sides; its fate the door's input (HARNESS_HOOK until then: the arm was to
-            // stay a harness hook behind the door's setting)
+            // stay a harness hook behind the door's setting) -- the fate reclassified, PENDING THE USER'S WORD (the
+            // build's audit, 2026-12-04: a row's fate moves on the user's word)
             new Row("C09 the engine-text assert arm", "com.legend.testplan.EngineTestText", Fate.DOOR_INPUT, false),
             live("C26 the judge", "com.legend.testplan.PlanningOptions$JudgeMode", Fate.KEEP),
             // gone 2026-12-02, L8: the test planner asked the run's style who it was; the doors' one definition holds rule

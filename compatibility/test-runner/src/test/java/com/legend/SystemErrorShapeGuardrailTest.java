@@ -112,10 +112,10 @@ class SystemErrorShapeGuardrailTest extends ErrorShapeGuardrailTest {
             // unchanged
             Map.entry("AssertVerdicts.java", 3),
             // NEW, PENDING THE USER'S WORD (2026-12-04, the one-seam program's build 1): the node's carried side whose
-            // PLANNING fails is handed to the edge as a value, by the base's own partition (a java.* exception rethrown,
-            // a class the plan lists recorded, any other its class name and message) -- the old arm's sideAhead catch in
-            // SqlTextVerdicts (above, -1), moved to the test planner's generic plan of the node; nothing judged at the
-            // catch
+            // PLANNING fails by an error of a class the plan's closed list names is handed to the edge as that
+            // failure's record; any other error raises as itself (the build's audit, fix 6: no class name and message
+            // carried as a value) -- the old arm's sideAhead catch in SqlTextVerdicts (above, -1), moved to the test
+            // planner's generic plan of the node; nothing judged at the catch
             Map.entry("EdgeJudgedPlans.java", 1),
             // 0 -> 1 (2026-11-04, the assert bar): HostSides.planChecked -- a check whose sides fail to plan is
             // planned again without its caller's message where the message is what raised (planning its own sides

@@ -63,7 +63,6 @@ public final class EdgeCodec implements ExtensionCodec {
                 o.put("golden", d.golden());
                 o.put("strip", d.strip());
                 o.put("population", d.population());
-                o.put("messaged", d.messaged());
                 o.put("mappingFqn", d.mappingFqn());
                 o.put("classFqn", d.classFqn());
                 o.put("extentSubset", d.extentSubset());
@@ -304,7 +303,8 @@ public final class EdgeCodec implements ExtensionCodec {
             case print -> readPrint(o);
             case doorSqlText -> {
                 List<String> sortKeys = null;
-                if (o.get("sortKeys") instanceof Json.Arr ka) {
+                Json.Arr ka = optional(o, "sortKeys", Json.Arr.class);
+                if (ka != null) {
                     sortKeys = new ArrayList<>();
                     for (Json.Node k : ka.items()) {
                         sortKeys.add(((Json.Str) k).value());
@@ -315,16 +315,30 @@ public final class EdgeCodec implements ExtensionCodec {
                     temps.add(AppealJson.rAppealTemp((Json.Obj) n));
                 }
                 yield new SqlTextAtTheDoor.Judged(o.getString("name"), o.getStringOr("golden", null),
-                        o.getBool("strip"), o.getBool("population"), o.getBool("messaged"),
+                        o.getBool("strip"), o.getBool("population"),
                         o.getStringOr("mappingFqn", null), o.getStringOr("classFqn", null), o.getBool("extentSubset"),
                         o.getBool("ordered"), sortKeys,
-                        o.get("seed") instanceof Json.Obj so ? AppealJson.rAppealSeed(so) : null,
+                        optional(o, "seed", Json.Obj.class) instanceof Json.Obj so ? AppealJson.rAppealSeed(so) : null,
                         AppealJson.rAppealEnums(o.getObj("enums")),
-                        o.get("spellings") instanceof Json.Obj sp ? strings(sp) : null,
-                        o.get("planBindings") instanceof Json.Obj pb ? lists(pb) : null,
+                        optional(o, "spellings", Json.Obj.class) instanceof Json.Obj sp ? strings(sp) : null,
+                        optional(o, "planBindings", Json.Obj.class) instanceof Json.Obj pb ? lists(pb) : null,
                         o.getStringOr("contract", null), temps);
             }
         };
+    }
+
+    /** {@code o}'s field {@code key} as a {@code kind}: none where it is null; a missing field, or a value of another
+     *  kind, fails by name (the build's audit, 2026-12-04: a malformed field read as absent). */
+    private static <T extends Json.Node> @com.legend.base.Nullable T optional(Json.Obj o, String key, Class<T> kind) {
+        Json.Node n = o.get(key);
+        if (n instanceof Json.Null) {
+            return null;
+        }
+        if (!kind.isInstance(n)) {
+            throw new IllegalArgumentException("the door's SQL-text record: field '" + key + "' is no "
+                    + kind.getSimpleName() + ": " + n);
+        }
+        return kind.cast(n);
     }
 
     private static Map<String, String> strings(Json.Obj o) {
