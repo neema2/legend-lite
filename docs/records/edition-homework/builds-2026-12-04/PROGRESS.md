@@ -582,3 +582,35 @@ left or shrank with a dated note; no rule green and empty; the two lowered cover
   reflection; a narrow catch that continues on another path.
 - *Asked next:* a PLAN for the last calls (the real change for each, not a wrapper), built after builds 3 and 2
   land ("build 7").
+
+## The path to zero, as planned 2026-12-04 (the user asked: "Why didn't the measurements drop to zero")
+
+**What the 193 calls on build 3's head are** (the guard's own table, the working session's addition of its columns):
+- 150 are calls into four parts of the product that exist with no compatibility at all, counted because
+  compatibility plugs ONE thing into each: the SQL writer 141 (the planner asking a dialect to write SQL; the tie is
+  the harness's two subclasses that translate H2 setup text, and the writers' entry), the test plan's codec 6, the
+  type-checker's reader 2, the result writer 1. They leave the count by the user's ruling them layers, or, for the
+  SQL writer, by a further build that removes the tie.
+- 33 are calls at the home the guard proposes for their hook; they count until the proposal is accepted.
+- 10 are in the wrong place: 3 go with build 3's audit fixes; 7 are build 7.
+Of the 24 "what am I" methods, 18 sit on the SQL dialect types (a database's capabilities).
+
+**Build 3, one more hook to go whole** (its session's measure, 2026-12-04): legend-engine's seed SQL text is reached
+by THREE corpus bodies a lane (`testDDL.pure`'s three `testSetupDataSqlGeneration...` tests), all readable at the
+door's input; the other 153 `setUpDataSQLs` calls a lane seed through the execution surface and never reach the
+hook. APPROVED: the text written by a rewrite at the door beside the DDL text's; `testplan.UpstreamPlans`,
+`NoUpstreamPlans` (the do-nothing object `AGENTS.md` names) and `compat.EnginePlanTexts` deleted whole. Conditions:
+the door's rule is the base's own distinction between the assert surface and the execution surface, shown; PCT run
+before the commit.
+
+**Build 7, the last calls** (planned by the guard's session; the working session's calls):
+- *(b), being built:* the print's hearing asked through `BodyRun` like the word and the judgment; its getter deleted.
+- *(a), being built:* the two server hook types (`LiteV1Api.Models`, `LiteV1Planning.Runner`) are hooks for ONE
+  reason, found by reading: the WebAssembly edge re-serves lite's own paths with a copy of the tab's held models.
+  The edge hands those paths to the product's tab boundary; both types stop being hooks (8 calls, 2 hook types).
+- *(c), spike first, built after builds 3 and 2 land:* the referee's ledger handed its data at RUN, nothing planned
+  for the edge: a flag ("do you record?"), two hook members, the test door's ledger block and the test plan's
+  per-step extension map deleted. Done when the ledger is byte-identical on both lanes.
+- *Two accidents for the same build:* the order rule reached twice; the test run's two entries.
+- *NOT decided by a session:* calling two more product features layers. A layer lowers the count with no code
+  changing, so each is the user's word; both go into the table as proposed.
