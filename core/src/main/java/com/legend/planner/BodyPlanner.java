@@ -271,16 +271,14 @@ public final class BodyPlanner {
 
     /** {@code value}, an assert's side or the statement a helper's assert reduces to, after {@code letPrefix},
      *  prepared by the planner's one preparation ({@link #inlined}) as a test body's own code: no statement mark, its
-     *  frames the judges' ({@code frames}), never a frame's rows. A side keeps EVERY let its inliner consumed in the
-     *  body's environment after the point (the judges' frames and the later sides of the body read them there; a
-     *  statement's environment keeps those it reads). */
+     *  frames the judges' ({@code frames}), never a frame's rows; the lets it still reads kept in the body's
+     *  environment, by a statement's rule (spike F, 2026-12-04: until then a side kept EVERY let its inliner consumed,
+     *  read or not, there -- measured with no answer moved on either corpus lane). */
     public static Inlined side(TypedSpec value, List<TypedSpec> letPrefix, SpecCompiler specs, PlanEnv env,
             com.legend.compiler.spec.ResultEnvelopeSplice.@Nullable Frames frames) {
         List<TypedSpec> single = new ArrayList<>(letPrefix);
         single.add(value);
-        Inlined inlined = inlined(single, null, true, false, frames, Map.of(), specs, env);
-        env.queryLets().putAll(inlined.lets());
-        return inlined;
+        return inlined(single, null, true, false, frames, Map.of(), specs, env);
     }
 
     /** {@code side}'s body as the step after inlining handed it back, resolved for execution (the stamp a statement's
