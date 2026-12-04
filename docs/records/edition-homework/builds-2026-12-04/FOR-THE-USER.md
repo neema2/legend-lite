@@ -4,6 +4,25 @@
 is no. Nothing here lands on the step branch, the pull request or `main` before it is ruled. A line leaves when it is
 ruled (the ruling goes to the build plan and `PROGRESS.md` in the user's words).*
 
+## RULED SO FAR, piece 1's batch 1 (the user, 2026-12-04, in conversation)
+
+| Row | The user's word |
+|---|---|
+| A1 (ten corpus tests newly pass; twelve on DuckDB) | "A - okay" |
+| A3, A8, A10 (eight newly "not offered" with the plan generator deleted: five that passed, one accepted difference, two that were skipped) | "B - hmm, okay" |
+| A2 (failure messages reworded: 109 on DuckDB, 108 on H2), and with it the rows deciding an SQL-text assert at the door, not fail-then-appeal | Asked "is there an elegant way to run the test as-is then appeal or no?"; told: not literally, and a harness-side text check from the plan's own statement was offered; "Okay fine then leave it as is" |
+| A7 and `testQualifierFunctionConsistencyWithDataTypeProperty` (two DuckDB tests pass to fail) | "E - okay" |
+
+Still open in batch 1: A9 (the system-store limit; asked "if the test only uses system database why do we think it has two
+connections?" and answered: the second one comes from judging on rows), A6 (lite's door refusing an executed plan; asked
+"Feels like we should be able to run this on lite? But not let users run? Or just leave it" and answered: that is what the
+commit does, by the code's edition), D2 (batch A's two moved texts) and A12 (the one H2 refusal).
+
+**A follow-up the user named the same day, for another day:** "I think we need a follow up - to rethink if/how we want to
+support all these pure functions on platform like toSqlString - like we built the whole platform to emulate pure, why
+can't we actually run or implement those functions (that's for another day though)". Entered in the list of record
+(`one-edition-COMPREHENSIVE-LIST-2026-12-04.md`, section 10).
+
 ## A. Answers that move (tests whose verdict or failure text changes)
 
 | # | What moves | Why | Recommended |

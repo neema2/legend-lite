@@ -133,6 +133,12 @@ the user rules it out:
   DATABASE's answer, not about who is asking; the working session recommends a separate program;
 - lean SQL on every database (its own page says "after stage B"): recommended out.
 
+**A follow-up the user named, 2026-12-04 (not this program's; for another day):** "I think we need a follow up - to
+rethink if/how we want to support all these pure functions on platform like toSqlString - like we built the whole
+platform to emulate pure, why can't we actually run or implement those functions (that's for another day though)". It
+reopens, on purpose, the refusals of legend-engine's plan and SQL text functions (register S427) and what an SQL-text
+assert is judged by (rows today, by the user's rulings of 2026-12-04). Nothing is built for it here.
+
 ## 11. What is red today, measured
 
 *Measured: `bazel test //... --keep_going` on the working branch, code at `46a364e6` (builds 1, 3 and 4 and the landing
