@@ -1,0 +1,21 @@
+#!/bin/bash
+# compare bazel-bin's corpus outputs with the baseline; $1 = a tag for the saved outputs
+S=/tmp/claude-0/s/324025897951/scratchpad; B=$S/base; TAG=${1:-run}; mkdir -p $S/$TAG
+cd /home/user/legend-lite
+for lane in duckdb h2; do
+  H=bazel-bin/spec/judge_host_$lane/host.log
+  cp $H $S/$TAG/host-$lane.log
+  echo "=== $lane: $(grep -m1 '^\[corpus2\] pass=' $H)"
+  for r in fail-roster skipped-roster unordered-register; do
+    if diff -q $B/$lane/$lane-$r.txt bazel-bin/spec/judge_host_$lane/$lane-$r.txt >/dev/null; then echo "$r IDENTICAL"; else echo "$r DIFFERS"; diff $B/$lane/$lane-$r.txt bazel-bin/spec/judge_host_$lane/$lane-$r.txt | head -10; fi
+  done
+  grep '^\[corpus2\] FAIL ' $H | sed 's/^\[corpus2\] FAIL //; s/ :: /\t/' | awk -F'\t' '{m=$2; if(length(m)>600) m=substr(m,1,600)"..."; print $1"\t"m}' | sort > $S/$TAG/failures-$lane.tsv
+  diff <(sort $B/$lane/failures.tsv) $S/$TAG/failures-$lane.tsv > $S/$TAG/msgdiff-$lane.txt && echo "messages IDENTICAL" || echo "messages DIFFER: $(grep -c '^>' $S/$TAG/msgdiff-$lane.txt) moved"
+  diff -q $S/e2/msgdiff-$lane.txt $S/$TAG/msgdiff-$lane.txt >/dev/null && echo "moved messages = E2's list exactly" || echo "moved messages differ from E2's list"
+  grep -o '^\[corpus2\] accepted divergences [0-9]*' $H
+  grep '^\[spike-d3\]' $H | cut -f2- | sort > $S/$TAG/replays-$lane.tsv
+  if diff -q <(sort spike-d/d5/final-$lane/replays.tsv) $S/$TAG/replays-$lane.tsv >/dev/null; then echo "replays ($(wc -l < $S/$TAG/replays-$lane.tsv)) IDENTICAL to D5"; else echo "replays DIFFER from D5: $(diff <(sort spike-d/d5/final-$lane/replays.tsv) $S/$TAG/replays-$lane.tsv | grep -c '^[<>]') lines"; fi
+  grep -o '^\[corpus2\] statement-origins.*' $H | cut -c1-300
+  echo "arm asserts: $(grep -c '^\[e4-arm\]' $H); door asserts planned generically: $(grep -c '^\[e4-door\]' $H)"
+  grep '^\[e4-arm\]' $H | cut -f2- | sort | uniq -c > $S/$TAG/arm-left-$lane.txt
+done

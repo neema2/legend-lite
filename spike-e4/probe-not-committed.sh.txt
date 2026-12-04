@@ -1,0 +1,9 @@
+#!/bin/bash
+# E4's temporary count probe: applied in the BUILD tree only, reverted after each run, never committed
+set -e
+cd /home/user/legend-lite
+V=compatibility/test-harness/src/main/java/com/legend/compat/SqlTextVerdicts.java
+A=test-runner/src/main/java/com/legend/testplan/AssertVerdicts.java
+grep -q '\[e4-arm\]' $V || sed -i '0,/List<com.legend.testexecutionplan.TestPlan.Side> demand = c.demand();/s//&\n        System.err.println("[e4-arm]\\t" + com.legend.base.Attribution.now() + "\\t" + c.name());/' $V
+grep -q '\[e4-door\]' $A || sed -i '0,/^        List<HostSides.Ask> asks = new java.util.ArrayList<>(j.compared().size()/s//        System.err.println("[e4-door]\\t" + com.legend.base.Attribution.now() + "\\t" + j.name());\n&/' $A
+grep -c '\[e4-arm\]' $V; grep -c '\[e4-door\]' $A

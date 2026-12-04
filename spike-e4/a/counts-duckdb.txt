@@ -1,0 +1,4 @@
+[corpus2] pass=2277 fail=279 skipped=7 of 2613 in 122s
+[corpus2] accepted divergences 50
+[corpus2] statement-origins body=301 let=1939 mirror_seed=88562 other=6357 referee_golden=1633 referee_ours=1714 seed=3708 session=5194 statement=21 system=157
+arm answered: 28; door nodes planned: 1736

@@ -36,7 +36,7 @@ public enum Harness {
      *  setup SQL H2's, its asserts on legend-engine's SQL text judged by the harness's arm; legend-engine's door by
      *  default, legend-pure's a measurement (no pins of its own yet). */
     CORPUS(HarnessDoor.ENGINE, EnumSet.of(HarnessDoor.ENGINE, HarnessDoor.PURE), (door, query, runtime) -> query,
-            HarnessDoor::harnessStyle, EdgeEngineTestText.INSTANCE,
+            HarnessDoor::harnessStyle, com.legend.testplan.NoEngineTestText.NONE,   // SPIKE E4: the old arm switched OFF (build 1 deletes it)
             // SPIKE E: after the print rule's marks, the SQL-text asserts the door recognises
             query -> SqlTextAtTheDoor.marked(UpstreamPrints.marked(query)));
 
