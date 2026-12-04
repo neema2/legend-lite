@@ -1,1 +1,6 @@
 
+pct/pct_channel_b_essential	org.finos.legend.lite.pct.channelb.ChannelBEssentialTest#essentialCensus()	pass	
+pct/pct_channel_b_grammar	org.finos.legend.lite.pct.channelb.ChannelBGrammarTest#grammarCensus()	pass	
+pct/pct_channel_b_relation	org.finos.legend.lite.pct.channelb.ChannelBRelationTest#census()	pass	
+pct/pct_channel_b_standard	org.finos.legend.lite.pct.channelb.ChannelBStandardTest#standardCensus()	pass	
+pct/pct_channel_b_unclassified	org.finos.legend.lite.pct.channelb.ChannelBUnclassifiedTest#census()	pass	

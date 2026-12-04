@@ -12,3 +12,5 @@
 //spec:update_rcorpus_h2_1_test                                          FAILED in 0.0s
 //spec:update_rcorpus_h2_2_test                                          FAILED in 0.1s
 Executed 63 out of 65 tests: 52 tests pass and 13 fail locally.
+channel B duckdb (separate run, pct_channel_b_<suite>; //pct:pct_channel_b_duckdb does not exist at 8c5e5ee): Executed 5 out of 5 tests: 5 tests pass.
+note: //pct:pct_channel_b_duckdb is not a target at 8c5e5ee; the main run skipped it
