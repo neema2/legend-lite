@@ -387,7 +387,9 @@ class TestDoorTest {
         assertEquals("SELECT t0.NAME AS name\nFROM FIRM AS t0\nWHERE t0.NAME = 'Acme'", query.executionPlan("x::RT").answerSql().statement());
         TypedQuery twice = Compiler.query(Compiler.compileModel(DUCK), "{| let r = " + RUN + ";\n"
                 + "$r.values->filter(x|$x.name == 'Acme')->concatenate($r.values);}");
-        assertEquals("CAPTURE_TWICE", productPlan(twice, "x::RT", Set.of()).answerSql().statement());
+        assertEquals("WITH frame_r AS MATERIALIZED (SELECT r__t0.NAME AS name\n  FROM FIRM AS r__t0)\nSELECT frame_r_t0.name AS name\n"
+                + "FROM frame_r AS frame_r_t0\nWHERE frame_r_t0.name = 'Acme'\nUNION ALL\nSELECT frame_r_t1.name AS name\n"
+                + "FROM frame_r AS frame_r_t1", productPlan(twice, "x::RT", Set.of()).answerSql().statement());
     }
 
     /** The M3 audit's B3, end to end: a program on a runtime that declares test data whose one statement sends
