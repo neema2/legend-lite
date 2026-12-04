@@ -577,7 +577,19 @@ public final class PlanMaker {
             case FRAME -> throw new IllegalStateException("a let-bound execute(...) reached the planner: the"
                     + " query door refuses it, the test door's library plans it");
             case STAGED_GRID -> stagedGridLet(state, i, let);
-            case VALUE -> state.let(let);
+            case VALUE -> {
+                // a handle in its binding (a lineage scan) registers its rows for the statements that read it, as the
+                // judges' let loop registered them for an assert's side (piece 2's spike: one rule, every program)
+                TypedQuery query = state.query();
+                PlanEnv rows = ProductStatements.env(query.context(), state.runtime(), state.features(),
+                        state.frames().planRows(), state.style());
+                if (query.resolved() instanceof com.legend.protocol.spec.LambdaFunction rlf
+                        && rlf.parameters().isEmpty()) {
+                    rows = rows.withProtocolBody(rlf.body());
+                }
+                PlanAllocations.registerHandlesIn(let.name(), LetPlanner.rhs(let), state.lets(), query.specs(), rows);
+                state.let(let);
+            }
             case STAGED -> {
                 if (state.target().database() instanceof ExecutionPlan.Database.System
                         || kinds.targetOf(state, i, let) != null) {

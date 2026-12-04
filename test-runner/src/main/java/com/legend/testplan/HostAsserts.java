@@ -518,7 +518,9 @@ final class HostAsserts implements TestDoor.Asserts {
         List<TypedSpec> out = new ArrayList<>();
         for (JudgePlans.PlannedSide side : p.sides().sides()) {
             if (side.kind() == JudgePlans.Kind.WRITTEN) {
-                out.add(java.util.Objects.requireNonNull(side.root(), "a written side's statement"));
+                TypedSpec root = java.util.Objects.requireNonNull(side.root(), "a written side's statement");
+                // a door's print: its operand is the statement, the print the side's record (the print rule)
+                out.add(root instanceof com.legend.compiler.spec.typed.TypedPrinted printed ? printed.operand() : root);
             }
         }
         return out;
