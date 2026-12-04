@@ -108,6 +108,13 @@ class TwoConnectionProgramSpikeTest {
                 + ", 0, 1000))";
         System.out.println("[spike-probe] M4 a raw grid's column cast (extend + cast): " + outcome(DUCK_ONLY, body,
                 "lane::RT"));
+        String quoted = "|meta::pure::functions::asserts::assertSameElements("
+                + "meta::relational::metamodel::execute::executeInDb('select cast(1.5 as decimal(4,2)) as \"v\" union all "
+                + "select null', " + DUCKDB + ", 0, 1000)->extend(~[c0:r|$r.'v'->cast(@Float)])->select(~[c0]), "
+                + "meta::relational::metamodel::execute::executeInDb('select cast(1.5 as double) as \"c0\" union all "
+                + "select null', " + DUCKDB + ", 0, 1000))";
+        System.out.println("[spike-probe] M4 the door's form (a quoted column, no toOne, a NULL row): "
+                + outcome(DUCK_ONLY, quoted, "lane::RT"));
         String toFloat = body.replace("->cast(@Float)", "->toFloat()");
         System.out.println("[spike-probe] M4 a raw grid's column cast (extend + toFloat): " + outcome(DUCK_ONLY, toFloat,
                 "lane::RT"));

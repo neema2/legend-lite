@@ -140,6 +140,18 @@ public final class ProductGolden {
                     out.add("engSorted=" + (ordered ? v(sorted(g, d)) : "n/a"));
                     out.add("engNoDecode=" + v(judge(g, d.ours(), false, Map.of(), false, ENGINE)));
                     out.add("engCast=" + v(judge(g, d.ours(), false, d.enumDecode(), true, ENGINE)));
+                    String pc;
+                    if (g.columns().size() != d.ours().columns().size()) {
+                        pc = "DIVERGED";
+                    } else {
+                        try {
+                            Read gc = read(c, d.golden(), castChain(g, d.ours()));
+                            pc = v(judge(gc, d.ours(), false, d.enumDecode(), false, ENGINE));
+                        } catch (Refused e) {
+                            pc = "REFUSED(" + e.getMessage().replace('\t', ' ') + ")";
+                        }
+                    }
+                    out.add("engProductCast=" + pc);
                     out.add(unordered == null ? "" : unordered);
                 }
             } catch (java.sql.SQLException | RuntimeException e) {
@@ -232,10 +244,34 @@ public final class ProductGolden {
 
     /** {@code golden} run on {@code referee} by the product. */
     static Read read(Connection referee, String golden) {
+        return read(referee, golden, "");
+    }
+
+    /** The product's own per-column cast, as the door would write it after the raw read: {@code ->extend(~[c0:r|$r.'<the
+     *  golden's column>'->cast(@<our declared type>), ...])->select(~[c0, ...])}; a column whose declared type names no
+     *  type to cast to (Number, Any, an enumeration) is carried as it is. */
+    static String castChain(Read golden, TypedSide ours) {
+        StringBuilder ext = new StringBuilder("->extend(~[");
+        StringBuilder sel = new StringBuilder("->select(~[");
+        for (int i = 0; i < ours.columns().size(); i++) {
+            String t = ours.columns().get(i).pureType();
+            String col = "$r.'" + golden.columns().get(i).name().replace("\\", "\\\\").replace("'", "\\'") + "'";
+            boolean castable = t != null && (t.equals("Float") || t.equals("Integer") || t.equals("Decimal")
+                    || t.startsWith("Decimal(") || t.equals("String") || t.equals("Boolean") || t.equals("StrictDate")
+                    || t.equals("DateTime") || t.equals("Date"));
+            String cast = t != null && t.startsWith("Decimal(") ? "Decimal" : t;
+            ext.append(i == 0 ? "" : ", ").append("c").append(i).append(":r|").append(col)
+                    .append(castable ? "->cast(@" + cast + ")" : "");
+            sel.append(i == 0 ? "" : ", ").append("c").append(i);
+        }
+        return ext.append("])").append(sel).append("])").toString();
+    }
+
+    static Read read(Connection referee, String golden, String chain) {
         String text = golden.replace("\\", "\\\\").replace("'", "\\'").replaceAll("\r?\n", " ");
         String body = "{|let c = ^meta::external::store::relational::runtime::TestDatabaseConnection("
                 + "type=meta::relational::runtime::DatabaseType.H2);\n"
-                + "meta::relational::metamodel::execute::executeInDb('" + text + "', $c, 0, 1000);}";
+                + "meta::relational::metamodel::execute::executeInDb('" + text + "', $c, 0, 1000)" + chain + ";}";
         com.legend.testexec.Collector collector = new com.legend.testexec.Collector();
         try {
             ModelContext c = ctx();
