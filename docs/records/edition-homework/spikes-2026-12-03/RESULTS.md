@@ -41,6 +41,27 @@ seen earlier in the body.
 **The focused round on the base:** 42 of 42 targets passed, no failing case, 11 minutes wall on a warm build; the
 system guards among them, so every pin matches the base.
 
+### The PCT size pin that is red on the base: C10's own 47 characters, one test (the baseline session; `spike-baseline/pct-ratchet-drift.md`, branch head `bb84d5f`)
+
+Found by build C's round: `//pct:pct_channel_b_lite_essential` fails on the base with "Essential judge characters
+grew: 667997 > 667950". Traced by the baseline session (measure only; a temporary print in the build tree, reverted,
+never committed):
+- **Not batch A's.** The lane is red at `0784e1c79` (the step branch's head, batch A's own base) with the same
+  message; a bisect over the 27 commits since the pin was last set (`d94a88e`) names `0784e1c` itself, "C10/C11: a
+  list prints [a, b] in every edition", as the first bad commit. Its parent is at the pin.
+- **One test, one statement:** `toString::testPairCollectionToString`, 1,070 -> 1,117 characters. A Pair's
+  list-valued `second` was printed `CAST(to_json(CAST(p.second AS JSON)) AS VARCHAR)` and is now
+  `concat('[', coalesce(list_aggregate(CAST(p.second AS VARCHAR[]), 'string_agg', ', '), ''), ']')`: C10's stated
+  change of the answer. Judge statements 475 at both commits; the plan-JSON and discovered pins hold.
+- **No second drift:** the other four suites of channel B at lite's door and all five of channel A at lite's door
+  pass at both commits.
+
+So the step branch itself carries a red heavy lane since C10 landed on it; nobody had run the lane there. What is
+owed: the pin moved for C10 with a dated note (a size pin going UP is the user's word), after trying the shorter
+native spelling first (DuckDB's `array_to_string` in place of the `list_aggregate` and the `coalesce`: about 29
+characters less, to be proven equal on an empty list and a null element through the narrow runner before it is
+claimed). Nothing was re-pinned.
+
 ## The scoreboard: PASS (the working session; branch `claude/spike-scoreboard-f4703r`)
 
 **The question.** Can the amended goal's number -- the calls into a hook type from outside its place -- be measured from
