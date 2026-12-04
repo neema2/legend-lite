@@ -2361,44 +2361,100 @@ final class ArchitectureTest {
         ONLY_THE_PLANS_READERS_MINT.check(CORE_PROD_CLASSES);
     }
 
-    /** THE ONE PREPARATION (the one-seam program's build 2, 2026-12-04, and its second audit's F8): the planner's point
-     *  after inlining is reached through {@code planner.BodyPlanner.inlined} alone. It is the one caller of the refusal
-     *  after inlining ({@code StepAfterInlining.checked}, register S427), and of a test body's inliner set-up
-     *  ({@code UserCallInliner.ofTestBody}) but one: the frame chain's ({@code ExecuteChainAssembly.chain}, an execute's
-     *  query lambda inlined into the chain that a statement's own inlining pastes or the frame planner plans once -- a
-     *  different operation, with no frames of its own to read through). A road that grows a private preparation again
-     *  turns this red; {@link #theOnePreparationRuleBites} plants one. Run over every module's main code too
-     *  ({@code GENERIC_ARCHITECTURE_RULES}): the test runner's sides reach it through {@code BodyPlanner.side}. */
+    /** THE ONE PREPARATION (the one-seam program's build 2, 2026-12-04, its second audit's F8 and its third's M2): the
+     *  planner's point after inlining is reached through {@code planner.BodyPlanner.inlined} alone. It is the one caller
+     *  of the refusal after inlining ({@code StepAfterInlining.checked}, register S427), and of a test body's inliner
+     *  set-up ({@code UserCallInliner.ofTestBody}) but one, the frame chain's ({@code ExecuteChainAssembly.chain}, an
+     *  execute's query lambda inlined into the chain that a statement's own inlining pastes or the frame planner plans
+     *  once -- a different operation, with no frames of its own to read through). And an inliner made any other way
+     *  (its public constructors, its verdict source's factory) is made by the methods of {@link #INLINER_SITES} alone,
+     *  each named with why it is not a preparation: none of them plans, resolves or lowers what it inlined, so a road
+     *  that grows a private preparation again -- with the set-up, the check or the public constructor -- turns this red;
+     *  {@link #theOnePreparationRuleBites} plants each. The core's classes here; every module's main code in
+     *  {@code SystemArchitectureTest.thePointAfterInliningIsReachedThroughTheOnePreparationInTheSystem}, with the test
+     *  runner's and compatibility's sites. */
     @Test
     void thePointAfterInliningIsReachedThroughTheOnePreparation() {
-        ONE_PREPARATION.check(CORE_PROD_CLASSES);
+        onePreparation(INLINER_SITES).check(CORE_PROD_CLASSES);
     }
 
-    /** {@link #thePointAfterInliningIsReachedThroughTheOnePreparation} bites a planted second preparation. */
+    /** {@link #thePointAfterInliningIsReachedThroughTheOnePreparation} bites a planted second preparation (a test body's
+     *  set-up and the check), and a planted road built with the public constructor (the one {@code Compiler}'s lowering
+     *  of a resolved query and an execute's activity each were until 2A of the one-seam program's build 2). */
     @Test
     void theOnePreparationRuleBites() {
-        bites(ONE_PREPARATION, com.legend.planner.PlantedSecondPreparation.class);
+        bites(onePreparation(INLINER_SITES), com.legend.planner.PlantedSecondPreparation.class);
+        bites(onePreparation(INLINER_SITES), com.legend.planner.PlantedConstructorRoad.class);
     }
 
-    /** THE ONE PREPARATION (the rule of {@link #thePointAfterInliningIsReachedThroughTheOnePreparation}). */
-    static final com.tngtech.archunit.lang.ArchRule ONE_PREPARATION = noClasses()
-            .should().accessTargetWhere(new com.tngtech.archunit.base.DescribedPredicate<
-                    com.tngtech.archunit.core.domain.JavaAccess<?>>("the refusal after inlining or a test body's"
-                    + " inliner set-up reached outside BodyPlanner.inlined (the set-up: and ExecuteChainAssembly.chain)") {
-                @Override
-                public boolean test(com.tngtech.archunit.core.domain.JavaAccess<?> access) {
-                    String target = access.getTargetOwner().getName() + "#" + access.getName();
-                    boolean check = target.equals("com.legend.planner.StepAfterInlining#checked");
-                    boolean setUp = target.equals("com.legend.compiler.spec.UserCallInliner#ofTestBody");
-                    if (!check && !setUp) {
-                        return false;
-                    }
-                    String origin = access.getOrigin().getOwner().getName() + "#" + access.getOrigin().getName();
-                    return !(origin.equals("com.legend.planner.BodyPlanner#inlined")
-                            || (setUp && origin.equals("com.legend.compiler.spec.ExecuteChainAssembly#chain")));
+    /** THE INLINERS THAT ARE NOT A PREPARATION, in the core's main code: each method that makes one with the public
+     *  constructor, and why what it inlines is no statement planned on its own (the one-seam program's build 2 and its
+     *  third audit's M2, 2026-12-04; the sites classified that day). A method is named as {@code class#method}; a lambda
+     *  in it is the method's. */
+    static final java.util.Map<String, String> INLINER_SITES = java.util.Map.ofEntries(
+            java.util.Map.entry("com.legend.compiler.spec.AssertConditions#unrolledElement", "one element of a"
+                    + " quantified assert reduced to the assert it stands for; the judges plan that assert, each side"
+                    + " through the one preparation"),
+            java.util.Map.entry("com.legend.compiler.spec.ExecuteChainAssembly#peeled", "the query a user call builds,"
+                    + " read for its lambda's shape and kept as a frame's query; the chain is prepared where it is read"),
+            java.util.Map.entry("com.legend.compiler.spec.ExecuteChainAssembly#prepareLegendQuery", "executeLegendQuery's"
+                    + " query argument, kept as the frame's query lambda; the chain is prepared where it is read"),
+            java.util.Map.entry("com.legend.compiler.spec.ExecuteChainAssembly#concatenateFold", "each literal part of a"
+                    + " concatenated query folded into the frame's query; the chain is prepared where it is read"),
+            java.util.Map.entry("com.legend.compiler.spec.ExecuteChainAssembly#chain", "the runtime argument, read as"
+                    + " an execution context (data)"),
+            java.util.Map.entry("com.legend.compiler.spec.ExecuteChainAssembly#narrowSideStamp", "the type of a user"
+                    + " call a let binds, to restamp a variable; no tree kept"),
+            java.util.Map.entry("com.legend.edge.RuntimeContexts#boundContext", "the runtime argument, read as an"
+                    + " execution context (data)"),
+            java.util.Map.entry("com.legend.planner.FramePlanner#chain", "the runtime argument, read for its table"
+                    + " renames (data)"),
+            java.util.Map.entry("com.legend.planner.FramePlanner#renames", "a user call's value, read for the renames"
+                    + " it reaches (data)"),
+            java.util.Map.entry("com.legend.planner.PlanMaker#runtimeOf", "a statement scanned for the runtime its"
+                    + " froms name; nothing kept"),
+            java.util.Map.entry("com.legend.resolver.ClassSources#outsideStore", "a user call inside a constraint's"
+                    + " body, inside the resolution of a statement already prepared"),
+            java.util.Map.entry("com.legend.resolver.Pipelines#substituteParam", "a mapper's or predicate's parameter"
+                    + " beta-reduced inside the resolution of a statement already prepared"),
+            java.util.Map.entry("com.legend.resolver.RoutingContext#routedContext", "the runtime argument, read as an"
+                    + " execution context (data)"));
+
+    /** THE ONE PREPARATION's rule over {@code sites}, the methods that make an inliner that is not a preparation. */
+    static com.tngtech.archunit.lang.ArchRule onePreparation(java.util.Map<String, String> sites) {
+        return noClasses().should().accessTargetWhere(new com.tngtech.archunit.base.DescribedPredicate<
+                com.tngtech.archunit.core.domain.JavaAccess<?>>("the refusal after inlining, a test body's inliner"
+                + " set-up or an inliner made outside BodyPlanner.inlined (the set-up: and ExecuteChainAssembly.chain;"
+                + " an inliner: and the named sites)") {
+            @Override
+            public boolean test(com.tngtech.archunit.core.domain.JavaAccess<?> access) {
+                String owner = access.getTargetOwner().getName();
+                String name = access.getName();
+                boolean check = owner.equals("com.legend.planner.StepAfterInlining") && name.equals("checked");
+                boolean inliner = owner.equals("com.legend.compiler.spec.UserCallInliner");
+                boolean setUp = inliner && name.equals("ofTestBody");
+                boolean made = inliner && (name.equals("<init>") || name.equals("forVerdictSource"));
+                if (!check && !setUp && !made) {
+                    return false;
                 }
-            })
-            .as("the planner's one preparation: the point after inlining is reached through BodyPlanner.inlined alone");
+                String from = access.getOrigin().getOwner().getName();
+                String method = access.getOrigin().getName();
+                if (method.startsWith("lambda$")) {
+                    // a lambda's body is its method's
+                    method = method.substring("lambda$".length(), method.lastIndexOf('$'));
+                }
+                String origin = from + "#" + method;
+                if (origin.equals("com.legend.planner.BodyPlanner#inlined")) {
+                    return false;
+                }
+                if (setUp) {
+                    return !origin.equals("com.legend.compiler.spec.ExecuteChainAssembly#chain");
+                }
+                // the inliner's own factories make it with its private constructor
+                return check || !(from.equals("com.legend.compiler.spec.UserCallInliner") || sites.containsKey(origin));
+            }
+        }).as("the planner's one preparation: the point after inlining is reached through BodyPlanner.inlined alone");
+    }
 
     /** THE BRAND'S MINT (the rule of {@link #onlyThePlansReadersMintPlannedSql}). */
     static final com.tngtech.archunit.lang.ArchRule ONLY_THE_PLANS_READERS_MINT = noClasses()

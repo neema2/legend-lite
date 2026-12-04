@@ -2031,11 +2031,10 @@ class BodyRouterParityTest {
                 + asWritten.refused);
     }
 
-    /** The one-seam program's build 2 (2026-12-04): a side keeps every let its inliner consumed, read or not, as on the
-     *  base (a statement keeps the ones it reads), and a kept let that the side does not read moves no answer -- here
-     *  one named like the filter's own parameter, which the resolver's bindings meet: the verdict is the side's as
-     *  written, on every backend, held and failed. (The two let rules differ observably only where a JSON source URL's
-     *  template reads a let, the URL template rule's, 2B.) */
+    /** A let the side does not read, named like the filter's own parameter, moves no answer: the verdict is the side's
+     *  as written, on every backend, held and failed. (Until 2A of the one-seam program's build 2, 2026-12-04, a side
+     *  kept every let its inliner consumed, and this let met the resolver's bindings; a side keeps the lets it reads now,
+     *  as a statement does.) */
     @ParameterizedTest
     @MethodSource("backends")
     void aSidesUnreadLetNamedLikeItsLambdasParameterMovesNoAnswer(TestBackend backend) throws Exception {

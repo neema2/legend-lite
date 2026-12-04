@@ -268,6 +268,39 @@ class SystemArchitectureTest {
     static final java.util.List<String> SYSTEM_LOAD_STEP_MAKERS = java.util.stream.Stream.concat(
             LOAD_STEP_MAKERS.stream(), java.util.stream.Stream.of("com.legend.testplan.EffectPlanner")).toList();
 
+    /** The inliners that are not a preparation, with the test runner's and compatibility's (the one-seam program's
+     *  build 2 and its third audit's M2, 2026-12-04; the core's own are {@code ArchitectureTest.INLINER_SITES}): each
+     *  method that makes one with the public constructor or the verdict source's factory, and why what it inlines is no
+     *  statement planned on its own. */
+    static final java.util.Map<String, String> SYSTEM_INLINER_SITES = java.util.stream.Stream.concat(
+            INLINER_SITES.entrySet().stream(), java.util.Map.of(
+                    "com.legend.testplan.AssertVerdicts#quantifiedShape", "a quantified verdict's source collection"
+                            + " reduced to its literal elements for the unroll; each element's assert planned as any",
+                    "com.legend.testplan.TestKinds#eagerReads", "a statement searched for the size(execute(...)) reads"
+                            + " it holds; each execute's chain planned by the frame planner, the statement prepared by the"
+                            + " statement road",
+                    "com.legend.compat.SqlTextAtTheDoor#producerOver", "the runtime argument, read as an execution"
+                            + " context (data)",
+                    "com.legend.compat.SqlTextAtTheDoor#helperFrame", "a helper's body searched for the execute(...) it"
+                            + " answers, read for its frame's facts; the rows planned through the one preparation",
+                    "com.legend.compat.SqlTextVerdicts#lookThrough", "an assert's side looked through for the plan"
+                            + " producer and its scope; the scope's lets carried and planned downstream",
+                    "com.legend.compat.UpstreamPrints#throughHelpers", "a statement rewritten by the door before the"
+                            + " planner (admit: program -> program); the planner prepares it as any statement",
+                    "com.legend.compat.UpstreamPrints#holdsAPrintAsPlanned", "a statement looked through for a print;"
+                            + " a Boolean, nothing kept").entrySet().stream())
+            .collect(java.util.stream.Collectors.toUnmodifiableMap(java.util.Map.Entry::getKey,
+                    java.util.Map.Entry::getValue));
+
+    /** THE ONE PREPARATION over the system ({@code ArchitectureTest.thePointAfterInliningIsReachedThroughTheOnePreparation},
+     *  with the test runner's and compatibility's sites): no module's main code reaches the planner's point after
+     *  inlining but through {@code BodyPlanner.inlined}; the test runner's sides reach it through
+     *  {@code BodyPlanner.side}. */
+    @Test
+    void thePointAfterInliningIsReachedThroughTheOnePreparationInTheSystem() {
+        onePreparation(SYSTEM_INLINER_SITES).check(CORE_PROD_CLASSES);
+    }
+
     /** P2, a load's steps, over the system: {@code ArchitectureTest.onlyThePlannersMakersMakeALoadStep} with the test
      *  runner's maker (the core's rule reads the core alone). */
     @Test
