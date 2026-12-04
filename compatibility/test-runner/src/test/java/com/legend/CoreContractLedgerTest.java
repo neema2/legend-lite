@@ -141,10 +141,11 @@ class CoreContractLedgerTest {
      *  1,365 -> 1,366 (2026-12-03, the one-seam audit, the user's "we can do A" and "Contract is okay to bump up"):
      *  StepAfterInlining#REFUSING, the product's step, which the test runner's door hands the planner where a test plans
      *  with none named (testplan.TestDoor) -- INTERIM under the one-seam goal (AGENTS.md). */
-    // 1,366 -> 1,365 (build 4 of the one-edition program, 2026-12-04, a shrink measured by the guard's round: the style's members the test runner and
+    // 1,366 -> 1,364 (build 4 of the one-edition program, 2026-12-04, a shrink measured by the guard's round: the style's members the test runner and
     // compatibility call are the record's -- PRODUCT, PRODUCTS, dialect, withWriters and its hook's of -- where the
-    // interface's were, twoForm and objectReferenceConnection among them, planner.Edition's typedIn gone)
-    static final int CONTRACT_MEMBERS = 1365;
+    // interface's were, twoForm and objectReferenceConnection among them, planner.Edition's typedIn gone); the harness.s
+    // writers call the product.s owner, Databases.dialect, not the style.s PRODUCTS
+    static final int CONTRACT_MEMBERS = 1364;
 
     /** Count 5's public face: the core's test-only units the test runner and compatibility call directly. Measured
      *  2026-11-30, as above: 240 (of 442 test-only units in all: the count 5 research's 769, less the collector's and
