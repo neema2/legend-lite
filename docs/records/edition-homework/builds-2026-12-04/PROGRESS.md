@@ -718,3 +718,28 @@ and on `2a4d5ede` alike.
   the corpus rosters. Every moved line read and attributed before it is committed.
 - The ceiling of natives upstream does not have (179 -> 181): its note proposed in the form of the earlier rises,
   not raised (B9).
+
+### The guard after its audit's nine fixes (`7de9d71` on `claude/build-guard-f4703r`; as reported; a second audit running)
+
+- *The headline three ways, on the working branch:* (i) raw, no places: 639 (151 direct, 488 through a wrapper); (ii)
+  method level, no places: 398; (iii) under the proposal, marked not ruled: 60 counted (31 of them go with build 3),
+  533 at a layer, 25 at a place. On build 3's head: 596 / 385 / 23. Flags 22, or 3 at method level beside the edition
+  rows' 2. Flag doors of kind FLAG: 8 (the grammar level twice, the composer's layout three times, the audience's
+  session policy, the test-data planner's constant, the door's `nonExecutable`); its history in the pin's note: 11,
+  6, 5, 8.
+- *WHY THE NUMBERS ARE BIGGER THAN 197, as its session explains:* the audit asked for wrappers followed to a fixed
+  point. Within a class, a class whose own code reaches a hook is now a wrapper for every outside call of it: 79
+  calls of the type-checker count against the edition rows (147 in all); across classes the chain follows only a
+  forwarder. Followed without that bound it would read 6,293: the whole call graph above the type-checker and the
+  SQL writer.
+- *What that shows, the working session's reading:* a count with NO notion of place cannot be the headline, because
+  the type-checker reading its own edition rows is the goal's own first seam, and without it every caller of the
+  type-checker counts. The honest fourth number is method level with ONLY the goal table's four ruled seams as
+  places and nothing of the unratified proposal: asked of the second audit.
+- *The fixes, as reported:* labels pinned (a move fails asking for the user's quoted word; a drop the raw count does
+  not match is refused as "a label's drop, not the code's"); the SQL writer's tie at method level is 9 calls of
+  `raw` against 216 raw; ways into the points measured (the door's input 5, the harness 9); class tests read (nine,
+  three in `PlanMaker`); nine named objects chosen by name (29 reads); nine bites.
+- *Still unseen, as its session lists:* a nullable or a label compared with a literal; a value changing inside a
+  pinned door; functions in collections; a chain past a non-forwarder; reflection; narrow catches; the PCT and
+  corpus harnesses.
