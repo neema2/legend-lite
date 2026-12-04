@@ -108,8 +108,15 @@ public final class HostSides {
 
     static PlannedCheck planChecked(String name, Check check, List<TypedSpec> letPrefix, SpecCompiler specs,
             BodyDriver.ExecEnv env) {
+        return planChecked(name, check, letPrefix, specs, env, false);
+    }
+
+    /** {@link #planChecked}; {@code written}: each side the arm did not plan already is WRITTEN into the body's program
+     *  (piece 2's spike), planned there by the product planner, nothing planned here. */
+    static PlannedCheck planChecked(String name, Check check, List<TypedSpec> letPrefix, SpecCompiler specs,
+            BodyDriver.ExecEnv env, boolean written) {
         try {
-            return new PlannedCheck(check, plan(name, check.asks(), letPrefix, specs, env));
+            return new PlannedCheck(check, plan(name, check.asks(), letPrefix, specs, env, written));
         } catch (RuntimeException e) {
             // an error upstream would not raise where the message runs -- a refusal, a compile error, a defect --
             // refuses the body at planning, as itself (the BE audit's finding 4, 2026-11-21: it became the assert's
@@ -118,7 +125,7 @@ public final class HostSides {
             if (c == null) {
                 throw e;
             }
-            return new PlannedCheck(c, plan(name, c.asks(), letPrefix, specs, env));
+            return new PlannedCheck(c, plan(name, c.asks(), letPrefix, specs, env, written));
         }
     }
 
@@ -156,6 +163,11 @@ public final class HostSides {
     /** The arm's sides planned as one verdict's base, run nowhere yet. */
     static Planned plan(String name, List<Ask> asks, List<TypedSpec> letPrefix, SpecCompiler specs,
             BodyDriver.ExecEnv env) {
+        return plan(name, asks, letPrefix, specs, env, false);
+    }
+
+    static Planned plan(String name, List<Ask> asks, List<TypedSpec> letPrefix, SpecCompiler specs,
+            BodyDriver.ExecEnv env, boolean written) {
         List<JudgePlans.PlannedSide> planned = new ArrayList<>(asks.size());
         List<TestPlan.Side> base = new ArrayList<>(asks.size());
         // the group's one target: where a side reading a store was routed (two such sides on two targets are refused
@@ -174,10 +186,14 @@ public final class HostSides {
                 lets = new ArrayList<>(letPrefix);
                 lets.addAll(a.lets());
             }
-            JudgePlans.PlannedSide p = a.planned() != null ? a.planned() : JudgePlans.plannedSide(a.arg(), lets, specs,
-                    a.at() != null ? a.at() : env, a.identity(), a.fold(), a.hook());
+            JudgePlans.PlannedSide p = a.planned() != null ? a.planned()
+                    : written ? JudgePlans.written(a.arg())
+                    : JudgePlans.plannedSide(a.arg(), lets, specs, a.at() != null ? a.at() : env, a.identity(),
+                            a.fold(), a.hook());
             planned.add(p);
-            base.add(p.side());
+            if (p.kind() != JudgePlans.Kind.WRITTEN) {
+                base.add(p.side());
+            }
             if (p.wrapped() != null) {
                 ExecutionPlan.Target s = p.wrapped().target();
                 if (p.wrapped().storeFree()) {

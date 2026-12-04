@@ -15,7 +15,8 @@ import java.util.Objects;
  * which the planner knows only by the extension's handle and the statements it may read. The product's plan holds
  * product nodes alone; the test door's caller turns each extension step back into its own (the test plan's).
  */
-public sealed interface PlannedStep permits PlannedStep.Product, PlannedStep.FrameRun, PlannedStep.Extension {
+public sealed interface PlannedStep permits PlannedStep.Product, PlannedStep.FrameRun, PlannedStep.Extension,
+        PlannedStep.Read {
 
     /** A product node. */
     record Product(ExecutionPlan.Node node) implements PlannedStep {
@@ -39,6 +40,15 @@ public sealed interface PlannedStep permits PlannedStep.Product, PlannedStep.Fra
     record Extension(int handle, List<ExecutionPlan.Node> declared) implements PlannedStep {
         public Extension {
             declared = List.copyOf(declared);
+        }
+    }
+
+    /** A statement whose answer the program's CALLER reads ({@code PlanMaker.program}'s {@code reads}): the typed read
+     *  of {@code statement} (the program's statement at that place), planned as the last statement's answer is, which
+     *  the program does not send in its turn -- the caller reads its rows where it chooses (a test's verdict step). */
+    record Read(int statement, ExecutionPlan.Node node) implements PlannedStep {
+        public Read {
+            Objects.requireNonNull(node, "node");
         }
     }
 }
