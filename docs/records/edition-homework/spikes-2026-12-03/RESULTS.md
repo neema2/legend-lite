@@ -723,6 +723,55 @@ its base's read on demand. E2 builds the door's road with the carried rows read 
 harness as typed rows (no reader handed to the hook), lists what moves by that alone (the one equal-text assert; the
 "rows underivable" messages; a body's home, snapshot or target), and counts what our text is still needed for.
 
+### The independent audit of spike E, at its first report's commit `4f41e0a` (a subagent given the goal, the brief and the diff, never the spike's record; read-only; `audit-spike-e.md`)
+
+**Its verdict: the answer stands, with conditions.** The door's rewrite and one carrier node work as a shape, and the
+core learns nothing of SQL text: it touches the node only in the sealed tree's list, as a verdict call for the
+effects reader, and as a refusal by name in the lowering; nothing reads its record. Lite's own door never writes the
+node, and the product refuses one by name. The findings, the first two CHECKED in the code by the working session:
+
+1. **The equal-text pass survives, in the test planner too** (`planJudgedAtEdge`'s `oneConstant`: where the golden and
+   our text are equal constants the rows are never planned; the door's verdict answers `ok()` on equal texts). Both
+   copy the base, which is why the corpus was identical, and both contradict the user's ruling. (Stage 5, below, has
+   since removed them.)
+2. **The "generic" path is text-shaped.** Every side is planned with `HostSides.Fold.EDGE_TEXT`, the edge's SQL-text
+   carve-out, an enum value code branches on: a flag by the goal's definition, used four times. The compared sides are
+   accepted only as a String constant or a String-to-one side (the arm's own rule copied in). The origin is the
+   literal "REFEREE_OURS". Whether the assert is counted is derived from whether a nullable String is present. So the
+   test planner no longer ASKS the harness, but it still KNOWS: by the goal, that is not yet consolidation.
+3. **A new hook type by the first guard's own construction:** the node's `Judgment` is an empty interface the harness
+   implements, as `TypedPrinted`'s print record is; its cast to the plan's extension is unchecked and unguarded. It
+   needs a place, on the user's word.
+4. **The door plans and runs nothing, but reaches past the typed tree:** `planner.LetPlanner.rhs`, the test planner's
+   `EngineTextPlanning.unpagedRead` and `enumsOf`, `RefereeCopy.DATABASE`, and about 14 helpers of the old arm. A
+   guard lists those entries for the old arm alone.
+5. **The door and the arm disagree only in failure modes** no corpus test meets (a golden read at the step that
+   chooses another route; a compared side the generic path cannot take refuses the whole body; a planning failure
+   worded by its message, not its record). A half-recognised assert falls through to the arm.
+6. **Carried, not walked:** the body's walks do not see the rows' query (effects, the class rule, the unread-let
+   scan); each side's own walks still run when it is planned (the inliner, the staging, the store resolver's
+   post-condition). The hole: the catch around a carried side's planning rethrows only `java.*`, so a refusal of the
+   planner's or of the escape walk becomes "rows unreadable", and with equal texts a silent pass. The base does the
+   same; under "the rows always decide" it matters more.
+7. **Deleting the arm does NOT by itself take `TextCollector` to zero:** `BodyDriver.planHostSide` calls the
+   engine-text marking on every side it plans; and `EngineTextPlanning` lives while the door reaches it.
+
+**Its conditions for a build, in order:** the ruling applied; the fold, the origin and the count made data on the node
+(or the carve-out deleted) and compared sides of any type; the catch narrowed and the error's record carried; the
+judgment's interface placed or replaced by a checked conversion, with a guard that only a compatibility door makes
+the node; the door's reaches moved into compatibility or a public typed utility; the record grown for the 38 left,
+then the arm and its facades deleted, the marking included; while both roads exist, a test that the arm would route
+each claimed assert the same way, and the door's enumeration set made to fail by name where it drops a column today.
+
+**For the user, as the audit lists them:** what a decline means once the rows always decide and the texts are equal
+(one assert in the corpus: `executeProjectWithNestedDerivedProperty` passes today on equal texts while its rows cannot
+be planned at all); whether the node's judgment is a listed hook type of the door's input; whether the text carve-out
+is deleted now. Brought with spike E3's priced list.
+
+**Sent to the spike's session for its stages E2b and E3:** the four text-shaped things answered as data or deleted;
+the catch as the base's closed list and nothing wider, with every assert whose rows lite cannot plan listed by
+failure; the remaining reaches counted in what could be deleted; the enumeration drop made loud.
+
 ### Spike E, stage 5 ("E2"): the rows always decide, built as ORDINARY sides: it moves 5 verdicts and 31 messages a lane; the form is wrong, the ruling is not (branch head `6e7e746`, code `c8a9f5b`; `spike-e/E.md`, "Stage 5")
 
 **What was built** (as the working session had asked: "our rows as an ordinary side"): the node's rows, and a paged
