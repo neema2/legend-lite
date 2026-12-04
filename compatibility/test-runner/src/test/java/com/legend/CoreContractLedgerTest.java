@@ -172,8 +172,9 @@ class CoreContractLedgerTest {
     // writers call the product's owner, Databases.dialect, not the style's PRODUCTS
     // 1,364 -> 1,363 (the audit of build 4 (one-edition program), 2026-12-04, a shrink: HarnessText's two constants one, HARNESS_CONNECTION, and EngineProjectAudience's
     // BODY_STYLE gone -- one edge constant, PureText.EDGE_CONNECTION, read in their place)
-    // MERGED, build 4 and build 1 at 71908c3 into build 3 (2026-12-04, the orchestrator's word: "the measured number on
-    // the merged tree"): MEASURE
+    // 1,381 (build 1 at 71908c3), 1,363 (build 4) and 1,368 (build 3) -> 1,369 (2026-12-04, build 4 and build 1 merged
+    // into build 3 of the one-edition program: the measured number on the merged tree, the three builds' moves
+    // together; build 1's growth stays PENDING THE USER'S WORD as above)
     static final int CONTRACT_MEMBERS = 1369;
 
     /** Count 5's public face: the core's test-only units the test runner and compatibility call directly. Measured
@@ -230,8 +231,9 @@ class CoreContractLedgerTest {
     // 240 -> 241 (build 4 of the one-edition program, 2026-12-04; GROWN, pending the user's word): PlanStyle#withWriters, called by compat.HarnessText alone
     // (its two constants hand the edge's connection data the harness's writers, its DuckDB and Postgres); until then the
     // harness wrapped a style of its own, HarnessText.Style, and reached no core member to do it
-    // MERGED, build 4 and build 1 at 71908c3 into build 3 (2026-12-04, the orchestrator's word: "the measured number on
-    // the merged tree"): MEASURE
+    // 248 (build 1), 241 (build 4) and 254 (build 3) -> 253 (2026-12-04, build 4 and build 1 merged into build 3 of the
+    // one-edition program: the measured number on the merged tree, the three builds' moves together; the growth of
+    // each stays PENDING THE USER'S WORD as above)
     static final int TEST_ONLY_DOORS = 253;
 
     static final Set<String> MACHINERY_PACKAGES = Set.of("com.legend.testplan", "com.legend.testexec",

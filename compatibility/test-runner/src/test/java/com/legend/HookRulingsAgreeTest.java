@@ -122,17 +122,18 @@ class HookRulingsAgreeTest {
     void theCrossCheckBites() {
         Map<String, String> planted = new LinkedHashMap<>(EdgeSeparationTest.HOOKS_RULED);
         planted.put("com.legend.lowering.Scalars -> com.legend.lowering.Repr", "C5 HOOK-RULED 2026-11-17");
-        // (a pinned non-hook: EngineTextPlanning until its deletion, 2026-12-04, the one-seam program's build 1 and its
-        // audit; the facet registry since)
-        planted.put("com.legend.lowering.Lowerer -> com.legend.edge.PlanStyleFacets", "C4 HOOK-RULED 2026-11-17");
+        // (a class that is no hook: EngineTextPlanning until its deletion, 2026-12-04, the one-seam program's build 1 and
+        // its audit; the facet registry until its deletion by build 4 of the one-edition program, the same day; the
+        // planner's body preparation since, build 2's merge of the two, both pinned non-hooks gone)
+        planted.put("com.legend.lowering.Lowerer -> com.legend.planner.BodyPlanner", "C4 HOOK-RULED 2026-11-17");
         planted.put("com.legend.lowering.Lowerer -> com.legend.testplan.UpstreamPlans", "ruled, trust me");
         Set<String> ruled = new TreeSet<>(ruledHooks());
         ruled.add("com.legend.planner.PlantedHook");
         ruled.remove("com.legend.testexec.EdgeRun");
         List<String> found = disagreements(planted, ruled);
         for (String want : List.of("com.legend.lowering.Scalars -> com.legend.lowering.Repr: com.legend.lowering.Repr is"
-                + " no hook", "com.legend.lowering.Lowerer -> com.legend.edge.PlanStyleFacets: com.legend"
-                + ".edge.PlanStyleFacets is no hook", "com.legend.lowering.Lowerer -> com.legend.testplan"
+                + " no hook", "com.legend.lowering.Lowerer -> com.legend.planner.BodyPlanner: com.legend"
+                + ".planner.BodyPlanner is no hook", "com.legend.lowering.Lowerer -> com.legend.testplan"
                 + ".UpstreamPlans: its ruling", "com.legend.planner.PlantedHook: proven by HookRulingTest.RULED",
                 "com.legend.testexec.EdgeRun: pinned as an uncounted ruled hook")) {
             assertTrue(found.stream().anyMatch(f -> f.startsWith(want)), "the cross-check bites: " + want + " in "
