@@ -16,11 +16,9 @@ ruled (the ruling goes to the build plan and `PROGRESS.md` in the user's words).
 | A6 (lite's edition refuses an executed plan; legend-engine's code keeps running one): commit Y STAYS | "F fine" |
 | D2, first half (the test-data routes' line order: the product's row order) | "G1 fine" |
 | A12 (on H2 only, a `toString()` of an `Any`-typed value holding a list, mid-chain, refused by name) | "H fine I guess" |
+| D2, second half (H2's null order in an ordered list aggregate): the fix stands, with NO register row | "Why do we need a registered row then if that's what pure and engine mean too" -- right: the register holds differences, and this is lite's H2 brought to the shared rule (read 2026-12-04 in the pinned source, legend-engine's `dbExtension.pure`, `NullOrderingSupport.processSortItem`: with no stated placement, NULLS FIRST on a descending key and NULLS LAST otherwise). Held by `H2OrderedListAggregateTest` |
 
-Still open in batch 1: D2's second half (H2's null order in an ordered list aggregate; the user: "G2 we don't want this
-to be edition dependent like everything else?", answered: Pure's and legend-engine's rule is one rule, NULL the largest,
-so there are not two meanings for an edition to choose between; the change removed a dependence on the H2 session's
-setting, which differs by door).
+BATCH 1 IS CLOSED. Batch 2 (guard numbers that go up) is put to the user next.
 
 **A follow-up the user named the same day, for another day:** "I think we need a follow up - to rethink if/how we want to
 support all these pure functions on platform like toSqlString - like we built the whole platform to emulate pure, why
