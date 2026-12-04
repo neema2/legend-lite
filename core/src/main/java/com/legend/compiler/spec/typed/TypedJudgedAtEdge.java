@@ -5,7 +5,6 @@ package com.legend.compiler.spec.typed;
 
 import com.legend.compiler.element.type.ExprType;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
@@ -35,21 +34,19 @@ public record TypedJudgedAtEdge(String name, @com.legend.base.Nullable String fa
         Objects.requireNonNull(info, "info");
     }
 
+    /** The compared sides alone: the demand is read on the edge's request at the verdict, never by the statement, so a
+     *  scan of the statement (its kinds, its class, its effects) sees what the assert compares, as it saw the assert
+     *  the door replaced, whose rows the edge read beside it (stage 3c: with the demand among the children, a plan
+     *  text's query read as the statement's own and its body's class changed). */
     @Override
     public List<TypedSpec> children() {
-        List<TypedSpec> out = new ArrayList<>(compared.size() + demand.size() + demandLets.size());
-        out.addAll(compared);
-        out.addAll(demand);
-        out.addAll(demandLets);
-        return out;
+        return compared;
     }
 
     @Override
     public TypedSpec withChildren(List<TypedSpec> kids) {
-        TypedSpec.expectChildren(kids, compared.size() + demand.size() + demandLets.size(), "TypedJudgedAtEdge");
-        int d = compared.size() + demand.size();
-        return new TypedJudgedAtEdge(name, family, kids.subList(0, compared.size()), kids.subList(compared.size(), d),
-                kids.subList(d, kids.size()), judgment, info);
+        TypedSpec.expectChildren(kids, compared.size(), "TypedJudgedAtEdge");
+        return new TypedJudgedAtEdge(name, family, kids, demand, demandLets, judgment, info);
     }
 
     @Override

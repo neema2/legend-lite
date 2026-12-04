@@ -1,0 +1,93 @@
+EXIT 3
+=== duckdb: [corpus2] pass=2273 fail=283 skipped=7 of 2613 in 119s
+fail-roster DIFFERS
+17a18,21
+> meta::pure::executionPlan::m2m2r::tests::planProjectWithDerivedProperty
+> meta::pure::executionPlan::m2m2r::tests::planProjectWithDerivedProperty1
+> meta::pure::executionPlan::m2m2r::tests::planProjectWithNestedDerivedProperty
+> meta::pure::executionPlan::m2m2r::tests::planProjectWithNestedProperty
+skipped-roster IDENTICAL
+unordered-register DIFFERS
+1,4d0
+< unordered-chain meta::pure::executionPlan::m2m2r::tests::planProjectWithDerivedProperty
+< unordered-chain meta::pure::executionPlan::m2m2r::tests::planProjectWithDerivedProperty1
+< unordered-chain meta::pure::executionPlan::m2m2r::tests::planProjectWithNestedDerivedProperty
+< unordered-chain meta::pure::executionPlan::m2m2r::tests::planProjectWithNestedProperty
+messages DIFFER: 38 lines
+6,22c6,26
+< meta::pure::alloy::connections::tests::relationalMapper::testRelationalDatabaseMapper	AssertFailed: assertEquals (sql-text, oracle declined: golden execution: Schema "SNDB" not found; SQL statement: | select "root".ID as "pk_0", "root".NAME as "name" from snDB.productSchema.productTable as "root" 
+< meta::pure::alloy::connections::tests::relationalMapper::testRelationalDatabaseSchemaMapper	AssertFailed: assertEquals (sql-text, oracle declined: golden execution: Schema "SNDB" not found; SQL statement: | select "root".ID as "pk_0", "root".NAME as "name" from snDB.productSchemaNewDBINC.productTa
+< meta::pure::alloy::connections::tests::relationalMapper::testRelationalDatabaseSchemaTableMapper	AssertFailed: assertEquals (sql-text, oracle declined: golden execution: Schema "SNDB" not found; SQL statement: | select "root".ID as "pk_0", "root".NAME as "name" from snDB.productSchemaNewDBINC.prod
+< meta::pure::alloy::connections::tests::relationalMapper::testRelationalDatabaseTableMapper	AssertFailed: assertEquals (sql-text, oracle declined: golden execution: Schema "SNDB" not found; SQL statement: | select "root".ID as "pk_0", "root".NAME as "name" from snDB.productSchema.productTableNewINC
+< meta::pure::alloy::connections::tests::relationalMapper::testRelationalDefaultSchemaMapper	AssertFailed: assertEquals (sql-text, oracle declined: golden execution: Schema "SNDBDEFAULT" not found; SQL statement: | select "root".ID as "pk_0", "root".LEGALNAME as "legalName" from snDBDefault.default.
+[corpus2] accepted divergences 50
+replays DIFFER
+1,17d0
+< meta::pure::alloy::connections::tests::relationalMapper::testRelationalDatabaseMapper	verify	DECLINED	golden execution: Schema "SNDB" not found; SQL statement: select "root".ID as "pk_0", "root".NAME as "name" from snDB.productSchema.productTable as "root" [90079-214]
+< meta::pure::alloy::connections::tests::relationalMapper::testRelationalDatabaseSchemaMapper	verify	DECLINED	golden execution: Schema "SNDB" not found; SQL statement: select "root".ID as "pk_0", "root".NAME as "name" from snDB.productSchemaNewDBINC.productTable as "root" [90079-214]
+< meta::pure::alloy::connections::tests::relationalMapper::testRelationalDatabaseSchemaTableMapper	verify	DECLINED	golden execution: Schema "SNDB" not found; SQL statement: select "root".ID as "pk_0", "root".NAME as "name" from snDB.productSchemaNewDBINC.productTableNewINC as "root" [90079-214]
+< meta::pure::alloy::connections::tests::relationalMapper::testRelationalDatabaseTableMapper	verify	DECLINED	golden execution: Schema "SNDB" not found; SQL statement: select "root".ID as "pk_0", "root".NAME as "name" from snDB.productSchema.productTableNewINC as "root" [90079-214]
+< meta::pure::alloy::connections::tests::relationalMapper::testRelationalDefaultSchemaMapper	verify	DECLINED	golden execution: Schema "SNDBDEFAULT" not found; SQL statement: select "root".ID as "pk_0", "root".LEGALNAME as "legalName" from snDBDefault.default.firmTableNew as "root" [90079-214]
+[corpus2] referee golden-fanout-collapsed=1
+[corpus2] referee golden-stitch-keys-dropped=11
+[corpus2] referee page-membership=45
+[corpus2] statement-origins body=301 let=1939 mirror_seed=88332 other=6355 referee_golden=1629 referee_ours=1711 seed=3708 session=5194 statement=21 system=157
+=== h2: [corpus2] pass=2144 fail=418 skipped=7 of 2613 in 89s
+fail-roster DIFFERS
+17a18,21
+> meta::pure::executionPlan::m2m2r::tests::planProjectWithDerivedProperty
+> meta::pure::executionPlan::m2m2r::tests::planProjectWithDerivedProperty1
+> meta::pure::executionPlan::m2m2r::tests::planProjectWithNestedDerivedProperty
+> meta::pure::executionPlan::m2m2r::tests::planProjectWithNestedProperty
+skipped-roster IDENTICAL
+unordered-register DIFFERS
+1,4d0
+< unordered-chain meta::pure::executionPlan::m2m2r::tests::planProjectWithDerivedProperty
+< unordered-chain meta::pure::executionPlan::m2m2r::tests::planProjectWithDerivedProperty1
+< unordered-chain meta::pure::executionPlan::m2m2r::tests::planProjectWithNestedDerivedProperty
+< unordered-chain meta::pure::executionPlan::m2m2r::tests::planProjectWithNestedProperty
+messages DIFFER: 38 lines
+6,22c6,26
+< meta::pure::alloy::connections::tests::relationalMapper::testRelationalDatabaseMapper	AssertFailed: assertEquals (sql-text, oracle declined: golden execution: Schema "SNDB" not found; SQL statement: | select "root".ID as "pk_0", "root".NAME as "name" from snDB.productSchema.productTable as "root" 
+< meta::pure::alloy::connections::tests::relationalMapper::testRelationalDatabaseSchemaMapper	AssertFailed: assertEquals (sql-text, oracle declined: golden execution: Schema "SNDB" not found; SQL statement: | select "root".ID as "pk_0", "root".NAME as "name" from snDB.productSchemaNewDBINC.productTa
+< meta::pure::alloy::connections::tests::relationalMapper::testRelationalDatabaseSchemaTableMapper	AssertFailed: assertEquals (sql-text, oracle declined: golden execution: Schema "SNDB" not found; SQL statement: | select "root".ID as "pk_0", "root".NAME as "name" from snDB.productSchemaNewDBINC.prod
+< meta::pure::alloy::connections::tests::relationalMapper::testRelationalDatabaseTableMapper	AssertFailed: assertEquals (sql-text, oracle declined: golden execution: Schema "SNDB" not found; SQL statement: | select "root".ID as "pk_0", "root".NAME as "name" from snDB.productSchema.productTableNewINC
+< meta::pure::alloy::connections::tests::relationalMapper::testRelationalDefaultSchemaMapper	AssertFailed: assertEquals (sql-text, oracle declined: golden execution: Schema "SNDBDEFAULT" not found; SQL statement: | select "root".ID as "pk_0", "root".LEGALNAME as "legalName" from snDBDefault.default.
+[corpus2] accepted divergences 44
+replays DIFFER
+1,17d0
+< meta::pure::alloy::connections::tests::relationalMapper::testRelationalDatabaseMapper	verify	DECLINED	golden execution: Schema "SNDB" not found; SQL statement: select "root".ID as "pk_0", "root".NAME as "name" from snDB.productSchema.productTable as "root" [90079-214]
+< meta::pure::alloy::connections::tests::relationalMapper::testRelationalDatabaseSchemaMapper	verify	DECLINED	golden execution: Schema "SNDB" not found; SQL statement: select "root".ID as "pk_0", "root".NAME as "name" from snDB.productSchemaNewDBINC.productTable as "root" [90079-214]
+< meta::pure::alloy::connections::tests::relationalMapper::testRelationalDatabaseSchemaTableMapper	verify	DECLINED	golden execution: Schema "SNDB" not found; SQL statement: select "root".ID as "pk_0", "root".NAME as "name" from snDB.productSchemaNewDBINC.productTableNewINC as "root" [90079-214]
+< meta::pure::alloy::connections::tests::relationalMapper::testRelationalDatabaseTableMapper	verify	DECLINED	golden execution: Schema "SNDB" not found; SQL statement: select "root".ID as "pk_0", "root".NAME as "name" from snDB.productSchema.productTableNewINC as "root" [90079-214]
+< meta::pure::alloy::connections::tests::relationalMapper::testRelationalDefaultSchemaMapper	verify	DECLINED	golden execution: Schema "SNDBDEFAULT" not found; SQL statement: select "root".ID as "pk_0", "root".LEGALNAME as "legalName" from snDBDefault.default.firmTableNew as "root" [90079-214]
+[corpus2] referee golden-fanout-collapsed=1
+[corpus2] referee golden-stitch-keys-dropped=11
+[corpus2] referee page-membership=45
+[corpus2] statement-origins body=301 let=1850 mirror_seed=86503 other=5939 referee_golden=1589 referee_ours=1671 seed=3710 session=6646 statement=21 system=157
+== duckdb door=1695 generic=1625 arm=38
+     48 assertEquals golden=false
+    786 assertEquals golden=true
+     61 assertEquals plan-text golden=false
+     51 assertEquals plan-text golden=true
+    300 assertEqualsH2Compatible golden=true
+      7 assertSameSQL golden=false
+    440 assertSameSQL golden=true
+      2 assertSameSQL plan-text golden=true
+     24 assertEquals
+      6 assertEqualsH2Compatible
+      8 assertSameSQL
+== h2 door=1695 generic=1607 arm=38
+     48 assertEquals golden=false
+    786 assertEquals golden=true
+     61 assertEquals plan-text golden=false
+     51 assertEquals plan-text golden=true
+    300 assertEqualsH2Compatible golden=true
+      7 assertSameSQL golden=false
+    440 assertSameSQL golden=true
+      2 assertSameSQL plan-text golden=true
+     24 assertEquals
+      6 assertEqualsH2Compatible
+      8 assertSameSQL
+
+[exited with code 0]
