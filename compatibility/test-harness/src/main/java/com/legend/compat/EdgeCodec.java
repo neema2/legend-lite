@@ -69,6 +69,7 @@ public final class EdgeCodec implements ExtensionCodec {
                 o.put(TAG, Tag.doorSqlText.name());
                 o.put("name", d.name());
                 o.put("golden", d.golden());
+                o.put("strip", d.strip());
                 o.put("population", d.population());
                 o.put("mappingFqn", d.mappingFqn());
                 o.put("classFqn", d.classFqn());
@@ -306,7 +307,8 @@ public final class EdgeCodec implements ExtensionCodec {
                         sortKeys.add(((Json.Str) k).value());
                     }
                 }
-                yield new SqlTextAtTheDoor.Judged(o.getString("name"), o.getString("golden"), o.getBool("population"),
+                yield new SqlTextAtTheDoor.Judged(o.getString("name"), o.getStringOr("golden", null), o.getBool("strip"),
+                        o.getBool("population"),
                         o.getStringOr("mappingFqn", null), o.getStringOr("classFqn", null), o.getBool("extentSubset"),
                         o.getBool("ordered"), sortKeys,
                         o.get("seed") instanceof Json.Obj so ? AppealJson.rAppealSeed(so) : null,

@@ -57,7 +57,7 @@ public final class SqlTextAtTheDoor {
      * @param enums        the enumerations our rows may hold, decoded under the mapping: the frame query's enumeration
      *                     types and the root class's (a superset; the verdict keeps those the rows' shape holds)
      */
-    record Judged(String name, String golden, boolean population, @Nullable String mappingFqn,
+    record Judged(String name, @Nullable String golden, boolean strip, boolean population, @Nullable String mappingFqn,
             @Nullable String classFqn, boolean extentSubset, boolean ordered, @Nullable List<String> sortKeys,
             Appeal.@Nullable InListSeed seed, Appeal.Enums enums)
             implements TypedJudgedAtEdge.Judgment, Extension {
@@ -97,15 +97,32 @@ public final class SqlTextAtTheDoor {
         return out;
     }
 
-    /** {@code statement}'s node, where it is the claimed shape; null otherwise. */
+    /** {@code statement}'s node, where it is one of the claimed shapes; null otherwise. */
     private static @Nullable TypedSpec judgedOrNull(TypedSpec statement, List<TypedSpec> lets, TypedQuery typed) {
-        if (!(statement instanceof TypedNativeCall call) || call.args().size() != 2
-                || com.legend.builtin.NativeFn.Verdict.of(com.legend.compiler.spec.typed.Calls.calleeIdOf(call))
-                        .orElse(null) != com.legend.builtin.NativeFn.Verdict.ASSERT_EQUALS) {
-            return null;
-        }
         com.legend.compiler.spec.SpecCompiler specs = typed.specs();
         List<TypedSpec> prefix = prefixOf(lets);
+        if (statement instanceof TypedNativeCall call && call.args().size() == 2
+                && com.legend.builtin.NativeFn.Verdict.of(com.legend.compiler.spec.typed.Calls.calleeIdOf(call))
+                        .orElse(null) == com.legend.builtin.NativeFn.Verdict.ASSERT_EQUALS) {
+            return execRead(call, lets, prefix, typed);
+        }
+        if (statement instanceof TypedUserCall root) {
+            String fqn = root.callee().qualifiedName();
+            if (com.legend.compiler.element.type.PlatformTypes.ASSERT_SAME_SQL.equals(fqn)) {
+                return sameSql(root, lets, prefix, typed);
+            }
+            if (com.legend.compiler.element.type.PlatformTypes.ASSERT_EQUALS_DUAL_GOLDEN.equals(fqn)) {
+                return dualGolden(root, lets, prefix, typed);
+            }
+        }
+        return null;
+    }
+
+    /** {@code assertEquals(golden, sqlRemoveFormatting($result))} (or {@code sql($result)}), the first statement, the
+     *  frame's values route (the arm's {@code tryArmExecRead}). */
+    private static @Nullable TypedSpec execRead(TypedNativeCall call, List<TypedSpec> lets, List<TypedSpec> prefix,
+            TypedQuery typed) {
+        com.legend.compiler.spec.SpecCompiler specs = typed.specs();
         List<TypedSpec> args = com.legend.compiler.spec.ExecuteChainAssembly.narrowSideStamps(call.args(), prefix,
                 specs);
         if (SqlTextVerdicts.findProducer(args.get(0), prefix) != null
@@ -120,57 +137,130 @@ public final class SqlTextAtTheDoor {
         TypedSpec oursSide = r0 != null ? args.get(0) : args.get(1);
         TypedSpec goldenSide = r0 != null ? args.get(1) : args.get(0);
         TypedUserCall read = r0 != null ? r0 : r1;
-        if (SqlTextVerdicts.readIndex(read) != 0) {
+        if (SqlTextVerdicts.readIndex(read) != 0 || !aText(oursSide, true) || !aText(goldenSide, false)) {
             return null;
         }
-        // the golden, read where the program writes it: a literal, or a let of one
+        TypedNativeCall ec = frameOf(read.args().get(0), lets);
+        if (ec == null) {
+            return null;
+        }
+        Frame fm = frame(ec, prefix, specs);
+        // the routes the arm takes by the golden's text: the frame's values, no statement let, no population or temps.
+        // With no statement let in the frame's query and no let before its last statement, no golden chooses another
+        // route, and the golden need not be read here
+        String golden = literal(goldenSide, prefix);
+        if (!SqlTextVerdicts.statementLets(fm.query()).isEmpty()) {
+            return null;
+        }
+        if (golden == null ? fm.query() instanceof TypedLambda lam && lam.body().size() >= 2
+                : SqlTextVerdicts.populationShape(SqlTextReferee.stripChainedPlanWarning(golden), fm.query()) != null) {
+            return null;
+        }
+        String listenerName = com.legend.builtin.Comparisons.name(
+                java.util.Objects.requireNonNull(com.legend.compiler.spec.typed.Calls.calleeOf(call)));
+        return node(listenerName, "assertEquals", "assertEquals", golden, goldenSide, true, oursSide,
+                read.args().get(0), fm, prefix, typed, call.info());
+    }
+
+    /** {@code assertSameSQL(golden, $result)}, its Result actual read as {@code sqlRemoveFormatting($result)} (the arm's
+     *  {@code tryArmSameSql}; its golden not stripped). */
+    private static @Nullable TypedSpec sameSql(TypedUserCall root, List<TypedSpec> lets, List<TypedSpec> prefix,
+            TypedQuery typed) {
+        if (root.args().size() != 2) {
+            return null;
+        }
+        TypedSpec goldenSide = root.args().get(0);
+        TypedSpec resultArg = root.args().get(1);
+        if (resultArg.info().type() == com.legend.compiler.element.type.Type.Primitive.STRING
+                || !aText(goldenSide, false)) {
+            return null;   // the String overload: the exec-read arm's, left as written
+        }
+        TypedSpec strip = SqlTextReferee.sqlStripRead(resultArg, typed.context());
+        TypedNativeCall ec = frameOf(resultArg, lets);
+        if (strip == null || !aText(strip, true) || ec == null) {
+            return null;
+        }
+        Frame fm = frame(ec, prefix, typed.specs());
+        return node(com.legend.builtin.Comparisons.name(root.callee().qualifiedName()), null, "assertSameSQL",
+                literal(goldenSide, prefix), goldenSide, false, strip, resultArg, fm, prefix, typed, root.info());
+    }
+
+    /** {@code assertEqualsH2Compatible(legacy, upgraded, <sql read of $result>)}, the first statement, the main route
+     *  (the arm's {@code tryArmDualGolden}: the upgraded golden, stripped). */
+    private static @Nullable TypedSpec dualGolden(TypedUserCall root, List<TypedSpec> lets, List<TypedSpec> prefix,
+            TypedQuery typed) {
+        if (root.args().size() != 3) {
+            return null;
+        }
+        TypedSpec goldenSide = root.args().get(1);
+        TypedSpec actualSide = root.args().get(2);
+        if (actualSide.info().type() != com.legend.compiler.element.type.Type.Primitive.STRING
+                || !aText(goldenSide, false) || !aText(actualSide, true)) {
+            return null;
+        }
+        TypedUserCall read = SqlTextVerdicts.findSqlRead(actualSide, prefix);
+        if (read == null || SqlTextVerdicts.readIndex(read) != 0) {
+            return null;
+        }
+        TypedNativeCall ec = frameOf(read.args().get(0), lets);
+        if (ec == null) {
+            return null;
+        }
+        Frame fm = frame(ec, prefix, typed.specs());
+        // no statement let: the main route, whatever the golden
+        if (!SqlTextVerdicts.statementLets(fm.query()).isEmpty()) {
+            return null;
+        }
+        return node(com.legend.builtin.Comparisons.name(root.callee().qualifiedName()), null,
+                "assertEqualsH2Compatible", literal(goldenSide, prefix), goldenSide, true, actualSide,
+                read.args().get(0), fm, prefix, typed, root.info());
+    }
+
+    /** Whether {@code side} is a text the arm reads: a String to one, or for our text an Any to one. */
+    private static boolean aText(TypedSpec side, boolean ours) {
+        com.legend.compiler.element.type.Type t = side.info().type();
+        return (t == com.legend.compiler.element.type.Type.Primitive.STRING
+                || ours && com.legend.compiler.element.type.PlatformTypes.isAny(t))
+                && side.info().multiplicity() instanceof com.legend.compiler.element.type.Multiplicity.Bounded b
+                && b.isToOne();
+    }
+
+    /** The golden where the program writes it as a literal, or a let of one; null otherwise. */
+    private static @Nullable String literal(TypedSpec goldenSide, List<TypedSpec> prefix) {
         TypedSpec g = goldenSide instanceof com.legend.compiler.spec.typed.TypedVariable
                 ? com.legend.compiler.spec.typed.Lets.bound(goldenSide, prefix) : goldenSide;
-        if (!(g instanceof TypedCString gs)) {
-            return null;
-        }
-        // our text: a String (or Any) to one, as the arm reads it
-        if (!(oursSide.info().type() == com.legend.compiler.element.type.Type.Primitive.STRING
-                || com.legend.compiler.element.type.PlatformTypes.isAny(oursSide.info().type()))
-                || !(oursSide.info().multiplicity() instanceof com.legend.compiler.element.type.Multiplicity.Bounded b
-                        && b.isToOne())) {
-            return null;
-        }
-        // the frame behind the result: the frame let the variable names, its execute(...) as written
-        TypedSpec resultArg = read.args().get(0);
+        return g instanceof TypedCString gs ? gs.value() : null;
+    }
+
+    /** The {@code execute(...)} a frame variable names: the frame let as the program writes it; null otherwise. */
+    private static @Nullable TypedNativeCall frameOf(TypedSpec resultArg, List<TypedSpec> lets) {
         if (!(resultArg instanceof com.legend.compiler.spec.typed.TypedVariable rv)) {
             return null;
         }
         TypedLet frameLet = com.legend.compiler.spec.typed.Lets.binding(lets, rv.name());
-        if (frameLet == null || !(com.legend.planner.LetPlanner.rhs(frameLet) instanceof TypedNativeCall ec)
-                || !com.legend.builtin.NativeFn.Handle.isExecute(ec.callee().id()) || ec.args().size() < 2) {
-            return null;
-        }
-        Frame fm = frame(ec, prefix, specs);
-        String golden = SqlTextReferee.stripChainedPlanWarning(gs.value());
-        // the routes the arm takes by the golden's text: the main statement, its values, no population or temps
-        if (!SqlTextVerdicts.statementLets(fm.query()).isEmpty()) {
-            return null;
-        }
-        if (SqlTextVerdicts.populationShape(golden, fm.query()) != null) {
-            return null;
-        }
-        TypedSpec rowsRead = com.legend.compiler.spec.AssertConditions.valuesRead(resultArg);
+        return frameLet != null && com.legend.planner.LetPlanner.rhs(frameLet) instanceof TypedNativeCall ec
+                && com.legend.builtin.NativeFn.Handle.isExecute(ec.callee().id()) && ec.args().size() >= 2 ? ec : null;
+    }
+
+    /** The node: the golden (its literal where the door read one, stripped where the arm strips it) and our text
+     *  compared; our rows ({@code $result.values}) and the page population on demand; the door's record. */
+    private static TypedSpec node(String listenerName, @Nullable String family, String name, @Nullable String golden,
+            TypedSpec goldenSide, boolean strip, TypedSpec oursSide, TypedSpec resultArg, Frame fm,
+            List<TypedSpec> prefix, TypedQuery typed, com.legend.compiler.element.type.ExprType info) {
+        String g = golden == null ? null : strip ? SqlTextReferee.stripChainedPlanWarning(golden) : golden;
         List<TypedSpec> demand = new ArrayList<>(2);
-        demand.add(rowsRead);
+        demand.add(com.legend.compiler.spec.AssertConditions.valuesRead(resultArg));
         if (fm.populationRead() != null) {
             demand.add(fm.populationRead());
         }
         SqlTextVerdicts.InListSeed seed = fm.query() == null ? null
                 : SqlTextVerdicts.inListSeed(fm.query(), prefix, fm.context().timeZone());
-        Judged judged = new Judged("assertEquals", golden, fm.populationRead() != null, fm.mapping(), fm.cls(),
+        Judged judged = new Judged(name, g, strip, fm.populationRead() != null, fm.mapping(), fm.cls(),
                 fm.gates().extentSubset(), fm.gates().ordered(), fm.gates().sortKeys(),
                 seed == null ? null : new Appeal.InListSeed(seed.kind(), seed.values()),
                 Appeal.Enums.of(enumsOf(typed.context(), fm.mapping(), fm.cls(), fm.query())));
-        String listenerName = com.legend.builtin.Comparisons.name(
-                java.util.Objects.requireNonNull(com.legend.compiler.spec.typed.Calls.calleeOf(call)));
-        return new TypedJudgedAtEdge(listenerName, "assertEquals",
-                List.of(SqlTextReferee.text(golden), oursSide), demand, judged, call.info());
+        return new TypedJudgedAtEdge(listenerName, family, List.of(g == null ? goldenSide : SqlTextReferee.text(g),
+                oursSide), demand, judged, info);
     }
 
     /** The frame facts the arm reads off the frame's {@code execute(...)} ({@code SqlTextVerdicts.frameMappingAndClass}),
@@ -244,11 +334,12 @@ public final class SqlTextAtTheDoor {
             throw new IllegalStateException(d.name() + ": the engine-text step handed " + sides.size()
                     + " sides, two texts expected");
         }
-        String golden = SqlTextReferee.scalarString(sides.get(0));
+        String read = SqlTextReferee.scalarString(sides.get(0));
         String ours = SqlTextReferee.scalarString(sides.get(1));
-        if (golden == null || !d.golden().equals(golden)) {
+        if (read == null || d.golden() != null && !d.golden().equals(read)) {
             throw new IllegalStateException(d.name() + ": the verdict step's golden is not the golden the door read");
         }
+        String golden = d.strip() ? SqlTextReferee.stripChainedPlanWarning(read) : read;
         if (ours == null) {
             return SqlTextReferee.fail(d.name() + " (sql-text): our text side, a String to one, read no string at the"
                     + " verdict step");
