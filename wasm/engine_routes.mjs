@@ -84,6 +84,11 @@ function requests(ask) {
   const input = (fn, extra = {}) => JSON.stringify({ ...CONTEXT, function: JSON.parse(fn), model: text, runtime: { runtime: 'trades::RT' }, ...extra });
   const typing = (fn) => JSON.stringify({ model: text, lambda: JSON.parse(fn) });
   const plan = fixed(okBody(ask('executeJsonPlanOrError', input(lambda), JSON.stringify([MODEL]))));
+  // lite's own query/run on an embedded host: refused, the host runs the plan with its own runner (the one-seam
+  // program's last calls, (a), 2026-12-04: pinned before the refusal moved from the edge's boundary to the product's tab
+  // boundary, and held after)
+  const liteQuery = JSON.parse(okBody(ask('pureV1OrError', '/api/lite/v1/query/parse', '',
+    JSON.stringify({ text: QUERY })))).query;
   const objects = (n) => JSON.stringify(Array.from({ length: n }, (_, i) => ({ region: 'EMEA', desk: `d${i}`, total: 1.5 * (i + 1) })));
   return [
     // ---- pure/v1: grammar both ways, with and without source information, and its refusals
@@ -113,6 +118,8 @@ function requests(ask) {
     // lite's own routes, which the route export answers too (EdgeBoundary.pureV1)
     ['lite API v1 model/check', 'pureV1OrError', '/api/lite/v1/model/check', '', JSON.stringify({ model: MODEL })],
     ['lite API v1 model/check, a model that does not compile', 'pureV1OrError', '/api/lite/v1/model/check', '', JSON.stringify({ model: BROKEN })],
+    ['lite API v1 query/run, refused: the host runs the plan', 'pureV1OrError', '/api/lite/v1/query/run', '',
+      JSON.stringify({ model: MODEL, query: liteQuery, runtime: 'trades::RT', format: 'json' })],
     // ---- execute's plan half
     ['executeJsonPlan', 'executeJsonPlanOrError', input(lambda), JSON.stringify([MODEL])],
     ['executeJsonPlan, parameterized', 'executeJsonPlanOrError',
