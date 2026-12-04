@@ -55,7 +55,7 @@ closed when every line of section 2 is ticked, and not before.*
 | L1 | One built-in library for every edition: 156 types and about 41 native names that are upstream's alone (36 types unsure) | 3 | The core's library holds the language and the product; legend-engine's and legend-pure's vocabulary is a library the edge supplies for code of that edition; the generator no longer reads the edge's Java |
 | L2 | The core naming upstream's concepts to refuse them (about 107 places in 33 files) | 3 | Lite's edition does not have the names: one mechanism refuses an unknown name; the per-name refusals deleted |
 | L3 | No guard reads the library file or a table definition | 3 | A guard that gives every declaration, table and native an owner and fails on an upstream-only one in the core |
-| L4 | A rule in `AGENTS.md` cites a guard and a method that no longer exist | 0 | Corrected on the user's word |
+| L4 | A rule in `AGENTS.md` cites a method that moved (`Runner.registerLibrarySource`; the guard test itself exists, in the corpus's tests, and guards the corpus harness's loading, not a product road) | 0 | Corrected on the user's word |
 | **H** | **Hooks not deleted** (25 by the old measure) | | |
 | H1 | The SQL dialect types and the writers' entry (5) | 2 | A1 |
 | H2 | The server's lite routes reused by the edge (3) | 0 | A4 |
