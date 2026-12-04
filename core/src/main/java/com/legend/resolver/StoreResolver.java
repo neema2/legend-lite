@@ -652,12 +652,13 @@ public final class StoreResolver {
                     structural(m, context);
             // executionPlan(): the plan an execute runs is planned from its build before the resolver meets it (the
             // planner's plan-execute normalization, FramePlanner.chain); a plan it did not consume -- an executed plan's
-            // whole result, say -- has no value of the core's and is refused by name, register S427 (build 3 of the
-            // one-edition program, 2026-12-04, the orchestrator's commit X: until then an opaque handle)
+            // whole result, say -- has no value of the core's and is refused by name, by the plan's own sentence
+            // (NativeFn.PLAN_NOT_A_VALUE, the audit of build 3's follow-ups, F-3; register S427's until then, from build
+            // 3 of the one-edition program's commit X, 2026-12-04; an opaque handle before it)
             case TypedNativeCall pn
                     when com.legend.compiler.element.type.PlatformTypes
                             .EXECUTION_PLAN.equals(pn.callee().qualifiedName()) ->
-                    throw new com.legend.error.NotImplementedException(com.legend.builtin.NativeFn.NOT_A_USERS_TO_CALL);
+                    throw new com.legend.error.NotImplementedException(com.legend.builtin.NativeFn.PLAN_NOT_A_VALUE);
             // preval() is OPAQUE: a plan-time identity whose lambda is the query
             case TypedNativeCall pn
                     when com.legend.compiler.element.type.PlatformTypes

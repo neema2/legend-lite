@@ -135,12 +135,13 @@ public final class FramePlanner {
         // positional shape (query, mapping, runtime, extensions), so the ordinary frame machinery serves it whole. The
         // plan an execute runs is decided by one predicate (executedPlan), which the refusal after inlining reads too; a
         // build executed with parameter values is refused by a sentence of its own (lite binds none yet), any other plan
-        // it does not consume by the refusal's one sentence (register S427)
+        // it does not consume by the plan's sentence (NativeFn.PLAN_NOT_A_VALUE; register S427's until the audit of
+        // build 3's follow-ups, F-3)
         if (PlatformTypes.EXECUTION_PLAN_EXECUTE.equals(ec.callee().qualifiedName())) {
             TypedNativeCall pb = executedPlan(ec, letPrefix);
             if (pb == null) {
                 throw executedBuild(ec, letPrefix) != null ? StepAfterInlining.planValuesNotBound()
-                        : StepAfterInlining.refusal();
+                        : StepAfterInlining.refusalOf(ec);
             }
             ec = pb;
         }

@@ -6,6 +6,7 @@ package com.legend.integration;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.legend.error.NotImplementedException;
 import com.legend.testing.EdgeProgram;
@@ -18,15 +19,23 @@ import org.junit.jupiter.api.Test;
 /**
  * A plan handle in a test body at a COMPATIBILITY door, where legend-engine's {@code executionPlan} types (legend-pure's
  * and legend-engine's editions admit it): what the PLANNER refuses there, by its exact sentence (the second audit of
- * build 3 of the one-edition program, its items 2 and 4, 2026-12-04). On lite's own doors commit Y refuses the handle
- * where it is typed, so this is the one place a test body reaches the planner's own refusal of a handle.
+ * build 3 of the one-edition program, its items 2 and 4, and the audit of its follow-ups, F-2, F-3 and its item 4's
+ * "partly fixed", 2026-12-04). On lite's own doors commit Y refuses the handle where it is typed, so this is the one
+ * place a test body reaches the planner's own refusal of a handle.
  * <ul>
- *   <li>an assert over a bare handle, and over a navigated handle: no value of the core's, refused by register S427's
- *       sentence ({@code planner.StepAfterInlining.refusal});</li>
- *   <li>a plan executed WITH parameter values: lite's gap, refused by a sentence of its own that says so
- *       ({@code StepAfterInlining.planValuesNotBound}) -- legend-engine runs such a plan; S427's sentence, which says it
- *       refuses the call, was untrue for it.</li>
+ *   <li>an assert over a bare handle, and over a navigated handle: a plan is no value of lite's, refused by the plan's
+ *       sentence ({@code builtin.NativeFn.PLAN_NOT_A_VALUE}), which says what lite does not do and claims nothing of
+ *       legend-engine -- register S427's sentence, which says legend-engine refuses the call when it compiles it, was
+ *       untrue here, where legend-engine's own tests build and run plans (F-3);</li>
+ *   <li>a plan executed WITH parameter values, written in place or bound by a let: lite's gap, refused by a sentence of
+ *       its own that says so ({@code StepAfterInlining.planValuesNotBound}; F-2 for the let);</li>
+ *   <li>a plan bound by a let and executed with none: run, as the plan's query.</li>
  * </ul>
+ * WHO REFUSES: each refusal is the PLANNER's -- its exception made in {@code planner.StepAfterInlining} (the refusal
+ * after inlining, or the frame chain and the statement's preparation through it), where the resolver makes its own
+ * ({@code resolver.StoreResolver}, the executionPlan case, the same sentence): the test reads the class that made the
+ * exception, the first frame of its stack, and so tells the two apart (the audit's item 4, "partly fixed"). It does not
+ * tell which of the planner's places threw.
  */
 @org.junit.jupiter.api.extension.ExtendWith(LaneFloor.class)
 class PlanHandleAtACompatibilityDoorTest {
@@ -54,15 +63,17 @@ class PlanHandleAtACompatibilityDoorTest {
             + "|model::Employee.all()->project([e|$e.name], ['col']), model::EmployeeMapping,"
             + " test::TestRuntime.runtimeValue, [])";
 
-    /** S427's sentence (builtin.NativeFn.NOT_A_USERS_TO_CALL), as the planner throws it. */
-    private static final String S427 = "legend-engine's plan-text functions (toSQLString, toSQLStringPretty,"
-            + " toNonExecutableSQLString, planToString, planToStringWithoutFormatting, executionPlan and the DDL text"
-            + " generators) are not a user's to call: legend-engine refuses a query or a model that calls one when it"
-            + " compiles it (\"Function does not exist\"), and so does this door";
+    /** The plan's sentence (builtin.NativeFn.PLAN_NOT_A_VALUE), as the planner throws it. */
+    private static final String NOT_A_VALUE = "an execution plan is not a value lite computes: the one use of a plan"
+            + " lite plans is meta::pure::executionPlan::execute of a plan meta::pure::executionPlan::executionPlan"
+            + " builds, with no parameter values, run as that plan's query";
 
     /** The sentence of a plan executed with parameter values (planner.StepAfterInlining.PLAN_VALUES_NOT_BOUND). */
     private static final String VALUES = "meta::pure::executionPlan::execute with parameter values is not run yet: lite"
             + " plans the plan an execute runs as its query, and binds no parameter values into it";
+
+    /** The class whose code makes the planner's refusals. */
+    private static final String PLANNER = "com.legend.planner.StepAfterInlining";
 
     private Connection connection;
 
@@ -78,28 +89,51 @@ class PlanHandleAtACompatibilityDoorTest {
         }
     }
 
-    /** {@code body} run at this run's compatibility door, refused by name: the planner's exception and {@code sentence}
-     *  exactly. */
+    private com.legend.testing.Program.Report run(String body) {
+        return EdgeProgram.run(MODEL.formatted(LaneFloor.backend().type()), body, "test::TestRuntime", connection);
+    }
+
+    /** {@code body} run at this run's compatibility door, refused by name by the PLANNER: its exception, made in the
+     *  planner's refusal ({@link #PLANNER}, not the resolver), and {@code sentence} exactly. */
     private void refused(String body, String sentence) {
-        NotImplementedException e = assertThrows(NotImplementedException.class, () -> EdgeProgram.run(
-                MODEL.formatted(LaneFloor.backend().type()), body, "test::TestRuntime", connection));
+        NotImplementedException e = assertThrows(NotImplementedException.class, () -> run(body));
         assertSame(NotImplementedException.class, e.getClass(), e.toString());
         assertEquals(sentence, e.getMessage());
+        StackTraceElement[] made = e.getStackTrace();
+        assertEquals(PLANNER, made[0].getClassName(), "made by the planner's refusal, not the resolver's: "
+                + java.util.Arrays.toString(java.util.Arrays.copyOf(made, Math.min(4, made.length))));
     }
 
     @Test
-    void anAssertOverABareHandleIsRefusedByThePlannersSentence() {
-        refused("{| assertNotEmpty(" + PLAN + ");}", S427);
+    void anAssertOverABareHandleIsRefusedByThePlansSentence() {
+        refused("{| assertNotEmpty(" + PLAN + ");}", NOT_A_VALUE);
     }
 
     @Test
-    void anAssertOverANavigatedHandleIsRefusedByThePlannersSentence() {
-        refused("{| assertNotEmpty(" + PLAN + ".rootExecutionNode.executionNodes);}", S427);
+    void anAssertOverANavigatedHandleIsRefusedByThePlansSentence() {
+        refused("{| assertNotEmpty(" + PLAN + ".rootExecutionNode.executionNodes);}", NOT_A_VALUE);
     }
 
     @Test
     void aPlanExecutedWithParameterValuesIsRefusedByASentenceOfItsOwn() {
         refused("{| assertEquals(2, meta::pure::executionPlan::execute(" + PLAN + ", [1], []).values->size());}",
                 VALUES);
+    }
+
+    /** F-2: the plan bound by a let, then executed with parameter values -- the same sentence as the plan written in
+     *  place, not the plan's (the let's value is the plan the execute runs). */
+    @Test
+    void aPlanBoundByALetAndExecutedWithParameterValuesIsRefusedByTheSameSentence() {
+        refused("{| let plan = " + PLAN + "; let r = $plan->meta::pure::executionPlan::execute([1], []);"
+                + " assertSize($r.values->at(0)->cast(@meta::pure::tds::TabularDataSet).rows, 2);}", VALUES);
+    }
+
+    /** The same let executed with no parameter values: the plan's query, run. */
+    @Test
+    void aPlanBoundByALetAndExecutedWithNoValuesRuns() {
+        com.legend.testing.Program.Report report = run("{| let plan = " + PLAN + "; let r ="
+                + " $plan->meta::pure::executionPlan::execute([], []);"
+                + " assertSize($r.values->at(0)->cast(@meta::pure::tds::TabularDataSet).rows, 2);}");
+        assertTrue(report.passed() && report.verdicts().size() == 1, report.toString());
     }
 }

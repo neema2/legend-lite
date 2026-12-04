@@ -3,7 +3,7 @@
 Build 3 (branch `claude/build-noplantext-f4703r`) deleted legend-engine's plan and SQL texts for tests (commit X, the
 user's ruling "Okay we can delete the second PlanGen"), the planner's step after inlining (commit Z), and, by its
 audit's fix F1, the test door's check of a body. Commit Y (lite's edition refuses
-`executionPlan` where it is typed) is PENDING THE USER'S WORD, one commit a revert undoes. This page lists what the
+`executionPlan` where it is typed) is PENDING THE USER'S WORD; a "no" is one prepared commit (section 7). This page lists what the
 build did NOT do, each with its reason and its measures, so the user hears it as "not done, and why".
 
 ## 1. KNOWN REMAINDER: legend-engine's seed SQL text where a test asserts on it (the orchestrator's call, 2026-12-04: F1b dropped)
@@ -80,7 +80,7 @@ joins, `PLAN_NODE_KINDS`, `CONNECTION_KINDS`, `DATASOURCE_KINDS`, `planNodeRoute
 
 The working patch is kept outside the repository; nothing of W is committed.
 
-## 3. The generator's flavour, a typed variant: BUILT WITH THE SECOND AUDIT'S FOLLOW-UPS, PENDING (section 9)
+## 3. The generator's flavour, a typed variant: NOT ON THIS BRANCH, OFFERED ON A SECOND ONE FOR THE USER'S WORD
 
 `TypedTestDataGen.flavor` is a String taking three values, written in one place, the type-checker's
 `GenerateTestDataChecker`, one per native:
@@ -91,9 +91,28 @@ The working patch is kept outside the repository; nothing of W is committed.
 It is read in five places: core's `StepAfterInlining` ("plan") and `GeneratorSplice` ("generate", twice); the test
 runner's `BodyClass` (not "plan") and `GeneratedTestData` ("seedString").
 
-An enum `TypedTestDataGen.Flavor`, written by the checker and compared by identity, is ready as a patch. It costs two
-members on `CoreContractLedgerTest`'s shrink-only count 9 (the test runner would read `Flavor.PLAN` and
-`Flavor.SEED_STRING`). It lands on the user's word, with that ledger moving up by 2.
+The second audit's follow-ups built it as an enum, `TypedTestDataGen.Flavor`, written by the checker and compared by
+identity (`d1057719`, item 8). It moved `CoreContractLedgerTest`'s count 9 from 1,368 to 1,370, marked pending. The audit
+of the follow-ups (its F-1, MUST-FIX) refused that: the pin moves up on the user's word alone, and no pending state stays.
+So item 8 left this branch whole (`1e0d01de`): its seven files are as they were at `bb6eb29c`, and the pin is 1,368.
+
+No form that keeps the count was found without a contortion. The test runner makes two distinctions on the node, and
+before item 8 it made both with ONE core member, the accessor `flavor()`, comparing its text with literals the ledger
+does not count. A typed form costs a member per distinction it reads:
+- the enum's constants: +2 (item 8);
+- predicates on the node or in `GeneratorSplice`: at least +1 on count 9, and +1 on count 5's test-only doors (pinned at
+  253) for each one the core does not call itself.
+The forms that cost nothing are each a contortion: the flavour inferred from the node's result type; the enum's `name()`
+compared with text, which is item 8's fault back again; a node wrapped in a list for `GeneratorSplice.holdsAGenerator`;
+the seed-string branch moved into the core only to move the count.
+
+Item 8 is one commit on `claude/build3-flavour-f4703r`, made on this branch's head. What its +2 buys:
+- the last String label compared with a literal in the core's planner (`StepAfterInlining.noValueOfTheCores`'s "plan", the
+  first audit's F3) and in `GeneratorSplice` (twice) becomes a typed variant;
+- a misspelt flavour becomes a compile error, not a silent "no";
+- the test runner's two reads name the variants (`Flavor.PLAN`, `Flavor.SEED_STRING`) instead of repeating the strings.
+
+The question for the user: may count 9 go up by 2 for that?
 
 ## 4. Proposed wordings, PENDING THE USER'S WORD (nothing changed)
 
@@ -130,7 +149,9 @@ plan this body: no class admits the body [declares-test-data,last-query]". The f
 values, an executed plan whole, a handle, and a navigated handle.
 
 With the check F1 deleted, they were refused by S427's sentence. The product's door answers the values with the
-query's rows without Y. With Y, both doors refuse all four at TYPE (S427), which the branch's tests pin.
+query's rows without Y, and refuses the three others by the planner's sentence: S427's until the audit of the
+follow-ups, the plan's own since its F-3 (`NativeFn.PLAN_NOT_A_VALUE`). With Y, both doors refuse all four at TYPE
+(S427), which the branch's tests pin.
 
 ## 7. What a "no" to commit Y takes (one mechanical change)
 
@@ -174,13 +195,19 @@ the guards (no row moved by Y), compatibility's `PlanHandleAtACompatibilityDoorT
   second audit of its fixes, 2026-12-04).
 - `9bb12d0f`'s note on the door's pin said "not yet measured by the guard here". The guard measured 864 on the merged head
   (`0beacdea`), and the note now says so.
+- `eb068a9a`'s message gives the parser-equivalence floor after a revert of Y as 3405 -> 3399. Those were the numbers
+  before the second audit's follow-ups (`d1057719`) raised the floor to 3411 with their models. The right numbers are
+  3411 -> 3405, as section 7 says (the audit of the follow-ups, its F-6).
+- `eb068a9a`'s section 7, as it was written, said `PlanHandleOnLitesDoorTest` conflicts in a revert of Y. It does not: a
+  revert of `a5406b38` on this branch auto-merges it, and its one conflict is in `ElementConsumptionTest`, whose javadoc
+  `eb068a9a` edited over Y's lines (the audit's F-5). Section 7 now says what a revert takes, measured.
 
 ## 9. Pending the user's word, added by the second audit of the fixes (2026-12-04)
 
 - The toDDL narrowing (commit Z). A toDDL call whose arguments come through a `let` or a helper was answered at a
   compatibility door after inlining until Z; it is refused by name there now. That is a narrowing at legend-engine's own
   door that no row rules, marked pending in S427's cell.
-- The generator's flavour as a typed variant, built with these follow-ups (no longer "ready, not applied", section 3). It
-  moves `CoreContractLedgerTest`'s members 1,368 -> 1,370 (the test runner reads `Flavor.PLAN` and `Flavor.SEED_STRING`).
+- The generator's flavour as a typed variant: off this branch since the audit of the follow-ups (F-1), one commit on
+  `claude/build3-flavour-f4703r` with its +2 on count 9 (section 3). This branch's count 9 is 1,368.
 - A plan executed with parameter values now has a sentence of its own (`StepAfterInlining.PLAN_VALUES_NOT_BOUND`). It is
   lite's gap, not a ruled refusal; no corpus test reaches it.
