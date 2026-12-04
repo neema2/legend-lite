@@ -266,7 +266,7 @@ public final class PeRatchets {
                     + " PlanHandleAtACompatibilityDoorTest and ElementConsumptionEditionTest), six more models the two"
                     + " parsers read alike; a floor rising, the user's standing word of 2026-11-24 (\"parser bumps are"
                     + " always okay\"); UP)",
-            "own_corpus.matched 3411 -> @@PE@@ (2026-12-04, the one-seam program's build 2A merged with piece 1's head,"
+            "own_corpus.matched 3411 -> 3420 (2026-12-04, the one-seam program's build 2A merged with piece 1's head,"
                     + " 87b198c8, measured by //parser-equivalence:update_ratchets on the merged tree: its test models"
                     + " (OnePreparationTest's two, TestDoorTest's inlined function, the URL pins' JSON model), more models"
                     + " the two parsers read alike; a floor rising, the user's standing word of 2026-11-24 (\"parser bumps"
