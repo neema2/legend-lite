@@ -126,7 +126,8 @@ The question for the user: may count 9 go up by 2 for that?
     `Legacy` twin, `testPersonToFirmUsingFromProject`, `testToSqlGenerationMonth`;
   - the accepted divergence, `testToSqlGenerationFirstDayOfWeek` (its accepted row the user re-words);
   - the two skipped, `twoDBRenameColumns` and `testPersonToFirmUsingProject`.
-  All eight fail with S427's sentence on both lanes. Two of them (`testToSqlGenerationMonth` and `FirstDayOfWeek`) fail
+  All eight fail by a refusal by name on both lanes: S427's sentence, or, for five of them since `11404222`, the
+  plan's own sentence of section 9 (corrected 2026-12-04 by the orchestrator, the second audit's S-2). Two of them (`testToSqlGenerationMonth` and `FirstDayOfWeek`) fail
   because a body is planned whole before it runs, the caller's message included (`testplan.HostJudge.messaged`, called
   by `testplan.EdgeJudgedPlans.plan`), and that message prints a `toSQLString` text.
 
