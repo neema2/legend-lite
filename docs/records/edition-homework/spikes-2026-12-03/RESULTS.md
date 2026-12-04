@@ -763,7 +763,7 @@ built for real:
    guard). Growth that needs the user's word: the new literal-join site in `EnginePlans`, the test runner's new reach
    `Prepared.EffectfulMap#map()`, the new edge-only member, and the new typed node.
 
-### Build B: built, as reported (branch `claude/build-b-one-step-f4703r`, final commit `8b28d15`, six commits unsquashed; record `build-b/RESULT.md`); its independent audit running
+### Build B: built, as reported (branch `claude/build-b-one-step-f4703r`, final commit `8b28d15`, six commits unsquashed; record `build-b/RESULT.md`); audited: ready with fixes (`audit-build-b.md`)
 
 **The numbers, as its session reported them (the first guard's, the old measure):** hooks 33 -> 31; call sites
 297 -> 287. `AfterInlining` 6 -> 4: ONE call of the hook (`StepAfterInlining#afterInlining`), reached three ways, all
@@ -797,6 +797,54 @@ test has one); PCT on the other databases and the cloud lanes not run.
 **Asked of the audit in particular** (the working session, from the diff's shape, before any reading of the report):
 whether the core's staging walk taking a function is itself a hook by the goal's definition; what the four lines in
 `Lowerer` and in `CollectionLanes` are for; whether any rule of the architecture tests was weakened by its rename.
+
+### The independent audit of build B (a subagent given the goal, the spike's audit's conditions and the diff, never the build's report; read-only, nothing built or run; `audit-build-b.md`)
+
+**Its verdict: ready with fixes.** The design holds and the nine conditions are met in the code (the new typed node's
+children and the escape walk; `setUpDataSQLs` on the roads it had; no refusal lost in substance; a handle's rows
+compared; one staging walk; the helper root through a planner method; the guard's subject restored; the javadoc
+mostly true; the vector rule in code). It found nothing that now passes silently where it threw. What it found, the
+first CHECKED in the code by the working session:
+
+- **P1, a product answer moves.** A query on lite's own QUERY door whose let binds a plan handle that nothing reads
+  is refused now; on the base it was answered (only the test door refused it, by a scan of the body). The cause is a
+  new pass in the product's planner (`PlanMaker`, at each let that holds a plan handle: a whole
+  `ProductStatements.prepare` of the let's value, its result thrown away). Two things in one: the ANSWER (a refusal
+  where there was none: in the direction of S427's ruling, "I'm good with refusing those engine functions in the
+  user/product path", and still a moved answer on the product's door, the user's to hear), and the WAY (a discarded
+  prepare: at a compatibility door it computes the handle's rows or text once more, and an error there fails the body
+  at once where the judges' let handling held it for the next assert). The register's S427 was reworded for it ("read
+  or not") with no ruling.
+- **P2.** The base's scan covered every node; a handle that stands only inside an `assertError`'s lambda is now
+  refused only if that lambda is planned as a side. No test.
+- **P3.** Handles are keyed by source position: a helper's `executionPlan` inlined twice with different arguments, or
+  a quantified assert the vector rule now unrolls, fails with an internal "answered two ways" error. The base silently
+  kept the first rows, which was wrong; loud is the right direction, but it is not yet a refusal by name.
+- **P4, P5 (read, not observed).** A handle's arguments are no longer bound through the lets where a side road
+  leaves a let-bound lambda unsubstituted; `TestKinds` reads DDL texts only while the prepared map's source is a
+  written collection, and refuses otherwise where the base computed them from the statement as written.
+- **The one-seam accounting.** The hook has ONE direct call, inside its place. Three planner methods outside the
+  class call the place's entry: by the goal's definition (a call "directly or through a wrapper") that is three, not
+  zero; the first guard follows one wrapper level and reports 4. The test runner reaches those roads (`BodyDriver`,
+  `TestKinds`). `NativeDispatch.Routine` was RETYPED, not removed: the core's walk now takes a JDK function, a type
+  the ledger does not count; in substance a generic walk and no seam hook (only the edge's own step passes edge
+  behaviour into it), but the note must say "retyped", not "went". No new flag, no "what am I".
+- **Guards.** Unmarked growth: the new permitted typed node (the spike's audit had listed it as the user's), and a
+  renamed reach from the harness's door. One restored rule is looser than it was (any `instanceof` of the raw-SQL
+  refusal passes, where "is rethrown" was meant). The contract's note says its list was not read and names a member
+  that was the spike's, not the base's. `AGENTS.md`'s ruled one-seam wording was edited (a deleted class's name moved
+  into a dated bracket).
+- **Tests.** Four of the five new plan-handle tests fail without their fix; the product-refusal one passes on the
+  base too. No unit test for the vector rule. The corpus rosters under `spec/` are untouched: they are stale on the
+  base already (the roster diff tests are red there), to be regenerated at the landing with the moved answers.
+- **Stale names:** five places still cite `StepAfterInlining.handed` or the old staging.
+
+**Sent back to its session** (the working session's calls): P1 kept as a refusal on both doors but handed to the step
+alone, with no discarded prepare and with a compatibility door's error held as before, S427's wording put back until
+the user has heard the moved answer; tests for P2 and P4; P3 a refusal by name with a test; P5 shown harmless or
+restored; a unit test of the vector rule; the loosened rule tightened; the notes made exact (retyped; three ways in;
+the contract's list); the typed node marked pending the user's word; the stale names. Not integrated until that is in
+and re-measured.
 
 ## Spike A, the H2 setup SQL at the step after inlining, then `PlanStyle` deleted: A1 holds for two of its three sources and not for the third; A2 stands with conditions (branch `claude/spike-a-setup-sql-f4703r`; A1 `b677cacd`, A2 `b915ee98`; audited; one follow-up running)
 
