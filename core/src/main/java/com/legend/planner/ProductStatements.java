@@ -165,7 +165,7 @@ public final class ProductStatements {
         List<TypedSpec> body = new ArrayList<>(inlined.body());
         // a call of a function whose value the core does not compute refused by name, on every door (the step after
         // inlining a program installed went with build 3 of the one-edition program's commit Z, 2026-12-04)
-        body.replaceAll(StepAfterInlining::checked);
+        StepAfterInlining.checked(body);
         // the stamp on the model's and the mappings' code its audience's own Java runs, read off the body's shape
         com.legend.resolver.StampedCode outside = stampedCode(body);
         body = BodyPlanner.resolver(specs, env, outside).resolve(body, runtime);   // Phase H

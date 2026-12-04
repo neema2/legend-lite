@@ -8,14 +8,17 @@ import com.legend.compiler.element.type.PlatformTypes;
 import com.legend.compiler.spec.NativeDispatch;
 import com.legend.compiler.spec.typed.TypedNativeCall;
 import com.legend.compiler.spec.typed.TypedSpec;
+import java.util.List;
 
 
 /**
  * THE REFUSAL AFTER INLINING: a call left in a statement, once inlined, of a function whose value the core does not
  * compute -- legend-engine's plan and SQL texts, its DDL text generators and its plan handle -- is refused by name,
  * register S427, the same on every door. The one exception is the plan an execute runs, which the planner's
- * plan-execute normalization plans as its query ({@code FramePlanner.chain}); a plan it does not consume is refused by
- * the same sentence where the resolver meets it ({@code StoreResolver}, the executionPlan case).
+ * plan-execute normalization plans as its query ({@code FramePlanner.chain}), decided by the predicate the
+ * normalization reads ({@code FramePlanner.executedPlan}; one predicate since the audit of build 3 of the one-edition
+ * program, its fix F3, 2026-12-04); a plan it does not consume is refused by the same sentence where the resolver meets
+ * it ({@code StoreResolver}, the executionPlan case).
  *
  * <p>Until build 3 of the one-edition program's commit Z (2026-12-04, the orchestrator's ruling on the user's "Okay we
  * can delete the second PlanGen") each statement was first handed to the step after inlining a program installed
@@ -28,11 +31,15 @@ public final class StepAfterInlining {
     private StepAfterInlining() {
     }
 
-    /** {@code statement}, inlined, with no call left of a function whose value the core does not compute (each refused
-     *  by name). */
-    public static TypedSpec checked(TypedSpec statement) {
-        refuseAny(statement);
-        return statement;
+    /** {@code body}, inlined, with no call left in any statement of a function whose value the core does not compute
+     *  (each refused by name), but the plan an execute runs, read with the statement's preceding lets as the
+     *  normalization reads it. (Statement by statement, with no lets, until the audit of build 3 of the one-edition
+     *  program, its fix F3, 2026-12-04.) */
+    public static List<TypedSpec> checked(List<TypedSpec> body) {
+        for (int i = 0; i < body.size(); i++) {
+            refuseAny(body.get(i), body.subList(0, i));
+        }
+        return body;
     }
 
     /** The refusal by name of a call of a function whose value the core does not compute (register S427). */
@@ -52,7 +59,7 @@ public final class StepAfterInlining {
                 || call instanceof com.legend.compiler.spec.typed.TypedTestDataGen g && "plan".equals(g.flavor());
     }
 
-    private static void refuseAny(TypedSpec n) {
+    private static void refuseAny(TypedSpec n, List<TypedSpec> letPrefix) {
         if (noValueOfTheCores(n)) {
             throw refusal();
         }
@@ -61,21 +68,23 @@ public final class StepAfterInlining {
             // them (the rule of the routines' staging, which went 2026-12-04, kept)
             return;
         }
-        if (n instanceof TypedNativeCall ex && PlatformTypes.EXECUTION_PLAN_EXECUTE.equals(ex.callee().qualifiedName())
-                && !ex.args().isEmpty() && ex.args().get(0) instanceof TypedNativeCall plan
-                && PlatformTypes.EXECUTION_PLAN.equals(plan.callee().qualifiedName())) {
-            // the plan an execute runs is its query executed: the planner's plan-execute normalization plans the build
-            // (FramePlanner.chain), on every door; the build's own arguments and the execute's others are checked
-            for (TypedSpec c : plan.children()) {
-                refuseAny(c);
+        if (n instanceof TypedNativeCall ex && PlatformTypes.EXECUTION_PLAN_EXECUTE.equals(ex.callee().qualifiedName())) {
+            TypedNativeCall plan = FramePlanner.executedPlan(ex, letPrefix);
+            if (plan != null) {
+                // the plan an execute runs is its query executed: the planner's plan-execute normalization plans the
+                // build (FramePlanner.chain), on every door; the build's own arguments and the execute's others are
+                // checked
+                for (TypedSpec c : plan.children()) {
+                    refuseAny(c, letPrefix);
+                }
+                for (TypedSpec c : ex.args().subList(1, ex.args().size())) {
+                    refuseAny(c, letPrefix);
+                }
+                return;
             }
-            for (TypedSpec c : ex.args().subList(1, ex.args().size())) {
-                refuseAny(c);
-            }
-            return;
         }
         for (TypedSpec c : n.children()) {
-            refuseAny(c);
+            refuseAny(c, letPrefix);
         }
     }
 }

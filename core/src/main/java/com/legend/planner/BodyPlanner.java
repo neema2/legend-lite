@@ -218,7 +218,7 @@ public final class BodyPlanner {
      *  execution. */
     public static List<TypedSpec> stagedSide(List<TypedSpec> body,
             SpecCompiler specs, PlanEnv env) {
-        body.replaceAll(StepAfterInlining::checked);
+        StepAfterInlining.checked(body);
         return resolvedToExecute(resolver(specs, env, ProductStatements.sideStamp(body)), body, env);
     }
 

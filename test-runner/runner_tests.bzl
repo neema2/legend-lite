@@ -30,6 +30,7 @@ TEST_RUNNER_TEST_SRCS = [
     "src/test/java/com/legend/executionplan/PlanJsonTest.java",
     "src/test/java/com/legend/integration/MetamodelMappingStoreAssertsTest.java",
     "src/test/java/com/legend/integration/MetamodelQueryFunctionsAssertsTest.java",
+    "src/test/java/com/legend/integration/PlanHandleOnLitesTestDoorTest.java",
     "src/test/java/com/legend/integration/RelationCellsSortTest.java",
     "src/test/java/com/legend/ladder/FrameQuotedColumnTest.java",
     "src/test/java/com/legend/ladder/LadderRender.java",
