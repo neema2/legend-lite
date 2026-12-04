@@ -595,6 +595,7 @@ public final class ReplayReferee implements com.legend.compat.SqlReplayReferee {
             @com.legend.base.Nullable String rootClassFqn,
             com.legend.compat.SqlReplayReferee.ReplayFacts facts,
             com.legend.compat.Appeal.Enums enums) {
+        ProductGolden.noReplaying();   // SPIKE (round 2)
         com.legend.compat.SqlReplayReferee.RowVerdict v = verifyPlan0(on, goldenPlan, bindings, ours, mappingFqn, rootClassFqn, facts, enums);
         OUTCOMES.computeIfAbsent("verifyPlan " + v.outcome(), k -> new java.util.concurrent.atomic.LongAdder()).increment();
         countEmptyMatch(v, ours);

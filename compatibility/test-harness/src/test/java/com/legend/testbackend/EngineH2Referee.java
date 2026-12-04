@@ -123,12 +123,8 @@ final class EngineH2Referee implements RefereeBackend {
     }
 
     private static Driver load() throws SQLException {
-        // SPIKE (the referee rebuild, step 1, 2026-12-04): the product's own H2 (lite's 2.5.252, the driver the product
-        // connects with), in legend-engine's settings, MODE=LEGACY and DEFAULT_NULL_ORDERING=HIGH (the URL above): the
-        // reference database as a connection the product could open, its mode its own data
-        if (Boolean.TRUE) {
-            return java.sql.DriverManager.getDriver("jdbc:h2:mem:spike");
-        }
+        // (SPIKE step 1 used the product's own H2 2.5.252 here; round 2, the audit's S8, is back on legend-engine's
+        // 2.1.214, the harness handing its session to exec)
         return legendEnginesH2();
     }
 

@@ -65,4 +65,80 @@ class TwoConnectionProgramSpikeTest {
         org.junit.jupiter.api.Assertions.assertFalse(given.startsWith("ran: [") && given.contains("pass=true")
                 && none.startsWith("ran:"), "the product read two databases in one program: the spike's premise moved");
     }
+
+    // ---- ROUND 2 (the audit of 2026-12-04): the constructs the design needs, each tried on one database, and the
+    // product door's runtime override (the audit's Q3), each reported as found
+
+    private static final String DUCK_ONLY = """
+            ###Relational
+            Database store::DB ( Table T (ID INTEGER) )
+            ###Connection
+            RelationalDatabaseConnection lane::C { store: store::DB; type: DuckDB; specification: DuckDB { }; auth: Test; }
+            ###Runtime
+            Runtime lane::RT { mappings: []; connections: [ store::DB: [ c: lane::C ] ]; }
+            """;
+
+    /** M2: an ordered comparison of a raw grid planned by sorting the golden as our side is sorted ({@code ->sort}). */
+    @Test
+    void aRawGridSortedThenComparedInOrder() {
+        String body = "|meta::pure::functions::asserts::assertEquals("
+                + "meta::relational::metamodel::execute::executeInDb('select 2 as \"v\" union all select 1', " + DUCKDB
+                + ", 0, 1000)->sort(~v->ascending()), "
+                + "meta::relational::metamodel::execute::executeInDb('select 1 as \"v\" union all select 2', " + DUCKDB
+                + ", 0, 1000)->sort(~v->ascending()))";
+        System.out.println("[spike-probe] M2 a raw grid sorted, then compared in order: "
+                + outcome(DUCK_ONLY, body, "lane::RT"));
+    }
+
+    /** M4: a raw grid's column cast to a declared type, as the door would write it (an extend over the late-bound
+     *  column, then a select). */
+    @Test
+    void aRawGridsColumnCastToADeclaredType() {
+        String body = "|meta::pure::functions::asserts::assertSameElements("
+                + "meta::relational::metamodel::execute::executeInDb('select cast(1.5 as decimal(4,2)) as \"v\"', " + DUCKDB
+                + ", 0, 1000)->extend(~w:r|$r.v->toOne()->cast(@Float))->select(~w), "
+                + "meta::relational::metamodel::execute::executeInDb('select cast(1.5 as double) as \"w\"', " + DUCKDB
+                + ", 0, 1000))";
+        System.out.println("[spike-probe] M4 a raw grid's column cast (extend + cast): " + outcome(DUCK_ONLY, body,
+                "lane::RT"));
+        String toFloat = body.replace("->cast(@Float)", "->toFloat()");
+        System.out.println("[spike-probe] M4 a raw grid's column cast (extend + toFloat): " + outcome(DUCK_ONLY, toFloat,
+                "lane::RT"));
+    }
+
+    /** Q3: on the PRODUCT's door, a query naming {@code ->from(ref::RT)} (an H2 runtime) planned with the lane's
+     *  runtime given: which database does the plan's target name? */
+    @Test
+    void aGivenRuntimeAgainstAFromNamingAnother() {
+        String model = """
+                ###Pure
+                Class test::Item { id: Integer[1]; }
+                ###Relational
+                Database store::DB ( Table T (ID INTEGER PRIMARY KEY) )
+                ###Mapping
+                Mapping test::M ( test::Item: Relational { ~mainTable [store::DB] T id: [store::DB] T.ID } )
+                ###Connection
+                RelationalDatabaseConnection lane::C { store: store::DB; type: DuckDB; specification: DuckDB { }; auth: Test; }
+                RelationalDatabaseConnection ref::C { store: store::DB; type: H2; specification: LocalH2 { }; auth: DefaultH2; }
+                ###Runtime
+                Runtime lane::RT { mappings: [ test::M ]; connections: [ store::DB: [ c: lane::C ] ]; }
+                Runtime ref::RT { mappings: [ test::M ]; connections: [ store::DB: [ c: ref::C ] ]; }
+                """;
+        String query = "|test::Item.all()->project(~[id:x|$x.id])->from(ref::RT)";
+        for (String given : new String[] {"lane::RT", "ref::RT", null}) {
+            String found;
+            try {
+                com.legend.executionplan.ExecutionPlan plan = com.legend.Compiler.query(
+                        com.legend.Compiler.compileModel(model), query).executionPlan(given);
+                String json = com.legend.executionplan.PlanJson.write(plan);
+                found = "planned; DuckDB named " + (json.contains("DuckDB") ? "yes" : "no") + ", H2 named "
+                        + (json.contains("\"H2\"") ? "yes" : "no");
+            } catch (RuntimeException e) {
+                String m = String.valueOf(e.getMessage());
+                int nl = m.indexOf('\n');
+                found = e.getClass().getSimpleName() + ": " + (nl < 0 ? m : m.substring(0, nl));
+            }
+            System.out.println("[spike-probe] Q3 the product door, from(ref::RT), given " + given + ": " + found);
+        }
+    }
 }

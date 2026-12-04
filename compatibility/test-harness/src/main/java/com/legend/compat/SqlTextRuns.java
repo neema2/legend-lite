@@ -41,6 +41,10 @@ final class SqlTextRuns {
         List<SqlReplayReferee.TempTable> temps = r.temps().stream()
                 .map(t -> new SqlReplayReferee.TempTable(t.name(), t.kind(), t.values(), null)).toList();
         Appeal.InListSeed seed = r.seed();
+        // SPIKE (round 2): this assert's context, read by the harness's deferred read ([referee-spike] new2) and printed
+        // on its outcome line, joined by the sequence number
+        String context = spikeContext(r, replaySql, goldenPlan, temps, seed, golden);
+        SPIKE_CONTEXT.set(context);
         SqlReplayReferee.RowVerdict rv = goldenPlan != null
                 ? referee.verifyPlan(on, goldenPlan, r.planBindings() == null ? java.util.Map.of() : r.planBindings(),
                         rows, r.mappingFqn(), r.classFqn(), facts, r.enums())
@@ -50,7 +54,9 @@ final class SqlTextRuns {
                                 : temps);
         // SPIKE (the referee rebuild's homework, 2026-12-04): one line per judged assert, its outcome and the special
         // cases its record and its replay need, for the per-lane counts (a measurement, read from host.log)
-        spikeLine(r, rv.outcome().name(), replaySql, goldenPlan, temps, seed, golden);
+        SPIKE_CONTEXT.remove();
+        System.err.println("[referee-spike] outcome2\t" + com.legend.base.Attribution.now() + "\t" + context + "\t"
+                + rv.outcome().name());
         if (listener != null) {
             // (an empty-against-empty match is the harness referee's own count, where it compares the rows: the
             // listener hears the referee's outcome, as on the base -- the build's audit, 2026-12-04)
@@ -69,7 +75,27 @@ final class SqlTextRuns {
 
     /** SPIKE: the referee rebuild's per-assert line ({@code [referee-spike] outcome}): the test, the assert, its outcome
      *  and the special cases it needs, tab-separated. */
+    /** SPIKE (round 2): the assert the harness's referee is verifying now: its sequence number, name and features. */
+    public static final ThreadLocal<String> SPIKE_CONTEXT = new ThreadLocal<>();
+
+    private static final java.util.concurrent.atomic.AtomicLong SPIKE_SEQ = new java.util.concurrent.atomic.AtomicLong();
+
+    /** SPIKE (round 2): {@code seq \t name \t features}. */
+    static String spikeContext(SqlTextAtTheDoor.Judged r, @com.legend.base.Nullable String replaySql,
+            @com.legend.base.Nullable String goldenPlan, @com.legend.base.Nullable List<SqlReplayReferee.TempTable> temps,
+            Appeal.@com.legend.base.Nullable InListSeed seed, @com.legend.base.Nullable String golden) {
+        return SPIKE_SEQ.incrementAndGet() + "\t" + r.name() + "\t" + features(r, replaySql, goldenPlan, temps, seed,
+                golden);
+    }
+
     static void spikeLine(SqlTextAtTheDoor.Judged r, String outcome, @com.legend.base.Nullable String replaySql,
+            @com.legend.base.Nullable String goldenPlan, @com.legend.base.Nullable List<SqlReplayReferee.TempTable> temps,
+            Appeal.@com.legend.base.Nullable InListSeed seed, @com.legend.base.Nullable String golden) {
+        System.err.println("[referee-spike] outcome2\t" + com.legend.base.Attribution.now() + "\t"
+                + spikeContext(r, replaySql, goldenPlan, temps, seed, golden) + "\t" + outcome);
+    }
+
+    private static String features(SqlTextAtTheDoor.Judged r, @com.legend.base.Nullable String replaySql,
             @com.legend.base.Nullable String goldenPlan, @com.legend.base.Nullable List<SqlReplayReferee.TempTable> temps,
             Appeal.@com.legend.base.Nullable InListSeed seed, @com.legend.base.Nullable String golden) {
         java.util.List<String> f = new java.util.ArrayList<>();
@@ -90,8 +116,7 @@ final class SqlTextRuns {
         if (replaySql != null) { f.add("plan-single-sql"); }
         if (golden != null && golden.contains("${")) { f.add("golden-has-holes"); }
         if (r.mappingFqn() != null) { f.add("under-mapping"); }
-        System.err.println("[referee-spike] outcome\t" + com.legend.base.Attribution.now() + "\t" + r.name() + "\t"
-                + outcome + "\t" + String.join(",", f));
+        return String.join(",", f);
     }
 
     /** A decline reported to the run's listener. */
