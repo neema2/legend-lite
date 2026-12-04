@@ -74,6 +74,24 @@ public record TypedFrom(TypedSpec source, ExecutionContext context,
         return context.jsonSources();
     }
 
+    /** A JSON source URL's template parameter, {@code ${name}}: the let named {@code name} in scope where the query
+     *  runs (legend-engine binds a URL's parameters from the query's lets). One pattern for its two readers: the scan
+     *  of what a statement reads ({@code FreeVars.ofBodyReadingTrees}) and the substitution
+     *  ({@code resolver.JsonSourceFrame}; spike F2, 2026-12-04). */
+    public static final java.util.regex.Pattern URL_PARAMETER = java.util.regex.Pattern.compile("\\$\\{(\\w+)\\}");
+
+    /** The let names this from()'s JSON source URLs read, in order ({@link #URL_PARAMETER}). */
+    public java.util.Set<String> urlParameters() {
+        java.util.Set<String> out = new java.util.LinkedHashSet<>();
+        for (String url : jsonSources().values()) {
+            java.util.regex.Matcher m = URL_PARAMETER.matcher(url);
+            while (m.find()) {
+                out.add(m.group(1));
+            }
+        }
+        return out;
+    }
+
     public List<String> sqlSetups() {
         return context.sqlSetups();
     }

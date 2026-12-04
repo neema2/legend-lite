@@ -534,6 +534,13 @@ public final class BodyDriver {
                 return com.legend.planner.PlanAllocations.activitySql(ec, f.chain(), letPrefix, specs, env.plan());
             }
 
+            /** No: the judges read a planned frame by reference where it is read (its CTE on the body's batch,
+             *  above), so one inlining suffices (spike F2, 2026-12-04). */
+            @Override
+            public boolean inlineAgain(java.util.List<TypedSpec> body) {
+                return false;
+            }
+
         };
     }
 
@@ -753,7 +760,7 @@ public final class BodyDriver {
         // a side the judge evaluates outside the body's statement: SIDE, where no arm has marked the texts it reads
         String priorOrigin = EngineTextGates.marking(env, "SIDE", true);
         try {
-            b = planStaged(com.legend.planner.BodyPlanner.resolvedSide(side, specs, env.plan()), value, env, null, identity, true);
+            b = planStaged(com.legend.planner.BodyPlanner.resolvedSide(side, specs), value, env, null, identity, true);
         } finally {
             EngineTextGates.restoreMarking(env, priorOrigin);
         }
@@ -792,7 +799,7 @@ public final class BodyDriver {
             @com.legend.base.Nullable CanonRider rider,
             AssertVerdicts.@com.legend.base.Nullable SpliceHook hook) {
         return planStaged(com.legend.planner.BodyPlanner.resolvedSide(com.legend.planner.BodyPlanner.side(value, letPrefix,
-                specs, env.plan(), hook), specs, env.plan()), value, env, rider, false, false);
+                specs, env.plan(), hook), specs), value, env, rider, false, false);
     }
 
     /** {@link #planBare} over a side already inlined, staged and resolved ({@code body}); {@code identityLane} the

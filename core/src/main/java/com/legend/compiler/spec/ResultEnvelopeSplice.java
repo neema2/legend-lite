@@ -135,15 +135,14 @@ public final class ResultEnvelopeSplice {
          * frame's query). */
         @com.legend.base.Nullable String relationalActivitySql(TypedNativeCall ec);
 
-        /** Whether the statement these frames served, as first inlined ({@code body}), is inlined once more with them:
-         *  a program's frames read a frame its first inlining pasted more than once as its CTE the second time (B10's
-         *  per-statement rule, {@code planner.ProgramFrames}); frames that read a planned frame by reference where it
-         *  is read (the judges') never ask. Asked once, by the planner's one preparation of a statement, an assert's
-         *  side or a helper's root (spike F, 2026-12-04: until then the program's road alone asked it, through a
-         *  second recorder). */
-        default boolean inlineAgain(List<TypedSpec> body) {
-            return false;
-        }
+        /** Whether the statement these frames served, as just inlined ({@code body}), is inlined once more with
+         *  them: a program's frames read a frame its first inlining pasted more than once as its CTE the second time
+         *  (B10's per-statement rule, {@code planner.ProgramFrames}), and answer no after the second; frames that read
+         *  a planned frame by reference where it is read (the judges') answer no. Asked after each inlining by the
+         *  planner's one preparation of a statement, an assert's side or a helper's root, before the step after
+         *  inlining (spike F, 2026-12-04: until then the program's road alone asked it, through a second recorder; F2,
+         *  the same day: answered by every implementation, a decorator forwarding it, never a default). */
+        boolean inlineAgain(List<TypedSpec> body);
     }
 
     /**
@@ -189,6 +188,11 @@ public final class ResultEnvelopeSplice {
                 return boundVars.contains(frameName) ? null
                         : frames.relationalActivitySql(frameName,
                                 activityNumber);
+            }
+
+            @Override
+            public boolean inlineAgain(List<TypedSpec> body) {
+                return frames.inlineAgain(body);
             }
 
         };
@@ -636,6 +640,11 @@ public final class ResultEnvelopeSplice {
             @Override
             public @com.legend.base.Nullable String relationalActivitySql(TypedNativeCall ec) {
                 return frames.relationalActivitySql(ec);
+            }
+
+            @Override
+            public boolean inlineAgain(List<TypedSpec> body) {
+                return frames.inlineAgain(body);
             }
         };
     }

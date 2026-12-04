@@ -46,15 +46,15 @@ final class JsonSourceFrame {
     }
 
     /** {@code ${var}} URL-template substitution from the let env (the
-     * engine binds url parameters from in-scope query lets); a var whose
-     * let is not a string LITERAL stays verbatim — its row is textual and
-     * downstream filters treat it as data (loud divergence, never crash). */
+     * engine binds url parameters from in-scope query lets). A name no let
+     * in scope binds, or one bound to no String literal, is refused by name
+     * (invariant 4; spike F2, 2026-12-04: until then it stayed verbatim in
+     * the URL, its row textual, silently). */
     static Map<String, String> substituteUrlParams(Map<String, String> urls,
             Map<String, TypedSpec> letBindings) {
         Map<String, String> out = new LinkedHashMap<>();
         for (var e : urls.entrySet()) {
-            java.util.regex.Matcher m = java.util.regex.Pattern
-                    .compile("\\$\\{(\\w+)\\}").matcher(e.getValue());
+            java.util.regex.Matcher m = com.legend.compiler.spec.typed.TypedFrom.URL_PARAMETER.matcher(e.getValue());
             // StringBuffer, not StringBuilder: the StringBuilder overloads
             // of Matcher.appendReplacement/appendTail are Java 9 additions
             // that TeaVM's class library does not carry, and the planner
@@ -63,10 +63,17 @@ final class JsonSourceFrame {
             StringBuffer sb = new StringBuffer();
             while (m.find()) {
                 TypedSpec b = letBindings.get(m.group(1));
-                m.appendReplacement(sb,
-                        java.util.regex.Matcher.quoteReplacement(
-                                b instanceof TypedCString cs
-                                        ? cs.value() : m.group(0)));
+                if (b == null) {
+                    throw new com.legend.error.NotImplementedException("a JSON source's URL template reads ${"
+                            + m.group(1) + "}, and no let of that name is in scope where the query runs: an unbound"
+                            + " name is never sent as written");
+                }
+                if (!(b instanceof TypedCString cs)) {
+                    throw new com.legend.error.NotImplementedException("a JSON source's URL template reads ${"
+                            + m.group(1) + "}, bound to a value that is no String literal: its text is not known"
+                            + " where the query is planned");
+                }
+                m.appendReplacement(sb, java.util.regex.Matcher.quoteReplacement(cs.value()));
             }
             m.appendTail(sb);
             out.put(e.getKey(), sb.toString());
