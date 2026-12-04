@@ -146,7 +146,7 @@ class EditionReadsLedgerTest {
     private static final Map<String, Integer> CORE_READS = Map.ofEntries(
             // the doors at the core's front: the compiler's entries and the typed query
             Map.entry("Compiler -> compiler.spec.edition.Edition.LITE", 3),
-            Map.entry("Compiler -> database.PlanStyle.PRODUCT", 2),   // 1 -> 2 (2026-12-03, the one-edition program's L7, census C12d, the user's "Connection - okay": the two-form kind lowering.LoweringForms deleted with its last form; an object reference's connection is the door's connection data, PlanStyle#objectReferenceConnection, L6's kind)
+            Map.entry("Compiler -> database.PlanStyle.PRODUCT", 1),   // 2 -> 1 (2026-12-04, 2A of the one-seam program's build 2, a shrink: lowerResolved reads the product's style once, for its connection data, its Float literal's kind and the statement road's environment its query is prepared and resolved in, BodyPlanner.resolvedQuery); 1 -> 2 (2026-12-03, the one-edition program's L7, census C12d, the user's "Connection - okay": the two-form kind lowering.LoweringForms deleted with its last form; an object reference's connection is the door's connection data, PlanStyle#objectReferenceConnection, L6's kind)
             Map.entry("Compiler -> database.PlanStyle.objectReferenceConnection", 1),   // + (2026-12-03, the one-edition program's L7, census C12d, the user's "Connection - okay": the two-form kind lowering.LoweringForms deleted with its last form; an object reference's connection is the door's connection data, PlanStyle#objectReferenceConnection, L6's kind)
             Map.entry("Compiler -> database.PlanStyle.dialect", 1),
             Map.entry("TypedQuery -> database.PlanStyle.PRODUCT", 3),

@@ -379,13 +379,13 @@ public final class BodyPlanner {
         return new Resolved(resolver.resolve(body, settled.runtimeFqn(), mappingFqn, List.of()), resolver.routedSets());
     }
 
-    /** {@link #resolvedQuery} on the product's environment for {@code runtimeFqn}: the root {@code Compiler}'s
-     *  {@code lowerResolved}, an already resolved query's statements typed on their own (a nested query's SQL read for
-     *  its lineage). */
+    /** {@link #resolvedQuery} on a statement road's environment for {@code runtimeFqn} in {@code style} (the product's,
+     *  from the root {@code Compiler}'s {@code lowerResolved}: an already resolved query's statements typed on their
+     *  own, a nested query's SQL read for its lineage). */
     public static List<TypedSpec> resolvedQuery(List<TypedSpec> statements, SpecCompiler specs, ModelContext ctx,
-            @Nullable String runtimeFqn, @Nullable String mappingFqn) {
+            @Nullable String runtimeFqn, @Nullable String mappingFqn, com.legend.database.PlanStyle style) {
         return resolvedQuery(statements, mappingFqn, specs, ProductStatements.env(ctx, runtimeFqn, Set.of(),
-                new LinkedHashMap<>(), com.legend.database.PlanStyle.PRODUCT)).body();
+                new LinkedHashMap<>(), style)).body();
     }
 
     /** {@code value}, an assert's side or the statement a helper's assert reduces to, after {@code letPrefix},

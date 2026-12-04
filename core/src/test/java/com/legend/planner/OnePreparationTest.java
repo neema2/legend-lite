@@ -72,7 +72,8 @@ class OnePreparationTest {
         BodyPlanner.inlined(List.of(read), null, false, false, first, Map.of(), q.specs(), env);
         assertEquals(List.of(), first.putToThem, "a frame pasted once is not asked about");
         assertEquals(0, again.reads, "nor inlined again");
-        BodyPlanner.inlined(List.of(read, read), null, false, false, first, Map.of(), q.specs(), env);
+        TypedSpec twice = new com.legend.compiler.spec.typed.TypedCollection(List.of(read, read), relation.info());
+        BodyPlanner.inlined(List.of(twice), null, false, false, first, Map.of(), q.specs(), env);
         assertEquals(List.of(Set.of("r")), first.putToThem, "a frame pasted twice is put to the frames");
         assertEquals(2, again.reads, "and the frames they answer read it in the second inlining");
     }

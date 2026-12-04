@@ -948,9 +948,11 @@ public final class Compiler {
         // a statement's own SQL text (an executeInDb's read) refused by name first, as every product door and the
         // seed's one entry refuse it: this lowers on its own (the follow-up audit's G1, 2026-11-14)
         com.legend.planner.QueryDoor.refuseRawSql(body, specs);
+        // the product's style: its connection data, read once here
+        com.legend.database.PlanStyle product = com.legend.database.PlanStyle.PRODUCT;
         // prepared and resolved as a product statement is (its flags settled, the planner's one preparation, the stamp
         // its shape gives its mapping code): BodyPlanner.resolvedQuery
-        body = com.legend.planner.BodyPlanner.resolvedQuery(body, specs, ctx, runtimeFqn, explicitMappingFqn);
+        body = com.legend.planner.BodyPlanner.resolvedQuery(body, specs, ctx, runtimeFqn, explicitMappingFqn, product);
         CrossStoreGuard.check(body, ctx, runtimeFqn);
         // D91: equal() over keyed instances is the key relation on every lane
         // every object carries its identity and its class (docs/OBJECT_IDENTITY_2026_10_20.md §3.1)
@@ -960,10 +962,10 @@ public final class Compiler {
                 .withInstanceKeys(t -> com.legend.compiler.element.EqualityKeys.resolve(ctx, t))
                 .withObjectIdentity(new com.legend.lowering.ObjectSites()::idOf)
                 // the product's connection data: its object references name none (register S362; census C12d)
-                .withObjectReferenceConnection(com.legend.database.PlanStyle.PRODUCT.objectReferenceConnection())
+                .withObjectReferenceConnection(product.objectReferenceConnection())
                 // a Float literal as the runtime's database computes it in the product (register S20, Phase 5b)
-                .withFloatLiteralKind(() -> runtimeFqn == null ? null : com.legend.database.PlanStyle.PRODUCT
-                        .dialect(executesOn(ctx, runtimeFqn).type()).floatLiteralKind());
+                .withFloatLiteralKind(() -> runtimeFqn == null ? null
+                        : product.dialect(executesOn(ctx, runtimeFqn).type()).floatLiteralKind());
         return lw.lower(body);
     }
 
