@@ -1781,8 +1781,10 @@ class BodyRouterParityTest {
         assertTrue(failed.outcome.contains("diverged"), "the appeal fails with the arm's message: " + failed.outcome);
     }
 
-    /** A JSON source over a class the query maps from (a Pure mapping's source), its connection built in the body. */
+    /** A JSON source over a class the query maps from (a Pure mapping's source), its connection built in the body
+     *  (the model store's class as legend-engine's model declares it). */
     private static final String JSON = """
+            Class meta::external::store::model::ModelStore { }
             Class m::Raw { name: String[1]; }
             Class m::P { name: String[1]; }
             ###Mapping
