@@ -994,6 +994,49 @@ restored; a unit test of the vector rule; the loosened rule tightened; the notes
 the contract's list); the typed node marked pending the user's word; the stale names. Not integrated until that is in
 and re-measured.
 
+### Build B's audit fixes: done, as reported (two further commits, the fixes `e56f2fc` and the record `857c101`, `build-b/REPORT2.md`); NOT merged, held for the priced option below
+
+**The numbers, as its session reported them:** the first guard's hooks 31 and call sites 287 (the base 33 / 297),
+unchanged by the fixes. The corpus on both lanes as the baseline (rosters, the host judge's ledger, the per-test
+statement origins identical) but for the one known answer (`testAdjustDateTranslationInMappingAndQuery`). All five
+guard targets pass; the focused round 42 of 42. PCT not run (the fixes touch lite's door only in the let pass).
+
+**The ways into the step, stated exactly:** one call of the hook; three roads from outside its class
+(`ProductStatements#prepared`, `BodyPlanner#stagedSide`, `BodyPlanner#stagedRoot`); and a let's turn, through the
+class's own `atALetsTurn`, from `PlanMaker` and from `ProductStatements#prepared`. The first guard follows one wrapper
+level: it counts 4 and does not see the let's turn's two callers.
+
+**The fixes.**
+1. *The let pass (the audit's P1).* The discarded prepare is gone: a let binding a plan handle that no later statement
+   reads hands its handles, their arguments bound through the lets, alone to the one point at the let's turn. **A
+   correction to what the working session told the user:** the audit's P1, which the working session "checked", was
+   right in substance and wrong in place. At `8b28d15` the pass sat on the program road only, so lite's READ QUERY
+   door still answered such a query; the session's new query-door test failed until the whole-body road got the pass
+   too. So the moved product answer exists from THIS commit, made by the working session's own instruction to keep
+   the refusal on lite's doors: a query whose let binds a plan handle nothing reads is refused by S427's sentence.
+   Still the user's to hear. One thing not done as asked: an error in an unread let's handle is not held for the next
+   assert at a compatibility door (the planner's road has no held failure); a mapping error there refuses at planning
+   as on the base. The register's S427 is back to the base's text.
+2. *P2:* a handle only inside an `assertError`'s function is refused by name under every judge on lite's door; at the
+   harness planned as the same handle anywhere. *P3:* one place met with other arguments is a refusal by name; the
+   same call answered two ways stays an internal error. *P4* fixed (the edge binds a handle's arguments through the
+   lets), but its test does NOT bite (another error comes first with or without the binding; its session checked).
+   *P5,* stated: an effect whose DDL collection the preparation leaves as no written collection is refused where the
+   base wrote the texts from the statement as written; none in the corpus.
+3. A unit test of the vector rule that fails with the two conditions removed; the raw-SQL rule tightened as far as
+   the bytecode reader allows (the rethrow itself cannot be checked); the notes made exact (the walk RETYPED; three
+   roads named); stale names fixed.
+
+**Pending the user's word, each marked:** the Java-eval ledger's `edge/EnginePlans` 770 -> 811; the literal-join
+census's one new site; the core contract's count 9, 1,366 -> 1,367 (count 5's doors back to 240); the new sealed
+variant `TypedPlanHandleRows`. The contract's lists not read.
+
+**Held, 2026-12-04.** Build B is not merged onto the working branch and its rows and its moved answer are not yet put
+to the user: the step census (below) shows the texts this machinery answers win nothing where they alone decide, and
+spike E3 is pricing a corpus door that answers no plan or SQL text at all. If the user takes that trade most of build
+B goes; if not, build B is merged as it stands after a second audit of its fix commit. Nothing is lost by the wait
+but merge conflicts with build C's guard rows, which are the same either way.
+
 ## What the step after inlining is needed for: counted (the baseline session, measure only; `spike-baseline/step-after-inlining-census.md`, branch head `03b898a`; on build B's head `8b28d15`)
 
 Asked 2026-12-04, after the user's ruling that the rows always decide an SQL-text assert: before anyone proposes
