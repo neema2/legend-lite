@@ -129,7 +129,10 @@ public final class FreeVars {
     /** {@link #ofBody}, a graph tree's qualifier arguments read too ({@link TypedGraphTree#args}: no child of the
      *  {@link TypedGraphFetch} or the {@link TypedSerialize} that holds the tree, so the plain walk -- the inliner's
      *  and the substitution's -- does not enter them), under the same binders. The product's binding of a consumed let
-     *  reads it (M10c item 12: an executeLegendQuery lambda's parameter read in {@code customer($processingDate)}). */
+     *  reads it (M10c item 12: an executeLegendQuery lambda's parameter read in {@code customer($processingDate)}).
+     *  And a JSON source URL's template parameters ({@link TypedFrom#urlParameters}): a let read BY NAME from a string,
+     *  which the resolver substitutes (the one-seam program's build 2, 2026-12-04: until then no scan saw the read, and
+     *  a statement left the name unbound, written verbatim into its URL). */
     public static Set<String> ofBodyReadingTrees(List<? extends TypedSpec> statements) {
         Set<String> out = new LinkedHashSet<>();
         TREES.sequence(statements, Set.of(), out);
@@ -246,6 +249,11 @@ public final class FreeVars {
                                 : n instanceof TypedSerialize sz ? sz.tree() : List.of();
                         for (TypedGraphTree t : tree) {
                             walkTree(t, bound, out);
+                        }
+                        if (n instanceof TypedFrom f) {
+                            // a URL template's name reads the query's own top-level let of that name, whatever
+                            // lambda it stands in (TypedFrom.urlParameters' one scope rule)
+                            out.addAll(f.urlParameters());
                         }
                     }
                     for (TypedSpec c : n.children()) {

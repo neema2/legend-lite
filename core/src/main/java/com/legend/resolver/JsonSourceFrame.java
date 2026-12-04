@@ -48,13 +48,15 @@ final class JsonSourceFrame {
     /** {@code ${var}} URL-template substitution from the let env (the
      * engine binds url parameters from in-scope query lets); a var whose
      * let is not a string LITERAL stays verbatim — its row is textual and
-     * downstream filters treat it as data (loud divergence, never crash). */
+     * downstream filters treat it as data (loud divergence, never crash).
+     * The template is {@link com.legend.compiler.spec.typed.TypedFrom#URL_PARAMETER}, the one pattern and scope the scan
+     * of what a statement reads uses too, so a let a URL reads is the resolver's (the one-seam program's build 2,
+     * 2026-12-04: until then the scan did not read a URL's names, and a let only a URL read was not bound here). */
     static Map<String, String> substituteUrlParams(Map<String, String> urls,
             Map<String, TypedSpec> letBindings) {
         Map<String, String> out = new LinkedHashMap<>();
         for (var e : urls.entrySet()) {
-            java.util.regex.Matcher m = java.util.regex.Pattern
-                    .compile("\\$\\{(\\w+)\\}").matcher(e.getValue());
+            java.util.regex.Matcher m = com.legend.compiler.spec.typed.TypedFrom.URL_PARAMETER.matcher(e.getValue());
             // StringBuffer, not StringBuilder: the StringBuilder overloads
             // of Matcher.appendReplacement/appendTail are Java 9 additions
             // that TeaVM's class library does not carry, and the planner
