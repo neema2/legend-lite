@@ -58,8 +58,8 @@ class PlanStyleSurfaceTest {
 
     /** PlanStyle's declared methods. Build 4 of the one-edition program, 2026-12-04: the style a record of connection
      *  data. Gone (a down move): {@code twoForm} (the door's edition, the type-checker's alone since). Kept:
-     *  {@code dialect}, {@code objectReferenceConnection} (a record component's accessor now). GROWN, pending the user's
-     *  word: {@code settings()} and {@code writers()} (the record's other two components: H2's session settings, which a
+     *  {@code dialect}, {@code objectReferenceConnection} (a record component's accessor now). GROWN, RULED by the user 2026-12-04, "Okay", AS TEMPORARY (one of {@code PlanStyle}'s twelve guard rows the user accepted as temporary, B3): the record goes whole in piece 3:
+     *  {@code settings()} and {@code writers()} (the record's other two components: H2's session settings, which a
      *  door's style handed its dialect inside {@code dialect} until then, and the one hook), {@code withWriters} (the
      *  harness's DuckDB and Postgres; until then the harness wrapped a style, {@code HarnessText.Style}), and the
      *  record's {@code equals}, {@code hashCode} and {@code toString}. */
@@ -185,7 +185,7 @@ class PlanStyleSurfaceTest {
 
     /** PlanStyle's whole surface as the open-class walk reads it (the review of 7c37c88d7d, 2026-11-17). Re-measured with
      *  build 4 of the one-edition program, 2026-12-04, the style a record: gone (a down move), the product's anonymous
-     *  style {@code $1} and its members, and {@code twoForm}; GROWN, pending the user's word, the record's three
+     *  style {@code $1} and its members, and {@code twoForm}; GROWN, RULED by the user 2026-12-04, "Okay", AS TEMPORARY (one of {@code PlanStyle}'s twelve guard rows the user accepted as temporary, B3): the record goes whole in piece 3, the record's three
      *  components and their accessors, its constructor, {@code withWriters}, {@code equals}, {@code hashCode},
      *  {@code toString}, the nested hook {@code Writers} and its one method, and the product's writers {@code PRODUCTS}
      *  (each named in {@link #STYLE_METHODS}' note). */
