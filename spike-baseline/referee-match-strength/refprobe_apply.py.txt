@@ -1,0 +1,19 @@
+# TEMPORARY referee probe: applied in the build tree for one measurement, reverted with git checkout; never committed
+import sys
+R='spec/src/test/java/com/legend/harness/RefereeVerify.java'
+P='spec/src/test/java/com/legend/harness/ReplayReferee.java'
+def sub(path, old, new):
+    s=open(path).read(); assert s.count(old)==1, (path, old[:60], s.count(old)); open(path,'w').write(s.replace(old,new))
+sub(R,"    public static void verdict(String kind) {","    public static final int[] PROBE = {-1, -1, -1, 0};\n\n    public static void verdict(String kind) {")
+sub(R,"            if (populationObjs != null) {\n                // the PAGE-MEMBERSHIP verdict on an instance frame",
+      "            PROBE[0] = theirs.size(); PROBE[1] = mine.size();\n            if (populationObjs != null) {\n                // the PAGE-MEMBERSHIP verdict on an instance frame")
+sub(R,"                if (facts.population() != null) {\n                    List<Cells> population = new ArrayList<>();\n                    for (Row r",
+      "                PROBE[0] = theirs.size(); PROBE[1] = mine.size();\n                if (facts.population() != null) {\n                    List<Cells> population = new ArrayList<>();\n                    for (Row r")
+sub(R,"            List<Cells> mine, List<Cells> population) {","            List<Cells> mine, List<Cells> population) {\n        PROBE[2] = population.size(); PROBE[3] = 1;")
+def pr(kind): return ('        System.out.println("[refprobe]\\t" + System.getProperty("legend.test.current", "?") + "\\t%s\\t" + v.outcome() + "\\t" + RefereeVerify.PROBE[0] + "\\t" + RefereeVerify.PROBE[1] + "\\t" + RefereeVerify.PROBE[2] + "\\t" + RefereeVerify.PROBE[3] + "\\t" + String.valueOf(v.detail()).replace(\'\\n\', \' \').replace(\'\\t\', \' \'));\n' % kind)
+reset='        RefereeVerify.PROBE[0] = -1; RefereeVerify.PROBE[1] = -1; RefereeVerify.PROBE[2] = -1; RefereeVerify.PROBE[3] = 0;\n'
+a="        com.legend.compat.SqlReplayReferee.RowVerdict v = verify1(session, goldenSql, ours, mappingFqn, rootClassFqn, facts, enums, temps);\n"
+sub(P,a,reset+a+pr("verify8"))
+b="        com.legend.compat.SqlReplayReferee.RowVerdict v = verifyPlan0(session, goldenPlan, bindings, ours, mappingFqn, rootClassFqn, facts, enums);\n"
+sub(P,b,reset+b+pr("verifyPlan"))
+print("applied")

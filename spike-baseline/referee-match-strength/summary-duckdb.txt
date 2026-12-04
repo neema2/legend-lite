@@ -1,0 +1,7 @@
+## duckdb
+verdicts: verify8 DECLINED=28, verify8 DIVERGED=13, verify8 MATCH=1594, verifyPlan MATCH=4
+MATCH by verdict, by row count (max of golden, ours): 0: 120, 1: 335, 2-5: 777, >5: 366
+MATCH by distinct test (1475 tests with a MATCH), by its LARGEST matched row count: 0: 110, 1: 311, 2-5: 707, >5: 347
+MATCH with golden rows != our rows (page-membership or a collapsed golden): 1
+tests whose EVERY referee verdict is a MATCH on 0 golden and 0 our rows: 110 (list: referee-zero-row-tests-duckdb.txt)
+page-membership verdicts: 45 (Counter({'MATCH': 45})); empty page (golden 0 and ours 0): 8; empty golden page: 8; empty population: 1

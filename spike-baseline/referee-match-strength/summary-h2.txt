@@ -1,0 +1,7 @@
+## h2
+verdicts: verify8 DECLINED=28, verify8 DIVERGED=11, verify8 MATCH=1556, verifyPlan MATCH=4
+MATCH by verdict, by row count (max of golden, ours): 0: 120, 1: 335, 2-5: 746, >5: 359
+MATCH by distinct test (1441 tests with a MATCH), by its LARGEST matched row count: 0: 110, 1: 312, 2-5: 680, >5: 339
+MATCH with golden rows != our rows (page-membership or a collapsed golden): 1
+tests whose EVERY referee verdict is a MATCH on 0 golden and 0 our rows: 110 (list: referee-zero-row-tests-h2.txt)
+page-membership verdicts: 45 (Counter({'MATCH': 45})); empty page (golden 0 and ours 0): 8; empty golden page: 8; empty population: 1
