@@ -166,6 +166,11 @@ COMPAT_GUARD_SRCS = [
     "src/test/java/com/legend/compat/PlantedSeamHookImpl.java",
     "src/test/java/com/legend/testexec/PlantedSeamCaller.java",
     "src/test/java/com/legend/testexec/PlantedSeamWrapperCaller.java",
+    # the one-seam scoreboard, the guard (the one-edition program's build 5, 2026-12-04): the calls into a hook from
+    # outside its place, the ways into each point place, the flags, the function doors, the flag doors and the edge-only
+    # types checked outside the edge, from the compiled classes, pinned exactly; its bytecode reader, and its bites' plants
+    "src/test/java/com/legend/OneSeamScoreboardTest.java",
+    "src/test/java/com/legend/TypeCheckSites.java",
 ]
 
 # The core's ArchitectureTest rules that hold of every class whatever its module: run again here, over every module's
