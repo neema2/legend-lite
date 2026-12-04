@@ -293,18 +293,38 @@ public sealed interface HostJudgment permits HostJudgment.AllRows, HostJudgment.
      *  ({@code sideOrigin}: an exec origin's name, or null); whether its answer is counted on the census's routed line
      *  ({@code counted}). The product runs none: its run refuses it by name ({@code NoEdgeRun}). */
     record EdgeJudged(Extension judgment, int appeal, @Nullable String sideOrigin, boolean counted,
-            java.util.List<TestPlan.Side> demand) implements HostJudgment {
+            java.util.List<TestPlan.Side> demand, java.util.List<DemandRead> reads,
+            com.legend.executionplan.ExecutionPlan.@Nullable Target on) implements HostJudgment {
         // SPIKE D (2026-12-03, throwaway): {@code demand}, the sides the edge's judgment may read AT ITS STEP, on
         // demand, through the run's own reader (as a verdict's caller's message is read): declared by the verdict's
         // step (TestPlan.statements), never read by the runner on its own
+        // SPIKE E (2026-12-04, throwaway): {@code reads}, for an assert a door handed its edge (TypedJudgedAtEdge),
+        // each of the node's demand sides as the planner planned it -- its index in {@code demand} and its shape, or
+        // the failure its planning raised; {@code on}, the target the demand reads. The planner's facts about sides it
+        // plans for any assert, handed over; the edge's record is {@code judgment}, made at the door
         public EdgeJudged {
             demand = java.util.List.copyOf(demand);
+            reads = java.util.List.copyOf(reads);
+        }
+
+        /** An edge-judged comparison planned by the edge's own arm: no node's reads. */
+        public EdgeJudged(Extension judgment, int appeal, @Nullable String sideOrigin, boolean counted,
+                java.util.List<TestPlan.Side> demand) {
+            this(judgment, appeal, sideOrigin, counted, demand, java.util.List.of(), null);
         }
 
         /** An edge-judged comparison that reads no side on demand. */
         public EdgeJudged(Extension judgment, int appeal, @Nullable String sideOrigin, boolean counted) {
             this(judgment, appeal, sideOrigin, counted, java.util.List.of());
         }
+    }
+
+    /** SPIKE E: one demand side of a door's edge-judged assert as the planner planned it: its index among the judgment's
+     *  {@code demand} and its shape; or the failure its planning raised, on the closed list ({@code failure}) or off it
+     *  (its class's simple name and its message); or none (the side was not planned: the compared sides were one
+     *  constant). */
+    record DemandRead(@Nullable Integer demand, com.legend.testexecutionplan.@Nullable SideShape shape,
+            @Nullable Failure failure, @Nullable String unlistedClass, @Nullable String unlistedMessage) {
     }
 
     /** A planned assert failure's record is an assert's code: refused by name as the plan is made or read, never first

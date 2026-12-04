@@ -71,7 +71,17 @@ final class Appeals implements com.legend.testexec.EdgeHearing {
     @Override
     public TypedSide judged(com.legend.testexecutionplan.HostJudgment.EdgeJudged j, List<TypedSide> sides,
             java.util.function.IntFunction<com.legend.testexec.Rows> demanded) {
+        if (j.judgment() instanceof SqlTextAtTheDoor.Judged d) {
+            // SPIKE E: an assert the door recognised, its record the door's, its demand's facts the planner's
+            return SqlTextAtTheDoor.judged(d, j, sides, this, demanded);
+        }
         return SqlTextRuns.judge((EngineTextJudgment) j.judgment(), j.appeal(), sides, this, j.demand(), demanded);
+    }
+
+    /** SPIKE E: an appeal the door's record and the planner's facts made, decided now, at its verdict. */
+    TypedSide decidedAtTheDoor(Appeal a, String golden, String ours, List<TestPlan.Side> demand,
+            java.util.function.IntFunction<com.legend.testexec.Rows> demanded) {
+        return SqlTextRuns.decideAppeal(a, golden, ours, false, referee, listener, demand, demanded);
     }
 
     /** The appeal numbered {@code number} heard over the failed text of {@code name}, decided now, at its verdict: its

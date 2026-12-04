@@ -36,7 +36,9 @@ public enum Harness {
      *  setup SQL H2's, its asserts on legend-engine's SQL text judged by the harness's arm; legend-engine's door by
      *  default, legend-pure's a measurement (no pins of its own yet). */
     CORPUS(HarnessDoor.ENGINE, EnumSet.of(HarnessDoor.ENGINE, HarnessDoor.PURE), (door, query, runtime) -> query,
-            HarnessDoor::harnessStyle, EdgeEngineTestText.INSTANCE, UpstreamPrints::marked);
+            HarnessDoor::harnessStyle, EdgeEngineTestText.INSTANCE,
+            // SPIKE E: after the print rule's marks, the SQL-text asserts the door recognises
+            query -> SqlTextAtTheDoor.marked(UpstreamPrints.marked(query)));
 
     /** How a harness's program is sent at a door: as written, or whole as upstream's harness sent it. */
     public interface Sending {

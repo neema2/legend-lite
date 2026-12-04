@@ -903,14 +903,14 @@ final class SqlTextVerdicts {
                 pop == null ? List.of() : pop.temps());
     }
 
-    private record PopulationShape(@com.legend.base.Nullable TypedSpec rowsRead,
+    record PopulationShape(@com.legend.base.Nullable TypedSpec rowsRead,
             List<Appeal.TempTable> temps) {
     }
 
     /** The statement index of an exec-sql read: {@code sql($res, n)} /
      * {@code sqlRemoveFormatting($res, n)} → n; the one-argument forms
      * → 0. */
-    private static int readIndex(com.legend.compiler.spec.typed.TypedUserCall read) {
+    static int readIndex(com.legend.compiler.spec.typed.TypedUserCall read) {
         return read.args().size() == 2
                 && read.args().get(1) instanceof
                         com.legend.compiler.spec.typed.TypedCInteger ki
@@ -945,7 +945,7 @@ final class SqlTextVerdicts {
      * engine's plan — a class instance, instances, or a relation, each
      * executed as its own SQL in declaration order; value-only lets
      * (dates, strings from helpers) are not statements. */
-    private static List<com.legend.compiler.spec.typed.TypedLet> statementLets(
+    static List<com.legend.compiler.spec.typed.TypedLet> statementLets(
             @com.legend.base.Nullable TypedSpec query) {
         List<com.legend.compiler.spec.typed.TypedLet> out = new java.util.ArrayList<>();
         if (!(query instanceof TypedLambda lam) || lam.body().size() < 2) {
@@ -963,7 +963,7 @@ final class SqlTextVerdicts {
         return out;
     }
 
-    private static final java.util.regex.Pattern NAMED_IN_TEMP =
+    static final java.util.regex.Pattern NAMED_IN_TEMP =
             java.util.regex.Pattern.compile("tempTableForIn_([A-Za-z_][A-Za-z0-9_]*)");
 
     /** The population shapes of a golden against the frame's query
@@ -971,7 +971,7 @@ final class SqlTextVerdicts {
      * (rows leg = the let's expression, wrapped like the frame), or a
      * golden reading {@code tempTableForIn_<let>} (a "population" temp
      * spec the referee fills from the remembered population golden). */
-    private static @com.legend.base.Nullable PopulationShape populationShape(
+    static @com.legend.base.Nullable PopulationShape populationShape(
             String golden, @com.legend.base.Nullable TypedSpec query) {
         if (!(query instanceof TypedLambda lam) || lam.body().size() < 2) {
             return null;
@@ -1003,7 +1003,7 @@ final class SqlTextVerdicts {
      * over a Result-typed receiver, first-statement form only
      * (1 argument, or 2 with a literal 0). LET-AWARE like
      * {@link #findProducer}. */
-    private static @com.legend.base.Nullable
+    static @com.legend.base.Nullable
             com.legend.compiler.spec.typed.TypedUserCall findSqlRead(
             TypedSpec t, List<TypedSpec> letPrefix) {
         java.util.ArrayDeque<TypedSpec> work = new java.util.ArrayDeque<>();
@@ -1271,7 +1271,7 @@ final class SqlTextVerdicts {
     record InListSeed(String kind, List<String> values) {
     }
 
-    private static @com.legend.base.Nullable InListSeed inListSeed(TypedSpec query, List<TypedSpec> letPrefix,
+    static @com.legend.base.Nullable InListSeed inListSeed(TypedSpec query, List<TypedSpec> letPrefix,
             @com.legend.base.Nullable String zone) {
         List<com.legend.compiler.spec.typed.TypedCollection> lists =
                 new java.util.ArrayList<>();
@@ -1512,7 +1512,7 @@ final class SqlTextVerdicts {
      * keeps lets as lets, so {@code let sql = toSQLString(...);
      * assertEquals(golden, $sql)} carries the producer BEHIND the
      * variable. Null when absent. */
-    private static com.legend.compiler.spec.NativeDispatch.@com.legend.base.Nullable RoutineCall findProducer(
+    static com.legend.compiler.spec.NativeDispatch.@com.legend.base.Nullable RoutineCall findProducer(
             TypedSpec t, List<TypedSpec> letPrefix) {
         java.util.ArrayDeque<TypedSpec> work = new java.util.ArrayDeque<>();
         work.add(t);
@@ -1620,7 +1620,7 @@ final class SqlTextVerdicts {
                 com.legend.compiler.spec.typed.ExecutionContext.NONE);
     }
 
-    private static @com.legend.base.Nullable String rootClassFqn(
+    static @com.legend.base.Nullable String rootClassFqn(
             TypedLambda lam) {
         return lam.body().get(lam.body().size() - 1).info().type()
                 instanceof com.legend.compiler.element.type.Type

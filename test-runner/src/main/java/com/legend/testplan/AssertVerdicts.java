@@ -306,6 +306,10 @@ public final class AssertVerdicts {
     /** The name an assert is reported under: its callee's full name as the program wrote it, a door's comparison
      *  by its family's ({@code assertError}'s too, off the verdict routes by {@link #calleeFqn}), else its shape. */
     static String listenerName(TypedSpec bare) {
+        if (bare instanceof com.legend.compiler.spec.typed.TypedJudgedAtEdge judged) {
+            // SPIKE E: an assert a door handed its edge, reported under the name the door read off the assert
+            return judged.name();
+        }
         String fqn = com.legend.compiler.spec.typed.Calls.calleeOf(bare);
         return fqn != null ? com.legend.builtin.Comparisons.name(fqn)
                 : bare instanceof com.legend.compiler.spec.typed.TypedMap
@@ -733,6 +737,10 @@ public final class AssertVerdicts {
             java.util.function.@com.legend.base.Nullable BiFunction<TypedSpec,
                     java.util.Set<String>, TypedSpec> rawHook) {
         SpliceHook hook = rawHook == null ? null : rawHook::apply;
+        if (bare instanceof com.legend.compiler.spec.typed.TypedJudgedAtEdge judged) {
+            // SPIKE E: an assert a compatibility door handed its edge, planned generically (planJudgedAtEdge)
+            return planJudgedAtEdge(judged, letPrefix, specs, env, hook);
+        }
         // (a lineage tree print against its golden: the compatibility door's rewrite since step 9's S10, 2026-11-30)
         if (quantifiedForm(bare) != null) {
             // a quantified assert (M10c item 5): the vector forms one host check over all rows; the unroll form the
@@ -827,6 +835,82 @@ public final class AssertVerdicts {
                 && fn != NativeFn.Verdict.ASSERT_FALSE && fn != NativeFn.Verdict.ASSERT_NOT_EMPTY;
         HostSides.Check planned = split == null ? check : HostJudge.messaged(check, split.message(), hook);
         return new HostAssert(listenerName(bare), name, wantEqual, planned);
+    }
+
+    /**
+     * SPIKE E (throwaway): AN ASSERT A COMPATIBILITY DOOR HANDED ITS EDGE ({@code TypedJudgedAtEdge}), planned as any
+     * assert's sides are, knowing nothing of what the edge judges. Each compared side is planned as a side: a constant
+     * is the step's constant, a String to one the plan reads is read at the step, any other side is not planned. Where
+     * the compared sides are not one constant, each demand side is planned under the environment the body's appeals
+     * read (its own lets), its plan and shape, or its planning's failure, handed over with the target it reads. The
+     * door's record rides in the judgment, numbered by nothing.
+     */
+    static @com.legend.base.Nullable HostAssert planJudgedAtEdge(com.legend.compiler.spec.typed.TypedJudgedAtEdge j,
+            List<TypedSpec> letPrefix, SpecCompiler specs, BodyDriver.ExecEnv env,
+            @com.legend.base.Nullable SpliceHook hook) {
+        List<HostSides.Ask> asks = new java.util.ArrayList<>(j.compared().size());
+        List<String> constants = new java.util.ArrayList<>(j.compared().size());
+        try {
+            for (TypedSpec side : j.compared()) {
+                JudgePlans.PlannedSide p = JudgePlans.plannedSide(side, letPrefix, specs, env, false,
+                        HostSides.Fold.EDGE_TEXT, hook);
+                if (p.kind() == JudgePlans.Kind.CONSTANT) {
+                    TypedSide answered = JudgePlans.decodeConstant((com.legend.testexecutionplan.TestPlan.Side.Constant)
+                            p.side(), java.util.Objects.requireNonNull(p.answered(), "a constant side's value"),
+                            JudgePlans.constantRows(p));
+                    if (answered instanceof TypedSide.Scalar sc && sc.value() instanceof String text) {
+                        constants.add(text);
+                        asks.add(new HostSides.Ask(new com.legend.compiler.spec.typed.TypedCString(text,
+                                com.legend.compiler.element.type.ExprType.one(
+                                        com.legend.compiler.element.type.Type.Primitive.STRING)),
+                                false, HostSides.Fold.EDGE_TEXT, null));
+                        continue;
+                    }
+                } else if (p.kind() == JudgePlans.Kind.VALUES
+                        && side.info().type() == com.legend.compiler.element.type.Type.Primitive.STRING
+                        && side.info().multiplicity() instanceof com.legend.compiler.element.type.Multiplicity.Bounded b
+                        && b.isToOne()) {
+                    asks.add(new HostSides.Ask(side, false, HostSides.Fold.EDGE_TEXT, hook));
+                    continue;
+                }
+                unplanned(j, specs, "an edge-judged side neither a constant nor a text the step reads: " + p.kind());
+                return null;
+            }
+        } catch (RuntimeException e) {
+            // a compared side's planning raised: raised at the assert's turn, as any arm's classification raise
+            return HostAssert.raising(j.name(), j.family(), com.legend.testexecutionplan.Failures.planned(e,
+                    "AssertVerdicts.planJudgedAtEdge: a compared side"));
+        }
+        boolean oneConstant = constants.size() == j.compared().size() && new java.util.HashSet<>(constants).size() == 1;
+        List<com.legend.testexecutionplan.TestPlan.Side> demand = new java.util.ArrayList<>();
+        List<HostJudgment.DemandRead> reads = new java.util.ArrayList<>();
+        com.legend.executionplan.ExecutionPlan.@com.legend.base.Nullable Target on = null;
+        if (!oneConstant && !j.demand().isEmpty()) {
+            BodyDriver.ExecEnv at = env.appealOn() != null ? env.appealOn() : env;
+            on = at.target();
+            BodyDriver.ExecEnv own = at.withPlan(at.plan().withOwnQueryLets()).withCollector(null);
+            for (TypedSpec d : j.demand()) {
+                try {
+                    JudgePlans.PlannedSide p = JudgePlans.plannedSide(d, letPrefix, specs, own, false,
+                            HostSides.Fold.EDGE_TEXT, hook);
+                    demand.add(p.side());
+                    reads.add(new HostJudgment.DemandRead(demand.size() - 1, JudgePlans.shapeOf(p), null, null, null));
+                } catch (RuntimeException e) {
+                    if (e.getClass().getName().startsWith("java.")) {
+                        throw e;
+                    }
+                    reads.add(com.legend.testexecutionplan.Failure.Kind.named(e.getClass().getName()) == null
+                            ? new HostJudgment.DemandRead(null, null, null, e.getClass().getSimpleName(), e.getMessage())
+                            : new HostJudgment.DemandRead(null, null, com.legend.testexecutionplan.Failures.of(e,
+                                    "AssertVerdicts.planJudgedAtEdge: a demand side"), null, null));
+                }
+            }
+        }
+        String origin = !demand.isEmpty() || constants.size() < j.compared().size() ? "REFEREE_OURS" : null;
+        HostJudgment.EdgeJudged judged = new HostJudgment.EdgeJudged(
+                (com.legend.testexecutionplan.Extension) j.judgment(), com.legend.testexecutionplan.RootLoop.NO_APPEAL,
+                origin, j.family() != null, demand, reads, on);
+        return new HostAssert(j.name(), j.family(), true, new HostSides.Check(asks, judged));
     }
 
     /** Whether {@code is(left, right)} compares two PRIMITIVE values (both statically of a primitive type):
