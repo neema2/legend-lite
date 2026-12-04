@@ -409,11 +409,16 @@ rule), so the guard file writes the name in two parts (`GRAMMAR_LEVEL`), as that
 ## What was run
 
 - The guard alone, on each commit of the branch: `bazel test //compatibility/test-runner:guardrails
-  --test_filter=OneSeamScoreboardTest` -- 15 of 15 on `31274cb` (the report, the finish table, the seven pinned measures,
+  --test_filter=OneSeamScoreboardTest` -- 15 of 15 on `9f01f99` (the report, the finish table, the seven pinned measures,
   the six bites).
 - The guard copied into a scratch worktree (nothing committed there, the worktree and its output base deleted after),
   for its report and its finish table: the base `8e9252d`, build 4 merged `d44b2af`, build 3's head `d0dd56e`.
-FULL_GUARDS
+- The three guard targets, on `31274cb` and again on `9f01f99` for the compatibility target: `//core:guardrails` PASSED,
+  `//test-runner:guardrails` PASSED, `//compatibility/test-runner:guardrails` 327 of 328, the one red
+  `OneEqualityLedgerTest.theCodeThatComparesOnlyShrinks` (red by design on the working branch since build 1's merge:
+  12,112 against its pin 12,070, the user's to rule). The first run of the compatibility target also read
+  `ParserBoundaryArchTest.dialectIsConfinedToTheNamedClasses` red on this guard's file (above, "Guard files touched"),
+  fixed in `9f01f99`.
 - Not run: the corpus lanes, PCT, the database lanes, `//gates:local`. This build changes no main code: no answer can
   move. `OneEqualityLedgerTest` is red by design on the merged tree (12,112 against its pin 12,070, the user's to rule;
   not touched); `//core:guardrails_edge`'s `thePlanHandlesScansLetTheRawSqlRefusalThrough` red on the base (not this
