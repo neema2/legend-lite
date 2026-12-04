@@ -159,10 +159,10 @@ class DatabaseHalfDe5Test {
                 + " assertNotEmpty($p.rootExecutionNode.executionNodes);}";
         for (PlanningOptions.JudgeMode mode : PlanningOptions.JudgeMode.values()) {
             String got = run(UNMAPPED, body, mode);
-            // refused by name in lite's edition, where executionPlan is typed (register S427; build 3 of the one-edition
-            // program's commit Y, 2026-12-04, PENDING THE USER'S WORD). PINNED BEFORE: a NotImplementedException with the
-            // same sentence, at planning (C07, 2026-12-03, until commit Y)
-            assertTrue(got.startsWith("ModelException") && got.contains("are not a user's to call"), mode + ": " + got);
+            // refused by name by the planner, by the plan's sentence (register S427; NativeFn.PLAN_NOT_A_VALUE since the
+            // audit of build 3's follow-ups, F-3, 2026-12-04)
+            assertTrue(got.startsWith("NotImplementedException") && got.contains("an execution plan is not a value lite"
+                    + " computes"), mode + ": " + got);
         }
     }
 }

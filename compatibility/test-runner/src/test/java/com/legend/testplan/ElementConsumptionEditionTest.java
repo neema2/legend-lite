@@ -14,9 +14,9 @@ import org.junit.jupiter.api.Test;
 
 /**
  * THE CONSUMPTION OF ELEMENT BINDINGS where legend-engine's {@code executionPlan} types: the checks the test runner's
- * {@code ElementConsumptionTest.aLetHandingTheElementToAPlanningTimeNativeCarriesNothing} held until build 3's commit Y
- * (2026-12-04, PENDING THE USER'S WORD) refused the plan handle in lite's edition, the only edition that module types in.
- * Restored here, in legend-pure's edition, as a compatibility door types such a body (the second audit of build 3's
+ * {@code ElementConsumptionTest.aLetHandingTheElementToAPlanningTimeNativeCarriesNothing} holds in lite's edition, the only
+ * edition that module types in (it held none while build 3's commit Y refused the plan handle there; Y is reverted, the
+ * user's "no"). Held here too, in legend-pure's edition, as a compatibility door types such a body (the second audit of build 3's
  * fixes, its item 5, 2026-12-04: the record said BodyRouterParityTest held them, which checks only that the body is not
  * system-routed). The audit's HIGH-1 of M10c item 7b: a let that only HANDS the element's variable to a planning-time
  * native carries nothing -- the plan read as a value is no read of the store.

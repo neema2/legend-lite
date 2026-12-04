@@ -20,8 +20,9 @@ import org.junit.jupiter.api.Test;
  * A plan handle in a test body at a COMPATIBILITY door, where legend-engine's {@code executionPlan} types (legend-pure's
  * and legend-engine's editions admit it): what the PLANNER refuses there, by its exact sentence (the second audit of
  * build 3 of the one-edition program, its items 2 and 4, and the audit of its follow-ups, F-2, F-3 and its item 4's
- * "partly fixed", 2026-12-04). On lite's own doors commit Y refuses the handle where it is typed, so this is the one
- * place a test body reaches the planner's own refusal of a handle.
+ * "partly fixed", 2026-12-04). Commit Y, which refused the handle where lite's edition types it, is reverted (the user's
+ * "no"): lite's test-body door refuses these shapes by its body-class rule first, so this is still the one place a test
+ * body reaches the planner's own refusal of a handle.
  * <ul>
  *   <li>an assert over a bare handle, and over a navigated handle: a plan is no value of lite's, refused by the plan's
  *       sentence ({@code builtin.NativeFn.PLAN_NOT_A_VALUE}), which says what lite does not do and claims nothing of

@@ -6,9 +6,9 @@ package com.legend.integration;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.legend.error.LegendCompileException;
-import com.legend.error.ModelException;
+import com.legend.error.NotImplementedException;
 import com.legend.testing.LaneFloor;
 import com.legend.testing.Program;
 import java.sql.Connection;
@@ -22,13 +22,10 @@ import org.junit.jupiter.api.Test;
  * ({@code core}'s {@code PlanHandleOnLitesDoorTest}). Written with the audit of build 3 of the one-edition program
  * (2026-12-04, its fix F1): the test door's own check of a body ({@code UpstreamPlans#check}), which refused any body
  * binding a plan handle on lite's door -- the plan an execute runs included -- and none on the compatibility doors, is
- * deleted. Lite's edition refuses {@code executionPlan} where it is typed (commit Y, PENDING THE USER'S WORD), so on
- * this door every shape is refused at TYPE by one sentence (register S427). WITHOUT Y (measured on the build's tree
- * before Y, with F1, 2026-12-04): all four are refused on this door by the test planner's body-class rule, before the
- * planner's sentence is reached -- a NotImplementedException whose message begins "the program road does not plan this
- * body: no class admits the body [declares-test-data,last-query]" (the model declares its test data); the product's
- * door answers the values with the query's rows and refuses the three others by the planner's sentence. A revert of Y
- * re-pins this test to that refusal (the build's record, builds-2026-12-04/build-3-follow-ups.md).
+ * deleted. Without commit Y (the user's "no": lite's edition types {@code executionPlan} again), all four are refused on
+ * this door by the test planner's body-class rule, before the planner's sentence is reached (the model declares its
+ * test data); the product's door answers the values with the query's rows and refuses the three others by the plan's
+ * sentence ({@code NativeFn.PLAN_NOT_A_VALUE}).
  */
 @org.junit.jupiter.api.extension.ExtendWith(LaneFloor.class)
 class PlanHandleOnLitesTestDoorTest {
@@ -74,19 +71,21 @@ class PlanHandleOnLitesTestDoorTest {
         return MODEL.formatted(LaneFloor.backend().type());
     }
 
-    /** Refused by name where lite's edition types {@code executionPlan} (commit Y): the exception the product's door
-     *  throws, its type, its phase and the one sentence (register S427). */
+    /** Refused by name WITHOUT commit Y (the user's "no"): the test planner's body-class rule, before the planner's
+     *  sentence is reached -- a NotImplementedException, its exact class, whose message begins as {@link #NO_CLASS}. */
     private void refusedByName(String expression) {
-        ModelException e = assertThrows(ModelException.class,
+        NotImplementedException e = assertThrows(NotImplementedException.class,
                 () -> Program.run(model(), "|" + expression, "test::TestRuntime", connection));
-        assertSame(ModelException.class, e.getClass(), e.toString());
-        assertEquals(LegendCompileException.Phase.TYPE, e.phase(), e.toString());
-        assertEquals(com.legend.builtin.NativeFn.NOT_A_USERS_TO_CALL, e.getMessage());
+        assertSame(NotImplementedException.class, e.getClass(), e.toString());
+        assertTrue(e.getMessage().startsWith(NO_CLASS), e.getMessage());
     }
 
-    /** The values of an executed plan: refused by name (commit Y). Without Y the body-class rule refuses it on this door
-     *  (above), where the product's door answers the query's rows; until the audit's fix F1 the test door's own check
-     *  refused it by S427's sentence. */
+    /** The body-class rule's refusal of the four shapes on this door (the model declares its test data). */
+    private static final String NO_CLASS = "the program road does not plan this body: no class admits the body"
+            + " [declares-test-data,last-query]";
+
+    /** The values of an executed plan: refused by name by the body-class rule on this door (above), where the product's
+     *  door answers the query's rows; until the audit's fix F1 the test door's own check refused it by S427's sentence. */
     @Test
     void theValuesOfAnExecutedPlanAreRefusedByName() {
         refusedByName("meta::pure::executionPlan::execute(" + PLAN + ", [], []).values");

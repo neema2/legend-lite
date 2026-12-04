@@ -265,7 +265,11 @@ public final class PeRatchets {
                     + " by //parser-equivalence:update_ratchets): the new tests' models (compatibility's"
                     + " PlanHandleAtACompatibilityDoorTest and ElementConsumptionEditionTest), six more models the two"
                     + " parsers read alike; a floor rising, the user's standing word of 2026-11-24 (\"parser bumps are"
-                    + " always okay\"); UP)");
+                    + " always okay\"); UP)",
+            "own_corpus.matched 3411 -> 3405 (2026-12-04, a \"no\" to build 3's commit Y, its revert prepared for the"
+                    + " user's word, measured by //parser-equivalence:update_ratchets): Y's test model leaves the own"
+                    + " corpus with PlanHandleEditionTest (its class, store, mapping, connection, runtime and function),"
+                    + " six models the two parsers read alike; DOWN, the corpus smaller)");
 
     public static void main(String[] args) throws Exception {
         if (args.length != 1) {
