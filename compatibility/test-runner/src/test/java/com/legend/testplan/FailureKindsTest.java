@@ -2,11 +2,9 @@
 // SPDX-License-Identifier: Apache-2.0
 package com.legend.testplan;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.legend.testexecutionplan.Failure;
-import com.legend.testexecutionplan.Failures;
 
 import org.junit.jupiter.api.Test;
 
@@ -19,21 +17,14 @@ import org.junit.jupiter.api.Test;
  */
 class FailureKindsTest {
 
-    @Test
-    void aNotAConstantRefusalIsRecordedByItsOwnKind() {
-        Failure f = Failures.of(new com.legend.compat.NotAConstant("a side"), "the test");
-        assertEquals(Failure.Kind.NOT_A_CONSTANT, f.kind());
-        assertTrue(String.valueOf(f.message()).contains("a side"), String.valueOf(f.message()));
-    }
+    // (aNotAConstantRefusalIsRecordedByItsOwnKind: deleted with NotAConstant and its kind, the old SQL-text arm's,
+    // the one-seam program's build 1, 2026-12-04)
 
     @Test
     void everyNamedKindsClassLoadsAndIsARuntimeException() throws Exception {
         ClassLoader loader = FailureKindsTest.class.getClassLoader();
         for (Failure.Kind kind : Failure.Kind.values()) {
             String name = kind.className();
-            if (name == null) {
-                continue;   // a kind its exception names itself (Failure.Kinded)
-            }
             Class<?> c = Class.forName(name, false, loader);
             assertTrue(RuntimeException.class.isAssignableFrom(c), kind + " names " + name + ", no RuntimeException");
         }
@@ -46,7 +37,7 @@ class FailureKindsTest {
     void noKindIsOneOfJavasOwnExceptions() {
         for (Failure.Kind kind : Failure.Kind.values()) {
             String name = kind.className();
-            assertTrue(name == null || name.startsWith("com.legend."), kind + " names Java's own " + name);
+            assertTrue(name.startsWith("com.legend."), kind + " names Java's own " + name);
         }
     }
 }

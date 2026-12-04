@@ -159,33 +159,10 @@ public final class JudgePlans {
             BodyDriver.ExecEnv env, boolean identity, HostSides.Fold fold,
             java.util.function.@com.legend.base.Nullable BiFunction<TypedSpec, java.util.Set<String>,
                     TypedSpec> hook) {
-        TextCollector collecting = env.engineText();
-        if (collecting != null && collecting.planning()) {
-            // an engine-text arm PLANNED for the program road (the test-is-the-product plan's M10b,
-            // SqlTextVerdicts.plan): a text side is a constant of the plan (the verdict step's base), or our text a
-            // side the step runs (M10c item 8), nothing sent at planning; any other side names the walk
-            PlannedSide p = plannedSide(value, letPrefix, specs, env, identity, fold, hook);
-            if (p.kind() != Kind.CONSTANT) {
-                // OUR text as a side the step runs and reads (M10c item 8): deferred, where the collector admits it,
-                // else refused by the collector; the side's kind and its planned root name what the arm would
-                // evaluate (the unplanned-assert census)
-                // (the edge's collector defers only the text sides of its SQL-text and plan-text verdicts, which it
-                // asks with the EDGE_TEXT fold -- Q-S7a's temporary carve-out; a side it defers is one of those)
-                return collecting.defer(value, p, identity, fold.any(),
-                        hook == null ? null : hook instanceof AssertVerdicts.SpliceHook sh ? sh : hook::apply, env,
-                        letPrefix, specs, p.kind()
-                        + " " + (p.root() == null ? value.getClass().getSimpleName()
-                                : p.root().getClass().getSimpleName() + (p.root() instanceof com.legend.compiler.spec.typed.TypedNativeCall nc
-                                        ? " " + nc.callee().qualifiedName()
-                                        : p.root() instanceof com.legend.compiler.spec.typed.TypedUserCall uc
-                                        ? " " + uc.callee().qualifiedName() : "")));
-            }
-            return decodeConstant((TestPlan.Side.Constant) p.side(),
-                    java.util.Objects.requireNonNull(p.answered(), "a constant side's value"), constantRows(p));
-        }
-        // with no collector: the side is a constant the compiler answers (a literal text the arm reads while the assert
-        // is planned); one that needs a plan would run a statement at planning -- refused by name (I2, 2026-11-07: the
-        // walk's run of the side in place deleted, measured unreached on every lane)
+        // the side is a constant the compiler answers; one that needs a plan would run a statement at planning --
+        // refused by name (I2, 2026-11-07: the walk's run of the side in place deleted, measured unreached on every
+        // lane; the old SQL-text arm's collector, which deferred a text side to the verdict step: deleted with the arm,
+        // the one-seam program's build 1, 2026-12-04)
         BodyDriver.PlannedValue pv = BodyDriver.planHostSide(value, letPrefix, specs, env, identity,
                 fold, hook);
         if (pv.side() != null) {
@@ -216,6 +193,18 @@ public final class JudgePlans {
         BodyDriver.WrappedSide wrappedSide() {
             return java.util.Objects.requireNonNull(wrapped, "a planned side with no plan: a constant");
         }
+    }
+
+    /** The record a compatibility door wrote on an assert it handed its edge ({@code TypedJudgedAtEdge}; the one-seam
+     *  program's build 1), as the plan's extension: the one place that sees both the compiler's and the plan's types,
+     *  as for a door's print below; {@code SystemArchitectureTest.aDoorsJudgedAssertIsAPlanExtension} holds it where it
+     *  is compiled. Nothing of the record is called: it is carried. */
+    static com.legend.testexecutionplan.Extension edgeRecord(com.legend.compiler.spec.typed.TypedJudgedAtEdge judged) {
+        if (!(judged.judgment() instanceof com.legend.testexecutionplan.Extension record)) {
+            throw new IllegalStateException("a door's judged assert's record is no test plan extension: "
+                    + judged.name());
+        }
+        return record;
     }
 
     /** A side planned as {@link #evalSide} plans it, as a plan value: the constant the compiler answered (the

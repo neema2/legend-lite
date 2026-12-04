@@ -90,12 +90,12 @@ class EdgeNetPlantedTest {
 
     /** A relation query's plan on the platform's database, in the edge's style, planned only (no database). */
     private static com.legend.executionplan.ExecutionPlan planned(String query) {
-        return com.legend.Compiler.query(com.legend.Compiler.compileModel(PctBackend.withStorelessRuntime("")), query)
-                // (typed under the setting of the style it is planned in, as PCT's legend-pure run types it)
-                .inEdition(com.legend.edge.PureText.UPSTREAM.twoForm(com.legend.planner.Edition.class,
-                        com.legend.planner.LiteEdition.INSTANCE).typedIn())
+        // admitted as PCT's legend-pure run admits it, legend-pure's door (build 4 of the one-edition program,
+        // 2026-12-04: until then typed in the edition its style handed the planner)
+        return com.legend.edge.PureComparisons.asPures(com.legend.Compiler.query(
+                        com.legend.Compiler.compileModel(PctBackend.withStorelessRuntime("")), query))
                 .executionPlan(com.legend.testbackend.StorelessRuntime.RUNTIME, java.util.Set.of(),
-                        com.legend.edge.PureText.UPSTREAM);
+                        com.legend.edge.PureText.EDGE_CONNECTION);
     }
 
     private static final String TDS = "|#TDS\n  id, name\n  2, b\n  1, a\n#";

@@ -142,9 +142,8 @@ public final class ProgramRunner {
         default void effectRan(int step) {
         }
 
-        /** A step of the program that writes (an effect or an update) is about to run. */
-        default void writing(int step) {
-        }
+        // (writing(int), a step of the program that writes is about to run: deleted 2026-12-04, the one-seam program's
+        // build 1 -- its one implementer, the test run's mark for the held compatibility appeals, went with the hold)
     }
 
     /**
@@ -577,7 +576,6 @@ public final class ProgramRunner {
             case ExecutionPlan.Update u -> {
                 // a store write may change a seeded table: every seed establishes again after it, as after an effect
                 // (the design audit's H1, 2026-11-02: an update left the seeds marked in place)
-                sink.writing(i);
                 session.state().markWriting();
                 PlanRunner.update(u, live, st);
             }
@@ -591,7 +589,6 @@ public final class ProgramRunner {
             case ExecutionPlan.Effect e -> {
                 // marked written BEFORE it runs, as the walk marks it: a script that fails part-applied leaves the
                 // session's seeds to establish again (the M3 audit's B5)
-                sink.writing(i);
                 session.state().markWriting();
                 // a failure is the database's own error, raised as it is (upstream's executeInDb), its script's abort
                 // sent first; nothing reads which statement failed (P1, 2026-11-07)
@@ -604,10 +601,8 @@ public final class ProgramRunner {
                 // on the program's
                 boolean beside = rt.systemSession() != null
                         && u.target().database() instanceof ExecutionPlan.Database.System;
-                if (u.cadence() == ExecutionPlan.Load.Cadence.AT_STEP) {
-                    // a program's own load writes, as an effect does
-                    sink.writing(i);
-                }
+                // (a program's own load, AT_STEP, told the sink it writes, as an effect did: deleted with
+                // ProgramSink#writing, 2026-12-04, build 1)
                 PlanRunner.seed(u, beside ? Objects.requireNonNull(rt.systemSession()) : session,
                         beside ? Statements.marked(Objects.requireNonNull(rt.system()), mark) : st, stores,
                         answered -> sink.seeded(i, answered));

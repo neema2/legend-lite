@@ -47,7 +47,7 @@ class UpstreamPrintsTest {
 
     /** {@code body} typed as legend-pure's door types it. */
     private static com.legend.TypedQuery typed(com.legend.compiler.element.ModelContext ctx, String body) {
-        return com.legend.Compiler.query(ctx, body).inEdition(com.legend.testing.Lean.editionOf(PureText.UPSTREAM));
+        return com.legend.Compiler.query(ctx, body).inEdition(com.legend.compiler.spec.edition.Edition.PURE);
     }
 
     /** {@code marked} planned and run through the public test door with the compatibility edge: a failing assert
@@ -67,7 +67,7 @@ class UpstreamPrintsTest {
     /** The compatibility edge's options, every statement the run sends recorded by {@code sent}. */
     private static com.legend.testdoor.ExecuteOptions options(RawLedger.Recorder sent) {
         return com.legend.testdoor.ExecuteOptions.recording(new CompatEdge(sent, com.legend.executionplan.DataStores.none()),
-                com.legend.executionplan.DataStores.none()).withStyle(PureText.UPSTREAM);
+                com.legend.executionplan.DataStores.none()).withStyle(PureText.EDGE_CONNECTION);
     }
 
     /** The statements a run of {@code body} sends; an assert that does not hold has sent its statements all the
@@ -665,7 +665,7 @@ class UpstreamPrintsTest {
         }
         assertEquals(1, printed, "one printed side");
         return new com.legend.testexecutionplan.TestPlan(plan.parameters(), steps, plan.judge(),
-                plan.extensionsByStep(), plan.extensionsByVerdict(), plan.answersLastVerdict(), plan.session(),
+                plan.extensionsByStep(), plan.answersLastVerdict(), plan.session(),
                 plan.facts());
     }
 
@@ -692,19 +692,14 @@ class UpstreamPrintsTest {
     void anAnswerThePlanDoesNotStateIsRefused() throws Exception {
         // the independent audit of the one-seam program's build C, 2026-12-04, finding 2: a hearing that prints
         // wrongly, every other member the project tests' hearing's
-        com.legend.testexec.EdgeRun wrong = (plan, callers, execution) -> {
-            com.legend.testexec.EdgeHearing h = ProjectRun.INSTANCE.open(plan, callers, execution);
+        com.legend.testexec.EdgeRun wrong = (plan, callers) -> {
+            com.legend.testexec.EdgeHearing h = ProjectRun.INSTANCE.open(plan, callers);
             return new com.legend.testexec.EdgeHearing() {
-                @Override
-                public com.legend.testexecutionplan.AssertListener listener() {
-                    return h.listener();
-                }
-
                 @Override
                 public com.legend.testexecutionplan.TypedSide judged(
                         com.legend.testexecutionplan.HostJudgment.EdgeJudged j,
-                        List<com.legend.testexecutionplan.TypedSide> sides, boolean messaged) {
-                    return h.judged(j, sides, messaged);
+                        List<com.legend.testexecutionplan.TypedSide> sides) {
+                    return h.judged(j, sides);
                 }
 
                 @Override
@@ -717,28 +712,6 @@ class UpstreamPrintsTest {
                 @Override
                 public String caught(RuntimeException error) {
                     return h.caught(error);
-                }
-
-                @Override
-                public void writing() {
-                    h.writing();
-                }
-
-                @Override
-                public void decide(com.legend.exec.Sessions.Session session,
-                        com.legend.exec.SystemDatabase.Leases systemSessions,
-                        java.util.function.Function<com.legend.executionplan.ExecutionPlan.Target,
-                                com.legend.exec.Sessions.Session> sessions) {
-                    h.decide(session, systemSessions, sessions);
-                }
-
-                @Override
-                public RuntimeException afterFailure(RuntimeException runFailed,
-                        com.legend.exec.Sessions.Session session,
-                        com.legend.exec.SystemDatabase.Leases systemSessions,
-                        java.util.function.Function<com.legend.executionplan.ExecutionPlan.Target,
-                                com.legend.exec.Sessions.Session> sessions) {
-                    return h.afterFailure(runFailed, session, systemSessions, sessions);
                 }
             };
         };

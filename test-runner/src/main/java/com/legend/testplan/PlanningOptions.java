@@ -15,16 +15,14 @@ package com.legend.testplan;
  *                     the tests turn on {@code DETERMINISTIC_AS_OF})
  * @param style        where the body's statements take their dialects (phase D's D1.0: the product's own, or the
  *                     compatibility edge's)
- * @param sqlTextArm   the arm that judges an assert on legend-engine's SQL text, where the tests' harness installed it
- *                     (its door definition, {@code compat.HarnessDoor}, for a harness whose tests assert that text); the
- *                     product's elsewhere, {@link NoEngineTestText#NONE}, which claims no assert, so such an assert
- *                     takes the ordinary path and its upstream text native is refused by name at lowering (the one-edition program's L8, 2026-12-02, census C09: until then a facet of the
- *                     plan style, asked by {@code PlanStyle.answers})
  * @param judges       the judges the run's door allows (the one-edition program's L8, 2026-12-02, census C26's link "onto
  *                     the setting's judges"): options whose judge is not among them are refused by name wherever they are
  *                     made -- the host's alone at a compatibility door (rule 4 of the compatibility program's rules of
  *                     record: the host judge is compatibility's only judge), every judge at lite's own. Until L8 the test
  *                     planner held rule 4 by asking the run's style whether it was the product's.
+ * (sqlTextArm, the arm that judged an assert on legend-engine's SQL text where the tests' harness installed it: deleted
+ * with the arm, the one-seam program's build 1, 2026-12-04 -- the corpus's door recognises such an assert itself,
+ * {@code compat.SqlTextAtTheDoor})
  * @param upstreamPlans the tests' harness's plan text ({@link UpstreamPlans}: the step after inlining that answers the
  *                     plan-text functions a body calls, and its seeds' setup SQL in legend-engine's text), where the door
  *                     definition that runs legend-engine's or legend-pure's tests installed it; the product's elsewhere,
@@ -40,14 +38,12 @@ public record PlanningOptions(
         java.util.Set<com.legend.platform.PlanOption> options,
         com.legend.database.PlanStyle style,
         boolean catalogPreloaded,
-        EngineTestText sqlTextArm,
         java.util.Set<JudgeMode> judges,
         UpstreamPlans upstreamPlans) {
 
     public PlanningOptions {
         java.util.Objects.requireNonNull(edge, "edge");
         java.util.Objects.requireNonNull(upstreamPlans, "upstreamPlans");
-        java.util.Objects.requireNonNull(sqlTextArm, "sqlTextArm");
         java.util.Objects.requireNonNull(stores, "stores");
         java.util.Objects.requireNonNull(style, "style");
         features = java.util.Collections.unmodifiableSet(new java.util.LinkedHashSet<>(features));
@@ -68,7 +64,7 @@ public record PlanningOptions(
     public PlanningOptions(com.legend.testexecutionplan.Edge edge, com.legend.executionplan.DataStores stores,
             java.util.Set<com.legend.platform.Feature> features, JudgeMode judgeMode,
             java.util.Set<com.legend.platform.PlanOption> options, com.legend.database.PlanStyle style) {
-        this(edge, stores, features, judgeMode, options, style, false, NoEngineTestText.NONE,
+        this(edge, stores, features, judgeMode, options, style, false,
                 java.util.EnumSet.allOf(JudgeMode.class), NoUpstreamPlans.NONE);
     }
 
@@ -85,23 +81,23 @@ public record PlanningOptions(
      *  the model's rows. Nothing is trusted: where no preload made that catalog in the process, or the process's catalog
      *  is another, exec refuses the run by the catalog's name. */
     public PlanningOptions withCatalogPreloaded() {
-        return new PlanningOptions(edge, stores, features, judgeMode, options, style, true, sqlTextArm, judges,
+        return new PlanningOptions(edge, stores, features, judgeMode, options, style, true, judges,
                 upstreamPlans);
     }
 
     public PlanningOptions withJudgeMode(JudgeMode mode) {
-        return new PlanningOptions(edge, stores, features, mode, options, style, catalogPreloaded, sqlTextArm, judges,
+        return new PlanningOptions(edge, stores, features, mode, options, style, catalogPreloaded, judges,
                 upstreamPlans);
     }
 
     public PlanningOptions withFeatures(java.util.Set<com.legend.platform.Feature> f) {
-        return new PlanningOptions(edge, stores, f, judgeMode, options, style, catalogPreloaded, sqlTextArm, judges,
+        return new PlanningOptions(edge, stores, f, judgeMode, options, style, catalogPreloaded, judges,
                 upstreamPlans);
     }
 
     /** Lite's own planning options for every query of the body ({@link com.legend.platform.PlanOption}). */
     public PlanningOptions withOptions(java.util.Set<com.legend.platform.PlanOption> o) {
-        return new PlanningOptions(edge, stores, features, judgeMode, o, style, catalogPreloaded, sqlTextArm, judges,
+        return new PlanningOptions(edge, stores, features, judgeMode, o, style, catalogPreloaded, judges,
                 upstreamPlans);
     }
 
@@ -110,14 +106,7 @@ public record PlanningOptions(
 
 
     public PlanningOptions withStyle(com.legend.database.PlanStyle d) {
-        return new PlanningOptions(edge, stores, features, judgeMode, options, d, catalogPreloaded, sqlTextArm, judges,
-                upstreamPlans);
-    }
-
-    /** These options with the SQL-text arm {@code arm} installed: the tests' harness's, or the product's, {@link
-     *  NoEngineTestText#NONE}, which claims no assert. */
-    public PlanningOptions withSqlTextArm(EngineTestText arm) {
-        return new PlanningOptions(edge, stores, features, judgeMode, options, style, catalogPreloaded, arm, judges,
+        return new PlanningOptions(edge, stores, features, judgeMode, options, d, catalogPreloaded, judges,
                 upstreamPlans);
     }
 
@@ -125,14 +114,14 @@ public record PlanningOptions(
      *  answers the plan-text functions a body calls, and its seeds' setup SQL in legend-engine's text), or the
      *  product's, {@link NoUpstreamPlans#NONE}, which refuses each such call by name (census C07b, 2026-12-03). */
     public PlanningOptions withUpstreamPlans(UpstreamPlans plans) {
-        return new PlanningOptions(edge, stores, features, judgeMode, options, style, catalogPreloaded, sqlTextArm,
+        return new PlanningOptions(edge, stores, features, judgeMode, options, style, catalogPreloaded,
                 judges, plans);
     }
 
     /** These options with the judges their door allows ({@code allowed}); refused by name where the options' own judge is
      *  not among them. */
     public PlanningOptions withJudges(java.util.Set<JudgeMode> allowed) {
-        return new PlanningOptions(edge, stores, features, judgeMode, options, style, catalogPreloaded, sqlTextArm,
+        return new PlanningOptions(edge, stores, features, judgeMode, options, style, catalogPreloaded,
                 allowed, upstreamPlans);
     }
 }

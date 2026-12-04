@@ -49,9 +49,8 @@ public final class PlantedHostDoors {
     public abstract static class Step implements com.legend.planner.AfterInlining {
     }
 
-    /** A host implementing the test planner's engine-text facet. */
-    public abstract static class TestText implements com.legend.testplan.EngineTestText {
-    }
+    // (TestText, a host implementing the test planner's engine-text facet: gone 2026-12-04 with the facet, the one-seam
+    // program's build 1; a shrink)
 
     // (RelationText: gone 2026-11-25 with the lowering's relation-text facet, stage B's B2b S5c; a shrink)
 
@@ -60,7 +59,25 @@ public final class PlantedHostDoors {
 
     // (ResultEnvelope: gone 2026-11-30 with the lowering's result-envelope facet, part B's B8a; a shrink)
 
-    /** A host implementing a plan style. */
-    public abstract static class Style implements com.legend.database.PlanStyle {
+    /** A door's judged-assert record that is no plan extension: what {@code
+     *  SystemArchitectureTest.aDoorsJudgedAssertIsAPlanExtension} refuses (the one-seam program's build 1, 2026-12-04). */
+    public static final class NoExtensionJudgment implements com.legend.compiler.spec.typed.TypedJudgedAtEdge.Judgment {
+    }
+
+    /** A class outside compatibility that writes the door's node: what {@code
+     *  SystemArchitectureTest.onlyACompatibilityDoorWritesTheJudgedAtEdgeNode} refuses (the one-seam program's build 1
+     *  and its audit, 2026-12-04). */
+    public static final class WritesTheNode {
+        static Object node(com.legend.compiler.spec.typed.TypedJudgedAtEdge.Judgment j,
+                com.legend.compiler.element.type.ExprType info) {
+            return new com.legend.compiler.spec.typed.TypedJudgedAtEdge("planted", java.util.List.of(),
+                    java.util.List.of(), java.util.List.of(), null, null, j, info);
+        }
+    }
+
+    /** A host implementing the plan style's writers (build 4 of the one-edition program, 2026-12-04: until then a host
+     *  implementing a plan style, {@code Style}; the style is a record since, its writers the one part a class can
+     *  implement). */
+    public abstract static class Writers implements com.legend.database.PlanStyle.Writers {
     }
 }

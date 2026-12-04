@@ -27,13 +27,13 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  * single-method hook ({@code x -> ...} typed as a two-form kind) makes no class, so a product body could answer
  * upstream's form through one unseen. Each invokedynamic's call-site type is read from the pool
  * ({@link ConstantPools.Pool#indyTypes}); every product class (the product's and the hosts' jars, the edge's aside) that
- * makes a lambda of a hook type -- a ruled hook, a facet kind, a two-form kind, or PlanStyle itself -- is pinned with
+ * makes a lambda of a hook type -- a ruled hook, a facet kind, or the plan style's writers -- is pinned with
  * those types, exact ({@link #LAMBDA_HOOKS}), a sub-interface of a hook type a hook type too. Every product class
  * implementing or extending a hook type is pinned with them ({@link #CLASS_HOOKS}: no other guard held a two-form kind's
  * implementers), and no product method makes an interface by {@code LambdaMetafactory} or {@code MethodHandleProxies}
- * directly ({@link #DIRECT_FACTORIES}; a proxy is ServiceLoaderSitesTest's). And every product method that asks a style
- * for a two-form kind ({@code PlanStyle.twoForm}) is pinned with the class objects it names and its number of reaches,
- * exact ({@link #TWO_FORM_CALLERS}). The review of C.12 and C.13, 2026-11-17, widened all four.
+ * directly ({@link #DIRECT_FACTORIES}; a proxy is ServiceLoaderSitesTest's). (Every product method that asked a style
+ * for a two-form kind, {@code PlanStyle.twoForm}, was pinned too, TWO_FORM_CALLERS, until twoForm and the two-form
+ * kinds went, build 4 of the one-edition program, 2026-12-04.) The review of C.12 and C.13, 2026-11-17, widened all four.
  */
 @Tag("guardrail")
 class HookLambdasTest {
@@ -43,7 +43,12 @@ class HookLambdasTest {
      *  C.12, 2026-11-17). Measured 2026-11-17. */
     static final Map<String, Map<String, Integer>> LAMBDA_HOOKS = Map.ofEntries(
             // the product's step after inlining, which refuses a plan-text call by name (the one-seam audit, 2026-12-03, the user's "we can do A" -- INTERIM under the one-seam goal (AGENTS.md): still a hook, its call sites counted by OneSeamLedgerTest)
-            Map.entry("com.legend.planner.StepAfterInlining", Map.of("com.legend.planner.AfterInlining", 1)));
+            Map.entry("com.legend.planner.StepAfterInlining", Map.of("com.legend.planner.AfterInlining", 1)),
+            // GROWN, pending the user's word (build 4 of the one-edition program, 2026-12-04): the product's writers, PlanStyle.PRODUCTS = Databases::dialect, a
+            // method reference implementing the style's one hook. The style was itself the hook until then (an
+            // interface each door implemented, no lambda can implement three methods); a record since, its writers the
+            // one part a door hands that is no data -- the hook the build names, the SQL dialect layer's one entry
+            Map.entry("com.legend.database.PlanStyle", Map.of("com.legend.database.PlanStyle$Writers", 1)));
             // (lowering.Styled -> lowering.DateTimeTexts, 1, the two-form kind's product form, a DateTime's text, lite's
             // (census B9): deleted 2026-12-03 with the kind, the one-edition program's L7, census C11 -- legend-pure's
             // and legend-engine's editions write dateTimeTextAsPure; no product lambda implements a hook type now; a
@@ -57,43 +62,9 @@ class HookLambdasTest {
             // fact of every door's activity, and legend-engine's door prints the routed query where a test reads it; a
             // shrink)
 
-    /** "caller#method(params)" -> the class objects named beside its twoForm call, and its number of reaches (calls and
-     *  references). Measured 2026-11-17. */
-    static final Map<String, Set<String>> TWO_FORM_CALLERS = Map.ofEntries(
-            // (the lowering's style, PlanEnv#styled(): a DateTime's and a list's texts -- gone 2026-12-03 with the two
-            // kinds, the one-edition program's L7, census C10 and C11: a list's text is Pure's in every edition, a
-            // written DateTime's legend-pure's a function its edition and legend-engine's write; LoweringForms went
-            // before it, census C12d, and the PureOnlyTexts facet, census C08; a shrink)
-            // the door's edition (the edition program's step 2, 2026-11-25; its own method since 2026-11-26, when the
-            // kind became the planner's Edition: the statement road asks it what to stamp before a lowering is made)
-            Map.entry("com.legend.planner.PlanEnv#edition()", Set.of("com.legend.planner.Edition",
-                    "(twoForm reaches 1)")));
-            // (an execute's activity SQL, PlanAllocations#activitySql's two forms: gone 2026-12-03 with ActivityTexts, C14
-            // of the one-edition program -- every door's activity reports lite's own SQL; a shrink)
-            // (a routed query's activity rows, PlanAllocations#registerActivityRows -> RoutedQueries (J5, fb8c299b9e,
-            // train 5): gone 2026-12-03, census C15 of the one-edition program -- the set a query was routed to is a
-            // product fact, StoreResolver#routedSets; a shrink)
-            // the database judge's six callers of legend-pure's comparison rules -- a JSON golden's grammar (S144), two
-            // number kinds (S127), the rendered golden's null word, the rendered-text rule, a date literal's text, two
-            // numbers' equality -- went with their kinds (A4 of the compatibility program, stage A ratified by the user
-            // 2026-11-19; moved down by the user's ruling of 2026-11-19 ~20:45 ("Approved to move guards down"): the
-            // host judge is the only judge in compatibility, so the database judge asks no style for a rule; the host
-            // judge keeps legend-pure's rules until stage B). The database judge's JSON grammar is strict JSON, read
-            // directly (JudgeJson.STRICT)
-            // the failure words the judges write (C1 item 4, 3120418b2a, train 8: legendPureWords retired -- one choice
-            // per run, the style's FailureWords two-form kind; measured 2026-11-18 on d-int8 fdf001bee); census J29
-            // (E-Java's 21a9734475, train 14) renamed the kind VerdictWords (lowering) and DatabaseJudge#lite #words --
-            // the same two callers, re-measured 2026-11-18 on train 15 1931d419b1 by the GUARD stream's re-cut
-            // (DatabaseJudge#words: no style asked since 2026-11-21, item 3's S3 -- the database judge plans for lite's flow alone)
-            // (FramePlanner#chain, a serialized root's string-entry value asked of the ExecutedValues two-form kind --
-            // E-Java's train-17 item 2, VALUES half, b70d85ab9, 2026-11-18: gone 2026-11-30 with the kind, part B's B8b,
-            // which prints legend-engine's json-builder envelope at the edge; a shrink)
-            // (TestDoor#planned: the plan's words, VerdictWords' name, went 2026-11-21, item 3's S3)
-            // (TestPlanner#plan, a test-data timestamp's text (L9): no style asked since 2026-12-03, the one-edition
-            // program's L7, census C13 (i) -- the generator's timestamp cut is a fact of its code's edition; a shrink.
-            // TestPlanner#lifted, a relation counted by an assert, S137: no style asked since 2026-11-24, B3 step 2 --
-            // upstream's count is the edge's test-body door's, a body rewritten before planning,
-            // compat.UpstreamTestBodies; a guard moving down)
+    // (TWO_FORM_CALLERS, each product method asking a style for a two-form kind, PlanStyle.twoForm: gone with twoForm,
+    // build 4 of the one-edition program, 2026-12-04 -- its last caller, PlanEnv#edition() asking the door's edition (planner.Edition, twoForm reaches 1), went
+    // with the edition the type-checker's alone; the style's one hook, its writers, is counted by OneSeamLedgerTest)
 
     /** Product or host class -> the hook types it implements or extends as a class (the ruled hooks', the facet kinds'
      *  and the styles' implementers are HookRulingTest's and PlanStyleSurfaceTest's too; the two-form kinds' product
@@ -116,7 +87,8 @@ class HookLambdasTest {
             // (ProductLoweringForms -> LoweringForms: gone 2026-12-03 with the kind, census C12d; a shrink)
             // the edition's product form, no row and no stamp (the edition program's step 2, 2026-11-25; the planner's
             // LiteEdition since 2026-11-26, with the kind)
-            Map.entry("com.legend.planner.LiteEdition", Set.of("com.legend.planner.Edition")),
+            // (planner.LiteEdition -> planner.Edition, the edition's product form: gone with both, build 4 of the one-edition program, 2026-12-04 -- the edition the
+            // type-checker's alone; a shrink)
             // (testdatagen.LitePrinting -> TestDataPlanner$Printing: no hook type's implementer since 2026-12-03, the
             // one-edition program's L7, census C13 (i) -- Printing is no style's two-form kind, the generator's timestamp
             // cut a fact of its code's edition; the interface stayed for the pure/v1 route's layout until C13 (ii), the same day,
@@ -144,15 +116,16 @@ class HookLambdasTest {
             // (D's train 4's three product forms -- a rendered golden's null word, a date literal's message text, the
             // rendered-text rule -- deleted with their kinds: A4 of the compatibility program, stage A ratified by the
             // user 2026-11-19; moved down by the user's ruling of 2026-11-19 ~20:45 ("Approved to move guards down"))
-            // the product's style, PlanStyle.PRODUCT (PlanStyleSurfaceTest's OVERRIDERS)
-            Map.entry("com.legend.database.PlanStyle$1", Set.of("com.legend.database.PlanStyle")),
+            // (the product's style, PlanStyle.PRODUCT's anonymous class, PlanStyle$1 -> PlanStyle: gone build 4 of the one-edition program, 2026-12-04 -- the style
+            // a record no class implements, its writers a method reference, LAMBDA_HOOKS; a down move)
             // the ruled hooks' product answers, each refusing by name (census C1, C2; HookRulingsAgreeTest's
             // RULED_UNCOUNTED): the run hook and its hearing, the test plan's edge
             Map.entry("com.legend.testexec.NoEdgeRun", Set.of("com.legend.testexec.EdgeRun")),
             Map.entry("com.legend.testexec.NoEdgeRun$Hearing", Set.of("com.legend.testexec.EdgeHearing")),
             Map.entry("com.legend.testexecutionplan.NoEdge", Set.of("com.legend.testexecutionplan.Edge")),
             // the product's plan text and SQL-text arm, each refusing or claiming nothing by name (the one-seam audit, 2026-12-03, the user's "we can do A" -- INTERIM under the one-seam goal (AGENTS.md): still a hook, its call sites counted by OneSeamLedgerTest)
-            Map.entry("com.legend.testplan.NoEngineTestText", Set.of("com.legend.testplan.EngineTestText")),
+            // (com.legend.testplan.NoEngineTestText: deleted 2026-12-04 with the SQL-text arm, the one-seam program's
+            // build 1; a shrink)
             Map.entry("com.legend.testplan.NoUpstreamPlans", Set.of("com.legend.testplan.UpstreamPlans")));
 
     /** The product methods making an interface's instance by LambdaMetafactory or MethodHandleProxies directly: none
@@ -172,19 +145,12 @@ class HookLambdasTest {
     static final Map<String, String> FACET_FORWARDERS = Map.ofEntries(
             // (Lowerer#resultEnvelopes, the style's facet that PlanEnv.configure handed in: gone 2026-11-30 with the
             // facet, part B's B8a; a shrink)
-            // the environment's accessor for the collector the engine-text facet handed out (none on the product's style)
-            Map.entry("com.legend.testplan.BodyDriver$ExecEnv#engineText()", "com.legend.testplan.TextCollector"),
+            // (BodyDriver$ExecEnv#engineText(), the environment's accessor for the engine-text facet's collector: deleted
+            // 2026-12-04 with the arm, the one-seam program's build 1; a shrink)
             // (the database judge's batch, EngineTextGates#batchTexts -> BatchTexts: deleted with the hook, A4 of the
             // compatibility program, stage A ratified by the user 2026-11-19)
-            // the engine-text arm itself, read from the run's options where the door installed it (L8, 2026-12-02, census
-            // C09: asked of the style until then)
-            Map.entry("com.legend.testplan.EngineTextGates#facet(com.legend.testplan.BodyDriver$ExecEnv)",
-                    "com.legend.testplan.EngineTestText"),
-            // the arm in the run's options, where the doors' one definition installed it (L8, 2026-12-02, census C09)
-            Map.entry("com.legend.testplan.PlanningOptions#sqlTextArm()", "com.legend.testplan.EngineTestText"),
-            // the environment's collector, handed on to the test planner's judges
-            Map.entry("com.legend.testplan.EngineTextPlanning#collector(com.legend.testplan.BodyDriver$ExecEnv)",
-                    "com.legend.testplan.TextCollector"),
+            // (EngineTextGates#facet, PlanningOptions#sqlTextArm() and EngineTextPlanning#collector, the engine-text
+            // arm and its collector handed on: deleted 2026-12-04 with the arm, the one-seam program's build 1; a shrink)
             // the plan texts the harness's door installs (the one-edition program's L7, 2026-12-03, census C07a and C07b,
             // the user's "Yes to the first two": asked of the style until then, PlanStyle.facet): read from the run's
             // options, and the step after inlining they hand out carried down to the planner's environment, where the
@@ -209,7 +175,8 @@ class HookLambdasTest {
         // every facet kind, the tests' harness's SQL-text arm included (step 9's S3, 2026-11-30: off the shipped
         // edge's list, still a hook; SystemArchitectureTest.FACET_KINDS)
         SystemArchitectureTest.FACET_KINDS.forEach(c -> out.add(c.getName()));
-        out.add(com.legend.testplan.TextCollector.class.getName());
+        // (testplan.TextCollector, the hook the engine-text facet's answers handed out: gone 2026-12-04 with the arm, the
+        // one-seam program's build 1; a shrink)
         return out;
     }
 
@@ -237,13 +204,14 @@ class HookLambdasTest {
     // 2026-11-24, B3 step 2b; HostForms, the host judge's behaviours, deleted 2026-12-03, the one-edition program's L7,
     // census C29b; CellText.Forms, a cell's forms, deleted the same day, census C34.)
 
-    /** The hook types: the ruled hooks, the facet kinds, the two-form kinds, the plan style. */
+    /** The hook types: the ruled hooks, the facet kinds, the plan style's writers. (build 4 of the one-edition program, 2026-12-04: the two-form kinds and the
+     *  plan style itself until then; the kinds are gone with twoForm, and the style is a record whose one hook is its
+     *  writers.) */
     static Set<String> hookTypes() {
         Set<String> out = new TreeSet<>();
         HookRulingTest.RULED.keySet().forEach(c -> out.add(c.getName()));
         SystemArchitectureTest.FACET_KINDS.forEach(c -> out.add(c.getName()));
-        com.legend.edge.PlanStyleFacets.TWO_FORMS.forEach(c -> out.add(c.getName()));
-        out.add(PlanStyle.class.getName());
+        out.add(PlanStyle.Writers.class.getName());
         return out;
     }
 
@@ -331,37 +299,8 @@ class HookLambdasTest {
         return out;
     }
 
-    /** Each method of {@code classes} (the edge's aside) calling twoForm on a style, with the class objects it names. */
-    static Map<String, Set<String>> twoFormCallers(Iterable<JavaClass> classes) {
-        return styleCallers(classes, "twoForm");
-    }
-
-    /** Each method of {@code classes} (the edge's aside) calling or referencing {@code ask} on a style, with the class
-     *  objects it names and its number of reaches. */
-    static Map<String, Set<String>> styleCallers(Iterable<JavaClass> classes, String ask) {
-        Map<String, Set<String>> out = new TreeMap<>();
-        for (JavaClass c : classes) {
-            if (ofTheEdge(c.getName())) {
-                continue;
-            }
-            for (JavaCodeUnit u : c.getCodeUnits()) {
-                // a call or a method reference, each method by its full signature (the review of the loader sites'
-                // twin, 9702998c08, 2026-11-17: a reference was unseen, overloads shared a key)
-                // each with its number of reaches (a second ask in a pinned method changes it: the review of C.12)
-                long reaches = u.getMethodCallsFromSelf().stream().filter(call -> call.getName().equals(ask)
-                        && call.getTargetOwner().isAssignableTo(PlanStyle.class.getName())).count()
-                        + u.getMethodReferencesFromSelf().stream().filter(ref -> ref.getName().equals(ask)
-                        && ref.getTargetOwner().isAssignableTo(PlanStyle.class.getName())).count();
-                if (reaches > 0) {
-                    Set<String> objects = new TreeSet<>();
-                    u.getReferencedClassObjects().forEach(o -> objects.add(o.getRawType().getName()));
-                    objects.add("(" + ask + " reaches " + reaches + ")");
-                    out.put(ServiceLoaderSitesTest.key(c, u), objects);
-                }
-            }
-        }
-        return out;
-    }
+    // (twoFormCallers and styleCallers, each method calling or referencing twoForm on a style with the class objects it
+    // named: gone with twoForm, build 4 of the one-edition program, 2026-12-04)
 
     private static JavaClasses importJars(List<java.nio.file.Path> jars) {
         List<java.util.jar.JarFile> files = new ArrayList<>();
@@ -412,18 +351,11 @@ class HookLambdasTest {
                 + " method answers a facet hook beyond its pin: an origin of the hook that is no ask of the style (J16)");
     }
 
-    @Test
-    void theTwoFormCallersArePinned() {
-        Map<String, Set<String>> found = twoFormCallers(importJars(ConstantPools.jars("legend.product.jars",
-                "legend.authored.jars")));
-        assertEquals(new TreeMap<>(TWO_FORM_CALLERS), found, "a product method asks a style for a two-form kind beyond"
-                + " its pin");
-    }
+    // (theTwoFormCallersArePinned: gone with twoForm, build 4 of the one-edition program, 2026-12-04)
 
     /** Planted: lambdas of a hook type, and of a sub-interface of one, are found (lambdas of other functional types are
      *  not); a class implementing a hook type, and a sub-interface, are found; a direct factory call is found, a lambda's
-     *  bootstrap is not; a twoForm call, a method reference to it and an overload are each found, with the kinds named
-     *  and the number of reaches. */
+     *  bootstrap is not. (A twoForm call, a reference to it and an overload: gone with twoForm, build 4 of the one-edition program, 2026-12-04.) */
     @Test
     void theGuardBites() {
         // the planted kinds stand for two-form kinds (the product's last single-method kinds, DateTimeTexts and
@@ -441,8 +373,8 @@ class HookLambdasTest {
         String texts = PlantedTexts.class.getName();
         String lists = PlantedListKind.class.getName();
         assertEquals(Map.of(top, Map.of(texts, 4, PlantedSubTexts.class.getName(), 1)),
-                lambdaHooks(pools, hooks, classes), "the hook lambdas are read with their sites (text's, ask's and"
-                        + " ask(int)'s, the nested Twice's), a sub-interface's too; a Supplier, a Function, a BiFunction"
+                lambdaHooks(pools, hooks, classes), "the hook lambdas are read with their sites (text's, second's and"
+                        + " third's, the nested Twice's), a sub-interface's too; a Supplier, a Function, a BiFunction"
                         + " or a Runnable of other types is no hook");
         assertEquals(Map.of(PlantedSubTexts.class.getName(), Set.of(texts),
                 PlantedTwoForm.class.getName(), Set.of(lists)), classHooks(classes,
@@ -458,18 +390,13 @@ class HookLambdasTest {
         assertEquals(Set.of(PlantedFactory.class.getName(), PlantedProxyLiteral.class.getName(),
                 PlantedProxyByName.class.getName()), proxiesNamed(proxyPools), "MethodHandleProxies named in a pool --"
                 + " a call, a class literal, its dotted name -- is read; a lambda's pool does not name it");
-        String p = PlantedHookLambda.class.getName();
-        assertEquals(Map.of(p + "#ask(com.legend.database.PlanStyle)", Set.of(texts, "(twoForm reaches 1)"),
-                p + "#ask(com.legend.database.PlanStyle, int)", Set.of(texts, lists, "(twoForm reaches 2)"),
-                p + "#byReference(com.legend.database.PlanStyle)", Set.of("(twoForm reaches 1)")),
-                twoFormCallers(new ClassFileImporter().importClasses(PlantedHookLambda.class)));
+        // (the twoForm callers' bite: gone with twoForm, build 4 of the one-edition program, 2026-12-04)
         // J16 (2026-11-18): a forwarder of a facet hook (the facet's asks went 2026-12-03 with the style's facet,
         // census C07a and C07b)
         JavaClasses facets = new ClassFileImporter().importClasses(PlantedFacetReach.class);
         String f = PlantedFacetReach.class.getName();
         assertEquals(Map.of(f + "#plans()", "com.legend.testplan.UpstreamPlans",
-                f + "#step()", "com.legend.planner.AfterInlining",
-                f + "#collector()", "com.legend.testplan.TextCollector"),
+                f + "#step()", "com.legend.planner.AfterInlining"),
                 facetForwarders(facets, facetHooks(), hookTypes()), "a product method answering a facet hook is read");
     }
 
@@ -542,13 +469,12 @@ class HookLambdasTest {
             return null;
         }
 
-        static com.legend.testplan.TextCollector collector() {
-            return null;
-        }
+        // (collector(), a forwarder of the engine-text facet's collector: gone 2026-12-04 with the hook, the one-seam
+        // program's build 1)
     }
 
-    /** A planted product body: a two-form kind by lambda (twice) and by a sub-interface's lambda, lambdas of other
-     *  functional types, twoForm calls (two overloads) and a reference to twoForm. */
+    /** A planted product body: a hook kind by lambda (in four places) and by a sub-interface's lambda, and lambdas of
+     *  other functional types. (build 4 of the one-edition program, 2026-12-04: second and third asked a style's twoForm for the kind until then.) */
     @SuppressWarnings("unused")
     static final class PlantedHookLambda {
         static PlantedTexts text() {
@@ -576,20 +502,13 @@ class HookLambdasTest {
             return () -> { };
         }
 
-        static PlantedTexts ask(PlanStyle style) {
-            return style.twoForm(PlantedTexts.class, (x, written) -> written == null ? x : null);
+        static PlantedTexts second() {
+            return (x, written) -> written == null ? x : null;
         }
 
-        static Object ask(PlanStyle style, int n) {
+        static Object third(int n) {
             // each lambda's body its own: a site count that holds without line numbers too (-g:none dedupes equal ones)
-            return List.of(style.twoForm(PlantedTexts.class, (x, written) -> written != null ? x
-                    : null),
-                    style.twoForm(PlantedListKind.class, null));
-        }
-
-        static java.util.function.BiFunction<Class<PlantedTexts>, PlantedTexts, PlantedTexts> byReference(
-                PlanStyle style) {
-            return style::twoForm;
+            return List.of((PlantedTexts) (x, written) -> written != null ? x : null);
         }
 
         /** A second lambda of the pinned type in a nested class: its site counted under the top class. */

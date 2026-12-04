@@ -8,15 +8,11 @@ import com.legend.testdoor.TestExecution;
 import com.legend.TypedQuery;
 import com.legend.base.Nullable;
 import com.legend.database.PlanStyle;
-import com.legend.model.ConnectionDefinition.DatabaseType;
-import com.legend.planner.Edition;
-import com.legend.sql.dialect.SqlDialect;
 import com.legend.testexecutionplan.TestPlan;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
-import java.util.TreeSet;
 
 /**
  * A COMPATIBILITY DOOR'S PLANS COMPARED WITH THE PRODUCT'S (A10 of step 8, part B, round 1; the user, 2026-11-30: "Is
@@ -42,7 +38,8 @@ import java.util.TreeSet;
  *
  * <p>A DOOR'S PLAN DIFFERS FROM THE PRODUCT'S BY ITS STYLE ALONE. The body is planned again with parts of the door's
  * style answering as the product's style answers -- its dialect, its judging of upstream's SQL
- * text, its trace cell and each two-form it is asked for ({@code form:<kind>}); with every part the product's, the plan
+ * text and its object references' connection (until build 4, 2026-12-04, also each two-form it was asked for,
+ * {@code form:<kind>}: the style is data since, nothing to ask); with every part the product's, the plan
  * must be the product's. The door's edition is the body's, held fixed with it: since the one-edition program's L5
  * (2026-12-03) the planner reads of it only which edition the code was typed in, so no planning differs by it. (Until
  * then a difference the door's edition alone accounted for was EXPLAINED, its part {@code edition}: its table's rows,
@@ -58,7 +55,9 @@ import java.util.TreeSet;
  * observation moved it is reported as such ({@link Verdict#OBSERVER_MOVED}), never counted as proved. (Until
  * 2026-12-02 a wrapped style was not the edge's by identity, {@code PureText.isEdgeStyle}, so an engine-text assert's
  * appeal was not planned under an observer; the one-edition program's L8 deleted that identity gate with census C09:
- * the arm is the run's options', installed by the door, and the {@link #ENGINE_TEXT} part leaves it out.)
+ * the arm was the run's options', installed by the door, and the engine-text part left it out; the arm and that part
+ * went with the one-seam program's build 1, 2026-12-04: the corpus's door recognises such an assert as it admits the
+ * body.)
  */
 public final class DoorParity {
 
@@ -213,11 +212,10 @@ public final class DoorParity {
         if (doorPlan.json().equals(productPlan.json())) {
             return new Result(test, Verdict.IDENTICAL, List.of(), List.of(), List.of(), against);
         }
-        // the door's plan observed: the forms its style is asked for
-        Observed observed = new Observed(style, Set.of());
+        // the door's plan observed: its style rebuilt part by part, each its own
         Planned observedPlan;
         try {
-            observedPlan = planned(door, runtime, doorOptions.withStyle(observed));
+            observedPlan = planned(door, runtime, doorOptions.withStyle(observed(style, Set.of())));
         } catch (RuntimeException e) {
             return new Result(test, Verdict.OBSERVER_MOVED, List.of(), doorPlan.texts(), List.of(), refusal(e));
         }
@@ -227,8 +225,7 @@ public final class DoorParity {
                             + cut(observedPlan.json(), doorPlan.json()));
         }
         // the door's own parts: every part of its style the plan reads
-        List<String> own = new ArrayList<>(List.of(DIALECT, CONNECTION, ENGINE_TEXT));
-        own.addAll(observed.forms);
+        List<String> own = new ArrayList<>(List.of(DIALECT, CONNECTION));
         Set<String> all = new java.util.LinkedHashSet<>(own);
         Planned allProduct = plannedOrRefused(door, runtime, doorOptions, style, all);
         if (!allProduct.json().equals(productPlan.json())) {
@@ -250,8 +247,9 @@ public final class DoorParity {
                         + (against.isEmpty() ? "" : (fewer ? "" : "; ") + against));
     }
 
-    /** The parts of a door's style: its dialect, its judging of upstream's SQL text, its trace
-     *  cell, and each two-form it is asked for ({@code form:<kind>}). (ROWS, its table's rows alone: gone 2026-12-02
+    /** The parts of a door's style: its dialect (its writers and H2's session settings), its judging of upstream's SQL
+     *  text, and its object references' connection. (Each two-form it was asked for, {@code form:<kind>}: gone with
+     *  the two-form, build 4, 2026-12-04. ROWS, its table's rows alone: gone 2026-12-02
      *  with the table, the one-edition program's L4; EDITION, its edition: gone 2026-12-03, L5.) */
     static final String DIALECT = "dialect";
     /** The connection its object references name, the door's connection data beside its dialect (census C12d,
@@ -259,21 +257,19 @@ public final class DoorParity {
     static final String CONNECTION = "connection";
     // (GRAPH_KEYS, its graph keys' spelling: gone 2026-12-03, C06 of the one-edition program -- a key is the call as
     // Pure writes it on every door, and legend-engine's presenter re-spells it, nothing of the style)
-    static final String ENGINE_TEXT = "engineText";
+    // (ENGINE_TEXT, the SQL-text arm's part: gone with the arm, the one-seam program's build 1, 2026-12-04)
     // (the style's trace cell part: gone 2026-12-03, C05 of the one-edition program -- an activity's comment in
     // legend-engine's words is its edition's, written by the type-checker)
 
-    /** Every part the product's: the product's style but the door's facets and its comparison setting. A two-form is
-     *  named by {@link Observed} as it is asked; {@link #ANY_FORM} stands for all of them. */
-    static final String ANY_FORM = "form:*";
-    static final Set<String> ALL = Set.of(DIALECT, CONNECTION, ENGINE_TEXT, ANY_FORM);
+    /** Every part the product's. ({@code ANY_FORM}, every two-form: gone with the two-form, build 4, 2026-12-04;
+     *  {@code ENGINE_TEXT}, the SQL-text arm: gone with the arm, the one-seam program's build 1, 2026-12-04.) */
+    static final Set<String> ALL = Set.of(DIALECT, CONNECTION);
 
-    /** {@code options} with the door's style observed, each part in {@code product} given the product's answer: the
-     *  style's parts by the observer, and the SQL-text arm ({@link #ENGINE_TEXT}) left out of the options, as the
-     *  product's options carry none (L8, 2026-12-02: until then a facet of the style, its answer the observer's). */
+    /** {@code options} with the door's style observed, each part in {@code product} given the product's answer by the
+     *  observer (the SQL-text arm left out of the options for its part until the one-seam program's build 1,
+     *  2026-12-04). */
     private static ExecuteOptions observedIn(ExecuteOptions options, PlanStyle style, Set<String> product) {
-        ExecuteOptions observed = options.withStyle(new Observed(style, product));
-        return product.contains(ENGINE_TEXT) ? observed.withSqlTextArm(com.legend.testplan.NoEngineTestText.NONE) : observed;
+        return options.withStyle(observed(style, product));
     }
 
     /** The door's plan with each part in {@code product} given the product's answer; a refusal as its own text. */
@@ -339,41 +335,14 @@ public final class DoorParity {
         return e.getClass().getSimpleName() + ": " + (nl < 0 ? m : m.substring(0, nl));
     }
 
-    /** A door's style, observed: everything its own but each part named in {@code product}, which answers as the
-     *  product's style does; the forms it is asked for are recorded. */
-    private static final class Observed implements PlanStyle {
-        private final PlanStyle base;
-        private final Set<String> product;
-        final Set<String> forms = new TreeSet<>();
-
-        Observed(PlanStyle base, Set<String> product) {
-            this.base = base;
-            this.product = product;
-        }
-
-        @Override
-        public SqlDialect dialect(DatabaseType type) {
-            return product.contains(DIALECT) ? PlanStyle.PRODUCT.dialect(type) : base.dialect(type);
-        }
-
-        @Override
-        public String objectReferenceConnection() {
-            return product.contains(CONNECTION) ? PlanStyle.PRODUCT.objectReferenceConnection()
-                    : base.objectReferenceConnection();
-        }
-
-        @Override
-        public <F> F twoForm(Class<F> kind, F productForm) {
-            if (kind == Edition.class) {
-                // the door's edition, held with the body typed in it (the program is held fixed): the planner reads of
-                // it only which edition the code was typed in, and refuses a body planned under another's
-                return base.twoForm(kind, productForm);
-            }
-            String part = "form:" + kind.getSimpleName();
-            forms.add(part);
-            return product.contains(part) || product.contains(ANY_FORM) ? productForm : base.twoForm(kind, productForm);
-        }
-
+    /** A door's style, observed: everything its own but each part named in {@code product}, which takes the product's
+     *  datum. Build 4, 2026-12-04: until then a style of its own that answered each question asked of it and recorded
+     *  the two-forms asked; the style is data since, rebuilt here part by part. */
+    private static PlanStyle observed(PlanStyle base, Set<String> product) {
+        return new PlanStyle(product.contains(DIALECT) ? PlanStyle.PRODUCT.settings() : base.settings(),
+                product.contains(CONNECTION) ? PlanStyle.PRODUCT.objectReferenceConnection()
+                        : base.objectReferenceConnection(),
+                product.contains(DIALECT) ? PlanStyle.PRODUCT.writers() : base.writers());
     }
 
     // (Watched, the door's edition or the product's in its place where the part EDITION was asked for: deleted

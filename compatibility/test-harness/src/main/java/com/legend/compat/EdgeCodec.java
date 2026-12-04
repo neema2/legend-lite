@@ -27,7 +27,7 @@ public final class EdgeCodec implements ExtensionCodec {
     private static final String TAG = "_type";
 
     /** The tags of the edge's records, one spelling for the writer and the reader. */
-    private enum Tag { effectTexts, refereeLoad, appeal, engineText, print }
+    private enum Tag { effectTexts, refereeLoad, print, doorSqlText }
 
     @Override
     public @Nullable Map<String, Object> write(Extension e) {
@@ -54,15 +54,34 @@ public final class EdgeCodec implements ExtensionCodec {
                 // the bundle inline, sorted by digest: the edge's data, one blob of inserts per table
                 o.put("content", new java.util.TreeMap<String, Object>(r.content()));
             }
-            case Appeal a -> {
-                // an engine-text assert's appeal (step 8b; moved to the edge with C2, 2026-11-17)
-                o.put(TAG, Tag.appeal.name());
-                o.putAll(AppealJson.wAppeal(a));
-            }
-            case EngineTextJudgment j -> {
-                // an engine-text assert's comparison, held by its verdict's EdgeJudged judgment (census C3, 2026-11-17)
-                o.put(TAG, Tag.engineText.name());
-                o.putAll(AppealJson.wEngineTextJudgment(j));
+            // (an engine-text assert's appeal and its comparison, the old arm's records: deleted with the arm and the
+            // hold, the one-seam program's build 1, 2026-12-04)
+            case SqlTextAtTheDoor.Judged d -> {
+                // an SQL-text assert the door recognised, its record the door's (the one-seam program's build 1)
+                o.put(TAG, Tag.doorSqlText.name());
+                o.put("name", d.name());
+                o.put("golden", d.golden());
+                o.put("strip", d.strip());
+                o.put("population", d.population());
+                o.put("mappingFqn", d.mappingFqn());
+                o.put("classFqn", d.classFqn());
+                o.put("extentSubset", d.extentSubset());
+                o.put("ordered", d.ordered());
+                o.put("sortKeys", d.sortKeys() == null ? null : new ArrayList<Object>(d.sortKeys()));
+                o.put("seed", d.seed() == null ? null : AppealJson.wAppealSeed(d.seed()));
+                o.put("enums", AppealJson.wAppealEnums(d.enums()));
+                o.put("spellings", d.spellings() == null ? null : new java.util.TreeMap<String, Object>(d.spellings()));
+                if (d.planBindings() == null) {
+                    o.put("planBindings", null);
+                } else {
+                    Map<String, Object> pb = new java.util.TreeMap<>();
+                    d.planBindings().forEach((k, v) -> pb.put(k, new ArrayList<Object>(v)));
+                    o.put("planBindings", pb);
+                }
+                o.put("contract", d.contract());
+                List<Object> temps = new ArrayList<>();
+                d.temps().forEach(t -> temps.add(AppealJson.wAppealTemp(t)));
+                o.put("temps", temps);
             }
             case PrintedSides.Print p -> {
                 // a print a door took off a test body's side (the print rule; its typed record since 2026-11-30)
@@ -281,9 +300,74 @@ public final class EdgeCodec implements ExtensionCodec {
                 yield new RefereeLoad(steps, com.legend.executionplan.PlanJson.contentOf(o.getObj("content"),
                         "the referee's copy of a load"));
             }
-            case appeal -> AppealJson.rAppeal(o);
-            case engineText -> AppealJson.rEngineTextJudgment(o);
             case print -> readPrint(o);
+            case doorSqlText -> {
+                List<String> sortKeys = null;
+                Json.Arr ka = optional(o, "sortKeys", Json.Arr.class);
+                if (ka != null) {
+                    sortKeys = new ArrayList<>();
+                    for (Json.Node k : ka.items()) {
+                        sortKeys.add(element(k, "sortKeys", Json.Str.class).value());
+                    }
+                }
+                List<Appeal.TempTable> temps = new ArrayList<>();
+                for (Json.Node n : o.getArr("temps").items()) {
+                    temps.add(AppealJson.rAppealTemp(element(n, "temps", Json.Obj.class)));
+                }
+                yield new SqlTextAtTheDoor.Judged(o.getString("name"), o.getStringOr("golden", null),
+                        o.getBool("strip"), o.getBool("population"),
+                        o.getStringOr("mappingFqn", null), o.getStringOr("classFqn", null), o.getBool("extentSubset"),
+                        o.getBool("ordered"), sortKeys,
+                        optional(o, "seed", Json.Obj.class) instanceof Json.Obj so ? AppealJson.rAppealSeed(so) : null,
+                        AppealJson.rAppealEnums(o.getObj("enums")),
+                        optional(o, "spellings", Json.Obj.class) instanceof Json.Obj sp ? strings(sp) : null,
+                        optional(o, "planBindings", Json.Obj.class) instanceof Json.Obj pb ? lists(pb) : null,
+                        o.getStringOr("contract", null), temps);
+            }
         };
+    }
+
+    /** {@code o}'s field {@code key} as a {@code kind}: none where it is null; a missing field, or a value of another
+     *  kind, fails by name (the build's audit, 2026-12-04: a malformed field read as absent). */
+    private static <T extends Json.Node> @com.legend.base.Nullable T optional(Json.Obj o, String key, Class<T> kind) {
+        Json.Node n = o.get(key);
+        if (n instanceof Json.Null) {
+            return null;
+        }
+        if (!kind.isInstance(n)) {
+            throw new IllegalArgumentException("the door's SQL-text record: field '" + key + "' is no "
+                    + kind.getSimpleName() + ": " + n);
+        }
+        return kind.cast(n);
+    }
+
+    /** An element of the door's record's field {@code key} as a {@code kind}; another kind fails by name (the build's
+     *  second audit, 2026-12-04: a bare cast threw a ClassCastException naming nothing). */
+    private static <T extends Json.Node> T element(Json.Node n, String key, Class<T> kind) {
+        if (!kind.isInstance(n)) {
+            throw new IllegalArgumentException("the door's SQL-text record: an element of '" + key + "' is no "
+                    + kind.getSimpleName() + ": " + n);
+        }
+        return kind.cast(n);
+    }
+
+    private static Map<String, String> strings(Json.Obj o) {
+        Map<String, String> out = new java.util.TreeMap<>();
+        for (Map.Entry<String, Json.Node> e : o.fields().entrySet()) {
+            out.put(e.getKey(), element(e.getValue(), "spellings", Json.Str.class).value());
+        }
+        return out;
+    }
+
+    private static Map<String, List<String>> lists(Json.Obj o) {
+        Map<String, List<String>> out = new java.util.TreeMap<>();
+        for (Map.Entry<String, Json.Node> e : o.fields().entrySet()) {
+            List<String> l = new ArrayList<>();
+            for (Json.Node n : element(e.getValue(), "planBindings", Json.Arr.class).items()) {
+                l.add(element(n, "planBindings", Json.Str.class).value());
+            }
+            out.put(e.getKey(), l);
+        }
+        return out;
     }
 }

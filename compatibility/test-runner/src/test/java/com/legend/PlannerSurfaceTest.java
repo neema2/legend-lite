@@ -1114,7 +1114,7 @@ class PlannerSurfaceTest {
             Map.entry("TypedQuery#executionPlan(String, Set<Feature>)", List.of(NAME, OPTION)),
             Map.entry("TypedQuery#projectPlan(String)", List.of(NAME)),
             // phase D (D1.0, 2026-11-12; merged 2026-11-15): the same doors in a plan style, the edge's supplier of
-            // upstream's spellings (PureText.UPSTREAM) or the product's own
+            // upstream's spellings (PureText.EDGE_CONNECTION) or the product's own
             Map.entry("TypedQuery#plan(String, PlanStyle)", List.of(NAME, OPTION)),
             Map.entry("TypedQuery#executionPlan(String, Set<Feature>, PlanStyle)", List.of(NAME, OPTION, OPTION)),
             Map.entry("TypedQuery#projectPlan(String, PlanStyle)", List.of(NAME, OPTION)),
@@ -1188,9 +1188,9 @@ class PlannerSurfaceTest {
             Map.entry("ExecuteOptions#withOptions(Set<PlanOption>)", List.of(OPTION)),
             // the options over the preloaded catalog (2026-12-01, the corpus's preload): the switch, and its reader
             Map.entry("ExecuteOptions#withCatalogPreloaded()", List.of()),
-            // the harness's SQL-text arm, installed by the doors' one definition (the one-edition program's L8, 2026-12-02,
-            // census C09: a facet of the harness's styles until then)
-            Map.entry("ExecuteOptions#withSqlTextArm(EngineTestText)", List.of(OPTION)),
+            // (ExecuteOptions#withSqlTextArm(EngineTestText), the harness's SQL-text arm installed by the doors' one
+            // definition -- L8, 2026-12-02, census C09: deleted 2026-12-04 with the arm, the one-seam program's build 1;
+            // a shrink)
             // the harness's plan texts, installed by the doors' one definition (the one-edition program's L7, 2026-12-03,
             // census C07a and C07b: a facet of the door's style until then)
             Map.entry("ExecuteOptions#withUpstreamPlans(UpstreamPlans)", List.of(OPTION)),
@@ -2433,17 +2433,17 @@ class PlannerSurfaceTest {
                         () -> typed.get().executionPlan(runtime, Set.of())),
                 Map.entry("TypedQuery#projectPlan(String)", () -> typed.get().projectPlan(runtime)),
                 Map.entry("TypedQuery#plan(String, PlanStyle)",
-                        () -> typed.get().plan(runtime, com.legend.edge.PureText.UPSTREAM)),
+                        () -> typed.get().plan(runtime, com.legend.edge.PureText.EDGE_CONNECTION)),
                 Map.entry("TypedQuery#executionPlan(String, Set<Feature>, PlanStyle)",
-                        () -> typed.get().executionPlan(runtime, Set.of(), com.legend.edge.PureText.UPSTREAM)),
+                        () -> typed.get().executionPlan(runtime, Set.of(), com.legend.edge.PureText.EDGE_CONNECTION)),
                 Map.entry("TypedQuery#projectPlan(String, PlanStyle)",
-                        () -> typed.get().projectPlan(runtime, com.legend.edge.PureText.UPSTREAM)),
+                        () -> typed.get().projectPlan(runtime, com.legend.edge.PureText.EDGE_CONNECTION)),
                 Map.entry("Execution#run(TypedQuery, String, SessionSource, PlanSessions.Source, ProductRun.Establish,"
                         + " Set<Feature>, PlanStyle, Output, int)", () -> Execution.run(typed.get(), runtime, null, null,
-                        declared, Set.of(), com.legend.edge.PureText.UPSTREAM, null, 1)),
+                        declared, Set.of(), com.legend.edge.PureText.EDGE_CONNECTION, null, 1)),
                 Map.entry("Execution#runOnProjectDatabases(TypedQuery, String, String, PlanStyle, Output)",
                         () -> Execution.runOnProjectDatabases(typed.get(), runtime, null,
-                                com.legend.edge.PureText.UPSTREAM, null)),
+                                com.legend.edge.PureText.EDGE_CONNECTION, null)),
                 Map.entry("Execution#run(TypedQuery, String, SessionSource, PlanSessions.Source, ProductRun.Establish,"
                         + " Output)", () -> Execution.run(typed.get(), runtime, null, null, declared, null)),
                 Map.entry("Execution#run(TypedQuery, String, SessionSource, PlanSessions.Source, ProductRun.Establish,"

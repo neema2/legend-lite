@@ -52,13 +52,23 @@ class SystemEditionReadsLedgerTest extends EditionReadsLedgerTest {
             // + (2026-12-03, the one-edition program's L7, census C12d, the user's "Connection - okay": an object
             // reference's connection is the door's connection data, which the harness's style passes on from the edge's;
             // a two-form kind's form until then, read through twoForm, lowering.LoweringForms)
-            Map.entry("compat.HarnessText -> database.PlanStyle.objectReferenceConnection", 1),
-            Map.entry("compat.HarnessText -> database.PlanStyle.twoForm", 1),
+            // (compat.HarnessText -> database.PlanStyle.objectReferenceConnection, 1: build 4 of the one-edition program, 2026-12-04: the harness's style, HarnessText.Style, deleted -- the harness hands the edge's connection data its writers; a down move)
+            // (compat.HarnessText -> database.PlanStyle.twoForm, 1: build 4 of the one-edition program, 2026-12-04: the harness's style, HarnessText.Style, deleted -- the harness hands the edge's connection data its writers; a down move)
+            // + (build 4 of the one-edition program, 2026-12-04: the harness hands the edge's connection data its own writers, its
+            // DuckDB and Postgres, PlanStyle.withWriters, once per constant; GROWN, pending the user's word -- the
+            // style's one hook, PlanStyle.Writers, is that ruling's)
+            Map.entry("compat.HarnessText -> database.PlanStyle.withWriters", 1),   // 2 -> 1 (the audit of build 4, fix 2,
+            // a down move: the harness's two constants, equal by value, one constant, HARNESS_CONNECTION)
             // L1 (2026-12-02, the one-edition finish line): the test runner's and compatibility's reads of the census's
             // harness mechanisms -- the test audience (C30), the run hook and its hearing (C28), the ledger recorder
             // (C27), the engine-text arm and its collector (C09), the host judge's forms (C29), the corpus's catalog
             // option (C40), the one-form JSON grammar (C42), a side's shape asked with a style (C43), the raw-SQL hook
             // (C04) and the writer hooks (C35): 66 kinds, 77 call sites, L8's ground
+            // 2026-12-04, the one-seam program's build 1 (a shrink, 24 kinds, 28 call sites): the old SQL-text arm, its
+            // gates and collector, its installation in a run's options (the harness's parts, NoEngineTestText and
+            // EdgeEngineTestText, ExecuteOptions/PlanningOptions.withSqlTextArm and sqlTextArm) and the hold (EdgeHearing's
+            // listener, writing, decide and afterFailure; Appeals.hold and .listener) deleted. The corpus's door recognises
+            // such an assert (compat.SqlTextAtTheDoor), handed the referee and the listener by the hearing, no carrier read
             Map.entry("compat.AppealRun -> compat.Appeals.<init>", 1),
             // (compat.Appeals -> compat.CompiledPureHostForms.INSTANCE and compat.ProjectRun -> the same, 1 each: gone
             // 2026-12-03, the one-edition program's L7, census C29b -- each hearing words a caught error itself, and the
@@ -73,15 +83,16 @@ class SystemEditionReadsLedgerTest extends EditionReadsLedgerTest {
             // (3)): a legend-engine project's service tests run at legend-engine's door, its audience's one choice --
             // the audience and its three answers (admitted, edgeRun, options) in place of lite's edition and the
             // product's run (testexec.NoEdgeRun.NONE, 1: gone)
-            Map.entry("compat.ServiceTestRunner -> compat.EngineProjectAudience.INSTANCE", 1),
+            Map.entry("compat.ServiceTestRunner -> compat.EngineProjectAudience.INSTANCE", 3),   // 1 -> 3 (the audit of build 4 (one-edition program), 2026-12-04, fix 5; GROWN,
+            // pending the user's word): planJson admits and plans as the run does, at legend-engine's project door
+            // + (the audit of build 4 (one-edition program), 2026-12-04, fix 5; GROWN, pending the user's word): planJson's admit and options, the door's
+            Map.entry("compat.ServiceTestRunner -> compat.EngineProjectAudience.admitted", 1),
+            Map.entry("compat.ServiceTestRunner -> compat.EngineProjectAudience.options", 1),
             // (compat.ServiceTestRunner -> result.ResultSink.execution, 1: the hook deleted 2026-12-03, L7's C35, the
             // user's "Yes on run id" -- the run's id a fact of every answer; a shrink)
             Map.entry("compat.ServiceTestRunner -> test.Audience.admitted", 1),
             Map.entry("compat.ServiceTestRunner -> test.Audience.edgeRun", 1),
             Map.entry("compat.ServiceTestRunner -> test.Audience.options", 1),
-            Map.entry("compat.SqlTextRuns -> compat.Appeals.hold", 2),
-            Map.entry("compat.SqlTextRuns -> compat.Appeals.listener", 1),
-            Map.entry("compat.SqlTextVerdicts -> compat.EdgeEngineTestText.TO_NON_EXECUTABLE_SQL_STRING", 2),
             Map.entry("test.PureTestRunner -> test.Audience.admitted", 2),
             Map.entry("test.PureTestRunner -> test.Audience.edgeRun", 1),
             Map.entry("test.PureTestRunner -> test.Audience.options", 1),
@@ -91,17 +102,12 @@ class SystemEditionReadsLedgerTest extends EditionReadsLedgerTest {
             Map.entry("testdoor.ExecuteOptions -> testplan.PlanningOptions.withCatalogPreloaded", 1),
             Map.entry("testexec.BodyRun -> testexec.EdgeHearing.caught", 1),
             Map.entry("testexec.BodyRun -> testexec.EdgeHearing.judged", 1),
-            Map.entry("testexec.BodyRun -> testexec.EdgeHearing.listener", 1),
-            Map.entry("testexec.BodyRun -> testexec.EdgeHearing.writing", 1),
             // (testexec.Equality -> testexec.LiteHostForms.STRICT and -> .equalDates, 1 each: no longer carrier reads
             // 2026-12-03, the one-edition program's L7, census C29b -- the hook type HostForms deleted, LiteHostForms is
             // the host judge's date rule on every route, no hook's implementation; a shrink)
             // (testexec.SideShapes -> result.ResultSink.execution, 1: gone with the hook, 2026-12-03, L7's C35; a shrink)
             // (testexec.TestRunner -> result.ResultSink.needsAPlan, 1: gone 2026-12-03, L7's C35 -- the test run's refusal
             // of a receiver that needs a plan, deleted with the question)
-            Map.entry("testexec.TestRunner -> testexec.EdgeHearing.afterFailure", 1),
-            Map.entry("testexec.TestRunner -> testexec.EdgeHearing.decide", 1),
-            Map.entry("testexec.TestRunner -> testexec.EdgeHearing.listener", 1),
             // (testexec.TestRunner -> testexec.EdgeHearing.printedBoolean, .printedInteger, .printedLines and
             // .printedText, 1 each: gone 2026-12-04, the one-seam program's build C -- the four members are one, below)
             // one key where the four of the same caller and hook left (2026-12-04, the one-seam program's build C,
@@ -114,15 +120,6 @@ class SystemEditionReadsLedgerTest extends EditionReadsLedgerTest {
             Map.entry("testexec.TestRunner -> testexecutionplan.Edge.seeded", 1),
             Map.entry("testplan.BodyDriver -> testplan.PlanningOptions.catalogPreloaded", 2),
             Map.entry("testplan.EffectPlanner -> sql.dialect.SqlDialect.raw", 1),
-            Map.entry("testplan.EngineTextGates -> testplan.EngineTestText.isRoot", 1),
-            Map.entry("testplan.EngineTextGates -> testplan.EngineTestText.notAConstant", 1),
-            Map.entry("testplan.EngineTextGates -> testplan.EngineTestText.plan", 1),
-            Map.entry("testplan.EngineTextGates -> testplan.EngineTestText.reachesUpstreamText", 1),
-            Map.entry("testplan.EngineTextGates -> testplan.EngineTestText.why", 1),
-            Map.entry("testplan.EngineTextGates -> testplan.TextCollector.marking", 1),
-            Map.entry("testplan.EngineTextGates -> testplan.TextCollector.restoreMarking", 1),
-            Map.entry("testplan.JudgePlans -> testplan.TextCollector.defer", 1),
-            Map.entry("testplan.JudgePlans -> testplan.TextCollector.planning", 1),
             Map.entry("testplan.TestDoor -> testexecutionplan.Edge.effect", 1),
             Map.entry("testplan.TestDoor -> testexecutionplan.Edge.records", 1),
             Map.entry("testplan.TestDoor -> testexecutionplan.Edge.seed", 1),
@@ -144,11 +141,7 @@ class SystemEditionReadsLedgerTest extends EditionReadsLedgerTest {
             // which claims none, or the harness's), each door's Edge its plan text and arm; the options' defaults the
             // product's objects, never an absent hook; the test planner asks the run's plan text to check the body (the
             // product's refuses a plan handle). INTERIM under the one-seam goal: OneSeamLedgerTest counts these hooks
-            Map.entry("compat.Harness -> compat.EdgeEngineTestText.INSTANCE", 1),
-            Map.entry("compat.Harness -> testplan.NoEngineTestText.NONE", 3),
-            Map.entry("compat.HarnessDoor -> testplan.NoEngineTestText.NONE", 1),
             Map.entry("compat.HarnessDoor -> testplan.NoUpstreamPlans.NONE", 1),
-            Map.entry("testplan.PlanningOptions -> testplan.NoEngineTestText.NONE", 1),
             Map.entry("testplan.PlanningOptions -> testplan.NoUpstreamPlans.NONE", 1),
             Map.entry("testplan.TestPlanner -> testplan.UpstreamPlans.check", 1),
             // the harness's plan texts, installed by the doors (C07, 2026-12-03): the door definition's and legend-engine's
@@ -157,15 +150,14 @@ class SystemEditionReadsLedgerTest extends EditionReadsLedgerTest {
             Map.entry("compat.EngineProjectAudience -> compat.EnginePlanTexts.INSTANCE", 1),
             // legend-engine's door for a test body built on the product's (L8, 2026-12-02, C30 option A, the user's word):
             // its body style and its body reader, defined once in compat.EngineProjectAudience
-            Map.entry("compat.HarnessDoor -> compat.EngineProjectAudience.BODY_STYLE", 1),
+            // (compat.HarnessDoor -> compat.EngineProjectAudience.BODY_STYLE, 1: gone, the audit of build 4 (one-edition
+            // program), 2026-12-04, fix 2 -- one value with the edge's connection data, PureText.EDGE_CONNECTION, which
+            // HarnessDoor reads in its place; a down move)
             Map.entry("compat.HarnessDoor -> compat.EngineProjectAudience.read", 1),
-            Map.entry("compat.HarnessDoor -> testdoor.ExecuteOptions.withSqlTextArm", 1),
             // the judges a door allows, set by the doors (L8, 2026-12-02, the independent audit's finding 1)
             Map.entry("compat.HarnessDoor -> testdoor.ExecuteOptions.withJudges", 1),
             Map.entry("compat.EngineProjectAudience -> testdoor.ExecuteOptions.withJudges", 1),
             Map.entry("testdoor.ExecuteOptions -> testplan.PlanningOptions.withJudges", 1),
-            Map.entry("testdoor.ExecuteOptions -> testplan.PlanningOptions.withSqlTextArm", 1),
-            Map.entry("testplan.EngineTextGates -> testplan.PlanningOptions.sqlTextArm", 1),
             // 2 -> 1 (2026-12-03, the one-edition program's L5, census C16b; a shrink): lite's door names the product's
             // style once, its harness style no longer a second case style beside it
             Map.entry("compat.HarnessDoor -> database.PlanStyle.PRODUCT", 1),
@@ -178,7 +170,7 @@ class SystemEditionReadsLedgerTest extends EditionReadsLedgerTest {
      *  2026-12-02), and every read of compatibility's own records would count; it is the finish line's anchor and a
      *  closed hook there. */
     private static final Set<String> SYSTEM_CARRIERS = Set.of(
-            "com.legend.testplan.EngineTestText", "com.legend.testplan.TextCollector",
+            // (com.legend.testplan.EngineTestText and TextCollector: deleted 2026-12-04, the one-seam program's build 1)
             // the plan texts the harness's door installs (2026-12-03, census C07a and C07b)
             "com.legend.testplan.UpstreamPlans",
             "com.legend.testexecutionplan.Edge", "com.legend.testexec.EdgeRun", "com.legend.testexec.EdgeHearing",
@@ -193,8 +185,8 @@ class SystemEditionReadsLedgerTest extends EditionReadsLedgerTest {
      *  planner's refusal, until L8 deleted it); and since L8 (2026-12-02) the SQL-text
      *  arm's installation in a run's options (C09: the door definition installs it, the test planner reads it). */
     private static final Set<String> SYSTEM_MEMBERS = Set.of(
-            "com.legend.testplan.PlanningOptions.sqlTextArm", "com.legend.testplan.PlanningOptions.withSqlTextArm",
-            "com.legend.testdoor.ExecuteOptions.withSqlTextArm",
+            // (PlanningOptions.sqlTextArm and .withSqlTextArm, ExecuteOptions.withSqlTextArm: deleted 2026-12-04 with the
+            // arm, the one-seam program's build 1)
             // the judges a door allows (L8, the audit's finding 1): C26's link "onto the setting's judges"
             "com.legend.testplan.PlanningOptions.judges", "com.legend.testplan.PlanningOptions.withJudges",
             "com.legend.testdoor.ExecuteOptions.withJudges",

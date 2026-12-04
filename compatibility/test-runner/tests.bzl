@@ -22,6 +22,9 @@ COMPAT_TEST_SRCS = [
     "src/test/java/com/legend/compat/HostEqualityTest.java",
     # an edge's hearing opens on a plan the host judge planned alone (the one-seam program's build C, 2026-12-04)
     "src/test/java/com/legend/compat/HostJudgeAloneTest.java",
+    # each door's admit types its code in its door's edition (build 4 of the one-edition program, 2026-12-04, its audit's
+    # fix 1: the planner's check that a body was typed in its style's edition went with build 4)
+    "src/test/java/com/legend/edge/DoorEditionsTest.java",
     "src/test/java/com/legend/edge/EngineSubstitutesTest.java",
     "src/test/java/com/legend/edge/EngineTestsStyleTest.java",
     "src/test/java/com/legend/edge/InCollectionSpliceRefusalTest.java",
@@ -166,6 +169,10 @@ COMPAT_GUARD_SRCS = [
     "src/test/java/com/legend/compat/PlantedSeamHookImpl.java",
     "src/test/java/com/legend/testexec/PlantedSeamCaller.java",
     "src/test/java/com/legend/testexec/PlantedSeamWrapperCaller.java",
+    # who makes connection data, and every door that reads legend-engine's admits first (build 4 of the one-edition
+    # program, 2026-12-04, conditions 1a and 1b of spike A2's audit): the two rules' planted violators
+    "src/test/java/com/legend/testexec/PlantedConnectionDataMaker.java",
+    "src/test/java/com/legend/testexec/PlantedUnadmittedDoor.java",
     # the one-seam scoreboard, the guard (the one-edition program's build 5, 2026-12-04): the calls into a hook from
     # outside its place, the ways into each point place, the flags, the function doors, the flag doors and the edge-only
     # types checked outside the edge, from the compiled classes, pinned exactly; its bytecode reader, and its bites' plants

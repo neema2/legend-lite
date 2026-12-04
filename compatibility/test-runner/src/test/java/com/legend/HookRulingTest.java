@@ -45,10 +45,12 @@ class HookRulingTest {
             Map.entry(com.legend.server.MountProvider.class, List.of()),
             // census C2, 2026-11-17 (the orchestrator's ruling that day: NoEdgeRun is the product's refusal, by name):
             // the edge's run hook, and the hearing it opens
-            Map.entry(com.legend.testexec.EdgeRun.class, List.of(
-                    () -> com.legend.testexec.NoEdgeRun.NONE.open(planNaming(), null, java.util.UUID.randomUUID()))),
+            // (the product's run refused a plan naming an appeal by number as it opened: gone with the appeals by number,
+            // the one-seam program's build 1, 2026-12-04 -- it opens the product's hearing, which refuses each member by
+            // name, below; so no product call of the run itself is listed)
+            Map.entry(com.legend.testexec.EdgeRun.class, List.of()),
             Map.entry(com.legend.testexec.EdgeHearing.class, List.of(
-                    () -> productHearing().judged(null, List.of(), false),
+                    () -> productHearing().judged(null, List.of()),
                     // a side a door took a print off, printed by the edge from the side's typed rows (AGENTS.md, "the
                     // print rule"; the edition program's step 8): four members, one per answer the plan states for the
                     // side, each typed in and out. WIDENS A HOOK THE USER RULED, on the user's word of 2026-11-29, put
@@ -97,7 +99,6 @@ class HookRulingTest {
             // those functions where none is installed is refused by name (StepAfterInlining.refusal, EdgeSpellingHookTest;
             // onlyTheHarnessesDoorInstallsThePlanTexts below) -- so no product call is listed
             Map.entry(com.legend.planner.AfterInlining.class, List.of()),
-            Map.entry(com.legend.testplan.UpstreamPlans.class, List.of()),
             // (census B5, 2026-11-17 (Phase 6), lowering.ResultEnvelopes, legend-engine's result envelope composed at
             // lowering: gone 2026-11-30 with the facet, part B's B8a -- printed at the edge where a test reads it; a shrink)
             // (census B8 (i), 2026-11-17, lowering.PureOnlyTexts, the texts only legend-pure writes composed at
@@ -108,36 +109,21 @@ class HookRulingTest {
             // census C4, 2026-11-17: the engine-text assert's arm, and the hook only its answers hand out (the
             // collector): each reached through the facet the product refuses. (Since 2026-12-02, the one-edition
             // program's L8, census C09, the arm is installed in a run's options by the tests' harness's door and never
-            // asked of a style; every style's facet refuses it: onlyTheHarnessesDoorInstallsTheSqlTextArm below.) (The database judge's batch, BatchTexts,
+            // asked of a style; every style's facet refused it.) (The database judge's batch, BatchTexts,
             // the second such hook: deleted, NARROWS A HOOK THE USER RULED -- A4 of the compatibility program, stage A
             // ratified by the user 2026-11-19; moved down by the user's ruling of 2026-11-19 ~20:45 ("Approved to move
             // guards down"))
             // (each asked of the product's style, which refused it, until 2026-12-03: the style's facet deleted with
-            // census C07a and C07b, no style answers a facet; the arm is the door's to install, pinned below)
-            Map.entry(com.legend.testplan.EngineTestText.class, List.of()),
-            Map.entry(com.legend.testplan.TextCollector.class, List.of()));
+            // census C07a and C07b, no style answers a facet; the arm was the door's to install)
+            // (testplan.EngineTestText and testplan.TextCollector: deleted 2026-12-04 with the old SQL-text arm, the
+            // one-seam program's build 1 -- the corpus's door recognises such an assert; NARROWS THE RULED HOOKS, a
+            // shrink)
+            Map.entry(com.legend.testplan.UpstreamPlans.class, List.of()));
 
-    /** C4's CAPABILITY (the orchestrator's ruling of 2026-11-17), census C09 since the one-edition program's L8
-     *  (2026-12-02): the product's options carry the product's arm for legend-engine's SQL text, which claims no assert
-     *  -- the test planner takes the ordinary path -- and a door installs the arm its own parts name ({@code
-     *  HarnessDoor.Edge}): the product's, or the harness's own. Until L8 the arm was a facet of the harness's styles,
-     *  asked of the style ({@code PlanStyle.answers}, deleted), and its appeal asked the style who it was; until the
-     *  program's audit of 2026-12-03 an absent arm, chosen by the door's flag. No door is named here: each is held to
-     *  its own parts. */
-    @Test
-    void onlyTheHarnessesDoorInstallsTheSqlTextArm() {
-        assertSame(com.legend.testplan.NoEngineTestText.NONE,
-                com.legend.testdoor.ExecuteOptions.NONE.planning().sqlTextArm());
-        for (com.legend.compat.Harness harness : com.legend.compat.Harness.values()) {
-            for (com.legend.compat.HarnessDoor door : harness.doors()) {
-                com.legend.testplan.EngineTestText arm = door.dressed(com.legend.testdoor.ExecuteOptions.NONE, harness)
-                        .planning().sqlTextArm();
-                assertSame(door.edge().sqlTextArm().apply(harness), arm, harness + " at " + door.value() + "'s door");
-                assertTrue(arm == com.legend.testplan.NoEngineTestText.NONE || arm == harness.sqlTextArm(),
-                        harness + " at " + door.value() + "'s door: an arm neither the product's nor its harness's");
-            }
-        }
-    }
+    // (onlyTheHarnessesDoorInstallsTheSqlTextArm -- C4's capability, census C09 since the one-edition program's L8: the
+    // product's options carried the product's arm for legend-engine's SQL text, and a door installed the arm its own
+    // parts named -- gone 2026-12-04 with the arm, the one-seam program's build 1: the corpus's door recognises such an
+    // assert as it admits the body, Harness.CORPUS's marks)
 
     /** C07a AND C07b OF THE ONE-EDITION PROGRAM (2026-12-03, the user's "Yes to the first two", plan of record item
      *  35): the product's options carry the product's plan text, which refuses a call of legend-engine's plan-text
@@ -220,7 +206,14 @@ class HookRulingTest {
             Map.entry("com.legend.Execution#runOnProjectDatabases(com.legend.TypedQuery, java.lang.String, java.lang.String, com.legend.database.PlanStyle, com.legend.result.Output)",
                     "2026-11-18: a hook entry -- the product's own pipeline handed a PlanStyle, no legend-engine logic in its body (the orchestrator's ruling (6))"),
             Map.entry("com.legend.TypedQuery#projectPlan(java.lang.String, com.legend.database.PlanStyle)",
-                    "2026-11-18: a hook entry -- the product's own pipeline handed a PlanStyle, no legend-engine logic in its body (the orchestrator's ruling (6))"));
+                    "2026-11-18: a hook entry -- the product's own pipeline handed a PlanStyle, no legend-engine logic in its body (the orchestrator's ruling (6))"),
+            // + build 4 of the one-edition program, 2026-12-04 (its audit's fix 6: filed under EdgeOnlyMembersTest's
+            // RULED_J21, the parser ruling's list, until then): GROWN, pending the user's word -- the style's one hook's
+            // entry, PlanStyle.Writers handed to the edge's connection data, called by the tests' harness alone
+            // (HarnessText's constant; SystemArchitectureTest.connectionDataMadeOutsideItsMakers)
+            Map.entry("com.legend.database.PlanStyle#withWriters(com.legend.database.PlanStyle$Writers)",
+                    "2026-12-04: the style's hook entry -- the harness's writers handed to the edge's connection data;"
+                            + " pending the user's word on PlanStyle.Writers"));
             // (PlanStyle$TraceCell's constructor, a hook's own result type: gone 2026-12-03 with the trace cell, C05 of
             // the one-edition program -- legend-engine's words are its edition's, the type-checker's)
             // (the ResultEnvelopes facet's argument types, lowering.EnvelopeParts and RelationParts, HOOK_ENTRIES by the
@@ -228,13 +221,14 @@ class HookRulingTest {
             // (lowering.ExistsSites#alias() and #keysWhere(), the argument type of the LoweringForms two-form kind's
             // existsJoin: deleted 2026-12-02, the one-edition program's L2, census C12e/C12f: every door writes the EXISTS as lowered and appends its conjuncts (S367 amended by the user's word); a down move)
 
-    /** The hooks: PlanStyle, the facet kinds and the two-form kinds. */
+    /** The hooks: the plan style's writers and the facet kinds. (build 4 of the one-edition program, 2026-12-04: the plan style itself until then, an interface
+     *  each door implemented, and the two-form kinds, PlanStyleFacets.TWO_FORMS; the style is a record of connection
+     *  data since, its one hook its writers, and the two-form kinds are gone with twoForm.) */
     static List<Class<?>> hooks() {
-        List<Class<?>> hooks = new java.util.ArrayList<>(List.of(com.legend.database.PlanStyle.class));
+        List<Class<?>> hooks = new java.util.ArrayList<>(List.of(com.legend.database.PlanStyle.Writers.class));
         // every facet kind, the tests' harness's SQL-text arm included (step 9's S3, 2026-11-30: off the shipped
         // edge's list, still a hook; SystemArchitectureTest.FACET_KINDS)
         hooks.addAll(SystemArchitectureTest.FACET_KINDS);
-        hooks.addAll(com.legend.edge.PlanStyleFacets.TWO_FORMS);
         return hooks;
     }
 
@@ -303,11 +297,14 @@ class HookRulingTest {
                 String sig = java.util.Arrays.stream(m.getParameterTypes()).map(Class::getName)
                         .collect(java.util.stream.Collectors.joining(", "));
                 if (m.getName().equals(name) && sig.equals(params)) {
-                    found = java.util.Arrays.asList(m.getParameterTypes())
-                            .contains(com.legend.database.PlanStyle.class);
+                    // a door's connection data, or the style's one hook (the audit of build 4 (one-edition program), 2026-12-04: until then the style alone, which was
+                    // the hook; its one hook is its writers since, PlanStyle.withWriters taking one)
+                    found = java.util.Arrays.stream(m.getParameterTypes()).anyMatch(t -> t == com.legend.database.PlanStyle.class
+                            || t == com.legend.database.PlanStyle.Writers.class);
                 }
             }
-            org.junit.jupiter.api.Assertions.assertTrue(found, entry + " is a public method taking a PlanStyle");
+            org.junit.jupiter.api.Assertions.assertTrue(found, entry + " is a public method taking a PlanStyle or its"
+                    + " writers");
         }
     }
 
@@ -331,7 +328,9 @@ class HookRulingTest {
      *  asserted the set empty while ten stood). Shrink-only: a type leaves with the hook that takes it; a new one is
      *  seen here and needs its hook's ruling. */
     static final Set<String> HOOK_ARGUMENT_TYPES = new java.util.TreeSet<>(Set.of(
-            "com.legend.planner.Edition", "com.legend.planner.PlanEnv",
+            // (com.legend.planner.Edition: gone build 4 of the one-edition program, 2026-12-04 with the interface, the door's edition the type-checker's alone; a
+            // shrink)
+            "com.legend.planner.PlanEnv",
             // (com.legend.lowering.EditionTable: gone 2026-12-02 with the class, the one-edition program's L4; a shrink)
             // (com.legend.lowering.ListTexts, com.legend.lowering.DateTimeTexts and com.legend.lowering.Styled: gone
             // 2026-12-03 with the two kinds, the one-edition program's L7, census C10 and C11 -- a list's text is Pure's
@@ -341,7 +340,8 @@ class HookRulingTest {
             // C12d -- an object reference's connection is the door's connection data; a shrink)
             // (com.legend.testdatagen.TestDataPlanner$NoRowIdentifiers: no hook's argument since 2026-12-03, the
             // one-edition program's L7, census C13 (i) -- Printing is no style's two-form kind; a shrink)
-            "com.legend.testplan.HostSides$Check", "com.legend.testplan.TextAsk",
+            // (com.legend.testplan.HostSides$Check and com.legend.testplan.TextAsk, the engine-text arm's arguments:
+            // gone 2026-12-04 with the arm, the one-seam program's build 1; a shrink)
             // (2026-12-03, the one-edition program's L7, census C07a and C07b: the harness's plan texts,
             // testplan.UpstreamPlans, hand out the step after inlining, itself a ruled hook, planner.AfterInlining; the
             // facet's PlanEnv and Edition arguments stay with the step's own)
@@ -360,23 +360,20 @@ class HookRulingTest {
             "com.legend.testexec.NoEdgeRun", "com.legend.testexec.NoEdgeRun$Hearing",
             // census C1, 2026-11-17: the product's edge hook, which records no ledger
             "com.legend.testexecutionplan.NoEdge",
-            // the product's SQL-text arm, which claims no assert (the one-seam audit, 2026-12-03, interim)
-            "com.legend.testplan.NoEngineTestText",
+            // (com.legend.testplan.NoEngineTestText, the product's SQL-text arm: gone with the arm, the one-seam program's
+            // build 1, 2026-12-04)
             // the product's plan text, which refuses each plan-text call by name (the one-seam audit, 2026-12-03, the user's "we can do A": the product's own object where an absent hook was checked at each reader -- INTERIM under the one-seam goal (AGENTS.md): still a hook, its call sites counted by OneSeamLedgerTest and to collapse to one)
             "com.legend.testplan.NoUpstreamPlans");
 
-    /** A test plan naming one appeal, by its verdict's number: what the product's run refuses to open. */
-    private static com.legend.testexecutionplan.TestPlan planNaming() {
-        return plan(Map.of(1, List.of(new com.legend.compat.EffectTexts(List.of()))));
-    }
+    // (planNaming, a test plan naming one appeal by its verdict's number, which the product's run refused to open: gone
+    // with the appeals by number, the one-seam program's build 1, 2026-12-04)
 
-    /** The product's hearing, opened on a plan naming no appeal. */
+    /** The product's hearing, opened on a plan. */
     private static com.legend.testexec.EdgeHearing productHearing() {
-        return com.legend.testexec.NoEdgeRun.NONE.open(plan(Map.of()), null, java.util.UUID.randomUUID());
+        return com.legend.testexec.NoEdgeRun.NONE.open(plan(), null);
     }
 
-    private static com.legend.testexecutionplan.TestPlan plan(
-            Map<Integer, List<com.legend.testexecutionplan.Extension>> byVerdict) {
+    private static com.legend.testexecutionplan.TestPlan plan() {
         var target = new com.legend.executionplan.ExecutionPlan.Target(
                 new com.legend.executionplan.ExecutionPlan.Database.Platform(
                         com.legend.planner.ConnectionPlans.type(com.legend.database.Databases.PLATFORM), null),
@@ -385,7 +382,7 @@ class HookRulingTest {
                 false);
         var step = new com.legend.testexecutionplan.TestPlan.Verdicts(List.of(verdict), null, null);
         return new com.legend.testexecutionplan.TestPlan(List.of(), List.of(step),
-                com.legend.testexecutionplan.TestPlan.Judge.HOST, Map.of(), byVerdict, false, target,
+                com.legend.testexecutionplan.TestPlan.Judge.HOST, Map.of(), false, target,
                 new com.legend.testexecutionplan.BodyFacts(false, false, true, "A", "meta::pure::functions::boolean::equal_Any_MANY__Any_MANY__Boolean_1_"));
     }
 
@@ -414,25 +411,13 @@ class HookRulingTest {
         }
     }
 
-    /** The closed list of the plan style's facet kinds (the orchestrator's ruling of 2026-11-17: a registry meets (a)
-     *  when it holds only the kinds' class literals): a private constructor and its lists of interfaces, KINDS and (since
-     *  2026-11-17, census B9: PlanStyle.twoForm's closed list, the orchestrator's ruling) TWO_FORMS; no method, no nested
-     *  type. */
+    /** Every facet kind is an interface (the orchestrator's ruling of 2026-11-17). (build 4 of the one-edition program, 2026-12-04: until then
+     *  theFacetRegistryHoldsNothingButItsList, which also held the closed list's registry, edge.PlanStyleFacets, to a
+     *  private constructor and its one list, TWO_FORMS, and each two-form kind to an interface: the registry and the
+     *  kinds are gone with PlanStyle.twoForm.) */
     @Test
-    void theFacetRegistryHoldsNothingButItsList() {
-        Class<?> registry = com.legend.edge.PlanStyleFacets.class;
-        assertEquals(0, registry.getDeclaredMethods().length, "PlanStyleFacets declares a method");
-        assertEquals(0, registry.getDeclaredClasses().length, "PlanStyleFacets declares a nested type");
-        // (KINDS, the facet kinds: deleted 2026-12-03 with the style's facet, census C07a and C07b)
-        assertEquals(List.of("TWO_FORMS"), java.util.Arrays.stream(registry.getDeclaredFields())
-                .filter(f -> !f.isSynthetic()).map(java.lang.reflect.Field::getName).toList());
-        for (java.lang.reflect.Constructor<?> c : registry.getDeclaredConstructors()) {
-            assertTrue(Modifier.isPrivate(c.getModifiers()) && c.getParameterCount() == 0, c.toString());
-        }
+    void theFacetKindsAreInterfaces() {
         for (Class<?> kind : SystemArchitectureTest.FACET_KINDS) {
-            assertTrue(kind.isInterface(), kind + " is no interface");
-        }
-        for (Class<?> kind : com.legend.edge.PlanStyleFacets.TWO_FORMS) {
             assertTrue(kind.isInterface(), kind + " is no interface");
         }
     }
@@ -483,51 +468,17 @@ class HookRulingTest {
     // PlanStyle.siteWords and the edge's recorder: deleted 2026-11-20 with the hook, stage B's B1 -- no words are
     // recorded at planning; the edge words a raise after the run, PureMessagesWordedTest)
 
-    /** PlanStyle.twoForm (the orchestrator's ruling of 2026-11-17, census B9): its kinds are a CLOSED list, pinned here
-     *  as an exact set (empty until the first family adds its kind, with a dated reason); the product's style answers the
-     *  caller's own product form, whatever the kind; the edge's refuses a kind outside the list by name. */
+    /** The plan style's object reference's connection, the product's none and legend-engine's door its tests' declared
+     *  one. (build 4 of the one-edition program, 2026-12-04: until then theTwoFormKindsAreAClosedListTheProductAnswersItsOwnForm, which also pinned the two-form
+     *  kinds as an exact set -- its last kind the door's edition, com.legend.planner.Edition, gone with PlanStyle.twoForm,
+     *  the edition the type-checker's alone -- and the product's and the edge's answers to twoForm. The record's own
+     *  surface is PlanStyleSurfaceTest's.) */
     @Test
-    void theTwoFormKindsAreAClosedListTheProductAnswersItsOwnForm() {
-        // the two-form kinds, an exact set; each added with its family and its dated reason:
-        // (DateTimeTexts (census B9, 2026-11-17: a DateTime's text in a message) and ListTexts (census B8, 2026-11-17,
-        // TEXT_FORMS: a list's text, the product's JSON form, the edge's legend-pure one): gone 2026-12-03, the
-        // one-edition program's L7, census C11 and C10 -- a list's text is Pure's [a, b] in every edition (the user's
-        // ruling that day, register S316), and legend-pure's and legend-engine's editions write dateTimeTextAsPure and
-        // formatAsPure for a written DateTime's text; a shrink); JsonGrammar (census C1,
-        // 2026-11-17, register S144: a judge's JSON grammar, the product's strict JSON, the edge's json-simple);
-        // (RelationCounting, census C1, 2026-11-17, register S137: left 2026-11-24, B3 step 2 -- the planner refuses a
-        // relation counted as one, upstream's count a body rewritten by the edge's test-body door before planning)
-        assertEquals(List.of(
-                // A4 of the compatibility program (stage A ratified by the user 2026-11-19; moved down by the user's
-                // ruling of 2026-11-19 ~20:45 ("Approved to move guards down"); rule 4 of the rules of record):
-                // JsonGrammar, CrossKindNumbers, VerdictNumbers, RenderedTextRule, DateLiteralTexts and GoldenNullWord
-                // left with the database judge's compatibility arms (each was asked by the database judge alone)
-                // (TestDataPlanner.Printing, census C1, 2026-11-17, L9, a test-data timestamp's text: left 2026-12-03, C13
-                // of the one-edition program -- a fact of the generator's code's edition, LitePrinting.TO_THE_SECOND)
-                // (ExecutedValues, train 17 item 2, 2026-11-18, a serialized root's string-entry value: gone 2026-11-30,
-                // part B's B8b -- legend-engine's json-builder envelope printed at the edge where a test reads it; a
-                // shrink)
-                // (RoutedQueries, J5 of the edge audit, 2026-11-17, an execute's routing activity: gone 2026-12-03, census
-                // C15 of the one-edition program, the user's ruling that day -- the set a query was routed to is a product
-                // fact of every door's activity, and legend-engine's door prints the routed query where a test reads it;
-                // a shrink)
-                // (ActivityTexts, an execute's activity SQL: gone 2026-12-03, C14 of the one-edition program -- every
-                // door's activity reports lite's own SQL; a shrink)
-                // (LoweringForms, the audit's K5, 2026-11-17, the lowering's two-form choices: gone 2026-12-03 with its
-                // last form, the one-edition program's L7, census C12d -- an object reference's connection is the door's
-                // connection data, PlanStyle#objectReferenceConnection; a shrink)
-                // (VerdictWords, census J29's: left 2026-11-21, item 3's S3 -- one catalog words every assert failure)
-                // (DatabaseSettingsForm, a database's settings: the door's connection data since P8 of the one-edition
-                // proof, 2026-12-02, no style's kind; a shrink)
-                // Edition (the edition program's step 2, 2026-11-25;
-                // docs/records/edition-plan-to-finish-stage-b-2026-11-25.md sections 2.2 and 2.3: per native, the product
-                // rule a door's audience means, and where the audience's own code runs; the product's has no row and
-                // stamps nothing. The kind the other lowering forms fold into. 2026-11-26: the planner's Edition in the
-                // lowering's EditionTable's place -- it makes the table for the statement's database, which the
-                // lowering must not see: one kind before and after)
-                com.legend.planner.Edition.class),
-                com.legend.edge.PlanStyleFacets.TWO_FORMS,
-                "the two-form kinds, an exact set: a kind is added here with its family and its dated reason");
+    void theObjectReferencesConnectionIsTheDoorsData() {
+        // (every two-form kind's history, a closed list emptied kind by kind: DateTimeTexts, ListTexts, JsonGrammar,
+        // CrossKindNumbers, VerdictNumbers, RenderedTextRule, DateLiteralTexts, GoldenNullWord, Printing,
+        // ExecutedValues, RoutedQueries, ActivityTexts, LoweringForms, VerdictWords, DatabaseSettingsForm, and last
+        // Edition, build 4 of the one-edition program, 2026-12-04)
         // (the routing activity's two forms, RoutedQueries: gone 2026-12-03, census C15 -- the product's fact at every
         // door, legend-engine's print at its door where a test reads it)
         // (a DateTime's text and a list's text, each the product's own on the product's style and the edge's on the
@@ -541,23 +492,17 @@ class HookRulingTest {
         // connection is the door's connection data, the product's none and legend-engine's door its tests' declared one)
         assertTrue(PlanStyle.PRODUCT.objectReferenceConnection().isEmpty(),
                 "the product's object reference names no connection (register S362)");
-        assertTrue(com.legend.edge.PureText.UPSTREAM.objectReferenceConnection()
+        assertTrue(com.legend.edge.PureText.EDGE_CONNECTION.objectReferenceConnection()
                         .startsWith("{\"_type\":\"RelationalDatabaseConnection\""),
                 "legend-engine's door names its tests' declared connection: "
-                        + com.legend.edge.PureText.UPSTREAM.objectReferenceConnection());
+                        + com.legend.edge.PureText.EDGE_CONNECTION.objectReferenceConnection());
         // (VerdictWords' two forms -- lite's for the product, legend-pure's for the edge, one name in the plan -- went
         // 2026-11-21, item 3's S3: one catalog words every assert failure, so the style answers no words)
         // census J29's reads() went with A4 of the compatibility program (stage A ratified by the user 2026-11-19;
         // moved down by the user's ruling of 2026-11-19 ~20:45 ("Approved to move guards down")): the database judge
         // plans for the product alone, so it reads each side WRITTEN, as lite's sentences do
-        Runnable productForm = () -> { };
-        assertTrue(PlanStyle.PRODUCT.twoForm(Runnable.class, productForm) == productForm,
-                "the product answers the caller's own form");
-        NotImplementedException refused = assertThrows(NotImplementedException.class,
-                () -> com.legend.edge.PureText.UPSTREAM.twoForm(Runnable.class, productForm));
-        assertTrue(refused.getMessage().contains("none of the declared kinds"), refused.getMessage());
-        assertThrows(NullPointerException.class, () -> PlanStyle.PRODUCT.twoForm(Runnable.class, null),
-                "no default: the caller passes the product form");
+        // (twoForm's pins, the product answering the caller's own form and the edge refusing an undeclared kind by
+        // name: gone with twoForm, build 4 of the one-edition program, 2026-12-04)
     }
 
     /** The hooks' capabilities decide, never a null or the rules (census C1, the orchestrator's ruling of 2026-11-17):
@@ -637,7 +582,7 @@ class HookRulingTest {
     // ((b) for a facet hook, J16 of 2026-11-18, theProductStyleRefusesEveryFacetAsk: the product's style refused every
     // facet hook's ask by name. Gone 2026-12-03 with the style's facet, census C07a and C07b of the one-edition
     // program: no style answers a facet; each facet hook is the door's to install in a run's options, and the product's
-    // options carry none, onlyTheHarnessesDoorInstallsTheSqlTextArm and onlyTheHarnessesDoorInstallsThePlanTexts.)
+    // options carry none, onlyTheHarnessesDoorInstallsThePlanTexts.)
 
     /** (c) and (d): every implementer of a ruled hook, in the product's and the edge's jars, is an edge class -- pinned
      *  by name, so a new one is seen. */
@@ -670,9 +615,8 @@ class HookRulingTest {
                 // and C07b; the step after inlining is a method reference of the edge's, EnginePlans.AFTER_INLINING,
                 // no class, and the harness's door input carries it)
                 "UpstreamPlans <- com.legend.compat.EnginePlanTexts",
-                "EngineTestText <- com.legend.compat.EdgeEngineTestText",
-                "TextCollector <- com.legend.compat.SqlTextVerdicts$Deferring",
-                "TextCollector <- com.legend.compat.SqlTextVerdicts$Collecting",
+                // (EngineTestText <- com.legend.compat.EdgeEngineTestText, and TextCollector <- SqlTextVerdicts$Deferring
+                // and $Collecting: gone with the old SQL-text arm, the one-seam program's build 1, 2026-12-04; a shrink)
                 // (SqlTextVerdicts' database-judge collector, a TextCollector and a BatchTexts: deleted with the hook,
                 // NARROWS A HOOK THE USER RULED -- A4 of the compatibility program, stage A ratified by the user
                 // 2026-11-19; moved down by the user's ruling of 2026-11-19 ~20:45 ("Approved to move guards down"))
@@ -947,7 +891,7 @@ class HookRulingTest {
         assertEquals(List.of(),
                 notTheProducts(com.legend.edge.PureText::dialect), "a door's dialect that is not the product's: a"
                         + " mechanism of its own, which goes to its home (the edition, connection data), never a dialect");
-        assertTrue(notTheProducts(com.legend.compat.HarnessText::dialect).size() >= 2,
+        assertTrue(notTheProducts(com.legend.compat.HarnessText.HARNESS_CONNECTION::dialect).size() >= 2,
                 "the check bites: the tests' harness's own DuckDB and Postgres are named");
     }
 

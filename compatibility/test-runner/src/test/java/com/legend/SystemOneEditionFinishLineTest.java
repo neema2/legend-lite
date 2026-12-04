@@ -35,7 +35,12 @@ class SystemOneEditionFinishLineTest extends OneEditionFinishLineTest {
             // the plan texts the tests' harness's door installs (compat.EnginePlanTexts: the step after inlining and the
             // seed SQL texts), the core's own step neutral; the core's rows of C07 are gone
             live("C07 the plan texts the harness installs", "com.legend.testplan.UpstreamPlans", Fate.HARNESS_HOOK),
-            live("C09 the engine-text assert arm", "com.legend.testplan.EngineTestText", Fate.HARNESS_HOOK),
+            // gone 2026-12-04, the one-seam program's build 1: the arm deleted -- an assert on legend-engine's SQL text is
+            // recognised where the corpus's door admits the body (compat.SqlTextAtTheDoor, Harness.CORPUS's marks) and
+            // judged at the edge from its planned sides; its fate the door's input (HARNESS_HOOK until then: the arm was to
+            // stay a harness hook behind the door's setting) -- the fate reclassified, PENDING THE USER'S WORD (the
+            // build's audit, 2026-12-04: a row's fate moves on the user's word)
+            new Row("C09 the engine-text assert arm", "com.legend.testplan.EngineTestText", Fate.DOOR_INPUT, false),
             live("C26 the judge", "com.legend.testplan.PlanningOptions$JudgeMode", Fate.KEEP),
             // gone 2026-12-02, L8: the test planner asked the run's style who it was; the doors' one definition holds rule
             // 4 where a judge is chosen (HookRulingTest.theHostIsTheOnlyJudgeAtACompatibilityDoor)
@@ -100,7 +105,7 @@ class SystemOneEditionFinishLineTest extends OneEditionFinishLineTest {
 
     /** The rows still to leave over the whole system: measured 2026-12-02 (L1), 50 of 65 (the core's 37; C26's link,
      *  C29a, C29b, C30, C42 and C43; and H01 twice, H02, H04, H05, H11 and H12). The finish line is 0. */
-    private static final int SYSTEM_TO_GO = 3;   // item 22 (3) of the plan of record, each a deletion: 50 -> 49, L8.1 (2026-12-02): H05 left; 49 -> 45, L8.2: H01 twice, H02, H04; 45 -> 44, L8's C26: the judge's link to the audience; 44 -> 43, L8's C30 relabelled a harness hook on the user's word (option A), not deleted; 43 -> 35, L2 (2026-12-02): C12e, C12f, C37, C42, C43, C44, H11, H12; 35 -> 34, L3 (P7 reworked): C29a, the host judge implements the equality function the body's plan names; 34 -> 33, L3: C12a, parseDecimal Pure's exact decimal in every edition (option A, S365); 33 -> 29, L4: C16d, C17, C18, C19, the tables and the stamp; 29 -> 26, L4: C02, C08, C12b; 26 -> 24, L4 (2026-12-03): C16c, C25, the flags settled by the planner; 24 -> 23, L6 (2026-12-03): C03, H2's settings a list, its connection's data; 23 -> 22, L5 (2026-12-03): C16b, legend-engine's PCT door writes the store query; 22 -> 21, L7 (2026-12-03): C38, a door words a model's compile errors; 21 -> 20, L7: C39, a mount words a store's refusal; 20 -> 19, L7: C29b, the run's hearing words a caught error; 19 -> 18, L7: C35's needsAPlan; 18 -> 17, L7: C34, legend-pure's cell text a receiver at the edge; 17 -> 16, L7 (2026-12-03): C14, every door's activity reports the SQL lite ran; 16 -> 15, L7 (2026-12-03): C05, the trace comment an edition row; 15 -> 13, L7 (2026-12-03, the user's "Yes on run id"): C35's execution and planned, the run's id a fact of every answer; 13 -> 12, L7 (2026-12-03, the user's "One object - okay"): C12c, legend-engine's one object bare printed at its door; 12 -> 10, L7 (2026-12-03, the user's "Connection - okay"): C12d, a reference's connection the door's connection data, and with it C12, the lowering's two-form kind; 10 -> 9, L7 (2026-12-03, the user's "Test data - okay"): C13, the generator's printing, the routes laying out the tables and rows the plan states; 9 -> 8, L7 (2026-12-03, the user's ruling of that day, item 35): C15, the routing activity a product fact, legend-engine's print of the routed query at its door; 8 -> 7, L7 (2026-12-03, item 35): C06, a graph key the call as Pure writes it, legend-engine's presenter re-spells it; 7 -> 5, L7 (2026-12-03, the user's "Okay let's do it"): C10, a list's text Pure's in every edition, and C11, a written DateTime's text legend-pure's a function its edition and legend-engine's write; 5 -> 3, L7 (2026-12-03, the user's "Yes to the first two", item 35): C07a and C07b, the plan texts answered after inlining by the one neutral step the harness alone installs (its door's input a harness hook, C07)
+    private static final int SYSTEM_TO_GO = 2;   // 3 -> 2, build 4 of the one-edition program, 2026-12-04: C16a, the planner's edition and its check; item 22 (3) of the plan of record, each a deletion: 50 -> 49, L8.1 (2026-12-02): H05 left; 49 -> 45, L8.2: H01 twice, H02, H04; 45 -> 44, L8's C26: the judge's link to the audience; 44 -> 43, L8's C30 relabelled a harness hook on the user's word (option A), not deleted; 43 -> 35, L2 (2026-12-02): C12e, C12f, C37, C42, C43, C44, H11, H12; 35 -> 34, L3 (P7 reworked): C29a, the host judge implements the equality function the body's plan names; 34 -> 33, L3: C12a, parseDecimal Pure's exact decimal in every edition (option A, S365); 33 -> 29, L4: C16d, C17, C18, C19, the tables and the stamp; 29 -> 26, L4: C02, C08, C12b; 26 -> 24, L4 (2026-12-03): C16c, C25, the flags settled by the planner; 24 -> 23, L6 (2026-12-03): C03, H2's settings a list, its connection's data; 23 -> 22, L5 (2026-12-03): C16b, legend-engine's PCT door writes the store query; 22 -> 21, L7 (2026-12-03): C38, a door words a model's compile errors; 21 -> 20, L7: C39, a mount words a store's refusal; 20 -> 19, L7: C29b, the run's hearing words a caught error; 19 -> 18, L7: C35's needsAPlan; 18 -> 17, L7: C34, legend-pure's cell text a receiver at the edge; 17 -> 16, L7 (2026-12-03): C14, every door's activity reports the SQL lite ran; 16 -> 15, L7 (2026-12-03): C05, the trace comment an edition row; 15 -> 13, L7 (2026-12-03, the user's "Yes on run id"): C35's execution and planned, the run's id a fact of every answer; 13 -> 12, L7 (2026-12-03, the user's "One object - okay"): C12c, legend-engine's one object bare printed at its door; 12 -> 10, L7 (2026-12-03, the user's "Connection - okay"): C12d, a reference's connection the door's connection data, and with it C12, the lowering's two-form kind; 10 -> 9, L7 (2026-12-03, the user's "Test data - okay"): C13, the generator's printing, the routes laying out the tables and rows the plan states; 9 -> 8, L7 (2026-12-03, the user's ruling of that day, item 35): C15, the routing activity a product fact, legend-engine's print of the routed query at its door; 8 -> 7, L7 (2026-12-03, item 35): C06, a graph key the call as Pure writes it, legend-engine's presenter re-spells it; 7 -> 5, L7 (2026-12-03, the user's "Okay let's do it"): C10, a list's text Pure's in every edition, and C11, a written DateTime's text legend-pure's a function its edition and legend-engine's write; 5 -> 3, L7 (2026-12-03, the user's "Yes to the first two", item 35): C07a and C07b, the plan texts answered after inlining by the one neutral step the harness alone installs (its door's input a harness hook, C07)
 
     @Override
     protected List<Row> rows() {
@@ -167,8 +172,9 @@ class SystemOneEditionFinishLineTest extends OneEditionFinishLineTest {
         // the test runner's carriers a test plan never names (L1's review): the audience, the run hook and its hearing,
         // the host judge's forms, the engine-text arm and its collector
         // (com.legend.testexec.HostForms: deleted 2026-12-03, L7's C29b)
+        // (com.legend.testplan.EngineTestText and TextCollector: deleted 2026-12-04 with the arm, the one-seam program's
+        // build 1)
         all.addAll(Set.of("com.legend.test.Audience", "com.legend.testexec.EdgeRun", "com.legend.testexec.EdgeHearing",
-                "com.legend.testplan.EngineTestText", "com.legend.testplan.TextCollector",
                 // the plan texts the harness installs (2026-12-03, census C07a and C07b)
                 "com.legend.testplan.UpstreamPlans"));
         return all;
@@ -180,13 +186,13 @@ class SystemOneEditionFinishLineTest extends OneEditionFinishLineTest {
         // (com.legend.testexec.HostForms: deleted 2026-12-03, L7's C29b)
         all.addAll(Set.of("com.legend.testexec.EdgeRun", "com.legend.testexecutionplan.Edge",
                 "com.legend.testexecutionplan.Extension",
-                "com.legend.testplan.EngineTestText",
+                // (com.legend.testplan.EngineTestText and TextCollector: deleted 2026-12-04 with the arm, the one-seam
+                // program's build 1)
                 // the plan texts the harness installs (2026-12-03, census C07a and C07b)
                 "com.legend.testplan.UpstreamPlans",
                 // closed over the census (L1's review): the audience, the engine-text collector, the run hook's hearing
                 // (the one-form JSON grammar, JsonGrammar: deleted 2026-12-02, L2, census C42)
-                "com.legend.test.Audience",
-                "com.legend.testplan.TextCollector", "com.legend.testexec.EdgeHearing"));
+                "com.legend.test.Audience", "com.legend.testexec.EdgeHearing"));
         return all;
     }
 
@@ -195,7 +201,11 @@ class SystemOneEditionFinishLineTest extends OneEditionFinishLineTest {
             // beyond the core's: the harness's style, the test runner's sink of a moved run, the run hook and its
             // hearing, the host judge's forms, the ledger recorder, the plan's compatibility records, the engine-text arm
             // and its collectors, the audience, the one-form JSON grammar
-            Map.entry("com.legend.database.PlanStyle", Set.of("com.legend.compat.HarnessText$Style")),
+            // (com.legend.database.PlanStyle -> compat.HarnessText$Style: gone build 4 of the one-edition program, 2026-12-04 -- the style a record no door
+            // implements; a down move)
+            // + build 4 of the one-edition program, 2026-12-04: the harness's writers for the style's one hook, a method reference (HarnessText::writer); GROWN,
+            // pending the user's word -- the hook the build names, the SQL dialect layer's one entry
+            Map.entry("com.legend.database.PlanStyle$Writers", Set.of("com.legend.compat.HarnessText (lambda, 1)")),
             Map.entry("com.legend.exec.ProgramRunner$ProgramSink", Set.of("com.legend.testexec.TestRunner$Moved")),
             // + the doors' one definition's, 2026-12-02 (L8, C30 option A, the user's word): the corpus's audience, written
             // in its tests' code until then (where this list could not see it)
@@ -208,13 +218,18 @@ class SystemOneEditionFinishLineTest extends OneEditionFinishLineTest {
             // (com.legend.testexec.HostForms, implemented by compat.CompiledPureHostForms and testexec.LiteHostForms:
             // deleted 2026-12-03, L7's C29b -- the hearing words a caught error)
             Map.entry("com.legend.testexecutionplan.Edge", Set.of("com.legend.compat.CompatEdge", "com.legend.testexecutionplan.NoEdge")),
-            Map.entry("com.legend.testexecutionplan.Extension", Set.of("com.legend.compat.Appeal", "com.legend.compat.EffectTexts", "com.legend.compat.EngineTextJudgment", "com.legend.compat.PrintedSides$Print", "com.legend.compat.RefereeLoad")),
-            // + the product's object, 2026-12-03 (the one-seam audit, 2026-12-03, the user's "we can do A" -- INTERIM under the one-seam goal (AGENTS.md): still a hook, its call sites counted by OneSeamLedgerTest)
-            Map.entry("com.legend.testplan.EngineTestText", Set.of("com.legend.compat.EdgeEngineTestText", "com.legend.testplan.NoEngineTestText")),
+            // 2026-12-04, the one-seam program's build 1: compat.Appeal (now the replay facts' holder, no record) and
+            // compat.EngineTextJudgment, the old arm's records, gone; the door's record, SqlTextAtTheDoor$Judged, in their
+            // place -- a record of the door's input (PENDING THE USER'S WORD as a listed hook type of that seam, with
+            // TypedJudgedAtEdge$Judgment)
+            Map.entry("com.legend.testexecutionplan.Extension", Set.of("com.legend.compat.EffectTexts", "com.legend.compat.PrintedSides$Print", "com.legend.compat.RefereeLoad", "com.legend.compat.SqlTextAtTheDoor$Judged")),
+            // (com.legend.testplan.EngineTestText, by compat.EdgeEngineTestText and testplan.NoEngineTestText: deleted
+            // 2026-12-04 with the arm, the one-seam program's build 1)
             // + the plan texts the harness's door installs, 2026-12-03 (census C07a and C07b of the one-edition program)
             // + the product's object, 2026-12-03 (the one-seam audit, 2026-12-03, the user's "we can do A" -- INTERIM under the one-seam goal (AGENTS.md): still a hook, its call sites counted by OneSeamLedgerTest)
-            Map.entry("com.legend.testplan.UpstreamPlans", Set.of("com.legend.compat.EnginePlanTexts", "com.legend.testplan.NoUpstreamPlans")),
-            Map.entry("com.legend.testplan.TextCollector", Set.of("com.legend.compat.SqlTextVerdicts$Collecting", "com.legend.compat.SqlTextVerdicts$Deferring")));
+            Map.entry("com.legend.testplan.UpstreamPlans", Set.of("com.legend.compat.EnginePlanTexts", "com.legend.testplan.NoUpstreamPlans")));
+            // (com.legend.testplan.TextCollector, by SqlTextVerdicts$Collecting and $Deferring: deleted 2026-12-04 with
+            // the arm, the one-seam program's build 1)
 
     @Override
     protected Map<String, Set<String>> hooks() {
@@ -424,9 +439,13 @@ class SystemOneEditionFinishLineTest extends OneEditionFinishLineTest {
             // the LITE-PCT ratchet's generator sets lite's own door before channel B is first read
             Map.entry("PctRatchets.java", 1),
             // the tests of the doors: channel A's, and the edge's ties at each edition
-            Map.entry("PctPlanRouteAudienceTest.java", 11),   // 6 -> 11 (2026-12-02, the audit of L8, finding 3): its
+            Map.entry("PctPlanRouteAudienceTest.java", 14),   // 11 -> 14 (the audit of build 4 (one-edition program), 2026-12-04, fix 1; GROWN, pending the user's word):
+            // its PCT case admitted at each of the three doors, the edition each types it in   // 6 -> 11 (2026-12-02, the audit of L8, finding 3): its
             // five lookups of a door by its word, which the first pattern did not see
-            Map.entry("UpstreamTiesTest.java", 4),   // 3 -> 4 (2026-12-03, the one-edition program's L5, census C16b):
+            Map.entry("UpstreamTiesTest.java", 1),
+            // + the audit of build 4 (one-edition program), 2026-12-04, fix 1 (GROWN, pending the user's word): each harness door's admit pinned to its edition
+            Map.entry("DoorEditionsTest.java", 5),   // 4 -> 1 (build 4 of the one-edition program, 2026-12-04, a down move: the test names each case's door,
+            // and its reads of the style's edition went with editionOf); 3 -> 4 (2026-12-03, the one-edition program's L5, census C16b):
             // legend-engine's PCT door sends its typed case as the harness's door does (HarnessDoor.ENGINE.sent), where
             // its own style said its programs ran in the store
             // the body router's engine-text programs, run with legend-pure's door's parts for the corpus's harness (L8's

@@ -4,13 +4,13 @@
 package com.legend.testexec;
 
 import com.legend.base.Nullable;
-import com.legend.testexecutionplan.AssertListener;
 import com.legend.testexecutionplan.TypedSide;
 
 /**
  * THE RUN RECORD of one body's run (the plan-as-data design's hole 6, 2026-11-09): what the run's judges share while
- * the plan runs -- the compatibility appeals they hold, the listener that keeps reports back while one is held, and
- * whether the assert being judged carries a caller's message. Made by {@link TestRunner#run} and handed to each judge
+ * the plan runs -- the run's hearing of the compatibility edge, the program's reader and the body's equality (the
+ * listener that kept reports back while an appeal was held, and whether the assert being judged carried a caller's
+ * message: deleted with the hold, the one-seam program's build 1, 2026-12-04). Made by {@link TestRunner#run} and handed to each judge
  * that needs it, explicitly: until hole 6 three thread-locals carried it ({@code Appeals.OPEN},
  * {@code CallerMessage.DEPTH}, {@code RunReader.CURRENT}), state no signature showed. The run's output, never planned
  * and never read back into a run.
@@ -19,8 +19,6 @@ final class BodyRun {
 
     /** The run's hearing of the compatibility appeals (the edge's, or the product's refusal: {@link EdgeRun}). */
     private final EdgeHearing hearing;
-    /** How many messaged asserts are being judged (nested: an assert inside a messaged one's helper). */
-    private int messaged;
     /** The program's reader while it runs, as its sink holds it (an unrolled element's caller's message read through
      *  it where that element fails: item 3's S4 step 3); a final view of the sink's own field, never a second copy (the
      *  code-shape guard's explicit mutable state). */
@@ -55,11 +53,6 @@ final class BodyRun {
         return hearing.caught(e);
     }
 
-    /** The listener the run's judges tell: the caller's, its reports kept back while an appeal is held. */
-    @Nullable AssertListener listener() {
-        return hearing.listener();
-    }
-
     /** An unrolled element's caller's message (item 3's S4 step 3, the user's decision 4): {@code side} read through
      *  the program's reader and shaped only when the judge asks, its element having failed; null where it has none. */
     java.util.function.@Nullable Supplier<TypedSide> message(
@@ -78,25 +71,8 @@ final class BodyRun {
         }
     }
 
-    /** A messaged assert is being judged until the scope closes. */
-    Scope messaged() {
-        messaged++;
-        return () -> messaged--;
-    }
-
     /** An edge-judged comparison at its verdict step ({@link EdgeHearing#judged}). */
     TypedSide judged(com.legend.testexecutionplan.HostJudgment.EdgeJudged e, java.util.List<TypedSide> sides) {
-        return hearing.judged(e, sides, messaged > 0);
-    }
-
-    /** A step of the body that writes is about to run ({@link EdgeHearing#writing}). */
-    void writing() {
-        hearing.writing();
-    }
-
-    /** A judgment's scope, closed when it ends. */
-    interface Scope extends AutoCloseable {
-        @Override
-        void close();
+        return hearing.judged(e, sides);
     }
 }

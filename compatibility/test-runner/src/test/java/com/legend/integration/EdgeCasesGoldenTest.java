@@ -128,11 +128,11 @@ class EdgeCasesGoldenTest {
                 + "->extend(~t: r|$r.at->toOne()->toString())->select(~t)->from(" + StorelessRuntime.RUNTIME + ")");
     }
 
-    private static final Map<String, PlanStyle> STYLES = new LinkedHashMap<>();
+    private static final Map<String, com.legend.testing.Lean.Door> STYLES = new LinkedHashMap<>();
 
     static {
-        STYLES.put("upstream", com.legend.edge.PureText.UPSTREAM);
-        STYLES.put("pure_v1", com.legend.edge.PureText.PURE_V1);
+        STYLES.put("upstream", com.legend.testing.EdgeDoors.PURE);
+        STYLES.put("pure_v1", com.legend.testing.EdgeDoors.ENGINE);
     }
 
     private static final java.util.regex.Pattern IDS = java.util.regex.Pattern.compile(
@@ -144,29 +144,29 @@ class EdgeCasesGoldenTest {
                 .replace("\n", "\\n");
     }
 
-    private static String answer(TestBackend backend, PlanStyle style, String query) {
+    private static String answer(TestBackend backend, com.legend.testing.Lean.Door door, String query) {
         String model = backend.withStorelessRuntime("Class s::P { name: String[1]; }\n");
         try {
             // a last step that prints a relation answers as legend-pure's and legend-engine's doors answer it (stage B's
             // B2b S5a, 2026-11-24): lifted (edge.PrintedRelations, the one rule B3's lift reads too), the relation run and
             // printed in Java from its rows -- until then the edge composed the text in SQL, which S5a deleted
-            com.legend.TypedQuery typed = com.legend.Compiler.query(com.legend.Compiler.compileModel(model), query)
-                    .inEdition(Lean.editionOf(style));
+            com.legend.TypedQuery typed = door.typed(com.legend.Compiler.query(com.legend.Compiler.compileModel(model),
+                    query));
             // each style's own door: legend-pure's (UPSTREAM) lifts a value's print and the whole tail, legend-engine's
             // a relation's print with its replaces
             com.legend.edge.PrintedRelations.Lifted lifted = com.legend.edge.PrintedRelations.lift(typed,
-                    style == com.legend.edge.PureText.UPSTREAM);
+                    door == com.legend.testing.EdgeDoors.PURE);
             if (lifted != null && lifted.written() != null) {
                 // a literal's print, written at the door: nothing is run
                 return "VALUE\t" + lifted.answers() + ":" + lifted.answer(lifted.written()) + ";";
             }
             if (lifted != null) {
                 List<String> text = new java.util.ArrayList<>();
-                try (java.sql.Connection c = backend.open(style)) {
+                try (java.sql.Connection c = backend.open(door.style())) {
                     com.legend.Execution.run(lifted.relation(), StorelessRuntime.RUNTIME,
                             com.legend.exec.SessionSource.given(com.legend.testbackend.TestSessions.over(c)),
                             com.legend.exec.PlanSessions.of(com.legend.testbackend.TestSessions.over(c)),
-                            com.legend.exec.ProductRun.Establish.DECLARED_SETUP, java.util.Set.of(), style,
+                            com.legend.exec.ProductRun.Establish.DECLARED_SETUP, java.util.Set.of(), door.style(),
                             new com.legend.result.Output.Rows(lifted.writer(text::add)),
                             com.legend.result.Batcher.DEFAULT_CAPACITY);
                 } catch (java.sql.SQLException | IOException e) {
@@ -178,7 +178,7 @@ class EdgeCasesGoldenTest {
                 }
                 return "VALUE\t" + lifted.answers() + ":" + lifted.answer(text.get(0)) + ";";
             }
-            Lean.Result r = Lean.runInStyle(model, query, StorelessRuntime.RUNTIME, backend, style);
+            Lean.Result r = Lean.runAt(model, query, StorelessRuntime.RUNTIME, backend, door);
             StringBuilder cells = new StringBuilder(r.shape().name()).append('\t');
             for (List<Object> row : r.rows()) {
                 for (Object v : row) {
@@ -207,7 +207,7 @@ class EdgeCasesGoldenTest {
         }
         for (DatabaseType type : types) {
             TestBackend backend = TestBackends.of(type);
-            for (Map.Entry<String, PlanStyle> style : STYLES.entrySet()) {
+            for (Map.Entry<String, com.legend.testing.Lean.Door> style : STYLES.entrySet()) {
                 for (Map.Entry<String, String> c : CASES.entrySet()) {
                     out.append(type.name().toLowerCase(java.util.Locale.ROOT)).append('\t').append(style.getKey())
                             .append('\t').append(c.getKey()).append('\t')

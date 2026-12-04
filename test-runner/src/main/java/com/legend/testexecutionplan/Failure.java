@@ -64,7 +64,7 @@ public record Failure(Kind kind, @Nullable String message, LegendCompileExceptio
                 case ASSERT_FAILED -> record.code() instanceof com.legend.error.AssertKind;
                 case MODEL, TYPE_INFERENCE, RESOLUTION, MAPPING_RESOLUTION, SCHEMA_INVARIANT, ISLAND_SYNTAX ->
                         record.code() instanceof com.legend.error.CompileKind;
-                case NOT_IMPLEMENTED, RAW_SQL_REFUSAL, WALLED_BODY, DIALECT_CAPABILITY, NOT_A_CONSTANT -> false;
+                case NOT_IMPLEMENTED, RAW_SQL_REFUSAL, WALLED_BODY, DIALECT_CAPABILITY -> false;
             };
             if (!codeIsKinds) {
                 throw new IllegalArgumentException("a " + kind + " failure's record is not its kind's code: "
@@ -94,11 +94,8 @@ public record Failure(Kind kind, @Nullable String message, LegendCompileExceptio
 
     /** The exception classes a planning failure is raised as, each by its class's name: a closed list (a class not
      *  listed fails the planning that recorded it, by name -- never a stand-in class). */
-    /** An exception that names its own kind (a planning library's class this records layer cannot name). */
-    public interface Kinded {
-        /** The kind this exception is recorded as. */
-        Kind failureKind();
-    }
+    // (Kinded, an exception that named its own kind -- the old SQL-text arm's NotAConstant alone: deleted with the arm,
+    // the one-seam program's build 1, 2026-12-04; every kind is named by its class)
 
     public enum Kind {
         NOT_IMPLEMENTED("com.legend.error.NotImplementedException"),
@@ -115,26 +112,24 @@ public record Failure(Kind kind, @Nullable String message, LegendCompileExceptio
         SCHEMA_INVARIANT("com.legend.error.SchemaInvariantException"),
         DATA("com.legend.error.DataError"),
         ASSERT_FAILED("com.legend.error.AssertFailed"),
-        DIALECT_CAPABILITY("com.legend.sql.DialectCapability"),
-        /** the engine-text arm's refusal of a text side that is not a constant: answered at planning (the body is
-         *  refused by name), never raised at run. Named by the exception itself ({@link Kinded}), never by its class's
-         *  name (the class moved twice; census C1, 2026-11-17: the edge's call failed on a stale name) */
-        NOT_A_CONSTANT(null);
+        DIALECT_CAPABILITY("com.legend.sql.DialectCapability");
+        // (NOT_A_CONSTANT, the old SQL-text arm's refusal of a text side that was not a constant: deleted with the arm,
+        // the one-seam program's build 1, 2026-12-04)
         // (Java's own exceptions -- IllegalStateException, IllegalArgumentException, UnsupportedOperationException,
         // ArithmeticException, NumberFormatException, NullPointerException, ClassCastException,
         // IndexOutOfBoundsException, NoSuchElementException, DateTimeException, UncheckedIOException -- gone 2026-11-21,
         // stage B's BE-P: a defect of lite's fails loud, never a planned failure (the user's "defects def fail loud"
         // and "D"), so no Java class rides the test plan)
 
-        /** The exception class's binary name; null where the exception names its kind itself ({@link Kinded}). */
-        private final @Nullable String className;
+        /** The exception class's binary name. */
+        private final String className;
 
-        Kind(@Nullable String className) {
+        Kind(String className) {
             this.className = className;
         }
 
-        /** The exception class's binary name, or null where the exception names its kind itself ({@link Kinded}). */
-        public @Nullable String className() {
+        /** The exception class's binary name. */
+        public String className() {
             return className;
         }
 

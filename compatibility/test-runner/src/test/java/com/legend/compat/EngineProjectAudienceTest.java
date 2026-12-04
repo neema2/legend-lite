@@ -42,7 +42,7 @@ class EngineProjectAudienceTest {
     @Test
     void itsThreePartsAreTheEnginesTestsStyleARunThatHearsNoAppealAndTheEdgesDoor() {
         EngineProjectAudience audience = EngineProjectAudience.INSTANCE;
-        assertSame(PureText.ENGINE_TESTS, audience.options(false).planning().style());
+        assertSame(PureText.EDGE_CONNECTION, audience.options(false).planning().style());
         // judged by the host: rule 4 of the compatibility program's rules of record, held where the judge is chosen since
         // the one-edition program's L8 (2026-12-02, census C26; the test planner asked the style until then)
         org.junit.jupiter.api.Assertions.assertEquals(com.legend.testplan.PlanningOptions.JudgeMode.HOST,
@@ -53,10 +53,9 @@ class EngineProjectAudienceTest {
                 () -> audience.options(false).judgedAs(com.legend.testdoor.ExecuteOptions.NONE.withJudgeMode(
                         com.legend.testplan.PlanningOptions.JudgeMode.BOTH)));
         assertTrue(refused.getMessage().contains("the host judge is compatibility's only judge"), refused.getMessage());
-        // the product's arm, which claims no assert (the one-seam audit, 2026-12-03: an absent arm until then)
-        org.junit.jupiter.api.Assertions.assertSame(com.legend.testplan.NoEngineTestText.NONE,
-                audience.options(false).planning().sqlTextArm(),
-                "a legend-engine project's tests judge no engine text: only the tests' harness's door installs the arm");
+        // (the product's SQL-text arm in the options, which claimed no assert: gone with the arm, the one-seam program's
+        // build 1, 2026-12-04 -- a legend-engine project's tests judge no engine text: only the corpus's door recognises
+        // such an assert, compat.Harness.CORPUS's marks)
         org.junit.jupiter.api.Assertions.assertSame(ProjectRun.INSTANCE, audience.edgeRun());
     }
 

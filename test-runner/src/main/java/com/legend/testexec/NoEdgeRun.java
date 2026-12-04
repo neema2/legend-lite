@@ -5,20 +5,16 @@ package com.legend.testexec;
 
 import com.legend.base.Nullable;
 import com.legend.error.NotImplementedException;
-import com.legend.exec.Sessions;
-import com.legend.executionplan.ExecutionPlan;
 import com.legend.testexecutionplan.AssertListener;
 import com.legend.testexecutionplan.HostJudgment;
 import com.legend.testexecutionplan.TestPlan;
 import com.legend.testexecutionplan.TypedSide;
 
 import java.util.List;
-import java.util.function.Function;
 
 /**
  * THE PRODUCT'S ANSWER TO THE EDGE'S RUN HOOK (census C2, 2026-11-17; G7, no null): a run hears no compatibility
- * appeal. Its hearing tells the caller's listener as it is, and refuses an edge-judged comparison and an appeal BY NAME,
- * pointing to the edge -- as a plan naming an appeal is refused when the run opens. Every other implementation of
+ * appeal. Its hearing refuses an edge-judged comparison and a printed side BY NAME, pointing to the edge. Every other implementation of
  * {@link EdgeRun} and {@link EdgeHearing} is the edge's.
  */
 public final class NoEdgeRun implements EdgeRun {
@@ -37,18 +33,19 @@ public final class NoEdgeRun implements EdgeRun {
     // and the project's tests run compat.ProjectRun, which prints them at the edge)
 
     @Override
-    public EdgeHearing open(TestPlan plan, @Nullable AssertListener callers, java.util.UUID execution) {
-        if (!plan.extensionsByVerdict().isEmpty()) {
-            throw new NotImplementedException("a test plan naming the compatibility edge's appeals " + WHY);
-        }
-        return new Hearing(callers);
+    public EdgeHearing open(TestPlan plan, @Nullable AssertListener callers) {
+        // (a plan naming the edge's appeals by number refused here: deleted with the plans' appeals, the one-seam
+        // program's build 1, 2026-12-04 -- an edge-judged comparison is refused at its verdict, below)
+        return HEARING;
     }
 
-    /** A run that hears no appeal: the caller's listener as it is. */
-    private record Hearing(@Nullable AssertListener listener) implements EdgeHearing {
+    private static final Hearing HEARING = new Hearing();
+
+    /** A run that hears no appeal. */
+    private record Hearing() implements EdgeHearing {
 
         @Override
-        public TypedSide judged(HostJudgment.EdgeJudged j, List<TypedSide> sides, boolean messaged) {
+        public TypedSide judged(HostJudgment.EdgeJudged j, List<TypedSide> sides) {
             throw new NotImplementedException("an edge-judged comparison " + WHY);
         }
 
@@ -68,22 +65,6 @@ public final class NoEdgeRun implements EdgeRun {
             return LiteWords.caught(error);
         }
 
-        @Override
-        public void writing() {
-            // no appeal is held: nothing a write could stale
-        }
-
-        @Override
-        public void decide(Sessions.Session session, com.legend.exec.SystemDatabase.Leases systemSessions,
-                Function<ExecutionPlan.Target, Sessions.Session> sessions) {
-            // nothing held
-        }
-
-        @Override
-        public RuntimeException afterFailure(RuntimeException runFailed, Sessions.Session session,
-                com.legend.exec.SystemDatabase.Leases systemSessions,
-                Function<ExecutionPlan.Target, Sessions.Session> sessions) {
-            return runFailed;
-        }
+        // (writing, decide and afterFailure: deleted with the hold, the one-seam program's build 1, 2026-12-04)
     }
 }

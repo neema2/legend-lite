@@ -12,10 +12,11 @@ package com.legend.compiler.spec.edition;
  * code sets it, where it types the code ({@code TypedQuery.inEdition}, {@code Compiler.compileErrors}).
  *
  * <p>The type-checker reads it through {@link EditionRules}, which turns each construct whose meaning depends on it
- * into an ordinary typed call that means the same in every edition. One reader after the type-checker remains, an
- * interim check that chooses nothing: {@code planner.PlanEnv.refuseAnothersEdition} refuses a query typed in one
- * edition and planned in another door's style, until the style carries no edition (the one-edition program's E-9); and
- * the style's own differences, still decided after the type-checker, are the census's rows to move (E-3 to E-8).
+ * into an ordinary typed call that means the same in every edition. No reader after the type-checker remains: the
+ * interim check that chose nothing, {@code planner.PlanEnv.refuseAnothersEdition} (a query typed in one edition and
+ * planned in another door's style refused), was deleted with the style's edition by build 4 of the one-edition program,
+ * 2026-12-04 -- the style is connection data, and a door's admit types its code in its edition
+ * ({@code edge.DoorEditionsTest} pins each door's).
  *
  * <p>What an edition means is a row of {@link EditionRules}, an exhaustive switch over these three with a register row;
  * there is no other place a difference between lite, legend-pure and legend-engine is to be written. How an answer is

@@ -53,7 +53,7 @@ class DatabaseHalfDe5Test {
 
     /** The compatibility edge's options: the plan handle ({@code executionPlan}'s value, its nodes and text) is
      *  legend-engine's, so a body that reads one runs on the edge's style (D's hook fold, a4ac096b5, 2026-11-16). */
-    private static final ExecuteOptions EDGE = ExecuteOptions.NONE.withStyle(com.legend.edge.PureText.UPSTREAM)
+    private static final ExecuteOptions EDGE = ExecuteOptions.NONE.withStyle(com.legend.edge.PureText.EDGE_CONNECTION)
             // the plan handle's rows are the harness's step after inlining (C07, 2026-12-03), installed with the edge's
             // style as the harness's door installs it
             .withUpstreamPlans(com.legend.compat.EnginePlanTexts.INSTANCE);
@@ -75,7 +75,8 @@ class DatabaseHalfDe5Test {
         try (Connection conn = TestBackends.platform().open()) {
             var ctx = Compiler.compileModel(StorelessRuntime.with(model, TestBackends.platform().type()));
             com.legend.testdoor.TestExecution.runProgram(
-                    com.legend.testing.Program.asItsStylesDoorTypes(options).apply(Compiler.query(ctx, body)),
+                    (options == EDGE ? com.legend.testing.EdgeDoors.PURE : com.legend.testing.Lean.Door.LITE)
+                            .typed(Compiler.query(ctx, body)),
                     StorelessRuntime.RUNTIME,
                     com.legend.exec.SessionSource.given(com.legend.testbackend.TestSessions.over(conn)), null,
                     // the edge's style is heard by the edge's run hook (census C1, 2026-11-17: one choice of words)

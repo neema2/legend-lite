@@ -26,7 +26,9 @@ import java.util.Objects;
  * @param judge      the judge the body's asserts were planned for
  * @param extensionsByStep    the compatibility edge's records planned at a step, by the step's index (an effect's or a
  *                            seed's ledger texts: the plan-as-data design's step 8, 2.7); empty under lite's own rules
- * @param extensionsByVerdict the edge's records planned for a verdict, by its id; empty under lite's own rules
+ *                            (extensionsByVerdict, the edge's records planned for a verdict by its id -- the old
+ *                            SQL-text arm's appeals: deleted with the arm and the hold, the one-seam program's build 1,
+ *                            2026-12-04; an edge-judged comparison carries its record in its judgment)
  * @param answersLastVerdict  the body's last statement is an assert: its verdict is the body's answer, written as host
  *                            rows to the caller's sink (a fact the planner decides; the slice 2 invariant audit's hole
  *                            3, 2026-11-08: the router decided it after the run from the planner's objects)
@@ -40,8 +42,7 @@ import java.util.Objects;
  *                            audience)
  */
 public record TestPlan(List<ExecutionPlan.Parameter> parameters, List<TestStep> steps, Judge judge,
-        Map<Integer, List<Extension>> extensionsByStep, Map<Integer, List<Extension>> extensionsByVerdict,
-        boolean answersLastVerdict, ExecutionPlan.Target session, BodyFacts facts) {
+        Map<Integer, List<Extension>> extensionsByStep, boolean answersLastVerdict, ExecutionPlan.Target session, BodyFacts facts) {
 
     public TestPlan {
         Objects.requireNonNull(session, "session");
@@ -54,16 +55,10 @@ public record TestPlan(List<ExecutionPlan.Parameter> parameters, List<TestStep> 
             throw new IllegalArgumentException("a test plan has at least one step");
         }
         extensionsByStep = copied(extensionsByStep);
-        extensionsByVerdict = copied(extensionsByVerdict);
     }
 
     // (2026-11-08, the slice 3 invariant audit: the two shorter constructors went -- each defaulted answersLastVerdict
     // to false, a latent default that would drop hole 3's fact; every plan states it)
-
-    /** The same plan carrying {@code byVerdict}, its verdicts' records (the appeals they name). */
-    public TestPlan withExtensionsByVerdict(Map<Integer, List<Extension>> byVerdict) {
-        return new TestPlan(parameters, steps, judge, extensionsByStep, byVerdict, answersLastVerdict, session, facts);
-    }
 
     // (answerSizeWords and withAnswerSizeWords, the answer's refusal of no rows worded at planning: deleted with
     // stage B's B1, 2026-11-20, errors as records -- the run raises the refusal as its record)

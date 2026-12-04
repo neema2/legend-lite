@@ -184,30 +184,9 @@ public record PlanEnv(ModelContext ctx, @Nullable String runtimeFqn,
                 ? d.type() : null;
     }
 
-    /** The door's edition ({@link Edition}): the product's, or a compatibility door's own. */
-    public Edition edition() {
-        return style.twoForm(Edition.class, LiteEdition.INSTANCE);
-    }
-
-    /**
-     * REFUSES A QUERY TYPED IN ONE DOOR'S EDITION AND PLANNED IN ANOTHER'S STYLE (step 6B's slice 7; the user's ruling,
-     * 2026-11-28: "Slice 2 yes refuse"). A door's comparison is a function the type-checker calls where it types the
-     * query ({@code builtin.Comparisons}), so a query typed in lite's edition and planned in a compatibility door's
-     * style would be answered by lite's comparisons under the door's table for everything else, and the reverse
-     * likewise: one program read two ways. Every door types the query in its own edition ({@code TypedQuery.inEdition})
-     * and plans it in its own style; this holds a harness to the same. (Two values compared until the style carries no
-     * edition, the one-edition program's E-9: until E-2, 2026-12-01, a comparison setting each, compared by the
-     * functions they chose.)
-     */
-    public void refuseAnothersEdition(com.legend.compiler.spec.SpecCompiler specs) {
-        com.legend.compiler.spec.edition.Edition styles = edition().typedIn();
-        com.legend.compiler.spec.edition.Edition typed = specs.edition();
-        if (typed != styles) {
-            throw new IllegalStateException("a query typed in one door's edition (" + typed
-                    + ") is planned in another's style (" + styles + "): type it in the edition of the style it is"
-                    + " planned in (TypedQuery.inEdition), as the door does");
-        }
-    }
+    // (edition() and refuseAnothersEdition, the door's edition asked of its style and the check that a query was typed in
+    // it, C16a: deleted by build 4 of the one-edition program, 2026-12-04 -- the edition is the type-checker's alone,
+    // handed to it by the door that admits the code, TypedQuery.inEdition; the style is connection data)
 
     /** A Lowerer configured by this environment: its frame's time zone and its door's connection data. (Its style's
      *  text facets went with census C10 and C11, 2026-12-03.) (The trace text, an activity's comment cell: gone 2026-12-03, C05 of the
