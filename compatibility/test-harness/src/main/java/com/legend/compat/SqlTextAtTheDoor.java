@@ -518,8 +518,26 @@ public final class SqlTextAtTheDoor {
             }
             population = sides.get(p.demand());
         }
-        return run.decidedAtTheDoor(appeal(d, j, golden), golden, ours, textEqual, sides.get(rows.demand()),
-                population);
+        com.legend.testexecutionplan.TypedSide ourRows = sides.get(rows.demand());
+        enumsHeld(d, ourRows);
+        return run.decidedAtTheDoor(appeal(d, j, golden), golden, ours, textEqual, ourRows, population);
+    }
+
+    /** The audit's item: the referee reads a column as an enumeration only where its type is in the door's set, so a
+     *  column of our rows typed by a qualified name the set does not hold (an enumeration the door's superset missed,
+     *  or a class) fails by name here, never read as no enumeration. A graph's rows carry no columns to decode. */
+    private static void enumsHeld(Judged d, com.legend.testexecutionplan.TypedSide ourRows) {
+        if (ourRows instanceof com.legend.testexecutionplan.TypedSide.Graph) {
+            return;
+        }
+        for (var c : ourRows.columns()) {
+            String type = c.pureType();
+            if (type != null && type.contains("::") && !d.enums().enums().contains(type)) {
+                throw new IllegalStateException(d.name() + " (sql-text): our rows' column '" + c.name() + "' is typed by '"
+                        + type + "', which the door's enumerations do not hold (an enumeration the door missed, or a"
+                        + " class): the referee would read it as no enumeration");
+            }
+        }
     }
 
     /** The appeal's facts, made from the door's record, the target the rows read and, for a plan's text, what the

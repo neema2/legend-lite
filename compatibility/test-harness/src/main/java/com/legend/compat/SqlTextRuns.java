@@ -205,6 +205,11 @@ final class SqlTextRuns {
         };
     }
 
+    /** SPIKE E, the orchestrator's E2 item 2 (THE ONE SWITCH, this line): true, a door's assert with no row verdict
+     *  (our rows not planned or not read, or the referee declined) FAILS whatever the texts say; false, as the base,
+     *  equal texts hold. The arm's asserts keep the base's rules (its equal texts hold before any appeal). */
+    static final boolean NO_ROW_VERDICT_FAILS = true;
+
     /** SPIKE E (the user's ruling of 2026-12-04: the rows always decide): the rows leg over our rows and the page
      *  population as the run handed them, typed sides of the assert read as any side is: the golden replayed by the
      *  {@code referee}, its verdict the assert's, the text the contract only where the referee declines. */
@@ -246,7 +251,7 @@ final class SqlTextRuns {
                     + " stand in): " + rv.detail());
             case DECLINED -> {
                 declinedTo(listener, name, "oracle-declined");
-                yield textEqual ? ok()
+                yield textEqual && !NO_ROW_VERDICT_FAILS ? ok()
                         : fail(name + " (sql-text, oracle declined: "
                                 + rv.detail() + "): expected " + golden
                                 + ", got " + ours);
@@ -258,7 +263,7 @@ final class SqlTextRuns {
     static TypedSide underivableAt(com.legend.testexecutionplan.@com.legend.base.Nullable AssertListener listener,
             String name, String failedAs, @com.legend.base.Nullable String message, boolean textEqual, String golden,
             String ours) {
-        return underivable(listener, name, failedAs, message, textEqual, golden, ours);
+        return underivable(listener, name, failedAs, message, textEqual && !NO_ROW_VERDICT_FAILS, golden, ours);
     }
 
     /** Our rows underivable: the decline counted, the text the contract (§3.7), the failure in its words. */
