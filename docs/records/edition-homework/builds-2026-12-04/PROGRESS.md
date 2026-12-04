@@ -55,3 +55,27 @@ rules and the diff, never the report):**
 of the door's input (0 call sites); the core's contract with the test runner +11 members and +10 test-only doors; two
 register rows (`SqlTextAtTheDoor`, `EdgeJudgedPlans`); `TypedSide#rowCount` and `#rows` read by the edge alone; the
 ten tests that newly pass (7 on zero rows) and the moved failure messages.
+
+## Builds 2, 3 and 4 started beside build 1 (2026-12-04), so nothing waits
+
+The user, 2026-12-04: "keep going don't stop until fully done". Each in its own session with a warm Bazel, each from
+a brief that carries the plan's section 1a (the hidden-switch checklist) and a STOP rule for any new hook, flag or
+check; each audited independently and merged by the working session, in the order 1, 4, 3, 2.
+
+| Build | Session (its spike's) | Branch | Base | Depends on |
+|---|---|---|---|---|
+| 4, `PlanStyle` as connection data and `Writers` | spike A | `claude/build-planstyle-f4703r` | the working branch `8a84aa09` | nothing; merges the working branch once build 1 is on it |
+| 3, no plan or SQL text for tests | spike E | `claude/build-noplantext-f4703r` | build 1's head `a5542f5b` | build 1's audit fixes, merged when they arrive |
+| 2, one preparation in the planner | spike F | `claude/build-one-prep-f4703r` | build 1's head `a5542f5b` | build 3's deletion commit, merged before its final measure |
+
+**Decided by the working session in the briefs, each to be put to the user with its build:**
+- *Build 3 refuses by the core's existing refusal* (`StepAfterInlining.refusal`, register S427), not by new door
+  code: no second list of names.
+- *The executed plan handle* (`execute(executionPlan(...), ...)`, 28 corpus tests) becomes one rewrite at the
+  compatibility door's input and the planner's peel is deleted, in its OWN commit; lite's own door then refuses the
+  shape as S427 says (today it answers rows). Pending the user's word.
+- *Build B's vector rule is not ported* unless something still reaches it: with `toSQLString` refused by name
+  wherever it stands, `testAdjustDateTranslationInMappingAndQuery` fails honestly without it. Build 2 checks and
+  reports the test's sentence on each lane.
+- *Build 4's guards for the safety net that went with the planner's edition check:* who may construct a `PlanStyle`;
+  every door admits before planning; each with a bite test.
