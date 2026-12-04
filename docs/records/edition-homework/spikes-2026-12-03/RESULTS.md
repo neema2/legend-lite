@@ -101,6 +101,22 @@ the text, "rows underivable") word their failure differently unless a side's fai
 value; the audit's finding 3 (declared sides change a body's shape) applies to this form the same and is measured the
 same.
 
+**RULED by the user, 2026-12-04** (to the count above and "our rows as an ordinary side"): "Even if the texts are
+equal, I don't mind always running the sql for row match no matter if equal or not". So:
+- **The rows always decide.** An SQL-text assert's rows are read and the golden is replayed whether or not the two
+  texts are equal; equal texts are no longer a pass on their own. The read on demand is dropped, and with it the
+  reader handed to the hook, the demand declared beside the sides, and the read that was none of the three things exec
+  may do beyond the plan's statements: none of those needs a ruling any more.
+- **What the text is still for** (to be confirmed by spike E's census, not assumed): the sentence of a failure
+  ("expected ..., got ..."), and the answer where the reference cannot replay the golden or our rows cannot be read
+  (today "the text is the contract": 28 and 17 tests a lane, failing on the text). Whether an SQL-text assert needs
+  OUR text at all then is a question of its own, and a large one: our text is what the step after inlining exists to
+  answer.
+- **What may move, to be listed by the build:** the one assert in 1,660 whose texts are equal is now compared by rows
+  too (a match keeps it passing; a divergence would be new information; a decline leaves the text deciding).
+- **Still owed by the user when it is built:** the goals of record's P1 line, which says the appeal runs its own
+  statements after the body's run; it would say an SQL-text assert's rows are ordinary sides of its assert.
+
 **What the row counts mean.** About nine matches in ten compare at least one row, seven in ten at least two: the referee is
 real evidence for most of the corpus. About 7% of the matches (and 110 tests, 4% of the corpus) are empty against
 empty; up to 68 tests pass on nothing. Two honest uses: a match of nothing against nothing is REPORTED as its own
