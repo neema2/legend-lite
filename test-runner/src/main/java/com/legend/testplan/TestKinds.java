@@ -481,8 +481,7 @@ final class TestKinds implements ProgramKinds {
         // or a DDL text collection mapped over it (the aggregation-aware setUp; the corpus burn-down, 2026-11-06)
         List<TypedSpec> ddl = raw == null || form != null ? null : Seeds.ddlTextSource(raw, program.lets());
         List<String> texts = form != null ? form.texts(program.query().context(), program.dialect())
-                : ddl != null ? Seeds.ddlTexts(ddl, program.lets(), program.query().context(),
-                        program.query().specs(), program.style(), afterInlining) : null;
+                : ddl != null ? Seeds.ddlTexts(st.prepared(), ddl.size()) : null;
         if (st.prepared() instanceof Prepared.Effect e) {
             effects.add(e);
         } else if (st.prepared() instanceof Prepared.EffectfulMap && raw != null && texts != null) {

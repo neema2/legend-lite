@@ -318,7 +318,7 @@ final class HostAsserts implements TestDoor.Asserts {
             at = BodyDriver.frameReplaceEnv(statement, frames, env, before, specs);
             // the hook on the body's environment, as the walk's (BodyCompiler hands it seg.env()): an inline frame it
             // builds takes no renames from the statement's frames (the M9c audit's F6)
-            hook = BodyDriver.spliceHook(frames, before, specs, env)::apply;
+            hook = BodyDriver.spliceHook(frames, before, specs, env);
         } catch (RuntimeException e) {
             // the frame environment raised: the walk raises it before the arm is entered (S1)
             return planned(AssertVerdicts.HostAssert.raisingBeforeTheArm(AssertVerdicts.listenerName(bare),
@@ -459,7 +459,7 @@ final class HostAsserts implements TestDoor.Asserts {
         AssertVerdicts.SpliceHook hook;
         try {
             at = BodyDriver.frameReplaceEnv(statement, frames, env, before, specs);
-            hook = BodyDriver.spliceHook(frames, before, specs, env)::apply;
+            hook = BodyDriver.spliceHook(frames, before, specs, env);
         } catch (RuntimeException e) {
             return planned(AssertVerdicts.HostAssert.raisingBeforeTheArm(name,
                     com.legend.testexecutionplan.Failures.planned(e, "HostAsserts.planAssertError: the frame environment")), HostSides.Planned.NONE, env);

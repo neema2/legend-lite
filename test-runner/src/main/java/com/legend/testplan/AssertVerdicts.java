@@ -47,8 +47,7 @@ public final class AssertVerdicts {
      * an execute() frame compiles the SPLICED chain — identical to the
      * ordinary-statement path (audit 19d B2; splice pin:
      * AssertVerdictSpliceTest). Null = no frames in scope. */
-    public interface SpliceHook extends java.util.function.BiFunction<TypedSpec,
-            java.util.Set<String>, TypedSpec> {
+    public interface SpliceHook extends com.legend.compiler.spec.ResultEnvelopeSplice.Frames {
     }
 
     /**
@@ -66,7 +65,7 @@ public final class AssertVerdicts {
 
     static DatabasePlan planDatabase(com.legend.testplan.VerdictBatch batch, TypedSpec bare, List<TypedSpec> letPrefix,
             SpecCompiler specs, BodyDriver.ExecEnv env,
-            java.util.function.@com.legend.base.Nullable BiFunction<TypedSpec, java.util.Set<String>, TypedSpec> rawHook) {
+            @com.legend.base.Nullable SpliceHook rawHook) {
         if (isHelperCall(bare, env)) {
             // a helper call at the root reduced once to the assert it is (M10c item 4): gated and adjudicated as that
             // assert, under its own name -- as the walk's prepareValue opens the batch's root for the reduced assert
@@ -114,7 +113,7 @@ public final class AssertVerdicts {
      *  would then count it and give the body back, and the walk would count it again). */
     static DatabaseGate databaseGate(TypedSpec bare, List<TypedSpec> letPrefix,
             SpecCompiler specs, BodyDriver.ExecEnv env,
-            java.util.function.@com.legend.base.Nullable BiFunction<TypedSpec, java.util.Set<String>, TypedSpec> rawHook) {
+            @com.legend.base.Nullable SpliceHook rawHook) {
         if (isHelperCall(bare, env)) {
             // a helper call at the root reduced once to the assert it is (M10c item 4): the gate and the planning pass
             // read the reduced root, as planHost plans it on the host road
@@ -166,7 +165,7 @@ public final class AssertVerdicts {
      *  the engine text from the judgment, the rest from the arm's shape over the root's arguments. */
     private static DatabaseGate gateOf(HostAssert shape, TypedSpec bare, List<TypedSpec> letPrefix, SpecCompiler specs,
             BodyDriver.ExecEnv env,
-            java.util.function.@com.legend.base.Nullable BiFunction<TypedSpec, java.util.Set<String>, TypedSpec> rawHook) {
+            @com.legend.base.Nullable SpliceHook rawHook) {
         if (HostJudgment.core(shape.check().judgment()) instanceof HostJudgment.Raise) {
             return DatabaseGate.RAISES;
         }
@@ -193,7 +192,7 @@ public final class AssertVerdicts {
             return DatabaseGate.UNPLANNED;
         }
         List<TypedSpec> raw = (bare instanceof TypedUserCall u) ? u.args() : ((TypedNativeCall) bare).args();
-        SpliceHook hook = rawHook == null ? null : rawHook::apply;
+        SpliceHook hook = rawHook;
         boolean plans = switch (fn) {
             case ASSERT_EQUALS, ASSERT_NOT_EQUALS -> {
                 if (raw.size() < 2) {
@@ -338,9 +337,8 @@ public final class AssertVerdicts {
     private static @com.legend.base.Nullable TypedSide adjudicate(TypedSpec bare,
             List<TypedSpec> letPrefix, SpecCompiler specs,
             BodyDriver.ExecEnv env,
-            java.util.function.@com.legend.base.Nullable BiFunction<TypedSpec,
-                    java.util.Set<String>, TypedSpec> rawHook) {
-        SpliceHook hook = rawHook == null ? null : rawHook::apply;
+            @com.legend.base.Nullable SpliceHook rawHook) {
+        SpliceHook hook = rawHook;
         // (a lineage tree print against its golden, judged as LINES: the compatibility door's rewrite since step 9's S10,
         // 2026-11-30, compat.UpstreamTestBodies.lineageGoldensAsLines -- the body arrives here with it made)
         TypedSpec unwrapped = com.legend.compiler.spec.AssertConditions.distinctTrueWrapper(bare);
@@ -735,9 +733,8 @@ public final class AssertVerdicts {
 
     static @com.legend.base.Nullable HostAssert planHost(TypedSpec bare, List<TypedSpec> letPrefix,
             SpecCompiler specs, BodyDriver.ExecEnv env,
-            java.util.function.@com.legend.base.Nullable BiFunction<TypedSpec,
-                    java.util.Set<String>, TypedSpec> rawHook) {
-        SpliceHook hook = rawHook == null ? null : rawHook::apply;
+            @com.legend.base.Nullable SpliceHook rawHook) {
+        SpliceHook hook = rawHook;
         if (bare instanceof com.legend.compiler.spec.typed.TypedJudgedAtEdge judged) {
             // an assert a compatibility door handed its edge (the one-seam program's build 1), planned generically
             return EdgeJudgedPlans.plan(judged, letPrefix, specs, env, hook);
@@ -1166,8 +1163,7 @@ public final class AssertVerdicts {
 
     static @com.legend.base.Nullable QuantifiedShape quantifiedShape(com.legend.compiler.spec.typed.TypedMap qm,
             List<TypedSpec> letPrefix, SpecCompiler specs, BodyDriver.ExecEnv env,
-            java.util.function.@com.legend.base.Nullable BiFunction<TypedSpec,
-                    java.util.Set<String>, TypedSpec> rawHook) {
+            @com.legend.base.Nullable SpliceHook rawHook) {
         var lam = qm.mapper();
         // the collection through the caller's lets (let expected = [...])
         TypedSpec source = com.legend.compiler.spec.typed.Lets.bound(qm.source(), letPrefix);
@@ -1187,7 +1183,9 @@ public final class AssertVerdicts {
                 || source instanceof com.legend.compiler.spec.typed.TypedNewInstance
                 || source instanceof TypedNativeCall)) {
             TypedSpec last = com.legend.compiler.spec.UserCallInliner
-                    .forVerdictSource(specs, rawHook).reduceVerdictSource(source, letPrefix);
+                    .forVerdictSource(specs, rawHook == null ? null
+                            : com.legend.compiler.spec.ResultEnvelopeSplice.hook(rawHook))
+                    .reduceVerdictSource(source, letPrefix);
             if (last instanceof com.legend.compiler.spec.typed.TypedCollection) {
                 source = last;
             }
@@ -1260,15 +1258,14 @@ public final class AssertVerdicts {
             com.legend.compiler.spec.typed.TypedMap qm,
             List<TypedSpec> letPrefix, SpecCompiler specs,
             BodyDriver.ExecEnv env,
-            java.util.function.@com.legend.base.Nullable BiFunction<TypedSpec,
-                    java.util.Set<String>, TypedSpec> rawHook) {
+            @com.legend.base.Nullable SpliceHook rawHook) {
         QuantifiedShape sh = quantifiedShape(qm, letPrefix, specs, env, rawHook);
         if (sh == null) {
             return null;
         }
         if (sh.vectorPredMap() != null) {
             TypedSide planned = arm(env).quantifiedVector(vectorFamily(sh), sh.vectorPredMap(), sh.source(), sh.lam(),
-                    sh.root(), letPrefix, specs, env, rawHook == null ? null : rawHook::apply);
+                    sh.root(), letPrefix, specs, env, rawHook);
             if (planned != null) {
                 return planned;
             }
@@ -1289,14 +1286,15 @@ public final class AssertVerdicts {
             }
             List<TypedSpec> args = com.legend.compiler.spec.typed.Calls.argsOf(sh.root());
             return arm(env).perElement(vectorFamily(sh), pairs, args.get(0).info(), args.get(1).info(), letPrefix,
-                    specs, env, rawHook == null ? null : rawHook::apply);
+                    specs, env, rawHook);
         }
         TypedSide last = null;
         VerdictBatch batch = env.verdictBatch();
         for (int index = 0; index < elements.size(); index++) {
             TypedSpec element = elements.get(index);
             List<TypedSpec> reduced = com.legend.compiler.spec.AssertConditions
-                    .unrolledElement(specs, letPrefix, sh.lam(), element, rawHook);
+                    .unrolledElement(specs, letPrefix, sh.lam(), element, rawHook == null ? null
+                            : com.legend.compiler.spec.ResultEnvelopeSplice.hook(rawHook));
             List<TypedSpec> lets = new java.util.ArrayList<>(
                     reduced.subList(0, reduced.size() - 1));
             TypedSpec bareStmt = reduced.get(reduced.size() - 1);
@@ -1383,8 +1381,7 @@ public final class AssertVerdicts {
 
     static @com.legend.base.Nullable QuantifiedPlan planQuantified(TypedSpec bare, List<TypedSpec> letPrefix,
             SpecCompiler specs, BodyDriver.ExecEnv env,
-            java.util.function.@com.legend.base.Nullable BiFunction<TypedSpec,
-                    java.util.Set<String>, TypedSpec> rawHook) {
+            @com.legend.base.Nullable SpliceHook rawHook) {
         com.legend.compiler.spec.typed.TypedMap qm = quantifiedForm(bare);
         if (qm == null) {
             return null;
@@ -1395,7 +1392,7 @@ public final class AssertVerdicts {
         if (sh == null) {
             return null;
         }
-        SpliceHook hook = rawHook == null ? null : rawHook::apply;
+        SpliceHook hook = rawHook;
         NativeFn.Verdict family = NativeFn.Verdict.of(com.legend.compiler.spec.typed.Calls.calleeIdOf(sh.root()))
                 .orElse(null);
         if (sh.vectorPredMap() != null) {
@@ -1446,7 +1443,7 @@ public final class AssertVerdicts {
         List<Unrolled> out = new ArrayList<>(elements.size());
         for (TypedSpec element : elements) {
             List<TypedSpec> reduced = com.legend.compiler.spec.AssertConditions.unrolledElement(specs, letPrefix,
-                    sh.lam(), element, rawHook);
+                    sh.lam(), element, rawHook == null ? null : com.legend.compiler.spec.ResultEnvelopeSplice.hook(rawHook));
             List<TypedSpec> lets = new ArrayList<>(reduced.subList(0, reduced.size() - 1));
             TypedSpec root = reduced.get(reduced.size() - 1);
             HostAssert planned = planHost(root, lets, specs, env, rawHook);

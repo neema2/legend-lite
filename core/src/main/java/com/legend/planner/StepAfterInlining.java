@@ -18,7 +18,10 @@ import java.util.List;
  * program, 2026-12-03): each statement handed out to the step a program installed and taken back checked -- its type
  * intact, no user call written into it -- and a call of a function whose value the core does not compute refused by
  * name where the step left one, or where none is installed. Its own class, so the step's interface is a bare signature
- * (the hook rules, HookRulingTest).
+ * (the hook rules, HookRulingTest). A statement, an assert's side and a helper's root reach it through the planner's one
+ * preparation, {@code BodyPlanner.inlined} (the one-seam program's build 2, 2026-12-04: until then a statement's
+ * preparation, a side's and the test planner's helper root each called {@link #handed}, and the test planner's DDL texts
+ * asked it once more).
  */
 public final class StepAfterInlining {
 

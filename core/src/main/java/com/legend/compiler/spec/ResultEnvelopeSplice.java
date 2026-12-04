@@ -134,6 +134,15 @@ public final class ResultEnvelopeSplice {
         /** The same render for an INLINE execute call (a user-call
          * frame's query). */
         @com.legend.base.Nullable String relationalActivitySql(TypedNativeCall ec);
+
+        /** Whether the statement these frames served, as just inlined ({@code body}), is inlined once more with
+         *  them: a program's frames read a frame its first inlining pasted more than once as its CTE the second time
+         *  (B10's per-statement rule, {@code planner.ProgramFrames}), and answer no after the second; frames that read
+         *  a planned frame by reference where it is read (the judges') answer no. Asked after each inlining by the
+         *  planner's one preparation of a statement, an assert's side or a helper's root, before the step after
+         *  inlining (the one-seam program's build 2, 2026-12-04: until then the program's road alone asked it, through a
+         *  second recorder). Every implementation answers it; a decorator forwards it. */
+        boolean inlineAgain(List<TypedSpec> body);
     }
 
     /**
@@ -179,6 +188,11 @@ public final class ResultEnvelopeSplice {
                 return boundVars.contains(frameName) ? null
                         : frames.relationalActivitySql(frameName,
                                 activityNumber);
+            }
+
+            @Override
+            public boolean inlineAgain(List<TypedSpec> body) {
+                return frames.inlineAgain(body);
             }
 
         };
@@ -626,6 +640,11 @@ public final class ResultEnvelopeSplice {
             @Override
             public @com.legend.base.Nullable String relationalActivitySql(TypedNativeCall ec) {
                 return frames.relationalActivitySql(ec);
+            }
+
+            @Override
+            public boolean inlineAgain(List<TypedSpec> body) {
+                return frames.inlineAgain(body);
             }
         };
     }

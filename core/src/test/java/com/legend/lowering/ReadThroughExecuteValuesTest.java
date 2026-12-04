@@ -158,6 +158,11 @@ class ReadThroughExecuteValuesTest {
             public @com.legend.base.Nullable String relationalActivitySql(TypedNativeCall ec) {
                 return null;
             }
+
+            @Override
+            public boolean inlineAgain(java.util.List<TypedSpec> body) {
+                return false;
+            }
         };
     }
 

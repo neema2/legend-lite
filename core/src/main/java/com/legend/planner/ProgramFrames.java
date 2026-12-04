@@ -271,8 +271,9 @@ public final class ProgramFrames {
     /**
      * ONE INLINING'S READS of the program's frames -- the splice hook the inliner calls, re-entrantly, as it inlines a
      * statement. A recorder with one owner, the statement's preparation, which freezes it ({@link #reads}) when the
-     * inlining ends; a second inlining of the statement (its frames read as their CTE) is a recorder of its own
-     * ({@link #again}). The program's facts it adds to -- a stamp minted, an inline run's activity rows -- are the
+     * inlining ends; a second inlining of the statement (its frames read as their CTE) is asked of it by the planner's
+     * one preparation ({@link #inlineAgain}; the one-seam program's build 2, 2026-12-04: until then a recorder of its
+     * own). The program's facts it adds to -- a stamp minted, an inline run's activity rows -- are the
      * program's, kept by {@link ProgramFrames}.
      */
     final class Recorder implements ResultEnvelopeSplice.Frames {
@@ -280,8 +281,9 @@ public final class ProgramFrames {
         private final SpecCompiler specs;
         private final PlanEnv env;
         private final StatementRows rows;
-        /** The frames this inlining reads by reference to their CTE (the statement reads each more than once). */
-        private final Set<String> asCte;
+        /** The frames this inlining reads by reference to their CTE (the statement reads each more than once): none on
+         *  the first inlining, those it pasted more than once on the second ({@link #inlineAgain}). */
+        private final Set<String> asCte = new LinkedHashSet<>();
         /** The stamp this statement binds itself (an inline lazy frame it runs), or null. */
         private @Nullable String ownStamp;
         /** The frames this inlining asked for, in first-ask order (the hook is asked by every reader of a frame). */
@@ -295,20 +297,37 @@ public final class ProgramFrames {
             this.env = env;
             this.rows = rows;
             this.ownStamp = ownStamp;
-            this.asCte = Collections.unmodifiableSet(new LinkedHashSet<>(asCte));
+            this.asCte.addAll(asCte);
         }
 
-        /** What this inlining read, frozen. */
+        /** What the statement's inlining read, frozen when the recorder answered that no further inlining is wanted
+         *  ({@link #inlineAgain}) -- inside the planner's one preparation, before the step after inlining (the one-seam
+         *  program's build 2, 2026-12-04: the order by construction). One element once frozen. */
+        private final List<Reads> frozen = new java.util.ArrayList<>(1);
+
+        /** What this inlining read, frozen ({@link #frozen}); refused before it is. */
         Reads reads() {
-            return new Reads(ownStamp, definitions);
+            if (frozen.isEmpty()) {
+                throw new IllegalStateException("a statement's reads of the program's frames read before its inlining"
+                        + " ended: they are frozen when the recorder answers that no further inlining is wanted");
+            }
+            return frozen.get(0);
         }
 
-        /** The recorder of a second inlining of the statement, the frames this one's {@code body} pastes more than
-         *  once read as their CTE (B10's rule, per statement: a frame read once is pasted where it is read); null when
-         *  none is (one inlining suffices). A read is a paste of the frame's chain in {@code body}, the statement as
-         *  first inlined -- the hook is asked for a frame by its other readers too (its activities, its SQL text, its
-         *  size), which paste nothing (the M3 audit's B4). The second inlining binds the same stamp. */
-        @Nullable Recorder again(List<TypedSpec> body) {
+        /** Whether the statement is inlined again, the frames this inlining's {@code body} pastes more than once read
+         *  as their CTE the second time (B10's rule, per statement: a frame read once is pasted where it is read); no
+         *  when none is (one inlining suffices), and no after the second. A read is a paste of the frame's chain in
+         *  {@code body}, the statement as first inlined -- the hook is asked for a frame by its other readers too (its
+         *  activities, its SQL text, its size), which paste nothing (the M3 audit's B4). The second inlining binds the
+         *  same stamp and records afresh what it reads (the one-seam program's build 2, 2026-12-04: until then a second
+         *  recorder, {@code again}). Answering no freezes what the statement read ({@link #reads}). */
+        @Override
+        public boolean inlineAgain(List<TypedSpec> body) {
+            if (!asCte.isEmpty()) {
+                // the second inlining's: no third
+                frozen.add(new Reads(ownStamp, definitions));
+                return false;
+            }
             Set<String> twice = new LinkedHashSet<>();
             for (String name : asked) {
                 Frame f = frames.get(name);
@@ -317,10 +336,14 @@ public final class ProgramFrames {
                 }
             }
             if (twice.isEmpty()) {
-                return null;
+                frozen.add(new Reads(ownStamp, definitions));
+                return false;
             }
             rows.forgetOwn();
-            return new Recorder(letPrefix, specs, env, rows, ownStamp, twice);
+            asCte.addAll(twice);
+            asked.clear();
+            definitions.clear();
+            return true;
         }
 
         @Override

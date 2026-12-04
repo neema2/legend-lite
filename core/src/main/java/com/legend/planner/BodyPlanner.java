@@ -185,42 +185,132 @@ public final class BodyPlanner {
         return RootComparison.asking(lowerer, body, env, ctx, identity);
     }
 
-    /** A VALUE as the executor's body: the let prefix spliced, user calls
-     * inlined (with the caller's envelope hook), natives staged, stores
-     * resolved — the ONE road both the driver's evalValue and
-     * planValue take (leg 3.1b: the audit's one real duplication). */
-    public static List<TypedSpec> sideBody(TypedSpec value,
-            List<TypedSpec> letPrefix,
-            SpecCompiler specs, PlanEnv env,
-            java.util.function.@Nullable BiFunction<TypedSpec,
-                    Set<String>, TypedSpec> hook) {
-        return stagedSide(inlinedSide(value, letPrefix, specs, env, hook), specs, env);
+    /** A VALUE as the executor's body: the let prefix spliced, user calls inlined (with the caller's frames), handed
+     *  to the step after inlining, stores resolved -- the ONE road both the driver's evalValue and planValue take (leg
+     *  3.1b: the audit's one real duplication), through the planner's one preparation ({@link #side}). */
+    static List<TypedSpec> sideBody(TypedSpec value, List<TypedSpec> letPrefix, SpecCompiler specs, PlanEnv env,
+            com.legend.compiler.spec.ResultEnvelopeSplice.@Nullable Frames frames) {
+        return resolvedSide(side(value, letPrefix, specs, env, frames), specs);
     }
 
-    /** The inlined side: the let prefix spliced and user calls inlined — the
-     * form a literal-only side can be FOLDED from (a helper-built golden text is
-     * literal only after its call is inlined). */
-    public static List<TypedSpec> inlinedSide(TypedSpec value,
-            List<TypedSpec> letPrefix,
-            SpecCompiler specs, PlanEnv env,
-            java.util.function.@Nullable BiFunction<TypedSpec,
-                    Set<String>, TypedSpec> hook) {
-        List<TypedSpec> single = new ArrayList<>(letPrefix);
-        single.add(value);
-        var inliner = UserCallInliner.ofTestBody(specs, hook, true);
-        List<TypedSpec> body = new ArrayList<>(
-                inliner.inlineBody(single));
-        env.queryLets().putAll(inliner.queryLets());
-        return body;
+    /** A body prepared to the planner's point after inlining ({@link #inlined}): {@code written}, as the inliner left
+     *  it (its lets dissolved into their readers) -- the form a literal-only side is FOLDED from -- and {@code body},
+     *  as the step after inlining handed it back; with the lets the inliner consumed, in the order it met them, and
+     *  {@code env}, the environment the step and the resolver plan it in, its feature flags settled
+     *  ({@link #settled}). */
+    public record Inlined(List<TypedSpec> written, List<TypedSpec> body, Map<String, TypedSpec> lets, PlanEnv env) {
+        public Inlined {
+            written = List.copyOf(written);
+            body = List.copyOf(body);
+            lets = Collections.unmodifiableMap(new LinkedHashMap<>(lets));
+        }
     }
 
-    /** The inlined side handed to the step after inlining ({@link AfterInlining}; census C07b, 2026-12-03) and resolved
-     *  for execution. */
-    public static List<TypedSpec> stagedSide(List<TypedSpec> body,
-            SpecCompiler specs, PlanEnv env) {
+    /**
+     * THE PLANNER'S ONE PREPARATION TO ITS POINT AFTER INLINING (the one-seam program's build 2, 2026-12-04; spike F:
+     * until then two inliner set-ups, a statement's, {@code ProductStatements.inline}, and a side's, {@code
+     * inlinedSide}, three ways into the point). {@code statements} (the lets before a value, then the value) in
+     * {@code given}, its feature flags settled the statement's way ({@link #settled}), inlined by ONE inliner set-up --
+     * a test body's code stamped around its frames where {@code testBody}, its objects' sites under the statement's
+     * {@code mark} (null: none), its frames read through {@code frames} (null: none in scope) and inlined once more
+     * where they ask ({@link com.legend.compiler.spec.ResultEnvelopeSplice.Frames#inlineAgain}), its last
+     * {@code execute(...)} read as its frame's rows where {@code frameAnswered} -- then the lets it still READS put in
+     * the environment (a let dissolved everywhere is neither bound in the resolver, where it would rename a lambda
+     * parameter of its name, nor seeded), with those of {@code framesLets} it reads, and each statement handed to the
+     * step after inlining ({@link StepAfterInlining#handed}), whose one caller this is. Every statement, assert side
+     * and helper root the planner prepares comes through here.
+     */
+    static Inlined inlined(List<TypedSpec> statements, @Nullable Integer mark, boolean testBody,
+            boolean frameAnswered, com.legend.compiler.spec.ResultEnvelopeSplice.@Nullable Frames frames,
+            Map<String, TypedSpec> framesLets, SpecCompiler specs, PlanEnv given) {
+        PlanEnv env = settled(given, statements);
+        UserCallInliner inliner = UserCallInliner.ofTestBody(specs,
+                frames == null ? null : com.legend.compiler.spec.ResultEnvelopeSplice.hook(frames), testBody);
+        List<TypedSpec> written = frameAnswered(inliner.inlineBody(new ArrayList<>(statements), mark, true), frames,
+                frameAnswered);
+        // the frames asked after each inlining, before the step: once more where they want it (M3g, B10), and no after
+        // that -- a program's recorder freezes what the statement read when it answers no
+        if (frames != null && frames.inlineAgain(written)) {
+            inliner = UserCallInliner.ofTestBody(specs, com.legend.compiler.spec.ResultEnvelopeSplice.hook(frames),
+                    testBody);
+            written = frameAnswered(inliner.inlineBody(new ArrayList<>(statements), mark, true), frames,
+                    frameAnswered);
+            if (frames.inlineAgain(written)) {
+                throw new IllegalStateException("the frames asked for a third inlining of one statement: a statement"
+                        + " is inlined twice at most, its frames read twice or more as their CTE the second time");
+            }
+        }
+        Map<String, TypedSpec> lets = new LinkedHashMap<>(inliner.queryLets());
+        // the consumed lets the body still READS free: the resolver's bindings and the lowering's seeds (a graph-tree
+        // qualifier's argument keeps its source spelling and reads its let: the corpus's `customer($processingDate,
+        // $businessDate)` over an executeLegendQuery lambda's parameters, M10c item 12; a JSON source URL's template
+        // reads its let by name); and the lets the frames' chains consumed, read free here
+        Set<String> read = com.legend.compiler.spec.typed.FreeVars.ofBodyReadingTrees(written);
+        lets.forEach((name, value) -> {
+            if (read.contains(name)) {
+                env.queryLets().put(name, value);
+            }
+        });
+        framesLets.forEach((name, value) -> {
+            if (read.contains(name)) {
+                env.queryLets().putIfAbsent(name, value);
+            }
+        });
+        // the one neutral step after inlining (census C07b, 2026-12-03): each statement handed to the step the program
+        // installed and taken back checked; with none, a call of a function whose value the core does not compute
+        // refused by name
+        List<TypedSpec> body = new ArrayList<>(written);
         final List<TypedSpec> stageEnv = body;
         body.replaceAll(b -> StepAfterInlining.handed(b, stageEnv, specs, env));
-        return resolvedToExecute(resolver(specs, env, ProductStatements.sideStamp(body)), body, env);
+        return new Inlined(written, body, lets, env);
+    }
+
+    /** {@code env} with the feature flags {@code statements} carry settled into it, as written ({@link #featuresOf}:
+     *  the frame's, the environment's and the statements' own -- withFeatureFlags, legend-engine's second carrier,
+     *  which the resolver settles into the functions they make of legend-engine's calls; a flag nothing consumes
+     *  refused by name). The same set again for an environment already settled for those statements. */
+    static PlanEnv settled(PlanEnv env, List<TypedSpec> statements) {
+        return env.withFeatures(featuresOf(env, statements));
+    }
+
+    /** {@code body} with its last statement, an {@code execute(...)} of a relation-rooted query at its root, read as
+     *  its frame's chain where {@code frameAnswered} (a test program's answer: {@code ProductStatements.prepare}); as it
+     *  is otherwise. */
+    private static List<TypedSpec> frameAnswered(List<TypedSpec> body,
+            com.legend.compiler.spec.ResultEnvelopeSplice.@Nullable Frames frames, boolean frameAnswered) {
+        if (!frameAnswered || body.isEmpty()
+                || !(body.get(body.size() - 1) instanceof TypedNativeCall ec)
+                || NativeFn.Handle.of(ec.callee().id()).orElse(null) != NativeFn.Handle.EXECUTE) {
+            return body;
+        }
+        com.legend.compiler.spec.ResultEnvelopeSplice.View view = java.util.Objects.requireNonNull(frames,
+                "a frame's rows answered with no frames").inlineExecute(ec, false);
+        if (!view.relationRooted()) {
+            return body;
+        }
+        List<TypedSpec> out = new ArrayList<>(body);
+        out.set(out.size() - 1, view.chain());
+        return out;
+    }
+
+    /** {@code value}, an assert's side or the statement a helper's assert reduces to, after {@code letPrefix},
+     *  prepared by the planner's one preparation ({@link #inlined}) as a test body's own code: no statement mark, its
+     *  frames the judges' ({@code frames}), never a frame's rows; the lets it still reads kept in the body's
+     *  environment, by a statement's rule (until the one-seam program's build 2, 2026-12-04, a side kept EVERY let its
+     *  inliner consumed there, read or not). */
+    public static Inlined side(TypedSpec value, List<TypedSpec> letPrefix, SpecCompiler specs, PlanEnv env,
+            com.legend.compiler.spec.ResultEnvelopeSplice.@Nullable Frames frames) {
+        List<TypedSpec> single = new ArrayList<>(letPrefix);
+        single.add(value);
+        return inlined(single, null, true, false, frames, Map.of(), specs, env);
+    }
+
+    /** {@code side}'s body as the step after inlining handed it back, resolved for execution in the environment it
+     *  was prepared in, its own feature flags settled (the stamp a statement's mapping code takes:
+     *  {@code ProductStatements.sideStamp}). */
+    public static List<TypedSpec> resolvedSide(Inlined side, SpecCompiler specs) {
+        List<TypedSpec> body = new ArrayList<>(side.body());
+        return resolvedToExecute(resolver(specs, side.env(), ProductStatements.sideStamp(body)), body, side.env());
     }
 
     /** Phase H for a body that EXECUTES on the env's session: resolved, then every store it touches checked

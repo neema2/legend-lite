@@ -157,8 +157,7 @@ public final class JudgePlans {
      */
     static TypedSide evalSide(TypedSpec value, List<TypedSpec> letPrefix, SpecCompiler specs,
             BodyDriver.ExecEnv env, boolean identity, HostSides.Fold fold,
-            java.util.function.@com.legend.base.Nullable BiFunction<TypedSpec, java.util.Set<String>,
-                    TypedSpec> hook) {
+            AssertVerdicts.@com.legend.base.Nullable SpliceHook hook) {
         // the side is a constant the compiler answers; one that needs a plan would run a statement at planning --
         // refused by name (I2, 2026-11-07: the walk's run of the side in place deleted, measured unreached on every
         // lane; the old SQL-text arm's collector, which deferred a text side to the verdict step: deleted with the arm,
@@ -211,8 +210,7 @@ public final class JudgePlans {
      *  program's tokens, or their join: {@code joined}), else the wrapped side's plan. */
     static PlannedSide plannedSide(TypedSpec value, List<TypedSpec> letPrefix, SpecCompiler specs,
             BodyDriver.ExecEnv env, boolean identity, HostSides.Fold fold,
-            java.util.function.@com.legend.base.Nullable BiFunction<TypedSpec, java.util.Set<String>,
-                    TypedSpec> hook) {
+            AssertVerdicts.@com.legend.base.Nullable SpliceHook hook) {
         // a side a door took a print off (AGENTS.md, "the print rule", 2026-11-28) is its operand, planned as any side
         // is, under the door's typed record of the print, which the plan holds as the edge's extension and the run hands
         // to its edge with the operand's rows (TestPlan.Side.Printed). Nothing here knows which door, or which print

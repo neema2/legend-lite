@@ -142,26 +142,26 @@ public final class Seeds {
         return coll.elements();
     }
 
-    /** {@link #ddlTextSource}'s elements spelled at planning, in order: a generator's text the step after inlining the
-     *  run's door installed answers ({@code planner.AfterInlining}: the tests' harness's, legend-engine's spelling from
-     *  the compiled store; the product's refuses by name -- census C07b, 2026-12-03: until then asked of the plan style's
-     *  facet), a literal folded. */
-    public static List<String> ddlTexts(List<TypedSpec> elements, List<TypedSpec> lets, ModelContext ctx,
-            com.legend.compiler.spec.SpecCompiler specs, com.legend.database.PlanStyle style,
-            com.legend.planner.AfterInlining afterInlining) {
-        com.legend.planner.PlanEnv env = com.legend.planner.ProductStatements.env(ctx, null, java.util.Set.of(),
-                java.util.Map.of(), style).withAfterInlining(afterInlining);
-        List<String> texts = new ArrayList<>(elements.size());
-        for (TypedSpec e : elements) {
-            if (e instanceof TypedNativeCall call && NativeFn.DdlStatement.of(call.callee().id()).isPresent()) {
-                if (!(com.legend.planner.StepAfterInlining.handed(call, lets, specs, env)
-                        instanceof com.legend.compiler.spec.typed.TypedCString text)) {
-                    throw com.legend.planner.StepAfterInlining.refusal();
-                }
-                texts.add(text.value());
-            } else {
-                texts.add((String) java.util.Objects.requireNonNull(Literals.joined(e, lets)));
+    /** {@link #ddlTextSource}'s {@code count} elements as the statement's own preparation answered them, in order:
+     *  the source of the prepared map (a generator's text the step after inlining the run's door installed answered at
+     *  the planner's one point -- the tests' harness's, legend-engine's spelling from the compiled store; the product's
+     *  refuses by name -- or a literal folded), read off {@code prepared}, never asked of the step again (the one-seam
+     *  program's build 2, 2026-12-04: until then a second call into the step, here, in an environment of its own). */
+    public static List<String> ddlTexts(com.legend.planner.Prepared prepared, int count) {
+        if (!(prepared instanceof com.legend.planner.Prepared.EffectfulMap pm)
+                || !(pm.map().source() instanceof com.legend.compiler.spec.typed.TypedCollection coll)
+                || coll.elements().size() != count) {
+            throw new com.legend.error.NotImplementedException("a DDL text collection mapped over an effect whose"
+                    + " statement prepared"
+                    + " as " + prepared.getClass().getSimpleName() + ", its map's source not the " + count + " texts"
+                    + " written: the texts are read off the statement as the planner prepared it");
+        }
+        List<String> texts = new ArrayList<>(count);
+        for (TypedSpec e : coll.elements()) {
+            if (!(Literals.joined(e, List.of()) instanceof String text)) {
+                throw com.legend.planner.StepAfterInlining.refusal();
             }
+            texts.add(text);
         }
         return texts;
     }

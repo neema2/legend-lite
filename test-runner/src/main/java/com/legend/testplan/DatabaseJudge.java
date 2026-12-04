@@ -406,7 +406,7 @@ public final class DatabaseJudge {
             return new PlannedMessage(new VerdictSql.FailureMessage(s, null), env.target());
         }
         BodyDriver.PlannedValue pv = BodyDriver.planHostSide(message, letPrefix, specs, env, false, HostSides.Fold.NONE,
-                hook == null ? null : hook::apply);
+                hook);
         BodyDriver.WrappedSide side = pv.side();
         if (side == null) {
             throw new IllegalStateException("an assert's message planned no side and folds to no String: "

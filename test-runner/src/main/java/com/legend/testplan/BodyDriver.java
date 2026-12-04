@@ -264,7 +264,7 @@ public final class BodyDriver {
      *  is, under its own name, as the walk adjudicates it (the test-is-the-product plan's M10c item 4). */
     static @com.legend.base.Nullable TypedSpec helperAssertRoot(TypedSpec bare, java.util.List<TypedSpec> letPrefix,
             SpecCompiler specs, ExecEnv env,
-            java.util.function.@com.legend.base.Nullable BiFunction<TypedSpec, java.util.Set<String>, TypedSpec> hook) {
+            AssertVerdicts.@com.legend.base.Nullable SpliceHook hook) {
         if (!(bare instanceof com.legend.compiler.spec.typed.TypedUserCall call)) {
             return null;
         }
@@ -285,13 +285,11 @@ public final class BodyDriver {
         if (!assertShaped) {
             return null;
         }
-        // the planner's one inlining of a side (the lets spliced, its lets kept for the resolver; a test body's own
-        // code stamped where the door's edition stamps test bodies)
-        java.util.List<TypedSpec> body = com.legend.planner.BodyPlanner.inlinedSide(bare, letPrefix, specs, env.plan(),
-                hook);
-        final java.util.List<com.legend.compiler.spec.typed.TypedSpec> stageEnv = body;
-        // the one step after inlining (census C07b, 2026-12-03): each statement handed out and taken back checked
-        body.replaceAll(b -> com.legend.planner.StepAfterInlining.handed(b, stageEnv, specs, env.plan()));
+        // the planner's one preparation (the lets spliced, those it reads kept for the resolver; a test body's own code
+        // stamped where the door's edition stamps test bodies), its body as the step after inlining handed it back, not
+        // resolved (the one-seam program's build 2, 2026-12-04: until then the side's inlining and the step called here)
+        java.util.List<TypedSpec> body = com.legend.planner.BodyPlanner.side(bare, letPrefix, specs, env.plan(), hook)
+                .body();
         TypedSpec preRoot = com.legend.compiler.spec.typed.Lets.bare(body.get(body.size() - 1));
         while (preRoot instanceof com.legend.compiler.spec.typed.TypedFrom pf) {
             preRoot = pf.source();
@@ -465,11 +463,10 @@ public final class BodyDriver {
      * frame builds (JDBC), and the aggregationAware rewrittenQuery
      * print.
      */
-    static java.util.function.BiFunction<TypedSpec, java.util.Set<String>, TypedSpec> spliceHook(
+    static AssertVerdicts.SpliceHook spliceHook(
             java.util.Map<String, ExecFrame> allFrames,
             java.util.List<TypedSpec> letPrefix, SpecCompiler specs, ExecEnv env) {
-        return com.legend.compiler.spec.ResultEnvelopeSplice.hook(
-                new com.legend.compiler.spec.ResultEnvelopeSplice.Frames() {
+        return new AssertVerdicts.SpliceHook() {
             @Override
             public com.legend.compiler.spec.ResultEnvelopeSplice
                     .@com.legend.base.Nullable View frame(String name) {
@@ -527,7 +524,14 @@ public final class BodyDriver {
                 return com.legend.planner.PlanAllocations.activitySql(ec, f.chain(), letPrefix, specs, env.plan());
             }
 
-        });
+            /** No: the judges read a planned frame by reference where it is read (its CTE on the body's batch,
+             *  above), so one inlining suffices (the one-seam program's build 2, 2026-12-04). */
+            @Override
+            public boolean inlineAgain(java.util.List<TypedSpec> body) {
+                return false;
+            }
+
+        };
     }
 
     /** The EFFECT rows' registered arms — a REAL registry (LINQ's
@@ -703,8 +707,7 @@ public final class BodyDriver {
             java.util.List<TypedSpec> letPrefix,
             com.legend.compiler.spec.SpecCompiler specs, ExecEnv env,
             @com.legend.base.Nullable CanonRider rider,
-            java.util.function.@com.legend.base.Nullable BiFunction<TypedSpec,
-                    java.util.Set<String>, TypedSpec> hook) {
+            AssertVerdicts.@com.legend.base.Nullable SpliceHook hook) {
         BarePlan b = planBare(value, letPrefix, specs, env, rider, hook);
         if (b.answered() == null) {
             // a relation the statement reads more than once, which the lowering writes once at the statement's head
@@ -729,9 +732,14 @@ public final class BodyDriver {
     static PlannedValue planHostSide(TypedSpec value,
             java.util.List<TypedSpec> letPrefix,
             com.legend.compiler.spec.SpecCompiler specs, ExecEnv env, boolean identity, HostSides.Fold fold,
-            java.util.function.@com.legend.base.Nullable BiFunction<TypedSpec,
-                    java.util.Set<String>, TypedSpec> hook) {
-        java.util.List<TypedSpec> inlined = com.legend.planner.BodyPlanner.inlinedSide(value, letPrefix, specs, env.plan(), hook);
+            AssertVerdicts.@com.legend.base.Nullable SpliceHook hook) {
+        // the planner's one preparation of the side (the one-seam program's build 2, 2026-12-04): inlined, then handed to
+        // the step after inlining; the fold reads the side as the inliner left it, BEFORE the step answered anything --
+        // a side it folds holds nothing the step answers (literals, lets, +, joinStrings, replace), and a text the step
+        // answers under a function the database computes (a replace over it) stays the database's to compute
+        com.legend.planner.BodyPlanner.Inlined side = com.legend.planner.BodyPlanner.side(value, letPrefix, specs,
+                env.plan(), hook);
+        java.util.List<TypedSpec> inlined = side.written();
         TypedSide constant = fold.any() ? foldedSide(inlined.get(inlined.size() - 1),
                 inlined.subList(0, inlined.size() - 1), fold) : null;
         if (constant != null) {
@@ -740,8 +748,8 @@ public final class BodyDriver {
         }
         // (the old SQL-text arm's collector marked a side the judge evaluates outside the body's statement SIDE: deleted
         // with the arm, the one-seam program's build 1, 2026-12-04)
-        BarePlan b = planStaged(com.legend.planner.BodyPlanner.stagedSide(inlined, specs, env.plan()), value, env, null,
-                identity, true);
+        BarePlan b = planStaged(com.legend.planner.BodyPlanner.resolvedSide(side, specs), value, env, null, identity,
+                true);
         if (fold.any() && b.answered() == null) {
             // the planned root's own fold (executeTyped's second fold: a literal the staging exposed)
             TypedSide folded = LiteralFold.fold(b.root());
@@ -775,9 +783,9 @@ public final class BodyDriver {
             java.util.List<TypedSpec> letPrefix,
             com.legend.compiler.spec.SpecCompiler specs, ExecEnv env,
             @com.legend.base.Nullable CanonRider rider,
-            java.util.function.@com.legend.base.Nullable BiFunction<TypedSpec,
-                    java.util.Set<String>, TypedSpec> hook) {
-        return planStaged(com.legend.planner.BodyPlanner.sideBody(value, letPrefix, specs, env.plan(), hook), value, env, rider, false, false);
+            AssertVerdicts.@com.legend.base.Nullable SpliceHook hook) {
+        return planStaged(com.legend.planner.BodyPlanner.resolvedSide(com.legend.planner.BodyPlanner.side(value, letPrefix,
+                specs, env.plan(), hook), specs), value, env, rider, false, false);
     }
 
     /** {@link #planBare} over a side already inlined, staged and resolved ({@code body}); {@code identityLane} the
