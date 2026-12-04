@@ -3,10 +3,104 @@
 Branch `claude/build-sqltext-f4703r`, from `claude/c07-wip-z7trsb` at 2a4d5ed. Commits: c79354c (stage 1), a5542f5
 (stages 2 and 3), 2eca1c7 (stage 4: the focused round's test fixes), 973d66d (the record at stage 4), 4f41c58 (the
 independent audit's eleven fixes), 71908c3 (three defects the fixed tree's lanes found in those fixes, the last guard
-rows, the numbers on the fixed tree), 62546aa (the second audit's six items), 174a3eb (build 4 merged), and this
-record's commit (the numbers on the merged tree). The plan is `../one-edition-BUILD-PLAN-2026-12-04.md`;
+rows, the numbers on the fixed tree), 62546aa (the second audit's six items), 174a3eb (build 4 merged), the
+record's commit (the numbers on the merged tree), and the commit that adds the section below (the third audit's six items). The plan is `../one-edition-BUILD-PLAN-2026-12-04.md`;
 the orchestrator's GO added amendments 1 to 7, quoted where they apply. Sections after "Before the audit" are the
 stage-4 record, kept as it was measured, each statement the fixes changed marked where it stands.
+
+## After the third audit: its six items (the commit that adds this section)
+
+The orchestrator's third audit read 62546aa and the merge. Its six items, each answered in one new commit; then the
+guard targets, compatibility's and the runner's tests, and both corpus lanes once.
+
+| Measure | On the merged tree (36f7cde) | After the third audit's items |
+|---|---|---|
+| Corpus, DuckDB / H2: pass / fail | 2,287 / 270; 2,158 / 405 | 2,287 / 270; 2,158 / 405: the same; the same six lane targets red as on the merged tree (the generated rosters against the base's committed ones: the build's ten up and one down, never edited) |
+| Failure messages that differ, test for test | | 0 on each lane: every failing test and its message identical to the merged tree's |
+| SQL-text asserts unclaimed, by reason | 120 a lane | 121 a lane: `no shape the door claims: assert` 25 -> 26, every other reason the same (item 1 below) |
+| Nodes the door writes | 1,774 a lane | 1,774 a lane, the same |
+| Guard targets, compatibility's and the runner's tests | | `//core:guardrails`, `//core:census`, `//test-runner:guardrails` green; `//compatibility/test-runner:guardrails` red on the comparison ledger alone (12,112, unchanged, the user's); `//compatibility/test-runner:tests` and `:tests_as_legend_engine` green; `//test-runner:runner_tests` (11 targets) green |
+
+1. **The map unroll's count.** A reason is counted only for an assert that reads SQL text (as the top level asks it,
+   `SqlTextVerdicts.readsSqlText`, through the lets before it and the lambda's or the element's own): an element with
+   a let of its own was counted whatever its assert read. An element that reads SQL text and whose route names no
+   reason, a lambda the door cannot unroll (a statement before its last that is no let) and a list it cannot (no
+   literal elements) now take the top level's bucket, `no shape the door claims: <name>` (one function, `noShape`,
+   for both levels). An empty list runs no assert and is not counted. One count a map statement, as one a top-level
+   statement. Measured: one such element a lane, an `assert` that reads SQL text in a map the door could not claim,
+   left uncounted until now (the census's `no shape the door claims: assert` 25 -> 26); no lambda or list the door
+   cannot unroll reads SQL text in the corpus, and no element with a let of its own (the count it made was never
+   non-zero here).
+2. **The let rule's two halves.** "Read" is asked the same two ways before and after the rewrite: the typed tree's
+   reads, and the SOURCE's readers (`sourceReaders`: for each let, the source statements after it that read it until a
+   source let binds its name again, each as the typed statement it stands for; lets pair by name and occurrence, the
+   other statements one for one, since the typer parks a deferred let and lifts an island's lets). Read before: a let
+   has a reader. Still read after: one of its readers is a statement the door did not replace and has not dropped. A
+   source statement no typed statement stands for (a parked let; every reader where the statements do not pair)
+   counts as a reader always: the door drops only what a read shows it may. The door's verbatim copy of
+   `LetPlanner.readInSource` is gone: `sourceReaders` is its per-reader form ("has a reader" is exactly its answer),
+   and both javadocs say so. I TOUCHED THE PLANNER for this, a javadoc line in `LetPlanner.readInSource` naming the
+   restatement, nothing else: telling you, as asked. Test:
+   `BodyRouterParityTest.theDoorKeepsALetAStatementItLeftReadsInTheSourceAlone` (a let-bound mapping read by a
+   `from()` the door leaves; the typer adopts the mapping, so the typed statement reads no `$m`; the let stays, where
+   until now it was dropped).
+3. **The count's home.** Kept in the core's census, PENDING THE USER'S WORD (`Census#incKeyed`, one contract member).
+   `TestCensus` counts a closed list of keys and holds one list, the fused verdict's fallbacks: a count by an open set
+   of reasons would be a member of its own there. The test plan's `VerdictCensus.sqlRoute` counts by key, but it also
+   sets the flag its run reads (`CHANNEL_SEEN`, which `sqlRaised` reads) and words its row as an assert judged by a
+   route with no byte channel: counting the door's reasons through it would write a flag the run reads, and misname
+   the count. Said in the door's javadoc.
+4. **Labels.** `SqlTextVerdicts` 317 -> 312 is a MOVE in part: `lookThroughPlanProducer` (5 stripped lines) deleted,
+   its two calls written in the door's `planText` reading `lookThrough`'s producer (+2) and its reason (+3); the
+   move's net across the two files -3. The two static-state rows (`UNCLAIMED`, `WHY`) are a MOVE into the core census's
+   keyed family, not a shrink. The stale "null" javadocs of `unrolledOrNull`, `judgedOrNull`, `frameOf` and
+   `helperFrame` say what each returns now. The record's own line saying "a shrink" for both is corrected below.
+5. **Tests through `EdgeJudgedPlans.plan`.** `BodyRouterParityTest.theDoorsNodePlannedThroughTheTestPlanner`, on a
+   node the door wrote: planned once end to end (the planner's hook sees the carried side's nodes when the node is
+   planned and none when the step's sides are planned from the asks it handed on, `HostSides.plan`; were the planned
+   side not handed on, that planning would see them again); and an unlisted planning failure of the test's own class
+   (no JDK class), thrown from the hook on the carried side, raises from `EdgeJudgedPlans.plan` as itself.
+6. **Once a body.** A test body is admitted, and so read by the door, ONCE: `PureTestRunner` types and admits it at one
+   place (line 303, "typed and admitted ONCE", 2026-12-01), states its facts from that query and hands the same query
+   to `judge`, which plans it (line 365); nothing else in the runner admits a test body. A package's setup functions
+   are admitted where they run (line 237): on a shared session once a package, on a private one once a test, so a
+   setup holding an SQL-text assert would be counted once each time it runs. The corpus's setups hold none. Nothing
+   mechanical holds the once: it is the runner's structure, not a guard.
+
+7. **The door's `nonExecutable` (the orchestrator's item 7, found by the new guard's measure of flags carried as
+   data): measured, NOT changed; the user's.** `planText` copies the frame (or none) with legend-engine's
+   `nonExecutable` post-processor set when the producer is `toNonExecutableSQLString`, and wraps our rows query in a
+   `from` over that copy. (a) The planner then applies one IR pass, `SqlPostProcessors.nonExecutable`, where a side's
+   or statement's SQL is post-processed (`BodyPlanner.lowerAndPrepare`, `ProductStatements.postProcessed`): every
+   SELECT gets `AND 1 = 2`, so it returns no rows; and `ProductStatements.storeWrite` refuses a store write under it,
+   by name. (b) One corpus body reaches the door's setter, `testNonExecutableSQLString`, the corpus's only call of
+   the function. legend-engine defines it as `toSQLString` with the post-processor `{select | nonExecutable(select,
+   extensions)}` (toSQLString.pure:83-86), so its rows are none by definition; under the flag ours are none too, and
+   the test passes as an empty-against-empty match. (c) A program sets it too: `ContextReading` reads a connection's
+   `{query | nonExecutable($query, extensions)}` (`testReplaceTablePostProcessorWithSubQueries`); `edge/EnginePlans`
+   applies the pass to the text it writes and sets no flag (it goes with build 3). So the door is not the last setter,
+   and the planner's branch stays after build 3 for a program's own post-processor. (d) With the door not setting
+   it (planted in the build tree only, both full lanes): exactly one test moves on each lane,
+   `testNonExecutableSQLString` PASS -> FAIL ("golden SQL on H2 gave 0 row(s), our pipeline gave 1 row(s); ...
+   ours-only [CUSIP1|345]"), DuckDB 2,286 / 271 and H2 2,157 / 406; the program-written control passes. A verdict
+   moves, so it is legend-engine's meaning of the function. RULED by the orchestrator the same day: the door KEEPS it,
+   and it is not a flag by who is asking -- the door writes the program the function's definition denotes, on the
+   typed tree's own context, as the type-checker writes it for a program whose connection installs the
+   post-processor, and the planner's pass is the product's and knows no door (the reason in the door's javadoc at
+   `nonExecutable`). The type-checker writing the function as its definition is a recorded follow-up, not built: after
+   build 3 `toSQLString` has no value in any edition.
+
+**The hidden-switch checklist for this commit's main code** (the door and one planner javadoc line).
+1. No new interface or function type: `SourceReads` is a record of the door's own, read inside the door.
+2. No new value a door writes that the test runner or the product reads.
+3. No new `instanceof` outside compatibility.
+4. to 6. None.
+7. No catch, no default arm; the let rule assumes no read it cannot show, and counts an unpaired reader as a reader.
+8. Guard rows: the door's eval size 797 -> 865, PENDING THE USER'S WORD (the let rule +54 net, its copy of the
+   planner's reading deleted in it; the unroll's counts +12; the bucket one function +4; the top level -2); two labels
+   made moves. No other pin moved.
+
+hidden switches added: none.
 
 ## After the second audit: its six items (62546aa) and build 4 merged (174a3eb)
 
@@ -75,8 +169,9 @@ two-form parts nor the deleted arm's); `SystemArchitectureTest` (build 1's two g
 7. `SqlTextVerdicts.lookThrough`'s catch narrowed to a named refusal (a reason, the statement left as written; any
    other error raises); no default arm; the liveness never assumes a read.
 8. Guard rows: the equality pin back to 12,070 (red, for the user); the core contract +1 (`Census#incKeyed`), then the
-   merged tree's measure; the door's size 797 (+31, pending); `SqlTextVerdicts` 317 -> 312 (a shrink); two static-state
-   rows deleted; three rows labelled as moves with their nets.
+   merged tree's measure; the door's size 797 (+31, pending); `SqlTextVerdicts` 317 -> 312 and two static-state rows
+   deleted (each called "a shrink" here; both are MOVES, relabelled after the third audit, above); three rows labelled
+   as moves with their nets.
 The merge added no main code beyond its resolutions (`TestPlanner` keeps both sides' deletions and build 1's refusal;
 `HarnessText` a javadoc). Build 4's own main code is its own audit's.
 
@@ -96,7 +191,7 @@ The merge added no main code beyond its resolutions (`TestPlanner` keeps both si
 4. `TypedSpecChildrenTest`'s exemption `NOT_WALKED` (the node's carried sides and lets).
 5. `PlanTypesAreDataTest`'s new plan facts: `Appeal$InListSeed.zone`, `SqlTextAtTheDoor$Judged.spellings`,
    `.contract`.
-6. Java-evaluation sizes: the door 797, `SqlTextReads` 116, `EdgeJudgedPlans` 54 (new ceilings); `SqlTextVerdicts`
+6. Java-evaluation sizes: the door 865 (797 after the second audit; +68 for the third's items 1 and 2), `SqlTextReads` 116, `EdgeJudgedPlans` 54 (new ceilings); `SqlTextVerdicts`
    294 -> 312 within the build (net 1,084 -> 312); the registrations of the three new files; `SystemErrorShape`'s one
    broad catch in `EdgeJudgedPlans`; `OpenClassMembersTest`'s scan floor 100 -> 80.
 7. A messaged SQL-text assert fails with the caller's message alone; the rows' reason is not in the failure (the
@@ -111,10 +206,13 @@ The merge added no main code beyond its resolutions (`TestPlanner` keeps both si
 11. The hidden-switch checklist's findings put by name: line 2, the node's `message`, `context`, `carried` and
     `CarriedRead.side` (data a door writes that the test runner branches on); line 3, the seven places outside
     compatibility that test for the node (one new in the fixes, `TestPlanner`'s refusal).
-12. The 120 unclaimed SQL-text asserts a lane, each by its reason (24 dual goldens over a text the door reads no rows
+12. The 121 unclaimed SQL-text asserts a lane (120 until the third audit's item 1 counted one map element), each by its reason (24 dual goldens over a text the door reads no rows
     of, the function's own `assertEquals(upgraded, actual)`); a plan text a helper produces is not seen by the census
     and is left to build 3's refusal by name.
 13. F-P1 (the goals' P1 line on the appeal, from the D5 audit).
+14. Reported apart (ruled by the orchestrator: the door keeps it): the door's `nonExecutable` post-processor on
+    `toNonExecutableSQLString`'s rows; one test, `testNonExecutableSQLString`, an empty-against-empty match, which
+    fails on each lane without it. The type-checker writing the function as its definition: a recorded follow-up.
 
 ## The numbers on the fixed tree (71908c3, before the second audit)
 
