@@ -90,6 +90,69 @@ public final class TestDoor {
         }
     }
 
+    /**
+     * A body as the test planner WROTE it for the product planner (piece 2's spike, 2026-12-04): the given body with
+     * each host assert whose sides are written replaced by those sides, each a statement whose answer its verdict step
+     * reads. {@code originalOf}: each written statement's place in the given body (-1 for a side); {@code assertOf}: a
+     * side's assert's place there (-1 for any other statement).
+     */
+    record Written(TypedQuery body, List<Integer> originalOf, List<Integer> assertOf, boolean answersLastVerdict,
+            @Nullable HostAsserts host) {
+        Written {
+            originalOf = List.copyOf(originalOf);
+            assertOf = List.copyOf(assertOf);
+        }
+
+        /** {@code body} as given: nothing written. */
+        static Written asGiven(TypedQuery body, Asserts asserts) {
+            List<Integer> places = new java.util.ArrayList<>();
+            List<Integer> none = new java.util.ArrayList<>();
+            for (int i = 0; i < body.body().size(); i++) {
+                places.add(i);
+                none.add(-1);
+            }
+            return new Written(body, places, none, asserts.at(body.body().size() - 1) != null, null);
+        }
+
+        /** The places of the written sides. */
+        Set<Integer> reads() {
+            Set<Integer> out = new java.util.LinkedHashSet<>();
+            for (int i = 0; i < assertOf.size(); i++) {
+                if (assertOf.get(i) >= 0) {
+                    out.add(i);
+                }
+            }
+            return out;
+        }
+
+        /** {@code asserts} asked by the written body's places. */
+        Asserts asWritten(Asserts asserts) {
+            return new Asserts() {
+                @Override
+                public @Nullable List<? extends TestPlan.TestStep> at(int statement) {
+                    int o = originalOf.get(statement);
+                    return o < 0 ? null : asserts.at(o);
+                }
+
+                @Override
+                public TestPlan.Judge judge() {
+                    return asserts.judge();
+                }
+
+                @Override
+                public boolean runsFrames() {
+                    return asserts.runsFrames();
+                }
+
+                @Override
+                public @Nullable String frameStamp(int statement) {
+                    int o = originalOf.get(statement);
+                    return o < 0 ? null : asserts.frameStamp(o);
+                }
+            };
+        }
+    }
+
     /** {@link #plan}, no assert planned and nothing for the edge. */
     public static TestPlan planned(TypedQuery body, String runtime, Set<Feature> features) {
         return planned(body, runtime, features, Asserts.NONE);
@@ -135,20 +198,63 @@ public final class TestDoor {
             com.legend.database.PlanStyle style,
             com.legend.testexecutionplan.BodyFacts facts,
             boolean catalogPreloaded) {
+        return planned(Written.asGiven(body, asserts), runtime, features, asserts, systemRouted, stores, edge, style,
+                facts, catalogPreloaded);
+    }
+
+    /** {@link #planned}, over the body as the test planner wrote it ({@link Written}). */
+    static TestPlan planned(Written written, String runtime, Set<Feature> features, Asserts given,
+            boolean systemRouted,
+            com.legend.executionplan.DataStores stores,
+            com.legend.testexecutionplan.Edge edge,
+            com.legend.database.PlanStyle style,
+            com.legend.testexecutionplan.BodyFacts facts,
+            boolean catalogPreloaded) {
+        TypedQuery body = written.body();
+        Asserts asserts = written.asWritten(given);
         TestKinds kinds = new TestKinds(body, runtime, asserts, stores, catalogPreloaded);
-        PlanMaker.Program program = PlanMaker.program(body, runtime, features, kinds, systemRouted, style);
+        PlanMaker.Program program = PlanMaker.program(body, runtime, features, kinds, systemRouted, style,
+                written.reads());
+        // each written assert's reads, gathered in order; its verdict step placed where its last read stands
+        Map<Integer, List<ExecutionPlan.Node>> readsOf = new LinkedHashMap<>();
+        Map<Integer, Integer> sidesOf = new LinkedHashMap<>();
+        for (int a : written.assertOf()) {
+            if (a >= 0) {
+                sidesOf.merge(a, 1, Integer::sum);
+            }
+        }
         List<PlannedStep> planned = program.steps();
         // each step the planner holds as the test plan holds it: a product node, a frame let's eager run (M9: sent under
         // its own origin, LET -- a fact of the plan, marked where it was planned), or the verdict step the library
         // placed under its handle
         List<TestPlan.TestStep> steps = new java.util.ArrayList<>(planned.size());
+        // the steps beside the plan's (effects, seeds) are keyed by the planner's step; a written assert's reads are
+        // no step of their own, so the plan's places are the planner's with them taken out
+        List<PlannedStep> placed = new java.util.ArrayList<>(planned.size());
         for (int i = 0; i < planned.size(); i++) {
-            steps.add(switch (planned.get(i)) {
+            PlannedStep step = planned.get(i);
+            if (step instanceof PlannedStep.Read r) {
+                int a = written.assertOf().get(r.statement());
+                List<ExecutionPlan.Node> reads = readsOf.computeIfAbsent(a, k -> new java.util.ArrayList<>());
+                reads.add(r.node());
+                if (reads.size() == sidesOf.getOrDefault(a, 0)) {
+                    steps.add(java.util.Objects.requireNonNull(written.host(), "a written assert's judge")
+                            .completed(a, reads));
+                    // the verdict step stands in the planner's place of its last read: an extension's, reading them
+                    placed.add(new PlannedStep.Extension(-1, reads.stream()
+                            .filter(n -> !(n instanceof ExecutionPlan.Constant)).toList()));
+                }
+                continue;
+            }
+            placed.add(step);
+            steps.add(switch (step) {
                 case PlannedStep.FrameRun f -> new TestPlan.FrameRun(f.check());
                 case PlannedStep.Product p -> new TestPlan.Run(p.node());
                 case PlannedStep.Extension e -> kinds.extension(e.handle());
+                case PlannedStep.Read r -> throw new IllegalStateException("placed above");
             });
         }
+        planned = placed;
         Map<Integer, Effect> effects = byStep(planned, kinds.effects());
         Map<Integer, java.util.function.Supplier<com.legend.setup.LoadSteps>> seeds = byStep(planned, kinds.seeds());
         // the ledger texts are the compatibility edge's to plan, by the step's index (the plan-as-data design's step 8,
@@ -169,7 +275,7 @@ public final class TestDoor {
         }
         // whether the body's last statement is an assert, whose verdict is then the body's answer: a fact of the plan
         // (the slice 2 invariant audit's hole 3, 2026-11-08)
-        boolean answersLastVerdict = asserts.at(body.body().size() - 1) != null;
+        boolean answersLastVerdict = written.answersLastVerdict();
         // the session the body runs on: its runtime's database, the test door's own target (slice 5, 2026-11-09: the
         // door planned it beside the plan until then)
         // the body's facts, stated over the body as its caller gave it, before any rewrite (C5-J item 2, 2026-11-15;

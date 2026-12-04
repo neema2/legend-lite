@@ -216,6 +216,12 @@ public final class ProgramState {
         place(new PlannedStep.Product(step));
     }
 
+    /** Places {@code node}, the typed read of the statement at {@code statement} whose answer the program's caller
+     *  reads ({@link PlannedStep.Read}). */
+    void addRead(int statement, ExecutionPlan.Node node) {
+        place(new PlannedStep.Read(statement, node));
+    }
+
     /** Places {@code run}, a frame let's eager run (M9), after the steps planned so far, marked as one
      *  ({@link PlannedStep.FrameRun}). */
     public void addFrameRun(ExecutionPlan.Check run) {

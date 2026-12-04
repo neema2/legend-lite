@@ -198,8 +198,11 @@ public final class TestPlanner {
         TestCensus.inc(TestCensus.Key.BODIES_MOVED);
         TestPlan plan;
         try (var p = com.legend.base.RunScope.plans("a test body's program")) {
-            plan = TestDoor.planned(typed, runtimeFqn, options.features(),
-                    asserts == null ? TestDoor.Asserts.NONE : asserts, systemRouted, options.stores(),
+            TestDoor.Asserts placed = asserts == null ? TestDoor.Asserts.NONE : asserts;
+            // the body as the test planner writes it for the product planner: the host judge's asserts as statements
+            // whose answers their verdicts read (piece 2's spike)
+            TestDoor.Written written = host != null ? host.write(typed) : TestDoor.Written.asGiven(typed, placed);
+            plan = TestDoor.planned(written, runtimeFqn, options.features(), placed, systemRouted, options.stores(),
                     options.edge(), options.style(), facts, options.catalogPreloaded());
         }
         // the caller's sink for an answer a statement sends is asked for before anything is sent, as the walk asks
