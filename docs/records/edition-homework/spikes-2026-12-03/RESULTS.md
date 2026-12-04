@@ -844,6 +844,55 @@ things answered; and one variant measured for the user's decision: where there i
 the referee declines) the assert FAILS whatever the texts say (expected: exactly one verdict moves, the equal-text
 test, with its body still running so the four tests that lean on it by test order are not dragged down).
 
+### Spike E3, the PRICE of answering no plan or SQL text at the corpus door (as its session reported it, 2026-12-04; branch head `cb3390c`; `spike-e/E.md`, "E3", lists in `spike-e/e3/`); its independent audit running
+
+**What was built, throwaway:** the corpus door's step answers no plan handle and refuses a statement that still
+holds `planToString`, `toSQLString` or their kin with S427's sentence; DDL texts and the seed SQL still go to
+`EnginePlans`; the door's SQL-text node carries no text of ours (the golden alone, the rows deciding; a declined
+replay or unreadable rows fail in the harness's words); a let nothing reads any more that held a text or a handle is
+dropped at the door.
+
+**The totals.** DuckDB 2,277 / 279 / 7 -> 2,265 / 294 / 5; H2 2,148 / 414 / 7 -> 2,136 / 429 / 5. 24 tests newly fail
+a lane, the same on both (21 passed on the base, 1 was an accepted divergence, 2 were skipped); 9 newly pass.
+
+**The 24, by cause:**
+
+| Group | Tests | Why | Is it the price? |
+|---|---|---|---|
+| A | 13 | their assert is a shape the spike's door leaves to the old arm, which needs our text | no: the spike's limit. All 13 had a row verdict on the base; once the door claims them the rows decide |
+| B | 4 | `m2m2r::tests::planProject*`: their rows read a table only a sibling test's seed creates in the package's shared session, and that seed no longer runs | not traced. They pass on the base only by test order |
+| C | 5 (4 passing, 1 skipped) | the verdict reads the plan handle ITSELF: a plan node against a golden (`testPersonToFirmUsingFromProject`, `testSQLCommentsInPlan`), a count of the plan's nodes (`testDatabaseConnectionSQLPopulation` and its `Legacy` twin) | yes, inherent: 4 passing tests |
+| D | 1 (skipped) | prints a plan text outside any assert; now refused by name | no verdict lost |
+| E | 1 | `executeProjectWithNestedDerivedProperty`: its rows cannot be planned and the equal text that passed it is gone | yes: the one test that passed on no row evidence |
+
+**The 9 that newly pass** (all `planToString`): on the base our plan text could not be MADE (H2 refuses an untyped
+plan parameter), so the text decided and failed; now the golden replays and our rows match.
+
+**What keeps passing with no text:** of the 61 tests whose rows the referee judged, 44 (the other 17 are A's 13 and
+B's 4); of the census's 20 whose verdict leaned on the text, 8 now and 15 predicted once A is built (the other 4 are
+C); all 31 that run something. **The 28 that execute a plan handle need no rewrite and no handle:** the planner's own
+plan-execute peel plans `execute(executionPlan(q, m, rt, ext), [], ext)` as the query's execution, and all 28 pass.
+
+**Messages that move in tests already failing:** 156 a lane (73 now S427's refusal; 24 "oracle declined" where our
+text used to decide; 16 bodies refused at planning; 13 failing in the lowering because their handle is unanswered; 22
+the rows read's own error; the rest "rows underivable").
+
+**What could then be deleted** (a static, name-based reading, leaning toward keeping): 16 classes of the edge in
+`core/`, 3,238 lines (`PlanText` 980, `TestDataFetches` 384, `RelationalMapperRenames` 370, `PlanEnumForm` 295,
+`InProtocol` 205, `EngineAllocations` 177, `EngineParams` 156, `EnginePlanRows` 146, `TestDataPlanText` 116 and seven
+smaller), and about 974 of `EnginePlans`' 1,044 lines: about 4,200 of the edge's 12,773. It assumes the door of a
+legend-engine project's own tests (`EngineProjectAudience`) stops answering plan text too: not measured.
+
+**What the step after inlining would still answer:** the DDL texts (62 answers in 6 tests: three run the DDL and
+pass, one compares it and passes, two fail on the base) and the seed SQL (3 tests, failing on the base). No plan
+handle. So the planner's fifth place would stand for four passing tests' DDL text and nothing else.
+
+**The working session's reading, put to the user as a priced option (not acted on):** the inherent price is 5 passing
+tests (C's four, which assert legend-engine's plan structure itself, and E's one, which passes on no evidence), 9 if
+B's four cannot be brought back; against 9 that newly pass. For that: a third of the compatibility edge in `core/`
+deleted, no plan handles, and most of build B's and spike F's machinery unneeded. To be confirmed by the audit: that
+A's 13 really return, what B's cause is, that the 9 pass on real rows, and what else uses the deletable classes.
+
 ## Spike B, the step after inlining as one call: the approach stands, with conditions; build variant (a) (branch `claude/spike-b-one-step-f4703r`; variant (a) `0a86ac48`, variant (b) `05a5d849`; audited)
 
 **The question.** Can the planner hand statements to the step after inlining at ONE point, under a contract that is
