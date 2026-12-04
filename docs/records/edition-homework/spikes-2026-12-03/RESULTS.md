@@ -408,7 +408,7 @@ built for real:
    guard). Growth that needs the user's word: the new literal-join site in `EnginePlans`, the test runner's new reach
    `Prepared.EffectfulMap#map()`, the new edge-only member, and the new typed node.
 
-## Spike A, the H2 setup SQL at the step after inlining, then `PlanStyle` deleted: PASS as reported, both parts (branch `claude/spike-a-setup-sql-f4703r`; A1 `b677cacd`, A2 `b915ee98`; its own report `spike-a-report.md` on that branch); its independent audit pending
+## Spike A, the H2 setup SQL at the step after inlining, then `PlanStyle` deleted: A1 holds for two of its three sources and not for the third; A2 stands with conditions (branch `claude/spike-a-setup-sql-f4703r`; A1 `b677cacd`, A2 `b915ee98`; audited; one follow-up running)
 
 **A1, the question.** Can legend-engine's H2 setup SQL be translated by the harness at the step after inlining, so
 that `SqlDialect.raw` and the harness's two SQL writers are deleted, with no corpus verdict or message moved?
@@ -460,3 +460,56 @@ PCT, Postgres, the focused round.
 **The working session's reading, before the audit.** A2's corpus result proves legend-engine's edition alone. Whether
 legend-pure's door still types its code in legend-pure's edition, now that the three styles are one value and the
 planner's check is gone, is the first thing the audit is asked, and PCT at legend-pure's door is the lane that shows it.
+
+**The independent audit of spike A** (a subagent given the brief and the two diffs, not the spike's report; read only,
+nothing built or run; `audit-spike-a.md` beside this page).
+
+*A1: does not stand as built.* The `executeInDb` half and the raw read's half hold: text that cannot be folded is
+refused by name as before, the "written for H2" check is kept, nothing is translated twice. That is what takes the SQL
+writers out of the hooks (2 hook types, 120 call sites, 12 flags). But:
+1. **Setup SQL carried by an execution context is no longer translated, and the step's branch for it reaches
+   nothing.** A statement's seeds are planned from the RAW body statement (`TestKinds.seed` ->
+   `LoadPlanner.statementSeeds(statement, ...)`), never from the statement the step returns, and `CsvSeed.planned` now
+   sends a setup statement as written. Three paths: a `from()`'s inline setup SQL; a declared runtime's
+   `testDataSetupSqls` (the target's acquisition load too); the runtime handed to `execute(...)`. On the base the
+   harness's writers translated all three; now H2 text reaches DuckDB or Postgres silently. The corpus exercises none
+   of them, so "identical" proves nothing here. (Checked against the spike's code by the working session.)
+   `ExecutionContext.withSqlSetups` and the ledger's mapping for seeds are dead code as built.
+2. **Compatibility's own tests that relied on the harness's writers go red** (`ExecuteInDbDuckDbEdgeTest`,
+   `EdgeSpellingHookTest`), and `HookRulingTest.onlyTheHarnessesDoorInstallsThePlanTexts`' rule (two plan-text objects)
+   is broken by a third.
+3. **The ledger's authored text is global mutable state:** a static table keyed by the translated text, first writer
+   wins. The translation is many-to-one (Postgres lowers bare names; a quoted and a bare name can meet), so one test's
+   statement can be recorded with another's authored text, by test order. The pair belongs in the plan, as
+   `EffectPlanner.Statement(executed, recorded)` already carries it.
+4. **The step chooses the translation from planner state** (`PlanEnv.runtimeFqn`, `database`: the runtime's declared
+   database), where the base chose by the session's writer; they differ for a model-only runtime and a system-routed
+   program. The lane's database is handed to the step as data.
+5. Growth that needs the user's word: the core contract count (compatibility newly reaches `withSqlSetups`,
+   `PlanEnv.database()`, `ExecutionContext.declaredDatabase` and `reader()`); a new literal-join site.
+
+*A2: stands with conditions.* No main path types code in a different edition than on the base, and nothing after the
+type-checker reads an edition now. But:
+1. **The safety net went with no guard in its place.** A door that skips its admit step is now planned silently in
+   lite's edition; `PlanStyle` is a public record product code could build legend-engine's values of. Two rules to
+   add: who may construct one (the type itself and the edge), and that every door admits before planning. The spike
+   also turned guards into a `fail()` or an empty plant (`theHookRuleBitesAPlantedStyle`,
+   `onlyTheEdgeImplementsTheHooksUpstreamSide`, `PlantedEditionReader`), and one core rule now matches a deleted class
+   by name and always passes.
+2. **Tests that now type the wrong edition or test nothing, without failing.** With the edge's three styles one
+   object: `EngineTestsStyleTest` admits legend-engine's door as legend-pure's; `EngineSubstitutesTest` types lite's
+   edition where it typed legend-engine's, so its `substring` battery no longer tests legend-engine's meaning;
+   `HostOnlyCompatibilityTest`'s planted style equals the product's; `UpstreamTiesTest.withNoRow` compares a plan with
+   itself. Each takes the door and admits through it.
+3. **Loud breakage that only needs the edition handed in** (the helper `Lean.editionOf` and its eleven callers; the
+   door-parity canary).
+4. **What proves legend-pure's door unmoved** (the corpus runs legend-engine's edition alone): PCT's channels A and B
+   on DuckDB, H2 and Postgres; compatibility's two test targets; the pure/v1 golden tests; the service tests; the
+   corpus at legend-pure's door; the door-parity corpus test.
+
+New and unseen by the first guard, for the user's ruling: `HarnessDoor.Edge.plans` is now a function chosen by door and
+by harness, and `Harness` gains a column for it with the corpus's harness alone differing.
+
+**Follow-up asked of spike A's session (A3):** reproduce finding 1 with one test a path on the base and on A1; then
+have the seeds planned from the statement the step returns, and say which of the three paths that reaches and what
+reaches the rest (the door's input, or a refusal by name); the ledger's pair as plan data, by design.
