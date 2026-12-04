@@ -204,4 +204,11 @@ record `build-2a-round4.md`; the fourth audit, `audit-build-2a-round4.md`). The 
   what was planned before it; and the frame rule's unit. Both are where a test body is planned unlike a program: the
   proposal put to the user is to design 2A and 2B as one piece, "a test body planned as a product program".
 
+**Piece 2 as ONE piece (the user, 2026-12-04: "Lets do Piece 2 design and spike", after the orchestrator's account that a
+cut 2A deletes no hook or flag and adds about 150 lines of main code, by the program's own measure not consolidation): "a
+test body planned as a product program".** 2A's proven parts (flags settled alike, allocations and lineage through the
+one step, one refusal caller) are its first commits; it is done when the planner asks nothing about whether it plans a
+test, the measured hooks, flags and main code go down, and an audit says so. The orchestrator writes the design on one
+page (research first, read-only); a spike measures it; the user rules what moves; then the build.
+
 Dropped: build 7 (b) (it removed no call).
