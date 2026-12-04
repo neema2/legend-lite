@@ -1,0 +1,32 @@
+import zipfile, glob, re, sys
+ob = sys.argv[1]
+jars = glob.glob(ob + '/external/*legend_engine*/**/*.jar', recursive=True)
+hits = 0; scanned = 0; ae_total = 0
+KEYS = ('toSQLString', 'assertSameSQL', 'sqlRemoveFormatting', 'toSQLStringPretty', 'toNonExecutableSQLString', 'meta::relational::functions::sqlstring', 'planToString', 'executionPlan(')
+for j in sorted(jars):
+    try:
+        z = zipfile.ZipFile(j)
+    except Exception:
+        continue
+    for n in z.namelist():
+        if not n.endswith('.pure'):
+            continue
+        t = z.read(n).decode('utf-8', 'replace')
+        scanned += 1
+        for m in re.finditer(r'assertError\s*\(|\bassertFalse\s*\(|!\s*\(', t):
+            kind = m.group(0)
+            i = m.end(); depth = 1
+            while i < len(t) and depth:
+                c = t[i]
+                if c == '(': depth += 1
+                elif c == ')': depth -= 1
+                i += 1
+            body = t[m.end():i]
+            if kind.startswith('assertError'):
+                ae_total += 1
+            if any(k in body for k in KEYS):
+                hits += 1
+                line = t.count('\n', 0, m.start()) + 1
+                print(f'{kind.strip():14} {j.split("/")[-1]}!{n}:{line}')
+                print('    ' + ' '.join(body.split())[:260])
+print(f'scanned {scanned} .pure files; assertError calls {ae_total}; hits {hits}')

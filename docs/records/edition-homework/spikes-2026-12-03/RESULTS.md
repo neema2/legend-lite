@@ -435,8 +435,14 @@ checked in the code before filing it:
    `AssertError.inner` (`HostAsserts.planAssertError` plans an `assertError(| <one assert>)`'s inner assert as any
    assert, so it can be the SQL-text arm, its demand sides then undeclared); and `SqlTextRuns.rowsLegNow` catches every
    `RuntimeException` around the read and answers "rows underivable", an assert's failure, which `assertError` can then
-   match. So the program reader's "a statement no step of the program declared" would be swallowed. NOT checked by
-   anyone: whether a corpus body holds an SQL-text assert inside `assertError` or a negation. The fix is three small
+   match. So the program reader's "a statement no step of the program declared" would be swallowed. Whether the
+   corpus holds the shape, MEASURED afterwards by the working session over the pinned legend-engine Pure sources
+   (2,392 `.pure` files in the 4.145.0 jars; `probe-asserterror-sqltext.py.txt`): of 33 `assertError` calls NONE
+   holds an SQL-text function (`toSQLString`, `assertSameSQL`, `sqlRemoveFormatting`, the plan-text functions); six
+   `assertFalse(...)` hold `sqlRemoveFormatting` (`testTDSProject.pure:753`, `testTDSRestrict.pure:75, 177, 206,
+   237, 238`), each a text compared with a text or searched for a word, with no golden's rows to read. So the hole is
+   real in the code and not reached by the corpus: a build closes it anyway (invariant 4), and no corpus answer
+   depends on it. The fix is three small
    things: catch only the kinds that mean "rows underivable"; walk every judgment that can nest one; check each demand
    index against its verdict's demand when a plan is read.
 2. **Six exact-pin guards are red and none is re-pinned** (the session's own report said so: 305 of 312). One of them
