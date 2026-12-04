@@ -116,8 +116,8 @@ class HookLambdasTest {
             // (D's train 4's three product forms -- a rendered golden's null word, a date literal's message text, the
             // rendered-text rule -- deleted with their kinds: A4 of the compatibility program, stage A ratified by the
             // user 2026-11-19; moved down by the user's ruling of 2026-11-19 ~20:45 ("Approved to move guards down"))
-            // the product's style, PlanStyle.PRODUCT (PlanStyleSurfaceTest's OVERRIDERS)
-            Map.entry("com.legend.database.PlanStyle$1", Set.of("com.legend.database.PlanStyle")),
+            // (the product's style, PlanStyle.PRODUCT's anonymous class, PlanStyle$1 -> PlanStyle: gone build 4 of the one-edition program, 2026-12-04 -- the style
+            // a record no class implements, its writers a method reference, LAMBDA_HOOKS; a down move)
             // the ruled hooks' product answers, each refusing by name (census C1, C2; HookRulingsAgreeTest's
             // RULED_UNCOUNTED): the run hook and its hearing, the test plan's edge
             Map.entry("com.legend.testexec.NoEdgeRun", Set.of("com.legend.testexec.EdgeRun")),

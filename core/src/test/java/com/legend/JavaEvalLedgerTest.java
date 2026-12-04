@@ -903,7 +903,7 @@ class JavaEvalLedgerTest {
                     // own code among it since step 3, whether
                     // written flags are read, the lowering's table for a database) and its product form, which
                     // answers no to each and hands the table with no row; signatures and constants, nothing evaluated
-                    "Edition.java", "LiteEdition.java",
+                    // (Edition.java, LiteEdition.java: deleted build 4 of the one-edition program, 2026-12-04 -- the edition the type-checker's alone; a down move)
                     // the body driver's planning helpers (the seam program's S2g, 2026-10-31): the body planner (the
                     // statement resolver, the Lowerer and the plan-preparation ladder, a value's road to its body),
                     // the engine's plan text (EnginePlans, EngineText, PlanEnvelope, SqlTextInputs), the handles' and
@@ -1140,7 +1140,8 @@ class JavaEvalLedgerTest {
                             // one-edition program's L4, the tables deleted -- what is left is the door's planner
                             // edition: whether its programs run whole in the store, the flags its code's own text
                             // sets, the edition its code is typed in). Data: no SQL, no value computed
-                            "EngineEdition.java", "PureEdition.java",
+                            // (EngineEdition.java, PureEdition.java: deleted build 4 of the one-edition program, 2026-12-04 -- the edition the type-checker's
+                            // alone; a down move)
                             // 2026-11-26 (the edition program's step 6, slice 6.2, the user's rulings of 2026-11-26
                             // ~23:10): where equal numbers of different types land at the two compatibility doors --
                             // UpstreamTies, a map from a function to the core's function that keeps a tie (since L4,

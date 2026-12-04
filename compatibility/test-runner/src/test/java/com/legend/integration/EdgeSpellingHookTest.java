@@ -241,7 +241,7 @@ class EdgeSpellingHookTest {
         Set<String> own = new TreeSet<>();
         for (com.legend.model.ConnectionDefinition.DatabaseType type : com.legend.database.Databases.implemented()) {
             Class<?> doors = PureText.dialect(type).getClass();
-            Class<?> harnesss = com.legend.compat.HarnessText.dialect(type).getClass();
+            Class<?> harnesss = com.legend.compat.HarnessText.UPSTREAM.dialect(type).getClass();
             if (harnesss != doors) {
                 assertEquals(doors, harnesss.getSuperclass(), "the harness's dialect of " + type);
                 assertEquals(com.legend.compat.HarnessText.class, harnesss.getEnclosingClass(), "its home, " + type);

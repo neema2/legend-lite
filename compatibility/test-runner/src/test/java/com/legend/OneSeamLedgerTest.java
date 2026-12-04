@@ -169,10 +169,15 @@ class OneSeamLedgerTest {
             Map.entry("com.legend.compiler.spec.OrderedAsserts$AtAssert", 3),
             Map.entry("com.legend.compiler.spec.edition.EditionRows", 26),
             Map.entry("com.legend.compiler.spec.typed.TypedPrinted$Print", 5),
-            Map.entry("com.legend.database.PlanStyle", 17),
+            // (com.legend.database.PlanStyle, 17: gone with build 4 of the one-edition program, 2026-12-04 -- the style is a record of connection data no door
+            // implements; a down move)
+            // + build 4 of the one-edition program, 2026-12-04: the style's one hook, its writers (PlanStyle#dialect -> of); GROWN, pending the user's word -- the
+            // hook the build names, the SQL dialect layer's one entry
+            Map.entry("com.legend.database.PlanStyle$Writers", 1),
             Map.entry("com.legend.error.ErrorRecord$Words", 1),
             Map.entry("com.legend.planner.AfterInlining", 6),
-            Map.entry("com.legend.planner.Edition", 1),
+            // (com.legend.planner.Edition, 1: deleted build 4 of the one-edition program, 2026-12-04 with PlanEnv's check -- the edition the type-checker's alone;
+            // a down move)
             Map.entry("com.legend.result.ResultSink", 5),
             Map.entry("com.legend.server.LegendHttpServer$Mount", 1),
             Map.entry("com.legend.server.LegendHttpServer$Routes", 3),
@@ -209,7 +214,7 @@ class OneSeamLedgerTest {
             "com.legend.compiler.spec.CrossTypeRule#readsBodies",
             "com.legend.compiler.spec.edition.EditionRows#edition",
             "com.legend.compiler.spec.edition.EditionRows#impossibleCastIsTheDatabases",
-            "com.legend.planner.Edition#typedIn",
+            // (com.legend.planner.Edition#typedIn: deleted build 4 of the one-edition program, 2026-12-04 with the interface; a down move)
             "com.legend.server.LegendHttpServer$Routes#rawPath",
             "com.legend.sql.dialect.AnsiSqlRenderer#floatLiteralKind",
             "com.legend.sql.dialect.AnsiSqlRenderer#labelsResults",

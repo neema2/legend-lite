@@ -488,6 +488,12 @@ class EdgeOnlyMembersTest {
     /** The members only the edge uses that J21 ruled the product's (one parser, its legend-engine level the edge's
      *  alone), each with its dated reason. Not counted. */
     static final Map<String, String> RULED_J21 = Map.ofEntries(
+            // + build 4 of the one-edition program, 2026-12-04: GROWN, pending the user's word -- the harness hands the edge's connection data its own writers,
+            // its DuckDB and Postgres (HarnessText's two constants); the style's one hook, PlanStyle.Writers, is that
+            // ruling's. Until then the harness wrapped a style of its own, HarnessText.Style
+            Map.entry("com.legend.database.PlanStyle#withWriters(com.legend.database.PlanStyle$Writers)",
+                    "build 4 of the one-edition program, 2026-12-04: the harness's writers handed to the edge's connection data, compat.HarnessText alone"
+                            + " (SystemArchitectureTest.connectionDataMadeOutsideItsMakers); pending the user's word"),
             Map.entry("com.legend.door.Parse#engineDocumentJson(java.lang.String)",
                     "J21 (2026-11-18): one parser (G1), its legend-engine level reached by the edge alone (SystemArchitectureTest.legendEnginesGrammarIsTheEdgesAlone); the user's \"parse legend-pure and legend-engine projects as-is\""),
             Map.entry("com.legend.door.Parse#engineLambdaJson(java.lang.String)",

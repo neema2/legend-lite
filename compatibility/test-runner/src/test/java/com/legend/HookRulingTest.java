@@ -332,7 +332,9 @@ class HookRulingTest {
      *  asserted the set empty while ten stood). Shrink-only: a type leaves with the hook that takes it; a new one is
      *  seen here and needs its hook's ruling. */
     static final Set<String> HOOK_ARGUMENT_TYPES = new java.util.TreeSet<>(Set.of(
-            "com.legend.planner.Edition", "com.legend.planner.PlanEnv",
+            // (com.legend.planner.Edition: gone build 4 of the one-edition program, 2026-12-04 with the interface, the door's edition the type-checker's alone; a
+            // shrink)
+            "com.legend.planner.PlanEnv",
             // (com.legend.lowering.EditionTable: gone 2026-12-02 with the class, the one-edition program's L4; a shrink)
             // (com.legend.lowering.ListTexts, com.legend.lowering.DateTimeTexts and com.legend.lowering.Styled: gone
             // 2026-12-03 with the two kinds, the one-edition program's L7, census C10 and C11 -- a list's text is Pure's

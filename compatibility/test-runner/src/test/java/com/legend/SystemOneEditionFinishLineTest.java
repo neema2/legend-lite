@@ -195,7 +195,11 @@ class SystemOneEditionFinishLineTest extends OneEditionFinishLineTest {
             // beyond the core's: the harness's style, the test runner's sink of a moved run, the run hook and its
             // hearing, the host judge's forms, the ledger recorder, the plan's compatibility records, the engine-text arm
             // and its collectors, the audience, the one-form JSON grammar
-            Map.entry("com.legend.database.PlanStyle", Set.of("com.legend.compat.HarnessText$Style")),
+            // (com.legend.database.PlanStyle -> compat.HarnessText$Style: gone build 4 of the one-edition program, 2026-12-04 -- the style a record no door
+            // implements; a down move)
+            // + build 4 of the one-edition program, 2026-12-04: the harness's writers for the style's one hook, a method reference (HarnessText::writer); GROWN,
+            // pending the user's word -- the hook the build names, the SQL dialect layer's one entry
+            Map.entry("com.legend.database.PlanStyle$Writers", Set.of("com.legend.compat.HarnessText (lambda, 1)")),
             Map.entry("com.legend.exec.ProgramRunner$ProgramSink", Set.of("com.legend.testexec.TestRunner$Moved")),
             // + the doors' one definition's, 2026-12-02 (L8, C30 option A, the user's word): the corpus's audience, written
             // in its tests' code until then (where this list could not see it)
@@ -426,7 +430,8 @@ class SystemOneEditionFinishLineTest extends OneEditionFinishLineTest {
             // the tests of the doors: channel A's, and the edge's ties at each edition
             Map.entry("PctPlanRouteAudienceTest.java", 11),   // 6 -> 11 (2026-12-02, the audit of L8, finding 3): its
             // five lookups of a door by its word, which the first pattern did not see
-            Map.entry("UpstreamTiesTest.java", 4),   // 3 -> 4 (2026-12-03, the one-edition program's L5, census C16b):
+            Map.entry("UpstreamTiesTest.java", 1),   // 4 -> 1 (build 4 of the one-edition program, 2026-12-04, a down move: the test names each case's door,
+            // and its reads of the style's edition went with editionOf); 3 -> 4 (2026-12-03, the one-edition program's L5, census C16b):
             // legend-engine's PCT door sends its typed case as the harness's door does (HarnessDoor.ENGINE.sent), where
             // its own style said its programs ran in the store
             // the body router's engine-text programs, run with legend-pure's door's parts for the corpus's harness (L8's

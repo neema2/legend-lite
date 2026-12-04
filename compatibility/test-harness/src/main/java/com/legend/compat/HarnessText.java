@@ -42,13 +42,11 @@ public final class HarnessText {
     /** {@link PureText#ENGINE_TESTS} for the relational corpus's lanes. */
     public static final PlanStyle ENGINE_TESTS = PureText.ENGINE_TESTS.withWriters(HarnessText::writer);
 
-    /** The harness's dialect of {@code type}: its own DuckDB and Postgres, the edge's for every other database. */
-    public static SqlDialect dialect(DatabaseType type) {
-        return UPSTREAM.dialect(type);
-    }
+    // (dialect(type), the harness's dialect of a database: gone with build 4, 2026-12-04 -- a test asks the harness's
+    // connection data, UPSTREAM.dialect(type))
 
     /** The harness's writers ({@link PlanStyle.Writers}): its own DuckDB and Postgres, every other database's the
-     *  product's on the connection's settings ({@link PlanStyle#PRODUCTS}). Build 4, 2026-12-04: until then a style of
+     *  product's on the connection's settings ({@code Databases.dialect}). Build 4, 2026-12-04: until then a style of
      *  its own wrapping each of the edge's, {@code Style}. */
     private static SqlDialect writer(DatabaseType type, java.util.List<SqlDialect.Setting> settings) {
         if (type == DatabaseType.DuckDB) {
@@ -57,7 +55,7 @@ public final class HarnessText {
         if (type == DatabaseType.Postgres) {
             return new Postgres();
         }
-        return PlanStyle.PRODUCTS.of(type, settings);
+        return com.legend.database.Databases.dialect(type, settings);
     }
 
     // (isHarnessStyle(PlanStyle), whether a style was one of this class's, asked by the SQL-text arm's appeal gate:

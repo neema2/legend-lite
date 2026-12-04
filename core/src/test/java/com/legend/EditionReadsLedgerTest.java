@@ -152,29 +152,31 @@ class EditionReadsLedgerTest {
             Map.entry("TypedQuery -> database.PlanStyle.PRODUCT", 3),
             // the edge: the styles, the doors' editions, legend-engine's feature flags
             Map.entry("edge.EngineComparisons -> compiler.spec.edition.Edition.ENGINE", 3),
-            Map.entry("edge.EngineEdition -> compiler.spec.edition.Edition.ENGINE", 1),
+            // (edge.EngineEdition -> compiler.spec.edition.Edition.ENGINE, 1: build 4 of the one-edition program, 2026-12-04: planner.Edition, LiteEdition, edge.PureEdition and EngineEdition deleted with PlanStyle.twoForm and PlanEnv's edition check -- the edition the type-checker's alone, the style a record of connection data; a down move)
             // (edge.EngineEdition -> platform.Feature.CORRECT_SQL_SUBSTRING_INDEXING, 1: deleted with writtenFlagsRead (2026-12-03, the one-edition program's L4, census C16c and C25: the flags settled by the planner, OfTheDatabase; a down move))
             Map.entry("edge.EngineEditionRows -> compiler.spec.CrossTypeRule.AS_WRITTEN", 1),
             Map.entry("edge.EngineEditionRows -> compiler.spec.edition.Edition.ENGINE", 1),
             Map.entry("edge.EnginePlans -> platform.Feature.PUSH_DOWN_ENUM_TRANSFORM", 3),
             Map.entry("edge.ModelInput -> compiler.spec.edition.Edition.ENGINE", 2),
             Map.entry("edge.PureComparisons -> compiler.spec.edition.Edition.PURE", 1),
-            Map.entry("edge.PureEdition -> compiler.spec.edition.Edition.PURE", 1),
+            // (edge.PureEdition -> compiler.spec.edition.Edition.PURE, 1: build 4 of the one-edition program, 2026-12-04: planner.Edition, LiteEdition, edge.PureEdition and EngineEdition deleted with PlanStyle.twoForm and PlanEnv's edition check -- the edition the type-checker's alone, the style a record of connection data; a down move)
             Map.entry("edge.PureEditionRows -> compiler.spec.edition.Edition.PURE", 1),
             Map.entry("edge.PureEditionRows -> edge.PureCrossTypes.RULE", 1),
             // (edge.PureText -> database.PlanStyle.answers, 1: deleted 2026-12-02, the one-edition program's L8, census C09 --
             // the SQL-text arm installed in a run's options by the door definition, never asked of a style)
-            Map.entry("edge.PureText -> database.PlanStyle.dialect", 2),
+            Map.entry("edge.PureText -> database.PlanStyle.dialect", 1),   // 2 -> 1 (build 4 of the one-edition program, 2026-12-04: planner.Edition, LiteEdition, edge.PureEdition and EngineEdition deleted with PlanStyle.twoForm and PlanEnv's edition check -- the edition the type-checker's alone, the style a record of connection data; a down move)
+            // + (build 4 of the one-edition program, 2026-12-04: legend-engine's connection data made as a value, PureText.UPSTREAM = new PlanStyle(...) -- until then three anonymous styles PureText implemented, whose own answers this ledger did not count; GROWN, pending the user's word)
+            Map.entry("edge.PureText -> database.PlanStyle.<init>", 1),
             // (edge.PureText -> database.PlanStyle.facet, 2: the style's facet deleted (2026-12-03, the one-edition program's L7, census C07a and C07b, the user's "Yes to the first two": the plan texts are
             // answered after inlining by the step the harness's door installs, planner.AfterInlining); a down move)
             // (edge.PureText -> database.PlanStyle.graphKeyDate and graphKeyString, 2 each: the style's graph keys deleted 2026-12-03, the one-edition program's L7, census C06, the user's rulings of that day: a key with arguments is the property call as Pure writes it on every door, and legend-engine's presenter re-spells it, edge.Presenter#engineKeys; a down move)
-            Map.entry("edge.PureText -> database.PlanStyle.twoForm", 2),
+            // (edge.PureText -> database.PlanStyle.twoForm, 2: build 4 of the one-edition program, 2026-12-04: planner.Edition, LiteEdition, edge.PureEdition and EngineEdition deleted with PlanStyle.twoForm and PlanEnv's edition check -- the edition the type-checker's alone, the style a record of connection data; a down move)
             // (edge.PureText -> edge.EdgeDateTimeTexts.INSTANCE, 1: the class deleted (2026-12-03, the one-edition program's L7, census C10 and C11, the user's "Okay let's do it": a list's text is Pure's [a, b] in every edition, and a written DateTime's legend-pure's where legend-pure's and legend-engine's editions write dateTimeTextAsPure and formatAsPure -- the two-form kinds ListTexts and DateTimeTexts deleted with their forms and the lowering's Styled; a down move))
             // (edge.PureText -> edge.EdgeLoweringForms.INSTANCE, 1: the class deleted (2026-12-03, the one-edition program's L7, census C12d, the user's "Connection - okay": the two-form kind lowering.LoweringForms deleted with its last form; an object reference's connection is the door's connection data, PlanStyle#objectReferenceConnection, L6's kind); a down move)
-            Map.entry("edge.PureText -> database.PlanStyle.objectReferenceConnection", 2),   // + (2026-12-03, the one-edition program's L7, census C12d, the user's "Connection - okay": the two-form kind lowering.LoweringForms deleted with its last form; an object reference's connection is the door's connection data, PlanStyle#objectReferenceConnection, L6's kind)
-            Map.entry("edge.PureText -> edge.EngineEdition.DOOR", 2),
+            // (edge.PureText -> database.PlanStyle.objectReferenceConnection, 2: build 4 of the one-edition program, 2026-12-04: planner.Edition, LiteEdition, edge.PureEdition and EngineEdition deleted with PlanStyle.twoForm and PlanEnv's edition check -- the edition the type-checker's alone, the style a record of connection data; a down move)
+            // (edge.PureText -> edge.EngineEdition.DOOR, 2: build 4 of the one-edition program, 2026-12-04: planner.Edition, LiteEdition, edge.PureEdition and EngineEdition deleted with PlanStyle.twoForm and PlanEnv's edition check -- the edition the type-checker's alone, the style a record of connection data; a down move)
             // (edge.PureText -> edge.EngineEdition.PCT, 1: gone 2026-12-03, L5, census C16b -- the PCT style deleted)
-            Map.entry("edge.PureText -> edge.PureEdition.DOOR", 1),
+            // (edge.PureText -> edge.PureEdition.DOOR, 1: build 4 of the one-edition program, 2026-12-04: planner.Edition, LiteEdition, edge.PureEdition and EngineEdition deleted with PlanStyle.twoForm and PlanEnv's edition check -- the edition the type-checker's alone, the style a record of connection data; a down move)
             // (edge.PureText -> edge.PureListTexts.INSTANCE, 1: the class deleted (2026-12-03, the one-edition program's L7, census C10 and C11, the user's "Okay let's do it": a list's text is Pure's [a, b] in every edition, and a written DateTime's legend-pure's where legend-pure's and legend-engine's editions write dateTimeTextAsPure and formatAsPure -- the two-form kinds ListTexts and DateTimeTexts deleted with their forms and the lowering's Styled; a down move))
             // (edge.TestDataRoutes -> testdatagen.LitePrinting.INSTANCE and the five TestDataPlanner$Printing members, 1
             // each: gone 2026-12-03, the one-edition program's L7, census C13 (i) -- the routes' printing is the
@@ -211,16 +213,16 @@ class EditionReadsLedgerTest {
             // (planner.PlanAllocations -> planner.RoutedQueries.routingActivity: gone 2026-12-03, L7, census C15 -- the
             // set an aggregation-aware query was routed to is a product fact, legend-engine's door prints its text)
             Map.entry("planner.PlanEnv -> database.PlanStyle.dialect", 1),
-            Map.entry("planner.PlanEnv -> database.PlanStyle.twoForm", 1),   // 3 -> 1 (2026-12-03, the one-edition program's L7, census C10 and C11, the user's "Okay let's do it": a list's text is Pure's [a, b] in every edition, and a written DateTime's legend-pure's where legend-pure's and legend-engine's editions write dateTimeTextAsPure and formatAsPure -- the two-form kinds ListTexts and DateTimeTexts deleted with their forms and the lowering's Styled; a down move); 4 -> 3 (2026-12-03, the one-edition program's L7, census C12d, the user's "Connection - okay": the two-form kind lowering.LoweringForms deleted with its last form; an object reference's connection is the door's connection data, PlanStyle#objectReferenceConnection, L6's kind)
+            // (planner.PlanEnv -> database.PlanStyle.twoForm, 1: build 4 of the one-edition program, 2026-12-04: planner.Edition, LiteEdition, edge.PureEdition and EngineEdition deleted with PlanStyle.twoForm and PlanEnv's edition check -- the edition the type-checker's alone, the style a record of connection data; a down move)
             Map.entry("planner.PlanEnv -> database.PlanStyle.objectReferenceConnection", 1),   // + (2026-12-03, the one-edition program's L7, census C12d, the user's "Connection - okay": the two-form kind lowering.LoweringForms deleted with its last form; an object reference's connection is the door's connection data, PlanStyle#objectReferenceConnection, L6's kind)
             // (planner.PlanEnv -> lowering.ProductListTexts.INSTANCE, 1: the class deleted (2026-12-03, the one-edition program's L7, census C10 and C11, the user's "Okay let's do it": a list's text is Pure's [a, b] in every edition, and a written DateTime's legend-pure's where legend-pure's and legend-engine's editions write dateTimeTextAsPure and formatAsPure -- the two-form kinds ListTexts and DateTimeTexts deleted with their forms and the lowering's Styled; a down move))
             // (planner.PlanEnv -> lowering.ProductLoweringForms.INSTANCE, 1: the class deleted (2026-12-03, the one-edition program's L7, census C12d, the user's "Connection - okay": the two-form kind lowering.LoweringForms deleted with its last form; an object reference's connection is the door's connection data, PlanStyle#objectReferenceConnection, L6's kind); a down move)
-            Map.entry("planner.PlanEnv -> planner.Edition.typedIn", 1),
+            // (planner.PlanEnv -> planner.Edition.typedIn, 1: build 4 of the one-edition program, 2026-12-04: planner.Edition, LiteEdition, edge.PureEdition and EngineEdition deleted with PlanStyle.twoForm and PlanEnv's edition check -- the edition the type-checker's alone, the style a record of connection data; a down move)
             // + 2026-12-01 (E-2, the independent review's should-fix): the typed query's edition, read by the same
             // check against the style's (PlanEnv.refuseAnothersEdition), counted since SpecCompiler.edition is a
             // carrier member; it goes with the check, E-9
-            Map.entry("planner.PlanEnv -> compiler.spec.SpecCompiler.edition", 1),
-            Map.entry("planner.PlanEnv -> planner.LiteEdition.INSTANCE", 1),
+            // (planner.PlanEnv -> compiler.spec.SpecCompiler.edition, 1: build 4 of the one-edition program, 2026-12-04: planner.Edition, LiteEdition, edge.PureEdition and EngineEdition deleted with PlanStyle.twoForm and PlanEnv's edition check -- the edition the type-checker's alone, the style a record of connection data; a down move)
+            // (planner.PlanEnv -> planner.LiteEdition.INSTANCE, 1: build 4 of the one-edition program, 2026-12-04: planner.Edition, LiteEdition, edge.PureEdition and EngineEdition deleted with PlanStyle.twoForm and PlanEnv's edition check -- the edition the type-checker's alone, the style a record of connection data; a down move)
             Map.entry("planner.PlanMaker -> database.PlanStyle.PRODUCT", 3),
             Map.entry("planner.PlanMaker -> database.PlanStyle.dialect", 1),
             // the one place the planner hands a statement to the step after inlining a program installed (C07)

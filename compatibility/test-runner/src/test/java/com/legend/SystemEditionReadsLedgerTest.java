@@ -52,8 +52,12 @@ class SystemEditionReadsLedgerTest extends EditionReadsLedgerTest {
             // + (2026-12-03, the one-edition program's L7, census C12d, the user's "Connection - okay": an object
             // reference's connection is the door's connection data, which the harness's style passes on from the edge's;
             // a two-form kind's form until then, read through twoForm, lowering.LoweringForms)
-            Map.entry("compat.HarnessText -> database.PlanStyle.objectReferenceConnection", 1),
-            Map.entry("compat.HarnessText -> database.PlanStyle.twoForm", 1),
+            // (compat.HarnessText -> database.PlanStyle.objectReferenceConnection, 1: build 4 of the one-edition program, 2026-12-04: the harness's style, HarnessText.Style, deleted -- the harness hands the edge's connection data its writers; a down move)
+            // (compat.HarnessText -> database.PlanStyle.twoForm, 1: build 4 of the one-edition program, 2026-12-04: the harness's style, HarnessText.Style, deleted -- the harness hands the edge's connection data its writers; a down move)
+            // + (build 4 of the one-edition program, 2026-12-04: the harness hands the edge's connection data its own writers, its
+            // DuckDB and Postgres, PlanStyle.withWriters, once per constant; GROWN, pending the user's word -- the
+            // style's one hook, PlanStyle.Writers, is that ruling's)
+            Map.entry("compat.HarnessText -> database.PlanStyle.withWriters", 2),
             // L1 (2026-12-02, the one-edition finish line): the test runner's and compatibility's reads of the census's
             // harness mechanisms -- the test audience (C30), the run hook and its hearing (C28), the ledger recorder
             // (C27), the engine-text arm and its collector (C09), the host judge's forms (C29), the corpus's catalog

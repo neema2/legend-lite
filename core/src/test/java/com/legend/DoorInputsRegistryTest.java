@@ -72,8 +72,10 @@ class DoorInputsRegistryTest {
             // deleted, what is left of each the door's planner edition; a rename); lite's model/check route
             // (server.LiteV1Planning) names lite's edition 2026-12-03 (the one-edition program's L7, census C38: the
             // compiler returns a model's errors typed, in the edition the door names, and each door words them -- a door
-            // naming its code's edition, the kind E-2 pinned)
-            "com.legend.compiler.spec.edition.Edition", Set.of("com.legend.Compiler", "com.legend.TypedQuery", "com.legend.compiler.spec.SpecCompiler", "com.legend.compiler.spec.Typer", "com.legend.edge.EngineComparisons", "com.legend.edge.EngineEdition", "com.legend.edge.EngineEditionRows", "com.legend.edge.ModelInput", "com.legend.edge.PureComparisons", "com.legend.edge.PureEdition", "com.legend.edge.PureEditionRows", "com.legend.planner.Edition", "com.legend.planner.LiteEdition", "com.legend.server.LiteV1Planning"),
+            // naming its code's edition, the kind E-2 pinned). build 4 of the one-edition program, 2026-12-04: the planner's edition and its check (C16a), and
+            // the doors' planner editions (edge.EngineEdition, PureEdition) deleted -- the edition the type-checker's
+            // alone, the style connection data; four readers fewer, a down move
+            "com.legend.compiler.spec.edition.Edition", Set.of("com.legend.Compiler", "com.legend.TypedQuery", "com.legend.compiler.spec.SpecCompiler", "com.legend.compiler.spec.Typer", "com.legend.edge.EngineComparisons", "com.legend.edge.EngineEditionRows", "com.legend.edge.ModelInput", "com.legend.edge.PureComparisons", "com.legend.edge.PureEditionRows", "com.legend.server.LiteV1Planning"),
             // the doors that read text: the compiler's entries, the platform's own sources (the prelude, the catalog,
             // the system metamodel: legend-pure's grammar), the model and query doors, and the editor's; and
             // legend-engine's model input, which reads a model in legend-engine's grammar (+ 2026-12-03, the one-edition
