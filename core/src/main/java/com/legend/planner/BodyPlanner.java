@@ -193,13 +193,12 @@ public final class BodyPlanner {
         return resolvedSide(side(value, letPrefix, specs, env, frames), specs);
     }
 
-    /** A body prepared to the planner's point after inlining ({@link #inlined}): {@code written}, as the inliner left
-     *  it (its lets dissolved into their readers) -- the form a literal-only side is FOLDED from -- and {@code body},
-     *  checked; with the lets the inliner consumed, in the order it met them, and {@code env}, the environment the
-     *  resolver plans it in, its feature flags settled ({@link #settled}). */
-    public record Inlined(List<TypedSpec> written, List<TypedSpec> body, Map<String, TypedSpec> lets, PlanEnv env) {
+    /** A body prepared to the planner's point after inlining ({@link #inlined}): {@code body}, as the inliner left it
+     *  (its lets dissolved into their readers), checked -- the form a literal-only side is FOLDED from, and the form
+     *  the resolver plans; with the lets the inliner consumed, in the order it met them, and {@code env}, the
+     *  environment the resolver plans it in, its feature flags settled ({@link #settled}). */
+    public record Inlined(List<TypedSpec> body, Map<String, TypedSpec> lets, PlanEnv env) {
         public Inlined {
-            written = List.copyOf(written);
             body = List.copyOf(body);
             lets = Collections.unmodifiableMap(new LinkedHashMap<>(lets));
         }
@@ -219,7 +218,8 @@ public final class BodyPlanner {
      * ({@link StepAfterInlining#checked}: a call of a function whose value the core does not compute refused by name,
      * register S427). Every statement, assert side and helper root the planner prepares comes through here. (Until
      * build 3 of the one-edition program's commit Z, 2026-12-04, each statement was handed here to the step after
-     * inlining a program installed, which could answer a call in place; the step is deleted.)
+     * inlining a program installed, which could answer a call in place; the step is deleted, and with it the second
+     * form this record kept for the host judge's fold, the statement as the inliner left it beside the step's.)
      */
     static Inlined inlined(List<TypedSpec> statements, @Nullable Integer mark, boolean testBody,
             boolean frameAnswered, com.legend.compiler.spec.ResultEnvelopeSplice.@Nullable Frames frames,
@@ -257,7 +257,7 @@ public final class BodyPlanner {
         });
         List<TypedSpec> checked = new ArrayList<>(body);
         checked.replaceAll(StepAfterInlining::checked);
-        return new Inlined(body, checked, lets, env);
+        return new Inlined(checked, lets, env);
     }
 
     /** {@code env} with the feature flags {@code statements} carry settled into it, as written ({@link #featuresOf}:

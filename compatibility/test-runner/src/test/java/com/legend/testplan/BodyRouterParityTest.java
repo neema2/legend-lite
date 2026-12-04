@@ -1954,12 +1954,14 @@ class BodyRouterParityTest {
                 "a name no let binds is refused by name: " + refused.outcome + " / " + refused.refused);
     }
 
-    /** The one-seam program's build 2 (2026-12-04): a side the host judge folds (literals joined) under the product's step, which refuses
-     *  every call the core does not compute: the step now runs on the side before the fold (one preparation for every
-     *  road), and finds nothing to refuse there -- the fold accepts no call the step answers. */
+    /** The one-seam program's build 2 (2026-12-04): a side the host judge folds (literals joined) is checked by the
+     *  planner's refusal of every call the core does not compute ({@code StepAfterInlining.checked}, register S427)
+     *  inside the one preparation, before the fold reads it, and the refusal finds nothing there -- the fold accepts no
+     *  such call. (Until build 3 of the one-edition program's commit Z, the same day, the refusal was the product's
+     *  step after inlining, and the fold read the side as the inliner left it beside the step's.) */
     @ParameterizedTest
     @MethodSource("backends")
-    void aFoldedSideUnderTheRefusingStepRaisesNothing(TestBackend backend) throws Exception {
+    void aFoldedSideIsCheckedByTheRefusalAndRaisesNothing(TestBackend backend) throws Exception {
         ModelContext ctx = Compiler.compileModel(frameModel(backend));
         Run held = run(backend, ctx, "x::RT", "{| assertEquals('ab', 'a' + 'b');}", "select 1", List.of(),
                 com.legend.testplan.PlanningOptions.JudgeMode.HOST);

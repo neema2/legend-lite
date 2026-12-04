@@ -291,18 +291,9 @@ public final class ProgramFrames {
             this.asCte.addAll(asCte);
         }
 
-        /** What the statement's inlining read, frozen when the recorder answered that no further inlining is wanted
-         *  ({@link #inlineAgain}) -- inside the planner's one preparation, before the step after inlining (the one-seam
-         *  program's build 2, 2026-12-04: the order by construction). One element once frozen. */
-        private final List<Reads> frozen = new java.util.ArrayList<>(1);
-
-        /** What this inlining read, frozen ({@link #frozen}); refused before it is. */
+        /** What this inlining read, frozen. */
         Reads reads() {
-            if (frozen.isEmpty()) {
-                throw new IllegalStateException("a statement's reads of the program's frames read before its inlining"
-                        + " ended: they are frozen when the recorder answers that no further inlining is wanted");
-            }
-            return frozen.get(0);
+            return new Reads(ownStamp, definitions);
         }
 
         /** Whether the statement is inlined again, the frames this inlining's {@code body} pastes more than once read
@@ -311,12 +302,12 @@ public final class ProgramFrames {
          *  {@code body}, the statement as first inlined -- the hook is asked for a frame by its other readers too (its
          *  activities, its SQL text, its size), which paste nothing (the M3 audit's B4). The second inlining binds the
          *  same stamp and records afresh what it reads (the one-seam program's build 2, 2026-12-04: until then a second
-         *  recorder, {@code again}). Answering no freezes what the statement read ({@link #reads}). */
+         *  recorder, {@code again}). What the statement read is read after its last inlining
+         *  ({@link #reads}). */
         @Override
         public boolean inlineAgain(List<TypedSpec> body) {
             if (!asCte.isEmpty()) {
                 // the second inlining's: no third
-                frozen.add(new Reads(ownStamp, definitions));
                 return false;
             }
             Set<String> twice = new LinkedHashSet<>();
@@ -327,7 +318,6 @@ public final class ProgramFrames {
                 }
             }
             if (twice.isEmpty()) {
-                frozen.add(new Reads(ownStamp, definitions));
                 return false;
             }
             rows.forgetOwn();

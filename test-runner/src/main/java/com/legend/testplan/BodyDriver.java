@@ -712,11 +712,11 @@ public final class BodyDriver {
             java.util.List<TypedSpec> letPrefix,
             com.legend.compiler.spec.SpecCompiler specs, ExecEnv env, boolean identity, HostSides.Fold fold,
             AssertVerdicts.@com.legend.base.Nullable SpliceHook hook) {
-        // the planner's one preparation of the side (the one-seam program's build 2, 2026-12-04): inlined, then checked
-        // (the step after inlining until build 3's commit Z); the fold reads the side as the inliner left it
+        // the planner's one preparation of the side (the one-seam program's build 2, 2026-12-04): inlined and checked;
+        // the fold reads it as the inliner left it (literals, lets, +, joinStrings, replace), and so does the resolver
         com.legend.planner.BodyPlanner.Inlined side = com.legend.planner.BodyPlanner.side(value, letPrefix, specs,
                 env.plan(), hook);
-        java.util.List<TypedSpec> inlined = side.written();
+        java.util.List<TypedSpec> inlined = side.body();
         TypedSide constant = fold.any() ? foldedSide(inlined.get(inlined.size() - 1),
                 inlined.subList(0, inlined.size() - 1), fold) : null;
         if (constant != null) {

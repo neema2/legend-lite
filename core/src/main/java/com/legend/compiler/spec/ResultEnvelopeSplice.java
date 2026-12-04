@@ -139,9 +139,9 @@ public final class ResultEnvelopeSplice {
          *  them: a program's frames read a frame its first inlining pasted more than once as its CTE the second time
          *  (B10's per-statement rule, {@code planner.ProgramFrames}), and answer no after the second; frames that read
          *  a planned frame by reference where it is read (the judges') answer no. Asked after each inlining by the
-         *  planner's one preparation of a statement, an assert's side or a helper's root, before the step after
-         *  inlining (the one-seam program's build 2, 2026-12-04: until then the program's road alone asked it, through a
-         *  second recorder). Every implementation answers it; a decorator forwards it. */
+         *  planner's one preparation of a statement, an assert's side or a helper's root (the one-seam program's build
+         *  2, 2026-12-04: until then the program's road alone asked it, through a second recorder). Every
+         *  implementation answers it; a decorator forwards it. */
         boolean inlineAgain(List<TypedSpec> body);
     }
 
