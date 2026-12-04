@@ -56,7 +56,20 @@ class DialectOwnerExclusivityTest {
             // MySQL's test server is reached through MariaDB's driver, the one driver both lanes load, as MySQL's
             // connector extends MariaDB's in the product
             new Crossing("testing/src/main/java/com/legend/testing/EmbeddedMySql.java", "MariaDB", 1,
-                    "MySQL's test server is opened by MariaDB Connector/J, the one driver both lanes load"));
+                    "MySQL's test server is opened by MariaDB Connector/J, the one driver both lanes load"),
+            // 2026-12-04 (the one-edition program's raw-SQL build; the user, that day: "I think the product tradeoff is
+            // worth doing to get rid of both threading ... Seems way worse to have this weird threading of options and
+            // callbacks all throughput the product code vs adding crappy sql rewrite into product"): the product's DuckDB
+            // and Postgres adapt a raw statement written for H2 by calling H2's own text's owner, sql.dialect.H2Text,
+            // which holds the decision (adapt only text written for H2) and the rules; each passes what is its own (its
+            // column types, its folding of a bare name). A MOVE, not a new crossing: until then the tests' harness's
+            // subclasses of these two dialects did the same (compat.HarnessText, a registered owner of DuckDB and
+            // Postgres, calling compat.RawSqlBoundary, a registered owner of H2: SystemDatabaseOwners' two role rows,
+            // gone with this change)
+            new Crossing("core/src/main/java/com/legend/sql/dialect/DuckDb.java", "H2", 1,
+                    "DuckDB's raw arm hands a statement written for H2 to H2's text's owner (H2Text.adapted)"),
+            new Crossing("core/src/main/java/com/legend/sql/dialect/Postgres.java", "H2", 1,
+                    "Postgres's raw arm hands a statement written for H2 to H2's text's owner (H2Text.adapted)"));
             // (RawGridSchemaDuckDbTest's crossing gone with the test, 2026-10-30: the stamp it tested deleted, S3c)
 
     /** {@code DatabaseType.valueOf} and {@code .values()}: the vocabulary reading a name, deciding nothing. */

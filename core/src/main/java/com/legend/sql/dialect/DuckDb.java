@@ -32,7 +32,6 @@ public class DuckDb extends AnsiSqlRenderer {
     /** {@inheritDoc} Text written for H2, adapted ({@link H2Text}: keyword column names quoted, H2's type kinds read as
      *  H2 means them, {@code CURRENT_TIMESTAMP()} without parens); every other statement as written. The one-edition
      *  program's raw-SQL build, 2026-12-04: the tests' harness's DuckDB did this until then. */
-    @SpellingArm
     @Override
     public String raw(String statement, @com.legend.base.Nullable String writtenFor) {
         return H2Text.adapted(statement, writtenFor, types -> types, bare -> bare);

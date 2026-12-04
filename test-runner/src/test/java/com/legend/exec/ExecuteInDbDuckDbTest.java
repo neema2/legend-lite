@@ -78,7 +78,7 @@ class ExecuteInDbDuckDbTest {
                 + " Insert into kTest (id, default) values (7, \\'x\\');', $c, 0, 1000);}";
         Program.last(StorelessRuntime.with("", SESSION), blob, StorelessRuntime.RUNTIME, conn);
         try (Statement st = conn.createStatement();
-                ResultSet rs = st.executeQuery("select id, \"default\" from kTest")) {
+                ResultSet rs = st.executeQuery("select * from kTest")) {
             assertTrue(rs.next());
             assertEquals(7, rs.getInt(1));
             assertEquals("x", rs.getString(2));
@@ -86,7 +86,7 @@ class ExecuteInDbDuckDbTest {
     }
 
     @Test
-    @DisplayName("executeInDb: text runs as written for its own database, adapted from the engine's H2 (decision D2)")
+    @DisplayName("executeInDb: text runs as written for its own database, adapted from legend-engine's (decision D2)")
     void ownDatabaseTextRunsAsWritten() throws Exception {
         // DuckDB's own text runs as written, its FLOAT a 4-byte REAL; the engine's H2 text is adapted, its FLOAT (an
         // 8-byte double on H2) DOUBLE (the one-edition program's raw-SQL build, 2026-12-04: until then as written too)
@@ -101,7 +101,7 @@ class ExecuteInDbDuckDbTest {
                         + " where table_name in ('fOwn', 'fLite') order by table_name")) {
             assertTrue(rs.next());
             assertEquals("fLite", rs.getString(1));
-            assertEquals("DOUBLE", rs.getString(2), "the engine's FLOAT, an 8-byte double on its H2");
+            assertEquals("DOUBLE", rs.getString(2), "the engine's FLOAT, an 8-byte double there");
             assertTrue(rs.next());
             assertEquals("fOwn", rs.getString(1));
             assertEquals("FLOAT", rs.getString(2), "DuckDB's own FLOAT, as written");

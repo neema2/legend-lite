@@ -637,7 +637,10 @@ class HookRulingTest {
     // is a row of the doors' tables, written at lowering)
     // (scanOrderPasses, DuckDB's hook for legend-engine's H2 scan order on the corpus lanes, its one overrider the tests'
     // harness's DuckDB running StableScanOrder: 2026-11-30, step 8's part B's B9, carried by step 9 (the user: "okay lets fail that test - seems like a bad test to depend on without ordering"): the scan-order imitation deleted, the hook with it; a shrink)
-    static final List<String> SPELLING_HOOKS = List.of("raw", "raiseMessage");
+    // ("raw", a raw statement's text, its one overrider the tests' harness's DuckDB and Postgres adapting legend-engine's
+    // H2 text: a spelling hook no more with the one-edition program's raw-SQL build, 2026-12-04, a shrink -- the product's own DuckDB and Postgres
+    // adapt text written for H2, an arm that differs by database, never by who asks; no edge or harness dialect is left)
+    static final List<String> SPELLING_HOOKS = List.of("raiseMessage");
     // ("dateTimeFormat", MongoDB's $dateToString format of a date-time: a spelling hook no more, 2026-11-26, a shrink
     // -- the edge's MongoDB, its one overrider (legend-pure's +0000 text), no longer overrides it: the edition
     // program's step 8, the user's ruling of that day, "go with lite in the middle"; the product's format is a private
@@ -671,7 +674,10 @@ class HookRulingTest {
                 }
             }
         }
-        assertFalse(overriders.isEmpty());
+        // none overrides one (the one-edition program's raw-SQL build, 2026-12-04: the tests' harness's DuckDB and
+        // Postgres, the last overriders, deleted -- the edge has had no dialect of its own since L2, 2026-12-02); until
+        // then this asserted the walk found some, so it could not pass by reading nothing
+        assertEquals(new TreeSet<>(), overriders, "a spelling hook overridden: by whom, and on whose word?");
     }
 
     /** THE PRODUCT'S DUCKDB AND POSTGRES ARE SUBCLASSED BY THE EDGE'S AND THE TESTS' HARNESS'S ALONE (2026-11-26, the
@@ -887,8 +893,16 @@ class HookRulingTest {
                         + " mechanism of its own, which goes to its home (the edition, connection data), never a dialect");
         // the check bites a source of dialects that is not the product's: a planted dialect of one database, a proxy of
         // the interface (the tests' harness's DuckDB and Postgres, which the check named, until the one-edition program's raw-SQL build, 2026-12-04 deleted them)
-        com.legend.model.ConnectionDefinition.DatabaseType first = com.legend.model.ConnectionDefinition.DatabaseType
-                .values()[0];
+        // (the first database the product has a dialect for: a planted one stands in for the product's own)
+        com.legend.model.ConnectionDefinition.DatabaseType first = java.util.Arrays.stream(
+                com.legend.model.ConnectionDefinition.DatabaseType.values()).filter(t -> {
+                    try {
+                        com.legend.database.Databases.dialect(t);
+                        return true;
+                    } catch (NotImplementedException refused) {
+                        return false;
+                    }
+                }).findFirst().orElseThrow();
         com.legend.sql.dialect.SqlDialect planted = (com.legend.sql.dialect.SqlDialect) java.lang.reflect.Proxy
                 .newProxyInstance(getClass().getClassLoader(), new Class<?>[] {com.legend.sql.dialect.SqlDialect.class},
                         (proxy, method, args) -> null);

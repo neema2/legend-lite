@@ -48,7 +48,6 @@ public class Postgres extends AnsiSqlRenderer {
      *  smallest integer, there is no TINYINT) and a bare column name in lower case, as Postgres folds a bare name and
      *  spells a store's (decision D8); every other statement as written. The one-edition program's raw-SQL build,
      *  2026-12-04: the tests' harness's Postgres did this until then. */
-    @SpellingArm
     @Override
     public String raw(String statement, @com.legend.base.Nullable String writtenFor) {
         return H2Text.adapted(statement, writtenFor,

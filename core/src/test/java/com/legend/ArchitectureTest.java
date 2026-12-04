@@ -195,11 +195,11 @@ final class ArchitectureTest {
         NO_DIALECT_OUTSIDE_ITS_PACKAGE.check(CORE_AND_EDGE_CLASSES);
     }
 
-    /** The rule bites a class of the planner's package that extends the product's DuckDB
-     *  ({@code planner.PlantedDialectSubclass}, a test class planted for this alone). */
+    /** The rule bites a class of the planner's package that is a dialect by type
+     *  ({@code planner.PlantedRendererHide.R}, the planted renderer EdgeSeparationTest's bite uses too). */
     @org.junit.jupiter.api.Test
     void theDialectRuleBitesAPlantedSubclass() {
-        bites(NO_DIALECT_OUTSIDE_ITS_PACKAGE, com.legend.planner.PlantedDialectSubclass.class);
+        bites(NO_DIALECT_OUTSIDE_ITS_PACKAGE, com.legend.planner.PlantedRendererHide.R.class);
     }
 
     /**

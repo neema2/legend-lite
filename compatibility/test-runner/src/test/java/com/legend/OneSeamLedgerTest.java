@@ -202,8 +202,12 @@ class OneSeamLedgerTest {
             // (com.legend.sql.SqlRewriter, 1: no longer a hook, 2026-12-04, the one-edition program's build 3, the user's ruling "Okay we can delete the second PlanGen" -- the edge's
             // classes that implemented it, legend-engine's in-list protocol and plan variables, deleted; the product's
             // rewriters keep it; a shrink)
-            Map.entry("com.legend.sql.dialect.AnsiSqlRenderer", 10),
-            Map.entry("com.legend.sql.dialect.SqlDialect", 110),
+            // (com.legend.sql.dialect.AnsiSqlRenderer, 10, and com.legend.sql.dialect.SqlDialect, 110: no longer hooks with
+            // the one-edition program's raw-SQL build, 2026-12-04, a down move measured by this guard -- the tests' harness's DuckDB and Postgres,
+            // compat.HarnessText, the last classes outside the product that subclassed a dialect, deleted; the product's
+            // own DuckDB and Postgres adapt text written for H2, and no class outside com.legend.sql.dialect may extend
+            // a dialect (ArchitectureTest.noDialectIsExtendedOutsideItsPackage). The planner still asks a database's
+            // dialect those 120 times: calls into the product's own SQL layer, which no door or harness supplies)
             Map.entry("com.legend.test.Audience", 4),
             Map.entry("com.legend.testdatagen.TestDataPlanner$Queries", 2),
             Map.entry("com.legend.testdatagen.TestDataPlanner$Views", 1),
@@ -242,18 +246,9 @@ class OneSeamLedgerTest {
             "com.legend.compiler.spec.edition.EditionRows#impossibleCastIsTheDatabases",
             // (com.legend.planner.Edition#typedIn: deleted build 4 of the one-edition program, 2026-12-04 with the interface; a down move)
             "com.legend.server.LegendHttpServer$Routes#rawPath",
-            "com.legend.sql.dialect.AnsiSqlRenderer#floatLiteralKind",
-            "com.legend.sql.dialect.AnsiSqlRenderer#labelsResults",
-            "com.legend.sql.dialect.AnsiSqlRenderer#supportsQualify",
-            "com.legend.sql.dialect.AnsiSqlRenderer#writesGridReports",
-            "com.legend.sql.dialect.SqlDialect#dropsStagedTablesWithTheirTransaction",
-            "com.legend.sql.dialect.SqlDialect#floatLiteralKind",
-            "com.legend.sql.dialect.SqlDialect#inProcess",
-            "com.legend.sql.dialect.SqlDialect#keysSnapshot",
-            "com.legend.sql.dialect.SqlDialect#needsStaticPivot",
-            "com.legend.sql.dialect.SqlDialect#relational",
-            "com.legend.sql.dialect.SqlDialect#stagesSharedRelations",
-            "com.legend.sql.dialect.SqlDialect#writesEachReadOfAWithAgain",
+            // (the dialects' twelve capability questions, AnsiSqlRenderer's four and SqlDialect's eight: no longer a
+            // hook's with the one-edition program's raw-SQL build, 2026-12-04, the dialects no hook since the harness's subclasses went; a down move.
+            // They are each database's own facts, asked of the product's dialect)
             "com.legend.testexecutionplan.Edge#records");
             // (com.legend.testexecutionplan.Failure$Kinded#failureKind and com.legend.testplan.TextCollector#planning:
             // deleted 2026-12-04 with their hooks, the one-seam program's build 1, a shrink)
