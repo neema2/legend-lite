@@ -723,6 +723,45 @@ its base's read on demand. E2 builds the door's road with the carried rows read 
 harness as typed rows (no reader handed to the hook), lists what moves by that alone (the one equal-text assert; the
 "rows underivable" messages; a body's home, snapshot or target), and counts what our text is still needed for.
 
+### Spike E, stage 5 ("E2"): the rows always decide, built as ORDINARY sides: it moves 5 verdicts and 31 messages a lane; the form is wrong, the ruling is not (branch head `6e7e746`, code `c8a9f5b`; `spike-e/E.md`, "Stage 5")
+
+**What was built** (as the working session had asked: "our rows as an ordinary side"): the node's rows, and a paged
+chain's population, planned with the two texts as one verdict's sides and always read; the run hands the harness
+typed sides and takes a verdict back; the golden always replayed; equal texts no longer pass on their own; the text
+decides only where the referee declines. Gone: the demand sides, the reader in the hook.
+
+**Measured, both lanes alike:** DuckDB 2,272 / 284 / 7 (baseline 2,277 / 279 / 7); H2 2,143 / 419 / 7 (2,148 / 414 /
+7). Every replay that still runs keeps its outcome and detail; 17 replays a lane no longer run.
+
+**What moves, the same tests on each lane, and why:**
+1. *The one equal-text assert* is `m2m2r::tests::executeProjectWithNestedDerivedProperty`. Its rows cannot be PLANNED
+   (a mapping-resolution error), so the referee says nothing. As an ordinary side the planning failure raises at the
+   assert's turn: it now FAILS. Were a side's failure handed to the harness as a value it would still pass (rows
+   unreadable, the text decides, the texts are equal).
+2. *The 17 "rows underivable"* fail with the read's own error where they failed with the text-contract sentence.
+   Still failures; the words move.
+3. *14 bodies are refused at planning* (the 10 `relationalMapper` tests, 3 `testPlanForDateTimeConstantParameter*`,
+   `testToSQLStringWithAbs`): their texts are on the system database and their rows on the user's, and one verdict
+   step's sides run on one target. All 14 failed on the base already; words move. 13 of the 17 lost replays are
+   theirs.
+4. *4 tests NEWLY FAIL* (`m2m2r::tests::planProjectWithDerivedProperty`, `...DerivedProperty1`,
+   `...NestedDerivedProperty`, `...NestedProperty`: "Table Person not found"). Read on demand their rows matched. The
+   cause is its session's untraced hypothesis (the ordinary side runs where the plan's test database is not set up).
+
+**So.** The ruling moves no verdict where a side's failure reaches the harness as a value. The ordinary-side FORM
+moves five (1 and 4) and 31 messages a lane, by three causes the form brings: a side's failure is not a value; one
+target a verdict step; a store not set up where the side is read. The working session's "simpler form" was wrong in
+this, and said so to the user. What is asked next of the spike (E2b): the rows CARRIED (as its stage 3c), read ALWAYS
+by the RUN at the verdict, each on its own target, a read that cannot be done caught NARROWLY into a value of the
+plan's vocabulary and handed to the harness beside the typed sides; no reader in the hook. Expected: both lanes
+identical to the baseline in verdicts and messages. The four are to be traced to their cause first.
+
+**Its count of what OUR TEXT is still for** (no code acted on): nothing routes, replays or records by our text. It
+supplies the sentence of a text-contract failure, and it decides a VERDICT in exactly the cases where the text is the
+contract: 28 referee declines a lane, the 17 unreadable rows (where a failure is a value), no contract appeal. 45
+asserts a lane; in 44 the texts differ and the assert fails whatever our text says; in ONE the texts are equal. So
+across the corpus's 1,694 SQL-text asserts, our own text changes the verdict of one.
+
 ## Spike B, the step after inlining as one call: the approach stands, with conditions; build variant (a) (branch `claude/spike-b-one-step-f4703r`; variant (a) `0a86ac48`, variant (b) `05a5d849`; audited)
 
 **The question.** Can the planner hand statements to the step after inlining at ONE point, under a contract that is
