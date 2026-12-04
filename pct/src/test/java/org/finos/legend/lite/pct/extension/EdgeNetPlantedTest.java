@@ -92,8 +92,7 @@ class EdgeNetPlantedTest {
     private static com.legend.executionplan.ExecutionPlan planned(String query) {
         return com.legend.Compiler.query(com.legend.Compiler.compileModel(PctBackend.withStorelessRuntime("")), query)
                 // (typed under the setting of the style it is planned in, as PCT's legend-pure run types it)
-                .inEdition(com.legend.edge.PureText.UPSTREAM.twoForm(com.legend.planner.Edition.class,
-                        com.legend.planner.LiteEdition.INSTANCE).typedIn())
+                .inEdition(com.legend.compiler.spec.edition.Edition.PURE) // spike A2: the edition handed directly
                 .executionPlan(com.legend.testbackend.StorelessRuntime.RUNTIME, java.util.Set.of(),
                         com.legend.edge.PureText.UPSTREAM);
     }

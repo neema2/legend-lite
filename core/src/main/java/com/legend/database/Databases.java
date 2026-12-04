@@ -71,6 +71,12 @@ public final class Databases {
     }
 
     /** The dialect a query on {@code type} is planned and executed with. */
+    /** {@code type}'s dialect on a connection whose H2 session settings are {@code h2Settings} (spike A4: connection
+     *  data, P8 of the one-edition proof): H2's given them, every other database's as {@link #dialect(DatabaseType)}. */
+    public static SqlDialect dialect(DatabaseType type, java.util.List<SqlDialect.Setting> h2Settings) {
+        return type == DatabaseType.H2 ? new com.legend.sql.dialect.H2(h2Settings) : dialect(type);
+    }
+
     public static SqlDialect dialect(DatabaseType type) {
         return switch (type) {
             case DuckDB -> new com.legend.sql.dialect.DuckDb();

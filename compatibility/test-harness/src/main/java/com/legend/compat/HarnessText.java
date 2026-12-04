@@ -36,10 +36,10 @@ public final class HarnessText {
 
     /** {@link PureText#UPSTREAM} for a test that sends legend-engine's H2 text to DuckDB or Postgres (core's edge
      *  tests of {@code executeInDb} and of the referee's replay). */
-    public static final PlanStyle UPSTREAM = new Style(PureText.UPSTREAM);
+    public static final PlanStyle UPSTREAM = PureText.UPSTREAM.withWriters(HarnessText::writer);
 
     /** {@link PureText#ENGINE_TESTS} for the relational corpus's lanes. */
-    public static final PlanStyle ENGINE_TESTS = new Style(PureText.ENGINE_TESTS);
+    public static final PlanStyle ENGINE_TESTS = PureText.ENGINE_TESTS.withWriters(HarnessText::writer);
 
     /** The harness's dialect of {@code type}: its own DuckDB and Postgres, the edge's for every other database. */
     public static SqlDialect dialect(DatabaseType type) {
@@ -52,42 +52,24 @@ public final class HarnessText {
         return PureText.dialect(type);
     }
 
+    /** The harness's writers (spike A4): its own DuckDB and Postgres, every other database's the product's on the
+     *  connection's settings. */
+    private static SqlDialect writer(DatabaseType type, java.util.List<SqlDialect.Setting> h2Settings) {
+        if (type == DatabaseType.DuckDB) {
+            return new DuckDb();
+        }
+        if (type == DatabaseType.Postgres) {
+            return new Postgres();
+        }
+        return com.legend.database.Databases.dialect(type, h2Settings);
+    }
+
     // (isHarnessStyle(PlanStyle), whether a style was one of this class's, asked by the SQL-text arm's appeal gate:
     // deleted 2026-12-02, the one-edition program's L8, census C09 -- the arm is installed by the harness's door, never a
     // facet of these styles, and appeals wherever it runs)
 
-    /** One of the edge's styles, {@code base}, in every facet, form and edition, its dialects this class's
-     *  ({@link #dialect}). (It answered the test planner's facet for legend-engine's SQL text with the harness's arm
-     *  until 2026-12-02, the one-edition program's L8, census C09: the door definition installs the arm in the run's
-     *  options, {@code HarnessDoor.dressed}.)
-     *  Private: made by this class's two constants alone (until step 9's S11, 2026-11-30, the edge's
-     *  {@code PureText.Redialected}, held there by the outside audit's finding 1 of 2026-11-26). */
-    private static final class Style implements PlanStyle {
-
-        private final PlanStyle base;
-
-        private Style(PlanStyle base) {
-            this.base = base;
-        }
-
-        @Override
-        public SqlDialect dialect(DatabaseType type) {
-            return HarnessText.dialect(type);
-        }
-
-        /** The base style's: the connection its door's tests declare (census C12d). */
-        @Override
-        public String objectReferenceConnection() {
-            return base.objectReferenceConnection();
-        }
-
-
-
-        @Override
-        public <F> F twoForm(Class<F> kind, F productForm) {
-            return base.twoForm(kind, productForm);
-        }
-    }
+    // (Style, one of the edge's styles in the harness's dialects: deleted by spike A4, 2026-12-04 -- a style is connection
+    // data with one named part, its writers, which this class supplies: writer)
 
     /** The product's DuckDB with the corpus's hook (the edge's own DuckDB adds no arm to it). It keeps the dialect's
      *  simple name, as the edge's does. */

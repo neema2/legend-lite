@@ -9,7 +9,6 @@ import com.legend.TypedQuery;
 import com.legend.base.Nullable;
 import com.legend.database.PlanStyle;
 import com.legend.model.ConnectionDefinition.DatabaseType;
-import com.legend.planner.Edition;
 import com.legend.sql.dialect.SqlDialect;
 import com.legend.testexecutionplan.TestPlan;
 
@@ -217,7 +216,7 @@ public final class DoorParity {
         Observed observed = new Observed(style, Set.of());
         Planned observedPlan;
         try {
-            observedPlan = planned(door, runtime, doorOptions.withStyle(observed));
+            observedPlan = planned(door, runtime, doorOptions.withStyle(observed.style));
         } catch (RuntimeException e) {
             return new Result(test, Verdict.OBSERVER_MOVED, List.of(), doorPlan.texts(), List.of(), refusal(e));
         }
@@ -272,7 +271,7 @@ public final class DoorParity {
      *  style's parts by the observer, and the SQL-text arm ({@link #ENGINE_TEXT}) left out of the options, as the
      *  product's options carry none (L8, 2026-12-02: until then a facet of the style, its answer the observer's). */
     private static ExecuteOptions observedIn(ExecuteOptions options, PlanStyle style, Set<String> product) {
-        ExecuteOptions observed = options.withStyle(new Observed(style, product));
+        ExecuteOptions observed = options.withStyle(new Observed(style, product).style);
         return product.contains(ENGINE_TEXT) ? observed.withSqlTextArm(com.legend.testplan.NoEngineTestText.NONE) : observed;
     }
 
@@ -341,39 +340,18 @@ public final class DoorParity {
 
     /** A door's style, observed: everything its own but each part named in {@code product}, which answers as the
      *  product's style does; the forms it is asked for are recorded. */
-    private static final class Observed implements PlanStyle {
-        private final PlanStyle base;
-        private final Set<String> product;
+    /** A door's style, observed (spike A2: a style is data now -- its dialect's settings and its connection -- so the
+     *  observer answers each part named in {@code product} with the product's datum; no two-form is asked any more). */
+    private static final class Observed {
         final Set<String> forms = new TreeSet<>();
+        final PlanStyle style;
 
         Observed(PlanStyle base, Set<String> product) {
-            this.base = base;
-            this.product = product;
+            this.style = new PlanStyle(product.contains(DIALECT) ? PlanStyle.PRODUCT.h2Settings() : base.h2Settings(),
+                    product.contains(CONNECTION) ? PlanStyle.PRODUCT.objectReferenceConnection()
+                            : base.objectReferenceConnection(),
+                    product.contains(DIALECT) ? PlanStyle.PRODUCT.writers() : base.writers());
         }
-
-        @Override
-        public SqlDialect dialect(DatabaseType type) {
-            return product.contains(DIALECT) ? PlanStyle.PRODUCT.dialect(type) : base.dialect(type);
-        }
-
-        @Override
-        public String objectReferenceConnection() {
-            return product.contains(CONNECTION) ? PlanStyle.PRODUCT.objectReferenceConnection()
-                    : base.objectReferenceConnection();
-        }
-
-        @Override
-        public <F> F twoForm(Class<F> kind, F productForm) {
-            if (kind == Edition.class) {
-                // the door's edition, held with the body typed in it (the program is held fixed): the planner reads of
-                // it only which edition the code was typed in, and refuses a body planned under another's
-                return base.twoForm(kind, productForm);
-            }
-            String part = "form:" + kind.getSimpleName();
-            forms.add(part);
-            return product.contains(part) || product.contains(ANY_FORM) ? productForm : base.twoForm(kind, productForm);
-        }
-
     }
 
     // (Watched, the door's edition or the product's in its place where the part EDITION was asked for: deleted

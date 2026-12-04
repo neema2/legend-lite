@@ -61,6 +61,5 @@ public final class PlantedHostDoors {
     // (ResultEnvelope: gone 2026-11-30 with the lowering's result-envelope facet, part B's B8a; a shrink)
 
     /** A host implementing a plan style. */
-    public abstract static class Style implements com.legend.database.PlanStyle {
-    }
+    // (Style, a host implementing a plan style: spike A2, a style is data)
 }

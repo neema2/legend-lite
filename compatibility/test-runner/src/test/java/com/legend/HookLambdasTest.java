@@ -577,19 +577,19 @@ class HookLambdasTest {
         }
 
         static PlantedTexts ask(PlanStyle style) {
-            return style.twoForm(PlantedTexts.class, (x, written) -> written == null ? x : null);
+            return (PlantedTexts) (x, written) -> written == null ? x : null; // spike A2: no twoForm
         }
 
         static Object ask(PlanStyle style, int n) {
             // each lambda's body its own: a site count that holds without line numbers too (-g:none dedupes equal ones)
-            return List.of(style.twoForm(PlantedTexts.class, (x, written) -> written != null ? x
-                    : null),
-                    style.twoForm(PlantedListKind.class, null));
+            return List.of((PlantedTexts) (x, written) -> written != null ? x
+                    : null, // spike A2: no twoForm
+                    style);
         }
 
         static java.util.function.BiFunction<Class<PlantedTexts>, PlantedTexts, PlantedTexts> byReference(
                 PlanStyle style) {
-            return style::twoForm;
+            return (k, f) -> f; // spike A2: no twoForm
         }
 
         /** A second lambda of the pinned type in a nested class: its site counted under the top class. */
