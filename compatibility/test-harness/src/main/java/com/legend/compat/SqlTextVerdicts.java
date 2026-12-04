@@ -892,14 +892,14 @@ final class SqlTextVerdicts {
                 pop == null ? List.of() : pop.temps());
     }
 
-    private record PopulationShape(@com.legend.base.Nullable TypedSpec rowsRead,
+    record PopulationShape(@com.legend.base.Nullable TypedSpec rowsRead,
             List<Appeal.TempTable> temps) {
     }
 
     /** The statement index of an exec-sql read: {@code sql($res, n)} /
      * {@code sqlRemoveFormatting($res, n)} → n; the one-argument forms
      * → 0. */
-    private static int readIndex(com.legend.compiler.spec.typed.TypedUserCall read) {
+    static int readIndex(com.legend.compiler.spec.typed.TypedUserCall read) {
         return read.args().size() == 2
                 && read.args().get(1) instanceof
                         com.legend.compiler.spec.typed.TypedCInteger ki
@@ -934,7 +934,7 @@ final class SqlTextVerdicts {
      * engine's plan — a class instance, instances, or a relation, each
      * executed as its own SQL in declaration order; value-only lets
      * (dates, strings from helpers) are not statements. */
-    private static List<com.legend.compiler.spec.typed.TypedLet> statementLets(
+    static List<com.legend.compiler.spec.typed.TypedLet> statementLets(
             @com.legend.base.Nullable TypedSpec query) {
         List<com.legend.compiler.spec.typed.TypedLet> out = new java.util.ArrayList<>();
         if (!(query instanceof TypedLambda lam) || lam.body().size() < 2) {
@@ -952,7 +952,7 @@ final class SqlTextVerdicts {
         return out;
     }
 
-    private static final java.util.regex.Pattern NAMED_IN_TEMP =
+    static final java.util.regex.Pattern NAMED_IN_TEMP =
             java.util.regex.Pattern.compile("tempTableForIn_([A-Za-z_][A-Za-z0-9_]*)");
 
     /** The population shapes of a golden against the frame's query
@@ -960,7 +960,7 @@ final class SqlTextVerdicts {
      * (rows leg = the let's expression, wrapped like the frame), or a
      * golden reading {@code tempTableForIn_<let>} (a "population" temp
      * spec the referee fills from the remembered population golden). */
-    private static @com.legend.base.Nullable PopulationShape populationShape(
+    static @com.legend.base.Nullable PopulationShape populationShape(
             String golden, @com.legend.base.Nullable TypedSpec query) {
         if (!(query instanceof TypedLambda lam) || lam.body().size() < 2) {
             return null;
@@ -992,7 +992,7 @@ final class SqlTextVerdicts {
      * over a Result-typed receiver, first-statement form only
      * (1 argument, or 2 with a literal 0). LET-AWARE like
      * {@link #findProducer}. */
-    private static @com.legend.base.Nullable
+    static @com.legend.base.Nullable
             com.legend.compiler.spec.typed.TypedUserCall findSqlRead(
             TypedSpec t, List<TypedSpec> letPrefix) {
         java.util.ArrayDeque<TypedSpec> work = new java.util.ArrayDeque<>();
@@ -1157,7 +1157,7 @@ final class SqlTextVerdicts {
      * text ({@code Relational( ... sql = <sql> connection = ...)}, with or
      * without formatting) yields its ONE sql node; several nodes or none
      * = null. */
-    private static @com.legend.base.Nullable String planReplaySql(String golden) {
+    static @com.legend.base.Nullable String planReplaySql(String golden) {
         String g = golden.strip();
         String lower = g.toLowerCase(java.util.Locale.ROOT);
         if (lower.startsWith("select") || lower.startsWith("with")
@@ -1187,10 +1187,10 @@ final class SqlTextVerdicts {
      *  platform's own inliner: parameters replaced by the call's
      *  arguments, the helper's lets substituted forward), with the reduced
      *  let scope the rows leg then binds. */
-    private record LookThrough(TypedNativeCall producer, List<TypedSpec> scope) {
+    record LookThrough(TypedNativeCall producer, List<TypedSpec> scope) {
     }
 
-    private static @com.legend.base.Nullable LookThrough lookThrough(TypedSpec side,
+    static @com.legend.base.Nullable LookThrough lookThrough(TypedSpec side,
             List<TypedSpec> letPrefix, SpecCompiler specs) {
         try {
             List<TypedSpec> seq = new java.util.ArrayList<>(letPrefix);
@@ -1206,14 +1206,43 @@ final class SqlTextVerdicts {
         }
     }
 
-    private static @com.legend.base.Nullable TypedNativeCall lookThroughPlanProducer(TypedSpec side,
+    /** Whether {@code t}, through the lets it reads, executes a plan ({@code meta::pure::executionPlan::execute}). */
+    private static boolean executesAPlan(TypedSpec t, List<TypedSpec> letPrefix) {
+        java.util.ArrayDeque<TypedSpec> work = new java.util.ArrayDeque<>();
+        work.add(t);
+        java.util.Set<String> seenVars = new java.util.HashSet<>();
+        while (!work.isEmpty()) {
+            TypedSpec cur = work.poll();
+            if (cur instanceof TypedNativeCall nc && nc.callee().qualifiedName().equals(
+                    com.legend.compiler.element.type.PlatformTypes.EXECUTION_PLAN_EXECUTE)) {
+                return true;
+            }
+            if (cur instanceof com.legend.compiler.spec.typed.TypedVariable tv && seenVars.add(tv.name())) {
+                com.legend.compiler.spec.typed.TypedLet tl = com.legend.compiler.spec.typed.Lets.binding(letPrefix,
+                        tv.name());
+                if (tl != null) {
+                    work.add(tl.value());
+                }
+            }
+            work.addAll(cur.children());
+        }
+        return false;
+    }
+
+    static @com.legend.base.Nullable TypedNativeCall lookThroughPlanProducer(TypedSpec side,
             List<TypedSpec> letPrefix, SpecCompiler specs) {
         LookThrough lt = lookThrough(side, letPrefix, specs);
         return lt == null ? null : lt.producer();
     }
 
-    private static @com.legend.base.Nullable TypedNativeCall findPlanProducer(
+    static @com.legend.base.Nullable TypedNativeCall findPlanProducer(
             TypedSpec t, List<TypedSpec> letPrefix) {
+        if (executesAPlan(t, letPrefix)) {
+            // a side that EXECUTES a plan holds its rows, not the plan's text (the one-seam program's build 1, from
+            // spike E's d740539: m2m2r's executeProjectWithNestedDerivedProperty compares an executed response's rows
+            // as JSON; the arm and the door took its helper's executionPlan(...) for a plan-text producer)
+            return null;
+        }
         java.util.ArrayDeque<TypedSpec> work = new java.util.ArrayDeque<>();
         work.add(t);
         java.util.Set<String> seenVars = new java.util.HashSet<>();
@@ -1260,7 +1289,7 @@ final class SqlTextVerdicts {
     record InListSeed(String kind, List<String> values) {
     }
 
-    private static @com.legend.base.Nullable InListSeed inListSeed(TypedSpec query, List<TypedSpec> letPrefix,
+    static @com.legend.base.Nullable InListSeed inListSeed(TypedSpec query, List<TypedSpec> letPrefix,
             @com.legend.base.Nullable String zone) {
         List<com.legend.compiler.spec.typed.TypedCollection> lists =
                 new java.util.ArrayList<>();
@@ -1490,7 +1519,7 @@ final class SqlTextVerdicts {
      * keeps lets as lets, so {@code let sql = toSQLString(...);
      * assertEquals(golden, $sql)} carries the producer BEHIND the
      * variable. Null when absent. */
-    private static com.legend.compiler.spec.NativeDispatch.@com.legend.base.Nullable RoutineCall findProducer(
+    static com.legend.compiler.spec.NativeDispatch.@com.legend.base.Nullable RoutineCall findProducer(
             TypedSpec t, List<TypedSpec> letPrefix) {
         java.util.ArrayDeque<TypedSpec> work = new java.util.ArrayDeque<>();
         work.add(t);
@@ -1598,7 +1627,7 @@ final class SqlTextVerdicts {
                 com.legend.compiler.spec.typed.ExecutionContext.NONE);
     }
 
-    private static @com.legend.base.Nullable String rootClassFqn(
+    static @com.legend.base.Nullable String rootClassFqn(
             TypedLambda lam) {
         return lam.body().get(lam.body().size() - 1).info().type()
                 instanceof com.legend.compiler.element.type.Type

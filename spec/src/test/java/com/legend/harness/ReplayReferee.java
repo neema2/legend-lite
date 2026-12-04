@@ -343,14 +343,11 @@ public final class ReplayReferee implements com.legend.compat.SqlReplayReferee {
                         graphEnumProp, facts));
     }
 
-    /** Route by the session backend: an H2 session verifies DIRECTLY
-     * (the database already holds every table the test built —
-     * model-driven DDL included, which the seed-replay referee can miss
-     * as "Table not found"); anything else replays the recorded seeds
-     * into the referee. {@code extraSeeds} (§9a cursor fix, 2026-08-30):
+    /** Every golden replays the recorded seeds into the referee's copy
+     * (the one-seam program's build 1, 2026-12-04, from spike D5: the session route, never reached, deleted). {@code extraSeeds} (§9a cursor fix, 2026-08-30):
      * PER-VERIFY synthesized statements (tempTableForIn derivations)
      * that must NEVER advance the family mirror's incremental cursor. */
-    public static @com.legend.base.Nullable String verifyAuto(Connection session,
+    public static @com.legend.base.Nullable String verifyAuto(
             java.util.@com.legend.base.Nullable List<com.legend.compat.RawLedger.Raw> seeds,
             java.util.@com.legend.base.Nullable List<String> extraSeeds,
             String goldenSql, TypedSide ours,
@@ -359,33 +356,15 @@ public final class ReplayReferee implements com.legend.compat.SqlReplayReferee {
             java.util.function.Function<String, java.util.Map<String, String>> graphEnumProp,
             com.legend.compat.SqlReplayReferee.ReplayFacts facts)
             throws SQLException {
-        return com.legend.testbackend.TestBackends.of(session) == com.legend.testbackend.RefereeBackend.instance()
-                ? verifyOnSession(session, goldenSql, ours, enumDecode, enumColumns,
-                        graphEnumProp, facts)
-                : verify(seeds, extraSeeds, goldenSql, ours, enumDecode, enumColumns,
-                        graphEnumProp, facts);
+        // the golden never runs on the run's own session: the H2 lane replays it on the referee's copy (the mirror,
+        // the ledger replayed), as the DuckDB lane does (build 1, from spike D3)
+        return verify(seeds, extraSeeds, goldenSql, ours, enumDecode, enumColumns,
+                graphEnumProp, facts);
     }
 
-    /**
-     * The SESSION-direct golden verify (parity workstream 1): the
-     * golden SELECT runs read-only on the session connection and
-     * compares against our rows exactly like the replay path.
-     */
-    public static @com.legend.base.Nullable String verifyOnSession(
-            Connection session, String goldenSql, TypedSide ours,
-            java.util.Map<Integer, java.util.Map<String, String>> enumDecode,
-            java.util.Set<Integer> enumColumns,
-            java.util.function.Function<String, java.util.Map<String, String>> graphEnumProp,
-            com.legend.compat.SqlReplayReferee.ReplayFacts facts) {
-        RefereeVerify.enumPrecheck(enumColumns, enumDecode);
-        try (Statement st = session.createStatement()) {
-            return RefereeVerify.compareFrame(st, goldenSql, ours, enumDecode,
-                    graphEnumProp, facts);
-        } catch (SQLException e) {
-            throw new RefereeVerify.Unverifiable("session golden execution: "
-                    + e.getMessage(), e);
-        }
-    }
+    // (verifyOnSession, the SESSION-direct golden verify: deleted by the one-seam program's build 1, 2026-12-04 (spike D5) -- never reached since the referee became
+    // legend-engine's own H2, and the run's session is for the plan's statements alone; every golden replays on the
+    // referee's copy, verifyAuto)
 
     /** TDG 49er replay (docs/TDG_LANE_CHARTER.md residue): BOTH sides
      * are FETCH texts — the GOLDEN rides the ordinary family-mirror H2
@@ -531,19 +510,19 @@ public final class ReplayReferee implements com.legend.compat.SqlReplayReferee {
      * the one funnel ({@link RefereeVerify#decline}). */
     @Override
     public com.legend.compat.SqlReplayReferee.RowVerdict verify(
-            com.legend.exec.Sessions.Session session, String goldenSql,
+            com.legend.executionplan.ExecutionPlan.Target on, String goldenSql,
             TypedSide ours,
             @com.legend.base.Nullable String mappingFqn,
             @com.legend.base.Nullable String rootClassFqn,
             com.legend.compat.SqlReplayReferee.ReplayFacts facts,
             com.legend.compat.Appeal.Enums enums) {
-        com.legend.compat.SqlReplayReferee.RowVerdict v = verify0(session, goldenSql, ours, mappingFqn, rootClassFqn, facts, enums);
+        com.legend.compat.SqlReplayReferee.RowVerdict v = verify0(on, goldenSql, ours, mappingFqn, rootClassFqn, facts, enums);
         OUTCOMES.computeIfAbsent("verify " + v.outcome(), k -> new java.util.concurrent.atomic.LongAdder()).increment();
         return v;
     }
 
     public com.legend.compat.SqlReplayReferee.RowVerdict verify0(
-            com.legend.exec.Sessions.Session session, String goldenSql,
+            com.legend.executionplan.ExecutionPlan.Target on, String goldenSql,
             TypedSide ours,
             @com.legend.base.Nullable String mappingFqn,
             @com.legend.base.Nullable String rootClassFqn,
@@ -553,7 +532,7 @@ public final class ReplayReferee implements com.legend.compat.SqlReplayReferee {
         // the platform's typed chain — a class extent through subset-
         // preserving ops) arms the graph compare's pk-collapse exactly as
         // the old runner's walk lane armed it (deleted in batch 115)
-        return verify(session, goldenSql, ours, mappingFqn, rootClassFqn,
+        return verify(on, goldenSql, ours, mappingFqn, rootClassFqn,
                 facts, enums, List.of());
     }
 
@@ -563,20 +542,20 @@ public final class ReplayReferee implements com.legend.compat.SqlReplayReferee {
      * (verifyAuto's extraSeeds). */
     @Override
     public com.legend.compat.SqlReplayReferee.RowVerdict verify(
-            com.legend.exec.Sessions.Session session, String goldenSql,
+            com.legend.executionplan.ExecutionPlan.Target on, String goldenSql,
             TypedSide ours,
             @com.legend.base.Nullable String mappingFqn,
             @com.legend.base.Nullable String rootClassFqn,
             com.legend.compat.SqlReplayReferee.ReplayFacts facts,
             com.legend.compat.Appeal.Enums enums,
             List<com.legend.compat.SqlReplayReferee.TempTable> temps) {
-        com.legend.compat.SqlReplayReferee.RowVerdict v = verify1(session, goldenSql, ours, mappingFqn, rootClassFqn, facts, enums, temps);
+        com.legend.compat.SqlReplayReferee.RowVerdict v = verify1(on, goldenSql, ours, mappingFqn, rootClassFqn, facts, enums, temps);
         OUTCOMES.computeIfAbsent("verify8 " + v.outcome(), k -> new java.util.concurrent.atomic.LongAdder()).increment();
         return v;
     }
 
     public com.legend.compat.SqlReplayReferee.RowVerdict verify1(
-            com.legend.exec.Sessions.Session session, String goldenSql,
+            com.legend.executionplan.ExecutionPlan.Target on, String goldenSql,
             TypedSide ours,
             @com.legend.base.Nullable String mappingFqn,
             @com.legend.base.Nullable String rootClassFqn,
@@ -614,7 +593,8 @@ public final class ReplayReferee implements com.legend.compat.SqlReplayReferee {
                 }
             }
             ATTEMPT_SQL_GOLDENS.add(goldenSql);
-            return verifyArmed(connectionOf(session), goldenSql, ours, mappingFqn,
+            refusedOnTheSystemDatabase(on);
+            return verifyArmed(goldenSql, ours, mappingFqn,
                     rootClassFqn, enums, seeds, facts);
         } catch (RefereeVerify.Unverifiable u) {
             return outcome("verdict-arm: ", u);
@@ -650,20 +630,20 @@ public final class ReplayReferee implements com.legend.compat.SqlReplayReferee {
      * bodies) and the final node's filled SQL replays for rows. */
     @Override
     public com.legend.compat.SqlReplayReferee.RowVerdict verifyPlan(
-            com.legend.exec.Sessions.Session session, String goldenPlan,
+            com.legend.executionplan.ExecutionPlan.Target on, String goldenPlan,
             java.util.Map<String, List<String>> bindings,
             TypedSide ours,
             @com.legend.base.Nullable String mappingFqn,
             @com.legend.base.Nullable String rootClassFqn,
             com.legend.compat.SqlReplayReferee.ReplayFacts facts,
             com.legend.compat.Appeal.Enums enums) {
-        com.legend.compat.SqlReplayReferee.RowVerdict v = verifyPlan0(session, goldenPlan, bindings, ours, mappingFqn, rootClassFqn, facts, enums);
+        com.legend.compat.SqlReplayReferee.RowVerdict v = verifyPlan0(on, goldenPlan, bindings, ours, mappingFqn, rootClassFqn, facts, enums);
         OUTCOMES.computeIfAbsent("verifyPlan " + v.outcome(), k -> new java.util.concurrent.atomic.LongAdder()).increment();
         return v;
     }
 
     public com.legend.compat.SqlReplayReferee.RowVerdict verifyPlan0(
-            com.legend.exec.Sessions.Session session, String goldenPlan,
+            com.legend.executionplan.ExecutionPlan.Target on, String goldenPlan,
             java.util.Map<String, List<String>> bindings,
             TypedSide ours,
             @com.legend.base.Nullable String mappingFqn,
@@ -700,7 +680,8 @@ public final class ReplayReferee implements com.legend.compat.SqlReplayReferee {
                 allocTables.add(name);
                 return "select * from " + name;
             });
-            return verifyArmed(connectionOf(session), sql, ours, mappingFqn, rootClassFqn,
+            refusedOnTheSystemDatabase(on);
+            return verifyArmed(sql, ours, mappingFqn, rootClassFqn,
                     enums, null, facts);
         } catch (RefereeVerify.Unverifiable u) {
             return outcome("verdict-arm-plan: ", u);
@@ -752,7 +733,7 @@ public final class ReplayReferee implements com.legend.compat.SqlReplayReferee {
     }
 
     private com.legend.compat.SqlReplayReferee.RowVerdict verifyArmed(
-            java.sql.Connection session, String goldenSql,
+            String goldenSql,
             TypedSide ours,
             @com.legend.base.Nullable String mappingFqn,
             @com.legend.base.Nullable String rootClassFqn,
@@ -793,7 +774,7 @@ public final class ReplayReferee implements com.legend.compat.SqlReplayReferee {
             return enums.decodes().getOrDefault(enumFqn, java.util.Map.of());
         };
         try {
-            String r = verifyAuto(session,
+            String r = verifyAuto(
                     recorder.seeds(),
                     extraSeeds, goldenSql, ours, enumDecode, enumColumns, enumProp, facts);
             return r == null
@@ -826,16 +807,14 @@ public final class ReplayReferee implements com.legend.compat.SqlReplayReferee {
                 });
     }
 
-    /** The driver's connection beneath the body's session, for the referee's own JDBC on it ({@code TestSessions}:
-     *  the test side's, D70). A session the test side did not make -- the system database's, a product-owned session
-     *  a body reading the metamodel store is routed to -- is DECLINED, never refereed: the referee has no connection
-     *  to send on (the D70 audit's finding; until D70 the session answered for its connection). */
-    private static Connection connectionOf(com.legend.exec.Sessions.Session session) {
-        try {
-            return com.legend.testbackend.TestSessions.connectionOf(session);
-        } catch (IllegalStateException e) {
+    /** The referee is handed the target our rows were read on, never a session (the one-seam program's build 1,
+     *  2026-12-04, from spike D5: until then the driver's connection beneath the body's session). A side read on the
+     *  graph's system database is DECLINED, never refereed, in the words the session's route used (the D70 audit's
+     *  finding: the system database's session is the product's own). */
+    private static void refusedOnTheSystemDatabase(com.legend.executionplan.ExecutionPlan.Target on) {
+        if (on.database() instanceof com.legend.executionplan.ExecutionPlan.Database.System) {
             throw new RefereeVerify.Unverifiable("referee: the side's session is the product's own (the system"
-                    + " database's route): no connection to send on", e);
+                    + " database's route): no connection to send on", null);
         }
     }
 

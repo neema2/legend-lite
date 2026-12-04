@@ -611,6 +611,17 @@ final class HostJson {
         o.put("appeal", x.appeal());
         o.put("sideOrigin", x.sideOrigin() == null ? null : x.sideOrigin());
         o.put("counted", x.counted());
+        List<Object> reads = new ArrayList<>(x.reads().size());
+        for (HostJudgment.CarriedRead r : x.reads()) {
+            Map<String, Object> ro = new LinkedHashMap<>();
+            ro.put("side", r.side() == null ? null : r.side());
+            ro.put("failure", r.failure() == null ? null : wFailure(r.failure()));
+            ro.put("unlistedClass", r.unlistedClass() == null ? null : r.unlistedClass());
+            ro.put("unlistedMessage", r.unlistedMessage() == null ? null : r.unlistedMessage());
+            reads.add(ro);
+        }
+        o.put("reads", reads);
+        o.put("on", x.on() == null ? null : com.legend.executionplan.PlanJson.targetJson(x.on()));
         return o;
     }
 
@@ -619,7 +630,17 @@ final class HostJson {
         int v_appeal = Math.toIntExact(num(field(o, "appeal", "EdgeJudged")));
         @Nullable String v_sideOrigin = absent(o, "sideOrigin", "EdgeJudged") ? null : str(o.get("sideOrigin"));
         boolean v_counted = bool(field(o, "counted", "EdgeJudged"));
-        return new HostJudgment.EdgeJudged(v_judgment, v_appeal, v_sideOrigin, v_counted);
+        List<HostJudgment.CarriedRead> v_reads = readList(field(o, "reads", "EdgeJudged"), n -> {
+            Json.Obj r = obj(n);
+            return new HostJudgment.CarriedRead(
+                    absent(r, "side", "CarriedRead") ? null : Math.toIntExact(num(r.get("side"))),
+                    absent(r, "failure", "CarriedRead") ? null : rFailure(obj(r.get("failure"))),
+                    absent(r, "unlistedClass", "CarriedRead") ? null : str(r.get("unlistedClass")),
+                    absent(r, "unlistedMessage", "CarriedRead") ? null : str(r.get("unlistedMessage")));
+        });
+        com.legend.executionplan.ExecutionPlan.@Nullable Target v_on = absent(o, "on", "EdgeJudged") ? null
+                : com.legend.executionplan.PlanJson.targetOf(obj(o.get("on")));
+        return new HostJudgment.EdgeJudged(v_judgment, v_appeal, v_sideOrigin, v_counted, v_reads, v_on);
     }
 
     static Map<String, Object> wHjAssertError(HostJudgment.AssertError x) {

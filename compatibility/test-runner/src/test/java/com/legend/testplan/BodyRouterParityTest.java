@@ -2398,7 +2398,7 @@ class BodyRouterParityTest {
         }
 
         @Override
-        public RowVerdict verify(Sessions.Session session, String goldenSql, com.legend.testexecutionplan.TypedSide ours,
+        public RowVerdict verify(ExecutionPlan.Target on, String goldenSql, com.legend.testexecutionplan.TypedSide ours,
                 @com.legend.base.Nullable String mappingFqn, @com.legend.base.Nullable String rootClassFqn,
                 ReplayFacts facts, com.legend.compat.Appeal.Enums enums) {
             List<String> golden = new ArrayList<>();

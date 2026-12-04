@@ -220,6 +220,18 @@ public final class JudgePlans {
 
     /** A side planned as {@link #evalSide} plans it, as a plan value: the constant the compiler answered (the
      *  program's tokens, or their join: {@code joined}), else the wrapped side's plan. */
+    /** The record a compatibility door wrote on an assert it handed its edge ({@code TypedJudgedAtEdge}; the one-seam
+     *  program's build 1), as the plan's extension: the one place that sees both the compiler's and the plan's types,
+     *  as for a door's print below; {@code SystemArchitectureTest.aDoorsJudgedAssertIsAPlanExtension} holds it where it
+     *  is compiled. */
+    static com.legend.testexecutionplan.Extension edgeRecord(com.legend.compiler.spec.typed.TypedJudgedAtEdge judged) {
+        if (!(judged.judgment() instanceof com.legend.testexecutionplan.Extension record)) {
+            throw new IllegalStateException("a door's judged assert's record is no test plan extension: "
+                    + judged.judgment().getClass().getName());
+        }
+        return record;
+    }
+
     static PlannedSide plannedSide(TypedSpec value, List<TypedSpec> letPrefix, SpecCompiler specs,
             BodyDriver.ExecEnv env, boolean identity, HostSides.Fold fold,
             java.util.function.@com.legend.base.Nullable BiFunction<TypedSpec, java.util.Set<String>,

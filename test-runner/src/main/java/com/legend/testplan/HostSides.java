@@ -51,9 +51,22 @@ public final class HostSides {
         }
     }
 
-    /** One side an arm asks for: the argument and the flags {@link JudgePlans#evalSide} took for it. */
+    /** One side an arm asks for: the argument and the flags {@link JudgePlans#evalSide} took for it; {@code lets}, lets
+     *  of its own it is planned after, after the step's (an edge-judged assert's carried side: the one-seam program's
+     *  build 1, 2026-12-04). */
     public record Ask(TypedSpec arg, boolean identity, Fold fold,
-            AssertVerdicts.@com.legend.base.Nullable SpliceHook hook, BodyDriver.@com.legend.base.Nullable ExecEnv at) {
+            AssertVerdicts.@com.legend.base.Nullable SpliceHook hook, BodyDriver.@com.legend.base.Nullable ExecEnv at,
+            List<TypedSpec> lets) {
+        public Ask {
+            lets = List.copyOf(lets);
+        }
+
+        /** An ask planned after the step's lets alone. */
+        public Ask(TypedSpec arg, boolean identity, Fold fold, AssertVerdicts.@com.legend.base.Nullable SpliceHook hook,
+                BodyDriver.@com.legend.base.Nullable ExecEnv at) {
+            this(arg, identity, fold, hook, at, List.of());
+        }
+
         /** An ask planned under the step's environment. */
         Ask(TypedSpec arg, boolean identity, Fold fold, AssertVerdicts.@com.legend.base.Nullable SpliceHook hook) {
             this(arg, identity, fold, hook, null);
@@ -152,7 +165,13 @@ public final class HostSides {
         for (Ask a : asks) {
             // an ask the arm read under an environment of its own (`at`: a text side of a runtime-dialect form, its
             // frame and table replaces rebound; 2026-11-06) is planned there, as the arm read it
-            JudgePlans.PlannedSide p = JudgePlans.plannedSide(a.arg(), letPrefix, specs, a.at() != null ? a.at() : env,
+            // an ask with lets of its own (an edge-judged assert's carried side) is planned after the step's and its own
+            List<TypedSpec> lets = letPrefix;
+            if (!a.lets().isEmpty()) {
+                lets = new ArrayList<>(letPrefix);
+                lets.addAll(a.lets());
+            }
+            JudgePlans.PlannedSide p = JudgePlans.plannedSide(a.arg(), lets, specs, a.at() != null ? a.at() : env,
                     a.identity(), a.fold(), a.hook());
             planned.add(p);
             base.add(p.side());

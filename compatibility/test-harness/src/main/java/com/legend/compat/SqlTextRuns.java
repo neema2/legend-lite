@@ -169,9 +169,9 @@ final class SqlTextRuns {
         SqlReplayReferee.RowVerdict rv;
         // the referee replays the golden beside the body's session, counting its own statements under REFEREE_GOLDEN
         rv = r.goldenPlan() != null
-                ? referee.verifyPlan(sessions.apply(r.on()), r.goldenPlan(), r.planBindings(),
+                ? referee.verifyPlan(r.on(), r.goldenPlan(), r.planBindings(),
                         rows, r.mappingFqn(), r.classFqn(), facts, r.enums())
-                : referee.verify(sessions.apply(r.on()),
+                : referee.verify(r.on(),
                         r.replaySql() != null ? r.replaySql() : golden,
                         rows, r.mappingFqn(), r.classFqn(), facts, r.enums(),
                         temps.isEmpty() ? (seed == null ? List.of()
@@ -198,6 +198,51 @@ final class SqlTextRuns {
                         : fail(name + " (sql-text, oracle declined: "
                                 + rv.detail() + "): expected " + golden
                                 + ", got " + ours);
+            }
+        };
+    }
+
+    /**
+     * THE ROWS LEG OF A DOOR'S SQL-TEXT ASSERT (the one-seam program's build 1, 2026-12-04): our rows and the page
+     * population as the run handed them, typed sides of the assert planned as any side is, the golden replayed by the
+     * {@code referee} beside them. The rows always decide (the user's ruling of 2026-12-04) and no text of ours is
+     * written (the user's ruling of the same day): a replay the referee declines fails the assert, as its divergence and
+     * its fault do. Null where the rows match; else the failure's sentence, in the harness's words.
+     */
+    static @com.legend.base.Nullable String rowsAtTheDoor(Appeal a, String golden,
+            @com.legend.base.Nullable SqlReplayReferee referee,
+            com.legend.testexecutionplan.@com.legend.base.Nullable AssertListener listener, TypedSide rows,
+            @com.legend.base.Nullable TypedSide population) {
+        String name = a.name();
+        Appeal.Rows r = java.util.Objects.requireNonNull(a.rows(), "a door's appeal carries its rows' facts");
+        if (referee == null) {
+            throw new IllegalStateException(name + " (sql-text): an assert decided with no replay referee");
+        }
+        SqlReplayReferee.ReplayFacts facts = new SqlReplayReferee.ReplayFacts(r.extentSubset(), r.ordered(),
+                r.sortKeys());
+        if (population != null) {
+            facts = facts.withPopulation(population);
+        }
+        List<SqlReplayReferee.TempTable> temps = r.temps().stream()
+                .map(t -> new SqlReplayReferee.TempTable(t.name(), t.kind(), t.values())).toList();
+        Appeal.InListSeed seed = r.seed();
+        SqlReplayReferee.RowVerdict rv = r.goldenPlan() != null
+                ? referee.verifyPlan(r.on(), r.goldenPlan(), r.planBindings(), rows, r.mappingFqn(), r.classFqn(),
+                        facts, r.enums())
+                : referee.verify(r.on(), r.replaySql() != null ? r.replaySql() : golden, rows, r.mappingFqn(),
+                        r.classFqn(), facts, r.enums(),
+                        temps.isEmpty() ? (seed == null ? List.of() : inListTemps(seed.kind(), seed.values(), golden))
+                                : temps);
+        if (listener != null) {
+            listener.refereed(name, rv.outcome().name());
+        }
+        return switch (rv.outcome()) {
+            case MATCH -> null;
+            case DIVERGED -> name + " (sql-text ROW verdict — golden rows vs ours diverged): " + rv.detail();
+            case FAULT -> name + " (sql-text: referee FAULT — the referee's own machinery failed): " + rv.detail();
+            case DECLINED -> {
+                declinedTo(listener, name, "oracle-declined");
+                yield name + " (sql-text, oracle declined: " + rv.detail() + ")";
             }
         };
     }

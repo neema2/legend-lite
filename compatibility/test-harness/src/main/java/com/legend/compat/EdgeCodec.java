@@ -27,7 +27,7 @@ public final class EdgeCodec implements ExtensionCodec {
     private static final String TAG = "_type";
 
     /** The tags of the edge's records, one spelling for the writer and the reader. */
-    private enum Tag { effectTexts, refereeLoad, appeal, engineText, print }
+    private enum Tag { effectTexts, refereeLoad, appeal, engineText, print, doorSqlText }
 
     @Override
     public @Nullable Map<String, Object> write(Extension e) {
@@ -63,6 +63,34 @@ public final class EdgeCodec implements ExtensionCodec {
                 // an engine-text assert's comparison, held by its verdict's EdgeJudged judgment (census C3, 2026-11-17)
                 o.put(TAG, Tag.engineText.name());
                 o.putAll(AppealJson.wEngineTextJudgment(j));
+            }
+            case SqlTextAtTheDoor.Judged d -> {
+                // an SQL-text assert the door recognised, its record the door's (the one-seam program's build 1)
+                o.put(TAG, Tag.doorSqlText.name());
+                o.put("name", d.name());
+                o.put("golden", d.golden());
+                o.put("strip", d.strip());
+                o.put("population", d.population());
+                o.put("messaged", d.messaged());
+                o.put("mappingFqn", d.mappingFqn());
+                o.put("classFqn", d.classFqn());
+                o.put("extentSubset", d.extentSubset());
+                o.put("ordered", d.ordered());
+                o.put("sortKeys", d.sortKeys() == null ? null : new ArrayList<Object>(d.sortKeys()));
+                o.put("seed", d.seed() == null ? null : AppealJson.wAppealSeed(d.seed()));
+                o.put("enums", AppealJson.wAppealEnums(d.enums()));
+                o.put("spellings", d.spellings() == null ? null : new java.util.TreeMap<String, Object>(d.spellings()));
+                if (d.planBindings() == null) {
+                    o.put("planBindings", null);
+                } else {
+                    Map<String, Object> pb = new java.util.TreeMap<>();
+                    d.planBindings().forEach((k, v) -> pb.put(k, new ArrayList<Object>(v)));
+                    o.put("planBindings", pb);
+                }
+                o.put("contract", d.contract());
+                List<Object> temps = new ArrayList<>();
+                d.temps().forEach(t -> temps.add(AppealJson.wAppealTemp(t)));
+                o.put("temps", temps);
             }
             case PrintedSides.Print p -> {
                 // a print a door took off a test body's side (the print rule; its typed record since 2026-11-30)
@@ -284,6 +312,48 @@ public final class EdgeCodec implements ExtensionCodec {
             case appeal -> AppealJson.rAppeal(o);
             case engineText -> AppealJson.rEngineTextJudgment(o);
             case print -> readPrint(o);
+            case doorSqlText -> {
+                List<String> sortKeys = null;
+                if (o.get("sortKeys") instanceof Json.Arr ka) {
+                    sortKeys = new ArrayList<>();
+                    for (Json.Node k : ka.items()) {
+                        sortKeys.add(((Json.Str) k).value());
+                    }
+                }
+                List<Appeal.TempTable> temps = new ArrayList<>();
+                for (Json.Node n : o.getArr("temps").items()) {
+                    temps.add(AppealJson.rAppealTemp((Json.Obj) n));
+                }
+                yield new SqlTextAtTheDoor.Judged(o.getString("name"), o.getStringOr("golden", null),
+                        o.getBool("strip"), o.getBool("population"), o.getBool("messaged"),
+                        o.getStringOr("mappingFqn", null), o.getStringOr("classFqn", null), o.getBool("extentSubset"),
+                        o.getBool("ordered"), sortKeys,
+                        o.get("seed") instanceof Json.Obj so ? AppealJson.rAppealSeed(so) : null,
+                        AppealJson.rAppealEnums(o.getObj("enums")),
+                        o.get("spellings") instanceof Json.Obj sp ? strings(sp) : null,
+                        o.get("planBindings") instanceof Json.Obj pb ? lists(pb) : null,
+                        o.getStringOr("contract", null), temps);
+            }
         };
+    }
+
+    private static Map<String, String> strings(Json.Obj o) {
+        Map<String, String> out = new java.util.TreeMap<>();
+        for (Map.Entry<String, Json.Node> e : o.fields().entrySet()) {
+            out.put(e.getKey(), ((Json.Str) e.getValue()).value());
+        }
+        return out;
+    }
+
+    private static Map<String, List<String>> lists(Json.Obj o) {
+        Map<String, List<String>> out = new java.util.TreeMap<>();
+        for (Map.Entry<String, Json.Node> e : o.fields().entrySet()) {
+            List<String> l = new ArrayList<>();
+            for (Json.Node n : ((Json.Arr) e.getValue()).items()) {
+                l.add(((Json.Str) n).value());
+            }
+            out.put(e.getKey(), l);
+        }
+        return out;
     }
 }

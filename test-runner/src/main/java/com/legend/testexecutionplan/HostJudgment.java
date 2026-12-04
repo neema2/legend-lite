@@ -291,9 +291,36 @@ public sealed interface HostJudgment permits HostJudgment.AllRows, HostJudgment.
      *  are the step's; its APPEAL named by its number in the body ({@code appeal}): the plan's record by verdict, heard
      *  at the step and decided after the run (step 8b, 2.7); the statement origin a side the step runs is read under
      *  ({@code sideOrigin}: an exec origin's name, or null); whether its answer is counted on the census's routed line
-     *  ({@code counted}). The product runs none: its run refuses it by name ({@code NoEdgeRun}). */
-    record EdgeJudged(Extension judgment, int appeal, @Nullable String sideOrigin, boolean counted)
+     *  ({@code counted}). The product runs none: its run refuses it by name ({@code NoEdgeRun}).
+     *  For an assert a compatibility door handed its edge (the one-seam program's build 1, 2026-12-04:
+     *  {@code TypedJudgedAtEdge}), {@code reads} holds each of its carried sides as the planner planned it -- its index
+     *  among the verdict's sides, or the failure its planning raised -- and {@code on} the target they read: the
+     *  planner's facts about sides it plans for any assert, handed over; the edge's record is {@code judgment}. */
+    record EdgeJudged(Extension judgment, int appeal, @Nullable String sideOrigin, boolean counted,
+            List<CarriedRead> reads, com.legend.executionplan.ExecutionPlan.@Nullable Target on)
             implements HostJudgment {
+        public EdgeJudged {
+            reads = List.copyOf(reads);
+        }
+
+        /** An edge-judged comparison of the old engine-text arm: no carried sides. */
+        public EdgeJudged(Extension judgment, int appeal, @Nullable String sideOrigin, boolean counted) {
+            this(judgment, appeal, sideOrigin, counted, List.of(), null);
+        }
+    }
+
+    /** One carried side of an assert a door handed its edge, as the planner planned it (the one-seam program's build 1,
+     *  2026-12-04): its index among the verdict's sides ({@code side}); or, where its planning raised, the failure
+     *  (the base's partition, class for class: a class the plan's {@link Failure.Kind} lists rides as its record,
+     *  {@code failure}; any other, as the old arm's "unlisted" decline read it, its simple class name and message). */
+    record CarriedRead(@Nullable Integer side, @Nullable Failure failure, @Nullable String unlistedClass,
+            @Nullable String unlistedMessage) {
+        public CarriedRead {
+            int set = (side != null ? 1 : 0) + (failure != null ? 1 : 0) + (unlistedClass != null ? 1 : 0);
+            if (set != 1) {
+                throw new IllegalArgumentException("a carried side is planned, or failed on the list, or off it: one");
+            }
+        }
     }
 
     /** A planned assert failure's record is an assert's code: refused by name as the plan is made or read, never first

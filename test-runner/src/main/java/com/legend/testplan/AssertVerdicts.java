@@ -306,6 +306,10 @@ public final class AssertVerdicts {
     /** The name an assert is reported under: its callee's full name as the program wrote it, a door's comparison
      *  by its family's ({@code assertError}'s too, off the verdict routes by {@link #calleeFqn}), else its shape. */
     static String listenerName(TypedSpec bare) {
+        if (bare instanceof com.legend.compiler.spec.typed.TypedJudgedAtEdge judged) {
+            // an assert a compatibility door handed its edge, reported under the name the door read off the assert
+            return judged.name();
+        }
         String fqn = com.legend.compiler.spec.typed.Calls.calleeOf(bare);
         return fqn != null ? com.legend.builtin.Comparisons.name(fqn)
                 : bare instanceof com.legend.compiler.spec.typed.TypedMap
@@ -733,6 +737,10 @@ public final class AssertVerdicts {
             java.util.function.@com.legend.base.Nullable BiFunction<TypedSpec,
                     java.util.Set<String>, TypedSpec> rawHook) {
         SpliceHook hook = rawHook == null ? null : rawHook::apply;
+        if (bare instanceof com.legend.compiler.spec.typed.TypedJudgedAtEdge judged) {
+            // an assert a compatibility door handed its edge (the one-seam program's build 1), planned generically
+            return planJudgedAtEdge(judged, letPrefix, specs, env, hook);
+        }
         // (a lineage tree print against its golden: the compatibility door's rewrite since step 9's S10, 2026-11-30)
         if (quantifiedForm(bare) != null) {
             // a quantified assert (M10c item 5): the vector forms one host check over all rows; the unroll form the
@@ -827,6 +835,72 @@ public final class AssertVerdicts {
                 && fn != NativeFn.Verdict.ASSERT_FALSE && fn != NativeFn.Verdict.ASSERT_NOT_EMPTY;
         HostSides.Check planned = split == null ? check : HostJudge.messaged(check, split.message(), hook);
         return new HostAssert(listenerName(bare), name, wantEqual, planned);
+    }
+
+    /**
+     * AN ASSERT A COMPATIBILITY DOOR HANDED ITS EDGE ({@code TypedJudgedAtEdge}; the one-seam program's build 1,
+     * 2026-12-04, from spikes E and E4), planned as any assert's sides are, knowing nothing of what the edge judges: its
+     * compared sides as any side (a constant the step's constant, any other read at the step); each carried side on the
+     * environment the body's appeals read, after the statement's lets and the node's carried lets, read always; every
+     * side under the node's context where it names one. A carried side whose PLANNING fails is handed to the edge as a
+     * value, by the base's own partition, class for class (the old arm's {@code SideAhead}): a Java exception is
+     * thrown (a defect fails loud), a class the plan's closed list names rides as its record, any other as its simple
+     * class name and message; a carried side's RUN failure raises at the step, as any side's read. The door's record
+     * rides in the judgment, with the census labels the door wrote and the target the carried sides read.
+     */
+    static HostAssert planJudgedAtEdge(com.legend.compiler.spec.typed.TypedJudgedAtEdge j, List<TypedSpec> letPrefix,
+            SpecCompiler specs, BodyDriver.ExecEnv env, @com.legend.base.Nullable SpliceHook hook) {
+        com.legend.testexecutionplan.Extension record = JudgePlans.edgeRecord(j);
+        BodyDriver.ExecEnv sideEnv = underContext(env, j.context());
+        List<HostSides.Ask> asks = new java.util.ArrayList<>(j.compared().size() + j.carried().size());
+        for (TypedSpec side : j.compared()) {
+            // planned where the step plans its asks: a planning failure is the assert's raise at its turn there
+            asks.add(new HostSides.Ask(side, false, HostSides.Fold.TOKENS, hook, j.context() == null ? null : sideEnv));
+        }
+        BodyDriver.ExecEnv at = env.appealOn() != null ? env.appealOn() : env;
+        BodyDriver.ExecEnv carriedEnv = underContext(at.withPlan(at.plan().withOwnQueryLets()), j.context());
+        List<TypedSpec> lets = new java.util.ArrayList<>(letPrefix);
+        lets.addAll(j.carriedLets());
+        List<HostJudgment.CarriedRead> reads = new java.util.ArrayList<>(j.carried().size());
+        for (TypedSpec carried : j.carried()) {
+            try {
+                JudgePlans.plannedSide(carried, lets, specs, carriedEnv, false, HostSides.Fold.TOKENS, hook);
+            } catch (RuntimeException e) {
+                reads.add(carriedFailure(e));
+                continue;
+            }
+            reads.add(new HostJudgment.CarriedRead(asks.size(), null, null, null));
+            asks.add(new HostSides.Ask(carried, false, HostSides.Fold.TOKENS, hook, carriedEnv, j.carriedLets()));
+        }
+        HostJudgment.EdgeJudged judged = new HostJudgment.EdgeJudged(record,
+                com.legend.testexecutionplan.RootLoop.NO_APPEAL, j.origin(), j.counted(), reads, at.target());
+        return new HostAssert(j.name(), j.family(), true, new HostSides.Check(asks, judged));
+    }
+
+    /** A carried side whose planning raised {@code e}, as a value: the base's partition (above). */
+    private static HostJudgment.CarriedRead carriedFailure(RuntimeException e) {
+        if (e.getClass().getName().startsWith("java.")) {
+            throw e;
+        }
+        boolean listed = e instanceof com.legend.testexecutionplan.Failure.Kinded
+                || e instanceof com.legend.error.RecordedAsAFailedAssert
+                || com.legend.testexecutionplan.Failure.Kind.named(e.getClass().getName()) != null;
+        return listed
+                ? new HostJudgment.CarriedRead(null, com.legend.testexecutionplan.Failures.of(e,
+                        "AssertVerdicts.planJudgedAtEdge: a carried side"), null, null)
+                : new HostJudgment.CarriedRead(null, null, e.getClass().getSimpleName(), String.valueOf(e.getMessage()));
+    }
+
+    /** {@code env} with {@code context} its frame and the frame's table replaces, as any frame's; itself where there
+     *  is none. */
+    private static BodyDriver.ExecEnv underContext(BodyDriver.ExecEnv env,
+            com.legend.compiler.spec.typed.@com.legend.base.Nullable ExecutionContext context) {
+        if (context == null) {
+            return env;
+        }
+        BodyDriver.ExecEnv framed = env.withFrame(context);
+        java.util.Map<String, String> tr = framed.postProcessors().tableReplace();
+        return tr.isEmpty() ? framed : framed.withTableReplace(tr);
     }
 
     /** Whether {@code is(left, right)} compares two PRIMITIVE values (both statically of a primitive type):

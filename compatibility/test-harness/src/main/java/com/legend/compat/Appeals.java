@@ -108,7 +108,24 @@ final class Appeals implements com.legend.testexec.EdgeHearing {
     @Override
     public TypedSide judged(com.legend.testexecutionplan.HostJudgment.EdgeJudged j, List<TypedSide> sides,
             boolean messaged) {
+        if (j.judgment() instanceof SqlTextAtTheDoor.Judged d) {
+            // an SQL-text assert the door recognised, judged at its verdict over its typed sides (build 1)
+            return SqlTextAtTheDoor.judged(d, j, sides, this);
+        }
         return SqlTextRuns.judge((EngineTextJudgment) j.judgment(), j.appeal(), sides, this, messaged);
+    }
+
+    /** A door's SQL-text assert declined for {@code reason}: reported to the body's listener. */
+    void declined(String name, String reason) {
+        AssertListener l = listener();
+        if (l != null) {
+            l.declined(name, reason);
+        }
+    }
+
+    /** A door's SQL-text assert's rows leg, at its verdict: null where the rows match, else the failure's sentence. */
+    @Nullable String rowsAtTheDoor(Appeal a, String golden, TypedSide ourRows, @Nullable TypedSide population) {
+        return SqlTextRuns.rowsAtTheDoor(a, golden, referee, listener(), ourRows, population);
     }
 
     /** How each held appeal is decided after the run: from the plan's data by its number, by the referee. */
