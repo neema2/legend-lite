@@ -62,6 +62,35 @@ native spelling first (DuckDB's `array_to_string` in place of the `list_aggregat
 characters less, to be proven equal on an empty list and a null element through the narrow runner before it is
 claimed). Nothing was re-pinned.
 
+### How strong a referee MATCH is: measured for the first time (the baseline session; `spike-baseline/referee-match-strength.md`, branch head `d491bb2`)
+
+Asked by the working session while explaining the referee to the user (2026-12-04): a MATCH says the golden's rows on
+the reference H2 equal ours; with both sides empty it proves nothing, and nobody had counted that. Measure only (nine
+temporary lines in the build tree, reverted, never committed; the probed run's lane results and referee outcomes
+identical to the baseline).
+
+| Lane | MATCH verdicts | both sides 0 rows | exactly 1 row | 2 to 5 | more than 5 |
+|---|---|---|---|---|---|
+| DuckDB | 1,598 | **120** | 335 | 777 | 366 |
+| H2 | 1,560 | **120** | 335 | 746 | 359 |
+
+- **By test:** 1,475 tests (DuckDB) hold a MATCH; in **110** (the same 110 on both lanes) EVERY referee verdict is a
+  match of nothing against nothing. In 68 of those the test has no more asserts than referee verdicts, so it plausibly
+  passes on no evidence at all (a count match, not a proof: the ledger does not record what decided each assert); the
+  other 42 hold a further assert. 27 of the 120 empty matches never reach the comparison (`goldenGraphCompare`'s early
+  return: no instances of ours, no rows of the golden).
+- **Page-membership** (45 a lane, all MATCH): 8 over an empty page on both sides, 1 over an empty population.
+- **DIVERGED** 13 on DuckDB, 11 on H2; **DECLINED** 28 on each, the same 28: 8 a `datediff` to now (two instants), 20 a
+  golden the reference H2 cannot run (a schema or table it does not hold; legend-engine's unspaced `select"root"`).
+- **Not measured:** how many asserts pass on the TEXT alone (ours equal to the golden, no replay); the run counts
+  tests, not asserts. The working session measures it next (it decides whether our rows are read on demand or always).
+
+**What it means.** About nine matches in ten compare at least one row, seven in ten at least two: the referee is
+real evidence for most of the corpus. About 7% of the matches (and 110 tests, 4% of the corpus) are empty against
+empty; up to 68 tests pass on nothing. Two honest uses: a match of nothing against nothing is REPORTED as its own
+outcome (it is not a failure: upstream's own test proves no more), and the 68 are listed, so nobody reads them as
+coverage.
+
 ## The scoreboard: PASS (the working session; branch `claude/spike-scoreboard-f4703r`)
 
 **The question.** Can the amended goal's number -- the calls into a hook type from outside its place -- be measured from
