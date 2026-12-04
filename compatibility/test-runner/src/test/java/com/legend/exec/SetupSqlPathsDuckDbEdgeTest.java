@@ -29,6 +29,7 @@ class SetupSqlPathsDuckDbEdgeTest {
 
     private static final String MODEL = """
             Class m::Person { name: String[1]; age: Integer[1]; }
+            Class m::NoAuth extends meta::pure::alloy::connections::alloy::authentication::AuthenticationStrategy { }
             ###Relational
             Database s::DB ( Table T (NAME VARCHAR(50), AGE INTEGER) )
             ###Mapping
@@ -51,8 +52,7 @@ class SetupSqlPathsDuckDbEdgeTest {
             + "^meta::external::store::relational::runtime::RelationalDatabaseConnection("
             + "type=meta::relational::runtime::DatabaseType.H2,"
             + " datasourceSpecification=^meta::pure::alloy::connections::alloy::specification::LocalH2DatasourceSpecification("
-            + "testDataSetupSqls='" + SETUP.replace("''", "\\'") + "'),"
-            + " authenticationStrategy=^meta::pure::alloy::connections::alloy::authentication::TestDatabaseAuthenticationStrategy())))";
+            + "testDataSetupSqls='" + SETUP.replace("''", "\\'") + "'), authenticationStrategy=^m::NoAuth())))";
 
     private Connection conn;
 
@@ -81,15 +81,25 @@ class SetupSqlPathsDuckDbEdgeTest {
 
     @Test
     void path1_aFromsInlineSetupSql() throws Exception {
-        Lean.Result r = run("{| let rt = " + INLINE_RT + ";\n"
-                + "m::Person.all()->project([p|$p.name], ['name'])->from(m::M, $rt);}");
-        assertEquals(1, r.rows().size());
+        run("{| let rt = " + INLINE_RT + ";\n"
+                + "let func = {|m::Person.all()->project([p|$p.name], ['name'])->from(m::M, $rt)};\n"
+                + "let r = meta::pure::router::execute($func, m::M, m::RT.runtimeValue, []);\n"
+                + "meta::pure::functions::asserts::assertSize($r.values.rows, 1);}");
         seeded();
     }
 
     @Test
     void path2_aDeclaredRuntimesSetupSql() throws Exception {
-        Lean.Result r = run("{| m::Person.all()->project([p|$p.name], ['name'])->from(m::M, m::RTH2);}");
+        Lean.Result r = run("{| let x = m::Person.all()->project([p|$p.name], ['name'])->from(m::M, m::RTH2);\n"
+                + "$x;}");
+        assertEquals(1, r.rows().size());
+        seeded();
+    }
+
+    @Test
+    void path2b_theProgramsOwnRuntimeDeclaresH2SetupSql() throws Exception {
+        Lean.Result r = com.legend.testing.EdgeProgram.last(MODEL,
+                "{| m::Person.all()->project([p|$p.name], ['name'])->from(m::M, m::RTH2);}", "m::RTH2", conn, EDGE);
         assertEquals(1, r.rows().size());
         seeded();
     }
