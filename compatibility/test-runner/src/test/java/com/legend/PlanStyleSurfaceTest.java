@@ -186,7 +186,7 @@ class PlanStyleSurfaceTest {
     /** PlanStyle's whole surface as the open-class walk reads it (the review of 7c37c88d7d, 2026-11-17). Re-measured with
      *  build 4 of the one-edition program, 2026-12-04, the style a record: gone (a down move), the product's anonymous
      *  style {@code $1} and its members, and {@code twoForm}; GROWN, pending the user's word, the record's three
-     *  components and their accessors, its two constructors, {@code withWriters}, {@code equals}, {@code hashCode},
+     *  components and their accessors, its constructor, {@code withWriters}, {@code equals}, {@code hashCode},
      *  {@code toString}, the nested hook {@code Writers} and its one method, and the product's writers {@code PRODUCTS}
      *  (each named in {@link #STYLE_METHODS}' note). */
     static final Set<String> STYLE_SURFACE = Set.of(
@@ -205,7 +205,6 @@ class PlanStyleSurfaceTest {
             "public final java.lang.String toString()",
             "public <init>(java.util.List<com.legend.sql.dialect.SqlDialect$Setting>, java.lang.String,"
                     + " com.legend.database.PlanStyle$Writers)",
-            "public <init>(java.util.List<com.legend.sql.dialect.SqlDialect$Setting>, java.lang.String)",
             "public abstract static Writers (class)",
             "Writers#public abstract com.legend.sql.dialect.SqlDialect of(com.legend.model.ConnectionDefinition$DatabaseType,"
                     + " java.util.List<com.legend.sql.dialect.SqlDialect$Setting>)",

@@ -132,7 +132,8 @@ public final class PureText {
      *  name. legend-pure's door, the pure/v1 routes and legend-engine's tests hand the same data; the edition each types
      *  code in is the type-checker's, set by the door ({@code TypedQuery.inEdition}). Build 4, 2026-12-04: until then a
      *  style each door implemented, which also handed the planner its edition. */
-    public static final PlanStyle UPSTREAM = new PlanStyle(ENGINES_H2_SETTINGS, ENGINES_TEST_CONNECTION);
+    public static final PlanStyle UPSTREAM = new PlanStyle(ENGINES_H2_SETTINGS, ENGINES_TEST_CONNECTION,
+            PlanStyle.PRODUCTS);
 
     /** The pure/v1 routes' connection data: {@link #UPSTREAM}'s (their edition, legend-engine's, is the type-checker's). */
     public static final PlanStyle PURE_V1 = UPSTREAM;

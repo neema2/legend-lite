@@ -17,6 +17,7 @@ public final class PlantedConnectionDataMaker {
     }
 
     static PlanStyle make() {
-        return new PlanStyle(PlanStyle.PRODUCT.settings(), "planted").withWriters(PlanStyle.PRODUCTS);
+        return new PlanStyle(PlanStyle.PRODUCT.settings(), "planted", PlanStyle.PRODUCTS)
+                .withWriters(PlanStyle.PRODUCTS);
     }
 }

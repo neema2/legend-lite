@@ -49,14 +49,9 @@ public record PlanStyle(List<SqlDialect.Setting> settings, String objectReferenc
         java.util.Objects.requireNonNull(writers, "writers");
     }
 
-    /** Connection data written by the product's writers. */
-    public PlanStyle(List<SqlDialect.Setting> settings, String objectReferenceConnection) {
-        this(settings, objectReferenceConnection, PRODUCTS);
-    }
-
     /** THE PRODUCT'S: each database's statements in the product's own dialect on the product's settings, and no
      *  connection named by an object reference. */
-    public static final PlanStyle PRODUCT = new PlanStyle(Databases.PRODUCT_SETTINGS, "");
+    public static final PlanStyle PRODUCT = new PlanStyle(Databases.PRODUCT_SETTINGS, "", PRODUCTS);
 
     /** This connection data written by {@code other} writers. */
     public PlanStyle withWriters(Writers other) {
