@@ -157,8 +157,7 @@ public final class JudgePlans {
      */
     static TypedSide evalSide(TypedSpec value, List<TypedSpec> letPrefix, SpecCompiler specs,
             BodyDriver.ExecEnv env, boolean identity, HostSides.Fold fold,
-            java.util.function.@com.legend.base.Nullable BiFunction<TypedSpec, java.util.Set<String>,
-                    TypedSpec> hook) {
+            AssertVerdicts.@com.legend.base.Nullable SpliceHook hook) {
         TextCollector collecting = env.engineText();
         if (collecting != null && collecting.planning()) {
             // an engine-text arm PLANNED for the program road (the test-is-the-product plan's M10b,
@@ -172,7 +171,7 @@ public final class JudgePlans {
                 // (the edge's collector defers only the text sides of its SQL-text and plan-text verdicts, which it
                 // asks with the EDGE_TEXT fold -- Q-S7a's temporary carve-out; a side it defers is one of those)
                 return collecting.defer(value, p, identity, fold.any(),
-                        hook == null ? null : hook instanceof AssertVerdicts.SpliceHook sh ? sh : hook::apply, env,
+                        hook, env,
                         letPrefix, specs, p.kind()
                         + " " + (p.root() == null ? value.getClass().getSimpleName()
                                 : p.root().getClass().getSimpleName() + (p.root() instanceof com.legend.compiler.spec.typed.TypedNativeCall nc
@@ -222,8 +221,7 @@ public final class JudgePlans {
      *  program's tokens, or their join: {@code joined}), else the wrapped side's plan. */
     static PlannedSide plannedSide(TypedSpec value, List<TypedSpec> letPrefix, SpecCompiler specs,
             BodyDriver.ExecEnv env, boolean identity, HostSides.Fold fold,
-            java.util.function.@com.legend.base.Nullable BiFunction<TypedSpec, java.util.Set<String>,
-                    TypedSpec> hook) {
+            AssertVerdicts.@com.legend.base.Nullable SpliceHook hook) {
         // a side a door took a print off (AGENTS.md, "the print rule", 2026-11-28) is its operand, planned as any side
         // is, under the door's typed record of the print, which the plan holds as the edge's extension and the run hands
         // to its edge with the operand's rows (TestPlan.Side.Printed). Nothing here knows which door, or which print

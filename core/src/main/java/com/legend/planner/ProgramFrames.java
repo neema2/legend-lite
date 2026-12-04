@@ -271,8 +271,8 @@ public final class ProgramFrames {
     /**
      * ONE INLINING'S READS of the program's frames -- the splice hook the inliner calls, re-entrantly, as it inlines a
      * statement. A recorder with one owner, the statement's preparation, which freezes it ({@link #reads}) when the
-     * inlining ends; a second inlining of the statement (its frames read as their CTE) is a recorder of its own
-     * ({@link #again}). The program's facts it adds to -- a stamp minted, an inline run's activity rows -- are the
+     * inlining ends; a second inlining of the statement (its frames read as their CTE) is asked of it by the planner's
+     * one preparation ({@link #inlineAgain}; spike F, 2026-12-04: until then a recorder of its own). The program's facts it adds to -- a stamp minted, an inline run's activity rows -- are the
      * program's, kept by {@link ProgramFrames}.
      */
     final class Recorder implements ResultEnvelopeSplice.Frames {
@@ -281,7 +281,7 @@ public final class ProgramFrames {
         private final PlanEnv env;
         private final StatementRows rows;
         /** The frames this inlining reads by reference to their CTE (the statement reads each more than once). */
-        private final Set<String> asCte;
+        private Set<String> asCte;
         /** The stamp this statement binds itself (an inline lazy frame it runs), or null. */
         private @Nullable String ownStamp;
         /** The frames this inlining asked for, in first-ask order (the hook is asked by every reader of a frame). */
@@ -303,12 +303,14 @@ public final class ProgramFrames {
             return new Reads(ownStamp, definitions);
         }
 
-        /** The recorder of a second inlining of the statement, the frames this one's {@code body} pastes more than
-         *  once read as their CTE (B10's rule, per statement: a frame read once is pasted where it is read); null when
-         *  none is (one inlining suffices). A read is a paste of the frame's chain in {@code body}, the statement as
+        /** Whether the statement is inlined again, the frames this inlining's {@code body} pastes more than once read
+         *  as their CTE the second time (B10's rule, per statement: a frame read once is pasted where it is read); false
+         *  when none is (one inlining suffices). A read is a paste of the frame's chain in {@code body}, the statement as
          *  first inlined -- the hook is asked for a frame by its other readers too (its activities, its SQL text, its
-         *  size), which paste nothing (the M3 audit's B4). The second inlining binds the same stamp. */
-        @Nullable Recorder again(List<TypedSpec> body) {
+         *  size), which paste nothing (the M3 audit's B4). The second inlining binds the same stamp, and records afresh
+         *  what it reads (spike F, 2026-12-04: until then a second recorder, {@code again}). */
+        @Override
+        public boolean inlineAgain(List<TypedSpec> body) {
             Set<String> twice = new LinkedHashSet<>();
             for (String name : asked) {
                 Frame f = frames.get(name);
@@ -317,10 +319,13 @@ public final class ProgramFrames {
                 }
             }
             if (twice.isEmpty()) {
-                return null;
+                return false;
             }
             rows.forgetOwn();
-            return new Recorder(letPrefix, specs, env, rows, ownStamp, twice);
+            asCte = Collections.unmodifiableSet(twice);
+            asked.clear();
+            definitions.clear();
+            return true;
         }
 
         @Override

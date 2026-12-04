@@ -134,6 +134,16 @@ public final class ResultEnvelopeSplice {
         /** The same render for an INLINE execute call (a user-call
          * frame's query). */
         @com.legend.base.Nullable String relationalActivitySql(TypedNativeCall ec);
+
+        /** Whether the statement these frames served, as first inlined ({@code body}), is inlined once more with them:
+         *  a program's frames read a frame its first inlining pasted more than once as its CTE the second time (B10's
+         *  per-statement rule, {@code planner.ProgramFrames}); frames that read a planned frame by reference where it
+         *  is read (the judges') never ask. Asked once, by the planner's one preparation of a statement, an assert's
+         *  side or a helper's root (spike F, 2026-12-04: until then the program's road alone asked it, through a
+         *  second recorder). */
+        default boolean inlineAgain(List<TypedSpec> body) {
+            return false;
+        }
     }
 
     /**

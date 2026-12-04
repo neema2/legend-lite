@@ -304,7 +304,7 @@ final class DatabaseAsserts implements TestDoor.Asserts {
                 continue;
             }
             BodyDriver.ExecEnv at = BodyDriver.frameReplaceEnv(statement, frames, benv, letPrefix, specs);
-            AssertVerdicts.SpliceHook hook = BodyDriver.spliceHook(frames, letPrefix, specs, benv)::apply;
+            AssertVerdicts.SpliceHook hook = BodyDriver.spliceHook(frames, letPrefix, specs, benv);
             AssertVerdicts.DatabasePlan outcome;
             try {
                 if (bodyEnv != null) {
@@ -436,7 +436,7 @@ final class DatabaseAsserts implements TestDoor.Asserts {
         com.legend.testplan.VerdictBatch batch = BodyDriver.newVerdictBatch(env);
         BodyDriver.ExecEnv benv = env.withVerdictBatch(batch);
         BodyDriver.ExecEnv at = BodyDriver.frameReplaceEnv(inner, frames, benv, letPrefix, specs);
-        AssertVerdicts.SpliceHook hook = BodyDriver.spliceHook(frames, letPrefix, specs, benv)::apply;
+        AssertVerdicts.SpliceHook hook = BodyDriver.spliceHook(frames, letPrefix, specs, benv);
         if (AssertVerdicts.planDatabase(batch, inner, letPrefix, specs, at, hook) != AssertVerdicts.DatabasePlan.PLANNED) {
             return null;
         }
@@ -546,7 +546,7 @@ final class DatabaseAsserts implements TestDoor.Asserts {
             AssertVerdicts.SpliceHook hook;
             try {
                 at = BodyDriver.frameReplaceEnv(statement, frames, pre, letPrefix, specs);
-                hook = BodyDriver.spliceHook(frames, letPrefix, specs, pre)::apply;
+                hook = BodyDriver.spliceHook(frames, letPrefix, specs, pre);
             } catch (RuntimeException e) {
                 // the frame environment raises before the arm: the walk raises it there, before anything is flushed
                 // (the M7 audit's F3) -- the walk's body

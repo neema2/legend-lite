@@ -173,7 +173,7 @@ import java.util.List;
 
     /** {@code spec} through the body's splice hook. */
     public static TypedSpec splice(AssertVerdicts.SpliceHook hook, TypedSpec spec, java.util.Set<String> names) {
-        return hook.apply(spec, names);
+        return com.legend.compiler.spec.ResultEnvelopeSplice.hook(hook).apply(spec, names);
     }
 
     public static @com.legend.base.Nullable TypedSpec unpagedRead(TypedSpec read) {

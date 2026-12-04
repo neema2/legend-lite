@@ -150,31 +150,18 @@ public final class ProductStatements {
         List<TypedSpec> lets = statements.subList(0, statements.size() - 1);
         // P10 (2026-12-02): where code runs, for every program (Placement); a test body's statement is its own code
         // around its frames, a product program's and a query's are placed by the query rule (the program's kind,
-        // ProgramFrames.ofATestBody: the L3 audit's SF1, 2026-12-03 -- until then any statement with a mark)
-        Inlined inlined = inline(specs, statements, mark, frames.recorder(lets, specs, env, rows), frameAnswered,
-                true, !frame && frames.ofATestBody());
-        // the consumed lets the body still READS free (a graph-tree qualifier's argument keeps its source spelling):
-        // the resolver's bindings and the lowering's seeds. A let dissolved everywhere is neither -- bound in the
-        // resolver it would rename a lambda parameter of its name, seeded it would spend alias numbers
-        // a graph tree's qualifier arguments read too ({@code TypedGraphTree.args}, no child of the fetch or the
-        // serialize): the corpus's `customer($processingDate, $businessDate)` over an executeLegendQuery lambda's
-        // parameters, bound from its pairs, which the walk's frame run resolves from the frame's query lets (M10c
-        // item 12; one walk with the plain scan's binders)
-        Set<String> read = FreeVars.ofBodyReadingTrees(inlined.body());
-        inlined.lets().forEach((name, value) -> {
-            if (read.contains(name)) {
-                env.queryLets().put(name, value);
-            }
-        });
-        // the lets the program's frames' chains consumed, read free here (a frame's run or CTE, a reader's paste)
-        frames.consumedLets().forEach((name, value) -> {
-            if (read.contains(name)) {
-                env.queryLets().putIfAbsent(name, value);
-            }
-        });
-        // the planner's one point after inlining (the one-seam program's build B, 2026-12-04): each statement handed to the step the program
-        // installed and taken back checked, the plan handles' rows it answered registered
-        List<TypedSpec> body = StepAfterInlining.afterInlining(new ArrayList<>(inlined.body()), specs, env);
+        // ProgramFrames.ofATestBody: the L3 audit's SF1, 2026-12-03 -- until then any statement with a mark).
+        // Inlined, its frames read through the program's recorder, the lets it still reads put in its environment and
+        // handed to the step after inlining by the planner's one preparation (spike F, 2026-12-04: until then this
+        // class's own inliner set-up, beside a side's): a let dissolved everywhere is neither bound in the resolver --
+        // it would rename a lambda parameter of its name -- nor seeded; a graph-tree qualifier's argument keeps its
+        // source spelling and reads its let (the corpus's `customer($processingDate, $businessDate)` over an
+        // executeLegendQuery lambda's parameters, M10c item 12); the lets the program's frames' chains consumed are
+        // put where the statement reads them
+        ProgramFrames.Recorder recorder = frames.recorder(lets, specs, env, rows);
+        BodyPlanner.Inlined inlined = BodyPlanner.inlined(statements, mark, !frame && frames.ofATestBody(),
+                frameAnswered, recorder, frames.consumedLets(), specs, env);
+        List<TypedSpec> body = new ArrayList<>(inlined.body());
         // the stamp on the model's and the mappings' code its audience's own Java runs, read off the body's shape
         com.legend.resolver.StampedCode outside = stampedCode(body);
         body = BodyPlanner.resolver(specs, env, outside).resolve(body, runtime);   // Phase H
@@ -190,7 +177,7 @@ public final class ProductStatements {
         Map<String, String> renames = FramePlanner.renames(statements.get(statements.size() - 1),
                 frames.renames(), env.tableReplace(), lets, specs);
         PlanEnv widened = renames == null ? env : env.withTableReplace(renames);
-        return new Statement(BodyPlanner.prepare(body, widened), inlined.reads(), stores);
+        return new Statement(BodyPlanner.prepare(body, widened), recorder.reads(), stores);
     }
 
     /** The model's and the mappings' code that a door's audience's own Java runs where {@code body} reaches it, for the
@@ -230,47 +217,9 @@ public final class ProductStatements {
         return PlanEnv.of(ctx, runtime, null, style, features).withPlanRows(planRows);
     }
 
-    /** A statement inlined (Phase G½): its body, the lets the inliner consumed (in the order it met them), and what
-     *  it read of the program's frames. */
-    private record Inlined(List<TypedSpec> body, Map<String, TypedSpec> lets, ProgramFrames.Reads reads) {
-    }
-
-    /** {@code statements} inlined with the splice hook {@code first} records into; inlined again, its frames read as
-     *  their CTE, where it pastes one more than once (M3g, B10). */
-    private static Inlined inline(SpecCompiler specs, List<TypedSpec> statements, @Nullable Integer mark,
-            ProgramFrames.Recorder first, boolean frameAnswered, boolean stamp, boolean testBody) {
-        ProgramFrames.Recorder recorder = first;
-        UserCallInliner inliner = UserCallInliner.ofTestBody(specs, ResultEnvelopeSplice.hook(recorder), testBody);
-        List<TypedSpec> body = frameAnswered(inliner.inlineBody(new ArrayList<>(statements), mark, stamp), recorder,
-                frameAnswered);
-        ProgramFrames.Recorder again = recorder.again(body);
-        if (again != null) {
-            recorder = again;
-            inliner = UserCallInliner.ofTestBody(specs, ResultEnvelopeSplice.hook(recorder), testBody);
-            body = frameAnswered(inliner.inlineBody(new ArrayList<>(statements), mark, stamp), recorder,
-                    frameAnswered);
-        }
-        return new Inlined(body, Collections.unmodifiableMap(new LinkedHashMap<>(inliner.queryLets())),
-                recorder.reads());
-    }
-
-    /** {@code body} with its last statement, an {@code execute(...)} of a relation-rooted query at its root, read as
-     *  its frame's chain where {@code frameAnswered} (a test program's answer: {@link #prepare}); as it is otherwise. */
-    private static List<TypedSpec> frameAnswered(List<TypedSpec> body, ProgramFrames.Recorder recorder,
-            boolean frameAnswered) {
-        if (!frameAnswered || body.isEmpty()
-                || !(body.get(body.size() - 1) instanceof TypedNativeCall ec)
-                || NativeFn.Handle.of(ec.callee().id()).orElse(null) != NativeFn.Handle.EXECUTE) {
-            return body;
-        }
-        ResultEnvelopeSplice.View view = recorder.inlineExecute(ec, false);
-        if (!view.relationRooted()) {
-            return body;
-        }
-        List<TypedSpec> out = new ArrayList<>(body);
-        out.set(out.size() - 1, view.chain());
-        return out;
-    }
+    // (Inlined, inline and frameAnswered, this road's own inliner set-up: gone 2026-12-04 with spike F -- a statement
+    // is inlined and handed to the step after inlining by the planner's one preparation, BodyPlanner.inlined, as an
+    // assert's side and a helper's root are)
 
     /** {@code s}'s answer as a value the program wrote, answered with nothing sent (MV12), or null: a DDL text the
      *  model gives (D17), or a String or Boolean literal (D26: the kinds whose database spelling cannot differ from
