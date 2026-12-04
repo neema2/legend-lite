@@ -49,11 +49,12 @@ class HostOnlyCompatibilityTest {
 
     private static final String BODY = "|meta::pure::functions::asserts::assertEquals(1, x::Firm.all()->size())";
 
-    /** THE PLANT: connection data that is not the product's value, every answer the product's: the product's
-     *  writers behind a writer of its own, so a planner that compared a run's style with the product's (a "what am I"
-     *  by equality) would see another door. Build 4, 2026-12-04: until then a style that implemented the interface
-     *  and answered each of its questions as the product's; the style is a record now, compared by value. */
-    private static final PlanStyle PLANTED = PlanStyle.PRODUCT.withWriters(PlanStyle.PRODUCTS::of);
+    /** THE PLANT: connection data that is not the product's value, every answer the product's: the product's settings
+     *  and an object reference's connection of its own, which this body (no object reference) never reads, so a planner
+     *  that compared a run's style with the product's (a "what am I" by equality) would see another door. Build 4,
+     *  2026-12-04: until then a style that implemented the interface and answered each of its questions as the
+     *  product's; then, until the one-edition program's raw-SQL build, 2026-12-04, the product's writers behind a writer of its own (the style's writers deleted). */
+    private static final PlanStyle PLANTED = new PlanStyle(PlanStyle.PRODUCT.settings(), "planted");
 
     @Test
     void thePlantIsNotTheProductsValue() {

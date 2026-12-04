@@ -46,11 +46,10 @@ class HookLambdasTest {
             // plan-text call by name (the one-seam audit, 2026-12-03, the user's "we can do A"): gone 2026-12-04 with
             // the step, build 3 of the one-edition program's commit Z -- StepAfterInlining is the refusal alone, a
             // static check the planner calls; a shrink)
-            // GROWN, pending the user's word (build 4 of the one-edition program, 2026-12-04): the product's writers, PlanStyle.PRODUCTS = Databases::dialect, a
-            // method reference implementing the style's one hook. The style was itself the hook until then (an
-            // interface each door implemented, no lambda can implement three methods); a record since, its writers the
-            // one part a door hands that is no data -- the hook the build names, the SQL dialect layer's one entry
-            Map.entry("com.legend.database.PlanStyle", Map.of("com.legend.database.PlanStyle$Writers", 1)));
+            // (com.legend.database.PlanStyle -> PlanStyle$Writers, 1, the product's writers, PlanStyle.PRODUCTS: grown
+            // with build 4 of the one-edition program, 2026-12-04, pending the user's word, and gone with the one-edition program's raw-SQL build, 2026-12-04 -- the
+            // style's writers deleted, the product's DuckDB and Postgres adapting text written for H2; a down move)
+            );
             // (lowering.Styled -> lowering.DateTimeTexts, 1, the two-form kind's product form, a DateTime's text, lite's
             // (census B9): deleted 2026-12-03 with the kind, the one-edition program's L7, census C11 -- legend-pure's
             // and legend-engine's editions write dateTimeTextAsPure; no product lambda implements a hook type now; a
@@ -209,7 +208,7 @@ class HookLambdasTest {
         Set<String> out = new TreeSet<>();
         HookRulingTest.RULED.keySet().forEach(c -> out.add(c.getName()));
         SystemArchitectureTest.FACET_KINDS.forEach(c -> out.add(c.getName()));
-        out.add(PlanStyle.Writers.class.getName());
+        // (the plan style's writers, PlanStyle.Writers: gone with the one-edition program's raw-SQL build, 2026-12-04)
         return out;
     }
 

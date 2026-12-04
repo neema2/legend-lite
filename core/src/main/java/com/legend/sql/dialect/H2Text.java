@@ -1,7 +1,7 @@
 // Copyright 2026 Legend Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-package com.legend.compat;
+package com.legend.sql.dialect;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -10,33 +10,26 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * THE raw-SQL boundary (audit 23 / R0 relocation): the engine's H2 text, translated for the database a session runs
- * on. The engine's test corpus hands {@code executeInDb} LITERAL H2-flavored DDL/DML strings (unquoted keyword column
+ * TEXT WRITTEN FOR H2, ADAPTED FOR DUCKDB AND POSTGRES (the user, 2026-12-04: "Only makes sense to do both I think";
+ * "I think the product tradeoff is worth doing to get rid of both threading ... Seems way worse to have this weird
+ * threading of options and callbacks all throughput the product code vs adding crappy sql rewrite into product").
+ * legend-engine's test corpus hands {@code executeInDb} LITERAL H2-flavored DDL/DML strings (unquoted keyword column
  * names, {@code CURRENT_TIMESTAMP()}, H2 type kinds, H2 statement orderings), written for the H2 its connections
- * declare.
+ * declare; the product's DuckDB and Postgres adapt such a statement when they run it ({@link DuckDb#raw},
+ * {@link Postgres#raw}), and every other dialect runs it as written.
  *
- * <p>Which text crosses is decided by the database its connection DECLARES (decision D2, the dialect program's Phase
- * 1c; {@code SqlDialect.raw}): only text written for {@link #ENGINE_TEXT}, and only through the tests' harness's dialects that
- * translate it ({@link HarnessText.Hooks}, {@link HarnessText.Hooks}; the product runs every raw statement as written since Phase
- * 6's B4 (ii), 2026-11-17, as legend-engine does, and so do the edge's own dialects since 2026-11-26, the edition
- * program's step 9, slice 2: a test body's text sent to another database than it was written for is the tests'). Text
- * written for any other database runs as written, and SQL a dialect rendered never passes through here. Java-generated
- * engine text (Ddl's H2 spelling) still crosses when a body sends it through {@code executeInDb} on an H2 connection.
- * RawSqlLedgerTest pins the caller set shrink-only.
- * This is the one sanctioned home for pattern-based SQL rewriting; adding a
- * recognizer anywhere else is an architecture violation (RUNNABILITY_PLAN
- * R0 rule). The designed replacement is the parser leg — raw statements
- * parsed into the SQL IR and rendered per dialect (LEGEND_SQL_VISION) —
- * at which point this class shrinks to the parser call.
+ * <p>Which text is adapted is decided by the database its connection DECLARES (decision D2, the dialect program's Phase
+ * 1c; {@link SqlDialect#raw}): only text written for {@value #WRITTEN_FOR}. SQL a dialect rendered never passes through
+ * here. Moved unchanged from the tests' harness ({@code compat.RawSqlBoundary}, whose subclasses of these two dialects
+ * applied it) by the one-edition program's raw-SQL build, 2026-12-04; until then the product ran every raw statement as
+ * written (Phase 6's B4 (ii), 2026-11-17). This is the one home for pattern-based rewriting of raw SQL; the designed
+ * replacement is the parser leg -- raw statements parsed into the SQL IR and rendered per dialect -- at which point this
+ * class shrinks to the parser call.
  */
-public final class RawSqlBoundary {
+public final class H2Text {
 
-    private RawSqlBoundary() {
+    private H2Text() {
     }
-
-
-
-
 
     private static final Pattern CREATE_HEAD = Pattern.compile(
             "(?i)^\\s*create\\s+table\\s+[\\w.\"]+\\s*\\(");
@@ -100,14 +93,21 @@ public final class RawSqlBoundary {
             Pattern.compile("(?i)\\bH2VERSION\\s*\\(\\s*\\)");
 
     /** The declared database whose text is legend-engine's H2 (the engine's test database): the one language raw
-     *  text is translated from (decision D2, {@code SqlDialect.raw}). */
-    public static final String ENGINE_TEXT = "H2";
+     *  text is adapted from (decision D2, {@link SqlDialect#raw}). */
+    static final String WRITTEN_FOR = "H2";
+
+    /** {@code statement} as a session on DuckDB or Postgres runs it: adapted where it was written for H2
+     *  ({@code writtenFor}, the database its connection declares, the plan's own data), as written otherwise. */
+    static String adapted(String statement, @com.legend.base.Nullable String writtenFor,
+            UnaryOperator<String> columnTypes, UnaryOperator<String> bareName) {
+        return WRITTEN_FOR.equals(writtenFor) ? translated(statement, columnTypes, bareName) : statement;
+    }
 
     /** One statement of the engine's H2 text in the flavor DuckDB and Postgres share (the dialect program's owner guard,
      *  2026-10-15: what differs between them is theirs, passed in): {@code columnTypes} spells a column definition's
-     *  type part, after FLOAT, BIT and CLOB are read as H2 means them ({@link HarnessText.Hooks} as they are,
-     *  {@link HarnessText.Hooks} its own); {@code bareName} is a bare column name as the target folds it. */
-    public static String translated(String sql, UnaryOperator<String> columnTypes, UnaryOperator<String> bareName) {
+     *  type part, after FLOAT, BIT and CLOB are read as H2 means them (DuckDB's as they are, Postgres's its own);
+     *  {@code bareName} is a bare column name as the target folds it. */
+    static String translated(String sql, UnaryOperator<String> columnTypes, UnaryOperator<String> bareName) {
         String out = CURRENT_TS.matcher(sql).replaceAll("CURRENT_TIMESTAMP");
         out = H2_VERSION_FN.matcher(out).replaceAll("'" + H2_DIALECT_VERSION + "'");
         out = COUNT_STAR_ITEM.matcher(out)

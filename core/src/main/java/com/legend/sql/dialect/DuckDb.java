@@ -18,13 +18,24 @@ import java.util.Set;
  * operators (text extraction under scalar casts). Everything here is
  * SPELLING or SHAPE for this backend; meaning lives in the IR.
  */
-// not final: the compatibility edge's dialect of the same database (com.legend.edge.PureText) subclasses it, overriding
-// @SpellingArm methods alone (EdgeSpellingHookTest; phase D's D1.0, 2026-11-12; noted 2026-11-15, the D part 1 audit)
+// not final: a test plants a dialect of the same database (a spelling of its own) by subclassing it; no main class outside
+// com.legend.sql.dialect extends a dialect (ArchitectureTest.noDialectIsExtendedOutsideItsPackage, the one-edition
+// program's raw-SQL build, 2026-12-04: until then the tests' harness's compat.HarnessText subclassed it to adapt
+// legend-engine's H2 text, which raw does here now; and the edge's PureText until 2026-12-02)
 public class DuckDb extends AnsiSqlRenderer {
 
     @Override
     protected String product() {
         return "DuckDB";
+    }
+
+    /** {@inheritDoc} Text written for H2, adapted ({@link H2Text}: keyword column names quoted, H2's type kinds read as
+     *  H2 means them, {@code CURRENT_TIMESTAMP()} without parens); every other statement as written. The one-edition
+     *  program's raw-SQL build, 2026-12-04: the tests' harness's DuckDB did this until then. */
+    @SpellingArm
+    @Override
+    public String raw(String statement, @com.legend.base.Nullable String writtenFor) {
+        return H2Text.adapted(statement, writtenFor, types -> types, bare -> bare);
     }
 
     /**

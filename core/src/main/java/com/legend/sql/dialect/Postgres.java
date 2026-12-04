@@ -32,13 +32,29 @@ import java.util.Set;
  * folds and variant navigation are walls until the jsonb carrier lands (leg P4;
  * POSTGRES_BACKEND.md §5: never Postgres' native ARRAY).
  */
-// not final: the compatibility edge's dialect of the same database (com.legend.edge.PureText) subclasses it, overriding
-// @SpellingArm methods alone (EdgeSpellingHookTest; phase D's D1.0, 2026-11-12; noted 2026-11-15, the D part 1 audit)
+// not final: a test plants a dialect of the same database (a spelling of its own) by subclassing it; no main class outside
+// com.legend.sql.dialect extends a dialect (ArchitectureTest.noDialectIsExtendedOutsideItsPackage, the one-edition
+// program's raw-SQL build, 2026-12-04: until then the tests' harness's compat.HarnessText subclassed it to adapt
+// legend-engine's H2 text, which raw does here now; and the edge's PureText until 2026-12-02)
 public class Postgres extends AnsiSqlRenderer {
 
     @Override
     protected String product() {
         return "Postgres";
+    }
+
+    /** {@inheritDoc} Text written for H2, adapted as DuckDB adapts it ({@link H2Text}), its column types Postgres's
+     *  (2026-10-12, docs/CLOUD_BACKENDS_PCT_2026_10_11.md §20: the 8-byte double is DOUBLE PRECISION, and SMALLINT is the
+     *  smallest integer, there is no TINYINT) and a bare column name in lower case, as Postgres folds a bare name and
+     *  spells a store's (decision D8); every other statement as written. The one-edition program's raw-SQL build,
+     *  2026-12-04: the tests' harness's Postgres did this until then. */
+    @SpellingArm
+    @Override
+    public String raw(String statement, @com.legend.base.Nullable String writtenFor) {
+        return H2Text.adapted(statement, writtenFor,
+                types -> types.replaceAll("(?i)\\bDOUBLE\\b(?!\\s+PRECISION)", "DOUBLE PRECISION")
+                        .replaceAll("(?i)\\bTINYINT\\b", "SMALLINT"),
+                bare -> bare.toLowerCase(java.util.Locale.ROOT));
     }
 
     /** PostgreSQL 16+ (2026-10-01 W5.5/P1 Postgres dialect). The {@code Postgres} dialect

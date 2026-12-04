@@ -21,7 +21,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
  * F1.6 — the R0 rule as a shrink-only ledger (Charter C5.2).
- * {@code RawSqlBoundary}'s contract is "text-level translation of
+ * {@code RawSqlBoundary}'s (since the one-edition program's raw-SQL build, 2026-12-04,
+ * {@code sql.dialect.H2Text}'s) contract is "text-level translation of
  * corpus-AUTHORED statements only … never against platform-GENERATED
  * SQL" — and at the F0.1 baseline the contract is not yet true: the
  * translation entry ({@code h2ToDuckDb}) has TWO callers, one clean and
@@ -55,11 +56,24 @@ class RawSqlLedgerTest {
     // corpus-AUTHORED text crosses the translator, which is the stated
     // contract, true at last.
     // (the one caller, the tests' harness's DuckDB and Postgres raw arms, HarnessText 2: compatibility's, with its
-    // history, SystemRawSqlLedgerTest since step 9's S6, count 8, 2026-11-30 -- no core source calls the translation)
-    private static final Map<String, Integer> LEDGER = Map.of();
+    // history, SystemRawSqlLedgerTest since step 9's S6, count 8, 2026-11-30 -- no core source called the translation
+    // until the one-edition program's raw-SQL build, 2026-12-04)
+    // The one-edition program's raw-SQL build, 2026-12-04 (the user, that day: "I think the product tradeoff is worth
+    // doing to get rid of both threading ... Seems way worse to have this weird threading of options and callbacks all
+    // throughput the product code vs adding crappy sql rewrite into product"): the translation moved from the tests'
+    // harness (compat.RawSqlBoundary.translated, called by HarnessText's DuckDB and Postgres raw arms, 2) into the
+    // product's dialects (sql.dialect.H2Text.adapted, called by DuckDb's and Postgres's raw arms, 2) -- the same two
+    // callers, the same two translations, a MOVE from SystemRawSqlLedgerTest's row (HarnessText.java 2, gone there):
+    // the system's count is 2 before and after. Still text written for legend-engine's H2 alone: a raw statement the
+    // connection declares written for H2 (plan data, writtenFor), never platform-generated SQL.
+    private static final Map<String, Integer> LEDGER = Map.of(
+            "DuckDb.java", 1,
+            "Postgres.java", 1);
 
+    /** The translation's one entry (the one-edition program's raw-SQL build, 2026-12-04:
+     *  {@code RawSqlBoundary.translated} until then). */
     private static final Pattern SITE =
-            Pattern.compile("RawSqlBoundary(\\.|::)translated");
+            Pattern.compile("H2Text(\\.|::)adapted");
 
     /** {@code LEDGER}, as this run reads it: the core's (compatibility's guard target adds the test runner's and
      *  compatibility's rows: step 9's S6, count 8, 2026-11-30). */
@@ -92,7 +106,7 @@ class RawSqlLedgerTest {
             }
         }
         assertEquals(new TreeMap<>(ledger()), found,
-                "RawSqlBoundary.translated caller set moved — the R0"
+                "H2Text.adapted caller set moved — the R0"
                 + " contract admits corpus-AUTHORED text only; a new"
                 + " caller is a violation, a removed caller shrinks the"
                 + " ledger (F7.4 narrows Runner's feed, not this list)");

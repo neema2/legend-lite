@@ -987,9 +987,10 @@ class SystemJavaEvalLedgerTest {
                             // two enums of parts and facts and one read of a property; nothing run and no value computed
                             "Harness.java",
                             "HarnessDoor.java",
-                            "HarnessText.java",
+                            // (HarnessText.java and RawSqlBoundary.java, the harness's DuckDB and Postgres and legend-engine's H2
+                            // text's translation: deleted with the one-edition program's raw-SQL build, 2026-12-04, the translation the product
+                            // dialects' own, sql.dialect.H2Text; a shrink)
                             "RawLedger.java",
-                            "RawSqlBoundary.java",
                             "RefereeLoad.java",
                             "SqlReplayReferee.java",
                             // NEW, PENDING THE USER'S WORD (2026-12-04, the one-seam program's build 1 and its audit): the

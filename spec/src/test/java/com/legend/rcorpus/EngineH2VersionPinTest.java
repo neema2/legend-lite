@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 package com.legend.rcorpus;
 
-import com.legend.compat.RawSqlBoundary;
+import com.legend.sql.dialect.H2Text;
 import org.junit.jupiter.api.Test;
 
 import java.nio.file.Files;
@@ -23,7 +23,7 @@ class EngineH2VersionPinTest {
         String pom = Files.readString(Corpus.ENGINE_ROOT.resolve("pom.xml"));
         Matcher m = Pattern.compile("<h2\\.version>([^<]+)</h2\\.version>").matcher(pom);
         assertTrue(m.find(), "the pinned legend-engine root POM names no h2.version");
-        assertEquals(m.group(1), RawSqlBoundary.H2_DIALECT_VERSION,
-                "legend-engine's H2 moved: re-pin RawSqlBoundary.H2_DIALECT_VERSION with the engine's matching extension");
+        assertEquals(m.group(1), H2Text.H2_DIALECT_VERSION,
+                "legend-engine's H2 moved: re-pin H2Text.H2_DIALECT_VERSION with the engine's matching extension");
     }
 }

@@ -28,10 +28,16 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * evaluated; it is read statically for the database it declares, the
  * language of the SQL (decision D2). The SQL argument is an ordinary Pure
  * expression evaluated through the pipeline; the resulting blob is split on
- * top-level {@code ;}, and run AS WRITTEN on the product's road, as legend-engine
- * runs it; on the compatibility edge's road ({@code PureText.EDGE_CONNECTION}) the
- * engine's H2 text is translated for the session (keyword column quoting,
- * {@code CURRENT_TIMESTAMP()}, its FLOAT; Phase 6's B4 (ii), 2026-11-17).
+ * top-level {@code ;}. Text whose connection declares the engine's H2 is adapted
+ * for the session by the product's DuckDB (keyword column quoting,
+ * {@code CURRENT_TIMESTAMP()}, its FLOAT: {@code sql.dialect.H2Text}); text
+ * declared for the session's own database runs as written. The one-edition
+ * program's raw-SQL build, 2026-12-04 (the user, that day: "I think the product
+ * tradeoff is worth doing to get rid of both threading ... Seems way worse to
+ * have this weird threading of options and callbacks all throughput the product
+ * code vs adding crappy sql rewrite into product"): from Phase 6's B4 (ii),
+ * 2026-11-17, until then the product ran every raw statement as written and only
+ * the tests' harness's DuckDB adapted it.
  */
 class ExecuteInDbDuckDbTest {
 
@@ -62,22 +68,28 @@ class ExecuteInDbDuckDbTest {
     }
 
     @Test
-    @DisplayName("executeInDb: the engine's H2 keyword column is DuckDB's syntax error on the product's road")
+    @DisplayName("executeInDb: the engine's H2 keyword column is quoted for DuckDB on the product's road")
     void multiStatementBlobWithKeywordColumns() throws Exception {
         // "default" is a keyword column name -- legal unquoted on the engine's H2, a syntax error on DuckDB: the
-        // product's road runs the text as written, DuckDB's own answer (the edge's translation: ExecuteInDbDuckDbEdgeTest)
+        // product's DuckDB quotes it, the text declared for the engine's H2 (the one-edition program's raw-SQL build,
+        // 2026-12-04: until then DuckDB's syntax error on the product's road)
         String blob = CONN_LET + "meta::relational::metamodel::execute::executeInDb("
                 + "'Create Table kTest(id INT, default VARCHAR(20));"
                 + " Insert into kTest (id, default) values (7, \\'x\\');', $c, 0, 1000);}";
-        assertThrows(RuntimeException.class,
-                () -> Program.last(StorelessRuntime.with("", SESSION), blob, StorelessRuntime.RUNTIME, conn));
+        Program.last(StorelessRuntime.with("", SESSION), blob, StorelessRuntime.RUNTIME, conn);
+        try (Statement st = conn.createStatement();
+                ResultSet rs = st.executeQuery("select id, \"default\" from kTest")) {
+            assertTrue(rs.next());
+            assertEquals(7, rs.getInt(1));
+            assertEquals("x", rs.getString(2));
+        }
     }
 
     @Test
-    @DisplayName("executeInDb: text runs as written on the product's road (decision D2)")
+    @DisplayName("executeInDb: text runs as written for its own database, adapted from the engine's H2 (decision D2)")
     void ownDatabaseTextRunsAsWritten() throws Exception {
-        // the product's road runs a raw statement as written: DuckDB's FLOAT, a 4-byte REAL, whichever database the
-        // connection declares (the edge's H2 translation to DOUBLE: ExecuteInDbDuckDbEdgeTest)
+        // DuckDB's own text runs as written, its FLOAT a 4-byte REAL; the engine's H2 text is adapted, its FLOAT (an
+        // 8-byte double on H2) DOUBLE (the one-edition program's raw-SQL build, 2026-12-04: until then as written too)
         Program.last(StorelessRuntime.with("", SESSION), OWN_CONN_LET
                 + "meta::relational::metamodel::execute::executeInDb('Create Table fOwn(f FLOAT);', $c, 0, 1000);}",
                 StorelessRuntime.RUNTIME, conn);
@@ -89,7 +101,7 @@ class ExecuteInDbDuckDbTest {
                         + " where table_name in ('fOwn', 'fLite') order by table_name")) {
             assertTrue(rs.next());
             assertEquals("fLite", rs.getString(1));
-            assertEquals("FLOAT", rs.getString(2), "the engine's FLOAT, as written on the product's road");
+            assertEquals("DOUBLE", rs.getString(2), "the engine's FLOAT, an 8-byte double on its H2");
             assertTrue(rs.next());
             assertEquals("fOwn", rs.getString(1));
             assertEquals("FLOAT", rs.getString(2), "DuckDB's own FLOAT, as written");

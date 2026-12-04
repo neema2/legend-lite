@@ -4,21 +4,13 @@
 package com.legend;
 
 import com.legend.database.PlanStyle;
-import com.tngtech.archunit.core.domain.JavaClass;
-import com.tngtech.archunit.core.domain.JavaClasses;
-import com.tngtech.archunit.core.importer.ClassFileImporter;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
-import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.List;
-import java.util.Map;
 import java.util.Set;
-import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.stream.Collectors;
 
@@ -27,19 +19,18 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * THE PLAN STYLE'S SURFACE, PINNED (the GUARD stream, step 2's C.9; the edge audit of 2026-11-17, section C.9). The
- * plan style is how a door hands the planner its connection data: a new method on the style, a new part, or a new
- * class implementing its one hook is a new door. Each is pinned here exactly:
+ * plan style is how a door hands the planner its connection data: a new method on the style or a new part is a new
+ * door. Each is pinned here exactly:
  * <ul>
  *   <li>{@link PlanStyle}'s declared methods, each by its modifiers and its signature, and its whole surface;</li>
  *   <li>that it is a record, so no class extends it (javac refuses one);</li>
- *   <li>criterion (a) on its one hook, {@link PlanStyle.Writers}: an interface of bare signatures -- no default or
- *   static method, no field, no nested type;</li>
- *   <li>who replaces its writers ({@code withWriters}): the tests' harness alone.</li>
  * </ul>
  * Build 4 of the one-edition program, 2026-12-04: until then the style was an interface each door implemented, and
  * this guard pinned its implementers and their overrides, and criterion (a) on each two-form kind
  * ({@code PlanStyleFacets.TWO_FORMS}, deleted with the kinds). A record has no implementers, and its one hook is a
  * named part.
+ * The one-edition program's raw-SQL build, 2026-12-04, deleted that hook (its writers, which the tests' harness
+ * supplied), with criterion (a) on it and who handed it: the style is two values of connection data.
  */
 @Tag("guardrail")
 class PlanStyleSurfaceTest {
@@ -53,22 +44,19 @@ class PlanStyleSurfaceTest {
 
     // (TWO_FORM_EXCEPTIONS, the members of a two-form kind that broke criterion (a): empty since 2026-11-17, and gone
     // with the two-form kinds, build 4 of the one-edition program, 2026-12-04 -- PlanStyle.twoForm and
-    // PlanStyleFacets.TWO_FORMS deleted, the edition the type-checker's alone; criterion (a) is held on the style's one
-    // hook instead, theWritersHookMeetsCriterionA)
+    // PlanStyleFacets.TWO_FORMS deleted, the edition the type-checker's alone; criterion (a) was held on the style's
+    // one hook instead until the one-edition program's raw-SQL build, 2026-12-04, deleted the hook)
 
     /** PlanStyle's declared methods. Build 4 of the one-edition program, 2026-12-04: the style a record of connection
-     *  data. Gone (a down move): {@code twoForm} (the door's edition, the type-checker's alone since). Kept:
-     *  {@code dialect}, {@code objectReferenceConnection} (a record component's accessor now). GROWN, pending the user's
-     *  word: {@code settings()} and {@code writers()} (the record's other two components: H2's session settings, which a
-     *  door's style handed its dialect inside {@code dialect} until then, and the one hook), {@code withWriters} (the
-     *  harness's DuckDB and Postgres; until then the harness wrapped a style, {@code HarnessText.Style}), and the
-     *  record's {@code equals}, {@code hashCode} and {@code toString}. */
+     *  data. Gone (a down move): {@code twoForm} (the door's edition, the type-checker's alone since); and with the
+     *  one-edition program's raw-SQL build, 2026-12-04, {@code writers()} and {@code withWriters} (the style's one hook, which the tests' harness supplied its DuckDB and
+     *  Postgres through, the product's own adapting legend-engine's H2 text since). Kept: {@code dialect},
+     *  {@code objectReferenceConnection} and {@code settings} (the record's two components' accessors), and the record's
+     *  {@code equals}, {@code hashCode} and {@code toString}. */
     static final Set<String> STYLE_METHODS = Set.of(
             "public com.legend.sql.dialect.SqlDialect dialect(com.legend.model.ConnectionDefinition$DatabaseType)",
             "public java.lang.String objectReferenceConnection()",
             "public java.util.List<com.legend.sql.dialect.SqlDialect$Setting> settings()",
-            "public com.legend.database.PlanStyle$Writers writers()",
-            "public com.legend.database.PlanStyle withWriters(com.legend.database.PlanStyle$Writers)",
             "public final boolean equals(java.lang.Object)",
             "public final int hashCode()",
             "public final java.lang.String toString()");
@@ -97,71 +85,9 @@ class PlanStyleSurfaceTest {
                 + m.getGenericReturnType().getTypeName() + " " + signature(m);
     }
 
-    /** What breaks criterion (a) in {@code kind}: "Kind#member (what)", its superinterfaces' breaks behind
-     *  "Kind<-Super", and every member of a nested type it holds (the review of 7c37c88d7d, 2026-11-17: a superinterface's
-     *  default and an excepted nested type's growth were unseen). */
-    static List<String> breaksOfA(Class<?> kind) {
-        List<String> out = new ArrayList<>();
-        String k = kind.getName().substring(kind.getName().lastIndexOf('.') + 1);
-        for (Class<?> sup : kind.getInterfaces()) {
-            if (!sup.getName().startsWith("java.")) {
-                for (String b : breaksOfA(sup)) {
-                    out.add(k + "<-" + b);
-                }
-            }
-        }
-        if (!kind.isInterface()) {
-            out.add(k + " (no interface)");
-        }
-        for (Method m : kind.getDeclaredMethods()) {
-            if (m.isSynthetic()) {
-                continue;
-            }
-            if (Modifier.isStatic(m.getModifiers())) {
-                out.add(k + "#" + signature(m) + " (static method)");
-            } else if (m.isDefault() || !Modifier.isAbstract(m.getModifiers())) {
-                out.add(k + "#" + signature(m) + " (method with a body)");
-            }
-        }
-        for (Field f : kind.getDeclaredFields()) {
-            if (!f.isSynthetic()) {
-                out.add(k + "#" + f.getName() + " (field)");
-            }
-        }
-        for (Class<?> n : kind.getDeclaredClasses()) {
-            out.add(k + "#" + n.getSimpleName() + " (nested type)");
-            for (String m : OpenClassMembersTest.membersOf(n)) {
-                out.add(k + "#" + n.getSimpleName() + "#" + m + " (in a nested type)");
-            }
-        }
-        return out;
-    }
-
-    private static JavaClasses classes(String... properties) {
-        List<java.util.jar.JarFile> jars = new ArrayList<>();
-        try {
-            for (String property : properties) {
-                for (java.nio.file.Path jar : com.legend.testing.Runfile.listed(property)) {
-                    jars.add(new java.util.jar.JarFile(jar.toFile()));
-                }
-            }
-        } catch (java.io.IOException e) {
-            throw new java.io.UncheckedIOException(e);
-        }
-        return new ClassFileImporter().importJars(jars);
-    }
-
-    // (overriders(classes), each concrete class assignable to PlanStyle and the style methods it declared: gone with
-    // build 4, 2026-12-04, as OVERRIDERS above)
-
-    /** The style's one hook meets criterion (a): bare signatures, nothing the product could hand upstream's form
-     *  through (build 4 of the one-edition program, 2026-12-04: until then each two-form kind,
-     *  eachTwoFormKindMeetsCriterionA). */
-    @Test
-    void theWritersHookMeetsCriterionA() {
-        assertEquals(List.of(), breaksOfA(PlanStyle.Writers.class), "the style's writers break criterion (a)"
-                + " (signatures only)");
-    }
+    // (breaksOfA and theWritersHookMeetsCriterionA, criterion (a) on the style's one hook, its writers -- on each
+    // two-form kind before build 4: gone with the one-edition program's raw-SQL build, 2026-12-04, the style a record of
+    // data with no hook to hold to it; a down move)
 
     /** The style is a record, so no class extends it: a door hands connection data, never an implementation (build 4,
      *  2026-12-04: theStylesOverridersArePinned until then, the implementers pinned). */
@@ -184,30 +110,20 @@ class PlanStyleSurfaceTest {
     }
 
     /** PlanStyle's whole surface as the open-class walk reads it (the review of 7c37c88d7d, 2026-11-17). Re-measured with
-     *  build 4 of the one-edition program, 2026-12-04, the style a record: gone (a down move), the product's anonymous
-     *  style {@code $1} and its members, and {@code twoForm}; GROWN, pending the user's word, the record's three
-     *  components and their accessors, its constructor, {@code withWriters}, {@code equals}, {@code hashCode},
-     *  {@code toString}, the nested hook {@code Writers} and its one method, and the product's writers {@code PRODUCTS}
-     *  (each named in {@link #STYLE_METHODS}' note). */
+     *  build 4 of the one-edition program, 2026-12-04, the style a record, and with the one-edition program's raw-SQL
+     *  build, 2026-12-04: gone, the third component {@code writers} and its accessor, {@code withWriters}, the nested hook {@code Writers} and its method, the
+     *  product's writers {@code PRODUCTS} (a down move). */
     static final Set<String> STYLE_SURFACE = Set.of(
             "private final java.util.List<com.legend.sql.dialect.SqlDialect$Setting> settings",
             "private final java.lang.String objectReferenceConnection",
-            "private final com.legend.database.PlanStyle$Writers writers",
-            "public static final com.legend.database.PlanStyle$Writers PRODUCTS",
             "public static final com.legend.database.PlanStyle PRODUCT",
             "public com.legend.sql.dialect.SqlDialect dialect(com.legend.model.ConnectionDefinition$DatabaseType)",
             "public java.lang.String objectReferenceConnection()",
             "public java.util.List<com.legend.sql.dialect.SqlDialect$Setting> settings()",
-            "public com.legend.database.PlanStyle$Writers writers()",
-            "public com.legend.database.PlanStyle withWriters(com.legend.database.PlanStyle$Writers)",
             "public final boolean equals(java.lang.Object)",
             "public final int hashCode()",
             "public final java.lang.String toString()",
-            "public <init>(java.util.List<com.legend.sql.dialect.SqlDialect$Setting>, java.lang.String,"
-                    + " com.legend.database.PlanStyle$Writers)",
-            "public abstract static Writers (class)",
-            "Writers#public abstract com.legend.sql.dialect.SqlDialect of(com.legend.model.ConnectionDefinition$DatabaseType,"
-                    + " java.util.List<com.legend.sql.dialect.SqlDialect$Setting>)",
+            "public <init>(java.util.List<com.legend.sql.dialect.SqlDialect$Setting>, java.lang.String)",
             "static {}");
 
     @Test
@@ -217,67 +133,7 @@ class PlanStyleSurfaceTest {
                 + " PRODUCT's anonymous class changed: pin it with its ruling");
     }
 
-    /** THE HARNESS'S WRITERS ARE THE HARNESS'S ALONE (2026-11-26, the edition program's step 9, slice 2; the outside
-     *  audit's finding 1; step 9's S11, 2026-11-30): the tests' harness's DuckDB and Postgres are handed to the edge's
-     *  connection data by the harness's two constants alone, in the harness's own jar. A second caller fails here
-     *  ({@code SystemArchitectureTest.connectionDataIsMadeByTheEdgeAndEveryDoorThatReadsItAdmits} holds the package).
-     *  Build 4 of the one-edition program, 2026-12-04: until then a private style of the harness's wrapping the edge's,
-     *  {@code HarnessText.Style}, made by those two constants. */
-    @Test
-    void onlyTheHarnessHandsItsWriters() {
-        Set<String> callers = new TreeSet<>();
-        for (JavaClass c : classes("legend.product.jars", "legend.edge.jars", "legend.authored.jars")) {
-            for (com.tngtech.archunit.core.domain.JavaMethodCall a : c.getMethodCallsFromSelf()) {
-                if (a.getTargetOwner().getName().equals(PlanStyle.class.getName()) && a.getName().equals("withWriters")
-                        && !a.getOrigin().getOwner().getName().equals(PlanStyle.class.getName())) {
-                    callers.add(a.getOrigin().getOwner().getName() + "." + a.getOrigin().getName());
-                }
-            }
-        }
-        assertEquals(Set.of("com.legend.compat.HarnessText.<clinit>"), callers,
-                "the harness's writers are handed by the harness's two constants alone");
-    }
-
-    /** Planted: a kind holding a static, a default, a field and a nested type breaks (a) four ways. (A planted style
-     *  overriding one method: gone with build 4, 2026-12-04 -- a record cannot be extended, javac refuses the plant.) */
-    @Test
-    void theGuardBites() {
-        String k = "PlanStyleSurfaceTest$PlantedKind#";
-        List<String> breaks = breaksOfA(PlantedKind.class);
-        assertTrue(breaks.containsAll(List.of(k + "twice(int) (method with a body)", k + "of() (static method)",
-                k + "ZERO (field)", k + "Product (nested type)", k + "Product#public int one(int) (in a nested type)",
-                "PlanStyleSurfaceTest$PlantedKind<-PlanStyleSurfaceTest$PlantedHelper#helper() (method with a body)")),
-                "four breaks of its own, a nested type's member, and a superinterface's default: " + breaks);
-    }
-
-    /** A planted helper a kind extends: its default breaks (a) through the kind. */
-    interface PlantedHelper {
-        default int helper() {
-            return 0;
-        }
-    }
-
-    /** A planted hook kind breaking (a) four ways, and a fifth through its superinterface. */
-    interface PlantedKind extends PlantedHelper {
-        int ZERO = 0;
-
-        int one(int x);
-
-        default int twice(int x) {
-            return one(x) * 2;
-        }
-
-        static PlantedKind of() {
-            return x -> x;
-        }
-
-        enum Product implements PlantedKind {
-            ONLY;
-
-            @Override
-            public int one(int x) {
-                return x;
-            }
-        }
-    }
+    // (onlyTheHarnessHandsItsWriters, the harness's writers handed by HarnessText's constants alone; theGuardBites and
+    // its planted kinds, criterion (a)'s bite: gone with the one-edition program's raw-SQL build, 2026-12-04, the writers
+    // and HarnessText deleted; a down move)
 }

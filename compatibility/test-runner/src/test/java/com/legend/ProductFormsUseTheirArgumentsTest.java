@@ -447,7 +447,8 @@ class ProductFormsUseTheirArgumentsTest {
     @Test
     void theStyleRecordsAreStyles() {
         // the style's writers and the facet kinds (build 4 of the one-edition program, 2026-12-04: the two-form kinds until then, gone with PlanStyle.twoForm)
-        Set<Class<?>> hooks = new java.util.HashSet<>(Set.of(com.legend.database.PlanStyle.Writers.class));
+        // (the style's writers, PlanStyle.Writers: gone with the one-edition program's raw-SQL build, 2026-12-04)
+        Set<Class<?>> hooks = new java.util.HashSet<>();
         hooks.addAll(SystemArchitectureTest.FACET_KINDS);   // the harness's SQL-text arm included (step 9's S3, 2026-11-30)
         for (String name : STYLE_RECORDS.keySet()) {
             Class<?> c = load(name);

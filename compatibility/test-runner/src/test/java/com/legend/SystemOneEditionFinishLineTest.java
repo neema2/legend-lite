@@ -203,9 +203,8 @@ class SystemOneEditionFinishLineTest extends OneEditionFinishLineTest {
             // and its collectors, the audience, the one-form JSON grammar
             // (com.legend.database.PlanStyle -> compat.HarnessText$Style: gone build 4 of the one-edition program, 2026-12-04 -- the style a record no door
             // implements; a down move)
-            // + build 4 of the one-edition program, 2026-12-04: the harness's writers for the style's one hook, a method reference (HarnessText::writer); GROWN,
-            // pending the user's word -- the hook the build names, the SQL dialect layer's one entry
-            Map.entry("com.legend.database.PlanStyle$Writers", Set.of("com.legend.compat.HarnessText (lambda, 1)")),
+            // (com.legend.database.PlanStyle$Writers -> compat.HarnessText (lambda, 1), the harness's writers, grown with build 4
+            // of the one-edition program, 2026-12-04, pending the user's word: gone with the one-edition program's raw-SQL build, 2026-12-04; a down move)
             Map.entry("com.legend.exec.ProgramRunner$ProgramSink", Set.of("com.legend.testexec.TestRunner$Moved")),
             // + the doors' one definition's, 2026-12-02 (L8, C30 option A, the user's word): the corpus's audience, written
             // in its tests' code until then (where this list could not see it)

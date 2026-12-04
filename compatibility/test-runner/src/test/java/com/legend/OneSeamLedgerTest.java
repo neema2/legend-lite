@@ -179,15 +179,10 @@ class OneSeamLedgerTest {
             Map.entry("com.legend.compiler.spec.typed.TypedPrinted$Print", 5),
             // (com.legend.database.PlanStyle, 17: gone with build 4 of the one-edition program, 2026-12-04 -- the style is a record of connection data no door
             // implements; a down move)
-            // + build 4 of the one-edition program, 2026-12-04: the style's one hook, its writers (PlanStyle#dialect -> of); GROWN, pending the user's word -- the
-            // hook the build names, the SQL dialect layer's one entry. THE HONEST NUMBER IS 7, not 1 (the audit of build
-            // 4, fix 3): the one call is PlanStyle#dialect, an instance wrapper this measure does not follow, and seven
-            // places outside the edge call it -- planner.PlanAllocations (an activity's SQL), planner.PlanEnv (a Float
-            // literal's kind), planner.PlanMaker (a target decided), planner.SystemCatalog and planner.SystemRoutes (the
-            // system catalog's engine), testplan.TestPlanner (a body's target), testplan.BodyDriver (a body moved to
-            // another target). So "PlanStyle 17 -> Writers 1" is mostly the measure not following that wrapper: by the
-            // goal's definition ("directly or through a wrapper") it is 17 -> 7
-            Map.entry("com.legend.database.PlanStyle$Writers", 1),
+            // (com.legend.database.PlanStyle$Writers, 1 -- 7 honestly counted, the planner's seven askers through
+            // PlanStyle#dialect: grown with build 4 of the one-edition program, 2026-12-04, pending the user's word, and
+            // gone with the one-edition program's raw-SQL build, 2026-12-04; a down move. The seven still ask for a database's dialect, PlanStyle#dialect, now a plain
+            // call of the product's owner, Databases.dialect, which no door supplies)
             Map.entry("com.legend.error.ErrorRecord$Words", 1),
             // (com.legend.planner.AfterInlining: 6 -> 5 (2026-12-04, the one-edition program's build 3, the user's ruling
             // "Okay we can delete the second PlanGen": PlanAllocations.registerPlanRows, which handed a plan handle's

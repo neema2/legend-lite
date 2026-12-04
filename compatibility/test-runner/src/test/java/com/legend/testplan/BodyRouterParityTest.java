@@ -17,7 +17,6 @@ import com.legend.exec.StatementOrigin;
 import com.legend.executionplan.ExecutionPlan;
 import com.legend.result.Batch;
 import com.legend.result.ResultSink;
-import com.legend.compat.RawSqlBoundary;
 import com.legend.testbackend.StorelessRuntime;
 import com.legend.testbackend.TestBackend;
 import com.legend.testbackend.TestBackends;
@@ -2454,7 +2453,7 @@ class BodyRouterParityTest {
         boolean edgeStyle = edgeStyle(body);
         // the edge's style in the tests' harness's dialects: the SQL-text assert's arm is the harness's (step 9's S3,
         // 2026-11-30: the shipped edge's styles judge no legend-engine SQL text)
-        try (Connection c = backend.open(edgeStyle ? com.legend.compat.HarnessText.HARNESS_CONNECTION
+        try (Connection c = backend.open(edgeStyle ? com.legend.edge.PureText.EDGE_CONNECTION
                 : com.legend.database.PlanStyle.PRODUCT)) {
             try (Statement st = c.createStatement()) {
                 for (String sql : setup) {

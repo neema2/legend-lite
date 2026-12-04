@@ -208,14 +208,9 @@ class HookRulingTest {
             Map.entry("com.legend.Execution#runOnProjectDatabases(com.legend.TypedQuery, java.lang.String, java.lang.String, com.legend.database.PlanStyle, com.legend.result.Output)",
                     "2026-11-18: a hook entry -- the product's own pipeline handed a PlanStyle, no legend-engine logic in its body (the orchestrator's ruling (6))"),
             Map.entry("com.legend.TypedQuery#projectPlan(java.lang.String, com.legend.database.PlanStyle)",
-                    "2026-11-18: a hook entry -- the product's own pipeline handed a PlanStyle, no legend-engine logic in its body (the orchestrator's ruling (6))"),
-            // + build 4 of the one-edition program, 2026-12-04 (its audit's fix 6: filed under EdgeOnlyMembersTest's
-            // RULED_J21, the parser ruling's list, until then): GROWN, pending the user's word -- the style's one hook's
-            // entry, PlanStyle.Writers handed to the edge's connection data, called by the tests' harness alone
-            // (HarnessText's constant; SystemArchitectureTest.connectionDataMadeOutsideItsMakers)
-            Map.entry("com.legend.database.PlanStyle#withWriters(com.legend.database.PlanStyle$Writers)",
-                    "2026-12-04: the style's hook entry -- the harness's writers handed to the edge's connection data;"
-                            + " pending the user's word on PlanStyle.Writers"));
+                    "2026-11-18: a hook entry -- the product's own pipeline handed a PlanStyle, no legend-engine logic in its body (the orchestrator's ruling (6))"));
+            // (PlanStyle#withWriters(PlanStyle$Writers), the style's hook entry, grown with build 4 of the one-edition
+            // program, 2026-12-04, pending the user's word: gone with the one-edition program's raw-SQL build, 2026-12-04, the writers deleted; a down move)
             // (PlanStyle$TraceCell's constructor, a hook's own result type: gone 2026-12-03 with the trace cell, C05 of
             // the one-edition program -- legend-engine's words are its edition's, the type-checker's)
             // (the ResultEnvelopes facet's argument types, lowering.EnvelopeParts and RelationParts, HOOK_ENTRIES by the
@@ -227,7 +222,8 @@ class HookRulingTest {
      *  each door implemented, and the two-form kinds, PlanStyleFacets.TWO_FORMS; the style is a record of connection
      *  data since, its one hook its writers, and the two-form kinds are gone with twoForm.) */
     static List<Class<?>> hooks() {
-        List<Class<?>> hooks = new java.util.ArrayList<>(List.of(com.legend.database.PlanStyle.Writers.class));
+        // (the plan style's writers, PlanStyle.Writers, from build 4: gone with the one-edition program's raw-SQL build, 2026-12-04, the style a record of data alone)
+        List<Class<?>> hooks = new java.util.ArrayList<>();
         // every facet kind, the tests' harness's SQL-text arm included (step 9's S3, 2026-11-30: off the shipped
         // edge's list, still a hook; SystemArchitectureTest.FACET_KINDS)
         hooks.addAll(SystemArchitectureTest.FACET_KINDS);
@@ -299,14 +295,11 @@ class HookRulingTest {
                 String sig = java.util.Arrays.stream(m.getParameterTypes()).map(Class::getName)
                         .collect(java.util.stream.Collectors.joining(", "));
                 if (m.getName().equals(name) && sig.equals(params)) {
-                    // a door's connection data, or the style's one hook (the audit of build 4 (one-edition program), 2026-12-04: until then the style alone, which was
-                    // the hook; its one hook is its writers since, PlanStyle.withWriters taking one)
-                    found = java.util.Arrays.stream(m.getParameterTypes()).anyMatch(t -> t == com.legend.database.PlanStyle.class
-                            || t == com.legend.database.PlanStyle.Writers.class);
+                    // a door's connection data (its writers too, from build 4 until the one-edition program's raw-SQL build, 2026-12-04 deleted them)
+                    found = java.util.Arrays.asList(m.getParameterTypes()).contains(com.legend.database.PlanStyle.class);
                 }
             }
-            org.junit.jupiter.api.Assertions.assertTrue(found, entry + " is a public method taking a PlanStyle or its"
-                    + " writers");
+            org.junit.jupiter.api.Assertions.assertTrue(found, entry + " is a public method taking a PlanStyle");
         }
     }
 
@@ -706,13 +699,10 @@ class HookRulingTest {
         }
         // (the edge's own DuckDB and Postgres, PureText$DuckDb and $Postgres: deleted 2026-12-02, the one-edition
         // program's L2 -- empty since A2, the door plans both in the product's dialects)
-        assertEquals(Map.of(
-                "com.legend.compat.HarnessText$DuckDb", "com.legend.sql.dialect.DuckDb in libtest_harness.jar",
-                "com.legend.compat.HarnessText$Postgres", "com.legend.sql.dialect.Postgres in libtest_harness.jar"),
-                subclasses, "a subclass of the product's DuckDB or Postgres outside the tests' harness");
-        for (String harness : List.of("com.legend.compat.HarnessText$DuckDb", "com.legend.compat.HarnessText$Postgres")) {
-            assertTrue(Modifier.isFinal(Class.forName(harness).getModifiers()), harness + " is final");
-        }
+        // (the tests' harness's DuckDB and Postgres, compat.HarnessText$DuckDb and $Postgres in libtest_harness.jar: deleted
+        // with the one-edition program's raw-SQL build, 2026-12-04, the product's own raw adapting legend-engine's H2 text; none is left, which
+        // ArchitectureTest.noDialectIsExtendedOutsideItsPackage holds over every module; a down move)
+        assertEquals(Map.of(), subclasses, "a subclass of the product's DuckDB or Postgres outside its package");
     }
 
     /** Where a planned raise stands in a statement: the projection, a CASE's ELSE branch, an operand of AND (the review
@@ -895,8 +885,16 @@ class HookRulingTest {
         assertEquals(List.of(),
                 notTheProducts(com.legend.edge.PureText::dialect), "a door's dialect that is not the product's: a"
                         + " mechanism of its own, which goes to its home (the edition, connection data), never a dialect");
-        assertTrue(notTheProducts(com.legend.compat.HarnessText.HARNESS_CONNECTION::dialect).size() >= 2,
-                "the check bites: the tests' harness's own DuckDB and Postgres are named");
+        // the check bites a source of dialects that is not the product's: a planted dialect of one database, a proxy of
+        // the interface (the tests' harness's DuckDB and Postgres, which the check named, until the one-edition program's raw-SQL build, 2026-12-04 deleted them)
+        com.legend.model.ConnectionDefinition.DatabaseType first = com.legend.model.ConnectionDefinition.DatabaseType
+                .values()[0];
+        com.legend.sql.dialect.SqlDialect planted = (com.legend.sql.dialect.SqlDialect) java.lang.reflect.Proxy
+                .newProxyInstance(getClass().getClassLoader(), new Class<?>[] {com.legend.sql.dialect.SqlDialect.class},
+                        (proxy, method, args) -> null);
+        List<String> named = notTheProducts(type -> type == first ? planted : com.legend.database.Databases.dialect(type));
+        assertEquals(1, named.size(), named.toString());
+        assertTrue(named.get(0).startsWith(first + " -> "), "the check bites: a planted dialect is named: " + named);
     }
 
     /** Whether {@code pkg} is the edge's package or one under it -- its prefix with its dot (the GUARD stream's C.14,

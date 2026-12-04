@@ -25,17 +25,20 @@ final class SystemDatabaseOwners {
 
     /** The dialect package's shared files that own a database their name does not say: the engine text's reader owns
      *  the language it reads, legend-engine's H2 (D2). */
-    static final Map<String, Set<String>> NAMED_BY_ROLE = Map.of(
+    static final Map<String, Set<String>> NAMED_BY_ROLE = Map.of();
             // moved to the edge with the translation (Phase 6's B4 (ii), 2026-11-17), and to the edge's test harness
             // with it (2026-11-26, the edition program's step 9, slice 2)
-            HARNESS + "compat/RawSqlBoundary.java", Set.of("H2"),
+            // (HARNESS + "compat/RawSqlBoundary.java", H2)
             // 2026-11-26 (the edition program's step 9, slice 2, the orchestrator's rulings): the tests' harness's
             // dialect registry, home of its two dialects -- the edge's DuckDB and Postgres with the corpus's two hooks,
             // moved here from the edge's own. It owns exactly those two databases: first ruled into EVERY beside
             // PureText, then corrected the same day by the outside audit's finding 3 (PureText is a whole registry,
             // this file names two databases; a third named here is a leak). The product's owner set is unchanged, and
             // PureText names no more databases than before
-            HARNESS + "compat/HarnessText.java", Set.of("DuckDB", "Postgres"));
+            // (HARNESS + "compat/HarnessText.java", DuckDB and Postgres)
+            // Both rows gone with the one-edition program's raw-SQL build, 2026-12-04: the two files deleted, the
+            // translation the product's DuckDB and Postgres dialects' own (sql.dialect.H2Text, a dialect file the core's
+            // DatabaseOwners holds to H2 by its name, as it held RawSqlBoundary while it sat in sql/dialect); a down move
 
     /** The replay referee's copy of a seed (2026-11-30, step 9's S7): made by the test runner in the referee's database,
      *  which it names ({@code database.Databases.REPLAY_REFEREE} until then, a registry this table counted as EVERY). A

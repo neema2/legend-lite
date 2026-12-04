@@ -41,7 +41,7 @@ COMPAT_TEST_SRCS = [
     "src/test/java/com/legend/integration/CatalogTurnFailureTest.java",
     "src/test/java/com/legend/integration/DataDeliveryMatrixTest.java",
     # the harness's styles' facets and spelling hooks (step 9's S6, count 8, 2026-11-30: core's edge tests until then;
-    # they run HarnessText, compatibility's)
+    # they ran HarnessText, compatibility's, until the one-edition program's raw-SQL build, 2026-12-04)
     "src/test/java/com/legend/integration/EdgeSpellingHookTest.java",
     "src/test/java/com/legend/PlanStyleFacetsTest.java",
     "src/test/java/com/legend/integration/DeclaredQuotedTableH2Test.java",
@@ -189,6 +189,9 @@ GENERIC_ARCHITECTURE_RULES = [
     # what an edition swapped, read by no main class of any module (2026-12-03)
     "nothingDecidesByWhatAnEditionSwapped",
     "noJdbcTypeInAPublicSignatureOutsideTheSeam",
+    # no main class of any module extends or implements a dialect outside its package (the one-edition program's raw-SQL
+    # build, 2026-12-04)
+    "noDialectIsExtendedOutsideItsPackage",
     "noProductClassReachesTheEdge",
     "noThreadLocalState",
     "onlyCheckedSitesMakeATemporalLiteral",

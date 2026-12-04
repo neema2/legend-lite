@@ -73,9 +73,6 @@ public final class PlantedHostDoors {
         }
     }
 
-    /** A host implementing the plan style's writers (build 4 of the one-edition program, 2026-12-04: until then a host
-     *  implementing a plan style, {@code Style}; the style is a record since, its writers the one part a class can
-     *  implement). */
-    public abstract static class Writers implements com.legend.database.PlanStyle.Writers {
-    }
+    // (Writers, a host implementing the plan style's writers -- a host implementing a plan style, Style, until build 4:
+    // gone with the one-edition program's raw-SQL build, 2026-12-04, the style a record of data with nothing to implement)
 }

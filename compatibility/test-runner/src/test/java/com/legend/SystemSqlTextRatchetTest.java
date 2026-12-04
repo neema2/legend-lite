@@ -36,10 +36,7 @@ class SystemSqlTextRatchetTest extends SqlTextRatchetTest {
         return all;
     }
 
-    /** ({@value #MOVED}) the tests' harness's raw-statement translation, legend-engine's H2 text: a dialect's hook,
-     *  read where it stands since step 9's S3 (2026-11-30). */
-    @Override
-    boolean exempt(String rel) {
-        return super.exempt(rel) || rel.equals("compat/RawSqlBoundary.java");
-    }
+    // (exempt(rel): compat/RawSqlBoundary.java, the tests' harness's raw-statement translation, legend-engine's H2 text,
+    // a dialect's hook read where it stood since step 9's S3, 2026-11-30: deleted with the one-edition program's raw-SQL build, 2026-12-04 -- the
+    // translation the product's own, sql.dialect.H2Text, which the core's ratchet exempts as a dialect file; a shrink)
 }
