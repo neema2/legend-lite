@@ -189,7 +189,7 @@ public final class ProgramFrames {
     /** The recorder of a statement after {@code letPrefix}, planned on {@code env} whose plan rows are {@code rows},
      *  for its first inlining. */
     Recorder recorder(List<TypedSpec> letPrefix, SpecCompiler specs, PlanEnv env, StatementRows rows) {
-        return new Recorder(letPrefix, specs, env, rows, null, Set.of());
+        return new Recorder(letPrefix, specs, env, rows);
     }
 
     /**
@@ -281,14 +281,11 @@ public final class ProgramFrames {
         private final Set<String> asked = new LinkedHashSet<>();
         /** The CTE definitions this inlining references, by CTE name, in first-read order. */
         private final Map<String, SqlQuery> definitions = new LinkedHashMap<>();
-        private Recorder(List<TypedSpec> letPrefix, SpecCompiler specs, PlanEnv env, StatementRows rows,
-                @Nullable String ownStamp, Set<String> asCte) {
+        private Recorder(List<TypedSpec> letPrefix, SpecCompiler specs, PlanEnv env, StatementRows rows) {
             this.letPrefix = letPrefix;
             this.specs = specs;
             this.env = env;
             this.rows = rows;
-            this.ownStamp = ownStamp;
-            this.asCte.addAll(asCte);
         }
 
         /** What this inlining read, frozen. */
@@ -298,18 +295,14 @@ public final class ProgramFrames {
 
         /** Whether the statement is inlined again, the frames this inlining's {@code body} pastes more than once read
          *  as their CTE the second time (B10's rule, per statement: a frame read once is pasted where it is read); no
-         *  when none is (one inlining suffices), and no after the second. A read is a paste of the frame's chain in
-         *  {@code body}, the statement as first inlined -- the hook is asked for a frame by its other readers too (its
-         *  activities, its SQL text, its size), which paste nothing (the M3 audit's B4). The second inlining binds the
-         *  same stamp and records afresh what it reads (the one-seam program's build 2, 2026-12-04: until then a second
-         *  recorder, {@code again}). What the statement read is read after its last inlining
-         *  ({@link #reads}). */
+         *  when none is (one inlining suffices). Asked once, after the statement's first inlining (a statement is
+         *  inlined twice at most). A read is a paste of the frame's chain in {@code body}, the statement as first
+         *  inlined -- the hook is asked for a frame by its other readers too (its activities, its SQL text, its size),
+         *  which paste nothing (the M3 audit's B4). The second inlining binds the same stamp and records afresh what it
+         *  reads (the one-seam program's build 2, 2026-12-04: until then a second recorder, {@code again}). What the
+         *  statement read is read after its last inlining ({@link #reads}). */
         @Override
         public boolean inlineAgain(List<TypedSpec> body) {
-            if (!asCte.isEmpty()) {
-                // the second inlining's: no third
-                return false;
-            }
             Set<String> twice = new LinkedHashSet<>();
             for (String name : asked) {
                 Frame f = frames.get(name);

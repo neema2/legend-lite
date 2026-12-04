@@ -265,7 +265,12 @@ public final class PeRatchets {
                     + " (9bb12d0f), measured by //parser-equivalence:update_ratchets on the merged tree: build 2's own"
                     + " test models (a JSON source URL template's, in BodyRouterParityTest and JsonSourceUrlTemplateTest),"
                     + " more models the two parsers read alike; a floor rising, the user's standing word of 2026-11-24"
-                    + " (\"parser bumps are always okay\"); UP)");
+                    + " (\"parser bumps are always okay\"); UP)",
+            "own_corpus.matched 3409 -> 3412 (2026-12-04, build 2's audit fixes, measured by"
+                    + " //parser-equivalence:update_ratchets on the commit: the audit's test models (OnePreparationTest's,"
+                    + " JsonM2MIntegrationTest's query-built JSON source, TestDoorTest's inlined function), more models"
+                    + " the two parsers read alike; a floor rising, the user's standing word of 2026-11-24 (\"parser"
+                    + " bumps are always okay\"); UP)");
 
     public static void main(String[] args) throws Exception {
         if (args.length != 1) {

@@ -46,10 +46,12 @@ final class JsonSourceFrame {
     }
 
     /** {@code ${var}} URL-template substitution from the let env (the
-     * engine binds url parameters from in-scope query lets). A name no let
-     * in scope binds, or one bound to no String literal, is refused by name
-     * (invariant 4; the one-seam program's build 2, 2026-12-04: until then it
-     * stayed in the URL as written, its row textual, silently). */
+     * engine binds url parameters from in-scope query lets); a var whose
+     * let is not a string LITERAL stays verbatim — its row is textual and
+     * downstream filters treat it as data (loud divergence, never crash).
+     * The template is {@link com.legend.compiler.spec.typed.TypedFrom#URL_PARAMETER}, the one pattern and scope the scan
+     * of what a statement reads uses too, so a let a URL reads is the resolver's (the one-seam program's build 2,
+     * 2026-12-04: until then the scan did not read a URL's names, and a let only a URL read was not bound here). */
     static Map<String, String> substituteUrlParams(Map<String, String> urls,
             Map<String, TypedSpec> letBindings) {
         Map<String, String> out = new LinkedHashMap<>();
@@ -63,17 +65,10 @@ final class JsonSourceFrame {
             StringBuffer sb = new StringBuffer();
             while (m.find()) {
                 TypedSpec b = letBindings.get(m.group(1));
-                if (b == null) {
-                    throw new com.legend.error.NotImplementedException("a JSON source's URL template reads ${"
-                            + m.group(1) + "}, and no let of that name is in scope where the query runs: an unbound"
-                            + " name is never sent as written");
-                }
-                if (!(b instanceof TypedCString cs)) {
-                    throw new com.legend.error.NotImplementedException("a JSON source's URL template reads ${"
-                            + m.group(1) + "}, bound to a value that is no String literal: its text is not known"
-                            + " where the query is planned");
-                }
-                m.appendReplacement(sb, java.util.regex.Matcher.quoteReplacement(cs.value()));
+                m.appendReplacement(sb,
+                        java.util.regex.Matcher.quoteReplacement(
+                                b instanceof TypedCString cs
+                                        ? cs.value() : m.group(0)));
             }
             m.appendTail(sb);
             out.put(e.getKey(), sb.toString());

@@ -5,50 +5,79 @@ package com.legend.resolver;
 
 import com.legend.compiler.element.type.ExprType;
 import com.legend.compiler.element.type.Type;
+import com.legend.compiler.spec.typed.TypedCBoolean;
+import com.legend.compiler.spec.typed.TypedCFloat;
 import com.legend.compiler.spec.typed.TypedCInteger;
 import com.legend.compiler.spec.typed.TypedCString;
 import com.legend.compiler.spec.typed.TypedSpec;
-import com.legend.error.NotImplementedException;
 import org.junit.jupiter.api.Test;
 
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * A JSON source URL's template parameter, {@code ${name}}, is the let of that name in scope where the query runs
- * (legend-engine binds a URL's parameters from the query's lets). The one-seam program's build 2 (2026-12-04): a name
- * no let binds, or one bound to no String literal, is refused by name; until then it stayed in the URL as written,
- * silently (the corpus's {@code testSourcingJsonResultToQueryWithParametersInUrl} sent {@code ${firmName}} as a firm's
- * name on the statement road, where the scan did not see the read).
+ * A JSON source URL's template where the query is planned, as the base writes it (the one-seam program's build 2,
+ * 2026-12-04, changes none of it): {@code ${name}} (the pattern {@code TypedFrom.URL_PARAMETER}, no spaces about the
+ * name) bound by a let to a String literal is the String's text; everything else stays in the URL as written -- a name
+ * no let binds, a let bound to anything else, and every template that is not {@code ${name}}. Each case is pinned here
+ * so that the URL template rule (a commit of its own, waiting for the user's word on its register row) shows exactly
+ * what it moves.
  */
 class JsonSourceUrlTemplateTest {
 
     private static final String URL = "data:application/json,[{\"name\":\"${firmName}\"}]";
 
-    @Test
-    void aBoundNameIsTheLetsText() {
-        Map<String, TypedSpec> lets = Map.of("firmName",
-                new TypedCString("Apple", ExprType.one(Type.Primitive.STRING)));
-        assertEquals(Map.of("k", "data:application/json,[{\"name\":\"Apple\"}]"),
-                JsonSourceFrame.substituteUrlParams(Map.of("k", URL), lets));
+    private static Map<String, TypedSpec> let(TypedSpec value) {
+        return Map.of("firmName", value);
+    }
+
+    private static final TypedSpec APPLE = new TypedCString("Apple", ExprType.one(Type.Primitive.STRING));
+
+    private static String substituted(String url, Map<String, TypedSpec> lets) {
+        return JsonSourceFrame.substituteUrlParams(Map.of("k", url), lets).get("k");
+    }
+
+    private static String payload(String name) {
+        return "data:application/json,[{\"name\":\"" + name + "\"}]";
     }
 
     @Test
-    void anUnboundNameIsRefusedByName() {
-        var e = assertThrows(NotImplementedException.class,
-                () -> JsonSourceFrame.substituteUrlParams(Map.of("k", URL), Map.of()));
-        assertTrue(e.getMessage().contains("${firmName}") && e.getMessage().contains("no let of that name"),
-                e.getMessage());
+    void aNameBoundToAStringIsTheLetsText() {
+        assertEquals(payload("Apple"), substituted(URL, let(APPLE)));
     }
 
+    /** A {@code $} that opens no {@code ${} is text; {@code $${n}} is a {@code $} then the value. */
     @Test
-    void aNameBoundToNoStringLiteralIsRefusedByName() {
-        Map<String, TypedSpec> lets = Map.of("firmName", new TypedCInteger(1L, ExprType.one(Type.Primitive.INTEGER)));
-        var e = assertThrows(NotImplementedException.class,
-                () -> JsonSourceFrame.substituteUrlParams(Map.of("k", URL), lets));
-        assertTrue(e.getMessage().contains("no String literal"), e.getMessage());
+    void aDollarThatOpensNoTemplateIsText() {
+        assertEquals(payload("$5 $Apple"), substituted(payload("$5 $${firmName}"), let(APPLE)));
+    }
+
+    /** A payload's own {@code ${word}} is a template too: the let's value where a let binds it. */
+    @Test
+    void aPayloadsOwnTemplateIsATemplate() {
+        assertEquals("data:application/json,[{\"note\":\"Apple\"}]",
+                substituted("data:application/json,[{\"note\":\"${firmName}\"}]", let(APPLE)));
+    }
+
+    /** As the base writes them: a name no let binds, a let bound to an Integer, a Boolean or a Float, stay as written. */
+    @Test
+    void anUnboundNameAndANameBoundToNoStringStayAsWritten() {
+        assertEquals(URL, substituted(URL, Map.of()));
+        for (TypedSpec value : java.util.List.of(new TypedCInteger(12345L, ExprType.one(Type.Primitive.INTEGER)),
+                new TypedCBoolean(true, ExprType.one(Type.Primitive.BOOLEAN)),
+                new TypedCFloat(1.5, null, ExprType.one(Type.Primitive.FLOAT)))) {
+            assertEquals(URL, substituted(URL, let(value)));
+        }
+    }
+
+    /** As the base writes them: every template that is not {@code ${name}} stays as written, spaces about a name
+     *  included. */
+    @Test
+    void everyOtherTemplateStaysAsWritten() {
+        for (String template : java.util.List.of("${ firmName }", "${firmName.size}", "${firmName!'d'}", "${firmName",
+                "#{firmName}", "<#if true>x</#if>", "<@m/>")) {
+            assertEquals(payload(template), substituted(payload(template), let(APPLE)));
+        }
     }
 }

@@ -510,8 +510,9 @@ public final class BodyDriver {
                 return com.legend.planner.PlanAllocations.activitySql(ec, f.chain(), letPrefix, specs, env.plan());
             }
 
-            /** No: the judges read a planned frame by reference where it is read (its CTE on the body's batch,
-             *  above), so one inlining suffices (the one-seam program's build 2, 2026-12-04). */
+            /** No: a side reads each frame through the frame's own CTE, planned once where the frame was planned
+             *  (on the body's batch, above), so a side pastes no frame's chain twice and there is nothing to read as a
+             *  CTE a second time (the one-seam program's build 2, 2026-12-04). */
             @Override
             public boolean inlineAgain(java.util.List<TypedSpec> body) {
                 return false;

@@ -392,6 +392,22 @@ class TestDoorTest {
                 + "FROM frame_r AS frame_r_t1", productPlan(twice, "x::RT", Set.of()).answerSql().statement());
     }
 
+    /** The one-seam program's build 2 and its audit (2026-12-04): the product's SQL for two queries the planner's one
+     *  preparation works on -- a query that calls a user function (inlined into the statement), and a query with a let
+     *  it never reads, named like a lambda's parameter (dissolved, never bound in the resolver, where it would rename
+     *  the parameter, nor seeded): both the plain query's text. */
+    @Test
+    void theProductsSqlIsPinned_anInlinedFunctionAndAnUnreadLet() {
+        String withFunction = DUCK + "###Pure\nfunction x::acme(f: x::Firm[1]): Boolean[1] { $f.name == 'Acme' }\n";
+        String plain = "SELECT t0.NAME AS name\nFROM FIRM AS t0\nWHERE t0.NAME = 'Acme'";
+        TypedQuery inlined = Compiler.query(Compiler.compileModel(withFunction),
+                "|x::Firm.all()->filter(f|x::acme($f))->project([f|$f.name], ['name'])");
+        assertEquals(plain, inlined.executionPlan("x::RT").answerSql().statement());
+        TypedQuery unread = Compiler.query(Compiler.compileModel(DUCK),
+                "{| let f = 'Bolt'; x::Firm.all()->filter(f|$f.name == 'Acme')->project([f|$f.name], ['name']);}");
+        assertEquals(plain, unread.executionPlan("x::RT").answerSql().statement());
+    }
+
     /** The M3 audit's B3, end to end: a program on a runtime that declares test data whose one statement sends
      *  nothing still seeds (the walk establishes a statement's contexts before any statement). */
     @Test

@@ -136,8 +136,8 @@ public final class ProductStatements {
         // make of legend-engine's calls (OfTheDatabase), and lite's and legend-pure's code holds none of those, so
         // they are the identity there, as in Pure (L4 of the one-edition program, 2026-12-03: until then the door's
         // edition named the flags it read, census C16c)
-        // (settled here for the program's recorder too, which reads the environment while the statement is inlined:
-        // the one preparation settles every road's flags, BodyPlanner.settled, the same set again here)
+        // (settled before the preparation, for the program's recorder too, which reads the environment while the
+        // statement is inlined; a side's are settled where the side is resolved, BodyPlanner.resolvedSide)
         PlanEnv env = BodyPlanner.settled(made, statements);
         List<TypedSpec> lets = statements.subList(0, statements.size() - 1);
         // P10 (2026-12-02): where code runs, for every program (Placement); a test body's statement is its own code
@@ -150,6 +150,8 @@ public final class ProductStatements {
         ProgramFrames.Recorder recorder = frames.recorder(lets, specs, env, rows);
         BodyPlanner.Inlined inlined = BodyPlanner.inlined(statements, mark, !frame && frames.ofATestBody(),
                 frameAnswered, recorder, frames.consumedLets(), specs, env);
+        // what the statement read of the program's frames, read where its inlining ended: nothing after it asks them
+        ProgramFrames.Reads reads = recorder.reads();
         List<TypedSpec> body = new ArrayList<>(inlined.body());
         // the stamp on the model's and the mappings' code its audience's own Java runs, read off the body's shape
         com.legend.resolver.StampedCode outside = stampedCode(body);
@@ -166,7 +168,7 @@ public final class ProductStatements {
         Map<String, String> renames = FramePlanner.renames(statements.get(statements.size() - 1),
                 frames.renames(), env.tableReplace(), lets, specs);
         PlanEnv widened = renames == null ? env : env.withTableReplace(renames);
-        return new Statement(BodyPlanner.prepare(body, widened), recorder.reads(), stores);
+        return new Statement(BodyPlanner.prepare(body, widened), reads, stores);
     }
 
     /** The model's and the mappings' code that a door's audience's own Java runs where {@code body} reaches it, for the

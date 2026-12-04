@@ -136,12 +136,14 @@ public final class ResultEnvelopeSplice {
         @com.legend.base.Nullable String relationalActivitySql(TypedNativeCall ec);
 
         /** Whether the statement these frames served, as just inlined ({@code body}), is inlined once more with
-         *  them: a program's frames read a frame its first inlining pasted more than once as its CTE the second time
-         *  (B10's per-statement rule, {@code planner.ProgramFrames}), and answer no after the second; frames that read
-         *  a planned frame by reference where it is read (the judges') answer no. Asked after each inlining by the
-         *  planner's one preparation of a statement, an assert's side or a helper's root (the one-seam program's build
-         *  2, 2026-12-04: until then the program's road alone asked it, through a second recorder). Every
-         *  implementation answers it; a decorator forwards it. */
+         *  them; asked once, after the statement's first inlining, by the planner's one preparation of a statement, an
+         *  assert's side or a helper's root (a statement is inlined twice at most). A program's frames
+         *  ({@code planner.ProgramFrames}) answer yes where the first inlining pasted a frame they can plan as a CTE more
+         *  than once: the second inlining reads it as its CTE (B10's per-statement rule). An assert side's frames (the
+         *  test planner's) answer no: a side reads each frame through the frame's own CTE, planned once where the frame
+         *  was planned, so a side pastes no frame's chain twice and there is nothing to read as a CTE the second time.
+         *  (The one-seam program's build 2, 2026-12-04: until then the program's road alone asked it, through a second
+         *  recorder.) Every implementation answers it; a decorator forwards it. */
         boolean inlineAgain(List<TypedSpec> body);
     }
 

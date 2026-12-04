@@ -251,11 +251,9 @@ public final class FreeVars {
                             walkTree(t, bound, out);
                         }
                         if (n instanceof TypedFrom f) {
-                            for (String name : f.urlParameters()) {
-                                if (!bound.contains(name)) {
-                                    out.add(name);
-                                }
-                            }
+                            // a URL template's name reads the query's own top-level let of that name, whatever
+                            // lambda it stands in (TypedFrom.urlParameters' one scope rule)
+                            out.addAll(f.urlParameters());
                         }
                     }
                     for (TypedSpec c : n.children()) {

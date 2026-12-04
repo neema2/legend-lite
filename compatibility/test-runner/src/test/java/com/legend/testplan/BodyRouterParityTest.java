@@ -2074,11 +2074,12 @@ class BodyRouterParityTest {
 
     /** The one-seam program's build 2 (2026-12-04): a JSON source URL's template parameter, {@code ${name}}, read where
      *  the frame runs and where an assert's side reads it: the let the query writes binds it (the free-variable scan
-     *  reads the template's name, so the one preparation keeps that let where it is read), and a name no let binds is
-     *  refused by name (until then written into the URL as it stood, silently). */
+     *  reads the template's name, so the one preparation keeps that let where it is read), and a name no let binds stays
+     *  in the URL as written, as on the base (pinned so that the URL template rule, a commit of its own, shows what it
+     *  moves): the frame's filter then meets the name "${m}", no row. */
     @ParameterizedTest
     @MethodSource("backends")
-    void aJsonSourcesUrlTemplateIsBoundOnASideAndAnUnboundNameRefused(TestBackend backend) throws Exception {
+    void aJsonSourcesUrlTemplateIsBoundOnASideAndAnUnboundNameSentAsWritten(TestBackend backend) throws Exception {
         ModelContext ctx = Compiler.compileModel(backend.withStorelessRuntime(JSON));
         java.util.function.Function<String, String> frame = name -> "let r = meta::pure::router::execute({|let n = 'b';"
                 + " m::P.all()->filter(p|$p.name == 'b')->project([p|$p.name], ['name']);}, m::MM,"
@@ -2089,27 +2090,62 @@ class BodyRouterParityTest {
         Run held = run(backend, ctx, RT, "{| " + frame.apply("n") + " assertEquals(1, $r.values->toOne().rows->size());}",
                 "select 1", List.of(), com.legend.testplan.PlanningOptions.JudgeMode.HOST);
         assertEquals("ok", held.outcome, "the URL reads the query's let: " + held.verdicts);
-        Run refused = run(backend, ctx, RT, "{| " + frame.apply("m") + " assertEquals(1, $r.values->toOne().rows->size());}",
+        Run asWritten = run(backend, ctx, RT, "{| " + frame.apply("m") + " assertEquals(1, $r.values->toOne().rows->size());}",
                 "select 1", List.of(), com.legend.testplan.PlanningOptions.JudgeMode.HOST);
-        assertTrue(String.valueOf(refused.refused).contains("${m}") || refused.outcome.contains("${m}"),
-                "a name no let binds is refused by name: " + refused.outcome + " / " + refused.refused);
+        assertTrue(asWritten.refused == null && asWritten.outcome.startsWith("AssertFailed"),
+                "a name no let binds stays as written, no row: " + asWritten.outcome + " / " + asWritten.refused);
     }
 
-    /** The one-seam program's build 2 (2026-12-04): a side the host judge folds (literals joined) is checked by the
-     *  planner's refusal of every call the core does not compute ({@code StepAfterInlining.checked}, register S427)
-     *  inside the one preparation, before the fold reads it, and the refusal finds nothing there -- the fold accepts no
-     *  such call. (Until build 3 of the one-edition program's commit Z, the same day, the refusal was the product's
-     *  step after inlining, and the fold read the side as the inliner left it beside the step's.) */
+    /** The one-seam program's build 2 and its audit (2026-12-04): a literal side (literals joined) is prepared by the
+     *  planner's one preparation as written and computed where the verdict batch computes the body's sides (its
+     *  {@code concat('a', 'b')}), the host judge comparing; the verdict holds or fails as written. (Named until the
+     *  audit for a check it did not exercise: the planner's refusal after inlining has nothing to refuse here.) */
     @ParameterizedTest
     @MethodSource("backends")
-    void aFoldedSideIsCheckedByTheRefusalAndRaisesNothing(TestBackend backend) throws Exception {
+    void aLiteralSideIsComputedInTheVerdictBatchAndJudgedAsWritten(TestBackend backend) throws Exception {
         ModelContext ctx = Compiler.compileModel(frameModel(backend));
         Run held = run(backend, ctx, "x::RT", "{| assertEquals('ab', 'a' + 'b');}", "select 1", List.of(),
                 com.legend.testplan.PlanningOptions.JudgeMode.HOST);
         assertEquals("ok", held.outcome, held.verdicts.toString());
+        assertTrue(held.statements.stream().anyMatch(s -> s.contains("concat('a', 'b')")),
+                "the side computed in the verdict batch: " + held.statements);
         Run failed = run(backend, ctx, "x::RT", "{| assertEquals('abc', 'a' + 'b');}", "select 1", List.of(),
                 com.legend.testplan.PlanningOptions.JudgeMode.HOST);
         assertTrue(failed.outcome.startsWith("AssertFailed"), failed.outcome);
+    }
+
+    /** The planner's refusal after inlining (register S427), at the one place a side reaches it: a side that calls a
+     *  function whose value the core does not compute BELOW another call (a plan text's length, which no fold accepts
+     *  and no root check meets) is refused by its sentence where the side is prepared, nothing sent. The one-seam
+     *  program's build 2 and its audit, 2026-12-04. */
+    @ParameterizedTest
+    @MethodSource("backends")
+    void aSidesNestedPlanTextIsRefusedByThePreparation(TestBackend backend) throws Exception {
+        inCompatibilityMode(() -> {
+            ModelContext ctx = Compiler.compileModel(frameModel(backend));
+            Run refused = run(backend, ctx, "x::RT", "{| assertEquals(5, meta::relational::functions::sqlstring"
+                    + "::toSQLString(|x::Firm.all()->project([f|$f.name], ['name']), x::M,"
+                    + " meta::relational::runtime::DatabaseType.H2, [])->length());}", "select 1", FIRM_ROWS,
+                    com.legend.testplan.PlanningOptions.JudgeMode.HOST);
+            String said = refused.refused + " " + refused.outcome;
+            assertTrue(said.contains(com.legend.builtin.NativeFn.NOT_A_USERS_TO_CALL), said);
+        });
+    }
+
+    /** A let read by name inside a quantified assert ({@code forAll} over a written list whose lambda is an assert:
+     *  unrolled, each element bound to the lambda's parameter and the caller's lets kept before it,
+     *  {@code AssertConditions.unrolledElement}): each element's side keeps reading the let, the verdict the let's. The
+     *  one-seam program's build 2 and its audit, 2026-12-04 (a side keeps only the lets it reads). */
+    @ParameterizedTest
+    @MethodSource("backends")
+    void aLetReadInAQuantifiedAssertIsKept(TestBackend backend) throws Exception {
+        ModelContext ctx = Compiler.compileModel(frameModel(backend));
+        Run held = run(backend, ctx, "x::RT", "{| let k = 'A'; ['Acme', 'Abc']->forAll(n | assertEquals(true,"
+                + " $n->startsWith($k)));}", "select 1", List.of(), com.legend.testplan.PlanningOptions.JudgeMode.HOST);
+        assertEquals("ok", held.outcome, held.verdicts + " / " + held.refused);
+        Run failed = run(backend, ctx, "x::RT", "{| let k = 'B'; ['Acme', 'Abc']->forAll(n | assertEquals(true,"
+                + " $n->startsWith($k)));}", "select 1", List.of(), com.legend.testplan.PlanningOptions.JudgeMode.HOST);
+        assertTrue(failed.outcome.startsWith("AssertFailed"), failed.outcome + " / " + failed.refused);
     }
 
     /** M10c item 8: an engine-text assert whose OUR text a side the plan runs -- a plan handle's SQL read through a
