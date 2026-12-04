@@ -476,15 +476,18 @@ public final class SqlTextAtTheDoor {
     }
 
     /**
-     * THE VERDICT OF A DOOR'S SQL-TEXT ASSERT, at its step: the two texts compared (equal holds), else the appeal made
-     * from the door's record and the demand's planned facts, decided now.
+     * THE VERDICT OF A DOOR'S SQL-TEXT ASSERT, at its step, over its typed sides -- the golden, our text, our rows and
+     * the page population where the chain is paged: the rows always decide (the user's ruling of 2026-12-04: "Even if
+     * the texts are equal, I don't mind always running the sql for row match no matter if equal or not"); the texts
+     * are the contract only where the referee declines, and the failure's words.
      */
     static com.legend.testexecutionplan.TypedSide judged(Judged d, HostJudgment.EdgeJudged j,
             List<com.legend.testexecutionplan.TypedSide> sides, Appeals run,
             java.util.function.IntFunction<com.legend.testexec.Rows> demanded) {
-        if (sides.size() != 2) {
+        int expected = d.population() ? 4 : 3;
+        if (sides.size() != expected) {
             throw new IllegalStateException(d.name() + ": the engine-text step handed " + sides.size()
-                    + " sides, two texts expected");
+                    + " sides, " + expected + " expected (the texts, our rows, the population)");
         }
         String read = SqlTextReferee.scalarString(sides.get(0));
         String ours = SqlTextReferee.scalarString(sides.get(1));
@@ -496,15 +499,13 @@ public final class SqlTextAtTheDoor {
             return SqlTextReferee.fail(d.name() + " (sql-text): our text side, a String to one, read no string at the"
                     + " verdict step");
         }
-        if (golden.equals(ours)) {
-            return com.legend.testexecutionplan.Verdicts.ok();
-        }
-        return run.decidedAtTheDoor(appeal(d, j, golden), golden, ours, j.demand(), demanded);
+        return run.decidedAtTheDoor(appeal(d, j, golden), golden, ours, golden.equals(ours), sides.get(2),
+                d.population() ? sides.get(3) : null);
     }
 
-    /** The appeal the arm made at planning, made here from the door's record, the planner's facts and, for a plan's
-     *  text, what the golden replays (its holes filled with the referee's bindings: one SQL node replays itself, a plan
-     *  of several or a template operation is the referee's plan replay). */
+    /** The appeal's facts, made from the door's record, the target the rows read and, for a plan's text, what the
+     *  golden replays (its holes filled with the referee's bindings: one SQL node replays itself, a plan of several or
+     *  a template operation is the referee's plan replay). The rows themselves are the assert's sides. */
     private static Appeal appeal(Judged d, HostJudgment.EdgeJudged j, String golden) {
         String replaySql = null;
         String goldenPlan = null;
@@ -516,52 +517,10 @@ public final class SqlTextAtTheDoor {
             replaySql = filled.contains("${") ? null : SqlTextVerdicts.planReplaySql(filled);
             goldenPlan = replaySql == null ? golden : null;
         }
-        return appeal(d, j, replaySql, goldenPlan);
-    }
-
-    private static Appeal appeal(Judged d, HostJudgment.EdgeJudged j, @Nullable String replaySql,
-            @Nullable String goldenPlan) {
-        if (j.reads().isEmpty() || j.on() == null) {
-            throw new IllegalStateException(d.name() + " (sql-text): an appeal whose rows were not planned with its"
-                    + " assert");
-        }
-        Appeal.Read rows = read(j.reads().get(0));
-        Appeal.Read population = d.population() ? read(j.reads().get(1)) : Appeal.Read.NONE;
-        return new Appeal(0, d.name(), Appeal.Kind.ROWS, null, new Appeal.Rows(rows, population, replaySql,
-                d.mappingFqn(), d.classFqn(), d.extentSubset(), d.ordered(), d.sortKeys(), goldenPlan,
+        return new Appeal(0, d.name(), Appeal.Kind.ROWS, null, new Appeal.Rows(Appeal.Read.NONE, Appeal.Read.NONE,
+                replaySql, d.mappingFqn(), d.classFqn(), d.extentSubset(), d.ordered(), d.sortKeys(), goldenPlan,
                 d.planBindings() == null ? Map.of() : d.planBindings(), List.of(), d.seed(),
-                java.util.Objects.requireNonNull(j.on()), enums(d, rows.shape())));
+                java.util.Objects.requireNonNull(j.on(), "the target the rows read"), d.enums()));
     }
 
-    private static Appeal.Read read(HostJudgment.DemandRead r) {
-        if (r.unlistedClass() != null) {
-            return new Appeal.Read(null, null, null, new Appeal.Unlisted(r.unlistedClass(), r.unlistedMessage()));
-        }
-        return new Appeal.Read(r.demand(), r.shape(), r.failure());
-    }
-
-    /** {@code JudgmentFacts.enumsOf} over the rows' planned shape, from the door's superset: the shape's columns whose
-     *  type is an enumeration, then the root class's enumeration properties; each one's decode. */
-    private static Appeal.Enums enums(Judged d, com.legend.testexecutionplan.@Nullable SideShape shape) {
-        Appeal.Enums f = d.enums();
-        Set<String> enums = new LinkedHashSet<>();
-        for (com.legend.testexecutionplan.SideShape.Column column : shape == null
-                ? List.<com.legend.testexecutionplan.SideShape.Column>of() : shape.columns()) {
-            if (f.enums().contains(column.type())) {
-                enums.add(column.type());
-            }
-        }
-        Map<String, String> properties = f.properties();
-        enums.addAll(properties.values());
-        Map<String, Map<String, String>> decodes = new LinkedHashMap<>();
-        if (d.mappingFqn() != null) {
-            for (String e : enums) {
-                Map<String, String> decode = f.decodes().get(e);
-                if (decode != null) {
-                    decodes.put(e, decode);
-                }
-            }
-        }
-        return new Appeal.Enums(List.copyOf(enums), decodes, properties);
-    }
 }

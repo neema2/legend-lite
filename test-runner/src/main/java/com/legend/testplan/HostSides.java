@@ -53,7 +53,18 @@ public final class HostSides {
 
     /** One side an arm asks for: the argument and the flags {@link JudgePlans#evalSide} took for it. */
     public record Ask(TypedSpec arg, boolean identity, Fold fold,
-            AssertVerdicts.@com.legend.base.Nullable SpliceHook hook, BodyDriver.@com.legend.base.Nullable ExecEnv at) {
+            AssertVerdicts.@com.legend.base.Nullable SpliceHook hook, BodyDriver.@com.legend.base.Nullable ExecEnv at,
+            List<TypedSpec> lets) {
+        public Ask {
+            lets = List.copyOf(lets);
+        }
+
+        /** SPIKE E: an ask planned after the step's lets alone (no lets of its own). */
+        public Ask(TypedSpec arg, boolean identity, Fold fold, AssertVerdicts.@com.legend.base.Nullable SpliceHook hook,
+                BodyDriver.@com.legend.base.Nullable ExecEnv at) {
+            this(arg, identity, fold, hook, at, List.of());
+        }
+
         /** An ask planned under the step's environment. */
         Ask(TypedSpec arg, boolean identity, Fold fold, AssertVerdicts.@com.legend.base.Nullable SpliceHook hook) {
             this(arg, identity, fold, hook, null);
@@ -152,7 +163,14 @@ public final class HostSides {
         for (Ask a : asks) {
             // an ask the arm read under an environment of its own (`at`: a text side of a runtime-dialect form, its
             // frame and table replaces rebound; 2026-11-06) is planned there, as the arm read it
-            JudgePlans.PlannedSide p = JudgePlans.plannedSide(a.arg(), letPrefix, specs, a.at() != null ? a.at() : env,
+            // SPIKE E: an ask with lets of its own (a door's rows side: the referee's bindings, a plan lambda's leading
+            // lets) is planned after the step's lets and its own
+            List<TypedSpec> lets = letPrefix;
+            if (!a.lets().isEmpty()) {
+                lets = new ArrayList<>(letPrefix);
+                lets.addAll(a.lets());
+            }
+            JudgePlans.PlannedSide p = JudgePlans.plannedSide(a.arg(), lets, specs, a.at() != null ? a.at() : env,
                     a.identity(), a.fold(), a.hook());
             planned.add(p);
             base.add(p.side());

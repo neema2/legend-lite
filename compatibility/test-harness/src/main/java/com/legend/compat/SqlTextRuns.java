@@ -205,6 +205,55 @@ final class SqlTextRuns {
         };
     }
 
+    /** SPIKE E (the user's ruling of 2026-12-04: the rows always decide): the rows leg over our rows and the page
+     *  population as the run handed them, typed sides of the assert read as any side is: the golden replayed by the
+     *  {@code referee}, its verdict the assert's, the text the contract only where the referee declines. */
+    static TypedSide rowsLegOver(Appeal a, String golden, String ours, boolean textEqual,
+            @com.legend.base.Nullable SqlReplayReferee referee,
+            com.legend.testexecutionplan.@com.legend.base.Nullable AssertListener listener, TypedSide rows,
+            @com.legend.base.Nullable TypedSide population) {
+        String name = a.name();
+        Appeal.Rows r = java.util.Objects.requireNonNull(a.rows(), "a door's appeal carries its rows' facts");
+        if (referee == null) {
+            throw new IllegalStateException(name + " (sql-text): an appeal decided with no replay referee");
+        }
+        SqlReplayReferee.ReplayFacts facts = new SqlReplayReferee.ReplayFacts(r.extentSubset(), r.ordered(),
+                r.sortKeys());
+        if (population != null) {
+            facts = facts.withPopulation(population);
+        }
+        List<SqlReplayReferee.TempTable> temps = r.temps().stream()
+                .map(t -> new SqlReplayReferee.TempTable(t.name(), t.kind(), t.values())).toList();
+        Appeal.InListSeed seed = r.seed();
+        SqlReplayReferee.RowVerdict rv = r.goldenPlan() != null
+                ? referee.verifyPlan(r.on(), r.goldenPlan(), r.planBindings(),
+                        rows, r.mappingFqn(), r.classFqn(), facts, r.enums())
+                : referee.verify(r.on(),
+                        r.replaySql() != null ? r.replaySql() : golden,
+                        rows, r.mappingFqn(), r.classFqn(), facts, r.enums(),
+                        temps.isEmpty() ? (seed == null ? List.of()
+                                : inListTemps(seed.kind(), seed.values(), golden)) : temps);
+        if (listener != null) {
+            listener.refereed(name, rv.outcome().name());
+        }
+        return switch (rv.outcome()) {
+            case MATCH -> ok();
+            case DIVERGED -> fail(name + " (sql-text ROW verdict —"
+                    + " golden rows vs ours diverged, whatever the text"
+                    + " said): " + rv.detail());
+            case FAULT -> fail(name + " (sql-text: referee FAULT — the"
+                    + " referee's own machinery failed, the text cannot"
+                    + " stand in): " + rv.detail());
+            case DECLINED -> {
+                declinedTo(listener, name, "oracle-declined");
+                yield textEqual ? ok()
+                        : fail(name + " (sql-text, oracle declined: "
+                                + rv.detail() + "): expected " + golden
+                                + ", got " + ours);
+            }
+        };
+    }
+
     /** Our rows underivable: the decline counted, the text the contract (§3.7), the failure in its words. */
     private static TypedSide underivable(com.legend.testexecutionplan.@com.legend.base.Nullable AssertListener listener, String name,
             String failedAs, @com.legend.base.Nullable String message, boolean textEqual, String golden, String ours) {
