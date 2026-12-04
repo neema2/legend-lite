@@ -1,0 +1,57 @@
+exec ${PAGER:-/usr/bin/less} "$0" || exit 1
+Executing tests from //core:cast_case_census_test
+-----------------------------------------------------------------------------
+
+Test run finished after 22969 ms
+[         3 containers found      ]
+[         0 containers skipped    ]
+[         3 containers started    ]
+[         0 containers aborted    ]
+[         3 containers successful ]
+[         0 containers failed     ]
+[         2 tests found           ]
+[         0 tests skipped         ]
+[         2 tests started         ]
+[         0 tests aborted         ]
+[         1 tests successful      ]
+[         1 tests failed          ]
+
+
+Failures (1):
+  JUnit Jupiter:CastCaseCensusTest:everyCastAndCaseIsCountedByItsReasonAndHeldToItsPins()
+    MethodSource [className = 'com.legend.leansql.CastCaseCensusTest', methodName = 'everyCastAndCaseIsCountedByItsReasonAndHeldToItsPins', methodParameterTypes = '']
+    => org.opentest4j.AssertionFailedError: the casts and cases left their census (core/src/test/resources/lean-sql/cast-case-census.tsv):
+  Key[database=BigQuery, reason=carrier]: casts GREW 390 -> 392 (a new cast or case names its reason and is re-pinned with a dated justification)
+  Key[database=BigQuery, reason=print]: casts shrank 196 -> 192 -- re-pin (bazel run //core:update_cast_case_census), dated in the commit
+  Key[database=ClickHouse, reason=carrier]: casts GREW 340 -> 341 (a new cast or case names its reason and is re-pinned with a dated justification)
+  Key[database=ClickHouse, reason=print]: casts shrank 194 -> 192 -- re-pin (bazel run //core:update_cast_case_census), dated in the commit
+  Key[database=Databricks, reason=carrier]: casts GREW 312 -> 313 (a new cast or case names its reason and is re-pinned with a dated justification)
+  Key[database=Databricks, reason=print]: casts shrank 146 -> 144 -- re-pin (bazel run //core:update_cast_case_census), dated in the commit
+  Key[database=DuckDB, reason=carrier]: casts GREW 312 -> 313 (a new cast or case names its reason and is re-pinned with a dated justification)
+  Key[database=DuckDB, reason=print]: casts shrank 146 -> 144 -- re-pin (bazel run //core:update_cast_case_census), dated in the commit
+  Key[database=H2, reason=carrier]: casts GREW 281 -> 283 (a new cast or case names its reason and is re-pinned with a dated justification)
+  Key[database=H2, reason=print]: casts shrank 148 -> 144 -- re-pin (bazel run //core:update_cast_case_census), dated in the commit
+  Key[database=MariaDB, reason=carrier]: casts GREW 359 -> 361 (a new cast or case names its reason and is re-pinned with a dated justification)
+  Key[database=MariaDB, reason=print]: casts shrank 148 -> 144 -- re-pin (bazel run //core:update_cast_case_census), dated in the commit
+  Key[database=MySQL, reason=carrier]: casts GREW 359 -> 361 (a new cast or case names its reason and is re-pinned with a dated justification)
+  Key[database=MySQL, reason=print]: casts shrank 148 -> 144 -- re-pin (bazel run //core:update_cast_case_census), dated in the commit
+  Key[database=Postgres, reason=carrier]: casts GREW 359 -> 361 (a new cast or case names its reason and is re-pinned with a dated justification)
+  Key[database=Postgres, reason=print]: casts shrank 148 -> 144 -- re-pin (bazel run //core:update_cast_case_census), dated in the commit
+  Key[database=SQLite, reason=carrier]: casts GREW 359 -> 361 (a new cast or case names its reason and is re-pinned with a dated justification)
+  Key[database=SQLite, reason=print]: casts shrank 148 -> 144 -- re-pin (bazel run //core:update_cast_case_census), dated in the commit
+  Key[database=Snowflake, reason=carrier]: casts GREW 340 -> 341 (a new cast or case names its reason and is re-pinned with a dated justification)
+  Key[database=Snowflake, reason=print]: casts shrank 194 -> 192 -- re-pin (bazel run //core:update_cast_case_census), dated in the commit
+  Key[database=Trino, reason=carrier]: casts GREW 312 -> 313 (a new cast or case names its reason and is re-pinned with a dated justification)
+  Key[database=Trino, reason=print]: casts shrank 146 -> 144 -- re-pin (bazel run //core:update_cast_case_census), dated in the commit ==> expected: <true> but was: <false>
+       org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+       org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+       org.junit.jupiter.api.AssertTrue.failNotTrue(AssertTrue.java:63)
+       org.junit.jupiter.api.AssertTrue.assertTrue(AssertTrue.java:36)
+       org.junit.jupiter.api.Assertions.assertTrue(Assertions.java:214)
+       com.legend.leansql.CastCaseCensusTest.everyCastAndCaseIsCountedByItsReasonAndHeldToItsPins(CastCaseCensusTest.java:29)
+       java.base/java.lang.reflect.Method.invoke(Method.java:565)
+       java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+       java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+
+[bazel] selected 2 tests (a parameterized/dynamic container counts once)
+[bazel] heap: live peak 44 MB (in use after a full collection, 1 asked for to measure it), peak 682 MB before a collection, of 3072 MB
