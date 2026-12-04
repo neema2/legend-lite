@@ -189,7 +189,11 @@ class CoreContractLedgerTest {
     // 1,382 (build 1 at 36f7cde, the working branch 4412a9e9) and 1,367 (build 3 with Z) -> 1,368 (2026-12-04, the
     // working branch merged into build 3: the measured number on the merged tree; build 1's last growth, Census#incKeyed,
     // over build 3's count, PENDING THE USER'S WORD as above)
-    static final int CONTRACT_MEMBERS = 1368;
+    // 1,368 -> 1,367 (2026-12-04, the one-seam program's build 2 merged with build 3, a shrink measured by the guard's
+    // round against d0dd56e's lists: the test runner reaches the planner's one preparation, BodyPlanner#side,
+    // #resolvedSide and Inlined#body, where it reached BodyPlanner#inlinedSide, #stagedSide, #sideBody(BiFunction) and
+    // StepAfterInlining#checked -- the refusal called once, inside the preparation)
+    static final int CONTRACT_MEMBERS = 1367;
 
     /** Count 5's public face: the core's test-only units the test runner and compatibility call directly. Measured
      *  2026-11-30, as above: 240 (of 442 test-only units in all: the count 5 research's 769, less the collector's and
@@ -252,7 +256,10 @@ class CoreContractLedgerTest {
     // +1 (241); the merged tree's measure, 249, both growths PENDING THE USER'S WORD as above
     // 248 (build 1 at 36f7cde) and 253 (build 3) -> 253 (2026-12-04, the working branch merged into build 3, measured on
     // the merged tree; the growth of each stays PENDING THE USER'S WORD as above)
-    static final int TEST_ONLY_DOORS = 253;
+    // 253 -> 252 (2026-12-04, the one-seam program's build 2 merged with build 3, a shrink measured against d0dd56e's
+    // lists: BodyPlanner#side and #resolvedSide in place of #inlinedSide, #stagedSide and #sideBody(BiFunction), each
+    // called by testplan.BodyDriver alone)
+    static final int TEST_ONLY_DOORS = 252;
 
     static final Set<String> MACHINERY_PACKAGES = Set.of("com.legend.testplan", "com.legend.testexec",
             "com.legend.testexecutionplan", "com.legend.test", "com.legend.testdoor", "com.legend.probe");
