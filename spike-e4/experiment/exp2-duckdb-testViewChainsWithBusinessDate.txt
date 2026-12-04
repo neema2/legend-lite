@@ -1,0 +1,11 @@
+[e4-exp] dropped unread let result
+[e4-exp] dropped unread let connection
+[e4-exp] bodyClass=EFFECT_PROGRAM systemRouted=false statements=222
+[e4-exp] bodyClass=EFFECT_PROGRAM systemRouted=false statements=320
+[e4-exp] bodyClass=ASSERT_PROGRAM systemRouted=false statements=2
+[e4-door]	meta::relational::tests::milestoning::businessdate::testViewChainsWithBusinessDate	meta::relational::functions::asserts::assertSameSQL
+[e4-exp] our rows Tabular 0
+[e4-exp] referee rows: golden 0, ours 0
+[spike-d3]	meta::relational::tests::milestoning::businessdate::testViewChainsWithBusinessDate	verify	MATCH	null
+[corpus2] pass=1 fail=0 skipped=0 of 1 in 1s
+[corpus2] referee-outcome verify8 MATCH=1

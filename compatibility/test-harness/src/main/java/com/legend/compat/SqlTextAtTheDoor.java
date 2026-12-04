@@ -45,7 +45,7 @@ public final class SqlTextAtTheDoor {
     /** SPIKE E4 EXPERIMENT (the orchestrator's, 2026-12-04, for the two system-routed tests; throwaway): true, a node
      *  carries no text of ours (the golden and our rows alone, as spike E's pricing run had it) and the door drops the
      *  lets nothing reads any more (those with no effect). */
-    static final boolean NO_TEXT_OF_OURS = true;
+    static final boolean NO_TEXT_OF_OURS = false;
 
     /**
      * THE EDGE'S RECORD OF ONE SQL-TEXT ASSERT, MADE AT THE DOOR: what {@link Appeal} and {@link EngineTextJudgment}
