@@ -25,7 +25,7 @@ and never its base; staged commits; both corpus lanes against the baseline, the 
 independent audit given this page and the diff; then merged onto the working branch by the working session. Guard
 rows that grow are marked pending the user's word. Nothing reaches the step branch before the landing (build 6).
 
-**Build 1. The SQL-text assert in its final form.** Independent of section 3's decision. STARTED 2026-12-04.
+**Build 1. The SQL-text assert in its final form.**
 - The door's one rewrite (after the print rule's) claims EVERY SQL-text assert shape: spike E's 1,656 a lane and the
   38 it left (10 in an unrolled map, 5 on a second runtime, 6 `toSQLString` over several statements or a helper, 8
   whose frame is a helper's call, 6 population, temp or statement-let routes, 2 String overloads, 1 other). An assert
@@ -42,10 +42,16 @@ rows that grow are marked pending the user's word. Nothing reaches the step bran
 - The work the arm's gates did BEYOND the arm moves to the door with them (spike E4's finding): the rewrite of a
   total dual golden to an `assertEquals`, reached today only through the gate `isRoot`; without it one accepted test
   loses its witness and seven failure messages move.
-- Spike E4 (2026-12-04) proved every shape claimable at the door, the arm answering zero on both lanes. TWO tests
-  move as the plan stood (system-routed bodies: `testViewChainsWithBusinessDate`,
-  `testToSqlStringReplaceTablesPostProcessor`): settled before build 1 starts, by its last experiment (the node with
-  no text of ours) or by the user's word.
+- Spike E4 (2026-12-04) proved every shape claimable at the door, the arm answering zero on both lanes. Two tests
+  moved while our text was a side (system-routed bodies: `testViewChainsWithBusinessDate`,
+  `testToSqlStringReplaceTablesPostProcessor`); its last experiment showed both pass, with no planner change, once
+  the node carries NO text of ours. So:
+- **THE NODE CARRIES NO TEXT OF OURS** (the golden and the rows; the user has ruled the texts are not written for
+  tests): a declined replay or rows that cannot be planned fail the assert in the harness's words; the door drops the
+  lets nothing reads any more, keeping any whose value has an effect. Our SQL and plan texts are still answered by
+  the step for whatever the door does not claim; their deletion is build 3's.
+- STARTED 2026-12-04 on the user's conditional go ("We can start build 1 but ... are we sure we don't want to
+  test/spike those first"), the condition met by spike E4.
 - A match of nothing against nothing reported as its own outcome; the tests that hold only such matches listed.
 - DONE WHEN: no verdict moves on either lane (the 30 failure messages a lane that E2 listed are the only moved
   words, each named); `EngineTestText` and `TextCollector` have ZERO calls and no class; the first guard's and the

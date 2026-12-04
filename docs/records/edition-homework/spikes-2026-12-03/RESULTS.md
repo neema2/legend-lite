@@ -1100,6 +1100,30 @@ or to build the producer's runtime (the second). HYPOTHESIS, asked of the spike 
 of ours as a side (the texts are not written for tests any more, by the user's ruling), neither body is
 system-routed and both are ordinary asserts.
 
+**The last experiment: with NO text of ours as a side, the two tests pass, with no planner change** (spike E4,
+commit `9bd970d`, the switch off again at the head `d84045c`; `spike-e4/E4.md`, "The experiment"; narrow runner, both
+lanes). The node carrying the golden and our rows only, and the door dropping the lets nothing reads any more (none
+with an effect):
+- `testViewChainsWithBusinessDate`: the door drops the let of our text and the let of the connection (the metamodel
+  read). The body is NOT system-routed (`BodyClass.systemRouted` false: an ordinary assert program); planned; the
+  referee matches, zero rows against zero; passes on both lanes.
+- `testToSqlStringReplaceTablesPostProcessor`: the door drops our text's let and the two table pairs (read statically
+  into the node's context). Not system-routed; planned; matches zero against zero; passes on both lanes.
+- Why: a body is system-routed when it reads the system store and NO statement reads a user store; the node's rows
+  are carried, not walked, so the rule never saw their read of the user's store, and the metamodel lets were read by
+  our text alone.
+- The other option, stated for the record and not taken: the planner accepting a system-routed body's side on the
+  user's target (exec already runs such a program, its home moving to the user's session with the system database
+  beside it: what spike D5 did by declaring the rows as the edge judgment's demand). It would plan E2's 14 refused
+  bodies again; predicted, not measured, that they stay failures.
+- Both tests' matches are zero rows against zero by three readings (the baseline's probe, this spike's replay, the
+  experiment's count).
+
+**So build 1 builds the node WITHOUT our text from the start** (the working session's call, 2026-12-04: the user has
+ruled that the texts are not written for tests; with our text as a side those two bodies stay system-routed and
+move). The user's condition for build 1 ("spike those first") is met: every shape is claimed at the door and nothing
+is left that cannot be done.
+
 ### A guard red on the working base since batch A, found 2026-12-04
 
 `//core:guardrails_edge` fails on one rule, `ArchitectureTest.thePlanHandlesScansLetTheRawSqlRefusalThrough`
