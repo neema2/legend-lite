@@ -30,6 +30,29 @@ BATCH 1 IS CLOSED.
 
 BATCH 2 IS CLOSED.
 
+**Batch 2 AS IT WAS PUT to the user, row for row (added 2026-12-04 at the pre-landing audit's finding that five guard
+marks cite wording no record held). The orchestrator's table in conversation, to which the user said "Hmm okay" (rows 3
+to 5, after their questions) and "Okay" (rows 1, 2, 6 to 10):**
+
+| | What goes up | Why, as put | As recommended |
+|---|---|---|---|
+| 1 | The core's contract with the test runner: 1,361 to 1,368 members, and test-only entry points 240 to 253 | The new SQL-text door reads the typed tree through the core's helpers | Accept |
+| 2 | The size ceiling of the SQL-text door: 766 to 864 lines, plus four new compatibility files registered | It replaced SQL-text code that fell from 3,009 to 1,719 lines | Accept |
+| 3 | One new listed hook type: the note the door leaves on its node for the harness | Same pattern as the print rule's note; nothing in between reads it | Accept |
+| 4 | Three exemptions for that node: its carried rows are not walked by scans, its optional parts, one error-shape row (and, said after, a sanity floor lowered from 100 to 10) | They are the program's own structure, not labels | Accept |
+| 5 | Four new plan-data fields the referee reads | They are data; before, the plan carried the SQL made from them | Accept |
+| 6 | "`PlanStyle`'s writer hook and its 12 guard rows" | "It lands as it is and is deleted in piece 3, per your ruling today" | Accept as temporary |
+| 7 | The comparison-code ledger: 12,112 against 12,070 | Build 1's planning code landed in counted files | Widen it |
+| 8 | Natives lite has that upstream lacks: ceiling 179 to 181 | Two natives added on 3 December with the list and date-time text ruling | Accept |
+| 9 | Walled upstream tests: ceiling 26 to 28 | Two upstream tests ask `is` of a primitive | Accept |
+| 10 | "Test lists for the doors' editions: 11 to 14 in one, two rows in another" | Tests added by build 4's audit | Accept |
+
+*What the user was NOT shown one by one, and the orchestrator read as covered:* which twelve rows row 6 counts (the
+`PlanStyle` record's own surface and constructor rows among them: `PlanStyleSurfaceTest`, `EditionReadsLedgerTest`); that
+row 10's "two rows in another" are `SystemEditionReadsLedgerTest`'s two for `planJson`, which are reads in main code and
+not tests; and `SqlTextVerdicts`' ceiling (294 to 312), told to the user afterwards in one sentence. The marks in the guard
+files say this, as the orchestrator's reading.
+
 ## RULED, piece 1's batch 3 (wording; the user, 2026-12-04: "Okay", to the six rows as put, each with its proposal)
 
 1. **The refusal of legend-engine's text functions (S427's sentence, B11).** Its end "..., and so does this door" becomes
