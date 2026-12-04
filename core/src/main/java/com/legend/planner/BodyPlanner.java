@@ -231,7 +231,7 @@ public final class BodyPlanner {
                 frameAnswered);
         // the frames asked, once, whether the statement is inlined again (M3g, B10): a statement is inlined twice at
         // most, so they are not asked again (their answer for the second inlining is no by their contract)
-        if (frames != null && frames.inlineAgain(body)) {
+        if (false && frames != null && frames.inlineAgain(body)) {
             inliner = UserCallInliner.ofTestBody(specs, com.legend.compiler.spec.ResultEnvelopeSplice.hook(frames),
                     testBody);
             body = frameAnswered(inliner.inlineBody(new ArrayList<>(statements), mark, true), frames, frameAnswered);

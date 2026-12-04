@@ -334,7 +334,7 @@ public final class ProgramFrames {
                 // the activity comment of one no statement bound raises at its run, never reads a guess
                 ownStamp = f.lazyStamp();
             }
-            if (!asCte.contains(name)) {
+            if (!f.readsAsCte()) {
                 return new ResultEnvelopeSplice.View(f.chain(), f.relationRooted(), f.source());
             }
             // read by REFERENCE: its planned CTE, defined ahead of the statement (a class frame's is its extent
