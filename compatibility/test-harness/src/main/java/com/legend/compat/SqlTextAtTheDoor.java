@@ -57,7 +57,7 @@ public final class SqlTextAtTheDoor {
      *  and holds one list, the fused verdict's fallbacks, so a count by an open set of reasons would be a member of its
      *  own there; the test plan's {@code VerdictCensus.sqlRoute} counts by key, but it also sets the flag its run reads
      *  ({@code CHANNEL_SEEN}, for {@code sqlRaised}) and words its row as an assert judged by a route with no byte
-     *  channel. PENDING THE USER'S WORD: the core contract's one member this costs, {@code Census#incKeyed}. */
+     *  channel. The core contract's one member this costs, {@code Census#incKeyed}: RULED by the user 2026-12-04, "Okay" (piece 1's batch 2, B2). */
     public static final String UNCLAIMED_CENSUS = "sql-text-unclaimed";
 
     /** What the door's recognition answers for a statement, or for one route of it: the node it claims, or why it

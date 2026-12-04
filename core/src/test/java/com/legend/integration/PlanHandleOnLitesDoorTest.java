@@ -23,7 +23,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
  * (register S427). Written with build 3 of the one-edition program (2026-12-04, the orchestrator's commit X on the
  * user's ruling "Okay we can delete the second PlanGen"): the planner's refusal is the same on every door and skips
  * exactly the plan an execute runs (FramePlanner.chain), so on X alone a plan executed was its query executed. Since
- * commit Y (the same day, PENDING THE USER'S WORD) lite's edition refuses {@code executionPlan} where it is typed
+ * commit Y (the same day, RULED by the user 2026-12-04, "F fine" (piece 1's batch 1, A6: commit Y stays)) lite's edition refuses {@code executionPlan} where it is typed
  * ({@code compiler.spec.edition.PlanHandles}), so on lite's door that shape is refused too, at TYPE.
  */
 @org.junit.jupiter.api.extension.ExtendWith(LaneFloor.class)
@@ -82,8 +82,8 @@ class PlanHandleOnLitesDoorTest {
         assertEquals(NativeFn.NOT_A_USERS_TO_CALL, e.getMessage());
     }
 
-    /** The values of an executed plan: refused by name where lite's edition types executionPlan (commit Y, pending the
-     *  user's word; with commit X alone the plan executed was its query executed, its rows answered). */
+    /** The values of an executed plan: refused by name where lite's edition types executionPlan (commit Y, RULED by the
+     *  user 2026-12-04, "F fine" (piece 1's batch 1, A6: commit Y stays); with commit X alone the plan executed was its query executed, its rows answered). */
     @Test
     void theValuesOfAnExecutedPlanAreRefusedByName() {
         refusedByName("meta::pure::executionPlan::execute(" + PLAN + ", [], []).values");

@@ -87,9 +87,13 @@
 > (spec by VERIFICATION, never by LOADING), platform-owned so parsed
 > twins suppress. The line to draw: does the checkout feed the thing
 > UNDER TEST (fixture — fine) or the thing DOING THE JUDGING/RUNNING
-> (violation)? Mechanical guard: `Runner.registerLibrarySource` refuses
-> `meta::pure::functions::` elements
-> (`LibraryPlatformNamespaceGuardTest`).
+> (violation)? Mechanical guard: the corpus harness's loading refuses
+> `meta::pure::functions::` elements (`MinimalCorpus.refusePlatformNamespace`,
+> held by `LibraryPlatformNamespaceGuardTest`); it guards the corpus
+> harness's library sources, not a product road (the method was
+> `Runner.registerLibrarySource` until it moved; corrected 2026-12-04, the
+> user's "Okay" to piece 1's batch 3, row 5, and to D6 of
+> `docs/records/edition-homework/builds-2026-12-04/FOR-THE-USER.md`).
 >
 > **Upstream-fidelity tenet (the user, 2026-10-29; amended 2026-11-19 to the
 > goal the user ruled ~13:25 for the compatibility program, "Okay agree with
@@ -211,13 +215,20 @@
 > | The door's input | admit: program -> program, or a refusal | the door, before the planner |
 > | The door's presenter | present: typed answer -> text | the door, after the run |
 > | The harness | the harness's door table | the harness's run entry, once |
-> | The planner after inlining (added 2026-12-03, below) | the step: statement -> statement (`planner.AfterInlining`) | the planner's one point after inlining (`planner.StepAfterInlining`) |
+>
+> (A fifth row, the planner's step after inlining (`planner.AfterInlining`, called at `planner.StepAfterInlining`), was
+> added on 2026-12-03 and DELETED by build 3 of the one-edition program, its commit Z (2026-12-04): its last use, a
+> table's DDL text for three tests, is written at the compatibility door's input since, and nothing after the door calls
+> out. The table is back to four places: the user, 2026-12-04, "Okay", to piece 1's batch 3, row 5, and to C5 of
+> `docs/records/edition-homework/builds-2026-12-04/FOR-THE-USER.md`. `planner.StepAfterInlining` keeps its name as the
+> planner's refusal of a function whose value the core does not compute, no seam.)
 >
 > Connection data (which database, its settings) is data the dialect reads, not a hook. A seam is added only on the
 > user's word, as a row of this table.
 > - **A hook** is any interface, abstract class, function-typed field or parameter, or enum constant with behaviour,
 >   whose implementation differs by who is asking. A product "does nothing" object (`NoEdgeRun.NONE`,
->   `NoUpstreamPlans.NONE`, `StepAfterInlining.REFUSING`) is a hook implementation, not an absence of one.
+>   `NoUpstreamPlans.NONE`; `StepAfterInlining.REFUSING` until build 3's commit Z deleted it, 2026-12-04) is a hook
+>   implementation, not an absence of one.
 > - **A flag** is a boolean or enum value that code branches on (a field, a parameter, a method answering "what am I",
 >   a comparison with a named door, style or product object). Flags are allowed nowhere but inside the edition rows'
 >   one reader.
@@ -242,6 +253,9 @@
 >    plan texts the same day (the plan of record's item 35, "one neutral core step") and proven needed: the spike that
 >    answered them before inlining broke three ways, and its audit found a wrong default it hid
 >    (`docs/records/edition-homework/one-edition-MAP-2026-12-03.md`, section 5). It was missing from the table.
+>    SUPERSEDED (2026-12-04): build 3 of the one-edition program deleted the step (commit Z, the orchestrator's ruling on
+>    the user's "Okay we can delete the second PlanGen"), and the table is back to four places (the user, 2026-12-04,
+>    "Okay", piece 1's batch 3, row 5).
 > 2. **The finish line is ZERO CALLS FROM OUTSIDE A HOOK'S PLACE, not "4 and 4".** The rule stands as written: a
 >    difference by who is asking lives only at a named place, and nothing in between calls out. What changes is the
 >    number that proves it. One hook called once cannot be reached by the design the spikes proved, and the guard's own
@@ -250,7 +264,8 @@
 >    answer whole; and the type-checker asks the edition rows ten different questions, every one of them inside the
 >    type-checker. Chasing "4 and 4" is how a step came to move a decision and call it progress (batch A: hooks 31 to
 >    33, the plan-text decision 15 calls to 14, measured by the guard on both commits). So:
->    - every hook type belongs to exactly ONE of the five places, named as one class;
+>    - every hook type belongs to exactly ONE of the places (five as ruled that day; four since build 3's commit Z,
+>      2026-12-04), named as one class;
 >    - the number that must reach zero is the calls into a hook from outside its place, and the flags with them;
 >    - the hook types of each place are listed, and the list grows only on the user's word.
 >
@@ -535,7 +550,12 @@ tests. `test-runner/` is the test runner, built on the core: the test planner (`
 (`testexecutionplan`), the test's run (`testexec`), the Pure test runner (`test`), the test body's door
 (`testdoor.TestExecution`, `testdoor.ExecuteOptions`) and their tests. `compatibility/` is the test machinery under the compatibility
 rules: `compatibility/test-runner` (running a legend-engine project's own tests, its service test runner) and
-`compatibility/test-harness` (the SQL-text replay referee, the appeals, the corpus's harness hooks). A file is placed
+`compatibility/test-harness` (the SQL-text replay referee, the appeals, the corpus's harness hooks; an assert on
+legend-engine's SQL or plan text is recognised at the corpus's door, and its rows are sides of its assert, read at the
+assert; the harness judges them in one call -- the user, 2026-12-04, "Okay", to piece 1's batch 3, row 5, and to C1 of
+`docs/records/edition-homework/builds-2026-12-04/FOR-THE-USER.md`; the ruling of 2026-09-21, "a byte-equal text is the
+verdict, no replay", is SUPERSEDED by the user's words of 2026-12-04, "Even if the texts are equal, I don't mind always
+running the sql for row match no matter if equal or not", C4). A file is placed
 by what it is: product code in `core/`, the machinery that runs a Pure test body in `test-runner/`, what exists to run
 legend-engine's tests or judge against its text in `compatibility/`. Each module's main code has packages of its own:
 the test runner's are `testplan`, `testexecutionplan`, `testexec`, `test`, `probe` and `testdoor`; compatibility's is

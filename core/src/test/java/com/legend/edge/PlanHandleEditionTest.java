@@ -15,7 +15,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * LEGEND-ENGINE'S PLAN HANDLE IS ADMITTED BY THE CODE'S EDITION (build 3 of the one-edition program, 2026-12-04, the
- * orchestrator's commit Y on register S427; PENDING THE USER'S WORD): lite's edition refuses {@code executionPlan} by
+ * orchestrator's commit Y on register S427; RULED by the user 2026-12-04, "F fine" (piece 1's batch 1, A6: commit Y stays)): lite's edition refuses {@code executionPlan} by
  * name where the code is typed -- a function's body too, whether or not a query calls it -- with S427's sentence;
  * legend-pure's and legend-engine's admit it ({@code compiler.spec.edition.PlanHandles}). The precedent is
  * {@link PureOnlyTextsEditionTest}.

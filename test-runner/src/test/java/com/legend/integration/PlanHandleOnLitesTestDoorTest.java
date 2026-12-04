@@ -22,7 +22,7 @@ import org.junit.jupiter.api.Test;
  * ({@code core}'s {@code PlanHandleOnLitesDoorTest}). Written with the audit of build 3 of the one-edition program
  * (2026-12-04, its fix F1): the test door's own check of a body ({@code UpstreamPlans#check}), which refused any body
  * binding a plan handle on lite's door -- the plan an execute runs included -- and none on the compatibility doors, is
- * deleted. Lite's edition refuses {@code executionPlan} where it is typed (commit Y, PENDING THE USER'S WORD), so on
+ * deleted. Lite's edition refuses {@code executionPlan} where it is typed (commit Y, RULED by the user 2026-12-04, "F fine" (piece 1's batch 1, A6: commit Y stays)), so on
  * this door every shape is refused at TYPE by one sentence (register S427). WITHOUT Y (measured on the build's tree
  * before Y, with F1, 2026-12-04): all four are refused on this door by the test planner's body-class rule, before the
  * planner's sentence is reached -- a NotImplementedException whose message begins "the program road does not plan this

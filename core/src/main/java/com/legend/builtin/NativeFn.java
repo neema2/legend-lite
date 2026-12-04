@@ -39,17 +39,19 @@ public final class NativeFn {
      *  refusal after inlining ({@code planner.StepAfterInlining.refusalOf}) and the statement's preparation
      *  ({@code BodyPlanner.prepare}), the test planner's seed-SQL and DDL-text arms where a call is left
      *  ({@code testplan.SeedSqlForms}, {@code Seeds.ddlTexts}, the product's {@code NoUpstreamPlans}), and -- with build
-     *  3's commit Y, PENDING THE USER'S WORD -- lite's edition where it types {@code executionPlan}
+     *  3's commit Y, RULED by the user 2026-12-04, "F fine" (piece 1's batch 1, A6: commit Y stays) -- lite's edition where it types {@code executionPlan}
      *  ({@code compiler.spec.edition.PlanHandles}, a ModelException at TYPE). A plan met after typing has a sentence of
      *  its own ({@link #PLAN_NOT_A_VALUE}), and so has a plan executed WITH parameter values, lite's gap
      *  ({@code StepAfterInlining.PLAN_VALUES_NOT_BOUND}). (Build 3 of the one-edition program, 2026-12-04; this javadoc
      *  named the step and the resolver alone until the second audit of its fixes, the same day; the plan handle was
-     *  refused by it after typing until the audit of the follow-ups, its F-3, the same day.) */
+     *  refused by it after typing until the audit of the follow-ups, its F-3, the same day. Its end "and lite refuses
+     *  this call", decided for the user 2026-12-04 (piece 1's batch 3, row 1: speaks of the call in front of it, true at
+     *  TYPE and at every planning site): until then "and so does this door", untrue at TYPE.) */
     public static final String NOT_A_USERS_TO_CALL = "legend-engine's plan-text functions (toSQLString,"
             + " toSQLStringPretty, toNonExecutableSQLString, planToString, planToStringWithoutFormatting,"
             + " executionPlan and the DDL text generators) are not a user's to call: legend-engine refuses a"
-            + " query or a model that calls one when it compiles it (\"Function does not exist\"), and so does"
-            + " this door";
+            + " query or a model that calls one when it compiles it (\"Function does not exist\"), and lite refuses"
+            + " this call";
 
     /** What lite says of a PLAN it meets after typing -- built by {@code executionPlan} or
      *  {@code planTestDataGeneration}, then read, compared or navigated -- where the plan types (legend-engine's and
@@ -57,10 +59,14 @@ public final class NativeFn {
      *  follow-ups, its F-3, 2026-12-04: S427's sentence, which says legend-engine refuses the call when it compiles it,
      *  was untrue there -- legend-engine's own tests build and run plans). Thrown by the planner's refusal after inlining
      *  and its frame chain ({@code planner.StepAfterInlining.refusalOf}), the statement's preparation
-     *  ({@code BodyPlanner.prepare}) and the resolver (a plan the plan-execute normalization did not consume). */
-    public static final String PLAN_NOT_A_VALUE = "an execution plan is not a value lite computes: the one use of a plan"
-            + " lite plans is meta::pure::executionPlan::execute of a plan meta::pure::executionPlan::executionPlan"
-            + " builds, with no parameter values, run as that plan's query";
+     *  ({@code BodyPlanner.prepare}) and the resolver (a plan the plan-execute normalization did not consume). Worded
+     *  by the user, 2026-12-04 ("Okay", to piece 1's batch 3, row 2, the sentence put to them): until then "the one use
+     *  of a plan lite plans is ...", which was not true of lite's edition with commit Y in (lite's code has no
+     *  executionPlan; a plan from planTestDataGeneration still reaches this sentence there). */
+    public static final String PLAN_NOT_A_VALUE = "an execution plan is not a value lite computes: lite never reads,"
+            + " compares or navigates one; in legend-engine's and legend-pure's code it runs"
+            + " meta::pure::executionPlan::execute of a plan meta::pure::executionPlan::executionPlan builds, with no"
+            + " parameter values, as that plan's query";
 
     /** One member of a family: the FQN it implements and every catalog overload of it. */
     public interface Member {

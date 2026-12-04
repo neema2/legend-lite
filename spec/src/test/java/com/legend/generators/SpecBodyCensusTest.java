@@ -267,7 +267,7 @@ public class SpecBodyCensusTest {
         // MultiExecutionContext (ExecutionOptionContext's superclass); its
         // allContexts body is the engine's plan-time context flattening — walled
         // with its reason (the platform reads the option context's flags directly)
-        // 26 -> 28 (2026-12-04, the landing's preparation; PENDING THE USER'S WORD as any wall's growth): legend-pure's
+        // 26 -> 28 (2026-12-04, the landing's preparation; RULED by the user 2026-12-04, "Okay", piece 1's batch 2, B10): legend-pure's
         // own testIsPrimitive and testIsEnum (is.pure) ask is of a primitive, which the type-checker refuses at every
         // door since c0dc609 (register S463, the user's ruling of 2026-12-03): walled with that reason in WalledBodies,
         // where until now they were this census's two UNWALLED boot failures

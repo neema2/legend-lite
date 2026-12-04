@@ -625,6 +625,15 @@ legend-engine writes no check for these, so the database answers. Lite raises Pu
   fits, and compare with `==` where you meant `equal`.
 - **When:** lite's answer to each is measured, and made Pure's where it is not, with its family in the program's step L4.
 
+### 38. A table's lines from the test-data routes come in lite's row order (the one-edition program's batch A, 2026-12-03; ruled by the user, register S468)
+- **You call** legend-engine's test-data routes, `generateTestData_WithSeed` or `generateTestData_WithDefaultSeed`
+  (`pure/v1/execution`'s `TestDataGenerationAPI`), for a query: each table's name, its header and its rows, as text.
+- **legend-engine** lays out each table's rows in the route's column order. Whether it orders a table's lines is not
+  read: its Java is not in the pinned sources, and none of the records says it sorts them.
+- **lite answers the same tables, headers and cells.** Within a table the lines come in the product's row order (by
+  the cells in lite's column order); each line's cells in the route's column order.
+- **What to do:** read a table's lines as a set, or sort them, where a client depends on their order.
+
 ## Gaps lite has today (not differences by design)
 
 - **H2 functions lite does not write yet** are refused by name, never answered wrongly: `greatest`, `least`, `mode`,
@@ -635,6 +644,9 @@ legend-engine writes no check for these, so the database answers. Lite raises Pu
   - H2 also answers `sqrt(-1.0)` with NaN and wraps a 63-bit shift. Pure has no NaN, so no query can reproduce that,
     and lite does not write shifts on H2 at all.
   - **Measured:** B1-R's lane; H8 (j.4).
+  - A `toString()` of an `Any`-typed value that holds a list, in the middle of a chain, is refused by name on H2
+    (register S469): Pure's bracketed list needs a list joined to text, which lite's H2 dialect does not write yet
+    (H2 itself can). Every other database answers it.
 - **`weekOfYear` and `dateDiff(..., DurationUnit.WEEKS)` on H2 follow the Java locale.** lite writes H2's
   `extract(WEEK ...)` and `DATEDIFF(WEEK, ...)`, and H2 starts their week on the locale's first day: Sunday
   2014-11-30 is week 49 under `en_US` and week 48 under `en_GB`.
@@ -647,6 +659,9 @@ legend-engine writes no check for these, so the database answers. Lite raises Pu
   the same error envelope with lite's own sentence, but its compile route still accepts a MODEL whose function calls
   one; the function is refused when a query calls it.
   - Register S427. Measured: `docs/records/edition-homework/r3/measured-plan-text-reachability.md`.
+  - A legend-engine test that reads legend-engine's plan or SQL text, or prints it in an assert's message, is not
+    offered: refused by name when the test is planned, nothing sent (register S467; eight of legend-engine's own
+    relational tests).
 - **Not supported yet:**
   - legend-engine's mapping test suites and service tests;
   - cross-store queries;

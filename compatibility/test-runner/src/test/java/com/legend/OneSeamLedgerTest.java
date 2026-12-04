@@ -170,7 +170,7 @@ class OneSeamLedgerTest {
             // shrink)
             Map.entry("com.legend.compiler.spec.OrderedAsserts$AtAssert", 3),
             Map.entry("com.legend.compiler.spec.edition.EditionRows", 26),
-            // NEW, PENDING THE USER'S WORD (2026-12-04, the one-seam program's build 1): the record a compatibility door
+            // NEW, RULED by the user 2026-12-04, "Hmm okay" (piece 1's batch 2, B1, B6, B7, said after "Sounds like we didn't build the referee correctly?"; the referee is one item of the list of record) (2026-12-04, the one-seam program's build 1): the record a compatibility door
             // writes on an assert it hands its edge (compiler.spec.typed.TypedJudgedAtEdge's Judgment, implemented by the
             // corpus's door, compat.SqlTextAtTheDoor$Judged) -- a hook type of the door's input, to be listed as such on
             // the user's word; carried by the planners and never called (0 call sites: the test planner checks it is the
@@ -179,7 +179,7 @@ class OneSeamLedgerTest {
             Map.entry("com.legend.compiler.spec.typed.TypedPrinted$Print", 5),
             // (com.legend.database.PlanStyle, 17: gone with build 4 of the one-edition program, 2026-12-04 -- the style is a record of connection data no door
             // implements; a down move)
-            // + build 4 of the one-edition program, 2026-12-04: the style's one hook, its writers (PlanStyle#dialect -> of); GROWN, pending the user's word -- the
+            // + build 4 of the one-edition program, 2026-12-04: the style's one hook, its writers (PlanStyle#dialect -> of); GROWN, RULED by the user 2026-12-04, "Okay" (piece 1's batch 2, B3), AS TEMPORARY: build 8 deletes PlanStyle.Writers by the user's ruling of the same day, "Only makes sense to do both I think" -- the
             // hook the build names, the SQL dialect layer's one entry. THE HONEST NUMBER IS 7, not 1 (the audit of build
             // 4, fix 3): the one call is PlanStyle#dialect, an instance wrapper this measure does not follow, and seven
             // places outside the edge call it -- planner.PlanAllocations (an activity's SQL), planner.PlanEnv (a Float

@@ -210,12 +210,12 @@ class HookRulingTest {
             Map.entry("com.legend.TypedQuery#projectPlan(java.lang.String, com.legend.database.PlanStyle)",
                     "2026-11-18: a hook entry -- the product's own pipeline handed a PlanStyle, no legend-engine logic in its body (the orchestrator's ruling (6))"),
             // + build 4 of the one-edition program, 2026-12-04 (its audit's fix 6: filed under EdgeOnlyMembersTest's
-            // RULED_J21, the parser ruling's list, until then): GROWN, pending the user's word -- the style's one hook's
+            // RULED_J21, the parser ruling's list, until then): GROWN, RULED by the user 2026-12-04, "Okay" (piece 1's batch 2, B3), AS TEMPORARY: build 8 deletes PlanStyle.Writers by the user's ruling of the same day, "Only makes sense to do both I think" -- the style's one hook's
             // entry, PlanStyle.Writers handed to the edge's connection data, called by the tests' harness alone
             // (HarnessText's constant; SystemArchitectureTest.connectionDataMadeOutsideItsMakers)
             Map.entry("com.legend.database.PlanStyle#withWriters(com.legend.database.PlanStyle$Writers)",
                     "2026-12-04: the style's hook entry -- the harness's writers handed to the edge's connection data;"
-                            + " pending the user's word on PlanStyle.Writers"));
+                            + " ruled by the user 2026-12-04, Okay, as temporary: build 8 deletes PlanStyle.Writers"));
             // (PlanStyle$TraceCell's constructor, a hook's own result type: gone 2026-12-03 with the trace cell, C05 of
             // the one-edition program -- legend-engine's words are its edition's, the type-checker's)
             // (the ResultEnvelopes facet's argument types, lowering.EnvelopeParts and RelationParts, HOOK_ENTRIES by the

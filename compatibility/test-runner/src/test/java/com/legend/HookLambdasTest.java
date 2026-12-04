@@ -46,7 +46,7 @@ class HookLambdasTest {
             // plan-text call by name (the one-seam audit, 2026-12-03, the user's "we can do A"): gone 2026-12-04 with
             // the step, build 3 of the one-edition program's commit Z -- StepAfterInlining is the refusal alone, a
             // static check the planner calls; a shrink)
-            // GROWN, pending the user's word (build 4 of the one-edition program, 2026-12-04): the product's writers, PlanStyle.PRODUCTS = Databases::dialect, a
+            // GROWN, RULED by the user 2026-12-04, "Okay" (piece 1's batch 2, B3), AS TEMPORARY: build 8 deletes PlanStyle.Writers by the user's ruling of the same day, "Only makes sense to do both I think" (build 4 of the one-edition program, 2026-12-04): the product's writers, PlanStyle.PRODUCTS = Databases::dialect, a
             // method reference implementing the style's one hook. The style was itself the hook until then (an
             // interface each door implemented, no lambda can implement three methods); a record since, its writers the
             // one part a door hands that is no data -- the hook the build names, the SQL dialect layer's one entry
