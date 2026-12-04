@@ -333,6 +333,11 @@ public final class PlanMaker {
         return false;
     }
 
+    /** {@link #sqls(PlannedStep)}, for the program's state. */
+    static List<ExecutionPlan.Sql> sqlsOf(PlannedStep step) {
+        return sqls(step);
+    }
+
     /** The statements a planned step sends: an extension's, those it declared. */
     private static List<ExecutionPlan.Sql> sqls(PlannedStep step) {
         return switch (step) {
@@ -486,12 +491,6 @@ public final class PlanMaker {
             state.registerOnTheCatalog(null);
         } else if (target.database() instanceof ExecutionPlan.Database.System) {
             state.registerOnTheCatalog(SystemCatalog.seeds(query.context(), target));
-        } else {
-            ExecutionPlan.Target ahead = systemTargetOf(kinds.plannedAhead().stream()
-                    .<PlannedStep>map(PlannedStep.Product::new).toList());
-            if (ahead != null) {
-                state.registerOnTheCatalog(SystemCatalog.seeds(query.context(), ahead));
-            }
         }
         for (int i = 0; i < body.size(); i++) {
             TypedSpec stmt = body.get(i);

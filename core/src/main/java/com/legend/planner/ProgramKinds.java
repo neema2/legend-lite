@@ -65,13 +65,8 @@ public interface ProgramKinds {
         return false;
     }
 
-    /** The statements of the steps planned before the program, which the library places among its statements (a
-     *  test's asserts, each planned by its judge first): the planner reads them ahead of the loop for what the program
-     *  must hold before its first step -- the graph's system store's seed where one of them reads it (2026-11-05,
-     *  planning sends nothing). None where the library plans nothing ahead (the query door's). */
-    default java.util.List<com.legend.executionplan.ExecutionPlan.Node> plannedAhead() {
-        return java.util.List.of();
-    }
+    // (plannedAhead, the steps planned before the program: deleted by piece 2's spike -- the first step that reads
+    // the catalog decides the registration, ProgramState.place)
 
     // (afterInlining, the step a program's statements were handed to after inlining, census C07b of the one-edition
     // program, 2026-12-03: deleted with the step, build 3 of the one-edition program's commit Z, 2026-12-04; a door writes legend-engine's

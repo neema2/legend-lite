@@ -258,6 +258,16 @@ public final class ProgramState {
     /** {@code step} after the steps planned so far, the catalog's registration ahead of it where it reads the
      *  catalog ({@link #registerOnTheCatalog}). */
     private void place(PlannedStep step) {
+        if (!catalogRegistered) {
+            // the first step that reads the catalog decides the program's registration there (piece 2's spike: no
+            // step is planned ahead of the program, so nothing need be told ahead -- the plannedAhead question deleted)
+            for (ExecutionPlan.Sql sql : PlanMaker.sqlsOf(step)) {
+                if (sql.target().database() instanceof ExecutionPlan.Database.System) {
+                    registerOnTheCatalog(SystemCatalog.seeds(query.context(), sql.target()));
+                    break;
+                }
+            }
+        }
         ExecutionPlan.Load load = registration;
         if (load != null && PlanMaker.readsTheCatalog(step)) {
             steps.add(new PlannedStep.Product(load));

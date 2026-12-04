@@ -149,16 +149,6 @@ final class TestKinds implements ProgramKinds {
         return com.legend.planner.PlanMaker.systemBeside(program.target(), body.context(), catalogPreloaded);
     }
 
-    /** The statements of the asserts' steps, as their judge planned them before the program (the statements' in
-     *  order). */
-    @Override
-    public List<ExecutionPlan.Node> plannedAhead() {
-        List<ExecutionPlan.Node> out = new java.util.ArrayList<>();
-        for (int i = 0; i < body.body().size(); i++) {
-            List<? extends TestPlan.TestStep> steps = asserts.at(i);
-            if (steps != null) {
-                steps.forEach(step -> out.addAll(TestPlan.statements(step)));
-            }
         }
         return out;
     }
