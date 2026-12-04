@@ -318,3 +318,29 @@ a messaged assert the rows' reason is in the harness's report only.
   putting pairs of callers behind one method. A call through a wrapper is still a call; lowering the number that way
   is what the goal forbids. The seven are reported as the SQL dialect layer.
 - *Told to merge the working branch:* builds 1, 2, 3 and 5.
+
+### Build 1 on the fixed tree (`4f41c58`, then `71908c3`; as reported, before its session read the second audit's list)
+
+- *The numbers:* the scoreboard: calls from outside a hook's place 244 -> 195, flags 27 -> 25, hook types 35 -> 31;
+  the old measure 33 / 294 -> 29 / 246. The fixes moved no hook.
+- *The corpus:* DuckDB 2,277 / 279 -> 2,287 / 270; H2 2,148 / 414 -> 2,158 / 405. The same ten up. ONE counted down
+  a lane, `testToSqlGenerationFirstDayOfWeek`: an accepted difference whose witness (`2014-11-30`) is no longer in
+  its failure, which is now the caller's message alone (the referee's detail: golden 11 rows, ours 11, five differ).
+  Its message prints lite's SQL text, still answered on this branch; build 3 refuses it.
+- *Three defects its own lanes found in its fixes, fixed in `71908c3`:* the free-name check left out the names a
+  frame's query binds (one test refused wrongly); liveness from the typed tree alone kept lets the typer had
+  substituted (one of the ten up was lost; the door now asks the source too, as the planner does: +3 members of the
+  core's contract, pending); the unclaimed census never printed.
+- *A CORRECTION by its session:* system-routed bodies holding an SQL-text assert are SIX corpus tests a lane, not
+  zero (the working session's call above was made on zero). All six fail on the base; they are now refused by name.
+  The call stands; the user's list says six.
+- *The door claims all 36 asserts of the 38 judgments spike E left.* 1,774 nodes written a lane. Unclaimed and
+  counted by reason: 120 a lane (24 dual goldens over a text the door reads no rows of; 11 plans whose parameters
+  the referee cannot bind; 13 a plan's text against a side that is no text; 5 and 1 both sides texts; 3 plans of no
+  written lambda; 63 asserts of no shape the door claims, by name). Unlisted carried-side planning failures: 0.
+- *The checklist, as answered:* one interface (`Judgment`); the node's optional parts read by the test planner (a
+  message, a context, carried rows: put to the user by name, B7); seven type checks of the node outside
+  compatibility, none reading the door's record; nothing else.
+- *Guard rows:* 127 touched: 77 shrinks, 33 leaves, 2 new guards, 15 that grow, each marked pending. The comparison
+  ledger still reads 12,112 against the base's 12,070 (the second audit's first item, sent).
+- *Green, as reported:* the four guard targets, compatibility's tests both ways, the test runner's, PCT (17 targets).
