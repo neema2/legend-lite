@@ -1781,6 +1781,21 @@ class BodyRouterParityTest {
         assertTrue(failed.outcome.contains("diverged"), "the appeal fails with the arm's message: " + failed.outcome);
     }
 
+    /** The one-seam program's build 2 (2026-12-04): a side the host judge folds (literals joined) under the product's step, which refuses
+     *  every call the core does not compute: the step now runs on the side before the fold (one preparation for every
+     *  road), and finds nothing to refuse there -- the fold accepts no call the step answers. */
+    @ParameterizedTest
+    @MethodSource("backends")
+    void aFoldedSideUnderTheRefusingStepRaisesNothing(TestBackend backend) throws Exception {
+        ModelContext ctx = Compiler.compileModel(frameModel(backend));
+        Run held = run(backend, ctx, "x::RT", "{| assertEquals('ab', 'a' + 'b');}", "select 1", List.of(),
+                com.legend.testplan.PlanningOptions.JudgeMode.HOST);
+        assertEquals("ok", held.outcome, held.verdicts.toString());
+        Run failed = run(backend, ctx, "x::RT", "{| assertEquals('abc', 'a' + 'b');}", "select 1", List.of(),
+                com.legend.testplan.PlanningOptions.JudgeMode.HOST);
+        assertTrue(failed.outcome.startsWith("AssertFailed"), failed.outcome);
+    }
+
     /** M10c item 8: an engine-text assert whose OUR text is a side the plan runs -- a plan handle's SQL read through a
      *  navigation (inline, through a let, under the dual-golden root), a staged routine's text under {@code replace} --
      *  planned as the verdict step's ask and read there, the equality computed at the step; the appeal with the
