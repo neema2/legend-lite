@@ -202,3 +202,46 @@ written the same way (F2's one rule); (3) the database judge as one written stat
 records read on failure; (4) F1 (a); (5) then delete the side road, `TestKinds`' remaining kinds where the product has
 them, and the `ownsItsTarget` decision as the user rules it. Each piece moves a measured, small set of verdicts; none
 needed a hook.
+
+## Addition (the orchestrator's): the corpus's SQL-text asserts, and the referee's copy of a test's setup
+
+**Measured.** An edge-judged assert (`TypedJudgedAtEdge`) has compared sides and carried sides. Its **compared sides**
+have been written as read statements since step 1 (they reach `HostSides.plan` with nothing pre-planned) and moved
+**no** verdict on either lane. Its **carried sides** were planned by `EdgeJudgedPlans` on the judges' road until
+commit `1ce2d06`, which writes each as a read statement after the node's carried lets. The edge's hearing at the
+verdict (`testexec.EdgeHearing`, the harness's replay of the golden) is unchanged, and the referee is not in the
+program. That commit moves about 660 verdicts on each lane, all of them SQL-text asserts: DuckDB 680 newly failing,
+H2 667 (13 newly passing, as before).
+- About 617 per lane: the referee declines its replay ("column arity differs: golden 2 vs frame 1", `RefereeVerify`):
+  `assertEquals` 294/298, `assertSameSQL` 184/193, `assertEqualsH2Compatible` 135/128.
+  Examples: `moveFilterInOnClause::failMoveFilterInOnClauseJoin`, `structure::testMultipleIsolationWithSameProp`,
+  `contractmoneyscenario::test1`.
+- About 30: "scalar-shaped result returned more than one row" (`testAdvancedDerivedProperty`).
+- About 10: a rows-type mismatch (`testAggToManyWithAverage`).
+
+The likely cause, not verified: the node's `context` (the frame a carried side is read under, `EdgeJudgedPlans.underContext`) has no
+place in a written statement, so the product reads `$result.values` its own way, not as the frame the golden ran. A
+carried side's planning failure (`listedFailure`, handed to the edge as a record) also has no place: it now fails the
+program's planning (F2). So carried sides need the context as part of the written statement (a `from` around it, or
+the frame let it names) and F2's rule, before they can be reads.
+
+**Read from the code: the referee's copy of a test's setup does not depend on the judges' second walk.** It is built
+inside the product planner's own loop, by `TestKinds` (the one remaining `ProgramKinds` question, `plan`):
+- `seed()` pairs each seed `Load` with `RefereeCopy.of(steps, load)`, built from the `CsvSeed.Step`s: the author's SQL
+  blobs as written, and the rows re-written in the referee's dialect.
+- `close()` keeps each effect statement's `EffectPlanner.Statement.recorded` text (the referee's spelling of DDL, the
+  authored raw SQL) beside the `Effect` node.
+- `TestDoor.planned`'s one "do you record?" branch (`edge.records()`, with `unseededLoads`) files both by step index
+  as the edge's extensions.
+
+It does depend entirely on the effect and seed planning, because it reads two inputs the plan does not keep:
+- the authored text of a seed's SQL blob, which the plan's `LoadStep.Statement` holds only translated into the
+  session's dialect;
+- an effect's `recorded` text, where the plan's `Effect.Script` holds only `executed`.
+
+The rows are already in the plan as data (a `LoadStep` by reference and digest, with its table), so the referee could
+write them in its own dialect after planning. **It could be built after planning, from the plan's own effect and seed
+steps, if those steps carry one more field each: the statement as the author wrote it (data, beside the executed
+text).** Then `RefereeCopy`, the referee half of `EffectPlanner` (`recorded`), the `Seeded` pairing, the effects and
+seeds maps in `TestKinds`, and `TestDoor`'s `edge.records()` branch move to the harness, which reads the plan. That
+field is the one plan change; the harness owns the rest.
