@@ -250,7 +250,12 @@ public final class PeRatchets {
             "own_corpus.matched 3395 -> 3396 (2026-12-04, build 4 and build 1 at 71908c3 merged into build 3 of the"
                     + " one-edition program, measured by //parser-equivalence:update_ratchets on the merged tree: the"
                     + " two builds' test models beside build 3's deletions, one more model the two parsers read alike;"
-                    + " a floor rising, the user's standing word of 2026-11-24 (\"parser bumps are always okay\"); UP)");
+                    + " a floor rising, the user's standing word of 2026-11-24 (\"parser bumps are always okay\"); UP)",
+            "own_corpus.matched 3396 -> 3400 (2026-12-04, the one-seam program's build 2 merged with build 3 and the"
+                    + " working branch, measured by //parser-equivalence:update_ratchets on the merged tree: build 2's own"
+                    + " test models (a JSON source URL template's, in BodyRouterParityTest and JsonSourceUrlTemplateTest),"
+                    + " four more models the two parsers read alike; a floor rising, the user's standing word of"
+                    + " 2026-11-24 (\"parser bumps are always okay\"); UP)");
 
     public static void main(String[] args) throws Exception {
         if (args.length != 1) {
