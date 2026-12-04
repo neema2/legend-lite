@@ -56,3 +56,19 @@ rule; nothing was re-pinned here.
 A passing channel B lane holds all four of its pins in both directions: growth fails, and so does a shrink of more
 than 1%. No second drift exists on lite's door at either commit. These are all the `//pct` targets run with
 `-Dlegend.harness.door=lite`. Each was run with `--cache_test_results=no`.
+
+## Why the plan-JSON pin grew by 846 when the SQL grew by 47 (2026-12-04)
+
+`channel_b.essential.judge.plan` also moves, 13233727 to 13234573 (+846), and also from that one test alone. The test's
+verdict-step plan JSON goes 20332 to 21178. A temporary print in `ChannelB.judgeSql` dumped the test's
+`TestPlanJson.writeStep` at `4b82c42` and `0784e1c` (reverted, never committed). Both dumps are in
+`pct-ratchet-drift/testPairCollectionToString-verdict-plan-<commit>.json`. All 846 characters are in the step's fused
+`sql`:
+- `fused.sql.statement`: **+47**, the statement text, carried once (`WITH __e_0` occurs once in each plan).
+- `fused.sql.tree`: **+799**, the same query as a typed expression tree, all of it in the actual side's CTE
+  (`tree.ctes[1].query`). The old print was `cast(call TO_VARIANT … JSON)`. The new one is
+  `concat(concat('[', coalesce(reduceCollection(STRING_AGG, cast(… AS VARCHAR[]), extras [', ']), '')), ']')`, which
+  adds 2 `call` nodes (15 to 17), 4 `stringLit` nodes (16 to 20) and 1 `reduceCollection` (2 to 3). Every node carries
+  its full typed `"type"` object (about 90 characters, e.g. `{"_type":"typed","sqlType":{"_type":"scalar","name":"VARCHAR"},"nullable":false}`).
+- Nothing else in the step moved (`verdicts`, `roots` and `layout` are the same size). There is no second copy of the
+  text and no escaping growth.
