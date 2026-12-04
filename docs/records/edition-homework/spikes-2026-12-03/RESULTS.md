@@ -71,6 +71,15 @@ checks chars first): the verdict step's plan JSON, 13,233,727 -> 13,234,573 (+84
 put to the user as its own decision; why a 47-character statement grows the plan by 846 is asked of the baseline
 session. The dated note is in `PctRatchets`' javadoc (the pin file is generated whole).
 
+**Why 846 for 47, answered by the baseline session** (both plan JSONs dumped with a temporary print, reverted;
+`spike-baseline/pct-ratchet-drift.md`, branch head `5e5892d`): all 846 characters are in that one fused step's `sql`.
+Its `statement`, the SQL text, carried once: +47. Its `tree`, the same query as a typed expression tree: +799, all in
+the actual side's CTE: two more call nodes, four more string literals and one more list reduction, each node carrying
+its full typed "type" object, about 90 characters a node. Nothing duplicated and nothing escaped; the verdicts, the
+roots and the layout are unchanged. So the plan pin moves about eighteen times as much as the chars pin because a
+test plan carries a fused statement twice, as text and as a typed tree whose size goes by its nodes: the same change,
+no second cause.
+
 ### How strong a referee MATCH is: measured for the first time (the baseline session; `spike-baseline/referee-match-strength.md`, branch head `d491bb2`)
 
 Asked by the working session while explaining the referee to the user (2026-12-04): a MATCH says the golden's rows on
