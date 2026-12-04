@@ -1581,20 +1581,9 @@ public final class MappingNormalizer {
     private static ValueSpecification synthJsonSourceMapping(ResolvedMapping md,
                                                             ClassMapping.Relational rcm,
                                                             ModelBuilder model) {
-        String url = java.util.Objects.requireNonNull(rcm.sourceUrl(), "sourceUrl-backed set without a source url");
-        // a runtime element's JsonModelConnection URL is written here, when the model is compiled and before any query
-        // exists, so a template in it is refused by name, never sent as written (legend-engine writes it in where the
-        // query runs: a query's parameters, its lets; build 2's audit, 2026-12-04, a difference proposed to the user,
-        // docs/records/edition-homework/builds-2026-12-04/build-2.md). Refusing poisons this class alone.
-        java.util.regex.Matcher name = com.legend.model.JsonModelConnection.NAME.matcher(url);
-        String template = name.find() ? name.group() : com.legend.model.JsonModelConnection.firstNotAName(url);
-        if (template != null) {
-            throw new NotImplementedException("a runtime element's JsonModelConnection for class '"
-                    + rcm.className() + "' holds the URL template " + template + ": a runtime element's URL is written"
-                    + " when the model is compiled, so its template is never written in, and never sent as written;"
-                    + " a connection built in the query (^Runtime(...)) reads the query's let of that name");
-        }
-        ValueSpecification source = Calls.exact(Pure.Lite.SOURCE_URL, List.of(new CString(url)));
+        ValueSpecification source = Calls.exact(Pure.Lite.SOURCE_URL,
+                List.of(new CString(java.util.Objects.requireNonNull(rcm.sourceUrl(),
+                        "sourceUrl-backed set without a source url"))));
         Variable rowBind = new Variable("row");
         ClassDefinition cd = model.knowledge().hierarchyClass(rcm.className()).orElseThrow(() ->
                 new ModelException(LegendCompileException.Phase.NORMALIZE, "JSON-source mapping references unknown class '"

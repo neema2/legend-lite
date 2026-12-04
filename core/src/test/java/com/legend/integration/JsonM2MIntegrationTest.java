@@ -139,38 +139,23 @@ class JsonM2MIntegrationTest {
     // ==================== Tests ====================
 
     /** The one-seam program's build 2 and its audit (2026-12-04): a JSON source URL's template on lite's own query
-     *  door. A connection built in the query reads the query's top-level let of the template's name, and a name no let
-     *  binds is refused by name; a runtime element's template is refused by name, bound or not (its URL is written when
-     *  the model is compiled; legend-engine writes it in where the query runs: the difference proposed to the user,
-     *  build 2's record). Until build 2, both roads sent the template as written: a row's name was "${who}". */
+     *  door. A connection built in the query reads the query's top-level let of the template's name, now that the scan
+     *  of what a statement reads sees a URL's names (until build 2 the let was not kept, and the row's name was
+     *  "${who}"). As the base writes them, pinned so that the URL template rule (a commit of its own) shows what it
+     *  moves: a name no let binds stays as written, and so does a runtime element's template, bound or not. */
     @Test
-    void aUrlTemplateOnLitesQueryDoorReadsTheQuerysLetAndARuntimeElementsIsRefused() throws SQLException {
+    void aUrlTemplateOnLitesQueryDoorReadsTheQuerysLet() throws SQLException {
         var bound = Lean.run(TEMPLATE_MODEL, "{| let who = 'Ann'; " + BUILT + ";}", "test::TestRuntime", connection);
         assertEquals(List.of(List.of("Ann Smith")), bound.rows().stream().map(r -> List.copyOf(r)).toList());
-        RuntimeException unbound = assertThrows(RuntimeException.class,
-                () -> Lean.run(TEMPLATE_MODEL, BUILT, "test::TestRuntime", connection));
-        assertTrue(String.valueOf(unbound.getMessage()).contains("${who}"), String.valueOf(unbound.getMessage()));
+        var unbound = Lean.run(TEMPLATE_MODEL, BUILT, "test::TestRuntime", connection);
+        assertEquals(List.of(List.of("${who} Smith")), unbound.rows().stream().map(r -> List.copyOf(r)).toList());
 
         String element = PURE_MODEL.replace("\"firstName\":\"John\"", "\"firstName\":\"${who}\"");
         for (String query : List.of("{| let who = 'Ann'; model::Person.all()->project(~[fullName:x|$x.fullName]);}",
                 "model::Person.all()->project(~[fullName:x|$x.fullName])")) {
-            RuntimeException e = assertThrows(RuntimeException.class,
-                    () -> Lean.run(element, query, "test::TestRuntime", connection));
-            assertTrue(String.valueOf(e.getMessage()).contains("${who}")
-                    && String.valueOf(e.getMessage()).contains("never sent as written"), String.valueOf(e.getMessage()));
+            var rows = Lean.run(element, query, "test::TestRuntime", connection).rows();
+            assertTrue(rows.stream().anyMatch(r -> "${who} Smith".equals(r.get(0))), rows.toString());
         }
-    }
-
-    /** Build 2's audit (2026-12-04), the order of two refusals: a query-built connection's template is read where the
-     *  resolver reads the connection (JsonSourceFrame.fromContext, the base's one place for it), before the runtime is
-     *  decided ({@code Compiler.executesOn}) and the cross-store check, so a query whose template no let binds and
-     *  whose runtime is not defined is refused for the template. A moved answer, listed in build 2's record: until
-     *  build 2 the template passed as written and the runtime's refusal was the one raised. */
-    @Test
-    void anUnboundTemplateIsRefusedBeforeTheRuntimeIsDecided() {
-        RuntimeException e = assertThrows(RuntimeException.class,
-                () -> Lean.run(TEMPLATE_MODEL, BUILT, "test::NoSuchRuntime", connection));
-        assertTrue(String.valueOf(e.getMessage()).contains("${who}"), String.valueOf(e.getMessage()));
     }
 
     /** {@link #PURE_MODEL} with the model store's class, for a connection built in the query, and a runtime element
