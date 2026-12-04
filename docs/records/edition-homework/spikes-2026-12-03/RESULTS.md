@@ -1031,6 +1031,46 @@ corpus tests that execute a plan handle need it), in build 3.
 **What this closes.** The trade's price is the four passing tests and nothing else: no test of the second door, of
 the service tests or of the stress suites uses legend-engine's plan or SQL texts.
 
+### Spike E4, every remaining shape at the door (build 1's own session, at the user's word before build 1 starts; branch `claude/spike-e4-shapes-f4703r`, from spike E's head with the no-text pricing set aside): in progress, the interim reports as received, 2026-12-04
+
+**Its base, measured:** DuckDB 2,277 / 279 / 7 and H2 2,148 / 414 / 7, the three rosters identical to the baseline, the
+moved messages exactly E2's 30 a lane; `executeProjectWithNestedDerivedProperty` passes on the ordinary path WITH plan
+handles answered, its four siblings with it. 1,655 (DuckDB) and 1,637 (H2) asserts through the door; the arm serves 38
+a lane, in 32 tests. The two lists (spike E's 38 and the pricing run's 13 tests of group A) are ONE set.
+
+**Group (a), the unrolled map: all 10 claimed; the arm at 28; no verdict moves, no new message.** The door unrolls
+the WRITTEN list itself with the two public core functions the planner's own unroll calls, reaching nothing of the
+planner; each element becomes one closed assert and one node. The DB2 and Composite elements raise where the generic
+path plans their side, the same sentence as the base ("SQL dialect for database type 'DB2' is not implemented yet").
+The node gained, all generic: its own lets; a caller's message planned as any assert's; and the record a field for a
+dialect the reference cannot replay.
+
+**Group (b), the runtime overload and the producer route: the arm at 14; TWO TESTS CANNOT BE CLAIMED in E2's form.**
+Claimed with nothing moved: the runtime overload proper (`tdsExtend::testDecimal`), the six `toSQLString` asserts
+inside a dual golden, the two String overloads, a let0. The node gained a context: the producer runtime's execution
+context as data, under which the generic path plans every side.
+- **The two:** `testViewChainsWithBusinessDate` and `testToSqlStringReplaceTablesPostProcessor`. Claimed, both go
+  pass -> fail ("the program road does not plan this body: host judge's planner refused an assert"). Left on the arm.
+- **Why, in the code:** both bodies are SYSTEM-ROUTED (their text side reads the metamodel, so the body's program
+  runs on the system database), and their rows are read on the user's database; `HostAsserts.planAssert` refuses a
+  verdict whose sides are on two targets unless the second is the system's ("a moved body's program has ONE target").
+  The old arm read the rows as plans of its own beside the program. It is the same limit that refuses E2's 14
+  system-routed bodies, which fail on the base anyway; these two pass.
+- **Not fixable at the door or on the node.** The choices are the user's: accept the two as failures by name (by the
+  base's referee data both pass today on a match of zero rows against zero), or let a system-routed body's verdict
+  read a side on the user's database (planner and exec work; spike D5 ran such bodies with the corpus identical, at
+  the price of the body's home session moving, which its audit said must be measured).
+
+### A guard red on the working base since batch A, found 2026-12-04
+
+`//core:guardrails_edge` fails on one rule, `ArchitectureTest.thePlanHandlesScansLetTheRawSqlRefusalThrough`
+("registerPlanRows answers no rows without asking"). Found when the working session re-ran the guards after adding a
+comment to the product's plan route; CHECKED not to be that edit's: the same failure at the commit before it
+(`1ba13e92`) and at the spikes' base (`6e8cd3b0`). The audit of build B had noted it red on its base and build B
+restored its subject, but build B is dropped. Its subject is the plan handles' code, which build 3 deletes. Until
+then it is a known red rule on the working branch (not on the step branch, which does not hold batch A); build 3
+closes it with the deletion, and it is fixed sooner if build 3 slips.
+
 ## Spike B, the step after inlining as one call: the approach stands, with conditions; build variant (a) (branch `claude/spike-b-one-step-f4703r`; variant (a) `0a86ac48`, variant (b) `05a5d849`; audited)
 
 **The question.** Can the planner hand statements to the step after inlining at ONE point, under a contract that is
