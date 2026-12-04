@@ -32,9 +32,10 @@ import java.util.LinkedHashMap;
  * pin is fine" (the user, 2026-12-04).</li>
  * <li>2026-12-04, {@code channel_b.essential.judge.plan} 13233727 -> 13234573 (+846): the same C10 change and the same
  * one test, {@code toString::testPairCollectionToString} (its verdict step's plan JSON 20332 -> 21178), measured per test
- * at {@code 4b82c42} and {@code 0784e1c}. It was hidden behind the chars pin, which the test checks first. Moved for
- * the same reason, under the same word, "Size pin is fine" (the user, 2026-12-04); kept as a commit of its own so it
- * can be dropped if the word covered the chars pin alone.</li>
+ * at {@code 4b82c42} and {@code 0784e1c}. It was hidden behind the chars pin, which the test checks first. All 846 are
+ * in that one fused step: its statement's text (+47) and the same query's typed tree (+799: seven more nodes, each
+ * carrying its type). Put to the user as its own decision, with that explanation; the user's word: "Yes to 7" (the
+ * user, 2026-12-04; decision 7 of the list put to them that day).</li>
  * </ul>
  *
  * <pre>

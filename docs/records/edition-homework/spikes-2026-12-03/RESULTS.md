@@ -375,7 +375,8 @@ type becomes a check when the test runs; `PrintedAnswer.stated`, with a test tha
 the four members and the rest of the build: "Okay I'm good with C". Decisions 1 to 6 are build C's; the pending
 marks in the five guard files now quote that word (`HookRulingTest`, `EdgeOnlyMembersTest`, `EdgeOnlyDataTest`,
 `SystemEditionReadsLedgerTest`, `SystemJavaEvalLedgerTest`, the register's `HostJudgeAlone` entry with them).
-Decision 7 is not build C's (the size-pin job's second pin) and is still the user's to answer.
+Decision 7 is not build C's (the size-pin job's second pin): **ruled by the user the same day, once the 846 was
+explained (the fused statement's typed tree): "Yes to 7".** The note in `PctRatchets`' javadoc quotes it.
 
 **The integration check on the merged working branch** (`b3f44c31`: build C, the two PCT pins, the records):
 `//core:guardrails`, `//core:census`, `//compatibility/test-runner:guardrails`, `//test-runner:guardrails`,
