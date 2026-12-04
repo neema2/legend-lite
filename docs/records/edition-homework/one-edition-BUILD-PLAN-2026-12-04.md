@@ -53,9 +53,12 @@ rows that grow are marked pending the user's word. Nothing reaches the step bran
 - STARTED 2026-12-04 on the user's conditional go ("We can start build 1 but ... are we sure we don't want to
   test/spike those first"), the condition met by spike E4.
 - A match of nothing against nothing reported as its own outcome; the tests that hold only such matches listed.
-- DONE WHEN: no verdict moves on either lane (the 30 failure messages a lane that E2 listed are the only moved
-  words, each named); `EngineTestText` and `TextCollector` have ZERO calls and no class; the first guard's and the
-  scoreboard's numbers are reported; the audits' conditions for spikes D5 and E are each closed or answered.
+- DONE WHEN: no verdict moves DOWN on either lane; the ten that move UP are listed with the rows compared (measured
+  by spike E4 on both full lanes: nine `planToString` tests whose text could not be made on the base, seven of them
+  matching nothing against nothing, and one cross-database plan test); every moved failure message is listed by
+  cause (about 96 a lane against the baseline, all in tests that fail both ways); `EngineTestText` and
+  `TextCollector` have ZERO calls and no class; the first guard's and the scoreboard's numbers are reported; the
+  audits' conditions for spikes D5 and E are each closed or answered.
 
 **Build 2. One preparation in the planner.** After section 3 is answered and spike F's follow-up (F2) is in.
 - `BodyPlanner.inlined` as the one preparation and the one place the step is applied; a side's feature flags applied

@@ -1124,6 +1124,25 @@ ruled that the texts are not written for tests; with our text as a side those tw
 move). The user's condition for build 1 ("spike those first") is met: every shape is claimed at the door and nothing
 is left that cannot be done.
 
+**The no-text form MEASURED on both full lanes** (spike E4, branch head `579ff19`, `spike-e4/notext/`; no text of
+ours in ANY node, otherwise its final configuration), correcting the working session's estimate of "about 30 more
+moved messages":
+- *Verdicts:* NONE moves down. TEN move UP (fail -> pass), the same on both lanes: the nine untyped-parameter
+  `planToString` tests of the pricing run (on the base our plan text could not be made; seven match zero rows against
+  zero, two match on rows), and `testCrossDbPlanGenerationWithRelationFromWithOnlyRuntimes` (refused on the base, "no
+  class admits the body"; now a plan replay that matches). The two system-routed tests pass. Accepted divergences
+  unchanged, 50 and 44.
+- *Messages:* 78 a lane move against E4's final configuration, 96 against the baseline, all in tests that fail both
+  ways: 21 DB2 or Composite elements now fail as "the contract, with no text" in place of the dialect's refusal; 11
+  declined replays worded by the harness alone; E2's ten refused `relationalMapper` bodies are PLANNED again (no
+  longer system-routed) and fail on the referee's decline; the rest replace a failure of making our text (an untyped
+  H2 plan parameter, a missing class mapping) with the rows' own.
+- *Its session's judgement, taken:* build the node without our text from the start: the simpler node, the two
+  system-routed tests settled with no planner change, the last "text decides" path gone, no verdict down.
+
+**For the user with build 1:** ten tests newly pass (seven of them on nothing compared, listed as such), and about 96
+failure messages a lane move in tests that already fail.
+
 ### A guard red on the working base since batch A, found 2026-12-04
 
 `//core:guardrails_edge` fails on one rule, `ArchitectureTest.thePlanHandlesScansLetTheRawSqlRefusalThrough`
