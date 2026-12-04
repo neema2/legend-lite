@@ -45,8 +45,11 @@ final class Coercions {
         // scalar, [1..1] = already exactly one (identity). The
         // SYNTHESIZED conformance population spells trustOne (below)
         // and stays unguarded BY NAME — the C2 provenance split.
-        for (com.legend.model.FunctionId f : Pure.AT_MULTIPLICITY_TO_ONE) {
-            rules.put(f, (Scalars.StyledRule) (n, args, styled) -> {
+        // (legend-engine's toOneAsTheDatabase too, of an operand that holds no value or one: its [0..1] value lane writes
+        // no check inside a store query, Scalars.checked; L4 of the one-edition program, 2026-12-02)
+        for (com.legend.model.FunctionId f : com.legend.model.FunctionId.all(Pure.AT_MULTIPLICITY_TO_ONE,
+                Pure.AT_LEGEND_LITE_TO_ONE_AS_THE_DATABASE)) {
+            rules.put(f, (n, args) -> {
                 // AGG-STRIP (stamp C2): a LIST-collecting subquery
                 // operand becomes the NATIVE scalar subquery — SQL's
                 // own checked toOne (row-lane flow convention,
@@ -109,7 +112,7 @@ final class Coercions {
                             new SqlExpr.Call(SqlFn.IS_NULL,
                                     List.of(args.get(0))),
                             SqlExpr.RaiseText.placed(com.legend.sql.RaiseKind.SIZE_NOT_MULTIPLICITY, "[1]"),
-                            args.get(0), styled);
+                            args.get(0));
                 }
                 // Everything else — ROW-LANE [0..1] scalar reads AND
                 // many-stamped ROW-LANE collections (correlated
@@ -130,7 +133,7 @@ final class Coercions {
             rules.put(f, (n, args) -> args.get(0));
         }
         // cellText -- a TDS cell's text (Lite.CELL_TEXT): the product's empty where the cell is; a compatibility
-        // door's row names the rule that writes legend-engine's word there (NamedRule.EMPTY_CELL_TEXT_AS_TDS_NULL;
+        // edition writes its own function, cellTextWritingEmpty, with legend-engine's word there (L4;
         // phase D's D1.3, 2026-11-15, and the edition program's step 8, 2026-11-28)
         // typeRaise -- a run-time type check's failure (Lite.TYPE_RAISE, W5 of docs/records/d-plan-2026-11-16.md): the
         // product's raise of the kind its first argument names, the two types its operands; typed as the position it

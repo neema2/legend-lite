@@ -68,6 +68,11 @@ public class Test_LegendLite_SQLite_EssentialFunctions_PCT extends PCTReportConf
             // 2026-10-20 (object identity): every object carries its __id now, so the default arm prints it (@_o1); the
             // class's own toString() qualifier is still not in the model the adapter hands over, as on the DuckDB lane
             one("meta::pure::functions::string::tests::toString::testComplexClassToString_Function_1__Boolean_1_", "actual:   '@_o1'"),
+            // SQLITE HOLDS NO EXACT DECIMAL (2026-12-03, the one-edition program's L4, census C02 and defect F05; the
+            // user's ruling of 2026-12-02, item 2 of the plan of record: "for sqlite try to be consistent with other
+            // dbs" -- an exact decimal where SQLite can compute one, a refusal by name where it cannot, never the REAL
+            // approximation the compatibility doors gave until then): a Decimal's arithmetic is refused, as on lite's door
+            one("meta::pure::functions::math::tests::rem::testRemWithDecimals_Function_1__Boolean_1_", "\"a Decimal's arithmetic (REM) reached SQLite, which holds no exact decimal (a decimal is a REAL there): refused, never approximated\""),
             // SQLITE'S OWN LIMIT: its dates are texts of the years 0000-9999 (a date function answers NULL past them,
             // raised here; a five-digit year compares as text)
             one("meta::pure::functions::date::tests::testAdjustByMinutesBigNumber_Function_1__Boolean_1_", "\"a date past the years 0000-9999 has no SQLite value\""),

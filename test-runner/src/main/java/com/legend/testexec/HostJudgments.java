@@ -271,8 +271,8 @@ final class HostJudgments {
     /**
      * THE ONE DISPATCH: {@code j}, the comparison a planned arm named with the facts it read at planning, judged over
      * {@code sides} (the arm's rows, shaped, in its order). Every arm's function takes the record and the rows and
-     * nothing else -- no typed tree, no let prefix, no model, no environment (but for the engine-text asserts' appeal,
-     * {@link HostJudgment.EdgeJudged}, the one named exception: M10b): the sink holds data. Null where the
+     * nothing else -- no typed tree, no let prefix, no model, no environment (an assert a door handed its edge,
+     * {@link HostJudgment.EdgeJudged}, is the edge's to judge over the rows it carries): the sink holds data. Null where the
      * judgment declines the sides it read (the walk's generic path continues).
      */
     static @com.legend.base.Nullable TypedSide judge(HostJudgment j, List<TypedSide> sides,
@@ -285,7 +285,8 @@ final class HostJudgments {
      *  {@code sides} (a judgment nested in another's, whose sides the step read together). */
     static @com.legend.base.Nullable TypedSide judge(HostJudgment j, List<TypedSide> sides,
             java.util.function.@com.legend.base.Nullable Supplier<TypedSide> message, BodyRun run) {
-        HostRules rules = new HostRules(run.hearing().hostForms());   // the run hook's forms (train 17: the plan carries no rules)
+        // the run hook's words, and the body's own equality, which its plan states (P7, 2026-12-02)
+        HostRules rules = run.rules();
         return switch (j) {
             case HostJudgment.TdsEquivalent t -> tdsEquivalentOf(t, sides, rules);
             case HostJudgment.GridPair g -> gridPairOf(g, sides, rules, run);
@@ -304,7 +305,7 @@ final class HostJudgments {
             case HostJudgment.Decided d -> decided(d);
             case HostJudgment.SameElements s -> sameElementsOf(s, sides, rules, run);
             case HostJudgment.Equals e -> equalsOf(e, sides, rules, run);
-            case HostJudgment.Json js -> jsonOf(js, sides, rules, com.legend.testexecutionplan.JudgeJson.STRICT);
+            case HostJudgment.Json js -> jsonOf(js, sides, rules);
             case HostJudgment.Raise r -> throw com.legend.testexecutionplan.Failures.raised(r.failure());
             case HostJudgment.EdgeJudged e -> run.judged(e, sides);
             case HostJudgment.AssertError a -> com.legend.testexec.AssertErrorRuns.judge(a, () -> sides, run);
@@ -472,7 +473,7 @@ final class HostJudgments {
     private static @com.legend.base.Nullable TypedSide messagedOf(HostJudgment.Messaged m, List<TypedSide> sides,
             HostRules rules,
             java.util.function.@com.legend.base.Nullable Supplier<TypedSide> message, BodyRun run) {
-        try (var messaged = run.messaged()) {
+        try {
             return judge(m.inner(), sides.subList(0, m.innerSides()), run);
         } catch (com.legend.error.AssertFailed e) {
             if (e.unjudgedReason() != null) {
@@ -819,7 +820,7 @@ final class HostJudgments {
     }
 
     private static @com.legend.base.Nullable TypedSide jsonOf(HostJudgment.Json j, List<TypedSide> pair,
-            HostRules rules, com.legend.testexecutionplan.JsonGrammar grammar) {
+            HostRules rules) {
         String ejson = com.legend.testexec.AssertRuns.jsonSideTextOf(pair.get(0));
         String ajson = com.legend.testexec.AssertRuns.jsonSideTextOf(pair.get(1));
         if (ejson == null || ajson == null) {
@@ -830,12 +831,12 @@ final class HostJudgments {
         // graph-fetch goldens that end in a stray `"` json-simple read past are cleaned at the edge's test-body door)
         Object expected;
         try {
-            expected = grammar.read(ejson);
+            expected = com.legend.testexecutionplan.JudgeJson.STRICT.read(ejson);
         } catch (IllegalStateException e) {
             throw new IllegalStateException(
                     "golden JSON does not parse: " + e.getMessage(), e);
         }
-        Object actual = grammar.read(ajson);
+        Object actual = com.legend.testexecutionplan.JudgeJson.STRICT.read(ajson);
         // no [x] for x (the user's ruling, 2026-11-03): a result serialized otherwise than the engine serializes it
         // is the serializer's to fix.
         // D3 for graph results: an INCIDENTAL-order chain (a root

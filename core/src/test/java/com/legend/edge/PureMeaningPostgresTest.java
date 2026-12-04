@@ -57,7 +57,7 @@ class PureMeaningPostgresTest {
             LiteV1Api.Runner onPostgres = (query, runtime, output) -> com.legend.Execution.run(query, runtime,
                             com.legend.exec.SessionSource.given(com.legend.testbackend.TestSessions.over(c)),
                             com.legend.exec.PlanSessions.of(com.legend.testbackend.TestSessions.over(c)),
-                            com.legend.exec.ProductRun.Establish.DECLARED_SETUP, java.util.Set.of(), PureText.PURE_V1, output,
+                            com.legend.exec.ProductRun.Establish.DECLARED_SETUP, java.util.Set.of(), PureText.EDGE_CONNECTION, output,
                             com.legend.result.Batcher.DEFAULT_CAPACITY);
             String model = model(postgres);
             LiteV1Api.Answer flagged = withSeed(model, FLAGGED, onPostgres);

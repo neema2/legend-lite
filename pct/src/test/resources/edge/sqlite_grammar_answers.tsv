@@ -60,21 +60,10 @@ testDateCompare	005	VALUE	type=ExprType[type=BOOLEAN, multiplicity=Bounded[lower
 testDateCompare	006	VALUE	type=ExprType[type=BOOLEAN, multiplicity=Bounded[lower=1, upper=1]] values=Boolean:true;
 testDateCompare	007	VALUE	type=ExprType[type=BOOLEAN, multiplicity=Bounded[lower=1, upper=1]] values=Boolean:true;
 testDateCompare	008	VALUE	type=ExprType[type=BOOLEAN, multiplicity=Bounded[lower=1, upper=1]] values=Boolean:true;
-testDecimalDivide	001	VALUE	type=ExprType[type=FLOAT, multiplicity=Bounded[lower=1, upper=1]] values=Double:0.5238095238095238;
-testDecimalDivide	002	VALUE	type=ExprType[type=FLOAT, multiplicity=Bounded[lower=1, upper=1]] values=Double:0.5;
-testDecimalDivide	003	VALUE	type=ExprType[type=FLOAT, multiplicity=Bounded[lower=1, upper=1]] values=Double:-2.0;
-testDecimalDivide	004	VALUE	type=ExprType[type=FLOAT, multiplicity=Bounded[lower=1, upper=1]] values=Double:-0.5;
-testDecimalDivide	005	VALUE	type=ExprType[type=FLOAT, multiplicity=Bounded[lower=1, upper=1]] values=Double:1.0;
-testDecimalDivide	006	VALUE	type=ExprType[type=DECIMAL, multiplicity=Bounded[lower=1, upper=1]] values=BigDecimal:-31.42;
-testDecimalMinus	001	VALUE	type=ExprType[type=DECIMAL, multiplicity=Bounded[lower=1, upper=1]] values=BigDecimal:-4.0;
-testDecimalMinus	002	VALUE	type=ExprType[type=DECIMAL, multiplicity=Bounded[lower=1, upper=1]] values=BigDecimal:-4.0;
-testDecimalMinus	003	VALUE	type=ExprType[type=DECIMAL, multiplicity=Bounded[lower=1, upper=1]] values=BigDecimal:-7.0;
-testDecimalPlus	001	VALUE	type=ExprType[type=DECIMAL, multiplicity=Bounded[lower=1, upper=1]] values=BigDecimal:6.0;
-testDecimalPlus	002	VALUE	type=ExprType[type=DECIMAL, multiplicity=Bounded[lower=1, upper=1]] values=BigDecimal:6.0;
-testDecimalPlus	003	VALUE	type=ExprType[type=DECIMAL, multiplicity=Bounded[lower=1, upper=1]] values=BigDecimal:-1.0;
-testDecimalTimes	001	VALUE	type=ExprType[type=DECIMAL, multiplicity=Bounded[lower=1, upper=1]] values=BigDecimal:353791.470;
-testDecimalTimes	002	VALUE	type=ExprType[type=DECIMAL, multiplicity=Bounded[lower=1, upper=1]] values=BigDecimal:353791.470;
-testDecimalTimes	003	VALUE	type=ExprType[type=DECIMAL, multiplicity=Bounded[lower=1, upper=1]] values=BigDecimal:353791.470;
+testDecimalDivide	001	ERROR	a Decimal's arithmetic (DIVIDE) reached SQLite, which holds no exact decimal (a decimal is a REAL there): refused, never approximated
+testDecimalMinus	001	ERROR	a Decimal's arithmetic (MINUS) reached SQLite, which holds no exact decimal (a decimal is a REAL there): refused, never approximated
+testDecimalPlus	001	ERROR	a Decimal's arithmetic (PLUS) reached SQLite, which holds no exact decimal (a decimal is a REAL there): refused, never approximated
+testDecimalTimes	001	ERROR	a Decimal's arithmetic (TIMES) reached SQLite, which holds no exact decimal (a decimal is a REAL there): refused, never approximated
 testDivideWithNonTerminatingExpansion	001	VALUE	type=ExprType[type=FLOAT, multiplicity=Bounded[lower=1, upper=1]] values=Double:0.010416666666666666;
 testEqBoolean	001	VALUE	type=ExprType[type=BOOLEAN, multiplicity=Bounded[lower=1, upper=1]] values=Boolean:true;
 testEqBoolean	002	VALUE	type=ExprType[type=BOOLEAN, multiplicity=Bounded[lower=1, upper=1]] values=Boolean:true;

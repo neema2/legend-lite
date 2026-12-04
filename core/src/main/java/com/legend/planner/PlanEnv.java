@@ -7,7 +7,6 @@ import com.legend.base.Nullable;
 import com.legend.compiler.element.ModelContext;
 import com.legend.compiler.spec.typed.ExecutionContext;
 import com.legend.compiler.spec.typed.TypedSpec;
-import com.legend.compiler.spec.typed.TypedTestDataGen;
 import com.legend.lowering.ObjectSites;
 import com.legend.platform.Feature;
 import com.legend.protocol.spec.ValueSpecification;
@@ -18,7 +17,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
-import java.util.function.Function;
 
 /**
  * The PLANNING half of a body's environment (the planner-driver seam program's S2g, 2026-10-31,
@@ -44,7 +42,6 @@ public record PlanEnv(ModelContext ctx, @Nullable String runtimeFqn,
         com.legend.compiler.spec.typed.@Nullable ExecutionContext frame,
         Set<Feature> features,
         Set<com.legend.platform.PlanOption> options,
-        Function<TypedTestDataGen, String> generatorPlanText,
         List<String> stamps) {
 
     /** A body's planning environment at its start: empty accumulators, no renames, no frame, no protocol body.
@@ -52,29 +49,24 @@ public record PlanEnv(ModelContext ctx, @Nullable String runtimeFqn,
      *  parameters a frame's pre-planned activity rows carry as cells ({@code LazyRows.Parameter}), which every
      *  statement lowered on this environment binds as a String plan parameter ({@code BodyPlanner.lowererFor}) -- the
      *  comment of a frame run by the program's check step at its let, read by a side planned before the program ran.
-     *  {@code generatorPlanText}: a test-data generator's plan text ({@code planToString} over the generator's
-     *  carrier), which is the generator library's -- a library the planner does not reach, since it also runs the
-     *  generator's statements -- handed in by the driver until the generator's planning moves (the seam program's
-     *  S2j: the generator's plan a plan of its own). {@code spelling}: the door's (phase D, 2026-11-12), which hands
-     *  the engine-text natives their printers -- the edge's, or the product's refusal by name. */
+     *  (The step after inlining a program installed, census C07b, 2026-12-03, rode here until build 3 of the
+     *  one-edition program's commit Z, 2026-12-04, which deleted it.) */
     public static PlanEnv of(ModelContext ctx, @Nullable String runtimeFqn,
             com.legend.sql.dialect.@Nullable SqlDialect dialect,
             com.legend.database.PlanStyle style,
-            Set<Feature> features,
-            Function<TypedTestDataGen, String> generatorPlanText) {
+            Set<Feature> features) {
         return new PlanEnv(ctx, runtimeFqn, dialect, style, new LinkedHashMap<>(), Map.of(),
                 // the body is one program: one minter for its objects (B9); the test road's ids keep their own
                 // spelling until its layouts converge on the product's (the plan's M5)
                 new ObjectSites("i"), new LinkedHashMap<>(), List.of(), null,
-                features, Set.of(),
-                generatorPlanText, new java.util.ArrayList<>());
+                features, Set.of(), new java.util.ArrayList<>());
     }
 
     /** This environment reading and registering the plan rows {@code rows} (a program's, shared by its statements:
      *  the test-is-the-product plan's M3f). */
     public PlanEnv withPlanRows(Map<String, Map<String, List<List<String>>>> rows) {
         return new PlanEnv(ctx, runtimeFqn, dialect, style, queryLets, tableReplace, instanceIds, rows, protocolBody, frame,
-                features, options, generatorPlanText, stamps);
+                features, options, stamps);
     }
 
     /** This environment writing its statements in {@code d}: a test's program on the product's road, its runtime
@@ -99,12 +91,12 @@ public record PlanEnv(ModelContext ctx, @Nullable String runtimeFqn,
 
     public PlanEnv withQueryLets(Map<String, TypedSpec> lets) {
         return new PlanEnv(ctx, runtimeFqn, dialect, style, lets, tableReplace, instanceIds, planRows, protocolBody,
-                frame, features, options, generatorPlanText, stamps);
+                frame, features, options, stamps);
     }
 
     public PlanEnv withDialect(SqlDialect d) {
         return new PlanEnv(ctx, runtimeFqn, d, style, queryLets, tableReplace, instanceIds, planRows, protocolBody, frame,
-                features, options, generatorPlanText, stamps);
+                features, options, stamps);
     }
 
     /** The run's feature flags (the caller's execute options'). */
@@ -120,12 +112,12 @@ public record PlanEnv(ModelContext ctx, @Nullable String runtimeFqn,
     public PlanEnv withOptions(Set<com.legend.platform.PlanOption> o) {
         return new PlanEnv(ctx, runtimeFqn, dialect, style, queryLets, tableReplace, instanceIds, planRows, protocolBody,
                 frame, features, o.isEmpty() ? Set.of() : java.util.Collections.unmodifiableSet(java.util.EnumSet.copyOf(o)),
-                generatorPlanText, stamps);
+                stamps);
     }
 
     public PlanEnv withFeatures(Set<Feature> f) {
         return new PlanEnv(ctx, runtimeFqn, dialect, style, queryLets, tableReplace, instanceIds, planRows, protocolBody,
-                frame, f, options, generatorPlanText, stamps);
+                frame, f, options, stamps);
     }
 
     /** The dialect this environment's statements are written in: a test body's environment always names one; the
@@ -140,19 +132,19 @@ public record PlanEnv(ModelContext ctx, @Nullable String runtimeFqn,
      *  entered. */
     public PlanEnv withFrame(ExecutionContext f) {
         return new PlanEnv(ctx, runtimeFqn, dialect, style, queryLets, tableReplace, instanceIds, planRows, protocolBody, f,
-                features, options, generatorPlanText, stamps);
+                features, options, stamps);
     }
 
     public PlanEnv withTableReplace(Map<String, String> tr) {
         return new PlanEnv(ctx, runtimeFqn, dialect, style, queryLets, tr, instanceIds, planRows, protocolBody, frame,
-                features, options, generatorPlanText, stamps);
+                features, options, stamps);
     }
 
     /** The query's PROTOCOL statements (the source-shaped lets a handle's rows are built from -- the lineage scan
      *  walks the raw query lambda). */
     public PlanEnv withProtocolBody(List<ValueSpecification> body) {
         return new PlanEnv(ctx, runtimeFqn, dialect, style, queryLets, tableReplace, instanceIds, planRows, body, frame,
-                features, options, generatorPlanText, stamps);
+                features, options, stamps);
     }
 
     public ExecutionContext.PostProcessors postProcessors() {
@@ -165,68 +157,40 @@ public record PlanEnv(ModelContext ctx, @Nullable String runtimeFqn,
         return frame == null ? null : frame.timeZone();
     }
 
-    /** An execution's trace text in a TDS cell: {@code id} with the style's comment around it, if it writes one. */
-    private com.legend.sql.SqlExpr traceText(com.legend.sql.SqlExpr id) {
-        com.legend.database.PlanStyle.TraceCell comment = style.traceCell();
-        return comment == null ? id : new com.legend.sql.SqlExpr.Call(com.legend.sql.SqlFn.CONCAT, java.util.List.of(
-                new com.legend.sql.SqlExpr.StringLit(comment.before()), id,
-                new com.legend.sql.SqlExpr.StringLit(comment.after())));
-    }
 
-    /** The style's text facets as the lowering's static helpers read them (a judge's lowering, which holds no
-     *  Lowerer; the Lowerer's own, {@link #configure}): each asked with its call's refusal (B8, 2026-11-17). */
-    public com.legend.lowering.Styled styled() {
-        return new com.legend.lowering.Styled(r -> style.facet(com.legend.lowering.PureOnlyTexts.class, r),
-                style.twoForm(com.legend.lowering.LoweringForms.class, com.legend.lowering.ProductLoweringForms.INSTANCE),
-                style.twoForm(com.legend.lowering.DateTimeTexts.class, com.legend.lowering.Styled.LITE_DATE_TIMES),
-                style.twoForm(com.legend.lowering.ListTexts.class, com.legend.lowering.ProductListTexts.INSTANCE),
-                editionTable());
-    }
+    // (styled(), the style's text forms as the lowering's static helpers read them (B8, 2026-11-17): gone with census
+    // C10 and C11 of the one-edition program, 2026-12-03 -- a list's text is Pure's [a, b] in every edition, and a
+    // written DateTime's text legend-pure's where legend-pure's and legend-engine's editions write dateTimeTextAsPure
+    // or formatAsPure. Its facet of the texts only legend-pure writes went with L4, 2026-12-02, census C08.)
 
-    /** The door's edition ({@link Edition}): the product's, or a compatibility door's own. */
-    public Edition edition() {
-        return style.twoForm(Edition.class, LiteEdition.INSTANCE);
-    }
-
-    /**
-     * REFUSES A QUERY TYPED UNDER ONE DOOR'S COMPARISON SETTING AND PLANNED IN ANOTHER'S STYLE (step 6B's slice 7;
-     * the user's ruling, 2026-11-28: "Slice 2 yes refuse"). A door's comparison is a function the type-checker
-     * calls where it types the query ({@code builtin.Comparisons}), so a query typed under lite's setting and
-     * planned in a compatibility door's style would be answered by lite's comparisons under the door's table for
-     * everything else, and the reverse likewise: one program read two ways. Every door types the query under its
-     * own setting ({@code TypedQuery.comparing}) and plans it in its own style; this holds a harness to the same.
-     */
-    public void refuseAnothersSetting(com.legend.compiler.spec.SpecCompiler specs) {
-        com.legend.compiler.spec.CrossTypeRule.Comparing styles = edition().setting().comparing();
-        if (specs.comparing() != styles) {
-            throw new IllegalStateException("a query typed under one door's comparison setting ("
-                    + specs.comparing() + ") is planned in another's style (" + styles + "): type it under the"
-                    + " setting of the style it is planned in (TypedQuery.comparing), as the door does");
+    /** P2: the database this environment's statements run on, as the runtime's connections declare it; null for none
+     *  (no runtime, or one that binds model data alone). */
+    public com.legend.model.ConnectionDefinition.@com.legend.base.Nullable DatabaseType database() {
+        if (runtimeFqn == null) {
+            return null;
         }
+        return com.legend.Compiler.executesOn(ctx, runtimeFqn) instanceof com.legend.database.Target.Declared d
+                ? d.type() : null;
     }
 
-    /** The edition's table for this environment's statements: made for the database they run on, as the runtime's
-     *  connections declare it ({@code Compiler.executesOn}), where the edition's rows depend on it. A runtime that
-     *  binds model data alone declares none (it runs on the platform's own engine, register S27, which is no database
-     *  of the audience's), so its table is made for no database. The lowering is configured after the resolver has
-     *  decided the runtime, so the database is read no earlier than that. */
-    private com.legend.lowering.EditionTable editionTable() {
-        Edition edition = edition();
-        if (!edition.rowsByDatabase() || runtimeFqn == null) {
-            return edition.table(null);
-        }
-        return edition.table(com.legend.Compiler.executesOn(ctx, runtimeFqn) instanceof com.legend.database.Target.Declared d
-                ? d.type() : null);
-    }
+    // (edition() and refuseAnothersEdition, the door's edition asked of its style and the check that a query was typed in
+    // it, C16a: deleted by build 4 of the one-edition program, 2026-12-04 -- the edition is the type-checker's alone,
+    // handed to it by the door that admits the code, TypedQuery.inEdition; the style is connection data)
 
-    /** A Lowerer configured by this environment: its frame's time zone, its style's text facets ({@link #styled}: the
-     *  texts only legend-pure writes, B8 (i)) and the trace text (legend-engine's result envelope, Phase 6's B5: gone
-     *  2026-11-30, part B's B8a, printed at the edge). (A relation's text facet, B17, went 2026-11-25 with stage
+    /** A Lowerer configured by this environment: its frame's time zone and its door's connection data. (Its style's
+     *  text facets went with census C10 and C11, 2026-12-03.) (The trace text, an activity's comment cell: gone 2026-12-03, C05 of the
+     *  one-edition program, the type-checker's words in legend-engine's edition, compiler.spec.edition.TraceComments.) (A relation's text facet, B17, went 2026-11-25 with stage
      *  B's B2b S5c: a relation's toString, its toCSV and a TDS's csv are lite's own texts, ProductRelationText; this
-     *  javadoc stood orphaned above traceText until the review of d6e94cdfe.) */
+     *  javadoc stood orphaned above the trace text until the review of d6e94cdfe.) */
     public com.legend.lowering.Lowerer configure(com.legend.lowering.Lowerer lowerer) {
         return lowerer.withDbTimeZone(timeZone())
-                .withStyled(styled())
-                .withTraceText(this::traceText);
+                .withObjectReferenceConnection(objectReferenceConnection());
+    }
+
+    /** The connection an object reference names, the door's connection data ({@code PlanStyle#objectReferenceConnection},
+     *  census C12d, 2026-12-03): the product's none, legend-engine's door its tests' declared connection. Private
+     *  since 2026-12-04 (build 3 of the one-edition program): its other reader, the edge's engine SQL, is deleted. */
+    private String objectReferenceConnection() {
+        return style.objectReferenceConnection();
     }
 }

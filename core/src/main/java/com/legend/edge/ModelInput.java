@@ -29,19 +29,29 @@ public sealed interface ModelInput {
             Objects.requireNonNull(code, "code");
         }
 
+        // F02 (the one-edition census's finding, 2026-12-02; the user's "8 okay", measured first): a model's text given
+        // to legend-engine's door is legend-engine's code, read in its grammar -- a lite extension (a SQLite connection,
+        // an inline association, a mapping written as a function) refused with legend-engine's own words, as
+        // legend-engine refuses it. Its grammar is lite's less its declared extensions, so text it accepts is the model
+        // lite's grammar reads.
+
         @Override
         public com.legend.compiler.element.ModelContext compile() {
-            return com.legend.Compiler.compileModel(code);
+            return com.legend.Compiler.compileModel(code, com.legend.parser.GrammarLevel.LEGEND_ENGINE);
         }
 
         @Override
         public <T> T with(LiteV1Api.Models models, java.util.function.Function<com.legend.compiler.element.ModelContext, T> use) {
+            // the text read in legend-engine's grammar first: a host holds a model by its text, read in lite's, which is
+            // the same model for a text legend-engine's accepts
+            com.legend.door.Parse.engineRecords(code);
             return models.with(code, use);
         }
 
         @Override
-        public List<String> compileErrors(java.util.function.Function<Throwable, String> words) {
-            return com.legend.Compiler.compileErrors(code, words, EngineComparisons.RULE);
+        public List<RuntimeException> compileFailures() {
+            return com.legend.Compiler.compileFailures(code, com.legend.parser.GrammarLevel.LEGEND_ENGINE,
+                    com.legend.compiler.spec.edition.Edition.ENGINE);
         }
     }
 
@@ -63,8 +73,8 @@ public sealed interface ModelInput {
         }
 
         @Override
-        public List<String> compileErrors(java.util.function.Function<Throwable, String> words) {
-            return com.legend.Compiler.compileErrors(model, words, EngineComparisons.RULE);
+        public List<RuntimeException> compileFailures() {
+            return com.legend.Compiler.compileFailures(model, com.legend.compiler.spec.edition.Edition.ENGINE);
         }
     }
 
@@ -75,14 +85,10 @@ public sealed interface ModelInput {
      *  one), a JSON model's for this use alone. */
     <T> T with(LiteV1Api.Models models, java.util.function.Function<com.legend.compiler.element.ModelContext, T> use);
 
-    /** The model compiled whole, every body included: its errors ({@code Compiler.compileErrors}), in the product's
-     *  words. */
-    default List<String> compileErrors() {
-        return compileErrors(e -> String.valueOf(e.getMessage()));
-    }
-
-    /** {@link #compileErrors()}, each error worded by {@code words} (the edge's route: legend-engine's; D1.6). */
-    List<String> compileErrors(java.util.function.Function<Throwable, String> words);
+    /** The model compiled whole, every body included, in legend-engine's edition: its errors themselves ({@code
+     *  Compiler.compileFailures}), which the route words (legend-engine's sentence, {@code PureMessages.compile}; D1.6;
+     *  the words a door's since the one-edition program's L7, C38, 2026-12-03). */
+    List<RuntimeException> compileFailures();
 
     /** A request's {@code model}: text or data; any other context is refused, naming it. */
     static ModelInput of(Json.Obj model) {

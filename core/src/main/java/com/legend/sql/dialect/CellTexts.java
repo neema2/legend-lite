@@ -14,7 +14,7 @@ import com.legend.sql.SqlFn;
  * {@link SqlFn#CONCAT_WS}, which skips an empty cell with its separator (Phase 3, 2026-11-16; until then each present
  * cell after the separator, the first separator cut, {@link #eachAfterSeparator}: H2's and SQLite's literal join is a
  * CONCAT chain, which kept an empty cell's separator, {@code 2,}, measured 2026-11-15). A pass of the base renderer, run before every other. (At the compatibility doors an empty cell's text is written as
- * legend-engine's {@code TDSNull} by a row of the door's table, {@code lowering.NamedRules}, before the renderer: the
+ * legend-engine's {@code TDSNull} by the editions' own function, {@code cellTextWritingEmpty}, before the renderer: the
  * edge's spelling pass that wrote it here went 2026-11-30, the edition program's step 8, B4.)
  */
 final class CellTexts {

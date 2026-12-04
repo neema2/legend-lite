@@ -73,7 +73,7 @@ class EdgeOnlyDataTest {
      *  by the orchestrator (06:40): a value starting "L-B." is a census line (counted); "READ_API" a fact of lite's own
      *  the edge reads (what it MEANS decides, not who reads it); "J40." a piece already counted on that line;
      *  "DEAD" data no one reads, deleted in train 17 by its package's owner (shrink-only, not a separation line);
-     *  "RULED_PENDING" a question before the user. */
+     *  "RULED_PENDING" a question before the user; "RULED" a piece the user ruled, their word quoted. */
     /** CP-7's ruling (the user, 2026-11-19 ~12:10), cited by each of a raise site's operand pieces. */
 
     static final Map<String, String> OPEN = Map.ofEntries(
@@ -83,20 +83,11 @@ class EdgeOnlyDataTest {
             // facts of lite's own (the orchestrator's rulings at J40 and 06:40)
             Map.entry("variant com.legend.sql.SqlDdl$DropSchema: by the edge",
                     "READ_API (2026-11-18): generic SQL DDL in lite's sealed MIR vocabulary (ruled READ_API at J40)"),
-            Map.entry("component com.legend.compiler.spec.typed.ExecutionContext#connectionInstance: by the edge",
-                    "READ_API (2026-11-18): lite's execution frame's own connection fact (ruled at J40)"),
-            Map.entry("component com.legend.compiler.spec.typed.ExecutionContext#quoteIdentifiers: by the edge",
-                    "READ_API (2026-11-18): lite's execution frame's own connection fact (ruled at J40)"),
-            Map.entry("component com.legend.compiler.spec.typed.ExecutionContext#storeFqn: by the edge",
-                    "READ_API (2026-11-18): lite's execution frame's own connection fact (ruled at J40)"),
-            // train 16 (F's e92c465d) moved planText to the edge's EnginePlans: a plan connection's class name and type
-            // are now read by the edge alone -- EdgeOnlyMembers' READ_API rows of the same members (guard-d16)
-            Map.entry("component com.legend.compiler.spec.typed.ExecutionContext$PlanConnection#className: by the edge",
-                    "READ_API (2026-11-18): a plan connection's own fact (ruled at J40; planText moved to the edge,"
-                            + " train 16)"),
-            Map.entry("component com.legend.compiler.spec.typed.ExecutionContext$PlanConnection#type: by the edge",
-                    "READ_API (2026-11-18): a plan connection's own fact (ruled at J40; planText moved to the edge,"
-                            + " train 16)"),
+            // (component ExecutionContext#connectionInstance, #quoteIdentifiers and #storeFqn, by the edge, READ_API since
+            // 2026-11-18: read for legend-engine's plan text alone and deleted with it, 2026-12-04, build 3 of the one-edition program (item 6 of the orchestrator's answer to its interim: a member that became test-only, deleted where it costs nothing); a shrink)
+            // (ExecutionContext$PlanConnection#className and #type, by the edge, READ_API since 2026-11-18: deleted
+            // 2026-12-04 with ExecutionContext's connectionName, the one-edition program's build 3, the user's ruling "Okay we can delete the second PlanGen" -- legend-engine's
+            // plan text named the connection, and nothing else read it; a shrink)
             Map.entry("component com.legend.testexecutionplan.EnumFacts#decodes: by the edge",
                     "READ_API (2026-11-18): lite's test plan's enum facts (plan-as-data slice 4)"),
             Map.entry("component com.legend.testexecutionplan.EnumFacts#enums: by the edge",
@@ -119,6 +110,18 @@ class EdgeOnlyDataTest {
                     "DEAD (2026-11-18): read by no one, no host or codec either; deleted in train 17 by sql's owner"),
             Map.entry("variant com.legend.sql.SqlDml$InsertFromTable: by none",
                     "DEAD (2026-11-18): made by no one; deleted in train 17 by sql's owner"),
+            // (what an edition swapped, TypedNativeCall$Written#args and #callee, ruled 2026-12-03 as read by the reference
+            // lane alone: gone the same day, when builtin.WrittenAs merged into the call's own record -- the user, "ideally
+            // merges into one way of writing", then "Okay agree with all" -- and its readers ask the call, writtenId,
+            // writtenName and writtenArgs, the same in every edition)
+            Map.entry("variant com.legend.testexecutionplan.PrintedAnswer$BooleanValue: by the edge",
+                    "RULED (2026-12-04, the one-seam program's build C; the user, 2026-12-04, its cost named to them -- the compiler's guarantee of each answer's type becomes a check at the run -- \"Okay I'm good with C\"): the typed answer of the ruled hook EdgeHearing#printed, made by the edge's printer and read by the run (its columns and rows); history, step 8's burndown row A9 (2026-11-29): a closed type on one member was tried first and two hook guards refused it (a ruled hook declares no nested type; a product member only the edge calls needs a ruled pin), and the user then agreed to four typed members, \"make it all strongly typed both ways in and out\"; this build returns to ONE member with a closed type, now a sealed type of the test plan's own package (testexecutionplan.PrintedAnswer), its variants made by the edge alone and pinned so"),
+            Map.entry("variant com.legend.testexecutionplan.PrintedAnswer$IntegerValue: by the edge",
+                    "RULED (2026-12-04, the one-seam program's build C; the user, 2026-12-04, its cost named to them -- the compiler's guarantee of each answer's type becomes a check at the run -- \"Okay I'm good with C\"): the typed answer of the ruled hook EdgeHearing#printed, made by the edge's printer and read by the run (its columns and rows); history, step 8's burndown row A9 (2026-11-29): a closed type on one member was tried first and two hook guards refused it (a ruled hook declares no nested type; a product member only the edge calls needs a ruled pin), and the user then agreed to four typed members, \"make it all strongly typed both ways in and out\"; this build returns to ONE member with a closed type, now a sealed type of the test plan's own package (testexecutionplan.PrintedAnswer), its variants made by the edge alone and pinned so"),
+            Map.entry("variant com.legend.testexecutionplan.PrintedAnswer$Lines: by the edge",
+                    "RULED (2026-12-04, the one-seam program's build C; the user, 2026-12-04, its cost named to them -- the compiler's guarantee of each answer's type becomes a check at the run -- \"Okay I'm good with C\"): the typed answer of the ruled hook EdgeHearing#printed, made by the edge's printer and read by the run (its columns and rows); history, step 8's burndown row A9 (2026-11-29): a closed type on one member was tried first and two hook guards refused it (a ruled hook declares no nested type; a product member only the edge calls needs a ruled pin), and the user then agreed to four typed members, \"make it all strongly typed both ways in and out\"; this build returns to ONE member with a closed type, now a sealed type of the test plan's own package (testexecutionplan.PrintedAnswer), its variants made by the edge alone and pinned so"),
+            Map.entry("variant com.legend.testexecutionplan.PrintedAnswer$Text: by the edge",
+                    "RULED (2026-12-04, the one-seam program's build C; the user, 2026-12-04, its cost named to them -- the compiler's guarantee of each answer's type becomes a check at the run -- \"Okay I'm good with C\"): the typed answer of the ruled hook EdgeHearing#printed, made by the edge's printer and read by the run (its columns and rows); history, step 8's burndown row A9 (2026-11-29): a closed type on one member was tried first and two hook guards refused it (a ruled hook declares no nested type; a product member only the edge calls needs a ruled pin), and the user then agreed to four typed members, \"make it all strongly typed both ways in and out\"; this build returns to ONE member with a closed type, now a sealed type of the test plan's own package (testexecutionplan.PrintedAnswer), its variants made by the edge alone and pinned so"),
             // the user's pending proposal A
             Map.entry("component com.legend.executionplan.ExecutionPlan$Sql#tree: by none",
                     "RULED_PENDING (2026-11-18): the user's proposal A -- drop the unread MIR tree from run plans (G11)"),
@@ -158,8 +161,8 @@ class EdgeOnlyDataTest {
             // L-B.PlanParam (the orchestrator's ruling of 2026-11-18, train 18): the parameter's declared Pure type as a
             // value class, a fact about the user's program, read for the product's own decision -- sql.EnumValueTables
             // tests ENUM to choose the value-table IN (applied by PlanMaker and ProgramState); only the template
-            // spellings (DATETIME->TIMESTAMP, DB2 BOOLEAN, quoted ENUM, InProtocol's OTHER) are the edge's, in its
-            // dialects and EngineParams. E-Java renamed it (df50405375: Kind -> ValueType, the component kind ->
+            // spellings (DATETIME->TIMESTAMP, DB2 BOOLEAN, quoted ENUM, the in-list temp-table protocol's OTHER) are the edge's, in its
+            // dialects and the plan's template parameters. E-Java renamed it (df50405375: Kind -> ValueType, the component kind ->
             // valueType; the wire key "kind" kept, the plan version unchanged): this row followed, 2026-11-18
             "component com.legend.sql.SqlExpr$PlanParam#valueType",
             "2026-11-18: the parameter's declared value class, the user's program's; EnumValueTables decides by it");

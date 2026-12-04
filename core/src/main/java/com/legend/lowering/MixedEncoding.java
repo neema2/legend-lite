@@ -546,11 +546,10 @@ final class MixedEncoding {
      *  ({@link #kindOf}); under an UPCAST to {@code Number}, {@code Any} or the abstract {@code Date}, the kind of
      *  what the upcast is written over ({@code 1->cast(@Number)} is the Integer, {@code [1D]->cast(@Number)} holds
      *  Decimals); through what keeps or reorders the values it is given ({@code filter}, {@code sort}, a
-     *  deduplication, {@code take}, {@code drop}, {@code slice}); and through {@code toOne}, {@code first},
-     *  {@code last}, {@code at} and {@code head}, which answer one of its values. Null for anything else of such a
-     *  type -- a column (its type is its column's: {@link #kindOfValue}), a conditional, arithmetic, a parameter:
-     *  the SQL type there is a promotion of several kinds or unknown, never the value's own, and no caller reads it
-     *  as one (review 5 of step 6B's slice 3, blocker 1). */
+     *  deduplication, {@code take}, {@code drop}, {@code slice}); through {@code toOne}, {@code first}, {@code last},
+     *  {@code at} and {@code head}, which answer one of its values; through arithmetic, its operands' join
+     *  ({@code HeldValues.joinedKind}, 2026-12-03). Null for a column ({@link #kindOfValue}), a conditional, a
+     *  parameter: there the SQL type is a promotion or unknown (review 5 of step 6B's slice 3, blocker 1). */
     static @com.legend.base.Nullable String kindThroughUpcasts(TypedSpec spec) {
         String fixed = kindOf(spec);
         if (fixed != null) {
@@ -564,7 +563,7 @@ final class MixedEncoding {
         }
         // (what keeps, reorders or picks among the values it is given holds what its source holds: a filter, a sort,
         // a take, a deduplication, toOne, first, at -- the one list of them is the type-checker's,
-        // EqualityClasses.valuesOf; step 6B, slice 5: read past a sort, [2, 1]->cast(@Number)->sort() against Floats
+        // HeldValues.valuesOf; step 6B, slice 5: read past a sort, [2, 1]->cast(@Number)->sort() against Floats
         // was the database's own = and answered true)
         TypedSpec of = com.legend.compiler.spec.typed.HeldValues.valuesOf(spec);
         if (of != null) {
@@ -572,7 +571,8 @@ final class MixedEncoding {
         }
         return spec instanceof com.legend.compiler.spec.typed.TypedCast c && !c.wire()
                 && c.target().equals(t) && (CastPolicy.isWidening(c.source().info().type(), t)
-                        || t instanceof Type.ClassType) ? kindThroughUpcasts(c.source()) : null;
+                        || t instanceof Type.ClassType) ? kindThroughUpcasts(c.source())
+                : com.legend.compiler.spec.typed.HeldValues.joinedKind(spec, MixedEncoding::kindThroughUpcasts);
     }
 
     /** The ONE kind the elements of the list {@code list} hold where the query's text names it: the list's own

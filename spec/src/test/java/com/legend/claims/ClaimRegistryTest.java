@@ -120,5 +120,7 @@ public class ClaimRegistryTest {
     // functions of the language, so this ledger has no row for them. The fact the pins held -- no product class
     // chooses one -- is SystemArchitectureTest.anEditionsTableAloneNamesARule's, over the compiled classes. The two pins
     // were the user's; their replacement by that rule is put to the user (the plan record's section 6b), under the
-    // standing word of 2026-11-25 on small ruled changes.
+    // standing word of 2026-11-25 on small ruled changes. That rule went 2026-12-02 with its subject (the one-edition
+    // program's L4, census C17/C18: the tables and lowering.NamedRule deleted); legend-engine's substring is a function
+    // of the core the type-checker writes for its edition's code, settled per database by OfTheDatabase.
 }

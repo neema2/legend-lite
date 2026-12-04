@@ -105,7 +105,7 @@ public record ProgramFacts(boolean effects, boolean seedsInlineCsv, boolean verd
         // the effect scan itself, statement by statement (step 9's S9, 2026-11-30: until then the planner's
         // ProgramFacts.of(...).effects(), a record the test planner keeps): a reading of the program, no compile check --
         // the door that admitted the program checks its code
-        com.legend.compiler.spec.SpecCompiler specs = new com.legend.compiler.spec.SpecCompiler(ctx, com.legend.compiler.spec.CrossTypeRule.AS_WRITTEN);
+        com.legend.compiler.spec.SpecCompiler specs = com.legend.compiler.spec.SpecCompiler.unchecked(ctx);
         java.util.Map<com.legend.model.FunctionId, Boolean> memo = new java.util.HashMap<>();
         boolean effects = false;
         for (com.legend.compiler.spec.typed.TypedSpec s : specs.typeQueryBody(resolved)) {

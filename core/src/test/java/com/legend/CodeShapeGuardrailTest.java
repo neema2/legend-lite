@@ -60,6 +60,10 @@ class CodeShapeGuardrailTest {
             // the function whose body is being typed, set and restored with Typer.compared by the same Typer.comparing,
             // so a comparison kept for its call can name the function in its refusal
             "Typer.comparedIn",
+            // 2026-12-02 (P4 of the one-edition proof, mixed editions): the edition of the code being typed now and its
+            // comparison setting, set and restored around each function body by Typer.inEdition (a body is its own
+            // package's edition), one instance per query's typing, as Typer.compared
+            "Typer.edition", "Typer.crossTypes",
             // 2026-11-11 (B4, the audit's finding 2): one program's decision of its model's registration on the
             // process's catalog, a latch set once by the program's planning (ProgramState.registerOnTheCatalog), and the
             // load it decided, placed ahead of every step that reads the catalog -- one instance per program pass
@@ -128,9 +132,7 @@ class CodeShapeGuardrailTest {
             // reads in flight on an enclosing row's behalf (2026-10-15): the depth the resolvers consult so a
             // correlated read spends no pass's fold budget; raised and lowered around the read
             "Lowerer.correlatedReads",
-            // the style's WHERE merges for this lowering (L10, 2026-11-18): made at the first merge from the style the
-            // Lowerer is handed (withStyled, itself a mutable field), one per lowering; the edge's keeps its zone split
-            "Lowerer.whereZones",
+            // (Lowerer.whereZones, the style's WHERE merges for this lowering, L10: deleted 2026-12-02, the one-edition program's L2, census C12e/C12f: every door writes the EXISTS as lowered and appends its conjuncts (S367 amended by the user's word); a down move)
             // a raw grid report's input in flight (2026-10-31, the planner-driver seam program's S3c): the depth
             // rawGrid consults so a report reads its grid as the grid itself, never as its rows' cells; raised and
             // lowered around the input's lowering, correlatedReads' lifecycle
@@ -200,6 +202,10 @@ class CodeShapeGuardrailTest {
             // legend-pure's text of a relation, a run's receiver (stage B's B2, B2b S1, 2026-11-24): the columns as
             // announced and whether the result has ended -- the same one-answer cursor shape, scoped to one run
             "PureRelationTextWriter.columns", "PureRelationTextWriter.ended",
+            // 2026-12-03 (the one-edition program's L7, census C34): legend-pure's cell text, a receiver in front of the
+            // Arrow writer (edge.Presenter's LegendPureCells): the columns as announced and whether any holds text --
+            // the same sink protocol's state, scoped to one result's stream, as the writers' columns are
+            "Presenter.columns", "Presenter.respells",
             // 2026-11-30 (the edition program's step 8, part B, items 8 and 9 / BURNDOWN B11; the user's direction of
             // 2026-11-30, "make it do something sane and cheap in lite and record the difference"): pure/v1 execute's
             // value answers, two run receivers of the same one-answer cursor shape, one instance per run -- a folded
@@ -308,7 +314,8 @@ class CodeShapeGuardrailTest {
             // option (builder-style, set once before lower())
             // (Lowerer.shape -> Lowerer.existsJoinable, 2026-11-18, J40, the orchestrator's ruling (7): the shape's forms
             // are the plan style's alone, its one remaining field the planner's fact, set once by withExistsJoinable)
-            "Lowerer.verbatimEquality", "Lowerer.existsJoinable",
+            // (Lowerer.existsJoinable: deleted 2026-12-02, the one-edition program's L2, census C12e/C12f: every door writes the EXISTS as lowered and appends its conjuncts (S367 amended by the user's word); a down move)
+            "Lowerer.verbatimEquality",
             // a DateTime's text in a message, the style's two-form answer (census B9, 2026-11-17): builder-style, set
             // once by withStyled before lower(), beside the style's other text facets
             "Lowerer.dateTimes",   // engineText until 2026-11-17 (Phase 6's B5: a LoweringShape, the edge's choice)
@@ -319,12 +326,15 @@ class CodeShapeGuardrailTest {
             // lite's own planning options (PlanOption, 2026-11-07: the deterministic as-of join): builder-style, set
             // once before lower() beside the features, same lifecycle
             "Lowerer.deterministicAsOf",
-            // the plan style's text forms and plain raises the static helpers read (lowering.Styled: legend-pure's only
-            // texts, a list's text -- the product's own or the edge's -- and the raises written plain), builder-style,
-            // set once by PlanEnv.configure before lower(), same lifecycle (the separation census's B8, TEXT_FORMS,
-            // 2026-11-17; Lowerer.plainRaises, B7's of the same day, folded into it). Made visible 2026-11-17:
-            // declared over two lines since B17/B8, unseen by the line-based guard; not new state
-            "Lowerer.styled",
+            // (Lowerer.styled, the plan style's text forms the static helpers read (the separation census's B8,
+            // 2026-11-17): deleted 2026-12-03 with census C10 and C11 of the one-edition program -- a list's text is
+            // Pure's in every edition, and a written DateTime's legend-pure's where an edition writes dateTimeTextAsPure;
+            // a guard moving down)
+            // + 2026-12-03 (the one-edition program's L7, census C12d, the user's "Connection - okay"): an object
+            // reference's connection, the door's connection data the planner hands the lowering (PlanStyle
+            // #objectReferenceConnection), builder-style, set once by PlanEnv.configure before lower(), the same lifecycle
+            // as the time zone's; a lowering form of the style's two-form kind until then (LoweringForms)
+            "Lowerer.objectReferenceConnection",
             // the planner's answer for a comparison of two whole sides met inside an expression (2026-11-27, the
             // edition program's step 6; the user: "why cant we do the work we promised to get to one equality?"):
             // builder-style, set by the planner's lowerer factories (withWholeComparisons) before lower(); and, since
@@ -364,10 +374,13 @@ class CodeShapeGuardrailTest {
             // serialize arm, consumed at the envelope build — same
             // per-resolution frame lifecycle
             "StoreResolver.checkedEnvelope",
-            // a graph fetch's key arguments in the plan's style (D1.2, 2026-11-15): set once by the planner that
-            // builds the resolver (BodyPlanner.resolver), read at the envelope build, carried to each emission it
-            // copies -- the same per-resolution frame lifecycle as serializeTypeCfg
-            "StoreResolver.graphKeyText", "GraphEmission.keyText",
+            // (StoreResolver.graphKeyText and GraphEmission.keyText, a graph fetch's key arguments in the plan's style,
+            // D1.2: deleted 2026-12-03, C06 of the one-edition program -- a key with arguments is the call as Pure writes
+            // it, spelled where it is built)
+            // 2026-12-02 (P2 of the one-edition proof): the planner's settling of a function whose answer depends on the
+            // statement's database, set once by the planner that builds the resolver (BodyPlanner.resolver), as
+            // graphKeyText was until C06
+            "StoreResolver.settled",
             "SyntheticHeads.count", "Lowerer.tdsCounter", "Lowerer.aliasCounter",
             "UserCallInliner.fresh", "Bindings.contravariantDepth",
             // walk-scoped mode flag: inside a postprocessor-CONFIG
@@ -407,9 +420,14 @@ class CodeShapeGuardrailTest {
             // 2026-11-16 (phase D's Phase 2, raises as SITES: the same field, now the statement's numbered raise
             // sites rather than its kinds; no new entry)
             "AnsiSqlRenderer.raiseSites",
-            // 2026-11-16 (W8 of docs/records/d-plan-2026-11-16.md): the edge's engine receiver's execution and writer,
-            // told by the run before any column (ResultSink.execution, planned) and read after; one answer each
-            "EngineAnswers.execution", "EngineAnswers.writer",
+            // 2026-11-16 (W8 of docs/records/d-plan-2026-11-16.md): the edge's engine receiver's writer, made when it is
+            // told the answer before any column (ResultSink.answers) and read after; one answer each
+            // (EngineAnswers.execution: gone 2026-12-03, census C35 -- the execution is the answer's, result.Answer)
+            "EngineAnswers.writer",
+            // 2026-12-03 (the one-edition program's L7, census C35, the user's "Yes on run id"): lite's query/run
+            // receivers' run, told with the answer before any column and read once the run is over, to answer it as
+            // the route's header (LiteV1Planning.EXECUTION_HEADER); one answer each, as the columns are
+            "LiteV1Planning.execution",
             // 2026-10-17 (docs/MONGODB_PLAN_2026_10_16.md §5.1): the MongoDb pipeline writer's stage counter -- Stages
             // IS the frame object, one per pipeline level, scoped to one render() as the renderer's cursor is: it
             // puts the comma before every stage but the first
@@ -529,11 +547,14 @@ class CodeShapeGuardrailTest {
      * {@code protocol/SetIds.java} (audit 2026-09-15 P2-1: sixteen sites spelled
      * it, one spelled a different rule; it moved from {@code model/SetId.java},
      * which delegates to it, 2026-10-21 with the protocol program's leg 8 last
-     * step: the parser, which builds records only, needs the rule too). The two
-     * other files listed spell the same substitution for OTHER names (a plan's
-     * enum-map label, an expression alias) and are not set ids. */
+     * step: the parser, which builds records only, needs the rule too). The
+     * other file listed spells the same substitution for OTHER names (an
+     * expression alias) and is not a set id (a plan's enum-map label's spelling
+     * left the list 2026-12-04 with legend-engine's plan text for tests, build 3
+     * of the one-edition program, the user's ruling "Okay we can delete the
+     * second PlanGen"). */
     private static final Set<String> SET_ID_SPELLING_OWNERS = Set.of(
-            "SetIds.java", "PlanText.java", "CallShapes.java");
+            "SetIds.java", "CallShapes.java");
 
     @Test
     void setIdSpellingHasOneOwner() throws IOException {

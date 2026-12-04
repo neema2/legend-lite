@@ -184,7 +184,7 @@ public class PctExecuteNative extends NativeFunction {
             // a message — is DELETED; native errors cross whole.
             // the error in the lane's audience's words, every error alike (PctPlanRoute.Audience#words: legend-pure's
             // for legend-pure's suite, read through the edge; lite's own under lite's rules; 2026-11-21, PR #130)
-            throw new PureExecutionException(src, PctPlanRoute.Audience.current().words(e), e);
+            throw new PureExecutionException(src, PctPlanRoute.door().words(e), e);
         }
     }
 }

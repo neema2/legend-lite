@@ -13,7 +13,7 @@ import java.util.List;
 /**
  * THE SHIPPED SERVER'S COMPOSITION ROOT (phase D's D1.0b, the orchestrator's ruling of 2026-11-12): lite's own server
  * ({@link LegendHttpServer}, its own routes) with legend-engine's API mounted beside them, for upstream's clients --
- * the pure/v1 routes ({@link PureV1Routes}, planned and run through the edge's dialects in pure/v1's style, {@link PureText#PURE_V1}),
+ * the pure/v1 routes ({@link PureV1Routes}, planned and run through the edge's dialects in pure/v1's style, {@link PureText#EDGE_CONNECTION}),
  * the saved-query store under legend-engine's path (an adapter over the product's store, the same one lite's own
  * {@code /api/lite/v1/queries} reaches), and its current user. The product server runs alone without any of it (G5:
  * the edge depends on the product, never the reverse).
@@ -30,8 +30,7 @@ public final class EdgeServer {
      *  (the user's ruling of 2026-11-20 ~07:55: {@link PureV1Routes#asLegendEngine}). */
     public static final LegendHttpServer.Mount UPSTREAM = context -> List.of(
             pureV1(runner(context.sources())),
-            engineShaped(LegendHttpServer.storeRoutes(QUERY_STORE, context.queryStore(), context.cubeStore(),
-                    EdgeServer::storeWords)),
+            engineStore(context.queryStore(), context.cubeStore()),
             currentUser());
 
     /** The run of an upstream execute: the product's door, planned in the edge's dialects, its file: sources fenced
@@ -40,7 +39,7 @@ public final class EdgeServer {
         // planned in the edge's style; a raise says the one catalog's sentence, legend-pure's, as the product's run
         // words it (stage B's BE, 2026-11-21: until then RaisedWords reworded it here)
         return (query, runtime, output) -> com.legend.Execution.runOnProjectDatabases(query, runtime, sources,
-                PureText.PURE_V1, output);
+                PureText.EDGE_CONNECTION, output);
     }
 
     /** The shipped route's runner, by its type: what an edge golden net that claims to record pure/v1 must run
@@ -94,31 +93,28 @@ public final class EdgeServer {
     public static void main(String[] args) throws IOException {
         LegendHttpServer.serve(args, UPSTREAM);
     }
-    /** LEGEND-ENGINE'S SENTENCE OF A QUERY STORE'S REFUSAL: {@link StoreWords} (moved there 2026-11-16, the P2
-     *  checkpoint audit's M2: the query-store page words upstream's path with it too). */
-    public static String storeWords(com.legend.queries.SavedQueries.Refusal r) {
-        return StoreWords.of(r);
-    }
-
-    /** The product store's routes at legend-engine's path, each refusal in legend-engine's shape ({@link
-     *  StoreWords#engineShape}; J9 of the edge audit, 2026-11-17: the envelope moved here from the product's store). */
-    static LegendHttpServer.Routes engineShaped(LegendHttpServer.Routes store) {
+    /** The product store's routes at legend-engine's path, each answer in legend-engine's shape and words ({@link
+     *  StoreWords#engineAnswer}; J9 of the edge audit, 2026-11-17: the envelope moved here from the product's store;
+     *  the one-edition program's L7, C39, 2026-12-03: the words too, from the store's typed refusal). */
+    static LegendHttpServer.Routes engineStore(@com.legend.base.Nullable com.legend.queries.SavedQueries queryStore,
+            @com.legend.base.Nullable com.legend.queries.SavedCubes cubeStore) {
         return new LegendHttpServer.Routes() {
             @Override
             public String prefix() {
-                return store.prefix();
+                return QUERY_STORE;
             }
 
             @Override
             public boolean rawPath() {
-                return store.rawPath();
+                return true;
             }
 
             @Override
             public com.legend.server.LiteV1Api.Answer answer(String method, String path,
-                    @com.legend.base.Nullable String rawQuery, String body) throws java.io.IOException {
-                com.legend.server.LiteV1Api.Answer a = store.answer(method, path, rawQuery, body);
-                return new com.legend.server.LiteV1Api.Answer(a.status(), StoreWords.engineShape(a.status(), a.json()));
+                    @com.legend.base.Nullable String rawQuery, String body) {
+                com.legend.queries.SavedQueries.Answer a =
+                        LegendHttpServer.storeAnswer(QUERY_STORE, queryStore, cubeStore, method, path, rawQuery, body);
+                return new com.legend.server.LiteV1Api.Answer(a.status(), StoreWords.engineAnswer(a));
             }
         };
     }

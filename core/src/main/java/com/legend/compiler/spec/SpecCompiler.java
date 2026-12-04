@@ -49,15 +49,40 @@ public final class SpecCompiler {
 
     private final ModelContext ctx;
 
+    /** A compiler of lite's own edition. */
     public SpecCompiler(ModelContext ctx) {
-        this(ctx, LiteCrossTypeRule.INSTANCE);
+        this(ctx, com.legend.compiler.spec.edition.Edition.LITE);
     }
 
-    /** A compiler whose comparisons across types are {@code crossTypes}'s: a door's setting for the query it admits
-     *  ({@link CrossTypeRule}; {@code TypedQuery.comparing}). */
-    public SpecCompiler(ModelContext ctx, CrossTypeRule crossTypes) {
+    /** A compiler of {@code edition}'s code: the one value a door hands the type-checker for meaning
+     *  ({@code TypedQuery.inEdition}; the one-edition program's E-2, 2026-12-01). */
+    public SpecCompiler(ModelContext ctx, com.legend.compiler.spec.edition.Edition edition) {
+        this(ctx, com.legend.compiler.spec.edition.Editions.all(edition));
+    }
+
+    /** A compiler of code in more than one edition (P4, 2026-12-02): the query in the admitted edition, each function's
+     *  body in its package's ({@link com.legend.compiler.spec.edition.Editions}). */
+    public SpecCompiler(ModelContext ctx, com.legend.compiler.spec.edition.Editions editions) {
+        this(ctx, editions, com.legend.compiler.spec.edition.EditionRules.crossTypes(editions.admitted()));
+    }
+
+    /** A compiler whose comparisons across types are {@code crossTypes}'s, in lite's edition otherwise: the type-checker's
+     *  own tests drive its setting through here ({@code CrossTypeRuleTest}). A door hands an edition, never a setting. */
+    SpecCompiler(ModelContext ctx, CrossTypeRule crossTypes) {
+        this(ctx, com.legend.compiler.spec.edition.Editions.all(com.legend.compiler.spec.edition.Edition.LITE),
+                crossTypes);
+    }
+
+    private SpecCompiler(ModelContext ctx, com.legend.compiler.spec.edition.Editions editions, CrossTypeRule crossTypes) {
         this.ctx = ctx;
-        this.typer = new Typer(ctx, new InferenceKernel(ctx), java.util.Objects.requireNonNull(crossTypes));
+        this.typer = new Typer(ctx, new InferenceKernel(ctx), editions, java.util.Objects.requireNonNull(crossTypes));
+    }
+
+    /** A compiler for a reading that is no compile check ({@link CrossTypeRule#AS_WRITTEN}): the planner's own account of
+     *  a program (its facts, a nested query's lineage), where the code was or will be checked by the door that admitted
+     *  it. Lite's comparison functions, and no comparison across types checked. */
+    public static SpecCompiler unchecked(ModelContext ctx) {
+        return new SpecCompiler(ctx, CrossTypeRule.AS_WRITTEN);
     }
 
     private TypedSpec viewBody(TypedFunction fn) {
@@ -323,11 +348,13 @@ public final class SpecCompiler {
         return typer.typeBody(expr, env, Expected.infer());
     }
 
-    /** {@code call}, a comparison a planner builds for this query after it was typed (an assert's condition written
-     *  as the comparison it means, {@code AssertConditions.assertAsPredicate}), as a call of the function this query's
-     *  code compares by: the type-checker's choice, asked of it. Itself where it is no comparison of the
-     *  families ({@code builtin.Comparisons}), where the query is lite's own, and for no call at all. */
-    public @com.legend.base.Nullable TypedSpec asThisQueryCompares(@com.legend.base.Nullable TypedSpec call) {
+    /** {@code call}, a call a planner builds for this query after it was typed (an assert's condition written as the
+     *  comparison it means, {@code AssertConditions.assertAsPredicate}; an assert's message written as the
+     *  {@code format} it means, {@code AssertMessages}), as a call of the function this query's code means by it: the
+     *  type-checker's choice in the code's edition, asked of it. Itself where the edition writes no other function for
+     *  it, and for no call at all. (Named {@code asThisQueryCompares} until census C11 of the one-edition program,
+     *  2026-12-03, when the assert's message became its second use.) */
+    public @com.legend.base.Nullable TypedSpec asTheEditionMeans(@com.legend.base.Nullable TypedSpec call) {
         return call == null ? null : typer.doorsOwn(call);
     }
 
@@ -341,9 +368,19 @@ public final class SpecCompiler {
         return typer.comparing(Typer.Compared.QUERY, () -> typer.compared(call, call.callee(), call.args(), call.pos()));
     }
 
-    /** The functions this compiler's code compares by: its comparison setting's ({@link CrossTypeRule#comparing}). */
-    public CrossTypeRule.Comparing comparing() {
-        return typer.comparingBy();
+    /** The equality function this code compares by (P7 of the one-edition program, reworked in its L3, 2026-12-02):
+     *  the function the type-checker chooses for an {@code ==} written in it -- lite's {@code equal}, or the one its
+     *  edition compares by. A test body's plan names it, and the host judge implements it; never an audience. */
+    public com.legend.model.FunctionId equalityFunction() {
+        com.legend.model.FunctionId lites = com.legend.model.FunctionId.of(com.legend.builtin.Pure.EQUAL__ANY_MANY__ANY_MANY);
+        com.legend.model.FunctionId editions =
+                com.legend.compiler.spec.edition.EditionRules.comparisonFunction(typer.edition(), lites);
+        return editions == null ? lites : editions;
+    }
+
+    /** The edition of the code this compiler types. */
+    public com.legend.compiler.spec.edition.Edition edition() {
+        return typer.edition();
     }
 
     /** {@code comparison}, one written in a function between values whose types the caller gives, answered by the

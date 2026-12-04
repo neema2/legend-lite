@@ -37,16 +37,13 @@ class PureOnlyTextTest {
                     () -> Lean.run(model, "|format('%05d', [-3])", StorelessRuntime.RUNTIME, c));
             assertTrue(String.valueOf(refused.getMessage()).contains("format's %05d")
                     && refused.getMessage().contains("compatibility edge's"), refused.toString());
-            assertEquals("'a'", scalar(Lean.runInStyle(model, "|format('%r', ['a'])", StorelessRuntime.RUNTIME, backend,
-                    com.legend.edge.PureText.UPSTREAM)), backend.name());
+            assertEquals("'a'", scalar(Lean.runAt(model, "|format('%r', ['a'])", StorelessRuntime.RUNTIME, backend,com.legend.testing.EdgeDoors.PURE)), backend.name());
             Exception instance = assertThrows(Exception.class,
                     () -> Lean.run(model, "|^s::P(name='a')->toString()", StorelessRuntime.RUNTIME, c));
             assertTrue(String.valueOf(instance.getMessage()).contains("toString of an instance")
                     && instance.getMessage().contains("graph fetch"), instance.toString());
-            assertTrue(scalar(Lean.runInStyle(model, "|^s::P(name='a')->toString()", StorelessRuntime.RUNTIME, backend,
-                    com.legend.edge.PureText.UPSTREAM)).startsWith("@_"), backend.name());
-            assertEquals("-00003", scalar(Lean.runInStyle(model, "|format('%05d', [-3])", StorelessRuntime.RUNTIME, backend,
-                    com.legend.edge.PureText.UPSTREAM)), backend.name());
+            assertTrue(scalar(Lean.runAt(model, "|^s::P(name='a')->toString()", StorelessRuntime.RUNTIME, backend,com.legend.testing.EdgeDoors.PURE)).startsWith("@_"), backend.name());
+            assertEquals("-00003", scalar(Lean.runAt(model, "|format('%05d', [-3])", StorelessRuntime.RUNTIME, backend,com.legend.testing.EdgeDoors.PURE)), backend.name());
         }
     }
 
@@ -76,8 +73,7 @@ class PureOnlyTextTest {
         expected.put("|toRepresentation(1.0e20)", "100000000000000000000.0");
         expected.put("|toRepresentation(1.0e20 * 1.0)", "100000000000000000000.0");
         for (var e : expected.entrySet()) {
-            assertEquals(e.getValue(), scalar(Lean.runInStyle(model, e.getKey(), StorelessRuntime.RUNTIME, backend,
-                    com.legend.edge.PureText.UPSTREAM)), backend.name() + ": " + e.getKey());
+            assertEquals(e.getValue(), scalar(Lean.runAt(model, e.getKey(), StorelessRuntime.RUNTIME, backend,com.legend.testing.EdgeDoors.PURE)), backend.name() + ": " + e.getKey());
         }
     }
 
@@ -97,8 +93,8 @@ class PureOnlyTextTest {
                         + "; 0;}))";
                 assertEquals(guard.get(1), assertThrows(Exception.class,
                         () -> Lean.run(model, query, StorelessRuntime.RUNTIME, c)).getMessage(), guard.get(0));
-                assertEquals(guard.get(1), assertThrows(Exception.class, () -> Lean.runInStyle(model, query,
-                        StorelessRuntime.RUNTIME, backend, com.legend.edge.PureText.UPSTREAM)).getMessage(),
+                assertEquals(guard.get(1), assertThrows(Exception.class, () -> Lean.runAt(model, query,
+                        StorelessRuntime.RUNTIME, backend, com.legend.testing.EdgeDoors.PURE)).getMessage(),
                         guard.get(0));
             }
         }

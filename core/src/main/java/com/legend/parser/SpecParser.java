@@ -143,8 +143,8 @@ import java.util.Objects;
  * <h3>Precedence (the engine's {@code DomainParseTreeWalker}, verbatim)</h3>
  * <p>The top level reproduces the engine's
  * {@code combinedExpression = expression (arithmeticPart | booleanPart)*}
- * walk exactly &mdash; including its accumulator-threading quirks (see
- * {@link EngineQuirks}) &mdash; so the tree the compiler receives IS the
+ * walk exactly &mdash; including its accumulator-threading (Pure's association of
+ * arithmetic after a comparison, {@code OperatorParts.processOp}) &mdash; so the tree the compiler receives IS the
  * tree the wire describes; the emitter has no shape patches. Grammar
  * facts this encodes (M3ParserGrammar.g4:199-211):
  * <ul>

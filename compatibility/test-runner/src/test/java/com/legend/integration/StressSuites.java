@@ -85,10 +85,11 @@ final class StressSuites {
         ServiceTestRunner.Sessions policy = c.sessions() != null ? c.sessions()
                 : backend.type() == com.legend.testbackend.RefereeBackend.instance().type() ? ServiceTestRunner.Sessions.FRESH_PER_TEST
                         : ServiceTestRunner.Sessions.SHARED;
-        // each: a private in-memory database per session, as the backend opens it; H2's carries the engine's own
-        // session settings (the H2 dialect's: its session statement's NON_KEYWORDS incl VALUE/YEAR, and its
-        // database's MODE=LEGACY on the URL, plan data since 2026-11-12), as the engine's test connection does — a
-        // bare in-memory H2 refused ESG_METRIC.VALUE
+        // each: a private in-memory database per session, the one legend-engine's style declares (ServiceSessions: a
+        // service's test is a legend-engine project's, F09); H2's carries the engine's own session settings (its
+        // session statement's NON_KEYWORDS incl VALUE/YEAR, and its database's MODE=LEGACY on the URL, its
+        // connection's data since L6), as the engine's test connection does — a bare in-memory H2 refused
+        // ESG_METRIC.VALUE
         var sessionType = backend.type();
         // the ledgers' names: the platform's lane bare, any other suffixed with its backend's name
         String suffix = backend == TestBackends.platform() ? "" : "-" + backend.name();
@@ -112,7 +113,7 @@ final class StressSuites {
             }
         };
         try (var runner = new ServiceTestRunner(ctx,
-                backend::openSession, policy, sessionType, sink);
+                () -> ServiceSessions.of(backend), policy, sessionType, sink);
              var progress = Files.newBufferedWriter(progressPath)) {
             for (var svc : services) {
                 if (!only.isEmpty() && !svc.qualifiedName().contains(only)) {

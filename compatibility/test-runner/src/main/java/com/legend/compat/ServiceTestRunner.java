@@ -245,12 +245,17 @@ public final class ServiceTestRunner implements AutoCloseable {
     }
 
     /** The TEST PLAN {@code svc}'s test {@code testId} of suite {@code suiteId} runs, as JSON, planned and never run
-     *  (the data-in-the-plan design's M4 guard, 2026-11-09: a suite's data reaches the plan only as a load). */
+     *  (the data-in-the-plan design's M4 guard, 2026-11-09: a suite's data reaches the plan only as a load): the body
+     *  admitted and planned as the run admits and plans it, at legend-engine's door for a project's tests
+     *  ({@link EngineProjectAudience}, its options and its admit). */
     public String planJson(ServiceDefinition svc, String suiteId, String testId) {
-        return planJson(svc, suiteId, testId, com.legend.testdoor.ExecuteOptions.NONE);
+        return planJson(svc, suiteId, testId, EngineProjectAudience.INSTANCE.options(true));
     }
 
-    /** {@link #planJson(ServiceDefinition, String, String)} planned under {@code options} (an edge's, for one). */
+    /** {@link #planJson(ServiceDefinition, String, String)} planned under {@code options} (a recording edge's, for one),
+     *  the body admitted as the run admits it, legend-engine's ({@link EngineProjectAudience#admitted}). Build 4 of the
+     *  one-edition program, 2026-12-04 (its audit's fix 5): until then the body was typed in lite's edition and planned
+     *  under the caller's options, which a door's planning check refused for an edge's style until build 4 deleted it. */
     public String planJson(ServiceDefinition svc, String suiteId, String testId, com.legend.testdoor.ExecuteOptions options) {
         for (Protocol.PServiceTestSuite suite : java.util.Objects.requireNonNull(svc.testSuites())) {
             for (Protocol.PServiceTestSuite.PSuiteTest test : suite.tests()) {
@@ -259,7 +264,8 @@ public final class ServiceTestRunner implements AutoCloseable {
                     ValueSpecification resolved = Compiler.resolveQuery(p.statements(), new ImportScope(List.of()),
                             p.rt().ctx());
                     return com.legend.testexecutionplan.TestPlanJson.write(TestExecution.planBody(
-                            Compiler.queryResolved(p.rt().ctx(), resolved), p.rt().runtimeFqn(), options));
+                            EngineProjectAudience.INSTANCE.admitted(Compiler.queryResolved(p.rt().ctx(), resolved)),
+                            p.rt().runtimeFqn(), options));
                 }
             }
         }
@@ -286,11 +292,14 @@ public final class ServiceTestRunner implements AutoCloseable {
                 // session; its last statement's answer streams through the boundary's writer for the test's format
                 // (the doors, 2026-10-29) -- what the service would serve, read back below as the tree the
                 // assertions compare
-                TestExecution.runProgram(Compiler.queryResolved(rt.ctx(), resolved), rt.runtimeFqn(),
-                        // the product's style, heard by the product's hook (census C1, 2026-11-17: one choice per run --
-                        // the edge's hook here judged a lite run by compiled legend-pure's equality, a defect)
-                        com.legend.exec.SessionSource.given(conn), null, com.legend.testexec.NoEdgeRun.NONE,
-                        com.legend.testdoor.ExecuteOptions.NONE,
+                // a legend-engine project's code means what legend-engine says (defect F09 of the one-edition
+                // program's census, fixed in its L4, 2026-12-03; meaning follows the code, the plan of record's item 22
+                // (5)): the service's query typed in legend-engine's edition and run at legend-engine's door for a
+                // project's tests, its options and its hook one choice ({@link EngineProjectAudience}; census C1,
+                // 2026-11-17: one choice per run). Until then the product's style and lite's edition
+                com.legend.test.Audience door = EngineProjectAudience.INSTANCE;
+                TestExecution.runProgram(door.admitted(Compiler.queryResolved(rt.ctx(), resolved)), rt.runtimeFqn(),
+                        com.legend.exec.SessionSource.given(conn), null, door.edgeRun(), door.options(!privateSession),
                         new com.legend.result.Output.Rows(new ServiceAnswer(out, test.serializationFormat())));
             } catch (Skip s) {
                 throw s;
@@ -516,7 +525,6 @@ public final class ServiceTestRunner implements AutoCloseable {
         private final java.io.Writer out;
         private final String format;
         private com.legend.result.@com.legend.base.Nullable ResultSink writer;
-        private java.util.@com.legend.base.Nullable UUID execution;
 
         ServiceAnswer(java.io.Writer out, @com.legend.base.Nullable String format) {
             this.out = out;
@@ -524,7 +532,8 @@ public final class ServiceTestRunner implements AutoCloseable {
         }
 
         @Override
-        public void answers(com.legend.executionplan.ExecutionPlan.TdsResult.Shape shape) {
+        public void answers(com.legend.result.Answer answer) {
+            com.legend.executionplan.ExecutionPlan.TdsResult.Shape shape = answer.shape();
             if (shape == com.legend.executionplan.ExecutionPlan.TdsResult.Shape.OBJECTS) {
                 writer = PureV1Writer.objects(out);
                 return;
@@ -534,12 +543,6 @@ public final class ServiceTestRunner implements AutoCloseable {
                 throw new Skip("serialization format " + format + " of a tabular result is not rendered by this runner");
             }
             writer = new com.legend.compat.TdsObjectsWriter(out, shape);
-        }
-
-        @Override
-        public void execution(java.util.UUID id) {
-            // told before its shape: handed on to the writer the shape makes
-            execution = id;
         }
 
         private com.legend.result.ResultSink writer() {
@@ -553,9 +556,6 @@ public final class ServiceTestRunner implements AutoCloseable {
         @Override
         public void columns(java.util.List<com.legend.executionplan.ExecutionPlan.Column> columns)
                 throws java.io.IOException {
-            if (execution != null) {
-                writer().execution(execution);
-            }
             writer().columns(columns);
         }
 

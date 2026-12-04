@@ -72,8 +72,7 @@ class OptionalCollectionNullDropTest {
      *  size only the database counted prints {@code <computed>} (D1, register S389; until B1 the edge's SQL wrote the
      *  size the database counted, the D part 1 audit's S5, 2026-11-15). */
     private static void edgeSize(String query) {
-        var ex = assertThrows(Exception.class, () -> Lean.runInStyle(MODEL, query, "m::RT", conn,
-                com.legend.edge.PureText.UPSTREAM));
+        var ex = assertThrows(Exception.class, () -> Lean.runAt(MODEL, query, "m::RT", conn,com.legend.testing.EdgeDoors.PURE));
         String words = com.legend.edge.PureMessages.compile(ex);
         assertTrue(words.contains("Cannot cast a collection of size " + com.legend.result.RaiseWords.COMPUTED + " to"),
                 "expected pure's cast error at the edge, got: " + words);

@@ -21,11 +21,6 @@ final class AssertRuns {
         com.legend.testexecutionplan.VerdictCensus.sqlFamily(family);
     }
 
-    /** The equality arm's census route, as {@link #adjudicate} counts it once the engine-text arm answered. */
-    private static void sqlTextRouted(String family) {
-        com.legend.testexecutionplan.VerdictCensus.sqlRoute(family, "sql-text");
-    }
-
     /** The census at a planned assert's turn: its family, counted before any side runs (as {@link #adjudicate}
      *  counts it). */
     static void enter(com.legend.testexecutionplan.Assertion a) {
@@ -35,16 +30,13 @@ final class AssertRuns {
     }
 
     /** The verdict of {@code a}, judged by {@code j} over its sides as the runner read them (their rows, or the error
-     *  reading them raised): a declined judgment counted as the generic path's (null); an engine-text equality's census
-     *  route counted once the arm answered (M10b: never on a failed one, which raises before). */
+     *  reading them raised): a declined judgment counted as the generic path's (null). (An engine-text equality's
+     *  census route, counted by a label the door wrote: deleted with the label, the one-seam program's build 1 and its
+     *  audit, 2026-12-04.) */
     static @com.legend.base.Nullable TypedSide judge(com.legend.testexecutionplan.Assertion a, HostJudgment j,
             java.util.function.Supplier<List<TypedSide>> sides,
             java.util.function.@com.legend.base.Nullable Supplier<TypedSide> message, BodyRun run) {
-        TypedSide v = judgedOrFellThrough(com.legend.testexec.HostJudgments.judge(j, sides, message, run));
-        if (v != null && HostJudgment.core(j) instanceof HostJudgment.EdgeJudged e && e.counted()) {
-            sqlTextRouted(a.name());
-        }
-        return v;
+        return judgedOrFellThrough(com.legend.testexec.HostJudgments.judge(j, sides, message, run));
     }
 
     private static @com.legend.base.Nullable TypedSide judgedOrFellThrough(@com.legend.base.Nullable TypedSide v) {

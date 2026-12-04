@@ -168,7 +168,6 @@ class TestRunnerArchitectureTest {
             .and().doNotHaveFullyQualifiedName("com.legend.testexec.HostJudgments")
             .and().doNotHaveFullyQualifiedName("com.legend.testexec.AssertRuns")
             .and().doNotHaveFullyQualifiedName("com.legend.testexec.DatabaseVerdicts")
-            .and().doNotHaveFullyQualifiedName("com.legend.testexec.HostForms")
             .and().doNotHaveFullyQualifiedName("com.legend.testexec.LiteHostForms")
             // the host judge's failed asserts as records (census J29's HostWords and LiteHostWords until 2026-11-21, item
             // 3's S2): each a record of a verdict over Equality's typed grids, never deciding one

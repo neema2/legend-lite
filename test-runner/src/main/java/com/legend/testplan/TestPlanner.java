@@ -33,11 +33,11 @@ public final class TestPlanner {
      *  runtime's dialect chosen, an unread let made the statement it binds (the user's ruling, 2026-11-02), then
      *  {@link #plan(TypedQuery, String, SqlDialect, PlanningOptions)}. */
     public static TestPlan plan(TypedQuery typed, @Nullable String given, PlanningOptions options) {
-        refuseTheDatabaseJudgeInCompatibility(options);
         if (options.judgeMode() == PlanningOptions.JudgeMode.BOTH) {
             // both judges ISOLATED (the user's judge model, 2026-11-17): each plans the body alone, and their verdicts and
-            // messages agree. Lite's own rules alone: BOTH under a compatibility style is refused above (A4 of the
-            // compatibility program, stage A ratified by the user 2026-11-19; the reviewer's S3)
+            // messages agree. Lite's own door alone chooses BOTH: a compatibility door's judge is the host's (A4 of the
+            // compatibility program, stage A ratified by the user 2026-11-19; the reviewer's S3), held by the door
+            // definition since the one-edition program's L8 (below)
             return planIsolated(typed, given, options);
         }
         // the body's facts over the body as given, BEFORE any rewrite below (the generator's planning, the unread lets
@@ -49,35 +49,29 @@ public final class TestPlanner {
         String runtimeFqn = com.legend.planner.PlanMaker.runtimeOf(typed, given);
         SqlDialect dialect = options.style().dialect(com.legend.Compiler.executesOn(typed.context(),
                 runtimeFqn).type());
-        BodyDriver.refusePlanHandlesOffTheEdge(typed, options);
+        // (the run's plan text's check of the body, UpstreamPlans#check, which on lite's test door refused any plan handle
+        // -- the plan an execute runs included -- and on the compatibility doors refused none: deleted 2026-12-04, the audit of build 3 of the one-edition program, its fix F1;
+        // the planner's refusal, StepAfterInlining.checked, and the resolver refuse every handle the plan-execute
+        // normalization does not consume, the same on every door)
         // a test-data generator the body binds planned first (B2d.2, 2026-11-11): its reads the values they are, so the
-        // body is classed and planned as any other
-        // its texts print a timestamp as the plan's style prints one (L9, the user's ruling of 2026-11-12; census C1,
-        // 2026-11-17: a two-form kind): the product's clean form, upstream's at the edge
-        com.legend.testdatagen.TestDataPlanner.Printing printing = options.style().twoForm(
-                com.legend.testdatagen.TestDataPlanner.Printing.class,
-                com.legend.testdatagen.LitePrinting.INSTANCE);
-        return plan(withUnreadLets(GeneratedTestData.planned(typed, dialect, runtimeFqn, printing,
+        // body is classed and planned as any other; its texts print a timestamp as its code's edition means (C13, the
+        // one-edition program's L7, 2026-12-03: a fact on the generator's node; the style's two-form printing until then)
+        return plan(withUnreadLets(GeneratedTestData.planned(typed, dialect, runtimeFqn,
                 options.style())), runtimeFqn,
                 dialect, options, facts);
     }
 
-    /**
-     * THE HOST JUDGE IS THE ONLY JUDGE IN COMPATIBILITY (rule 4 of the compatibility program's rules of record, the
-     * user's words of 2026-11-19: "Host judge is only judge in compatibility, database and host both in product with
-     * carve out that host is allowed to compare"; A4 of the compatibility program, stage A ratified by the user
-     * 2026-11-19). A body planned for a legend-pure or legend-engine audience -- any style but the product's -- plans
-     * no database-judge verdict: its judge is the host's alone, and a DATABASE or BOTH judge is refused by name, before
-     * the style is asked anything. The product's style plans either judge, or both.
-     */
-    static void refuseTheDatabaseJudgeInCompatibility(PlanningOptions options) {
-        if (options.judgeMode() != PlanningOptions.JudgeMode.HOST && options.style() != com.legend.database.PlanStyle.PRODUCT) {
-            throw new IllegalArgumentException("the host judge is the only judge in compatibility (rule 4 of the"
-                    + " compatibility program's rules of record): a body planned in a compatibility style plans no"
-                    + " database-judge verdict, and was asked for the " + options.judgeMode() + " judge; judge it with"
-                    + " HOST");
-        }
-    }
+    // THE HOST JUDGE IS THE ONLY JUDGE IN COMPATIBILITY (rule 4 of the compatibility program's rules of record, the user's
+    // words of 2026-11-19: "Host judge is only judge in compatibility, database and host both in product with carve out
+    // that host is allowed to compare"; A4 of the compatibility program, stage A ratified by the user 2026-11-19). Until
+    // 2026-12-02 this planner held it by asking the run's style who it was (refuseTheDatabaseJudgeInCompatibility: any
+    // style but the product's refused a DATABASE or BOTH judge). The one-edition program's L8 (census C26, its link to the
+    // audience) moved it onto the run's options: they carry the judges their door allows (PlanningOptions.judges, set by
+    // the door that makes them -- compat.HarnessDoor, compat.EngineProjectAudience -- the host's alone at a compatibility
+    // door), and options asking another are refused by name wherever they are made, a test runner's own judge included
+    // (the independent audit of L8, finding 1). The rule's guards: HostOnlyCompatibilityTest (the options), compatibility's
+    // HookRulingTest.theHostIsTheOnlyJudgeAtACompatibilityDoor and EngineProjectAudienceTest (the doors); this planner
+    // plans the judge it is given, whatever the style.
 
     /** {@code typed} with each unread let the statement it binds: it runs at its turn, on every road. */
     private static TypedQuery withUnreadLets(TypedQuery typed) {
@@ -107,7 +101,7 @@ public final class TestPlanner {
             return host;
         }
         TestPlan both = new TestPlan(List.of(), List.of(new TestPlan.Isolated(host, database)),
-                TestPlan.Judge.AGREEMENT, java.util.Map.of(), java.util.Map.of(), host.answersLastVerdict(),
+                TestPlan.Judge.AGREEMENT, java.util.Map.of(), host.answersLastVerdict(),
                 host.session(), host.facts());
         // run as read back from its JSON (F1), as each half was
         return com.legend.testexecutionplan.TestPlanJson.readBack(both);
@@ -127,9 +121,6 @@ public final class TestPlanner {
         boolean systemRouted;
         HostAsserts host = null;
         DatabaseAsserts database = null;
-        // the body's engine-text appeals as its arms planned them, by number: the plan carries those its verdicts name
-        // (step 8b, 2026-11-08)
-        NumberedExtensions textAppeals = null;
         // THE WALL's rule 2 (2026-11-06): the body is PLANNED -- lifted, classed, its environment made, its asserts
         // planned -- with no run started, no session opened and no statement sent, each refused by name (until then
         // only the asserts' planning was scoped, and the system database's session was opened just before it)
@@ -151,11 +142,17 @@ public final class TestPlanner {
             BodyDriver.ExecEnv bodyEnv = runtimeFqn == null ? null
                     : BodyDriver.bodyEnv(typed, runtimeFqn, dialect, options);
             BodyDriver.ExecEnv env = bodyEnv;
-            if (bodyEnv != null) {
-                // (a body typed under one door's comparison setting is planned in that door's style, or refused)
-                bodyEnv.plan().refuseAnothersSetting(typed.specs());
+            // (the check that a body was typed in its style's edition, C16a: deleted by build 4 of the one-edition
+            // program, 2026-12-04 -- the style is connection data and carries no edition; the door that admits the
+            // body sets it, TypedQuery.inEdition)
+            if (systemRouted && carriesRows(typed)) {
+                // a deliberate limit (the one-seam program's build 1 and its audit, 2026-12-04, the orchestrator's
+                // ruling): an assert judged at the edge reads the rows it carries on the user's tables, and a verdict
+                // step's sides run on one database, the system store's here -- refused by name, nothing sent
+                throw new com.legend.error.NotImplementedException("the program road does not plan this body: an"
+                        + " assert judged at the edge in a body routed to the system store is not judged -- the rows it"
+                        + " reads are the user's tables");
             }
-            textAppeals = bodyEnv == null ? null : bodyEnv.appeals();
             if (systemRouted) {
                 BodyDriver.ExecEnv on = java.util.Objects.requireNonNull(bodyEnv);
                 com.legend.planner.SystemRoutes.Route route = BodyDriver.systemRouteOf(typed.context(),
@@ -178,8 +175,8 @@ public final class TestPlanner {
                 // under the database judge alone)
                 boolean judgesNothing = bodyClass == BodyClass.FRAME_PROGRAM && !BodyClass.anAssert(typed, runtime);
                 switch (judgesNothing ? PlanningOptions.JudgeMode.HOST : mode) {
-                    case HOST -> host = HostAsserts.plan(typed, runtime, on, systemRouted ? bodyEnv : null);
-                    case DATABASE -> database = DatabaseAsserts.plan(typed, runtime, on, systemRouted ? bodyEnv : null);
+                    case HOST -> host = HostAsserts.plan(typed, runtime, on, systemRouted);
+                    case DATABASE -> database = DatabaseAsserts.plan(typed, runtime, on, systemRouted);
                     // both judges are planned ISOLATED, each alone (planIsolated): the fused agreement is deleted
                     // (the orchestrator's (b), 2026-11-17)
                     case BOTH -> throw new IllegalStateException("BOTH is planned isolated, each judge alone");
@@ -209,13 +206,8 @@ public final class TestPlanner {
         // for it before its last statement runs (M5f's audit S1: a caller may refuse the shape); a constant's when the
         // program has run, as the walk answers a folded value at the body's end
         // G11 (the goals of record, 2026-11-07): every test body's plan is portable data -- it survives its JSON
-        if (textAppeals != null) {
-            // the appeals the plan's verdicts name, the plan's own data (the plan-as-data design's step 8b, 2026-11-08):
-            // heard at their verdicts' steps, decided after the run from these records. Under lite's own rules the
-            // verdicts name none, so the plan carries none; whatever the rules, a plan naming an appeal it does not
-            // carry is refused (PlannedAppeals.requireCarried, the slice 2 invariant audit's D2)
-            plan = plan.withExtensionsByVerdict(textAppeals.byVerdict(plan));
-        }
+        // (the appeals the plan's verdicts named, attached here by number: deleted with the old SQL-text arm and the
+        // hold, the one-seam program's build 1, 2026-12-04)
         // guard 3, hard everywhere (docs/PLAN_AS_DATA_2026_11_07.md 2.10; step 8's F1, done by step 9, 2026-11-30): the
         // run reads the plan READ BACK from its JSON, never the planner's objects -- on every lane, where it had been the
         // corpus lanes' switch (-Dlegend.diagnostics=decoded-plan) and every other run read the planner's objects
@@ -237,7 +229,9 @@ public final class TestPlanner {
         // planning, refused inside a run on its own -- never by the typing it happens to start (the C5-J audit's nit)
         com.legend.base.RunScope.planning("state a test body's facts");
         ProgramFacts f = ProgramFacts.of(given.body(), given.specs());
-        return new com.legend.testexecutionplan.BodyFacts(f.effects(), f.seedsInlineCsv(), f.verdicts(), f.shape());
+        // the equality function the body's code compares by, which the host judge implements (P7, reworked in L3)
+        return new com.legend.testexecutionplan.BodyFacts(f.effects(), f.seedsInlineCsv(), f.verdicts(), f.shape(),
+                given.specs().equalityFunction().qualified());
     }
 
     /** THE CORPUS'S PRELOAD, PLANNED (2026-12-01; docs/records/corpus-catalog-preload-2026-12-01.md): the target of
@@ -273,5 +267,20 @@ public final class TestPlanner {
         all.addAll(out.options());
         all.addAll(options.options());
         return out.withOptions(all);
+    }
+
+    // (afterInlining(options), the step the body's statements were handed to after inlining, census C07b of the
+    // one-edition program, 2026-12-03: deleted with the step, build 3 of the one-edition program's commit Z, 2026-12-04)
+
+    /** Whether a statement of {@code typed}'s body is an assert judged at the edge that carries rows beside its compared
+     *  sides ({@code TypedJudgedAtEdge}'s carried sides): the reads a body routed to the system store cannot make. */
+    private static boolean carriesRows(TypedQuery typed) {
+        for (com.legend.compiler.spec.typed.TypedSpec statement : typed.body()) {
+            if (com.legend.compiler.spec.typed.Lets.bare(statement)
+                    instanceof com.legend.compiler.spec.typed.TypedJudgedAtEdge j && !j.carried().isEmpty()) {
+                return true;
+            }
+        }
+        return false;
     }
 }

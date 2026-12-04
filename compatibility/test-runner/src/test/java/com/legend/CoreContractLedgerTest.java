@@ -76,8 +76,120 @@ class CoreContractLedgerTest {
      *  NativeFn.Handle#fqn, and the protocol nodes it builds, AppliedProperty, KeyExpression, NewInstance and its
      *  KeyBinding; 8). A rise of a shrink-only pin, moved on the user's word (2026-12-01: "You can move the contract
      *  count yes"): part B's reaches were written before the contract was pinned (step 9 landed first), and each goes
-     *  through an entry of the core's named contract when it is made (the public-API proposal above). */
-    static final int CONTRACT_MEMBERS = 1361;
+     *  through an entry of the core's named contract when it is made (the public-API proposal above).
+     *  1,361 -> 1,360 (2026-12-01, the one-edition program's E-2; a shrink): the test planner's reading with no compile
+     *  check (testplan.ProgramFacts) reached the spec compiler's constructor with a comparison setting and
+     *  CrossTypeRule#AS_WRITTEN; it reaches SpecCompiler#unchecked alone, a door hands an edition and never a setting. 
+     *  1,360 -> 1,362 (2026-12-02, the one-edition program's L8, the doors defined once): compatibility's door
+     *  definition (compat.HarnessDoor) reaches two of the core's members that PCT's and the corpus's tests reached
+     *  before (outside these jars) -- a move of the reach into the one place the doors are defined, not a new use; a rise
+     *  of a shrink-only pin, moved on the user's word (2026-12-02: "Contract is okay to bump up").
+     *  1,362 -> 1,360 (2026-12-02, the one-edition program's L8, census C09; a shrink): PlanStyle#answers and
+     *  PureText#isEdgeStyle deleted -- the SQL-text arm is installed in a run's options by the doors' one definition,
+     *  never asked of a style.
+     *  1,360 -> 1,361 (2026-12-02, the one-edition program's L3, P7 reworked; a rise moved on the user's word of that day,
+     *  "Contract is okay to bump up", for the program's moves): SpecCompiler#equalityFunction, the equality function the
+     *  type-checker chose for the body's code, which the test planner writes into the body's facts
+     *  (testplan.TestPlanner#facts) and the host judge implements (testexec.HostEquality) -- in place of a flag, whether
+     *  the body's equality was lite's, that the plan carried until then.
+     *  1,361 -> 1,362 (2026-12-03, the one-edition program's L4; a rise moved on the user's word of 2026-12-02,
+     *  "Contract is okay to bump up", item 22 (3) of the plan of record): TypedNativeCall#writtenName and #writtenArgs
+     *  (+2), the platform function a call was written as and its arguments in that order, which the test planner's
+     *  AssertVerdicts reads where an edition's function stands for a platform one (the type-checker writes
+     *  legend-engine's and legend-pure's meanings as functions of their own since L4); PlanStyle#facet(Class, Supplier)
+     *  (-1), deleted with the edge's per-kind refusals, which compat.HarnessText overrode.
+     *  1,362 -> 1,361 (2026-12-03, the one-edition program's L4, its flags slice; a shrink): Implementation.Position
+     *  #SCALAR, no longer read by probe.Shadow -- the flags are settled by the planner into the functions they mean,
+     *  so no implementation is a scalar's under a feature flag (census C16c and C25).
+     *  1,361 -> 1,362 (2026-12-03, the one-edition program's L5; a rise moved on the user's word of 2026-12-02,
+     *  "Contract is okay to bump up", item 22 (3) of the plan of record): ExecutionContext#withRuntime and
+     *  TypedPackageableRef#<init> (+2), which compat.HarnessDoor reaches to send a legend-engine PCT case under
+     *  ->from(runtime) as the type-checker binds a written one; PureText#ENGINE_PCT (-1), deleted with the door's PCT
+     *  style (census C16b).
+     *  1,362 -> 1,360 (2026-12-03, the one-edition program's L7, census C35's needsAPlan; a shrink): ResultSink
+     *  #needsAPlan and Output$Rows#sink (-2), which the test runner read to refuse a receiver that writes only a planned
+     *  answer -- deleted, no test body's run makes legend-engine's answer
+     *  (SystemArchitectureTest.noTestBodyRunMakesLegendEnginesAnswer).
+     *  1,360 -> 1,361 (2026-12-03, the one-edition program's L7, census C13 (i); a rise moved on the user's word of
+     *  2026-12-02, "Contract is okay to bump up", and of 2026-12-03, "4 (i) okay"): TypedTestDataGen
+     *  #timestampsToTheSecond and LitePrinting#of(boolean) (+2), which testplan.GeneratedTestData reads where the
+     *  generator's timestamp cut is a fact of its code's edition; UpstreamPlans#testDataTimestampText (-1), deleted with
+     *  the style's form of it.
+     *  1,361 -> 1,360 (2026-12-03, the one-edition program's L7, census C05; a shrink): PlanStyle#traceCell (-1),
+     *  which compat.HarnessText's style forwarded -- deleted with the style's trace cell: the comment's words are an
+     *  edition row the type-checker writes around each read of the comment (EditionRows.TraceWords).
+     *  1,360 -> 1,364 (2026-12-03, the one-edition program's L7, census C35 and C12d; the user's "Contract is okay to bump
+     *  up", 2026-12-02, for the program's moves): Answer#execution and Answer#shape (+2, C35: the run's id and what the
+     *  plan states of its answer are facts every answer carries, which compatibility's writers read in place of the plan
+     *  a sink was handed), PlanStyle#objectReferenceConnection (+1, C12d: compat.HarnessText's style passes the door's
+     *  connection data on) and Presenter#engineReferences (+1, C12d: PrintedSides prints a reference in legend-engine's
+     *  URL-safe alphabet, as the server's writer does).
+     *  1,364 -> 1,371 (2026-12-03, the one-edition program's L7, census C15; the user's "Contract is okay to bump up",
+     *  2026-12-02, for the program's moves): AggAwareActivities#routed and its record Routed (its constructor, its three
+     *  components and #text, +6) and PureRelationTextWriter$Form#ROUTED_QUERY (+1), which compat.UpstreamPrints and
+     *  compat.PrintedSides read where legend-engine's door prints a routed query from the set the product states.
+     *  1,371 -> 1,370 (2026-12-03, the one-edition program's L7, census C06; a shrink): PlanStyle#graphKeyDate and
+     *  #graphKeyString (-2), which compat.HarnessText's style overrode -- deleted with the style's graph keys (a key is
+     *  the call as Pure writes it on every door); Presenter#engineKeys (+1), which compat.PrintedSides calls where
+     *  legend-engine's door prints a serialize's text, as the server's writer does.
+     *  1,370 -> 1,365 (2026-12-03, the one-edition program's L7, census C07a and C07b, the user's "Yes to the first
+     *  two"; a shrink): the planner's plan-text facet, which the test planner and compat.HarnessText asked
+     *  (PlanStyle#facet, planner.UpstreamPlans, planner.PlanTextRoutines), left for the one neutral step after inlining
+     *  the harness's door installs (planner.AfterInlining: #handed and #refusal, PlanEnv#withAfterInlining), whose
+     *  answers are the edge's (edge.EnginePlans#AFTER_INLINING and the two seed texts compat.EnginePlanTexts forwards);
+     *  measured, the lists in the test's outputs.
+     *  1,365 -> 1,366 (2026-12-03, the one-seam audit, the user's "we can do A" and "Contract is okay to bump up"):
+     *  StepAfterInlining#REFUSING, the product's step, which the test runner's door hands the planner where a test plans
+     *  with none named (testplan.TestDoor) -- INTERIM under the one-seam goal (AGENTS.md).
+     *  1,366 -> 1,377, RULED by the user 2026-12-04, "Okay" (piece 1's batch 2, B2) (2026-12-04, the one-seam program's build 1): the generic node a
+     *  compatibility door writes in place of an assert it hands its edge, compiler.spec.typed.TypedJudgedAtEdge -- its
+     *  constructor, which the corpus's door calls (compat.SqlTextAtTheDoor), and its ten accessors (name, family,
+     *  compared, carried, carriedLets, context, origin, counted, judgment, info), which the door and the test planner
+     *  read (testplan.EdgeJudgedPlans#plan, JudgePlans#edgeRecord): +11. Measured, the lists in the test's
+     *  outputs against the base's (2a4d5ed); the old arm's reaches it replaced were already members.
+     *  1,377 -> 1,378, RULED by the user 2026-12-04, "Okay" (piece 1's batch 2, B2) (2026-12-04, the one-seam program's build 1 and its audit; measured, the
+     *  lists in the test's outputs): the node's three census labels' accessors gone (family, origin, counted, fix 4) and
+     *  its message() added (fix 1); Judgment#getClass gone; the lowering's LiteralSpelling#inZone and #isoTimestamp no
+     *  longer reached (fix 3: the door's reads moved to compatibility, the zone shift to the harness's referee); the
+     *  planner's FreeVars#ofBodyReadingTrees in place of FreeVars#of (fix 2: the door reads liveness as the planner
+     *  does); four public PureDateLiteral#canonicalText reads (the harness's own spelling of a temp seed, the lowering's
+     *  isoTimestamp kept for its own use).
+     *  1,378 -> 1,381, RULED by the user 2026-12-04, "Okay" (piece 1's batch 2, B2) (2026-12-04, the one-seam program's build 1, after its audit's fixes: the
+     *  fixed tree's lanes found fix 2's liveness read the typed tree alone, which misses a let the typer substituted into
+     *  the lambdas that read it -- testCrossDbPlanGenerationWithRelationFromWithOnlyRuntimes lost its verdict): the door
+     *  asks the source too, as the planner's LetPlanner.unreadAsStatements does, through the compiler's own helpers --
+     *  TypedQuery#resolved(), SourceSubst#letName, SourceSubst#freeVarsOfBody: +3. Measured, the lists in the test's
+     *  outputs.
+     *  1,381 -> 1,382, RULED by the user 2026-12-04, "Okay" (piece 1's batch 2, B2) (2026-12-04, the one-seam program's build 1 and its second audit, item 3:
+     *  no static of the door's own): diagnostics.Census#incKeyed, the core's one census owner, where the door counts the
+     *  SQL-text asserts it does not claim, by reason (until then a static map of the door's). Measured.
+     *  (Build 4 of the one-edition program's own notes on this count, made on its branch, follow.)
+     *  1,377 -> 1,368 (2026-12-04, the one-edition program's build 3, the user's ruling "Okay we can delete the second
+     *  PlanGen", a shrink, measured against a5542f5b's lists): the test runner no longer reaches NativeFn$JavaRoutine's
+     *  PLAN_TO_STRING, PLAN_TO_STRING_WITHOUT_FORMATTING, TO_SQL_STRING and TO_SQL_STRING_PRETTY (the body driver's
+     *  routine keys) or PlanEnv#planRows (-5); ExecutionContext#connectionName, #connectionInstance, #quoteIdentifiers
+     *  and #storeFqn are deleted, computed for the plan text alone (-4; the constructor, a member, loses those
+     *  arguments). */
+    // 1,366 -> 1,364 (build 4 of the one-edition program, 2026-12-04, a shrink measured by the guard's round: the style's members the test runner and
+    // compatibility call are the record's -- PRODUCT, PRODUCTS, dialect, withWriters and its hook's of -- where the
+    // interface's were, twoForm and objectReferenceConnection among them, planner.Edition's typedIn gone); the harness's
+    // writers call the product's owner, Databases.dialect, not the style's PRODUCTS
+    // 1,364 -> 1,363 (the audit of build 4 (one-edition program), 2026-12-04, a shrink: HarnessText's two constants one, HARNESS_CONNECTION, and EngineProjectAudience's
+    // BODY_STYLE gone -- one edge constant, PureText.EDGE_CONNECTION, read in their place)
+    // 1,381 (build 1 at 71908c3), 1,363 (build 4) and 1,368 (build 3) -> 1,369 (2026-12-04, build 4 and build 1 merged
+    // into build 3 of the one-edition program: the measured number on the merged tree, the three builds' moves
+    // together; build 1's growth RULED by the user 2026-12-04, "Okay" (piece 1's batch 2, B2))
+    // 1,369 -> 1,367 (2026-12-04, build 3 of the one-edition program's commit Z, the user's ruling "Okay we can delete the second PlanGen", a shrink, measured): StepAfterInlining#REFUSING and #handed,
+    // PlanEnv#withAfterInlining and EnginePlans#AFTER_INLINING gone with the step (-4); StepAfterInlining#checked, the
+    // test planner's refusal of each statement, and EnginePlans#ddlText, the door's input (compat.UpstreamDdlTexts), reached
+    // in their place (+2)
+    // MERGED (2026-12-04, build 4 of the one-edition program merged into the one-seam program's build 1, d44b2afc): the
+    // two builds' counts against their common base (2a4d5ed, 1,366): build 1 +16 (1,382), build 4 -3 (1,363); the merged
+    // tree's measure, 1,379, its growth over the base build 1's and RULED by the user 2026-12-04, "Okay" (piece 1's batch 2, B2)
+    // 1,382 (build 1 at 36f7cde, the working branch 4412a9e9) and 1,367 (build 3 with Z) -> 1,368 (2026-12-04, the
+    // working branch merged into build 3: the measured number on the merged tree; build 1's last growth, Census#incKeyed,
+    // over build 3's count, RULED by the user 2026-12-04, "Okay" (piece 1's batch 2, B2))
+    static final int CONTRACT_MEMBERS = 1368;
 
     /** Count 5's public face: the core's test-only units the test runner and compatibility call directly. Measured
      *  2026-11-30, as above: 240 (of 442 test-only units in all: the count 5 research's 769, less the collector's and
@@ -91,8 +203,56 @@ class CoreContractLedgerTest {
      *  loads that make it, called by testplan.TestPlanner.catalogPreload; and
      *  compiler.spec.typed.ExecutionContext$Reader#csvSetups, the inline-CSV read in one walk where testplan.ProgramFacts
      *  read a whole execution context (ten walks) -- one of the four planning fixes carried from
-     *  claude/system-store-once-wip (012a8394). Count 9 is unchanged by the preload. */
-    static final int TEST_ONLY_DOORS = 240;
+     *  claude/system-store-once-wip (012a8394). Count 9 is unchanged by the preload.
+     *  240 -> 241 (2026-12-02, the one-edition program's L3, P7 reworked; the same word): SpecCompiler#equalityFunction,
+     *  count 9's new member above, read by testplan.TestPlanner alone.
+     *  241 -> 242 (2026-12-03, the one-edition program's L4; the same word): FramePlanner#chain(TypedNativeCall, List,
+     *  SpecCompiler, PlanEnv), the test body's frame chain, called by testplan.BodyDriver and TestKinds alone since
+     *  the product's frames ask chain(..., testBody) with the program's kind (the L3 audit's SF1: a product program's
+     *  and a query's lets are placed by the query rule). Already a member of count 9; now test-only.
+     *  242 -> 244 (2026-12-03, the one-edition program's L7, census C13 (i); the same word): TypedTestDataGen
+     *  #timestampsToTheSecond and LitePrinting#of(boolean), count 9's new members above, read by testplan.GeneratedTestData
+     *  alone.
+     *  244 -> 245 (2026-12-03, the one-edition program's L7, census C13 (ii), the user's "Test data - okay"; the same
+     *  word): TestDataPlanner$Planned#csv(), already a member of count 9, now test-only -- legend-engine's routes lay out
+     *  the tables the generator's plan states (edge.TestDataRoutes.routesText, TestDataPlanner#lines) and no longer read
+     *  the function's whole text, which testplan.GeneratedTestData alone reads.
+     *  245 -> 242 (2026-12-03, the one-edition program's L7, census C07a and C07b; a shrink): the plan-text facet's
+     *  test-only units the test planner called (the style's facet ask and the routines' staging) went with it, above.
+     *  242 -> 241 (2026-12-03, a shrink; the user's "as long as the product is single statement"): TestDataPlanner$Planned
+     *  #csv() no longer test-only -- legend-engine's routes run the product's one statement again and re-lay out its text
+     *  (edge.TestDataRoutes.routesText; TestDataPlanner#lines, the statement a table they ran, deleted).
+     *  241 -> 240 (2026-12-03, the one-seam audit's batch A, a shrink measured by the guard's round: one test-only door
+     *  fewer after C13's format as data and the plan handle's tolerance left the planner; the list is
+     *  core-contract-test-only-doors.txt in the test's outputs).
+     *  240 -> 250, RULED by the user 2026-12-04, "Okay" (piece 1's batch 2, B2) (2026-12-04, the one-seam program's build 1): the same node's constructor and
+     *  its nine accessors the test runner and compatibility alone call (all but name), each a test-only door.
+     *  250 -> 248 (2026-12-04, the one-seam program's build 1 and its audit; a shrink, measured): the node's census
+     *  labels' accessors gone (family, origin, counted) and its message() added; FreeVars#of(Collection) no longer
+     *  called.
+     *  250 -> 254, RULED by the user 2026-12-04, "Okay" (piece 1's batch 2, B2) (2026-12-04, the one-edition program's build 3, the user's ruling "Okay we
+     *  can delete the second PlanGen", measured against a5542f5b's lists): four members the test runner, compatibility
+     *  and the corpus's harness already called, whose one PRODUCT caller was legend-engine's plan text for tests,
+     *  deleted -- no new reach, the product's own reach gone; none can move or go at no cost (item 6 of the
+     *  orchestrator's answer to build 3's interim): NativeDispatch$RoutineCall#of(TypedNativeCall) (compat.SqlTextVerdicts,
+     *  build 1's door, which build 1 is changing); TypedTestDataGen#params() and TestDataGenerationNatives#classifyArg
+     *  (testplan.GeneratedTestData; classifyArg's move to the test runner is 266 lines and their guard rows);
+     *  plan.EnumMappings#of(ModelContext, String, String) (testplan.JudgmentFacts and the corpus harness's RefereeVerify;
+     *  moved into JudgmentFacts it grew the test runner's evaluation pin, 193 -> 222 lines, and the comparison code's
+     *  ceiling, 12,038 -> 12,073, both measured, so it stayed). Three more were doors in the deletion's first cut and are
+     *  not now: ExecutionContext#connectionInstance(), #quoteIdentifiers() and #storeFqn(), deleted; TypedTestDataGen#flavor(),
+     *  read by the planner's refusal again (StepAfterInlining.noValueOfTheCores). */
+    // 240 -> 241 (build 4 of the one-edition program, 2026-12-04; GROWN, RULED by the user 2026-12-04, "Okay" (piece 1's batch 2, B2); PlanStyle.Writers AS TEMPORARY: build 8 deletes PlanStyle.Writers by the user's ruling of the same day, "Only makes sense to do both I think"): PlanStyle#withWriters, called by compat.HarnessText alone
+    // (its two constants hand the edge's connection data the harness's writers, its DuckDB and Postgres); until then the
+    // harness wrapped a style of its own, HarnessText.Style, and reached no core member to do it
+    // 248 (build 1), 241 (build 4) and 254 (build 3) -> 253 (2026-12-04, build 4 and build 1 merged into build 3 of the
+    // one-edition program: the measured number on the merged tree, the three builds' moves together; the growth of
+    // each RULED by the user 2026-12-04, "Okay" (piece 1's batch 2, B2))
+    // MERGED (2026-12-04, build 4 merged into build 1, d44b2afc): against the common base's 240, build 1 +8 (248), build 4
+    // +1 (241); the merged tree's measure, 249, both growths RULED by the user 2026-12-04, "Okay" (piece 1's batch 2, B2)
+    // 248 (build 1 at 36f7cde) and 253 (build 3) -> 253 (2026-12-04, the working branch merged into build 3, measured on
+    // the merged tree; the growth of each RULED by the user 2026-12-04, "Okay" (piece 1's batch 2, B2))
+    static final int TEST_ONLY_DOORS = 253;
 
     static final Set<String> MACHINERY_PACKAGES = Set.of("com.legend.testplan", "com.legend.testexec",
             "com.legend.testexecutionplan", "com.legend.test", "com.legend.testdoor", "com.legend.probe");

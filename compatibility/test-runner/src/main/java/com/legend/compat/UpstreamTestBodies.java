@@ -47,22 +47,30 @@ public final class UpstreamTestBodies {
     }
 
     /** {@code typed} as legend-pure's own tests read it (PCT's channel B): each comparison across types answered as
-     *  legend-pure answers it ({@link PureComparisons}, B3 step 5), then {@link #admitted}. */
+     *  legend-pure answers it ({@link PureComparisons}, B3 step 5), the body's rewrites (above). Not the lineage
+     *  tree's: lineage is legend-engine's alone, none in legend-pure (defect F10 of the one-edition program's census,
+     *  fixed in its L4, 2026-12-03, on the user's answer of 2026-12-02 to item 22 (8): "lineage doesn't exist in pure
+     *  and engine?"; until then this door made it too, where it never fired). */
     public static com.legend.TypedQuery admittedForPure(com.legend.TypedQuery given) {
-        return rewritten(PureComparisons.asPures(given));
+        com.legend.TypedQuery typed = PureComparisons.asPures(given);
+        return withBody(typed, rewritten(typed, typed.body()));
     }
 
     /** {@code typed} as legend-engine's runners read it: each comparison across types the database's
-     *  ({@link EngineComparisons}, B3 step 5), the body rewritten (above). */
+     *  ({@link EngineComparisons}, B3 step 5), a lineage tree's golden read as lines ({@link #lineageGoldensAsLines}),
+     *  then the body's rewrites (above). */
     public static com.legend.TypedQuery admitted(com.legend.TypedQuery given) {
-        return rewritten(EngineComparisons.asTheDatabases(given));
+        com.legend.TypedQuery typed = EngineComparisons.asTheDatabases(given);
+        return withBody(typed, rewritten(typed, lineageGoldensAsLines(typed, typed.body())));
     }
 
-    /** {@code typed}, a body typed under its audience's comparison setting, with the body's rewrites (above); itself
+    /** {@code body}, of a query typed under its audience's comparison setting, with the body's rewrites (above); itself
      *  where nothing is rewritten. */
-    private static com.legend.TypedQuery rewritten(com.legend.TypedQuery typed) {
-        List<TypedSpec> read = rowsOrderFree(typed, joinsOrderFree(typed, jsonGoldensCleaned(countedAsOne(
-                lineageGoldensAsLines(typed, typed.body())))));
+    private static List<TypedSpec> rewritten(com.legend.TypedQuery typed, List<TypedSpec> body) {
+        return rowsOrderFree(typed, joinsOrderFree(typed, jsonGoldensCleaned(countedAsOne(body))));
+    }
+
+    private static com.legend.TypedQuery withBody(com.legend.TypedQuery typed, List<TypedSpec> read) {
         return read == typed.body() ? typed : typed.withBody(read);
     }
 
@@ -299,7 +307,7 @@ public final class UpstreamTestBodies {
                         continue;
                     }
                     String sep = ((com.legend.compiler.spec.typed.TypedCString)
-                            ((com.legend.compiler.spec.typed.TypedNativeCall) joined).args().get(1)).value();
+                            ((com.legend.compiler.spec.typed.TypedNativeCall) joined).writtenArgs().get(1)).value();
                     if (sep.isEmpty()) {
                         continue;
                     }
@@ -341,8 +349,10 @@ public final class UpstreamTestBodies {
         if (cell instanceof com.legend.compiler.spec.typed.TypedIf) {
             return true;   // the TDSNull-if-empty guard over the cell
         }
-        if (cell instanceof com.legend.compiler.spec.typed.TypedNativeCall c && c.args().size() == 1) {
-            cell = c.args().get(0);   // the cell under its trustOne
+        // the cell under its trustOne or its text, as written: an edition's word argument dropped (legend-engine's
+        // edition writes a cell's text as cellTextWritingEmpty(cell, word), L4 of the one-edition program)
+        if (cell instanceof com.legend.compiler.spec.typed.TypedNativeCall c && c.writtenArgs().size() == 1) {
+            cell = c.writtenArgs().get(0);
         }
         return cell instanceof com.legend.compiler.spec.typed.TypedPropertyAccess pa
                 && pa.source() instanceof com.legend.compiler.spec.typed.TypedVariable row
@@ -372,16 +382,20 @@ public final class UpstreamTestBodies {
     /** The list {@code e} joins -- {@code L->joinStrings(sep)} or {@code L->makeString(sep)}, a literal separator, a
      *  list of Strings whose order the program does not define -- or null. */
     private static @com.legend.base.Nullable TypedSpec unorderedJoined(TypedSpec e, List<TypedSpec> lets) {
-        if (!(e instanceof com.legend.compiler.spec.typed.TypedNativeCall j) || j.args().size() != 2
-                || !(j.args().get(1) instanceof com.legend.compiler.spec.typed.TypedCString)) {
+        // as the code wrote it: legend-engine's edition writes L->makeString(sep) as makeStringWritingEmpty(L, sep,
+        // word) (L4 of the one-edition program, 2026-12-02; until 2026-12-03 this read the call's own name and
+        // arguments, so the rewrite stopped firing at legend-engine's door and 48 of the corpus's asserts went back to
+        // comparing a join's text in order -- the corpus's edge golden net, PR #148's CI)
+        if (!(e instanceof com.legend.compiler.spec.typed.TypedNativeCall j) || j.writtenArgs().size() != 2
+                || !(j.writtenArgs().get(1) instanceof com.legend.compiler.spec.typed.TypedCString)) {
             return null;
         }
-        String name = j.callee().qualifiedName();
+        String name = j.writtenName();
         if (!name.equals(com.legend.compiler.element.type.PlatformTypes.STRING_JOIN_STRINGS)
                 && !name.equals(com.legend.compiler.element.type.PlatformTypes.STRING_MAKE_STRING)) {
             return null;
         }
-        TypedSpec list = j.args().get(0);
+        TypedSpec list = j.writtenArgs().get(0);
         // a list of bare table-cell reads ({@code columnValues}, {@code rows->map(r | $r.get('c'))}) is left as written:
         // a cell may be TDSNull, which a join writes as its text and a list holds as no value (the corpus's
         // testProjectionWithEnumQualifierParameter)

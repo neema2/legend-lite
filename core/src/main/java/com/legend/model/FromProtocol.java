@@ -343,7 +343,7 @@ public final class FromProtocol {
             // a BARE VARCHAR is unbounded, not zero-width — the model's
             // own convention (RelationalDataType.fromName). Engine requires
             // the size (walker:296), so this only covers legend-lite's
-            // documented superset; PlanText renders the size verbatim.
+            // documented superset.
             case "Varchar" -> new RelationalDataType.Varchar(
                     t.size() == null ? java.lang.Integer.MAX_VALUE : size);
             case "Char" -> new RelationalDataType.Char_(size);

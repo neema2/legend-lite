@@ -31,15 +31,11 @@ public final class TestRunner {
     }
 
 
-    /** A test body's answer is written in lite's formats, refused before anything is opened or sent otherwise (the
-     *  follow-up audit, 2026-11-09: the engine's answer, which needs a plan's statement and columns, was refused only
-     *  when its writer was first asked for -- after the body's writes, where the answer was not sent early). */
-    private static void lites(@Nullable Output answer) {
-        if (answer instanceof Output.Rows rows && rows.sink().needsAPlan()) {
-            throw new IllegalArgumentException("a test body's answer is written in lite's formats (JSON rows, CSV, or "
-                    + "the caller's receiver): the engine's answer needs a product plan's statement and columns");
-        }
-    }
+    // (lites, a test body's answer refused before anything is opened or sent where its receiver needed a product plan
+    // -- legend-engine's answer, which needs a plan's statement and columns: the follow-up audit, 2026-11-09 -- deleted
+    // 2026-12-03 with the receiver's question it asked, ResultSink#needsAPlan, the one-edition program's L7, census
+    // C35: no class of the test runner or of compatibility makes legend-engine's answer, so no test body is handed one,
+    // by construction -- SystemArchitectureTest.noTestBodyRunMakesLegendEnginesAnswer)
 
     /** THE CORPUS'S PRELOAD, RUN (2026-12-01; docs/records/corpus-catalog-preload-2026-12-01.md): the process's catalog
      *  opened for {@code preload} ({@code TestPlanner.catalogPreload}: the catalog named for a model, with the loads that
@@ -61,7 +57,6 @@ public final class TestRunner {
             com.legend.executionplan.DataStores stores, Edge edge,
             @Nullable AssertListener callers, EdgeRun edgeRun, @Nullable Output answer,
             java.util.UUID execution) {
-        lites(answer);
         // both judges isolated: each plan its own run, then compared (IsolatedRun)
         if (plan.steps().size() == 1 && plan.steps().get(0) instanceof com.legend.testexecutionplan.TestPlan.Isolated pair) {
             IsolatedRun.run(pair, sessions, (p, s, l, a) -> run(p, s, stores, edge, l, edgeRun, a,
@@ -78,14 +73,12 @@ public final class TestRunner {
     /**
      * A body's test plan (planned whole, or a program planned ahead: the test planner's) RUN on {@code session}: the
      * plan's data alone decides what is sent and judged, each verdict told to {@code callers} at its turn (the listener
-     * is the run's output, never asked for anything: hole 4, 2026-11-08 -- the fixtures the plan's appeals name are
-     * the caller's to provide before this, {@code PlannedAppeals.stores}); the appeals held are decided after the run
-     * by the {@code referee}; its statements counted under {@code origin} (a fixture's seeding: SEED). No compiled
-     * model: the system database's sessions are found by the plan's own targets (hole 2, 2026-11-08) and an appeal's
-     * enums are the plan's (hole 1). A plan naming an appeal it does not carry is refused before anything runs,
-     * whoever made it (the slice 3 invariant audit, 2026-11-08; the door checked it until slice 5). {@code execution}:
-     * the id the test door minted for this run (the body's, or a fixture's: each its own execution; 2026-11-12), which
-     * the run and the appeals decided after it name.
+     * is the run's output, never asked for anything: hole 4, 2026-11-08); an edge-judged comparison decided at its
+     * verdict by the edge's hearing (the appeals held and decided after the run: deleted with the hold, the one-seam
+     * program's build 1, 2026-12-04); its statements counted under {@code origin} (a fixture's seeding: SEED). No
+     * compiled model: the system database's sessions are found by the plan's own targets (hole 2, 2026-11-08).
+     * {@code execution}: the id the test door minted for this run (the body's, or a fixture's: each its own execution;
+     * 2026-11-12), which the run names.
      */
     public static void run(TestPlan plan, Sessions.Session session,
             com.legend.executionplan.DataStores stores, com.legend.testexecutionplan.Edge edge,
@@ -93,48 +86,36 @@ public final class TestRunner {
             @Nullable Output answer, com.legend.exec.StatementOrigin origin, java.util.UUID execution) {
         if (plan.steps().size() == 1 && plan.steps().get(0) instanceof TestPlan.Isolated pair) {
             // both judges isolated on the caller's own session: read-only plans alone (IsolatedRun's refusal)
-            lites(answer);
             IsolatedRun.run(pair, com.legend.exec.SessionSource.given(session), (p, s, l, a) -> run(p, s, stores, edge,
                     l, edgeRun, a, origin, execution), callers, answer);
             return;
         }
-        lites(answer);
         // the caller's answer sink and listener are called back during the run, and before its plan's run scope opens
         // (the answer's sink is made first): they plan nothing (the full audit's must-fix, 2026-11-09)
         try (var callbacks = com.legend.base.RunScope.callingBack()) {
-            // the body's compatibility appeals, held at their asserts and decided after its run (P1.2, 2026-11-07); the
-            // judges tell the caller's listener through it, its reports kept back while an appeal is held
-            // (the edge's hearing, opened for this run: census C2, 2026-11-17; the product's refuses an appeal by name)
-            EdgeHearing appeals = edgeRun.open(plan, callers, execution);
+            // the edge's hearing, opened for this run (census C2, 2026-11-17; the product's refuses an edge-judged
+            // comparison by name): an edge-judged comparison is decided at its verdict (the one-seam program's build 1,
+            // 2026-12-04: until then held and decided after the run, the caller's reports kept back meanwhile)
+            EdgeHearing appeals = edgeRun.open(plan, callers);
             // (the plan's words against the run hook's, census C1's check: gone with item 3, 2026-11-21 -- one catalog
             // words every assert failure, so a run has no words of its own to match)
-            AssertListener listener = appeals.listener();
-            ResultSink early = answer != null && plan.answers() && plan.sendsTheAnswer() ? answer.writerFor(plan.answerShape())
-                    : null;
+            AssertListener listener = callers;
+            ResultSink early = answer != null && plan.answers() && plan.sendsTheAnswer()
+                    ? answer.writerFor(plan.answerShape(), execution) : null;
             // the graph's system database for a step that names it -- the body's own target when the body is
             // system-routed, else the second, read-only session a statement reading the system store alone runs on
             // (per-statement routing, 2026-11-03) -- found by the plan's target (SystemDatabase: the engine's current
             // one, leased for the run), opened when a step first asks
             try (SystemDatabase.Leases leases = SystemDatabase.leases()) {
                 SystemDatabase.Leases systemSessions = leases;
-                Moved moved = new Moved(plan, edge, answer, early, listener, appeals);
+                Moved moved = new Moved(plan, edge, answer, early, listener, appeals, execution);
                 PlanSessions.Source sessions = PlanSessions.marked(PlanSessions.of(session, systemSessions), origin);
-                try {
-                    TestRun.run(plan, Map.of(), sessions, stores, moved::textOrigin, moved, moved, execution);
-                } catch (RuntimeException runFailed) {
-                    // the run failed after the appeals it held: an appeal precedes the failure, so a failed appeal is
-                    // the body's failure (the run's suppressed in it); else the run's failure stands (an Error -- a
-                    // wall's refusal, the JVM's -- passes untouched: nothing is decided after it)
-                    throw appeals.afterFailure(runFailed, session, systemSessions,
-                            sessionsByTarget(session, systemSessions));
-                }
-                // the run is over: its held appeals decided, each its own plans at the edge -- the first that fails is
-                // the body's failure (an answer the run streamed as it ran -- a sent one -- has already gone to the
-                // caller)
-                appeals.decide(session, systemSessions, sessionsByTarget(session, systemSessions));
+                TestRun.run(plan, Map.of(), sessions, stores, moved, moved, execution);
+                // (the held appeals decided here after the run, completed or failed: deleted with the hold, the one-seam
+                // program's build 1, 2026-12-04)
                 if (answer != null && plan.answersLastVerdict()) {
                     // a body whose last statement is an assert answers its verdict as host rows, as the walk does
-                    com.legend.testexec.SideShapes.host(moved.lastVerdict(), answer);
+                    com.legend.testexec.SideShapes.host(moved.lastVerdict(), answer, execution);
                 }
             } catch (IOException e) {
                 throw new UncheckedIOException(e);
@@ -142,15 +123,8 @@ public final class TestRunner {
         }
     }
 
-    /** The run's session for a target: the graph's system database for a target naming it, the body's own session for
-     *  every other -- as the run's sessions source maps them ({@link PlanSessions#of}), unviewed: the held appeals'
-     *  decision after the run is handed it (the referee's replay; {@code Appeals.decide}, the edge harness's). */
-    private static java.util.function.Function<ExecutionPlan.Target, Sessions.Session> sessionsByTarget(
-            Sessions.Session session,
-            SystemDatabase.Leases systemSessions) {
-        return target -> target.database() instanceof ExecutionPlan.Database.System ? systemSessions.sessionFor(target)
-                : session;
-    }
+    // (sessionsByTarget, the run's session for a target handed to the held appeals' decision after the run: deleted
+    // with the hold, the one-seam program's build 1, 2026-12-04)
 
     /** The run's sink: its answer to the caller's, by the shape of the plan's answer; its effect and seed statements'
      *  ledger texts to the edge as each runs (the referee mirrors the ledger to replay the golden SQL of later bodies),
@@ -162,29 +136,24 @@ public final class TestRunner {
          *  {@code NoEdge.NONE} (lite's rules), which records none. */
         private final com.legend.testexecutionplan.Edge edge;
         private final @Nullable Output answer;
+        /** The run the answer is of: the id the test door minted. */
+        private final java.util.UUID execution;
         /** The caller's sink, asked for before the program ran (a sent answer), or null (none, or a constant's). */
         private final @Nullable ResultSink early;
         /** The database judge's segments, read from the plan (step 5, 2026-11-08), or null under another judge. */
         private final com.legend.testexec.RootLoops.@Nullable Runs databaseRuns;
-        /** The verdict steps whose engine-text check reads OUR text as a side the step runs, by the origin the walk's
-         *  arm marked for it (M10c item 8). */
-        private final java.util.Map<Integer, com.legend.exec.StatementOrigin> deferredTextOrigins;
         private final @Nullable AssertListener listener;
         /** The run record (hole 6, 2026-11-09): the held appeals and the caller's-message depth the judges share. */
         private final BodyRun run;
         /** The caller's sink holding the walk's contract, once the answer's columns arrive. */
         private @Nullable ResultSink opened;
-        @Override
-        public String raisedMessage(TestPlan.Verdict verdict, RuntimeException error) {
-            return run.caughtMessage(error);
-        }
 
         /** The last assert's verdict, once judged: a body ending on an assert answers it. */
         private @Nullable TypedSide lastVerdict;
 
         Moved(TestPlan planned, com.legend.testexecutionplan.Edge edge,
                 @Nullable Output answer, @Nullable ResultSink early, @Nullable AssertListener listener,
-                EdgeHearing appeals) {
+                EdgeHearing appeals, java.util.UUID execution) {
             if (!edge.records() && !planned.extensionsByStep().isEmpty()) {
                 // records planned for the edge (the compatibility rules' ledger texts, a raise site's words) with no
                 // edge to hand them: the plan was made for another run, refused by name, never run with its records
@@ -195,9 +164,10 @@ public final class TestRunner {
             this.planned = planned;
             // the run record (hole 6, 2026-11-09): what the judges share while the plan runs, handed to each
             // explicitly; it reads the program's reader as this sink holds it
-            this.run = new BodyRun(appeals, () -> reader);
+            this.run = new BodyRun(appeals, () -> reader, HostEquality.of(planned.facts().equality()));
             this.edge = edge;
             this.answer = answer;
+            this.execution = execution;
             this.early = early;
             this.listener = listener;
             // each judge's run read from the plan: its judge, and the segments or pairings its verdict groups carry
@@ -207,39 +177,8 @@ public final class TestRunner {
                     ? new com.legend.testexec.RootLoops.Runs(planned.steps()) : null;
             // (a database row's appeal heard by its number, step 8b: deleted with the database judge's appeal path,
             // A4 of the compatibility program, stage A ratified by the user 2026-11-19)
-            java.util.Map<Integer, com.legend.exec.StatementOrigin> textOrigins = new java.util.HashMap<>();
-            List<TestPlan.TestStep> steps = planned.steps();
-            for (int i = 0; i < steps.size(); i++) {
-                // a verdict group's or a branch's statements under the database judge go under BODY, as the walk's
-                // flush sent them (M7): the plan's judge says so (TestRun.program)
-                if (!(steps.get(i) instanceof TestPlan.Verdicts group)) {
-                    continue;
-                }
-                // the host's facts the plan carries (step 4, 2026-11-08): a host judge's one assert's on the group's
-                // first verdict
-                List<TestPlan.Host> hosts = new java.util.ArrayList<>();
-                if (judge == TestPlan.Judge.HOST && group.verdicts().size() == 1
-                        && group.verdicts().get(0).host() != null) {
-                    hosts.add(group.verdicts().get(0).host());
-                }
-                String origin = null;
-                for (TestPlan.Host p : hosts) {
-                    // an engine-text assert whose text is a side the step runs: sent under the origin the walk's arm
-                    // marked for it (M10c item 8); the step reads under one origin, two asserts naming two refused
-                    String o = com.legend.testexecutionplan.Verdicts.deferredTextOrigin(p.judgment());
-                    if (o != null && origin != null && !o.equals(origin)) {
-                        throw new IllegalStateException("verdict step " + i + " reads our text under two origins: "
-                                + origin + " and " + o);
-                    }
-                    if (o != null) {
-                        origin = o;
-                    }
-                }
-                if (origin != null) {
-                    textOrigins.put(i, com.legend.exec.StatementOrigin.named(origin));
-                }
-            }
-            this.deferredTextOrigins = textOrigins;
+            // (the verdict steps' text origins, the origin a step read an engine-text assert's text under: deleted with
+            // the door's census labels, the one-seam program's build 1 and its audit, 2026-12-04)
         }
 
         TypedSide lastVerdict() {
@@ -385,41 +324,16 @@ public final class TestRunner {
             return com.legend.testexec.HostSideShapes.shapedBase(p.assertion().name(), p.shapes(), read);
         }
 
-        /** {@code side}'s answer, one column named {@code value} of the type it answers, printed by the run's edge from
-         *  {@code operand}'s typed rows; a print of one value whose operand holds none leaves the side empty where one
-         *  value is declared, and the shaping and the judge answer it as they answer any (a refusal by its record, or
-         *  an assert that does not hold). */
+        /** {@code side}'s answer, printed by the run's edge from {@code operand}'s typed rows: the rows handed once,
+         *  its typed answer taken back as the side's value rows, one column named {@code value} of the type it answers
+         *  (the one-seam program's build C, 2026-12-04: until then the run switched on what the side answers and
+         *  asked one of four members), refused by name where it is not the answer the plan states
+         *  ({@code PrintedAnswer.stated}); a run with no edge refuses it by name ({@code NoEdgeRun}). */
         private Rows printed(TestPlan.Side.Printed side, Rows operand) {
-            boolean lines = side.answers() == TestPlan.Side.Printed.Answers.LINES;
-            String type = switch (side.answers()) {
-                case TEXT, LINES -> "String";
-                case INTEGER -> "Integer";
-                case BOOLEAN -> "Boolean";
-            };
-            List<com.legend.executionplan.ExecutionPlan.Column> value = List.of(
-                    new com.legend.executionplan.ExecutionPlan.Column("value", type,
-                            new com.legend.executionplan.ExecutionPlan.Multiplicity(lines ? 0 : 1,
-                                    lines ? null : Integer.valueOf(1)), null, null, null));
-            List<List<Object>> fetched = operand.rows();
-            if (side.oneValue() && (fetched.isEmpty() || fetched.get(0).get(0) == null)) {
-                return new Rows(value, List.of());
-            }
-            List<com.legend.executionplan.ExecutionPlan.Column> columns = operand.columns();
-            List<List<Object>> cells = new java.util.ArrayList<>();
-            switch (side.answers()) {
-                case TEXT -> cells.add(java.util.Collections.singletonList(
-                        run.hearing().printedText(side.print(), columns, fetched)));
-                case LINES -> {
-                    for (String line : run.hearing().printedLines(side.print(), columns, fetched)) {
-                        cells.add(java.util.Collections.singletonList(line));
-                    }
-                }
-                case INTEGER -> cells.add(java.util.Collections.singletonList(
-                        run.hearing().printedInteger(side.print(), columns, fetched)));
-                case BOOLEAN -> cells.add(java.util.Collections.singletonList(
-                        run.hearing().printedBoolean(side.print(), columns, fetched)));
-            }
-            return new Rows(value, cells);
+            com.legend.testexecutionplan.PrintedAnswer answer = com.legend.testexecutionplan.PrintedAnswer.stated(
+                    side.answers(), run.hearing().printed(side.print(), side.answers(), side.oneValue(),
+                            operand.columns(), operand.rows()));
+            return new Rows(answer.columns(), answer.rows());
         }
 
         private void judged(TestPlan.Host p, java.util.function.Supplier<List<TypedSide>> sides,
@@ -433,13 +347,6 @@ public final class TestRunner {
             lastVerdict = v;
         }
 
-        /** The origin the verdict step at {@code step} reads our text under: an engine-text verdict step reading our
-         *  text as a side, the origin the arm marked for it (M10c item 8); else null. (A frame let's eager run goes
-         *  under LET and the database judge's steps under BODY by the plan's own facts: TestRun.program.) */
-        com.legend.exec.@Nullable StatementOrigin textOrigin(int step) {
-            return deferredTextOrigins.get(step);
-        }
-
         /** Whether the program's step {@code step} is the graph's system store's seed step (the planner's). */
         private boolean systemStore(int step) {
             return planned.steps().get(step) instanceof TestPlan.Run r
@@ -450,7 +357,7 @@ public final class TestRunner {
         @Override
         public void columns(List<ExecutionPlan.Column> columns) throws IOException {
             if (answer != null) {
-                ResultSink asked = early != null ? early : answer.writerFor(planned.answerShape());
+                ResultSink asked = early != null ? early : answer.writerFor(planned.answerShape(), execution);
                 ResultSink sink = holdingTheWalksContract(asked, columns);
                 opened = sink;
                 sink.columns(columns);
@@ -509,11 +416,6 @@ public final class TestRunner {
                         + " statement(s) with no ledger texts planned at it");
             }
             e.seeded(texts, answeredRows);
-        }
-
-        @Override
-        public void writing(int step) {
-            run.writing();
         }
 
         @Override

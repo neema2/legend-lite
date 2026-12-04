@@ -29,7 +29,7 @@ class EmbeddedDataKindsServiceTest {
         ServiceDefinition svc = Own.model(SERVICE).elements().stream()
                 .filter(e -> e instanceof ServiceDefinition)
                 .map(e -> (ServiceDefinition) e).findFirst().orElseThrow();
-        try (ServiceTestRunner runner = new ServiceTestRunner(ctx, () -> LaneFloor.backend().openSession(),
+        try (ServiceTestRunner runner = new ServiceTestRunner(ctx, () -> ServiceSessions.of(LaneFloor.backend()),
                 ServiceTestRunner.Sessions.FRESH_PER_TEST, LaneFloor.backend().type())) {
             List<ServiceTestRunner.Result> results = runner.run(svc);
             assertEquals(1, results.size(), results.toString());

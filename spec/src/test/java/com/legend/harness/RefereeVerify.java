@@ -31,9 +31,9 @@ public final class RefereeVerify {
     }
 
     /** The referee's statement labels (exec's census, opened by step 9's S8, 2026-11-30: exec's enum named them until
-     *  then): the referee running our plan or text for rows; replaying the engine's golden SQL and its seeds; its H2
-     *  mirror replaying the seed ledger. */
-    public static final com.legend.exec.StatementOrigin REFEREE_OURS = com.legend.exec.StatementOrigin.named("REFEREE_OURS");
+     *  then): replaying the engine's golden SQL and its seeds; its H2 mirror replaying the seed ledger. (REFEREE_OURS,
+     *  the referee running our plan or text for rows: deleted 2026-12-04 by the one-seam program's build 1 and its second
+     *  audit -- our rows are read on the body's session as any side's, and nothing labelled one since.) */
     public static final com.legend.exec.StatementOrigin REFEREE_GOLDEN =
             com.legend.exec.StatementOrigin.named("REFEREE_GOLDEN");
     public static final com.legend.exec.StatementOrigin MIRROR_SEED = com.legend.exec.StatementOrigin.named("MIRROR_SEED");

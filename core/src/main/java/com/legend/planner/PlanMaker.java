@@ -129,7 +129,7 @@ public final class PlanMaker {
         }
         // a typed plan answers a graph fetch's objects one per row: the streaming graph root
         Prepared.Planned planned = ProductStatements.planned(st);
-        Compiler.LoweredQuery l = new Compiler.LoweredQuery(ProductStatements.lower(query, planned, st.temporal(), true,
+        Compiler.LoweredQuery l = new Compiler.LoweredQuery(ProductStatements.lower(query, planned, true,
                 withStamps(slots, frames), new ObjectSites()),
                 planned.body().get(planned.body().size() - 1), query.context());
         Decided decided = decide(l.ctx(), runtime, style);
@@ -209,8 +209,7 @@ public final class PlanMaker {
                         + " which the process's catalog answers: a snapshot's copy reads its host's database");
             }
             Prepared.Planned planned = ProductStatements.planned(st);
-            Compiler.LoweredQuery l = new Compiler.LoweredQuery(ProductStatements.lower(query, planned, st.temporal(),
-                    true, withStamps(List.of(), frames), new ObjectSites()),
+            Compiler.LoweredQuery l = new Compiler.LoweredQuery(ProductStatements.lower(query, planned, true, withStamps(List.of(), frames), new ObjectSites()),
                     planned.body().get(planned.body().size() - 1), query.context());
             // the product's own spelling: a snapshot's copy is a host's product road (phase D, D1.0; merged 2026-11-13)
             SqlDialect decided = decide(l.ctx(), runtime, com.legend.database.PlanStyle.PRODUCT).dialect();
@@ -450,7 +449,10 @@ public final class PlanMaker {
         ProgramState state = new ProgramState(query, Objects.requireNonNull(runtime), dialect, style, target,
                 slots, features, kinds.ownsItsTarget() ? ProgramState.CatalogReads.ANY
                         : probe ? ProgramState.CatalogReads.PROBE
-                        : systemRouted ? ProgramState.CatalogReads.CATALOG : ProgramState.CatalogReads.RUNTIME);
+                        : systemRouted ? ProgramState.CatalogReads.CATALOG : ProgramState.CatalogReads.RUNTIME,
+                // a test body's code around its frames is placed outside any store query; a product program's
+                // statements by the query rule (ProgramFrames.testBody; the L3 audit's SF1, 2026-12-03)
+                kinds.answersAsATest());
         // the let kinds' effect scan, memoized over the program (LetPlanner.kind)
         Map<FunctionId, Boolean> effectMemo = new HashMap<>();
         // the model's registration on the process's catalog, placed by the program's state ahead of every step that
@@ -601,7 +603,7 @@ public final class PlanMaker {
             return;
         }
         Prepared.Planned sp = ProductStatements.planned(st);
-        Lowerer lowerer = ProductStatements.lowerer(query, sp, st.temporal(), false,
+        Lowerer lowerer = ProductStatements.lowerer(query, sp, false,
                 withStamps(state.slots(), state.frames()), state.sites());
         SqlQuery grid = lowerer.lower(ProductStatements.seeded(sp.body(), sp.env(), query.context()));
         ExecutionPlan.Sql stagedSql = sql(state.dialect().renderStatement(new SqlDml.CreateTempTableAs(table, grid,
@@ -637,7 +639,7 @@ public final class PlanMaker {
         }
         // a relation read more than once written once, but where the engine's CTE extraction names the statement's
         // subqueries itself (as ProductStatements.lower: the third review's finding 6, 2026-11-07)
-        Lowerer lowerer = ProductStatements.lowerer(query, sp, st.temporal(), false,
+        Lowerer lowerer = ProductStatements.lowerer(query, sp, false,
                 withStamps(state.slots(), state.frames()), state.sites())
                 .sharingRelations(!sp.env().postProcessors().extractCtes());
         SqlQuery q = state.read(FrameCtes.attach(EnumValueTables.apply(lowerer.namedColumns(
@@ -701,12 +703,12 @@ public final class PlanMaker {
             return;
         }
         if (st.prepared() instanceof Prepared.StoreWrite w) {
-            SqlDml dml = state.read(ProductStatements.storeWrite(query, w, st.temporal(), state.slots(),
+            SqlDml dml = state.read(ProductStatements.storeWrite(query, w, state.slots(),
                     state.sites()));
             state.add(new ExecutionPlan.Update(sql(dialect.renderStatement(dml), target, null),
                     last ? ExecutionPlan.COUNT : null));
             if (last) {
-                state.add(count(query, w.write(), dialect, target, state.features(), state.sites(), state.style()));
+                state.add(count(query, w.write(), dialect, target, state.sites(), state.style()));
             }
             return;
         }
@@ -954,15 +956,14 @@ public final class PlanMaker {
     /** The answer of a program whose last statement is the write {@code write}: its count, which the step before
      *  binds ({@link ExecutionPlan#COUNT}), as an {@code Integer[1]} value: one row, one column {@code value}. */
     private static ExecutionPlan.Node count(TypedQuery query, TypedSpec write,
-            SqlDialect dialect, ExecutionPlan.Target target, Set<Feature> features,
+            SqlDialect dialect, ExecutionPlan.Target target,
             ObjectSites sites, com.legend.database.PlanStyle style) {
         ExprType type = new ExprType(write.info().type(), Multiplicity.Bounded.ONE);
         QueryParameters.Declared count = new QueryParameters.Declared(ExecutionPlan.COUNT, type.type(),
                 type.multiplicity());
-        // the count's statement reads one bound value, in the product's own forms (J40: the lowering's forms are its
-        // style's alone; until then the shape's product default answered here)
-        SqlQuery q = ProductStatements.configured(query, false, false, List.of(count.slot()), features, sites)
-                .withStyled(com.legend.lowering.Styled.PRODUCT)
+        // the count's statement reads one bound value (J40; the product's text forms chosen here explicitly until census
+        // C10 and C11, 2026-12-03, when the lowering's text forms became one)
+        SqlQuery q = ProductStatements.configured(query, false, List.of(count.slot()), sites)
                 .lowerPlanParam(ExecutionPlan.COUNT, type);
         return new ExecutionPlan.TdsResult(ExecutionPlan.TdsResult.Shape.VALUE,
                 PlanColumns.of(TypedRows.schema(type), q, ExecutionPlan.TdsResult.Shape.VALUE),

@@ -171,9 +171,10 @@ public final class UserCallInliner {
         this.testBody = testBody;
     }
 
-    /** An inliner for a TEST BODY's own code (the edition program's step 3, 2026-11-26): where the door's edition
-     *  stamps its test bodies ({@code stamped}; {@code planner.Edition.stampsTestBodies}), every statement it reduces
-     *  is stamped as outside any store query, all but the queries the test hands legend-engine
+    /** An inliner for a TEST BODY's own code (the edition program's step 3, 2026-11-26): where any of the door's
+     *  code runs outside a store query ({@code stamped}; {@code planner.Placement}, P10), every statement it reduces
+     *  is placed outside any store query (its edition's functions mapped to Pure's own,
+     *  {@code compiler.spec.edition.OutsideAStoreQuery}), all but the queries the test hands legend-engine
      *  ({@link #stampAroundFrames}). With {@code stamped} false, an ordinary inliner with {@code hook}. */
     public static UserCallInliner ofTestBody(SpecCompiler specs,
             java.util.function.@com.legend.base.Nullable BiFunction<TypedSpec, java.util.Set<String>, TypedSpec> hook,
@@ -207,8 +208,8 @@ public final class UserCallInliner {
         if (reducedTerms.containsKey(n) && !holdsCode(n.info().type())) {
             return n;
         }
-        TypedSpec kids = n.mapChildren(this::stampAroundFrames);
-        return kids instanceof TypedNativeCall c ? c.stampedOutsideStore(true) : kids;
+        return com.legend.compiler.spec.edition.OutsideAStoreQuery.node(n.mapChildren(this::stampAroundFrames),
+                specs.ctx());
     }
 
     /** {@code reduced}, the inlined form of a test body's statement {@code written}, stamped as the test's own code
@@ -290,7 +291,10 @@ public final class UserCallInliner {
             return reduced;
         }
         if (holdsCode(reduced.info().type())) {
-            if (isCodeAlone(reduced)) {
+            if (isCodeAlone(reduced)
+                    || com.legend.compiler.spec.edition.OutsideAStoreQuery.placedAlike(reduced, specs.ctx())) {
+                // code that means the same wherever it runs is placed where it is applied (P10; L4, 2026-12-02: until
+                // then a door whose table read the mark refused every such value, whatever its code)
                 return reduced;
             }
             throw new NotImplementedException("a function value that is computed"
@@ -354,8 +358,7 @@ public final class UserCallInliner {
         if (reducedTerms.containsKey(n) && !holdsCode(n.info().type())) {
             return n;
         }
-        TypedSpec kids = n.mapChildren(this::stampOutside);
-        return kids instanceof TypedNativeCall c ? c.stampedOutsideStore(true) : kids;
+        return com.legend.compiler.spec.edition.OutsideAStoreQuery.node(n.mapChildren(this::stampOutside), specs.ctx());
     }
 
     public List<TypedSpec> inlineBody(List<TypedSpec> body) {
@@ -374,11 +377,13 @@ public final class UserCallInliner {
 
     /** {@link #inlineBody(List, Integer)}, and THE STAMP (the edition program's step 2, 2026-11-25;
      *  docs/records/edition-plan-to-finish-stage-b-2026-11-25.md section 2.3): with {@code stampStoreFree}, the calls
-     *  in a query-level {@code let}'s value that reads no store, and in a last statement that reads none, are marked
-     *  outside any store query ({@code TypedNativeCall.outsideStore}). Here, because this is the last place a
+     *  in a query-level {@code let}'s value that reads no store, and in a last statement that reads none, are placed
+     *  outside any store query (an edition's "as the database" functions mapped to Pure's own,
+     *  {@code compiler.spec.edition.OutsideAStoreQuery}; a stamp on each call until L4, 2026-12-02). Here, because this is the last place a
      *  {@code let} is still a statement of its own (it is dissolved into its readers below) and the first where the
-     *  functions it calls stand in place. Asked for only by a compatibility door whose table's two columns differ
-     *  ({@code planner.Edition.stampsOutsideStore}); the product never asks. A QUERY's statements only: a test
+     *  functions it calls stand in place. Asked for wherever a door's code can run outside a store query
+     *  ({@code planner.Placement}, P10); in the product it changes nothing (lite's functions mean the same in both
+     *  places). A QUERY's statements only: a test
      *  body's statements read frames, whose spliced chains are store queries inside a statement that itself reads no
      *  store; an inliner made for a test body ({@link #ofTestBody}) stamps every statement around its frames
      *  instead ({@link #stampAroundFrames}), whatever this flag says. */
@@ -393,8 +398,8 @@ public final class UserCallInliner {
      *  keeps the test's meaning inside the query -- legend-engine's tests compute it in Pure and hand the query the
      *  value. The query's own statements after them are stamped as a query's are at legend-engine's API where
      *  {@code asAQuery} ({@link #stampedIfStoreFree}: a {@code let} of the query's own that reads no store is
-     *  legend-engine's own Java's). Asked for by a door that stamps its test bodies
-     *  ({@code planner.Edition.stampsTestBodies}); zero lets and no query rule is {@link #inlineBody(List)}. */
+     *  legend-engine's own Java's). Asked for wherever a door's code can run outside a store query
+     *  ({@code planner.Placement}, P10); zero lets and no query rule is {@link #inlineBody(List)}. */
     public List<TypedSpec> inlineFrameQuery(List<TypedSpec> body, int testLets, boolean asAQuery) {
         return inlined(body, null, asAQuery, testLets);
     }
@@ -1061,7 +1066,7 @@ public final class UserCallInliner {
         }
         ExprType ni = new ExprType(callInfo.type(), reduced.info().multiplicity());
         return switch (reduced) {
-            case TypedNativeCall c -> new TypedNativeCall(c.callee(), c.args(), ni, c.pos(), c.outsideStore());
+            case TypedNativeCall c -> c.with(c.args(), ni, c.pos());
             case com.legend.compiler.spec.typed.TypedCollection tc -> tc.withInfo(ni);
             case TypedUserCall uc -> uc.withInfo(ni);
             default -> reduced;
@@ -1991,7 +1996,7 @@ public final class UserCallInliner {
                 args.add(a instanceof TypedVariable v2
                         && v2.name().equals(param) ? lit : a);
             }
-            return new TypedNativeCall(nc.callee(), args, nc.info(), nc.pos(), nc.outsideStore());
+            return nc.with(args, nc.info(), nc.pos());
         }
         if (referencesVar(node, param)) {
             throw new IllegalStateException("effectful map body reads the"

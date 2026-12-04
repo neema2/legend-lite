@@ -6,43 +6,29 @@ package com.legend.plan;
 import com.legend.compiler.spec.typed.TypedNativeCall;
 
 /**
- * An execution plan AS ROWS (harness burn-down, group Q — metamodel-as-
- * relations homework §2e): the executor's own plan model ({@link PlanNode},
- * the lowering's product) becomes rows of the system store's
- * {@code plans} / {@code plan_nodes} / {@code plan_template_functions}
- * tables, keyed by the plan handle's content id, and the plan reads
- * ({@code $plan.rootExecutionNode.executionNodes->filter(n|$n->instanceOf(
- * RelationalInstantiationExecutionNode))->at(0)…->cast(@SQLExecutionNode)
- * .sqlQuery}) are ordinary navigation over those rows. THE ROWS RIDE THE
- * QUERY (user ruling 2026-09-02): they are inline relations under the
- * handle's scope; the system database is never written for them.
- *
- * <p>Column ORDER follows the store's table declarations
- * ({@code SystemMetamodel}): plans(id, root_node_id); plan_nodes(id,
- * plan_id, parent_id, ordinal, kind, sql_query, sql_comment);
- * plan_template_functions(plan_id, ordinal, text);
- * plan_function_parameters(node_id, ordinal, name, supports_stream);
- * plan_node_closure(ancestor_id, node_id, depth) — every ancestor/
- * descendant pair (self at depth 0): the engine's recursive
- * {@code allNodes} walk as rows.
+ * A HANDLE'S ROWS' SCOPE (harness burn-down, group Q -- metamodel-as-relations homework section 2e): the rows a handle
+ * native's value is read as -- an execute's result and its activities, a lineage scan's relations or columns -- are
+ * inline relations under the handle's scope, keyed by the call site; the system database is never written for them
+ * (user ruling 2026-09-02). Until build 3 of the one-edition program (2026-12-04, the user's ruling "Okay we can
+ * delete the second PlanGen") a plan handle's nodes were such rows too; no plan handle is answered now.
  */
 public final class PlanRows {
 
     private PlanRows() {
     }
 
-    /** The plan handle's SCOPE id — a content id of the typed call (the
+    /** A handle's SCOPE id -- a content id of the typed call (the
      * same node the resolver meets as the chain root, rebuilt or not). */
-    public static String scopeId(TypedNativeCall executionPlanCall) {
+    public static String scopeId(TypedNativeCall handleCall) {
         // the CALL SITE identifies the plan: its source span survives every
         // rebuild (the inliner's substitutions, α-renamed binders inside
         // the query lambda change the node's text, never its position);
         // a synthesized call without a span keys on its text
-        var pos = executionPlanCall.pos();
+        var pos = handleCall.pos();
         if (pos != null) {
             return "plan:" + pos.sourceId() + ":" + pos.startLine() + ":" + pos.startColumn();
         }
-        String text = executionPlanCall.toString();
+        String text = handleCall.toString();
         return "plan:" + Integer.toHexString(text.hashCode()) + ":" + text.length();
     }
 }

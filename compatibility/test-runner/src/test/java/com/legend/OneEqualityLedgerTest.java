@@ -57,7 +57,18 @@ class OneEqualityLedgerTest {
             "compiler/spec/AssertConditions.java",
             "sql/dialect/SameValuesForm.java",
             // the comparison families (step 6B, slice 7, T1, 2026-11-28): which functions are comparisons
-            "builtin/Comparisons.java");
+            "builtin/Comparisons.java",
+            // the test planner's plan of an assert a compatibility door hands its edge, AssertVerdicts's until the one-seam
+            // program's build 1 (2026-12-04): counted (its audit, fix 7)
+            "testplan/EdgeJudgedPlans.java",
+            // the corpus's door's reads, AssertVerdicts's unpagedRead and JudgmentFacts's enumsOf until the build's audit
+            // (2026-12-04, fix 3): counted where they landed, a move lowers nothing
+            "compat/SqlTextReads.java",
+            // THE SQL-TEXT ASSERT'S OWN FILES, which compare rows too and were never counted (the user, 2026-12-04,
+            // "Okay" to "Widen it", piece 1's batch 2, row B8): the corpus's door, its reads of the texts, the referee's
+            // runs and the appeals. Counted from here, shrink-only as every file of this list
+            "compat/SqlTextAtTheDoor.java", "compat/SqlTextVerdicts.java", "compat/SqlTextRuns.java",
+            "compat/Appeals.java");
 
     /** The lines of {@link #COMPARISON_CODE}, all of them (comments are part of what a reader must hold). 13,470 on
      *  2026-11-28, the landed slices 1 to 6 of step 6B. The finish line is under the 12,556 it started from, and is
@@ -193,7 +204,42 @@ class OneEqualityLedgerTest {
     // String. A shrink, on the user's ruling of 2026-11-29: "delete the product's old rendered-text path with step 8".
     // 12,105 -> 12,100 (2026-11-30, step 9's S6, a shrink: SideEqualities.fieldOf, read by none since its verdict half
     // moved to the test planner's VerdictSql with S10, deleted).
-    private static final int LINES = 12_100;
+    // 12,100 -> 12,099 (2026-12-02, the one-edition program's L2, census C42, a shrink: the one-form JSON grammar's
+    // plug-in point deleted, its one form read directly).
+    // 12,099 -> 12,096 (2026-12-03, the one-edition program's L4, a shrink: the test planner's AssertVerdicts and
+    // AssertConditions read the platform function a call was written as through the call's own accessors,
+    // TypedNativeCall#writtenName and #writtenArgs, their copies of that read deleted).
+    // 12,096 -> 12,093 (2026-12-03, the abs/cast inconsistency fixed, a shrink: the type-checker reads the type a
+    // comparison's side holds through arithmetic by the one join, compiler.spec.typed.HeldValues.joinedType, which the
+    // lowering reads too, and EqualityClasses' own copy of HeldValues.valuesOf deleted; the user: "Find cause, if not
+    // crazy expensive fix it").
+    // 12,093 -> 12,070 (2026-12-03, the one-edition program's L7, census C10 and C11, a shrink: the plan style's two-form
+    // list and DateTime texts deleted -- a list's text Pure's [a, b] in every edition, TaggedLists.print over
+    // Scalars.bracketed, its JSON form and the edge's forms gone).
+    // 12,070, the base's, KEPT (2026-12-04, the one-seam program's build 1 and its two audits): this pin goes up only on
+    // the user's quoted word, never on a note, so the build does not move it, and THIS TEST IS RED on the build's
+    // branch until the user rules. Measured on the build: 12,112 (+42). Which files moved and why: the counted files
+    // grew by the generic node's planning, testplan/EdgeJudgedPlans.java (+86), and by the door's reads moved into the
+    // count, compat/SqlTextReads.java (+144: AssertVerdicts' unpagedRead and JudgmentFacts' enumsOf and its decoding,
+    // counted where they landed, the first audit's fix 7); AssertVerdicts.java fell by 105 and JudgmentFacts.java by 83
+    // (the old arm's gates, the hold, the text origins, the moved reads). No method of the counted files lost its last
+    // caller to the build, so no dead comparison code was left to delete (searched, the second audit's item 1). Across
+    // the SQL-text assert's own files the code fell by 1,290 lines net, all lines counted as here (3,009 -> 1,719: the
+    // old arm's twelve classes deleted, SqlTextVerdicts 1,609 -> 430, SqlTextRuns 281 -> 91, Appeals 341 -> 72, the
+    // door's SqlTextAtTheDoor 982 and SqlTextReads 144 added). The user's to rule: raise this pin to 12,112, or ask for
+    // 42 lines deleted first.
+    // 12,070 -> 13,857 (2026-12-04, WIDENED, the user: "Okay", to piece 1's batch 2, row B8, put as a choice with
+    // "Widen it" recommended; the orchestrator's reading of that word, said back to the user the same hour): the
+    // SQL-text assert's own files are counted too, so this one number covers all comparison code. Measured at their
+    // size before build 1 (2a4d5ed): 12,070 + 3,009 = 15,079 (SqlTextVerdicts 1,609, SqlTextRuns 281, Appeals 341,
+    // and the old arm's twelve classes, deleted by build 1: EdgeEngineTestText 160, EngineTextJudgment 18, NotAConstant
+    // 23, PlannedAppeals 56, EngineTestText 53, EngineTextGates 79, EngineTextPlanning 203, NoEngineTestText 52,
+    // NumberedExtensions 55, TextAsk 27, TextCollector 39, TextPlanned 13). Measured now (bd8194dc, builds 1, 3 and 4):
+    // 12,112 + SqlTextAtTheDoor 1,154 + SqlTextVerdicts 428 + SqlTextRuns 91 + Appeals 72 = 13,857, down 1,222. (The
+    // 13,831 put to the user counted SqlTextReads twice, -144; the door at 982 lines, which it was before build 1's
+    // second and third audits and the ruling on its nonExecutable post-processor grew it to 1,154, +172; and
+    // SqlTextVerdicts at 430, which build 1's audits brought to 428, -2: 13,831 - 144 + 172 - 2 = 13,857.)
+    private static final int LINES = 13_857;
 
     /** The ceiling of the CLEAN equality's own classes ({@link #CLEAN_EQUALITY}), counted apart from the
      *  old code (the user, 2026-11-28: "Yes own pin for new classes"; the ceiling ruled the same day with the design,
@@ -221,7 +267,9 @@ class OneEqualityLedgerTest {
      *  {@code Scalars} before the file first landed, on the user's "Yes fix the other comparisons" of the same day;
      *  {@code Scalars} is no file of the ledger, so no counted line became uncounted). The number was put to the
      *  user as a new pin needing confirmation, twice, 2026-11-28; the answer: "Let's land this" -- a go for the
-     *  landing, not a yes to the number, which is put to the user again by name in the landing report. */
+     *  landing, not a yes to the number, which is put to the user again by name in the landing report. Confirmed: the
+     *  user's "okay" to F5, "slice 7's 314 / 17 / 102" (2026-11-30, step-6b/ONE-EQUALITY-BURNDOWN.md, the F table;
+     *  recorded here 2026-12-03 by the re-check of that day's open decisions). */
     private static final int DOORS_RULES_LINES = 314;
 
     @Test
@@ -292,7 +340,10 @@ class OneEqualityLedgerTest {
 
     private static Path source(String file) {
         // under the root, or where its files moved (step 9's S5, 2026-11-30: the three testplan/ files of
-        // COMPARISON_CODE to test-runner/); fails by name when it is not one declared source
-        return SourceFiles.fileWithMoved(ROOT, file);
+        // COMPARISON_CODE to test-runner/); compatibility's own under its tree (the one-seam program's build 1 and its
+        // audit, 2026-12-04: the door's reads, counted where they landed); fails by name when it is not one declared source
+        return file.startsWith("compat/")
+                ? SourceFiles.fileWithMoved("compatibility/test-harness/src/main/java/com/legend", file)
+                : SourceFiles.fileWithMoved(ROOT, file);
     }
 }

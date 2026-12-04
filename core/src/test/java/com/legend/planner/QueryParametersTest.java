@@ -7,7 +7,6 @@ import com.legend.Compiler;
 
 
 import com.legend.compiler.element.ModelContext;
-import com.legend.compiler.spec.typed.TypedLambda;
 import com.legend.executionplan.ExecutionPlan;
 import com.legend.sql.SqlExpr;
 import org.junit.jupiter.api.Test;
@@ -18,7 +17,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** The one parameter list: what a query's declared parameters are, as the lite plan and the legacy plan read them. */
+/** The one parameter list: what a query's declared parameters are, as the lite plan reads them. (The legacy plan's own
+ *  reading, QueryParameters.of(TypedLambda), and the test that both readings agree went 2026-12-04 with legend-engine's
+ *  plan text for tests, build 3 of the one-edition program.) */
 class QueryParametersTest {
 
     private static final String MODEL = """
@@ -30,17 +31,6 @@ class QueryParametersTest {
     /** The plan path's reading: the query lambda's own declarations. */
     private static List<QueryParameters.Declared> declared(String query) {
         return Compiler.query(CTX, query).parameters();
-    }
-
-    /** The legacy printer's reading: a typed lambda (the query here returns the lambda as its value). */
-    private static List<QueryParameters.Declared> ofTypedLambda(String lambda) {
-        return QueryParameters.of((TypedLambda) Compiler.query(CTX, "|" + lambda).expression());
-    }
-
-    @Test
-    void bothReadingsAgree() {
-        String lambda = "{s:test::Status[1], n:Integer[0..1], names:String[*]|$s}";
-        assertEquals(declared(lambda), ofTypedLambda(lambda));
     }
 
     @Test

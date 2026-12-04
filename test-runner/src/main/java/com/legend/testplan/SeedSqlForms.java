@@ -21,8 +21,7 @@ final class SeedSqlForms {
     }
 
 
-    /** The ENGINE-TEXT statement list (golden-asserted). Unresolvable
-     *  db keeps the CsvSeed execution form (nothing asserts its text). */
+    /** The ENGINE-TEXT statement list (golden-asserted); a database argument that does not resolve refused by name. */
     static TypedSide assertForm(java.util.List<TypedSpec> body,
             com.legend.compiler.spec.typed.TypedNativeCall gen,
             BodyDriver.ExecEnv env) {
@@ -36,8 +35,7 @@ final class SeedSqlForms {
                     : env.ctx().findDatabase(dbFqn2).orElse(null);
             if (seedDb != null) {
                 return new TypedSide.Collection(new java.util.ArrayList<>(
-                        env.plan().style().facet(com.legend.planner.UpstreamPlans.class)
-                                .engineSeedSqlFromRecords(records, seedDb, f -> env.ctx().findDatabase(f))),
+                        upstream(env).engineSeedSqlFromRecords(records, seedDb, f -> env.ctx().findDatabase(f))),
                         "String");
             }
         }
@@ -47,11 +45,21 @@ final class SeedSqlForms {
                 ? pr.fullPath() : null;
         var dbDef = dbFqn == null ? null
                 : env.ctx().findDatabase(dbFqn).orElse(null);
+        if (dbDef == null) {
+            // no fallback to the product's own seed text (AGENTS invariant 4; the second independent audit of 2026-12-03,
+            // F11: a side that answered one text or the other by whether the database resolved)
+            throw new com.legend.error.NotImplementedException("setUpDataSQLs: the database "
+                    + (dbFqn == null ? "argument is not a reference" : dbFqn + " is not in the model")
+                    + "; its setup SQL text is written from the database's own definition");
+        }
         return new TypedSide.Collection(new java.util.ArrayList<>(
-                dbDef != null ? env.plan().style().facet(com.legend.planner.UpstreamPlans.class)
-                        .engineSeedSql(csv, dbDef, f -> env.ctx().findDatabase(f))
-                        : com.legend.setup.CsvSeed.sqls(csv, dbFqn, env.ctx(), env.dialect())),
-                "String");
+                upstream(env).engineSeedSql(csv, dbDef, f -> env.ctx().findDatabase(f))), "String");
+    }
+
+    /** The run's plan text ({@link PlanningOptions#upstreamPlans}): the tests' harness's, or the product's, which refuses
+     *  by name (census C07b, 2026-12-03: until then the plan style's facet). */
+    private static UpstreamPlans upstream(BodyDriver.ExecEnv env) {
+        return env.options().upstreamPlans();
     }
 
     /** The literal records shape — a collection of {@code list([...])}

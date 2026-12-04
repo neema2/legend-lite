@@ -3,21 +3,19 @@
 
 package com.legend.planner;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.legend.Compiler;
 import com.legend.database.Databases;
-import com.legend.executionplan.ExecutionPlan;
 import com.legend.testbackend.StorelessRuntime;
 import com.legend.testbackend.TestBackends;
 import java.sql.Connection;
 import org.junit.jupiter.api.Test;
 
-/** ProductStatementsTest's case that compares a staged {@code toSQLString}'s plan constant with the text a test body
- *  answers at the edge's door (step 9, 2026-11-30: out of the core's tests, which run no test body). */
+/** ProductStatementsTest's case for {@code toSQLString}: refused by name at the query door and in a test body at the
+ *  edge's door (step 9, 2026-11-30: out of the core's tests, which run no test body; the test body answered it until
+ *  build 3 of the one-edition program, 2026-12-04). */
 class ProductStatementsEdgeTest {
 
     private static final String LEGACY = """
@@ -28,24 +26,29 @@ class ProductStatementsEdgeTest {
             """;
 
     @Test
-    void aStagedToSqlStringIsThePlansConstantAndTheTestRoadsText() throws Exception {
-        // D14: toSQLString's engine text is a plan-time value (staged), so a plan answers it as its own constant; the
-        // text is the test road's for the same statement. Legend-engine's text is the edge's (phase D's O3, S309,
-        // 2026-11-13): the edge's plan style answers it, the product's refuses it by name
+    void aToSqlStringIsRefusedAtTheQueryDoorAndOnTheTestRoad() throws Exception {
+        // D14, as build 3 of the one-edition program left it (2026-12-04, the user's "Okay we can delete the second
+        // PlanGen"; register S427): toSQLString's text is no door's -- the query door refuses it by name in every
+        // style, and so does a test body at the edge's door. From the one-edition program's C07 (2026-12-03) until
+        // build 3 the tests' harness answered its own tests' calls after inlining (the step its door installed); until
+        // C07 the edge's plan style answered it at the query door as a plan constant (phase D's O3, S309)
         String query = "|meta::relational::functions::sqlstring::toSQLString(|#>{test::DB.T}#->select(~[id, name]),"
                 + " test::M, meta::relational::runtime::DatabaseType.H2, [])";
         String model = StorelessRuntime.with(LEGACY, Databases.PLATFORM);
         com.legend.TypedQuery typed = Compiler.query(Compiler.compileModel(model), query);
-        com.legend.error.NotImplementedException refused = assertThrows(
-                com.legend.error.NotImplementedException.class, () -> typed.executionPlan(StorelessRuntime.RUNTIME));
-        assertTrue(refused.getMessage().contains("compatibility edge"), refused.getMessage());
-        ExecutionPlan plan = typed.comparing(com.legend.testing.Lean.settingOf(com.legend.edge.PureText.UPSTREAM))
-                .executionPlan(StorelessRuntime.RUNTIME, java.util.Set.of(), com.legend.edge.PureText.UPSTREAM);
-        ExecutionPlan.Constant c = assertInstanceOf(ExecutionPlan.Constant.class, plan.root());
-        try (Connection conn = TestBackends.platform().open()) {
-            assertEquals(String.valueOf(com.legend.testing.EdgeProgram.last(model, query, StorelessRuntime.RUNTIME, conn, com.legend.testing.EdgeProgram.upstream()).one()), c.cells().get(0).get(0));
+        for (com.legend.testing.Lean.Door door : java.util.List.of(com.legend.testing.Lean.Door.LITE,
+                com.legend.testing.EdgeDoors.PURE)) {
+            com.legend.error.NotImplementedException refused = assertThrows(
+                    com.legend.error.NotImplementedException.class,
+                    () -> door.typed(typed).executionPlan(StorelessRuntime.RUNTIME, java.util.Set.of(), door.style()));
+            assertTrue(refused.getMessage().contains("are not a user's to call"), refused.getMessage());
         }
-        // lite's own text since A2 (2026-11-19, CP-4)
-        assertTrue(c.cells().get(0).get(0).startsWith("SELECT "), c.cells().toString());
+        try (Connection conn = TestBackends.platform().open()) {
+            com.legend.error.NotImplementedException refused = assertThrows(
+                    com.legend.error.NotImplementedException.class,
+                    () -> com.legend.testing.EdgeProgram.last(model, query, StorelessRuntime.RUNTIME, conn,
+                            com.legend.testing.EdgeProgram.upstream()));
+            assertTrue(refused.getMessage().contains("are not a user's to call"), refused.getMessage());
+        }
     }
 }

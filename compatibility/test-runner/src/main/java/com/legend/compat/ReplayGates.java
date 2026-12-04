@@ -11,7 +11,7 @@ import java.util.List;
 /**
  * THE REFEREE'S GATES for a verified chain (moved from the product's AssertVerdicts.ReplayGates and
  * AssertConditions.extentSubset, 2026-11-18, the edge audit's J40: the referee is the edge's, G6), derived ONCE from the
- * typed chain where the appeal is planned (the plan carries each as the appeal's {@code Appeal.Rows} fields): the
+ * typed chain where the door recognises the assert (its record carries each, {@code SqlTextAtTheDoor.Judged}): the
  * extent-subset fact, the order view (ends in a sort = order is contract), and the tail-most sort's keys. Typed-tree
  * navigation only -- nothing evaluated.
  */
@@ -47,11 +47,13 @@ record ReplayGates(boolean extentSubset, boolean ordered, @com.legend.base.Nulla
             case com.legend.compiler.spec.typed.TypedFrom f ->
                     extentSubset(f.source());
             case com.legend.compiler.spec.typed.TypedNativeCall c when !c.args().isEmpty() -> {
-                String q = c.callee().qualifiedName();
+                // as written: legend-engine's edition writes a toOne as toOneAsTheDatabase (L4 of the one-edition
+                // program; read by its own name until 2026-12-03, the order-free join's defect, plan of record item 30)
+                String q = c.writtenName();
                 String simple = q.substring(q.lastIndexOf(':') + 1);
                 yield switch (simple) {
                     case "first", "last", "toOne", "take", "limit", "drop",
-                            "slice" -> extentSubset(c.args().get(0));
+                            "slice" -> extentSubset(c.writtenArgs().get(0));
                     default -> false;
                 };
             }

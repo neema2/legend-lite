@@ -121,7 +121,7 @@ final class TestRunTest {
 
     /** A hand-made plan's body facts (C5-J item 2, 2026-11-15: the plan carries them): no effects, no seeds, verdicts. */
     private static final com.legend.testexecutionplan.BodyFacts FACTS =
-            new com.legend.testexecutionplan.BodyFacts(false, false, true, "A");
+            new com.legend.testexecutionplan.BodyFacts(false, false, true, "A", "meta::pure::functions::boolean::equal_Any_MANY__Any_MANY__Boolean_1_");
 
     private static final String FUSED = "SELECT 1 AS __m, FALSE AS __s0, 'a' AS __s1, 'b' AS __s2,"
             + " CAST(NULL AS VARCHAR) AS __s3, FALSE AS __s4"
@@ -172,11 +172,6 @@ final class TestRunTest {
         }
 
         @Override
-        public String raisedMessage(TestPlan.Verdict verdict, RuntimeException error) {
-            return String.valueOf(error.getMessage());
-        }
-
-        @Override
         public void fused(TestPlan.Verdicts group, com.legend.error.DataError rejected) {
             events.add(rejected == null ? "fused" : "fused rejected: " + rejected.getMessage().split("\n")[0]);
         }
@@ -199,38 +194,22 @@ final class TestRunTest {
         public void end() {
             events.add("end");
         }
-
-        @Override
-        public void writing(int step) {
-            events.add("writing " + step);
-        }
     }
 
     /** {@code steps} as a test plan judged by {@code judge}, read back from its JSON as written. */
     private static TestPlan plan(TestPlan.Judge judge, TestPlan.TestStep... steps) {
-        TestPlan plan = new TestPlan(List.of(), List.of(steps), judge, Map.of(), Map.of(), false, target, FACTS);
+        TestPlan plan = new TestPlan(List.of(), List.of(steps), judge, Map.of(), false, target, FACTS);
         assertEquals(plan, TestPlanJson.read(TestPlanJson.write(plan)), "the plan reads back as written");
         return plan;
     }
 
     private static void run(TestPlan plan, PlanSessions.Source sessions, Recording sink) throws IOException {
-        TestRun.run(plan, Map.of(), sessions, com.legend.executionplan.DataStores.none(), step -> null, sink, sink, java.util.UUID.randomUUID());
+        TestRun.run(plan, Map.of(), sessions, com.legend.executionplan.DataStores.none(), sink, sink, java.util.UUID.randomUUID());
     }
 
-    @Test
-    @DisplayName("a program's own load (AT_STEP) is a write of the body's")
-    void aProgramsOwnLoadIsAWrite() throws IOException {
-        // the runner tells the sink of a write at an AT_STEP load (a live source's session table, SOURCE, no write,
-        // went with the JSON pass, 2026-11-11: a data: payload is bound or inline)
-        ExecutionPlan.Load own = com.legend.planner.LoadPlanner.load(ExecutionPlan.Load.Cadence.AT_STEP, List.of(
-                new ExecutionPlan.LoadStep.Statement("DROP TABLE IF EXISTS temp.legend_own_load"),
-                new ExecutionPlan.LoadStep.Statement("CREATE TEMPORARY TABLE legend_own_load (x INTEGER)")), target);
-        Recording sink = new Recording();
-        run(plan(TestPlan.Judge.HOST, new TestPlan.Run(own),
-                new TestPlan.Run(relation("SELECT 1 AS value", List.of(col("value", "Integer", "INTEGER"))))),
-                sessions(), sink);
-        assertTrue(sink.events.contains("writing 0"), sink.events.toString());
-    }
+    // (aProgramsOwnLoadIsAWrite, the runner telling the sink of a write at an AT_STEP load: deleted 2026-12-04 with
+    // ProgramSink#writing, the one-seam program's build 1 -- the sink's one listener, the held appeals, went with the
+    // hold)
 
     @Test
     @DisplayName("a verdict's message is never read on its own: the judge reads it on demand, through the run's reader")
@@ -384,7 +363,7 @@ final class TestRunTest {
                 new TestPlan.Run(new ExecutionPlan.Check(ExecutionPlan.Sql.of("SELECT 1", target))),
                 new TestPlan.Verdicts(List.of(g.verdicts().get(0), g.verdicts().get(1), third), g.fused()),
                 new TestPlan.Run(relation("SELECT 7 AS value", List.of(col("value", "Integer", "INTEGER"))))),
-                TestPlan.Judge.DATABASE, Map.of(), Map.of(), false, target, FACTS);
+                TestPlan.Judge.DATABASE, Map.of(), false, target, FACTS);
         String json = TestPlanJson.write(plan);
         assertEquals(plan, TestPlanJson.read(json), "the plan read back differs");
         assertTrue(json.contains("\"_type\":\"verdicts\"") && json.contains("\"_type\":\"keyedRows\"")
@@ -457,7 +436,7 @@ final class TestRunTest {
                 List.of(group(fused(FUSED))), List.of());
         TestPlan plan = new TestPlan(List.of(), List.of(
                 new TestPlan.Branch(condition, List.of(oneVerdict("then@1", "SELECT 1 AS value"), inner),
-                        List.of(oneVerdict("else@1", "SELECT 2 AS value")))), TestPlan.Judge.HOST, Map.of(), Map.of(),
+                        List.of(oneVerdict("else@1", "SELECT 2 AS value")))), TestPlan.Judge.HOST, Map.of(),
                 false, target, FACTS);
         String json = TestPlanJson.write(plan);
         assertEquals(plan, TestPlanJson.read(json), "the plan read back differs");

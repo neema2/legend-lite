@@ -27,7 +27,7 @@ public final class PlantedLowering {
         }
 
         public static Lowerer lowerer() {
-            return new Lowerer(PlatformRegistrations.catalogTable()).withStyled(com.legend.lowering.Styled.PRODUCT);
+            return new Lowerer(PlatformRegistrations.catalogTable());
         }
     }
 
@@ -108,14 +108,15 @@ public final class PlantedLowering {
         }
     }
 
-    /** The executor's routine table (UpstreamPlans.routines: EnginePlans.nativeRoutines until W9, 2026-11-16), whose text
-     *  routine lowers. */
+    /** A statement checked by the planner's refusal (StepAfterInlining.checked, the test planner's; StepAfterInlining.handed
+     *  until build 3 of the one-edition program's commit Z, 2026-12-04, the step deleted; the executor's routine table, PlanTextRoutines.of,
+     *  until 2026-12-03, census C07b of the one-edition program). */
     public static final class Routines {
         private Routines() {
         }
 
         public static Object routines() {
-            return com.legend.planner.PlanTextRoutines.of(null, null);
+            return com.legend.planner.StepAfterInlining.checked(null);
         }
     }
 

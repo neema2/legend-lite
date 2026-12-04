@@ -505,7 +505,7 @@ test_suite(
         # only if CI shows they fit pct_duckdb's lane (the compatibility owner's ruling)
         "//pct:pct_duckdb_lite",
         # A10 of step 8 (part B, round 1, 2026-11-30): every corpus body planned at the corpus's door (legend-engine's
-        # tests' style, HarnessText.ENGINE_TESTS) and in the product's style, every door-versus-product plan difference
+        # tests' style, HarnessText.HARNESS_CONNECTION) and in the product's style, every door-versus-product plan difference
         # attributed to a named part of the door's style and pinned; 926 bodies on DuckDB (1019 on H2) are refused and
         # not compared. Planning only, but about 9 minutes on DuckDB and 6 on H2 (measured 2026-12-01, the attribution
         # re-plans each differing body once per part): here until CI shows they fit the checks lane beside

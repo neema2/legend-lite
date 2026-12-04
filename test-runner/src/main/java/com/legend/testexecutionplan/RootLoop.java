@@ -26,9 +26,8 @@ import java.util.Objects;
 public record RootLoop(List<Root> roots, Map<String, String> fragments) {
 
 
-    /** No appeal: a host engine-text comparison's failure is the assert's ({@code HostJudgment.EdgeJudged}; a database
-     *  row names none since A4 of the compatibility program, stage A ratified by the user 2026-11-19). */
-    public static final int NO_APPEAL = 0;
+    // (NO_APPEAL, an edge-judged comparison that named no appeal: deleted with the appeals by number, the one-seam
+    // program's build 1, 2026-12-04)
 
     /** A typed verdict row's verdict, by position: its first column, as every typed member selects it (pinned by
      *  {@code VerdictRowOrderTest}); the run reads a row by position, never by the compiler's schema (slice 5,

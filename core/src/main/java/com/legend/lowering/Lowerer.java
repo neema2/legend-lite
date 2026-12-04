@@ -200,6 +200,17 @@ public final class Lowerer {
         return this;
     }
 
+    /** The connection an object reference names, its fifth segment: the door's connection data (census C12d, the
+     *  one-edition program's L7, 2026-12-03; {@code PlanStyle#objectReferenceConnection}), written as given -- the
+     *  product's the empty text (register S362), legend-engine's door its tests' declared connection. Null until a
+     *  planner hands it: a reference then is refused by name (no default, G7). */
+    private @com.legend.base.Nullable String objectReferenceConnection;
+
+    public Lowerer withObjectReferenceConnection(String connection) {
+        this.objectReferenceConnection = java.util.Objects.requireNonNull(connection, "an object reference's connection");
+        return this;
+    }
+
     /** Query-level let bindings ({@code |let a = ...; ...$a...}), lowered once. */
     private final Map<String, SqlExpr> letBindings = new HashMap<>();
 
@@ -208,15 +219,13 @@ public final class Lowerer {
      * resolves through the ordinary let-binding channel. */
     /** VERBATIM equality under the mapping's own definition (NullSemantics.verbatim). */
     private boolean verbatimEquality;
-    /** A filter's correlated EXISTS over a to-many join may be written as a join to the distinct keys, where the plan
-     *  style's forms choose ({@link LoweringForms#existsJoin}): the planner's own fact of the statement (the edge audit's
-     *  J19; a LoweringShape's field until J40, 2026-11-18, when the shape's forms became the plan style's alone). */
-    private boolean existsJoinable;
-    /** The query's execution feature flags (FeatureRules): builder-style like
-     *  the style; LEGACY_SQL_NULL_UNSAFE_EQUALS selects the verbatim equality
-     *  form (plain {@code =}) at the four scalar sites. */
-    private java.util.Set<com.legend.platform.Feature> features = java.util.Set.of();
-    private boolean legacyNullUnsafeEquals;
+    // (existsJoinable, whether a filter's correlated EXISTS over a to-many join could be written as a join to the
+    // distinct keys where the plan style's forms chose -- legend-engine's shape, the edge audit's J19: deleted 2026-12-02,
+    // the one-edition program's L2, census C12e, the user's word on register S367, "Exists - yes": every door writes the
+    // correlated EXISTS as lowered, and a dialect that cannot correlate one decomposes it at render, ClickHouse)
+    // (features, the query's execution feature flags, which selected a scalar rule and the verbatim equality: deleted
+    // 2026-12-03, L4 of the one-edition program, census C16c and C25: the planner settles a flag into the functions it
+    // makes of legend-engine's calls, compiler.spec.edition.OfTheDatabase, and no flag reaches the lowering)
 
     /** Lite's own planning options (PlanOption): DETERMINISTIC_AS_OF keeps one right row per as-of match. */
     private boolean deterministicAsOf;
@@ -226,57 +235,19 @@ public final class Lowerer {
         return this;
     }
 
-    public Lowerer withFeatures(java.util.Set<com.legend.platform.Feature> features) {
-        FeatureRules.requireConsumed(features);
-        this.features = features.isEmpty() ? java.util.Set.of() : java.util.EnumSet.copyOf(features);
-        this.legacyNullUnsafeEquals = features.contains(
-                com.legend.platform.Feature.LEGACY_SQL_NULL_UNSAFE_EQUALS);
-        return this;
-    }
-
     // (relationTexts, the plan style's relation-text facet (the separation census's B17, 2026-11-17): gone 2026-11-25,
     // stage B's B2b S5c -- a relation's toString and toCSV are lite's own texts (ProductRelationText, S5a and S5b), and
     // a TDS's csv lite's CSV as toCSV(t) writes it since the user's ruling of 2026-11-25 (S405), legend-engine's text
     // of a last step the doors' Java printer's)
 
-    /** An execution's trace text in a TDS cell (the separation census's B8 (ii), 2026-11-17): the plan style's
-     *  {@code traceText}, the id in the product's. A Lowerer no planner handed a style refuses one by name. */
-    private java.util.function.Function<SqlExpr, SqlExpr> traceText = id -> {
-        throw new IllegalStateException("an execution's trace text in a TDS cell: a Lowerer no planner handed a plan"
-                + " style (PlanEnv.configure) has none");
-    };
+    // (traceText, an execution's trace text in a TDS cell: gone 2026-12-03, C05 of the one-edition program -- the
+    // cell is the id, and legend-engine's edition writes its words around a read of the comment, TraceComments)
 
-    /** The plan style's trace text ({@code style.traceText}). */
-    public Lowerer withTraceText(java.util.function.Function<SqlExpr, SqlExpr> style) {
-        this.traceText = style;
-        return this;
-    }
-
-    /** The plan style's text facets and plain raises (the separation census's B8 and B7, 2026-11-17): the texts only
-     *  legend-pure writes ({@link PureOnlyTexts}), asked only when a native's rule meets one, with that call's own
-     *  refusal; a DateTime's text in a message and a list's text, the style's forms of the two-form {@link DateTimeTexts}
-     *  and {@link ListTexts}; and THE DOOR'S EDITION'S TABLE ({@link EditionTable}): the rows, and the checks its
-     *  audience does not write, where a check is the operation alone, the database's own error passing through (the
-     *  edge's pure/v1 style, legend-engine's census class A, inside a store query). A Lowerer no planner handed a style
-     *  has none and refuses by name when a rule asks (the audit's K6, 2026-11-17: no implicit "no edge" default, G7);
-     *  the product's is {@link Styled#PRODUCT}, chosen explicitly. */
-    private @com.legend.base.Nullable Styled styled;
-
-    /** The planner's style's text facets and plain raises ({@code PlanEnv.styled}). */
-    public Lowerer withStyled(Styled style) {
-        this.styled = style;
-        return this;
-    }
-
-    /** The style's text facets a native's rule reads ({@link Styled}). */
-    private Styled styled() {
-        Styled s = styled;
-        if (s == null) {
-            throw new IllegalStateException("a native's text facets and plain raises: a Lowerer no planner handed a"
-                    + " plan style (PlanEnv.configure, or withStyled(Styled.PRODUCT) explicitly) has none");
-        }
-        return s;
-    }
+    // (The plan style's text facets, Styled, handed here by withStyled, went with census C10 and C11 of the
+    // one-edition program, 2026-12-03: a list's text is Pure's [a, b] in every edition, and a written DateTime's text
+    // legend-pure's where a function legend-pure's and legend-engine's editions write says so, dateTimeTextAsPure and
+    // formatAsPure. The door's edition's table went with L4, 2026-12-02; the texts only legend-pure writes are refused
+    // in lite's edition by the type-checker, census C08.)
 
     // (legend-engine's result envelope, the plan style's ResultEnvelopes facet: gone 2026-11-30, part B's B8a -- a
     // compatibility door prints it at the edge where a test reads it, edge.UpstreamPrints and edge.JsonWalk)
@@ -424,8 +395,8 @@ public final class Lowerer {
      * Here, because every position passes here: a window's column and a reducer's input never pass {@link #scalar}.
      */
     private SqlExpr written(TypedNativeCall call, List<SqlExpr> args) {
-        SqlExpr e = Scalars.lower(call, args, features, implementations, styled());
-        if (verbatimEquality || legacyNullUnsafeEquals) {
+        SqlExpr e = Scalars.lower(call, args, implementations);
+        if (verbatimEquality) {
             return EqNot.verbatim(true, e);
         }
         if (isFamily(call, Pure.AT_BOOLEAN_EQUAL) && call.args().size() == 2) {
@@ -443,10 +414,11 @@ public final class Lowerer {
         }
         // every equality answers for its empty sides as Pure does, but legend-engine's own inside a store query,
         // where its statement leaves the database's answer: the FUNCTION says so (Pure.Lite
-        // .EQUAL_AS_WRITTEN_IN_PLACE) and the stamp says where the call runs. Until step 6B's slice 7 the door's
-        // table was asked (EditionTable.emptySideIsFalse)
+        // .EQUAL_AS_WRITTEN_IN_PLACE). Until step 6B's slice 7 the door's table was asked (emptySideIsFalse)
+        // P6 (2026-12-02): an in-place equality that reaches here is inside a store query by construction: outside
+        // one the planner made it legend-pure's (OutsideAStoreQuery), so no mark is read
         return isFamily(call, com.legend.builtin.Comparisons.EQUAL) && call.args().size() == 2
-                && (!com.legend.builtin.Comparisons.emptySideByPlace(call.callee().id()) || call.outsideStore())
+                && !com.legend.builtin.Comparisons.emptySideByPlace(call.callee().id())
                 ? Equalities.emptySidesAsPure(call, e, positiveConditions.contains(call)) : e;
     }
 
@@ -679,13 +651,6 @@ public final class Lowerer {
             return null;
         }
         return wholeComparisons.asTheStatement(comparison, negated);
-    }
-
-    /** A filter's correlated EXISTS over a to-many join is one the plan style's forms may write as a join to the distinct
-     *  keys ({@link LoweringForms#existsJoin}; the edge audit's J19: the product's form keeps the EXISTS). */
-    public Lowerer withExistsJoinable() {
-        this.existsJoinable = true;
-        return this;
     }
 
     /** STREAMING graph root (driver opt-in) — see {@link
@@ -1152,14 +1117,11 @@ public final class Lowerer {
         // The resolved GRAPH envelope keeps its CLASS-typed info (the
         // result-shape contract) but lowers as a relation.
         if (spec instanceof TypedSerializeGraph g) {
-            // the value of an engine execute(...) (the splice's mark), the style's form (the audit's J3, 2026-11-17:
-            // LoweringForms#executeValues): the product's lite's own root, the array (the user, 2026-11-03: "the right
-            // clean thing in lite, the backward-compatible thing in compatibility mode"); the edge's the engine
-            // JsonBuilder's cardinality rule, exactly one object bare -- the scalar position's fold (SnapshotEnvelope).
-            // The streaming root (one object per row) never folds
-            if (g.readThroughExecuteValues() && !streamingGraphRoot) {
-                return conformJsonEgress(styled().forms().executeValues(serializeGraph(g, false)));
-            }
+            // lite's own root on every door, the array where the graph is many (the user, 2026-11-03: "the right clean
+            // thing in lite, the backward-compatible thing in compatibility mode"). An engine execute(...)'s values (the
+            // splice's mark) was the plan style's form until census C12c, 2026-12-03 (the audit's J3,
+            // 2026-11-17: legend-engine's JsonBuilder fold written in SQL at the edge): that fold is a format, printed in
+            // Java at the edge where a test's assert reads the values (the print rule; compat.PrintedSides)
             return conformJsonEgress(serializeGraph(g, streamingGraphRoot));
         }
         // A terminal concatenate is a BARE set operation — no wrapping SELECT *.
@@ -1545,7 +1507,7 @@ public final class Lowerer {
                                 n.value().longValue(), one),
                         new TypedCInteger(
                                 n.value().longValue() + 1, one),
-                        pc.args().get(0).info()));
+                        pc.args().get(0).info(), TypedSlice.OF_A_RELATION));
             }
             if ((fqn.equals("meta::pure::functions::collection::first")
                     || fqn.equals("meta::pure::functions::collection::head"))
@@ -1948,7 +1910,12 @@ public final class Lowerer {
                     cc -> envelopeScalar(cc, fr[0], "checked constraint"), hoists);
         }
         if (g.objectRefPrefix() != null) {   // ASOR {objectReference, value}
-            obj = SnapshotEnvelope.asorWrap(g, styled().forms().objectReferenceConnection(), obj,
+            String connection = objectReferenceConnection;
+            if (connection == null) {
+                throw new IllegalStateException("an object reference names the connection its door hands the planner"
+                        + " (PlanEnv.configure, or withObjectReferenceConnection): this Lowerer was handed none");
+            }
+            obj = SnapshotEnvelope.asorWrap(g, connection, obj,
                     k -> envelopeScalar(k, fr[0], "objectReference pk"));
         }
         SqlSelect envelope = fr[0];
@@ -2150,7 +2117,7 @@ public final class Lowerer {
                     new TypedLambda(a.reduce().parameters(),
                             List.of(rc.source()), a.reduce().info()),
                     a.order()));
-            return CastPolicy.castByPolicy(inner, rc.source().info().type(), rc.target(), rc.wire(), styled().edition());
+            return CastPolicy.castByPolicy(inner, rc.source().info().type(), rc.target(), rc.wire());
         }
         // A CONDITION OVER REDUCERS (y|if($y->count() < 21, |[], |$y->average()): a figure given once its window holds
         // enough values, the DataCube timeseries library's ramp, 2026-10-26) -- each reducer the aggregate it is
@@ -2301,7 +2268,7 @@ public final class Lowerer {
         SqlExpr value = scalar(mapBody, (v, name) -> resolveOrThrow(base, name));
         if (valueCast != null) {
             value = CastPolicy.castByPolicy(value,
-                    valueCast.source().info().type(), valueCast.target(), valueCast.wire(), styled().edition());
+                    valueCast.source().info().type(), valueCast.target(), valueCast.wire());
         }
         // isDistinct over a group: COUNT(DISTINCT x) = COUNT(x) (engine testGroupByIsDistinct)
         if (fn == SqlAgg.Fn.IS_DISTINCT_MARK) {
@@ -2569,11 +2536,9 @@ public final class Lowerer {
         }
         return switch (slot) {
             case WHERE -> {
-                SqlSelect m = src.withWhere(
-                        mergeWhere(src.where(), predicate, f.stamp()));
-                // the product's EXISTS as lowered, legend-engine's shape a join to the distinct keys (J19, S367)
-                yield existsJoinable ? styled().forms().existsJoin(m,
-                        new ExistsSites(this::nextAlias, whereZones()::keysWhere)) : m;
+                // the EXISTS as lowered at every door (S367, amended 2026-12-02: legend-engine's join to the distinct
+                // keys is written nowhere, L2)
+                yield src.withWhere(mergeWhere(src.where(), predicate));
             }
             case HAVING -> src.withHaving(src.having() == null ? predicate
                     : Fold.mergeAnd(src.having(), predicate));
@@ -2652,21 +2617,11 @@ public final class Lowerer {
         return new SqlExpr.ArrayLit(c.elements().stream().map(element).toList());
     }
 
-    /** This lowering's WHERE merges, the style's (L10): made at the first merge, one per lowering. */
-    private @com.legend.base.Nullable WhereZones whereZones;
-
-    private WhereZones whereZones() {
-        if (whereZones == null) {
-            whereZones = styled().forms().whereZones();
-        }
-        return whereZones;
-    }
-
-    private SqlExpr mergeWhere(@com.legend.base.Nullable SqlExpr existing,
-            SqlExpr predicate,
-            com.legend.compiler.spec.typed.TypedFilter.Stamp stamp) {
-        // the style's merge (L10): the product's append, legend-engine's zones (kept for its exists form)
-        return whereZones().merge(existing, predicate, stamp);
+    /** A statement's WHERE with {@code predicate} appended: conjunct order is no answer's. (The style's merge until
+     *  2026-12-02, L10's zones: legend-engine's form ordered the conjuncts by zone to write legend-engine's SQL shape --
+     *  deleted, the one-edition program's L2, census C12f.) */
+    private static SqlExpr mergeWhere(@com.legend.base.Nullable SqlExpr existing, SqlExpr predicate) {
+        return existing == null ? predicate : Fold.mergeAnd(existing, predicate);
     }
 
     /** The isolate-terminal boundary: the select was JUST isolated, so an
@@ -2858,8 +2813,8 @@ public final class Lowerer {
      * {@link #attempt} (the ONE catch site).
      */
     /** AN ISOLATION WALL (C5-J item 4, 2026-11-15: named, until then an IllegalStateException, so that a caller that
-     *  means this condition catches it alone, G7 -- the test road's plan rows, {@code planner.PlanAllocations
-     *  .registerPlanRows}): a reference the lowering cannot resolve even after isolating its select -- a computed
+     *  means this condition catches it alone, G7 -- the test road's plan rows, whose catch went with them, build 3 of
+     *  the one-edition program, 2026-12-04): a reference the lowering cannot resolve even after isolating its select -- a computed
      *  column a filter, an extend or project, a group, a select, a rename, a sort ({@code Sorts}, the C5-J audit's
      *  nit) or a relation cast reads, or a join condition's variable that neither side nor an enclosing row holds. Its
      *  message is the wall's, unchanged. */
@@ -3211,9 +3166,9 @@ public final class Lowerer {
                         throw new IllegalStateException("a TDS cell is the plan parameter '" + parameter + "', which"
                                 + " the statement's lowering does not bind (bindPlanParam)");
                     }
-                    // an execution's trace text: the id in the product, legend-engine's comment at the edge (D1.4;
-                    // the plan style's two-form hook since B8 (ii), 2026-11-17)
-                    cells.add(traceText.apply(bound));
+                    // an execution's id (legend-engine's words around a read of it are its edition's, the type-checker's:
+                    // C05, 2026-12-03; the plan style's trace cell until then)
+                    cells.add(bound);
                     continue;
                 }
                 cells.add(Scalars.tdsCell(row.get(i), schema.columns().get(i).type()));
@@ -4036,6 +3991,12 @@ public final class Lowerer {
                     + " by the host judge from its typed rows and is never lowered: it stands only as an assert's own"
                     + " argument, under the compatibility rules (" + printed.info() + ")");
         }
+        if (spec instanceof com.legend.compiler.spec.typed.TypedJudgedAtEdge judged) {
+            // (the one-seam program's build 1: the host judge's planner plans its sides; here it stood where no
+            // judge's assert stands)
+            throw new com.legend.error.NotImplementedException("an assert a compatibility door handed its edge ("
+                    + judged.name() + ") is judged at its verdict from its planned sides and is never lowered");
+        }
         if (boundSides != null) {
             SqlExpr bound = boundSides.get(spec);
             if (bound != null) {
@@ -4696,7 +4657,8 @@ public final class Lowerer {
                             PureSql.asList(scalar(s.source(), columns),
                                     !CollectionLanes.c1Literal(s.source())),
                             scalar(s.start(), columns),
-                            scalar(s.stop(), columns), styled().edition());
+                            scalar(s.stop(), columns),
+                            !com.legend.builtin.Pure.AT_LEGEND_LITE_SLICE_AS_THE_DATABASE.contains(s.function()));
             // drop(n): the suffix from n+1; negative n drops nothing (PCT).
             case TypedDrop d when !Type.relationValued(d.source().info()) -> {
                 SqlExpr src = PureSql.asList(scalar(d.source(), columns),
@@ -4806,7 +4768,8 @@ public final class Lowerer {
             // legend-engine's TDSNull is the edge's); hand-written
             // cell lists never match the roster test.
             case TypedNativeCall n
-                    when (isFamily(n, Pure.AT_STRING_MAKE_STRING) || isFamily(n, Pure.AT_STRING_JOIN_STRINGS, Pure.AT_RELATION_JOIN_STRINGS))
+                    when (isFamily(n, Pure.AT_STRING_MAKE_STRING) || isFamily(n, Pure.AT_STRING_JOIN_STRINGS, Pure.AT_RELATION_JOIN_STRINGS)
+                            || isFamily(n, Pure.AT_LEGEND_LITE_MAKE_STRING_WRITING_EMPTY))
                     && !n.args().isEmpty()
                     && n.args().get(0)
                             instanceof TypedCollection tc
@@ -5020,12 +4983,12 @@ public final class Lowerer {
                     enclosing.pop();
                 }
             }
-            // scalar-position graph value (H4 snapshot): the style's form (the lens audit's L6, 2026-11-18: until then
-            // legend-engine's one-object-bare fold applied unconditionally) -- the product's lite's array, the edge's
-            // the JsonBuilder rule (LoweringForms#executeValues)
+            // scalar-position graph value (H4 snapshot): lite's array on every door (census C12c, 2026-12-03;
+            // the lens audit's L6, 2026-11-18, made it the style's form, legend-engine's one-object-bare fold at the edge,
+            // and before that the fold applied unconditionally). A value read in the middle of a computation is lite's
+            // own text, the print rule's item 5; one an assert reads at the end is printed at the edge (compat.PrintedSides)
             case TypedSerializeGraph g -> {
-                yield new SqlExpr.ScalarSubquery(conformJsonEgress(styled().forms().executeValues(
-                        serializeGraph(g.asArrayWrapped(), false))));
+                yield new SqlExpr.ScalarSubquery(conformJsonEgress(serializeGraph(g.asArrayWrapped(), false)));
             }
             // static-dispatch match fold (MatchFold doc)
             case com.legend.compiler.spec.typed.TypedMatchRuntime mr ->
@@ -5039,7 +5002,8 @@ public final class Lowerer {
     /** {@code format} over a literal argument list: printf's slots, each of its OWN static kind, never a collection
      *  value. */
     private static boolean formatOverSlots(TypedNativeCall n) {
-        return Pure.AT_STRING_FORMAT.contains(n.callee().id()) && n.args().get(1) instanceof TypedCollection slots
+        return (Pure.AT_STRING_FORMAT.contains(n.callee().id()) || Pure.AT_LEGEND_LITE_FORMAT_AS_PURE.contains(n.callee().id()))
+                && n.args().get(1) instanceof TypedCollection slots
                 && !slots.elements().isEmpty();
     }
 
@@ -5121,7 +5085,7 @@ public final class Lowerer {
 
     /** The cast policy over an ALREADY-LOWERED source (CastPolicy owns every arm). */
     private SqlExpr cast(TypedCast c, SqlExpr value) {
-        return CastPolicy.lower(c, value, Stamps.isMany(c), styled().edition());
+        return CastPolicy.lower(c, value, Stamps.isMany(c));
     }
 
     /**
@@ -5430,11 +5394,8 @@ public final class Lowerer {
             SqlExpr twoValued = Equalities.guardedSides(pred) == null ? null : EqNot.negate(pred, false);
             pred = twoValued != null ? twoValued : SqlExpr.Call.of(SqlFn.NOT, pred);
         }
-        // the exists PREDICATE is user-zone: it seeds the subselect's
-        // conjuncts (engine buildExistsPredicate), correlation and
-        // milestoning stamps order after it via the zone merge
-        return sub.withWhere(mergeWhere(sub.where(), pred,
-                com.legend.compiler.spec.typed.TypedFilter.Stamp.NONE));
+        // the exists predicate joins the subselect's conjuncts, appended
+        return sub.withWhere(mergeWhere(sub.where(), pred));
     }
 
     // ==================================================================

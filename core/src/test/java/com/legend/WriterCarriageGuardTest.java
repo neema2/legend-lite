@@ -106,7 +106,7 @@ class WriterCarriageGuardTest {
                     // a date's own precision, carried in the value (a day or less; from a minute on, legend-pure's zone
                     // rule, 2026-10-29): Pure's print form and legend-engine's day rule read it, never a clock
                     // 5 -> 7 (2026-11-16, W4's audit): legend-pure's date text for the pure/v1 Arrow route
-                    // (CellText.DateText.LEGEND_PURE) beside the product's, each reading the value's own precision
+                    // (edge.Presenter#legendPureCells since 2026-12-03, L7) beside the product's, each reading the value's own precision
                     // 7 -> 3, and trimmed 2 GONE (2026-11-16, W8 of docs/records/d-plan-2026-11-16.md: legend-engine's tokens and legend-pure's date text moved to edge.EngineCells (edge.Presenter since Phase 3 of the edge program, 2026-11-16), registered below)
                     Map.entry("atLeast", 3),
                     // a day's digits (year, month, day), spelled from the value's floor
@@ -143,7 +143,11 @@ class WriterCarriageGuardTest {
                     Map.entry("trimmed", 2),
                     Map.entry("contains(\"\")", 1),
                     Map.entry("endsWith(\"\")", 1),
-                    Map.entry("startsWith(\"\")", 1))),
+                    Map.entry("startsWith(\"\")", 1),
+                    // + 2026-12-03 (the one-edition program's L7, census C12d, the user's "Connection - okay"): an object
+                    // reference found in legend-engine's printed JSON by its marker, its payload re-spelled in legend-
+                    // engine's URL-safe base64 alphabet -- the same bytes, a representation operation (engineReferences)
+                    Map.entry("indexOf(\"\")", 1))),
             // added 2026-11-21 (stage B's BE, the one catalog, the user's ruling that day: upstream's sentence wherever
             // upstream has one): a planned raise's sentence prints each operand as legend-pure's sentence prints it,
             // the operations legend-pure's own printing performs and the edge's PureMessages performed until then (its

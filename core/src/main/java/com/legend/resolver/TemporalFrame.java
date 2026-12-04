@@ -1165,7 +1165,7 @@ final class TemporalFrame {
                                     Multiplicity.Bounded.ONE)),
                             Multiplicity.Bounded.ONE));
             out = new com.legend.compiler.spec.typed.TypedFilter(out, pred,
-                    out.info(), com.legend.compiler.spec.typed.TypedFilter.Stamp.NONE /* temporal window; TEMPORAL would move the conjunct, not this push */);
+                    out.info(), com.legend.compiler.spec.typed.TypedFilter.Stamp.NONE /* temporal window */);
         }
         return out;
     }
@@ -1590,7 +1590,7 @@ final class TemporalFrame {
                                         Type.Primitive.BOOLEAN,
                                         Multiplicity.Bounded.ONE)),
                         Multiplicity.Bounded.ONE));
-        return new TypedFilter(pipe, pred, pipe.info(), TypedFilter.Stamp.TEMPORAL);
+        return new TypedFilter(pipe, pred, pipe.info(), TypedFilter.Stamp.NONE /* milestoning filter */);
     }
 
     /**
@@ -1995,7 +1995,7 @@ final class TemporalFrame {
                                         com.legend.compiler.element.type
                                                 .Multiplicity.Bounded.ONE)),
                         Multiplicity.Bounded.ONE));
-        return new TypedFilter(pipe, pred, pipe.info(), TypedFilter.Stamp.TEMPORAL);
+        return new TypedFilter(pipe, pred, pipe.info(), TypedFilter.Stamp.NONE /* milestoning filter */);
     }
 
     /**
@@ -2687,7 +2687,7 @@ final class TemporalFrame {
             }
             if (changed) {
                 return new com.legend.compiler.spec.typed.TypedNativeCall(
-                        call.callee(), na, call.info(), null, call.outsideStore());
+                        call.callee(), na, call.info(), null);
             }
         }
         return d;

@@ -33,7 +33,9 @@ class NativeCatalogGovernanceTest {
                 .filter(bare -> !Pure.INTERNAL_DESUGAR.contains(bare)
                         && !Pure.ENGINE_VOCAB_SHIMS.contains(bare)
                         && !Pure.LITE_SURFACE.contains(bare)
-                        && !Pure.DOORS_COMPARISONS.contains(Pure.Lite.PKG + bare))
+                        && !Pure.DOORS_COMPARISONS.contains(Pure.Lite.PKG + bare)
+                        // the editions' functions (the one-edition proof, 2026-12-02): the compiler's own
+                        && !Pure.EDITIONS_FUNCTIONS.contains(Pure.Lite.PKG + bare))
                         // (the doors' print markers: gone 2026-11-30, the edition program's step 8, part A -- a print
                         // a door takes off a side is the typed tree's TypedPrinted, no function)
                 .sorted().distinct().toList();
@@ -272,7 +274,9 @@ class NativeCatalogGovernanceTest {
         // is rewritten by the same in-query EXISTS code, and its derived equality was lite's at every door. On the
         // user's general words for this design's catalogue (above: "As many functions as needed to make it correct
         // and exact is fine", "Catalog pins are fine"); the count is past the one their closing note names ("19, plus
-        // tdsContains's"), so this move is FLAGGED in the slice's report for their confirmation
+        // tdsContains's"), so this move is FLAGGED in the slice's report for their confirmation. Confirmed: the user's
+        // "okay" to F5, "slice 7's 314 / 17 / 102" (2026-11-30, step-6b/ONE-EQUALITY-BURNDOWN.md, the F table; recorded
+        // here 2026-12-03)
         assertTrue(Pure.DOORS_COMPARISONS.size() <= 17,
                 "DOORS_COMPARISONS grew: " + Pure.DOORS_COMPARISONS);
     }

@@ -167,7 +167,7 @@ public final class Equality {
             // 1.5 == 1.5D false) -- but for two EXACT numbers, an Integer and a Decimal, which are equal by their value
             // (the user's ruling of 2026-11-27, "Yes I like the rule": exact with exact by value, a Float only with a
             // Float; until then, by the ruling of 2026-11-04, 1D == 1 was false too). On every route
-            return rules.forms().exactNumbersByValue() && ek != Kind.FLOAT && ak != Kind.FLOAT && isNumericKind(ek)
+            return rules.exactNumbersByValue() && ek != Kind.FLOAT && ak != Kind.FLOAT && isNumericKind(ek)
                     && isNumericKind(ak) && e instanceof Number en && a instanceof Number an
                     && decimal(en).compareTo(decimal(an)) == 0;
         }
@@ -299,7 +299,7 @@ public final class Equality {
         // the tie-break had been applied whatever the forms)
         out.sort(java.util.Comparator.comparingInt((Typed t) -> typeRank(t.value()))
                 .thenComparing(t -> withinRank(t.value()))
-                .thenComparingInt(t -> !rules.forms().exactNumbersByValue() ? 0 : java.util.Optional.ofNullable(
+                .thenComparingInt(t -> !rules.exactNumbersByValue() ? 0 : java.util.Optional.ofNullable(
                         effectiveKind(t)).map(k -> k == Kind.DECIMAL ? Kind.INTEGER.ordinal() : k.ordinal())
                         .orElse(-1)));
         return out;

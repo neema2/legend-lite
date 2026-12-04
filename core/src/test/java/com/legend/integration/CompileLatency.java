@@ -259,8 +259,7 @@ public final class CompileLatency {
     /** Whether {@code resolved}'s statements carry effects: the compiler's effect scan, statement by statement (the
      *  compiler's own question until step 9's S9, 2026-11-30, when it left for the test planner). */
     private static boolean hasEffects(ValueSpecification resolved, ModelContext ctx) {
-        com.legend.compiler.spec.SpecCompiler specs = new com.legend.compiler.spec.SpecCompiler(ctx,
-                com.legend.compiler.spec.CrossTypeRule.AS_WRITTEN);
+        com.legend.compiler.spec.SpecCompiler specs = com.legend.compiler.spec.SpecCompiler.unchecked(ctx);
         java.util.Map<com.legend.model.FunctionId, Boolean> memo = new java.util.HashMap<>();
         for (com.legend.compiler.spec.typed.TypedSpec s : specs.typeQueryBody(resolved)) {
             if (com.legend.compiler.spec.StatementEffects.containsEffect(s, specs, memo)

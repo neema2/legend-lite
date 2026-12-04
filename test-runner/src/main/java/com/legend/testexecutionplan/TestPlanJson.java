@@ -133,8 +133,8 @@ public final class TestPlanJson {
      *  construction. Refused by name, never run, where the read-back is not equal to the plan (G11), or where the plan
      *  names an appeal it does not carry. One write and one read, as the guard alone made. */
     public static TestPlan readBack(TestPlan plan) {
-        // the plan is self-contained: every appeal its verdicts name, it carries (the slice 2 invariant audit's D2)
-        NamedExtensions.requireCarried(plan);
+        // (the plan's appeals by number, checked carried here: deleted with them, the one-seam program's build 1,
+        // 2026-12-04)
         String json = write(plan);
         TestPlan back = read(json);
         if (!back.equals(plan)) {
@@ -160,13 +160,13 @@ public final class TestPlanJson {
         facts.put("seedsInlineCsv", plan.facts().seedsInlineCsv());
         facts.put("verdicts", plan.facts().verdicts());
         facts.put("shape", plan.facts().shape());
+        facts.put("equality", plan.facts().equality());
         out.put("facts", facts);
         out.put("parameters", plan.parameters().stream().map(PlanJson::parameterJson).toList());
         out.put("steps", steps(plan.steps()));
-        if (!plan.extensionsByStep().isEmpty() || !plan.extensionsByVerdict().isEmpty()) {
+        if (!plan.extensionsByStep().isEmpty()) {
             Map<String, Object> ext = new LinkedHashMap<>();
             ext.put("byStep", extensions(plan.extensionsByStep()));
-            ext.put("byVerdict", extensions(plan.extensionsByVerdict()));
             out.put("extensions", ext);
         }
         // each load once, every target naming it by identity (the data-in-the-plan design's 2.6, L2)
@@ -326,14 +326,13 @@ public final class TestPlanJson {
         }
         Json.Obj ext = o.getObjOr("extensions", null);
         return new TestPlan(parameters, readSteps(o.getArr("steps")), j,
-                ext == null ? Map.of() : readExtensions(ext.getObj("byStep")),
-                ext == null ? Map.of() : readExtensions(ext.getObj("byVerdict")), o.getBool("answersLastVerdict"),
+                ext == null ? Map.of() : readExtensions(ext.getObj("byStep")), o.getBool("answersLastVerdict"),
                 PlanJson.targetOf(o.getObj("session")), factsOf(o.getObj("facts")));
     }
 
     private static BodyFacts factsOf(Json.Obj f) {
         return new BodyFacts(f.getBool("effects"), f.getBool("seedsInlineCsv"), f.getBool("verdicts"),
-                f.getString("shape"));
+                f.getString("shape"), f.getString("equality"));
     }
 
     // ---- the edge's records (the plan-as-data design's step 8, 2.7) ------------------------------------------------

@@ -402,6 +402,11 @@ public class MinimalCorpusTest {
                 System.out.println("[corpus2] referee-outcome " + k + "=" + v.sum()));
         new java.util.TreeMap<>(com.legend.harness.RefereeVerify.UNVERIFIABLE_CENSUS).forEach((k, v) ->
                 System.out.println("[corpus2] referee-declined " + v.sum() + "x " + k));
+        // the SQL-text asserts the corpus's door saw and did not claim, by reason (the one-seam program's build 1 and
+        // its audit, 2026-12-04, fix 8: no silent path): displayed with the referee's census, before any check, so a
+        // roster that differs never hides it
+        System.out.println("[corpus2] sql-text-unclaimed " + com.legend.diagnostics.Census.family(
+                com.legend.compat.SqlTextAtTheDoor.UNCLAIMED_CENSUS));
         // the slowest tests (wall time includes the package session's setups
         // when this test opened it) — the timing ledger a slow run reads
         elapsed.entrySet().stream()
@@ -486,19 +491,6 @@ public class MinimalCorpusTest {
         int spelling = strength.getOrDefault("SPELLING", 0);
         int weak = strength.getOrDefault("CARDINALITY", 0);
         int[] floor = ceilings().strength();
-        String mode = System.getProperty("legend.judge.mode", "host");
-        if ("both".equalsIgnoreCase(mode)) {
-            // leg 3.1: database mode reports its strength against host mode's
-            // floors; the differential gate (leg 3.3) pins it. BOTH judges
-            // likewise (2026-11-02, the walker-deletion program): its verdict of
-            // record is the host pass's, pinned there; an assert the database
-            // judge's planner does not plan yet is declined by that judge and
-            // counted here as text-decided -- the residue is pinned ONCE, by the
-            // text-decided "database" ceiling (PLATFORM_TEXT_DECIDED, 44)
-            System.out.println("[corpus2] database-mode strength differential=" + differential
-                    + " (host floor " + floor[0] + ") spelling=" + spelling + " weak=" + weak);
-            return;
-        }
         org.junit.jupiter.api.Assertions.assertTrue(differential >= floor[0],
                 "differential passes (a referee row verdict matched) SHRANK: " + differential
                 + " < " + floor[0] + " — a rows leg stopped being judged; explain or fix");
@@ -931,11 +923,9 @@ public class MinimalCorpusTest {
         }
         System.out.println("[corpus2] roster " + lane + " EXACT: " + failNames.size()
                 + " " + kind + " of " + ran.size() + (only.isEmpty() ? "" : " (scoped)")
-                // USER DECISION 2026-09-08: the H2 lane is KEPT as a
-                // PORTABILITY check — its golden runs on the same connection
-                // as our query, so it is not an independent referee; the
-                // DuckDB lane with the H2 mirror is
-                + (MinimalCorpus.refereeLane() ? " oracle=same-session" : " oracle=h2-mirror"));
+                // every lane's goldens replay on the H2 mirror (the referee's own lane, whose golden ran on the same
+                // connection as our query, went 2026-11-05; its check deleted 2026-12-02, L2, census H11)
+                + " oracle=h2-mirror");
     }
 
     /** The accepted-divergence register: {@code fqn -> {bucket, witness}}. */

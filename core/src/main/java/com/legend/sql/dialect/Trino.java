@@ -1064,7 +1064,7 @@ public class Trino extends AnsiSqlRenderer {
             // DuckDB's split_part: the empty string past the end (Trino's is NULL)
             case SPLIT_PART -> writer.append("coalesce(split_part(").list(a).append("), '')");
             case ROUND_HALF_UP -> roundHalfUp(writer, c);
-            // the database's own ROUND over the arguments as given (an edition's table's rule, NamedRule.ROUND_AS_GIVEN)
+            // the database's own ROUND over the arguments as given (legend-engine's roundOfTheDatabase, L4)
             case ROUND_RAW, DECIMAL_RAW -> asGiven(writer, c, "round", null);
 
             // ---- strings

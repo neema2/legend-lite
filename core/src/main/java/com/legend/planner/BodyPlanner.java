@@ -13,14 +13,12 @@ import com.legend.compiler.element.TypedFunction;
 import com.legend.compiler.element.type.ExprType;
 import com.legend.compiler.element.type.PlatformTypes;
 import com.legend.compiler.element.type.Type;
-import com.legend.compiler.spec.NativeDispatch;
 import com.legend.compiler.spec.SpecCompiler;
 import com.legend.compiler.spec.StatementEffects;
 import com.legend.compiler.spec.UserCallInliner;
 import com.legend.compiler.spec.typed.ExecutionContext;
 import com.legend.compiler.spec.typed.TypedCString;
 import com.legend.compiler.spec.typed.TypedCast;
-import com.legend.compiler.spec.typed.TypedCollection;
 import com.legend.compiler.spec.typed.TypedFrom;
 import com.legend.compiler.spec.typed.TypedMap;
 import com.legend.compiler.spec.typed.TypedNativeCall;
@@ -71,9 +69,13 @@ public final class BodyPlanner {
     public static StoreResolver resolver(
             SpecCompiler specs, PlanEnv env, com.legend.resolver.StampedCode outside) {
         return new StoreResolver(env.ctx(), specs, outside)
-                // a graph fetch's key arguments in the plan's style (D1.2, register S312)
-                .withGraphKeyText(new com.legend.resolver.GraphKeyText(env.style()::graphKeyDate,
-                        env.style()::graphKeyString))
+                // P2 (2026-12-02): which database, settled for the statement's (OfTheDatabase); and the flags its
+                // execution runs under, settled into the functions they make of its calls (L4, 2026-12-03: the flags
+                // written in the statements are the environment's by here, ProductStatements and EnginePlans)
+                .withDatabaseSettled(n -> com.legend.compiler.spec.edition.OfTheDatabase.settle(n, env::database,
+                        featuresOf(env, List.of()), env.ctx()))
+                // (a graph fetch's key arguments in the plan's style, D1.2: gone 2026-12-03, census C06 -- a key is the
+                // call as Pure writes it on every door, legend-engine's door re-spells it)
                 .withLetBindings(env.queryLets()).withPlanRows(env.planRows())
                 .withHandleRegistrar(pn -> {
                     // an INLINE handle met by the resolver: build its rows
@@ -84,8 +86,11 @@ public final class BodyPlanner {
     }
 
     /** The feature flags an execution runs under: the executing frame's own
-     *  (its execute call's context argument) plus the runner's defaults
-     *  (ExecuteOptions.features) — the two sources, merged ONCE here. */
+     *  (its execute call's context argument), the runner's defaults
+     *  (ExecuteOptions.features) and the query's own {@code withFeatureFlags} --
+     *  the sources, merged ONCE here, and a flag nothing consumes refused by name
+     *  here ({@link Feature#answered}; L4 of the one-edition program, 2026-12-03:
+     *  the one place the flags are read). */
     public static Set<Feature> featuresOf(PlanEnv env,
             List<TypedSpec> body) {
         Set<Feature> all =
@@ -95,7 +100,7 @@ public final class BodyPlanner {
         }
         all.addAll(env.features());
         all.addAll(ExecutionContext.treeFeatures(body));
-        return all.isEmpty() ? Set.of() : Collections.unmodifiableSet(new LinkedHashSet<>(all));
+        return Feature.answered(all.isEmpty() ? Set.of() : Collections.unmodifiableSet(new LinkedHashSet<>(all)));
     }
 
     public static void collectStores(TypedSpec n, Set<String> out) {
@@ -155,7 +160,7 @@ public final class BodyPlanner {
         Lowerer lowerer = env.configure(new Lowerer(
                 t -> identity ? ClassLayouts.layoutOf(ctx, t, true)
                         : ClassLayouts.objectLayoutOf(ctx, t),
-                f -> ctx.findClass(f).isPresent(), ctx.implementations()).withExistsJoinable()
+                f -> ctx.findClass(f).isPresent(), ctx.implementations())
                 .sharingRelations(!env.postProcessors().extractCtes()))
                 .withFloatLiteralKind(env::floatLiteralKind);
         // D91: the <<equality.Key>> resolver rides EVERY lane — equal()
@@ -165,8 +170,10 @@ public final class BodyPlanner {
         lowerer = lowerer.withInstanceKeys(t2 -> EqualityKeys.resolve(ctx, t2));
         lowerer = identity ? lowerer.withInstanceIds(env.instanceIds()::idOf)
                 : lowerer.withObjectIdentity(env.instanceIds()::idOf).withDeclaredEgress();
-        // the query's feature flags: a LOWERING concern (Lowerer.withFeatures)
-        lowerer = lowerer.withFeatures(featuresOf(env, body)).withOptions(env.options());
+        // the query's feature flags: settled by the resolver into the functions they make (OfTheDatabase); none
+        // reaches the lowering, and a flag with no consumer is refused by name where they are read (L4, 2026-12-03)
+        featuresOf(env, body);
+        lowerer = lowerer.withOptions(env.options());
         // the trace stamps the environment's frames carry as activity cells (M9c): each a String plan parameter the
         // statement binds, as the program road binds every stamp it minted (PlanMaker.withStamps)
         for (String stamp : env.stamps()) {
@@ -200,20 +207,19 @@ public final class BodyPlanner {
                     Set<String>, TypedSpec> hook) {
         List<TypedSpec> single = new ArrayList<>(letPrefix);
         single.add(value);
-        var inliner = UserCallInliner.ofTestBody(specs, hook, env.edition().stampsTestBodies());
+        var inliner = UserCallInliner.ofTestBody(specs, hook, true);
         List<TypedSpec> body = new ArrayList<>(
                 inliner.inlineBody(single));
         env.queryLets().putAll(inliner.queryLets());
         return body;
     }
 
-    /** The inlined side staged and resolved for execution. */
+    /** The inlined side checked ({@link StepAfterInlining#checked}: a plan or SQL text refused by name) and resolved for
+     *  execution. */
     public static List<TypedSpec> stagedSide(List<TypedSpec> body,
             SpecCompiler specs, PlanEnv env) {
-        final List<TypedSpec> stageEnv = body;
-        body.replaceAll(b -> NativeDispatch
-                .stage(b, stageEnv, PlanTextRoutines.of(specs, env)));
-        return resolvedToExecute(resolver(specs, env, ProductStatements.sideStamp(env.edition(), body)), body, env);
+        StepAfterInlining.checked(body);
+        return resolvedToExecute(resolver(specs, env, ProductStatements.sideStamp(body)), body, env);
     }
 
     /** Phase H for a body that EXECUTES on the env's session: resolved, then every store it touches checked
@@ -306,39 +312,19 @@ public final class BodyPlanner {
             throw new NotImplementedException("stage(rows) holds rows for the statements after it:"
                     + " it is a let's value (let s = rows->stage()), not a statement's");
         }
-        // DDL STRING generators (toDDL deprecated forms): evaluated HERE —
-        // the engine walks its Database metamodel, we render from the
-        // compiled store model (the lowerer has no model access)
-        if (root instanceof TypedNativeCall ds
-                && NativeFn.DdlStatement.of(ds.callee().id()).isPresent()) {
-            return new Prepared.DdlText(env.style().facet(UpstreamPlans.class).ddlText(ds, env), ds.info().type());
+        // (a toDDL string generator's text, evaluated here from the plan style's facet, Prepared.DdlText: gone
+        // 2026-12-03, census C07b -- a DDL text is a function whose value the core does not compute, written at a
+        // compatibility door's input since build 3 of the one-edition program's commit Z, 2026-12-04, compat.UpstreamDdlTexts; one left is
+        // refused here by name)
+        if (root instanceof TypedNativeCall ds && StepAfterInlining.noValueOfTheCores(ds)) {
+            throw StepAfterInlining.refusalOf(ds);
         }
         com.legend.compiler.element.type.@Nullable Type handle = handleType(root, env.ctx());
         if (handle != null) {
             return new Prepared.Handle(handle);
         }
-        // a COLLECTION whose elements include DDL string generators (the
-        // aggregationAware setup shape: [dropSchemaStatement(..), ...]
-        // ->map(s|executeInDb(..))): every element evaluates here
-        if (root instanceof TypedCollection ddlColl
-                && ddlColl.elements().stream().anyMatch(e ->
-                        e instanceof TypedNativeCall enc
-                        && NativeFn.DdlStatement.of(enc.callee().id()).isPresent())) {
-            List<Object> strs = new ArrayList<>();
-            for (TypedSpec e : ddlColl.elements()) {
-                if (e instanceof TypedNativeCall enc
-                        && NativeFn.DdlStatement.of(enc.callee().id()).isPresent()) {
-                    strs.add(env.style().facet(UpstreamPlans.class).ddlText(enc, env));
-                } else if (e instanceof TypedCString cs2) {
-                    strs.add(cs2.value());
-                } else {
-                    throw new IllegalStateException("DDL statement collection"
-                            + " carries a non-DDL, non-literal element: "
-                            + e.getClass().getSimpleName());
-                }
-            }
-            return new Prepared.DdlTexts(strs);
-        }
+        // (a COLLECTION whose elements include DDL string generators, Prepared.DdlTexts: gone 2026-12-03, census C07b --
+        // a compatibility door writes each element's text at its input since build 3 of the one-edition program's commit Z, 2026-12-04)
         // map over an EFFECTFUL lambda ($sqls->map(sql|executeInDb(...))):
         // the source collection evaluates through the pipeline; each
         // element executes the lambda body with the parameter bound (the

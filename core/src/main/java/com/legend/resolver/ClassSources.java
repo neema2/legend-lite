@@ -186,7 +186,8 @@ public final class ClassSources {
     private final StackBuilder stacks;
 
     /** {@code outside}: the code stamped as outside any store query as it is brought into a statement (its resolver's,
-     *  the planner's decision; {@code StampedCode.NONE} for every road but a compatibility door's). */
+     *  the planner's decision from the statement's shape, {@code planner.Placement}: {@code StampedCode.NONE} where the
+     *  door's programs run whole in the store or the road plans no program's own code). */
     public ClassSources(ModelContext ctx, SpecCompiler specs, StampedCode outside) {
         this.ctx = Objects.requireNonNull(ctx, "ctx");
         this.specs = Objects.requireNonNull(specs, "specs");
@@ -197,6 +198,11 @@ public final class ClassSources {
     /** The leaf arms of a stack source (null for a non-stack source). */
     @com.legend.base.Nullable List<ClassSource> stackLeaves(ClassSource cs) {
         return stacks.leavesOf(cs);
+    }
+
+    /** Whether this resolution made {@code classFqn} through a model-to-model mapping. */
+    boolean madeByModelToModel(String classFqn) {
+        return composedClasses.contains(classFqn);
     }
 
     /** The compiled body of a SYNTHESIZED function (unique FQN — derived
@@ -236,10 +242,9 @@ public final class ClassSources {
         if (n instanceof TypedUserCall uc && uc.callee().body().isPresent()) {
             TypedSpec expanded = new com.legend.compiler.spec.UserCallInliner(specs)
                     .inlineBody(new ArrayList<>(List.of(n))).get(0);
-            return TypedNativeCall.allStampedOutsideStore(expanded);
+            return com.legend.compiler.spec.edition.OutsideAStoreQuery.all(expanded, specs.ctx());
         }
-        TypedSpec kids = n.mapChildren(this::outsideStore);
-        return kids instanceof TypedNativeCall c ? c.stampedOutsideStore(true) : kids;
+        return com.legend.compiler.spec.edition.OutsideAStoreQuery.node(n.mapChildren(this::outsideStore), specs.ctx());
     }
 
 

@@ -51,9 +51,12 @@ class DatabaseHalfDe5Test {
             )
             """;
 
-    /** The compatibility edge's options: the plan handle ({@code executionPlan}'s value, its nodes and text) is
-     *  legend-engine's, so a body that reads one runs on the edge's style (D's hook fold, a4ac096b5, 2026-11-16). */
-    private static final ExecuteOptions EDGE = ExecuteOptions.NONE.withStyle(com.legend.edge.PureText.UPSTREAM);
+    /** The compatibility edge's options: the edge's connection data, and the harness's upstream plans as its door
+     *  installs them (D's hook fold, a4ac096b5, 2026-11-16; a plan handle's rows were the harness's step after inlining
+     *  from C07, 2026-12-03, until build 3 of the one-edition program, 2026-12-04: refused by name since, register
+     *  S427). */
+    private static final ExecuteOptions EDGE = ExecuteOptions.NONE.withStyle(com.legend.edge.PureText.EDGE_CONNECTION)
+            .withUpstreamPlans(com.legend.compat.EnginePlanTexts.INSTANCE);
 
     /** The judges a body on the edge runs under: the host's alone (rule 4 of the compatibility program's rules of
      *  record; A4 of the compatibility program, stage A ratified by the user 2026-11-19: until A4 every judge, the
@@ -72,7 +75,8 @@ class DatabaseHalfDe5Test {
         try (Connection conn = TestBackends.platform().open()) {
             var ctx = Compiler.compileModel(StorelessRuntime.with(model, TestBackends.platform().type()));
             com.legend.testdoor.TestExecution.runProgram(
-                    com.legend.testing.Program.asItsStylesDoorTypes(options).apply(Compiler.query(ctx, body)),
+                    (options == EDGE ? com.legend.testing.EdgeDoors.PURE : com.legend.testing.Lean.Door.LITE)
+                            .typed(Compiler.query(ctx, body)),
                     StorelessRuntime.RUNTIME,
                     com.legend.exec.SessionSource.given(com.legend.testbackend.TestSessions.over(conn)), null,
                     // the edge's style is heard by the edge's run hook (census C1, 2026-11-17: one choice of words)
@@ -96,14 +100,20 @@ class DatabaseHalfDe5Test {
         }
     }
 
-    /** A let's mapping error -- the corpus's plan-handle idiom (testModelConnectionJoin's `let res = executionPlan(...)`)
-     *  over a class the mapping does not map -- refuses the body at planning under every judge, nothing run, an assert
-     *  before it reporting nothing (the user's option 1 of 2026-11-21, register S393: a mapping error is refused at
-     *  planning until its codes land, docs/records/compat-mapping-errors-followup-2026-11-21.md; until then the error
-     *  was held for the next assert's turn, the PR1 re-review's B1). */
+    /** A let's mapping error -- a let executing a query over a class the mapping does not map -- refuses the body at
+     *  planning under every judge, nothing run, an assert before it reporting nothing (the user's option 1 of
+     *  2026-11-21, register S393: a mapping error is refused at planning until its codes land,
+     *  docs/records/compat-mapping-errors-followup-2026-11-21.md; until then the error was held for the next assert's
+     *  turn, the PR1 re-review's B1). The let was the corpus's plan-handle idiom (testModelConnectionJoin's
+     *  `let res = executionPlan(...)`) until build 3 of the one-edition program, 2026-12-04: that body is refused by
+     *  name since, before its mapping is read (register S427; by the plan's own sentence since the audit of build 3's
+     *  follow-ups, F-3), pinned below. */
     @Test
     void aLetsMappingErrorRefusesTheBodyAtPlanningUnderEveryJudge() {
-        String let = " let p = meta::pure::executionPlan::executionPlan(|p::B.all()->project([b|$b.x], ['x']),"
+        String let = " let r = meta::pure::router::execute(|p::B.all()->project([b|$b.x], ['x']),"
+                + " p::M, " + StorelessRuntime.RUNTIME + ".runtimeValue, []);"
+                + " assertNotEmpty($r.values.rows);}";
+        String handle = " let p = meta::pure::executionPlan::executionPlan(|p::B.all()->project([b|$b.x], ['x']),"
                 + " p::M, " + StorelessRuntime.RUNTIME + ".runtimeValue, []);"
                 + " assertNotEmpty($p.rootExecutionNode.executionNodes);}";
         for (String before : List.of("{|", "{| assertEquals(1, 2);", "{| assertEquals(1, 1);")) {
@@ -112,6 +122,11 @@ class DatabaseHalfDe5Test {
             assertTrue(host.startsWith("MappingResolutionException"), "HOST, " + before + ": " + host);
             for (PlanningOptions.JudgeMode mode : EDGE_JUDGES) {
                 assertEquals(host, onTheEdge(UNMAPPED, body, mode), mode + ", " + before + ": the host's own refusal");
+                String refused = onTheEdge(UNMAPPED, before + handle, mode);
+                // by the plan's own sentence (NativeFn.PLAN_NOT_A_VALUE) since the audit of build 3's follow-ups, its
+                // F-3 (2026-12-04): S427's sentence until then, untrue where the plan types
+                assertTrue(refused.startsWith("NotImplementedException") && refused.contains("an execution plan is not a value lite computes"),
+                        mode + ", " + before + ": the plan handle refused by name: " + refused);
             }
         }
     }
@@ -144,8 +159,10 @@ class DatabaseHalfDe5Test {
                 + " assertNotEmpty($p.rootExecutionNode.executionNodes);}";
         for (PlanningOptions.JudgeMode mode : PlanningOptions.JudgeMode.values()) {
             String got = run(UNMAPPED, body, mode);
-            assertTrue(got.startsWith("NotImplementedException") && got.contains("compatibility edge"),
-                    mode + ": " + got);
+            // refused by name in lite's edition, where executionPlan is typed (register S427; build 3 of the one-edition
+            // program's commit Y, 2026-12-04, RULED by the user 2026-12-04, "F fine" (piece 1's batch 1, A6: commit Y stays)). PINNED BEFORE: a NotImplementedException with the
+            // same sentence, at planning (C07, 2026-12-03, until commit Y)
+            assertTrue(got.startsWith("ModelException") && got.contains("are not a user's to call"), mode + ": " + got);
         }
     }
 }

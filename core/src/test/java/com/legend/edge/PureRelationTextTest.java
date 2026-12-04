@@ -233,11 +233,16 @@ class PureRelationTextTest {
 
     // ---- the writer: a run's receiver ----------------------------------------------------------------------------
 
+    /** An answer of {@code shape} that no plan states, of a run of the test's own. */
+    private static com.legend.result.Answer answer(ExecutionPlan.TdsResult.Shape shape) {
+        return com.legend.result.Answer.unstated(shape, java.util.UUID.fromString("00000000-0000-4000-8000-000000000001"));
+    }
+
     @Test
     void theWriterPrintsTheRowsAtTheEnd() throws Exception {
         List<String> got = new ArrayList<>();
         PureRelationTextWriter w = new PureRelationTextWriter(PureRelationTextWriter.Form.TO_CSV, got::add);
-        w.answers(ExecutionPlan.TdsResult.Shape.RELATION);
+        w.answers(answer(ExecutionPlan.TdsResult.Shape.RELATION));
         w.columns(List.of(col("a", "Integer")));
         w.end();
         // the text, and the text alone: a print's tail is the door's to apply (below)
@@ -246,7 +251,7 @@ class PureRelationTextTest {
         assertThrows(IllegalStateException.class, () -> new PureRelationTextWriter(PureRelationTextWriter.Form.TO_CSV,
                 got::add).end());
         assertThrows(IllegalStateException.class, () -> new PureRelationTextWriter(
-                PureRelationTextWriter.Form.TO_STRING, got::add).answers(ExecutionPlan.TdsResult.Shape.VALUE));
+                PureRelationTextWriter.Form.TO_STRING, got::add).answers(answer(ExecutionPlan.TdsResult.Shape.VALUE)));
     }
 
     /** A value's print (the edition program's step 8, 2026-11-26): the answer's one cell printed by legend-pure's
@@ -260,7 +265,7 @@ class PureRelationTextTest {
         ExecutionPlan.Column f = new ExecutionPlan.Column("value", "Float", new ExecutionPlan.Multiplicity(1, 1),
                 "DOUBLE", null, null);
         PureRelationTextWriter w = new PureRelationTextWriter(PureRelationTextWriter.Form.VALUE, got::add);
-        w.answers(ExecutionPlan.TdsResult.Shape.VALUE);
+        w.answers(answer(ExecutionPlan.TdsResult.Shape.VALUE));
         w.columns(List.of(f));
         w.batch(one(f, 1.3421e-8));
         w.end();
@@ -272,7 +277,7 @@ class PureRelationTextTest {
                 "|(1.5 * 2.0)->toString()"), true).answer(got.get(0)));
         // a relation's rows do not answer a value's print, and no other type's value is printed
         assertThrows(IllegalStateException.class, () -> new PureRelationTextWriter(
-                PureRelationTextWriter.Form.VALUE, got::add).answers(ExecutionPlan.TdsResult.Shape.RELATION));
+                PureRelationTextWriter.Form.VALUE, got::add).answers(answer(ExecutionPlan.TdsResult.Shape.RELATION)));
         ExecutionPlan.Column i = new ExecutionPlan.Column("value", "Integer", new ExecutionPlan.Multiplicity(1, 1),
                 "BIGINT", null, null);
         PureRelationTextWriter integer = new PureRelationTextWriter(PureRelationTextWriter.Form.VALUE, got::add);

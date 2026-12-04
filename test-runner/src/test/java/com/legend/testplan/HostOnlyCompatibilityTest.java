@@ -12,18 +12,20 @@ import com.legend.model.ConnectionDefinition.DatabaseType;
 import com.legend.sql.dialect.SqlDialect;
 import org.junit.jupiter.api.Test;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * THE HOST JUDGE IS THE ONLY JUDGE IN COMPATIBILITY, A GUARD SHOWN TO CATCH A PLANT (rule 4 of the compatibility
- * program's rules of record, 2026-11-19; A4 of the compatibility program, stage A ratified by the user 2026-11-19).
- * {@code TestPlanner.refuseTheDatabaseJudgeInCompatibility} refuses a database-judge verdict for any style but the
- * product's. The plant is a style that answers exactly as the product's does but is not it -- an audience other than
- * lite's, standing in for legend-pure's or legend-engine's: under the host judge the body plans as the product's
- * would; under the database judge, or both, it is refused by name. The product's style plans every judge: both run in
- * the product.
+ * THE JUDGE IS THE DOOR'S CHOICE, NEVER THE STYLE'S (the one-edition program's L8, 2026-12-02, census C26: its link to
+ * the audience). Rule 4 of the compatibility program's rules of record (the host judge is the only judge in
+ * compatibility; A4, ratified by the user 2026-11-19) was held here until then by the test planner asking the run's
+ * style who it was ({@code TestPlanner.refuseTheDatabaseJudgeInCompatibility}: a database-judge verdict refused for any
+ * style but the product's), and this test planted a style that answered as the product's but was not it to show the
+ * refusal bit. The rule is held where a judge is chosen now: the run's options carry the judges their door allows
+ * ({@code PlanningOptions.judges}), and options asking another are refused by name wherever they are made, below; the
+ * doors' one definition sets them (compatibility's {@code HookRulingTest.theHostIsTheOnlyJudgeAtACompatibilityDoor}).
+ * The planner plans the judge it is given, whatever the style, which the same plant shows: under every judge it plans as
+ * the product's style plans.
  */
 class HostOnlyCompatibilityTest {
 
@@ -47,48 +49,16 @@ class HostOnlyCompatibilityTest {
 
     private static final String BODY = "|meta::pure::functions::asserts::assertEquals(1, x::Firm.all()->size())";
 
-    /** THE PLANT: a style that is not the product's, every answer the product's. */
-    private static final PlanStyle PLANTED = new PlanStyle() {
-        @Override
-        public SqlDialect dialect(DatabaseType type) {
-            return PlanStyle.PRODUCT.dialect(type);
-        }
+    /** THE PLANT: connection data that is not the product's value, every answer the product's: the product's
+     *  writers behind a writer of its own, so a planner that compared a run's style with the product's (a "what am I"
+     *  by equality) would see another door. Build 4, 2026-12-04: until then a style that implemented the interface
+     *  and answered each of its questions as the product's; the style is a record now, compared by value. */
+    private static final PlanStyle PLANTED = PlanStyle.PRODUCT.withWriters(PlanStyle.PRODUCTS::of);
 
-        @Override
-        public @com.legend.base.Nullable TraceCell traceCell() {
-            return PlanStyle.PRODUCT.traceCell();
-        }
-
-        @Override
-        public <F> F twoForm(Class<F> kind, F productForm) {
-            return PlanStyle.PRODUCT.twoForm(kind, productForm);
-        }
-
-        @Override
-        public String graphKeyDate(String written) {
-            return PlanStyle.PRODUCT.graphKeyDate(written);
-        }
-
-        @Override
-        public String graphKeyString(String value) {
-            return PlanStyle.PRODUCT.graphKeyString(value);
-        }
-
-        @Override
-        public <F> F facet(Class<F> kind) {
-            return PlanStyle.PRODUCT.facet(kind);
-        }
-
-        @Override
-        public boolean answers(Class<?> kind) {
-            return PlanStyle.PRODUCT.answers(kind);
-        }
-
-        @Override
-        public <F> F facet(Class<F> kind, java.util.function.Supplier<? extends RuntimeException> refusal) {
-            return PlanStyle.PRODUCT.facet(kind, refusal);
-        }
-    };
+    @Test
+    void thePlantIsNotTheProductsValue() {
+        org.junit.jupiter.api.Assertions.assertNotEquals(PlanStyle.PRODUCT, PLANTED);
+    }
 
     private static TypedQuery body() {
         return Compiler.query(Compiler.compileModel(MODEL), BODY);
@@ -99,15 +69,32 @@ class HostOnlyCompatibilityTest {
     }
 
     @Test
-    void aCompatibilityAudienceIsJudgedByTheHostAlone() {
-        assertNotNull(plan(PLANTED, PlanningOptions.JudgeMode.HOST), "the host judge plans for any audience");
+    void thePlannerAsksNoStyleWhoItIs() {
+        for (PlanningOptions.JudgeMode judge : PlanningOptions.JudgeMode.values()) {
+            assertEquals(plan(PlanStyle.PRODUCT, judge).judge(), plan(PLANTED, judge).judge(),
+                    "a style that answers as the product's plans the " + judge + " judge as the product's does");
+        }
+    }
+
+    /** A run's options hold the judges their door allows: the host's alone at a compatibility door, so a database judge
+     *  is refused by name however it is asked for, a test runner's own judge included ({@code judgedAs}; the independent
+     *  audit of L8, finding 1). */
+    @Test
+    void theOptionsHoldTheJudgesTheirDoorAllows() {
+        ExecuteOptions hostOnly = ExecuteOptions.NONE.withJudges(java.util.EnumSet.of(PlanningOptions.JudgeMode.HOST));
         for (PlanningOptions.JudgeMode judge : new PlanningOptions.JudgeMode[] {PlanningOptions.JudgeMode.DATABASE,
                 PlanningOptions.JudgeMode.BOTH}) {
-            IllegalArgumentException refused = assertThrows(IllegalArgumentException.class, () -> plan(PLANTED, judge),
-                    "a compatibility audience planned a database-judge verdict under " + judge);
-            assertTrue(refused.getMessage().startsWith("the host judge is the only judge in compatibility (rule 4"),
-                    refused.getMessage());
+            for (org.junit.jupiter.api.function.Executable asked : java.util.List.<org.junit.jupiter.api.function.Executable>of(
+                    () -> hostOnly.withJudgeMode(judge),
+                    () -> hostOnly.judgedAs(ExecuteOptions.NONE.withJudgeMode(judge)))) {
+                IllegalArgumentException refused = org.junit.jupiter.api.Assertions.assertThrows(
+                        IllegalArgumentException.class, asked, "a host-only run took the " + judge + " judge");
+                org.junit.jupiter.api.Assertions.assertTrue(refused.getMessage().startsWith("the " + judge
+                        + " judge: this run's door allows [HOST] (the host judge is compatibility's only judge"),
+                        refused.getMessage());
+            }
         }
+        assertEquals(PlanningOptions.JudgeMode.HOST, hostOnly.withJudgeMode(PlanningOptions.JudgeMode.HOST).judgeMode());
     }
 
     @Test

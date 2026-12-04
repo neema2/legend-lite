@@ -67,7 +67,7 @@ class EdgeOnlyMembersTest {
             // (PlanStyle$Activity#engines(): gone 2026-11-18 by F's J40.PlanStyle commit, 7bd52379 -- the activity SQL a
             // two-form hook, planner.ActivityTexts, the edge's form legend-engine's text; J40.PlanStyle closes)
             // (ScanRelations#rootImpl, both overloads: moved 2026-11-18 by E-Java's j40c, 71be053489, to the edge's
-            // SetImplementations -- J40.ScanRelations closes)
+            // the set-implementation identity -- J40.ScanRelations closes)
             // (VerdictSql#textEquals: moved 2026-11-18 by E-Java's j40c, 9dd14f6fdc -- the product keeps constantTextsEqual,
             // READ_API below; J40.VerdictSql closes)
             // found 2026-11-18 on train 19's trial (the host train's pre-merge cb7d660910 on guards d539d3dfd5, the GUARD
@@ -120,8 +120,40 @@ class EdgeOnlyMembersTest {
                     "2026-11-26: the markers a typed body holds, read by legend-pure's door to refuse by name the one"
                             + " comparison its setting cannot answer yet, once the query is typed (the independent"
                             + " audit of step 2b, finding 1); the product's planner refuses a marker through refuse()"),
-            Map.entry("com.legend.TypedQuery#comparing(com.legend.compiler.spec.CrossTypeRule)",
-                    "2026-11-26: a door's comparison setting for the query it admits (the edition program's step 2b)"),
+            // the one-edition proof's P3 (2026-12-02; landed with L3 under item 22 (3) of the plan of record): the row record legend-engine's edition rows
+            // name -- the edition's data is the edge's, the functions the core's (Pure#AT_LEGEND_LITE_SUBSTRING_AS_THE_DATABASE
+            // and #AT_LEGEND_LITE_TRIM_AS_THE_DATABASE: the product reads them too since the same day, the lowering's
+            // refusal of an unsettled one by name, lowering.Scalars -- no longer the edge's alone, so their pins are
+            // deleted: a shrink)
+            Map.entry("com.legend.compiler.spec.edition.EditionRows$DatabaseRow#<init>(java.util.Set,"
+                    + " com.legend.model.FunctionId, com.legend.model.FunctionId, java.lang.String)",
+                    "2026-12-02: a function's answer per database, a row an edition the edge contributes states"),
+            // L4 (2026-12-03, the one-edition plan of record, approved by kind under its item 22 (3)): the rest of the row
+            // records an edition the edge contributes states -- a function's answer per database over several database
+            // groups (DatabaseRow over its Ofs), and the function the type-checker writes when a typed fact holds
+            // (WhenTyped, with or without the word its last argument carries); the data is the edge's, the functions the
+            // core's
+            Map.entry("com.legend.compiler.spec.edition.EditionRows$DatabaseRow#<init>(java.util.List,"
+                    + " com.legend.model.FunctionId, java.lang.String)",
+                    "2026-12-03: a function's answer per database group, a row an edition the edge contributes states"),
+            Map.entry("com.legend.compiler.spec.edition.EditionRows$Of#<init>(java.util.Set, com.legend.model.FunctionId)",
+                    "2026-12-03: one database group's function in a row an edition the edge contributes states"),
+            Map.entry("com.legend.compiler.spec.edition.EditionRows$WhenTyped#<init>("
+                    + "com.legend.compiler.spec.edition.EditionRows$Fact, com.legend.model.FunctionId)",
+                    "2026-12-03: the function the type-checker writes when a typed fact holds, a row an edition the edge"
+                            + " contributes states"),
+            Map.entry("com.legend.compiler.spec.edition.EditionRows$WhenTyped#<init>("
+                    + "com.legend.compiler.spec.edition.EditionRows$Fact, com.legend.model.FunctionId, java.lang.String)",
+                    "2026-12-03: the function the type-checker writes when a typed fact holds, with its last argument's"
+                            + " word, a row an edition the edge contributes states"),
+            // L7 (2026-12-03, census C05, the user's "7 okay"): the words an activity's comment is joined into, a row
+            // legend-engine's and legend-pure's editions the edge contributes state; the type-checker writes the join
+            Map.entry("com.legend.compiler.spec.edition.EditionRows$TraceWords#<init>(java.lang.String, java.lang.String)",
+                    "2026-12-03: the words a trace comment is joined into, a row an edition the edge contributes states"),
+            Map.entry("com.legend.TypedQuery#inEdition(com.legend.compiler.spec.edition.Edition)",
+                    "2026-11-26, 2026-12-01: the edition a door types the query it admits in (the edition program's step"
+                            + " 2b, as a comparison setting, comparing(CrossTypeRule); the one value since the"
+                            + " one-edition program's E-2)"),
             Map.entry("com.legend.compiler.spec.typed.TypedUserCall#pos()",
                     "2026-11-30: a user call's source position, read by compat/LineageTreeLines at the compatibility door"
                             + " (step 9's S10: the lineage-tree golden's two branches, out of the test runner's"
@@ -146,51 +178,31 @@ class EdgeOnlyMembersTest {
             // B's B8b; a shrink)
             // (PureAsserts#sorted, READ_API by the orchestrator's ruling of 2026-11-18: gone 2026-11-21, item 3's S2, with
             // its one caller, the edge's EdgeHostWords -- a shrink)
-            // the orchestrator's ruling at J40 (2026-11-18, E-Java's 185d54a494): a plan connection's facts stay READ_API,
-            // its engine spelling the edge's printer's -- left the edge's alone to read when planText moved (train 16)
-            Map.entry("com.legend.compiler.spec.typed.ExecutionContext$PlanConnection#className()",
-                    "2026-11-18: a plan connection's own fact, its class (the orchestrator's ruling at J40; planText moved to the edge's EnginePlans)"),
-            Map.entry("com.legend.compiler.spec.typed.ExecutionContext$PlanConnection#type()",
-                    "2026-11-18: a plan connection's own fact, its database type (the orchestrator's ruling at J40; planText moved to the edge's EnginePlans)"),
+            // (ExecutionContext$PlanConnection#className() and #type(), READ_API by the orchestrator's ruling at J40,
+            // 2026-11-18: deleted with ExecutionContext's connectionName and TypedFrom#connectionName(), 2026-12-04, the one-edition program's build 3, the user's ruling "Okay we can delete the second PlanGen" --
+            // legend-engine's plan text named the connection, and nothing else reads it; a shrink)
             // ruled READ_API by the orchestrator (2026-11-18, as F asks, F's e92c465d): which specification carries a
             // connection's test data is the model's vocabulary (a database's name, LocalH2), and lite's product reads a
             // connection's own test data as loads; the J40.ConnectionSpecification line goes
             Map.entry("com.legend.model.ConnectionSpecification#carryingTestData(java.lang.String)",
                     "2026-11-18: the model's vocabulary, which specification carries a connection's test data (the orchestrator's ruling, as F asks)"),
-            // ruled READ_API by the orchestrator (2026-11-18, on the re-cut's triage): a declared parameter's multiplicity
-            // is lite's own fact about the user's query, though only the edge's printer reads it today -- the line
-            // between L-B's shape and a real fact is what it MEANS, not who reads it; the J40.QueryParameters line goes
-            Map.entry("com.legend.planner.QueryParameters$Declared#multiplicity()",
-                    "2026-11-18: lite's own fact about the user's query, a declared parameter's multiplicity (the orchestrator's ruling)"),
-            // re-ruled READ_API by the orchestrator (2026-11-18, on E-SQL's five): MappingDefinition's enum and
-            // AggregationAware facts are lite's own model facts, read by the edge (stamped at phase E; no reach-back
-            // growth) -- the J40.MappingDefinition line goes
-            Map.entry("com.legend.model.MappingDefinition$EnumColumn#column()",
-                    "2026-11-18: lite's mapping's own enum-mapping fact, read by the edge's plan text (the orchestrator's ruling on E-SQL's five)"),
-            Map.entry("com.legend.model.MappingDefinition$EnumColumn#enumMappingId()",
-                    "2026-11-18: lite's mapping's own enum-mapping fact, read by the edge's plan text (the orchestrator's ruling on E-SQL's five)"),
-            Map.entry("com.legend.model.MappingDefinition$EnumColumn#table()",
-                    "2026-11-18: lite's mapping's own enum-mapping fact, read by the edge's plan text (the orchestrator's ruling on E-SQL's five)"),
-            Map.entry("com.legend.model.MappingDefinition$RelationalSource$Table#aggregationAwareMain()",
-                    "2026-11-18: lite's mapping's own AggregationAware fact, read by the edge's plan text (the orchestrator's ruling on E-SQL's five)"),
-            Map.entry("com.legend.model.MappingDefinition$RelationalSource$Table#enumColumns()",
-                    "2026-11-18: lite's mapping's own enum-mapping fact, read by the edge's plan text (the orchestrator's ruling on E-SQL's five)"),
-            // re-ruled READ_API by the orchestrator (2026-11-18, to E-Java): the facts are lite's own, read by the edge's
-            // printer; PlanConnection.planText, legend-engine's plan text line, stays OPEN
-            Map.entry("com.legend.compiler.spec.typed.ExecutionContext#connectionInstance()",
-                    "2026-11-18: lite's execution frame's own connection fact (the orchestrator's ruling to E-Java)"),
-            Map.entry("com.legend.compiler.spec.typed.ExecutionContext#connectionName()",
-                    "2026-11-18: lite's execution frame's own connection fact (the orchestrator's ruling to E-Java)"),
-            Map.entry("com.legend.compiler.spec.typed.ExecutionContext#quoteIdentifiers()",
-                    "2026-11-18: lite's execution frame's own quoting fact (the orchestrator's ruling to E-Java)"),
-            Map.entry("com.legend.compiler.spec.typed.ExecutionContext#storeFqn()",
-                    "2026-11-18: lite's execution frame's own store fact (the orchestrator's ruling to E-Java)"),
-            Map.entry("com.legend.compiler.spec.typed.TypedFrom#connectionName()",
-                    "2026-11-18: lite's from()'s own connection name (the orchestrator's ruling to E-Java)"),
-            Map.entry("com.legend.compiler.spec.typed.TypedTableReference#accessor()",
-                    "2026-11-18: lite's table reference's own accessor (the orchestrator's ruling to E-Java)"),
-            Map.entry("com.legend.testplan.BodyDriver$ExecEnv#appealOn()",
-                    "2026-11-18: lite's test planner's own appeal environment (the orchestrator's ruling to E-Java)"),
+            // (QueryParameters$Declared#multiplicity() and #type(), READ_API by the orchestrator's rulings of 2026-11-18
+            // and 2026-12-03, and QueryParameters#of(TypedLambda): the edge's plan text was their one reader outside the
+            // planner; the planner reads the two accessors itself, and #of is deleted -- 2026-12-04, the one-edition program's build 3, the user's ruling "Okay we can delete the second PlanGen"; a shrink)
+            // (MappingDefinition$EnumColumn#column(), #enumMappingId(), #table() and RelationalSource$Table#enumColumns(),
+            // READ_API by the orchestrator's ruling on E-SQL's five, 2026-11-18: read by the edge's plan text alone, which
+            // is deleted -- 2026-12-04, the one-edition program's build 3, the user's ruling "Okay we can delete the second PlanGen"; the normalizer still writes the fact and nothing reads it now, a follow-up;
+            // a shrink)
+            // (MappingDefinition$RelationalSource$Table#aggregationAwareMain(): the product reads it again since
+            // 2026-12-03, census C15 -- AggregationAwareRouting.mainSet, the routed set a product fact)
+            // re-ruled READ_API by the orchestrator (2026-11-18, to E-Java): the facts are lite's own, read by the edge
+            // (ExecutionContext#connectionName(), TypedFrom#connectionName(), TypedTableReference#accessor() and
+            // StoreLookups#findOwnTableDefinition: no longer the edge's alone or deleted, 2026-12-04, the one-edition program's build 3, the user's ruling "Okay we can delete the second PlanGen" -- the edge's
+            // plan text read them; a shrink)
+            // (ExecutionContext#connectionInstance(), #quoteIdentifiers() and #storeFqn(): read for legend-engine's plan
+            // text alone, deleted with it, 2026-12-04, build 3 of the one-edition program (item 6 of the orchestrator's answer to its interim: a member that became test-only, deleted where it costs nothing); a shrink)
+            // (com.legend.testplan.BodyDriver$ExecEnv#appealOn(): no longer the edge's alone, 2026-12-04, the one-seam program's build 1 -- the old SQL-text arm and
+            // its held appeals, which alone reached it from the edge, deleted; a shrink)
             Map.entry("com.legend.Compiler$Target#<init>(java.lang.String)",
                     "2026-11-18: a query's execution target (U3), lite's own; the edge's appeal codec rebuilds and reads it"),
             Map.entry("com.legend.Compiler$Target#store()",
@@ -204,10 +216,8 @@ class EdgeOnlyMembersTest {
             // (DataSize$TooLarge#characters() and #limitMegabytes(), the size limit's refusal's facts: the product reads
             // them since stage B's B1, 2026-11-20 -- a planned failure carries them, Failures.factOf -- so they are no
             // longer the edge's alone; a down move)
-            Map.entry("com.legend.base.RunScope#judging()",
-                    "2026-11-18: the run witness's post-run judging scope (lite's G4 proof), opened by the edge's appeals"),
-            Map.entry("com.legend.compiler.StoreLookups#findOwnTableDefinition(java.lang.String, java.lang.String)",
-                    "2026-11-18: a lookup over lite's compiled store: which database owns a table"),
+            // (com.legend.base.RunScope#judging(), the post-run judging scope the edge's held appeals opened: deleted
+            // 2026-12-04 with the hold, the one-seam program's build 1; a shrink)
             Map.entry("com.legend.compiler.element.PureModelContext#withExecutionOverlay(com.legend.model.RuntimeDefinition, com.legend.model.ConnectionDefinition)",
                     "2026-11-18: lite's model with a driver-supplied runtime and connection overlay"),
             Map.entry("com.legend.compiler.spec.NativeDispatch$RoutineCall#args()",
@@ -220,8 +230,8 @@ class EdgeOnlyMembersTest {
                     "2026-11-18: lite's missing-parameters refusal's own facts"),
             // (com.legend.exec.PlanRunner#rows(...), "2026-11-18: exec's run of a plan to typed rows, lite's own": gone
             // with the collector, step 9's S11, 2026-11-30 -- the test runner's testexec.Rows.of, pinned below; a rename)
-            Map.entry("com.legend.testexec.Rows#of(com.legend.executionplan.ExecutionPlan, java.util.Map, com.legend.exec.PlanSessions$Source, java.util.UUID)",
-                    "2026-11-30 (step 9's S11): the test runner's run of a plan to typed rows held whole (exec's PlanRunner#rows until then), which the harness's appeals read"),
+            // (com.legend.testexec.Rows#of(com.legend.executionplan.ExecutionPlan, java.util.Map, com.legend.exec.PlanSessions$Source, java.util.UUID): no longer the edge's alone, 2026-12-04, the one-seam program's build 1 -- the old SQL-text arm and
+            // its held appeals, which alone reached it from the edge, deleted; a shrink)
             Map.entry("com.legend.executionplan.ColumnFacts#store(com.legend.sql.SqlDdl$ColumnType)",
                     "2026-11-18: a column's declared store type, lite's column fact"),
             Map.entry("com.legend.executionplan.PlanJson#loadStepJson(com.legend.executionplan.ExecutionPlan$LoadStep)",
@@ -236,13 +246,8 @@ class EdgeOnlyMembersTest {
             // statement's raise sites as the plan codec writes them, read by the edge's host answers
             Map.entry("com.legend.executionplan.PlanJson#sitesOf(com.legend.executionplan.ExecutionPlan, java.lang.String)",
                     "2026-11-18: a half of lite's own plan codec: a statement's raise sites (PlanJson's ruling, train 19)"),
-            Map.entry("com.legend.lowering.ReprParts#cat([Lcom.legend.sql.SqlExpr;)",
-                    "2026-11-18: the lowering's own representation parts (Scalars, LiteralSpelling), which the edge's texts compose"),
-            Map.entry("com.legend.lowering.ReprParts#dateLiteralText(com.legend.compiler.spec.typed.TypedSpec)",
-                    "2026-11-18: the lowering's own representation parts (Scalars, LiteralSpelling), which the edge's texts compose"),
-            // (ReprParts#heldAsInteger left 2026-11-24, B2a's end design audit: the edge holds its own check; a shrink)
-            Map.entry("com.legend.lowering.ReprParts#pureToString(com.legend.lowering.Styled, com.legend.compiler.element.type.Type, com.legend.sql.SqlExpr)",
-                    "2026-11-18: the lowering's own representation parts (Scalars, LiteralSpelling), which the edge's texts compose"),
+            // (ReprParts#cat, #dateLiteralText and #pureToString left 2026-12-03, L4 of the one-edition plan of record,
+            // census C08: legend-pure's texts are the core's functions, lowering.PureTexts, which compose them; a shrink)
             Map.entry("com.legend.plan.EnumMappings#of(com.legend.compiler.element.ModelContext, java.lang.String, java.lang.String)",
                     "2026-11-18: a lookup over lite's normalized mapping: an enum's enumeration mapping"),
             // the orchestrator's rulings of 2026-11-18 (train 19, on the GUARD stream's triage): exec's raised error carries
@@ -255,10 +260,9 @@ class EdgeOnlyMembersTest {
             // (2026-11-26, the edition program's step 4: the two-argument form went; the route passes its door's
             // comparison setting too, so that lite's strictness inside bodies does not reach legend-engine's compile
             // route -- the same door, the same ruling, one more argument; the text form's twin joins it)
-            Map.entry("com.legend.Compiler#compileErrors(com.legend.protocol.Protocol$PureModelContextData, java.util.function.Function, com.legend.compiler.spec.CrossTypeRule)",
-                    "2026-11-18, 2026-11-26: lite's compiler door over its own protocol records, the caller wording each error and naming its comparison setting (the orchestrator's ruling)"),
-            Map.entry("com.legend.Compiler#compileErrors(java.lang.String, java.util.function.Function, com.legend.compiler.spec.CrossTypeRule)",
-                    "2026-11-26: the same door over a model's text, for legend-engine's compile route (the edition program's step 4)"),
+            // (Compiler#compileFailures, over protocol records and over text: the product uses them again since
+            // 2026-12-03, the one-edition program's L7, census C38 -- lite's model/check route takes its errors typed and
+            // words each as its refusal record, LiteV1Planning.modelCheck; unpinned)
             // stage B's B1 (2026-11-20, errors as records; D2, the user's pre-approval of B1's guard moves, ~17:00): a raised
             // error's site record, read by type (the edge's WebAssembly planner holds no exec class) -- the edge words
             // legend-pure's sentence from it after the run
@@ -267,12 +271,25 @@ class EdgeOnlyMembersTest {
             // (Failures$Planned#compile(), a planned failure's kinded part riding the failure the run rebuilt: deleted
             // 2026-11-21 with the one error model, stage B's BE -- the run rebuilds the error from its record, which
             // the product reads; a down move, the user's standing approval)
-            // a plan's answer columns, read by the product's TestDoor until its answer's size words were deleted with B1
-            // (the edge's routes read them)
-            Map.entry("com.legend.executionplan.ExecutionPlan#answerColumns()",
-                    "2026-11-20: a plan's own answer columns (its product reader went with B1's size words)"),
+            // (ExecutionPlan#answerColumns(), a plan's answer columns: the product reads them again since 2026-12-03, the
+            // one-edition program's L7, census C35 -- result.Answer.of states them to every writer; unpinned)
+            // what a plan states of its answer before any statement runs (2026-12-03, the one-edition program's L7, census
+            // C35, the user's "Yes on run id"): the product's own record of its plan -- the statement whose rows are the
+            // answer, its columns, whether the run writes -- told to every writer with the answer in place of the whole
+            // plan (ResultSink.planned, deleted); legend-engine's writers read it (edge.EngineAnswers, PrintedRelations)
+            Map.entry("com.legend.result.Answer#stated()", "2026-12-03: what a plan states of its answer before it runs, the product's own record (census C35)"),
+            Map.entry("com.legend.result.Answer$Stated#columns()", "2026-12-03: what a plan states of its answer before it runs, the product's own record (census C35)"),
+            Map.entry("com.legend.result.Answer$Stated#sendsTheAnswer()", "2026-12-03: what a plan states of its answer before it runs, the product's own record (census C35)"),
+            Map.entry("com.legend.result.Answer$Stated#statement()", "2026-12-03: what a plan states of its answer before it runs, the product's own record (census C35)"),
+            Map.entry("com.legend.result.Answer$Stated#writes()", "2026-12-03: what a plan states of its answer before it runs, the product's own record (census C35)"),
             // (RaisedErrors$Raised#statement(), the statement's text the edge keyed its recorded words on: deleted
             // with the recorder, stage B's B1, 2026-11-20, errors as records: the edge words a site from its record after the run; a down move, the user's standing approval and D2 of 2026-11-20 ~17:00)
+            // the query an execute states, read through its structural selections (2026-12-03, the one-edition program's
+            // L7, census C06, the user's "Okay let's do it"): legend-engine's door reads an executed serialize's values
+            // whether the query was written inline or compiled from its text (edge.PrintedRelations), with the core's own
+            // structural reading, never a copy of it
+            Map.entry("com.legend.compiler.spec.ExecuteChainAssembly#selectedQuery(com.legend.compiler.spec.typed.TypedSpec, java.util.List)",
+                    "2026-12-03: the query an execute states, read through its structural selections, the product's own reading (census C06)"),
             Map.entry("com.legend.plan.QueryPlan#columns()",
                     "2026-11-18: lite's query plan's own columns and shape"),
             // the class's ruling, extended 2026-11-18 on train 19's trial by the GUARD stream: the product's own plan and
@@ -285,10 +302,10 @@ class EdgeOnlyMembersTest {
                     "2026-11-18: lite's query plan's own columns and shape"),
             // (PlanEnv#withFeatures(Set): unpinned 2026-11-26, the edition program's step 2 -- the product's statement
             // road uses it again, for the flags a statement carries at a door that reads them; a pin moving down)
-            Map.entry("com.legend.planner.PlanEnv#withOwnQueryLets()",
-                    "2026-11-18: lite's planning environment's own features and lets"),
-            Map.entry("com.legend.planner.PlanEnv#withQueryLets(java.util.Map)",
-                    "2026-11-18: lite's planning environment's own features and lets"),
+            // (com.legend.planner.PlanEnv#withOwnQueryLets(): no longer the edge's alone, 2026-12-04, the one-seam program's build 1 -- the old SQL-text arm and
+            // its held appeals, which alone reached it from the edge, deleted; a shrink)
+            // (com.legend.planner.PlanEnv#withQueryLets(java.util.Map): no longer the edge's alone, 2026-12-04, the one-seam program's build 1 -- the old SQL-text arm and
+            // its held appeals, which alone reached it from the edge, deleted; a shrink)
             Map.entry("com.legend.protocol.EmbeddedDataKinds#name(com.legend.protocol.Protocol$PEmbeddedDataValue)",
                     "2026-11-18: an embedded-data kind's name, lite's protocol reader's own"),
             // re-keyed 2026-11-18 for train 19 (the host train): lambda(Json$Obj, Style) -> lambda(String, Style), the same
@@ -315,6 +332,8 @@ class EdgeOnlyMembersTest {
             // B2b S5c, and the format with it)
             Map.entry("com.legend.sql.SqlDdl$DropSchema#<init>(java.lang.String, boolean)",
                     "2026-11-18: MIR DDL, lite's own vocabulary (the edge cannot add one: MIR is sealed)"),
+            // (TestDataPlanner#lines: gone 2026-12-03, a shrink, the user's "the product is single statement": legend-engine's
+            // routes re-lay out the product's one text, edge.TestDataRoutes.routesText, where they ran a statement a table)
             Map.entry("com.legend.testdatagen.TestDataPlanner#seedFacts(com.legend.compiler.element.ModelContext, com.legend.testdatagen.TestDataPlanner$Seed)",
                     "2026-11-18: lite's test-data generator's own facts (its seed, its keys, its refusals), which the edge writes as upstream's JSON"),
             Map.entry("com.legend.testdatagen.TestDataPlanner$NoRowIdentifiers#database()",
@@ -353,6 +372,14 @@ class EdgeOnlyMembersTest {
                     "2026-11-18: lite's test-data generator's own facts (its seed, its keys, its refusals), which the edge writes as upstream's JSON"),
             Map.entry("com.legend.testdatagen.TestDataPlanner$SeedKey#timestamp()",
                     "2026-11-18: lite's test-data generator's own facts (its seed, its keys, its refusals), which the edge writes as upstream's JSON"),
+            Map.entry("com.legend.testexecutionplan.PrintedAnswer$BooleanValue#<init>(java.lang.Boolean)",
+                    "2026-12-04, the one-seam program's build C, RULED by the user (2026-12-04, its cost named to them -- the compiler's guarantee of each answer's type becomes a check at the run: \"Okay I'm good with C\"): the typed answer of the ruled hook EdgeHearing#printed, a variant per answer the plan states, made by the edge's printer and read by the run (its columns and rows); history, step 8's burndown row A9 (2026-11-29): a closed type on one member was tried first and two hook guards refused it (a ruled hook declares no nested type; a product member only the edge calls needs a ruled pin), and the user then agreed to four typed members, \"make it all strongly typed both ways in and out\"; this build returns to ONE member with a closed type, now a sealed type of the test plan's own package (testexecutionplan.PrintedAnswer), its variants made by the edge alone and pinned so"),
+            Map.entry("com.legend.testexecutionplan.PrintedAnswer$IntegerValue#<init>(java.lang.Long)",
+                    "2026-12-04, the one-seam program's build C, RULED by the user (2026-12-04, its cost named to them -- the compiler's guarantee of each answer's type becomes a check at the run: \"Okay I'm good with C\"): the typed answer of the ruled hook EdgeHearing#printed, a variant per answer the plan states, made by the edge's printer and read by the run (its columns and rows); history, step 8's burndown row A9 (2026-11-29): a closed type on one member was tried first and two hook guards refused it (a ruled hook declares no nested type; a product member only the edge calls needs a ruled pin), and the user then agreed to four typed members, \"make it all strongly typed both ways in and out\"; this build returns to ONE member with a closed type, now a sealed type of the test plan's own package (testexecutionplan.PrintedAnswer), its variants made by the edge alone and pinned so"),
+            Map.entry("com.legend.testexecutionplan.PrintedAnswer$Lines#<init>(java.util.List)",
+                    "2026-12-04, the one-seam program's build C, RULED by the user (2026-12-04, its cost named to them -- the compiler's guarantee of each answer's type becomes a check at the run: \"Okay I'm good with C\"): the typed answer of the ruled hook EdgeHearing#printed, a variant per answer the plan states, made by the edge's printer and read by the run (its columns and rows); history, step 8's burndown row A9 (2026-11-29): a closed type on one member was tried first and two hook guards refused it (a ruled hook declares no nested type; a product member only the edge calls needs a ruled pin), and the user then agreed to four typed members, \"make it all strongly typed both ways in and out\"; this build returns to ONE member with a closed type, now a sealed type of the test plan's own package (testexecutionplan.PrintedAnswer), its variants made by the edge alone and pinned so"),
+            Map.entry("com.legend.testexecutionplan.PrintedAnswer$Text#<init>(java.lang.String)",
+                    "2026-12-04, the one-seam program's build C, RULED by the user (2026-12-04, its cost named to them -- the compiler's guarantee of each answer's type becomes a check at the run: \"Okay I'm good with C\"): the typed answer of the ruled hook EdgeHearing#printed, a variant per answer the plan states, made by the edge's printer and read by the run (its columns and rows); history, step 8's burndown row A9 (2026-11-29): a closed type on one member was tried first and two hook guards refused it (a ruled hook declares no nested type; a product member only the edge calls needs a ruled pin), and the user then agreed to four typed members, \"make it all strongly typed both ways in and out\"; this build returns to ONE member with a closed type, now a sealed type of the test plan's own package (testexecutionplan.PrintedAnswer), its variants made by the edge alone and pinned so"),
             Map.entry("com.legend.testexecutionplan.EnumFacts#<init>(java.util.List, java.util.Map, java.util.Map)",
                     "2026-11-18: lite's test plan's enum facts (plan-as-data slice 4), carried by the edge's appeal codec"),
             Map.entry("com.legend.testexecutionplan.EnumFacts#decodes()",
@@ -361,22 +388,58 @@ class EdgeOnlyMembersTest {
                     "2026-11-18: lite's test plan's enum facts (plan-as-data slice 4), carried by the edge's appeal codec"),
             Map.entry("com.legend.testexecutionplan.EnumFacts#properties()",
                     "2026-11-18: lite's test plan's enum facts (plan-as-data slice 4), carried by the edge's appeal codec"),
-            Map.entry("com.legend.testexecutionplan.RecordJson#failure(com.legend.testexecutionplan.Failure)",
-                    "2026-11-18: a half of lite's own test-plan record codec"),
-            Map.entry("com.legend.testexecutionplan.RecordJson#readFailure(com.legend.json.Json$Obj)",
-                    "2026-11-18: a half of lite's own test-plan record codec"),
-            Map.entry("com.legend.testexecutionplan.RecordJson#readSide(com.legend.json.Json$Obj)",
-                    "2026-11-18: a half of lite's own test-plan record codec"),
-            Map.entry("com.legend.testexecutionplan.RecordJson#readSideShape(com.legend.json.Json$Obj)",
-                    "2026-11-18: a half of lite's own test-plan record codec"),
-            Map.entry("com.legend.testexecutionplan.RecordJson#side(com.legend.testexecutionplan.TestPlan$Side)",
-                    "2026-11-18: a half of lite's own test-plan record codec"),
-            Map.entry("com.legend.testexecutionplan.RecordJson#sideShape(com.legend.testexecutionplan.SideShape)",
-                    "2026-11-18: a half of lite's own test-plan record codec"),
+            // (com.legend.testexecutionplan.RecordJson#failure(com.legend.testexecutionplan.Failure): no longer the edge's alone, 2026-12-04, the one-seam program's build 1 -- the old SQL-text arm and
+            // its held appeals, which alone reached it from the edge, deleted; a shrink)
+            // (com.legend.testexecutionplan.RecordJson#readFailure(com.legend.json.Json$Obj): no longer the edge's alone, 2026-12-04, the one-seam program's build 1 -- the old SQL-text arm and
+            // its held appeals, which alone reached it from the edge, deleted; a shrink)
+            // (com.legend.testexecutionplan.RecordJson#readSide(com.legend.json.Json$Obj): no longer the edge's alone, 2026-12-04, the one-seam program's build 1 -- the old SQL-text arm and
+            // its held appeals, which alone reached it from the edge, deleted; a shrink)
+            // (com.legend.testexecutionplan.RecordJson#readSideShape(com.legend.json.Json$Obj): no longer the edge's alone, 2026-12-04, the one-seam program's build 1 -- the old SQL-text arm and
+            // its held appeals, which alone reached it from the edge, deleted; a shrink)
+            // (com.legend.testexecutionplan.RecordJson#side(com.legend.testexecutionplan.TestPlan$Side): no longer the edge's alone, 2026-12-04, the one-seam program's build 1 -- the old SQL-text arm and
+            // its held appeals, which alone reached it from the edge, deleted; a shrink)
+            // (com.legend.testexecutionplan.RecordJson#sideShape(com.legend.testexecutionplan.SideShape): no longer the edge's alone, 2026-12-04, the one-seam program's build 1 -- the old SQL-text arm and
+            // its held appeals, which alone reached it from the edge, deleted; a shrink)
             // step 9's S3 (2026-11-30): the test door's options take a plan style -- the test runner's own API (a
             // product feature, the user's D12: "Yes running engine user tests is product"), its first caller in a
             // main jar the third audience, a legend-engine project's own tests (compat.EngineProjectAudience); the
             // core's own tests and the corpus call it from the tests' trees
+            // the doors' definition (the one-edition program's L8, 2026-12-02): a compatibility door's options record its
+            // edge, and a door's judge is named by the judge's word -- the test runner's own API, which compatibility's
+            // doors alone call now that PCT's and the corpus's tests (outside these jars) ask the doors for them
+            Map.entry("com.legend.testdoor.ExecuteOptions#recording(com.legend.testexecutionplan.Edge,"
+                    + " com.legend.executionplan.DataStores)",
+                    "2026-12-02: a compatibility door's options, its edge recording what it runs (compat.HarnessDoor)"),
+            Map.entry("com.legend.testplan.PlanningOptions$JudgeMode#valueOf(java.lang.String)",
+                    "2026-12-02: a door's judge named by its word, -Dpct.channelb.judge's (compat.HarnessDoor.judge)"),
+            // the SQL-text arm installed in a run's options (the one-edition program's L8, 2026-12-02, census C09: until
+            // then a facet of the harness's styles): the test runner's own API, which the doors' one definition alone calls
+            Map.entry("com.legend.testdoor.ExecuteOptions#withJudges(java.util.Set)",
+                    "2026-12-02: the judges a door allows, set by the doors (compat.HarnessDoor, EngineProjectAudience)"),
+            Map.entry("com.legend.testplan.PlanningOptions#withJudges(java.util.Set)",
+                    "2026-12-02: the test planner's options with a door's judges, ExecuteOptions#withJudges's one step"),
+            // (TypedSide#rowCount and #rows, read by the edge's rows leg to report an empty match apart: gone 2026-12-04,
+            // the one-seam program's build 1 and its audit, fix 5 -- the harness's referee counts it, test code; a shrink)
+            // (ExecuteOptions#withSqlTextArm and PlanningOptions#withSqlTextArm, the harness's SQL-text arm installed by
+            // the door definition: deleted 2026-12-04 with the arm, the one-seam program's build 1; a shrink)
+            // the DDL text answered after inlining by the step the harness's door installs (the one-edition program's
+            // L7, census C07a and C07b, 2026-12-03, the user's "Yes to the first two": until then a facet of the door's
+            // style the planner asked, planner.UpstreamPlans; the plan and SQL texts too until 2026-12-04, the
+            // one-edition program's build 3): the test runner's own API, which the doors' one definition alone calls
+            Map.entry("com.legend.testdoor.ExecuteOptions#withUpstreamPlans(com.legend.testplan.UpstreamPlans)",
+                    "2026-12-03: the harness's plan texts installed by the door definition (compat.HarnessDoor.dressed)"),
+            Map.entry("com.legend.testplan.PlanningOptions#withUpstreamPlans(com.legend.testplan.UpstreamPlans)",
+                    "2026-12-03: the test planner's options with the plan texts, ExecuteOptions#withUpstreamPlans's one step"),
+            // (NativeDispatch#stage and NativeDispatch$Routine#value, lite's staging of a routine's value as a typed
+            // literal: deleted 2026-12-04, the one-edition program's build 3, the user's "Okay we can delete the second
+            // PlanGen" -- no routine's value is staged; every door refuses the plan-text calls by name; a shrink)
+            Map.entry("com.legend.compiler.spec.NativeDispatch$RoutineCall#of(com.legend.compiler.spec.typed"
+                    + ".TypedNativeCall)",
+                    "2026-12-03: lite's native dispatch's routine call (a JAVA_ROUTINE's fqn and args)"),
+            // (RoutineCall#of(TypedUserCall): deleted with no caller -- 2026-12-04, the one-edition program's build 3, the user's ruling "Okay we can delete the second PlanGen"; a shrink)
+            Map.entry("com.legend.compiler.spec.NativeDispatch$RoutineCall#<init>(java.lang.String, java.util.List,"
+                    + " com.legend.compiler.element.type.ExprType)",
+                    "2026-12-03: lite's native dispatch's routine call (a JAVA_ROUTINE's fqn and args)"),
             Map.entry("com.legend.testdoor.ExecuteOptions#withStyle(com.legend.database.PlanStyle)",
                     "2026-11-30: the test door's options in a plan style, the test runner's API an audience reads"),
             Map.entry("com.legend.testplan.PlanningOptions#withStyle(com.legend.database.PlanStyle)",

@@ -39,6 +39,34 @@ class PrintedSidesTest {
     }
 
     @Test
+    @DisplayName("a print of one value whose operand holds none answers no value: the side empty where one value is"
+            + " declared, of the type the plan states, for each answer, with no row or a null first cell")
+    void aOneValuePrintOfNoValue() {
+        // the run's own rule until the one-seam program's build C, 2026-12-04, moved with the switch to the edge (its
+        // audit's finding 8); the print record is never read, so none is given
+        List<ExecutionPlan.Column> operand = List.of(new ExecutionPlan.Column("x", "Float",
+                new ExecutionPlan.Multiplicity(1, 1), null, null, null));
+        List<List<Object>> nullCell = List.of(Arrays.asList(new Object[] {null}));
+        for (List<List<Object>> rows : List.of(List.<List<Object>>of(), nullCell)) {
+            for (com.legend.testexecutionplan.TestPlan.Side.Printed.Answers answers
+                    : com.legend.testexecutionplan.TestPlan.Side.Printed.Answers.values()) {
+                com.legend.testexecutionplan.PrintedAnswer a = PrintedSides.answer(null, answers, true, operand, rows);
+                assertEquals(answers, a.answers(), answers + " over " + rows);
+                assertEquals(List.of(), a.rows(), answers + " over " + rows);
+                boolean many = answers == com.legend.testexecutionplan.TestPlan.Side.Printed.Answers.LINES;
+                String type = switch (answers) {
+                    case TEXT, LINES -> "String";
+                    case INTEGER -> "Integer";
+                    case BOOLEAN -> "Boolean";
+                };
+                assertEquals(List.of(new ExecutionPlan.Column("value", type,
+                        new ExecutionPlan.Multiplicity(many ? 0 : 1, many ? null : Integer.valueOf(1)), null, null,
+                        null)), a.columns(), answers + " over " + rows);
+            }
+        }
+    }
+
+    @Test
     @DisplayName("rows next to each other whose key cells are the same are one run; a key that is none of the side's"
             + " columns is refused by name")
     void runs() {

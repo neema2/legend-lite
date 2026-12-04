@@ -234,8 +234,12 @@ public class ManifestWorldCensusTest {
             return;
         }
 
-        // 2. TYPE — every bodied function, once
-        SpecCompiler specs = new SpecCompiler(ctx);
+        // 2. TYPE — every bodied function, once, in legend-pure's edition: the closure is UPSTREAM's code (legend-pure's
+        // and legend-engine's own Pure), which means what legend-pure says, its texts included (format's %r,
+        // toRepresentation, an instance's toString); lite's edition refuses those in lite's own code alone since L4 of
+        // the one-edition program (item 22 (7) of the plan of record), and typed in lite's the closure's failing bodies
+        // grew with them (the heavy round of 2026-12-03, plan of record item 30). As SpecBodyCensusTest types it.
+        SpecCompiler specs = new SpecCompiler(ctx, com.legend.compiler.spec.edition.Edition.PURE);
         Map<String, int[]> perModule = new LinkedHashMap<>();   // ok, failed, walled, natives
         for (Module m : world) {
             perModule.put(m.name(), new int[4]);
@@ -356,10 +360,15 @@ public class ManifestWorldCensusTest {
             // files and the 5 twin files load; the 18 mapping files, 4 unit files and 5 parser gaps remain; item 4
             // typed the 391 `serializerExtension` bodies; docs/build-inventory/program/PHASE_3B_LANDING.md). A growth
             // here is a finding, never a pin to raise.
+            // 1,120 -> 928 bodies (2026-12-03, the one-edition program's heavy round, plan of record item 30): the closure
+            // typed in legend-pure's edition, its own meaning, 104 bodies typed that lite's edition refuses (53 of
+            // legend-pure's texts, 51 comparisons across types); 979 at the base 1351b116b, none newly failing. The 28th
+            // load wall (legend-pure's cast.pure, Container2's P(8): "Wrong type variables count (1) for type: P") was
+            // there before that base, at 3ba3f6249 too: a finding of its own, not raised here.
             org.junit.jupiter.api.Assertions.assertTrue(loadWalls.size() <= 27,
                     "manifest-world load walls grew: " + loadWalls.size() + " > 27");
-            org.junit.jupiter.api.Assertions.assertTrue(failures.size() <= 1120,
-                    "manifest-world failing bodies grew: " + failures.size() + " > 1120");
+            org.junit.jupiter.api.Assertions.assertTrue(failures.size() <= 928,
+                    "manifest-world failing bodies grew: " + failures.size() + " > 928");
         }
     }
 

@@ -5,6 +5,7 @@ package com.legend.lowering;
 
 import com.legend.builtin.Comparisons;
 import com.legend.builtin.Pure;
+import com.legend.compiler.element.type.Type;
 import com.legend.compiler.spec.typed.TypedCollection;
 import com.legend.compiler.spec.typed.TypedNativeCall;
 import com.legend.compiler.spec.typed.TypedSpec;
@@ -34,11 +35,11 @@ import java.util.Map;
  * over a table's rows ({@code tdsContains}, {@code relation::in}) have no rule at any door: the store resolver, or
  * the relation quantifiers' lowering, writes them.
  *
- * <p>ALSO HERE, the doors' rules for where equal numbers of different types land in a sort and in {@code max},
- * {@code min}, {@code greatest} and {@code least} ({@link #sortTies}, {@link #extreme},
- * {@link #extremeOfTwoInTheDatabasesType}). These are still CHOSEN by each door's table, a row per function
- * ({@link NamedRule}), not by a function of the door's own: the type-checker's choice covers the comparison
- * families alone so far, and these rows move onto it with the rest of the table.
+ * <p>ALSO HERE, the rules of the editions' functions for where equal numbers of different types land in a sort and
+ * in {@code max}, {@code min}, {@code greatest} and {@code least} ({@link #sortKeepingTies}, the extremes that keep a
+ * tie's own element, {@link #extremeOfTwoInTheDatabasesType}), each a function of lite's catalogue the type-checker
+ * writes where its edition means it, as it writes the comparisons (a sort's since P5, the rest since L4 of the
+ * one-edition program, 2026-12-02: until then each door's table chose them, a row per function).
  */
 final class AsWritten {
 
@@ -73,6 +74,21 @@ final class AsWritten {
                 throw new IllegalStateException("no rule for the door's function " + doors + ": name one here");
             }
         }
+        // L4 (2026-12-02): the editions' functions that keep a tie's own element as upstream's Pure body does, legend-
+        // engine's max and min of two numbers as its CASE, and its equality under LEGACY_SQL_NULL_UNSAFE_EQUALS (the
+        // planner's, compiler.spec.edition.OfTheDatabase): rows of the doors' tables until then
+        put(rules, Pure.AT_LEGEND_LITE_MAX_KEEPING_TIES, (n, args) -> Scalars.greatestOf(n, args, GREATEST));
+        put(rules, Pure.AT_LEGEND_LITE_MIN_AS_AFOLD, (n, args) -> Scalars.leastOf(n, args, LEAST_OF_A_FOLD));
+        put(rules, Pure.AT_LEGEND_LITE_MIN_AS_ASORT, (n, args) -> Scalars.leastOf(n, args, LEAST_OF_A_SORT));
+        put(rules, Pure.AT_LEGEND_LITE_GREATEST_KEEPING_TIES, (n, args) -> Scalars.greatestElement(n, args, GREATEST));
+        put(rules, Pure.AT_LEGEND_LITE_LEAST_KEEPING_TIES, (n, args) -> Scalars.leastElement(n, args, LEAST_OF_A_SORT));
+        put(rules, FunctionId.all(Pure.AT_LEGEND_LITE_MAX_OF_TWO_AS_THE_DATABASE,
+                Pure.AT_LEGEND_LITE_MIN_OF_TWO_AS_THE_DATABASE), AsWritten::extremeOfTwoInTheDatabasesType);
+        put(rules, Pure.AT_LEGEND_LITE_EQUAL_OF_THE_DATABASE, (n, args) -> EqNot.verbatim(true, equal(n, args)));
+    }
+
+    private static void put(Map<FunctionId, Scalars.Rule> rules, List<FunctionId> functions, Scalars.Rule rule) {
+        functions.forEach(f -> rules.put(f, rule));
     }
 
     /** A door's equality ({@code equalAsWritten}, {@code equalAsWrittenInPlace}, {@code eqAsWritten}), WHOLE: a
@@ -181,7 +197,9 @@ final class AsWritten {
                 && (c.args().size() == 4 || c.args().size() == 5) ? c.args().size() : 0;
     }
 
-    // ---- where equal numbers of different types land (the rows both doors' tables name: NamedRule) ------------------
+    // ---- where equal numbers of different types land (the editions' functions that keep a tie) ---------------------
+    // Upstream's min of a Number list is a FOLD (the LATER of a tie), the generic one sort()->first() (the FIRST): read
+    // in the pinned sources and run on all three upstream runtimes, 2026-11-26 (upstream-step6/answers.md, group E)
 
     /** A list's {@code min} as upstream writes it for a Number or a date list, a fold: the LAST written of a tie;
      *  of several arguments the first. */
@@ -195,66 +213,38 @@ final class AsWritten {
     private static final Scalars.TieRule GREATEST = new Scalars.TieRule(MixedEncoding.TiePick.LAST_WRITTEN,
             TaggedLists.Ties.AS_WRITTEN, MixedEncoding.TiePick.FIRST_WRITTEN);
 
-    /** {@link NamedRule#SORT_TIES_AS_WRITTEN}: a mixed list's plain sort with equal numbers of different types in
-     *  the written order; any other sort by its own rule. */
-    static SqlExpr sortTies(TypedNativeCall n, List<SqlExpr> args) {
-        if (n.args().size() == 1 && !Stamps.atMostOne(n.args().get(0))) {
+    /** P5 (2026-12-02): {@code sortKeepingTies}, legend-pure's and legend-engine's plain sort: a mixed list with
+     *  equal numbers of different types in the written order; any other list by the plain sort's own rule. */
+    static SqlExpr sortKeepingTies(TypedNativeCall n, List<SqlExpr> args) {
+        if (!Stamps.atMostOne(n.args().get(0))) {
             SqlExpr.TaggedList mixed = Scalars.asTaggedList(n.args().get(0), args.get(0));
             if (mixed != null) {
                 return TaggedLists.sort(mixed, "_tls", TaggedLists.Ties.AS_WRITTEN);
             }
         }
-        return Scalars.ruleOf(n.callee().id()).apply(n, args);
+        return Scalars.ruleOf(Pure.AT_COLLECTION_SORT.get(0)).apply(n, args);
     }
 
-    /** {@link NamedRule#EXTREME_KEEPS_THE_FOLDS_TIE}: the call's own extreme with a tie kept as upstream's fold
-     *  keeps it. Upstream writes a Number or a date list's {@code min} as a FOLD ({@code fold({n, m | min($n, $m)},
-     *  at(0))}, the LATER element of a tie) and the generic one as {@code sort()->first()} (the FIRST written, the
-     *  sort being stable): read in the pinned sources and run on all three upstream runtimes, 2026-11-26
-     *  ({@code [3, 3.0]->min()} is the Float, {@code [3, 3.0]->least()} and {@code [3, 3.0, 'a']->min()} the
-     *  Integer; docs/records/edition-homework/upstream-step6/answers.md, group E). */
-    static SqlExpr extreme(TypedNativeCall n, List<SqlExpr> args) {
-        FunctionId id = n.callee().id();
-        if (Pure.AT_COLLECTION_GREATEST.contains(id)) {
-            return Scalars.greatestElement(n, args, GREATEST);
-        }
-        if (Pure.AT_COLLECTION_LEAST.contains(id)) {
-            return Scalars.leastElement(n, args, LEAST_OF_A_SORT);
-        }
-        if (Pure.AT_COLLECTION_MIN.contains(id)) {
-            return Scalars.leastOf(n, args, LEAST_OF_A_SORT);
-        }
-        if (FunctionId.all(Pure.AT_DATE_MIN, Pure.AT_MATH_MIN).contains(id)) {
-            return Scalars.leastOf(n, args, LEAST_OF_A_FOLD);
-        }
-        if (FunctionId.all(Pure.AT_DATE_MAX, Pure.AT_MATH_MAX, Pure.AT_COLLECTION_MAX).contains(id)) {
-            return Scalars.greatestOf(n, args, GREATEST);
-        }
-        throw new IllegalStateException("no extreme's rule for " + id + ": an edition's row named one");
-    }
-
-    /** {@link NamedRule#EXTREME_OF_TWO_IN_THE_DATABASES_TYPE}: {@code max} or {@code min} of an Integer and a Float
-     *  as legend-engine's own CASE over the two, the Integer converted to a Float -- a Float whichever wins, the type
-     *  the database gives that CASE over two columns. Any other call: the rule that keeps a tie's own element
-     *  ({@link #extreme}). */
+    /** legend-engine's {@code maxOfTwoAsTheDatabase}, {@code minOfTwoAsTheDatabase}: of an Integer and a Float its own
+     *  CASE over the two, the Integer a Float, a Float whichever wins (run 2026-11-26, answers.md rows S9b, K5); any
+     *  other pair, and two written values (run 2026-11-27), the first of two keeping a tie ({@link #ofTwoKeepingTies}).
+     *  The user, 2026-11-27: "great to match engine but only if not too complex and costly". */
     static SqlExpr extremeOfTwoInTheDatabasesType(TypedNativeCall n, List<SqlExpr> args) {
         if (args.size() != 2 || n.args().size() != 2) {
-            return extreme(n, args);
+            return ofTwoKeepingTies(n, args);
         }
-        com.legend.compiler.element.type.Type left = SideEqualities.typedClass(n.args().get(0).info().type());
-        com.legend.compiler.element.type.Type right = SideEqualities.typedClass(n.args().get(1).info().type());
-        boolean wholeFirst = left == com.legend.compiler.element.type.Type.Primitive.INTEGER
-                && right == com.legend.compiler.element.type.Type.Primitive.FLOAT;
-        boolean wholeSecond = left == com.legend.compiler.element.type.Type.Primitive.FLOAT
-                && right == com.legend.compiler.element.type.Type.Primitive.INTEGER;
+        Type left = SideEqualities.typedClass(n.args().get(0).info().type());
+        Type right = SideEqualities.typedClass(n.args().get(1).info().type());
+        boolean wholeFirst = left == Type.Primitive.INTEGER && right == Type.Primitive.FLOAT;
+        boolean wholeSecond = left == Type.Primitive.FLOAT && right == Type.Primitive.INTEGER;
         if (!wholeFirst && !wholeSecond) {
-            return extreme(n, args);
+            return ofTwoKeepingTies(n, args);
         }
         if (writtenNumber(n.args().get(0)) && writtenNumber(n.args().get(1))) {
             // two WRITTEN values: legend-engine's CASE over two literals answers the winner in its own type inside a
             // store query too (run on legend-engine's H2 2026-11-27: max(3, 3.0) there is 3, max(3.0, 3) is 3.0,
             // min(2, 2.5) is 2 -- the database folds the CASE to the literal it picks), which is the other rule's answer
-            return extreme(n, args);
+            return ofTwoKeepingTies(n, args);
         }
         SqlExpr first = wholeFirst ? new SqlExpr.Cast(args.get(0), SqlType.Scalar.DOUBLE, SqlExpr.Reason.OPERATOR)
                 : args.get(0);
@@ -264,9 +254,19 @@ final class AsWritten {
         // end), so a NULL argument answers on every database what legend-engine's own statement answers there -- a
         // database's GREATEST and LEAST do not agree on one (the third review of 2026-11-27, L6: NULL on MySQL,
         // MariaDB and Snowflake, the other argument on DuckDB and Postgres)
-        SqlExpr picksSecond = Pure.AT_MATH_MAX.contains(n.callee().id())
+        SqlExpr picksSecond = isMax(n)
                 ? SqlExpr.Call.of(SqlFn.LESS, first, second) : SqlExpr.Call.of(SqlFn.LESS, second, first);
         return new SqlExpr.Case(List.of(new SqlExpr.Case.When(picksSecond, second)), first, SqlExpr.Reason.OPERATOR);
+    }
+
+    private static boolean isMax(TypedNativeCall n) {
+        return Pure.AT_LEGEND_LITE_MAX_OF_TWO_AS_THE_DATABASE.contains(n.callee().id());
+    }
+
+    /** {@code max} or {@code min} of two keeping a tie's own element, the first of the two: as legend-engine's own Java
+     *  answers outside a store query ({@code maxKeepingTies}, {@code minAsAFold}). */
+    private static SqlExpr ofTwoKeepingTies(TypedNativeCall n, List<SqlExpr> args) {
+        return isMax(n) ? Scalars.greatestOf(n, args, GREATEST) : Scalars.leastOf(n, args, LEAST_OF_A_FOLD);
     }
 
     private static boolean writtenNumber(TypedSpec side) {

@@ -171,10 +171,20 @@ public final class PureMessages {
      *  (J7/K12 of the edge audit, 2026-11-17): {@code Row Identifers should be provided for the root table[ of the view
      *  (V)]: <db>.<[schema.]table> [<key>:<type>,...]\n}. */
     static String unidentified(com.legend.testdatagen.TestDataPlanner.NoRowIdentifiers n) {
-        String keys = n.keys().stream().map(c -> c.name() + ":" + PlanText.spell(c.dataType()))
+        String keys = n.keys().stream().map(c -> c.name() + ":" + spell(c.dataType()))
                 .collect(java.util.stream.Collectors.joining(","));
         return "Row Identifers should be provided for the root table" + (n.view() == null ? "" : " of the view ("
                 + n.view() + ")") + ": " + n.database() + "."
                 + com.legend.testdatagen.TestDataPlanner.physical(n.schema(), n.table()) + " [" + keys + "]\n";
+    }
+
+    /** A column type's SQL spelling for the no-identifiers text ({@link com.legend.model.RelationalDataType#sqlText}, the
+     *  product's); moved here from the deleted plan-text printer (build 3 of the one-edition program, 2026-12-04). */
+    private static String spell(com.legend.model.RelationalDataType t) {
+        try {
+            return com.legend.model.RelationalDataType.sqlText(t);
+        } catch (IllegalArgumentException pending) {
+            throw new com.legend.error.NotImplementedException("plan: type spelling for " + t + " pending");
+        }
     }
 }

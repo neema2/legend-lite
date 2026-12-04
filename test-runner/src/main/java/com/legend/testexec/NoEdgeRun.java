@@ -5,105 +5,66 @@ package com.legend.testexec;
 
 import com.legend.base.Nullable;
 import com.legend.error.NotImplementedException;
-import com.legend.exec.Sessions;
-import com.legend.executionplan.ExecutionPlan;
 import com.legend.testexecutionplan.AssertListener;
 import com.legend.testexecutionplan.HostJudgment;
 import com.legend.testexecutionplan.TestPlan;
 import com.legend.testexecutionplan.TypedSide;
 
 import java.util.List;
-import java.util.function.Function;
 
 /**
  * THE PRODUCT'S ANSWER TO THE EDGE'S RUN HOOK (census C2, 2026-11-17; G7, no null): a run hears no compatibility
- * appeal. Its hearing tells the caller's listener as it is, and refuses an edge-judged comparison and an appeal BY NAME,
- * pointing to the edge -- as a plan naming an appeal is refused when the run opens. Every other implementation of
+ * appeal. Its hearing refuses an edge-judged comparison and a printed side BY NAME, pointing to the edge. Every other implementation of
  * {@link EdgeRun} and {@link EdgeHearing} is the edge's.
  */
 public final class NoEdgeRun implements EdgeRun {
 
-    /** Lite's runs: no appeal is heard, lite's host forms. */
-    public static final NoEdgeRun NONE = new NoEdgeRun(LiteHostForms.STRICT);
+    /** Lite's runs: no appeal is heard, a caught error in lite's words. */
+    public static final NoEdgeRun NONE = new NoEdgeRun();
 
     private static final String WHY = "needs the compatibility edge's run (com.legend.edge): lite's own rules hear no"
             + " appeal and judge no engine text";
 
-    /** The host forms the run's asserts are judged by. */
-    private final HostForms forms;
-
-    private NoEdgeRun(HostForms forms) {
-        this.forms = java.util.Objects.requireNonNull(forms, "the run's host forms");
+    private NoEdgeRun() {
     }
 
-    /** A run that hears no appeal, its asserts judged by {@code forms} (step 9's S3, 2026-11-30; the plan's section
-     *  0d.3): a legend-engine project's own tests run with the compatibility host forms, no referee and no appeal. */
-    public static NoEdgeRun with(HostForms forms) {
-        return new NoEdgeRun(forms);
-    }
+    // (with(HostForms), a run that heard no appeal with another run's host forms -- a legend-engine project's own tests,
+    // step 9's S3: deleted 2026-12-02, the one-edition program's L8, with defect F01: that run refused every printed side,
+    // and the project's tests run compat.ProjectRun, which prints them at the edge)
 
     @Override
-    public EdgeHearing open(TestPlan plan, @Nullable AssertListener callers, java.util.UUID execution) {
-        if (!plan.extensionsByVerdict().isEmpty()) {
-            throw new NotImplementedException("a test plan naming the compatibility edge's appeals " + WHY);
-        }
-        return new Hearing(callers, forms);
+    public EdgeHearing open(TestPlan plan, @Nullable AssertListener callers) {
+        // (a plan naming the edge's appeals by number refused here: deleted with the plans' appeals, the one-seam
+        // program's build 1, 2026-12-04 -- an edge-judged comparison is refused at its verdict, below)
+        return HEARING;
     }
 
-    /** A run that hears no appeal: the caller's listener as it is. */
-    private record Hearing(@Nullable AssertListener listener, HostForms forms) implements EdgeHearing {
+    private static final Hearing HEARING = new Hearing();
+
+    /** A run that hears no appeal. */
+    private record Hearing() implements EdgeHearing {
 
         @Override
-        public TypedSide judged(HostJudgment.EdgeJudged j, List<TypedSide> sides, boolean messaged) {
+        public TypedSide judged(HostJudgment.EdgeJudged j, List<TypedSide> sides) {
             throw new NotImplementedException("an edge-judged comparison " + WHY);
         }
 
+        /** Refused by name, whatever the operand holds: a printed side is a door's, and a run with no edge has no
+         *  printer (AGENTS.md invariant 4: never answered by default -- until the one-seam program's build C,
+         *  2026-12-04, the run answered a one-value print of an empty operand empty without asking). */
         @Override
-        public String printedText(com.legend.testexecutionplan.Extension print,
+        public com.legend.testexecutionplan.PrintedAnswer printed(com.legend.testexecutionplan.Extension print,
+                TestPlan.Side.Printed.Answers answers, boolean oneValue,
                 List<com.legend.executionplan.ExecutionPlan.Column> columns, List<List<Object>> rows) {
             throw new NotImplementedException("a side printed at the compatibility edge " + WHY);
         }
 
         @Override
-        public List<String> printedLines(com.legend.testexecutionplan.Extension print,
-                List<com.legend.executionplan.ExecutionPlan.Column> columns, List<List<Object>> rows) {
-            throw new NotImplementedException("a side printed at the compatibility edge " + WHY);
+        public String caught(RuntimeException error) {
+            // lite's words of a caught error, the product's one function of them
+            return LiteWords.caught(error);
         }
 
-        @Override
-        public long printedInteger(com.legend.testexecutionplan.Extension print,
-                List<com.legend.executionplan.ExecutionPlan.Column> columns, List<List<Object>> rows) {
-            throw new NotImplementedException("a side printed at the compatibility edge " + WHY);
-        }
-
-        @Override
-        public boolean printedBoolean(com.legend.testexecutionplan.Extension print,
-                List<com.legend.executionplan.ExecutionPlan.Column> columns, List<List<Object>> rows) {
-            throw new NotImplementedException("a side printed at the compatibility edge " + WHY);
-        }
-
-        @Override
-        public HostForms hostForms() {
-            // the run's: lite's own runs a Float compared exactly (S15), a caught error in lite's words
-            return forms;
-        }
-
-        @Override
-        public void writing() {
-            // no appeal is held: nothing a write could stale
-        }
-
-        @Override
-        public void decide(Sessions.Session session, com.legend.exec.SystemDatabase.Leases systemSessions,
-                Function<ExecutionPlan.Target, Sessions.Session> sessions) {
-            // nothing held
-        }
-
-        @Override
-        public RuntimeException afterFailure(RuntimeException runFailed, Sessions.Session session,
-                com.legend.exec.SystemDatabase.Leases systemSessions,
-                Function<ExecutionPlan.Target, Sessions.Session> sessions) {
-            return runFailed;
-        }
+        // (writing, decide and afterFailure: deleted with the hold, the one-seam program's build 1, 2026-12-04)
     }
 }

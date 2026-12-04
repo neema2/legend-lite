@@ -15,9 +15,10 @@ import com.legend.testexecutionplan.TestPlan;
  */
 public interface EdgeRun {
 
-    /** The hearing of {@code plan}'s appeals for one run of it, its reports to {@code callers}; the run's execution id
-     *  {@code execution}. A plan naming an appeal this run cannot hear is refused by name. */
-    EdgeHearing open(TestPlan plan, @Nullable AssertListener callers, java.util.UUID execution);
+    /** The hearing of {@code plan}'s edge-judged comparisons for one run of it, its reports to {@code callers} (the run's
+     *  execution id, which the appeals decided after the run named: deleted with the hold, the one-seam program's
+     *  build 1, 2026-12-04). */
+    EdgeHearing open(TestPlan plan, @Nullable AssertListener callers);
 
     // (wordsAlike -- whether both judges of an isolated run write the same words, census C1 of 2026-11-17 -- deleted
     // with A4 of the compatibility program, stage A ratified by the user 2026-11-19: the host judge is the only judge

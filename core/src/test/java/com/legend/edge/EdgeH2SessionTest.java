@@ -27,13 +27,13 @@ class EdgeH2SessionTest {
         TestBackend h2 = TestBackends.of(DatabaseType.H2);
         String model = h2.withStorelessRuntime("");
         try (Connection product = h2.open()) {
-            Exception refused = assertThrows(Exception.class, () -> com.legend.testing.Lean.runInStyle(model, "|1",
-                    com.legend.testbackend.StorelessRuntime.RUNTIME, product, PureText.UPSTREAM));
+            Exception refused = assertThrows(Exception.class, () -> com.legend.testing.Lean.runAt(model, "|1",
+                    com.legend.testbackend.StorelessRuntime.RUNTIME, product, com.legend.testing.EdgeDoors.PURE));
             assertTrue(chain(refused).contains("the session's database does not have the settings the plan's target"
                     + " declares"), chain(refused));
         }
-        assertEquals(1L, ((Number) com.legend.testing.Lean.runInStyle(model, "|1",
-                com.legend.testbackend.StorelessRuntime.RUNTIME, h2, PureText.UPSTREAM).rows().get(0).get(0)).longValue());
+        assertEquals(1L, ((Number) com.legend.testing.Lean.runAt(model, "|1",
+                com.legend.testbackend.StorelessRuntime.RUNTIME, h2, com.legend.testing.EdgeDoors.PURE).rows().get(0).get(0)).longValue());
     }
 
     private static String chain(Throwable t) {

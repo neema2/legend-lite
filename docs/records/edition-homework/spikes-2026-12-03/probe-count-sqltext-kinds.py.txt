@@ -1,0 +1,17 @@
+import zipfile, glob, re, sys, collections
+ob = sys.argv[1]
+c = collections.Counter()
+for j in glob.glob(ob + '/external/*legend_engine*relationalStore*core*pure*/**/*.jar', recursive=True):
+    z = zipfile.ZipFile(j)
+    for n in z.namelist():
+        if not n.endswith('.pure') or '/tests/' not in n and 'test' not in n.lower():
+            continue
+        t = z.read(n).decode('utf-8', 'replace')
+        c['assertSameSQL('] += len(re.findall(r'assertSameSQL\s*\(', t))
+        c['sqlRemoveFormatting()'] += len(re.findall(r'sqlRemoveFormatting\s*\(', t))
+        c['assertEqualsH2Compatible('] += len(re.findall(r'assertEqualsH2Compatible\s*\(', t))
+        c['toSQLString('] += len(re.findall(r'toSQLString\s*\(', t))
+        c['toSQLStringPretty('] += len(re.findall(r'toSQLStringPretty\s*\(', t))
+        c['execute('] += len(re.findall(r'[^a-zA-Z]execute\s*\(', t))
+for k, v in c.most_common():
+    print(f'{v:6}  {k}')

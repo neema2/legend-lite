@@ -21,12 +21,14 @@ final class ListRules {
             rules.put(f, (n, args) -> new SqlExpr.Call(SqlFn.REPEAT_VALUE, args));
         }
         // range(start, stop, step): a ZERO step raises real pure's message
-        for (com.legend.model.FunctionId f : Pure.AT_COLLECTION_RANGE) {
-            rules.put(f, (Scalars.StyledRule) (n, args, styled) -> args.size() < 3
+        // (legend-engine's rangeAsTheDatabase too, which writes no check inside a store query: Scalars.checked)
+        for (com.legend.model.FunctionId f : com.legend.model.FunctionId.all(Pure.AT_COLLECTION_RANGE,
+                Pure.AT_LEGEND_LITE_RANGE_AS_THE_DATABASE)) {
+            rules.put(f, (n, args) -> args.size() < 3
                     ? new SqlExpr.Call(SqlFn.RANGE_FN, args)
                     : Scalars.guarded(n, SqlExpr.Call.of(SqlFn.EQUAL, args.get(2), new SqlExpr.IntLit(0)),
                             new SqlExpr.RaiseText(com.legend.sql.RaiseKind.RANGE_STEP_ZERO, java.util.List.of()),
-                            new SqlExpr.Call(SqlFn.RANGE_FN, args), styled));
+                            new SqlExpr.Call(SqlFn.RANGE_FN, args)));
         }
     }
 }

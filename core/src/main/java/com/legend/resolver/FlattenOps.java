@@ -142,7 +142,7 @@ final class FlattenOps {
                 case TypedLimit l -> new TypedLimit(byDeclarationOrder(p), l.count(), p.info());
                 case TypedDrop d -> new TypedDrop(byDeclarationOrder(p), d.count(), p.info());
                 case TypedSlice sl ->
-                        new TypedSlice(byDeclarationOrder(p), sl.start(), sl.stop(), p.info());
+                        new TypedSlice(byDeclarationOrder(p), sl.start(), sl.stop(), p.info(), sl.function());
                 // a sort below the hop orders the source rows the limit
                 // family counts (sortBy->first() before a to-many hop):
                 // its key reads the row like a filter predicate

@@ -89,8 +89,9 @@ class SystemArchitectureTest {
      * A test class of the test runner or of compatibility may stand in a core package -- a planted class must, to be
      * judged by the rule it bites -- but it reaches no class or member of the core's main code (the core's jars and its
      * edge's) that is not public: none package-private, none private, and none protected from outside a subclass. Four
-     * tests did until this slice (the edge's EngineTable.DOOR, EngineParams.template, PureV1Routes.asLegendEngine and
-     * UpstreamTies.rule; exec's PlanRunner.executionsBound), each moved to a public entry or into the core's own tests.
+     * tests did until this slice (the edge's EngineTable.DOOR, a plan template's maker -- deleted 2026-12-04 with the
+     * plan text for tests --, PureV1Routes.asLegendEngine and UpstreamTies.rule; exec's PlanRunner.executionsBound),
+     * each moved to a public entry or into the core's own tests.
      * What a bytecode read cannot see, and this does not claim: a compile-time constant (javac inlines it) and
      * reflection. Their tests reading the core's own test helpers (the guards' twins, the shared fixtures) are test code
      * sharing test code, outside this rule.
@@ -105,12 +106,14 @@ class SystemArchitectureTest {
                 + " or move the check into the core's own tests");
     }
 
-    /** The rule bites: the planted class reaching {@code EngineParams.template} (package-private) is named. */
+    /** The rule bites: the planted class reaching {@code PureMessages.noRowIdentifiers} (package-private) is named
+     *  (2026-12-04, build 3 of the one-edition program: the planted member moved off the deleted plan-template class,
+     *  the user's ruling "Okay we can delete the second PlanGen"; the rule is unchanged). */
     @Test
     void theOuterTestsLockBites() {
         org.junit.jupiter.api.Assertions.assertEquals(java.util.List.of("com.legend.edge.PlantedCoreInternalsReach ->"
-                + " the member com.legend.edge.EngineParams.template(java.lang.String,"
-                + " com.legend.sql.SqlExpr$PlanParam$ValueType, boolean)"), outerReaches(true));
+                + " the member com.legend.edge.PureMessages.noRowIdentifiers("
+                + "com.legend.testdatagen.TestDataPlanner$NoRowIdentifiers)"), outerReaches(true));
     }
 
     /** The other modules' test trees, whose classes the rule above reads from {@code :outer_test_jars}. */
@@ -302,101 +305,22 @@ class SystemArchitectureTest {
             // under the database judge, deleted with its appeal path -- A4 of the compatibility program, stage A
             // ratified by the user 2026-11-19; moved down by the user's ruling of 2026-11-19 ~20:45 ("Approved to move
             // guards down"))
-            "testplan.EngineTextPlanning#appeal(com.legend.testplan.BodyDriver$ExecEnv, "
-                    + "java.util.function.IntFunction)",
-            "com.legend.compat.SqlTextVerdicts",
-            // 11 forwarders gone with train 16 b836ff636f (2026-11-18, re-measured by the GUARD stream): F's J40 census
-            // (e92c465d: SqlTextInputs to the edge, boundContext to edge.RuntimeContexts -- boundContext, sqlTextInputs,
-            // query, mapping, dialect, runtime) and E-Java's J40 (185d54a494: the referee's ReplayGates computed by the
-            // edge -- replayFacts, noReplayGates, extentSubset, ordered, sortKeys)
-            "testplan.EngineTextPlanning#appealOn(com.legend.testplan.BodyDriver$ExecEnv)",
-            "com.legend.compat.SqlTextVerdicts",
+            // THE ONE-SEAM PROGRAM'S BUILD 1 (2026-12-04): the old SQL-text arm deleted, its door's reads of the test
+            // planner are the facade's four left -- a paged chain's population and the referee's enumerations (the
+            // door, compat.SqlTextAtTheDoor, which recognises the assert), a date-time's spelling in a zone (the door's
+            // shapes, compat.SqlTextVerdicts). 30 rows deleted with the arm (appeal, appealOn, both asks, bare,
+            // calleeFqn, check, collector, ctx, env, evalSide, frame, hook, judgment, letPrefix, marking, planned,
+            // plannedSide, restoreMarking, shapeOf, side, specs, splice, tableReplace, target, values, withCollector,
+            // withFrame, withOwnLets, withTableReplace); two callers moved from SqlTextVerdicts to the door (a move); a
+            // shrink.
             // the replay referee's database (2026-11-30, step 9's S7: database.Databases.REPLAY_REFEREE until then, a
             // product constant outside the planners; the test runner's since, where the referee's copy of a seed is made):
-            // the SQL-text arm reads it to name the database its ledger is spelt in -- a NEW reach of the harness's edge
-            // class into the test planner (it read the core's database.Databases before), through a constant the test
-            // planner owns (the audit of 2026-11-30's nit c)
-            "testplan.RefereeCopy#DATABASE", "com.legend.compat.SqlTextVerdicts",
-            "testplan.EngineTextPlanning#ask(com.legend.compiler.spec.typed.TypedSpec, boolean, boolean, "
-                    + "com.legend.testplan.AssertVerdicts$SpliceHook)",
-            "com.legend.compat.SqlTextVerdicts",
-            "testplan.EngineTextPlanning#ask(com.legend.compiler.spec.typed.TypedSpec, boolean, boolean, "
-                    + "com.legend.testplan.AssertVerdicts$SpliceHook, com.legend.testplan.BodyDriver$ExecEnv)",
-            "com.legend.compat.SqlTextVerdicts",
-            "testplan.EngineTextPlanning#bare(com.legend.testplan.TextAsk)",
-            "com.legend.compat.EdgeEngineTestText com.legend.compat.SqlTextVerdicts",
-            "testplan.EngineTextPlanning#calleeFqn(com.legend.compiler.spec.typed.TypedSpec)",
-            "com.legend.compat.EdgeEngineTestText com.legend.compat.SqlTextVerdicts",
-            "testplan.EngineTextPlanning#check(java.util.List, com.legend.testexecutionplan.HostJudgment)",
-            "com.legend.compat.SqlTextVerdicts",
-            "testplan.EngineTextPlanning#collector(com.legend.testplan.BodyDriver$ExecEnv)",
-            "com.legend.compat.SqlTextVerdicts",
-            "testplan.EngineTextPlanning#ctx(com.legend.testplan.BodyDriver$ExecEnv)",
-            "com.legend.compat.SqlTextVerdicts",
-            "testplan.EngineTextPlanning#enumsOf(com.legend.compiler.element.ModelContext, java.lang.String, "
-                    + "java.lang.String, com.legend.testexecutionplan.SideShape)",
-            "com.legend.compat.SqlTextVerdicts",
-            "testplan.EngineTextPlanning#env(com.legend.testplan.TextAsk)", "com.legend.compat.SqlTextVerdicts",
-            "testplan.EngineTextPlanning#evalSide(com.legend.compiler.spec.typed.TypedSpec, java.util.List, "
-                    + "com.legend.compiler.spec.SpecCompiler, com.legend.testplan.BodyDriver$ExecEnv, boolean, "
-                    + "boolean, com.legend.testplan.AssertVerdicts$SpliceHook)",
-            "com.legend.compat.SqlTextVerdicts",
-            "testplan.EngineTextPlanning#frame(com.legend.testplan.BodyDriver$ExecEnv)",
-            "com.legend.compat.SqlTextVerdicts",
-            "testplan.EngineTextPlanning#hook(com.legend.testplan.TextAsk)", "com.legend.compat.SqlTextVerdicts",
-            "testplan.EngineTextPlanning#inZone(java.lang.String, java.lang.String)", "com.legend.compat.SqlTextVerdicts",
-            "testplan.EngineTextPlanning#isoTimestamp(com.legend.values.PureDateLiteral)",
-            "com.legend.compat.SqlTextVerdicts",
-            // the appeal asked of the style, never the judging rules (E-Java's c732a61c4, train 18, 2026-11-18: the
-            // orchestrator's ruling -- EngineTextPlanning#judgingRules replaced by the facade's style forwarder, its one
-            // edge caller SqlTextVerdicts.appeals; the rules deleted whole, 070c4ea3e)
-            "testplan.EngineTextPlanning#style(com.legend.testplan.BodyDriver$ExecEnv)",
-            "com.legend.compat.SqlTextVerdicts",
-            "testplan.EngineTextPlanning#judgment(com.legend.testplan.HostSides$Check)",
-            "com.legend.compat.EdgeEngineTestText",
-            "testplan.EngineTextPlanning#letPrefix(com.legend.testplan.TextAsk)",
-            "com.legend.compat.EdgeEngineTestText com.legend.compat.SqlTextVerdicts",
-            "testplan.EngineTextPlanning#marking(com.legend.testplan.BodyDriver$ExecEnv, java.lang.String, "
-                    + "boolean)",
-            "com.legend.compat.SqlTextVerdicts",
-            // (EngineTextPlanning#notAConstantError: deleted 2026-11-18 by E-Java's train-17 item 5, 645c3e4464 -- the
-            // refusal of a text side that is no constant is the edge collector's, compat.NotAConstant)
-            "testplan.EngineTextPlanning#planned(com.legend.testplan.HostSides$Check)",
-            "com.legend.compat.SqlTextVerdicts",
-            "testplan.EngineTextPlanning#plannedSide(com.legend.compiler.spec.typed.TypedSpec, java.util.List, "
-                    + "com.legend.compiler.spec.SpecCompiler, com.legend.testplan.BodyDriver$ExecEnv, boolean, "
-                    + "boolean, com.legend.testplan.AssertVerdicts$SpliceHook)",
-            "com.legend.compat.SqlTextVerdicts",
-            "testplan.EngineTextPlanning#restoreMarking(com.legend.testplan.BodyDriver$ExecEnv, java.lang.String)",
-            "com.legend.compat.SqlTextVerdicts",
-            "testplan.EngineTextPlanning#shapeOf(com.legend.testplan.JudgePlans$PlannedSide, "
-                    + "com.legend.database.PlanStyle)",
-            "com.legend.compat.SqlTextVerdicts",
-            "testplan.EngineTextPlanning#side(com.legend.testplan.JudgePlans$PlannedSide)",
-            "com.legend.compat.SqlTextVerdicts",
-            "testplan.EngineTextPlanning#specs(com.legend.testplan.TextAsk)",
-            "com.legend.compat.EdgeEngineTestText com.legend.compat.SqlTextVerdicts",
-            "testplan.EngineTextPlanning#splice(com.legend.testplan.AssertVerdicts$SpliceHook, "
-                    + "com.legend.compiler.spec.typed.TypedSpec, java.util.Set)",
-            "com.legend.compat.SqlTextVerdicts",
-            "testplan.EngineTextPlanning#tableReplace(com.legend.testplan.BodyDriver$ExecEnv)",
-            "com.legend.compat.SqlTextVerdicts",
-            "testplan.EngineTextPlanning#target(com.legend.testplan.BodyDriver$ExecEnv)",
-            "com.legend.compat.SqlTextVerdicts",
-            "testplan.EngineTextPlanning#unpagedRead(com.legend.compiler.spec.typed.TypedSpec)",
-            "com.legend.compat.SqlTextVerdicts",
-            "testplan.EngineTextPlanning#values(com.legend.testplan.JudgePlans$PlannedSide)",
-            "com.legend.compat.SqlTextVerdicts",
-            "testplan.EngineTextPlanning#withCollector(com.legend.testplan.BodyDriver$ExecEnv, "
-                    + "com.legend.testplan.TextCollector)",
-            "com.legend.compat.SqlTextVerdicts",
-            "testplan.EngineTextPlanning#withFrame(com.legend.testplan.BodyDriver$ExecEnv, "
-                    + "com.legend.compiler.spec.typed.ExecutionContext)",
-            "com.legend.compat.SqlTextVerdicts",
-            "testplan.EngineTextPlanning#withOwnLets(com.legend.testplan.BodyDriver$ExecEnv)",
-            "com.legend.compat.SqlTextVerdicts",
-            "testplan.EngineTextPlanning#withTableReplace(com.legend.testplan.BodyDriver$ExecEnv, java.util.Map)",
-            "com.legend.compat.SqlTextVerdicts",
+            // the door reads it to name the database its ledger is spelt in (the old arm's SqlTextVerdicts until build 1,
+            // 2026-12-04: a move)
+            "testplan.RefereeCopy#DATABASE", "com.legend.compat.SqlTextAtTheDoor",
+            // (EngineTextPlanning's four reads -- enumsOf, inZone, isoTimestamp, unpagedRead: gone 2026-12-04, the one-seam
+            // program's build 1 and its audit (fix 3), the facade deleted and its reads moved to compatibility (inZone to
+            // the harness's referee, which shifts a seed's date-time into the connection's zone); a shrink)
             // (census J29's legend-pure words of the database judge's failures, the edge's UpstreamVerdictWords, and the
             // product parts it read -- VerdictSql#represented, gone at item 3's S0, and VerdictSql#quoted: gone from this
             // census 2026-11-21, item 3's S3, a shrink, with UpstreamVerdictWords)
@@ -425,10 +349,31 @@ class SystemArchitectureTest {
             "testplan.PlanningOptions#withJudgeMode(com.legend.testplan.PlanningOptions$JudgeMode)",
             "com.legend.testdoor.ExecuteOptions",
             "testplan.PlanningOptions#withOptions(java.util.Set)", "com.legend.testdoor.ExecuteOptions",
+            // (the harness's SQL-text arm in the options, PlanningOptions#withSqlTextArm from ExecuteOptions -- L8,
+            // 2026-12-02, census C09: deleted with the arm, the one-seam program's build 1, 2026-12-04; a shrink)
+            // the harness's plan texts in the options (the one-edition program's L7, 2026-12-03, census C07a and C07b: the
+            // door definition installs them through ExecuteOptions#withUpstreamPlans; a facet of the door's style until
+            // then)
+            "testplan.PlanningOptions#withUpstreamPlans(com.legend.testplan.UpstreamPlans)",
+            "com.legend.testdoor.ExecuteOptions",
+            // the product's plan text and SQL-text arm, which a door's parts name (the one-seam audit, 2026-12-03, the user's "we can do A": the product's own object where an absent hook was checked at each reader -- INTERIM under the one-seam goal (AGENTS.md): still a hook, its call sites counted by OneSeamLedgerTest and to collapse to one)
+            "testplan.NoUpstreamPlans#NONE", "com.legend.compat.HarnessDoor",
+            // (testplan.NoEngineTestText#NONE from HarnessDoor and Harness: deleted with the arm, the one-seam program's
+            // build 1, 2026-12-04; a shrink)
+            // the judges a door allows in the options (L8, 2026-12-02, census C26's link "onto the setting's judges"; the
+            // independent audit's finding 1): set by the doors through ExecuteOptions#withJudges
+            "testplan.PlanningOptions#withJudges(java.util.Set)", "com.legend.testdoor.ExecuteOptions",
             // the options over the preloaded catalog (2026-12-01, the corpus's preload): the switch, and its reader
             "testplan.PlanningOptions#withCatalogPreloaded()", "com.legend.testdoor.ExecuteOptions",
             "testplan.PlanningOptions#catalogPreloaded()", "com.legend.testdoor.ExecuteOptions",
-            "testplan.PlanningOptions$JudgeMode#HOST", "com.legend.testdoor.ExecuteOptions",
+            // the doors' definition (the one-edition program's L8, 2026-12-02): a door's judges are its parts -- the
+            // host's at a compatibility door, any at lite's own, BOTH its default there -- read where the doors are
+            // defined once, compat.HarnessDoor (until then by PCT's and the corpus's tests, outside these jars)
+            // + a legend-engine project's own tests' door, which allows the host's judge alone (L8, the audit's finding 1)
+            "testplan.PlanningOptions$JudgeMode#HOST",
+            "com.legend.testdoor.ExecuteOptions com.legend.compat.HarnessDoor com.legend.compat.EngineProjectAudience",
+            "testplan.PlanningOptions$JudgeMode#BOTH", "com.legend.compat.HarnessDoor",
+            "testplan.PlanningOptions$JudgeMode#valueOf(java.lang.String)", "com.legend.compat.HarnessDoor",
             // the core's caller (com.legend.Compiler) is the core's row
             "lowering.PlatformRegistrations#current()", "com.legend.probe.Shadow");
 
@@ -669,7 +614,8 @@ class SystemArchitectureTest {
     /**
      * <strong>LEGEND-ENGINE'S DOOR TYPES A QUERY THROUGH ITS SETTING (2026-11-26, the audit of the edition program's
      * steps 4 and 5).</strong> A query typed by {@code Compiler.query} alone is typed under lite's comparison setting,
-     * the default; a compatibility door hands its own ({@code TypedQuery.comparing}) before anything reads the query's
+     * the default; a compatibility door hands its own (since the one-edition program's E-2, 2026-12-01, its edition,
+     * {@code TypedQuery.inEdition}) before anything reads the query's
      * body or a body it reaches. That was a thing each route had to remember, and two did not: the test-data routes
      * typed their query for the door's raw-SQL check, which types the bodies the query reaches, so once lite read
      * bodies (step 4) they refused a legend-engine model whose function compares across types. Now the door has one
@@ -851,39 +797,47 @@ class SystemArchitectureTest {
      *       OPEN since part B's B8a (2026-11-30, when legend-engine's result JSON moved to the edge's Java), but three
      *       presentations in SQL are open inside classes named with another kind, found by A10's door-versus-product
      *       comparison (BURNDOWN's A10, findings 2, 5 and 8), each moved by round 2's R1: a graph fetch's one root
-     *       written as a JSON object (legend-engine's serializer's layout; {@code EdgeLoweringForms}, MEANING), a
+     *       written as a JSON object (legend-engine's serializer's layout; {@code EdgeLoweringForms}, MEANING, until
+     *       2026-12-03: census C12c, printed by legend-engine's door in Java since), a
      *       graph fetch key's date-time in legend-engine's spelling (the style's graph keys), and legend-pure's
-     *       date-time text folded into a SQL literal ({@code EdgeDateTimeTexts}, CONSTANT).</li>
+     *       date-time text folded into a SQL literal ({@code EdgeDateTimeTexts}, CONSTANT, until 2026-12-03: census
+     *       C11, a constant of the function legend-pure's and legend-engine's editions write since,
+     *       {@code dateTimeTextAsPure}).</li>
      * </ul>
      * What it holds: a direct dependency of the compiled class on the SQL tree or a dialect. What it does not: that a
      * named class writes only what its kind allows -- that is the reviewer's, and the drift alarm is the register.
      */
     static final java.util.Map<String, String> EDGE_SQL = java.util.Map.ofEntries(
             java.util.Map.entry("com.legend.edge.EnginePlans", "PLAN TEXT"),
-            java.util.Map.entry("com.legend.edge.PlanText", "PLAN TEXT"),
-            java.util.Map.entry("com.legend.edge.PlanEnvelope", "PLAN TEXT"),
-            java.util.Map.entry("com.legend.edge.PlanVariables", "PLAN TEXT"),
-            java.util.Map.entry("com.legend.edge.PlanEnumForm", "PLAN TEXT"),
-            java.util.Map.entry("com.legend.edge.EngineParams", "PLAN TEXT"),
-            java.util.Map.entry("com.legend.edge.EngineAllocations", "PLAN TEXT"),
-            java.util.Map.entry("com.legend.edge.EngineWhereZones", "PLAN TEXT"),
-            java.util.Map.entry("com.legend.edge.InProtocol", "PLAN TEXT"),
+            // (com.legend.edge.PlanText, PlanEnvelope, PlanVariables, PlanEnumForm, EngineParams, EngineAllocations,
+            // InProtocol and TestDataPlanText, PLAN TEXT, and TestDataFetches, TEST DATA: deleted 2026-12-04, the
+            // one-edition program's build 3, the user's "Okay we can delete the second PlanGen": legend-engine's plan
+            // and SQL texts are no longer written for tests, every door refuses them by name (S427); EnginePlans keeps
+            // the DDL step, its DDL text and the seed SQL; a down move)
+            // (com.legend.edge.EngineWhereZones: deleted 2026-12-02, the one-edition program's L2, census C12e/C12f: every door writes the EXISTS as lowered and appends its conjuncts (S367 amended by the user's word); a down move)
             java.util.Map.entry("com.legend.edge.EngineSeedText", "PLAN TEXT"),
-            java.util.Map.entry("com.legend.edge.TestDataPlanText", "PLAN TEXT"),
-            java.util.Map.entry("com.legend.edge.EdgeLoweringForms", "MEANING"),
-            java.util.Map.entry("com.legend.edge.EdgePureOnlyTexts", "FORMAT THE FUNCTION DEFINES"),
-            java.util.Map.entry("com.legend.edge.PureListTexts", "FORMAT THE FUNCTION DEFINES"),
-            java.util.Map.entry("com.legend.edge.EdgeDateTimeTexts", "CONSTANT"),
+            // (com.legend.edge.EdgeLoweringForms: deleted 2026-12-03, the one-edition program's L7, census C12c and C12d (the
+            // user's "One object - okay", "Connection - okay"): one object is printed bare by legend-engine's door in Java,
+            // and an object reference's connection is the door's connection data, PlanStyle#objectReferenceConnection; a
+            // down move)
+            // (com.legend.edge.EdgePureOnlyTexts: deleted 2026-12-02, the one-edition program's L4, census C08 --
+            // legend-pure's texts a function defines are the core's lowering.PureTexts, reached in legend-pure's and
+            // legend-engine's editions, refused by name in lite's at the type-checker; a down move)
+            // (com.legend.edge.PureListTexts, FORMAT THE FUNCTION DEFINES, and com.legend.edge.EdgeDateTimeTexts,
+            // CONSTANT: deleted 2026-12-03, the one-edition program's L7, census C10 and C11 (the user's "Okay let's do
+            // it"): a list's text is Pure's [a, b] in every edition, the lowering's own, and a written DateTime's
+            // legend-pure's text a function its edition and legend-engine's write, dateTimeTextAsPure; a down move)
             java.util.Map.entry("com.legend.edge.PureText", "DIALECT"),
             // the tests' render target, the edge's dialects with the corpus's two hooks (the edition program's step 9,
             // slice 2, 2026-11-26; named here when slice 2 was re-based onto this rule, step 9 of 2026-11-30)
             java.util.Map.entry("com.legend.compat.HarnessText", "DIALECT"),
-            // the closed list of what a style answers: it names a dialect's settings form among the kinds and writes no
-            // SQL (step 9's S3, 2026-11-30: moved here from testplan, where this rule did not read it)
-            java.util.Map.entry("com.legend.edge.PlanStyleFacets", "FACET LIST: a kind named, no SQL written"),
-            java.util.Map.entry("com.legend.edge.EngineDatabaseSettings", "SETTINGS"),
+            // (com.legend.edge.PlanStyleFacets, the closed list of what a style answers: it named a dialect's settings
+            // form among the kinds; it names none since the one-edition proof's P8, 2026-12-02 -- the settings are the
+            // door's connection data -- and no longer reaches the SQL layer; a shrink)
+            // (com.legend.edge.EngineDatabaseSettings, SETTINGS: deleted 2026-12-03, the one-edition program's L6, census
+            // C03 -- legend-engine's H2 settings are a list in PureText, its DIALECT, the data its door's H2 is made with;
+            // a down move)
             java.util.Map.entry("com.legend.edge.TestDataRoutes", "TEST DATA"),
-            java.util.Map.entry("com.legend.edge.TestDataFetches", "TEST DATA"),
             java.util.Map.entry("com.legend.edge.PureV1Routes", "ROUTE"));
             // (com.legend.compat.StableScanOrder, "ORDER": 2026-11-30, step 8's part B's B9, carried by step 9, the scan-order imitation deleted)
             // (com.legend.edge.EngineResultEnvelopes, the one OPEN entry -- legend-engine's result serializer composed by
@@ -891,6 +845,35 @@ class SystemArchitectureTest {
             // helper reach first in B": the JSON is printed in Java at the edge from the query's typed rows and walked
             // there by a closed list of steps, edge.JsonWalk; a shrink; carried here by the merge of step 9 into part B,
             // 2026-12-01)
+
+    /** A DOOR'S PARTS IN A RUN'S OPTIONS ARE INSTALLED BY THE DOORS ALONE (the one-edition program's L8, 2026-12-02; the
+     *  independent audit's findings 1 and 2): the judges a door allows (C26: rule 4, the host judge
+     *  compatibility's only judge), and the harness's plan texts (census C07a and C07b, 2026-12-03: where they are
+     *  installed, legend-engine's plan-text functions are answered, after inlining). (The SQL-text arm, census C09, a
+     *  third until the one-seam program's build 1, 2026-12-04: gone with the arm.) In main code each is set by the
+     *  doors' one definition (compat.HarnessDoor) and, for the judges and the plan texts, by a legend-engine project's
+     *  own tests' door (compat.EngineProjectAudience); test code that plans a
+     *  harness's bodies with options of its own takes them from the door (HarnessDoor.dressed). */
+    @Test
+    void aDoorsPartsAreInstalledByTheDoorsAlone() {
+        java.util.Map<String, java.util.Set<String>> callers = new java.util.TreeMap<>();
+        for (com.tngtech.archunit.core.domain.JavaClass c : CORE_AND_EDGE_CLASSES) {
+            for (com.tngtech.archunit.core.domain.JavaMethodCall call : c.getMethodCallsFromSelf()) {
+                if (call.getTargetOwner().getName().equals("com.legend.testdoor.ExecuteOptions")
+                        && (call.getName().equals("withJudges") || call.getName().equals("withUpstreamPlans"))) {
+                    callers.computeIfAbsent(call.getName(), k -> new java.util.TreeSet<>()).add(topLevel(c));
+                }
+            }
+        }
+        // (withSqlTextArm from HarnessDoor: deleted with the SQL-text arm, the one-seam program's build 1, 2026-12-04; a
+        // shrink)
+        org.junit.jupiter.api.Assertions.assertEquals(java.util.Map.of(
+                "withJudges", java.util.Set.of("com.legend.compat.EngineProjectAudience", "com.legend.compat.HarnessDoor"),
+                // the harness's plan texts (census C07a and C07b, 2026-12-03): admitted where a harness's door installs them
+                "withUpstreamPlans", java.util.Set.of("com.legend.compat.EngineProjectAudience",
+                        "com.legend.compat.HarnessDoor")),
+                callers, "a door's parts in a run's options set outside the doors");
+    }
 
     @Test
     void theEdgesSqlWritersAreEachNamedWithTheirKind() {
@@ -941,8 +924,9 @@ class SystemArchitectureTest {
     /** THE EDGE'S DIALECTS OVERRIDE ONLY WHAT IS NAMED HERE, both ways (the top-down audit of step 8's part A,
      *  2026-11-30, finding 3: {@link #noEdgeClassRewritesTheProductsSql} forbids a rewrite pass, but an edge dialect
      *  overriding a render arm -- a Float's text, a cast -- would write presentation SQL with nothing red). Each of
-     *  PureText's dialects subclasses the product's dialect for its database; what it declares is SQLite's refusal of
-     *  Decimal arithmetic, and the tests' harness's (HarnessText's: the edition program's step 9, slice 2, 2026-11-26,
+     *  PureText's dialects subclasses the product's dialect for its database (none is left since the one-edition
+     *  program's L4, 2026-12-02: SQLite's, which declared its Decimal arithmetic as REAL, the last); what one declares
+     *  is the tests' harness's (HarnessText's: the edition program's step 9, slice 2, 2026-11-26,
      *  moved them from PureText's; re-pointed here when slice 2 was re-based onto this rule, 2026-11-30) the raw
      *  statement's spelling (DuckDB, Postgres), and nothing else (DuckDB's {@code scanOrderPasses}, legend-engine's
      *  H2 scan order on the corpus lanes: 2026-11-30, part B's B9 (the user: "okay lets fail that test - seems like a
@@ -953,8 +937,9 @@ class SystemArchitectureTest {
             // step 9's S11, 2026-11-30 (the edge's package until then; a rename of the two rows)
             // (scanOrderPasses: 2026-11-30, step 8's part B's B9, carried by step 9, the scan-order imitation deleted, the hook with it)
             "com.legend.compat.HarnessText$DuckDb", java.util.Set.of("raw"),
-            "com.legend.compat.HarnessText$Postgres", java.util.Set.of("raw"),
-            "com.legend.edge.PureText$SQLite", java.util.Set.of("refusesDecimalArithmetic"));
+            "com.legend.compat.HarnessText$Postgres", java.util.Set.of("raw"));
+    // (com.legend.edge.PureText$SQLite's refusesDecimalArithmetic, the edge's Decimal arithmetic as REAL on SQLite:
+    // deleted 2026-12-02, the one-edition program's L4, census C02, defect F05; a shrink)
 
     @Test
     void theEdgesDialectsOverrideOnlyTheirNamedMethods() {
@@ -998,18 +983,20 @@ class SystemArchitectureTest {
      * called on a {@code Number} or an {@code Object} (as {@code EqualToJson.decimal}'s {@code n.toString()}),
      * {@code String.format}, {@code Formatter} and {@code DecimalFormat}, {@code Year} and {@code YearMonth}, and a
      * printer that spells a value by hand (digit by digit); and the product's own spellings, which are the database's
-     * or the result writers' (the text rule, item 2), outside the edge. Two named entries are no format's printer:
-     * {@code EngineAllocations} and {@code UpstreamTestBodies} re-spell a WRITTEN literal.
+     * or the result writers' (the text rule, item 2), outside the edge. One named entry is no format's printer:
+     * {@code UpstreamTestBodies} re-spells a WRITTEN literal (the plan's allocation writer, the other until
+     * 2026-12-04, was deleted by the one-edition program's build 3).
      */
     private static final java.util.Map<String, String> EDGE_VALUE_SPELLERS = java.util.Map.ofEntries(
             java.util.Map.entry("com.legend.edge.PureValueText",
                     "legend-pure's text of a value: a Float's digits, a Decimal's, a date-time's (the print rule)"),
             java.util.Map.entry("com.legend.edge.Presenter",
                     "legend-engine's JSON of a cell: pure/v1's answer and the walk's one cell writer"),
-            // two classes that spell a WRITTEN literal, never a value the database computed (measured 2026-11-30):
-            java.util.Map.entry("com.legend.edge.EngineAllocations",
-                    "PLAN TEXT: a let's written literal as legend-engine's printed plan allocates it, never run"),
-            // (com.legend.compat since step 9's S5, 2026-11-30: the test harness's)
+            // a class that spells a WRITTEN literal, never a value the database computed (measured 2026-11-30;
+            // com.legend.edge.EngineAllocations, "PLAN TEXT: a let's written literal as legend-engine's printed plan
+            // allocates it", the second until 2026-12-04: deleted by the one-edition program's build 3, the user's
+            // "Okay we can delete the second PlanGen"; a down move). (com.legend.compat since step 9's S5,
+            // 2026-11-30: the test harness's)
             java.util.Map.entry("com.legend.compat.UpstreamTestBodies",
                     "a golden's written cells re-spelled as written into a table literal (asRows, register S131)"));
 
@@ -1096,9 +1083,9 @@ class SystemArchitectureTest {
         noClasses()
             // compatibility's package as the edge's (step 9's S11, 2026-11-30: the edge's package until then; a rename)
             .that().resideInAnyPackage("com.legend.edge", "com.legend.compat")
-            .and().haveNameNotMatching(
-                    // (compat.StableScanOrder: deleted 2026-11-30, step 8's part B's B9, carried by step 9)
-                    "com\\.legend\\.edge\\.(InProtocol|PlanVariables)(\\$.*)?")
+            // (no class exempt: compat.StableScanOrder deleted 2026-11-30, step 8's part B's B9, carried by step 9;
+            // edge.InProtocol and edge.PlanVariables, the plan text's in-list and variable rewriters, deleted
+            // 2026-12-04, the one-edition program's build 3, "Okay we can delete the second PlanGen"; the rule tightens)
             .should().beAssignableTo(com.legend.sql.SqlRewriter.class)
             .as("no class of the edge rewrites the product's SQL after it is lowered (part A of step 8, 2026-11-30)")
             .check(CORE_AND_EDGE_CLASSES);
@@ -1113,8 +1100,8 @@ class SystemArchitectureTest {
      * .UpstreamPrints}), the record it leaves is data ({@code compat.PrintedSides.Print}), and the printers write text from
      * typed rows they are handed ({@code edge.PureRelationText}, {@code PureValueText}, the tail {@code PrintTail}).
      * So none of those classes may depend on anything that plans, lowers, runs or opens a session, nor on a door of
-     * the product; and of {@code com.legend.TypedQuery}, which also plans, the door calls only the three methods that
-     * read and rebuild a body.
+     * the product; and of {@code com.legend.TypedQuery}, which also plans, the door calls only the four methods that
+     * read and rebuild a body (the fourth, the model it was typed against, since C15, 2026-12-03).
      *
      * <p>What it holds: a direct dependency of the compiled classes. A helper class of the edge that planned for
      * them would be a new class, the reviewer's to see; that a marked body sends no more statements than the body as
@@ -1122,7 +1109,9 @@ class SystemArchitectureTest {
      */
     @Test
     void thePrintDoorPlansAndRunsNothing() {
-        java.util.Set<String> reads = java.util.Set.of("body", "specs", "withBody");
+        // + context (2026-12-03, census C15 of the one-edition program): the model the body was typed against, read
+        // where a routed query is printed (which set of an aggregation-aware mapping is its main one) -- a read
+        java.util.Set<String> reads = java.util.Set.of("body", "specs", "withBody", "context");
         noClasses()
             // UpstreamPrints and PrintedSides in compatibility's package (step 9's S11, 2026-11-30; a rename)
             .that().haveNameMatching("com\\.legend\\.(edge|compat)\\.(UpstreamPrints|PrintedSides|PrintTail|PureRelationText"
@@ -1891,8 +1880,8 @@ class SystemArchitectureTest {
      * EXEC MAKES NO VALUE OF ITS OWN (the user's ruling of 2026-11-12, "Do the exec id as part of C"; earlier, no
      * caller-supplied ids): an execution's id is minted by the DOOR that starts the run ({@code Execution}'s methods,
      * the server's routes through them, {@code TestExecution}'s), one per plan run, and passed into exec explicitly
-     * ({@code PlanRunner.stream}, {@code ProgramRunner.run}), which binds it ({@code Sql.stamp}) and names it to the
-     * listener ({@code ResultSink.execution}). No class of exec or of base (the run's scope, {@code RunScope}, which
+     * ({@code PlanRunner.stream}, {@code ProgramRunner.run}), which binds it ({@code Sql.stamp}); the answer's writer
+     * is told it as a fact of the answer ({@code result.Answer}, census C35, 2026-12-03). No class of exec or of base (the run's scope, {@code RunScope}, which
      * minted it until then) calls {@code UUID.randomUUID} or {@code Math.random}, or reaches a {@code Random}
      * ({@code SecureRandom}, {@code ThreadLocalRandom}). {@link #theNoValueRuleBitesAPlantedRandomUuid} shows it bites.
      */
@@ -1935,6 +1924,35 @@ class SystemArchitectureTest {
                 "the server's two host doors, one mint each");
     }
 
+    /**
+     * A TEST BODY'S ANSWER IS WRITTEN IN LITE'S FORMATS (the one-edition program's L7, census C35, 2026-12-03):
+     * legend-engine's answer ({@code edge.EngineAnswers}) needs a product plan's statement and columns, so no class of
+     * the test runner or of compatibility makes one, and no test body's run is handed one. Until then the test run
+     * asked its receiver ({@code ResultSink#needsAPlan}) and refused it before anything ran (the follow-up audit,
+     * 2026-11-09); the question and the refusal are deleted, the rule holds the property instead. A call and a method
+     * reference alike; {@link #theEngineAnswerRuleBitesAPlantedMaker} shows it bites. Its limit (the L4-L7 audit's N2,
+     * 2026-12-03; guards catch drift, not adversaries): it reads direct dependencies, so a receiver reached through a
+     * caller's runner (the pure/v1 route's) is not seen; such a receiver still refuses an answer no plan states, at its
+     * first column ({@code EngineAnswers.Planned}), after the body's writes.
+     */
+    @Test
+    void noTestBodyRunMakesLegendEnginesAnswer() {
+        NO_TEST_BODY_RUN_MAKES_LEGEND_ENGINES_ANSWER.check(CORE_PROD_CLASSES);
+    }
+
+    /** The rule of {@link #noTestBodyRunMakesLegendEnginesAnswer}. */
+    static final com.tngtech.archunit.lang.ArchRule NO_TEST_BODY_RUN_MAKES_LEGEND_ENGINES_ANSWER = noClasses()
+            .that().resideInAnyPackage("com.legend.test..", "com.legend.testplan..", "com.legend.testexecutionplan..",
+                    "com.legend.testexec..", "com.legend.testdoor..", "com.legend.probe..", "com.legend.compat..")
+            .should().dependOnClassesThat().haveFullyQualifiedName("com.legend.edge.EngineAnswers");
+
+    /** {@link #noTestBodyRunMakesLegendEnginesAnswer} fails on a class of the test run's package that makes
+     *  legend-engine's answer ({@code testexec.PlantedEngineAnswer}, a test class planted for this alone). */
+    @Test
+    void theEngineAnswerRuleBitesAPlantedMaker() {
+        bites(NO_TEST_BODY_RUN_MAKES_LEGEND_ENGINES_ANSWER, com.legend.testexec.PlantedEngineAnswer.class);
+    }
+
     /** {@link #onlyThePlansReadersMintPlannedSql} fails on a class of exec's package that mints a PlannedSql, by a call
      *  and by a method reference ({@code exec.PlantedPlanText}, a test class planted for this alone; the C final
      *  audit's J2, 2026-11-12: until then the rule had no planted violator). */
@@ -1944,49 +1962,13 @@ class SystemArchitectureTest {
         bites(ONLY_THE_PLANS_READERS_MINT, com.legend.exec.PlantedPlanText.MintsByReference.class);
     }
 
-    /**
-     * AN EDITION'S TABLE ALONE NAMES A RULE (the edition program's step 5, 2026-11-26). A door's table maps a call to
-     * another rule of the product's ({@code lowering.NamedRule}); the lowering writes the rule the table names
-     * ({@code Scalars.lower}, which is handed the name and passes it on) and chooses none itself. So in the product a
-     * {@code NamedRule} constant is named by {@code lowering.NamedRules} alone, the switch that holds each rule; every
-     * other namer is a door's table, at the edge. A product class that named one would be the product taking an
-     * audience's meaning by itself. In the place of spec's two claim pins (ClaimRegistryTest, "substringAsGiven's one
-     * product claimer is Scalars", the user's ruling of 2026-11-19 ~21:10, and its sibling's): they pinned the same
-     * fact while the two rules were natives of the language. Read over core, the hosts' doors and the edge, the edge's
-     * own classes let through. Named limit: an access is a constant read or a method call; a class literal
-     * ({@code EnumSet.allOf(NamedRule.class)}) is not one, and is not seen (the guards catch drift, not adversaries).
-     */
-    @Test
-    void anEditionsTableAloneNamesARule() {
-        NAMED_RULES_ARE_THE_TABLES.check(coreAndTheHostsDoors());
-    }
+    // (AN EDITION'S TABLE ALONE NAMES A RULE, anEditionsTableAloneNamesARule, since the edition program's step 5,
+    // 2026-11-26: gone 2026-12-02 with its subject, the one-edition program's L4, census C17/C18 -- the doors' tables
+    // and the rules they named, lowering.NamedRule and NamedRules, are deleted; an edition's meaning is a function the
+    // type-checker writes, lowered by its own rule, and EditionReadsLedgerTest counts what is left of the edition)
 
-    /**
-     * THE PLANNER'S READS OF THE DOOR'S EDITION ARE ITS LISTED ONES (the closing batch of the edition program's step 6,
-     * 2026-11-27). The user, that day: "We shouldn't land with the planner knowing editions". The comparison of two
-     * whole sides ({@code planner.RootComparison}) read which number rule the door's table had named, and stood aside
-     * by it; it now reads nothing of the door, and the lowering asks it only for a comparison the door's table named
-     * no rule for. What is left are the reads that were there before step 6, each named here: where a door's code is
-     * stamped as outside any store query ({@code ProductStatements}, {@code BodyPlanner}, {@code FramePlanner}) and
-     * the making of the door's table for the statement's database ({@code PlanEnv}). The user ruled the same day
-     * ("2 okay") that they go at the end of the edition program, when only the typer reads the edition (tenet 6 of
-     * the six). Until then the list may only SHRINK: an entry is added with the user's word alone, dated here.
-     *
-     * <p>Read over core, the hosts' doors and the edge: a question asked of {@code planner.Edition}, or of the
-     * door's table {@code lowering.EditionTable}, from outside the lowering (whose table it is) and the edge (whose
-     * doors make both); and any use at all of the product's own edition and table by name
-     * ({@code planner.LiteEdition}, {@code lowering.LiteEditionTable}: a test of "is this lite's?" is a question
-     * too) outside {@code PlanEnv}, which hands the product's edition out, and the lowering. Named limits (the final
-     * review of the closing batch, S3): an edition passed on unread is no read; a public method of the lowering
-     * that answered a fact of the door's table for the planner would not be seen here (none exists:
-     * {@code Lowerer} has no method returning one); and the planner's other per-door forms, older than the
-     * edition ({@code ActivityTexts}, {@code RoutedQueries}; {@code ExecutedValues} went 2026-11-30, part B's B8b),
-     * are step 10's.
-     */
-    @Test
-    void thePlannersReadsOfTheEditionAreItsListedOnes() {
-        EDITION_READS_ARE_LISTED.check(coreAndTheHostsDoors());
-    }
+    // (thePlannersReadsOfTheEditionAreItsListedOnes, ArchitectureTest.EDITION_READS_ARE_LISTED over the hosts' doors:
+    // deleted build 4 of the one-edition program, 2026-12-04 with its subject, planner.Edition -- ArchitectureTest's note says why)
 
     /**
      * THE AUTHORED DOOR IS REACHED FROM THE BOUNDARY ALONE (the third re-audit's SHOULD-FIX 5, 2026-11-12): a statement
@@ -2078,6 +2060,8 @@ class SystemArchitectureTest {
     static final java.util.Map<String, StaticKind> STATIC_STATE = java.util.Map.ofEntries(
             java.util.Map.entry("com.legend.base.RunScope.DEPTH", StaticKind.RUN_GUARD),
             java.util.Map.entry("com.legend.base.RunScope.PLANNING", StaticKind.RUN_GUARD),
+            // (RunScope.JUDGING: held for its callback guard, RunScope.callingBack, after RunScope.judging went with the
+            // hold, the one-seam program's build 1, 2026-12-04 -- the field stays)
             java.util.Map.entry("com.legend.base.RunScope.JUDGING", StaticKind.RUN_GUARD),
             // 2026-11-12 (C1's second half, the C checkpoint's code audit SHOULD-FIX 4): the running execution's id, set
             // as a run enters and cleared as it closes -- the run scope's own state, beside its depth. Kept the same day
@@ -2128,6 +2112,11 @@ class SystemArchitectureTest {
             java.util.Map.entry("com.legend.testexec.CanonicalDivergence.QUARANTINED_WALL_TESTS",
                     StaticKind.MEASUREMENT),
             java.util.Map.entry("com.legend.probe.Shadow.SEEN", StaticKind.MEASUREMENT),
+            // (com.legend.compat.SqlTextAtTheDoor.UNCLAIMED and .WHY: deleted 2026-12-04 by the one-seam program's build 1
+            // and its second audit -- the door's recognition returns its reason as a value and counts it in the core's
+            // census, diagnostics.Census, family SqlTextAtTheDoor.UNCLAIMED_CENSUS: A MOVE, not a shrink (the build's third
+            // audit, 2026-12-04) -- the two rows' state, a count by reason, lives on in the core census's keyed family;
+            // the net, two static fields of the door's own gone and one family of the census's existing keyed counts used)
             java.util.Map.entry("com.legend.probe.Shadow.TABLES", StaticKind.MEASUREMENT),
             java.util.Map.entry("com.legend.probe.Shadow.ROWS", StaticKind.MEASUREMENT),
             // (com.legend.compat.StableScanOrder.FIRINGS: 2026-11-30, step 8's part B's B9, carried by step 9, with its class; a shrink)
@@ -2411,8 +2400,9 @@ class SystemArchitectureTest {
      *  SHOULD-FIX 3, 2026-11-12). */
     static final java.util.Map<String, String> PLAN_MAKERS_THE_RUN_SIDE_CALLS = java.util.Map.of(
             "com.legend.executionplan.ExecutionPlan#reading",
-            "wraps a node the plan holds -- an appeal's side, read again after the body's run (Appeals.reader) -- as a"
-                    + " plan of its own to stream it: no statement made, the node the plan's");
+            "wraps a node the plan holds -- the test plan's answer, for its shape (TestPlan#answerShape); an appeal's"
+                    + " side read again after the body's run (Appeals.reader) until the one-seam program's build 1,"
+                    + " 2026-12-04 -- as a plan of its own: no statement made, the node the plan's");
 
     /** Whether {@code c} is a class of the run side ({@link #RUN_SIDE}): its statics hand back the nodes they were
      *  handed (a side's statement, a run's plan), never make one. */
@@ -2569,12 +2559,16 @@ class SystemArchitectureTest {
             // (its EngineTextDialect clause went 2026-11-19 with the interface: A2 of the compatibility program, stage
             // A ratified by the user 2026-11-19, CP-4) (a guard moving down only: approved by the user 2026-11-19
             // ~20:45 ("Approved to move guards down"))
-            if (c.isInterface() || !(c.isAssignableTo(com.legend.database.PlanStyle.class) || facet)) {
+            // the style's one hook, its writers (build 4 of the one-edition program, 2026-12-04: until then the style
+            // itself, an interface each door implemented; a record since, which no class implements)
+            if (c.isInterface() || !(c.isAssignableTo(com.legend.database.PlanStyle.Writers.class) || facet)) {
                 continue;
             }
-            // the product's own style, exactly its class (the P2 checkpoint audit's S2, 2026-11-16: until then any
-            // PlanStyle$* class, so a second style nested in PlanStyle passed as the product's)
-            boolean product = c.getName().equals(com.legend.database.PlanStyle.PRODUCT.getClass().getName());
+            // (the product's own style, exactly its class, PlanStyle.PRODUCT's: gone with build 4 -- the product's
+            // writers are a method reference, PlanStyle.PRODUCTS, which no class file implements)
+            boolean product = false
+                    // the product's own facet objects, each refusing or claiming nothing by name (the one-seam audit, 2026-12-03, the user's "we can do A": the product's own object where an absent hook was checked at each reader -- INTERIM under the one-seam goal (AGENTS.md): still a hook, its call sites counted by OneSeamLedgerTest and to collapse to one)
+                    || PRODUCT_FACET_OBJECTS.contains(c.getName());
             // compatibility's package as the edge's (step 9's S11, 2026-11-30: the edge's package until then; a rename)
             if (!product && !c.getPackageName().equals("com.legend.edge") && !c.getPackageName().equals("com.legend.compat")) {
                 out.add(c.getName());
@@ -2601,13 +2595,81 @@ class SystemArchitectureTest {
                 "a plan style the facet tests do not hold: add it to PlanStyleFacetsTest.STYLES");
     }
 
-    /** The rule bites a planted plan style outside the edge ({@link PlantedUpstreamStyle}, a test class planted for
-     *  this alone). */
-    /** The rule bites a planted test-planning facet outside the edge ({@link PlantedEngineTestText}). */
+    /** A DOOR'S JUDGED ASSERT IS A PLAN EXTENSION (the one-seam program's build 1, 2026-12-04): every record a
+     *  compatibility door hands its edge in a {@code TypedJudgedAtEdge} node ({@code TypedJudgedAtEdge.Judgment}) is
+     *  also the test plan's {@code Extension}, which the edge's codec writes -- so the planner carries it into the plan as
+     *  data, opaque ({@code JudgePlans.edgeRecord} refuses one that is not by name, at planning). The door's records are
+     *  the measured ones: the corpus's SQL-text assert's alone. */
+    @Test
+    void aDoorsJudgedAssertIsAPlanExtension() {
+        org.junit.jupiter.api.Assertions.assertEquals(java.util.List.of(), judgmentsThatAreNoExtension(CORE_AND_EDGE_CLASSES),
+                "a door's judged-assert record that the test plan cannot carry");
+        java.util.List<String> records = new java.util.ArrayList<>();
+        for (com.tngtech.archunit.core.domain.JavaClass c : CORE_AND_EDGE_CLASSES) {
+            if (!c.isInterface() && c.isAssignableTo(com.legend.compiler.spec.typed.TypedJudgedAtEdge.Judgment.class)) {
+                records.add(c.getName());
+            }
+        }
+        java.util.Collections.sort(records);
+        org.junit.jupiter.api.Assertions.assertEquals(java.util.List.of("com.legend.compat.SqlTextAtTheDoor$Judged"),
+                records, "the door's records: a new one is the user's, as a listed hook type of the door's input");
+        // the rule bites a planted record that is no extension
+        org.junit.jupiter.api.Assertions.assertEquals(java.util.List.of(planner.PlantedHostDoors.NoExtensionJudgment.class.getName()),
+                judgmentsThatAreNoExtension(new ClassFileImporter().importClasses(
+                        planner.PlantedHostDoors.NoExtensionJudgment.class)));
+    }
+
+    /** ONLY A COMPATIBILITY DOOR WRITES AN ASSERT FOR ITS EDGE TO JUDGE (the one-seam program's build 1 and its audit,
+     *  2026-12-04, fix 9): no class outside {@code com.legend.compat} constructs {@code TypedJudgedAtEdge} (the node's
+     *  own withers aside), by a call or a constructor reference; the rule bites a planted writer. */
+    @Test
+    void onlyACompatibilityDoorWritesTheJudgedAtEdgeNode() {
+        org.junit.jupiter.api.Assertions.assertEquals(java.util.List.of(), nodeWritersOutsideTheDoor(CORE_AND_EDGE_CLASSES),
+                "a class outside compatibility that writes an assert for the edge to judge");
+        org.junit.jupiter.api.Assertions.assertEquals(java.util.List.of(planner.PlantedHostDoors.WritesTheNode.class.getName()),
+                nodeWritersOutsideTheDoor(new ClassFileImporter().importClasses(
+                        planner.PlantedHostDoors.WritesTheNode.class)));
+    }
+
+    private static java.util.List<String> nodeWritersOutsideTheDoor(JavaClasses classes) {
+        java.util.Set<String> out = new java.util.TreeSet<>();
+        for (com.tngtech.archunit.core.domain.JavaClass c : classes) {
+            if (c.getPackageName().equals("com.legend.compat")
+                    || c.isEquivalentTo(com.legend.compiler.spec.typed.TypedJudgedAtEdge.class)) {
+                continue;
+            }
+            for (var call : c.getConstructorCallsFromSelf()) {
+                if (call.getTargetOwner().isEquivalentTo(com.legend.compiler.spec.typed.TypedJudgedAtEdge.class)) {
+                    out.add(c.getName());
+                }
+            }
+            for (var ref : c.getConstructorReferencesFromSelf()) {
+                if (ref.getTargetOwner().isEquivalentTo(com.legend.compiler.spec.typed.TypedJudgedAtEdge.class)) {
+                    out.add(c.getName());
+                }
+            }
+        }
+        return new java.util.ArrayList<>(out);
+    }
+
+    private static java.util.List<String> judgmentsThatAreNoExtension(JavaClasses classes) {
+        java.util.List<String> out = new java.util.ArrayList<>();
+        for (com.tngtech.archunit.core.domain.JavaClass c : classes) {
+            if (!c.isInterface() && c.isAssignableTo(com.legend.compiler.spec.typed.TypedJudgedAtEdge.Judgment.class)
+                    && !c.isAssignableTo(com.legend.testexecutionplan.Extension.class)) {
+                out.add(c.getName());
+            }
+        }
+        java.util.Collections.sort(out);
+        return out;
+    }
+
+    /** The rule bites a planted test-planning facet outside the edge ({@code planner.PlantedHostDoors.Facet}: the
+     *  planted SQL-text arm until 2026-12-04, gone with the arm, the one-seam program's build 1). */
     @Test
     void theHookRuleBitesAPlantedFacet() {
-        org.junit.jupiter.api.Assertions.assertEquals(java.util.List.of(PlantedEngineTestText.class.getName()),
-                upstreamSidesOutsideTheEdge(new ClassFileImporter().importClasses(PlantedEngineTestText.class)));
+        org.junit.jupiter.api.Assertions.assertEquals(java.util.List.of(planner.PlantedHostDoors.Facet.class.getName()),
+                upstreamSidesOutsideTheEdge(new ClassFileImporter().importClasses(planner.PlantedHostDoors.Facet.class)));
     }
 
     /** A rule held over core, the hosts' doors and the edge: its name (the test it was, which the docs cite), its check
@@ -2615,21 +2677,34 @@ class SystemArchitectureTest {
     record HostDoorRule(String name, java.util.function.Consumer<JavaClasses> check, Class<?> planted) {
     }
 
-    /** EVERY FACET A STYLE ANSWERS, the rules' list: the shipped edge's ({@code edge.PlanStyleFacets.KINDS}) and the
-     *  tests' harness's SQL-text assert arm, {@code testplan.EngineTestText} -- which left KINDS with step 9's S3
-     *  (2026-11-30: the shipped edge's styles judge no legend-engine SQL text; the harness's styles answer it,
-     *  {@code compat.HarnessText}) and is still a facet only the edge's package may implement. */
-    static final java.util.List<Class<?>> FACET_KINDS = java.util.stream.Stream.concat(
-            com.legend.edge.PlanStyleFacets.KINDS.stream(), java.util.stream.Stream.of(com.legend.testplan.EngineTestText.class))
-            .toList();
+    /** EVERY FACET HOOK, the rules' list: the test planner's plan texts ({@code testplan.UpstreamPlans}, which carries
+     *  the seed SQL texts) -- installed in a run's options by the tests' harness's door alone, and implemented only in
+     *  the edge's or compatibility's packages (the tests' harness's SQL-text assert arm, {@code testplan.EngineTestText},
+     *  a second until 2026-12-04: gone with the arm, the one-seam program's build 1; and the core's step after inlining,
+     *  {@code planner.AfterInlining}, which UpstreamPlans carried, a third until build 3 of the one-edition program
+     *  deleted it whole, its commit Z, the same day; shrinks). Until 2026-12-03 (census
+     *  C07a and C07b of the one-edition program) the list was the style's facets, {@code edge.PlanStyleFacets.KINDS}
+     *  ({@code planner.UpstreamPlans}), and the arm, which left KINDS with step 9's S3 (2026-11-30). */
+    /** The product's own objects of a test-planning facet kind ({@link #FACET_KINDS}): each refuses or claims nothing by
+     *  name (the one-seam audit, 2026-12-03, the user's "we can do A": the product's own object where an absent hook was checked at each reader -- INTERIM under the one-seam goal (AGENTS.md): still a hook, its call sites counted by OneSeamLedgerTest and to collapse to one). */
+    static final java.util.Set<String> PRODUCT_FACET_OBJECTS = java.util.Set.of("com.legend.testplan.NoUpstreamPlans");
+    // (com.legend.testplan.NoEngineTestText: gone 2026-12-04 with the SQL-text arm, the one-seam program's build 1; a
+    // shrink)
+
+    static final java.util.List<Class<?>> FACET_KINDS = java.util.List.of(com.legend.testplan.UpstreamPlans.class);
+    // (com.legend.planner.AfterInlining, the core's step after inlining: deleted with the step, build 3 of the one-edition program's commit Z, 2026-12-04;
+    // a shrink)
 
     /** The test-planning facets' planted host implementers, one per kind of {@link #FACET_KINDS} (the relation
      *  text's gone 2026-11-25 with its facet, stage B's B2b S5c; the result envelope's 2026-11-30 with its facet, part
      *  B's B8a; shrinks). */
     static final java.util.Map<Class<?>, Class<?>> FACET_PLANTS = java.util.Map.of(
-            com.legend.planner.UpstreamPlans.class, planner.PlantedHostDoors.Facet.class,
-            com.legend.testplan.EngineTestText.class, planner.PlantedHostDoors.TestText.class,
-            com.legend.lowering.PureOnlyTexts.class, planner.PlantedHostDoors.PureOnlyText.class);
+            com.legend.testplan.UpstreamPlans.class, planner.PlantedHostDoors.Facet.class);
+            // (planner.AfterInlining's planted Step: gone with the step, build 3 of the one-edition program's commit Z, 2026-12-04; a shrink)
+            // (testplan.EngineTestText's planted TestText: gone 2026-12-04 with the arm, the one-seam program's build 1;
+            // a shrink)
+            // (lowering.PureOnlyTexts: gone 2026-12-02 with its facet, L4 of the one-edition program, census C08; a
+            // shrink)
 
     /**
      * THE RULES OVER THE HOSTS' DOORS (the GUARD stream's C.5, 2026-11-17; one table since the C.5 review's MUST-FIX
@@ -2653,7 +2728,7 @@ class SystemArchitectureTest {
                 throw new IllegalStateException("a facet kind with no planted host implementer: " + kind.getName());
             }
             out.add(new HostDoorRule("onlyTheEdgeImplementsAStylesFacet " + kind.getSimpleName(),
-                    facetImplementersAreTheEdges(kind)::check, planted));
+                    facetImplementersAreTheEdges(kind, PRODUCT_FACET_OBJECTS)::check, planted));
         }
         out.add(new HostDoorRule("onlyTheEdgeCallsTheSpellingDoors", SYSTEM_ONLY_THE_EDGE_CALLS_THE_SPELLING_DOORS::check,
                 planner.PlantedHostDoors.Spells.class));
@@ -2662,7 +2737,7 @@ class SystemArchitectureTest {
         out.add(new HostDoorRule("onlyTheEdgeImplementsTheHooksUpstreamSide", classes -> org.junit.jupiter.api.Assertions
                 .assertEquals(java.util.List.of(), upstreamSidesOutsideTheEdge(classes), "a plan style or an engine-text"
                         + " printer outside com.legend.edge: upstream's forms are the edge's"),
-                planner.PlantedHostDoors.Style.class));
+                planner.PlantedHostDoors.Writers.class));
         return out;
     }
 
@@ -2704,16 +2779,185 @@ class SystemArchitectureTest {
         }
         org.junit.jupiter.api.Assertions.assertEquals(new java.util.TreeSet<>(java.util.Set.of(
                 "theHostsDoorsReachNoEdge", "dialectsAreTheProductsOrTheEdges",
-                "onlyTheEdgeImplementsAStylesFacet UpstreamPlans", "onlyTheEdgeImplementsAStylesFacet EngineTestText",
-                "onlyTheEdgeImplementsAStylesFacet PureOnlyTexts",
+                "onlyTheEdgeImplementsAStylesFacet UpstreamPlans",
+                // (onlyTheEdgeImplementsAStylesFacet AfterInlining: gone with the step, build 3 of the one-edition
+                // program's commit Z, 2026-12-04; a shrink)
+                // (onlyTheEdgeImplementsAStylesFacet EngineTestText: gone with the arm, the one-seam program's build 1,
+                // 2026-12-04; a shrink)
                 "onlyTheEdgeCallsTheSpellingDoors", "reflectionIsBannedInProduction",
                 "onlyTheEdgeImplementsTheHooksUpstreamSide")), names, "the rules over the hosts' doors");
     }
 
+    /** The rule bites the style's writers implemented outside the edge and compatibility ({@link PlantedUpstreamWriters};
+     *  build 4 of the one-edition program, 2026-12-04: a planted plan style until then, {@code PlantedUpstreamStyle}). */
     @Test
     void theHookRuleBitesAPlantedStyle() {
-        org.junit.jupiter.api.Assertions.assertEquals(java.util.List.of(PlantedUpstreamStyle.class.getName()),
-                upstreamSidesOutsideTheEdge(new ClassFileImporter().importClasses(PlantedUpstreamStyle.class)));
+        org.junit.jupiter.api.Assertions.assertEquals(java.util.List.of(PlantedUpstreamWriters.class.getName()),
+                upstreamSidesOutsideTheEdge(new ClassFileImporter().importClasses(PlantedUpstreamWriters.class)));
+    }
+
+    /**
+     * WHO MAKES CONNECTION DATA (build 4 of the one-edition program, 2026-12-04, condition 1a of spike A2's audit): the
+     * plan style is a record anyone can construct, so the rule that held a style to the edge by its implementers
+     * (above) holds it by its makers. Its constructors are called by the record itself and by the edge alone
+     * ({@code com.legend.edge}: legend-engine's connection data, {@code PureText}), so no product class can build
+     * legend-engine's values; its writers are replaced ({@code withWriters}) by compatibility alone
+     * ({@code com.legend.compat}: the tests' harness's DuckDB and Postgres, {@code HarnessText}). Read from the compiled
+     * classes, a constructor reference and a method reference counted as calls.
+     */
+    static java.util.List<String> connectionDataMadeOutsideItsMakers(JavaClasses classes) {
+        java.util.List<String> out = new java.util.ArrayList<>();
+        String style = com.legend.database.PlanStyle.class.getName();
+        for (com.tngtech.archunit.core.domain.JavaClass c : classes) {
+            String top = c.getName().split("\\$")[0];
+            String pkg = c.getPackageName();
+            for (com.tngtech.archunit.core.domain.JavaAccess<?> a : c.getAccessesFromSelf()) {
+                if (!a.getTargetOwner().getName().equals(style) || top.equals(style)) {
+                    continue;
+                }
+                String name = a.getTarget().getName();
+                if (name.equals("<init>") && !pkg.equals("com.legend.edge")) {
+                    out.add(top + " makes connection data");
+                } else if (name.equals("withWriters") && !pkg.equals("com.legend.compat")) {
+                    out.add(top + " hands connection data writers");
+                }
+            }
+        }
+        return out.stream().distinct().sorted().toList();
+    }
+
+    /** THE EDGE'S CONNECTION DATA, derived from the classes (the audit of build 4, fix 4: a list kept by hand would miss
+     *  a new constant): every static field typed {@code PlanStyle} that a class of the edge ({@code com.legend.edge}) or
+     *  of compatibility ({@code com.legend.compat}) declares -- since build 4 {@code PureText.EDGE_CONNECTION} and the
+     *  harness's {@code HarnessText.HARNESS_CONNECTION} -- as "owner.field"; and {@link #CONNECTION_DATA_METHODS}, the
+     *  edge's methods that hand a door a writer of that data. */
+    static java.util.Set<String> connectionData(JavaClasses classes) {
+        java.util.Set<String> out = new java.util.TreeSet<>();
+        for (com.tngtech.archunit.core.domain.JavaClass c : classes) {
+            String pkg = c.getPackageName();
+            if (!(pkg.equals("com.legend.edge") || pkg.equals("com.legend.compat"))) {
+                continue;
+            }
+            for (com.tngtech.archunit.core.domain.JavaField f : c.getFields()) {
+                if (f.getModifiers().contains(com.tngtech.archunit.core.domain.JavaModifier.STATIC)
+                        && f.getRawType().isEquivalentTo(com.legend.database.PlanStyle.class)) {
+                    out.add(c.getName() + "." + f.getName());
+                }
+            }
+        }
+        out.addAll(CONNECTION_DATA_METHODS);
+        return out;
+    }
+
+    /** The edge's methods that hand a door a writer of its connection data: {@code PureText.dialect} (a database's
+     *  dialect as legend-engine's connection data writes it). */
+    static final java.util.Set<String> CONNECTION_DATA_METHODS = java.util.Set.of("com.legend.edge.PureText.dialect");
+
+    /** The doors' admits: each types the code it is handed in its door's edition ({@code TypedQuery.inEdition}). */
+    static final java.util.Set<String> ADMITS = java.util.Set.of("com.legend.edge.EngineComparisons.query",
+            "com.legend.edge.EngineComparisons.asTheDatabases", "com.legend.edge.PureComparisons.asPures",
+            "com.legend.compat.UpstreamTestBodies.admitted", "com.legend.compat.UpstreamTestBodies.admittedForPure",
+            "com.legend.compat.EngineProjectAudience.read");
+
+    /** The classes that read connection data and admit nothing, each with its reason: the data's owners, and the one
+     *  door that runs only what another admitted. */
+    static final java.util.Map<String, String> READS_WITHOUT_ADMITTING = java.util.Map.of(
+            "com.legend.edge.PureText", "declares legend-engine's connection data",
+            "com.legend.compat.HarnessText", "derives the harness's copies, the same data with its writers",
+            "com.legend.edge.EdgeServer", "its runner runs the pure/v1 routes' queries, each admitted by those routes"
+                    + " (PureV1Routes, EngineComparisons.query) before it is handed over; the runner is its only reader",
+            // found when the list was derived from the classes and PureText.dialect counted as a read (the audit of
+            // build 4, fix 4): legend-engine's plan text, which wrote the SQL a plan's text shows in legend-engine's
+            // dialect for a query some door already admitted -- it types no code. Narrowed 2026-12-04 with the merge of
+            // build 4 into build 3 of the one-edition program (the user's ruling "Okay we can delete the second
+            // PlanGen"): the plan text is deleted; what is left reads the dialect for legend-engine's seed SQL and a
+            // deprecated toDDL generator's text. (com.legend.edge.EngineAllocations, the plan text's allocations, left
+            // this list the same day: deleted; a shrink)
+            "com.legend.edge.EnginePlans", "writes legend-engine's seed SQL and a deprecated toDDL generator's text"
+                    + " (PureText.dialect for their SQL) for a body the harness's door admitted; it types no code");
+
+    /**
+     * EVERY DOOR ADMITS (build 4 of the one-edition program, 2026-12-04, condition 1b of spike A2's audit): until build 4
+     * the planner refused a query typed in an edition other than its style's ({@code PlanEnv.refuseAnothersEdition}), a
+     * safety net that caught a door which planned with legend-engine's connection data and never typed the code in its
+     * edition. The style carries no edition now; this holds the door instead: a class that reads the edge's connection
+     * data ({@link #connectionData}, derived from the classes; a read is a field read or a call of one of its methods)
+     * also calls one of the admits ({@link #ADMITS}), or is named with its reason ({@link #READS_WITHOUT_ADMITTING}).
+     * Which edition the admit types in is {@code edge.DoorEditionsTest}'s (the audit of build 4, fix 1).
+     *
+     * <p>What it measures, and no more: that the class calls an admit, not that every path through it does, nor that
+     * the admit comes before the plan. And what it does not see: connection data reached through an accessor or a
+     * parameter rather than read from its field -- {@code HarnessDoor.bodyStyle()}, {@code HarnessDoor.style(harness)},
+     * {@code Harness.style}, a style handed in through {@code ExecuteOptions.withStyle} -- whose holder is the class that
+     * read the field (HarnessDoor's constants, which call their admits), not the class that plans with it.
+     */
+    static java.util.List<String> doorsThatReadConnectionDataAndAdmitNothing(JavaClasses classes,
+            java.util.Set<String> data) {
+        java.util.Map<String, boolean[]> seen = new java.util.TreeMap<>();
+        for (com.tngtech.archunit.core.domain.JavaClass c : classes) {
+            String top = c.getName().split("\\$")[0];
+            for (com.tngtech.archunit.core.domain.JavaAccess<?> a : c.getAccessesFromSelf()) {
+                String target = a.getTargetOwner().getName() + "." + a.getTarget().getName();
+                boolean[] readsAdmits = seen.computeIfAbsent(top, k -> new boolean[2]);
+                readsAdmits[0] |= data.contains(target) && (a instanceof com.tngtech.archunit.core.domain.JavaFieldAccess
+                        || CONNECTION_DATA_METHODS.contains(target));
+                readsAdmits[1] |= ADMITS.contains(target);
+            }
+        }
+        java.util.List<String> out = new java.util.ArrayList<>();
+        seen.forEach((top, ra) -> {
+            if (ra[0] && !ra[1] && !READS_WITHOUT_ADMITTING.containsKey(top)) {
+                out.add(top + " reads connection data and admits nothing");
+            }
+        });
+        return out;
+    }
+
+    @Test
+    void connectionDataIsMadeByTheEdgeAndEveryDoorThatReadsItAdmits() {
+        // the rules read the doors, not the core alone (where both would pass unseen): every datum, admit and named
+        // reader is a member the imported classes declare
+        java.util.Set<String> data = connectionData(CORE_AND_EDGE_CLASSES);
+        // the derived list holds the edge's and the harness's constants, so the derivation read the right packages
+        org.junit.jupiter.api.Assertions.assertTrue(data.containsAll(java.util.Set.of(
+                "com.legend.edge.PureText.EDGE_CONNECTION", "com.legend.compat.HarnessText.HARNESS_CONNECTION")), data
+                .toString());
+        for (String member : java.util.stream.Stream.concat(data.stream(), ADMITS.stream()).toList()) {
+            int dot = member.lastIndexOf('.');
+            com.tngtech.archunit.core.domain.JavaClass owner = CORE_AND_EDGE_CLASSES.get(member.substring(0, dot));
+            String name = member.substring(dot + 1);
+            org.junit.jupiter.api.Assertions.assertTrue(owner.tryGetField(name).isPresent()
+                    || owner.getMethods().stream().anyMatch(m -> m.getName().equals(name)), "no member " + member);
+        }
+        READS_WITHOUT_ADMITTING.keySet().forEach(n -> org.junit.jupiter.api.Assertions.assertTrue(
+                CORE_AND_EDGE_CLASSES.contain(n), "no class " + n));
+        org.junit.jupiter.api.Assertions.assertEquals(java.util.List.of(),
+                connectionDataMadeOutsideItsMakers(CORE_AND_EDGE_CLASSES), "connection data made outside the edge, or"
+                        + " writers handed it outside compatibility");
+        org.junit.jupiter.api.Assertions.assertEquals(java.util.List.of(),
+                doorsThatReadConnectionDataAndAdmitNothing(CORE_AND_EDGE_CLASSES, data), "a door plans with legend-engine's"
+                        + " connection data and never admits the code: admit it first (EngineComparisons.query,"
+                        + " UpstreamTestBodies.admitted, ...) so it is typed in the door's edition");
+    }
+
+    @Test
+    void theConnectionDataRulesBiteAPlantedMakerAndDoor() {
+        JavaClasses planted = new ClassFileImporter().importClasses(
+                com.legend.testexec.PlantedConnectionDataMaker.class, com.legend.testexec.PlantedUnadmittedDoor.class,
+                com.legend.testexec.PlantedUnadmittedDoor.Writer.class);
+        java.util.Set<String> data = connectionData(CORE_AND_EDGE_CLASSES);
+        org.junit.jupiter.api.Assertions.assertEquals(java.util.List.of(
+                "com.legend.testexec.PlantedConnectionDataMaker hands connection data writers",
+                "com.legend.testexec.PlantedConnectionDataMaker makes connection data"),
+                connectionDataMadeOutsideItsMakers(planted));
+        // a field read, and a call of the edge's dialect (its nested Writer, counted against the top class)
+        org.junit.jupiter.api.Assertions.assertEquals(java.util.List.of(
+                "com.legend.testexec.PlantedUnadmittedDoor reads connection data and admits nothing"),
+                doorsThatReadConnectionDataAndAdmitNothing(planted, data));
+        org.junit.jupiter.api.Assertions.assertEquals(java.util.List.of(
+                "com.legend.testexec.PlantedUnadmittedDoor reads connection data and admits nothing"),
+                doorsThatReadConnectionDataAndAdmitNothing(new ClassFileImporter().importClasses(
+                        com.legend.testexec.PlantedUnadmittedDoor.Writer.class), data));
     }
 
     /**
@@ -2741,17 +2985,14 @@ class SystemArchitectureTest {
         return judge
             // compatibility's package as the edge's (step 9's S11, 2026-11-30: the edge's package until then; a rename)
             .should().transitivelyDependOnClassesThat().resideInAnyPackage("com.legend.edge..", "com.legend.compat..")
-            .orShould().transitivelyDependOnClassesThat().haveFullyQualifiedName("com.legend.edge.PlanStyleFacets")
-            .orShould().callMethodWhere(com.tngtech.archunit.base.DescribedPredicate.describe(
-                    "a plan style asked for a facet or a two-form table",
-                    (com.tngtech.archunit.core.domain.JavaMethodCall call) ->
-                            call.getTargetOwner().isAssignableTo(com.legend.database.PlanStyle.class)
-                                    && (call.getName().equals("facet") || call.getName().equals("twoForm"))))
+            // (a plan style asked for a facet or a two-form table, and a reach of edge.PlanStyleFacets, the closed list
+            // of the two-form kinds: gone with twoForm and the list, build 4 of the one-edition program, 2026-12-04 -- the style is connection data and asks
+            // nothing; the edge's and compatibility's packages above hold the rest)
             .because("the database judge is lite's flow's alone: the host judge is the only judge in compatibility"
                     + " (item 3's R1)");
     }
 
-    /** R1 bites: a planted class matched as a judge class that names a style's two-form table is caught. */
+    /** R1 bites: a planted class matched as a judge class that reaches the edge is caught. */
     @Test
     void theDatabaseJudgeRuleBitesAPlantedReach() {
         var planted = new ClassFileImporter().importClasses(PlantedStyleReach.class);
@@ -2759,10 +3000,11 @@ class SystemArchitectureTest {
                 noClasses().that().belongToAnyOf(PlantedStyleReach.class)).check(planted));
     }
 
-    /** A class that names a style's two-form table, as a database judge class must not. */
+    /** A class that reaches the edge's connection data, as a database judge class must not (build 4 of the one-edition
+     *  program, 2026-12-04: until then the style's two-form table, edge.PlanStyleFacets, deleted with the kinds). */
     static final class PlantedStyleReach {
-        static Class<?> styles() {
-            return com.legend.edge.PlanStyleFacets.class;
+        static Object styles() {
+            return com.legend.edge.PureText.EDGE_CONNECTION;
         }
     }
 }

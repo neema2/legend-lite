@@ -808,8 +808,9 @@ public sealed interface SqlExpr
      * typed by {@code type}: what a literal of the parameter's declared type carries,
      * docs/EXECUTION_PLAN_BOUNDARY_2026_10_05.md §9, step 2's landing 2). The product's bound slot alone (the audit's
      * J31, 2026-11-18): legend-engine's plan-template placeholder ({@code ${name}}, its enumeration-mapping function,
-     * the temp-table protocol's bare splice) is the compatibility edge's, held in its own table
-     * ({@code edge/EngineParams}), never here; a template parameter's {@code type} is {@code UNKNOWN}. */
+     * the temp-table protocol's bare splice) was the compatibility edge's, never here (deleted with legend-engine's plan
+     * text for tests, build 3 of the one-edition program, 2026-12-04); a template parameter's {@code type} is
+     * {@code UNKNOWN}. */
     record PlanParam(String name, ValueType valueType, boolean optional,
             TypeFact type, @com.legend.base.Nullable DeclaredKind declared) implements SqlExpr {
         /** The parameter's declared Pure type, as a value class (L-B.PlanParam, the orchestrator's ruling of 2026-11-18:
@@ -1047,7 +1048,7 @@ public sealed interface SqlExpr
          *  name where the database holds no such instant (register S399; S181 and the user's rule of 2026-11-22). */
         JUDGE_NANOS("judge_nanos"),
         /** A value's text AS THE DATABASE WRITES IT, asked for as that: legend-engine's {@code cast(%s as varchar)}
-         *  inside a store query, a row of its door's table ({@code lowering.NamedRule}'s {@code ..._BY_CAST} rules;
+         *  inside a store query, legend-engine's own functions ({@code floatTextOfTheDatabase} and its kind, L4;
          *  the user's ruling of 2026-11-29 on decision D10 of the edition program's step 8: "why can't we just do a
          *  cheap format on each database that matches what engine does?"). The plain cast on every dialect: none
          *  writes its own text for it ({@code AnsiSqlRenderer.databaseText}). Never the product's: the product's

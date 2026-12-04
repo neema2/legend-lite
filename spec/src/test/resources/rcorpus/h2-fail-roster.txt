@@ -3,6 +3,8 @@ meta::external::store::relational::modelJoins::test::testJoinWithConstantDouble
 meta::external::store::relational::modelJoins::test::testJoinWithConstantString
 meta::external::store::relational::modelJoins::test::testJoinWithInequalities
 meta::external::store::relational::modelJoins::test::testModelJoinForNonRelationalConcepts
+meta::external::store::relational::modelJoins::test::testPersonToFirmUsingFromProject
+meta::external::store::relational::modelJoins::test::testPersonToFirmUsingProject
 meta::pure::alloy::connections::tests::relationalMapper::testRelationalDatabaseMapper
 meta::pure::alloy::connections::tests::relationalMapper::testRelationalDatabaseSchemaMapper
 meta::pure::alloy::connections::tests::relationalMapper::testRelationalDatabaseSchemaTableMapper
@@ -23,12 +25,12 @@ meta::pure::executionPlan::tests::datetime::testPlanForDateTimeVariableNoTimeZon
 meta::pure::executionPlan::tests::datetime::testPlanWithLocalH2ConnectionWithSQL
 meta::pure::executionPlan::tests::execution::testPureExecutionStrategyForCreateAndPopulateTempTableExecutionNode
 meta::pure::executionPlan::tests::execution::testPureExecutionStrategyForRelationalInstantiationExecutionNode
+meta::pure::executionPlan::tests::execution::testSQLCommentsInPlan
 meta::pure::executionPlan::tests::inheritance
-meta::pure::executionPlan::tests::simpleExpressionWithMultipleVariables
-meta::pure::executionPlan::tests::simpleExpressionWithVariable
 meta::pure::executionPlan::tests::tdsWithEnumReturn
 meta::pure::executionPlan::tests::testClassPropertyOpenVariable
-meta::pure::executionPlan::tests::testCrossDbPlanGenerationWithRelationFromWithOnlyRuntimes
+meta::pure::executionPlan::tests::testDatabaseConnectionSQLPopulation
+meta::pure::executionPlan::tests::testDatabaseConnectionSQLPopulationLegacy
 meta::pure::executionPlan::tests::testEnumPushDownWithExternalFormat
 meta::pure::executionPlan::tests::testExecutionPLanGenerationForFrom
 meta::pure::executionPlan::tests::testExecutionPLanGenerationForFromInAllocation
@@ -41,7 +43,6 @@ meta::pure::executionPlan::tests::testFilterEqualAndInWithEnumParameter
 meta::pure::executionPlan::tests::testFilterEqualAndInWithMultipleEnumParameters
 meta::pure::executionPlan::tests::testFilterEqualsWithOptionalParameterDate
 meta::pure::executionPlan::tests::testFilterEqualsWithOptionalParameterDateTimeWithNoTimeZone
-meta::pure::executionPlan::tests::testFilterEqualsWithOptionalParameterDateTimeWithTimeZone
 meta::pure::executionPlan::tests::testFilterEqualsWithOptionalParameterFloat
 meta::pure::executionPlan::tests::testFilterEqualsWithOptionalParameterInteger
 meta::pure::executionPlan::tests::testFilterEqualsWithOptionalParameterString
@@ -56,7 +57,6 @@ meta::pure::executionPlan::tests::testFilterEqualsWithTwoOptionalParametersInteg
 meta::pure::executionPlan::tests::testFilterEqualsWithTwoOptionalParametersString
 meta::pure::executionPlan::tests::testFilterInWithResultSorcedFromAnExpression
 meta::pure::executionPlan::tests::testFilterNotEqualAndNotInWithEnumParameter
-meta::pure::executionPlan::tests::testFilterWithOpenVariable
 meta::pure::executionPlan::tests::testGraphFetchH2TempTableStrategy
 meta::pure::executionPlan::tests::testGraphFetchH2TempTableStrategyWithQuoteIdentifiers
 meta::pure::executionPlan::tests::testGreaterThanLessThanEqualsWithOptionalParameter_H2
@@ -66,7 +66,6 @@ meta::pure::executionPlan::tests::testIfEnumParameterInProject
 meta::pure::executionPlan::tests::testIfEnumParameterWithClassPropInProject
 meta::pure::executionPlan::tests::testIfOpFilterEnumValueWithClassPropInProject
 meta::pure::executionPlan::tests::testLessThanGreaterThanEqualsWithOptionalParameter_H2
-meta::pure::executionPlan::tests::testMapWithOpenVariable
 meta::pure::executionPlan::tests::testModelConnectionAgg
 meta::pure::executionPlan::tests::testModelConnectionDeepFunction
 meta::pure::executionPlan::tests::testModelConnectionJoin
@@ -99,8 +98,7 @@ meta::pure::executionPlan::tests::testTemporalDateVariableInPropertySequence
 meta::pure::executionPlan::tests::testTypedTDSWithEnum
 meta::pure::executionPlan::tests::testTypedTDSWithEnumFilter
 meta::pure::executionPlan::tests::testViewToTDS
-meta::pure::executionPlan::tests::twoExpressionWithConstant
-meta::pure::executionPlan::tests::twoRoutedExpressions
+meta::pure::executionPlan::tests::twoDBRenameColumns
 meta::pure::executionPlan::tests::withPlatform
 meta::pure::graphFetch::tests::XStore::inMemoryAndRelational::testCrossMappingJsonToDB
 meta::pure::graphFetch::tests::XStore::inMemoryAndRelational::testCrossMappingJsonToDBWithExplosion
@@ -305,6 +303,7 @@ meta::relational::tests::functions::sqlstring::testToSqlGenerationFirstDayOfQuar
 meta::relational::tests::functions::sqlstring::testToSqlGenerationFirstDayOfQuarter_H2
 meta::relational::tests::functions::sqlstring::testToSqlGenerationFirstDayOfThisYear
 meta::relational::tests::functions::sqlstring::testToSqlGenerationFirstDayOfYear
+meta::relational::tests::functions::sqlstring::testToSqlGenerationMonth
 meta::relational::tests::functions::sqlstring::testTrim
 meta::relational::tests::groupBy::testGroupByWithJoinDB2
 meta::relational::tests::groupBy::testUsingSameAggFunctionTwice
@@ -328,6 +327,8 @@ meta::relational::tests::mapping::relation::testRelationStoreAccessorOnView
 meta::relational::tests::mapping::sqlFunction::base64::testBase64H2
 meta::relational::tests::mapping::sqlFunction::parseDate::testToSQLStringParseDateForH2
 meta::relational::tests::mapping::sqlFunction::parseDate::testToSQLStringWithParseDateInQueryForH2
+meta::relational::tests::mapping::sqlFunction::parseDecimal::testToSQLStringParseDecimalExecutioninH2
+meta::relational::tests::mapping::sqlFunction::parseDecimal::testToSQLStringParseDecimalSQLCompilationinH2
 meta::relational::tests::mapping::sqlFunction::parseInteger::testToSQLStringParseIntegerinComposite
 meta::relational::tests::mapping::sqlFunction::parseInteger::testToSQLStringParseIntegerinDB2
 meta::relational::tests::mapping::sqlFunction::stringToDate::testToSQLStringconvertToDateTimeinDb2
@@ -399,11 +400,9 @@ meta::relational::tests::query::routing::multipleexpressions::testPlatformExpres
 meta::relational::tests::query::routing::testCompositionInMultiStatementPureExpressions
 meta::relational::tests::query::routing::testRoutingOfSimpleQualifiedProperty
 meta::relational::tests::query::sort::testSortByLambdaDeepOptional
-meta::relational::tests::query::sort::testSortByLambda_QueryWithParameters_Plan
 meta::relational::tests::query::take::testFilterLimitInSequenceForTableAccessor
 meta::relational::tests::query::take::testLimitFilterInSequenceForTableAccessor
 meta::relational::tests::tds::sort::testSortQuotes
-meta::relational::tests::tds::tdsExtend::testFunctionOnVariable
 meta::relational::tests::tds::tdsExtend::testParseDate
 meta::relational::tests::tds::tdsExtend::testStringConcatSQLGeneration
 meta::relational::tests::tds::tdsJoin::alloy::testJoinWithExtendWithDigestOnColumnsOnBothQueries

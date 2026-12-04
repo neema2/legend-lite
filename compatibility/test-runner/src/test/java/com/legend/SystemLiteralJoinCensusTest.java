@@ -22,13 +22,11 @@ class SystemLiteralJoinCensusTest extends LiteralJoinCensusTest {
             Map.entry("test-runner/src/main/java/com/legend/testplan/Seeds.java", 4),
             Map.entry("test-runner/src/main/java/com/legend/testplan/BodyDriver.java", 2),
             Map.entry("test-runner/src/main/java/com/legend/testplan/DatabaseJudge.java", 1),
-            Map.entry("test-runner/src/main/java/com/legend/testplan/HostJudge.java", 1),
-            Map.entry("test-runner/src/main/java/com/legend/testplan/EngineTextPlanning.java", 4),
-            // (the audit of 8477c703, 2026-11-23) the edge's five calls of the fold doors (four with true, the edge's
-            // text sides; one passing the collector's flag on), and ContextReading's literal folds of a connection's
-            // URL and its test-data setup SQL and CSV -- seed and setup texts, Q-D's carve-outs (13: the two folds'
-            // definitions, their recursion and their calls)
-            Map.entry("compatibility/test-harness/src/main/java/com/legend/compat/SqlTextVerdicts.java", 5));
+            Map.entry("test-runner/src/main/java/com/legend/testplan/HostJudge.java", 1));
+            // (testplan/EngineTextPlanning.java, 4, and compat/SqlTextVerdicts.java, 5 -- the edge's calls of the fold
+            // doors with its text sides, HostSides.Fold.EDGE_TEXT, Q-S7a's TEMPORARY carve-out (the audit of 8477c703,
+            // 2026-11-23): gone 2026-12-04, the one-seam program's build 1, with the fold and the old arm -- the door's
+            // node carries no text of ours; a shrink, 9 sites)
 
     private static final String MOVED = "moved from the core's LiteralJoinCensusTest by step 9's S6, count 8, 2026-11-30: a path move";
 

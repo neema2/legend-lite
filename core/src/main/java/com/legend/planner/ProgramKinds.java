@@ -72,4 +72,8 @@ public interface ProgramKinds {
     default java.util.List<com.legend.executionplan.ExecutionPlan.Node> plannedAhead() {
         return java.util.List.of();
     }
+
+    // (afterInlining, the step a program's statements were handed to after inlining, census C07b of the one-edition
+    // program, 2026-12-03: deleted with the step, build 3 of the one-edition program's commit Z, 2026-12-04; a door writes legend-engine's
+    // deprecated toDDL texts at its input, and the planner refuses every other plan or SQL text by name)
 }

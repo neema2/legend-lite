@@ -131,8 +131,12 @@ final class Overloads {
             // program's step 2b, 2026-11-26; until then never read, B3 step 5)
             // (a lambda the caller wrote into the call stays the caller's code inside the body: Typer.callerLambdas)
             af.parameters().forEach(t::writtenHere);
-            return t.comparing(t.bodyOf(a.chosen()) == Typer.Compared.UNREAD ? Typer.Compared.UNREAD
-                    : Typer.Compared.GENERIC_BODY, a.chosen().qualifiedName(), () -> inlineNormalized(af, a, env));
+            // (in the function's own edition: P4, 2026-12-02; whether it is another than the caller's, asked before
+            // the body's edition is taken up)
+            boolean anotherEdition = t.ofAnotherEdition(a.chosen());
+            return t.inEditionOf(a.chosen(), () -> t.comparing(t.bodyOf(a.chosen()) == Typer.Compared.UNREAD
+                    ? Typer.Compared.UNREAD : Typer.Compared.GENERIC_BODY, a.chosen().qualifiedName(),
+                    () -> inlineNormalized(af, a, env, anotherEdition)));
         }
         TypedSpec shadow = derivedShadow(af, a, env);
         if (shadow != null) {
@@ -347,7 +351,7 @@ final class Overloads {
     private static final int MAX_NESTED_EXPANSIONS = 16;
 
 
-    private TypedSpec inlineNormalized(AppliedFunction af, Application a, Env env) {
+    private TypedSpec inlineNormalized(AppliedFunction af, Application a, Env env, boolean anotherEdition) {
         TypedFunction chosen = a.chosen();
         com.legend.model.FunctionId key = chosen.id();
         if (java.util.Collections.frequency(normalizing, key) >= MAX_NESTED_EXPANSIONS) {
@@ -379,6 +383,10 @@ final class Overloads {
             TypedSpec typedArg = a.args().get(i);
             subst.put(chosen.parameters().get(i).name(), arg);
             if (!(arg instanceof LambdaFunction) && Type.schemaView(typedArg.info().type()) != null) {
+                typedArgs.put(arg, typedArg);
+            } else if (!(arg instanceof LambdaFunction) && anotherEdition) {
+                // P4 (the audit of the proof's B2, 2026-12-02): an argument the caller wrote is the caller's code, of
+                // the caller's edition: kept as the caller typed it, never typed again in the body's edition
                 typedArgs.put(arg, typedArg);
             } else if (t.holdsAQueryAnswer(typedArg)) {
                 // an argument written in the body a door receives keeps the setting's answers for the query: the body

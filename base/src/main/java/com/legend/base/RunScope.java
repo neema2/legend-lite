@@ -129,8 +129,8 @@ public final class RunScope implements AutoCloseable {
         return DEPTH.get()[0] > 0;
     }
 
-    /** Rule 1: a planning seam is about to do {@code what}, refused while a plan runs, and while a judgment made after
-     *  a run is decided ({@link #judging}). */
+    /** Rule 1: a planning seam is about to do {@code what}, refused while a plan runs, and while a run's caller is called
+     *  back for it ({@link #callingBack}). */
     public static void planning(String what) {
         if (DEPTH.get()[0] > 0 || JUDGING.get()[0] > 0) {
             throw new Refused("the runtime wall: " + what + " while " + busy() + " (" + what + " <- " + callers(24)
@@ -140,19 +140,13 @@ public final class RunScope implements AutoCloseable {
 
     private static final ThreadLocal<int[]> JUDGING = ThreadLocal.withInitial(() -> new int[1]);
 
-    /** What refuses planning on this thread: a run, or a judgment decided after one, or a run's caller called back. */
+    /** What refuses planning on this thread: a run, or a run's caller called back. */
     private static String busy() {
-        return DEPTH.get()[0] > 0 ? "a plan runs"
-                : "a judgment is decided after its run, or a run's caller is called back for it";
+        return DEPTH.get()[0] > 0 ? "a plan runs" : "a run's caller is called back for it";
     }
 
-    /** A judgment decided AFTER a run (a held compatibility appeal, P1, 2026-11-07): it plans nothing -- the planning
-     *  seams refuse as inside a run -- and reads only plans planned ahead, each a run of its own. Close it when the
-     *  judgment ends. */
-    public static Judging judging() {
-        JUDGING.get()[0]++;
-        return () -> JUDGING.get()[0]--;
-    }
+    // (judging, a judgment decided AFTER a run -- a held compatibility appeal, P1, 2026-11-07: deleted with the hold, the
+    // one-seam program's build 1, 2026-12-04; every judgment is decided in its run)
 
     /** A run's caller called back around it (the full audit's must-fix, 2026-11-09: the wall's blind spot at exec's
      *  entry): the sink a caller makes from the plan, the session it opens for the plan's target, the answer's sink --

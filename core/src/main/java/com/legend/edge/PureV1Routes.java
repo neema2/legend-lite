@@ -31,7 +31,7 @@ import static com.legend.edge.ExecuteInputs.runtimeOf;
  * legend-engine's {@code pure/v1} API, served EXACTLY, at the edge (phase D's D1.0b, the orchestrator's ruling of
  * 2026-11-12: "move pure/v1's upstream routes, TestDataRoutes and the server's composition root to the edge"):
  * upstream's paths, request and answer shapes, and its texts -- each call planned through the edge's dialects
- * ({@link PureText#PURE_V1}: its values' texts are upstream's, and its meaning legend-engine's) and run by the {@link Runner} its host
+ * ({@link PureText#EDGE_CONNECTION}: its values' texts are upstream's, and its meaning legend-engine's) and run by the {@link Runner} its host
  * hands it ({@link EdgeServer}'s, the edge's dialects too). Until 2026-11-12 these routes were
  * {@code server.LiteV1Api}'s, beside lite's own; lite's own routes ({@code /api/lite/v1}, the hosts' plan halves) stay
  * the product's there (G5: the edge depends on the product, never the reverse). Each call is a pure function of its
@@ -191,7 +191,7 @@ public final class PureV1Routes {
     public static Answer compile(String body) {
         List<String> errors = new ArrayList<>();
         Answer a = answer(400, "COMPILATION", () -> {
-            errors.addAll(ModelInput.of(request(body)).compileErrors(PureMessages::compile));
+            ModelInput.of(request(body)).compileFailures().forEach(e -> errors.add(PureMessages.compile(e)));
             return "{\"message\":\"OK\",\"defects\":[]}";
         });
         // a body's message names its element ("in function '...'")
@@ -282,12 +282,12 @@ public final class PureV1Routes {
                 // a value the program wrote and folds (a String or Boolean literal, a model's DDL text): upstream's own
                 // constant node (M5, the user's ruling); a diagnostic's (print) stays refused below, as upstream refuses
                 // it (S128); a value the database computes (|1+1) is a statement, below
-                if (query.executionPlan(runtime, java.util.Set.of(), PureText.PURE_V1).root() instanceof com.legend.executionplan.ExecutionPlan.Constant constant
+                if (query.executionPlan(runtime, java.util.Set.of(), PureText.EDGE_CONNECTION).root() instanceof com.legend.executionplan.ExecutionPlan.Constant constant
                         && !answersADiagnostic(query)) {
                     return Json.toCompact(constantPlan(constant));
                 }
                 com.legend.Compiler.Target target = query.target();
-                QueryPlan plan = query.plan(runtime, PureText.PURE_V1);
+                QueryPlan plan = query.plan(runtime, PureText.EDGE_CONNECTION);
                 // upstream's plan and nothing beside it (M5, the user's ruling of 2026-11-11: "yes, take out of
                 // compatibility plan"): legend-engine's SingleExecutionPlan reader fails on an unknown field, and
                 // lite's own plan -- what runs a data: payload, a file: path, a pivot's keys -- reaches a lite host by
@@ -374,8 +374,8 @@ public final class PureV1Routes {
      *  only mode for engine for everything", claude/compat-program 25ede64f §1): the query the route plans and runs.
      *  A comparison across types is the database's own: the query is typed under legend-engine's comparison setting
      *  ({@link EngineComparisons}; asked where the query is typed, before anything reads it). Every other difference is decided
-     *  where the query is planned, in this door's style ({@link PureText#PURE_V1}): the lowering asks legend-engine's
-     *  table for each call ({@link EngineTable}), by the planner's stamp of the code legend-engine's own Java runs,
+     *  where the query is typed: the type-checker writes legend-engine's own function for each such call (L4; its
+     *  table, {@code EngineTable}, until then), the planner settles where it runs from the program's shape,
      *  and a call whose answer is not checked on the request's database is refused by name there, before anything is
      *  sent (the edition program's step 2, 2026-11-25: until then a rewrite of the typed query at this door,
      *  PureMeaningRewrite). */
@@ -387,7 +387,7 @@ public final class PureV1Routes {
      *  (the seed's query is the one whose meaning chooses the keys), or refused by name. Here, with the door's other
      *  plannings, because the door's style is selected by the pure/v1 routes' module alone. */
     static com.legend.sql.SqlQuery loweredSeed(com.legend.TypedQuery seed, String runtime) {
-        return com.legend.planner.ProductStatements.lowerTestDataSeed(asLegendEngine(seed), runtime, PureText.PURE_V1);
+        return com.legend.planner.ProductStatements.lowerTestDataSeed(asLegendEngine(seed), runtime, PureText.EDGE_CONNECTION);
     }
 
     /**
@@ -428,7 +428,9 @@ public final class PureV1Routes {
     /**
      * The plan legend-engine generates for a relational TDS query: a
      * {@code relationalTdsInstantiation} root over one {@code sql} node. Key order is the
-     * engine's ({@code _type} first, then alphabetical).
+     * engine's ({@code _type} first, then alphabetical). One statement, one node: what lite knew of legend-engine's
+     * multi-node plans (allocations, the in-list's temp-table block, enumeration forms) was a test-only text printer,
+     * deleted; where to find it again is docs/records/engine-plan-generator-NOTE-2026-12-04.md.
      */
     static Map<String, Object> executionPlan(QueryPlan plan, Map<String, Object> connection) {
         List<Map<String, Object>> tdsColumns = new ArrayList<>();

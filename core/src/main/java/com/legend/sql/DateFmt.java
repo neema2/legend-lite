@@ -73,6 +73,12 @@ public sealed interface DateFmt {
      *  zeros. Until 2026-11-22 six digits, which cut a value's nanoseconds. */
     static final List<DateFmt> ISO_NANO_Z = concat(ISO_NANO, new Text("Z"));
 
+    /** {@code yyyy-MM-dd HH:mm:ss}: a date-time's text to the second, as legend-engine's test-data CSV writes it
+     *  ({@code toCSVString}'s {@code SimpleDateTimeFormat}, helperFunctions.pure:214-243; register S306), the format its
+     *  edition's test-data generator writes (C13 of the one-edition program, 2026-12-03). */
+    static final List<DateFmt> SECONDS = List.of(Part.YEAR4, new Text("-"), Part.MONTH2, new Text("-"), Part.DAY2,
+            new Text(" "), Part.HOUR2, new Text(":"), Part.MIN2, new Text(":"), Part.SEC2);
+
     private static List<DateFmt> concat(List<DateFmt> head, DateFmt... tail) {
         java.util.List<DateFmt> out = new java.util.ArrayList<>(head);
         out.addAll(List.of(tail));

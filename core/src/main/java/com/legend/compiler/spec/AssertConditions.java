@@ -390,7 +390,7 @@ public final class AssertConditions {
         TypedSpec cur = s;
         while (cur instanceof TypedNativeCall n && n.args().size() == 1
                 && (n.callee().qualifiedName().equals("meta::json::toPrettyJSONString")
-                        || n.callee().qualifiedName().equals("meta::json::parseJSON"))) {
+                        || n.writtenName().equals("meta::json::parseJSON"))) {
             cur = n.args().get(0);
         }
         return cur;
@@ -486,7 +486,7 @@ public final class AssertConditions {
             return native1(ctx, "meta::pure::functions::boolean::not", a.get(0), Type.Primitive.BOOLEAN);
         }
         if (fqn.equals(com.legend.compiler.element.type.PlatformTypes.ASSERT_EQUALS) && a.size() >= 2) {
-            return specs.asThisQueryCompares(native2(ctx, "meta::pure::functions::boolean::equal", a.get(0), a.get(1),
+            return specs.asTheEditionMeans(native2(ctx, "meta::pure::functions::boolean::equal", a.get(0), a.get(1),
                     Type.Primitive.BOOLEAN));
         }
         if (fqn.equals("meta::pure::functions::asserts::assertEqWithinTolerance") && a.size() >= 3) {
@@ -552,7 +552,7 @@ public final class AssertConditions {
         TypedSpec over = java.util.Objects.requireNonNull(minus(specs.ctx(), declared(specs,
                 com.legend.builtin.Pure.ABS__NUMBER_1, List.of(apart), Type.Primitive.NUMBER), declared(specs,
                 com.legend.builtin.Pure.ABS__NUMBER_1, List.of(tolerance), Type.Primitive.NUMBER)), "minus over Numbers");
-        return java.util.Objects.requireNonNull(specs.asThisQueryCompares(declared(specs,
+        return java.util.Objects.requireNonNull(specs.asTheEditionMeans(declared(specs,
                 com.legend.builtin.Pure.LESS_THAN_EQUAL__NUMBER_1__NUMBER_1, List.of(over, zeroLiteral()),
                 Type.Primitive.BOOLEAN)));
     }
@@ -798,9 +798,9 @@ public final class AssertConditions {
                 && ts.args().size() == 1 && Type.isRelation(ts.args().get(0).info().type())) {
             return new RenderedSide(ts.args().get(0), true);
         }
-        if (s instanceof TypedNativeCall j && isJoin(j) && j.args().size() == 2
-                && j.args().get(1) instanceof TypedCString) {
-            TypedSpec coll = chase.apply(j.args().get(0));
+        if (s instanceof TypedNativeCall j && isJoin(j) && j.writtenArgs().size() == 2
+                && j.writtenArgs().get(1) instanceof TypedCString) {
+            TypedSpec coll = chase.apply(j.writtenArgs().get(0));
             // rows->map(r | $r.values->makeString(cs)) — the grid itself; or
             // rows->map(r | $r.values) — the cells flattened row-major
             if (coll instanceof com.legend.compiler.spec.typed.TypedMap map
@@ -822,9 +822,9 @@ public final class AssertConditions {
                         && lam.parameters().size() == 1 && lam.parameters().get(0).equals(pv.name())) {
                     return new RenderedSide(relation, true);
                 }
-                if (body instanceof TypedNativeCall inner && isJoin(inner) && inner.args().size() == 2
-                        && inner.args().get(1) instanceof TypedCString
-                        && rowCellsRead(inner.args().get(0))) {
+                if (body instanceof TypedNativeCall inner && isJoin(inner) && inner.writtenArgs().size() == 2
+                        && inner.writtenArgs().get(1) instanceof TypedCString
+                        && rowCellsRead(inner.writtenArgs().get(0))) {
                     return new RenderedSide(relation, true);
                 }
             }
@@ -848,7 +848,7 @@ public final class AssertConditions {
     }
 
     private static boolean isJoin(TypedNativeCall c) {
-        String fqn = c.callee().qualifiedName();
+        String fqn = c.writtenName();
         return PlatformTypes.STRING_MAKE_STRING.equals(fqn) || PlatformTypes.STRING_JOIN_STRINGS.equals(fqn);
     }
 
@@ -871,7 +871,7 @@ public final class AssertConditions {
         return s instanceof com.legend.compiler.spec.typed.TypedMap m
                 && m.mapper() instanceof TypedLambda lam && lam.body().size() == 1
                 && lam.body().get(0) instanceof TypedNativeCall ts
-                && PlatformTypes.TO_STRING.equals(ts.callee().qualifiedName())
+                && PlatformTypes.TO_STRING.equals(ts.writtenName())
                 && rowCellsRead(m.source());
     }
 

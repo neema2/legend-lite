@@ -1981,7 +1981,7 @@ public class MariaDb extends AnsiSqlRenderer {
             // DuckDB's // truncates toward zero, NULL for a zero divisor: DIV
             case INT_DIVIDE -> intDivide(writer, c);
             case ROUND_HALF_UP -> roundHalfUp(writer, a);
-            // the database's own ROUND over the arguments as given (an edition's table's rule, NamedRule.ROUND_AS_GIVEN)
+            // the database's own ROUND over the arguments as given (legend-engine's roundOfTheDatabase, L4)
             case ROUND_RAW, DECIMAL_RAW -> asGiven(writer, c, "ROUND", null);
             case CBRT -> writer.append("(CASE WHEN ").expr(a.get(0), 4).append(" < 0 THEN -POW(-(").expr(a.get(0), 0)
                     .append("), 1.0E0 / 3) ELSE POW(").expr(a.get(0), 0).append(", 1.0E0 / 3) END)");

@@ -166,7 +166,7 @@ public sealed interface SqlSource {
             implements SqlSource {
 
         /** SYNTHETIC frame marker (not a model identity): the engine's
-         * join-distinct exists key subselect (ExistsJoinForm) — dialects
+         * join-distinct exists key subselect (ExistsJoins) — dialects
          * group-number its interior and spell its DISTINCT keys bare. */
         public static final String EXISTS_KEYS_FRAME = "existsKeys";
 

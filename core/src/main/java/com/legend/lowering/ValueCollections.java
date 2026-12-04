@@ -444,7 +444,7 @@ public final class ValueCollections {
         return joined;
     }
 
-    /** A row's cells joined where NO cell is skipped (a door's rule, {@link NamedRule#EMPTY_CELL_TEXT_AS_TDS_NULL},
+    /** A row's cells joined where NO cell is skipped (the editions' {@code makeStringWritingEmpty},
      *  whose every cell has a text): the cells' {@code texts} and the separator one after another, a static
      *  concatenation -- an empty separator, the one-argument {@code makeString}'s, is no part, and one cell alone is
      *  itself -- then (start?) and (end?) as {@link #rowCellsJoin} writes them. No cell at all is that join's own

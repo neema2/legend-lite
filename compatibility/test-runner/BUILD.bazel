@@ -43,6 +43,20 @@ file_list(
     ],
 )
 
+# the harness's sources, for the one-edition finish line's scan of its properties (L1, 2026-12-02): the test runner's,
+# compatibility's, and the core's reads (PCT's and the corpus's sources among them, and the core's test lanes' floor)
+file_list(
+    name = "harness_sources",
+    testonly = True,
+    srcs = [
+        ":srcs",
+        "//compatibility/test-harness:srcs",
+        # the core's reads, PCT's and the corpus's sources among them
+        "//core:guard_reads",
+        "//test-runner:srcs",
+    ],
+)
+
 # legend-engine's service tests (phase D's D1.4, 2026-11-15; testonly since 2026-11-26): the service test runner, its
 # writer of legend-engine's PURE_TDSOBJECT and the service-test comparator
 _SERVICE_TEST_SRCS = [
@@ -74,8 +88,9 @@ legend_java_library(
     name = "service_tests",
     testonly = True,
     srcs = _SERVICE_TEST_SRCS,
+    # :test_runner for EngineProjectAudience, the audience a service test is run as (L4, 2026-12-03, F09)
     deps = [
-        "//base", "//json", "//core:compiler", "//core:edge", "//core:error", "//core:exec", "//core:execution_plan",
+        ":test_runner", "//base", "//json", "//core:compiler", "//core:edge", "//core:error", "//core:exec", "//core:execution_plan",
         "//core:model", "//core:planner", "//core:protocol", "//core:result", "//core:sql", "//core:values",
         "//test-runner:test", "//test-runner:test_execution", "//test-runner:test_plan", "//test-runner:testexec",
     ],
@@ -153,7 +168,9 @@ legend_java_library(
 )
 
 # the comparison's canaries (the audit of 2026-12-01, S7): a door with a planted dialect leak is UNEXPLAINED, a door
-# whose table names a row is EXPLAINED by it, and a leak seen only under the row is still UNEXPLAINED. Planning only.
+# whose code is typed in legend-engine's edition and writes nothing of its own is IDENTICAL, and a leak seen only where
+# that edition's code reaches is still UNEXPLAINED (until L5, 2026-12-03, a plan the edition moved was EXPLAINED by it).
+# Planning only.
 junit_test(
     name = "door_parity_canary_test",
     memory_mb = 1024,
@@ -161,9 +178,12 @@ junit_test(
     srcs = ["src/test/java/com/legend/doorparitycanary/DoorParityCanaryTest.java"],
     select = ["--select-class=com.legend.doorparitycanary.DoorParityCanaryTest"],
     tags = ["edge_test"],
+    # //core:edge: legend-engine's edition rows, which a body typed in its edition reads (L4 of the one-edition program,
+    # 2026-12-02: the door's table, which the canary's style carried, became the edition's rows)
     deps = [
         ":door_parity_lib",
         "//core",
+        "//core:edge",
         "//core:test_backends",
         "//json",
         "//test-runner:test_runner",
@@ -188,7 +208,7 @@ junit_test(
     visibility = ["//core:__pkg__", "//gates:__pkg__"],
 )
 
-# the same tests at legend-engine's own tests' door (testing/EdgeProgram reads -Dlegend.edge.program.door; step 6B's
+# the same tests at legend-engine's own tests' door (testing/EdgeProgram reads the harness's door, -Dlegend.harness.door, compat.HarnessDoor, since L8 of 2026-12-02; step 6B's
 # slice 7, 2026-11-28: //core:core_edge_tests_as_legend_engine until these tests moved here, step 9, 2026-11-30)
 junit_test(
     name = "tests_as_legend_engine",
@@ -196,7 +216,7 @@ junit_test(
     size = "large",
     exclude_tags = COMPAT_EXCLUDED_TAGS,
     select = compat_test_classes(),
-    jvm_flags = ["-Dlegend.edge.program.door=engine"],
+    jvm_flags = ["-Dlegend.harness.door=engine"],
     tags = ["edge_test"],
     runtime_deps = [
         ":tests_lib",
@@ -422,6 +442,7 @@ junit_test(
         "//core:edge_direct_dependents_planted",
         "//core:edge_jars",
         ":system_sources",
+        ":harness_sources",
         "//core:shipped_edge_reach",
         "//core:shipped_edge_reach_planted",
         "//core:shipped_edge_roots",
@@ -433,6 +454,7 @@ junit_test(
     ],
     jvm_flags = [
         "-Dlegend.sources=$(rlocationpath :system_sources)",
+        "-Dlegend.harness_sources=$(rlocationpath :harness_sources)",
         "-Dlegend.compat.build_file=$(rlocationpath BUILD.bazel)",
         "-Dlegend.compat.tests_bzl=$(rlocationpath tests.bzl)",
         "-Dlegend.product.jars=$(rlocationpath :system_product_jars)",

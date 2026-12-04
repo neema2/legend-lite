@@ -28,10 +28,18 @@ final class JsonLane {
             rules.put(f, (n, args) -> new SqlExpr.Cast(args.get(0),
                     SqlType.Scalar.JSON, SqlExpr.Reason.CARRIER));
         }
-        // parseJSON, the style's form (the audit's J2, RULED by the user 2026-11-17): the product's the text as written;
-        // legend-engine's parser's one tolerance, '}{' read as '},{', the edge's
+        // parseJSON: the text as written, the strict JSON cast (the audit's J2, RULED by the user 2026-11-17)
         for (com.legend.model.FunctionId f : Pure.AT_JSON_PARSE_JSON) {
-            rules.put(f, (Scalars.StyledRule) (n, args, styled) -> styled.forms().parsedJson(args.get(0)));
+            rules.put(f, (n, args) -> new SqlExpr.Cast(args.get(0), SqlType.Scalar.JSON, SqlExpr.Reason.CARRIER));
+        }
+        // parseJsonLeniently, legend-pure's parseJSON, which legend-pure's and legend-engine's editions write for it
+        // (L4 of the one-edition program, 2026-12-02; the edge's lowering form until then): its parser's one tolerance,
+        // two objects with no comma between them ('}{', a corpus golden's testSubTypeAtRootLevelWithInheritanceMapping)
+        // read as two elements ('},{') before the strict cast
+        for (com.legend.model.FunctionId f : Pure.AT_LEGEND_LITE_PARSE_JSON_LENIENTLY) {
+            rules.put(f, (n, args) -> new SqlExpr.Cast(SqlExpr.Call.of(SqlFn.REGEXP_REPLACE, args.get(0),
+                    new SqlExpr.StringLit("\\}\\s*\\{"), new SqlExpr.StringLit("},{"), new SqlExpr.StringLit("g")),
+                    SqlType.Scalar.JSON, SqlExpr.Reason.CARRIER));
         }
         for (com.legend.model.FunctionId f : Pure.AT_JSON_GET_VALUE) {
             rules.put(f, (n, args) -> SqlExpr.Call.of(SqlFn.VARIANT_GET,

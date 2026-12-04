@@ -92,11 +92,22 @@ class TerminalRowsFrozenTest {
             Map.entry("lowering/DateFormats.java | +0000 | 1 | STAYS", "D register 2026-11-12 (pattern letter Z)"),
             // INPUT read, no spelling written
             Map.entry("lowering/LiteralSpelling.java | +0000 | 1 | STAYS", "C5 step C 2026-11-17 (input read)"),
-            Map.entry("lowering/Scalars.java | +0000 | 1 | STAYS", "D1.2 2026-11-15 (input read)"),
+            // (1 STAYS -> 2 RULED, 2026-12-03, census C11: the written DateTime's text legend-pure's and legend-engine's
+            // editions call, Scalars.dateTimeTextAsPure, beside the input read)
+            Map.entry("lowering/Scalars.java | +0000 | 2 | RULED", "the user's ruling of 2026-12-03 (census C11, \"Okay"
+                    + " let's do it\"): a written DateTime prints its written text and +0000 in legend-pure's and"
+                    + " legend-engine's editions; D1.2 2026-11-15's input read beside it"),
             Map.entry("protocol/ts/TsShow.java | +0000 | 1 | STAYS", "main 3a217086a (#81) 2026-11-14 (input read)"),
             // the user's ruling on H2's keywords and its session half
             Map.entry("sql/dialect/H2.java | ENGINE_LEXICON | 3 | RULED", "the user's ruling (H2's lexicon), listed 2026-11-16"),
             Map.entry("sql/dialect/H2.java | SET NON_KEYWORDS | 1 | RULED", "S5 2026-11-16 (the same ruling's session half)"),
+            // legend-pure's name for an anonymous instance, the function legend-pure's and legend-engine's editions
+            // call written in SQL (2026-12-03, L4 of the one-edition program, census C08; the edge's EdgePureOnlyTexts
+            // until then)
+            Map.entry("lowering/PureTexts.java | @_ | 1 | RULED", "the user's ruling of 2026-12-02, item 22 (7) of the"
+                    + " plan of record (\"okay\": lite keeps refusing the legend-pure-only texts, at the type-checker), and"
+                    + " the text rule of 2026-11-29 (\"an instance's toString stays there too, legend-pure's own name for an"
+                    + " instance, compatibility only\")"),
             // TDSNull as INPUT and LANGUAGE: the #TDS cell token, Pure's class, the sentinel ^TDSNull() lowers to
             Map.entry("compiler/element/type/PlatformTypes.java | TDSNull | 1 | STAYS", "C5 step C, C-2 2026-11-17 (language)"),
             Map.entry("compiler/spec/TdsChecker.java | TDSNull | 1 | STAYS", "C5 step C, C-2 2026-11-17 (language)"),

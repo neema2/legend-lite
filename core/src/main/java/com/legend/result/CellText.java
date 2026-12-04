@@ -35,44 +35,17 @@ public final class CellText {
      *  a StrictDate's day; a DateTime as the product writes one ({@link #productTime}); a structure or a text-carried value as its
      *  own text. */
     public static String pure(Object cell, ExecutionPlan.Column c) {
-        return pure(cell, c.type(), c, PRODUCT);
+        return pure(cell, c.type(), c);
     }
 
-    /** {@link #pure} with a date's text written by {@code dates}: the product's ({@link #PRODUCT}), or the one a
-     *  compatibility route hands its writer (legend-pure's, the edge's; W4's audit, 2026-11-16). */
-    public static String pure(Object cell, ExecutionPlan.Column c, Forms dates) {
-        return pure(cell, c.type(), c, dates);
-    }
-
-    /** A CELL'S FORMS (the audit's K13, 2026-11-17; a date's text alone until then, {@code DateText}, W4's audit,
-     *  2026-11-16): the product's ({@link #PRODUCT}: register S312's dates, a List's and a Map's text their JSON, the
-     *  one text the JSON output writes, the user's ruling of 2026-11-10), or legend-pure's ({@code
-     *  edge.Presenter.LEGEND_PURE}), which the edge's receivers hand the writer they make (DoD-2: an edge answer does
-     *  not move with the product's). No default: each form answers both. */
-    public interface Forms {
-        /** {@code d}'s text: {@code type} the Pure type it is read under, {@code c} its column, {@code nested} whether
-         *  it is a structure's element (which has no column of its own). */
-        String date(PureDateLiteral d, String type, ExecutionPlan.Column c, boolean nested);
-
-        /** A List's or a Map's text, {@code value} of Pure type {@code type} in column {@code c}. */
-        String structure(Object value, String type, ExecutionPlan.Column c);
-    }
-
-    /** The product's forms: S312's dates; a List's and a Map's text the JSON its JSON output writes. */
-    public static final Forms PRODUCT = new Forms() {
-        @Override
-        public String date(PureDateLiteral d, String type, ExecutionPlan.Column c, boolean nested) {
-            return nested ? productNested(d) : productDate(d, type, c);
-        }
-
-        @Override
-        public String structure(Object value, String type, ExecutionPlan.Column c) {
-            return Json.toCompact(CellText.structure(declared(value), c, this));
-        }
-    };
+    // (pure with a date's text written by a cell's forms, and the forms themselves -- Forms, the product's PRODUCT and
+    // legend-pure's, the edge's, which its receivers handed the writer they made (the audit's K13, 2026-11-17; W4's
+    // audit, 2026-11-16): deleted 2026-12-03, the one-edition program's L7, census C34. The product writes its own
+    // text; the edge re-spells the cells a writer writes as text in legend-pure's words before they reach it, by the
+    // writer's own rule (ArrowWriter.kind), edge.Presenter.legendPureCells)
 
     /** {@link #pure} of a cell, or a structure's element, of Pure type {@code type} ({@code c} the column it is in). */
-    private static String pure(Object cell, String type, ExecutionPlan.Column c, Forms dates) {
+    private static String pure(Object cell, String type, ExecutionPlan.Column c) {
         String collection = collectionClass(type);
         return switch (cell) {
             case Long l -> Long.toString(l);
@@ -81,20 +54,19 @@ public final class CellText {
             case BigDecimal d -> type.equals("Float") ? carriedFloat(d) : d.toPlainString();
             case Boolean b -> b.toString();
             case String s -> s;
-            case PureDateLiteral d -> dates.date(d, type, c, false);
+            case PureDateLiteral d -> productDate(d, type, c);
             case PureTimeLiteral t -> t.canonicalText();
-            // a List's text, the forms' (the audit's K13, 2026-11-17): the product's its JSON array, legend-pure's the
-            // prelude's List.toString() (joinStrings('[', ', ', ']'), the edge's)
-            case List<?> l when collection.equals("List") -> dates.structure(l, type, c);
+            // a List's text: its JSON array (legend-pure's, the prelude's List.toString(), joinStrings('[', ', ', ']'),
+            // is the edge's: edge.Presenter.legendPureCells)
+            case List<?> l when collection.equals("List") -> Json.toCompact(structure(declared(l), c));
             // a Pair prints '<first, second>' (the prelude's Pair.toString())
             case Map<?, ?> m when collection.equals("Pair") -> {
                 List<String> args = typeArguments(type);
-                yield "<" + element(m.get("first"), args.get(0), c, dates) + ", "
-                        + element(m.get("second"), args.get(1), c, dates) + ">";
+                yield "<" + element(m.get("first"), args.get(0), c) + ", "
+                        + element(m.get("second"), args.get(1), c) + ">";
             }
-            // a Map's text, the forms' (the audit's K13, 2026-11-17): the product's its JSON object, legend-pure's its
-            // entries as 'key=value' in braces (the edge's)
-            case Map<?, ?> m when collection.equals("Map") -> dates.structure(m, type, c);
+            // a Map's text: its JSON object (legend-pure's, its entries as 'key=value' in braces, is the edge's)
+            case Map<?, ?> m when collection.equals("Map") -> Json.toCompact(structure(declared(m), c));
             // a user class's instance prints its repository id, interpreted Pure's anonymous instance name (the
             // lowering's own rule, Scalars.pureToString: "@_" and the instance's identity)
             // an instance's text is refused in the product (register S314: objects are refused, pointing to graph
@@ -107,15 +79,13 @@ public final class CellText {
 
     /** A structure's element as Pure prints it inside its parent's text. A Pure collection holds no null, so a null
      *  element is a decode fault, refused by name rather than printed as some text. */
-    /** An element's text in a structure of column {@code c} (a null has none), under {@code dates}: the edge's
-     *  legend-pure form reads it. */
-    public static String element(@com.legend.base.Nullable Object v, String type, ExecutionPlan.Column c,
-            Forms dates) {
+    /** An element's text in a structure of column {@code c} (a null has none). */
+    private static String element(@com.legend.base.Nullable Object v, String type, ExecutionPlan.Column c) {
         if (v == null) {
             throw new IllegalArgumentException("column '" + c.name() + "' (" + c.type() + "): a null " + type
                     + " inside a structure has no Pure text");
         }
-        return pure(v, type, c, dates);
+        return pure(v, type, c);
     }
 
     /** The platform collection class a Pure type names ({@code List}, {@code Pair}, {@code Map}), else the empty
@@ -163,15 +133,15 @@ public final class CellText {
      *  by the rules of a cell of its own kind -- a float, a date, a time spelled as one is, never as the JSON library
      *  would spell a Java value: Pure's tokens (legend-engine's are the edge's, {@code edge.Presenter}). A nested
      *  value has no column of its own, so a date is its day where it has no time of day, else a timestamp's text. */
-    private static Json.Node structure(@com.legend.base.Nullable Object v, ExecutionPlan.Column c, Forms dates) {
+    private static Json.Node structure(@com.legend.base.Nullable Object v, ExecutionPlan.Column c) {
         return switch (v) {
             case null -> Json.nil();
             case Map<?, ?> m -> {
                 java.util.LinkedHashMap<String, Json.Node> fields = new java.util.LinkedHashMap<>();
-                m.forEach((k, x) -> fields.put(String.valueOf(k), structure(x, c, dates)));
+                m.forEach((k, x) -> fields.put(String.valueOf(k), structure(x, c)));
                 yield new Json.Obj(fields);
             }
-            case List<?> l -> new Json.Arr(l.stream().map(x -> structure(x, c, dates)).toList());
+            case List<?> l -> new Json.Arr(l.stream().map(x -> structure(x, c)).toList());
             case Long n -> Json.num(n);
             case Integer n -> Json.num(n);
             case BigInteger b -> token(b.toString(), new BigDecimal(b));
@@ -180,7 +150,7 @@ public final class CellText {
             case BigDecimal d -> token(d.toPlainString(), d);
             case Boolean b -> Json.bool(b);
             case String s -> Json.str(s);
-            case PureDateLiteral d -> Json.str(dates.date(d, "Date", c, true));
+            case PureDateLiteral d -> Json.str(productNested(d));
             case PureTimeLiteral t -> Json.str(t.canonicalText());
             default -> throw refused(v, c, "Pure's JSON token");
         };
@@ -190,11 +160,6 @@ public final class CellText {
      *  digits; a Float as Pure's text; a Decimal at its scale; a boolean; a text as a string; a date kind as a string
      *  of the product's text; a structure as its own JSON. */
     public static Json.Node pureJson(@com.legend.base.Nullable Object cell, ExecutionPlan.Column c) {
-        return pureJson(cell, c, PRODUCT);
-    }
-
-    /** {@link #pureJson} with a date's text written by {@code dates} ({@link #pure}'s note). */
-    public static Json.Node pureJson(@com.legend.base.Nullable Object cell, ExecutionPlan.Column c, Forms dates) {
         if (cell == null) {
             return Json.nil();
         }
@@ -206,10 +171,10 @@ public final class CellText {
             case BigInteger b -> token(b.toString(), new BigDecimal(b));
             case Boolean b -> Json.bool(b);
             case String s -> Json.str(s);
-            case PureDateLiteral d -> Json.str(dates.date(d, c.type(), c, false));
+            case PureDateLiteral d -> Json.str(productDate(d, c.type(), c));
             case PureTimeLiteral t -> Json.str(t.canonicalText());
-            case Map<?, ?> m -> structure(declared(m), c, dates);
-            case List<?> l -> structure(declared(l), c, dates);
+            case Map<?, ?> m -> structure(declared(m), c);
+            case List<?> l -> structure(declared(l), c);
             default -> throw refused(cell, c, "Pure's JSON token");
         };
     }
@@ -233,8 +198,8 @@ public final class CellText {
             case String s -> w.writeString(s);
             case PureDateLiteral d -> w.writeString(productDate(d, c.type(), c));
             case PureTimeLiteral t -> w.writeString(t.canonicalText());
-            case Map<?, ?> m -> Json.write(w, structure(declared(m), c, PRODUCT));
-            case List<?> l -> Json.write(w, structure(declared(l), c, PRODUCT));
+            case Map<?, ?> m -> Json.write(w, structure(declared(m), c));
+            case List<?> l -> Json.write(w, structure(declared(l), c));
             default -> throw refused(cell, c, "Pure's JSON token");
         }
     }

@@ -9,6 +9,8 @@ unordered-chain meta::pure::executionPlan::tests::tdsJoinTwoDBWithColumnMappedVi
 unordered-chain meta::pure::executionPlan::tests::tdsReturn
 unordered-chain meta::pure::executionPlan::tests::tdsTwoJoinThreeDB
 unordered-chain meta::pure::executionPlan::tests::testCrossDbPlanGenerationWithFromWithoutExternalMapping
+unordered-chain meta::pure::executionPlan::tests::testCrossDbPlanGenerationWithRelationFromWithOnlyRuntimes
+unordered-chain meta::pure::executionPlan::tests::testMapWithOpenVariable
 unordered-chain meta::pure::executionPlan::tests::testMapWithOpenVariableOutsideBlock
 unordered-chain meta::pure::executionPlan::tests::testTwoMappingsOneRuntime
 unordered-chain meta::pure::executionPlan::tests::testTwoMappingsOneRuntimeWithoutExternalMapping
@@ -120,6 +122,7 @@ unordered-chain meta::relational::tests::functions::pureToSqlQuery::calendarAggr
 unordered-chain meta::relational::tests::functions::sqlstring::testEnumPropertyEqualityIsNotNullSafe
 unordered-chain meta::relational::tests::functions::sqlstring::testEqualityInFilterOnOptionalProperties
 unordered-chain meta::relational::tests::functions::sqlstring::testHashFunctions
+unordered-chain meta::relational::tests::functions::sqlstring::testIsDistinctSQLGeneration
 unordered-chain meta::relational::tests::functions::sqlstring::testNonExecutableSQLString
 unordered-chain meta::relational::tests::functions::sqlstring::testNotEqualityForOptionalProperties
 unordered-chain meta::relational::tests::functions::sqlstring::testNotEqualityInFilterOnOptionalProperties
@@ -132,14 +135,15 @@ unordered-chain meta::relational::tests::functions::sqlstring::testToSQLStringAs
 unordered-chain meta::relational::tests::functions::sqlstring::testToSQLStringChar
 unordered-chain meta::relational::tests::functions::sqlstring::testToSQLStringForTDSStringJoin
 unordered-chain meta::relational::tests::functions::sqlstring::testToSQLStringJoinStrings
+unordered-chain meta::relational::tests::functions::sqlstring::testToSQLStringJoinStringsSimpleConcat
 unordered-chain meta::relational::tests::functions::sqlstring::testToSQLStringSplitPart
 unordered-chain meta::relational::tests::functions::sqlstring::testToSQLStringSubstrFoldsLiteralIndexes
 unordered-chain meta::relational::tests::functions::sqlstring::testToSQLStringSubstrWithComputedIndex
 unordered-chain meta::relational::tests::functions::sqlstring::testToSQLStringSubstringIsUncorrectedByDefault
 unordered-chain meta::relational::tests::functions::sqlstring::testToSQLStringToNumericCasts
 unordered-chain meta::relational::tests::functions::sqlstring::testToSQLStringWithCodeBlock
-unordered-chain meta::relational::tests::functions::sqlstring::testToSqlGenerationFirstDayOfWeek
-unordered-chain meta::relational::tests::functions::sqlstring::testToSqlGenerationMonth
+unordered-chain meta::relational::tests::functions::sqlstring::testToSQLStringWithLength
+unordered-chain meta::relational::tests::functions::sqlstring::testToSQLStringWithRepeatString
 unordered-chain meta::relational::tests::groupBy::datePeriods::testDayOfWeek
 unordered-chain meta::relational::tests::groupBy::datePeriods::testGroupByWithFilterFunction_noDatePath
 unordered-chain meta::relational::tests::groupBy::testAggToManyWithAverage
@@ -461,8 +465,6 @@ unordered-chain meta::relational::tests::mapping::sqlFunction::ltrim::testFilter
 unordered-chain meta::relational::tests::mapping::sqlFunction::ltrim::testProject
 unordered-chain meta::relational::tests::mapping::sqlFunction::mod::testFilter
 unordered-chain meta::relational::tests::mapping::sqlFunction::mod::testProject
-unordered-chain meta::relational::tests::mapping::sqlFunction::parseDecimal::testToSQLStringParseDecimalExecutioninH2
-unordered-chain meta::relational::tests::mapping::sqlFunction::parseDecimal::testToSQLStringParseDecimalSQLCompilationinH2
 unordered-chain meta::relational::tests::mapping::sqlFunction::parseInteger::testToSQLStringParseIntegerinH2
 unordered-chain meta::relational::tests::mapping::sqlFunction::pow::testFilter
 unordered-chain meta::relational::tests::mapping::sqlFunction::pow::testProject
@@ -488,6 +490,7 @@ unordered-chain meta::relational::tests::mapping::sqlFunction::tan::testFilter
 unordered-chain meta::relational::tests::mapping::sqlFunction::tan::testProject
 unordered-chain meta::relational::tests::mapping::sqlFunction::toString::testFilter
 unordered-chain meta::relational::tests::mapping::sqlFunction::toString::testProject
+unordered-chain meta::relational::tests::mapping::sqlFunction::trim::testTriminNotSybaseASE
 unordered-chain meta::relational::tests::mapping::sqlFunction::upper::testFilter
 unordered-chain meta::relational::tests::mapping::sqlFunction::upper::testProject
 unordered-chain meta::relational::tests::mapping::subType::testSubTypeMappingValidWhenMappedExplicitly
@@ -1210,6 +1213,7 @@ unordered-chain meta::relational::tests::tds::tdsExtend::testExtendsWithInClause
 unordered-chain meta::relational::tests::tds::tdsExtend::testFirstNotNullFunction
 unordered-chain meta::relational::tests::tds::tdsExtend::testFunctionOnStringColumn
 unordered-chain meta::relational::tests::tds::tdsExtend::testFunctionOnStringLiteral
+unordered-chain meta::relational::tests::tds::tdsExtend::testFunctionOnVariable
 unordered-chain meta::relational::tests::tds::tdsExtend::testIfWithEmptyExtension
 unordered-chain meta::relational::tests::tds::tdsExtend::testMultipleFunctions
 unordered-chain meta::relational::tests::tds::tdsExtend::testNoopFunctions

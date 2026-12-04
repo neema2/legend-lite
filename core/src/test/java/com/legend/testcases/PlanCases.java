@@ -232,7 +232,10 @@ public final class PlanCases {
 
         /** This form's writer of an answer of {@code shape} onto {@code out} (a plan streamed by the runner directly). */
         public com.legend.result.ResultSink writer(java.io.Writer out, ExecutionPlan.TdsResult.Shape shape) {
-            return output(out).writerFor(shape);
+            return switch (this) {
+                case CSV -> new com.legend.result.CsvWriter(out, shape);
+                case JSON -> new com.legend.result.JsonRowsWriter(out, shape);
+            };
         }
 
         /** This form onto {@code out}, as data: the result library makes its writer from the plan. */

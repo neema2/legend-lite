@@ -130,6 +130,6 @@ public final class DecodeShapes {
         return false;
     }
 
-    // (sourceColumn and stripDecodes: moved to edge.PlanEnumForm 2026-11-18, J40 -- legend-engine's plan text keeps
-    // enum columns raw; only the edge read them)
+    // (sourceColumn and stripDecodes: moved to the edge 2026-11-18, J40 -- legend-engine's plan text kept enum columns
+    // raw; only the edge read them; deleted with that text, build 3 of the one-edition program, 2026-12-04)
 }

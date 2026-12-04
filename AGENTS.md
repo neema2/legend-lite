@@ -87,9 +87,13 @@
 > (spec by VERIFICATION, never by LOADING), platform-owned so parsed
 > twins suppress. The line to draw: does the checkout feed the thing
 > UNDER TEST (fixture — fine) or the thing DOING THE JUDGING/RUNNING
-> (violation)? Mechanical guard: `Runner.registerLibrarySource` refuses
-> `meta::pure::functions::` elements
-> (`LibraryPlatformNamespaceGuardTest`).
+> (violation)? Mechanical guard: the corpus harness's loading refuses
+> `meta::pure::functions::` elements (`MinimalCorpus.refusePlatformNamespace`,
+> held by `LibraryPlatformNamespaceGuardTest`); it guards the corpus
+> harness's library sources, not a product road (the method was
+> `Runner.registerLibrarySource` until it moved; corrected 2026-12-04, the
+> user's "Okay" to piece 1's batch 3, row 5, and to D6 of
+> `docs/records/edition-homework/builds-2026-12-04/FOR-THE-USER.md`).
 >
 > **Upstream-fidelity tenet (the user, 2026-10-29; amended 2026-11-19 to the
 > goal the user ruled ~13:25 for the compatibility program, "Okay agree with
@@ -182,6 +186,98 @@
 >    permanent entry, and B5's goal is "the switch counts read one". `[CONVENTION
 >    until the edition's guards land, phase E1]`
 >
+> **The one-edition goal: consolidate and DELETE, proven** (the user, 2026-12-02: "make sure it's clear that we want to
+> consolidate and delete all other mechanisms and that has to be a proved goal/outcome - not good enough to build get
+> another mechanism - everything else must be consolidated and deleted") `[CONVENTION until its guard, L1]`. Every
+> mechanism that makes behaviour differ by who is asking -- 54 in product code, 199 decision points after the
+> type-checker, counted from the code on 2026-12-02 -- is deleted or moved to its kind's one home (the edition read by
+> the type-checker alone; the edition rows; the planner's facts about the program; the door's input, presenters and
+> connection data; one harness setting naming the door). Building a new mechanism beside the old ones is never the
+> outcome; a step is done when its old mechanism is gone, and success is the census's numbers reaching zero, held by
+> a guard -- made exact by the one-seam goal below, which says what "consolidated" means. Start at
+> `docs/records/edition-homework/one-edition-PLAN-2026-12-02.md`; the list is
+> `docs/records/edition-homework/one-edition-code-census-2026-12-02.md`.
+>
+> **The one-seam goal: the finish line, and the one meaning of "consolidated"** (the user, 2026-12-03: "shouldnt we
+> only have exactly one hook per blessed seam and that hook should only be used exactly once at that seam? each hook is
+> just a glorified if statement is it not?"; then "we need to write this down somewhere and make it the actual goal ...
+> so that is cannot be misunderstood", and "yes lets do it" to the wording below) `[CONVENTION until its guard,
+> OneSeamLedgerTest]`. Written because "are we consolidating the calls into one place?" was answered "yes" more than
+> once when the honest answer was "sometimes, but really no": the core's decision points went from 94 to 17, but the
+> test runner's stayed near 99, and the differences moved behind interfaces called from about 50 places (two
+> independent audits, `docs/records/edition-homework/handoff-2026-12-03/`).
+> Behaviour may differ by who is asking (lite, legend-pure or legend-engine; a door; a harness) only at these seams,
+> each with ONE hook, each hook called from ONE place:
+>
+> | Seam | Its one hook | Its one call site |
+> |---|---|---|
+> | The edition | the edition rows | the type-checker's reader (`compiler.spec.edition`) |
+> | The door's input | admit: program -> program, or a refusal | the door, before the planner |
+> | The door's presenter | present: typed answer -> text | the door, after the run |
+> | The harness | the harness's door table | the harness's run entry, once |
+>
+> (A fifth row, the planner's step after inlining (`planner.AfterInlining`, called at `planner.StepAfterInlining`), was
+> added on 2026-12-03 and DELETED by build 3 of the one-edition program, its commit Z (2026-12-04): its last use, a
+> table's DDL text for three tests, is written at the compatibility door's input since, and nothing after the door calls
+> out. The table is back to four places: the user, 2026-12-04, "Okay", to piece 1's batch 3, row 5, and to C5 of
+> `docs/records/edition-homework/builds-2026-12-04/FOR-THE-USER.md`. `planner.StepAfterInlining` keeps its name as the
+> planner's refusal of a function whose value the core does not compute, no seam.)
+>
+> Connection data (which database, its settings) is data the dialect reads, not a hook. A seam is added only on the
+> user's word, as a row of this table.
+> - **A hook** is any interface, abstract class, function-typed field or parameter, or enum constant with behaviour,
+>   whose implementation differs by who is asking. A product "does nothing" object (`NoEdgeRun.NONE`,
+>   `NoUpstreamPlans.NONE`; `StepAfterInlining.REFUSING` until build 3's commit Z deleted it, 2026-12-04) is a hook
+>   implementation, not an absence of one.
+> - **A flag** is a boolean or enum value that code branches on (a field, a parameter, a method answering "what am I",
+>   a comparison with a named door, style or product object). Flags are allowed nowhere but inside the edition rows'
+>   one reader.
+> - **A call site** is each place in main code that calls a hook, directly or through a wrapper.
+> - **"Consolidated" means the measured hooks and call sites equal the table above, and nothing else.** Fewer ifs is
+>   not consolidated; an if moved behind an interface is not consolidated; a do-nothing object in place of a null is
+>   not consolidated; a hook "in one class" called from many places is not consolidated.
+> - **Proof is a number.** `OneSeamLedgerTest` (compatibility's system guards) finds the hooks from the compiled
+>   classes itself (every type the edge, compatibility or the harness implements, and every type a door installs) --
+>   never from a list a session keeps -- counts their call sites, and pins both: shrink-only, a new hook or call site
+>   fails the build, a pin moves up only on the user's word. A planted second call site and a planted "what am I"
+>   method each fail it (its bite tests).
+> - **Every report leads with the numbers** ("hooks N -> target 4; call sites M -> target 4"). "Are we consolidating?"
+>   is answered by those two numbers, never by a description. Every step that claims to lower them gets an independent
+>   audit given this definition and the diff, never the author's conclusion.
+>
+> **Amended the same day, once the goal was measured against the code** (the user, 2026-12-03: "is the goal even
+> correct? if no, what should it be?", then "yes to both", to the two asks put to them: "the corrected finish line: five
+> places, and zero calls from outside a hook's place", and "adding the after-inlining row to the goal's table")
+> `[CONVENTION until the guard measures it: the one-seam program's first spike, the scoreboard]`.
+> 1. **The fifth place is the planner's one step after inlining**, the table's last row. Ruled for legend-engine's
+>    plan texts the same day (the plan of record's item 35, "one neutral core step") and proven needed: the spike that
+>    answered them before inlining broke three ways, and its audit found a wrong default it hid
+>    (`docs/records/edition-homework/one-edition-MAP-2026-12-03.md`, section 5). It was missing from the table.
+>    SUPERSEDED (2026-12-04): build 3 of the one-edition program deleted the step (commit Z, the orchestrator's ruling on
+>    the user's "Okay we can delete the second PlanGen"), and the table is back to four places (the user, 2026-12-04,
+>    "Okay", piece 1's batch 3, row 5).
+> 2. **The finish line is ZERO CALLS FROM OUTSIDE A HOOK'S PLACE, not "4 and 4".** The rule stands as written: a
+>    difference by who is asking lives only at a named place, and nothing in between calls out. What changes is the
+>    number that proves it. One hook called once cannot be reached by the design the spikes proved, and the guard's own
+>    list of call sites shows why: the result writer (`result.ResultSink`) is the product's own streaming protocol (its
+>    columns, its batches, its end), which the JSON, CSV and Arrow writers implement too, so one call would hold every
+>    answer whole; and the type-checker asks the edition rows ten different questions, every one of them inside the
+>    type-checker. Chasing "4 and 4" is how a step came to move a decision and call it progress (batch A: hooks 31 to
+>    33, the plan-text decision 15 calls to 14, measured by the guard on both commits). So:
+>    - every hook type belongs to exactly ONE of the places (five as ruled that day; four since build 3's commit Z,
+>      2026-12-04), named as one class;
+>    - the number that must reach zero is the calls into a hook from outside its place, and the flags with them;
+>    - the hook types of each place are listed, and the list grows only on the user's word.
+>
+>    A report then leads with "calls from outside a hook's place N -> 0; flags M -> 0; hook types K, each listed".
+>    Until the guard measures that number, a report leads with the two old numbers and says they are the old measure.
+> 3. **Unchanged:** what a hook and a flag are; what is NOT consolidation (fewer ifs, an if moved behind an interface, a
+>    do-nothing object in place of a null); proof by a guard that reads the compiled classes, never a list a session
+>    keeps; an independent audit of every step. And how the work is done (the user, the same day): "the thing that has
+>    been working is real spikes for each thing we are unsure about instead of trying to guess and then doing the work
+>    expertly after spike proves" -- each uncertain piece gets a spike with a pass or fail measured by the real suites,
+>    and only what passed is built and landed.
+>
 > Two readings were ruled the same minute. **Folds:** the compiler may fold
 > constants and facts fixed by the types, never row data. *Made precise by the
 > fold rule (the user, 2026-11-26: "Yes apply fold rule", then "Whole numbers
@@ -239,15 +335,19 @@
 >    the database: per row, inside a lambda, under any function outside the list) is lite's own text, a row of the
 >    register.
 > 6. **The product's SQL never imitates upstream's text.** What legend-engine itself sends to the database inside a
->    store query (its plain casts to text, its `TDSNull` word, its `trim`) is MEANING, a row of the door's table, not
->    printing.
+>    store query (its plain casts to text, its `TDSNull` word, its `trim`) is MEANING, not printing: a function of
+>    legend-engine's edition that the type-checker writes (the one-edition program's L4, 2026-12-02, amended under the
+>    plan of record's item 22 (4), "1-4 okay": a row of the door's table until then).
 >
 > Never: run anything in order to print (a pre-read, a query of its own); make the print a special kind of assert or
 > judgment; add a printing special case that none of 1 to 6 covers. Built: a query's answer since step 8's first
 > slices (`edge/PrintedRelations.lift`); a test body's sides since 2026-11-29 -- the door marks each print that is an
 > assert's argument (`compat/UpstreamPrints.marked`), the test planner plans its operand as any side
 > (`testplan/JudgePlans.plannedSide`), and the run hands the side's typed rows to the edge where it shapes them for the
-> host judge (`testexec/EdgeHearing`'s four `printed...` members, one per answer the plan states, `compat/PrintedSides`). The read before the body it replaced is deleted.
+> host judge (`testexec/EdgeHearing#printed`, one member the run calls once, answering a typed
+> `testexecutionplan.PrintedAnswer`, one variant per answer the plan states, each giving its own value rows;
+> `compat/PrintedSides`; the one-seam program's build C, 2026-12-04: four `printed...` members, one per answer, until
+> then). The read before the body it replaced is deleted.
 > The measurement (no recorded answer moved in the corpus or PCT's channel B; about 345 fewer statements a corpus run)
 > is `docs/records/edition-homework/step8/print-rule-spike-2026-11-28.md`; the design is
 > `docs/records/edition-homework/step8/printed-asserts-design-2026-11-28/README.md` (section 11); the five tenets are
@@ -273,8 +373,10 @@
 > 3. *Test:* can the format be said in one line without "as Java prints it"? Then SQL. Otherwise the edge.
 >
 > Applied 2026-11-29: `format`'s zero padding, `%r` and `toRepresentation`'s quotes, `%` and `D` are formats the
-> function defines and stay in SQL (`edge/EdgePureOnlyTexts`; an instance's `toString` stays there too, legend-pure's
-> own name for an instance, compatibility only); each row's text in test code (`$r.values->makeString(',')`, a cell's
+> function defines and stay in SQL (`lowering/PureTexts`, the functions legend-pure's and legend-engine's editions
+> call and lite's edition refuses where it is typed, since the one-edition program's L4, 2026-12-03, amended under the
+> plan of record's item 22 (4): `edge/EdgePureOnlyTexts` until then; an instance's `toString` stays there too,
+> legend-pure's own name for an instance, compatibility only); each row's text in test code (`$r.values->makeString(',')`, a cell's
 > `toString()` joined to literals) is a value's own spelling, the edge's (`edge/PureRelationText.rowTexts`). Measured:
 > `docs/records/edition-homework/step8/print-census-2026-11-29.md`.
 >
@@ -334,8 +436,11 @@
 >   under `!` or a `forAll` -- the equality answers for its empty side where it is written (`Lowerer.written`,
 >   `lowering.Equalities.emptySidesAsPure`). On lite's route and at legend-pure's door; legend-engine's door answers
 >   as legend-engine does, by where the comparison runs (legend-engine's equality is a function of its own,
->   `Pure.Lite.EQUAL_AS_WRITTEN_IN_PLACE`, read with the call's stamp in `Lowerer.written`; step 6B's slice 7,
->   2026-11-28: until then the lowering asked the door's table, `EditionTable.emptySideIsFalse`).
+>   `Pure.Lite.EQUAL_AS_WRITTEN_IN_PLACE`: outside any store query the planner makes it legend-pure's, worked out from
+>   the program's shape (`compiler.spec.edition.OutsideAStoreQuery`), and one that reaches `Lowerer.written` is inside
+>   a store query by construction. The one-edition program's P6 and L4, 2026-12-02, amended under the plan of record's
+>   item 22 (4): until then read with a stamp on the call; before step 6B's slice 7, 2026-11-28, the lowering asked
+>   the door's table).
 > - **`eq`** (the user, 2026-11-29, to the two answers put that day: "Yes to all decision"): `eq` is the same type
 >   and the same value, as legend-pure defines it -- `eq(1, 1D)` is false where `1 == 1D` is true -- and an object's
 >   identity (two instances written apart are never `eq`, whatever their keys). Two Pairs or Lists built apart,
@@ -394,7 +499,12 @@
 > - **Arithmetic keeps its typed promotion** (`1 + 1.5` is a Float): computing is not
 >   comparing.
 > - **Upstream's looseness lives at the doors:** legend-pure's door rewrites a
->   cross-type `==` to `false`, legend-engine's to the database's comparison.
+>   cross-type `==` to `false`, legend-engine's to the database's comparison inside a store query and to legend-pure's
+>   answer outside one, where legend-engine's own Java runs it (the one-edition program's item 14: outside a store
+>   legend-engine means Pure, its Java agreeing with legend-pure's but in the registered places, S456 to S460; L4,
+>   2026-12-03, amended under the plan of record's item 22 (4): until then the database's comparison wherever it stood).
+>   One case found since is the user's to rule (that plan's item 28): an Integer and a Float of one value each, which
+>   legend-engine's Java compares as Java primitives, `1 == 1.0` true, where legend-pure and lite answer false.
 >
 > **World-map tenet — ratified 2026-09-03 (`docs/WORLD_MAP.md`,
 > `docs/TENET_CHARTER.md` Clause 6):** Pure code is NATIVES (one Java SQL
@@ -440,7 +550,12 @@ tests. `test-runner/` is the test runner, built on the core: the test planner (`
 (`testexecutionplan`), the test's run (`testexec`), the Pure test runner (`test`), the test body's door
 (`testdoor.TestExecution`, `testdoor.ExecuteOptions`) and their tests. `compatibility/` is the test machinery under the compatibility
 rules: `compatibility/test-runner` (running a legend-engine project's own tests, its service test runner) and
-`compatibility/test-harness` (the SQL-text replay referee, the appeals, the corpus's harness hooks). A file is placed
+`compatibility/test-harness` (the SQL-text replay referee, the appeals, the corpus's harness hooks; an assert on
+legend-engine's SQL or plan text is recognised at the corpus's door, and its rows are sides of its assert, read at the
+assert; the harness judges them in one call -- the user, 2026-12-04, "Okay", to piece 1's batch 3, row 5, and to C1 of
+`docs/records/edition-homework/builds-2026-12-04/FOR-THE-USER.md`; the ruling of 2026-09-21, "a byte-equal text is the
+verdict, no replay", is SUPERSEDED by the user's words of 2026-12-04, "Even if the texts are equal, I don't mind always
+running the sql for row match no matter if equal or not", C4). A file is placed
 by what it is: product code in `core/`, the machinery that runs a Pure test body in `test-runner/`, what exists to run
 legend-engine's tests or judge against its text in `compatibility/`. Each module's main code has packages of its own:
 the test runner's are `testplan`, `testexecutionplan`, `testexec`, `test`, `probe` and `testdoor`; compatibility's is
@@ -543,7 +658,7 @@ user-visible error carries one of these eight.
 | `Compiler.compileModel(String)` | A→F | **STRICT** — first error aborts |
 | `Compiler.buildModule(ParsedModel)` | A→F | **TOLERANT** — poison-don't-drop, returns a wall map |
 | `Compiler.compileAllBodies(ctx)` | eager G over all bodies | **never throws**, returns walls |
-| `Compiler.compileErrors(String)` | A→F, then eager G over all bodies: a whole model | its errors as a list: the first element error alone, else every body's; both `compilation/compile` routes answer from it |
+| `Compiler.compileFailures(model, edition)` | A→F, then eager G over all bodies: a whole model, in the code's edition (legend-engine's routes read its text in legend-engine's grammar, `compileFailures(model, GrammarLevel.LEGEND_ENGINE, edition)`, as `compileModel(model, grammar)`: a lite extension refused in its words; the one-edition program's F02, 2026-12-03) | its errors as a list of typed failures: the first element error alone, else every body's; each `compilation/compile` route words them (lite's as its refusal record, legend-engine's in its own sentence, `edge.PureMessages`; the one-edition program's L7, 2026-12-03: until then the core took each door's words, `compileErrors`, which keeps lite's messages) |
 | `Compiler.query(ctx, query)` | names + G, typed once → `TypedQuery` | STRICT |
 | `TypedQuery.plan(runtime)` | G½ → J (also `.resultType`, `.expression`, `.target`; the lowering's own steps are the planner's, package-private in `planner/` since 2026-11-13 and 2026-11-14 (each named in the javadoc of `SystemArchitectureTest.thePlannersAreReachedByTheirListedEntriesAlone`); from outside the planner, the test planner and the lowering, a class (the root `Compiler` too, since 2026-11-14) reaches those packages by a listed entry point alone, by its full signature from its listed callers, default-deny, `ArchitectureTest.PLANNER_ENTRIES_ONLY`; `Compiler.lowerResolved` refuses an executeInDb's read inside itself) | STRICT — **the production seam** |
 | `Execution.run(...)` | A→K: the query planned by its one planning entry (`TypedQuery.executionPlan`), the plan run by exec's product run (`ProductRun`), its rows written in the caller's `Output` (a format and a stream, data: the result library makes the writer from the plan; 2026-11-09); `Execution.runOnProjectDatabases` is the server's (pure/v1's execute) | STRICT — **the production seam** |
@@ -693,8 +808,11 @@ Dialects: `AnsiSqlRenderer` → `DuckDb`, `Postgres`, `SQLite`, `MariaDb` (→ `
 `ClickHouse`, `Snowflake`, `Databricks`, `BigQuery`, `MongoDb` (whose text is an aggregation pipeline, not SQL:
 docs/MONGODB_PLAN_2026_10_16.md); `H2` (lite's one H2, 2.5.252; `H2Modern`, the second dialect a server's version
 chose, went 2026-11-05 with every plan's server versions). `com.legend.database.Databases` constructs the
-one a declared database type runs on; the compatibility edge's `PureText.dialect` subclasses each with upstream's
-spellings.
+one a declared database type runs on; a compatibility door plans in the same dialects (`PureText.dialect`), H2's given
+legend-engine's session settings as its connection's data (P8; census C03, L6). (Until 2026-12-02, its L2, the edge
+subclassed every database's dialect; ten of them overrode nothing since A2. The last two went in L3 and L4 the same
+day: H2's, and SQLite's, which wrote a Decimal's arithmetic as REAL where the product refuses it -- the user, that day:
+"for sqlite try to be consistent with other dbs"; item 22 (4) of the one-edition plan of record.)
 
 Render methods are switch **expressions** with **no `default ->` arm**, so
 javac enforces exhaustiveness. When a dialect genuinely cannot express a
@@ -816,6 +934,10 @@ otherwise, which is how it drifted:
 
 | Doc | What it is |
 |---|---|
+| `docs/records/edition-homework/one-edition-BUILD-PLAN-2026-12-04.md` | **The one-edition program's design and build plan of record** (the user, 2026-12-04: "should wrap up measurements and get to actual real plan and execute for real"): the design on one screen, six builds in order with what makes each done (the SQL-text assert in its final form; one preparation in the planner; no plan or SQL text for tests; `PlanStyle`; the guard and the rules; the landing), the one decision the plan forks on, what the user is asked and when. The plan that is EXECUTED; its reasons are the clean-sheet page below, its evidence `spikes-2026-12-03/RESULTS.md` |
+| `docs/records/engine-plan-generator-NOTE-2026-12-04.md` | **legend-engine's plan, generated by lite: where the code is** (the user, 2026-12-04: "we need a note to find the code when we want to fully flesh that out"): the product's generator (the legend-engine door's `generatePlan` route: one SQL node in legend-engine's plan JSON; how it works, what it does not do, how it is tested; no import), and the fuller, test-only generator the one-edition program deleted in its build 3, 2026-12-04 (class by class what it knew of legend-engine's multi-node plans, and the last commit that holds it). Read it before growing plan export or adding plan import |
+| `docs/records/edition-homework/one-edition-CLEAN-SHEET-2026-12-04.md` | **The direction of the one-edition program, on one page** (the user, 2026-12-04: "Have we written down your whole clean sheet vision and explain so compaction does not lose it?"): the clean-sheet answer the user liked, word for word ("I like everything you explained here - I very much like the vision and the program/test view") -- two goals hide inside "compatibility" (upstream's programs, a product promise; upstream's test suites, our measure of fidelity), the five things a clean sheet builds, an extension point is fine if a product would have it anyway; the referee explained and its plan in four parts; the measurements; the user's rulings of that day in their words; what is proven and what is opinion. A DIRECTION, not rulings: this file's rules stand where the two differ |
+| `docs/records/edition-homework/handoff-2026-12-03/START_HERE.md` | **Start here to continue the one-edition program from any account** (the user, 2026-12-03): the one-seam goal, the branches (PR #148, the step branch, batch A's scratch branch), batch A's state and what is left to land it, the order of work after it, how to run every check, the decisions waiting on the user, and the two independent audits of that day |
 | `docs/records/edition-homework/WHAT-IS-LEFT-2026-11-30.md` | **What is left after step 8's part A, in one list, in order** (the user, 2026-11-30: "do we have it written down anywhere like this consolidated and detailed in English"): step 9, step 8's part B, the plan PR #141 landed with (its parts A to G), the decisions waiting on the user, and what is parked |
 | `docs/records/edition-wrap-up-plan-2026-11-28.md` | **How the edition program is wrapped up** (the user, 2026-11-28): where each step stands, what is true today and what may not be claimed yet, the order of what is left (land 6B's slices, the doors, part 2, step 8 re-specified, step 9, step 10, `main`), and what makes a step done |
 | `docs/records/edition-program-START-HERE-2026-11-25.md` | **Start here for the edition program** (the user's rulings of 2026-11-25; branches `claude/compat-b3-nufdlk` and `claude/compat-b2-nufdlk`): every piece of code carries an edition (`lite`, `pure`, `engine`) read only by the typer; the whole context for a session with none -- background, every approach tried and why it was rejected, the rulings verbatim, the measurements, the open decisions, the phases E0c-E7 step by step, how to run every check, the traps. The design is `docs/records/edition-design-2026-11-25.md`, the census `docs/records/edition-census-2026-11-25.md` |
@@ -847,7 +969,7 @@ otherwise, which is how it drifted:
 A full round is 1-2 hours and a corpus regeneration about 40 minutes; one Bazel run at a time per container. So:
 
 1. **A failure goes through the narrowest runner first, never a full regeneration.** A corpus test:
-   `bazel run //spec:corpus_one -- <duckdb|h2> host <test fqn>` (about 2 minutes); a PCT or core test: its own
+   `bazel run //spec:corpus_one -- <duckdb|h2> <test fqn>` (about 2 minutes); a PCT or core test: its own
    target with `--test_filter`. Only when every failure of a round is fixed this way does the step regenerate.
 2. **Probe, don't guess.** Where a fix depends on a shape you have not seen (a typed tree, a plan, a SQL text), print
    it once with a temporary debug line in the Bazel tree (never committed) and the narrow runner, then write the fix.
@@ -888,7 +1010,7 @@ about 30 minutes.
 SQL size pins, which may only go down. SQL text staying the same is not a goal, and no harness is built to check it.
 
 **For every small change, in the working session (minutes):** compile, then run only what exercises it: one test
-class (`--test_filter`), one corpus test (`bazel run //spec:corpus_one -- <duckdb|h2> host <test>`), one PCT suite.
+class (`--test_filter`), one corpus test (`bazel run //spec:corpus_one -- <duckdb|h2> <test>`), one PCT suite.
 No full round and no regeneration for a small change.
 
 **At the end of each big step, all of these at once:**

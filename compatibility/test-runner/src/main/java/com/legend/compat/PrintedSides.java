@@ -52,20 +52,27 @@ public final class PrintedSides {
      * parts joined by a control character and read back here; the user: "Have to fix this properly in A"): which print
      * it was ({@code form}), whether the judge is handed the text's lines, whether the printed list is sorted where it
      * is printed, a row's text ({@code row}) and what joins the rows' texts, how a sort's tied rows are written
-     * ({@code ties}, A12) and the string functions after the print ({@code tail}). The compiler and the planner carry it
-     * as the door's ({@code TypedPrinted.Print}); the test plan holds it as the edge's extension, its JSON the edge's
-     * codec's; only this class reads it.
+     * ({@code ties}, A12), the string functions after the print ({@code tail}), and a routed query's print all but its
+     * set ({@code routed}, census C15, 2026-12-03). The compiler and the planner carry it as the door's
+     * ({@code TypedPrinted.Print}); the test plan holds it as the edge's extension, its JSON the edge's codec's; only
+     * this class reads it.
      */
     public record Print(PureRelationTextWriter.Form form, boolean lines, boolean sorted,
             List<PureRelationText.RowPart> row, @com.legend.base.Nullable String rowsJoinedBy,
             @com.legend.base.Nullable Ties ties, List<PrintTail> tail, List<JsonWalk.Step> walk,
-            JsonWalk.@com.legend.base.Nullable Envelope envelope)
+            JsonWalk.@com.legend.base.Nullable Envelope envelope,
+            com.legend.edge.AggAwareActivities.@com.legend.base.Nullable Routed routed)
             implements com.legend.compiler.spec.typed.TypedPrinted.Print, com.legend.testexecutionplan.Extension {
         public Print {
             java.util.Objects.requireNonNull(form, "form");
             row = List.copyOf(row);
             tail = List.copyOf(tail);
             walk = List.copyOf(walk);
+            if ((form == PureRelationTextWriter.Form.ROUTED_QUERY) != (routed != null)
+                    || routed != null && (lines || sorted || !row.isEmpty() || rowsJoinedBy != null || ties != null)) {
+                throw new IllegalStateException("a routed query's print is its query's text, all but the set it was"
+                        + " routed to, and that print's alone");
+            }
             if (ties != null && (form != PureRelationTextWriter.Form.ROW_TEXTS || !tail.isEmpty()
                     || (ties.text() == null) != (rowsJoinedBy == null))) {
                 throw new IllegalStateException("a sort's ties are read in the rows' texts alone, joined by the"
@@ -79,10 +86,13 @@ public final class PrintedSides {
             if (json && (lines || sorted || !row.isEmpty() || rowsJoinedBy != null || ties != null || !tail.isEmpty()
                     || !(walk.isEmpty() || JsonWalk.answersText(walk) || JsonWalk.answersACount(walk))
                     || JsonWalk.answers(walk) == JsonWalk.Answers.ZERO_OR_ONE
-                    || envelope == JsonWalk.Envelope.TDS && !JsonWalk.readsTheResult(walk))) {
+                    || envelope == JsonWalk.Envelope.TDS && !JsonWalk.readsTheResult(walk)
+                    // an executed serialize's values are printed whole (census C12c, 2026-12-03)
+                    || envelope == JsonWalk.Envelope.VALUES && !walk.isEmpty())) {
                 throw new IllegalStateException("a print of legend-engine's result JSON is the whole of a serialized"
-                        + " root's, or a walk -- a relation's reading its result first -- that ends in a text, one or"
-                        + " many, or a count, with nothing after it: " + envelope + " " + walk);
+                        + " root's or of an executed serialize's values, or a walk -- a relation's reading its result"
+                        + " first -- that ends in a text, one or many, or a count, with nothing after it: " + envelope
+                        + " " + walk);
             }
         }
     }
@@ -94,19 +104,61 @@ public final class PrintedSides {
      *  {@code ties} where it is not null. */
     static Print printOf(PrintedRelations.Side side, boolean lines, @com.legend.base.Nullable Ties ties) {
         return new Print(side.form(), lines, side.sorted(), side.row(), side.rowsJoinedBy(), ties, side.tail(),
-                side.walk(), side.envelope());
+                side.walk(), side.envelope(), null);
+    }
+
+    /** The print of {@code side}, a read of legend-engine's {@code AggregationAwareActivity.rewrittenQuery}, by
+     *  {@code routed}: the query's text, all but the set lite's activity answers (census C15, 2026-12-03). */
+    static Print routedPrintOf(PrintedRelations.Side side, com.legend.edge.AggAwareActivities.Routed routed) {
+        return new Print(side.form(), false, false, List.of(), null, null, side.tail(), List.of(), null, routed);
     }
 
     /** legend-engine's json-builder envelope around a serialized root's text, as its result serializer writes it
      *  ({@code {"builder":{"_type":"json"},"values":} + the text + {@code }}; part B's B8b, 2026-11-30: until then
      *  composed in SQL, the edge's form of the planner's {@code ExecutedValues} kind): {@code rows} is the serialize's
-     *  one text, the database's. */
+     *  one text, the database's, its values spelled by legend-engine's JsonBuilder ({@link #oneBare}; the executeValues
+     *  spike, 2026-12-02: until then folded in SQL by the edge's lowering form, as the frame's values read). */
     static String jsonBuilder(List<ExecutionPlan.Column> columns, List<List<Object>> rows) {
+        return "{\"builder\":{\"_type\":\"json\"},\"values\":" + oneBare(serializedText(columns, rows)) + "}";
+    }
+
+    /** An executed serialize's values as legend-engine's {@code execute()} answers them ({@code JsonWalk.Envelope.VALUES};
+     *  census C12c, 2026-12-03): the serialize's one text, the database's, spelled by its JsonBuilder's
+     *  cardinality rule ({@link #oneBare}). */
+    static String executedValues(List<ExecutionPlan.Column> columns, List<List<Object>> rows) {
+        return oneBare(serializedText(columns, rows));
+    }
+
+    /** The one text a serialized root answers: {@code rows}' one cell, the database's, its object references in
+     *  legend-engine's URL-safe alphabet (census C12d, 2026-12-03: {@code edge.Presenter#engineReferences}) and its keys
+     *  with arguments in legend-engine's spelling, re-spelled from the call as Pure writes it (census C06,
+     *  2026-12-03: {@code edge.Presenter#engineKeys}). */
+    private static String serializedText(List<ExecutionPlan.Column> columns, List<List<Object>> rows) {
         if (columns.size() != 1 || rows.size() != 1 || !(rows.get(0).get(0) instanceof String text)) {
             throw new IllegalStateException("a serialized root's answer is its one text; the side holds " + rows.size()
                     + " row(s) of " + columns.size() + " column(s)");
         }
-        return "{\"builder\":{\"_type\":\"json\"},\"values\":" + text + "}";
+        return com.legend.edge.Presenter.engineKeys(com.legend.edge.Presenter.engineReferences(text));
+    }
+
+    /**
+     * LEGEND-ENGINE'S JSONBUILDER CARDINALITY RULE, PRINTED (census C12c, 2026-12-03; the audit's J3,
+     * 2026-11-17, and the orchestrator's ruling on L6, 2026-11-18, until then a CASE over the array's count that the
+     * edge's lowering form wrote in SQL): an executed serialize's values are exactly one object bare, zero or several
+     * the array. {@code values} is lite's own text of them, the database's: the array where the graph is many, the
+     * object where it is to-one. An array of exactly one element answers that element's own text, cut from the array's
+     * so its spelling stays the database's (the text inside the brackets: a parsed array of one element holds nothing
+     * else but JSON's whitespace); any other text answers as it is. A format, written in Java from the typed value the
+     * database computed (tenet 1 of the six, the print rule's item 3): which element, and what it holds, is the
+     * database's.
+     */
+    static String oneBare(String values) {
+        if (!(com.legend.json.Json.parse(values) instanceof com.legend.json.Json.Arr array)
+                || array.items().size() != 1) {
+            return values;
+        }
+        String trimmed = values.strip();
+        return trimmed.substring(1, trimmed.length() - 1).strip();
     }
 
     /** legend-engine's result JSON of a relation's {@code rows}, as far as a walk that reads its {@code result} sees
@@ -143,6 +195,26 @@ public final class PrintedSides {
                     + print.getClass().getSimpleName());
         }
         return p;
+    }
+
+    /** THE SIDE'S ANSWER, TYPED (the one-seam program's build C, 2026-12-04; the run hands a printed side's operand
+     *  rows to its hearing once and takes this back): upstream's print of {@code rows} by {@code print}, as the
+     *  {@code answers} the plan states for the side; where the print is of one value ({@code oneValue}) and the
+     *  operand holds none, no value -- the side is empty where one value is declared (the run's own rule until this
+     *  build, moved here with the switch). */
+    public static com.legend.testexecutionplan.PrintedAnswer answer(com.legend.testexecutionplan.Extension print,
+            com.legend.testexecutionplan.TestPlan.Side.Printed.Answers answers, boolean oneValue,
+            List<ExecutionPlan.Column> columns, List<List<Object>> rows) {
+        boolean none = oneValue && (rows.isEmpty() || rows.get(0).get(0) == null);
+        return switch (answers) {
+            case TEXT -> new com.legend.testexecutionplan.PrintedAnswer.Text(none ? null : text(print, columns, rows));
+            case LINES -> new com.legend.testexecutionplan.PrintedAnswer.Lines(
+                    none ? List.of() : lines(print, columns, rows));
+            case INTEGER -> new com.legend.testexecutionplan.PrintedAnswer.IntegerValue(
+                    none ? null : Long.valueOf(integer(print, columns, rows)));
+            case BOOLEAN -> new com.legend.testexecutionplan.PrintedAnswer.BooleanValue(
+                    none ? null : Boolean.valueOf(truth(print, columns, rows)));
+        };
     }
 
     /** The side's text: what upstream prints for {@code rows} by {@code print}, its tail applied. */
@@ -197,6 +269,11 @@ public final class PrintedSides {
         Ties ties = print.ties();
         List<PrintTail> tail = print.tail();
         if (form == PureRelationTextWriter.Form.ENGINE_RESULT) {
+            if (print.envelope() == JsonWalk.Envelope.VALUES) {
+                // an executed serialize's values, whole (the record holds no walk for them): legend-engine's JsonBuilder
+                // spelling of the database's text (census C12c, 2026-12-03)
+                return executedValues(columns, rows);
+            }
             // legend-engine's result JSON, whole or read by the test's walk (JsonWalk): one text, the list the walk
             // answers, or its count
             com.legend.json.Json.Node document;
@@ -234,6 +311,14 @@ public final class PrintedSides {
                 yield PureValueText.value(rows.get(0).get(0), columns.get(0));
             }
             case ENGINE_RESULT -> throw new IllegalStateException("not reached: a JSON walk's answer is returned above");
+            // legend-engine's routed query's print, from the set lite's activity answers (census C15, 2026-12-03)
+            case ROUTED_QUERY -> {
+                if (columns.size() != 1 || rows.size() != 1 || !(rows.get(0).get(0) instanceof String set)) {
+                    throw new IllegalStateException("a routed query's print is written from the one set its activity"
+                            + " answers; the side holds " + rows.size() + " row(s) of " + columns.size() + " column(s)");
+                }
+                yield java.util.Objects.requireNonNull(print.routed()).text(set);
+            }
         };
         Object answer = PrintTail.applied(text, tail);
         if (!lines) {

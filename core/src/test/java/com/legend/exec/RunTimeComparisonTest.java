@@ -134,6 +134,12 @@ class RunTimeComparisonTest {
         cases.put("|'a'->cast(@Any) == 'a'", true);
         cases.put("|1->cast(@Number) < 1.0->cast(@Number)", true);
         cases.put("|1.0->cast(@Number) < 1->cast(@Number)", false);
+        // arithmetic over upcast values holds its operands' join, as the same arithmetic written without the upcasts
+        // does (the abs/cast inconsistency, recorded 2026-11-29 and fixed 2026-12-03: the second was the database's
+        // <= by value, true): a Float against an Integer of the same value orders after it; two exact numbers by value
+        cases.put("|abs(1.5 - 2.5)->cast(@Number) <= 1->cast(@Number)", false);
+        cases.put("|abs((1.5)->cast(@Number) - (2.5)->cast(@Number)) <= 1->cast(@Number)", false);
+        cases.put("|abs((3)->cast(@Number) - (5)->cast(@Number)) <= 2->cast(@Number)", true);
         // a number literal written against it still reads as the type the value holds (decision D5): by value
         cases.put("|1->cast(@Number) == 1.0", true);
         cases.put("|1->cast(@Number) == 1.5", false);

@@ -60,75 +60,10 @@ public final class PlanAllocations {
     private PlanAllocations() {
     }
 
-    /** The execution context's time zone of an {@code executionPlan} call (its third argument), or null: a fact the
-     *  plan's rows are built from (legend-engine's support functions, the edge's). */
-    private static @Nullable String planTimeZone(TypedNativeCall pep, List<TypedSpec> letPrefix) {
-        return pep.args().size() > 2
-                ? ExecutionContext.reader().bind(v -> Lets.bound(v, letPrefix))
-                        .read(Optional.empty(), pep.args().get(2)).timeZone()
-                : null;
-    }
-
-    /** The query's mapping of an {@code executionPlan} call (its second argument, a bare reference), or null. */
-    private static @Nullable String planMapping(TypedNativeCall pep) {
-        return pep.args().get(0) instanceof TypedLambda && pep.args().size() > 1
-                && pep.args().get(1) instanceof TypedPackageableRef pmr ? pmr.fullPath() : null;
-    }
-
-    /** The enumerations of the query's enum-typed parameters, in declaration order (none without a mapping). */
-    private static List<String> planEnumParameters(TypedNativeCall pep) {
-        List<String> out = new ArrayList<>();
-        if (planMapping(pep) != null && pep.args().get(0) instanceof TypedLambda plam) {
-            for (QueryParameters.Declared prm : QueryParameters.of(plam)) {
-                if (prm.type() instanceof Type.EnumType et) {
-                    out.add(et.fqn());
-                }
-            }
-        }
-        return out;
-    }
-
-    /** The plan handle's nodes as rows under its scope id (PlanRows);
-     * a plan the model cannot build registers nothing (the handle stays
-     * symbolic and its reads keep their loud walls). */
-    public static void registerPlanRows(
-            TypedNativeCall pn,
-            List<TypedSpec> letPrefix, SpecCompiler specs, PlanEnv env) {
-        String scope = PlanRows.scopeId(pn);
-        if (env.planRows().containsKey(scope)) {
-            return;
-        }
-        // the handle's arguments through the let prefix (let l = {…};
-        // executionPlan($l, …)): the plan model needs the lambda itself;
-        // the rows register under BOTH spellings — the handle as written
-        // and as the inliner's substitution rebuilds it
-        List<TypedSpec> bound = new ArrayList<>();
-        for (TypedSpec a : pn.args()) {
-            bound.add(Lets.bound(a, letPrefix));
-        }
-        TypedNativeCall pnBound =
-                (TypedNativeCall) pn.withChildren(bound);
-        // the style asked BEFORE the walk's refusals are caught (J16/K4 of the edge audit, 2026-11-17, G7): the product's
-        // style refuses legend-engine's plan by name, and that refusal fails the body -- it is never "no rows"
-        UpstreamPlans upstream = env.style().facet(UpstreamPlans.class);
-        try {
-            var rows = upstream.planRows(scope, pnBound,
-                    planTimeZone(pnBound, letPrefix), planMapping(pnBound), planEnumParameters(pnBound), specs, env);
-            env.planRows().put(scope, rows);
-            env.planRows().put(PlanRows.scopeId(pnBound), rows);
-        } catch (NotImplementedException | com.legend.sql.DialectCapability
-                | com.legend.lowering.Lowerer.IsolationWall e) {
-            // the plan model's NAMED refusals alone (C5-J item 4, 2026-11-15, G7: until then any IllegalStateException
-            // and TypeInferenceException as well): a shape the plan walk does not build yet, a reduction the dialect
-            // cannot encode, and a reference the lowering cannot resolve even after isolation (the census of core's
-            // suites, PCT's channels and both corpora: 44, 12 and 84 of the 140 it swallowed; the orchestrator's
-            // ruling (A): the walls named, Lowerer.IsolationWall). Anything else fails the body by name
-            if (!noLineageRows(e)) {
-                throw e;
-            }
-            // no rows: the symbolic handle's walls stand
-        }
-    }
+    // (registerPlanRows, a plan handle's nodes as rows under its scope, handed to the step after inlining that answered
+    // them: deleted with legend-engine's plan text for tests, build 3 of the one-edition program, 2026-12-04, the user's
+    // ruling "Okay we can delete the second PlanGen" -- no plan handle is answered; where to find it,
+    // docs/records/engine-plan-generator-NOTE-2026-12-04.md)
 
     /** The SQL an execute() call's RelationalActivity records: the
      * engine-style render of the frame's OWN assembled chain (the caller's
@@ -141,6 +76,20 @@ public final class PlanAllocations {
             TypedSpec chain,
             List<TypedSpec> letPrefix,
             SpecCompiler specs, PlanEnv env) {
+        Activity activity = activity(ec, chain, letPrefix, specs, env);
+        return activity == null ? null : activity.sql();
+    }
+
+    /** What an execute() call ran, as its activities record it: the SQL that runs, and the set an aggregation-aware
+     *  mapping routed its query to, where one did (census C15 of the one-edition program, 2026-12-03; the user's
+     *  ruling of that day, plan of record item 35: a product fact, its print legend-engine's door's) -- the first set
+     *  the resolution of the chain routed to, its root's ({@code StoreResolver#routedSets}). */
+    record Activity(String sql, @Nullable String routedTo) {
+    }
+
+    /** {@link #activitySql}'s activity, with the set its query was routed to; null as {@link #activitySql} is. */
+    static @Nullable Activity activity(TypedNativeCall ec, TypedSpec chain, List<TypedSpec> letPrefix,
+            SpecCompiler specs, PlanEnv env) {
         if (ec.args().size() < 2) {
             return null;
         }
@@ -150,9 +99,11 @@ public final class PlanAllocations {
         if (mappingFqn == null) {
             return null;
         }
-        // S310 (RULED by the user 2026-11-14, DE2 (a)): the style picks the activity's SQL; the one rule for an
-        // activity's SQL or none (C5-J item 4 and the C5-J audit's nit, 2026-11-15; merged 2026-11-15, #106 into #104)
-        return activityOrNone(() -> activitySql(List.of(chain), mappingFqn, specs, env, true));
+        // S310 (RULED by the user 2026-11-14, DE2 (a)): the activity reports the SQL that runs, at every door (C14 of the
+        // one-edition program, 2026-12-03, the user: "yes the sql lite ran!"; until then legend-engine's doors reported
+        // legend-engine's H2 text, the edge's form of a two-form hook); the one rule for an activity's SQL or none (C5-J
+        // item 4 and the C5-J audit's nit, 2026-11-15; merged 2026-11-15, #106 into #104)
+        return activityOrNone(() -> activityLite(List.of(chain), mappingFqn, specs, env));
     }
 
     /**
@@ -163,7 +114,7 @@ public final class PlanAllocations {
      * engine-style render reaches a reduction its dialect cannot encode, so the activity records no SQL, and a read of
      * it is a loud missing member. Anything else fails the body by name.
      */
-    static @Nullable String activityOrNone(java.util.function.Supplier<String> render) {
+    static <T> @Nullable T activityOrNone(java.util.function.Supplier<T> render) {
         try {
             return render.get();
         } catch (com.legend.sql.DialectCapability e) {
@@ -178,19 +129,8 @@ public final class PlanAllocations {
         }
     }
 
-    /** An execute's activity SQL (S310, RULED by the user 2026-11-14, DE2 (a)): the style's form of
-     *  {@link ActivityTexts} -- the product's lite's own SQL, what runs; the edge's legend-engine's text for its test
-     *  connection's database, {@code recorded} its runtime's post-processors applied (J40.PlanStyle, 2026-11-18: each
-     *  form computes its own text alone). */
-    static String activitySql(List<TypedSpec> chain, @Nullable String mappingFqn, SpecCompiler specs, PlanEnv env,
-            boolean recorded) {
-        return env.style().twoForm(ActivityTexts.class, LITE_ACTIVITY).activitySql(chain, mappingFqn, specs, env,
-                recorded);
-    }
-
-    /** The product's form of {@link ActivityTexts}: lite's own SQL for the chain ({@link #activityLiteSql}). */
-    static final ActivityTexts LITE_ACTIVITY = (chain, mappingFqn, specs, env, recorded) ->
-            activityLiteSql(chain, mappingFqn, specs, env);
+    // (activitySql's two forms, the ActivityTexts hook and its product form LITE_ACTIVITY: deleted 2026-12-03, C14 of the
+    // one-edition program -- every door's activity reports lite's own SQL, activityLiteSql)
 
     /** LITE'S OWN SQL for an execute's chain (S310, RULED by the user 2026-11-14, DE2 (a): the product's activity
      *  record reports what actually runs): the chain inlined, resolved and lowered as a product statement is
@@ -198,12 +138,22 @@ public final class PlanAllocations {
      *  planning's own where it chose one, else the style's for the runtime's database. */
     static String activityLiteSql(List<TypedSpec> raw, @Nullable String mappingFqn, SpecCompiler specs,
             PlanEnv env) {
+        return activityLite(raw, mappingFqn, specs, env).sql();
+    }
+
+    /** {@link #activityLiteSql}'s activity: the SQL, and the first set the resolution routed to
+     *  ({@code StoreResolver#routedSets}, census C15). */
+    private static Activity activityLite(List<TypedSpec> raw, @Nullable String mappingFqn, SpecCompiler specs,
+            PlanEnv env) {
         com.legend.sql.dialect.SqlDialect dialect = env.dialect() != null ? env.dialect()
                 : env.style().dialect(com.legend.Compiler.executesOn(env.ctx(), env.runtimeFqn()).type());
         List<TypedSpec> body = new com.legend.compiler.spec.UserCallInliner(specs).inlineBody(raw);
-        body = BodyPlanner.resolver(specs, env, com.legend.resolver.StampedCode.NONE)
-                .resolve(body, env.runtimeFqn(), mappingFqn, List.of());
-        return dialect.render(BodyPlanner.lowerAndPrepare(body, env, env.ctx(), dialect, false));
+        com.legend.resolver.StoreResolver resolver = BodyPlanner.resolver(specs, env,
+                com.legend.resolver.StampedCode.NONE);
+        body = resolver.resolve(body, env.runtimeFqn(), mappingFqn, List.of());
+        List<String> routed = resolver.routedSets();
+        return new Activity(dialect.render(BodyPlanner.lowerAndPrepare(body, env, env.ctx(), dialect, false)),
+                routed.isEmpty() ? null : routed.get(0));
     }
 
     /** The mapping the chain itself carries (an in-query {@code from(m, r)}
@@ -254,46 +204,43 @@ public final class PlanAllocations {
         // the SQL is a second render of the chain: computed only if a
         // program reads the result's activities (no SQL = no rows, as ever)
         env.planRows().put(scope, new LazyRows(
-                () -> activityRows(scope, activitySql(ec, chain, letPrefix, specs, env),
-                        env.style().twoForm(RoutedQueries.class, NO_ROUTING_ACTIVITY).routingActivity(chain, env.ctx(), specs),
-                        comment, commentParameter)));
+                () -> activityRows(scope, activity(ec, chain, letPrefix, specs, env), comment, commentParameter)));
     }
 
-    /** The product's form of an execute's routing activity (J5 of the edge audit, 2026-11-17): none -- lite's activity
-     *  rows are the statements it runs; legend-engine's AggregationAwareActivity, the routed query's print, is the
-     *  compatibility edge's form ({@link RoutedQueries}). */
-    static final RoutedQueries NO_ROUTING_ACTIVITY = (chain, ctx, specs) -> null;
+    // (NO_ROUTING_ACTIVITY, the product's form of the two-form RoutedQueries -- none -- and the hook itself, legend-engine's
+    // AggregationAwareActivity text the edge's form (J5 of the edge audit, 2026-11-17): deleted 2026-12-03, census C15 of
+    // the one-edition program, the user's ruling of that day -- the set a query was routed to is a product fact of every
+    // door's activity, Activity#routedTo, and legend-engine's door prints its text where a test reads it)
 
     /** The activity row's comment column (results scope, activity id, scope, index, kind, sql, comment, rewritten). */
     private static final int COMMENT = 5;
 
-    private static LazyRows.@Nullable Computed activityRows(String scope,
-            @Nullable String sql, @Nullable List<String> routing,
+    private static LazyRows.@Nullable Computed activityRows(String scope, @Nullable Activity activity,
             @Nullable String comment, @Nullable String commentParameter) {
-        if (sql == null) {
+        if (activity == null) {
             return null;
         }
+        String sql = activity.sql();
+        // the routing (census C15, 2026-12-03): an AggregationAwareActivity whose rewritten query is the set the query
+        // was routed to, lite's fact -- no SQL, no comment; legend-engine's print of the routed query is its door's
+        List<String> routing = activity.routedTo() == null ? null
+                : List.of("AggregationAwareActivity", "", "", activity.routedTo());
         Map<String, List<List<String>>> rows =
                 new LinkedHashMap<>();
         rows.put("results", List.of(List.of(scope)));
         List<List<String>> acts = new ArrayList<>();
+        acts.add(List.of(scope + "/0", scope, "0",
+                "RelationalActivity", sql, comment == null ? "" : comment, ""));
         if (routing != null) {
-            // a routing activity first (it happens at routing, before execution), the style's whole row (J37 of the edge
-            // audit, 2026-11-18): the compatibility edge's legend-engine AggregationAwareActivity alone
-            if (routing.size() != 4) {
-                throw new IllegalStateException("a routing activity is its kind, sql, comment and rewritten query: "
-                        + routing);
-            }
-            List<String> row = new ArrayList<>(List.of(scope + "/0", scope, "0"));
+            // the routing activity after the statement's, as Pure's own store contract appends it
+            // (core/store/aggregationAware/storeContract.pure:54-57, $result.activities->add(...))
+            List<String> row = new ArrayList<>(List.of(scope + "/1", scope, "1"));
             row.addAll(routing);
             acts.add(List.copyOf(row));
         }
-        int k = acts.size();
-        acts.add(List.of(scope + "/" + k, scope, Integer.toString(k),
-                "RelationalActivity", sql, comment == null ? "" : comment, ""));
         rows.put("activities", acts);
         return new LazyRows.Computed(rows, commentParameter == null ? List.of()
-                : List.of(new LazyRows.Parameter("activities", k, COMMENT,
+                : List.of(new LazyRows.Parameter("activities", 0, COMMENT,
                         commentParameter)));
     }
 
@@ -315,17 +262,15 @@ public final class PlanAllocations {
         }
     }
 
-    /** A HANDLE native bound by a let (executionPlan, scanRelations): its
-     * rows register under the handle's scope (PlanRows / LineageRows). */
+    /** A HANDLE native bound by a let (scanRelations, scanColumns): its rows register under the handle's scope
+     *  (LineageRows; a plan handle registers none since build 3 of the one-edition program, 2026-12-04). */
     public static void registerHandleRows(String letName,
             TypedNativeCall pn,
             List<TypedSpec> letPrefix,
             SpecCompiler specs,
             PlanEnv env) {
         String fqn = pn.callee().qualifiedName();
-        if (PlatformTypes.EXECUTION_PLAN.equals(fqn)) {
-            registerPlanRows(pn, letPrefix, specs, env);
-        } else if (PlatformTypes.SCAN_RELATIONS
+        if (PlatformTypes.SCAN_RELATIONS
                 .equals(fqn)) {
             registerLineageRows(letName, pn, letPrefix, env);
         } else if (PlatformTypes.SCAN_COLUMNS

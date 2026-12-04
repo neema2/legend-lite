@@ -54,7 +54,7 @@ class EngineDateTimeTextTest {
     }
 
     private static String atEnginesDoor(String model, TestBackend backend, String query) throws Exception {
-        return Lean.runInStyle(model, query, StorelessRuntime.RUNTIME, backend, com.legend.edge.PureText.PURE_V1)
+        return Lean.runAt(model, query, StorelessRuntime.RUNTIME, backend, com.legend.testing.EdgeDoors.ENGINE)
                 .rows().get(0).get(0).toString();
     }
 }

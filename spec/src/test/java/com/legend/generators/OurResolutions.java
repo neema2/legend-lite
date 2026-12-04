@@ -94,7 +94,11 @@ final class OurResolutions {
         if (ctx == null) {
             throw new IllegalStateException("the model did not converge");
         }
-        SpecCompiler specs = new SpecCompiler(ctx);
+        // in legend-pure's edition, the reference's own (2026-12-03): lite's edition refuses legend-pure's own texts
+        // (toRepresentation, format's %r, an instance's toString: L4 of the one-edition program, C08), which failed
+        // every body that wrote one; where the edition chose another function for a call, the walk reports the
+        // overload the code wrote (TypedNativeCall.written)
+        SpecCompiler specs = new SpecCompiler(ctx, com.legend.compiler.spec.edition.Edition.PURE);
         long rows = 0;
         int functions = 0;
         List<String> failed = new ArrayList<>();
@@ -184,7 +188,17 @@ final class OurResolutions {
 
     private static long walk(TypedSpec node, String src, String enclosing, PrintWriter w) {
         long n = 0;
-        if (node instanceof TypedNativeCall c) {
+        if (node instanceof TypedNativeCall c && c.written() != null) {
+            // the call as its code wrote it: the overload it resolved to, and its own arguments (an edition's word
+            // argument after them is the edition's, not the code's)
+            TypedFunction wrote = c.written().callee();
+            w.println(src + "\t" + at(c.pos(), wrote.qualifiedName()) + "\tCALL\t" + wrote.qualifiedName() + "\t" + idOf(wrote) + "\t" + enclosing);
+            n++;
+            for (TypedSpec child : c.args().subList(0, c.written().args())) {
+                n += walk(child, src, enclosing, w);
+            }
+            return n;
+        } else if (node instanceof TypedNativeCall c) {
             w.println(src + "\t" + at(c.pos(), c.callee().qualifiedName()) + "\tCALL\t" + c.callee().qualifiedName() + "\t" + idOf(c.callee()) + "\t" + enclosing);
             n++;
         } else if (node instanceof TypedUserCall c) {

@@ -70,26 +70,6 @@ public final class Verdicts {
 
 
     /** A verdict decided at planning: it compares nothing, so no rules are asked of it. */
-    /** The NAME of the statement origin the walk's arm marked for OUR text where {@code judgment} holds an engine-text
-     *  comparison whose text is a side the verdict step runs (M10c item 8: {@code SqlTextVerdicts.Collected.oursOrigin}),
-     *  looked for through an unroll's parts; null where none (the step runs under its own). The run sends the step
-     *  under the origin of that name. */
-    public static @com.legend.base.Nullable String deferredTextOrigin(HostJudgment judgment) {
-        HostJudgment j = HostJudgment.core(judgment);
-        if (j instanceof HostJudgment.EdgeJudged x) {
-            return x.sideOrigin();
-        }
-        if (j instanceof HostJudgment.Unrolled u) {
-            for (var p : u.parts()) {
-                String o = deferredTextOrigin(p.judgment());
-                if (o != null) {
-                    return o;
-                }
-            }
-        }
-        return null;
-    }
-
     public static TypedSide decided(HostJudgment.Decided d) {
         return d.held() ? ok() : fail(java.util.Objects.requireNonNull(d.failure(), "a failed verdict's record"));
     }

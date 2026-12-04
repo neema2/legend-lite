@@ -93,8 +93,8 @@ public final class PlanRunner {
 
     private static void streamRun(ExecutionPlan plan, Map<String, ?> values, PlanSessions.Source sessions,
             ResultSink sink, int capacity) throws IOException {
-        // the execution's id, its door's, to the run's listener before anything else (the writers' activity reports it)
-        sink.execution(com.legend.base.RunScope.execution());
+        // (the execution's id told to the sink here before anything else: gone 2026-12-03, the one-edition program's L7,
+        // census C35 -- the id is a fact of the answer, told once where its writer is made, result.Output#writerFor)
         Map<String, PlanParameters.Checked> checked = executionsBound(admitSources(PlanParameters.check(
                 plan.parameters(), values), List.of(plan.root()), sessions.admitted()), List.of(plan.root()));
         switch (plan.root()) {

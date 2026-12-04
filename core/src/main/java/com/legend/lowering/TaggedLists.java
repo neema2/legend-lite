@@ -833,38 +833,15 @@ public final class TaggedLists {
         return SqlExpr.Call.of(SqlFn.HASH, hashes);
     }
 
-    /** The list's print, Pure's: {@code [e1, e2, ...]}, each element printed as its kind. */
-    static SqlExpr print(Styled styled, SqlExpr.TaggedList tl) {
-        // the style's two-form kind (B8, 2026-11-17): the product's JSON array (the user's ruling of 2026-11-10), the
-        // edge's legend-pure [e1, e2]
-        return styled.lists().mixedList(styled, tl);
-    }
-
-    /** A mixed list as a JSON array: each element as its kind writes a JSON value -- a number and a Boolean as their
-     *  text, anything else a JSON string of its text. */
-    static SqlExpr json(Styled styled, SqlExpr.TaggedList tl) {
-        String p = "_tlj";
-        // through map's one carrier emission (the carrier purity ratchet: no new direct LIST_ site)
-        SqlExpr texts = map(tl, new SqlExpr.Lambda(List.of(p),
-                MixedEncoding.perCandidate(tl.element(SqlExpr.Column.derived(null, p)), (k, v) -> jsonValue(styled, k, v))));
-        return Scalars.cat(new SqlExpr.StringLit("["),
-                SqlExpr.Call.of(SqlFn.COALESCE,
-                        new SqlExpr.ReduceCollection(SqlAgg.Fn.STRING_AGG, texts, List.of(new SqlExpr.StringLit(","))),
-                        new SqlExpr.StringLit("")),
-                new SqlExpr.StringLit("]"));
-    }
-
-    /** {@code v} of kind {@code k} as a JSON value's text. */
-    static SqlExpr jsonValue(Styled styled, Type k, SqlExpr v) {
-        SqlExpr text = Scalars.pureToString(styled, k, v);
-        if (k == Type.Primitive.INTEGER || k == Type.Primitive.FLOAT || k == Type.Primitive.DECIMAL
-                || k == Type.Primitive.NUMBER || k == Type.Primitive.BOOLEAN) {
-            return text;
-        }
-        SqlExpr escaped = SqlExpr.Call.of(SqlFn.REPLACE, SqlExpr.Call.of(SqlFn.REPLACE, text,
-                new SqlExpr.StringLit("\\"), new SqlExpr.StringLit("\\\\")),
-                new SqlExpr.StringLit("\""), new SqlExpr.StringLit("\\\""));
-        return Scalars.cat(new SqlExpr.StringLit("\""), escaped, new SqlExpr.StringLit("\""));
+    /** The list's print, Pure's: {@code [e1, e2, ...]}, each element printed as its kind (legend-pure's {@code toString}
+     *  under Any), joined {@code ', '} -- in every edition (census C10 of the one-edition program, 2026-12-03, the user's
+     *  ruling that day, "Okay let's do it", to Pure's form for every list: until then the plan style's two-form kind, B8,
+     *  2026-11-17, lite's text a JSON array, the user's ruling of 2026-11-10, now amended; register S316). */
+    static SqlExpr print(SqlExpr.TaggedList tl) {
+        String p = "_tlp";
+        return Scalars.bracketed(map(tl, new SqlExpr.Lambda(List.of(p),
+                Scalars.pureToString(new Type.ClassType(com.legend.compiler.element.type.PlatformTypes.ANY),
+                        tl.element(SqlExpr.Column.derived(null, p))))));
     }
 
     /** The elements kept whose key's first position is their own ({@code removeDuplicatesBy}): {@code key} a lambda

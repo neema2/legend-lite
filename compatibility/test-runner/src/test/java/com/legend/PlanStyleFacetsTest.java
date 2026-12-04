@@ -4,8 +4,6 @@
 package com.legend;
 
 import com.legend.database.PlanStyle;
-import com.legend.error.NotImplementedException;
-import com.legend.edge.PlanStyleFacets;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -14,44 +12,31 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * THE FACET KINDS ARE CLOSED (the orchestrator's condition of 2026-11-16 on {@code PlanStyle.facet}): every style
- * answers exactly {@link PlanStyleFacets#KINDS} -- the edge each kind, the product none (each refused by name) -- and a
- * kind outside the list fails by name at the call, never null and never a default.
+ * THE STYLES AND THE WORDS (the orchestrator's condition of 2026-11-16 on {@code PlanStyle.facet}: every style answered
+ * exactly the closed list of facet kinds, the edge each kind, the product none, each refused by name). The facet went
+ * 2026-12-03 (census C07a and C07b of the one-edition program, the user's "Yes to the first two"): no style answers a
+ * facet, the plan texts are the step after inlining the tests' harness's door installs. What is left here: every style,
+ * the list {@code SystemArchitectureTest.theFacetTestsHoldEveryStyle} holds, and the words a kind says at each door.
  */
 class PlanStyleFacetsTest {
 
     /** Every style ({@code SystemArchitectureTest.theFacetTestsHoldEveryStyle} holds it to the imported implementers). */
-    static final List<PlanStyle> STYLES = List.of(PlanStyle.PRODUCT, com.legend.edge.PureText.UPSTREAM,
-            com.legend.edge.PureText.PURE_V1,
+    static final List<PlanStyle> STYLES = List.of(PlanStyle.PRODUCT, com.legend.edge.PureText.EDGE_CONNECTION,
+            com.legend.edge.PureText.EDGE_CONNECTION,
             // legend-engine's own tests' style, the relational corpus's door (the edition program's step 3, 2026-11-26)
-            com.legend.edge.PureText.ENGINE_TESTS,
-            // PCT's legend-engine run's style (the same step's remainder, the same day): pure/v1's in every method but
-            // its edition, under which nothing is stamped -- a PCT case is sent to the database whole
-            com.legend.edge.PureText.ENGINE_PCT,
+            com.legend.edge.PureText.EDGE_CONNECTION,
+            // (PureText.ENGINE_PCT, PCT's legend-engine run's style: deleted 2026-12-03, L5 of the one-edition
+            // program -- that run plans in ENGINE_TESTS, its case under ->from(runtime))
             // the edge's style in the tests' harness's dialects (2026-11-26, the edition program's step 9, slice 2, the
             // orchestrator's ruling): the class PureText.withDialects made (the harness's own, HarnessText.Style, since step 9's S11), which the harness hands the planner where
             // the corpus's two dialect hooks moved from the edge's DuckDB and Postgres to the harness's subclasses of
             // them. Test tooling (core/src/edge_harness): no style of the product's or the edge's own was added
-            com.legend.compat.HarnessText.UPSTREAM);
+            com.legend.compat.HarnessText.HARNESS_CONNECTION);
             // (the edge's recorder of one planning call's raise sites' words, K10b of 2026-11-17: deleted 2026-11-20
             // with stage B's B1)
 
-    @Test
-    void theEdgeAnswersEveryDeclaredKind() {
-        for (Class<?> kind : PlanStyleFacets.KINDS) {
-            Object f = com.legend.edge.PureText.UPSTREAM.facet(kind);
-            assertTrue(kind.isInstance(f), kind.getName());
-        }
-    }
-
-    @Test
-    void theProductRefusesEveryDeclaredKindByName() {
-        for (Class<?> kind : PlanStyleFacets.KINDS) {
-            NotImplementedException e = assertThrows(NotImplementedException.class, () -> PlanStyle.PRODUCT.facet(kind));
-            assertTrue(e.getMessage().contains(kind.getName()) && e.getMessage().contains("compatibility edge"),
-                    e.getMessage());
-        }
-    }
+    // (theEdgeAnswersEveryDeclaredKind and theProductRefusesEveryDeclaredKindByName: gone 2026-12-03 with the style's
+    // facet, census C07a and C07b)
 
     /** One catalog (stage B's BE, the user's ruling of 2026-11-21): a compile kind's sentence is upstream's wherever
      *  upstream has one, so the product and the edge say the same words (until then the product said lite's own,
@@ -141,11 +126,5 @@ class PlanStyleFacetsTest {
         }
     }
 
-    @Test
-    void aKindOutsideTheListFailsByNameOnEveryStyle() {
-        for (PlanStyle style : STYLES) {
-            NotImplementedException e = assertThrows(NotImplementedException.class, () -> style.facet(Runnable.class));
-            assertTrue(e.getMessage().contains(Runnable.class.getName()), e.getMessage());
-        }
-    }
+    // (aKindOutsideTheListFailsByNameOnEveryStyle: gone 2026-12-03 with the style's facet, census C07a and C07b)
 }

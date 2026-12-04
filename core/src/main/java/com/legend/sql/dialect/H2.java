@@ -47,8 +47,15 @@ public class H2 extends AnsiSqlRenderer {
      *  2.5.252: it commits no open transaction). */
     public static final List<String> SESSION_SETUP = List.of("SET NON_KEYWORDS " + NON_KEYWORDS);
 
-    // (the settings an H2 database has: a two-form kind since the audit's J22, 2026-11-17, DatabaseSettingsForm -- the
-    // product's H2's own defaults, ProductDatabaseSettings; legend-engine's the edge's)
+    /** THE PRODUCT'S H2 SETTINGS (the audit's J22, RULED by the user 2026-11-17): H2's own defaults, declared
+     *  ({@code MODE=REGULAR}, {@code DEFAULT_NULL_ORDERING=LOW}: what a bare 2.5.252 database answers, measured); the
+     *  null placement is written on every sort key ({@code AnsiSqlRenderer.sortKey}), as on every other database. A
+     *  database's settings are its connection's data (the one-edition program's L6, 2026-12-03, census C03: until then
+     *  a two-form kind, {@code DatabaseSettingsForm}, whose two forms were {@code ProductDatabaseSettings} and the
+     *  edge's {@code EngineDatabaseSettings}; legend-engine's are the data its door's H2 is made with,
+     *  {@code edge.PureText.dialect}). */
+    public static final List<Setting> PRODUCT_SETTINGS = List.of(new Setting("MODE", "REGULAR"),
+            new Setting("DEFAULT_NULL_ORDERING", "LOW"));
 
     /** {@code required} with the statement answering each of them the database does NOT have, as one text
      *  ({@code NAME=VALUE}, by name; {@code NAME=(not reported)} for one it does not report at all): none where it has
@@ -100,7 +107,7 @@ public class H2 extends AnsiSqlRenderer {
         return SESSION_SETUP;
     }
 
-    /** {@inheritDoc} This dialect's {@link DatabaseSettingsForm}. */
+    /** {@inheritDoc} The settings this H2 was made with, its connection's data. */
     @Override
     public DatabaseSettings databaseSettings() {
         return settings;
@@ -232,15 +239,17 @@ public class H2 extends AnsiSqlRenderer {
 
     private final DatabaseSettings settings;
 
-    /** The product's H2 ({@link ProductDatabaseSettings}). */
+    /** The product's H2 ({@link #PRODUCT_SETTINGS}). */
     public H2() {
-        this(ProductDatabaseSettings.INSTANCE);
+        this(PRODUCT_SETTINGS);
     }
 
-    /** H2 on a database with {@code settings}, the plan style's two-form {@link DatabaseSettingsForm} (data, not an override). */
-    protected H2(DatabaseSettingsForm settings) {
+    /** H2 on a database with {@code settings}: the connection's data, which the door that admits the query states (P8
+     *  of the one-edition proof, 2026-12-02: legend-engine's door's H2 is legend-engine's database; until then the plan
+     *  style's two-form {@code DatabaseSettingsForm}, which an edge subclass read; a list since L6, 2026-12-03). */
+    public H2(List<Setting> settings) {
         super(LEXICON);
-        this.settings = settings(settings.required());
+        this.settings = settings(settings);
     }
 
     @Override
@@ -700,7 +709,7 @@ public class H2 extends AnsiSqlRenderer {
             case PARSE_DATE -> castAs(writer, c.args().get(0), "TIMESTAMP");
             // Pure's divide-with-scale is HALF_UP: plain ROUND (half away from zero)
             case ROUND_HALF_UP -> writer.function("ROUND", c.args());
-            // the database's own ROUND over the arguments as given (an edition's table's rule, NamedRule.ROUND_AS_GIVEN)
+            // the database's own ROUND over the arguments as given (legend-engine's roundOfTheDatabase, L4)
             case ROUND_RAW, DECIMAL_RAW -> asGiven(writer, c, "ROUND", "DECIMAL");
             case FLOAT_TO_TEXT -> floatToText(writer, c.args().get(0));
             // a Float's full-precision text: H2's own cast (Java's shortest digits, which read back)
@@ -1233,11 +1242,10 @@ public class H2 extends AnsiSqlRenderer {
                 && !t.nullable();
         writer.append("JSON_ARRAYAGG(").expr(value, 0);
         if (!r.orderBy().isEmpty()) {
-            writer.append(" ORDER BY ").join(r.orderBy(), ", ", (w, k) -> w.expr(k.expr(), 0)
-                    .append(k.ascending() ? " ASC" : " DESC")
-                    .append(k.nullOrder() == null ? ""
-                            : k.nullOrder() == com.legend.sql.SqlSelect.SortKey.NullOrder.NULLS_FIRST
-                                    ? " NULLS FIRST" : " NULLS LAST"));
+            // a key with no null order written explicitly, as every sort key is (AnsiSqlRenderer.sortKey: NULL the
+            // largest), never left to the session's default ordering, which differs by connection (the second
+            // independent audit of 2026-12-03, F9: legend-engine's door's H2 sessions order NULL high, lite's low)
+            writer.append(" ORDER BY ").join(r.orderBy(), ", ", (w, k) -> sortKey(w, k));
         }
         return writer.append(neverNull ? ")" : " NULL ON NULL)");
     }

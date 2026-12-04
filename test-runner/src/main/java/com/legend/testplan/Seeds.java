@@ -117,8 +117,11 @@ public final class Seeds {
      * A DDL TEXT COLLECTION mapped over an effect ({@code [dropSchemaStatement('s'), createTableStatement(db, 's', 't'),
      * ...]->map(s | executeInDb($s, $connection))}: the aggregation-aware package's setUp, the corpus burn-down of
      * 2026-11-06): the map's source, as spelled or through the let that binds it, a literal collection whose every
-     * element is a text at planning -- a toDDL string generator over literal arguments (the planner spells it from the
-     * compiled store, {@code EnginePlans.ddlText}: build-time model text, a typed constant) or a String literal folded
+     * element is a text at planning -- a toDDL string generator over literal arguments (written in the body as a String
+     * literal at a compatibility door's input, {@code compat.UpstreamDdlTexts}, from the compiled store,
+     * {@code EnginePlans.ddlText}: build-time model text, a typed constant; the tests' harness's step after inlining spelled
+     * it until build 3 of the one-edition program's commit Z, 2026-12-04, and this javadoc said so until its audit's fix
+     * F5; one left is refused by {@link #ddlTexts}) or a String literal folded
      * over {@code lets}. Its elements, or null where it is not one.
      */
     public static @Nullable List<TypedSpec> ddlTextSource(TypedMap map, List<TypedSpec> lets) {
@@ -141,16 +144,14 @@ public final class Seeds {
         return coll.elements();
     }
 
-    /** {@link #ddlTextSource}'s elements spelled at planning, in order: a generator's text from the compiled store
-     *  (the engine's own spelling, as the walk's {@code Prepared.DdlTexts} sends it), a literal folded. */
-    public static List<String> ddlTexts(List<TypedSpec> elements, List<TypedSpec> lets, ModelContext ctx,
-            com.legend.database.PlanStyle style) {
-        com.legend.planner.PlanEnv env = com.legend.planner.ProductStatements.env(ctx, null, java.util.Set.of(),
-                java.util.Map.of(), style);
+    /** {@link #ddlTextSource}'s elements spelled at planning, in order: a literal folded. A generator's text is written
+     *  in the body at a compatibility door's input ({@code compat.UpstreamDdlTexts}, build 3 of the one-edition program's commit Z, 2026-12-04:
+     *  the step after inlining the run's door installed answered it until then); one left is refused by name. */
+    public static List<String> ddlTexts(List<TypedSpec> elements, List<TypedSpec> lets) {
         List<String> texts = new ArrayList<>(elements.size());
         for (TypedSpec e : elements) {
             if (e instanceof TypedNativeCall call && NativeFn.DdlStatement.of(call.callee().id()).isPresent()) {
-                texts.add(env.style().facet(com.legend.planner.UpstreamPlans.class).ddlText(call, env));
+                throw com.legend.planner.StepAfterInlining.refusal();
             } else {
                 texts.add((String) java.util.Objects.requireNonNull(Literals.joined(e, lets)));
             }

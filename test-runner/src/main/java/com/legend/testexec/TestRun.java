@@ -19,7 +19,6 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.function.IntFunction;
 
 /**
  * A TEST PLAN RUN (docs/PLAN_AS_DATA_2026_11_07.md 2.8, the design's step 3, 2026-11-08): the test's half of the one
@@ -55,21 +54,18 @@ final class TestRun {
         /** The program's reader, from its first verdict step on (null once the program has ended): a verdict's
          *  message read on demand, where the verdict fails. */
         void reader(@Nullable SideReader reader);
-
-        /** The message {@code verdict}'s assertError matches the {@code error} its base raised by, under the rules its
-         *  step names ({@code AssertErrorRuns.caughtMessage}; K10b, 2026-11-17). */
-        String raisedMessage(TestPlan.Verdict verdict, RuntimeException error);
     }
 
     /** {@code plan} run: its steps in order on the program's session, its verdict steps judged by {@code judges}, its
-     *  answer and its steps' doings to {@code sink}. {@code textOrigin}: the origin a verdict step at a place reads
-     *  our text under (an engine-text assert's, M10c item 8), or null. */
+     *  answer and its steps' doings to {@code sink}. (The origin a verdict step read an engine-text assert's text
+     *  under, a function of the step's place: deleted with the door's census labels, the one-seam program's build 1
+     *  and its audit, 2026-12-04.) */
     static void run(TestPlan plan, Map<String, ?> values, PlanSessions.Source sessions,
-            com.legend.executionplan.DataStores stores, IntFunction<@Nullable StatementOrigin> textOrigin,
-            Judges judges, ProgramRunner.ProgramSink sink, java.util.UUID execution) throws IOException {
+            com.legend.executionplan.DataStores stores, Judges judges, ProgramRunner.ProgramSink sink,
+            java.util.UUID execution) throws IOException {
         Handler handler = new Handler(plan, judges);
         try {
-            ProgramRunner.run(program(plan, textOrigin), values, sessions, stores, handler, sink, execution);
+            ProgramRunner.run(program(plan), values, sessions, stores, handler, sink, execution);
         } finally {
             judges.reader(null);
         }
@@ -83,9 +79,8 @@ final class TestRun {
 
     /** {@code plan} as the runner's program: a product step a node, a frame let's eager run a node under LET (M9),
      *  a verdict group or a branch a callback at its place, declaring its statements, under BODY where the database
-     *  judge alone judges (its fused statements, as the walk's flush sent them, M7) -- else a verdict step under the
-     *  origin its engine-text check reads our text by. */
-    static ProgramRunner.Program program(TestPlan plan, IntFunction<@Nullable StatementOrigin> textOrigin) {
+     *  judge alone judges (its fused statements, as the walk's flush sent them, M7). */
+    static ProgramRunner.Program program(TestPlan plan) {
         List<ProgramRunner.Step> steps = new ArrayList<>(plan.steps().size());
         boolean databaseAlone = plan.judge() == TestPlan.Judge.DATABASE;
         for (int i = 0; i < plan.steps().size(); i++) {
@@ -95,7 +90,7 @@ final class TestRun {
                         r.node() instanceof ExecutionPlan.Effect ? BODY : null);
                 case TestPlan.FrameRun f -> new ProgramRunner.Node(f.check(), LET);
                 case TestPlan.Verdicts v -> new ProgramRunner.Callback(i, TestPlan.statements(v),
-                        databaseAlone ? BODY : textOrigin.apply(i));
+                        databaseAlone ? BODY : null);
                 case TestPlan.Branch b -> new ProgramRunner.Callback(i, TestPlan.statements(b),
                         databaseAlone ? BODY : null);
                 case TestPlan.Isolated p -> throw new IllegalStateException("an isolated pair is run at the top, as two plans");
@@ -280,10 +275,11 @@ final class TestRun {
                 Map<String, PlanParameters.Checked> bound = new HashMap<>();
                 PlanParameters.Checked none = new PlanParameters.None();
                 RuntimeException error = raised;
-                // the message the database judge matches: under the compatibility rules a planned site's raise is
-                // legend-pure's words of it, looked up in the plan's records (K10b, 2026-11-17)
+                // the message the database judge matches: lite's words of the error, the product's one function of
+                // them -- the database judge runs at no compatibility door, whose hearing refuses a plan it planned
+                // (the one-seam program's build C, 2026-12-04: asked of the run's hearing until then)
                 bound.put(TestPlan.Verdict.RAISED_MESSAGE,
-                        error != null ? new PlanParameters.One(judges.raisedMessage(each, error)) : none);
+                        error != null ? new PlanParameters.One(LiteWords.caught(error)) : none);
                 com.legend.exec.RaisedErrors.Positioned at = error instanceof DataError d
                         && d.getCause() instanceof com.legend.exec.RaisedErrors.Positioned p ? p : null;
                 bound.put(TestPlan.Verdict.RAISED_LINE, at != null ? new PlanParameters.One((long) at.line()) : none);

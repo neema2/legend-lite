@@ -375,9 +375,12 @@ final class HostJudge {
 
     static HostSides.Check planJsonStringsEqual(List<TypedSpec> args, List<TypedSpec> letPrefix,
             @com.legend.base.Nullable AssertVerdicts.SpliceHook hook) {
-        return new HostSides.Check(List.of(valueAsk(args.get(0), hook), valueAsk(args.get(1), hook)),
-                new HostJudgment.Json(com.legend.compiler.spec.OrderView.of(args.get(1), letPrefix)
-                        == com.legend.compiler.spec.OrderView.INCIDENTAL));
+        // the actual side's root order is what it holds: a door's print of a JSON text writes its operand's objects in
+        // the order the operand answers them (census C12c, 2026-12-03: an executed serialize's values, a
+        // print since that day, keep the multiset root an unsorted graph's values had: testexec.HostJudgments' D3)
+        TypedSpec actual = args.get(1) instanceof com.legend.compiler.spec.typed.TypedPrinted p ? p.operand() : args.get(1);
+        return new HostSides.Check(List.of(valueAsk(args.get(0), hook), valueAsk(args.get(1), hook)), new HostJudgment.Json(
+                com.legend.compiler.spec.OrderView.of(actual, letPrefix) == com.legend.compiler.spec.OrderView.INCIDENTAL));
     }
 
 }

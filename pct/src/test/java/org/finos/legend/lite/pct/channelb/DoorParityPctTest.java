@@ -15,7 +15,7 @@ import java.util.List;
  * LEGEND-PURE'S DOOR-VERSUS-PRODUCT PLAN COMPARISON, ON PCT (A10 of step 8, part B, round 1; {@link DoorParity}): every
  * door-versus-product plan difference attributed to a named part of the door's style and pinned -- every PCT test body channel B discovers, in its five suites, admitted as the compatibility rules'
  * run admits it (legend-pure's door: {@code UpstreamTestBodies.admittedForPure}, the print door's marks) and planned,
- * with no database, in legend-pure's style ({@code PureText.UPSTREAM}, channel B's) and in the product's, the host
+ * with no database, in legend-pure's style ({@code PureText.EDGE_CONNECTION}, channel B's) and in the product's, the host
  * judge both, on the lane's database (DuckDB unless {@code LEGENDLITE_PCT_BACKEND} names another). The bodies whose
  * plans differ where no row of legend-pure's table explains it are pinned in {@code channelb/door-parity-pct-<backend>.tsv}
  * ({@link DoorParityPins}); re-pin with {@code bazel run //pct:update_door_parity_pct}, the list read.

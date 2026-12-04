@@ -32,20 +32,10 @@ final class NumberKinds {
     private NumberKinds() {
     }
 
-    /** The Number-declared natives that COMPUTE a number and so take the
-     * operand join (the reference's {@code NumericUtilities.toPureNumber…}
-     * with the Decimal flag: Plus, Minus, Times, Rem, Abs, Sum). A SELECTOR
-     * — max, min, greatest, least — returns the chosen element with its OWN
-     * kind ({@code max(1.23, 2)} is the Integer 2; Channel B 2026-09-17), so
-     * it stays Number; {@code pow} is Float for any double operand and
-     * Integer for two integers (Power.java) and stays Number too. */
-    private static final java.util.Set<String> ARITHMETIC = java.util.Set.of(
-            "meta::pure::functions::math::plus",
-            "meta::pure::functions::math::minus",
-            "meta::pure::functions::math::times",
-            "meta::pure::functions::math::rem",
-            "meta::pure::functions::math::abs",
-            "meta::pure::functions::math::sum");
+    /* The natives that take the join are HeldValues.ARITHMETIC, the one list the lowering reads too. A SELECTOR --
+     * max, min, greatest, least -- returns the chosen element with its OWN kind ({@code max(1.23, 2)} is the Integer
+     * 2; Channel B 2026-09-17), so it stays Number; {@code pow} is Float for any double operand and Integer for two
+     * integers (Power.java) and stays Number too. */
 
     static ExprType refine(TypedFunction chosen, List<TypedSpec> args, ExprType out) {
         // the SIGNATURE declares Number (rem, abs, pow, plus(Number[*]) …) —
@@ -53,7 +43,7 @@ final class NumberKinds {
         // Number (sort(T[*]) over a mixed list keeps every element's own kind)
         if (out.type() != Type.Primitive.NUMBER || chosen.returnType() != Type.Primitive.NUMBER
                 || !chosen.isNative() || args.isEmpty()
-                || !ARITHMETIC.contains(chosen.qualifiedName())) {
+                || !com.legend.compiler.spec.typed.HeldValues.ARITHMETIC.contains(chosen.qualifiedName())) {
             return out;
         }
         boolean anyFloat = false;

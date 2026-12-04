@@ -1,0 +1,49 @@
+//compatibility/test-runner:data_delivery_matrix_postgres_test | root=0 | 
+//compatibility/test-runner:guardrails | root=0 |     => org.opentest4j.AssertionFailedError: the code that compares two values is 12112 lines, over its ceiling of 12070: one equality is reached by deleting the second implementations, never by adding
+//core:cast_case_census_test | root=0 |     => org.opentest4j.AssertionFailedError: the casts and cases left their census (core/src/test/resources/lean-sql/cast-case-census.tsv):
+//core:cypher_parity_postgres_test | root=0 | 
+//core:iq_parity_postgres_test | root=0 | 
+//core:is_numeric_probe_test | root=0 | 
+//core:lean_sql_baseline_test | root=0 |     => org.opentest4j.AssertionFailedError: the product's SQL left its baseline (lean-sql/baseline.tsv):
+//core:postgres_arm_test | root=0 | 
+//core:pure_meaning_postgres_test | root=0 | 
+//core:query_capture_test | root=0 |     => org.opentest4j.AssertionFailedError: Key[set=channel_a, database=DuckDB, family=let] ==> expected: <[240, 130666, 2064998]> but was: <[240, 130713, 2065844]>
+//core:relation_to_one_postgres_test | root=0 | 
+//core:sql_island_postgres_test | root=0 | 
+//core:sql_parity_postgres_test | root=0 | 
+//core:store_writes_postgres_test | root=0 | 
+//core:ts_documents_postgres_test | root=0 | 
+//core:ts_island_postgres_test | root=0 |     => org.opentest4j.AssertionFailedError: postgres: SELECT mean(CLOSE, 3) AS m refused by name: initdb refuses root: run as a non-root user (in a root container: tools/postgres/as_unprivileged.sh, a
+//core:ts_replay_postgres_test | root=0 | 
+//core:window_read_through_a_list_postgres_test | root=0 | 
+//datacube:stress_markets_test | root=0 | 
+//datacube:timeseries_ts_parity_test | root=0 | 
+//datacube:verify_app_test | root=0 | pinned chromium: /root/.cache/bazel/_bazel_root/e8817d619d2dbe75028d8b0114f08e2c/sandbox/linux-sandbox/3371/execroot/_main/bazel-out/k8-fastbuild/bin/datacube/verify_app_test_/verify_app_test.runfiles
+//parser-equivalence:parser_parity | root=0 | stale (engine accepts): 1 — [legend-engine-xts-sql/legend-engine-xt-sql-expression/legend-engine-xt-sql-expression-compiler/src/test/java/org/finos/legend/engine/sql/compiler/test/TestCompilerFromGr
+//pct:door_parity_pct | root=0 |     => org.opentest4j.AssertionFailedError: the door's plans left their pins (pct/src/test/resources/org/finos/legend/lite/pct/channelb/door-parity-pct-duckdb.tsv; bodies=1249	IDENTICAL=1249	FEWER=0	U
+//pct:pct_postgres_essential | root=0 | '[LegendLite PCT] Executing Pure expression: |3.14D->meta::pure::functions::math::ceiling()
+//pct:pct_postgres_grammar | root=0 | 
+//pct:pct_postgres_relation | root=0 | expected: '#TDS
+//pct:pct_postgres_standard | root=0 | expected: 3.14
+//pct:pct_postgres_unclassified | root=0 |     => java.lang.AssertionError: The PCT test runner expected an error containing: "ERROR: null character not permitted" but the the error was: "Execution error at (resource:/core_functions_unclassifi
+//spec:corpus_duckdb_verdict | root=0 |     => org.opentest4j.AssertionFailedError: [duckdb] accepted roster != committed roster (full run): LOST 0 (accepted now, not in the roster), GAINED 1 (in the roster, not accepted now). Every change 
+//spec:corpus_h2_verdict | root=0 |     => org.opentest4j.AssertionFailedError: [h2] accepted roster != committed roster (full run): LOST 0 (accepted now, not in the roster), GAINED 1 (in the roster, not accepted now). Every change to t
+//spec:door_parity_corpus_duckdb | root=0 |     => org.opentest4j.AssertionFailedError: the door's plans left their pins (spec/src/test/resources/rcorpus/door-parity-duckdb.tsv; bodies=2613	IDENTICAL=1404	FEWER=0	UNEXPLAINED=164	DOOR_REFUSES=10
+//spec:door_parity_corpus_h2 | root=0 |     => org.opentest4j.AssertionFailedError: the door's plans left their pins (spec/src/test/resources/rcorpus/door-parity-h2.tsv; bodies=2613	IDENTICAL=1437	FEWER=0	UNEXPLAINED=36	DOOR_REFUSES=1140	PR
+//spec:lean_sql_corpus_duckdb | root=0 |     => org.opentest4j.AssertionFailedError: the corpus's product SQL left its baseline (spec/src/test/resources/rcorpus/lean-sql-baseline.tsv):
+//spec:lean_sql_corpus_h2 | root=0 |     => org.opentest4j.AssertionFailedError: the corpus's product SQL left its baseline (spec/src/test/resources/rcorpus/lean-sql-baseline.tsv):
+//spec:spec_tests | root=0 | # catalog vs pinned upstream — 2026-12-04
+//spec:update_edge_corpus_duckdb_0_test | root=0 | @@//spec:src/test/resources/edge/corpus_duckdb_host_outcomes.tsv is out of date. To update this and other generated files, run:
+//spec:update_edge_corpus_duckdb_1_test | root=2 | > meta::relational::testDataGeneration::tests::alloy::testConstant_Alloy	2	meta::pure::functions::asserts::assertEquals	FAIL	AssertFailed: expected: "MultiResultSequence\\n(\\n  type = meta::pure::met
+//spec:update_edge_corpus_h2_0_test | root=0 | @@//spec:src/test/resources/edge/corpus_h2_host_outcomes.tsv is out of date. To update this and other generated files, run:
+//spec:update_edge_corpus_h2_1_test | root=0 | > meta::relational::testDataGeneration::tests::alloy::testConstant_Alloy	2	meta::pure::functions::asserts::assertEquals	FAIL	AssertFailed: expected: "MultiResultSequence\\n(\\n  type = meta::pure::met
+//spec:update_ratchets_test | root=0 | @@//spec:src/test/resources/com/legend/generators/ratchets.tsv is out of date. To update this file, run:
+//spec:update_rcorpus_duckdb_0_test | root=0 | @@//spec:src/test/resources/rcorpus/duckdb-fail-roster.txt is out of date. To update this and other generated files, run:
+//spec:update_rcorpus_duckdb_1_test | root=0 | @@//spec:src/test/resources/rcorpus/duckdb-skipped-roster.txt is out of date. To update this and other generated files, run:
+//spec:update_rcorpus_duckdb_2_test | root=0 | @@//spec:src/test/resources/rcorpus/duckdb-unordered-register.txt is out of date. To update this and other generated files, run:
+//spec:update_rcorpus_h2_0_test | root=0 | @@//spec:src/test/resources/rcorpus/h2-fail-roster.txt is out of date. To update this and other generated files, run:
+//spec:update_rcorpus_h2_1_test | root=0 | @@//spec:src/test/resources/rcorpus/h2-skipped-roster.txt is out of date. To update this and other generated files, run:
+//spec:update_rcorpus_h2_2_test | root=0 | @@//spec:src/test/resources/rcorpus/h2-unordered-register.txt is out of date. To update this and other generated files, run:
+//tools/guards:shrink_only_check | root=0 | 
+//warehouse:postgres_live | root=0 | 
+//warehouse:postgres_live_native | root=0 | 

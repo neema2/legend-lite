@@ -66,16 +66,15 @@ class OneEqualityGuardTest {
     /** Every other file outside {@code sql/} that mentions a comparing instruction, and how often (2026-11-29: 220
      *  in 43 files). Shrink-only: a number moves up on the user's own word alone. */
     private static final Map<String, Integer> OUTSIDE = Map.ofEntries(
-            // (the census: the plan's own 1)
-            Map.entry("edge/EdgeLoweringForms.java", 1),
-            // (the census: a door 1, reads a comparison 1)
-            Map.entry("edge/InProtocol.java", 2),
-            // (the census: a door 2, reads a comparison 5)
-            Map.entry("edge/PlanEnumForm.java", 5),
+            // (edge/EdgeLoweringForms.java 1 -> 0, 2026-12-03, census C12c, the user's "One object - okay", a shrink: the plan's own
+            // site, oneBare's count of the array's rows, went with the fold's SQL -- printed in Java at the edge now)
+            // (the in-list temp-table protocol 2 -> 0 and the plan's enumeration form 5 -> 0, 2026-12-04, build 3 of the
+            // one-edition program, the user's ruling "Okay we can delete the second PlanGen": deleted with legend-engine's
+            // plan text for tests; a shrink)
             // (edge/PureDateTimePrint.java: deleted by the edition program's step 8, 2026-11-26; its pin taken off
             // 2026-11-30, the audit of step 8, finding 11)
-            // (the census: the plan's own 1, the store's language 4)
-            Map.entry("edge/TestDataFetches.java", 5),
+            // (the test-data plan's fetches 5 -> 0, 2026-12-04, build 3 of the one-edition program: deleted with
+            // planTestDataGeneration's plan text; a shrink)
             // (the census: the plan's own 3)
             Map.entry("executionplan/MirJson.java", 3),
             // (the census: a door 1)
@@ -128,8 +127,9 @@ class OneEqualityGuardTest {
             Map.entry("lowering/Lowerer.java", 7),
             // (the census: the user's values 1, the plan's own 1)
             Map.entry("lowering/MixedEncoding.java", 2),
-            // (the census: the plan's own 1)
-            Map.entry("lowering/NamedRules.java", 1),
+            // (lowering/NamedRules.java 1 -> gone, 2026-12-02, the one-edition program's L4: the class deleted; its one
+            // comparison, a text with no cased letter, lower(s) = upper(s), is the rule of legend-engine's function
+            // textHasNoCasedLetter in Scalars, moved as it stood -- Scalars 13 -> 14 below, a path move)
             // (lowering/NullSemantics.java 7 -> 0, 2026-11-29: != and not(==) moved whole to the equality classes, EqNot)
             // (the census: the user's values 1)
             Map.entry("lowering/Pivots.java", 1),
@@ -143,7 +143,9 @@ class OneEqualityGuardTest {
             // 12 -> 13 (2026-11-29: the guard now sees a map's lookup, MAP_EXTRACT; no site is new -- the lookup of
             // a map whose keys are their own form, where the database's comparison is the rule; a key with a form of
             // its own is found by EqSame.overMapKeys)
-            Map.entry("lowering/Scalars.java", 13),
+            // 13 -> 14 (2026-12-02, the one-edition program's L4: NamedRules' one comparison moved here as it stood, a
+            // path move, no site new; above)
+            Map.entry("lowering/Scalars.java", 14),
             // (the census: the user's values 5, the plan's own 18)
             // 22 -> 11 (2026-11-29, every assert's verdict from the product: the checker's own compare mode, its
             // subset fold and its per-element comparison deleted; what is left is named by method, CHECKER below)
@@ -297,7 +299,13 @@ class OneEqualityGuardTest {
                         + "): tighten the pin");
             }
         }
-        GuardCoverage.assertFloor("OneEqualityGuardTest", scanned, 1_100);
+        // 1_100 -> 1_080 (2026-12-02, the one-edition program's L2: its deletions -- WhereZones, ExistsSites,
+        // EngineWhereZones, EngineQuirks, JsonGrammar and the rest -- took the scan to 1,099 files; the floor catches a
+        // walk that lost its scope, and the program's next steps delete more files, so twenty below today's count)
+        // 1_080 -> 1_060 (2026-12-04, the one-edition program's build 3, the user's ruling "Okay we can delete the
+        // second PlanGen": its deletion of fifteen edge classes took the scan from 1,087 files to 1,072; the floor
+        // follows the files deleted, with the margin L2 gave it, and the walk's scope is unchanged)
+        GuardCoverage.assertFloor("OneEqualityGuardTest", scanned, 1_060);
         assertTrue(over.isEmpty(), "one equality: a comparison is written outside the equality classes where none"
                 + " was pinned, or more often than pinned. A comparison of the user's values belongs to the equality"
                 + " classes (lowering/Eq*.java): call the rule there. A comparison of the plan's own bookkeeping is"

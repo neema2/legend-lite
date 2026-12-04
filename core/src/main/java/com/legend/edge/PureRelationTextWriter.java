@@ -44,9 +44,16 @@ public final class PureRelationTextWriter implements ResultSink {
          *  it. */
         ROW_TEXTS,
         /** legend-engine's result JSON of a query ({@code meta::legend::executeLegendQuery}) read by a walk of
-         *  legend-pure's JSON functions (the edition program's step 8, part B's B8, 2026-11-30): a test body's side
-         *  alone ({@link PrintedSides}, {@link JsonWalk}), never a query's answer -- this writer refuses it. */
-        ENGINE_RESULT
+         *  legend-pure's JSON functions (the edition program's step 8, part B's B8, 2026-11-30), or an executed
+         *  serialize's values as legend-engine's JsonBuilder writes them ({@link JsonWalk.Envelope#VALUES}, the
+         *  executeValues spike, 2026-12-02): a test body's side alone ({@link PrintedSides}, {@link JsonWalk}), never a
+         *  query's answer -- this writer refuses it. */
+        ENGINE_RESULT,
+        /** legend-engine's {@code AggregationAwareActivity.rewrittenQuery}: the routed query's print, written from the
+         *  set lite's activity answers and the query the test executed ({@link AggAwareActivities}; census C15 of the
+         *  one-edition program, 2026-12-03): a test body's side alone ({@code compat.PrintedSides}), never a query's
+         *  answer -- this writer refuses it. */
+        ROUTED_QUERY
     }
 
     private final Form form;
@@ -66,7 +73,8 @@ public final class PureRelationTextWriter implements ResultSink {
     /** A relation's rows answer this receiver, or a value under {@link Form#VALUE}; any other answer is refused by
      *  name before any statement is sent. */
     @Override
-    public void answers(ExecutionPlan.TdsResult.Shape shape) {
+    public void answers(com.legend.result.Answer answer) {
+        ExecutionPlan.TdsResult.Shape shape = answer.shape();
         ExecutionPlan.TdsResult.Shape expected = form == Form.VALUE ? ExecutionPlan.TdsResult.Shape.VALUE
                 : ExecutionPlan.TdsResult.Shape.RELATION;
         if (shape != expected) {
@@ -113,6 +121,8 @@ public final class PureRelationTextWriter implements ResultSink {
                     + " (compat.PrintedSides); no query's answer is one");
             case ENGINE_RESULT -> throw new IllegalStateException("a walk over legend-engine's result JSON is printed"
                     + " for a test body's side alone (compat.PrintedSides); no query's answer is one");
+            case ROUTED_QUERY -> throw new IllegalStateException("a routed query's print is written for a test body's"
+                    + " side alone (compat.PrintedSides); no query's answer is one");
         };
         receiver.accept(text);
     }

@@ -154,7 +154,7 @@ _SUITES = [
 ) for s in _SUITES]
 
 # THE LITE-PCT LANE'S CHANNEL A (the compatibility program's stage A, step A4, 2026-11-19): the five suites on DuckDB
-# under lite's own rules (-Dpct.channela.rules=LITE, PctPlanRoute: the product's style and default features, every
+# under lite's own rules (-Dlegend.harness.door=lite, the harness's one setting since L8 of 2026-12-02, PctPlanRoute: the product's style and default features, every
 # error in lite's own words), legend-pure's interpreter judging lite's answers by value, each by its LITE ledger
 # (Test_LegendLite_LiteRules_<Suite>Functions_PCT: its COMPAT rows with lite's own in their place, LiteRulesLedger).
 # Manual, in //gates:heavy (the compatibility owner's ruling of 2026-11-19: per push only if the PR's CI shows it fits
@@ -162,7 +162,7 @@ _SUITES = [
 [junit_test(
     name = "pct_duckdb_lite_" + s.lower(),
     memory_mb = 4096,
-    jvm_flags = ["-Dpct.channela.rules=LITE"],
+    jvm_flags = ["-Dlegend.harness.door=lite"],
     select = ["--select-class=org.finos.legend.lite.pct.Test_LegendLite_LiteRules_%sFunctions_PCT" % s],
     tags = ["manual"],
     runtime_deps = [
@@ -518,7 +518,7 @@ _ENGINE_MANIFEST = "@legend_engine_src//:legend-engine-xts-relationalStore/legen
 ) for s in _SUITES]
 
 # THE LITE-PCT LANE (the compatibility program's stage A, step A4's gate, 2026-11-19: "lite's two judges agree on the
-# PCT"): channel B on DuckDB under LITE's own rules (-Dpct.channelb.rules=LITE: the product's options, no edge, no
+# PCT"): channel B on DuckDB under LITE's own rules (-Dlegend.harness.door=lite: the product's options, no edge, no
 # referee) with both of lite's judges, isolated (BOTH, the default), messages compared; judged by its own exact rows of
 # channelb/ledger.tsv (lane duckdb-lite). From the compatibility judges homework's prototype (H6-judges.md 3.5, 5.1).
 [junit_test(
@@ -531,7 +531,7 @@ _ENGINE_MANIFEST = "@legend_engine_src//:legend-engine-xts-relationalStore/legen
     jvm_flags = [
         "-Dpct.suite.%s=$(rlocationpath src/test/java/org/finos/legend/lite/pct/Test_LegendLite_%sFunctions_PCT.java)" % (s, s),
         "-Dpct.oracle.%s=$(rlocationpath %s)" % (s, _ENGINE_MANIFEST % s),
-        "-Dpct.channelb.rules=LITE",
+        "-Dlegend.harness.door=lite",
     ],
     select = ["--select-class=org.finos.legend.lite.pct.channelb.ChannelB%sTest" % s],
     upstream = True,
@@ -781,8 +781,8 @@ junit_test(
     runtime_deps = [":pct_tests_lib"],
 )
 
-# channel A's one audience a run (PR #127's review, 2026-11-19): legend-pure's, legend-engine's (-Dpct.audience=engine)
-# or lite's own rules (-Dpct.channela.rules=LITE), the two together refused by name (PctPlanRoute.audience)
+# channel A's one audience a run (PR #127's review, 2026-11-19): legend-pure's, legend-engine's or lite's own rules, named
+# by the harness's one setting (-Dlegend.harness.door, compat.HarnessDoor, since L8 of 2026-12-02)
 junit_test(
     name = "pct_route_audience_test",
     memory_mb = 512,
@@ -1059,7 +1059,7 @@ test_suite(
 )
 
 # THE ENGINE LANE (H7, slice 0.3 of docs/records/compat-program-plan-2026-11-19.md; report-only): PCT channel A as
-# legend-engine's audience (-Dpct.audience=engine: the pure/v1 route's style, no feature flag, as legend-engine's own
+# legend-engine's audience (-Dlegend.harness.door=engine: the pure/v1 route's style, no feature flag, as legend-engine's own
 # PCT adapters run a case), with no expected failures, on DuckDB's five suites and H2's essential, relation and
 # standard suites (H2's two added 2026-11-19 by the compatibility program's owner: H2 is legend-engine's own primary
 # test database, and stage A's substring/indexOf move lands in those suites); each test's outcome by its full name
@@ -1090,7 +1090,7 @@ _ENGINE_LANES = [(db, "" if db == "duckdb" else db, s) for db in _ENGINE_LANE_DB
     ],
     env = {"LEGENDLITE_PCT_BACKEND": backend} if backend else {},
     jvm_flags = [
-        "-Dpct.audience=engine",
+        "-Dlegend.harness.door=engine",
         "-Dpct.engine.suite=" + s,
         "-Dlegend.junit.outcomes.full={OUT_DIR}/outcomes.tsv",
     ],

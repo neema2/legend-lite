@@ -1646,15 +1646,12 @@ public class SQLite extends AnsiSqlRenderer {
      *  FloatAndDecimalTest): SQLite holds no exact decimal -- a decimal is a REAL, and the driver shipped (sqlite-jdbc
      *  3.47.1.0) carries no decimal extension ({@code decimal_add}: "no such function", measured) -- so a Decimal's sum,
      *  difference, product, quotient or remainder would be the double's, silently approximate ({@code 0.1D + 0.2D},
-     *  {@code rem(0.3D, 0.1D)}). Refused by name, never approximated (G7). */
+     *  {@code rem(0.3D, 0.1D)}). Refused by name, never approximated (G7), at every door and in every edition (the
+     *  one-edition program's L4, 2026-12-02, census C02 and defect F05; the user's ruling of that day, "for sqlite try to
+     *  be consistent with other dbs": until then the compatibility doors' subclass wrote it as REAL arithmetic, "as
+     *  legend-engine would here", though legend-engine has no SQLite). */
     private static final Set<SqlFn> DECIMAL_ARITHMETIC = Set.of(SqlFn.PLUS, SqlFn.MINUS, SqlFn.TIMES, SqlFn.DIVIDE,
             SqlFn.MOD, SqlFn.REM);
-
-    /** Whether a Decimal's arithmetic is refused here: the product's, by the no-silent-approximation rule (D2a). The
-     *  compatibility edge writes it as REAL arithmetic, as legend-engine would here (the edge program's §6 row 22). */
-    protected boolean refusesDecimalArithmetic() {
-        return true;
-    }
 
     /** Whether {@code e} is a Decimal value: of a Decimal fact, and holding a Decimal of the user's -- a Decimal
      *  literal, a cast to a Decimal, or a column read as one -- not the lowering's own Float literal (an average's
@@ -1674,7 +1671,7 @@ public class SQLite extends AnsiSqlRenderer {
 
     @Override
     protected SqlWriter call(SqlWriter writer, SqlExpr.Call c, int parentPrec) {
-        if (refusesDecimalArithmetic() && DECIMAL_ARITHMETIC.contains(c.fn())
+        if (DECIMAL_ARITHMETIC.contains(c.fn())
                 && c.args().stream().anyMatch(SQLite::holdsADecimal)) {
             throw new DialectCapability("a Decimal's arithmetic (" + c.fn() + ") reached SQLite, which holds no exact"
                     + " decimal (a decimal is a REAL there): refused, never approximated");
@@ -1782,7 +1779,7 @@ public class SQLite extends AnsiSqlRenderer {
             // DuckDB's // truncates toward zero, NULL for a zero divisor: SQLite's integer division
             case INT_DIVIDE -> intDivide(writer, c);
             case ROUND_HALF_UP -> roundHalfUp(writer, a, c);
-            // the database's own ROUND over the arguments as given (an edition's table's rule, NamedRule.ROUND_AS_GIVEN)
+            // the database's own ROUND over the arguments as given (legend-engine's roundOfTheDatabase, L4)
             case ROUND_RAW, DECIMAL_RAW -> asGiven(writer, c, "round", null);
             case CBRT -> writer.append("(CASE WHEN ").expr(a.get(0), 4).append(" < 0 THEN -pow(-(").expr(a.get(0), 0)
                     .append("), 1.0 / 3) ELSE pow(").expr(a.get(0), 0).append(", 1.0 / 3) END)");

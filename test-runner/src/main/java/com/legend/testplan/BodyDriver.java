@@ -49,7 +49,7 @@ public final class BodyDriver {
     }
 
     // (ENGINE_TEXT, the engine golden DDL text's dialect held statically here until 2026-11-09:
-    // the plan style's engineText, one per use)
+    // the plan style's one per use)
 
     /** The K-phase execution environment: the body's PLANNING half ({@link com.legend.planner.PlanEnv}: the model,
      * the runtime, the ONE dialect -- audit 17: recomputing it per arm invited a future mixed-dialect bug -- the
@@ -60,30 +60,25 @@ public final class BodyDriver {
             com.legend.executionplan.ExecutionPlan.Target target,
             PlanningOptions options,
             com.legend.testplan.@com.legend.base.Nullable VerdictBatch verdictBatch,
-            @com.legend.base.Nullable TextCollector engineText,
             VerdictSql.@com.legend.base.Nullable FailureMessage failureMessage,
-            BodyDriver.@com.legend.base.Nullable ExecEnv appealOn,
             // the body's verdict ids, one counter shared by every copy of the environment and every planner of the body
             // (the plan-as-data design's step 0, 2026-11-08): planning state, never read at run
-            com.legend.testplan.VerdictIds verdictIds,
-            // the body's engine-text appeals by number, shared likewise (the plan-as-data design's step 4, 2026-11-08):
-            // planning's registry, the plan carrying those its verdicts name (step 8b)
-            NumberedExtensions appeals) {
+            com.legend.testplan.VerdictIds verdictIds) {
+        // (engineText, the old SQL-text arm's collector, and appeals, the body's engine-text appeals by number: deleted
+        // with the arm and the hold, the one-seam program's build 1, 2026-12-04; appealOn, the body's own environment a
+        // system-routed body's engine-text appeal read the user's tables on: deleted with the build's audit, the same
+        // day -- such a body is refused by name, TestPlanner)
 
         /** A body's environment at its start: its planning half fresh ({@link com.legend.planner.PlanEnv#of}, the
          *  options' features), a fresh trace, no batch. */
         static ExecEnv of(ModelContext ctx, @com.legend.base.Nullable String runtimeFqn,
                 com.legend.sql.dialect.SqlDialect dialect, PlanningOptions options) {
             return new ExecEnv(com.legend.planner.PlanEnv.of(ctx, runtimeFqn, dialect, options.style(),
-                    options.features(),
-                    // the generator's plan names the engine's test connection, as every engine test of it does (its
-                    // runtime argument is not read)
-                    tg -> options.style().facet(com.legend.planner.UpstreamPlans.class)
-                            .generatedTestDataPlan(tg, ctx))
+                    options.features())
                             .withOptions(options.options()),
                     JudgePlans.target(com.legend.Compiler.executesOn(ctx, runtimeFqn), dialect),
-                    options, null, null, null, null,
-                    new com.legend.testplan.VerdictIds(), new NumberedExtensions());
+                    options, null, null,
+                    new com.legend.testplan.VerdictIds());
         }
 
         ModelContext ctx() {
@@ -108,9 +103,6 @@ public final class BodyDriver {
         java.util.Map<String, String> tableReplace() {
             return plan.tableReplace();
         }
-        java.util.Map<String, java.util.Map<String, java.util.List<java.util.List<String>>>> planRows() {
-            return plan.planRows();
-        }
         java.util.List<com.legend.protocol.spec.ValueSpecification> protocolBody() {
             return plan.protocolBody();
         }
@@ -129,17 +121,16 @@ public final class BodyDriver {
         ExecEnv withPlan(com.legend.planner.PlanEnv p) {
             return p == plan ? this
                     : new ExecEnv(p, target, options, verdictBatch,
-                            engineText, failureMessage, appealOn, verdictIds, appeals);
+                            failureMessage, verdictIds);
         }
         /** Leg 3.4: the body's deferred verdicts (database mode). */
         ExecEnv withVerdictBatch(com.legend.testplan.VerdictBatch b) {
-            return new ExecEnv(plan, target, options, b, engineText,
-                    failureMessage, appealOn, verdictIds, appeals);
+            return new ExecEnv(plan, target, options, b, failureMessage, verdictIds);
         }
         /** The caller's execute options (the PCT wire render); their features are the planning half's. */
         ExecEnv withOptions(PlanningOptions o) {
             return new ExecEnv(plan.withFeatures(o.features()).withOptions(o.options()), target, o,
-                    verdictBatch, engineText, failureMessage, appealOn, verdictIds, appeals);
+                    verdictBatch, failureMessage, verdictIds);
         }
         /** The executing frame's bound context (post-processors, time zone,
          * options) — set where an execute frame is entered. */
@@ -149,28 +140,13 @@ public final class BodyDriver {
         ExecEnv withTableReplace(java.util.Map<String, String> tr) {
             return withPlan(plan.withTableReplace(tr));
         }
-        /** The same environment with the engine-text arms' collector (an assert PLANNED for the program road, the
-         *  test-is-the-product plan's M10b: {@link SqlTextVerdicts#plan}), or without one. */
-        ExecEnv withCollector(@com.legend.base.Nullable TextCollector c) {
-            return new ExecEnv(plan, target, options, verdictBatch, c,
-                    failureMessage, appealOn, verdictIds, appeals);
-        }
         /** The same environment with a caller's failure message for the assert its arm judges (the asserts-as-plan-nodes
          *  program, step 2, 2026-11-04): the database judge's verdict row carries it ({@code DatabaseJudge.runTyped}),
          *  or none. */
         ExecEnv withFailureMessage(VerdictSql.@com.legend.base.Nullable FailureMessage m) {
             return new ExecEnv(plan, target, options, verdictBatch,
-                    engineText, m, appealOn, verdictIds, appeals);
+                    m, verdictIds);
         }
-        /** The same environment with {@code on} the environment a compatibility APPEAL's rows are planned under (a
-         *  system-routed body's engine-text assert under the database judge: its rows read the user's tables on the
-         *  body's own environment while its verdict row runs on the program's; the walk deletion's step 3,
-         *  2026-11-06), or none: the appeal planned under this environment. */
-        ExecEnv withAppealOn(@com.legend.base.Nullable ExecEnv on) {
-            return new ExecEnv(plan, target, options, verdictBatch,
-                    engineText, failureMessage, on, verdictIds, appeals);
-        }
-
         /** The same environment over another target -- the process's catalog for a body that reads the metamodel
          *  (targets compare by value: two sides on one database name one target) -- written in that target's dialect:
          *  the catalog's where it is not the runtime's own engine (B4, 2026-11-11: a side of a body on a server, which
@@ -184,8 +160,7 @@ public final class BodyDriver {
             com.legend.planner.PlanEnv p = from == to ? plan : plan.withDialect(options.style().dialect(
                     to != null ? com.legend.planner.ConnectionPlans.model(to)
                             : com.legend.Compiler.executesOn(ctx(), runtimeFqn()).type()));
-            return new ExecEnv(p, other, options, verdictBatch, engineText, failureMessage, appealOn,
-                    verdictIds, appeals);
+            return new ExecEnv(p, other, options, verdictBatch, failureMessage, verdictIds);
         }
 
         /** The engine of the catalog {@code t} names where it is not the runtime's own engine (a body on a server);
@@ -301,9 +276,9 @@ public final class BodyDriver {
         // code stamped where the door's edition stamps test bodies)
         java.util.List<TypedSpec> body = com.legend.planner.BodyPlanner.inlinedSide(bare, letPrefix, specs, env.plan(),
                 hook);
-        final java.util.List<TypedSpec> stageEnv = body;
-        body.replaceAll(b -> com.legend.compiler.spec.NativeDispatch
-                .stage(b, stageEnv, com.legend.planner.PlanTextRoutines.of(specs, env.plan())));
+        // a call of a function whose value the core does not compute refused by name (the step after inlining it was
+        // handed to went with build 3 of the one-edition program's commit Z, 2026-12-04)
+        com.legend.planner.StepAfterInlining.checked(body);
         TypedSpec preRoot = com.legend.compiler.spec.typed.Lets.bare(body.get(body.size() - 1));
         while (preRoot instanceof com.legend.compiler.spec.typed.TypedFrom pf) {
             preRoot = pf.source();
@@ -345,8 +320,6 @@ public final class BodyDriver {
                 letPrefix, specs);
         return union == null ? env : env.withTableReplace(union);
     }
-
-    // ===== the plan-handle WALK vocabulary (plan node model) =========
 
     // =====================================================================
     // The RESULT FRAME (audit 19d B2): let-bound execute() runs EAGERLY and
@@ -588,21 +561,14 @@ public final class BodyDriver {
     }
 
     /** Governance surface: the registry's keys — pinned equal to the
-     * catalog's EFFECT rows by NativeDispatchTest. */
+     * catalog's EFFECT rows by NativeRegistryGovernanceTest. */
     public static java.util.Set<String> registeredEffectKeys() {
         return EFFECT_ARMS.keySet();
     }
 
-    /** Governance surface: the staged-routine keys — pinned equal to
-     * the catalog's JAVA_ROUTINE rows by NativeDispatchTest. */
-    public static java.util.Set<String> registeredRoutineKeys() {
-        return java.util.Set.of(
-                com.legend.builtin.NativeFn.JavaRoutine.PLAN_TO_STRING.fqn(),
-                com.legend.builtin.NativeFn.JavaRoutine.PLAN_TO_STRING_WITHOUT_FORMATTING.fqn(),
-                com.legend.builtin.NativeFn.JavaRoutine.TO_SQL_STRING.fqn(),
-                com.legend.builtin.NativeFn.JavaRoutine.TO_SQL_STRING_PRETTY.fqn(),
-                com.legend.builtin.NativeFn.JavaRoutine.TO_NON_EXECUTABLE_SQL_STRING.fqn());
-    }
+    // (registeredRoutineKeys, the staged routines' keys pinned to the catalog's JAVA_ROUTINE rows: deleted with the
+    // routines' staging, build 3 of the one-edition program, 2026-12-04 -- no routine is answered; each is refused by
+    // name, register S427)
 
     /**
      * The I&rarr;J&rarr;K tail over a resolved TYPED body — shared by
@@ -679,9 +645,7 @@ public final class BodyDriver {
             }
             case com.legend.planner.Prepared.StoreWrite w -> throw new IllegalStateException("a write into a store"
                     + " table is a step of the body's plan, never a side answered while the body is planned");
-            case com.legend.planner.Prepared.DdlText d -> new TypedSide.Scalar(d.text(), d.type().typeName());
             case com.legend.planner.Prepared.Handle h -> new TypedSide.Scalar(null, h.type().typeName());
-            case com.legend.planner.Prepared.DdlTexts c -> new TypedSide.Collection(c.texts(), "String");
             case com.legend.planner.Prepared.EffectfulMap m -> throw new IllegalStateException("a map over an"
                     + " effectful lambda is a step of the body's plan, never a side answered while the body is planned");
         };
@@ -752,14 +716,10 @@ public final class BodyDriver {
             return new PlannedValue(null, constant, null, !com.legend.compiler.spec.typed.Literals.bare(
                     inlined.get(inlined.size() - 1), inlined.subList(0, inlined.size() - 1)));
         }
-        BarePlan b;
-        // a side the judge evaluates outside the body's statement: SIDE, where no arm has marked the texts it reads
-        String priorOrigin = EngineTextGates.marking(env, "SIDE", true);
-        try {
-            b = planStaged(com.legend.planner.BodyPlanner.stagedSide(inlined, specs, env.plan()), value, env, null, identity, true);
-        } finally {
-            EngineTextGates.restoreMarking(env, priorOrigin);
-        }
+        // (the old SQL-text arm's collector marked a side the judge evaluates outside the body's statement SIDE: deleted
+        // with the arm, the one-seam program's build 1, 2026-12-04)
+        BarePlan b = planStaged(com.legend.planner.BodyPlanner.stagedSide(inlined, specs, env.plan()), value, env, null,
+                identity, true);
         if (fold.any() && b.answered() == null) {
             // the planned root's own fold (executeTyped's second fold: a literal the staging exposed)
             TypedSide folded = LiteralFold.fold(b.root());
@@ -854,31 +814,8 @@ public final class BodyDriver {
                 + " computed text) would run a statement while the body is planned");
     }
 
-    /** A plan handle ({@code executionPlan}'s value: legend-engine's plan, its nodes and its text) is the compatibility
-     *  edge's alone (D's hook fold, a4ac096b5, 2026-11-16): on any other style the body is refused BY NAME before
-     *  either judge plans it -- the style's own refusal (its {@code UpstreamPlans} facet, Phase 6's A, 2026-11-17), one place, so every judge reports the
-     *  same failure -- where it had walled late, in the store resolver, under a generic message. On the edge the call
-     *  answers its printer, which is not kept. */
-    static void refusePlanHandlesOffTheEdge(com.legend.TypedQuery typed, PlanningOptions options) {
-        for (com.legend.compiler.spec.typed.TypedSpec statement : typed.body()) {
-            if (bindsAPlanHandle(statement)) {
-                // the engine's own test database, whose plan text the edge prints (an engine test's plans name it)
-                options.style().facet(com.legend.planner.UpstreamPlans.class);
-                return;
-            }
-        }
-    }
-
-    private static boolean bindsAPlanHandle(com.legend.compiler.spec.typed.TypedSpec s) {
-        if (s instanceof com.legend.compiler.spec.typed.TypedNativeCall n
-                && com.legend.compiler.element.type.PlatformTypes.EXECUTION_PLAN.equals(n.callee().qualifiedName())) {
-            return true;
-        }
-        for (com.legend.compiler.spec.typed.TypedSpec c : s.children()) {
-            if (bindsAPlanHandle(c)) {
-                return true;
-            }
-        }
-        return false;
-    }
+    // (refusePlanHandlesOffTheEdge, a body binding a plan handle refused where the run's door installed no plan text --
+    // an absent hook checked here: from 2026-12-03, the one-edition program's audit, the product's hook refused it
+    // itself, testplan.NoUpstreamPlans#check, until the audit of build 3, its fix F1, 2026-12-04, deleted that member:
+    // the planner and the resolver refuse every handle the plan-execute normalization does not consume, on every door)
 }

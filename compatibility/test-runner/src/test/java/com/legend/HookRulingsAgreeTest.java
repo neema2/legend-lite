@@ -38,20 +38,19 @@ class HookRulingsAgreeTest {
      *  package, and nothing that depends on it) with its ruling and the test that pins it in place of HookRulingTest's
      *  four criteria. */
     static final Map<String, String> RULED_NOT_HOOKS = Map.of(
-            // the closed list of kind types (a final class of one field): HookRulingTest.theFacetRegistryHoldsNothingButItsList
-            "com.legend.edge.PlanStyleFacets -> (stands in a product package)", "C4 HOOK-RULED 2026-11-17, the"
-                    + " registry: HookRulingTest.theFacetRegistryHoldsNothingButItsList",
-            // the listed facade, forwarding alone: JavaEvalLedgerTest's pin of 189 (193 until the dead defer overload
-            // went, 2026-11-17), shrink-only
-            "com.legend.testplan.EngineTextPlanning -> (stands in a product package)", "C4 HOOK-RULED 2026-11-17, the"
-                    + " listed facade: JavaEvalLedgerTest (EngineTextPlanning, 189)");
+            // (com.legend.edge.PlanStyleFacets -> (stands in a product package), C4 HOOK-RULED 2026-11-17, the
+            // registry: deleted build 4 of the one-edition program, 2026-12-04 with the two-form kinds it listed; a down move)
+            // (the listed facade EngineTextPlanning, forwarding alone: gone 2026-12-04, the one-seam program's build 1
+            // and its audit (fix 3) -- its reads moved to compatibility; a shrink)
+            );
 
     /** Hooks RULED proves that no map ever counted (no product class names them as compatibility): each by name, with
      *  its ruling. */
     static final Map<String, String> RULED_UNCOUNTED = Map.of(
             "com.legend.testexec.EdgeRun", "C2 HOOK-RULED 2026-11-17 (NoEdgeRun, the product's refusal)",
             "com.legend.testexec.EdgeHearing", "C2 HOOK-RULED 2026-11-17 (NoEdgeRun.Hearing, the product's refusal)",
-            "com.legend.testplan.TextCollector", "C4 HOOK-RULED 2026-11-17 (handed out by EngineTestText alone)",
+            // (com.legend.testplan.TextCollector, C4 HOOK-RULED 2026-11-17: deleted 2026-12-04 with the old SQL-text arm,
+            // the one-seam program's build 1; a shrink)
             // (testplan.BatchTexts, C4 HOOK-RULED 2026-11-17: the hook deleted, NARROWS A HOOK THE USER RULED -- A4 of
             // the compatibility program, stage A ratified by the user 2026-11-19; moved down by the user's ruling of
             // 2026-11-19 ~20:45 ("Approved to move guards down"))
@@ -64,6 +63,12 @@ class HookRulingsAgreeTest {
             // compatibility, so no map counts it; proven by HookRulingTest.RULED (2026-11-18)
             "com.legend.server.MountProvider", "K2 HOOK-RULED 2026-11-18 (the server's opt-in: an unknown --engine refused"
                     + " by name; EngineMount, the edge's, the one provider)");
+            // (com.legend.planner.AfterInlining, "B2 HOOK-RULED 2026-11-17; C07 2026-12-03", the one neutral step after
+            // inlining (the one-edition program's L7, census C07a and C07b, the user's "Yes to the first two",
+            // 2026-12-03), which only the doors that run legend-engine's and legend-pure's own tests installed: deleted
+            // whole 2026-12-04, build 3 of the one-edition program's commit Z -- a deprecated toDDL generator's text is
+            // answered at the compatibility door's input, compat.UpstreamDdlTexts, and every plan-text function is
+            // refused by name on every door; NARROWS THE RULED HOOKS, a shrink)
 
     private static final String STANDS = "(stands in a product package)";
 
@@ -118,16 +123,19 @@ class HookRulingsAgreeTest {
     void theCrossCheckBites() {
         Map<String, String> planted = new LinkedHashMap<>(EdgeSeparationTest.HOOKS_RULED);
         planted.put("com.legend.lowering.Scalars -> com.legend.lowering.Repr", "C5 HOOK-RULED 2026-11-17");
-        planted.put("com.legend.lowering.Lowerer -> com.legend.testplan.EngineTextPlanning", "C4 HOOK-RULED 2026-11-17");
-        planted.put("com.legend.lowering.Lowerer -> com.legend.lowering.PureOnlyTexts", "ruled, trust me");
+        // (a class that is no hook: EngineTextPlanning until its deletion, 2026-12-04, the one-seam program's build 1 and
+        // its audit; the facet registry until its deletion by build 4 of the one-edition program, the same day; the
+        // planner's body preparation since, build 2's merge of the two, both pinned non-hooks gone)
+        planted.put("com.legend.lowering.Lowerer -> com.legend.planner.BodyPlanner", "C4 HOOK-RULED 2026-11-17");
+        planted.put("com.legend.lowering.Lowerer -> com.legend.testplan.UpstreamPlans", "ruled, trust me");
         Set<String> ruled = new TreeSet<>(ruledHooks());
         ruled.add("com.legend.planner.PlantedHook");
         ruled.remove("com.legend.testexec.EdgeRun");
         List<String> found = disagreements(planted, ruled);
         for (String want : List.of("com.legend.lowering.Scalars -> com.legend.lowering.Repr: com.legend.lowering.Repr is"
-                + " no hook", "com.legend.lowering.Lowerer -> com.legend.testplan.EngineTextPlanning: com.legend"
-                + ".testplan.EngineTextPlanning is no hook", "com.legend.lowering.Lowerer -> com.legend.lowering"
-                + ".PureOnlyTexts: its ruling", "com.legend.planner.PlantedHook: proven by HookRulingTest.RULED",
+                + " no hook", "com.legend.lowering.Lowerer -> com.legend.planner.BodyPlanner: com.legend"
+                + ".planner.BodyPlanner is no hook", "com.legend.lowering.Lowerer -> com.legend.testplan"
+                + ".UpstreamPlans: its ruling", "com.legend.planner.PlantedHook: proven by HookRulingTest.RULED",
                 "com.legend.testexec.EdgeRun: pinned as an uncounted ruled hook")) {
             assertTrue(found.stream().anyMatch(f -> f.startsWith(want)), "the cross-check bites: " + want + " in "
                     + found);

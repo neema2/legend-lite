@@ -50,19 +50,27 @@ class EdgeSeparationTest {
     /** The compatibility classes that stand in product packages today (census B and C lines): a class here is itself an
      *  open line until it moves to the edge or is ruled; a product class depending on one is an entry too. */
     static final Map<String, String> COMPAT_CLASSES = Map.ofEntries(
-            Map.entry("com.legend.planner.UpstreamPlans", "B2"),
+            // (B2, com.legend.planner.UpstreamPlans: deleted 2026-12-03, census C07a and C07b of the one-edition program
+            // -- the plan texts the test planner's hook of the harness, testplan.UpstreamPlans, which the harness's door
+            // installs; the core's step after inlining, planner.AfterInlining, names none of legend-engine's)
+            Map.entry("com.legend.testplan.UpstreamPlans", "B2")
             // (B17, com.legend.lowering.RelationTexts: gone 2026-11-25 with the facet, stage B's B2b S5c; a shrink)
             // (sql.dialect.DateTimePrintText: deleted 2026-11-17, census B12 -- the edge composes legend-pure's DateTime
             // print, edge.PureDateTimePrint)
             // (B5, com.legend.lowering.ResultEnvelopes: gone 2026-11-30 with the facet, part B's B8a; a shrink)
-            Map.entry("com.legend.lowering.PureOnlyTexts", "B8"),
+            // (B8, com.legend.lowering.PureOnlyTexts: gone 2026-12-02 with the facet, L4 of the one-edition program,
+            // census C08 -- legend-pure's texts are the core's lowering.PureTexts, reached in legend-pure's and
+            // legend-engine's editions and refused by name in lite's at the type-checker; a shrink)
             // (com.legend.lowering.Repr: deleted 2026-11-17, census B12's 2b -- legend-pure's representation the edge's
             // EdgePureOnlyTexts, toRepresentation's since C5 step A, format's %r's since 2b)
             // (com.legend.testplan.PlanStyleFacets, C4: gone from this list with step 9's S3, 2026-11-30 -- the facet list
             // moved to the edge's own package, edge.PlanStyleFacets; a shrink. The note stands inside the pin since
             // 2026-11-30, where the shrink-only check reads a grow-only removal's note)
-            Map.entry("com.legend.testplan.EngineTestText", "C4"),
-            Map.entry("com.legend.testplan.EngineTextPlanning", "C4"));
+            // (com.legend.testplan.EngineTestText, C4: gone 2026-12-04 with the old SQL-text arm, the one-seam program's
+            // build 1; a shrink)
+            // (com.legend.testplan.EngineTextPlanning, C4: gone 2026-12-04, the build's audit (fix 3) -- the facade
+            // deleted, its four reads moved to compatibility, compat.SqlTextReads and SqlTextVerdicts; a shrink)
+            );
     // (com.legend.testexec.PureAsserts, legend-pure's assert family: decisions only since C5's step B, its every word
     // the PureWords hook's -- mapped 2026-11-18, census J17, as CompatSpellingGuardTest.WORDED_BY_HOOK, whose check
     // reads its source; a dependency graph cannot see a string)
@@ -118,7 +126,8 @@ class EdgeSeparationTest {
      *  a product hook that is (a) an interface of signatures only, (b) refused by the product's style by name, (c)
      *  implemented in the edge alone and (d) pinned (HookRulingTest) is the separation, not a leak -- allowed, and
      *  not counted. The hooks that fail a criterion stay open in the maps above, the criterion named here:
-     *  UpstreamPlans (B2) met (a) 2026-11-17 (its routine table moved to planner.PlanTextRoutines) and is ruled below;
+     *  UpstreamPlans (B2) met (a) 2026-11-17 (its routine table moved to planner.PlanTextRoutines) and is ruled below
+     *  (the test planner's hook since 2026-12-03, census C07a and C07b: the harness's door installs it);
      *  (RelationTexts (B17): deleted 2026-11-25, stage B's B2b S5c);
      *  EngineTestText (C4) fails (a): its static gates (armFor, reachesUpstreamText, marking); EngineTextPlanning (C4)
      *  EngineTestText (C4) meets (a) since 2026-11-17 (its gates the edge's, its records top-level) and
@@ -130,22 +139,39 @@ class EdgeSeparationTest {
             // text; their two entries gone
             // B2, 2026-11-17 (Phase 6): UpstreamPlans, signatures only since its routine table moved to
             // planner.PlanTextRoutines -- the interface, and the product's code that only asks the style for it
-            Map.entry("com.legend.planner.UpstreamPlans -> (stands in a product package)", "B2 HOOK-RULED 2026-11-17"),
-            Map.entry("com.legend.planner.BodyPlanner -> com.legend.planner.UpstreamPlans", "B2 HOOK-RULED 2026-11-17"),
-            Map.entry("com.legend.planner.PlanAllocations -> com.legend.planner.UpstreamPlans",
-                    "B2 HOOK-RULED 2026-11-17"),
-            Map.entry("com.legend.planner.PlanTextRoutines -> com.legend.planner.UpstreamPlans",
-                    "B2 HOOK-RULED 2026-11-17"),
-            Map.entry("com.legend.testplan.BodyDriver -> com.legend.planner.UpstreamPlans", "B2 HOOK-RULED 2026-11-17"),
+            // (C07a and C07b of the one-edition program, 2026-12-03, the user's "Yes to the first two": the facet
+            // planner.UpstreamPlans deleted, and the core's reads of it -- BodyPlanner, PlanAllocations, PlanTextRoutines
+            // (deleted) -- with it; the plan texts are the test planner's hook testplan.UpstreamPlans, which the
+            // harness's door installs in a run's options, and its readers the test planner's, each ruled below as B2's
+            // line moved; a shrink of the core's four)
+            Map.entry("com.legend.testplan.UpstreamPlans -> (stands in a product package)",
+                    "B2 HOOK-RULED 2026-11-17; C07 moved 2026-12-03 (L7)"),
+            // the product's own objects of the two hooks (the one-seam audit, 2026-12-03, the user's "we can do A": the product's own object where an absent hook was checked at each reader -- INTERIM under the one-seam goal (AGENTS.md): still a hook, its call sites counted by OneSeamLedgerTest and to collapse to one)
+            Map.entry("com.legend.testplan.NoUpstreamPlans -> com.legend.testplan.UpstreamPlans",
+                    "B2 HOOK-RULED 2026-12-03 (the product's object; the one-seam audit, interim)"),
+            // (NoEngineTestText -> EngineTestText, C4 HOOK-RULED 2026-12-03: gone 2026-12-04 with the arm, the one-seam
+            // program's build 1; a shrink)
+            Map.entry("com.legend.testdoor.ExecuteOptions -> com.legend.testplan.UpstreamPlans",
+                    "B2 HOOK-RULED 2026-11-17; C07 moved 2026-12-03 (L7)"),
+            Map.entry("com.legend.testplan.PlanningOptions -> com.legend.testplan.UpstreamPlans",
+                    "B2 HOOK-RULED 2026-11-17; C07 moved 2026-12-03 (L7)"),
+            // (TestPlanner -> UpstreamPlans, B2 HOOK-RULED 2026-11-17, C07 moved 2026-12-03 (L7): gone 2026-12-04, build 3
+            // of the one-edition program's audit, its fix F1 -- the test planner's check of a body, UpstreamPlans#check,
+            // deleted; a shrink)
+            // (BodyDriver -> UpstreamPlans, B2 HOOK-RULED 2026-11-17: gone with C07, 2026-12-03 -- the body's driver asks
+            // the planner's step after inlining, never the harness's plan texts; a shrink)
             // (PlanStyleFacets -> UpstreamPlans, B2 HOOK-RULED 2026-11-17: gone with step 9's S3, 2026-11-30 -- the
             // facet list is the edge's, edge.PlanStyleFacets, and its edges to the kinds the edge's own; a shrink)
-            Map.entry("com.legend.testplan.Seeds -> com.legend.planner.UpstreamPlans", "B2 HOOK-RULED 2026-11-17"),
+            // (Seeds -> planner.UpstreamPlans: gone 2026-12-03, census C07b -- a DDL text is handed to the step after
+            // inlining, planner.AfterInlining, a neutral core step)
             // SeedSqlForms: the test planner's arm of legend-engine's setUpDataSQLs (toDDL.pure): it reads the call's
             // arguments and asks the hook for the statements' text, holding none itself
-            Map.entry("com.legend.testplan.SeedSqlForms -> com.legend.planner.UpstreamPlans", "B2 HOOK-RULED 2026-11-17"),
+            Map.entry("com.legend.testplan.SeedSqlForms -> com.legend.testplan.UpstreamPlans",
+                    "B2 HOOK-RULED 2026-11-17; C07 moved 2026-12-03 (L7)")
             // TestPlanner: asks the hook for the test-data generator's timestamp text when one is printed (B13)
             // TestPlanner -> UpstreamPlans gone (census C1, 2026-11-17: the test-data timestamp text is the two-form
-            // TestDataPlanner.Printing kind, asked of the style)
+            // TestDataPlanner.Printing kind, asked of the style; the kind itself deleted 2026-12-03, the one-edition
+            // program's L7, census C13 (ii): the routes lay out the tables the generator's plan states)
             // (B5, 2026-11-17 (Phase 6): legend-engine's result envelope, a hook from birth -- the interface and the
             // product classes that asked the style for it (Lowerer, JsonEmission, PlanEnv): gone 2026-11-30 with the
             // facet, part B's B8a; a shrink)
@@ -154,15 +180,15 @@ class EdgeSeparationTest {
             // B8 (i), 2026-11-17: the texts only legend-pure writes, a hook from birth -- the interface, and the
             // product's code that only asks the style for it with the call's refusal (the lowering, its rules, the
             // planner's configuration, the facet list)
-            Map.entry("com.legend.lowering.PureOnlyTexts -> (stands in a product package)", "B8 HOOK-RULED 2026-11-17"),
-            Map.entry("com.legend.lowering.Scalars -> com.legend.lowering.PureOnlyTexts", "B8 HOOK-RULED 2026-11-17"),
+            // (lowering.PureOnlyTexts -> (stands in a product package), Scalars -> PureOnlyTexts: gone 2026-12-02 with
+            // the facet, L4 of the one-edition program, census C08; a shrink)
             // (lowering.VerdictSql -> lowering.PureOnlyTexts, C5 step A's (2026-11-17): gone 2026-11-21, item 3's S0, a
             // shrink -- the database judge plans for lite's flow alone and asks the facet nothing)
             // (B17, the relation-text facet's four rows -- Lowerer, the facet itself, PlanEnv and PlanStyleFacets ->
             // lowering.RelationTexts: gone 2026-11-25 with the facet, stage B's B2b S5c; a shrink)
             // the style's text facets as the lowering's static helpers read them (B8, the Styled seam, 2026-11-17)
-            Map.entry("com.legend.lowering.Styled -> com.legend.lowering.PureOnlyTexts", "B8 HOOK-RULED 2026-11-17"),
-            Map.entry("com.legend.planner.PlanEnv -> com.legend.lowering.PureOnlyTexts", "B8 HOOK-RULED 2026-11-17"),
+            // (Styled -> PureOnlyTexts, PlanEnv -> PureOnlyTexts: gone 2026-12-02 with the facet, L4 of the one-edition
+            // program, census C08; a shrink)
             // (PlanStyleFacets -> PureOnlyTexts, B8: gone with step 9's S3, 2026-11-30, as above)
             // C4, the engine-text assert's arm (the orchestrator's ruling of 2026-11-17): EngineTestText a bare hook (its
             // records top-level, its gates the edge's), asked only where the style judges engine text
@@ -170,10 +196,12 @@ class EdgeSeparationTest {
             // (AssertVerdicts -> EngineTestText, C4 HOOK-RULED 2026-11-17: the database arm's asks of the facet
             // deleted, A4 of the compatibility program, stage A ratified by the user 2026-11-19; moved down by the
             // user's ruling of 2026-11-19 ~20:45 ("Approved to move guards down"))
-            Map.entry("com.legend.testplan.EngineTestText -> (stands in a product package)", "C4 HOOK-RULED 2026-11-17"),
-            Map.entry("com.legend.testplan.EngineTextPlanning -> (stands in a product package)", "C4 HOOK-RULED 2026-11-17"),
-            // (PlanStyleFacets -> EngineTestText, C4: gone with step 9's S3, 2026-11-30, as above)
-            Map.entry("com.legend.testplan.EngineTextGates -> com.legend.testplan.EngineTestText", "C4 HOOK-RULED 2026-11-17"));
+            // (EngineTestText standing in a product package, EngineTextGates -> EngineTestText, and ExecuteOptions and
+            // PlanningOptions -> EngineTestText (C09, L8): gone 2026-12-04 with the old SQL-text arm, the one-seam
+            // program's build 1 -- the corpus's door recognises such an assert itself; a shrink)
+            // (EngineTextPlanning standing in a product package, the facade of the door's four reads: gone 2026-12-04, the
+            // build's audit (fix 3), its reads moved to compatibility; a shrink)
+            );
 
     // ---- the guards ---------------------------------------------------------------------------------------------
 
@@ -313,7 +341,7 @@ class EdgeSeparationTest {
      *  the edge 2026-11-17 (A4 extended to the native image and the page module), A3's page module then the product's
      *  again, at lite's own route in lite's words (lite's API v1, H6, 2026-11-17: a root the build's query holds); A5, A6 split off the edge 2026-11-17; A1 the embedded hosts' engine routes to the edge 
      *  B1, B3, B17 HOOK-RULED 2026-11-17 (EngineTextDialect, {@link #HOOKS_RULED}), then moved to the edge by Phase 6 (2026-11-17); B4, B6, B13
-     *  CLOSED 2026-11-17 by Phase 6 (RawSqlBoundary, PurePrint and UpstreamRelationType, the test-data generator's text
+     *  CLOSED 2026-11-17 by Phase 6 (RawSqlBoundary, the plan's Pure printer and UpstreamRelationType, the test-data generator's text
      *  moved to the edge); B2 HOOK-RULED 2026-11-17 (UpstreamPlans, signatures only); B5 CLOSED 2026-11-17
      *  (the lowering's shape options, the trace comment and the result envelope the edge's); B7 CLOSED 2026-11-17 (the
      *  product's API kit LiteV1Api, legend-engine's ExecuteInput binding the edge's); B11 CLOSED 2026-11-17 (its last rows the judges' canon and the host judge's +0000, relabelled C5);

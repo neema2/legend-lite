@@ -291,9 +291,22 @@ class CompatSpellingGuardTest {
             // 2 -> 1 (2026-11-15, D1.2: a DateTime literal's text is a node carrying its written text, the edge's +0000).
             // What stays reads a TDS cell's zone suffix as INPUT (a PCT fixture's +0000 or Z dropped), no spelling
             // written: D2 reviews it
-            "lowering/Scalars.java | +0000 | 1 | STAYS",
+            // 1 -> 2 (2026-12-03, census C11 of the one-edition program, the user's ruling that day, "Okay let's do it"):
+            // a written DateTime's text as legend-pure prints it, its written text and +0000, is the core function
+            // legend-pure's and legend-engine's editions call (Scalars.dateTimeTextAsPure; until then the plan style's
+            // two-form DateTimeTexts, the edge's EdgeDateTimeTexts writing the same text): a format the function
+            // defines, a constant folded from the written token
+            "lowering/Scalars.java | +0000 | 2 | RULED",
             // lowering/Scalars.java | @_: gone 2026-11-15 (D1.3: an instance's toString is the INSTANCE_TEXT node, refused
             // by the product's renderer -- an object is written by graph fetch -- and composed by the edge)
+            // back as a core function's, RULED (2026-12-03, L4 of the one-edition plan of record, census C08): legend-pure's
+            // name for an anonymous instance, written by the function legend-pure's and legend-engine's editions call and
+            // lite's edition refuses where it is typed (the user's ruling of 2026-12-02, item 22 (7), "okay": "lite keeps
+            // refusing the legend-pure-only texts, at the type-checker"); a format the function defines, so the database
+            // writes it on every door that admits it (the text rule, ruled 2026-11-29: "an instance's toString stays
+            // there too, legend-pure's own name for an instance, compatibility only"). Until L4 the edge's
+            // EdgePureOnlyTexts wrote it through the plan style's facet, deleted with it
+            "lowering/PureTexts.java | @_ | 1 | RULED",
             // toRepresentation's (STAYS: its answer is Pure's source form by definition, the orchestrator's ruling of
             // 2026-11-15, on D2's list for the user) and format's %r, which the assert bodies' messages write (the
             // judges' Repr, measured 2026-11-15: AssertBarTest's assertNotEq message): it moves with them, D1.9, and
@@ -310,16 +323,16 @@ class CompatSpellingGuardTest {
             // refused by the product's renderer, legend-pure's padding composed by the edge, edge/PurePrintForms)
             // lowering/VerdictSql.java | Repr: gone 2026-11-17 (C5 step A: an assert's message elements are legend-pure's
             // representation, asked of the PureOnlyTexts facet, the edge's EdgePureOnlyTexts)
-            // D1.4 -> D1.7 (2026-11-15): PlanNode is legend-engine's plan JSON (generatePlan's nodes), its comment the
+            // D1.4 -> D1.7 (2026-11-15): the plan node model is legend-engine's plan JSON (generatePlan's nodes), its comment the
             // engine's post-processor's constant: it moves with EnginePlans' text half
-            // plan/PlanNode.java | executionTraceID: GONE 2026-11-17 (Phase 6's B5): legend-engine's trace comment is
+            // the plan node model's executionTraceID: GONE 2026-11-17 (Phase 6's B5): legend-engine's trace comment is
             // edge.EnginePlans' constant, its one reader
-            // planner/BodyPlanner, EnginePlans, EngineText, PlanAllocations, PlanEnvelope and ProductStatements rows:
+            // planner/BodyPlanner, EnginePlans, EngineText, PlanAllocations, the plan's envelope writer and ProductStatements rows:
             // GONE 2026-11-16 (W9's planner half, docs/records/d-plan-2026-11-16.md): upstream's plan text moved to the
-            // edge (edge.EnginePlans, EngineText, PlanEnvelope, EngineAllocations), the planner reaching it as the
+            // edge (edge.EnginePlans, EngineText, the plan's envelope writer, the plan's allocation writer), the planner reaching it as the
             // style's facet planner.UpstreamPlans; its routine table (UpstreamPlans.routines) asks the facet when called
             // queries/SavedCubes.java and SavedQueries.java | Can't find: gone 2026-11-16 (W8): a refusal's kind
-            // (SavedQueries.Refusal.Kind), legend-engine's words at the edge's mount (EdgeServer.storeWords)
+            // (SavedQueries.Refusal.Kind), legend-engine's words at the edge's mount (StoreWords.engineAnswer)
             // 2026-11-14 (merged main 3a217086a, #81): the #TS island reads a Pure date literal's own text into its SQL
             // literal, dropping the zone the compiler's text writes ("+0000"): input read, not a spelling written
             "protocol/ts/TsShow.java | +0000 | 1 | STAYS",
@@ -329,12 +342,13 @@ class CompatSpellingGuardTest {
             // cell, which a literal cell reads as NULL as it read TDSNull -- an internal marker, never a spelling)
             // resolver/GraphEmission.java | +0000: gone 2026-11-15 (D1.2, the orchestrator's ruling under the user's of
             // 2026-11-10, S312: a graph fetch's key arguments in the plan style's text, PlanStyle.graphKeyDate/String;
-            // legend-engine's +0000 and quoting the edge's)
+            // legend-engine's +0000 and quoting the edge's; since C06 of the one-edition program, 2026-12-03, the
+            // key is the call as Pure writes it on every door, legend-engine's re-spelled at its door, edge.Presenter#engineKeys)
             // resolver/Substitution.java | Cast exception: gone 2026-11-16 (W5 of docs/records/d-plan-2026-11-16.md): a run-time
             // type check raises its kind (Lite.TYPE_RAISE: CAST_IMPOSSIBLE, INSTANCE_NOT_OF), the sentence the edge's
             // result/CellText.java | @_: gone 2026-11-16 (W4 of docs/records/d-plan-2026-11-16.md): lite's writers refuse
             // an instance's text (S314). +0000: back 2026-11-16 (W4's audit, DoD-2): legend-pure's date text, the pure/v1
-            // Arrow route's (CellText.DateText.LEGEND_PURE), where the product writes S312's six digits and Z; it moves to
+            // Arrow route's (edge.Presenter#legendPureCells), where the product writes S312's six digits and Z; it moves to
             // the edge with the engine writers. +0000 and presentedName: gone 2026-11-16 (W8 of
             // docs/records/d-plan-2026-11-16.md): legend-pure's date text and legend-engine's pivot quoting are
             // edge.Presenter
@@ -358,7 +372,7 @@ class CompatSpellingGuardTest {
             // sql/dialect/EngineTextDialect.java: GONE 2026-11-17 (Phase 6's B3, the orchestrator's GO): the interface is
             // com.legend.edge's, no product class names it
             // testdatagen/TestDataGenerationNatives.java (2) and TestDataGenerator.java (3): GONE 2026-11-17 (Phase 6's
-            // B13): the generator's plan is data, legend-engine's text of it the edge's (edge.TestDataPlanText)
+            // B13): the generator's plan is data, legend-engine's text of it the edge's (the test-data plan's text)
             // 2 -> 3 (2026-11-13, the merge of claude/total-wall @ 549c018: C4's bare-H2 lexicon, c42369dec, reads the
             // engine's list once more to derive H2's own keywords; the same D1.5 move takes it)
             // 2026-11-15 (D1.2): legend-pure's DateTime text, moved here from lowering/LiteralSpelling (dateTimeText) as the

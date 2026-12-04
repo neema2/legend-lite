@@ -16,15 +16,24 @@ COMPAT_TEST_SRCS = [
     "src/test/java/com/legend/DecimalKindsTest.java",
     "src/test/java/com/legend/RelationCountAssertsEdgeTest.java",
     "src/test/java/com/legend/compiler/spec/MultiplicityStrictnessEdgeTest.java",
+    "src/test/java/com/legend/compat/EngineJavaPartTest.java",
     "src/test/java/com/legend/compat/EngineProjectAudienceTest.java",
+    # the host judge implements every equality the type-checker can choose (P7, reworked in L3, 2026-12-02)
+    "src/test/java/com/legend/compat/HostEqualityTest.java",
+    # an edge's hearing opens on a plan the host judge planned alone (the one-seam program's build C, 2026-12-04)
+    "src/test/java/com/legend/compat/HostJudgeAloneTest.java",
+    # each door's admit types its code in its door's edition (build 4 of the one-edition program, 2026-12-04, its audit's
+    # fix 1: the planner's check that a body was typed in its style's edition went with build 4)
+    "src/test/java/com/legend/edge/DoorEditionsTest.java",
     "src/test/java/com/legend/edge/EngineSubstitutesTest.java",
     "src/test/java/com/legend/edge/EngineTestsStyleTest.java",
-    "src/test/java/com/legend/edge/InCollectionSpliceRefusalTest.java",
     "src/test/java/com/legend/compat/PrintedSidesTest.java",
     # the printed sides' JSON walk (part B's B8, 2026-11-30: the core's edge JsonWalkTest's cases over compat.PrintedSides,
     # split off 2026-12-01, the merge of step 9 into part B)
     "src/test/java/com/legend/compat/JsonWalkSidesTest.java",
     "src/test/java/com/legend/compat/UpstreamPrintsTest.java",
+    # legend-engine's deprecated toDDL texts at the door's input (build 3 of the one-edition program, its audit's F7, 2026-12-04)
+    "src/test/java/com/legend/compat/UpstreamDdlTextsTest.java",
     "src/test/java/com/legend/edge/UpstreamTiesTest.java",
     "src/test/java/com/legend/exec/ExecuteInDbDuckDbEdgeTest.java",
     "src/test/java/com/legend/exec/ExecutionTraceTest.java",
@@ -34,6 +43,8 @@ COMPAT_TEST_SRCS = [
     # the harness's styles' facets and spelling hooks (step 9's S6, count 8, 2026-11-30: core's edge tests until then;
     # they run HarnessText, compatibility's)
     "src/test/java/com/legend/integration/EdgeSpellingHookTest.java",
+    # a plan handle where legend-engine's executionPlan types: the planner's own refusals (build 3's second audit, 2026-12-04)
+    "src/test/java/com/legend/integration/PlanHandleAtACompatibilityDoorTest.java",
     "src/test/java/com/legend/PlanStyleFacetsTest.java",
     "src/test/java/com/legend/integration/DeclaredQuotedTableH2Test.java",
     "src/test/java/com/legend/integration/EdgeCasesGoldenTest.java",
@@ -42,6 +53,8 @@ COMPAT_TEST_SRCS = [
     "src/test/java/com/legend/integration/EmbeddedDataKindsServiceTest.java",
     "src/test/java/com/legend/integration/RelationToOneGuardEdgeTest.java",
     "src/test/java/com/legend/integration/ServiceTestProvisionKeyTest.java",
+    # a service's test opens the database legend-engine's style declares (F09, the one-edition program's L4, 2026-12-03)
+    "src/test/java/com/legend/integration/ServiceSessions.java",
     "src/test/java/com/legend/integration/StressServiceSuitesH2Test.java",
     "src/test/java/com/legend/integration/StressServiceSuitesTest.java",
     "src/test/java/com/legend/integration/StressSuites.java",
@@ -58,6 +71,8 @@ COMPAT_TEST_SRCS = [
     "src/test/java/com/legend/testing/EdgeProgram.java",
     "src/test/java/com/legend/testplan/BodyRouterParityTest.java",
     "src/test/java/com/legend/testplan/DatabaseHalfDe5Test.java",
+    # ElementConsumptionTest's plan-handle checks in legend-pure's edition (build 3's second audit, item 5, 2026-12-04)
+    "src/test/java/com/legend/testplan/ElementConsumptionEditionTest.java",
     "src/test/java/com/legend/testplan/ExecEnvCatalogTest.java",
     "src/test/java/com/legend/testplan/FailureKindsTest.java",
     "src/test/java/com/legend/testplan/HostSideOrderTest.java",
@@ -118,6 +133,12 @@ COMPAT_GUARD_SRCS = [
     "src/test/java/com/legend/SystemDialectLeakRatchetTest.java",
     "src/test/java/com/legend/SystemDialectOwnerExclusivityTest.java",
     "src/test/java/com/legend/SystemDialectBoundaryTest.java",
+    # the one-edition program's E-1 (2026-12-01): the edition's reads after the type-checker, over every module's jars
+    "src/test/java/com/legend/SystemEditionReadsLedgerTest.java",
+    # the one-edition program's L1 (2026-12-02): the finish line and the door's inputs' registry, over every module's
+    # jars, and the harness's properties over its sources (:harness_sources)
+    "src/test/java/com/legend/SystemOneEditionFinishLineTest.java",
+    "src/test/java/com/legend/SystemDoorInputsRegistryTest.java",
     "src/test/java/com/legend/SystemErrorShapeGuardrailTest.java",
     "src/test/java/com/legend/SystemFixtureWriteCensusTest.java",
     "src/test/java/com/legend/SystemHarnessDisciplineTest.java",
@@ -130,7 +151,8 @@ COMPAT_GUARD_SRCS = [
     "src/test/java/com/legend/SystemTerminalRowsFrozenTest.java",
     "src/test/java/com/legend/SystemTestLaneOrderGuardrailTest.java",
     "src/test/java/com/legend/SystemWriterCarriageGuardTest.java",
-    "src/test/java/com/legend/compiler/spec/typed/SystemNativeCallStampGuardTest.java",
+    # (SystemNativeCallStampGuardTest and core's NativeCallStampGuardTest: gone 2026-12-02 with their subject, the
+    # one-edition program's L4, census C19 -- TypedNativeCall's outside-any-store stamp deleted, nothing to keep)
     # the core's guards whose subject is the test runner's or compatibility's code alone, moved whole (step 9's S6,
     # count 8, 2026-11-30): the host judge's callers, the referee's and appeals' reachers, and the one-equality ledger
     # (one exact number over the product's and the test checker's comparison code, the user's: split, it would be two)
@@ -143,6 +165,19 @@ COMPAT_GUARD_SRCS = [
     "src/test/java/com/legend/UpstreamBranchesTest.java",
     "src/test/java/com/legend/planner/PlantedCompatReach.java",
     "src/test/java/com/legend/edge/PlantedCoreInternalsReach.java",
+    # a test body's run makes no legend-engine answer (the one-edition program's L7, census C35, 2026-12-03)
+    "src/test/java/com/legend/testexec/PlantedEngineAnswer.java",
+    # the one-seam goal's guard (AGENTS.md, the user's "yes lets do it", 2026-12-03): hooks and their call sites from the
+    # compiled classes, pinned shrink-only, and its bite's planted hook, implementation and caller
+    "src/test/java/com/legend/OneSeamLedgerTest.java",
+    "src/test/java/com/legend/testplan/PlantedSeamHook.java",
+    "src/test/java/com/legend/compat/PlantedSeamHookImpl.java",
+    "src/test/java/com/legend/testexec/PlantedSeamCaller.java",
+    "src/test/java/com/legend/testexec/PlantedSeamWrapperCaller.java",
+    # who makes connection data, and every door that reads legend-engine's admits first (build 4 of the one-edition
+    # program, 2026-12-04, conditions 1a and 1b of spike A2's audit): the two rules' planted violators
+    "src/test/java/com/legend/testexec/PlantedConnectionDataMaker.java",
+    "src/test/java/com/legend/testexec/PlantedUnadmittedDoor.java",
 ]
 
 # The core's ArchitectureTest rules that hold of every class whatever its module: run again here, over every module's
@@ -155,6 +190,8 @@ GENERIC_ARCHITECTURE_RULES = [
     "javaSqlIsFunnelledToTheCharteredSeam",
     "jdbcSendsAtOneChokePoint",
     "lexerIsPrivateToTheParser",
+    # what an edition swapped, read by no main class of any module (2026-12-03)
+    "nothingDecidesByWhatAnEditionSwapped",
     "noJdbcTypeInAPublicSignatureOutsideTheSeam",
     "noProductClassReachesTheEdge",
     "noThreadLocalState",

@@ -47,7 +47,7 @@ class UpstreamPrintsTest {
 
     /** {@code body} typed as legend-pure's door types it. */
     private static com.legend.TypedQuery typed(com.legend.compiler.element.ModelContext ctx, String body) {
-        return com.legend.Compiler.query(ctx, body).comparing(com.legend.testing.Lean.settingOf(PureText.UPSTREAM));
+        return com.legend.Compiler.query(ctx, body).inEdition(com.legend.compiler.spec.edition.Edition.PURE);
     }
 
     /** {@code marked} planned and run through the public test door with the compatibility edge: a failing assert
@@ -67,7 +67,7 @@ class UpstreamPrintsTest {
     /** The compatibility edge's options, every statement the run sends recorded by {@code sent}. */
     private static com.legend.testdoor.ExecuteOptions options(RawLedger.Recorder sent) {
         return com.legend.testdoor.ExecuteOptions.recording(new CompatEdge(sent, com.legend.executionplan.DataStores.none()),
-                com.legend.executionplan.DataStores.none()).withStyle(PureText.UPSTREAM);
+                com.legend.executionplan.DataStores.none()).withStyle(PureText.EDGE_CONNECTION);
     }
 
     /** The statements a run of {@code body} sends; an assert that does not hold has sent its statements all the
@@ -609,6 +609,122 @@ class UpstreamPrintsTest {
                         }
                     })));
             assertTrue(String.valueOf(lowered.getMessage()).contains("never lowered"), lowered.toString());
+        }
+    }
+
+    /** A computed Float's print, legend-pure's door: one printed side, a print of one value. */
+    private static final String ONE_VALUE = "|let x = 1.0E-7 * 1.0; assertEquals('0.0000001', $x->toString());";
+
+    /** {@link #ONE_VALUE} planned at legend-pure's door: a test plan, data. */
+    private static com.legend.testexecutionplan.TestPlan oneValuePlan() {
+        com.legend.TypedQuery marked = UpstreamPrints.marked(typed(ctx(), ONE_VALUE));
+        return com.legend.testdoor.TestExecution.planBody(marked, com.legend.testbackend.StorelessRuntime.RUNTIME,
+                options(new RawLedger.Recorder()));
+    }
+
+    /** {@code plan} with its one printed side's operand read from a statement of its own that answers no row, as a
+     *  value the database holds none of: the side's print, answer and one-value fact as planned; the group's batch, and
+     *  every other side read from it, as planned. */
+    private static com.legend.testexecutionplan.TestPlan withAnEmptyOperand(
+            com.legend.testexecutionplan.TestPlan plan) {
+        List<com.legend.testexecutionplan.TestPlan.TestStep> steps = new java.util.ArrayList<>();
+        int printed = 0;
+        for (com.legend.testexecutionplan.TestPlan.TestStep step : plan.steps()) {
+            if (!(step instanceof com.legend.testexecutionplan.TestPlan.Verdicts group)) {
+                steps.add(step);
+                continue;
+            }
+            List<com.legend.testexecutionplan.TestPlan.Verdict> verdicts = new java.util.ArrayList<>();
+            for (com.legend.testexecutionplan.TestPlan.Verdict v : group.verdicts()) {
+                List<com.legend.testexecutionplan.TestPlan.Side> base = new java.util.ArrayList<>();
+                for (com.legend.testexecutionplan.TestPlan.Side side : v.base()) {
+                    if (!(side instanceof com.legend.testexecutionplan.TestPlan.Side.Printed p)) {
+                        base.add(side);
+                        continue;
+                    }
+                    assertTrue(p.oneValue(), "the print is of one value: " + p);
+                    List<com.legend.executionplan.ExecutionPlan.Column> columns = switch (p.operand()) {
+                        case com.legend.testexecutionplan.TestPlan.Side.FusedCell f -> f.columns();
+                        case com.legend.testexecutionplan.TestPlan.Side.Rows r -> r.result().columns();
+                        default -> throw new AssertionError("an operand of a kind this test does not empty: " + p);
+                    };
+                    com.legend.executionplan.ExecutionPlan.TdsResult none = new com.legend.executionplan.ExecutionPlan
+                            .TdsResult(com.legend.executionplan.ExecutionPlan.TdsResult.Shape.VALUE, columns,
+                            com.legend.executionplan.ExecutionPlan.Sql.of("SELECT NULL AS \"" + columns.get(0).name()
+                                    + "\" WHERE FALSE", plan.session()));
+                    base.add(new com.legend.testexecutionplan.TestPlan.Side.Printed(
+                            new com.legend.testexecutionplan.TestPlan.Side.Rows(none), p.answers(), p.oneValue(),
+                            p.print()));
+                    printed++;
+                }
+                verdicts.add(new com.legend.testexecutionplan.TestPlan.Verdict(v.id(), v.name(), v.arm(), base,
+                        v.wrapper(), v.message(), v.raises(), v.host(), v.inner()));
+            }
+            steps.add(new com.legend.testexecutionplan.TestPlan.Verdicts(verdicts, group.fused(), group.savepoint(),
+                    group.roots(), group.layout()));
+        }
+        assertEquals(1, printed, "one printed side");
+        return new com.legend.testexecutionplan.TestPlan(plan.parameters(), steps, plan.judge(),
+                plan.extensionsByStep(), plan.answersLastVerdict(), plan.session(),
+                plan.facts());
+    }
+
+    @Test
+    @DisplayName("lite's own run has no edge: a one-value print of an operand that holds no value is refused by name"
+            + " too, through the run -- the run asks its hearing for every printed side, never answering one empty"
+            + " itself")
+    void theProductRefusesAnEmptyOneValueSide() throws Exception {
+        // the one-seam program's build C, 2026-12-04, and its audit's finding 1: until that build the run answered
+        // this side empty without asking its hearing, so lite's run judged it (assertEquals over no value: not held)
+        com.legend.testexecutionplan.TestPlan empty = withAnEmptyOperand(oneValuePlan());
+        try (java.sql.Connection c = com.legend.testbackend.TestBackends.platform().open()) {
+            RuntimeException e = assertThrows(RuntimeException.class, () -> com.legend.testdoor.TestExecution.runBody(
+                    empty, com.legend.testbackend.TestSessions.over(c), null, com.legend.testexec.NoEdgeRun.NONE,
+                    com.legend.testdoor.ExecuteOptions.NONE, null));
+            assertTrue(String.valueOf(e.getMessage()).contains("a side printed at the compatibility edge "),
+                    e.toString());
+        }
+    }
+
+    @Test
+    @DisplayName("the edge's answer is the answer the plan states: an Integer where the plan states a text is refused"
+            + " by name, never handed to the host judge")
+    void anAnswerThePlanDoesNotStateIsRefused() throws Exception {
+        // the independent audit of the one-seam program's build C, 2026-12-04, finding 2: a hearing that prints
+        // wrongly, every other member the project tests' hearing's
+        com.legend.testexec.EdgeRun wrong = (plan, callers) -> {
+            com.legend.testexec.EdgeHearing h = ProjectRun.INSTANCE.open(plan, callers);
+            return new com.legend.testexec.EdgeHearing() {
+                @Override
+                public com.legend.testexecutionplan.TypedSide judged(
+                        com.legend.testexecutionplan.HostJudgment.EdgeJudged j,
+                        List<com.legend.testexecutionplan.TypedSide> sides) {
+                    return h.judged(j, sides);
+                }
+
+                @Override
+                public com.legend.testexecutionplan.PrintedAnswer printed(com.legend.testexecutionplan.Extension print,
+                        com.legend.testexecutionplan.TestPlan.Side.Printed.Answers answers, boolean oneValue,
+                        List<com.legend.executionplan.ExecutionPlan.Column> columns, List<List<Object>> rows) {
+                    return new com.legend.testexecutionplan.PrintedAnswer.IntegerValue(7L);
+                }
+
+                @Override
+                public String caught(RuntimeException error) {
+                    return h.caught(error);
+                }
+            };
+        };
+        com.legend.testexecutionplan.TestPlan plan = oneValuePlan();
+        try (java.sql.Connection c = com.legend.testbackend.TestBackends.platform().open()) {
+            // the plan as planned, with the edge's own printer: it holds
+            com.legend.testdoor.TestExecution.runBody(plan, com.legend.testbackend.TestSessions.over(c), null,
+                    ProjectRun.INSTANCE, options(new RawLedger.Recorder()), null);
+            IllegalStateException e = assertThrows(IllegalStateException.class,
+                    () -> com.legend.testdoor.TestExecution.runBody(plan, com.legend.testbackend.TestSessions.over(c),
+                            null, wrong, options(new RawLedger.Recorder()), null));
+            assertEquals("a printed side the plan states answers TEXT was answered INTEGER by the edge's printer",
+                    e.getMessage());
         }
     }
 

@@ -38,15 +38,9 @@ class OpenClassMembersTest {
     /** Each open class's declared members, exact, as {@link #collect} reads them (modifiers and generic types; nested,
      *  anonymous and local classes; a static initializer; the number of lambda bodies). Measured 2026-11-17. */
     static final Map<String, Set<String>> MEMBERS = Map.ofEntries(
-            // B8 (a ruled hook)
-            Map.entry("com.legend.lowering.PureOnlyTexts", Set.of(
-                    // + formatR, representationOf (2026-11-17, C5 step A merged from D's d-int3: Repr's two forms asked
-                    // of the ruled hook, the edge answering -- edge.EdgePureOnlyTexts)
-                    "public abstract com.legend.sql.SqlExpr formatR(com.legend.lowering.Styled, com.legend.compiler.spec.typed.TypedSpec, com.legend.sql.SqlExpr)",
-                    "public abstract com.legend.sql.SqlExpr representationOf(com.legend.lowering.Styled, com.legend.compiler.element.type.Type, com.legend.sql.SqlExpr)",
-                    "public abstract com.legend.sql.SqlExpr formatPadded(com.legend.sql.SqlExpr, com.legend.sql.SqlExpr$IntLit)",
-                    "public abstract com.legend.sql.SqlExpr instanceText(com.legend.sql.SqlExpr)",
-                    "public abstract com.legend.sql.SqlExpr representation(com.legend.sql.SqlExpr)")),
+            // (B8, com.legend.lowering.PureOnlyTexts, a ruled hook: gone 2026-12-02 with the facet, L4 of the one-edition
+            // program, census C08 -- legend-pure's texts are the core's lowering.PureTexts, package-private, reached in
+            // legend-pure's and legend-engine's editions; a shrink)
             // (B17, com.legend.lowering.RelationTexts, the listed facade of the relation text: gone 2026-11-25 with the
             // facet, stage B's B2b S5c -- a relation's toString and toCSV are lite's own texts, ProductRelationText, and a
             // TDS's csv was refused by name (lite's CSV since the ruling of 2026-11-25, S405); a shrink)
@@ -55,34 +49,26 @@ class OpenClassMembersTest {
             // (B5, com.legend.lowering.ResultEnvelopes, a ruled hook: gone 2026-11-30 with the facet, part B's B8a --
             // legend-engine's result JSON is printed at the edge where a test reads it, edge.JsonWalk; a shrink)
             // B2
-            Map.entry("com.legend.planner.UpstreamPlans", Set.of(
-                    // planModel -> planRows (2026-11-17, J4/K3 by 0001a56387, D's train 4: the facet answers the
-                    // handle's rows; its signature names no com.legend.plan type)
-                    "public abstract java.util.Map<java.lang.String, java.util.List<java.util.List<java.lang.String>>> planRows(java.lang.String, com.legend.compiler.spec.typed.TypedNativeCall, java.lang.String, java.lang.String, java.util.List<java.lang.String>, com.legend.compiler.spec.SpecCompiler, com.legend.planner.PlanEnv)",
-                    // (activitySql: gone 2026-11-18, J40.PlanStyle -- the two-form ActivityTexts, the edge's form EnginePlans.activitySql)
-                    "public abstract java.lang.String ddlText(com.legend.compiler.spec.typed.TypedNativeCall, com.legend.planner.PlanEnv)",
-                    "public abstract java.lang.String generatedTestDataPlan(com.legend.compiler.spec.typed.TypedTestDataGen, com.legend.compiler.element.ModelContext)",
-                    "public abstract java.lang.String routineText(com.legend.builtin.NativeFn$JavaRoutine, com.legend.compiler.spec.NativeDispatch$RoutineCall, java.util.List<com.legend.compiler.spec.typed.TypedSpec>, com.legend.compiler.spec.SpecCompiler, com.legend.planner.PlanEnv)",
+            // (com.legend.planner.UpstreamPlans, B2's planRows, ddlText, generatedTestDataPlan and routineText: gone
+            // 2026-12-03 with the style's facet, the one-edition program's L7, census C07a and C07b, the user's "Yes to
+            // the first two" -- the plan texts are answered on the body after inlining through one neutral core step,
+            // planner.AfterInlining, which the harness installs, its answers the edge's EnginePlans.AFTER_INLINING; a
+            // shrink. What is left is the test runner's own hook, below)
+            // B2, moved to the test runner 2026-12-03 (C07): the harness's plan texts, which its door hands the test
+            // planner -- the seeds' setup SQL in legend-engine's text (and the step after inlining, afterInlining(),
+            // until build 3 of the one-edition program deleted the step whole, its commit Z, 2026-12-04; a shrink)
+            Map.entry("com.legend.testplan.UpstreamPlans", Set.of(
                     "public abstract java.util.List<java.lang.String> engineSeedSql(java.lang.String, com.legend.model.DatabaseDefinition, java.util.function.Function<java.lang.String, java.util.Optional<com.legend.model.DatabaseDefinition>>)",
-                    "public abstract java.util.List<java.lang.String> engineSeedSqlFromRecords(java.util.List<java.util.List<java.lang.String>>, com.legend.model.DatabaseDefinition, java.util.function.Function<java.lang.String, java.util.Optional<com.legend.model.DatabaseDefinition>>)",
-                    "public abstract java.util.function.UnaryOperator<com.legend.sql.SqlExpr> testDataTimestampText()")),
+                    "public abstract java.util.List<java.lang.String> engineSeedSqlFromRecords(java.util.List<java.util.List<java.lang.String>>, com.legend.model.DatabaseDefinition, java.util.function.Function<java.lang.String, java.util.Optional<com.legend.model.DatabaseDefinition>>)"
+                    // (testDataTimestampText: gone 2026-12-03, C13 -- LitePrinting.TO_THE_SECOND, the core's)
+                    // the body checked before either judge plans it, the product's object refusing a plan handle there
+                    // (the one-seam audit, 2026-12-03, the user's "we can do A" -- INTERIM under the one-seam goal (AGENTS.md): still a hook, its call sites counted by OneSeamLedgerTest; BodyDriver.refusePlanHandlesOffTheEdge's absent-hook check until then)
+                    // (check(TypedQuery): deleted 2026-12-04, the audit of build 3 of the one-edition program, its fix F1; a shrink)
+                    ))
             // (B12, sql.dialect.DateTimePrintText: deleted 2026-11-17 with train 7's B12 close, a8b7e2e32e -- the edge's
             // PureDateTimePrint composed legend-pure's DateTime print until 2026-11-26, deleted with step 8)
-            // C4 (a ruled hook)
-            Map.entry("com.legend.testplan.EngineTestText", Set.of(
-                    "public abstract boolean isRoot(java.lang.String)",
-                    "public abstract boolean notAConstant(com.legend.testplan.HostSides$Check)",
-                    "public abstract boolean reachesUpstreamText(java.lang.String, boolean, java.util.List<com.legend.compiler.spec.typed.TypedSpec>, java.util.List<com.legend.compiler.spec.typed.TypedSpec>, com.legend.compiler.spec.SpecCompiler)",
-                    // (tryArm, tryArmDualGolden, tryArmSameSql and batchTexts, the database judge's asks: deleted,
-                    // NARROWS A HOOK THE USER RULED -- A4 of the compatibility program, stage A ratified by the user
-                    // 2026-11-19; moved down by the user's ruling of 2026-11-19 ~20:45 ("Approved to move guards
-                    // down"))
-                    "public abstract com.legend.testplan.TextPlanned plan(com.legend.testplan.TextAsk)",
-                    // (J41's gate(Extension, Supplier), the edge's engine-text arm answering its own database gate:
-                    // deleted, NARROWS A HOOK THE USER RULED -- A4 of the compatibility program, stage A ratified by
-                    // the user 2026-11-19; moved down by the user's ruling of 2026-11-19 ~20:45 ("Approved to move
-                    // guards down"))
-                    "public abstract java.lang.String why(com.legend.testplan.HostSides$Check)")),
+            // (C4, the ruled hook testplan.EngineTestText -- isRoot, notAConstant, reachesUpstreamText, plan, why: deleted
+            // 2026-12-04 with the old SQL-text arm, the one-seam program's build 1; NARROWS THE RULED HOOKS, a shrink)
                     // (K10b's members: recording and siteWords, a fresh recorder of one body's planning call and the
                     // test door's one read of its raise-site words; sizeWords, a required side's no-rows refusal in
                     // legend-pure's words -- deleted, stage B's B1, 2026-11-20, errors as records: the run raises the refusal as its record; a down move, the user's standing approval and D2 of 2026-11-20 ~17:00)
@@ -91,51 +77,9 @@ class OpenClassMembersTest {
             // edge's engine-text rows under the database judge, deleted with its appeal path -- A4 of the compatibility
             // program, stage A ratified by the user 2026-11-19; moved down by the user's ruling of 2026-11-19 ~20:45
             // ("Approved to move guards down"))
-            Map.entry("com.legend.testplan.EngineTextPlanning", Set.of(
-                    // judgingRules replaced by style 2026-11-18 (E-Java's c732a61c4, train 18: the appeal asked of the
-                    // style, the judging rules deleted whole, 070c4ea3e)
-                    "public static com.legend.database.PlanStyle style(com.legend.testplan.BodyDriver$ExecEnv)",
-                    // (notAConstantError: deleted 2026-11-18 by E-Java's train-17 item 5, 645c3e4464 -- NotAConstant is the
-                    // edge's, raised by its collector)
-                    "private <init>()",
-                    // 11 forwarders gone with train 16 b836ff636f (2026-11-18, the GUARD stream's re-pin): F's J40 census
-                    // (boundContext, sqlTextInputs, query, mapping, dialect, runtime) and E-Java's J40 (replayFacts,
-                    // noReplayGates, extentSubset, ordered, sortKeys) -- the referee's gates and the SQL-text inputs are
-                    // the edge's
-                    "public static boolean values(com.legend.testplan.JudgePlans$PlannedSide)",
-                    "public static com.legend.compiler.element.ModelContext ctx(com.legend.testplan.BodyDriver$ExecEnv)",
-                    "public static com.legend.compiler.spec.SpecCompiler specs(com.legend.testplan.TextAsk)",
-                    "public static com.legend.compiler.spec.typed.ExecutionContext frame(com.legend.testplan.BodyDriver$ExecEnv)",
-                    "public static com.legend.compiler.spec.typed.TypedSpec bare(com.legend.testplan.TextAsk)",
-                    "public static com.legend.compiler.spec.typed.TypedSpec splice(com.legend.testplan.AssertVerdicts$SpliceHook, com.legend.compiler.spec.typed.TypedSpec, java.util.Set<java.lang.String>)",
-                    "public static com.legend.compiler.spec.typed.TypedSpec unpagedRead(com.legend.compiler.spec.typed.TypedSpec)",
-                    "public static com.legend.executionplan.ExecutionPlan$Target target(com.legend.testplan.BodyDriver$ExecEnv)",
-                    "public static com.legend.testexecutionplan.EnumFacts enumsOf(com.legend.compiler.element.ModelContext, java.lang.String, java.lang.String, com.legend.testexecutionplan.SideShape)",
-                    "public static com.legend.testexecutionplan.HostJudgment judgment(com.legend.testplan.HostSides$Check)",
-                    "public static com.legend.testexecutionplan.SideShape shapeOf(com.legend.testplan.JudgePlans$PlannedSide, com.legend.database.PlanStyle)",
-                    "public static com.legend.testexecutionplan.TestPlan$Side side(com.legend.testplan.JudgePlans$PlannedSide)",
-                    "public static com.legend.testexecutionplan.TypedSide evalSide(com.legend.compiler.spec.typed.TypedSpec, java.util.List<com.legend.compiler.spec.typed.TypedSpec>, com.legend.compiler.spec.SpecCompiler, com.legend.testplan.BodyDriver$ExecEnv, boolean, boolean, com.legend.testplan.AssertVerdicts$SpliceHook)",
-                    "public static com.legend.testplan.AssertVerdicts$SpliceHook hook(com.legend.testplan.TextAsk)",
-                    "public static com.legend.testplan.BodyDriver$ExecEnv appealOn(com.legend.testplan.BodyDriver$ExecEnv)",
-                    "public static com.legend.testplan.BodyDriver$ExecEnv env(com.legend.testplan.TextAsk)",
-                    "public static com.legend.testplan.BodyDriver$ExecEnv withCollector(com.legend.testplan.BodyDriver$ExecEnv, com.legend.testplan.TextCollector)",
-                    "public static com.legend.testplan.BodyDriver$ExecEnv withFrame(com.legend.testplan.BodyDriver$ExecEnv, com.legend.compiler.spec.typed.ExecutionContext)",
-                    "public static com.legend.testplan.BodyDriver$ExecEnv withOwnLets(com.legend.testplan.BodyDriver$ExecEnv)",
-                    "public static com.legend.testplan.BodyDriver$ExecEnv withTableReplace(com.legend.testplan.BodyDriver$ExecEnv, java.util.Map<java.lang.String, java.lang.String>)",
-                    "public static com.legend.testplan.HostSides$Ask ask(com.legend.compiler.spec.typed.TypedSpec, boolean, boolean, com.legend.testplan.AssertVerdicts$SpliceHook)",
-                    "public static com.legend.testplan.HostSides$Ask ask(com.legend.compiler.spec.typed.TypedSpec, boolean, boolean, com.legend.testplan.AssertVerdicts$SpliceHook, com.legend.testplan.BodyDriver$ExecEnv)",
-                    "public static com.legend.testplan.HostSides$Check check(java.util.List<com.legend.testplan.HostSides$Ask>, com.legend.testexecutionplan.HostJudgment)",
-                    "public static com.legend.testplan.JudgePlans$PlannedSide plannedSide(com.legend.compiler.spec.typed.TypedSpec, java.util.List<com.legend.compiler.spec.typed.TypedSpec>, com.legend.compiler.spec.SpecCompiler, com.legend.testplan.BodyDriver$ExecEnv, boolean, boolean, com.legend.testplan.AssertVerdicts$SpliceHook)",
-                    "public static com.legend.testplan.TextCollector collector(com.legend.testplan.BodyDriver$ExecEnv)",
-                    "public static com.legend.testplan.TextPlanned planned(com.legend.testplan.HostSides$Check)",
-                    "public static int appeal(com.legend.testplan.BodyDriver$ExecEnv, java.util.function.IntFunction<com.legend.testexecutionplan.Extension>)",
-                    "public static java.lang.String calleeFqn(com.legend.compiler.spec.typed.TypedSpec)",
-                    "public static java.lang.String inZone(java.lang.String, java.lang.String)",
-                    "public static java.lang.String isoTimestamp(com.legend.values.PureDateLiteral)",
-                    "public static java.lang.String marking(com.legend.testplan.BodyDriver$ExecEnv, java.lang.String, boolean)",
-                    "public static java.util.List<com.legend.compiler.spec.typed.TypedSpec> letPrefix(com.legend.testplan.TextAsk)",
-                    "public static java.util.Map<java.lang.String, java.lang.String> tableReplace(com.legend.testplan.BodyDriver$ExecEnv)",
-                    "public static void restoreMarking(com.legend.testplan.BodyDriver$ExecEnv, java.lang.String)"))
+            // (EngineTextPlanning, the facade of the door's four reads -- unpagedRead, enumsOf, inZone, isoTimestamp, and its
+            // private constructor: deleted 2026-12-04, the one-seam program's build 1 and its audit (fix 3), its reads
+            // moved to compatibility; a shrink)
             // (C4, the closed list of kinds, com.legend.edge.PlanStyleFacets: no open class since step 9's S3, 2026-11-30 --
             // it moved to the edge's own package, where an open line closes; a shrink)
             );
@@ -299,7 +243,15 @@ class OpenClassMembersTest {
                 }
             }
         }
-        assertTrue(reads > 100, "the edge's reads of the planners are read, its nested classes' too: " + reads);
+        // a floor that shows the scan reads the edge's accesses at all (an empty import passes nothing): 100 until
+        // 2026-12-04, when the one-seam program's build 1 deleted the old SQL-text arm and its reads of the planners
+        // (measured 93 after it, 85 after its audit's fixes deleted the test planner's facade) -- 100 -> 80, a looser
+        // floor, RULED by the user 2026-12-04, "Hmm okay" (piece 1's batch 2, B1, B6, B7, said after "Sounds like we didn't build the referee correctly?"; the referee is one item of the list of record) (the one-seam program's build 1); 80 -> 15 on 2026-12-04, the one-edition
+        // program's build 3, the user's ruling "Okay we can delete the second PlanGen": legend-engine's plan text, the
+        // edge's main reader of the planners, deleted (measured 21 after it); 15 -> 10 the same day, build 1's audit
+        // fixes merged into build 3 (measured 13 on the merged tree: the two deletions together, a floor that follows
+        // the files deleted); the rows themselves are exact, below
+        assertTrue(reads > 10, "the edge's reads of the planners are read, its nested classes' too: " + reads);
         assertEquals(List.of(), unlisted, "an edge read of the planners keyed other than by its member, or unlisted");
     }
 

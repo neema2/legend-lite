@@ -20,7 +20,6 @@ import com.legend.compiler.spec.typed.TypedGetAll;
 import com.legend.compiler.spec.typed.TypedNativeCall;
 import com.legend.compiler.spec.typed.TypedSpec;
 import com.legend.compiler.spec.typed.TypedUserCall;
-import com.legend.error.NotImplementedException;
 import com.legend.lowering.SqlPostProcessors;
 import com.legend.sql.SqlExpr;
 import com.legend.sql.SqlQuery;
@@ -66,18 +65,45 @@ public final class FramePlanner {
         return chain -> BodyPlanner.bare(chain, letPrefix, specs, fc.env());
     }
 
+    /** THE PLAN AN EXECUTE RUNS: the {@code executionPlan(...)} build {@code execute} executes, where the planner's
+     *  plan-execute normalization plans it as its query ({@link #chain}), else null. The one predicate for it: {@link
+     *  #chain} plans the build it names and refuses the rest, {@link #relationRooted} reads its query, and the refusal
+     *  after inlining ({@link StepAfterInlining#checked}) leaves exactly it unrefused. The plan argument is the build,
+     *  written in place or bound by one of {@code letPrefix}'s lets; the values are none, written or bound by a let (a
+     *  helper's parametersValues parameter bound to [] at the call): binding values is not planned. {@code execute} is
+     *  a call of {@code meta::pure::executionPlan::execute}. (Until the audit of build 3 of the one-edition program, its
+     *  fix F3, 2026-12-04, the normalization and the refusal each decided it: the refusal skipped a build written in
+     *  place whatever its values, and the normalization walled the rest with messages of its own.) Its first half is
+     *  {@link #executedBuild}: a build executed WITH values is refused by a sentence of its own, lite's gap and no ruled
+     *  refusal ({@link StepAfterInlining#planValuesNotBound}; the second audit of build 3's fixes, its item 2,
+     *  2026-12-04). */
+    static @Nullable TypedNativeCall executedPlan(TypedNativeCall execute, List<TypedSpec> letPrefix) {
+        TypedNativeCall build = executedBuild(execute, letPrefix);
+        // and its values none, written or bound by a let
+        boolean noValues = execute.args().size() < 2 || Lets.bound(execute.args().get(1), letPrefix)
+                instanceof TypedCollection values && values.elements().isEmpty();
+        return build != null && noValues ? build : null;
+    }
+
+    /** The {@code executionPlan(...)} build {@code execute} executes, written in place or bound by one of
+     *  {@code letPrefix}'s lets, whatever its values; else null. */
+    static @Nullable TypedNativeCall executedBuild(TypedNativeCall execute, List<TypedSpec> letPrefix) {
+        return !execute.args().isEmpty() && Lets.bound(execute.args().get(0), letPrefix) instanceof TypedNativeCall build
+                && PlatformTypes.EXECUTION_PLAN.equals(build.callee().qualifiedName()) ? build : null;
+    }
+
     /** Whether the frame {@code ec} binds is RELATION-rooted (its value a relation or a TDS: one TDS in its values
      *  envelope, the fact {@link FrameChain#relationRooted} carries), decided from the query lambda's typed root
      *  without building the chain (the test-is-the-product plan's M9b audit, F5: the body-class rule asks it of every
      *  frame before any plan); null where the shape is not one {@link #chain} builds (no zero-argument lambda at the
-     *  query position, a plan-execute not tracing to its build), which a rule leaves to the run's own refusal at the
-     *  let's turn. The string entry is never relation-rooted (its value one string). */
+     *  query position, a plan-execute whose build {@link #executedBuild} does not name), which a rule leaves to the run's
+     *  own refusal at the let's turn; a build executed with values is read as one is without (its refusal, by a sentence of
+     *  its own, is the planner's: {@link #chain}). The string entry is never relation-rooted (its value one string). */
     public static @Nullable Boolean relationRooted(TypedNativeCall ec, List<TypedSpec> letPrefix,
             SpecCompiler specs) {
         if (PlatformTypes.EXECUTION_PLAN_EXECUTE.equals(ec.callee().qualifiedName())) {
-            TypedSpec plan = Lets.bound(ec.args().get(0), letPrefix);
-            if (!(plan instanceof TypedNativeCall pb
-                    && PlatformTypes.EXECUTION_PLAN.equals(pb.callee().qualifiedName()))) {
+            TypedNativeCall pb = executedBuild(ec, letPrefix);
+            if (pb == null) {
                 return null;
             }
             ec = pb;
@@ -93,40 +119,29 @@ public final class FramePlanner {
         return Type.isRelation(root) || PlatformTypes.isTdsType(root);
     }
 
-    /** {@code ec}'s chain over {@code env}, the statement's preceding lets {@code letPrefix}. */
+    /** {@code ec}'s chain over {@code env}, the statement's preceding lets {@code letPrefix}, a test body's (the test
+     *  runner's frames: its lets are the test's own code, placed outside any store query where the door places any). */
     public static FrameChain chain(TypedNativeCall ec,
             List<TypedSpec> letPrefix, SpecCompiler specs, PlanEnv env) {
-        // PLAN-EXECUTE normalization (burn map: unlocks the TDG wall
-        // cohort + the §5 program-replayer class): executionPlan::
-        // execute(plan, values, ext) peels the plan argument to its
-        // executionPlan(...) BUILD — the same positional shape (query,
-        // mapping, runtime, extensions), so the ordinary frame
-        // machinery serves it whole. Plan TEXT is engine-text and
-        // never executes here (single-compiler tenet). Non-traceable
-        // plans and non-empty parametersValues WALL counted
-        // (binding the values is a later cut: §5 of
-        // docs/SQLTEXT_ROW_VERDICT_CHARTER.md, which names it).
-        if (PlatformTypes
-                .EXECUTION_PLAN_EXECUTE.equals(
-                        ec.callee().qualifiedName())) {
-            TypedSpec plan = Lets.bound(ec.args().get(0), letPrefix);
-            if (!(plan instanceof TypedNativeCall pb
-                    && PlatformTypes
-                            .EXECUTION_PLAN.equals(
-                                    pb.callee().qualifiedName()))) {
-                throw new NotImplementedException(
-                        "plan-execute: plan argument does not trace to"
-                                + " an executionPlan(...) build");
-            }
-            // the values through the caller's lets (a helper's
-            // parametersValues parameter bound to [] at the call)
-            if (ec.args().size() > 1
-                    && !(Lets.bound(ec.args().get(1), letPrefix)
-                            instanceof TypedCollection pv
-                            && pv.elements().isEmpty())) {
-                throw new NotImplementedException(
-                        "plan-execute: parametersValues binding pending"
-                                + " (the values-binding cut)");
+        return chain(ec, letPrefix, specs, env, true);
+    }
+
+    /** {@link #chain(TypedNativeCall, List, SpecCompiler, PlanEnv)}; {@code testBody}: the lets are a test body's own
+     *  code (above), or, false, a product query's or program's, the query's own statements placed by the query rule
+     *  ({@code UserCallInliner.inlineFrameQuery}; the L3 audit's SF1, 2026-12-03). */
+    static FrameChain chain(TypedNativeCall ec,
+            List<TypedSpec> letPrefix, SpecCompiler specs, PlanEnv env, boolean testBody) {
+        // PLAN-EXECUTE normalization: executionPlan::execute(plan, values, ext) is its plan's BUILD executed, the same
+        // positional shape (query, mapping, runtime, extensions), so the ordinary frame machinery serves it whole. The
+        // plan an execute runs is decided by one predicate (executedPlan), which the refusal after inlining reads too; a
+        // build executed with parameter values is refused by a sentence of its own (lite binds none yet), any other plan
+        // it does not consume by the plan's sentence (NativeFn.PLAN_NOT_A_VALUE; register S427's until the audit of
+        // build 3's follow-ups, F-3)
+        if (PlatformTypes.EXECUTION_PLAN_EXECUTE.equals(ec.callee().qualifiedName())) {
+            TypedNativeCall pb = executedPlan(ec, letPrefix);
+            if (pb == null) {
+                throw executedBuild(ec, letPrefix) != null ? StepAfterInlining.planValuesNotBound()
+                        : StepAfterInlining.refusalOf(ec);
             }
             ec = pb;
         }
@@ -147,15 +162,15 @@ public final class FramePlanner {
             List<TypedSpec> query = lq.lam().body();
             TypedSpec written = Lets.bare(query.get(query.size() - 1));
             if (Type.isRelation(written.info().type()) || ExecuteChainAssembly.serializedRoot(written)) {
-                throw com.legend.lowering.ProductLoweringForms.envelopeRefused();
+                throw envelopeRefused();
             }
             var lqChain = ExecuteChainAssembly
                     .chain(lq, ec, letPrefix, specs, env.runtimeFqn(),
-                            env.queryLets(), env.edition().stampsTestBodies());
+                            env.queryLets(), testBody);
             TypedSpec c = lqChain.chain();
             if (ExecuteChainAssembly.serializedRoot(c) || Type.isRelation(c.info().type())
                     || ExecuteChainAssembly.classesRoot(c)) {
-                throw com.legend.lowering.ProductLoweringForms.envelopeRefused();
+                throw envelopeRefused();
             }
             TypedSpec envelope = ExecuteChainAssembly.legendQueryEnvelope(c, env.ctx());
             return new FrameChain(ec, envelope, lqChain.chain(), false, true, env);
@@ -188,7 +203,7 @@ public final class FramePlanner {
         }
         var assembled = ExecuteChainAssembly
                 .chain(prepared, ec, letPrefix, specs, env.runtimeFqn(),
-                        env.queryLets(), env.edition().stampsTestBodies());
+                        env.queryLets(), testBody);
         return new FrameChain(ec, assembled.chain(), assembled.chain(), assembled.relationRooted(), false, env);
     }
 
@@ -243,5 +258,17 @@ public final class FramePlanner {
         return union;
     }
 
+
+    /** THE REFUSAL of legend-engine's result envelope (Phase 6's B5, 2026-11-17, the orchestrator's ruling): by name,
+     *  pointing to the product's result writers -- at planning, on every door, for a relation's, a serialized root's
+     *  and a class root's envelope that no door printed at the edge (part B's B8a and B8b, 2026-11-30: until then the
+     *  product's form of the planner's ExecutedValues kind and the product's facet at lowering). The product's lowering
+     *  form's until 2026-12-03 ({@code lowering.ProductLoweringForms}, deleted with its kind, census C12d). */
+    static com.legend.error.ModelException envelopeRefused() {
+        return new com.legend.error.ModelException(com.legend.error.LegendCompileException.Phase.LOWER,
+                "executeLegendQuery's result is legend-engine's JSON: a compatibility door prints it at the edge where"
+                        + " a test reads it by a walk of legend-pure's JSON functions; the product writes a query's rows"
+                        + " by its result writers (JSON, CSV, Arrow)");
+    }
 }
 

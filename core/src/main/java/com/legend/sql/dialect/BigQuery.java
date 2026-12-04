@@ -2014,7 +2014,7 @@ public class BigQuery extends AnsiSqlRenderer {
     }
 
     /** The {@code ROUND_HALF_UP}, {@code ROUND_RAW} and {@code DECIMAL_RAW} arm of {@link #call}: Pure's HALF_UP
-     *  rounding, or the database's own function as given (an edition's table's rules; the base's {@code asGiven}). */
+     *  rounding, or the database's own function as given (legend-engine's functions of the database; the base's {@code asGiven}). */
     private SqlWriter rounds(SqlWriter writer, SqlExpr.Call c) {
         return c.fn() == SqlFn.ROUND_HALF_UP ? roundHalfUp(writer, c.args()) : asGiven(writer, c, "ROUND", null);
     }

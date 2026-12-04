@@ -134,6 +134,11 @@ public final class StatementEffects {
     /** Is {@code n} itself a call of a verdict function ({@code PlatformTypes.isVerdictFunction}: the asserts
      *  package, {@code fail} among them)? */
     public static boolean isVerdictCall(TypedSpec n) {
+        if (n instanceof com.legend.compiler.spec.typed.TypedJudgedAtEdge) {
+            // an assert a compatibility door handed its edge (the one-seam program's build 1): a verdict, as the
+            // assert it stands for
+            return true;
+        }
         String callee = n instanceof TypedNativeCall nc
                 ? nc.callee().qualifiedName()
                 : n instanceof TypedUserCall uc

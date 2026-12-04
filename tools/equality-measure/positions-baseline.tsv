@@ -6225,9 +6225,8 @@ DuckDB	functions	the String of an enum's name and the enum through Any	  F [righ
 DuckDB	functions	the String of an enum's name and the enum through Any	  refused DialectCapability [refused]: removeDuplicatesBy
 DuckDB	functions	the String of an enum's name and the enum through Any	  T [wrong]: union, map-key-found
 DuckDB	functions	the String of an enum's name and the enum through Any	  refused NotImplementedException [refused]: assertNotEq (host), assertNotEq (database)
-DuckDB	functions	enum and the String of its name, both through Any	CONTRADICTS
-DuckDB	functions	enum and the String of its name, both through Any	  F [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (database), assertContains (database), eq, distinct, removeDuplicates-by-a-function, assertEq (host), assertEq (database), assertNotContains (database)
-DuckDB	functions	enum and the String of its name, both through Any	  T [wrong]: assertSameElements (host), assertContains (host), assertNotContains (host)
+DuckDB	functions	enum and the String of its name, both through Any	FAILS SOMEWHERE
+DuckDB	functions	enum and the String of its name, both through Any	  F [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), eq, distinct, removeDuplicates-by-a-function, assertEq (host), assertEq (database), assertNotContains (host), assertNotContains (database)
 DuckDB	functions	enum and the String of its name, both through Any	  refused DialectCapability [refused]: removeDuplicatesBy, union
 DuckDB	functions	enum and the String of its name, both through Any	  error DataError [failed]: map-key-found
 DuckDB	functions	enum and the String of its name, both through Any	  refused NotImplementedException [refused]: assertNotEq (host), assertNotEq (database)
@@ -10908,9 +10907,8 @@ H2	functions	the String of an enum's name and the enum through Any	ANSWERED ONLY
 H2	functions	the String of an enum's name and the enum through Any	  F [right]: in, in-of-two, contains, not-contains, contains-computed, hasSameElements, assertSameElements (host), assertContains (host), eq, assertEq (host), assertEq (database), assertNotContains (host)
 H2	functions	the String of an enum's name and the enum through Any	  refused DialectCapability [refused]: assertSameElements (database), assertContains (database), map-key-found, assertNotContains (database)
 H2	functions	the String of an enum's name and the enum through Any	  refused NotImplementedException [refused]: assertNotEq (host), assertNotEq (database)
-H2	functions	enum and the String of its name, both through Any	CONTRADICTS
-H2	functions	enum and the String of its name, both through Any	  F [right]: in, in-of-two, contains, not-contains, contains-computed, hasSameElements, eq, assertEq (host), assertEq (database)
-H2	functions	enum and the String of its name, both through Any	  T [wrong]: assertSameElements (host), assertContains (host), assertNotContains (host)
+H2	functions	enum and the String of its name, both through Any	ANSWERED ONLY IN SOME PLACES
+H2	functions	enum and the String of its name, both through Any	  F [right]: in, in-of-two, contains, not-contains, contains-computed, hasSameElements, assertSameElements (host), assertContains (host), eq, assertEq (host), assertEq (database), assertNotContains (host)
 H2	functions	enum and the String of its name, both through Any	  refused DialectCapability [refused]: assertSameElements (database), assertContains (database), map-key-found, assertNotContains (database)
 H2	functions	enum and the String of its name, both through Any	  refused NotImplementedException [refused]: assertNotEq (host), assertNotEq (database)
 H2	functions	an upcast Integer and a Variant of its text	ANSWERED ONLY IN SOME PLACES

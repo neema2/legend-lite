@@ -4,6 +4,7 @@
 package com.legend.server;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -284,6 +285,14 @@ class LiteV1PlanningTest {
                 "params", request("since", "2020-01-01"), "format", "json"));
         assertEquals(200, both.status(), both.json());
         assertEquals(2, Json.parseObject(both.json()).getArr("rows").items().size(), both.json());
+        // every answer is one run's, and says which (census C35, 2026-12-03): the run's id in a header, one per run
+        java.util.UUID first = java.util.UUID.fromString(a.headers().get(LiteV1Planning.EXECUTION_HEADER));
+        java.util.UUID second = java.util.UUID.fromString(both.headers().get(LiteV1Planning.EXECUTION_HEADER));
+        assertNotEquals(first, second, "each run its own id");
+        LiteV1Api.Answer arrow = run("query/run", request("model", PARTY, "query", lambdaOf(SINCE), "runtime", RUNTIME,
+                "params", request("since", "2020-01-01"), "format", "arrow"));
+        assertEquals(200, arrow.status(), arrow.json());
+        java.util.UUID.fromString(arrow.headers().get(LiteV1Planning.EXECUTION_HEADER));
     }
 
     @Test

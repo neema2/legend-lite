@@ -46,14 +46,14 @@ final class CastPolicy {
     // are the correct plumbing for that seam.
 
     /** The cast policy over an ALREADY-LOWERED source (scalar or window channel). */
-    static SqlExpr lower(TypedCast c, SqlExpr value, boolean isMany, EditionTable edition) {
+    static SqlExpr lower(TypedCast c, SqlExpr value, boolean isMany) {
         // a mapping's WIRE coercion is written as any cast is (DuckDB does not wire-convert, audit 19 F7); the two-form
         // LoweringForms#wireCast, identical in both forms, went with the edition program's dead choices, 2026-11-25
-        return written(c, value, isMany, edition);
+        return written(c, value, isMany);
     }
 
     /** The cast as the product writes it. */
-    private static SqlExpr written(TypedCast c, SqlExpr value, boolean isMany, EditionTable edition) {
+    private static SqlExpr written(TypedCast c, SqlExpr value, boolean isMany) {
         boolean variantSource = c.source().info().type()
                 instanceof Type.ClassType ct && PlatformTypes.isVariant(ct);
         if (!variantSource) {
@@ -63,7 +63,7 @@ final class CastPolicy {
             if (!c.wire() && crossKindRaise(
                     c.source().info().type(), c.target())
                     instanceof SqlExpr raise) {
-                return impossible(raise, value, edition);
+                return raise;
             }
             // A CONVERTING primitive cast (String->@Integer) must reach
             // SQL (bare return left VARCHAR arithmetic); a WIDENING cast
@@ -168,24 +168,19 @@ final class CastPolicy {
     }
 
     static SqlExpr castByPolicy(SqlExpr e, Type src, Type target) {
-        return castByPolicy(e, src, target, false, LiteEditionTable.INSTANCE);
-    }
-
-    /** A cast that can never succeed: the product's raise, or, where the door's table writes no check for
-     *  CAST_IMPOSSIBLE ({@link EditionTable#checks}; B7, 2026-11-17), legend-engine's: its {@code processCast} of a
-     *  scalar is a no-op, the value itself (pureToSQLQuery.pure:3160-3183 at legend-engine 230c1591). A cast is its
-     *  own node, no call: it carries no stamp. */
-    private static SqlExpr impossible(SqlExpr raise, SqlExpr value, EditionTable edition) {
-        return edition.checks(com.legend.sql.RaiseKind.CAST_IMPOSSIBLE, null) ? raise : value;
+        return castByPolicy(e, src, target, false);
     }
 
     /** {@code wire}: a mapping WIRE coercion — the engine converts on
      * the wire (string columns feeding Integer properties), so the
      * cross-kind raise never applies to it. */
     static SqlExpr castByPolicy(SqlExpr e, Type src, Type target,
-            boolean wire, EditionTable edition) {
+            boolean wire) {
+        // a cast that can never succeed raises (Pure's); legend-engine's, whose processCast of a scalar is the value
+        // itself, is its own function the type-checker chose, castAsTheDatabase (P1 of the one-edition program,
+        // 2026-12-02), and never reaches here
         if (!wire && crossKindRaise(src, target) instanceof SqlExpr raise) {
-            return impossible(raise, e, edition);
+            return raise;
         }
         if (isSqlPrimitive(target) && isSqlPrimitive(src)
                 && !isWidening(src, target)
@@ -205,25 +200,12 @@ final class CastPolicy {
      * (per-lane adjudication territory, not this burn); null = not a
      * concrete primitive (Any/class casts flow). */
     static @com.legend.base.Nullable SqlExpr crossKindRaise(Type src, Type target) {
-        Type.Primitive.Family sf = familyOf(src);
-        Type.Primitive.Family tf = familyOf(target);
-        if (sf == null || tf == null || sf == tf) {
-            return null;
-        }
-        // STRING interconverts with NUMERIC and TEMPORAL — the standing
-        // PRODUCT conversion contract, reference-pinned
-        // (TypeConversionCheckerTest$StringToInteger IS the
-        // String->Integer pin; the view family pins Integer->String;
-        // temporal strings are the wire carrier). The remaining cross
-        // pairs (boolean<->anything, temporal<->numeric) can never
-        // succeed in any lane and raise pure's Cast exception.
-        boolean contract = sf == Type.Primitive.Family.TEXT
-                        && (tf == Type.Primitive.Family.NUMERIC
-                                || tf == Type.Primitive.Family.TEMPORAL)
-                || tf == Type.Primitive.Family.TEXT
-                        && (sf == Type.Primitive.Family.NUMERIC
-                                || sf == Type.Primitive.Family.TEMPORAL);
-        if (contract) {
+        // STRING interconverts with NUMERIC and TEMPORAL -- the standing PRODUCT conversion contract,
+        // reference-pinned (TypeConversionCheckerTest$StringToInteger IS the String->Integer pin; the view family pins
+        // Integer->String; temporal strings are the wire carrier). The remaining cross pairs (boolean<->anything,
+        // temporal<->numeric) can never succeed in any lane and raise pure's Cast exception: the one rule, the
+        // type-checker's too (Type.castNeverSucceeds; the L3 audit's SF5, 2026-12-03)
+        if (!Type.castNeverSucceeds(src, target)) {
             return null;
         }
         // the two types' names, the edge's sentence's operands (D1.1), and the product's where: planning text (the D
@@ -231,13 +213,6 @@ final class CastPolicy {
         return SqlExpr.Call.of(com.legend.sql.SqlFn.ERROR, new SqlExpr.RaiseText(
                 com.legend.sql.RaiseKind.CAST_IMPOSSIBLE, java.util.List.of(new SqlExpr.StringLit(src.typeName()),
                         new SqlExpr.StringLit(target.typeName()))));
-    }
-
-    private static Type.Primitive.@com.legend.base.Nullable Family familyOf(Type t) {
-        if (t instanceof Type.PrecisionDecimal) {
-            return Type.Primitive.Family.NUMERIC;
-        }
-        return t instanceof Type.Primitive p ? p.family() : null;
     }
 
     /** Whether {@code tgt} is {@code src}'s primitive-lattice supertype (cast-as-assertion). */

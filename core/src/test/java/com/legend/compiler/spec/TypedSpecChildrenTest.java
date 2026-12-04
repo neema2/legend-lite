@@ -73,6 +73,17 @@ class TypedSpecChildrenTest {
         assertTrue(NODES.size() == new java.util.HashSet<>(NODES).size(), "a node reached twice");
     }
 
+    /**
+     * The components a node carries and deliberately does not walk, by node and component name. RULED by the user 2026-12-04, "Hmm okay" (piece 1's batch 2, B1, B6, B7, said after "Sounds like we didn't build the referee correctly?"; the referee is one item of the list of record)
+     * (the one-seam program's build 1, 2026-12-04: a new entry, the list was empty): an assert a compatibility door
+     * hands to its edge ({@code TypedJudgedAtEdge}) carries the sides the edge reads at the verdict and the lets written
+     * for them alone, and they are not its children -- the orchestrator's amendment 2 to build 1 ("a generic node,
+     * carried sides not walked"), measured by spike E's stage 3c: walked, a query the assert's rows read read as the
+     * statement's own and 21 bodies' class changed. Its compared sides are its children and are checked here.
+     */
+    static final java.util.Map<String, java.util.Set<String>> NOT_WALKED = java.util.Map.of(
+            "TypedJudgedAtEdge", java.util.Set.of("carried", "carriedLets"));
+
     @Test
     void everyNodesChildrenCoverItsTypedSpecComponents() throws Exception {
         List<String> failures = new ArrayList<>();
@@ -80,6 +91,9 @@ class TypedSpecChildrenTest {
             TypedSpec instance = (TypedSpec) build(node);
             var expected = new ArrayList<TypedSpec>();
             for (RecordComponent rc : node.getRecordComponents()) {
+                if (NOT_WALKED.getOrDefault(node.getSimpleName(), java.util.Set.of()).contains(rc.getName())) {
+                    continue;
+                }
                 collectTypedSpecs(rc.getAccessor().invoke(instance), expected);
             }
             var children = new IdentityHashMap<TypedSpec, Boolean>();
@@ -387,6 +401,11 @@ class TypedSpecChildrenTest {
             return new com.legend.protocol.spec.LambdaFunction(
                     java.util.List.of(), java.util.List.of(), null);
         }
+        // a format the type-checker writes on a node (TypedTestDataGen#timestampText, 2026-12-03: the one-seam audit, a
+        // boolean until then)
+        if (type == com.legend.sql.DateFmt.class) {
+            return com.legend.sql.DateFmt.Part.YEAR4;
+        }
         if (type == com.legend.sql.SqlQuery.class) {
             // TypedFrameRef.plan (leg 3.4 step 2): the planned frame's SQL —
             // a lowered artifact the reference carries, not a typed child
@@ -407,6 +426,24 @@ class TypedSpecChildrenTest {
             // TypedPrinted.print (the edition program's step 8, part A, 2026-11-30): the door's record of a print, the
             // edge's data the compiler carries and never reads -- a value, not a typed child
             return new com.legend.compiler.spec.typed.TypedPrinted.Print() { };
+        }
+        if (type == com.legend.compiler.spec.typed.TypedJudgedAtEdge.Judgment.class) {
+            // TypedJudgedAtEdge.judgment (the one-seam program's build 1, 2026-12-04): the door's record of an assert
+            // it hands to its edge, which the compiler and the planners carry and never read -- a value, not a typed
+            // child
+            return new com.legend.compiler.spec.typed.TypedJudgedAtEdge.Judgment() { };
+        }
+        if (type == com.legend.model.FunctionId.class) {
+            // TypedSlice.function (the one-edition program's L4, 2026-12-02): the slice function the node means, a name
+            // the type-checker chose -- a value, not a typed child
+            return com.legend.compiler.spec.typed.TypedSlice.OF_A_LIST;
+        }
+        if (type == com.legend.compiler.spec.typed.TypedNativeCall.Written.class) {
+            // TypedNativeCall.written (2026-12-03): what an edition swapped, provenance for the reference lane -- a value,
+            // not a typed child
+            return new com.legend.compiler.spec.typed.TypedNativeCall.Written(
+                    (com.legend.compiler.element.TypedFunction) dummy(com.legend.compiler.element.TypedFunction.class,
+                            null), 1);
         }
         throw new IllegalStateException("TypedSpecChildrenTest needs a dummy rule for "
                 + type.getName() + " — add one when introducing new node component types");

@@ -27,14 +27,15 @@ public final class Collector implements ResultSink {
     private boolean ended;
     private java.util.@com.legend.base.Nullable UUID execution;
 
-    /** {@inheritDoc} Kept: a result collected is written again later, by a writer whose activity names the execution
-     *  that ran its SQL ({@link #execution()}). */
+    /** {@inheritDoc} Its execution kept: a result collected is written again later, by a writer whose activity names
+     *  the execution that ran its SQL ({@link #execution()}). */
     @Override
-    public void execution(java.util.UUID id) {
-        execution = id;
+    public void answers(com.legend.result.Answer answer) {
+        execution = answer.execution();
     }
 
-    /** The id of the execution the run named before its columns; null where none was named. */
+    /** The id of the execution the answer is of; null where it was told no answer (a read step's rows, collected
+     *  inside a program's run). */
     public java.util.@com.legend.base.Nullable UUID execution() {
         return execution;
     }

@@ -24,44 +24,81 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The AGGREGATION-AWARE execution-activity channel: for a query whose
- * root class is mapped through an AggregationAware set, the engine
- * records ONE {@code AggregationAwareActivity} whose
- * {@code rewrittenQuery} is the ROUTED query's print — the query
- * re-pointed at the main set implementation
- * ({@code ' | [SCT_Main Class Wholesales].all() -> …;'}). The print
- * format follows the engine's routed ValueSpecification spelling:
- * lambda params {@code name:FQN[1]}, statements {@code ;}-terminated,
- * chain steps {@code ' -> '}-separated, string literals single-quoted,
- * automap hops as {@code map(v_automap:FQN[1] | …)} steps.
+ * LEGEND-ENGINE'S PRINT OF A ROUTED QUERY, written at its door where a test reads it (census C15 of the one-edition
+ * program, 2026-12-03; the user's ruling of that day, plan of record item 35: "kept, as a product fact -- the set an
+ * aggregation-aware query was routed to -- which legend-engine's door prints in its own text from that fact and the
+ * query it was given"). For a query whose root class an AggregationAware set maps, legend-engine records ONE
+ * {@code AggregationAwareActivity} whose {@code rewrittenQuery} is the routed query's print -- the query re-pointed at
+ * the set it was routed to ({@code ' | [SCT_Main Class Wholesales].all() -> ...;'}); lite's activity records the set
+ * itself ({@code StoreResolver#routedSets}, {@code planner.PlanAllocations}). Where a test body's assert reads that
+ * property, the door takes the read as a print ({@link PrintedRelations}; the print rule): the read is planned as any
+ * side, and the edge writes the text from the set the product answered and the query the test executed
+ * ({@link Routed#text}).
  *
- * <p>{@link #routingActivity} returns null when the frame is not
- * aggregation-aware-routed or the chain has a shape this printer does
- * not know — the caller keeps its honest fallback.
+ * <p>The print follows legend-engine's routed ValueSpecification spelling: lambda parameters {@code name:FQN[1]},
+ * statements {@code ;}-terminated, chain steps {@code ' -> '}-separated, string literals single-quoted, automap hops
+ * as {@code map(v_automap:FQN[1] | ...)} steps; the main set named as legend-engine's protocol names it,
+ * {@code <id>_Main}. {@link #routed} answers null for a shape this printer does not know: the read is left as written,
+ * and the test compares lite's fact.
  *
- * <p>legend-engine's routed-query text, the edge's (moved from the planner, J5 of the edge audit, 2026-11-17): the
- * compatibility edge's form of the planner's two-form {@code RoutedQueries}; the product's form records no routing
- * activity.
+ * <p>Until 2026-12-03 the compatibility edge's form of the planner's two-form {@code RoutedQueries} (J5 of the edge
+ * audit, 2026-11-17), which wrote the whole row while the query was planned and asked the router a second time.
  */
-final class AggAwareActivities {
+public final class AggAwareActivities {
 
     private AggAwareActivities() {
     }
 
-    /** legend-engine's AggregationAwareActivity of an aggregation-aware frame -- no SQL, no comment, the routed print
-     *  (J37 of the edge audit, 2026-11-18: the whole row the edge's) -- else null. */
-    static @com.legend.base.Nullable List<String> routingActivity(TypedSpec chain, ModelContext ctx,
-            com.legend.compiler.spec.SpecCompiler specs) {
-        String mappingFqn = null;
-        TypedSpec cur = chain;
+    /** The property of legend-engine's {@code AggregationAwareActivity} that holds the routed query's print. */
+    private static final String REWRITTEN_QUERY = "rewrittenQuery";
+
+    private static final String ACTIVITY = "meta::pure::mapping::aggregationAware::AggregationAwareActivity";
+
+    /** The routed print of an executed query, all but the set it was routed to: the main set's id in lite's model
+     *  ({@code mainSet}), the root class's simple name and the chain's steps as legend-engine spells them. */
+    public record Routed(String mainSet, String className, String steps) {
+
+        /** legend-engine's {@code rewrittenQuery} of the query routed to {@code routedTo}, lite's fact: the main set
+         *  named as legend-engine's protocol names it ({@code <id>_Main}), an aggregate view by its own id. */
+        public String text(String routedTo) {
+            return " | [" + (routedTo.equals(mainSet) ? routedTo + "_Main" : routedTo) + " Class " + className
+                    + "].all()" + steps + ";";
+        }
+    }
+
+    /** Whether {@code e} reads an {@code AggregationAwareActivity}'s {@code rewrittenQuery} (its shape alone). */
+    static boolean readsARoutedQuery(TypedSpec e) {
+        return e instanceof TypedPropertyAccess pa && pa.property().equals(REWRITTEN_QUERY)
+                && pa.source().info().type() instanceof Type.ClassType ct && ct.fqn().equals(ACTIVITY);
+    }
+
+    /** The routed print of the query whose activity {@code e} reads ({@link #readsARoutedQuery}), after
+     *  {@code lets}: the activity read from an {@code execute(...)}'s result's {@code activities}, the query and the
+     *  mapping that call was given, written or through their lets; null where the read reaches no such call, the
+     *  query's root class is no AggregationAware set's, or a step is one this printer does not know. */
+    public static @com.legend.base.Nullable Routed routed(TypedSpec e, List<TypedSpec> lets, ModelContext ctx) {
+        if (!readsARoutedQuery(e)) {
+            return null;
+        }
+        TypedNativeCall execute = executeRead(((TypedPropertyAccess) e).source(), lets);
+        if (execute == null || execute.args().size() < 2) {
+            return null;
+        }
+        TypedSpec query = com.legend.compiler.spec.typed.Lets.bound(execute.args().get(0), lets);
+        TypedSpec mapping = com.legend.compiler.spec.typed.Lets.bound(execute.args().get(1), lets);
+        if (!(query instanceof TypedLambda l) || l.body().size() != 1) {
+            return null;
+        }
+        String mappingFqn = mapping instanceof com.legend.compiler.spec.typed.TypedPackageableRef ref
+                ? ref.fullPath() : null;
+        TypedSpec cur = l.body().get(0);
         List<TypedSpec> ops = new ArrayList<>();
         TypedGetAll root = null;
         while (cur != null) {
             switch (cur) {
                 case TypedFrom f -> {
                     mappingFqn = f.mapping()
-                            .map(com.legend.compiler.spec.typed
-                                    .TypedPackageableRef::fullPath)
+                            .map(com.legend.compiler.spec.typed.TypedPackageableRef::fullPath)
                             .orElse(mappingFqn);
                     cur = f.source();
                 }
@@ -79,28 +116,45 @@ final class AggAwareActivities {
         if (root == null || mappingFqn == null) {
             return null;
         }
-        String setId = mainSetId(ctx, mappingFqn, root.classFqn());
-        if (setId == null) {
+        String mainSet = com.legend.resolver.AggregationAwareRouting.mainSet(ctx, mappingFqn, root.classFqn());
+        if (mainSet == null) {
             return null;
         }
-        String simple = root.classFqn()
-                .substring(root.classFqn().lastIndexOf("::") + 2);
-        // the router's choice (AggregationAwareRouting): the getAll's set
-        // holder names the aggregate view the query rewrote to, else the
-        // main set
-        TypedSpec top = ops.isEmpty() ? null : ops.get(ops.size() - 1);
-        String chosen = top == null ? null
-                : com.legend.resolver.AggregationAwareRouting.chooseSet(ctx, specs,
-                        mappingFqn, root, ops.subList(0, ops.size() - 1), top);
-        StringBuilder sb = new StringBuilder(" | [")
-                .append(chosen != null ? chosen : setId + "_Main")
-                .append(" Class ").append(simple).append("].all()");
+        StringBuilder steps = new StringBuilder();
         for (TypedSpec op : ops) {
-            if (!step(op, sb)) {
+            if (!step(op, steps)) {
                 return null;
             }
         }
-        return List.of("AggregationAwareActivity", "", "", sb.append(';').toString());
+        return new Routed(mainSet, root.classFqn().substring(root.classFqn().lastIndexOf("::") + 2),
+                steps.toString());
+    }
+
+    /** The {@code execute(...)} call whose result's {@code activities} {@code e} reads: down each step's first operand
+     *  (a cast, an {@code at}, a filter), through the lets a variable is bound to, past the {@code activities}
+     *  property, to the call; null where it reaches anything else. */
+    private static @com.legend.base.Nullable TypedNativeCall executeRead(TypedSpec e, List<TypedSpec> lets) {
+        TypedSpec cur = e;
+        boolean activities = false;
+        while (cur != null) {
+            if (cur instanceof TypedVariable v) {
+                TypedSpec value = com.legend.compiler.spec.typed.Lets.bound(v, lets);
+                if (value == v) {
+                    return null;
+                }
+                cur = value;
+                continue;
+            }
+            if (cur instanceof TypedNativeCall c && com.legend.builtin.NativeFn.Handle.isExecute(c.callee().id())) {
+                return activities ? c : null;
+            }
+            if (cur instanceof TypedPropertyAccess pa && pa.property().equals("activities")) {
+                activities = true;
+            }
+            List<TypedSpec> ch = cur.children();
+            cur = ch.isEmpty() ? null : ch.get(0);
+        }
+        return null;
     }
 
     private static boolean step(TypedSpec op, StringBuilder sb) {
@@ -253,24 +307,5 @@ final class AggAwareActivities {
             }
         }
         return true;
-    }
-
-    /** The AggregationAware main set's id for a class in a mapping (its
-     * includes closed), or null when the class is not so mapped (moved from resolver.AggregationAwareRouting, J40,
-     * 2026-11-18: legend-engine's activity text names it, its one caller this). */
-    private static @com.legend.base.Nullable String mainSetId(com.legend.compiler.element.ModelContext ctx, String mappingFqn,
-            String classFqn) {
-        var md = ctx.findMapping(mappingFqn).orElse(null);
-        if (md == null) {
-            return null;
-        }
-        for (var cb : md.classBindingsWithIncludes(classFqn, ctx::findMapping)) {
-            if (cb instanceof com.legend.model.MappingDefinition.ClassBinding.Relational rb
-                    && rb.source() instanceof com.legend.model.MappingDefinition.RelationalSource.Table t
-                    && t.aggregationAwareMain()) {
-                return cb.setId();
-            }
-        }
-        return null;
     }
 }

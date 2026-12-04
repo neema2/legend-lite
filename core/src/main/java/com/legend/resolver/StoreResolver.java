@@ -85,6 +85,9 @@ public final class StoreResolver {
     private final ConstructedInstances constructed;   // instances as rows
     private final SpecCompiler specs;
     private int freshVarCounter;
+    /** The set each class fetch mapped by an aggregation-aware set was routed to, in the order resolved: an aggregate
+     *  view's id, or the main set's ({@link #routedSets}). */
+    private final List<String> routedSets = new ArrayList<>();
     /** Synthetic head registry ('#f'/'#d'/'#c') — append-only. */
     private final SyntheticHeads synthetics;
     /** Query-body lets, shared by reference with every TemporalFrame. */
@@ -101,11 +104,17 @@ public final class StoreResolver {
     /** Pre-seed the let env with bindings a caller already consumed
      * (the inliner β-reduces query lets, but graph-tree date args keep
      * their source spelling and resolve here — engine inScopeVars). */
-    private @com.legend.base.Nullable GraphKeyText graphKeyText;
+    // (graphKeyText, a graph fetch's key arguments spelled in the plan's style, D1.2: deleted 2026-12-03, census C06 of
+    // the one-edition program -- a key with arguments is the property call as Pure writes it on every door,
+    // GraphEmission#callKey, and legend-engine's door re-spells it, edge.Presenter#engineKeys)
 
-    /** A graph fetch's key arguments spelled in the plan's style ({@link GraphKeyText}, D1.2), its planner's. */
-    public StoreResolver withGraphKeyText(GraphKeyText text) {
-        this.graphKeyText = text;
+    /** P2 (2026-12-02): the planner's settling of each function whose answer depends on the statement's database
+     *  ({@code compiler.spec.edition.OfTheDatabase}), applied to each statement once it is resolved. */
+    private java.util.function.UnaryOperator<TypedSpec> settled = java.util.function.UnaryOperator.identity();
+
+    /** {@link #settled}: the planner's, which knows the statement's database. */
+    public StoreResolver withDatabaseSettled(java.util.function.UnaryOperator<TypedSpec> settle) {
+        this.settled = settle;
         return this;
     }
 
@@ -115,9 +124,9 @@ public final class StoreResolver {
     }
 
     /** THE STAMP ON THE MODEL'S AND THE MAPPINGS' CODE (the edition program's step 2, 2026-11-25): the code this
-     *  resolution stamps as outside any store query as it brings it into a statement ({@link StampedCode};
-     *  {@code TypedNativeCall.outsideStore}), for the lowering's edition table. The planner decides it per statement
-     *  from its door's edition ({@code planner.Edition}); the product stamps none. Every resolver this one makes for a
+     *  resolution stamps as outside any store query as it brings it into a statement ({@link StampedCode}):
+     *  an edition's "as the database" functions in it mapped to Pure's own. The planner works it out from the
+     *  statement's shape ({@code planner.Placement}, P10). Every resolver this one makes for a
      *  nested resolution is made with it. */
     private final StampedCode outside;
 
@@ -173,6 +182,15 @@ public final class StoreResolver {
     }
 
     public List<TypedSpec> resolve(List<TypedSpec> body) { return resolve(body, null); }
+
+    /** THE SETS THIS RESOLUTION ROUTED TO (census C15 of the one-edition program, 2026-12-03; the user's ruling of that
+     *  day, plan of record item 35: "kept, as a product fact -- the set an aggregation-aware query was routed to"):
+     *  for each class fetch whose class an aggregation-aware set maps, in the order resolved, the aggregate view the
+     *  router chose ({@link AggregationAwareRouting#chooseSet}), else the main set. An execute's activity records the
+     *  first, its query's root ({@code planner.PlanAllocations}). */
+    public List<String> routedSets() {
+        return List.copyOf(routedSets);
+    }
 
     /**
      * Resolve with a DRIVER-SUPPLIED execution context (the corpus shape:
@@ -261,6 +279,7 @@ public final class StoreResolver {
             }
             assertNoStoreOnlyEscapees(stmt);
         }
+        out.replaceAll(settled);
         return out;
     }
 
@@ -631,13 +650,18 @@ public final class StoreResolver {
                     when anchored(m.source())
                     && Type.relationValued(m.source().info()) ->
                     structural(m, context);
-            // executionPlan()/preval() is an OPAQUE plan handle: the
-            // plan lane compiles its lambda at consumption (§6.1)
+            // executionPlan(): the plan an execute runs is planned from its build before the resolver meets it (the
+            // planner's plan-execute normalization, FramePlanner.chain); a plan it did not consume -- an executed plan's
+            // whole result, say -- has no value of the core's and is refused by name, by the plan's own sentence
+            // (NativeFn.PLAN_NOT_A_VALUE, the audit of build 3's follow-ups, F-3; register S427's until then, from build
+            // 3 of the one-edition program's commit X, 2026-12-04; an opaque handle before it)
             case TypedNativeCall pn
-                    when (com.legend.compiler.element.type.PlatformTypes
-                            .EXECUTION_PLAN.equals(pn.callee().qualifiedName())
-                        && !planHandleRow(pn))
-                    || com.legend.compiler.element.type.PlatformTypes
+                    when com.legend.compiler.element.type.PlatformTypes
+                            .EXECUTION_PLAN.equals(pn.callee().qualifiedName()) ->
+                    throw new com.legend.error.NotImplementedException(com.legend.builtin.NativeFn.PLAN_NOT_A_VALUE);
+            // preval() is OPAQUE: a plan-time identity whose lambda is the query
+            case TypedNativeCall pn
+                    when com.legend.compiler.element.type.PlatformTypes
                             .PREVAL.equals(pn.callee().qualifiedName()) -> pn;
             // execute() args resolve under the CALL'S OWN routing
             case TypedNativeCall nc
@@ -1570,16 +1594,15 @@ public final class StoreResolver {
                 && constructed.handleRows(pn);
     }
 
-    /** The executor's on-demand handle-row builder (PlanAllocations). */
+    /** The executor's on-demand handle-row builder (PlanAllocations): an inline lineage scan's rows. */
     public StoreResolver withHandleRegistrar(java.util.function.Function<TypedNativeCall,
             @com.legend.base.Nullable Map<String, List<List<String>>>> registrar) {
         constructed.setHandleRegistrar(registrar);
         return this;
     }
 
-    /** Plan rows computed by the executor (its plan model as rows —
-     * PlanRows): registered under the handle's scope id; the handle then
-     * resolves as a constructed instance of ExecutionPlan. */
+    /** The handles' rows the program holds (an execute's result and activities, a lineage scan's rows), registered
+     *  under each handle's scope id; the handle then resolves as a constructed instance of its row class. */
     public StoreResolver withPlanRows(
             Map<String, Map<String, List<List<String>>>> rows) {
         rows.forEach(constructed::register);
@@ -1694,8 +1717,10 @@ public final class StoreResolver {
 
     /** A serialize read as an {@code execute(...)}'s values
      * ({@code TypedSerialize.readThroughExecuteValues}, what the program wrote)
-     * resolves to a graph carrying the same fact; its root's presentation is the
-     * plan style's (LoweringForms#executeValues). A serialize terminal always
+     * resolves to a graph carrying the same fact (its root's presentation was the
+     * plan style's until census C12c, 2026-12-03: lite's array on
+     * every door, legend-engine's fold printed at the edge, compat.PrintedSides;
+     * no lowering reads the fact now). A serialize terminal always
      * resolves to its graph; anything else is a resolver bug, loud (Invariant 4:
      * the fact is never dropped silently). */
     private static TypedSpec readThroughExecuteValues(TypedSpec top, TypedSpec resolved) {
@@ -2910,7 +2935,7 @@ public final class StoreResolver {
                         new TypedCInteger(k + 1, com.legend.compiler.element.type
                                 .ExprType.one(com.legend.compiler.element.type
                                         .Type.Primitive.INTEGER)),
-                        nc.info());
+                        nc.info(), TypedSlice.OF_A_LIST);
                 continue;
             }
             TypedSortBy asSort = ClassSorts.classSortOf(cur);
@@ -3001,6 +3026,11 @@ public final class StoreResolver {
         // re-roots at the view whose specification covers the query
         String aggSet = AggregationAwareRouting.chooseSet(ctx, specs,
                 dispatch(fctx, g.classFqn()), g, ops, top);
+        String mainSet = AggregationAwareRouting.mainSet(ctx, dispatch(fctx, g.classFqn()), g.classFqn());
+        if (mainSet != null) {
+            // the routing, a fact of the resolution (census C15, 2026-12-03): the view chosen, else the main set
+            routedSets.add(aggSet != null ? aggSet : mainSet);
+        }
         ClassSource cs = sources.get(dispatch(fctx, g.classFqn()), g.classFqn(), aggSet,
                 (t9, ex9) -> sources.dispatch(fctx.explicitMapping(),
                         fctx.runtimeFqn(), fctx.chainMappings(), t9, ex9),
@@ -3072,6 +3102,17 @@ public final class StoreResolver {
     /** Milestoned property functions: each head's temporal arguments,
      * chain-keyed (conflicting dates for one chain are loud — the date
      * split renamed genuine two-date heads before this runs). */
+    /** {@code predicate}, a query's own filter on {@code cs} with the class's bindings substituted in, placed outside
+     *  any store query where the statement places it there ({@link StampedCode#filters}): on a class a model-to-model
+     *  mapping made, under a graph fetch with no chain to a store (the one-edition plan of record's item 34,
+     *  2026-12-03). Placed after the substitution, so that the reads the earlier passes keyed by the filter's own nodes
+     *  are found; the mapping's transforms it brought in are placed alike already. */
+    private TypedLambda placedFilter(ClassSource cs, TypedLambda predicate) {
+        return outside.filters() && sources.madeByModelToModel(cs.classFqn())
+                ? (TypedLambda) com.legend.compiler.spec.edition.OutsideAStoreQuery.all(predicate, ctx)
+                : predicate;
+    }
+
     private Map<String, TemporalFrame.TemporalSpec> collectChainSpecs(
             List<TypedSpec> ops, TypedSpec top,
             @com.legend.base.Nullable List<TypedGraphTree> tree) {
@@ -3287,11 +3328,11 @@ public final class StoreResolver {
         final Context closedCtx = context;   // a self-contained from() in a predicate resolves first (72b)
         for (int i = ops.size() - 1; i >= 0; i--) {
             pipeline = switch (ops.get(i)) {
-                case TypedFilter f -> f.rebuilt(pipeline,
+                case TypedFilter f -> f.rebuilt(pipeline, placedFilter(cs,
                         substitution(cs, m, assocs, assocEnds, existsSubs, aggReads, inQueryReads, true, fresh, f.predicate(), context)
                                 .rewriteLambda((TypedLambda) SubQueryLift.resolveClosed(
                                         f.predicate(), new java.util.LinkedHashSet<>(),
-                                        r -> resolveNested(r, closedCtx))),
+                                        r -> resolveNested(r, closedCtx)))),
                         pipeline.info());
                 // a positional op (first/take/drop/slice) over an ORDERED
                 // metamodel collection follows the store's declaration
@@ -3301,7 +3342,7 @@ public final class StoreResolver {
                 case TypedLimit l -> new TypedLimit(FlattenOps.byDeclarationOrder(pipeline), l.count(), pipeline.info());
                 case TypedDrop d -> new TypedDrop(FlattenOps.byDeclarationOrder(pipeline), d.count(), pipeline.info());
                 case TypedSlice sl -> new TypedSlice(FlattenOps.byDeclarationOrder(pipeline), sl.start(), sl.stop(),
-                        pipeline.info());
+                        pipeline.info(), sl.function());
                 case TypedSortBy sb -> new TypedSortBy(pipeline,
                         substitution(cs, m, assocs, assocEnds, existsSubs, aggReads, inQueryReads, false, fresh, sb.key(), context).rewriteLambda(sb.key()),
                         sb.ascending(), sb.keyAlias(), pipeline.info());
@@ -3312,7 +3353,7 @@ public final class StoreResolver {
 
         if (tree != null) {   // 4a. GRAPH terminal (H4a snapshot envelope)
             TypedSerializeGraph env = new GraphEmission(ctx, sources, assocMaterial, temporal, this::dispatch, () -> freshVarCounter++)
-                    .withKeyText(graphKeyText).buildGraphNode(cs, pipeline, m.slotPrefixes(), m.stripped(), fresh, tree, context, /*arrayWrap*/ true, g.info(), checkedEnvelope);
+                    .buildGraphNode(cs, pipeline, m.slotPrefixes(), m.stripped(), fresh, tree, context, /*arrayWrap*/ true, g.info(), checkedEnvelope);
             return serializeTypeCfg == null ? env : GraphEmission.withTypeKey(
                     env, serializeTypeCfg, GraphEmission.stringPlusCallee(ctx),
                     serializeTypeCfg.includeObjectReference() ? GraphEmission.asorPrefix(ctx, cs) : null);

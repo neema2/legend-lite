@@ -162,13 +162,13 @@ legend-engine writes no check for these, so the database answers. Lite raises Pu
     plain decimal's text (an optional minus, digits, an optional point and digits), so `'+3'`, `'1e5'` and `''` do
     not. At legend-engine's door lite answers each database's own (corrected 2026-11-26: until then lite's door
     answered DuckDB's form on H2 too);
-  - `parseDecimal` cuts to `DECIMAL(5,2)`, so `'123.450021'` becomes `123.45`;
+  - `parseDecimal` cuts: to `DECIMAL(5,2)` on H2, so `'123.450021'` becomes `123.45` and 1000 or more is an error; to the database's own bare `DECIMAL` elsewhere (DuckDB keeps three places, `123.450`);
   - `parseJson` patches concatenated objects.
 - **lite** answers each Pure's way: numeric text by its full form, an exact decimal, a JSON parse.
 - **When:** stage B.
 - **Measured:** corpus: `isNumeric` 0 tests, `parseDecimal` 2 per database, `parseJson` 1 lost on DuckDB and 1 gained
   on H2. Evidence: H5 task 0.
-- **Register:** S370, S365; `parseJson`'s row comes with stage B.
+- **Register:** S370, S365 (`parseDecimal` re-ruled by the user 2026-12-02, "Agree with fixing parseDecimal in engine mode using option A": Pure's exact parse at legend-engine's door too); `parseJson`'s row comes with stage B.
 
 ### 7. H2 runs in its regular mode
 - **legend-engine** opens H2 with `MODE=LEGACY`, which allows comparing a yes/no column with a number.
@@ -605,6 +605,35 @@ legend-engine writes no check for these, so the database answers. Lite raises Pu
   the cast's text on Postgres, Trino, Snowflake, ClickHouse, Databricks and BigQuery beside legend-engine's.
 - **Register:** S438.
 
+### 32. Where legend-engine computes in its own Java, lite answers as Pure does (the one-edition program, 2026-12-02)
+- **Read, not run** (register S456 to S460). legend-engine runs most of a program in the database; what its store
+  cannot take (a function with no SQL over a store query's rows, a lambda with no store at all) it runs in Java it
+  generates. That Java agrees with legend-pure's in all but five places the research of 2026-12-02 found, and in those
+  five lite answers Pure's way (the user, 2026-12-02: "yes pure's answer"); a sixth, found 2026-12-03, waits on the
+  user's ruling (an Integer and a Float of one value each, which legend-engine's Java compares with Java's `==`, so
+  `1 == 1.0` is true there; Pure's answer, and lite's since L4, is false):
+  - **a Decimal `divide`:** legend-engine keeps the left operand's scale, so `1D / 3D` is `0.0`; Pure divides at sixteen
+    places, `0.3333333333333333` (S456);
+  - **`parseDecimal(s, precision, scale)`:** legend-engine rounds to `precision` significant digits and never raises,
+    so `parseDecimal('12345.678', 5, 2)` is `12346.00`; Pure rounds to the scale and raises when the value needs more
+    digits than the precision (S457);
+  - **a Decimal's text:** legend-engine may write an exponent, `1E-7`; Pure and lite write `0.0000001` (S458);
+  - **`dateDiff` in microseconds or nanoseconds:** legend-engine raises "Unsupported duration unit"; Pure counts (S459);
+  - **`eq`:** legend-engine runs it as `equal`; Pure's `eq` is the same type and the same value, so `eq(1, 1D)` is false
+    (S460).
+- **If you need legend-engine's answer:** divide at the scale you want (`round`), parse with the precision your value
+  fits, and compare with `==` where you meant `equal`.
+- **When:** lite's answer to each is measured, and made Pure's where it is not, with its family in the program's step L4.
+
+### 38. A table's lines from the test-data routes come in lite's row order (the one-edition program's batch A, 2026-12-03; ruled by the user, register S468)
+- **You call** legend-engine's test-data routes, `generateTestData_WithSeed` or `generateTestData_WithDefaultSeed`
+  (`pure/v1/execution`'s `TestDataGenerationAPI`), for a query: each table's name, its header and its rows, as text.
+- **legend-engine** lays out each table's rows in the route's column order. Whether it orders a table's lines is not
+  read: its Java is not in the pinned sources, and none of the records says it sorts them.
+- **lite answers the same tables, headers and cells.** Within a table the lines come in the product's row order (by
+  the cells in lite's column order); each line's cells in the route's column order.
+- **What to do:** read a table's lines as a set, or sort them, where a client depends on their order.
+
 ## Gaps lite has today (not differences by design)
 
 - **H2 functions lite does not write yet** are refused by name, never answered wrongly: `greatest`, `least`, `mode`,
@@ -615,6 +644,9 @@ legend-engine writes no check for these, so the database answers. Lite raises Pu
   - H2 also answers `sqrt(-1.0)` with NaN and wraps a 63-bit shift. Pure has no NaN, so no query can reproduce that,
     and lite does not write shifts on H2 at all.
   - **Measured:** B1-R's lane; H8 (j.4).
+  - A `toString()` of an `Any`-typed value that holds a list, in the middle of a chain, is refused by name on H2
+    (register S469): Pure's bracketed list needs a list joined to text, which lite's H2 dialect does not write yet
+    (H2 itself can). Every other database answers it.
 - **`weekOfYear` and `dateDiff(..., DurationUnit.WEEKS)` on H2 follow the Java locale.** lite writes H2's
   `extract(WEEK ...)` and `DATEDIFF(WEEK, ...)`, and H2 starts their week on the locale's first day: Sunday
   2014-11-30 is week 49 under `en_US` and week 48 under `en_GB`.
@@ -627,6 +659,9 @@ legend-engine writes no check for these, so the database answers. Lite raises Pu
   the same error envelope with lite's own sentence, but its compile route still accepts a MODEL whose function calls
   one; the function is refused when a query calls it.
   - Register S427. Measured: `docs/records/edition-homework/r3/measured-plan-text-reachability.md`.
+  - A legend-engine test that reads legend-engine's plan or SQL text, or prints it in an assert's message, is not
+    offered: refused by name when the test is planned, nothing sent (register S467; eight of legend-engine's own
+    relational tests).
 - **Not supported yet:**
   - legend-engine's mapping test suites and service tests;
   - cross-store queries;
@@ -792,3 +827,30 @@ legend-engine writes no check for these, so the database answers. Lite raises Pu
 - **What to do:** read a value's answer by its rows, never by its column's label. A client that parses the relational
   frame for a written String or Boolean under `->from` reads a bare value from lite.
 
+### 35. The SQL an execute's activity reports (the one-edition program's C14, 2026-12-03; ruled by the user, register S461)
+- **You read** the SQL in an execute's activity (`RelationalActivity.sql`, a test's `$result->sqlRemoveFormatting()`).
+- **legend-engine** reports the SQL it generated, in its own spelling (H2's quoted aliases, `as "tradeDateEventType"`).
+- **Lite** reports the SQL it ran, for the database it ran on, at every door: on DuckDB the alias is bare,
+  `AS tradeDateEventType`. A test that edits the reported text looking for legend-engine's spelling (a `replace` of
+  `'"tradeDateEventType"'`) finds nothing: `testQualifierFunctionConsistencyWithDataTypeProperty` fails on DuckDB.
+- **What to do:** never compare or edit the activity's SQL text; compare the rows. The activity says what ran.
+
+### 36. An Integer compared with a Float outside a query sent to the database (the one-edition program, 2026-12-03; ruled by the user, register S462)
+- **You write** `1 == 1.0`, or an Integer value and a Float value of one number, where legend-engine runs the code in
+  its own Java: a lambda with no store, or the part of a plan its store cannot take.
+- **legend-engine** answers true when both values are required, and false when either may be missing.
+- **Lite** answers false, as legend-pure does: different types are never equal. Inside a query sent to the database
+  nothing changes: both answer the database's comparison, true.
+- **What to do:** compare numbers of one type (`1.0 == 1.0`, or `toFloat()` first).
+
+### 37. A graph fetch's key for a property called with arguments (the one-edition program's C06, 2026-12-03; ruled by the user, register S465)
+- **You write** a graph fetch tree that calls a property with arguments and no alias: `synonyms(%2023-10-15T00:00:00)`,
+  `byName('Smith')`, `classification($bd)`.
+- **legend-engine** keys the JSON by the call with each argument as its printer prints it:
+  `synonyms(2023-10-15T00:00:00+0000)`, `byName('Smith')`, `classification($bd)`.
+- **At legend-engine's door, lite answers legend-engine's keys.** On lite's own route the key is the call as Pure writes
+  it: `synonyms(%2023-10-15T00:00:00)`, a date at the precision it was written. The values are the same.
+- **Refused on lite's own route and at legend-engine's door:** a Float, a Decimal or any other non-literal argument
+  without an alias (legend-engine keys a Decimal `rate(Decimal 1.50)`).
+- **What to do:** give the property an alias (`'syn': synonyms(%2023-10-15T00:00:00)`) when a client reads the key by
+  name; an alias is the key on every door.

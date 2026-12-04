@@ -38,13 +38,12 @@ final class SavedQueriesHome {
                     b = Compiler.text(body), u = Compiler.text(user);
             a = Folded.of(() -> {
                 SavedQueries.Answer answer = SavedQueries.answer(new SavedQueries(new FileRecords(Path.of(f)),
-                        System::currentTimeMillis), m, r, q.isEmpty() ? null : q, b, u,
-                        // upstream's /api/pure/v1/query, so legend-engine's words (the stage-(a) red, 2026-11-16: W8 left
-                        // this host on lite's; the page's and the server's mount word it so)
-                        com.legend.edge.StoreWords::of);
-                // and in legend-engine's shape (J9 of the edge audit, 2026-11-17: the product's store answers {kind,
-                // message}; legend-engine's {message} and its envelope are the edge's)
-                return answer.status() + "\n" + com.legend.edge.StoreWords.engineShape(answer.status(), answer.json());
+                        System::currentTimeMillis), m, r, q.isEmpty() ? null : q, b, u);
+                // upstream's /api/pure/v1/query, so legend-engine's words (the stage-(a) red, 2026-11-16: W8 left this
+                // host on lite's) and its shape (J9 of the edge audit, 2026-11-17: the product's store answers {kind,
+                // message}; legend-engine's {message} and its envelope are the edge's), worded from the store's typed
+                // refusal (the one-edition program's L7, C39, 2026-12-03)
+                return answer.status() + "\n" + com.legend.edge.StoreWords.engineAnswer(answer);
             });
         } catch (Throwable failure) {
             a = Folded.failure(failure);
@@ -63,13 +62,12 @@ final class SavedQueriesHome {
                     b = Compiler.text(body), u = Compiler.text(user);
             a = Folded.of(() -> {
                 SavedQueries.Answer answer = SavedCubes.answer(new SavedCubes(new FileCubeRecords(Path.of(f)),
-                        System::currentTimeMillis), m, r, q.isEmpty() ? null : q, b, u,
-                        // upstream's /api/pure/v1/query, so legend-engine's words (the stage-(a) red, 2026-11-16: W8 left
-                        // this host on lite's; the page's and the server's mount word it so)
-                        com.legend.edge.StoreWords::of);
-                // and in legend-engine's shape (J9 of the edge audit, 2026-11-17: the product's store answers {kind,
-                // message}; legend-engine's {message} and its envelope are the edge's)
-                return answer.status() + "\n" + com.legend.edge.StoreWords.engineShape(answer.status(), answer.json());
+                        System::currentTimeMillis), m, r, q.isEmpty() ? null : q, b, u);
+                // upstream's /api/pure/v1/query, so legend-engine's words (the stage-(a) red, 2026-11-16: W8 left this
+                // host on lite's) and its shape (J9 of the edge audit, 2026-11-17: the product's store answers {kind,
+                // message}; legend-engine's {message} and its envelope are the edge's), worded from the store's typed
+                // refusal (the one-edition program's L7, C39, 2026-12-03)
+                return answer.status() + "\n" + com.legend.edge.StoreWords.engineAnswer(answer);
             });
         } catch (Throwable failure) {
             a = Folded.failure(failure);

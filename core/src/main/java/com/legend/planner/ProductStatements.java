@@ -8,8 +8,6 @@ import com.legend.TypedQuery;
 import com.legend.base.Nullable;
 import com.legend.builtin.NativeFn;
 import com.legend.compiler.element.ModelContext;
-import com.legend.compiler.element.Temporal;
-import com.legend.compiler.spec.NativeDispatch;
 import com.legend.compiler.spec.ResultEnvelopeSplice;
 import com.legend.compiler.spec.SpecCompiler;
 import com.legend.compiler.spec.UserCallInliner;
@@ -18,7 +16,6 @@ import com.legend.compiler.spec.typed.TypedCBoolean;
 import com.legend.compiler.spec.typed.TypedCString;
 import com.legend.compiler.spec.typed.TypedNativeCall;
 import com.legend.compiler.spec.typed.TypedSpec;
-import com.legend.compiler.spec.typed.TypedTestDataGen;
 import com.legend.error.NotImplementedException;
 import com.legend.executionplan.ExecutionPlan;
 import com.legend.lowering.Lowerer;
@@ -51,7 +48,7 @@ import java.util.Set;
  *       made;</li>
  * </ol>
  * and lowered with the PRODUCT's configuration ({@link #configured}: the object layout, the program's
- * minter, the exists-join form unless a temporal class is read, the streaming root where asked, the slots) plus the
+ * minter, the streaming root where asked, the slots) plus the
  * frame's time zone and features and the seedable let prefix, then post-processed by the frame's CTE extraction and
  * nonExecutable pass. A statement that reads an {@code execute(...)}'s result splices its chain (the program's
  * {@link ProgramFrames}, M3f) and runs under that frame's table renames ({@link FramePlanner#renames}); a
@@ -70,9 +67,9 @@ public final class ProductStatements {
      *  first. */
     public static final Set<String> ADMITTED = Set.of("String", "Boolean");
 
-    /** A statement on the product's road, prepared: its kind ({@link Prepared}), and whether it reads a temporal
-     *  class (decided on the inlined body, before the resolver, as the product always has). */
-    public record Statement(Prepared prepared, boolean temporal, ProgramFrames.Reads reads, Set<String> stores) {
+    /** A statement on the product's road, prepared: its kind ({@link Prepared}). (Whether it read a temporal class, which
+     *  chose legend-engine's EXISTS shape: deleted 2026-12-02, the one-edition program's L2, census C12e.) */
+    public record Statement(Prepared prepared, ProgramFrames.Reads reads, Set<String> stores) {
         public Statement {
             stores = java.util.Collections.unmodifiableSet(new java.util.LinkedHashSet<>(stores));
         }
@@ -83,7 +80,7 @@ public final class ProductStatements {
     public static Statement prepare(TypedQuery query, List<TypedSpec> statements,
             @Nullable String runtime, @Nullable Integer mark,
             Set<Feature> features, com.legend.database.PlanStyle style) {
-        return prepare(query, statements, runtime, mark, features, new ProgramFrames(), style);
+        return prepare(query, statements, runtime, mark, features, new ProgramFrames(false), style);
     }
 
     /** {@link #prepare} for a statement of a program whose frames are {@code frames} (the test-is-the-product plan's
@@ -98,8 +95,8 @@ public final class ProductStatements {
 
     /** {@link #prepare} for a frame's own query, run under {@code runtimeRenames}: the table renames of the runtime
      *  the frame runs on (a frame let's eager run and its CTE, as the walk runs them in the frame's environment). The
-     *  statement is the query an {@code execute()} ran, never a test body's own code: a door that stamps its test
-     *  bodies stamps it as a query ({@code Edition.stampsTestBodies}). */
+     *  statement is the query an {@code execute()} ran, never a test body's own code (P10, 2026-12-02: where its code runs is
+     *  worked out from the program's shape, {@link Placement}). */
     public static Statement prepare(TypedQuery query, List<TypedSpec> statements,
             @Nullable String runtime, @Nullable Integer mark,
             Set<Feature> features, ProgramFrames frames, Map<String, String> runtimeRenames,
@@ -131,20 +128,21 @@ public final class ProductStatements {
         // runtime is decided after the resolver, as the product always decided it, and every refusal keeps its order
         ProgramFrames.StatementRows rows = frames.statementRows();
         // the query's own planning options (TypedQuery.withOptions), its lowering's
-        PlanEnv made = runtimeRenames.isEmpty() ? env(ctx, runtime, features, rows, style).withOptions(query.options())
-                : env(ctx, runtime, features, rows, style).withTableReplace(runtimeRenames).withOptions(query.options());
-        made.refuseAnothersSetting(specs);
-        // the door's edition (the edition program's step 2): what it stamps, and which of the flags the statements
-        // themselves carry it reads (withFeatureFlags, legend-engine's second carrier). legend-engine's door reads the
-        // one its table has a row for; lite's own never read any, and do not. Read here as written, because the
-        // resolver reads through the call and the lowering never sees it on the prepared body
-        Edition edition = made.edition();
-        PlanEnv env = edition.writtenFlagsRead().isEmpty() ? made
-                : made.withFeatures(withWrittenFlags(features, statements, edition.writtenFlagsRead()));
+        PlanEnv made = (runtimeRenames.isEmpty() ? env(ctx, runtime, features, rows, style)
+                : env(ctx, runtime, features, rows, style).withTableReplace(runtimeRenames))
+                .withOptions(query.options());
+        // the flags the statements themselves carry (withFeatureFlags, legend-engine's second carrier), read here as
+        // written, because the resolver reads through the call: the resolver settles them into the functions they
+        // make of legend-engine's calls (OfTheDatabase), and lite's and legend-pure's code holds none of those, so
+        // they are the identity there, as in Pure (L4 of the one-edition program, 2026-12-03: until then the door's
+        // edition named the flags it read, census C16c)
+        PlanEnv env = made.withFeatures(BodyPlanner.featuresOf(made, statements));
         List<TypedSpec> lets = statements.subList(0, statements.size() - 1);
-        // the stamp: asked for by a door whose table's two columns differ, never the product
+        // P10 (2026-12-02): where code runs, for every program (Placement); a test body's statement is its own code
+        // around its frames, a product program's and a query's are placed by the query rule (the program's kind,
+        // ProgramFrames.ofATestBody: the L3 audit's SF1, 2026-12-03 -- until then any statement with a mark)
         Inlined inlined = inline(specs, statements, mark, frames.recorder(lets, specs, env, rows), frameAnswered,
-                edition.stampsOutsideStore(), !frame && edition.stampsTestBodies());
+                true, !frame && frames.ofATestBody());
         // the consumed lets the body still READS free (a graph-tree qualifier's argument keeps its source spelling):
         // the resolver's bindings and the lowering's seeds. A let dissolved everywhere is neither -- bound in the
         // resolver it would rename a lambda parameter of its name, seeded it would spend alias numbers
@@ -165,12 +163,11 @@ public final class ProductStatements {
             }
         });
         List<TypedSpec> body = new ArrayList<>(inlined.body());
-        boolean temporal = Temporal.anyTemporalGetAll(body, ctx);
-        final List<TypedSpec> stageEnv = body;
-        body.replaceAll(b -> NativeDispatch.stage(b, stageEnv,
-                PlanTextRoutines.of(specs, env)));
-        // the stamp on the model's and the mappings' code: the door's edition says which its audience's own Java runs
-        com.legend.resolver.StampedCode outside = stampedCode(edition, body);
+        // a call of a function whose value the core does not compute refused by name, on every door (the step after
+        // inlining a program installed went with build 3 of the one-edition program's commit Z, 2026-12-04)
+        StepAfterInlining.checked(body);
+        // the stamp on the model's and the mappings' code its audience's own Java runs, read off the body's shape
+        com.legend.resolver.StampedCode outside = stampedCode(body);
         body = BodyPlanner.resolver(specs, env, outside).resolve(body, runtime);   // Phase H
         // the SQL is for this runtime's session: the runtime decided first (no runtime is refused there, by name),
         // then every store the statement touches must be bound to it (C3b)
@@ -184,30 +181,26 @@ public final class ProductStatements {
         Map<String, String> renames = FramePlanner.renames(statements.get(statements.size() - 1),
                 frames.renames(), env.tableReplace(), lets, specs);
         PlanEnv widened = renames == null ? env : env.withTableReplace(renames);
-        return new Statement(BodyPlanner.prepare(body, widened), temporal, inlined.reads(), stores);
+        return new Statement(BodyPlanner.prepare(body, widened), inlined.reads(), stores);
     }
 
-    /** The model's and the mappings' code that {@code edition}'s audience's own Java runs where {@code body} reaches
-     *  it, for the resolver to stamp as it brings it in ({@code resolver.StampedCode}; the edition program's step 2):
-     *  none where the edition stamps nothing. Read off the body: whether it fetches a graph, and whether it reads
-     *  through a chain of mappings. */
-    private static com.legend.resolver.StampedCode stampedCode(Edition edition, List<TypedSpec> body) {
-        if (!edition.stampsOutsideStore()) {
-            return com.legend.resolver.StampedCode.NONE;
-        }
-        return new com.legend.resolver.StampedCode(edition.constraintsOutsideStore(),
-                edition.transformsOutsideStore(
-                        reads(body, n -> n instanceof com.legend.compiler.spec.typed.TypedGraphFetch),
-                        reads(body, n -> n instanceof com.legend.compiler.spec.typed.TypedFrom f
-                                && !f.context().chainMappings().isEmpty())));
+    /** The model's and the mappings' code that a door's audience's own Java runs where {@code body} reaches it, for the
+     *  resolver to stamp as it brings it in ({@code resolver.StampedCode}; the edition program's step 2). Read off the
+     *  body: whether it fetches a graph, and whether it reads through a chain of mappings. The query's own filters on a
+     *  class a model-to-model mapping makes are its code, placed with the mapping's ({@link Placement}). */
+    private static com.legend.resolver.StampedCode stampedCode(List<TypedSpec> body) {
+        boolean fetchesAGraph = reads(body, n -> n instanceof com.legend.compiler.spec.typed.TypedGraphFetch);
+        boolean chained = reads(body, n -> n instanceof com.legend.compiler.spec.typed.TypedFrom f
+                && !f.context().chainMappings().isEmpty());
+        return new com.legend.resolver.StampedCode(true, Placement.transformsOutside(fetchesAGraph, chained),
+                Placement.filtersOutside(fetchesAGraph, chained));
     }
 
     /** {@link #stampedCode} for a JUDGED SIDE of a test body ({@code BodyPlanner.stagedSide}): a side is the test's
-     *  code around its frames, so its mapping code is stamped as a statement's is where the door's edition stamps
-     *  test bodies ({@code Edition.stampsTestBodies}), and not at all otherwise (as before the edition program's
-     *  step 3). */
-    static com.legend.resolver.StampedCode sideStamp(Edition edition, List<TypedSpec> body) {
-        return edition.stampsTestBodies() ? stampedCode(edition, body) : com.legend.resolver.StampedCode.NONE;
+     *  code around its frames, so its mapping code is placed as a statement's is ({@link Placement}, P10,
+     *  2026-12-02). */
+    static com.legend.resolver.StampedCode sideStamp(List<TypedSpec> body) {
+        return stampedCode(body);
     }
 
     /** Whether any node of {@code body} is one {@code what} names. */
@@ -220,25 +213,11 @@ public final class ProductStatements {
         return false;
     }
 
-    /** {@code features} with those of {@code read} that {@code statements} carry as written ({@code withFeatureFlags}
-     *  calls). */
-    private static Set<Feature> withWrittenFlags(Set<Feature> features, List<TypedSpec> statements, Set<Feature> read) {
-        Set<Feature> written = java.util.EnumSet.noneOf(Feature.class);
-        written.addAll(com.legend.compiler.spec.typed.ExecutionContext.treeFeatures(statements));
-        written.retainAll(read);
-        if (features.containsAll(written)) {
-            return features;
-        }
-        written.addAll(features);
-        return Collections.unmodifiableSet(written);
-    }
-
     /** The planning environment of a statement on this road over {@code planRows}: the model, the runtime, the
-     *  features, no dialect (its caller renders), the door's spelling (the engine-text natives' printers: phase D),
-     *  the product's generator refusal. */
+     *  features, no dialect (its caller renders) and the door's dialects. */
     public static PlanEnv env(ModelContext ctx, @Nullable String runtime, Set<Feature> features,
             Map<String, Map<String, List<List<String>>>> planRows, com.legend.database.PlanStyle style) {
-        return PlanEnv.of(ctx, runtime, null, style, features, ProductStatements::noGenerator).withPlanRows(planRows);
+        return PlanEnv.of(ctx, runtime, null, style, features).withPlanRows(planRows);
     }
 
     /** A statement inlined (Phase G½): its body, the lets the inliner consumed (in the order it met them), and what
@@ -288,17 +267,6 @@ public final class ProductStatements {
      *  the literal's, the test road's own rule, {@code LiteralFold}). */
     public static ExecutionPlan.@Nullable Constant constant(Statement s) {
         return switch (s.prepared()) {
-            case Prepared.DdlText d -> constant(d.type().typeName(), Collections.singletonList(d.text()), true);
-            case Prepared.DdlTexts d -> {
-                List<String> texts = new ArrayList<>(d.texts().size());
-                for (Object t : d.texts()) {
-                    if (!(t instanceof String text)) {
-                        throw new IllegalStateException("a DDL text collection holds a " + t.getClass().getSimpleName());
-                    }
-                    texts.add(text);
-                }
-                yield constant("String", texts, false);
-            }
             case Prepared.Planned p -> switch (p.root()) {
                 case TypedCString str ->
                         constant("String", Collections.singletonList(str.value()), true);
@@ -400,10 +368,6 @@ public final class ProductStatements {
                     + " in a query: effects run in a test's program, and the product's query door plans no effect");
             case Prepared.StoreWrite w -> throw new IllegalStateException("a store write planned as a query: a"
                     + " program that writes is planned as a sequence (PlanMaker.program)");
-            case Prepared.DdlText d -> throw new NotImplementedException("a DDL text has no"
-                    + " statement: the execution plan answers it as a constant; a query's SQL text has none to show");
-            case Prepared.DdlTexts d -> throw new NotImplementedException("DDL texts have no"
-                    + " statement: the execution plan answers them as a constant; a query's SQL text has none to show");
             case Prepared.Handle h -> throw new NotImplementedException("a " + h.type().typeName()
                     + " (an orchestration handle) answered by a query: it has no value a plan can answer");
         };
@@ -411,14 +375,14 @@ public final class ProductStatements {
 
     /** {@code p} lowered on the product's road: {@code streaming} the streaming graph root, {@code slots} the query's
      *  declared parameters, {@code sites} the program's object-id minter. */
-    static SqlQuery lower(TypedQuery query, Prepared.Planned p, boolean temporal,
+    static SqlQuery lower(TypedQuery query, Prepared.Planned p,
             boolean streaming, List<SqlExpr.PlanParam> slots, ObjectSites sites) {
         // a relation read more than once written once, but where the engine's cteExtractionPostProcessor names the
         // statement's subqueries itself (legend-engine's text: SharedRelations, 2026-11-04; the merge of main on
         // 2026-11-06 kept it on the test road alone, BodyPlanner.lowererFor -- the second review's finding 1)
         // (a statement whose answer is a comparison of two whole sides is the lowering's to ask for, where the
         // product's own rule lowers it: Lowerer.wholeAnswer, over the answers this class hands every lowerer below)
-        Lowerer lowerer = lowerer(query, p, temporal, streaming, slots, sites)
+        Lowerer lowerer = lowerer(query, p, streaming, slots, sites)
                 .sharingRelations(!p.env().postProcessors().extractCtes());
         SqlQuery plan = lowerer.lower(seeded(p.body(), p.env(), query.context()));
         return postProcessed(plan, p.env());
@@ -441,25 +405,25 @@ public final class ProductStatements {
 
     /** The Lowerer {@code p} lowers with on the product's road: the product's configuration, the frame's time zone,
      *  the features of the frame, the statement's tree and the caller. */
-    static Lowerer lowerer(TypedQuery query, Prepared.Planned p, boolean temporal,
+    static Lowerer lowerer(TypedQuery query, Prepared.Planned p,
             boolean streaming, List<SqlExpr.PlanParam> slots, ObjectSites sites) {
-        return lowerer(query, p.body(), p.env(), temporal, streaming, slots, sites);
+        return lowerer(query, p.body(), p.env(), streaming, slots, sites);
     }
 
     /** The Lowerer {@code body} (prepared on {@code env}) lowers with on the product's road. */
     static Lowerer lowerer(TypedQuery query, List<TypedSpec> body, PlanEnv env,
-            boolean temporal, boolean streaming, List<SqlExpr.PlanParam> slots,
+            boolean streaming, List<SqlExpr.PlanParam> slots,
             ObjectSites sites) {
         // the environment's time zone and relation-text facet (PlanEnv.configure, B17 2026-11-17)
-        Lowerer made = env.configure(configured(query, temporal, streaming, slots, BodyPlanner.featuresOf(env, body),
-                sites)).withOptions(env.options()).withFloatLiteralKind(env::floatLiteralKind);
+        Lowerer made = env.configure(configured(query, streaming, slots, sites)).withOptions(env.options())
+                .withFloatLiteralKind(env::floatLiteralKind);
         // a comparison of two whole sides is answered by the planner's statement for it, wherever it stands
         // (RootComparison.over): each side lowered as the statement it is, by a lowerer made as this one. Handed
         // with no condition: the lowering asks for it where the product's own rule lowers the comparison
         java.util.Set<String> parameters = new java.util.LinkedHashSet<>();
         slots.forEach(slot -> parameters.add(slot.name()));
         return made.withWholeComparisons(RootComparison.over(body, env.queryLets(), parameters,
-                side -> lowerer(query, side, env, temporal, false, slots, sites)
+                side -> lowerer(query, side, env, false, slots, sites)
                         .sharingRelations(!env.postProcessors().extractCtes())
                         .lower(seeded(side, env, query.context())),
                 query.context()));
@@ -469,27 +433,20 @@ public final class ProductStatements {
      * THE LOWERER'S CONFIGURATION, the planner's own (the user's ruling of 2026-11-13, option (b): until then
      * TypedQuery.lowerer, a public root door): the model's object layouts (every object its identity and its class,
      * docs/OBJECT_IDENTITY_2026_10_20.md §3.1; D91: equal() over keyed instances is the key relation on every lane, the
-     * plan's too), the engine's exists-join form unless a temporal class is read ({@code temporal}), the streaming graph
-     * root if asked, the query's feature flags, each slot a value the statement binds, its objects' sites named by
+     * plan's too), the streaming graph
+     * root if asked, each slot a value the statement binds, its objects' sites named by
      * {@code sites} (the program's one minter, shared by every statement of a program: the test-is-the-product plan's
      * B9, 2026-10-31). Package-private: built here and in PlanMaker alone, as it was built, in the same order.
      */
-    static Lowerer configured(TypedQuery query, boolean temporal, boolean streaming, List<SqlExpr.PlanParam> slots,
-            Set<Feature> features, ObjectSites sites) {
+    static Lowerer configured(TypedQuery query, boolean streaming, List<SqlExpr.PlanParam> slots,
+            ObjectSites sites) {
         ModelContext ctx = query.context();
         Lowerer planLw = new Lowerer(t -> com.legend.compiler.element.ClassLayouts.objectLayoutOf(ctx, t),
                 f -> ctx.findClass(f).isPresent(), ctx.implementations())
                 .withInstanceKeys(t -> com.legend.compiler.element.EqualityKeys.resolve(ctx, t))
                 .withObjectIdentity(sites::idOf);
-        if (!temporal) {
-            // the style's forms decide its shape (J19, S367): the product's keeps the EXISTS
-            planLw = planLw.withExistsJoinable();
-        }
         if (streaming) {
             planLw = planLw.withStreamingGraphRoot();
-        }
-        if (!features.isEmpty()) {
-            planLw = planLw.withFeatures(features);
         }
         for (SqlExpr.PlanParam slot : slots) {
             planLw.bindPlanParam(slot);
@@ -520,13 +477,13 @@ public final class ProductStatements {
         com.legend.compiler.spec.CrossTypeComparisons.refuse(query.body());
         Statement s = prepare(query, query.body(), runtime, null, Set.of(), style);
         Prepared.Planned p = planned(s);
-        return lower(query, p, s.temporal(), false, List.of(), new ObjectSites());
+        return lower(query, p, false, List.of(), new ObjectSites());
     }
 
     /** A store write prepared on the product's road, lowered: its statement, the seedable let prefix before it. A
      *  write under the frame's post-processors is refused by name, as the test road refuses it (the writes design's
      *  leg 2 writes the table it names). */
-    static SqlDml storeWrite(TypedQuery query, Prepared.StoreWrite w, boolean temporal,
+    static SqlDml storeWrite(TypedQuery query, Prepared.StoreWrite w,
             List<SqlExpr.PlanParam> slots, ObjectSites sites) {
         PlanEnv env = w.env();
         if (!env.tableReplace().isEmpty() || env.postProcessors().extractCtes()
@@ -537,7 +494,7 @@ public final class ProductStatements {
         }
         List<TypedSpec> statements = new ArrayList<>(w.body().subList(0, w.body().size() - 1));
         statements.add(w.write());
-        return lowerer(query, statements, env, temporal, false, slots, sites).lowerStoreWrite(
+        return lowerer(query, statements, env, false, slots, sites).lowerStoreWrite(
                 seeded(statements, env, query.context()));
     }
 
@@ -547,9 +504,7 @@ public final class ProductStatements {
                 env.postProcessors().extractCtes(), env.postProcessors().nonExecutable());
     }
 
-    /** The product plans no test-data generator: its plan text is a test's ({@code PlanEnv}'s generator hook). */
-    public static String noGenerator(TypedTestDataGen generator) {
-        throw new NotImplementedException("a test-data generator in a query: the generator runs in"
-                + " a test's program, and the product's query door plans none");
-    }
+    // (noGenerator, the product's refusal of a test-data generator's plan text, PlanEnv's generator hook: gone
+    // 2026-12-03 with the hook, census C07b -- a plan's text is a function whose value the core does not compute,
+    // refused by name, StepAfterInlining)
 }

@@ -16,17 +16,20 @@ import java.util.List;
  * @param predicate the boolean row/element predicate
  * @param info      the result type &mdash; the source's, from the signature's {@code Relation<T>}/{@code T[*]} return
  * @param stamp     the RESOLVER-GENERATED provenance of this filter &mdash;
- *                  drives the engine's WHERE conjunct order
- *                  ({@code [user][correlation][temporal]}: buildExistsPredicate
- *                  seeds the subselect with the user predicate, the join
- *                  correlation appends, applyMilestoningTypeFilters appends
- *                  LAST). {@link Stamp#NONE} for every user-written filter.
+ *                  {@link Stamp#CORRELATION} for an EXISTS's correlating
+ *                  equality, which the lowering writes verbatim (never
+ *                  null-safe); {@link Stamp#NONE} for every other filter, every
+ *                  user-written one included. (A third stamp, TEMPORAL, put a
+ *                  milestoning filter last in legend-engine's WHERE order for
+ *                  the edge's zone merge: deleted 2026-12-02 with that merge, the
+ *                  one-edition program's L2, census C12f -- every door appends
+ *                  conjuncts as written, so the stamp was read by nothing.)
  */
 public record TypedFilter(TypedSpec source, TypedLambda predicate, ExprType info,
         Stamp stamp) implements TypedRelationOp {
 
-    /** Resolver provenance classes, in engine WHERE order. */
-    public enum Stamp { NONE, CORRELATION, TEMPORAL }
+    /** Resolver provenance classes: a correlating equality, or none. */
+    public enum Stamp { NONE, CORRELATION }
 
     /** This filter over other children or another type, its stamp KEPT: a
      * rebuild never chooses provenance (rebuild W0.6 push 3: a rebuilt
@@ -45,7 +48,7 @@ public record TypedFilter(TypedSpec source, TypedLambda predicate, ExprType info
     public TypedSpec withChildren(java.util.List<TypedSpec> kids) {
         TypedSpec.expectChildren(kids, 2, "TypedFilter");
         // the stamp is NODE metadata, not a child — it must survive every
-        // walker rebuild or the ordering provenance silently erases
+        // walker rebuild or the correlation provenance silently erases
         return new TypedFilter(kids.get(0), (TypedLambda) kids.get(1), info,
                 stamp);
     }

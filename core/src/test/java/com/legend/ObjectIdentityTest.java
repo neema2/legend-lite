@@ -24,6 +24,7 @@ class ObjectIdentityTest {
 
     private static final String MODEL = """
             Class s::P { n: Integer[1]; }
+            Enum s::E { A, B }
             Class s::Side { <<equality.Key>> id: String[1]; n: Integer[1]; }
             function s::mk():s::P[1] { ^s::P(n=1) }
             function s::same(p: s::P[1]):s::P[1] { $p }
@@ -83,6 +84,14 @@ class ObjectIdentityTest {
         {"false", "|[^s::P(n=1)] == [^s::P(n=1)]"},
         {"true", "|[^s::Side(id='a', n=1), ^s::Side(id='b', n=1)] == [^s::Side(id='a', n=2), ^s::Side(id='b', n=3)]"},
         {"false", "|[^s::Side(id='a', n=1), ^s::Side(id='b', n=1)] == [^s::Side(id='b', n=2), ^s::Side(id='a', n=3)]"},
+        // is: an object by its identity, whatever its keys; an enumeration's value; a model element (the user's ruling
+        // of 2026-12-03, "Okay agree with all"; a primitive is refused where it is compiled, below)
+        {"true", "|let a = ^s::P(n=1); is($a, $a);"},
+        {"false", "|is(^s::P(n=1), ^s::P(n=1))"},
+        {"false", "|^s::Side(id='a', n=1)->is(^s::Side(id='a', n=1))"},
+        {"true", "|is(s::E.A, s::E.A)"},
+        {"false", "|is(s::E.A, s::E.B)"},
+        {"true", "|is(s::P, s::P)"},
     };
 
     @Test
@@ -138,6 +147,19 @@ class ObjectIdentityTest {
                 "|range(0, 3, 1)->fold({i, acc | [^s::P(n=$i)]->concatenate($acc)}, [^s::P(n=8), ^s::P(n=9)])"
                         + "->removeDuplicates()->size()").plan(com.legend.testbackend.StorelessRuntime.RUNTIME).sql();
         assertTrue(fold.contains("'__id': CAST(NULL AS VARCHAR)") && fold.contains("'__id': 'o1'"), fold);
+    }
+
+    /** {@code is} of a primitive is refused where it is compiled, naming the two comparisons that mean something for one
+     *  (the user's ruling of 2026-12-03): a primitive has no identity apart from its value. */
+    @Test
+    void isOfAPrimitiveIsRefusedWhereItIsCompiled() {
+        var ctx = Compiler.compileModel(MODEL);
+        for (String q : List.of("|is(1, 1)", "|'a'->is('a')", "|let p = ^s::P(n=1); is($p.n, 1);")) {
+            com.legend.error.TypeInferenceException e = org.junit.jupiter.api.Assertions.assertThrows(
+                    com.legend.error.TypeInferenceException.class, () -> Compiler.query(ctx, q).resultType(), q);
+            assertTrue(e.getMessage().contains("compare it by its value with == (the same value) or eq"),
+                    q + ": " + e.getMessage());
+        }
     }
 
     /** A map's result is the concatenation of its mapper's values: a mapper whose value is a list flattens. */

@@ -21,8 +21,9 @@ import java.util.List;
  * (AGENTS.md invariant 1: the frontend does all typing).
  *
  * <p>Until the edition program's step 2 (2026-11-25) this class also built the substitutes legend-engine's door put in
- * the typed query for {@code substring}, {@code substr}, {@code indexOf} and {@code toOne}; the lowering's edition table
- * ({@link EngineTable}) names those natives now, and nothing rewrites the query for them.
+ * the typed query for {@code substring}, {@code substr}, {@code indexOf} and {@code toOne}; the type-checker writes legend-engine's own
+ * functions for those natives now (L4 of the one-edition program, 2026-12-02; the lowering's edition table named them
+ * from step 2), and nothing rewrites the query for them.
  */
 final class EngineSubstitutes {
 

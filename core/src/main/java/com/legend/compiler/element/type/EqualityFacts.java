@@ -37,6 +37,15 @@ public final class EqualityFacts {
         return t == Type.Primitive.NUMBER || t == Type.Primitive.DATE || PlatformTypes.isAny(t);
     }
 
+    /** Whether values of {@code t} have an identity apart from their value, which {@code is} compares: an instance of a
+     *  class (two written apart are never the same), an enumeration's value and a model element. A primitive has none
+     *  (legend-pure's compiled {@code is} compares two boxed Java values, which for a number is unreliable), so
+     *  {@code is} of one is refused where it is compiled, naming {@code ==} and {@code eq} (the user's ruling of
+     *  2026-12-03, "Okay agree with all"). A type known only when the query runs ({@code Any}) passes. */
+    public static boolean hasIdentity(Type t) {
+        return !(t instanceof Type.Primitive) && !(t instanceof Type.PrecisionDecimal);
+    }
+
     /** Whether a cast from {@code from} to the abstract {@code to} can never fail: an upcast (any value to Any, a
      *  number to Number, a date to Date), or a source typed only when the query runs (Any), which lite's cast reads
      *  as it is. Only such a cast is read through to the value it was written over ({@code 1->cast(@Number)} is the

@@ -221,7 +221,7 @@ meta::pure::functions::math::tests::pow::testNumberPow	PASS
 meta::pure::functions::math::tests::pow::testSimplePow	PASS	
 meta::pure::functions::math::tests::rem::testRem	PASS	
 meta::pure::functions::math::tests::rem::testRemError	PASS	
-meta::pure::functions::math::tests::rem::testRemWithDecimals	PASS	
+meta::pure::functions::math::tests::rem::testRemWithDecimals	ERROR	DialectCapability: a Decimal's arithmetic (REM) reached SQLite, which holds no exact decimal (a decimal is a REAL there): refused, never approximated
 meta::pure::functions::math::tests::rem::testRemWithFloats	PASS	
 meta::pure::functions::math::tests::rem::testRemWithMixedIntegersAndFloats	PASS	
 meta::pure::functions::math::tests::rem::testRemWithNegativeFloats	PASS	

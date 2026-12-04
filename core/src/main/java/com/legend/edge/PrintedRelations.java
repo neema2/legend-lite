@@ -113,8 +113,8 @@ public final class PrintedRelations {
         }
     }
 
-    /** The printer's receiver, passed every call, noting what the run tells it of itself: the plan's answering statement
-     *  and the execution's id. It writes nothing. */
+    /** The printer's receiver, passed every call, noting what it is told of the answer: the execution's id and the
+     *  statement the plan states answers. It writes nothing. */
     private static final class Witnessed implements com.legend.result.ResultSink {
         private final com.legend.result.ResultSink printer;
         private @com.legend.base.Nullable String statement;
@@ -125,27 +125,12 @@ public final class PrintedRelations {
         }
 
         @Override
-        public void answers(com.legend.executionplan.ExecutionPlan.TdsResult.Shape shape) {
-            printer.answers(shape);
-        }
-
-        @Override
-        public void execution(java.util.UUID id) {
-            execution = id;
-            printer.execution(id);
-        }
-
-        @Override
-        public void planned(com.legend.executionplan.ExecutionPlan plan) {
-            if (plan.sendsTheAnswer()) {
-                statement = plan.answerSql().statement();
+        public void answers(com.legend.result.Answer answer) {
+            execution = answer.execution();
+            if (answer.stated() != null) {
+                statement = answer.stated().statement();
             }
-            printer.planned(plan);
-        }
-
-        @Override
-        public boolean needsAPlan() {
-            return printer.needsAPlan();
+            printer.answers(answer);
         }
 
         @Override
@@ -271,10 +256,12 @@ public final class PrintedRelations {
             return null;
         }
         if (side.answers().equals(PrintTail.STRINGS) || side.form() == PureRelationTextWriter.Form.ROW_TEXTS
-                || side.form() == PureRelationTextWriter.Form.ENGINE_RESULT) {
+                || side.form() == PureRelationTextWriter.Form.ENGINE_RESULT
+                || side.form() == PureRelationTextWriter.Form.ROUTED_QUERY) {
             // a tail that ends in split answers a list: a query's door answers one value from the text, and no
             // recorded query ends so; a test body's side is the place a list is judged (UpstreamPrints). And a row's
-            // text, and legend-engine's result JSON, are a test body's side's alone: no recorded query ends in one
+            // text, legend-engine's result JSON and a routed query's print are a test body's side's alone: no
+            // recorded query ends in one
             return null;
         }
         List<TypedSpec> lifted = new ArrayList<>(body.subList(0, body.size() - 1));
@@ -491,10 +478,13 @@ public final class PrintedRelations {
         }
         TypedSpec s = unwrapped(e);
         if (s instanceof TypedNativeCall c) {
-            String name = c.callee().qualifiedName();
-            if (name.equals(com.legend.builtin.Pure.Lite.CELL_TEXT) && c.args().size() == 1
-                    && c.args().get(0) instanceof TypedNativeCall text && text.args().size() == 1
-                    && text.callee().qualifiedName().equals(PlatformTypes.TO_STRING)
+            // an edition's call as its code wrote it (TypedNativeCall.writtenName: a cell's text and a join that write a
+            // word for an empty cell, L4 of the one-edition program, 2026-12-02)
+            String name = c.writtenName();
+            List<TypedSpec> own = c.writtenArgs();
+            if (name.equals(com.legend.builtin.Pure.Lite.CELL_TEXT) && own.size() == 1
+                    && own.get(0) instanceof TypedNativeCall text && text.args().size() == 1
+                    && writtenAs(text, com.legend.builtin.Pure.TO_STRING__ANY_1)
                     && cellOf(text.args().get(0), row, schema) instanceof String column) {
                 parts.add(new PureRelationText.RowPart.Cell(column, true));
                 return true;
@@ -513,13 +503,14 @@ public final class PrintedRelations {
                 }
                 return !run.elements().isEmpty();
             }
-            boolean makeString = com.legend.builtin.Pure.AT_STRING_MAKE_STRING.contains(c.callee().id());
-            boolean joinStrings = com.legend.builtin.Pure.AT_STRING_JOIN_STRINGS.contains(c.callee().id());
-            if ((makeString || joinStrings) && !c.args().isEmpty()
-                    && c.args().get(0) instanceof com.legend.compiler.spec.typed.TypedCollection cells
-                    && cells.rowCells() && c.args().subList(1, c.args().size()).stream()
+            com.legend.model.FunctionId written = c.writtenId();
+            boolean makeString = com.legend.builtin.Pure.AT_STRING_MAKE_STRING.contains(written);
+            boolean joinStrings = com.legend.builtin.Pure.AT_STRING_JOIN_STRINGS.contains(written);
+            if ((makeString || joinStrings) && !own.isEmpty()
+                    && own.get(0) instanceof com.legend.compiler.spec.typed.TypedCollection cells
+                    && cells.rowCells() && own.subList(1, own.size()).stream()
                             .allMatch(TypedCString.class::isInstance)) {
-                List<String> words = c.args().subList(1, c.args().size()).stream()
+                List<String> words = own.subList(1, own.size()).stream()
                         .map(a -> ((TypedCString) a).value()).toList();
                 // makeString(), (separator), (prefix, separator, suffix): legend-pure's three forms
                 if (words.size() == 2 || words.size() > 3 || (joinStrings && words.size() == 0)) {
@@ -607,13 +598,16 @@ public final class PrintedRelations {
             return rows;
         }
         if (unwrapped(e) instanceof TypedNativeCall j && !j.args().isEmpty()) {
-            boolean makeString = com.legend.builtin.Pure.AT_STRING_MAKE_STRING.contains(j.callee().id());
-            boolean joinStrings = com.legend.builtin.Pure.AT_STRING_JOIN_STRINGS.contains(j.callee().id());
-            if (makeString && j.args().size() == 1) {
-                return rowTexts(j.args().get(0), "");
+            // as its code wrote it (TypedNativeCall.writtenId)
+            com.legend.model.FunctionId written = j.writtenId();
+            List<TypedSpec> own = j.writtenArgs();
+            boolean makeString = com.legend.builtin.Pure.AT_STRING_MAKE_STRING.contains(written);
+            boolean joinStrings = com.legend.builtin.Pure.AT_STRING_JOIN_STRINGS.contains(written);
+            if (makeString && own.size() == 1) {
+                return rowTexts(own.get(0), "");
             }
-            if ((makeString || joinStrings) && j.args().size() == 2 && j.args().get(1) instanceof TypedCString sep) {
-                return rowTexts(j.args().get(0), sep.value());
+            if ((makeString || joinStrings) && own.size() == 2 && own.get(1) instanceof TypedCString sep) {
+                return rowTexts(own.get(0), sep.value());
             }
         }
         return null;
@@ -626,11 +620,23 @@ public final class PrintedRelations {
         if (values && rowTextsOrJoined(e) instanceof Printed rows) {
             return rows;
         }
+        if (values && AggAwareActivities.readsARoutedQuery(e)) {
+            // legend-engine's AggregationAwareActivity's rewrittenQuery, the routed query's print (census C15 of the
+            // one-edition program, 2026-12-03): the read planned as any side -- lite's activity answers the set the
+            // query was routed to -- and the edge writes legend-engine's text from it and the query
+            // (AggAwareActivities.routed, which the door asks with the model)
+            return new Printed(e, PureRelationTextWriter.Form.ROUTED_QUERY);
+        }
         if (values && engineResult(e, lets) instanceof Printed json) {
             return json;
         }
+        if (values && executedValues(e, lets) instanceof Printed executed) {
+            return executed;
+        }
         if (e instanceof TypedNativeCall c) {
-            String name = c.callee().qualifiedName();
+            // as its code wrote it (TypedNativeCall.writtenName: legend-engine's database text of a Float or a DateTime
+            // is the toString written; L4, 2026-12-02)
+            String name = c.writtenName();
             // a value's toString at legend-pure's doors (the edition program's step 8, 2026-11-26): a Float's, printed
             // by legend-pure's rule in Java from the double the database computed (PureValueText.value)
             // ...and a Float's toRepresentation, which legend-pure defines as its toString (toRepresentation.pure:
@@ -654,7 +660,8 @@ public final class PrintedRelations {
                 // a DateTime's too, from the instant the database computed -- where the lowering can never read the
                 // operand as a LITERAL. legend-pure prints a literal at its WRITTEN precision
                 // (%2014-01-01T00:00:00.00 prints '.00'), which no instant carries, so a literal's text stays the
-                // constant the lowering writes (edge.EdgeDateTimeTexts); and the lowering reads the operand after the
+                // constant the lowering writes (dateTimeTextAsPure, the function legend-pure's and legend-engine's editions write,
+                // census C11, 2026-12-03; edge.EdgeDateTimeTexts until then); and the lowering reads the operand after the
                 // planner has inlined it, where a variable, a user function's call, a derived or a mapped property
                 // may each have become a literal the door cannot see (the independent review of 2026-11-26). So only
                 // a computation whose root stays a computation is lifted: a native's call or a cast, where it stands
@@ -769,7 +776,8 @@ public final class PrintedRelations {
         }
         TypedNativeCall query;
         if (cur instanceof TypedNativeCall parse && parse.args().size() == 1
-                && com.legend.builtin.Pure.AT_JSON_PARSE_JSON.contains(parse.callee().id())) {
+                && writtenAs(parse,
+                        com.legend.builtin.Pure.PARSE_JSON__STRING_1)) {
             query = legendQuery(parse.args().get(0), scope, lets);
         } else if (backwards.isEmpty()) {
             // the whole text, with no walk: a serialized root's alone (a relation's carries legend-engine's SQL)
@@ -815,6 +823,68 @@ public final class PrintedRelations {
                 : null;
     }
 
+    // ---- AN EXECUTED SERIALIZE'S VALUES (census C12c, 2026-12-03). legend-engine's execute() writes a
+    // ---- serialize's values by its JsonBuilder's cardinality rule: exactly one object bare, zero or several the array.
+    // ---- That is a format, the door's to print (the print rule): the values read is planned as lite plans any (lite's
+    // ---- array), and the edge spells it legend-engine's way in Java (compat.PrintedSides.oneBare). Until then the
+    // ---- lowering wrote the fold in SQL on every edge style (LoweringForms#executeValues, deleted the same day).
+
+    /** {@code e} read as the values of an {@code execute(...)} whose query's last statement is a serialize (under its
+     *  {@code from()}s: {@link com.legend.compiler.spec.ExecuteChainAssembly#serializedRoot}), or null: a {@code .values}
+     *  read of the call where it stands (under {@code from()}s, as the result-envelope splice reads it) or of the let
+     *  that binds it, where the read stands or through the lets it is bound to; the query a lambda written in place or
+     *  bound by a let, as {@link #envelopeOf} reads one. The side's {@code relation} is the values read, and its print
+     *  the whole text, one String, never walked. The query is read as the program states it, through its structural
+     *  selections (census C06, 2026-12-03: a query compiled from its text, {@code compileLegendGrammar(...)->at(0)
+     *  ->cast(...)}, is in sight as a written lambda is; {@code ExecuteChainAssembly.selectedQuery}). A query that is no
+     *  lambda in sight (a function's call, a parameter) is not read: its values stay lite's own text, as one read in the
+     *  middle of a computation does (the print rule's item 5). */
+    private static @com.legend.base.Nullable Printed executedValues(TypedSpec e, List<TypedSpec> lets) {
+        TypedSpec cur = e;
+        List<TypedSpec> scope = lets;
+        while (cur instanceof com.legend.compiler.spec.typed.TypedVariable v) {
+            int at = bindingOf(v.name(), scope);
+            if (at < 0) {
+                return null;
+            }
+            cur = ((com.legend.compiler.spec.typed.TypedLet) scope.get(at)).value();
+            scope = scope.subList(0, at);
+        }
+        if (!(cur instanceof TypedPropertyAccess read) || !read.property().equals("values")
+                || e.info().type() != com.legend.compiler.element.type.Type.Primitive.STRING
+                || e.info().multiplicity().isMany()) {
+            return null;
+        }
+        // the call: where the read stands, under the from()s the splice looks through, or the let a frame is bound to
+        TypedSpec frame = read.source();
+        List<TypedSpec> frameScope = scope;
+        while (true) {
+            if (frame instanceof com.legend.compiler.spec.typed.TypedFrom f) {
+                frame = f.source();
+                continue;
+            }
+            int at = frame instanceof com.legend.compiler.spec.typed.TypedVariable v ? bindingOf(v.name(), frameScope)
+                    : -1;
+            if (at < 0) {
+                break;
+            }
+            frame = ((com.legend.compiler.spec.typed.TypedLet) frameScope.get(at)).value();
+            frameScope = frameScope.subList(0, at);
+        }
+        if (!(frame instanceof TypedNativeCall call) || call.args().isEmpty()
+                || com.legend.builtin.NativeFn.Handle.of(call.callee().id()).orElse(null)
+                        != com.legend.builtin.NativeFn.Handle.EXECUTE
+                || !(com.legend.compiler.spec.ExecuteChainAssembly.selectedQuery(call.args().get(0), frameScope)
+                        instanceof com.legend.compiler.spec.typed.TypedLambda lambda)
+                || lambda.body().isEmpty()
+                || !com.legend.compiler.spec.ExecuteChainAssembly.serializedRoot(
+                        com.legend.compiler.spec.typed.Lets.bare(lambda.body().get(lambda.body().size() - 1)))) {
+            return null;
+        }
+        return new Printed(read, PureRelationTextWriter.Form.ENGINE_RESULT, null, List.of(), null, false, List.of(),
+                JsonWalk.Envelope.VALUES);
+    }
+
     /** The lets a side read as a walk over legend-engine's result JSON passes through, from {@code e} to its
      *  {@code executeLegendQuery} call, each read with the lets before it, as {@link #engineResult} reads them: the
      *  statements whose value is the result text or a step of the walk over it, which nothing reads once the door has
@@ -839,7 +909,8 @@ public final class PrintedRelations {
             } else if (cur instanceof com.legend.compiler.spec.typed.TypedMap map) {
                 cur = map.source();
             } else if (cur instanceof TypedNativeCall parse && parse.args().size() == 1
-                    && com.legend.builtin.Pure.AT_JSON_PARSE_JSON.contains(parse.callee().id())) {
+                    && writtenAs(parse,
+                            com.legend.builtin.Pure.PARSE_JSON__STRING_1)) {
                 cur = parse.args().get(0);
             } else {
                 return out;
@@ -859,7 +930,7 @@ public final class PrintedRelations {
             if (com.legend.builtin.Pure.AT_JSON_TO_COMPACT_JSONSTRING.contains(c.callee().id())) {
                 return new Stepped(c.args().get(0), new JsonWalk.Compact());
             }
-            if (c.callee().id().equals(com.legend.model.FunctionId.of(com.legend.builtin.Pure.TO_ONE__T_MANY))) {
+            if (writtenAs(c, com.legend.builtin.Pure.TO_ONE__T_MANY)) {
                 return new Stepped(c.args().get(0), new JsonWalk.ToOne());
             }
             if (c.callee().id().equals(com.legend.model.FunctionId.of(com.legend.builtin.Pure.SIZE__ANY_MANY))) {
@@ -970,5 +1041,11 @@ public final class PrintedRelations {
         return com.legend.compiler.element.type.Type.relationSchema(relation.info().type())
                 instanceof com.legend.compiler.element.type.Type.RelationType schema
                 && !schema.columns().isEmpty() && schema.dynamicColumns().isEmpty();
+    }
+
+    /** Whether {@code call}'s code wrote {@code platform} ({@link TypedNativeCall#writtenId}: an edition's function
+     *  written in place of it, or {@code platform} itself). */
+    private static boolean writtenAs(TypedNativeCall call, com.legend.model.NativeFunctionDefinition platform) {
+        return call.writtenId().equals(com.legend.model.FunctionId.of(platform));
     }
 }

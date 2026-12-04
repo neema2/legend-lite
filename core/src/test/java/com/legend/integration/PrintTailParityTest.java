@@ -72,8 +72,7 @@ class PrintTailParityTest {
                     // and the edge's own plan of the same call over the same text (the independent audit of slice 2,
                     // 2026-11-26): legend-pure's door ran the call in the edge's SQL before the tail was lifted --
                     // over lite's text of the relation there, over this literal here
-                    Object edges = Lean.runInStyle(model, query, StorelessRuntime.RUNTIME, backend,
-                            com.legend.edge.PureText.UPSTREAM).rows().get(0).get(0);
+                    Object edges = Lean.runAt(model, query, StorelessRuntime.RUNTIME, backend,com.legend.testing.EdgeDoors.PURE).rows().get(0).get(0);
                     assertEquals(String.valueOf(e.getValue().applied(text)), String.valueOf(edges),
                             backend.name() + " at legend-pure's door: " + query);
                 }

@@ -62,8 +62,14 @@ class LeanSqlCorpusTest {
                 // (step 8's G11, part B's B8, 2026-11-30: until then the measure planned the bodies without the print
                 // door, so it measured lite's own SQL for a print CI's run never sends, and counted a string entry the
                 // door rewrites as refused)
-                TestPlan plan = com.legend.testdoor.TestExecution.planBody(com.legend.compat.UpstreamPrints.marked(
-                        com.legend.compat.UpstreamTestBodies.admitted(Compiler.queryResolved(corpus.context(), resolved))),
+                // ADMITTED BY THE CORPUS'S DOOR ITSELF, its one entry (2026-12-04, the one-edition program's full run:
+                // this measure kept a copy of the door's admission, which missed the door reading a body in
+                // legend-engine's edition, L8, and its SQL-text asserts recognised at the door, build 1; it then
+                // planned those asserts as plain product statements and counted 1,029 bodies refused on DuckDB where
+                // the corpus's own run refuses 170). A copy drifts; the door's entry cannot.
+                TestPlan plan = com.legend.testdoor.TestExecution.planBody(
+                        com.legend.compat.Harness.CORPUS.byDefault().admittedBody(
+                                Compiler.queryResolved(corpus.context(), resolved), com.legend.compat.Harness.CORPUS),
                         MinimalCorpus.RUNTIME, options);
                 steps(plan.steps(), productSql, productNodes);
             } catch (RuntimeException e) {
@@ -132,9 +138,13 @@ class LeanSqlCorpusTest {
         // the edge's style, as the corpus lanes plan it (the orchestrator's (A), 2026-11-16): the corpus is upstream's
         // suite and CI runs it through the edge; on the product's ~300 bodies were refused by name and left the metric.
         // The product's own leanness is core's baseline (LeanSqlBaseline, the product's style)
-        return new com.legend.testdoor.ExecuteOptions(com.legend.testexecutionplan.NoEdge.NONE,
+        // the door's planning parts for the corpus (L8, 2026-12-02: its style and its SQL-text arm, from the one
+        // definition of the doors), at the corpus's default door always: its pins are that door's (the independent
+        // audit of L8, finding 5: whatever door a lane names)
+        return com.legend.compat.Harness.CORPUS.byDefault().dressed(
+                new com.legend.testdoor.ExecuteOptions(com.legend.testexecutionplan.NoEdge.NONE,
                 com.legend.executionplan.DataStores.resources(Corpus.RELATIONAL.getParent().getParent()),
-                java.util.Set.of()).withJudgeMode(mode).withStyle(com.legend.compat.HarnessText.ENGINE_TESTS);
+                java.util.Set.of()).withJudgeMode(mode), com.legend.compat.Harness.CORPUS);
     }
 
     @Test

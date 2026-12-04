@@ -96,8 +96,10 @@ final class AsorReaders {
         SqlExpr decoded = SqlExpr.Call.of(SqlFn.DECODE_BASE64,
                 SqlExpr.Call.of(SqlFn.CONCAT, b64,
                         SqlExpr.Call.of(SqlFn.REPEAT_STR, new SqlExpr.StringLit("="), pad)));
+        // the connection segment a JSON object or empty: the product's reference names none (register S362; until
+        // 2026-12-03, census C12d, an empty one did not frame, so the product's own references did not decode in SQL)
         String framing = "^001:010:\\d{10}:([^:]*):\\d{10}:(.*?):\\d{10}:([^:]*):\\d{10}:([^:]*)"
-                + ":\\d{10}:(\\{.*\\}):\\d{10}:(\\{[^{}]*\\})$";
+                + ":\\d{10}:(\\{.*\\}|):\\d{10}:(\\{[^{}]*\\})$";
         return SqlExpr.Call.of(SqlFn.REGEXP_EXTRACT, decoded,
                 new SqlExpr.StringLit(framing), new SqlExpr.IntLit(k));
     }

@@ -35,6 +35,8 @@ public enum OrderView {
 
     public static final java.util.Set<String> SORT_FQNS = java.util.Set.of(
             "meta::pure::functions::collection::sort",
+            // P5 (2026-12-02): legend-pure's and legend-engine's plain sort of a list that can hold a tie of value
+            com.legend.builtin.Pure.Lite.SORT_KEEPING_TIES,
             "meta::pure::functions::collection::sortBy",
             "meta::pure::functions::collection::sortByReversed",
             "meta::pure::functions::relation::sort",
@@ -84,6 +86,16 @@ public enum OrderView {
             com.legend.builtin.Pure.TO_ONE__T_MANY.qualifiedName(),
             com.legend.builtin.Pure.AT__T_MANY__INTEGER_1.qualifiedName(),
             com.legend.builtin.Pure.MAKE_STRING__ANY_MANY.qualifiedName(),
+            // an edition's functions keep the order of the call they stand for (L4 of the one-edition program,
+            // 2026-12-02): a join that writes a word for an empty cell, a Float's and a DateTime's text as the
+            // database's, a toOne of an operand always empty or with no check
+            com.legend.builtin.Pure.MAKE_STRING_WRITING_EMPTY__ANY_MANY__STRING_1.qualifiedName(),
+            com.legend.builtin.Pure.FLOAT_TEXT_AS_THE_DATABASE__FLOAT_1.qualifiedName(),
+            com.legend.builtin.Pure.DATE_TIME_TEXT_AS_THE_DATABASE__DATE_TIME_1.qualifiedName(),
+            // a DateTime's text as legend-pure prints it (census C11, 2026-12-03)
+            com.legend.builtin.Pure.DATE_TIME_TEXT_AS_PURE__DATE_TIME_1.qualifiedName(),
+            com.legend.builtin.Pure.TO_ONE_OF_EMPTY_AS_THE_DATABASE__T_MANY.qualifiedName(),
+            com.legend.builtin.Pure.TO_ONE_AS_THE_DATABASE__T_MANY.qualifiedName(),
             com.legend.builtin.Pure.TO_CSV__TDS.qualifiedName(),
             com.legend.builtin.Pure.TO_STRING__RELATION.qualifiedName(),
             com.legend.builtin.Pure.TO_STRING__ANY_1.qualifiedName(),

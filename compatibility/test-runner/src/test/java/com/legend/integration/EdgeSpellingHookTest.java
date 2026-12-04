@@ -62,48 +62,11 @@ class EdgeSpellingHookTest {
         }
     }
 
-    private static final PlanStyle LOWER = new PlanStyle() {
-        @Override
-        public com.legend.sql.dialect.SqlDialect dialect(DatabaseType type) {
-            return type == DatabaseType.DuckDB ? new Lower() : Databases.dialect(type);
-        }
-
-        @Override
-        public @com.legend.base.Nullable TraceCell traceCell() {
-            return PlanStyle.PRODUCT.traceCell();
-        }
-
-        @Override
-        public <F> F twoForm(Class<F> kind, F productForm) {
-            return PlanStyle.PRODUCT.twoForm(kind, productForm);
-        }
-
-
-        @Override
-        public String graphKeyDate(String written) {
-            return PlanStyle.PRODUCT.graphKeyDate(written);
-        }
-
-        @Override
-        public String graphKeyString(String value) {
-            return PlanStyle.PRODUCT.graphKeyString(value);
-        }
-
-        @Override
-        public boolean answers(Class<?> kind) {
-            return PlanStyle.PRODUCT.answers(kind);
-        }
-
-        @Override
-        public <F> F facet(Class<F> kind) {
-            return PlanStyle.PRODUCT.facet(kind);
-        }
-
-        @Override
-        public <F> F facet(Class<F> kind, java.util.function.Supplier<? extends RuntimeException> refusal) {
-            return PlanStyle.PRODUCT.facet(kind, refusal);
-        }
-    };
+    /** The product's connection data with a writer of DuckDB's that spells differently, standing for a door's own
+     *  (build 4 of the one-edition program, 2026-12-04: until then a style of the test's own; the style's one hook, its
+     *  writers, is where a door's dialect comes in now). */
+    private static final PlanStyle LOWER = PlanStyle.PRODUCT.withWriters(
+            (type, settings) -> type == DatabaseType.DuckDB ? new Lower() : Databases.dialect(type, settings));
 
     private static String sql(ExecutionPlan plan) {
         return ((ExecutionPlan.TdsResult) plan.root()).sql().statement();
@@ -127,28 +90,30 @@ class EdgeSpellingHookTest {
         assertEquals(project, PlanJson.write(typed.projectPlan("s::RT")));
     }
 
-    /** S309 (RULED by the user 2026-11-14, DE1 (a)): the product's style writes none of legend-engine's text -- its
-     *  upstream plan facet refused by name; the edge's answers it (O3). Since Phase 6's A (2026-11-17) the style names
-     *  no engine-text dialect at all: the printers were the edge's ({@code PureText}), reached through the facet, until
-     *  A2 (2026-11-19) deleted them. */
+    /** S309 (RULED by the user 2026-11-14, DE1 (a)): the product writes none of legend-engine's plan text -- a call of
+     *  one of its plan-text functions is refused by name where no step after inlining is installed; the tests' harness
+     *  answers it (O3). Since Phase 6's A (2026-11-17) the style names no engine-text dialect at all: the printers were
+     *  the edge's ({@code PureText}), reached through the facet, until A2 (2026-11-19) deleted them; and since
+     *  2026-12-03 (census C07a and C07b of the one-edition program, the user's "Yes to the first two") no style answers
+     *  the plan texts: the edge's step after inlining does, which the harness's door alone installs
+     *  ({@code compat.EnginePlanTexts}; {@code HookRulingTest.onlyTheHarnessesDoorInstallsThePlanTexts}). */
     @Test
     void theProductRefusesEngineTextByNameAndTheEdgeAnswersIt() {
-        var refused = org.junit.jupiter.api.Assertions.assertThrows(com.legend.error.NotImplementedException.class,
-                () -> PlanStyle.PRODUCT.facet(com.legend.planner.UpstreamPlans.class));
-        assertTrue(refused.getMessage().contains("UpstreamPlans") && refused.getMessage().contains("compatibility edge's"),
-                refused.getMessage());
-        org.junit.jupiter.api.Assertions.assertNotNull(PureText.UPSTREAM.facet(com.legend.planner.UpstreamPlans.class));
+        String refused = com.legend.planner.StepAfterInlining.refusal().getMessage();
+        assertTrue(refused.contains("legend-engine's plan-text functions") && refused.contains("are not a user's to call"),
+                refused);
+        // (the edge's step after inlining, EnginePlans.AFTER_INLINING, installed by EnginePlanTexts: deleted with the step,
+        // build 3 of the one-edition program's commit Z, 2026-12-04 -- a compatibility door writes legend-engine's deprecated toDDL texts at its input)
         // (the edge's printers of legend-engine's text, PureText.engineText and enginePlanText, went 2026-11-19 with
-        // that text: A2 of the compatibility program, CP-4; the facet answers lite's own SQL text since)
+        // that text: A2 of the compatibility program, CP-4; the step answers lite's own SQL text since)
     }
 
+    /** A door's dialect of each database is the product's (the one-edition program's L2, 2026-12-02: until then every
+     *  database's was an edge subclass; H2's last, until L3's P8, and SQLite's, until L4's C02). */
     @Test
-    void theEdgesDialectsAreTheProductsSubclassed() {
+    void theDoorsDialectsAreTheProducts() {
         for (DatabaseType type : Databases.implemented()) {
-            var product = Databases.dialect(type);
-            var edge = PureText.dialect(type);
-            assertEquals(product.getClass(), edge.getClass().getSuperclass(), type.name());
-            assertEquals(product.getClass().getSimpleName(), edge.getClass().getSimpleName(), type.name());
+            assertEquals(Databases.dialect(type).getClass(), PureText.dialect(type).getClass(), type.name());
         }
     }
 
@@ -167,11 +132,8 @@ class EdgeSpellingHookTest {
     // edge.EmptyCellTexts); the pass, edge.PurePrintForms, and the hook it hung on are deleted)
     private static final Set<String> D1_2 = Set.of();
 
-    /** D1.2's arms on MongoDB. (Its {@code dateTimeFormat}, legend-pure's {@code +0000} text of a date-time in its
-     *  {@code $dateToString}s where the product writes ISO with {@code Z}, 2026-11-15: gone 2026-11-26, the edition
-     *  program's step 8 -- a date-time's text used further is lite's own on every database, the user's ruling of that
-     *  day, "go with lite in the middle"; a shrink.) */
-    private static final Set<String> D1_2_MONGO = Set.of();
+    // (D1_2_MONGO, D1.2's arms on MongoDB: empty since 2026-11-26, deleted with the edge's MongoDB dialect, 2026-12-02,
+    // the one-edition program's L2)
 
     // (D1_2_SCAN_ORDER, D1.2's arms and DuckDB's scanOrderPasses, W6 of docs/records/d-plan-2026-11-16.md, 2026-11-16:
     // the arm is the tests' harness's DuckDB's since 2026-11-26, pinned in HARNESS_OVERRIDES below)
@@ -186,25 +148,22 @@ class EdgeSpellingHookTest {
     // literal, a double; an edge dialect that overrides floatLiteralKind again fails
     // theEdgesDialectsOverrideSpellingOnly, since the row is no longer allowed. A shrink of this allowlist.)
 
-    /** Row 22 (the orchestrator's ruling (c) of 2026-11-17, under the user's 5b approval and the standing
-     *  no-silent-approximation rule): SQLite's Decimal arithmetic -- the product refuses it, holding no exact decimal;
-     *  the edge writes it as REAL arithmetic, as legend-engine would there. */
-    static final Set<String> ROW_22 = Set.of("refusesDecimalArithmetic");
-
-    private static Set<String> withRow22(Set<String> arms) {
-        Set<String> out = new TreeSet<>(arms);
-        out.addAll(ROW_22);
-        return out;
-    }
+    // (Row 22, SQLite's Decimal arithmetic written as REAL arithmetic at the doors, "as legend-engine would there": the
+    // orchestrator's ruling (c) of 2026-11-17, DELETED 2026-12-02 with the one-edition program's L4, census C02, defect
+    // F05 -- legend-engine has no SQLite, and the user's ruling of that day makes SQLite exact or refused by name at
+    // every door. A shrink of this allowlist.)
 
     // (D1_2_SCAN_ORDER_RAW and D1_2_RAW, DuckDB's and Postgres's raw arm of Phase 6's B4 (ii), 2026-11-17, with DuckDB's
     // scanOrderPasses: the three arms left the edge's dialects for the tests' harness's, 2026-11-26, the edition
     // program's step 9, slice 2; they are pinned in HARNESS_OVERRIDES, so the pinned arms are as many as before)
-    private static final Map<String, Set<String>> OVERRIDES = new TreeMap<>(Map.ofEntries(
-            Map.entry("BigQuery", D1_2), Map.entry("ClickHouse", D1_2), Map.entry("Databricks", D1_2),
-            Map.entry("DuckDb", D1_2), Map.entry("H2", D1_2), Map.entry("MariaDb", D1_2),
-            Map.entry("MongoDb", D1_2_MONGO), Map.entry("MySql", D1_2), Map.entry("Postgres", D1_2),
-            Map.entry("SQLite", withRow22(D1_2)), Map.entry("Snowflake", D1_2), Map.entry("Trino", D1_2)));
+    // (BigQuery, ClickHouse, Databricks, DuckDb, MariaDb, MongoDb, MySql, Postgres, Snowflake and Trino: the edge's
+    // dialects of these, each overriding nothing (D1_2, D1_2_MONGO: empty since A2), deleted 2026-12-02 with the
+    // one-edition program's L2 -- the door plans those databases in the product's dialects; a shrink)
+    // (H2: the edge's subclass, which read legend-engine's session settings from the style, deleted with P8, ported in
+    // the one-edition program's L3, 2026-12-02 -- the door's H2 is the product's H2 dialect given legend-engine's
+    // settings as its connection's data; a shrink)
+    // (SQLite: the edge's last subclass, row 22's, deleted 2026-12-02 with the one-edition program's L4; a shrink)
+    private static final Map<String, Set<String>> OVERRIDES = new TreeMap<>();
 
     /** The arms the tests' harness's dialects override over the product's ({@code compat.HarnessText}, in its own
      *  package since step 9's S11, 2026-11-30; 2026-11-26, the edition program's step 9, slice 2: moved from
@@ -247,9 +206,7 @@ class EdgeSpellingHookTest {
     void theEdgesDialectsOverrideSpellingOnly() {
         List<String> decisions = new java.util.ArrayList<>();
         for (Class<?> c : dialectsOf(PureText.class)) {
-            // a listed in-query variant (row 22) is the edge's by ruling, not a mode
-            decisionsOverridden(c).stream().filter(d -> !ROW_22.contains(d.substring(d.indexOf('.') + 1)))
-                    .forEach(decisions::add);
+            decisions.addAll(decisionsOverridden(c));
         }
         assertEquals(List.of(), decisions, "an edge dialect overriding a decision: planning would be a mode");
     }
@@ -278,24 +235,19 @@ class EdgeSpellingHookTest {
                 "PureText's member types that are no dialect: a new one is listed here with its reason");
     }
 
-    /** The harness's dialect of each database IS the edge's dialect of it, or the edge's sibling (2026-11-26, the
-     *  outside audit's nit 8): the pins below read the harness's classes by name, and this reads what its registry
-     *  hands out, so a slip such as DuckDB answered with the harness's Postgres fails. A sibling since step 9's S11
-     *  (2026-11-30; the user: "Can we put the dialect extensions in the test side instead and not make them public?"):
-     *  the harness subclasses the product's dialect of the database, which the edge's subclasses and adds no arm to,
-     *  so the core opens nothing for the harness (the edge's subclass until then, which sharing the edge's package
-     *  allowed). */
+    /** The harness's dialect of each database IS the door's dialect of it, or a subclass of that (2026-11-26, the outside
+     *  audit's nit 8): the pins below read the harness's classes by name, and this reads what its registry hands out, so
+     *  a slip such as DuckDB answered with the harness's Postgres fails. The harness subclasses the product's dialect of
+     *  the database (step 9's S11, 2026-11-30: the core opens nothing for it), which is the door's own since the
+     *  one-edition program's L2 (2026-12-02: until then an empty edge subclass of the product's, the harness's sibling). */
     @Test
-    void theHarnessesDialectOfEachDatabaseIsTheEdgesOrItsSibling() {
+    void theHarnessesDialectOfEachDatabaseIsTheDoorsOrItsSubclass() {
         Set<String> own = new TreeSet<>();
         for (com.legend.model.ConnectionDefinition.DatabaseType type : com.legend.database.Databases.implemented()) {
-            Class<?> edges = PureText.dialect(type).getClass();
-            Class<?> harnesss = com.legend.compat.HarnessText.dialect(type).getClass();
-            if (harnesss != edges) {
-                assertEquals(edges.getSuperclass(), harnesss.getSuperclass(), "the harness's dialect of " + type);
-                assertEquals(List.of(), Arrays.stream(edges.getDeclaredMethods()).filter(m -> !m.isSynthetic())
-                        .map(java.lang.reflect.Method::getName).toList(),
-                        "the edge's dialect of " + type + " adds no arm, so the harness's sibling loses none");
+            Class<?> doors = PureText.dialect(type).getClass();
+            Class<?> harnesss = com.legend.compat.HarnessText.HARNESS_CONNECTION.dialect(type).getClass();
+            if (harnesss != doors) {
+                assertEquals(doors, harnesss.getSuperclass(), "the harness's dialect of " + type);
                 assertEquals(com.legend.compat.HarnessText.class, harnesss.getEnclosingClass(), "its home, " + type);
                 own.add(type.name());
             }
@@ -305,15 +257,15 @@ class EdgeSpellingHookTest {
 
     /** The tests' harness's dialects, checked as the edge's are (2026-11-26, the edition program's step 9, slice 2;
      *  step 9's S11, 2026-11-30: subclasses of the product's dialects, in the harness's own package): the arms each
-     *  overrides are the pinned ones, each a spelling arm, and none holds state. Its one other member type is its
-     *  style ({@code Style}, a wrapper of the edge's). */
+     *  overrides are the pinned ones, each a spelling arm, and none holds state. It has no other member type (build 4 of
+     *  the one-edition program, 2026-12-04: its style, {@code Style}, a wrapper of the edge's, deleted -- the harness
+     *  hands the edge's connection data its writers). */
     @Test
     void theHarnessesDialectsOverrideOnlyThePinnedArms() {
         Class<?> harness = com.legend.compat.HarnessText.class;
         assertEquals(HARNESS_OVERRIDES, armsOf(harness),
                 "the harness's overridden arms (HarnessText): the corpus's two hooks and no other");
-        assertEquals(Set.of("Style"), otherMembersOf(harness),
-                "HarnessText's member types are its two dialects and its style");
+        assertEquals(Set.of(), otherMembersOf(harness), "HarnessText's member types are its two dialects");
         List<String> decisions = new java.util.ArrayList<>();
         for (Class<?> c : dialectsOf(harness)) {
             decisions.addAll(decisionsOverridden(c));

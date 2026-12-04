@@ -34,11 +34,12 @@ public final class HostSides {
      * Q-S7a/Q-S7b of 2026-11-22: Java never computes a value the program compares). {@link #NONE}: nothing, the side is
      * planned. {@link #TOKENS}: the program's constant tokens verbatim ({@code Literals.tokens}); a join of them is the
      * database's to compute. {@link #MESSAGE}: a caller's failure message, a final print, its literals joined
-     * ({@code Literals.joined}, a ruled carve-out). {@link #EDGE_TEXT}: the compatibility edge's SQL-text and plan-text
-     * verdicts' texts, their literals joined -- a TEMPORARY carve-out (Q-S7a), deleted by B3.
+     * ({@code Literals.joined}, a ruled carve-out). (EDGE_TEXT, the compatibility edge's SQL-text and plan-text verdicts'
+     * texts, their literals joined -- the TEMPORARY carve-out Q-S7a: deleted with the old arm, the one-seam program's
+     * build 1, 2026-12-04; the door's node carries no text of ours.)
      */
     public enum Fold {
-        NONE, TOKENS, MESSAGE, EDGE_TEXT;
+        NONE, TOKENS, MESSAGE;
 
         /** Whether a constant is answered at all. */
         public boolean any() {
@@ -47,13 +48,27 @@ public final class HostSides {
 
         /** Whether the answer may be the compiler's join of the program's literals. */
         public boolean joins() {
-            return this == MESSAGE || this == EDGE_TEXT;
+            return this == MESSAGE;
         }
     }
 
-    /** One side an arm asks for: the argument and the flags {@link JudgePlans#evalSide} took for it. */
+    /** One side an arm asks for: the argument and the flags {@link JudgePlans#evalSide} took for it; {@code lets}, lets
+     *  of its own it is planned after, after the step's; {@code planned}, the side as the arm already planned it from
+     *  these same inputs, or none (an edge-judged assert's carried side, planned once where the arm read whether its
+     *  planning failed: the one-seam program's build 1 and its audit, 2026-12-04). */
     public record Ask(TypedSpec arg, boolean identity, Fold fold,
-            AssertVerdicts.@com.legend.base.Nullable SpliceHook hook, BodyDriver.@com.legend.base.Nullable ExecEnv at) {
+            AssertVerdicts.@com.legend.base.Nullable SpliceHook hook, BodyDriver.@com.legend.base.Nullable ExecEnv at,
+            List<TypedSpec> lets, JudgePlans.@com.legend.base.Nullable PlannedSide planned) {
+        public Ask {
+            lets = List.copyOf(lets);
+        }
+
+        /** An ask planned under {@code at}, after the step's lets alone. */
+        Ask(TypedSpec arg, boolean identity, Fold fold, AssertVerdicts.@com.legend.base.Nullable SpliceHook hook,
+                BodyDriver.@com.legend.base.Nullable ExecEnv at) {
+            this(arg, identity, fold, hook, at, List.of(), null);
+        }
+
         /** An ask planned under the step's environment. */
         Ask(TypedSpec arg, boolean identity, Fold fold, AssertVerdicts.@com.legend.base.Nullable SpliceHook hook) {
             this(arg, identity, fold, hook, null);
@@ -152,8 +167,15 @@ public final class HostSides {
         for (Ask a : asks) {
             // an ask the arm read under an environment of its own (`at`: a text side of a runtime-dialect form, its
             // frame and table replaces rebound; 2026-11-06) is planned there, as the arm read it
-            JudgePlans.PlannedSide p = JudgePlans.plannedSide(a.arg(), letPrefix, specs, a.at() != null ? a.at() : env,
-                    a.identity(), a.fold(), a.hook());
+            // an ask with lets of its own (an edge-judged assert's carried side) is planned after the step's and its
+            // own; one the arm already planned from these inputs is not planned again
+            List<TypedSpec> lets = letPrefix;
+            if (!a.lets().isEmpty()) {
+                lets = new ArrayList<>(letPrefix);
+                lets.addAll(a.lets());
+            }
+            JudgePlans.PlannedSide p = a.planned() != null ? a.planned() : JudgePlans.plannedSide(a.arg(), lets, specs,
+                    a.at() != null ? a.at() : env, a.identity(), a.fold(), a.hook());
             planned.add(p);
             base.add(p.side());
             if (p.wrapped() != null) {

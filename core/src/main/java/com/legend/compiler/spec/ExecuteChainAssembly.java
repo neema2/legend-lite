@@ -257,6 +257,16 @@ public final class ExecuteChainAssembly {
         return binder.substring(0, cut);
     }
 
+    /** {@code q}, an execute's query argument, read through its lets and its STRUCTURAL selections ({@link
+     *  #peelSelections}: a literal-selected branch, a cast to a function type, {@code ->at(k)} over a literal collection
+     *  -- the folded {@code compileLegendGrammar(...)} carrier's {@code ->at(0)->cast(...)}), no call inlined: the query
+     *  as the program states it. For a reader that asks what a query's last statement is without planning it (census
+     *  C06 of the one-edition program, 2026-12-03: legend-engine's door reads an executed serialize's values whether the
+     *  query was written inline or compiled from its text, {@code edge.PrintedRelations}). */
+    public static TypedSpec selectedQuery(TypedSpec q, List<TypedSpec> letPrefix) {
+        return peelSelections(Lets.bound(q, letPrefix), letPrefix);
+    }
+
     /** STRUCTURAL query selection — pure data selection over literal
      * shapes, no value computed (foldPairProjection's rule): a query
      * lambda chosen by {@code if(<literal>, |{|q1}, |{|q2})} (the corpus's
@@ -510,20 +520,23 @@ public final class ExecuteChainAssembly {
      * mappings / JSON sources — the XStore rule, same as FromChecker's
      * instance-runtime arm). Inliner-consumed query lets accumulate into
      * {@code queryLetsSink} (the resolver's let env resolves surviving
-     * reads — engine inScopeVars). {@code stampTestLets}: the let prefix is
-     * a test body's own code, stamped as outside any store query where the
-     * door's edition stamps test bodies (the edition program's step 3,
+     * reads — engine inScopeVars). The query's own statements are placed by
+     * the query rule ({@code planner.Placement}, P10); {@code testBody}: the let
+     * prefix is a test body's own code, stamped as outside any store query
+     * (the edition program's step 3,
      * {@code UserCallInliner.inlineFrameQuery}): the query reads the VALUE
-     * the test computed, with the test's meaning.
+     * the test computed, with the test's meaning. A product query's or
+     * program's lets are the query's own statements (the L3 audit's SF1,
+     * 2026-12-03).
      */
     public static Chain chain(Prepared p, TypedNativeCall ec,
             List<TypedSpec> letPrefix, SpecCompiler specs,
             @com.legend.base.Nullable String runtimeFqn,
-            Map<String, TypedSpec> queryLetsSink, boolean stampTestLets) {
+            Map<String, TypedSpec> queryLetsSink, boolean testBody) {
         List<TypedSpec> qb = new ArrayList<>(letPrefix);
         qb.addAll(p.lam().body());
-        var inliner = new UserCallInliner(specs);
-        TypedSpec chain = inliner.inlineFrameQuery(qb, stampTestLets ? letPrefix.size() : 0, stampTestLets).get(0);
+        var inliner = UserCallInliner.ofTestBody(specs, null, false);
+        TypedSpec chain = inliner.inlineFrameQuery(qb, testBody ? letPrefix.size() : 0, true).get(0);
         queryLetsSink.putAll(inliner.queryLets());
         if (!containsTypedFrom(chain)) {
             if (p.mref() == null) {

@@ -65,6 +65,12 @@ sqlite	Essential	meta::pure::functions::date::tests::testAdjustByMinutesBigNumbe
 sqlite	Essential	meta::pure::functions::date::tests::testDateDiffWithDifferentTimeZones	AssertFailed: expected: [0], actual: []
 # SQLite has no time zones but UTC
 sqlite	Essential	meta::pure::functions::string::tests::format::testFormatDate	DialectCapability: TIMEZONE reached SQLite: SQLite has no time zones but UTC
+# 2026-12-03, the one-edition program's L4 (census C02, defect F05; the user's ruling of 2026-12-02, item 2 of the plan of record: "for sqlite try to be consistent with other dbs"): SQLite holds no exact decimal, so a Decimal's arithmetic is refused by name at every door, never approximated as a REAL
+sqlite	Essential	meta::pure::functions::math::tests::rem::testRemWithDecimals	DialectCapability: a Decimal's arithmetic (REM) reached SQLite, which holds no exact decimal (a decimal is a REAL there): refused, never approximated
+sqlite	Grammar	meta::pure::functions::math::tests::divide::testDecimalDivide	DialectCapability: a Decimal's arithmetic (DIVIDE) reached SQLite, which holds no exact decimal (a decimal is a REAL there): refused, never approximated
+sqlite	Grammar	meta::pure::functions::math::tests::minus::testDecimalMinus	DialectCapability: a Decimal's arithmetic (MINUS) reached SQLite, which holds no exact decimal (a decimal is a REAL there): refused, never approximated
+sqlite	Grammar	meta::pure::functions::math::tests::plus::testDecimalPlus	DialectCapability: a Decimal's arithmetic (PLUS) reached SQLite, which holds no exact decimal (a decimal is a REAL there): refused, never approximated
+sqlite	Grammar	meta::pure::functions::math::tests::times::testDecimalTimes	DialectCapability: a Decimal's arithmetic (TIMES) reached SQLite, which holds no exact decimal (a decimal is a REAL there): refused, never approximated
 # an integer past 64 bits: SQLite has none
 # PR #118 fix round, 2026-11-18: the range refusal's new wording (DataError: the value is outside the range this database can hold: <reason>)
 # 2026-11-21, stage B's B1 (PR #130's server round; FOR THE USER'S WORD with B1's moves): the edge words a lite-only refusal by its place, as channel A's expected failures pin it (DataError: <place>); the kind's sentence before it left with the edge's words in SQL

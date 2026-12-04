@@ -231,7 +231,7 @@ public final class ResultEnvelopeSplice {
                     rp0.source(),
                     List.of(new TypedFuncCol("cnt", lam)),
                     new ExprType(Type.relation(cntRow), one1));
-            return new TypedNativeCall(szr.callee(), List.of(proj), szr.info(), szr.pos(), szr.outsideStore());
+            return new TypedNativeCall(szr.callee(), List.of(proj), szr.info(), szr.pos());
         }
         // cast(@TabularDataSet) over a SPLICED relation is the identity
         // (CastChecker's rule, which typing could not apply: the envelope
@@ -325,7 +325,7 @@ public final class ResultEnvelopeSplice {
         // REAL selection over the spliced chain (class/scalar root)
         if (n instanceof TypedNativeCall w
                 && (AT_FQN.equals(w.callee().qualifiedName())
-                        || TO_ONE_FQN.equals(w.callee().qualifiedName())
+                        || TO_ONE_FQN.equals(w.writtenName())
                         || FIRST_FQN.equals(w.callee().qualifiedName()))
                 && !w.args().isEmpty()) {
             // a type-level TDS cast between the values read and the
@@ -349,7 +349,7 @@ public final class ResultEnvelopeSplice {
                 }
                 List<TypedSpec> args = new java.util.ArrayList<>(w.args());
                 args.set(0, spliced);
-                return new TypedNativeCall(w.callee(), args, w.info(), w.pos(), w.outsideStore());
+                return w.with(args, w.info(), w.pos());
             }
         }
         // (rewrittenQuery is navigation over the activity ROWS: the router's
@@ -470,7 +470,7 @@ public final class ResultEnvelopeSplice {
         long k;
         TypedSpec coll;
         if (src instanceof TypedNativeCall w && !w.args().isEmpty()) {
-            String fq = w.callee().qualifiedName();
+            String fq = w.writtenName();
             if (AT_FQN.equals(fq) && w.args().size() == 2
                     && w.args().get(1) instanceof TypedCInteger ki) {
                 k = ki.value().longValue();
@@ -655,8 +655,10 @@ public final class ResultEnvelopeSplice {
     /** The values of an {@code execute(...)} whose query is a {@code serialize}
      * (the chain's root under its from() envelopes): the serialize carries what
      * the program wrote, {@code TypedSerialize.readThroughExecuteValues} (train
-     * 17 item 1, 2026-11-18: a fact, the product's; its presentation is the plan
-     * style's, LoweringForms#executeValues). This splice is the ONE place it is
+     * 17 item 1, 2026-11-18: a fact, the product's; its presentation was the
+     * plan style's, LoweringForms#executeValues, until the executeValues spike,
+     * 2026-12-02: lite's array on every door, legend-engine's fold printed at
+     * the edge, compat.PrintedSides). This splice is the ONE place it is
      * set. Any other chain stands as it is (the same instance). */
     private static TypedSpec readThroughExecuteValues(TypedSpec chain) {
         if (chain instanceof TypedFrom fr) {

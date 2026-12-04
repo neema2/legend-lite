@@ -19,8 +19,8 @@ import java.util.Set;
  * keyed pair restricts to, the byte verdict's static gates. {@code com.legend.testexec.HostJudgments.judge} switches on the record and runs
  * that one Java function over the rows and the facts. Part of a test body's plan (the plan-as-data design's step 4,
  * 2026-11-08: docs/PLAN_AS_DATA_2026_11_07.md 2.2): data alone -- no compiler object, no typed tree, no model, no
- * closure; an edge-judged comparison's APPEAL is named by its number ({@link EdgeJudged}), the plan's own record by verdict
- * ({@code TestPlan.extensionsByVerdict}, step 8b).
+ * closure; an edge-judged comparison carries the edge's own record ({@link EdgeJudged}; until the one-seam program's
+ * build 1, 2026-12-04, its APPEAL was named by its number, the plan's own record by verdict, step 8b).
  */
 public sealed interface HostJudgment permits HostJudgment.AllRows, HostJudgment.Rows, HostJudgment.Unrolled, HostJudgment.TdsEquivalent, HostJudgment.GridPair, HostJudgment.Size,
         HostJudgment.Contains, HostJudgment.Tolerance, HostJudgment.Condition, HostJudgment.Subset,
@@ -219,7 +219,7 @@ public sealed interface HostJudgment permits HostJudgment.AllRows, HostJudgment.
     }
 
     /** {@code j} with its wrapper taken off ({@link Messaged}: a caller's message, which does not change what the
-     *  judgment IS): the judgment the planners ask about -- a planned raise, an engine-text arm, an unrolled
+     *  judgment IS): the judgment the planners ask about -- a planned raise, an assert judged at the edge, an unrolled
      *  quantifier. (2026-11-04: the wrappers hid those from the gate: 61 DuckDB corpus bodies. The run's mode is no
      *  wrapper: a Float's tolerance and a Decimal's scale are the two-form kinds', the style's and the run hook's.) */
     static HostJudgment core(HostJudgment j) {
@@ -286,14 +286,34 @@ public sealed interface HostJudgment permits HostJudgment.AllRows, HostJudgment.
         }
     }
 
-    /** A comparison the COMPATIBILITY EDGE judges (census C3, 2026-11-17, the orchestrator's ruling: its facts the
-     *  edge's own record, opaque here, {@code judgment}, written by the edge's codec under its own tag): its two sides
-     *  are the step's; its APPEAL named by its number in the body ({@code appeal}): the plan's record by verdict, heard
-     *  at the step and decided after the run (step 8b, 2.7); the statement origin a side the step runs is read under
-     *  ({@code sideOrigin}: an exec origin's name, or null); whether its answer is counted on the census's routed line
-     *  ({@code counted}). The product runs none: its run refuses it by name ({@code NoEdgeRun}). */
-    record EdgeJudged(Extension judgment, int appeal, @Nullable String sideOrigin, boolean counted)
+    /** An assert a COMPATIBILITY DOOR handed its edge (the one-seam program's build 1, 2026-12-04:
+     *  {@code TypedJudgedAtEdge}), judged by the edge at its verdict step (census C3, 2026-11-17, the orchestrator's
+     *  ruling: its facts the edge's own record, opaque here, {@code judgment}, written by the edge's codec under its own
+     *  tag): its compared sides are the step's first sides; {@code reads} holds each of its carried sides as the planner
+     *  planned it -- its index among the verdict's sides, or the listed failure its planning raised -- and {@code on}
+     *  the target they read: the planner's facts about sides it plans for any assert, handed over. The product runs
+     *  none: its run refuses it by name ({@code NoEdgeRun}). (Its APPEAL's number: deleted with the old SQL-text arm and
+     *  the hold. The door's census labels -- a statement origin, whether the verdict was counted -- went with the build's
+     *  audit, 2026-12-04: the run branched on them.) */
+    record EdgeJudged(Extension judgment, List<CarriedRead> reads, com.legend.executionplan.ExecutionPlan.Target on)
             implements HostJudgment {
+        public EdgeJudged {
+            java.util.Objects.requireNonNull(judgment, "judgment");
+            reads = List.copyOf(reads);
+            java.util.Objects.requireNonNull(on, "on");
+        }
+    }
+
+    /** One carried side of an assert a door handed its edge, as the planner planned it (the one-seam program's build 1,
+     *  2026-12-04): its index among the verdict's sides ({@code side}); or, where its planning raised an error of a
+     *  class the plan's {@link Failure.Kind} lists, the failure's record ({@code failure}). An error of any other class
+     *  is no value: it raises as a compared side's planning failure raises (the build's audit, 2026-12-04). */
+    record CarriedRead(@Nullable Integer side, @Nullable Failure failure) {
+        public CarriedRead {
+            if ((side == null) == (failure == null)) {
+                throw new IllegalArgumentException("a carried side is planned or failed on the list: one");
+            }
+        }
     }
 
     /** A planned assert failure's record is an assert's code: refused by name as the plan is made or read, never first

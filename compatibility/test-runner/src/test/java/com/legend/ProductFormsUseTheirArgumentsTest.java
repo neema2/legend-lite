@@ -33,7 +33,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * GUARD L-A, ITS FIRST HALF (the orchestrator's order of 2026-11-18): a two-form hook FED upstream's form. A hook's
  * product form is called by the product with a function per form it may pick -- {@code executeValues(array, oneBare)},
- * {@code computedPruning(pruned, kept)}, {@code existsJoin(filtered, joinForm)} -- and a function the product form
+ * {@code computedPruning(pruned, kept)} (and {@code existsJoin(filtered, joinForm)} until the one-edition program's L2
+ * deleted it, 2026-12-02) -- and a function the product form
  * never calls is code the product builds for the edge alone: upstream's form, written in the product and handed in.
  * This guard calls every product form of every hook type (HookLambdasTest.CLASS_HOOKS: each product or host class implementing a
  * hook, two-form kind or style, pinned there exactly) through every method that takes a function, with a sentinel per
@@ -60,19 +61,17 @@ class ProductFormsUseTheirArgumentsTest {
             // identical in both implementations and were deleted, docs/records/edition-census-2026-11-25.md)
             // (executeValues' arg 1: GONE 2026-11-18 -- E-SQL's executeValues(SqlSelect own), the product's own
             // serialization alone, no function handed)
-            // the functions inside ExistsSites (seen since the GUARD stream's widening of 2026-11-18, train 18, on E-SQL's
-            // fold move, 612b194708): the lowering's own alias minter and resolver-zone lookup, handed to every form (the
-            // orchestrator's ruling on L6, item 1: the product hands its statement and sites, never upstream's
-            // composition); the product's form keeps the EXISTS as lowered -- view's arg 1's case
-            "ProductLoweringForms#existsJoin(SqlSelect, ExistsSites) arg 1.alias", "2026-11-18: this::nextAlias, the"
-                    + " product's alias counter, handed in so the edge can name its join's keys (view's arg 1's case)",
-            "ProductLoweringForms#existsJoin(SqlSelect, ExistsSites) arg 1.keysWhere", "2026-11-18: the statement's"
-                    + " WHERE merges' key-subselect writer (the style's WhereZones; L10: until then the lowering's"
-                    + " resolver zones), handed in so the edge can write its join (the L6 ruling's sites)",
-            "NoEdgeRun$Hearing#decide(Session, Leases, Function) arg 2", "2026-11-18: the run's session lookup; the"
-                    + " product's run has no appeals to decide",
-            "NoEdgeRun$Hearing#afterFailure(RuntimeException, Session, Leases, Function) arg 3", "2026-11-18: the run's"
-                    + " session lookup; the product's run has no appeals to decide");
+            // (ProductLoweringForms#existsJoin(SqlSelect, ExistsSites) arg 1.alias and arg 1.keysWhere, the functions
+            // inside ExistsSites handed to every form: deleted 2026-12-02 with existsJoin, the one-edition program's L2,
+            // census C12e; a down move)
+            // (NoEdgeRun$Hearing#decide arg 2 and #afterFailure arg 3, the run's session lookup the product's run never
+            // read: gone 2026-12-04 with the hold, the one-seam program's build 1; a shrink)
+            // the product's plan text refuses a seed's setup-SQL text by name before it would read the model's other
+            // databases (the one-seam audit, 2026-12-03, the user's "we can do A": INTERIM under the one-seam goal)
+            "NoUpstreamPlans#engineSeedSql(String, DatabaseDefinition, Function) arg 2", "2026-12-03: the product's"
+                    + " refusal reads no lookup",
+            "NoUpstreamPlans#engineSeedSqlFromRecords(List, DatabaseDefinition, Function) arg 2", "2026-12-03: the"
+                    + " product's refusal reads no lookup");
             // (RefusedExecutedValues.REFUSED#relation and #classes, arg 1, the activity's SQL a refusal never needed --
             // ruled 2026-11-18, train 18, E-Java's item 2b: gone 2026-11-30 with the two methods, part B's B8a, which
             // refuses a relation's and a class's envelope at the frame planner on every door; a shrink)
@@ -185,11 +184,11 @@ class ProductFormsUseTheirArgumentsTest {
     /** The records that ARE the style, handed whole to a form, not inputs a caller makes for it: their function
      *  components are the style's facets (the product's refusing, the edge's answering), never upstream's form computed
      *  by the product. Pinned exactly, shrink-only; each must hold a hook (theStyleRecordsAreStyles). */
-    static final Map<String, String> STYLE_RECORDS = Map.of(
-            "com.legend.lowering.Styled", "2026-11-18 (the GUARD stream's widening, train 18): the plan style's text"
-                    + " facets as the lowering reads them; pureOnly is the PureOnlyTexts facet -- Styled.PRODUCT's throws"
-                    + " the call's refusal, the edge's style answers legend-pure's texts -- so ListTexts#mixedList's and"
-                    + " VerdictWords#elementText's product forms rightly never ask it");
+    static final Map<String, String> STYLE_RECORDS = Map.of();
+    // (com.legend.lowering.Styled, 2026-11-18, the GUARD stream's widening, train 18: the plan style's text facets as
+    // the lowering read them, its pureOnly the PureOnlyTexts facet -- gone 2026-12-02, L4 of the one-edition program,
+    // census C08: Styled holds the lowering's forms alone, no function, so no form is handed a function through it; a
+    // shrink)
 
     /** One sentinel call record: which function was called, by its slot ("arg N", or "arg N.component" for a
      *  function inside a record argument). */
@@ -447,7 +446,8 @@ class ProductFormsUseTheirArgumentsTest {
      *  record of a caller's inputs. */
     @Test
     void theStyleRecordsAreStyles() {
-        Set<Class<?>> hooks = new java.util.HashSet<>(com.legend.edge.PlanStyleFacets.TWO_FORMS);
+        // the style's writers and the facet kinds (build 4 of the one-edition program, 2026-12-04: the two-form kinds until then, gone with PlanStyle.twoForm)
+        Set<Class<?>> hooks = new java.util.HashSet<>(Set.of(com.legend.database.PlanStyle.Writers.class));
         hooks.addAll(SystemArchitectureTest.FACET_KINDS);   // the harness's SQL-text arm included (step 9's S3, 2026-11-30)
         for (String name : STYLE_RECORDS.keySet()) {
             Class<?> c = load(name);

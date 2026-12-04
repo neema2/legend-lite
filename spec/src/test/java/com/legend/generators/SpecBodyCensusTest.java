@@ -160,8 +160,11 @@ public class SpecBodyCensusTest {
         // types are that code's meaning, never lite's mistakes: typed under a compatibility door's kind of setting,
         // which answers the call, not lite's, which refuses it (the edition program's step 4, 2026-11-26: lite strict
         // inside bodies refused ten of upstream's own test bodies, testEqEnum, testCompareMixedTypes and the like,
-        // which compare two types on purpose)
-        SpecCompiler specs = new SpecCompiler(ctx, UPSTREAMS_COMPARISONS);
+        // which compare two types on purpose). In legend-pure's edition since L4 of the one-edition program
+        // (2026-12-03): that code means what legend-pure says, its texts included (format's %r, toRepresentation, an
+        // instance's toString), which lite's edition refuses in lite's own code alone (item 22 (7) of the plan of
+        // record); typed in lite's, eighteen of legend-pure's own test bodies were refused at boot
+        SpecCompiler specs = new SpecCompiler(ctx, com.legend.compiler.spec.edition.Edition.PURE);
         List<String> ok = new ArrayList<>();
         Map<String, String> failures = new TreeMap<>();
         Map<String, String> stdlibFailures = new TreeMap<>();
@@ -264,9 +267,13 @@ public class SpecBodyCensusTest {
         // MultiExecutionContext (ExecutionOptionContext's superclass); its
         // allContexts body is the engine's plan-time context flattening — walled
         // with its reason (the platform reads the option context's flags directly)
-        org.junit.jupiter.api.Assertions.assertTrue(walled.size() <= 26,
+        // 26 -> 28 (2026-12-04, the landing's preparation; RULED by the user 2026-12-04, "Okay", piece 1's batch 2, B10): legend-pure's
+        // own testIsPrimitive and testIsEnum (is.pure) ask is of a primitive, which the type-checker refuses at every
+        // door since c0dc609 (register S463, the user's ruling of 2026-12-03): walled with that reason in WalledBodies,
+        // where until now they were this census's two UNWALLED boot failures
+        org.junit.jupiter.api.Assertions.assertTrue(walled.size() <= 28,
                 () -> "spec body census WALLED rows GREW: " + walled.size()
-                        + " > 23 (shrink-only; a new wall needs its reason in WalledBodies):\n  "
+                        + " > 28 (shrink-only; a new wall needs its reason in WalledBodies):\n  "
                         + String.join("\n  ", walled.keySet()));
         // THE STANDARD-LIBRARY PIN (platform architecture study, 2026-09-24):
         // every body in the five core_functions_* repositories — library and PCT
@@ -340,26 +347,6 @@ public class SpecBodyCensusTest {
         return "";
     }
 
-    /** Upstream's code's comparisons across types: the call as typed, in the query and in a body. */
-    private static final com.legend.compiler.spec.CrossTypeRule UPSTREAMS_COMPARISONS =
-            new com.legend.compiler.spec.CrossTypeRule() {
-        @Override
-        public com.legend.compiler.spec.typed.TypedSpec inQuery(
-                com.legend.compiler.spec.typed.TypedCrossTypeComparison crossing) {
-            return crossing.comparison();
-        }
-
-        @Override
-        public boolean readsBodies() {
-            return false;
-        }
-
-        @Override
-        public com.legend.compiler.spec.typed.TypedSpec inBody(
-                com.legend.compiler.spec.typed.TypedCrossTypeComparison crossing) {
-            return crossing.comparison();
-        }
-    };
 
     private static void bump(Map<String, Integer> m, String k) {
         m.merge(k, 1, Integer::sum);

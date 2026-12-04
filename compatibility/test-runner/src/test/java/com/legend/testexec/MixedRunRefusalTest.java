@@ -25,11 +25,11 @@ class MixedRunRefusalTest {
     private static final String MODEL = "###Pure\nClass t::Marker {}\n";
     private static final String BODY = "|assertEquals(1, 1)";
 
-    private static void run(ExecuteOptions options, EdgeRun hook) throws Exception {
+    private static void run(ExecuteOptions options, com.legend.testing.Lean.Door door, EdgeRun hook) throws Exception {
         try (Connection c = TestBackends.platform().open()) {
             var ctx = Compiler.compileModel(StorelessRuntime.with(MODEL, Databases.PLATFORM));
             TestExecution.runProgram(
-                    com.legend.testing.Program.asItsStylesDoorTypes(options).apply(Compiler.query(ctx, BODY)),
+                    door.typed(Compiler.query(ctx, BODY)),
                     StorelessRuntime.RUNTIME,
                     com.legend.exec.SessionSource.given(com.legend.testbackend.TestSessions.over(c)), null, hook,
                     options);
@@ -42,7 +42,8 @@ class MixedRunRefusalTest {
 
     @Test
     void eachStyleWithItsOwnHookRuns() throws Exception {
-        run(ExecuteOptions.NONE, NoEdgeRun.NONE);
-        run(ExecuteOptions.NONE.withStyle(com.legend.edge.PureText.UPSTREAM), com.legend.compat.AppealRun.with(null));
+        run(ExecuteOptions.NONE, com.legend.testing.Lean.Door.LITE, NoEdgeRun.NONE);
+        run(ExecuteOptions.NONE.withStyle(com.legend.edge.PureText.EDGE_CONNECTION), com.legend.testing.EdgeDoors.PURE,
+                com.legend.compat.AppealRun.with(null));
     }
 }

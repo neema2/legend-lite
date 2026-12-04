@@ -25,8 +25,8 @@ public enum SqlFn {
      *  (the edition program's step 5, 2026-11-26): every dialect writes its plain CAST, with no grammar check before
      *  it, so a text the database cannot convert is the database's own conversion error. Not {@link #PARSE_INT} nor
      *  a user's cast to a Float, which the product checks against Pure's grammar and raises as its own. Written by
-     *  two of the lowering's named rules ({@code NamedRule.TEXT_CAST_TO_INTEGER}, {@code TEXT_CAST_TO_FLOAT}), which
-     *  an edition's table alone names. */
+     *  two functions of legend-engine's edition ({@code integerCastOfTheDatabase}, {@code floatCastOfTheDatabase}; the
+     *  lowering's named rules until L4, 2026-12-02), which its type-checker alone writes. */
     CAST_INT, CAST_FLOAT,
     // Strings
     CONCAT, LENGTH, UPPER, LOWER, GREATEST, LEAST,
@@ -86,8 +86,8 @@ public enum SqlFn {
      *  writes it as its plain SUBSTRING, and no pass rewrites it -- {@code SubstringClamp} raises a start below 1 on
      *  {@link #SUBSTRING} alone -- so a start of 0 or below and a negative length answer as that database reads them,
      *  which is legend-engine's answer by definition. Written by two of the lowering's named rules
-     *  ({@code NamedRule.SUBSTRING_AS_GIVEN}, and {@code SUBSTR_AS_GIVEN} over {@code start + 1} and
-     *  {@code end - start}, 2026-11-20), which an edition's table alone names. */
+     *  ({@code substringOfTheDatabase}, and {@code substrOfTheDatabase} over {@code start + 1} and
+     *  {@code end - start}, 2026-11-20; named rules until L4), which legend-engine's edition alone writes. */
     SUBSTRING_AS_GIVEN,
     STRPOS, STARTS_WITH, ENDS_WITH, MATCHES, LEFT, RIGHT,
     LPAD, RPAD, TRIM, LTRIM, RTRIM, REPLACE, SPLIT, SPLIT_PART,
@@ -162,14 +162,14 @@ public enum SqlFn {
      *  5, 2026-11-26): every relational dialect writes it as its plain ROUND, whatever that database's ROUND does with
      *  a value exactly halfway (away from zero on DuckDB and H2). It is not {@link #ROUND}, Pure's half to even on
      *  every database, nor {@link #ROUND_HALF_UP}, half away from zero on every database. Written by one of the
-     *  lowering's named rules ({@code NamedRule.ROUND_AS_GIVEN}), which an edition's table alone names. */
+     *  lowering of legend-engine's {@code roundOfTheDatabase} (a named rule until L4), which its edition alone writes. */
     ROUND_RAW,
     /** DECIMAL_RAW(x): the database's OWN cast of a value to its DECIMAL with no precision written (the edition
      *  program's step 5, 2026-11-26): whatever precision and scale that database gives a bare DECIMAL -- three
      *  places on DuckDB, none on H2, where 3.8 is 4 (measured,
      *  docs/records/edition-homework/r3/measured-step5-facts.md A1, B6). No type is stated for it: it differs by
-     *  database. Written by one of the lowering's named rules ({@code NamedRule.CAST_TO_BARE_DECIMAL}), which an
-     *  edition's table alone names; a dialect whose database's answer is not read refuses it by name. */
+     *  database. Written by the lowering of legend-engine's {@code bareDecimalOfTheDatabase} (a named rule until L4), which
+     *  its edition alone writes; a dialect whose database's answer is not read refuses it by name. */
     DECIMAL_RAW,
     ERROR,
     // (FLOOR_RAW, the database's own floor of a double as a double: gone 2026-11-26, the edition program's step 8 --
@@ -189,7 +189,7 @@ public enum SqlFn {
      *  2026-11-10, D_BRIEF §1; phase D's D1.2, 2026-11-15; S311 amended by the user's ruling of 2026-11-23, "I think
      *  we do it as 2.0") -- each dialect writes it ({@code AnsiSqlRenderer.floatToText}), the
      *  compatibility edge's dialects too (until 2026-11-26 a pass of theirs wrote legend-engine's in-query cast for
-     *  it; that cast is a row of legend-engine's table now, {@code edge.EngineTable}, inside a store query alone). */
+     *  it; that cast is legend-engine's own function now, {@code castAsTheDatabase}, inside a store query alone). */
     FLOAT_TO_TEXT,
     /** A Float's FULL-PRECISION TEXT AS THE DATABASE ITSELF WRITES IT ({@code (x)}, one operand, a double; NULL stays
      *  NULL): toCSV's Float cell (the user's ruling of 2026-11-25, "okay make exact": each database's own full-precision
@@ -206,8 +206,9 @@ public enum SqlFn {
     /** A DateTime's text ({@code toString}, {@code format}'s {@code %s}): the product's is ISO 8601 in UTC, nine fraction
      *  digits and {@code Z} (2026-11-10, D_BRIEF §1; D1.2; nine since 2026-11-22; MongoDB's six), a STRFTIME the
      *  base renderer expands it to ({@code dialect.DateTimeText}). One operand, the value (the audit's K15, 2026-11-17:
-     *  a literal's written text, which legend-pure prints at its written precision, is the edge's alone, through the
-     *  style's two-form DateTimeTexts). The compatibility edge's dialects write it as the product's do (until
+     *  a literal's written text, which legend-pure prints at its written precision, is a constant of the function
+     *  legend-pure's and legend-engine's editions write, {@code dateTimeTextAsPure}, census C11, 2026-12-03; the
+     *  style's two-form DateTimeTexts until then). The compatibility edge's dialects write it as the product's do (until
      *  2026-11-26 a pass of theirs composed legend-pure's print for it, edge.PureDateTimePrint, deleted: the edition
      *  program's step 8). */
     DATETIME_TO_TEXT,
@@ -225,22 +226,24 @@ public enum SqlFn {
      *  elements"; phase D's D1.3, 2026-11-15) -- the base renderer writes the text alone ({@code dialect.CellTexts}),
      *  the join's {@code STRING_AGG} drops a {@code NULL}. legend-engine prints an empty TDS cell as {@code TDSNull}: a
      *  compatibility door's row names the rule that writes that in this node's place, at lowering
-     *  ({@code lowering.NamedRule.EMPTY_CELL_TEXT_AS_TDS_NULL}; until 2026-11-28 a pass of the edge's dialects). */
+     *  (the editions' {@code cellTextWritingEmpty}, a named rule until L4; until 2026-11-28 a pass of the edge's dialects). */
     CELL_TEXT,
     // (FORMAT_PADDED, format's %0<w>d: gone 2026-11-17, the separation census's B8 (i) -- the edge composes it at
-    // lowering through the plan style's PureOnlyTexts facet, edge.EdgePureOnlyTexts; the product refuses at lowering)
+    // lowering through the plan style's PureOnlyTexts facet, edge.EdgePureOnlyTexts, until L4 of the one-edition
+    // program, 2026-12-02: now lowering.PureTexts, reached in legend-pure's and legend-engine's editions, the product's
+    // refused by name at the type-checker, compiler.spec.edition.PureOnlyTexts)
     // (an instance's toString: gone 2026-11-17, the separation census's B8 -- the edge writes '@_' and
-    // the id at lowering through the plan style's PureOnlyTexts facet, read by Scalars.pureToString under the caller's
-    // explicit Styled; the product refuses at lowering)
+    // the id at lowering through the plan style's PureOnlyTexts facet until L4, 2026-12-02: lowering.PureTexts now)
     // (a relation's text: gone 2026-11-17, the separation census's B8 -- the edge's
     // RelationTextLowering wrote the text itself at lowering (B17's facet) until B2b S5c deleted it, 2026-11-25)
     // (a user's toRepresentation: gone 2026-11-17, the separation census's B8 (i) -- the edge
-    // writes legend-pure's representation at lowering through the plan style's PureOnlyTexts facet; the product
-    // refuses at lowering)
-    // (a value's text in two forms: gone 2026-11-17, the separation census's B8 -- a list's text is the
-    // plan style's two-form kind lowering.ListTexts: the product's JSON array, the edge's legend-pure [a, b])
-    // (an execution's trace text: gone 2026-11-17, the separation census's B8 (ii) -- the plan style's
-    // traceText, the product's the id, the edge's legend-engine's comment, written at lowering)
+    // writes legend-pure's representation at lowering, through the plan style's PureOnlyTexts facet until L4,
+    // 2026-12-02: lowering.PureTexts now)
+    // (a value's text in two forms: gone 2026-11-17, the separation census's B8 -- a list's text was then the
+    // plan style's two-form kind lowering.ListTexts: the product's JSON array, the edge's legend-pure [a, b]; one text,
+    // Pure's [a, b], in every edition since 2026-12-03, census C10 of the one-edition program)
+    // (an execution's trace text: gone 2026-11-17, the separation census's B8 (ii) -- the plan style's trace text
+    // then, written at lowering; since 2026-12-03, C05, legend-engine's edition's words, written by the type-checker)
     // Variant navigation: logical JSON access; text-extraction idioms are rendering
     VARIANT_ELEMENTS, VARIANT_GET, JSON_TYPE,
     /** json_array_length(doc): the element count of a JSON array (the size of a serialized class collection — database-mode assertSize). */

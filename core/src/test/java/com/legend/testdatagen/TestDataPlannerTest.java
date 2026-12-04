@@ -35,13 +35,15 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class TestDataPlannerTest {
 
-    /** Upstream's printing, the compatibility edge's (Phase 6's B13, 2026-11-17: the generator's COMPAT spelling moved to
-     *  the plan style's UpstreamPlans facet; J7/K12 of the edge audit, 2026-11-17: the style's two-form answer). */
-    private static final TestDataPlanner.Printing UPSTREAM = com.legend.edge.PureText.UPSTREAM.twoForm(
-            TestDataPlanner.Printing.class, LitePrinting.INSTANCE);
+    /** A generator's printing in legend-engine's edition: its timestamps to the second (C13 of the one-edition program,
+     *  2026-12-03: a fact of the generator's code; the plan style's two-form answer, the edge's, until then). */
+    private static final LitePrinting UPSTREAM = LitePrinting.TO_THE_SECOND;
 
-    /** The server routes' form, the edge's (J7/K12 of the edge audit, 2026-11-17: until then TestDataPlanner.route). */
-    private static final TestDataPlanner.Printing ROUTE = com.legend.edge.TestDataRoutes.ROUTE;
+    /** The server routes' text of {@code planned}: the product's one statement run once, its text re-laid out at the
+     *  edge (the user, 2026-12-03: the product single statement; census C13 ran a statement a table until then). */
+    private static String routesText(Connection c, SqlDialect dialect, TestDataPlanner.Planned planned) throws Exception {
+        return com.legend.edge.TestDataRoutes.routesText(planned, text(c, dialect, planned.csv()));
+    }
 
 
     private static final String MODEL = """
@@ -185,8 +187,12 @@ class TestDataPlannerTest {
             LambdaFunction mixed = query("|t::Mixed.all()->project([m|$m.firstName, m|$m.age, m|$m.lastName],"
                     + " ['f', 'a', 'l'])");
             List<TestDataGenerator.TableRowIds> one = List.of(ids("MIXED", "ID", 1L, 2L));
-            assertEquals("default\nMIXED\n\"last name\",AGE,ID,firstName\nkim,40,2,bob\nlee,30,1,ann\n-----\n",
-                    text(c, dialect, TestDataPlanner.plan(ctx, mixed, "t::M", one, null, false, PlannerViews.of(ctx), null, ROUTE).csv()), type.name());
+            // the routes' text: the product's rows in the product's order (by its cells in its columns' order: AGE
+            // first), each line's cells in the routes' column order (2026-12-03: by the cells in the routes' order, a
+            // statement a table, until then -- "kim,40,2,bob" first)
+            assertEquals("default\nMIXED\n\"last name\",AGE,ID,firstName\nlee,30,1,ann\nkim,40,2,bob\n-----\n",
+                    routesText(c, dialect, TestDataPlanner.plan(ctx, mixed, "t::M", one, null, false, PlannerViews.of(ctx),
+                            null, LitePrinting.INSTANCE)), type.name());
             // the function's text: its header as before (upper-cased plain names, sorted so)
             assertEquals("default\nMIXED\nAGE,FIRSTNAME,ID,last name\n30,ann,1,lee\n40,bob,2,kim\n-----\n",
                     text(c, dialect, TestDataPlanner.plan(ctx, mixed, "t::M", one, null, false, PlannerViews.of(ctx),
@@ -196,8 +202,10 @@ class TestDataPlannerTest {
             LambdaFunction none = query("|t::None.all()->project([x|$x.n], ['n'])");
             TestDataPlanner.Seed seed = TestDataPlanner.seed(ctx, none, "t::M", true,
                     PlannerViews.queries(ctx, "t::M", "t::RT"));
-            assertEquals("default\nNONE\nID,N\n\n-----\n", text(c, dialect,
-                    TestDataPlanner.plan(ctx, none, "t::M", List.of(), null, false, PlannerViews.of(ctx), seed, ROUTE).csv()), type.name());
+            assertEquals("default\nNONE\nID,N\n\n-----\n", routesText(c, dialect,
+                    TestDataPlanner.plan(ctx, none, "t::M", List.of(), null, false, PlannerViews.of(ctx), seed,
+                            LitePrinting.INSTANCE)),
+                    type.name());
         }
     }
 

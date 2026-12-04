@@ -1,0 +1,999 @@
+THE ONE-SEAM SCOREBOARD (a spike; nothing pinned)
+
+hook types: 31 (9 with a place, 22 with none)
+calls into a hook FROM OUTSIDE ITS PLACE: 195   (the number that must reach zero)
+calls at a hook's place: 39
+ways into the places (calls from another class to a place's method that reaches its hook): 46
+flags (a hook's "what am I" methods): 25
+function values the edge hands the core or the test runner: 11 signatures, 18 calls from the edge
+
+hook type                                                  at place  OUTSIDE  ways in   refs
+compiler.spec.CrossTypeRule                                      10        1        4      1   TYPE_CHECKER
+compiler.spec.NativeDispatch$Routine                              0        1        0      0   -
+compiler.spec.OrderedAsserts$AtAssert                             0        3        0      0   -
+compiler.spec.edition.EditionRows                                12        1       13      0   TYPE_CHECKER
+compiler.spec.typed.TypedJudgedAtEdge$Judgment                    0        0        0      0   -
+compiler.spec.typed.TypedPrinted$Print                            0        5        0      0   -
+database.PlanStyle                                                0       17        0      0   -
+error.ErrorRecord$Words                                           1        0       14      0   PRESENTER
+planner.AfterInlining                                             1        0        5      0   AFTER_INLINING
+planner.Edition                                                   0        1        0      0   -
+result.ResultSink                                                 4        1       10      0   PRESENTER
+server.LegendHttpServer$Mount                                     1        0        0      0   DOOR_INPUT
+server.LegendHttpServer$Routes                                    3        0        0      0   DOOR_INPUT
+server.LiteV1Api$Models                                           0        6        0      0   -
+server.LiteV1Api$Runner                                           0        0        0      0   -
+server.LiteV1Planning$Runner                                      0        2        0      0   -
+server.MountProvider                                              3        0        0      0   DOOR_INPUT
+sql.SqlRewriter                                                   0        1        0      0   -
+sql.dialect.AnsiSqlRenderer                                       0       11        0      0   -
+sql.dialect.DuckDb                                                0        2        0      0   -
+sql.dialect.Postgres                                              0        0        0      0   -
+sql.dialect.SqlDialect                                            0      112        0      0   -
+test.Audience                                                     4        0        0      0   HARNESS
+testdatagen.TestDataPlanner$Queries                               0        2        0      0   -
+testdatagen.TestDataPlanner$Views                                 0        1        0      0   -
+testexec.EdgeHearing                                              0        3        0      0   -
+testexec.EdgeRun                                                  0        3        0      0   -
+testexecutionplan.Edge                                            0        9        0      0   -
+testexecutionplan.Extension                                       0        2        0      0   -
+testexecutionplan.ExtensionCodec                                  0        4        0      0   -
+testplan.UpstreamPlans                                            0        7        0      0   -
+
+FLAGS
+  com.legend.compiler.spec.CrossTypeRule#answersAKeptComparisonByItsTypes
+  com.legend.compiler.spec.CrossTypeRule#readsBodies
+  com.legend.compiler.spec.edition.EditionRows#edition
+  com.legend.compiler.spec.edition.EditionRows#impossibleCastIsTheDatabases
+  com.legend.planner.Edition#typedIn
+  com.legend.server.LegendHttpServer$Routes#rawPath
+  com.legend.sql.dialect.AnsiSqlRenderer#floatLiteralKind
+  com.legend.sql.dialect.AnsiSqlRenderer#labelsResults
+  com.legend.sql.dialect.AnsiSqlRenderer#supportsQualify
+  com.legend.sql.dialect.AnsiSqlRenderer#writesGridReports
+  com.legend.sql.dialect.DuckDb#inProcess
+  com.legend.sql.dialect.DuckDb#keysSnapshot
+  com.legend.sql.dialect.DuckDb#supportsQualify
+  com.legend.sql.dialect.DuckDb#writesGridReports
+  com.legend.sql.dialect.Postgres#keysSnapshot
+  com.legend.sql.dialect.Postgres#needsStaticPivot
+  com.legend.sql.dialect.SqlDialect#dropsStagedTablesWithTheirTransaction
+  com.legend.sql.dialect.SqlDialect#floatLiteralKind
+  com.legend.sql.dialect.SqlDialect#inProcess
+  com.legend.sql.dialect.SqlDialect#keysSnapshot
+  com.legend.sql.dialect.SqlDialect#needsStaticPivot
+  com.legend.sql.dialect.SqlDialect#relational
+  com.legend.sql.dialect.SqlDialect#stagesSharedRelations
+  com.legend.sql.dialect.SqlDialect#writesEachReadOfAWithAgain
+  com.legend.testexecutionplan.Edge#records
+
+FUNCTION VALUES THE EDGE HANDS OVER (a signature of the core's or the test runner's that takes a java.util.function value, called from the edge)
+  com.legend.compiler.spec.AssertConditions.unrolledElement(com.legend.compiler.spec.SpecCompiler, java.util.List, com.legend.compiler.spec.typed.TypedLambda, com.legend.compiler.spec.typed.TypedSpec, java.util.function.BiFunction)   x1
+      com.legend.compat.SqlTextAtTheDoor#unrolledOrNull:335
+  com.legend.compiler.spec.typed.ExecutionContext$Reader.bind(java.util.function.UnaryOperator)   x5
+      com.legend.compat.SqlTextAtTheDoor#producerOver:620
+      com.legend.edge.EnginePlans#planTimeZone:298
+      com.legend.edge.EnginePlans#toSqlString:68
+      com.legend.edge.EnginePlans#toSqlString:80
+      com.legend.edge.RuntimeContexts#boundContext:45
+  com.legend.compiler.spec.typed.ExecutionContext.withOptions(com.legend.compiler.spec.typed.TypedSpec, java.util.function.UnaryOperator)   x1
+      com.legend.edge.EnginePlans#planToString:439
+  com.legend.compiler.spec.typed.TypedSpec.mapChildren(java.util.function.UnaryOperator)   x2
+      com.legend.edge.EngineParams#dotted:124
+      com.legend.edge.EnginePlans#ddlAnswered:284
+  com.legend.lowering.Lowerer.<init>(java.util.function.Function, java.util.function.Predicate, com.legend.platform.ImplementationTable)   x1
+      com.legend.edge.EnginePlans#engineSql:173
+  com.legend.lowering.Lowerer.withFloatLiteralKind(java.util.function.Supplier)   x1
+      com.legend.edge.EnginePlans#engineSql:175
+  com.legend.lowering.SqlPostProcessors.apply(com.legend.sql.SqlQuery, java.util.function.UnaryOperator)   x1
+      com.legend.edge.EnginePlans#engineSql:200
+  com.legend.model.RelationalOperation.mapChildren(java.util.function.UnaryOperator)   x1
+      com.legend.edge.TestDataFetches#substituteViewRefs:131
+  com.legend.result.ArrowWriter.<init>(java.io.OutputStream, java.util.function.Function)   x3
+      com.legend.edge.EngineAnswers#arrow:90
+      com.legend.edge.EngineAnswers#arrow:94
+      com.legend.edge.HostAnswers#arrowAnswer:85
+  com.legend.server.LiteV1Api$Models.with(java.lang.String, java.util.function.Function)   x1
+      com.legend.edge.ModelInput$Text#with:48
+  com.legend.testdatagen.TestDataPlanner.underMapping(com.legend.protocol.spec.LambdaFunction, java.lang.String, java.lang.String, java.util.function.Function)   x1
+      com.legend.edge.TestDataRoutes#seed:477
+
+PER HOOK TYPE
+
+com.legend.compiler.spec.CrossTypeRule  [implemented by the edge]
+    place: TYPE_CHECKER at com.legend.compiler.spec.Typer
+    callers by class: {com.legend.compiler.spec.Typer=10, com.legend.compiler.spec.edition.OutsideAStoreQuery=1}
+    OUTSIDE  com.legend.compiler.spec.edition.OutsideAStoreQuery#acrossTypesAsPure:63 -> inBody
+    at place com.legend.compiler.spec.Typer#keptForItsTypes:492 -> answersAKeptComparisonByItsTypes
+    at place com.legend.compiler.spec.Typer#atTheCall:485 -> atTheCall
+    at place com.legend.compiler.spec.Typer#comparedWhereItStands:478 -> inQuery
+    at place com.legend.compiler.spec.Typer#comparedWhereItStands:462 -> atTheCall
+    at place com.legend.compiler.spec.Typer#comparedWhereItStands:455 -> atRunTime
+    at place com.legend.compiler.spec.Typer#comparedWhereItStands:471 -> inBody
+    at place com.legend.compiler.spec.Typer#comparedWhereItStands:474 -> inGenericBody
+    at place com.legend.compiler.spec.Typer#compared:375 -> readsBodies
+    at place com.legend.compiler.spec.Typer#compared:369 -> readsBodies
+    at place com.legend.compiler.spec.Typer#comparedWhereItStands:460 -> atRunTime (a method reference)
+    way in   com.legend.compiler.spec.SpecCompiler#comparedAsInAQuery:368 -> Typer.compared
+    way in   com.legend.compiler.spec.SpecCompiler#keptForItsTypes:395 -> Typer.keptForItsTypes
+    way in   com.legend.compiler.spec.SpecCompiler#atTheCall:389 -> Typer.atTheCall
+    way in   com.legend.compiler.spec.Overloads#applyGeneric:151 -> Typer.compared
+    carried: 3 field(s), passed along at 6 call(s)
+      field com.legend.compiler.spec.CrossTypeRule#AS_WRITTEN
+      passed com.legend.compiler.spec.SpecCompiler#unchecked:85 -> SpecCompiler.<init>
+      passed com.legend.compiler.spec.SpecCompiler#<init>:78 -> Typer.<init>
+      passed com.legend.compiler.spec.SpecCompiler#<init>:72 -> SpecCompiler.<init>
+      passed com.legend.compiler.spec.SpecCompiler#<init>:66 -> SpecCompiler.<init>
+      field com.legend.compiler.spec.Typer#crossTypes
+      field com.legend.compiler.spec.Typer#admittedCrossTypes
+      passed com.legend.compiler.spec.Typer#compared:378 -> Typer.comparedWhereItStands
+      passed com.legend.compiler.spec.Typer#<init>:139 -> Typer.<init>
+
+com.legend.compiler.spec.NativeDispatch$Routine  [implemented by the edge]
+    place: NONE
+    callers by class: {com.legend.compiler.spec.NativeDispatch=1}
+    OUTSIDE  com.legend.compiler.spec.NativeDispatch#stage:101 -> value
+
+com.legend.compiler.spec.OrderedAsserts$AtAssert  [implemented by the edge]
+    place: NONE
+    callers by class: {com.legend.compiler.spec.OrderedAsserts=2}
+    OUTSIDE  com.legend.compiler.spec.OrderedAsserts#rewrite:83 -> apply
+    OUTSIDE  com.legend.compiler.spec.OrderedAsserts#rewrite:68 -> apply
+    OUTSIDE  com.legend.testplan.BodyDriver#helperAssertRoot:306 -> OrderedAsserts.rewrite (a wrapper)
+    carried: 0 field(s), passed along at 4 call(s)
+      passed com.legend.testplan.BodyDriver#helperAssertRoot:306 -> OrderedAsserts.rewrite
+      passed com.legend.compiler.spec.OrderedAsserts#rewrite:107 -> OrderedAsserts.rewrite
+      passed com.legend.compiler.spec.OrderedAsserts#rewrite:96 -> OrderedAsserts.rewrite
+      passed com.legend.compiler.spec.OrderedAsserts#refuse:51 -> OrderedAsserts.rewrite
+
+com.legend.compiler.spec.edition.EditionRows  [implemented by the edge]
+    place: TYPE_CHECKER at com.legend.compiler.spec.edition.EditionRules
+    callers by class: {com.legend.compiler.spec.edition.EditionRules=12, com.legend.compiler.spec.edition.OfTheDatabase=1}
+    OUTSIDE  com.legend.compiler.spec.edition.OfTheDatabase#where:36 -> databaseRows
+    at place com.legend.compiler.spec.edition.EditionRules#calledFunction:79 -> calledFunctions
+    at place com.legend.compiler.spec.edition.EditionRules#puresOwn:199 -> calledFunctions
+    at place com.legend.compiler.spec.edition.EditionRules#puresOwn:193 -> outsideFunctions
+    at place com.legend.compiler.spec.edition.EditionRules#typedFunction:91 -> typedFunctions
+    at place com.legend.compiler.spec.edition.EditionRules#generatedTimestampText:159 -> generatedTimestampText
+    at place com.legend.compiler.spec.edition.EditionRules#crossTypes:70 -> crossTypes
+    at place com.legend.compiler.spec.edition.EditionRules#comparisonFunction:178 -> comparisonFunction
+    at place com.legend.compiler.spec.edition.EditionRules#castIsItsOwnFunction:149 -> impossibleCastIsTheDatabases
+    at place com.legend.compiler.spec.edition.EditionRules#installed:40 -> edition
+    at place com.legend.compiler.spec.edition.EditionRules#installed:41 -> edition
+    at place com.legend.compiler.spec.edition.EditionRules#installed:37 -> edition
+    at place com.legend.compiler.spec.edition.EditionRules#traceWords:169 -> traceWords
+    way in   com.legend.compiler.spec.edition.OutsideAStoreQuery#acrossTypesAsPure:63 -> EditionRules.crossTypes
+    way in   com.legend.compiler.spec.edition.OutsideAStoreQuery#call:29 -> EditionRules.puresOwn
+    way in   com.legend.compiler.spec.edition.OutsideAStoreQuery#node:90 -> EditionRules.puresOwn
+    way in   com.legend.compiler.spec.SpecCompiler#equalityFunction:377 -> EditionRules.comparisonFunction
+    way in   com.legend.compiler.spec.SpecCompiler#<init>:66 -> EditionRules.crossTypes
+    way in   com.legend.compiler.spec.GenerateTestDataChecker#timestampText:41 -> EditionRules.generatedTimestampText
+    way in   com.legend.compiler.spec.CastChecker#check:73 -> EditionRules.castIsItsOwnFunction
+    way in   com.legend.compiler.spec.Typer#accessProperty:1935 -> EditionRules.traceWords
+    way in   com.legend.compiler.spec.Typer#ruleAtTheCall:245 -> EditionRules.crossTypes
+    way in   com.legend.compiler.spec.Typer#inEdition:188 -> EditionRules.crossTypes
+    way in   com.legend.compiler.spec.Typer#doorsOwn:413 -> EditionRules.typedFunction
+    way in   com.legend.compiler.spec.Typer#doorsOwn:406 -> EditionRules.comparisonFunction
+    way in   com.legend.compiler.spec.Typer#doorsOwn:407 -> EditionRules.calledFunction
+
+com.legend.compiler.spec.typed.TypedJudgedAtEdge$Judgment  [implemented by the edge]
+    place: NONE
+    callers by class: {}
+    carried: 1 field(s), passed along at 2 call(s)
+      field com.legend.compiler.spec.typed.TypedJudgedAtEdge#judgment
+      passed com.legend.compiler.spec.typed.TypedJudgedAtEdge#withChildren:64 -> TypedJudgedAtEdge.<init>
+      passed com.legend.compiler.spec.typed.TypedJudgedAtEdge#withInfo:69 -> TypedJudgedAtEdge.<init>
+
+com.legend.compiler.spec.typed.TypedPrinted$Print  [implemented by the edge]
+    place: NONE
+    callers by class: {com.legend.testplan.JudgePlans=1}
+    OUTSIDE  com.legend.testplan.JudgePlans#plannedSide:224 -> getClass
+    OUTSIDE  com.legend.testplan.HostAsserts#planBranch:247 -> JudgePlans.plannedSide (a wrapper)
+    OUTSIDE  com.legend.testplan.HostSides#plan:177 -> JudgePlans.plannedSide (a wrapper)
+    OUTSIDE  com.legend.testplan.DatabaseAsserts#plan:214 -> JudgePlans.plannedSide (a wrapper)
+    OUTSIDE  com.legend.testplan.EdgeJudgedPlans#plan:50 -> JudgePlans.plannedSide (a wrapper)
+    carried: 1 field(s), passed along at 2 call(s)
+      field com.legend.compiler.spec.typed.TypedPrinted#print
+      passed com.legend.compiler.spec.typed.TypedPrinted#withChildren:39 -> TypedPrinted.<init>
+      passed com.legend.compiler.spec.typed.TypedPrinted#withInfo:44 -> TypedPrinted.<init>
+
+com.legend.database.PlanStyle  [implemented by the edge]
+    place: NONE
+    callers by class: {com.legend.Compiler=2, com.legend.planner.PlanAllocations=1, com.legend.planner.PlanEnv=3, com.legend.planner.PlanMaker=1, com.legend.planner.SystemCatalog=1, com.legend.planner.SystemRoutes$Route=1, com.legend.testplan.BodyDriver$ExecEnv=1, com.legend.testplan.TestPlanner=1}
+    OUTSIDE  com.legend.planner.PlanMaker#decide:552 -> dialect
+    OUTSIDE  com.legend.planner.SystemRoutes$Route#dialect:32 -> dialect
+    OUTSIDE  com.legend.testplan.TestPlanner#plan:50 -> dialect
+    OUTSIDE  com.legend.Compiler#lowerResolved:966 -> dialect
+    OUTSIDE  com.legend.Compiler#lowerResolved:963 -> objectReferenceConnection
+    OUTSIDE  com.legend.planner.SystemCatalog#dialect:38 -> dialect
+    OUTSIDE  com.legend.testplan.BodyDriver$ExecEnv#withTarget:165 -> dialect
+    OUTSIDE  com.legend.planner.PlanEnv#objectReferenceConnection:225 -> objectReferenceConnection
+    OUTSIDE  com.legend.planner.PlanEnv#floatLiteralKind:90 -> dialect
+    OUTSIDE  com.legend.planner.PlanEnv#edition:189 -> twoForm
+    OUTSIDE  com.legend.planner.PlanAllocations#activityLite:180 -> dialect
+    OUTSIDE  com.legend.planner.PlanMaker#programmed:430 -> SystemCatalog.dialect (a wrapper)
+    OUTSIDE  com.legend.planner.PlanMaker#planStatement:674 -> SystemCatalog.dialect (a wrapper)
+    OUTSIDE  com.legend.planner.PlanMaker#plan:154 -> SystemCatalog.dialect (a wrapper)
+    OUTSIDE  com.legend.testdoor.TestExecution#planBody:91 -> TestPlanner.plan (a wrapper)
+    OUTSIDE  com.legend.testdoor.TestExecution#runProgram:49 -> TestPlanner.plan (a wrapper)
+    OUTSIDE  com.legend.planner.PlanAllocations#registerColumnLineageRows:377 -> Compiler.lowerResolved (a wrapper)
+    carried: 5 field(s), passed along at 91 call(s)
+      passed com.legend.testplan.JudgePlans#tabularPlanned:409 -> PlanMaker.keyed
+      passed com.legend.testplan.JudgePlans#rowsPlan:98 -> PlanMaker.rowsOrGridKeyed
+      field com.legend.testplan.PlanningOptions#style
+      passed com.legend.testplan.PlanningOptions#withOptions:100 -> PlanningOptions.<init>
+      passed com.legend.testplan.PlanningOptions#withStyle:109 -> PlanningOptions.<init>
+      passed com.legend.testplan.PlanningOptions#withUpstreamPlans:117 -> PlanningOptions.<init>
+      passed com.legend.testplan.PlanningOptions#withJudgeMode:89 -> PlanningOptions.<init>
+      passed com.legend.testplan.PlanningOptions#withFeatures:94 -> PlanningOptions.<init>
+      passed com.legend.testplan.PlanningOptions#withCatalogPreloaded:84 -> PlanningOptions.<init>
+      passed com.legend.testplan.PlanningOptions#withJudges:124 -> PlanningOptions.<init>
+      passed com.legend.testplan.PlanningOptions#<init>:67 -> PlanningOptions.<init>
+      passed com.legend.planner.SystemRoutes#onCatalog:70 -> Route.dialect
+      passed com.legend.planner.PlanMaker#repeatableTarget:540 -> PlanMaker.decide
+      passed com.legend.planner.PlanMaker#stagedLet:632 -> ProductStatements.prepare
+      passed com.legend.planner.PlanMaker#typed:1023 -> PlanMaker.rowsOrGridKeyed
+      passed com.legend.planner.PlanMaker#typed:1013 -> PlanMaker.keyed
+      passed com.legend.planner.PlanMaker#typed:1015 -> PlanMaker.rowsOrGridKeyed
+      passed com.legend.planner.PlanMaker#program:380 -> PlanMaker.programmed
+      passed com.legend.planner.PlanMaker#copyInto:201 -> ProductStatements.prepare
+      passed com.legend.planner.PlanMaker#copyInto:215 -> PlanMaker.decide
+      passed com.legend.planner.PlanMaker#programmed:426 -> PlanMaker.decide
+      passed com.legend.planner.PlanMaker#programmed:430 -> SystemCatalog.dialect
+      passed com.legend.planner.PlanMaker#planStatement:724 -> PlanMaker.staging
+      passed com.legend.planner.PlanMaker#planStatement:729 -> PlanMaker.typed
+      passed com.legend.planner.PlanMaker#planStatement:713 -> PlanMaker.count
+      passed com.legend.planner.PlanMaker#planStatement:674 -> SystemCatalog.dialect
+      passed com.legend.planner.PlanMaker#planStatement:676 -> ProductStatements.prepare
+      passed com.legend.planner.PlanMaker#runtimeTarget:529 -> PlanMaker.decide
+      passed com.legend.planner.PlanMaker#plan:117 -> PlanMaker.programmed
+      passed com.legend.planner.PlanMaker#plan:153 -> PlanMaker.typed
+      passed com.legend.planner.PlanMaker#plan:174 -> PlanMaker.staging
+      passed com.legend.planner.PlanMaker#plan:125 -> ProductStatements.prepare
+      passed com.legend.planner.PlanMaker#plan:135 -> PlanMaker.decide
+      passed com.legend.planner.PlanMaker#plan:154 -> SystemCatalog.dialect
+      passed com.legend.planner.PlanMaker#plan:112 -> PlanMaker.programmed
+      passed com.legend.planner.PlanMaker#plan:162 -> PlanMaker.typed
+      passed com.legend.planner.PlanMaker#stagedGridLet:596 -> ProductStatements.prepare
+      passed com.legend.planner.PlanMaker#programmed:457 -> ProgramState.<init>
+      passed com.legend.testplan.TestKinds#frame:285 -> ProductStatements.env
+      passed com.legend.testplan.TestKinds#plan:207 -> ProductStatements.env
+      passed com.legend.testplan.TestKinds#effect:484 -> Seeds.ddlTexts
+      passed com.legend.testplan.TestKinds#effect:474 -> ProductStatements.prepare
+      passed com.legend.testplan.TestKinds#effect:498 -> ProductStatements.prepare
+      passed com.legend.testplan.TestKinds#eagerRun:401 -> ProductStatements.prepare
+      passed com.legend.testplan.TestKinds#cte:412 -> ProductStatements.prepare
+      passed com.legend.testplan.TestKinds#eagerReadsIn:362 -> ProductStatements.env
+      passed com.legend.planner.ProductStatements#prepare:101 -> ProductStatements.prepare
+      passed com.legend.planner.ProductStatements#env:233 -> PlanEnv.of
+      passed com.legend.planner.ProductStatements#prepare:91 -> ProductStatements.prepare
+      passed com.legend.planner.ProductStatements#prepare:83 -> ProductStatements.prepare
+      passed com.legend.planner.ProductStatements#lowerTestDataSeed:491 -> ProductStatements.prepare
+      passed com.legend.planner.ProductStatements#prepared:140 -> ProductStatements.env
+      passed com.legend.planner.ProductStatements#prepared:141 -> ProductStatements.env
+      passed com.legend.planner.ProductStatements#lowerTestDataSeed:480 -> ProductStatements.lowerTestDataSeed
+      passed com.legend.planner.ProductStatements#prepare:112 -> ProductStatements.prepared
+      passed com.legend.planner.ProductStatements#prepare:123 -> ProductStatements.prepared
+      field com.legend.planner.ProgramState#style
+      passed com.legend.testplan.TestPlanner#plan:201 -> TestDoor.planned
+      passed com.legend.testplan.TestPlanner#plan:58 -> GeneratedTestData.planned
+      passed com.legend.Execution#runOnProjectDatabases:88 -> TypedQuery.projectPlan
+      passed com.legend.Execution#run:79 -> TypedQuery.executionPlan
+      passed com.legend.testplan.DatabaseAsserts#everyAssertPlansStatically:459 -> PlanEnv.of
+      field com.legend.testplan.GeneratedTestData$1#val$style
+      passed com.legend.testplan.GeneratedTestData$1#plan:54 -> GeneratedTestData.generated
+      passed com.legend.TypedQuery#executionPlan:271 -> TypedQuery.planned
+      passed com.legend.TypedQuery#planned:293 -> PlanMaker.plan
+      passed com.legend.TypedQuery#projectPlan:286 -> TypedQuery.planned
+      passed com.legend.TypedQuery#plan:219 -> TypedQuery.plan
+      passed com.legend.TypedQuery#plan:226 -> TypedQuery.executionPlan
+      passed com.legend.TypedQuery#projectPlan:279 -> TypedQuery.planned
+      passed com.legend.TypedQuery#executionPlan:263 -> TypedQuery.planned
+      passed com.legend.testplan.BodyDriver$ExecEnv#of:76 -> PlanEnv.of
+      passed com.legend.planner.OutputPlan#make:103 -> PlanMaker.countOf
+      field com.legend.database.PlanStyle#PRODUCT
+      passed com.legend.testplan.TestDoor#planned:123 -> TestDoor.planned
+      passed com.legend.testplan.TestDoor#planned:109 -> TestDoor.planned
+      passed com.legend.testplan.TestDoor#planned:156 -> PlanMaker.program
+      passed com.legend.testplan.TestDoor#planned:195 -> PlanMaker.repeatableTarget
+      passed com.legend.testplan.TestDoor#planned:138 -> TestDoor.planned
+      passed com.legend.testplan.GeneratedTestData#generated:212 -> GeneratedTestData.views
+      passed com.legend.testplan.GeneratedTestData#views:228 -> PlanEnv.of
+      passed com.legend.testplan.GeneratedTestData#planned:51 -> .<init>
+      field com.legend.planner.PlanEnv#style
+      passed com.legend.planner.PlanEnv#withDialect:109 -> PlanEnv.<init>
+      passed com.legend.planner.PlanEnv#withOptions:125 -> PlanEnv.<init>
+      passed com.legend.planner.PlanEnv#withPlanRows:79 -> PlanEnv.<init>
+      passed com.legend.planner.PlanEnv#withFrame:145 -> PlanEnv.<init>
+      passed com.legend.planner.PlanEnv#withAfterInlining:73 -> PlanEnv.<init>
+      passed com.legend.planner.PlanEnv#of:64 -> PlanEnv.<init>
+      passed com.legend.planner.PlanEnv#withTableReplace:150 -> PlanEnv.<init>
+      passed com.legend.planner.PlanEnv#withQueryLets:104 -> PlanEnv.<init>
+      passed com.legend.planner.PlanEnv#withFeatures:130 -> PlanEnv.<init>
+      passed com.legend.planner.PlanEnv#withProtocolBody:157 -> PlanEnv.<init>
+      passed com.legend.testdoor.ExecuteOptions#withStyle:76 -> PlanningOptions.withStyle
+      passed com.legend.testdoor.ExecuteOptions#<init>:33 -> PlanningOptions.<init>
+      passed com.legend.testplan.Seeds#ddlTexts:152 -> ProductStatements.env
+
+com.legend.error.ErrorRecord$Words  [implemented by the edge]
+    place: PRESENTER at com.legend.error.ErrorRecord
+    callers by class: {com.legend.error.ErrorRecord=1}
+    at place com.legend.error.ErrorRecord#sentence:63 -> of
+    way in   com.legend.setup.ProjectData#fillSteps:130 -> ErrorRecord.sentence
+    way in   com.legend.error.AssertFailed#<init>:28 -> ErrorRecord.sentence
+    way in   com.legend.testdatagen.TestDataPlanner#same:1079 -> ErrorRecord.sentence
+    way in   com.legend.testdatagen.TestDataPlanner#same:1087 -> ErrorRecord.sentence
+    way in   com.legend.testdatagen.TestDataPlanner#same:1100 -> ErrorRecord.sentence
+    way in   com.legend.error.DataError#<init>:70 -> ErrorRecord.sentence
+    way in   com.legend.testexecutionplan.Failure#message:87 -> ErrorRecord.sentence
+    way in   com.legend.result.RaiseWords#sentence:45 -> ErrorRecord.sentence
+    way in   com.legend.error.LegendCompileException#<init>:50 -> ErrorRecord.sentence
+    way in   com.legend.error.LegendCompileException#<init>:67 -> ErrorRecord.sentence
+    way in   com.legend.exec.PlanSessions#refuseRefused:480 -> ErrorRecord.sentence
+    way in   com.legend.exec.PlanSessions#refuseUnrun:225 -> ErrorRecord.sentence
+    way in   com.legend.testexecutionplan.Failures#of:70 -> ErrorRecord.sentence
+    way in   com.legend.testexecutionplan.Failures#of:74 -> ErrorRecord.sentence
+    carried: 0 field(s), passed along at 1 call(s)
+      passed com.legend.error.ErrorRecord#sentence:57 -> ErrorRecord.sentence
+
+com.legend.planner.AfterInlining  [implemented by the edge]
+    place: AFTER_INLINING at com.legend.planner.StepAfterInlining
+    callers by class: {com.legend.planner.StepAfterInlining=1}
+    at place com.legend.planner.StepAfterInlining#handed:43 -> statement
+    way in   com.legend.testplan.BodyDriver#helperAssertRoot:286 -> StepAfterInlining.handed
+    way in   com.legend.planner.ProductStatements#prepared:180 -> StepAfterInlining.handed
+    way in   com.legend.planner.BodyPlanner#stagedSide:222 -> StepAfterInlining.handed
+    way in   com.legend.planner.PlanAllocations#registerPlanRows:91 -> StepAfterInlining.handed
+    way in   com.legend.testplan.Seeds#ddlTexts:157 -> StepAfterInlining.handed
+    carried: 4 field(s), passed along at 28 call(s)
+      passed com.legend.planner.PlanMaker#programmed:457 -> ProgramState.<init>
+      field com.legend.testplan.TestKinds#afterInlining
+      passed com.legend.testplan.TestKinds#frame:286 -> PlanEnv.withAfterInlining
+      passed com.legend.testplan.TestKinds#plan:208 -> PlanEnv.withAfterInlining
+      passed com.legend.testplan.TestKinds#effect:484 -> Seeds.ddlTexts
+      passed com.legend.testplan.TestKinds#effect:474 -> ProductStatements.prepare
+      passed com.legend.testplan.TestKinds#effect:498 -> ProductStatements.prepare
+      passed com.legend.testplan.TestKinds#eagerReadsIn:363 -> PlanEnv.withAfterInlining
+      passed com.legend.planner.ProductStatements#prepare:83 -> ProductStatements.prepare
+      passed com.legend.planner.ProductStatements#prepared:142 -> PlanEnv.withAfterInlining
+      passed com.legend.planner.ProductStatements#prepare:91 -> ProgramFrames.<init>
+      passed com.legend.planner.ProgramState#<init>:77 -> ProgramFrames.<init>
+      passed com.legend.testplan.TestPlanner#plan:201 -> TestDoor.planned
+      passed com.legend.testplan.DatabaseAsserts#everyAssertPlansStatically:461 -> PlanEnv.withAfterInlining
+      passed com.legend.testplan.BodyDriver$ExecEnv#of:80 -> PlanEnv.withAfterInlining
+      passed com.legend.testplan.TestDoor#planned:138 -> TestDoor.planned
+      passed com.legend.testplan.TestDoor#planned:155 -> TestKinds.<init>
+      field com.legend.planner.PlanEnv#afterInlining
+      passed com.legend.planner.PlanEnv#withDialect:109 -> PlanEnv.<init>
+      passed com.legend.planner.PlanEnv#withOptions:125 -> PlanEnv.<init>
+      passed com.legend.planner.PlanEnv#withPlanRows:79 -> PlanEnv.<init>
+      passed com.legend.planner.PlanEnv#withFrame:145 -> PlanEnv.<init>
+      passed com.legend.planner.PlanEnv#withAfterInlining:73 -> PlanEnv.<init>
+      passed com.legend.planner.PlanEnv#of:64 -> PlanEnv.<init>
+      passed com.legend.planner.PlanEnv#withTableReplace:150 -> PlanEnv.<init>
+      passed com.legend.planner.PlanEnv#withQueryLets:104 -> PlanEnv.<init>
+      passed com.legend.planner.PlanEnv#withFeatures:130 -> PlanEnv.<init>
+      passed com.legend.planner.PlanEnv#withProtocolBody:157 -> PlanEnv.<init>
+      field com.legend.planner.StepAfterInlining#REFUSING
+      field com.legend.planner.ProgramFrames#afterInlining
+      passed com.legend.planner.ProgramFrames#<init>:98 -> ProgramFrames.<init>
+      passed com.legend.testplan.Seeds#ddlTexts:153 -> PlanEnv.withAfterInlining
+
+com.legend.planner.Edition  [implemented by the edge]
+    place: NONE
+    callers by class: {com.legend.planner.PlanEnv=1}
+    OUTSIDE  com.legend.planner.PlanEnv#refuseAnothersEdition:203 -> typedIn
+
+com.legend.result.ResultSink  [implemented by the edge]
+    place: PRESENTER at com.legend.result.Batcher
+    callers by class: {com.legend.result.Batcher=4, com.legend.result.Output=1}
+    OUTSIDE  com.legend.result.Output#told:66 -> answers
+    at place com.legend.result.Batcher#start:43 -> columns
+    at place com.legend.result.Batcher#row:53 -> batch
+    at place com.legend.result.Batcher#end:65 -> batch
+    at place com.legend.result.Batcher#end:67 -> end
+    way in   com.legend.exec.PlanRunner$Streamed#row:295 -> Batcher.start
+    way in   com.legend.exec.PlanRunner$Streamed#row:297 -> Batcher.row
+    way in   com.legend.exec.PlanRunner$Streamed#end:303 -> Batcher.start
+    way in   com.legend.exec.PlanRunner$Streamed#end:305 -> Batcher.end
+    way in   com.legend.testexec.SideShapes#host:88 -> Batcher.row
+    way in   com.legend.testexec.SideShapes#host:90 -> Batcher.end
+    way in   com.legend.testexec.SideShapes#host:86 -> Batcher.start
+    way in   com.legend.result.HostRows#stream:44 -> Batcher.start
+    way in   com.legend.result.HostRows#stream:61 -> Batcher.end
+    way in   com.legend.result.HostRows#stream:59 -> Batcher.row
+    carried: 7 field(s), passed along at 29 call(s)
+      passed com.legend.result.Output#writerFor:49 -> Output.told
+      passed com.legend.result.Output#writerFor:61 -> Output.told
+      field com.legend.result.Batcher#sink
+      field com.legend.exec.PlanRunner$KeyedStream#sink
+      passed com.legend.exec.PlanRunner$KeyedStream#columns:323 -> Streamed.<init>
+      field com.legend.testexec.SideShapes$Cardinality#sink
+      passed com.legend.exec.PlanRunner$Streamed#<init>:289 -> Batcher.<init>
+      passed com.legend.exec.ProgramRunner$Open#read:351 -> PlanRunner.streamHeld
+      passed com.legend.exec.ProgramRunner#programRun:298 -> PlanRunner.streamHeld
+      passed com.legend.exec.ProgramRunner#sequence:176 -> Through.<init>
+      field com.legend.exec.ProgramRunner$Through#sink
+      passed com.legend.testexec.Rows#of:44 -> PlanRunner.stream
+      passed com.legend.testexec.Rows#read:35 -> OpenProgram.read
+      passed com.legend.testexec.SideShapes#host:84 -> Batcher.<init>
+      passed com.legend.testexec.SideShapes#holding:112 -> Cardinality.<init>
+      passed com.legend.testexec.TestRunner#run:111 -> Moved.<init>
+      field com.legend.testexec.TestRunner$Moved#early
+      field com.legend.testexec.TestRunner$Moved#opened
+      passed com.legend.testexec.TestRunner$Moved#columns:361 -> Moved.holdingTheWalksContract
+      passed com.legend.testexec.TestRunner$Moved#holdingTheWalksContract:378 -> SideShapes.holding
+      passed com.legend.exec.ProductRun#run:57 -> ProductRun.runCalledBack
+      passed com.legend.exec.ProductRun#runCalledBack:106 -> PlanRunner.stream
+      passed com.legend.exec.ProductRun#runCalledBack:137 -> PlanRunner.stream
+      passed com.legend.exec.ProductRun#runCalledBack:100 -> PlanRunner.stream
+      passed com.legend.exec.ProductRun#runCalledBack:114 -> PlanRunner.stream
+      passed com.legend.server.LiteV1Planning#queryRun:161 -> Rows.<init>
+      passed com.legend.result.HostRows#stream:43 -> Batcher.<init>
+      passed com.legend.exec.PlanRunner#stream:71 -> PlanRunner.streamRun
+      passed com.legend.exec.PlanRunner#stream:55 -> PlanRunner.stream
+      passed com.legend.exec.PlanRunner#streamRun:122 -> ProgramRunner.sequence
+      passed com.legend.exec.PlanRunner#streamHeld:157 -> Streamed.<init>
+      passed com.legend.exec.PlanRunner#streamRun:126 -> Streamed.<init>
+      passed com.legend.exec.PlanRunner#streamRun:107 -> Streamed.<init>
+      passed com.legend.exec.PlanRunner#streamRun:117 -> KeyedStream.<init>
+      passed com.legend.exec.PlanRunner#streamRun:112 -> Streamed.<init>
+      field com.legend.result.Output$Rows#sink
+
+com.legend.server.LegendHttpServer$Mount  [implemented by the edge]
+    place: DOOR_INPUT at com.legend.server.LegendHttpServer
+    callers by class: {com.legend.server.LegendHttpServer=1}
+    at place com.legend.server.LegendHttpServer#<init>:128 -> routes
+    carried: 1 field(s), passed along at 3 call(s)
+      field com.legend.server.LegendHttpServer#LITE
+      passed com.legend.server.LegendHttpServer#main:597 -> LegendHttpServer.serve
+      passed com.legend.server.LegendHttpServer#serve:692 -> LegendHttpServer.<init>
+      passed com.legend.server.LegendHttpServer#<init>:109 -> LegendHttpServer.<init>
+
+com.legend.server.LegendHttpServer$Routes  [implemented by the edge]
+    place: DOOR_INPUT at com.legend.server.LegendHttpServer
+    callers by class: {com.legend.server.LegendHttpServer=1, com.legend.server.LegendHttpServer$ModuleHandler=2}
+    at place com.legend.server.LegendHttpServer#<init>:129 -> prefix
+    at place com.legend.server.LegendHttpServer$ModuleHandler#handle:355 -> rawPath
+    at place com.legend.server.LegendHttpServer$ModuleHandler#handle:355 -> answer
+    carried: 2 field(s), passed along at 3 call(s)
+      field com.legend.server.LegendHttpServer#USER
+      passed com.legend.server.LegendHttpServer#setupRoutes:193 -> ModuleHandler.<init>
+      passed com.legend.server.LegendHttpServer#setupRoutes:195 -> ModuleHandler.<init>
+      passed com.legend.server.LegendHttpServer#<init>:129 -> ModuleHandler.<init>
+      field com.legend.server.LegendHttpServer$ModuleHandler#module
+
+com.legend.server.LiteV1Api$Models  [implemented by the edge]
+    place: NONE
+    callers by class: {com.legend.server.LiteV1Api=3, com.legend.server.LiteV1Planning=1}
+    OUTSIDE  com.legend.server.LiteV1Api#operate:165 -> with
+    OUTSIDE  com.legend.server.LiteV1Api#operate:159 -> with
+    OUTSIDE  com.legend.server.LiteV1Api#operate:180 -> with
+    OUTSIDE  com.legend.server.LiteV1Planning#queryRun:155 -> with
+    OUTSIDE  planner.Boundary#operate:108 -> LiteV1Api.operate (a wrapper)
+    OUTSIDE  com.legend.server.LiteV1Api#route:123 -> LiteV1Planning.queryRun (a wrapper)
+    carried: 2 field(s), passed along at 4 call(s)
+      field com.legend.server.LiteV1Api$Models#COMPILED
+      field planner.Boundary#HELD
+      passed planner.Boundary#operate:108 -> LiteV1Api.operate
+      passed com.legend.server.LegendHttpServer$LiteHandler#handle:394 -> LiteV1Api.route
+      passed com.legend.server.LiteV1Api#route:123 -> LiteV1Planning.queryRun
+      passed com.legend.server.LiteV1Api#route:124 -> LiteV1Api.operate
+
+com.legend.server.LiteV1Api$Runner  [implemented by the edge]
+    place: NONE
+    callers by class: {}
+    carried: 1 field(s), passed along at 0 call(s)
+      field com.legend.server.ConnectionResolver#RUNNER
+
+com.legend.server.LiteV1Planning$Runner  [implemented by the edge]
+    place: NONE
+    callers by class: {com.legend.server.LiteV1Planning=1}
+    OUTSIDE  com.legend.server.LiteV1Planning#queryRun:160 -> run
+    OUTSIDE  com.legend.server.LiteV1Api#route:123 -> LiteV1Planning.queryRun (a wrapper)
+    carried: 2 field(s), passed along at 3 call(s)
+      field com.legend.server.LegendHttpServer#liteRunner
+      passed com.legend.server.LegendHttpServer#setupRoutes:189 -> LiteHandler.<init>
+      field com.legend.server.LegendHttpServer$LiteHandler#runner
+      passed com.legend.server.LegendHttpServer$LiteHandler#handle:394 -> LiteV1Api.route
+      passed com.legend.server.LiteV1Api#route:123 -> LiteV1Planning.queryRun
+
+com.legend.server.MountProvider  [implemented by the edge]
+    place: DOOR_INPUT at com.legend.server.LegendHttpServer
+    callers by class: {com.legend.server.LegendHttpServer=3}
+    at place com.legend.server.LegendHttpServer#configured:623 -> mount
+    at place com.legend.server.LegendHttpServer#configured:625 -> engine
+    at place com.legend.server.LegendHttpServer#configured:622 -> engine
+
+com.legend.sql.SqlRewriter  [implemented by the edge]
+    place: NONE
+    callers by class: {com.legend.sql.dialect.AnsiSqlRenderer=1}
+    OUTSIDE  com.legend.sql.dialect.AnsiSqlRenderer#passed:239 -> rewriteRoot
+
+com.legend.sql.dialect.AnsiSqlRenderer  [implemented by the edge]
+    place: NONE
+    callers by class: {com.legend.sql.dialect.DuckDbSpellings=1, com.legend.sql.dialect.InformationSchemaCatalog=5, com.legend.sql.dialect.MongoDbPipeline=2}
+    OUTSIDE  com.legend.sql.dialect.MongoDbPipeline#baseOf:111 -> refuseUnread
+    OUTSIDE  com.legend.sql.dialect.MongoDbPipeline#source:405 -> refuseUnread
+    OUTSIDE  com.legend.sql.dialect.DuckDbSpellings#timeBucket:58 -> part
+    OUTSIDE  com.legend.sql.dialect.InformationSchemaCatalog#write:75 -> quoteChar
+    OUTSIDE  com.legend.sql.dialect.InformationSchemaCatalog#write:65 -> stringLit
+    OUTSIDE  com.legend.sql.dialect.InformationSchemaCatalog#write:65 -> stringLit
+    OUTSIDE  com.legend.sql.dialect.InformationSchemaCatalog#typeCase:105 -> stringLit
+    OUTSIDE  com.legend.sql.dialect.InformationSchemaCatalog#like:112 -> stringLit
+    OUTSIDE  com.legend.sql.dialect.H2#catalog:300 -> InformationSchemaCatalog.write (a wrapper)
+    OUTSIDE  com.legend.sql.dialect.DuckDb#call:559 -> DuckDbSpellings.timeBucket (a wrapper)
+    OUTSIDE  com.legend.sql.dialect.DuckDb#catalog:924 -> InformationSchemaCatalog.write (a wrapper)
+    carried: 0 field(s), passed along at 12 call(s)
+      passed com.legend.sql.dialect.H2#catalog:300 -> InformationSchemaCatalog.write
+      passed com.legend.sql.dialect.InformationSchemaCatalog#write:65 -> InformationSchemaCatalog.typeCase
+      passed com.legend.sql.dialect.InformationSchemaCatalog#write:84 -> InformationSchemaCatalog.like
+      passed com.legend.sql.dialect.InformationSchemaCatalog#write:82 -> InformationSchemaCatalog.like
+      passed com.legend.sql.dialect.InformationSchemaCatalog#write:92 -> InformationSchemaCatalog.like
+      passed com.legend.sql.dialect.InformationSchemaCatalog#write:92 -> InformationSchemaCatalog.like
+      passed com.legend.sql.dialect.InformationSchemaCatalog#write:87 -> InformationSchemaCatalog.like
+      passed com.legend.sql.dialect.InformationSchemaCatalog#write:87 -> InformationSchemaCatalog.like
+      passed com.legend.sql.dialect.InformationSchemaCatalog#write:84 -> InformationSchemaCatalog.like
+      passed com.legend.sql.dialect.InformationSchemaCatalog#write:64 -> InformationSchemaCatalog.typeCase
+      passed com.legend.sql.dialect.InformationSchemaCatalog#write:87 -> InformationSchemaCatalog.like
+      passed com.legend.sql.dialect.DuckDb#catalog:924 -> InformationSchemaCatalog.write
+
+com.legend.sql.dialect.DuckDb  [a concrete type the edge subclasses (DuckDb)]
+    place: NONE
+    callers by class: {com.legend.sql.dialect.DuckDbHostOperations=2}
+    OUTSIDE  com.legend.sql.dialect.DuckDbHostOperations#columns:190 -> copySelectList
+    OUTSIDE  com.legend.sql.dialect.DuckDbHostOperations#physicalName:33 -> physicalName
+
+com.legend.sql.dialect.Postgres  [a concrete type the edge subclasses (Postgres)]
+    place: NONE
+    callers by class: {}
+
+com.legend.sql.dialect.SqlDialect  [implemented by the edge]
+    place: NONE
+    callers by class: {com.legend.Compiler=1, com.legend.database.Databases=1, com.legend.planner.DataSources$Rewriter=1, com.legend.planner.OutputPlan=1, com.legend.planner.PlanAllocations=1, com.legend.planner.PlanEnv=1, com.legend.planner.PlanMaker=24, com.legend.planner.ProgramState=2, com.legend.planner.SystemCatalog=2, com.legend.planner.Targets=5, com.legend.server.CreateClass=1, com.legend.setup.CsvSeed=2, com.legend.setup.CsvSeed$Step=2, com.legend.setup.CsvSeed$Step$Sql=1, com.legend.setup.Ddl=3, com.legend.setup.RowLoad=3, com.legend.sql.dialect.CatalogModel=3, com.legend.sql.dialect.HostOperations=1, com.legend.testplan.DatabaseJudge=1, com.legend.testplan.EffectPlanner=5, com.legend.testplan.GeneratedTestData=1, com.legend.testplan.HostAsserts=1, com.legend.testplan.JudgePlans$1=4, com.legend.testplan.TestKinds=2, planner.Boundary=2}
+    OUTSIDE  com.legend.testplan.DatabaseJudge#planSide:504 -> renderStatement
+    OUTSIDE  com.legend.setup.CsvSeed$Step#texts:74 -> render
+    OUTSIDE  com.legend.setup.CsvSeed$Step#texts:73 -> render
+    OUTSIDE  com.legend.sql.dialect.HostOperations#of:68 -> hostOperations
+    OUTSIDE  planner.Boundary#sessionSetup:721 -> sessionSetup
+    OUTSIDE  planner.Boundary#catalogColumnsSql:713 -> catalogColumnsQuery
+    OUTSIDE  com.legend.setup.RowLoad#written:112 -> render
+    OUTSIDE  com.legend.setup.RowLoad#refuseFinerThanKept:231 -> getClass
+    OUTSIDE  com.legend.setup.RowLoad#refuseFinerThanKept:221 -> timestampColumnDigits
+    OUTSIDE  com.legend.planner.PlanMaker#stagedShared:743 -> writesEachReadOfAWithAgain
+    OUTSIDE  com.legend.planner.PlanMaker#stagedShared:747 -> stagesSharedRelations
+    OUTSIDE  com.legend.planner.PlanMaker#sql:1252 -> renderStatement
+    OUTSIDE  com.legend.planner.PlanMaker#gridRead:620 -> render
+    OUTSIDE  com.legend.planner.PlanMaker#rowsOrGridKeyed:1167 -> resultColumnLimit
+    OUTSIDE  com.legend.planner.PlanMaker#rowsOrGridKeyed:1143 -> keysSnapshot
+    OUTSIDE  com.legend.planner.PlanMaker#stagedLet:651 -> renderStatement
+    OUTSIDE  com.legend.planner.PlanMaker#finished:924 -> render
+    OUTSIDE  com.legend.planner.PlanMaker#finished:923 -> dropsStagedTablesWithTheirTransaction
+    OUTSIDE  com.legend.planner.PlanMaker#staging:868 -> renderStatement
+    OUTSIDE  com.legend.planner.PlanMaker#copyInto:216 -> getClass
+    OUTSIDE  com.legend.planner.PlanMaker#copyInto:231 -> renderStatement
+    OUTSIDE  com.legend.planner.PlanMaker#copyInto:218 -> getClass
+    OUTSIDE  com.legend.planner.PlanMaker#copyInto:219 -> getClass
+    OUTSIDE  com.legend.planner.PlanMaker#copyInto:216 -> getClass
+    OUTSIDE  com.legend.planner.PlanMaker#planStatement:710 -> renderStatement
+    OUTSIDE  com.legend.planner.PlanMaker#planStatement:730 -> renderStatement
+    OUTSIDE  com.legend.planner.PlanMaker#project:1327 -> getClass
+    OUTSIDE  com.legend.planner.PlanMaker#keyed:1111 -> resultColumnLimit
+    OUTSIDE  com.legend.planner.PlanMaker#keyed:1078 -> keysSnapshot
+    OUTSIDE  com.legend.planner.PlanMaker#plan:148 -> getClass
+    OUTSIDE  com.legend.planner.PlanMaker#plan:177 -> dropsStagedTablesWithTheirTransaction
+    OUTSIDE  com.legend.planner.PlanMaker#stagedGridLet:611 -> renderStatement
+    OUTSIDE  com.legend.planner.PlanMaker#dropping:861 -> render
+    OUTSIDE  com.legend.testplan.JudgePlans$1#savepoint:129 -> failureSavepoint
+    OUTSIDE  com.legend.testplan.JudgePlans$1#chars:135 -> renderStatement
+    OUTSIDE  com.legend.testplan.JudgePlans$1#fusedBudget:140 -> statementCharacterBudget
+    OUTSIDE  com.legend.testplan.JudgePlans$1#fusedMembers:145 -> unionMemberBudget
+    OUTSIDE  com.legend.testplan.TestKinds#close:585 -> script
+    OUTSIDE  com.legend.testplan.TestKinds#close:585 -> scriptAbort
+    OUTSIDE  com.legend.setup.Ddl#metamodelSeed:103 -> render
+    OUTSIDE  com.legend.setup.Ddl#metamodelSeed:104 -> render
+    OUTSIDE  com.legend.setup.Ddl#metamodelSeed:105 -> render
+    OUTSIDE  com.legend.sql.dialect.CatalogModel#copyConversions:83 -> catalogType
+    OUTSIDE  com.legend.sql.dialect.CatalogModel#ident:245 -> bareNameReaches
+    OUTSIDE  com.legend.sql.dialect.CatalogModel#part:196 -> catalogType
+    OUTSIDE  com.legend.testplan.HostAsserts#savepointOf:473 -> failureSavepoint
+    OUTSIDE  com.legend.setup.CsvSeed$Step$Sql#runOn:54 -> raw
+    OUTSIDE  com.legend.planner.ProgramState#statement:212 -> renderStatement
+    OUTSIDE  com.legend.planner.ProgramState#besideAnotherSource:205 -> getClass
+    OUTSIDE  com.legend.Compiler#lowerResolved:966 -> floatLiteralKind
+    OUTSIDE  com.legend.database.Databases#relational:60 -> relational
+    OUTSIDE  com.legend.setup.CsvSeed#planned:100 -> render
+    OUTSIDE  com.legend.setup.CsvSeed#planned:99 -> render
+    OUTSIDE  com.legend.planner.Targets#of:26 -> sessionSetup
+    OUTSIDE  com.legend.planner.Targets#repeatable:64 -> sessionSetup
+    OUTSIDE  com.legend.planner.Targets#repeatable:70 -> repeatableSessionSetup
+    OUTSIDE  com.legend.planner.Targets#settings:83 -> databaseSettings
+    OUTSIDE  com.legend.planner.Targets#readBack:99 -> raiseReadBack
+    OUTSIDE  com.legend.planner.DataSources$Rewriter#source:313 -> deliver
+    OUTSIDE  com.legend.planner.SystemCatalog#engine:30 -> inProcess
+    OUTSIDE  com.legend.planner.SystemCatalog#catalogDialect:147 -> inProcess
+    OUTSIDE  com.legend.testplan.EffectPlanner#ddl:253 -> render
+    OUTSIDE  com.legend.testplan.EffectPlanner#ddl:253 -> render
+    OUTSIDE  com.legend.testplan.EffectPlanner#statements:106 -> raw
+    OUTSIDE  com.legend.testplan.EffectPlanner#loadCsv:226 -> csvLoad
+    OUTSIDE  com.legend.testplan.EffectPlanner#loadCsv:213 -> csvLoad
+    OUTSIDE  com.legend.planner.OutputPlan#make:98 -> render
+    OUTSIDE  com.legend.server.CreateClass#inMemoryPath:545 -> inMemoryPath
+    OUTSIDE  com.legend.testplan.GeneratedTestData#generated:218 -> render
+    OUTSIDE  com.legend.planner.PlanEnv#floatLiteralKind:91 -> floatLiteralKind
+    OUTSIDE  com.legend.planner.PlanAllocations#activityLite:186 -> render
+    OUTSIDE  com.legend.testplan.JudgePlans#tabularPlanned:409 -> PlanMaker.keyed (a wrapper)
+    OUTSIDE  com.legend.testplan.JudgePlans#tabularPlanned:393 -> PlanMaker.sql (a wrapper)
+    OUTSIDE  com.legend.testplan.JudgePlans#rowsPlan:98 -> PlanMaker.rowsOrGridKeyed (a wrapper)
+    OUTSIDE  com.legend.testplan.JudgePlans#target:57 -> Targets.repeatable (a wrapper)
+    OUTSIDE  com.legend.testplan.JudgePlans#objectsPlan:379 -> PlanMaker.sql (a wrapper)
+    OUTSIDE  planner.Boundary#outputPlan:403 -> OutputPlan.make (a wrapper)
+    OUTSIDE  planner.Boundary#hostOperations:731 -> HostOperations.of (a wrapper)
+    OUTSIDE  com.legend.nativelib.Compiler#catalogColumnsSql:252 -> Boundary.catalogColumnsSql (a wrapper)
+    OUTSIDE  com.legend.nativelib.Compiler#sessionSetup:265 -> Boundary.sessionSetup (a wrapper)
+    OUTSIDE  com.legend.setup.ProjectData#of:48 -> HostOperations.of (a wrapper)
+    OUTSIDE  com.legend.planner.LoadPlanner#remoteMount:147 -> HostOperations.of (a wrapper)
+    OUTSIDE  com.legend.planner.LoadPlanner#frameLoad:276 -> HostOperations.of (a wrapper)
+    OUTSIDE  com.legend.planner.LoadPlanner#hostFile:348 -> HostOperations.of (a wrapper)
+    OUTSIDE  com.legend.planner.LoadPlanner#hostFile:369 -> CsvSeed.planned (a wrapper)
+    OUTSIDE  com.legend.planner.LoadPlanner#declared:430 -> CsvSeed.planned (a wrapper)
+    OUTSIDE  com.legend.planner.LoadPlanner#snapStream:223 -> HostOperations.of (a wrapper)
+    OUTSIDE  com.legend.planner.LoadPlanner#projectData:69 -> CsvSeed.planned (a wrapper)
+    OUTSIDE  com.legend.planner.SystemRoutes#route:53 -> SystemCatalog.engine (a wrapper)
+    OUTSIDE  com.legend.planner.PlanMaker#repeatableTarget:541 -> Targets.repeatable (a wrapper)
+    OUTSIDE  com.legend.planner.PlanMaker#programmed:439 -> Targets.repeatable (a wrapper)
+    OUTSIDE  com.legend.planner.PlanMaker#target:1303 -> Targets.of (a wrapper)
+    OUTSIDE  com.legend.planner.PlanMaker#project:1340 -> CsvSeed.planned (a wrapper)
+    OUTSIDE  com.legend.planner.PlanMaker#plan:115 -> ProgramState.besideAnotherSource (a wrapper)
+    OUTSIDE  com.legend.planner.Synthesize#plan:122 -> CsvSeed.planned (a wrapper)
+    OUTSIDE  com.legend.planner.Synthesize#plan:120 -> HostOperations.of (a wrapper)
+    OUTSIDE  com.legend.testplan.TestKinds#effect:537 -> EffectPlanner.statements (a wrapper)
+    OUTSIDE  com.legend.testplan.TestKinds#load:566 -> EffectPlanner.loadCsv (a wrapper)
+    OUTSIDE  com.legend.testplan.TestKinds#seed:439 -> CsvSeed.planned (a wrapper)
+    OUTSIDE  com.legend.testplan.HostAsserts#plan:162 -> PlanMaker.gridRead (a wrapper)
+    OUTSIDE  com.legend.planner.SnapCopy#plan:38 -> HostOperations.of (a wrapper)
+    OUTSIDE  com.legend.planner.SnapCopy#plan:74 -> PlanMaker.copyInto (a wrapper)
+    OUTSIDE  com.legend.sql.dialect.DuckDbHostOperations#columns:190 -> CatalogModel.copyConversions (a wrapper)
+    OUTSIDE  com.legend.planner.Targets#transaction:92 -> HostOperations.of (a wrapper)
+    OUTSIDE  com.legend.testplan.DatabaseAsserts#everyAssertPlansStatically:487 -> PlanMaker.gridRead (a wrapper)
+    OUTSIDE  com.legend.testplan.DatabaseAsserts#plan:150 -> PlanMaker.gridRead (a wrapper)
+    OUTSIDE  com.legend.testplan.GeneratedTestData$1#plan:54 -> GeneratedTestData.generated (a wrapper)
+    OUTSIDE  com.legend.TypedQuery#planned:293 -> PlanMaker.plan (a wrapper)
+    OUTSIDE  com.legend.planner.OutputPlan#make:101 -> PlanMaker.copyInto (a wrapper)
+    OUTSIDE  planner.TabExports#catalogColumnsSqlOrError:193 -> Boundary.catalogColumnsSql (a wrapper)
+    OUTSIDE  planner.TabExports#sessionSetupOrError:199 -> Boundary.sessionSetup (a wrapper)
+    OUTSIDE  com.legend.planner.PlanAllocations#registerColumnLineageRows:377 -> Compiler.lowerResolved (a wrapper)
+    carried: 5 field(s), passed along at 179 call(s)
+      passed com.legend.testplan.JudgePlans#tabularPlanned:409 -> PlanMaker.keyed
+      passed com.legend.testplan.JudgePlans#tabularPlanned:393 -> PlanMaker.sql
+      passed com.legend.testplan.JudgePlans#rowsPlan:98 -> PlanMaker.rowsOrGridKeyed
+      passed com.legend.testplan.JudgePlans#target:57 -> Targets.repeatable
+      passed com.legend.testplan.JudgePlans#objectsPlan:379 -> PlanMaker.sql
+      passed com.legend.setup.CsvSeed$Step#texts:75 -> RowLoad.statements
+      passed planner.Boundary#frameLoad:561 -> LoadPlanner.frameLoad
+      passed planner.Boundary#snapCopy:330 -> SnapCopy.plan
+      passed planner.Boundary#remoteMount:267 -> LoadPlanner.remoteMount
+      passed planner.Boundary#snapStream:303 -> LoadPlanner.snapStream
+      passed planner.Boundary#authored:472 -> Authored.plan
+      passed planner.Boundary#tablesModel:678 -> CatalogModel.database
+      passed planner.Boundary#databaseFromCatalog:588 -> CatalogModel.database
+      passed planner.Boundary#tableModel:631 -> CatalogModel.database
+      passed planner.Boundary#synthesize:533 -> Synthesize.plan
+      passed planner.Boundary#outputPlan:403 -> OutputPlan.make
+      passed planner.Boundary#fileLoad:224 -> LoadPlanner.hostFile
+      passed planner.Boundary#fileLoad:221 -> LoadPlanner.hostFile
+      passed planner.Boundary#hostOperations:731 -> HostOperations.of
+      passed planner.Boundary#projectData:755 -> LoadPlanner.projectData
+      passed planner.Boundary#projectData:754 -> ProjectData.of
+      passed com.legend.setup.RowLoad#statements:98 -> RowLoad.refuseFinerThanKept
+      passed com.legend.setup.RowLoad#statements:99 -> RowLoad.written
+      passed com.legend.setup.RowLoad#writtenIn:106 -> RowLoad.written
+      passed com.legend.setup.ProjectData#of:48 -> HostOperations.of
+      passed com.legend.setup.ProjectData#fillSteps:140 -> CsvSeed.steps
+      passed com.legend.planner.LoadPlanner#remoteMount:147 -> HostOperations.of
+      passed com.legend.planner.LoadPlanner#remoteMount:194 -> Targets.of
+      passed com.legend.planner.LoadPlanner#statementSeeds:458 -> CsvSeed.setupSteps
+      passed com.legend.planner.LoadPlanner#statementSeeds:464 -> CsvSeed.declaredSteps
+      passed com.legend.planner.LoadPlanner#statementSeeds:470 -> CsvSeed.declaredSteps
+      passed com.legend.planner.LoadPlanner#frameLoad:276 -> HostOperations.of
+      passed com.legend.planner.LoadPlanner#frameLoad:293 -> Targets.of
+      passed com.legend.planner.LoadPlanner#hostFile:369 -> CsvSeed.steps
+      passed com.legend.planner.LoadPlanner#hostFile:394 -> Targets.of
+      passed com.legend.planner.LoadPlanner#hostFile:348 -> HostOperations.of
+      passed com.legend.planner.LoadPlanner#hostFile:369 -> CsvSeed.planned
+      passed com.legend.planner.LoadPlanner#declared:430 -> CsvSeed.planned
+      passed com.legend.planner.LoadPlanner#declared:430 -> CsvSeed.declaredSteps
+      passed com.legend.planner.LoadPlanner#snapStream:242 -> Targets.of
+      passed com.legend.planner.LoadPlanner#snapStream:223 -> HostOperations.of
+      passed com.legend.planner.LoadPlanner#projectData:74 -> Targets.of
+      passed com.legend.planner.LoadPlanner#projectData:69 -> CsvSeed.planned
+      passed com.legend.planner.LoadPlanner#projectData:70 -> ProjectData.fillSteps
+      passed com.legend.planner.DataSources#read:236 -> Rewriter.<init>
+      passed com.legend.planner.DataSources#read:39 -> Rewriter.<init>
+      passed com.legend.planner.SystemRoutes#onCatalog:70 -> PlanEnv.withDialect
+      passed com.legend.planner.PlanMaker#count:972 -> PlanMaker.sql
+      passed com.legend.planner.PlanMaker#repeatableTarget:541 -> Targets.repeatable
+      passed com.legend.planner.PlanMaker#rowsOrGridKeyed:1139 -> PlanMaker.sql
+      passed com.legend.planner.PlanMaker#rowsOrGridKeyed:1166 -> PlanMaker.sql
+      passed com.legend.planner.PlanMaker#rowsOrGridKeyed:1165 -> PlanMaker.sql
+      passed com.legend.planner.PlanMaker#typed:1023 -> PlanMaker.rowsOrGridKeyed
+      passed com.legend.planner.PlanMaker#typed:1005 -> PlanMaker.sql
+      passed com.legend.planner.PlanMaker#typed:1013 -> PlanMaker.keyed
+      passed com.legend.planner.PlanMaker#typed:1015 -> PlanMaker.rowsOrGridKeyed
+      passed com.legend.planner.PlanMaker#countOf:955 -> PlanMaker.sql
+      passed com.legend.planner.PlanMaker#copyInto:221 -> DataSources.read
+      passed com.legend.planner.PlanMaker#programmed:442 -> PlanMaker.target
+      passed com.legend.planner.PlanMaker#programmed:439 -> Targets.repeatable
+      passed com.legend.planner.PlanMaker#target:1303 -> Targets.of
+      passed com.legend.planner.PlanMaker#target:1293 -> Targets.of
+      passed com.legend.planner.PlanMaker#target:1282 -> LoadPlanner.declared
+      passed com.legend.planner.PlanMaker#target:1273 -> PlanMaker.project
+      passed com.legend.planner.PlanMaker#planStatement:724 -> PlanMaker.staging
+      passed com.legend.planner.PlanMaker#planStatement:729 -> PlanMaker.typed
+      passed com.legend.planner.PlanMaker#planStatement:713 -> PlanMaker.count
+      passed com.legend.planner.PlanMaker#planStatement:723 -> PlanMaker.dropping
+      passed com.legend.planner.PlanMaker#planStatement:721 -> PlanMaker.stagedShared
+      passed com.legend.planner.PlanMaker#project:1340 -> ProjectData.fillSteps
+      passed com.legend.planner.PlanMaker#project:1340 -> CsvSeed.planned
+      passed com.legend.planner.PlanMaker#keyed:1110 -> PlanMaker.sql
+      passed com.legend.planner.PlanMaker#keyed:1111 -> PlanMaker.sql
+      passed com.legend.planner.PlanMaker#runtimeTarget:530 -> PlanMaker.target
+      passed com.legend.planner.PlanMaker#plan:153 -> PlanMaker.typed
+      passed com.legend.planner.PlanMaker#plan:158 -> PlanMaker.target
+      passed com.legend.planner.PlanMaker#plan:174 -> PlanMaker.staging
+      passed com.legend.planner.PlanMaker#plan:179 -> PlanMaker.dropping
+      passed com.legend.planner.PlanMaker#plan:161 -> PlanMaker.stagedShared
+      passed com.legend.planner.PlanMaker#plan:160 -> DataSources.read
+      passed com.legend.planner.PlanMaker#plan:173 -> PlanMaker.dropping
+      passed com.legend.planner.PlanMaker#plan:162 -> PlanMaker.typed
+      passed com.legend.planner.PlanMaker#stagedGridLet:615 -> PlanMaker.gridRead
+      passed com.legend.planner.PlanMaker#stagedGridLet:603 -> PlanMaker.gridRead
+      passed com.legend.planner.PlanMaker#decide:552 -> Decided.<init>
+      passed com.legend.planner.PlanMaker#programmed:457 -> ProgramState.<init>
+      passed com.legend.planner.SidePlanner#staged:73 -> BodyPlanner.lowerAndPrepare
+      passed com.legend.testplan.BodyDriver#bodyEnv:43 -> ExecEnv.of
+      passed com.legend.planner.Synthesize#plan:122 -> CsvSeed.planned
+      passed com.legend.planner.Synthesize#plan:122 -> CsvSeed.steps
+      passed com.legend.planner.Synthesize#plan:120 -> HostOperations.of
+      passed com.legend.planner.Synthesize#plan:134 -> Targets.of
+      passed com.legend.testplan.TestKinds#effect:483 -> SeedForm.texts
+      passed com.legend.testplan.TestKinds#effect:538 -> PlanEnv.withDialect
+      passed com.legend.testplan.TestKinds#load:567 -> PlanEnv.withDialect
+      passed com.legend.testplan.TestKinds#seed:439 -> CsvSeed.planned
+      passed com.legend.testplan.TestKinds#seed:437 -> LoadPlanner.statementSeeds
+      passed com.legend.setup.Ddl#metamodelSteps:134 -> Ddl.metamodelSeed
+      passed com.legend.setup.Ddl#metamodelSteps:137 -> Ddl.metamodelRowSteps
+      passed com.legend.setup.Ddl#metamodelRowSteps:145 -> LoadSteps.rows
+      passed com.legend.planner.ProductStatements#env:233 -> PlanEnv.of
+      passed com.legend.sql.dialect.CatalogModel#database:149 -> CatalogModel.text
+      passed com.legend.sql.dialect.CatalogModel#database:147 -> CatalogModel.part
+      passed com.legend.sql.dialect.CatalogModel#text:172 -> CatalogModel.ident
+      passed com.legend.sql.dialect.CatalogModel#part:222 -> CatalogModel.ident
+      passed com.legend.sql.dialect.CatalogModel#part:223 -> CatalogModel.ident
+      passed com.legend.sql.dialect.CatalogModel#part:210 -> CatalogModel.ident
+      passed com.legend.sql.dialect.CatalogModel#part:221 -> CatalogModel.ident
+      passed com.legend.sql.dialect.CatalogModel#database:127 -> CatalogModel.text
+      passed com.legend.sql.dialect.CatalogModel#database:126 -> CatalogModel.part
+      passed com.legend.testplan.HostAsserts#plan:162 -> PlanMaker.gridRead
+      passed com.legend.testplan.Seeds$SeedForm#texts:112 -> CsvSeed.sqls
+      passed com.legend.planner.SnapCopy#plan:38 -> HostOperations.of
+      passed com.legend.planner.SnapCopy#plan:73 -> Targets.of
+      passed com.legend.planner.SnapCopy#plan:74 -> PlanMaker.copyInto
+      field com.legend.planner.ProgramState#dialect
+      passed com.legend.planner.ProgramState#read:151 -> DataSources.read
+      passed com.legend.planner.ProgramState#read:144 -> DataSources.read
+      passed com.legend.testplan.TestPlanner#plan:142 -> BodyDriver.bodyEnv
+      passed com.legend.testplan.TestPlanner#plan:58 -> TestPlanner.plan
+      passed com.legend.testplan.TestPlanner#plan:58 -> GeneratedTestData.planned
+      passed com.legend.sql.dialect.DuckDbHostOperations#columns:190 -> CatalogModel.copyConversions
+      passed com.legend.planner.Authored#plan:31 -> Targets.of
+      passed com.legend.setup.CsvSeed#steps:135 -> CsvSeed.blockSqls
+      passed com.legend.setup.CsvSeed#steps:126 -> CsvSeed.blockSqls
+      passed com.legend.setup.CsvSeed#sqls:39 -> Step.texts
+      passed com.legend.setup.CsvSeed#sqls:38 -> CsvSeed.steps
+      passed com.legend.setup.CsvSeed#setupSteps:535 -> CsvSeed.steps
+      passed com.legend.setup.CsvSeed#steps:112 -> CsvSeed.steps
+      passed com.legend.setup.CsvSeed#planned:101 -> LoadSteps.rows
+      passed com.legend.setup.CsvSeed#planned:96 -> Sql.runOn
+      passed com.legend.setup.CsvSeed#declaredSteps:576 -> CsvSeed.steps
+      passed com.legend.planner.Targets#of:27 -> Targets.settings
+      passed com.legend.planner.Targets#of:26 -> Targets.readBack
+      passed com.legend.planner.Targets#of:27 -> Targets.transaction
+      passed com.legend.planner.Targets#repeatable:72 -> Targets.settings
+      passed com.legend.planner.Targets#repeatable:73 -> Targets.transaction
+      passed com.legend.planner.Targets#repeatable:72 -> Targets.readBack
+      passed com.legend.planner.Targets#of:78 -> Targets.of
+      passed com.legend.planner.Targets#settings:37 -> Targets.settings
+      passed com.legend.planner.Targets#transaction:92 -> HostOperations.of
+      field com.legend.planner.DataSources$Rewriter#dialect
+      passed com.legend.testplan.DatabaseAsserts#everyAssertPlansStatically:459 -> PlanEnv.of
+      passed com.legend.testplan.DatabaseAsserts#everyAssertPlansStatically:487 -> PlanMaker.gridRead
+      passed com.legend.testplan.DatabaseAsserts#plan:150 -> PlanMaker.gridRead
+      field com.legend.testplan.GeneratedTestData$1#val$dialect
+      passed com.legend.testplan.GeneratedTestData$1#plan:54 -> GeneratedTestData.generated
+      passed com.legend.planner.SystemCatalog#preloaded:103 -> Targets.of
+      passed com.legend.planner.SystemCatalog#target:60 -> SystemCatalog.steps
+      passed com.legend.planner.SystemCatalog#target:55 -> Targets.of
+      passed com.legend.planner.SystemCatalog#seeds:79 -> SystemCatalog.steps
+      passed com.legend.planner.SystemCatalog#forQuery:311 -> SystemCatalog.steps
+      passed com.legend.planner.SystemCatalog#steps:243 -> Ddl.metamodelSteps
+      passed com.legend.planner.SystemCatalog#steps:244 -> Ddl.metamodelRowSteps
+      passed com.legend.planner.SystemCatalog#preload:122 -> SystemCatalog.steps
+      passed com.legend.testplan.BodyDriver$ExecEnv#of:76 -> PlanEnv.of
+      passed com.legend.testplan.BodyDriver$ExecEnv#of:81 -> JudgePlans.target
+      passed com.legend.testplan.BodyDriver$ExecEnv#read:94 -> DataSources.read
+      passed com.legend.testplan.BodyDriver$ExecEnv#withTarget:165 -> PlanEnv.withDialect
+      passed com.legend.planner.OutputPlan#make:101 -> PlanMaker.copyInto
+      passed com.legend.planner.OutputPlan#make:103 -> PlanMaker.countOf
+      passed com.legend.planner.BodyPlanner#bare:437 -> BodyPlanner.lowerAndPrepare
+      passed com.legend.planner.BodyPlanner#lowerAndPrepare:124 -> BodyPlanner.lowerAndPrepare
+      passed com.legend.testplan.RefereeCopy#of:35 -> RefereeCopy.of
+      passed com.legend.testplan.RefereeCopy#of:53 -> Step.texts
+      passed com.legend.testplan.RefereeCopy#of:52 -> Step.texts
+      passed com.legend.testplan.RefereeCopy#of:50 -> RowLoad.writtenIn
+      passed com.legend.testplan.GeneratedTestData#generated:212 -> GeneratedTestData.views
+      passed com.legend.testplan.GeneratedTestData#views:228 -> PlanEnv.of
+      passed com.legend.testplan.GeneratedTestData#planned:51 -> .<init>
+      field com.legend.planner.PlanEnv#dialect
+      passed com.legend.planner.PlanEnv#withDialect:109 -> PlanEnv.<init>
+      passed com.legend.planner.PlanEnv#withOptions:125 -> PlanEnv.<init>
+      passed com.legend.planner.PlanEnv#withPlanRows:79 -> PlanEnv.<init>
+      passed com.legend.planner.PlanEnv#withFrame:145 -> PlanEnv.<init>
+      passed com.legend.planner.PlanEnv#withAfterInlining:73 -> PlanEnv.<init>
+      passed com.legend.planner.PlanEnv#of:64 -> PlanEnv.<init>
+      passed com.legend.planner.PlanEnv#withTableReplace:150 -> PlanEnv.<init>
+      passed com.legend.planner.PlanEnv#withQueryLets:104 -> PlanEnv.<init>
+      passed com.legend.planner.PlanEnv#withFeatures:130 -> PlanEnv.<init>
+      passed com.legend.planner.PlanEnv#withProtocolBody:157 -> PlanEnv.<init>
+      passed com.legend.setup.LoadSteps#rows:122 -> RowLoad.statements
+      field com.legend.planner.PlanMaker$Decided#dialect
+      passed com.legend.planner.PlanAllocations#activityLite:186 -> BodyPlanner.lowerAndPrepare
+
+com.legend.test.Audience  [implemented by the edge]
+    place: HARNESS at com.legend.test.PureTestRunner
+    callers by class: {com.legend.test.PureTestRunner=4}
+    at place com.legend.test.PureTestRunner#run:303 -> admitted
+    at place com.legend.test.PureTestRunner#run:315 -> options
+    at place com.legend.test.PureTestRunner#run:316 -> edgeRun
+    at place com.legend.test.PureTestRunner#runSetup:237 -> admitted
+    carried: 1 field(s), passed along at 3 call(s)
+      field com.legend.test.Audience#PRODUCT
+      passed com.legend.test.PureTestRunner#run:327 -> PureTestRunner.judge
+      passed com.legend.test.PureTestRunner#run:322 -> PureTestRunner.runSetups
+      passed com.legend.test.PureTestRunner#runSetups:256 -> PureTestRunner.runSetup
+
+com.legend.testdatagen.TestDataPlanner$Queries  [implemented by the edge]
+    place: NONE
+    callers by class: {com.legend.testdatagen.TestDataPlanner=1}
+    OUTSIDE  com.legend.testdatagen.TestDataPlanner#seed:716 -> lowered
+    OUTSIDE  com.legend.testplan.GeneratedTestData#seedStrings:102 -> TestDataPlanner.seed (a wrapper)
+    carried: 0 field(s), passed along at 1 call(s)
+      passed com.legend.testplan.GeneratedTestData#seedStrings:102 -> TestDataPlanner.seed
+
+com.legend.testdatagen.TestDataPlanner$Views  [implemented by the edge]
+    place: NONE
+    callers by class: {com.legend.testdatagen.TestDataPlanner$Walk=1}
+    OUTSIDE  com.legend.testdatagen.TestDataPlanner$Walk#view:314 -> fetch
+    carried: 1 field(s), passed along at 3 call(s)
+      field com.legend.testdatagen.TestDataPlanner$Walk#views
+      passed com.legend.testdatagen.TestDataPlanner#plan:120 -> TestDataPlanner.plan
+      passed com.legend.testdatagen.TestDataPlanner#plan:140 -> Walk.<init>
+      passed com.legend.testplan.GeneratedTestData#generated:211 -> TestDataPlanner.plan
+
+com.legend.testexec.EdgeHearing  [implemented by the edge]
+    place: NONE
+    callers by class: {com.legend.testexec.BodyRun=2, com.legend.testexec.TestRunner$Moved=1}
+    OUTSIDE  com.legend.testexec.BodyRun#caughtMessage:53 -> caught
+    OUTSIDE  com.legend.testexec.BodyRun#judged:76 -> judged
+    OUTSIDE  com.legend.testexec.TestRunner$Moved#printed:334 -> printed
+    carried: 1 field(s), passed along at 2 call(s)
+      passed com.legend.testexec.TestRunner#run:111 -> Moved.<init>
+      field com.legend.testexec.BodyRun#hearing
+      passed com.legend.testexec.TestRunner$Moved#<init>:167 -> BodyRun.<init>
+
+com.legend.testexec.EdgeRun  [implemented by the edge]
+    place: NONE
+    callers by class: {com.legend.testexec.TestRunner=1}
+    OUTSIDE  com.legend.testexec.TestRunner#run:99 -> open
+    OUTSIDE  com.legend.testdoor.TestExecution#runFixture:106 -> TestRunner.run (a wrapper)
+    OUTSIDE  com.legend.testdoor.TestExecution#runBody:99 -> TestRunner.run (a wrapper)
+    carried: 0 field(s), passed along at 12 call(s)
+      passed com.legend.testdoor.TestExecution#runProgram:58 -> TestExecution.runProgram
+      passed com.legend.testdoor.TestExecution#runFixture:106 -> TestRunner.run
+      passed com.legend.testdoor.TestExecution#runBody:99 -> TestRunner.run
+      passed com.legend.testdoor.TestExecution#runProgram:49 -> TestRunner.runOpening
+      passed com.legend.testexec.TestRunner#run:89 -> TestRunner.run
+      passed com.legend.testexec.TestRunner#runOpening:62 -> TestRunner.run
+      passed com.legend.testexec.TestRunner#runOpening:69 -> TestRunner.run
+      passed com.legend.test.PureTestRunner#run:327 -> PureTestRunner.judge
+      passed com.legend.test.PureTestRunner#run:322 -> PureTestRunner.runSetups
+      passed com.legend.test.PureTestRunner#judge:366 -> TestExecution.runBody
+      passed com.legend.test.PureTestRunner#runSetup:237 -> TestExecution.runFixture
+      passed com.legend.test.PureTestRunner#runSetups:256 -> PureTestRunner.runSetup
+
+com.legend.testexecutionplan.Edge  [implemented by the edge]
+    place: NONE
+    callers by class: {com.legend.testexec.TestRunner$Moved=5, com.legend.testplan.TestDoor=3}
+    OUTSIDE  com.legend.testexec.TestRunner$Moved#effectRan:439 -> effectRan
+    OUTSIDE  com.legend.testexec.TestRunner$Moved#effectRan:433 -> records
+    OUTSIDE  com.legend.testexec.TestRunner$Moved#seeded:406 -> records
+    OUTSIDE  com.legend.testexec.TestRunner$Moved#seeded:418 -> seeded
+    OUTSIDE  com.legend.testexec.TestRunner$Moved#<init>:157 -> records
+    OUTSIDE  com.legend.testplan.TestDoor#planned:177 -> effect
+    OUTSIDE  com.legend.testplan.TestDoor#planned:181 -> seed
+    OUTSIDE  com.legend.testplan.TestDoor#planned:175 -> records
+    OUTSIDE  com.legend.testplan.TestPlanner#plan:201 -> TestDoor.planned (a wrapper)
+    carried: 2 field(s), passed along at 22 call(s)
+      field com.legend.testplan.PlanningOptions#edge
+      passed com.legend.testplan.PlanningOptions#withOptions:100 -> PlanningOptions.<init>
+      passed com.legend.testplan.PlanningOptions#withStyle:109 -> PlanningOptions.<init>
+      passed com.legend.testplan.PlanningOptions#withUpstreamPlans:117 -> PlanningOptions.<init>
+      passed com.legend.testplan.PlanningOptions#withJudgeMode:89 -> PlanningOptions.<init>
+      passed com.legend.testplan.PlanningOptions#withFeatures:94 -> PlanningOptions.<init>
+      passed com.legend.testplan.PlanningOptions#withCatalogPreloaded:84 -> PlanningOptions.<init>
+      passed com.legend.testplan.PlanningOptions#withJudges:124 -> PlanningOptions.<init>
+      passed com.legend.testplan.PlanningOptions#<init>:67 -> PlanningOptions.<init>
+      passed com.legend.testdoor.TestExecution#runFixture:106 -> TestRunner.run
+      passed com.legend.testdoor.TestExecution#runBody:99 -> TestRunner.run
+      passed com.legend.testdoor.TestExecution#runProgram:49 -> TestRunner.runOpening
+      passed com.legend.testexec.TestRunner#run:89 -> TestRunner.run
+      passed com.legend.testexec.TestRunner#runOpening:62 -> TestRunner.run
+      passed com.legend.testexec.TestRunner#runOpening:69 -> TestRunner.run
+      passed com.legend.testexec.TestRunner#run:111 -> Moved.<init>
+      passed com.legend.testplan.TestPlanner#plan:201 -> TestDoor.planned
+      field com.legend.testexec.TestRunner$Moved#edge
+      passed com.legend.testplan.TestDoor#planned:123 -> TestDoor.planned
+      passed com.legend.testplan.TestDoor#planned:109 -> TestDoor.planned
+      passed com.legend.testplan.TestDoor#planned:138 -> TestDoor.planned
+      passed com.legend.testdoor.ExecuteOptions#recording:116 -> ExecuteOptions.<init>
+      passed com.legend.testdoor.ExecuteOptions#<init>:33 -> PlanningOptions.<init>
+      passed com.legend.testdoor.ExecuteOptions#<clinit>:39 -> ExecuteOptions.<init>
+
+com.legend.testexecutionplan.Extension  [implemented by the edge]
+    place: NONE
+    callers by class: {com.legend.testexecutionplan.TestPlanJson=1}
+    OUTSIDE  com.legend.testexecutionplan.TestPlanJson#extension:381 -> getClass
+    OUTSIDE  com.legend.testexecutionplan.HostJson#wHjEdgeJudged:610 -> TestPlanJson.extension (a wrapper)
+    carried: 2 field(s), passed along at 10 call(s)
+      passed com.legend.testplan.HostSideBatching#columns:201 -> Printed.<init>
+      passed com.legend.testplan.JudgePlans#plannedSide:243 -> Printed.<init>
+      passed com.legend.testexecutionplan.TestPlanJson#extension:376 -> ExtensionCodec.write
+      passed com.legend.testexecutionplan.TestPlanJson#extensions:365 -> TestPlanJson.extension
+      passed com.legend.testexecutionplan.TestPlanJson#side:293 -> TestPlanJson.extension
+      passed com.legend.testexecutionplan.TestPlanJson#readSide:495 -> Printed.<init>
+      passed com.legend.testexecutionplan.HostJson#wHjEdgeJudged:610 -> TestPlanJson.extension
+      passed com.legend.testexecutionplan.HostJson#rHjEdgeJudged:633 -> EdgeJudged.<init>
+      field com.legend.testexecutionplan.TestPlan$Side$Printed#print
+      passed com.legend.testexec.TestRunner$Moved#printed:334 -> EdgeHearing.printed
+      passed com.legend.testplan.EdgeJudgedPlans#plan:59 -> EdgeJudged.<init>
+      field com.legend.testexecutionplan.HostJudgment$EdgeJudged#judgment
+
+com.legend.testexecutionplan.ExtensionCodec  [implemented by the edge]
+    place: NONE
+    callers by class: {com.legend.testexecutionplan.TestPlanJson=2}
+    OUTSIDE  com.legend.testexecutionplan.TestPlanJson#extension:376 -> write
+    OUTSIDE  com.legend.testexecutionplan.TestPlanJson#readExtension:388 -> read
+    OUTSIDE  com.legend.testexecutionplan.HostJson#wHjEdgeJudged:610 -> TestPlanJson.extension (a wrapper)
+    OUTSIDE  com.legend.testexecutionplan.HostJson#rHjEdgeJudged:624 -> TestPlanJson.readExtension (a wrapper)
+
+com.legend.testplan.UpstreamPlans  [implemented by the edge]
+    place: NONE
+    callers by class: {com.legend.testplan.SeedSqlForms=2, com.legend.testplan.TestPlanner=2}
+    OUTSIDE  com.legend.testplan.TestPlanner#afterInlining:276 -> afterInlining
+    OUTSIDE  com.legend.testplan.TestPlanner#plan:54 -> check
+    OUTSIDE  com.legend.testplan.SeedSqlForms#assertForm:56 -> engineSeedSql
+    OUTSIDE  com.legend.testplan.SeedSqlForms#assertForm:38 -> engineSeedSqlFromRecords
+    OUTSIDE  com.legend.testdoor.TestExecution#planBody:91 -> TestPlanner.plan (a wrapper)
+    OUTSIDE  com.legend.testdoor.TestExecution#runProgram:49 -> TestPlanner.plan (a wrapper)
+    OUTSIDE  com.legend.testplan.BodyDriver$ExecEnv#of:80 -> TestPlanner.afterInlining (a wrapper)
+    carried: 1 field(s), passed along at 9 call(s)
+      field com.legend.testplan.PlanningOptions#upstreamPlans
+      passed com.legend.testplan.PlanningOptions#withOptions:100 -> PlanningOptions.<init>
+      passed com.legend.testplan.PlanningOptions#withStyle:109 -> PlanningOptions.<init>
+      passed com.legend.testplan.PlanningOptions#withUpstreamPlans:117 -> PlanningOptions.<init>
+      passed com.legend.testplan.PlanningOptions#withJudgeMode:89 -> PlanningOptions.<init>
+      passed com.legend.testplan.PlanningOptions#withFeatures:94 -> PlanningOptions.<init>
+      passed com.legend.testplan.PlanningOptions#withCatalogPreloaded:84 -> PlanningOptions.<init>
+      passed com.legend.testplan.PlanningOptions#withJudges:124 -> PlanningOptions.<init>
+      passed com.legend.testplan.PlanningOptions#<init>:67 -> PlanningOptions.<init>
+      passed com.legend.testdoor.ExecuteOptions#withUpstreamPlans:96 -> PlanningOptions.withUpstreamPlans

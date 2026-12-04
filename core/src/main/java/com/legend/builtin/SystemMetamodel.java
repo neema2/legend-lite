@@ -187,7 +187,9 @@ public final class SystemMetamodel {
 
     /** The execution-activity kinds (real Activity subclasses: the
      * relational activity carries the SQL the platform ran — its own
-     * render; the aggregation-aware activity the routed query's print):
+     * render; the aggregation-aware activity the set its query was routed
+     * to, a product fact (census C15, 2026-12-03: legend-engine's door
+     * prints the routed query from it where a test reads it)):
      * {class FQN, kind spelling, set id, own property lines}. An
      * execute()'s activities are ROWS under the call's scope
      * (PlanAllocations.registerActivityRows). */
