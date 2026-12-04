@@ -208,6 +208,62 @@ the goal's table), recorded in `AGENTS.md`.
 
 ## 6. The plan
 
+### 6.0 The whole plan, end to end, in plain English (as told to the user, 2026-12-04, to "what is the end to end proposed plan as of now for everything in plain English")
+
+**Where it ends.** The core (compiler, planner, exec) can be read without knowing compatibility exists. Three things
+sit around it and nothing else: the type-checker turns each edition's meaning into ordinary calls; a door adapts a
+request on the way in and a typed answer on the way out; the test runner can ask the harness one kind of question,
+at an assert, with typed values. A guard that reads the compiled code proves it and keeps it so.
+
+**1. The test run talks to the harness only at an assert.** The biggest block of what is left.
+- Printing through one typed call: DONE (build C, merged on the working branch).
+- An error's wording asked in one place: DONE (with build C).
+- An SQL-text assert judged at the assert, the rows always deciding: proven as a spike; to BUILD.
+- SQL-text asserts recognised once at the door before planning, so the test planner stops asking the harness about
+  them: BEING SPIKED. The two are built together, once, when the spike has reported and been audited.
+- The reference database filled from the test plan's own setup steps: works today in a heavier form; lean form
+  designed; built last.
+- "Matched on nothing" reported as its own outcome: small; with the build.
+After this the test run asks the harness three things, all at an assert: print this side, word this error, judge
+these sides. Whether those three become literally one kind of call is a design step after them, not yet looked at.
+
+**2. The planner calls out at one point.**
+- The step after inlining as one call: BUILT (build B), its audit's fixes in progress. Three roads lead to it.
+- The planner's two inlining passes merged, so one road leads to it: NOT STARTED; a spike first, its size unknown.
+- The door object the planner asks questions (`PlanStyle`) deleted; what is left of it is connection data: spiked,
+  stands with conditions; built after the merge above.
+- Later, with data: whether the step is needed at all. It exists to produce legend-engine's SQL and plan texts for
+  tests. If the tests no longer need our text for a verdict (being counted), the step can go, or become a product
+  feature that shows a query's plan. Decided when the count is in; nothing is built for it now.
+
+**3. What is left alone, because it is already the right shape.**
+- The H2 setup SQL translation stays a SQL dialect the harness supplies, chosen by the connection's data. No work.
+- One old gap beside it is closed whatever else happens: setup SQL on a runtime handed to `execute(...)` is silently
+  dropped today; it should be refused by name (the user's decision).
+
+**4. The measure and the guard.**
+- The user rules what is counted: a POINT (the door, the step after inlining, the harness's entry) has one way in; a
+  LAYER the product would have anyway (a SQL dialect, a result writer, error wording) is reported, not driven to zero;
+  what must reach zero is calls from the middle of the planner and the test runner into things that exist only for
+  compatibility.
+- The scoreboard spike becomes the guard: it reads the compiled classes, is pinned shrink-only, has tests that it
+  bites, and the old count is retired. A dozen small unclassified calls are placed then.
+
+**5. Landing.**
+- Each piece goes onto the step branch only in final form: proven, measured on both corpus lanes, independently
+  audited.
+- The corpus rosters are regenerated once; every answer that moved is put to the user in one list before it lands.
+- The outside checks run once, on the final commit: CI on the pull request, the database lanes, the heavy tests.
+- The pull request's branch and `main` only on the user's word.
+
+**Not planned:** rewriting the edition rows as a Pure library (today's shape is right); folding the referee's own row
+comparison into the host judge (wanted, not known to be reachable; last, if at all).
+
+**What the user is asked along the way,** in the order it comes up: build B's one moved product answer and four guard
+rows; the reworded line of the goals of record and one failure wording, when the SQL-text assert is built; the
+refusal for the dropped setup SQL; the measure's definition and the goal's table to match; whether the step after
+inlining stays, once the count is in; the list of moved answers at the landing.
+
 ### 6.1 The referee, in four parts
 
 | Part | End state | Where it stands |
