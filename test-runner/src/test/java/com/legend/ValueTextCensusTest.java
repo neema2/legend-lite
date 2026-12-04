@@ -64,7 +64,8 @@ class ValueTextCensusTest {
             Map.entry("test-runner/src/main/java/com/legend/testplan/BodyKinds.java", 1),
             Map.entry("test-runner/src/main/java/com/legend/testplan/DatabaseJudge.java", 1),
             // (testplan/JudgmentFacts.java, 1 -> 0, 2026-12-04, the one-seam program's build 1 and its audit, fix 3: enumsOf's
-            // integer source value's text moved with it to compatibility, compat.SqlTextReads; a shrink)
+            // integer source value's text moved with it to compatibility, compat.SqlTextReads, outside this census's
+            // packages: A MOVE, NOT A SHRINK (labelled by the build's second audit), the site's net 0)
             Map.entry("test-runner/src/main/java/com/legend/testplan/TestKinds.java", 1),
             Map.entry("test-runner/src/main/java/com/legend/testexec/AssertRuns.java", 1),
             Map.entry("test-runner/src/main/java/com/legend/testexec/HostJudgments.java", 1),

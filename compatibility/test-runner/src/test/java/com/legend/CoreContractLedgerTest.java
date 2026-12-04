@@ -159,8 +159,11 @@ class CoreContractLedgerTest {
      *  the lambdas that read it -- testCrossDbPlanGenerationWithRelationFromWithOnlyRuntimes lost its verdict): the door
      *  asks the source too, as the planner's LetPlanner.unreadAsStatements does, through the compiler's own helpers --
      *  TypedQuery#resolved(), SourceSubst#letName, SourceSubst#freeVarsOfBody: +3. Measured, the lists in the test's
-     *  outputs. */
-    static final int CONTRACT_MEMBERS = 1381;
+     *  outputs.
+     *  1,381 -> 1,382, PENDING THE USER'S WORD (2026-12-04, the one-seam program's build 1 and its second audit, item 3:
+     *  no static of the door's own): diagnostics.Census#incKeyed, the core's one census owner, where the door counts the
+     *  SQL-text asserts it does not claim, by reason (until then a static map of the door's). Measured. */
+    static final int CONTRACT_MEMBERS = 1382;
 
     /** Count 5's public face: the core's test-only units the test runner and compatibility call directly. Measured
      *  2026-11-30, as above: 240 (of 442 test-only units in all: the count 5 research's 769, less the collector's and

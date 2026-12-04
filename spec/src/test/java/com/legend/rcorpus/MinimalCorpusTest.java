@@ -405,7 +405,8 @@ public class MinimalCorpusTest {
         // the SQL-text asserts the corpus's door saw and did not claim, by reason (the one-seam program's build 1 and
         // its audit, 2026-12-04, fix 8: no silent path): displayed with the referee's census, before any check, so a
         // roster that differs never hides it
-        System.out.println("[corpus2] sql-text-unclaimed " + com.legend.compat.SqlTextAtTheDoor.unclaimed());
+        System.out.println("[corpus2] sql-text-unclaimed " + com.legend.diagnostics.Census.family(
+                com.legend.compat.SqlTextAtTheDoor.UNCLAIMED_CENSUS));
         // the slowest tests (wall time includes the package session's setups
         // when this test opened it) — the timing ledger a slow run reads
         elapsed.entrySet().stream()

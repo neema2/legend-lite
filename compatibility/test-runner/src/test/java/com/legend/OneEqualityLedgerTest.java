@@ -211,14 +211,19 @@ class OneEqualityLedgerTest {
     // 12,093 -> 12,070 (2026-12-03, the one-edition program's L7, census C10 and C11, a shrink: the plan style's two-form
     // list and DateTime texts deleted -- a list's text Pure's [a, b] in every edition, TaggedLists.print over
     // Scalars.bracketed, its JSON form and the edge's forms gone).
-    // 12,038 -> 12,112, PENDING THE USER'S WORD (2026-12-04, the one-seam program's build 1 and its audit, fix 7;
-    // measured). The build first pinned 12,070 -> 12,038 by a MOVE (the node's planning taken out of AssertVerdicts into
-    // a file this ledger did not count); the audit refused it, and both files are counted now: testplan/
-    // EdgeJudgedPlans.java (the plan of the door's node, 86 lines) and compat/SqlTextReads.java (the door's reads,
-    // 144 lines, AssertVerdicts' unpagedRead and JudgmentFacts' enumsOf until fix 3, counted where they landed). Against
-    // the base's 12,070: +42, which deletion did not take back (the text origins, the system-routed appeal re-plan, the
-    // old arm's gates). The growth is the generic node's planning; the user's to rule.
-    private static final int LINES = 12_112;
+    // 12,070, the base's, KEPT (2026-12-04, the one-seam program's build 1 and its two audits): this pin goes up only on
+    // the user's quoted word, never on a note, so the build does not move it, and THIS TEST IS RED on the build's
+    // branch until the user rules. Measured on the build: 12,112 (+42). Which files moved and why: the counted files
+    // grew by the generic node's planning, testplan/EdgeJudgedPlans.java (+86), and by the door's reads moved into the
+    // count, compat/SqlTextReads.java (+144: AssertVerdicts' unpagedRead and JudgmentFacts' enumsOf and its decoding,
+    // counted where they landed, the first audit's fix 7); AssertVerdicts.java fell by 105 and JudgmentFacts.java by 83
+    // (the old arm's gates, the hold, the text origins, the moved reads). No method of the counted files lost its last
+    // caller to the build, so no dead comparison code was left to delete (searched, the second audit's item 1). Across
+    // the SQL-text assert's own files the code fell by 1,290 lines net, all lines counted as here (3,009 -> 1,719: the
+    // old arm's twelve classes deleted, SqlTextVerdicts 1,609 -> 430, SqlTextRuns 281 -> 91, Appeals 341 -> 72, the
+    // door's SqlTextAtTheDoor 982 and SqlTextReads 144 added). The user's to rule: raise this pin to 12,112, or ask for
+    // 42 lines deleted first.
+    private static final int LINES = 12_070;
 
     /** The ceiling of the CLEAN equality's own classes ({@link #CLEAN_EQUALITY}), counted apart from the
      *  old code (the user, 2026-11-28: "Yes own pin for new classes"; the ceiling ruled the same day with the design,

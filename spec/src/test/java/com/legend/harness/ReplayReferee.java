@@ -676,8 +676,12 @@ public final class ReplayReferee implements com.legend.compat.SqlReplayReferee {
             for (String written : t.values()) {
                 // a date-time seeded in the connection's zone (batch 86): the door carries the UTC text and the zone,
                 // the referee shifts it here (the one-seam program's build 1 and its audit, 2026-12-04: the harness's
-                // main code holds no zone arithmetic)
-                String v = "datetime".equals(t.kind()) && t.zone() != null ? inZone(written, t.zone()) : written;
+                // main code holds no zone arithmetic). Only a value written as an ISO timestamp is an instant to
+                // shift; a Year or a year and month of a date-time list stays as written, as the door wrote it before
+                // the move (the build's second audit: shifted, '2014' raised a DateTimeParseException)
+                String zone = t.zone();
+                String v = "datetime".equals(t.kind()) && zone != null && ISO_TIMESTAMP.matcher(written).matches()
+                        ? inZone(written, zone) : written;
                 String lit = switch (t.kind()) {
                     case "date" -> "DATE '" + v + "'";
                     // pure date literals are UTC; H2's TIMESTAMP parser
@@ -693,6 +697,11 @@ public final class ReplayReferee implements com.legend.compat.SqlReplayReferee {
         }
         return out;
     }
+
+    /** A UTC ISO timestamp as the door writes one ({@code SqlTextVerdicts.isoTimestamp}): a date, an hour, minutes,
+     *  seconds, and its sub-second digits where written. */
+    static final java.util.regex.Pattern ISO_TIMESTAMP =
+            java.util.regex.Pattern.compile("\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?");
 
     /** A UTC ISO timestamp text re-spelled at the same INSTANT in {@code zone} (the engine's dbTimeZone literal rule --
      *  the shape, with its sub-second digits, kept; batch 86; the lowering's {@code LiteralSpelling.inZone}). The

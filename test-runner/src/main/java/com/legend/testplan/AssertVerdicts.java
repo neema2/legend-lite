@@ -1526,7 +1526,7 @@ public final class AssertVerdicts {
     // (ReplayGates and replayFacts, the referee's gates, with their sort-key walk: moved to the edge's ReplayGates,
     // 2026-11-18, the edge audit's J40 -- the referee is the edge's, G6)
 
-    // (unpagedRead, the rows read without its tail page: moved to the corpus's door, compat.SqlTextVerdicts, with the
+    // (unpagedRead, the rows read without its tail page: moved to the corpus's door, compat.SqlTextReads, with the
     // EngineTextPlanning facade deleted -- the one-seam program's build 1 and its audit, 2026-12-04)
     private static final String FQ_TO_STRING =
             com.legend.compiler.element.type.PlatformTypes.TO_STRING;
