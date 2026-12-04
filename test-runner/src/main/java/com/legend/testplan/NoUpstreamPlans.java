@@ -6,11 +6,13 @@ package com.legend.testplan;
 import java.util.List;
 
 /**
- * THE PRODUCT'S ANSWER TO THE SEED-SQL HOOK ({@link UpstreamPlans}, the plan-text hook until build 3 of the one-edition
- * program and its audit's fix F5, 2026-12-04; the one-edition program's audit of 2026-12-03: an
- * absent hook, checked where it was read, was a decision by who is asking in each reader -- as {@code
- * testexec.NoEdgeRun.NONE} answers the run hook). It answers nothing: a call of a function whose value the core does not
- * compute is refused by name ({@code planner.StepAfterInlining#refusal}) -- a seed's setup SQL in legend-engine's text.
+ * THE PRODUCT'S ANSWER TO THE SEED-SQL-TEXT HOOK ({@link UpstreamPlans}: legend-engine's seed SQL text where a test asserts
+ * on it; the plan-text hook until build 3 of the one-edition program and its audit's fix F5, 2026-12-04; the one-edition
+ * program's audit of 2026-12-03: an absent hook, checked where it was read, was a decision by who is asking in each
+ * reader -- as {@code testexec.NoEdgeRun.NONE} answers the run hook). It answers nothing: lite writes no text of
+ * legend-engine's, so a test body on lite's own door that asserts on a seed's setup SQL text is refused by name, by the
+ * refusal of a function whose value the core does not compute ({@code planner.StepAfterInlining#refusal}, register
+ * S427).
  * (It refused a body binding a plan handle too, until the audit of build 3 of the one-edition program, its fix F1,
  * 2026-12-04; and the product's step after inlining, {@code StepAfterInlining.REFUSING}, until build 3's commit Z.) Every other implementation is
  * the tests' harness's ({@code compat.EnginePlanTexts}).
