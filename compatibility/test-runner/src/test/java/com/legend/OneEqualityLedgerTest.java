@@ -57,7 +57,13 @@ class OneEqualityLedgerTest {
             "compiler/spec/AssertConditions.java",
             "sql/dialect/SameValuesForm.java",
             // the comparison families (step 6B, slice 7, T1, 2026-11-28): which functions are comparisons
-            "builtin/Comparisons.java");
+            "builtin/Comparisons.java",
+            // the test planner's plan of an assert a compatibility door hands its edge, AssertVerdicts's until the one-seam
+            // program's build 1 (2026-12-04): counted (its audit, fix 7)
+            "testplan/EdgeJudgedPlans.java",
+            // the corpus's door's reads, AssertVerdicts's unpagedRead and JudgmentFacts's enumsOf until the build's audit
+            // (2026-12-04, fix 3): counted where they landed, a move lowers nothing
+            "compat/SqlTextReads.java");
 
     /** The lines of {@link #COMPARISON_CODE}, all of them (comments are part of what a reader must hold). 13,470 on
      *  2026-11-28, the landed slices 1 to 6 of step 6B. The finish line is under the 12,556 it started from, and is
@@ -205,13 +211,14 @@ class OneEqualityLedgerTest {
     // 12,093 -> 12,070 (2026-12-03, the one-edition program's L7, census C10 and C11, a shrink: the plan style's two-form
     // list and DateTime texts deleted -- a list's text Pure's [a, b] in every edition, TaggedLists.print over
     // Scalars.bracketed, its JSON form and the edge's forms gone).
-    // 12,070 -> 12,038 (2026-12-04, the one-seam program's build 1, measured; PART DELETION, PART MOVE, said plainly for
-    // the user's ruling): testplan/AssertVerdicts.java 1,841 -> 1,809 lines. The old SQL-text arm's gates and root arms,
-    // and the not-a-constant and dual-golden branches, deleted (about 40 lines net, with the dispatch of the door's node
-    // added); the node's planning itself, which compares nothing (it plans an assert's sides for the edge), stands in a
-    // class of its own, testplan/EdgeJudgedPlans.java (86 lines, not on this ledger's list). Had it stayed in
-    // AssertVerdicts this ledger would read about 12,104, over the old ceiling.
-    private static final int LINES = 12_038;
+    // 12,038 -> 12,112, PENDING THE USER'S WORD (2026-12-04, the one-seam program's build 1 and its audit, fix 7;
+    // measured). The build first pinned 12,070 -> 12,038 by a MOVE (the node's planning taken out of AssertVerdicts into
+    // a file this ledger did not count); the audit refused it, and both files are counted now: testplan/
+    // EdgeJudgedPlans.java (the plan of the door's node, 86 lines) and compat/SqlTextReads.java (the door's reads,
+    // 144 lines, AssertVerdicts' unpagedRead and JudgmentFacts' enumsOf until fix 3, counted where they landed). Against
+    // the base's 12,070: +42, which deletion did not take back (the text origins, the system-routed appeal re-plan, the
+    // old arm's gates). The growth is the generic node's planning; the user's to rule.
+    private static final int LINES = 12_112;
 
     /** The ceiling of the CLEAN equality's own classes ({@link #CLEAN_EQUALITY}), counted apart from the
      *  old code (the user, 2026-11-28: "Yes own pin for new classes"; the ceiling ruled the same day with the design,
@@ -312,7 +319,10 @@ class OneEqualityLedgerTest {
 
     private static Path source(String file) {
         // under the root, or where its files moved (step 9's S5, 2026-11-30: the three testplan/ files of
-        // COMPARISON_CODE to test-runner/); fails by name when it is not one declared source
-        return SourceFiles.fileWithMoved(ROOT, file);
+        // COMPARISON_CODE to test-runner/); compatibility's own under its tree (the one-seam program's build 1 and its
+        // audit, 2026-12-04: the door's reads, counted where they landed); fails by name when it is not one declared source
+        return file.startsWith("compat/")
+                ? SourceFiles.fileWithMoved("compatibility/test-harness/src/main/java/com/legend", file)
+                : SourceFiles.fileWithMoved(ROOT, file);
     }
 }

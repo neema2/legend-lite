@@ -440,14 +440,8 @@ class EdgeOnlyMembersTest {
                     "2026-12-02: the judges a door allows, set by the doors (compat.HarnessDoor, EngineProjectAudience)"),
             Map.entry("com.legend.testplan.PlanningOptions#withJudges(java.util.Set)",
                     "2026-12-02: the test planner's options with a door's judges, ExecuteOptions#withJudges's one step"),
-            // PENDING THE USER'S WORD (2026-12-04, the one-seam program's build 1, its stage 3): an SQL-text assert's rows
-            // leg reports an empty-against-empty match as its own outcome (compat.SqlTextRuns, MATCH_EMPTY), reading our
-            // rows' count off the typed side the run handed it -- the test plan's TypedSide, whose row count only the edge
-            // reads in main code (the referee, which reads its rows too, is test code)
-            Map.entry("com.legend.testexecutionplan.TypedSide#rowCount()",
-                    "2026-12-04: our rows' count, read by the edge's rows leg to report an empty match apart (build 1)"),
-            Map.entry("com.legend.testexecutionplan.TypedSide#rows()",
-                    "2026-12-04: our rows, read through rowCount by the edge's rows leg (build 1)"),
+            // (TypedSide#rowCount and #rows, read by the edge's rows leg to report an empty match apart: gone 2026-12-04,
+            // the one-seam program's build 1 and its audit, fix 5 -- the harness's referee counts it, test code; a shrink)
             // (ExecuteOptions#withSqlTextArm and PlanningOptions#withSqlTextArm, the harness's SQL-text arm installed by
             // the door definition: deleted 2026-12-04 with the arm, the one-seam program's build 1; a shrink)
             // the plan texts answered after inlining by the step the harness's door installs (the one-edition program's

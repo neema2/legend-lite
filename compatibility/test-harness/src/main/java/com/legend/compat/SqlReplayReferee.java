@@ -110,7 +110,7 @@ public interface SqlReplayReferee {
      * {@code kind} the literal's Pure type ({@code date}, {@code
      * datetime}, {@code string}, {@code integer}). The referee spells the
      * table in its own dialect. */
-    record TempTable(String name, String kind, java.util.List<String> values) {
+    record TempTable(String name, String kind, java.util.List<String> values, @com.legend.base.Nullable String zone) {
     }
 
     /** {@link #verify} with the golden's temp tables materialized on the

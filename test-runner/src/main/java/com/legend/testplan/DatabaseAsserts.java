@@ -78,27 +78,18 @@ final class DatabaseAsserts implements TestDoor.Asserts {
     }
 
     /** {@link #plan(TypedQuery, String, BodyDriver.ExecEnv)}; {@code systemRouted}: {@code env}'s session is the
-     *  graph's system database (M10a), where an engine-text assert's appeal would read the user store on the wrong
-     *  database: such a body is the walk's (M10b). */
+     *  graph's system database (M10a); an assert judged at the edge in such a body is refused by name (TestPlanner,
+     *  the one-seam program's build 1 and its audit, 2026-12-04). */
     static @Nullable DatabaseAsserts plan(TypedQuery typed, String runtime, BodyDriver.ExecEnv env,
             boolean systemRouted) {
-        return plan(typed, runtime, env, systemRouted, null, List.of(), "");
-    }
-
-    /** {@link #plan(TypedQuery, String, BodyDriver.ExecEnv, boolean)} for a SYSTEM-ROUTED body ({@code bodyEnv}
-     *  non-null): an engine-text assert's compatibility appeal reads the user's tables on {@code bodyEnv}, the body's
-     *  own environment ({@code ExecEnv.appealOn}), its verdict row on the program's -- the host judge's split (M10c
-     *  item 10), the database judge's since 2026-11-06 (the walk deletion's step 3). */
-    static @Nullable DatabaseAsserts plan(TypedQuery typed, String runtime, BodyDriver.ExecEnv env,
-            BodyDriver.@Nullable ExecEnv bodyEnv) {
-        return plan(typed, runtime, env, bodyEnv != null, bodyEnv, List.of(), "");
+        return plan(typed, runtime, env, systemRouted, List.of(), "");
     }
 
     /** {@link #plan(TypedQuery, String, BodyDriver.ExecEnv, boolean)} over a body whose statements follow {@code lets}
      *  (a branch's side: the value lets before the branch, the outer body's, already planned there), its segments'
      *  stamps named under {@code place} (the side's place in the outer body: no two fused statements share a stamp). */
     private static @Nullable DatabaseAsserts plan(TypedQuery typed, String runtime, BodyDriver.ExecEnv env,
-            boolean systemRouted, BodyDriver.@Nullable ExecEnv bodyEnv, List<TypedSpec> lets, String place) {
+            boolean systemRouted, List<TypedSpec> lets, String place) {
         SpecCompiler specs = typed.specs();
         if (!plannable(typed, systemRouted)) {
             com.legend.diagnostics.Diagnostics.judgeDecline("unplanned", "", "the body reaches a lineage scan");
@@ -223,9 +214,9 @@ final class DatabaseAsserts implements TestDoor.Asserts {
                 TestPlan.Side condition = JudgePlans.plannedSide(parts.condition(), letPrefix, specs, env, false,
                         HostSides.Fold.NONE, null).side();
                 DatabaseAsserts then = plan(AssertBranch.body(typed, parts.then()), runtime, env, systemRouted,
-                        bodyEnv, letPrefix, place + i + "t.");
+                        letPrefix, place + i + "t.");
                 DatabaseAsserts otherwise = then == null ? null : plan(AssertBranch.body(typed, parts.otherwise()),
-                        runtime, env, systemRouted, bodyEnv, letPrefix, place + i + "e.");
+                        runtime, env, systemRouted, letPrefix, place + i + "e.");
                 if (then == null || otherwise == null) {
                     return null;
                 }
@@ -307,10 +298,6 @@ final class DatabaseAsserts implements TestDoor.Asserts {
             AssertVerdicts.SpliceHook hook = BodyDriver.spliceHook(frames, letPrefix, specs, benv)::apply;
             AssertVerdicts.DatabasePlan outcome;
             try {
-                if (bodyEnv != null) {
-                    // a system-routed body (above): an engine-text assert's appeal planned on the body's environment
-                    at = at.withAppealOn(bodyEnv);
-                }
                 outcome = AssertVerdicts.planDatabase(batch, bare, letPrefix, specs, at, hook);
             } catch (RuntimeException e) {
                 // the gate's own classification raised (a side's planning): an error upstream raises at run is a wall

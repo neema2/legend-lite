@@ -632,6 +632,9 @@ public class MinimalCorpusTest {
             }
         }
         System.out.println("[corpus2] referee-faults=" + faults);
+        // the SQL-text asserts the corpus's door saw and did not claim, by reason (the one-seam program's build 1 and
+        // its audit, 2026-12-04, fix 8: no silent path)
+        System.out.println("[corpus2] sql-text-unclaimed " + com.legend.compat.SqlTextAtTheDoor.unclaimed());
         java.util.Map<String, Integer> lenTests = new java.util.LinkedHashMap<>();
         for (String k : com.legend.harness.RefereeVerify.LENIENCY_CENSUS.keySet()) {
             lenTests.merge(k.substring(0, k.indexOf(' ')), 1, Integer::sum);

@@ -192,16 +192,15 @@ class PlanTypesAreDataTest {
                     + " Appeal.Read.failure, B3)"),
             Map.entry("Failure.unjudgedReason", "why an assert is unjudged: none on the product's planned road since D"
                     + " (an unjudged decline refuses the body at planning); the edge's appeal path still records one"
-                    + " (SqlTextVerdicts' Failures.of) -- removed with that path (B3)"),
+                    + " (SqlTextVerdicts' Failures.of) -- removed with that path (B3)"));
             // (the host judge's assert words decided at planning -- AllRows.message, Decided.message,
             // Messaged.unplanned: records since 2026-11-21, item 3's S3, assert verdicts as records)
             // the compatibility edge's records in a test plan, withdrawn from the run with E1 (B3)
             // (Appeal$Unlisted.message, Appeal.contract and EngineTextJudgment.decline, the old SQL-text arm's records:
             // gone 2026-12-04 with the arm and the hold, the one-seam program's build 1; a shrink)
-            // a carried side's planning failure of a class off the plan's closed list, its words, which the edge reads to
-            // word the assert's decline (the one-seam program's build 1, 2026-12-04: Appeal$Unlisted.message, moved)
-            Map.entry("HostJudgment$CarriedRead.unlistedMessage", "a carried side's planning failure off the closed list,"
-                    + " its message -- the edge's decline words, B3"));
+            // (HostJudgment$CarriedRead.unlistedMessage, a carried side's planning failure off the plan's closed list:
+            // gone 2026-12-04, the one-seam program's build 1 and its audit, fix 6 -- such a failure raises, no value; a
+            // shrink)
 
     /** THE TEXT A PLAN HOLDS THAT IS A FACT, every component reviewed (the BE audit 3's M2, 2026-11-21: until then
      *  the guard flagged a component by its NAME alone, so prose under another name passed -- now default-deny: a text
@@ -290,13 +289,18 @@ class PlanTypesAreDataTest {
             Map.entry("a code: a kind, a form, a type's spelling, a slot, a style's name", Set.of(
                     // (Appeal$Rows.planBindings and .sortKeys: the door's record's since 2026-12-04, build 1, a move;
                     // its contract the dialect a reference cannot replay, by name)
-                    "Appeal$Enums.decodes", "Appeal$InListSeed.kind", "SqlTextAtTheDoor$Judged.planBindings",
+                    "Appeal$Enums.decodes", "Appeal$InListSeed.kind",
+                    // the connection's zone a seed's date-time values are seeded in (2026-12-04, the one-seam program's
+                    // build 1 and its audit: carried for the harness's referee to apply), a zone id
+                    "Appeal$InListSeed.zone", "SqlTextAtTheDoor$Judged.planBindings",
                     "SqlTextAtTheDoor$Judged.sortKeys", "SqlTextAtTheDoor$Judged.contract", "Appeal$TempTable.kind",
                     "Assertion.family", "BodyFacts.shape",
                     "ExecutionPlan$Binding$Array.elementSqlType", "ExecutionPlan$Binding$One.nullType",
                     "ExecutionPlan$Column.slot", "ExecutionPlan$Column.type", "ExecutionPlan$LoadStep$Stream.plane",
                     "ExecutionPlan$Parameter.type", "ExecutionPlan$Sql.stamp", "ExecutionPlan$Update.count",
-                    "HostJudgment$EdgeJudged.sideOrigin", "HostJudgment$Negated.kind",
+                    // (HostJudgment$EdgeJudged.sideOrigin: the door's census label, gone 2026-12-04 with the build's
+                    // audit, fix 4; a shrink)
+                    "HostJudgment$Negated.kind",
                     // (HostJudgment$Rendered's aForm, eForm and form: the judgment deleted 2026-11-29, the edition
                     // program's step 8 -- a relation's text is a String, compared by the equality)
                     "HostJudgment$RowArg$Literal.carrier", "HostJudgment$SideFacts.declared",
@@ -321,7 +325,8 @@ class PlanTypesAreDataTest {
                     // EngineTextJudgment.name: the door's record's and a carried read's since 2026-12-04, build 1, a move)
                     "Appeal$Enums.enums", "Appeal$Enums.properties", "SqlTextAtTheDoor$Judged.classFqn",
                     "SqlTextAtTheDoor$Judged.mappingFqn", "Appeal$TempTable.name",
-                    "HostJudgment$CarriedRead.unlistedClass", "SqlTextAtTheDoor$Judged.name",
+                    // (HostJudgment$CarriedRead.unlistedClass: gone 2026-12-04, the build's audit, fix 6; a shrink)
+                    "SqlTextAtTheDoor$Judged.name",
                     "Assertion.listenerName", "ExecutionPlan$Column.name",
                     "ExecutionPlan$Keyed$Fixed.field", "ExecutionPlan$Keyed$PerKey.field",
                     "ExecutionPlan$Keyed.keyFields", "ExecutionPlan$LoadStep$Attach.as",

@@ -271,8 +271,8 @@ final class HostJudgments {
     /**
      * THE ONE DISPATCH: {@code j}, the comparison a planned arm named with the facts it read at planning, judged over
      * {@code sides} (the arm's rows, shaped, in its order). Every arm's function takes the record and the rows and
-     * nothing else -- no typed tree, no let prefix, no model, no environment (but for the engine-text asserts' appeal,
-     * {@link HostJudgment.EdgeJudged}, the one named exception: M10b): the sink holds data. Null where the
+     * nothing else -- no typed tree, no let prefix, no model, no environment (an assert a door handed its edge,
+     * {@link HostJudgment.EdgeJudged}, is the edge's to judge over the rows it carries): the sink holds data. Null where the
      * judgment declines the sides it read (the walk's generic path continues).
      */
     static @com.legend.base.Nullable TypedSide judge(HostJudgment j, List<TypedSide> sides,

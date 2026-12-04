@@ -366,65 +366,8 @@ public final class ReplayReferee implements com.legend.compat.SqlReplayReferee {
     // legend-engine's own H2, and the run's session is for the plan's statements alone; every golden replays on the
     // referee's copy, verifyAuto)
 
-    /** TDG 49er replay (docs/TDG_LANE_CHARTER.md residue): BOTH sides
-     * are FETCH texts — the GOLDEN rides the ordinary family-mirror H2
-     * route (pending seeds applied), OURS runs on the ambient session;
-     * rows compare ORDER-INSENSITIVELY under the shared cell canon
-     * (two-sided comparison policy: neither side's incidental row order
-     * is contract — the fetches carry no ORDER BY). null = VERIFIED
-     * match; text = REAL divergence; Unverifiable = the caller's
-     * counted decline. */
-    public static @com.legend.base.Nullable String tdgSqlReplay(
-            java.util.@com.legend.base.Nullable List<com.legend.compat.RawLedger.Raw> seeds,
-            String goldenSql, Connection session, String ourSql) {
-        if (!RefereeVerify.ready()) {
-            throw new RefereeVerify.Unverifiable("h2 driver not on classpath",
-                    null);
-        }
-        // ORDER-INSENSITIVE compare is GATED on a compile-time fact
-        // (harness discipline C2.3): generator fetches carry no ORDER BY
-        // on either side — an ordered text names its own decline
-        if (goldenSql.toLowerCase(java.util.Locale.ROOT).contains("order by")
-                || ourSql.toLowerCase(java.util.Locale.ROOT).contains("order by")) {
-            throw new RefereeVerify.Unverifiable("ordered fetch — multiset"
-                    + " compare not applicable", null);
-        }
-        // CHAINED fetches join the generator's tdg_N_* temp tables —
-        // dropped in its finally, unreplayable standalone (sequence
-        // replay = unmodeled residue, named)
-        if (ourSql.contains("tdg_") || goldenSql.contains("tdg_")) {
-            throw new RefereeVerify.Unverifiable("chained fetch — generator"
-                    + " temp tables not replayable", null);
-        }
-        List<RefereeVerify.Cells> ourRows;
-        // a SECOND READER of the session (its backend's readerOn): the
-        // ambient connection may hold an open streaming result mid-walk.
-        // TXN-AWARE (transactional flip attempt): a second reader is a
-        // SEPARATE snapshot-isolated transaction context — the attempt's
-        // uncommitted writes are invisible there. When the session
-        // carries an open transaction (autoCommit off = a flip attempt;
-        // the walk never does this) the read runs on the session
-        // connection itself, inside its own transaction.
-        try {
-            if (!session.getAutoCommit()) {
-                try (Statement st = session.createStatement()) {
-                    ourRows = RefereeVerify.rawRows(st, ourSql, RefereeVerify.REFEREE_OURS);
-                }
-            } else {
-                try (Connection reader = com.legend.testbackend.TestBackends.of(session).readerOn(session);
-                        Statement st = reader.createStatement()) {
-                    ourRows = RefereeVerify.rawRows(st, ourSql, RefereeVerify.REFEREE_OURS);
-                }
-            }
-        } catch (SQLException e) {
-            throw new RefereeVerify.Unverifiable("our-side replay: "
-                    + e.getMessage(), e);
-        }
-        List<RefereeVerify.Cells> golden = onReferee(seeds, TDG_SESSION,
-                st -> RefereeVerify.rawRows(st, goldenSql, RefereeVerify.REFEREE_GOLDEN));
-        return RefereeVerify.multisetCompare(golden, ourRows);
-    }
-
+    // (tdgSqlReplay, the test-data generator's two-sided fetch replay on the run's session: deleted by the one-seam
+    // program's build 1 and its audit, 2026-12-04 -- no caller since B2d.2 (2026-11-11), and it took a Connection)
     /** The CHAINED-fetch golden replay (live-session refereeing, census
      * §10o leg 1): a chained golden references its parent's
      * {@code testDataGen_Temp_*} table — an ENGINE-session artifact the
@@ -503,6 +446,19 @@ public final class ReplayReferee implements com.legend.compat.SqlReplayReferee {
     // THE PLATFORM SPI (SQLTEXT charter §2)
     // =================================================================
 
+    /** The rows legs that MATCHED EMPTY AGAINST EMPTY (the one-seam program's build 1 and its audit, 2026-12-04): our
+     *  rows none and the golden's replay agreeing -- a weak witness, counted here by the harness's own referee where it
+     *  compares, never as a label the test runner reads; the corpus reads it around each test. */
+    public static final java.util.concurrent.atomic.LongAdder EMPTY_MATCHES = new java.util.concurrent.atomic.LongAdder();
+
+    private static void countEmptyMatch(com.legend.compat.SqlReplayReferee.RowVerdict v, TypedSide ours) {
+        boolean none = ours instanceof TypedSide.Graph g ? g.json() == null || g.json().strip().equals("[]")
+                : ours.rowCount() == 0;
+        if (v.outcome() == com.legend.compat.SqlReplayReferee.RowVerdict.Outcome.MATCH && none) {
+            EMPTY_MATCHES.increment();
+        }
+    }
+
     /** The row verdict (charter §3.5d-6): golden replay + the §6/§7
      * comparison policy, outcomes as DATA. The enum decode derives
      * from the ARM-supplied mapping/class facts (the producer's own
@@ -551,6 +507,7 @@ public final class ReplayReferee implements com.legend.compat.SqlReplayReferee {
             List<com.legend.compat.SqlReplayReferee.TempTable> temps) {
         com.legend.compat.SqlReplayReferee.RowVerdict v = verify1(on, goldenSql, ours, mappingFqn, rootClassFqn, facts, enums, temps);
         OUTCOMES.computeIfAbsent("verify8 " + v.outcome(), k -> new java.util.concurrent.atomic.LongAdder()).increment();
+        countEmptyMatch(v, ours);
         return v;
     }
 
@@ -639,6 +596,7 @@ public final class ReplayReferee implements com.legend.compat.SqlReplayReferee {
             com.legend.compat.Appeal.Enums enums) {
         com.legend.compat.SqlReplayReferee.RowVerdict v = verifyPlan0(on, goldenPlan, bindings, ours, mappingFqn, rootClassFqn, facts, enums);
         OUTCOMES.computeIfAbsent("verifyPlan " + v.outcome(), k -> new java.util.concurrent.atomic.LongAdder()).increment();
+        countEmptyMatch(v, ours);
         return v;
     }
 
@@ -715,7 +673,11 @@ public final class ReplayReferee implements com.legend.compat.SqlReplayReferee {
             out.add("DROP TABLE IF EXISTS " + t.name());
             out.add("CREATE LOCAL TEMPORARY TABLE " + t.name()
                     + " (ColumnForStoringInCollection " + colType + ")");
-            for (String v : t.values()) {
+            for (String written : t.values()) {
+                // a date-time seeded in the connection's zone (batch 86): the door carries the UTC text and the zone,
+                // the referee shifts it here (the one-seam program's build 1 and its audit, 2026-12-04: the harness's
+                // main code holds no zone arithmetic)
+                String v = "datetime".equals(t.kind()) && t.zone() != null ? inZone(written, t.zone()) : written;
                 String lit = switch (t.kind()) {
                     case "date" -> "DATE '" + v + "'";
                     // pure date literals are UTC; H2's TIMESTAMP parser
@@ -730,6 +692,17 @@ public final class ReplayReferee implements com.legend.compat.SqlReplayReferee {
             }
         }
         return out;
+    }
+
+    /** A UTC ISO timestamp text re-spelled at the same INSTANT in {@code zone} (the engine's dbTimeZone literal rule --
+     *  the shape, with its sub-second digits, kept; batch 86; the lowering's {@code LiteralSpelling.inZone}). The
+     *  engine's connection zones include the legacy SHORT ids ('EST'). */
+    static String inZone(String utcIso, String zone) {
+        java.time.LocalDateTime ldt = java.time.LocalDateTime.parse(utcIso);
+        java.time.LocalDateTime shifted = ldt.atZone(java.time.ZoneOffset.UTC)
+                .withZoneSameInstant(java.time.ZoneId.of(zone, java.time.ZoneId.SHORT_IDS)).toLocalDateTime();
+        String out = shifted.toString();
+        return out.length() < utcIso.length() ? out + utcIso.substring(out.length()) : out;   // keep :00 / .SSS shape
     }
 
     private com.legend.compat.SqlReplayReferee.RowVerdict verifyArmed(

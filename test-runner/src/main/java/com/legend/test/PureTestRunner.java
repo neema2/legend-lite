@@ -392,10 +392,7 @@ public final class PureTestRunner implements AutoCloseable {
                             @Override
                             public void refereed(String name, String outcome) {
                                 refereedAhead.put(verdicts.size(), outcome);
-                                // an empty-against-empty match (MATCH_EMPTY, the corpus's SQL-text door, the one-seam
-                                // program's build 1, 2026-12-04) is a match: the rows agree; the corpus lists the tests
-                                // holding only such matches apart, the strength ladder unchanged until the user rules
-                                if ("MATCH".equals(outcome) || "MATCH_EMPTY".equals(outcome)) {
+                                if ("MATCH".equals(outcome)) {
                                     refereeMatched[0] = true;
                                 }
                                 observer.refereed(name, outcome);

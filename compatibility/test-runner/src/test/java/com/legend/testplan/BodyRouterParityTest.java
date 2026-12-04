@@ -965,7 +965,7 @@ class BodyRouterParityTest {
                     "select count(*) from FIRM", FIRM_ROWS, m, SQL_TEXT_DOOR));
             assertEquals("ok", decided[0].outcome, mode + ": the appeal before a payload's read is decided: "
                     + decided[0].verdicts);
-            assertTrue(origin(decided[0].origins, "REFEREE_OURS") >= 1,
+            assertTrue(oursRead(decided[0]) >= 1,
                     mode + ": the appeal's rows leg ran: " + decided[0].statements);
             assertTrue(decided[0].statements.stream().noneMatch(st -> st.toLowerCase(java.util.Locale.ROOT)
                     .contains("legend_data_")), mode + ": no session table: " + decided[0].statements);
@@ -1450,7 +1450,7 @@ class BodyRouterParityTest {
      *  the planner): the golden a verdict step's constant side, our rows a side the step carries, the referee replaying
      *  the golden against them at the verdict -- no text of ours written or compared. So an equal text is decided by
      *  the rows as any other (until build 1 a byte-equal text was the verdict, no replay: the user's ruling of
-     *  2026-09-21, which a node carrying no text of ours cannot keep -- raised with build 1's record); the rows agreeing
+     *  2026-09-21, superseded by the user's words of 2026-12-04, the rows always decide); the rows agreeing
      *  under another spelling hold (MATCH); the rows differing fail with the referee's sentence; a dialect no reference
      *  database replays fails in the harness's words, told once as a decline. The goldens are built from our own texts,
      *  read off bodies answering them. */
@@ -1478,10 +1478,10 @@ class BodyRouterParityTest {
         // another spelling of the same query (the rows agree), and the same spelling over other rows
         String sameRows = respelled(ours);
         String otherRows = overOtherRows(ours);
-        String oursLeg = "REFEREE_OURS";
         for (com.legend.testplan.PlanningOptions.JudgeMode mode : List.of(com.legend.testplan.PlanningOptions.JudgeMode.HOST, com.legend.testplan.PlanningOptions.JudgeMode.DATABASE)) {
-            // the text equal: decided by the rows, as any text (build 1: no text of ours is compared; until then the
-            // verdict with no replay, the user's ruling of 2026-09-21)
+            // the text equal: decided by the rows, as any text (build 1: no text of ours is compared; the user's words
+            // of 2026-12-04, "I don't mind always running the sql for row match no matter if equal or not", supersede
+            // the ruling of 2026-09-21 that an equal text was the verdict with no replay)
             for (String equal : List.of(
                     "{| meta::relational::functions::asserts::assertSameSQL('" + pure(ours) + "', " + producer + ");}",
                     "{| assertEquals('" + pure(ours) + "', " + producer + ");}",
@@ -1491,7 +1491,7 @@ class BodyRouterParityTest {
                 Run moved = assertParity(backend, ctx, "x::RT", equal, "select count(*) from FIRM", FIRM_ROWS, mode,
                         SQL_TEXT_DOOR);
                 assertEquals("ok", moved.outcome, "the text equal holds: " + equal);
-                assertTrue(origin(moved.origins, oursLeg) >= 1, "the rows leg ran: " + equal);
+                assertTrue(oursRead(moved) >= 1, "the rows leg ran: " + equal);
                 assertTrue(moved.verdicts.toString().contains("refereed MATCH"), moved.verdicts.toString());
             }
             // a frame's text after sqlRemoveFormatting, its lines joined with no space between them: replayed as the
@@ -1525,7 +1525,7 @@ class BodyRouterParityTest {
                     "{| meta::relational::functions::asserts::assertSameSQL('" + pure(sameRows) + "', " + producer + ");}",
                     "select count(*) from FIRM", FIRM_ROWS, mode, SQL_TEXT_DOOR);
             assertEquals("ok", matched.outcome, "the rows agree: the assert holds");
-            assertTrue(origin(matched.origins, oursLeg) >= 1, "the rows leg ran: " + matched.statements);
+            assertTrue(oursRead(matched) >= 1, "the rows leg ran: " + matched.statements);
             // the rows differing: the referee's sentence fails the assert, no text of ours in it
             Run diverged = assertParity(backend, ctx, "x::RT", "{| assertEquals('" + pure(otherRows) + "', " + producer
                     + ");}", "select count(*) from FIRM", FIRM_ROWS, mode, SQL_TEXT_DOOR);
@@ -1567,6 +1567,104 @@ class BodyRouterParityTest {
         assertEquals("ok", agreedMatch.outcome, "the rows agree under both judges: the assert holds");
         assertEquals(1, agreedMatch.verdicts.stream().filter(v -> v.contains("refereed MATCH")).count(),
                 agreedMatch.verdicts.toString());
+    }
+
+    /** THE CORPUS'S DOOR, read without a run (the one-seam program's build 1 and its audit, 2026-12-04, fix 10): each
+     *  family of SQL-text assert claimed as the node; a look-alike left as the program wrote it; the lets the replaced
+     *  asserts alone read dropped and an unread let kept; a dual golden of no SQL text rewritten to its own meaning on
+     *  our H2. */
+    @ParameterizedTest
+    @MethodSource("backends")
+    void theDoorReadsTheBody(TestBackend backend) throws Exception {
+        ModelContext ctx = Compiler.compileModel(frameModel(backend));
+        String producer = "meta::relational::functions::sqlstring::toSQLString(|x::Firm.all()->project([f|$f.name],"
+                + " ['name']), x::M, meta::relational::runtime::DatabaseType.H2, [])";
+        String planLet = "let p = meta::pure::executionPlan::executionPlan(|x::Firm.all()->project([f|$f.name],"
+                + " ['name']), x::M, x::RT.runtimeValue, []);";
+        String nav = "$p.rootExecutionNode.executionNodes->at(0)->cast(@meta::relational::mapping::SQLExecutionNode)"
+                + ".sqlQuery->toOne()";
+        for (String claimed : List.of(
+                "{| assertEquals('select 1', " + producer + ");}",
+                "{| meta::relational::functions::asserts::assertSameSQL('select 1', " + producer + ");}",
+                "{| meta::relational::functions::sqlQueryToString::h2::assertEqualsH2Compatible('legacy', 'select 1', "
+                        + producer + ");}",
+                "{| let r = " + EXECUTE + "; assertEquals('select 1', meta::relational::mapping::sqlRemoveFormatting($r));}",
+                "{| " + planLet + " assertEquals('select 1', " + nav + ");}",
+                "{| assertEquals('select 1', " + producer + ", 'the callers words');}")) {
+            List<com.legend.compiler.spec.typed.TypedSpec> body = SQL_TEXT_DOOR.apply(typed(ctx, claimed)).body();
+            assertTrue(body.get(body.size() - 1) instanceof com.legend.compiler.spec.typed.TypedJudgedAtEdge,
+                    "claimed: " + claimed + " -> " + body.get(body.size() - 1).getClass().getSimpleName());
+        }
+        // the caller's message is the node's, read only where the assert fails: none on the base overload
+        List<com.legend.compiler.spec.typed.TypedSpec> messaged = SQL_TEXT_DOOR.apply(typed(ctx,
+                "{| assertEquals('select 1', " + producer + ", 'the callers words');}")).body();
+        assertNotNull(((com.legend.compiler.spec.typed.TypedJudgedAtEdge) messaged.get(messaged.size() - 1)).message());
+        for (String lookAlike : List.of(
+                "{| assertEquals('SELECT 1', 'SELECT 1');}",
+                "{| assertEquals('X', 'x'->toUpper());}",
+                "{| " + planLet + " assertEquals(1, $p.rootExecutionNode.executionNodes->size());}")) {
+            TypedQuery q = typed(ctx, lookAlike);
+            List<com.legend.compiler.spec.typed.TypedSpec> body = SQL_TEXT_DOOR.apply(q).body();
+            assertFalse(body.get(body.size() - 1) instanceof com.legend.compiler.spec.typed.TypedJudgedAtEdge,
+                    "not claimed: " + lookAlike);
+        }
+        // the let the replaced assert alone read goes; a let no statement read stays (it runs: the ruling of 2026-11-02)
+        List<com.legend.compiler.spec.typed.TypedSpec> lets = SQL_TEXT_DOOR.apply(typed(ctx,
+                "{| let unread = 'a'->toUpper(); let s = " + producer + "; assertEquals('select 1', $s);}")).body();
+        List<String> names = lets.stream().filter(st -> st instanceof com.legend.compiler.spec.typed.TypedLet)
+                .map(st -> ((com.legend.compiler.spec.typed.TypedLet) st).name()).toList();
+        assertEquals(List.of("unread"), names, "the lets after the door: " + lets);
+        // a dual golden of no SQL text: assertEquals(upgraded, actual), its own meaning on our H2
+        List<com.legend.compiler.spec.typed.TypedSpec> dual = SQL_TEXT_DOOR.apply(typed(ctx,
+                "{| meta::relational::functions::sqlQueryToString::h2::assertEqualsH2Compatible('legacy', 'b', 'b');}"))
+                .body();
+        com.legend.compiler.spec.typed.TypedSpec rewritten = dual.get(dual.size() - 1);
+        assertTrue(rewritten instanceof com.legend.compiler.spec.typed.TypedNativeCall n
+                && com.legend.builtin.NativeFn.Verdict.of(com.legend.compiler.spec.typed.Calls.calleeIdOf(n))
+                        .orElse(null) == com.legend.builtin.NativeFn.Verdict.ASSERT_EQUALS, "rewritten: " + rewritten);
+    }
+
+    /** THE NODE AT RUN (the one-seam program's build 1 and its audit, 2026-12-04, fixes 2, 6 and 10): an unread let that
+     *  raises still fails a body whose SQL-text assert the door claims; a carried side whose read fails when it runs
+     *  raises at the step, as any side's read (the referee never consulted, no "rows underivable"); a caller's message
+     *  is the failure's alone, read where the assert fails. */
+    @ParameterizedTest
+    @MethodSource("backends")
+    void theDoorsNodeAtRun(TestBackend backend) throws Exception {
+        ModelContext ctx = Compiler.compileModel(frameModel(backend));
+        String producer = "meta::relational::functions::sqlstring::toSQLString(|x::Firm.all()->project([f|$f.name],"
+                + " ['name']), x::M, meta::relational::runtime::DatabaseType.H2, [])";
+        String ours = productText(backend, ctx, "x::RT", producer, FIRM_ROWS);
+        inCompatibilityMode(() -> {
+            Run raised = run(backend, ctx, "x::RT", "{| let boom = [1, 2]->at(5); assertEquals('" + pure(ours) + "', "
+                    + producer + ");}", "select count(*) from FIRM", FIRM_ROWS,
+                    com.legend.testplan.PlanningOptions.JudgeMode.HOST, SQL_TEXT_DOOR);
+            assertFalse(raised.outcome.equals("ok"), "the unread let runs and raises: " + raised.outcome);
+            Run noTable = run(backend, ctx, "x::RT", "{| assertEquals('" + pure(ours) + "', " + producer + ");}",
+                    "select 1", List.of(), com.legend.testplan.PlanningOptions.JudgeMode.HOST, SQL_TEXT_DOOR);
+            assertFalse(noTable.outcome.equals("ok") || noTable.outcome.contains("rows underivable"),
+                    "our rows' read raises at the step: " + noTable.outcome);
+            assertFalse(noTable.verdicts.toString().contains("refereed"), noTable.verdicts.toString());
+            Run worded = run(backend, ctx, "x::RT", "{| assertEquals('" + pure(overOtherRows(ours)) + "', " + producer
+                    + ", 'the callers words');}", "select count(*) from FIRM", FIRM_ROWS,
+                    com.legend.testplan.PlanningOptions.JudgeMode.HOST, SQL_TEXT_DOOR);
+            assertTrue(worded.outcome.startsWith("AssertFailed") && worded.outcome.contains("the callers words")
+                    && !worded.outcome.contains("diverged"), "the caller's message alone: " + worded.outcome);
+            Run held = run(backend, ctx, "x::RT", "{| assertEquals('" + pure(ours) + "', " + producer
+                    + ", 'the callers words');}", "select count(*) from FIRM", FIRM_ROWS,
+                    com.legend.testplan.PlanningOptions.JudgeMode.HOST, SQL_TEXT_DOOR);
+            assertEquals("ok", held.outcome, held.verdicts.toString());
+        });
+    }
+
+    /** How many statements a run sent that read the firms' rows: an SQL-text assert's rows read, sent on the body's
+     *  session as any side's (the stub referee replays the golden on its own connection, which records nothing). Until
+     *  the one-seam program's build 1 and its audit (2026-12-04) counted by the statement origin the door labelled them
+     *  with, REFEREE_OURS, deleted with the door's census labels. */
+    private static long oursRead(Run run) {
+        // a SELECT of its own: a plan handle's statement carries the plan's SQL text as a literal
+        return run.statements.stream().map(st -> st.strip().toUpperCase(java.util.Locale.ROOT))
+                .filter(st -> st.startsWith("SELECT") && st.contains("FROM FIRM")).count();
     }
 
     /** How many times a run told the foreign-dialect decline of its one engine-text assert in {@code dialect}. */
@@ -1749,7 +1847,8 @@ class BodyRouterParityTest {
      *  producer's query a routine argument). REFUSED BY NAME AT PLANNING since the one-seam program's build 1
      *  (2026-12-04), nothing sent: the corpus's door hands the assert to its edge with our rows a side the verdict step
      *  carries, and that side reads the user's tables on the body's own session while the program runs on the system
-     *  database -- two targets, which a verdict step's sides cannot span (HostSides.plan's one target). The old arm
+     *  database -- two targets, which a verdict step's sides cannot span: a deliberate limit, its sentence its own
+     *  (TestPlanner; the orchestrator's ruling on the build's audit, 2026-12-04). The old arm
      *  planned its appeal apart, on the body's environment, and held: its text equal, its rows agreeing under another
      *  spelling (MATCH), its rows diverging failing -- for a producer's text and for a plan handle's SQL read through
      *  a navigation. The shape is listed in build 1's record as one the build leaves refused (no corpus test on either
@@ -1789,7 +1888,8 @@ class BodyRouterParityTest {
             Run refused = run(backend, ctx, "x::RT", body, "select count(*) from FIRM", FIRM_ROWS,
                     com.legend.testplan.PlanningOptions.JudgeMode.HOST, SQL_TEXT_DOOR);
             assertTrue(refused.refused() != null && refused.refused().startsWith("NotImplementedException: the program"
-                    + " road does not plan this body: host judge's planner refused an assert"),
+                    + " road does not plan this body: an assert judged at the edge in a body routed to the system store"
+                    + " is not judged -- the rows it reads are the user's tables"),
                     "refused by name at planning: " + body + " -> " + refused.refused());
             assertEquals(0, refused.moved, "the router moved nothing: " + body);
             assertEquals(List.of(), refused.statements, "nothing sent: " + body);
@@ -1825,7 +1925,6 @@ class BodyRouterParityTest {
         String replaced = ours.replace(rootAlias(ours), "\"r\"");
         assertTrue(!ours.equals(replaced), ours);
         String replace = "->replace('" + rootAlias(ours) + "', '\"r\"')";
-        String oursLeg = "REFEREE_OURS";
         com.legend.testplan.PlanningOptions.JudgeMode host = com.legend.testplan.PlanningOptions.JudgeMode.HOST;
         // the text equal: decided by the rows (build 1: no text of ours compared), the rows leg one statement
         for (String equal : List.of(
@@ -1837,7 +1936,7 @@ class BodyRouterParityTest {
             Run moved = assertParity(backend, ctx, "x::RT", equal, "select count(*) from FIRM", FIRM_ROWS, host,
                     SQL_TEXT_DOOR);
             assertEquals("ok", moved.outcome, "the text equal holds: " + equal);
-            assertEquals(1, origin(moved.origins, oursLeg), "our rows read by one statement under their origin: "
+            assertEquals(1, oursRead(moved), "our rows read by one statement: "
                     + moved.statements);
             assertTrue(moved.verdicts.toString().contains("refereed MATCH"), moved.verdicts.toString());
         }
@@ -1868,7 +1967,7 @@ class BodyRouterParityTest {
                 + " $p.rootExecutionNode.executionNodes->size());}", "select count(*) from FIRM", FIRM_ROWS, host,
                 SQL_TEXT_DOOR);
         assertEquals("ok", counted.outcome);
-        assertEquals(0, origin(counted.origins, oursLeg), "no rows read for a side that is no text: "
+        assertEquals(0, oursRead(counted), "no rows read for a side that is no text: "
                 + counted.statements);
         // a golden that is no constant (a plan's SQL read by a let): claimed at the door, the golden a side the step
         // reads, our rows the carried side's -- the rows agreeing, under the producer's text and under its replace

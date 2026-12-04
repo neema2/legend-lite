@@ -39,21 +39,19 @@ final class SqlTextRuns {
             facts = facts.withPopulation(population);
         }
         List<SqlReplayReferee.TempTable> temps = r.temps().stream()
-                .map(t -> new SqlReplayReferee.TempTable(t.name(), t.kind(), t.values())).toList();
+                .map(t -> new SqlReplayReferee.TempTable(t.name(), t.kind(), t.values(), null)).toList();
         Appeal.InListSeed seed = r.seed();
         SqlReplayReferee.RowVerdict rv = goldenPlan != null
                 ? referee.verifyPlan(on, goldenPlan, r.planBindings() == null ? java.util.Map.of() : r.planBindings(),
                         rows, r.mappingFqn(), r.classFqn(), facts, r.enums())
                 : referee.verify(on, replaySql != null ? replaySql : golden, rows, r.mappingFqn(),
                         r.classFqn(), facts, r.enums(),
-                        temps.isEmpty() ? (seed == null ? List.of() : inListTemps(seed.kind(), seed.values(), golden))
+                        temps.isEmpty() ? (seed == null ? List.of() : inListTemps(seed, golden))
                                 : temps);
         if (listener != null) {
-            // an EMPTY-AGAINST-EMPTY match is reported as its own outcome (the one-seam program's build 1, 2026-12-04,
-            // the orchestrator's done-when): our rows hold none and the golden's replay agrees -- the assert holds, the
-            // rows agree, and no row was compared, so the witness is weak and the census names it apart
-            listener.refereed(name, rv.outcome() == SqlReplayReferee.RowVerdict.Outcome.MATCH && empty(rows)
-                    ? MATCH_EMPTY : rv.outcome().name());
+            // (an empty-against-empty match is the harness referee's own count, where it compares the rows: the
+            // listener hears the referee's outcome, as on the base -- the build's audit, 2026-12-04)
+            listener.refereed(name, rv.outcome().name());
         }
         return switch (rv.outcome()) {
             case MATCH -> null;
@@ -64,17 +62,6 @@ final class SqlTextRuns {
                 yield name + " (sql-text, oracle declined: " + rv.detail() + ")";
             }
         };
-    }
-
-    /** The referee outcome an empty-against-empty match is reported as: our rows none, the golden's matching. */
-    static final String MATCH_EMPTY = "MATCH_EMPTY";
-
-    /** Whether {@code side} holds no row: a graph's JSON an empty array (or none), else no row. */
-    private static boolean empty(TypedSide side) {
-        if (side instanceof TypedSide.Graph g) {
-            return g.json() == null || g.json().strip().equals("[]");
-        }
-        return side.rowCount() == 0;
     }
 
     /** A decline reported to the run's listener. */
@@ -91,13 +78,14 @@ final class SqlTextRuns {
 
     /** The temp table the golden reads, seeded by the plan's in-list values: its one numbered
      *  {@code tempTableForIn_N}, or none. */
-    private static List<SqlReplayReferee.TempTable> inListTemps(String kind, List<String> values, String golden) {
+    private static List<SqlReplayReferee.TempTable> inListTemps(Appeal.InListSeed seed, String golden) {
         var m = NUMBERED_IN_TEMP.matcher(golden);
         java.util.Set<String> names = new java.util.LinkedHashSet<>();
         while (m.find()) {
             names.add(m.group());
         }
         return names.size() != 1 ? List.of()
-                : List.of(new SqlReplayReferee.TempTable(names.iterator().next(), kind, values));
+                : List.of(new SqlReplayReferee.TempTable(names.iterator().next(), seed.kind(), seed.values(),
+                        seed.zone()));
     }
 }
