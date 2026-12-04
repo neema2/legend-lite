@@ -206,3 +206,33 @@ are queued to it; its own record is `build-1.md` on its branch).**
 Their pins name parts batch A deleted on 2026-12-03. They are gate lanes (`gates/BUILD.bazel`), so they are
 regenerated ONCE at the landing, with the corpus rosters (`bazel run //pct:update_door_parity_pct -- '<date and
 reason>'`, `//spec:update_door_parity_corpus_<lane>`), and every moved line read before it is committed.
+
+## Build 3, interim (as reported 2026-12-04; nothing pushed yet), and the working session's calls
+
+- *The deletion compiles on build 1's head:* 15 edge classes (3,211 lines) and `EnginePlans` 1,044 -> 128; the plan
+  handles' rows; `NativeDispatch.Routine` (a hook type gone); the typed tree's plan connection; three dead members.
+  Main code +151 -4,461. The old measure: hooks 29 -> 27, call sites 246 -> 243.
+- *The corpus with the deletion, against build 1:* DuckDB 2,282 pass / 277 fail / 5 skipped; H2 2,153 / 412 / 5. All
+  28 executed plans still pass. Eight more failures a lane: the four expected; two that were SKIPPED and are now
+  refused by name; and TWO NOT EXPECTED (`testToSqlGenerationMonth`, pass -> fail; `testToSqlGenerationFirstDayOfWeek`,
+  accepted divergence -> fail), both because build 1's door plans the caller's message as a compared side and the
+  message prints our SQL text. 73 moved messages a lane, every one now S427's sentence (23 of them were internal
+  lowering errors: closed).
+- *Guards:* shrinks across the ledgers, each dated; one rule tightened; growth pending the user's word: the core
+  contract's test-only doors 250 -> 258 (eight members whose one product caller was the deleted plan text).
+- *A correction it made to itself:* it had deleted the resolver's handle registrar, which also serves an inline
+  lineage handle; the contract guard caught it; restored.
+
+**The calls sent back:**
+1. *The deletion's commit moves nothing on lite's door.* Its first cut moved the bare final
+   `execute(executionPlan(...))` from S427's refusal to an internal error: the refusal must skip exactly the plans
+   the peel consumes, by one shared rule, on every door alike.
+2. *The two unexpected verdicts are build 1's message defect,* being fixed there; build 3 merges those fixes when
+   told and re-measures the two. No rule special to an SQL-text assert's message.
+3. *THE STEP AFTER INLINING IS DELETED WHOLE* (its commit Z): build 3 measured that the step's last use, a table's
+   DDL text, stands only in bodies the door admits, so one more rewrite at the door's input answers it. The goal's
+   table goes from five places back to four (`AGENTS.md`'s table: the user's word). Build 2 was told the same hour:
+   its one preparation then calls no step, and what it built only for the step goes on the merge.
+4. *The system store's plan tables* (dead rows in every test's seed): deleted in their own measured commit, last.
+5. *Lite's refusal of `executionPlan`* as designed (one row of lite's edition, at TYPE), its own commit, pending.
+6. *The eight members now test-only:* each moved to its only callers' module or deleted where that costs nothing.

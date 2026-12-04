@@ -16,7 +16,9 @@ ruled (the ruling goes to the build plan and `PROGRESS.md` in the user's words).
 | A6 | On lite's own door, `execute(executionPlan(...), ...).values` is refused where it answers rows today (build 3, its own commit). Built as ONE row of lite's edition, beside the texts lite's edition already refuses where they are typed: lite's code has no `executionPlan`. legend-engine's code keeps running an executed plan as its query (the planner's existing rule, the same for every door) | Lite's door already refuses the bare forms (register S427, "I'm good with refusing those engine functions in the user/product path"); this one shape slipped through. A rewrite at the compatibility door was the first plan and cannot work: all 28 tests run the plan inside a private helper the door never sees | Refuse it in lite's edition. If NO: lite's door answers an executed plan in every shape, including the bare final `execute` it refuses today |
 | A7 | `testAdjustDateTranslationInMappingAndQuery` fails on DuckDB (it passed before this program's batch A, for the wrong reason: a list that says DB2 was read as H2) | Honest failure: lite has no DB2 writer; after build 3 the sentence is the plan-text refusal | Accept as a recorded difference |
 | A9 | A new known limit (build 1): an SQL-text assert in a test body routed to the system store is refused by name when the body is planned (the old code held it). No corpus test on either lane reaches it | Its rows read the user's tables while the body runs on the system database; judging it would need a second session inside one assert | Leave it refused by name |
-| A8 | `testToSqlGenerationFirstDayOfWeek` (already an accepted difference): its failure no longer shows the witness `2014-11-30` | A messaged assert fails with the caller's message alone, as upstream does | Re-word its row |
+| A8 | `testToSqlGenerationFirstDayOfWeek` (already an accepted difference) becomes "not offered" (build 3) | Its assert fails on its rows, and its failure message prints OUR SQL text, which is no longer written | Re-word its row as not offered |
+| A10 | Two corpus tests that were SKIPPED ("no assertion reachable") now fail as "not offered" (build 3): `twoDBRenameColumns`, `testPersonToFirmUsingProject` | They read a plan's text; the refusal by name is now reached | Accept |
+| A11 | `testToSqlGenerationMonth` (passes today): to be re-measured once build 1's message fix is merged into build 3. Its assert's MESSAGE prints our SQL text; under lite's one rule for every messaged assert the message is read only on failure, so it should keep passing | If lite's ordinary rule turns out to plan a message ahead, it becomes a fifth "not offered" | Whatever lite's one rule gives; no rule special to this kind of assert |
 
 ## B. Rules and guard rows that grow (a pin moves up only on the user's word)
 
@@ -35,6 +37,7 @@ ruled (the ruling goes to the build plan and `PROGRESS.md` in the user's words).
 |---|---|---|
 | C1 | The goals of record's line on an SQL-text assert: "its rows are sides of its assert, read at the assert; the harness judges them in one call" (it says "appeal after the run" today, which is no longer true) | Accept the new sentence |
 | C4 | The ruling of 2026-09-21 ("a byte-equal text is the verdict, no replay") is superseded by the user's words of 2026-12-04 ("I don't mind always running the sql for row match no matter if equal or not"); wherever it is still cited as in force, the citation is corrected | Confirm |
+| C5 | THE GOAL'S TABLE BACK TO FOUR PLACES (build 3, its commit Z): the planner's step after inlining is DELETED whole. Its last use, a table's DDL text for three tests, is answered by one more rewrite at the compatibility door's input, and nothing after the door calls out any more | Accept: the fifth row leaves `AGENTS.md`'s table |
 | C2 | The measure that proves the one-seam goal (build 5): a POINT in a flow has one way in and is counted to zero; a LAYER the product would have anyway (the SQL dialect, the result writer, an error's words, the type-checker's reader) is listed and reported, not counted to zero | Accept; the guard then replaces the old two numbers |
 | C3 | `AGENTS.md`'s goal table and print-rule text brought in line with what was built | After C2 |
 
@@ -44,6 +47,12 @@ ruled (the ruling goes to the build plan and `PROGRESS.md` in the user's words).
 |---|---|---|
 | D1 | Setup SQL on a runtime handed straight to `execute(...)` is dropped silently | Refuse by name (no fallbacks); its own small change after the landing |
 | D2 | Batch A's two small moved texts (test-data line order; H2's `JSON_ARRAYAGG` null order) and the handoff's section 7 items | In the landing's one list |
+
+## D2. Small deletions proposed on the way
+
+| # | What | Recommended |
+|---|---|---|
+| D3 | The system store's plan tables (build 3, its own measured commit): nothing writes their rows any more, and every test's seed still carries them | Delete; the SQL-size pins go down |
 
 ## E. At the landing
 
