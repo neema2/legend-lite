@@ -145,15 +145,28 @@ public final class SqlTextAtTheDoor {
         for (TypedSpec element : elements) {
             List<TypedSpec> reduced = com.legend.compiler.spec.AssertConditions.unrolledElement(typed.specs(), lets,
                     qm.mapper(), element, null);
-            if (reduced.size() != lets.size() + 1 + lamBody.size()) {
-                return null;
+            // the reduction substitutes what it can (an element of a written list usually reduces to its one
+            // closed assert); the element's own lets are those it leaves that the body's lets do not bind
+            Set<String> bodyNames = new LinkedHashSet<>();
+            for (TypedSpec l : lets) {
+                bodyNames.add(((TypedLet) l).name());
             }
-            List<TypedSpec> elementLets = new ArrayList<>(reduced.subList(0, reduced.size() - 1));
+            List<TypedSpec> own = new ArrayList<>();
+            for (TypedSpec r : reduced.subList(0, reduced.size() - 1)) {
+                if (!(r instanceof TypedLet rl)) {
+                    return null;
+                }
+                if (!bodyNames.contains(rl.name())) {
+                    own.add(r);
+                }
+            }
+            List<TypedSpec> elementLets = new ArrayList<>(lets);
+            elementLets.addAll(own);
             TypedSpec judged = judgedOrNull(reduced.get(reduced.size() - 1), elementLets, typed);
             if (!(judged instanceof TypedJudgedAtEdge j) || !j.lets().isEmpty()) {
                 return null;
             }
-            out.add(j.withLetsAndMessage(reduced.subList(lets.size(), reduced.size() - 1), j.message()));
+            out.add(own.isEmpty() ? j : j.withLetsAndMessage(own, j.message()));
         }
         return out;
     }
