@@ -155,4 +155,32 @@ class TwoConnectionProgramSpikeTest {
             System.out.println("[spike-probe] Q3 the product door, from(ref::RT), given " + given + ": " + found);
         }
     }
+
+    /** M4 on H2 (the corpus's refusals: Column "t0.<NAME>" not found): the door's cast over a raw grid, the golden's
+     *  column quoted mixed case, and unquoted; the whole message printed. */
+    @Test
+    void theDoorsCastOnH2() throws Exception {
+        String h2Model = """
+                ###Relational
+                Database store::DB ( Table T (ID INTEGER) )
+                ###Connection
+                RelationalDatabaseConnection ref::C { store: store::DB; type: H2; specification: LocalH2 { }; auth: DefaultH2; }
+                ###Runtime
+                Runtime ref::RT { mappings: []; connections: [ store::DB: [ c: ref::C ] ]; }
+                """;
+        for (String[] k : new String[][] {{"\"fullName\"", "fullName"}, {"fullName", "FULLNAME"}}) {
+            String body = "|meta::pure::functions::asserts::assertSameElements("
+                    + "meta::relational::metamodel::execute::executeInDb('select 1 as " + k[0] + "', " + H2
+                    + ", 0, 1000)->extend(~[c0:r|$r.'" + k[1] + "'->cast(@Integer)])->select(~[c0]), "
+                    + "meta::relational::metamodel::execute::executeInDb('select 1 as \"c0\"', " + H2 + ", 0, 1000))";
+            String got;
+            try (Connection c = DriverManager.getConnection("jdbc:h2:mem:spike" + System.nanoTime())) {
+                Program.Report r = Program.run(h2Model, body, "ref::RT", c);
+                got = "ran: " + r.verdicts().stream().map(v -> v.name() + " pass=" + v.pass()).toList();
+            } catch (Exception | Error e) {
+                got = e.getClass().getSimpleName() + ": " + String.valueOf(e.getMessage()).replace('\n', ' ');
+            }
+            System.out.println("[spike-probe] M4 on H2, the golden's label " + k[0] + ", read as " + k[1] + ": " + got);
+        }
+    }
 }
