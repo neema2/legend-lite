@@ -478,10 +478,14 @@ class OneSeamScoreboardTest {
         return out;
     }
 
-    /** Whether the concrete class {@code c} outside the edge is made, and made by the edge alone. */
+    /** Whether the concrete class {@code c} outside the edge is made, and made by the edge alone. A make that rebuilds
+     *  an existing instance ({@link #rebuilds}) originates nothing, whoever writes it. */
     private static boolean madeByTheEdgeAlone(JavaClass c) {
         boolean edge = false;
         for (JavaAccess<?> make : EdgeOnlyDataTest.makesOf(c)) {
+            if (rebuilds(make, c)) {
+                continue;
+            }
             switch (EdgeOnlyDataTest.who(make, c)) {
                 case PRODUCT -> {
                     return false;
@@ -493,8 +497,29 @@ class OneSeamScoreboardTest {
         return edge;
     }
 
+    /** Whether {@code make} of {@code c} rebuilds an instance that exists already: it is written in an instance method of
+     *  {@code c} itself (a node's {@code withChildren}, {@code withInfo}: {@code EdgeOnlyDataTest} counts the record's
+     *  own methods as copies only where they return its own type), or in a method that reads an instance of {@code c}
+     *  (calls one of its instance methods, an accessor among them). The limit, said plainly: a method that reads one
+     *  instance and makes another of other values is read as a copy too. */
+    static boolean rebuilds(JavaAccess<?> make, JavaClass c) {
+        JavaCodeUnit unit = make.getOrigin();
+        if (unit.getOwner().getName().equals(c.getName()) && !unit.getModifiers().contains(JavaModifier.STATIC)) {
+            return true;
+        }
+        for (JavaAccess<?> call : unit.getMethodCallsFromSelf()) {
+            if (call.getTargetOwner().getName().equals(c.getName())
+                    && call.getTarget() instanceof AccessTarget.CodeUnitAccessTarget t
+                    && t.resolveMember().map(m -> !m.getModifiers().contains(JavaModifier.STATIC)).orElse(false)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /** The checks of {@code checks} written outside the edge of an edge-only type (or of an edge type itself), the
-     *  type's own top-level class's checks of itself left out. */
+     *  type's own top-level class's checks of itself left out; a pattern's cast of the type its instanceof or switch
+     *  label tested in the same method is that one check. */
     static List<TypeCheckSites.Check> edgeOnlyChecks(List<TypeCheckSites.Check> checks, Set<String> edgeOnly) {
         // a pattern instanceof is an instanceof and a cast on one line: one site, its strongest kind
         Map<String, TypeCheckSites.Check> one = new TreeMap<>();
@@ -506,7 +531,12 @@ class OneSeamScoreboardTest {
             one.merge(c.owner() + "#" + c.method() + ":" + c.line() + " " + c.type(), c,
                     (a, b) -> rank(a.kind()) >= rank(b.kind()) ? a : b);
         }
-        return new ArrayList<>(one.values());
+        // a pattern's binding casts the type its instanceof or its switch label tested, in the same method: one check
+        Set<String> tested = new TreeSet<>();
+        one.values().stream().filter(c -> c.kind() != TypeCheckSites.Kind.CAST)
+                .forEach(c -> tested.add(c.owner() + "#" + c.method() + " " + c.type()));
+        return new ArrayList<>(one.values().stream().filter(c -> c.kind() != TypeCheckSites.Kind.CAST
+                || !tested.contains(c.owner() + "#" + c.method() + " " + c.type())).toList());
     }
 
     /** A check's strength, the strongest kind naming a site: a switch's label, then an instanceof, then a cast. */
@@ -904,12 +934,26 @@ class OneSeamScoreboardTest {
 
     /** M7: the edge-only types checked outside the edge ("type <- checking class (kind)"); target none. */
     static final Set<String> EDGE_ONLY_CHECKS = Set.of(
-            // 2026-12-04, build 5's first reading (105b8e4): 5 rows, the goal none. Beside them and not counted: 8 checks
-            // of sql.SqlDdl$DropSchema in the dialects' render switches (EdgeOnlyDataTest's READ_API row), and 6 casts at
-            // their hook's place (EditionRules reading EditionRows and its WhenTyped rows; LegendHttpServer its
-            // MountProvider). The test planner's two instanceof of testexecutionplan.Extension are blind spot 3 itself
+            // 2026-12-04, build 5's first reading (105b8e4), the goal none. A make that rebuilds an instance (a node's
+            // withChildren, withInfo) originates nothing, so the typed tree's door-made nodes read as edge-only: the
+            // SQL-text assert's node TypedJudgedAtEdge (build 1; checked in StatementEffects, CollectionLanes, Lowerer,
+            // AssertVerdicts twice and TestPlanner -- JudgePlans takes it as a parameter's type, no check) and the print
+            // rule's TypedPrinted (OrderView, CollectionLanes, Lowerer, HostJudge, JudgePlans). Beside them and not counted:
+            // 8 checks of sql.SqlDdl$DropSchema in the dialects' render switches (EdgeOnlyDataTest's READ_API row), and 6
+            // casts at their hook's place (EditionRules reading EditionRows and its WhenTyped rows; LegendHttpServer its
+            // MountProvider). The test planner's instanceof of testexecutionplan.Extension is blind spot 3 itself
             "com.legend.compiler.spec.edition.EditionRows <- com.legend.compiler.spec.edition.OfTheDatabase (cast)",
             "com.legend.compiler.spec.edition.EditionRows$DatabaseRow <- com.legend.compiler.spec.edition.OfTheDatabase (cast)",
+            "com.legend.compiler.spec.typed.TypedJudgedAtEdge <- com.legend.compiler.spec.StatementEffects (instanceof)",
+            "com.legend.compiler.spec.typed.TypedJudgedAtEdge <- com.legend.lowering.CollectionLanes (switch_label)",
+            "com.legend.compiler.spec.typed.TypedJudgedAtEdge <- com.legend.lowering.Lowerer (instanceof)",
+            "com.legend.compiler.spec.typed.TypedJudgedAtEdge <- com.legend.testplan.AssertVerdicts (instanceof)",
+            "com.legend.compiler.spec.typed.TypedJudgedAtEdge <- com.legend.testplan.TestPlanner (instanceof)",
+            "com.legend.compiler.spec.typed.TypedPrinted <- com.legend.compiler.spec.OrderView (instanceof)",
+            "com.legend.compiler.spec.typed.TypedPrinted <- com.legend.lowering.CollectionLanes (switch_label)",
+            "com.legend.compiler.spec.typed.TypedPrinted <- com.legend.lowering.Lowerer (instanceof)",
+            "com.legend.compiler.spec.typed.TypedPrinted <- com.legend.testplan.HostJudge (instanceof)",
+            "com.legend.compiler.spec.typed.TypedPrinted <- com.legend.testplan.JudgePlans (instanceof)",
             "com.legend.testexecutionplan.Extension <- com.legend.testexecutionplan.TestPlanJson (cast)",
             "com.legend.testexecutionplan.Extension <- com.legend.testplan.JudgePlans (instanceof)",
             "com.legend.testexecutionplan.ExtensionCodec <- com.legend.testexecutionplan.TestPlanJson (cast)");
