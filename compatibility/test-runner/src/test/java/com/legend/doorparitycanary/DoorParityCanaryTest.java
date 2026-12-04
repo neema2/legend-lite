@@ -10,8 +10,6 @@ import com.legend.base.Nullable;
 import com.legend.database.PlanStyle;
 import com.legend.doorparity.DoorParity;
 import com.legend.model.ConnectionDefinition.DatabaseType;
-import com.legend.planner.Edition;
-import com.legend.sql.dialect.SqlDialect;
 import com.legend.testbackend.StorelessRuntime;
 import org.junit.jupiter.api.Test;
 
@@ -47,10 +45,10 @@ class DoorParityCanaryTest {
             .withJudgeMode(com.legend.testplan.PlanningOptions.JudgeMode.HOST);
 
     private static DoorParity.Result compare(String text, Canary door) {
-        com.legend.compiler.spec.edition.Edition typed = door.engine ? com.legend.compiler.spec.edition.Edition.ENGINE
+        com.legend.compiler.spec.edition.Edition typed = door.engine() ? com.legend.compiler.spec.edition.Edition.ENGINE
                 : com.legend.compiler.spec.edition.Edition.LITE;
         return DoorParity.compare("canary", body(text, typed), body(text, com.legend.compiler.spec.edition.Edition.LITE),
-                StorelessRuntime.RUNTIME, PRODUCT.withStyle(door), PRODUCT);
+                StorelessRuntime.RUNTIME, PRODUCT.withStyle(door.style()), PRODUCT);
     }
 
     @Test
@@ -74,40 +72,20 @@ class DoorParityCanaryTest {
         assertEquals(java.util.List.of("dialect"), r.explanations(), r.line());
     }
 
-    /** A planted door: the product's style but for legend-engine's edition ({@code engine}: its code typed there, its
-     *  {@code trim} in a store query the database's own one-argument TRIM), and a DuckDB dialect that spells VARCHAR
-     *  as TEXT ({@code dialect}) or writes the one-argument TRIM, which only that edition's function reaches, its own
-     *  way ({@code gated}: a leak seen only where the edition's code reaches). */
-    private static final class Canary implements PlanStyle {
-        private final boolean engine;
-        private final boolean dialect;
-        private final boolean gated;
+    /** A planted door: the product's connection data but for its writers, and its code typed in legend-engine's
+     *  edition where {@code engine} (its {@code trim} in a store query the database's own one-argument TRIM; the edition
+     *  is the type-checker's, set on the body, {@link #compare}); a DuckDB dialect that spells VARCHAR as TEXT
+     *  ({@code dialect}) or writes the one-argument TRIM, which only that edition's function reaches, its own way
+     *  ({@code gated}: a leak seen only where the edition's code reaches). Build 4, 2026-12-04: until then a style
+     *  implemented the interface and answered the planner's edition from a "two-form" kind; a style is data now, its
+     *  one hook the writers. */
+    private record Canary(boolean engine, boolean dialect, boolean gated) {
 
-        Canary(boolean engine, boolean dialect, boolean gated) {
-            this.engine = engine;
-            this.dialect = dialect;
-            this.gated = gated;
+        PlanStyle style() {
+            return PlanStyle.PRODUCT.withWriters((type, settings) -> type != DatabaseType.DuckDB || !dialect && !gated
+                    ? PlanStyle.PRODUCTS.of(type, settings)
+                    : dialect ? new TextDuckDb() : new TrimDuckDb());
         }
-
-        @Override
-        public SqlDialect dialect(DatabaseType type) {
-            if (type != DatabaseType.DuckDB || !dialect && !gated) {
-                return PlanStyle.PRODUCT.dialect(type);
-            }
-            return dialect ? new TextDuckDb() : new TrimDuckDb();
-        }
-
-        @Override
-        public String objectReferenceConnection() {
-            return PlanStyle.PRODUCT.objectReferenceConnection();
-        }
-
-        @Override
-        public <F> F twoForm(Class<F> kind, F productForm) {
-            return kind == Edition.class && engine ? kind.cast(new Engine()) : PlanStyle.PRODUCT.twoForm(kind,
-                    productForm);
-        }
-
     }
 
     /** DuckDB, its VARCHAR spelled TEXT: a planted spelling of the door's own. */
@@ -130,16 +108,6 @@ class DoorParityCanaryTest {
                         com.legend.sql.SqlExpr.Call.of(com.legend.sql.SqlFn.RTRIM, c.args().get(0))), parentPrec);
             }
             return super.call(writer, c, parentPrec);
-        }
-    }
-
-    /** legend-engine's edition, as its door hands it to the planner: the edition its code is typed in, and no more
-     *  (until L5, 2026-12-03, it also ran its programs whole in the store, {@code programsRunInTheStore}). */
-    private record Engine() implements Edition {
-
-        @Override
-        public com.legend.compiler.spec.edition.Edition typedIn() {
-            return com.legend.compiler.spec.edition.Edition.ENGINE;
         }
     }
 }

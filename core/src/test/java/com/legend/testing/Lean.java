@@ -48,45 +48,54 @@ public final class Lean {
         return run(model, query, runtime, c, com.legend.exec.SourceAdmission.any());
     }
 
-    /** {@link #runInStyle(String, String, String, Connection, com.legend.database.PlanStyle)} on a session of
-     *  {@code backend}'s database as {@code style}'s plans declare it (the audit's J22, 2026-11-17: H2's settings are the
-     *  style's), opened for this run and closed after it. */
-    public static Result runInStyle(String model, String query, @com.legend.base.Nullable String runtime,
-            com.legend.testbackend.TestBackend backend, com.legend.database.PlanStyle style) {
-        try (Connection c = backend.open(style)) {
-            return runInStyle(model, query, runtime, c, style);
+    /** A DOOR AS A TEST PLANS THROUGH IT (the one-edition program's build 4, 2026-12-04): the connection data its plans
+     *  are written with ({@code style}) and the door's admit ({@code admit}), which types the code in the door's edition
+     *  as the door does. Until build 4 a test read the edition off the style ({@code editionOf}, through the planner's
+     *  {@code Edition}); the style is connection data now, and legend-pure's and legend-engine's are one value, so a test
+     *  names its door. The product's is {@link #LITE}; the edge's doors are the edge tests' ({@code testing.EdgeDoors}). */
+    public record Door(com.legend.database.PlanStyle style,
+            java.util.function.UnaryOperator<com.legend.TypedQuery> admit) {
+        /** lite's own door: the product's connection data, the code as the product types it (lite's edition). */
+        public static final Door LITE = new Door(com.legend.database.PlanStyle.PRODUCT,
+                java.util.function.UnaryOperator.identity());
+
+        /** {@code typed} as this door admits it. */
+        public com.legend.TypedQuery typed(com.legend.TypedQuery typed) {
+            return admit.apply(typed);
+        }
+    }
+
+    /** {@link #runAt(String, String, String, Connection, Door)} on a session of {@code backend}'s database as
+     *  {@code door}'s plans declare it (the audit's J22, 2026-11-17: H2's settings are the door's connection data), opened
+     *  for this run and closed after it. */
+    public static Result runAt(String model, String query, @com.legend.base.Nullable String runtime,
+            com.legend.testbackend.TestBackend backend, Door door) {
+        try (Connection c = backend.open(door.style())) {
+            return runAt(model, query, runtime, c, door);
         } catch (java.sql.SQLException e) {
             throw new IllegalStateException(e);
         }
     }
 
-    /** {@link #run(String, String, String, Connection)} planned in {@code style}: the product's door with the
-     *  compatibility edge's spellings ({@code edge.PureText.UPSTREAM}), whose raise is legend-pure's sentence -- a size
-     *  or a value a test pins (the D part 1 audit's S5, 2026-11-15). */
-    public static Result runInStyle(String model, String query, @com.legend.base.Nullable String runtime, Connection c,
-            com.legend.database.PlanStyle style) {
+    /** {@link #run(String, String, String, Connection)} through {@code door}: typed in its edition and planned with its
+     *  connection data (the compatibility edge's, {@code edge.PureText.EDGE_CONNECTION}, raises legend-pure's sentence -- a size
+     *  or a value a test pins: the D part 1 audit's S5, 2026-11-15). */
+    public static Result runAt(String model, String query, @com.legend.base.Nullable String runtime, Connection c,
+            Door door) {
         StringWriter out = new StringWriter();
         Capturing sink = new Capturing(out);
         ExecutionPlan plan;
         try {
-            // (typed under the setting of the door whose style this is, as the door types it: a query typed under
-            // one setting and planned in another's style is refused, planner.PlanEnv.refuseAnothersEdition)
-            plan = Execution.run(com.legend.Compiler.query(com.legend.Compiler.compileModel(LaneFloor.model(model, c)), query)
-                            .inEdition(editionOf(style)).withOptions(TEST_OPTIONS), runtime,
+            plan = Execution.run(door.typed(com.legend.Compiler.query(com.legend.Compiler.compileModel(
+                            LaneFloor.model(model, c)), query)).withOptions(TEST_OPTIONS), runtime,
                     com.legend.exec.SessionSource.given(com.legend.testbackend.TestSessions.over(c)),
                     PlanSessions.of(com.legend.testbackend.TestSessions.over(c)),
-                    com.legend.exec.ProductRun.Establish.DECLARED_SETUP, java.util.Set.of(), style,
+                    com.legend.exec.ProductRun.Establish.DECLARED_SETUP, java.util.Set.of(), door.style(),
                     new com.legend.result.Output.Rows(sink), com.legend.result.Batcher.DEFAULT_CAPACITY);
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
         return Result.of(plan.answerShape(), sink.columns, out.toString());
-    }
-
-    /** The edition of the door whose plan style {@code style} is ({@code planner.Edition.typedIn}): what a test that
-     *  plans in a style types its query in ({@code TypedQuery.inEdition}), as that door does. */
-    public static com.legend.compiler.spec.edition.Edition editionOf(com.legend.database.PlanStyle style) {
-        return style.twoForm(com.legend.planner.Edition.class, com.legend.planner.LiteEdition.INSTANCE).typedIn();
     }
 
     /** {@link #run(String, String, String, Connection)} for a query the caller typed itself: a body it rewrote

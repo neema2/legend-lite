@@ -238,12 +238,11 @@ class ProductStatementsTest {
         // two"; register S427): the query door refuses it by name in every style -- only the doors that run
         // legend-engine's and legend-pure's own tests answer those tests' calls, after inlining (planner.AfterInlining). Until then the edge's plan style answered it
         // here as a plan constant (phase D's O3, S309, 2026-11-13)
-        for (com.legend.database.PlanStyle style : java.util.List.of(com.legend.database.PlanStyle.PRODUCT,
-                com.legend.edge.PureText.UPSTREAM)) {
+        for (com.legend.testing.Lean.Door door : java.util.List.of(com.legend.testing.Lean.Door.LITE,
+                com.legend.testing.EdgeDoors.PURE)) {
             com.legend.error.NotImplementedException refused = assertThrows(
                     com.legend.error.NotImplementedException.class,
-                    () -> typed.inEdition(com.legend.testing.Lean.editionOf(style))
-                            .executionPlan(StorelessRuntime.RUNTIME, java.util.Set.of(), style));
+                    () -> door.typed(typed).executionPlan(StorelessRuntime.RUNTIME, java.util.Set.of(), door.style()));
             assertTrue(refused.getMessage().contains("are not a user's to call"), refused.getMessage());
         }
         // the product's lowering refuses it too, by the same name (S309; before 2026-11-13: "DDL text")

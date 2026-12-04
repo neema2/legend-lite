@@ -253,7 +253,7 @@ class UpstreamProtocolFieldsTest {
             LiteV1Api.Answer a = com.legend.edge.PureV1Routes.route("/api/pure/v1/" + path, null, body, (query, runtime, output) -> {
                     ran.addAll(InjectionFuzzTest.statements(com.legend.executionplan.PlanJson.write(
                             // (in the route's own style, as the shipped runner plans it: edge.EdgeServer.runner)
-                            query.executionPlan(runtime, java.util.Set.of(), com.legend.edge.PureText.PURE_V1))));
+                            query.executionPlan(runtime, java.util.Set.of(), com.legend.edge.PureText.EDGE_CONNECTION))));
                     if (answer != null && output instanceof com.legend.result.Output.Rows rows) {
                         List<com.legend.executionplan.ExecutionPlan.Column> column = List.of(
                                 new com.legend.executionplan.ExecutionPlan.Column("dataCsvString", "String",

@@ -12,7 +12,7 @@ import java.util.List;
  * ({@code edge.EnginePlans.AFTER_INLINING}), and their seeds' setup SQL in legend-engine's text, each the edge's own.
  * Installed in a run's options by the doors that run those tests alone: the tests' harness's door definition
  * ({@code compat.HarnessDoor.dressed}) and legend-engine's project door ({@link EngineProjectAudience}); until then a
- * facet of the edge's styles, {@code PureText.UPSTREAM} and {@code ENGINE_TESTS}, asked inside the planner.
+ * facet of the edge's styles, {@code PureText.UPSTREAM} and {@code ENGINE_TESTS} (one constant since build 4, 2026-12-04, {@code PureText.EDGE_CONNECTION}), asked inside the planner.
  */
 public final class EnginePlanTexts implements com.legend.testplan.UpstreamPlans {
 

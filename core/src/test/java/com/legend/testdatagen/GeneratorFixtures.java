@@ -105,12 +105,9 @@ final class GeneratorFixtures {
                 new com.legend.model.ImportScope(List.of()), ctx));
     }
 
-    /** {@link #typed(ModelContext, String)} under the comparison setting of the door whose style {@code style} is,
-     *  as that door types a body: one typed under one setting and planned in another's style is refused
-     *  ({@code planner.PlanEnv.refuseAnothersEdition}; step 6B's slice 7). */
-    static com.legend.TypedQuery typed(ModelContext ctx, String body, com.legend.database.PlanStyle style) {
-        com.legend.compiler.spec.edition.Edition edition = com.legend.testing.Lean.editionOf(style);
-        com.legend.TypedQuery typed = typed(ctx, body);
-        return edition == com.legend.compiler.spec.edition.Edition.LITE ? typed : typed.inEdition(edition);
+    /** {@link #typed(ModelContext, String)} as {@code door} types a body: in its edition (build 4, 2026-12-04: the
+     *  edition was read off the door's style until then, through the planner's {@code Edition}). */
+    static com.legend.TypedQuery typed(ModelContext ctx, String body, com.legend.testing.Lean.Door door) {
+        return door.typed(typed(ctx, body));
     }
 }

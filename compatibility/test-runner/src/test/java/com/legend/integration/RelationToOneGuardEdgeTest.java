@@ -28,7 +28,7 @@ class RelationToOneGuardEdgeTest {
         String model = backend.withStorelessRuntime("");
         for (String query : new String[] {"{|" + ROWS + "->toOne()}", "{|" + ROWS + "->filter(r|$r.a > 5)->toOne()}"}) {
             Exception edge;
-            try (Connection edgeSession = backend.open(com.legend.edge.PureText.UPSTREAM)) {   // the edge's database (the audit's J22)
+            try (Connection edgeSession = backend.open(com.legend.edge.PureText.EDGE_CONNECTION)) {   // the edge's database (the audit's J22)
                 edge = assertThrows(Exception.class, () -> com.legend.testing.EdgeProgram.last(model, query,
                         StorelessRuntime.RUNTIME, edgeSession, com.legend.testing.EdgeProgram.upstream()), query);
             }

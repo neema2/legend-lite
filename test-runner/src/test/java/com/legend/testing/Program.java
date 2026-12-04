@@ -93,7 +93,7 @@ public final class Program {
      *  {@code NoEdgeRun.NONE}, or the edge's run for a test of the compatibility rules (an edge test, census C1's K14). */
     public static Report run(String model, String body, @com.legend.base.Nullable String runtime, Connection c,
             ExecuteOptions options, com.legend.testexec.EdgeRun edgeRun) {
-        return run(model, body, runtime, c, options, edgeRun, asItsStylesDoorTypes(options));
+        return run(model, body, runtime, c, options, edgeRun, liteDoor(options));
     }
 
     /** {@link #run(String, String, String, Connection, ExecuteOptions, com.legend.testexec.EdgeRun)} with the body
@@ -132,7 +132,7 @@ public final class Program {
             com.legend.testexec.EdgeRun edgeRun) {
         return run(Compiler.compileModel(model), body, runtime,
                 new com.legend.exec.SessionSource.Fresh(com.legend.testbackend.TestBackends.of(database)::open), options,
-                edgeRun, asItsStylesDoorTypes(options));
+                edgeRun, liteDoor(options));
     }
 
     /** {@code body} PLANNED over {@code model}, typed as {@link #run} types it, never run: the test plan, its data. */
@@ -143,18 +143,22 @@ public final class Program {
         List<com.legend.protocol.spec.ValueSpecification> statements =
                 parsed instanceof com.legend.protocol.spec.LambdaFunction lf && lf.parameters().isEmpty()
                         ? lf.body() : List.of(parsed);
-        return TestExecution.planBody(asItsStylesDoorTypes(options).apply(Compiler.queryResolved(ctx,
+        return TestExecution.planBody(liteDoor(options).apply(Compiler.queryResolved(ctx,
                 Compiler.resolveQuery(statements, new com.legend.model.ImportScope(List.of()), ctx))), runtime, options);
     }
 
-    /** A typed body, typed again under the comparison setting of the door whose style {@code options} plan in
-     *  ({@link Lean#editionOf}); itself under the product's style. A body typed under one door's setting and planned
-     *  in another's style is refused ({@code planner.PlanEnv.refuseAnothersEdition}; step 6B's slice 7), so a
-     *  harness with no door of its own types as its style's door does. */
-    public static java.util.function.UnaryOperator<com.legend.TypedQuery> asItsStylesDoorTypes(ExecuteOptions options) {
-        com.legend.compiler.spec.edition.Edition edition = Lean.editionOf(options.planning().style());
-        return edition == com.legend.compiler.spec.edition.Edition.LITE
-                ? java.util.function.UnaryOperator.identity() : typed -> typed.inEdition(edition);
+    /** Lite's own door for a run with no door of its own: the body typed in lite's edition, for {@code options} that
+     *  plan with the product's connection data. Options with another door's connection data are refused by name: that
+     *  door types the body, and its caller hands its admit ({@link #run(String, String, String, Connection,
+     *  ExecuteOptions, com.legend.testexec.EdgeRun, java.util.function.UnaryOperator)}). Build 4, 2026-12-04: until
+     *  then the edition was read off the options' style, through the planner's {@code Edition}, and the planner refused
+     *  a body typed in another door's edition; the style is connection data now, which names no edition. */
+    public static java.util.function.UnaryOperator<com.legend.TypedQuery> liteDoor(ExecuteOptions options) {
+        if (!options.planning().style().equals(com.legend.database.PlanStyle.PRODUCT)) {
+            throw new IllegalArgumentException("a run planned with another door's connection data is typed by that door:"
+                    + " hand its admit");
+        }
+        return Lean.Door.LITE::typed;
     }
 
     private static Report run(ModelContext ctx, String body, @com.legend.base.Nullable String runtime,

@@ -140,7 +140,6 @@ public final class ProductStatements {
         PlanEnv made = (runtimeRenames.isEmpty() ? env(ctx, runtime, features, rows, style)
                 : env(ctx, runtime, features, rows, style).withTableReplace(runtimeRenames))
                 .withOptions(query.options()).withAfterInlining(frames.afterInlining());
-        made.refuseAnothersEdition(specs);
         // the flags the statements themselves carry (withFeatureFlags, legend-engine's second carrier), read here as
         // written, because the resolver reads through the call: the resolver settles them into the functions they
         // make of legend-engine's calls (OfTheDatabase), and lite's and legend-pure's code holds none of those, so

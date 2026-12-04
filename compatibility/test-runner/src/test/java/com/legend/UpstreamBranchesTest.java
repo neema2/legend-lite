@@ -90,67 +90,22 @@ class UpstreamBranchesTest {
         return out;
     }
 
-    /** The two-form kinds' simple names ({@code PlanStyleFacets.TWO_FORMS}). A call on a receiver a file declares as one
-     *  of them is that kind's answer -- the hook this guard asks a branch to come through, its edge form the edge's --
-     *  not a read of the judging rules, whatever the method's name: VerdictNumbers#floatTolerance shares
-     *  JudgingRules#floatTolerance's (E-Java's train-17 item 4, 2026-11-18; the GUARD stream's re-measure on d-int17). */
-    static final Set<String> TWO_FORM_KINDS = twoFormKinds();
-
-    private static Set<String> twoFormKinds() {
-        Set<String> out = new java.util.TreeSet<>();
-        com.legend.edge.PlanStyleFacets.TWO_FORMS.forEach(c -> out.add(c.getSimpleName()));
-        return out;
-    }
-
-    /** The identifiers {@code code} declares with a two-form kind's type (a field, a parameter, a local). */
-    static Set<String> hookReceivers(String code) {
-        Set<String> out = new java.util.TreeSet<>();
-        for (String kind : TWO_FORM_KINDS) {
-            Matcher d = Pattern.compile("\\b" + Pattern.quote(kind) + "\\s+(\\w+)\\s*[,;=)]").matcher(code);
-            while (d.find()) {
-                out.add(d.group(1));
-            }
-        }
-        return out;
-    }
-
-    /** Whether the name starting at {@code nameStart} is called on one of {@code receivers} ({@code numbers.x()}). */
-    static boolean onHook(String code, int nameStart, Set<String> receivers) {
-        int i = nameStart - 1;
-        while (i >= 0 && Character.isWhitespace(code.charAt(i))) {
-            i--;
-        }
-        if (i < 0 || code.charAt(i) != '.') {
-            return false;
-        }
-        i--;
-        while (i >= 0 && Character.isWhitespace(code.charAt(i))) {
-            i--;
-        }
-        int end = i + 1;
-        while (i >= 0 && Character.isJavaIdentifierPart(code.charAt(i))) {
-            i--;
-        }
-        return receivers.contains(code.substring(i + 1, end));
-    }
+    // (TWO_FORM_KINDS, hookReceivers and onHook: a call on a receiver a file declared as one of the style's two-form
+    // kinds was that kind's answer, left out of the rule sites (E-Java's train-17 item 4, 2026-11-18): gone with the
+    // kinds, build 4 of the one-edition program, 2026-12-04 -- PlanStyle.twoForm and PlanStyleFacets.TWO_FORMS deleted, so no receiver is left out and every
+    // rule read and branch is counted; a tightening)
 
     /** The rule reads and branches of {@code blanked} (comments stripped, literals blanked), "rule read X" or "rule
-     *  branch X", a call on a two-form kind's receiver left out. */
+     *  branch X". */
     static List<String> ruleSites(String blanked) {
-        Set<String> hooks = hookReceivers(blanked);
         List<String> out = new java.util.ArrayList<>();
         Matcher m = RULE_READ.matcher(blanked);
         while (m.find()) {
-            if (!onHook(blanked, m.start(1), hooks)) {
-                out.add("rule read " + m.group(1));
-            }
+            out.add("rule read " + m.group(1));
         }
         Matcher b = RULE_BRANCH.matcher(blanked);
         while (b.find()) {
-            int g = b.group(1) != null ? 1 : 2;
-            if (!onHook(blanked, b.start(g), hooks)) {
-                out.add("rule branch " + b.group(g));
-            }
+            out.add("rule branch " + b.group(b.group(1) != null ? 1 : 2));
         }
         return out;
     }
@@ -289,24 +244,19 @@ class UpstreamBranchesTest {
         }
         assertEquals(3, branches, "the planted branches: r.floatUlps() > 0, if (!decimalScale), floatUlps > 0");
         assertEquals(true, code.contains("\"unionAlias\""), "the shape literal survives the comment strip");
-        // a two-form kind's answer of the same name is the hook's, not the rules': left out; the rules' read beside it,
-        // and the same name on another receiver, still found (the GUARD stream, 2026-11-18, train 17). The planted kind
-        // is LoweringForms since A4 of the compatibility program (stage A ratified by the user 2026-11-19; moved down
-        // by the user's ruling of 2026-11-19 ~20:45 ("Approved to move guards down")): VerdictNumbers, the kind it
-        // named until then, left the two-form list with the database judge's compatibility arms. ListTexts since
-        // 2026-12-03 (the one-edition program's L7, census C12d): LoweringForms left the list with its last form. Edition
-        // since the same day (census C10 and C11): ListTexts and DateTimeTexts left the list, Edition its one kind
-        String hooked = blankLiterals(stripComments("class H { boolean f(Edition numbers, JudgingRules rules,"
+        // (a two-form kind's answer of the same name left out as the hook's: gone with the kinds, build 4 of the one-edition program, 2026-12-04; every receiver's
+        // read and branch is a rule site now)
+        String hooked = blankLiterals(stripComments("class H { boolean f(Other numbers, JudgingRules rules,"
                 + " Other other) { if (numbers.floatTolerance()) { return true; }"
                 + " return rules.floatTolerance() && other.floatUlps() > 0 && numbers.floatTolerance() ? true : false; } }"));
-        assertEquals(Set.of("numbers"), hookReceivers(hooked), "a parameter typed by a two-form kind is a hook receiver");
         // a product read of an edge's shape: the qualified call counts, the declaration does not; its own census line
         String reads = blankLiterals(stripComments("class E { static Object foldedAggregate(Object e) { return e; }"
                 + " int g(Object top) { return SnapshotEnvelope.foldedAggregate(top) != null ? 1 : 0; } }"));
         assertEquals(1, edgeShapeReads(reads, "foldedAggregate"), "one qualified call, the declaration none");
         assertEquals("L-A.foldedAggregate", lineOf("lowering/VerdictSql.java | edge shape foldedAggregate"));
-        assertEquals(List.of("rule read floatTolerance", "rule read floatUlps", "rule branch floatTolerance",
-                "rule branch floatUlps"), ruleSites(hooked), "the hook's two answers left out; the rules' read and the"
-                + " other receiver's read and branch found");
+        assertEquals(List.of("rule read floatTolerance", "rule read floatTolerance", "rule read floatUlps",
+                "rule read floatTolerance", "rule branch floatTolerance", "rule branch floatTolerance",
+                "rule branch floatUlps", "rule branch floatTolerance"), ruleSites(hooked), "every receiver's read and"
+                + " branch found");
     }
 }

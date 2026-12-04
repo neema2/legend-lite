@@ -9,7 +9,7 @@ import com.legend.edge.PureText;
  * A LEGEND-ENGINE PROJECT'S OWN TESTS, run as the product runs them (step 9's S3, 2026-11-30; the plan's section 0d.3;
  * the user's ruling D12, 2026-11-28: "Yes running engine user tests is product"). The third {@link
  * com.legend.test.Audience}, beside lite's own ({@code Audience.PRODUCT}) and the relational corpus's: legend-engine's
- * tests' plan style ({@link PureText#ENGINE_TESTS}), nothing recorded and no referee ({@code ExecuteOptions.NONE}'s
+ * tests' plan style ({@link PureText#EDGE_CONNECTION}), nothing recorded and no referee ({@code ExecuteOptions.NONE}'s
  * edge); a run that hears no appeal, prints each side a print was taken off at the edge, and judges by the
  * compatibility host forms ({@link ProjectRun}; defect F01 of the one-edition program's census, fixed in its L8,
  * 2026-12-02: until then lite's run with these forms, which refused every printed side); and the edge's test-body door
@@ -33,10 +33,11 @@ public enum EngineProjectAudience implements com.legend.test.Audience {
      *  ({@link ProjectRun}); the harness records the SQL its tests send and hears appeals (its recorder, its referee).
      *  Each takes a final print off by {@link UpstreamPrints}: a project's tests always, the harness's where the harness
      *  asks. */
-    public static final com.legend.database.PlanStyle BODY_STYLE = PureText.ENGINE_TESTS;
+    // (BODY_STYLE, the plan style a body is planned in, PureText.ENGINE_TESTS: gone build 4 of the one-edition program, 2026-12-04 -- one value with the edge's
+    // connection data, PureText.EDGE_CONNECTION, which the door plans with; its edition is read's)
 
     /** A test body as legend-engine's runners read it, before it is planned ({@link UpstreamTestBodies}): legend-engine's
-     *  door's body reader, defined once, as {@link #BODY_STYLE} is. */
+     *  door's body reader, defined once. */
     public static com.legend.TypedQuery read(com.legend.TypedQuery typed) {
         return UpstreamTestBodies.admitted(typed);
     }
@@ -46,7 +47,7 @@ public enum EngineProjectAudience implements com.legend.test.Audience {
      *  cannot replace it (the one-edition program's L8, 2026-12-02, census C26: the independent audit's finding 1). */
     @Override
     public com.legend.testdoor.ExecuteOptions options(boolean shared) {
-        return com.legend.testdoor.ExecuteOptions.NONE.withStyle(BODY_STYLE)
+        return com.legend.testdoor.ExecuteOptions.NONE.withStyle(PureText.EDGE_CONNECTION)
                 // legend-engine's plan text for the plan-text functions its tests call (census C07b, 2026-12-03: until
                 // then a facet of the body style)
                 .withUpstreamPlans(EnginePlanTexts.INSTANCE)

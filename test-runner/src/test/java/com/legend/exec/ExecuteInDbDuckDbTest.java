@@ -29,7 +29,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * language of the SQL (decision D2). The SQL argument is an ordinary Pure
  * expression evaluated through the pipeline; the resulting blob is split on
  * top-level {@code ;}, and run AS WRITTEN on the product's road, as legend-engine
- * runs it; on the compatibility edge's road ({@code PureText.UPSTREAM}) the
+ * runs it; on the compatibility edge's road ({@code PureText.EDGE_CONNECTION}) the
  * engine's H2 text is translated for the session (keyword column quoting,
  * {@code CURRENT_TIMESTAMP()}, its FLOAT; Phase 6's B4 (ii), 2026-11-17).
  */
