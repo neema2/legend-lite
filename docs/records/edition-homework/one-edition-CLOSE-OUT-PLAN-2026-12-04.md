@@ -119,4 +119,21 @@ go through each and do the work one by one to land". This section governs; where
 | 5 | THE GUARD (build 5) | built, audited twice; parked | pinned once, after pieces 1 to 4 are on `main`; the user rules which number is the headline |
 | 6 | THE REST OF THE PROGRAM: the list of record (`one-edition-COMPREHENSIVE-LIST-2026-12-04.md`, about sixty items in nine themes) | not started | after piece 5: walked with the user theme by theme and ordered; each item then takes its turn in this queue |
 
+**Piece 2 (b), what it IS (the user, 2026-12-04, correcting the orchestrator's "handed over as plain data"): "Row 1 is
+surely NOT about moving the ifs/flags to data instead? its about actually converging the product and test planning for
+real? and 2 yeah should be generic product feature i think - when we start up, load the model so every run uses the load
+(there will be a question of other models set later or changes to model i guess?)".**
+- *Row 1, converged for real:* ONE planning path and no question asked of a program. Each difference the planner makes
+  for a test body today gets ONE rule that holds for a product program and a test body alike, and the question is
+  deleted: what a program whose last statement is a value with no value answers; what one ending on a handle answers
+  (the test answers nothing, the query door refuses it); what an `execute` of a relation-rooted query answers as a last
+  statement; an effect no kind plans (worded two ways today); the target (a test's own, with no declared setup, any
+  statement free to read the catalog, a repeatable session, against the runtime's with its declared setup). A boolean
+  passed as data is the same branch and is NOT this. Where the one rule changes a product answer, it goes to the user.
+- *Row 2, a product feature and the ONLY way:* a model's catalog is loaded ONCE for the model and every run reads it;
+  the other path (the model's rows registered inside each run and rolled back) is deleted, so no program is asked whether
+  its catalog is preloaded. Another model, or a changed one, is another catalog (the preload is already named for its
+  model). Open: when it is loaded (when a model is held, or at its first run), when it is dropped, memory with many
+  models held.
+
 Dropped: build 7 (b) (it removed no call).
