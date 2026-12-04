@@ -1175,8 +1175,11 @@ final class Fold {
             // claim-any precedent): a by-name read claims its name and
             // the database resolves it. A STAMPED grid keeps the old
             // behavior (never claims — resolution rides its subselect).
+            // SPIKE (the referee rebuild, round 2): a raw grid's column is the LABEL its database reported, case and
+            // all, so it is written delimited; written bare, H2 folded a mixed-case label ("fullName") to FULLNAME and
+            // refused it ("Column t0.FULLNAME not found"), measured on 1,000+ corpus goldens
             case SqlSource.RawSql raw -> raw.outputs().isEmpty()
-                    ? SqlExpr.Column.physical(raw.alias(), column) : null;
+                    ? SqlExpr.Column.physical(raw.alias(), column, true) : null;
             // a catalog grid's schema is declared: it never claims, as a stamped grid
             case SqlSource.GridReport g -> null;
             case SqlSource.Catalog cat -> null;
