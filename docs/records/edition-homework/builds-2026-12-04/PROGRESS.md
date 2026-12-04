@@ -743,3 +743,22 @@ and on `2a4d5ede` alike.
 - *Still unseen, as its session lists:* a nullable or a label compared with a literal; a value changing inside a
   pinned door; functions in collections; a chain past a non-forwarder; reflection; narrow catches; the PCT and
   corpus harnesses.
+
+### Build 3's audit fixes done (`0beacdea` on `claude/build-noplantext-f4703r`; as reported; a second audit running, which also reads the never-audited commit Y)
+
+- *The old measure:* hooks 25; call sites 219 -> 216 (`testplan.UpstreamPlans` 5 -> 2). On the tree with builds 1, 4 and
+  3: hooks 33 -> 25, call sites 294 -> 216.
+- *The fixes:* the test door's per-door check of a body DELETED with both implementations and its call; the plan an
+  `execute` runs is ONE predicate (`FramePlanner.executedPlan`), read by the peel and by the refusal; lite's door
+  tests pin the exact type, phase and sentence; a unit test of the DDL rewrite at the door; the register's S427
+  facts, the note's two errors, dead members, stale text.
+- *Lite's test-body door and plan handles, the four shapes:* before the fix all four refused through the deleted
+  check; with the fix and without Y, all four are refused there by the body-class rule ("no class admits the body")
+  before the planner's sentence is reached, and lite's query door answers an executed plan's values with rows; with
+  Y, all four are refused at TYPE on both doors by S427's sentence, pinned exactly.
+- *The corpus:* no verdict and no message moved against Y's run (DuckDB 2,282 / 277 / 5, H2 2,153 / 412 / 5). The
+  round on the head: 114 of 115 targets, the one red the comparison ledger by design. PCT on both channels on DuckDB
+  and H2 passed on the tree where the door refused any unreadable seed call, so no PCT test reaches the seed SQL.
+- *Pending the user's word, as its session lists:* Y; the core contract's test-only doors 250 -> 254; one register
+  row of the compatibility funnel; S427's "not offered" row and its roster rows; the refusal sentence's proposed
+  last words; a typed variant for the test-data generator's flavour; the `AGENTS.md` sentences made false.
