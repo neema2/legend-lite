@@ -62,7 +62,11 @@ class EdgeSpellingHookTest {
         }
     }
 
-    private static final PlanStyle LOWER = PlanStyle.PRODUCT /* spike A2: a style can no longer plant a dialect */;
+    /** The product's connection data with a writer of DuckDB's that spells differently, standing for a door's own
+     *  (build 4 of the one-edition program, 2026-12-04: until then a style of the test's own; the style's one hook, its
+     *  writers, is where a door's dialect comes in now). */
+    private static final PlanStyle LOWER = PlanStyle.PRODUCT.withWriters(
+            (type, settings) -> type == DatabaseType.DuckDB ? new Lower() : Databases.dialect(type, settings));
 
     private static String sql(ExecutionPlan plan) {
         return ((ExecutionPlan.TdsResult) plan.root()).sql().statement();
@@ -253,15 +257,15 @@ class EdgeSpellingHookTest {
 
     /** The tests' harness's dialects, checked as the edge's are (2026-11-26, the edition program's step 9, slice 2;
      *  step 9's S11, 2026-11-30: subclasses of the product's dialects, in the harness's own package): the arms each
-     *  overrides are the pinned ones, each a spelling arm, and none holds state. Its one other member type is its
-     *  style ({@code Style}, a wrapper of the edge's). */
+     *  overrides are the pinned ones, each a spelling arm, and none holds state. It has no other member type (build 4 of
+     *  the one-edition program, 2026-12-04: its style, {@code Style}, a wrapper of the edge's, deleted -- the harness
+     *  hands the edge's connection data its writers). */
     @Test
     void theHarnessesDialectsOverrideOnlyThePinnedArms() {
         Class<?> harness = com.legend.compat.HarnessText.class;
         assertEquals(HARNESS_OVERRIDES, armsOf(harness),
                 "the harness's overridden arms (HarnessText): the corpus's two hooks and no other");
-        assertEquals(Set.of("Style"), otherMembersOf(harness),
-                "HarnessText's member types are its two dialects and its style");
+        assertEquals(Set.of(), otherMembersOf(harness), "HarnessText's member types are its two dialects");
         List<String> decisions = new java.util.ArrayList<>();
         for (Class<?> c : dialectsOf(harness)) {
             decisions.addAll(decisionsOverridden(c));
