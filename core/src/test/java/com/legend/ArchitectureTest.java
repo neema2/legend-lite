@@ -2553,8 +2553,11 @@ final class ArchitectureTest {
         }
         for (com.tngtech.archunit.core.domain.JavaClass c : classes) {
             for (com.tngtech.archunit.core.domain.JavaFieldAccess a : c.getFieldAccessesFromSelf()) {
+                // (compatibility's classes, which the system's run of this rule imports too, plan with the same data at
+                // the harness's and the project's doors: outside the core and the hosts' doors this rule holds)
                 if (a.getTargetOwner().getName().equals("com.legend.edge.PureText") && a.getName().equals("EDGE_CONNECTION")
-                        && !a.getOriginOwner().getName().startsWith("com.legend.edge.PureText")) {
+                        && !a.getOriginOwner().getName().startsWith("com.legend.edge.PureText")
+                        && !a.getOriginOwner().getPackageName().equals("com.legend.compat")) {
                     callers.add(a.getOriginOwner().getName().replaceAll("\\$.*$", ""));
                 }
             }

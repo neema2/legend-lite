@@ -311,11 +311,14 @@ class HookRulingTest {
                 String sig = java.util.Arrays.stream(m.getParameterTypes()).map(Class::getName)
                         .collect(java.util.stream.Collectors.joining(", "));
                 if (m.getName().equals(name) && sig.equals(params)) {
-                    found = java.util.Arrays.asList(m.getParameterTypes())
-                            .contains(com.legend.database.PlanStyle.class);
+                    // a door's connection data, or the style's one hook (the audit of build 4 (one-edition program), 2026-12-04: until then the style alone, which was
+                    // the hook; its one hook is its writers since, PlanStyle.withWriters taking one)
+                    found = java.util.Arrays.stream(m.getParameterTypes()).anyMatch(t -> t == com.legend.database.PlanStyle.class
+                            || t == com.legend.database.PlanStyle.Writers.class);
                 }
             }
-            org.junit.jupiter.api.Assertions.assertTrue(found, entry + " is a public method taking a PlanStyle");
+            org.junit.jupiter.api.Assertions.assertTrue(found, entry + " is a public method taking a PlanStyle or its"
+                    + " writers");
         }
     }
 

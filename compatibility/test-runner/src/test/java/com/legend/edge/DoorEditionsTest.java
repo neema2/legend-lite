@@ -106,11 +106,8 @@ class DoorEditionsTest {
         assertEquals(List.of(), wrong, "a door admits its code in another door's edition");
     }
 
-    /** legend-engine's API door's own typing of a query from its text, the routes' entry. */
-    @Test
-    void legendEnginesApiDoorTypesAQueryInItsEdition() {
-        assertEquals(Edition.ENGINE, EngineComparisons.query(CTX, QUERY).specs().edition());
-    }
+    // (legend-engine's API door's own typing of a query from its text, EngineComparisons.query, package-private: the
+    // core's edge test EngineComparisonsEditionTest's, as no outer test may reach the core's package-private code)
 
     /** The edition is what tells the compatibility doors apart: their connection data is one value. */
     @Test

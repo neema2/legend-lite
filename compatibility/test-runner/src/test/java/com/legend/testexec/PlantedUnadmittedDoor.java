@@ -25,7 +25,8 @@ public final class PlantedUnadmittedDoor {
         }
 
         static Object write() {
-            return com.legend.edge.PureText.dialect(com.legend.model.ConnectionDefinition.DatabaseType.DuckDB);
+            // (any database: the plant names none, the dialect-leak ban's)
+            return com.legend.edge.PureText.dialect(com.legend.model.ConnectionDefinition.DatabaseType.values()[0]);
         }
     }
 }

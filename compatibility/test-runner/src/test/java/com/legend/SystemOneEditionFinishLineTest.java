@@ -428,9 +428,12 @@ class SystemOneEditionFinishLineTest extends OneEditionFinishLineTest {
             // the LITE-PCT ratchet's generator sets lite's own door before channel B is first read
             Map.entry("PctRatchets.java", 1),
             // the tests of the doors: channel A's, and the edge's ties at each edition
-            Map.entry("PctPlanRouteAudienceTest.java", 11),   // 6 -> 11 (2026-12-02, the audit of L8, finding 3): its
+            Map.entry("PctPlanRouteAudienceTest.java", 14),   // 11 -> 14 (the audit of build 4 (one-edition program), 2026-12-04, fix 1; GROWN, pending the user's word):
+            // its PCT case admitted at each of the three doors, the edition each types it in   // 6 -> 11 (2026-12-02, the audit of L8, finding 3): its
             // five lookups of a door by its word, which the first pattern did not see
-            Map.entry("UpstreamTiesTest.java", 1),   // 4 -> 1 (build 4 of the one-edition program, 2026-12-04, a down move: the test names each case's door,
+            Map.entry("UpstreamTiesTest.java", 1),
+            // + the audit of build 4 (one-edition program), 2026-12-04, fix 1 (GROWN, pending the user's word): each harness door's admit pinned to its edition
+            Map.entry("DoorEditionsTest.java", 5),   // 4 -> 1 (build 4 of the one-edition program, 2026-12-04, a down move: the test names each case's door,
             // and its reads of the style's edition went with editionOf); 3 -> 4 (2026-12-03, the one-edition program's L5, census C16b):
             // legend-engine's PCT door sends its typed case as the harness's door does (HarnessDoor.ENGINE.sent), where
             // its own style said its programs ran in the store

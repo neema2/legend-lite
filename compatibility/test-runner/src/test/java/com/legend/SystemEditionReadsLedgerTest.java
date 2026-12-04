@@ -78,7 +78,11 @@ class SystemEditionReadsLedgerTest extends EditionReadsLedgerTest {
             // (3)): a legend-engine project's service tests run at legend-engine's door, its audience's one choice --
             // the audience and its three answers (admitted, edgeRun, options) in place of lite's edition and the
             // product's run (testexec.NoEdgeRun.NONE, 1: gone)
-            Map.entry("compat.ServiceTestRunner -> compat.EngineProjectAudience.INSTANCE", 1),
+            Map.entry("compat.ServiceTestRunner -> compat.EngineProjectAudience.INSTANCE", 3),   // 1 -> 3 (the audit of build 4 (one-edition program), 2026-12-04, fix 5; GROWN,
+            // pending the user's word): planJson admits and plans as the run does, at legend-engine's project door
+            // + (the audit of build 4 (one-edition program), 2026-12-04, fix 5; GROWN, pending the user's word): planJson's admit and options, the door's
+            Map.entry("compat.ServiceTestRunner -> compat.EngineProjectAudience.admitted", 1),
+            Map.entry("compat.ServiceTestRunner -> compat.EngineProjectAudience.options", 1),
             // (compat.ServiceTestRunner -> result.ResultSink.execution, 1: the hook deleted 2026-12-03, L7's C35, the
             // user's "Yes on run id" -- the run's id a fact of every answer; a shrink)
             Map.entry("compat.ServiceTestRunner -> test.Audience.admitted", 1),

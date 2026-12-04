@@ -2855,7 +2855,14 @@ class SystemArchitectureTest {
             "com.legend.edge.PureText", "declares legend-engine's connection data",
             "com.legend.compat.HarnessText", "derives the harness's copies, the same data with its writers",
             "com.legend.edge.EdgeServer", "its runner runs the pure/v1 routes' queries, each admitted by those routes"
-                    + " (PureV1Routes, EngineComparisons.query) before it is handed over; the runner is its only reader");
+                    + " (PureV1Routes, EngineComparisons.query) before it is handed over; the runner is its only reader",
+            // found when the list was derived from the classes and PureText.dialect counted as a read (the audit of
+            // build 4, fix 4): legend-engine's plan text, which writes the SQL a plan's text shows in legend-engine's
+            // dialect for a query some door already admitted -- it types no code
+            "com.legend.edge.EnginePlans", "writes legend-engine's plan text (PureText.dialect for its SQL) for a query"
+                    + " the harness's door admitted before planning; it types no code",
+            "com.legend.edge.EngineAllocations", "writes legend-engine's plan text's allocations (PureText.dialect for"
+                    + " their SQL) for a query already admitted; it types no code");
 
     /**
      * EVERY DOOR ADMITS (build 4 of the one-edition program, 2026-12-04, condition 1b of spike A2's audit): until build 4

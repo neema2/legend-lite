@@ -180,6 +180,9 @@ EDGE_TEST_SRCS = [
     "src/test/java/com/legend/server/EngineAnswerRefusedBeforeTheRunTest.java",
     "src/test/java/com/legend/server/LegendHttpServerIntegrationTest.java",
     "src/test/java/com/legend/server/PureV1EdgeGoldenTest.java",
+    # legend-engine's API door types its queries in its edition (the audit of build 4 of the one-edition program, fix 1,
+    # 2026-12-04)
+    "src/test/java/com/legend/edge/EngineComparisonsEditionTest.java",
     # the SQL text a legend-engine request asks for, after A2 (the compatibility program's stage A, 2026-11-19)
     "src/test/java/com/legend/server/PureV1SqlTextTest.java",
     "src/test/java/com/legend/server/PureV1HttpTest.java",
