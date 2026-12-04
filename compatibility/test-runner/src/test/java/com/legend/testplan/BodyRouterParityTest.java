@@ -1781,6 +1781,37 @@ class BodyRouterParityTest {
         assertTrue(failed.outcome.contains("diverged"), "the appeal fails with the arm's message: " + failed.outcome);
     }
 
+    /** A JSON source over a class the query maps from (a Pure mapping's source), its connection built in the body. */
+    private static final String JSON = """
+            Class m::Raw { name: String[1]; }
+            Class m::P { name: String[1]; }
+            ###Mapping
+            Mapping m::MM ( *m::P: Pure { ~src m::Raw name: $src.name } )
+            """;
+
+    /** The one-seam program's build 2 (2026-12-04): a JSON source URL's template parameter, {@code ${name}}, read where
+     *  the frame runs and where an assert's side reads it: the let the query writes binds it (the free-variable scan
+     *  reads the template's name, so the one preparation keeps that let where it is read), and a name no let binds is
+     *  refused by name (until then written into the URL as it stood, silently). */
+    @ParameterizedTest
+    @MethodSource("backends")
+    void aJsonSourcesUrlTemplateIsBoundOnASideAndAnUnboundNameRefused(TestBackend backend) throws Exception {
+        ModelContext ctx = Compiler.compileModel(backend.withStorelessRuntime(JSON));
+        java.util.function.Function<String, String> frame = name -> "let r = meta::pure::router::execute({|let n = 'b';"
+                + " m::P.all()->filter(p|$p.name == 'b')->project([p|$p.name], ['name'])}, m::MM,"
+                + " ^meta::core::runtime::Runtime(connectionStores = ^meta::core::runtime::ConnectionStore(element ="
+                + " ^meta::external::store::model::ModelStore(), connection ="
+                + " ^meta::external::store::model::JsonModelConnection(class = m::Raw,"
+                + " url = 'data:application/json,[{\"name\":\"${" + name + "}\"}]'))), []);";
+        Run held = run(backend, ctx, RT, "{| " + frame.apply("n") + " assertEquals(1, $r.values->toOne().rows->size());}",
+                "select 1", List.of(), com.legend.testplan.PlanningOptions.JudgeMode.HOST);
+        assertEquals("ok", held.outcome, "the URL reads the query's let: " + held.verdicts);
+        Run refused = run(backend, ctx, RT, "{| " + frame.apply("m") + " assertEquals(1, $r.values->toOne().rows->size());}",
+                "select 1", List.of(), com.legend.testplan.PlanningOptions.JudgeMode.HOST);
+        assertTrue(String.valueOf(refused.refused).contains("${m}") || refused.outcome.contains("${m}"),
+                "a name no let binds is refused by name: " + refused.outcome + " / " + refused.refused);
+    }
+
     /** The one-seam program's build 2 (2026-12-04): a side the host judge folds (literals joined) under the product's step, which refuses
      *  every call the core does not compute: the step now runs on the side before the fold (one preparation for every
      *  road), and finds nothing to refuse there -- the fold accepts no call the step answers. */
