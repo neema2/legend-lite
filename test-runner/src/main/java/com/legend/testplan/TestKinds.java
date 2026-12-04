@@ -434,8 +434,8 @@ final class TestKinds implements ProgramKinds {
             return;
         }
         Seeded planned = generated.computeIfAbsent(sources, s -> {
-            List<CsvSeed.Step> steps = com.legend.planner.LoadPlanner.statementSeeds(statement, program.runtime(), ctx,
-                    program.dialect());
+            List<CsvSeed.Step> steps = com.legend.planner.LoadPlanner.statementSeeds(answeredForSeeds(program, statement),
+                    program.runtime(), ctx, program.dialect());
             com.legend.setup.LoadSteps load = CsvSeed.planned(steps, program.dialect());
             // the referee's copy, made from the same steps when an edge asks for it (step 9's S7, 2026-11-30)
             return new Seeded(load, RefereeCopy.of(steps, load));
@@ -457,6 +457,24 @@ final class TestKinds implements ProgramKinds {
         // the referee's own copy, written in its dialect (A2), the edge's data -- when an edge asks for it (the A
         // checkpoint's tenets audit, 8)
         seeds.put(setup, planned.referee());
+    }
+
+    /** SPIKE A3 (2026-12-04, throwaway): {@code statement} as the step after inlining answers it, where a from() in it
+     *  carries setup SQL (the step may rewrite that text: the tests' harness translates legend-engine's H2 text for
+     *  the session's database), so the seeds are planned from the text the step hands back; itself otherwise. A second
+     *  way into the step: the planner hands the inlined statement to it again in ProductStatements.prepared. */
+    private TypedSpec answeredForSeeds(ProgramState program, TypedSpec statement) {
+        boolean carriesSetupSql = false;
+        for (Seeds.Sources.From f : Seeds.sources(statement, program.runtime()).froms()) {
+            carriesSetupSql |= !f.sqlSetups().isEmpty();
+        }
+        if (!carriesSetupSql) {
+            return statement;
+        }
+        TypedQuery query = program.query();
+        PlanEnv env = ProductStatements.env(query.context(), program.runtime(), program.features(),
+                program.frames().planRows(), program.style()).withAfterInlining(afterInlining);
+        return com.legend.planner.StepAfterInlining.handed(statement, program.lets(), query.specs(), env);
     }
 
     /** The effect {@code statement}'s statements added to the open script; the script closed and the effect's answer
