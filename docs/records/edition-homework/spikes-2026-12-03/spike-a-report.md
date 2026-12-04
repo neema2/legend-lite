@@ -40,3 +40,50 @@ A2 (commits on `spike-a2-wip`, pushed as `claude/spike-a-setup-sql-f4703r`'s hea
   either (no verdict moved). The clean fix: the core builds that `TypedFrom` before the step, or hands it to the step.
 - A model connection's declared test data (`CsvSeed.declaredSteps`) is model data, never in a statement; it runs as
   written (the corpus declares its runtime's connection on the lane's own database).
+
+## Follow-up A3 (2026-12-04): setup SQL carried by an execution context
+
+The orchestrator's audit: A1's setup-SQL half changed no seed, because `TestKinds.seed` plans a statement's seeds from
+the body's statement as written, never from the one the step returns. Confirmed in the code and reproduced.
+
+**Reproduction** (`compatibility/test-runner` `exec.SetupSqlPathsDuckDbEdgeTest`: H2 setup SQL with an unquoted
+keyword column, `default`, sent to DuckDB on the edge's road; Postgres not run):
+
+| Path | Base `6e8cd3b0` | A1 | A3 |
+|---|---|---|---|
+| 1. a `from()`'s inline setup SQL, in the corpus's shape (`let func = {|...->from(m, $rt)}`, run by `execute`) | passes | fails: `Parser Error: syntax error at or near "default"` | passes |
+| 2. a `from()` naming another runtime's declared test data | refused by name: `no class admits the body [last-query,runtime-seeds]` | same | same |
+| 2b. the program's own runtime declaring H2 test data, on a DuckDB session | refused: `the query executes on H2 but the session is DuckDB` | same | same |
+| 3. the runtime handed to `execute(...)` carrying setup SQL | its setup SQL never runs: `Table with name T does not exist` | same | same |
+
+So only path 1 was a regression. Paths 2 and 2b are refused by name on the test road at every commit, and the corpus
+moves every connection onto its lane's database. Path 3 is a gap that already exists: that setup SQL is dropped
+silently on the base too (`ExecuteChainAssembly.chain` builds its `TypedFrom` at planning, after any seed planning).
+It is a defect of its own: a refusal by name, or seeding it, is the user's call.
+
+**The fix built (path 1):** `TestKinds.seed` plans the seeds from `StepAfterInlining.handed(statement, ...)` where a
+`from()` in the statement carries setup SQL (`answeredForSeeds`). The cost: a sixth way into the step, from the test
+runner, on the statement before inlining.
+
+**The one-point version, designed:** the program road plans a statement's seeds before `ProductStatements.prepare`
+inlines it and hands it to the step, so no single answered statement exists to feed both. The one point is
+`ProductStatements.prepared` after `body.replaceAll(handed)`: the stepped body, before the resolver. Seeds planned
+there, by the planner, through a `ProgramKinds` callback (`seeds(List<TypedSpec> steppedBody)`), would feed both. That
+is spike B's restructuring (one way in), and it needs the seeds' keys (`Seeds.sources`, which the body class reads
+before planning) to stay those of the written statement.
+
+**The ledger's authored text, designed:** carry the pair as data. A literal the step rewrites keeps what the code wrote,
+as `TypedNativeCall.written` keeps a call an edition swapped: provenance, excluded from equality, read only through
+`Literals`' "as written" reader (`TypedCString.written`; `Literals.joined` folds what is sent, a twin folds what was
+written). A setup text keeps both in `ExecutionContext` (`SetupSql(sent, written)` in place of `List<String>`), and
+`CsvSeed.Step.Sql` carries both, `planned` sending one and `RefereeCopy` copying the other; `EffectPlanner.Statement`
+already holds the pair. The precedent fits, with the same guard: no main class but the referee's copy and the effect's
+ledger reads the written text. The static reverse table goes.
+
+**The lane's database as data:** the harness knows its lane (`MinimalCorpus.BACKEND`); `Harness.plans` takes it and
+builds the step with that one translation (`H2SetupText.on(DatabaseType)`), with no read of `PlanEnv.database()` or
+`runtimeFqn()`. A statement carrying H2 text that a program routes to another target (the system catalog) is refused
+by name, never translated for a database it does not run on.
+
+**Measured:** corpus on DuckDB 2,277 / 279 / 7 and H2 2,148 / 414 / 7 at the new head: rosters and all failure messages
+identical to the baseline (the same two whitespace-only reverse-table collisions).
