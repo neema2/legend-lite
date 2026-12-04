@@ -13,6 +13,7 @@ import com.legend.compiler.element.TypedFunction;
 import com.legend.compiler.element.type.ExprType;
 import com.legend.compiler.element.type.PlatformTypes;
 import com.legend.compiler.element.type.Type;
+import com.legend.compiler.spec.ResultEnvelopeSplice;
 import com.legend.compiler.spec.SpecCompiler;
 import com.legend.compiler.spec.StatementEffects;
 import com.legend.compiler.spec.UserCallInliner;
@@ -189,7 +190,7 @@ public final class BodyPlanner {
      *  stores resolved -- the ONE road both the driver's evalValue and planValue take (leg 3.1b: the audit's one real
      *  duplication), through the planner's one preparation ({@link #side}). */
     static List<TypedSpec> sideBody(TypedSpec value, List<TypedSpec> letPrefix, SpecCompiler specs, PlanEnv env,
-            com.legend.compiler.spec.ResultEnvelopeSplice.@Nullable Frames frames) {
+            ResultEnvelopeSplice.@Nullable Frames frames) {
         return resolvedSide(side(value, letPrefix, specs, env, frames), specs);
     }
 
@@ -209,8 +210,8 @@ public final class BodyPlanner {
      * {@code env} (its feature flags settled by its caller as on the base: a statement's before it is prepared, a
      * side's environment's where it is resolved), inlined by ONE inliner set-up --
      * a test body's code stamped around its frames where {@code testBody}, its objects' sites under the statement's
-     * {@code mark} (null: none), its frames read through {@code frames} (null: none in scope) and inlined once more
-     * where they ask, once at most ({@link com.legend.compiler.spec.ResultEnvelopeSplice.Frames#inlineAgain}), its last
+     * {@code mark} (null: none), its frames read through {@code frames} (null: none in scope) and inlined once more,
+     * once at most, where it pasted a frame more than once that they can read by reference ({@link Pasted#again}), its last
      * {@code execute(...)} read as its frame's rows where {@code frameAnswered} -- then the lets it still READS put in
      * the environment (a let dissolved everywhere is neither bound in the resolver, where it would rename a lambda
      * parameter of its name, nor seeded), with those of {@code framesLets} it reads, and each statement checked
@@ -221,18 +222,19 @@ public final class BodyPlanner {
      * form this record kept for the host judge's fold, the statement as the inliner left it beside the step's.)
      */
     static Inlined inlined(List<TypedSpec> statements, @Nullable Integer mark, boolean testBody,
-            boolean frameAnswered, com.legend.compiler.spec.ResultEnvelopeSplice.@Nullable Frames frames,
+            boolean frameAnswered, ResultEnvelopeSplice.@Nullable Frames frames,
             Map<String, TypedSpec> framesLets, SpecCompiler specs, PlanEnv env) {
+        Pasted first = frames == null ? null : new Pasted(frames);
         UserCallInliner inliner = UserCallInliner.ofTestBody(specs,
-                frames == null ? null : com.legend.compiler.spec.ResultEnvelopeSplice.hook(frames), testBody);
-        List<TypedSpec> body = frameAnswered(inliner.inlineBody(new ArrayList<>(statements), mark, true), frames,
+                first == null ? null : ResultEnvelopeSplice.hook(first), testBody);
+        List<TypedSpec> body = frameAnswered(inliner.inlineBody(new ArrayList<>(statements), mark, true), first,
                 frameAnswered);
-        // the frames asked, once, whether the statement is inlined again (M3g, B10): a statement is inlined twice at
-        // most, so they are not asked again (their answer for the second inlining is no by their contract)
-        if (frames != null && frames.inlineAgain(body)) {
-            inliner = UserCallInliner.ofTestBody(specs, com.legend.compiler.spec.ResultEnvelopeSplice.hook(frames),
-                    testBody);
-            body = frameAnswered(inliner.inlineBody(new ArrayList<>(statements), mark, true), frames, frameAnswered);
+        // inlined once more, once at most, where the first inlining pasted a frame more than once that its frames can
+        // read by reference (M3g, B10's rule: one code, the same on every road)
+        ResultEnvelopeSplice.@Nullable Frames again = first == null ? null : first.again(body);
+        if (again != null) {
+            inliner = UserCallInliner.ofTestBody(specs, ResultEnvelopeSplice.hook(again), testBody);
+            body = frameAnswered(inliner.inlineBody(new ArrayList<>(statements), mark, true), again, frameAnswered);
         }
         Map<String, TypedSpec> lets = inliner.queryLets();
         // the consumed lets the body still READS free: the resolver's bindings and the lowering's seeds (a graph-tree
@@ -257,13 +259,13 @@ public final class BodyPlanner {
      *  its frame's chain where {@code frameAnswered} (a test program's answer: {@code ProductStatements.prepare}); as
      *  it is otherwise. */
     private static List<TypedSpec> frameAnswered(List<TypedSpec> body,
-            com.legend.compiler.spec.ResultEnvelopeSplice.@Nullable Frames frames, boolean frameAnswered) {
+            ResultEnvelopeSplice.@Nullable Frames frames, boolean frameAnswered) {
         if (!frameAnswered || body.isEmpty()
                 || !(body.get(body.size() - 1) instanceof TypedNativeCall ec)
                 || NativeFn.Handle.of(ec.callee().id()).orElse(null) != NativeFn.Handle.EXECUTE) {
             return body;
         }
-        com.legend.compiler.spec.ResultEnvelopeSplice.View view = java.util.Objects.requireNonNull(frames,
+        ResultEnvelopeSplice.View view = java.util.Objects.requireNonNull(frames,
                 "a frame's rows answered with no frames").inlineExecute(ec, false);
         if (!view.relationRooted()) {
             return body;
@@ -273,13 +275,84 @@ public final class BodyPlanner {
         return out;
     }
 
+    /** The frames ONE inlining reads ({@link #inlined}), each frame it asks for kept with the chain a paste of it
+     *  places, to count once the inlining ends (B10's rule, per statement: a frame read once is pasted where it is
+     *  read; one pasted more than once is read by reference by a second inlining, where its frames can read it so). */
+    private static final class Pasted implements ResultEnvelopeSplice.Frames {
+        private final ResultEnvelopeSplice.Frames frames;
+        private final Map<String, TypedSpec> chains = new LinkedHashMap<>();
+
+        Pasted(ResultEnvelopeSplice.Frames frames) {
+            this.frames = frames;
+        }
+
+        /** The frames of a second inlining, those this inlining's {@code body} pastes more than once read by
+         *  reference where they can be ({@link #readingAsCte}); null when it pastes none more than once, or none can
+         *  be. A paste is the frame's chain itself, by identity: the hook is asked for a frame by its other readers too
+         *  (its activities, its SQL text, its size), which paste nothing (the M3 audit's B4). */
+        ResultEnvelopeSplice.@Nullable Frames again(List<TypedSpec> body) {
+            Set<String> twice = new LinkedHashSet<>();
+            chains.forEach((name, chain) -> {
+                if (pastes(body, chain) > 1) {
+                    twice.add(name);
+                }
+            });
+            return twice.isEmpty() ? null : readingAsCte(twice);
+        }
+
+        @Override
+        public ResultEnvelopeSplice.@Nullable View frame(String name) {
+            ResultEnvelopeSplice.View v = frames.frame(name);
+            if (v != null) {
+                chains.putIfAbsent(name, v.chain());
+            }
+            return v;
+        }
+
+        @Override
+        public ResultEnvelopeSplice.View inlineExecute(TypedNativeCall ec, boolean eager) {
+            return frames.inlineExecute(ec, eager);
+        }
+
+        @Override
+        public @Nullable String relationalActivitySql(String frameName, long activityNumber) {
+            return frames.relationalActivitySql(frameName, activityNumber);
+        }
+
+        @Override
+        public @Nullable String relationalActivitySql(TypedNativeCall ec) {
+            return frames.relationalActivitySql(ec);
+        }
+
+        @Override
+        public ResultEnvelopeSplice.@Nullable Frames readingAsCte(Set<String> pastedTwice) {
+            return frames.readingAsCte(pastedTwice);
+        }
+    }
+
+    /** How many times {@code chain} (by identity: a pasted read places the frame's chain itself) stands in
+     *  {@code body}. */
+    private static int pastes(List<TypedSpec> body, TypedSpec chain) {
+        int n = 0;
+        java.util.ArrayDeque<TypedSpec> todo = new java.util.ArrayDeque<>(body);
+        while (!todo.isEmpty()) {
+            TypedSpec t = todo.pop();
+            if (t == chain) {
+                n++;
+                continue;
+            }
+            todo.addAll(t.children());
+        }
+        return n;
+    }
+
     /** {@code value}, an assert's side or the statement a helper's assert reduces to, after {@code letPrefix},
      *  prepared by the planner's one preparation ({@link #inlined}) as a test body's own code: no statement mark, its
      *  frames the judges' ({@code frames}), never a frame's rows. Its lets are kept as a statement's are: those it
      *  still reads (2A of the one-seam program's build 2, 2026-12-04: until then a side kept every let its inliner
      *  consumed). */
     public static Inlined side(TypedSpec value, List<TypedSpec> letPrefix, SpecCompiler specs, PlanEnv env,
-            com.legend.compiler.spec.ResultEnvelopeSplice.@Nullable Frames frames) {
+            ResultEnvelopeSplice.@Nullable Frames frames) {
         List<TypedSpec> single = new ArrayList<>(letPrefix);
         single.add(value);
         return inlined(single, null, true, false, frames, Map.of(), specs, env);

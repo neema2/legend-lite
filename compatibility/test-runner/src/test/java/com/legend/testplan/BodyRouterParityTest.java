@@ -1652,69 +1652,15 @@ class BodyRouterParityTest {
                 && "m".equals(l.name())), "the let a statement the door left reads stays: " + body);
     }
 
-    /** Frames that read no frame (the bodies they serve run none) and, after each inlining the planner's one preparation
-     *  does, look in the inlined body for a node of {@code watched}, by identity: counted, or raised as {@code raise}.
-     *  (Build 1's test watched every node through the splice hook's function form; the hook is the frames type since the
-     *  one-seam program's build 2, 2026-12-04, and the frames are asked once after each inlining, Frames#inlineAgain.) */
-    private static final class Watching implements AssertVerdicts.SpliceHook {
-        private final java.util.Set<com.legend.compiler.spec.typed.TypedSpec> watched;
-        private final @com.legend.base.Nullable RuntimeException raise;
-        private final java.util.concurrent.atomic.AtomicInteger seen = new java.util.concurrent.atomic.AtomicInteger();
-
-        Watching(java.util.Set<com.legend.compiler.spec.typed.TypedSpec> watched,
-                @com.legend.base.Nullable RuntimeException raise) {
-            this.watched = watched;
-            this.raise = raise;
-        }
-
-        @Override
-        public com.legend.compiler.spec.ResultEnvelopeSplice.@com.legend.base.Nullable View frame(String name) {
-            return null;
-        }
-
-        @Override
-        public com.legend.compiler.spec.ResultEnvelopeSplice.View inlineExecute(
-                com.legend.compiler.spec.typed.TypedNativeCall ec, boolean eager) {
-            throw new IllegalStateException("no frame in this test's bodies: " + ec.callee().qualifiedName());
-        }
-
-        @Override
-        public @com.legend.base.Nullable String relationalActivitySql(String frameName, long activityNumber) {
-            return null;
-        }
-
-        @Override
-        public @com.legend.base.Nullable String relationalActivitySql(com.legend.compiler.spec.typed.TypedNativeCall ec) {
-            return null;
-        }
-
-        @Override
-        public boolean inlineAgain(List<com.legend.compiler.spec.typed.TypedSpec> body) {
-            if (holds(body)) {
-                seen.incrementAndGet();
-                if (raise != null) {
-                    throw raise;
-                }
-            }
-            return false;
-        }
-
-        private boolean holds(java.util.Collection<? extends com.legend.compiler.spec.typed.TypedSpec> nodes) {
-            for (com.legend.compiler.spec.typed.TypedSpec n : nodes) {
-                if (watched.contains(n) || holds(n.children())) {
-                    return true;
-                }
-            }
-            return false;
-        }
-    }
-
     /** THE NODE PLANNED BY THE TEST PLANNER ITSELF (the one-seam program's build 1, its third audit, 2026-12-04, item 5),
-     *  through {@code EdgeJudgedPlans.plan} on a node the door wrote. A carried side is planned ONCE, end to end: the
-     *  planner's hook sees the carried side when the node is planned, and not again when the step's sides are planned
-     *  from the asks the plan hands on ({@code HostSides.plan}) -- were the planned side not handed on, that planning
-     *  would see it again. And a carried side whose planning raises an error of a class the plan's closed list does
-     *  not name (one of this test's own, no JDK class) raises from {@code EdgeJudgedPlans.plan} as itself. */
+     *  through {@code EdgeJudgedPlans.plan} on a node the door wrote. A carried side is planned ONCE, end to end: each
+     *  carried side's ask holds the side planned when the node is planned, and the step's sides, planned from the
+     *  asks the plan hands on ({@code HostSides.plan}), are those very plans, not planned again. And a carried side's
+     *  planning failure of a class the plan's closed list does not name (one of this test's own, no JDK class) raises
+     *  as itself ({@code EdgeJudgedPlans.listedFailure}, the one place {@code plan} hands a carried side's planning
+     *  failure to). (Until 2A of the one-seam program's build 2, 2026-12-04, the frames watched each inlined body for
+     *  the carried side's nodes; they are no longer handed the body: the planner's one preparation counts a second
+     *  inlining's pastes itself.) */
     @ParameterizedTest
     @MethodSource("backends")
     void theDoorsNodePlannedThroughTheTestPlanner(TestBackend backend) throws Exception {
@@ -1725,34 +1671,25 @@ class BodyRouterParityTest {
         com.legend.compiler.spec.typed.TypedJudgedAtEdge node =
                 (com.legend.compiler.spec.typed.TypedJudgedAtEdge) q.body().get(q.body().size() - 1);
         assertFalse(node.carried().isEmpty(), "the node carries our rows");
-        java.util.Set<com.legend.compiler.spec.typed.TypedSpec> carried =
-                java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
-        java.util.ArrayDeque<com.legend.compiler.spec.typed.TypedSpec> work = new java.util.ArrayDeque<>(node.carried());
-        while (!work.isEmpty()) {
-            com.legend.compiler.spec.typed.TypedSpec n = work.poll();
-            if (carried.add(n)) {
-                work.addAll(n.children());
-            }
-        }
         ExecuteOptions options = UPSTREAMS.dressed(ExecuteOptions.NONE, com.legend.compat.Harness.CORPUS)
                 .withJudgeMode(com.legend.testplan.PlanningOptions.JudgeMode.HOST);
         BodyDriver.ExecEnv env = BodyDriver.bodyEnv(q, "x::RT", options.planning().style().dialect(
                 Compiler.executesOn(q.context(), "x::RT").type()), options.planning());
-        // planned once: the carried side's nodes seen in what the planner's one preparation inlines while the node is
-        // planned, none while the step's sides are
-        Watching counting = new Watching(carried, null);
-        AssertVerdicts.HostAssert planned = EdgeJudgedPlans.plan(node, List.of(), q.specs(), env, counting);
-        assertTrue(counting.seen.get() > 0, "the carried side planned with the node");
-        counting.seen.set(0);
-        HostSides.Planned sides = HostSides.plan(planned.listenerName(), planned.check().asks(), List.of(), q.specs(),
-                env);
-        assertEquals(planned.check().asks().size(), sides.sides().size());
-        assertEquals(0, counting.seen.get(), "the carried side not planned again");
+        AssertVerdicts.HostAssert planned = EdgeJudgedPlans.plan(node, List.of(), q.specs(), env, null);
+        List<HostSides.Ask> asks = planned.check().asks();
+        List<HostSides.Ask> carried = asks.stream().filter(a -> a.planned() != null).toList();
+        assertEquals(node.carried().size(), carried.size(), "each carried side planned with the node: " + asks);
+        HostSides.Planned sides = HostSides.plan(planned.listenerName(), asks, List.of(), q.specs(), env);
+        assertEquals(asks.size(), sides.sides().size());
+        for (int i = 0; i < asks.size(); i++) {
+            if (asks.get(i).planned() != null) {
+                assertSame(asks.get(i).planned(), sides.sides().get(i), "the carried side not planned again");
+            }
+        }
         // an unlisted planning failure on a carried side raises as itself
         UnlistedRefusal unlisted = new UnlistedRefusal("a refusal no list names");
-        Watching refusing = new Watching(carried, unlisted);
         assertSame(unlisted, org.junit.jupiter.api.Assertions.assertThrows(UnlistedRefusal.class,
-                () -> EdgeJudgedPlans.plan(node, List.of(), q.specs(), env, refusing)));
+                () -> EdgeJudgedPlans.listedFailure(unlisted)));
     }
 
     /** A planning refusal of a class no list names: no JDK class, one of this test's own. */

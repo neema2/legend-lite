@@ -135,16 +135,17 @@ public final class ResultEnvelopeSplice {
          * frame's query). */
         @com.legend.base.Nullable String relationalActivitySql(TypedNativeCall ec);
 
-        /** Whether the statement these frames served, as just inlined ({@code body}), is inlined once more with
-         *  them; asked once, after the statement's first inlining, by the planner's one preparation of a statement, an
-         *  assert's side or a helper's root (a statement is inlined twice at most). A program's frames
-         *  ({@code planner.ProgramFrames}) answer yes where the first inlining pasted a frame they can plan as a CTE more
-         *  than once: the second inlining reads it as its CTE (B10's per-statement rule). An assert side's frames (the
-         *  test planner's) answer no, whatever the side pasted: a side keeps the base's one inlining, a frame's chain
-         *  it pastes twice stays pasted twice, and those frames have no CTE to read a pasted frame through instead.
-         *  (The one-seam program's build 2, 2026-12-04: until then the program's road alone asked it, through a second
-         *  recorder.) Every implementation answers it; a decorator forwards it. */
-        boolean inlineAgain(List<TypedSpec> body);
+        /** These frames for a SECOND inlining of the statement they served, which reads by reference -- its planned
+         *  CTE, defined where the statement's SQL is made -- each frame of {@code pastedTwice} (those its first inlining
+         *  pasted more than once) that can be read so, the rest pasted as before; null when none of them can (one
+         *  inlining suffices). Asked by the planner's one preparation alone, once at most, after a statement's, an
+         *  assert side's or a helper root's first inlining: the rule is the program's (B10's, per statement: a frame
+         *  read once is pasted where it is read), counted there, the same on every road; whether a frame can be read
+         *  by reference is these frames' to answer (a relation frame's plan, a plain class frame's extent rows, where
+         *  there is somewhere to define it). What the first inlining registered as the statement's own is registered
+         *  again by the second. (The one-seam program's build 2, 2026-12-04: until then the frames counted, and an
+         *  assert side's answered no whatever it pasted, reading a planned frame by reference wherever it read it.) */
+        @com.legend.base.Nullable Frames readingAsCte(Set<String> pastedTwice);
     }
 
     /**
@@ -193,10 +194,10 @@ public final class ResultEnvelopeSplice {
             }
 
             @Override
-            public boolean inlineAgain(List<TypedSpec> body) {
-                return frames.inlineAgain(body);
+            public @com.legend.base.Nullable Frames readingAsCte(Set<String> pastedTwice) {
+                throw new IllegalStateException("a read's view of the frames is never inlined again: the planner's one"
+                        + " preparation asks the frames it holds");
             }
-
         };
     }
 
@@ -645,8 +646,9 @@ public final class ResultEnvelopeSplice {
             }
 
             @Override
-            public boolean inlineAgain(List<TypedSpec> body) {
-                return frames.inlineAgain(body);
+            public @com.legend.base.Nullable Frames readingAsCte(Set<String> pastedTwice) {
+                throw new IllegalStateException("a read's view of the frames is never inlined again: the planner's one"
+                        + " preparation asks the frames it holds");
             }
         };
     }

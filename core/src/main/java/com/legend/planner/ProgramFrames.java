@@ -17,7 +17,6 @@ import com.legend.sql.SqlExpr;
 import com.legend.sql.SqlQuery;
 
 import java.util.AbstractMap;
-import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
@@ -243,27 +242,11 @@ public final class ProgramFrames {
         }
     }
 
-    /** How many times {@code chain} (by identity: a pasted read places the frame's chain itself) stands in
-     *  {@code body}. */
-    private static int pastes(List<TypedSpec> body, TypedSpec chain) {
-        int n = 0;
-        ArrayDeque<TypedSpec> todo = new ArrayDeque<>(body);
-        while (!todo.isEmpty()) {
-            TypedSpec t = todo.pop();
-            if (t == chain) {
-                n++;
-                continue;
-            }
-            todo.addAll(t.children());
-        }
-        return n;
-    }
-
     /**
      * ONE INLINING'S READS of the program's frames -- the splice hook the inliner calls, re-entrantly, as it inlines a
      * statement. A recorder with one owner, the statement's preparation, which freezes it ({@link #reads}) when the
      * inlining ends; a second inlining of the statement (its frames read as their CTE) is asked of it by the planner's
-     * one preparation ({@link #inlineAgain}; the one-seam program's build 2, 2026-12-04: until then a recorder of its
+     * one preparation ({@link #readingAsCte}; the one-seam program's build 2, 2026-12-04: until then a recorder of its
      * own). The program's facts it adds to -- a stamp minted, an inline run's activity rows -- are the
      * program's, kept by {@link ProgramFrames}.
      */
@@ -273,12 +256,10 @@ public final class ProgramFrames {
         private final PlanEnv env;
         private final StatementRows rows;
         /** The frames this inlining reads by reference to their CTE (the statement reads each more than once): none on
-         *  the first inlining, those it pasted more than once on the second ({@link #inlineAgain}). */
+         *  the first inlining, those it pasted more than once on the second ({@link #readingAsCte}). */
         private final Set<String> asCte = new LinkedHashSet<>();
         /** The stamp this statement binds itself (an inline lazy frame it runs), or null. */
         private @Nullable String ownStamp;
-        /** The frames this inlining asked for, in first-ask order (the hook is asked by every reader of a frame). */
-        private final Set<String> asked = new LinkedHashSet<>();
         /** The CTE definitions this inlining references, by CTE name, in first-read order. */
         private final Map<String, SqlQuery> definitions = new LinkedHashMap<>();
         private Recorder(List<TypedSpec> letPrefix, SpecCompiler specs, PlanEnv env, StatementRows rows) {
@@ -293,31 +274,26 @@ public final class ProgramFrames {
             return new Reads(ownStamp, definitions);
         }
 
-        /** Whether the statement is inlined again, the frames this inlining's {@code body} pastes more than once read
-         *  as their CTE the second time (B10's rule, per statement: a frame read once is pasted where it is read); no
-         *  when none is (one inlining suffices). Asked once, after the statement's first inlining (a statement is
-         *  inlined twice at most). A read is a paste of the frame's chain in {@code body}, the statement as first
-         *  inlined -- the hook is asked for a frame by its other readers too (its activities, its SQL text, its size),
-         *  which paste nothing (the M3 audit's B4). The second inlining binds the same stamp and records afresh what it
-         *  reads (the one-seam program's build 2, 2026-12-04: until then a second recorder, {@code again}). What the
-         *  statement read is read after its last inlining ({@link #reads}). */
+        /** These frames for the statement's second inlining, the frames of {@code pastedTwice} that can be read as
+         *  their planned CTE read so ({@link Frame#readsAsCte}); null when none can. The second inlining binds the same
+         *  stamp and registers its own rows afresh; what the statement read is read after its last inlining
+         *  ({@link #reads}). (The one-seam program's build 2, 2026-12-04: until then the recorder counted the pastes,
+         *  and before that a second recorder, {@code again}, read them.) */
         @Override
-        public boolean inlineAgain(List<TypedSpec> body) {
-            Set<String> twice = new LinkedHashSet<>();
-            for (String name : asked) {
+        public @Nullable Recorder readingAsCte(Set<String> pastedTwice) {
+            Set<String> cte = new LinkedHashSet<>();
+            for (String name : pastedTwice) {
                 Frame f = frames.get(name);
-                if (f != null && f.readsAsCte() && pastes(body, f.chain()) > 1) {
-                    twice.add(name);
+                if (f != null && f.readsAsCte()) {
+                    cte.add(name);
                 }
             }
-            if (twice.isEmpty()) {
-                return false;
+            if (cte.isEmpty()) {
+                return null;
             }
             rows.forgetOwn();
-            asCte.addAll(twice);
-            asked.clear();
-            definitions.clear();
-            return true;
+            asCte.addAll(cte);
+            return this;
         }
 
         @Override
@@ -326,7 +302,6 @@ public final class ProgramFrames {
             if (f == null) {
                 return null;
             }
-            asked.add(name);
             if (f.lazyStamp() != null && ownStamp == null) {
                 // a frame not run at its let: this statement runs it, its activity comment this statement's stamp
                 // (bound only where the statement reads it: PlanMaker.stampedIfRead). A statement binds one stamp: a

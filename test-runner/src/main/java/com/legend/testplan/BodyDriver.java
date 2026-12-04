@@ -452,6 +452,15 @@ public final class BodyDriver {
     static AssertVerdicts.SpliceHook spliceHook(
             java.util.Map<String, ExecFrame> allFrames,
             java.util.List<TypedSpec> letPrefix, SpecCompiler specs, ExecEnv env) {
+        return spliceHook(allFrames, letPrefix, specs, env, java.util.Set.of());
+    }
+
+    /** {@link #spliceHook}, the frames of {@code byReference} read by REFERENCE: their planned CTE, named after the
+     *  let and defined on the body's batch (leg 3.4 step 2), for a side's second inlining (the planner's one
+     *  preparation reads a frame so where a side pastes it more than once, as a statement's: the one-seam program's
+     *  build 2, 2026-12-04; until then a planned frame was read by reference wherever a side read it). */
+    private static AssertVerdicts.SpliceHook spliceHook(java.util.Map<String, ExecFrame> allFrames,
+            java.util.List<TypedSpec> letPrefix, SpecCompiler specs, ExecEnv env, java.util.Set<String> byReference) {
         return new AssertVerdicts.SpliceHook() {
             @Override
             public com.legend.compiler.spec.ResultEnvelopeSplice
@@ -460,18 +469,14 @@ public final class BodyDriver {
                 if (f == null) {
                     return null;
                 }
-                // leg 3.4 step 2: a planned frame is read by REFERENCE
-                // (its CTE, named after the let, DEFINED on the body's batch
-                // — attached wherever its SQL is made); an unplanned one pastes
-                var batch = env.verdictBatch();
-                if (f.plan() == null || batch == null
-                        || (!f.relationRooted() && f.extentRows() == null)) {
+                if (!byReference.contains(name)) {
                     return new com.legend.compiler.spec.ResultEnvelopeSplice
                             .View(f.chain(), f.relationRooted(), f.sourceExec());
                 }
                 // a class frame's CTE is its EXTENT ROWS; a relation frame's, its plan
-                batch.defineFrame("frame_" + name,
-                        f.extentRows() != null ? f.extentRows() : f.plan());
+                java.util.Objects.requireNonNull(env.verdictBatch(), "a frame read by reference with no batch")
+                        .defineFrame("frame_" + name, f.extentRows() != null ? f.extentRows()
+                                : java.util.Objects.requireNonNull(f.plan()));
                 return new com.legend.compiler.spec.ResultEnvelopeSplice
                         .View(f.chain(), f.relationRooted(), f.sourceExec(),
                                 "frame_" + name, f.plan(), f.plannedInfo());
@@ -510,15 +515,22 @@ public final class BodyDriver {
                 return com.legend.planner.PlanAllocations.activitySql(ec, f.chain(), letPrefix, specs, env.plan());
             }
 
-            /** No, whatever the side pasted: a side keeps the base's one inlining. A side may paste a frame's chain (an
-             *  unplanned frame's, {@link #frame}; an execute's, {@link #inlineExecute}), and where it pastes one twice
-             *  the chain stays pasted twice, as on the base; these frames have no CTE to read a pasted frame through
-             *  instead, as the program's recorder has (the one-seam program's build 2 and its audits, 2026-12-04). */
+            /** These frames reading by reference those of {@code pastedTwice} that have a planned CTE and somewhere
+             *  to define it (a relation frame's plan or a plain class frame's extent rows, the body's batch); null
+             *  when none has. */
             @Override
-            public boolean inlineAgain(java.util.List<TypedSpec> body) {
-                return false;
+            public com.legend.compiler.spec.ResultEnvelopeSplice.@com.legend.base.Nullable Frames readingAsCte(
+                    java.util.Set<String> pastedTwice) {
+                java.util.Set<String> cte = new java.util.LinkedHashSet<>();
+                for (String name : pastedTwice) {
+                    ExecFrame f = allFrames.get(name);
+                    if (f != null && f.plan() != null && env.verdictBatch() != null
+                            && (f.relationRooted() || f.extentRows() != null)) {
+                        cte.add(name);
+                    }
+                }
+                return cte.isEmpty() ? null : spliceHook(allFrames, letPrefix, specs, env, cte);
             }
-
         };
     }
 

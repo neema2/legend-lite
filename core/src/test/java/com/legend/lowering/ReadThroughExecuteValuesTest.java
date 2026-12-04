@@ -160,8 +160,8 @@ class ReadThroughExecuteValuesTest {
             }
 
             @Override
-            public boolean inlineAgain(java.util.List<TypedSpec> body) {
-                return false;
+            public ResultEnvelopeSplice.@com.legend.base.Nullable Frames readingAsCte(java.util.Set<String> pastedTwice) {
+                return null;
             }
         };
     }
