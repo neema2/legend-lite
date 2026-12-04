@@ -286,7 +286,8 @@ public abstract class AnsiSqlRenderer implements SqlDialect {
     }
 
     /** {@inheritDoc} A raw statement AS WRITTEN (Phase 6's B4 (ii), 2026-11-17): a SPELLING arm -- the statement's
-     *  text, no decision -- so the tests' harness's DuckDB and Postgres translate legend-engine's H2 text here. */
+     *  text, no decision. The product's DuckDB and Postgres adapt text written for H2 here ({@link H2Text}; the
+     *  one-edition program's raw-SQL build, 2026-12-04: the tests' harness's subclasses of the two until then). */
     @SpellingArm
     @Override
     public String raw(String statement, @com.legend.base.Nullable String writtenFor) {

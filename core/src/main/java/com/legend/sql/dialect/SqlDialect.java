@@ -359,12 +359,20 @@ public interface SqlDialect {
     }
 
     /**
-     * A raw statement as this session runs it: AS WRITTEN, on every database (Phase 6's B4 (ii), 2026-11-17, ruled by the
-     * orchestrator under the user's "match engine": legend-engine sends executeInDb's text untranslated -- legend-pure
-     * 5.99.0's interpreted ExecuteInDb.java:127 takes the text and :191 runs statement.execute(sql); legend-engine
-     * 4.145.0's relationalExtension.pure:31-33 hands it there). {@code writtenFor} is the database its connection
-     * declares; the tests' harness's dialects translate legend-engine's H2 text for DuckDB and Postgres
-     * (the harness's own subclasses of the product's two, {@code compat.HarnessText}), the product and the edge never.
+     * A raw statement as this session runs it. {@code writtenFor} is the database its connection declares (decision D2,
+     * the plan's own data). Text written for this database, or for none, runs AS WRITTEN, as legend-engine sends
+     * executeInDb's text untranslated (legend-pure 5.99.0's interpreted ExecuteInDb.java:127 takes the text and :191
+     * runs statement.execute(sql); legend-engine 4.145.0's relationalExtension.pure:31-33 hands it there). Text written
+     * for H2, legend-engine's test database, is adapted by the product's DuckDB and Postgres ({@link H2Text}); every
+     * other dialect runs it as written.
+     *
+     * <p>The one-edition program's raw-SQL build, 2026-12-04 (the user, that day: "Only makes sense to do both I think";
+     * "I think the product tradeoff is worth doing to get rid of both threading ... Seems way worse to have this weird
+     * threading of options and callbacks all throughput the product code vs adding crappy sql rewrite into product"):
+     * from Phase 6's B4 (ii), 2026-11-17, ruled by the orchestrator under the user's "match engine", until then the
+     * product and the edge ran every raw statement as written, and only the tests' harness's own subclasses of the
+     * product's DuckDB and Postgres ({@code compat.HarnessText}, deleted) adapted legend-engine's H2 text, handed to
+     * the planner through a hook on the plan's style ({@code PlanStyle.Writers}, deleted).
      */
     default String raw(String statement, @com.legend.base.Nullable String writtenFor) {
         return statement;
