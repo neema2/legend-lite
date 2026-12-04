@@ -78,6 +78,14 @@ public final class EdgeCodec implements ExtensionCodec {
                 o.put("sortKeys", d.sortKeys() == null ? null : new ArrayList<Object>(d.sortKeys()));
                 o.put("seed", d.seed() == null ? null : AppealJson.wAppealSeed(d.seed()));
                 o.put("enums", AppealJson.wAppealEnums(d.enums()));
+                o.put("spellings", d.spellings() == null ? null : new java.util.TreeMap<String, Object>(d.spellings()));
+                if (d.planBindings() == null) {
+                    o.put("planBindings", null);
+                } else {
+                    Map<String, Object> pb = new LinkedHashMap<>();
+                    d.planBindings().forEach((k, v) -> pb.put(k, new ArrayList<Object>(v)));
+                    o.put("planBindings", pb);
+                }
             }
             case PrintedSides.Print p -> {
                 // a print a door took off a test body's side (the print rule; its typed record since 2026-11-30)
@@ -199,6 +207,28 @@ public final class EdgeCodec implements ExtensionCodec {
         return o;
     }
 
+    /** SPIKE E: an object of strings read back, in its keys' order. */
+    private static Map<String, String> strings(Json.Obj o) {
+        Map<String, String> out = new LinkedHashMap<>();
+        for (Map.Entry<String, Json.Node> e : o.fields().entrySet()) {
+            out.put(e.getKey(), ((Json.Str) e.getValue()).value());
+        }
+        return out;
+    }
+
+    /** SPIKE E: an object of string lists read back, in its keys' order. */
+    private static Map<String, List<String>> lists(Json.Obj o) {
+        Map<String, List<String>> out = new LinkedHashMap<>();
+        for (Map.Entry<String, Json.Node> e : o.fields().entrySet()) {
+            List<String> l = new ArrayList<>();
+            for (Json.Node n : ((Json.Arr) e.getValue()).items()) {
+                l.add(((Json.Str) n).value());
+            }
+            out.put(e.getKey(), l);
+        }
+        return out;
+    }
+
     /** {@link #printJson} read back. */
     private static PrintedSides.Print readPrint(Json.Obj o) {
         List<PureRelationText.RowPart> row = new ArrayList<>();
@@ -312,7 +342,9 @@ public final class EdgeCodec implements ExtensionCodec {
                         o.getStringOr("mappingFqn", null), o.getStringOr("classFqn", null), o.getBool("extentSubset"),
                         o.getBool("ordered"), sortKeys,
                         o.get("seed") instanceof Json.Obj so ? AppealJson.rAppealSeed(so) : null,
-                        AppealJson.rAppealEnums((Json.Obj) java.util.Objects.requireNonNull(o.get("enums"))));
+                        AppealJson.rAppealEnums((Json.Obj) java.util.Objects.requireNonNull(o.get("enums"))),
+                        o.get("spellings") instanceof Json.Obj sp ? strings(sp) : null,
+                        o.get("planBindings") instanceof Json.Obj pb ? lists(pb) : null);
             }
         };
     }

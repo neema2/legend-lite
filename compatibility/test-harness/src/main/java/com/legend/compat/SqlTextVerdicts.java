@@ -1168,7 +1168,7 @@ final class SqlTextVerdicts {
      * text ({@code Relational( ... sql = <sql> connection = ...)}, with or
      * without formatting) yields its ONE sql node; several nodes or none
      * = null. */
-    private static @com.legend.base.Nullable String planReplaySql(String golden) {
+    static @com.legend.base.Nullable String planReplaySql(String golden) {
         String g = golden.strip();
         String lower = g.toLowerCase(java.util.Locale.ROOT);
         if (lower.startsWith("select") || lower.startsWith("with")
@@ -1198,10 +1198,10 @@ final class SqlTextVerdicts {
      *  platform's own inliner: parameters replaced by the call's
      *  arguments, the helper's lets substituted forward), with the reduced
      *  let scope the rows leg then binds. */
-    private record LookThrough(TypedNativeCall producer, List<TypedSpec> scope) {
+    record LookThrough(TypedNativeCall producer, List<TypedSpec> scope) {
     }
 
-    private static @com.legend.base.Nullable LookThrough lookThrough(TypedSpec side,
+    static @com.legend.base.Nullable LookThrough lookThrough(TypedSpec side,
             List<TypedSpec> letPrefix, SpecCompiler specs) {
         try {
             List<TypedSpec> seq = new java.util.ArrayList<>(letPrefix);
@@ -1217,13 +1217,13 @@ final class SqlTextVerdicts {
         }
     }
 
-    private static @com.legend.base.Nullable TypedNativeCall lookThroughPlanProducer(TypedSpec side,
+    static @com.legend.base.Nullable TypedNativeCall lookThroughPlanProducer(TypedSpec side,
             List<TypedSpec> letPrefix, SpecCompiler specs) {
         LookThrough lt = lookThrough(side, letPrefix, specs);
         return lt == null ? null : lt.producer();
     }
 
-    private static @com.legend.base.Nullable TypedNativeCall findPlanProducer(
+    static @com.legend.base.Nullable TypedNativeCall findPlanProducer(
             TypedSpec t, List<TypedSpec> letPrefix) {
         java.util.ArrayDeque<TypedSpec> work = new java.util.ArrayDeque<>();
         work.add(t);

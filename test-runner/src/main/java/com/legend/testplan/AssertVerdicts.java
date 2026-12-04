@@ -889,9 +889,14 @@ public final class AssertVerdicts {
             BodyDriver.ExecEnv at = env.appealOn() != null ? env.appealOn() : env;
             on = at.target();
             BodyDriver.ExecEnv own = at.withPlan(at.plan().withOwnQueryLets()).withCollector(null);
+            List<TypedSpec> demandPrefix = letPrefix;
+            if (!j.demandLets().isEmpty()) {
+                demandPrefix = new java.util.ArrayList<>(letPrefix);
+                demandPrefix.addAll(j.demandLets());
+            }
             for (TypedSpec d : j.demand()) {
                 try {
-                    JudgePlans.PlannedSide p = JudgePlans.plannedSide(d, letPrefix, specs, own, false,
+                    JudgePlans.PlannedSide p = JudgePlans.plannedSide(d, demandPrefix, specs, own, false,
                             HostSides.Fold.EDGE_TEXT, hook);
                     demand.add(p.side());
                     reads.add(new HostJudgment.DemandRead(demand.size() - 1, JudgePlans.shapeOf(p), null, null, null));
