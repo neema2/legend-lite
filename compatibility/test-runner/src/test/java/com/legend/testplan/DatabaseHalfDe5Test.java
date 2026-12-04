@@ -152,4 +152,53 @@ class DatabaseHalfDe5Test {
                     mode + ": " + got);
         }
     }
+
+    /** No lost refusal (the one-seam program's build B, 2026-12-04: the body's check before either judge planned it,
+     *  {@code UpstreamPlans#check}, went; the product's step after inlining refuses a handle where it stands): a plan
+     *  handle in a let that only a lambda reads, the lambda read by nothing, is refused by name under every judge, every
+     *  judge with the same sentence (register S427's, {@code StepAfterInlining.refusal}). */
+    @Test
+    void aPlanHandleOnlyAnUnreadLambdaReadsIsRefusedByNameUnderEveryJudge() {
+        String body = "{| let p = meta::pure::executionPlan::executionPlan(|p::A.all()->project([a|$a.x], ['x']),"
+                + " p::M, " + StorelessRuntime.RUNTIME + ".runtimeValue, []);"
+                + " let f = {| $p.rootExecutionNode.executionNodes->size()};"
+                + " assertEquals(1, 1);}";
+        String sentence = "NotImplementedException: " + com.legend.planner.StepAfterInlining.refusal().getMessage();
+        for (PlanningOptions.JudgeMode mode : PlanningOptions.JudgeMode.values()) {
+            assertEquals(sentence, run(UNMAPPED, body, mode), mode + ": refused by name, the same sentence");
+        }
+    }
+
+    private static final String SEEDED = """
+            ###Relational
+            Database p::DB ( Table T ( ID INTEGER PRIMARY KEY, NAME VARCHAR(20) ) )
+            """;
+
+    /** A Pure string literal of {@code text}. */
+    private static String pure(String text) {
+        return "'" + text.replace("\\", "\\\\").replace("'", "\\'").replace("\n", "\\n") + "'";
+    }
+
+    /** A seed's setup SQL on the ASSERT road, its CSV through a let (the one-seam program's build B, 2026-12-04): at the
+     *  harness the step after inlining answers it as legend-engine's text, folded through the lets as the test runner's
+     *  arm folded it before; at the product's door no step answers it, and it is refused by name under every judge. */
+    @Test
+    void aSeedsSetupSqlThroughALetIsTheHarnessesTextAndTheProductsRefusal() {
+        String csv = "default\nT\nID,NAME\n1,a\n";
+        var ctx = Compiler.compileModel(StorelessRuntime.with(SEEDED, TestBackends.platform().type()));
+        var db = ctx.findDatabase("p::DB").orElseThrow();
+        List<String> texts = com.legend.edge.EnginePlans.engineSeedSql(csv, db, ctx::findDatabase);
+        assertTrue(!texts.isEmpty(), "legend-engine's text for the seed");
+        String expected = "[" + String.join(", ", texts.stream().map(DatabaseHalfDe5Test::pure).toList()) + "]";
+        String body = "{| let csv = " + pure(csv) + ";"
+                + " let sqls = meta::alloy::service::execution::setUpDataSQLs($csv, p::DB);"
+                + " assertEquals(" + expected + ", $sqls);}";
+        for (PlanningOptions.JudgeMode mode : EDGE_JUDGES) {
+            assertEquals("PASS", onTheEdge(SEEDED, body, mode), mode + ": the harness's text, the CSV through a let");
+        }
+        String sentence = "NotImplementedException: " + com.legend.planner.StepAfterInlining.refusal().getMessage();
+        for (PlanningOptions.JudgeMode mode : PlanningOptions.JudgeMode.values()) {
+            assertEquals(sentence, run(SEEDED, body, mode), mode + ": the product's door refuses it by name");
+        }
+    }
 }
