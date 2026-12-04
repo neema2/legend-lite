@@ -801,3 +801,43 @@ and on `2a4d5ede` alike.
   measure reads hooks 33 -> 25, call sites 294 -> 216. Its session's runs on its head stand for all but the two wall
   files; build 2's confirming round and the landing's run are on the integrated tree.
 - *On the working branch now:* builds 4, 1 and 3. Next: build 2, then the guard, then the landing.
+
+### The raw-SQL hook: the user's ruling, and build 8 (2026-12-04)
+
+- *What was put to the user:* a narrower hook for the harness's H2 clean-up (one adapter interface in place of the two
+  dialect subclasses). The user: "So basically this fixes almost nothing from what is happening today essentially -
+  still all the same thing". True: hook types 27 to 27, `PlanStyle` still the carrier. The three requirements (the
+  rewrite unchanged; it works on text built from pieces; the product never rewrites) force product code to call test
+  code when the SQL is written, and that call is the hook.
+- *The ruling* (the user, 2026-12-04): "Only makes sense to do both I think"; "I think the product tradeoff is worth
+  doing to get rid of both threading ... Seems way worse to have this weird threading of options and callbacks all
+  throughput the product code vs adding crappy sql rewrite into product". So: (1) the product's DuckDB and Postgres
+  dialects adapt H2-written raw text themselves, triggered by the plan's own data (`writtenFor`); `PlanStyle.Writers`,
+  the harness's two subclasses and the hand-in are deleted; (2) `PlanStyle` is deleted whole. This reverses "the
+  product and the edge never" translate (`SqlDialect.raw`, 2026-11-17).
+- *Held to:* product code with product tests; the list of product roads that can send text written for one database
+  to another goes to the user before a landing; part 2 is spiked first and reported honestly if it fails.
+- *Build 8:* the session that built build 4, on `claude/build-raw-sql-f4703r`; part 1, then part 2's spike.
+- *Part 2's research* (read-only, `research-planstyle-deletion.md`): H2's settings never change a written SQL text
+  (they are the plan target's data, needed at two points that hold a connection); the object reference's connection
+  is one constant per door, legend-engine's meaning (S362), a fit for an edition row; five `PlanMaker` methods take a
+  style and never read it; the hard part is who supplies legend-engine's H2 mode, which no program text can state. The
+  spike first measures whether a supplier is needed at all.
+
+### The full run of every target, and what it showed (2026-12-04)
+
+- *49 red of 702* on the working branch (`46a364e6`): 22 the root container's (unverified), 2 killed by the memory
+  limit, 1 red by the user's rule, 17 generated files and exact pins of known cause, 7 NOT EXPLAINED (the list of
+  record's section 11): the corpus's product road refusing 965 queries where its baseline has 130 (DuckDB; 1,012
+  against 207 on H2); the core's product SQL grown on family `let`; carrier casts up; and 12 corpus tests newly failing
+  on DuckDB (10 on H2) against the committed rosters, where the user was told 5 and 6.
+- *Why the builds' reports missed them:* each compared its lanes with a base already red on these targets.
+- *Sent for the commit and the cause of each:* the baseline session (measure only), the refused queries first.
+
+### Build 3's follow-ups audited; build 7 (a) under audit (2026-12-04)
+
+- *`audit-build-3-followups.md`:* no hidden switch; ONE MUST-FIX, the core's contract pin raised 1368 to 1370 under a
+  "pending" label (reworked so the contract does not grow, or taken out into a commit of its own); four should-fix (a
+  let-bound plan executed with values untested; a compatibility-door test pinning a sentence untrue there; the
+  register's "one commit a revert undoes"; stale revert numbers). Sent back; not merged.
+- *Build 7 (a)* (`claude/build-wasm-boundary-f4703r`, `ab462c42`): its independent audit is running.
