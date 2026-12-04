@@ -1,0 +1,17 @@
+#!/bin/bash
+# compare the current bazel-bin corpus outputs with the baseline (spike-baseline) and D5's replays
+cd /home/user/legend-lite
+B=/tmp/claude-0/s/933893740915/scratchpad/baseline
+for lane in duckdb h2; do
+  H=bazel-bin/spec/judge_host_$lane/host.log
+  echo "=== $lane: $(grep -m1 '^\[corpus2\] pass=' $H)"
+  for r in fail-roster skipped-roster unordered-register; do
+    if diff -q $B/corpus_$lane/$lane-$r.txt bazel-bin/spec/judge_host_$lane/$lane-$r.txt >/dev/null; then echo "$r IDENTICAL"; else echo "$r DIFFERS"; diff $B/corpus_$lane/$lane-$r.txt bazel-bin/spec/judge_host_$lane/$lane-$r.txt | head -10; fi
+  done
+  diff <(sort $B/corpus_$lane/failures.tsv) <(grep '^\[corpus2\] FAIL ' $H | sed 's/^\[corpus2\] FAIL //; s/ :: /\t/' | awk -F'\t' '{m=$2; if(length(m)>600) m=substr(m,1,600)"..."; print $1"\t"m}' | sort) > /tmp/claude-0/s/933893740915/scratchpad/msgdiff-$lane.txt && echo "messages IDENTICAL" || { echo "messages DIFFER: $(grep -c '^[<>]' /tmp/claude-0/s/933893740915/scratchpad/msgdiff-$lane.txt) lines"; head -6 /tmp/claude-0/s/933893740915/scratchpad/msgdiff-$lane.txt | cut -c1-300; }
+  grep -o '^\[corpus2\] accepted divergences [0-9]*' $H
+  grep '^\[spike-d3\]' $H | cut -f2- | sort > /tmp/claude-0/s/933893740915/scratchpad/replays-$lane.tsv
+  if diff -q <(sort spike-d/d5/final-$lane/replays.tsv) /tmp/claude-0/s/933893740915/scratchpad/replays-$lane.tsv >/dev/null; then echo "replays ($(wc -l < /tmp/claude-0/s/933893740915/scratchpad/replays-$lane.tsv)) IDENTICAL to D5"; else echo "replays DIFFER"; diff <(sort spike-d/d5/final-$lane/replays.tsv) /tmp/claude-0/s/933893740915/scratchpad/replays-$lane.tsv | head -6 | cut -c1-300; fi
+  grep '^\[corpus2\] referee' $H | head -3
+  grep -o '^\[corpus2\] statement-origins.*' $H
+done
