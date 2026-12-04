@@ -343,11 +343,8 @@ public final class ReplayReferee implements com.legend.compat.SqlReplayReferee {
                         graphEnumProp, facts));
     }
 
-    /** Route by the session backend: an H2 session verifies DIRECTLY
-     * (the database already holds every table the test built —
-     * model-driven DDL included, which the seed-replay referee can miss
-     * as "Table not found"); anything else replays the recorded seeds
-     * into the referee. {@code extraSeeds} (§9a cursor fix, 2026-08-30):
+    /** Every golden replays the recorded seeds into the referee's copy
+     * (SPIKE D3/D5: the session route, never reached, deleted). {@code extraSeeds} (§9a cursor fix, 2026-08-30):
      * PER-VERIFY synthesized statements (tempTableForIn derivations)
      * that must NEVER advance the family mirror's incremental cursor. */
     public static @com.legend.base.Nullable String verifyAuto(
@@ -365,26 +362,9 @@ public final class ReplayReferee implements com.legend.compat.SqlReplayReferee {
                 graphEnumProp, facts);
     }
 
-    /**
-     * The SESSION-direct golden verify (parity workstream 1): the
-     * golden SELECT runs read-only on the session connection and
-     * compares against our rows exactly like the replay path.
-     */
-    public static @com.legend.base.Nullable String verifyOnSession(
-            Connection session, String goldenSql, TypedSide ours,
-            java.util.Map<Integer, java.util.Map<String, String>> enumDecode,
-            java.util.Set<Integer> enumColumns,
-            java.util.function.Function<String, java.util.Map<String, String>> graphEnumProp,
-            com.legend.compat.SqlReplayReferee.ReplayFacts facts) {
-        RefereeVerify.enumPrecheck(enumColumns, enumDecode);
-        try (Statement st = session.createStatement()) {
-            return RefereeVerify.compareFrame(st, goldenSql, ours, enumDecode,
-                    graphEnumProp, facts);
-        } catch (SQLException e) {
-            throw new RefereeVerify.Unverifiable("session golden execution: "
-                    + e.getMessage(), e);
-        }
-    }
+    // (verifyOnSession, the SESSION-direct golden verify: deleted, SPIKE D5 -- never reached since the referee became
+    // legend-engine's own H2, and the run's session is for the plan's statements alone; every golden replays on the
+    // referee's copy, verifyAuto)
 
     /** TDG 49er replay (docs/TDG_LANE_CHARTER.md residue): BOTH sides
      * are FETCH texts — the GOLDEN rides the ordinary family-mirror H2
