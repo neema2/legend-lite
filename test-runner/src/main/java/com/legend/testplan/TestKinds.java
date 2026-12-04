@@ -459,6 +459,28 @@ final class TestKinds implements ProgramKinds {
         seeds.put(setup, planned.referee());
     }
 
+    /** {@link Seeds#ddlTextSource}'s elements spelled at planning, in order: each element prepared as a statement of
+     *  its own by the planner's one preparation (the statement road, which hands it to the step after inlining the
+     *  run's door installed -- the tests' harness's answers a generator with legend-engine's spelling from the compiled
+     *  store; the product's refuses by name) and read off its planned root, a String literal or a literal folded (the
+     *  one-seam program's build 2, 2026-12-04: until then {@code Seeds.ddlTexts} asked the step itself, a second way
+     *  into it, in an environment of its own). */
+    private List<String> ddlTexts(ProgramState program, int index, List<TypedSpec> elements) {
+        List<String> texts = new ArrayList<>(elements.size());
+        for (TypedSpec e : elements) {
+            List<TypedSpec> one = new ArrayList<>(program.lets());
+            one.add(e);
+            ProductStatements.Statement st = ProductStatements.prepare(program.query(), one, program.runtime(), index,
+                    program.features(), afterInlining, program.style());
+            if (!(st.prepared() instanceof Prepared.Planned p) || !(Literals.joined(p.root(), List.of())
+                    instanceof String text)) {
+                throw com.legend.planner.StepAfterInlining.refusal();
+            }
+            texts.add(text);
+        }
+        return texts;
+    }
+
     /** The effect {@code statement}'s statements added to the open script; the script closed and the effect's answer
      *  placed where it is the program's last statement. */
     private void effect(ProgramState program, int index, TypedSpec statement, boolean last) {
@@ -481,7 +503,7 @@ final class TestKinds implements ProgramKinds {
         // or a DDL text collection mapped over it (the aggregation-aware setUp; the corpus burn-down, 2026-11-06)
         List<TypedSpec> ddl = raw == null || form != null ? null : Seeds.ddlTextSource(raw, program.lets());
         List<String> texts = form != null ? form.texts(program.query().context(), program.dialect())
-                : ddl != null ? Seeds.ddlTexts(st.prepared(), ddl.size()) : null;
+                : ddl != null ? ddlTexts(program, index, ddl) : null;
         if (st.prepared() instanceof Prepared.Effect e) {
             effects.add(e);
         } else if (st.prepared() instanceof Prepared.EffectfulMap && raw != null && texts != null) {

@@ -142,29 +142,8 @@ public final class Seeds {
         return coll.elements();
     }
 
-    /** {@link #ddlTextSource}'s {@code count} elements as the statement's own preparation answered them, in order:
-     *  the source of the prepared map (a generator's text the step after inlining the run's door installed answered at
-     *  the planner's one point -- the tests' harness's, legend-engine's spelling from the compiled store; the product's
-     *  refuses by name -- or a literal folded), read off {@code prepared}, never asked of the step again (the one-seam
-     *  program's build 2, 2026-12-04: until then a second call into the step, here, in an environment of its own). */
-    public static List<String> ddlTexts(com.legend.planner.Prepared prepared, int count) {
-        if (!(prepared instanceof com.legend.planner.Prepared.EffectfulMap pm)
-                || !(pm.map().source() instanceof com.legend.compiler.spec.typed.TypedCollection coll)
-                || coll.elements().size() != count) {
-            throw new com.legend.error.NotImplementedException("a DDL text collection mapped over an effect whose"
-                    + " statement prepared"
-                    + " as " + prepared.getClass().getSimpleName() + ", its map's source not the " + count + " texts"
-                    + " written: the texts are read off the statement as the planner prepared it");
-        }
-        List<String> texts = new ArrayList<>(count);
-        for (TypedSpec e : coll.elements()) {
-            if (!(Literals.joined(e, List.of()) instanceof String text)) {
-                throw com.legend.planner.StepAfterInlining.refusal();
-            }
-            texts.add(text);
-        }
-        return texts;
-    }
+    // (ddlTexts, the elements spelled by asking the step after inlining here, a second way into it: gone 2026-12-04
+    // with the one-seam program's build 2 -- each element is prepared by the planner's one preparation, TestKinds.ddlTexts)
 
     /** Whether {@code map}'s lambda is ONE db-effect statement the test door writes, over its one parameter ({@code sql |
      *  executeInDb($sql, $connection)}): the shape the seed-form map runs (item 7c), by the rule a literal effect
