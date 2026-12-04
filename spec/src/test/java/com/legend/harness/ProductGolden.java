@@ -100,8 +100,14 @@ public final class ProductGolden {
                     now = "DECLINED";
                     why = "paged: page membership is not a comparison the product has";
                 } else {
-                    why = judge(read(c, d.golden()), d.ours(), d.facts().ordered(), d.enumDecode());
+                    Read g = read(c, d.golden());
+                    why = judge(g, d.ours(), d.facts().ordered(), d.enumDecode(), false);
                     now = why == null ? "MATCH" : "DIVERGED";
+                    if (why != null) {
+                        // the door's cast of each golden column to our column's declared type (one cast a value)
+                        String cast = judge(g, d.ours(), d.facts().ordered(), d.enumDecode(), true);
+                        why = (cast == null ? "cast:MATCH " : "cast:DIVERGED ") + why;
+                    }
                 }
             } catch (Refused e) {
                 now = "DECLINED";
@@ -156,9 +162,38 @@ public final class ProductGolden {
         return new Read(got.columns(), got.rows());
     }
 
+    /** {@code v} cast to {@code declared} (our column's type) where the cast is one a database writes per value: a
+     *  number to Float, Decimal or Integer; a text to a Boolean. Anything else as it is. */
+    private static @com.legend.base.Nullable Object cast(@com.legend.base.Nullable Object v,
+            @com.legend.base.Nullable String declared) {
+        if (v == null || declared == null) {
+            return v;
+        }
+        if (v instanceof Number n) {
+            if (declared.equals("Float")) {
+                return n.doubleValue();
+            }
+            if (declared.equals("Decimal") || declared.startsWith("Decimal(")) {
+                return n instanceof java.math.BigDecimal b ? b : new java.math.BigDecimal(String.valueOf(n));
+            }
+            if (declared.equals("Integer") && (n instanceof java.math.BigDecimal b)) {
+                try {
+                    return b.longValueExact();
+                } catch (ArithmeticException notIntegral) {
+                    return v;
+                }
+            }
+        }
+        if (v instanceof String t && declared.equals("Boolean") && (t.equalsIgnoreCase("true")
+                || t.equalsIgnoreCase("false"))) {
+            return Boolean.valueOf(t);
+        }
+        return v;
+    }
+
     /** The product's verdict of {@code golden} against {@code ours}: null where equal, else why not. */
     static @com.legend.base.Nullable String judge(Read golden, TypedSide ours, boolean ordered,
-            Map<Integer, Map<String, String>> enumDecode) {
+            Map<Integer, Map<String, String>> enumDecode, boolean cast) {
         int w = ours.columns().size();
         if (golden.columns().size() != w) {
             return "arity: golden " + golden.columns().size() + " vs ours " + w;
@@ -171,14 +206,15 @@ public final class ProductGolden {
                 if (dec != null && v != null && dec.containsKey(String.valueOf(v))) {
                     v = dec.get(String.valueOf(v));
                 }
-                g.add(v);
+                g.add(cast ? cast(v, ours.columns().get(i).pureType()) : v);
             }
         }
         List<Object> o = new ArrayList<>();
         for (com.legend.testexecutionplan.Row r : ours.rows()) {
             o.addAll(r.values());
         }
-        List<String> gk = golden.columns().stream().map(ExecutionPlan.Column::type).toList();
+        List<String> gk = cast ? ours.columns().stream().map(com.legend.testexecutionplan.Column::pureType).toList()
+                : golden.columns().stream().map(ExecutionPlan.Column::type).toList();
         List<String> ok = ours.columns().stream().map(com.legend.testexecutionplan.Column::pureType).toList();
         List<Equality.Typed> ge = Equality.grid(g, gk);
         List<Equality.Typed> oe = Equality.grid(o, ok);
