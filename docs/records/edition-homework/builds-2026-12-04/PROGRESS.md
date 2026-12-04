@@ -663,3 +663,44 @@ left is smaller, and it is code, not a ruling. The numbers follow when the guard
   the run holds only the target's load steps. Handing it over at run would mean typed seed steps in every test's
   plan. THE CALL: left; four planning-time calls and one flag are a KNOWN REMAINDER, named for the user (D4).
 - *(a):* after the guard's audit fixes.
+
+### Two things that could not be done as planned, and one found (2026-12-04)
+
+- *Build 3's seed SQL hook stays* (its "F1b", tried, measured, NOT pushed): legend-engine's seed SQL text on its
+  assert surface is read AFTER the test planner's generator step, where a test-data generator's CSV becomes a
+  planning-time value; a rewrite at the door's input runs before it. Forced, five unit tests of the generator path
+  fail and 35 corpus bodies a lane move to the door's refusal (12 verdicts down a lane: accepted rows losing their
+  witness). Moving the rewrite after the generator step would be the test planner calling compatibility again: not
+  consolidation. THE CALL: dropped; `testplan.UpstreamPlans` stays as the seed SQL text alone, one place, named for
+  the user (D7). Its `check` is gone (the audit's F1). Build 3's head for build 2's last merge: `9bb12d0f`.
+- *The user's catch:* compatibility concepts in the core's built-in library and system store. A read-only census is
+  filed (`../library-census-2026-12-04/CENSUS.md`): one boot layer for every edition; 687 declarations, 240 from
+  legend-engine; of 551 types, 339 the language's (122 of them legend-pure's relational classes, arguable), 20 the
+  product's, 156 upstream-only, 36 unsure; the generator (`spec/.../PreludeGenerator`) pulls in every class the
+  core's Java names, the edge's included, every profile of legend-engine's, and the types of its native signatures;
+  8 to 12 of 33 system tables; about 41 native names (66 overloads) of 1,020; a split would touch about 107 sites in
+  33 core files. No guard reads the library file or a table definition for whom a declaration is for. And
+  `AGENTS.md` cites a guard and a method that no longer exist (`LibraryPlatformNamespaceGuardTest`,
+  `Runner.registerLibrarySource`). Put to the user as its own program after the landing (D5, D6).
+- A stray scratch branch, `claude/build-noplantext-v2-f4703r` (three superseded commits, nothing builds on it): a
+  session cannot delete a remote branch here; the user can.
+
+### The checks red on the working base, attributed to their commits (the baseline session, measure only; `spike-baseline/red-checks-attribution.md` on `claude/spike-baseline-f4703r`, `fcb81c8`)
+
+None is the builds'. All three `//spec:spec_tests` checks are green on `main` and red on the step branch `0784e1c7`
+and on `2a4d5ede` alike.
+- *The native table's Intrinsic count 841 -> 843:* commit `0784e1c` (the one-edition program's C10/C11): two NEW
+  native rows, `meta::legend::lite::dateTimeTextAsPure` and `formatAsPure`; nothing changed kind. An exact
+  measurement: re-pinned with its reason (build 3's `0863eeb` carries it).
+- *The count of natives upstream does not have, 179 -> 181:* the same commit and the same two names. A CEILING whose
+  every rise carries the user's word: stays red, put to the user (B9).
+- *Two unwalled boot failures* (upstream's `is::testIsEnum`, `is::testIsPrimitive`): commit `c0dc609` (`is` by
+  identity; a primitive refused, S463). The rule is "zero"; the fix is a named wall, not a pin. Given to build 1's
+  session as landing-prep (branch `claude/landing-prep-f4703r`).
+- *The generated native-claims file:* green on the base, red on build 3's head only: build 3's own three rows
+  (owners that named deleted classes); regenerated in `0863eeb`.
+- *The door-parity lanes:* their pins were last written at `d94a88e`; seven later commits of the one-edition program
+  (C05, C06, C12d, C13b, C14, C15, C10/C11) deleted parts the pins name. Every moved refusal count is a shrink (the
+  allowed way); held bodies are exact and are re-pinned with a dated reason. Regenerated ONCE on the final
+  integrated tree. And one is red on `main` itself (`door_parity_corpus_h2`: `main`'s own drift since 2026-12-01,
+  not bisected): the landing's regeneration covers it.
