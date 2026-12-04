@@ -614,3 +614,39 @@ before the commit.
 - *Two accidents for the same build:* the order rule reached twice; the test run's two entries.
 - *NOT decided by a session:* calling two more product features layers. A layer lowers the count with no code
   changing, so each is the user's word; both go into the table as proposed.
+
+### The guard's independent audit: NOT YET FIT TO BE THE GOAL'S PROOF; fit as a shrink-only ratchet once fixed (`audit-build-5.md`, at `79b53fcc`)
+
+*A subagent given the goal and the code, never the build's record; read-only.*
+
+**What holds:** the bytecode reader is sound; every measure and every bite runs through the same code; every pin is
+exact; no planted class shows in a real pin.
+
+**What does not:**
+1. *The headline can be lowered by a LABEL, and the guard's own message then says "pin it down".* A hook's place
+   class is not pinned (only the place's name); a place's kind (point or layer) is a free edit; places multiply (five
+   classes for the door's input, four for the harness). Under the proposal on build 3's head, 183 of the 193 calls
+   leave the count through labels, with no code changing.
+2. *The flag count was lowered by re-kinding, on the working session's word* (11 as the build's session first kinded
+   them, then 6, then 5), by a test looser than the plan's own ("can the product pass the value too" in place of "who
+   SET it"). The door's `nonExecutable` is the plan's blind spot 2 word for word and was kinded plain data. A row
+   leaves the flag list on the user's word only. THE WORKING SESSION'S ERROR; put back to the plan's definition
+   (seven rows) and each row put to the user.
+3. *Shapes the measures miss:* one private helper hides every caller of its wrapper; a call through a subtype's or an
+   implementer's type; a function value built over a hook; ways in through constructors and from the edge (so two of
+   the three points read a structural zero); a check of a type another guard "holds" is counted by neither; class
+   identity tests (a live one in `PlanMaker`); a do-nothing object chosen by name.
+4. *Per type is too coarse for a subclass:* the harness's whole tie to the SQL writer is ONE overridden method
+   (`raw`) in two dialects; the guard counts 132 ordinary dialect calls and 15 capability questions the edge never
+   overrides, then hides them under LAYER.
+5. Not said in the guard: the PCT and corpus harnesses outside `compatibility/` are not read; two "layers"
+   (`Extension`, `ExtensionCodec`) have no product implementer; no bite plants a wrapper's caller.
+
+**Sent back, before anything else of build 7:** labels pinned and moved only on the user's quoted word (never "pin it
+down"); the headline shown THREE ways side by side (raw; method-level, the truest; under the proposal, marked not
+ruled); wrappers to a fixed point; ways in measured; the plan's flag definition; the checks another guard holds
+counted; bites for the wrapper rule and the kinds; the limits said plainly.
+
+**What it changes in what the user was told:** "about 150 calls are into parts any product has" was the proposal's
+labels speaking. Counted by method, the SQL writer's real tie is the calls of one method; the true size of what is
+left is smaller, and it is code, not a ruling. The numbers follow when the guard is fixed.
