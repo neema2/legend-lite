@@ -236,3 +236,36 @@ reason>'`, `//spec:update_door_parity_corpus_<lane>`), and every moved line read
 4. *The system store's plan tables* (dead rows in every test's seed): deleted in their own measured commit, last.
 5. *Lite's refusal of `executionPlan`* as designed (one row of lite's edition, at TYPE), its own commit, pending.
 6. *The eight members now test-only:* each moved to its only callers' module or deleted where that costs nothing.
+
+### Build 4's independent audit: READY WITH FIXES (`audit-build-4.md` beside this page; at `3ebef226`, base `8a84aa09`)
+
+*A subagent given the plan, the rules and the diff, never the build's report; read-only.*
+
+**What holds:** no meaning changed on any main path (on the base nothing in main code read the style's edition but
+the deleted check, so no code was ever typed from the style; every door still sets its edition where it did); the
+checklist's eight lines answered with nothing hidden in the main-code diff (one new interface, `Writers`; no flag, no
+type check, no "what am I", no comparison with a named value in main code); every deletion's subject is gone; no
+guard emptied or made always-true; the four tests the audit of A2 named are fixed; the bite tests plant real
+violations.
+
+**What does not, the first two CHECKED in the code by the working session:**
+1. *The honest number for `Writers` is 7, not 1.* The first guard pins one call site (`PlanStyle#dialect`), and
+   `dialect` has seven callers outside the edge (five in the planner, two in the test planner). "17 -> 1" is mostly
+   the guard not following an instance wrapper. It is the SQL dialect layer: the planner asks for a database's
+   writer at seven places whoever is asking. To be said in the guard's note and reported beside the pin.
+2. *"A door's plan is typed in its door's edition" is held by nothing now.* The deleted check refused a door that
+   admitted in the wrong upstream edition; no test pins each door's admit edition, and one PCT test now compares
+   legend-pure's and legend-engine's doors against values that are equal.
+3. The new "every door admits" guard is class-level (its javadoc says so) and its list of connection data is
+   hand-written, so a new constant would be missed.
+4. One latent path: `ServiceTestRunner.planJson(..., options)` types in lite's edition and plans under the caller's
+   options; no caller passes an edge's today.
+5. Smaller: one guard entry filed under the wrong ruling's list; three stale javadocs.
+
+**Sent back to build 4's session:** a test pinning each door's admit edition (failing with one door's admit swapped),
+the PCT test rewritten to assert the edition; the edge's equal-by-value constants made one; the number 7 stated; the
+guard's list derived from the classes; the latent overload deleted or refusing by name; the entry re-filed; the
+javadocs. The rename of `PlanStyle` is left for one mechanical commit after the merges, if the user wants it.
+
+**The order of merging changes:** build 4 first (it stands on the working branch and its fixes are small), then 1,
+3, 2.
