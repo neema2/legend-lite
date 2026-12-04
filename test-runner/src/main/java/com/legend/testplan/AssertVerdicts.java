@@ -855,15 +855,19 @@ public final class AssertVerdicts {
             sideLets = new java.util.ArrayList<>(letPrefix);
             sideLets.addAll(j.lets());
         }
+        // SPIKE E4 (b): every side planned under the node's context where it names one (the planner's frame and its
+        // table replaces, as any frame's)
+        BodyDriver.ExecEnv sideEnv = underContext(env, j.context());
         try {
             for (TypedSpec side : j.compared()) {
-                JudgePlans.PlannedSide p = JudgePlans.plannedSide(side, sideLets, specs, env, false,
+                JudgePlans.PlannedSide p = JudgePlans.plannedSide(side, sideLets, specs, sideEnv, false,
                         HostSides.Fold.EDGE_TEXT, hook);
                 if (p.kind() == JudgePlans.Kind.CONSTANT || p.kind() == JudgePlans.Kind.VALUES
                         && side.info().type() == com.legend.compiler.element.type.Type.Primitive.STRING
                         && side.info().multiplicity() instanceof com.legend.compiler.element.type.Multiplicity.Bounded b
                         && b.isToOne()) {
-                    asks.add(new HostSides.Ask(side, false, HostSides.Fold.EDGE_TEXT, hook, null, j.lets()));
+                    asks.add(new HostSides.Ask(side, false, HostSides.Fold.EDGE_TEXT, hook,
+                            j.context() == null ? null : sideEnv, j.lets()));
                     continue;
                 }
                 unplanned(j, specs, "an edge-judged side neither a constant nor a text the step reads: " + p.kind());
@@ -875,7 +879,7 @@ public final class AssertVerdicts {
                     "AssertVerdicts.planJudgedAtEdge: a compared side"));
         }
         BodyDriver.ExecEnv at = env.appealOn() != null ? env.appealOn() : env;
-        BodyDriver.ExecEnv own = at.withPlan(at.plan().withOwnQueryLets());
+        BodyDriver.ExecEnv own = underContext(at.withPlan(at.plan().withOwnQueryLets()), j.context());
         // each carried side is an ordinary side of the assert, read always (E2); one whose PLANNING fails is handed to
         // the edge as a value, its failure (E2: a side's failure reaches the harness as a value), and asks for nothing
         List<HostJudgment.DemandRead> reads = new java.util.ArrayList<>(j.demand().size());
@@ -910,6 +914,18 @@ public final class AssertVerdicts {
                     new HostJudgment.Messaged(judged, inner)));
         }
         return new HostAssert(j.name(), j.family(), true, new HostSides.Check(asks, judged));
+    }
+
+    /** SPIKE E4 (b): {@code env} with {@code context} its frame and the frame's table replaces, as any frame's; itself
+     *  where there is none. */
+    private static BodyDriver.ExecEnv underContext(BodyDriver.ExecEnv env,
+            com.legend.compiler.spec.typed.@com.legend.base.Nullable ExecutionContext context) {
+        if (context == null) {
+            return env;
+        }
+        BodyDriver.ExecEnv framed = env.withFrame(context);
+        java.util.Map<String, String> tr = framed.postProcessors().tableReplace();
+        return tr.isEmpty() ? framed : framed.withTableReplace(tr);
     }
 
     /** Whether {@code is(left, right)} compares two PRIMITIVE values (both statically of a primitive type):

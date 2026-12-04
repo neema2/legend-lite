@@ -217,7 +217,8 @@ public final class SqlTextAtTheDoor {
                 specs) : raw;
         if (SqlTextVerdicts.findProducer(args.get(0), prefix) != null
                 || SqlTextVerdicts.findProducer(args.get(1), prefix) != null) {
-            return null;   // a toSQLString producer: not this shape
+            // SPIKE E4: a text producer's equality (assertSameSQL's String overload over a producer among them)
+            return producerOver(raw, narrow, listenerName, family, name, prefix, typed, info);
         }
         TypedUserCall r0 = SqlTextVerdicts.findSqlRead(args.get(0), prefix);
         TypedUserCall r1 = SqlTextVerdicts.findSqlRead(args.get(1), prefix);
@@ -337,11 +338,29 @@ public final class SqlTextAtTheDoor {
     }
 
     /** {@code assertEquals(golden, toSQLString({|q}, mapping, DatabaseType.H2, ext))} (its producer let-bound or in
-     *  place): the dialect written as an enumeration's value, the query one statement (the arm's {@code tryArm}). */
+     *  place; the arm's {@code tryArm}). */
     private static @Nullable TypedSpec producer(TypedNativeCall call, List<TypedSpec> lets, List<TypedSpec> prefix,
             TypedQuery typed) {
-        List<TypedSpec> args = com.legend.compiler.spec.ExecuteChainAssembly.narrowSideStamps(call.args(), prefix,
-                typed.specs());
+        return producerOver(call.args(), true, listenerOf(call), "assertEquals", "assertEquals", prefix, typed,
+                call.info());
+    }
+
+    /**
+     * A text producer's equality ({@code toSQLString} and its kin; the arm's {@code tryArm}) over {@code raw}: the
+     * dialect written as an enumeration's value, or (SPIKE E4 (b)) read off a runtime as the arm reads it -- the node's
+     * sides then planned under that runtime's frame ({@link TypedJudgedAtEdge#context}); the query of one statement or
+     * (SPIKE E4) of several, its leading statements the rows' lets and, where one of them is a store-backed let, the
+     * first such let's rows (the arm's let0 route); a dialect the reference cannot replay the arm's contract residue.
+     */
+    private static @Nullable TypedSpec producerOver(List<TypedSpec> raw, boolean narrow, String listenerName,
+            @Nullable String family, String name, List<TypedSpec> prefix, TypedQuery typed,
+            com.legend.compiler.element.type.ExprType info) {
+        com.legend.compiler.spec.SpecCompiler specs = typed.specs();
+        List<TypedSpec> args = narrow ? com.legend.compiler.spec.ExecuteChainAssembly.narrowSideStamps(raw, prefix,
+                specs) : raw;
+        if (args.size() != 2) {
+            return null;
+        }
         com.legend.compiler.spec.NativeDispatch.RoutineCall p0 = SqlTextVerdicts.findProducer(args.get(0), prefix);
         com.legend.compiler.spec.NativeDispatch.RoutineCall p1 = SqlTextVerdicts.findProducer(args.get(1), prefix);
         if ((p0 == null) == (p1 == null)) {
@@ -352,26 +371,63 @@ public final class SqlTextAtTheDoor {
         com.legend.compiler.spec.NativeDispatch.RoutineCall producer = p0 != null ? p0 : p1;
         com.legend.edge.SqlTextInputs in = com.legend.edge.SqlTextInputs.of(producer, prefix);
         TypedSpec lamArg = in == null ? null : com.legend.compiler.spec.typed.Lets.bound(in.query(), prefix);
-        if (in == null || !(lamArg instanceof TypedLambda lam) || lam.body().size() != 1
+        if (in == null || !(lamArg instanceof TypedLambda lam) || lam.body().isEmpty()
                 || !(in.mapping() instanceof TypedPackageableRef mapping)
-                || !(in.dialect() instanceof com.legend.compiler.spec.typed.TypedEnumValue db)
                 || !aText(goldenSide, false) || !aText(oursSide, true)) {
-            return null;   // a runtime's dialect, a query of several statements: the arm's
+            return null;
         }
-        // SPIKE E4 (a): a written dialect the reference cannot replay: the arm's foreign-dialect residue, the text
-        // the contract (no rows read)
-        String contract = com.legend.testplan.RefereeCopy.DATABASE.name().equals(db.value()) ? null : db.value();
+        String dialect;
+        com.legend.compiler.spec.typed.ExecutionContext frame = null;
+        if (in.dialect() instanceof com.legend.compiler.spec.typed.TypedEnumValue db) {
+            dialect = db.value();
+        } else {
+            // SPIKE E4 (b): the runtime overload -- the dialect and the frame read off the runtime, as the arm reads them
+            if (in.runtime() == null) {
+                return null;
+            }
+            TypedSpec rt = com.legend.compiler.spec.typed.Lets.bound(in.runtime(), prefix);
+            rt = new com.legend.compiler.spec.UserCallInliner(specs).inlineBody(List.of(rt)).get(0);
+            frame = com.legend.compiler.spec.typed.ExecutionContext.reader()
+                    .bind(v -> com.legend.compiler.spec.typed.Lets.bound(v, prefix))
+                    .read(java.util.Optional.empty(), rt);
+            dialect = frame.databaseType() == null ? "unresolved" : frame.databaseType();
+        }
+        // SPIKE E4 (a): a dialect the reference cannot replay: the arm's foreign-dialect residue, the text the contract
+        String contract = com.legend.testplan.RefereeCopy.DATABASE.name().equals(dialect) ? null : dialect;
+        com.legend.compiler.spec.typed.ExecutionContext base = frame == null
+                ? com.legend.compiler.spec.typed.ExecutionContext.NONE : frame;
         com.legend.compiler.spec.typed.ExecutionContext legCtx =
-                EdgeEngineTestText.TO_NON_EXECUTABLE_SQL_STRING.equals(producer.fqn())
-                        ? nonExecutable(com.legend.compiler.spec.typed.ExecutionContext.NONE)
-                        : com.legend.compiler.spec.typed.ExecutionContext.NONE;
-        TypedSpec query = lam.body().get(0);
-        TypedSpec rowsRead = SqlTextReferee.fromWrapped(query, mapping, legCtx);
-        Frame fm = new Frame(mapping.fullPath(), SqlTextVerdicts.rootClassFqn(lam), ReplayGates.of(query, prefix),
+                EdgeEngineTestText.TO_NON_EXECUTABLE_SQL_STRING.equals(producer.fqn()) ? nonExecutable(base) : base;
+        // SPIKE E4: a query of several statements -- its leading statements the rows' lets; a store-backed one the
+        // rows' own (the arm's let0 route), unless the golden is a population statement (not claimed)
+        List<TypedSpec> lamLets = lam.body().subList(0, lam.body().size() - 1);
+        List<com.legend.compiler.spec.typed.TypedLet> stmtLets = SqlTextVerdicts.statementLets(lam);
+        String golden = literal(goldenSide, prefix);
+        TypedSpec rowsQuery;
+        String cls;
+        if (!stmtLets.isEmpty()) {
+            if (golden == null || SqlTextReferee.isPopulationGolden(SqlTextReferee.stripChainedPlanWarning(golden))) {
+                return null;
+            }
+            TypedLet let0 = stmtLets.get(0);
+            rowsQuery = let0.value();
+            cls = let0.value().info().type() instanceof com.legend.compiler.element.type.Type.ClassType ct
+                    ? ct.fqn() : null;
+        } else {
+            rowsQuery = lam.body().get(lam.body().size() - 1);
+            cls = SqlTextVerdicts.rootClassFqn(lam);
+        }
+        List<TypedSpec> lamPrefix = new ArrayList<>(prefix);
+        lamPrefix.addAll(lamLets);
+        TypedSpec rowsRead = SqlTextReferee.fromWrapped(rowsQuery, mapping, legCtx);
+        Frame fm = new Frame(mapping.fullPath(), cls, ReplayGates.of(rowsQuery, lamPrefix),
                 com.legend.testplan.EngineTextPlanning.unpagedRead(rowsRead), lam, legCtx);
-        TypedSpec n = node(listenerOf(call), "assertEquals", "assertEquals", literal(goldenSide, prefix), goldenSide,
-                true, oursSide, rowsRead, fm, prefix, typed, call.info());
-        return contract == null ? n : contracted((TypedJudgedAtEdge) n, contract);
+        TypedJudgedAtEdge n = (TypedJudgedAtEdge) node(listenerName, family, name, golden, goldenSide, true, oursSide,
+                rowsRead, fm, prefix, lamLets, lamLets, null, typed, info);
+        if (frame != null) {
+            n = n.withContext(frame);
+        }
+        return contract == null ? n : contracted(n, contract);
     }
 
     /** SPIKE E4 (a): {@code n} as a contract under {@code dialect}: its rows not read, its record saying why. */
@@ -380,7 +436,7 @@ public final class SqlTextAtTheDoor {
         Judged c = new Judged(d.name(), d.golden(), d.strip(), false, d.mappingFqn(), d.classFqn(), d.extentSubset(),
                 d.ordered(), d.sortKeys(), d.seed(), d.enums(), d.spellings(), d.planBindings(), dialect);
         return new TypedJudgedAtEdge(n.name(), n.family(), n.compared(), List.of(), List.of(), c, n.info(), n.lets(),
-                n.message());
+                n.message(), n.context());
     }
 
     /** {@code base} with legend-engine's nonExecutable post-processor installed (the arm's {@code legContext}). */
@@ -436,6 +492,13 @@ public final class SqlTextAtTheDoor {
             return null;
         }
         TypedUserCall read = SqlTextVerdicts.findSqlRead(actualSide, prefix);
+        if (read == null && SqlTextVerdicts.findProducer(actualSide, prefix) != null) {
+            // SPIKE E4: over a text producer the arm declines the dual golden and the planner plans the function's own
+            // meaning, assertEquals(upgraded, actual), whose arm is the producer's; reported under the call written
+            return producerOver(List.of(goldenSide, actualSide), true,
+                    com.legend.builtin.Comparisons.name(root.callee().qualifiedName()), "assertEquals", "assertEquals",
+                    prefix, typed, root.info());
+        }
         if (read == null || SqlTextVerdicts.readIndex(read) != 0) {
             return null;
         }

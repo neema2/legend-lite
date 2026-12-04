@@ -20,7 +20,10 @@ import java.util.Objects;
  */
 public record TypedJudgedAtEdge(String name, @com.legend.base.Nullable String family, List<TypedSpec> compared,
         List<TypedSpec> demand, List<TypedSpec> demandLets, Judgment judgment, ExprType info, List<TypedSpec> lets,
-        @com.legend.base.Nullable TypedSpec message) implements TypedSpec {
+        @com.legend.base.Nullable TypedSpec message, @com.legend.base.Nullable ExecutionContext context)
+        implements TypedSpec {
+    // SPIKE E4 (b): {@code context}, the execution context every side is planned under (a producer's runtime, read at
+    // the door), or none: the planner's frame for the node's sides, nothing of why
     // SPIKE E4 (a): {@code lets}, the node's own statements every side is planned after (an element of a written list
     // the door unrolled: its parameter's let and the lambda's lets), after the statement's own; {@code message}, a
     // caller's failure message, one more side read where the assert fails (as the planner reads any assert's)
@@ -28,7 +31,7 @@ public record TypedJudgedAtEdge(String name, @com.legend.base.Nullable String fa
     /** A node with no lets of its own and no caller's message. */
     public TypedJudgedAtEdge(String name, @com.legend.base.Nullable String family, List<TypedSpec> compared,
             List<TypedSpec> demand, List<TypedSpec> demandLets, Judgment judgment, ExprType info) {
-        this(name, family, compared, demand, demandLets, judgment, info, List.of(), null);
+        this(name, family, compared, demand, demandLets, judgment, info, List.of(), null, null);
     }
 
     /** The door's record of the assert: the edge's, opaque to everything between the door and the edge. */
@@ -63,16 +66,21 @@ public record TypedJudgedAtEdge(String name, @com.legend.base.Nullable String fa
     public TypedSpec withChildren(List<TypedSpec> kids) {
         TypedSpec.expectChildren(kids, compared.size() + (message == null ? 0 : 1), "TypedJudgedAtEdge");
         return new TypedJudgedAtEdge(name, family, kids.subList(0, compared.size()), demand, demandLets, judgment, info,
-                lets, message == null ? null : kids.get(compared.size()));
+                lets, message == null ? null : kids.get(compared.size()), context);
     }
 
     @Override
     public TypedSpec withInfo(ExprType info) {
-        return new TypedJudgedAtEdge(name, family, compared, demand, demandLets, judgment, info, lets, message);
+        return new TypedJudgedAtEdge(name, family, compared, demand, demandLets, judgment, info, lets, message, context);
     }
 
     /** This node with {@code lets} its own statements before its sides, and {@code message} its caller's message. */
     public TypedJudgedAtEdge withLetsAndMessage(List<TypedSpec> lets, @com.legend.base.Nullable TypedSpec message) {
-        return new TypedJudgedAtEdge(name, family, compared, demand, demandLets, judgment, info, lets, message);
+        return new TypedJudgedAtEdge(name, family, compared, demand, demandLets, judgment, info, lets, message, context);
+    }
+
+    /** This node with its sides planned under {@code context}. */
+    public TypedJudgedAtEdge withContext(@com.legend.base.Nullable ExecutionContext context) {
+        return new TypedJudgedAtEdge(name, family, compared, demand, demandLets, judgment, info, lets, message, context);
     }
 }
