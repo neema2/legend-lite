@@ -1,0 +1,9 @@
+meta::pure::executionPlan::tests::simpleExpressionWithMultipleVariables
+meta::pure::executionPlan::tests::simpleExpressionWithVariable
+meta::pure::executionPlan::tests::testFilterEqualsWithOptionalParameterDateTimeWithTimeZone
+meta::pure::executionPlan::tests::testFilterWithOpenVariable
+meta::pure::executionPlan::tests::testMapWithOpenVariable
+meta::pure::executionPlan::tests::twoExpressionWithConstant
+meta::pure::executionPlan::tests::twoRoutedExpressions
+meta::relational::tests::query::sort::testSortByLambda_QueryWithParameters_Plan
+meta::relational::tests::tds::tdsExtend::testFunctionOnVariable

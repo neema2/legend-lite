@@ -234,3 +234,172 @@ bodies a lane, which E2 plans none of.
 text-contract failure, and the verdict where the referee declines (28 a lane) or our rows cannot be read (17 a lane on
 the base; under E2 only where they cannot be PLANNED, 1 a lane, since a run failure now raises), plus contract appeals
 (0). So 45 asserts a lane on the base's rules, 29 under E2 as built (28 declines + 1 unplannable). Nothing else reads it.
+
+## E3: the price of answering no plan, SQL or DDL text at the corpus door (`e3/`; code `b22f079`, then `d67ffac`)
+
+A pricing spike: what fails if the compatibility door answers no plan text, no SQL text and no plan handle.
+
+**What was built:**
+- `compat.TextFreeEnginePlans` is the corpus door's step after inlining, in place of `EnginePlanTexts`
+  (`HarnessDoor`'s `Edge.COMPATIBILITY.plans`):
+  - A plan handle is returned unanswered (no rows).
+  - A statement that still holds a plan-text or SQL-text routine outside an `assertError`'s catch is refused with
+    S427's sentence (`StepAfterInlining.refusal()`). The routines are `planToString`, `planToStringWithoutFormatting`,
+    `toSQLString`, `toSQLStringPretty` and `toNonExecutableSQLString`.
+  - DDL texts and the seed SQL go to `EnginePlans` as before. The brief says to leave them to the step and count them.
+  - `EngineProjectAudience`, which runs a legend-engine project's own tests, still installs `EnginePlanTexts`.
+- The door's node carries no text of ours. The golden is its one compared side, and the rows decide. A declined replay
+  fails as "(sql-text, oracle declined: …)", and unreadable rows fail as "(sql-text, rows underivable — …)", in the
+  harness's words.
+- The door drops each let that nothing reads any more and that holds a text or a handle; otherwise the step would refuse
+  it. `d67ffac` keeps such a let when its value has a database effect. That changed nothing: both runs are identical,
+  test for test, on both lanes.
+- No roster, expectation or golden was edited, and no pin was moved.
+
+**Measured** (both lanes; the same tests move on each):
+
+| | pass | fail | skipped | accepted divergences |
+|---|---|---|---|---|
+| DuckDB base / E3 | 2,277 / 2,265 | 279 / 294 | 7 / 5 | 50 / 49 |
+| H2 base / E3 | 2,148 / 2,136 | 414 / 429 | 7 / 5 | 44 / 43 |
+
+E3's host logs print no accepted-divergence line, so its count is 2,613 less pass, fail and skipped. That formula
+gives the base's printed count on both lanes.
+
+### (a) Newly failing: 24 a lane, the same tests on both lanes (`e3/newly-failing-<lane>.tsv`)
+
+On the base, 21 of the 24 passed, 1 was an accepted divergence and 2 were skipped (no assertion reachable). Reading the
+census's categories, they fall into five groups:
+- **A. 13 tests whose assert has a shape the door leaves to the old arm.** These are stage 3c's 38 shapes, and the arm
+  needs our text, so S427 refuses it.
+  - Functions: `toSQLString` 9, `toSQLStringPretty` 2, `toNonExecutableSQLString` 1, `SQLResult.toSQLString` 1.
+  - All 13 had a row verdict on the base (category (i)). One is the accepted divergence
+    `testToSqlGenerationFirstDayOfWeek`, which now fails as "WITNESS MISSING".
+  - The tests: `testNonExecutableSQLString`, `testSqlGenerationForAdjustStrictDateUsageInFiltersForH2` and its
+    `InProjection` twin, `testToSQLStringWithCodeBlock`, `testToSqlGenerationFirstDayOfWeek`,
+    `testToSqlGenerationMonth`, `testGroupByWithFilterFunction_noDatePath`, `testDateFunctionInMilestonedProperty` and
+    its `WithMilestonedEntity` twin, `testDerivedDateArgBiTemporalInProjectLambda`, `testViewChainsWithBusinessDate`,
+    `testToSqlStringReplaceTablesPostProcessor`, `tdsExtend::testDecimal`.
+  - The spike did not build these shapes (stage 3c lists them). A door that claimed them would let their rows decide.
+- **B. 4 tests: `m2m2r::tests::planProject*`** (`planToString`, category (i)).
+  - Their rows read table `Person`. In this package only `executeProjectWithNestedDerivedProperty` creates that table,
+    with an `executeInDb` seed, and it runs before them in the package's shared session. In E3 that seed no longer
+    runs: run alone, the test sends 1 body statement and 7 seed statements, and none of its 13 `executeInDb`
+    statements.
+  - On the base and in E2 the seed ran, because that test's text of ours was a compared side, so the let holding the
+    seed was read. Keeping the let (`d67ffac`) did not bring the seed back. Not traced further.
+  - Upstream's four tests read no rows at all. The only rows they have are another test's data.
+- **C. 5 tests that read the plan handle itself** (`executionPlan`; 4 passed on the base, 1 was skipped):
+  - `testPersonToFirmUsingFromProject` and `testSQLCommentsInPlan` compare a plan node's text with a golden.
+  - `testDatabaseConnectionSQLPopulation` and its `Legacy` twin run an `assertSize` over the plan's nodes.
+  - `testPersonToFirmUsingProject` (skipped on the base) reads the plan handle with no assert.
+  - With no handle answered, the handle's query reaches the lowering and fails there: "class query under TypedMap is
+    not resolvable yet", "lowering not yet implemented for TypedGetAll".
+  - This cost is inherent: these verdicts are about legend-engine's plan, and no rows stand for it. A refusal at the
+    door would give S427's words instead.
+- **D. 1 test: `twoDBRenameColumns`** (skipped on the base). It prints a plan text outside any assert, and S427 now
+  refuses it by name.
+- **E. 1 test: `executeProjectWithNestedDerivedProperty`.**
+  - The arm's plan-text look-through, which the door copied, claims it, although its assert compares the JSON of the
+    executed plan's rows.
+  - Its rows cannot be planned on the corpus runtime (`MappingResolutionException`, `rcorpus::Rt`), so with no text it
+    fails "rows underivable". On the base it passed on our text, an equal JSON.
+  - A door that did not claim it would leave an ordinary `assertEquals` over the executed plan, which the planner's
+    plan-execute peel serves. Not tried.
+
+**Newly passing: 9 a lane** (`e3/now-passing-<lane>.txt`).
+- All 9 are `planToString` asserts in category (i*), "text decided, no replay".
+- On the base, our plan text could not be made: H2 refuses an untyped plan parameter ("plan parameter 'x' has no type
+  and is not typed by its value ... not bound on H2").
+- With no text of ours, the golden is replayed and our rows MATCH.
+- The tests: `simpleExpressionWithVariable`, `simpleExpressionWithMultipleVariables`,
+  `testFilterEqualsWithOptionalParameterDateTimeWithTimeZone`, `testFilterWithOpenVariable`, `testMapWithOpenVariable`,
+  `twoExpressionWithConstant`, `twoRoutedExpressions`, `testSortByLambda_QueryWithParameters_Plan`,
+  `tdsExtend::testFunctionOnVariable`.
+
+### (b) Tests that keep passing with no text
+
+- **Referee rows** (category (i), passing on the base): 44 of 61 still pass (H2: 45 of 62). The 17 that fail are A's 13
+  and B's 4 (`e3/referee-rows-<lane>.tsv`).
+- **The census's 20 tests whose verdict depended on our text**: 8 still pass (`e3/verdict-on-text-passing-on-base-<lane>.tsv`).
+  - The 8: the 7 union tests (door-claimed plan text with a row MATCH) and `createDropTableStatement` (a DDL text, still
+    answered by the step).
+  - Of the 15 with a row MATCH, 7 pass and 8 are in A. The 5 with no row verdict are `createDropTableStatement` (passes)
+    and 4 from C (fail).
+  - With A's shapes built, 15 of the 20 is the expected count. Predicted, not measured.
+- **The 31 that run something**: all 31 pass. The 28 plan handles execute with no handle answered; the 3 DDL runs still
+  get their texts from the step.
+
+**The 28 plan handles executed for rows.**
+- All 28 are `testDataGeneration` tests, each `execute(executionPlan(q, m, rt, ext), [], ext)` with the handle written
+  in place.
+- No door rewrite was needed. The planner's own plan-execute peel plans every one (`FramePlanner.chain` and
+  `relationRooted`: a plan that traces to its `executionPlan(...)` build, with empty values, is peeled to that build).
+  All 28 pass with no handle answered.
+- A door rewrite to plain `execute(q, m, rt, ext)` would be the same transformation moved out of the core, and would
+  work for all 28: they are one shape. Not built: the door would have to mint a typed `meta::pure::router::execute`
+  call, and no code mints one today.
+- The peel is reached only through the compatibility doors, since every query door refuses `executionPlan` (S427). It
+  is a candidate for the door's admit.
+
+### (c) Already-failing tests whose message changes: 156 a lane (`e3/moved-messages-<lane>.tsv`)
+
+| New message | DuckDB | H2 | What it replaced |
+|---|---|---|---|
+| S427's refusal | 73 | 73 | the old message while making or comparing our text |
+| "(sql-text, oracle declined: …)" | 24 | 22 | cases where our text used to decide |
+| bodies refused at planning (one target per verdict step) | 16 | 16 | E2's 14, plus `testPlanForDateTimeVariableESTTimeZone` and `...NoTimeZone` |
+| a handle left unanswered: the lowering fails | 13 | 13 | — |
+| "rows underivable" | 7 | 10 | — |
+| the rows read's own `DataError`: a table the plan names is not on the session (`Firm`, `Trades.Trade`, `SPerson`, …) | 22 | 22 | before, wrapped as "rows underivable" |
+| other | 1 | 0 | — |
+
+Three examples:
+1. `executionPlan::tests::testClassPropertyOpenVariable`: base "DialectCapability: plan parameter 'reportEndDate.date'
+   has no type ..." (making our plan text); now S427's refusal.
+2. `executionPlan::tests::testFilterInWithResultSorcedFromAnExpression`: base "DialectCapability: plan parameter 'z' is
+   not a list parameter ..."; now "assertEquals (sql-text, oracle declined: plan-text unformatted
+   (planToStringWithoutFormatting) — its SQL is not a statement)".
+3. `executionPlan::tests::testExecutionPLanGenerationForFrom`: base "assertEquals (sql-text, rows underivable —
+   DataError: ... Table with name Firm does not exist ...)"; now that `DataError` itself.
+
+### (d) What could be deleted, and what still needs the step after inlining (`e3/edge-unreached.txt`)
+
+**The edge classes.** This is static and name-based (`e3/reach.py.txt`): a name in a comment counts as a reference, so
+the count leans toward keeping classes. Suppose `EnginePlans` keeps only its DDL and seed members (70 of its 1,044
+lines), and `PlanText.spell` (7 lines) moves beside `PureMessages`, its one other reader. Then 16 edge classes, 3,238
+lines, lose their last reference:
+- `PlanText` 980, `TestDataFetches` 384, `RelationalMapperRenames` 370, `PlanEnumForm` 295, `InProtocol` 205,
+  `EngineAllocations` 177, `EngineParams` 156, `EnginePlanRows` 146, `TestDataPlanText` 116, `SetImplementations` 101,
+  `PurePrint` 84, `PlanNode` 59, `PlanEnvelope` 57, `PlanVariables` 41, `PlanConn` 40, `EngineMount` 27.
+- Add about 974 lines of `EnginePlans`, for about 4,200 lines of the edge's 12,773.
+- Without the `spell` move, 10 classes and 1,460 lines lose their last reference.
+
+The count assumes legend-engine projects' door (`EngineProjectAudience`) also answers no plan text; not measured here.
+The compatibility side (the old arm, `EngineTestText`, `TextCollector`) is not counted: it stays while the arm serves its
+38 shapes. What stays and why: `PlanSupportFunctions` (the server's plan route, `PureV1Routes`), `PlanStyleFacets`
+(`PureText`), `SqlTextInputs` (the door and the arm), `EngineSeedText` and `EngineText` (the kept DDL and seed members).
+
+**What E3's step still answers:**
+1. **DDL texts: 62 answers in 6 tests a lane.**
+   - 3 `aggregationAware` tests run the generated DDL: 57 answers of `createSchemaStatement`, `createTableStatement` and
+     `dropSchemaStatement`. All 3 pass.
+   - 3 `ddl` tests compare it with a golden. `createDropTableStatement` passes; `createCreateTableStatement` and
+     `...WithReservedWorks` fail on the base and on E3.
+2. **Seed SQL** (`setUpDataSQLs` on the assert road): 3 answers in 3 tests (`testSetupDataSqlGeneration` and two
+   twins), each compared with a golden. All 3 fail on the base and on E3.
+3. **The refusal of plan and SQL texts.** This is S427's sentence, the one every query door gives
+   (`StepAfterInlining.REFUSING`). A door could refuse instead, through its admit hook, so it is not a legend-engine
+   answer.
+4. **Plan handles: none answered.** The 28 runs need none.
+
+So the step's only legend-engine answers left in the corpus are the DDL texts, which 4 passing tests depend on, and the
+seed SQL, which no passing test depends on.
+
+**The temporary print (first E3 run only):**
+- It stood in `TextFreeEnginePlans`: one `System.err` line where a plan handle is returned (`[spike-e3-handle]`), and one
+  before the refusal (`[spike-e3-refused]`), each with the test's name.
+- It was applied in the build tree only and reverted after the run with `git checkout -- .`. Never committed. Its
+  output is `e3/probe-first-run-<lane>.tsv`: 138 handles in 63 tests, and 87 refusals in 87 tests, a lane.
+- The second run (`d67ffac`) had no print.
+- One narrow run with no print: `bazel run //spec:corpus_one -- duckdb ...executeProjectWithNestedDerivedProperty`.

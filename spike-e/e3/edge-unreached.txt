@@ -1,0 +1,41 @@
+# (d) static reachability of core/src/main/java/com/legend/edge at d67ffac, EnginePlans cut to its DDL and seed members
+## as is (PureMessages keeps PlanText.spell)
+unreached edge classes: 10 lines 1460
+  EngineAllocations	177
+  EngineMount	27
+  EnginePlanRows	146
+  PlanConn	40
+  PlanEnvelope	57
+  PlanNode	59
+  PurePrint	84
+  RelationalMapperRenames	370
+  TestDataFetches	384
+  TestDataPlanText	116
+EnginePlans: 1044 lines, kept members 70 lines
+
+## PlanText.spell (7 lines) moved beside its one other reader, PureMessages
+unreached edge classes: 16 lines 3238
+  EngineAllocations	177
+  EngineMount	27
+  EngineParams	156
+  EnginePlanRows	146
+  InProtocol	205
+  PlanConn	40
+  PlanEnumForm	295
+  PlanEnvelope	57
+  PlanNode	59
+  PlanText	980
+  PlanVariables	41
+  PurePrint	84
+  RelationalMapperRenames	370
+  SetImplementations	101
+  TestDataFetches	384
+  TestDataPlanText	116
+EnginePlans: 1044 lines, kept members 70 lines
+
+## why the plan-text classes that stay are reached
+PlanSupportFunctions: outside=[] edge-referrers=['PureV1Routes']
+PlanStyleFacets: outside=[] edge-referrers=['PureText']
+SqlTextInputs: outside=['compatibility/test-harness/src/main/java/com/legend/compat/SqlTextAtTheDoor.java', 'compatibility/test-harness/src/main/java/com/legend/compat/SqlTextVerdicts.java'] edge-referrers=[]
+EngineSeedText: outside=[] edge-referrers=['EnginePlans']
+EngineText: outside=[] edge-referrers=['EnginePlans']

@@ -1,0 +1,55 @@
+# Static class-level reachability of core/src/main/java/com/legend/edge under E3's deletion hypothesis.
+# EnginePlans is cut to its kept members (the DDL answer, ddlText, the seed SQL); every other edge class keeps its whole
+# source's references. Roots: every main source outside the edge package (all modules), less the files named in argv[2:].
+import os,re,sys,collections
+root=sys.argv[1]; drop_roots=set(sys.argv[2:])
+edge_dir=os.path.join(root,'core/src/main/java/com/legend/edge')
+edge={f[:-5]:open(os.path.join(edge_dir,f)).read() for f in os.listdir(edge_dir) if f.endswith('.java')}
+ep=edge['EnginePlans'].split('\n')
+def span(start_pat, end_line=None):
+    for i,l in enumerate(ep):
+        if re.search(start_pat,l): s=i; break
+    else: raise SystemExit('no '+start_pat)
+    # to the method's closing brace at indent 4
+    for j in range(s+1,len(ep)):
+        if ep[j].startswith('    }'): return '\n'.join(ep[s:j+1])
+    raise SystemExit('unclosed '+start_pat)
+kept='\n'.join([ep[23],  # the DDL statement constants
+    span(r'private static TypedSpec ddlAnswered'), span(r'public static java.util.List<String> engineSeedSql\('),
+    span(r'public static java.util.List<String> engineSeedSqlFromRecords'), span(r'public static String ddlText')])
+# the answer's DDL branch alone: stage the routines away is the text branch; the DDL branch is ddlAnswered(statement)
+edge['EnginePlans']=kept
+names=set(edge)
+def refs(src, simple_ok):
+    out=set()
+    for n in names:
+        if re.search(r'com\.legend\.edge\.'+n+r'\b',src) or (simple_ok and re.search(r'(?<![\w.])'+n+r'\b',src)):
+            out.add(n)
+    return out
+g={n:refs(s,True)-{n} for n,s in edge.items()}
+for cut in filter(None,os.environ.get('CUT','').split(',')):
+    a,b=cut.split('>'); g[a].discard(b)
+outside=collections.defaultdict(set)
+for d,_,fs in os.walk(root):
+    if '/src/main/java' not in d or d.startswith(edge_dir) or '/.git' in d: continue
+    for f in fs:
+        if not f.endswith('.java'): continue
+        p=os.path.join(d,f); rel=os.path.relpath(p,root)
+        if f[:-5] in drop_roots: continue
+        src=open(p).read()
+        star='import com.legend.edge.*' in src
+        for n in refs(src, star): outside[n].add(rel)
+seen=set(); todo=[n for n in outside]
+while todo:
+    n=todo.pop()
+    if n in seen: continue
+    seen.add(n); todo.extend(g[n]-seen)
+dead=sorted(names-seen)
+lines=lambda n: open(os.path.join(edge_dir,n+'.java')).read().count('\n')
+print('unreached edge classes:',len(dead),'lines',sum(lines(n) for n in dead))
+for n in dead: print(f'  {n}\t{lines(n)}')
+ep_full=open(os.path.join(edge_dir,'EnginePlans.java')).read().count('\n')
+print(f'EnginePlans: {ep_full} lines, kept members {kept.count(chr(10))+1} lines')
+if os.environ.get('WHY'):
+    for n in os.environ['WHY'].split(','):
+        print(f'{n}: outside={sorted(outside.get(n,[]))[:6]} edge-referrers={sorted(k for k in seen if n in g[k])}')
