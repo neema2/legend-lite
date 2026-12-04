@@ -400,3 +400,20 @@ a messaged assert the rows' reason is in the harness's report only.
   comparison ledger, by design; and three native-registry census checks in `//spec:spec_tests` that fail identically
   on the base (`ImplementationTableTest` 843 against 841, `SpecBodyCensusTest`, `CatalogUpstreamDiffTest`): OLDER than
   these builds, for the landing's list of pins to bring up to date.
+
+### Build 1: the third audit pass, and MERGED onto the working branch (`4412a9e9`, 2026-12-04)
+
+- *The third pass* (`audit-build-1-round3.md`; on `71908c3` and `62546aa`; read-only): READY WITH SMALL FIXES. Nothing
+  changes an answer; nothing passes silently where it raised before; no new interface, flag, type check or "what am
+  I"; the door's new records are read only inside the door; the comparison ledger's pin is truly back at 12,070 (its
+  own count of the twenty files: 12,112 on the build, 12,070 on the base) with every other grown pin marked pending.
+- *Its follow-ups, sent to build 1's session:* the map unroll's count (a false count for a map over asserts with
+  lambda lets; an element that reads SQL text and answers nothing not counted); the let rule's second half ("still
+  read after" asks the typed tree alone, so a let an untouched statement reads only through the typer's substitution
+  is dropped); the count written to the core's process-wide census where the test runner's own census is the home;
+  two "shrinks" that are moves; two tests that do not exercise the path they name.
+- *The merge:* the working branch's code is byte-identical to build 1's `36f7cde` (which holds build 4 and took build
+  2's resolutions of the seven conflicts word for word), so its merged-tree runs stand: DuckDB 2,287 / 270, H2 2,158
+  / 405; 58 of 60 targets green. RED ON THE WORKING BRANCH NOW, both known: `OneEqualityLedgerTest` by design (the
+  user's, B8); three native-registry census checks in `//spec:spec_tests`, red on the base too (the landing's).
+- *Told to merge the working branch:* builds 3, 2 and 5.
