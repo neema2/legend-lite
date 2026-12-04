@@ -71,7 +71,7 @@ public final class StepAfterInlining {
 
     /** Whether {@code call} is one of the functions whose value the core does not compute: a plan text, a DDL text, a
      *  plan handle, or the plan of a test-data generation ({@code planTestDataGeneration}, typed as the generator's node
-     *  of the "plan" kind: its plan's text and fetches went with legend-engine's plan text for tests). (A {@code handles}
+     *  of the {@code PLAN} flavour: its plan's text and fetches went with legend-engine's plan text for tests). (A {@code handles}
      *  flag said, until build 3 of the one-edition program, 2026-12-04, whether a handle was refused: the harness's
      *  doors let one through for its rows, which went with the deletion.) */
     public static boolean noValueOfTheCores(TypedSpec call) {
@@ -83,7 +83,8 @@ public final class StepAfterInlining {
     /** Whether {@code call} builds a plan: {@code executionPlan}, or the generator's plan. */
     private static boolean planHandle(TypedSpec call) {
         return call instanceof TypedNativeCall nc && PlatformTypes.EXECUTION_PLAN.equals(nc.callee().qualifiedName())
-                || call instanceof com.legend.compiler.spec.typed.TypedTestDataGen g && "plan".equals(g.flavor());
+                || call instanceof com.legend.compiler.spec.typed.TypedTestDataGen g
+                        && g.flavor() == com.legend.compiler.spec.typed.TypedTestDataGen.Flavor.PLAN;
     }
 
     private static void refuseAny(TypedSpec n, List<TypedSpec> letPrefix) {
