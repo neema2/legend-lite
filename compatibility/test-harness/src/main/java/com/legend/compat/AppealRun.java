@@ -29,6 +29,6 @@ public final class AppealRun implements EdgeRun {
 
     @Override
     public EdgeHearing open(TestPlan plan, @Nullable AssertListener callers, java.util.UUID execution) {
-        return new Appeals(plan, callers, execution, referee);
+        return new Appeals(plan, callers, referee);
     }
 }

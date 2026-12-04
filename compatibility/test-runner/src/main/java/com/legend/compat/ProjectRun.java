@@ -45,7 +45,7 @@ public enum ProjectRun implements com.legend.testexec.EdgeRun {
     private record Hearing(@Nullable AssertListener listener) implements EdgeHearing {
 
         @Override
-        public TypedSide judged(HostJudgment.EdgeJudged j, List<TypedSide> sides, boolean messaged,
+        public TypedSide judged(HostJudgment.EdgeJudged j, List<TypedSide> sides,
                 java.util.function.IntFunction<com.legend.testexec.Rows> demanded) {
             throw new NotImplementedException("an edge-judged comparison: " + WHY);
         }
@@ -81,24 +81,6 @@ public enum ProjectRun implements com.legend.testexec.EdgeRun {
         public String caught(RuntimeException error) {
             // legend-pure's words of a caught error, the edge's one wording (Appeals#caught)
             return com.legend.edge.PureMessages.compile(error);
-        }
-
-        @Override
-        public void writing() {
-            // no appeal is held: nothing a write could stale
-        }
-
-        @Override
-        public void decide(Sessions.Session session, com.legend.exec.SystemDatabase.Leases systemSessions,
-                Function<ExecutionPlan.Target, Sessions.Session> sessions) {
-            // nothing held
-        }
-
-        @Override
-        public RuntimeException afterFailure(RuntimeException runFailed, Sessions.Session session,
-                com.legend.exec.SystemDatabase.Leases systemSessions,
-                Function<ExecutionPlan.Target, Sessions.Session> sessions) {
-            return runFailed;
         }
     }
 }

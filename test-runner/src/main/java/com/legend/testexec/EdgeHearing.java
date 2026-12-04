@@ -3,16 +3,10 @@
 
 package com.legend.testexec;
 
-import com.legend.base.Nullable;
-import com.legend.exec.Sessions;
-import com.legend.executionplan.ExecutionPlan;
-import com.legend.testexecutionplan.AssertListener;
 import com.legend.testexecutionplan.HostJudgment;
-import com.legend.testexecutionplan.TestPlan;
 import com.legend.testexecutionplan.TypedSide;
 
 import java.util.List;
-import java.util.function.Function;
 
 /**
  * ONE RUN'S HEARING OF ITS COMPATIBILITY APPEALS (census C2, the orchestrator's P2 of 2026-11-17): opened by an
@@ -22,14 +16,13 @@ import java.util.function.Function;
  */
 public interface EdgeHearing {
 
-    /** The listener the run's judges tell: the caller's, its reports kept back while an appeal is held. */
-    @Nullable AssertListener listener();
+    // (listener, the listener the run's judges told -- the caller's, its reports kept back while an appeal was held:
+    // deleted with the hold, SPIKE D5; the run tells the caller's listener)
 
     /** The edge's comparison {@code j} judged at its verdict step over its two {@code sides}, under {@code rules}
      *  ({@code messaged}: its assert carries a caller's message): equal holds, else the appeal heard (census C3,
      *  2026-11-17: its facts the edge's own record). */
-    TypedSide judged(HostJudgment.EdgeJudged j, List<TypedSide> sides, boolean messaged,
-            java.util.function.IntFunction<Rows> demanded);
+    TypedSide judged(HostJudgment.EdgeJudged j, List<TypedSide> sides, java.util.function.IntFunction<Rows> demanded);
     // SPIKE D5 (2026-12-03, throwaway): {@code demanded}, the rows of the comparison's OWN on-demand side at an index of
     // {@code j.demand()}, read by the run through its reader at the step, on request; nothing else of the run
 
@@ -81,16 +74,6 @@ public interface EdgeHearing {
      *  C29b, 2026-12-03: until then asked of a hook type of its own, {@code HostForms}, which held only this. */
     String caught(RuntimeException error);
 
-    /** A step of the body that writes is about to run. */
-    void writing();
-
-    /** The held appeals decided after the run, reading on {@code session}, {@code systemSessions} and the run's
-     *  {@code sessions} by target. */
-    void decide(Sessions.Session session, com.legend.exec.SystemDatabase.Leases systemSessions,
-            Function<ExecutionPlan.Target, Sessions.Session> sessions);
-
-    /** The held appeals of a run that failed with {@code runFailed}: the error the body raises. */
-    RuntimeException afterFailure(RuntimeException runFailed, Sessions.Session session,
-            com.legend.exec.SystemDatabase.Leases systemSessions,
-            Function<ExecutionPlan.Target, Sessions.Session> sessions);
+    // (writing, decide and afterFailure -- a write's mark for the held appeals, and their decision after the run,
+    // completed or failed -- deleted with the hold, SPIKE D5: every appeal is decided at its verdict, in the run)
 }

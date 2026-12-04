@@ -473,7 +473,7 @@ final class HostJudgments {
     private static @com.legend.base.Nullable TypedSide messagedOf(HostJudgment.Messaged m, List<TypedSide> sides,
             HostRules rules,
             java.util.function.@com.legend.base.Nullable Supplier<TypedSide> message, BodyRun run) {
-        try (var messaged = run.messaged()) {
+        try {
             return judge(m.inner(), sides.subList(0, m.innerSides()), run);
         } catch (com.legend.error.AssertFailed e) {
             if (e.unjudgedReason() != null) {

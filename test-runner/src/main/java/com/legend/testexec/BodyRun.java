@@ -19,8 +19,6 @@ final class BodyRun {
 
     /** The run's hearing of the compatibility appeals (the edge's, or the product's refusal: {@link EdgeRun}). */
     private final EdgeHearing hearing;
-    /** How many messaged asserts are being judged (nested: an assert inside a messaged one's helper). */
-    private int messaged;
     /** The program's reader while it runs, as its sink holds it (an unrolled element's caller's message read through
      *  it where that element fails: item 3's S4 step 3); a final view of the sink's own field, never a second copy (the
      *  code-shape guard's explicit mutable state). */
@@ -53,10 +51,6 @@ final class BodyRun {
         return hearing.caught(e);
     }
 
-    /** The listener the run's judges tell: the caller's, its reports kept back while an appeal is held. */
-    @Nullable AssertListener listener() {
-        return hearing.listener();
-    }
 
     /** An unrolled element's caller's message (item 3's S4 step 3, the user's decision 4): {@code side} read through
      *  the program's reader and shaped only when the judge asks, its element having failed; null where it has none. */
@@ -76,25 +70,9 @@ final class BodyRun {
         }
     }
 
-    /** A messaged assert is being judged until the scope closes. */
-    Scope messaged() {
-        messaged++;
-        return () -> messaged--;
-    }
-
     /** An edge-judged comparison at its verdict step ({@link EdgeHearing#judged}). */
     TypedSide judged(com.legend.testexecutionplan.HostJudgment.EdgeJudged e, java.util.List<TypedSide> sides) {
-        return hearing.judged(e, sides, messaged > 0, i -> read(e.demand().get(i)));
+        return hearing.judged(e, sides, i -> read(e.demand().get(i)));
     }
 
-    /** A step of the body that writes is about to run ({@link EdgeHearing#writing}). */
-    void writing() {
-        hearing.writing();
-    }
-
-    /** A judgment's scope, closed when it ends. */
-    interface Scope extends AutoCloseable {
-        @Override
-        void close();
-    }
 }

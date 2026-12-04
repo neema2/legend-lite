@@ -101,7 +101,7 @@ public final class TestRunner {
             EdgeHearing appeals = edgeRun.open(plan, callers, execution);
             // (the plan's words against the run hook's, census C1's check: gone with item 3, 2026-11-21 -- one catalog
             // words every assert failure, so a run has no words of its own to match)
-            AssertListener listener = appeals.listener();
+            AssertListener listener = callers;
             ResultSink early = answer != null && plan.answers() && plan.sendsTheAnswer()
                     ? answer.writerFor(plan.answerShape(), execution) : null;
             // the graph's system database for a step that names it -- the body's own target when the body is
@@ -112,19 +112,8 @@ public final class TestRunner {
                 SystemDatabase.Leases systemSessions = leases;
                 Moved moved = new Moved(plan, edge, answer, early, listener, appeals, execution);
                 PlanSessions.Source sessions = PlanSessions.marked(PlanSessions.of(session, systemSessions), origin);
-                try {
-                    TestRun.run(plan, Map.of(), sessions, stores, moved::textOrigin, moved, moved, execution);
-                } catch (RuntimeException runFailed) {
-                    // the run failed after the appeals it held: an appeal precedes the failure, so a failed appeal is
-                    // the body's failure (the run's suppressed in it); else the run's failure stands (an Error -- a
-                    // wall's refusal, the JVM's -- passes untouched: nothing is decided after it)
-                    throw appeals.afterFailure(runFailed, session, systemSessions,
-                            sessionsByTarget(session, systemSessions));
-                }
-                // the run is over: its held appeals decided, each its own plans at the edge -- the first that fails is
-                // the body's failure (an answer the run streamed as it ran -- a sent one -- has already gone to the
-                // caller)
-                appeals.decide(session, systemSessions, sessionsByTarget(session, systemSessions));
+                // every appeal is decided at its verdict, in the run (SPIKE D5): nothing is decided after it
+                TestRun.run(plan, Map.of(), sessions, stores, moved::textOrigin, moved, moved, execution);
                 if (answer != null && plan.answersLastVerdict()) {
                     // a body whose last statement is an assert answers its verdict as host rows, as the walk does
                     com.legend.testexec.SideShapes.host(moved.lastVerdict(), answer, execution);
@@ -133,16 +122,6 @@ public final class TestRunner {
                 throw new UncheckedIOException(e);
             }
         }
-    }
-
-    /** The run's session for a target: the graph's system database for a target naming it, the body's own session for
-     *  every other -- as the run's sessions source maps them ({@link PlanSessions#of}), unviewed: the held appeals'
-     *  decision after the run is handed it (the referee's replay; {@code Appeals.decide}, the edge harness's). */
-    private static java.util.function.Function<ExecutionPlan.Target, Sessions.Session> sessionsByTarget(
-            Sessions.Session session,
-            SystemDatabase.Leases systemSessions) {
-        return target -> target.database() instanceof ExecutionPlan.Database.System ? systemSessions.sessionFor(target)
-                : session;
     }
 
     /** The run's sink: its answer to the caller's, by the shape of the plan's answer; its effect and seed statements'
@@ -505,11 +484,6 @@ public final class TestRunner {
                         + " statement(s) with no ledger texts planned at it");
             }
             e.seeded(texts, answeredRows);
-        }
-
-        @Override
-        public void writing(int step) {
-            run.writing();
         }
 
         @Override

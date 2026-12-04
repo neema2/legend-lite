@@ -17,8 +17,6 @@ package com.legend.base;
  *   sends is a step of its plan (a caller's message and a split rung's statement are planned sides and verdicts of
  *   the program, P1.2, 2026-11-07). No exception: the engine-text appeal's runs inside a body's run were deleted on
  *   2026-11-06, and a held appeal is decided after the body's run, its rows read as plans of their own.</li>
- *   <li><b>A judgment plans nothing.</b> While a held appeal is decided after the body's run ({@link #judging}), the
- *   planning seams refuse as they do inside a run, and no body is planned ({@link #plans}).</li>
  * </ol>
  *
  * <p>Nothing turns the wall off: there is no report mode (the measurement of 2026-11-06 listed every crossing over
@@ -130,7 +128,7 @@ public final class RunScope implements AutoCloseable {
     }
 
     /** Rule 1: a planning seam is about to do {@code what}, refused while a plan runs, and while a judgment made after
-     *  a run is decided ({@link #judging}). */
+     *  a run is decided. */
     public static void planning(String what) {
         if (DEPTH.get()[0] > 0 || JUDGING.get()[0] > 0) {
             throw new Refused("the runtime wall: " + what + " while " + busy() + " (" + what + " <- " + callers(24)
@@ -146,13 +144,8 @@ public final class RunScope implements AutoCloseable {
                 : "a judgment is decided after its run, or a run's caller is called back for it";
     }
 
-    /** A judgment decided AFTER a run (a held compatibility appeal, P1, 2026-11-07): it plans nothing -- the planning
-     *  seams refuse as inside a run -- and reads only plans planned ahead, each a run of its own. Close it when the
-     *  judgment ends. */
-    public static Judging judging() {
-        JUDGING.get()[0]++;
-        return () -> JUDGING.get()[0]--;
-    }
+    // (judging(), a judgment decided after a run -- a held compatibility appeal: deleted with the hold, SPIKE D5,
+    // 2026-12-03; every appeal is decided at its verdict, inside the run)
 
     /** A run's caller called back around it (the full audit's must-fix, 2026-11-09: the wall's blind spot at exec's
      *  entry): the sink a caller makes from the plan, the session it opens for the plan's target, the answer's sink --
@@ -163,7 +156,7 @@ public final class RunScope implements AutoCloseable {
         return () -> JUDGING.get()[0]--;
     }
 
-    /** A judgment's scope ({@link #judging}). */
+    /** A judgment's scope ({@link #callingBack}). */
     public interface Judging extends AutoCloseable {
         @Override
         void close();
