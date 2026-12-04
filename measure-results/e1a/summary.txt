@@ -1,0 +1,10 @@
+//core:core_tests_planner                                                FAILED in 30.4s
+//spec:corpus_duckdb_verdict                                             FAILED in 1.2s
+//spec:corpus_h2_verdict                                                 FAILED in 1.3s
+//spec:update_rcorpus_duckdb_0_test                                      FAILED in 0.1s
+//spec:update_rcorpus_duckdb_1_test                                      FAILED in 0.1s
+//spec:update_rcorpus_duckdb_2_test                                      FAILED in 0.1s
+//spec:update_rcorpus_h2_0_test                                          FAILED in 0.1s
+//spec:update_rcorpus_h2_1_test                                          FAILED in 0.1s
+//spec:update_rcorpus_h2_2_test                                          FAILED in 0.1s
+Executed 59 out of 59 tests: 50 tests pass and 9 fail locally.
