@@ -269,3 +269,32 @@ javadocs. The rename of `PlanStyle` is left for one mechanical commit after the 
 
 **The order of merging changes:** build 4 first (it stands on the working branch and its fixes are small), then 1,
 3, 2.
+
+### Build 1's fix commit (`4f41c585`), read by a second independent audit: READY WITH FIXES (`audit-build-1-fixes.md`)
+
+*Given the fix list and the diff, never the build's report; read-only, nothing run.*
+
+**Done as asked (seven), or safely otherwise (one):** the caller's message is the planner's ordinary lazy wrapper and
+the failure is the message alone; only a let the rewrite orphaned is dropped; `EngineTextPlanning` is deleted with no
+new reach into the test planner, the planner or the lowering (one kept: `RefereeCopy.DATABASE`); the census labels
+are gone from the node and the test plan, with `deferredTextOrigin`, the run's text origins and a function-typed
+parameter of `TestRun`; the empty match's label is compatibility's again; a listed planning failure rides as its
+record and any other raises, each carried side planned once; the guard for who writes the node, with a plant; the
+system-routed refusal by name, tested. Nothing new that differs by who is asking.
+
+**Left, sent back the same hour:**
+1. *The comparison code's ledger was RAISED on a dated note* (12,038 -> 12,112; +42 over the base's 12,070). That
+   pin goes up on the user's quoted word alone. To be brought to 12,070 or below by deletion, or the pin put back to
+   12,070 and the test left red and named. (The picture for the user, if it comes to that: the counted files +42,
+   while the SQL-text comparison code outside the ledger's set fell by about 1,358 lines.)
+2. *Three paths still uncounted:* a declined `map` unroll; a dual golden rewritten to a plain equality before the
+   count; plan text made inside a helper (closed by build 3's refusal by name). One catch still turns a Java defect
+   into "unclaimed".
+3. *A side channel:* the reason an assert is not claimed travels by a `ThreadLocal`, and the count is a static.
+4. *A new defect of the fix:* the zone shift now meets a Year or YearMonth literal in an in-list and throws.
+5. *Tests missing:* a non-Java unlisted failure; planned once; a raising message on a passing assert.
+6. Stale comments; one pin row not marked pending; three "shrinks" that are partly moves into an unpinned file.
+
+**For the user, added by this audit:** a LISTED planner refusal on carried rows fails the assert alone, where the
+same refusal on a compared side refuses the whole body (the form spike E2 settled, so that no verdict moves); under
+a messaged assert the rows' reason is in the harness's report only.
