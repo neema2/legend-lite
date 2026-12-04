@@ -1007,6 +1007,11 @@ final class ArchitectureTest {
             "lowering.Lowerer#<init>(java.util.function.Function, java.util.function.Predicate, "
                     + "com.legend.platform.ImplementationTable)", "com.legend.Compiler",
             "lowering.Lowerer#lower(java.util.List)", "com.legend.Compiler",
+            // the root's Compiler, the lowering of a resolved query (lowerResolved): its statements prepared and resolved
+            // as a product statement's (the one-seam program's build 2A and its third audit's M2, 2026-12-04: until then
+            // its own inliner, with no refusal after inlining, and a resolver under no flags and no stamp)
+            "planner.BodyPlanner#resolvedQuery(java.util.List, com.legend.compiler.spec.SpecCompiler, "
+                    + "com.legend.compiler.element.ModelContext, java.lang.String, java.lang.String)", "com.legend.Compiler",
             // (com.legend.edge.EnginePlans, a caller of the four Lowerer entries here and of PlanEnv#floatLiteralKind and
             // #objectReferenceConnection below: its engine SQL deleted 2026-12-04, build 3 of the one-edition program,
             // the user's ruling "Okay we can delete the second PlanGen"; PlanEnv#floatLiteralKind is read by the planner

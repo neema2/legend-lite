@@ -181,10 +181,10 @@ public final class ProductStatements {
                 Placement.filtersOutside(fetchesAGraph, chained));
     }
 
-    /** {@link #stampedCode} for a JUDGED SIDE of a test body ({@code BodyPlanner.resolvedSide}): a side is the test's
-     *  code around its frames, so its mapping code is placed as a statement's is ({@link Placement}, P10,
-     *  2026-12-02). */
-    static com.legend.resolver.StampedCode sideStamp(List<TypedSpec> body) {
+    /** {@link #stampedCode} for a JUDGED SIDE of a test body ({@code BodyPlanner.resolvedSide}), and for a query's own
+     *  code outside any program (an execute's activity, a resolved query's lineage: {@code BodyPlanner.resolvedQuery}):
+     *  each is placed as a statement's is ({@link Placement}, P10, 2026-12-02). */
+    static com.legend.resolver.StampedCode stampOf(List<TypedSpec> body) {
         return stampedCode(body);
     }
 

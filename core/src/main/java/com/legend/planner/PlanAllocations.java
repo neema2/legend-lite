@@ -133,8 +133,8 @@ public final class PlanAllocations {
     // one-edition program -- every door's activity reports lite's own SQL, activityLiteSql)
 
     /** LITE'S OWN SQL for an execute's chain (S310, RULED by the user 2026-11-14, DE2 (a): the product's activity
-     *  record reports what actually runs): the chain inlined, resolved and lowered as a product statement is
-     *  ({@link BodyPlanner#lowerAndPrepare}), written in the dialect of the database the statement runs on -- the
+     *  record reports what actually runs): the chain prepared, resolved and lowered as a product statement is
+     *  ({@link BodyPlanner#resolvedQuery}, {@link BodyPlanner#lowerAndPrepare}), written in the dialect of the database the statement runs on -- the
      *  planning's own where it chose one, else the style's for the runtime's database. */
     static String activityLiteSql(List<TypedSpec> raw, @Nullable String mappingFqn, SpecCompiler specs,
             PlanEnv env) {
@@ -147,13 +147,11 @@ public final class PlanAllocations {
             PlanEnv env) {
         com.legend.sql.dialect.SqlDialect dialect = env.dialect() != null ? env.dialect()
                 : env.style().dialect(com.legend.Compiler.executesOn(env.ctx(), env.runtimeFqn()).type());
-        List<TypedSpec> body = new com.legend.compiler.spec.UserCallInliner(specs).inlineBody(raw);
-        com.legend.resolver.StoreResolver resolver = BodyPlanner.resolver(specs, env,
-                com.legend.resolver.StampedCode.NONE);
-        body = resolver.resolve(body, env.runtimeFqn(), mappingFqn, List.of());
-        List<String> routed = resolver.routedSets();
-        return new Activity(dialect.render(BodyPlanner.lowerAndPrepare(body, env, env.ctx(), dialect, false)),
-                routed.isEmpty() ? null : routed.get(0));
+        // prepared and resolved as a product statement is (BodyPlanner.resolvedQuery)
+        BodyPlanner.Resolved resolved = BodyPlanner.resolvedQuery(raw, mappingFqn, specs, env);
+        List<String> routed = resolved.routedSets();
+        return new Activity(dialect.render(BodyPlanner.lowerAndPrepare(resolved.body(), env, env.ctx(), dialect,
+                false)), routed.isEmpty() ? null : routed.get(0));
     }
 
     /** The mapping the chain itself carries (an in-query {@code from(m, r)}

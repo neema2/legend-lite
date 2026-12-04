@@ -353,6 +353,41 @@ public final class BodyPlanner {
         return n;
     }
 
+    /** A query's own code outside any program, resolved ({@link #resolvedQuery}): what the resolver made of it, and
+     *  the sets it routed to ({@code StoreResolver#routedSets}). */
+    record Resolved(List<TypedSpec> body, List<String> routedSets) {
+        Resolved {
+            body = List.copyOf(body);
+            routedSets = List.copyOf(routedSets);
+        }
+    }
+
+    /** A QUERY'S OWN CODE OUTSIDE ANY PROGRAM -- an execute's chain, for its activity's SQL ({@code PlanAllocations}),
+     *  and a resolved query, for its lineage ({@code Compiler.lowerResolved}) -- prepared and resolved as the product's
+     *  statement road prepares and resolves a statement ({@code ProductStatements}): its feature flags settled
+     *  ({@link #settled}); prepared by the one preparation ({@link #inlined}: no frames, no mark, no test body's code;
+     *  its lets kept where read, each statement checked); resolved under those flags and the stamp its shape gives its
+     *  mapping code ({@code ProductStatements.stampOf}), for {@code mappingFqn} (null: the runtime's). (2A of the
+     *  one-seam program's build 2 and its third audit's M2, 2026-12-04: until then each its own inliner, with no
+     *  refusal after inlining, under no stamp, the activity under its environment's flags alone, the lineage under
+     *  none.) */
+    static Resolved resolvedQuery(List<TypedSpec> statements, @Nullable String mappingFqn, SpecCompiler specs,
+            PlanEnv env) {
+        PlanEnv settled = settled(env, statements);
+        List<TypedSpec> body = inlined(statements, null, false, false, null, Map.of(), specs, settled).body();
+        StoreResolver resolver = resolver(specs, settled, ProductStatements.stampOf(body));
+        return new Resolved(resolver.resolve(body, settled.runtimeFqn(), mappingFqn, List.of()), resolver.routedSets());
+    }
+
+    /** {@link #resolvedQuery} on the product's environment for {@code runtimeFqn}: the root {@code Compiler}'s
+     *  {@code lowerResolved}, an already resolved query's statements typed on their own (a nested query's SQL read for
+     *  its lineage). */
+    public static List<TypedSpec> resolvedQuery(List<TypedSpec> statements, SpecCompiler specs, ModelContext ctx,
+            @Nullable String runtimeFqn, @Nullable String mappingFqn) {
+        return resolvedQuery(statements, mappingFqn, specs, ProductStatements.env(ctx, runtimeFqn, Set.of(),
+                new LinkedHashMap<>(), com.legend.database.PlanStyle.PRODUCT)).body();
+    }
+
     /** {@code value}, an assert's side or the statement a helper's assert reduces to, after {@code letPrefix},
      *  prepared by the planner's one preparation ({@link #inlined}) as a test body's own code: no statement mark, its
      *  frames the judges' ({@code frames}), never a frame's rows. Its feature flags are settled as a statement's are,
@@ -369,10 +404,10 @@ public final class BodyPlanner {
     }
 
     /** {@code side}'s body, prepared and checked, resolved for execution in the environment it was prepared in (the
-     *  stamp a statement's mapping code takes: {@code ProductStatements.sideStamp}). */
+     *  stamp a statement's mapping code takes: {@code ProductStatements.stampOf}). */
     public static List<TypedSpec> resolvedSide(Inlined side, SpecCompiler specs) {
         List<TypedSpec> body = new ArrayList<>(side.body());
-        return resolvedToExecute(resolver(specs, side.env(), ProductStatements.sideStamp(body)), body, side.env());
+        return resolvedToExecute(resolver(specs, side.env(), ProductStatements.stampOf(body)), body, side.env());
     }
 
     /** Phase H for a body that EXECUTES on the env's session: resolved, then every store it touches checked
