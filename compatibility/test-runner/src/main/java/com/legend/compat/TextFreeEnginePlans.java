@@ -26,10 +26,16 @@ public final class TextFreeEnginePlans implements com.legend.testplan.UpstreamPl
     @Override
     public com.legend.planner.AfterInlining afterInlining() {
         return (statement, letPrefix, specs, env) -> {
-            // SPIKE E3 (revised; the audit of E3's item 4): a plan handle is refused by name wherever it stands -- a
-            // handle handed alone at its let's turn, or one inside a statement -- but as the plan an execute runs,
-            // which the planner plans from its build (FramePlanner's plan-execute normalization): no rows are answered
-            if (holdsAText(statement) || holdsAHandle(statement)) {
+            // SPIKE E3 (revised; the audit of E3's item 4): no plan handle is answered, and one is refused by name
+            // wherever a statement reads it -- written in place or read through a let bound to it -- but as the plan an
+            // execute runs, which the planner plans from its build (FramePlanner's plan-execute normalization, which
+            // traces the plan through the lets). A handle handed alone at its let's turn stands unanswered: its readers
+            // are refused here; a let of one that nothing reads is refused at the door (SqlTextAtTheDoor.marked)
+            if (statement instanceof TypedNativeCall ep
+                    && com.legend.compiler.element.type.PlatformTypes.EXECUTION_PLAN.equals(ep.callee().qualifiedName())) {
+                return statement;
+            }
+            if (holdsAText(statement) || holdsAHandle(statement, letPrefix)) {
                 throw com.legend.planner.StepAfterInlining.refusal();
             }
             return com.legend.edge.EnginePlans.AFTER_INLINING.statement(statement, letPrefix, specs, env);
@@ -54,27 +60,25 @@ public final class TextFreeEnginePlans implements com.legend.testplan.UpstreamPl
         return false;
     }
 
-    /** SPIKE E3 (revised): whether {@code n} holds a plan handle ({@code executionPlan(...)}) other than as the plan
-     *  an {@code execute(plan, ...)} runs, outside a call that owns its arguments' evaluation. */
-    private static boolean holdsAHandle(TypedSpec n) {
+    /** SPIKE E3 (revised): whether {@code n} reads a plan handle ({@code executionPlan(...)}, or a variable a let of
+     *  {@code letPrefix} binds to one) other than as the plan an {@code execute(plan, ...)} runs, outside a call that owns
+     *  its arguments' evaluation. */
+    private static boolean holdsAHandle(TypedSpec n, List<TypedSpec> letPrefix) {
+        if (isAHandle(n, letPrefix)) {
+            return true;
+        }
         if (n instanceof TypedNativeCall nc) {
-            String fqn = nc.callee().qualifiedName();
-            if (com.legend.compiler.element.type.PlatformTypes.EXECUTION_PLAN.equals(fqn)) {
-                return true;
-            }
             if (com.legend.builtin.NativeFn.ContextOwner.of(nc.callee().id()).isPresent()) {
                 return false;
             }
-            if (com.legend.compiler.element.type.PlatformTypes.EXECUTION_PLAN_EXECUTE.equals(fqn)
-                    && !nc.args().isEmpty() && nc.args().get(0) instanceof TypedNativeCall plan
-                    && com.legend.compiler.element.type.PlatformTypes.EXECUTION_PLAN.equals(plan.callee().qualifiedName())) {
-                for (TypedSpec c : plan.args()) {
-                    if (holdsAHandle(c)) {
-                        return true;
-                    }
+            if (com.legend.compiler.element.type.PlatformTypes.EXECUTION_PLAN_EXECUTE.equals(nc.callee().qualifiedName())
+                    && !nc.args().isEmpty() && isAHandle(nc.args().get(0), letPrefix)) {
+                List<TypedSpec> rest = new java.util.ArrayList<>(nc.args().subList(1, nc.args().size()));
+                if (nc.args().get(0) instanceof TypedNativeCall build) {
+                    rest.addAll(build.args());
                 }
-                for (TypedSpec c : nc.args().subList(1, nc.args().size())) {
-                    if (holdsAHandle(c)) {
+                for (TypedSpec c : rest) {
+                    if (holdsAHandle(c, letPrefix)) {
                         return true;
                     }
                 }
@@ -82,11 +86,19 @@ public final class TextFreeEnginePlans implements com.legend.testplan.UpstreamPl
             }
         }
         for (TypedSpec c : n.children()) {
-            if (holdsAHandle(c)) {
+            if (holdsAHandle(c, letPrefix)) {
                 return true;
             }
         }
         return false;
+    }
+
+    /** Whether {@code n} is a plan handle: an {@code executionPlan(...)} call, or a variable bound to one. */
+    private static boolean isAHandle(TypedSpec n, List<TypedSpec> letPrefix) {
+        TypedSpec v = n instanceof com.legend.compiler.spec.typed.TypedVariable
+                ? com.legend.compiler.spec.typed.Lets.bound(n, letPrefix) : n;
+        return v instanceof TypedNativeCall c
+                && com.legend.compiler.element.type.PlatformTypes.EXECUTION_PLAN.equals(c.callee().qualifiedName());
     }
 
     @Override

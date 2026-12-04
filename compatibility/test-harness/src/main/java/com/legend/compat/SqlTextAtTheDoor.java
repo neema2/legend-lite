@@ -67,6 +67,20 @@ public final class SqlTextAtTheDoor {
     /** {@code typed} with each SQL-text assert this door claims replaced by its node; the query itself where none. */
     public static TypedQuery marked(TypedQuery typed) {
         List<TypedSpec> body = typed.body();
+        // SPIKE E3 (revised; the audit of E3's item 4): no plan handle is answered, so a let of one that nothing after it
+        // reads (its value planned at its turn, no rows) is refused by name here, as the step refuses a handle's readers
+        for (int i = 0; i < body.size(); i++) {
+            if (body.get(i) instanceof TypedLet let && com.legend.planner.LetPlanner.rhs(let) instanceof TypedNativeCall h
+                    && com.legend.compiler.element.type.PlatformTypes.EXECUTION_PLAN.equals(h.callee().qualifiedName())) {
+                boolean read = false;
+                for (int k = i + 1; k < body.size() && !read; k++) {
+                    read = com.legend.compiler.spec.typed.FreeVars.of(body.get(k)).contains(let.name());
+                }
+                if (!read) {
+                    throw com.legend.planner.StepAfterInlining.refusal();
+                }
+            }
+        }
         List<TypedSpec> out = new ArrayList<>(body.size());
         List<TypedSpec> lets = new ArrayList<>();
         boolean changed = false;
