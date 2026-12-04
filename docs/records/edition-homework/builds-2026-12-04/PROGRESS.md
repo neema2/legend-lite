@@ -782,3 +782,22 @@ and on `2a4d5ede` alike.
   once the label pins are edited); a real consolidation refused as a label's drop; the forwarder cut decided by a
   return type (a call can be moved across it); three missing bites; limits to state.
 - *The plan:* the guard merges LAST and is pinned once on the integrated tree.
+
+### Build 3: its second audit, and MERGED onto the working branch (`bb6eb29c`, 2026-12-04)
+
+- *The second audit* (`audit-build-3-fixes.md`; the fix commits and the never-audited commit Y; read-only): READY WITH
+  SMALL FIXES; no hidden switch. The per-door check is truly gone; the executed plan is one predicate read by the
+  peel and the refusal, with no shape answered on one road and refused on another, nothing newly answered and no
+  path to an internal error; Y is correct by the edition rule (one class in `compiler.spec.edition` reads the
+  edition, an exhaustive switch, lite's arm the same sentence the planner raises).
+- *Its follow-ups, sent:* a test's javadoc that contradicts the session's own measurement of the world without Y; a
+  plan executed WITH VALUES now worded as a ruled refusal that is untrue at legend-engine's door (a sentence of its
+  own); S427's register cell written after Y and not describing it; no test reaches the planner's own refusal on a
+  test-body door any more; two checks of `ElementConsumptionTest` pinned nowhere; a String label still compared with
+  a literal in the core's planner; texts.
+- *Y is NOT revertable alone:* two door tests and one parser count pin it. Its session writes down exactly what a
+  "no" takes.
+- *The merge:* the working branch is build 3's `0beacdea` plus the landing-prep wall (two files). On it, the old
+  measure reads hooks 33 -> 25, call sites 294 -> 216. Its session's runs on its head stand for all but the two wall
+  files; build 2's confirming round and the landing's run are on the integrated tree.
+- *On the working branch now:* builds 4, 1 and 3. Next: build 2, then the guard, then the landing.
