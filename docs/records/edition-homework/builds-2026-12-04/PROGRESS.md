@@ -492,3 +492,19 @@ left or shrank with a dated note; no rule green and empty; the two lowered cover
    literal moved into the core planner.
 
 **Sent back to build 3's session, before Y.** The register's wording and the "not offered" row stay the user's.
+
+### Build 1's follow-ups from the third pass: merged (`8ac5258`, as `ae04631b`); one item still owed
+
+- *As reported:* both corpus lanes identical to the merged tree test for test (DuckDB 2,287 / 270, H2 2,158 / 405;
+  every failing test and its message the same); the unclaimed count 120 -> 121 a lane (one map element that reads SQL
+  text, now counted). The guard targets green but the comparison ledger, by design; compatibility's and the runner's
+  tests green.
+- *The let rule:* both halves from ONE reading of the source (a let's readers; still read if a reader is a statement
+  the door left); the door's copy of the planner's private rule deleted; a test that fails on the old rule. *The
+  unroll's count:* a reason only for an assert that reads SQL text; the three uncounted cases take the top level's
+  bucket. *The census* stays in the core's (the test runner's counts a closed set of keys), pending. *Tests* now go
+  through the test planner (planned once, shown by a counting hook; an unlisted failure comes out as itself).
+- *Once a body:* the test runner admits a test body once; a set-up is admitted each time it runs. No guard holds it.
+- *Pinned higher, pending the user's word:* the door's size 797 -> 865.
+- *STILL OWED (sent after the six):* the `nonExecutable` flag the door sets on the program's execution context, which
+  the planner branches on: what it changes, why executed rows need it, and both lanes without it.
