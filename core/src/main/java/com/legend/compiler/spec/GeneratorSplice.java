@@ -150,7 +150,7 @@ public final class GeneratorSplice {
     }
 
     private static boolean holds(TypedSpec n) {
-        if (n instanceof TypedTestDataGen g && "generate".equals(g.flavor())) {
+        if (n instanceof TypedTestDataGen g && g.flavor() == TypedTestDataGen.Flavor.GENERATE) {
             return true;
         }
         for (TypedSpec c : n.children()) {
@@ -656,7 +656,7 @@ public final class GeneratorSplice {
                 && ResultEnvelopeSplice.TO_ONE_FQN.equals(c.writtenName())) {
             v = c.args().get(0);
         }
-        return v instanceof TypedTestDataGen g && "generate".equals(g.flavor()) ? g : null;
+        return v instanceof TypedTestDataGen g && g.flavor() == TypedTestDataGen.Flavor.GENERATE ? g : null;
     }
 
     /** {@code n} with each read of a bound generator's result -- or of a generator in place -- the value it is; each

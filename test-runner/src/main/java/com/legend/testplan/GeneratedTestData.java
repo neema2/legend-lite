@@ -89,7 +89,7 @@ final class GeneratedTestData {
 
     private static TypedSpec seedStrings(TypedSpec n, TypedQuery typed, @com.legend.base.Nullable String runtimeFqn,
             java.util.Set<TypedSpec> planned) {
-        if (n instanceof TypedTestDataGen g && "seedString".equals(g.flavor())) {
+        if (n instanceof TypedTestDataGen g && g.flavor() == TypedTestDataGen.Flavor.SEED_STRING) {
             List<ValueSpecification> ps = g.params();
             theBodysRuntime(ps.get(2), typed.body(), runtimeFqn);
             if (ps.size() > 4 && !(ps.get(4) instanceof com.legend.protocol.spec.PureCollection c

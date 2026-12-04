@@ -255,17 +255,18 @@ class ProductStatementsTest {
 
     @Test
     void aTestDataGenerationsPlanIsRefusedByName() {
-        // planTestDataGeneration's plan, the generator's node of the "plan" kind, has no value of the core's: its plan's
+        // planTestDataGeneration's plan, the generator's node of the PLAN flavour, has no value of the core's: its plan's
         // text and fetches went with legend-engine's plan text for tests (build 3 of the one-edition program, 2026-12-04,
         // the user's ruling "Okay we can delete the second PlanGen"), so the planner's refusal names it (register S427)
-        var plan = new com.legend.compiler.spec.typed.TypedTestDataGen(List.of(), "plan", List.of(),
+        var plan = new com.legend.compiler.spec.typed.TypedTestDataGen(List.of(),
+                com.legend.compiler.spec.typed.TypedTestDataGen.Flavor.PLAN, List.of(),
                 new com.legend.compiler.element.type.ExprType(new com.legend.compiler.element.type.Type.ClassType(
                         "meta::pure::executionPlan::ExecutionPlan"),
                         com.legend.compiler.element.type.Multiplicity.Bounded.ONE));
         assertTrue(StepAfterInlining.noValueOfTheCores(plan));
         // the generator's other kinds are the core's own (its data is generated, its seed's text written)
         assertEquals(false, StepAfterInlining.noValueOfTheCores(new com.legend.compiler.spec.typed.TypedTestDataGen(
-                List.of(), "generate", List.of(), plan.info())));
+                List.of(), com.legend.compiler.spec.typed.TypedTestDataGen.Flavor.GENERATE, List.of(), plan.info())));
         assertTrue(StepAfterInlining.refusal().getMessage().contains("are not a user's to call"));
     }
 

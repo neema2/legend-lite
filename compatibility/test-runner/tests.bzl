@@ -43,6 +43,8 @@ COMPAT_TEST_SRCS = [
     # the harness's styles' facets and spelling hooks (step 9's S6, count 8, 2026-11-30: core's edge tests until then;
     # they run HarnessText, compatibility's)
     "src/test/java/com/legend/integration/EdgeSpellingHookTest.java",
+    # a plan handle where legend-engine's executionPlan types: the planner's own refusals (build 3's second audit, 2026-12-04)
+    "src/test/java/com/legend/integration/PlanHandleAtACompatibilityDoorTest.java",
     "src/test/java/com/legend/PlanStyleFacetsTest.java",
     "src/test/java/com/legend/integration/DeclaredQuotedTableH2Test.java",
     "src/test/java/com/legend/integration/EdgeCasesGoldenTest.java",
@@ -69,6 +71,8 @@ COMPAT_TEST_SRCS = [
     "src/test/java/com/legend/testing/EdgeProgram.java",
     "src/test/java/com/legend/testplan/BodyRouterParityTest.java",
     "src/test/java/com/legend/testplan/DatabaseHalfDe5Test.java",
+    # ElementConsumptionTest's plan-handle checks in legend-pure's edition (build 3's second audit, item 5, 2026-12-04)
+    "src/test/java/com/legend/testplan/ElementConsumptionEditionTest.java",
     "src/test/java/com/legend/testplan/ExecEnvCatalogTest.java",
     "src/test/java/com/legend/testplan/FailureKindsTest.java",
     "src/test/java/com/legend/testplan/HostSideOrderTest.java",

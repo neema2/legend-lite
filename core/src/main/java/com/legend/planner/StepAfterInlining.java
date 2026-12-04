@@ -47,16 +47,29 @@ public final class StepAfterInlining {
         return new com.legend.error.NotImplementedException(NativeFn.NOT_A_USERS_TO_CALL);
     }
 
+    /** What lite says of a plan executed WITH parameter values: lite's gap, not a ruled refusal -- legend-engine runs
+     *  such a plan, and legend-engine's and legend-pure's editions admit the plan (the second audit of build 3's fixes,
+     *  its item 2, 2026-12-04: S427's sentence, which says legend-engine refuses the call, was untrue for it; until
+     *  that build's audit, fix F3, the normalization's own wall said "parametersValues binding pending"). */
+    public static final String PLAN_VALUES_NOT_BOUND = "meta::pure::executionPlan::execute with parameter values is not"
+            + " run yet: lite plans the plan an execute runs as its query, and binds no parameter values into it";
+
+    /** The refusal by name of a plan executed with parameter values ({@link #PLAN_VALUES_NOT_BOUND}). */
+    public static com.legend.error.NotImplementedException planValuesNotBound() {
+        return new com.legend.error.NotImplementedException(PLAN_VALUES_NOT_BOUND);
+    }
+
     /** Whether {@code call} is one of the functions whose value the core does not compute: a plan text, a DDL text, a
      *  plan handle, or the plan of a test-data generation ({@code planTestDataGeneration}, typed as the generator's node
-     *  of the "plan" kind: its plan's text and fetches went with legend-engine's plan text for tests). (A {@code handles}
+     *  of the {@code PLAN} flavour: its plan's text and fetches went with legend-engine's plan text for tests). (A {@code handles}
      *  flag said, until build 3 of the one-edition program, 2026-12-04, whether a handle was refused: the harness's
      *  doors let one through for its rows, which went with the deletion.) */
     public static boolean noValueOfTheCores(TypedSpec call) {
         return NativeDispatch.RoutineCall.routineOf(call).isPresent()
                 || call instanceof TypedNativeCall nc && (NativeFn.DdlStatement.of(nc.callee().id()).isPresent()
                         || PlatformTypes.EXECUTION_PLAN.equals(nc.callee().qualifiedName()))
-                || call instanceof com.legend.compiler.spec.typed.TypedTestDataGen g && "plan".equals(g.flavor());
+                || call instanceof com.legend.compiler.spec.typed.TypedTestDataGen g
+                        && g.flavor() == com.legend.compiler.spec.typed.TypedTestDataGen.Flavor.PLAN;
     }
 
     private static void refuseAny(TypedSpec n, List<TypedSpec> letPrefix) {
@@ -70,6 +83,10 @@ public final class StepAfterInlining {
         }
         if (n instanceof TypedNativeCall ex && PlatformTypes.EXECUTION_PLAN_EXECUTE.equals(ex.callee().qualifiedName())) {
             TypedNativeCall plan = FramePlanner.executedPlan(ex, letPrefix);
+            if (plan == null && FramePlanner.executedBuild(ex, letPrefix) != null) {
+                // a build executed with parameter values: lite's gap, by a sentence of its own
+                throw planValuesNotBound();
+            }
             if (plan != null) {
                 // the plan an execute runs is its query executed: the planner's plan-execute normalization plans the
                 // build (FramePlanner.chain), on every door; the build's own arguments and the execute's others are

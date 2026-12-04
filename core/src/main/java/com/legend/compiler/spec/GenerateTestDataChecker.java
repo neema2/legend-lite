@@ -54,14 +54,14 @@ public final class GenerateTestDataChecker {
                     "generateTestData needs its query lambda and mapping"
                             + " reference INLINE at the call site (>=4 args)");
         }
-        return new TypedTestDataGen(args, "generate", timestampText(t),
+        return new TypedTestDataGen(args, TypedTestDataGen.Flavor.GENERATE, timestampText(t),
                 new ExprType(new Type.ClassType(RESULT_FQN),
                         Multiplicity.Bounded.ONE));
     }
 
     /** {@code planTestDataGeneration(func, mapping, runtime, exeCtx,
      * rowIds..., hashStrings, [dates], ext)} — the TDG PLAN: the same
-     * carrier, flavor {@code plan}, typed ExecutionPlan[1]; its
+     * carrier, flavor {@code PLAN}, typed ExecutionPlan[1]; its
      * planToString prints the engine's MultiResultSequence text. */
     static TypedSpec checkPlan(Typer t, AppliedFunction af, Env env) {
         List<ValueSpecification> args = new java.util.ArrayList<>(
@@ -86,7 +86,7 @@ public final class GenerateTestDataChecker {
                             + " mapping reference INLINE at the call site"
                             + " (>=5 args)");
         }
-        return new TypedTestDataGen(args, "plan", timestampText(t),
+        return new TypedTestDataGen(args, TypedTestDataGen.Flavor.PLAN, timestampText(t),
                 new ExprType(new Type.ClassType(
                         "meta::pure::executionPlan::ExecutionPlan"),
                         Multiplicity.Bounded.ONE));
@@ -103,7 +103,7 @@ public final class GenerateTestDataChecker {
                     "generateSeedDataString needs its query lambda and"
                             + " mapping reference INLINE at the call site");
         }
-        return new TypedTestDataGen(args, "seedString", timestampText(t),
+        return new TypedTestDataGen(args, TypedTestDataGen.Flavor.SEED_STRING, timestampText(t),
                 new ExprType(Type.Primitive.STRING,
                         Multiplicity.Bounded.ONE));
     }

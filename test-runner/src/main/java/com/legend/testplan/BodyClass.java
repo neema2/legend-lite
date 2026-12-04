@@ -1067,7 +1067,7 @@ public enum BodyClass {
         if (n instanceof TypedCsvCensus) {
             return Kind.CSV_CENSUS;
         }
-        if (n instanceof TypedTestDataGen g && !"plan".equals(g.flavor())) {
+        if (n instanceof TypedTestDataGen g && g.flavor() != TypedTestDataGen.Flavor.PLAN) {
             return Kind.TDG_GENERATOR;
         }
         if (n instanceof TypedNativeCall call) {

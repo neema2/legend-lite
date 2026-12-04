@@ -189,7 +189,11 @@ class CoreContractLedgerTest {
     // 1,382 (build 1 at 36f7cde, the working branch 4412a9e9) and 1,367 (build 3 with Z) -> 1,368 (2026-12-04, the
     // working branch merged into build 3: the measured number on the merged tree; build 1's last growth, Census#incKeyed,
     // over build 3's count, PENDING THE USER'S WORD as above)
-    static final int CONTRACT_MEMBERS = 1368;
+    // 1,368 -> 1,370 (2026-12-04, the second audit of build 3's fixes, its item 8, PENDING THE USER'S WORD): the
+    // test-data generator's flavour a typed variant, compiler.spec.typed.TypedTestDataGen.Flavor, where the type-checker
+    // wrote a String and every reader compared its text; the test runner reads two of its constants, Flavor#PLAN
+    // (testplan.BodyClass) and Flavor#SEED_STRING (testplan.GeneratedTestData)
+    static final int CONTRACT_MEMBERS = 1370;
 
     /** Count 5's public face: the core's test-only units the test runner and compatibility call directly. Measured
      *  2026-11-30, as above: 240 (of 442 test-only units in all: the count 5 research's 769, less the collector's and
