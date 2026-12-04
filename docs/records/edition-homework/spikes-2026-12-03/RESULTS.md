@@ -308,6 +308,47 @@ refuses another by name; a keyed read takes its snapshot at the read).
 ROWS alone (an appeal's rows are declared sides read on demand at the verdict through the run's reader); and the
 failure text of a messaged SQL-text assert whose rows diverge. The H2 question is closed: nothing to rule.
 
+### Spike D5: PASS -- every SQL-text shape is judged at its verdict; the hold, the decision after the run and the kept reports are deleted (branch head `fa57164`; record `spike-d/D5.md`); its independent audit pending
+
+**The question.** Can EVERY SQL-text shape be judged at its verdict the way the one shape was, so that the hold, the
+decision after the run and the kept-back reports are deleted outright?
+
+**The answer, as its session reported it.** Yes: the equality arm (the `toSQLString` producers and the read of an
+executed result), the root arms (`assertSameSQL`, the dual golden), a golden read at the step, the plan-text goldens,
+and the population and in-list temp-table goldens. Done in five stages and then the deletion; after each, both corpus
+lanes are identical to the baseline -- the counts, the fail, skipped and unordered rosters, every failure message, the
+accepted rows (50 and 44) -- and all 1,639 (DuckDB) and 1,599 (H2) referee replays keep their outcome and detail,
+test by test.
+- *The mechanism.* An appeal's side names its entry in the judgment's demand by index, so the plan carries each side
+  once (no mark for a shape). The hook is narrow: `judged(EdgeJudged j, List<TypedSide> sides, IntFunction<Rows>
+  demanded)`, the reader built per call by the run over that judgment's demand alone (the hearing opens once per run,
+  before the program's reader exists, so a reader handed at open would have to reach every side of the plan). The
+  referee is handed the appeal's target, never a session.
+- *The messaged assert.* It fails with the caller's message, then the appeal's sentence; `testToSqlGenerationFirstDayOfWeek`
+  stays ACCEPTED on both lanes, and its message is the one that moves (from the refusal by name to "SQL not as
+  expected for H2 | expected: ... | actual: ... | assertEquals (sql-text ROW verdict -- ...): ... golden-only
+  [2014-11-30 ...], ours-only [2014-12-01 ...]"). The caller's message alone is one marked line to delete, should
+  the user rule that way.
+- *The unrolled frame:* no message moves (the frame is put on a failure that carries a record; the edge's appeal
+  failures are bare sentences, and a caller's message is left unframed).
+- *The temp-table goldens' order:* goldens are decided in body order at the verdict, the same sequence the base
+  decided after the run; all match at every stage.
+- *The plan's JSON round trip* carries a demand and an appeal's read by index, and passes.
+
+**The measurement, as reported.** By the first guard's measure: hooks 33 -> 31, call sites 297 -> 275:
+`EdgeHearing` 13 -> 6 (the error's words, the judgment, the four printed members); `SideReader` 5 -> gone and
+`AssertListener` 10 -> gone (the harness's keeping listener and its own reader were the only implementations outside
+the product); `EdgeRun` 3 -> 3. Statements sent: DuckDB 110,191 -> 110,074, H2 109,179 -> 109,114 (mostly session
+statements the reads after the run re-sent). The deletion: 562 lines out, 45 in; `compat.Appeals` 349 -> 97 lines.
+Green: compatibility's two test targets (360 each), the test runner's guards and its test targets, the core's guards,
+both corpus verdict targets. Red in compatibility's guards (305 of 312), none re-pinned: the one-seam ledger (fewer),
+the core contract (1,366 -> 1,367: the messaged wording reads a failure's message), the product's hearing no longer
+calls an argument, an edition-reads row renamed, three line pins of the harness's and the host judge's code, and a
+stale row for `RunScope#judging`.
+
+With spike C's build (the four printed members to one), `EdgeHearing` would stand at three calls: a printed side, an
+error's words, an edge judgment -- each at the verdict, each handed typed values and handing a value back.
+
 ## Spike B, the step after inlining as one call: the approach stands, with conditions; build variant (a) (branch `claude/spike-b-one-step-f4703r`; variant (a) `0a86ac48`, variant (b) `05a5d849`; audited)
 
 **The question.** Can the planner hand statements to the step after inlining at ONE point, under a contract that is
