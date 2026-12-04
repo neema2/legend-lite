@@ -27,7 +27,7 @@ import java.util.Map;
  * where they differ). What this stands in for, in the design: the door's rewrite of the assert into a program over two
  * connections; here only the golden's read and the comparison are the product's, the plumbing is the harness's.
  */
-final class ProductGolden {
+public final class ProductGolden {
 
     private ProductGolden() {
     }
@@ -82,7 +82,7 @@ final class ProductGolden {
     /** Each golden {@code test}'s referee compared, read by the product on a fresh referee connection (the product's
      *  own H2, legend-engine's settings) replayed from the test's ledger, and judged by the product's comparison: one
      *  {@code [referee-spike] new} line each. Outside any run (the body's has returned). */
-    static void judgeDeferred(String test) {
+    public static void judgeDeferred(String test) {
         List<Deferred> all = new ArrayList<>(DEFERRED.get());
         DEFERRED.get().clear();
         for (Deferred d : all) {
