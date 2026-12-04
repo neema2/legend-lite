@@ -166,7 +166,9 @@ class SystemEditionReadsLedgerTest extends EditionReadsLedgerTest {
             Map.entry("compat.EngineProjectAudience -> compat.EnginePlanTexts.INSTANCE", 1),
             // legend-engine's door for a test body built on the product's (L8, 2026-12-02, C30 option A, the user's word):
             // its body style and its body reader, defined once in compat.EngineProjectAudience
-            Map.entry("compat.HarnessDoor -> compat.PureText.EDGE_CONNECTION", 1),
+            // (compat.HarnessDoor -> compat.EngineProjectAudience.BODY_STYLE, 1: gone, the audit of build 4 (one-edition
+            // program), 2026-12-04, fix 2 -- one value with the edge's connection data, PureText.EDGE_CONNECTION, which
+            // HarnessDoor reads in its place; a down move)
             Map.entry("compat.HarnessDoor -> compat.EngineProjectAudience.read", 1),
             Map.entry("compat.HarnessDoor -> testdoor.ExecuteOptions.withSqlTextArm", 1),
             // the judges a door allows, set by the doors (L8, 2026-12-02, the independent audit's finding 1)
