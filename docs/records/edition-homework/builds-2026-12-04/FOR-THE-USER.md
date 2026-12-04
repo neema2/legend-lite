@@ -25,10 +25,10 @@ BATCH 1 IS CLOSED.
 | Row | The user's word |
 |---|---|
 | B1 (the door's note on its node, a listed hook type with zero calls), B6 and B7 with the moved error catch and the lowered sanity floor of `OpenClassMembersTest` (the node's exemptions), and the four new plan-data fields of the door's record | Asked "Are 3 and 5 the right mechanisms or hacks? 5 def feels like a hack but I'm not sure", then "Sounds like we didn't build the referee correctly?"; told: the carrying is right, the referee's construction is not what would be built today, and it is one item of the list of record now; "Hmm okay" |
+| B2 (the core's contract: 1,361 to 1,368 members, 240 to 253 test-only doors), the SQL-text door's size ceiling (766 to 864) and four new files, B3 (`PlanStyle.Writers`, temporary until build 8 deletes it), B9 (natives upstream lacks, ceiling 179 to 181), B10 (walled tests, ceiling 26 to 28), the door-edition test lists | Put as six rows each recommended "Accept", and B8 as a choice with "Widen it" recommended; the user: "Okay" |
+| B8 (the comparison code's ledger): WIDENED, the orchestrator's reading of that "Okay" (the recommended option, and the stricter one): the SQL-text comparison files are counted too, at their size before build 1; the number reads 15,079 before and 13,831 after, and those files are shrink-only from now on. Said back to the user the same hour; "+42" instead is one line if they meant it | "Okay" |
 
-Still open in batch 2: the core's contract counts (B2: 1,361 to 1,368 members, 240 to 253 test-only doors), the door's
-size ceiling and four new files, `PlanStyle.Writers` as temporary until build 8 (B3), the comparison ledger (B8: widen,
-or +42), the natives ceiling (B9), the walled ceiling (B10), the door-edition test lists.
+BATCH 2 IS CLOSED. Batch 3 (wording) is put to the user next.
 
 **A follow-up the user named the same day, for another day:** "I think we need a follow up - to rethink if/how we want to
 support all these pure functions on platform like toSqlString - like we built the whole platform to emulate pure, why
