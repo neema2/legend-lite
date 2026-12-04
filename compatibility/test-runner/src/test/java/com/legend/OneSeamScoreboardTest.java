@@ -134,7 +134,12 @@ import java.util.function.Predicate;
  * the test runner's) are NOT imported, so a hook only they implement or fill is unseen; whether they are in the goal's
  * scope is the user's to rule. A LAMBDA or method reference built over a hook is counted once, where it is written; its
  * later calls are not seen, and no lambda is a wrapper (its caller is the JDK's). A WRAPPER'S CHAIN stops at a method
- * that does its own work with the hook (above). A call on another instance of a superclass of the caller is read as the
+ * that does its own work with the hook (above), so a call moved behind such a method IN ANOTHER CLASS can lower the raw
+ * and method-level counts by the calls that reached the old caller through its own class or by dispatch: seen first in
+ * build 7's (b), 2026-12-04 (the hearing's print asked through {@code BodyRun}: raw 7 -> 6, the literal fixed point
+ * 6,293 -> 6,294). No bounded chain is proof against wrapping, and the literal fixed point, which is, counts the whole
+ * call graph above a hook and moves with every caller the product adds: it is REPORTED beside the raw view, so a raw
+ * drop it does not match is visible, and judging such a drop is the reviewer's. A call on another instance of a superclass of the caller is read as the
  * caller calling itself. A VALUE-LEVEL flag (a nullable field the edge sets and the product tests for null, a label
  * compared with a literal, a NAME compared to select behaviour: a function's, a test's, a dialect's) is no parameter
  * type and is not seen, and nor is a value that changes inside a pinned door (a DATA row whose edge call starts passing a
@@ -1280,7 +1285,8 @@ class OneSeamScoreboardTest {
             return "\n  " + what + " " + pin + " -> " + now + " (refused: up only on the user's word)";
         }
         if (now < pin) {
-            return "\n  " + what + " " + pin + " -> " + now + (refuseDrop ? " (refused: the labels moved; the user's word)"
+            return "\n  " + what + " " + pin + " -> " + now + (refuseDrop ? " (refused: the labels moved, or the raw"
+                    + " total fell less: a label's drop, not the code's; the user's word)"
                     : " (pin it down in this change, with a dated note naming the step)");
         }
         return "";
@@ -1950,11 +1956,17 @@ class OneSeamScoreboardTest {
     void m2_theCallsIntoEachHookAreThePinnedOnes() {
         Scoreboard m = measured();
         boolean moved = labelsMoved();
+        int raw = Scoreboard.total(m.raw());
+        int counted = Scoreboard.total(m.counted());
+        int layer = Scoreboard.total(m.layer());
+        // a drop of the proposal's totals the raw total does not match is a label's, as each hook type's is
+        int rawDrop = Math.max(0, RAW_TOTAL - raw);
         String moves = callMoves(CALLS, m.calls(), moved)
-                + totalMove("THE RAW TOTAL", RAW_TOTAL, Scoreboard.total(m.raw()), false)
+                + totalMove("THE RAW TOTAL", RAW_TOTAL, raw, false)
                 + totalMove("THE METHOD-LEVEL TOTAL", METHOD_TOTAL, Scoreboard.total(m.method()), false)
-                + totalMove("THE PROPOSAL'S COUNTED TOTAL", COUNTED_TOTAL, Scoreboard.total(m.counted()), moved)
-                + totalMove("THE PROPOSAL'S LAYER TOTAL", LAYER_TOTAL, Scoreboard.total(m.layer()), moved);
+                + totalMove("THE PROPOSAL'S COUNTED TOTAL", COUNTED_TOTAL, counted, moved
+                        || COUNTED_TOTAL - counted > rawDrop)
+                + totalMove("THE PROPOSAL'S LAYER TOTAL", LAYER_TOTAL, layer, moved || LAYER_TOTAL - layer > rawDrop);
         check("M2, the calls into each hook", moves, asPinnedCounts(m.calls()) + totals(m));
     }
 
