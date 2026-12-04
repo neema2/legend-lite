@@ -173,3 +173,36 @@ are queued to it; its own record is `build-1.md` on its branch).**
 - *One more answer it names:* an `execute` Result compared with a text is unequal now (legend-pure's answer); the
   arm used to read the result's SQL. No corpus verdict moved by it.
 - *Rosters:* none regenerated, none edited (the landing's).
+
+## Build 4, `PlanStyle` as connection data and one named entry: built, as reported (branch `claude/build-planstyle-f4703r`, head `3ebef22`, 12 commits on `8a84aa09`; its independent audit running)
+
+- *The old measure:* hooks 33 -> 32; call sites 294 -> 277. Gone: `database.PlanStyle` as a hook type (17 call
+  sites) and `planner.Edition` (1). New: `PlanStyle.Writers`, ONE call site (`PlanStyle#dialect`). "What am I"
+  methods 21 -> 20. Main code 12 files, +109 -506.
+- *Verdicts moved: none.* Both corpus lanes: the rosters and every failure message identical to the baseline. PCT
+  channel A on DuckDB, H2 and Postgres and channel B on DuckDB, H2 and Postgres: green. Compatibility's test targets,
+  the edge's tests with the pure/v1 golden net, the door-parity canary, the test runner's targets: green. The guard
+  targets green but the one test red on the base.
+- *The checklist, as its session answered it:* one new interface (`Writers`), nothing else function-typed; no new
+  boolean, enum or nullable branched on; no type check of a compatibility-only type; no "what am I", no comparison
+  with a named door or style in main code; no edition read added, one deleted; no name comparison selecting
+  behaviour (`HarnessText.writer`'s two comparisons of a database type are the base's, moved); no catch or default.
+- *The safety net's guards:* only `PlanStyle` itself and the edge construct one, only compatibility hands its own
+  writers (a planted maker fails it); every class that reads a door's connection data also calls that door's admit
+  (a planted door fails it). Its limit, said by its session: it measures that the class calls an admit, not that
+  every path does nor that the admit comes first.
+- *The spike's emptied guards restored:* each rule that had been turned into a `fail()` or an empty plant either
+  bites a real plant again or is deleted with its subject, dated. Four tests the audit of A2 named, and two more its
+  session found, each shown by a mutation to fail when the meaning it tests is removed.
+- *Growth, each pinned "pending the user's word":* `PlanStyle.Writers` as a hook type with one call; two edition-read
+  rows where the edge makes legend-engine's connection data as a value; `PlanStyle#withWriters` (the harness hands
+  its writers: two reads, one edge-only member, one test-only door of the core's contract, 240 -> 241); the
+  re-measured surface of the record. Shrinks: the core's contract 1,366 -> 1,364; the finish line's still-to-leave 3
+  -> 2 in the core and in the system; ten edition-read rows; the dialect boundary's rows for `PureText`.
+- *Not run:* the other database lanes (the landing's).
+
+**Found on the way, older than build 4: the door-parity lanes are RED ON THE WORKING BASE** (`//pct:door_parity_pct`,
+`//spec:door_parity_corpus_duckdb`, `_h2`; its session ran the base to check: the failure text is byte-identical).
+Their pins name parts batch A deleted on 2026-12-03. They are gate lanes (`gates/BUILD.bazel`), so they are
+regenerated ONCE at the landing, with the corpus rosters (`bazel run //pct:update_door_parity_pct -- '<date and
+reason>'`, `//spec:update_door_parity_corpus_<lane>`), and every moved line read before it is committed.
