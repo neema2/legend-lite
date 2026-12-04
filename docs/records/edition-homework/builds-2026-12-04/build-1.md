@@ -67,6 +67,25 @@ guard targets, compatibility's and the runner's tests, and both corpus lanes onc
    setup holding an SQL-text assert would be counted once each time it runs. The corpus's setups hold none. Nothing
    mechanical holds the once: it is the runner's structure, not a guard.
 
+7. **The door's `nonExecutable` (the orchestrator's item 7, found by the new guard's measure of flags carried as
+   data): measured, NOT changed; the user's.** `planText` copies the frame (or none) with legend-engine's
+   `nonExecutable` post-processor set when the producer is `toNonExecutableSQLString`, and wraps our rows query in a
+   `from` over that copy. (a) The planner then applies one IR pass, `SqlPostProcessors.nonExecutable`, where a side's
+   or statement's SQL is post-processed (`BodyPlanner.lowerAndPrepare`, `ProductStatements.postProcessed`): every
+   SELECT gets `AND 1 = 2`, so it returns no rows; and `ProductStatements.storeWrite` refuses a store write under it,
+   by name. (b) One corpus body reaches the door's setter, `testNonExecutableSQLString`, the corpus's only call of
+   the function. legend-engine defines it as `toSQLString` with the post-processor `{select | nonExecutable(select,
+   extensions)}` (toSQLString.pure:83-86), so its rows are none by definition; under the flag ours are none too, and
+   the test passes as an empty-against-empty match. (c) A program sets it too: `ContextReading` reads a connection's
+   `{query | nonExecutable($query, extensions)}` (`testReplaceTablePostProcessorWithSubQueries`); `edge/EnginePlans`
+   applies the pass to the text it writes and sets no flag (it goes with build 3). So the door is not the last setter,
+   and the planner's branch stays after build 3 for a program's own post-processor. (d) With the door not setting
+   it (planted in the build tree only, both full lanes): exactly one test moves on each lane,
+   `testNonExecutableSQLString` PASS -> FAIL ("golden SQL on H2 gave 0 row(s), our pipeline gave 1 row(s); ...
+   ours-only [CUSIP1|345]"), DuckDB 2,286 / 271 and H2 2,157 / 406; the program-written control passes. A verdict
+   moves, so it is legend-engine's meaning of the function: the edition (the type-checker writing the typed call its
+   definition is), the flag kept by name, or the test let fail, each the user's word.
+
 **The hidden-switch checklist for this commit's main code** (the door and one planner javadoc line).
 1. No new interface or function type: `SourceReads` is a record of the door's own, read inside the door.
 2. No new value a door writes that the test runner or the product reads.
@@ -187,6 +206,8 @@ The merge added no main code beyond its resolutions (`TestPlanner` keeps both si
     of, the function's own `assertEquals(upgraded, actual)`); a plan text a helper produces is not seen by the census
     and is left to build 3's refusal by name.
 13. F-P1 (the goals' P1 line on the appeal, from the D5 audit).
+14. The door's `nonExecutable` flag on `toNonExecutableSQLString`'s rows (the third audit's item 7): without it one
+    test fails on each lane; the edition, the flag kept by name, or the test let fail.
 
 ## The numbers on the fixed tree (71908c3, before the second audit)
 
