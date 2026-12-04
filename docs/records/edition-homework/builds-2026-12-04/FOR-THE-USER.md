@@ -53,6 +53,12 @@ BATCH 2 IS CLOSED.
    request: the test-data routes' line order; the H2 refusal (A12); the system-store limit (A9); "not offered" for the
    eight tests (S467); S427 brought up to date with A6.
 
+**THE PUSH TO PR #148'S BRANCH IS GIVEN (the user, 2026-12-04): "push the CI when ready, dont wait for me unless there
+is something wrong".** It covers the push of piece 1 to `claude/jolly-dirac-z7trsb` once its round is green and its
+independent audit is clean; the database lanes start on that same commit. It does NOT cover the merge to `main`, which
+stays the user's own word, and anything wrong (a red check, a must-fix, a moved answer on no ruled row) stops the push
+and goes to them.
+
 ALL THREE BATCHES OF PIECE 1 ARE CLOSED. Not in piece 1: the generator's typed flavour (B14, +2 on the core's contract;
 the user was told it stays out unless they say yes). What follows is the orchestrator's: the wording, the marks, the
 rows, ONE re-pin, the full run; then the user's word to push to PR #148's branch.
