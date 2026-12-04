@@ -29,6 +29,8 @@ public final class AppealRun implements EdgeRun {
 
     @Override
     public EdgeHearing open(TestPlan plan, @Nullable AssertListener callers, java.util.UUID execution) {
-        return new Appeals(plan, callers, execution, referee);
+        // a plan the host judge planned, alone (tenet 5 of the six; the one-seam program's build C, 2026-12-04)
+        return new Appeals(ProjectRun.hostJudged(plan, "the relational corpus's hearing (compat.AppealRun)"), callers,
+                execution, referee);
     }
 }

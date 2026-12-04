@@ -53,6 +53,8 @@ class NoEdgeRunPrintedTest {
     void litesWordsOfACaughtErrorAreItsOwnMessage() {
         assertEquals("raised", hearing().caught(new IllegalStateException("raised")));
         assertEquals("null", hearing().caught(new IllegalStateException()));
+        assertEquals(hearing().caught(new IllegalStateException("x")),
+                NoEdgeRun.productWords(new IllegalStateException("x")));
     }
 
     private static EdgeHearing hearing() {

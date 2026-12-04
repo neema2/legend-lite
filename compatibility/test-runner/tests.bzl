@@ -20,6 +20,8 @@ COMPAT_TEST_SRCS = [
     "src/test/java/com/legend/compat/EngineProjectAudienceTest.java",
     # the host judge implements every equality the type-checker can choose (P7, reworked in L3, 2026-12-02)
     "src/test/java/com/legend/compat/HostEqualityTest.java",
+    # an edge's hearing opens on a plan the host judge planned alone (the one-seam program's build C, 2026-12-04)
+    "src/test/java/com/legend/compat/HostJudgeAloneTest.java",
     "src/test/java/com/legend/edge/EngineSubstitutesTest.java",
     "src/test/java/com/legend/edge/EngineTestsStyleTest.java",
     "src/test/java/com/legend/edge/InCollectionSpliceRefusalTest.java",

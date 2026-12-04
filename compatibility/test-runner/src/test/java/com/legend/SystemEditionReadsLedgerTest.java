@@ -60,6 +60,11 @@ class SystemEditionReadsLedgerTest extends EditionReadsLedgerTest {
             // option (C40), the one-form JSON grammar (C42), a side's shape asked with a style (C43), the raw-SQL hook
             // (C04) and the writer hooks (C35): 66 kinds, 77 call sites, L8's ground
             Map.entry("compat.AppealRun -> compat.Appeals.<init>", 1),
+            // (2026-12-04, the one-seam program's build C, PENDING THE USER'S WORD (posted 2026-12-04)): the corpus's
+            // hearing refuses, when it is opened, a plan any judge but the host's planned, by the edge's one rule of it
+            // beside the project tests' hearing -- tenet 5 of the six as a refusal, which lets the database judge word
+            // a caught error lite's way with no hearing (TestRun -> NoEdgeRun.productWords, below)
+            Map.entry("compat.AppealRun -> compat.ProjectRun.hostJudged", 1),
             // (compat.Appeals -> compat.CompiledPureHostForms.INSTANCE and compat.ProjectRun -> the same, 1 each: gone
             // 2026-12-03, the one-edition program's L7, census C29b -- each hearing words a caught error itself, and the
             // hook type HostForms is deleted; testexec.BodyRun -> testexec.HostForms.caught, testexec.HostRules ->
@@ -107,6 +112,11 @@ class SystemEditionReadsLedgerTest extends EditionReadsLedgerTest {
             // one key where the four of the same caller and hook left (2026-12-04, the one-seam program's build C,
             // PENDING THE USER'S WORD (posted 2026-12-04)): the run hands a printed side's rows to the hearing once and
             // takes a typed answer back (testexecutionplan.PrintedAnswer); 4 reads -> 1
+            // (2026-12-04, the one-seam program's build C, PENDING THE USER'S WORD (posted 2026-12-04)): the database
+            // judge binds lite's words of a caught error from the product's one function of them, where it asked the
+            // run's hearing (testexec.TestRunner -> testexec.BodyRun.caughtMessage, through TestRun.Judges, gone) -- an
+            // edge's hearing refuses a plan the database judge planned (compat.ProjectRun.hostJudged, above)
+            Map.entry("testexec.TestRun -> testexec.NoEdgeRun.productWords", 1),
             Map.entry("testexec.TestRunner -> testexec.EdgeHearing.printed", 1),
             Map.entry("testexec.TestRunner -> testexec.EdgeRun.open", 1),
             Map.entry("testexec.TestRunner -> testexecutionplan.Edge.effectRan", 1),

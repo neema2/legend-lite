@@ -170,11 +170,6 @@ public final class TestRunner {
         /** The caller's sink holding the walk's contract, once the answer's columns arrive. */
         private @Nullable ResultSink opened;
 
-        @Override
-        public String raisedMessage(TestPlan.Verdict verdict, RuntimeException error) {
-            return run.caughtMessage(error);
-        }
-
         /** The last assert's verdict, once judged: a body ending on an assert answers it. */
         private @Nullable TypedSide lastVerdict;
 
