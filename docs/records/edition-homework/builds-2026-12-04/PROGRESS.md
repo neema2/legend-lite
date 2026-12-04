@@ -684,3 +684,23 @@ left is smaller, and it is code, not a ruling. The numbers follow when the guard
   `Runner.registerLibrarySource`). Put to the user as its own program after the landing (D5, D6).
 - A stray scratch branch, `claude/build-noplantext-v2-f4703r` (three superseded commits, nothing builds on it): a
   session cannot delete a remote branch here; the user can.
+
+### The checks red on the working base, attributed to their commits (the baseline session, measure only; `spike-baseline/red-checks-attribution.md` on `claude/spike-baseline-f4703r`, `fcb81c8`)
+
+None is the builds'. All three `//spec:spec_tests` checks are green on `main` and red on the step branch `0784e1c7`
+and on `2a4d5ede` alike.
+- *The native table's Intrinsic count 841 -> 843:* commit `0784e1c` (the one-edition program's C10/C11): two NEW
+  native rows, `meta::legend::lite::dateTimeTextAsPure` and `formatAsPure`; nothing changed kind. An exact
+  measurement: re-pinned with its reason (build 3's `0863eeb` carries it).
+- *The count of natives upstream does not have, 179 -> 181:* the same commit and the same two names. A CEILING whose
+  every rise carries the user's word: stays red, put to the user (B9).
+- *Two unwalled boot failures* (upstream's `is::testIsEnum`, `is::testIsPrimitive`): commit `c0dc609` (`is` by
+  identity; a primitive refused, S463). The rule is "zero"; the fix is a named wall, not a pin. Given to build 1's
+  session as landing-prep (branch `claude/landing-prep-f4703r`).
+- *The generated native-claims file:* green on the base, red on build 3's head only: build 3's own three rows
+  (owners that named deleted classes); regenerated in `0863eeb`.
+- *The door-parity lanes:* their pins were last written at `d94a88e`; seven later commits of the one-edition program
+  (C05, C06, C12d, C13b, C14, C15, C10/C11) deleted parts the pins name. Every moved refusal count is a shrink (the
+  allowed way); held bodies are exact and are re-pinned with a dated reason. Regenerated ONCE on the final
+  integrated tree. And one is red on `main` itself (`door_parity_corpus_h2`: `main`'s own drift since 2026-12-01,
+  not bisected): the landing's regeneration covers it.
