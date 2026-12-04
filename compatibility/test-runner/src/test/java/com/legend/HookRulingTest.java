@@ -898,7 +898,7 @@ class HookRulingTest {
         assertEquals(List.of(),
                 notTheProducts(com.legend.edge.PureText::dialect), "a door's dialect that is not the product's: a"
                         + " mechanism of its own, which goes to its home (the edition, connection data), never a dialect");
-        assertTrue(notTheProducts(com.legend.compat.HarnessText::dialect).size() >= 2,
+        assertTrue(notTheProducts(com.legend.compat.HarnessText.UPSTREAM::dialect).size() >= 2,
                 "the check bites: the tests' harness's own DuckDB and Postgres are named");
     }
 
