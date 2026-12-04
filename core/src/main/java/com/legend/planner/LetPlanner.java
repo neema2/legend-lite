@@ -52,6 +52,10 @@ public final class LetPlanner {
          *  it AT the let, so its rows are held in a temporary table at the let's turn (D75). Read before any effect,
          *  it stays a splice: the state it read is the state its readers see. */
         STAGED_GRID,
+        /** A relation a statement reads after a later effect (piece 2's spike, the let rule: a let read after a later
+         *  effect is held at its turn): its rows computed at the let's turn into a temporary table, as a staged let's,
+         *  which the statements after read by name. Read before any effect, it stays a splice. */
+        HELD,
         /** Any other binding, a handle's included: spliced into its readers. */
         VALUE
     }
@@ -75,6 +79,10 @@ public final class LetPlanner {
         if (rhs instanceof TypedRawSqlRelation
                 && readAfterEffect(stmts, at, let.name(), specs, effectMemo)) {
             return Kind.STAGED_GRID;
+        }
+        if (com.legend.compiler.element.type.Type.isRelation(rhs.info().type())
+                && readAfterEffect(stmts, at, let.name(), specs, effectMemo)) {
+            return Kind.HELD;
         }
         return Kind.VALUE;
     }

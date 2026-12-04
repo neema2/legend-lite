@@ -589,7 +589,7 @@ public enum BodyClass {
                 // no system read (M10b, as the assert program's rule; through helpers, constructions and chains: items
                 // 7, 7b)
                 boolean consumedBinding = consumption.consumedElementLet(i);
-                if (kind != LetPlanner.Kind.VALUE || !kinds.isEmpty()
+                if (kind != LetPlanner.Kind.VALUE && kind != LetPlanner.Kind.HELD || !kinds.isEmpty()
                         || !consumedBinding && storesOf(statement, query, i) == Stores.BOTH
                         || !consumedBinding && StatementEffects.reaches(framesAndHandlesAsTheirQueries(statement),
                                 n -> sideKind(n, systemClasses, ctx) != null, query.specs(), sideKindMemo)) {
@@ -738,7 +738,7 @@ public enum BodyClass {
      *  readers), or a raw grid STAGED across a later effect (the test door stages it at its turn: PlanMaker's
      *  stagedGridLet, the walk deletion, 2026-11-06). */
     private static boolean admittedLet(LetPlanner.Kind kind) {
-        return kind == LetPlanner.Kind.VALUE || kind == LetPlanner.Kind.STAGED_GRID;
+        return kind == LetPlanner.Kind.VALUE || kind == LetPlanner.Kind.STAGED_GRID || kind == LetPlanner.Kind.HELD;
     }
 
     /** {@code -Dlegend.diagnostics=body-class}: the assert program's rule that refused a body, by statement (the walk

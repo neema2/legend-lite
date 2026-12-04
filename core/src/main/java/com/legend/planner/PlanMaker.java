@@ -590,6 +590,16 @@ public final class PlanMaker {
                 PlanAllocations.registerHandlesIn(let.name(), LetPlanner.rhs(let), state.lets(), query.specs(), rows);
                 state.let(let);
             }
+            case HELD -> {
+                // a relation read after a later effect, held at its turn (the let rule); on the catalog, which a run
+                // never writes, its readers read what the turn would hold: spliced
+                if (state.target().database() instanceof ExecutionPlan.Database.System
+                        || kinds.targetOf(state, i, let) != null) {
+                    state.let(let);
+                } else {
+                    stagedLet(state, i, let, let.value());
+                }
+            }
             case STAGED -> {
                 if (state.target().database() instanceof ExecutionPlan.Database.System
                         || kinds.targetOf(state, i, let) != null) {
@@ -601,7 +611,7 @@ public final class PlanMaker {
                     // effect stays a splice (STAGED_GRID); its readers route to the catalog by their stores
                     state.let(StagedRows.unstaged(let));
                 } else {
-                    stagedLet(state, i, let);
+                    stagedLet(state, i, let, Objects.requireNonNull(StagedRows.rowsOf(let)));
                 }
             }
         }
@@ -649,10 +659,9 @@ public final class PlanMaker {
 
     /** STAGED ROWS: a let's rows computed at its statement's turn into a temporary table of the session, which the
      *  statements after read by name (the writes between read the rows as they were). */
-    private static void stagedLet(ProgramState state, int i, TypedLet let) {
+    private static void stagedLet(ProgramState state, int i, TypedLet let, TypedSpec rows) {
         TypedQuery query = state.query();
         ModelContext ctx = query.context();
-        TypedSpec rows = Objects.requireNonNull(StagedRows.rowsOf(let));
         String table = StagedRows.table(let.name());
         // the product's statement road (M2, B11): the test road's front half, the product's lowering
         ProductStatements.Statement st = ProductStatements.prepare(query, with(state.lets(), rows), state.runtime(), i,

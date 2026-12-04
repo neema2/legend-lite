@@ -150,7 +150,9 @@ public final class ProductStatements {
         // serialize): the corpus's `customer($processingDate, $businessDate)` over an executeLegendQuery lambda's
         // parameters, bound from its pairs, which the walk's frame run resolves from the frame's query lets (M10c
         // item 12; one walk with the plain scan's binders)
-        Set<String> read = FreeVars.ofBodyReadingTrees(inlined.body());
+        Set<String> read = new java.util.HashSet<>(FreeVars.ofBodyReadingTrees(inlined.body()));
+        // a source URL's ${name} reads the let it names (piece 2's spike, the let rule's one definition of "read")
+        templateReads(inlined.body(), read);
         inlined.lets().forEach((name, value) -> {
             if (read.contains(name)) {
                 env.queryLets().put(name, value);
@@ -182,6 +184,21 @@ public final class ProductStatements {
                 frames.renames(), env.tableReplace(), lets, specs);
         PlanEnv widened = renames == null ? env : env.withTableReplace(renames);
         return new Statement(BodyPlanner.prepare(body, widened), inlined.reads(), stores);
+    }
+
+    private static final java.util.regex.Pattern TEMPLATE = java.util.regex.Pattern.compile("\\$\\{(\\w+)\\}");
+
+    /** Each name a written text of {@code body} templates as {@code ${name}}, added to {@code read}. */
+    private static void templateReads(List<TypedSpec> body, Set<String> read) {
+        for (TypedSpec s : body) {
+            if (s instanceof TypedCString str && str.value() != null) {
+                java.util.regex.Matcher m = TEMPLATE.matcher(str.value());
+                while (m.find()) {
+                    read.add(m.group(1));
+                }
+            }
+            templateReads(s.children(), read);
+        }
     }
 
     /** The model's and the mappings' code that a door's audience's own Java runs where {@code body} reaches it, for the
