@@ -1105,8 +1105,11 @@ class OneSeamScoreboardTest {
                     .append(proposed.values().stream().filter(p -> p.fate() == Fate.OPEN).count())
                     .append(" OPEN, proposed)\n");
             b.append("ways into each point (under the proposal):");
-            waysIntoPoints().forEach((p, n) -> b.append(' ').append(p).append(' ').append(n).append(n == 0
-                    ? " (not measured: no imported class calls it)" : "").append(" -> 1;"));
+            Set<String> held = new TreeSet<>();
+            proposed.values().stream().filter(p -> p.placed() != null).forEach(p -> held.add(p.placed().place().name()));
+            waysIntoPoints().forEach((p, n) -> b.append(' ').append(p).append(' ').append(n).append(n > 0 ? ""
+                    : held.contains(p) ? " (not measured: no imported class calls it)" : " (no hook placed there)")
+                    .append(" -> 1;"));
             b.append("  (layers, reported:");
             waysIntoPlaces().forEach((p, s) -> {
                 if (Place.valueOf(p).kind == Kind.LAYER) {
