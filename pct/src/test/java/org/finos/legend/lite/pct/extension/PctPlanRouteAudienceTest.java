@@ -23,13 +23,29 @@ class PctPlanRouteAudienceTest {
         assertEquals(HarnessDoor.LITE, HarnessDoor.named("lite", Harness.PCT_CASES));
     }
 
+    /** Each door admits a PCT case in its own edition: legend-pure's door in legend-pure's, legend-engine's in
+     *  legend-engine's, lite's in lite's -- the edition the case's code is typed in, read off the typed query
+     *  ({@code specs().edition()}). And each plans with its connection data: the compatibility doors with the edge's, one
+     *  value, lite's with the product's. Build 4 of the one-edition program, 2026-12-04: until then this test compared
+     *  the doors' styles alone, which since build 4 are one value for legend-pure's and legend-engine's doors, so it told
+     *  the two apart by nothing; the edition is what does (the audit of build 4's fix 1). */
     @Test
-    void eachDoorPlansAPctCaseInItsStyle() {
+    void eachDoorAdmitsAPctCaseInItsEditionAndPlansWithItsConnectionData() {
+        com.legend.compiler.element.ModelContext ctx = com.legend.Compiler.compileModel(
+                PctBackend.withStorelessRuntime(""));
+        java.util.Map<HarnessDoor, com.legend.compiler.spec.edition.Edition> editions = java.util.Map.of(
+                HarnessDoor.PURE, com.legend.compiler.spec.edition.Edition.PURE,
+                HarnessDoor.ENGINE, com.legend.compiler.spec.edition.Edition.ENGINE,
+                HarnessDoor.LITE, com.legend.compiler.spec.edition.Edition.LITE);
+        for (HarnessDoor door : HarnessDoor.values()) {
+            assertEquals(editions.get(door), door.admittedQuery(com.legend.Compiler.query(ctx, "|1 + 1")).specs()
+                    .edition(), door + "'s case is typed in its door's edition");
+        }
         // one style for each door (the one-edition program's L5, 2026-12-03): a PCT case legend-engine's adapter sends
         // to the database whole is written so by legend-engine's door (HarnessDoor.sent), not planned in a style of its
         // own
-        assertEquals(com.legend.edge.PureText.UPSTREAM, HarnessDoor.PURE.style(Harness.PCT_CASES));
-        assertEquals(com.legend.edge.PureText.ENGINE_TESTS, HarnessDoor.ENGINE.style(Harness.PCT_CASES));
+        assertEquals(com.legend.edge.PureText.EDGE_CONNECTION, HarnessDoor.PURE.style(Harness.PCT_CASES));
+        assertEquals(com.legend.edge.PureText.EDGE_CONNECTION, HarnessDoor.ENGINE.style(Harness.PCT_CASES));
         assertEquals(com.legend.database.PlanStyle.PRODUCT, HarnessDoor.LITE.style(Harness.PCT_CASES));
     }
 

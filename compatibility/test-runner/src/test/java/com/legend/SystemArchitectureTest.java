@@ -2816,12 +2816,32 @@ class SystemArchitectureTest {
         return out.stream().distinct().sorted().toList();
     }
 
-    /** The edge's connection data, by field: legend-engine's ({@code PureText}) and the tests' harness's copies of it
-     *  ({@code HarnessText}, {@code EngineProjectAudience}). */
-    static final java.util.Set<String> CONNECTION_DATA = java.util.Set.of("com.legend.edge.PureText.UPSTREAM",
-            "com.legend.edge.PureText.PURE_V1", "com.legend.edge.PureText.ENGINE_TESTS",
-            "com.legend.compat.HarnessText.UPSTREAM", "com.legend.compat.HarnessText.ENGINE_TESTS",
-            "com.legend.compat.EngineProjectAudience.BODY_STYLE");
+    /** THE EDGE'S CONNECTION DATA, derived from the classes (the audit of build 4, fix 4: a list kept by hand would miss
+     *  a new constant): every static field typed {@code PlanStyle} that a class of the edge ({@code com.legend.edge}) or
+     *  of compatibility ({@code com.legend.compat}) declares -- since build 4 {@code PureText.EDGE_CONNECTION} and the
+     *  harness's {@code HarnessText.HARNESS_CONNECTION} -- as "owner.field"; and {@link #CONNECTION_DATA_METHODS}, the
+     *  edge's methods that hand a door a writer of that data. */
+    static java.util.Set<String> connectionData(JavaClasses classes) {
+        java.util.Set<String> out = new java.util.TreeSet<>();
+        for (com.tngtech.archunit.core.domain.JavaClass c : classes) {
+            String pkg = c.getPackageName();
+            if (!(pkg.equals("com.legend.edge") || pkg.equals("com.legend.compat"))) {
+                continue;
+            }
+            for (com.tngtech.archunit.core.domain.JavaField f : c.getFields()) {
+                if (f.getModifiers().contains(com.tngtech.archunit.core.domain.JavaModifier.STATIC)
+                        && f.getRawType().isEquivalentTo(com.legend.database.PlanStyle.class)) {
+                    out.add(c.getName() + "." + f.getName());
+                }
+            }
+        }
+        out.addAll(CONNECTION_DATA_METHODS);
+        return out;
+    }
+
+    /** The edge's methods that hand a door a writer of its connection data: {@code PureText.dialect} (a database's
+     *  dialect as legend-engine's connection data writes it). */
+    static final java.util.Set<String> CONNECTION_DATA_METHODS = java.util.Set.of("com.legend.edge.PureText.dialect");
 
     /** The doors' admits: each types the code it is handed in its door's edition ({@code TypedQuery.inEdition}). */
     static final java.util.Set<String> ADMITS = java.util.Set.of("com.legend.edge.EngineComparisons.query",
@@ -2842,19 +2862,26 @@ class SystemArchitectureTest {
      * the planner refused a query typed in an edition other than its style's ({@code PlanEnv.refuseAnothersEdition}), a
      * safety net that caught a door which planned with legend-engine's connection data and never typed the code in its
      * edition. The style carries no edition now; this holds the door instead: a class that reads the edge's connection
-     * data ({@link #CONNECTION_DATA}) also calls one of the admits ({@link #ADMITS}), or is named with its reason
-     * ({@link #READS_WITHOUT_ADMITTING}). What it measures, and no more: that the class calls an admit, not that every
-     * path through it does, nor that the admit comes before the plan.
+     * data ({@link #connectionData}, derived from the classes; a read is a field read or a call of one of its methods)
+     * also calls one of the admits ({@link #ADMITS}), or is named with its reason ({@link #READS_WITHOUT_ADMITTING}).
+     * Which edition the admit types in is {@code edge.DoorEditionsTest}'s (the audit of build 4, fix 1).
+     *
+     * <p>What it measures, and no more: that the class calls an admit, not that every path through it does, nor that
+     * the admit comes before the plan. And what it does not see: connection data reached through an accessor or a
+     * parameter rather than read from its field -- {@code HarnessDoor.bodyStyle()}, {@code HarnessDoor.style(harness)},
+     * {@code Harness.style}, a style handed in through {@code ExecuteOptions.withStyle} -- whose holder is the class that
+     * read the field (HarnessDoor's constants, which call their admits), not the class that plans with it.
      */
-    static java.util.List<String> doorsThatReadConnectionDataAndAdmitNothing(JavaClasses classes) {
+    static java.util.List<String> doorsThatReadConnectionDataAndAdmitNothing(JavaClasses classes,
+            java.util.Set<String> data) {
         java.util.Map<String, boolean[]> seen = new java.util.TreeMap<>();
         for (com.tngtech.archunit.core.domain.JavaClass c : classes) {
             String top = c.getName().split("\\$")[0];
             for (com.tngtech.archunit.core.domain.JavaAccess<?> a : c.getAccessesFromSelf()) {
                 String target = a.getTargetOwner().getName() + "." + a.getTarget().getName();
                 boolean[] readsAdmits = seen.computeIfAbsent(top, k -> new boolean[2]);
-                readsAdmits[0] |= a instanceof com.tngtech.archunit.core.domain.JavaFieldAccess
-                        && CONNECTION_DATA.contains(target);
+                readsAdmits[0] |= data.contains(target) && (a instanceof com.tngtech.archunit.core.domain.JavaFieldAccess
+                        || CONNECTION_DATA_METHODS.contains(target));
                 readsAdmits[1] |= ADMITS.contains(target);
             }
         }
@@ -2871,7 +2898,12 @@ class SystemArchitectureTest {
     void connectionDataIsMadeByTheEdgeAndEveryDoorThatReadsItAdmits() {
         // the rules read the doors, not the core alone (where both would pass unseen): every datum, admit and named
         // reader is a member the imported classes declare
-        for (String member : java.util.stream.Stream.concat(CONNECTION_DATA.stream(), ADMITS.stream()).toList()) {
+        java.util.Set<String> data = connectionData(CORE_AND_EDGE_CLASSES);
+        // the derived list holds the edge's and the harness's constants, so the derivation read the right packages
+        org.junit.jupiter.api.Assertions.assertTrue(data.containsAll(java.util.Set.of(
+                "com.legend.edge.PureText.EDGE_CONNECTION", "com.legend.compat.HarnessText.HARNESS_CONNECTION")), data
+                .toString());
+        for (String member : java.util.stream.Stream.concat(data.stream(), ADMITS.stream()).toList()) {
             int dot = member.lastIndexOf('.');
             com.tngtech.archunit.core.domain.JavaClass owner = CORE_AND_EDGE_CLASSES.get(member.substring(0, dot));
             String name = member.substring(dot + 1);
@@ -2884,7 +2916,7 @@ class SystemArchitectureTest {
                 connectionDataMadeOutsideItsMakers(CORE_AND_EDGE_CLASSES), "connection data made outside the edge, or"
                         + " writers handed it outside compatibility");
         org.junit.jupiter.api.Assertions.assertEquals(java.util.List.of(),
-                doorsThatReadConnectionDataAndAdmitNothing(CORE_AND_EDGE_CLASSES), "a door plans with legend-engine's"
+                doorsThatReadConnectionDataAndAdmitNothing(CORE_AND_EDGE_CLASSES, data), "a door plans with legend-engine's"
                         + " connection data and never admits the code: admit it first (EngineComparisons.query,"
                         + " UpstreamTestBodies.admitted, ...) so it is typed in the door's edition");
     }
@@ -2892,14 +2924,21 @@ class SystemArchitectureTest {
     @Test
     void theConnectionDataRulesBiteAPlantedMakerAndDoor() {
         JavaClasses planted = new ClassFileImporter().importClasses(
-                com.legend.testexec.PlantedConnectionDataMaker.class, com.legend.testexec.PlantedUnadmittedDoor.class);
+                com.legend.testexec.PlantedConnectionDataMaker.class, com.legend.testexec.PlantedUnadmittedDoor.class,
+                com.legend.testexec.PlantedUnadmittedDoor.Writer.class);
+        java.util.Set<String> data = connectionData(CORE_AND_EDGE_CLASSES);
         org.junit.jupiter.api.Assertions.assertEquals(java.util.List.of(
                 "com.legend.testexec.PlantedConnectionDataMaker hands connection data writers",
                 "com.legend.testexec.PlantedConnectionDataMaker makes connection data"),
                 connectionDataMadeOutsideItsMakers(planted));
+        // a field read, and a call of the edge's dialect (its nested Writer, counted against the top class)
         org.junit.jupiter.api.Assertions.assertEquals(java.util.List.of(
                 "com.legend.testexec.PlantedUnadmittedDoor reads connection data and admits nothing"),
-                doorsThatReadConnectionDataAndAdmitNothing(planted));
+                doorsThatReadConnectionDataAndAdmitNothing(planted, data));
+        org.junit.jupiter.api.Assertions.assertEquals(java.util.List.of(
+                "com.legend.testexec.PlantedUnadmittedDoor reads connection data and admits nothing"),
+                doorsThatReadConnectionDataAndAdmitNothing(new ClassFileImporter().importClasses(
+                        com.legend.testexec.PlantedUnadmittedDoor.Writer.class), data));
     }
 
     /**
@@ -2946,7 +2985,7 @@ class SystemArchitectureTest {
      *  program, 2026-12-04: until then the style's two-form table, edge.PlanStyleFacets, deleted with the kinds). */
     static final class PlantedStyleReach {
         static Object styles() {
-            return com.legend.edge.PureText.UPSTREAM;
+            return com.legend.edge.PureText.EDGE_CONNECTION;
         }
     }
 }

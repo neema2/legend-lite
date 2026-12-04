@@ -96,7 +96,7 @@ class GeneratedTestDataPrintingTest {
                         .withJudgeMode(judge)
                         // upstream's timestamp text is the edge's style's (the UpstreamPlans facet; Phase 6's B13,
                         // 2026-11-17): the compatibility rules run on the edge's style, as PCT runs them
-                        .withStyle(com.legend.edge.PureText.UPSTREAM), com.legend.testing.EdgeDoors.PURE),
+                        .withStyle(com.legend.edge.PureText.EDGE_CONNECTION), com.legend.testing.EdgeDoors.PURE),
                 what + " compat");
     }
 

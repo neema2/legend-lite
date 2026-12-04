@@ -2530,11 +2530,13 @@ final class ArchitectureTest {
 
     /**
      * THE PURE/V1 STYLE'S CALLERS (B7, the orchestrator's condition (2) on the {@code plainRaises} hook, 2026-11-17):
-     * {@code edge.PureText.PURE_V1} -- legend-engine's unchecked raises written plain, the user's ruling "pure/v1
-     * matches engine" -- is selected by the pure/v1 routes alone: the route module, the shipped server's runner and the
-     * embedded hosts' execute halves. PCT's legend-pure run keeps {@code UPSTREAM}; the corpus and PCT's legend-engine
-     * run have their own style ({@code ENGINE_TESTS}: the edition program's step 3, 2026-11-26; PCT's own,
-     * {@code ENGINE_PCT}, until the one-edition program's L5, 2026-12-03); a new caller of PURE_V1 is a ruling, not an edit.
+     * in the core and the hosts' doors, the edge's connection data ({@code edge.PureText.EDGE_CONNECTION}) is read by the
+     * pure/v1 routes alone: the route module, the shipped server's runner and the embedded hosts' execute halves. Every
+     * other compatibility door that plans with it (PCT's, the corpus's, a project's service tests) is compatibility's or
+     * the harness's, outside these jars. Build 4 of the one-edition program, 2026-12-04: until then the routes' own style,
+     * {@code PURE_V1}, which also handed the planner legend-engine's edition (its unchecked raises written plain); the
+     * edition is the type-checker's since, set by the routes' admit ({@code EngineComparisons}), and the three edge styles
+     * are one value, one constant. A new caller here is a ruling, not an edit.
      */
     @Test
     void thePureV1StyleIsSelectedByThePureV1RoutesAlone() {
@@ -2551,7 +2553,7 @@ final class ArchitectureTest {
         }
         for (com.tngtech.archunit.core.domain.JavaClass c : classes) {
             for (com.tngtech.archunit.core.domain.JavaFieldAccess a : c.getFieldAccessesFromSelf()) {
-                if (a.getTargetOwner().getName().equals("com.legend.edge.PureText") && a.getName().equals("PURE_V1")
+                if (a.getTargetOwner().getName().equals("com.legend.edge.PureText") && a.getName().equals("EDGE_CONNECTION")
                         && !a.getOriginOwner().getName().startsWith("com.legend.edge.PureText")) {
                     callers.add(a.getOriginOwner().getName().replaceAll("\\$.*$", ""));
                 }
@@ -2561,7 +2563,7 @@ final class ArchitectureTest {
         // C37: the host doors name their own style, the host hands none in)
         org.junit.jupiter.api.Assertions.assertEquals(new java.util.TreeSet<>(java.util.Set.of(
                 "com.legend.edge.EdgeServer", "com.legend.edge.HostAnswers", "com.legend.edge.PureV1Routes")),
-                callers, "PureText.PURE_V1 is selected by the pure/v1 routes alone (B7, 2026-11-17)");
+                callers, "PureText.EDGE_CONNECTION is selected by the pure/v1 routes alone (B7, 2026-11-17)");
     }
 
     /** The classes of core, of the hosts' doors and of the edge ({@code //core:product_jars},

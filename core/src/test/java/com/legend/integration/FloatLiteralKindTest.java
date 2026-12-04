@@ -37,7 +37,7 @@ class FloatLiteralKindTest {
             assertEquals(String.valueOf(productDecimal),
                     String.valueOf(Lean.run(model, query, StorelessRuntime.RUNTIME, c).rows().get(0).get(0)),
                     backend.name() + " product");
-            boolean edgeDecimal = com.legend.edge.PureText.UPSTREAM.dialect(backend.type()).floatLiteralKind()
+            boolean edgeDecimal = com.legend.edge.PureText.EDGE_CONNECTION.dialect(backend.type()).floatLiteralKind()
                     == com.legend.sql.SqlExpr.FloatLit.Kind.DECIMAL;
             assertEquals(String.valueOf(edgeDecimal), String.valueOf(Lean.runAt(model, query,
                     StorelessRuntime.RUNTIME, backend, com.legend.testing.EdgeDoors.PURE).rows().get(0).get(0)),

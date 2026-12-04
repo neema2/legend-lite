@@ -1114,7 +1114,7 @@ class PlannerSurfaceTest {
             Map.entry("TypedQuery#executionPlan(String, Set<Feature>)", List.of(NAME, OPTION)),
             Map.entry("TypedQuery#projectPlan(String)", List.of(NAME)),
             // phase D (D1.0, 2026-11-12; merged 2026-11-15): the same doors in a plan style, the edge's supplier of
-            // upstream's spellings (PureText.UPSTREAM) or the product's own
+            // upstream's spellings (PureText.EDGE_CONNECTION) or the product's own
             Map.entry("TypedQuery#plan(String, PlanStyle)", List.of(NAME, OPTION)),
             Map.entry("TypedQuery#executionPlan(String, Set<Feature>, PlanStyle)", List.of(NAME, OPTION, OPTION)),
             Map.entry("TypedQuery#projectPlan(String, PlanStyle)", List.of(NAME, OPTION)),
@@ -2433,17 +2433,17 @@ class PlannerSurfaceTest {
                         () -> typed.get().executionPlan(runtime, Set.of())),
                 Map.entry("TypedQuery#projectPlan(String)", () -> typed.get().projectPlan(runtime)),
                 Map.entry("TypedQuery#plan(String, PlanStyle)",
-                        () -> typed.get().plan(runtime, com.legend.edge.PureText.UPSTREAM)),
+                        () -> typed.get().plan(runtime, com.legend.edge.PureText.EDGE_CONNECTION)),
                 Map.entry("TypedQuery#executionPlan(String, Set<Feature>, PlanStyle)",
-                        () -> typed.get().executionPlan(runtime, Set.of(), com.legend.edge.PureText.UPSTREAM)),
+                        () -> typed.get().executionPlan(runtime, Set.of(), com.legend.edge.PureText.EDGE_CONNECTION)),
                 Map.entry("TypedQuery#projectPlan(String, PlanStyle)",
-                        () -> typed.get().projectPlan(runtime, com.legend.edge.PureText.UPSTREAM)),
+                        () -> typed.get().projectPlan(runtime, com.legend.edge.PureText.EDGE_CONNECTION)),
                 Map.entry("Execution#run(TypedQuery, String, SessionSource, PlanSessions.Source, ProductRun.Establish,"
                         + " Set<Feature>, PlanStyle, Output, int)", () -> Execution.run(typed.get(), runtime, null, null,
-                        declared, Set.of(), com.legend.edge.PureText.UPSTREAM, null, 1)),
+                        declared, Set.of(), com.legend.edge.PureText.EDGE_CONNECTION, null, 1)),
                 Map.entry("Execution#runOnProjectDatabases(TypedQuery, String, String, PlanStyle, Output)",
                         () -> Execution.runOnProjectDatabases(typed.get(), runtime, null,
-                                com.legend.edge.PureText.UPSTREAM, null)),
+                                com.legend.edge.PureText.EDGE_CONNECTION, null)),
                 Map.entry("Execution#run(TypedQuery, String, SessionSource, PlanSessions.Source, ProductRun.Establish,"
                         + " Output)", () -> Execution.run(typed.get(), runtime, null, null, declared, null)),
                 Map.entry("Execution#run(TypedQuery, String, SessionSource, PlanSessions.Source, ProductRun.Establish,"

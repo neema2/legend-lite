@@ -507,7 +507,7 @@ class GeneratedTestDataProgramTest {
                 com.legend.testing.EdgeDoors.PURE), "t::RT",
                 // the edge's style: the generator's body binds legend-engine's plan handle (as run's, 2026-11-16),
                 // which the harness's step after inlining answers (C07, 2026-12-03)
-                ExecuteOptions.NONE.withJudgeMode(judge).withStyle(com.legend.edge.PureText.UPSTREAM)
+                ExecuteOptions.NONE.withJudgeMode(judge).withStyle(com.legend.edge.PureText.EDGE_CONNECTION)
                         .withUpstreamPlans(com.legend.compat.EnginePlanTexts.INSTANCE));
         org.junit.jupiter.api.Assertions.assertNull(com.legend.testexecutionplan.TestPlanJson.roundTripDifference(plan),
                 backend.name() + " " + judge);

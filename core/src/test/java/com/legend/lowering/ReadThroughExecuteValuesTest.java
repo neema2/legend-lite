@@ -81,14 +81,14 @@ class ReadThroughExecuteValuesTest {
         TypedQuery edge = Compiler.query(ctx, GRAPH).inEdition(com.legend.compiler.spec.edition.Edition.PURE);
         TypedSpec edgeSpliced = valuesRead(edge.body().get(edge.body().size() - 1));
         Compiler.LoweredQuery compat = com.legend.planner.Lowered.lower(edge.withBody(List.of(edgeSpliced)), "s::RT",
-                false, com.legend.edge.PureText.UPSTREAM);
+                false, com.legend.edge.PureText.EDGE_CONNECTION);
         SqlExpr atTheEdge = top(compat.plan());
         assertInstanceOf(SqlExpr.JsonArrayAgg.class, atTheEdge, "the edge's root is lite's array too");
         assertFalse(foldOverTheArray(atTheEdge), "no fold is written in SQL: the edge prints it in Java");
 
         // the streaming root (one object per row) never folds
         SqlExpr streamed = top(com.legend.planner.Lowered.lower(edge.withBody(List.of(edgeSpliced)), "s::RT", true,
-                com.legend.edge.PureText.UPSTREAM).plan());
+                com.legend.edge.PureText.EDGE_CONNECTION).plan());
         assertFalse(foldOverTheArray(streamed));
         assertFalse(streamed instanceof SqlExpr.JsonArrayAgg);
     }
@@ -107,10 +107,10 @@ class ReadThroughExecuteValuesTest {
         assertSame(serialize(chain).tree(), serialize(spliced).tree(), "one fetch tree, shared by both uses");
         assertFalse(serialize(chain).readThroughExecuteValues(), "the direct serialize is the program's own");
         SqlExpr direct = top(com.legend.planner.Lowered.lower(q.withBody(List.of(chain)), "s::RT", false,
-                com.legend.edge.PureText.UPSTREAM).plan());
+                com.legend.edge.PureText.EDGE_CONNECTION).plan());
         assertInstanceOf(SqlExpr.JsonArrayAgg.class, direct, "the direct serialize keeps the array at the edge");
         SqlExpr values = top(com.legend.planner.Lowered.lower(q.withBody(List.of(spliced)), "s::RT", false,
-                com.legend.edge.PureText.UPSTREAM).plan());
+                com.legend.edge.PureText.EDGE_CONNECTION).plan());
         assertInstanceOf(SqlExpr.JsonArrayAgg.class, values, "the values read is lite's array at the edge too");
     }
 

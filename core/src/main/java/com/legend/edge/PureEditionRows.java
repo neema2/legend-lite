@@ -57,7 +57,7 @@ public final class PureEditionRows implements EditionRows {
     }
 
     /** legend-engine's trace comment (legend-pure writes no activities; its door's style wrote legend-engine's words,
-     *  {@code PureText.UPSTREAM}, and still does: C05, L7, 2026-12-03). */
+     *  {@code PureText.EDGE_CONNECTION}, and still does: C05, L7, 2026-12-03). */
     @Override
     public TraceWords traceWords() {
         return EngineEditionRows.TRACE_WORDS;

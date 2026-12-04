@@ -35,15 +35,14 @@ public final class HarnessText {
     private HarnessText() {
     }
 
-    /** {@link PureText#UPSTREAM} for a test that sends legend-engine's H2 text to DuckDB or Postgres (core's edge
-     *  tests of {@code executeInDb} and of the referee's replay). */
-    public static final PlanStyle UPSTREAM = PureText.UPSTREAM.withWriters(HarnessText::writer);
-
-    /** {@link PureText#ENGINE_TESTS} for the relational corpus's lanes. */
-    public static final PlanStyle ENGINE_TESTS = PureText.ENGINE_TESTS.withWriters(HarnessText::writer);
+    /** THE HARNESS'S CONNECTION DATA: the edge's ({@link PureText#EDGE_CONNECTION}) with the harness's writers, its
+     *  DuckDB and Postgres, which translate legend-engine's H2 text where a lane runs elsewhere -- for the relational
+     *  corpus's lanes, PCT's harness doors, and core's edge tests of {@code executeInDb} and of the referee's replay.
+     *  (build 4 of the one-edition program, 2026-12-04: until then two constants, UPSTREAM and ENGINE_TESTS, equal by value once the edition left the style.) */
+    public static final PlanStyle HARNESS_CONNECTION = PureText.EDGE_CONNECTION.withWriters(HarnessText::writer);
 
     // (dialect(type), the harness's dialect of a database: gone with build 4, 2026-12-04 -- a test asks the harness's
-    // connection data, UPSTREAM.dialect(type))
+    // connection data, HARNESS_CONNECTION.dialect(type))
 
     /** The harness's writers ({@link PlanStyle.Writers}): its own DuckDB and Postgres, every other database's the
      *  product's on the connection's settings ({@code Databases.dialect}). Build 4, 2026-12-04: until then a style of

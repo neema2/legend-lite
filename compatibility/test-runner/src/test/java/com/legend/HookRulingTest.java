@@ -220,7 +220,14 @@ class HookRulingTest {
             Map.entry("com.legend.Execution#runOnProjectDatabases(com.legend.TypedQuery, java.lang.String, java.lang.String, com.legend.database.PlanStyle, com.legend.result.Output)",
                     "2026-11-18: a hook entry -- the product's own pipeline handed a PlanStyle, no legend-engine logic in its body (the orchestrator's ruling (6))"),
             Map.entry("com.legend.TypedQuery#projectPlan(java.lang.String, com.legend.database.PlanStyle)",
-                    "2026-11-18: a hook entry -- the product's own pipeline handed a PlanStyle, no legend-engine logic in its body (the orchestrator's ruling (6))"));
+                    "2026-11-18: a hook entry -- the product's own pipeline handed a PlanStyle, no legend-engine logic in its body (the orchestrator's ruling (6))"),
+            // + build 4 of the one-edition program, 2026-12-04 (its audit's fix 6: filed under EdgeOnlyMembersTest's
+            // RULED_J21, the parser ruling's list, until then): GROWN, pending the user's word -- the style's one hook's
+            // entry, PlanStyle.Writers handed to the edge's connection data, called by the tests' harness alone
+            // (HarnessText's constant; SystemArchitectureTest.connectionDataMadeOutsideItsMakers)
+            Map.entry("com.legend.database.PlanStyle#withWriters(com.legend.database.PlanStyle$Writers)",
+                    "2026-12-04: the style's hook entry -- the harness's writers handed to the edge's connection data;"
+                            + " pending the user's word on PlanStyle.Writers"));
             // (PlanStyle$TraceCell's constructor, a hook's own result type: gone 2026-12-03 with the trace cell, C05 of
             // the one-edition program -- legend-engine's words are its edition's, the type-checker's)
             // (the ResultEnvelopes facet's argument types, lowering.EnvelopeParts and RelationParts, HOOK_ENTRIES by the
@@ -498,10 +505,10 @@ class HookRulingTest {
         // connection is the door's connection data, the product's none and legend-engine's door its tests' declared one)
         assertTrue(PlanStyle.PRODUCT.objectReferenceConnection().isEmpty(),
                 "the product's object reference names no connection (register S362)");
-        assertTrue(com.legend.edge.PureText.UPSTREAM.objectReferenceConnection()
+        assertTrue(com.legend.edge.PureText.EDGE_CONNECTION.objectReferenceConnection()
                         .startsWith("{\"_type\":\"RelationalDatabaseConnection\""),
                 "legend-engine's door names its tests' declared connection: "
-                        + com.legend.edge.PureText.UPSTREAM.objectReferenceConnection());
+                        + com.legend.edge.PureText.EDGE_CONNECTION.objectReferenceConnection());
         // (VerdictWords' two forms -- lite's for the product, legend-pure's for the edge, one name in the plan -- went
         // 2026-11-21, item 3's S3: one catalog words every assert failure, so the style answers no words)
         // census J29's reads() went with A4 of the compatibility program (stage A ratified by the user 2026-11-19;
@@ -898,7 +905,7 @@ class HookRulingTest {
         assertEquals(List.of(),
                 notTheProducts(com.legend.edge.PureText::dialect), "a door's dialect that is not the product's: a"
                         + " mechanism of its own, which goes to its home (the edition, connection data), never a dialect");
-        assertTrue(notTheProducts(com.legend.compat.HarnessText.UPSTREAM::dialect).size() >= 2,
+        assertTrue(notTheProducts(com.legend.compat.HarnessText.HARNESS_CONNECTION::dialect).size() >= 2,
                 "the check bites: the tests' harness's own DuckDB and Postgres are named");
     }
 

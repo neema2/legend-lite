@@ -103,7 +103,7 @@ class EngineTablePlacementTest {
      *  edition ({@link #asWrittenWithNoRow}). Build 4 of the one-edition program, 2026-12-04: until then a style of
      *  pure/v1's in every part but the edition it handed the planner, the product's; the edition is the type-checker's
      *  since, set where the code is typed. */
-    static final PlanStyle AS_WRITTEN = PureText.PURE_V1;
+    static final PlanStyle AS_WRITTEN = PureText.EDGE_CONNECTION;
 
     private static final ModelContext MODELLED = Compiler.compileModel(MODEL);
 
@@ -113,7 +113,7 @@ class EngineTablePlacementTest {
 
     /** {@code query} planned as the door plans it. */
     private static String engines(ModelContext c, String query, String runtime) {
-        return PureV1Routes.asLegendEngine(Compiler.query(c, query)).plan(runtime, PureText.PURE_V1).sql();
+        return PureV1Routes.asLegendEngine(Compiler.query(c, query)).plan(runtime, PureText.EDGE_CONNECTION).sql();
     }
 
     private static String engines(String query) {

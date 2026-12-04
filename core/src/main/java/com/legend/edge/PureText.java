@@ -10,7 +10,7 @@ import com.legend.sql.dialect.SqlDialect;
 /**
  * THE EDGE'S SQL RENDER TARGET (phase D's D1.0; docs/DATA_DELIVERY_DESIGN_2026_11_10.md §6.1, Q15: "Pure's exact
  * texts at the edge, as the edge's own SQL render target"): the dialect source the compatibility harnesses and
- * routes hand the planner ({@link #UPSTREAM}) -- PCT's channel A, the corpus, pure/v1's upstream routes -- so the
+ * routes hand the planner ({@link #EDGE_CONNECTION}) -- PCT's channel A, the corpus, pure/v1's upstream routes -- so the
  * product's typed plan is spelled as legend-pure and legend-engine spell it. Each dialect here SUBCLASSES the
  * product's (open recursion: an arm the product's renderer reaches from inside its own walk is overridden, which a
  * wrapper could not do) and overrides ONLY the arms that spell upstream's text; an override that changes a product
@@ -96,9 +96,10 @@ public final class PureText {
     // 2026-12-02, the one-edition program's L8 (census C09) -- the arm is installed by the harness's door alone, so where
     // it runs its failed texts are appealed)
 
-    // (UPSTREAM, PURE_V1 and ENGINE_TESTS: since build 4 of the one-edition program, 2026-12-04, one value of
-    // connection data, declared below its two parts -- they differed only in the edition each handed the planner, which
-    // the type-checker alone reads now, TypedQuery.inEdition; the two-form kind went with it)
+    // (UPSTREAM, PURE_V1 and ENGINE_TESTS: one constant since build 4 of the one-edition program, 2026-12-04, EDGE_CONNECTION, declared below its two parts --
+    // the three differed only in the edition each handed the planner, which the type-checker alone reads now,
+    // TypedQuery.inEdition; equal by value once that went, they were three names for one value, which invites a later
+    // comparison with a named style; the two-form kind went with them)
 
     // (requirePureV1, an identity check refusing a style that was not pure/v1's at legend-engine's host doors: deleted
     // 2026-12-02, the one-edition program's L2, census C37 -- the doors name their own style, HostAnswers)
@@ -128,18 +129,14 @@ public final class PureText {
      *  2026-11-17; register S362.) */
     private static final String ENGINES_TEST_CONNECTION = engineTestConnection("GMT");
 
-    /** legend-engine's connection data: its database's session settings, and the test connection its object references
-     *  name. legend-pure's door, the pure/v1 routes and legend-engine's tests hand the same data; the edition each types
-     *  code in is the type-checker's, set by the door ({@code TypedQuery.inEdition}). Build 4, 2026-12-04: until then a
-     *  style each door implemented, which also handed the planner its edition. */
-    public static final PlanStyle UPSTREAM = new PlanStyle(ENGINES_H2_SETTINGS, ENGINES_TEST_CONNECTION,
+    /** THE EDGE'S CONNECTION DATA, legend-engine's: its database's session settings, the test connection its object
+     *  references name, and the product's writers. Every compatibility door plans with it -- legend-pure's (PCT's
+     *  legend-pure run, legend-pure's own tests), the pure/v1 routes, legend-engine's tests (the corpus, PCT's
+     *  legend-engine run, a project's service tests) -- and what tells the doors apart is the edition each admits code
+     *  in, the type-checker's ({@code TypedQuery.inEdition}, set by the door's admit). Build 4, 2026-12-04: until then
+     *  three styles each door implemented (UPSTREAM, PURE_V1, ENGINE_TESTS), which also handed the planner its edition. */
+    public static final PlanStyle EDGE_CONNECTION = new PlanStyle(ENGINES_H2_SETTINGS, ENGINES_TEST_CONNECTION,
             PlanStyle.PRODUCTS);
-
-    /** The pure/v1 routes' connection data: {@link #UPSTREAM}'s (their edition, legend-engine's, is the type-checker's). */
-    public static final PlanStyle PURE_V1 = UPSTREAM;
-
-    /** legend-engine's own tests' connection data: {@link #UPSTREAM}'s (their edition is the type-checker's). */
-    public static final PlanStyle ENGINE_TESTS = UPSTREAM;
 
     /** legend-engine's connection JSON of its test connection in {@code timeZone}: H2's, the one database legend-engine's
      *  tests declare (whatever database a lane runs on, the connection the tests declare is the one a reference names). */
@@ -161,7 +158,7 @@ public final class PureText {
     public static SqlDialect dialect(DatabaseType type) {
         // (an arm of its own for H2, given legend-engine's settings, until build 4, 2026-12-04: the settings are
         // connection data the product's owner hands its H2 dialect, Databases.dialect(type, settings))
-        return UPSTREAM.dialect(type);
+        return EDGE_CONNECTION.dialect(type);
     }
 
     // (H2, the edge's subclass that read legend-engine's settings from the style: gone with P8, 2026-12-02 -- the door's

@@ -48,7 +48,7 @@ class EdgeLiveSourceTest {
         com.legend.compat.RawLedger.Recorder recorder = new com.legend.compat.RawLedger.Recorder();
         // the compatibility edge's run: its style and its hook together (census C1, 2026-11-17)
         ExecuteOptions options = ExecuteOptions.recording(new com.legend.compat.CompatEdge(recorder, DataStores.none()),
-                DataStores.none()).withStyle(com.legend.edge.PureText.UPSTREAM);
+                DataStores.none()).withStyle(com.legend.edge.PureText.EDGE_CONNECTION);
         try (Connection c = DeliveryFixtures.session(PLATFORM)) {
             Collector edged = new Collector();
             TestExecution.runProgram(

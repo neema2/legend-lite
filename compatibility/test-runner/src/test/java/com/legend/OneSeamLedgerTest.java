@@ -172,7 +172,13 @@ class OneSeamLedgerTest {
             // (com.legend.database.PlanStyle, 17: gone with build 4 of the one-edition program, 2026-12-04 -- the style is a record of connection data no door
             // implements; a down move)
             // + build 4 of the one-edition program, 2026-12-04: the style's one hook, its writers (PlanStyle#dialect -> of); GROWN, pending the user's word -- the
-            // hook the build names, the SQL dialect layer's one entry
+            // hook the build names, the SQL dialect layer's one entry. THE HONEST NUMBER IS 7, not 1 (the audit of build
+            // 4, fix 3): the one call is PlanStyle#dialect, an instance wrapper this measure does not follow, and seven
+            // places outside the edge call it -- planner.PlanAllocations (an activity's SQL), planner.PlanEnv (a Float
+            // literal's kind), planner.PlanMaker (a target decided), planner.SystemCatalog and planner.SystemRoutes (the
+            // system catalog's engine), testplan.TestPlanner (a body's target), testplan.BodyDriver (a body moved to
+            // another target). So "PlanStyle 17 -> Writers 1" is mostly the measure not following that wrapper: by the
+            // goal's definition ("directly or through a wrapper") it is 17 -> 7
             Map.entry("com.legend.database.PlanStyle$Writers", 1),
             Map.entry("com.legend.error.ErrorRecord$Words", 1),
             Map.entry("com.legend.planner.AfterInlining", 6),

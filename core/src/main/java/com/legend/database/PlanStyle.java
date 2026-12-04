@@ -34,6 +34,14 @@ public record PlanStyle(List<SqlDialect.Setting> settings, String objectReferenc
      * <p>THIS IS A HOOK, the SQL dialect layer's one entry, and it is pending the user's ruling. It is not data because
      * a dialect holds state while it writes a statement, so each use needs a new one, which a value cannot hand out;
      * stateless dialects, which would let this be a map of values, are a follow-up outside the one-edition program.
+     *
+     * <p>ITS CALLS, HONESTLY COUNTED: one direct call, {@link #dialect}, and through it SEVEN places outside the edge
+     * where the planner asks for a database's writer, whoever is asking -- {@code planner.PlanAllocations} (an
+     * activity's SQL), {@code planner.PlanEnv} (a Float literal's kind), {@code planner.PlanMaker} (a target decided),
+     * {@code planner.SystemCatalog} and {@code planner.SystemRoutes} (the system catalog's engine),
+     * {@code testplan.TestPlanner} (a body's target) and {@code testplan.BodyDriver} (a body moved to another target).
+     * By the one-seam goal's definition ("directly or through a wrapper") that is 7; {@code OneSeamLedgerTest} pins 1,
+     * because it follows a static wrapper and not an instance one (the audit of build 4, fix 3, 2026-12-04).
      */
     @FunctionalInterface
     public interface Writers {

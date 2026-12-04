@@ -95,7 +95,7 @@ class EdgeNetPlantedTest {
         return com.legend.edge.PureComparisons.asPures(com.legend.Compiler.query(
                         com.legend.Compiler.compileModel(PctBackend.withStorelessRuntime("")), query))
                 .executionPlan(com.legend.testbackend.StorelessRuntime.RUNTIME, java.util.Set.of(),
-                        com.legend.edge.PureText.UPSTREAM);
+                        com.legend.edge.PureText.EDGE_CONNECTION);
     }
 
     private static final String TDS = "|#TDS\n  id, name\n  2, b\n  1, a\n#";

@@ -78,7 +78,7 @@ class PlanStyleSurfaceTest {
     // (ALL and OVERRIDERS, each implementer of PlanStyle and the style methods it declared -- PlanStyle$1 (the
     // product's), PureText$1, $2 and $3 (legend-pure's, the pure/v1 routes', legend-engine's tests') and
     // compat.HarnessText$Style: gone with build 4 of the one-edition program, 2026-12-04 -- the style is a record, which
-    // no class implements; the doors hand one value of connection data, PureText.UPSTREAM; a down move)
+    // no class implements; the doors hand one value of connection data, PureText.EDGE_CONNECTION; a down move)
 
     private static String signature(Method m) {
         return m.getName() + Arrays.stream(m.getGenericParameterTypes()).map(java.lang.reflect.Type::getTypeName)

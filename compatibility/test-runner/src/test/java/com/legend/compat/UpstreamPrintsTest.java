@@ -67,7 +67,7 @@ class UpstreamPrintsTest {
     /** The compatibility edge's options, every statement the run sends recorded by {@code sent}. */
     private static com.legend.testdoor.ExecuteOptions options(RawLedger.Recorder sent) {
         return com.legend.testdoor.ExecuteOptions.recording(new CompatEdge(sent, com.legend.executionplan.DataStores.none()),
-                com.legend.executionplan.DataStores.none()).withStyle(PureText.UPSTREAM);
+                com.legend.executionplan.DataStores.none()).withStyle(PureText.EDGE_CONNECTION);
     }
 
     /** The statements a run of {@code body} sends; an assert that does not hold has sent its statements all the

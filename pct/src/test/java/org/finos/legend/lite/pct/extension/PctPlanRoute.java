@@ -187,7 +187,7 @@ final class PctPlanRoute {
         java.util.List<String> edge;
         try {
             edge = statements(query.executionPlan(com.legend.testbackend.StorelessRuntime.RUNTIME, features,
-                    com.legend.edge.PureText.UPSTREAM));
+                    com.legend.edge.PureText.EDGE_CONNECTION));
         } catch (RuntimeException e) {
             // the measurement never fails the case it measures: a plan it cannot remake is reported by its class
             return "EDGE_REPLAN_REFUSES\t" + e.getClass().getSimpleName();

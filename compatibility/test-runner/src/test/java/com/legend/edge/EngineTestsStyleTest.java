@@ -21,10 +21,10 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * LEGEND-ENGINE'S OWN TESTS' STYLE ({@link PureText#ENGINE_TESTS}; the edition program's step 3, 2026-11-26): a test
+ * LEGEND-ENGINE'S OWN TESTS' STYLE ({@link PureText#EDGE_CONNECTION}; the edition program's step 3, 2026-11-26): a test
  * of legend-engine's is Pure code around the queries it hands to {@code execute()}. The queries get legend-engine's
  * meaning (its table's rows); the test's own code is stamped and keeps Pure's, also where it works on a frame's rows.
- * Each case is read against the same body planned under {@link PureText#UPSTREAM}, legend-pure's door, whose edition
+ * Each case is read against the same body planned under {@link PureText#EDGE_CONNECTION}, legend-pure's door, whose edition
  * is lite's but for where equal numbers of different types land ({@link PureTable}; no case here has such a list): the
  * two plans are the same text exactly where no call of a query's is one the table answers.
  */
@@ -66,15 +66,15 @@ class EngineTestsStyleTest {
     }
 
     /** A door of a test body: how it admits one, and the connection data it plans with. Build 4, 2026-12-04: until
-     *  then the admit was chosen by comparing the style with {@link PureText#UPSTREAM}; the two doors' connection
+     *  then the admit was chosen by comparing the style with {@link PureText#EDGE_CONNECTION}; the two doors' connection
      *  data is one value now, so each case names its door. */
     private record Door(java.util.function.UnaryOperator<TypedQuery> admit, PlanStyle style) { }
 
     /** legend-pure's tests' door. */
-    private static final Door PURES = new Door(UpstreamTestBodies::admittedForPure, PureText.UPSTREAM);
+    private static final Door PURES = new Door(UpstreamTestBodies::admittedForPure, PureText.EDGE_CONNECTION);
 
     /** legend-engine's runners' door. */
-    private static final Door ENGINES = new Door(UpstreamTestBodies::admitted, PureText.ENGINE_TESTS);
+    private static final Door ENGINES = new Door(UpstreamTestBodies::admitted, PureText.EDGE_CONNECTION);
 
     /** {@code body}'s test plan at {@code door}, as text. */
     private static String planned(String body, Door door) {

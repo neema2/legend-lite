@@ -58,7 +58,7 @@ class BodyRouterParityTest {
 
     /** The door whose parts an engine-text program runs with: legend-pure's, for the corpus's harness -- its style in the
      *  tests' harness's dialects and the SQL-text arm (the one-edition program's L8, 2026-12-02: the arm is installed by
-     *  the doors' one definition, no longer a facet of HarnessText.UPSTREAM). */
+     *  the doors' one definition, no longer a facet of HarnessText.HARNESS_CONNECTION). */
     private static final com.legend.compat.HarnessDoor UPSTREAMS = com.legend.compat.HarnessDoor.PURE;
 
     /** Whether {@code body} runs in the edge's style: under the compatibility rules, or binding legend-engine's plan
@@ -2252,7 +2252,7 @@ class BodyRouterParityTest {
         boolean edgeStyle = edgeStyle(body);
         // the edge's style in the tests' harness's dialects: the SQL-text assert's arm is the harness's (step 9's S3,
         // 2026-11-30: the shipped edge's styles judge no legend-engine SQL text)
-        try (Connection c = backend.open(edgeStyle ? com.legend.compat.HarnessText.UPSTREAM
+        try (Connection c = backend.open(edgeStyle ? com.legend.compat.HarnessText.HARNESS_CONNECTION
                 : com.legend.database.PlanStyle.PRODUCT)) {
             try (Statement st = c.createStatement()) {
                 for (String sql : setup) {
@@ -2264,7 +2264,7 @@ class BodyRouterParityTest {
             // none (the plan-as-data design's step 8, 2026-11-08: an edge implies the compatibility rules)
             // (the edge's style in the tests' harness's dialects, and the SQL-text arm, are legend-pure's door's parts
             // for the corpus's harness since the one-edition program's L8, 2026-12-02: UPSTREAMS.dressed; until then the
-            // arm was a facet of HarnessText.UPSTREAM)
+            // arm was a facet of HarnessText.HARNESS_CONNECTION)
             ExecuteOptions options = (COMPAT.get()
                     ? UPSTREAMS.dressed(ExecuteOptions.recording(new com.legend.compat.CompatEdge(recorder,
                             com.legend.executionplan.DataStores.none()), com.legend.executionplan.DataStores.none()),

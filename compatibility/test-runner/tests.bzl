@@ -22,6 +22,9 @@ COMPAT_TEST_SRCS = [
     "src/test/java/com/legend/compat/HostEqualityTest.java",
     # an edge's hearing opens on a plan the host judge planned alone (the one-seam program's build C, 2026-12-04)
     "src/test/java/com/legend/compat/HostJudgeAloneTest.java",
+    # each door's admit types its code in its door's edition (build 4 of the one-edition program, 2026-12-04, its audit's
+    # fix 1: the planner's check that a body was typed in its style's edition went with build 4)
+    "src/test/java/com/legend/edge/DoorEditionsTest.java",
     "src/test/java/com/legend/edge/EngineSubstitutesTest.java",
     "src/test/java/com/legend/edge/EngineTestsStyleTest.java",
     "src/test/java/com/legend/edge/InCollectionSpliceRefusalTest.java",

@@ -51,7 +51,7 @@ public enum HarnessDoor {
     // its PCT with no store)
     PURE(UpstreamTestBodies::admittedForPure, com.legend.edge.PureComparisons::asPures,
             com.legend.edge.PureMessages::compile, query -> com.legend.edge.PrintedRelations.lift(query, true),
-            (query, runtime) -> query, com.legend.edge.PureText.UPSTREAM, HarnessText.UPSTREAM, Edge.COMPATIBILITY,
+            (query, runtime) -> query, com.legend.edge.PureText.EDGE_CONNECTION, HarnessText.HARNESS_CONNECTION, Edge.COMPATIBILITY,
             EnumSet.of(JudgeMode.HOST), JudgeMode.HOST),
     // legend-engine's door: a body read and planned as the product's legend-engine door for a body reads and plans it
     // (EngineProjectAudience, a project's own tests: the door defined once there, this one built on it -- L8, C30, the
@@ -60,7 +60,7 @@ public enum HarnessDoor {
     // whole as its own PCT adapter sends it (see the class's note), the compatibility edge, the host judge alone
     ENGINE(EngineProjectAudience::read, com.legend.edge.EngineComparisons::asTheDatabases,
             com.legend.edge.PureMessages::compile, query -> com.legend.edge.PrintedRelations.lift(query, false),
-            HarnessDoor::underTheRuntime, EngineProjectAudience.BODY_STYLE, HarnessText.ENGINE_TESTS,
+            HarnessDoor::underTheRuntime, PureText.EDGE_CONNECTION, HarnessText.HARNESS_CONNECTION,
             Edge.COMPATIBILITY, EnumSet.of(JudgeMode.HOST), JudgeMode.HOST);
 
     /** The property, read here alone. */

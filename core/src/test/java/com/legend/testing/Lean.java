@@ -78,7 +78,7 @@ public final class Lean {
     }
 
     /** {@link #run(String, String, String, Connection)} through {@code door}: typed in its edition and planned with its
-     *  connection data (the compatibility edge's, {@code edge.PureText.UPSTREAM}, raises legend-pure's sentence -- a size
+     *  connection data (the compatibility edge's, {@code edge.PureText.EDGE_CONNECTION}, raises legend-pure's sentence -- a size
      *  or a value a test pins: the D part 1 audit's S5, 2026-11-15). */
     public static Result runAt(String model, String query, @com.legend.base.Nullable String runtime, Connection c,
             Door door) {

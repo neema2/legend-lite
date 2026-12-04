@@ -15,6 +15,17 @@ public final class PlantedUnadmittedDoor {
     }
 
     static Object plan(com.legend.TypedQuery query, String runtime) {
-        return query.plan(runtime, com.legend.edge.PureText.PURE_V1);
+        return query.plan(runtime, com.legend.edge.PureText.EDGE_CONNECTION);
+    }
+
+    /** The same door taking a writer of the edge's connection data through the edge's method, not its field (the audit
+     *  of build 4, fix 4). */
+    static final class Writer {
+        private Writer() {
+        }
+
+        static Object write() {
+            return com.legend.edge.PureText.dialect(com.legend.model.ConnectionDefinition.DatabaseType.DuckDB);
+        }
     }
 }
