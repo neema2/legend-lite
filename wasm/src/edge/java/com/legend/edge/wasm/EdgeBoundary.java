@@ -10,7 +10,9 @@ package com.legend.edge.wasm;
  * {@code PureV1Routes}, and its host answers, {@code HostAnswers}, in upstream's style), as the server does. Moved
  * from {@code planner.Boundary} unchanged; the boundary keeps lite's own operations, and the bundles that carry these
  * are rooted at the edge as the server is (the orchestrator's extension of ruling A4). This host's models are the
- * boundary's ({@code Boundary.withModelText}).
+ * boundary's ({@code Boundary.heldModels}), and lite's own paths are the boundary's to answer ({@code Boundary.liteV1};
+ * the one-edition program's build 7, 2026-12-04: the edge answered them with a copy of the boundary's models and a
+ * refusing runner of its own until then).
  */
 public final class EdgeBoundary {
 
@@ -33,23 +35,12 @@ public final class EdgeBoundary {
                     + " (executePlan) and asks for its answer (executeJsonAnswer, executeArrowAnswer)");
         };
         // legend-engine's routes are the edge's, lite's own the product's (phase D's D1.0b, 2026-11-12): routed by the
-        // path's prefix, as the server mounts them
+        // path's prefix, as the server mounts them; lite's own answered by the product's boundary (build 7, 2026-12-04)
         return path.startsWith(com.legend.edge.PureV1Routes.PREFIX)
-                ? com.legend.edge.PureV1Routes.route(path, rawQuery.isEmpty() ? null : rawQuery, body, noRun, HELD)
-                : com.legend.server.LiteV1Api.route(path, body, (query, runtime, values, output) -> {
-                    throw new IllegalArgumentException("this engine runs no query itself: the host runs the plan"
-                            + " (query/plan) with its own runner");
-                }, HELD);
+                ? com.legend.edge.PureV1Routes.route(path, rawQuery.isEmpty() ? null : rawQuery, body, noRun,
+                        planner.Boundary.heldModels())
+                : planner.Boundary.liteV1(path, body);
     }
-
-    /** A request's model given as text: the one this host holds for that text, compiled no more, else compiled for the
-     *  request (HeldModels.withText). */
-    private static final com.legend.server.LiteV1Api.Models HELD = new com.legend.server.LiteV1Api.Models() {
-        @Override
-        public <T> T with(String text, java.util.function.Function<com.legend.compiler.element.ModelContext, T> use) {
-            return planner.Boundary.withModelText(text, use);
-        }
-    };
 
     /**
      * Execute's plan half in upstream's Arrow format (LiteV1Api.arrowPlan): the SQL to run and the Arrow schema

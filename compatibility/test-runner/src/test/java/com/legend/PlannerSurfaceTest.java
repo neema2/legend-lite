@@ -198,10 +198,11 @@ class PlannerSurfaceTest {
             // 2026-11-17: Python's native edge half calls it)
             door("refused", p("message", MESSAGE)),
             door("holdModel", p("model", MODEL_TEXT)),
-            // a request's model text compiled once by this host's held models, for the edge's routes (EdgeBoundary; F's
-            // A1, 2026-11-17): unlisted until step 2c, which found it so
-            new Door("withModelText", List.of(p("text", MODEL_TEXT),
-                    new Param("use", java.util.function.Function.class, CALLBACK)), Map.of()),
+            // this host's held models and lite's own paths, for the edge's pure/v1 export (EdgeBoundary; the one-edition
+            // program's build 7, 2026-12-04: the edge's copy of the models went, and withModelText, which it called, with
+            // it; the route is LiteV1Api.route's, as the server's: its paths ROUTE, its body each operation's request)
+            door("heldModels"),
+            door("liteV1", p("path", ROUTE), p("body", ROUTE_BODY)),
             // merged main 3a217086a (#81), 2026-11-14: a model held over a library (both Pure text, compiled by the planner)
             door("holdModelOver", p("model", MODEL_TEXT), p("library", MODEL_TEXT)),
             door("releaseModel", handle()),
@@ -923,7 +924,11 @@ class PlannerSurfaceTest {
      *  the project's elements as protocol JSON, never the request's); or a field of the class's relation, a lambda's
      *  protocol JSON ({@link Kind#LAMBDA}), which the protocol reader closes (register S29). */
     static final Set<String> CLOSED_ROUTE_FILES = Set.of("ModelChanges.java", "CreateClass.java",
-            "CreateAssociation.java", "CreateDataSpace.java");
+            "CreateAssociation.java", "CreateDataSpace.java",
+            // the tab boundary's door for lite's own paths (planner.Boundary.liteV1; the one-edition program's build 7,
+            // 2026-12-04: moved from the edge's pure/v1 door, which dispatched them until then): its body is lite's own
+            // routes' bodies, dispatched by path through LiteV1Api.route, each CLOSED by its reason (LITE_ROUTES)
+            "liteV1(body)");
 
     /** LITE'S OWN ROUTES, EACH BY ITS REASON (the final audit of 9af16fbe58's J4, 2026-11-14: #TS's two sat under the
      *  {@code LiteV1Api.java} row of {@link #UPSTREAM_PROTOCOL}, open, though upstream has no #TS): every

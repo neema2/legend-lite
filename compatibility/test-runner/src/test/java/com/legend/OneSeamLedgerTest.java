@@ -200,9 +200,11 @@ class OneSeamLedgerTest {
             Map.entry("com.legend.result.ResultSink", 5),
             Map.entry("com.legend.server.LegendHttpServer$Mount", 1),
             Map.entry("com.legend.server.LegendHttpServer$Routes", 3),
-            Map.entry("com.legend.server.LiteV1Api$Models", 6),
+            // (server.LiteV1Api$Models, 6, and server.LiteV1Planning$Runner, 2: gone 2026-12-04, the one-edition program's
+            // build 7, its (a) -- the WebAssembly edge hands lite's own paths and its held models to the product's tab
+            // boundary, planner.Boundary, so no edge class implements either any more; a shrink, unpinned by this
+            // guard's own rule)
             Map.entry("com.legend.server.LiteV1Api$Runner", 0),
-            Map.entry("com.legend.server.LiteV1Planning$Runner", 2),
             Map.entry("com.legend.server.MountProvider", 3),
             // (com.legend.sql.SqlRewriter, 1: no longer a hook, 2026-12-04, the one-edition program's build 3, the user's ruling "Okay we can delete the second PlanGen" -- the edge's
             // classes that implemented it, legend-engine's in-list protocol and plan variables, deleted; the product's

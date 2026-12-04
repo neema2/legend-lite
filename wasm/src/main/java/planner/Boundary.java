@@ -44,13 +44,6 @@ public final class Boundary {
     /** This host's held models: the module's (one per module instance, a worker's own) or Python's library's. */
     private static final com.legend.HeldModels MODELS = new com.legend.HeldModels();
 
-    /** A request's model given as text, the one this host holds for that text, compiled no more, else compiled for the
-     *  request ({@link com.legend.HeldModels#withText}): how the edge's routes (EdgeBoundary) share this host's models. */
-    public static <T> T withModelText(String text,
-            java.util.function.Function<com.legend.compiler.element.ModelContext, T> use) {
-        return MODELS.withText(text, use);
-    }
-
     /** {@link com.legend.HeldModels#hold}: the handle that names {@code model}, compiled the first time it is held. */
     public static int holdModel(String model) {
         return MODELS.hold(model);
@@ -102,6 +95,30 @@ public final class Boundary {
             return MODELS.withText(text, use);
         }
     };
+
+    /** This host's models, as a route reads a request's model text ({@link #HELD}): the ones the engine module's
+     *  {@code pure/v1} export hands legend-engine's routes (com.legend.edge.wasm.EdgeBoundary; the one-edition program's
+     *  build 7, 2026-12-04: until then the edge kept a copy of this object, a second implementation of the routes'
+     *  models). */
+    public static com.legend.server.LiteV1Api.Models heldModels() {
+        return HELD;
+    }
+
+    /**
+     * LITE'S OWN API V1 BY ITS PATH ({@code /api/lite/v1/<operation>}), routed as the server routes it
+     * ({@link com.legend.server.LiteV1Api#route}), on this host's held models: how the engine module's {@code pure/v1}
+     * export answers lite's own paths (com.legend.edge.wasm.EdgeBoundary). This host runs no query itself, so a
+     * {@code query/run} is refused, naming what is served: the host runs the plan ({@code query/plan}) with its own
+     * runner. Moved from the edge unchanged (the one-edition program's build 7, 2026-12-04: the edge served lite's paths
+     * with its own copy of the models and its own refusing runner, which made both of the routes' types hooks the edge
+     * implements); the route plans as the server's does ({@code TypedQuery::projectPlan}), as the edge's did.
+     */
+    public static com.legend.server.LiteV1Api.Answer liteV1(String path, String body) {
+        return com.legend.server.LiteV1Api.route(path, body, (query, runtime, values, output) -> {
+            throw new IllegalArgumentException("this engine runs no query itself: the host runs the plan"
+                    + " (query/plan) with its own runner");
+        }, HELD);
+    }
 
     /** {@code operation}'s request answered by the one road, on this host's models and the tab's plans. */
     private static String operate(String operation, String request) {
