@@ -104,7 +104,9 @@ public final class SqlTextAtTheDoor {
         if (statement instanceof TypedNativeCall call && call.args().size() == 2
                 && com.legend.builtin.NativeFn.Verdict.of(com.legend.compiler.spec.typed.Calls.calleeIdOf(call))
                         .orElse(null) == com.legend.builtin.NativeFn.Verdict.ASSERT_EQUALS) {
-            return execRead(call, lets, prefix, typed);
+            TypedSpec n = execRead(call.args(), true, "assertEquals", "assertEquals", listenerOf(call), lets, prefix,
+                    typed, call.info());
+            return n != null ? n : producer(call, lets, prefix, typed);
         }
         if (statement instanceof TypedUserCall root) {
             String fqn = root.callee().qualifiedName();
@@ -120,11 +122,12 @@ public final class SqlTextAtTheDoor {
 
     /** {@code assertEquals(golden, sqlRemoveFormatting($result))} (or {@code sql($result)}), the first statement, the
      *  frame's values route (the arm's {@code tryArmExecRead}). */
-    private static @Nullable TypedSpec execRead(TypedNativeCall call, List<TypedSpec> lets, List<TypedSpec> prefix,
-            TypedQuery typed) {
+    private static @Nullable TypedSpec execRead(List<TypedSpec> raw, boolean narrow, String name,
+            @Nullable String family, String listenerName, List<TypedSpec> lets, List<TypedSpec> prefix,
+            TypedQuery typed, com.legend.compiler.element.type.ExprType info) {
         com.legend.compiler.spec.SpecCompiler specs = typed.specs();
-        List<TypedSpec> args = com.legend.compiler.spec.ExecuteChainAssembly.narrowSideStamps(call.args(), prefix,
-                specs);
+        List<TypedSpec> args = narrow ? com.legend.compiler.spec.ExecuteChainAssembly.narrowSideStamps(raw, prefix,
+                specs) : raw;
         if (SqlTextVerdicts.findProducer(args.get(0), prefix) != null
                 || SqlTextVerdicts.findProducer(args.get(1), prefix) != null) {
             return null;   // a toSQLString producer: not this shape
@@ -156,10 +159,59 @@ public final class SqlTextAtTheDoor {
                 : SqlTextVerdicts.populationShape(SqlTextReferee.stripChainedPlanWarning(golden), fm.query()) != null) {
             return null;
         }
-        String listenerName = com.legend.builtin.Comparisons.name(
+        return node(listenerName, family, name, golden, goldenSide, true, oursSide,
+                com.legend.compiler.spec.AssertConditions.valuesRead(read.args().get(0)), fm, prefix, typed, info);
+    }
+
+    private static String listenerOf(TypedSpec call) {
+        return com.legend.builtin.Comparisons.name(
                 java.util.Objects.requireNonNull(com.legend.compiler.spec.typed.Calls.calleeOf(call)));
-        return node(listenerName, "assertEquals", "assertEquals", golden, goldenSide, true, oursSide,
-                read.args().get(0), fm, prefix, typed, call.info());
+    }
+
+    /** {@code assertEquals(golden, toSQLString({|q}, mapping, DatabaseType.H2, ext))} (its producer let-bound or in
+     *  place): the dialect written as an enumeration's value, the query one statement (the arm's {@code tryArm}). */
+    private static @Nullable TypedSpec producer(TypedNativeCall call, List<TypedSpec> lets, List<TypedSpec> prefix,
+            TypedQuery typed) {
+        List<TypedSpec> args = com.legend.compiler.spec.ExecuteChainAssembly.narrowSideStamps(call.args(), prefix,
+                typed.specs());
+        com.legend.compiler.spec.NativeDispatch.RoutineCall p0 = SqlTextVerdicts.findProducer(args.get(0), prefix);
+        com.legend.compiler.spec.NativeDispatch.RoutineCall p1 = SqlTextVerdicts.findProducer(args.get(1), prefix);
+        if ((p0 == null) == (p1 == null)) {
+            return null;
+        }
+        TypedSpec oursSide = p0 != null ? args.get(0) : args.get(1);
+        TypedSpec goldenSide = p0 != null ? args.get(1) : args.get(0);
+        com.legend.compiler.spec.NativeDispatch.RoutineCall producer = p0 != null ? p0 : p1;
+        com.legend.edge.SqlTextInputs in = com.legend.edge.SqlTextInputs.of(producer, prefix);
+        TypedSpec lamArg = in == null ? null : com.legend.compiler.spec.typed.Lets.bound(in.query(), prefix);
+        if (in == null || !(lamArg instanceof TypedLambda lam) || lam.body().size() != 1
+                || !(in.mapping() instanceof TypedPackageableRef mapping)
+                || !(in.dialect() instanceof com.legend.compiler.spec.typed.TypedEnumValue db)
+                || !com.legend.testplan.RefereeCopy.DATABASE.name().equals(db.value())
+                || !aText(goldenSide, false) || !aText(oursSide, true)) {
+            return null;   // a runtime's dialect, a foreign one, a query of several statements: the arm's
+        }
+        com.legend.compiler.spec.typed.ExecutionContext legCtx =
+                EdgeEngineTestText.TO_NON_EXECUTABLE_SQL_STRING.equals(producer.fqn())
+                        ? nonExecutable(com.legend.compiler.spec.typed.ExecutionContext.NONE)
+                        : com.legend.compiler.spec.typed.ExecutionContext.NONE;
+        TypedSpec query = lam.body().get(0);
+        TypedSpec rowsRead = SqlTextReferee.fromWrapped(query, mapping, legCtx);
+        Frame fm = new Frame(mapping.fullPath(), SqlTextVerdicts.rootClassFqn(lam), ReplayGates.of(query, prefix),
+                com.legend.testplan.EngineTextPlanning.unpagedRead(rowsRead), lam, legCtx);
+        return node(listenerOf(call), "assertEquals", "assertEquals", literal(goldenSide, prefix), goldenSide, true,
+                oursSide, rowsRead, fm, prefix, typed, call.info());
+    }
+
+    /** {@code base} with legend-engine's nonExecutable post-processor installed (the arm's {@code legContext}). */
+    private static com.legend.compiler.spec.typed.ExecutionContext nonExecutable(
+            com.legend.compiler.spec.typed.ExecutionContext base) {
+        return base.postProcessors().nonExecutable() ? base : new com.legend.compiler.spec.typed.ExecutionContext(
+                base.mapping(), base.runtime(), base.chainMappings(), base.jsonSources(), base.sqlSetups(),
+                base.csvSetups(), base.connectionName(), base.quoteIdentifiers(), base.timeZone(), base.databaseType(),
+                base.connectionInstance(), base.storeFqn(), base.driverTablePk(), base.importDataFlowColumns(),
+                new com.legend.compiler.spec.typed.ExecutionContext.PostProcessors(base.postProcessors().tableReplace(),
+                        base.postProcessors().extractCtes(), true), base.features());
     }
 
     /** {@code assertSameSQL(golden, $result)}, its Result actual read as {@code sqlRemoveFormatting($result)} (the arm's
@@ -171,9 +223,13 @@ public final class SqlTextAtTheDoor {
         }
         TypedSpec goldenSide = root.args().get(0);
         TypedSpec resultArg = root.args().get(1);
-        if (resultArg.info().type() == com.legend.compiler.element.type.Type.Primitive.STRING
-                || !aText(goldenSide, false)) {
-            return null;   // the String overload: the exec-read arm's, left as written
+        if (resultArg.info().type() == com.legend.compiler.element.type.Type.Primitive.STRING) {
+            // the String overload: the exec-read arm over the root's own arguments, under the root's name
+            return execRead(root.args(), false, "assertSameSQL", null,
+                    com.legend.builtin.Comparisons.name(root.callee().qualifiedName()), lets, prefix, typed, root.info());
+        }
+        if (!aText(goldenSide, false)) {
+            return null;
         }
         TypedSpec strip = SqlTextReferee.sqlStripRead(resultArg, typed.context());
         TypedNativeCall ec = frameOf(resultArg, lets);
@@ -182,7 +238,8 @@ public final class SqlTextAtTheDoor {
         }
         Frame fm = frame(ec, prefix, typed.specs());
         return node(com.legend.builtin.Comparisons.name(root.callee().qualifiedName()), null, "assertSameSQL",
-                literal(goldenSide, prefix), goldenSide, false, strip, resultArg, fm, prefix, typed, root.info());
+                literal(goldenSide, prefix), goldenSide, false, strip,
+                com.legend.compiler.spec.AssertConditions.valuesRead(resultArg), fm, prefix, typed, root.info());
     }
 
     /** {@code assertEqualsH2Compatible(legacy, upgraded, <sql read of $result>)}, the first statement, the main route
@@ -213,7 +270,8 @@ public final class SqlTextAtTheDoor {
         }
         return node(com.legend.builtin.Comparisons.name(root.callee().qualifiedName()), null,
                 "assertEqualsH2Compatible", literal(goldenSide, prefix), goldenSide, true, actualSide,
-                read.args().get(0), fm, prefix, typed, root.info());
+                com.legend.compiler.spec.AssertConditions.valuesRead(read.args().get(0)), fm, prefix, typed,
+                root.info());
     }
 
     /** Whether {@code side} is a text the arm reads: a String to one, or for our text an Any to one. */
@@ -245,11 +303,11 @@ public final class SqlTextAtTheDoor {
     /** The node: the golden (its literal where the door read one, stripped where the arm strips it) and our text
      *  compared; our rows ({@code $result.values}) and the page population on demand; the door's record. */
     private static TypedSpec node(String listenerName, @Nullable String family, String name, @Nullable String golden,
-            TypedSpec goldenSide, boolean strip, TypedSpec oursSide, TypedSpec resultArg, Frame fm,
+            TypedSpec goldenSide, boolean strip, TypedSpec oursSide, TypedSpec rowsRead, Frame fm,
             List<TypedSpec> prefix, TypedQuery typed, com.legend.compiler.element.type.ExprType info) {
         String g = golden == null ? null : strip ? SqlTextReferee.stripChainedPlanWarning(golden) : golden;
         List<TypedSpec> demand = new ArrayList<>(2);
-        demand.add(com.legend.compiler.spec.AssertConditions.valuesRead(resultArg));
+        demand.add(rowsRead);
         if (fm.populationRead() != null) {
             demand.add(fm.populationRead());
         }
