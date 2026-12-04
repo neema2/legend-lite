@@ -1,0 +1,53 @@
+# (d), revised: static, name-based reachability of core/src/main/java/com/legend/edge at d740539; roots: every main source outside the edge package AND every META-INF/services registration (the audit: EngineMount is the shipped server's legend-engine mount); EnginePlans cut to its DDL and seed members
+## as is
+unreached edge classes: 9 lines 1433
+  EngineAllocations	177
+  EnginePlanRows	146
+  PlanConn	40
+  PlanEnvelope	57
+  PlanNode	59
+  PurePrint	84
+  RelationalMapperRenames	370
+  TestDataFetches	384
+  TestDataPlanText	116
+EnginePlans: 1044 lines, kept members 70 lines
+
+## PlanText.spell (7 lines) moved beside PureMessages, its one other reader (a refactor not done)
+unreached edge classes: 15 lines 3211
+  EngineAllocations	177
+  EngineParams	156
+  EnginePlanRows	146
+  InProtocol	205
+  PlanConn	40
+  PlanEnumForm	295
+  PlanEnvelope	57
+  PlanNode	59
+  PlanText	980
+  PlanVariables	41
+  PurePrint	84
+  RelationalMapperRenames	370
+  SetImplementations	101
+  TestDataFetches	384
+  TestDataPlanText	116
+EnginePlans: 1044 lines, kept members 70 lines
+
+## guard and test classes that name a deletable class (simple name, comments included)
+compatibility/test-runner/src/test/java/com/legend/EdgeOnlyDataTest.java: EngineParams InProtocol 
+compatibility/test-runner/src/test/java/com/legend/EdgeOnlyMembersTest.java: SetImplementations 
+compatibility/test-runner/src/test/java/com/legend/EdgeSeparationTest.java: PurePrint 
+compatibility/test-runner/src/test/java/com/legend/SqlFnSortedTest.java: PlanVariables 
+compatibility/test-runner/src/test/java/com/legend/SystemArchitectureTest.java: EngineAllocations EngineParams InProtocol PlanEnumForm PlanEnvelope PlanText PlanVariables TestDataFetches TestDataPlanText 
+compatibility/test-runner/src/test/java/com/legend/SystemJavaEvalLedgerTest.java: PlanEnvelope 
+compatibility/test-runner/src/test/java/com/legend/edge/InCollectionSpliceRefusalTest.java: EngineParams InProtocol 
+compatibility/test-runner/src/test/java/com/legend/edge/PlantedCoreInternalsReach.java: EngineParams 
+core/src/test/java/com/legend/ArchitectureTest.java: EngineAllocations EngineParams PlanEnvelope PlanText 
+core/src/test/java/com/legend/CodeShapeGuardrailTest.java: PlanText 
+core/src/test/java/com/legend/CompatSpellingGuardTest.java: EngineAllocations PlanEnvelope PlanNode TestDataPlanText 
+core/src/test/java/com/legend/EdgeAuditOpenTest.java: EngineParams PlanText TestDataFetches 
+core/src/test/java/com/legend/HarnessDisciplineTest.java: EngineAllocations 
+core/src/test/java/com/legend/JavaEvalLedgerTest.java: EngineAllocations EngineParams EnginePlanRows InProtocol PlanConn PlanEnumForm PlanEnvelope PlanNode PlanText PlanVariables PurePrint RelationalMapperRenames SetImplementations TestDataFetches TestDataPlanText 
+core/src/test/java/com/legend/OneEqualityGuardTest.java: InProtocol PlanEnumForm TestDataFetches 
+core/src/test/java/com/legend/ParkedWorkLedgerTest.java: EnginePlanRows PlanText 
+core/src/test/java/com/legend/SqlTextRatchetTest.java: InProtocol PlanText 
+core/src/test/java/com/legend/edge/EngineParamsTest.java: EngineParams 
+tools/guards/PlannedSqlTest.java: PlanText 
