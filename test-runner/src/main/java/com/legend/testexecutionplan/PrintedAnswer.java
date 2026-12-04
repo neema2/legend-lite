@@ -24,14 +24,35 @@ import java.util.Objects;
 public sealed interface PrintedAnswer
         permits PrintedAnswer.Text, PrintedAnswer.Lines, PrintedAnswer.IntegerValue, PrintedAnswer.BooleanValue {
 
+    /** Which answer this is, of those a plan states for a printed side. */
+    TestPlan.Side.Printed.Answers answers();
+
     /** The side's one column, {@code value}, of this answer's type. */
     List<ExecutionPlan.Column> columns();
 
     /** The side's rows: one cell each. */
     List<List<Object>> rows();
 
+    /** {@code answer}, refused by name unless it is the answer the plan states for the side ({@code stated}): the
+     *  edge's printer and the plan disagreeing, never a side typed one way and answered another (the independent audit
+     *  of the one-seam program's build C, 2026-12-04: until that build each answer had a member of its own, whose Java
+     *  return type held it). An equality, not a choice. */
+    static PrintedAnswer stated(TestPlan.Side.Printed.Answers stated, PrintedAnswer answer) {
+        Objects.requireNonNull(stated, "stated");
+        if (answer.answers() != stated) {
+            throw new IllegalStateException("a printed side the plan states answers " + stated
+                    + " was answered " + answer.answers() + " by the edge's printer");
+        }
+        return answer;
+    }
+
     /** The side's text, or null where the printed operand held no value. */
     record Text(@Nullable String text) implements PrintedAnswer {
+        @Override
+        public TestPlan.Side.Printed.Answers answers() {
+            return TestPlan.Side.Printed.Answers.TEXT;
+        }
+
         @Override
         public List<ExecutionPlan.Column> columns() {
             return one("String");
@@ -45,6 +66,11 @@ public sealed interface PrintedAnswer
 
     /** The side's text as its lines, or the pieces a final {@code split} cuts it into. */
     record Lines(List<String> lines) implements PrintedAnswer {
+        @Override
+        public TestPlan.Side.Printed.Answers answers() {
+            return TestPlan.Side.Printed.Answers.LINES;
+        }
+
         public Lines {
             lines = List.copyOf(lines);
         }
@@ -69,6 +95,11 @@ public sealed interface PrintedAnswer
      *  operand held no value. */
     record IntegerValue(@Nullable Long value) implements PrintedAnswer {
         @Override
+        public TestPlan.Side.Printed.Answers answers() {
+            return TestPlan.Side.Printed.Answers.INTEGER;
+        }
+
+        @Override
         public List<ExecutionPlan.Column> columns() {
             return one("Integer");
         }
@@ -81,6 +112,11 @@ public sealed interface PrintedAnswer
 
     /** The Boolean the string functions after the print answer, or null where the printed operand held no value. */
     record BooleanValue(@Nullable Boolean value) implements PrintedAnswer {
+        @Override
+        public TestPlan.Side.Printed.Answers answers() {
+            return TestPlan.Side.Printed.Answers.BOOLEAN;
+        }
+
         @Override
         public List<ExecutionPlan.Column> columns() {
             return one("Boolean");

@@ -38,27 +38,9 @@ public enum ProjectRun implements com.legend.testexec.EdgeRun {
         if (!plan.extensionsByVerdict().isEmpty()) {
             throw new NotImplementedException("a test plan naming the compatibility edge's appeals: " + WHY);
         }
-        hostJudged(plan, "a legend-engine project test's hearing (compat.ProjectRun)");
+        // a plan the host judge planned, alone (tenet 5 of the six; the one-seam program's build C, 2026-12-04)
+        HostJudgeAlone.required(plan, "a legend-engine project test's hearing (compat.ProjectRun)");
         return new Hearing(callers);
-    }
-
-    /**
-     * COMPATIBILITY JUDGES BY THE HOST JUDGE ALONE, AS A REFUSAL (tenet 5 of the six: "Two judges in the product, one
-     * in compatibility"; the one-seam program's build C, 2026-12-04): {@code plan}, refused by name where any other
-     * judge planned it -- the database judge, or both (each of an agreement's two plans is opened on a run of its own,
-     * its database half among them). The edge's hearings call it when they are opened (this, and the relational
-     * corpus's, {@code AppealRun}), so the database judge never runs with an edge's hearing and its words of a caught
-     * error are lite's own ({@code testexec.NoEdgeRun}'s one function of them), with no second copy and no flag in the
-     * test runner. The doors' own options already allow the host judge alone ({@code HarnessDoor},
-     * {@link EngineProjectAudience}); this makes it the rule where a hearing and a plan meet. {@code hearing} names
-     * whose hearing refuses.
-     */
-    public static TestPlan hostJudged(TestPlan plan, String hearing) {
-        if (plan.judge() != TestPlan.Judge.HOST) {
-            throw new NotImplementedException(hearing + " opened on a test plan the " + plan.judge()
-                    + " judge planned: compatibility judges by the host judge alone (tenet 5 of the six)");
-        }
-        return plan;
     }
 
     /** A project test's hearing: the caller's listener as it is, each printed side printed at the edge. */

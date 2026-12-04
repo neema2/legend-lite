@@ -380,10 +380,12 @@ public final class TestRunner {
         /** {@code side}'s answer, printed by the run's edge from {@code operand}'s typed rows: the rows handed once,
          *  its typed answer taken back as the side's value rows, one column named {@code value} of the type it answers
          *  (the one-seam program's build C, 2026-12-04: until then the run switched on what the side answers and
-         *  asked one of four members); a run with no edge refuses it by name ({@code NoEdgeRun}). */
+         *  asked one of four members), refused by name where it is not the answer the plan states
+         *  ({@code PrintedAnswer.stated}); a run with no edge refuses it by name ({@code NoEdgeRun}). */
         private Rows printed(TestPlan.Side.Printed side, Rows operand) {
-            com.legend.testexecutionplan.PrintedAnswer answer = run.hearing().printed(side.print(), side.answers(),
-                    side.oneValue(), operand.columns(), operand.rows());
+            com.legend.testexecutionplan.PrintedAnswer answer = com.legend.testexecutionplan.PrintedAnswer.stated(
+                    side.answers(), run.hearing().printed(side.print(), side.answers(), side.oneValue(),
+                            operand.columns(), operand.rows()));
             return new Rows(answer.columns(), answer.rows());
         }
 

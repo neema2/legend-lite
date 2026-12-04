@@ -47,7 +47,11 @@ class ValueTextCensusTest {
      *  design's other spellings ({@code Double.toString(x)} and its kin, {@code String.join}, {@code toPlainString()}):
      *  the counts that rose are sites that were there, now seen, not code added; the census shrinks only from here. */
     private static final Map<String, Integer> PINS = Map.ofEntries(
-            Map.entry("test-runner/src/main/java/com/legend/testexec/LiteWords.java", 15),
+            // 15 -> 16 (2026-12-04, the one-seam program's build C, the audit's finding 3: lite's words of a caught
+            // error, its own message (String.valueOf of getMessage, K10), the one function of them, which the product's
+            // hearing, the database judge's binding and lite's door in the harness call -- moved from NoEdgeRun, not
+            // added)
+            Map.entry("test-runner/src/main/java/com/legend/testexec/LiteWords.java", 16),
             // 13 -> 9 (2026-11-23, register S401 ruled by the user, "Okay": two whole Variants refused at planning, so
             // the two-Variant record and its joins went)
             Map.entry("test-runner/src/main/java/com/legend/testexec/AssertRecords.java", 9),
@@ -65,10 +69,9 @@ class ValueTextCensusTest {
             Map.entry("test-runner/src/main/java/com/legend/testexec/HostJudgments.java", 1),
             // (testexec/LiteHostForms.java, 1 -> 0, 2026-12-03, the one-edition program's L7, C29b: its caught error's
             // words, the one site, went to the hearing, EdgeHearing#caught -- lite's run's hearing below; a move)
-            // 2026-12-03 (the one-edition program's L7, census C29b): lite's run's hearing words a caught error, its own
-            // message (String.valueOf of getMessage, K10), the site LiteHostForms held until the hook type went: moved,
-            // not added
-            Map.entry("test-runner/src/main/java/com/legend/testexec/NoEdgeRun.java", 1),
+            // (testexec/NoEdgeRun.java, 1 -> 0, 2026-12-04, the one-seam program's build C: its caught error's words,
+            // the one site, went to LiteWords.caught, the product's one function of them, above; a move. It held them
+            // since 2026-12-03, the one-edition program's L7, C29b, moved there from LiteHostForms)
             Map.entry("test-runner/src/main/java/com/legend/testexec/RootLoops.java", 1),
             Map.entry("test-runner/src/main/java/com/legend/testexecutionplan/TestPlanJson.java", 1),
             // 2026-11-30 (step 9's S9): a body's facts left the planner for the test planner, into this census's scope

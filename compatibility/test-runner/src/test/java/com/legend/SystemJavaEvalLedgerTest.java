@@ -983,6 +983,11 @@ class SystemJavaEvalLedgerTest {
                             "EnginePlanTexts.java",
                             "EngineSubstitutes.java",
                             "EqualToJson.java",
+                            // 2026-12-04 (the one-seam program's build C, and its audit's finding 3): compatibility judges
+                            // by the host judge alone (tenet 5 of the six), refused where an edge's hearing is opened --
+                            // the edge's own rule, a plain class that implements no carrier (until the audit a static of
+                            // ProjectRun, a hook's implementation, which AppealRun reached by name); nothing evaluated
+                            "HostJudgeAlone.java",
                             // 2026-11-30 (step 9's S10): the lineage-tree golden's two branches, out of the test
                             // runner's AssertVerdicts to the compatibility door -- a text over the typed tree, nothing
                             // evaluated

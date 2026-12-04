@@ -29,14 +29,6 @@ public final class NoEdgeRun implements EdgeRun {
     private static final String WHY = "needs the compatibility edge's run (com.legend.edge): lite's own rules hear no"
             + " appeal and judge no engine text";
 
-    /** LITE'S WORDS OF A CAUGHT ERROR: its own message (K10) -- the one function that holds them (the one-seam
-     *  program's build C, 2026-12-04): the product's hearing answers them ({@code caught}), and the database judge
-     *  binds them for the error its verdict statement matches ({@code TestRun}), which runs at no compatibility door:
-     *  an edge's hearing refuses, when it is opened, a plan any judge but the host's planned (tenet 5 of the six). */
-    static String productWords(RuntimeException error) {
-        return String.valueOf(error.getMessage());
-    }
-
     private NoEdgeRun() {
     }
 
@@ -72,7 +64,8 @@ public final class NoEdgeRun implements EdgeRun {
 
         @Override
         public String caught(RuntimeException error) {
-            return productWords(error);
+            // lite's words of a caught error, the product's one function of them
+            return LiteWords.caught(error);
         }
 
         @Override

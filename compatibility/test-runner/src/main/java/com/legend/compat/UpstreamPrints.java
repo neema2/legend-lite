@@ -35,8 +35,10 @@ import java.util.Set;
  *       nothing is inlined or run;</li>
  *   <li><b>the rest is lite's.</b> The test planner plans the operand as it plans any side
  *       ({@code testplan.JudgePlans.plannedSide}); where the run shapes the sides for the host judge it hands the
- *       side's typed rows to the edge, which prints them ({@code testexec.EdgeHearing}'s four {@code printed...}
- *       members, one per answer; {@link PrintedSides}); the host judge then judges the assert it was given.</li>
+ *       side's typed rows to the edge, which prints them ({@code testexec.EdgeHearing#printed}, one member, its
+ *       answer a typed {@code testexecutionplan.PrintedAnswer} checked against the answer the plan states;
+ *       {@link PrintedSides}; four {@code printed...} members, one per answer, until the one-seam program's build C,
+ *       2026-12-04); the host judge then judges the assert it was given.</li>
  * </ul>
  *
  * <p>A LITERAL's print ({@code 134.21e6->toString()}) is written here: a fact of the program, nothing fetched.

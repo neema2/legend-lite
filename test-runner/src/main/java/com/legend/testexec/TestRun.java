@@ -280,7 +280,7 @@ final class TestRun {
                 // them -- the database judge runs at no compatibility door, whose hearing refuses a plan it planned
                 // (the one-seam program's build C, 2026-12-04: asked of the run's hearing until then)
                 bound.put(TestPlan.Verdict.RAISED_MESSAGE,
-                        error != null ? new PlanParameters.One(NoEdgeRun.productWords(error)) : none);
+                        error != null ? new PlanParameters.One(LiteWords.caught(error)) : none);
                 com.legend.exec.RaisedErrors.Positioned at = error instanceof DataError d
                         && d.getCause() instanceof com.legend.exec.RaisedErrors.Positioned p ? p : null;
                 bound.put(TestPlan.Verdict.RAISED_LINE, at != null ? new PlanParameters.One((long) at.line()) : none);
