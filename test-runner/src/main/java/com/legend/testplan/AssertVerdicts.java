@@ -1324,7 +1324,8 @@ public final class AssertVerdicts {
         for (int index = 0; index < elements.size(); index++) {
             TypedSpec element = elements.get(index);
             List<TypedSpec> reduced = com.legend.compiler.spec.AssertConditions
-                    .unrolledElement(specs, letPrefix, sh.lam(), element, rawHook);
+                    .unrolledElement(specs, letPrefix, sh.lam(), element, rawHook == null ? null
+                            : com.legend.compiler.spec.ResultEnvelopeSplice.hook(rawHook));
             List<TypedSpec> lets = new java.util.ArrayList<>(
                     reduced.subList(0, reduced.size() - 1));
             TypedSpec bareStmt = reduced.get(reduced.size() - 1);
@@ -1473,7 +1474,7 @@ public final class AssertVerdicts {
         List<Unrolled> out = new ArrayList<>(elements.size());
         for (TypedSpec element : elements) {
             List<TypedSpec> reduced = com.legend.compiler.spec.AssertConditions.unrolledElement(specs, letPrefix,
-                    sh.lam(), element, rawHook);
+                    sh.lam(), element, rawHook == null ? null : com.legend.compiler.spec.ResultEnvelopeSplice.hook(rawHook));
             List<TypedSpec> lets = new ArrayList<>(reduced.subList(0, reduced.size() - 1));
             TypedSpec root = reduced.get(reduced.size() - 1);
             HostAssert planned = planHost(root, lets, specs, env, rawHook);
