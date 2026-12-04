@@ -1105,6 +1105,168 @@ class OneSeamScoreboardTest {
                 asPinnedRows(m.edgeOnlyCheckRows()));
     }
 
+    // ---- the finish table: a PROPOSAL for the user (nothing in it is ruled), reported, never pinned
+
+    /** What a hook type's proposal is: a place of the goal's, a LAYER of the product, or a type a build deletes. */
+    enum Fate { PLACE, LAYER, TO_GO }
+
+    /** A hook type's proposal: its fate, its place (a PLACE's), and why, in one line. */
+    record Proposal(Fate fate, @com.legend.base.Nullable Placed placed, String why) {
+    }
+
+    private static Proposal place(Place place, String placeClass, String why) {
+        return new Proposal(Fate.PLACE, new Placed(place, placeClass), why);
+    }
+
+    private static Proposal layer(String why) {
+        return new Proposal(Fate.LAYER, null, why);
+    }
+
+    private static Proposal toGo(String why) {
+        return new Proposal(Fate.TO_GO, null, why);
+    }
+
+    /** THE PROPOSAL (2026-12-04, build 5, the orchestrator's ask: "for EVERY hook type: the place you propose ... or
+     *  LAYER ... or TO GO"; nothing here is ruled). A LAYER is a part of the product every door passes through, which a
+     *  product would have with no compatibility at all: its calls are reported, not counted to zero (the user's list,
+     *  C2). A place is one class. A type TO GO is counted until the build that deletes it lands. */
+    static final Map<String, Proposal> PROPOSED = Map.ofEntries(
+            Map.entry("com.legend.compiler.spec.CrossTypeRule", layer("the type-checker applying its comparison rule"
+                    + " (the edition rows' reader): every door's code is typed, and a product type-checks with no"
+                    + " compatibility")),
+            Map.entry("com.legend.compiler.spec.edition.EditionRows", layer("the type-checker reading the edition rows:"
+                    + " every door's code is typed in its edition, lite's own rows included")),
+            Map.entry("com.legend.compiler.spec.NativeDispatch$Routine", toGo("build 3 (the plan texts' hooks)")),
+            Map.entry("com.legend.compiler.spec.OrderedAsserts$AtAssert", place(Place.DOOR_INPUT,
+                    "com.legend.compiler.spec.OrderedAsserts", "a door's rewrite of an order-dependent assert (program"
+                    + " -> program); the product refuses it")),
+            Map.entry("com.legend.compiler.spec.typed.TypedJudgedAtEdge$Judgment", place(Place.DOOR_INPUT,
+                    "com.legend.compiler.spec.typed.TypedJudgedAtEdge", "the door's record on the SQL-text assert's"
+                    + " node, opaque between the door and the edge")),
+            Map.entry("com.legend.compiler.spec.typed.TypedPrinted$Print", place(Place.PRESENTER,
+                    "com.legend.testplan.JudgePlans", "the door's note of the print it took off, read where a side is"
+                    + " planned for the edge to print (JudgePlans: \"the one place that sees both\")")),
+            Map.entry("com.legend.database.PlanStyle$Writers", layer("the SQL writer: every door's statements are"
+                    + " written by a dialect chosen by connection data; the harness supplies H2's as one more")),
+            Map.entry("com.legend.error.ErrorRecord$Words", layer("an error worded from its record: every door words"
+                    + " the product's errors")),
+            Map.entry("com.legend.planner.AfterInlining", toGo("build 3 (the step after inlining, deleted whole)")),
+            Map.entry("com.legend.result.ResultSink", layer("the result writer: every door's answer is streamed to"
+                    + " the writer it asks for (JSON, CSV, Arrow are the product's own)")),
+            Map.entry("com.legend.server.LegendHttpServer$Mount", place(Place.DOOR_INPUT,
+                    "com.legend.server.LegendHttpServer", "which doors a server serves")),
+            Map.entry("com.legend.server.LegendHttpServer$Routes", place(Place.DOOR_INPUT,
+                    "com.legend.server.LegendHttpServer", "which doors a server serves")),
+            Map.entry("com.legend.server.MountProvider", place(Place.DOOR_INPUT, "com.legend.server.LegendHttpServer",
+                    "which doors a server serves")),
+            Map.entry("com.legend.server.LiteV1Api$Models", place(Place.DOOR_INPUT, "com.legend.server.LiteV1Api",
+                    "how lite's routes read their model, reused by legend-engine's door with its own input")),
+            Map.entry("com.legend.server.LiteV1Api$Runner", place(Place.DOOR_INPUT, "com.legend.server.LiteV1Api",
+                    "lite's routes' runner, reused by legend-engine's door")),
+            Map.entry("com.legend.server.LiteV1Planning$Runner", place(Place.DOOR_INPUT, "com.legend.server.LiteV1Api",
+                    "lite's routes' planning runner, reused by legend-engine's door")),
+            Map.entry("com.legend.sql.SqlRewriter", toGo("build 3 (its edge subclass, edge.InProtocol, deleted)")),
+            Map.entry("com.legend.sql.dialect.AnsiSqlRenderer", layer("the SQL writer (the harness's H2 text"
+                    + " subclasses the product's dialects)")),
+            Map.entry("com.legend.sql.dialect.DuckDb", layer("the SQL writer (the harness's H2 text subclasses the"
+                    + " product's DuckDB dialect)")),
+            Map.entry("com.legend.sql.dialect.Postgres", layer("the SQL writer (the harness's H2 text subclasses the"
+                    + " product's Postgres dialect)")),
+            Map.entry("com.legend.sql.dialect.SqlDialect", layer("the SQL writer: every door's statements are written"
+                    + " by the product's dialects, one a database, with no compatibility at all")),
+            Map.entry("com.legend.test.Audience", place(Place.HARNESS, "com.legend.test.PureTestRunner",
+                    "the harness's door table, read at the runner's entry")),
+            Map.entry("com.legend.testdatagen.TestDataPlanner$Queries", place(Place.DOOR_INPUT,
+                    "com.legend.testdatagen.TestDataPlanner", "the test-data route planning its seed's queries in its"
+                    + " code's edition")),
+            Map.entry("com.legend.testdatagen.TestDataPlanner$Views", place(Place.DOOR_INPUT,
+                    "com.legend.testdatagen.TestDataPlanner", "the test-data route fetching a view")),
+            Map.entry("com.legend.testexec.EdgeHearing", place(Place.HARNESS, "com.legend.testexec.BodyRun",
+                    "the run's one hearing of the harness, at an assert (print, word, judge)")),
+            Map.entry("com.legend.testexec.EdgeRun", place(Place.HARNESS, "com.legend.testexec.TestRunner",
+                    "the harness's run, opened once at the run's entry")),
+            Map.entry("com.legend.testexecutionplan.Edge", place(Place.HARNESS, "com.legend.testexec.TestRunner",
+                    "the referee's ledger the run records")),
+            Map.entry("com.legend.testexecutionplan.Extension", layer("the test plan's codec: a test plan is portable"
+                    + " data (goal G11) and carries a harness's record as an opaque extension, read back by that"
+                    + " harness alone (a plan format's extension point; as a place, every codec caller is a way in)")),
+            Map.entry("com.legend.testexecutionplan.ExtensionCodec", layer("the test plan's codec: the harness's"
+                    + " record's reader and writer, found by the codec")),
+            Map.entry("com.legend.testplan.UpstreamPlans", toGo("build 3 (the plan texts the harness installs)")));
+
+    /** THE FINISH TABLE (report only): every hook type with its proposal and the calls from outside its place that
+     *  remain under it -- counted for a PLACE or a type TO GO (until its build lands), reported for a LAYER -- and the
+     *  ways into each point. The bottom line is what the headline would read if the user accepts the proposal, the types
+     *  TO GO deleted by their builds. */
+    @Test
+    void theFinishTableReportsTheProposal() {
+        Scoreboard now = measured();
+        Map<String, Placed> proposed = new TreeMap<>();
+        PROPOSED.forEach((h, pr) -> {
+            if (pr.placed() != null) {
+                proposed.put(h, pr.placed());
+            }
+        });
+        Scoreboard under = measure(OneEditionFinishLineTest.imported(), OneEditionFinishLineTest.pools(), List.of(),
+                proposed);
+        StringBuilder t = new StringBuilder("THE FINISH TABLE (a proposal; nothing in it is ruled)\n\n");
+        t.append(String.format(Locale.ROOT, "%-50s %-6s %-14s %7s %7s %7s  %s%n", "hook type", "fate", "place", "now",
+                "counted", "layer", "the one class / why"));
+        int counted = 0;
+        int layered = 0;
+        int toGo = 0;
+        int unproposed = 0;
+        for (String hook : now.hookTypes().keySet()) {
+            Proposal pr = PROPOSED.get(hook);
+            int n = now.outside().get(hook).size();
+            int u = under.outside().get(hook).size();
+            String fate = pr == null ? "NONE" : pr.fate().name();
+            int c = pr == null || pr.fate() == Fate.PLACE ? u : 0;
+            int l = pr != null && pr.fate() == Fate.LAYER ? u : 0;
+            if (pr != null && pr.fate() == Fate.TO_GO) {
+                toGo += u;
+            }
+            if (pr == null) {
+                unproposed++;
+            }
+            counted += c;
+            layered += l;
+            t.append(String.format(Locale.ROOT, "%-50s %-6s %-14s %7d %7d %7d  %s%n", hook.replace("com.legend.", ""),
+                    fate, pr == null || pr.placed() == null ? "-" : pr.placed().place().name(), n, c, l,
+                    pr == null ? "NO PROPOSAL" : (pr.placed() == null ? "" : pr.placed().placeClass()
+                            .replace("com.legend.", "") + ": ") + pr.why()));
+            if (pr != null && pr.fate() == Fate.PLACE) {
+                under.outside().get(hook).forEach(x -> t.append("        remains  ").append(x.text()).append('\n'));
+            }
+        }
+        PROPOSED.keySet().stream().filter(h -> !now.hookTypes().containsKey(h)).sorted()
+                .forEach(h -> t.append("  (proposed, no hook type any more: ").append(h).append(")\n"));
+        t.append("\nTHE BOTTOM LINE, if the user accepts the proposal and the types TO GO are deleted by their builds:\n")
+                .append("  calls from outside a hook's place ").append(counted).append(" -> 0 (now ")
+                .append(now.outsideTotal()).append("); reported at a LAYER ").append(layered).append("; TO GO ")
+                .append(toGo).append(" (counted until their builds land); hook types with no proposal ")
+                .append(unproposed).append('\n');
+        t.append("  ways into each point under the proposal:");
+        under.waysIntoPoints().forEach((pl, n) -> t.append(' ').append(pl).append(' ').append(n).append(" -> 1;"));
+        t.append('\n');
+        under.waysIntoPlaces().forEach((pl, s) -> {
+            if (Place.valueOf(pl).kind == Kind.POINT) {
+                s.forEach(x -> t.append("      ").append(pl).append(" way in  ").append(x).append('\n'));
+            }
+        });
+        String text = t.toString();
+        System.out.println(text);
+        String dir = System.getenv("TEST_UNDECLARED_OUTPUTS_DIR");
+        if (dir != null) {
+            try {
+                Files.writeString(Path.of(dir, "one-seam-finish-table.txt"), text);
+            } catch (IOException e) {
+                throw new UncheckedIOException(e);
+            }
+        }
+        assertFalse(now.hookTypes().isEmpty(), "the finish table found no hook type");
+    }
+
     // ---- the bites: each measure fails on a planted violation (the planted seam, its edge and an outsider, test classes
     // planted for this alone: testplan.PlantedScoreboardSeam, compat.PlantedScoreboardEdge, testexec.PlantedScoreboardOutsider)
 
