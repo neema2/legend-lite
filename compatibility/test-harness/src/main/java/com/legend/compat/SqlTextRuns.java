@@ -44,7 +44,7 @@ final class SqlTextRuns {
         // SPIKE (round 2): this assert's context, read by the harness's deferred read ([referee-spike] new2) and printed
         // on its outcome line, joined by the sequence number
         String context = spikeContext(r, replaySql, goldenPlan, temps, seed, golden);
-        SPIKE_CONTEXT.set(context);
+        SqlReplayReferee.SPIKE_CONTEXT.set(context);
         SqlReplayReferee.RowVerdict rv = goldenPlan != null
                 ? referee.verifyPlan(on, goldenPlan, r.planBindings() == null ? java.util.Map.of() : r.planBindings(),
                         rows, r.mappingFqn(), r.classFqn(), facts, r.enums())
@@ -54,7 +54,7 @@ final class SqlTextRuns {
                                 : temps);
         // SPIKE (the referee rebuild's homework, 2026-12-04): one line per judged assert, its outcome and the special
         // cases its record and its replay need, for the per-lane counts (a measurement, read from host.log)
-        SPIKE_CONTEXT.remove();
+        SqlReplayReferee.SPIKE_CONTEXT.remove();
         System.err.println("[referee-spike] outcome2\t" + com.legend.base.Attribution.now() + "\t" + context + "\t"
                 + rv.outcome().name());
         if (listener != null) {
@@ -76,7 +76,6 @@ final class SqlTextRuns {
     /** SPIKE: the referee rebuild's per-assert line ({@code [referee-spike] outcome}): the test, the assert, its outcome
      *  and the special cases it needs, tab-separated. */
     /** SPIKE (round 2): the assert the harness's referee is verifying now: its sequence number, name and features. */
-    public static final ThreadLocal<String> SPIKE_CONTEXT = new ThreadLocal<>();
 
     private static final java.util.concurrent.atomic.AtomicLong SPIKE_SEQ = new java.util.concurrent.atomic.AtomicLong();
 

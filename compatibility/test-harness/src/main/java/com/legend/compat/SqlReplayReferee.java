@@ -24,6 +24,10 @@ import com.legend.testexecutionplan.TypedSide;
  */
 public interface SqlReplayReferee {
 
+    /** SPIKE (the referee rebuild, round 2): the context of the assert being verified (its sequence, name and
+     *  features), read by the harness's deferred read; never committed beyond the spike branch. */
+    ThreadLocal<String> SPIKE_CONTEXT = new ThreadLocal<>();
+
     /**
      * Execute {@code sql} on the seeded referee session and return its
      * result whole: column labels, JDBC type codes, and raw cell

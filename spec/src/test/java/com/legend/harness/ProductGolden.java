@@ -47,7 +47,7 @@ public final class ProductGolden {
     }
 
     /** One golden the referee compared during a body's run, kept for the product's read after it: with the door's
-     *  context of its assert ({@code compat.SqlTextRuns.SPIKE_CONTEXT}: its sequence number, name and features). */
+     *  context of its assert ({@code compat.SqlReplayReferee.SPIKE_CONTEXT}: its sequence number, name and features). */
     record Deferred(String context, String golden, TypedSide ours, com.legend.compat.SqlReplayReferee.ReplayFacts facts,
             Map<Integer, Map<String, String>> enumDecode, String old,
             List<com.legend.compat.RawLedger.Raw> seeds, List<String> extras) {
@@ -77,7 +77,7 @@ public final class ProductGolden {
             Map<Integer, Map<String, String>> enumDecode, String old) {
         Replaying r = REPLAYING.get();
         REPLAYING.remove();
-        String context = String.valueOf(com.legend.compat.SqlTextRuns.SPIKE_CONTEXT.get());
+        String context = String.valueOf(com.legend.compat.SqlReplayReferee.SPIKE_CONTEXT.get());
         if (r == null) {
             System.err.println("[referee-spike] new2\t" + com.legend.base.Attribution.now() + "\t" + context + "\t"
                     + old + "\tUNMEASURED:no-replay-context");
