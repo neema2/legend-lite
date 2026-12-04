@@ -1381,7 +1381,10 @@ class OneSeamScoreboardTest {
                     + " harness alone (a plan format's extension point; as a place, every codec caller is a way in)")),
             Map.entry("com.legend.testexecutionplan.ExtensionCodec", layer("the test plan's codec: the harness's"
                     + " record's reader and writer, found by the codec")),
-            Map.entry("com.legend.testplan.UpstreamPlans", toGo("build 3 (the plan texts the harness installs)")));
+            // not TO GO whole: build 3 deletes its plan texts, and legend-engine's seed SQL and the body's check stay (the
+            // build plan: H2 setup SQL stays the harness's; measured on build 3's head, d0dd56e, 2026-12-04)
+            Map.entry("com.legend.testplan.UpstreamPlans", place(Place.HARNESS, "com.legend.testplan.SeedSqlForms",
+                    "legend-engine's setup SQL for a seed (setUpDataSqls), the harness's; its plan texts go with build 3")));
 
     /** THE FINISH TABLE (report only): every hook type with its proposal and the calls from outside its place that
      *  remain under it -- counted for a PLACE or a type TO GO (until its build lands), reported for a LAYER -- and the
