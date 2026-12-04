@@ -111,10 +111,13 @@ public final class PlantedScoreboardSeam {
         }
     }
 
-    /** The hook's place, a POINT: its one method calls the hook (M2's call at the place; M3's ways in). */
+    /** The hook's place, a POINT: its method and its constructor call the hook (M2's calls at the place; M3's ways
+     *  in, a constructor's call among them). */
     public static final class Step {
 
-        private Step() {
+        /** A way in through a constructor (M3): the place made, the hook called. */
+        public Step(Hook hook) {
+            hook.act();
         }
 
         public static void step(Hook hook) {

@@ -31,6 +31,11 @@ public final class PlantedScoreboardEdge implements PlantedScoreboardSeam.Hook {
         return new PlantedScoreboardSeam.FlagDoor.Carried(Boolean.TRUE);
     }
 
+    /** M3: the edge's own way into the planted place. */
+    void enter() {
+        PlantedScoreboardSeam.Step.step(this);
+    }
+
     /** M6: the edition handed over with a flag beside it. */
     static void typed() {
         PlantedScoreboardSeam.FlagDoor.typed(com.legend.compiler.spec.edition.Edition.values()[0], true);
