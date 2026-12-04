@@ -78,7 +78,7 @@ deletion moves the held bodies' lines:
   1 `form:ListTexts`: `testFormatRepr`, `testSimpleFormatDate`, `testDateTimeToString`,
   `testDateTimeWithTimezoneToString`, `testSimpleDateToString`, `testPairCollectionToString`), no new body, no refusal
   moved. All 1249 bodies are IDENTICAL now.
-- **`//spec:door_parity_corpus_duckdb`** (step branch): 727 new and 889 gone lines. Gone: `form:ActivityTexts` 716
+- **`//spec:door_parity_corpus_duckdb`** (step branch): 727 new and 889 gone lines. Gone: `form:ActivityTexts` 715
   across its combinations, `form:LoweringForms` 172, `form:Printing` 2, `form:RoutedQueries` 2 (with
   `form:ActivityTexts`). New: `engineText` 666, `dialect,engineText` 45, `dialect` 13, `connection` 3. Refusals:
   `DOOR_REFUSES 212 -> 210` (`2a4d5ede`: 211, and `PRODUCT_REFUSES 714 -> 713`).
