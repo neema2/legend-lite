@@ -60,8 +60,17 @@ public final class SqlTextAtTheDoor {
     record Judged(String name, @Nullable String golden, boolean strip, boolean population, @Nullable String mappingFqn,
             @Nullable String classFqn, boolean extentSubset, boolean ordered, @Nullable List<String> sortKeys,
             Appeal.@Nullable InListSeed seed, Appeal.Enums enums, @Nullable Map<String, String> spellings,
-            @Nullable Map<String, List<String>> planBindings)
+            @Nullable Map<String, List<String>> planBindings, @Nullable String contract)
             implements TypedJudgedAtEdge.Judgment, Extension {
+        // SPIKE E4 (a): {@code contract}, a written dialect the reference cannot replay (the arm's foreign-dialect
+        // residue: the text is the contract, no rows read), or none
+        Judged(String name, @Nullable String golden, boolean strip, boolean population, @Nullable String mappingFqn,
+                @Nullable String classFqn, boolean extentSubset, boolean ordered, @Nullable List<String> sortKeys,
+                Appeal.@Nullable InListSeed seed, Appeal.Enums enums, @Nullable Map<String, String> spellings,
+                @Nullable Map<String, List<String>> planBindings) {
+            this(name, golden, strip, population, mappingFqn, classFqn, extentSubset, ordered, sortKeys, seed, enums,
+                    spellings, planBindings, null);
+        }
     }
 
     /** {@code typed} with each SQL-text assert this door claims replaced by its node; the query itself where none. */
@@ -71,6 +80,15 @@ public final class SqlTextAtTheDoor {
         List<TypedSpec> lets = new ArrayList<>();
         boolean changed = false;
         for (TypedSpec statement : body) {
+            if (!(statement instanceof TypedLet)) {
+                // SPIKE E4 (a): a map over a WRITTEN list whose lambda ends in an SQL-text assert, unrolled here
+                List<TypedSpec> unrolled = unrolledOrNull(statement, lets, typed);
+                if (unrolled != null) {
+                    out.addAll(unrolled);
+                    changed = true;
+                    continue;
+                }
+            }
             TypedSpec r = statement instanceof TypedLet ? statement : judgedOrNull(statement, lets, typed);
             if (r == null) {
                 r = statement;
@@ -98,10 +116,62 @@ public final class SqlTextAtTheDoor {
         return out;
     }
 
+    /**
+     * SPIKE E4 (a): {@code statement} a {@code map} over a list the program WRITES (through the lets; {@code
+     * ->distinct() == [true]} around it or not), its lambda lets and then an SQL-text assert: one node per element, in
+     * the list's order, each carrying the element's own lets (the parameter bound to the element, the lambda's lets,
+     * as the planner's unroll reduces them: {@code AssertConditions.unrolledElement}); null where any element's assert
+     * is not a claimed shape (the statement is then left whole).
+     */
+    private static @Nullable List<TypedSpec> unrolledOrNull(TypedSpec statement, List<TypedSpec> lets,
+            TypedQuery typed) {
+        TypedSpec inner = com.legend.compiler.spec.AssertConditions.distinctTrueWrapper(statement);
+        if (!(inner instanceof com.legend.compiler.spec.typed.TypedMap qm) || qm.mapper().parameters().size() != 1
+                || qm.mapper().body().isEmpty()) {
+            return null;
+        }
+        List<TypedSpec> lamBody = qm.mapper().body();
+        for (int i = 0; i < lamBody.size() - 1; i++) {
+            if (!(lamBody.get(i) instanceof TypedLet)) {
+                return null;
+            }
+        }
+        List<TypedSpec> elements = com.legend.compiler.spec.AssertConditions.unrollElements(
+                com.legend.compiler.spec.typed.Lets.bound(qm.source(), lets), lets, typed.context());
+        if (elements == null || elements.isEmpty()) {
+            return null;
+        }
+        List<TypedSpec> out = new ArrayList<>(elements.size());
+        for (TypedSpec element : elements) {
+            List<TypedSpec> reduced = com.legend.compiler.spec.AssertConditions.unrolledElement(typed.specs(), lets,
+                    qm.mapper(), element, null);
+            if (reduced.size() != lets.size() + 1 + lamBody.size()) {
+                return null;
+            }
+            List<TypedSpec> elementLets = new ArrayList<>(reduced.subList(0, reduced.size() - 1));
+            TypedSpec judged = judgedOrNull(reduced.get(reduced.size() - 1), elementLets, typed);
+            if (!(judged instanceof TypedJudgedAtEdge j) || !j.lets().isEmpty()) {
+                return null;
+            }
+            out.add(j.withLetsAndMessage(reduced.subList(lets.size(), reduced.size() - 1), j.message()));
+        }
+        return out;
+    }
+
     /** {@code statement}'s node, where it is one of the claimed shapes; null otherwise. */
     private static @Nullable TypedSpec judgedOrNull(TypedSpec statement, List<TypedSpec> lets, TypedQuery typed) {
         com.legend.compiler.spec.SpecCompiler specs = typed.specs();
         List<TypedSpec> prefix = prefixOf(lets);
+        if (statement instanceof TypedNativeCall mcall && mcall.args().size() > 2
+                && com.legend.builtin.NativeFn.Verdict.of(com.legend.compiler.spec.typed.Calls.calleeIdOf(mcall))
+                        .orElse(null) == com.legend.builtin.NativeFn.Verdict.ASSERT_EQUALS) {
+            // SPIKE E4 (a): a caller's message: the base overload's node, the message one more side
+            com.legend.compiler.spec.AssertMessages.Split split = com.legend.compiler.spec.AssertMessages.split(mcall,
+                    specs);
+            TypedSpec base = split == null ? null : judgedOrNull(split.base(), lets, typed);
+            return base instanceof TypedJudgedAtEdge j && j.message() == null
+                    ? j.withLetsAndMessage(j.lets(), split.message()) : null;
+        }
         if (statement instanceof TypedNativeCall call && call.args().size() == 2
                 && com.legend.builtin.NativeFn.Verdict.of(com.legend.compiler.spec.typed.Calls.calleeIdOf(call))
                         .orElse(null) == com.legend.builtin.NativeFn.Verdict.ASSERT_EQUALS) {
@@ -269,10 +339,12 @@ public final class SqlTextAtTheDoor {
         if (in == null || !(lamArg instanceof TypedLambda lam) || lam.body().size() != 1
                 || !(in.mapping() instanceof TypedPackageableRef mapping)
                 || !(in.dialect() instanceof com.legend.compiler.spec.typed.TypedEnumValue db)
-                || !com.legend.testplan.RefereeCopy.DATABASE.name().equals(db.value())
                 || !aText(goldenSide, false) || !aText(oursSide, true)) {
-            return null;   // a runtime's dialect, a foreign one, a query of several statements: the arm's
+            return null;   // a runtime's dialect, a query of several statements: the arm's
         }
+        // SPIKE E4 (a): a written dialect the reference cannot replay: the arm's foreign-dialect residue, the text
+        // the contract (no rows read)
+        String contract = com.legend.testplan.RefereeCopy.DATABASE.name().equals(db.value()) ? null : db.value();
         com.legend.compiler.spec.typed.ExecutionContext legCtx =
                 EdgeEngineTestText.TO_NON_EXECUTABLE_SQL_STRING.equals(producer.fqn())
                         ? nonExecutable(com.legend.compiler.spec.typed.ExecutionContext.NONE)
@@ -281,8 +353,18 @@ public final class SqlTextAtTheDoor {
         TypedSpec rowsRead = SqlTextReferee.fromWrapped(query, mapping, legCtx);
         Frame fm = new Frame(mapping.fullPath(), SqlTextVerdicts.rootClassFqn(lam), ReplayGates.of(query, prefix),
                 com.legend.testplan.EngineTextPlanning.unpagedRead(rowsRead), lam, legCtx);
-        return node(listenerOf(call), "assertEquals", "assertEquals", literal(goldenSide, prefix), goldenSide, true,
-                oursSide, rowsRead, fm, prefix, typed, call.info());
+        TypedSpec n = node(listenerOf(call), "assertEquals", "assertEquals", literal(goldenSide, prefix), goldenSide,
+                true, oursSide, rowsRead, fm, prefix, typed, call.info());
+        return contract == null ? n : contracted((TypedJudgedAtEdge) n, contract);
+    }
+
+    /** SPIKE E4 (a): {@code n} as a contract under {@code dialect}: its rows not read, its record saying why. */
+    private static TypedJudgedAtEdge contracted(TypedJudgedAtEdge n, String dialect) {
+        Judged d = (Judged) n.judgment();
+        Judged c = new Judged(d.name(), d.golden(), d.strip(), false, d.mappingFqn(), d.classFqn(), d.extentSubset(),
+                d.ordered(), d.sortKeys(), d.seed(), d.enums(), d.spellings(), d.planBindings(), dialect);
+        return new TypedJudgedAtEdge(n.name(), n.family(), n.compared(), List.of(), List.of(), c, n.info(), n.lets(),
+                n.message());
     }
 
     /** {@code base} with legend-engine's nonExecutable post-processor installed (the arm's {@code legContext}). */
@@ -484,7 +566,7 @@ public final class SqlTextAtTheDoor {
     static com.legend.testexecutionplan.TypedSide judged(Judged d, HostJudgment.EdgeJudged j,
             List<com.legend.testexecutionplan.TypedSide> sides, Appeals run,
             java.util.function.IntFunction<com.legend.testexec.Rows> demanded) {
-        int carried = d.population() ? 2 : 1;
+        int carried = d.contract() != null ? 0 : d.population() ? 2 : 1;
         if (j.reads().size() != carried) {
             throw new IllegalStateException(d.name() + ": the plan carries " + j.reads().size() + " of the assert's "
                     + carried + " rows sides");
@@ -500,6 +582,11 @@ public final class SqlTextAtTheDoor {
                     + " verdict step");
         }
         boolean textEqual = golden.equals(ours);
+        if (d.contract() != null) {
+            // SPIKE E4 (a): the arm's foreign-dialect residue (SqlTextVerdicts' "foreign-dialect:" decline, its
+            // CONTRACT appeal): the decline reported first, the text the contract
+            return run.contractAtTheDoor(d.name(), d.contract(), textEqual, golden, ours);
+        }
         HostJudgment.DemandRead rows = j.reads().get(0);
         if (rows.demand() == null) {
             // our rows could not be planned: handed over as a value, the decline the arm made of it (the text decides)

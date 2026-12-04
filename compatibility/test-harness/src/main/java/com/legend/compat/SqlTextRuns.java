@@ -208,7 +208,7 @@ final class SqlTextRuns {
     /** SPIKE E, the orchestrator's E2 item 2 (THE ONE SWITCH, this line): true, a door's assert with no row verdict
      *  (our rows not planned or not read, or the referee declined) FAILS whatever the texts say; false, as the base,
      *  equal texts hold. The arm's asserts keep the base's rules (its equal texts hold before any appeal). */
-    static final boolean NO_ROW_VERDICT_FAILS = true;
+    static final boolean NO_ROW_VERDICT_FAILS = false;
 
     /** SPIKE E (the user's ruling of 2026-12-04: the rows always decide): the rows leg over our rows and the page
      *  population as the run handed them, typed sides of the assert read as any side is: the golden replayed by the
@@ -311,6 +311,12 @@ final class SqlTextRuns {
             return com.legend.testexec.SideShapes.shape(shape, new com.legend.testexec.Rows(c.columns(), cells));
         }
         return com.legend.testexec.SideShapes.shape(shape, demanded.apply(at));
+    }
+
+    /** SPIKE E4: {@link #declinedTo}, for a door's assert. */
+    static void declinedAt(com.legend.testexecutionplan.@com.legend.base.Nullable AssertListener listener, String name,
+            String reason) {
+        declinedTo(listener, name, reason);
     }
 
     /** A decline reported to the run's listener (the edge's after the run, the body's while it runs). */

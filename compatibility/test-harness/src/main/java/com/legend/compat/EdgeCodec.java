@@ -86,6 +86,7 @@ public final class EdgeCodec implements ExtensionCodec {
                     d.planBindings().forEach((k, v) -> pb.put(k, new ArrayList<Object>(v)));
                     o.put("planBindings", pb);
                 }
+                o.put("contract", d.contract());
             }
             case PrintedSides.Print p -> {
                 // a print a door took off a test body's side (the print rule; its typed record since 2026-11-30)
@@ -344,7 +345,8 @@ public final class EdgeCodec implements ExtensionCodec {
                         o.get("seed") instanceof Json.Obj so ? AppealJson.rAppealSeed(so) : null,
                         AppealJson.rAppealEnums((Json.Obj) java.util.Objects.requireNonNull(o.get("enums"))),
                         o.get("spellings") instanceof Json.Obj sp ? strings(sp) : null,
-                        o.get("planBindings") instanceof Json.Obj pb ? lists(pb) : null);
+                        o.get("planBindings") instanceof Json.Obj pb ? lists(pb) : null,
+                        o.getStringOr("contract", null));
             }
         };
     }

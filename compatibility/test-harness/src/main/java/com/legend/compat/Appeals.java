@@ -91,6 +91,15 @@ final class Appeals implements com.legend.testexec.EdgeHearing {
                 textEqual, golden, ours);
     }
 
+    /** SPIKE E4 (a): a door's assert under a written dialect the reference cannot replay: the arm's foreign-dialect
+     *  decline reported, the text the contract, in the arm's words. */
+    TypedSide contractAtTheDoor(String name, String dialect, boolean textEqual, String golden, String ours) {
+        SqlTextRuns.declinedAt(listener, name, "foreign-dialect:" + dialect);
+        return textEqual ? com.legend.testexecutionplan.Verdicts.ok()
+                : SqlTextReferee.fail(name + " (sql-text, " + dialect + " — text is the contract): expected " + golden
+                        + ", got " + ours);
+    }
+
     /** SPIKE E: an SQL-text assert the door recognised, decided at its verdict over its typed sides: the rows always
      *  decide (the user's ruling of 2026-12-04). */
     TypedSide decidedAtTheDoor(Appeal a, String golden, String ours, boolean textEqual, TypedSide rows,

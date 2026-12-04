@@ -848,16 +848,22 @@ public final class AssertVerdicts {
     static @com.legend.base.Nullable HostAssert planJudgedAtEdge(com.legend.compiler.spec.typed.TypedJudgedAtEdge j,
             List<TypedSpec> letPrefix, SpecCompiler specs, BodyDriver.ExecEnv env,
             @com.legend.base.Nullable SpliceHook hook) {
-        List<HostSides.Ask> asks = new java.util.ArrayList<>(j.compared().size() + j.demand().size());
+        List<HostSides.Ask> asks = new java.util.ArrayList<>(j.compared().size() + j.demand().size() + 1);
+        // SPIKE E4 (a): every side planned after the statement's lets and the node's own (an unrolled element's)
+        List<TypedSpec> sideLets = letPrefix;
+        if (!j.lets().isEmpty()) {
+            sideLets = new java.util.ArrayList<>(letPrefix);
+            sideLets.addAll(j.lets());
+        }
         try {
             for (TypedSpec side : j.compared()) {
-                JudgePlans.PlannedSide p = JudgePlans.plannedSide(side, letPrefix, specs, env, false,
+                JudgePlans.PlannedSide p = JudgePlans.plannedSide(side, sideLets, specs, env, false,
                         HostSides.Fold.EDGE_TEXT, hook);
                 if (p.kind() == JudgePlans.Kind.CONSTANT || p.kind() == JudgePlans.Kind.VALUES
                         && side.info().type() == com.legend.compiler.element.type.Type.Primitive.STRING
                         && side.info().multiplicity() instanceof com.legend.compiler.element.type.Multiplicity.Bounded b
                         && b.isToOne()) {
-                    asks.add(new HostSides.Ask(side, false, HostSides.Fold.EDGE_TEXT, hook));
+                    asks.add(new HostSides.Ask(side, false, HostSides.Fold.EDGE_TEXT, hook, null, j.lets()));
                     continue;
                 }
                 unplanned(j, specs, "an edge-judged side neither a constant nor a text the step reads: " + p.kind());
@@ -873,8 +879,10 @@ public final class AssertVerdicts {
         // each carried side is an ordinary side of the assert, read always (E2); one whose PLANNING fails is handed to
         // the edge as a value, its failure (E2: a side's failure reaches the harness as a value), and asks for nothing
         List<HostJudgment.DemandRead> reads = new java.util.ArrayList<>(j.demand().size());
-        List<TypedSpec> lets = new java.util.ArrayList<>(letPrefix);
+        List<TypedSpec> lets = new java.util.ArrayList<>(sideLets);
         lets.addAll(j.demandLets());
+        List<TypedSpec> ownLets = new java.util.ArrayList<>(j.lets());
+        ownLets.addAll(j.demandLets());
         for (TypedSpec d : j.demand()) {
             try {
                 JudgePlans.plannedSide(d, lets, specs, own, false, HostSides.Fold.EDGE_TEXT, hook);
@@ -889,11 +897,18 @@ public final class AssertVerdicts {
                 continue;
             }
             reads.add(new HostJudgment.DemandRead(asks.size(), null, null, null, null));
-            asks.add(new HostSides.Ask(d, false, HostSides.Fold.EDGE_TEXT, hook, own, j.demandLets()));
+            asks.add(new HostSides.Ask(d, false, HostSides.Fold.EDGE_TEXT, hook, own, ownLets));
         }
         HostJudgment.EdgeJudged judged = new HostJudgment.EdgeJudged(
                 (com.legend.testexecutionplan.Extension) j.judgment(), com.legend.testexecutionplan.RootLoop.NO_APPEAL,
                 "REFEREE_OURS", j.family() != null, List.of(), reads, at.target());
+        if (j.message() != null) {
+            // SPIKE E4 (a): a caller's message, one more side its failure raises, as any assert's (HostJudge.messaged)
+            int inner = asks.size();
+            asks.add(new HostSides.Ask(j.message(), false, HostSides.Fold.MESSAGE, hook, null, j.lets()));
+            return new HostAssert(j.name(), j.family(), true, new HostSides.Check(asks,
+                    new HostJudgment.Messaged(judged, inner)));
+        }
         return new HostAssert(j.name(), j.family(), true, new HostSides.Check(asks, judged));
     }
 

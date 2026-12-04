@@ -19,7 +19,17 @@ import java.util.Objects;
  * family it is counted under, or none. Only a compatibility door writes one; nothing lowers it.
  */
 public record TypedJudgedAtEdge(String name, @com.legend.base.Nullable String family, List<TypedSpec> compared,
-        List<TypedSpec> demand, List<TypedSpec> demandLets, Judgment judgment, ExprType info) implements TypedSpec {
+        List<TypedSpec> demand, List<TypedSpec> demandLets, Judgment judgment, ExprType info, List<TypedSpec> lets,
+        @com.legend.base.Nullable TypedSpec message) implements TypedSpec {
+    // SPIKE E4 (a): {@code lets}, the node's own statements every side is planned after (an element of a written list
+    // the door unrolled: its parameter's let and the lambda's lets), after the statement's own; {@code message}, a
+    // caller's failure message, one more side read where the assert fails (as the planner reads any assert's)
+
+    /** A node with no lets of its own and no caller's message. */
+    public TypedJudgedAtEdge(String name, @com.legend.base.Nullable String family, List<TypedSpec> compared,
+            List<TypedSpec> demand, List<TypedSpec> demandLets, Judgment judgment, ExprType info) {
+        this(name, family, compared, demand, demandLets, judgment, info, List.of(), null);
+    }
 
     /** The door's record of the assert: the edge's, opaque to everything between the door and the edge. */
     public interface Judgment {
@@ -30,6 +40,7 @@ public record TypedJudgedAtEdge(String name, @com.legend.base.Nullable String fa
         compared = List.copyOf(compared);
         demand = List.copyOf(demand);
         demandLets = List.copyOf(demandLets);
+        lets = List.copyOf(lets);
         Objects.requireNonNull(judgment, "judgment");
         Objects.requireNonNull(info, "info");
     }
@@ -40,17 +51,28 @@ public record TypedJudgedAtEdge(String name, @com.legend.base.Nullable String fa
      *  text's query read as the statement's own and its body's class changed). */
     @Override
     public List<TypedSpec> children() {
-        return compared;
+        if (message == null) {
+            return compared;
+        }
+        List<TypedSpec> kids = new java.util.ArrayList<>(compared);
+        kids.add(message);
+        return kids;
     }
 
     @Override
     public TypedSpec withChildren(List<TypedSpec> kids) {
-        TypedSpec.expectChildren(kids, compared.size(), "TypedJudgedAtEdge");
-        return new TypedJudgedAtEdge(name, family, kids, demand, demandLets, judgment, info);
+        TypedSpec.expectChildren(kids, compared.size() + (message == null ? 0 : 1), "TypedJudgedAtEdge");
+        return new TypedJudgedAtEdge(name, family, kids.subList(0, compared.size()), demand, demandLets, judgment, info,
+                lets, message == null ? null : kids.get(compared.size()));
     }
 
     @Override
     public TypedSpec withInfo(ExprType info) {
-        return new TypedJudgedAtEdge(name, family, compared, demand, demandLets, judgment, info);
+        return new TypedJudgedAtEdge(name, family, compared, demand, demandLets, judgment, info, lets, message);
+    }
+
+    /** This node with {@code lets} its own statements before its sides, and {@code message} its caller's message. */
+    public TypedJudgedAtEdge withLetsAndMessage(List<TypedSpec> lets, @com.legend.base.Nullable TypedSpec message) {
+        return new TypedJudgedAtEdge(name, family, compared, demand, demandLets, judgment, info, lets, message);
     }
 }
