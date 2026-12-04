@@ -278,6 +278,12 @@ inlining stays, once the count is in; the list of moved answers at the landing.
    failure's sentence and for the answer where the reference declines. Producing it is the reason the planner's step
    after inlining exists. Spike E's census is counting how many asserts need our text for a VERDICT. If the answer is
    near none, the fifth place may be removable. Not established.
+   **Counted since (2026-12-04, `spikes-2026-12-03/RESULTS.md`, "What the step after inlining is needed for"):** the
+   step answers 500 calls in 281 corpus tests and none in PCT. Where the text alone would decide (147 tests), 0 pass.
+   20 passing tests depend on the text's content (five firm); 31 need the step to RUN something (28 execute a plan
+   handle). The code that writes the texts is about 3,700 lines of the edge in `core/`, used by no product route. So
+   the step cannot simply go, but dropping the TEXTS is being spiked (E3), to put the list of tests that would flip
+   before the user.
 2. **The referee's own comparison code** (a third comparison): typed rows from the reference judged by the host
    judge, with the special allowances as plan data. Not known to be reachable. Last.
 

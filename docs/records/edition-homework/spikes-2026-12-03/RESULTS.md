@@ -906,6 +906,59 @@ restored; a unit test of the vector rule; the loosened rule tightened; the notes
 the contract's list); the typed node marked pending the user's word; the stale names. Not integrated until that is in
 and re-measured.
 
+## What the step after inlining is needed for: counted (the baseline session, measure only; `spike-baseline/step-after-inlining-census.md`, branch head `03b898a`; on build B's head `8b28d15`)
+
+Asked 2026-12-04, after the user's ruling that the rows always decide an SQL-text assert: before anyone proposes
+shrinking the planner's fifth place, who consumes each kind of answer it gives, and for what? A temporary print in
+`edge.EnginePlans` and context markers in the test runner, in a worktree, reverted, never committed; the probed run's
+lane results are build B's. The same on both lanes (the step runs at planning; no database enters it).
+
+**Every answer: 500, in 281 of the corpus's 2,613 tests.** PCT: none (no PCT test function calls one of these).
+
+| Kind | Answers | Tests |
+|---|---|---|
+| a plan handle (`executionPlan`) | 156 (and 11 with no rows) | 90 (and 11) |
+| a plan text (`planToString` and its kin) | 147 | 112 |
+| an SQL text (`toSQLString` and its kin) | 121 | 89 |
+| a DDL text (`createTableStatement` and its kin) | 62 | 6 |
+| seed SQL (`setUpDataSQLs`) | 3 | 3 |
+
+The SQL text of a result the test EXECUTED (the 1,555 asserts of spike E's census) is not the step's: only the 121.
+
+**Where the answers go, by test (DuckDB; passing / failing in the lane):**
+
+| What the answer is for | Tests | Passing | Failing |
+|---|---|---|---|
+| a side the referee judges by rows (our text beside a row verdict) | 65 | 61 | 4 |
+| a side the TEXT would decide: no replay at all | 119 | **0** | 119 |
+| a side the TEXT would decide: the referee declined | 28 | **0** | 28 |
+| an assert that looks INTO the text (`contains`, a size, two of our own texts) | 14 | 2 | 12 |
+| the host judge's equality with a written golden (a plan handle's node properties among them) | 61 | 18 | 43 |
+| something that RUNS (28 execute a plan handle for its rows; 3 run generated DDL) | 31 | 31 | 0 |
+| a failure's sentence only; a print | 5 | 3 | 2 |
+
+**The three numbers a lane.** A verdict depends on the CONTENT of our SQL or plan text in 198 tests, of which 20
+pass (15 of those also hold a referee match, so rows may be what decides them; the firm five:
+`testPersonToFirmUsingFromProject`, `testSQLCommentsInPlan`, `createDropTableStatement`,
+`testDatabaseConnectionSQLPopulation` and its `Legacy` twin). The text is needed only for a sentence, a print or as
+"ours" beside a row verdict in 50. The step must RUN something in 31, all passing.
+
+**What the working session reads in it** (and checked in the code: no class of the server or of any product route
+uses the edge's plan-text code; it is reached from the step and the SQL-text arm alone):
+- Where legend-engine's text ALONE decides a test, lite's imitation of it wins nothing: 0 of 147 tests pass.
+- The code that writes those texts is about 3,700 lines of the compatibility edge's product half, in `core/`
+  (`EnginePlans` 1,103, `PlanText` 980, `EngineSeedText` 341, `PlanEnumForm` 295, `EngineAllocations` 177 and ten
+  smaller classes), and it is why the planner has a step after inlining, a hook on it, a typed node for a plan
+  handle's rows, and build B's and spike F's work.
+- What it buys today, at most: 20 passing tests by the text's content (five firm), and 31 by running something, 28 of
+  them one shape (`execute(executionPlan(...))`), which a door rewrite might serve without any plan text.
+- So the working session's expectation ("the step is needed to run things, so the idea of removing it is dead") was
+  half right: it cannot simply go, but the TEXTS, the bulk of it, earn a real spike: the corpus door answering no
+  plan or SQL text at all (refused by name, as lite's own door refuses them under S427), a plan handle executed for
+  its rows rewritten at the door, and the list of passing tests that flip, for the user to rule on with the price in
+  hand. Asked of spike E's session as its next follow-up (E3), after E2, because it needs that spike's door and
+  "the rows always decide".
+
 ## Spike F, one road to the step after inlining: running (session `session_0195rQEkXaZqmuJv7adp9uRZ`; branch `claude/spike-f-one-road-f4703r`, from build B's head `8b28d15`; brief in `BRIEFS.md`)
 
 ### The interim report: the map (stage 1), as its session reported it, 2026-12-04; nothing built yet
