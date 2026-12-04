@@ -1798,7 +1798,7 @@ class BodyRouterParityTest {
     void aJsonSourcesUrlTemplateIsBoundOnASideAndAnUnboundNameRefused(TestBackend backend) throws Exception {
         ModelContext ctx = Compiler.compileModel(backend.withStorelessRuntime(JSON));
         java.util.function.Function<String, String> frame = name -> "let r = meta::pure::router::execute({|let n = 'b';"
-                + " m::P.all()->filter(p|$p.name == 'b')->project([p|$p.name], ['name'])}, m::MM,"
+                + " m::P.all()->filter(p|$p.name == 'b')->project([p|$p.name], ['name']);}, m::MM,"
                 + " ^meta::core::runtime::Runtime(connectionStores = ^meta::core::runtime::ConnectionStore(element ="
                 + " ^meta::external::store::model::ModelStore(), connection ="
                 + " ^meta::external::store::model::JsonModelConnection(class = m::Raw,"
