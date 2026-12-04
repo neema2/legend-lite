@@ -428,7 +428,9 @@ public final class PureV1Routes {
     /**
      * The plan legend-engine generates for a relational TDS query: a
      * {@code relationalTdsInstantiation} root over one {@code sql} node. Key order is the
-     * engine's ({@code _type} first, then alphabetical).
+     * engine's ({@code _type} first, then alphabetical). One statement, one node: what lite knew of legend-engine's
+     * multi-node plans (allocations, the in-list's temp-table block, enumeration forms) was a test-only text printer,
+     * deleted; where to find it again is docs/records/engine-plan-generator-NOTE-2026-12-04.md.
      */
     static Map<String, Object> executionPlan(QueryPlan plan, Map<String, Object> connection) {
         List<Map<String, Object>> tdsColumns = new ArrayList<>();

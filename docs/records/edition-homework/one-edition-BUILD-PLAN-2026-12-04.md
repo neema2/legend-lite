@@ -56,6 +56,9 @@ rows that grow are marked pending the user's word. Nothing reaches the step bran
   The SQL-text node carries the golden and the rows, no text of ours. Plan handles and their typed node never land.
 - The edge's plan-text classes deleted (at most 15 classes, 3,211 lines, and most of `EnginePlans`); their guard rows
   moved on the user's word.
+- The note that finds this code again is brought up to date IN THE SAME COMMIT as the deletion
+  (`docs/records/engine-plan-generator-NOTE-2026-12-04.md`: the last commit that holds it, the classes actually
+  deleted): the user, 2026-12-04, "we need a note to find the code when we want to fully flesh that out".
 - The four tests that assert legend-engine's plan structure become accepted rows with a register row; the executed
   plan handle on lite's own door settled as the user rules once it is measured.
 
