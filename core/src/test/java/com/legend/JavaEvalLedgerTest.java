@@ -32,7 +32,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  *
  * <p>THE METAMODEL CHANNEL (ratified adjudication, JAVA_EVICTION_PLAN;
  * HostEval evicted whole with Phase 1 — row deleted 2026-08-19 audit):
- * MetamodelWalk/MetamodelSteps/PlanText/AggAwareActivities
+ * MetamodelWalk/MetamodelSteps/AggAwareActivities (and the legacy plan printer, deleted 2026-12-04)
  * evaluate MODEL CONSTANTS (instance construction from {@code ^Class}
  * literals), replicate engine metamodel TRANSFORMATIONS under test
  * (convertElement, wrapH2Boolean — node-to-node assertions, no text),
@@ -148,52 +148,9 @@ class JavaEvalLedgerTest {
             // createTDSResult, deleted; the engine's crossing is the one that stays); 418 -> 417 (2026-10-29, S1.4's
             // correction: the written-precision fact read off the plan column in place of two slot-spelling matches)
             Map.entry("pct/src/test/java/org/finos/legend/lite/pct/extension/ValueBridge.java", 417),
-            // MetamodelWalk (1307) + MetamodelSteps (196) DELETED (batch 55a,
-            // 2026-09-04): the Java port of toPostgresModel and the host
-            // metamodel walk are gone — the three tests they still scored
-            // ride rows (plan connections) and the identity struct of a
-            // property-less class
-            // raw-line history: 888 -> 943 -> 957 (burn batches 1-2:
-            // temp-table IN envelope emitters + PureExp let-allocation —
-            // engine-parity plan TEXT, the register's own class);
-            // re-seeded stripped 2026-08-18
-            // 749 -> 750 (Phase 1 dialect-blind fix: spliceLeftVar takes
-            // a render FUNCTION instead of the AnsiSqlRenderer type)
-            // 750 -> 760 (batch 38, 2026-09-03): enumMappingOf chases the
-            // mapping's INCLUDES (real pure visibility of an included
-            // mapping's enumeration mappings) — lookup, not evaluation.
-            // 760 -> 845 (batch 46, 2026-09-03): the RELATION-ROOTED
-            // single node (table accessor / tableToTDS plans; engine
-            // spelling facts — precisePrimitives + default relational
-            // types via PreciseTypes) and the plan-root finders MOVED here
-            // from StatementExecutor (BodyDriver since 2026-10-29; its count fell 2724 -> ~2700 under
-            // its unchanged pin). Printing engine plan text, no evaluation.
-            // 845 -> 881 (batch 112, 2026-09-06): PlanText.storeDbs +
-            // tableIn — the plan printer types each physical column by
-            // ITS table's store (the root's database first, then every
-            // other root class's); a lookup over model facts for the
-            // cross-store TDS join plans, no evaluation
-            // 881 -> 882 (enum push-down, 2026-09-12): the TDS tuple stamps the
-            // enumeration-mapping id only when the plan does NOT push the decode
-            // down — one flag read, no evaluation
-            // 882 -> 860 (2026-10-16, the dialect program's Phase 3): the three H2-defaulting single() overloads
-            // collapsed into one taking the runtime's connection, and the scalar select item is the plan text's
-            // dialect's select list (EngineTextDialect.selectList), not cut out of the rendered text
-            // 860 -> 862 (2026-10-18, the Cypher line's W5 legs 1 and 2a, found by the merge of main for its PR): the
-            // plan printer's exhaustive store-type spelling gains the relational grammar's TIME and TIMESTAMP_NS column
-            // types (one arm each); a type's name, nothing evaluated
-            // 862 -> 789 (2026-11-17, Phase 6's C, the orchestrator's approved method list): the enum-mapping lookup
-            // and Pure's type spelling moved off the engine printer to plan/EnumMappings and plan/PureSpelling (model
-            // lookups and names, nothing evaluated); PlanText itself goes to the edge later in Phase 6
-            // the path plan/ -> edge/ (2026-11-17, J4 of the edge audit: legend-engine's plan printer moved to the edge,
-            // nothing evaluated differently; the row follows the file) -- its type spelling the model's
-            // RelationalDataType.sqlText, PlanText.spell a delegation
-            // 789 -> 762 (2026-11-17, J4: the type spelling's switch moved to the model, RelationalDataType.sqlText,
-            // PlanText.spell a delegation; nothing evaluated)
-            // 762 -> 748 (2026-11-19, A2's second PR: the select-list and alias-spelling functions and the
-            // FreeMarker conditional's text gone with legend-engine's SQL text; a guard moving down only, approved by the
-            // user 2026-11-19 ~20:45, "Approved to move guards down")
-            Map.entry("core/src/main/java/com/legend/edge/PlanText.java", 748),
+            // (core/src/main/java/com/legend/edge/ -- the legacy plan printer, 748 -- left 2026-12-04 with legend-engine's
+            // plan text for tests, build 3 of the one-edition program, the user's ruling "Okay we can delete the second
+            // PlanGen"; a guard moving down only, its file deleted)
             // 225 -> 227 (lambda-classifier slice: the lambda spelling
             // reader unwraps the m3 carrier stamp — LambdaFunction<ft> —
             // via PlatformTypes.functionTypeOf; a TYPE read, no evaluation)
@@ -430,7 +387,7 @@ class JavaEvalLedgerTest {
             // values: planToString, toSQLString, the plan model) and the body planner (the resolver, the Lowerer, the
             // plan-preparation ladder, a value's road to its body); 2,281 = 1,498 + 658 + 127 - 2 (the generator's plan
             // text handed in by the driver, two lines more there)
-            Map.entry("core/src/main/java/com/legend/edge/EnginePlans.java", 770),   // 763 -> 770 (2026-12-03, a MOVE: the plan handle's tolerance of a shape its plan model does not build, planner.PlanAllocations' catch until then, now the harness's own step's, so the product's refusal is never read as "no rows"; nothing evaluated) 726 -> 763 (2026-12-03, a MOVE: census C07b, the user's "Yes to the first two", item 35 -- the plan texts' staging, the plan handle's facts and its seeds' setup SQL moved from the planner (BodyPlanner 316 -> 291, PlanAllocations) into the step after inlining the harness installs; with C13's, C12d's and C10/C11's edge printing of the same day, not measured when they landed; nothing evaluated)   // 750 -> 726 (2026-12-03, the one-edition program's L7, census C05: legend-engine's trace comment an edition row the type-checker writes around each read, compiler.spec.edition.TraceComments, no longer the edge's plan rows' text; a shrink, nothing evaluated); 755 -> 750 (2026-12-02, the one-edition program's L2, census C12e/C12f: the EXISTS join form and the WHERE zones deleted, every door plans the EXISTS as lowered; a shrink, nothing evaluated); 757 -> 755 (2026-11-19, A2's second PR: the adapter LiteSqlText deleted, the plan text taking the edge's dialect, its params call and select-list cuts gone; a guard moving down only, approved by the user 2026-11-19 ~20:45, "Approved to move guards down"); 760 -> 757 (2026-11-19, A2 of the compatibility program, stage A ratified by the user 2026-11-19; a guard moving down only: approved by the user 2026-11-19 ~20:45 ("Approved to move guards down"): legend-engine's SQL text printers deleted, CP-4 -- the engine statement shape and the relational root form left engineSql, and toDDL's drop and create share one table lookup; nothing evaluated); 761 -> 760 (2026-11-18, J40.PlanStyle: the activity SQL a static of the edge, ActivityTexts' edge form, no longer the facet's override); 763 -> 761 (2026-11-18, J40, E-Java: legend-engine's plan-text line for a connection (planText) moved here from ExecutionContext.PlanConnection; the toDDL names read from NativeFn, one declaration); 762 -> 763 (2026-11-18, D's train 15: J31 -2 and F's J40 +3 -- BodyPlanner.pushDownEnums moved to the edge; approved by the user in D's session, "Yes, raise both"); 762 -> 760 (2026-11-18, the audit's J31: the template parameters held in the edge's EngineParams table; nothing evaluated)  // 764 -> 762 (2026-11-17, the edge audit's J19: the EXISTS join a request on the shape, the temporal-root branch one expression; nothing evaluated)  // 763 -> 764 (2026-11-17, Phase 6's B5 merged with d-stage 7058510a: 5b's one line, withFloatLiteralKind on the edge's Lowerer, beside B5's shape; measured on the merged tree)   // 759 -> 760 (2026-11-17, Phase 5b merged with Phase 6: 5b's one line, register S20 built under the orchestrator's GO on design (d) -- the edge's engine SQL lowers a Float literal of the plan environment's kind, passed as data (withFloatLiteralKind); nothing evaluated; the user, 2026-11-17, approved 5b's landing ('Okay'); 5b's own 724 -> 725, lost at the merge's conflict)  // 759 -> 763 (2026-11-17, Phase 6's B5, the orchestrator's ruling: the plan-text natives' dispatch and the unformatted form's strip moved here from the planner's routine table (UpstreamPlans.routineText); a switch over the catalog's routines, nothing evaluated)   // 757 -> 759 (2026-11-17, Phase 6's B5: legend-engine's statement shape, UPSTREAM_SHAPE, the edge's choice of the lowering's LoweringShape where the Lowerer held an engine-text mode; a constant, nothing evaluated)   // 745 -> 757 (2026-11-17, Phase 6's B13 COMPAT half: upstream's test-data timestamp text (the SECONDS format and its STRFTIME) moved here from testdatagen, answered as the UpstreamPlans facet's testDataTimestampText; nothing evaluated) // 744 -> 745 (2026-11-17, Phase 6's B5: legend-engine's execution-trace comment moved here from plan.PlanNode, a constant; nothing evaluated) // 724 -> 744 (2026-11-17, Phase 6's A, the orchestrator's ruling: upstream's test forms moved off PlanStyle onto the UpstreamPlans facet the edge answers -- engineSeedSql, engineSeedSqlFromRecords, generatedTestDataPlan, each a delegation to a printer the edge already held; nothing evaluated) // 712 -> 724 (2026-11-16, W9's planner half: the style's UpstreamPlans facet, five delegating methods replacing the routine table, which the planner keeps as UpstreamPlans.routines; nothing evaluated) // the path planner/ -> edge/ (2026-11-16, W9's planner half: upstream's plan text moved to the edge, nothing evaluated differently; the row follows the file)   // 717 -> 712 (2026-11-14, S310 RULED by the user, DE2 (a): engineTestSql deleted, an execute's activity SQL the style's pick in PlanAllocations; nothing evaluated)   // 707 -> 717 (2026-10-31, the test-is-the-product plan's M2, its census re-run): toSQLString applies its own runtime argument's table renames (the connection's post-processors, read from the model) wherever it is planned -- the product stages it with no frame, and printed the text without them; nothing evaluated   // 663 -> 707 (2026-10-31, the shared preparation): the DDL text generators' text (ddlText, D30's plan-time values) from the body driver's prelude   // 658 -> 663 (2026-10-31, S2g's third step): engineTestSql, the frame planner's road to an activity's engine SQL (only the plan-text classes hold the engine-text dialect)
+            Map.entry("core/src/main/java/com/legend/edge/EnginePlans.java", 75),   // 770 -> 75 (2026-12-04, the one-edition program's build 3, the user's ruling "Okay we can delete the second PlanGen", a shrink: legend-engine's plan and SQL texts for tests and the plan handles' rows deleted; the DDL step, its DDL text and the seed SQL stay)   // 763 -> 770 (2026-12-03, a MOVE: the plan handle's tolerance of a shape its plan model does not build, planner.PlanAllocations' catch until then, now the harness's own step's, so the product's refusal is never read as "no rows"; nothing evaluated) 726 -> 763 (2026-12-03, a MOVE: census C07b, the user's "Yes to the first two", item 35 -- the plan texts' staging, the plan handle's facts and its seeds' setup SQL moved from the planner (BodyPlanner 316 -> 291, PlanAllocations) into the step after inlining the harness installs; with C13's, C12d's and C10/C11's edge printing of the same day, not measured when they landed; nothing evaluated)   // 750 -> 726 (2026-12-03, the one-edition program's L7, census C05: legend-engine's trace comment an edition row the type-checker writes around each read, compiler.spec.edition.TraceComments, no longer the edge's plan rows' text; a shrink, nothing evaluated); 755 -> 750 (2026-12-02, the one-edition program's L2, census C12e/C12f: the EXISTS join form and the WHERE zones deleted, every door plans the EXISTS as lowered; a shrink, nothing evaluated); 757 -> 755 (2026-11-19, A2's second PR: the adapter LiteSqlText deleted, the plan text taking the edge's dialect, its params call and select-list cuts gone; a guard moving down only, approved by the user 2026-11-19 ~20:45, "Approved to move guards down"); 760 -> 757 (2026-11-19, A2 of the compatibility program, stage A ratified by the user 2026-11-19; a guard moving down only: approved by the user 2026-11-19 ~20:45 ("Approved to move guards down"): legend-engine's SQL text printers deleted, CP-4 -- the engine statement shape and the relational root form left engineSql, and toDDL's drop and create share one table lookup; nothing evaluated); 761 -> 760 (2026-11-18, J40.PlanStyle: the activity SQL a static of the edge, ActivityTexts' edge form, no longer the facet's override); 763 -> 761 (2026-11-18, J40, E-Java: legend-engine's plan-text line for a connection (planText) moved here from ExecutionContext.PlanConnection; the toDDL names read from NativeFn, one declaration); 762 -> 763 (2026-11-18, D's train 15: J31 -2 and F's J40 +3 -- BodyPlanner.pushDownEnums moved to the edge; approved by the user in D's session, "Yes, raise both"); 762 -> 760 (2026-11-18, the audit's J31: the template parameters held in the edge's own table; nothing evaluated)  // 764 -> 762 (2026-11-17, the edge audit's J19: the EXISTS join a request on the shape, the temporal-root branch one expression; nothing evaluated)  // 763 -> 764 (2026-11-17, Phase 6's B5 merged with d-stage 7058510a: 5b's one line, withFloatLiteralKind on the edge's Lowerer, beside B5's shape; measured on the merged tree)   // 759 -> 760 (2026-11-17, Phase 5b merged with Phase 6: 5b's one line, register S20 built under the orchestrator's GO on design (d) -- the edge's engine SQL lowers a Float literal of the plan environment's kind, passed as data (withFloatLiteralKind); nothing evaluated; the user, 2026-11-17, approved 5b's landing ('Okay'); 5b's own 724 -> 725, lost at the merge's conflict)  // 759 -> 763 (2026-11-17, Phase 6's B5, the orchestrator's ruling: the plan-text natives' dispatch and the unformatted form's strip moved here from the planner's routine table (UpstreamPlans.routineText); a switch over the catalog's routines, nothing evaluated)   // 757 -> 759 (2026-11-17, Phase 6's B5: legend-engine's statement shape, UPSTREAM_SHAPE, the edge's choice of the lowering's LoweringShape where the Lowerer held an engine-text mode; a constant, nothing evaluated)   // 745 -> 757 (2026-11-17, Phase 6's B13 COMPAT half: upstream's test-data timestamp text (the SECONDS format and its STRFTIME) moved here from testdatagen, answered as the UpstreamPlans facet's testDataTimestampText; nothing evaluated) // 744 -> 745 (2026-11-17, Phase 6's B5: legend-engine's execution-trace comment moved here from the plan node model, a constant; nothing evaluated) // 724 -> 744 (2026-11-17, Phase 6's A, the orchestrator's ruling: upstream's test forms moved off PlanStyle onto the UpstreamPlans facet the edge answers -- engineSeedSql, engineSeedSqlFromRecords, generatedTestDataPlan, each a delegation to a printer the edge already held; nothing evaluated) // 712 -> 724 (2026-11-16, W9's planner half: the style's UpstreamPlans facet, five delegating methods replacing the routine table, which the planner keeps as UpstreamPlans.routines; nothing evaluated) // the path planner/ -> edge/ (2026-11-16, W9's planner half: upstream's plan text moved to the edge, nothing evaluated differently; the row follows the file)   // 717 -> 712 (2026-11-14, S310 RULED by the user, DE2 (a): engineTestSql deleted, an execute's activity SQL the style's pick in PlanAllocations; nothing evaluated)   // 707 -> 717 (2026-10-31, the test-is-the-product plan's M2, its census re-run): toSQLString applies its own runtime argument's table renames (the connection's post-processors, read from the model) wherever it is planned -- the product stages it with no frame, and printed the text without them; nothing evaluated   // 663 -> 707 (2026-10-31, the shared preparation): the DDL text generators' text (ddlText, D30's plan-time values) from the body driver's prelude   // 658 -> 663 (2026-10-31, S2g's third step): engineTestSql, the frame planner's road to an activity's engine SQL (only the plan-text classes hold the engine-text dialect)
             // 127 -> 268 (2026-10-31, the shared preparation): the body driver's prelude's framing and its classification of a
             // statement's answer with no plan (prepare), the orchestration handle's type, the effect scan, and the bare plan with
             // no session (bare) -- from the body driver; the answers that run stay there
@@ -505,7 +462,9 @@ class JavaEvalLedgerTest {
                         // delegating to the same walk -- a name, no new site
                         // 5 -> 4 (2026-11-17, J4 of the edge audit: the facet answers the handle's rows, planRows, its
                         // planModel declaration gone; the walk's call stays)
-                        4});
+                        // 4 -> 0 (2026-12-04, the one-edition program's build 3, the user's ruling "Okay we can delete
+                        // the second PlanGen": the plan walk deleted with the plan handles' rows; the eviction landed)
+                        0});
         // E4.d batch 1 LANDED (2026-08-17, user-ratified "engine-exact
         // text is a lower TARGET"): the second DDL speller is DEAD —
         // dropTableStatementText/createTableStatementText/engineSpell
@@ -906,10 +865,10 @@ class JavaEvalLedgerTest {
                     "Edition.java", "LiteEdition.java",
                     // the body driver's planning helpers (the seam program's S2g, 2026-10-31): the body planner (the
                     // statement resolver, the Lowerer and the plan-preparation ladder, a value's road to its body),
-                    // the engine's plan text (EnginePlans, EngineText, PlanEnvelope, SqlTextInputs), the handles' and
+                    // the engine's plan text (EnginePlans, EngineText, its envelope, SqlTextInputs), the handles' and
                     // activities' rows (PlanAllocations, AggAwareActivities) -- planning work, no session, moved from
                     // the driver with no rule changed
-                    // (EnginePlans, EngineText and PlanEnvelope left for the edge 2026-11-16, W9's planner half; the planner
+                    // (EnginePlans, EngineText and the envelope left for the edge 2026-11-16, W9's planner half; the planner
                     // named upstream's plan text as the style's facet, UpstreamPlans, and its lazy routine table,
                     // PlanTextRoutines, until 2026-12-03 -- both deleted with census C07a and C07b of the one-edition
                     // program, the step after inlining in their place: one neutral step the planner hands a statement to
@@ -1164,25 +1123,14 @@ class JavaEvalLedgerTest {
                             // 2026-11-17, the user's "yes to the rule"): three delegations to the parse door's engine
                             // entries; parses, decides nothing
                             "EngineGrammar.java",
-                            // legend-engine's plan variables in a statement (J28 of the edge audit, 2026-11-17):
-                            // the relations it reads and does not define, read off the MIR; decides nothing
-                            "PlanVariables.java",
+                            // (legend-engine's plan variables in a statement, J28 of the edge audit, 2026-11-17: left 2026-12-04 with legend-engine's plan text for tests, build 3 of the one-edition program, the user's ruling "Okay we can delete the second PlanGen"; a shrink)
                             // legend-engine's RelationType JSON and a column's engine type and relational spelling,
                             // moved from com.legend.plan (Phase 6's C, 2026-11-17, the orchestrator's approved method
                             // list): spells a compiled type, decides nothing
                             "UpstreamRelationType.java",
-                            // legend-engine's in-collection temp-table protocol text and legend-pure's source printer
-                            // for a plan's PureExp lines, moved from com.legend.plan (Phase 6's C, 2026-11-17): spell
-                            // the plan's text, decide nothing
-                            "InProtocol.java", "PurePrint.java",
-                            // legend-engine's planTestDataGeneration plan text over the generator's fetches (Phase 6's
-                            // B13, 2026-11-17, moved from testdatagen's printer): spells the generator's data, decides
-                            // nothing
-                            "TestDataPlanText.java",
-                            // legend-engine's planTestDataGeneration shape as data, the fetch tree and its view walk,
-                            // moved from testdatagen.TestDataGenerator (J6 of the edge audit, 2026-11-17): plans the
-                            // generator's fetches for the edge's text, decides nothing, runs nothing
-                            "TestDataFetches.java",
+                            // (legend-engine's in-collection temp-table protocol text, legend-pure's source printer for
+                            // a plan's PureExp lines, planTestDataGeneration's plan text and its fetch tree, Phase 6,
+                            // 2026-11-17: left 2026-12-04 with legend-engine's plan text for tests, build 3 of the one-edition program, the user's ruling "Okay we can delete the second PlanGen"; a shrink)
                             // EngineTextDialect.java (legend-engine's text dialect type, here since Phase 6's B3,
                             // 2026-11-17) left 2026-11-19 with its printers (A2 of the compatibility program, CP-4) (a
                             // guard moving down only: approved by the user 2026-11-19 ~20:45 ("Approved to move guards
@@ -1202,9 +1150,8 @@ class JavaEvalLedgerTest {
                             // (EngineDatabaseSettings.java, the two-form DatabaseSettingsForm kind's edge form, the audit's
                             // J22, 2026-11-17: deleted 2026-12-03, the one-edition program's L6, census C03 -- legend-engine's
                             // H2 settings are a constant list in PureText, the data its door's H2 is made with; a shrink)
-                            // legend-engine's plan-template parameters, the edge's own table (the audit's J31, 2026-11-18):
-                            // names, kinds and template functions as data -- no session, no statement, no value computed
-                            "EngineParams.java",
+                            // (legend-engine's plan-template parameters, the edge's own table, the audit's J31,
+                            // 2026-11-18: left 2026-12-04 with legend-engine's plan text for tests, build 3 of the one-edition program, the user's ruling "Okay we can delete the second PlanGen"; a shrink)
                             // (RawSqlBoundary.java, legend-engine's H2 text translated for DuckDB and Postgres, moved
                             // from sql.dialect with its two dialect arms by Phase 6's B4 (ii), 2026-11-17: left for the
                             // harness with those arms, 2026-11-26, the edition program's step 9, slice 2 -- the edge's
@@ -1286,18 +1233,18 @@ class JavaEvalLedgerTest {
                             // text of a cell, moved from result.CellText (spells, decides nothing:
                             // WriterCarriageGuardTest registers its representation operations)
                             "PureV1Writer.java", "EngineAnswers.java", "HostAnswers.java", "Presenter.java",
-                            // legend-engine's plan text, moved from com.legend.planner (W9's planner half, 2026-11-16):
-                            // planToString/toSQLString, a toDDL statement, a $plan handle's node model, an execute's
-                            // activity SQL -- planning work, no session; the style's UpstreamPlans facet until
-                            // 2026-12-03, the step after inlining the harness installs since (census C07b)
-                            "EnginePlans.java", "EngineText.java", "PlanEnvelope.java", "EngineAllocations.java",
-                            // legend-engine's plan printer and model, moved from com.legend.plan (J4/K3 of the edge
-                            // audit, 2026-11-17): its plan text, support functions, enum forms, precise types, the
-                            // relational mapper's renames, its node and connection records, and a $plan handle's rows
-                            // from them (EnginePlanRows, moved from plan.PlanRows) -- planning work, no session; spells,
+                            // legend-engine's DDL text and seed SQL for its tests, moved from com.legend.planner (W9's
+                            // planner half, 2026-11-16), the step after inlining the harness installs since 2026-12-03
+                            // (census C07b) -- planning work, no session; and its text constants. (Its plan and SQL texts,
+                            // its plan handle's node model and rows, and their envelope, allocation, enum-form, mapper-rename
+                            // and node and connection records left 2026-12-04 with legend-engine's plan text for tests,
+                            // build 3 of the one-edition program, the user's ruling "Okay we can delete the second
+                            // PlanGen"; a shrink)
+                            "EnginePlans.java", "EngineText.java",
+                            // legend-engine's plan support functions and precise types, moved from com.legend.plan (J4/K3
+                            // of the edge audit, 2026-11-17): the product's plan route's (PureV1Routes) -- spells,
                             // decides nothing
-                            "PlanText.java", "PlanSupportFunctions.java", "PlanEnumForm.java", "PreciseTypes.java",
-                            "RelationalMapperRenames.java", "PlanNode.java", "PlanConn.java", "EnginePlanRows.java",
+                            "PlanSupportFunctions.java", "PreciseTypes.java",
                             // legend-engine's AggregationAwareActivity, the routed query's print, moved from the
                             // planner (J5 of the edge audit, 2026-11-17): the edge's form of the two-form RoutedQueries
                             // until C15 (2026-12-03), now the door's print of the routed set the product states;
@@ -1347,9 +1294,9 @@ class JavaEvalLedgerTest {
                             // (EqualToJson.java, legend-engine's service-test comparator, J11's residue of 2026-11-17:
                             // left for the harness with its runner, 2026-11-26, the edition program's step 9, slice 1)
                             // (EdgeHostWords.java, legend-pure's words of a failed assert: gone 2026-11-21, item 3's S2, Q15 = A)
-                            // legend-engine's set-implementation identity for the plan printer (J40, 2026-11-18: moved
-                            // from lineage.ScanRelations#rootImpl) -- the product's mapping reads, composed; nothing evaluated
-                            "SetImplementations.java",
+                            // (legend-engine's set-implementation identity for the plan printer, J40, 2026-11-18: left
+                            // 2026-12-04 with legend-engine's plan text for tests, build 3 of the one-edition program, the
+                            // user's ruling "Okay we can delete the second PlanGen"; a shrink)
                             // the referee's gates, typed-tree navigation over a verified chain (the edge audit's J40,
                             // 2026-11-18: moved from AssertVerdicts.ReplayGates and AssertConditions.extentSubset) -- facts read
                             // off the tree, nothing evaluated

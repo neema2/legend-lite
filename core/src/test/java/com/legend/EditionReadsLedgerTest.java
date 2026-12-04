@@ -156,7 +156,9 @@ class EditionReadsLedgerTest {
             // (edge.EngineEdition -> platform.Feature.CORRECT_SQL_SUBSTRING_INDEXING, 1: deleted with writtenFlagsRead (2026-12-03, the one-edition program's L4, census C16c and C25: the flags settled by the planner, OfTheDatabase; a down move))
             Map.entry("edge.EngineEditionRows -> compiler.spec.CrossTypeRule.AS_WRITTEN", 1),
             Map.entry("edge.EngineEditionRows -> compiler.spec.edition.Edition.ENGINE", 1),
-            Map.entry("edge.EnginePlans -> platform.Feature.PUSH_DOWN_ENUM_TRANSFORM", 3),
+            // (edge.EnginePlans -> platform.Feature.PUSH_DOWN_ENUM_TRANSFORM, 3: deleted 2026-12-04 with legend-engine's
+            // plan text for tests, build 3 of the one-edition program, the user's ruling "Okay we can delete the second
+            // PlanGen"; a down move)
             Map.entry("edge.ModelInput -> compiler.spec.edition.Edition.ENGINE", 2),
             Map.entry("edge.PureComparisons -> compiler.spec.edition.Edition.PURE", 1),
             Map.entry("edge.PureEdition -> compiler.spec.edition.Edition.PURE", 1),

@@ -17,9 +17,10 @@ import java.util.List;
  */
 @com.legend.base.OpenLine("B2") public interface UpstreamPlans {
 
-    /** The step a program's statements are handed to after inlining ({@code planner.AfterInlining}), which answers the
-     *  plan-text functions a body calls (a plan's text, a deprecated {@code toDDL} generator's text, a plan handle's
-     *  rows): the program's kinds hand it to the planner ({@code ProgramKinds#afterInlining}). */
+    /** The step a program's statements are handed to after inlining ({@code planner.AfterInlining}), which answers a
+     *  deprecated {@code toDDL} generator's text (a plan's text, an SQL query's and a plan handle are answered by no
+     *  door since build 3 of the one-edition program, 2026-12-04): the program's kinds hand it to the planner
+     *  ({@code ProgramKinds#afterInlining}). */
     com.legend.planner.AfterInlining afterInlining();
 
     /** legend-engine's setup SQL for a seed's CSV on its test database ({@code setUpDataSqls}): the DDL and the inserts

@@ -529,8 +529,7 @@ public final class SqlTextAtTheDoor {
             com.legend.compiler.spec.typed.ExecutionContext base) {
         return base.postProcessors().nonExecutable() ? base : new com.legend.compiler.spec.typed.ExecutionContext(
                 base.mapping(), base.runtime(), base.chainMappings(), base.jsonSources(), base.sqlSetups(),
-                base.csvSetups(), base.connectionName(), base.quoteIdentifiers(), base.timeZone(), base.databaseType(),
-                base.connectionInstance(), base.storeFqn(), base.driverTablePk(), base.importDataFlowColumns(),
+                base.csvSetups(), base.timeZone(), base.databaseType(), base.driverTablePk(), base.importDataFlowColumns(),
                 new com.legend.compiler.spec.typed.ExecutionContext.PostProcessors(base.postProcessors().tableReplace(),
                         base.postProcessors().extractCtes(), true), base.features());
     }

@@ -165,7 +165,9 @@ class OneSeamLedgerTest {
             // every other row is a hook to delete or fold into a seam, and every count above one is call sites to
             // collapse (the plan of record, section 0a)
             Map.entry("com.legend.compiler.spec.CrossTypeRule", 10),
-            Map.entry("com.legend.compiler.spec.NativeDispatch$Routine", 1),
+            // (com.legend.compiler.spec.NativeDispatch$Routine, 1: the hook type deleted 2026-12-04, the one-edition
+            // program's build 3, the user's "Okay we can delete the second PlanGen" -- no routine's value is staged; a
+            // shrink)
             Map.entry("com.legend.compiler.spec.OrderedAsserts$AtAssert", 3),
             Map.entry("com.legend.compiler.spec.edition.EditionRows", 26),
             // NEW, PENDING THE USER'S WORD (2026-12-04, the one-seam program's build 1): the record a compatibility door
@@ -177,7 +179,10 @@ class OneSeamLedgerTest {
             Map.entry("com.legend.compiler.spec.typed.TypedPrinted$Print", 5),
             Map.entry("com.legend.database.PlanStyle", 17),
             Map.entry("com.legend.error.ErrorRecord$Words", 1),
-            Map.entry("com.legend.planner.AfterInlining", 6),
+            // 6 -> 5 (2026-12-04, the one-edition program's build 3, the user's ruling "Okay we can delete the second
+            // PlanGen": PlanAllocations.registerPlanRows, which handed a plan handle's bound query to the step, deleted;
+            // a shrink)
+            Map.entry("com.legend.planner.AfterInlining", 5),
             Map.entry("com.legend.planner.Edition", 1),
             Map.entry("com.legend.result.ResultSink", 5),
             Map.entry("com.legend.server.LegendHttpServer$Mount", 1),
@@ -186,7 +191,9 @@ class OneSeamLedgerTest {
             Map.entry("com.legend.server.LiteV1Api$Runner", 0),
             Map.entry("com.legend.server.LiteV1Planning$Runner", 2),
             Map.entry("com.legend.server.MountProvider", 3),
-            Map.entry("com.legend.sql.SqlRewriter", 1),
+            // (com.legend.sql.SqlRewriter, 1: no longer a hook, 2026-12-04, the one-edition program's build 3, the user's ruling "Okay we can delete the second PlanGen" -- the edge's
+            // classes that implemented it, legend-engine's in-list protocol and plan variables, deleted; the product's
+            // rewriters keep it; a shrink)
             Map.entry("com.legend.sql.dialect.AnsiSqlRenderer", 10),
             Map.entry("com.legend.sql.dialect.SqlDialect", 110),
             Map.entry("com.legend.test.Audience", 4),

@@ -650,13 +650,17 @@ public final class StoreResolver {
                     when anchored(m.source())
                     && Type.relationValued(m.source().info()) ->
                     structural(m, context);
-            // executionPlan()/preval() is an OPAQUE plan handle: the
-            // plan lane compiles its lambda at consumption (§6.1)
+            // executionPlan(): the plan an execute runs is planned from its build before the resolver meets it (the
+            // planner's plan-execute normalization, FramePlanner.chain); a plan it did not consume -- an executed plan's
+            // whole result, say -- has no value of the core's and is refused by name, register S427 (build 3 of the
+            // one-edition program, 2026-12-04, the orchestrator's commit X: until then an opaque handle)
             case TypedNativeCall pn
-                    when (com.legend.compiler.element.type.PlatformTypes
-                            .EXECUTION_PLAN.equals(pn.callee().qualifiedName())
-                        && !planHandleRow(pn))
-                    || com.legend.compiler.element.type.PlatformTypes
+                    when com.legend.compiler.element.type.PlatformTypes
+                            .EXECUTION_PLAN.equals(pn.callee().qualifiedName()) ->
+                    throw new com.legend.error.NotImplementedException(com.legend.builtin.NativeFn.NOT_A_USERS_TO_CALL);
+            // preval() is OPAQUE: a plan-time identity whose lambda is the query
+            case TypedNativeCall pn
+                    when com.legend.compiler.element.type.PlatformTypes
                             .PREVAL.equals(pn.callee().qualifiedName()) -> pn;
             // execute() args resolve under the CALL'S OWN routing
             case TypedNativeCall nc
@@ -1589,16 +1593,15 @@ public final class StoreResolver {
                 && constructed.handleRows(pn);
     }
 
-    /** The executor's on-demand handle-row builder (PlanAllocations). */
+    /** The executor's on-demand handle-row builder (PlanAllocations): an inline lineage scan's rows. */
     public StoreResolver withHandleRegistrar(java.util.function.Function<TypedNativeCall,
             @com.legend.base.Nullable Map<String, List<List<String>>>> registrar) {
         constructed.setHandleRegistrar(registrar);
         return this;
     }
 
-    /** Plan rows computed by the executor (its plan model as rows —
-     * PlanRows): registered under the handle's scope id; the handle then
-     * resolves as a constructed instance of ExecutionPlan. */
+    /** The handles' rows the program holds (an execute's result and activities, a lineage scan's rows), registered
+     *  under each handle's scope id; the handle then resolves as a constructed instance of its row class. */
     public StoreResolver withPlanRows(
             Map<String, Map<String, List<List<String>>>> rows) {
         rows.forEach(constructed::register);

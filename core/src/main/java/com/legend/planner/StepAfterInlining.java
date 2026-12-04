@@ -33,7 +33,7 @@ public final class StepAfterInlining {
     public static final AfterInlining REFUSING = StepAfterInlining::refusing;
 
     private static TypedSpec refusing(TypedSpec statement, List<TypedSpec> letPrefix, SpecCompiler specs, PlanEnv env) {
-        refuseAny(statement, true);
+        refuseAny(statement);
         return statement;
     }
 
@@ -51,39 +51,56 @@ public final class StepAfterInlining {
                         + " had none left in");
             }
         }
-        // a plan handle stays: its rows are data the step registered (PlanAllocations.registerPlanRows reads them)
-        refuseAny(back, false);
+        // the same refusal on every door (build 3 of the one-edition program, 2026-12-04, the orchestrator's commit X on
+        // the user's ruling "Okay we can delete the second PlanGen"): a plan or SQL text, a DDL text the step did not
+        // answer, and a plan handle are refused by name, but the plan an execute runs, which the planner's plan-execute
+        // normalization plans as its query (FramePlanner.chain); a plan it does not consume is refused by the same
+        // sentence where the resolver meets it (StoreResolver, the executionPlan case)
+        refuseAny(back);
         return back;
     }
 
     /** The refusal by name of a call of a function whose value the core does not compute (register S427). */
     public static com.legend.error.NotImplementedException refusal() {
-        return new com.legend.error.NotImplementedException("legend-engine's plan-text functions (toSQLString,"
-                + " toSQLStringPretty, toNonExecutableSQLString, planToString, planToStringWithoutFormatting,"
-                + " executionPlan and the DDL text generators) are not a user's to call: legend-engine refuses a"
-                + " query or a model that calls one when it compiles it (\"Function does not exist\"), and so does"
-                + " this door");
+        return new com.legend.error.NotImplementedException(NativeFn.NOT_A_USERS_TO_CALL);
     }
 
-    /** Whether {@code call} is one of the functions whose value the core does not compute: a plan text, a DDL text, or
-     *  ({@code handles}) a plan handle. */
-    public static boolean noValueOfTheCores(TypedSpec call, boolean handles) {
+    /** Whether {@code call} is one of the functions whose value the core does not compute: a plan text, a DDL text, a
+     *  plan handle, or the plan of a test-data generation ({@code planTestDataGeneration}, typed as the generator's node
+     *  of the "plan" kind: its plan's text and fetches went with legend-engine's plan text for tests). (A {@code handles}
+     *  flag said, until build 3 of the one-edition program, 2026-12-04, whether a handle was refused: the harness's
+     *  doors let one through for its rows, which went with the deletion.) */
+    public static boolean noValueOfTheCores(TypedSpec call) {
         return NativeDispatch.RoutineCall.routineOf(call).isPresent()
                 || call instanceof TypedNativeCall nc && (NativeFn.DdlStatement.of(nc.callee().id()).isPresent()
-                        || handles && PlatformTypes.EXECUTION_PLAN.equals(nc.callee().qualifiedName()));
+                        || PlatformTypes.EXECUTION_PLAN.equals(nc.callee().qualifiedName()))
+                || call instanceof com.legend.compiler.spec.typed.TypedTestDataGen g && "plan".equals(g.flavor());
     }
 
-    private static void refuseAny(TypedSpec n, boolean handles) {
-        if (noValueOfTheCores(n, handles)) {
+    private static void refuseAny(TypedSpec n) {
+        if (noValueOfTheCores(n)) {
             throw refusal();
         }
         if (n instanceof TypedNativeCall co && NativeFn.ContextOwner.of(co.callee().id()).isPresent()) {
             // the call owns its arguments' evaluation context (assertError's catch): they are handed out where it plans
-            // them (NativeDispatch.stage's rule, kept)
+            // them (the rule of the routines' staging, which went 2026-12-04, kept)
+            return;
+        }
+        if (n instanceof TypedNativeCall ex && PlatformTypes.EXECUTION_PLAN_EXECUTE.equals(ex.callee().qualifiedName())
+                && !ex.args().isEmpty() && ex.args().get(0) instanceof TypedNativeCall plan
+                && PlatformTypes.EXECUTION_PLAN.equals(plan.callee().qualifiedName())) {
+            // the plan an execute runs is its query executed: the planner's plan-execute normalization plans the build
+            // (FramePlanner.chain), on every door; the build's own arguments and the execute's others are checked
+            for (TypedSpec c : plan.children()) {
+                refuseAny(c);
+            }
+            for (TypedSpec c : ex.args().subList(1, ex.args().size())) {
+                refuseAny(c);
+            }
             return;
         }
         for (TypedSpec c : n.children()) {
-            refuseAny(c, handles);
+            refuseAny(c);
         }
     }
 

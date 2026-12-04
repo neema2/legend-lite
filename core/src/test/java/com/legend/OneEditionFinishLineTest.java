@@ -128,8 +128,8 @@ class OneEditionFinishLineTest {
             // on under another name with no row): the planner's one step after inlining, a kept place since the user's
             // ruling of 2026-12-03 ("yes to both": the step after inlining is the fifth place of the one-seam goal's
             // table, AGENTS.md). Kept, so no row to go; what is left of it is its call count, 14 calls today where the
-            // goal is one, which OneSeamLedgerTest holds (planner.AfterInlining, testplan.UpstreamPlans,
-            // NativeDispatch.Routine)
+            // goal is one, which OneSeamLedgerTest holds (planner.AfterInlining, testplan.UpstreamPlans;
+            // NativeDispatch.Routine until 2026-12-04, deleted by the one-edition program's build 3)
             live("C07 the step after inlining (the fifth place)", "com.legend.planner.AfterInlining", Fate.KEEP),
             // gone 2026-12-02, L4: the facet deleted -- lite refuses legend-pure's texts by name at the type-checker
             // (compiler.spec.edition.PureOnlyTexts, item 22 (7)); legend-pure's and legend-engine's editions write them

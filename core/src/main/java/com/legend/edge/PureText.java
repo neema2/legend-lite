@@ -112,8 +112,8 @@ public final class PureText {
 
 
         // (facet(kind), the style's test-planning facet -- legend-engine's plan text, EnginePlans' facet: deleted
-        // 2026-12-03, census C07a and C07b of the one-edition program -- the step after inlining the tests' harness
-        // installs answers those texts, EnginePlans.AFTER_INLINING, and every other door refuses them by name)
+        // 2026-12-03, census C07a and C07b of the one-edition program; the texts themselves are no longer written, build
+        // 3, 2026-12-04: every door refuses them by name)
 
 
         /** The edge's form of each declared two-form kind (none declared yet: the kinds arrive with their families,

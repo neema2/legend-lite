@@ -104,9 +104,6 @@ public final class BodyDriver {
         java.util.Map<String, String> tableReplace() {
             return plan.tableReplace();
         }
-        java.util.Map<String, java.util.Map<String, java.util.List<java.util.List<String>>>> planRows() {
-            return plan.planRows();
-        }
         java.util.List<com.legend.protocol.spec.ValueSpecification> protocolBody() {
             return plan.protocolBody();
         }
@@ -333,8 +330,6 @@ public final class BodyDriver {
                 letPrefix, specs);
         return union == null ? env : env.withTableReplace(union);
     }
-
-    // ===== the plan-handle WALK vocabulary (plan node model) =========
 
     // =====================================================================
     // The RESULT FRAME (audit 19d B2): let-bound execute() runs EAGERLY and
@@ -576,21 +571,14 @@ public final class BodyDriver {
     }
 
     /** Governance surface: the registry's keys — pinned equal to the
-     * catalog's EFFECT rows by NativeDispatchTest. */
+     * catalog's EFFECT rows by NativeRegistryGovernanceTest. */
     public static java.util.Set<String> registeredEffectKeys() {
         return EFFECT_ARMS.keySet();
     }
 
-    /** Governance surface: the staged-routine keys — pinned equal to
-     * the catalog's JAVA_ROUTINE rows by NativeDispatchTest. */
-    public static java.util.Set<String> registeredRoutineKeys() {
-        return java.util.Set.of(
-                com.legend.builtin.NativeFn.JavaRoutine.PLAN_TO_STRING.fqn(),
-                com.legend.builtin.NativeFn.JavaRoutine.PLAN_TO_STRING_WITHOUT_FORMATTING.fqn(),
-                com.legend.builtin.NativeFn.JavaRoutine.TO_SQL_STRING.fqn(),
-                com.legend.builtin.NativeFn.JavaRoutine.TO_SQL_STRING_PRETTY.fqn(),
-                com.legend.builtin.NativeFn.JavaRoutine.TO_NON_EXECUTABLE_SQL_STRING.fqn());
-    }
+    // (registeredRoutineKeys, the staged routines' keys pinned to the catalog's JAVA_ROUTINE rows: deleted with the
+    // routines' staging, build 3 of the one-edition program, 2026-12-04 -- no routine is answered; each is refused by
+    // name, register S427)
 
     /**
      * The I&rarr;J&rarr;K tail over a resolved TYPED body — shared by

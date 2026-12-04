@@ -146,8 +146,14 @@ class CoreContractLedgerTest {
      *  constructor, which the corpus's door calls (compat.SqlTextAtTheDoor), and its ten accessors (name, family,
      *  compared, carried, carriedLets, context, origin, counted, judgment, info), which the door and the test planner
      *  read (testplan.EdgeJudgedPlans#plan, JudgePlans#edgeRecord): +11. Measured, the lists in the test's
-     *  outputs against the base's (2a4d5ed); the old arm's reaches it replaced were already members. */
-    static final int CONTRACT_MEMBERS = 1377;
+     *  outputs against the base's (2a4d5ed); the old arm's reaches it replaced were already members.
+     *  1,377 -> 1,368 (2026-12-04, the one-edition program's build 3, the user's ruling "Okay we can delete the second
+     *  PlanGen", a shrink, measured against a5542f5b's lists): the test runner no longer reaches NativeFn$JavaRoutine's
+     *  PLAN_TO_STRING, PLAN_TO_STRING_WITHOUT_FORMATTING, TO_SQL_STRING and TO_SQL_STRING_PRETTY (the body driver's
+     *  routine keys) or PlanEnv#planRows (-5); ExecutionContext#connectionName, #connectionInstance, #quoteIdentifiers
+     *  and #storeFqn are deleted, computed for the plan text alone (-4; the constructor, a member, loses those
+     *  arguments). */
+    static final int CONTRACT_MEMBERS = 1368;
 
     /** Count 5's public face: the core's test-only units the test runner and compatibility call directly. Measured
      *  2026-11-30, as above: 240 (of 442 test-only units in all: the count 5 research's 769, less the collector's and
@@ -184,8 +190,20 @@ class CoreContractLedgerTest {
      *  fewer after C13's format as data and the plan handle's tolerance left the planner; the list is
      *  core-contract-test-only-doors.txt in the test's outputs).
      *  240 -> 250, PENDING THE USER'S WORD (2026-12-04, the one-seam program's build 1): the same node's constructor and
-     *  its nine accessors the test runner and compatibility alone call (all but name), each a test-only door. */
-    static final int TEST_ONLY_DOORS = 250;
+     *  its nine accessors the test runner and compatibility alone call (all but name), each a test-only door.
+     *  250 -> 254, PENDING THE USER'S WORD (2026-12-04, the one-edition program's build 3, the user's ruling "Okay we
+     *  can delete the second PlanGen", measured against a5542f5b's lists): four members the test runner, compatibility
+     *  and the corpus's harness already called, whose one PRODUCT caller was legend-engine's plan text for tests,
+     *  deleted -- no new reach, the product's own reach gone; none can move or go at no cost (item 6 of the
+     *  orchestrator's answer to build 3's interim): NativeDispatch$RoutineCall#of(TypedNativeCall) (compat.SqlTextVerdicts,
+     *  build 1's door, which build 1 is changing); TypedTestDataGen#params() and TestDataGenerationNatives#classifyArg
+     *  (testplan.GeneratedTestData; classifyArg's move to the test runner is 266 lines and their guard rows);
+     *  plan.EnumMappings#of(ModelContext, String, String) (testplan.JudgmentFacts and the corpus harness's RefereeVerify;
+     *  moved into JudgmentFacts it grew the test runner's evaluation pin, 193 -> 222 lines, and the comparison code's
+     *  ceiling, 12,038 -> 12,073, both measured, so it stayed). Three more were doors in the deletion's first cut and are
+     *  not now: ExecutionContext#connectionInstance(), #quoteIdentifiers() and #storeFqn(), deleted; TypedTestDataGen#flavor(),
+     *  read by the planner's refusal again (StepAfterInlining.noValueOfTheCores). */
+    static final int TEST_ONLY_DOORS = 254;
 
     static final Set<String> MACHINERY_PACKAGES = Set.of("com.legend.testplan", "com.legend.testexec",
             "com.legend.testexecutionplan", "com.legend.test", "com.legend.testdoor", "com.legend.probe");

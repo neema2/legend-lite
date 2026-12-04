@@ -220,8 +220,9 @@ public record PlanEnv(ModelContext ctx, @Nullable String runtimeFqn,
     }
 
     /** The connection an object reference names, the door's connection data ({@code PlanStyle#objectReferenceConnection},
-     *  census C12d, 2026-12-03): the product's none, legend-engine's door its tests' declared connection. */
-    public String objectReferenceConnection() {
+     *  census C12d, 2026-12-03): the product's none, legend-engine's door its tests' declared connection. Private
+     *  since 2026-12-04 (build 3 of the one-edition program): its other reader, the edge's engine SQL, is deleted. */
+    private String objectReferenceConnection() {
         return style.objectReferenceConnection();
     }
 }

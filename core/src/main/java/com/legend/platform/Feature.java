@@ -21,11 +21,10 @@ package com.legend.platform;
 public enum Feature {
     /** The engine transforms enum values in SQL (on) or in Java after the
      *  query (off). EXECUTION only ever transforms in SQL ("Java orchestrates,
-     *  the database executes"). Consumer: the PLAN-TEXT channel — off, the
-     *  plan reads the raw column and the TDS tuple names the enumeration
-     *  mapping (PlanEnumForm, PlanText); on, the decode stays in the SQL and
-     *  the tuple carries no id. The engine's mapping-less executionPlan
-     *  overload (a ->from query) sets it before routing. */
+     *  the database executes"), which is the flag ON: answered, a no-op for
+     *  every answer. Its OFF state shaped only legend-engine's plan text for
+     *  tests, which is no longer written (build 3 of the one-edition program,
+     *  2026-12-04; {@code docs/records/engine-plan-generator-NOTE-2026-12-04.md}). */
     PUSH_DOWN_ENUM_TRANSFORM,
     /** Variant-typed inputs to externalize / internalize (engine-internal
      *  programs; no corpus test sets it). No consumer: loud when set. */

@@ -6,10 +6,8 @@ package com.legend.planner;
 import com.legend.compiler.element.ModelContext;
 import com.legend.compiler.element.type.Multiplicity;
 import com.legend.compiler.element.type.Type;
-import com.legend.compiler.spec.typed.TypedLambda;
 import com.legend.executionplan.ExecutionPlan;
 
-import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -125,13 +123,6 @@ public final class QueryParameters {
         }
     }
 
-    /** A typed lambda's parameters, in declaration order. */
-    public static List<Declared> of(TypedLambda lambda) {
-        var params = lambda.functionType().params();
-        List<Declared> out = new ArrayList<>(lambda.parameters().size());
-        for (int i = 0; i < lambda.parameters().size(); i++) {
-            out.add(new Declared(lambda.parameters().get(i), params.get(i).type(), params.get(i).multiplicity()));
-        }
-        return out;
-    }
+    // (of(TypedLambda), a typed lambda's parameters for legend-engine's plan text: deleted 2026-12-04 with its one
+    // reader, build 3 of the one-edition program)
 }

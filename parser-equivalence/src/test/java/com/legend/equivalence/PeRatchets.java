@@ -241,7 +241,12 @@ public final class PeRatchets {
                     + " //parser-equivalence:update_ratchets): L4's own test models (the edition rows', legend-pure-only"
                     + " texts', SQLite's Decimal arithmetic's and the placement tests'), ten more models the two parsers"
                     + " read alike; a floor rising, the user's standing word of 2026-11-24 (\"parser bumps are always"
-                    + " okay\"); UP)");
+                    + " okay\"); UP)",
+            "own_corpus.matched 3400 -> 3395 (2026-12-04, build 3 of the one-edition program, the user's ruling \"Okay"
+                    + " we can delete the second PlanGen\", measured by //parser-equivalence:update_ratchets): the"
+                    + " deleted tests' models leave the own corpus -- InCollectionSpliceRefusalTest's five elements"
+                    + " (its class, store, mapping, connection and runtime), deleted with the edge's in-list protocol;"
+                    + " no model the two parsers read alike before reads apart now; DOWN, the corpus smaller)");
 
     public static void main(String[] args) throws Exception {
         if (args.length != 1) {

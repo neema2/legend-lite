@@ -337,7 +337,7 @@ class EdgeSeparationTest {
      *  the edge 2026-11-17 (A4 extended to the native image and the page module), A3's page module then the product's
      *  again, at lite's own route in lite's words (lite's API v1, H6, 2026-11-17: a root the build's query holds); A5, A6 split off the edge 2026-11-17; A1 the embedded hosts' engine routes to the edge 
      *  B1, B3, B17 HOOK-RULED 2026-11-17 (EngineTextDialect, {@link #HOOKS_RULED}), then moved to the edge by Phase 6 (2026-11-17); B4, B6, B13
-     *  CLOSED 2026-11-17 by Phase 6 (RawSqlBoundary, PurePrint and UpstreamRelationType, the test-data generator's text
+     *  CLOSED 2026-11-17 by Phase 6 (RawSqlBoundary, the plan's Pure printer and UpstreamRelationType, the test-data generator's text
      *  moved to the edge); B2 HOOK-RULED 2026-11-17 (UpstreamPlans, signatures only); B5 CLOSED 2026-11-17
      *  (the lowering's shape options, the trace comment and the result envelope the edge's); B7 CLOSED 2026-11-17 (the
      *  product's API kit LiteV1Api, legend-engine's ExecuteInput binding the edge's); B11 CLOSED 2026-11-17 (its last rows the judges' canon and the host judge's +0000, relabelled C5);

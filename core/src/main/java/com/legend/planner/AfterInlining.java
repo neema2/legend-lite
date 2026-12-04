@@ -21,10 +21,9 @@ import java.util.List;
  * value the core computes -- a plan's text and a table's DDL (the catalog's routines, {@code NativeFn.JavaRoutine} and
  * {@code NativeFn.DdlStatement}) and a plan's handle ({@code executionPlan}): a call of one the step leaves in the
  * statement, or any where no step is installed, is refused by name ({@link StepAfterInlining#refusal}), at every door
- * (register S427). A plan handle's rows are data the step registers under the handle's scope ({@link
- * PlanEnv#planRows}), where the planner hands it the handle's call alone ({@code PlanAllocations.registerPlanRows}): the
- * step's contract is so wider than its signature -- it also writes those rows into the planner's environment (the
- * independent audit of 2026-12-03; the one-seam program's spike 4 narrows it).
+ * (register S427). The step is statement to statement and writes nothing into the planner's environment: since build 3
+ * of the one-edition program (2026-12-04, the user's ruling "Okay we can delete the second PlanGen") the harness's step
+ * answers a deprecated {@code toDDL} generator's text alone, and no plan text, SQL text or plan handle is answered.
  *
  * <p>Which doors admit those functions is which doors install a step: the two door definitions that run legend-engine's
  * and legend-pure's own tests, and no other ({@code compat.HarnessDoor}, the harness's door table, and {@code
@@ -38,7 +37,6 @@ import java.util.List;
 public interface AfterInlining {
 
     /** The statement the planner plans in place of {@code statement}, one of a body's statements after inlining
-     *  and unrolling (or a plan handle's call, handed alone for its rows), {@code letPrefix} the lets before it,
-     *  answered in the planner's own environment {@code env}. */
+     *  and unrolling, {@code letPrefix} the lets before it, answered over the planner's own environment {@code env}. */
     TypedSpec statement(TypedSpec statement, List<TypedSpec> letPrefix, SpecCompiler specs, PlanEnv env);
 }

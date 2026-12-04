@@ -89,8 +89,9 @@ class SystemArchitectureTest {
      * A test class of the test runner or of compatibility may stand in a core package -- a planted class must, to be
      * judged by the rule it bites -- but it reaches no class or member of the core's main code (the core's jars and its
      * edge's) that is not public: none package-private, none private, and none protected from outside a subclass. Four
-     * tests did until this slice (the edge's EngineTable.DOOR, EngineParams.template, PureV1Routes.asLegendEngine and
-     * UpstreamTies.rule; exec's PlanRunner.executionsBound), each moved to a public entry or into the core's own tests.
+     * tests did until this slice (the edge's EngineTable.DOOR, a plan template's maker -- deleted 2026-12-04 with the
+     * plan text for tests --, PureV1Routes.asLegendEngine and UpstreamTies.rule; exec's PlanRunner.executionsBound),
+     * each moved to a public entry or into the core's own tests.
      * What a bytecode read cannot see, and this does not claim: a compile-time constant (javac inlines it) and
      * reflection. Their tests reading the core's own test helpers (the guards' twins, the shared fixtures) are test code
      * sharing test code, outside this rule.
@@ -105,12 +106,14 @@ class SystemArchitectureTest {
                 + " or move the check into the core's own tests");
     }
 
-    /** The rule bites: the planted class reaching {@code EngineParams.template} (package-private) is named. */
+    /** The rule bites: the planted class reaching {@code PureMessages.noRowIdentifiers} (package-private) is named
+     *  (2026-12-04, build 3 of the one-edition program: the planted member moved off the deleted plan-template class,
+     *  the user's ruling "Okay we can delete the second PlanGen"; the rule is unchanged). */
     @Test
     void theOuterTestsLockBites() {
         org.junit.jupiter.api.Assertions.assertEquals(java.util.List.of("com.legend.edge.PlantedCoreInternalsReach ->"
-                + " the member com.legend.edge.EngineParams.template(java.lang.String,"
-                + " com.legend.sql.SqlExpr$PlanParam$ValueType, boolean)"), outerReaches(true));
+                + " the member com.legend.edge.PureMessages.noRowIdentifiers("
+                + "com.legend.testdatagen.TestDataPlanner$NoRowIdentifiers)"), outerReaches(true));
     }
 
     /** The other modules' test trees, whose classes the rule above reads from {@code :outer_test_jars}. */
@@ -811,16 +814,13 @@ class SystemArchitectureTest {
      */
     static final java.util.Map<String, String> EDGE_SQL = java.util.Map.ofEntries(
             java.util.Map.entry("com.legend.edge.EnginePlans", "PLAN TEXT"),
-            java.util.Map.entry("com.legend.edge.PlanText", "PLAN TEXT"),
-            java.util.Map.entry("com.legend.edge.PlanEnvelope", "PLAN TEXT"),
-            java.util.Map.entry("com.legend.edge.PlanVariables", "PLAN TEXT"),
-            java.util.Map.entry("com.legend.edge.PlanEnumForm", "PLAN TEXT"),
-            java.util.Map.entry("com.legend.edge.EngineParams", "PLAN TEXT"),
-            java.util.Map.entry("com.legend.edge.EngineAllocations", "PLAN TEXT"),
+            // (com.legend.edge.PlanText, PlanEnvelope, PlanVariables, PlanEnumForm, EngineParams, EngineAllocations,
+            // InProtocol and TestDataPlanText, PLAN TEXT, and TestDataFetches, TEST DATA: deleted 2026-12-04, the
+            // one-edition program's build 3, the user's "Okay we can delete the second PlanGen": legend-engine's plan
+            // and SQL texts are no longer written for tests, every door refuses them by name (S427); EnginePlans keeps
+            // the DDL step, its DDL text and the seed SQL; a down move)
             // (com.legend.edge.EngineWhereZones: deleted 2026-12-02, the one-edition program's L2, census C12e/C12f: every door writes the EXISTS as lowered and appends its conjuncts (S367 amended by the user's word); a down move)
-            java.util.Map.entry("com.legend.edge.InProtocol", "PLAN TEXT"),
             java.util.Map.entry("com.legend.edge.EngineSeedText", "PLAN TEXT"),
-            java.util.Map.entry("com.legend.edge.TestDataPlanText", "PLAN TEXT"),
             // (com.legend.edge.EdgeLoweringForms: deleted 2026-12-03, the one-edition program's L7, census C12c and C12d (the
             // user's "One object - okay", "Connection - okay"): one object is printed bare by legend-engine's door in Java,
             // and an object reference's connection is the door's connection data, PlanStyle#objectReferenceConnection; a
@@ -843,7 +843,6 @@ class SystemArchitectureTest {
             // C03 -- legend-engine's H2 settings are a list in PureText, its DIALECT, the data its door's H2 is made with;
             // a down move)
             java.util.Map.entry("com.legend.edge.TestDataRoutes", "TEST DATA"),
-            java.util.Map.entry("com.legend.edge.TestDataFetches", "TEST DATA"),
             java.util.Map.entry("com.legend.edge.PureV1Routes", "ROUTE"));
             // (com.legend.compat.StableScanOrder, "ORDER": 2026-11-30, step 8's part B's B9, carried by step 9, the scan-order imitation deleted)
             // (com.legend.edge.EngineResultEnvelopes, the one OPEN entry -- legend-engine's result serializer composed by
@@ -989,18 +988,20 @@ class SystemArchitectureTest {
      * called on a {@code Number} or an {@code Object} (as {@code EqualToJson.decimal}'s {@code n.toString()}),
      * {@code String.format}, {@code Formatter} and {@code DecimalFormat}, {@code Year} and {@code YearMonth}, and a
      * printer that spells a value by hand (digit by digit); and the product's own spellings, which are the database's
-     * or the result writers' (the text rule, item 2), outside the edge. Two named entries are no format's printer:
-     * {@code EngineAllocations} and {@code UpstreamTestBodies} re-spell a WRITTEN literal.
+     * or the result writers' (the text rule, item 2), outside the edge. One named entry is no format's printer:
+     * {@code UpstreamTestBodies} re-spells a WRITTEN literal (the plan's allocation writer, the other until
+     * 2026-12-04, was deleted by the one-edition program's build 3).
      */
     private static final java.util.Map<String, String> EDGE_VALUE_SPELLERS = java.util.Map.ofEntries(
             java.util.Map.entry("com.legend.edge.PureValueText",
                     "legend-pure's text of a value: a Float's digits, a Decimal's, a date-time's (the print rule)"),
             java.util.Map.entry("com.legend.edge.Presenter",
                     "legend-engine's JSON of a cell: pure/v1's answer and the walk's one cell writer"),
-            // two classes that spell a WRITTEN literal, never a value the database computed (measured 2026-11-30):
-            java.util.Map.entry("com.legend.edge.EngineAllocations",
-                    "PLAN TEXT: a let's written literal as legend-engine's printed plan allocates it, never run"),
-            // (com.legend.compat since step 9's S5, 2026-11-30: the test harness's)
+            // a class that spells a WRITTEN literal, never a value the database computed (measured 2026-11-30;
+            // com.legend.edge.EngineAllocations, "PLAN TEXT: a let's written literal as legend-engine's printed plan
+            // allocates it", the second until 2026-12-04: deleted by the one-edition program's build 3, the user's
+            // "Okay we can delete the second PlanGen"; a down move). (com.legend.compat since step 9's S5,
+            // 2026-11-30: the test harness's)
             java.util.Map.entry("com.legend.compat.UpstreamTestBodies",
                     "a golden's written cells re-spelled as written into a table literal (asRows, register S131)"));
 
@@ -1087,9 +1088,9 @@ class SystemArchitectureTest {
         noClasses()
             // compatibility's package as the edge's (step 9's S11, 2026-11-30: the edge's package until then; a rename)
             .that().resideInAnyPackage("com.legend.edge", "com.legend.compat")
-            .and().haveNameNotMatching(
-                    // (compat.StableScanOrder: deleted 2026-11-30, step 8's part B's B9, carried by step 9)
-                    "com\\.legend\\.edge\\.(InProtocol|PlanVariables)(\\$.*)?")
+            // (no class exempt: compat.StableScanOrder deleted 2026-11-30, step 8's part B's B9, carried by step 9;
+            // edge.InProtocol and edge.PlanVariables, the plan text's in-list and variable rewriters, deleted
+            // 2026-12-04, the one-edition program's build 3, "Okay we can delete the second PlanGen"; the rule tightens)
             .should().beAssignableTo(com.legend.sql.SqlRewriter.class)
             .as("no class of the edge rewrites the product's SQL after it is lowered (part A of step 8, 2026-11-30)")
             .check(CORE_AND_EDGE_CLASSES);

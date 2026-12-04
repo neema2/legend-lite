@@ -6,10 +6,12 @@ package com.legend.compat;
 import java.util.List;
 
 /**
- * LEGEND-ENGINE'S PLAN TEXT FOR ITS TESTS (census C07a and C07b of the one-edition program; the user's ruling of
- * 2026-12-03, plan of record item 35, "Yes to the first two"): the answers to the plan-text functions legend-engine's and
- * legend-pure's tests call, given by the step after inlining the planner hands a body's statements to
+ * LEGEND-ENGINE'S DDL TEXT AND SEED SQL FOR ITS TESTS (census C07a and C07b of the one-edition program; the user's ruling
+ * of 2026-12-03, plan of record item 35, "Yes to the first two"): the answer to a deprecated {@code toDDL} generator
+ * legend-engine's tests call, given by the step after inlining the planner hands a body's statements to
  * ({@code edge.EnginePlans.AFTER_INLINING}), and their seeds' setup SQL in legend-engine's text, each the edge's own.
+ * Since build 3 (2026-12-04, the user's ruling "Okay we can delete the second PlanGen") no plan or SQL text and no plan
+ * handle is answered here: each is refused by name, as at every door.
  * Installed in a run's options by the doors that run those tests alone: the tests' harness's door definition
  * ({@code compat.HarnessDoor.dressed}) and legend-engine's project door ({@link EngineProjectAudience}); until then a
  * facet of the edge's styles, {@code PureText.UPSTREAM} and {@code ENGINE_TESTS}, asked inside the planner.

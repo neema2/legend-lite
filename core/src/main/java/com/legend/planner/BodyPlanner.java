@@ -316,7 +316,7 @@ public final class BodyPlanner {
         // (a toDDL string generator's text, evaluated here from the plan style's facet, Prepared.DdlText: gone
         // 2026-12-03, census C07b -- a DDL text is a function whose value the core does not compute, answered by the step
         // after inlining its program installed, or refused by name, AfterInlining; one the step left is refused here)
-        if (root instanceof TypedNativeCall ds && StepAfterInlining.noValueOfTheCores(ds, false)) {
+        if (root instanceof TypedNativeCall ds && StepAfterInlining.noValueOfTheCores(ds)) {
             throw StepAfterInlining.refusal();
         }
         com.legend.compiler.element.type.@Nullable Type handle = handleType(root, env.ctx());
