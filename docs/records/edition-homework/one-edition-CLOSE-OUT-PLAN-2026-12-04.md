@@ -145,4 +145,20 @@ real? and 2 yeah should be generic product feature i think - when we start up, l
   - Loading lazily and reusing, for runs that do not preload (the core's tests), is a SEPARATE optimisation and not part
     of this piece; if it is ever built it must put no rows in a plan (the JSON cost).
 
+**Piece 3 after its spike (2026-12-04; two rounds on `claude/spike-referee-f4703r`, `db030f215`, each independently
+audited: `builds-2026-12-04/audit-referee-spike.md`, `audit-referee-spike-round2.md`).** The referee rebuilt as an
+ordinary program is NOT VIABLE NOW, and the reason is the plumbing, not the percentages: the product cannot run one
+program over two databases (exec's sessions are one to a program; a run starts no run), the declared types do not reach
+the door, and 392 graph-fetch matches were never measured. Measured in the form that plans, under the corpus's own
+equality: 924 of today's 1,610 matches on DuckDB (57%) survive strictly; the "85%" is an arithmetic bound, not an
+estimate. The record's "smallest honest improvement" is not well defined yet (its verdict would have to move after the
+body, a new call of the referee's hook; the graph path keeps most of the referee's comparison; its cast is a Java
+conversion in exec's decoder, not a database cast, with no register row). The spike's "silent runtime override" is
+register row S187, ruled by the user on 2026-11-10 (legend-engine runs on the `from()`'s runtime; lite lets a given one
+win): not a new finding. Its one-line `Fold` change moves answers on H2, Postgres and Snowflake and is NOT landed.
+*The orchestrator's recommendation, put to the user:* piece 3 goes back to what the user ruled that morning, standing on
+its own: H2-written raw text adapted by the product's dialects, and `PlanStyle` deleted (build 8, half-built, parked).
+The referee stays as it is until the product can run one program over two databases, which is a product feature to be
+decided on its own merits; the research (15 of 15 checked claims right) is kept for that day.
+
 Dropped: build 7 (b) (it removed no call).
