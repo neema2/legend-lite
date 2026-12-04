@@ -180,6 +180,9 @@ EDGE_TEST_SRCS = [
     "src/test/java/com/legend/server/EngineAnswerRefusedBeforeTheRunTest.java",
     "src/test/java/com/legend/server/LegendHttpServerIntegrationTest.java",
     "src/test/java/com/legend/server/PureV1EdgeGoldenTest.java",
+    # legend-engine's API door types its queries in its edition (the audit of build 4 of the one-edition program, fix 1,
+    # 2026-12-04)
+    "src/test/java/com/legend/edge/EngineComparisonsEditionTest.java",
     # the SQL text a legend-engine request asks for, after A2 (the compatibility program's stage A, 2026-11-19)
     "src/test/java/com/legend/server/PureV1SqlTextTest.java",
     "src/test/java/com/legend/server/PureV1HttpTest.java",
@@ -208,6 +211,7 @@ EDGE_TEST_SRCS = [
     "src/test/java/com/legend/testdatagen/GeneratorSpliceTest.java",
     "src/test/java/com/legend/testdatagen/TestDataPlannerTest.java",
     "src/test/java/com/legend/testing/LaneFloorTest.java",
+    "src/test/java/com/legend/testing/EdgeDoors.java",
     # a host's planted edge reach (the GUARD stream's C.5 review, 2026-11-17): it names an edge type
     "src/test/java/planner/PlantedHostEdgeReach.java",
     # (JudgingRulesReachTest and its planted violators: deleted 2026-11-18, train 17, with the judging rules)

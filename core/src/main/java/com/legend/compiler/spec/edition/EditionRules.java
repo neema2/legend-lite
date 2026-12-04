@@ -12,8 +12,9 @@ import com.legend.model.FunctionId;
  * WHAT EACH EDITION MEANS: where the type-checker reads the {@link Edition} (the one-edition program's E-2, 2026-12-01;
  * docs/records/edition-homework/one-edition-census-2026-12-01.md). The type-checker holds its code's edition and asks
  * here, where it types an edition-dependent construct; each answer is an ordinary typed call, or a rule over the
- * typed tree, that means the same in every edition, so nothing after the type-checker needs to know the edition (one
- * interim reader remains, the planner's check of the style's edition: {@link Edition}).
+ * typed tree, that means the same in every edition, so nothing after the type-checker needs to know the edition (the
+ * planner's interim check of the style's edition went with build 4 of the one-edition program, 2026-12-04:
+ * {@link Edition}).
  *
  * <p>One row per construct, never one class per edition (the edition design, section 5): each row is an exhaustive
  * {@code switch} over the three editions with no {@code default}, so an edition added is a compile error in every row

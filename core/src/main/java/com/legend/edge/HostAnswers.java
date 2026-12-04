@@ -242,14 +242,15 @@ public final class HostAnswers {
      * 4.145.0, 2026-10-08): {@code legend.builder}, the TDS builder as the JSON answer's; {@code legend.activities},
      * the activities WITHOUT their {@code _type}; {@code legend.columns}, the column names. The host writes the rows
      * as upstream does: an Arrow IPC stream with this metadata, compressed as one zstd frame. {@code models} are the
-     * only models the host runs: a request over any other is refused. Planned in pure/v1's style
-     * ({@link PureText#PURE_V1}), this door's own: legend-engine's meaning at this door is that style's edition's (the
-     * edition program's step 2, 2026-11-26). Until 2026-12-02 the host handed the style in and an identity check
-     * refused any other (PureText.requirePureV1: deleted, the one-edition program's L2, census C37 -- the door names its
-     * own style, so there is nothing to check).
+     * only models the host runs: a request over any other is refused. Planned with the edge's connection data
+     * ({@link PureText#EDGE_CONNECTION}); legend-engine's meaning at this door is legend-engine's edition, which the door's
+     * admit types the query in ({@code EngineComparisons.query}; until build 4 of the one-edition program, 2026-12-04, the
+     * edition the door's style handed the planner, the edition program's step 2, 2026-11-26). Until 2026-12-02 the host
+     * handed the style in and an identity check refused any other (PureText.requirePureV1: deleted, the one-edition
+     * program's L2, census C37 -- the door names its own connection data, so there is nothing to check).
      */
     public static Answer arrowPlan(String body, java.util.Collection<String> models) {
-        com.legend.database.PlanStyle style = PureText.PURE_V1;
+        com.legend.database.PlanStyle style = PureText.EDGE_CONNECTION;
         return answer(500, "COMPILATION", () -> {
             Hosted hosted = hosted(body, models);
             QueryPlan plan = hosted.query().plan(hosted.runtime(), style);
@@ -303,7 +304,7 @@ public final class HostAnswers {
      * a program that writes, a statement that binds values -- is refused by name: legend-lite's server runs it. Planned in pure/v1's style, as {@link #arrowPlan}.
      */
     public static Answer jsonPlan(String body, java.util.Collection<String> models) {
-        com.legend.database.PlanStyle style = PureText.PURE_V1;
+        com.legend.database.PlanStyle style = PureText.EDGE_CONNECTION;
         return answer(500, "COMPILATION", () -> {
             Hosted hosted = hosted(body, models);
             // a relation's print the door does not lift: refused by name, as the server's execute refuses it

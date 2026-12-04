@@ -49,24 +49,16 @@ class HostOnlyCompatibilityTest {
 
     private static final String BODY = "|meta::pure::functions::asserts::assertEquals(1, x::Firm.all()->size())";
 
-    /** THE PLANT: a style that is not the product's, every answer the product's. */
-    private static final PlanStyle PLANTED = new PlanStyle() {
-        @Override
-        public SqlDialect dialect(DatabaseType type) {
-            return PlanStyle.PRODUCT.dialect(type);
-        }
+    /** THE PLANT: connection data that is not the product's value, every answer the product's: the product's
+     *  writers behind a writer of its own, so a planner that compared a run's style with the product's (a "what am I"
+     *  by equality) would see another door. Build 4, 2026-12-04: until then a style that implemented the interface
+     *  and answered each of its questions as the product's; the style is a record now, compared by value. */
+    private static final PlanStyle PLANTED = PlanStyle.PRODUCT.withWriters(PlanStyle.PRODUCTS::of);
 
-        @Override
-        public String objectReferenceConnection() {
-            return PlanStyle.PRODUCT.objectReferenceConnection();
-        }
-
-        @Override
-        public <F> F twoForm(Class<F> kind, F productForm) {
-            return PlanStyle.PRODUCT.twoForm(kind, productForm);
-        }
-
-    };
+    @Test
+    void thePlantIsNotTheProductsValue() {
+        org.junit.jupiter.api.Assertions.assertNotEquals(PlanStyle.PRODUCT, PLANTED);
+    }
 
     private static TypedQuery body() {
         return Compiler.query(Compiler.compileModel(MODEL), BODY);

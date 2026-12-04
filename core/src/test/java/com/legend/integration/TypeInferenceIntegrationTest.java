@@ -172,8 +172,8 @@ public class TypeInferenceIntegrationTest extends AbstractDatabaseTest {
                 // program's step 8, 2026-11-26: edge.PrintedRelations; PctPlanRoutePrintTest runs it). A query planned
                 // in the edge's style writes lite's own text, as the product does (until then legend-engine's
                 // in-query cast, by the edge's SQL pass: '0.000000013421', and '1.3421E-8' on H2)
-                var result = Lean.runInStyle(getCompletePureModelWithRuntime(), "|0.000000013421->toString()",
-                        "test::TestRuntime", backend(), com.legend.edge.PureText.UPSTREAM);
+                var result = Lean.runAt(getCompletePureModelWithRuntime(), "|0.000000013421->toString()",
+                        "test::TestRuntime", backend(), com.legend.testing.EdgeDoors.PURE);
                 assertEquals("0.0", result.rows().get(0).get(0).toString());
                 // the product's text (register S311): six decimals, trimmed -- below 0.0000005, 0.0 (S311 amended, the
                 // user's ruling of 2026-11-23, "I think we do it as 2.0"; B2a, 2026-11-24)
@@ -1152,8 +1152,8 @@ public class TypeInferenceIntegrationTest extends AbstractDatabaseTest {
                 // PCT: |%2014-01-01T00:00:00.000+0000->toString() =>
                 // '2014-01-01T00:00:00.000+0000'
                 // legend-pure's text, at the written precision: the compatibility edge's since D1.2 (2026-11-15)
-                var result = Lean.runInStyle(getCompletePureModelWithRuntime(), "|%2014-01-01T00:00:00.000+0000->toString()",
-                        "test::TestRuntime", backend(), com.legend.edge.PureText.UPSTREAM);
+                var result = Lean.runAt(getCompletePureModelWithRuntime(), "|%2014-01-01T00:00:00.000+0000->toString()",
+                        "test::TestRuntime", backend(), com.legend.testing.EdgeDoors.PURE);
                 assertEquals("2014-01-01T00:00:00.000+0000", result.rows().get(0).get(0));
                 // the product's text (the user's ruling of 2026-11-10): ISO 8601 in UTC, six fraction digits and Z
                 assertEquals("2014-01-01T00:00:00.000000000Z", Lean.run(getCompletePureModelWithRuntime(),
