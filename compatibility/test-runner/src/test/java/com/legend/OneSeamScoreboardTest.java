@@ -39,7 +39,10 @@ import java.util.function.Predicate;
  * to our tenets of not checking or building new hidden flags or enums or 'ifs' or workarounds or hooks that change
  * behavior or hidden checks for what edition is being run"). It answers "are we consolidating?" with the amended goal's
  * number -- the calls into a hook FROM OUTSIDE ITS PLACE -- and with what the first guard ({@link OneSeamLedgerTest})
- * cannot see, every number measured from the compiled classes, never from a list a session keeps:
+ * cannot see, every number measured from the compiled classes, never from a list a session keeps. A NUMBER LOWERED BY
+ * WRAPPING IS NOT CONSOLIDATION (the user's rule): M2 counts a wrapper's callers, a static wrapper's and an instance
+ * wrapper's alike, so a call moved behind a method outside the hook's place still counts where it is made; only a
+ * decision made once AT the place, its callers handed a value, lowers it:
  * <ul>
  *   <li><b>M1, the hook types</b>: the first guard's (a {@code com.legend} type outside the edge that an edge class or
  *       lambda implements) and the CONCRETE types outside the edge that an edge class extends (the harness's SQL writers),
