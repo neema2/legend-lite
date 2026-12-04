@@ -213,7 +213,7 @@ final class SqlTextRuns {
     /** SPIKE E (the user's ruling of 2026-12-04: the rows always decide): the rows leg over our rows and the page
      *  population as the run handed them, typed sides of the assert read as any side is: the golden replayed by the
      *  {@code referee}, its verdict the assert's, the text the contract only where the referee declines. */
-    static TypedSide rowsLegOver(Appeal a, String golden, @com.legend.base.Nullable String ours, boolean textEqual,
+    static TypedSide rowsLegOver(Appeal a, String golden, String ours, boolean textEqual,
             @com.legend.base.Nullable SqlReplayReferee referee,
             com.legend.testexecutionplan.@com.legend.base.Nullable AssertListener listener, TypedSide rows,
             @com.legend.base.Nullable TypedSide population) {
@@ -251,9 +251,7 @@ final class SqlTextRuns {
                     + " stand in): " + rv.detail());
             case DECLINED -> {
                 declinedTo(listener, name, "oracle-declined");
-                // SPIKE E3: with no text of ours (ours null), a declined replay fails the assert in the harness's words
-                yield ours == null ? fail(name + " (sql-text, oracle declined: " + rv.detail() + ")")
-                        : textEqual && !NO_ROW_VERDICT_FAILS ? ok()
+                yield textEqual && !NO_ROW_VERDICT_FAILS ? ok()
                         : fail(name + " (sql-text, oracle declined: "
                                 + rv.detail() + "): expected " + golden
                                 + ", got " + ours);
