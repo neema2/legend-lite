@@ -55,7 +55,12 @@ class LiteralJoinCensusTest {
             // setup SQL and CSV -- seed and setup texts, Q-D's carve-outs (13: the two folds' definitions, their
             // recursion and their calls); the edge's five calls of the fold doors beside them are compatibility's
             // (SystemLiteralJoinCensusTest, step 9's S6, count 8, 2026-11-30)
-            Map.entry("core/src/main/java/com/legend/compiler/spec/typed/ContextReading.java", 13));
+            Map.entry("core/src/main/java/com/legend/compiler/spec/typed/ContextReading.java", 13),
+            // PENDING THE USER'S WORD (posted 2026-12-04): 2026-12-04, the one-seam program's build B, a new site --
+            // the harness's step after inlining folds a seed's CSV through the let prefix where it answers
+            // setUpDataSQLs as legend-engine's text (Literals.joined; the test runner's arm folded it with
+            // BodyDriver.evalStringArg until then, and keeps that fold for the product's refusals)
+            Map.entry("core/src/main/java/com/legend/edge/EnginePlans.java", 1));
 
     /** {@code src} with its comments and its string literals' contents (text blocks included) removed: a scan, never
      *  a backtracking pattern (a pattern's repetition overflows the stack on a long literal). */

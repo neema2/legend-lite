@@ -163,15 +163,20 @@ class OneSeamLedgerTest {
             // The four seams' hooks are among them (the edition rows; the door's input and presenter, ResultSink among
             // the presenter's; the harness's door table, whose parts are function values this measure does not see yet);
             // every other row is a hook to delete or fold into a seam, and every count above one is call sites to
-            // collapse (the plan of record, section 0a)
+            // collapse (the plan of record, section 0a).
+            // 2026-12-04, the one-seam program's build B (a shrink): 31 hooks, 287 call sites.
+            // NativeDispatch$Routine went (the edge's step walks a statement through the core's one
+            // NativeDispatch.stage); testplan.UpstreamPlans went (its members folded into the step after inlining:
+            // the run's options carry the step, the seed's setup SQL is the step's answer, the product's check is
+            // REFUSING at the one point); AfterInlining 6 -> 4, its one call StepAfterInlining#afterInlining, reached
+            // by ProductStatements#prepared, BodyPlanner#stagedSide and BodyPlanner#stagedRoot (wrappers)
             Map.entry("com.legend.compiler.spec.CrossTypeRule", 10),
-            Map.entry("com.legend.compiler.spec.NativeDispatch$Routine", 1),
             Map.entry("com.legend.compiler.spec.OrderedAsserts$AtAssert", 3),
             Map.entry("com.legend.compiler.spec.edition.EditionRows", 26),
             Map.entry("com.legend.compiler.spec.typed.TypedPrinted$Print", 5),
             Map.entry("com.legend.database.PlanStyle", 17),
             Map.entry("com.legend.error.ErrorRecord$Words", 1),
-            Map.entry("com.legend.planner.AfterInlining", 6),
+            Map.entry("com.legend.planner.AfterInlining", 4),
             Map.entry("com.legend.planner.Edition", 1),
             Map.entry("com.legend.result.ResultSink", 5),
             Map.entry("com.legend.server.LegendHttpServer$Mount", 1),
@@ -195,8 +200,7 @@ class OneSeamLedgerTest {
             Map.entry("com.legend.testexecutionplan.ExtensionCodec", 4),
             Map.entry("com.legend.testexecutionplan.Failure$Kinded", 2),
             Map.entry("com.legend.testplan.EngineTestText", 15),
-            Map.entry("com.legend.testplan.TextCollector", 9),
-            Map.entry("com.legend.testplan.UpstreamPlans", 7));
+            Map.entry("com.legend.testplan.TextCollector", 9));
 
     /** Each hook's "what am I" methods (each a flag in disguise, to delete). */
     static final Set<String> WHAT_AM_I = Set.of(

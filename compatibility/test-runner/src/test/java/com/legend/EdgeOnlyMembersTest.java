@@ -449,12 +449,8 @@ class EdgeOnlyMembersTest {
             Map.entry("com.legend.testplan.PlanningOptions#withAfterInlining(com.legend.planner.AfterInlining)",
                     "2026-12-03: the test planner's options with the step, ExecuteOptions#withAfterInlining's one step;"
                             + " renamed from withUpstreamPlans 2026-12-04, the one-seam program's build B"),
-            // the core's one staging walk, which the edge's step answers through (2026-12-04, the one-seam program's build B: its routine table
-            // and NativeDispatch$Routine went -- the walk takes the step's answer, a node for a node)
-            Map.entry("com.legend.compiler.spec.NativeDispatch#stage(com.legend.compiler.spec.typed.TypedSpec,"
-                    + " java.util.function.UnaryOperator)",
-                    "2026-12-03: lite's one staging walk, never inside a call that owns its arguments' evaluation"
-                            + " (invariant 7); its signature 2026-12-04, the one-seam program's build B, a rename"),
+            // NativeDispatch#stage, lite's one staging walk: no longer edge-only (2026-12-04, the one-seam program's
+            // build B, a shrink: the planner's one point after inlining walks through it too), its row gone
             Map.entry("com.legend.compiler.spec.NativeDispatch$RoutineCall#<init>(java.lang.String, java.util.List,"
                     + " com.legend.compiler.element.type.ExprType)",
                     "2026-12-03: lite's native dispatch's routine call (a JAVA_ROUTINE's fqn and args)"),
