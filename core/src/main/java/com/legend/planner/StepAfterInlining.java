@@ -133,6 +133,17 @@ public final class StepAfterInlining {
         return held == NO_ROWS ? null : held;
     }
 
+    /** Whether a plan handle stands in {@code n} (outside the arguments of a call that owns their evaluation, where the
+     *  step is not handed them). */
+    static boolean holdsAPlanHandle(TypedSpec n) {
+        boolean[] holds = {false};
+        NativeDispatch.stage(n, c -> {
+            holds[0] |= isAPlanHandle(c);
+            return c;
+        });
+        return holds[0];
+    }
+
     private static boolean isAPlanHandle(TypedSpec n) {
         return n instanceof TypedNativeCall nc && PlatformTypes.EXECUTION_PLAN.equals(nc.callee().qualifiedName());
     }

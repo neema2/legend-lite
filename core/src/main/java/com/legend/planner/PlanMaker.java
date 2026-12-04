@@ -482,6 +482,15 @@ public final class PlanMaker {
         for (int i = 0; i < body.size(); i++) {
             TypedSpec stmt = body.get(i);
             boolean last = i == body.size() - 1;
+            if (stmt instanceof TypedLet handleLet && !last && StepAfterInlining.holdsAPlanHandle(handleLet.value())) {
+                // a plan handle a let binds reaches the step after inlining at its turn, read or not (Pure evaluates a
+                // let): its value handed to the step on the statement road, its rows the step's answer, registered for
+                // its readers, or the handle refused by name where the step refuses it -- the product's, whatever reads
+                // it (the one-seam program's build B, 2026-12-04: until then the test planner checked the body for a
+                // handle before either judge planned it, a hook's member, UpstreamPlans#check)
+                ProductStatements.prepare(query, with(state.lets(), handleLet.value()), state.runtime(), i,
+                        state.features(), state.frames(), state.style());
+            }
             if (kinds.plan(state, i, stmt, last)) {
                 // a test's kind, the test-planning library's (the test door only)
                 continue;
