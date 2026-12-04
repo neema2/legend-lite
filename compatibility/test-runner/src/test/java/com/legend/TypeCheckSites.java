@@ -22,21 +22,29 @@ import java.util.jar.JarFile;
  * {@code SwitchBootstraps.typeSwitch} call site takes as its bootstrap arguments ({@code switch (x) { case Foo f -> }}
  * compiles to one {@code invokedynamic} whose arguments name {@code Foo}). This walks each method's code and reports
  * every {@code instanceof}, every {@code checkcast} and every class a type switch's call site names, each with its
- * method and source line. A reader of the JVM class-file format (JVMS 4.4, 4.7.3, 4.7.12, 4.7.23 and chapter 6), JDK
- * only, no bytecode library, as {@link ConstantPools} is.
+ * method and source line; and, since the guard's audit (2026-12-04, its F4: {@code planner.PlanMaker}'s
+ * {@code decided.getClass() != dialect.getClass()} was seen by no measure), the tests of a value's CLASS: every
+ * {@code getClass()} call (the type the call is written on: javac names the receiver's static type), every static field
+ * compared by identity ({@code x == NoEdgeRun.NONE}: a {@code getstatic} with an {@code if_acmp} within the next two
+ * instructions; the type is the field's), and every class literal compared or tested ({@code Foo.class} with an
+ * {@code if_acmp}, or {@code Class.isInstance}, {@code cast}, {@code isAssignableFrom} or {@code equals}, within the next
+ * three). A reader of the JVM class-file format (JVMS 4.4, 4.7.3, 4.7.12, 4.7.23 and chapter 6), JDK only, no bytecode
+ * library, as {@link ConstantPools} is.
  *
  * <p>What it cannot tell apart, said plainly: a {@code checkcast} javac writes for an erased generic (a
- * {@code List<Foo>}'s {@code get} read as a {@code Foo}) is a cast here, as a written one is; and a pattern
+ * {@code List<Foo>}'s {@code get} read as a {@code Foo}) is a cast here, as a written one is; a pattern
  * {@code instanceof Foo f} is an {@code instanceof} and a {@code checkcast} on one line, which the scoreboard reads as
- * one site.
+ * one site; an identity compare of a value held in a local variable or an instance field (not read straight from the
+ * named field), and a class compared through a helper method, are not seen.
  */
 final class TypeCheckSites {
 
     private TypeCheckSites() {
     }
 
-    /** How a class tests a type: a written {@code instanceof}, a {@code checkcast}, or a type switch's label. */
-    enum Kind { INSTANCEOF, CAST, SWITCH_LABEL }
+    /** How a class tests a type: a written {@code instanceof}, a {@code checkcast}, a type switch's label, a
+     *  {@code getClass()} call, a named field compared by identity, or a class literal compared or tested. */
+    enum Kind { INSTANCEOF, CAST, SWITCH_LABEL, GET_CLASS, IDENTITY, CLASS_LITERAL }
 
     /** One test of {@code type} (a binary name, {@code a.b.C$D}), in {@code owner}'s method {@code method}, at
      *  {@code line} (0 when the class carries no line numbers). */
@@ -213,9 +221,13 @@ final class TypeCheckSites {
 
     private static void walk(String self, String method, byte[] code, int[] lines, int[] tags, String[] utf8,
             int[] first, int[] second, List<int[]> bootstraps, List<Check> out) {
-        int pc = 0;
-        while (pc < code.length) {
-            int op = code[pc] & 0xFF;
+        List<int[]> ins = new ArrayList<>();
+        for (int pc = 0; pc < code.length; pc += length(code, pc)) {
+            ins.add(new int[] {pc, code[pc] & 0xFF});
+        }
+        for (int i = 0; i < ins.size(); i++) {
+            int pc = ins.get(i)[0];
+            int op = ins.get(i)[1];
             if (op == 0xC0 || op == 0xC1) {
                 String type = className(utf8, first, u2(code, pc + 1));
                 if (type != null) {
@@ -238,9 +250,63 @@ final class TypeCheckSites {
                         }
                     }
                 }
+            } else if (op == 0xB6 || op == 0xB7 || op == 0xB9) {
+                // a getClass() call: the class its method reference names is the receiver's static type
+                int ref = u2(code, pc + 1);
+                int nat = second[ref];
+                if (utf8[first[nat]].equals("getClass") && utf8[second[nat]].equals("()Ljava/lang/Class;")) {
+                    String type = className(utf8, first, first[ref]);
+                    if (type != null) {
+                        out.add(new Check(self, method, line(lines, pc), Kind.GET_CLASS, type));
+                    }
+                }
+            } else if (op == 0xB2) {
+                // a named field compared by identity: x == Owner.FIELD, or Owner.FIELD == x
+                if (followedBy(ins, code, utf8, first, second, i, 2, false)) {
+                    String type = descriptorClass(utf8[second[second[u2(code, pc + 1)]]]);
+                    if (type != null) {
+                        out.add(new Check(self, method, line(lines, pc), Kind.IDENTITY, type));
+                    }
+                }
+            } else if (op == 0x12 || op == 0x13) {
+                int index = op == 0x12 ? code[pc + 1] & 0xFF : u2(code, pc + 1);
+                if (tags[index] == 7 && followedBy(ins, code, utf8, first, second, i, 3, true)) {
+                    String type = className(utf8, first, index);
+                    if (type != null) {
+                        out.add(new Check(self, method, line(lines, pc), Kind.CLASS_LITERAL, type));
+                    }
+                }
             }
-            pc += length(code, pc);
         }
+    }
+
+    /** Whether one of the {@code within} instructions after {@code ins[i]} compares references ({@code if_acmpeq},
+     *  {@code if_acmpne}), or, with {@code classTests}, tests with a {@code Class} ({@code isInstance}, {@code cast},
+     *  {@code isAssignableFrom}, {@code equals}). */
+    private static boolean followedBy(List<int[]> ins, byte[] code, String[] utf8, int[] first, int[] second, int i,
+            int within, boolean classTests) {
+        for (int k = i + 1; k <= i + within && k < ins.size(); k++) {
+            int op = ins.get(k)[1];
+            if (op == 0xA5 || op == 0xA6) {
+                return true;
+            }
+            if (classTests && op == 0xB6) {
+                int ref = u2(code, ins.get(k)[0] + 1);
+                String owner = utf8[first[first[ref]]];
+                String name = utf8[first[second[ref]]];
+                if (owner.equals("java/lang/Class") && (name.equals("isInstance") || name.equals("cast")
+                        || name.equals("isAssignableFrom") || name.equals("equals"))) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    /** The binary name a field descriptor names ({@code Lcom/legend/X;}), or null for a primitive or an array. */
+    private static String descriptorClass(String descriptor) {
+        return descriptor.startsWith("L") && descriptor.endsWith(";")
+                ? descriptor.substring(1, descriptor.length() - 1).replace('/', '.') : null;
     }
 
     private static int u2(byte[] code, int at) {

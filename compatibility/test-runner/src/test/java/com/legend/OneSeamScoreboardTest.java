@@ -13,6 +13,7 @@ import com.tngtech.archunit.core.domain.JavaAccess;
 import com.tngtech.archunit.core.domain.JavaClass;
 import com.tngtech.archunit.core.domain.JavaClasses;
 import com.tngtech.archunit.core.domain.JavaCodeUnit;
+import com.tngtech.archunit.core.domain.JavaField;
 import com.tngtech.archunit.core.domain.JavaFieldAccess;
 import com.tngtech.archunit.core.domain.JavaMethod;
 import com.tngtech.archunit.core.domain.JavaModifier;
@@ -23,8 +24,12 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Deque;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -41,32 +46,73 @@ import java.util.function.Predicate;
  * number -- the calls into a hook FROM OUTSIDE ITS PLACE -- and with what the first guard ({@link OneSeamLedgerTest})
  * cannot see, every number measured from the compiled classes, never from a list a session keeps. A NUMBER LOWERED BY
  * WRAPPING IS NOT CONSOLIDATION (the user's rule): M2 counts a wrapper's callers, a static wrapper's and an instance
- * wrapper's alike, so a call moved behind a method outside the hook's place still counts where it is made; only a
- * decision made once AT the place, its callers handed a value, lowers it:
+ * wrapper's alike, to a fixed point within a class and through every method that hands the hook or its answer on, so a
+ * call moved behind a method is still counted where it is made; only a decision made once AT the place, its callers
+ * handed a value, lowers it. AND A NUMBER LOWERED BY A LABEL IS NOT CONSOLIDATION EITHER (the guard's independent
+ * audit, 2026-12-04, its F6, F7, F15 and F16): the headline is measured three ways side by side, two of them with no
+ * label at all, and every label is pinned, moved only on the user's word.
+ *
+ * <p>THE HEADLINE, THREE WAYS (the user rules which is the headline; the orchestrator recommends the second):
+ * <ol>
+ *   <li><b>RAW</b>: no places; every call written outside the edge into a method of a hook type, and each wrapper's
+ *       callers (below).</li>
+ *   <li><b>METHOD LEVEL</b>: no places; the hook is the METHODS the edge overrides or implements -- for a concrete
+ *       product type the edge subclasses, the methods its subclass declares (the harness's H2 text overrides
+ *       {@code raw} of two dialects, nothing else); for an interface or an abstract type the edge implements, every
+ *       method it implements; for a type an edge lambda stands for, its abstract method.</li>
+ *   <li><b>UNDER THE PROPOSAL</b> (a proposal, not ruled): each hook type's label ({@link #PROPOSED}): a PLACE's calls
+ *       from outside its one class counted, a LAYER's reported, a type TO GO counted until the build that deletes it
+ *       lands, an OPEN row counted.</li>
+ * </ol>
+ *
+ * <p>THE MEASURES:
  * <ul>
  *   <li><b>M1, the hook types</b>: the first guard's (a {@code com.legend} type outside the edge that an edge class or
- *       lambda implements) and the CONCRETE types outside the edge that an edge class extends (the harness's SQL writers),
- *       each with its place ({@link #PLACES}) or UNPLACED.</li>
- *   <li><b>M2, the calls from outside a hook's place</b>: every call and method reference written outside the edge to a
- *       method of a hook type, from a class that is not its place's (and is not the type's own implementer), and, one
- *       level through a static wrapper, each call of the wrapper from another class. The headline: it must reach zero.</li>
- *   <li><b>M3, the ways into each POINT place</b>: the calls from another class (outside the edge) to a method of the
- *       place's class that reaches its hook. A POINT in a flow (the planner's step after inlining, the door before the
- *       planner, the harness's run entry) has ONE way in, the target. A LAYER of the product (the type-checker reading its
- *       reader, the result library writing to the door's writer, an error worded from its record) is passed through by
- *       many of the product's own roads, which are no decisions by who is asking: its ways in are REPORTED, never pinned
- *       ({@link Kind}).</li>
- *   <li><b>M4, the flags</b>: a hook type's "what am I" methods (no parameter, answering a boolean or an enumeration).</li>
+ *       lambda implements) and the CONCRETE types outside the edge that an edge class extends (the harness's SQL
+ *       writers), each with how it was found.</li>
+ *   <li><b>M2, the calls into a hook</b>, the three views above. A call is counted where its receiver's static type is
+ *       the hook type; a product class that implements the hook and calls ANOTHER instance through it (a decorator
+ *       forwarding to a delegate, {@code ProgramRunner$Through}) is counted, and only a class calling ITSELF is left
+ *       out (the type itself, its nested classes, and a subclass calling a superclass's inherited code). A call
+ *       through a product subtype or implementation of the hook (a {@code ProgramSink}, a product SQL rewriter) cannot
+ *       reach the edge's implementation, which implements no such type; where that product class forwards to the
+ *       hook, its method is a wrapper, and a call written on any type its class implements reaches the wrapper BY
+ *       DISPATCH and is counted (the audit's F2, F10 and F21). A WRAPPER is a method that makes a counted call; every method of the
+ *       same top-level class that calls a wrapper is one too, to a fixed point (a private helper hides no caller); each
+ *       call of a wrapper from ANOTHER class is counted; and where the wrapper hands the hook or its answer on (its
+ *       result a hook type, a part of one, a boolean or an enumeration: a FORWARDER), its caller is a wrapper in turn,
+ *       to a fixed point across classes. A wrapper that does its own work with the hook and answers something else ends
+ *       the chain: its callers are counted, theirs are not. (The literal fixed point -- every caller up to the doors --
+ *       is reported beside the raw view, never pinned: it counts the product's whole call graph above the type-checker
+ *       and the SQL writer.)</li>
+ *   <li><b>M3, the ways into each POINT place</b> under the proposal: every call, method reference and constructor call
+ *       from another class, the EDGE'S INCLUDED (the audit's F5: the door's server is made by the edge), to a code unit
+ *       of the place's class that reaches its hook (calls it, or calls one that does, within the class). A POINT in a
+ *       flow has ONE way in, the target. A LAYER's ways in are reported. A point whose callers are all outside the import
+ *       reads 0 and is said so ("not measured").</li>
+ *   <li><b>M4, the flags</b>: a hook type's "what am I" methods (no parameter, answering a boolean or an enumeration),
+ *       at the raw and at the method level. The edition rows' own two are the ruled exception (AGENTS.md: "Flags are
+ *       allowed nowhere but inside the edition rows' one reader"): pinned, beside the count, never in it.</li>
+ *   <li><b>THE NAMED OBJECTS</b> (the audit's F11): a static final field of the core or the test runner whose type is
+ *       a hook type, implements one or holds one ({@code PlanStyle.PRODUCT}, {@code NoEdgeRun.NONE}), and each read of
+ *       it from another class: the product choosing its own hook implementation BY NAME, the door's other side of the
+ *       same switch.</li>
  *   <li><b>M5, the function doors</b> (blind spot 1 of the build plan's section 1a): every method, constructor (a record's
  *       among them: its components) or field of the core or the test runner typed as a {@code java.util.function} type,
  *       {@code Runnable} or {@code Callable}, that an edge or compatibility class fills -- a hook no type of ours names.</li>
- *   <li><b>M6, the flag doors</b> (blind spot 2): every method or constructor of the core or the test runner with a
- *       parameter (a record's component among them) typed {@code boolean}, {@code Boolean} or an enumeration declared
- *       outside the edge, that an edge or compatibility class calls -- the way a flag rides in as DATA.</li>
+ *   <li><b>M6, the flag doors</b> (blind spot 2): every method, constructor (a record's components) or field of the core
+ *       or the test runner typed {@code boolean}, {@code Boolean} or an enumeration declared outside the edge, that an
+ *       edge or compatibility class calls or sets -- the way a flag rides in as DATA. Each row has a KIND, a reviewer's,
+ *       by THE PLAN'S TEST (checklist line 2 of the build plan's section 1a): "a value a door, the harness or an edition
+ *       sets, directly or as data on a node or a plan record, and that product or test-runner code branches on, is a
+ *       FLAG, whatever it is called".</li>
  *   <li><b>M7, the edge-only types checked outside the edge</b> (blind spot 3): every {@code instanceof}, cast or
  *       pattern-switch label ({@link TypeCheckSites}) written outside the edge of a type only edge or compatibility
- *       classes implement or make. The goal is empty. A type {@link EdgeOnlyDataTest} already holds as a variant the edge
- *       alone makes is reported beside it and not counted twice.</li>
+ *       classes implement or make, a type {@link EdgeOnlyDataTest} holds included (it pins that such a variant exists,
+ *       never where it is checked: the audit's F12); and every test of a value's CLASS on a hook type, an
+ *       implementation of one or an edge-only type: a {@code getClass()} call, a named object compared by identity, a
+ *       class literal compared or tested (the audit's F4: {@code planner.PlanMaker}'s
+ *       {@code decided.getClass() != dialect.getClass()}). The goal is empty.</li>
  * </ul>
  * Blind spot 4, a catch that continues on another path, is held by no measure here: the census of broad catches is
  * {@code ErrorShapeGuardrailTest} and {@code SystemErrorShapeGuardrailTest} (a source scan, by file; the build's record
@@ -74,66 +120,34 @@ import java.util.function.Predicate;
  *
  * <p>EVERY PIN IS EXACT, as the repository's ledgers are: a number above its pin fails (refused: it moves up only on
  * the user's word), and a number below it fails too ("pin it down in this change", with a dated note naming the step).
- * A new row of a named list fails; a row that went fails until it is taken out.
+ * A new row of a named list fails; a row that went fails until it is taken out. THE LABELS ARE PINNED TOO
+ * ({@link #LABELS}: each hook type's proposal, each place's kind, each flag door's kind): a label that moves fails,
+ * refused, until the user's own word is quoted in a dated note beside it -- never "pin it down" -- and in a change that
+ * moves a label, every drop of a number the labels decide (the proposal's counts, a layer's, the ways in) is refused the
+ * same way. A drop of the proposal's count that the raw count does not match is a label's, not the code's, and is
+ * refused so too, whatever else moved.
  *
- * <p>NOTHING IN {@link #PLACES} IS RULED: it is the scoreboard spike's proposal (2026-12-03), the place of each hook type
- * the build measured with; the user rules the definition. The limits, said plainly: a wrapper is followed one level, and
- * a static one only (an instance method that calls a hook hides its callers, as in the first guard); a value-level flag
- * (a nullable field the edge sets and the product tests for null, a label compared with a literal) is no parameter type
- * and is not seen; a JDK functional interface outside {@code java.util.function} (a {@code Comparator}) is not a function
- * door here; a cast javac writes for an erased generic is a cast to M7 as a written one is.
+ * <p>THE LIMITS, said plainly. THE IMPORT is the guard target's product, authored-door and edge jars (the core, the
+ * test runner, the authored doors' {@code planner} package, the core's edge and compatibility's test runner and test
+ * harness): the PCT harness ({@code pct/}, {@code org.finos.legend.lite.pct}: its channel B builds a run's edge, its
+ * routes choose the door) and the corpus harness ({@code spec/}, {@code com.legend.rcorpus}: its observer implements
+ * the test runner's) are NOT imported, so a hook only they implement or fill is unseen; whether they are in the goal's
+ * scope is the user's to rule. A LAMBDA or method reference built over a hook is counted once, where it is written; its
+ * later calls are not seen, and no lambda is a wrapper (its caller is the JDK's). A WRAPPER'S CHAIN stops at a method
+ * that does its own work with the hook (above). A call on another instance of a superclass of the caller is read as the
+ * caller calling itself. A VALUE-LEVEL flag (a nullable field the edge sets and the product tests for null, a label
+ * compared with a literal, a NAME compared to select behaviour: a function's, a test's, a dialect's) is no parameter
+ * type and is not seen, and nor is a value that changes inside a pinned door (a DATA row whose edge call starts passing a
+ * constant only it uses: the rows are signatures, not values). A function the edge passes inside a collection, or that
+ * an edge hook returns, is no function door, and a JDK functional interface outside {@code java.util.function} other
+ * than {@code Runnable} and {@code Callable} (a {@code Comparator}) is none either. A flag as an int, a String, an
+ * {@code Optional} or a collection is no flag door, and a "what am I" with a parameter, or answering a String, is no
+ * M4 flag. A cast javac writes for an erased generic is a cast to M7 as a written one is; an identity compare of a value
+ * held in a local variable, and a class compared through a helper, are not seen.
  */
 class OneSeamScoreboardTest {
 
-    // ---- the places
-
-    /** A place's kind: a POINT in a flow has one way in (pinned, target 1); a LAYER is passed through by the product's
-     *  own roads (reported). */
-    enum Kind { POINT, LAYER }
-
-    /** The five places of the goal's table, each with its kind. */
-    enum Place {
-        TYPE_CHECKER(Kind.LAYER), DOOR_INPUT(Kind.POINT), PRESENTER(Kind.LAYER), AFTER_INLINING(Kind.POINT),
-        HARNESS(Kind.POINT);
-
-        final Kind kind;
-
-        Place(Kind kind) {
-            this.kind = kind;
-        }
-    }
-
-    /** A hook type's place: which of the five, and the ONE class that may call it. */
-    record Placed(Place place, String placeClass) {
-    }
-
-    /** THE PROPOSAL (the scoreboard spike's, 2026-12-03; nothing here is ruled): each hook type that has a place, with
-     *  the one class that calls it there. A hook type not listed has no place yet: every call into it is from outside. */
-    static final Map<String, Placed> PLACES = Map.ofEntries(
-            // the type-checker: its reader reads the edition rows; the typer applies the comparison rule
-            Map.entry("com.legend.compiler.spec.edition.EditionRows",
-                    new Placed(Place.TYPE_CHECKER, "com.legend.compiler.spec.edition.EditionRules")),
-            Map.entry("com.legend.compiler.spec.CrossTypeRule",
-                    new Placed(Place.TYPE_CHECKER, "com.legend.compiler.spec.Typer")),
-            // the planner's one step after inlining
-            Map.entry("com.legend.planner.AfterInlining",
-                    new Placed(Place.AFTER_INLINING, "com.legend.planner.StepAfterInlining")),
-            // the presenter: the product's streaming writer, called where rows are batched to it; an error's words
-            Map.entry("com.legend.result.ResultSink", new Placed(Place.PRESENTER, "com.legend.result.Batcher")),
-            Map.entry("com.legend.error.ErrorRecord$Words", new Placed(Place.PRESENTER, "com.legend.error.ErrorRecord")),
-            // the door: which doors a server serves
-            Map.entry("com.legend.server.LegendHttpServer$Mount",
-                    new Placed(Place.DOOR_INPUT, "com.legend.server.LegendHttpServer")),
-            Map.entry("com.legend.server.LegendHttpServer$Routes",
-                    new Placed(Place.DOOR_INPUT, "com.legend.server.LegendHttpServer")),
-            Map.entry("com.legend.server.MountProvider",
-                    new Placed(Place.DOOR_INPUT, "com.legend.server.LegendHttpServer")),
-            // the harness's door table, at the test runner's run entry
-            Map.entry("com.legend.test.Audience", new Placed(Place.HARNESS, "com.legend.test.PureTestRunner")),
-            // the run's hearing of the harness, held by the run's record alone (the one-seam program's last calls, (b),
-            // 2026-12-04, on the orchestrator's go: BodyRun answers the print as it answers the word and the judgment;
-            // the finish table's proposal; the user's to rule)
-            Map.entry("com.legend.testexec.EdgeHearing", new Placed(Place.HARNESS, "com.legend.testexec.BodyRun")));
+    // ---- what is the edge's, and what is ours
 
     static boolean inEdge(String name) {
         return OneSeamLedgerTest.inEdge(name);
@@ -151,13 +165,361 @@ class OneSeamScoreboardTest {
         return dollar < 0 ? name : name.substring(0, dollar);
     }
 
+    static boolean atPlace(String callerClass, @com.legend.base.Nullable String placeClass) {
+        return placeClass != null && (callerClass.equals(placeClass) || callerClass.startsWith(placeClass + "$"));
+    }
+
+    // ---- THE LABELS: the proposal (nothing in it is ruled), each label pinned, moved only on the user's word
+
+    /** A place's kind: a POINT in a flow has one way in (pinned, target 1); a LAYER is passed through by the product's
+     *  own roads (reported). */
+    enum Kind { POINT, LAYER }
+
+    /** The five places of the goal's table, each with its kind (the scoreboard spike's, 2026-12-03, pinned in
+     *  {@link #LABELS}: the audit's F7 asks whether the presenter, which the goal's table gives one call site, is a
+     *  POINT -- the user's to rule; its ways in are reported either way). */
+    enum Place {
+        TYPE_CHECKER(Kind.LAYER), DOOR_INPUT(Kind.POINT), PRESENTER(Kind.LAYER), AFTER_INLINING(Kind.POINT),
+        HARNESS(Kind.POINT);
+
+        final Kind kind;
+
+        Place(Kind kind) {
+            this.kind = kind;
+        }
+    }
+
+    /** A hook type's place: which of the five, and the ONE class that may call it. */
+    record Placed(Place place, String placeClass) {
+    }
+
+    /** What a hook type's proposal is: a place of the goal's, a LAYER of the product (reported, not counted), a type a
+     *  build deletes (counted until it lands; its place kept until then where it has one), or an OPEN row (counted:
+     *  the user's to rule). */
+    enum Fate { PLACE, LAYER, TO_GO, OPEN }
+
+    /** A hook type's proposal: its fate, its place (a PLACE's, or a type TO GO's until its build lands), and why. */
+    record Proposal(Fate fate, @com.legend.base.Nullable Placed placed, String why) {
+
+        /** The label line {@link #LABELS} pins. */
+        String label() {
+            return fate + (placed == null ? "" : " " + placed.place() + " at " + placed.placeClass());
+        }
+    }
+
+    private static Proposal place(Place place, String placeClass, String why) {
+        return new Proposal(Fate.PLACE, new Placed(place, placeClass), why);
+    }
+
+    private static Proposal layer(String why) {
+        return new Proposal(Fate.LAYER, null, why);
+    }
+
+    private static Proposal toGo(String why) {
+        return new Proposal(Fate.TO_GO, null, why);
+    }
+
+    private static Proposal toGoAt(Place place, String placeClass, String why) {
+        return new Proposal(Fate.TO_GO, new Placed(place, placeClass), why);
+    }
+
+    private static Proposal open(String why) {
+        return new Proposal(Fate.OPEN, null, why);
+    }
+
+    /** THE PROPOSAL (2026-12-04, build 5; the orchestrator's ask: "for EVERY hook type: the place you propose ... or
+     *  LAYER ... or TO GO"; NOTHING HERE IS RULED, and every label is pinned in {@link #LABELS}). A LAYER is a part of
+     *  the product every door passes through, which a product would have with no compatibility at all -- it has a
+     *  product implementation of its own: its calls are reported, not counted to zero. A place is one class. A type TO
+     *  GO is counted until the build that deletes it lands. An OPEN row is counted: the user's to rule. */
+    static final Map<String, Proposal> PROPOSED = Map.ofEntries(
+            Map.entry("com.legend.compiler.spec.CrossTypeRule", layer("the type-checker applying its comparison rule"
+                    + " (lite's own, LiteCrossTypeRule): every door's code is typed, and a product type-checks with no"
+                    + " compatibility")),
+            Map.entry("com.legend.compiler.spec.edition.EditionRows", layer("the type-checker reading the edition rows:"
+                    + " every door's code is typed in its edition, lite's own rows included")),
+            Map.entry("com.legend.compiler.spec.NativeDispatch$Routine", toGo("build 3 (the plan texts' hooks)")),
+            // a LAYER since the guard's audit (2026-12-04, the orchestrator's ask): the walk has a product implementation
+            Map.entry("com.legend.compiler.spec.OrderedAsserts$AtAssert", layer("the one walk the product's refusal"
+                    + " (its own implementation, OrderedAsserts::refused) and a door's rewrite share")),
+            Map.entry("com.legend.compiler.spec.typed.TypedJudgedAtEdge$Judgment", place(Place.DOOR_INPUT,
+                    "com.legend.compiler.spec.typed.TypedJudgedAtEdge", "the door's record on the SQL-text assert's"
+                    + " node, opaque between the door and the edge")),
+            Map.entry("com.legend.compiler.spec.typed.TypedPrinted$Print", place(Place.PRESENTER,
+                    "com.legend.testplan.JudgePlans", "the door's note of the print it took off, read where a side is"
+                    + " planned for the edge to print (JudgePlans: \"the one place that sees both\")")),
+            Map.entry("com.legend.database.PlanStyle$Writers", layer("the SQL writer: every door's statements are"
+                    + " written by a dialect chosen by connection data; the harness supplies H2's as one more")),
+            Map.entry("com.legend.error.ErrorRecord$Words", layer("an error worded from its record: every door words"
+                    + " the product's errors")),
+            Map.entry("com.legend.planner.AfterInlining", toGoAt(Place.AFTER_INLINING,
+                    "com.legend.planner.StepAfterInlining", "build 3 (the step after inlining, deleted whole)")),
+            Map.entry("com.legend.result.ResultSink", layer("the result writer: every door's answer is streamed to"
+                    + " the writer it asks for (JSON, CSV, Arrow are the product's own)")),
+            Map.entry("com.legend.server.LegendHttpServer$Mount", place(Place.DOOR_INPUT,
+                    "com.legend.server.LegendHttpServer", "which doors a server serves")),
+            Map.entry("com.legend.server.LegendHttpServer$Routes", place(Place.DOOR_INPUT,
+                    "com.legend.server.LegendHttpServer", "which doors a server serves")),
+            Map.entry("com.legend.server.MountProvider", place(Place.DOOR_INPUT, "com.legend.server.LegendHttpServer",
+                    "which doors a server serves")),
+            Map.entry("com.legend.server.LiteV1Api$Models", place(Place.DOOR_INPUT, "com.legend.server.LiteV1Api",
+                    "how lite's routes read their model, reused by legend-engine's door with its own input")),
+            Map.entry("com.legend.server.LiteV1Api$Runner", place(Place.DOOR_INPUT, "com.legend.server.LiteV1Api",
+                    "lite's routes' runner, reused by legend-engine's door")),
+            Map.entry("com.legend.server.LiteV1Planning$Runner", place(Place.DOOR_INPUT, "com.legend.server.LiteV1Api",
+                    "lite's routes' planning runner, reused by legend-engine's door")),
+            Map.entry("com.legend.sql.SqlRewriter", toGo("build 3 (its edge subclass, edge.InProtocol, deleted)")),
+            Map.entry("com.legend.sql.dialect.AnsiSqlRenderer", layer("the SQL writer (the harness's H2 text"
+                    + " subclasses the product's dialects)")),
+            Map.entry("com.legend.sql.dialect.DuckDb", layer("the SQL writer (the harness's H2 text subclasses the"
+                    + " product's DuckDB dialect)")),
+            Map.entry("com.legend.sql.dialect.Postgres", layer("the SQL writer (the harness's H2 text subclasses the"
+                    + " product's Postgres dialect)")),
+            Map.entry("com.legend.sql.dialect.SqlDialect", layer("the SQL writer: every door's statements are written"
+                    + " by the product's dialects, one a database, with no compatibility at all")),
+            Map.entry("com.legend.test.Audience", place(Place.HARNESS, "com.legend.test.PureTestRunner",
+                    "the harness's door table, read at the runner's entry")),
+            // LAYERS since the guard's audit (2026-12-04, the orchestrator's ask): the test runner implements both
+            Map.entry("com.legend.testdatagen.TestDataPlanner$Queries", layer("the test-data planner's own reads: the"
+                    + " test runner implements them (testplan.GeneratedTestData), legend-engine's route supplies its own")),
+            Map.entry("com.legend.testdatagen.TestDataPlanner$Views", layer("the test-data planner's own reads: the"
+                    + " test runner implements them (testplan.GeneratedTestData), legend-engine's route supplies its own")),
+            Map.entry("com.legend.testexec.EdgeHearing", place(Place.HARNESS, "com.legend.testexec.BodyRun",
+                    "the run's one hearing of the harness, at an assert (print, word, judge)")),
+            Map.entry("com.legend.testexec.EdgeRun", place(Place.HARNESS, "com.legend.testexec.TestRunner",
+                    "the harness's run, opened once at the run's entry")),
+            Map.entry("com.legend.testexecutionplan.Edge", place(Place.HARNESS, "com.legend.testexec.TestRunner",
+                    "the referee's ledger the run records")),
+            // OPEN since the guard's audit (2026-12-04, its F13): no implementer outside compatibility, so no layer
+            Map.entry("com.legend.testexecutionplan.Extension", open("for the user: a harness's record riding in the"
+                    + " test plan, implemented by compatibility alone: a place (the plan's codec, TestPlanJson, which"
+                    + " reads it back) or gone with the referee's ledger (build 7's known remainder)")),
+            Map.entry("com.legend.testexecutionplan.ExtensionCodec", open("for the user: the harness's record's reader"
+                    + " and writer, found by the codec, implemented by compatibility alone: as Extension")),
+            // not TO GO whole: build 3 deletes its plan texts, and legend-engine's seed SQL and the body's check stay (the
+            // build plan: H2 setup SQL stays the harness's; measured on build 3's head, d0dd56e, 2026-12-04)
+            Map.entry("com.legend.testplan.UpstreamPlans", place(Place.HARNESS, "com.legend.testplan.SeedSqlForms",
+                    "legend-engine's setup SQL for a seed (setUpDataSqls), the harness's; its plan texts go with build 3")));
+
+    /** The label lines the pin holds: each hook type's proposal, each place's kind, each flag door's kind but DATA's
+     *  (listed), and DATA's count. */
+    static Set<String> labelLines(Map<String, Proposal> proposed, Map<String, Kinded> flagDoors) {
+        Set<String> out = new TreeSet<>();
+        proposed.forEach((h, p) -> out.add("hook " + h + ": " + p.label()));
+        for (Place p : Place.values()) {
+            out.add("place " + p + ": " + p.kind);
+        }
+        flagDoors.forEach((row, k) -> {
+            if (k.kind() != DoorKind.DATA) {
+                out.add("flag door " + row + ": " + k.kind());
+            }
+        });
+        out.add("flag doors of kind DATA: " + flagDoors.values().stream().filter(k -> k.kind() == DoorKind.DATA).count());
+        return out;
+    }
+
+    /** Whether the labels moved from their pin. */
+    static boolean labelsMoved() {
+        return !labelLines(PROPOSED, FLAG_DOORS).equals(LABELS);
+    }
+
+    /** The moves of the labels {@code now} against {@code pinned}: each refused, the user's word. */
+    static String labelMoves(Set<String> pinned, Set<String> now) {
+        StringBuilder b = new StringBuilder();
+        now.stream().filter(r -> !pinned.contains(r)).forEach(r -> b.append("\n  A LABEL MOVED IN (refused: a label is"
+                + " the user's to rule; quote the user's word in a dated note beside it): ").append(r));
+        pinned.stream().filter(r -> !now.contains(r)).forEach(r -> b.append("\n  A LABEL MOVED OUT (refused: a label is"
+                + " the user's to rule; quote the user's word in a dated note beside it): ").append(r));
+        return b.toString();
+    }
+
+    // ---- the index: every access written in a class of ours, read once
+
+    /** One access written in a class of ours (the edge's too): a call, a method reference, a constructor's call or
+     *  reference. {@code key} is the target's name and parameter types; {@code unit} the code unit it resolves to. */
+    record Access(String callerClass, String caller, String callerUnit, int line, String owner, String name,
+            String key, String unit, boolean reference, boolean constructor, boolean edge) {
+
+        String id() {
+            return callerUnit + ":" + line + "->" + unit + (reference ? "&" : "");
+        }
+
+        boolean inALambda() {
+            return caller.startsWith("lambda$");
+        }
+    }
+
+    /** Everything the measures read from one import, made once. */
+    static final class Index {
+        final JavaClasses classes;
+        final Set<String> hooks;
+        final List<Access> all = new ArrayList<>();
+        final Map<String, List<Access>> byUnit = new HashMap<>();
+        final Map<String, JavaCodeUnit> units = new HashMap<>();
+        /** Each hook type's methods ({@code name(params)}), instance methods alone, {@code Object}'s left out. */
+        final Map<String, Set<String>> keys = new TreeMap<>();
+        /** Each hook type's methods an edge class overrides or implements, or an edge lambda stands for. */
+        final Map<String, Set<String>> hooked = new TreeMap<>();
+        /** The calls written outside the edge into each hook type, a class's calls to itself left out. */
+        final Map<String, List<Access>> direct = new TreeMap<>();
+        /** Every access, by the target's name and parameter types (a call by dispatch). */
+        final Map<String, List<Access>> byKey = new HashMap<>();
+
+        Index(JavaClasses classes, Map<String, ConstantPools.Pool> pools, Set<String> hooks) {
+            this.classes = classes;
+            this.hooks = hooks;
+            for (String h : hooks) {
+                Set<String> k = new TreeSet<>();
+                if (classes.contain(h)) {
+                    for (JavaMethod m : classes.get(h).getAllMethods()) {
+                        if (!m.getOwner().getName().equals("java.lang.Object")
+                                && !m.getModifiers().contains(JavaModifier.STATIC)) {
+                            k.add(key(m.getName(), m.getRawParameterTypes()));
+                        }
+                    }
+                }
+                keys.put(h, k);
+                hooked.put(h, new TreeSet<>());
+            }
+            for (JavaClass c : classes) {
+                if (!ours(c.getName())) {
+                    continue;
+                }
+                for (JavaCodeUnit u : c.getCodeUnits()) {
+                    units.put(u.getFullName(), u);
+                }
+                boolean edge = inEdge(c.getName());
+                add(c.getMethodCallsFromSelf(), false, false, edge);
+                add(c.getMethodReferencesFromSelf(), true, false, edge);
+                add(c.getConstructorCallsFromSelf(), false, true, edge);
+                add(c.getConstructorReferencesFromSelf(), true, true, edge);
+                if (edge) {
+                    for (String h : hooks) {
+                        if (c.isAssignableTo(h)) {
+                            for (JavaMethod m : c.getMethods()) {
+                                String k = key(m.getName(), m.getRawParameterTypes());
+                                if (!m.getModifiers().contains(JavaModifier.STATIC) && keys.get(h).contains(k)) {
+                                    hooked.get(h).add(k);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            // an edge lambda stands for its type's abstract methods
+            pools.forEach((name, pool) -> {
+                if (inEdge(name)) {
+                    pool.indySites().keySet().forEach(type -> {
+                        if (hooks.contains(type) && classes.contain(type)) {
+                            for (JavaMethod m : classes.get(type).getAllMethods()) {
+                                String k = key(m.getName(), m.getRawParameterTypes());
+                                if (m.getModifiers().contains(JavaModifier.ABSTRACT) && keys.get(type).contains(k)) {
+                                    hooked.get(type).add(k);
+                                }
+                            }
+                        }
+                    });
+                }
+            });
+            for (String h : hooks) {
+                direct.put(h, new ArrayList<>());
+            }
+            for (Access a : all) {
+                byKey.computeIfAbsent(a.key(), k -> new ArrayList<>()).add(a);
+                if (a.edge() || a.constructor()) {
+                    continue;
+                }
+                String h = hookOf(a);
+                if (h != null && !callsItself(a)) {
+                    direct.get(h).add(a);
+                }
+            }
+        }
+
+        static String key(String name, List<JavaClass> params) {
+            StringBuilder b = new StringBuilder(name).append('(');
+            for (int i = 0; i < params.size(); i++) {
+                b.append(i == 0 ? "" : ",").append(params.get(i).getName());
+            }
+            return b.append(')').toString();
+        }
+
+        private void add(Collection<? extends JavaAccess<?>> accesses, boolean reference, boolean constructor,
+                boolean edge) {
+            for (JavaAccess<?> a : accesses) {
+                String owner = a.getTargetOwner().getName();
+                if (!ours(owner) || !(a.getTarget() instanceof AccessTarget.CodeUnitAccessTarget t)) {
+                    continue;
+                }
+                String unit = t.resolveMember().map(m -> m.getFullName()).orElse(t.getFullName());
+                Access x = new Access(a.getOriginOwner().getName(), a.getOrigin().getName(),
+                        a.getOrigin().getFullName(), a.getLineNumber(), owner, t.getName(),
+                        key(t.getName(), t.getRawParameterTypes()), unit, reference, constructor, edge);
+                all.add(x);
+                byUnit.computeIfAbsent(unit, k -> new ArrayList<>()).add(x);
+            }
+        }
+
+        /** The hook type a call goes into: its receiver's static type, where that is a hook type with the method; null
+         *  otherwise. A call through a product subtype or implementation of a hook (a {@code ProgramSink}, a product
+         *  {@code SqlRewriter}) cannot reach the edge's implementation, which implements no such type (else it would be
+         *  a hook type itself), but where that product class forwards to the hook, its method is a wrapper and the call
+         *  reaches it BY DISPATCH ({@link #reach}: the audit's F2, F10 and F21). */
+        @com.legend.base.Nullable
+        String hookOf(Access a) {
+            return !a.constructor() && hooks.contains(a.owner()) && keys.get(a.owner()).contains(a.key()) ? a.owner()
+                    : null;
+        }
+
+        /** Whether {@code a} is a class calling itself: the type itself or a class nested in it, or a subclass calling
+         *  a superclass's inherited code (the audit's F10: an implementer calling ANOTHER instance through the hook's
+         *  interface is counted). */
+        boolean callsItself(Access a) {
+            String c = a.callerClass();
+            String t = a.owner();
+            if (c.equals(t) || c.startsWith(t + "$")) {
+                return true;
+            }
+            return classes.contain(t) && !classes.get(t).isInterface() && classes.contain(c)
+                    && classes.get(c).isAssignableTo(t);
+        }
+
+        /** Whether a type is a hook type, implements one or extends one. */
+        boolean hookish(JavaClass t) {
+            return ours(t.getName()) && hooks.stream().anyMatch(t::isAssignableTo);
+        }
+
+        /** Whether a wrapper hands the hook or its answer on: its result a hook type or a part of one, a boolean or an
+         *  enumeration. */
+        boolean forwards(JavaCodeUnit u) {
+            if (!(u instanceof JavaMethod m)) {
+                return false;
+            }
+            JavaClass r = m.getRawReturnType();
+            String n = r.getName();
+            return n.equals("boolean") || n.equals("java.lang.Boolean") || r.isEnum() || hookish(r);
+        }
+    }
+
     // ---- M1 to M4
 
-    /** One call into a hook: where it is written, what it calls, and how (a call, or a method reference). */
-    record Site(String callerClass, String caller, int line, String target, boolean reference) {
+    /** One call into a hook: where it is written, what it calls, how (a call, or a method reference), and through what
+     *  (empty for a direct call; a wrapper's kind otherwise). */
+    record Site(String callerClass, String caller, int line, String target, boolean reference, String via) {
         String text() {
-            return callerClass + "#" + caller + ":" + line + " -> " + target + (reference ? " (a method reference)" : "");
+            return callerClass + "#" + caller + ":" + line + " -> " + target + (reference ? " (a method reference)" : "")
+                    + (via.isEmpty() ? "" : " (through " + via + ")");
         }
+    }
+
+    static Site site(Access a, String via) {
+        String target = a.unit();
+        int open = target.indexOf('(');
+        String bare = open < 0 ? target : target.substring(0, open);
+        int dot = bare.lastIndexOf('.');
+        String owner = dot < 0 ? bare : bare.substring(0, dot);
+        return new Site(a.callerClass(), a.caller(), a.line(), owner.substring(owner.lastIndexOf('.') + 1) + "."
+                + a.name(), a.reference(), via);
     }
 
     /** The hook types the first guard finds, and the CONCRETE types outside the edge that an edge class extends (the
@@ -183,129 +545,169 @@ class OneSeamScoreboardTest {
         return out;
     }
 
-    /** Every call and method reference written outside the edge to a method of a hook type (the type's own
-     *  implementers' calls to themselves left out, as the first guard leaves them). */
-    static Map<String, List<Site>> sites(JavaClasses classes, Set<String> hooks) {
-        Map<String, List<Site>> out = new TreeMap<>();
-        hooks.forEach(h -> out.put(h, new ArrayList<>()));
-        for (JavaClass c : classes) {
-            if (inEdge(c.getName()) || !ours(c.getName())) {
+    /** What a hook's calls reach: the counted ones, the ones at its place, and the wrappers found. */
+    record Reach(List<Site> counted, List<Site> atPlace, Set<String> wrappers) {
+    }
+
+    /** The calls into {@code hook} written outside the edge ({@code keys} the methods counted, null for all), outside
+     *  {@code placeClass}: the direct ones, and each wrapper's callers -- a wrapper's class's own methods that call it
+     *  being wrappers too, to a fixed point, and a forwarder's callers (every caller, with {@code literal}) wrappers in
+     *  turn, to a fixed point across classes. */
+    static Reach reach(Index ix, String hook, @com.legend.base.Nullable Set<String> keys,
+            @com.legend.base.Nullable String placeClass, boolean literal) {
+        List<Site> counted = new ArrayList<>();
+        List<Site> at = new ArrayList<>();
+        Set<String> wrappers = new TreeSet<>();
+        Set<String> seen = new HashSet<>();
+        Deque<String> work = new ArrayDeque<>();
+        for (Access a : ix.direct.get(hook)) {
+            if (keys != null && !keys.contains(a.key())) {
                 continue;
             }
-            List<JavaAccess<?>> all = new ArrayList<>(c.getMethodCallsFromSelf());
-            int calls = all.size();
-            all.addAll(c.getMethodReferencesFromSelf());
-            for (int i = 0; i < all.size(); i++) {
-                JavaAccess<?> a = all.get(i);
-                String owner = a.getTargetOwner().getName();
-                if (hooks.contains(owner) && !c.getName().equals(owner) && !c.isAssignableTo(owner)) {
-                    out.get(owner).add(new Site(c.getName(), a.getOrigin().getName(), a.getLineNumber(), a.getName(),
-                            i >= calls));
+            if (atPlace(a.callerClass(), placeClass)) {
+                at.add(site(a, ""));
+                continue;
+            }
+            if (seen.add(a.id())) {
+                counted.add(site(a, ""));
+            }
+            if (!a.inALambda() && wrappers.add(a.callerUnit())) {
+                work.push(a.callerUnit());
+            }
+        }
+        while (!work.isEmpty()) {
+            String w = work.pop();
+            JavaCodeUnit wu = ix.units.get(w);
+            if (wu == null) {
+                continue;
+            }
+            String home = top(wu.getOwner().getName());
+            boolean forwards = literal || ix.forwards(wu);
+            String via = (wu instanceof JavaMethod ? (forwards ? "a forwarder, " : "")
+                    + (wu.getModifiers().contains(JavaModifier.STATIC) ? "a static wrapper" : "an instance wrapper")
+                    : "a constructor that calls it");
+            for (Access b : callers(ix, wu)) {
+                if (b.edge() || atPlace(b.callerClass(), placeClass)) {
+                    continue;
+                }
+                if (top(b.callerClass()).equals(home)) {
+                    // the class's own code: its method that calls a wrapper is one too (a private helper hides no caller)
+                    if (!b.inALambda() && wrappers.add(b.callerUnit())) {
+                        work.push(b.callerUnit());
+                    }
+                    continue;
+                }
+                if (seen.add(b.id())) {
+                    counted.add(site(b, via));
+                }
+                if (forwards && !b.inALambda() && wrappers.add(b.callerUnit())) {
+                    work.push(b.callerUnit());
                 }
             }
         }
-        return out;
+        return new Reach(counted, at, wrappers);
     }
 
-    /** The methods of {@code placeClass} that reach {@code hook}: those that call it, and those of the same class that
-     *  call one of those (to a fixed point). */
-    static Set<String> reaching(JavaClasses classes, String placeClass, String hook) {
-        Set<String> out = new TreeSet<>();
-        if (!classes.contain(placeClass)) {
+    /** The calls of the code unit {@code w}: those that resolve to it, and, for an instance method a subtype may
+     *  override, those written on a type its class implements or extends, which reach it BY DISPATCH (a decorator of a
+     *  hook, {@code ProgramRunner$Through}, called through {@code ProgramSink}). */
+    static List<Access> callers(Index ix, JavaCodeUnit w) {
+        List<Access> out = new ArrayList<>(ix.byUnit.getOrDefault(w.getFullName(), List.of()));
+        if (!(w instanceof JavaMethod m) || m.getModifiers().contains(JavaModifier.STATIC)
+                || m.getModifiers().contains(JavaModifier.PRIVATE)) {
             return out;
         }
-        // (lambdas and inner classes of the place are the place's own code)
-        List<JavaClass> own = new ArrayList<>();
-        for (JavaClass c : classes) {
-            if (atPlace(c.getName(), placeClass)) {
-                own.add(c);
+        JavaClass home = m.getOwner();
+        for (Access b : ix.byKey.getOrDefault(Index.key(m.getName(), m.getRawParameterTypes()), List.of())) {
+            if (!b.unit().equals(w.getFullName()) && !b.owner().equals(home.getName())
+                    && ix.classes.contain(b.owner()) && home.isAssignableTo(b.owner())) {
+                out.add(b);
             }
         }
-        boolean grew = true;
-        while (grew) {
-            grew = false;
-            for (JavaClass c : own) {
-                List<JavaAccess<?>> all = new ArrayList<>(c.getMethodCallsFromSelf());
-                all.addAll(c.getMethodReferencesFromSelf());
-                for (JavaAccess<?> a : all) {
-                    String target = a.getTargetOwner().getName() + "#" + a.getName();
-                    boolean reaches = a.getTargetOwner().getName().equals(hook) || out.contains(target);
-                    if (reaches && out.add(a.getOrigin().getOwner().getName() + "#" + a.getOrigin().getName())) {
-                        grew = true;
+        return out;
+    }
+
+    /** The ways into {@code placeClass} for {@code hook}: every call, method reference and constructor call from another
+     *  class -- the edge's included -- to a code unit of the place that reaches the hook (calls it, or calls one that
+     *  does, within the place). */
+    static List<Site> waysIn(Index ix, String hook, String placeClass) {
+        Set<String> reaching = new HashSet<>();
+        Deque<String> work = new ArrayDeque<>();
+        for (Access a : ix.direct.get(hook)) {
+            if (atPlace(a.callerClass(), placeClass) && reaching.add(a.callerUnit())) {
+                work.push(a.callerUnit());
+            }
+        }
+        while (!work.isEmpty()) {
+            JavaCodeUnit u = ix.units.get(work.pop());
+            for (Access b : u == null ? List.<Access>of() : callers(ix, u)) {
+                if (atPlace(b.callerClass(), placeClass) && reaching.add(b.callerUnit())) {
+                    work.push(b.callerUnit());
+                }
+            }
+        }
+        Set<String> seen = new HashSet<>();
+        List<Site> out = new ArrayList<>();
+        for (String r : new TreeSet<>(reaching)) {
+            JavaCodeUnit u = ix.units.get(r);
+            for (Access b : u == null ? List.<Access>of() : callers(ix, u)) {
+                if (!atPlace(b.callerClass(), placeClass) && seen.add(b.id())) {
+                    out.add(site(b, b.edge() ? "the edge" : ""));
+                }
+            }
+        }
+        out.sort(java.util.Comparator.comparing(Site::text));
+        return out;
+    }
+
+    /** The named objects: each static final field of ours outside the edge whose type is a hook type, implements or
+     *  extends one, or holds one in an instance field, with each read of it from another top-level class outside the
+     *  edge. */
+    static Map<String, List<String>> namedObjects(Index ix) {
+        Map<String, List<String>> out = new TreeMap<>();
+        for (JavaClass c : ix.classes) {
+            if (!ours(c.getName()) || inEdge(c.getName())) {
+                continue;
+            }
+            for (JavaField f : c.getFields()) {
+                JavaClass t = f.getRawType();
+                if (!f.getModifiers().contains(JavaModifier.STATIC) || !f.getModifiers().contains(JavaModifier.FINAL)
+                        || !(ix.hookish(t) || holdsAHook(ix, t))) {
+                    continue;
+                }
+                List<String> reads = new ArrayList<>();
+                for (JavaFieldAccess a : f.getAccessesToSelf()) {
+                    String origin = a.getOriginOwner().getName();
+                    if (a.getAccessType() == JavaFieldAccess.AccessType.GET && ours(origin) && !inEdge(origin)
+                            && !top(origin).equals(top(c.getName()))) {
+                        reads.add(origin + "#" + a.getOrigin().getName() + ":" + a.getLineNumber());
                     }
                 }
-            }
-        }
-        return out;
-    }
-
-    /** The ways into a place: the calls written in ANOTHER class (outside the edge) to a method of the place that
-     *  reaches the hook. */
-    static List<Site> waysIn(JavaClasses classes, String placeClass, Set<String> reaching) {
-        List<Site> out = new ArrayList<>();
-        for (JavaClass c : classes) {
-            if (inEdge(c.getName()) || !ours(c.getName()) || atPlace(c.getName(), placeClass)) {
-                continue;
-            }
-            List<JavaAccess<?>> all = new ArrayList<>(c.getMethodCallsFromSelf());
-            int calls = all.size();
-            all.addAll(c.getMethodReferencesFromSelf());
-            for (int i = 0; i < all.size(); i++) {
-                JavaAccess<?> a = all.get(i);
-                if (reaching.contains(a.getTargetOwner().getName() + "#" + a.getName())) {
-                    out.add(new Site(c.getName(), a.getOrigin().getName(), a.getLineNumber(),
-                            a.getTargetOwner().getSimpleName() + "." + a.getName(), i >= calls));
+                if (!reads.isEmpty()) {
+                    reads.sort(null);
+                    out.put(c.getName() + "." + f.getName() + " (" + t.getName() + ")", reads);
                 }
             }
         }
         return out;
     }
 
-    /** THROUGH A WRAPPER: a method outside the edge and outside the hook's place that calls the hook -- a static one
-     *  (a gate: {@code EngineTextGates.isRoot}) as the first guard counts it, and an INSTANCE one too (2026-12-04, build
-     *  5, on the orchestrator's finding from build 4's audit: {@code PlanStyle#dialect} calls the hook part
-     *  {@code PlanStyle.Writers} once and is called from seven classes, which the first guard's static rule could not
-     *  see) -- is a place behaviour passes through; each call or method reference of it from ANOTHER class is a place
-     *  where behaviour differs, so it is a call from outside too. One level: a wrapper of a wrapper hides its callers. A
-     *  call through a subtype's name (the receiver typed as a subclass of the wrapper's class) is not matched. */
-    static List<Site> throughWrappers(JavaClasses classes, String hook, @com.legend.base.Nullable String placeClass) {
-        Map<String, Boolean> wrappers = new TreeMap<>();
-        for (JavaClass c : classes) {
-            if (inEdge(c.getName()) || !ours(c.getName()) || atPlace(c.getName(), placeClass)
-                    || c.getName().equals(hook) || c.isAssignableTo(hook)) {
-                continue;
-            }
-            for (JavaAccess<?> a : c.getMethodCallsFromSelf()) {
-                if (a.getTargetOwner().getName().equals(hook) && a.getOrigin() instanceof JavaMethod m
-                        && !m.getName().startsWith("lambda$")) {
-                    wrappers.put(m.getFullName(), m.getModifiers().contains(JavaModifier.STATIC));
-                }
+    private static boolean holdsAHook(Index ix, JavaClass t) {
+        if (!ours(t.getName())) {
+            return false;
+        }
+        for (JavaField f : t.getFields()) {
+            if (!f.getModifiers().contains(JavaModifier.STATIC) && ix.hookish(f.getRawType())) {
+                return true;
             }
         }
-        List<Site> out = new ArrayList<>();
-        for (JavaClass c : classes) {
-            if (inEdge(c.getName()) || !ours(c.getName()) || atPlace(c.getName(), placeClass)) {
-                continue;
-            }
-            List<JavaAccess<?>> all = new ArrayList<>(c.getMethodCallsFromSelf());
-            int calls = all.size();
-            all.addAll(c.getMethodReferencesFromSelf());
-            for (int i = 0; i < all.size(); i++) {
-                JavaAccess<?> a = all.get(i);
-                if (a.getTarget() instanceof AccessTarget.CodeUnitAccessTarget t && wrappers.containsKey(t.getFullName())
-                        && !a.getTargetOwner().getName().equals(c.getName())) {
-                    out.add(new Site(c.getName(), a.getOrigin().getName(), a.getLineNumber(),
-                            a.getTargetOwner().getSimpleName() + "." + a.getName()
-                                    + (wrappers.get(t.getFullName()) ? " (a wrapper)" : " (an instance wrapper)"),
-                            i >= calls));
-                }
-            }
-        }
-        return out;
+        return false;
     }
 
-    static boolean atPlace(String callerClass, @com.legend.base.Nullable String placeClass) {
-        return placeClass != null && (callerClass.equals(placeClass) || callerClass.startsWith(placeClass + "$"));
+    /** The edition rows' own flags: the ruled exception (AGENTS.md, the one-seam goal: "Flags are allowed nowhere but
+     *  inside the edition rows' one reader"). */
+    static boolean ruledFlag(String flag) {
+        return flag.startsWith("com.legend.compiler.spec.edition.EditionRows#");
     }
 
     // ---- M5 and M6: what the edge hands the core and the test runner
@@ -325,8 +727,10 @@ class OneSeamScoreboardTest {
         return c.getRawSuperclass().map(s -> s.getName().equals("java.lang.Record")).orElse(false);
     }
 
-    /** A door the edge goes through: what it fills (a code unit's signature, or a field) and the edge's sites. */
-    record Door(String what, String owner, Set<String> edgeSites, Set<String> edgeClasses, boolean productCalls) {
+    /** A door the edge goes through: what it fills (a code unit's signature, or a field), the types of it the measure
+     *  took (a function's, a flag's), and the edge's sites. */
+    record Door(String what, String owner, List<String> taken, Set<String> edgeSites, Set<String> edgeClasses,
+            boolean productCalls) {
         /** The rows a pin holds: the door with each edge class (its top-level class) that goes through it. */
         List<String> rows() {
             return edgeClasses.stream().map(c -> what + " <- " + c).toList();
@@ -339,7 +743,8 @@ class OneSeamScoreboardTest {
         Map<String, Set<String>> sites = new TreeMap<>();
         Map<String, Set<String>> by = new TreeMap<>();
         Map<String, String> owners = new TreeMap<>();
-        Map<String, AccessTarget> targets = new TreeMap<>();
+        Map<String, List<String>> params = new TreeMap<>();
+        Map<String, Boolean> productCalls = new TreeMap<>();
         for (JavaClass c : classes) {
             if (!inEdge(c.getName())) {
                 continue;
@@ -353,8 +758,8 @@ class OneSeamScoreboardTest {
                 if (!ours(owner) || inEdge(owner) || !(a.getTarget() instanceof AccessTarget.CodeUnitAccessTarget t)) {
                     continue;
                 }
-                List<JavaClass> params = t.getRawParameterTypes();
-                if (params.stream().noneMatch(takes)) {
+                List<JavaClass> ps = t.getRawParameterTypes();
+                if (ps.stream().noneMatch(takes)) {
                     continue;
                 }
                 String what = (t.getName().equals("<init>") && isRecord(a.getTargetOwner()) ? "record " : "")
@@ -363,7 +768,8 @@ class OneSeamScoreboardTest {
                         + a.getLineNumber());
                 by.computeIfAbsent(what, k -> new TreeSet<>()).add(top(c.getName()));
                 owners.put(what, owner);
-                targets.put(what, t);
+                params.put(what, ps.stream().filter(takes).map(JavaClass::getName).toList());
+                productCalls.computeIfAbsent(what, k -> productCalls(t));
             }
             if (!fields) {
                 continue;
@@ -379,19 +785,18 @@ class OneSeamScoreboardTest {
                         + a.getLineNumber());
                 by.computeIfAbsent(what, k -> new TreeSet<>()).add(top(c.getName()));
                 owners.put(what, owner);
+                params.put(what, List.of(a.getTarget().getRawType().getName()));
+                productCalls.putIfAbsent(what, false);
             }
         }
         Map<String, Door> out = new TreeMap<>();
-        sites.forEach((what, s) -> out.put(what, new Door(what, owners.get(what), s, by.get(what),
-                productCalls(targets.get(what)))));
+        sites.forEach((what, s) -> out.put(what, new Door(what, owners.get(what), params.get(what), s, by.get(what),
+                productCalls.get(what))));
         return out;
     }
 
     /** Whether a class of ours outside the edge goes through {@code target} too (a call or a reference). */
-    private static boolean productCalls(@com.legend.base.Nullable AccessTarget target) {
-        if (!(target instanceof AccessTarget.CodeUnitAccessTarget t)) {
-            return false;
-        }
+    private static boolean productCalls(AccessTarget.CodeUnitAccessTarget t) {
         java.util.Optional<? extends JavaCodeUnit> unit = t.resolveMember();
         if (unit.isEmpty()) {
             return false;
@@ -412,9 +817,9 @@ class OneSeamScoreboardTest {
     }
 
     /** M6: the flag doors -- the core's and the test runner's code units with a boolean or enumeration parameter that
-     *  the edge calls. */
+     *  the edge calls, and their fields of such a type that the edge sets (the audit's F19). */
     static Map<String, Door> flagDoors(JavaClasses classes) {
-        return doors(classes, OneSeamScoreboardTest::flagType, false);
+        return doors(classes, OneSeamScoreboardTest::flagType, true);
     }
 
     // ---- M7: the edge-only types checked outside the edge
@@ -524,33 +929,46 @@ class OneSeamScoreboardTest {
         return false;
     }
 
-    /** The checks of {@code checks} written outside the edge of an edge-only type (or of an edge type itself), the
-     *  type's own top-level class's checks of itself left out; a pattern's cast of the type its instanceof or switch
-     *  label tested in the same method is that one check. */
-    static List<TypeCheckSites.Check> edgeOnlyChecks(List<TypeCheckSites.Check> checks, Set<String> edgeOnly) {
-        // a pattern instanceof is an instanceof and a cast on one line: one site, its strongest kind
+    /** Whether a check's kind tests a value's class: a {@code getClass()}, a named object compared by identity, a class
+     *  literal compared or tested. */
+    static boolean classTest(TypeCheckSites.Kind kind) {
+        return kind == TypeCheckSites.Kind.GET_CLASS || kind == TypeCheckSites.Kind.IDENTITY
+                || kind == TypeCheckSites.Kind.CLASS_LITERAL;
+    }
+
+    /** The checks of {@code checks} written outside the edge, the type's own top-level class's checks of itself left
+     *  out: an {@code instanceof}, a cast or a switch's label of an edge-only type (or an edge type itself), and a test
+     *  of a value's class on one of those or on a type {@code hookish} accepts (a hook type, or an implementation of
+     *  one). A pattern's cast of the type its instanceof or switch label tested in the same method is that one check. */
+    static List<TypeCheckSites.Check> edgeOnlyChecks(List<TypeCheckSites.Check> checks, Set<String> edgeOnly,
+            Predicate<String> hookish) {
         Map<String, TypeCheckSites.Check> one = new TreeMap<>();
         for (TypeCheckSites.Check c : checks) {
-            if (inEdge(c.owner()) || !ours(c.owner()) || top(c.owner()).equals(top(c.type()))
-                    || !(inEdge(c.type()) || edgeOnly.contains(c.type()))) {
+            if (inEdge(c.owner()) || !ours(c.owner()) || top(c.owner()).equals(top(c.type()))) {
                 continue;
             }
-            one.merge(c.owner() + "#" + c.method() + ":" + c.line() + " " + c.type(), c,
-                    (a, b) -> rank(a.kind()) >= rank(b.kind()) ? a : b);
+            boolean edgeOwned = inEdge(c.type()) || edgeOnly.contains(c.type());
+            if (!edgeOwned && !(classTest(c.kind()) && hookish.test(c.type()))) {
+                continue;
+            }
+            String k = c.owner() + "#" + c.method() + ":" + c.line() + " " + c.type()
+                    + (classTest(c.kind()) ? " " + c.kind() : "");
+            one.merge(k, c, (a, b) -> rank(a.kind()) >= rank(b.kind()) ? a : b);
         }
-        // a pattern's binding casts the type its instanceof or its switch label tested, in the same method: one check
         Set<String> tested = new TreeSet<>();
-        one.values().stream().filter(c -> c.kind() != TypeCheckSites.Kind.CAST)
+        one.values().stream().filter(c -> c.kind() == TypeCheckSites.Kind.INSTANCEOF
+                || c.kind() == TypeCheckSites.Kind.SWITCH_LABEL)
                 .forEach(c -> tested.add(c.owner() + "#" + c.method() + " " + c.type()));
         return new ArrayList<>(one.values().stream().filter(c -> c.kind() != TypeCheckSites.Kind.CAST
                 || !tested.contains(c.owner() + "#" + c.method() + " " + c.type())).toList());
     }
 
-    /** A check's strength, the strongest kind naming a site: a switch's label, then an instanceof, then a cast. */
+    /** A check's strength, the strongest kind naming a site: a switch's label, then an instanceof, then a cast (a class
+     *  test is its own site). */
     private static int rank(TypeCheckSites.Kind kind) {
         return switch (kind) {
             case SWITCH_LABEL -> 2;
-            case INSTANCEOF -> 1;
+            case INSTANCEOF, GET_CLASS, IDENTITY, CLASS_LITERAL -> 1;
             case CAST -> 0;
         };
     }
@@ -560,43 +978,63 @@ class OneSeamScoreboardTest {
         return c.type() + " <- " + top(c.owner()) + " (" + c.kind().name().toLowerCase(Locale.ROOT) + ")";
     }
 
-    /** Whether {@link EdgeOnlyDataTest} already holds {@code type}: a row of its as a variant the edge alone makes. */
+    /** Whether {@link EdgeOnlyDataTest} holds {@code type}: a row of its as a variant the edge alone makes (it pins the
+     *  variant's maker, never where it is checked: counted here). */
     static boolean heldByEdgeOnlyData(String type) {
         return EdgeOnlyDataTest.OPEN.keySet().stream().anyMatch(k -> k.startsWith("variant " + type + ":"));
     }
 
     // ---- the measure
 
+    /** One hook type's counts: raw, method level, and under the proposal (counted, at a layer, at its place). */
+    record Calls(int raw, int method, int counted, int layer) {
+    }
+
+    static Calls c(int raw, int method, int counted, int layer) {
+        return new Calls(raw, method, counted, layer);
+    }
+
     /** Everything the guard measures, from one import. */
-    record Scoreboard(Map<String, String> hookTypes, Map<String, Placed> places, Map<String, List<Site>> outside,
-            Map<String, List<Site>> atPlace, Map<String, List<Site>> waysIn, Set<String> flags,
-            Map<String, Door> functionDoors, Map<String, Door> flagDoors, Map<String, String> edgeOnlyTypes,
-            List<TypeCheckSites.Check> edgeOnlyChecks) {
+    record Scoreboard(Map<String, String> hookTypes, Map<String, Proposal> proposed, Map<String, Set<String>> hooked,
+            Map<String, List<Site>> raw, Map<String, List<Site>> method, Map<String, List<Site>> counted,
+            Map<String, List<Site>> layer, Map<String, List<Site>> atPlace, Map<String, List<Site>> waysIn,
+            int literal, Set<String> flags, Map<String, List<String>> named, Map<String, Door> functionDoors,
+            Map<String, Door> flagDoors, Map<String, String> edgeOnlyTypes, List<TypeCheckSites.Check> edgeOnlyChecks) {
 
-        int outsideTotal() {
-            return outside.values().stream().mapToInt(List::size).sum();
+        static int total(Map<String, List<Site>> m) {
+            return m.values().stream().mapToInt(List::size).sum();
         }
 
-        /** Each hook type's place label: its place, or UNPLACED. */
-        Map<String, String> hookPlaces() {
-            Map<String, String> out = new TreeMap<>();
-            hookTypes.keySet().forEach(h -> out.put(h, places.containsKey(h) ? places.get(h).place().name() : "UNPLACED"));
+        Map<String, Calls> calls() {
+            Map<String, Calls> out = new TreeMap<>();
+            hookTypes.keySet().forEach(h -> out.put(h, new Calls(raw.get(h).size(), method.get(h).size(),
+                    counted.get(h).size(), layer.get(h).size())));
             return out;
         }
 
-        Map<String, Integer> outsideCounts() {
-            Map<String, Integer> out = new TreeMap<>();
-            outside.forEach((h, s) -> out.put(h, s.size()));
+        /** The M4 flags at the method level: the "what am I" methods the edge overrides or implements. */
+        Set<String> methodFlags() {
+            Set<String> out = new TreeSet<>();
+            for (String f : flags) {
+                int hash = f.indexOf('#');
+                if (hooked.getOrDefault(f.substring(0, hash), Set.of()).contains(f.substring(hash + 1) + "()")) {
+                    out.add(f);
+                }
+            }
             return out;
         }
 
-        /** The ways into each place (the union of its hooks' ways in, each site once), by the place's name. */
+        static long unruled(Set<String> flags) {
+            return flags.stream().filter(f -> !ruledFlag(f)).count();
+        }
+
+        /** The ways into each place under the proposal (the union of its hooks' ways in, each site once). */
         Map<String, Set<String>> waysIntoPlaces() {
             Map<String, Set<String>> out = new TreeMap<>();
             for (Place p : Place.values()) {
                 out.put(p.name(), new TreeSet<>());
             }
-            waysIn.forEach((h, s) -> s.forEach(site -> out.get(places.get(h).place().name()).add(site.text())));
+            waysIn.forEach((h, s) -> s.forEach(site -> out.get(proposed.get(h).placed().place().name()).add(site.text())));
             return out;
         }
 
@@ -624,40 +1062,54 @@ class OneSeamScoreboardTest {
             return rows(flagDoors);
         }
 
-        /** Whether {@code c} is written at its type's hook's place: the type, or the type it is nested in, is a hook
-         *  type with a place, and the check stands in that place's class (the place reading its own hook, as M2 does
-         *  not count a call at a place). */
-        boolean atItsPlace(TypeCheckSites.Check c) {
-            Placed p = places.containsKey(c.type()) ? places.get(c.type()) : places.get(top(c.type()));
-            return p != null && OneSeamScoreboardTest.atPlace(c.owner(), p.placeClass());
-        }
-
-        /** Whether {@code c} counts: neither held by {@link EdgeOnlyDataTest} nor at its type's hook's place. */
-        boolean counts(TypeCheckSites.Check c) {
-            return !heldByEdgeOnlyData(c.type()) && !atItsPlace(c);
-        }
-
-        /** M7's rows: the checks that count. */
-        Set<String> edgeOnlyCheckRows() {
-            Set<String> out = new TreeSet<>();
-            edgeOnlyChecks.stream().filter(this::counts).forEach(c -> out.add(checkRow(c)));
+        Map<String, Integer> namedCounts() {
+            Map<String, Integer> out = new TreeMap<>();
+            named.forEach((f, r) -> out.put(f, r.size()));
             return out;
         }
 
-        /** THE HEADLINE (the user's report line), then the ways into each point, then M5 to M7's counts. */
+        /** Whether {@code c} is written at a proposed place of its type's hook (reported beside it, still counted). */
+        boolean atAProposedPlace(TypeCheckSites.Check c) {
+            Proposal p = proposed.containsKey(c.type()) ? proposed.get(c.type()) : proposed.get(top(c.type()));
+            return p != null && p.placed() != null && OneSeamScoreboardTest.atPlace(c.owner(), p.placed().placeClass());
+        }
+
+        /** M7's rows: every check. */
+        Set<String> edgeOnlyCheckRows() {
+            Set<String> out = new TreeSet<>();
+            edgeOnlyChecks.forEach(c -> out.add(checkRow(c)));
+            return out;
+        }
+
+        /** THE HEADLINE (the user's report line, three ways), then the ways into each point, then the rest. */
         String headline() {
             StringBuilder b = new StringBuilder();
-            long instance = outside.values().stream().flatMap(List::stream)
-                    .filter(x -> x.target().endsWith("(an instance wrapper)")).count();
-            b.append("calls from outside a hook's place ").append(outsideTotal()).append(" -> 0 (").append(instance)
-                    .append(" of them through an instance wrapper); flags ")
-                    .append(flags.size()).append(" -> 0; hook types ").append(hookTypes.size()).append(", each listed (")
-                    .append(hookPlaces().values().stream().filter(p -> !p.equals("UNPLACED")).count())
-                    .append(" with a place, ")
-                    .append(hookPlaces().values().stream().filter(p -> p.equals("UNPLACED")).count())
-                    .append(" UNPLACED)\n");
-            b.append("ways into each point:");
-            waysIntoPoints().forEach((p, n) -> b.append(' ').append(p).append(' ').append(n).append(" -> 1;"));
+            long through = raw.values().stream().flatMap(List::stream).filter(x -> !x.via().isEmpty()).count();
+            int layered = total(layer);
+            int placed = total(atPlace);
+            b.append("calls from outside a hook's place, three ways (the user rules which is the headline):\n");
+            b.append("  (i)   raw, no places: ").append(total(raw)).append(" -> 0 (").append(total(raw) - through)
+                    .append(" direct, ").append(through).append(" through a wrapper; the literal fixed point, every"
+                    + " caller up to the doors, would read ").append(literal).append(")\n");
+            b.append("  (ii)  method level, no places: ").append(total(method)).append(" -> 0 (the methods the edge"
+                    + " overrides or implements)\n");
+            b.append("  (iii) under the proposal (PROPOSED, NOT RULED): ").append(total(counted)).append(" -> 0 counted;")
+                    .append(" at a layer ").append(layered).append(" (reported); at a place ").append(placed).append('\n');
+            Set<String> mf = methodFlags();
+            b.append("flags ").append(unruled(flags)).append(" -> 0 (method level ").append(unruled(mf))
+                    .append("; beside them the edition rows' ").append(flags.size() - unruled(flags))
+                    .append(", the ruled exception); hook types ").append(hookTypes.size()).append(", each listed (")
+                    .append(proposed.values().stream().filter(p -> p.fate() == Fate.PLACE).count()).append(" PLACE, ")
+                    .append(proposed.values().stream().filter(p -> p.fate() == Fate.LAYER).count()).append(" LAYER, ")
+                    .append(proposed.values().stream().filter(p -> p.fate() == Fate.TO_GO).count()).append(" TO_GO, ")
+                    .append(proposed.values().stream().filter(p -> p.fate() == Fate.OPEN).count())
+                    .append(" OPEN, proposed)\n");
+            b.append("ways into each point (under the proposal):");
+            Set<String> held = new TreeSet<>();
+            proposed.values().stream().filter(p -> p.placed() != null).forEach(p -> held.add(p.placed().place().name()));
+            waysIntoPoints().forEach((p, n) -> b.append(' ').append(p).append(' ').append(n).append(n > 0 ? ""
+                    : held.contains(p) ? " (not measured: no imported class calls it)" : " (no hook placed there)")
+                    .append(" -> 1;"));
             b.append("  (layers, reported:");
             waysIntoPlaces().forEach((p, s) -> {
                 if (Place.valueOf(p).kind == Kind.LAYER) {
@@ -667,52 +1119,55 @@ class OneSeamScoreboardTest {
             b.append(")\n");
             long kindFlag = flagDoorRows().stream().filter(r -> FLAG_DOORS.containsKey(r)
                     && FLAG_DOORS.get(r).kind() == DoorKind.FLAG).count();
-            b.append("function doors ").append(functionDoors.size()).append(" (").append(functionDoorRows().size())
+            b.append("named objects ").append(named.size()).append(" (").append(named.values().stream()
+                    .mapToInt(List::size).sum()).append(" reads from another class); function doors ")
+                    .append(functionDoors.size()).append(" (").append(functionDoorRows().size())
                     .append(" rows with their edge classes); flag doors (kind FLAG) ").append(kindFlag)
                     .append(" -> 0 (").append(flagDoorRows().size()).append(" rows of ").append(flagDoors.size())
-                    .append(" code units, every kind); edge-only types checked outside the edge ")
-                    .append(edgeOnlyCheckRows().size()).append(" -> 0 (")
+                    .append(" code units and fields, every kind); edge-only types checked outside the edge ")
+                    .append(edgeOnlyCheckRows().size()).append(" -> 0 (").append(edgeOnlyChecks.stream()
+                    .filter(c -> classTest(c.kind())).count()).append(" of them class tests, ")
                     .append(edgeOnlyChecks.stream().filter(c -> heldByEdgeOnlyData(c.type())).count())
-                    .append(" more held by EdgeOnlyDataTest, ")
-                    .append(edgeOnlyChecks.stream().filter(c -> !heldByEdgeOnlyData(c.type()) && atItsPlace(c)).count())
-                    .append(" at their hook's place)\n");
+                    .append(" of a type EdgeOnlyDataTest holds, ").append(edgeOnlyChecks.stream()
+                    .filter(this::atAProposedPlace).count()).append(" at a proposed place)\n");
             return b.toString();
         }
     }
 
-    /** The measure of {@code classes}, their pools and their type checks, with {@code places}. */
+    /** The measure of {@code classes}, their pools and their type checks, with {@code proposed}. */
     static Scoreboard measure(JavaClasses classes, Map<String, ConstantPools.Pool> pools,
-            List<TypeCheckSites.Check> checks, Map<String, Placed> places) {
+            List<TypeCheckSites.Check> checks, Map<String, Proposal> proposed) {
         Map<String, String> types = hookTypes(classes, pools);
-        Set<String> hooks = types.keySet();
-        Map<String, List<Site>> sites = sites(classes, hooks);
-        Map<String, List<Site>> outside = new TreeMap<>();
-        Map<String, List<Site>> inside = new TreeMap<>();
+        Index ix = new Index(classes, pools, types.keySet());
+        Map<String, List<Site>> raw = new TreeMap<>();
+        Map<String, List<Site>> method = new TreeMap<>();
+        Map<String, List<Site>> counted = new TreeMap<>();
+        Map<String, List<Site>> layer = new TreeMap<>();
+        Map<String, List<Site>> atPlace = new TreeMap<>();
         Map<String, List<Site>> ways = new TreeMap<>();
-        for (String hook : hooks) {
-            Placed placed = places.get(hook);
-            String placeClass = placed == null ? null : placed.placeClass();
-            List<Site> in = new ArrayList<>();
-            List<Site> out = new ArrayList<>();
-            for (Site s : sites.get(hook)) {
-                (atPlace(s.callerClass(), placeClass) ? in : out).add(s);
-            }
-            out.addAll(throughWrappers(classes, hook, placeClass));
-            outside.put(hook, out);
-            inside.put(hook, in);
-            if (placed != null) {
-                ways.put(hook, waysIn(classes, placeClass, reaching(classes, placeClass, hook)));
+        int literal = 0;
+        Map<String, Proposal> known = new TreeMap<>();
+        for (String hook : types.keySet()) {
+            Proposal p = proposed.getOrDefault(hook, open("NO PROPOSAL"));
+            known.put(hook, p);
+            Reach r = reach(ix, hook, null, null, false);
+            raw.put(hook, r.counted());
+            literal += reach(ix, hook, null, null, true).counted().size();
+            method.put(hook, reach(ix, hook, ix.hooked.get(hook), null, false).counted());
+            String placeClass = p.placed() == null ? null : p.placed().placeClass();
+            Reach under = reach(ix, hook, null, placeClass, false);
+            atPlace.put(hook, under.atPlace());
+            counted.put(hook, p.fate() == Fate.LAYER ? List.of() : under.counted());
+            layer.put(hook, p.fate() == Fate.LAYER ? under.counted() : List.of());
+            if (placeClass != null) {
+                ways.put(hook, waysIn(ix, hook, placeClass));
             }
         }
-        Map<String, Placed> known = new TreeMap<>();
-        places.forEach((h, p) -> {
-            if (hooks.contains(h)) {
-                known.put(h, p);
-            }
-        });
         Map<String, String> edgeOnly = edgeOnlyTypes(classes, pools);
-        return new Scoreboard(types, known, outside, inside, ways, OneSeamLedgerTest.whatAmI(classes, hooks),
-                functionDoors(classes), flagDoors(classes), edgeOnly, edgeOnlyChecks(checks, edgeOnly.keySet()));
+        Predicate<String> hookish = n -> classes.contain(n) && ix.hookish(classes.get(n));
+        return new Scoreboard(types, known, ix.hooked, raw, method, counted, layer, atPlace, ways, literal,
+                OneSeamLedgerTest.whatAmI(classes, types.keySet()), namedObjects(ix), functionDoors(classes),
+                flagDoors(classes), edgeOnly, edgeOnlyChecks(checks, edgeOnly.keySet(), hookish));
     }
 
     private static Scoreboard measured;
@@ -722,16 +1177,17 @@ class OneSeamScoreboardTest {
         if (measured == null) {
             List<TypeCheckSites.Check> checks = TypeCheckSites.ofJars(ConstantPools.jars("legend.product.jars",
                     "legend.authored.jars", "legend.edge.jars"), n -> ours(n) && !inEdge(n), OneSeamScoreboardTest::ours);
-            measured = measure(OneEditionFinishLineTest.imported(), OneEditionFinishLineTest.pools(), checks, PLACES);
+            measured = measure(OneEditionFinishLineTest.imported(), OneEditionFinishLineTest.pools(), checks, PROPOSED);
         }
         return measured;
     }
 
     // ---- comparing a measure with its pins (exact: up refused, down pinned down in its change)
 
-    /** The moves of {@code measured} against {@code pinned}, a count per row; empty when they are equal. */
+    /** The moves of {@code measured} against {@code pinned}, a count per row; empty when they are equal. With
+     *  {@code labelsDecide}, a drop is refused while the labels moved ({@link #labelsMoved}). */
     static String countMoves(Map<String, Integer> pinned, Map<String, Integer> measured,
-            Map<String, ? extends Collection<String>> detail) {
+            Map<String, ? extends Collection<String>> detail, boolean labelsDecide, boolean labelsMoved) {
         StringBuilder b = new StringBuilder();
         Set<String> keys = new TreeSet<>(pinned.keySet());
         keys.addAll(measured.keySet());
@@ -747,9 +1203,12 @@ class OneSeamScoreboardTest {
                 b.append("\n  UP ").append(pin).append(" -> ").append(now)
                         .append(" (refused: a pin moves up only on the user's word): ").append(k);
             } else if (now < pin) {
-                b.append("\n  DOWN ").append(pin).append(" -> ").append(now)
-                        .append(" (pin it down in this change, with a dated note naming the step): ").append(k);
-                continue;
+                b.append("\n  DOWN ").append(pin).append(" -> ").append(now).append(labelsDecide && labelsMoved
+                        ? " (refused: the labels moved in this change, and a drop they decide is the user's word): "
+                        : " (pin it down in this change, with a dated note naming the step): ").append(k);
+                if (!(labelsDecide && labelsMoved)) {
+                    continue;
+                }
             } else {
                 continue;
             }
@@ -771,6 +1230,62 @@ class OneSeamScoreboardTest {
         return b.toString();
     }
 
+    /** The moves of each hook type's counts against their pins: raw and method level as any count; the proposal's
+     *  counted and layer refused on a drop while the labels moved, and refused on a drop the raw count does not match
+     *  (a label's, not the code's). */
+    static String callMoves(Map<String, Calls> pinned, Map<String, Calls> now, boolean labelsMoved) {
+        StringBuilder b = new StringBuilder();
+        Set<String> keys = new TreeSet<>(pinned.keySet());
+        keys.addAll(now.keySet());
+        for (String k : keys) {
+            Calls p = pinned.get(k);
+            Calls n = now.get(k);
+            if (p == null) {
+                b.append("\n  NEW HOOK TYPE (refused: a glorified if, the user, 2026-12-03): ").append(k).append(" = ")
+                        .append(n);
+                continue;
+            }
+            if (n == null) {
+                b.append("\n  GONE (take its row out in this change, with a dated note): ").append(k);
+                continue;
+            }
+            int rawDrop = p.raw() - n.raw();
+            one(b, k, "raw", p.raw(), n.raw(), null);
+            one(b, k, "method level", p.method(), n.method(), null);
+            one(b, k, "counted under the proposal", p.counted(), n.counted(), labelsMoved ? "the labels moved"
+                    : p.counted() - n.counted() > Math.max(0, rawDrop) ? "the raw count fell " + Math.max(0, rawDrop)
+                    + ": a label's drop, not the code's" : null);
+            one(b, k, "at a layer", p.layer(), n.layer(), labelsMoved ? "the labels moved"
+                    : p.layer() - n.layer() > Math.max(0, rawDrop) ? "the raw count fell " + Math.max(0, rawDrop)
+                    + ": a label's drop, not the code's" : null);
+        }
+        return b.toString();
+    }
+
+    private static void one(StringBuilder b, String hook, String what, int pin, int now,
+            @com.legend.base.Nullable String refusedDrop) {
+        if (now > pin) {
+            b.append("\n  UP ").append(pin).append(" -> ").append(now).append(" ").append(what)
+                    .append(" (refused: a pin moves up only on the user's word): ").append(hook);
+        } else if (now < pin) {
+            b.append("\n  DOWN ").append(pin).append(" -> ").append(now).append(" ").append(what).append(refusedDrop != null
+                    ? " (refused: " + refusedDrop + "; the user's word): "
+                    : " (pin it down in this change, with a dated note naming the step): ").append(hook);
+        }
+    }
+
+    /** One total against its pin. */
+    static String totalMove(String what, int pin, int now, boolean refuseDrop) {
+        if (now > pin) {
+            return "\n  " + what + " " + pin + " -> " + now + " (refused: up only on the user's word)";
+        }
+        if (now < pin) {
+            return "\n  " + what + " " + pin + " -> " + now + (refuseDrop ? " (refused: the labels moved; the user's word)"
+                    : " (pin it down in this change, with a dated note naming the step)");
+        }
+        return "";
+    }
+
     /** {@code rows} written as a pinned set's entries. */
     static String asPinnedRows(Collection<String> rows) {
         StringBuilder b = new StringBuilder();
@@ -782,7 +1297,8 @@ class OneSeamScoreboardTest {
     static String asPinnedCounts(Map<String, ?> counts) {
         StringBuilder b = new StringBuilder();
         counts.forEach((k, v) -> b.append("            Map.entry(\"").append(k).append("\", ")
-                .append(v instanceof String s ? "\"" + s + "\"" : v).append("),\n"));
+                .append(v instanceof String s ? "\"" + s + "\"" : v instanceof Calls x ? "c(" + x.raw() + ", "
+                        + x.method() + ", " + x.counted() + ", " + x.layer() + ")" : v).append("),\n"));
         return b.toString();
     }
 
@@ -793,117 +1309,178 @@ class OneSeamScoreboardTest {
         }
     }
 
-    // ---- the pins. The guard's first reading: 2026-12-04, the one-edition program's build 5, on the working branch
-    // (claude/c07-wip-z7trsb at 8e9252d). Exact; up only on the user's word, down with a dated note naming the step.
+    // ---- the pins. Re-read 2026-12-04 after the guard's independent audit (its fixes 1 to 9), on the working branch at
+    // 6477455 merged into the guard's branch. Exact; up only on the user's word, down with a dated note naming the step.
 
-    /** M1: every hook type, with its place ({@link #PLACES}) or UNPLACED. */
-    static final Map<String, String> HOOK_TYPES = Map.ofEntries(
-            // the first reading, 2026-12-04 (the one-edition program's build 5), on the working branch with builds 4 and 1
-            // merged (claude/c07-wip-z7trsb at 105b8e4). Against its base (8e9252d: 35 hook types, 244 calls from outside a
-            // hook's place counting static wrappers only, 27 flags): build 4 took database.PlanStyle and planner.Edition
-            // and added PlanStyle$Writers (PlanStyle a record, Writers its one hook part); build 1 took the SQL-text
-            // assert's old arm and the run's hooks with it (testplan.EngineTestText, testplan.TextCollector,
-            // testexec.SideReader, testexecutionplan.AssertListener, testexecutionplan.Failure$Kinded) and added its
-            // generic node's judgment (compiler.spec.typed.TypedJudgedAtEdge$Judgment, implemented by compatibility)
-            Map.entry("com.legend.compiler.spec.CrossTypeRule", "TYPE_CHECKER"),
-            Map.entry("com.legend.compiler.spec.NativeDispatch$Routine", "UNPLACED"),
-            Map.entry("com.legend.compiler.spec.OrderedAsserts$AtAssert", "UNPLACED"),
-            Map.entry("com.legend.compiler.spec.edition.EditionRows", "TYPE_CHECKER"),
-            Map.entry("com.legend.compiler.spec.typed.TypedJudgedAtEdge$Judgment", "UNPLACED"),
-            Map.entry("com.legend.compiler.spec.typed.TypedPrinted$Print", "UNPLACED"),
-            Map.entry("com.legend.database.PlanStyle$Writers", "UNPLACED"),
-            Map.entry("com.legend.error.ErrorRecord$Words", "PRESENTER"),
-            Map.entry("com.legend.planner.AfterInlining", "AFTER_INLINING"),
-            Map.entry("com.legend.result.ResultSink", "PRESENTER"),
-            Map.entry("com.legend.server.LegendHttpServer$Mount", "DOOR_INPUT"),
-            Map.entry("com.legend.server.LegendHttpServer$Routes", "DOOR_INPUT"),
-            Map.entry("com.legend.server.LiteV1Api$Models", "UNPLACED"),
-            Map.entry("com.legend.server.LiteV1Api$Runner", "UNPLACED"),
-            Map.entry("com.legend.server.LiteV1Planning$Runner", "UNPLACED"),
-            Map.entry("com.legend.server.MountProvider", "DOOR_INPUT"),
-            Map.entry("com.legend.sql.SqlRewriter", "UNPLACED"),
-            Map.entry("com.legend.sql.dialect.AnsiSqlRenderer", "UNPLACED"),
-            Map.entry("com.legend.sql.dialect.DuckDb", "UNPLACED"),
-            Map.entry("com.legend.sql.dialect.Postgres", "UNPLACED"),
-            Map.entry("com.legend.sql.dialect.SqlDialect", "UNPLACED"),
-            Map.entry("com.legend.test.Audience", "HARNESS"),
-            Map.entry("com.legend.testdatagen.TestDataPlanner$Queries", "UNPLACED"),
-            Map.entry("com.legend.testdatagen.TestDataPlanner$Views", "UNPLACED"),
-            // UNPLACED -> HARNESS (2026-12-04, the one-seam program's last calls, (b): the run's hearing held by BodyRun alone,
-            // placed there as the finish table proposes; the user's to rule)
-            Map.entry("com.legend.testexec.EdgeHearing", "HARNESS"),
-            Map.entry("com.legend.testexec.EdgeRun", "UNPLACED"),
-            Map.entry("com.legend.testexecutionplan.Edge", "UNPLACED"),
-            Map.entry("com.legend.testexecutionplan.Extension", "UNPLACED"),
-            Map.entry("com.legend.testexecutionplan.ExtensionCodec", "UNPLACED"),
-            Map.entry("com.legend.testplan.UpstreamPlans", "UNPLACED"));
+    /** The grammar level's type name, as two of M6's rows spell it in their measured signatures: written in two parts
+     *  because {@code ParserBoundaryArchTest.dialectIsConfinedToTheNamedClasses} reads every source for the whole name,
+     *  and these rows name the type as data, referencing nothing (the guard writes its own patterns so). */
+    private static final String GRAMMAR_LEVEL = "com.legend.parser." + "GrammarLevel";
 
-    /** M2: each hook type's calls from outside its place. */
-    static final Map<String, Integer> OUTSIDE = Map.ofEntries(
-            // the first reading, 2026-12-04 (the one-edition program's build 5), on the working branch with builds 4 and 1
-            // merged (claude/c07-wip-z7trsb at 105b8e4). Against its base (8e9252d: 35 hook types, 244 calls from outside a
-            // hook's place counting static wrappers only, 27 flags): build 4 took database.PlanStyle and planner.Edition
-            // and added PlanStyle$Writers (PlanStyle a record, Writers its one hook part); build 1 took the SQL-text
-            // assert's old arm and the run's hooks with it (testplan.EngineTestText, testplan.TextCollector,
-            // testexec.SideReader, testexecutionplan.AssertListener, testexecutionplan.Failure$Kinded) and added its
-            // generic node's judgment (compiler.spec.typed.TypedJudgedAtEdge$Judgment, implemented by compatibility)
-            // (each wrapper's callers counted, static and instance: PlanStyle$Writers' 9 are the one call in
-            // PlanStyle#dialect and that instance wrapper's 8 callers)
-            Map.entry("com.legend.compiler.spec.CrossTypeRule", 1),
-            Map.entry("com.legend.compiler.spec.NativeDispatch$Routine", 1),
-            Map.entry("com.legend.compiler.spec.OrderedAsserts$AtAssert", 3),
-            Map.entry("com.legend.compiler.spec.edition.EditionRows", 1),
-            Map.entry("com.legend.compiler.spec.typed.TypedJudgedAtEdge$Judgment", 0),
-            Map.entry("com.legend.compiler.spec.typed.TypedPrinted$Print", 5),
-            Map.entry("com.legend.database.PlanStyle$Writers", 9),
-            Map.entry("com.legend.error.ErrorRecord$Words", 0),
-            Map.entry("com.legend.planner.AfterInlining", 0),
-            Map.entry("com.legend.result.ResultSink", 1),
-            Map.entry("com.legend.server.LegendHttpServer$Mount", 0),
-            Map.entry("com.legend.server.LegendHttpServer$Routes", 0),
-            Map.entry("com.legend.server.LiteV1Api$Models", 6),
-            Map.entry("com.legend.server.LiteV1Api$Runner", 0),
-            Map.entry("com.legend.server.LiteV1Planning$Runner", 2),
-            Map.entry("com.legend.server.MountProvider", 0),
-            Map.entry("com.legend.sql.SqlRewriter", 1),
-            Map.entry("com.legend.sql.dialect.AnsiSqlRenderer", 11),
-            Map.entry("com.legend.sql.dialect.DuckDb", 2),
-            Map.entry("com.legend.sql.dialect.Postgres", 0),
-            Map.entry("com.legend.sql.dialect.SqlDialect", 119),
-            Map.entry("com.legend.test.Audience", 0),
-            Map.entry("com.legend.testdatagen.TestDataPlanner$Queries", 2),
-            Map.entry("com.legend.testdatagen.TestDataPlanner$Views", 1),
-            // 5 -> 0 (2026-12-04, the one-seam program's last calls, (b): BodyRun answers the print as it answers the word
-            // and the judgment, its getter deleted; the hearing placed at BodyRun)
-            Map.entry("com.legend.testexec.EdgeHearing", 0),
-            Map.entry("com.legend.testexec.EdgeRun", 3),
-            Map.entry("com.legend.testexecutionplan.Edge", 9),
-            Map.entry("com.legend.testexecutionplan.Extension", 2),
-            Map.entry("com.legend.testexecutionplan.ExtensionCodec", 4),
-            Map.entry("com.legend.testplan.UpstreamPlans", 9));
+    /** THE LABELS (fix 1 of the guard's audit, 2026-12-04): each hook type's proposal, each place's kind, each flag
+     *  door's kind but DATA's, and DATA's count. A line that moves is refused until the user's word is quoted in a
+     *  dated note beside it. First pinned 2026-12-04: the proposal as the orchestrator asked it that day (OrderedAsserts
+     *  and the test-data planner's reads LAYERS, Extension and its codec OPEN rows), and the flag doors' kinds by the
+     *  plan's test (fix 5). */
+    static final Set<String> LABELS = Set.of(
+            // 2026-12-04, re-read after the guard's independent audit (its fixes 1 to 9), on the working branch at
+            // 6477455 merged into the guard's branch (8ccb1b2)
+            "flag door com.legend.Compiler.compileFailures(com.legend.protocol.Protocol$PureModelContextData, com.legend.compiler.spec.edition.Edition) <- com.legend.edge.ModelInput: EDITION",
+            "flag door com.legend.Compiler.compileFailures(java.lang.String, " + GRAMMAR_LEVEL + ", com.legend.compiler.spec.edition.Edition) <- com.legend.edge.ModelInput: FLAG",
+            "flag door com.legend.Compiler.compileModel(java.lang.String, " + GRAMMAR_LEVEL + ") <- com.legend.edge.ModelInput: FLAG",
+            "flag door com.legend.TypedQuery.inEdition(com.legend.compiler.spec.edition.Edition) <- com.legend.edge.EngineComparisons: EDITION",
+            "flag door com.legend.TypedQuery.inEdition(com.legend.compiler.spec.edition.Edition) <- com.legend.edge.PureComparisons: EDITION",
+            "flag door com.legend.protocol.ModelComposer.model(com.legend.protocol.Protocol$PureModelContextData, com.legend.protocol.PureComposer$Style) <- com.legend.edge.PureV1Routes: FLAG",
+            "flag door com.legend.protocol.PureComposer.lambda(com.legend.json.Json$Obj, com.legend.protocol.PureComposer$Style) <- com.legend.edge.PureV1Routes: FLAG",
+            "flag door com.legend.protocol.PureComposer.lambda(java.lang.String, com.legend.protocol.PureComposer$Style) <- com.legend.edge.PureV1Routes: FLAG",
+            "flag door com.legend.test.Audience.options(boolean) <- com.legend.compat.ServiceTestRunner: FLAG",
+            "flag door com.legend.testdatagen.TestDataPlanner.seed(com.legend.compiler.element.ModelContext, com.legend.protocol.spec.LambdaFunction, java.lang.String, boolean, com.legend.testdatagen.TestDataPlanner$Queries) <- com.legend.edge.TestDataRoutes: FLAG",
+            "flag door record com.legend.compiler.spec.edition.EditionRows$WhenTyped.<init>(com.legend.compiler.spec.edition.EditionRows$Fact, com.legend.model.FunctionId) <- com.legend.edge.EngineEditionRows: EDITION",
+            "flag door record com.legend.compiler.spec.edition.EditionRows$WhenTyped.<init>(com.legend.compiler.spec.edition.EditionRows$Fact, com.legend.model.FunctionId) <- com.legend.edge.PureEditionRows: EDITION",
+            "flag door record com.legend.compiler.spec.edition.EditionRows$WhenTyped.<init>(com.legend.compiler.spec.edition.EditionRows$Fact, com.legend.model.FunctionId) <- com.legend.edge.UpstreamTies: EDITION",
+            "flag door record com.legend.compiler.spec.edition.EditionRows$WhenTyped.<init>(com.legend.compiler.spec.edition.EditionRows$Fact, com.legend.model.FunctionId, java.lang.String) <- com.legend.edge.EmptyCellTexts: EDITION",
+            "flag door record com.legend.compiler.spec.typed.ExecutionContext$PostProcessors.<init>(java.util.Map, boolean, boolean) <- com.legend.compat.SqlTextAtTheDoor: FLAG",
+            "flag door record com.legend.sql.SqlDdl$DropSchema.<init>(java.lang.String, boolean) <- com.legend.edge.EnginePlans: EDGE_ALONE",
+            "flag door record com.legend.sql.SqlDdl$DropSchema.<init>(java.lang.String, boolean) <- com.legend.edge.EngineSeedText: EDGE_ALONE",
+            "flag door record com.legend.testexecutionplan.PrintedAnswer$BooleanValue.<init>(java.lang.Boolean) <- com.legend.compat.PrintedSides: EDGE_ALONE",
+            "flag doors of kind DATA: 46",
+            "hook com.legend.compiler.spec.CrossTypeRule: LAYER",
+            "hook com.legend.compiler.spec.NativeDispatch$Routine: TO_GO",
+            "hook com.legend.compiler.spec.OrderedAsserts$AtAssert: LAYER",
+            "hook com.legend.compiler.spec.edition.EditionRows: LAYER",
+            "hook com.legend.compiler.spec.typed.TypedJudgedAtEdge$Judgment: PLACE DOOR_INPUT at com.legend.compiler.spec.typed.TypedJudgedAtEdge",
+            "hook com.legend.compiler.spec.typed.TypedPrinted$Print: PLACE PRESENTER at com.legend.testplan.JudgePlans",
+            "hook com.legend.database.PlanStyle$Writers: LAYER",
+            "hook com.legend.error.ErrorRecord$Words: LAYER",
+            "hook com.legend.planner.AfterInlining: TO_GO AFTER_INLINING at com.legend.planner.StepAfterInlining",
+            "hook com.legend.result.ResultSink: LAYER",
+            "hook com.legend.server.LegendHttpServer$Mount: PLACE DOOR_INPUT at com.legend.server.LegendHttpServer",
+            "hook com.legend.server.LegendHttpServer$Routes: PLACE DOOR_INPUT at com.legend.server.LegendHttpServer",
+            "hook com.legend.server.LiteV1Api$Models: PLACE DOOR_INPUT at com.legend.server.LiteV1Api",
+            "hook com.legend.server.LiteV1Api$Runner: PLACE DOOR_INPUT at com.legend.server.LiteV1Api",
+            "hook com.legend.server.LiteV1Planning$Runner: PLACE DOOR_INPUT at com.legend.server.LiteV1Api",
+            "hook com.legend.server.MountProvider: PLACE DOOR_INPUT at com.legend.server.LegendHttpServer",
+            "hook com.legend.sql.SqlRewriter: TO_GO",
+            "hook com.legend.sql.dialect.AnsiSqlRenderer: LAYER",
+            "hook com.legend.sql.dialect.DuckDb: LAYER",
+            "hook com.legend.sql.dialect.Postgres: LAYER",
+            "hook com.legend.sql.dialect.SqlDialect: LAYER",
+            "hook com.legend.test.Audience: PLACE HARNESS at com.legend.test.PureTestRunner",
+            "hook com.legend.testdatagen.TestDataPlanner$Queries: LAYER",
+            "hook com.legend.testdatagen.TestDataPlanner$Views: LAYER",
+            "hook com.legend.testexec.EdgeHearing: PLACE HARNESS at com.legend.testexec.BodyRun",
+            "hook com.legend.testexec.EdgeRun: PLACE HARNESS at com.legend.testexec.TestRunner",
+            "hook com.legend.testexecutionplan.Edge: PLACE HARNESS at com.legend.testexec.TestRunner",
+            "hook com.legend.testexecutionplan.Extension: OPEN",
+            "hook com.legend.testexecutionplan.ExtensionCodec: OPEN",
+            "hook com.legend.testplan.UpstreamPlans: PLACE HARNESS at com.legend.testplan.SeedSqlForms",
+            "place AFTER_INLINING: POINT",
+            "place DOOR_INPUT: POINT",
+            "place HARNESS: POINT",
+            "place PRESENTER: LAYER",
+            "place TYPE_CHECKER: LAYER");
 
-    /** M2's total: the headline number, which must reach zero. */
-    static final int OUTSIDE_TOTAL = 192;   // 197 -> 192 (2026-12-04, the last calls' (b): EdgeHearing 5 -> 0); 197 build 5's first reading (105b8e4)
+    /** M1: every hook type. */
+    static final Set<String> HOOK_TYPES = Set.of(
+            // 2026-12-04, re-read after the guard's independent audit (its fixes 1 to 9), on the working branch at
+            // 6477455 merged into the guard's branch (8ccb1b2)
+            // (30, the same types as at the first reading, 105b8e4)
+            "com.legend.compiler.spec.CrossTypeRule",
+            "com.legend.compiler.spec.NativeDispatch$Routine",
+            "com.legend.compiler.spec.OrderedAsserts$AtAssert",
+            "com.legend.compiler.spec.edition.EditionRows",
+            "com.legend.compiler.spec.typed.TypedJudgedAtEdge$Judgment",
+            "com.legend.compiler.spec.typed.TypedPrinted$Print",
+            "com.legend.database.PlanStyle$Writers",
+            "com.legend.error.ErrorRecord$Words",
+            "com.legend.planner.AfterInlining",
+            "com.legend.result.ResultSink",
+            "com.legend.server.LegendHttpServer$Mount",
+            "com.legend.server.LegendHttpServer$Routes",
+            "com.legend.server.LiteV1Api$Models",
+            "com.legend.server.LiteV1Api$Runner",
+            "com.legend.server.LiteV1Planning$Runner",
+            "com.legend.server.MountProvider",
+            "com.legend.sql.SqlRewriter",
+            "com.legend.sql.dialect.AnsiSqlRenderer",
+            "com.legend.sql.dialect.DuckDb",
+            "com.legend.sql.dialect.Postgres",
+            "com.legend.sql.dialect.SqlDialect",
+            "com.legend.test.Audience",
+            "com.legend.testdatagen.TestDataPlanner$Queries",
+            "com.legend.testdatagen.TestDataPlanner$Views",
+            "com.legend.testexec.EdgeHearing",
+            "com.legend.testexec.EdgeRun",
+            "com.legend.testexecutionplan.Edge",
+            "com.legend.testexecutionplan.Extension",
+            "com.legend.testexecutionplan.ExtensionCodec",
+            "com.legend.testplan.UpstreamPlans");
 
-    /** M3: the ways into each POINT place (target 1 each). */
+    /** M2: each hook type's counts -- c(raw, method level, counted under the proposal, at a layer). */
+    static final Map<String, Calls> CALLS = Map.ofEntries(
+            // 2026-12-04, re-read after the guard's independent audit (its fixes 1 to 9), on the working branch at
+            // 6477455 merged into the guard's branch (8ccb1b2)
+            // THREE WAYS (the audit's fix 2): raw, method level, and under the proposal (counted, at a layer). Against the
+            // first reading's one number (197 calls from outside a hook's place, under the spike's places, wrappers one
+            // level): the raw view counts every call into a hook type with no label, a wrapper's callers to a fixed point
+            // within its class and through forwarders across classes, and a decorator reached by dispatch (fix 3); the
+            // in-class fixed point is most of the rise -- a class whose own code reaches a hook is a wrapper for every
+            // outside call of it (the type-checker's Typer.synth, 79 of EditionRows' 147)
+            Map.entry("com.legend.compiler.spec.CrossTypeRule", c(42, 38, 0, 42)),
+            Map.entry("com.legend.compiler.spec.NativeDispatch$Routine", c(1, 1, 1, 0)),
+            Map.entry("com.legend.compiler.spec.OrderedAsserts$AtAssert", c(4, 4, 0, 4)),
+            Map.entry("com.legend.compiler.spec.edition.EditionRows", c(147, 147, 0, 147)),
+            Map.entry("com.legend.compiler.spec.typed.TypedJudgedAtEdge$Judgment", c(0, 0, 0, 0)),
+            Map.entry("com.legend.compiler.spec.typed.TypedPrinted$Print", c(0, 0, 0, 0)),
+            Map.entry("com.legend.database.PlanStyle$Writers", c(61, 61, 0, 61)),
+            Map.entry("com.legend.error.ErrorRecord$Words", c(15, 15, 0, 15)),
+            Map.entry("com.legend.planner.AfterInlining", c(6, 6, 0, 0)),
+            Map.entry("com.legend.result.ResultSink", c(44, 44, 0, 44)),
+            Map.entry("com.legend.server.LegendHttpServer$Mount", c(1, 1, 0, 0)),
+            Map.entry("com.legend.server.LegendHttpServer$Routes", c(3, 3, 0, 0)),
+            Map.entry("com.legend.server.LiteV1Api$Models", c(7, 7, 1, 0)),
+            Map.entry("com.legend.server.LiteV1Api$Runner", c(0, 0, 0, 0)),
+            Map.entry("com.legend.server.LiteV1Planning$Runner", c(2, 2, 1, 0)),
+            Map.entry("com.legend.server.MountProvider", c(3, 3, 0, 0)),
+            Map.entry("com.legend.sql.SqlRewriter", c(30, 0, 30, 0)),
+            Map.entry("com.legend.sql.dialect.AnsiSqlRenderer", c(6, 0, 0, 6)),
+            Map.entry("com.legend.sql.dialect.DuckDb", c(19, 0, 0, 19)),
+            Map.entry("com.legend.sql.dialect.Postgres", c(0, 0, 0, 0)),
+            Map.entry("com.legend.sql.dialect.SqlDialect", c(191, 9, 0, 191)),
+            Map.entry("com.legend.test.Audience", c(4, 4, 0, 0)),
+            Map.entry("com.legend.testdatagen.TestDataPlanner$Queries", c(2, 2, 0, 2)),
+            Map.entry("com.legend.testdatagen.TestDataPlanner$Views", c(2, 2, 0, 2)),
+            Map.entry("com.legend.testexec.EdgeHearing", c(7, 7, 3, 0)),
+            Map.entry("com.legend.testexec.EdgeRun", c(4, 4, 0, 0)),
+            Map.entry("com.legend.testexecutionplan.Edge", c(14, 14, 4, 0)),
+            Map.entry("com.legend.testexecutionplan.Extension", c(0, 0, 0, 0)),
+            Map.entry("com.legend.testexecutionplan.ExtensionCodec", c(14, 14, 14, 0)),
+            Map.entry("com.legend.testplan.UpstreamPlans", c(10, 10, 6, 0)));
+
+    /** M2's totals: the headline, three ways, and the proposal's layer. */
+    // 2026-12-04, after the guard's audit (8ccb1b2): the headline three ways, and the proposal's layer
+    static final int RAW_TOTAL = 639;
+    static final int METHOD_TOTAL = 398;
+    static final int COUNTED_TOTAL = 60;
+    static final int LAYER_TOTAL = 533;
+
+    /** M3: the ways into each POINT place under the proposal (target 1 each). */
     static final Map<String, Integer> WAYS_INTO_POINTS = Map.ofEntries(
-            // 2026-12-04, build 5's first reading (105b8e4). The step after inlining's five: ProductStatements#prepared,
-            // BodyPlanner#stagedSide, PlanAllocations#registerPlanRows, BodyDriver#helperAssertRoot, Seeds#ddlTexts (build
-            // 3 deletes the step whole: its row leaves with it). The door and the harness read 0: the door's mounts are
-            // called from the server's own place, the harness's audience from the runner's own place
+            // 2026-12-04, re-read after the guard's independent audit (its fixes 1 to 9), on the working branch at
+            // 6477455 merged into the guard's branch (8ccb1b2)
+            // (the audit's fix 4: constructor calls and the edge's callers are ways in, so the door and the harness are
+            // measured: 0 and 0 at the first reading were structural zeros; a call through an interface its method
+            // implements reaches it by dispatch, ProgramRunner's two calls of the run's sink among the harness's)
             Map.entry("AFTER_INLINING", 5),
-            Map.entry("DOOR_INPUT", 0),
-            // 0 -> 3 (2026-12-04, the last calls' (b), PENDING THE USER'S WORD, a pin moving up: the hearing placed at
-            // BodyRun has three ways in by design -- the run's three asks at an assert: the print while a side is shaped
-            // (TestRunner$Moved#printed), the word inside the assertError judge (AssertErrorRuns#judged), the judgment
-            // of an edge-judged comparison (HostJudgments#judge))
-            Map.entry("HARNESS", 3));
+            Map.entry("DOOR_INPUT", 5),
+            Map.entry("HARNESS", 9));
 
-    /** M4: the "what am I" methods of the hook types (target none). */
+    /** M4: the "what am I" methods of the hook types, at the raw level (target: none but the edition rows' own, the
+     *  ruled exception). */
     static final Set<String> FLAGS = Set.of(
-            // 2026-12-04, build 5's first reading (105b8e4): 24 (27 on 8e9252d: build 1 took TextCollector#planning and
-            // Failure$Kinded#failureKind, build 4 planner.Edition#typedIn). The dialects' capability questions are flags
-            // while the harness subclasses a dialect (AnsiSqlRenderer, and DuckDb's and Postgres' own overrides)
+            // 2026-12-04, re-read after the guard's independent audit (its fixes 1 to 9), on the working branch at
+            // 6477455 merged into the guard's branch (8ccb1b2)
+            // (24, as at the first reading; the edition rows' two are the ruled exception, beside the count)
             "com.legend.compiler.spec.CrossTypeRule#answersAKeptComparisonByItsTypes",
             "com.legend.compiler.spec.CrossTypeRule#readsBodies",
             "com.legend.compiler.spec.edition.EditionRows#edition",
@@ -929,9 +1506,37 @@ class OneSeamScoreboardTest {
             "com.legend.sql.dialect.SqlDialect#writesEachReadOfAWithAgain",
             "com.legend.testexecutionplan.Edge#records");
 
+    /** M4 at the method level: the flags the edge overrides or implements. */
+    static final Set<String> METHOD_FLAGS = Set.of(
+            // 2026-12-04, re-read after the guard's independent audit (its fixes 1 to 9), on the working branch at
+            // 6477455 merged into the guard's branch (8ccb1b2)
+            // (the dialects' capability questions leave: the edge overrides none of them, fix 7)
+            "com.legend.compiler.spec.CrossTypeRule#readsBodies",
+            "com.legend.compiler.spec.edition.EditionRows#edition",
+            "com.legend.compiler.spec.edition.EditionRows#impossibleCastIsTheDatabases",
+            "com.legend.server.LegendHttpServer$Routes#rawPath",
+            "com.legend.testexecutionplan.Edge#records");
+
+    /** The named objects, each with its reads from another class (fix 7 of the guard's audit). */
+    static final Map<String, Integer> NAMED_OBJECTS = Map.ofEntries(
+            // 2026-12-04, re-read after the guard's independent audit (its fixes 1 to 9), on the working branch at
+            // 6477455 merged into the guard's branch (8ccb1b2)
+            // (first read: the audit's F11 and fix 7)
+            Map.entry("com.legend.compiler.spec.CrossTypeRule.AS_WRITTEN (com.legend.compiler.spec.CrossTypeRule)", 1),
+            Map.entry("com.legend.compiler.spec.LiteCrossTypeRule.INSTANCE (com.legend.compiler.spec.LiteCrossTypeRule)", 4),
+            Map.entry("com.legend.database.PlanStyle.PRODUCT (com.legend.database.PlanStyle)", 12),
+            Map.entry("com.legend.planner.StepAfterInlining.REFUSING (com.legend.planner.AfterInlining)", 6),
+            Map.entry("com.legend.server.LiteV1Api$Models.COMPILED (com.legend.server.LiteV1Api$Models)", 1),
+            Map.entry("com.legend.test.Audience.PRODUCT (com.legend.test.Audience)", 1),
+            Map.entry("com.legend.testexec.NoEdgeRun.NONE (com.legend.testexec.NoEdgeRun)", 1),
+            Map.entry("com.legend.testexecutionplan.NoEdge.NONE (com.legend.testexecutionplan.NoEdge)", 2),
+            Map.entry("com.legend.testplan.NoUpstreamPlans.NONE (com.legend.testplan.NoUpstreamPlans)", 1));
+
     /** M5: the function doors, each with an edge class that fills it ("what it is <- the edge's top-level class"). */
     static final Set<String> FUNCTION_DOORS = Set.of(
-            // 2026-12-04, build 5's first reading (105b8e4): 13 code units, 17 rows; no field of ours the edge writes
+            // 2026-12-04, re-read after the guard's independent audit (its fixes 1 to 9), on the working branch at
+            // 6477455 merged into the guard's branch (8ccb1b2)
+            // (13 code units, 17 rows, as at the first reading; no field of ours the edge writes)
             "com.legend.compiler.spec.AssertConditions.unrolledElement(com.legend.compiler.spec.SpecCompiler, java.util.List, com.legend.compiler.spec.typed.TypedLambda, com.legend.compiler.spec.typed.TypedSpec, java.util.function.BiFunction) <- com.legend.compat.SqlTextAtTheDoor",
             "com.legend.compiler.spec.typed.ExecutionContext$Reader.bind(java.util.function.UnaryOperator) <- com.legend.compat.SqlTextAtTheDoor",
             "com.legend.compiler.spec.typed.ExecutionContext$Reader.bind(java.util.function.UnaryOperator) <- com.legend.edge.EnginePlans",
@@ -950,27 +1555,27 @@ class OneSeamScoreboardTest {
             "planner.Boundary.withModelText(java.lang.String, java.util.function.Function) <- com.legend.edge.wasm.EdgeBoundary",
             "planner.Folded.http(java.util.function.Supplier) <- com.legend.edge.wasm.EngineExports");
 
-    /** A flag door's kind (the orchestrator's four, 2026-12-04): the DETECTION is mechanical, the KIND is a judgement a
-     *  reviewer checks in one line (below), the guard checking mechanically what it can. */
+    /** A flag door's kind: the DETECTION is mechanical, the KIND is a reviewer's judgement in one line (below), checked
+     *  mechanically where it can be, and pinned in {@link #LABELS}. */
     enum DoorKind {
-        /** A value that is carried, written, bound or counted; no product or test-runner code chooses a behaviour by WHO
-         *  handed it: the program's, the model's, a request's own field, an error's phase, the plan's own reference, a
-         *  counter's key, a sample value bound to a parameter, connection data. */
+        /** A value that is carried, written, bound or counted, which no product or test-runner code branches on, or a
+         *  value set by no door: the program's or the request's own, the plan's own reference, a piece of a statement or
+         *  a program the edge composes (a spelling written out), a counter's key, a sample bound to a parameter, and
+         *  connection data, which the goal's table rules data. */
         DATA,
-        /** A code unit no class outside the edge calls: the value is the edge's by construction. Checked: a row of this
-         *  kind whose code unit gains a caller outside the edge fails. */
+        /** DATA, and the code unit is the edge's alone: no class outside the edge calls it. Checked: a row of this kind
+         *  whose code unit gains a caller outside the edge fails. */
         EDGE_ALONE,
         /** The code's edition, or an edition row's data, read by the type-checker's one reader: the ruled permanent
          *  exception, not a flag (AGENTS.md, the six tenets, tenet 6's "One exception, the edition", the user,
-         *  2026-11-25: "Edition seems best of all options"). Checked: a row of this kind has a parameter typed
-         *  {@code compiler.spec.edition.Edition}, or its owner is {@code compiler.spec.edition.EditionRows} or nested in
-         *  it. */
+         *  2026-11-25: "Edition seems best of all options"). Checked per parameter: every boolean or enumeration of the
+         *  row is {@code compiler.spec.edition.Edition} or an edition row's own type (nested in {@code EditionRows}); a
+         *  flag beside the edition fails. */
         EDITION,
-        /** A value the door, the harness or the edge CHOOSES and product or test-runner code branches on: who is asking,
-         *  carried in data. THE REVIEWER'S TEST: if a value of this parameter is passed ONLY by the edge or compatibility,
-         *  and the product's own callers never pass it, it is a flag; if the product's own callers pass every value the
-         *  edge passes, it is the product's own option (DATA). Each FLAG row's reason ends with its status: "to go: how",
-         *  or "for the user: what is asked". The headline counts these, to zero. */
+        /** THE PLAN'S TEST (checklist line 2 of the build plan's section 1a): "a value a door, the harness or an
+         *  edition sets, directly or as data on a node or a plan record, and that product or test-runner code branches
+         *  on, is a FLAG, whatever it is called." Each FLAG row's reason ends with its status: "to go: how", or "for the
+         *  user: what is asked". The headline counts these, to zero. */
         FLAG
     }
 
@@ -978,19 +1583,16 @@ class OneSeamScoreboardTest {
     record Kinded(DoorKind kind, String reason) {
     }
 
-    /** The grammar level's type name, as two of M6's rows spell it in their measured signatures: written in two parts
-     *  because {@code ParserBoundaryArchTest.dialectIsConfinedToTheNamedClasses} reads every source for the whole name,
-     *  and these rows name the type as data, referencing nothing (the guard writes its own patterns so). */
-    private static final String GRAMMAR_LEVEL = "com.legend.parser." + "GrammarLevel";
-
     /** M6: the flag doors, each row "(signature) <- (the edge's top-level class)" with its KIND and reason. THE ONE PLACE
      *  THIS GUARD HOLDS A LIST A PERSON KEEPS, said plainly: the rows are found from the compiled classes (a new row of any
-     *  kind fails the build), but whether a row's value is the program's or a door's choice is a judgement -- no reading
-     *  of the classes can tell a literal the program wrote from a constant a door chose -- so each kind is a reviewer's,
-     *  with its reason beside it, and the guard checks mechanically what it can (EDGE_ALONE and EDITION). A new row is
-     *  added with a dated note; a row of kind FLAG, or a row re-kinded FROM FLAG, only on the user's word. The first
-     *  reading, 2026-12-04 (build 5), on the working branch with builds 4 and 1 merged (105b8e4): 64 rows, 45 code units;
-     *  the kinds as the orchestrator ruled them the same day (DATA 48, EDITION 7, FLAG 5, EDGE_ALONE 4). */
+     *  kind fails the build), but whether a value is set by a door and branched on is a judgement -- no reading of the
+     *  classes can tell a literal the program wrote from a constant a door chose -- so each kind is a reviewer's, with its
+     *  reason beside it, pinned in {@link #LABELS}, and checked mechanically where it can be (EDGE_ALONE, EDITION). THE
+     *  FLAG COUNT'S HISTORY, all 2026-12-04: 11 at the first reading (the author's kinds); 6, then 5, after re-kinds that
+     *  loosened the plan's test to "the product's own callers pass every value the edge passes" (the guard's audit, F16);
+     *  8 now, by the plan's own test (the audit's fix 5): the three composer rows (the door's default layout), the two
+     *  grammar rows, the harness's session policy, the test-data route's viewRoot, and the door's nonExecutable
+     *  post-processor. */
     static final Map<String, Kinded> FLAG_DOORS = Map.ofEntries(
             Map.entry("com.legend.Compiler.compileFailures(com.legend.protocol.Protocol$PureModelContextData, com.legend.compiler.spec.edition.Edition) <- com.legend.edge.ModelInput",
                     new Kinded(DoorKind.EDITION, "the door sets the edition its code is typed in, read by the type-checker's one reader")),
@@ -1007,7 +1609,7 @@ class OneSeamScoreboardTest {
             Map.entry("com.legend.database.PlanStyle.dialect(com.legend.model.ConnectionDefinition$DatabaseType) <- com.legend.edge.PureText",
                     new Kinded(DoorKind.DATA, "the connection's database type: connection data, which the goal's table rules data, not a hook")),
             Map.entry("com.legend.error.ModelException.<init>(com.legend.error.LegendCompileException$Phase, java.lang.String) <- com.legend.compat.UpstreamTestBodies",
-                    new Kinded(DoorKind.DATA, "the phase of an error being written")),
+                    new Kinded(DoorKind.DATA, "the phase of an error the door raises: the record's own value, which the product spells and branches on nowhere (read 2026-12-04)")),
             Map.entry("com.legend.executionplan.DataStores.read(com.legend.executionplan.DataRef$Namespace, java.lang.String) <- com.legend.compat.CompatEdge",
                     new Kinded(DoorKind.DATA, "the namespace of the plan's own data reference, read as the plan's load read it")),
             Map.entry("com.legend.json.Json$Obj.getBoolOr(java.lang.String, boolean) <- com.legend.edge.TestDataRoutes",
@@ -1017,11 +1619,11 @@ class OneSeamScoreboardTest {
             Map.entry("com.legend.json.Json.bool(boolean) <- com.legend.edge.Presenter",
                     new Kinded(DoorKind.DATA, "a Boolean value the presenter writes")),
             Map.entry("com.legend.protocol.ModelComposer.model(com.legend.protocol.Protocol$PureModelContextData, com.legend.protocol.PureComposer$Style) <- com.legend.edge.PureV1Routes",
-                    new Kinded(DoorKind.FLAG, "PRETTY is passed by legend-engine's grammar route alone (upstream's default when the request names none); the product's own model print passes STANDARD. Status: to go: the product's model print takes the style as lite's query print does (then DATA)")),
+                    new Kinded(DoorKind.FLAG, "the layout: the request's renderStyle, or PRETTY where it names none -- legend-engine's default, the door's choice -- and the product composer lays out by it (the plan's test, checklist line 2: a value a door sets that product code branches on; the guard's audit, fix 5, 2026-12-04). Status: for the user: the default a door's own (presentation at the door), or the layout the request's own option on every door (then DATA)")),
             Map.entry("com.legend.protocol.PureComposer.lambda(com.legend.json.Json$Obj, com.legend.protocol.PureComposer$Style) <- com.legend.edge.PureV1Routes",
-                    new Kinded(DoorKind.DATA, "the product composer's own layout option, the request's field: lite's own query print (LiteV1Planning.queryPrint) passes both styles")),
+                    new Kinded(DoorKind.FLAG, "the layout: the request's renderStyle, or PRETTY where it names none -- legend-engine's default, the door's choice -- and the product composer lays out by it (the plan's test, checklist line 2: a value a door sets that product code branches on; the guard's audit, fix 5, 2026-12-04). Status: for the user: the default a door's own (presentation at the door), or the layout the request's own option on every door (then DATA)")),
             Map.entry("com.legend.protocol.PureComposer.lambda(java.lang.String, com.legend.protocol.PureComposer$Style) <- com.legend.edge.PureV1Routes",
-                    new Kinded(DoorKind.EDGE_ALONE, "called by legend-engine's grammar route alone")),
+                    new Kinded(DoorKind.FLAG, "the layout: the request's renderStyle, or PRETTY where it names none -- legend-engine's default, the door's choice -- and the product composer lays out by it (the plan's test, checklist line 2: a value a door sets that product code branches on; the guard's audit, fix 5, 2026-12-04). Status: for the user: the default a door's own (presentation at the door), or the layout the request's own option on every door (then DATA)" + " (called by the edge alone)")),
             Map.entry("com.legend.sql.SqlExpr$Call.of(com.legend.sql.SqlFn, [Lcom.legend.sql.SqlExpr;) <- com.legend.edge.TestDataFetches",
                     new Kinded(DoorKind.DATA, "an operator of the statement the edge writes")),
             Map.entry("com.legend.sql.SqlExpr$Call.of(com.legend.sql.SqlFn, [Lcom.legend.sql.SqlExpr;) <- com.legend.edge.TestDataRoutes",
@@ -1033,15 +1635,15 @@ class OneSeamScoreboardTest {
             Map.entry("com.legend.testdatagen.TestDataGenerator.onDate(java.lang.String, com.legend.model.DatabaseDefinition$TableDefinition, java.lang.String, com.legend.sql.SqlFn, java.lang.String) <- com.legend.edge.TestDataFetches",
                     new Kinded(DoorKind.DATA, "a comparison operator of the milestoning filter the edge writes")),
             Map.entry("com.legend.testdatagen.TestDataPlanner.plan(com.legend.compiler.element.ModelContext, com.legend.protocol.spec.LambdaFunction, java.lang.String, java.util.List, com.legend.testdatagen.TestDataGenerator$MilestoningDates, boolean, com.legend.testdatagen.TestDataPlanner$Views, com.legend.testdatagen.TestDataPlanner$Seed, com.legend.testdatagen.LitePrinting) <- com.legend.edge.TestDataRoutes",
-                    new Kinded(DoorKind.DATA, "the request's own hashStrings")),
+                    new Kinded(DoorKind.DATA, "hashStrings, the program's own argument to planTestDataGeneration, read from the request: set by the person asking, not by the door")),
             Map.entry("com.legend.testdatagen.TestDataPlanner.seed(com.legend.compiler.element.ModelContext, com.legend.protocol.spec.LambdaFunction, java.lang.String, boolean, com.legend.testdatagen.TestDataPlanner$Queries) <- com.legend.edge.TestDataRoutes",
                     new Kinded(DoorKind.FLAG, "viewRoot=true is passed by legend-engine's test-data route alone (the test runner passes false); the planner words its refusal by it. Status: to go: the route words its own refusal (the presenter), the planner refusing one way")),
             Map.entry("com.legend.testexecutionplan.TestCensus.inc(com.legend.testexecutionplan.TestCensus$Key) <- com.legend.compat.CompiledPureHostForms",
                     new Kinded(DoorKind.DATA, "a counter's key: the census counts it, nothing branches on it")),
             Map.entry("com.legend.values.PureDateLiteral$Precision.atLeast(com.legend.values.PureDateLiteral$Precision) <- com.legend.edge.Presenter",
-                    new Kinded(DoorKind.DATA, "the precision of the date value being written")),
+                    new Kinded(DoorKind.DATA, "the precision compared: a computation the edge asks of a value, its answer the edge's to use")),
             Map.entry("com.legend.values.PureDateLiteral$Precision.atLeast(com.legend.values.PureDateLiteral$Precision) <- com.legend.edge.PureValueText",
-                    new Kinded(DoorKind.DATA, "the precision of the date value being written")),
+                    new Kinded(DoorKind.DATA, "the precision compared: a computation the edge asks of a value, its answer the edge's to use")),
             Map.entry("record com.legend.compiler.spec.edition.EditionRows$WhenTyped.<init>(com.legend.compiler.spec.edition.EditionRows$Fact, com.legend.model.FunctionId) <- com.legend.edge.EngineEditionRows",
                     new Kinded(DoorKind.EDITION, "an edition row's own data, read by the type-checker's one reader")),
             Map.entry("record com.legend.compiler.spec.edition.EditionRows$WhenTyped.<init>(com.legend.compiler.spec.edition.EditionRows$Fact, com.legend.model.FunctionId) <- com.legend.edge.PureEditionRows",
@@ -1051,7 +1653,7 @@ class OneSeamScoreboardTest {
             Map.entry("record com.legend.compiler.spec.edition.EditionRows$WhenTyped.<init>(com.legend.compiler.spec.edition.EditionRows$Fact, com.legend.model.FunctionId, java.lang.String) <- com.legend.edge.EmptyCellTexts",
                     new Kinded(DoorKind.EDITION, "an edition row's own data, read by the type-checker's one reader")),
             Map.entry("record com.legend.compiler.spec.typed.ExecutionContext$PostProcessors.<init>(java.util.Map, boolean, boolean) <- com.legend.compat.SqlTextAtTheDoor",
-                    new Kinded(DoorKind.DATA, "a program-level post-processor the product reads from a program's own connection (ContextReading.postProcessors); the door writes it for the one function legend-engine defines by it, toNonExecutableSQLString (toSQLString.pure:83-86)")),
+                    new Kinded(DoorKind.FLAG, "the door writes nonExecutable on a program's context where the program declared none (compat.SqlTextAtTheDoor), for legend-engine's toNonExecutableSQLString (toSQLString.pure:83-86), and the planner branches on it (ProductStatements, BodyPlanner): a value a door sets that product code branches on, carried as data on a record (the plan's test, checklist line 2; the audit's F16 and fix 5, 2026-12-04, reversing the re-kind to DATA of the same day). Status: for the user: legend-engine's definition of toNonExecutableSQLString, one test")),
             Map.entry("record com.legend.compiler.spec.typed.ExecutionContext.<init>(java.util.Optional, java.util.Optional, java.util.List, java.util.Map, java.util.List, java.util.List, com.legend.compiler.spec.typed.ExecutionContext$PlanConnection, boolean, java.lang.String, java.lang.String, com.legend.compiler.spec.typed.TypedNewInstance, java.lang.String, boolean, java.util.List, com.legend.compiler.spec.typed.ExecutionContext$PostProcessors, java.util.Set) <- com.legend.compat.SqlTextAtTheDoor",
                     new Kinded(DoorKind.DATA, "a copy of the program's own context, its booleans as written; the door's choice is the PostProcessors row")),
             Map.entry("record com.legend.compiler.spec.typed.TypedCBoolean.<init>(boolean, com.legend.compiler.element.type.ExprType) <- com.legend.compat.LineageTreeLines",
@@ -1121,42 +1723,61 @@ class OneSeamScoreboardTest {
             Map.entry("record com.legend.testexecutionplan.PrintedAnswer$BooleanValue.<init>(java.lang.Boolean) <- com.legend.compat.PrintedSides",
                     new Kinded(DoorKind.EDGE_ALONE, "made by the edge alone (the ruled hook EdgeHearing#printed's answer, build C)")));
 
-    /** M6's headline: the rows of kind FLAG (target none). */
-    static final int FLAG_DOORS_OF_KIND_FLAG = 5;   // 2026-12-04, build 5's first reading (105b8e4), the orchestrator's kinds (row 10, the door's nonExecutable post-processor, re-kinded DATA on build 1's measurement)
+    /** M6's headline: the measured rows of kind FLAG (target none). */
+    // 2026-12-04, after the guard's audit (its fix 5, the plan's test): 11 first, 6 then 5 after re-kinds, 8 now
+    static final int FLAG_DOORS_OF_KIND_FLAG = 8;
 
-    /** Whether {@code door} is the edition's, mechanically: a parameter typed {@code Edition}, or an owner that is
-     *  {@code EditionRows} or nested in it. */
-    static boolean editionShaped(Door door) {
-        String owner = door.owner();
-        if (owner.equals("com.legend.compiler.spec.edition.EditionRows")
-                || owner.startsWith("com.legend.compiler.spec.edition.EditionRows$")) {
-            return true;
-        }
-        String what = door.what();
-        int open = what.lastIndexOf('(');
-        if (open < 0) {
-            return false;
-        }
-        for (String p : what.substring(open + 1, what.length() - 1).split(", ")) {
-            if (p.equals("com.legend.compiler.spec.edition.Edition")) {
-                return true;
-            }
-        }
-        return false;
+    /** Whether a flag-typed parameter is the edition's: {@code Edition}, or an edition row's own type. */
+    static boolean editionShaped(String type) {
+        return type.equals("com.legend.compiler.spec.edition.Edition")
+                || type.startsWith("com.legend.compiler.spec.edition.EditionRows$");
     }
 
-    /** M7: the edge-only types checked outside the edge ("type <- checking class (kind)"); target none. */
+    /** What is wrong with the kinds of {@code doors}' rows, mechanically: an EDGE_ALONE row with a caller outside the
+     *  edge, an EDITION row with a flag beside its edition or no edition in it. */
+    static String kindProblems(Map<String, Door> doors, Map<String, Kinded> kinds) {
+        StringBuilder b = new StringBuilder();
+        for (Door d : doors.values()) {
+            for (String row : d.rows()) {
+                Kinded k = kinds.get(row);
+                if (k == null) {
+                    continue;
+                }
+                if (k.kind() == DoorKind.EDGE_ALONE && d.productCalls()) {
+                    b.append("\n  KINDED EDGE_ALONE BUT CALLED OUTSIDE THE EDGE (its kind is a label: the user's word): ")
+                            .append(row);
+                }
+                if (k.kind() == DoorKind.EDITION) {
+                    if (d.taken().stream().noneMatch(OneSeamScoreboardTest::editionShaped)) {
+                        b.append("\n  KINDED EDITION BUT NO EDITION IN IT (its kind is a label: the user's word): ")
+                                .append(row);
+                    } else if (!d.taken().stream().allMatch(OneSeamScoreboardTest::editionShaped)) {
+                        b.append("\n  KINDED EDITION BUT A FLAG BESIDE THE EDITION (a FLAG, by the plan's test: the user's"
+                                + " word): ").append(row);
+                    }
+                }
+            }
+        }
+        return b.toString();
+    }
+
+    /** The measured rows of {@code rows} kinded FLAG by {@code kinds}. */
+    static long flagKinded(Set<String> rows, Map<String, Kinded> kinds) {
+        return rows.stream().filter(r -> kinds.containsKey(r) && kinds.get(r).kind() == DoorKind.FLAG).count();
+    }
+
+    /** M7: the edge-only types checked outside the edge, and the class tests ("type <- checking class (kind)"); target
+     *  none. */
     static final Set<String> EDGE_ONLY_CHECKS = Set.of(
-            // 2026-12-04, build 5's first reading (105b8e4), the goal none. A make that rebuilds an instance (a node's
-            // withChildren, withInfo) originates nothing, so the typed tree's door-made nodes read as edge-only: the
-            // SQL-text assert's node TypedJudgedAtEdge (build 1; checked in StatementEffects, CollectionLanes, Lowerer,
-            // AssertVerdicts twice and TestPlanner -- JudgePlans takes it as a parameter's type, no check) and the print
-            // rule's TypedPrinted (OrderView, CollectionLanes, Lowerer, HostJudge, JudgePlans). Beside them and not counted:
-            // 8 checks of sql.SqlDdl$DropSchema in the dialects' render switches (EdgeOnlyDataTest's READ_API row), and 6
-            // casts at their hook's place (EditionRules reading EditionRows and its WhenTyped rows; LegendHttpServer its
-            // MountProvider). The test planner's instanceof of testexecutionplan.Extension is blind spot 3 itself
+            // 2026-12-04, re-read after the guard's independent audit (its fixes 1 to 9), on the working branch at
+            // 6477455 merged into the guard's branch (8ccb1b2)
+            // (the audit's fix 6: the checks of a type EdgeOnlyDataTest holds are counted -- sql.SqlDdl$DropSchema in the
+            // dialects' render switches -- and the tests of a value's class are read: PlanMaker's getClass() of the
+            // dialect, ProgramState's and RowLoad's, the test plan's codec's, JudgePlans' of the print's note)
+            "com.legend.compiler.spec.edition.EditionRows <- com.legend.compiler.spec.edition.EditionRules (cast)",
             "com.legend.compiler.spec.edition.EditionRows <- com.legend.compiler.spec.edition.OfTheDatabase (cast)",
             "com.legend.compiler.spec.edition.EditionRows$DatabaseRow <- com.legend.compiler.spec.edition.OfTheDatabase (cast)",
+            "com.legend.compiler.spec.edition.EditionRows$WhenTyped <- com.legend.compiler.spec.edition.EditionRules (cast)",
             "com.legend.compiler.spec.typed.TypedJudgedAtEdge <- com.legend.compiler.spec.StatementEffects (instanceof)",
             "com.legend.compiler.spec.typed.TypedJudgedAtEdge <- com.legend.lowering.CollectionLanes (switch_label)",
             "com.legend.compiler.spec.typed.TypedJudgedAtEdge <- com.legend.lowering.Lowerer (instanceof)",
@@ -1167,7 +1788,17 @@ class OneSeamScoreboardTest {
             "com.legend.compiler.spec.typed.TypedPrinted <- com.legend.lowering.Lowerer (instanceof)",
             "com.legend.compiler.spec.typed.TypedPrinted <- com.legend.testplan.HostJudge (instanceof)",
             "com.legend.compiler.spec.typed.TypedPrinted <- com.legend.testplan.JudgePlans (instanceof)",
+            "com.legend.compiler.spec.typed.TypedPrinted$Print <- com.legend.testplan.JudgePlans (get_class)",
+            "com.legend.server.MountProvider <- com.legend.server.LegendHttpServer (cast)",
+            "com.legend.sql.SqlDdl$DropSchema <- com.legend.sql.dialect.AnsiSqlRenderer (switch_label)",
+            "com.legend.sql.SqlDdl$DropSchema <- com.legend.sql.dialect.BigQuery (switch_label)",
+            "com.legend.sql.SqlDdl$DropSchema <- com.legend.sql.dialect.MongoDb (switch_label)",
+            "com.legend.sql.SqlDdl$DropSchema <- com.legend.sql.dialect.SQLite (switch_label)",
+            "com.legend.sql.dialect.SqlDialect <- com.legend.planner.PlanMaker (get_class)",
+            "com.legend.sql.dialect.SqlDialect <- com.legend.planner.ProgramState (get_class)",
+            "com.legend.sql.dialect.SqlDialect <- com.legend.setup.RowLoad (get_class)",
             "com.legend.testexecutionplan.Extension <- com.legend.testexecutionplan.TestPlanJson (cast)",
+            "com.legend.testexecutionplan.Extension <- com.legend.testexecutionplan.TestPlanJson (get_class)",
             "com.legend.testexecutionplan.Extension <- com.legend.testplan.JudgePlans (instanceof)",
             "com.legend.testexecutionplan.ExtensionCodec <- com.legend.testexecutionplan.TestPlanJson (cast)");
 
@@ -1180,126 +1811,175 @@ class OneSeamScoreboardTest {
         Scoreboard m = measured();
         assertFalse(m.hookTypes().isEmpty(), "the scoreboard found no hook type: its import is empty");
         StringBuilder r = new StringBuilder("THE ONE-SEAM SCOREBOARD\n\n").append(m.headline()).append('\n');
-        r.append(String.format(Locale.ROOT, "%-58s %8s %8s %8s %6s  %s%n", "hook type", "at place", "OUTSIDE", "ways in",
-                "refs", "place"));
+        r.append(String.format(Locale.ROOT, "%-58s %6s %6s %7s %6s %6s  %s%n", "hook type", "raw", "method", "counted",
+                "layer", "place", "proposal (NOT RULED)"));
         for (String hook : m.hookTypes().keySet()) {
-            List<Site> out = m.outside().get(hook);
-            r.append(String.format(Locale.ROOT, "%-58s %8d %8d %8d %6d  %s%n", hook.replace("com.legend.", ""),
-                    m.atPlace().get(hook).size(), out.size(), m.waysIn().getOrDefault(hook, List.of()).size(),
-                    out.stream().filter(Site::reference).count(), m.hookPlaces().get(hook)));
+            Calls x = m.calls().get(hook);
+            r.append(String.format(Locale.ROOT, "%-58s %6d %6d %7d %6d %6d  %s%n", hook.replace("com.legend.", ""),
+                    x.raw(), x.method(), x.counted(), x.layer(), m.atPlace().get(hook).size(),
+                    m.proposed().get(hook).label()));
         }
-        r.append("\nWAYS INTO EACH PLACE\n");
+        r.append("\nWAYS INTO EACH PLACE (under the proposal; M3's open point: counted by call site, not by calling"
+                + " class)\n");
         m.waysIntoPlaces().forEach((p, s) -> {
             r.append("  ").append(p).append(" (").append(Place.valueOf(p).kind).append("): ").append(s.size()).append('\n');
             s.forEach(x -> r.append("      ").append(x).append('\n'));
         });
-        r.append("\nM4 FLAGS (a hook type's \"what am I\" methods)\n");
-        m.flags().forEach(f -> r.append("  ").append(f).append('\n'));
+        r.append("\nM4 FLAGS (a hook type's \"what am I\" methods; * at the method level; R the ruled exception)\n");
+        Set<String> mf = m.methodFlags();
+        m.flags().forEach(f -> r.append("  ").append(mf.contains(f) ? "* " : "  ").append(ruledFlag(f) ? "R " : "  ")
+                .append(f).append('\n'));
+        r.append("\nTHE NAMED OBJECTS (the product choosing its own hook implementation by name)\n");
+        m.named().forEach((f, reads) -> {
+            r.append("  ").append(f).append("   x").append(reads.size()).append('\n');
+            reads.forEach(x -> r.append("      ").append(x).append('\n'));
+        });
         r.append("\nM5 FUNCTION DOORS (a code unit or field of the core's or the test runner's typed as a JDK function,"
                 + " filled by the edge)\n");
-        doorReport(r, m.functionDoors());
-        r.append("\nM6 FLAG DOORS (a code unit of the core's or the test runner's with a boolean or enumeration"
-                + " parameter, called by the edge)\n");
-        doorReport(r, m.flagDoors());
-        r.append("\nM7 EDGE-ONLY TYPES CHECKED OUTSIDE THE EDGE\n");
+        doorReport(r, m.functionDoors(), Map.of());
+        r.append("\nM6 FLAG DOORS (a code unit or field of the core's or the test runner's with a boolean or"
+                + " enumeration, called or set by the edge), with each row's kind\n");
+        doorReport(r, m.flagDoors(), FLAG_DOORS);
+        r.append("\nM7 EDGE-ONLY TYPES CHECKED OUTSIDE THE EDGE, AND CLASS TESTS\n");
         m.edgeOnlyChecks().forEach(c -> r.append("  ").append(heldByEdgeOnlyData(c.type())
-                ? "(held by EdgeOnlyDataTest) " : m.atItsPlace(c) ? "(at its hook's place) " : "").append(c.text())
-                .append('\n'));
+                ? "(a type EdgeOnlyDataTest holds) " : "").append(m.atAProposedPlace(c) ? "(at a proposed place) " : "")
+                .append(c.text()).append('\n'));
         r.append("  the edge-only types (").append(m.edgeOnlyTypes().size()).append("):\n");
         m.edgeOnlyTypes().forEach((t, why) -> r.append("    ").append(t).append("  [").append(why).append("]\n"));
         r.append("\nPER HOOK TYPE\n");
         for (String hook : m.hookTypes().keySet()) {
-            Placed placed = m.places().get(hook);
-            r.append('\n').append(hook).append("  [").append(m.hookTypes().get(hook)).append("]\n    place: ")
-                    .append(placed == null ? "UNPLACED" : placed.place() + " (" + placed.place().kind + ") at "
-                            + placed.placeClass()).append('\n');
-            m.outside().get(hook).forEach(s -> r.append("    OUTSIDE  ").append(s.text()).append('\n'));
-            m.atPlace().get(hook).forEach(s -> r.append("    at place ").append(s.text()).append('\n'));
-            m.waysIn().getOrDefault(hook, List.of()).forEach(s -> r.append("    way in   ").append(s.text()).append('\n'));
+            Proposal p = m.proposed().get(hook);
+            r.append('\n').append(hook).append("  [").append(m.hookTypes().get(hook)).append("]\n    proposal (NOT RULED): ")
+                    .append(p.label()).append(" -- ").append(p.why()).append("\n    the methods the edge overrides or"
+                    + " implements: ").append(m.hooked().get(hook)).append('\n');
+            Set<String> methodLevel = new TreeSet<>();
+            m.method().get(hook).forEach(s -> methodLevel.add(s.text()));
+            m.raw().get(hook).forEach(s -> r.append("    ").append(methodLevel.contains(s.text()) ? "RAW+METHOD " : "RAW        ")
+                    .append(s.text()).append('\n'));
+            m.atPlace().get(hook).forEach(s -> r.append("    at place   ").append(s.text()).append('\n'));
+            m.waysIn().getOrDefault(hook, List.of()).forEach(s -> r.append("    way in     ").append(s.text()).append('\n'));
         }
-        r.append("\nTHE MEASURE, AS PINNED\n\nHOOK_TYPES\n").append(asPinnedCounts(m.hookPlaces()))
-                .append("\nOUTSIDE (total ").append(m.outsideTotal()).append(")\n").append(asPinnedCounts(m.outsideCounts()))
+        Map<String, Calls> calls = m.calls();
+        r.append("\nTHE MEASURE, AS PINNED\n\nLABELS\n").append(asPinnedRows(labelLines(PROPOSED, FLAG_DOORS)))
+                .append("\nHOOK_TYPES\n").append(asPinnedRows(m.hookTypes().keySet()))
+                .append("\nCALLS\n").append(asPinnedCounts(calls))
+                .append("\nTOTALS\n").append(totals(m))
                 .append("\nWAYS_INTO_POINTS\n").append(asPinnedCounts(m.waysIntoPoints()))
                 .append("\nFLAGS\n").append(asPinnedRows(m.flags()))
+                .append("\nMETHOD_FLAGS\n").append(asPinnedRows(m.methodFlags()))
+                .append("\nNAMED_OBJECTS\n").append(asPinnedCounts(m.namedCounts()))
                 .append("\nFUNCTION_DOORS\n").append(asPinnedRows(m.functionDoorRows()))
-                .append("\nFLAG_DOORS\n").append(asPinnedRows(m.flagDoorRows()))
+                .append("\nFLAG_DOORS\n").append(flagDoorsAsPinned(m))
+                .append("\nFLAG_COUNT\n    static final int FLAG_DOORS_OF_KIND_FLAG = ")
+                .append(flagKinded(m.flagDoorRows(), FLAG_DOORS)).append(";\n")
                 .append("\nEDGE_ONLY_CHECKS\n").append(asPinnedRows(m.edgeOnlyCheckRows()));
-        String text = r.toString();
+        write("one-seam-scoreboard.txt", r.toString());
+    }
+
+    private static String totals(Scoreboard m) {
+        return "    static final int RAW_TOTAL = " + Scoreboard.total(m.raw()) + ";\n"
+                + "    static final int METHOD_TOTAL = " + Scoreboard.total(m.method()) + ";\n"
+                + "    static final int COUNTED_TOTAL = " + Scoreboard.total(m.counted()) + ";\n"
+                + "    static final int LAYER_TOTAL = " + Scoreboard.total(m.layer()) + ";\n";
+    }
+
+    private static String flagDoorsAsPinned(Scoreboard m) {
+        StringBuilder b = new StringBuilder();
+        m.flagDoorRows().forEach(r -> b.append("            Map.entry(\"").append(r.replace("\"", "\\\""))
+                .append("\",\n                    new Kinded(DoorKind.").append(FLAG_DOORS.containsKey(r)
+                        ? FLAG_DOORS.get(r).kind().name() + ", \"" + FLAG_DOORS.get(r).reason().replace("\"", "\\\"")
+                        + "\"))" : "FLAG, \"NEW: its kind and reason, a reviewer's\"))").append(",\n"));
+        return b.toString();
+    }
+
+    private static void write(String name, String text) {
         System.out.println(text);
         String dir = System.getenv("TEST_UNDECLARED_OUTPUTS_DIR");
         if (dir != null) {
             try {
-                Files.writeString(Path.of(dir, "one-seam-scoreboard.txt"), text);
+                Files.writeString(Path.of(dir, name), text);
             } catch (IOException e) {
                 throw new UncheckedIOException(e);
             }
         }
     }
 
-    private static void doorReport(StringBuilder r, Map<String, Door> doors) {
+    private static void doorReport(StringBuilder r, Map<String, Door> doors, Map<String, Kinded> kinds) {
         doors.values().forEach(d -> {
             r.append("  ").append(d.what()).append("   x").append(d.edgeSites().size())
                     .append(d.productCalls() ? "   (a product caller too)" : "   (the edge's alone)").append('\n');
+            d.rows().forEach(row -> {
+                if (kinds.containsKey(row)) {
+                    r.append("      KIND ").append(kinds.get(row).kind()).append(" <- ")
+                            .append(row.substring(row.lastIndexOf(" <- ") + 4)).append(": ")
+                            .append(kinds.get(row).reason()).append('\n');
+                }
+            });
             d.edgeSites().forEach(s -> r.append("      ").append(s).append('\n'));
         });
     }
 
-    /** M1: the hook types and their places are the pinned ones; a new hook type is refused. A place for a type that is
-     *  no hook any more is a stale row. */
+    /** THE LABELS move only on the user's word: each hook type's proposal, each place's kind, each flag door's kind.
+     *  Every hook type has a proposal (an OPEN row at least), and a proposal names a hook type. */
+    @Test
+    void labels_moveOnlyOnTheUsersWord() {
+        Scoreboard m = measured();
+        StringBuilder b = new StringBuilder(labelMoves(LABELS, labelLines(PROPOSED, FLAG_DOORS)));
+        m.hookTypes().keySet().stream().filter(h -> !PROPOSED.containsKey(h)).forEach(h -> b.append("\n  A HOOK TYPE"
+                + " WITH NO PROPOSAL (give it an OPEN row: a label, the user's word): ").append(h));
+        PROPOSED.keySet().stream().filter(h -> !m.hookTypes().containsKey(h)).sorted().forEach(h -> b.append("\n  A"
+                + " PROPOSAL FOR A TYPE THAT IS NO HOOK (take its row out, with a dated note): ").append(h));
+        check("THE LABELS", b.toString(), asPinnedRows(labelLines(PROPOSED, FLAG_DOORS)));
+    }
+
+    /** M1: the hook types are the pinned ones; a new hook type is refused. */
     @Test
     void m1_theHookTypesAreThePinnedOnes() {
         Scoreboard m = measured();
-        StringBuilder stale = new StringBuilder();
-        PLACES.keySet().stream().filter(h -> !m.hookTypes().containsKey(h)).sorted()
-                .forEach(h -> stale.append("\n  A PLACE FOR A TYPE THAT IS NO HOOK (take its row out of PLACES): ").append(h));
-        Map<String, String> pinned = new TreeMap<>(HOOK_TYPES);
-        Map<String, String> now = m.hookPlaces();
-        StringBuilder b = new StringBuilder(stale);
-        Set<String> keys = new TreeSet<>(pinned.keySet());
-        keys.addAll(now.keySet());
-        for (String k : keys) {
-            if (!pinned.containsKey(k)) {
-                b.append("\n  NEW HOOK TYPE (refused: a glorified if, the user, 2026-12-03): ").append(k).append(" [")
-                        .append(m.hookTypes().get(k)).append("], ").append(now.get(k));
-            } else if (!now.containsKey(k)) {
-                b.append("\n  GONE (take its row out in this change, with a dated note): ").append(k);
-            } else if (!pinned.get(k).equals(now.get(k))) {
-                b.append("\n  ITS PLACE MOVED (").append(pinned.get(k)).append(" -> ").append(now.get(k))
-                        .append("; a place is the user's to rule): ").append(k);
-            }
-        }
-        check("M1, the hook types", b.toString(), asPinnedCounts(now));
+        StringBuilder b = new StringBuilder();
+        m.hookTypes().keySet().stream().filter(h -> !HOOK_TYPES.contains(h)).forEach(h -> b.append("\n  NEW HOOK TYPE"
+                + " (refused: a glorified if, the user, 2026-12-03): ").append(h).append(" [")
+                .append(m.hookTypes().get(h)).append(']'));
+        HOOK_TYPES.stream().filter(h -> !m.hookTypes().containsKey(h)).sorted().forEach(h -> b.append("\n  GONE (take"
+                + " its row out in this change, with a dated note): ").append(h));
+        check("M1, the hook types", b.toString(), asPinnedRows(m.hookTypes().keySet()));
     }
 
-    /** M2: each hook type's calls from outside its place, and their total, are the pinned ones. */
+    /** M2: each hook type's calls, three ways, and the totals, are the pinned ones. */
     @Test
-    void m2_theCallsFromOutsideAHooksPlaceAreThePinnedOnes() {
+    void m2_theCallsIntoEachHookAreThePinnedOnes() {
         Scoreboard m = measured();
-        Map<String, List<String>> detail = new TreeMap<>();
-        m.outside().forEach((h, s) -> detail.put(h, s.stream().map(Site::text).toList()));
-        String moves = countMoves(OUTSIDE, m.outsideCounts(), detail);
-        if (m.outsideTotal() != OUTSIDE_TOTAL) {
-            moves += "\n  THE TOTAL " + OUTSIDE_TOTAL + " -> " + m.outsideTotal()
-                    + (m.outsideTotal() > OUTSIDE_TOTAL ? " (refused)" : " (pin it down in this change)");
-        }
-        check("M2, the calls from outside a hook's place", moves, asPinnedCounts(m.outsideCounts())
-                + "    OUTSIDE_TOTAL = " + m.outsideTotal());
+        boolean moved = labelsMoved();
+        String moves = callMoves(CALLS, m.calls(), moved)
+                + totalMove("THE RAW TOTAL", RAW_TOTAL, Scoreboard.total(m.raw()), false)
+                + totalMove("THE METHOD-LEVEL TOTAL", METHOD_TOTAL, Scoreboard.total(m.method()), false)
+                + totalMove("THE PROPOSAL'S COUNTED TOTAL", COUNTED_TOTAL, Scoreboard.total(m.counted()), moved)
+                + totalMove("THE PROPOSAL'S LAYER TOTAL", LAYER_TOTAL, Scoreboard.total(m.layer()), moved);
+        check("M2, the calls into each hook", moves, asPinnedCounts(m.calls()) + totals(m));
     }
 
     /** M3: the ways into each POINT place are the pinned ones (target one each); a layer's are reported. */
     @Test
     void m3_theWaysIntoEachPointAreThePinnedOnes() {
         Scoreboard m = measured();
-        Map<String, Set<String>> detail = m.waysIntoPlaces();
-        check("M3, the ways into each point", countMoves(WAYS_INTO_POINTS, m.waysIntoPoints(), detail),
-                asPinnedCounts(m.waysIntoPoints()));
+        check("M3, the ways into each point", countMoves(WAYS_INTO_POINTS, m.waysIntoPoints(), m.waysIntoPlaces(), true,
+                labelsMoved()), asPinnedCounts(m.waysIntoPoints()));
     }
 
-    /** M4: the flags, a hook type's "what am I" methods, are the pinned ones. */
+    /** M4: the flags, at the raw and the method level, are the pinned ones. */
     @Test
     void m4_theFlagsAreThePinnedOnes() {
         Scoreboard m = measured();
-        check("M4, the flags", rowMoves(FLAGS, m.flags()), asPinnedRows(m.flags()));
+        check("M4, the flags", rowMoves(FLAGS, m.flags()) + rowMoves(METHOD_FLAGS, m.methodFlags()),
+                asPinnedRows(m.flags()) + "\n  at the method level:\n" + asPinnedRows(m.methodFlags()));
+    }
+
+    /** The named objects and their reads are the pinned ones. */
+    @Test
+    void theNamedObjectsAreThePinnedOnes() {
+        Scoreboard m = measured();
+        check("the named objects", countMoves(NAMED_OBJECTS, m.namedCounts(), m.named(), false, false),
+                asPinnedCounts(m.namedCounts()));
     }
 
     /** M5: the function doors and the edge classes that fill them are the pinned ones. */
@@ -1310,40 +1990,18 @@ class OneSeamScoreboardTest {
                 asPinnedRows(m.functionDoorRows()));
     }
 
-    /** M6: the flag doors are the pinned rows, each with its kind; a row kinded EDGE_ALONE has no caller outside the
-     *  edge; the rows of kind FLAG are counted. */
+    /** M6: the flag doors are the pinned rows, each with its kind, the kinds checked where they can be; the measured
+     *  rows of kind FLAG are counted. */
     @Test
     void m6_theFlagDoorsAreThePinnedOnes() {
         Scoreboard m = measured();
-        StringBuilder moves = new StringBuilder(rowMoves(FLAG_DOORS.keySet(), m.flagDoorRows()));
-        for (Door d : m.flagDoors().values()) {
-            for (String row : d.rows()) {
-                Kinded k = FLAG_DOORS.get(row);
-                if (k != null && k.kind() == DoorKind.EDGE_ALONE && d.productCalls()) {
-                    moves.append("\n  KINDED EDGE_ALONE BUT CALLED OUTSIDE THE EDGE (re-kind it, with a dated note): ")
-                            .append(row);
-                }
-                if (k != null && k.kind() == DoorKind.EDITION && !editionShaped(d)) {
-                    moves.append("\n  KINDED EDITION BUT NO EDITION OR EDITION ROW IN ITS SIGNATURE (re-kind it): ")
-                            .append(row);
-                }
-            }
-        }
-        long flags = FLAG_DOORS.values().stream().filter(k -> k.kind() == DoorKind.FLAG).count();
-        if (flags != FLAG_DOORS_OF_KIND_FLAG) {
-            moves.append("\n  THE ROWS OF KIND FLAG ").append(FLAG_DOORS_OF_KIND_FLAG).append(" -> ").append(flags)
-                    .append(flags > FLAG_DOORS_OF_KIND_FLAG ? " (refused: a FLAG row only on the user's word)"
-                            : " (pin it down in this change)");
-        }
-        StringBuilder asPinned = new StringBuilder();
-        m.flagDoorRows().forEach(r -> asPinned.append("            Map.entry(\"").append(r.replace("\"", "\\\""))
-                .append("\",\n                    new Kinded(DoorKind.").append(FLAG_DOORS.containsKey(r)
-                        ? FLAG_DOORS.get(r).kind().name() + ", \"" + FLAG_DOORS.get(r).reason() + "\"))"
-                        : "FLAG, \"NEW: its kind and reason, a reviewer's\"))").append(",\n"));
-        check("M6, the flag doors", moves.toString(), asPinned.toString());
+        long flags = flagKinded(m.flagDoorRows(), FLAG_DOORS);
+        String moves = rowMoves(FLAG_DOORS.keySet(), m.flagDoorRows()) + kindProblems(m.flagDoors(), FLAG_DOORS)
+                + totalMove("THE ROWS OF KIND FLAG", FLAG_DOORS_OF_KIND_FLAG, (int) flags, labelsMoved());
+        check("M6, the flag doors", moves, flagDoorsAsPinned(m));
     }
 
-    /** M7: the edge-only types checked outside the edge are the pinned ones (the goal: none). */
+    /** M7: the edge-only types checked outside the edge, and the class tests, are the pinned ones (the goal: none). */
     @Test
     void m7_theEdgeOnlyTypesCheckedOutsideTheEdgeAreThePinnedOnes() {
         Scoreboard m = measured();
@@ -1351,169 +2009,42 @@ class OneSeamScoreboardTest {
                 asPinnedRows(m.edgeOnlyCheckRows()));
     }
 
-    // ---- the finish table: a PROPOSAL for the user (nothing in it is ruled), reported, never pinned
-
-    /** What a hook type's proposal is: a place of the goal's, a LAYER of the product, or a type a build deletes. */
-    enum Fate { PLACE, LAYER, TO_GO }
-
-    /** A hook type's proposal: its fate, its place (a PLACE's), and why, in one line. */
-    record Proposal(Fate fate, @com.legend.base.Nullable Placed placed, String why) {
-    }
-
-    private static Proposal place(Place place, String placeClass, String why) {
-        return new Proposal(Fate.PLACE, new Placed(place, placeClass), why);
-    }
-
-    private static Proposal layer(String why) {
-        return new Proposal(Fate.LAYER, null, why);
-    }
-
-    private static Proposal toGo(String why) {
-        return new Proposal(Fate.TO_GO, null, why);
-    }
-
-    /** THE PROPOSAL (2026-12-04, build 5, the orchestrator's ask: "for EVERY hook type: the place you propose ... or
-     *  LAYER ... or TO GO"; nothing here is ruled). A LAYER is a part of the product every door passes through, which a
-     *  product would have with no compatibility at all: its calls are reported, not counted to zero (the user's list,
-     *  C2). A place is one class. A type TO GO is counted until the build that deletes it lands. */
-    static final Map<String, Proposal> PROPOSED = Map.ofEntries(
-            Map.entry("com.legend.compiler.spec.CrossTypeRule", layer("the type-checker applying its comparison rule"
-                    + " (the edition rows' reader): every door's code is typed, and a product type-checks with no"
-                    + " compatibility")),
-            Map.entry("com.legend.compiler.spec.edition.EditionRows", layer("the type-checker reading the edition rows:"
-                    + " every door's code is typed in its edition, lite's own rows included")),
-            Map.entry("com.legend.compiler.spec.NativeDispatch$Routine", toGo("build 3 (the plan texts' hooks)")),
-            Map.entry("com.legend.compiler.spec.OrderedAsserts$AtAssert", place(Place.DOOR_INPUT,
-                    "com.legend.compiler.spec.OrderedAsserts", "a door's rewrite of an order-dependent assert (program"
-                    + " -> program); the product refuses it")),
-            Map.entry("com.legend.compiler.spec.typed.TypedJudgedAtEdge$Judgment", place(Place.DOOR_INPUT,
-                    "com.legend.compiler.spec.typed.TypedJudgedAtEdge", "the door's record on the SQL-text assert's"
-                    + " node, opaque between the door and the edge")),
-            Map.entry("com.legend.compiler.spec.typed.TypedPrinted$Print", place(Place.PRESENTER,
-                    "com.legend.testplan.JudgePlans", "the door's note of the print it took off, read where a side is"
-                    + " planned for the edge to print (JudgePlans: \"the one place that sees both\")")),
-            Map.entry("com.legend.database.PlanStyle$Writers", layer("the SQL writer: every door's statements are"
-                    + " written by a dialect chosen by connection data; the harness supplies H2's as one more")),
-            Map.entry("com.legend.error.ErrorRecord$Words", layer("an error worded from its record: every door words"
-                    + " the product's errors")),
-            Map.entry("com.legend.planner.AfterInlining", toGo("build 3 (the step after inlining, deleted whole)")),
-            Map.entry("com.legend.result.ResultSink", layer("the result writer: every door's answer is streamed to"
-                    + " the writer it asks for (JSON, CSV, Arrow are the product's own)")),
-            Map.entry("com.legend.server.LegendHttpServer$Mount", place(Place.DOOR_INPUT,
-                    "com.legend.server.LegendHttpServer", "which doors a server serves")),
-            Map.entry("com.legend.server.LegendHttpServer$Routes", place(Place.DOOR_INPUT,
-                    "com.legend.server.LegendHttpServer", "which doors a server serves")),
-            Map.entry("com.legend.server.MountProvider", place(Place.DOOR_INPUT, "com.legend.server.LegendHttpServer",
-                    "which doors a server serves")),
-            Map.entry("com.legend.server.LiteV1Api$Models", place(Place.DOOR_INPUT, "com.legend.server.LiteV1Api",
-                    "how lite's routes read their model, reused by legend-engine's door with its own input")),
-            Map.entry("com.legend.server.LiteV1Api$Runner", place(Place.DOOR_INPUT, "com.legend.server.LiteV1Api",
-                    "lite's routes' runner, reused by legend-engine's door")),
-            Map.entry("com.legend.server.LiteV1Planning$Runner", place(Place.DOOR_INPUT, "com.legend.server.LiteV1Api",
-                    "lite's routes' planning runner, reused by legend-engine's door")),
-            Map.entry("com.legend.sql.SqlRewriter", toGo("build 3 (its edge subclass, edge.InProtocol, deleted)")),
-            Map.entry("com.legend.sql.dialect.AnsiSqlRenderer", layer("the SQL writer (the harness's H2 text"
-                    + " subclasses the product's dialects)")),
-            Map.entry("com.legend.sql.dialect.DuckDb", layer("the SQL writer (the harness's H2 text subclasses the"
-                    + " product's DuckDB dialect)")),
-            Map.entry("com.legend.sql.dialect.Postgres", layer("the SQL writer (the harness's H2 text subclasses the"
-                    + " product's Postgres dialect)")),
-            Map.entry("com.legend.sql.dialect.SqlDialect", layer("the SQL writer: every door's statements are written"
-                    + " by the product's dialects, one a database, with no compatibility at all")),
-            Map.entry("com.legend.test.Audience", place(Place.HARNESS, "com.legend.test.PureTestRunner",
-                    "the harness's door table, read at the runner's entry")),
-            Map.entry("com.legend.testdatagen.TestDataPlanner$Queries", place(Place.DOOR_INPUT,
-                    "com.legend.testdatagen.TestDataPlanner", "the test-data route planning its seed's queries in its"
-                    + " code's edition")),
-            Map.entry("com.legend.testdatagen.TestDataPlanner$Views", place(Place.DOOR_INPUT,
-                    "com.legend.testdatagen.TestDataPlanner", "the test-data route fetching a view")),
-            Map.entry("com.legend.testexec.EdgeHearing", place(Place.HARNESS, "com.legend.testexec.BodyRun",
-                    "the run's one hearing of the harness, at an assert (print, word, judge)")),
-            Map.entry("com.legend.testexec.EdgeRun", place(Place.HARNESS, "com.legend.testexec.TestRunner",
-                    "the harness's run, opened once at the run's entry")),
-            Map.entry("com.legend.testexecutionplan.Edge", place(Place.HARNESS, "com.legend.testexec.TestRunner",
-                    "the referee's ledger the run records")),
-            Map.entry("com.legend.testexecutionplan.Extension", layer("the test plan's codec: a test plan is portable"
-                    + " data (goal G11) and carries a harness's record as an opaque extension, read back by that"
-                    + " harness alone (a plan format's extension point; as a place, every codec caller is a way in)")),
-            Map.entry("com.legend.testexecutionplan.ExtensionCodec", layer("the test plan's codec: the harness's"
-                    + " record's reader and writer, found by the codec")),
-            // not TO GO whole: build 3 deletes its plan texts, and legend-engine's seed SQL and the body's check stay (the
-            // build plan: H2 setup SQL stays the harness's; measured on build 3's head, d0dd56e, 2026-12-04)
-            Map.entry("com.legend.testplan.UpstreamPlans", place(Place.HARNESS, "com.legend.testplan.SeedSqlForms",
-                    "legend-engine's setup SQL for a seed (setUpDataSqls), the harness's; its plan texts go with build 3")));
-
-    /** THE FINISH TABLE (report only): every hook type with its proposal and the calls from outside its place that
-     *  remain under it -- counted for a PLACE or a type TO GO (until its build lands), reported for a LAYER -- and the
-     *  ways into each point. The bottom line is what the headline would read if the user accepts the proposal, the types
-     *  TO GO deleted by their builds. */
+    /** THE FINISH TABLE (report only): every hook type with its three counts and its PROPOSED label, and the bottom
+     *  line three ways. */
     @Test
     void theFinishTableReportsTheProposal() {
-        Scoreboard now = measured();
-        Map<String, Placed> proposed = new TreeMap<>();
-        PROPOSED.forEach((h, pr) -> {
-            if (pr.placed() != null) {
-                proposed.put(h, pr.placed());
-            }
-        });
-        Scoreboard under = measure(OneEditionFinishLineTest.imported(), OneEditionFinishLineTest.pools(), List.of(),
-                proposed);
-        StringBuilder t = new StringBuilder("THE FINISH TABLE (a proposal; nothing in it is ruled)\n\n");
-        t.append(String.format(Locale.ROOT, "%-50s %-6s %-14s %7s %7s %7s  %s%n", "hook type", "fate", "place", "now",
-                "counted", "layer", "the one class / why"));
-        int counted = 0;
-        int layered = 0;
+        Scoreboard m = measured();
+        StringBuilder t = new StringBuilder("THE FINISH TABLE (every label PROPOSED, NOT RULED)\n\n");
+        t.append(String.format(Locale.ROOT, "%-50s %-6s %-14s %5s %6s %7s %5s %5s  %s%n", "hook type", "fate", "place",
+                "raw", "method", "counted", "layer", "at", "the one class / why"));
         int toGo = 0;
-        int unproposed = 0;
-        for (String hook : now.hookTypes().keySet()) {
-            Proposal pr = PROPOSED.get(hook);
-            int n = now.outside().get(hook).size();
-            int u = under.outside().get(hook).size();
-            String fate = pr == null ? "NONE" : pr.fate().name();
-            int c = pr == null || pr.fate() == Fate.PLACE ? u : 0;
-            int l = pr != null && pr.fate() == Fate.LAYER ? u : 0;
-            if (pr != null && pr.fate() == Fate.TO_GO) {
-                toGo += u;
+        for (String hook : m.hookTypes().keySet()) {
+            Proposal p = m.proposed().get(hook);
+            Calls x = m.calls().get(hook);
+            if (p.fate() == Fate.TO_GO) {
+                toGo += x.counted();
             }
-            if (pr == null) {
-                unproposed++;
-            }
-            counted += c;
-            layered += l;
-            t.append(String.format(Locale.ROOT, "%-50s %-6s %-14s %7d %7d %7d  %s%n", hook.replace("com.legend.", ""),
-                    fate, pr == null || pr.placed() == null ? "-" : pr.placed().place().name(), n, c, l,
-                    pr == null ? "NO PROPOSAL" : (pr.placed() == null ? "" : pr.placed().placeClass()
-                            .replace("com.legend.", "") + ": ") + pr.why()));
-            if (pr != null && pr.fate() == Fate.PLACE) {
-                under.outside().get(hook).forEach(x -> t.append("        remains  ").append(x.text()).append('\n'));
+            t.append(String.format(Locale.ROOT, "%-50s %-6s %-14s %5d %6d %7d %5d %5d  %s%n",
+                    hook.replace("com.legend.", ""), p.fate(), p.placed() == null ? "-" : p.placed().place().name(),
+                    x.raw(), x.method(), x.counted(), x.layer(), m.atPlace().get(hook).size(), (p.placed() == null ? ""
+                            : p.placed().placeClass().replace("com.legend.", "") + ": ") + p.why()));
+            if (p.fate() != Fate.LAYER && x.counted() > 0 && x.counted() <= 12) {
+                m.counted().get(hook).forEach(s -> t.append("        remains  ").append(s.text()).append('\n'));
             }
         }
-        PROPOSED.keySet().stream().filter(h -> !now.hookTypes().containsKey(h)).sorted()
-                .forEach(h -> t.append("  (proposed, no hook type any more: ").append(h).append(")\n"));
-        t.append("\nTHE BOTTOM LINE, if the user accepts the proposal and the types TO GO are deleted by their builds:\n")
-                .append("  calls from outside a hook's place ").append(counted).append(" -> 0 (now ")
-                .append(now.outsideTotal()).append("); reported at a LAYER ").append(layered).append("; TO GO ")
-                .append(toGo).append(" (counted until their builds land); hook types with no proposal ")
-                .append(unproposed).append('\n');
-        t.append("  ways into each point under the proposal:");
-        under.waysIntoPoints().forEach((pl, n) -> t.append(' ').append(pl).append(' ').append(n).append(" -> 1;"));
+        t.append("\nTHE BOTTOM LINE, three ways:\n")
+                .append("  (i)   raw ").append(Scoreboard.total(m.raw())).append('\n')
+                .append("  (ii)  method level ").append(Scoreboard.total(m.method())).append('\n')
+                .append("  (iii) under the proposal: counted ").append(Scoreboard.total(m.counted())).append(" (of them TO GO ")
+                .append(toGo).append(", counted until their builds land); reported at a LAYER ")
+                .append(Scoreboard.total(m.layer())).append("; at a place ").append(Scoreboard.total(m.atPlace()))
+                .append('\n');
+        t.append("  ways into each point under the proposal (M3's open point: counted by call site, not by calling"
+                + " class):");
+        m.waysIntoPoints().forEach((pl, n) -> t.append(' ').append(pl).append(' ').append(n).append(" -> 1;"));
         t.append('\n');
-        under.waysIntoPlaces().forEach((pl, s) -> {
-            if (Place.valueOf(pl).kind == Kind.POINT) {
-                s.forEach(x -> t.append("      ").append(pl).append(" way in  ").append(x).append('\n'));
-            }
-        });
-        String text = t.toString();
-        System.out.println(text);
-        String dir = System.getenv("TEST_UNDECLARED_OUTPUTS_DIR");
-        if (dir != null) {
-            try {
-                Files.writeString(Path.of(dir, "one-seam-finish-table.txt"), text);
-            } catch (IOException e) {
-                throw new UncheckedIOException(e);
-            }
-        }
-        assertFalse(now.hookTypes().isEmpty(), "the finish table found no hook type");
+        write("one-seam-finish-table.txt", t.toString());
+        assertFalse(m.hookTypes().isEmpty(), "the finish table found no hook type");
     }
 
     // ---- the bites: each measure fails on a planted violation (the planted seam, its edge and an outsider, test classes
@@ -1522,13 +2053,25 @@ class OneSeamScoreboardTest {
     static final String SEAM = "com.legend.testplan.PlantedScoreboardSeam";
     static final String HOOK = SEAM + "$Hook";
     static final String STEP = SEAM + "$Step";
+    static final String WRITER = SEAM + "$Writer";
     static final String EDGE = "com.legend.compat.PlantedScoreboardEdge";
     static final String OUTSIDER = "com.legend.testexec.PlantedScoreboardOutsider";
 
-    /** The scoreboard of the planted classes alone, the planted hook placed at the planted step, a POINT. */
+    /** The planted hook's proposal: placed at the planted step, a POINT. */
+    static final Map<String, Proposal> PLANTED_PROPOSED = Map.of(HOOK, place(Place.AFTER_INLINING, STEP, "planted"));
+
+    /** The scoreboard of the planted classes alone. */
     static Scoreboard planted() {
         Class<?>[] planted = {com.legend.testplan.PlantedScoreboardSeam.class,
-                com.legend.testplan.PlantedScoreboardSeam.Hook.class, com.legend.testplan.PlantedScoreboardSeam.Step.class,
+                com.legend.testplan.PlantedScoreboardSeam.Hook.class,
+                com.legend.testplan.PlantedScoreboardSeam.SubHook.class,
+                com.legend.testplan.PlantedScoreboardSeam.Product.class,
+                com.legend.testplan.PlantedScoreboardSeam.Gate.class,
+                com.legend.testplan.PlantedScoreboardSeam.Relay.class,
+                com.legend.testplan.PlantedScoreboardGate.class,
+                com.legend.testplan.PlantedScoreboardSeam.Holder.class,
+                com.legend.testplan.PlantedScoreboardSeam.Writer.class,
+                com.legend.testplan.PlantedScoreboardSeam.Step.class,
                 com.legend.testplan.PlantedScoreboardSeam.FunctionDoor.class,
                 com.legend.testplan.PlantedScoreboardSeam.FunctionDoor.Carried.class,
                 com.legend.testplan.PlantedScoreboardSeam.FlagDoor.class,
@@ -1536,7 +2079,8 @@ class OneSeamScoreboardTest {
                 com.legend.testplan.PlantedScoreboardSeam.FlagDoor.Carried.class,
                 com.legend.testplan.PlantedScoreboardSeam.EdgeOnly.class,
                 com.legend.testplan.PlantedScoreboardSeam.EdgeOnly.Made.class,
-                com.legend.compat.PlantedScoreboardEdge.class, com.legend.testexec.PlantedScoreboardOutsider.class};
+                com.legend.compat.PlantedScoreboardEdge.class, com.legend.compat.PlantedScoreboardEdge.Writer.class,
+                com.legend.testexec.PlantedScoreboardOutsider.class};
         Map<String, ConstantPools.Pool> pools = new TreeMap<>();
         List<TypeCheckSites.Check> checks = new ArrayList<>();
         for (Class<?> c : planted) {
@@ -1544,21 +2088,87 @@ class OneSeamScoreboardTest {
             pools.put(c.getName(), ConstantPools.pool(bytes));
             checks.addAll(TypeCheckSites.of(bytes));
         }
-        return measure(new ClassFileImporter().importClasses(planted), pools, checks,
-                Map.of(HOOK, new Placed(Place.AFTER_INLINING, STEP)));
+        return measure(new ClassFileImporter().importClasses(planted), pools, checks, PLANTED_PROPOSED);
     }
 
-    /** M1 and M2 bite: the planted hook is found and placed, and its second call -- from the outsider, outside its
-     *  place -- is counted, beside the one call at its place; against a pin of none it reads UP, refused. */
+    /** A site as "caller class#method -> target", a method reference marked with "&". */
+    static List<String> pairs(List<Site> sites) {
+        return sites.stream().map(s -> s.callerClass() + "#" + s.caller() + " -> " + s.target()
+                + (s.reference() ? " &" : "")).sorted().toList();
+    }
+
+    /** M1 and M2 bite: the planted hook is found; every call into it outside the edge is counted, raw -- a direct call,
+     *  a method reference, a product decorator's calls of the hook it holds and the call through the sub-interface that
+     *  reaches the decorator by dispatch, a static wrapper's caller (the wrapper reaching the hook through a private
+     *  helper), its forwarder's caller in another top-level class and that one's caller, an instance wrapper's caller,
+     *  and the place's callers; under the proposal the place's own call is at the place and its callers are ways
+     *  in; against a pin of none, UP. */
     @Test
-    void m2_bitesASecondCallIntoAPointsHookFromOutsideItsPlace() {
+    void m2_bitesEveryWayACallReachesAHook() {
         Scoreboard m = planted();
-        assertEquals(Map.of(HOOK, "AFTER_INLINING"), m.hookPlaces(), "the planted hook unseen or unplaced");
-        assertEquals(List.of(OUTSIDER + "#once"), m.outside().get(HOOK).stream()
-                .map(x -> x.callerClass() + "#" + x.caller()).toList(), "the call from outside the place miscounted");
-        assertEquals(1, m.atPlace().get(HOOK).size(), "the call at the place miscounted");
-        assertTrue(countMoves(Map.of(HOOK, 0), m.outsideCounts(), Map.of()).contains("UP 0 -> 1"),
-                "a call from outside a hook's place above its pin passed");
+        assertEquals(Set.of(HOOK, WRITER), m.hookTypes().keySet(), "the planted hooks unseen");
+        String s = "PlantedScoreboardSeam$";
+        List<String> wrapped = List.of(
+                "com.legend.testplan.PlantedScoreboardGate#isTheEdges -> " + s + "Gate.isTheEdges",
+                OUTSIDER + "#through -> " + s + "Gate.isTheEdges",
+                OUTSIDER + "#through -> PlantedScoreboardGate.isTheEdges",
+                OUTSIDER + "#through -> " + s + "Holder.act",
+                OUTSIDER + "#through -> " + s + "Hook.act");
+        List<String> direct = List.of(
+                SEAM + "$Gate#answer -> " + s + "Hook.isTheEdges",
+                SEAM + "$Holder#act -> " + s + "Hook.act",
+                SEAM + "$Relay#act -> " + s + "Hook.act",
+                SEAM + "$Relay#isTheEdges -> " + s + "Hook.isTheEdges",
+                OUTSIDER + "#once -> " + s + "Hook.act",
+                OUTSIDER + "#through -> " + s + "Hook.act &");
+        List<String> atTheStep = List.of(SEAM + "$Step#step -> " + s + "Hook.act");
+        List<String> intoTheStep = List.of(OUTSIDER + "#again -> " + s + "Step.step", OUTSIDER + "#once -> " + s
+                + "Step.step");
+        List<String> raw = new ArrayList<>(wrapped);
+        raw.addAll(direct);
+        raw.addAll(atTheStep);
+        raw.addAll(intoTheStep);
+        assertEquals(raw.stream().sorted().toList(), pairs(m.raw().get(HOOK)), "the raw calls into the hook miscounted");
+        assertEquals(pairs(m.raw().get(HOOK)), pairs(m.method().get(HOOK)), "the edge implements every method of it");
+        List<String> under = new ArrayList<>(wrapped);
+        under.addAll(direct);
+        assertEquals(under.stream().sorted().toList(), pairs(m.counted().get(HOOK)),
+                "the calls from outside the place miscounted");
+        assertEquals(atTheStep, pairs(m.atPlace().get(HOOK)), "the call at the place miscounted");
+        assertTrue(callMoves(Map.of(HOOK, c(0, 0, 0, 0)), Map.of(HOOK, m.calls().get(HOOK)), false).contains("UP 0 -> 14"),
+                "a call into a hook above its pin passed");
+    }
+
+    /** M1 and M2 bite at the method level: the concrete writer the edge subclasses is a hook type, its hook the one
+     *  method the edge overrides; a call of a method the edge does not override counts raw, not at the method level, and
+     *  the writer calling itself counts nowhere. */
+    @Test
+    void m2_bitesTheConcreteSuperclassAtTheMethodLevel() {
+        Scoreboard m = planted();
+        assertTrue(m.hookTypes().get(WRITER).contains("concrete"), "the concrete superclass path unseen");
+        assertEquals(Set.of("raw(java.lang.String)"), m.hooked().get(WRITER), "the overridden method miscounted");
+        String s = "PlantedScoreboardSeam$";
+        assertEquals(List.of(OUTSIDER + "#through -> " + s + "Writer.raw", OUTSIDER + "#through -> " + s
+                + "Writer.render"), pairs(m.raw().get(WRITER)), "the raw calls into the writer miscounted");
+        assertEquals(List.of(OUTSIDER + "#through -> " + s + "Writer.raw"), pairs(m.method().get(WRITER)),
+                "the method-level calls into the writer miscounted");
+    }
+
+    /** THE LABELS bite: a label that moves is refused, and a drop of the proposal's count the raw count does not match is
+     *  refused even with the labels' pin moved beside it. */
+    @Test
+    void labels_biteAMoveAndADropByALabel() {
+        Map<String, Proposal> moved = Map.of(HOOK, layer("planted: a session's edit"));
+        String moves = labelMoves(labelLines(PLANTED_PROPOSED, Map.of()), labelLines(moved, Map.of()));
+        assertTrue(moves.contains("A LABEL MOVED IN (refused") && moves.contains("A LABEL MOVED OUT (refused"),
+                "a label's move passed: " + moves);
+        assertTrue(callMoves(Map.of(HOOK, c(14, 14, 11, 0)), Map.of(HOOK, c(14, 14, 0, 11)), false)
+                .contains("DOWN 11 -> 0 counted under the proposal (refused: the raw count fell 0: a label's drop"),
+                "a drop by a label passed");
+        assertTrue(callMoves(Map.of(HOOK, c(14, 14, 11, 0)), Map.of(HOOK, c(3, 3, 0, 0)), false)
+                .contains("DOWN 11 -> 0 counted under the proposal (pin it down"), "a drop the code made was refused");
+        assertTrue(countMoves(Map.of("x", 2), Map.of("x", 1), Map.of(), true, true).contains("refused: the labels moved"),
+                "a drop the moved labels decide passed");
     }
 
     /** M3 bites: two ways into the planted point (the outsider's two calls of its step) against a pin of one read UP. */
@@ -1567,16 +2177,28 @@ class OneSeamScoreboardTest {
         Scoreboard m = planted();
         assertEquals(Map.of("AFTER_INLINING", 2, "DOOR_INPUT", 0, "HARNESS", 0), m.waysIntoPoints(),
                 "the ways into the planted point miscounted");
-        assertTrue(countMoves(Map.of("AFTER_INLINING", 1, "DOOR_INPUT", 0, "HARNESS", 0), m.waysIntoPoints(), Map.of())
-                .contains("UP 1 -> 2"), "a second way into a point passed");
+        assertTrue(countMoves(Map.of("AFTER_INLINING", 1, "DOOR_INPUT", 0, "HARNESS", 0), m.waysIntoPoints(), Map.of(),
+                true, false).contains("UP 1 -> 2"), "a second way into a point passed");
     }
 
-    /** M4 bites: the planted hook's "what am I" method is a flag, and a new one is refused. */
+    /** M4 bites: the planted hook's "what am I" method is a flag at both levels; the writer's capability question, which
+     *  the edge never overrides, at the raw level alone; a new one is refused. */
     @Test
     void m4_bitesAWhatAmIMethod() {
         Scoreboard m = planted();
-        assertEquals(Set.of(HOOK + "#isTheEdges"), m.flags(), "the planted flag unseen");
+        assertEquals(Set.of(HOOK + "#isTheEdges", WRITER + "#quick"), m.flags(), "the planted flags unseen");
+        assertEquals(Set.of(HOOK + "#isTheEdges"), m.methodFlags(), "the method-level flags miscounted");
         assertTrue(rowMoves(Set.of(), m.flags()).contains("NEW"), "a new flag passed");
+    }
+
+    /** The named objects bite: the product's do-nothing object of the hook, read by name from another class. */
+    @Test
+    void namedObjects_biteAProductObjectChosenByName() {
+        Scoreboard m = planted();
+        assertEquals(Set.of(SEAM + ".NONE (" + HOOK + ")"), m.named().keySet(), "the named object unseen");
+        assertEquals(1, m.named().get(SEAM + ".NONE (" + HOOK + ")").size(), "its read miscounted");
+        assertTrue(countMoves(Map.of(), m.namedCounts(), Map.of(), false, false).contains("NEW"),
+                "a new named object passed");
     }
 
     /** M5 bites: a method's function parameter, a field and a record's component, each filled by the edge. */
@@ -1590,28 +2212,44 @@ class OneSeamScoreboardTest {
         assertTrue(rowMoves(Set.of(), m.functionDoorRows()).contains("NEW"), "a new function door passed");
     }
 
-    /** M6 bites: a boolean and an enumeration the edge hands over, and a record's Boolean component it sets. */
+    /** M6 bites: a boolean and an enumeration the edge hands over, a record's Boolean component it sets, and the edition
+     *  handed over with a flag beside it; each kind check: EDGE_ALONE with a caller outside the edge, EDITION with a flag
+     *  beside the edition and with none, and the rows of kind FLAG going up. */
     @Test
-    void m6_bitesABooleanAndAnEnumTheEdgeHandsOver() {
+    void m6_bitesAFlagTheEdgeHandsOverAndEachKindCheck() {
         Scoreboard m = planted();
-        assertEquals(Set.of(SEAM + "$FlagDoor.take(boolean, " + SEAM + "$FlagDoor$Mode) <- " + EDGE,
-                "record " + SEAM + "$FlagDoor$Carried.<init>(java.lang.Boolean) <- " + EDGE),
+        String take = SEAM + "$FlagDoor.take(boolean, " + SEAM + "$FlagDoor$Mode) <- " + EDGE;
+        String typed = SEAM + "$FlagDoor.typed(com.legend.compiler.spec.edition.Edition, boolean) <- " + EDGE;
+        assertEquals(Set.of(take, typed, "record " + SEAM + "$FlagDoor$Carried.<init>(java.lang.Boolean) <- " + EDGE),
                 m.flagDoorRows(), "the planted flag doors miscounted");
         assertTrue(rowMoves(Set.of(), m.flagDoorRows()).contains("NEW"), "a new flag door passed");
+        assertTrue(kindProblems(m.flagDoors(), Map.of(take, new Kinded(DoorKind.EDGE_ALONE, "planted")))
+                .contains("KINDED EDGE_ALONE BUT CALLED OUTSIDE THE EDGE"), "EDGE_ALONE with a product caller passed");
+        assertTrue(kindProblems(m.flagDoors(), Map.of(typed, new Kinded(DoorKind.EDITION, "planted")))
+                .contains("A FLAG BESIDE THE EDITION"), "a flag beside the edition passed");
+        assertTrue(kindProblems(m.flagDoors(), Map.of(take, new Kinded(DoorKind.EDITION, "planted")))
+                .contains("NO EDITION IN IT"), "EDITION with no edition passed");
+        long flags = flagKinded(m.flagDoorRows(), Map.of(take, new Kinded(DoorKind.FLAG, "planted")));
+        assertTrue(totalMove("THE ROWS OF KIND FLAG", 0, (int) flags, false).contains("0 -> 1 (refused"),
+                "a FLAG row more passed");
     }
 
-    /** M7 bites: the edge-only type's variant tested by an instanceof, and the type by a pattern switch's label,
-     *  outside the edge. */
+    /** M7 bites: the edge-only type's variant tested by an instanceof, the type by a pattern switch's label and by a
+     *  standalone cast, the hook's class tested, the product's object of it compared by identity, and its class literal
+     *  compared, outside the edge. */
     @Test
-    void m7_bitesAnEdgeOnlyTypeCheckedOutsideTheEdge() {
+    void m7_bitesAnEdgeOnlyTypeCheckedAndAClassTestedOutsideTheEdge() {
         Scoreboard m = planted();
         assertTrue(m.edgeOnlyTypes().containsKey(SEAM + "$EdgeOnly")
                 && m.edgeOnlyTypes().containsKey(SEAM + "$EdgeOnly$Made"), "the planted edge-only types unseen: "
                 + m.edgeOnlyTypes());
-        Set<String> rows = m.edgeOnlyCheckRows();
-        assertTrue(rows.contains(SEAM + "$EdgeOnly$Made <- " + OUTSIDER + " (instanceof)")
-                && rows.contains(SEAM + "$EdgeOnly <- " + OUTSIDER + " (switch_label)"), "the planted checks unseen: "
-                + rows);
-        assertTrue(rowMoves(Set.of(), rows).contains("NEW"), "a new edge-only check passed");
+        assertEquals(Set.of(SEAM + "$EdgeOnly$Made <- " + OUTSIDER + " (instanceof)",
+                SEAM + "$EdgeOnly <- " + OUTSIDER + " (switch_label)",
+                SEAM + "$EdgeOnly <- " + OUTSIDER + " (cast)",
+                HOOK + " <- " + OUTSIDER + " (get_class)",
+                HOOK + " <- " + OUTSIDER + " (identity)",
+                SEAM + "$Product <- " + OUTSIDER + " (class_literal)"), m.edgeOnlyCheckRows(),
+                "the planted checks miscounted");
+        assertTrue(rowMoves(Set.of(), m.edgeOnlyCheckRows()).contains("NEW"), "a new edge-only check passed");
     }
 }

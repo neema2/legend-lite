@@ -19,6 +19,33 @@ public final class PlantedScoreboardOutsider {
         PlantedScoreboardSeam.Step.step(hook);
     }
 
+    /** M2: a static wrapper's caller, its wrapper's wrapper's caller, an instance wrapper's caller, a call through the
+     *  hook's sub-interface (reaching the product's decorator by dispatch), a method reference to the hook, and the product's concrete writer called twice: once its
+     *  overridden method, once a method the edge does not override. */
+    static Object through(PlantedScoreboardSeam.Hook hook, PlantedScoreboardSeam.SubHook sub,
+            PlantedScoreboardSeam.Writer writer) {
+        boolean a = PlantedScoreboardSeam.Gate.isTheEdges(hook);
+        boolean b = com.legend.testplan.PlantedScoreboardGate.isTheEdges(hook);
+        new PlantedScoreboardSeam.Holder(hook).act();
+        sub.act();
+        Runnable later = hook::act;
+        return a + " " + b + " " + later + writer.raw("y") + writer.render();
+    }
+
+    /** M7: the hook's class tested, the product's named object compared by identity, and a standalone cast of the
+     *  edge-only type. */
+    static Object identity(PlantedScoreboardSeam.Hook hook, Object answer) {
+        if (hook.getClass() != PlantedScoreboardSeam.Product.class || hook == PlantedScoreboardSeam.NONE) {
+            return ((PlantedScoreboardSeam.EdgeOnly) answer).toString();
+        }
+        return null;
+    }
+
+    /** M6: the product handing the planted flag door a value of its own (so the door is no edge's alone). */
+    static void flags() {
+        PlantedScoreboardSeam.FlagDoor.take(false, PlantedScoreboardSeam.FlagDoor.Mode.LITE);
+    }
+
     /** M3: a second way into the place. */
     static void again(PlantedScoreboardSeam.Hook hook) {
         PlantedScoreboardSeam.Step.step(hook);
