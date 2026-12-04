@@ -178,6 +178,9 @@ COMPAT_GUARD_SRCS = [
     # types checked outside the edge, from the compiled classes, pinned exactly; its bytecode reader, and its bites' plants
     "src/test/java/com/legend/OneSeamScoreboardTest.java",
     "src/test/java/com/legend/TypeCheckSites.java",
+    "src/test/java/com/legend/testplan/PlantedScoreboardSeam.java",
+    "src/test/java/com/legend/compat/PlantedScoreboardEdge.java",
+    "src/test/java/com/legend/testexec/PlantedScoreboardOutsider.java",
 ]
 
 # The core's ArchitectureTest rules that hold of every class whatever its module: run again here, over every module's
