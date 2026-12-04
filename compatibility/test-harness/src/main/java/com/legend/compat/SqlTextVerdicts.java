@@ -1255,6 +1255,12 @@ final class SqlTextVerdicts {
 
     static @com.legend.base.Nullable TypedNativeCall findPlanProducer(
             TypedSpec t, List<TypedSpec> letPrefix) {
+        if (executesAPlan(t, letPrefix)) {
+            // SPIKE E3 (revised): a side that executes the plan holds its rows, not the plan's text (the narrow run of
+            // 2026-12-04: the door claimed executeProjectWithNestedDerivedProperty here, its response let's value
+            // already holding the helper's executionPlan(...)->execute(...), never through the look-through)
+            return null;
+        }
         java.util.ArrayDeque<TypedSpec> work = new java.util.ArrayDeque<>();
         work.add(t);
         java.util.Set<String> seenVars = new java.util.HashSet<>();
