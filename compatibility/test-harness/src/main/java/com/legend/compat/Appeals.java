@@ -99,27 +99,10 @@ final class Appeals implements com.legend.testexec.EdgeHearing {
     // side answers
 
     @Override
-    public String printedText(com.legend.testexecutionplan.Extension print,
-            List<com.legend.executionplan.ExecutionPlan.Column> columns, List<List<Object>> rows) {
-        return PrintedSides.text(print, columns, rows);
-    }
-
-    @Override
-    public List<String> printedLines(com.legend.testexecutionplan.Extension print,
-            List<com.legend.executionplan.ExecutionPlan.Column> columns, List<List<Object>> rows) {
-        return PrintedSides.lines(print, columns, rows);
-    }
-
-    @Override
-    public long printedInteger(com.legend.testexecutionplan.Extension print,
-            List<com.legend.executionplan.ExecutionPlan.Column> columns, List<List<Object>> rows) {
-        return PrintedSides.integer(print, columns, rows);
-    }
-
-    @Override
-    public boolean printedBoolean(com.legend.testexecutionplan.Extension print,
-            List<com.legend.executionplan.ExecutionPlan.Column> columns, List<List<Object>> rows) {
-        return PrintedSides.truth(print, columns, rows);
+    public com.legend.testexecutionplan.PrintedAnswer printed(com.legend.testexecutionplan.Extension print,
+            TestPlan.Side.Printed.Answers answers, boolean oneValue, List<ExecutionPlan.Column> columns,
+            List<List<Object>> rows) {
+        return PrintedSides.answer(print, answers, oneValue, columns, rows);
     }
 
     @Override

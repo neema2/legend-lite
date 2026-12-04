@@ -329,7 +329,10 @@
 > slices (`edge/PrintedRelations.lift`); a test body's sides since 2026-11-29 -- the door marks each print that is an
 > assert's argument (`compat/UpstreamPrints.marked`), the test planner plans its operand as any side
 > (`testplan/JudgePlans.plannedSide`), and the run hands the side's typed rows to the edge where it shapes them for the
-> host judge (`testexec/EdgeHearing`'s four `printed...` members, one per answer the plan states, `compat/PrintedSides`). The read before the body it replaced is deleted.
+> host judge (`testexec/EdgeHearing#printed`, one member the run calls once, answering a typed
+> `testexecutionplan.PrintedAnswer`, one variant per answer the plan states, each giving its own value rows;
+> `compat/PrintedSides`; the one-seam program's build C, 2026-12-04: four `printed...` members, one per answer, until
+> then). The read before the body it replaced is deleted.
 > The measurement (no recorded answer moved in the corpus or PCT's channel B; about 345 fewer statements a corpus run)
 > is `docs/records/edition-homework/step8/print-rule-spike-2026-11-28.md`; the design is
 > `docs/records/edition-homework/step8/printed-asserts-design-2026-11-28/README.md` (section 11); the five tenets are

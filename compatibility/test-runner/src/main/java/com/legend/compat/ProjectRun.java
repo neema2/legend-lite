@@ -53,27 +53,10 @@ public enum ProjectRun implements com.legend.testexec.EdgeRun {
         // the side answers -- as the corpus's hearing prints (compat.Appeals)
 
         @Override
-        public String printedText(com.legend.testexecutionplan.Extension print, List<ExecutionPlan.Column> columns,
+        public com.legend.testexecutionplan.PrintedAnswer printed(com.legend.testexecutionplan.Extension print,
+                TestPlan.Side.Printed.Answers answers, boolean oneValue, List<ExecutionPlan.Column> columns,
                 List<List<Object>> rows) {
-            return PrintedSides.text(print, columns, rows);
-        }
-
-        @Override
-        public List<String> printedLines(com.legend.testexecutionplan.Extension print,
-                List<ExecutionPlan.Column> columns, List<List<Object>> rows) {
-            return PrintedSides.lines(print, columns, rows);
-        }
-
-        @Override
-        public long printedInteger(com.legend.testexecutionplan.Extension print, List<ExecutionPlan.Column> columns,
-                List<List<Object>> rows) {
-            return PrintedSides.integer(print, columns, rows);
-        }
-
-        @Override
-        public boolean printedBoolean(com.legend.testexecutionplan.Extension print,
-                List<ExecutionPlan.Column> columns, List<List<Object>> rows) {
-            return PrintedSides.truth(print, columns, rows);
+            return PrintedSides.answer(print, answers, oneValue, columns, rows);
         }
 
         @Override

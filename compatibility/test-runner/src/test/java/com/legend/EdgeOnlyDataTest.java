@@ -123,6 +123,14 @@ class EdgeOnlyDataTest {
             // lane alone: gone the same day, when builtin.WrittenAs merged into the call's own record -- the user, "ideally
             // merges into one way of writing", then "Okay agree with all" -- and its readers ask the call, writtenId,
             // writtenName and writtenArgs, the same in every edition)
+            Map.entry("variant com.legend.testexecutionplan.PrintedAnswer$BooleanValue: by the edge",
+                    "RULED_PENDING (2026-12-04, the one-seam program's build C): the typed answer of the ruled hook EdgeHearing#printed, made by the edge's printer and read by the run (its columns and rows); PENDING THE USER'S WORD (posted 2026-12-04)"),
+            Map.entry("variant com.legend.testexecutionplan.PrintedAnswer$IntegerValue: by the edge",
+                    "RULED_PENDING (2026-12-04, the one-seam program's build C): the typed answer of the ruled hook EdgeHearing#printed, made by the edge's printer and read by the run (its columns and rows); PENDING THE USER'S WORD (posted 2026-12-04)"),
+            Map.entry("variant com.legend.testexecutionplan.PrintedAnswer$Lines: by the edge",
+                    "RULED_PENDING (2026-12-04, the one-seam program's build C): the typed answer of the ruled hook EdgeHearing#printed, made by the edge's printer and read by the run (its columns and rows); PENDING THE USER'S WORD (posted 2026-12-04)"),
+            Map.entry("variant com.legend.testexecutionplan.PrintedAnswer$Text: by the edge",
+                    "RULED_PENDING (2026-12-04, the one-seam program's build C): the typed answer of the ruled hook EdgeHearing#printed, made by the edge's printer and read by the run (its columns and rows); PENDING THE USER'S WORD (posted 2026-12-04)"),
             // the user's pending proposal A
             Map.entry("component com.legend.executionplan.ExecutionPlan$Sql#tree: by none",
                     "RULED_PENDING (2026-11-18): the user's proposal A -- drop the unread MIR tree from run plans (G11)"),

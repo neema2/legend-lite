@@ -8,6 +8,7 @@ import com.legend.exec.Sessions;
 import com.legend.executionplan.ExecutionPlan;
 import com.legend.testexecutionplan.AssertListener;
 import com.legend.testexecutionplan.HostJudgment;
+import com.legend.testexecutionplan.PrintedAnswer;
 import com.legend.testexecutionplan.TestPlan;
 import com.legend.testexecutionplan.TypedSide;
 
@@ -51,25 +52,16 @@ public interface EdgeHearing {
     // for the side's typed rows -- its columns with their types, its rows of typed values -- by the edge's own typed
     // record of which print it was and which string functions followed (TestPlan.Side.Printed's print: the plan's
     // extension point, the edge's record; until 2026-11-30 a text note, the user: "Have to fix this properly in A").
-    // One member per answer, the one the plan states for the side (TestPlan.Side.Printed.Answers), so each is typed in
-    // and out (the user, 2026-11-29, of this hook: "okay makes sense at least make it all strongly typed both ways in
-    // and out"). The edge prints; it compares nothing. The product's hearing refuses each by name.
+    // Typed in and out (the user, 2026-11-29, of this hook: "okay makes sense at least make it all strongly typed both
+    // ways in and out"). The edge prints; it compares nothing. The product's hearing refuses it by name.
 
-    /** The side's text. */
-    String printedText(com.legend.testexecutionplan.Extension print,
-            List<com.legend.executionplan.ExecutionPlan.Column> columns, List<List<Object>> rows);
-
-    /** The side's text as its lines, or the pieces a final {@code split} cuts it into. */
-    List<String> printedLines(com.legend.testexecutionplan.Extension print,
-            List<com.legend.executionplan.ExecutionPlan.Column> columns, List<List<Object>> rows);
-
-    /** The Integer the string functions after the print answer over the side's text (a length, an index). */
-    long printedInteger(com.legend.testexecutionplan.Extension print,
-            List<com.legend.executionplan.ExecutionPlan.Column> columns, List<List<Object>> rows);
-
-    /** The Boolean the string functions after the print answer over the side's text. */
-    boolean printedBoolean(com.legend.testexecutionplan.Extension print,
-            List<com.legend.executionplan.ExecutionPlan.Column> columns, List<List<Object>> rows);
+    /** The side's answer: {@code columns} and {@code rows}, the side's operand as the run read it, printed by
+     *  {@code print}, the edge's record, as the {@code answers} the plan states for the side, typed
+     *  ({@link PrintedAnswer}); {@code oneValue}: the print is of one value, so an operand that holds none answers no
+     *  value. ONE member, called once by the run (the one-seam program's build C, 2026-12-04: four until then, one per
+     *  answer, each called at its own arm of a switch the run made on the plan's {@code Answers}). */
+    PrintedAnswer printed(com.legend.testexecutionplan.Extension print, TestPlan.Side.Printed.Answers answers,
+            boolean oneValue, List<com.legend.executionplan.ExecutionPlan.Column> columns, List<List<Object>> rows);
 
     /** The message an assertError matches a caught {@code error} by (K10 of the edge audit, the orchestrator's ruling
      *  (A) of 2026-11-17): lite's runs, the error's own message; the edge's, legend-pure's words of it (a raise of a

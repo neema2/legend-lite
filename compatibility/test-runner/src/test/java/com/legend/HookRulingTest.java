@@ -55,11 +55,14 @@ class HookRulingTest {
                     // to them as "the one new member on the ruled hook testexec/EdgeHearing (printed)": "A9 okay makes
                     // sense at least make it all strongly typed both ways in and out, yeah?" The print is the edge's typed
                     // record since 2026-11-30 (a text note until then; the user: "Have to fix this properly in A").
-                    // The product refuses each
-                    () -> productHearing().printedText(anyPrint(), List.of(), List.of()),
-                    () -> productHearing().printedLines(anyPrint(), List.of(), List.of()),
-                    () -> productHearing().printedInteger(anyPrint(), List.of(), List.of()),
-                    () -> productHearing().printedBoolean(anyPrint(), List.of(), List.of()))),
+                    // The product refuses it. (2026-12-04, the one-seam program's build C: the four members, one per
+                    // answer, are ONE, called once by the run -- still typed in and out, its answer a sealed type of
+                    // the test plan's library, testexecutionplan.PrintedAnswer, one variant per answer, so the run
+                    // makes no switch; NARROWS the hook, PENDING THE USER'S WORD (posted 2026-12-04) as a re-typing of
+                    // a ruled hook. The product refuses every printed side, an empty one too: NoEdgeRunPrintedTest)
+                    () -> productHearing().printed(anyPrint(),
+                            com.legend.testexecutionplan.TestPlan.Side.Printed.Answers.TEXT, true, List.of(),
+                            List.of()))),
                     // (rowAppealed, the database judge's row appeal: the member deleted with its path, NARROWS A HOOK
                     // THE USER RULED -- A4 of the compatibility program, stage A ratified by the user 2026-11-19; moved
                     // down by the user's ruling of 2026-11-19 ~20:45 ("Approved to move guards down"))

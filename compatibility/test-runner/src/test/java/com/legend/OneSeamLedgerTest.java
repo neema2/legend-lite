@@ -186,7 +186,9 @@ class OneSeamLedgerTest {
             Map.entry("com.legend.test.Audience", 4),
             Map.entry("com.legend.testdatagen.TestDataPlanner$Queries", 2),
             Map.entry("com.legend.testdatagen.TestDataPlanner$Views", 1),
-            Map.entry("com.legend.testexec.EdgeHearing", 13),
+            // 13 -> 10 (2026-12-04, the one-seam program's build C, a shrink: the run's four printed sides, one member
+            // each, are one call, TestRunner$Moved#printed; an error's words stay one call, BodyRun#caughtMessage)
+            Map.entry("com.legend.testexec.EdgeHearing", 10),
             Map.entry("com.legend.testexec.EdgeRun", 3),
             Map.entry("com.legend.testexec.SideReader", 5),
             Map.entry("com.legend.testexecutionplan.AssertListener", 10),

@@ -197,6 +197,26 @@ public final class PrintedSides {
         return p;
     }
 
+    /** THE SIDE'S ANSWER, TYPED (the one-seam program's build C, 2026-12-04; the run hands a printed side's operand
+     *  rows to its hearing once and takes this back): upstream's print of {@code rows} by {@code print}, as the
+     *  {@code answers} the plan states for the side; where the print is of one value ({@code oneValue}) and the
+     *  operand holds none, no value -- the side is empty where one value is declared (the run's own rule until this
+     *  build, moved here with the switch). */
+    public static com.legend.testexecutionplan.PrintedAnswer answer(com.legend.testexecutionplan.Extension print,
+            com.legend.testexecutionplan.TestPlan.Side.Printed.Answers answers, boolean oneValue,
+            List<ExecutionPlan.Column> columns, List<List<Object>> rows) {
+        boolean none = oneValue && (rows.isEmpty() || rows.get(0).get(0) == null);
+        return switch (answers) {
+            case TEXT -> new com.legend.testexecutionplan.PrintedAnswer.Text(none ? null : text(print, columns, rows));
+            case LINES -> new com.legend.testexecutionplan.PrintedAnswer.Lines(
+                    none ? List.of() : lines(print, columns, rows));
+            case INTEGER -> new com.legend.testexecutionplan.PrintedAnswer.IntegerValue(
+                    none ? null : Long.valueOf(integer(print, columns, rows)));
+            case BOOLEAN -> new com.legend.testexecutionplan.PrintedAnswer.BooleanValue(
+                    none ? null : Boolean.valueOf(truth(print, columns, rows)));
+        };
+    }
+
     /** The side's text: what upstream prints for {@code rows} by {@code print}, its tail applied. */
     public static String text(com.legend.testexecutionplan.Extension print, List<ExecutionPlan.Column> columns,
             List<List<Object>> rows) {

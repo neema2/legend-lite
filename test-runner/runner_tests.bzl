@@ -46,6 +46,8 @@ TEST_RUNNER_TEST_SRCS = [
     "src/test/java/com/legend/testexec/FailuresAtTheirTurnTest.java",
     "src/test/java/com/legend/testexec/InstanceIdentityTest.java",
     "src/test/java/com/legend/testexec/IsolatedRunTest.java",
+    # a printed side at a run with no edge refused by name, an empty one too (the one-seam program's build C, 2026-12-04)
+    "src/test/java/com/legend/testexec/NoEdgeRunPrintedTest.java",
     "src/test/java/com/legend/testexec/PureAssertsTest.java",
     "src/test/java/com/legend/testexec/RootLoopsRejectionTest.java",
     "src/test/java/com/legend/testexec/SideShapesHoldingTest.java",
