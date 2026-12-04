@@ -1,0 +1,43 @@
+EXIT 3
+=== duckdb: [corpus2] pass=2277 fail=279 skipped=7 of 2613 in 138s
+fail-roster IDENTICAL
+skipped-roster IDENTICAL
+unordered-register IDENTICAL
+messages IDENTICAL
+[corpus2] accepted divergences 50
+replays (1639) IDENTICAL to D5
+[corpus2] referee golden-fanout-collapsed=1
+[corpus2] referee golden-stitch-keys-dropped=11
+[corpus2] referee page-membership=45
+[corpus2] statement-origins body=301 let=1939 mirror_seed=88996 other=6358 referee_golden=1646 referee_ours=1741 seed=3708 session=5207 statement=21 system=157
+=== h2: [corpus2] pass=2148 fail=414 skipped=7 of 2613 in 101s
+fail-roster IDENTICAL
+skipped-roster IDENTICAL
+unordered-register IDENTICAL
+messages IDENTICAL
+[corpus2] accepted divergences 44
+replays (1599) IDENTICAL to D5
+[corpus2] referee golden-fanout-collapsed=1
+[corpus2] referee golden-stitch-keys-dropped=11
+[corpus2] referee page-membership=45
+[corpus2] statement-origins body=301 let=1850 mirror_seed=87167 other=5942 referee_golden=1606 referee_ours=1701 seed=3710 session=6659 statement=21 system=157
+== duckdb door=1515 generic=1513 arm=181
+     45 assertEquals golden=false
+    743 assertEquals golden=true
+    300 assertEqualsH2Compatible golden=true
+      7 assertSameSQL golden=false
+    420 assertSameSQL golden=true
+    145 assertEquals
+      6 assertEqualsH2Compatible
+     30 assertSameSQL
+== h2 door=1515 generic=1496 arm=180
+     45 assertEquals golden=false
+    743 assertEquals golden=true
+    300 assertEqualsH2Compatible golden=true
+      7 assertSameSQL golden=false
+    420 assertSameSQL golden=true
+    145 assertEquals
+      6 assertEqualsH2Compatible
+     29 assertSameSQL
+
+[exited with code 0]
