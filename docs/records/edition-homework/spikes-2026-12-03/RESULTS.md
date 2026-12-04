@@ -169,6 +169,38 @@ must do differently:
    `SystemEditionReadsLedgerTest`, which grows by two keys while five leave and so needs the user's word (keeping the
    `caught` call in `BodyRun` avoids one of the two).
 
+### Build C: built, green against the baseline, as reported (branch `claude/build-c-print-f4703r`, `5c559a27`, two commits); its independent audit pending
+
+**What was built** (its session's report, against the audit's conditions).
+- *One typed member.* `EdgeHearing`'s four printed members are one, `PrintedAnswer printed(print, answers, oneValue,
+  columns, rows)`, called once in `TestRunner.Moved#printed`. `testexecutionplan.PrintedAnswer` is sealed (a text, its
+  lines, an Integer, a Boolean); each variant gives its own columns and rows, so the run makes no switch and the edge
+  makes no column facts. The edge is handed the print's record, the answer the plan states, the one-value mark and the
+  operand's columns and rows, not its statement. The product's hearing refuses every printed side by name, the empty
+  one included (`NoEdgeRunPrintedTest`).
+- *An error's words asked once,* at `BodyRun#caughtMessage` (kept, so no edition-reads key is added), the three
+  catches of `AssertErrorRuns` handing the error to their one verdict.
+- *The edge's hearings refuse any judge but the host's* when they are opened (`ProjectRun#hostJudged`, called by
+  `ProjectRun.open` and `AppealRun.open`; `HostJudgeAloneTest`: both hearings under the host's judge, the database's
+  and both).
+- *Lite's words in one function,* `NoEdgeRun#productWords`, called by the product's hearing and by the database
+  judge's binding; no copy in `TestRun`.
+- `AGENTS.md`'s print rule amended.
+
+**Measured, as reported.** Corpus DuckDB 2,277 / 279 / 7 and H2 2,148 / 414 / 7, the three rosters byte-identical a
+lane, the failure messages' diff empty. The focused round 42 of 42. PCT's channel A on DuckDB and H2 green. Channel B:
+legend-pure's door on DuckDB green; H2's relation suite green; lite's door under both judges 4 of 5 green -- the fifth,
+`//pct:pct_channel_b_lite_essential`, is RED ON THE BASE TOO ("Essential judge characters grew: 667997 > 667950", a
+planning-only size pin; its outcome lines identical on base and build). Where those 47 characters came from is asked
+of the baseline session. No target runs the corpus at legend-pure's door. Not run: Postgres, the cloud lanes. By the
+first guard's measure: call sites 297 -> 294 (`EdgeHearing` 13 -> 10).
+
+**Guard rows it marks PENDING THE USER'S WORD** (seven): in the edition-reads ledger, one key where four of the same
+caller and hook left (`TestRunner -> EdgeHearing.printed`), and two new ones (`AppealRun -> ProjectRun.hostJudged`,
+the refusal; `TestRun -> NoEdgeRun.productWords`, the database judge's binding); a line pin (`AssertErrorRuns` 56 ->
+57); `PrintedAnswer`'s four constructors as members the edge alone calls; its four variants as data the edge alone
+makes; the ruled hook re-typed, four members to one.
+
 ## Spike D, an SQL-text assert judged at the verdict: the approach stands, with conditions (branch `claude/spike-d-replay-f4703r`, code `efefdb60`; audited; two follow-up measurements running)
 
 **D1, the question.** For one shape -- `assertEquals('<golden sql>', toSQLString({|...}, mapping, DatabaseType.H2,
