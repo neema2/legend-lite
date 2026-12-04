@@ -123,6 +123,16 @@ final class EngineH2Referee implements RefereeBackend {
     }
 
     private static Driver load() throws SQLException {
+        // SPIKE (the referee rebuild, step 1, 2026-12-04): the product's own H2 (lite's 2.5.252, the driver the product
+        // connects with), in legend-engine's settings, MODE=LEGACY and DEFAULT_NULL_ORDERING=HIGH (the URL above): the
+        // reference database as a connection the product could open, its mode its own data
+        if (Boolean.TRUE) {
+            return java.sql.DriverManager.getDriver("jdbc:h2:mem:spike");
+        }
+        return legendEnginesH2();
+    }
+
+    private static Driver legendEnginesH2() throws SQLException {
         if (System.getProperty(JAR) == null && System.getProperty(JAR + ".rlocation") == null) {
             throw new SQLException("the replay referee's H2 (legend-engine's 2.1.214) is not given: -D" + JAR
                     + " (a corpus pass's) or -D" + JAR + ".rlocation (a test's) names its jar");

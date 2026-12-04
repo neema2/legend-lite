@@ -1,0 +1,134 @@
+// Copyright 2026 Legend Contributors
+// SPDX-License-Identifier: Apache-2.0
+
+package com.legend.harness;
+
+import com.legend.Compiler;
+import com.legend.compiler.element.ModelContext;
+import com.legend.executionplan.ExecutionPlan;
+import com.legend.model.ConnectionDefinition.DatabaseType;
+import com.legend.testexecutionplan.TypedSide;
+import com.legend.testexec.Equality;
+import com.legend.testexec.HostRules;
+
+import java.sql.Connection;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * SPIKE (the referee rebuild, step 1, 2026-12-04): legend-engine's golden SQL READ BY THE PRODUCT and JUDGED BY THE
+ * PRODUCT'S COMPARISON. The golden is run as an ordinary test body, {@code executeInDb(<golden>, <an H2 connection>)},
+ * planned by the test planner and run by exec on the referee's own connection (lite's H2, legend-engine's settings: the
+ * plan's target carries them as connection data, {@code PureText.EDGE_CONNECTION}); its rows come back typed as exec
+ * types a raw grid's (the driver's own kinds). The two sides are then compared by the host judge's {@code Equality}
+ * (lite's rules: same kind and same value, an Integer and a Decimal by value; in order where our chain is ordered, as a
+ * multiset where it is not), columns by position (the door would write the golden side's rename to our names: counted
+ * where they differ). What this stands in for, in the design: the door's rewrite of the assert into a program over two
+ * connections; here only the golden's read and the comparison are the product's, the plumbing is the harness's.
+ */
+final class ProductGolden {
+
+    private ProductGolden() {
+    }
+
+    /** The reference's model: no store, one runtime on H2 (a connection whose SQL the golden's language is). */
+    private static final String RUNTIME = com.legend.testbackend.StorelessRuntime.RUNTIME;
+
+    private static volatile ModelContext ctx;
+
+    private static ModelContext ctx() {
+        ModelContext c = ctx;
+        if (c == null) {
+            c = Compiler.compileModel(com.legend.testbackend.StorelessRuntime.with("", DatabaseType.H2));
+            ctx = c;
+        }
+        return c;
+    }
+
+    /** A golden's rows as the product reads them. */
+    record Read(List<ExecutionPlan.Column> columns, List<List<Object>> rows) {
+    }
+
+    /** The product's refusal of a golden (it could not be planned or run as a raw read). */
+    static final class Refused extends RuntimeException {
+        Refused(String message, Throwable cause) {
+            super(message, cause);
+        }
+    }
+
+    /** {@code golden} run on {@code referee} by the product. */
+    static Read read(Connection referee, String golden) {
+        String text = golden.replace("\\", "\\\\").replace("'", "\\'").replaceAll("\r?\n", " ");
+        String body = "{|let c = ^meta::external::store::relational::runtime::TestDatabaseConnection("
+                + "type=meta::relational::runtime::DatabaseType.H2);\n"
+                + "meta::relational::metamodel::execute::executeInDb('" + text + "', $c, 0, 1000);}";
+        com.legend.testexec.Collector collector = new com.legend.testexec.Collector();
+        try {
+            ModelContext c = ctx();
+            com.legend.protocol.spec.ValueSpecification parsed = Compiler.parseQuery(body);
+            List<com.legend.protocol.spec.ValueSpecification> statements =
+                    parsed instanceof com.legend.protocol.spec.LambdaFunction lf && lf.parameters().isEmpty()
+                            ? lf.body() : List.of(parsed);
+            com.legend.TypedQuery typed = Compiler.queryResolved(c, Compiler.resolveQuery(statements,
+                    new com.legend.model.ImportScope(List.of()), c));
+            com.legend.testdoor.ExecuteOptions options = com.legend.testdoor.ExecuteOptions.NONE
+                    .withJudgeMode(com.legend.testplan.PlanningOptions.JudgeMode.HOST)
+                    .withStyle(com.legend.edge.PureText.EDGE_CONNECTION);
+            com.legend.testdoor.TestExecution.runProgram(typed, RUNTIME,
+                    com.legend.exec.SessionSource.given(com.legend.testbackend.TestSessions.over(referee)), null,
+                    com.legend.testexec.NoEdgeRun.NONE, options, new com.legend.result.Output.Rows(collector));
+        } catch (RuntimeException e) {
+            String m = String.valueOf(e.getMessage());
+            int nl = m.indexOf('\n');
+            throw new Refused(e.getClass().getSimpleName() + ": " + (nl < 0 ? m : m.substring(0, nl)), e);
+        }
+        com.legend.testexec.Collector.Collected got = collector.collected();
+        return new Read(got.columns(), got.rows());
+    }
+
+    /** The product's verdict of {@code golden} against {@code ours}: null where equal, else why not. */
+    static @com.legend.base.Nullable String judge(Read golden, TypedSide ours, boolean ordered,
+            Map<Integer, Map<String, String>> enumDecode) {
+        int w = ours.columns().size();
+        if (golden.columns().size() != w) {
+            return "arity: golden " + golden.columns().size() + " vs ours " + w;
+        }
+        List<Object> g = new ArrayList<>();
+        for (List<Object> row : golden.rows()) {
+            for (int i = 0; i < w; i++) {
+                Object v = row.get(i);
+                Map<String, String> dec = enumDecode.get(i);
+                if (dec != null && v != null && dec.containsKey(String.valueOf(v))) {
+                    v = dec.get(String.valueOf(v));
+                }
+                g.add(v);
+            }
+        }
+        List<Object> o = new ArrayList<>();
+        for (com.legend.testexecutionplan.Row r : ours.rows()) {
+            o.addAll(r.values());
+        }
+        List<String> gk = golden.columns().stream().map(ExecutionPlan.Column::type).toList();
+        List<String> ok = ours.columns().stream().map(com.legend.testexecutionplan.Column::pureType).toList();
+        List<Equality.Typed> ge = Equality.grid(g, gk);
+        List<Equality.Typed> oe = Equality.grid(o, ok);
+        boolean equal = ordered ? Equality.ordered(ge, oe, HostRules.LITE)
+                : Equality.rowMultiset(ge, oe, w, HostRules.LITE);
+        if (equal) {
+            return null;
+        }
+        if (golden.rows().size() != ours.rows().size()) {
+            return "row-count: golden " + golden.rows().size() + " vs ours " + ours.rows().size();
+        }
+        if (ordered && Equality.rowMultiset(ge, oe, w, HostRules.LITE)) {
+            return "order: the same rows in another order";
+        }
+        for (int i = 0; i < w; i++) {
+            if (!java.util.Objects.equals(gk.get(i), ok.get(i))) {
+                return "kind: column " + i + " golden " + gk.get(i) + " vs ours " + ok.get(i);
+            }
+        }
+        return "values";
+    }
+}

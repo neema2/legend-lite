@@ -733,7 +733,45 @@ public final class RefereeVerify {
     /** Run the golden SELECT on {@code st}, compare rows with the frame
      * as ORDER-INSENSITIVE multisets of normalized cells (shared by the
      * replay referee and the session-direct verify). */
+    /** SPIKE (the referee rebuild, step 1, 2026-12-04): the golden read by the product and judged by the product's
+     *  comparison ({@link ProductGolden}); the referee's own comparison run beside it for the record only. Both
+     *  verdicts printed ({@code [referee-spike] new}); the product's decides. */
     private static @com.legend.base.Nullable String goldenRowsCompare(Statement st,
+            String goldenSql, TypedSide tab,
+            java.util.Map<Integer, java.util.Map<String, String>> enumDecode,
+            com.legend.compat.SqlReplayReferee.ReplayFacts facts)
+            throws SQLException {
+        String product;
+        boolean refused = false;
+        try {
+            product = facts.population() != null
+                    ? "paged: page membership is not a comparison the product has"
+                    : ProductGolden.judge(ProductGolden.read(st.getConnection(), goldenSql), tab, facts.ordered(),
+                            enumDecode);
+            if (facts.population() != null) {
+                refused = true;
+            }
+        } catch (ProductGolden.Refused e) {
+            product = e.getMessage();
+            refused = true;
+        }
+        String old;
+        try {
+            old = goldenRowsCompareOld(st, goldenSql, tab, enumDecode, facts);
+            old = old == null ? "MATCH" : "DIVERGED";
+        } catch (Unverifiable e) {
+            old = "DECLINED";
+        }
+        String now = refused ? "DECLINED" : product == null ? "MATCH" : "DIVERGED";
+        System.err.println("[referee-spike] new\t" + CURRENT_TEST.get() + "\t" + old + "\t" + now + "\t"
+                + (product == null ? "" : product.replace('\t', ' ').replace('\n', ' ')));
+        if (refused) {
+            throw new Unverifiable("product-golden: " + product, null);
+        }
+        return product;
+    }
+
+    private static @com.legend.base.Nullable String goldenRowsCompareOld(Statement st,
             String goldenSql, TypedSide tab,
             java.util.Map<Integer, java.util.Map<String, String>> enumDecode,
             com.legend.compat.SqlReplayReferee.ReplayFacts facts)
