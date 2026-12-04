@@ -619,6 +619,50 @@ deleted, with the corpus unmoved. It is not a build. The build is findings 1, 3 
 re-pinned or ruled, the leftovers deleted, and four words from the user: P1's line, the read on demand as a thing exec
 may do, the reader parameter on the hook, and the failure text of a messaged assert.
 
+## Spike E, an SQL-text assert recognised once at the door: running (session `session_0195rQEksRfwuHAZt47Po8EK`; branch `claude/spike-e-door-text-f4703r`, from spike D5's head; brief in `BRIEFS.md`)
+
+### The interim report: the census (stage 1), as its session reported it, 2026-12-04
+
+The probed run is identical to the baseline on both lanes (counts, the three rosters, every message, all 1,639 and
+1,599 replays as D5's); the probe was print lines in `SqlTextVerdicts`, in the build tree only.
+
+**The shapes the arm plans** (DuckDB / H2: 1,694 / 1,676, and 30 declined a lane):
+
+| Shape | DuckDB / H2 |
+|---|---|
+| `assertEquals(golden, sqlRemoveFormatting($result))`, the executed result's rows | 746 / 740 (and `sql($r)` 44 / 44) |
+| `assertSameSQL(golden, $result)` | 425 / 416 (and its String overload 22 / 21) |
+| `assertEqualsH2Compatible` | 305 / 303 |
+| a `toSQLString` producer (the query never executed by the test) | 63 a lane |
+| a plan text | 46 direct, 30 through a helper |
+
+- The golden is a constant of the plan in all 1,694; at the door it is a literal in 1,500, a let of a literal in 110,
+  a join of literals in 83, a helper's in 1. Our text is read at the step in 50 (plan-text navigations), a constant
+  otherwise. The texts are equal in none of the planned asserts. 1,684 stand at the body's root, 10 inside an
+  unrolled map (the per-dialect `sqlstring` tests), 16 in bodies routed to the system database.
+- **The ways back into the planner, classified.** (a) Stateable at the door before planning: the recognition itself
+  (which helpers are roots, what reaches upstream's text, the arm's own look through user calls), the golden's text
+  for routing where it is a literal or a let of one, the frame behind `$result`, the mapping, class and replay gates,
+  the declines (all static). (b) A fact the planner works out for any side, to be handed over generically: whether a
+  side is a constant and its value; a String side read at the step (the collector's `defer` is "plan the side"); each
+  rows side's plan, shape and planning failure; the target it reads; its own lets. The statement-origin marking is a
+  census label only.
+- **Possibly (c), to be settled in its stages 2 and 3:** (1) the enumerations the referee decodes need the planned
+  rows' column types and the model; (2) the 10 asserts in an unrolled map take their dialect and golden from a list
+  element known only after the planner's unroll; (3) the runtime overload (5) plans its texts and rows under the
+  producer runtime's frame; (4) the 83 goldens that are joins of literals route by a text the door gets only by
+  joining them (none chooses another route today).
+
+Its stage 2 builds the executed-result route (44% of the arm).
+
+**A correction this census makes to what the working session told the user** (the same day, explaining the referee:
+"the test usually only asked for the SQL text and never ran the query"): wrong for about nine asserts in ten. About
+1,555 of the 1,694 are over a result the test EXECUTED; only the 63 `toSQLString` producers never run their query. So
+"our rows" are, for most, the rows the test fetched already. Cross-checked in the pinned legend-engine test sources
+(`probe-count-sqltext-kinds.py.txt`, the relational store's core Pure jar): `sqlRemoveFormatting(` 1,229,
+`assertSameSQL(` 495, `assertEqualsH2Compatible(` 378, `toSQLString(` 112. Corrected to the user at once. The lesson
+is the one already recorded: a claim is checked against the code or a count before it is told.
+
 ## Spike B, the step after inlining as one call: the approach stands, with conditions; build variant (a) (branch `claude/spike-b-one-step-f4703r`; variant (a) `0a86ac48`, variant (b) `05a5d849`; audited)
 
 **The question.** Can the planner hand statements to the step after inlining at ONE point, under a contract that is
