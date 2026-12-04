@@ -241,17 +241,8 @@ public final class BodyPlanner {
         // qualifier's argument keeps its source spelling and reads its let: the corpus's `customer($processingDate,
         // $businessDate)` over an executeLegendQuery lambda's parameters, M10c item 12); and the lets the frames'
         // chains consumed, read free here (a side keeps every consumed let besides, side)
-        Set<String> read = com.legend.compiler.spec.typed.FreeVars.ofBodyReadingTrees(body);
-        lets.forEach((name, value) -> {
-            if (read.contains(name)) {
-                env.queryLets().put(name, value);
-            }
-        });
-        framesLets.forEach((name, value) -> {
-            if (read.contains(name)) {
-                env.queryLets().putIfAbsent(name, value);
-            }
-        });
+        env.queryLets().putAll(lets);
+        framesLets.forEach(env.queryLets()::putIfAbsent);
         return new Inlined(StepAfterInlining.checked(body), lets, env);
     }
 
@@ -286,9 +277,7 @@ public final class BodyPlanner {
             com.legend.compiler.spec.ResultEnvelopeSplice.@Nullable Frames frames) {
         List<TypedSpec> single = new ArrayList<>(letPrefix);
         single.add(value);
-        Inlined side = inlined(single, null, true, false, frames, Map.of(), specs, env);
-        env.queryLets().putAll(side.consumed());
-        return side;
+        return inlined(single, null, true, false, frames, Map.of(), specs, env);
     }
 
     /** {@code side}'s body, prepared and checked, resolved for execution in the environment it was prepared in (the
