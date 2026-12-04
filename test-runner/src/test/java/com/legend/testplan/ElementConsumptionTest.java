@@ -120,8 +120,9 @@ class ElementConsumptionTest {
      *  the one-edition program's commit Y (2026-12-04, register S427, PENDING THE USER'S WORD); this module types in
      *  lite's edition alone (the other editions' rows come with the compatibility edge), so the body is refused here.
      *  PINNED BEFORE: the let consumed by the plan's orchestration argument, the plan's let no element-only let, and the
-     *  body not system-routed. The same analysis is held in legend-pure's edition, as the corpus's door types such a
-     *  body, by BodyRouterParityTest's consumedElementReferencePrograms (its handed body). */
+     *  body not system-routed. Those three checks are held in legend-pure's edition, as a compatibility door types such a
+     *  body, by compatibility's ElementConsumptionEditionTest (the second audit of build 3's fixes, its item 5,
+     *  2026-12-04: until then this javadoc said BodyRouterParityTest held them, which checks only the third). */
     @Test
     void aLetHandingTheElementToAPlanningTimeNativeCarriesNothing() {
         String body = "{| let rt = x::rt(x::DB); let plan = meta::pure::executionPlan::executionPlan(" + QUERY

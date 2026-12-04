@@ -2060,12 +2060,13 @@ class BodyRouterParityTest {
         }
         // NOT RECOGNISED AT THE DOOR (build 1's record lists it): legend-engine's H2-compatible assert over a plan
         // handle's SQL bound by a let -- the product would compare the two texts, lite's own plan SQL among them:
-        // refused by name since build 3 of the one-edition program (2026-12-04, register S427). PINNED BEFORE: "ok",
+        // refused by name since build 3 of the one-edition program (2026-12-04, register S427; by the plan's own
+        // sentence, NativeFn.PLAN_NOT_A_VALUE, since the audit of its follow-ups, F-3). PINNED BEFORE: "ok",
         // the product's comparison of the two texts (lite's plan SQL equal to the golden), and no referee verdict
         Run unclaimed = run(backend, ctx, "x::RT", "{| " + planLet + " let s = " + nav
                 + "; meta::relational::functions::sqlQueryToString::h2::assertEqualsH2Compatible('legacy', '"
                 + pure(planSql) + "', $s);}", "select count(*) from FIRM", FIRM_ROWS, host, SQL_TEXT_DOOR);
-        assertTrue(String.valueOf(unclaimed.outcome).contains("are not a user's to call"), unclaimed.outcome);
+        assertTrue(String.valueOf(unclaimed.outcome).contains("an execution plan is not a value lite computes"), unclaimed.outcome);
         assertFalse(unclaimed.verdicts.toString().contains("refereed"), unclaimed.verdicts.toString());
         // the text differing, the rows agreeing: the referee says MATCH
         Run matched = assertParity(backend, ctx, "x::RT", "{| assertEquals('" + pure(ours) + "', " + producer
@@ -2088,7 +2089,7 @@ class BodyRouterParityTest {
         Run counted = run(backend, ctx, "x::RT", "{| " + planLet + " assertEquals(1,"
                 + " $p.rootExecutionNode.executionNodes->size());}", "select count(*) from FIRM", FIRM_ROWS, host,
                 SQL_TEXT_DOOR);
-        assertTrue(String.valueOf(counted.outcome).contains("are not a user's to call"), counted.outcome);
+        assertTrue(String.valueOf(counted.outcome).contains("an execution plan is not a value lite computes"), counted.outcome);
         assertEquals(0, oursRead(counted), "no rows read for a side that is no text: "
                 + counted.statements);
         // a golden that is no constant (a plan's SQL read by a let): the golden would be a side the step reads, lite's
@@ -2101,7 +2102,7 @@ class BodyRouterParityTest {
             Run refused = run(backend, ctx, "x::RT", noConstant, "select count(*) from FIRM", FIRM_ROWS, host,
                     SQL_TEXT_DOOR);
             String said = refused.refused() != null ? refused.refused() : refused.outcome;
-            assertTrue(String.valueOf(said).contains("are not a user's to call"), "refused by name: " + noConstant
+            assertTrue(String.valueOf(said).contains("an execution plan is not a value lite computes"), "refused by name: " + noConstant
                     + " -> " + said);
             assertFalse(refused.verdicts.toString().contains("refereed"), refused.verdicts.toString());
         }

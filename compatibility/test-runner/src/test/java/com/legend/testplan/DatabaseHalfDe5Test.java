@@ -106,7 +106,8 @@ class DatabaseHalfDe5Test {
      *  docs/records/compat-mapping-errors-followup-2026-11-21.md; until then the error was held for the next assert's
      *  turn, the PR1 re-review's B1). The let was the corpus's plan-handle idiom (testModelConnectionJoin's
      *  `let res = executionPlan(...)`) until build 3 of the one-edition program, 2026-12-04: that body is refused by
-     *  name since, before its mapping is read (register S427), pinned below. */
+     *  name since, before its mapping is read (register S427; by the plan's own sentence since the audit of build 3's
+     *  follow-ups, F-3), pinned below. */
     @Test
     void aLetsMappingErrorRefusesTheBodyAtPlanningUnderEveryJudge() {
         String let = " let r = meta::pure::router::execute(|p::B.all()->project([b|$b.x], ['x']),"
@@ -122,7 +123,9 @@ class DatabaseHalfDe5Test {
             for (PlanningOptions.JudgeMode mode : EDGE_JUDGES) {
                 assertEquals(host, onTheEdge(UNMAPPED, body, mode), mode + ", " + before + ": the host's own refusal");
                 String refused = onTheEdge(UNMAPPED, before + handle, mode);
-                assertTrue(refused.startsWith("NotImplementedException") && refused.contains("are not a user's to call"),
+                // by the plan's own sentence (NativeFn.PLAN_NOT_A_VALUE) since the audit of build 3's follow-ups, its
+                // F-3 (2026-12-04): S427's sentence until then, untrue where the plan types
+                assertTrue(refused.startsWith("NotImplementedException") && refused.contains("an execution plan is not a value lite computes"),
                         mode + ", " + before + ": the plan handle refused by name: " + refused);
             }
         }
