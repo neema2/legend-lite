@@ -704,3 +704,17 @@ and on `2a4d5ede` alike.
   allowed way); held bodies are exact and are re-pinned with a dated reason. Regenerated ONCE on the final
   integrated tree. And one is red on `main` itself (`door_parity_corpus_h2`: `main`'s own drift since 2026-12-01,
   not bisected): the landing's regeneration covers it.
+
+### Landing prep merged (`624aec3`): the two inherited boot failures are named walls
+
+- `WalledBodies` gains `is::testIsPrimitive` and `is::testIsEnum` ("is of a primitive, refused by decision, S463");
+  `SpecBodyCensusTest` reads zero unwalled, and fails with the two named when the walls are removed (shown on the
+  base). Its walled ceiling 26 -> 28, pending the user's word (B10).
+- *For the ONE re-pin of generated numbers on the integrated tree* (the landing): the implementation table's kinds
+  (Body 2018 -> 2016, Refused 131 -> 133 by these walls; Intrinsic 841 -> 843 by `0784e1c`'s two natives, NOT "between
+  a5542f5b and d0dd56e" as build 3's re-pin commit `d10f209` says: its note is wrong on the cause and is corrected in
+  the landing's own note); the parser's `own_corpus.matched` (3401 generated against 3400 committed on the working
+  base, found on the way; build 3 moves it again for its own test model); the native claims; the door-parity pins;
+  the corpus rosters. Every moved line read and attributed before it is committed.
+- The ceiling of natives upstream does not have (179 -> 181): its note proposed in the form of the earlier rises,
+  not raised (B9).
