@@ -286,7 +286,12 @@ class OwnCorpusConformanceTest {
                 // 14 -> 17 (2026-12-02, the one-edition proof, proof only; the user's standing word of 2026-11-24,
                 // "parser bumps are always okay"): EditionMixingTest's three models, each a library generic over
                 // relations (lib::keep<T>, lib::ones<T>, app::withText<T>) called from a query of another edition
-                Map.entry("PURE-DIALECT-generics", 17),
+                // 17 -> 19 (2026-12-04, found by PR #148's CI on all three operating systems; the user's standing word
+                // of 2026-11-24, "parser bumps are always okay"): EditionRowsTest's two models (538bc867 and 2260ee99,
+                // 2026-12-03, after this pin's last move), each declaring a function with a type parameter,
+                // x::one<T>(l: T[0..1]): T[1], which legend-engine's grammar does not have for a user's function
+                // (register S112); unpinned since that day because no round ran this lane
+                Map.entry("PURE-DIALECT-generics", 19),
                 Map.entry("DIALECT-milestoning-range", 1),
                 Map.entry("ENGINE-TEST-SCOPED-section", 1),
                 Map.entry("LITE-DESIGN-inline-association", 2),

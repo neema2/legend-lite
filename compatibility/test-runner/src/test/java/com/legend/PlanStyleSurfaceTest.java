@@ -51,6 +51,16 @@ class PlanStyleSurfaceTest {
     // com.legend.lowering.ResultEnvelopes 2026-11-30, part B's B8a; com.legend.lowering.PureOnlyTexts 2026-12-02, L4,
     // census C08. Shrinks.)
 
+    /** KEPT EMPTY FOR ONE CHANGE (2026-12-04, PR #148), with {@link #OVERRIDERS}: build 4 deleted both pins with what
+     *  they guarded, and CI's shrink-only check reads the MERGE-BASE's watch list, which still names them: a watched pin
+     *  that is gone fails whatever this change's list says ("such a move takes two changes, the lists first",
+     *  tools/guards/shrink_only.py). This change is the first, the list's edit; the next change deletes these two
+     *  constants. Nothing reads them. */
+    static final Map<String, String> TWO_FORM_EXCEPTIONS = Map.of();
+
+    /** Kept empty for one change, as {@link #TWO_FORM_EXCEPTIONS} says. */
+    static final Map<String, Set<String>> OVERRIDERS = Map.of();
+
     // (TWO_FORM_EXCEPTIONS, the members of a two-form kind that broke criterion (a): empty since 2026-11-17, and gone
     // with the two-form kinds, build 4 of the one-edition program, 2026-12-04 -- PlanStyle.twoForm and
     // PlanStyleFacets.TWO_FORMS deleted, the edition the type-checker's alone; criterion (a) is held on the style's one

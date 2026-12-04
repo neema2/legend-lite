@@ -64,6 +64,13 @@ class HookLambdasTest {
             // fact of every door's activity, and legend-engine's door prints the routed query where a test reads it; a
             // shrink)
 
+    /** KEPT EMPTY FOR ONE CHANGE (2026-12-04, PR #148): build 4 deleted this pin with {@code PlanStyle.twoForm}, the
+     *  method it counted the callers of, and CI's shrink-only check reads the MERGE-BASE's watch list, which still names
+     *  it: a watched pin that is gone fails whatever this change's list says ("such a move takes two changes, the lists
+     *  first", tools/guards/shrink_only.py). This change is the first, the list's edit; the next change deletes this
+     *  constant. Nothing reads it. */
+    static final Map<String, Set<String>> TWO_FORM_CALLERS = Map.of();
+
     // (TWO_FORM_CALLERS, each product method asking a style for a two-form kind, PlanStyle.twoForm: gone with twoForm,
     // build 4 of the one-edition program, 2026-12-04 -- its last caller, PlanEnv#edition() asking the door's edition (planner.Edition, twoForm reaches 1), went
     // with the edition the type-checker's alone; the style's one hook, its writers, is counted by OneSeamLedgerTest)
