@@ -265,7 +265,13 @@ public final class PeRatchets {
                     + " by //parser-equivalence:update_ratchets): the new tests' models (compatibility's"
                     + " PlanHandleAtACompatibilityDoorTest and ElementConsumptionEditionTest), six more models the two"
                     + " parsers read alike; a floor rising, the user's standing word of 2026-11-24 (\"parser bumps are"
-                    + " always okay\"); UP)");
+                    + " always okay\"); UP)",
+            "own_corpus.matched 3411 -> 3416 (2026-12-04, PR #148's CI, the parser lane red on three operating systems,"
+                    + " measured by //parser-equivalence:update_ratchets): EditionRowsTest's two models written without"
+                    + " a type parameter on their function (x::one<T> to x::one of a String), so legend-engine's grammar"
+                    + " reads them: their five elements (two functions and a class; a function and a class) join the"
+                    + " models the two parsers read alike; a floor rising, the user's standing word of 2026-11-24"
+                    + " (\"parser bumps are always okay\"); UP)");
 
     public static void main(String[] args) throws Exception {
         if (args.length != 1) {
