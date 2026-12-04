@@ -78,9 +78,13 @@ class PlanHandleAtACompatibilityDoorTest {
 
     private Connection connection;
 
+    /** A session as the compatibility door's plan declares it: legend-engine's connection data (its H2 settings,
+     *  {@code MODE=LEGACY} and the rest), as {@code ServiceSessions} opens one; exec refuses a session that has others
+     *  ({@code JdbcStatements.verifySettings}). Until 2026-12-04 (piece 1's round) the lane's product session, which the
+     *  H2 lane's run of the one test that runs the plan was refused on. */
     @BeforeEach
     void setUp() throws Exception {
-        connection = LaneFloor.backend().open();
+        connection = LaneFloor.backend().open(com.legend.edge.PureText.EDGE_CONNECTION);
     }
 
     @AfterEach
