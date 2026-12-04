@@ -1172,7 +1172,7 @@ uses the edge's plan-text code; it is reached from the step and the SQL-text arm
   hand. Asked of spike E's session as its next follow-up (E3), after E2, because it needs that spike's door and
   "the rows always decide".
 
-## Spike F, one road to the step after inlining: running (session `session_0195rQEkXaZqmuJv7adp9uRZ`; branch `claude/spike-f-one-road-f4703r`, from build B's head `8b28d15`; brief in `BRIEFS.md`)
+## Spike F, one road to the step after inlining: PASS as reported; its audit running (session `session_0195rQEkXaZqmuJv7adp9uRZ`; branch `claude/spike-f-one-road-f4703r`, head `4064c41`, code `ca6626d`, from build B's head `8b28d15`; records `spike-f/MAP.md`, `spike-f/RESULT.md`; brief in `BRIEFS.md`)
 
 ### The interim report: the map (stage 1), as its session reported it, 2026-12-04; nothing built yet
 
@@ -1209,6 +1209,50 @@ the planner its frames as the interface they already are, a retype of the side's
 about 14 test-runner files (about 130 mentions), with no behaviour in it. Stage 2 builds ONE planner method (the
 set-up and the point) called by all three roads, answering the form written before the step and the body after it,
 the lets by the statement road's rule.
+
+### Spike F's report: PASS (as its session reported it, 2026-12-04; its independent audit running)
+
+**The answer.** Yes. A side and a helper's root are prepared by the same preparation as a statement: ONE inliner
+set-up (`BodyPlanner.inlined`), the only caller of `StepAfterInlining.afterInlining`. Both corpus lanes and PCT on
+DuckDB identical to its base, no statement count moved. No difference between the two set-ups was of the kind a side
+needs: the order problem is solved by handing back the form from BEFORE the step for the host judge's fold, and the
+side takes the statement road's let rule with nothing moving.
+
+**What it built** (12 files, +197 -177; no new hook type, flag or "what am I"):
+`BodyPlanner.inlined(statements, mark, testBody, frameAnswered, frames, framesLets, specs, env)` answers the written
+form, the body after the step, and the lets; it inlines, inlines once more where the frames ask
+(`ResultEnvelopeSplice.Frames.inlineAgain`, a new default member answering no), applies the frame's answer, keeps the
+lets still read, then hands the body to the step. `ProductStatements.inline` is deleted (the recorder's second
+inlining done in place); `inlinedSide`, `stagedSide` and `stagedRoot` are deleted; `planHostSide` folds the written
+form; the test runner's splice hook extends the frames' interface.
+
+**Measured** (against its own run of its base and the shared baseline): corpus DuckDB 2,277 / 279 / 7 and H2 2,148 /
+414 / 7 at three commits: the rosters, every failure message, the host judge's ledger and the statement-origin
+census with no difference; round trips and SQL characters on DuckDB the same as the base. The paths taken (temporary
+prints, reverted): 146,562 preparations (the statement road 129,831; the side road 16,841, of them 81 helper roots);
+the second inlining fired 30 times; the step answered something on 174; 7,700 host sides were folded and on NONE of
+them had the step answered anything; 157 sides the step answered were not folded, so the database computed their
+value as on the base. PCT: `//pct:pct_duckdb` green; channel B on DuckDB 13 of 14, the red the base's size pin.
+
+**The numbers.** The first guard: hooks 31 (unchanged), call sites 287 -> 285, `AfterInlining` 4 -> 2. Calls into the
+step's place from outside it: 3 -> 1. The core contract's count 9 unchanged at 1,367 (four members out, four in);
+doors 241 -> 240.
+
+**Guards red, none re-pinned:** `BodyPlanner` 291 -> 329 lines in the Java-eval ledger, a move (the statement's
+set-up came in from a file with no pin, which lost 51 net); the rest shrinks (`AssertVerdicts`, `BodyDriver`, the
+comparison code's ledger 12,070 -> 12,066, the one-seam and contract rows).
+
+**Limits it names.** Not merged: the environment each road passes in (a side's lacks its own feature flags and one
+refusal: latent, the next step). Risks: the side's new let rule (the judges' frame chains read lets from the body's
+environment; not run on PCT's H2 or Postgres, channel B on H2, the database lanes); the recorder's second inlining in
+place. Tests to add: a `replace` over a plan text on the side road stays the database's; the second inlining; the
+side's let rule. Of build B's audit: P4 goes (every road dissolves lets the same way before the point); P2 stays;
+spike A3's seed problem is not fixed by this alone, but the body after the step is now the one place seeds could be
+planned from.
+
+**The working session's note.** This is the planner's own duplication removed (G1), and so worth building whether or
+not the step after inlining survives the priced trade above: asked of its audit explicitly (how much of the diff
+stands without the step).
 
 ## Spike A, the H2 setup SQL at the step after inlining, then `PlanStyle` deleted: A1 holds for two of its three sources and not for the third; A2 stands with conditions (branch `claude/spike-a-setup-sql-f4703r`; A1 `b677cacd`, A2 `b915ee98`; audited; one follow-up running)
 
