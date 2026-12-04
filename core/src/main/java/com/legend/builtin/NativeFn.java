@@ -35,9 +35,15 @@ public final class NativeFn {
     }
 
     /** The refusal's sentence for the functions whose value the core does not compute: legend-engine's plan and SQL
-     *  texts, its plan handle and its DDL text generators (register S427). One sentence, where the planner's step
-     *  ({@code planner.StepAfterInlining.refusal}) and the resolver (a plan the planner's plan-execute normalization did
-     *  not consume) both read it (build 3 of the one-edition program, 2026-12-04). */
+     *  texts, its plan handle and its DDL text generators (register S427). One sentence, thrown wherever one is refused:
+     *  the planner's refusal after inlining ({@code planner.StepAfterInlining.refusal}, which the plan-execute
+     *  normalization, {@code FramePlanner.chain}, throws too), the resolver (a plan the normalization did not consume),
+     *  the test planner's seed-SQL and DDL-text arms where a call is left ({@code testplan.SeedSqlForms},
+     *  {@code Seeds.ddlTexts}, the product's {@code NoUpstreamPlans}), and -- with build 3's commit Y, PENDING THE USER'S
+     *  WORD -- lite's edition where it types {@code executionPlan} ({@code compiler.spec.edition.PlanHandles}, a
+     *  ModelException at TYPE). A plan executed WITH parameter values is refused by a sentence of its own, lite's gap
+     *  ({@code StepAfterInlining.PLAN_VALUES_NOT_BOUND}). (Build 3 of the one-edition program, 2026-12-04; this javadoc
+     *  named the step and the resolver alone until the second audit of its fixes, the same day.) */
     public static final String NOT_A_USERS_TO_CALL = "legend-engine's plan-text functions (toSQLString,"
             + " toSQLStringPretty, toNonExecutableSQLString, planToString, planToStringWithoutFormatting,"
             + " executionPlan and the DDL text generators) are not a user's to call: legend-engine refuses a"

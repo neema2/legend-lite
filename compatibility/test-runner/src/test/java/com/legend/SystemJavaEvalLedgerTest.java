@@ -668,7 +668,8 @@ class SystemJavaEvalLedgerTest {
             // typed and source trees read, nothing evaluated
             // 865 -> 864 (2026-12-04, the working branch at d5c35e10 merged into build 3 of the one-edition program,
             // measured on the merged tree: build 3's shrink of the door's context copy, -1, under build 1's pending 865;
-            // the one line build 3's side had pinned 797 -> 796 before the merge; not yet measured by the guard here)
+            // the one line build 3's side had pinned 797 -> 796 before the merge; measured by this guard on the merged head,
+            // 0beacdea, 2026-12-04)
             Map.entry("compatibility/test-harness/src/main/java/com/legend/compat/SqlTextAtTheDoor.java", 864),
             // NEW ROW (batch 59, 2026-09-04): the lineage-tree verdict arm —
             // the scanRelations sibling of SqlTextVerdicts: both prints

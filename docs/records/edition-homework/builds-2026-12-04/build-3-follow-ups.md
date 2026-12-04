@@ -80,7 +80,7 @@ joins, `PLAN_NODE_KINDS`, `CONNECTION_KINDS`, `DATASOURCE_KINDS`, `planNodeRoute
 
 The working patch is kept outside the repository; nothing of W is committed.
 
-## 3. The generator's flavour, a typed variant: READY, NOT APPLIED
+## 3. The generator's flavour, a typed variant: BUILT WITH THE SECOND AUDIT'S FOLLOW-UPS, PENDING (section 9)
 
 `TypedTestDataGen.flavor` is a String taking three values, written in one place, the type-checker's
 `GenerateTestDataChecker`, one per native:
@@ -131,3 +131,56 @@ values, an executed plan whole, a handle, and a navigated handle.
 
 With the check F1 deleted, they were refused by S427's sentence. The product's door answers the values with the
 query's rows without Y. With Y, both doors refuse all four at TYPE (S427), which the branch's tests pin.
+
+## 7. What a "no" to commit Y takes (one mechanical change)
+
+Y (`a5406b38`, lite's edition refuses `executionPlan` where it is typed) is one commit, but later commits pin it, so a
+`git revert a5406b38` alone does not build green. A "no" from the user is this change, in one commit:
+
+1. `git revert a5406b38`. It deletes `compiler.spec.edition.PlanHandles`, its call in `Typer`, `PlanHandleEditionTest` and
+   its line in `core/edge_tests.bzl`. It returns BodyRouterParityTest's two classification checks, DatabaseHalfDe5Test's
+   refusal and ElementConsumptionTest's plan-handle checks to lite's edition, where `executionPlan` types again without Y.
+   The file below conflicts and takes the hand-edit given.
+2. `core/src/test/java/com/legend/integration/PlanHandleOnLitesDoorTest.java` (pinned by F6, `65abd8dc`): the helper
+   `refusedByName` pins the PLANNER's refusal, `NotImplementedException`, its exact class and
+   `NativeFn.NOT_A_USERS_TO_CALL`, with no phase. The values test becomes `theValuesOfAnExecutedPlanAreItsQuerysRows`: the
+   rows `Ann` and `Bob` as a set, X's version.
+3. `test-runner/src/test/java/com/legend/integration/PlanHandleOnLitesTestDoorTest.java` (F1, `176f8d05`): all four tests
+   pin the body-class rule's refusal, a `NotImplementedException` whose message begins "the program road does not plan
+   this body: no class admits the body [declares-test-data,last-query]". That is the measured answer without Y; its
+   javadoc says so.
+4. The parser-equivalence floor (`d10f2094` and `1b5a7116`), in
+   `parser-equivalence/src/test/resources/com/legend/equivalence/ratchets.tsv` and `PeRatchets.java`'s HISTORY:
+   - `own_corpus.matched` 3411 -> 3405;
+   - delete the history line "3396 -> 3402" (Y's test model);
+   - re-read the line "3402 -> 3405" as "3396 -> 3399" (the audit fixes' models), and the line "3405 -> 3411" as
+     "3399 -> 3405" (the second audit's follow-ups' models);
+   - then `bazel run //parser-equivalence:update_ratchets`.
+5. Text:
+   - S427's lite cell in `docs/SEMANTICS_REGISTER.md` loses its paragraph "PENDING THE USER'S WORD (build 3's commit Y
+     ...)";
+   - `NativeFn.NOT_A_USERS_TO_CALL`'s javadoc loses its clause on `PlanHandles`;
+   - this record's sections 5 and 6 lose their Y clauses.
+
+Nothing else pins Y. Without it, these stay as they are: the corpus (no verdict and no message moved by Y on either lane),
+the guards (no row moved by Y), compatibility's `PlanHandleAtACompatibilityDoorTest` and `ElementConsumptionEditionTest`
+(both legend-pure's edition, which admits the handle either way), and the new sentence for a plan executed with values.
+
+## 8. Corrections to build 3's commit messages (they cannot be edited)
+
+- `d10f2094` attributes the spec ratchet's `implementation.kinds.Intrinsic` 841 -> 843 to "between a5542f5b and d0dd56e:
+  X, Z and the two merges". That is wrong. The two natives come from `0784e1c7` (C10 and C11: `dateTimeTextAsPure`,
+  `formatAsPure`), an ancestor of `a5542f5b`. The count was stale before build 3 began; build 3 only regenerated it (the
+  second audit of its fixes, 2026-12-04).
+- `9bb12d0f`'s note on the door's pin said "not yet measured by the guard here". The guard measured 864 on the merged head
+  (`0beacdea`), and the note now says so.
+
+## 9. Pending the user's word, added by the second audit of the fixes (2026-12-04)
+
+- The toDDL narrowing (commit Z). A toDDL call whose arguments come through a `let` or a helper was answered at a
+  compatibility door after inlining until Z; it is refused by name there now. That is a narrowing at legend-engine's own
+  door that no row rules, marked pending in S427's cell.
+- The generator's flavour as a typed variant, built with these follow-ups (no longer "ready, not applied", section 3). It
+  moves `CoreContractLedgerTest`'s members 1,368 -> 1,370 (the test runner reads `Flavor.PLAN` and `Flavor.SEED_STRING`).
+- A plan executed with parameter values now has a sentence of its own (`StepAfterInlining.PLAN_VALUES_NOT_BOUND`). It is
+  lite's gap, not a ruled refusal; no corpus test reaches it.
