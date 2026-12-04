@@ -1,0 +1,1 @@
+corpus()	FAILED	[duckdb] accepted roster != committed roster (full run): LOST 0 (accepted now, not in the roster), GAINED 1 (in the roster, not accepted now). Every change to the roster file carries a written reason in docs/GATES.md.
