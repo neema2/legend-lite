@@ -38,7 +38,7 @@ meta::relational::tests::functions::pureToSqlQuery::calendarAggregations::testPy
 meta::relational::tests::functions::pureToSqlQuery::calendarAggregations::testUnionWithWtdAndPwa ||| engine-store-arithmetic:h2-decfloat-divide ||| golden-only [Campus|2.16|0.206880733946
 meta::relational::tests::functions::sqlstring::testHashFunctions ||| engine-golden-defect:joinStrings-literal-collection ||| aceae9411805b964e79dd85254a18a64
 meta::relational::tests::functions::sqlstring::testToSQLStringForTDSStringJoin ||| engine-golden-defect:joinStrings-literal-collection ||| Anthony Allen[,]
-meta::relational::tests::functions::sqlstring::testToSqlGenerationFirstDayOfWeek ||| engine-golden-defect:firstDayOfWeek-h2-week-start ||| 2014-11-30
+meta::relational::tests::functions::sqlstring::testToSqlGenerationFirstDayOfWeek ||| not-offered:engine-texts-not-written-for-tests(S467) ||| are not a user's to call
 meta::relational::tests::groupBy::testAggToManyWithAverage ||| engine-store-arithmetic:h2-decfloat-avg ||| golden-only [CITY|7|25.71428571429
 meta::relational::tests::map::testSubAggregationMultiLevel ||| engine-store-arithmetic:h2-decfloat-avg ||| golden-only [25.71428571429
 meta::relational::tests::mapping::relation::testDateTimeInclusiveRangeQuery ||| engine-golden-defect:h2-literal-coercion ||| within 0.0, got [[2014-12-04T21:00:00.000000000Z]]
