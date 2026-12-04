@@ -181,4 +181,46 @@ one, on the statement road. No test fails by the new refusal on either lane.
 
 **The flags (F2.1):** no verdict, message, statement count or SQL character moved by settling the 9 sides' flags.
 
-[the focused round, PCT and the guards below]
+**The focused round and PCT** (at the head): the focused round 40 of 42 green (red: `//core:census` and
+`//compatibility/test-runner:guardrails`, the rows below; `//core:guardrails` and `//test-runner:guardrails` green, the
+code-shape guard included). PCT: `//pct:pct_duckdb` green; `//pct:pct_channel_b` 13 of 14, the red the base's own size
+pin (667997 > 667950), as on the base.
+
+## F2.4, the tests, and whether each fails with its fix removed (each fix removed alone, in the build tree, reverted)
+
+| The audit's test | Where | Fails with its fix removed? |
+|---|---|---|
+| (1) a `replace` over a plan text on the side road stays the database's | `BodyRouterParityTest.deferredTextPrograms` (existing: our text read by one statement under the arm's mark) | YES: the fold reading the stepped form, "our text read by one statement under the arm's mark: expected 1, was 0" |
+| (2) the second inlining | `TestDoorTest.aFrameReadTwiceInAStatementIsItsCteAndReadOncePasted` (existing) and the new SQL pin (7) | YES: `inlineAgain` always no, both fail (no `WITH frame_r`) |
+| (3a) the let rule: a dissolved let named like a parameter no longer bound | NOT WRITTEN: the one capture path (a plan lambda's parameter) does not plan in lite today -- `toSQLString` takes no parametrized lambda (a type error), and a parametrized `executionPlan` is refused on the statement road ("class query under TypedMap is not resolvable yet"); 0 captures counted a lane | -- |
+| (3b) the let rule: a let read only through a graph-tree argument still bound | `BodyRouterParityTest.graphFramePrograms` (existing: `let s = '!'` read only in `tagged($s)`, on statements and sides) | YES: the scan without the tree read, "serialize leaf 'tagged($s)' references column '<whole variable>'" |
+| (4) the URL template | `JsonSourceUrlTemplateTest` (new, core resolver): bound, unbound refused, bound to no String refused; end to end, the corpus's `testSourcingJsonResultToQueryWithParametersInUrl` (statement and side) | YES for the two refusals (the base's verbatim: "nothing was thrown"); the bound case passes either way |
+| (5) a quantified unroll with no stale binding | NOT WRITTEN: no side writes the element's let (above), so there is no binding to go stale; a test would pin nothing the change could break | -- |
+| (6) a folded side with the refusing step installed | `BodyRouterParityTest.aFoldedSideUnderTheRefusingStepRaisesNothing` (new) | a pin (passes on the base too, run there with the test overlaid) |
+| (7) the product's SQL pinned: a lite query, a program reading a frame twice | `TestDoorTest.theProductsSqlIsPinned_aQueryAndAProgramReadingAFrameTwice` (new) | a pin: passes on the base too (the same SQL, word for word); fails with the second inlining removed (2) |
+
+## F2.5, the numbers
+
+- Calls into the step's place (`StepAfterInlining.afterInlining`) from outside it: base 3 -> 1 (`BodyPlanner#inlined`).
+- The one preparation's callers: 2 (`ProductStatements#prepared`, `BodyPlanner#side`).
+- The places that REACH the step, before and after: unchanged, as the audit says (the fan-in moved up one level).
+  Before: the statement road's 11 call sites of `ProductStatements.prepare` (`PlanMaker` 6, `TestKinds` 4,
+  `lowerTestDataSeed` 1) and 4 on the side road (`planHostSide` -> `inlinedSide`/`stagedSide`; `planBare` and `bare` ->
+  `sideBody`; `helperAssertRoot` -> `stagedRoot`). After: the same 11, and the 4 callers of `side`
+  (`helperAssertRoot`, `planHostSide`, `planBare`, `sideBody` <- `bare`).
+- The first guard (`OneSeamLedgerTest`): hooks 31 (unchanged); call sites 287 -> 285; `AfterInlining` 4 -> 2.
+- The core contract, MEASURED (the lists diffed against the base's own run of the guard, which passes there): count 9
+  = 1,367, unchanged -- out `BodyPlanner#inlinedSide`, `#sideBody(.., BiFunction)`, `#stagedRoot`, `#stagedSide`; in
+  `#side`, `#resolvedSide`, `BodyPlanner$Inlined#written`, `#body`. Count 5's doors 241 -> 240 (out the four, in
+  `side`, `resolvedSide`, `written`). Count 5's test-only units 439 -> 440 (a core test's new reaches: `Inlined#env`).
+- Guards left red (none re-pinned): `JavaEvalLedgerTest` `BodyPlanner` 291 -> 337 (spike F's move, +38, and F2's
+  `settled` and second ask, +8); `SystemJavaEvalLedgerTest` `AssertVerdicts` 1,269 -> 1,265 (a shrink), `BodyDriver`
+  519 -> 522 (F2: the judges' frames answer `inlineAgain` explicitly, +4 against spike F's 518); `OneEqualityLedgerTest`
+  12,070 -> 12,066 (a shrink); `OneSeamLedgerTest` and `CoreContractLedgerTest` (shrinks, above).
+
+## If the step after inlining were removed altogether
+
+About 25 of the 490 changed main lines would go: `Inlined.written` (the form before the step) and the host judge's fold
+reading it (`BodyDriver.planHostSide`), the step's one call in `BodyPlanner.inlined`, and `StepAfterInlining`'s javadoc.
+Everything else stands without the step: the one inliner set-up, `Frames.inlineAgain`, the side's frames typed as
+`Frames`, the let rule, the flags settled for every road, and the URL template's read modelled and its refusal.
