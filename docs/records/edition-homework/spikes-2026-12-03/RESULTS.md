@@ -340,7 +340,7 @@ refuses another by name; a keyed read takes its snapshot at the read).
 ROWS alone (an appeal's rows are declared sides read on demand at the verdict through the run's reader); and the
 failure text of a messaged SQL-text assert whose rows diverge. The H2 question is closed: nothing to rule.
 
-### Spike D5: PASS -- every SQL-text shape is judged at its verdict; the hold, the decision after the run and the kept reports are deleted (branch head `fa57164`; record `spike-d/D5.md`); its independent audit pending
+### Spike D5: PASS as a spike; the approach stands WITH CONDITIONS -- every SQL-text shape is judged at its verdict; the hold, the decision after the run and the kept reports are deleted (branch head `fa57164`; record `spike-d/D5.md`; audited, `audit-spike-d5.md`)
 
 **The question.** Can EVERY SQL-text shape be judged at its verdict the way the one shape was, so that the hold, the
 decision after the run and the kept-back reports are deleted outright?
@@ -380,6 +380,58 @@ stale row for `RunScope#judging`.
 
 With spike C's build (the four printed members to one), `EdgeHearing` would stand at three calls: a printed side, an
 error's words, an edge judgment -- each at the verdict, each handed typed values and handing a value back.
+
+### The independent audit of spike D5 (a subagent given the brief and the diff, never the session's report; read-only, no build run; `audit-spike-d5.md`)
+
+**Its verdict: the approach stands only with conditions.** Deciding each appeal at its verdict reproduces the old
+outcomes and the report order in every case it traced. What it found, most severe first, and what the working session
+checked in the code before filing it:
+
+1. **A refusal from exec's wall can become a verdict** (against G4's run-time proof and invariant 4). CHECKED, the
+   structure holds: `TestPlan.edgeDemand` looks through a caller's message and an unrolled assert only, never inside
+   `AssertError.inner` (`HostAsserts.planAssertError` plans an `assertError(| <one assert>)`'s inner assert as any
+   assert, so it can be the SQL-text arm, its demand sides then undeclared); and `SqlTextRuns.rowsLegNow` catches every
+   `RuntimeException` around the read and answers "rows underivable", an assert's failure, which `assertError` can then
+   match. So the program reader's "a statement no step of the program declared" would be swallowed. NOT checked by
+   anyone: whether a corpus body holds an SQL-text assert inside `assertError` or a negation. The fix is three small
+   things: catch only the kinds that mean "rows underivable"; walk every judgment that can nest one; check each demand
+   index against its verdict's demand when a plan is read.
+2. **Six exact-pin guards are red and none is re-pinned** (the session's own report said so: 305 of 312). One of them
+   is a FINDING and not a re-pin: the product's `NoEdgeRun.Hearing#judged` is handed a reader it never calls
+   (`ProductFormsUseTheirArgumentsTest`: "move it to the edge, or rule"), and the reader parameter widens a hook the
+   user ruled on (`HookRulingTest`). Both are the user's.
+3. **Declaring the demand sides changes the shape of every body that carries an appeal,** heard or not: the one-target
+   check, the snapshot bracket, which session is the program's home (a body routed to the system database whose appeal
+   is planned on the user's environment). Spike D4 measured only the first of these. To be measured on both lanes
+   before a build, or the demand sides kept out of the program's shape.
+4. **It departs from the goals of record's P1 line** ("the appeal plans and runs its own statements at the edge after
+   the body's run, never through the body's reader") on all three clauses, and its read on demand is not one of the
+   three things exec may do beyond sending the plan (the charter's A3). Known since D1 (it is ruling 3 of the list
+   waiting on the user); the audit adds the A3 row.
+5. **A branch on a compatibility-only judgment inside the host judge** (`HostJudgments.messagedOf`: an `instanceof
+   EdgeJudged` that appends the appeal's sentence to the caller's message): by the one-seam goal a flag outside the
+   places. One flag deleted (`messaged`), one added. The fix: the edge words the sentence, or it is the failure's
+   cause.
+6. Smaller: the demand read binds the program's live values where the read after the run bound none (a side that
+   failed "underivable" may now read); a failed demand read inside a body that changes the database happens inside the
+   transaction and outside the group's savepoint; leftovers (`ProgramSink#writing` with no implementer and three dead
+   calls, `ReplayReferee.tdgSqlReplay` with no caller, the `spikeD3` probe, `TestPlan.sent()` not counting demand
+   statements, stale javadoc).
+
+**Its answers to the questions put:** the goldens are decided in execution order, before and after alike (one
+difference: a later wall refusal used to leave the held appeals undecided, now they are decided before it); no message
+moves by an unrolled frame; the listener hears the same sequence, except that an assert after a failing appeal is no
+longer run; no referee path the harness calls touches the run's session.
+
+**Not run by the spike, and owed before a build is called green:** PCT's two channels (the test runner's changes
+apply to every body), the service tests through `compat.ProjectRun`, the corpus on Postgres (where a failed read
+inside a transaction matters), the stress corpus, the test runner's own tests under the database judge and both
+judges.
+
+**What it means.** The spike answered its question: every SQL-text shape CAN be judged at its verdict and the hold
+deleted, with the corpus unmoved. It is not a build. The build is findings 1, 3 and 5 fixed and measured, the guards
+re-pinned or ruled, the leftovers deleted, and four words from the user: P1's line, the read on demand as a thing exec
+may do, the reader parameter on the hook, and the failure text of a messaged assert.
 
 ## Spike B, the step after inlining as one call: the approach stands, with conditions; build variant (a) (branch `claude/spike-b-one-step-f4703r`; variant (a) `0a86ac48`, variant (b) `05a5d849`; audited)
 
