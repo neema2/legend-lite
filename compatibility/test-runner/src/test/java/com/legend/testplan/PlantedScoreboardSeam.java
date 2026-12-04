@@ -20,6 +20,97 @@ public final class PlantedScoreboardSeam {
         void act();
     }
 
+    /** A sub-interface of the hook, named by no edge class: a call through its static type is a call into the hook
+     *  (M2, the audit's F2 and F10). */
+    public interface SubHook extends Hook {
+    }
+
+    /** The product's own do-nothing object of the hook, chosen by name (the audit's F11). */
+    public static final Hook NONE = new Product();
+
+    /** The product's implementation of the hook. */
+    public static final class Product implements Hook {
+
+        @Override
+        public boolean isTheEdges() {
+            return false;
+        }
+
+        @Override
+        public void act() {
+        }
+    }
+
+    /** A STATIC wrapper that hands on the hook's answer (a forwarder), its public method reaching the hook through a
+     *  private helper: the helper's caller in the class is the class's own code, so the public method's callers count
+     *  (M2's fixed point within a class, the audit's F8). */
+    public static final class Gate {
+
+        private Gate() {
+        }
+
+        public static boolean isTheEdges(Hook hook) {
+            return answer(hook);
+        }
+
+        private static boolean answer(Hook hook) {
+            return hook.isTheEdges();
+        }
+    }
+
+    /** A product implementation of the hook's sub-interface that forwards to a held hook: a decorator. A call written
+     *  on the sub-interface reaches its method BY DISPATCH (M2, the audit's F21). */
+    public static final class Relay implements SubHook {
+
+        private final Hook inner;
+
+        public Relay(Hook inner) {
+            this.inner = inner;
+        }
+
+        @Override
+        public boolean isTheEdges() {
+            return inner.isTheEdges();
+        }
+
+        @Override
+        public void act() {
+            inner.act();
+        }
+    }
+
+    /** An INSTANCE wrapper: it holds the hook and acts through it (M2). */
+    public static final class Holder {
+
+        private final Hook hook;
+
+        public Holder(Hook hook) {
+            this.hook = hook;
+        }
+
+        public void act() {
+            hook.act();
+        }
+    }
+
+    /** A CONCRETE writer the edge subclasses, overriding one method (M1's concrete-superclass path; M2's method level:
+     *  the hook is the method the edge overrides, {@code raw}, and the capability question it never overrides,
+     *  {@code quick}, is no flag at the method level). */
+    public static class Writer {
+
+        public String raw(String s) {
+            return s;
+        }
+
+        public String render() {
+            return raw("x");
+        }
+
+        public boolean quick() {
+            return true;
+        }
+    }
+
     /** The hook's place, a POINT: its one method calls the hook (M2's call at the place; M3's ways in). */
     public static final class Step {
 
@@ -56,6 +147,10 @@ public final class PlantedScoreboardSeam {
         public enum Mode { LITE, ENGINE }
 
         public static void take(boolean asEngine, Mode mode) {
+        }
+
+        /** A door with the code's edition AND a flag beside it (M6's per-parameter check). */
+        public static void typed(com.legend.compiler.spec.edition.Edition edition, boolean asEngine) {
         }
 
         /** A record whose component the edge sets. */

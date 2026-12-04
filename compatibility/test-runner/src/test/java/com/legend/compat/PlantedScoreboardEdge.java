@@ -31,6 +31,20 @@ public final class PlantedScoreboardEdge implements PlantedScoreboardSeam.Hook {
         return new PlantedScoreboardSeam.FlagDoor.Carried(Boolean.TRUE);
     }
 
+    /** M6: the edition handed over with a flag beside it. */
+    static void typed() {
+        PlantedScoreboardSeam.FlagDoor.typed(com.legend.compiler.spec.edition.Edition.values()[0], true);
+    }
+
+    /** M1: the edge's subclass of the product's concrete writer, overriding one method. */
+    public static final class Writer extends PlantedScoreboardSeam.Writer {
+
+        @Override
+        public String raw(String s) {
+            return "the edge's " + s;
+        }
+    }
+
     /** M7: the edge-only type, made here alone. */
     static Object make() {
         return new PlantedScoreboardSeam.EdgeOnly.Made("the edge's");

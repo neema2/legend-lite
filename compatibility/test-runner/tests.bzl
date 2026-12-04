@@ -179,6 +179,7 @@ COMPAT_GUARD_SRCS = [
     "src/test/java/com/legend/OneSeamScoreboardTest.java",
     "src/test/java/com/legend/TypeCheckSites.java",
     "src/test/java/com/legend/testplan/PlantedScoreboardSeam.java",
+    "src/test/java/com/legend/testplan/PlantedScoreboardGate.java",
     "src/test/java/com/legend/compat/PlantedScoreboardEdge.java",
     "src/test/java/com/legend/testexec/PlantedScoreboardOutsider.java",
 ]
