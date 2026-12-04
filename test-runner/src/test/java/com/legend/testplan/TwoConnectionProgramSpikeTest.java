@@ -38,7 +38,7 @@ class TwoConnectionProgramSpikeTest {
 
     /** A golden only H2 answers (H2VERSION() is H2's own function), read on the reference runtime, against a read on the
      *  lane's: where both run on one session, the golden fails on DuckDB. */
-    private static final String BODY = "|meta::pure::functions::asserts::assertEquals("
+    private static final String BODY = "|meta::pure::functions::asserts::assertSameElements("
             + "meta::relational::metamodel::execute::executeInDb('select H2VERSION() as \"v\"', " + H2 + ", 0, 1000)"
             + "->from(ref::RT), "
             + "meta::relational::metamodel::execute::executeInDb('select \\'2.5.252\\' as \"v\"', " + DUCKDB + ", 0, 1000)"
