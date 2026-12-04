@@ -1781,6 +1781,42 @@ class BodyRouterParityTest {
         assertTrue(failed.outcome.contains("diverged"), "the appeal fails with the arm's message: " + failed.outcome);
     }
 
+    /** Spike F2 (2026-12-04), the let rule both ways' first half: a side answers a plan as a statement does. A let
+     *  the side does not read -- here {@code n}, dissolved into nothing, named like the plan lambda's parameter --
+     *  never binds that parameter by name where the step renders the plan (until spike F a side put EVERY let its
+     *  inliner consumed into the body's environment, and the plan's render bound its lambda's free parameter to it).
+     *  The statement's text, read off a run, is the side's golden. */
+    @ParameterizedTest
+    @MethodSource("backends")
+    void aSidesPlanBindsNoParameterToALetItDoesNotRead(TestBackend backend) throws Exception {
+        ModelContext ctx = Compiler.compileModel(frameModel(backend));
+        String lets = "let n = 'Acme'; let p = meta::pure::executionPlan::executionPlan({n: String[1]|x::Firm.all()"
+                + "->filter(f|$f.name == $n)->project([f|$f.name], ['name'])}, x::M, x::RT.runtimeValue, []);";
+        String nav = "$p.rootExecutionNode.executionNodes->at(0)->cast(@meta::relational::mapping::SQLExecutionNode)"
+                + ".sqlQuery->toOne()";
+        String statement = text(run(backend, ctx, "x::RT", "{| " + lets + " " + nav + ";}",
+                "select count(*) from FIRM", FIRM_ROWS, com.legend.testplan.PlanningOptions.JudgeMode.HOST));
+        assertFalse(statement.contains("'Acme'"), "the statement's plan keeps its parameter: " + statement);
+        Run side = run(backend, ctx, "x::RT", "{| " + lets + " assertEquals('" + pure(statement) + "', " + nav + ");}",
+                "select count(*) from FIRM", FIRM_ROWS, com.legend.testplan.PlanningOptions.JudgeMode.HOST);
+        assertEquals("ok", side.outcome, "the side's plan is the statement's: " + side.verdicts);
+    }
+
+    /** Spike F2 (2026-12-04): a side the host judge folds (literals joined) under the product's step, which refuses
+     *  every call the core does not compute: the step now runs on the side before the fold (one preparation for every
+     *  road), and finds nothing to refuse there -- the fold accepts no call the step answers. */
+    @ParameterizedTest
+    @MethodSource("backends")
+    void aFoldedSideUnderTheRefusingStepRaisesNothing(TestBackend backend) throws Exception {
+        ModelContext ctx = Compiler.compileModel(frameModel(backend));
+        Run held = run(backend, ctx, "x::RT", "{| assertEquals('ab', 'a' + 'b');}", "select 1", List.of(),
+                com.legend.testplan.PlanningOptions.JudgeMode.HOST);
+        assertEquals("ok", held.outcome, held.verdicts.toString());
+        Run failed = run(backend, ctx, "x::RT", "{| assertEquals('abc', 'a' + 'b');}", "select 1", List.of(),
+                com.legend.testplan.PlanningOptions.JudgeMode.HOST);
+        assertTrue(failed.outcome.startsWith("AssertFailed"), failed.outcome);
+    }
+
     /** M10c item 8: an engine-text assert whose OUR text is a side the plan runs -- a plan handle's SQL read through a
      *  navigation (inline, through a let, under the dual-golden root), a staged routine's text under {@code replace} --
      *  planned as the verdict step's ask and read there, the equality computed at the step; the appeal with the

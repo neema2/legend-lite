@@ -376,6 +376,20 @@ class TestDoorTest {
         assertFalse(pasted.contains("frame_r"), pasted);
     }
 
+    /** Spike F2 (2026-12-04): the product's SQL, pinned word for word, for the two shapes the planner's one
+     *  preparation serves on the product's road -- a lite query, and a program whose statement reads a frame twice
+     *  (its second inlining, the frame read as its CTE) -- so a change to the preparation that moves either text is
+     *  seen here. */
+    @Test
+    void theProductsSqlIsPinned_aQueryAndAProgramReadingAFrameTwice() {
+        TypedQuery query = Compiler.query(Compiler.compileModel(DUCK),
+                "|x::Firm.all()->filter(f|$f.name == 'Acme')->project([f|$f.name], ['name'])");
+        assertEquals("CAPTURE_QUERY", query.executionPlan("x::RT").answerSql().statement());
+        TypedQuery twice = Compiler.query(Compiler.compileModel(DUCK), "{| let r = " + RUN + ";\n"
+                + "$r.values->filter(x|$x.name == 'Acme')->concatenate($r.values);}");
+        assertEquals("CAPTURE_TWICE", productPlan(twice, "x::RT", Set.of()).answerSql().statement());
+    }
+
     /** The M3 audit's B3, end to end: a program on a runtime that declares test data whose one statement sends
      *  nothing still seeds (the walk establishes a statement's contexts before any statement). */
     @Test
