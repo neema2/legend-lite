@@ -1,0 +1,20 @@
+import sys,collections,re
+def short(x):
+    x=re.sub(r'meta::[\w:]*::','',x); x=re.sub(r'_[A-Z][\w$]*_$','',x); x=re.sub(r'(\w)_[A-Z][\w$]*?__[\w$]*','\\1',x)
+    return x
+def load(p):
+    cand={}; ans=[]
+    for l in open(p):
+        if not l.startswith('[stepprobe]'): continue
+        q=l.rstrip('\n').split('\t')
+        if q[1]=='cand': cand[(q[2],q[5])]=q
+        else: ans.append(q)
+    out=[]
+    for a in ans:
+        c=cand[(a[2],a[5])]
+        out.append(dict(test=a[2],kind=a[3],fn=short(a[4]),root=short(c[6]),path=short(c[7]),ctx=c[8] if len(c)>8 and c[8] else 'statement'))
+    return out
+if __name__=='__main__':
+    rows=load(sys.argv[1])
+    c=collections.Counter((r['kind'].split(':')[0]+':'+r['fn'], r['ctx'].split('#')[0], r['path']) for r in rows)
+    for k,v in sorted(c.items(), key=lambda kv:-kv[1]): print(v,'|',k[0],'|',k[1],'|',k[2][:260])

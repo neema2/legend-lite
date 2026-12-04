@@ -1,0 +1,54 @@
+import sys,collections,re
+sys.path.insert(0,'/tmp/claude-0/s/001289739549/scratchpad'); import stepan
+lane,log,refv,fails,outdir=sys.argv[1:6]
+rows=stepan.load(log)
+ref=collections.defaultdict(collections.Counter)
+for l in list(open(refv))[1:]:
+    p=l.split('\t'); ref[p[0]][p[2]]+=1
+failing=set(x.strip() for x in open(fails))
+LOOK=re.compile(r'(^|> )(contains|indexOf|startsWith|endsWith|size|length|equalAsWritten|not|or|and|find|matches|split|equal)#')
+def kindof(r):
+    k=r['kind'].split(':')[0]; f=r['fn']
+    if k=='text': return 'plan text' if 'planToString' in f else 'SQL text'
+    return {'seed':'seed SQL','handle':'plan handle','handle-norows':'plan handle (no rows)','ddl':'DDL text'}[k]
+def cat(r):
+    ctx=r['ctx']; p=r['path']
+    if ctx=='statement':
+        if 'execute#0' in p: return 'iii-runs'
+        if p.startswith('TypedMap#0'): return 'iii-runs'
+        if p.startswith('println'): return 'iv-print'
+        return 'let-turn'           # a let's value at its turn: what reads it is counted at its readers
+    if ctx in ('helper-root',) or 'formatAsPure#1' in p:
+        return 'msg-failure-sentence'
+    if ctx=='engine-text-side':
+        return 'i-referee-rows' if (ref[r['test']]['MATCH'] + ref[r['test']]['DIVERGED']) else ('i*-text-decided-referee-declined' if ref[r['test']]['DECLINED'] else 'i*-text-decided-no-replay')
+    if LOOK.search(p) or ctx.startswith('host-assert:assertSize') or ctx.startswith('host-assert:quantified'):
+        return 'ii-looks-into-text'
+    if ctx.startswith('host-assert') or ctx.startswith('dbjudge'):
+        return 'ii-host-equality-with-golden'
+    return 'other:'+ctx
+out=[]; P=out.append
+tab=collections.Counter(); bytestcat=collections.defaultdict(set); kinds=collections.Counter(); fns=collections.Counter(); kt=collections.defaultdict(set); ft=collections.defaultdict(set)
+for r in rows:
+    c=cat(r); k=kindof(r); tab[(k,c)]+=1; bytestcat[c].add(r['test']); kinds[k]+=1; kt[k].add(r['test']); fns[r['fn']]+=1; ft[r['fn']].add(r['test'])
+tests=set(r['test'] for r in rows)
+P(f"## {lane}: {len(rows)} answers in {len(tests)} tests")
+P("by kind: "+"; ".join(f"{k} {v} answers / {len(kt[k])} tests" for k,v in kinds.most_common()))
+P("by function: "+"; ".join(f"{k} {v}/{len(ft[k])}" for k,v in fns.most_common()))
+cats=sorted(set(c for _,c in tab))
+P("kind x category (answers):")
+for k in kinds:
+    P("  "+k+": "+", ".join(f"{c} {tab[(k,c)]}" for c in cats if tab[(k,c)]))
+P("tests per category: "+"; ".join(f"{c} {len(bytestcat[c])}" for c in cats))
+verdict=bytestcat['ii-looks-into-text']|bytestcat['ii-host-equality-with-golden']|bytestcat['i*-text-decided-no-replay']|bytestcat['i*-text-decided-referee-declined']
+runs=bytestcat['iii-runs']
+textonly=(bytestcat['i-referee-rows']|bytestcat['msg-failure-sentence']|bytestcat['iv-print'])-verdict
+P(f"ITEM 3: verdict depends on our text's content: {len(verdict)} tests ({len(verdict&failing)} of them failing in the lane); text needed only for a failure's sentence, a print or a fallback beside a row verdict: {len(textonly)}; the step must RUN something: {len(runs)} (overlap with the first: {len(runs&verdict)})")
+P(f"  the first split: looks into text {len(bytestcat['ii-looks-into-text'])}, host equality with a golden {len(bytestcat['ii-host-equality-with-golden'])}, engine-text side with no referee verdict {len(bytestcat['i*-text-decided-no-replay'])}")
+open(f"{outdir}/step-verdict-on-text-{lane}.txt","w").write("\n".join(sorted(verdict))+"\n")
+open(f"{outdir}/step-runs-{lane}.txt","w").write("\n".join(sorted(runs))+"\n")
+for c in cats: open(f"{outdir}/step-cat-{c}-{lane}.txt","w").write("\n".join(sorted(bytestcat[c]))+"\n")
+with open(f"{outdir}/step-answers-{lane}.tsv","w") as f:
+    f.write("test\tkind\tfunction\tcontext\tcategory\tpath\n")
+    for r in rows: f.write(f"{r['test']}\t{kindof(r)}\t{r['fn']}\t{r['ctx']}\t{cat(r)}\t{r['path']}\n")
+print("\n".join(out))

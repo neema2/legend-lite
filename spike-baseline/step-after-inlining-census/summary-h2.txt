@@ -1,0 +1,25 @@
+## h2: 500 answers in 281 tests
+by kind: plan handle 156 answers / 90 tests; plan text 147 answers / 112 tests; SQL text 121 answers / 89 tests; DDL text 62 answers / 6 tests; plan handle (no rows) 11 answers / 11 tests; seed SQL 3 answers / 3 tests
+by function: executionPlan 167/101; planToString 131/100; toSQLString 111/84; createTableStatement 42/5; planToStringWithoutFormatting 16/12; dropSchemaStatement 9/3; createSchemaStatement 9/3; toSQLStringPretty 7/3; setUpDataSQLs 3/3; dropTableStatement 2/1; SQLResult$prop$toSQLString 2/1; toNonExecutableSQLString 1/1
+kind x category (answers):
+  plan handle: istar-text-decided-no-replay 7, istar-text-decided-referee-declined 22, i-referee-rows 7, ii-host-equality-with-golden 41, ii-looks-into-text 2, iii-runs 28, let-turn 49
+  plan text: istar-text-decided-no-replay 74, istar-text-decided-referee-declined 8, i-referee-rows 22, ii-host-equality-with-golden 17, ii-looks-into-text 13, iv-print 1, let-turn 12
+  plan handle (no rows): istar-text-decided-no-replay 4, ii-host-equality-with-golden 6, ii-looks-into-text 1
+  DDL text: ii-host-equality-with-golden 5, iii-runs 57
+  seed SQL: ii-host-equality-with-golden 3
+  SQL text: istar-text-decided-no-replay 50, istar-text-decided-referee-declined 8, i-referee-rows 45, ii-host-equality-with-golden 11, ii-looks-into-text 2, msg-failure-sentence 5
+tests per category: istar-text-decided-no-replay 119; istar-text-decided-referee-declined 28; i-referee-rows 65; ii-host-equality-with-golden 61; ii-looks-into-text 14; iii-runs 31; iv-print 1; let-turn 56; msg-failure-sentence 4
+ITEM 3: verdict depends on our text's content: 198 tests (178 of them failing in the lane); text needed only for a failure's sentence, a print or a fallback beside a row verdict: 50; the step must RUN something: 31 (overlap with the first: 0)
+  the first split: looks into text 14, host equality with a golden 61, engine-text side with no referee verdict 119
+passing/failing split (tests):
+  step-cat-istar-text-decided-no-replay total 119 passing 0 failing 119
+  step-cat-istar-text-decided-referee-declined total 28 passing 0 failing 28
+  step-cat-i-referee-rows total 65 passing 62 failing 3
+  step-cat-ii-host-equality-with-golden total 61 passing 18 failing 43
+  step-cat-ii-looks-into-text total 14 passing 2 failing 12
+  step-cat-iii-runs total 31 passing 31 failing 0
+  step-cat-iv-print total 1 passing 1 failing 0
+  step-cat-let-turn total 56 passing 25 failing 31
+  step-cat-msg-failure-sentence total 4 passing 2 failing 2
+  step-verdict-on-text total 198 passing 20 failing 178
+  step-runs total 31 passing 31 failing 0

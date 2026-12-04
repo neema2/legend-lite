@@ -1,0 +1,14 @@
+meta::pure::executionPlan::tests::datetime::testPlanForDateTimeConstantParameterESTTimeZone
+meta::pure::executionPlan::tests::datetime::testPlanForDateTimeConstantParameterGMTTimeZone
+meta::pure::executionPlan::tests::datetime::testPlanForDateTimeConstantParameterNoTimeZone
+meta::pure::executionPlan::tests::testDatabaseConnectionSQLPopulation
+meta::pure::executionPlan::tests::testDatabaseConnectionSQLPopulationLegacy
+meta::pure::executionPlan::tests::testExecutionPlanGenerationForLambdaFromWithEnumMapping
+meta::pure::executionPlan::tests::testSubstringIndexingCorrectedByFeatureFlag
+meta::pure::graphFetch::tests::XStore::inMemoryAndRelational::testCrossStoreWithCSVDataSource
+meta::relational::tests::mapping::sqlFunction::testAdjustDateTranslationInMappingAndQuery
+meta::relational::tests::query::legacyNullUnsafeEquals::testDefaultOptionalParamIsNullSafe
+meta::relational::tests::query::legacyNullUnsafeEquals::testDefaultProjectionIsNullSafe
+meta::relational::tests::query::legacyNullUnsafeEquals::testLegacyFlagProjectionEmitsPlainEquals
+meta::relational::tests::query::legacyNullUnsafeEquals::testLegacyFlagRestoresOptionalParamFreeMarkerSelector
+meta::relational::tests::tds::tdsExtend::testParseDate

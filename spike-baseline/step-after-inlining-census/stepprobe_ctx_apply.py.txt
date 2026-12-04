@@ -1,0 +1,36 @@
+# TEMPORARY: context markers for the step census (test-runner), applied in the worktree only, reverted after the run
+import sys
+def patch(F, pairs):
+    s=open(F).read()
+    for old,new in pairs:
+        assert s.count(old)==1,(F,old[:80],s.count(old)); s=s.replace(old,new)
+    open(F,'w').write(s)
+def wrap(ctx, decl, expr):
+    return ('String __po = System.getProperty("stepprobe.ctx", ""); System.setProperty("stepprobe.ctx", ' + ctx + '); '
+            + decl + '; try { ' + expr + ' } finally { System.setProperty("stepprobe.ctx", __po); }')
+TP='test-runner/src/main/java/com/legend/testplan/'
+patch(TP+'HostSides.java',[("""            JudgePlans.PlannedSide p = JudgePlans.plannedSide(a.arg(), letPrefix, specs, a.at() != null ? a.at() : env,
+                    a.identity(), a.fold(), a.hook());""",
+ wrap('"host-assert:" + name + "#" + planned.size()', 'JudgePlans.PlannedSide p', 'p = JudgePlans.plannedSide(a.arg(), letPrefix, specs, a.at() != null ? a.at() : env, a.identity(), a.fold(), a.hook());'))])
+patch(TP+'EngineTextPlanning.java',[
+ ("""        return JudgePlans.evalSide(value, letPrefix, specs, env, identity, fold ? HostSides.Fold.EDGE_TEXT : HostSides.Fold.NONE, hook);""",
+  wrap('"engine-text-side"', 'TypedSide __r', '__r = JudgePlans.evalSide(value, letPrefix, specs, env, identity, fold ? HostSides.Fold.EDGE_TEXT : HostSides.Fold.NONE, hook);') + ' return __r;'),
+ ("""        return JudgePlans.plannedSide(value, letPrefix, specs, env, identity, fold ? HostSides.Fold.EDGE_TEXT : HostSides.Fold.NONE, hook);""",
+  wrap('"engine-text-side"', 'JudgePlans.PlannedSide __r', '__r = JudgePlans.plannedSide(value, letPrefix, specs, env, identity, fold ? HostSides.Fold.EDGE_TEXT : HostSides.Fold.NONE, hook);') + ' return __r;')])
+patch(TP+'DatabaseAsserts.java',[("""                TestPlan.Side condition = JudgePlans.plannedSide(parts.condition(), letPrefix, specs, env, false,
+                        HostSides.Fold.NONE, null).side();""",
+ wrap('"assert-if-condition"', 'TestPlan.Side condition', 'condition = JudgePlans.plannedSide(parts.condition(), letPrefix, specs, env, false, HostSides.Fold.NONE, null).side();'))])
+patch(TP+'HostAsserts.java',[("""        TestPlan.Side condition = JudgePlans.plannedSide(parts.condition(), letPrefix, typed.specs(), env, false,
+                HostSides.Fold.NONE, null).side();""",
+ wrap('"assert-if-condition"', 'TestPlan.Side condition', 'condition = JudgePlans.plannedSide(parts.condition(), letPrefix, typed.specs(), env, false, HostSides.Fold.NONE, null).side();'))])
+patch(TP+'DatabaseJudge.java',[("""        BodyDriver.PlannedValue pe = BodyDriver.planValue(eSpec, letPrefix, specs, env, re, hook);
+        BodyDriver.PlannedValue pa = BodyDriver.planValue(aSpec, letPrefix, specs, env, ra, hook);""",
+ wrap('"dbjudge-expected"', 'BodyDriver.PlannedValue pe', 'pe = BodyDriver.planValue(eSpec, letPrefix, specs, env, re, hook);') + '\n        ' +
+ wrap('"dbjudge-actual"', 'BodyDriver.PlannedValue pa', 'pa = BodyDriver.planValue(aSpec, letPrefix, specs, env, ra, hook);').replace('String __po','String __po2').replace('__po)','__po2)'))])
+patch(TP+'BodyDriver.java',[("""        java.util.List<TypedSpec> body = com.legend.planner.BodyPlanner.stagedRoot(bare, letPrefix, specs, env.plan(),
+                hook);""",
+ wrap('"helper-root"', 'java.util.List<TypedSpec> body', 'body = com.legend.planner.BodyPlanner.stagedRoot(bare, letPrefix, specs, env.plan(), hook);'))])
+# the probe's cand line carries the context
+F='core/src/main/java/com/legend/edge/EnginePlans.java'
+patch(F,[('"\\t" + root + "\\t" + here);','"\\t" + root + "\\t" + here + "\\t" + System.getProperty("stepprobe.ctx", "statement"));')])
+print("ctx applied")

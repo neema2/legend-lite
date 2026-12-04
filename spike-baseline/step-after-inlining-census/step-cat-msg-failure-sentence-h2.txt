@@ -1,0 +1,4 @@
+meta::relational::tests::functions::sqlstring::testToSqlGenerationFirstDayOfQuarter_DB2
+meta::relational::tests::functions::sqlstring::testToSqlGenerationFirstDayOfQuarter_H2
+meta::relational::tests::functions::sqlstring::testToSqlGenerationFirstDayOfWeek
+meta::relational::tests::functions::sqlstring::testToSqlGenerationMonth
