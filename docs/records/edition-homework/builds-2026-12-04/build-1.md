@@ -83,8 +83,12 @@ guard targets, compatibility's and the runner's tests, and both corpus lanes onc
    it (planted in the build tree only, both full lanes): exactly one test moves on each lane,
    `testNonExecutableSQLString` PASS -> FAIL ("golden SQL on H2 gave 0 row(s), our pipeline gave 1 row(s); ...
    ours-only [CUSIP1|345]"), DuckDB 2,286 / 271 and H2 2,157 / 406; the program-written control passes. A verdict
-   moves, so it is legend-engine's meaning of the function: the edition (the type-checker writing the typed call its
-   definition is), the flag kept by name, or the test let fail, each the user's word.
+   moves, so it is legend-engine's meaning of the function. RULED by the orchestrator the same day: the door KEEPS it,
+   and it is not a flag by who is asking -- the door writes the program the function's definition denotes, on the
+   typed tree's own context, as the type-checker writes it for a program whose connection installs the
+   post-processor, and the planner's pass is the product's and knows no door (the reason in the door's javadoc at
+   `nonExecutable`). The type-checker writing the function as its definition is a recorded follow-up, not built: after
+   build 3 `toSQLString` has no value in any edition.
 
 **The hidden-switch checklist for this commit's main code** (the door and one planner javadoc line).
 1. No new interface or function type: `SourceReads` is a record of the door's own, read inside the door.
@@ -206,8 +210,9 @@ The merge added no main code beyond its resolutions (`TestPlanner` keeps both si
     of, the function's own `assertEquals(upgraded, actual)`); a plan text a helper produces is not seen by the census
     and is left to build 3's refusal by name.
 13. F-P1 (the goals' P1 line on the appeal, from the D5 audit).
-14. The door's `nonExecutable` flag on `toNonExecutableSQLString`'s rows (the third audit's item 7): without it one
-    test fails on each lane; the edition, the flag kept by name, or the test let fail.
+14. Reported apart (ruled by the orchestrator: the door keeps it): the door's `nonExecutable` post-processor on
+    `toNonExecutableSQLString`'s rows; one test, `testNonExecutableSQLString`, an empty-against-empty match, which
+    fails on each lane without it. The type-checker writing the function as its definition: a recorded follow-up.
 
 ## The numbers on the fixed tree (71908c3, before the second audit)
 

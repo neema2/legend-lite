@@ -806,7 +806,18 @@ public final class SqlTextAtTheDoor {
                 null, contract, List.of(), typed, info, frame);
     }
 
-    /** {@code base} with legend-engine's nonExecutable post-processor installed (the old arm's {@code legContext}). */
+    /** {@code base} with legend-engine's nonExecutable post-processor installed (the old arm's {@code legContext}).
+     *  NOT A FLAG BY WHO IS ASKING (the orchestrator's ruling on the build's item 7, 2026-12-04): legend-engine DEFINES
+     *  {@code toNonExecutableSQLString} as {@code toSQLString} under the program-level post-processor
+     *  {@code nonExecutable} ({@code toSQLString.pure:83-86}). The door's rewrite writes the program that definition
+     *  denotes -- its rows under that post-processor: none -- on the typed tree's own context, exactly as the
+     *  type-checker writes it for a program whose own connection installs the post-processor
+     *  ({@code ContextReading.postProcessors}); the planner's pass ({@code SqlPostProcessors.nonExecutable}) is the
+     *  product's, for any such program, and knows no door. One corpus test reaches it,
+     *  {@code testNonExecutableSQLString}, an empty-against-empty match, reported apart; without it that test fails on
+     *  both lanes and nothing else moves (measured). The purer home, the type-checker writing the function as its
+     *  definition, is a recorded follow-up, not built: after build 3 {@code toSQLString} has no value in any edition,
+     *  so the definition has nothing to stand on outside an assert the door claims. */
     private static com.legend.compiler.spec.typed.ExecutionContext nonExecutable(
             com.legend.compiler.spec.typed.ExecutionContext base) {
         return base.postProcessors().nonExecutable() ? base : new com.legend.compiler.spec.typed.ExecutionContext(
