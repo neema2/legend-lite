@@ -906,6 +906,44 @@ restored; a unit test of the vector rule; the loosened rule tightened; the notes
 the contract's list); the typed node marked pending the user's word; the stale names. Not integrated until that is in
 and re-measured.
 
+## Spike F, one road to the step after inlining: running (session `session_0195rQEkXaZqmuJv7adp9uRZ`; branch `claude/spike-f-one-road-f4703r`, from build B's head `8b28d15`; brief in `BRIEFS.md`)
+
+### The interim report: the map (stage 1), as its session reported it, 2026-12-04; nothing built yet
+
+**The roads today.** Three ways into `StepAfterInlining.afterInlining`: `ProductStatements.prepared` (11 callers of
+`prepare`: `PlanMaker` 6, `TestKinds` 4, the test-data seed 1); `BodyPlanner.stagedSide` (through `sideBody`, from the
+database judge three times and `BodyPlanner.bare`; through `BodyDriver.planHostSide`, from `JudgePlans` twice and the
+database judge once); `BodyPlanner.stagedRoot` (from `BodyDriver.helperAssertRoot`, from `AssertVerdicts` three times).
+Two set-ups, `ProductStatements.inline` and `BodyPlanner.inlinedSide`: both build the SAME inliner
+(`UserCallInliner.ofTestBody`) and call `inlineBody`.
+
+**The differences between the two set-ups, each by kind** ((a) accidental, the same thing written twice; (b) needed
+by what a side is; (c) the order problem):
+1. Where the frames come from: the statement's a splice hook over the program's recorder, the side's a bare function
+   the test runner makes from the judges' frames; the same interface underneath. (a).
+2. A frame read twice: the statement road inlines in two passes, the side's frames answer a planned frame at once.
+   (a): one rule written in two frame worlds; data, if "inline again?" is a member of the frames.
+3. to 6. The test-body stamp, the store-free stamp (no effect on a test body), the mark, whether a frame was
+   answered: data already.
+7. The lets handed to the environment: the statement road only those still read free, into a fresh environment; the
+   side ALL of them, into the body's shared environment, accumulating across sides. (a): the statement road's rule was
+   corrected once (an unread let bound in the resolver renames a lambda's parameter) and the side kept the old one.
+   One rule may move an answer: to be measured.
+8. The environment the step sees: the side lacks the side's own feature flags before resolution, and one refusal.
+   Noted, outside the set-up.
+9. THE ORDER PROBLEM, (c): the host judge folds the inlined form before the step. But the fold accepts only string
+   and whole-number literals, collections, let variables, `+`, `joinStrings` and `replace`, so no call the step answers
+   can stand in a side the fold accepts: the step is the identity there. So the fold can read the form from BEFORE the
+   step, handed back as data beside the stepped form, the step applied once at one point; a `replace` over
+   `toSQLString` stays the database's.
+10. After the step, each road's own continuation.
+
+**Its reading.** No difference of kind (b) that cannot be stated as data. The real cost is 1 and 2: the side must hand
+the planner its frames as the interface they already are, a retype of the side's hook from a bare function across
+about 14 test-runner files (about 130 mentions), with no behaviour in it. Stage 2 builds ONE planner method (the
+set-up and the point) called by all three roads, answering the form written before the step and the body after it,
+the lets by the statement road's rule.
+
 ## Spike A, the H2 setup SQL at the step after inlining, then `PlanStyle` deleted: A1 holds for two of its three sources and not for the third; A2 stands with conditions (branch `claude/spike-a-setup-sql-f4703r`; A1 `b677cacd`, A2 `b915ee98`; audited; one follow-up running)
 
 **A1, the question.** Can legend-engine's H2 setup SQL be translated by the harness at the step after inlining, so
