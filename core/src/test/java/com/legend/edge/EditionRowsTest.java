@@ -118,7 +118,7 @@ class EditionRowsTest {
         // table (builtin.WrittenAs) deleted; the call's own record is the one record, kept by every rewrite of the call
         var ctx = Compiler.compileModel("""
                 function x::sorted(l: Number[*]): Number[*] { $l->sort() }
-                function x::one<T>(l: T[0..1]): T[1] { $l->toOne() }
+                function x::one(l: String[0..1]): String[1] { $l->toOne() }
                 Class x::P { n: String[0..1]; }
                 """);
         String sort = "meta::pure::functions::collection::sort";
@@ -156,7 +156,7 @@ class EditionRowsTest {
             assertTrue(chosen.contains(f), f + " is no installed edition's function for a call");
         }
         var ctx = Compiler.compileModel("""
-                function x::one<T>(l: T[0..1]): T[1] { $l->toOne() }
+                function x::one(l: String[0..1]): String[1] { $l->toOne() }
                 Class x::P { n: String[0..1]; }
                 """);
         var engines = Compiler.query(ctx, "|x::P.all()->map(p | x::one($p.n))").inEdition(Edition.ENGINE);
