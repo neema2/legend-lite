@@ -133,3 +133,18 @@ eight causes. Two findings, and the working session's calls:
   for row match no matter if equal or not"). The places that still cite it are to be listed (C4).
 - Smaller: `assertEqualsH2Compatible` over a plan handle's SQL bound by a let is not claimed; build 3 refuses the
   handle by name.
+
+**Build 3, a STOP from its session on the executed plan handle (2026-12-04), and the working session's call.**
+- *The fact:* all 28 executed plan handles stand inside a PRIVATE HELPER
+  (`meta::relational::testDataGeneration::tests::loadAndTestExecution`, `testDataGeneration.pure:1784`), not in the
+  test body. A door rewrites the body before inlining and never sees a helper's body, so "the peel as the
+  compatibility door's rewrite" (the brief's item 4) reaches none of them. The planner's peel works because it runs
+  after inlining.
+- *The call:* the planner's peel STAYS, unchanged and the same for every door (a plan executed is its query
+  executed: a rule about the program's shape); the refusal is made uniform and the `handles` parameter (a "which door"
+  flag) is deleted; a bare or navigated handle becomes S427's refusal everywhere, where it is an internal lowering
+  error today. Lite's own refusal is built as ONE ROW OF LITE'S EDITION beside `PureOnlyTexts` (lite's code has no
+  `executionPlan`; refused where it is typed, by the type-checker's one reader), in its own commit, pending the
+  user's word. Not a refusal at lite's door's input (it would need a scan through helpers), not a second inliner at
+  the door.
+- The brief's item 4 and the build plan's "keep the peel as the compatibility door's rewrite" are corrected by this.
