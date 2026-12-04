@@ -226,3 +226,80 @@ the run; the flag `records()`; 9 calls), with the referee's copies made inside t
 `EffectPlanner.Statement.recorded`). Can it be the two step events the run already reports (`ProgramRunner`'s sink has
 `seeded` and `effectRan`), with the copies made by the harness? Report a design in half a page, with the calls it
 leaves; build it only if it is small.
+
+## Spike E (2026-12-04): an SQL-text assert recognised ONCE, at the door (the planning half of the referee)
+
+*Added after spike D5 and its audit, and after the user's question of 2026-12-04 ("can you teach me ... how the referee
+stuff will happen? Is the design right?"). Spike D settled WHEN an SQL-text assert is judged (at its verdict, one call).
+This spike is about WHERE it is recognised and planned.*
+
+Branch `claude/spike-e-door-text-f4703r`, made from the head of `claude/spike-d-replay-f4703r` (`fa571648`, spike D5:
+every SQL-text assert judged at its verdict). That base's corpus results are identical to the baseline; six guards of
+compatibility's are red there by D5's own change (`RESULTS.md`, the audit of spike D5): not yours to fix or to count.
+A correction to the common part: a corpus lane takes about 3 minutes warm, not 40.
+
+READ, after the common part's list: `RESULTS.md` in this folder (spike D with its follow-ups, D5 and its audit; spike
+C and build C, the print rule's run half); `AGENTS.md`, "The print rule"; then the code: `compat.UpstreamPrints`
+(`marked`: the door's rewrite of a typed body, installed as `compat.Harness`'s `marks`, a `UnaryOperator<TypedQuery>`),
+`compiler.spec.typed.TypedPrinted`, `compat.PrintedSides`; and the arm: `testplan.EngineTestText`, `EngineTextGates`,
+`EngineTextPlanning`, `TextAsk`, `TextPlanned`, `TextCollector`, their call sites in `testplan.AssertVerdicts`,
+`DatabaseAsserts`, `BodyDriver` and `JudgePlans`; `compat.EdgeEngineTestText`, `compat.SqlTextVerdicts` (1,609 lines),
+`compat.Appeal`, `compat.EngineTextJudgment`.
+
+WHAT IS THERE. legend-engine's tests assert its SQL text against a golden; lite never writes that text, so the harness
+judges such an assert by ROWS (the golden replayed on the reference H2 against our rows). Today the TEST PLANNER asks the
+harness about it while it plans: is this helper a root arm's (`isRoot`), do an equality's sides reach upstream's text
+(`reachesUpstreamText`), plan the arm (`plan(TextAsk)`, the planner's environment handed over inside an opaque
+carrier), is its answer "not a constant" and why; and the arm calls back into the planner through `EngineTextPlanning`
+and a `TextCollector` (`collect`, `planning`, `marking`, `restoreMarking`, `defer`). By the scoreboard: `EngineTestText`
+15 calls from outside a hook's place, `TextCollector` 10.
+
+The print rule did the same kind of job another way, and it is the precedent: the DOOR rewrites the typed body before
+the test planner sees it and leaves a typed record on one node that the planners carry and never read; the test
+planner plans the operand as it plans any side; at the verdict the run hands the typed rows to the harness.
+
+THE QUESTION. Can the SQL-text assert go the same way? That is: the door's one rewrite recognises every SQL-text
+assert in the typed body and replaces it with ONE marked node that says, as data, (1) the sides to plan, each an
+ordinary typed expression the test planner plans as it plans any side (the golden's text; our text, still answered by
+the step after inlining; "our rows", the query executed; a paged chain's population), and (2) a typed record for the
+harness alone (what `Appeal` and `EngineTextJudgment` carry today: the kind, the mapping's and the class's names, the
+enumerations, the temp tables). The test planner then plans that node GENERICALLY, an assert judged at the edge over
+its sides, and knows nothing of SQL text: no `EngineTestText`, no `TextCollector`, no `TextAsk`, no gates, no
+`EngineTextPlanning`.
+
+STAGES. Report after stage 2 if it fails; do not redesign around a failure.
+1. THE CENSUS, no product code: every shape `SqlTextVerdicts.plan` claims (the equality arm over a `toSQLString`
+   producer, over an executed result's SQL, `assertSameSQL`, the dual golden, a golden read at the step, the plan-text
+   goldens, the population and in-list temp goldens, any other). For each: how many corpus asserts on each lane (a
+   temporary print in the build tree, reverted, never committed), and EVERYTHING it takes from the planner while it
+   plans: what it reads off `TextAsk.env`, the splice hook, what it asks the collector, each call into
+   `EngineTextPlanning`. That list of "ways back into the planner" is the heart of the answer: for each, say whether
+   it is (a) something a rewrite BEFORE planning can state as an ordinary side or as data, (b) a fact about a side the
+   test planner already works out for any assert (whether a side's chain ends in a sort, and on which keys), which a
+   generic node could hand over, or (c) something that exists only inside the arm's own planning, and why.
+2. ONE SHAPE END TO END, the commonest, with the old arm still serving the others: the door's rewrite, the generic
+   node, the test planner's generic path, the judgment at the verdict as D5 has it. Both corpus lanes identical to the
+   baseline: the tests, the messages, and the referee's outcome for every test (`[corpus2] referee-outcome` and the
+   per-test lines).
+3. MORE SHAPES, the commonest first, as far as the time allows; say for each one left why it is left.
+4. THE NUMBERS: the first guard's (`OneSeamLedgerTest`), and the scoreboard's for `EngineTestText` and
+   `TextCollector` (the test is on `claude/spike-scoreboard-f4703r`,
+   `compatibility/test-runner/src/test/java/com/legend/OneSeamScoreboardTest.java`, with its line in `tests.bzl`:
+   copy both in, report what it prints, pin nothing).
+
+RULES OF THIS SPIKE, beyond the common part's.
+- The door rewrites a program and nothing else: it plans nothing and runs nothing.
+- No new hook, no flag, no "what am I". The node's record is DATA the harness alone reads; the test planner carries
+  it and never branches on what it holds. If the core's typed tree needs a node, it is a generic carrier in the manner
+  of `TypedPrinted`, and the core learns nothing of SQL text.
+- Prefer the simplest carrier that works, and say which you tried: the node may be no new node at all (an ordinary
+  call the door writes, of a function the harness declares, over ordinary sides and one record).
+- Do not touch how our text is produced (the step after inlining: spike B's subject) or the referee itself.
+- When you claim a path is taken, show the condition that takes it.
+
+PASS: stage 2 holds, and the census shows every shape as (a) or (b). PARTIAL: stage 2 holds and some shape is (c):
+name it, with the code, and what it would take. FAIL: stage 2 cannot be made identical; say exactly what moves and why.
+
+ALSO ANSWER, in two lines each, from what you learn: what is the least the test planner must offer for this (the
+node, the facts about a side); and how much of `SqlTextVerdicts`' 1,609 lines is recognition (the door's), how much is
+planning that the generic path would do, and how much is the record's making.
