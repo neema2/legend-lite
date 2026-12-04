@@ -113,11 +113,17 @@ WATCHED = {
     "core/src/test/java/com/legend/JavaEvalLedgerTest.java": ["EVICT_SIZE"],
     # the GUARD stream's pins (section C, 2026-11-17)
     "core/src/test/java/com/legend/TerminalRowsFrozenTest.java": ["TERMINAL"],
-    "compatibility/test-runner/src/test/java/com/legend/HookLambdasTest.java": ["LAMBDA_HOOKS", "TWO_FORM_CALLERS", "CLASS_HOOKS"],
+    # (HookLambdasTest's TWO_FORM_CALLERS: deleted 2026-12-04 by build 4 of the one-edition program, 92e780c, with
+    # PlanStyle.twoForm, the method it counted the callers of -- its pin went with the method it guarded)
+    "compatibility/test-runner/src/test/java/com/legend/HookLambdasTest.java": ["LAMBDA_HOOKS", "CLASS_HOOKS"],
     "compatibility/test-runner/src/test/java/com/legend/SqlFnSortedTest.java": [
         "BOTH_WRITERS", "BOTH_AGG", "EDGE_ONLY_NODES", "NO_WRITER_NODES", "NODE_REBUILDERS"],
     "compatibility/test-runner/src/test/java/com/legend/ServiceLoaderSitesTest.java": ["SITES", "PROVIDERS", "REFLECTIVE"],
-    "compatibility/test-runner/src/test/java/com/legend/PlanStyleSurfaceTest.java": ["TWO_FORM_EXCEPTIONS", "OVERRIDERS"],
+    # (PlanStyleSurfaceTest's TWO_FORM_EXCEPTIONS and OVERRIDERS: deleted 2026-12-04 by build 4 of the one-edition
+    # program, 92e780c -- TWO_FORM_EXCEPTIONS with the two-form kinds it listed the exceptions of (empty since
+    # 2026-11-17); OVERRIDERS with PlanStyle's implementers, the style a record no class implements since -- their pins
+    # went with what they guarded; the test's two sets that stand, STYLE_METHODS and STYLE_SURFACE, were never on
+    # this list)
     # (JudgingRulesReachTest.java's BEHAVIOUR_OPEN, REACHES_PINNED and NAMES_PINNED: deleted 2026-11-18 with the test and
     # the judging rules, E-Java's 070c4ea3e, train 18 -- its pins went with the type they guarded)
     "compatibility/test-runner/src/test/java/com/legend/OpenClassMembersTest.java": ["MEMBERS"],
