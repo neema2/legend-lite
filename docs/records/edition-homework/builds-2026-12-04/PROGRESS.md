@@ -365,3 +365,19 @@ a messaged assert the rows' reason is in the harness's report only.
   (one move was tried and REVERTED because it raised the comparison code's ledger).
 - *Next on its branch:* merges of the working branch (build 4) and of build 1's fixes, the two message tests
   re-measured, then Z (the step after inlining deleted whole), then Y (lite's edition refuses `executionPlan`).
+
+### Build 3 merged with build 4 and build 1's fixes (`8da3fe5`); the two message tests measured: the price is FIVE, not four
+
+- *The merged tree, as reported:* corpus DuckDB 2,282 / 277 / 5 and H2 2,153 / 412 / 5, no verdict moving against the
+  deletion alone; the round green (both corpus lanes, the five guard targets, core's compiler, planner and
+  integration tests, the runner's tests, compatibility's suites). PCT, stress and the edge's tests re-run with Z.
+  Its resolutions of the build 1 / build 4 conflicts aligned word for word with build 2's.
+- *`testToSqlGenerationMonth` does NOT pass again.* Lite's ordinary message wrapper (`HostJudge.messaged`, called for
+  the node's message at `EdgeJudgedPlans.plan`) adds the message as one more ask of the assert's check, and every
+  ask is planned when the body is planned, though a message is read only when the assert fails. Its message calls
+  `toSQLString`, so planning refuses it by S427's sentence whether or not the assert holds. THE WORKING SESSION'S
+  CALL: no change; a test body is planned whole before it runs (the plan is data), for every assert alike. So it is
+  the FIFTH test that goes from pass to "not offered": to the user plainly, since the ruling was made on four.
+- *`testToSqlGenerationFirstDayOfWeek`* moves from an accepted divergence to "not offered" the same way (its rows'
+  failure, five of eleven differing, is not what it reports any more). Its row is the user's to re-word.
+- One more failing test's sentence moves to S427 (`m2m2r::testProp1`, failing before on a missing schema).
