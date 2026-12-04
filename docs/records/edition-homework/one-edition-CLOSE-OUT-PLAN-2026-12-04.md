@@ -187,4 +187,21 @@ candidates are measured on every road, with why each road has its rule and what 
 chosen on its merits by the orchestrator and, where a product answer changes, ruled by the user; the upstream suites
 pass. Never: both kept, or a setting that keeps a road's old behaviour.
 
+**Piece 2A, the four differences measured both ways (2026-12-04, `claude/build-2a-road-f4703r` at `200b9cae6a`, its
+record `build-2a-round4.md`; the fourth audit, `audit-build-2a-round4.md`). The orchestrator's reading:**
+- *Flags:* the statement road's rule on every road (a side's own `withFeatureFlags` settled as a statement's). Measured:
+  moves nothing. The other way loses legend-engine's `CORRECT_SQL_SUBSTRING_INDEXING` on three edge tests. DECIDED.
+- *Allocations and lineage through the one preparation:* moves nothing. DECIDED.
+- *Lets:* keep the lets a statement or side READS, a JSON URL's `${name}` counted as a read. Measured: the upstream suites
+  move nothing; one product answer moves (lite's query door fills `${who}` from a let bound to a literal: "Ann Smith"
+  where it answered "${who} Smith"), which is the URL rule and the user's to rule. Pure evaluates every let; lite plans an
+  unread let as its own statement whatever the rule, so no error is lost.
+- *A frame read more than once:* Pure binds a value once. Counting pastes per side (as built) computes a frame two or
+  three times inside the database judge's one fused statement (two ladder goldens), so it is wrong in principle; reading
+  by reference everywhere keeps it once, moves no answer, grows one corpus family's SQL a little. The right unit is the
+  statement the database runs: not measured.
+- *Still structural, per the fourth audit:* a side resolves in the test body's shared lets, so what it keeps depends on
+  what was planned before it; and the frame rule's unit. Both are where a test body is planned unlike a program: the
+  proposal put to the user is to design 2A and 2B as one piece, "a test body planned as a product program".
+
 Dropped: build 7 (b) (it removed no call).
