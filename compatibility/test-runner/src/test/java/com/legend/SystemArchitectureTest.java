@@ -2113,7 +2113,9 @@ class SystemArchitectureTest {
             java.util.Map.entry("com.legend.probe.Shadow.SEEN", StaticKind.MEASUREMENT),
             // (com.legend.compat.SqlTextAtTheDoor.UNCLAIMED and .WHY: deleted 2026-12-04 by the one-seam program's build 1
             // and its second audit -- the door's recognition returns its reason as a value and counts it in the core's
-            // census, diagnostics.Census, family SqlTextAtTheDoor.UNCLAIMED_CENSUS; a shrink)
+            // census, diagnostics.Census, family SqlTextAtTheDoor.UNCLAIMED_CENSUS: A MOVE, not a shrink (the build's third
+            // audit, 2026-12-04) -- the two rows' state, a count by reason, lives on in the core census's keyed family;
+            // the net, two static fields of the door's own gone and one family of the census's existing keyed counts used)
             java.util.Map.entry("com.legend.probe.Shadow.TABLES", StaticKind.MEASUREMENT),
             java.util.Map.entry("com.legend.probe.Shadow.ROWS", StaticKind.MEASUREMENT),
             // (com.legend.compat.StableScanOrder.FIRINGS: 2026-11-30, step 8's part B's B9, carried by step 9, with its class; a shrink)
