@@ -153,39 +153,48 @@ query's rows without Y, and refuses the three others by the planner's sentence: 
 follow-ups, the plan's own since its F-3 (`NativeFn.PLAN_NOT_A_VALUE`). With Y, both doors refuse all four at TYPE
 (S427), which the branch's tests pin.
 
-## 7. What a "no" to commit Y takes (one mechanical change)
+## 7. What a "no" to commit Y takes: one prepared commit, measured
 
-Y (`a5406b38`, lite's edition refuses `executionPlan` where it is typed) is one commit, but later commits pin it, so a
-`git revert a5406b38` alone does not build green. A "no" from the user is this change, in one commit:
+Y (`a5406b38`, lite's edition refuses `executionPlan` where it is typed) is one commit, but later commits build on it,
+so a revert alone does not undo it. This section, as `eb068a9a` wrote it, named the wrong file as the revert's conflict
+and called the whole "one mechanical change" (the audit of the follow-ups, its F-5). Measured on this branch's head
+(`11404222`):
+- `git revert a5406b38` stops on ONE conflict, in the test runner's `ElementConsumptionTest`: `eb068a9a` edited its
+  javadoc over Y's lines;
+- everything else auto-merges, `PlanHandleOnLitesDoorTest` included. `PlanHandles`, its call in `Typer`,
+  `PlanHandleEditionTest` and its line in `core/edge_tests.bzl` are deleted. BodyRouterParityTest's two classification
+  checks, DatabaseHalfDe5Test's lite-door refusal and ElementConsumptionTest's plan-handle checks return to lite's
+  edition;
+- after the auto-merge, three tests still pin Y, and one restored check pins S427's sentence where the plan's sentence
+  (F-3) now answers.
 
-1. `git revert a5406b38`. It deletes `compiler.spec.edition.PlanHandles`, its call in `Typer`, `PlanHandleEditionTest` and
-   its line in `core/edge_tests.bzl`. It returns BodyRouterParityTest's two classification checks, DatabaseHalfDe5Test's
-   refusal and ElementConsumptionTest's plan-handle checks to lite's edition, where `executionPlan` types again without Y.
-   The file below conflicts and takes the hand-edit given.
-2. `core/src/test/java/com/legend/integration/PlanHandleOnLitesDoorTest.java` (pinned by F6, `65abd8dc`): the helper
-   `refusedByName` pins the PLANNER's refusal, `NotImplementedException`, its exact class and
-   `NativeFn.NOT_A_USERS_TO_CALL`, with no phase. The values test becomes `theValuesOfAnExecutedPlanAreItsQuerysRows`: the
-   rows `Ann` and `Bob` as a set, X's version.
-3. `test-runner/src/test/java/com/legend/integration/PlanHandleOnLitesTestDoorTest.java` (F1, `176f8d05`): all four tests
-   pin the body-class rule's refusal, a `NotImplementedException` whose message begins "the program road does not plan
-   this body: no class admits the body [declares-test-data,last-query]". That is the measured answer without Y; its
-   javadoc says so.
-4. The parser-equivalence floor (`d10f2094` and `1b5a7116`), in
-   `parser-equivalence/src/test/resources/com/legend/equivalence/ratchets.tsv` and `PeRatchets.java`'s HISTORY:
-   - `own_corpus.matched` 3411 -> 3405;
-   - delete the history line "3396 -> 3402" (Y's test model);
-   - re-read the line "3402 -> 3405" as "3396 -> 3399" (the audit fixes' models), and the line "3405 -> 3411" as
-     "3399 -> 3405" (the second audit's follow-ups' models);
-   - then `bazel run //parser-equivalence:update_ratchets`.
-5. Text:
-   - S427's lite cell in `docs/SEMANTICS_REGISTER.md` loses its paragraph "PENDING THE USER'S WORD (build 3's commit Y
-     ...)";
-   - `NativeFn.NOT_A_USERS_TO_CALL`'s javadoc loses its clause on `PlanHandles`;
-   - this record's sections 5 and 6 lose their Y clauses.
+A "no" is therefore ONE COMMIT, prepared and tested: `claude/build3-no-y-f4703r` (`19df9aef`), on this branch's head.
+1. The revert, its conflict taking the javadoc from before Y.
+2. core's `PlanHandleOnLitesDoorTest`: `refusedByName` pins the planner's refusal, a `NotImplementedException` (its exact
+   class) and the plan's sentence (`NativeFn.PLAN_NOT_A_VALUE`). The values test answers the query's rows (X's version,
+   which the auto-merge restores).
+3. The test runner's `PlanHandleOnLitesTestDoorTest`: all four tests pin the body-class rule's refusal, a
+   `NotImplementedException` whose message begins "the program road does not plan this body: no class admits the body
+   [declares-test-data,last-query]".
+4. compatibility's `DatabaseHalfDe5Test`: its restored lite-door check pins the plan's sentence, not S427's.
+5. Javadoc only: `NativeFn.NOT_A_USERS_TO_CALL` loses its clause on `PlanHandles`; `PlanHandleAtACompatibilityDoorTest`
+   and `ElementConsumptionEditionTest` lose their Y clauses.
+6. The parser-equivalence floor `own_corpus.matched` 3411 -> 3405, measured by `//parser-equivalence:update_ratchets`,
+   with a dated history line (Y's test model leaves the own corpus).
 
-Nothing else pins Y. Without it, these stay as they are: the corpus (no verdict and no message moved by Y on either lane),
-the guards (no row moved by Y), compatibility's `PlanHandleAtACompatibilityDoorTest` and `ElementConsumptionEditionTest`
-(both legend-pure's edition, which admits the handle either way), and the new sentence for a plan executed with values.
+Measured on that commit, 2026-12-04:
+- every test the revert or the hand-edits touch passes: compatibility's PlanHandleAtACompatibilityDoorTest (5),
+  BodyRouterParityTest (85), DatabaseHalfDe5Test (4) and ElementConsumptionEditionTest (1); core's
+  PlanHandleOnLitesDoorTest (4) and edge tests; the test runner's PlanHandleOnLitesTestDoorTest (4) and
+  ElementConsumptionTest (10);
+- the guards as on this branch: `//core:guardrails`, `:guardrails_edge`, `:census` and `//test-runner:guardrails` green;
+  `//compatibility/test-runner:guardrails` 312 of 313, the one red `OneEqualityLedgerTest`, red by design here too;
+- `//parser-equivalence:update_ratchets_test` green at 3405.
+- Not run there: the corpus. Y moved no corpus verdict or message on either lane when it landed, and the plan's sentence
+  is the same with or without Y.
+
+Left for the ruling, not in that commit: S427's lite cell loses its paragraph "PENDING THE USER'S WORD (build 3's commit
+Y ...)", and this record's sections 5 to 7 lose their Y clauses.
 
 ## 8. Corrections to build 3's commit messages (they cannot be edited)
 
@@ -211,3 +220,11 @@ the guards (no row moved by Y), compatibility's `PlanHandleAtACompatibilityDoorT
   `claude/build3-flavour-f4703r` with its +2 on count 9 (section 3). This branch's count 9 is 1,368.
 - A plan executed with parameter values now has a sentence of its own (`StepAfterInlining.PLAN_VALUES_NOT_BOUND`). It is
   lite's gap, not a ruled refusal; no corpus test reaches it.
+- Added by the audit of the follow-ups (F-3): a plan met once typed has a sentence of its own,
+  `NativeFn.PLAN_NOT_A_VALUE`, "an execution plan is not a value lite computes: the one use of a plan lite plans is
+  meta::pure::executionPlan::execute of a plan meta::pure::executionPlan::executionPlan builds, with no parameter values,
+  run as that plan's query". It replaces S427's sentence there, which was untrue where the plan types. Its wording is the
+  user's to rule. Measured: on both corpus lanes the same 29 tests' failure messages move from S427's sentence to it,
+  and no verdict moves (DuckDB 277 failures, H2 412, before and after). The 29:
+  - 25 under `meta::pure::executionPlan::tests::`: `execution::testSQLCommentsInPlan`, `testDatabaseConnectionSQLPopulation`, `testDatabaseConnectionSQLPopulationLegacy`, `testFilterEqualsWithOptionalParameterDateTimeWithNoTimeZone`, `testFilterEqualsWithOptionalParameterFloat`, `testFilterEqualsWithOptionalParameterInteger`, `testFilterEqualsWithOptionalParameterString`, `testFilterEqualsWithOptionalParameter_Composite`, `testFilterEqualsWithOptionalParameter_DB2`, `testFilterEqualsWithOptionalParameter_H2`, `testFilterEqualsWithTwoOptionalParametersInteger`, `testFilterEqualsWithTwoOptionalParametersString`, `testGreaterThanLessThanEqualsWithOptionalParameter_H2`, `testIfOpFilterEnumValueWithClassPropInProject`, `testLessThanGreaterThanEqualsWithOptionalParameter_H2`, `testSupportStreamFlagFromSimple`, `testSupportStreamFlagGraphFetchSimple`, `testSupportStreamFlagSimple`, `testSupportStreamFlagWithSupportedAndUnSupportedUsages`, `testSupportStreamFlagWithTdsJoinForOneDB`, `testSupportStreamFlagithTdsJoinForTwoDB`, `testTemporalDateVariableAtRoot`, `testTemporalDateVariableInFunctionExpression`, `testTemporalDateVariableInFunctionExpressionWithPropagation`, `testTemporalDateVariableInPropertySequence`;
+  - `meta::external::store::relational::modelJoins::test::testPersonToFirmUsingFromProject`, `meta::external::store::relational::modelJoins::test::testPersonToFirmUsingProject`, `meta::pure::graphFetch::tests::XStore::inMemoryAndRelational::testCrossStoreWithCSVDataSource`, `meta::relational::tests::query::filter::isempty::testIsEmptyOnCollection`.
