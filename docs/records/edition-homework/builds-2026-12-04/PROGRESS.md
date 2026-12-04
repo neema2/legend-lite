@@ -529,3 +529,137 @@ left or shrank with a dated note; no rule green and empty; the two lowered cover
 - The working session had told the user this was "the first hidden flag the guard found, in build 1". Corrected: the
   guard was right to raise it and it passes the test. The guard's FLAG rows read four (or six with the composer's
   layout option, being checked).
+
+### Build 3's commit Y, pending the user's word: lite's edition refuses `executionPlan` where it is typed (`a5406b3`, on `d0dd56e`; as reported)
+
+- One static admit in `compiler.spec.edition` beside `PureOnlyTexts` (`PlanHandles`, 40 lines; 3 in `Typer`): an
+  exhaustive switch over the editions; lite's arm refuses with S427's sentence at TYPE; legend-pure's and
+  legend-engine's admit. No hook, no flag outside the edition's reader, no guard row moved.
+- *On lite's door:* an executed plan's `.values`, answered with rows before, is refused by name at TYPE; the bare
+  handle, the navigated handle and the executed plan whole are refused at TYPE where they were refused at planning.
+- *The corpus:* nothing moves on either lane (its doors type a body in their own edition). Three tests that typed a
+  legend-engine body in lite's edition were re-pointed at their door's edition or now pin the refusal, each with what
+  it pinned before; a new test follows `PureOnlyTextsEditionTest` (lite refuses even in a body no query calls).
+- *Order sent:* the audit's fixes first (its session had not read them when it built Y), then W (the dead plan
+  tables) as a deletion only: if the generated prelude loses a class anything else resolves, it stops and asks.
+
+### Build 3: the generated files, and W (the dead plan tables) LEFT, by the working session's call
+
+- *`//:generated` is red at `d0dd56e`* (not among the targets of X's and Z's rounds): the native claims file still
+  names the deleted `edge.EnginePlans` as an owner (build 3's own), and a native-registry count reads 843 against a
+  pinned 841 (older than the builds: build 1's session saw the same on the base). Build 3's fix is `0863eeb`. The
+  baseline session was given the attribution of every pin red on the base (these, and the three door-parity lanes)
+  to its commit, measure only.
+- *W stopped at the working session's condition and is NOT done.* Removing the seven plan tables also pulls out of
+  the generated prelude seven declarations of legend-engine's plan metamodel and the function `allNodes`, which a
+  legend-engine project's model can name; three test bodies of the SQL-text door type against one of them, and nine
+  failing H2 bodies would fail with "unknown function" where they are refused by name today. No verdict moved in
+  what ran. THE CALL: left; a follow-up outside the program, with its map in build 3's record. (The measured saving:
+  21 DDL statements in the system store's one load; one PCT size pin 7,413,842 -> 7,371,422.)
+- *One branch:* its session was about to open a second branch for the audit's fixes; told to stay on one, the fixes
+  on top of Y (Y stays separable by a revert).
+
+## Build 5, the guard: final report (branch `claude/build-guard-f4703r`, `79b53fc`; as reported; its independent audit running)
+
+- *The headline, on one measure that follows a call through one wrapper (static or instance) and counts method
+  references:* calls from outside a hook's place 271 on the base before the builds; 247 with build 4; 197 with
+  builds 4 and 1 (the working branch); 193 on build 3's head. Flags ("what am I") 27 -> 26 -> 24 -> 24. Hook types 35
+  -> 34 -> 30 -> 27.
+- *Seven measures, each pinned exactly (up refused; down "pin it down in this change"), six with a planted
+  violation:* hook types with their place; calls from outside a place; ways into each point; "what am I" methods;
+  JDK function-typed members the edge fills (13); booleans and enumerations the edge hands over (64 rows by kind:
+  DATA 48, EDITION 7, EDGE_ALONE 4, FLAG 5: the grammar level twice, the model print's layout, the audience's session
+  policy, the test-data planner's constant); a compatibility-only type checked outside compatibility (15: the
+  SQL-text node in five classes, the print's note in five, the test plan's extension in two, the edition rows in a
+  second reader). Broad catches: an existing census covers all three modules (a ceiling a file); nothing new built.
+- *The finish table* (a proposal, nothing ruled): every hook type a place, a LAYER, or TO GO. On build 3's head: 10
+  calls counted, 204 reported at a layer (the SQL writer 141, the type-checker's reader 41, the result writer 15,
+  the test plan's codec 6, an error's words 1), nothing left to go. The ten: `LiteV1Planning` beside `LiteV1Api`
+  (2); the print's hearing called outside `BodyRun` (1); the referee's ledger recorder asked at planning (4); the
+  seed SQL's hook and its check (3, which build 3's audit fixes take).
+- *What no guard sees still, as its session lists it:* a value-level flag (a nullable a door writes, a label
+  compared with a literal); a decision by a compared name; a wrapper of a wrapper; a call through a subtype's name;
+  reflection; a narrow catch that continues on another path.
+- *Asked next:* a PLAN for the last calls (the real change for each, not a wrapper), built after builds 3 and 2
+  land ("build 7").
+
+## The path to zero, as planned 2026-12-04 (the user asked: "Why didn't the measurements drop to zero")
+
+**What the 193 calls on build 3's head are** (the guard's own table, the working session's addition of its columns):
+- 150 are calls into four parts of the product that exist with no compatibility at all, counted because
+  compatibility plugs ONE thing into each: the SQL writer 141 (the planner asking a dialect to write SQL; the tie is
+  the harness's two subclasses that translate H2 setup text, and the writers' entry), the test plan's codec 6, the
+  type-checker's reader 2, the result writer 1. They leave the count by the user's ruling them layers, or, for the
+  SQL writer, by a further build that removes the tie.
+- 33 are calls at the home the guard proposes for their hook; they count until the proposal is accepted.
+- 10 are in the wrong place: 3 go with build 3's audit fixes; 7 are build 7.
+Of the 24 "what am I" methods, 18 sit on the SQL dialect types (a database's capabilities).
+
+**Build 3, one more hook to go whole** (its session's measure, 2026-12-04): legend-engine's seed SQL text is reached
+by THREE corpus bodies a lane (`testDDL.pure`'s three `testSetupDataSqlGeneration...` tests), all readable at the
+door's input; the other 153 `setUpDataSQLs` calls a lane seed through the execution surface and never reach the
+hook. APPROVED: the text written by a rewrite at the door beside the DDL text's; `testplan.UpstreamPlans`,
+`NoUpstreamPlans` (the do-nothing object `AGENTS.md` names) and `compat.EnginePlanTexts` deleted whole. Conditions:
+the door's rule is the base's own distinction between the assert surface and the execution surface, shown; PCT run
+before the commit.
+
+**Build 7, the last calls** (planned by the guard's session; the working session's calls):
+- *(b), being built:* the print's hearing asked through `BodyRun` like the word and the judgment; its getter deleted.
+- *(a), being built:* the two server hook types (`LiteV1Api.Models`, `LiteV1Planning.Runner`) are hooks for ONE
+  reason, found by reading: the WebAssembly edge re-serves lite's own paths with a copy of the tab's held models.
+  The edge hands those paths to the product's tab boundary; both types stop being hooks (8 calls, 2 hook types).
+- *(c), spike first, built after builds 3 and 2 land:* the referee's ledger handed its data at RUN, nothing planned
+  for the edge: a flag ("do you record?"), two hook members, the test door's ledger block and the test plan's
+  per-step extension map deleted. Done when the ledger is byte-identical on both lanes.
+- *Two accidents for the same build:* the order rule reached twice; the test run's two entries.
+- *NOT decided by a session:* calling two more product features layers. A layer lowers the count with no code
+  changing, so each is the user's word; both go into the table as proposed.
+
+### The guard's independent audit: NOT YET FIT TO BE THE GOAL'S PROOF; fit as a shrink-only ratchet once fixed (`audit-build-5.md`, at `79b53fcc`)
+
+*A subagent given the goal and the code, never the build's record; read-only.*
+
+**What holds:** the bytecode reader is sound; every measure and every bite runs through the same code; every pin is
+exact; no planted class shows in a real pin.
+
+**What does not:**
+1. *The headline can be lowered by a LABEL, and the guard's own message then says "pin it down".* A hook's place
+   class is not pinned (only the place's name); a place's kind (point or layer) is a free edit; places multiply (five
+   classes for the door's input, four for the harness). Under the proposal on build 3's head, 183 of the 193 calls
+   leave the count through labels, with no code changing.
+2. *The flag count was lowered by re-kinding, on the working session's word* (11 as the build's session first kinded
+   them, then 6, then 5), by a test looser than the plan's own ("can the product pass the value too" in place of "who
+   SET it"). The door's `nonExecutable` is the plan's blind spot 2 word for word and was kinded plain data. A row
+   leaves the flag list on the user's word only. THE WORKING SESSION'S ERROR; put back to the plan's definition
+   (seven rows) and each row put to the user.
+3. *Shapes the measures miss:* one private helper hides every caller of its wrapper; a call through a subtype's or an
+   implementer's type; a function value built over a hook; ways in through constructors and from the edge (so two of
+   the three points read a structural zero); a check of a type another guard "holds" is counted by neither; class
+   identity tests (a live one in `PlanMaker`); a do-nothing object chosen by name.
+4. *Per type is too coarse for a subclass:* the harness's whole tie to the SQL writer is ONE overridden method
+   (`raw`) in two dialects; the guard counts 132 ordinary dialect calls and 15 capability questions the edge never
+   overrides, then hides them under LAYER.
+5. Not said in the guard: the PCT and corpus harnesses outside `compatibility/` are not read; two "layers"
+   (`Extension`, `ExtensionCodec`) have no product implementer; no bite plants a wrapper's caller.
+
+**Sent back, before anything else of build 7:** labels pinned and moved only on the user's quoted word (never "pin it
+down"); the headline shown THREE ways side by side (raw; method-level, the truest; under the proposal, marked not
+ruled); wrappers to a fixed point; ways in measured; the plan's flag definition; the checks another guard holds
+counted; bites for the wrapper rule and the kinds; the limits said plainly.
+
+**What it changes in what the user was told:** "about 150 calls are into parts any product has" was the proposal's
+labels speaking. Counted by method, the SQL writer's real tie is the calls of one method; the true size of what is
+left is smaller, and it is code, not a ruling. The numbers follow when the guard is fixed.
+
+### Build 7, as it now stands (2026-12-04)
+
+- *(b), built, and described as what it is:* `BodyRun.hearing()` is deleted and `BodyRun` answers the print as it
+  answers the word and the judgment. BY THE GUARD'S OWN NUMBERS IT REMOVES NO CALL: with no place for the hearing it
+  reads 5 -> 6 (one more, through a wrapper); it reads 5 -> 0 only under a label nobody has ruled. What it does: no
+  class but `BodyRun` CAN ask the harness at an assert, held by the compiler. Kept for that, reported under all three
+  headlines.
+- *(c), NOT built and not spiked:* its session read on build 3's head that the referee's seed copy is the seed
+  written AGAIN for the reference H2 from the typed seed steps (`RefereeCopy.of`), so it must exist before the run;
+  the run holds only the target's load steps. Handing it over at run would mean typed seed steps in every test's
+  plan. THE CALL: left; four planning-time calls and one flag are a KNOWN REMAINDER, named for the user (D4).
+- *(a):* after the guard's audit fixes.
