@@ -79,3 +79,44 @@ check; each audited independently and merged by the working session, in the orde
   reports the test's sentence on each lane.
 - *Build 4's guards for the safety net that went with the planner's edition check:* who may construct a `PlanStyle`;
   every door admits before planning; each with a bite test.
+
+## Build 1's independent audit: READY WITH FIXES (`audit-build-1.md` beside this page; at `a5542f5b`, base `2a4d5ede`)
+
+*A subagent given the plan, the rules and the diff, never the build's report; read-only, nothing built or run.*
+
+**What holds:** one generic node and one road; the hold, the decision after the run, the kept-back reports, the old
+arm, its gates, the collector and the appeals by number are deleted, with nothing of them alive in main code; the
+rows are always planned and always read; nothing passes silently. The first guard's pins read hooks 33 -> 29 and call
+sites 294 -> 246.
+
+**What does not, each CHECKED in the build's code by the working session before it was sent back:**
+1. *The caller's message is a compared side,* read at every verdict, and the failure is the message glued to the
+   rows' sentence, marked "pending the user's ruling". The working session's correction (above) was not applied.
+2. *The door drops every unread let with no database effect in a body it touches,* not only those its rewrite
+   orphaned. An unread let runs and what it raises fails the test (the ruling of 2026-11-02); a raising let could now
+   be skipped. It also reads liveness more narrowly than the planner does, so it could drop a let still read.
+3. *`EngineTextPlanning` is kept as a four-member facade* and its guard rows re-attributed to the door.
+4. *Flags carried as data:* the node's `family`, `origin` and `counted` are written by the door and branched on in
+   the test runner (`AssertRuns`, `Verdicts.deferredTextOrigin`, `TestRunner`). They feed the census, never a
+   verdict; they are the old arm's labels moved onto the new node. And one new label comparison in the test runner
+   (`"MATCH_EMPTY"`).
+5. *The comparison code's ledger was pinned down by a move:* 12,070 -> 12,038 with 86 lines of the node's planning in
+   a file the ledger does not count; counted, about 12,124.
+6. *A carried side's planning failure:* the base's own partition (a listed kind as its record; any other project
+   exception as a class name and a message), not narrowed as spike E's audit asked; each carried side planned twice.
+7. Smaller: an assert the door half recognises is left to plain equality uncounted; one catch leaves an assert
+   unclaimed silently; a decode reads a malformed field as null; no guard that only a door constructs the node; a
+   dead referee member; stale comments; one finish-line row's fate changed without a pending mark.
+
+**Sent back to build 1's session, as new commits on its head** (builds 2 and 3 stand on it): the ordinary lazy
+message wrapper and the caller's message alone; only orphaned lets dropped, liveness read the planner's way; the
+facade deleted; the three labels OFF the core's node and the test plan (the origin deleted, the rows being the
+assert's own sides; the SQL-family census lines deleted if only these fed them, else counted by the harness inside
+its own call); no new label comparison in the test runner; an unlisted planning failure raises and is never a value,
+each carried side planned once; the ledger counted honestly; every unclaimed SQL-text assert counted by reason in the
+harness's report; a guard for who constructs the node; unit tests of the door and of the node's planning; the
+clean-up. Then both lanes, the guards and PCT again on the fixed tree, and the checklist's eight lines.
+
+**Not checked by the audit** (asked of the build's report): the lanes' numbers; that the door claims each of the 38
+shapes; whether a body that was system-routed on the base now runs its carried sides on the user's session; whether
+the inliner can move a node's compared sides out of step with its carried sides.
