@@ -42,6 +42,11 @@ public final class SqlTextAtTheDoor {
     private SqlTextAtTheDoor() {
     }
 
+    /** SPIKE E4 EXPERIMENT (the orchestrator's, 2026-12-04, for the two system-routed tests; throwaway): true, a node
+     *  carries no text of ours (the golden and our rows alone, as spike E's pricing run had it) and the door drops the
+     *  lets nothing reads any more (those with no effect). */
+    static final boolean NO_TEXT_OF_OURS = true;
+
     /**
      * THE EDGE'S RECORD OF ONE SQL-TEXT ASSERT, MADE AT THE DOOR: what {@link Appeal} and {@link EngineTextJudgment}
      * carry, but for what only planning knows -- each demand side's shape or failure and the target they read, which the
@@ -121,7 +126,39 @@ public final class SqlTextAtTheDoor {
                 lets.add(statement);
             }
         }
-        return changed ? typed.withBody(out) : typed;
+        return changed ? typed.withBody(NO_TEXT_OF_OURS ? withoutUnreadLets(out, typed.specs()) : out) : typed;
+    }
+
+    /** SPIKE E4 EXPERIMENT: {@code body} without each let nothing after it reads (a node read through its compared
+     *  sides, its rows, their lets and its message) whose value has no database effect, to a fixed point. */
+    private static List<TypedSpec> withoutUnreadLets(List<TypedSpec> body, com.legend.compiler.spec.SpecCompiler specs) {
+        java.util.Map<com.legend.model.FunctionId, Boolean> memo = new java.util.HashMap<>();
+        List<TypedSpec> kept = new ArrayList<>(body);
+        boolean again = true;
+        while (again) {
+            again = false;
+            Set<String> live = new java.util.HashSet<>();
+            for (int i = kept.size() - 1; i >= 0; i--) {
+                TypedSpec st = kept.get(i);
+                if (i < kept.size() - 1 && st instanceof TypedLet let && !live.contains(let.name())
+                        && !com.legend.compiler.spec.StatementEffects.containsEffect(let.value(), specs, memo)) {
+                    System.err.println("[e4-exp] dropped unread let " + let.name());
+                    kept.remove(i);
+                    again = true;
+                    continue;
+                }
+                if (st instanceof TypedLet let) {
+                    live.remove(let.name());
+                }
+                live.addAll(com.legend.compiler.spec.typed.FreeVars.of(st));
+                if (st instanceof TypedJudgedAtEdge j) {
+                    live.addAll(com.legend.compiler.spec.typed.FreeVars.of(j.demand()));
+                    live.addAll(com.legend.compiler.spec.typed.FreeVars.of(j.demandLets()));
+                    live.addAll(com.legend.compiler.spec.typed.FreeVars.of(j.lets()));
+                }
+            }
+        }
+        return kept;
     }
 
     /** The lets a statement's planning reads as its prefix: the frame lets ({@code execute(...)}'s results) are the
@@ -676,8 +713,9 @@ public final class SqlTextAtTheDoor {
                 seed == null ? null : new Appeal.InListSeed(seed.kind(), seed.values()),
                 Appeal.Enums.of(enumsOf(typed.context(), fm.mapping(), fm.cls(), fm.query())),
                 plan == null ? null : plan.spellings(), plan == null ? null : plan.lists());
-        return new TypedJudgedAtEdge(listenerName, family, List.of(g == null ? goldenSide : SqlTextReferee.text(g),
-                oursSide), demand, demandLets, judged, info);
+        TypedSpec goldenOf = g == null ? goldenSide : SqlTextReferee.text(g);
+        return new TypedJudgedAtEdge(listenerName, family, NO_TEXT_OF_OURS ? List.of(goldenOf)
+                : List.of(goldenOf, oursSide), demand, demandLets, judged, info);
     }
 
     /** The frame facts the arm reads off the frame's {@code execute(...)} ({@code SqlTextVerdicts.frameMappingAndClass}),
@@ -755,7 +793,7 @@ public final class SqlTextAtTheDoor {
                     + carried + " rows sides");
         }
         String read = SqlTextReferee.scalarString(sides.get(0));
-        String ours = SqlTextReferee.scalarString(sides.get(1));
+        String ours = NO_TEXT_OF_OURS ? "" : SqlTextReferee.scalarString(sides.get(1));
         if (read == null || d.golden() != null && !d.golden().equals(read)) {
             throw new IllegalStateException(d.name() + ": the verdict step's golden is not the golden the door read");
         }
