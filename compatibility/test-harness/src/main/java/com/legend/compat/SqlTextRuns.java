@@ -149,7 +149,7 @@ final class SqlTextRuns {
         }
         SqlReplayReferee.ReplayFacts facts = new SqlReplayReferee.ReplayFacts(r.extentSubset(), r.ordered(),
                 r.sortKeys());
-        if (r.population().side() != null || r.population().failure() != null
+        if (r.population().demand() != null || r.population().failure() != null
                 || r.population().unlisted() != null) {
             if (rows != null) {
                 // the PAGE-MEMBERSHIP verdict's population (batch 0.5b): our rows for the same chain without its tail

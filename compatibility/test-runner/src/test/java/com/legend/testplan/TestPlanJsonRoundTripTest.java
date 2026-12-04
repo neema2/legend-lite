@@ -189,6 +189,9 @@ class TestPlanJsonRoundTripTest {
                 new HostJudgment.Raise(ASSERT_FAILURE),
                 new HostJudgment.EdgeJudged(new com.legend.compat.EngineTextJudgment("text", "golden", "ours", false, "decline"), 1,
                         "origin", true),
+                // SPIKE D5: an edge-judged comparison's sides read on demand, a statement's and a constant
+                new HostJudgment.EdgeJudged(new com.legend.compat.EngineTextJudgment("text", "golden", "ours", false, null), 2,
+                        null, false, List.of(rowsSide(), constant())),
                 new HostJudgment.AssertError("expected", 3L, null, FAILURE, part),
                 new HostJudgment.Messaged(new HostJudgment.Size(true), 1, FILE_FAILURE),
                 new HostJudgment.Messaged(new HostJudgment.Size(true), 1),
@@ -202,7 +205,7 @@ class TestPlanJsonRoundTripTest {
     }
 
     private static Appeal rowsAppeal() {
-        Appeal.Rows rows = new Appeal.Rows(new Appeal.Read(constant(), shape(), null),
+        Appeal.Rows rows = new Appeal.Rows(new Appeal.Read(0, shape(), null),
                 new Appeal.Read(null, null, null, new Appeal.Unlisted("DateTimeParseException", "bad text")),
                 "select 1", "my::Mapping", "my::C", true, false, List.of("k"), "plan", Map.of("p", List.of("1")),
                 List.of(new Appeal.TempTable("temp", "Integer", List.of("1", "2"))),
@@ -210,6 +213,13 @@ class TestPlanJsonRoundTripTest {
                 anyTarget(),
                 new Appeal.Enums(List.of("my::E"), Map.of("my::E", Map.of("1", "A")), Map.of("kind", "my::E")));
         return new Appeal(1, "rows", Appeal.Kind.ROWS, null, rows);
+    }
+
+    /** SPIKE D5: a side that reads a statement, as an appeal's rows are read on demand. */
+    private static TestPlan.Side rowsSide() {
+        return new TestPlan.Side.Rows(new ExecutionPlan.TdsResult(ExecutionPlan.TdsResult.Shape.RELATION,
+                List.of(new ExecutionPlan.Column("v", "String", ONE, null, null, null)),
+                ExecutionPlan.Sql.of("SELECT 'v' AS v", anyTarget())));
     }
 
     private static TestPlan.Side constant() {
