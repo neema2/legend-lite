@@ -513,3 +513,38 @@ by harness, and `Harness` gains a column for it with the corpus's harness alone 
 **Follow-up asked of spike A's session (A3):** reproduce finding 1 with one test a path on the base and on A1; then
 have the seeds planned from the statement the step returns, and say which of the three paths that reaches and what
 reaches the rest (the door's input, or a refusal by name); the ledger's pair as plan data, by design.
+
+### Spike A's follow-up (A3): the audit is right about one path of three; that one is fixed; a gap older than the spike found (branch head `45917f6`, the code `63624de`)
+
+**Reproduced** with a new test (`exec.SetupSqlPathsDuckDbEdgeTest`: H2 setup SQL with an unquoted keyword column sent
+to DuckDB on the edge's road; Postgres not run):
+- *A `from()`'s inline setup SQL* (the corpus's shape: a lambda bound by a let, run by `execute`): passes on the base,
+  FAILS on A1 with DuckDB's parser error. The audit is right here. (The corpus stayed identical because none of its
+  bodies of this shape holds text that needs translating.)
+- *A `from()` naming another runtime's declared setup SQL:* refused by name on the base and on A1 alike. *The program's
+  own runtime declaring H2 test data on a DuckDB session:* refused by name on both (the corpus moves every connection
+  onto its lane's database, so that load is never H2 text there). Neither is a regression of A1.
+- *The runtime handed to `execute(...)`:* its setup SQL never runs, **on the base too** ("Table with name T does not
+  exist"). Not A1's: `ExecuteChainAssembly.chain` assembles that context at planning, after the seeds are planned, and
+  the setup SQL is dropped SILENTLY. A gap older than this program, and against invariant 4. Whether it is refused by
+  name or seeded is the user's.
+
+**The fix for the live path, built small:** `TestKinds.seed` plans the seeds from the statement the step answers where
+a `from()` in it carries setup SQL. The path passes; the other three behave as on the base. Its cost, named by its
+session: a SIXTH way into the step, from the test runner, handed the statement before inlining. The one-point form
+(designed, not built): the answered body exists only inside `ProductStatements.prepared`, after the step and before
+the resolver; plan the seeds there, so the seeds and the statement's plan feed from one answer. That is the same
+restructuring spike B's one way in needs, so A1's build follows it.
+
+**The ledger's pair, designed:** carried as data on the precedent of a swapped call's record of what its code wrote
+(`TypedNativeCall.written`): a string literal the step rewrites keeps what the code wrote; an execution context's setup
+SQL and a seed's step carry the text sent and the text written; the effect planner's statement already holds the
+pair; the static table goes. The lane's database is handed to the step when the harness builds it, with no read of
+the planner's environment; H2 text in a statement routed to another target is refused by name.
+
+**Measured** (A1 + A2 + A3): corpus DuckDB 2,277 / 279 / 7 and H2 2,148 / 414 / 7, the rosters and every failure
+message identical to the baseline. Guards not re-run for A3.
+
+**What follows for the order of builds.** A1's build needs the planner to hand a statement to the step at ONE point
+whose answer feeds the seeds too, so it comes after spike B's build and after the step that merges the planner's
+preparation roads; A2 follows A1.
