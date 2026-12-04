@@ -280,8 +280,9 @@ public final class ProgramFrames {
         private final SpecCompiler specs;
         private final PlanEnv env;
         private final StatementRows rows;
-        /** The frames this inlining reads by reference to their CTE (the statement reads each more than once). */
-        private Set<String> asCte;
+        /** The frames this inlining reads by reference to their CTE (the statement reads each more than once): none on
+         *  the first inlining, those it pasted more than once on the second ({@link #inlineAgain}). */
+        private final Set<String> asCte = new LinkedHashSet<>();
         /** The stamp this statement binds itself (an inline lazy frame it runs), or null. */
         private @Nullable String ownStamp;
         /** The frames this inlining asked for, in first-ask order (the hook is asked by every reader of a frame). */
@@ -295,7 +296,7 @@ public final class ProgramFrames {
             this.env = env;
             this.rows = rows;
             this.ownStamp = ownStamp;
-            this.asCte = Collections.unmodifiableSet(new LinkedHashSet<>(asCte));
+            this.asCte.addAll(asCte);
         }
 
         /** What this inlining read, frozen. */
@@ -322,7 +323,7 @@ public final class ProgramFrames {
                 return false;
             }
             rows.forgetOwn();
-            asCte = Collections.unmodifiableSet(twice);
+            asCte.addAll(twice);
             asked.clear();
             definitions.clear();
             return true;
