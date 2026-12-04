@@ -195,12 +195,10 @@ public final class BodyPlanner {
 
     /** A body prepared to the planner's point after inlining ({@link #inlined}): {@code body}, as the inliner left it
      *  (its lets dissolved into their readers), checked -- the form a literal-only side is FOLDED from, and the form
-     *  the resolver plans; {@code consumed}, the lets its inliner consumed, in the order it met them; and {@code env},
-     *  the environment it was prepared in. */
-    public record Inlined(List<TypedSpec> body, Map<String, TypedSpec> consumed, PlanEnv env) {
+     *  the resolver plans; and {@code env}, the environment it was prepared in. */
+    public record Inlined(List<TypedSpec> body, PlanEnv env) {
         public Inlined {
             body = List.copyOf(body);
-            consumed = Collections.unmodifiableMap(new LinkedHashMap<>(consumed));
         }
     }
 
@@ -240,7 +238,7 @@ public final class BodyPlanner {
         // the consumed lets the body still READS free: the resolver's bindings and the lowering's seeds (a graph-tree
         // qualifier's argument keeps its source spelling and reads its let: the corpus's `customer($processingDate,
         // $businessDate)` over an executeLegendQuery lambda's parameters, M10c item 12); and the lets the frames'
-        // chains consumed, read free here (a side keeps every consumed let besides, side)
+        // chains consumed, read free here -- on every road, a side's too
         Set<String> read = com.legend.compiler.spec.typed.FreeVars.ofBodyReadingTrees(body);
         lets.forEach((name, value) -> {
             if (read.contains(name)) {
@@ -252,7 +250,7 @@ public final class BodyPlanner {
                 env.queryLets().putIfAbsent(name, value);
             }
         });
-        return new Inlined(StepAfterInlining.checked(body), lets, env);
+        return new Inlined(StepAfterInlining.checked(body), env);
     }
 
     /** {@code body} with its last statement, an {@code execute(...)} of a relation-rooted query at its root, read as
@@ -277,18 +275,14 @@ public final class BodyPlanner {
 
     /** {@code value}, an assert's side or the statement a helper's assert reduces to, after {@code letPrefix},
      *  prepared by the planner's one preparation ({@link #inlined}) as a test body's own code: no statement mark, its
-     *  frames the judges' ({@code frames}), never a frame's rows. A side keeps EVERY let its inliner consumed in the
-     *  body's environment, as on the base, where a statement keeps the lets it still reads: the two rules differ
-     *  observably only where a JSON source URL's template reads a let, which the free-variable scan does not see (a
-     *  side's template is written in, a statement's sent as written), and they converge with the URL template rule
-     *  (2B of the one-seam program's build 2, 2026-12-04: one rule there moves that answer on one road). */
+     *  frames the judges' ({@code frames}), never a frame's rows. Its lets are kept as a statement's are: those it
+     *  still reads (2A of the one-seam program's build 2, 2026-12-04: until then a side kept every let its inliner
+     *  consumed). */
     public static Inlined side(TypedSpec value, List<TypedSpec> letPrefix, SpecCompiler specs, PlanEnv env,
             com.legend.compiler.spec.ResultEnvelopeSplice.@Nullable Frames frames) {
         List<TypedSpec> single = new ArrayList<>(letPrefix);
         single.add(value);
-        Inlined side = inlined(single, null, true, false, frames, Map.of(), specs, env);
-        env.queryLets().putAll(side.consumed());
-        return side;
+        return inlined(single, null, true, false, frames, Map.of(), specs, env);
     }
 
     /** {@code side}'s body, prepared and checked, resolved for execution in the environment it was prepared in (the
