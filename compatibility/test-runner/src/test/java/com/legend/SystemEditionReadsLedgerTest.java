@@ -33,11 +33,12 @@ class SystemEditionReadsLedgerTest extends EditionReadsLedgerTest {
             // testplan.SeedSqlForms -> database.PlanStyle.facet, 2; testplan.Seeds -> database.PlanStyle.facet and
             // -> planner.UpstreamPlans.ddlText, 1 each: gone 2026-12-03, the one-edition program's L7, census C07a and C07b, the user's "Yes to the first two" -- the harness's plan
             // texts are its door's input, read from the run's options, below; 7 call sites to 3)
-            // the harness's plan texts, its door's input (C07, 2026-12-03): the step after inlining the test planner
-            // installs, and the seeds' setup SQL in legend-engine's text (re-keyed from planner.UpstreamPlans)
+            // the harness's plan texts, its door's input (C07, 2026-12-03): the seeds' setup SQL in legend-engine's text
+            // (re-keyed from planner.UpstreamPlans)
             Map.entry("testplan.SeedSqlForms -> testplan.UpstreamPlans.engineSeedSql", 1),
             Map.entry("testplan.SeedSqlForms -> testplan.UpstreamPlans.engineSeedSqlFromRecords", 1),
-            Map.entry("testplan.TestPlanner -> testplan.UpstreamPlans.afterInlining", 1),
+            // (testplan.TestPlanner -> testplan.UpstreamPlans.afterInlining, 1, the step after inlining the test planner
+            // installed: gone 2026-12-04 with the step, build 3 of the one-edition program's commit Z; a down move)
             Map.entry("testplan.TestDoor -> database.PlanStyle.PRODUCT", 1),
             // (testplan.TestPlanner -> database.PlanStyle.PRODUCT, 1: the judge's link to the audience, census C26,
             // deleted 2026-12-02 by L8 -- rule 4 held where the judge is chosen, the doors' one definition)
@@ -143,7 +144,7 @@ class SystemEditionReadsLedgerTest extends EditionReadsLedgerTest {
             // product's refuses a plan handle). INTERIM under the one-seam goal: OneSeamLedgerTest counts these hooks
             Map.entry("compat.HarnessDoor -> testplan.NoUpstreamPlans.NONE", 1),
             Map.entry("testplan.PlanningOptions -> testplan.NoUpstreamPlans.NONE", 1),
-            Map.entry("testplan.TestPlanner -> testplan.UpstreamPlans.check", 1),
+            // (testplan.TestPlanner -> testplan.UpstreamPlans.check, 1: deleted 2026-12-04, the audit of build 3 of the one-edition program, its fix F1; a down move)
             // the harness's plan texts, installed by the doors (C07, 2026-12-03): the door definition's and legend-engine's
             // project door's
             Map.entry("compat.HarnessDoor -> compat.EnginePlanTexts.INSTANCE", 1),

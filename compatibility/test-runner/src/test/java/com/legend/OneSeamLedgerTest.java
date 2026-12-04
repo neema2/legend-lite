@@ -86,7 +86,7 @@ class OneSeamLedgerTest {
 
     /** Each hook's call sites in {@code classes}: the calls written outside the edge to a method of the hook's own type,
      *  and -- one level through a wrapper -- the calls from another class to a static method that calls one (a gate
-     *  like {@code EngineTextGates.isRoot} or {@code StepAfterInlining.handed}: its callers are where behaviour differs,
+     *  like {@code EngineTextGates.isRoot} or {@code StepAfterInlining.handed} (until build 3's commit Z): its callers are where behaviour differs,
      *  not the one line inside it); each by its caller, method and line. */
     static Map<String, Set<String>> callSites(JavaClasses classes, Set<String> hooks) {
         Map<String, Set<String>> out = new TreeMap<>();
@@ -165,7 +165,9 @@ class OneSeamLedgerTest {
             // every other row is a hook to delete or fold into a seam, and every count above one is call sites to
             // collapse (the plan of record, section 0a)
             Map.entry("com.legend.compiler.spec.CrossTypeRule", 10),
-            Map.entry("com.legend.compiler.spec.NativeDispatch$Routine", 1),
+            // (com.legend.compiler.spec.NativeDispatch$Routine, 1: the hook type deleted 2026-12-04, the one-edition
+            // program's build 3, the user's "Okay we can delete the second PlanGen" -- no routine's value is staged; a
+            // shrink)
             Map.entry("com.legend.compiler.spec.OrderedAsserts$AtAssert", 3),
             Map.entry("com.legend.compiler.spec.edition.EditionRows", 26),
             // NEW, PENDING THE USER'S WORD (2026-12-04, the one-seam program's build 1): the record a compatibility door
@@ -187,7 +189,12 @@ class OneSeamLedgerTest {
             // goal's definition ("directly or through a wrapper") it is 17 -> 7
             Map.entry("com.legend.database.PlanStyle$Writers", 1),
             Map.entry("com.legend.error.ErrorRecord$Words", 1),
-            Map.entry("com.legend.planner.AfterInlining", 6),
+            // (com.legend.planner.AfterInlining: 6 -> 5 (2026-12-04, the one-edition program's build 3, the user's ruling
+            // "Okay we can delete the second PlanGen": PlanAllocations.registerPlanRows, which handed a plan handle's
+            // bound query to the step, deleted), then 5 -> gone (the same day, build 3's commit Z: the step deleted
+            // whole -- a deprecated toDDL generator's text is answered at the compatibility door's input,
+            // compat.UpstreamDdlTexts, and every plan-text function is refused by name on every door by the planner's
+            // one check, StepAfterInlining.checked, no hook); a shrink)
             // (com.legend.planner.Edition, 1: deleted build 4 of the one-edition program, 2026-12-04 with PlanEnv's check -- the edition the type-checker's alone;
             // a down move)
             Map.entry("com.legend.result.ResultSink", 5),
@@ -197,7 +204,9 @@ class OneSeamLedgerTest {
             Map.entry("com.legend.server.LiteV1Api$Runner", 0),
             Map.entry("com.legend.server.LiteV1Planning$Runner", 2),
             Map.entry("com.legend.server.MountProvider", 3),
-            Map.entry("com.legend.sql.SqlRewriter", 1),
+            // (com.legend.sql.SqlRewriter, 1: no longer a hook, 2026-12-04, the one-edition program's build 3, the user's ruling "Okay we can delete the second PlanGen" -- the edge's
+            // classes that implemented it, legend-engine's in-list protocol and plan variables, deleted; the product's
+            // rewriters keep it; a shrink)
             Map.entry("com.legend.sql.dialect.AnsiSqlRenderer", 10),
             Map.entry("com.legend.sql.dialect.SqlDialect", 110),
             Map.entry("com.legend.test.Audience", 4),
@@ -219,7 +228,13 @@ class OneSeamLedgerTest {
             // (com.legend.testexecutionplan.Failure$Kinded, 2, com.legend.testplan.EngineTestText, 15, and
             // com.legend.testplan.TextCollector, 9: deleted 2026-12-04 with the old SQL-text arm, the one-seam program's
             // build 1, a shrink -- the corpus's door recognises such an assert, the generic node carries it)
-            Map.entry("com.legend.testplan.UpstreamPlans", 7));
+            // 7 -> 5 (2026-12-04, build 3 of the one-edition program's commit Z, the user's ruling "Okay we can delete the second PlanGen", a shrink: the step after inlining it handed out, afterInlining(),
+            // deleted -- TestPlanner.afterInlining and its two callers through the test door gone; the seed SQL's two and the
+            // body's check remain)
+            // 5 -> 2 (2026-12-04, build 3 of the one-edition program's audit, its fix F1, a shrink measured by this guard:
+            // the body's check, UpstreamPlans#check, deleted, and three call sites with it; the seed SQL's two remain,
+            // SeedSqlForms.assertForm)
+            Map.entry("com.legend.testplan.UpstreamPlans", 2));
 
     /** Each hook's "what am I" methods (each a flag in disguise, to delete). */
     static final Set<String> WHAT_AM_I = Set.of(

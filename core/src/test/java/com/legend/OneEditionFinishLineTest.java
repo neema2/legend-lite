@@ -128,9 +128,16 @@ class OneEditionFinishLineTest {
             // on under another name with no row): the planner's one step after inlining, a kept place since the user's
             // ruling of 2026-12-03 ("yes to both": the step after inlining is the fifth place of the one-seam goal's
             // table, AGENTS.md). Kept, so no row to go; what is left of it is its call count, 14 calls today where the
-            // goal is one, which OneSeamLedgerTest holds (planner.AfterInlining, testplan.UpstreamPlans,
-            // NativeDispatch.Routine)
-            live("C07 the step after inlining (the fifth place)", "com.legend.planner.AfterInlining", Fate.KEEP),
+            // goal is one, which OneSeamLedgerTest holds (planner.AfterInlining, testplan.UpstreamPlans;
+            // NativeDispatch.Routine until 2026-12-04, deleted by the one-edition program's build 3)
+            // gone 2026-12-04, build 3 of the one-edition program, its commit Z (the orchestrator's item 2, under the
+            // user's ruling that day, "Okay we can delete the second PlanGen"): the step's last answer, a deprecated
+            // toDDL generator's text, is answered at the compatibility door's input (compat.UpstreamDdlTexts, in the
+            // harness's and legend-engine's project door's admission); every plan-text function is refused by name on
+            // every door (planner.StepAfterInlining, the refusal alone; register S427). AGENTS.md's one-seam table
+            // still names this place: the sentences it makes false are listed in Z's report, the table the user's
+            new Row("C07 the step after inlining (the fifth place)", "com.legend.planner.AfterInlining", Fate.DOOR_INPUT,
+                    false),
             // gone 2026-12-02, L4: the facet deleted -- lite refuses legend-pure's texts by name at the type-checker
             // (compiler.spec.edition.PureOnlyTexts, item 22 (7)); legend-pure's and legend-engine's editions write them
             // through the core's lowering.PureTexts
@@ -283,8 +290,7 @@ class OneEditionFinishLineTest {
                 "com.legend.database.PlanStyle", "com.legend.platform.Feature", "com.legend.parser.GrammarLevel"));
                 // (result.CellText$Forms: deleted 2026-12-03, L7, census C34)
         // (edge.PlanStyleFacets.KINDS: deleted 2026-12-03, L7, census C07a and C07b: the step after inlining in its
-        // place, a hook of its own)
-        all.add("com.legend.planner.AfterInlining");
+        // place, a hook of its own; planner.AfterInlining deleted 2026-12-04, build 3's commit Z)
         // (edge.PlanStyleFacets.TWO_FORMS, the two-form kinds: deleted build 4 of the one-edition program, 2026-12-04 with PlanStyle.twoForm)
         return all;
     }
@@ -314,8 +320,9 @@ class OneEditionFinishLineTest {
             // (com.legend.planner.RoutedQueries: deleted 2026-12-03, L7, census C15)
             // (com.legend.planner.UpstreamPlans: deleted 2026-12-03, L7, census C07a and C07b: the step after inlining,
             // which only the doors that run legend-engine's and legend-pure's own tests install, in its place)
-            // + the product's step, 2026-12-03 (the one-seam audit, 2026-12-03, the user's "we can do A" -- INTERIM under the one-seam goal (AGENTS.md): still a hook, its call sites counted by OneSeamLedgerTest)
-            Map.entry("com.legend.planner.AfterInlining", Set.of("com.legend.edge.EnginePlans (lambda, 1)", "com.legend.planner.StepAfterInlining (lambda, 1)")),
+            // (com.legend.planner.AfterInlining: deleted 2026-12-04, build 3 of the one-edition program, its commit Z --
+            // the toDDL text answered at the compatibility door's input, the plan-text functions refused by name on every
+            // door; its two implementations, EnginePlans' and StepAfterInlining's, went with it)
             // (com.legend.result.CellText$Forms: deleted 2026-12-03, L7, census C34)
             Map.entry("com.legend.server.MountProvider", Set.of("com.legend.edge.EngineMount")));
             // (com.legend.sql.dialect.DatabaseSettingsForm: deleted 2026-12-03, L6, census C03: H2's settings a list)
@@ -506,8 +513,7 @@ class OneEditionFinishLineTest {
                 "com.legend.compiler.spec.CrossTypeRule",
                 "com.legend.server.MountProvider"));
         // (edge.PlanStyleFacets.KINDS: deleted 2026-12-03, L7, census C07a and C07b: the step after inlining in its
-        // place, a hook of its own)
-        all.add("com.legend.planner.AfterInlining");
+        // place, a hook of its own; planner.AfterInlining deleted 2026-12-04, build 3's commit Z)
         // (edge.PlanStyleFacets.TWO_FORMS, the two-form kinds: deleted build 4 of the one-edition program, 2026-12-04 with PlanStyle.twoForm)
         return all;
     }

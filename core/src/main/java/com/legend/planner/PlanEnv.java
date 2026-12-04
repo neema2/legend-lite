@@ -42,7 +42,6 @@ public record PlanEnv(ModelContext ctx, @Nullable String runtimeFqn,
         com.legend.compiler.spec.typed.@Nullable ExecutionContext frame,
         Set<Feature> features,
         Set<com.legend.platform.PlanOption> options,
-        AfterInlining afterInlining,
         List<String> stamps) {
 
     /** A body's planning environment at its start: empty accumulators, no renames, no frame, no protocol body.
@@ -50,9 +49,8 @@ public record PlanEnv(ModelContext ctx, @Nullable String runtimeFqn,
      *  parameters a frame's pre-planned activity rows carry as cells ({@code LazyRows.Parameter}), which every
      *  statement lowered on this environment binds as a String plan parameter ({@code BodyPlanner.lowererFor}) -- the
      *  comment of a frame run by the program's check step at its let, read by a side planned before the program ran.
-     *  The product's step after inlining ({@link StepAfterInlining#REFUSING}, {@link #withAfterInlining}; census C07b,
-     *  2026-12-03: in its place until then the test-data generator's plan text, a function the driver handed in, which
-     *  the harness's step answers now). */
+     *  (The step after inlining a program installed, census C07b, 2026-12-03, rode here until build 3 of the
+     *  one-edition program's commit Z, 2026-12-04, which deleted it.) */
     public static PlanEnv of(ModelContext ctx, @Nullable String runtimeFqn,
             com.legend.sql.dialect.@Nullable SqlDialect dialect,
             com.legend.database.PlanStyle style,
@@ -61,23 +59,14 @@ public record PlanEnv(ModelContext ctx, @Nullable String runtimeFqn,
                 // the body is one program: one minter for its objects (B9); the test road's ids keep their own
                 // spelling until its layouts converge on the product's (the plan's M5)
                 new ObjectSites("i"), new LinkedHashMap<>(), List.of(), null,
-                features, Set.of(),
-                StepAfterInlining.REFUSING, new java.util.ArrayList<>());
-    }
-
-    /** This environment handing each statement it plans, after inlining, to {@code step} ({@link AfterInlining}): the
-     *  step its program installed (a program's kinds, {@link ProgramKinds#afterInlining}: the product's, {@link
-     *  StepAfterInlining#REFUSING}, or the tests' harness's own). */
-    public PlanEnv withAfterInlining(AfterInlining step) {
-        return new PlanEnv(ctx, runtimeFqn, dialect, style, queryLets, tableReplace, instanceIds, planRows, protocolBody,
-                frame, features, options, java.util.Objects.requireNonNull(step, "the step after inlining"), stamps);
+                features, Set.of(), new java.util.ArrayList<>());
     }
 
     /** This environment reading and registering the plan rows {@code rows} (a program's, shared by its statements:
      *  the test-is-the-product plan's M3f). */
     public PlanEnv withPlanRows(Map<String, Map<String, List<List<String>>>> rows) {
         return new PlanEnv(ctx, runtimeFqn, dialect, style, queryLets, tableReplace, instanceIds, rows, protocolBody, frame,
-                features, options, afterInlining, stamps);
+                features, options, stamps);
     }
 
     /** This environment writing its statements in {@code d}: a test's program on the product's road, its runtime
@@ -102,12 +91,12 @@ public record PlanEnv(ModelContext ctx, @Nullable String runtimeFqn,
 
     public PlanEnv withQueryLets(Map<String, TypedSpec> lets) {
         return new PlanEnv(ctx, runtimeFqn, dialect, style, lets, tableReplace, instanceIds, planRows, protocolBody,
-                frame, features, options, afterInlining, stamps);
+                frame, features, options, stamps);
     }
 
     public PlanEnv withDialect(SqlDialect d) {
         return new PlanEnv(ctx, runtimeFqn, d, style, queryLets, tableReplace, instanceIds, planRows, protocolBody, frame,
-                features, options, afterInlining, stamps);
+                features, options, stamps);
     }
 
     /** The run's feature flags (the caller's execute options'). */
@@ -123,12 +112,12 @@ public record PlanEnv(ModelContext ctx, @Nullable String runtimeFqn,
     public PlanEnv withOptions(Set<com.legend.platform.PlanOption> o) {
         return new PlanEnv(ctx, runtimeFqn, dialect, style, queryLets, tableReplace, instanceIds, planRows, protocolBody,
                 frame, features, o.isEmpty() ? Set.of() : java.util.Collections.unmodifiableSet(java.util.EnumSet.copyOf(o)),
-                afterInlining, stamps);
+                stamps);
     }
 
     public PlanEnv withFeatures(Set<Feature> f) {
         return new PlanEnv(ctx, runtimeFqn, dialect, style, queryLets, tableReplace, instanceIds, planRows, protocolBody,
-                frame, f, options, afterInlining, stamps);
+                frame, f, options, stamps);
     }
 
     /** The dialect this environment's statements are written in: a test body's environment always names one; the
@@ -143,19 +132,19 @@ public record PlanEnv(ModelContext ctx, @Nullable String runtimeFqn,
      *  entered. */
     public PlanEnv withFrame(ExecutionContext f) {
         return new PlanEnv(ctx, runtimeFqn, dialect, style, queryLets, tableReplace, instanceIds, planRows, protocolBody, f,
-                features, options, afterInlining, stamps);
+                features, options, stamps);
     }
 
     public PlanEnv withTableReplace(Map<String, String> tr) {
         return new PlanEnv(ctx, runtimeFqn, dialect, style, queryLets, tr, instanceIds, planRows, protocolBody, frame,
-                features, options, afterInlining, stamps);
+                features, options, stamps);
     }
 
     /** The query's PROTOCOL statements (the source-shaped lets a handle's rows are built from -- the lineage scan
      *  walks the raw query lambda). */
     public PlanEnv withProtocolBody(List<ValueSpecification> body) {
         return new PlanEnv(ctx, runtimeFqn, dialect, style, queryLets, tableReplace, instanceIds, planRows, body, frame,
-                features, options, afterInlining, stamps);
+                features, options, stamps);
     }
 
     public ExecutionContext.PostProcessors postProcessors() {
@@ -199,8 +188,9 @@ public record PlanEnv(ModelContext ctx, @Nullable String runtimeFqn,
     }
 
     /** The connection an object reference names, the door's connection data ({@code PlanStyle#objectReferenceConnection},
-     *  census C12d, 2026-12-03): the product's none, legend-engine's door its tests' declared connection. */
-    public String objectReferenceConnection() {
+     *  census C12d, 2026-12-03): the product's none, legend-engine's door its tests' declared connection. Private
+     *  since 2026-12-04 (build 3 of the one-edition program): its other reader, the edge's engine SQL, is deleted. */
+    private String objectReferenceConnection() {
         return style.objectReferenceConnection();
     }
 }

@@ -33,6 +33,10 @@ EDGE_TEST_SRCS = [
     "src/test/java/com/legend/edge/EditionRowsTest.java",
     # L4 (2026-12-02, census C08): the texts only legend-pure writes, admitted by the code's edition
     "src/test/java/com/legend/edge/PureOnlyTextsEditionTest.java",
+    # build 3 of the one-edition program's commit Y (2026-12-04, PENDING the user's word): legend-engine's plan handle,
+    # admitted by the code's edition -- refused in lite's, admitted in legend-pure's and legend-engine's, whose rows
+    # come with the edge
+    "src/test/java/com/legend/edge/PlanHandleEditionTest.java",
     # P4 (the one-edition program's proof, 2026-12-02): code of two editions typed together
     "src/test/java/com/legend/edge/EditionMixingTest.java",
     # the proof's open checks (2026-12-02)
@@ -91,12 +95,8 @@ EDGE_TEST_SRCS = [
     "src/test/java/com/legend/integration/EngineDateTimeTextTest.java",
     # the net under the harness's H2 sessions (the audit's J22, 2026-11-17)
     "src/test/java/com/legend/edge/EdgeH2SessionTest.java",
-    # legend-engine's template parameters, the edge's own table (the audit's J31, 2026-11-18)
-    "src/test/java/com/legend/edge/EngineParamsTest.java",
     # a dynamic pivot's text refused where the edge would compose it (J40, 2026-11-18)
     "src/test/java/com/legend/edge/DynamicPivotTextRefusalTest.java",
-    # a String[*] parameter's in(...) on the plan-text route, refused by name (A2's reviewer, merged into the stage-A batch
-    # 2026-11-19: nothing pinned InProtocol's conditional refusal once its FreeMarker splice was deleted)
     "src/test/java/com/legend/edge/PresenterTest.java",
     "src/test/java/com/legend/edge/PureComparisonsTest.java",
     "src/test/java/com/legend/edge/EngineTablePlacementTest.java",

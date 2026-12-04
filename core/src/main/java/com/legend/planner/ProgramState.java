@@ -71,10 +71,9 @@ public final class ProgramState {
 
     ProgramState(TypedQuery query, String runtime, SqlDialect dialect, com.legend.database.PlanStyle style,
             ExecutionPlan.Target target,
-            List<SqlExpr.PlanParam> slots, Set<Feature> features, CatalogReads catalogReads, boolean testBody,
-            AfterInlining afterInlining) {
+            List<SqlExpr.PlanParam> slots, Set<Feature> features, CatalogReads catalogReads, boolean testBody) {
         this.catalogReads = catalogReads;
-        this.frames = new ProgramFrames(testBody, afterInlining);
+        this.frames = new ProgramFrames(testBody);
         this.query = query;
         this.runtime = runtime;
         this.dialect = dialect;

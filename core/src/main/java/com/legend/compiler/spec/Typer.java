@@ -400,6 +400,9 @@ final class Typer {
         // a text only legend-pure writes (format's %r and %0<w>d, toRepresentation, an instance's toString): refused
         // by name in lite's edition, written in the others (L4 of the one-edition program, 2026-12-02, census C08)
         com.legend.compiler.spec.edition.PureOnlyTexts.admit(in, c);
+        // legend-engine's plan handle: refused by name in lite's edition, admitted in the others, where the planner plans
+        // the plan an execute runs (build 3 of the one-edition program, 2026-12-04, commit Y, pending the user's word)
+        com.legend.compiler.spec.edition.PlanHandles.admit(in, c);
         // a function whose meaning differs by edition is its edition's own function, chosen here as a comparison is
         // (P3 of the one-edition program's proof, 2026-12-01)
         com.legend.model.FunctionId door = com.legend.builtin.Comparisons.readByADoor(c.callee().id())

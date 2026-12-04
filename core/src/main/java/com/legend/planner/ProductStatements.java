@@ -80,15 +80,7 @@ public final class ProductStatements {
     public static Statement prepare(TypedQuery query, List<TypedSpec> statements,
             @Nullable String runtime, @Nullable Integer mark,
             Set<Feature> features, com.legend.database.PlanStyle style) {
-        return prepare(query, statements, runtime, mark, features, StepAfterInlining.REFUSING, style);
-    }
-
-    /** {@link #prepare} with no frames, its statement handed to {@code afterInlining} after inlining ({@link
-     *  AfterInlining}; census C07b, 2026-12-03): a test program's effect statement. */
-    public static Statement prepare(TypedQuery query, List<TypedSpec> statements,
-            @Nullable String runtime, @Nullable Integer mark,
-            Set<Feature> features, AfterInlining afterInlining, com.legend.database.PlanStyle style) {
-        return prepare(query, statements, runtime, mark, features, new ProgramFrames(false, afterInlining), style);
+        return prepare(query, statements, runtime, mark, features, new ProgramFrames(false), style);
     }
 
     /** {@link #prepare} for a statement of a program whose frames are {@code frames} (the test-is-the-product plan's
@@ -136,10 +128,9 @@ public final class ProductStatements {
         // runtime is decided after the resolver, as the product always decided it, and every refusal keeps its order
         ProgramFrames.StatementRows rows = frames.statementRows();
         // the query's own planning options (TypedQuery.withOptions), its lowering's
-        // and the step after inlining its program installed (census C07b, 2026-12-03), or none
         PlanEnv made = (runtimeRenames.isEmpty() ? env(ctx, runtime, features, rows, style)
                 : env(ctx, runtime, features, rows, style).withTableReplace(runtimeRenames))
-                .withOptions(query.options()).withAfterInlining(frames.afterInlining());
+                .withOptions(query.options());
         // the flags the statements themselves carry (withFeatureFlags, legend-engine's second carrier), read here as
         // written, because the resolver reads through the call: the resolver settles them into the functions they
         // make of legend-engine's calls (OfTheDatabase), and lite's and legend-pure's code holds none of those, so
@@ -172,11 +163,9 @@ public final class ProductStatements {
             }
         });
         List<TypedSpec> body = new ArrayList<>(inlined.body());
-        final List<TypedSpec> stageEnv = body;
-        // the one neutral step after inlining (census C07b, 2026-12-03): each statement handed to the step the program
-        // installed and taken back checked; with none, a call of a function whose value the core does not compute
-        // refused by name
-        body.replaceAll(b -> StepAfterInlining.handed(b, stageEnv, specs, env));
+        // a call of a function whose value the core does not compute refused by name, on every door (the step after
+        // inlining a program installed went with build 3 of the one-edition program's commit Z, 2026-12-04)
+        StepAfterInlining.checked(body);
         // the stamp on the model's and the mappings' code its audience's own Java runs, read off the body's shape
         com.legend.resolver.StampedCode outside = stampedCode(body);
         body = BodyPlanner.resolver(specs, env, outside).resolve(body, runtime);   // Phase H
@@ -225,8 +214,7 @@ public final class ProductStatements {
     }
 
     /** The planning environment of a statement on this road over {@code planRows}: the model, the runtime, the
-     *  features, no dialect (its caller renders), the door's dialects, and no step after inlining (a caller that has
-     *  one installs it, {@link PlanEnv#withAfterInlining}). */
+     *  features, no dialect (its caller renders) and the door's dialects. */
     public static PlanEnv env(ModelContext ctx, @Nullable String runtime, Set<Feature> features,
             Map<String, Map<String, List<List<String>>>> planRows, com.legend.database.PlanStyle style) {
         return PlanEnv.of(ctx, runtime, null, style, features).withPlanRows(planRows);
@@ -518,5 +506,5 @@ public final class ProductStatements {
 
     // (noGenerator, the product's refusal of a test-data generator's plan text, PlanEnv's generator hook: gone
     // 2026-12-03 with the hook, census C07b -- a plan's text is a function whose value the core does not compute,
-    // refused by name where no step after inlining answers it, AfterInlining)
+    // refused by name, StepAfterInlining)
 }

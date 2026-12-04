@@ -55,15 +55,15 @@ class OpenClassMembersTest {
             // planner.AfterInlining, which the harness installs, its answers the edge's EnginePlans.AFTER_INLINING; a
             // shrink. What is left is the test runner's own hook, below)
             // B2, moved to the test runner 2026-12-03 (C07): the harness's plan texts, which its door hands the test
-            // planner -- the step after inlining and the seeds' setup SQL in legend-engine's text
+            // planner -- the seeds' setup SQL in legend-engine's text (and the step after inlining, afterInlining(),
+            // until build 3 of the one-edition program deleted the step whole, its commit Z, 2026-12-04; a shrink)
             Map.entry("com.legend.testplan.UpstreamPlans", Set.of(
-                    "public abstract com.legend.planner.AfterInlining afterInlining()",
                     "public abstract java.util.List<java.lang.String> engineSeedSql(java.lang.String, com.legend.model.DatabaseDefinition, java.util.function.Function<java.lang.String, java.util.Optional<com.legend.model.DatabaseDefinition>>)",
-                    "public abstract java.util.List<java.lang.String> engineSeedSqlFromRecords(java.util.List<java.util.List<java.lang.String>>, com.legend.model.DatabaseDefinition, java.util.function.Function<java.lang.String, java.util.Optional<com.legend.model.DatabaseDefinition>>)",
+                    "public abstract java.util.List<java.lang.String> engineSeedSqlFromRecords(java.util.List<java.util.List<java.lang.String>>, com.legend.model.DatabaseDefinition, java.util.function.Function<java.lang.String, java.util.Optional<com.legend.model.DatabaseDefinition>>)"
                     // (testDataTimestampText: gone 2026-12-03, C13 -- LitePrinting.TO_THE_SECOND, the core's)
                     // the body checked before either judge plans it, the product's object refusing a plan handle there
                     // (the one-seam audit, 2026-12-03, the user's "we can do A" -- INTERIM under the one-seam goal (AGENTS.md): still a hook, its call sites counted by OneSeamLedgerTest; BodyDriver.refusePlanHandlesOffTheEdge's absent-hook check until then)
-                    "public abstract void check(com.legend.TypedQuery)"
+                    // (check(TypedQuery): deleted 2026-12-04, the audit of build 3 of the one-edition program, its fix F1; a shrink)
                     ))
             // (B12, sql.dialect.DateTimePrintText: deleted 2026-11-17 with train 7's B12 close, a8b7e2e32e -- the edge's
             // PureDateTimePrint composed legend-pure's DateTime print until 2026-11-26, deleted with step 8)
@@ -246,8 +246,12 @@ class OpenClassMembersTest {
         // a floor that shows the scan reads the edge's accesses at all (an empty import passes nothing): 100 until
         // 2026-12-04, when the one-seam program's build 1 deleted the old SQL-text arm and its reads of the planners
         // (measured 93 after it, 85 after its audit's fixes deleted the test planner's facade) -- 100 -> 80, a looser
-        // floor, PENDING THE USER'S WORD; the rows themselves are exact, below
-        assertTrue(reads > 80, "the edge's reads of the planners are read, its nested classes' too: " + reads);
+        // floor, PENDING THE USER'S WORD (the one-seam program's build 1); 80 -> 15 on 2026-12-04, the one-edition
+        // program's build 3, the user's ruling "Okay we can delete the second PlanGen": legend-engine's plan text, the
+        // edge's main reader of the planners, deleted (measured 21 after it); 15 -> 10 the same day, build 1's audit
+        // fixes merged into build 3 (measured 13 on the merged tree: the two deletions together, a floor that follows
+        // the files deleted); the rows themselves are exact, below
+        assertTrue(reads > 10, "the edge's reads of the planners are read, its nested classes' too: " + reads);
         assertEquals(List.of(), unlisted, "an edge read of the planners keyed other than by its member, or unlisted");
     }
 

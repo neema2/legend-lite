@@ -101,17 +101,9 @@ class DeclaredQuotedTableH2Test {
                 execute("|meta::relational::functions::toDDL::createTableStatement(q::DB, 'Items')"));
     }
 
-    /** The plan text finds a quoted table's definition by its name (it crashed: no table {@code "Items"}). */
-    @Test
-    void thePlanTextFindsAQuotedTable() throws Exception {
-        String plan = execute("|meta::pure::executionPlan::executionPlan(|#>{q::DB.Items}#->select(~[id]), q::M,"
-                + " ^meta::core::runtime::Runtime(connectionStores = ^meta::core::runtime::ConnectionStore("
-                + "element = q::DB, connection = ^meta::external::store::relational::runtime::TestDatabaseConnection("
-                + "type = meta::relational::runtime::DatabaseType.H2))), [])"
-                + "->meta::pure::executionPlan::toString::planToString([])");
-        // lite's own SQL since A2 (2026-11-19, CP-4), the quoted table named as declared
-        assertTrue(plan.contains("sql = SELECT \"t0\".id AS \"id\"\nFROM \"Items\" AS \"t0\""), plan);
-    }
+    // (thePlanTextFindsAQuotedTable, legend-engine's plan text finding a quoted table's definition by its name: deleted
+    // 2026-12-04 with that plan text for tests, build 3 of the one-edition program, the user's ruling "Okay we can delete
+    // the second PlanGen"; a plan's text is refused by name at every door, register S427)
 
     /** The column lineage finds the database that defines a quoted table (it refused: no database defines
      *  {@code "Items"}). */

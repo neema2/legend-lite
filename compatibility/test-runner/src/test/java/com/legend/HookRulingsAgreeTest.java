@@ -62,12 +62,13 @@ class HookRulingsAgreeTest {
             // serves lite unless --engine names a module a MountProvider answers -- no product class names it as
             // compatibility, so no map counts it; proven by HookRulingTest.RULED (2026-11-18)
             "com.legend.server.MountProvider", "K2 HOOK-RULED 2026-11-18 (the server's opt-in: an unknown --engine refused"
-                    + " by name; EngineMount, the edge's, the one provider)",
-            // the one neutral step after inlining (the one-edition program's L7, census C07a and C07b, the user's "Yes to
-            // the first two", 2026-12-03): no product class names it as compatibility -- it names no legend-engine, and
-            // only the doors that run legend-engine's and legend-pure's own tests install one (testplan.UpstreamPlans, counted) -- so no map counts it
-            "com.legend.planner.AfterInlining", "B2 HOOK-RULED 2026-11-17; C07 2026-12-03 (the step after inlining:"
-                    + " StepAfterInlining refuses where none is installed)");
+                    + " by name; EngineMount, the edge's, the one provider)");
+            // (com.legend.planner.AfterInlining, "B2 HOOK-RULED 2026-11-17; C07 2026-12-03", the one neutral step after
+            // inlining (the one-edition program's L7, census C07a and C07b, the user's "Yes to the first two",
+            // 2026-12-03), which only the doors that run legend-engine's and legend-pure's own tests installed: deleted
+            // whole 2026-12-04, build 3 of the one-edition program's commit Z -- a deprecated toDDL generator's text is
+            // answered at the compatibility door's input, compat.UpstreamDdlTexts, and every plan-text function is
+            // refused by name on every door; NARROWS THE RULED HOOKS, a shrink)
 
     private static final String STANDS = "(stands in a product package)";
 

@@ -45,9 +45,7 @@ public final class PlantedHostDoors {
     public abstract static class Facet implements com.legend.testplan.UpstreamPlans {
     }
 
-    /** A host implementing the core's step after inlining (2026-12-03, census C07b). */
-    public abstract static class Step implements com.legend.planner.AfterInlining {
-    }
+    // (Step, a host implementing the core's step after inlining (2026-12-03, census C07b): gone with the step, build 3 of the one-edition program's commit Z, 2026-12-04; a shrink)
 
     // (TestText, a host implementing the test planner's engine-text facet: gone 2026-12-04 with the facet, the one-seam
     // program's build 1; a shrink)

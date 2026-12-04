@@ -102,8 +102,8 @@ class EdgeSpellingHookTest {
         String refused = com.legend.planner.StepAfterInlining.refusal().getMessage();
         assertTrue(refused.contains("legend-engine's plan-text functions") && refused.contains("are not a user's to call"),
                 refused);
-        org.junit.jupiter.api.Assertions.assertSame(com.legend.edge.EnginePlans.AFTER_INLINING,
-                com.legend.compat.EnginePlanTexts.INSTANCE.afterInlining());
+        // (the edge's step after inlining, EnginePlans.AFTER_INLINING, installed by EnginePlanTexts: deleted with the step,
+        // build 3 of the one-edition program's commit Z, 2026-12-04 -- a compatibility door writes legend-engine's deprecated toDDL texts at its input)
         // (the edge's printers of legend-engine's text, PureText.engineText and enginePlanText, went 2026-11-19 with
         // that text: A2 of the compatibility program, CP-4; the step answers lite's own SQL text since)
     }

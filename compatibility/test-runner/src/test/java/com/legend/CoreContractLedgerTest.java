@@ -163,17 +163,33 @@ class CoreContractLedgerTest {
      *  1,381 -> 1,382, PENDING THE USER'S WORD (2026-12-04, the one-seam program's build 1 and its second audit, item 3:
      *  no static of the door's own): diagnostics.Census#incKeyed, the core's one census owner, where the door counts the
      *  SQL-text asserts it does not claim, by reason (until then a static map of the door's). Measured.
-     *  (Build 4 of the one-edition program's own notes on this count, made on its branch, follow.) */
+     *  (Build 4 of the one-edition program's own notes on this count, made on its branch, follow.)
+     *  1,377 -> 1,368 (2026-12-04, the one-edition program's build 3, the user's ruling "Okay we can delete the second
+     *  PlanGen", a shrink, measured against a5542f5b's lists): the test runner no longer reaches NativeFn$JavaRoutine's
+     *  PLAN_TO_STRING, PLAN_TO_STRING_WITHOUT_FORMATTING, TO_SQL_STRING and TO_SQL_STRING_PRETTY (the body driver's
+     *  routine keys) or PlanEnv#planRows (-5); ExecutionContext#connectionName, #connectionInstance, #quoteIdentifiers
+     *  and #storeFqn are deleted, computed for the plan text alone (-4; the constructor, a member, loses those
+     *  arguments). */
     // 1,366 -> 1,364 (build 4 of the one-edition program, 2026-12-04, a shrink measured by the guard's round: the style's members the test runner and
     // compatibility call are the record's -- PRODUCT, PRODUCTS, dialect, withWriters and its hook's of -- where the
     // interface's were, twoForm and objectReferenceConnection among them, planner.Edition's typedIn gone); the harness's
     // writers call the product's owner, Databases.dialect, not the style's PRODUCTS
     // 1,364 -> 1,363 (the audit of build 4 (one-edition program), 2026-12-04, a shrink: HarnessText's two constants one, HARNESS_CONNECTION, and EngineProjectAudience's
     // BODY_STYLE gone -- one edge constant, PureText.EDGE_CONNECTION, read in their place)
+    // 1,381 (build 1 at 71908c3), 1,363 (build 4) and 1,368 (build 3) -> 1,369 (2026-12-04, build 4 and build 1 merged
+    // into build 3 of the one-edition program: the measured number on the merged tree, the three builds' moves
+    // together; build 1's growth stays PENDING THE USER'S WORD as above)
+    // 1,369 -> 1,367 (2026-12-04, build 3 of the one-edition program's commit Z, the user's ruling "Okay we can delete the second PlanGen", a shrink, measured): StepAfterInlining#REFUSING and #handed,
+    // PlanEnv#withAfterInlining and EnginePlans#AFTER_INLINING gone with the step (-4); StepAfterInlining#checked, the
+    // test planner's refusal of each statement, and EnginePlans#ddlText, the door's input (compat.UpstreamDdlTexts), reached
+    // in their place (+2)
     // MERGED (2026-12-04, build 4 of the one-edition program merged into the one-seam program's build 1, d44b2afc): the
     // two builds' counts against their common base (2a4d5ed, 1,366): build 1 +16 (1,382), build 4 -3 (1,363); the merged
-    // tree's measure below, its growth over the base build 1's and PENDING THE USER'S WORD as above
-    static final int CONTRACT_MEMBERS = 1379;
+    // tree's measure, 1,379, its growth over the base build 1's and PENDING THE USER'S WORD as above
+    // 1,382 (build 1 at 36f7cde, the working branch 4412a9e9) and 1,367 (build 3 with Z) -> 1,368 (2026-12-04, the
+    // working branch merged into build 3: the measured number on the merged tree; build 1's last growth, Census#incKeyed,
+    // over build 3's count, PENDING THE USER'S WORD as above)
+    static final int CONTRACT_MEMBERS = 1368;
 
     /** Count 5's public face: the core's test-only units the test runner and compatibility call directly. Measured
      *  2026-11-30, as above: 240 (of 442 test-only units in all: the count 5 research's 769, less the collector's and
@@ -213,13 +229,30 @@ class CoreContractLedgerTest {
      *  its nine accessors the test runner and compatibility alone call (all but name), each a test-only door.
      *  250 -> 248 (2026-12-04, the one-seam program's build 1 and its audit; a shrink, measured): the node's census
      *  labels' accessors gone (family, origin, counted) and its message() added; FreeVars#of(Collection) no longer
-     *  called. */
+     *  called.
+     *  250 -> 254, PENDING THE USER'S WORD (2026-12-04, the one-edition program's build 3, the user's ruling "Okay we
+     *  can delete the second PlanGen", measured against a5542f5b's lists): four members the test runner, compatibility
+     *  and the corpus's harness already called, whose one PRODUCT caller was legend-engine's plan text for tests,
+     *  deleted -- no new reach, the product's own reach gone; none can move or go at no cost (item 6 of the
+     *  orchestrator's answer to build 3's interim): NativeDispatch$RoutineCall#of(TypedNativeCall) (compat.SqlTextVerdicts,
+     *  build 1's door, which build 1 is changing); TypedTestDataGen#params() and TestDataGenerationNatives#classifyArg
+     *  (testplan.GeneratedTestData; classifyArg's move to the test runner is 266 lines and their guard rows);
+     *  plan.EnumMappings#of(ModelContext, String, String) (testplan.JudgmentFacts and the corpus harness's RefereeVerify;
+     *  moved into JudgmentFacts it grew the test runner's evaluation pin, 193 -> 222 lines, and the comparison code's
+     *  ceiling, 12,038 -> 12,073, both measured, so it stayed). Three more were doors in the deletion's first cut and are
+     *  not now: ExecutionContext#connectionInstance(), #quoteIdentifiers() and #storeFqn(), deleted; TypedTestDataGen#flavor(),
+     *  read by the planner's refusal again (StepAfterInlining.noValueOfTheCores). */
     // 240 -> 241 (build 4 of the one-edition program, 2026-12-04; GROWN, pending the user's word): PlanStyle#withWriters, called by compat.HarnessText alone
     // (its two constants hand the edge's connection data the harness's writers, its DuckDB and Postgres); until then the
     // harness wrapped a style of its own, HarnessText.Style, and reached no core member to do it
+    // 248 (build 1), 241 (build 4) and 254 (build 3) -> 253 (2026-12-04, build 4 and build 1 merged into build 3 of the
+    // one-edition program: the measured number on the merged tree, the three builds' moves together; the growth of
+    // each stays PENDING THE USER'S WORD as above)
     // MERGED (2026-12-04, build 4 merged into build 1, d44b2afc): against the common base's 240, build 1 +8 (248), build 4
-    // +1 (241); the merged tree's measure below, both growths PENDING THE USER'S WORD as above
-    static final int TEST_ONLY_DOORS = 249;
+    // +1 (241); the merged tree's measure, 249, both growths PENDING THE USER'S WORD as above
+    // 248 (build 1 at 36f7cde) and 253 (build 3) -> 253 (2026-12-04, the working branch merged into build 3, measured on
+    // the merged tree; the growth of each stays PENDING THE USER'S WORD as above)
+    static final int TEST_ONLY_DOORS = 253;
 
     static final Set<String> MACHINERY_PACKAGES = Set.of("com.legend.testplan", "com.legend.testexec",
             "com.legend.testexecutionplan", "com.legend.test", "com.legend.testdoor", "com.legend.probe");

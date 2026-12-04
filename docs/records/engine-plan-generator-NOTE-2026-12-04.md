@@ -43,15 +43,18 @@ kin, `toSQLString` and its kin) and printed legend-engine's plan TEXT. No produc
 decided a corpus test, 0 of 147 passed (lite's SQL is inside the text). But it holds what lite knows of
 legend-engine's multi-node plans.
 
-**Where it lives until build 3 of the one-edition program deletes it:** `core/src/main/java/com/legend/edge/`, on
+**Where it lived until build 3 of the one-edition program deleted it:** `core/src/main/java/com/legend/edge/`, on
 `main` (at `f9d7c7c5`, 2026-12-04), on the step branch `claude/one-edition-l4-z7trsb` (`0784e1c7`) and on the working
-branch `claude/c07-wip-z7trsb` (`1ba13e92`). **Build 3 writes here the last commit that holds it**:
-`LAST COMMIT WITH THE CODE: (to be filled by build 3)`. To read it afterwards:
-`git show <that commit>:core/src/main/java/com/legend/edge/<Class>.java`.
+branch `claude/c07-wip-z7trsb` (`1ba13e92`).
+
+`LAST COMMIT WITH THE CODE: a5542f5b6be550136ab769ca1077d8d1d040f792` (build 1 of the one-seam program, on the pushed
+branch `claude/build-sqltext-f4703r`; the deletion's parent). To read a class:
+`git show a5542f5b:core/src/main/java/com/legend/edge/<Class>.java`; the whole tree as it was:
+`git worktree add <dir> a5542f5b`.
 
 | Class (lines) | What it knows |
 |---|---|
-| `EnginePlans` (1,044) | the entry: a query's plan text and SQL text written at planning; plan handles answered with their rows; the seed SQL and DDL texts (those two members STAY) |
+| `EnginePlans` (1,044; 98 kept) | the entry: a query's plan text and SQL text written at planning; plan handles answered with their rows. KEPT: a deprecated `toDDL` generator's text (`ddlText`, written at the compatibility door's input since build 3's commit Z; the step after inlining wrote it until then) and the seed SQL (`engineSeedSql`, `engineSeedSqlFromRecords`) |
 | `PlanText` (980) | legend-engine's `planToString` layout for single-relational plans: the text envelope, the set-implementation identity, the result columns read from the SQL's structure |
 | `PlanNode` (59), `PlanConn` (40) | the plan NODE MODEL, one tree: node kinds by legend-engine's class simple names, a connection on every SQL node. Its javadoc says it was meant for "the text printer, the plan-handle walk vocabulary and, later, the JSON wire serializer": the natural seam for the product's route |
 | `PlanEnvelope` (57) | which envelope a plan takes: lets as allocations in the outer sequence, the relational block around the in-list's allocations and the relational node |
@@ -65,14 +68,38 @@ branch `claude/c07-wip-z7trsb` (`1ba13e92`). **Build 3 writes here the last comm
 | `TestDataPlanText` (116), `TestDataFetches` (384) | `planTestDataGeneration`'s plan: a sequence of per-table fetches as allocations |
 | `PurePrint` (84) | a minimal printer of a Pure expression for a plan's PureExp node |
 
-Around it, also going with build 3: the planner's step answering these for tests (`planner.AfterInlining`,
-`planner.StepAfterInlining`, left with DDL text and seed SQL only) and the plan handles in the planner.
+All fifteen classes below `EnginePlans` in the table were deleted whole (3,211 lines), with `EnginePlans`' other 916.
+Their tests went too: `edge.EngineParamsTest` (core), `edge.InCollectionSpliceRefusalTest` (compatibility) and
+`compiler.spec.NativeDispatchTest` (the routine staging's). Around them, also deleted by build 3:
+- the planner's plan handles: `planner.PlanAllocations.registerPlanRows` (the resolver's on-demand registrar stays: it
+  builds an inline lineage handle's rows); `executionPlan` is no longer a handle the planner fills;
+- the typed tree's plan connection (`ExecutionContext.connectionName`, `ExecutionContext.PlanConnection`, read off a
+  runtime by `ContextReading` for the plan's `connection = ...` line) and the members only the plan text read
+  (`TypedFrom.connectionName`, `QueryParameters.of(TypedLambda)`; `PlanEnv.floatLiteralKind` was listed here until the
+  build's audit, 2026-12-04, its fix F4: it is live, the lowering's literal kind);
+- the core's staging of a routine's value (`compiler.spec.NativeDispatch.Routine` and `stage`; `RoutineCall` stays, the
+  refusal's reader) and `builtin.NativeFn.forcesAtValuePosition`;
+- `planTestDataGeneration`'s type constant (`PlatformTypes.PLAN_TEST_DATA_GENERATION`).
+
+What stayed, and why:
+- `planner.StepAfterInlining`: the planner's refusal by name of every plan or SQL text call left once inlined (S427),
+  on every door, but the plan an execute runs, which the planner plans as its query (`FramePlanner.chain`); a plan it
+  does not consume is refused by the same sentence in the resolver. Build 3's commit Z deleted the step itself
+  (`planner.AfterInlining`, `EnginePlans.AFTER_INLINING` and their carriers): a compatibility door writes a deprecated
+  `toDDL` generator's text at its input (`compat.UpstreamDdlTexts`, the text still `EnginePlans.ddlText`).
+- `testplan.UpstreamPlans` (and the product's `NoUpstreamPlans`): they carry the seed SQL.
+- `edge.PlanSupportFunctions`, `PreciseTypes`, `EngineText`, `EngineSeedText`: the product's route and the seed SQL.
+- The system store's plan tables and their Pure declarations (`allNodes`, the node classes): the typer reads them, and
+  `plan.PlanRows.scopeId` is shared with the execute activity and lineage rows.
 
 **The corpus tests that exercise plans** (the lists are on the branch `claude/spike-baseline-f4703r`,
 `spike-baseline/step-after-inlining-census.md` and the files beside it): 112 tests print a plan's text, 90 take a plan
-handle (28 of them execute it), 89 print SQL text. The four that assert legend-engine's plan structure itself, and
+handle (28 of them execute it), 89 print SQL text. The five that assert legend-engine's plan or SQL text itself, and
 become "not offered" with the deletion: `testSQLCommentsInPlan`, `testDatabaseConnectionSQLPopulation` and its
-`Legacy` twin, `testPersonToFirmUsingFromProject`. They are the first acceptance tests for a fuller product generator.
+`Legacy` twin, `testPersonToFirmUsingFromProject`, and `testToSqlGenerationMonth` (the fifth, which this note counted
+as four until the build's audit, 2026-12-04, its fix F4); `testToSqlGenerationFirstDayOfWeek`, an accepted divergence
+until the deletion, moves to "not offered" beside them. They are the first acceptance tests for a fuller product
+generator.
 
 ## 3. If the product's generator is fleshed out (a suggestion, not a design of record)
 

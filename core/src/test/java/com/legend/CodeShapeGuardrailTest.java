@@ -547,11 +547,14 @@ class CodeShapeGuardrailTest {
      * {@code protocol/SetIds.java} (audit 2026-09-15 P2-1: sixteen sites spelled
      * it, one spelled a different rule; it moved from {@code model/SetId.java},
      * which delegates to it, 2026-10-21 with the protocol program's leg 8 last
-     * step: the parser, which builds records only, needs the rule too). The two
-     * other files listed spell the same substitution for OTHER names (a plan's
-     * enum-map label, an expression alias) and are not set ids. */
+     * step: the parser, which builds records only, needs the rule too). The
+     * other file listed spells the same substitution for OTHER names (an
+     * expression alias) and is not a set id (a plan's enum-map label's spelling
+     * left the list 2026-12-04 with legend-engine's plan text for tests, build 3
+     * of the one-edition program, the user's ruling "Okay we can delete the
+     * second PlanGen"). */
     private static final Set<String> SET_ID_SPELLING_OWNERS = Set.of(
-            "SetIds.java", "PlanText.java", "CallShapes.java");
+            "SetIds.java", "CallShapes.java");
 
     @Test
     void setIdSpellingHasOneOwner() throws IOException {

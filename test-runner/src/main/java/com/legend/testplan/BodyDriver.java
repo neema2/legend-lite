@@ -75,9 +75,7 @@ public final class BodyDriver {
                 com.legend.sql.dialect.SqlDialect dialect, PlanningOptions options) {
             return new ExecEnv(com.legend.planner.PlanEnv.of(ctx, runtimeFqn, dialect, options.style(),
                     options.features())
-                            .withOptions(options.options())
-                            // the step after inlining the run's door installed, or none (census C07b, 2026-12-03)
-                            .withAfterInlining(TestPlanner.afterInlining(options)),
+                            .withOptions(options.options()),
                     JudgePlans.target(com.legend.Compiler.executesOn(ctx, runtimeFqn), dialect),
                     options, null, null,
                     new com.legend.testplan.VerdictIds());
@@ -104,9 +102,6 @@ public final class BodyDriver {
         }
         java.util.Map<String, String> tableReplace() {
             return plan.tableReplace();
-        }
-        java.util.Map<String, java.util.Map<String, java.util.List<java.util.List<String>>>> planRows() {
-            return plan.planRows();
         }
         java.util.List<com.legend.protocol.spec.ValueSpecification> protocolBody() {
             return plan.protocolBody();
@@ -281,9 +276,9 @@ public final class BodyDriver {
         // code stamped where the door's edition stamps test bodies)
         java.util.List<TypedSpec> body = com.legend.planner.BodyPlanner.inlinedSide(bare, letPrefix, specs, env.plan(),
                 hook);
-        final java.util.List<com.legend.compiler.spec.typed.TypedSpec> stageEnv = body;
-        // the one step after inlining (census C07b, 2026-12-03): each statement handed out and taken back checked
-        body.replaceAll(b -> com.legend.planner.StepAfterInlining.handed(b, stageEnv, specs, env.plan()));
+        // a call of a function whose value the core does not compute refused by name (the step after inlining it was
+        // handed to went with build 3 of the one-edition program's commit Z, 2026-12-04)
+        com.legend.planner.StepAfterInlining.checked(body);
         TypedSpec preRoot = com.legend.compiler.spec.typed.Lets.bare(body.get(body.size() - 1));
         while (preRoot instanceof com.legend.compiler.spec.typed.TypedFrom pf) {
             preRoot = pf.source();
@@ -325,8 +320,6 @@ public final class BodyDriver {
                 letPrefix, specs);
         return union == null ? env : env.withTableReplace(union);
     }
-
-    // ===== the plan-handle WALK vocabulary (plan node model) =========
 
     // =====================================================================
     // The RESULT FRAME (audit 19d B2): let-bound execute() runs EAGERLY and
@@ -568,21 +561,14 @@ public final class BodyDriver {
     }
 
     /** Governance surface: the registry's keys — pinned equal to the
-     * catalog's EFFECT rows by NativeDispatchTest. */
+     * catalog's EFFECT rows by NativeRegistryGovernanceTest. */
     public static java.util.Set<String> registeredEffectKeys() {
         return EFFECT_ARMS.keySet();
     }
 
-    /** Governance surface: the staged-routine keys — pinned equal to
-     * the catalog's JAVA_ROUTINE rows by NativeDispatchTest. */
-    public static java.util.Set<String> registeredRoutineKeys() {
-        return java.util.Set.of(
-                com.legend.builtin.NativeFn.JavaRoutine.PLAN_TO_STRING.fqn(),
-                com.legend.builtin.NativeFn.JavaRoutine.PLAN_TO_STRING_WITHOUT_FORMATTING.fqn(),
-                com.legend.builtin.NativeFn.JavaRoutine.TO_SQL_STRING.fqn(),
-                com.legend.builtin.NativeFn.JavaRoutine.TO_SQL_STRING_PRETTY.fqn(),
-                com.legend.builtin.NativeFn.JavaRoutine.TO_NON_EXECUTABLE_SQL_STRING.fqn());
-    }
+    // (registeredRoutineKeys, the staged routines' keys pinned to the catalog's JAVA_ROUTINE rows: deleted with the
+    // routines' staging, build 3 of the one-edition program, 2026-12-04 -- no routine is answered; each is refused by
+    // name, register S427)
 
     /**
      * The I&rarr;J&rarr;K tail over a resolved TYPED body — shared by
@@ -829,6 +815,7 @@ public final class BodyDriver {
     }
 
     // (refusePlanHandlesOffTheEdge, a body binding a plan handle refused where the run's door installed no plan text --
-    // an absent hook checked here: since 2026-12-03, the one-edition program's audit, the product's hook refuses it
-    // itself, testplan.NoUpstreamPlans#check, and every run checks its body with its own hook)
+    // an absent hook checked here: from 2026-12-03, the one-edition program's audit, the product's hook refused it
+    // itself, testplan.NoUpstreamPlans#check, until the audit of build 3, its fix F1, 2026-12-04, deleted that member:
+    // the planner and the resolver refuse every handle the plan-execute normalization does not consume, on every door)
 }
