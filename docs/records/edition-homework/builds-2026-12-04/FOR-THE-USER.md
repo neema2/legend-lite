@@ -52,6 +52,8 @@ ruled (the ruling goes to the build plan and `PROGRESS.md` in the user's words).
 | D1 | Setup SQL on a runtime handed straight to `execute(...)` is dropped silently | Refuse by name (no fallbacks); its own small change after the landing |
 | D2 | Batch A's two small moved texts (test-data line order; H2's `JSON_ARRAYAGG` null order) and the handoff's section 7 items | In the landing's one list |
 
+| D4 | A KNOWN REMAINDER: the referee's ledger is still planned for the harness (four calls from the test planner and one "do you record?" flag). The referee keeps a mirror of each test's data on a reference H2, written in H2's dialect from the typed seed, so it must exist before the run; the run cannot hand it over | Leave it, counted and named. The three ways it could change (typed seed steps in every test's plan; the copy planned as a fact of every seed; the referee replaying on the run's own database) each cost more than they save |
+
 ## D2. Small deletions proposed on the way
 
 | # | What | Recommended |

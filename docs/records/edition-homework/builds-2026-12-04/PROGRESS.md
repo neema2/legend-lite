@@ -650,3 +650,16 @@ counted; bites for the wrapper rule and the kinds; the limits said plainly.
 **What it changes in what the user was told:** "about 150 calls are into parts any product has" was the proposal's
 labels speaking. Counted by method, the SQL writer's real tie is the calls of one method; the true size of what is
 left is smaller, and it is code, not a ruling. The numbers follow when the guard is fixed.
+
+### Build 7, as it now stands (2026-12-04)
+
+- *(b), built, and described as what it is:* `BodyRun.hearing()` is deleted and `BodyRun` answers the print as it
+  answers the word and the judgment. BY THE GUARD'S OWN NUMBERS IT REMOVES NO CALL: with no place for the hearing it
+  reads 5 -> 6 (one more, through a wrapper); it reads 5 -> 0 only under a label nobody has ruled. What it does: no
+  class but `BodyRun` CAN ask the harness at an assert, held by the compiler. Kept for that, reported under all three
+  headlines.
+- *(c), NOT built and not spiked:* its session read on build 3's head that the referee's seed copy is the seed
+  written AGAIN for the reference H2 from the typed seed steps (`RefereeCopy.of`), so it must exist before the run;
+  the run holds only the target's load steps. Handing it over at run would mean typed seed steps in every test's
+  plan. THE CALL: left; four planning-time calls and one flag are a KNOWN REMAINDER, named for the user (D4).
+- *(a):* after the guard's audit fixes.
