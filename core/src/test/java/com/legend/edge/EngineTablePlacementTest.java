@@ -99,7 +99,11 @@ class EngineTablePlacementTest {
         return typed.unchecked();
     }
 
-    static final PlanStyle AS_WRITTEN = PureText.PURE_V1 /* spike A2: a style is data; the edition is the type-checker's */;
+    /** legend-engine's connection data, which the side read against plans with: its code typed as written, in lite's
+     *  edition ({@link #asWrittenWithNoRow}). Build 4 of the one-edition program, 2026-12-04: until then a style of
+     *  pure/v1's in every part but the edition it handed the planner, the product's; the edition is the type-checker's
+     *  since, set where the code is typed. */
+    static final PlanStyle AS_WRITTEN = PureText.PURE_V1;
 
     private static final ModelContext MODELLED = Compiler.compileModel(MODEL);
 
