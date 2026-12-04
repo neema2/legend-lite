@@ -18,7 +18,17 @@ ruled (the ruling goes to the build plan and `PROGRESS.md` in the user's words).
 | A12 (on H2 only, a `toString()` of an `Any`-typed value holding a list, mid-chain, refused by name) | "H fine I guess" |
 | D2, second half (H2's null order in an ordered list aggregate): the fix stands, with NO register row | "Why do we need a registered row then if that's what pure and engine mean too" -- right: the register holds differences, and this is lite's H2 brought to the shared rule (read 2026-12-04 in the pinned source, legend-engine's `dbExtension.pure`, `NullOrderingSupport.processSortItem`: with no stated placement, NULLS FIRST on a descending key and NULLS LAST otherwise). Held by `H2OrderedListAggregateTest` |
 
-BATCH 1 IS CLOSED. Batch 2 (guard numbers that go up) is put to the user next.
+BATCH 1 IS CLOSED.
+
+## RULED SO FAR, piece 1's batch 2 (guard numbers that go up; the user, 2026-12-04, in conversation)
+
+| Row | The user's word |
+|---|---|
+| B1 (the door's note on its node, a listed hook type with zero calls), B6 and B7 with the moved error catch and the lowered sanity floor of `OpenClassMembersTest` (the node's exemptions), and the four new plan-data fields of the door's record | Asked "Are 3 and 5 the right mechanisms or hacks? 5 def feels like a hack but I'm not sure", then "Sounds like we didn't build the referee correctly?"; told: the carrying is right, the referee's construction is not what would be built today, and it is one item of the list of record now; "Hmm okay" |
+
+Still open in batch 2: the core's contract counts (B2: 1,361 to 1,368 members, 240 to 253 test-only doors), the door's
+size ceiling and four new files, `PlanStyle.Writers` as temporary until build 8 (B3), the comparison ledger (B8: widen,
+or +42), the natives ceiling (B9), the walled ceiling (B10), the door-edition test lists.
 
 **A follow-up the user named the same day, for another day:** "I think we need a follow up - to rethink if/how we want to
 support all these pure functions on platform like toSqlString - like we built the whole platform to emulate pure, why
