@@ -92,3 +92,31 @@ Behaviour may differ by who is asking in these places and no other; the guard re
 - Phase 3: the library design, before it is built.
 - Phase 4: the allowed list of section 3.
 Everything else is this program's to decide, build, audit and fix.
+
+## 6. ONE PIECE AT A TIME: the queue of record (the user, 2026-12-04)
+
+*The user: "We are doing way too many things at once and getting crazy confused and making tons of mistakes and not
+landing anything. How can we be more systematic and actual close real issues one by one single threaded until we finish
+this program. Can we go through each piece one by one - either name it done or what it needs to be done to land and then
+go through each and do the work one by one to land". This section governs; where sections 1 to 5 differ, this wins.*
+
+**The rules.**
+1. ONE piece is in flight. Every other piece is parked on its branch and its session is silent until asked.
+2. A piece is DONE only when it is on `main`: its audit clean, the user's decisions for it made, CI and the database
+   lanes green on its final commit, merged on the user's word. "Merged on the working branch" is not done.
+3. The orchestrator relays only what it has checked itself, and says when it has not (2026-12-04: a roster diff read
+   backwards and reported to the user as twelve new failures).
+4. The next piece starts when the one before is on `main`, and not before.
+
+**The queue.**
+
+| # | Piece | State on 2026-12-04 | What it needs to land |
+|---|---|---|---|
+| 1 | WHAT IS ALREADY MERGED on the working branch: batch A, build 1 (the SQL-text assert in its final form), build 3 (the test-only plan generator and the step after inlining deleted), build 4 (`PlanStyle` a record), the landing prep | merged, each audited; NOT green (section 11 of the list of record) | (a) the three unexplained reds explained, and fixed if they are regressions; the 24 environment reds verified; (b) build 3's audit fixes in, with no pin raised; (c) the user's decisions for it, in three batches (moved test answers; guard numbers that go up; rule wording); (d) the comparison ledger, 42 lines over: by deletion, or the user's word; (e) ONE re-pin of the generated files, every moved line read; (f) the documents true; (g) pushed to PR #148's branch on the user's word, CI and the database lanes; (h) merged on the user's word |
+| 2 | BUILD 2: one preparation in the planner | coded, audited once, its fixes coded; parked | re-audit; the JSON URL template rule as its own decision; its own pull request |
+| 3 | BUILD 8: the product's dialects adapt H2-written raw text; `PlanStyle` deleted whole | ruled and started today; parked | part 1 built; part 2 spiked, then built; audit; the product roads it can change put to the user; its own pull request |
+| 4 | BUILD 7 (a): the WebAssembly edge | audited, not accepted (one hook moved, not removed); parked | a finish that deletes; any moved route answer put to the user; its own pull request |
+| 5 | THE GUARD (build 5) | built, audited twice; parked | pinned once, after pieces 1 to 4 are on `main`; the user rules which number is the headline |
+| 6 | THE REST OF THE PROGRAM: the list of record (`one-edition-COMPREHENSIVE-LIST-2026-12-04.md`, about sixty items in nine themes) | not started | after piece 5: walked with the user theme by theme and ordered; each item then takes its turn in this queue |
+
+Dropped: build 7 (b) (it removed no call).
