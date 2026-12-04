@@ -1,0 +1,14 @@
+//core:cast_case_census_test                                             FAILED in 20.2s
+//core:lean_sql_baseline_test                                            FAILED in 51.8s
+//core:query_capture_test                                                FAILED in 8.4s
+//spec:corpus_duckdb_verdict                                             FAILED in 0.9s
+//spec:corpus_h2_verdict                                                 FAILED in 1.0s
+//spec:lean_sql_corpus_duckdb                                            FAILED in 104.1s
+//spec:lean_sql_corpus_h2                                                FAILED in 97.5s
+//spec:update_rcorpus_duckdb_0_test                                      FAILED in 0.1s
+//spec:update_rcorpus_duckdb_1_test                                      FAILED in 0.1s
+//spec:update_rcorpus_duckdb_2_test                                      FAILED in 0.0s
+//spec:update_rcorpus_h2_0_test                                          FAILED in 0.0s
+//spec:update_rcorpus_h2_1_test                                          FAILED in 0.0s
+//spec:update_rcorpus_h2_2_test                                          FAILED in 0.1s
+Executed 63 out of 65 tests: 52 tests pass and 13 fail locally.
