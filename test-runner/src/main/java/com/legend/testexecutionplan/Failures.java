@@ -59,8 +59,7 @@ public final class Failures {
     public static Failure of(RuntimeException e, String where) {
         // a product error that says it is recorded as a failed assert (the test-data generator's refusals: step 9's S1,
         // 2026-11-30, error.RecordedAsAFailedAssert, so the product names no test-plan type)
-        Failure.Kind kind = e instanceof Failure.Kinded k ? k.failureKind()
-                : e instanceof com.legend.error.RecordedAsAFailedAssert ? Failure.Kind.ASSERT_FAILED
+        Failure.Kind kind = e instanceof com.legend.error.RecordedAsAFailedAssert ? Failure.Kind.ASSERT_FAILED
                 : Failure.Kind.named(e.getClass().getName());
         if (kind == null) {
             throw new IllegalStateException("a planning failure of a class the test plan does not name ("
@@ -106,7 +105,7 @@ public final class Failures {
             case SCHEMA_INVARIANT -> new com.legend.error.SchemaInvariantException(r);
             case DATA -> new com.legend.error.DataError(r);
             case ASSERT_FAILED -> new com.legend.error.AssertFailed(r);
-            case NOT_IMPLEMENTED, RAW_SQL_REFUSAL, WALLED_BODY, DIALECT_CAPABILITY, NOT_A_CONSTANT ->
+            case NOT_IMPLEMENTED, RAW_SQL_REFUSAL, WALLED_BODY, DIALECT_CAPABILITY ->
                     throw new IllegalStateException("a failure of kind " + f.kind() + " carries no record (Failure"
                             + " refuses it)");
         };
@@ -131,8 +130,6 @@ public final class Failures {
                 yield unjudged != null ? AssertFailed.unjudged(unjudged, text(f)) : new AssertFailed(text(f));
             }
             case DIALECT_CAPABILITY -> new com.legend.sql.DialectCapability(text(f));
-            case NOT_A_CONSTANT -> new IllegalStateException("a text side that is not a constant of the plan is"
-                    + " refused at planning, never raised at run: " + m);
         };
     }
 
@@ -140,7 +137,7 @@ public final class Failures {
     private static boolean needsMessage(Failure.Kind kind) {
         return switch (kind) {
             case NOT_IMPLEMENTED, RAW_SQL_REFUSAL, WALLED_BODY, RESOLUTION, ISLAND_SYNTAX, TYPE_INFERENCE,
-                    SCHEMA_INVARIANT, DATA, ASSERT_FAILED, DIALECT_CAPABILITY, NOT_A_CONSTANT -> true;
+                    SCHEMA_INVARIANT, DATA, ASSERT_FAILED, DIALECT_CAPABILITY -> true;
             case MODEL, MAPPING_RESOLUTION -> false;
         };
     }

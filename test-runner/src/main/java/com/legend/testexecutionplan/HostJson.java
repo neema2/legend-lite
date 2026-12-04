@@ -608,18 +608,29 @@ final class HostJson {
     static Map<String, Object> wHjEdgeJudged(HostJudgment.EdgeJudged x) {
         Map<String, Object> o = new LinkedHashMap<>();
         o.put("judgment", TestPlanJson.extension(x.judgment()));
-        o.put("appeal", x.appeal());
-        o.put("sideOrigin", x.sideOrigin() == null ? null : x.sideOrigin());
-        o.put("counted", x.counted());
+        List<Object> reads = new ArrayList<>(x.reads().size());
+        for (HostJudgment.CarriedRead r : x.reads()) {
+            Map<String, Object> ro = new LinkedHashMap<>();
+            ro.put("side", r.side() == null ? null : r.side());
+            ro.put("failure", r.failure() == null ? null : wFailure(r.failure()));
+            reads.add(ro);
+        }
+        o.put("reads", reads);
+        o.put("on", com.legend.executionplan.PlanJson.targetJson(x.on()));
         return o;
     }
 
     static HostJudgment.EdgeJudged rHjEdgeJudged(Json.Obj o) {
         Extension v_judgment = TestPlanJson.readExtension(obj(field(o, "judgment", "EdgeJudged")));
-        int v_appeal = Math.toIntExact(num(field(o, "appeal", "EdgeJudged")));
-        @Nullable String v_sideOrigin = absent(o, "sideOrigin", "EdgeJudged") ? null : str(o.get("sideOrigin"));
-        boolean v_counted = bool(field(o, "counted", "EdgeJudged"));
-        return new HostJudgment.EdgeJudged(v_judgment, v_appeal, v_sideOrigin, v_counted);
+        List<HostJudgment.CarriedRead> v_reads = readList(field(o, "reads", "EdgeJudged"), n -> {
+            Json.Obj r = obj(n);
+            return new HostJudgment.CarriedRead(
+                    absent(r, "side", "CarriedRead") ? null : Math.toIntExact(num(r.get("side"))),
+                    absent(r, "failure", "CarriedRead") ? null : rFailure(obj(r.get("failure"))));
+        });
+        com.legend.executionplan.ExecutionPlan.Target v_on = com.legend.executionplan.PlanJson.targetOf(
+                obj(field(o, "on", "EdgeJudged")));
+        return new HostJudgment.EdgeJudged(v_judgment, v_reads, v_on);
     }
 
     static Map<String, Object> wHjAssertError(HostJudgment.AssertError x) {

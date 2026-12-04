@@ -55,7 +55,9 @@ import java.util.Set;
  * observation moved it is reported as such ({@link Verdict#OBSERVER_MOVED}), never counted as proved. (Until
  * 2026-12-02 a wrapped style was not the edge's by identity, {@code PureText.isEdgeStyle}, so an engine-text assert's
  * appeal was not planned under an observer; the one-edition program's L8 deleted that identity gate with census C09:
- * the arm is the run's options', installed by the door, and the {@link #ENGINE_TEXT} part leaves it out.)
+ * the arm was the run's options', installed by the door, and the engine-text part left it out; the arm and that part
+ * went with the one-seam program's build 1, 2026-12-04: the corpus's door recognises such an assert as it admits the
+ * body.)
  */
 public final class DoorParity {
 
@@ -223,7 +225,7 @@ public final class DoorParity {
                             + cut(observedPlan.json(), doorPlan.json()));
         }
         // the door's own parts: every part of its style the plan reads
-        List<String> own = new ArrayList<>(List.of(DIALECT, CONNECTION, ENGINE_TEXT));
+        List<String> own = new ArrayList<>(List.of(DIALECT, CONNECTION));
         Set<String> all = new java.util.LinkedHashSet<>(own);
         Planned allProduct = plannedOrRefused(door, runtime, doorOptions, style, all);
         if (!allProduct.json().equals(productPlan.json())) {
@@ -255,19 +257,19 @@ public final class DoorParity {
     static final String CONNECTION = "connection";
     // (GRAPH_KEYS, its graph keys' spelling: gone 2026-12-03, C06 of the one-edition program -- a key is the call as
     // Pure writes it on every door, and legend-engine's presenter re-spells it, nothing of the style)
-    static final String ENGINE_TEXT = "engineText";
+    // (ENGINE_TEXT, the SQL-text arm's part: gone with the arm, the one-seam program's build 1, 2026-12-04)
     // (the style's trace cell part: gone 2026-12-03, C05 of the one-edition program -- an activity's comment in
     // legend-engine's words is its edition's, written by the type-checker)
 
-    /** Every part the product's. ({@code ANY_FORM}, every two-form: gone with the two-form, build 4, 2026-12-04.) */
-    static final Set<String> ALL = Set.of(DIALECT, CONNECTION, ENGINE_TEXT);
+    /** Every part the product's. ({@code ANY_FORM}, every two-form: gone with the two-form, build 4, 2026-12-04;
+     *  {@code ENGINE_TEXT}, the SQL-text arm: gone with the arm, the one-seam program's build 1, 2026-12-04.) */
+    static final Set<String> ALL = Set.of(DIALECT, CONNECTION);
 
-    /** {@code options} with the door's style observed, each part in {@code product} given the product's answer: the
-     *  style's parts by the observer, and the SQL-text arm ({@link #ENGINE_TEXT}) left out of the options, as the
-     *  product's options carry none (L8, 2026-12-02: until then a facet of the style, its answer the observer's). */
+    /** {@code options} with the door's style observed, each part in {@code product} given the product's answer by the
+     *  observer (the SQL-text arm left out of the options for its part until the one-seam program's build 1,
+     *  2026-12-04). */
     private static ExecuteOptions observedIn(ExecuteOptions options, PlanStyle style, Set<String> product) {
-        ExecuteOptions observed = options.withStyle(observed(style, product));
-        return product.contains(ENGINE_TEXT) ? observed.withSqlTextArm(com.legend.testplan.NoEngineTestText.NONE) : observed;
+        return options.withStyle(observed(style, product));
     }
 
     /** The door's plan with each part in {@code product} given the product's answer; a refusal as its own text. */

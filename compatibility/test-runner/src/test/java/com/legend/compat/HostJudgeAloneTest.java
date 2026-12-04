@@ -13,7 +13,6 @@ import org.junit.jupiter.api.Test;
 
 import java.util.List;
 import java.util.Map;
-import java.util.UUID;
 
 /**
  * Compatibility judges by the host judge alone, as a refusal where an edge's hearing is opened (tenet 5 of the six; the
@@ -29,7 +28,7 @@ class HostJudgeAloneTest {
     @Test
     void anEdgesHearingOpensOnAPlanTheHostJudgePlanned() {
         for (EdgeRun run : EDGE_RUNS) {
-            assertDoesNotThrow(() -> run.open(plan(TestPlan.Judge.HOST), null, UUID.randomUUID()), run.toString());
+            assertDoesNotThrow(() -> run.open(plan(TestPlan.Judge.HOST), null), run.toString());
         }
     }
 
@@ -37,7 +36,7 @@ class HostJudgeAloneTest {
     void anEdgesHearingRefusesAPlanTheDatabaseJudgePlanned() {
         for (EdgeRun run : EDGE_RUNS) {
             IllegalArgumentException e = assertThrows(IllegalArgumentException.class,
-                    () -> run.open(plan(TestPlan.Judge.DATABASE), null, UUID.randomUUID()), run.toString());
+                    () -> run.open(plan(TestPlan.Judge.DATABASE), null), run.toString());
             assertTrue(e.getMessage().contains("the DATABASE judge planned: compatibility judges by the host judge"
                     + " alone"), e.getMessage());
         }
@@ -53,7 +52,7 @@ class HostJudgeAloneTest {
                 plan(TestPlan.Judge.DATABASE)));
         for (EdgeRun run : EDGE_RUNS) {
             IllegalArgumentException e = assertThrows(IllegalArgumentException.class,
-                    () -> run.open(agreement, null, UUID.randomUUID()), run.toString());
+                    () -> run.open(agreement, null), run.toString());
             assertTrue(e.getMessage().contains("the AGREEMENT judge planned"), e.getMessage());
         }
     }
@@ -69,7 +68,7 @@ class HostJudgeAloneTest {
                 new com.legend.executionplan.ExecutionPlan.Database.Platform(
                         com.legend.planner.ConnectionPlans.type(com.legend.database.Databases.PLATFORM), null),
                 List.of(), List.of(), null, null, null);
-        return new TestPlan(List.of(), List.of(step), judge, Map.of(), Map.of(), false, target,
+        return new TestPlan(List.of(), List.of(step), judge, Map.of(), false, target,
                 new com.legend.testexecutionplan.BodyFacts(false, false, true, "A",
                         "meta::pure::functions::boolean::equal_Any_MANY__Any_MANY__Boolean_1_"));
     }

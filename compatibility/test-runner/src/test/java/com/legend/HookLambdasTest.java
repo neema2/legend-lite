@@ -124,7 +124,8 @@ class HookLambdasTest {
             Map.entry("com.legend.testexec.NoEdgeRun$Hearing", Set.of("com.legend.testexec.EdgeHearing")),
             Map.entry("com.legend.testexecutionplan.NoEdge", Set.of("com.legend.testexecutionplan.Edge")),
             // the product's plan text and SQL-text arm, each refusing or claiming nothing by name (the one-seam audit, 2026-12-03, the user's "we can do A" -- INTERIM under the one-seam goal (AGENTS.md): still a hook, its call sites counted by OneSeamLedgerTest)
-            Map.entry("com.legend.testplan.NoEngineTestText", Set.of("com.legend.testplan.EngineTestText")),
+            // (com.legend.testplan.NoEngineTestText: deleted 2026-12-04 with the SQL-text arm, the one-seam program's
+            // build 1; a shrink)
             Map.entry("com.legend.testplan.NoUpstreamPlans", Set.of("com.legend.testplan.UpstreamPlans")));
 
     /** The product methods making an interface's instance by LambdaMetafactory or MethodHandleProxies directly: none
@@ -144,19 +145,12 @@ class HookLambdasTest {
     static final Map<String, String> FACET_FORWARDERS = Map.ofEntries(
             // (Lowerer#resultEnvelopes, the style's facet that PlanEnv.configure handed in: gone 2026-11-30 with the
             // facet, part B's B8a; a shrink)
-            // the environment's accessor for the collector the engine-text facet handed out (none on the product's style)
-            Map.entry("com.legend.testplan.BodyDriver$ExecEnv#engineText()", "com.legend.testplan.TextCollector"),
+            // (BodyDriver$ExecEnv#engineText(), the environment's accessor for the engine-text facet's collector: deleted
+            // 2026-12-04 with the arm, the one-seam program's build 1; a shrink)
             // (the database judge's batch, EngineTextGates#batchTexts -> BatchTexts: deleted with the hook, A4 of the
             // compatibility program, stage A ratified by the user 2026-11-19)
-            // the engine-text arm itself, read from the run's options where the door installed it (L8, 2026-12-02, census
-            // C09: asked of the style until then)
-            Map.entry("com.legend.testplan.EngineTextGates#facet(com.legend.testplan.BodyDriver$ExecEnv)",
-                    "com.legend.testplan.EngineTestText"),
-            // the arm in the run's options, where the doors' one definition installed it (L8, 2026-12-02, census C09)
-            Map.entry("com.legend.testplan.PlanningOptions#sqlTextArm()", "com.legend.testplan.EngineTestText"),
-            // the environment's collector, handed on to the test planner's judges
-            Map.entry("com.legend.testplan.EngineTextPlanning#collector(com.legend.testplan.BodyDriver$ExecEnv)",
-                    "com.legend.testplan.TextCollector"),
+            // (EngineTextGates#facet, PlanningOptions#sqlTextArm() and EngineTextPlanning#collector, the engine-text
+            // arm and its collector handed on: deleted 2026-12-04 with the arm, the one-seam program's build 1; a shrink)
             // the plan texts the harness's door installs (the one-edition program's L7, 2026-12-03, census C07a and C07b,
             // the user's "Yes to the first two": asked of the style until then, PlanStyle.facet): read from the run's
             // options, and the step after inlining they hand out carried down to the planner's environment, where the
@@ -181,7 +175,8 @@ class HookLambdasTest {
         // every facet kind, the tests' harness's SQL-text arm included (step 9's S3, 2026-11-30: off the shipped
         // edge's list, still a hook; SystemArchitectureTest.FACET_KINDS)
         SystemArchitectureTest.FACET_KINDS.forEach(c -> out.add(c.getName()));
-        out.add(com.legend.testplan.TextCollector.class.getName());
+        // (testplan.TextCollector, the hook the engine-text facet's answers handed out: gone 2026-12-04 with the arm, the
+        // one-seam program's build 1; a shrink)
         return out;
     }
 
@@ -401,8 +396,7 @@ class HookLambdasTest {
         JavaClasses facets = new ClassFileImporter().importClasses(PlantedFacetReach.class);
         String f = PlantedFacetReach.class.getName();
         assertEquals(Map.of(f + "#plans()", "com.legend.testplan.UpstreamPlans",
-                f + "#step()", "com.legend.planner.AfterInlining",
-                f + "#collector()", "com.legend.testplan.TextCollector"),
+                f + "#step()", "com.legend.planner.AfterInlining"),
                 facetForwarders(facets, facetHooks(), hookTypes()), "a product method answering a facet hook is read");
     }
 
@@ -475,9 +469,8 @@ class HookLambdasTest {
             return null;
         }
 
-        static com.legend.testplan.TextCollector collector() {
-            return null;
-        }
+        // (collector(), a forwarder of the engine-text facet's collector: gone 2026-12-04 with the hook, the one-seam
+        // program's build 1)
     }
 
     /** A planted product body: a hook kind by lambda (in four places) and by a sub-interface's lambda, and lambdas of

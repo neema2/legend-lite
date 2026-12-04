@@ -123,8 +123,9 @@ legend_java_library(
 
 # THE PURE TEST RUNNER: a project's Pure tests found, planned and run through the test door. track Z, 2026-10-29: the
 # service test runner spells a cell through the boundary's writer (result's CellText), never by rules of its own;
-# 2026-11-08 (docs/PLAN_AS_DATA_2026_11_07.md section 11, slice 3, hole 4): the test runner reads the stores a body's
-# planned appeals name from the plan's data (PlannedAppeals.stores) and seeds them between the body's plan and its run.
+# 2026-11-08 (docs/PLAN_AS_DATA_2026_11_07.md section 11, slice 3, hole 4): the test runner read the stores a body's
+# planned appeals named from the plan's data (PlannedAppeals.stores, gone with the appeals, the one-seam program's
+# build 1, 2026-12-04).
 legend_java_library(
     name = "test",
     visibility = _USERS,

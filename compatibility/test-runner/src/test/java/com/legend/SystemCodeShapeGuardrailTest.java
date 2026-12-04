@@ -29,8 +29,9 @@ class SystemCodeShapeGuardrailTest extends CodeShapeGuardrailTest {
             // guard scans core/src/edge_harness again; slice 1's "GONE DOWN" removed the row when the file left the
             // scan, and a row moves with its file)
             // (ServiceTestRunner.execution: gone 2026-12-03, census C35 -- the execution is the answer's, result.Answer)
-            "ServiceTestRunner.writer", "Appeals.deciding", "Appeals.wrote",
-            "Appeals.wroteAfterHold", "TdsObjectsWriter.columns", "TdsObjectsWriter.toOne", "TdsObjectsWriter.rows",
+            // (Appeals.deciding, Appeals.wrote and Appeals.wroteAfterHold, the appeals' three latches: deleted 2026-12-04
+            // with the hold, the one-seam program's build 1; a shrink)
+            "ServiceTestRunner.writer", "TdsObjectsWriter.columns", "TdsObjectsWriter.toOne", "TdsObjectsWriter.rows",
             // 2026-11-10, the tenets audit (8): the referee's copy of a seed, written when an edge first asks, once
             // (CsvSeed.made until 2026-11-30: the copy moved to the test runner with step 9's S7)
             "RefereeCopy.made",
@@ -62,9 +63,8 @@ class SystemCodeShapeGuardrailTest extends CodeShapeGuardrailTest {
             // 2026-11-08, the plan-as-data design's step 3 (docs/PLAN_AS_DATA_2026_11_07.md 2.8): the open program's end, set once when the program ends (its reads refused after it), and the
             // test run's handing of the program's reader to the judges, once at the first callback
             "TestRun.reading",   // (split from a line of the core's rows)
-            // 2026-11-08, the plan-as-data design's step 4: the body's engine-text appeals' last number given (planning
-            // state, one per body; since step 8b planning's registry alone, never published for the run)
-            "NumberedExtensions.last",   // (EngineTextAppeals.last renamed: census C2, 2026-11-17, the records by number, opaque)
+            // (NumberedExtensions.last, the body's engine-text appeals' last number given -- the plan-as-data design's
+            // step 4, 2026-11-08: deleted 2026-12-04 with the appeals by number, the one-seam program's build 1; a shrink)
             "TestRunner.opened",   // (split from a line of the core's rows)
             // (2026-11-01, the test-is-the-product plan's M6) the body router's last judged verdict: one moved body's
             // sink, one instance per run and never shared, set at each verdict step so a body ending on an assert
@@ -76,14 +76,12 @@ class SystemCodeShapeGuardrailTest extends CodeShapeGuardrailTest {
             // the verdict fails
             "TestRunner.reader",
             // (2026-11-09, slice 5: the run sink is the test's run's, TestRunner's; its three fields above moved with it)
-            // the run record (hole 6): how many messaged asserts are being judged -- one body's run, never shared, the
-            // thread-local CallerMessage.DEPTH it replaced made explicit
-            "BodyRun.messaged",
+            // (BodyRun.messaged, the run record's count of messaged asserts being judged -- hole 6: deleted 2026-12-04
+            // with the hold, the one-seam program's build 1, which alone read it; a shrink)
             // (ActivityComments.reserved left 2026-11-12, G10, the C checkpoint's follow-up: the reserved comment is
             // derived from a fixed name, a constant, never minted at planning)
-            // the text collector's origin in force while an arm reads its texts (slice 5: the planning-time statement
-            // mark made explicit on the collector the planning environment carries)
-            "SqlTextVerdicts.originInForce",
+            // (SqlTextVerdicts.originInForce, the text collector's origin in force while an arm read its texts: deleted
+            // 2026-12-04 with the arm, the one-seam program's build 1; a shrink)
             // the streamed answer's cardinality sink (com.legend.testexec.SideShapes.Cardinality, the doors, door 1, 2026-10-29): the rows
             // seen so far on their way to the writer, the same cursor shape, scoped to one answer's stream
             "SideShapes.rows");

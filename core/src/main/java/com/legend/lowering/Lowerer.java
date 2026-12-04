@@ -3991,6 +3991,12 @@ public final class Lowerer {
                     + " by the host judge from its typed rows and is never lowered: it stands only as an assert's own"
                     + " argument, under the compatibility rules (" + printed.info() + ")");
         }
+        if (spec instanceof com.legend.compiler.spec.typed.TypedJudgedAtEdge judged) {
+            // (the one-seam program's build 1: the host judge's planner plans its sides; here it stood where no
+            // judge's assert stands)
+            throw new com.legend.error.NotImplementedException("an assert a compatibility door handed its edge ("
+                    + judged.name() + ") is judged at its verdict from its planned sides and is never lowered");
+        }
         if (boundSides != null) {
             SqlExpr bound = boundSides.get(spec);
             if (bound != null) {

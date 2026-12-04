@@ -168,6 +168,12 @@ class OneSeamLedgerTest {
             Map.entry("com.legend.compiler.spec.NativeDispatch$Routine", 1),
             Map.entry("com.legend.compiler.spec.OrderedAsserts$AtAssert", 3),
             Map.entry("com.legend.compiler.spec.edition.EditionRows", 26),
+            // NEW, PENDING THE USER'S WORD (2026-12-04, the one-seam program's build 1): the record a compatibility door
+            // writes on an assert it hands its edge (compiler.spec.typed.TypedJudgedAtEdge's Judgment, implemented by the
+            // corpus's door, compat.SqlTextAtTheDoor$Judged) -- a hook type of the door's input, to be listed as such on
+            // the user's word; carried by the planners and never called (0 call sites: the test planner checks it is the
+            // plan's Extension, JudgePlans.edgeRecord, by instanceof alone)
+            Map.entry("com.legend.compiler.spec.typed.TypedJudgedAtEdge$Judgment", 0),
             Map.entry("com.legend.compiler.spec.typed.TypedPrinted$Print", 5),
             // (com.legend.database.PlanStyle, 17: gone with build 4 of the one-edition program, 2026-12-04 -- the style is a record of connection data no door
             // implements; a down move)
@@ -199,16 +205,20 @@ class OneSeamLedgerTest {
             Map.entry("com.legend.testdatagen.TestDataPlanner$Views", 1),
             // 13 -> 10 (2026-12-04, the one-seam program's build C, a shrink: the run's four printed sides, one member
             // each, are one call, TestRunner$Moved#printed; an error's words stay one call, BodyRun#caughtMessage)
-            Map.entry("com.legend.testexec.EdgeHearing", 10),
+            // 10 -> 3 (2026-12-04, the one-seam program's build 1, a shrink: the hold deleted -- listener, writing, decide
+            // and afterFailure, and their seven call sites in BodyRun and TestRunner; judged, printed and caught remain)
+            Map.entry("com.legend.testexec.EdgeHearing", 3),
             Map.entry("com.legend.testexec.EdgeRun", 3),
-            Map.entry("com.legend.testexec.SideReader", 5),
-            Map.entry("com.legend.testexecutionplan.AssertListener", 10),
+            // (com.legend.testexec.SideReader, 5, and com.legend.testexecutionplan.AssertListener, 10: no longer hooks,
+            // 2026-12-04, the one-seam program's build 1, a shrink -- the edge implemented them only for the hold, the
+            // held appeals' reader after the run, Appeals.reader, and the listener that kept reports back,
+            // Appeals.Keeping)
             Map.entry("com.legend.testexecutionplan.Edge", 9),
             Map.entry("com.legend.testexecutionplan.Extension", 2),
             Map.entry("com.legend.testexecutionplan.ExtensionCodec", 4),
-            Map.entry("com.legend.testexecutionplan.Failure$Kinded", 2),
-            Map.entry("com.legend.testplan.EngineTestText", 15),
-            Map.entry("com.legend.testplan.TextCollector", 9),
+            // (com.legend.testexecutionplan.Failure$Kinded, 2, com.legend.testplan.EngineTestText, 15, and
+            // com.legend.testplan.TextCollector, 9: deleted 2026-12-04 with the old SQL-text arm, the one-seam program's
+            // build 1, a shrink -- the corpus's door recognises such an assert, the generic node carries it)
             Map.entry("com.legend.testplan.UpstreamPlans", 7));
 
     /** Each hook's "what am I" methods (each a flag in disguise, to delete). */
@@ -234,9 +244,9 @@ class OneSeamLedgerTest {
             "com.legend.sql.dialect.SqlDialect#relational",
             "com.legend.sql.dialect.SqlDialect#stagesSharedRelations",
             "com.legend.sql.dialect.SqlDialect#writesEachReadOfAWithAgain",
-            "com.legend.testexecutionplan.Edge#records",
-            "com.legend.testexecutionplan.Failure$Kinded#failureKind",
-            "com.legend.testplan.TextCollector#planning");
+            "com.legend.testexecutionplan.Edge#records");
+            // (com.legend.testexecutionplan.Failure$Kinded#failureKind and com.legend.testplan.TextCollector#planning:
+            // deleted 2026-12-04 with their hooks, the one-seam program's build 1, a shrink)
 
     @Test
     void theHooksAndTheirCallSitesAreThePinnedOnes_shrinkOnly() {
