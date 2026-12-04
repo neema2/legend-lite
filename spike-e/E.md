@@ -239,6 +239,11 @@ the base; under E2 only where they cannot be PLANNED, 1 a lane, since a run fail
 
 A pricing spike: what fails if the compatibility door answers no plan text, no SQL text and no plan handle.
 
+**Superseded by "E3 revised" below.** That pass fixes the door's mis-claim of
+`executeProjectWithNestedDerivedProperty`, refuses an unanswered plan handle by name, and records the referee's rows.
+This first pass's numbers stand as measured, but its groups B and E were the mis-claim, its group C held one assert-less
+test, and its (d) missed a service root.
+
 **What was built:**
 - `compat.TextFreeEnginePlans` is the corpus door's step after inlining, in place of `EnginePlanTexts`
   (`HarnessDoor`'s `Edge.COMPATIBILITY.plans`):
@@ -483,3 +488,184 @@ assert hits it in either lane.
    boolean the door writes on the node, in place of deriving it from `family`. Or deleted with the line.
 
 Neither 3 nor 4 decides a verdict.
+
+**Run C, measuring 1 and 2** (build tree only, on `c27b56a`, reverted): the generic path's four `EDGE_TEXT` folds became
+`TOKENS`, and the String-only acceptance of a compared side was deleted.
+- No verdict and no message moves against Run A, on either lane.
+- 82 more statements a lane under `referee_ours` (DuckDB 1,715 → 1,797, H2 1,675 → 1,757): the goldens written as
+  joined literals, now joined by the database and read at the verdict step.
+- So both can go: the fold costs 82 small reads a lane, and the check repeats the door's.
+
+## E3 revised: the price, on the E2 items, after the audit of E3 (`e3r/`; code `d740539`, measured as Run B3)
+
+What changed from E3's first pass:
+- E3's code re-applied on the items, so a door's assert with no row verdict fails (`e789a30`).
+- The audit of E3's corrections:
+  - **The mis-claim** (`d25ede3`, then `d740539`): `SqlTextVerdicts.findPlanProducer` finds no plan-text producer for a
+    side that executes the plan through its lets (`executesAPlan`). It is the one predicate the arm's gate (`mayArm`),
+    the arm's plan-text claim, the door's `planText` and the look-through use.
+  - **The handle refused by name** (`c83962c`):
+    - A handle handed alone at its let's turn stands unanswered.
+    - A statement that reads one is refused with S427's sentence (`TextFreeEnginePlans.holdsAHandle`), whether written
+      in place or through a let bound to it, but not where it is the plan an `execute` runs.
+    - A let of one that nothing reads is refused at the door (`SqlTextAtTheDoor.marked`).
+  - The temporary prints are below.
+
+Two intermediate runs are recorded rather than hidden:
+- **Run B (`d25ede3`)** had a first look-through-only fix and refused every bare handle. It did not unclaim the
+  m2m2r test: the door claims it through the direct producer search, which `findPlanProducer` now closes. It also
+  refused that test's helper let, which the plan-execute peel needs.
+- **Run B2 (`c83962c`)** kept the narrowed handle rule but still had the look-through-only fix.
+
+**Measured (Run B3, both lanes alike):**
+
+| | pass | fail | skipped | accepted |
+|---|---|---|---|---|
+| DuckDB base / E3 first / E3 revised | 2,277 / 2,265 / 2,270 | 279 / 294 / 289 | 7 / 5 / 5 | 50 / 49 / 49 |
+| H2 base / E3 first / E3 revised | 2,148 / 2,136 / 2,141 | 414 / 429 / 424 | 7 / 5 / 5 | 44 / 43 / 43 |
+
+### (a) Newly failing: 19 a lane, the same on both (`e3r/newly-failing-<lane>.tsv`)
+
+On the base, 16 passed, 1 was an accepted divergence and 2 were skipped:
+- **A, 13: their asserts are shapes the door leaves to the old arm.** The arm needs our text, so the text is refused by
+  name.
+  - The revised door claims NONE of the 13. Not built: a claim through `->replace(..)->replace(..)` (8), through a
+    message argument that prints our text (2), and `toNonExecutableSQLString` and `SQLResult.toSQLString`.
+  - The base referee, with rows golden/ours (the baseline's referee probe; the same on both lanes):
+    - MATCH with rows: `testSqlGenerationForAdjustStrictDateUsageInFiltersForH2` 11/11, `...InProjectionForH2` 7/7,
+      `testToSQLStringWithCodeBlock` 11/11, `testToSqlGenerationMonth` 11/11, `testGroupByWithFilterFunction_noDatePath`
+      1/1, 3/3, 1/1, `testDateFunctionInMilestonedProperty` 2/2, `testDerivedDateArgBiTemporalInProjectLambda` 2/2,
+      `tdsExtend::testDecimal` 7/7.
+    - MATCH on zero rows against zero: `testNonExecutableSQLString`, `testDateFunctionInMilestonedPropertyWithMilestonedEntity`,
+      `testViewChainsWithBusinessDate`, `testToSqlStringReplaceTablesPostProcessor`.
+    - DIVERGED 11/11: `testToSqlGenerationFirstDayOfWeek`, an accepted divergence on the base. It would NOT pass with
+      the rows deciding; at best it stays an accepted divergence, its witness re-decided.
+  - In this run, each of the 13 is refused by name, so no referee runs.
+- **C, 4 that read the plan itself** (inherent: a verdict about legend-engine's plan), now refused by S427's sentence:
+  - `testSQLCommentsInPlan`: a node's `sqlComment`.
+  - `testDatabaseConnectionSQLPopulation` and `...Legacy`: `assertSize` of a connection's setup SQLs.
+  - `testPersonToFirmUsingFromProject`: two plans' SQL texts compared.
+- **1, `testPersonToFirmUsingProject`** (skipped on the base): no assert; a plan-handle let nothing reads. Refused by
+  name at the door. The first E3 misfiled it under C, with an internal lowering error.
+- **D, 1, `twoDBRenameColumns`** (skipped on the base): prints a plan text. Refused by name.
+
+**Groups B and E came back.**
+- `executeProjectWithNestedDerivedProperty` is no longer claimed. It passes as an ordinary `assertEquals` of its
+  executed rows' JSON.
+- Its helper's seed runs; its `let plan = executionPlan(...)` stands unanswered; the planner's peel runs
+  `$plan->execute([], ext)` from the build. So `generateAndExecutePlan` needs NO plan handle answered.
+- The four `planProject*` match again, each 11 golden rows against 11 of ours.
+
+**What the arm did with it on the base, and why** (`fa57164`):
+1. `SqlTextVerdicts.mayArm`: `findPlanProducer` reaches the helper's `executionPlan(...)` through the response let.
+2. The arm claims it as a plan-text assert (`tryArmPlanText`), "ours" being the executed rows as JSON.
+3. The texts are equal, so `SqlTextRuns.judge` returns `ok()` before any appeal (line 88).
+
+The referee never ran (its rows cannot be planned on `rcorpus::Rt`). So the base passed it on real rows, compared as
+JSON, through the text-equality shortcut. The narrow runs showed the door claims it through that direct search, never
+through the look-through: a temporary print in `lookThrough` never fired.
+
+### Newly passing: 9 a lane (`e3r/now-passing-<lane>.tsv`)
+
+The referee's verdict and rows (Run B3's temporary print):
+- **7 MATCH on ZERO rows against zero.** The graph compare's early return: our objects 0, the golden's data rows 0
+  (`RefereeVerify.goldenGraphCompare`). The tests: `simpleExpressionWithVariable`, `...WithMultipleVariables`,
+  `testFilterEqualsWithOptionalParameterDateTimeWithTimeZone`, `testFilterWithOpenVariable`,
+  `twoExpressionWithConstant`, `twoRoutedExpressions`, `testSortByLambda_QueryWithParameters_Plan`.
+- **2 MATCH on rows:** `testMapWithOpenVariable` 4/4 and `tdsExtend::testFunctionOnVariable` 7/7.
+
+They are the removal of a failure in making our text (H2's untyped parameter), with evidence for 2 of 9. They are not 9
+right answers.
+
+### (b) Tests that keep passing with no text (`e3r/referee-rows-<lane>.tsv`)
+
+- **Referee rows** (category (i)): 48 of 61 (H2: 49 of 62). Of the 48, 7 pass on zero-row matches only, the audit's
+  seven. The 13 that fail are group A.
+- **The census's 20:** 8 still pass, as before (the 7 union tests and `createDropTableStatement`).
+- **The 31 runs:** all still pass.
+
+### Item 2's question, after the mis-claim (Run A')
+
+Measured on E2's form (`c27b56a`), with the mis-claim fix (`d740539`'s `SqlTextVerdicts` change, applied in the
+build tree) and the switch ON:
+- Both lanes are identical to the baseline in verdicts: DuckDB 2,277 / 279 / 7, H2 2,148 / 414 / 7.
+- The messages are E2's 30 a lane, all in tests that fail on the base.
+- A temporary print at every point where equal texts decide never fired on either lane: the arm's three
+  (`SqlTextRuns.judge`) and the door's two declines (`rowsLegOver`, `underivableAt`).
+- So, once the mis-claim is fixed, NO assert has equal texts, and none has equal texts and no row verdict. The switch
+  moves nothing.
+- Item 2's "exactly one verdict moves" was the mis-claimed test, which was never a text assert.
+
+### The named refusal
+
+The first E3 had 30 internal errors a lane: 29 "class query under TypedMap is not resolvable yet" and 1 "lowering not
+yet implemented for TypedGetAll".
+- Run B3 has 1, and it is not a handle: `scanColumns::testNonDataTypeProperty`, identical on the base.
+- S427's sentence now words 116 failures a lane (87 in the first E3).
+- The 167 moved messages a lane (`e3r/moved-messages-<lane>.tsv`):
+  - 97 now give S427's refusal;
+  - 24 (H2: 22) "oracle declined";
+  - 22 the rows read's own `DataError`;
+  - 16 are refused at planning (one target per verdict step);
+  - 7 (H2: 10) "rows underivable";
+  - 1 (DuckDB) a ROW divergence (`withPlatform`).
+
+### (d) What could be deleted, revised (`e3r/edge-unreached.txt`)
+
+- **Edge classes.** Service registrations are now roots. `EngineMount` is the shipped server's legend-engine mount
+  (`core/src/main/edge_server/META-INF/services/com.legend.server.MountProvider`), so it stays.
+  - With `PlanText.spell` moved beside `PureMessages`, a refactor not done: 15 classes, 3,211 lines, plus about 974
+    lines of `EnginePlans`.
+  - Without that move: 9 classes, 1,433 lines.
+  - The kept `EnginePlans` (DDL texts, seed SQL) is still installed by `EngineProjectAudience`. That door is product
+    by ruling D12 and is unmeasured here; it still answers plan texts and handles through `EnginePlanTexts`.
+- **Guards** that name a deletable class (simple name, comments included): `ArchitectureTest`,
+  `CodeShapeGuardrailTest`, `CompatSpellingGuardTest`, `HarnessDisciplineTest`, `JavaEvalLedgerTest`,
+  `OneEqualityGuardTest`, `ParkedWorkLedgerTest`, `SystemArchitectureTest`, `SystemJavaEvalLedgerTest` (nine). The
+  audit's seven also count classes that name `EnginePlans` and `EngineMount`, both of which stay. Deleting moves guard
+  rows, on the user's word.
+- **The text machinery the audit names:**
+  - `BodyDriver.planHostSide` calls `EngineTextGates.marking(env, "SIDE", true)` and `restoreMarking` on every side
+    it plans. That sets the statement-origin census label `SIDE` on the environment's `TextCollector`, and does nothing
+    where no collector is installed (no arm planning). With the arm gone, it is dead code and a census label: data, or
+    deleted with it.
+  - `JudgePlans.evalSide`'s collector branch is the arm's alone.
+  - `EngineTextPlanning` (203 lines) is kept alive, once the arm goes, only by the door's reaches:
+    - `unpagedRead`: a typed-tree rewrite (`AssertVerdicts.unpagedRead`, navigation and rebuild, nothing
+      evaluated). A typed utility that could be public.
+    - `enumsOf`: a model read (`JudgmentFacts.enumsOf`). A model utility that could be public, or the door's own.
+  - `LetPlanner.rhs` is a 4-line typed accessor, which could be public on the typed tree.
+  - `RefereeCopy.DATABASE` is a constant naming the referee's database (H2), the referee's own.
+  - None of the four plans anything.
+  - Line counts:
+    - Test runner: `EngineTestText` 53, `NoEngineTestText` 52, `EngineTextGates` 79, `EngineTextPlanning` 203,
+      `TextCollector` 39, `TextAsk` 27, `TextPlanned` 13.
+    - Compatibility: the arm, `SqlTextVerdicts` 1,631 and `EdgeEngineTestText` 160.
+    - They go together once the 38 shapes move to the door, with the options' plumbing and the `SIDE` marking replaced
+      by data.
+
+### The plan-execute peel (item 6), as observed in the code (not run, not changed)
+
+- `FramePlanner.chain(ec, letPrefix, specs, env, testBody)` peels `execute(plan, values, ext)` to the plan's
+  `executionPlan(...)` build when the plan traces to one through the lets and the values are empty. Otherwise it
+  throws by name. The condition reads nothing about the door: `testBody` only places the lets.
+- It is reached on lite's product road: `ProductStatements.prepare` installs `StepAfterInlining.REFUSING`, but its
+  inlining (line 154) splices a `.values` read over an inline execute call (`ResultEnvelopeSplice.valuesRead`,
+  `Handle.isExecute` covering both execute spellings) through `ProgramFrames.inlineExecute` →
+  `FramePlanner.chain(..., testBody=false)`. That happens before `StepAfterInlining.handed` (line 180) sees the
+  statement.
+- So `executionPlan::execute(executionPlan(|q, M, RT, ext), [], ext).values` very likely has a product answer, while
+  S427 says the handle is refused on every door that installs no step. A bare one is refused, not peeled.
+- My first E3 report's "reached only through the compatibility doors" was wrong.
+
+### The temporary prints (build tree only, each reverted after its run, never committed)
+
+1. Run A: one line in `AssertVerdicts.planJudgedAtEdge`'s catch, `[spike-e2i-unplannable]`.
+2. Runs B, B2, B3 and A': the referee's row counts.
+   - `RefereeVerify` holds a `PROBE` array, set where `goldenRowsCompare` and `goldenGraphCompare` fill golden and
+     ours, and where `pageMembership` reads the population. The anchors are the baseline's `refprobe_apply.py.txt`.
+   - The counts are appended to `ReplayReferee.spikeD3`'s line and reset after it.
+3. Two narrow runs (one test each): a print in `SqlTextVerdicts.lookThrough` of the inlined tree, which never fired.
+4. Run A': a `[spike-eq]` line at every point where equal texts decide.
+5. Run C's two edits (`EDGE_TEXT` → `TOKENS` and the String-only check deleted, in `planJudgedAtEdge`) were a
+   measurement, not committed.
