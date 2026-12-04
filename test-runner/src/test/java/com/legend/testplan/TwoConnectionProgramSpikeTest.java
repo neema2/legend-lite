@@ -88,6 +88,13 @@ class TwoConnectionProgramSpikeTest {
                 + ", 0, 1000)->sort(~v->ascending()))";
         System.out.println("[spike-probe] M2 a raw grid sorted, then compared in order: "
                 + outcome(DUCK_ONLY, body, "lane::RT"));
+        String typedFirst = "|meta::pure::functions::asserts::assertEquals("
+                + "meta::relational::metamodel::execute::executeInDb('select 2 as \"v\" union all select 1', " + DUCKDB
+                + ", 0, 1000)->extend(~w:r|$r.v->toOne()->cast(@Integer))->select(~w)->sort(~w->ascending()), "
+                + "meta::relational::metamodel::execute::executeInDb('select 1 as \"w\" union all select 2', " + DUCKDB
+                + ", 0, 1000)->extend(~x:r|$r.w->toOne()->cast(@Integer))->select(~x)->rename(~x, ~w)->sort(~w->ascending()))";
+        System.out.println("[spike-probe] M2 each column cast first, then sorted, then compared in order: "
+                + outcome(DUCK_ONLY, typedFirst, "lane::RT"));
     }
 
     /** M4: a raw grid's column cast to a declared type, as the door would write it (an extend over the late-bound
