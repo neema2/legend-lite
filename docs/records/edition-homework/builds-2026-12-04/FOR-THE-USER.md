@@ -12,11 +12,15 @@ ruled (the ruling goes to the build plan and `PROGRESS.md` in the user's words).
 | A3, A8, A10 (eight newly "not offered" with the plan generator deleted: five that passed, one accepted difference, two that were skipped) | "B - hmm, okay" |
 | A2 (failure messages reworded: 109 on DuckDB, 108 on H2), and with it the rows deciding an SQL-text assert at the door, not fail-then-appeal | Asked "is there an elegant way to run the test as-is then appeal or no?"; told: not literally, and a harness-side text check from the plan's own statement was offered; "Okay fine then leave it as is" |
 | A7 and `testQualifierFunctionConsistencyWithDataTypeProperty` (two DuckDB tests pass to fail) | "E - okay" |
+| A9 (the system-store limit: six tests a lane, all failing before, refused by name) | "D fine" |
+| A6 (lite's edition refuses an executed plan; legend-engine's code keeps running one): commit Y STAYS | "F fine" |
+| D2, first half (the test-data routes' line order: the product's row order) | "G1 fine" |
+| A12 (on H2 only, a `toString()` of an `Any`-typed value holding a list, mid-chain, refused by name) | "H fine I guess" |
 
-Still open in batch 1: A9 (the system-store limit; asked "if the test only uses system database why do we think it has two
-connections?" and answered: the second one comes from judging on rows), A6 (lite's door refusing an executed plan; asked
-"Feels like we should be able to run this on lite? But not let users run? Or just leave it" and answered: that is what the
-commit does, by the code's edition), D2 (batch A's two moved texts) and A12 (the one H2 refusal).
+Still open in batch 1: D2's second half (H2's null order in an ordered list aggregate; the user: "G2 we don't want this
+to be edition dependent like everything else?", answered: Pure's and legend-engine's rule is one rule, NULL the largest,
+so there are not two meanings for an edition to choose between; the change removed a dependence on the H2 session's
+setting, which differs by door).
 
 **A follow-up the user named the same day, for another day:** "I think we need a follow up - to rethink if/how we want to
 support all these pure functions on platform like toSqlString - like we built the whole platform to emulate pure, why
