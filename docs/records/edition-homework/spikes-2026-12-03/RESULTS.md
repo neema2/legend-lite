@@ -1224,7 +1224,7 @@ uses the edge's plan-text code; it is reached from the step and the SQL-text arm
   hand. Asked of spike E's session as its next follow-up (E3), after E2, because it needs that spike's door and
   "the rows always decide".
 
-## Spike F, one road to the step after inlining: PASS as reported; its audit running (session `session_0195rQEkXaZqmuJv7adp9uRZ`; branch `claude/spike-f-one-road-f4703r`, head `4064c41`, code `ca6626d`, from build B's head `8b28d15`; records `spike-f/MAP.md`, `spike-f/RESULT.md`; brief in `BRIEFS.md`)
+## Spike F, one road to the step after inlining: PASS as reported; audited: the answer stands with conditions (`audit-spike-f.md`); a follow-up asked (session `session_0195rQEkXaZqmuJv7adp9uRZ`; branch `claude/spike-f-one-road-f4703r`, head `4064c41`, code `ca6626d`, from build B's head `8b28d15`; records `spike-f/MAP.md`, `spike-f/RESULT.md`; brief in `BRIEFS.md`)
 
 ### The interim report: the map (stage 1), as its session reported it, 2026-12-04; nothing built yet
 
@@ -1305,6 +1305,55 @@ planned from.
 **The working session's note.** This is the planner's own duplication removed (G1), and so worth building whether or
 not the step after inlining survives the priced trade above: asked of its audit explicitly (how much of the diff
 stands without the step).
+
+### The independent audit of spike F (a subagent given the goal, the brief and the diff, never the spike's record; read-only; `audit-spike-f.md`)
+
+**Its verdict: the answer stands, with conditions.** The two inliner set-ups really are merged, the step after
+inlining has ONE caller (`BodyPlanner.inlined`; three on the base), and the product's road is step for step what it
+was (the same inliner, the same let filter on the same list, the same step call; the recorder's second inlining in
+place is equivalent). CHECKED by the working session in the code: the one caller, and finding 2 below.
+
+1. **The fan-in moved up a level; it did not shrink.** `inlined` is called from `ProductStatements.prepared` and from
+   `BodyPlanner.side`, and `side` from the same places that reached the step before (the helper's root, the host
+   side, the bare side, the frame's). So the honest number is "calls into the step's place from outside it 3 -> 1;
+   the places that reach the step unchanged". Two sub-steps inside the merged method are still taken by one road
+   only (the frame's answer; the second inlining, by the frames' own member).
+2. **The environment each road plans in is NOT merged, and that is a road-dependent answer already on the base.** A
+   statement is resolved in a fresh environment carrying its own feature flags; a side is resolved with the flags of
+   an EMPTY statement list (`BodyPlanner`, the resolver's call, the same line on the base). So a side's own
+   `withFeatureFlags` (the substring-indexing and the null-unsafe-equals flags) is checked and never applied. Latent;
+   to be settled the statement's way inside the one preparation, and measured: an answer may move.
+3. **The side's new let rule has a blind spot.** A side now keeps only the lets it reads free, but writes them into
+   the body's SHARED map, and three readers take a let BY NAME without the free-variable scan seeing them: a JSON
+   source's URL template `${name}` (an unbound name is left as written, silently: against invariant 4; statements
+   already behave so); a plan lambda's free parameter bound by name (fewer lets now means fewer wrong captures: a
+   correction that could move a plan text); and a quantified unroll, where each element writes the same let name and
+   an unread let no longer refreshes it (a by-name reader could see an earlier element's value).
+4. **The order problem: the claim holds.** The fold accepts only string and whole-number literals, their
+   collections, `+`, `joinStrings` and `replace` over foldable arguments; none of the calls the step answers is
+   among them; a `replace` over a `toSQLString` is not folded and stays the database's. One real change: the step now
+   runs before the fold on every host side (it does nothing on a literal-only side).
+5. **`Frames.inlineAgain`** is implemented by the recorder, two core decorators that do not forward it and the test
+   runner's splice hook: no edge or compatibility class, so not "who is asking". But a difference that was an absence
+   on the base is now a do-nothing default behind a name: make it abstract, answered explicitly.
+6. **The numbers:** calls of the hook outside its place 0 -> 0; into the place's entry 3 -> 1; the first guard's
+   `AfterInlining` 4 -> 2 and total 287 -> 285; no new hook type, flag or "what am I"; function-typed parameters go
+   DOWN (the bare functions and about ten adapters are gone). The spike added no test.
+7. **If the step were later removed:** about four fifths of the diff still stands as the planner's own clean-up (one
+   preparation for statements and sides, one let filter, the frames' interface in place of function plumbing); the
+   rest (the record's two forms, the step before the fold) exists for the step.
+
+**Its conditions for a build, in order:** the scope of a side's lets settled (its own copy of the map, or the reads
+by name modelled) and an unbound `${name}` a refusal by name; a side's feature flags applied in the one preparation;
+`inlineAgain` abstract and the recorder's reads frozen inside `inlined`; the tests (the let rule both ways, the URL
+template on a side, a quantified unroll with no stale binding, a folded side with the refusing step, the product's
+SQL pinned for a lite query and for a program that reads a frame twice); the guard pins moved as measured.
+
+**For the user, when measured:** whether a side gets its own let scope, and the feature-flag fix: each can move a
+plan text, an SQL text or an answer, and any that moves is theirs to hear.
+
+**Sent to the spike's session as a follow-up (F2):** conditions 1 to 3 built and measured on both lanes and PCT on
+DuckDB, every moved answer listed with its cause; the tests; whether any corpus test meets the three by-name readers.
 
 ## Spike A, the H2 setup SQL at the step after inlining, then `PlanStyle` deleted: A1 holds for two of its three sources and not for the third; A2 stands with conditions (branch `claude/spike-a-setup-sql-f4703r`; A1 `b677cacd`, A2 `b915ee98`; audited; one follow-up running)
 
