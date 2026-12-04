@@ -529,3 +529,16 @@ left or shrank with a dated note; no rule green and empty; the two lowered cover
 - The working session had told the user this was "the first hidden flag the guard found, in build 1". Corrected: the
   guard was right to raise it and it passes the test. The guard's FLAG rows read four (or six with the composer's
   layout option, being checked).
+
+### Build 3's commit Y, pending the user's word: lite's edition refuses `executionPlan` where it is typed (`a5406b3`, on `d0dd56e`; as reported)
+
+- One static admit in `compiler.spec.edition` beside `PureOnlyTexts` (`PlanHandles`, 40 lines; 3 in `Typer`): an
+  exhaustive switch over the editions; lite's arm refuses with S427's sentence at TYPE; legend-pure's and
+  legend-engine's admit. No hook, no flag outside the edition's reader, no guard row moved.
+- *On lite's door:* an executed plan's `.values`, answered with rows before, is refused by name at TYPE; the bare
+  handle, the navigated handle and the executed plan whole are refused at TYPE where they were refused at planning.
+- *The corpus:* nothing moves on either lane (its doors type a body in their own edition). Three tests that typed a
+  legend-engine body in lite's edition were re-pointed at their door's edition or now pin the refusal, each with what
+  it pinned before; a new test follows `PureOnlyTextsEditionTest` (lite refuses even in a body no query calls).
+- *Order sent:* the audit's fixes first (its session had not read them when it built Y), then W (the dead plan
+  tables) as a deletion only: if the generated prelude loses a class anything else resolves, it stops and asks.
