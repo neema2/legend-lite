@@ -12,6 +12,63 @@ this build was "mostly, with four blind spots found only by audits" (the build p
 three of the four mechanically (function doors, flags carried as data, edge-only types checked outside the edge) and
 says plainly what still sees the fourth (a catch that continues on another path) and what no guard sees.
 
+## The guard's second audit (`audit-build-5-fixes.md`, at `7de9d71`): its fixes 1 to 7 (`a8ec5f0`)
+
+*As a shrink-only ratchet, fit; as the proof of the goal, not fit, and that part is the user's rulings. The guard is
+pinned once, on the integrated tree (builds 3 and 2 in), on the orchestrator's word; until then each branch pins its
+own tree.*
+
+**THE FOUR NUMBERS, the ruled seams' first** (the method level with only the goal table's RULED seams as places:
+the edition rows read in the package `compiler.spec.edition`, the harness's door table at its run entry, the step
+after inlining at its step; the door's input and presenter name no product hook type, so they place nothing):
+
+| | The working branch before build 3 (the guard's branch, `a8ec5f0`) | With build 3 merged (`bb6eb29`, measured, not pinned) |
+|---|---|---|
+| **(iv) the ruled seams alone, method level** | **425** (398 if `CrossTypeRule` is ruled part of the edition's seam) | **341** (314) |
+| (i) raw, no places | 821 (165 chains end at a method answering no hook, flag or part of one; the literal fixed point 6,682) | 702 (155; 5,806) |
+| (ii) method level, no places | 582 | 492 |
+| (iii) under the proposal (not ruled) | 136 counted, 639 at a layer, 25 at a place | 23 counted, 639 at a layer, 24 at a place |
+| hook types | 30 | 27 |
+| ways into DOOR_INPUT / HARNESS | 5 / 9 (AFTER_INLINING 5) | 5 / 9 (AFTER_INLINING: no hook placed there) |
+| flags, named objects, function doors, flag doors (FLAG), edge-only checks | 22 (3 at the method level), 9, 13, 8, 27 | 22 (3), 8, 8, 8, 27 |
+
+The audit estimated 247 for (iv) on the working branch before its fix 1. Fix 1 is the difference: it changes the
+method level itself, so every number that reads it rose by the measure alone, no code moving.
+
+1. **The method level's hole: DONE.** A class calling itself is exempt, but not where the method is one the edge
+   overrides: the override runs there (a template method). **The SQL writer's tie at the method level reads 114, not
+   the 9 calls of `raw` reported before:** `AnsiSqlRenderer` 105 (one call of `raw` in the renderer's own code,
+   `AnsiSqlRenderer#source:671`, and 104 calls from other classes of the renderer's methods that reach it --
+   `render` 11, `expr` 11, `SqlDialect.renderStatement` 10 by dispatch, `source` 9, `nullSafe` 9, `select` 7 and the
+   rest), `SqlDialect` 9 (the calls of `raw` from outside), `DuckDb` 0, `Postgres` 0; `PlanStyle$Writers`, which
+   chooses the writer, 61 beside it. `SqlRewriter` reads 77 at the method level (`InProtocol`'s three overrides run in
+   every rewrite; build 3 deletes it). The bite that asserted the hole now asserts the call.
+2. **The fourth number: DONE**, printed first, pinned per hook type and in total (`RULED_TOTAL`); the ruled rows are
+   labels.
+3. **Every label-decided drop against a label-free number: DONE.** A point's ways in against the raw total; the FLAG
+   rows against the flag doors' rows (`FLAG_DOOR_ROWS`); the counted and layer totals against the raw total. A drop more
+   than its label-free number is refused as a label's.
+4. **The misfire the other way: DONE.** Each hook type's at-place count and ways in are pinned (`CALLS` holds seven
+   numbers a hook); a counted drop the raw count's drop, the at-place rise and the ways-in rise together match is a real
+   consolidation, pinned with its dated note; the point's own ways-in pin still holds its target.
+5. **The forwarder cut: PINNED AS A LABEL**, not replaced. No cut that is bounded escapes wrapping, whatever decides it,
+   and the one that does -- the literal fixed point -- counts the whole call graph above a hook (6,682) and moves with
+   every caller the product adds. So the cut stays where a return type puts it, and every method where a chain ends is
+   pinned (`CHAIN_ENDS`, 165): the audit's move (a boolean made a one-field record) adds a chain end, refused, the
+   user's word.
+6. **The bites: DONE**: a chain that must stop at a wrapper answering nothing (`PlantedScoreboardGate.relay`, its caller
+   not counted), a constructor's way in and the edge's way in (four ways into the planted point), the flag-door kinds in
+   the label bite, a real consolidation passing and a label's drop refused.
+7. **The limits: DONE** in the javadoc: an `instanceof` or cast of a product implementation of a hook, `NONE.equals(x)`
+   and `Objects.equals(x, NONE)`, identity with a named object that only holds a hook; a call moved into a nested class of
+   a place counts as at the place; a place of the goal's spans several classes; the phase reason corrected
+   (`LiteV1Api#refusal` branches on PARSE, never on the TYPE the door passes).
+
+Not this build's: retiring `OneSeamLedgerTest` (an `AGENTS.md` edit, the user's word).
+
+Listings: `build-5-scoreboard-a8ec5f0.txt`, `build-5-finish-table-a8ec5f0.txt` (the guard's branch),
+`build-5-scoreboard-bb6eb29.txt`, `build-5-finish-table-bb6eb29.txt` (build 3 merged).
+
 ## The headline, three ways (the user rules which is the headline)
 
 The audit found that the guard's one headline number could be lowered by a LABEL -- a hook's place, a place's kind, a

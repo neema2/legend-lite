@@ -46,6 +46,16 @@ public final class PlantedScoreboardOutsider {
         PlantedScoreboardSeam.FlagDoor.take(false, PlantedScoreboardSeam.FlagDoor.Mode.LITE);
     }
 
+    /** M3: a way into the place through its constructor. */
+    static Object make(PlantedScoreboardSeam.Hook hook) {
+        return new PlantedScoreboardSeam.Step(hook);
+    }
+
+    /** M2: a caller of a caller of a wrapper that answers nothing: NOT counted, the chain ends before it. */
+    static void stop(PlantedScoreboardSeam.Hook hook) {
+        com.legend.testplan.PlantedScoreboardGate.relay(hook);
+    }
+
     /** M3: a second way into the place. */
     static void again(PlantedScoreboardSeam.Hook hook) {
         PlantedScoreboardSeam.Step.step(hook);

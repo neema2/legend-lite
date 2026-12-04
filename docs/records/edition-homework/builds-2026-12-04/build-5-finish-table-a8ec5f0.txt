@@ -1,0 +1,56 @@
+THE FINISH TABLE (every label PROPOSED, NOT RULED)
+
+hook type                                          fate   place          ruled   raw method counted layer    at  the one class / why
+compiler.spec.CrossTypeRule                        LAYER  -                 40    43     40       0    43     0  the type-checker applying its comparison rule (lite's own, LiteCrossTypeRule): every door's code is typed, and a product type-checks with no compatibility
+compiler.spec.NativeDispatch$Routine               TO_GO  -                  1     1      1       1     0     0  build 3 (the plan texts' hooks)
+        remains  com.legend.compiler.spec.NativeDispatch#stage:101 -> NativeDispatch$Routine.value
+compiler.spec.OrderedAsserts$AtAssert              LAYER  -                  4     4      4       0     4     0  the one walk the product's refusal (its own implementation, OrderedAsserts::refused) and a door's rewrite share
+compiler.spec.edition.EditionRows                  LAYER  -                  0   147    147       0   147     0  the type-checker reading the edition rows: every door's code is typed in its edition, lite's own rows included
+compiler.spec.typed.TypedJudgedAtEdge$Judgment     PLACE  DOOR_INPUT         0     0      0       0     0     0  compiler.spec.typed.TypedJudgedAtEdge: the door's record on the SQL-text assert's node, opaque between the door and the edge
+compiler.spec.typed.TypedPrinted$Print             PLACE  PRESENTER          0     0      0       0     0     0  testplan.JudgePlans: the door's note of the print it took off, read where a side is planned for the edge to print (JudgePlans: "the one place that sees both")
+database.PlanStyle$Writers                         LAYER  -                 61    61     61       0    61     0  the SQL writer: every door's statements are written by a dialect chosen by connection data; the harness supplies H2's as one more
+error.ErrorRecord$Words                            LAYER  -                 15    15     15       0    15     0  an error worded from its record: every door words the product's errors
+planner.AfterInlining                              TO_GO  AFTER_INLINING     0     6      6       0     0     1  planner.StepAfterInlining: build 3 (the step after inlining, deleted whole)
+result.ResultSink                                  LAYER  -                 44    44     44       0    44     0  the result writer: every door's answer is streamed to the writer it asks for (JSON, CSV, Arrow are the product's own)
+server.LegendHttpServer$Mount                      PLACE  DOOR_INPUT         1     1      1       0     0     1  server.LegendHttpServer: which doors a server serves
+server.LegendHttpServer$Routes                     PLACE  DOOR_INPUT         3     3      3       0     0     3  server.LegendHttpServer: which doors a server serves
+server.LiteV1Api$Models                            PLACE  DOOR_INPUT         7     7      7       1     0     3  server.LiteV1Api: how lite's routes read their model, reused by legend-engine's door with its own input
+        remains  com.legend.server.LiteV1Planning#queryRun:155 -> LiteV1Api$Models.with
+server.LiteV1Api$Runner                            PLACE  DOOR_INPUT         0     0      0       0     0     0  server.LiteV1Api: lite's routes' runner, reused by legend-engine's door
+server.LiteV1Planning$Runner                       PLACE  DOOR_INPUT         2     2      2       1     0     0  server.LiteV1Api: lite's routes' planning runner, reused by legend-engine's door
+        remains  com.legend.server.LiteV1Planning#queryRun:160 -> LiteV1Planning$Runner.run
+server.MountProvider                               PLACE  DOOR_INPUT         3     3      3       0     0     3  server.LegendHttpServer: which doors a server serves
+sql.SqlRewriter                                    TO_GO  -                 77   106     77     106     0     0  build 3 (its edge subclass, edge.InProtocol, deleted)
+sql.dialect.AnsiSqlRenderer                        LAYER  -                105   111    105       0   111     0  the SQL writer (the harness's H2 text subclasses the product's dialects)
+sql.dialect.DuckDb                                 LAYER  -                  0    19      0       0    19     0  the SQL writer (the harness's H2 text subclasses the product's DuckDB dialect)
+sql.dialect.Postgres                               LAYER  -                  0     0      0       0     0     0  the SQL writer (the harness's H2 text subclasses the product's Postgres dialect)
+sql.dialect.SqlDialect                             LAYER  -                  9   191      9       0   191     0  the SQL writer: every door's statements are written by the product's dialects, one a database, with no compatibility at all
+test.Audience                                      PLACE  HARNESS            0     4      4       0     0     4  test.PureTestRunner: the harness's door table, read at the runner's entry
+testdatagen.TestDataPlanner$Queries                LAYER  -                  2     2      2       0     2     0  the test-data planner's own reads: the test runner implements them (testplan.GeneratedTestData), legend-engine's route supplies its own
+testdatagen.TestDataPlanner$Views                  LAYER  -                  2     2      2       0     2     0  the test-data planner's own reads: the test runner implements them (testplan.GeneratedTestData), legend-engine's route supplies its own
+testexec.EdgeHearing                               PLACE  HARNESS            7     7      7       3     0     2  testexec.BodyRun: the run's one hearing of the harness, at an assert (print, word, judge)
+        remains  com.legend.testexec.TestRunner$Moved#printed:334 -> EdgeHearing.printed
+        remains  com.legend.testexec.TestRun$Handler#verdicts:191 -> TestRun$Judges.sides (through an instance wrapper)
+        remains  com.legend.testexec.TestRun$Handler#raisingVerdict:271 -> TestRun$Judges.sides (through an instance wrapper)
+testexec.EdgeRun                                   PLACE  HARNESS            4     4      4       0     0     1  testexec.TestRunner: the harness's run, opened once at the run's entry
+testexecutionplan.Edge                             PLACE  HARNESS           14    14     14       4     0     5  testexec.TestRunner: the referee's ledger the run records
+        remains  com.legend.testplan.TestDoor#planned:177 -> Edge.effect
+        remains  com.legend.testplan.TestDoor#planned:181 -> Edge.seed
+        remains  com.legend.testplan.TestDoor#planned:175 -> Edge.records
+        remains  com.legend.testplan.TestPlanner#plan:200 -> TestDoor.planned (through a static wrapper)
+testexecutionplan.Extension                        OPEN   -                  0     0      0       0     0     0  for the user: a harness's record riding in the test plan, implemented by compatibility alone: a place (the plan's codec, TestPlanJson, which reads it back) or gone with the referee's ledger (build 7's known remainder)
+testexecutionplan.ExtensionCodec                   OPEN   -                 14    14     14      14     0     0  for the user: the harness's record's reader and writer, found by the codec, implemented by compatibility alone: as Extension
+testplan.UpstreamPlans                             PLACE  HARNESS           10    10     10       6     0     2  testplan.SeedSqlForms: legend-engine's setup SQL for a seed (setUpDataSqls), the harness's; its plan texts go with build 3
+        remains  com.legend.testplan.TestPlanner#afterInlining:275 -> UpstreamPlans.afterInlining
+        remains  com.legend.testplan.TestPlanner#plan:54 -> UpstreamPlans.check
+        remains  com.legend.testdoor.TestExecution#runProgram:49 -> TestPlanner.plan (through a static wrapper)
+        remains  com.legend.testdoor.TestExecution#planBody:91 -> TestPlanner.plan (through a static wrapper)
+        remains  com.legend.testplan.BodyDriver$ExecEnv#of:80 -> TestPlanner.afterInlining (through a forwarder, a static wrapper)
+        remains  com.legend.testplan.TestPlanner#plan:142 -> BodyDriver.bodyEnv (through a static wrapper)
+
+THE BOTTOM LINE, four ways:
+  (iv)  the ruled seams alone, method level 425 (398 with CrossTypeRule in the edition's seam)
+  (i)   raw 821
+  (ii)  method level 582
+  (iii) under the proposal: counted 136 (of them TO GO 107, counted until their builds land); reported at a LAYER 639; at a place 25
+  ways into each point under the proposal (M3's open point: counted by call site, not by calling class): AFTER_INLINING 5 -> 1; DOOR_INPUT 5 -> 1; HARNESS 9 -> 1;

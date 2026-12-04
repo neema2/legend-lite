@@ -14,4 +14,10 @@ public final class PlantedScoreboardGate {
     public static boolean isTheEdges(PlantedScoreboardSeam.Hook hook) {
         return PlantedScoreboardSeam.Gate.isTheEdges(hook);
     }
+
+    /** A caller of the instance holder, a wrapper that answers nothing: its call is counted, and the chain ends at the
+     *  holder (M2's forwarder cut), so this method's own callers are not. */
+    public static void relay(PlantedScoreboardSeam.Hook hook) {
+        new PlantedScoreboardSeam.Holder(hook).act();
+    }
 }
