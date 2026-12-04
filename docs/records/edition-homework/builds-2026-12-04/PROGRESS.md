@@ -463,3 +463,32 @@ a messaged assert the rows' reason is in the harness's report only.
   `StepAfterInlining.REFUSING`; "the fifth place is the planner's one step after inlining"; "one of the five places".
 - *Told build 2:* merge `d0dd56e` once; its one preparation then calls no step.
 - *Next on build 3's branch:* Y (lite's edition refuses `executionPlan`), then W (the dead plan tables).
+
+### Build 3's independent audit: READY WITH FIXES (`audit-build-3.md`; X `4bd7d544`, Z `c2591392`, the pins of `8da3fe58`)
+
+*A subagent given the plan, the rules and the two diffs, never the build's report; read-only.*
+
+**What holds:** the deletions are clean (nothing of the generator alive or dangling in main code); nothing else on a
+product door changed (no server, exec or `Execution` file in either diff; the deleted typed-tree members were read
+only by deleted edge code or the SQL-text door); the product's plan export and its tests untouched; the note's last
+commit is right and reachable; Z's rewrite is program to program at the door's input, called once a door, its text
+written from the model alone, and nothing is left as written to fail later; every guard row of a deleted subject
+left or shrank with a dated note; no rule green and empty; the two lowered coverage floors follow the deleted files.
+
+**What does not, the first CHECKED in the code by the working session:**
+1. *A check that differs by door was left in the test planner.* `TestPlanner` calls `upstreamPlans().check(body)` on
+   every test body; lite's implementation refuses ANY `executionPlan` in the body (the executed one included), the
+   harness's is empty. So the "which door" parameter the build deleted lives on as a hook member's two
+   implementations, and lite's test door refuses a shape lite's query door answers. To be deleted with a test of the
+   four shapes on lite's test-body door.
+2. *What is left of that hook* (`testplan.UpstreamPlans`: legend-engine's seed SQL text, five call sites; lite's
+   implementation is the do-nothing-that-refuses object `AGENTS.md` names). Asked: MEASURE whether the same kind of
+   rewrite at the door's input answers it, so the hook goes whole.
+3. *The peel and the refusal's skip are two copies of one rule* that read their argument differently: one shared
+   predicate.
+4. Smaller: lite's door test pins a fragment, not the exact type and sentence; no unit test of the DDL rewrite; the
+   note says a live member was deleted and says four tests where it is five; dead code (`EngineText`'s in-list
+   members) and stale comments; register row S427 still describes the deleted step; a String label compared with a
+   literal moved into the core planner.
+
+**Sent back to build 3's session, before Y.** The register's wording and the "not offered" row stay the user's.
