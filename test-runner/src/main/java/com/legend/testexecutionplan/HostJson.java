@@ -612,6 +612,17 @@ final class HostJson {
         o.put("sideOrigin", x.sideOrigin() == null ? null : x.sideOrigin());
         o.put("counted", x.counted());
         o.put("demand", list(x.demand(), e0 -> TestPlanJson.side(e0)));
+        // SPIKE E: a door's assert's demand as the planner planned it, and the target it reads
+        o.put("reads", list(x.reads(), e0 -> {
+            Map<String, Object> ro = new LinkedHashMap<>();
+            ro.put("demand", e0.demand());
+            ro.put("shape", e0.shape() == null ? null : RecordJson.sideShape(e0.shape()));
+            ro.put("failure", e0.failure() == null ? null : RecordJson.failure(e0.failure()));
+            ro.put("unlistedClass", e0.unlistedClass());
+            ro.put("unlistedMessage", e0.unlistedMessage());
+            return ro;
+        }));
+        o.put("on", x.on() == null ? null : com.legend.executionplan.PlanJson.targetJson(x.on()));
         return o;
     }
 
@@ -621,7 +632,19 @@ final class HostJson {
         @Nullable String v_sideOrigin = absent(o, "sideOrigin", "EdgeJudged") ? null : str(o.get("sideOrigin"));
         boolean v_counted = bool(field(o, "counted", "EdgeJudged"));
         List<TestPlan.Side> v_demand = readList(field(o, "demand", "EdgeJudged"), n0 -> TestPlanJson.readSide(obj(n0)));
-        return new HostJudgment.EdgeJudged(v_judgment, v_appeal, v_sideOrigin, v_counted, v_demand);
+        List<HostJudgment.DemandRead> v_reads = absent(o, "reads", "EdgeJudged") ? List.of()
+                : readList(o.get("reads"), n0 -> {
+                    Json.Obj ro = obj(n0);
+                    return new HostJudgment.DemandRead(
+                            absent(ro, "demand", "DemandRead") ? null : Math.toIntExact(num(ro.get("demand"))),
+                            absent(ro, "shape", "DemandRead") ? null : RecordJson.readSideShape(obj(ro.get("shape"))),
+                            absent(ro, "failure", "DemandRead") ? null : RecordJson.readFailure(obj(ro.get("failure"))),
+                            absent(ro, "unlistedClass", "DemandRead") ? null : str(ro.get("unlistedClass")),
+                            absent(ro, "unlistedMessage", "DemandRead") ? null : str(ro.get("unlistedMessage")));
+                });
+        com.legend.executionplan.ExecutionPlan.@Nullable Target v_on = absent(o, "on", "EdgeJudged") ? null
+                : com.legend.executionplan.PlanJson.targetOf(obj(o.get("on")));
+        return new HostJudgment.EdgeJudged(v_judgment, v_appeal, v_sideOrigin, v_counted, v_demand, v_reads, v_on);
     }
 
     static Map<String, Object> wHjAssertError(HostJudgment.AssertError x) {

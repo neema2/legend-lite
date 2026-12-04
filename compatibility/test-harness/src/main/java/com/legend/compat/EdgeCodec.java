@@ -27,7 +27,7 @@ public final class EdgeCodec implements ExtensionCodec {
     private static final String TAG = "_type";
 
     /** The tags of the edge's records, one spelling for the writer and the reader. */
-    private enum Tag { effectTexts, refereeLoad, appeal, engineText, print }
+    private enum Tag { effectTexts, refereeLoad, appeal, engineText, print, doorSqlText }
 
     @Override
     public @Nullable Map<String, Object> write(Extension e) {
@@ -63,6 +63,20 @@ public final class EdgeCodec implements ExtensionCodec {
                 // an engine-text assert's comparison, held by its verdict's EdgeJudged judgment (census C3, 2026-11-17)
                 o.put(TAG, Tag.engineText.name());
                 o.putAll(AppealJson.wEngineTextJudgment(j));
+            }
+            case SqlTextAtTheDoor.Judged d -> {
+                // SPIKE E: an SQL-text assert the door recognised, its record the door's
+                o.put(TAG, Tag.doorSqlText.name());
+                o.put("name", d.name());
+                o.put("golden", d.golden());
+                o.put("population", d.population());
+                o.put("mappingFqn", d.mappingFqn());
+                o.put("classFqn", d.classFqn());
+                o.put("extentSubset", d.extentSubset());
+                o.put("ordered", d.ordered());
+                o.put("sortKeys", d.sortKeys() == null ? null : new ArrayList<Object>(d.sortKeys()));
+                o.put("seed", d.seed() == null ? null : AppealJson.wAppealSeed(d.seed()));
+                o.put("enums", AppealJson.wAppealEnums(d.enums()));
             }
             case PrintedSides.Print p -> {
                 // a print a door took off a test body's side (the print rule; its typed record since 2026-11-30)
@@ -284,6 +298,20 @@ public final class EdgeCodec implements ExtensionCodec {
             case appeal -> AppealJson.rAppeal(o);
             case engineText -> AppealJson.rEngineTextJudgment(o);
             case print -> readPrint(o);
+            case doorSqlText -> {
+                List<String> sortKeys = null;
+                if (o.get("sortKeys") instanceof Json.Arr ka) {
+                    sortKeys = new ArrayList<>();
+                    for (Json.Node k : ka.items()) {
+                        sortKeys.add(((Json.Str) k).value());
+                    }
+                }
+                yield new SqlTextAtTheDoor.Judged(o.getString("name"), o.getString("golden"), o.getBool("population"),
+                        o.getStringOr("mappingFqn", null), o.getStringOr("classFqn", null), o.getBool("extentSubset"),
+                        o.getBool("ordered"), sortKeys,
+                        o.get("seed") instanceof Json.Obj so ? AppealJson.rAppealSeed(so) : null,
+                        AppealJson.rAppealEnums((Json.Obj) java.util.Objects.requireNonNull(o.get("enums"))));
+            }
         };
     }
 }

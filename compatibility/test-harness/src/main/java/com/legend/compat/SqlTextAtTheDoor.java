@@ -59,7 +59,7 @@ public final class SqlTextAtTheDoor {
      */
     record Judged(String name, String golden, boolean population, @Nullable String mappingFqn,
             @Nullable String classFqn, boolean extentSubset, boolean ordered, @Nullable List<String> sortKeys,
-            Appeal.@Nullable InListSeed seed, com.legend.testexecutionplan.EnumFacts enums)
+            Appeal.@Nullable InListSeed seed, Appeal.Enums enums)
             implements TypedJudgedAtEdge.Judgment, Extension {
     }
 
@@ -166,7 +166,7 @@ public final class SqlTextAtTheDoor {
         Judged judged = new Judged("assertEquals", golden, fm.populationRead() != null, fm.mapping(), fm.cls(),
                 fm.gates().extentSubset(), fm.gates().ordered(), fm.gates().sortKeys(),
                 seed == null ? null : new Appeal.InListSeed(seed.kind(), seed.values()),
-                enumsOf(typed.context(), fm.mapping(), fm.cls(), fm.query()));
+                Appeal.Enums.of(enumsOf(typed.context(), fm.mapping(), fm.cls(), fm.query())));
         String listenerName = com.legend.builtin.Comparisons.name(
                 java.util.Objects.requireNonNull(com.legend.compiler.spec.typed.Calls.calleeOf(call)));
         return new TypedJudgedAtEdge(listenerName, "assertEquals",
@@ -282,7 +282,7 @@ public final class SqlTextAtTheDoor {
     /** {@code JudgmentFacts.enumsOf} over the rows' planned shape, from the door's superset: the shape's columns whose
      *  type is an enumeration, then the root class's enumeration properties; each one's decode. */
     private static Appeal.Enums enums(Judged d, com.legend.testexecutionplan.@Nullable SideShape shape) {
-        com.legend.testexecutionplan.EnumFacts f = d.enums();
+        Appeal.Enums f = d.enums();
         Set<String> enums = new LinkedHashSet<>();
         for (com.legend.testexecutionplan.SideShape.Column column : shape == null
                 ? List.<com.legend.testexecutionplan.SideShape.Column>of() : shape.columns()) {
