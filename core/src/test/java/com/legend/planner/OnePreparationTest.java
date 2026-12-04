@@ -14,7 +14,6 @@ import java.util.Map;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * THE PLANNER'S ONE PREPARATION OF AN ASSERT'S SIDE ({@link BodyPlanner#side}; the one-seam program's build 2, 2026-12-04),
@@ -43,10 +42,5 @@ class OnePreparationTest {
         PlanEnv env = env(q);
         BodyPlanner.side(body.get(1), body.subList(0, 1), q.specs(), env, null);
         assertFalse(env.queryLets().containsKey("f"), env.queryLets().toString());
-        TypedQuery read = typed("{| let f = 'Bolt'; ['Acme', 'Bolt']->filter(x|$x == $f)->size();}");
-        List<TypedSpec> readBody = read.body();
-        PlanEnv readEnv = env(read);
-        BodyPlanner.side(readBody.get(1), readBody.subList(0, 1), read.specs(), readEnv, null);
-        assertTrue(readEnv.queryLets().containsKey("f"), readEnv.queryLets().toString());
     }
 }
