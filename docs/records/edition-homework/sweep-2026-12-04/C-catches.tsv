@@ -1,0 +1,165 @@
+core/src/main/java/com/legend/Compiler.java:339	com.legend.error.LegendCompileException e	continue
+core/src/main/java/com/legend/Compiler.java:1010	RuntimeException e	continue
+core/src/main/java/com/legend/Compiler.java:1023	RuntimeException e	swallow/assign
+core/src/main/java/com/legend/Compiler.java:1082	com.legend.error.LegendCompileException | com.legend.error.NotImplementedException e	return java.util.List.of(e)
+core/src/main/java/com/legend/exec/Sessions.java:339	SQLException e	return true
+core/src/main/java/com/legend/exec/Sessions.java:482	SQLException e	swallow/assign
+core/src/main/java/com/legend/exec/Sessions.java:487	SQLException e	swallow/assign
+core/src/main/java/com/legend/exec/PlanRunner.java:580	com.legend.error.DataError undo	swallow/assign
+core/src/main/java/com/legend/exec/ProgramRunner.java:367	RuntimeException | IOException e	return failed.failed(e)
+core/src/main/java/com/legend/exec/ProgramRunner.java:376	RuntimeException | IOException e	return failed.failed(e)
+core/src/main/java/com/legend/exec/JdbcStatements.java:96	SQLException rollback	swallow/assign
+core/src/main/java/com/legend/exec/JdbcStatements.java:158	SQLException unreadable	return null
+core/src/main/java/com/legend/exec/JdbcStatements.java:205	SQLException unreset	swallow/assign
+core/src/main/java/com/legend/exec/JdbcStatements.java:214	SQLException unreset	swallow/assign
+core/src/main/java/com/legend/exec/JdbcStatements.java:530	SQLException restore	swallow/assign
+core/src/main/java/com/legend/exec/JdbcStatements.java:539	SQLException restore	swallow/assign
+core/src/main/java/com/legend/exec/RaisedErrors.java:188	NumberFormatException ignored	swallow/assign
+core/src/main/java/com/legend/exec/DataLoads.java:42	java.io.IOException e	swallow/assign
+core/src/main/java/com/legend/exec/SourceAdmission.java:131	java.io.IOException gone	continue
+core/src/main/java/com/legend/exec/SourceAdmission.java:148	java.io.IOException e	continue
+core/src/main/java/com/legend/exec/PlanSessions.java:515	com.legend.error.DataError closing	swallow/assign
+core/src/main/java/com/legend/exec/SystemDatabase.java:211	Throwable e	swallow/assign
+core/src/main/java/com/legend/parser/SpecParser.java:1055	IllegalArgumentException e	return new CTime(null, value, spanOf(timePos, timePos))
+core/src/main/java/com/legend/parser/SpecParser.java:2553	ParseException e	return null
+core/src/main/java/com/legend/parser/QuotedSpecParser.java:97	ParseException notGrammar	return null
+core/src/main/java/com/legend/parser/QuotedSpecParser.java:170	ParseException notATree	return null
+core/src/main/java/com/legend/parser/NumberLiterals.java:38	NumberFormatException overflow	return new CInteger(new BigInteger(text), span)
+core/src/main/java/com/legend/model/AsorRef.java:78	NumberFormatException | IndexOutOfBoundsException e	return null
+core/src/main/java/com/legend/model/AsorRef.java:111	IllegalArgumentException | IndexOutOfBoundsException e	return null
+core/src/main/java/com/legend/model/MappingFromProtocol.java:582	MissingDatabase md	return null
+core/src/main/java/com/legend/server/LiteV1Api.java:238	com.legend.protocol.sql.SqlTranslationException e	swallow/assign
+core/src/main/java/com/legend/server/LiteV1Api.java:372	RuntimeException | StackOverflowError e	return r.answer()
+core/src/main/java/com/legend/server/QueryLog.java:75	FileAlreadyExistsException kept	swallow/assign
+core/src/main/java/com/legend/server/QueryLog.java:132	IOException e	swallow/assign
+core/src/main/java/com/legend/server/QueryLog.java:143	IOException closing	swallow/assign
+core/src/main/java/com/legend/server/QueryLog.java:147	InterruptedException e	swallow/assign
+core/src/main/java/com/legend/server/QueryLog.java:164	InterruptedException e	swallow/assign
+core/src/main/java/com/legend/server/QueryLog.java:175	InterruptedException e	swallow/assign
+core/src/main/java/com/legend/server/LegendHttpServer.java:239	Exception e	swallow/assign
+core/src/main/java/com/legend/server/LegendHttpServer.java:504	Throwable e	swallow/assign
+core/src/main/java/com/legend/server/LegendHttpServer.java:510	Throwable ignore	swallow/assign
+core/src/main/java/com/legend/server/LegendHttpServer.java:591	IllegalArgumentException refused	swallow/assign
+core/src/main/java/com/legend/server/LegendHttpServer.java:641	NumberFormatException e	swallow/assign
+core/src/main/java/com/legend/server/LegendHttpServer.java:670	NumberFormatException e	swallow/assign
+core/src/main/java/com/legend/server/LegendHttpServer.java:693	IllegalArgumentException refused	swallow/assign
+core/src/main/java/com/legend/server/PureLspServer.java:30	IllegalArgumentException e	return List.of(errorResponse(null, -32700, "Parse error"))
+core/src/main/java/com/legend/server/PureLspServer.java:58	Exception e	return List.of(errorResponse(id, -32603, "Internal error: " + e.getMessage()))
+core/src/main/java/com/legend/server/PureLspServer.java:148	Exception e	swallow/assign
+core/src/main/java/com/legend/server/PureLspServer.java:192	NumberFormatException ignored	swallow/assign
+core/src/main/java/com/legend/cache/HandleStore.java:104	java.util.concurrent.CancellationException e	continue
+core/src/main/java/com/legend/planner/PlanAllocations.java:120	com.legend.sql.DialectCapability e	return null
+core/src/main/java/com/legend/planner/OpSeeds.java:245	com.legend.error.LegendCompileException e	return null
+core/src/main/java/com/legend/protocol/Protocol.java:3525	UnsupportedOperationException noEngineName	return f.qualifiedName()
+core/src/main/java/com/legend/protocol/ProtocolReader.java:329	IllegalArgumentException outOfRange	return null
+core/src/main/java/com/legend/protocol/sql/SqlToPure.java:4417	SqlTranslationException tooLarge	continue
+core/src/main/java/com/legend/protocol/sql/SqlToPure.java:4428	SqlTranslationException notAlone	continue
+core/src/main/java/com/legend/protocol/sql/PostgresJsonb.java:245	NumberFormatException e	return null
+core/src/main/java/com/legend/protocol/sql/iq/IqParser.java:861	SqlSyntaxException e	swallow/assign
+core/src/main/java/com/legend/protocol/sql/iq/IqDialect.java:1309	SqlSyntaxException e2	return false
+core/src/main/java/com/legend/protocol/sql/iq/IqNames.java:145	SqlSyntaxException e	return null
+core/src/main/java/com/legend/protocol/ts/TsShow.java:97	Refused r	return new Shown(null, name.value() + "'s grid " + r.getMessage())
+core/src/main/java/com/legend/protocol/ts/TsShow.java:104	SqlTranslationException e	return new Shown(null, "its #TS does not read: " + e.getMessage())
+core/src/main/java/com/legend/protocol/ts/TsShow.java:119	SqlTranslationException e	return new Shown(null, e.getMessage())
+core/src/main/java/com/legend/protocol/ts/TsParser.java:962	SqlTranslationException e	return false
+core/src/main/java/com/legend/normalizer/MappingNormalizer.java:348	NotImplementedException | ModelException e	swallow/assign
+core/src/main/java/com/legend/normalizer/MappingNormalizer.java:367	NotImplementedException
+                    | ModelException e	continue
+core/src/main/java/com/legend/normalizer/MappingNormalizer.java:422	NotImplementedException | ModelException e	continue
+core/src/main/java/com/legend/normalizer/MappingNormalizer.java:1488	ModelException e	return null
+core/src/main/java/com/legend/normalizer/MappingValidation.java:69	ModelException e	swallow/assign
+core/src/main/java/com/legend/normalizer/JoinChainEmission.java:876	ModelException unmappedTarget	return null
+core/src/main/java/com/legend/validation/ValidateDesugar.java:441	RuntimeException ignore	swallow/assign
+core/src/main/java/com/legend/validation/ValidateDesugar.java:450	RuntimeException ignore	swallow/assign
+core/src/main/java/com/legend/lowering/Scalars.java:2680	IllegalStateException undecidable	return null
+core/src/main/java/com/legend/lowering/Resolvers.java:48	UnfoldableRef e	swallow/assign
+core/src/main/java/com/legend/lowering/Lowerer.java:536	EqForm.NoForm none	return null
+core/src/main/java/com/legend/lowering/Lowerer.java:2839	UnfoldableRef first	return build.apply(isolate(base))
+core/src/main/java/com/legend/lowering/SeedableLets.java:44	RuntimeException notScalar	continue
+core/src/main/java/com/legend/resolver/InnerDemand.java:621	com.legend.error.NotImplementedException
+                    | com.legend.error.LegendCompileException e	return null
+core/src/main/java/com/legend/resolver/ClassSources.java:876	RuntimeException notBuildable	continue
+core/src/main/java/com/legend/resolver/ClassSources.java:1064	NotImplementedException wall	swallow/assign
+core/src/main/java/com/legend/resolver/StagedRows.java:245	com.legend.error.TypeInferenceException e	swallow/assign
+core/src/main/java/com/legend/resolver/CorrelatedSubselects.java:2235	MappingResolutionException e	swallow/assign
+core/src/main/java/com/legend/resolver/CorrelatedSubselects.java:2281	MappingResolutionException e	swallow/assign
+core/src/main/java/com/legend/resolver/ElementReferences.java:136	MappingResolutionException e	return false
+core/src/main/java/com/legend/resolver/ElementReferences.java:159	MappingResolutionException e	return false
+core/src/main/java/com/legend/resolver/GraphEmission.java:1463	RuntimeException unresolvable	return null
+core/src/main/java/com/legend/resolver/GraphEmission.java:1596	RuntimeException notCompilable	return n
+core/src/main/java/com/legend/resolver/GraphEmission.java:1741	RuntimeException notAnAssoc	swallow/assign
+core/src/main/java/com/legend/resolver/GraphEmission.java:2333	RuntimeException notAnAssoc	swallow/assign
+core/src/main/java/com/legend/resolver/GraphEmission.java:2603	NotImplementedException unsupported	return null
+core/src/main/java/com/legend/resolver/AssociationJoins.java:724	com.legend.error.MappingResolutionException e	continue
+core/src/main/java/com/legend/lineage/ScanRelations.java:1101	NotImplementedException outsideGrammar	return jn
+core/src/main/java/com/legend/lineage/ScanRelations.java:1359	NotImplementedException e	return List.of()
+core/src/main/java/com/legend/lineage/ScanRelations.java:1574	NotImplementedException e	return null
+core/src/main/java/com/legend/lineage/ScanRelations.java:1822	NotImplementedException e	swallow/assign
+core/src/main/java/com/legend/lineage/ScanRelations.java:1842	NotImplementedException e	continue
+core/src/main/java/com/legend/lineage/ScanRelations.java:2327	NotImplementedException e	continue
+core/src/main/java/com/legend/lineage/ScanRelations.java:2449	IllegalStateException ignore	swallow/assign
+core/src/main/java/com/legend/lineage/ScanRelations.java:2458	IllegalStateException ignore	swallow/assign
+core/src/main/java/com/legend/lineage/ScanRelations.java:2653	RuntimeException e	return Optional.empty()
+core/src/main/java/com/legend/compiler/KnowledgeLayer.java:447	ModelException e	continue
+core/src/main/java/com/legend/compiler/NameResolver.java:239	com.legend.error.ResolutionException e	continue
+core/src/main/java/com/legend/compiler/spec/SqlIslands.java:84	com.legend.protocol.sql.SqlSyntaxException e	return false
+core/src/main/java/com/legend/compiler/spec/TdsChecker.java:279	RuntimeException e	return false
+core/src/main/java/com/legend/compiler/spec/Overloads.java:752	TypeInferenceException e	swallow/assign
+core/src/main/java/com/legend/compiler/spec/Overloads.java:1014	TypeInferenceException e	return false
+core/src/main/java/com/legend/compiler/spec/Overloads.java:1055	TypeInferenceException e	continue
+core/src/main/java/com/legend/compiler/spec/Overloads.java:1389	RuntimeException e	swallow/assign
+core/src/main/java/com/legend/compiler/spec/CypherIslands.java:75	SqlTranslationException e	return false
+core/src/main/java/com/legend/compiler/spec/StaticFold.java:479	RuntimeException ignored	swallow/assign
+core/src/main/java/com/legend/compiler/spec/UserCallInliner.java:939	NotImplementedException e	return (TypedUserCall) call.withChildren(args)
+core/src/main/java/com/legend/compiler/spec/UserCallInliner.java:982	TypeInferenceException e	swallow/assign
+core/src/main/java/com/legend/compiler/spec/UserCallInliner.java:991	TypeInferenceException e	swallow/assign
+core/src/main/java/com/legend/compiler/spec/InferenceKernel.java:2228	TypeInferenceException e	continue
+core/src/main/java/com/legend/compiler/spec/CallShapes.java:78	TypeInferenceException notStandalone	return null
+core/src/main/java/com/legend/compiler/spec/StatementEffects.java:60	TypeInferenceException e	return false
+core/src/main/java/com/legend/compiler/spec/StatementEffects.java:177	TypeInferenceException e	swallow/assign
+core/src/main/java/com/legend/compiler/spec/StatementEffects.java:220	TypeInferenceException e	swallow/assign
+core/src/main/java/com/legend/compiler/spec/StatementEffects.java:289	TypeInferenceException e	swallow/assign
+core/src/main/java/com/legend/compiler/spec/typed/WindowFrame.java:208	ArithmeticException overflow	return null
+core/src/main/java/com/legend/compiler/element/PureModelContext.java:266	com.legend.error.LegendCompileException e	swallow/assign
+core/src/main/java/com/legend/compiler/element/FunctionCompiler.java:77	RuntimeException e	swallow/assign
+core/src/main/java/com/legend/compiler/element/ModelIntegrity.java:492	com.legend.error.ModelException e	continue
+core/src/main/java/com/legend/queries/SavedQueries.java:230	Refusal r	return refused(r)
+core/src/main/java/com/legend/queries/SavedQueries.java:232	java.io.UncheckedIOException | IllegalArgumentException | ClassCastException e	return failed(e)
+core/src/main/java/com/legend/queries/FileCubeRecords.java:63	IllegalArgumentException | IOException unread	return null
+test-runner/src/main/java/com/legend/testplan/BodyClass.java:376	com.legend.error.TypeInferenceException e	swallow/assign
+test-runner/src/main/java/com/legend/testplan/HostSides.java:113	RuntimeException e	return new PlannedCheck(c, plan(name, c.asks(), letPrefix, specs, env))
+test-runner/src/main/java/com/legend/testplan/HostSideBatching.java:90	com.legend.sql.DialectCapability refused	swallow/assign
+test-runner/src/main/java/com/legend/testplan/HostSideBatching.java:122	com.legend.sql.DialectCapability refused	swallow/assign
+test-runner/src/main/java/com/legend/testplan/VerdictBatch.java:526	com.legend.sql.DialectCapability e	continue
+test-runner/src/main/java/com/legend/testplan/VerdictBatch.java:686	com.legend.sql.DialectCapability e	return new Ahead(null, e)
+test-runner/src/main/java/com/legend/testplan/VerdictBatch.java:729	com.legend.sql.DialectCapability e	swallow/assign
+test-runner/src/main/java/com/legend/testplan/SeededStores.java:92	TypeInferenceException e	swallow/assign
+test-runner/src/main/java/com/legend/testplan/AssertVerdicts.java:91	com.legend.error.AssertFailed | com.legend.error.DataError e	return DatabasePlan.PLANNED
+test-runner/src/main/java/com/legend/testplan/AssertVerdicts.java:95	RuntimeException e	return DatabasePlan.WALLED
+test-runner/src/main/java/com/legend/testplan/AssertVerdicts.java:797	RuntimeException e	swallow/assign
+test-runner/src/main/java/com/legend/testplan/DatabaseAsserts.java:302	RuntimeException e	swallow/assign
+test-runner/src/main/java/com/legend/testplan/DatabaseAsserts.java:495	RuntimeException e	return true
+test-runner/src/main/java/com/legend/testplan/DatabaseAsserts.java:536	RuntimeException e	return false
+test-runner/src/main/java/com/legend/testplan/DatabaseAsserts.java:558	RuntimeException e	swallow/assign
+test-runner/src/main/java/com/legend/testplan/GeneratedTestData.java:181	CsvSeed.Malformed e	swallow/assign
+test-runner/src/main/java/com/legend/testplan/ElementConsumption.java:251	com.legend.error.TypeInferenceException e	swallow/assign
+test-runner/src/main/java/com/legend/testplan/EdgeJudgedPlans.java:51	RuntimeException e	continue
+test-runner/src/main/java/com/legend/testplan/HostAsserts.java:297	RuntimeException e	swallow/assign
+test-runner/src/main/java/com/legend/testplan/HostAsserts.java:305	RuntimeException e	swallow/assign
+test-runner/src/main/java/com/legend/testplan/HostAsserts.java:322	IllegalStateException | com.legend.error.NotImplementedException e	swallow/assign
+test-runner/src/main/java/com/legend/testplan/HostAsserts.java:345	RuntimeException e	swallow/assign
+test-runner/src/main/java/com/legend/testplan/HostAsserts.java:387	com.legend.error.NotImplementedException e	swallow/assign
+test-runner/src/main/java/com/legend/testplan/HostAsserts.java:438	RuntimeException e	swallow/assign
+test-runner/src/main/java/com/legend/testplan/HostAsserts.java:450	RuntimeException e	swallow/assign
+test-runner/src/main/java/com/legend/test/PureTestRunner.java:182	com.legend.error.DataError ignored	swallow/assign
+test-runner/src/main/java/com/legend/test/PureTestRunner.java:260	RuntimeException e	swallow/assign
+test-runner/src/main/java/com/legend/test/PureTestRunner.java:294	RuntimeException e	return new Result(t.fqn(), Status.FAIL, List.of(), "resolve: " + whole(e.getMessage()))
+test-runner/src/main/java/com/legend/test/PureTestRunner.java:305	RuntimeException e	return new Result(t.fqn(), Status.FAIL, List.of(), "type: " + whole(e.getMessage()))
+test-runner/src/main/java/com/legend/test/PureTestRunner.java:334	com.legend.error.DataError ignored	swallow/assign
+test-runner/src/main/java/com/legend/test/PureTestRunner.java:403	RuntimeException e	swallow/assign
+test-runner/src/main/java/com/legend/testexec/HostJudgments.java:501	com.legend.error.AssertFailed failed	return com.legend.testexecutionplan.Verdicts.ok()
+test-runner/src/main/java/com/legend/testexec/TestRun.java:214	DataError e	return null
+test-runner/src/main/java/com/legend/testexec/TestRun.java:262	com.legend.error.AssertFailed e	swallow/assign
+test-runner/src/main/java/com/legend/testexec/IsolatedRun.java:138	RuntimeException failed	swallow/assign
+test-runner/src/main/java/com/legend/testexec/RootLoops.java:211	com.legend.error.AssertFailed | com.legend.error.DataError e	break
+test-runner/src/main/java/com/legend/testexec/RootLoops.java:312	com.legend.error.AssertFailed | com.legend.error.DataError e	return e
