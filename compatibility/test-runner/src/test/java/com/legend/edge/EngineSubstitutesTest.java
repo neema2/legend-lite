@@ -107,9 +107,11 @@ class EngineSubstitutesTest {
         return String.format(STORE, connectionBody);
     }
 
-    /** The product's style handed legend-engine's edition: the product's own dialects and session settings (the
-     *  backends' sessions are the product's), every store-bound {@code substring} lowered by the table's row. */
-    private static final com.legend.database.PlanStyle PRODUCT_WITH_THE_TABLE = com.legend.database.PlanStyle.PRODUCT /* spike A2: data; legend-engine's edition is the type-checker's */;
+    /** The product's connection data with legend-engine's edition: the product's own dialects and session settings (the
+     *  backends' sessions are the product's), every store-bound {@code substring} the function legend-engine's edition
+     *  writes. Until build 4 (2026-12-04) a style of the test's own carried that edition to the planner. */
+    private static final Lean.Door PRODUCT_WITH_THE_TABLE = new Lean.Door(com.legend.database.PlanStyle.PRODUCT,
+            com.legend.compiler.spec.edition.Edition.ENGINE);
 
     private static String query(String subject, String args) {
         return "|" + TABLE + "->extend(~x: r|" + subject + "->substring(" + args.replace("$", subject) + "))"
@@ -202,7 +204,7 @@ class EngineSubstitutesTest {
                     for (boolean literal : new boolean[] {false, true}) {
                         String subject = literal ? "'Credit'" : COLUMN;
                         String sqlSubject = literal ? "'Credit'" : "DESK";
-                        Lean.Result lite = Lean.runInStyle(m, query(subject, row.pure()), "t::RT", c,
+                        Lean.Result lite = Lean.runAt(m, query(subject, row.pure()), "t::RT", c,
                                 PRODUCT_WITH_THE_TABLE);
                         List<String> liteAnswers = new ArrayList<>();
                         for (List<Object> r : lite.rows()) {

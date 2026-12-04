@@ -48,11 +48,9 @@ class FloatTextTest {
             assertEquals("a 2.0 b", scalar(model, c, "|let x = 2.0 * 1.0; 'a %f b'->meta::pure::functions::string"
                     + "::format([$x]);"), backend.name());
             // the same text in a query planned in the compatibility edge's style: lite's own (step 8, 2026-11-26)
-            assertEquals(List.of("1.5", "2.0", "-1.25"), column(Lean.runInStyle(model, "|" + ROWS
-                    + "->extend(~t: r|$r.x->toOne()->toString())->select(~t)", StorelessRuntime.RUNTIME, backend,
-                    com.legend.edge.PureText.UPSTREAM)).subList(0, 3), backend.name());
-            assertEquals("2.0", Lean.runInStyle(model, "|2.0->toString()", StorelessRuntime.RUNTIME, backend,
-                    com.legend.edge.PureText.UPSTREAM).rows().get(0).get(0).toString(), backend.name());
+            assertEquals(List.of("1.5", "2.0", "-1.25"), column(Lean.runAt(model, "|" + ROWS
+                    + "->extend(~t: r|$r.x->toOne()->toString())->select(~t)", StorelessRuntime.RUNTIME, backend,com.legend.testing.EdgeDoors.PURE)).subList(0, 3), backend.name());
+            assertEquals("2.0", Lean.runAt(model, "|2.0->toString()", StorelessRuntime.RUNTIME, backend,com.legend.testing.EdgeDoors.PURE).rows().get(0).get(0).toString(), backend.name());
         }
     }
 
@@ -97,12 +95,11 @@ class FloatTextTest {
                 "t", "#TDS\n   t\n   2014-01-01T10:20:30.123000000Z\n   2020-02-29T00:00:00.000000000Z\n"
                         + "   2014-01-01T10:20:30.500000000Z\n#");
         for (String col : List.of("x", "t")) {
-            String table = Lean.runInStyle(model, "|" + rows + "->select(~" + col + ")->toString()",
-                    StorelessRuntime.RUNTIME, backend, com.legend.edge.PureText.UPSTREAM).rows().get(0).get(0).toString();
+            String table = Lean.runAt(model, "|" + rows + "->select(~" + col + ")->toString()",
+                    StorelessRuntime.RUNTIME, backend, com.legend.testing.EdgeDoors.PURE).rows().get(0).get(0).toString();
             List<String> cells = new ArrayList<>();
-            for (List<Object> row : Lean.runInStyle(model, "|" + rows + "->extend(~c: r|$r." + col
-                    + "->toOne()->toString())->select(~c)", StorelessRuntime.RUNTIME, backend,
-                    com.legend.edge.PureText.UPSTREAM).rows()) {
+            for (List<Object> row : Lean.runAt(model, "|" + rows + "->extend(~c: r|$r." + col
+                    + "->toOne()->toString())->select(~c)", StorelessRuntime.RUNTIME, backend,com.legend.testing.EdgeDoors.PURE).rows()) {
                 cells.add(String.valueOf(row.get(0)));
             }
             assertEquals("#TDS\n   " + col + "\n   " + String.join("\n   ", cells) + "\n#", table,
@@ -112,11 +109,11 @@ class FloatTextTest {
             // value; its Float cell the database's own full-precision text since the user's ruling of 2026-11-25
             // ("okay make exact"; SqlFn.FLOAT_FULL_TEXT, B3's (B)) -- the same CSV at the edge's door and in the
             // product
-            String csv = Lean.runInStyle(model, "|" + rows + "->select(~" + col + ")->meta::relational::tests::csv::toCSV()",
-                    StorelessRuntime.RUNTIME, backend, com.legend.edge.PureText.UPSTREAM).rows().get(0).get(0).toString();
+            String csv = Lean.runAt(model, "|" + rows + "->select(~" + col + ")->meta::relational::tests::csv::toCSV()",
+                    StorelessRuntime.RUNTIME, backend, com.legend.testing.EdgeDoors.PURE).rows().get(0).get(0).toString();
             if (col.equals("x")) {
-                String product = Lean.runInStyle(model, "|" + rows + "->select(~x)->meta::relational::tests::csv::toCSV()",
-                        StorelessRuntime.RUNTIME, backend, com.legend.database.PlanStyle.PRODUCT).rows().get(0).get(0)
+                String product = Lean.runAt(model, "|" + rows + "->select(~x)->meta::relational::tests::csv::toCSV()",
+                        StorelessRuntime.RUNTIME, backend, com.legend.testing.Lean.Door.LITE).rows().get(0).get(0)
                         .toString();
                 assertEquals(product, csv, backend.name() + " x toCSV: the database's own text at every door");
                 continue;
@@ -128,7 +125,7 @@ class FloatTextTest {
     }
 
     private static String edge(String model, Connection c, String query) throws Exception {
-        return Lean.runInStyle(model, query, StorelessRuntime.RUNTIME, LaneFloor.backend(), com.legend.edge.PureText.UPSTREAM).rows()
+        return Lean.runAt(model, query, StorelessRuntime.RUNTIME, LaneFloor.backend(), com.legend.testing.EdgeDoors.PURE).rows()
                 .get(0).get(0).toString();
     }
 

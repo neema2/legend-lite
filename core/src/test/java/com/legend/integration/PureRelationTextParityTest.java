@@ -108,8 +108,7 @@ class PureRelationTextParityTest {
         String model = backend.withStorelessRuntime("");
         String rel = "#TDS\n  i:Integer, s:String\n  3, c\n  1, a\n  2, \n#";
         try (Connection c = backend.open(PureText.UPSTREAM)) {
-            assertEquals("i,s\n3,c\n1,a\n2,\n", Lean.runInStyle(model, "|" + rel + ".csv", StorelessRuntime.RUNTIME, c,
-                    PureText.UPSTREAM).rows().get(0).get(0).toString(), backend.name());
+            assertEquals("i,s\n3,c\n1,a\n2,\n", Lean.runAt(model, "|" + rel + ".csv", StorelessRuntime.RUNTIME, c,com.legend.testing.EdgeDoors.PURE).rows().get(0).get(0).toString(), backend.name());
             assertEquals("i, s\n3,c\n1,a\n2,TDSNull", printed(model, rel, c, PureRelationTextWriter.Form.TDS_CSV),
                     backend.name());
         }
@@ -145,11 +144,10 @@ class PureRelationTextParityTest {
                 assertEquals(e.getValue(), lifted(model, query, c), backend.name() + " the Java print: " + query);
                 // not lifted, the edge's plan writes the product's text of the instant (each style on a session of
                 // its own: the product's and the edge's sessions are opened differently on one lane)
-                Object edges = Lean.runInStyle(model, query, StorelessRuntime.RUNTIME, backend, PureText.UPSTREAM).rows()
+                Object edges = Lean.runAt(model, query, StorelessRuntime.RUNTIME, backend, com.legend.testing.EdgeDoors.PURE).rows()
                         .get(0).get(0);
                 assertEquals(lites.get(e.getKey()), edges, backend.name() + " used further: " + query);
-                assertEquals(Lean.runInStyle(model, query, StorelessRuntime.RUNTIME, backend,
-                        com.legend.database.PlanStyle.PRODUCT).rows().get(0).get(0), edges,
+                assertEquals(Lean.runAt(model, query, StorelessRuntime.RUNTIME, backend,com.legend.testing.Lean.Door.LITE).rows().get(0).get(0), edges,
                         backend.name() + " used further, the product's: " + query);
             }
         }

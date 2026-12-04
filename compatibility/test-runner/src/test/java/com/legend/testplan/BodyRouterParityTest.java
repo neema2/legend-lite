@@ -1911,12 +1911,12 @@ class BodyRouterParityTest {
      *  since. */
     private static String productText(TestBackend backend, ModelContext ctx, String runtime, String expr,
             List<String> setup) throws Exception {
-        for (com.legend.database.PlanStyle style : List.of(com.legend.database.PlanStyle.PRODUCT,
-                com.legend.edge.PureText.UPSTREAM)) {
+        for (com.legend.testing.Lean.Door door : List.of(com.legend.testing.Lean.Door.LITE,
+                com.legend.testing.EdgeDoors.PURE)) {
             com.legend.error.NotImplementedException refused = org.junit.jupiter.api.Assertions.assertThrows(
                     com.legend.error.NotImplementedException.class,
-                    () -> typed(ctx, "{| " + expr + ";}").inEdition(com.legend.testing.Lean.editionOf(style))
-                            .executionPlan(runtime, java.util.Set.of(), style));
+                    () -> door.typed(typed(ctx, "{| " + expr + ";}")).executionPlan(runtime, java.util.Set.of(),
+                            door.style()));
             assertTrue(refused.getMessage().contains("are not a user's to call"), refused.getMessage());
         }
         // at the corpus's door: the harness's options, which install its plan texts; its failure words are
@@ -2277,9 +2277,10 @@ class BodyRouterParityTest {
                             || body.contains("meta::legend::executeLegendQuery(")
                             ? UPSTREAMS.dressed(ExecuteOptions.NONE, com.legend.compat.Harness.CORPUS)
                             : ExecuteOptions.NONE).withJudgeMode(judgeFor(body, mode));
-            // (typed under the setting of the door whose style the options plan in, as that door types a body: one
-            // typed under one setting and planned in another's style is refused since step 6B's slice 7)
-            TypedQuery q = door.apply(com.legend.testing.Program.asItsStylesDoorTypes(options).apply(typed(ctx, body)));
+            // (typed in the edition of the door whose connection data the options plan with: legend-pure's, UPSTREAMS,
+            // for the edge's; lite's for the product's -- build 4, 2026-12-04: until then read off the style)
+            TypedQuery q = door.apply((options.planning().style().equals(com.legend.database.PlanStyle.PRODUCT)
+                    ? com.legend.testing.Lean.Door.LITE : com.legend.testing.EdgeDoors.PURE).typed(typed(ctx, body)));
             Capture capture = new Capture();
             // every statement the body sends, recorded on the connection it is handed (2026-11-09: the product's
             // process-wide observer is gone)

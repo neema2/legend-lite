@@ -208,6 +208,7 @@ EDGE_TEST_SRCS = [
     "src/test/java/com/legend/testdatagen/GeneratorSpliceTest.java",
     "src/test/java/com/legend/testdatagen/TestDataPlannerTest.java",
     "src/test/java/com/legend/testing/LaneFloorTest.java",
+    "src/test/java/com/legend/testing/EdgeDoors.java",
     # a host's planted edge reach (the GUARD stream's C.5 review, 2026-11-17): it names an edge type
     "src/test/java/planner/PlantedHostEdgeReach.java",
     # (JudgingRulesReachTest and its planted violators: deleted 2026-11-18, train 17, with the judging rules)

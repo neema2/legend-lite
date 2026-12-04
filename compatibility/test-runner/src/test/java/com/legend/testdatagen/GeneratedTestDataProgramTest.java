@@ -205,7 +205,7 @@ class GeneratedTestDataProgramTest {
         // (legend-engine's DDL text: the edge's style, S309)
         expect(wrong, "two constants", List.of("assertSameElements true"), run(backend, judge, ctx,
                 "{|t::assertTestData('" + pure(SLICE) + "', '" + pure(SLICE) + "', t::DB);}", new ArrayList<>(),
-                com.legend.edge.PureText.UPSTREAM));
+                com.legend.testing.EdgeDoors.PURE));
         assertEquals(List.of(), wrong, what);
     }
 
@@ -259,7 +259,7 @@ class GeneratedTestDataProgramTest {
         // upstream's helper compares the two texts' load statements in legend-engine's DDL text: the compatibility
         // edge's style (S309, RULED by the user 2026-11-14: the product refuses engine text by name)
         return run(backend, judge, ctx, "{|" + lets + "t::assertTestData('" + pure(expected)
-                + "', $testData.dataCsvString, t::DB);}", new ArrayList<>(), com.legend.edge.PureText.UPSTREAM);
+                + "', $testData.dataCsvString, t::DB);}", new ArrayList<>(), com.legend.testing.EdgeDoors.PURE);
     }
 
     /**
@@ -504,7 +504,7 @@ class GeneratedTestDataProgramTest {
         com.legend.testexecutionplan.TestPlan plan = TestExecution.planBody(typed(ctx, "{|" + LETS
                 + "t::assertTestData('" + pure(SLICE) + "', $testData.dataCsvString, t::DB);\n"
                 + "t::loadAndTestExecution($query, [], $mapping, $runtime, $testData.dataCsvString, t::DB);}",
-                com.legend.edge.PureText.UPSTREAM), "t::RT",
+                com.legend.testing.EdgeDoors.PURE), "t::RT",
                 // the edge's style: the generator's body binds legend-engine's plan handle (as run's, 2026-11-16),
                 // which the harness's step after inlining answers (C07, 2026-12-03)
                 ExecuteOptions.NONE.withJudgeMode(judge).withStyle(com.legend.edge.PureText.UPSTREAM)
@@ -528,12 +528,14 @@ class GeneratedTestDataProgramTest {
         // the edge's style: a generated slice's body binds legend-engine's plan handle (the test data generator plans
         // through executionPlan), which only the edge plans (the hook fold, 2026-11-16; the first full CI on D's stage
         // found it planned on the product's, refused by name)
-        return run(backend, judge, ctx, body, sent, com.legend.edge.PureText.UPSTREAM);
+        return run(backend, judge, ctx, body, sent, com.legend.testing.EdgeDoors.PURE);
     }
 
-    /** {@link #run(TestBackend, PlanningOptions.JudgeMode, ModelContext, String, List)} planned in {@code style}. */
+    /** {@link #run(TestBackend, PlanningOptions.JudgeMode, ModelContext, String, List)} through {@code door}: typed in
+     *  its edition, planned with its connection data. */
     private static List<String> run(TestBackend backend, PlanningOptions.JudgeMode judge, ModelContext ctx,
-            String body, List<String> sent, com.legend.database.PlanStyle style) throws Exception {
+            String body, List<String> sent, com.legend.testing.Lean.Door door) throws Exception {
+        com.legend.database.PlanStyle style = door.style();
         List<String> verdicts = new ArrayList<>();
         boolean[] failed = new boolean[1];
         // a fresh, seeded session per judge (isolated BOTH runs each judge's plan alone; the orchestrator's (b'), 2026-11-17)
@@ -558,13 +560,13 @@ class GeneratedTestDataProgramTest {
             }
         };
         try {
-            TestExecution.runProgram(typed(ctx, body, style), "t::RT", new com.legend.exec.SessionSource.Fresh(seeded),
+            TestExecution.runProgram(typed(ctx, body, door), "t::RT", new com.legend.exec.SessionSource.Fresh(seeded),
                     // the run's hook goes with its style (census C1, the orchestrator's ruling of 2026-11-17)
-                    listener, style == com.legend.database.PlanStyle.PRODUCT ? com.legend.testexec.NoEdgeRun.NONE
+                    listener, door == com.legend.testing.Lean.Door.LITE ? com.legend.testexec.NoEdgeRun.NONE
                             : com.legend.compat.AppealRun.with(null), ExecuteOptions.NONE.withJudgeMode(judge).withStyle(style)
                             // the plan handle's answer is the harness's step after inlining (C07, 2026-12-03), installed
                             // with the edge's style as the harness's door installs it
-                            .withUpstreamPlans(style == com.legend.database.PlanStyle.PRODUCT
+                            .withUpstreamPlans(door == com.legend.testing.Lean.Door.LITE
                                     ? com.legend.testplan.NoUpstreamPlans.NONE : com.legend.compat.EnginePlanTexts.INSTANCE));
         } catch (com.legend.error.NotImplementedException e) {
             verdicts.add("NotImplementedException: " + e.getMessage());

@@ -52,7 +52,7 @@ class EdgeLiveSourceTest {
         try (Connection c = DeliveryFixtures.session(PLATFORM)) {
             Collector edged = new Collector();
             TestExecution.runProgram(
-                    com.legend.testing.Program.asItsStylesDoorTypes(options).apply(Compiler.queryResolved(ctx, resolved)),
+                    com.legend.testing.EdgeDoors.PURE.typed(Compiler.queryResolved(ctx, resolved)),
                     "x::RT",
                     SessionSource.given(TestSessions.over(c)), (name, pass, detail) -> { }, com.legend.compat.AppealRun.with(null), options,
                     new Output.Rows(edged));

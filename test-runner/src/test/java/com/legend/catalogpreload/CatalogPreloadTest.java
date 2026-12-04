@@ -49,7 +49,7 @@ class CatalogPreloadTest {
     }
 
     private static TestPlan plan(com.legend.compiler.element.ModelContext ctx, String body, ExecuteOptions options) {
-        return TestExecution.planBody(com.legend.testing.Program.asItsStylesDoorTypes(options).apply(
+        return TestExecution.planBody(com.legend.testing.Program.liteDoor(options).apply(
                 Compiler.query(ctx, body)), StorelessRuntime.RUNTIME, options);
     }
 

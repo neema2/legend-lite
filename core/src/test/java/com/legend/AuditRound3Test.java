@@ -37,8 +37,7 @@ class AuditRound3Test {
     /** {@link #scalar} at the compatibility edge ({@code edge.PureText.UPSTREAM}): legend-pure's print forms. */
     private static Object scalarAtTheEdge(String query) throws Exception {
         try (Connection c = TestBackends.platform().open()) {
-            return Lean.runInStyle(StorelessRuntime.with(MODEL, Databases.PLATFORM), query, StorelessRuntime.RUNTIME, c,
-                    com.legend.edge.PureText.UPSTREAM).rows().get(0).get(0);
+            return Lean.runAt(StorelessRuntime.with(MODEL, Databases.PLATFORM), query, StorelessRuntime.RUNTIME, c,com.legend.testing.EdgeDoors.PURE).rows().get(0).get(0);
         }
     }
 

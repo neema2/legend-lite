@@ -75,7 +75,8 @@ class DatabaseHalfDe5Test {
         try (Connection conn = TestBackends.platform().open()) {
             var ctx = Compiler.compileModel(StorelessRuntime.with(model, TestBackends.platform().type()));
             com.legend.testdoor.TestExecution.runProgram(
-                    com.legend.testing.Program.asItsStylesDoorTypes(options).apply(Compiler.query(ctx, body)),
+                    (options == EDGE ? com.legend.testing.EdgeDoors.PURE : com.legend.testing.Lean.Door.LITE)
+                            .typed(Compiler.query(ctx, body)),
                     StorelessRuntime.RUNTIME,
                     com.legend.exec.SessionSource.given(com.legend.testbackend.TestSessions.over(conn)), null,
                     // the edge's style is heard by the edge's run hook (census C1, 2026-11-17: one choice of words)
