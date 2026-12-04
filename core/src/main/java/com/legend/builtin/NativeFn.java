@@ -57,10 +57,14 @@ public final class NativeFn {
      *  follow-ups, its F-3, 2026-12-04: S427's sentence, which says legend-engine refuses the call when it compiles it,
      *  was untrue there -- legend-engine's own tests build and run plans). Thrown by the planner's refusal after inlining
      *  and its frame chain ({@code planner.StepAfterInlining.refusalOf}), the statement's preparation
-     *  ({@code BodyPlanner.prepare}) and the resolver (a plan the plan-execute normalization did not consume). */
-    public static final String PLAN_NOT_A_VALUE = "an execution plan is not a value lite computes: the one use of a plan"
-            + " lite plans is meta::pure::executionPlan::execute of a plan meta::pure::executionPlan::executionPlan"
-            + " builds, with no parameter values, run as that plan's query";
+     *  ({@code BodyPlanner.prepare}) and the resolver (a plan the plan-execute normalization did not consume). Worded
+     *  by the user, 2026-12-04 ("Okay", to piece 1's batch 3, row 2, the sentence put to them): until then "the one use
+     *  of a plan lite plans is ...", which was not true of lite's edition with commit Y in (lite's code has no
+     *  executionPlan; a plan from planTestDataGeneration still reaches this sentence there). */
+    public static final String PLAN_NOT_A_VALUE = "an execution plan is not a value lite computes: lite never reads,"
+            + " compares or navigates one; in legend-engine's and legend-pure's code it runs"
+            + " meta::pure::executionPlan::execute of a plan meta::pure::executionPlan::executionPlan builds, with no"
+            + " parameter values, as that plan's query";
 
     /** One member of a family: the FQN it implements and every catalog overload of it. */
     public interface Member {

@@ -64,9 +64,10 @@ class PlanHandleAtACompatibilityDoorTest {
             + " test::TestRuntime.runtimeValue, [])";
 
     /** The plan's sentence (builtin.NativeFn.PLAN_NOT_A_VALUE), as the planner throws it. */
-    private static final String NOT_A_VALUE = "an execution plan is not a value lite computes: the one use of a plan"
-            + " lite plans is meta::pure::executionPlan::execute of a plan meta::pure::executionPlan::executionPlan"
-            + " builds, with no parameter values, run as that plan's query";
+    private static final String NOT_A_VALUE = "an execution plan is not a value lite computes: lite never reads,"
+            + " compares or navigates one; in legend-engine's and legend-pure's code it runs"
+            + " meta::pure::executionPlan::execute of a plan meta::pure::executionPlan::executionPlan builds, with no"
+            + " parameter values, as that plan's query";
 
     /** The sentence of a plan executed with parameter values (planner.StepAfterInlining.PLAN_VALUES_NOT_BOUND). */
     private static final String VALUES = "meta::pure::executionPlan::execute with parameter values is not run yet: lite"
