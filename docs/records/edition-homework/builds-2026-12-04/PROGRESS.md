@@ -417,3 +417,29 @@ a messaged assert the rows' reason is in the harness's report only.
   / 405; 58 of 60 targets green. RED ON THE WORKING BRANCH NOW, both known: `OneEqualityLedgerTest` by design (the
   user's, B8); three native-registry census checks in `//spec:spec_tests`, red on the base too (the landing's).
 - *Told to merge the working branch:* builds 3, 2 and 5.
+
+## Build 5, the guard: its measures run on the working branch; the first hidden flag it found (as reported, 2026-12-04; branch `claude/build-guard-f4703r`, `52f19b1`, 13 of 13 green: 7 measures and 6 bites)
+
+- *The headline on the working branch with builds 1 and 4:* calls from outside a hook's place 197 (17 of them
+  through an INSTANCE wrapper the first guard did not follow: the SQL writers' entry reads 9, its one direct call and
+  eight callers of `PlanStyle#dialect`); flags ("what am I") 24; hook types 30, of which 9 have a place and 21 have
+  none yet; ways into the step after inlining 5.
+- *A hook passed as a JDK function:* 13 signatures the edge fills.
+- *A compatibility-only type checked outside compatibility:* 15 (the new node in five places, the print rule's note in
+  five, the test plan's extension record in two classes, the edition rows in one).
+- *A flag carried as data:* 64 places where the edge hands the core or the test runner a boolean or an enumeration.
+  THE WORKING SESSION'S CALL: all 64 pinned (a new one fails the build); each carries a KIND with a one-line reason:
+  `DATA` (carried, written, bound or counted; nothing chooses a behaviour by who handed it), `EDGE_ALONE` (no caller
+  outside the edge; checked mechanically), `EDITION` (the ruled exception: read by the type-checker's reader), `FLAG`
+  (a value the edge chooses and the product branches on). The reviewer's test for a flag: a value of the parameter
+  that ONLY the edge passes. The headline counts the FLAG rows, to zero. Said plainly in the guard: finding the rows
+  is mechanical; the kind is a judgement no reading of the classes can make.
+- *The FLAG rows as first kinded (five, or seven with the composer's layout option, being checked):* legend-engine's
+  grammar level handed to the parser (two rows); the harness's session policy handed to an audience's options; a
+  route's constant handed to the test-data planner, which words a refusal by it; and ONE THAT BUILD 1 CARRIES: the
+  SQL-text door copies the program's execution context and sets `nonExecutable = true`, which the program never
+  wrote, and the planner branches on it. Found by this guard, missed by three audits. Asked of build 1's session:
+  what it changes, why executed rows need it, whether it can go (measured on both lanes without it).
+- *Asked for the user's ruling on the measure:* THE FINISH TABLE: for every hook type, its proposed place, or LAYER
+  with the reason a product would have it anyway, or TO GO with the build that deletes it, and what the headline
+  reads if the proposal is accepted.
