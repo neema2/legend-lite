@@ -82,7 +82,7 @@ class GeneratedTestDataPrintingTest {
         // lite's own rules: the product's DateTime text (register S312; W4 of docs/records/d-plan-2026-11-16.md)
         assertEquals(List.of("assertEquals true"), run(backend, ctx, body("default\nEVENT\nID,STAMP\n"
                 + "1,2020-01-02T03:04:05.123000000Z\n2,---null---\n-----\n"),
-                ExecuteOptions.NONE.withJudgeMode(judge)), what);
+                ExecuteOptions.NONE.withJudgeMode(judge), com.legend.testing.Lean.Door.LITE), what);
         // the compatibility rules: upstream's text, the fraction cut -- under the host judge alone (rule 4 of the
         // compatibility program's rules of record; A4, stage A ratified by the user 2026-11-19: until A4 under every
         // judge)
@@ -96,12 +96,14 @@ class GeneratedTestDataPrintingTest {
                         .withJudgeMode(judge)
                         // upstream's timestamp text is the edge's style's (the UpstreamPlans facet; Phase 6's B13,
                         // 2026-11-17): the compatibility rules run on the edge's style, as PCT runs them
-                        .withStyle(com.legend.edge.PureText.UPSTREAM)), what + " compat");
+                        .withStyle(com.legend.edge.PureText.EDGE_CONNECTION), com.legend.testing.EdgeDoors.PURE),
+                what + " compat");
     }
 
     /** {@code body} run through the program entry on a fresh {@code backend} session holding {@link #CSV}: each verdict
      *  as {@code "<assert> <pass> <detail>"}. */
-    private static List<String> run(TestBackend backend, ModelContext ctx, String body, ExecuteOptions options)
+    private static List<String> run(TestBackend backend, ModelContext ctx, String body, ExecuteOptions options,
+            com.legend.testing.Lean.Door door)
             throws Exception {
         List<String> verdicts = new ArrayList<>();
         try (Connection c = backend.open(options.planning().style())) {   // the run's style's database (the audit's J22)
@@ -118,11 +120,11 @@ class GeneratedTestDataPrintingTest {
                 }
             };
             try {
-                TestExecution.runProgram(GeneratorFixtures.typed(ctx, body, options.planning().style()),
+                TestExecution.runProgram(GeneratorFixtures.typed(ctx, body, door),
                         "t::RT",
                         com.legend.exec.SessionSource.given(com.legend.testbackend.TestSessions.over(c)), listener,
                         // the run's hook goes with its style (census C1, 2026-11-17): the edge's for the edge's
-                        options.planning().style() == com.legend.database.PlanStyle.PRODUCT
+                        door == com.legend.testing.Lean.Door.LITE
                                 ? com.legend.testexec.NoEdgeRun.NONE : com.legend.compat.AppealRun.with(null), options);
             } catch (AssertionError | RuntimeException e) {
                 // a failed verdict ends the body; the listener told it

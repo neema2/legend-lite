@@ -52,8 +52,13 @@ class SystemEditionReadsLedgerTest extends EditionReadsLedgerTest {
             // + (2026-12-03, the one-edition program's L7, census C12d, the user's "Connection - okay": an object
             // reference's connection is the door's connection data, which the harness's style passes on from the edge's;
             // a two-form kind's form until then, read through twoForm, lowering.LoweringForms)
-            Map.entry("compat.HarnessText -> database.PlanStyle.objectReferenceConnection", 1),
-            Map.entry("compat.HarnessText -> database.PlanStyle.twoForm", 1),
+            // (compat.HarnessText -> database.PlanStyle.objectReferenceConnection, 1: build 4 of the one-edition program, 2026-12-04: the harness's style, HarnessText.Style, deleted -- the harness hands the edge's connection data its writers; a down move)
+            // (compat.HarnessText -> database.PlanStyle.twoForm, 1: build 4 of the one-edition program, 2026-12-04: the harness's style, HarnessText.Style, deleted -- the harness hands the edge's connection data its writers; a down move)
+            // + (build 4 of the one-edition program, 2026-12-04: the harness hands the edge's connection data its own writers, its
+            // DuckDB and Postgres, PlanStyle.withWriters, once per constant; GROWN, pending the user's word -- the
+            // style's one hook, PlanStyle.Writers, is that ruling's)
+            Map.entry("compat.HarnessText -> database.PlanStyle.withWriters", 1),   // 2 -> 1 (the audit of build 4, fix 2,
+            // a down move: the harness's two constants, equal by value, one constant, HARNESS_CONNECTION)
             // L1 (2026-12-02, the one-edition finish line): the test runner's and compatibility's reads of the census's
             // harness mechanisms -- the test audience (C30), the run hook and its hearing (C28), the ledger recorder
             // (C27), the engine-text arm and its collector (C09), the host judge's forms (C29), the corpus's catalog
@@ -78,7 +83,11 @@ class SystemEditionReadsLedgerTest extends EditionReadsLedgerTest {
             // (3)): a legend-engine project's service tests run at legend-engine's door, its audience's one choice --
             // the audience and its three answers (admitted, edgeRun, options) in place of lite's edition and the
             // product's run (testexec.NoEdgeRun.NONE, 1: gone)
-            Map.entry("compat.ServiceTestRunner -> compat.EngineProjectAudience.INSTANCE", 1),
+            Map.entry("compat.ServiceTestRunner -> compat.EngineProjectAudience.INSTANCE", 3),   // 1 -> 3 (the audit of build 4 (one-edition program), 2026-12-04, fix 5; GROWN,
+            // pending the user's word): planJson admits and plans as the run does, at legend-engine's project door
+            // + (the audit of build 4 (one-edition program), 2026-12-04, fix 5; GROWN, pending the user's word): planJson's admit and options, the door's
+            Map.entry("compat.ServiceTestRunner -> compat.EngineProjectAudience.admitted", 1),
+            Map.entry("compat.ServiceTestRunner -> compat.EngineProjectAudience.options", 1),
             // (compat.ServiceTestRunner -> result.ResultSink.execution, 1: the hook deleted 2026-12-03, L7's C35, the
             // user's "Yes on run id" -- the run's id a fact of every answer; a shrink)
             Map.entry("compat.ServiceTestRunner -> test.Audience.admitted", 1),
@@ -141,7 +150,9 @@ class SystemEditionReadsLedgerTest extends EditionReadsLedgerTest {
             Map.entry("compat.EngineProjectAudience -> compat.EnginePlanTexts.INSTANCE", 1),
             // legend-engine's door for a test body built on the product's (L8, 2026-12-02, C30 option A, the user's word):
             // its body style and its body reader, defined once in compat.EngineProjectAudience
-            Map.entry("compat.HarnessDoor -> compat.EngineProjectAudience.BODY_STYLE", 1),
+            // (compat.HarnessDoor -> compat.EngineProjectAudience.BODY_STYLE, 1: gone, the audit of build 4 (one-edition
+            // program), 2026-12-04, fix 2 -- one value with the edge's connection data, PureText.EDGE_CONNECTION, which
+            // HarnessDoor reads in its place; a down move)
             Map.entry("compat.HarnessDoor -> compat.EngineProjectAudience.read", 1),
             // the judges a door allows, set by the doors (L8, 2026-12-02, the independent audit's finding 1)
             Map.entry("compat.HarnessDoor -> testdoor.ExecuteOptions.withJudges", 1),

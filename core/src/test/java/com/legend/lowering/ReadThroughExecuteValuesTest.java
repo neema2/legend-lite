@@ -78,17 +78,17 @@ class ReadThroughExecuteValuesTest {
         assertInstanceOf(SqlExpr.JsonArrayAgg.class, top(product.plan()), "the product's root stays lite's array");
         // (the edge's plan of it: the query typed under the setting of the style it is planned in, as that door
         // types it -- a query typed under one setting and planned in another's style is refused)
-        TypedQuery edge = Compiler.query(ctx, GRAPH).inEdition(com.legend.testing.Lean.editionOf(com.legend.edge.PureText.UPSTREAM));
+        TypedQuery edge = Compiler.query(ctx, GRAPH).inEdition(com.legend.compiler.spec.edition.Edition.PURE);
         TypedSpec edgeSpliced = valuesRead(edge.body().get(edge.body().size() - 1));
         Compiler.LoweredQuery compat = com.legend.planner.Lowered.lower(edge.withBody(List.of(edgeSpliced)), "s::RT",
-                false, com.legend.edge.PureText.UPSTREAM);
+                false, com.legend.edge.PureText.EDGE_CONNECTION);
         SqlExpr atTheEdge = top(compat.plan());
         assertInstanceOf(SqlExpr.JsonArrayAgg.class, atTheEdge, "the edge's root is lite's array too");
         assertFalse(foldOverTheArray(atTheEdge), "no fold is written in SQL: the edge prints it in Java");
 
         // the streaming root (one object per row) never folds
         SqlExpr streamed = top(com.legend.planner.Lowered.lower(edge.withBody(List.of(edgeSpliced)), "s::RT", true,
-                com.legend.edge.PureText.UPSTREAM).plan());
+                com.legend.edge.PureText.EDGE_CONNECTION).plan());
         assertFalse(foldOverTheArray(streamed));
         assertFalse(streamed instanceof SqlExpr.JsonArrayAgg);
     }
@@ -101,16 +101,16 @@ class ReadThroughExecuteValuesTest {
     void oneChainReadAsValuesAndSerializedDirectly_eachComesOutRight() {
         ModelContext ctx = Compiler.compileModel(MODEL);
         // (typed under the setting of the style both uses are planned in, as that door types it)
-        TypedQuery q = Compiler.query(ctx, GRAPH).inEdition(com.legend.testing.Lean.editionOf(com.legend.edge.PureText.UPSTREAM));
+        TypedQuery q = Compiler.query(ctx, GRAPH).inEdition(com.legend.compiler.spec.edition.Edition.PURE);
         TypedSpec chain = q.body().get(q.body().size() - 1);
         TypedSpec spliced = valuesRead(chain);
         assertSame(serialize(chain).tree(), serialize(spliced).tree(), "one fetch tree, shared by both uses");
         assertFalse(serialize(chain).readThroughExecuteValues(), "the direct serialize is the program's own");
         SqlExpr direct = top(com.legend.planner.Lowered.lower(q.withBody(List.of(chain)), "s::RT", false,
-                com.legend.edge.PureText.UPSTREAM).plan());
+                com.legend.edge.PureText.EDGE_CONNECTION).plan());
         assertInstanceOf(SqlExpr.JsonArrayAgg.class, direct, "the direct serialize keeps the array at the edge");
         SqlExpr values = top(com.legend.planner.Lowered.lower(q.withBody(List.of(spliced)), "s::RT", false,
-                com.legend.edge.PureText.UPSTREAM).plan());
+                com.legend.edge.PureText.EDGE_CONNECTION).plan());
         assertInstanceOf(SqlExpr.JsonArrayAgg.class, values, "the values read is lite's array at the edge too");
     }
 

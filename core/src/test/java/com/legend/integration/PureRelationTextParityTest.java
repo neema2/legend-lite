@@ -57,7 +57,7 @@ class PureRelationTextParityTest {
     void whereTheEdgesSqlTextIsWrongTheJavaPrinterWritesLegendPures() throws Exception {
         TestBackend backend = LaneFloor.backend();
         String model = backend.withStorelessRuntime("");
-        try (Connection c = backend.open(PureText.UPSTREAM)) {
+        try (Connection c = backend.open(PureText.EDGE_CONNECTION)) {
             assertEquals("#TDS\n   i,d\n   1,2014-01-02\n   2,2020-02-29\n#", printed(model,
                     "#TDS\n  i:Integer, d:Date\n  1, 2014-01-02\n  2, 2020-02-29\n#->sort(~i->ascending())", c),
                     backend.name());
@@ -89,7 +89,7 @@ class PureRelationTextParityTest {
         String model = backend.withStorelessRuntime("");
         String rel = "#TDS\n  i:Integer, t:DateTime\n  1, 2014-01-01T10:20:30.123456\n  2, 2014-01-01T10:20:30.5\n#"
                 + "->sort(~i->ascending())";
-        try (Connection c = backend.open(PureText.UPSTREAM)) {
+        try (Connection c = backend.open(PureText.EDGE_CONNECTION)) {
             assertEquals("i,t\n1,2014-01-01 10:20:30\n2,2014-01-01 10:20:30\n",
                     printed(model, rel, c, PureRelationTextWriter.Form.TO_CSV), backend.name());
         }
@@ -107,9 +107,8 @@ class PureRelationTextParityTest {
         TestBackend backend = LaneFloor.backend();
         String model = backend.withStorelessRuntime("");
         String rel = "#TDS\n  i:Integer, s:String\n  3, c\n  1, a\n  2, \n#";
-        try (Connection c = backend.open(PureText.UPSTREAM)) {
-            assertEquals("i,s\n3,c\n1,a\n2,\n", Lean.runInStyle(model, "|" + rel + ".csv", StorelessRuntime.RUNTIME, c,
-                    PureText.UPSTREAM).rows().get(0).get(0).toString(), backend.name());
+        try (Connection c = backend.open(PureText.EDGE_CONNECTION)) {
+            assertEquals("i,s\n3,c\n1,a\n2,\n", Lean.runAt(model, "|" + rel + ".csv", StorelessRuntime.RUNTIME, c,com.legend.testing.EdgeDoors.PURE).rows().get(0).get(0).toString(), backend.name());
             assertEquals("i, s\n3,c\n1,a\n2,TDSNull", printed(model, rel, c, PureRelationTextWriter.Form.TDS_CSV),
                     backend.name());
         }
@@ -139,17 +138,16 @@ class PureRelationTextParityTest {
         lites.put("%2014-01-01T10:20:30.123456+0000" + hours, "2014-01-01T11:20:30.123456000Z");
         texts.put("%2014-01-01T23:00:00.000+0000" + hours, "2014-01-02T00:00:00+0000");
         lites.put("%2014-01-01T23:00:00.000+0000" + hours, "2014-01-02T00:00:00.000000000Z");
-        try (Connection c = backend.open(PureText.UPSTREAM)) {
+        try (Connection c = backend.open(PureText.EDGE_CONNECTION)) {
             for (var e : texts.entrySet()) {
                 String query = "|" + e.getKey() + "->toString()";
                 assertEquals(e.getValue(), lifted(model, query, c), backend.name() + " the Java print: " + query);
                 // not lifted, the edge's plan writes the product's text of the instant (each style on a session of
                 // its own: the product's and the edge's sessions are opened differently on one lane)
-                Object edges = Lean.runInStyle(model, query, StorelessRuntime.RUNTIME, backend, PureText.UPSTREAM).rows()
+                Object edges = Lean.runAt(model, query, StorelessRuntime.RUNTIME, backend, com.legend.testing.EdgeDoors.PURE).rows()
                         .get(0).get(0);
                 assertEquals(lites.get(e.getKey()), edges, backend.name() + " used further: " + query);
-                assertEquals(Lean.runInStyle(model, query, StorelessRuntime.RUNTIME, backend,
-                        com.legend.database.PlanStyle.PRODUCT).rows().get(0).get(0), edges,
+                assertEquals(Lean.runAt(model, query, StorelessRuntime.RUNTIME, backend,com.legend.testing.Lean.Door.LITE).rows().get(0).get(0), edges,
                         backend.name() + " used further, the product's: " + query);
             }
         }
@@ -161,13 +159,13 @@ class PureRelationTextParityTest {
         com.legend.edge.PrintedRelations.Lifted lifted = com.legend.edge.PrintedRelations.lift(
                 // typed under the setting of the style it is run in (step 6B's slice 7: the door does the same)
                 com.legend.Compiler.query(com.legend.Compiler.compileModel(LaneFloor.model(model, c)), query)
-                        .inEdition(Lean.editionOf(PureText.UPSTREAM)), true);
+                        .inEdition(com.legend.compiler.spec.edition.Edition.PURE), true);
         org.junit.jupiter.api.Assertions.assertNotNull(lifted, query);
         List<String> text = new ArrayList<>();
         com.legend.Execution.run(lifted.relation().withOptions(Lean.TEST_OPTIONS), StorelessRuntime.RUNTIME,
                 com.legend.exec.SessionSource.given(com.legend.testbackend.TestSessions.over(c)),
                 com.legend.exec.PlanSessions.of(com.legend.testbackend.TestSessions.over(c)),
-                com.legend.exec.ProductRun.Establish.DECLARED_SETUP, java.util.Set.of(), PureText.UPSTREAM,
+                com.legend.exec.ProductRun.Establish.DECLARED_SETUP, java.util.Set.of(), PureText.EDGE_CONNECTION,
                 new com.legend.result.Output.Rows(lifted.writer(text::add)), com.legend.result.Batcher.DEFAULT_CAPACITY);
         if (text.size() != 1) {
             throw new IllegalStateException("the printer answered " + text.size() + " texts");
@@ -185,11 +183,11 @@ class PureRelationTextParityTest {
             throws Exception {
         List<String> text = new ArrayList<>();
         com.legend.Execution.run(com.legend.Compiler.query(com.legend.Compiler.compileModel(LaneFloor.model(model, c)),
-                                "|" + rel).inEdition(Lean.editionOf(PureText.UPSTREAM)).withOptions(Lean.TEST_OPTIONS),
+                                "|" + rel).inEdition(com.legend.compiler.spec.edition.Edition.PURE).withOptions(Lean.TEST_OPTIONS),
                 StorelessRuntime.RUNTIME,
                 com.legend.exec.SessionSource.given(com.legend.testbackend.TestSessions.over(c)),
                 com.legend.exec.PlanSessions.of(com.legend.testbackend.TestSessions.over(c)),
-                com.legend.exec.ProductRun.Establish.DECLARED_SETUP, java.util.Set.of(), PureText.UPSTREAM,
+                com.legend.exec.ProductRun.Establish.DECLARED_SETUP, java.util.Set.of(), PureText.EDGE_CONNECTION,
                 new com.legend.result.Output.Rows(new PureRelationTextWriter(form, text::add)),
                 com.legend.result.Batcher.DEFAULT_CAPACITY);
         if (text.size() != 1) {

@@ -34,12 +34,11 @@ class ProductStatementsEdgeTest {
                 + " test::M, meta::relational::runtime::DatabaseType.H2, [])";
         String model = StorelessRuntime.with(LEGACY, Databases.PLATFORM);
         com.legend.TypedQuery typed = Compiler.query(Compiler.compileModel(model), query);
-        for (com.legend.database.PlanStyle style : java.util.List.of(com.legend.database.PlanStyle.PRODUCT,
-                com.legend.edge.PureText.UPSTREAM)) {
+        for (com.legend.testing.Lean.Door door : java.util.List.of(com.legend.testing.Lean.Door.LITE,
+                com.legend.testing.EdgeDoors.PURE)) {
             com.legend.error.NotImplementedException refused = assertThrows(
                     com.legend.error.NotImplementedException.class,
-                    () -> typed.inEdition(com.legend.testing.Lean.editionOf(style))
-                            .executionPlan(StorelessRuntime.RUNTIME, java.util.Set.of(), style));
+                    () -> door.typed(typed).executionPlan(StorelessRuntime.RUNTIME, java.util.Set.of(), door.style()));
             assertTrue(refused.getMessage().contains("are not a user's to call"), refused.getMessage());
         }
         try (Connection conn = TestBackends.platform().open()) {

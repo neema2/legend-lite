@@ -57,7 +57,7 @@ class EngineDateTimeTextRowTest {
     }
 
     private static String engines(ModelContext c, String query) {
-        return PureV1Routes.asLegendEngine(Compiler.query(c, query)).plan("f::RT", PureText.PURE_V1).sql();
+        return PureV1Routes.asLegendEngine(Compiler.query(c, query)).plan("f::RT", PureText.EDGE_CONNECTION).sql();
     }
 
     private static String asWritten(ModelContext c, String query) {

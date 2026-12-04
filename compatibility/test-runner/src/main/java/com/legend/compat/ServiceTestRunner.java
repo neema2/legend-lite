@@ -245,12 +245,17 @@ public final class ServiceTestRunner implements AutoCloseable {
     }
 
     /** The TEST PLAN {@code svc}'s test {@code testId} of suite {@code suiteId} runs, as JSON, planned and never run
-     *  (the data-in-the-plan design's M4 guard, 2026-11-09: a suite's data reaches the plan only as a load). */
+     *  (the data-in-the-plan design's M4 guard, 2026-11-09: a suite's data reaches the plan only as a load): the body
+     *  admitted and planned as the run admits and plans it, at legend-engine's door for a project's tests
+     *  ({@link EngineProjectAudience}, its options and its admit). */
     public String planJson(ServiceDefinition svc, String suiteId, String testId) {
-        return planJson(svc, suiteId, testId, com.legend.testdoor.ExecuteOptions.NONE);
+        return planJson(svc, suiteId, testId, EngineProjectAudience.INSTANCE.options(true));
     }
 
-    /** {@link #planJson(ServiceDefinition, String, String)} planned under {@code options} (an edge's, for one). */
+    /** {@link #planJson(ServiceDefinition, String, String)} planned under {@code options} (a recording edge's, for one),
+     *  the body admitted as the run admits it, legend-engine's ({@link EngineProjectAudience#admitted}). Build 4 of the
+     *  one-edition program, 2026-12-04 (its audit's fix 5): until then the body was typed in lite's edition and planned
+     *  under the caller's options, which a door's planning check refused for an edge's style until build 4 deleted it. */
     public String planJson(ServiceDefinition svc, String suiteId, String testId, com.legend.testdoor.ExecuteOptions options) {
         for (Protocol.PServiceTestSuite suite : java.util.Objects.requireNonNull(svc.testSuites())) {
             for (Protocol.PServiceTestSuite.PSuiteTest test : suite.tests()) {
@@ -259,7 +264,8 @@ public final class ServiceTestRunner implements AutoCloseable {
                     ValueSpecification resolved = Compiler.resolveQuery(p.statements(), new ImportScope(List.of()),
                             p.rt().ctx());
                     return com.legend.testexecutionplan.TestPlanJson.write(TestExecution.planBody(
-                            Compiler.queryResolved(p.rt().ctx(), resolved), p.rt().runtimeFqn(), options));
+                            EngineProjectAudience.INSTANCE.admitted(Compiler.queryResolved(p.rt().ctx(), resolved)),
+                            p.rt().runtimeFqn(), options));
                 }
             }
         }

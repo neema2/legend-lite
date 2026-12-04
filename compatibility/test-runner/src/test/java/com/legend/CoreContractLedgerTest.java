@@ -154,7 +154,16 @@ class CoreContractLedgerTest {
      *  planner's FreeVars#ofBodyReadingTrees in place of FreeVars#of (fix 2: the door reads liveness as the planner
      *  does); four public PureDateLiteral#canonicalText reads (the harness's own spelling of a temp seed, the lowering's
      *  isoTimestamp kept for its own use). */
-    static final int CONTRACT_MEMBERS = 1378;
+    // 1,366 -> 1,364 (build 4 of the one-edition program, 2026-12-04, a shrink measured by the guard's round: the style's members the test runner and
+    // compatibility call are the record's -- PRODUCT, PRODUCTS, dialect, withWriters and its hook's of -- where the
+    // interface's were, twoForm and objectReferenceConnection among them, planner.Edition's typedIn gone); the harness's
+    // writers call the product's owner, Databases.dialect, not the style's PRODUCTS
+    // 1,364 -> 1,363 (the audit of build 4 (one-edition program), 2026-12-04, a shrink: HarnessText's two constants one, HARNESS_CONNECTION, and EngineProjectAudience's
+    // BODY_STYLE gone -- one edge constant, PureText.EDGE_CONNECTION, read in their place)
+    // 1,378 (build 1) and 1,363 (build 4) -> 1,375 (2026-12-04, the one-seam program's build 2 merging build 4 beside
+    // build 1 and its audit fixes: the measured number on the merged tree, the two builds' moves together; build 1's
+    // growth stays PENDING THE USER'S WORD as above)
+    static final int CONTRACT_MEMBERS = 1375;
 
     /** Count 5's public face: the core's test-only units the test runner and compatibility call directly. Measured
      *  2026-11-30, as above: 240 (of 442 test-only units in all: the count 5 research's 769, less the collector's and
@@ -195,7 +204,13 @@ class CoreContractLedgerTest {
      *  250 -> 248 (2026-12-04, the one-seam program's build 1 and its audit; a shrink, measured): the node's census
      *  labels' accessors gone (family, origin, counted) and its message() added; FreeVars#of(Collection) no longer
      *  called. */
-    static final int TEST_ONLY_DOORS = 248;
+    // 240 -> 241 (build 4 of the one-edition program, 2026-12-04; GROWN, pending the user's word): PlanStyle#withWriters, called by compat.HarnessText alone
+    // (its two constants hand the edge's connection data the harness's writers, its DuckDB and Postgres); until then the
+    // harness wrapped a style of its own, HarnessText.Style, and reached no core member to do it
+    // 248 (build 1) and 241 (build 4) -> 249 (2026-12-04, the one-seam program's build 2 merging build 4 beside build 1
+    // and its audit fixes: the measured number on the merged tree, the two builds' moves together; the growth of each
+    // stays PENDING THE USER'S WORD as above)
+    static final int TEST_ONLY_DOORS = 249;
 
     static final Set<String> MACHINERY_PACKAGES = Set.of("com.legend.testplan", "com.legend.testexec",
             "com.legend.testexecutionplan", "com.legend.test", "com.legend.testdoor", "com.legend.probe");

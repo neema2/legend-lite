@@ -13,7 +13,7 @@ import java.util.List;
 /**
  * THE SHIPPED SERVER'S COMPOSITION ROOT (phase D's D1.0b, the orchestrator's ruling of 2026-11-12): lite's own server
  * ({@link LegendHttpServer}, its own routes) with legend-engine's API mounted beside them, for upstream's clients --
- * the pure/v1 routes ({@link PureV1Routes}, planned and run through the edge's dialects in pure/v1's style, {@link PureText#PURE_V1}),
+ * the pure/v1 routes ({@link PureV1Routes}, planned and run through the edge's dialects in pure/v1's style, {@link PureText#EDGE_CONNECTION}),
  * the saved-query store under legend-engine's path (an adapter over the product's store, the same one lite's own
  * {@code /api/lite/v1/queries} reaches), and its current user. The product server runs alone without any of it (G5:
  * the edge depends on the product, never the reverse).
@@ -39,7 +39,7 @@ public final class EdgeServer {
         // planned in the edge's style; a raise says the one catalog's sentence, legend-pure's, as the product's run
         // words it (stage B's BE, 2026-11-21: until then RaisedWords reworded it here)
         return (query, runtime, output) -> com.legend.Execution.runOnProjectDatabases(query, runtime, sources,
-                PureText.PURE_V1, output);
+                PureText.EDGE_CONNECTION, output);
     }
 
     /** The shipped route's runner, by its type: what an edge golden net that claims to record pure/v1 must run

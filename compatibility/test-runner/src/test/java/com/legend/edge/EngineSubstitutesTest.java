@@ -107,29 +107,12 @@ class EngineSubstitutesTest {
         return String.format(STORE, connectionBody);
     }
 
-    /** The product's style handed legend-engine's edition: the product's own dialects and session settings (the
-     *  backends' sessions are the product's), every store-bound {@code substring} lowered by the table's row. */
-    private static final com.legend.database.PlanStyle PRODUCT_WITH_THE_TABLE = new com.legend.database.PlanStyle() {
-        @Override
-        public com.legend.sql.dialect.SqlDialect dialect(DatabaseType type) {
-            return com.legend.database.PlanStyle.PRODUCT.dialect(type);
-        }
-
-        @Override
-        public String objectReferenceConnection() {
-            return com.legend.database.PlanStyle.PRODUCT.objectReferenceConnection();
-        }
-
-        @Override
-        public <F> F twoForm(Class<F> kind, F productForm) {
-            // legend-engine's door's edition, read through pure/v1's public style (step 9's S11, 2026-11-30: the edge's
-            // package-private EngineTable.DOOR until then, which this test, compatibility's, reached by its package)
-            return kind == com.legend.planner.Edition.class ? com.legend.edge.PureText.PURE_V1.twoForm(kind, productForm)
-                    : productForm;
-        }
-
-
-    };
+    /** The product's connection data behind legend-engine's admit: the product's own dialects and session settings (the
+     *  backends' sessions are the product's), the code admitted as legend-engine's door admits it, so every store-bound
+     *  {@code substring} is the function legend-engine's edition writes. Until build 4 (2026-12-04) a style of the
+     *  test's own carried that edition to the planner. */
+    private static final Lean.Door PRODUCT_WITH_THE_TABLE = new Lean.Door(com.legend.database.PlanStyle.PRODUCT,
+            com.legend.edge.EngineComparisons::asTheDatabases);
 
     private static String query(String subject, String args) {
         return "|" + TABLE + "->extend(~x: r|" + subject + "->substring(" + args.replace("$", subject) + "))"
@@ -222,7 +205,7 @@ class EngineSubstitutesTest {
                     for (boolean literal : new boolean[] {false, true}) {
                         String subject = literal ? "'Credit'" : COLUMN;
                         String sqlSubject = literal ? "'Credit'" : "DESK";
-                        Lean.Result lite = Lean.runInStyle(m, query(subject, row.pure()), "t::RT", c,
+                        Lean.Result lite = Lean.runAt(m, query(subject, row.pure()), "t::RT", c,
                                 PRODUCT_WITH_THE_TABLE);
                         List<String> liteAnswers = new ArrayList<>();
                         for (List<Object> r : lite.rows()) {
@@ -255,8 +238,8 @@ class EngineSubstitutesTest {
     void substrAsGivenLowersToTheDatabasesSubstringOverSqlArithmetic_noFoldNoClampNoCheck() {
         ModelContext ctx = Compiler.compileModel(model("type: H2; specification: LocalH2 { }; auth: DefaultH2;"));
         TypedQuery q = Compiler.query(ctx, "|" + TABLE + "->extend(~a: r|" + COLUMN + "->substr(1, 3))->from(t::RT)")
-                .inEdition(com.legend.testing.Lean.editionOf(com.legend.edge.PureText.PURE_V1));
-        String sql = q.plan("t::RT", com.legend.edge.PureText.PURE_V1).sql().toLowerCase(java.util.Locale.ROOT);
+                .inEdition(com.legend.compiler.spec.edition.Edition.ENGINE);
+        String sql = q.plan("t::RT", com.legend.edge.PureText.EDGE_CONNECTION).sql().toLowerCase(java.util.Locale.ROOT);
         assertTrue(sql.matches("(?s).*substr(ing)?\\(\"?[a-z0-9_]*\"?\\.?desk, \\(?1 \\+ 1\\)?, \\(?3 - 1\\)?\\).*"), sql);
         assertFalse(sql.contains("case"), sql);
     }

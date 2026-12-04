@@ -148,7 +148,7 @@ class DialectBoundaryTest {
             // Phase 5): the codec is the model's, the vocabulary that carries every database's name (D9), and the
             // plan format names none; the arms are the specification tags, not the declared types
             // 4 -> 5 (2026-10-22, main's merge): the Trino specification's tag (the branch's step 9, 2026-10-19)
-            "ConnectionWire.java", 5,
+            // ("ConnectionWire.java", 5: written last since build 4, 2026-12-04, the row below it gone)
             // 0 -> 13 (2026-11-12, phase D's D1.0): the edge's dialect registry, one arm per type as Databases has
             // 13 -> 20 (2026-11-13, phase D's O3): legend-engine's text printers, which EngineText chose per type until
             // they moved to the edge (engineText's and enginePlanText's arms)
@@ -162,7 +162,10 @@ class DialectBoundaryTest {
             // 3 -> 2 (2026-12-03, L4 of the one-edition plan of record, item 2 of its section 2 and item 22 (3), a down
             // move): SQLite's arm gone with its edge dialect, its Decimal arithmetic the product's on every door; H2's arm
             // (legend-engine's settings, the connection's data) and the hand-off to Databases stay
-            "PureText.java", 2);
+            // 2 -> 0, row deleted (build 4 of the one-edition program, 2026-12-04, a down move): the H2 arm and the hand-off went with the edge's own dialect
+            // switch -- legend-engine's settings are the connection data the product's owner hands its H2 dialect,
+            // Databases.dialect(type, settings), and PureText.dialect reads the style
+            "ConnectionWire.java", 5);
 
     /** Lines deciding by a database's NAME as a string ({@code "DB2".equals(t)}, {@code case "H2" ->}) outside the
      *  dialect package, by file. Added 2026-10-03 (C3a), pinned at what is left; shrink-only. */
@@ -205,7 +208,7 @@ class DialectBoundaryTest {
             // counted 7; it names all eleven now
             // 11 -> 12 (2026-10-17, docs/MONGODB_PLAN_2026_10_16.md D2 and D4): the MongoDb target, a dialect class
             // like the others, constructed by the owner for the MongoDB type
-            "Databases.java", 12,
+            // ("Databases.java", 12: written last since build 4, 2026-12-04, the row below it gone)
             // EngineText.java 5 -> 0, row deleted (2026-11-13, phase D's O3): legend-engine's text printers are the
             // edge's, constructed by PureText (below), never by the planner
             // 0 -> 12 (2026-11-12, phase D's D1.0, the spelling hook approved by the orchestrator): the edge's dialect
@@ -222,7 +225,9 @@ class DialectBoundaryTest {
             // 2 -> 1 (2026-12-03, L4 of the one-edition plan of record, item 2 of its section 2 and item 22 (3), a down
             // move): SQLite's edge subclass deleted (it wrote a Decimal's arithmetic as REAL where the product refuses
             // it); H2's, given legend-engine's settings as its connection's data, is the one left
-            "PureText.java", 1);
+            // 1 -> 0, row deleted (build 4 of the one-edition program, 2026-12-04, a down move): the edge constructs no dialect -- H2's, given legend-engine's
+            // settings, is the product's owner's construction, Databases.dialect(type, settings)
+            "Databases.java", 12);
 
     /** Lines spelling a JDBC URL, by file: only a database's connector opens it (C3b; connectors since 2026-10-16). */
     // Sessions.java 9 -> 10 (2026-10-11, docs/CLOUD_BACKENDS_PCT_2026_10_11.md §13): a MariaDB connection's
