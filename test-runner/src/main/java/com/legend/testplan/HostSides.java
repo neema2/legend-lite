@@ -34,11 +34,12 @@ public final class HostSides {
      * Q-S7a/Q-S7b of 2026-11-22: Java never computes a value the program compares). {@link #NONE}: nothing, the side is
      * planned. {@link #TOKENS}: the program's constant tokens verbatim ({@code Literals.tokens}); a join of them is the
      * database's to compute. {@link #MESSAGE}: a caller's failure message, a final print, its literals joined
-     * ({@code Literals.joined}, a ruled carve-out). {@link #EDGE_TEXT}: the compatibility edge's SQL-text and plan-text
-     * verdicts' texts, their literals joined -- a TEMPORARY carve-out (Q-S7a), deleted by B3.
+     * ({@code Literals.joined}, a ruled carve-out). (EDGE_TEXT, the compatibility edge's SQL-text and plan-text verdicts'
+     * texts, their literals joined -- the TEMPORARY carve-out Q-S7a: deleted with the old arm, the one-seam program's
+     * build 1, 2026-12-04; the door's node carries no text of ours.)
      */
     public enum Fold {
-        NONE, TOKENS, MESSAGE, EDGE_TEXT;
+        NONE, TOKENS, MESSAGE;
 
         /** Whether a constant is answered at all. */
         public boolean any() {
@@ -47,7 +48,7 @@ public final class HostSides {
 
         /** Whether the answer may be the compiler's join of the program's literals. */
         public boolean joins() {
-            return this == MESSAGE || this == EDGE_TEXT;
+            return this == MESSAGE;
         }
     }
 
@@ -62,7 +63,7 @@ public final class HostSides {
         }
 
         /** An ask planned after the step's lets alone. */
-        public Ask(TypedSpec arg, boolean identity, Fold fold, AssertVerdicts.@com.legend.base.Nullable SpliceHook hook,
+        Ask(TypedSpec arg, boolean identity, Fold fold, AssertVerdicts.@com.legend.base.Nullable SpliceHook hook,
                 BodyDriver.@com.legend.base.Nullable ExecEnv at) {
             this(arg, identity, fold, hook, at, List.of());
         }

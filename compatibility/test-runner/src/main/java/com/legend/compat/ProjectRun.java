@@ -5,7 +5,6 @@ package com.legend.compat;
 
 import com.legend.base.Nullable;
 import com.legend.error.NotImplementedException;
-import com.legend.exec.Sessions;
 import com.legend.executionplan.ExecutionPlan;
 import com.legend.testexec.EdgeHearing;
 import com.legend.testexecutionplan.AssertListener;
@@ -14,7 +13,6 @@ import com.legend.testexecutionplan.TestPlan;
 import com.legend.testexecutionplan.TypedSide;
 
 import java.util.List;
-import java.util.function.Function;
 
 /**
  * THE RUN OF A LEGEND-ENGINE PROJECT'S OWN TESTS (defect F01 of the one-edition program's code census, 2026-12-02, fixed
@@ -22,8 +20,7 @@ import java.util.function.Function;
  * admitted at legend-engine's door with each print that is an assert's argument taken off ({@link UpstreamPrints}: the
  * print rule), so its run prints that side at the edge, from the side's typed rows, with the edge's one printer per
  * format ({@link PrintedSides}), and the host judges it by the compatibility host forms ({@link CompiledPureHostForms}).
- * It hears no appeal and judges no engine text: a plan naming an appeal is refused by name, as is an edge-judged
- * comparison (the corpus's harness alone has a referee). Until this fix the project's tests ran with lite's run that
+ * It judges no engine text: an edge-judged comparison is refused by name (the corpus's harness alone has a referee). Until this fix the project's tests ran with lite's run that
  * hears nothing ({@code testexec.NoEdgeRun}, with these host forms), whose hearing refused every printed side, so a
  * project test whose assert printed always failed.
  */
@@ -34,20 +31,21 @@ public enum ProjectRun implements com.legend.testexec.EdgeRun {
             + " (compat.ProjectRun): the relational corpus's harness alone has a referee";
 
     @Override
-    public EdgeHearing open(TestPlan plan, @Nullable AssertListener callers, java.util.UUID execution) {
-        if (!plan.extensionsByVerdict().isEmpty()) {
-            throw new NotImplementedException("a test plan naming the compatibility edge's appeals: " + WHY);
-        }
+    public EdgeHearing open(TestPlan plan, @Nullable AssertListener callers) {
+        // (a plan naming the edge's appeals by number refused here: deleted with the plans' appeals, the one-seam
+        // program's build 1, 2026-12-04 -- an edge-judged comparison is refused at its verdict, below)
         // a plan the host judge planned, alone (tenet 5 of the six; the one-seam program's build C, 2026-12-04)
         HostJudgeAlone.required(plan, "a legend-engine project test's hearing (compat.ProjectRun)");
-        return new Hearing(callers);
+        return HEARING;
     }
 
-    /** A project test's hearing: the caller's listener as it is, each printed side printed at the edge. */
-    private record Hearing(@Nullable AssertListener listener) implements EdgeHearing {
+    private static final Hearing HEARING = new Hearing();
+
+    /** A project test's hearing: each printed side printed at the edge. */
+    private record Hearing() implements EdgeHearing {
 
         @Override
-        public TypedSide judged(HostJudgment.EdgeJudged j, List<TypedSide> sides, boolean messaged) {
+        public TypedSide judged(HostJudgment.EdgeJudged j, List<TypedSide> sides) {
             throw new NotImplementedException("an edge-judged comparison: " + WHY);
         }
 
@@ -67,22 +65,6 @@ public enum ProjectRun implements com.legend.testexec.EdgeRun {
             return com.legend.edge.PureMessages.compile(error);
         }
 
-        @Override
-        public void writing() {
-            // no appeal is held: nothing a write could stale
-        }
-
-        @Override
-        public void decide(Sessions.Session session, com.legend.exec.SystemDatabase.Leases systemSessions,
-                Function<ExecutionPlan.Target, Sessions.Session> sessions) {
-            // nothing held
-        }
-
-        @Override
-        public RuntimeException afterFailure(RuntimeException runFailed, Sessions.Session session,
-                com.legend.exec.SystemDatabase.Leases systemSessions,
-                Function<ExecutionPlan.Target, Sessions.Session> sessions) {
-            return runFailed;
-        }
+        // (writing, decide and afterFailure: deleted with the hold, the one-seam program's build 1, 2026-12-04)
     }
 }

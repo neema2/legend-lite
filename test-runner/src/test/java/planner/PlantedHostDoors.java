@@ -49,9 +49,8 @@ public final class PlantedHostDoors {
     public abstract static class Step implements com.legend.planner.AfterInlining {
     }
 
-    /** A host implementing the test planner's engine-text facet. */
-    public abstract static class TestText implements com.legend.testplan.EngineTestText {
-    }
+    // (TestText, a host implementing the test planner's engine-text facet: gone 2026-12-04 with the facet, the one-seam
+    // program's build 1; a shrink)
 
     // (RelationText: gone 2026-11-25 with the lowering's relation-text facet, stage B's B2b S5c; a shrink)
 
@@ -59,6 +58,11 @@ public final class PlantedHostDoors {
     // C08; a shrink)
 
     // (ResultEnvelope: gone 2026-11-30 with the lowering's result-envelope facet, part B's B8a; a shrink)
+
+    /** A door's judged-assert record that is no plan extension: what {@code
+     *  SystemArchitectureTest.aDoorsJudgedAssertIsAPlanExtension} refuses (the one-seam program's build 1, 2026-12-04). */
+    public static final class NoExtensionJudgment implements com.legend.compiler.spec.typed.TypedJudgedAtEdge.Judgment {
+    }
 
     /** A host implementing a plan style. */
     public abstract static class Style implements com.legend.database.PlanStyle {

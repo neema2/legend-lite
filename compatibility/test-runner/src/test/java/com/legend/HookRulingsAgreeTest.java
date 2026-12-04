@@ -51,7 +51,8 @@ class HookRulingsAgreeTest {
     static final Map<String, String> RULED_UNCOUNTED = Map.of(
             "com.legend.testexec.EdgeRun", "C2 HOOK-RULED 2026-11-17 (NoEdgeRun, the product's refusal)",
             "com.legend.testexec.EdgeHearing", "C2 HOOK-RULED 2026-11-17 (NoEdgeRun.Hearing, the product's refusal)",
-            "com.legend.testplan.TextCollector", "C4 HOOK-RULED 2026-11-17 (handed out by EngineTestText alone)",
+            // (com.legend.testplan.TextCollector, C4 HOOK-RULED 2026-11-17: deleted 2026-12-04 with the old SQL-text arm,
+            // the one-seam program's build 1; a shrink)
             // (testplan.BatchTexts, C4 HOOK-RULED 2026-11-17: the hook deleted, NARROWS A HOOK THE USER RULED -- A4 of
             // the compatibility program, stage A ratified by the user 2026-11-19; moved down by the user's ruling of
             // 2026-11-19 ~20:45 ("Approved to move guards down"))

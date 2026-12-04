@@ -16,28 +16,29 @@ import java.util.function.UnaryOperator;
  * beside the door ({@link HarnessDoor}: whose rules read and judge them). A harness's parts are its constant's arguments:
  * the door it runs at by default and the doors it runs at, how its programs are sent (as upstream itself ran its tests),
  * the plan style they take at a door (the door's own, or in the harness's dialects where the setup SQL is H2's, {@code
- * compat.HarnessText}), the arm that judges its asserts on legend-engine's SQL text, and how a compatibility door marks a
- * final print off an assert's argument. Parts, never flags (the one-edition program's audit of 2026-12-03: four booleans
+ * compat.HarnessText}), and how a compatibility door marks a body: a final print off an assert's argument, and, for the
+ * corpus, an assert on legend-engine's SQL text recognised at the door ({@link SqlTextAtTheDoor}; the arm that judged
+ * those asserts in the test planner was a part until the one-seam program's build 1, 2026-12-04). Parts, never flags (the one-edition program's audit of 2026-12-03: four booleans
  * until then, each read by a branch in {@code HarnessDoor}). Nothing outside this file and {@code HarnessDoor} names a door or a harness's door
  * facts (the finish line's guard, {@code SystemOneEditionFinishLineTest.DOOR_NAMINGS}).
  */
 public enum Harness {
     /** PCT's channel A: each case one query, sent by legend-engine's own PCT adapter to the database whole. */
     PCT_CASES(HarnessDoor.PURE, EnumSet.allOf(HarnessDoor.class), HarnessDoor::sentWhole, HarnessDoor::bodyStyle,
-            com.legend.testplan.NoEngineTestText.NONE, UnaryOperator.identity()),
+            UnaryOperator.identity()),
     /** PCT's channel B: legend-pure's tests' bodies, run whole. */
     PCT_BODIES(HarnessDoor.PURE, EnumSet.of(HarnessDoor.PURE, HarnessDoor.LITE), (door, query, runtime) -> query,
-            HarnessDoor::bodyStyle, com.legend.testplan.NoEngineTestText.NONE, UpstreamPrints::marked),
+            HarnessDoor::bodyStyle, UpstreamPrints::marked),
     /** The edge's own tests (compatibility/test-runner): each door's parts tested one at a time, a body admitted with its
      *  prints as written (the review's to revisit: the print rule takes a final print off at every compatibility door). */
     EDGE_TESTS(HarnessDoor.PURE, EnumSet.of(HarnessDoor.PURE, HarnessDoor.ENGINE), (door, query, runtime) -> query,
-            HarnessDoor::bodyStyle, com.legend.testplan.NoEngineTestText.NONE, UnaryOperator.identity()),
+            HarnessDoor::bodyStyle, UnaryOperator.identity()),
     /** legend-engine's own relational tests (the corpus): a body on the host, its execute()s' queries in the store, its
      *  setup SQL H2's, its asserts on legend-engine's SQL text recognised at the door ({@code SqlTextAtTheDoor}, after
      *  the print rule's marks; the one-seam program's build 1) and judged at the edge; legend-engine's door by
      *  default, legend-pure's a measurement (no pins of its own yet). */
     CORPUS(HarnessDoor.ENGINE, EnumSet.of(HarnessDoor.ENGINE, HarnessDoor.PURE), (door, query, runtime) -> query,
-            HarnessDoor::harnessStyle, EdgeEngineTestText.INSTANCE,
+            HarnessDoor::harnessStyle,
             query -> SqlTextAtTheDoor.marked(UpstreamPrints.marked(query)));
 
     /** How a harness's program is sent at a door: as written, or whole as upstream's harness sent it. */
@@ -49,16 +50,14 @@ public enum Harness {
     private final Set<HarnessDoor> doors;
     private final Sending sending;
     private final Function<HarnessDoor, PlanStyle> style;
-    private final com.legend.testplan.EngineTestText sqlTextArm;
     private final UnaryOperator<TypedQuery> marks;
 
     Harness(HarnessDoor byDefault, Set<HarnessDoor> doors, Sending sending, Function<HarnessDoor, PlanStyle> style,
-            com.legend.testplan.EngineTestText sqlTextArm, UnaryOperator<TypedQuery> marks) {
+            UnaryOperator<TypedQuery> marks) {
         this.byDefault = byDefault;
         this.doors = doors;
         this.sending = sending;
         this.style = style;
-        this.sqlTextArm = sqlTextArm;
         this.marks = marks;
     }
 
@@ -86,16 +85,9 @@ public enum Harness {
         return style.apply(door);
     }
 
-    /** The arm that judges this harness's asserts on legend-engine's SQL text ({@code sqlRemoveFormatting} and its kin),
-     *  installed by a compatibility door ({@code EdgeEngineTestText}; the product's, which claims none, where the
-     *  harness's tests assert no such text; the one-edition program's L8, 2026-12-02, census C09: until then a facet of
-     *  the harness's styles). */
-    public com.legend.testplan.EngineTestText sqlTextArm() {
-        return sqlTextArm;
-    }
-
     /** {@code admitted} with the final prints a compatibility door takes off an assert's argument marked (the print
-     *  rule), where this harness's door takes them; as it is otherwise. */
+     *  rule), and for the corpus its SQL-text asserts recognised ({@link SqlTextAtTheDoor}), where this harness's door
+     *  takes them; as it is otherwise. */
     public TypedQuery marked(TypedQuery admitted) {
         return marks.apply(admitted);
     }

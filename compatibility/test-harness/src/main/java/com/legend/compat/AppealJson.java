@@ -3,14 +3,7 @@
 
 package com.legend.compat;
 
-import com.legend.base.Nullable;
-import com.legend.executionplan.PlanJson;
 import com.legend.json.Json;
-import com.legend.executionplan.ExecutionPlan;
-import com.legend.testexecutionplan.Failure;
-import com.legend.testexecutionplan.RecordJson;
-import com.legend.testexecutionplan.SideShape;
-import com.legend.testexecutionplan.TestPlan;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -19,8 +12,10 @@ import java.util.Map;
 import java.util.function.Function;
 
 /**
- * AN APPEAL'S JSON (census C2, 2026-11-17: moved from the plan's own codec with the appeal), written and read by the
- * edge's codec ({@link EdgeCodec}); the product's records inside it written by the plan's codec ({@link RecordJson}).
+ * THE JSON OF AN SQL-TEXT ASSERT'S REPLAY FACTS ({@link Appeal}'s records), written and read by the edge's codec
+ * ({@link EdgeCodec}) inside the door's record (census C2, 2026-11-17: moved from the plan's own codec; the appeal's
+ * own record, its rows and reads and the old arm's text judgment, deleted with the arm and the hold, the one-seam
+ * program's build 1, 2026-12-04).
  */
 final class AppealJson {
 
@@ -76,86 +71,11 @@ final class AppealJson {
         return s.value();
     }
 
-    private static boolean bool(Json.Node node) {
-        if (!(node instanceof Json.Bool b)) {
-            throw new IllegalArgumentException("a test plan flag is a boolean, not " + node);
-        }
-        return b.value();
-    }
-
-    private static long num(Json.Node node) {
-        if (!(node instanceof Json.Num n) || !n.isInteger()) {
-            throw new IllegalArgumentException("a test plan number is an integer, not " + node);
-        }
-        return n.longValue();
-    }
-
     private static Json.Node field(Json.Obj o, String key, String record) {
         if (!o.has(key)) {
             throw new IllegalArgumentException(record + " read without its '" + key + "'");
         }
         return o.get(key);
-    }
-
-    private static boolean absent(Json.Obj o, String key, String record) {
-        return field(o, key, record) instanceof Json.Null;
-    }
-
-    static Map<String, Object> wEngineTextJudgment(EngineTextJudgment x) {
-        Map<String, Object> o = new LinkedHashMap<>();
-        o.put("name", x.name());
-        o.put("golden", x.golden() == null ? null : x.golden());
-        o.put("ours", x.ours() == null ? null : x.ours());
-        o.put("textEqual", x.textEqual());
-        o.put("decline", x.decline() == null ? null : x.decline());
-        return o;
-    }
-
-    static EngineTextJudgment rEngineTextJudgment(Json.Obj o) {
-        String v_name = str(field(o, "name", "EngineTextJudgment"));
-        @Nullable String v_golden = absent(o, "golden", "EngineTextJudgment") ? null : str(o.get("golden"));
-        @Nullable String v_ours = absent(o, "ours", "EngineTextJudgment") ? null : str(o.get("ours"));
-        boolean v_textEqual = bool(field(o, "textEqual", "EngineTextJudgment"));
-        @Nullable String v_decline = absent(o, "decline", "EngineTextJudgment") ? null : str(o.get("decline"));
-        return new EngineTextJudgment(v_name, v_golden, v_ours, v_textEqual, v_decline);
-    }
-
-    static Map<String, Object> wAppeal(Appeal x) {
-        Map<String, Object> o = new LinkedHashMap<>();
-        o.put("number", x.number());
-        o.put("name", x.name());
-        o.put("kind", x.kind().name());
-        o.put("contract", x.contract() == null ? null : x.contract());
-        o.put("rows", x.rows() == null ? null : wAppealRows(x.rows()));
-        return o;
-    }
-
-    static Appeal rAppeal(Json.Obj o) {
-        int v_number = Math.toIntExact(num(field(o, "number", "Appeal")));
-        String v_name = str(field(o, "name", "Appeal"));
-        Appeal.Kind v_kind = Appeal.Kind.valueOf(str(field(o, "kind", "Appeal")));
-        @Nullable String v_contract = absent(o, "contract", "Appeal") ? null : str(o.get("contract"));
-        Appeal.@Nullable Rows v_rows = absent(o, "rows", "Appeal") ? null : rAppealRows(obj(o.get("rows")));
-        return new Appeal(v_number, v_name, v_kind, v_contract, v_rows);
-    }
-
-    static Map<String, Object> wAppealRows(Appeal.Rows x) {
-        Map<String, Object> o = new LinkedHashMap<>();
-        o.put("rows", wAppealRead(x.rows()));
-        o.put("population", wAppealRead(x.population()));
-        o.put("replaySql", x.replaySql() == null ? null : x.replaySql());
-        o.put("mappingFqn", x.mappingFqn() == null ? null : x.mappingFqn());
-        o.put("classFqn", x.classFqn() == null ? null : x.classFqn());
-        o.put("extentSubset", x.extentSubset());
-        o.put("ordered", x.ordered());
-        o.put("sortKeys", x.sortKeys() == null ? null : list(x.sortKeys(), e0 -> e0));
-        o.put("goldenPlan", x.goldenPlan() == null ? null : x.goldenPlan());
-        o.put("planBindings", map(x.planBindings(), e0 -> list(e0, e1 -> e1)));
-        o.put("temps", list(x.temps(), e0 -> wAppealTemp(e0)));
-        o.put("seed", x.seed() == null ? null : wAppealSeed(x.seed()));
-        o.put("on", com.legend.executionplan.PlanJson.targetJson(x.on()));
-        o.put("enums", wAppealEnums(x.enums()));
-        return o;
     }
 
     static Map<String, Object> wAppealEnums(Appeal.Enums x) {
@@ -172,55 +92,6 @@ final class AppealJson {
                 n0 -> readMap(n0, n1 -> str(n1)));
         Map<String, String> v_properties = readMap(field(o, "properties", "Enums"), n0 -> str(n0));
         return new Appeal.Enums(v_enums, v_decodes, v_properties);
-    }
-
-    static Appeal.Rows rAppealRows(Json.Obj o) {
-        Appeal.Read v_rows = rAppealRead(obj(field(o, "rows", "Rows")));
-        Appeal.Read v_population = rAppealRead(obj(field(o, "population", "Rows")));
-        @Nullable String v_replaySql = absent(o, "replaySql", "Rows") ? null : str(o.get("replaySql"));
-        @Nullable String v_mappingFqn = absent(o, "mappingFqn", "Rows") ? null : str(o.get("mappingFqn"));
-        @Nullable String v_classFqn = absent(o, "classFqn", "Rows") ? null : str(o.get("classFqn"));
-        boolean v_extentSubset = bool(field(o, "extentSubset", "Rows"));
-        boolean v_ordered = bool(field(o, "ordered", "Rows"));
-        @Nullable List<String> v_sortKeys = absent(o, "sortKeys", "Rows") ? null : readList(o.get("sortKeys"), n0 -> str(n0));
-        @Nullable String v_goldenPlan = absent(o, "goldenPlan", "Rows") ? null : str(o.get("goldenPlan"));
-        Map<String, List<String>> v_planBindings = readMap(field(o, "planBindings", "Rows"), n0 -> readList(n0, n1 -> str(n1)));
-        List<Appeal.TempTable> v_temps = readList(field(o, "temps", "Rows"), n0 -> rAppealTemp(obj(n0)));
-        Appeal.@Nullable InListSeed v_seed = absent(o, "seed", "Rows") ? null : rAppealSeed(obj(o.get("seed")));
-        ExecutionPlan.Target v_on = com.legend.executionplan.PlanJson.targetOf(obj(field(o, "on", "Rows")));
-        Appeal.Enums v_enums = rAppealEnums(obj(field(o, "enums", "Rows")));
-        return new Appeal.Rows(v_rows, v_population, v_replaySql, v_mappingFqn, v_classFqn, v_extentSubset, v_ordered, v_sortKeys, v_goldenPlan, v_planBindings, v_temps, v_seed, v_on, v_enums);
-    }
-
-    static Map<String, Object> wAppealRead(Appeal.Read x) {
-        Map<String, Object> o = new LinkedHashMap<>();
-        o.put("side", x.side() == null ? null : RecordJson.side(x.side()));
-        o.put("shape", x.shape() == null ? null : RecordJson.sideShape(x.shape()));
-        o.put("failure", x.failure() == null ? null : RecordJson.failure(x.failure()));
-        o.put("unlisted", x.unlisted() == null ? null : wAppealUnlisted(x.unlisted()));
-        return o;
-    }
-
-    static Map<String, Object> wAppealUnlisted(Appeal.Unlisted x) {
-        Map<String, Object> o = new LinkedHashMap<>();
-        o.put("simpleName", x.simpleName());
-        o.put("message", x.message());
-        return o;
-    }
-
-    static Appeal.Unlisted rAppealUnlisted(Json.Obj o) {
-        String v_simpleName = str(field(o, "simpleName", "Unlisted"));
-        @Nullable String v_message = absent(o, "message", "Unlisted") ? null : str(o.get("message"));
-        return new Appeal.Unlisted(v_simpleName, v_message);
-    }
-
-    static Appeal.Read rAppealRead(Json.Obj o) {
-        TestPlan.@Nullable Side v_side = absent(o, "side", "Read") ? null : RecordJson.readSide(obj(o.get("side")));
-        @Nullable SideShape v_shape = absent(o, "shape", "Read") ? null : RecordJson.readSideShape(obj(o.get("shape")));
-        @Nullable Failure v_failure = absent(o, "failure", "Read") ? null : RecordJson.readFailure(obj(o.get("failure")));
-        Appeal.@Nullable Unlisted v_unlisted = absent(o, "unlisted", "Read") ? null
-                : rAppealUnlisted(obj(o.get("unlisted")));
-        return new Appeal.Read(v_side, v_shape, v_failure, v_unlisted);
     }
 
     static Map<String, Object> wAppealTemp(Appeal.TempTable x) {
@@ -250,6 +121,4 @@ final class AppealJson {
         List<String> v_values = readList(field(o, "values", "InListSeed"), n0 -> str(n0));
         return new Appeal.InListSeed(v_kind, v_values);
     }
-
-
 }

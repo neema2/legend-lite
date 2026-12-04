@@ -83,13 +83,8 @@ public record ExecuteOptions(PlanningOptions planning, com.legend.executionplan.
         return new ExecuteOptions(planning.withJudges(allowed), stores);
     }
 
-    /** These options with the arm for an assert on legend-engine's SQL text {@code arm} installed: the tests' harness's,
-     *  set by the door definition that runs the harness ({@code compat.HarnessDoor}), never by a product caller, or the
-     *  product's, {@code testplan.NoEngineTestText.NONE}, the default (the one-edition program's L8, 2026-12-02, census
-     *  C09; never absent since the program's audit of 2026-12-03). */
-    public ExecuteOptions withSqlTextArm(com.legend.testplan.EngineTestText arm) {
-        return new ExecuteOptions(planning.withSqlTextArm(arm), stores);
-    }
+    // (withSqlTextArm, these options with the arm for an assert on legend-engine's SQL text installed: deleted with the
+    // arm, the one-seam program's build 1, 2026-12-04 -- the corpus's door recognises such an assert itself)
 
     /** These options with the plan text {@code plans} installed: the tests' harness's (the step after inlining that
      *  answers the plan-text functions a body calls, and its seeds' setup SQL in legend-engine's text), set by the door

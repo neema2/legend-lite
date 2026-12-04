@@ -45,10 +45,12 @@ class HookRulingTest {
             Map.entry(com.legend.server.MountProvider.class, List.of()),
             // census C2, 2026-11-17 (the orchestrator's ruling that day: NoEdgeRun is the product's refusal, by name):
             // the edge's run hook, and the hearing it opens
-            Map.entry(com.legend.testexec.EdgeRun.class, List.of(
-                    () -> com.legend.testexec.NoEdgeRun.NONE.open(planNaming(), null, java.util.UUID.randomUUID()))),
+            // (the product's run refused a plan naming an appeal by number as it opened: gone with the appeals by number,
+            // the one-seam program's build 1, 2026-12-04 -- it opens the product's hearing, which refuses each member by
+            // name, below; so no product call of the run itself is listed)
+            Map.entry(com.legend.testexec.EdgeRun.class, List.of()),
             Map.entry(com.legend.testexec.EdgeHearing.class, List.of(
-                    () -> productHearing().judged(null, List.of(), false),
+                    () -> productHearing().judged(null, List.of()),
                     // a side a door took a print off, printed by the edge from the side's typed rows (AGENTS.md, "the
                     // print rule"; the edition program's step 8): four members, one per answer the plan states for the
                     // side, each typed in and out. WIDENS A HOOK THE USER RULED, on the user's word of 2026-11-29, put
@@ -97,7 +99,6 @@ class HookRulingTest {
             // those functions where none is installed is refused by name (StepAfterInlining.refusal, EdgeSpellingHookTest;
             // onlyTheHarnessesDoorInstallsThePlanTexts below) -- so no product call is listed
             Map.entry(com.legend.planner.AfterInlining.class, List.of()),
-            Map.entry(com.legend.testplan.UpstreamPlans.class, List.of()),
             // (census B5, 2026-11-17 (Phase 6), lowering.ResultEnvelopes, legend-engine's result envelope composed at
             // lowering: gone 2026-11-30 with the facet, part B's B8a -- printed at the edge where a test reads it; a shrink)
             // (census B8 (i), 2026-11-17, lowering.PureOnlyTexts, the texts only legend-pure writes composed at
@@ -108,36 +109,21 @@ class HookRulingTest {
             // census C4, 2026-11-17: the engine-text assert's arm, and the hook only its answers hand out (the
             // collector): each reached through the facet the product refuses. (Since 2026-12-02, the one-edition
             // program's L8, census C09, the arm is installed in a run's options by the tests' harness's door and never
-            // asked of a style; every style's facet refuses it: onlyTheHarnessesDoorInstallsTheSqlTextArm below.) (The database judge's batch, BatchTexts,
+            // asked of a style; every style's facet refused it.) (The database judge's batch, BatchTexts,
             // the second such hook: deleted, NARROWS A HOOK THE USER RULED -- A4 of the compatibility program, stage A
             // ratified by the user 2026-11-19; moved down by the user's ruling of 2026-11-19 ~20:45 ("Approved to move
             // guards down"))
             // (each asked of the product's style, which refused it, until 2026-12-03: the style's facet deleted with
-            // census C07a and C07b, no style answers a facet; the arm is the door's to install, pinned below)
-            Map.entry(com.legend.testplan.EngineTestText.class, List.of()),
-            Map.entry(com.legend.testplan.TextCollector.class, List.of()));
+            // census C07a and C07b, no style answers a facet; the arm was the door's to install)
+            // (testplan.EngineTestText and testplan.TextCollector: deleted 2026-12-04 with the old SQL-text arm, the
+            // one-seam program's build 1 -- the corpus's door recognises such an assert; NARROWS THE RULED HOOKS, a
+            // shrink)
+            Map.entry(com.legend.testplan.UpstreamPlans.class, List.of()));
 
-    /** C4's CAPABILITY (the orchestrator's ruling of 2026-11-17), census C09 since the one-edition program's L8
-     *  (2026-12-02): the product's options carry the product's arm for legend-engine's SQL text, which claims no assert
-     *  -- the test planner takes the ordinary path -- and a door installs the arm its own parts name ({@code
-     *  HarnessDoor.Edge}): the product's, or the harness's own. Until L8 the arm was a facet of the harness's styles,
-     *  asked of the style ({@code PlanStyle.answers}, deleted), and its appeal asked the style who it was; until the
-     *  program's audit of 2026-12-03 an absent arm, chosen by the door's flag. No door is named here: each is held to
-     *  its own parts. */
-    @Test
-    void onlyTheHarnessesDoorInstallsTheSqlTextArm() {
-        assertSame(com.legend.testplan.NoEngineTestText.NONE,
-                com.legend.testdoor.ExecuteOptions.NONE.planning().sqlTextArm());
-        for (com.legend.compat.Harness harness : com.legend.compat.Harness.values()) {
-            for (com.legend.compat.HarnessDoor door : harness.doors()) {
-                com.legend.testplan.EngineTestText arm = door.dressed(com.legend.testdoor.ExecuteOptions.NONE, harness)
-                        .planning().sqlTextArm();
-                assertSame(door.edge().sqlTextArm().apply(harness), arm, harness + " at " + door.value() + "'s door");
-                assertTrue(arm == com.legend.testplan.NoEngineTestText.NONE || arm == harness.sqlTextArm(),
-                        harness + " at " + door.value() + "'s door: an arm neither the product's nor its harness's");
-            }
-        }
-    }
+    // (onlyTheHarnessesDoorInstallsTheSqlTextArm -- C4's capability, census C09 since the one-edition program's L8: the
+    // product's options carried the product's arm for legend-engine's SQL text, and a door installed the arm its own
+    // parts named -- gone 2026-12-04 with the arm, the one-seam program's build 1: the corpus's door recognises such an
+    // assert as it admits the body, Harness.CORPUS's marks)
 
     /** C07a AND C07b OF THE ONE-EDITION PROGRAM (2026-12-03, the user's "Yes to the first two", plan of record item
      *  35): the product's options carry the product's plan text, which refuses a call of legend-engine's plan-text
@@ -341,7 +327,8 @@ class HookRulingTest {
             // C12d -- an object reference's connection is the door's connection data; a shrink)
             // (com.legend.testdatagen.TestDataPlanner$NoRowIdentifiers: no hook's argument since 2026-12-03, the
             // one-edition program's L7, census C13 (i) -- Printing is no style's two-form kind; a shrink)
-            "com.legend.testplan.HostSides$Check", "com.legend.testplan.TextAsk",
+            // (com.legend.testplan.HostSides$Check and com.legend.testplan.TextAsk, the engine-text arm's arguments:
+            // gone 2026-12-04 with the arm, the one-seam program's build 1; a shrink)
             // (2026-12-03, the one-edition program's L7, census C07a and C07b: the harness's plan texts,
             // testplan.UpstreamPlans, hand out the step after inlining, itself a ruled hook, planner.AfterInlining; the
             // facet's PlanEnv and Edition arguments stay with the step's own)
@@ -360,23 +347,20 @@ class HookRulingTest {
             "com.legend.testexec.NoEdgeRun", "com.legend.testexec.NoEdgeRun$Hearing",
             // census C1, 2026-11-17: the product's edge hook, which records no ledger
             "com.legend.testexecutionplan.NoEdge",
-            // the product's SQL-text arm, which claims no assert (the one-seam audit, 2026-12-03, interim)
-            "com.legend.testplan.NoEngineTestText",
+            // (com.legend.testplan.NoEngineTestText, the product's SQL-text arm: gone with the arm, the one-seam program's
+            // build 1, 2026-12-04)
             // the product's plan text, which refuses each plan-text call by name (the one-seam audit, 2026-12-03, the user's "we can do A": the product's own object where an absent hook was checked at each reader -- INTERIM under the one-seam goal (AGENTS.md): still a hook, its call sites counted by OneSeamLedgerTest and to collapse to one)
             "com.legend.testplan.NoUpstreamPlans");
 
-    /** A test plan naming one appeal, by its verdict's number: what the product's run refuses to open. */
-    private static com.legend.testexecutionplan.TestPlan planNaming() {
-        return plan(Map.of(1, List.of(new com.legend.compat.EffectTexts(List.of()))));
-    }
+    // (planNaming, a test plan naming one appeal by its verdict's number, which the product's run refused to open: gone
+    // with the appeals by number, the one-seam program's build 1, 2026-12-04)
 
-    /** The product's hearing, opened on a plan naming no appeal. */
+    /** The product's hearing, opened on a plan. */
     private static com.legend.testexec.EdgeHearing productHearing() {
-        return com.legend.testexec.NoEdgeRun.NONE.open(plan(Map.of()), null, java.util.UUID.randomUUID());
+        return com.legend.testexec.NoEdgeRun.NONE.open(plan(), null);
     }
 
-    private static com.legend.testexecutionplan.TestPlan plan(
-            Map<Integer, List<com.legend.testexecutionplan.Extension>> byVerdict) {
+    private static com.legend.testexecutionplan.TestPlan plan() {
         var target = new com.legend.executionplan.ExecutionPlan.Target(
                 new com.legend.executionplan.ExecutionPlan.Database.Platform(
                         com.legend.planner.ConnectionPlans.type(com.legend.database.Databases.PLATFORM), null),
@@ -385,7 +369,7 @@ class HookRulingTest {
                 false);
         var step = new com.legend.testexecutionplan.TestPlan.Verdicts(List.of(verdict), null, null);
         return new com.legend.testexecutionplan.TestPlan(List.of(), List.of(step),
-                com.legend.testexecutionplan.TestPlan.Judge.HOST, Map.of(), byVerdict, false, target,
+                com.legend.testexecutionplan.TestPlan.Judge.HOST, Map.of(), false, target,
                 new com.legend.testexecutionplan.BodyFacts(false, false, true, "A", "meta::pure::functions::boolean::equal_Any_MANY__Any_MANY__Boolean_1_"));
     }
 
@@ -637,7 +621,7 @@ class HookRulingTest {
     // ((b) for a facet hook, J16 of 2026-11-18, theProductStyleRefusesEveryFacetAsk: the product's style refused every
     // facet hook's ask by name. Gone 2026-12-03 with the style's facet, census C07a and C07b of the one-edition
     // program: no style answers a facet; each facet hook is the door's to install in a run's options, and the product's
-    // options carry none, onlyTheHarnessesDoorInstallsTheSqlTextArm and onlyTheHarnessesDoorInstallsThePlanTexts.)
+    // options carry none, onlyTheHarnessesDoorInstallsThePlanTexts.)
 
     /** (c) and (d): every implementer of a ruled hook, in the product's and the edge's jars, is an edge class -- pinned
      *  by name, so a new one is seen. */
@@ -670,9 +654,8 @@ class HookRulingTest {
                 // and C07b; the step after inlining is a method reference of the edge's, EnginePlans.AFTER_INLINING,
                 // no class, and the harness's door input carries it)
                 "UpstreamPlans <- com.legend.compat.EnginePlanTexts",
-                "EngineTestText <- com.legend.compat.EdgeEngineTestText",
-                "TextCollector <- com.legend.compat.SqlTextVerdicts$Deferring",
-                "TextCollector <- com.legend.compat.SqlTextVerdicts$Collecting",
+                // (EngineTestText <- com.legend.compat.EdgeEngineTestText, and TextCollector <- SqlTextVerdicts$Deferring
+                // and $Collecting: gone with the old SQL-text arm, the one-seam program's build 1, 2026-12-04; a shrink)
                 // (SqlTextVerdicts' database-judge collector, a TextCollector and a BatchTexts: deleted with the hook,
                 // NARROWS A HOOK THE USER RULED -- A4 of the compatibility program, stage A ratified by the user
                 // 2026-11-19; moved down by the user's ruling of 2026-11-19 ~20:45 ("Approved to move guards down"))

@@ -64,10 +64,8 @@ class ProductFormsUseTheirArgumentsTest {
             // (ProductLoweringForms#existsJoin(SqlSelect, ExistsSites) arg 1.alias and arg 1.keysWhere, the functions
             // inside ExistsSites handed to every form: deleted 2026-12-02 with existsJoin, the one-edition program's L2,
             // census C12e; a down move)
-            "NoEdgeRun$Hearing#decide(Session, Leases, Function) arg 2", "2026-11-18: the run's session lookup; the"
-                    + " product's run has no appeals to decide",
-            "NoEdgeRun$Hearing#afterFailure(RuntimeException, Session, Leases, Function) arg 3", "2026-11-18: the run's"
-                    + " session lookup; the product's run has no appeals to decide",
+            // (NoEdgeRun$Hearing#decide arg 2 and #afterFailure arg 3, the run's session lookup the product's run never
+            // read: gone 2026-12-04 with the hold, the one-seam program's build 1; a shrink)
             // the product's plan text refuses a seed's setup-SQL text by name before it would read the model's other
             // databases (the one-seam audit, 2026-12-03, the user's "we can do A": INTERIM under the one-seam goal)
             "NoUpstreamPlans#engineSeedSql(String, DatabaseDefinition, Function) arg 2", "2026-12-03: the product's"

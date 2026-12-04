@@ -685,6 +685,16 @@ public final class MinimalCorpus {
     public Result run(PureTests.TestCase t) {
         PureTestRunner.Result r = runner.run(t);
         JudgeLedger.record(t.fqn(), r);   // leg 3.3: the per-assert ledger, when configured
+        // the tests whose every refereed rows leg matched EMPTY AGAINST EMPTY (the one-seam program's build 1,
+        // 2026-12-04, the orchestrator's done-when): an outcome of its own, listed by test with its status and whether
+        // another kind of verdict judged it too -- a weak witness, never counted apart in the strength ladder yet
+        long refereed = r.verdicts().stream().filter(v -> v.refereeOutcome() != null).count();
+        long empty = r.verdicts().stream().filter(v -> "MATCH_EMPTY".equals(v.refereeOutcome())).count();
+        if (refereed > 0 && empty == refereed) {
+            boolean other = r.verdicts().stream().anyMatch(v -> v.refereeOutcome() == null);
+            System.out.println("[corpus2] empty-match-only " + t.fqn() + " " + r.status() + " refereed=" + refereed
+                    + (other ? " +other-verdicts" : ""));
+        }
         return switch (r.status()) {
             case FAIL -> new Result(t.fqn(), Status.FAIL, r.verdictCount(), r.reason());
             case SKIPPED -> new Result(t.fqn(), Status.SKIPPED, 0, r.reason());

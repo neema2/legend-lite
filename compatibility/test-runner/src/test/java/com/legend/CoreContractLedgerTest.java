@@ -140,8 +140,14 @@ class CoreContractLedgerTest {
      *  measured, the lists in the test's outputs.
      *  1,365 -> 1,366 (2026-12-03, the one-seam audit, the user's "we can do A" and "Contract is okay to bump up"):
      *  StepAfterInlining#REFUSING, the product's step, which the test runner's door hands the planner where a test plans
-     *  with none named (testplan.TestDoor) -- INTERIM under the one-seam goal (AGENTS.md). */
-    static final int CONTRACT_MEMBERS = 1366;
+     *  with none named (testplan.TestDoor) -- INTERIM under the one-seam goal (AGENTS.md).
+     *  1,366 -> 1,377, PENDING THE USER'S WORD (2026-12-04, the one-seam program's build 1): the generic node a
+     *  compatibility door writes in place of an assert it hands its edge, compiler.spec.typed.TypedJudgedAtEdge -- its
+     *  constructor, which the corpus's door calls (compat.SqlTextAtTheDoor), and its ten accessors (name, family,
+     *  compared, carried, carriedLets, context, origin, counted, judgment, info), which the door and the test planner
+     *  read (testplan.EdgeJudgedPlans#plan, JudgePlans#edgeRecord): +11. Measured, the lists in the test's
+     *  outputs against the base's (2a4d5ed); the old arm's reaches it replaced were already members. */
+    static final int CONTRACT_MEMBERS = 1377;
 
     /** Count 5's public face: the core's test-only units the test runner and compatibility call directly. Measured
      *  2026-11-30, as above: 240 (of 442 test-only units in all: the count 5 research's 769, less the collector's and
@@ -176,8 +182,10 @@ class CoreContractLedgerTest {
      *  (edge.TestDataRoutes.routesText; TestDataPlanner#lines, the statement a table they ran, deleted).
      *  241 -> 240 (2026-12-03, the one-seam audit's batch A, a shrink measured by the guard's round: one test-only door
      *  fewer after C13's format as data and the plan handle's tolerance left the planner; the list is
-     *  core-contract-test-only-doors.txt in the test's outputs). */
-    static final int TEST_ONLY_DOORS = 240;
+     *  core-contract-test-only-doors.txt in the test's outputs).
+     *  240 -> 250, PENDING THE USER'S WORD (2026-12-04, the one-seam program's build 1): the same node's constructor and
+     *  its nine accessors the test runner and compatibility alone call (all but name), each a test-only door. */
+    static final int TEST_ONLY_DOORS = 250;
 
     static final Set<String> MACHINERY_PACKAGES = Set.of("com.legend.testplan", "com.legend.testexec",
             "com.legend.testexecutionplan", "com.legend.test", "com.legend.testdoor", "com.legend.probe");

@@ -3,95 +3,23 @@
 
 package com.legend.compat;
 
-import com.legend.base.Nullable;
-import com.legend.executionplan.ExecutionPlan;
-import com.legend.testexecutionplan.Extension;
-import com.legend.testexecutionplan.Failure;
-import com.legend.testexecutionplan.SideShape;
-import com.legend.testexecutionplan.TestPlan;
-
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 
 /**
- * AN ENGINE-TEXT ASSERT'S APPEAL AS DATA (docs/PLAN_AS_DATA_2026_11_07.md 2.7, the design's step 8, 2026-11-08): what
- * decides a failed text under the compatibility rules, planned with the assert and held by the test plan by verdict
- * ({@link TestPlan#extensionsByVerdict}); heard at the verdict's step (the run records the two texts it read) and
- * decided after the body's run from this record, the run's record and the model. Until this step the appeal was a
- * closure the arm built at planning and held beside the plan by number.
+ * THE FACTS AN SQL-TEXT ASSERT'S ROWS LEG IS REPLAYED UNDER, as the door read them (the one-seam program's build 1,
+ * 2026-12-04): the enumerations the referee decodes, the temp tables a golden reads and an in-list's seed, which the
+ * door's record carries ({@code SqlTextAtTheDoor.Judged}) and the referee is handed.
  *
- * @param number   the appeal's number in its body: what a verdict's engine-text judgment and a database root's row name
- * @param name     the assert's name, the failure's words
- * @param kind     what decides a failed text
- * @param contract a {@link Kind#CONTRACT} appeal's failure words, before the two texts
- * @param rows     a {@link Kind#ROWS} appeal's planned rows leg; null where the rows were not planned with the assert
- *
- * <p>(Two fields went with the database judge's appeal path, A4 of the compatibility program, stage A ratified by the
- * user 2026-11-19: {@code batched}, the database judge's verdict row's texts, and {@code joins}, the agreement judge's
- * database half's second hearing of an appeal its host half held (A1, 2026-11-08). The host judge is the only judge in
- * compatibility, so only the host hears an appeal.)
+ * <p>Until build 1 this was AN ENGINE-TEXT ASSERT'S APPEAL AS DATA (docs/PLAN_AS_DATA_2026_11_07.md 2.7, 2026-11-08):
+ * a record planned with the old arm's assert and held by the test plan by verdict, decided after the body's run. Its
+ * number, kind, contract words and planned reads went with the arm and the hold.
  */
-public record Appeal(int number, String name, Kind kind, @Nullable String contract, @Nullable Rows rows)
-        implements Extension {
+public final class Appeal {
 
-    public Appeal {
-        Objects.requireNonNull(name, "name");
-        Objects.requireNonNull(kind, "kind");
-        if ((kind == Kind.CONTRACT) != (contract != null)) {
-            throw new IllegalArgumentException(name + ": a contract appeal, and it alone, carries its words");
-        }
-    }
-
-    /** What decides a failed text. */
-    public enum Kind {
-        /** The rows leg: our rows against the golden's, replayed by the referee. */
-        ROWS,
-        /** No referee for the text: the text is the contract, a failed text the assert's failure. */
-        CONTRACT
-        // (TDG, the test-data generator's rows leg, went 2026-11-11 with B2d.2: the generator's fetch texts are
-        // planning constants, compared as texts; the user's ruling of 2026-11-10, a register row)
-    }
-
-    /** The same appeal numbered {@code n} in its body. */
-    public Appeal numbered(int n) {
-        return new Appeal(n, name, kind, contract, rows);
-    }
-
-    /**
-     * The rows leg planned with the assert.
-     *
-     * @param rows         our rows' read
-     * @param population   the page population's read (a page-membership verdict), or none
-     * @param replaySql    the golden's SQL to replay, where it is not the golden text itself
-     * @param mappingFqn   the mapping our rows go through
-     * @param classFqn     the root class
-     * @param extentSubset whether our rows are a subset of the extent (the referee's replay fact)
-     * @param ordered      whether the order is the verdict's
-     * @param sortKeys     the keys an order is compared by
-     * @param goldenPlan   the golden's plan text, where the golden is a plan
-     * @param planBindings the plan's parameters' spellings
-     * @param temps        the temp tables the golden reads
-     * @param seed         the in-list seed the golden's numbered temp table takes, or none
-     * @param on           the target whose session the referee replays the golden on
-     */
-    public record Rows(Read rows, Read population, @Nullable String replaySql, @Nullable String mappingFqn,
-            @Nullable String classFqn, boolean extentSubset, boolean ordered, @Nullable List<String> sortKeys,
-            @Nullable String goldenPlan, Map<String, List<String>> planBindings, List<TempTable> temps,
-            @Nullable InListSeed seed, ExecutionPlan.Target on, Enums enums) {
-        public Rows {
-            Objects.requireNonNull(rows, "rows");
-            Objects.requireNonNull(population, "population");
-            sortKeys = sortKeys == null ? null : List.copyOf(sortKeys);
-            Map<String, List<String>> b = new LinkedHashMap<>();
-            planBindings.forEach((k, v) -> b.put(k, List.copyOf(v)));
-            planBindings = Collections.unmodifiableMap(b);
-            temps = List.copyOf(temps);
-            Objects.requireNonNull(on, "on");
-            Objects.requireNonNull(enums, "enums");
-        }
+    private Appeal() {
     }
 
     /**
@@ -100,7 +28,7 @@ public record Appeal(int number, String name, Kind kind, @Nullable String contra
      *
      * @param enums      the enumeration types among our rows' column types and the root class's properties: a column
      *                   of one of these types is an enumeration's
-     * @param decodes    each enumeration's decode under the appeal's mapping, a source value to the value's name (the
+     * @param decodes    each enumeration's decode under the assert's mapping, a source value to the value's name (the
      *                   identity where the mapping maps none); absent where the mapping cannot decode it, and empty
      *                   where there is no mapping
      * @param properties the root class's properties of an enumeration type (inherited ones too, the most derived
@@ -120,40 +48,6 @@ public record Appeal(int number, String name, Kind kind, @Nullable String contra
             decodes.forEach((k, v) -> d.put(k, Collections.unmodifiableMap(new LinkedHashMap<>(v))));
             decodes = Collections.unmodifiableMap(d);
             properties = Collections.unmodifiableMap(new LinkedHashMap<>(properties));
-        }
-    }
-
-    /**
-     * One side of the rows leg as the plan reads it: its statement and its shape, or the failure its planning raised
-     * (raised where the appeal reads it), or neither (the arm has no such side).
-     */
-    public record Read(TestPlan.@Nullable Side side, @Nullable SideShape shape, @Nullable Failure failure,
-            @Nullable Unlisted unlisted) {
-        public Read {
-            if ((side == null) != (shape == null) || side != null && (failure != null || unlisted != null)
-                    || failure != null && unlisted != null) {
-                throw new IllegalArgumentException("a read is a side and its shape, or a failure, or none");
-            }
-        }
-
-        /** A side and its shape, or a failure on the closed list, or none. */
-        public Read(TestPlan.@Nullable Side side, @Nullable SideShape shape, @Nullable Failure failure) {
-            this(side, shape, failure, null);
-        }
-
-        /** No such side. */
-        public static final Read NONE = new Read(null, null, null, null);
-    }
-
-    /**
-     * A side's planning failure of a class the closed list does not name (the slice 2 audit, 2026-11-08): the rows leg
-     * reads only its words -- the class's simple name and its message -- where it declines (our rows: rows-underivable)
-     * or faults (the population), so the appeal keeps those words, never a stand-in class; the body's planning goes on,
-     * as it did when the side's failure was kept until the appeal was heard.
-     */
-    public record Unlisted(String simpleName, @Nullable String message) {
-        public Unlisted {
-            Objects.requireNonNull(simpleName, "simpleName");
         }
     }
 

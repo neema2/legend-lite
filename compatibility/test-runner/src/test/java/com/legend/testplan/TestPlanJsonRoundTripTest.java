@@ -92,7 +92,7 @@ class TestPlanJsonRoundTripTest {
         TestPlan.Verdict v = new TestPlan.Verdict(1, "v1", "arm", List.of(constant()), null, null, false,
                 new TestPlan.Host(ASSERTION, new HostJudgment.Raise(ASSERT_FAILURE), List.of(shape())));
         TestPlan plan = new TestPlan(List.of(), List.of(new TestPlan.Verdicts(List.of(v), null, null)),
-                TestPlan.Judge.HOST, Map.of(), Map.of(), false, anyTarget(),
+                TestPlan.Judge.HOST, Map.of(), false, anyTarget(),
                 new com.legend.testexecutionplan.BodyFacts(true, false, true, "A", "meta::pure::functions::boolean::equal_Any_MANY__Any_MANY__Boolean_1_"));
         String json = com.legend.testexecutionplan.TestPlanJson.write(plan);
         String one = json.replaceFirst("\\[\"1\",\\s*\"2\"\\]", "[\"1\"]");
@@ -136,11 +136,10 @@ class TestPlanJsonRoundTripTest {
         Map<Integer, List<Extension>> byStep = new LinkedHashMap<>();
         byStep.put(0, List.of(new EffectTexts(List.of(new EffectTexts.Statement("insert", false),
                 new EffectTexts.Statement("select", true))), refereeLoad()));
-        Map<Integer, List<Extension>> byVerdict = new LinkedHashMap<>();
-        byVerdict.put(1, List.of(rowsAppeal(), new Appeal(2, "contract", Appeal.Kind.CONTRACT, "words",
-                null)));
+        // (byVerdict, the old SQL-text arm's appeals by number: deleted with them, the one-seam program's build 1,
+        // 2026-12-04 -- the door's record rides its EdgeJudged, round-tripped among the judgments)
         TestPlan plan = new TestPlan(List.of(), List.of(group, branch), TestPlan.Judge.DATABASE, byStep,
-                byVerdict, true, anyTarget(), new com.legend.testexecutionplan.BodyFacts(true, false, true, "FLAXEO", "meta::pure::functions::boolean::equal_Any_MANY__Any_MANY__Boolean_1_"));
+                true, anyTarget(), new com.legend.testexecutionplan.BodyFacts(true, false, true, "FLAXEO", "meta::pure::functions::boolean::equal_Any_MANY__Any_MANY__Boolean_1_"));
 
         assertNull(TestPlanJson.roundTripDifference(plan));
     }
@@ -187,8 +186,10 @@ class TestPlanJsonRoundTripTest {
                 new HostJudgment.Raise(COMPILE_FAILURE),
                 new HostJudgment.Raise(FILE_FAILURE),
                 new HostJudgment.Raise(ASSERT_FAILURE),
-                new HostJudgment.EdgeJudged(new com.legend.compat.EngineTextJudgment("text", "golden", "ours", false, "decline"), 1,
-                        "origin", true),
+                new HostJudgment.EdgeJudged(doorRecord(), "origin", true, List.of(
+                        new HostJudgment.CarriedRead(1, null, null, null),
+                        new HostJudgment.CarriedRead(null, FAILURE, null, null),
+                        new HostJudgment.CarriedRead(null, null, "DateTimeParseException", "bad text")), anyTarget()),
                 new HostJudgment.AssertError("expected", 3L, null, FAILURE, part),
                 new HostJudgment.Messaged(new HostJudgment.Size(true), 1, FILE_FAILURE),
                 new HostJudgment.Messaged(new HostJudgment.Size(true), 1),
@@ -201,15 +202,14 @@ class TestPlanJsonRoundTripTest {
                 List.of(), null, null, null);
     }
 
-    private static Appeal rowsAppeal() {
-        Appeal.Rows rows = new Appeal.Rows(new Appeal.Read(constant(), shape(), null),
-                new Appeal.Read(null, null, null, new Appeal.Unlisted("DateTimeParseException", "bad text")),
-                "select 1", "my::Mapping", "my::C", true, false, List.of("k"), "plan", Map.of("p", List.of("1")),
-                List.of(new Appeal.TempTable("temp", "Integer", List.of("1", "2"))),
-                new Appeal.InListSeed("String", List.of("a")),
-                anyTarget(),
-                new Appeal.Enums(List.of("my::E"), Map.of("my::E", Map.of("1", "A")), Map.of("kind", "my::E")));
-        return new Appeal(1, "rows", Appeal.Kind.ROWS, null, rows);
+    /** An SQL-text assert's record as the corpus's door makes it (the one-seam program's build 1, 2026-12-04: the old
+     *  arm's appeal records until then), every field set. */
+    private static com.legend.compat.SqlTextAtTheDoor.Judged doorRecord() {
+        return new com.legend.compat.SqlTextAtTheDoor.Judged("assertEquals", "select 1", true, true, true,
+                "my::Mapping", "my::C", true, false, List.of("k"), new Appeal.InListSeed("String", List.of("a")),
+                new Appeal.Enums(List.of("my::E"), Map.of("my::E", Map.of("1", "A")), Map.of("kind", "my::E")),
+                Map.of("p", "1"), Map.of("p", List.of("1")), "DB2",
+                List.of(new Appeal.TempTable("temp", "Integer", List.of("1", "2"))));
     }
 
     private static TestPlan.Side constant() {

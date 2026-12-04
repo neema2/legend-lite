@@ -35,7 +35,11 @@ class SystemOneEditionFinishLineTest extends OneEditionFinishLineTest {
             // the plan texts the tests' harness's door installs (compat.EnginePlanTexts: the step after inlining and the
             // seed SQL texts), the core's own step neutral; the core's rows of C07 are gone
             live("C07 the plan texts the harness installs", "com.legend.testplan.UpstreamPlans", Fate.HARNESS_HOOK),
-            live("C09 the engine-text assert arm", "com.legend.testplan.EngineTestText", Fate.HARNESS_HOOK),
+            // gone 2026-12-04, the one-seam program's build 1: the arm deleted -- an assert on legend-engine's SQL text is
+            // recognised where the corpus's door admits the body (compat.SqlTextAtTheDoor, Harness.CORPUS's marks) and
+            // judged at the edge from its planned sides; its fate the door's input (HARNESS_HOOK until then: the arm was to
+            // stay a harness hook behind the door's setting)
+            new Row("C09 the engine-text assert arm", "com.legend.testplan.EngineTestText", Fate.DOOR_INPUT, false),
             live("C26 the judge", "com.legend.testplan.PlanningOptions$JudgeMode", Fate.KEEP),
             // gone 2026-12-02, L8: the test planner asked the run's style who it was; the doors' one definition holds rule
             // 4 where a judge is chosen (HookRulingTest.theHostIsTheOnlyJudgeAtACompatibilityDoor)
@@ -167,8 +171,9 @@ class SystemOneEditionFinishLineTest extends OneEditionFinishLineTest {
         // the test runner's carriers a test plan never names (L1's review): the audience, the run hook and its hearing,
         // the host judge's forms, the engine-text arm and its collector
         // (com.legend.testexec.HostForms: deleted 2026-12-03, L7's C29b)
+        // (com.legend.testplan.EngineTestText and TextCollector: deleted 2026-12-04 with the arm, the one-seam program's
+        // build 1)
         all.addAll(Set.of("com.legend.test.Audience", "com.legend.testexec.EdgeRun", "com.legend.testexec.EdgeHearing",
-                "com.legend.testplan.EngineTestText", "com.legend.testplan.TextCollector",
                 // the plan texts the harness installs (2026-12-03, census C07a and C07b)
                 "com.legend.testplan.UpstreamPlans"));
         return all;
@@ -180,13 +185,13 @@ class SystemOneEditionFinishLineTest extends OneEditionFinishLineTest {
         // (com.legend.testexec.HostForms: deleted 2026-12-03, L7's C29b)
         all.addAll(Set.of("com.legend.testexec.EdgeRun", "com.legend.testexecutionplan.Edge",
                 "com.legend.testexecutionplan.Extension",
-                "com.legend.testplan.EngineTestText",
+                // (com.legend.testplan.EngineTestText and TextCollector: deleted 2026-12-04 with the arm, the one-seam
+                // program's build 1)
                 // the plan texts the harness installs (2026-12-03, census C07a and C07b)
                 "com.legend.testplan.UpstreamPlans",
                 // closed over the census (L1's review): the audience, the engine-text collector, the run hook's hearing
                 // (the one-form JSON grammar, JsonGrammar: deleted 2026-12-02, L2, census C42)
-                "com.legend.test.Audience",
-                "com.legend.testplan.TextCollector", "com.legend.testexec.EdgeHearing"));
+                "com.legend.test.Audience", "com.legend.testexec.EdgeHearing"));
         return all;
     }
 
@@ -208,13 +213,18 @@ class SystemOneEditionFinishLineTest extends OneEditionFinishLineTest {
             // (com.legend.testexec.HostForms, implemented by compat.CompiledPureHostForms and testexec.LiteHostForms:
             // deleted 2026-12-03, L7's C29b -- the hearing words a caught error)
             Map.entry("com.legend.testexecutionplan.Edge", Set.of("com.legend.compat.CompatEdge", "com.legend.testexecutionplan.NoEdge")),
-            Map.entry("com.legend.testexecutionplan.Extension", Set.of("com.legend.compat.Appeal", "com.legend.compat.EffectTexts", "com.legend.compat.EngineTextJudgment", "com.legend.compat.PrintedSides$Print", "com.legend.compat.RefereeLoad")),
-            // + the product's object, 2026-12-03 (the one-seam audit, 2026-12-03, the user's "we can do A" -- INTERIM under the one-seam goal (AGENTS.md): still a hook, its call sites counted by OneSeamLedgerTest)
-            Map.entry("com.legend.testplan.EngineTestText", Set.of("com.legend.compat.EdgeEngineTestText", "com.legend.testplan.NoEngineTestText")),
+            // 2026-12-04, the one-seam program's build 1: compat.Appeal (now the replay facts' holder, no record) and
+            // compat.EngineTextJudgment, the old arm's records, gone; the door's record, SqlTextAtTheDoor$Judged, in their
+            // place -- a record of the door's input (PENDING THE USER'S WORD as a listed hook type of that seam, with
+            // TypedJudgedAtEdge$Judgment)
+            Map.entry("com.legend.testexecutionplan.Extension", Set.of("com.legend.compat.EffectTexts", "com.legend.compat.PrintedSides$Print", "com.legend.compat.RefereeLoad", "com.legend.compat.SqlTextAtTheDoor$Judged")),
+            // (com.legend.testplan.EngineTestText, by compat.EdgeEngineTestText and testplan.NoEngineTestText: deleted
+            // 2026-12-04 with the arm, the one-seam program's build 1)
             // + the plan texts the harness's door installs, 2026-12-03 (census C07a and C07b of the one-edition program)
             // + the product's object, 2026-12-03 (the one-seam audit, 2026-12-03, the user's "we can do A" -- INTERIM under the one-seam goal (AGENTS.md): still a hook, its call sites counted by OneSeamLedgerTest)
-            Map.entry("com.legend.testplan.UpstreamPlans", Set.of("com.legend.compat.EnginePlanTexts", "com.legend.testplan.NoUpstreamPlans")),
-            Map.entry("com.legend.testplan.TextCollector", Set.of("com.legend.compat.SqlTextVerdicts$Collecting", "com.legend.compat.SqlTextVerdicts$Deferring")));
+            Map.entry("com.legend.testplan.UpstreamPlans", Set.of("com.legend.compat.EnginePlanTexts", "com.legend.testplan.NoUpstreamPlans")));
+            // (com.legend.testplan.TextCollector, by SqlTextVerdicts$Collecting and $Deferring: deleted 2026-12-04 with
+            // the arm, the one-seam program's build 1)
 
     @Override
     protected Map<String, Set<String>> hooks() {

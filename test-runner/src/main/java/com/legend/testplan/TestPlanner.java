@@ -100,7 +100,7 @@ public final class TestPlanner {
             return host;
         }
         TestPlan both = new TestPlan(List.of(), List.of(new TestPlan.Isolated(host, database)),
-                TestPlan.Judge.AGREEMENT, java.util.Map.of(), java.util.Map.of(), host.answersLastVerdict(),
+                TestPlan.Judge.AGREEMENT, java.util.Map.of(), host.answersLastVerdict(),
                 host.session(), host.facts());
         // run as read back from its JSON (F1), as each half was
         return com.legend.testexecutionplan.TestPlanJson.readBack(both);
@@ -120,9 +120,6 @@ public final class TestPlanner {
         boolean systemRouted;
         HostAsserts host = null;
         DatabaseAsserts database = null;
-        // the body's engine-text appeals as its arms planned them, by number: the plan carries those its verdicts name
-        // (step 8b, 2026-11-08)
-        NumberedExtensions textAppeals = null;
         // THE WALL's rule 2 (2026-11-06): the body is PLANNED -- lifted, classed, its environment made, its asserts
         // planned -- with no run started, no session opened and no statement sent, each refused by name (until then
         // only the asserts' planning was scoped, and the system database's session was opened just before it)
@@ -148,7 +145,6 @@ public final class TestPlanner {
                 // (a body typed under one door's comparison setting is planned in that door's style, or refused)
                 bodyEnv.plan().refuseAnothersEdition(typed.specs());
             }
-            textAppeals = bodyEnv == null ? null : bodyEnv.appeals();
             if (systemRouted) {
                 BodyDriver.ExecEnv on = java.util.Objects.requireNonNull(bodyEnv);
                 com.legend.planner.SystemRoutes.Route route = BodyDriver.systemRouteOf(typed.context(),
@@ -202,13 +198,8 @@ public final class TestPlanner {
         // for it before its last statement runs (M5f's audit S1: a caller may refuse the shape); a constant's when the
         // program has run, as the walk answers a folded value at the body's end
         // G11 (the goals of record, 2026-11-07): every test body's plan is portable data -- it survives its JSON
-        if (textAppeals != null) {
-            // the appeals the plan's verdicts name, the plan's own data (the plan-as-data design's step 8b, 2026-11-08):
-            // heard at their verdicts' steps, decided after the run from these records. Under lite's own rules the
-            // verdicts name none, so the plan carries none; whatever the rules, a plan naming an appeal it does not
-            // carry is refused (PlannedAppeals.requireCarried, the slice 2 invariant audit's D2)
-            plan = plan.withExtensionsByVerdict(textAppeals.byVerdict(plan));
-        }
+        // (the appeals the plan's verdicts named, attached here by number: deleted with the old SQL-text arm and the
+        // hold, the one-seam program's build 1, 2026-12-04)
         // guard 3, hard everywhere (docs/PLAN_AS_DATA_2026_11_07.md 2.10; step 8's F1, done by step 9, 2026-11-30): the
         // run reads the plan READ BACK from its JSON, never the planner's objects -- on every lane, where it had been the
         // corpus lanes' switch (-Dlegend.diagnostics=decoded-plan) and every other run read the planner's objects

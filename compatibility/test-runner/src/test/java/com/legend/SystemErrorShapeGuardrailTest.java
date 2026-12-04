@@ -45,18 +45,22 @@ class SystemErrorShapeGuardrailTest extends ErrorShapeGuardrailTest {
             // there raised it (the rows leg's decline, or a fault); nothing judged at the catch
             // 3 -> 2 + 1 (2026-11-09, slice 5: the rows leg's read of our rows, decided after the run, is the test's
             // run's -- SqlTextRuns -- the planning's two catches stay here)
-            Map.entry("SqlTextVerdicts.java", 2),
+            // 2 -> 1 (2026-12-04, the one-seam program's build 1, a shrink: the old arm's sideAhead deleted with the arm --
+            // a carried side's planning failure is handed over by the test planner's node planning, EdgeJudgedPlans,
+            // below; lookThrough's stays, the door's shapes)
+            Map.entry("SqlTextVerdicts.java", 1),
             // 2026-11-16 (W9's judge half, S2c, E-Java): the engine-text arm's recognition, product-side
             // (EngineTestText.reachesThroughHelpers): an un-inlinable helper is no producer, as the arm itself reads it
             // (the arm's own lookThrough, compat.SqlTextVerdicts, keeps its two)
             // moved 2026-11-17 with the hook's gates (census C4: reachesThroughHelpers's un-inlinable helper), from
             // testplan/EngineTestText.java to the edge's implementation
-            Map.entry("EdgeEngineTestText.java", 1),
+            // (EdgeEngineTestText.java, 1: deleted 2026-12-04 with the old arm, the one-seam program's build 1; a shrink)
             // the rows leg's read of our rows, decided after the run, in core/src/edge_harness since 2026-11-26 (the
             // edition program's step 9, slice 1). BACK (2026-11-30, step 9's S0, the PR #141 audit's finding 9: the
             // guard scans core/src/edge_harness again; slice 1's "GONE DOWN" removed the row when the file left the
             // scan, and a row moves with its file)
-            Map.entry("SqlTextRuns.java", 1),
+            // (SqlTextRuns.java, 1: the rows leg's read of our rows after the run, deleted 2026-12-04 with the hold, the
+            // one-seam program's build 1 -- the rows are a side the run read at the verdict; a shrink)
             // (AgreementArm.java's 1 went: 2026-11-17, (b) of the orchestrator's order: the fused agreement path deleted; IsolatedRun's one, below, takes its place: net 0)
             // 2026-11-17 (isolated BOTH, the orchestrator's ruling): IsolatedRun.runAlone records how a judge's run
             // ENDED -- the failure is data compared with the other judge's -- then the host's failure is rethrown or
@@ -107,6 +111,12 @@ class SystemErrorShapeGuardrailTest extends ErrorShapeGuardrailTest {
             // place of the assert's failure where the root fails: the user's lazy rule. Nothing swallowed; the count
             // unchanged
             Map.entry("AssertVerdicts.java", 3),
+            // NEW, PENDING THE USER'S WORD (2026-12-04, the one-seam program's build 1): the node's carried side whose
+            // PLANNING fails is handed to the edge as a value, by the base's own partition (a java.* exception rethrown,
+            // a class the plan lists recorded, any other its class name and message) -- the old arm's sideAhead catch in
+            // SqlTextVerdicts (above, -1), moved to the test planner's generic plan of the node; nothing judged at the
+            // catch
+            Map.entry("EdgeJudgedPlans.java", 1),
             // 0 -> 1 (2026-11-04, the assert bar): HostSides.planChecked -- a check whose sides fail to plan is
             // planned again without its caller's message where the message is what raised (planning its own sides
             // again raises theirs), the message's failure the judgment's raise where the assert fails

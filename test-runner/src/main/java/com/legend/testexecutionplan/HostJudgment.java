@@ -19,8 +19,8 @@ import java.util.Set;
  * keyed pair restricts to, the byte verdict's static gates. {@code com.legend.testexec.HostJudgments.judge} switches on the record and runs
  * that one Java function over the rows and the facts. Part of a test body's plan (the plan-as-data design's step 4,
  * 2026-11-08: docs/PLAN_AS_DATA_2026_11_07.md 2.2): data alone -- no compiler object, no typed tree, no model, no
- * closure; an edge-judged comparison's APPEAL is named by its number ({@link EdgeJudged}), the plan's own record by verdict
- * ({@code TestPlan.extensionsByVerdict}, step 8b).
+ * closure; an edge-judged comparison carries the edge's own record ({@link EdgeJudged}; until the one-seam program's
+ * build 1, 2026-12-04, its APPEAL was named by its number, the plan's own record by verdict, step 8b).
  */
 public sealed interface HostJudgment permits HostJudgment.AllRows, HostJudgment.Rows, HostJudgment.Unrolled, HostJudgment.TdsEquivalent, HostJudgment.GridPair, HostJudgment.Size,
         HostJudgment.Contains, HostJudgment.Tolerance, HostJudgment.Condition, HostJudgment.Subset,
@@ -286,26 +286,22 @@ public sealed interface HostJudgment permits HostJudgment.AllRows, HostJudgment.
         }
     }
 
-    /** A comparison the COMPATIBILITY EDGE judges (census C3, 2026-11-17, the orchestrator's ruling: its facts the
-     *  edge's own record, opaque here, {@code judgment}, written by the edge's codec under its own tag): its two sides
-     *  are the step's; its APPEAL named by its number in the body ({@code appeal}): the plan's record by verdict, heard
-     *  at the step and decided after the run (step 8b, 2.7); the statement origin a side the step runs is read under
-     *  ({@code sideOrigin}: an exec origin's name, or null); whether its answer is counted on the census's routed line
-     *  ({@code counted}). The product runs none: its run refuses it by name ({@code NoEdgeRun}).
-     *  For an assert a compatibility door handed its edge (the one-seam program's build 1, 2026-12-04:
-     *  {@code TypedJudgedAtEdge}), {@code reads} holds each of its carried sides as the planner planned it -- its index
-     *  among the verdict's sides, or the failure its planning raised -- and {@code on} the target they read: the
-     *  planner's facts about sides it plans for any assert, handed over; the edge's record is {@code judgment}. */
-    record EdgeJudged(Extension judgment, int appeal, @Nullable String sideOrigin, boolean counted,
-            List<CarriedRead> reads, com.legend.executionplan.ExecutionPlan.@Nullable Target on)
-            implements HostJudgment {
+    /** An assert a COMPATIBILITY DOOR handed its edge (the one-seam program's build 1, 2026-12-04:
+     *  {@code TypedJudgedAtEdge}), judged by the edge at its verdict step (census C3, 2026-11-17, the orchestrator's
+     *  ruling: its facts the edge's own record, opaque here, {@code judgment}, written by the edge's codec under its own
+     *  tag): its compared sides are the step's first sides; {@code reads} holds each of its carried sides as the planner
+     *  planned it -- its index among the verdict's sides, or the failure its planning raised -- and {@code on} the
+     *  target they read: the planner's facts about sides it plans for any assert, handed over. The statement origin a
+     *  side the step runs is read under ({@code sideOrigin}: an exec origin's name, or null) and whether its answer is
+     *  counted on the census's routed line ({@code counted}) are the door's census labels. The product runs none: its
+     *  run refuses it by name ({@code NoEdgeRun}). (Its APPEAL's number, the plan's record by verdict heard at the step
+     *  and decided after the run: deleted with the old SQL-text arm and the hold.) */
+    record EdgeJudged(Extension judgment, @Nullable String sideOrigin, boolean counted, List<CarriedRead> reads,
+            com.legend.executionplan.ExecutionPlan.Target on) implements HostJudgment {
         public EdgeJudged {
+            java.util.Objects.requireNonNull(judgment, "judgment");
             reads = List.copyOf(reads);
-        }
-
-        /** An edge-judged comparison of the old engine-text arm: no carried sides. */
-        public EdgeJudged(Extension judgment, int appeal, @Nullable String sideOrigin, boolean counted) {
-            this(judgment, appeal, sideOrigin, counted, List.of(), null);
+            java.util.Objects.requireNonNull(on, "on");
         }
     }
 

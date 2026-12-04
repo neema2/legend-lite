@@ -295,11 +295,12 @@ public final class AssertVerdicts {
         return com.legend.testexecutionplan.Failures.planned(e, where);
     }
 
-    /** A statement-root HELPER call: a user function that is neither a root engine-text arm nor a verdict native
-     *  (the test-is-the-product plan's M10c item 4; {@code BodyDriver.helperAssertRoot} says what it reduces to). */
+    /** A statement-root HELPER call: a user function that is no verdict native (the test-is-the-product plan's M10c
+     *  item 4; {@code BodyDriver.helperAssertRoot} says what it reduces to; a root engine-text arm's helper was none
+     *  until the old arm's gates went, the one-seam program's build 1, 2026-12-04: the door claims such a call). */
     static boolean isHelperCall(TypedSpec bare, BodyDriver.ExecEnv env) {
         String fqn = calleeFqn(bare);
-        return fqn != null && bare instanceof TypedUserCall && !EngineTextGates.isRoot(env, fqn)
+        return fqn != null && bare instanceof TypedUserCall
                 && NativeFn.Verdict.of(com.legend.compiler.spec.typed.Calls.calleeIdOf(bare)).isEmpty();
     }
 
@@ -739,7 +740,7 @@ public final class AssertVerdicts {
         SpliceHook hook = rawHook == null ? null : rawHook::apply;
         if (bare instanceof com.legend.compiler.spec.typed.TypedJudgedAtEdge judged) {
             // an assert a compatibility door handed its edge (the one-seam program's build 1), planned generically
-            return planJudgedAtEdge(judged, letPrefix, specs, env, hook);
+            return EdgeJudgedPlans.plan(judged, letPrefix, specs, env, hook);
         }
         // (a lineage tree print against its golden: the compatibility door's rewrite since step 9's S10, 2026-11-30)
         if (quantifiedForm(bare) != null) {
@@ -766,13 +767,11 @@ public final class AssertVerdicts {
             }
             return null;
         }
-        // the three engine-text ROOT arms (the test-is-the-product plan's M10b) are planned by the arm the walk runs
-        // for them, under no family (the walk counts none before a root arm); every other callee is a verdict
-        // function, planned under its family
-        boolean root = EngineTextGates.isRoot(env, fqn);
-        NativeFn.Verdict fn = root ? null
-                : NativeFn.Verdict.of(com.legend.compiler.spec.typed.Calls.calleeIdOf(bare)).orElse(null);
-        if (!root && fn == null) {
+        // every callee is a verdict function, planned under its family, or a helper (the old arm's three ROOT arms,
+        // planned by the arm under no family: deleted with its gates, the one-seam program's build 1, 2026-12-04 --
+        // the door claims those asserts)
+        NativeFn.Verdict fn = NativeFn.Verdict.of(com.legend.compiler.spec.typed.Calls.calleeIdOf(bare)).orElse(null);
+        if (fn == null) {
             // a HELPER call at the root (the test-is-the-product plan's M10c item 4): the walk inlines it and
             // adjudicates its reduced root where that root asserts a class value or reads a string entry
             // (BodyDriver.helperAssertRoot); planned the same. Reported under the call the body spells: the walk's
@@ -789,118 +788,32 @@ public final class AssertVerdicts {
             return rewritten == null ? null : new HostAssert(listenerName(bare), rewritten.family(),
                     rewritten.wantEqual(), rewritten.check(), rewritten.beforeTheArm());
         }
-        String name = fn == null ? null : fn.bareName();
+        String name = fn.bareName();
         // a caller's failure message (the asserts-as-plan-nodes program, step 2, 2026-11-04): the family's arm plans the
         // base overload, the message one more side its failure raises (HostJudge.messaged)
-        com.legend.compiler.spec.AssertMessages.Split split = fn == null ? null
-                : com.legend.compiler.spec.AssertMessages.split(bare, specs);
+        com.legend.compiler.spec.AssertMessages.Split split = com.legend.compiler.spec.AssertMessages.split(bare, specs);
         TypedSpec armRoot = split == null ? bare : split.base();
         HostSides.Check check;
         try {
-            check = fn == null ? EngineTextGates.armFor(bare, letPrefix, specs, env, hook)
-                    : planArm(fn, fn.bareName(), armRoot, letPrefix, specs, env, hook);
+            check = planArm(fn, fn.bareName(), armRoot, letPrefix, specs, env, hook);
         } catch (RuntimeException e) {
-            // the arm's classification raised under its family (none for a root arm): raised at the assert's turn,
-            // the family counted first, as adjudicate counts it before the arm (N2)
+            // the arm's classification raised under its family: raised at the assert's turn, the family counted
+            // first, as adjudicate counts it before the arm (N2)
             return HostAssert.raising(listenerName(bare), name, com.legend.testexecutionplan.Failures.planned(e, "AssertVerdicts.planHost: the arm's classification"));
         }
-        if (EngineTextGates.notAConstant(env, check)) {
-            // a text side the arm would evaluate by a statement at the assert's turn: the walk's (the census names
-            // the side's kind and planned root, then the assert's shape)
-            unplanned(bare, specs, "text not a constant: " + EngineTextGates.why(env, check) + ": "
-                    + shapeOf(bare));
-            return null;
-        }
+        // (the old arm's not-a-constant text side and its TOTAL dual golden, assertEquals(upgraded, actual) where no
+        // text arm applied: deleted with its gates, the one-seam program's build 1, 2026-12-04 -- the corpus's door
+        // claims a dual golden or rewrites it so, SqlTextAtTheDoor.marked)
         if (check == null) {
-            if (com.legend.compiler.element.type.PlatformTypes.ASSERT_EQUALS_DUAL_GOLDEN.equals(fqn)
-                    && bare instanceof TypedUserCall hroot && hroot.args().size() == 3) {
-                // the arm is TOTAL (adjudicate): where no text arm applies, the function's own meaning on our H2 is
-                // assertEquals(upgraded, actual), planned as that verdict
-                TypedSpec asEquals = com.legend.compiler.spec.AssertConditions.assertEqualsOf(hroot.args().get(1),
-                        hroot.args().get(2), specs);
-                if (asEquals == null) {
-                    unplanned(bare, specs, "dual-golden rewrite declined: " + shapeOf(bare));
-                }
-                HostAssert rewritten = asEquals == null ? null : planHost(asEquals, letPrefix, specs, env, rawHook);
-                // reported under the call the body spells, as the walk reports it (the M10b audit's S3)
-                return rewritten == null ? null : new HostAssert(listenerName(bare), rewritten.family(),
-                        rewritten.wantEqual(), rewritten.check(), rewritten.beforeTheArm());
-            }
             if (fn != NativeFn.Verdict.ASSERT_EQUALS && fn != NativeFn.Verdict.ASSERT_NOT_EQUALS) {
                 unplanned(bare, specs, "arm declined: " + shapeOf(bare));
             }
             return null;
         }
-        boolean wantEqual = fn == null || fn != NativeFn.Verdict.ASSERT_NOT_EQUALS
+        boolean wantEqual = fn != NativeFn.Verdict.ASSERT_NOT_EQUALS
                 && fn != NativeFn.Verdict.ASSERT_FALSE && fn != NativeFn.Verdict.ASSERT_NOT_EMPTY;
         HostSides.Check planned = split == null ? check : HostJudge.messaged(check, split.message(), hook);
         return new HostAssert(listenerName(bare), name, wantEqual, planned);
-    }
-
-    /**
-     * AN ASSERT A COMPATIBILITY DOOR HANDED ITS EDGE ({@code TypedJudgedAtEdge}; the one-seam program's build 1,
-     * 2026-12-04, from spikes E and E4), planned as any assert's sides are, knowing nothing of what the edge judges: its
-     * compared sides as any side (a constant the step's constant, any other read at the step); each carried side on the
-     * environment the body's appeals read, after the statement's lets and the node's carried lets, read always; every
-     * side under the node's context where it names one. A carried side whose PLANNING fails is handed to the edge as a
-     * value, by the base's own partition, class for class (the old arm's {@code SideAhead}): a Java exception is
-     * thrown (a defect fails loud), a class the plan's closed list names rides as its record, any other as its simple
-     * class name and message; a carried side's RUN failure raises at the step, as any side's read. The door's record
-     * rides in the judgment, with the census labels the door wrote and the target the carried sides read.
-     */
-    static HostAssert planJudgedAtEdge(com.legend.compiler.spec.typed.TypedJudgedAtEdge j, List<TypedSpec> letPrefix,
-            SpecCompiler specs, BodyDriver.ExecEnv env, @com.legend.base.Nullable SpliceHook hook) {
-        com.legend.testexecutionplan.Extension record = JudgePlans.edgeRecord(j);
-        BodyDriver.ExecEnv sideEnv = underContext(env, j.context());
-        List<HostSides.Ask> asks = new java.util.ArrayList<>(j.compared().size() + j.carried().size());
-        for (TypedSpec side : j.compared()) {
-            // planned where the step plans its asks: a planning failure is the assert's raise at its turn there
-            asks.add(new HostSides.Ask(side, false, HostSides.Fold.TOKENS, hook, j.context() == null ? null : sideEnv));
-        }
-        BodyDriver.ExecEnv at = env.appealOn() != null ? env.appealOn() : env;
-        BodyDriver.ExecEnv carriedEnv = underContext(at.withPlan(at.plan().withOwnQueryLets()), j.context());
-        List<TypedSpec> lets = new java.util.ArrayList<>(letPrefix);
-        lets.addAll(j.carriedLets());
-        List<HostJudgment.CarriedRead> reads = new java.util.ArrayList<>(j.carried().size());
-        for (TypedSpec carried : j.carried()) {
-            try {
-                JudgePlans.plannedSide(carried, lets, specs, carriedEnv, false, HostSides.Fold.TOKENS, hook);
-            } catch (RuntimeException e) {
-                reads.add(carriedFailure(e));
-                continue;
-            }
-            reads.add(new HostJudgment.CarriedRead(asks.size(), null, null, null));
-            asks.add(new HostSides.Ask(carried, false, HostSides.Fold.TOKENS, hook, carriedEnv, j.carriedLets()));
-        }
-        HostJudgment.EdgeJudged judged = new HostJudgment.EdgeJudged(record,
-                com.legend.testexecutionplan.RootLoop.NO_APPEAL, j.origin(), j.counted(), reads, at.target());
-        return new HostAssert(j.name(), j.family(), true, new HostSides.Check(asks, judged));
-    }
-
-    /** A carried side whose planning raised {@code e}, as a value: the base's partition (above). */
-    private static HostJudgment.CarriedRead carriedFailure(RuntimeException e) {
-        if (e.getClass().getName().startsWith("java.")) {
-            throw e;
-        }
-        boolean listed = e instanceof com.legend.testexecutionplan.Failure.Kinded
-                || e instanceof com.legend.error.RecordedAsAFailedAssert
-                || com.legend.testexecutionplan.Failure.Kind.named(e.getClass().getName()) != null;
-        return listed
-                ? new HostJudgment.CarriedRead(null, com.legend.testexecutionplan.Failures.of(e,
-                        "AssertVerdicts.planJudgedAtEdge: a carried side"), null, null)
-                : new HostJudgment.CarriedRead(null, null, e.getClass().getSimpleName(), String.valueOf(e.getMessage()));
-    }
-
-    /** {@code env} with {@code context} its frame and the frame's table replaces, as any frame's; itself where there
-     *  is none. */
-    private static BodyDriver.ExecEnv underContext(BodyDriver.ExecEnv env,
-            com.legend.compiler.spec.typed.@com.legend.base.Nullable ExecutionContext context) {
-        if (context == null) {
-            return env;
-        }
-        BodyDriver.ExecEnv framed = env.withFrame(context);
-        java.util.Map<String, String> tr = framed.postProcessors().tableReplace();
-        return tr.isEmpty() ? framed : framed.withTableReplace(tr);
     }
 
     /** Whether {@code is(left, right)} compares two PRIMITIVE values (both statically of a primitive type):
@@ -937,27 +850,8 @@ public final class AssertVerdicts {
                     yield HostJudge.planCondition(name, com.legend.compiler.spec.AssertConditions.sameSides(args.get(0),
                             args.get(1), specs), wantEqual, hook);
                 }
-                // the engine-text arm declining is no decline of the assert: the generic path below plans most such
-                // shapes (a plan handle's Boolean, M10c item 8's gate); the census names it on a final decline alone
-                boolean armDeclined = false;
-                if (EngineTextGates.reachesUpstreamText(env, name, wantEqual, args, letPrefix, specs)) {
-                    // the engine-text arm (M10b): a producer shape planned under a collector, its two texts the step's
-                    // sides (the golden a constant; ours a constant or a side the step reads, M10c item 8); null where
-                    // the arm declines the shape, and the generic path below is the walk's
-                    HostSides.Check engineText = EngineTextGates.armFor(bare, letPrefix, specs, env, hook);
-                    if (EngineTextGates.notAConstant(env, engineText)) {
-                        // a text side the arm would evaluate by a statement at the assert's turn: the walk's, not
-                        // the generic equality's (which would compare the texts the arm appeals)
-                        unplanned(bare, specs, "equals: text not a constant: "
-                                + EngineTextGates.why(env, engineText) + ": " + shapeOf(bare));
-                        yield null;
-                    }
-                    if (engineText != null) {
-                        yield engineText;
-                    }
-                    armDeclined = true;
-                }
-                String after = armDeclined ? " after the engine-text arm declined" : "";
+                // (the engine-text arm, asked first where the sides reached upstream's text: deleted with its gates,
+                // the one-seam program's build 1, 2026-12-04 -- the corpus's door claims such an assert)
                 if (com.legend.compiler.element.type.Type.isRelation(args.get(0).info().type())
                         && com.legend.compiler.element.type.Type.isRelation(args.get(1).info().type())) {
                     yield HostJudge.planGridPair(name, wantEqual, args, true, hook);
@@ -965,7 +859,7 @@ public final class AssertVerdicts {
                 boolean gridPair = tabularShaped(args.get(0)) || tabularShaped(args.get(1));
                 HostSides.Check equals = HostJudge.planEquals(name, wantEqual, args, gridPair, letPrefix, env, hook);
                 if (equals == null) {
-                    unplanned(bare, specs, "equals: planEquals declined" + after + ": " + shapeOf(bare));
+                    unplanned(bare, specs, "equals: planEquals declined: " + shapeOf(bare));
                 }
                 yield equals;
             }

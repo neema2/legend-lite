@@ -2,10 +2,11 @@
 # SPDX-License-Identifier: Apache-2.0
 
 # THE TESTS' HARNESS UNDER THE COMPATIBILITY RULES (step 9's S5, 2026-11-30; until then core/src/edge_harness, the edition
-# program's step 9, slices 1 and 2): TEST MACHINERY, testonly -- the compatibility appeals' run side (the run's hook
-# AppealRun, the appeals it hears, their decision after the run, the referee's SPI and its raw-SQL ledger), the recorder
+# program's step 9, slices 1 and 2): TEST MACHINERY, testonly -- the compatibility edge's run side (the run's hook
+# AppealRun, the hearing it opens, the referee's SPI and its raw-SQL ledger), the recorder
 # a harness hands the test planner (CompatEdge) and its records, the plan's codec for all of them (registered through
-# META-INF/services), the SQL-text assert's arm (EdgeEngineTestText, SqlTextVerdicts, SqlTextReferee) and the tests'
+# META-INF/services), the SQL-text assert recognised at the door (SqlTextAtTheDoor, SqlTextVerdicts, SqlTextReferee;
+# the one-seam program's build 1, 2026-12-04: until then the old arm, EdgeEngineTestText) and the tests'
 # render target (HarnessText: the edge's styles with the corpus's DuckDB and Postgres hooks). Only the harnesses that run
 # under the compatibility rules take it (core's edge tests, the corpus, the PCT lanes), and no shipped artifact can. A
 # lane that decodes a plan holding the edge's records needs this jar on its classpath.

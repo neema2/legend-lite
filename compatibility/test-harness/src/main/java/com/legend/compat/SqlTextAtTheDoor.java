@@ -63,13 +63,15 @@ public final class SqlTextAtTheDoor {
      * @param contract     a written dialect the reference cannot replay (no rows are read), or none
      * @param temps        the named in-list temps the golden reads (the population temp route)
      */
-    record Judged(String name, @Nullable String golden, boolean strip, boolean population, boolean messaged,
+    public record Judged(String name, @Nullable String golden, boolean strip, boolean population, boolean messaged,
             @Nullable String mappingFqn, @Nullable String classFqn, boolean extentSubset, boolean ordered,
             @Nullable List<String> sortKeys, Appeal.@Nullable InListSeed seed, Appeal.Enums enums,
             @Nullable Map<String, String> spellings, @Nullable Map<String, List<String>> planBindings,
             @Nullable String contract, List<Appeal.TempTable> temps)
             implements TypedJudgedAtEdge.Judgment, Extension {
-        Judged {
+        public Judged {
+            java.util.Objects.requireNonNull(name, "name");
+            java.util.Objects.requireNonNull(enums, "enums");
             temps = List.copyOf(temps);
         }
     }
@@ -132,8 +134,12 @@ public final class SqlTextAtTheDoor {
                 }
                 live.addAll(com.legend.compiler.spec.typed.FreeVars.of(st));
                 if (st instanceof TypedJudgedAtEdge j) {
-                    live.addAll(com.legend.compiler.spec.typed.FreeVars.of(j.carried()));
-                    live.addAll(com.legend.compiler.spec.typed.FreeVars.of(j.carriedLets()));
+                    for (TypedSpec read : j.carried()) {
+                        live.addAll(com.legend.compiler.spec.typed.FreeVars.of(read));
+                    }
+                    for (TypedSpec carriedLet : j.carriedLets()) {
+                        live.addAll(com.legend.compiler.spec.typed.FreeVars.of(carriedLet));
+                    }
                 }
             }
         }
@@ -145,13 +151,23 @@ public final class SqlTextAtTheDoor {
     private static List<TypedSpec> prefixOf(List<TypedSpec> lets) {
         List<TypedSpec> out = new ArrayList<>(lets.size());
         for (TypedSpec s : lets) {
-            TypedSpec rhs = com.legend.planner.LetPlanner.rhs((TypedLet) s);
+            TypedSpec rhs = rhs((TypedLet) s);
             if (rhs instanceof TypedNativeCall nc && com.legend.builtin.NativeFn.Handle.runsAFrame(nc.callee().id())) {
                 continue;
             }
             out.add(s);
         }
         return out;
+    }
+
+    /** {@code let}'s right-hand side under its execution contexts, each {@code from} looked through (as the planner reads
+     *  it, {@code planner.LetPlanner.rhs}: the typed tree's own shape, read here so the door reaches no planner). */
+    private static TypedSpec rhs(TypedLet let) {
+        TypedSpec rhs = let.value();
+        while (rhs instanceof com.legend.compiler.spec.typed.TypedFrom rf) {
+            rhs = rf.source();
+        }
+        return rhs;
     }
 
     /**
@@ -481,7 +497,7 @@ public final class SqlTextAtTheDoor {
         com.legend.compiler.spec.typed.ExecutionContext base = frame == null
                 ? com.legend.compiler.spec.typed.ExecutionContext.NONE : frame;
         com.legend.compiler.spec.typed.ExecutionContext legCtx =
-                EdgeEngineTestText.TO_NON_EXECUTABLE_SQL_STRING.equals(producer.fqn()) ? nonExecutable(base) : base;
+                SqlTextVerdicts.TO_NON_EXECUTABLE_SQL_STRING.equals(producer.fqn()) ? nonExecutable(base) : base;
         List<TypedSpec> lamLets = lam.body().subList(0, lam.body().size() - 1);
         List<TypedLet> stmtLets = SqlTextVerdicts.statementLets(lam);
         String golden = literal(goldenSide, prefix);
@@ -600,7 +616,7 @@ public final class SqlTextAtTheDoor {
             return null;
         }
         TypedLet frameLet = com.legend.compiler.spec.typed.Lets.binding(lets, rv.name());
-        TypedSpec rhs = frameLet == null ? null : com.legend.planner.LetPlanner.rhs(frameLet);
+        TypedSpec rhs = frameLet == null ? null : rhs(frameLet);
         if (rhs instanceof com.legend.compiler.spec.typed.TypedVariable) {
             TypedSpec b = com.legend.compiler.spec.typed.Lets.bound(rhs, lets);
             if (b instanceof TypedNativeCall) {
@@ -745,7 +761,8 @@ public final class SqlTextAtTheDoor {
      * the harness's words. A messaged assert's failure is the caller's message, then the rows' sentence.
      */
     static com.legend.testexecutionplan.TypedSide judged(Judged d, HostJudgment.EdgeJudged j,
-            List<com.legend.testexecutionplan.TypedSide> sides, Appeals run) {
+            List<com.legend.testexecutionplan.TypedSide> sides, @Nullable SqlReplayReferee referee,
+            com.legend.testexecutionplan.@Nullable AssertListener listener) {
         int carried = d.contract() != null ? 0 : d.population() ? 2 : 1;
         if (j.reads().size() != carried) {
             throw new IllegalStateException(d.name() + ": the plan carries " + j.reads().size() + " of the assert's "
@@ -756,7 +773,7 @@ public final class SqlTextAtTheDoor {
             throw new IllegalStateException(d.name() + ": the verdict step's golden is not the golden the door read");
         }
         String golden = d.strip() ? SqlTextReferee.stripChainedPlanWarning(read) : read;
-        String failure = failure(d, j, sides, golden, run);
+        String failure = failure(d, j, sides, golden, referee, listener);
         if (failure == null) {
             return com.legend.testexecutionplan.Verdicts.ok();
         }
@@ -772,11 +789,12 @@ public final class SqlTextAtTheDoor {
 
     /** Why the door's assert {@code d} fails, or null where it holds. */
     private static @Nullable String failure(Judged d, HostJudgment.EdgeJudged j,
-            List<com.legend.testexecutionplan.TypedSide> sides, String golden, Appeals run) {
+            List<com.legend.testexecutionplan.TypedSide> sides, String golden, @Nullable SqlReplayReferee referee,
+            com.legend.testexecutionplan.@Nullable AssertListener listener) {
         if (d.contract() != null) {
             // the old arm's foreign-dialect residue (its "foreign-dialect:" decline): no reference database replays
             // the dialect, and no text of ours is written
-            run.declined(d.name(), "foreign-dialect:" + d.contract());
+            SqlTextRuns.declinedTo(listener, d.name(), "foreign-dialect:" + d.contract());
             return d.name() + " (sql-text, " + d.contract() + " — no reference database replays this dialect, and no"
                     + " text of ours is written)";
         }
@@ -793,7 +811,7 @@ public final class SqlTextAtTheDoor {
                 cls = String.valueOf(rows.unlistedClass());
                 msg = rows.unlistedMessage();
             }
-            run.declined(d.name(), "rows-underivable");
+            SqlTextRuns.declinedTo(listener, d.name(), "rows-underivable");
             return d.name() + " (sql-text, rows underivable — " + cls + ": " + msg + ")";
         }
         com.legend.testexecutionplan.TypedSide population = null;
@@ -811,7 +829,21 @@ public final class SqlTextAtTheDoor {
         }
         com.legend.testexecutionplan.TypedSide ourRows = sides.get(rows.side());
         enumsHeld(d, ourRows);
-        return run.rowsAtTheDoor(appeal(d, j, golden), golden, ourRows, population);
+        // what the golden replays, for a plan's text: its holes filled with the referee's bindings, in the holes' names'
+        // order whatever map holds them -- one SQL node replays itself, a plan of several or a template operation is the
+        // referee's plan replay
+        String replaySql = null;
+        String goldenPlan = null;
+        if (d.spellings() != null) {
+            String filled = golden;
+            for (var e : new java.util.TreeMap<>(d.spellings()).entrySet()) {
+                filled = filled.replace("${" + e.getKey() + "}", e.getValue());
+            }
+            replaySql = filled.contains("${") ? null : SqlTextVerdicts.planReplaySql(filled);
+            goldenPlan = replaySql == null ? golden : null;
+        }
+        return SqlTextRuns.rowsAtTheDoor(d, j.on(), golden, replaySql, goldenPlan, referee, listener, ourRows,
+                population);
     }
 
     /** The referee reads a column as an enumeration only where its type is in the door's set, so a column of our rows
@@ -829,25 +861,5 @@ public final class SqlTextAtTheDoor {
                         + " class): the referee would read it as no enumeration");
             }
         }
-    }
-
-    /** The appeal's facts, made from the door's record, the target the rows read and, for a plan's text, what the
-     *  golden replays (its holes filled with the referee's bindings, in the holes' names' order whatever map holds
-     *  them: one SQL node replays itself, a plan of several or a template operation is the referee's plan replay). */
-    private static Appeal appeal(Judged d, HostJudgment.EdgeJudged j, String golden) {
-        String replaySql = null;
-        String goldenPlan = null;
-        if (d.spellings() != null) {
-            String filled = golden;
-            for (var e : new java.util.TreeMap<>(d.spellings()).entrySet()) {
-                filled = filled.replace("${" + e.getKey() + "}", e.getValue());
-            }
-            replaySql = filled.contains("${") ? null : SqlTextVerdicts.planReplaySql(filled);
-            goldenPlan = replaySql == null ? golden : null;
-        }
-        return new Appeal(0, d.name(), Appeal.Kind.ROWS, null, new Appeal.Rows(Appeal.Read.NONE, Appeal.Read.NONE,
-                replaySql, d.mappingFqn(), d.classFqn(), d.extentSubset(), d.ordered(), d.sortKeys(), goldenPlan,
-                d.planBindings() == null ? Map.of() : d.planBindings(), d.temps(), d.seed(),
-                java.util.Objects.requireNonNull(j.on(), "the target the rows read"), d.enums()));
     }
 }

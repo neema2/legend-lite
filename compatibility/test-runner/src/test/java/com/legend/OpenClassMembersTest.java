@@ -67,21 +67,8 @@ class OpenClassMembersTest {
                     )),
             // (B12, sql.dialect.DateTimePrintText: deleted 2026-11-17 with train 7's B12 close, a8b7e2e32e -- the edge's
             // PureDateTimePrint composed legend-pure's DateTime print until 2026-11-26, deleted with step 8)
-            // C4 (a ruled hook)
-            Map.entry("com.legend.testplan.EngineTestText", Set.of(
-                    "public abstract boolean isRoot(java.lang.String)",
-                    "public abstract boolean notAConstant(com.legend.testplan.HostSides$Check)",
-                    "public abstract boolean reachesUpstreamText(java.lang.String, boolean, java.util.List<com.legend.compiler.spec.typed.TypedSpec>, java.util.List<com.legend.compiler.spec.typed.TypedSpec>, com.legend.compiler.spec.SpecCompiler)",
-                    // (tryArm, tryArmDualGolden, tryArmSameSql and batchTexts, the database judge's asks: deleted,
-                    // NARROWS A HOOK THE USER RULED -- A4 of the compatibility program, stage A ratified by the user
-                    // 2026-11-19; moved down by the user's ruling of 2026-11-19 ~20:45 ("Approved to move guards
-                    // down"))
-                    "public abstract com.legend.testplan.TextPlanned plan(com.legend.testplan.TextAsk)",
-                    // (J41's gate(Extension, Supplier), the edge's engine-text arm answering its own database gate:
-                    // deleted, NARROWS A HOOK THE USER RULED -- A4 of the compatibility program, stage A ratified by
-                    // the user 2026-11-19; moved down by the user's ruling of 2026-11-19 ~20:45 ("Approved to move
-                    // guards down"))
-                    "public abstract java.lang.String why(com.legend.testplan.HostSides$Check)")),
+            // (C4, the ruled hook testplan.EngineTestText -- isRoot, notAConstant, reachesUpstreamText, plan, why: deleted
+            // 2026-12-04 with the old SQL-text arm, the one-seam program's build 1; NARROWS THE RULED HOOKS, a shrink)
                     // (K10b's members: recording and siteWords, a fresh recorder of one body's planning call and the
                     // test door's one read of its raise-site words; sizeWords, a required side's no-rows refusal in
                     // legend-pure's words -- deleted, stage B's B1, 2026-11-20, errors as records: the run raises the refusal as its record; a down move, the user's standing approval and D2 of 2026-11-20 ~17:00)
@@ -97,45 +84,15 @@ class OpenClassMembersTest {
                     // (notAConstantError: deleted 2026-11-18 by E-Java's train-17 item 5, 645c3e4464 -- NotAConstant is the
                     // edge's, raised by its collector)
                     "private <init>()",
-                    // 11 forwarders gone with train 16 b836ff636f (2026-11-18, the GUARD stream's re-pin): F's J40 census
-                    // (boundContext, sqlTextInputs, query, mapping, dialect, runtime) and E-Java's J40 (replayFacts,
-                    // noReplayGates, extentSubset, ordered, sortKeys) -- the referee's gates and the SQL-text inputs are
-                    // the edge's
-                    "public static boolean values(com.legend.testplan.JudgePlans$PlannedSide)",
-                    "public static com.legend.compiler.element.ModelContext ctx(com.legend.testplan.BodyDriver$ExecEnv)",
-                    "public static com.legend.compiler.spec.SpecCompiler specs(com.legend.testplan.TextAsk)",
-                    "public static com.legend.compiler.spec.typed.ExecutionContext frame(com.legend.testplan.BodyDriver$ExecEnv)",
-                    "public static com.legend.compiler.spec.typed.TypedSpec bare(com.legend.testplan.TextAsk)",
-                    "public static com.legend.compiler.spec.typed.TypedSpec splice(com.legend.testplan.AssertVerdicts$SpliceHook, com.legend.compiler.spec.typed.TypedSpec, java.util.Set<java.lang.String>)",
+                    // 2026-12-04, the one-seam program's build 1 (a shrink): the old SQL-text arm deleted, the facade is the
+                    // four reads its door makes -- 26 members gone (values, ctx, specs, frame, bare, splice, target,
+                    // judgment, shapeOf, side, evalSide, hook, appealOn, env, withCollector, withFrame, withOwnLets,
+                    // withTableReplace, both asks, check, plannedSide, collector, planned, appeal, calleeFqn, marking,
+                    // letPrefix, tableReplace, restoreMarking)
                     "public static com.legend.compiler.spec.typed.TypedSpec unpagedRead(com.legend.compiler.spec.typed.TypedSpec)",
-                    "public static com.legend.executionplan.ExecutionPlan$Target target(com.legend.testplan.BodyDriver$ExecEnv)",
                     "public static com.legend.testexecutionplan.EnumFacts enumsOf(com.legend.compiler.element.ModelContext, java.lang.String, java.lang.String, com.legend.testexecutionplan.SideShape)",
-                    "public static com.legend.testexecutionplan.HostJudgment judgment(com.legend.testplan.HostSides$Check)",
-                    // (its plan-style parameter, never read: deleted 2026-12-02, the one-edition program's L2, census C43)
-                    "public static com.legend.testexecutionplan.SideShape shapeOf(com.legend.testplan.JudgePlans$PlannedSide)",
-                    "public static com.legend.testexecutionplan.TestPlan$Side side(com.legend.testplan.JudgePlans$PlannedSide)",
-                    "public static com.legend.testexecutionplan.TypedSide evalSide(com.legend.compiler.spec.typed.TypedSpec, java.util.List<com.legend.compiler.spec.typed.TypedSpec>, com.legend.compiler.spec.SpecCompiler, com.legend.testplan.BodyDriver$ExecEnv, boolean, boolean, com.legend.testplan.AssertVerdicts$SpliceHook)",
-                    "public static com.legend.testplan.AssertVerdicts$SpliceHook hook(com.legend.testplan.TextAsk)",
-                    "public static com.legend.testplan.BodyDriver$ExecEnv appealOn(com.legend.testplan.BodyDriver$ExecEnv)",
-                    "public static com.legend.testplan.BodyDriver$ExecEnv env(com.legend.testplan.TextAsk)",
-                    "public static com.legend.testplan.BodyDriver$ExecEnv withCollector(com.legend.testplan.BodyDriver$ExecEnv, com.legend.testplan.TextCollector)",
-                    "public static com.legend.testplan.BodyDriver$ExecEnv withFrame(com.legend.testplan.BodyDriver$ExecEnv, com.legend.compiler.spec.typed.ExecutionContext)",
-                    "public static com.legend.testplan.BodyDriver$ExecEnv withOwnLets(com.legend.testplan.BodyDriver$ExecEnv)",
-                    "public static com.legend.testplan.BodyDriver$ExecEnv withTableReplace(com.legend.testplan.BodyDriver$ExecEnv, java.util.Map<java.lang.String, java.lang.String>)",
-                    "public static com.legend.testplan.HostSides$Ask ask(com.legend.compiler.spec.typed.TypedSpec, boolean, boolean, com.legend.testplan.AssertVerdicts$SpliceHook)",
-                    "public static com.legend.testplan.HostSides$Ask ask(com.legend.compiler.spec.typed.TypedSpec, boolean, boolean, com.legend.testplan.AssertVerdicts$SpliceHook, com.legend.testplan.BodyDriver$ExecEnv)",
-                    "public static com.legend.testplan.HostSides$Check check(java.util.List<com.legend.testplan.HostSides$Ask>, com.legend.testexecutionplan.HostJudgment)",
-                    "public static com.legend.testplan.JudgePlans$PlannedSide plannedSide(com.legend.compiler.spec.typed.TypedSpec, java.util.List<com.legend.compiler.spec.typed.TypedSpec>, com.legend.compiler.spec.SpecCompiler, com.legend.testplan.BodyDriver$ExecEnv, boolean, boolean, com.legend.testplan.AssertVerdicts$SpliceHook)",
-                    "public static com.legend.testplan.TextCollector collector(com.legend.testplan.BodyDriver$ExecEnv)",
-                    "public static com.legend.testplan.TextPlanned planned(com.legend.testplan.HostSides$Check)",
-                    "public static int appeal(com.legend.testplan.BodyDriver$ExecEnv, java.util.function.IntFunction<com.legend.testexecutionplan.Extension>)",
-                    "public static java.lang.String calleeFqn(com.legend.compiler.spec.typed.TypedSpec)",
                     "public static java.lang.String inZone(java.lang.String, java.lang.String)",
-                    "public static java.lang.String isoTimestamp(com.legend.values.PureDateLiteral)",
-                    "public static java.lang.String marking(com.legend.testplan.BodyDriver$ExecEnv, java.lang.String, boolean)",
-                    "public static java.util.List<com.legend.compiler.spec.typed.TypedSpec> letPrefix(com.legend.testplan.TextAsk)",
-                    "public static java.util.Map<java.lang.String, java.lang.String> tableReplace(com.legend.testplan.BodyDriver$ExecEnv)",
-                    "public static void restoreMarking(com.legend.testplan.BodyDriver$ExecEnv, java.lang.String)"))
+                    "public static java.lang.String isoTimestamp(com.legend.values.PureDateLiteral)"))
             // (C4, the closed list of kinds, com.legend.edge.PlanStyleFacets: no open class since step 9's S3, 2026-11-30 --
             // it moved to the edge's own package, where an open line closes; a shrink)
             );
@@ -299,7 +256,10 @@ class OpenClassMembersTest {
                 }
             }
         }
-        assertTrue(reads > 100, "the edge's reads of the planners are read, its nested classes' too: " + reads);
+        // a floor that shows the scan reads the edge's accesses at all (an empty import passes nothing): 100 until
+        // 2026-12-04, when the one-seam program's build 1 deleted the old SQL-text arm and its reads of the planners
+        // (measured 93 after it); the rows themselves are exact, below
+        assertTrue(reads > 80, "the edge's reads of the planners are read, its nested classes' too: " + reads);
         assertEquals(List.of(), unlisted, "an edge read of the planners keyed other than by its member, or unlisted");
     }
 
