@@ -1,0 +1,14 @@
+${who}	-> Ann
+${ who }	-> Ann
+${n}	-> 12345
+${f}	-> 1.5
+${big}	-> 100000000000000000000
+${dec}	-> 1.5
+${b}	RAISES _MiscTemplateException: Can't convert boolean to string automatically, because the "boolean_format" setting was "true,false", which is the legacy deprecated default, and we treat it as if no format was set. This is the default configuration; you should provide the format explicitly for each place where you print a boolean.
+${missing}	RAISES InvalidReferenceException: The following has evaluated to null or missing:
+${who.size}	RAISES NonHashException: For "." left-hand operand: Expected a hash, but this has evaluated to a string (wrapper: f.t.SimpleScalar):
+${missing!'d'}	-> d
+$5	-> $5
+$${who}	-> $Ann
+#{n}	-> 12345
+<#if true>x</#if>	-> x

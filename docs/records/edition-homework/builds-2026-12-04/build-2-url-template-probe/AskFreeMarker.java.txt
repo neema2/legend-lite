@@ -1,0 +1,53 @@
+import freemarker.template.Configuration;
+import freemarker.template.ObjectWrapper;
+import freemarker.template.Template;
+import freemarker.template.TemplateHashModel;
+import freemarker.template.TemplateModel;
+import freemarker.template.TemplateModelException;
+
+import java.io.StringReader;
+import java.io.StringWriter;
+import java.math.BigDecimal;
+import java.util.HashMap;
+import java.util.Map;
+
+/** Asks FreeMarker 2.3.34 (legend-engine 4.145.0's pin, pom.xml:187) what legend-engine's FreeMarkerExecutor makes of a
+ *  URL template: its configuration (VERSION_2_3_30, number format "computer", FreeMarkerExecutor.java:40-49), each name
+ *  wrapped by the configuration's object wrapper (:107-118), the text read with a backslash-quote as a quote (:152). */
+public class AskFreeMarker {
+    public static void main(String[] args) throws Exception {
+        Configuration cfg = new Configuration(Configuration.VERSION_2_3_30);
+        cfg.setNumberFormat("computer");
+        ObjectWrapper w = cfg.getObjectWrapper();
+        Map<String, Object> vars = new HashMap<>();
+        vars.put("who", "Ann");
+        vars.put("n", 12345L);
+        vars.put("f", 1.5d);
+        vars.put("big", 1e20d);
+        vars.put("dec", new BigDecimal("1.50"));
+        vars.put("b", Boolean.TRUE);
+        TemplateHashModel model = new TemplateHashModel() {
+            public TemplateModel get(String s) throws TemplateModelException {
+                return w.wrap(vars.get(s));
+            }
+
+            public boolean isEmpty() {
+                return vars.isEmpty();
+            }
+        };
+        String[] cases = {"${who}", "${ who }", "${n}", "${f}", "${big}", "${dec}", "${b}", "${missing}",
+            "${who.size}", "${missing!'d'}", "$5", "$${who}", "#{n}", "<#if true>x</#if>"};
+        for (String c : cases) {
+            String out;
+            try {
+                Template t = new Template("template", new StringReader(c), cfg);
+                StringWriter sw = new StringWriter();
+                t.process(model, sw);
+                out = "-> " + sw;
+            } catch (Exception e) {
+                out = "RAISES " + e.getClass().getSimpleName() + ": " + String.valueOf(e.getMessage()).split("\n")[0];
+            }
+            System.out.println(c + "\t" + out);
+        }
+    }
+}

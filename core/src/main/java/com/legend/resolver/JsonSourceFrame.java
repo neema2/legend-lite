@@ -45,18 +45,35 @@ final class JsonSourceFrame {
     private JsonSourceFrame() {
     }
 
-    /** {@code ${var}} URL-template substitution from the let env (the
-     * engine binds url parameters from in-scope query lets); a var whose
-     * let is not a string LITERAL stays verbatim — its row is textual and
-     * downstream filters treat it as data (loud divergence, never crash).
-     * The template is {@link com.legend.compiler.spec.typed.TypedFrom#URL_PARAMETER}, the one pattern and scope the scan
-     * of what a statement reads uses too, so a let a URL reads is the resolver's (the one-seam program's build 2,
-     * 2026-12-04: until then the scan did not read a URL's names, and a let only a URL read was not bound here). */
+    /** A JSON source URL's template, read where the query is planned as legend-engine reads it where the query runs
+     * (FreeMarker over the whole URL, a {@code data:} URL's payload included:
+     * {@code StoreStreamReadingExecutionNodeContext.createUrl}). Each {@code ${name}} ({@link
+     * com.legend.model.JsonModelConnection#NAME}: the query's own top-level let of that name, the one scope the scan of
+     * what a statement reads uses too, {@code TypedFrom.urlParameters}) is written in as the value the let is bound to: a String's
+     * text as it is, an Integer's digits -- what legend-engine writes for them. Refused by name, never sent as written
+     * (invariant 4; the one-seam program's build 2 and its audit, 2026-12-04: until then a name no let bound, and any
+     * other template, stayed in the URL as written, the row textual, silently):
+     * <ul>
+     *   <li>a name no such let binds (legend-engine's FreeMarker raises on a missing name too; a query's parameter, or
+     *       legend-engine's own names, {@code userId} and the like, are known only when the query runs);</li>
+     *   <li>a let bound to a Boolean (legend-engine raises too: FreeMarker writes no Boolean under its legacy
+     *       boolean_format), or to anything the planner does not hold as a String or an Integer literal -- a computed
+     *       value, a Float, a Decimal, a date, a list -- whose text legend-engine writes when the query runs (a Float
+     *       or a Decimal by Java's DecimalFormat, a date as its text): a difference from legend-engine, its register
+     *       row proposed to the user (build 2's record, docs/records/edition-homework/builds-2026-12-04/build-2.md);</li>
+     *   <li>any other template the URL holds, which lite does not evaluate: a {@code ${...}} that is not a plain name
+     *       ({@code ${a.b}}, {@code ${x!'d'}}), an unclosed {@code ${}, FreeMarker's legacy {@code #{...}} and its
+     *       {@code <#...>}, {@code </#...>} and {@code <@...>} directives.</li>
+     * </ul>
+     * A {@code $} that opens no {@code ${} is text, as it is to FreeMarker ({@code $5}; {@code $${n}} is a {@code $}
+     * then the let's value). */
     static Map<String, String> substituteUrlParams(Map<String, String> urls,
             Map<String, TypedSpec> letBindings) {
         Map<String, String> out = new LinkedHashMap<>();
         for (var e : urls.entrySet()) {
-            java.util.regex.Matcher m = com.legend.compiler.spec.typed.TypedFrom.URL_PARAMETER.matcher(e.getValue());
+            String url = e.getValue();
+            refuseWhatIsNotAName(url);
+            java.util.regex.Matcher m = com.legend.model.JsonModelConnection.NAME.matcher(url);
             // StringBuffer, not StringBuilder: the StringBuilder overloads
             // of Matcher.appendReplacement/appendTail are Java 9 additions
             // that TeaVM's class library does not carry, and the planner
@@ -64,16 +81,43 @@ final class JsonSourceFrame {
             // synchronisation costs nothing on a local that never escapes.
             StringBuffer sb = new StringBuffer();
             while (m.find()) {
-                TypedSpec b = letBindings.get(m.group(1));
-                m.appendReplacement(sb,
-                        java.util.regex.Matcher.quoteReplacement(
-                                b instanceof TypedCString cs
-                                        ? cs.value() : m.group(0)));
+                m.appendReplacement(sb, java.util.regex.Matcher.quoteReplacement(
+                        written(m.group(1), letBindings.get(m.group(1)))));
             }
             m.appendTail(sb);
             out.put(e.getKey(), sb.toString());
         }
         return out;
+    }
+
+    /** The text {@code ${name}} becomes: the String's text or the Integer's digits {@code bound} is, or refused by
+     *  name ({@link #substituteUrlParams}). */
+    private static String written(String name, @com.legend.base.Nullable TypedSpec bound) {
+        if (bound == null) {
+            throw new com.legend.error.NotImplementedException("a JSON source's URL template reads ${" + name
+                    + "}, and no let of that name is in scope where the query runs: an unbound name is never sent as"
+                    + " written");
+        }
+        if (bound instanceof TypedCString cs) {
+            return cs.value();
+        }
+        if (bound instanceof com.legend.compiler.spec.typed.TypedCInteger ci) {
+            return ci.value().toString();
+        }
+        throw new com.legend.error.NotImplementedException("a JSON source's URL template reads ${" + name
+                + "}, bound to a value that is no String or Integer literal: its text is not known where the query is"
+                + " planned");
+    }
+
+    /** Refuses by name every template in {@code url} other than a plain name's {@code ${name}} ({@link
+     *  com.legend.model.JsonModelConnection#firstNotAName}; {@link #substituteUrlParams}). */
+    private static void refuseWhatIsNotAName(String url) {
+        String other = com.legend.model.JsonModelConnection.firstNotAName(url);
+        if (other != null) {
+            throw new com.legend.error.NotImplementedException("a JSON source's URL holds the template " + other
+                    + ", which is not a let's name: only ${name} is written in where the query is planned, and a"
+                    + " template is never sent as written");
+        }
     }
 
     /** {@code classFqn}'s frame over the JSON connection's {@code url}: the
