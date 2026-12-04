@@ -105,7 +105,7 @@ class SystemEditionReadsLedgerTest extends EditionReadsLedgerTest {
             // (testexec.TestRunner -> testexec.EdgeHearing.printedBoolean, .printedInteger, .printedLines and
             // .printedText, 1 each: gone 2026-12-04, the one-seam program's build C -- the four members are one, below)
             // one key where the four of the same caller and hook left (2026-12-04, the one-seam program's build C,
-            // PENDING THE USER'S WORD (posted 2026-12-04)): the run hands a printed side's rows to the hearing once and
+            // the user's word, 2026-12-04: "Okay I'm good with C"): the run hands a printed side's rows to the hearing once and
             // takes a typed answer back (testexecutionplan.PrintedAnswer); 4 reads -> 1
             Map.entry("testexec.TestRunner -> testexec.EdgeHearing.printed", 1),
             Map.entry("testexec.TestRunner -> testexec.EdgeRun.open", 1),

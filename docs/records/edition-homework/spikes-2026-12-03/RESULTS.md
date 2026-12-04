@@ -369,6 +369,14 @@ four of the same caller and hook left; (5) the host judge's Java, `AssertErrorRu
 compatibility's funnel register (its session did not mark it pending; the working session counts it as growth);
 (7) the plan-JSON pin below. The working session's recommendation: yes to 1 to 6, 7 held until explained.
 
+**RULED by the user, 2026-12-04, for build C's six:** after asking "What is C? And what are the implications of the
+decisions? Any downside?" and being told the one real cost (with one member, the compiler's guarantee of each answer's
+type becomes a check when the test runs; `PrintedAnswer.stated`, with a test that bites) and that saying no would keep
+the four members and the rest of the build: "Okay I'm good with C". Decisions 1 to 6 are build C's; the pending
+marks in the five guard files now quote that word (`HookRulingTest`, `EdgeOnlyMembersTest`, `EdgeOnlyDataTest`,
+`SystemEditionReadsLedgerTest`, `SystemJavaEvalLedgerTest`, the register's `HostJudgeAlone` entry with them).
+Decision 7 is not build C's (the size-pin job's second pin) and is still the user's to answer.
+
 **The integration check on the merged working branch** (`b3f44c31`: build C, the two PCT pins, the records):
 `//core:guardrails`, `//core:census`, `//compatibility/test-runner:guardrails`, `//test-runner:guardrails`,
 `//pct:update_ratchets_test` and `//pct:pct_channel_b_lite_essential` all pass (the last was red on the base since C10).

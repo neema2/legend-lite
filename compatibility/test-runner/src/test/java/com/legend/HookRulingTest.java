@@ -58,8 +58,9 @@ class HookRulingTest {
                     // The product refuses it. (2026-12-04, the one-seam program's build C: the four members, one per
                     // answer, are ONE, called once by the run -- still typed in and out, its answer a sealed type of
                     // the test plan's library, testexecutionplan.PrintedAnswer, one variant per answer, checked against
-                    // the answer the plan states, so the run makes no switch. A re-typing of a ruled hook, PENDING THE
-                    // USER'S WORD (posted 2026-12-04). Its history, step 8's burndown row A9 (2026-11-29): a closed
+                    // the answer the plan states, so the run makes no switch. A re-typing of a ruled hook, RULED BY THE USER,
+                    // 2026-12-04, put to them with its cost named (the compiler's guarantee of each answer's type
+                    // becomes a check at the run, PrintedAnswer.stated): "Okay I'm good with C". Its history, step 8's burndown row A9 (2026-11-29): a closed
                     // type on one member was tried first and two hook guards refused it (a ruled hook declares no
                     // nested type; a product member only the edge calls needs a ruled pin), and the user then agreed
                     // to four typed members, "make it all strongly typed both ways in and out"; this build returns to
