@@ -168,6 +168,26 @@ skipped.** The log is not in the repository; the red targets and the first failu
    `testAdjustDateTranslationInMappingAndQuery` failing) are recorded since 2026-12-02 (A7; build 1's record). The two
    verdict targets belong to group D. **Group E is questions 1 to 3: five targets.**
 
+**ALL 49 EXPLAINED (the same day; the baseline session's record, `spike-baseline/red-list-2026-12-04.md` on
+`claude/spike-baseline-f4703r`, `48564ae76`, every probe's source beside it).**
+- *Groups A and B, verified:* all 22 root-container targets pass when run unprivileged
+  (`tools/postgres/as_unprivileged.sh`), and the two killed ones pass run alone. None is a regression.
+- *Question 1, a fault in the CHECK, not the product:* `LeanSqlCorpusTest` (and `DoorParityCorpusTest`) kept a COPY of
+  the corpus door's admission, which had missed the door reading a body in legend-engine's edition (L8) and its SQL-text
+  asserts recognised at the door (build 1); the measure planned those asserts as plain product statements and counted
+  them refused (bisected: 195 at build 4's merge, 908 at build 1's, 1,029 at build 3's). Fixed on the working branch
+  (`6c156f02`: both call the door's own entry, `HarnessDoor#admittedBody`). Run on both lanes with the fix: the refused
+  count is below the baseline in total; what still grows is `advanced::resultSourcing` (statements 16 to 23: bodies the
+  measure refused before and plans now), `query::function` (+1 statement), `functions::objectReferenceIn` (+5
+  characters: C06's `%` in a graph key, register S465, ruled 2026-12-03 and not re-pinned) and build 3's reported
+  plan-text refusals. Door parity with the fix: 2,241 of 2,613 bodies identical on DuckDB (1,404 before), 2,252 on H2.
+- *Questions 2 and 3, one ruled change never re-pinned:* one PCT expression (a `Pair`'s `toString` over an `Any`-typed
+  value holding a list), one commit (`0784e1c79`, C10/C11, "a list prints [a, b] in every edition", register S466): both
+  pins hold exactly at its parent and drift identically at it and at the head. ONE REAL LOSS with it: on H2 that
+  expression is now refused (lite's H2 dialect does not write a list's `STRING_AGG` yet; H2 can), put to the user.
+- *What is left for the landing:* the user's decisions; the comparison ledger; ONE re-pin, every moved line read; a
+  test and a register row for H2's null order in an ordered list aggregate (batch A's F9, owed since its audit).
+
 *Questions 1 to 3 were not caught by the builds' own reports, each of which compared its lanes with a base that was
 already red on these targets. That is the cost of working on a red tree, and the reason the rules of the close-out put
 "green first".*
