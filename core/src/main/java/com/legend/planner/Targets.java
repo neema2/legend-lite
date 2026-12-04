@@ -23,7 +23,13 @@ public final class Targets {
     /** {@code database}'s target as {@code dialect} writes it, establishing {@code loads}. */
     public static ExecutionPlan.Target of(ExecutionPlan.Database database, com.legend.sql.dialect.SqlDialect dialect,
             List<ExecutionPlan.Load> loads) {
-        return new ExecutionPlan.Target(database, dialect.sessionSetup(), loads, readBack(dialect),
+        // ONE TARGET (piece 2's spike, the target rule): a database the platform makes answers the same on every run, a
+        // product's query on it as a test body's (DuckDB's one thread: the user's to rule, it is the product's speed)
+        List<String> session = new java.util.ArrayList<>(dialect.sessionSetup());
+        if (madeInProcess(database)) {
+            session.addAll(dialect.repeatableSessionSetup());
+        }
+        return new ExecutionPlan.Target(database, session, loads, readBack(dialect),
                 settings(database, dialect), transaction(dialect));
     }
 
