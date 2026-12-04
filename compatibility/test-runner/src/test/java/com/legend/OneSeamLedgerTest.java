@@ -231,7 +231,10 @@ class OneSeamLedgerTest {
             // 7 -> 5 (2026-12-04, build 3 of the one-edition program's commit Z, the user's ruling "Okay we can delete the second PlanGen", a shrink: the step after inlining it handed out, afterInlining(),
             // deleted -- TestPlanner.afterInlining and its two callers through the test door gone; the seed SQL's two and the
             // body's check remain)
-            Map.entry("com.legend.testplan.UpstreamPlans", 5));
+            // 5 -> 2 (2026-12-04, build 3 of the one-edition program's audit, its fix F1, a shrink measured by this guard:
+            // the body's check, UpstreamPlans#check, deleted, and three call sites with it; the seed SQL's two remain,
+            // SeedSqlForms.assertForm)
+            Map.entry("com.legend.testplan.UpstreamPlans", 2));
 
     /** Each hook's "what am I" methods (each a flag in disguise, to delete). */
     static final Set<String> WHAT_AM_I = Set.of(

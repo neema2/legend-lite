@@ -142,7 +142,9 @@ class DialectBoundaryTest {
             "Connectors.java", 13,
             // 9 -> 2 (2026-11-13, phase D's O3): the engine's text printers moved to the edge (PureText.engineText and
             // enginePlanText, below); EngineText keeps legend-engine's IN-list facts per database
-            "EngineText.java", 2,
+            // EngineText.java 2 -> 0, row deleted (2026-12-04, build 3 of the one-edition program's audit, its fix F5, a
+            // shrink): the IN-list facts' one reader was legend-engine's plan text for tests, deleted by build 3 (the
+            // user's ruling "Okay we can delete the second PlanGen"), and the facts went with it
             // a connection specification's tag (same names as the types) when a plan's JSON is read: each
             // specification's own fields. PlanJson.java -> ConnectionWire.java (2026-10-16, the dialect program's
             // Phase 5): the codec is the model's, the vocabulary that carries every database's name (D9), and the

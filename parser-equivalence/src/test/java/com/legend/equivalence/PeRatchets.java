@@ -255,7 +255,12 @@ public final class PeRatchets {
                     + " //parser-equivalence:update_ratchets at Y and at its parent, d0dd56e, which reads 3396): Y's test"
                     + " model (PlanHandleEditionTest's class, store, mapping, connection, runtime and function), six"
                     + " more models the two parsers read alike; a floor rising, the user's standing word of 2026-11-24"
-                    + " (\"parser bumps are always okay\"); UP)");
+                    + " (\"parser bumps are always okay\"); UP)",
+            "own_corpus.matched 3402 -> 3405 (2026-12-04, build 3 of the one-edition program's audit, its fixes F1 and"
+                    + " F7, measured by //parser-equivalence:update_ratchets): the new tests' models (F7's"
+                    + " UpstreamDdlTextsTest: two functions and a store; F1's PlanHandleOnLitesTestDoorTest repeats a"
+                    + " model core's tests already hold), three more models the two parsers read alike; a floor"
+                    + " rising, the user's standing word of 2026-11-24 (\"parser bumps are always okay\"); UP)");
 
     public static void main(String[] args) throws Exception {
         if (args.length != 1) {
