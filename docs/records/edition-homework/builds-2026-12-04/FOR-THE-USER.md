@@ -28,7 +28,35 @@ BATCH 1 IS CLOSED.
 | B2 (the core's contract: 1,361 to 1,368 members, 240 to 253 test-only doors), the SQL-text door's size ceiling (766 to 864) and four new files, B3 (`PlanStyle.Writers`, temporary until build 8 deletes it), B9 (natives upstream lacks, ceiling 179 to 181), B10 (walled tests, ceiling 26 to 28), the door-edition test lists | Put as six rows each recommended "Accept", and B8 as a choice with "Widen it" recommended; the user: "Okay" |
 | B8 (the comparison code's ledger): WIDENED, the orchestrator's reading of that "Okay" (the recommended option, and the stricter one): the SQL-text comparison files are counted too, at their size before build 1; the number reads 15,079 before and 13,831 after, and those files are shrink-only from now on. Said back to the user the same hour; "+42" instead is one line if they meant it | "Okay" |
 
-BATCH 2 IS CLOSED. Batch 3 (wording) is put to the user next.
+BATCH 2 IS CLOSED.
+
+## RULED, piece 1's batch 3 (wording; the user, 2026-12-04: "Okay", to the six rows as put, each with its proposal)
+
+1. **The refusal of legend-engine's text functions (S427's sentence, B11).** Its end "..., and so does this door" becomes
+   "...; lite refuses a call of one when it plans the query". (To be checked true at every place it is raised before it is
+   written; a place where it is not comes back to the user.)
+2. **A plan met as a value (B13).** The sentence becomes: "an execution plan is not a value lite computes: lite never
+   reads, compares or navigates one; in legend-engine's and legend-pure's code it runs meta::pure::executionPlan::execute
+   of a plan meta::pure::executionPlan::executionPlan builds, with no parameter values, as that plan's query" (put to the
+   user with the two functions' short names).
+3. **A plan executed with parameter values (B11's second half).** Kept as it is: "meta::pure::executionPlan::execute with
+   parameter values is not run yet: lite plans the plan an execute runs as its query, and binds no parameter values into
+   it".
+4. **legend-engine's deprecated DDL text at the compatibility doors (B12, an answer, not wording).** Accepted: written by
+   the door before planning; a call whose arguments come through a let, a variable or a helper function is refused by
+   name where it was answered; no corpus verdict moved.
+5. **`AGENTS.md` brought in line (C1, C4, C5, D6).** The goal's table back to four places (the planner's step after
+   inlining is deleted); the line on an SQL-text assert ("its rows are sides of its assert, read at the assert; the harness
+   judges them in one call"); the ruling of 2026-09-21 marked superseded by the user's words of 2026-12-04; the
+   reference-checkout tenet's guard pointer corrected.
+6. **The register rows for batch 1's accepted answers**, written in the register's form and read by the user in the pull
+   request: the test-data routes' line order; the H2 refusal (A12); the system-store limit (A9); "not offered" for the
+   eight tests (S467); S427 brought up to date with A6.
+
+ALL THREE BATCHES OF PIECE 1 ARE CLOSED. Not in piece 1: the generator's typed flavour (B14, +2 on the core's contract;
+the user was told it stays out unless they say yes). What follows is the orchestrator's: the wording, the marks, the
+rows, ONE re-pin, the full run; then the user's word to push to PR #148's branch.
+
 
 **A follow-up the user named the same day, for another day:** "I think we need a follow up - to rethink if/how we want to
 support all these pure functions on platform like toSqlString - like we built the whole platform to emulate pure, why
