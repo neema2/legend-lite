@@ -212,7 +212,7 @@ pin (667997 > 667950), as on the base.
 - The core contract, MEASURED (the lists diffed against the base's own run of the guard, which passes there): count 9
   = 1,367, unchanged -- out `BodyPlanner#inlinedSide`, `#sideBody(.., BiFunction)`, `#stagedRoot`, `#stagedSide`; in
   `#side`, `#resolvedSide`, `BodyPlanner$Inlined#written`, `#body`. Count 5's doors 241 -> 240 (out the four, in
-  `side`, `resolvedSide`, `written`). Count 5's test-only units 439 -> 440 (a core test's new reaches: `Inlined#env`).
+  `side`, `resolvedSide`, `written`). Count 5's test-only units 439 -> 440 (out the four; in `side`, `resolvedSide`, `sideBody(.., Frames)`, `Inlined#env`, `Inlined#written`).
 - Guards left red (none re-pinned): `JavaEvalLedgerTest` `BodyPlanner` 291 -> 337 (spike F's move, +38, and F2's
   `settled` and second ask, +8); `SystemJavaEvalLedgerTest` `AssertVerdicts` 1,269 -> 1,265 (a shrink), `BodyDriver`
   519 -> 522 (F2: the judges' frames answer `inlineAgain` explicitly, +4 against spike F's 518); `OneEqualityLedgerTest`
