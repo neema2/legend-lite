@@ -1,0 +1,3 @@
+door=743 generic=737 arm=939
+    696 constants=2 demand=1 reads=1 on=true
+     41 constants=2 demand=2 reads=2 on=true

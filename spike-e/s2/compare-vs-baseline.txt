@@ -1,0 +1,26 @@
+b780d7a Spike E (stage 2): codecs for the door's record and the demand's planned facts
+EXIT 3
+=== duckdb: [corpus2] pass=2277 fail=279 skipped=7 of 2613 in 140s
+fail-roster IDENTICAL
+skipped-roster IDENTICAL
+unordered-register IDENTICAL
+messages IDENTICAL
+[corpus2] accepted divergences 50
+replays (1639) IDENTICAL to D5
+[corpus2] referee golden-fanout-collapsed=1
+[corpus2] referee golden-stitch-keys-dropped=11
+[corpus2] referee page-membership=45
+[corpus2] statement-origins body=301 let=1939 mirror_seed=88996 other=6358 referee_golden=1646 referee_ours=1741 seed=3708 session=5207 statement=21 system=157
+=== h2: [corpus2] pass=2148 fail=414 skipped=7 of 2613 in 104s
+fail-roster IDENTICAL
+skipped-roster IDENTICAL
+unordered-register IDENTICAL
+messages IDENTICAL
+[corpus2] accepted divergences 44
+replays (1599) IDENTICAL to D5
+[corpus2] referee golden-fanout-collapsed=1
+[corpus2] referee golden-stitch-keys-dropped=11
+[corpus2] referee page-membership=45
+[corpus2] statement-origins body=301 let=1850 mirror_seed=87167 other=5942 referee_golden=1606 referee_ours=1701 seed=3710 session=6659 statement=21 system=157
+
+[exited with code 0]
