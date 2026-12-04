@@ -1,5 +1,9 @@
 # 2. The design, on one page
 
+> **Round 2 (4-ROUND2.md) corrects this page:** the ordered form plans only with each column cast first and loses
+> the tied rows (4.3); the cast is a product construct but needs our declared types (4.4); F1 and F5 each gain a branch C
+> (4.7); the deletions are 3,668 lines whole, `Appeals`, `RawLedger` and `RefereeCopy` kept in part (4.8).
+
 **A corpus test's SQL-text assert becomes an ordinary program over two connections.** The door rewrites the assert
 (program to program, its one seam); the product plans it, runs it and judges it like any other; nothing beside the
 product replays or compares.

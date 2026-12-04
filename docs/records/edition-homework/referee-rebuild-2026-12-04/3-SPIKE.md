@@ -1,5 +1,10 @@
 # 3. The spike: real code, measured by the real lanes
 
+> **Superseded by 4-ROUND2.md where they differ:** round 1 measured on lite's H2 2.5.252 under lite's equality, with the
+> cast as a Java relabel, ordered asserts compared in order, and the declines counted only on the flat path; its cause
+> labels read the first column whose type NAMES differed (four rows impossible), and its "declined by the product: 40"
+> was 33 of the spike's own skips. Round 2's numbers are joined per assert and reproduce from `round2/`.
+
 Branch `claude/spike-referee-f4703r` (from `ceaeacbdc`). Every number is a corpus pass run ALONE on this container
 (each lane's judge rebuilt by itself, the disk cache off), read from the lane's `host.log`.
 
