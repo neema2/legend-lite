@@ -49,7 +49,7 @@ public enum EngineProjectAudience implements com.legend.test.Audience {
         return com.legend.testdoor.ExecuteOptions.NONE.withStyle(BODY_STYLE)
                 // legend-engine's plan text for the plan-text functions its tests call (census C07b, 2026-12-03: until
                 // then a facet of the body style)
-                .withUpstreamPlans(EnginePlanTexts.INSTANCE)
+                .withAfterInlining(com.legend.edge.EnginePlans.AFTER_INLINING)
                 .withJudges(java.util.EnumSet.of(com.legend.testplan.PlanningOptions.JudgeMode.HOST));
     }
 

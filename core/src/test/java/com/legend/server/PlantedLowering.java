@@ -115,7 +115,7 @@ public final class PlantedLowering {
         }
 
         public static Object routines() {
-            return com.legend.planner.StepAfterInlining.handed(null, null, null, null);
+            return com.legend.planner.StepAfterInlining.afterInlining(null, null, null);
         }
     }
 

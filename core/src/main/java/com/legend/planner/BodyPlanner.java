@@ -76,13 +76,10 @@ public final class BodyPlanner {
                         featuresOf(env, List.of()), env.ctx()))
                 // (a graph fetch's key arguments in the plan's style, D1.2: gone 2026-12-03, census C06 -- a key is the
                 // call as Pure writes it on every door, legend-engine's door re-spells it)
-                .withLetBindings(env.queryLets()).withPlanRows(env.planRows())
-                .withHandleRegistrar(pn -> {
-                    // an INLINE handle met by the resolver: build its rows
-                    // now (the let-time path for let-bound handles)
-                    PlanAllocations.registerHandleRows("", pn, List.of(), specs, env);
-                    return env.planRows().get(PlanRows.scopeId(pn));
-                });
+                // the plan handles' rows the step after inlining answered, registered at the planner's one point (a handle
+                // met there with no rows is no rows here: its reads keep their walls)
+                .withLetBindings(env.queryLets()).withPlanRows(StepAfterInlining.registeredRows(env.planRows()))
+                .withHandleRegistrar(pn -> PlanAllocations.registerHandleRows("", pn, List.of(), specs, env));
     }
 
     /** The feature flags an execution runs under: the executing frame's own
@@ -214,13 +211,24 @@ public final class BodyPlanner {
         return body;
     }
 
-    /** The inlined side handed to the step after inlining ({@link AfterInlining}; census C07b, 2026-12-03) and resolved
-     *  for execution. */
+    /** The inlined side handed to the step after inlining at the planner's one point ({@link
+     *  StepAfterInlining#afterInlining}; the one-seam program's build B, 2026-12-04) and resolved for execution. Its
+     *  own call, after {@link #inlinedSide}: the host judge folds a side the PROGRAM wrote as literals before the step
+     *  answers a call, and a plan text under a function the database computes (a {@code replace} over it) stays the
+     *  database's to compute. */
     public static List<TypedSpec> stagedSide(List<TypedSpec> body,
             SpecCompiler specs, PlanEnv env) {
-        final List<TypedSpec> stageEnv = body;
-        body.replaceAll(b -> StepAfterInlining.handed(b, stageEnv, specs, env));
+        StepAfterInlining.afterInlining(body, specs, env);
         return resolvedToExecute(resolver(specs, env, ProductStatements.sideStamp(body)), body, env);
+    }
+
+    /** {@code value}, a test body's statement that calls a helper, inlined as a side is ({@link #inlinedSide}) and handed
+     *  to the step after inlining at the planner's one point, NOT resolved: the root a helper's assert reduces to, which
+     *  the test planner plans as the assert it is (the one-seam program's build B, 2026-12-04: until then the test
+     *  planner handed the inlined statements to the step itself). */
+    public static List<TypedSpec> stagedRoot(TypedSpec value, List<TypedSpec> letPrefix, SpecCompiler specs,
+            PlanEnv env, java.util.function.@Nullable BiFunction<TypedSpec, Set<String>, TypedSpec> hook) {
+        return StepAfterInlining.afterInlining(inlinedSide(value, letPrefix, specs, env, hook), specs, env);
     }
 
     /** Phase H for a body that EXECUTES on the env's session: resolved, then every store it touches checked

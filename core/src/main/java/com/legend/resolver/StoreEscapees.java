@@ -19,6 +19,14 @@ final class StoreEscapees {
     }
 
     private static void check(TypedSpec n, String path) {
+        if (n instanceof com.legend.compiler.spec.typed.TypedPlanHandleRows h) {
+            // the rows the step after inlining returned for a plan handle are the planner's to register, at its one
+            // point after inlining, where it puts the call back (the one-seam program's build B, 2026-12-04): one that
+            // reaches store resolution escaped that point
+            throw new IllegalStateException("a plan handle's rows the step after inlining returned ("
+                    + com.legend.plan.PlanRows.scopeId(h.handle()) + ") reached store resolution unregistered: the"
+                    + " planner registers them at its one point after inlining [at " + path + "]");
+        }
         if (n instanceof com.legend.compiler.spec.typed.TypedNativeCall nc
                 && (com.legend.compiler.element.type.PlatformTypes
                         .EXECUTION_PLAN.equals(nc.callee().qualifiedName())

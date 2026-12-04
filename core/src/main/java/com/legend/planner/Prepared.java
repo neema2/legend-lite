@@ -45,5 +45,13 @@ public sealed interface Prepared {
      *  lambda's body run per element with the parameter bound. */
     record EffectfulMap(java.util.List<TypedSpec> body, com.legend.compiler.spec.typed.TypedMap map, PlanEnv env)
             implements Prepared {
+
+        /** The elements the map runs its effect over, as the planner prepared them -- each a call whose value the core
+         *  does not compute answered by the step after inlining in its place (a DDL text generator's text) -- where its
+         *  source is a written collection; null otherwise (the one-seam program's build B, 2026-12-04: the test door
+         *  reads them here, where it handed each generator to the step a second time, alone). */
+        public java.util.@com.legend.base.Nullable List<TypedSpec> writtenElements() {
+            return map.source() instanceof com.legend.compiler.spec.typed.TypedCollection c ? c.elements() : null;
+        }
     }
 }

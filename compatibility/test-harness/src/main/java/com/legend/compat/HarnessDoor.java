@@ -258,7 +258,7 @@ public enum HarnessDoor {
      *  harness's own at a compatibility door, {@code EdgeEngineTestText} where its tests assert that text; census C09,
      *  L8, 2026-12-02: until then a facet of the harness's styles) -- lite's door installs the product's, which claims
      *  none: where the harness's arm runs a failed text is appealed, and no lite run judges legend-engine's text; the
-     *  plan text its edge names ({@link Edge#plans}: legend-engine's, {@link EnginePlanTexts}, the step after inlining
+     *  plan text its edge names ({@link Edge#plans}: legend-engine's, {@code edge.EnginePlans.AFTER_INLINING}, the step after inlining
      *  that answers the plan-text functions legend-engine's and legend-pure's tests call and their seeds' setup SQL in
      *  its text, census C07a and C07b, 2026-12-03 -- the product's at lite's door, which refuses each by name); and the
      *  judges this door allows, so options asking any other are refused by name wherever they are made, a test runner's
@@ -269,7 +269,7 @@ public enum HarnessDoor {
     public com.legend.testdoor.ExecuteOptions dressed(com.legend.testdoor.ExecuteOptions options, Harness harness) {
         return options.withStyle(style(harness))
                 .withSqlTextArm(edge.sqlTextArm().apply(harness))
-                .withUpstreamPlans(edge.plans())
+                .withAfterInlining(edge.plans())
                 .withJudges(judges);
     }
 
@@ -347,13 +347,13 @@ public enum HarnessDoor {
             java.util.function.BiFunction<RawLedger.Recorder, com.legend.executionplan.DataStores,
                     com.legend.testdoor.ExecuteOptions> base,
             Hearing run,
-            com.legend.testplan.UpstreamPlans plans,
+            com.legend.planner.AfterInlining plans,
             Function<Harness, UnaryOperator<TypedQuery>> marks,
             Function<Harness, com.legend.testplan.EngineTestText> sqlTextArm) {
 
         /** Lite's own door: the product's options, run hook, plan text and arm; no print marked. */
         static final Edge NONE = new Edge((recorder, stores) -> com.legend.testdoor.ExecuteOptions.NONE,
-                referee -> com.legend.testexec.NoEdgeRun.NONE, com.legend.testplan.NoUpstreamPlans.NONE,
+                referee -> com.legend.testexec.NoEdgeRun.NONE, com.legend.planner.StepAfterInlining.REFUSING,
                 harness -> UnaryOperator.identity(), harness -> com.legend.testplan.NoEngineTestText.NONE);
 
         /** A compatibility door: the edge's recorder, its appeals, the harness's plan text, and the harness's own marks
@@ -361,6 +361,6 @@ public enum HarnessDoor {
         static final Edge COMPATIBILITY = new Edge(
                 (recorder, stores) -> com.legend.testdoor.ExecuteOptions.recording(new CompatEdge(recorder, stores),
                         stores),
-                AppealRun::with, EnginePlanTexts.INSTANCE, harness -> harness::marked, Harness::sqlTextArm);
+                AppealRun::with, com.legend.edge.EnginePlans.AFTER_INLINING, harness -> harness::marked, Harness::sqlTextArm);
     }
 }

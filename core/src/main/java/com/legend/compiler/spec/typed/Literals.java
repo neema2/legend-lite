@@ -39,6 +39,34 @@ public final class Literals {
         return fold(e, lets);
     }
 
+    /** A seed's data written as RECORDS ({@code setUpDataSQLs}' first argument): a collection of {@code list([...])}
+     *  calls over String literals, each a row of its cells' tokens; null for any other shape (the CSV form takes over).
+     *  Verbatim tokens, no operation applied. One reading, for the tests' harness's step after inlining that answers
+     *  the call and for the test runner's arm that refuses one no step answered (the one-seam program's build B,
+     *  2026-12-04: until then each kept its own copy). */
+    public static java.util.@com.legend.base.Nullable List<java.util.List<String>> records(TypedSpec arg) {
+        List<TypedSpec> els = arg instanceof TypedCollection tc ? tc.elements() : List.of(arg);
+        java.util.List<java.util.List<String>> out = new java.util.ArrayList<>();
+        for (TypedSpec el : els) {
+            if (!(el instanceof TypedNativeCall lc)
+                    || !"meta::pure::functions::collection::list".equals(lc.callee().qualifiedName())
+                    || lc.args().size() != 1) {
+                return null;
+            }
+            TypedSpec v = lc.args().get(0);
+            List<TypedSpec> cells = v instanceof TypedCollection vc ? vc.elements() : List.of(v);
+            java.util.List<String> row = new java.util.ArrayList<>();
+            for (TypedSpec c : cells) {
+                if (!(c instanceof TypedCString cs)) {
+                    return null;
+                }
+                row.add(cs.value());
+            }
+            out.add(row);
+        }
+        return out;
+    }
+
     /** Whether {@code e} is a literal-only expression over {@code lets} (its value read by no one: a predicate). */
     public static boolean isConstant(TypedSpec e, List<TypedSpec> lets) {
         return fold(e, lets) != null;

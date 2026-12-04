@@ -95,10 +95,10 @@ public record ExecuteOptions(PlanningOptions planning, com.legend.executionplan.
      *  answers the plan-text functions a body calls, and its seeds' setup SQL in legend-engine's text), set by the door
      *  definition that runs the harness ({@code compat.HarnessDoor}) and legend-engine's project door
      *  ({@code compat.EngineProjectAudience}), never by a product caller; the product's is the default, {@code
-     *  testplan.NoUpstreamPlans.NONE} (census C07a and C07b of the one-edition program, 2026-12-03: until then a facet
+     *  planner.StepAfterInlining.REFUSING} (census C07a and C07b of the one-edition program, 2026-12-03: until then a facet
      *  of the style). */
-    public ExecuteOptions withUpstreamPlans(com.legend.testplan.UpstreamPlans plans) {
-        return new ExecuteOptions(planning.withUpstreamPlans(plans), stores);
+    public ExecuteOptions withAfterInlining(com.legend.planner.AfterInlining step) {
+        return new ExecuteOptions(planning.withAfterInlining(step), stores);
     }
 
     /** These options over the corpus's PRELOADED catalog (2026-12-01; {@code TestExecution.preloadCatalog}): the body

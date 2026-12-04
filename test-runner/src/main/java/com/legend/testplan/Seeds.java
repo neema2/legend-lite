@@ -143,19 +143,19 @@ public final class Seeds {
     }
 
     /** {@link #ddlTextSource}'s elements spelled at planning, in order: a generator's text the step after inlining the
-     *  run's door installed answers ({@code planner.AfterInlining}: the tests' harness's, legend-engine's spelling from
-     *  the compiled store; the product's refuses by name -- census C07b, 2026-12-03: until then asked of the plan style's
-     *  facet), a literal folded. */
-    public static List<String> ddlTexts(List<TypedSpec> elements, List<TypedSpec> lets, ModelContext ctx,
-            com.legend.compiler.spec.SpecCompiler specs, com.legend.database.PlanStyle style,
-            com.legend.planner.AfterInlining afterInlining) {
-        com.legend.planner.PlanEnv env = com.legend.planner.ProductStatements.env(ctx, null, java.util.Set.of(),
-                java.util.Map.of(), style).withAfterInlining(afterInlining);
+     *  run's door installed answered in the statement as the planner prepared it ({@code answered}: the prepared map's
+     *  source, element for element -- the one-seam program's build B, 2026-12-04: until then each generator's call handed to the step a second
+     *  time, alone), a literal folded. A generator the step did not answer is refused by name. */
+    public static List<String> ddlTexts(List<TypedSpec> elements, List<TypedSpec> lets, List<TypedSpec> answered) {
+        if (answered.size() != elements.size()) {
+            throw new IllegalStateException("a DDL text collection's prepared source holds " + answered.size()
+                    + " elements where it was written with " + elements.size());
+        }
         List<String> texts = new ArrayList<>(elements.size());
-        for (TypedSpec e : elements) {
+        for (int i = 0; i < elements.size(); i++) {
+            TypedSpec e = elements.get(i);
             if (e instanceof TypedNativeCall call && NativeFn.DdlStatement.of(call.callee().id()).isPresent()) {
-                if (!(com.legend.planner.StepAfterInlining.handed(call, lets, specs, env)
-                        instanceof com.legend.compiler.spec.typed.TypedCString text)) {
+                if (!(answered.get(i) instanceof com.legend.compiler.spec.typed.TypedCString text)) {
                     throw com.legend.planner.StepAfterInlining.refusal();
                 }
                 texts.add(text.value());

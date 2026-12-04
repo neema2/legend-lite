@@ -108,4 +108,27 @@ class StoreResolverTest {
         assertTrue(String.valueOf(e.getMessage()).contains("test::C"), e.getMessage());
         assertTrue(e.getMessage().contains("resolver"), e.getMessage());
     }
+
+    @Test
+    @DisplayName("post-condition (README rule 9): a plan handle's rows the step after inlining returned never reach"
+            + " store resolution (the one-seam program's build B, 2026-12-04)")
+    void noEscapeWalkCatchesAPlanHandlesRows() {
+        var catalog = com.legend.builtin.Pure.nativeFunctionsAt(
+                com.legend.compiler.element.type.PlatformTypes.EXECUTION_PLAN);
+        com.legend.model.NativeFunctionDefinition def = catalog.get(0);
+        var callee = new com.legend.compiler.element.TypedFunction(
+                com.legend.compiler.element.type.PlatformTypes.EXECUTION_PLAN, List.of(), List.of(), List.of(),
+                new com.legend.compiler.element.type.Type.ClassType(
+                        com.legend.compiler.element.type.PlatformTypes.EXECUTION_PLAN),
+                com.legend.compiler.element.type.Multiplicity.Bounded.ONE, java.util.Optional.empty(), true, def,
+                com.legend.model.FunctionId.of(def));
+        var handle = new com.legend.compiler.spec.typed.TypedNativeCall(callee, List.of(),
+                com.legend.compiler.element.type.ExprType.one(
+                        new com.legend.compiler.element.type.Type.ClassType(
+                                com.legend.compiler.element.type.PlatformTypes.EXECUTION_PLAN)));
+        var escapee = new com.legend.compiler.spec.typed.TypedPlanHandleRows(handle, java.util.Map.of());
+        var e = assertThrows(IllegalStateException.class,
+                () -> StoreResolver.assertNoStoreOnlyEscapees(escapee));
+        assertTrue(e.getMessage().contains("reached store resolution unregistered"), e.getMessage());
+    }
 }

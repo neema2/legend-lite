@@ -418,6 +418,13 @@ class TypedSpecChildrenTest {
             // the type-checker chose -- a value, not a typed child
             return com.legend.compiler.spec.typed.TypedSlice.OF_A_LIST;
         }
+        if (type == com.legend.compiler.spec.typed.TypedNativeCall.class) {
+            // TypedPlanHandleRows.handle (the one-seam program's build B, 2026-12-04): the plan handle's call the step
+            // after inlining answered, the node's one child
+            return new com.legend.compiler.spec.typed.TypedNativeCall(
+                    (com.legend.compiler.element.TypedFunction) dummy(com.legend.compiler.element.TypedFunction.class,
+                            null), List.of(), one());
+        }
         if (type == com.legend.compiler.spec.typed.TypedNativeCall.Written.class) {
             // TypedNativeCall.written (2026-12-03): what an edition swapped, provenance for the reference lane -- a value,
             // not a typed child

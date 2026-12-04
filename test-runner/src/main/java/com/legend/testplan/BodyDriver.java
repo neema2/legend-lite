@@ -296,12 +296,10 @@ public final class BodyDriver {
             return null;
         }
         // the planner's one inlining of a side (the lets spliced, its lets kept for the resolver; a test body's own
-        // code stamped where the door's edition stamps test bodies)
-        java.util.List<TypedSpec> body = com.legend.planner.BodyPlanner.inlinedSide(bare, letPrefix, specs, env.plan(),
+        // code stamped where the door's edition stamps test bodies), handed to the step after inlining at the planner's
+        // one point, not resolved (BodyPlanner.stagedRoot; the one-seam program's build B, 2026-12-04)
+        java.util.List<TypedSpec> body = com.legend.planner.BodyPlanner.stagedRoot(bare, letPrefix, specs, env.plan(),
                 hook);
-        final java.util.List<com.legend.compiler.spec.typed.TypedSpec> stageEnv = body;
-        // the one step after inlining (census C07b, 2026-12-03): each statement handed out and taken back checked
-        body.replaceAll(b -> com.legend.planner.StepAfterInlining.handed(b, stageEnv, specs, env.plan()));
         TypedSpec preRoot = com.legend.compiler.spec.typed.Lets.bare(body.get(body.size() - 1));
         while (preRoot instanceof com.legend.compiler.spec.typed.TypedFrom pf) {
             preRoot = pf.source();

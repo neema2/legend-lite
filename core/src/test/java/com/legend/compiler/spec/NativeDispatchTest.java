@@ -14,7 +14,6 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -54,8 +53,8 @@ class NativeDispatchTest {
     void routineStagesNested() {
         TypedSpec nested = call("meta::pure::functions::string::toUpper",
                 call(PlatformTypes.PLAN_TO_STRING));
-        TypedSpec staged = NativeDispatch.stage(nested, List.of(),
-                Map.of(PlatformTypes.PLAN_TO_STRING, (c, lets) -> "TEXT"));
+        TypedSpec staged = NativeDispatch.stage(nested, n -> NativeDispatch.RoutineCall.routineOf(n).isPresent()
+                ? new TypedCString("TEXT", n.info()) : n);
         TypedNativeCall outer = (TypedNativeCall) staged;
         assertEquals("TEXT",
                 ((TypedCString) outer.args().get(0)).value());
@@ -64,11 +63,14 @@ class NativeDispatchTest {
     @Test
     @DisplayName("CONTEXT_OWNER arguments are never entered (assertError witness)")
     void contextOwnerArgumentsAreNeverEntered() {
-        // the BOMB routine: invoking it at staging time IS the defect
-        NativeDispatch.Routine bomb = (c, lets) -> {
-            throw new AssertionError("staging entered a CONTEXT_OWNER's"
-                    + " arguments — the wall would escape assertError's"
-                    + " catch");
+        // the BOMB answer: invoking it on a routine at staging time IS the defect
+        java.util.function.UnaryOperator<TypedSpec> bomb = n -> {
+            if (NativeDispatch.RoutineCall.routineOf(n).isPresent()) {
+                throw new AssertionError("staging entered a CONTEXT_OWNER's"
+                        + " arguments — the wall would escape assertError's"
+                        + " catch");
+            }
+            return n;
         };
         TypedSpec lambda = new TypedLambda(List.of(),
                 List.of(call(PlatformTypes.PLAN_TO_STRING)),
@@ -76,17 +78,11 @@ class NativeDispatchTest {
         TypedSpec assertError = call(PlatformTypes.ASSERT_ERROR, lambda,
                 new TypedCString("expected message",
                         ExprType.one(Type.Primitive.STRING)));
-        TypedSpec staged = NativeDispatch.stage(assertError, List.of(),
-                Map.of(PlatformTypes.PLAN_TO_STRING, bomb));
+        TypedSpec staged = NativeDispatch.stage(assertError, bomb);
         assertSame(assertError, staged);
     }
 
-    @Test
-    @DisplayName("a JAVA_ROUTINE row without a registered routine is loud")
-    void missingRoutineIsLoud() {
-        assertThrows(com.legend.error.NotImplementedException.class,
-                () -> NativeDispatch.stage(
-                        call(PlatformTypes.PLAN_TO_STRING),
-                        List.of(), Map.of()));
-    }
+    // (missingRoutineIsLoud, a JAVA_ROUTINE row without a registered routine: gone with the routine table, the one-seam
+    // program's build B, 2026-12-04 -- the walk takes the step's answer, and the tests' harness's step answers every
+    // routine of the catalog by an exhaustive switch, edge.EnginePlans.routineText)
 }

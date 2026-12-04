@@ -56,7 +56,7 @@ class DatabaseHalfDe5Test {
     private static final ExecuteOptions EDGE = ExecuteOptions.NONE.withStyle(com.legend.edge.PureText.UPSTREAM)
             // the plan handle's rows are the harness's step after inlining (C07, 2026-12-03), installed with the edge's
             // style as the harness's door installs it
-            .withUpstreamPlans(com.legend.compat.EnginePlanTexts.INSTANCE);
+            .withAfterInlining(com.legend.edge.EnginePlans.AFTER_INLINING);
 
     /** The judges a body on the edge runs under: the host's alone (rule 4 of the compatibility program's rules of
      *  record; A4 of the compatibility program, stage A ratified by the user 2026-11-19: until A4 every judge, the

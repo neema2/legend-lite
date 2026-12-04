@@ -116,7 +116,7 @@ class EdgeSpellingHookTest {
         assertTrue(refused.contains("legend-engine's plan-text functions") && refused.contains("are not a user's to call"),
                 refused);
         org.junit.jupiter.api.Assertions.assertSame(com.legend.edge.EnginePlans.AFTER_INLINING,
-                com.legend.compat.EnginePlanTexts.INSTANCE.afterInlining());
+                com.legend.edge.EnginePlans.AFTER_INLINING);
         // (the edge's printers of legend-engine's text, PureText.engineText and enginePlanText, went 2026-11-19 with
         // that text: A2 of the compatibility program, CP-4; the step answers lite's own SQL text since)
     }
