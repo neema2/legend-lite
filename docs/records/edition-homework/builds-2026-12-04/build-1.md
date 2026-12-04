@@ -81,7 +81,7 @@ The merge added no main code beyond its resolutions (`TestPlanner` keeps both si
 `HarnessText` a javadoc). Build 4's own main code is its own audit's.
 
 **The names guard caught one merge defect**, fixed in the merge commit: `HookRulingsAgreeTest`'s bite plant named
-`PlanStyleFacets`, which build 4 deleted; it names a class that stands now (`lowering.Scalars`, no hook).
+`PlanStyleFacets`, which build 4 deleted; it names a class that stands now (`planner.BodyPlanner`, no hook, as build 2's merge resolved it).
 
 ## What is the user's, in one list (build 1 with build 4 merged)
 
