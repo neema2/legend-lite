@@ -323,19 +323,35 @@ class OneSeamScoreboardTest {
         return out;
     }
 
-    /** Whether the labels moved from their pin. */
+    /** Whether the labels moved from their pin (a line gone with its hook type aside). */
     static boolean labelsMoved() {
-        return !labelLines(PROPOSED, FLAG_DOORS).equals(LABELS);
+        Set<String> now = labelLines(PROPOSED, FLAG_DOORS);
+        Set<String> hooks = measured().hookTypes().keySet();
+        return now.stream().anyMatch(r -> !LABELS.contains(r))
+                || LABELS.stream().anyMatch(r -> !now.contains(r) && !goneWithItsType(r, hooks));
     }
 
-    /** The moves of the labels {@code now} against {@code pinned}: each refused, the user's word. */
-    static String labelMoves(Set<String> pinned, Set<String> now) {
+    /** The moves of the labels {@code now} against {@code pinned}: each refused, the user's word -- but the line of a
+     *  hook type the code no longer has ({@code hooks} the measured ones), which leaves with its type: take it out in
+     *  that change, with a dated note. */
+    static String labelMoves(Set<String> pinned, Set<String> now, Set<String> hooks) {
         StringBuilder b = new StringBuilder();
         now.stream().filter(r -> !pinned.contains(r)).forEach(r -> b.append("\n  A LABEL MOVED IN (refused: a label is"
                 + " the user's to rule; quote the user's word in a dated note beside it): ").append(r));
-        pinned.stream().filter(r -> !now.contains(r)).forEach(r -> b.append("\n  A LABEL MOVED OUT (refused: a label is"
-                + " the user's to rule; quote the user's word in a dated note beside it): ").append(r));
+        pinned.stream().filter(r -> !now.contains(r)).forEach(r -> b.append(goneWithItsType(r, hooks)
+                ? "\n  GONE WITH ITS HOOK TYPE (take the line out in this change, with a dated note): "
+                : "\n  A LABEL MOVED OUT (refused: a label is the user's to rule; quote the user's word in a dated note"
+                        + " beside it): ").append(r));
         return b.toString();
+    }
+
+    /** Whether {@code line} is a hook type's label and the type is no hook any more. */
+    static boolean goneWithItsType(String line, Set<String> hooks) {
+        if (!line.startsWith("hook ")) {
+            return false;
+        }
+        String hook = line.substring("hook ".length(), line.indexOf(": "));
+        return !hooks.contains(hook);
     }
 
     // ---- the index: every access written in a class of ours, read once
@@ -1930,7 +1946,8 @@ class OneSeamScoreboardTest {
     @Test
     void labels_moveOnlyOnTheUsersWord() {
         Scoreboard m = measured();
-        StringBuilder b = new StringBuilder(labelMoves(LABELS, labelLines(PROPOSED, FLAG_DOORS)));
+        StringBuilder b = new StringBuilder(labelMoves(LABELS, labelLines(PROPOSED, FLAG_DOORS),
+                m.hookTypes().keySet()));
         m.hookTypes().keySet().stream().filter(h -> !PROPOSED.containsKey(h)).forEach(h -> b.append("\n  A HOOK TYPE"
                 + " WITH NO PROPOSAL (give it an OPEN row: a label, the user's word): ").append(h));
         PROPOSED.keySet().stream().filter(h -> !m.hookTypes().containsKey(h)).sorted().forEach(h -> b.append("\n  A"
@@ -2171,9 +2188,11 @@ class OneSeamScoreboardTest {
     @Test
     void labels_biteAMoveAndADropByALabel() {
         Map<String, Proposal> moved = Map.of(HOOK, layer("planted: a session's edit"));
-        String moves = labelMoves(labelLines(PLANTED_PROPOSED, Map.of()), labelLines(moved, Map.of()));
+        String moves = labelMoves(labelLines(PLANTED_PROPOSED, Map.of()), labelLines(moved, Map.of()), Set.of(HOOK));
         assertTrue(moves.contains("A LABEL MOVED IN (refused") && moves.contains("A LABEL MOVED OUT (refused"),
                 "a label's move passed: " + moves);
+        assertTrue(labelMoves(labelLines(PLANTED_PROPOSED, Map.of()), labelLines(Map.of(), Map.of()), Set.of())
+                .contains("GONE WITH ITS HOOK TYPE (take the line out"), "a deleted hook type's label refused");
         assertTrue(callMoves(Map.of(HOOK, c(14, 14, 11, 0)), Map.of(HOOK, c(14, 14, 0, 11)), false)
                 .contains("DOWN 11 -> 0 counted under the proposal (refused: the raw count fell 0: a label's drop"),
                 "a drop by a label passed");
