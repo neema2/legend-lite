@@ -1249,25 +1249,22 @@ public final class AssertVerdicts {
         } else if (root instanceof TypedNativeCall rn && rn.args().size() >= 2) {
             literalMessage = rn.args().get(1) instanceof com.legend.compiler.spec.typed.TypedCString;
         }
-        // THE VECTOR CONTRACT (AssertConditions.vectorContract, 2026-09-22): a per-element assert
-        // is the predicate it means; over a row source, row-local, with a literal message, the
-        // vector is planned and judged in the fused statement (zip = a join on the row number,
-        // forAll = no failing row). The unroll — which FETCHES a zip arm's cells into
-        // Java to spell them as literals — stays the road for everything else.
+        // THE VECTOR CONTRACT (AssertConditions.vectorContract, 2026-09-22): a per-element assert is the predicate it means;
+        // over a row source, row-local, with a literal message, the vector is planned and judged in the fused statement (zip
+        // = a join on the row number, forAll = no failing row). The unroll -- which FETCHES a zip arm's cells into Java to
+        // spell them as literals -- stays the road for everything else, and for a lambda holding a call the step after
+        // inlining answers, whose element a vector's row would leave unbound (the one-seam program's build B, 2026-12-04)
         TypedSpec vectorPredMap = null;
-        // a lambda holding a call the step after inlining answers is unrolled, its element bound before the step: never a
-        // vector, whose element is a row the step cannot read (the one-seam program's build B, 2026-12-04)
-        boolean atPlanning = com.legend.planner.StepAfterInlining.holdsAnAnswer(lam);
         if (!nestedQuantified && lam.body().size() == 1 && fqn != null) {
             TypedSpec pred = com.legend.compiler.spec.AssertConditions.assertAsPredicate(root, specs);
-            if (pred != null && com.legend.compiler.spec.AssertConditions.vectorContract(source, lam, root, pred) && !atPlanning) {
+            if (pred != null && com.legend.compiler.spec.AssertConditions.vectorContract(source, lam, root, pred) && !com.legend.planner.StepAfterInlining.holdsAnAnswer(lam)) {
                 vectorPredMap = com.legend.compiler.spec.AssertConditions.predicateVectorOver(source, qm, lam, pred);
             }
         }
         boolean simplePredicate = !nestedQuantified && fqn != null && lam.body().size() == 1
                 && (fqn.equals(com.legend.compiler.element.type.PlatformTypes.ASSERT)
                         || fqn.equals(com.legend.compiler.element.type.PlatformTypes.ASSERT_FALSE))
-                && literalMessage && !atPlanning;
+                && literalMessage && !com.legend.planner.StepAfterInlining.holdsAnAnswer(lam);
         return new QuantifiedShape(qm, source, lam, root, fqn, nestedQuantified, vectorPredMap, simplePredicate);
     }
 
