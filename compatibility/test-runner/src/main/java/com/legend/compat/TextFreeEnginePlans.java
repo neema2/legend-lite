@@ -11,9 +11,9 @@ import java.util.List;
 /**
  * SPIKE E3 (throwaway, a PRICING spike): the corpus door answering NO plan text and NO SQL text. The step after
  * inlining refuses by name (register S427's sentence, {@code StepAfterInlining.refusal}) every statement holding a
- * plan-text or SQL-text routine ({@code planToString} and kin, {@code toSQLString} and kin), and answers no plan handle
- * (a handle handed alone is handed back with no rows: a plan executed for its rows is run from its build's own query,
- * mapping and runtime, {@code FramePlanner}'s plan-execute normalization; a handle's nodes read as text find no rows).
+ * plan-text or SQL-text routine ({@code planToString} and kin, {@code toSQLString} and kin), and every statement holding
+ * a plan handle but as the plan an {@code execute} runs (run from its build's own query, mapping and runtime,
+ * {@code FramePlanner}'s plan-execute normalization): no handle is answered, none stands unanswered.
  * Left as they are, and counted: the deprecated DDL text generators (the step's own answer) and the seed SQL.
  */
 public final class TextFreeEnginePlans implements com.legend.testplan.UpstreamPlans {
@@ -26,11 +26,10 @@ public final class TextFreeEnginePlans implements com.legend.testplan.UpstreamPl
     @Override
     public com.legend.planner.AfterInlining afterInlining() {
         return (statement, letPrefix, specs, env) -> {
-            if (statement instanceof TypedNativeCall ep
-                    && com.legend.compiler.element.type.PlatformTypes.EXECUTION_PLAN.equals(ep.callee().qualifiedName())) {
-                return statement;   // a plan handle: no rows
-            }
-            if (holdsAText(statement)) {
+            // SPIKE E3 (revised; the audit of E3's item 4): a plan handle is refused by name wherever it stands -- a
+            // handle handed alone at its let's turn, or one inside a statement -- but as the plan an execute runs,
+            // which the planner plans from its build (FramePlanner's plan-execute normalization): no rows are answered
+            if (holdsAText(statement) || holdsAHandle(statement)) {
                 throw com.legend.planner.StepAfterInlining.refusal();
             }
             return com.legend.edge.EnginePlans.AFTER_INLINING.statement(statement, letPrefix, specs, env);
@@ -49,6 +48,41 @@ public final class TextFreeEnginePlans implements com.legend.testplan.UpstreamPl
         }
         for (TypedSpec c : n.children()) {
             if (holdsAText(c)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** SPIKE E3 (revised): whether {@code n} holds a plan handle ({@code executionPlan(...)}) other than as the plan
+     *  an {@code execute(plan, ...)} runs, outside a call that owns its arguments' evaluation. */
+    private static boolean holdsAHandle(TypedSpec n) {
+        if (n instanceof TypedNativeCall nc) {
+            String fqn = nc.callee().qualifiedName();
+            if (com.legend.compiler.element.type.PlatformTypes.EXECUTION_PLAN.equals(fqn)) {
+                return true;
+            }
+            if (com.legend.builtin.NativeFn.ContextOwner.of(nc.callee().id()).isPresent()) {
+                return false;
+            }
+            if (com.legend.compiler.element.type.PlatformTypes.EXECUTION_PLAN_EXECUTE.equals(fqn)
+                    && !nc.args().isEmpty() && nc.args().get(0) instanceof TypedNativeCall plan
+                    && com.legend.compiler.element.type.PlatformTypes.EXECUTION_PLAN.equals(plan.callee().qualifiedName())) {
+                for (TypedSpec c : plan.args()) {
+                    if (holdsAHandle(c)) {
+                        return true;
+                    }
+                }
+                for (TypedSpec c : nc.args().subList(1, nc.args().size())) {
+                    if (holdsAHandle(c)) {
+                        return true;
+                    }
+                }
+                return false;
+            }
+        }
+        for (TypedSpec c : n.children()) {
+            if (holdsAHandle(c)) {
                 return true;
             }
         }

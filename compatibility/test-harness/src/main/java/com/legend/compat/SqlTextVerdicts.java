@@ -1211,10 +1211,40 @@ final class SqlTextVerdicts {
             List<TypedSpec> prefix = new java.util.ArrayList<>(
                     reduced.subList(0, reduced.size() - 1));
             TypedNativeCall producer = findPlanProducer(reduced.get(reduced.size() - 1), prefix);
+            // SPIKE E3 (revised; the audit of E3's item 1): a helper that EXECUTES the plan answers its rows (an executed
+            // response, its JSON against a JSON golden), not the plan's text: no plan-text look-through, the assert the
+            // ordinary path's (m2m2r's executeProjectWithNestedDerivedProperty, which the arm and the door mis-claimed)
+            if (producer != null && executesAPlan(reduced.get(reduced.size() - 1), prefix)) {
+                return null;
+            }
             return producer == null ? null : new LookThrough(producer, prefix);
         } catch (RuntimeException e) {
             return null;   // an un-inlinable helper: no producer, as before
         }
+    }
+
+    /** SPIKE E3 (revised): whether {@code t}, through the lets it reads, executes a plan
+     *  ({@code meta::pure::executionPlan::execute}). */
+    private static boolean executesAPlan(TypedSpec t, List<TypedSpec> letPrefix) {
+        java.util.ArrayDeque<TypedSpec> work = new java.util.ArrayDeque<>();
+        work.add(t);
+        java.util.Set<String> seenVars = new java.util.HashSet<>();
+        while (!work.isEmpty()) {
+            TypedSpec cur = work.poll();
+            if (cur instanceof TypedNativeCall nc && nc.callee().qualifiedName().equals(
+                    com.legend.compiler.element.type.PlatformTypes.EXECUTION_PLAN_EXECUTE)) {
+                return true;
+            }
+            if (cur instanceof com.legend.compiler.spec.typed.TypedVariable tv && seenVars.add(tv.name())) {
+                com.legend.compiler.spec.typed.TypedLet tl = com.legend.compiler.spec.typed.Lets.binding(letPrefix,
+                        tv.name());
+                if (tl != null) {
+                    work.add(tl.value());
+                }
+            }
+            work.addAll(cur.children());
+        }
+        return false;
     }
 
     static @com.legend.base.Nullable TypedNativeCall lookThroughPlanProducer(TypedSpec side,
