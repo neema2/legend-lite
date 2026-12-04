@@ -20,10 +20,11 @@ import java.util.List;
  * out to the step a program installed and taken back checked -- its type intact, no user call written into it -- the
  * rows of each plan handle the step answered registered by the planner itself, and a call of a function whose value
  * the core does not compute refused by name where the step left one. Its own class, so the step's interface is a bare
- * signature (the hook rules, HookRulingTest). Three planner roads reach the point (the one-seam program's build B,
- * 2026-12-04): a statement ({@code ProductStatements}; a let that binds a plan handle among them, at the let's turn,
- * {@code PlanMaker}), a judged side ({@code BodyPlanner.stagedSide}) and a helper's
- * assert root ({@code BodyPlanner.stagedRoot}); until then five, two of which asked the step again what it had
+ * signature (the hook rules, HookRulingTest). ONE road reaches the point (spike F, 2026-12-04): the planner's one
+ * preparation, {@code BodyPlanner.inlined}, through which a statement ({@code ProductStatements}; a let that binds a
+ * plan handle among them, at the let's turn, {@code PlanMaker}), a judged side and a helper's assert root
+ * ({@code BodyPlanner.side}) are all inlined and handed here; until then three roads behind two inliner set-ups (the
+ * one-seam program's build B, 2026-12-04), and before that five, two of which asked the step again what it had
  * answered on a statement (a plan handle's call handed alone, a DDL text's generator).
  */
 public final class StepAfterInlining {

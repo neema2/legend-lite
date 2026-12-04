@@ -185,7 +185,7 @@ public final class BodyPlanner {
     /** A VALUE as the executor's body: the let prefix spliced, user calls inlined (with the caller's frames), handed
      *  to the step after inlining, stores resolved -- the ONE road both the driver's evalValue and planValue take (leg
      *  3.1b: the audit's one real duplication), through the planner's one preparation ({@link #side}). */
-    public static List<TypedSpec> sideBody(TypedSpec value,
+    static List<TypedSpec> sideBody(TypedSpec value,
             List<TypedSpec> letPrefix,
             SpecCompiler specs, PlanEnv env,
             com.legend.compiler.spec.ResultEnvelopeSplice.@Nullable Frames frames) {

@@ -791,7 +791,8 @@ public final class BodyDriver {
             com.legend.compiler.spec.SpecCompiler specs, ExecEnv env,
             @com.legend.base.Nullable CanonRider rider,
             AssertVerdicts.@com.legend.base.Nullable SpliceHook hook) {
-        return planStaged(com.legend.planner.BodyPlanner.sideBody(value, letPrefix, specs, env.plan(), hook), value, env, rider, false, false);
+        return planStaged(com.legend.planner.BodyPlanner.resolvedSide(com.legend.planner.BodyPlanner.side(value, letPrefix,
+                specs, env.plan(), hook), specs, env.plan()), value, env, rider, false, false);
     }
 
     /** {@link #planBare} over a side already inlined, staged and resolved ({@code body}); {@code identityLane} the
