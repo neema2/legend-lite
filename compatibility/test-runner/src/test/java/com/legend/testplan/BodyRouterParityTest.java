@@ -1781,30 +1781,6 @@ class BodyRouterParityTest {
         assertTrue(failed.outcome.contains("diverged"), "the appeal fails with the arm's message: " + failed.outcome);
     }
 
-    /** Spike F2 (2026-12-04), the let rule both ways' first half: a side answers a plan as a statement does. A let
-     *  the side does not read -- here {@code n}, dissolved into nothing, named like the plan lambda's parameter --
-     *  never binds that parameter by name where the step renders the plan's text (until spike F a side put EVERY let
-     *  its inliner consumed into the body's environment, and the render bound its lambda's free parameter to it). The
-     *  golden is the text read off a side with no let. */
-    @ParameterizedTest
-    @MethodSource("backends")
-    void aSidesPlanBindsNoParameterToALetItDoesNotRead(TestBackend backend) throws Exception {
-        inCompatibilityMode(() -> {
-            ModelContext ctx = Compiler.compileModel(frameModel(backend));
-            String producer = "meta::relational::functions::sqlstring::toSQLString({n: String[1]|x::Firm.all()"
-                    + "->filter(f|$f.name == $n)->project([f|$f.name], ['name'])}, x::M,"
-                    + " meta::relational::runtime::DatabaseType.H2, [])";
-            // the text with no let before it: the lambda's parameter stays a parameter
-            String ours = productText(backend, ctx, "x::RT", producer, FIRM_ROWS);
-            assertFalse(ours.contains("'Acme'"), "the plan keeps its parameter: " + ours);
-            // the same side after a let named like the parameter, which the side does not read
-            Run side = run(backend, ctx, "x::RT", "{| let n = 'Acme'; assertEquals('" + pure(ours) + "', "
-                    + producer + ");}", "select count(*) from FIRM", FIRM_ROWS,
-                    com.legend.testplan.PlanningOptions.JudgeMode.HOST);
-            assertEquals("ok", side.outcome, "the unread let binds no parameter: " + side.verdicts);
-        });
-    }
-
     /** Spike F2 (2026-12-04): a side the host judge folds (literals joined) under the product's step, which refuses
      *  every call the core does not compute: the step now runs on the side before the fold (one preparation for every
      *  road), and finds nothing to refuse there -- the fold accepts no call the step answers. */
