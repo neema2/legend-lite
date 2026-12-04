@@ -93,7 +93,7 @@ final class Appeals implements com.legend.testexec.EdgeHearing {
 
     /** SPIKE E: an SQL-text assert the door recognised, decided at its verdict over its typed sides: the rows always
      *  decide (the user's ruling of 2026-12-04). */
-    TypedSide decidedAtTheDoor(Appeal a, String golden, @Nullable String ours, boolean textEqual, TypedSide rows,
+    TypedSide decidedAtTheDoor(Appeal a, String golden, String ours, boolean textEqual, TypedSide rows,
             @Nullable TypedSide population) {
         return SqlTextRuns.rowsLegOver(a, golden, ours, textEqual, referee, listener, rows, population);
     }

@@ -81,61 +81,7 @@ public final class SqlTextAtTheDoor {
                 lets.add(statement);
             }
         }
-        return changed ? typed.withBody(withoutUnreadTexts(out, typed.specs())) : typed;
-    }
-
-    /** SPIKE E3: {@code body} without each let that nothing after it reads any more (the door took our text off the
-     *  asserts that read it) and whose value holds a plan text, an SQL text or a plan handle, or reads such a let. The
-     *  door's nodes are read through their compared sides, their rows and their rows' lets. A let whose value has a
-     *  database effect (an {@code executeInDb} seed inlined beside the handle) is kept: its effect is the body's, and
-     *  a later test in the package's session may read what it wrote (E3's first run dropped the m2m2r seed with its
-     *  handle, and the package's four plan-text tests lost their table). */
-    private static List<TypedSpec> withoutUnreadTexts(List<TypedSpec> body,
-            com.legend.compiler.spec.SpecCompiler specs) {
-        java.util.Map<com.legend.model.FunctionId, Boolean> memo = new java.util.HashMap<>();
-        java.util.Set<String> dropped = new java.util.HashSet<>();
-        List<TypedSpec> kept = new ArrayList<>(body);
-        boolean again = true;
-        while (again) {
-            again = false;
-            java.util.Set<String> live = new java.util.HashSet<>();
-            for (int i = kept.size() - 1; i >= 0; i--) {
-                TypedSpec st = kept.get(i);
-                if (i < kept.size() - 1 && st instanceof TypedLet let && !live.contains(let.name())
-                        && (holdsATextOrHandle(let.value())
-                                || !java.util.Collections.disjoint(com.legend.compiler.spec.typed.FreeVars.of(let.value()),
-                                        dropped))
-                        && !com.legend.compiler.spec.StatementEffects.containsEffect(let.value(), specs, memo)) {
-                    dropped.add(let.name());
-                    kept.remove(i);
-                    again = true;
-                    continue;
-                }
-                if (st instanceof TypedLet let) {
-                    live.remove(let.name());
-                }
-                live.addAll(com.legend.compiler.spec.typed.FreeVars.of(st));
-                if (st instanceof TypedJudgedAtEdge j) {
-                    live.addAll(com.legend.compiler.spec.typed.FreeVars.of(j.demand()));
-                    live.addAll(com.legend.compiler.spec.typed.FreeVars.of(j.demandLets()));
-                }
-            }
-        }
-        return kept;
-    }
-
-    private static boolean holdsATextOrHandle(TypedSpec n) {
-        if (com.legend.compiler.spec.NativeDispatch.RoutineCall.routineOf(n).isPresent()
-                || n instanceof TypedNativeCall ep
-                        && com.legend.compiler.element.type.PlatformTypes.EXECUTION_PLAN.equals(ep.callee().qualifiedName())) {
-            return true;
-        }
-        for (TypedSpec c : n.children()) {
-            if (holdsATextOrHandle(c)) {
-                return true;
-            }
-        }
-        return false;
+        return changed ? typed.withBody(out) : typed;
     }
 
     /** The lets a statement's planning reads as its prefix: the frame lets ({@code execute(...)}'s results) are the
@@ -465,9 +411,8 @@ public final class SqlTextAtTheDoor {
                 seed == null ? null : new Appeal.InListSeed(seed.kind(), seed.values()),
                 Appeal.Enums.of(enumsOf(typed.context(), fm.mapping(), fm.cls(), fm.query())),
                 plan == null ? null : plan.spellings(), plan == null ? null : plan.lists());
-        // SPIKE E3: our text is no side of the node: the golden is compared with our rows by the referee alone
-        return new TypedJudgedAtEdge(listenerName, family, List.of(g == null ? goldenSide : SqlTextReferee.text(g)),
-                demand, demandLets, judged, info);
+        return new TypedJudgedAtEdge(listenerName, family, List.of(g == null ? goldenSide : SqlTextReferee.text(g),
+                oursSide), demand, demandLets, judged, info);
     }
 
     /** The frame facts the arm reads off the frame's {@code execute(...)} ({@code SqlTextVerdicts.frameMappingAndClass}),
@@ -545,25 +490,26 @@ public final class SqlTextAtTheDoor {
                     + carried + " rows sides");
         }
         String read = SqlTextReferee.scalarString(sides.get(0));
+        String ours = SqlTextReferee.scalarString(sides.get(1));
         if (read == null || d.golden() != null && !d.golden().equals(read)) {
             throw new IllegalStateException(d.name() + ": the verdict step's golden is not the golden the door read");
         }
         String golden = d.strip() ? SqlTextReferee.stripChainedPlanWarning(read) : read;
-        // SPIKE E3: no text of ours; the rows decide, a declined replay or unreadable rows fail the assert
+        if (ours == null) {
+            return SqlTextReferee.fail(d.name() + " (sql-text): our text side, a String to one, read no string at the"
+                    + " verdict step");
+        }
+        boolean textEqual = golden.equals(ours);
         HostJudgment.DemandRead rows = j.reads().get(0);
         if (rows.demand() == null) {
-            String cls = rows.failure() != null
-                    ? com.legend.testexecutionplan.Failures.raised(rows.failure()).getClass().getSimpleName()
-                    : String.valueOf(rows.unlistedClass());
-            String msg = rows.failure() != null
-                    ? com.legend.edge.PureMessages.compile(com.legend.testexecutionplan.Failures.raised(rows.failure()))
-                    : rows.unlistedMessage();
-            return SqlTextReferee.fail(d.name() + " (sql-text, rows underivable — " + cls + ": " + msg + ")");
+            // our rows could not be planned: handed over as a value, the decline the arm made of it (the text decides)
+            return run.underivableAtTheDoor(d.name(), rows, textEqual, golden, ours);
         }
         com.legend.testexecutionplan.TypedSide population = null;
         if (d.population()) {
             HostJudgment.DemandRead p = j.reads().get(1);
             if (p.demand() == null) {
+                // the population's planning failed: a fault, as the arm read it
                 if (p.failure() != null) {
                     throw com.legend.testexecutionplan.Failures.raised(p.failure());
                 }
@@ -572,7 +518,7 @@ public final class SqlTextAtTheDoor {
             }
             population = sides.get(p.demand());
         }
-        return run.decidedAtTheDoor(appeal(d, j, golden), golden, null, false, sides.get(rows.demand()),
+        return run.decidedAtTheDoor(appeal(d, j, golden), golden, ours, textEqual, sides.get(rows.demand()),
                 population);
     }
 
