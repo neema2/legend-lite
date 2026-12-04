@@ -384,7 +384,7 @@ class TestDoorTest {
     void theProductsSqlIsPinned_aQueryAndAProgramReadingAFrameTwice() {
         TypedQuery query = Compiler.query(Compiler.compileModel(DUCK),
                 "|x::Firm.all()->filter(f|$f.name == 'Acme')->project([f|$f.name], ['name'])");
-        assertEquals("SELECT t0.NAME AS name FROM FIRM AS t0 WHERE t0.NAME = 'Acme'", query.executionPlan("x::RT").answerSql().statement());
+        assertEquals("SELECT t0.NAME AS name\nFROM FIRM AS t0\nWHERE t0.NAME = 'Acme'", query.executionPlan("x::RT").answerSql().statement());
         TypedQuery twice = Compiler.query(Compiler.compileModel(DUCK), "{| let r = " + RUN + ";\n"
                 + "$r.values->filter(x|$x.name == 'Acme')->concatenate($r.values);}");
         assertEquals("CAPTURE_TWICE", productPlan(twice, "x::RT", Set.of()).answerSql().statement());
