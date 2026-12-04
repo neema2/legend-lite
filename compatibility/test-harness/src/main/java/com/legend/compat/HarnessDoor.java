@@ -361,6 +361,7 @@ public enum HarnessDoor {
         static final Edge COMPATIBILITY = new Edge(
                 (recorder, stores) -> com.legend.testdoor.ExecuteOptions.recording(new CompatEdge(recorder, stores),
                         stores),
-                AppealRun::with, EnginePlanTexts.INSTANCE, harness -> harness::marked, Harness::sqlTextArm);
+                // SPIKE E3: the compatibility doors answer no plan or SQL text (EnginePlanTexts.INSTANCE until then)
+                AppealRun::with, TextFreeEnginePlans.INSTANCE, harness -> harness::marked, Harness::sqlTextArm);
     }
 }
