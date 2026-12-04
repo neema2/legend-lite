@@ -30,6 +30,8 @@ COMPAT_TEST_SRCS = [
     "src/test/java/com/legend/compat/UpstreamPrintsTest.java",
     "src/test/java/com/legend/edge/UpstreamTiesTest.java",
     "src/test/java/com/legend/exec/ExecuteInDbDuckDbEdgeTest.java",
+    "src/test/java/com/legend/exec/SetupSqlPathsDuckDbEdgeTest.java",
+    "src/test/java/com/legend/exec/SetupSqlEdge.java",
     "src/test/java/com/legend/exec/ExecutionTraceTest.java",
     "src/test/java/com/legend/exec/TaggedListEdgeTest.java",
     "src/test/java/com/legend/integration/CatalogTurnFailureTest.java",
