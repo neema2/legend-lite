@@ -16,11 +16,12 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * A plan handle on lite's own door (Execution.run, the product's road), shape by shape: what the step after inlining
- * refuses by name (register S427) and what the planner's plan-execute normalization answers (FramePlanner.chain).
- * Written with build 3 of the one-edition program (2026-12-04, the orchestrator's commit X on the user's ruling "Okay
- * we can delete the second PlanGen"): the step's refusal is the same on every door and skips exactly the plan an
- * execute runs, so a plan executed is its query executed.
+ * A plan handle on lite's own door (Execution.run, the product's road), shape by shape, every one refused by name
+ * (register S427). Written with build 3 of the one-edition program (2026-12-04, the orchestrator's commit X on the
+ * user's ruling "Okay we can delete the second PlanGen"): the planner's refusal is the same on every door and skips
+ * exactly the plan an execute runs (FramePlanner.chain), so on X alone a plan executed was its query executed. Since
+ * commit Y (the same day, PENDING THE USER'S WORD) lite's edition refuses {@code executionPlan} where it is typed
+ * ({@code compiler.spec.edition.PlanHandles}), so on lite's door that shape is refused too, at TYPE.
  */
 @org.junit.jupiter.api.extension.ExtendWith(LaneFloor.class)
 class PlanHandleOnLitesDoorTest {
@@ -74,12 +75,11 @@ class PlanHandleOnLitesDoorTest {
         assertTrue(String.valueOf(t.getMessage()).contains(REFUSED), "refused by name (S427): " + t);
     }
 
-    /** The values of an executed plan: the plan executed is its query executed (the planner's normalization). */
+    /** The values of an executed plan: refused by name where lite's edition types executionPlan (commit Y, pending the
+     *  user's word; with commit X alone the plan executed was its query executed, its rows answered). */
     @Test
-    void theValuesOfAnExecutedPlanAreItsQuerysRows() {
-        // the query sorts nothing, so its rows are compared as a set
-        assertEquals(java.util.Set.of(List.of("Ann"), List.of("Bob")), java.util.Set.copyOf(
-                run("meta::pure::executionPlan::execute(" + PLAN + ", [], []).values").rows()));
+    void theValuesOfAnExecutedPlanAreRefusedByName() {
+        refusedByName("meta::pure::executionPlan::execute(" + PLAN + ", [], []).values");
     }
 
     /** A plan executed as the last statement, its result whole, has no answer: the planner's normalization plans an
