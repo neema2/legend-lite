@@ -86,7 +86,12 @@ public final class Lean {
     /** The edition of the door whose plan style {@code style} is ({@code planner.Edition.typedIn}): what a test that
      *  plans in a style types its query in ({@code TypedQuery.inEdition}), as that door does. */
     public static com.legend.compiler.spec.edition.Edition editionOf(com.legend.database.PlanStyle style) {
-        return style.twoForm(com.legend.planner.Edition.class, com.legend.planner.LiteEdition.INSTANCE).typedIn();
+        // spike A2: a style is connection data and carries no edition; the product's is lite's, any other the test must
+        // hand its edition itself
+        if (style.equals(com.legend.database.PlanStyle.PRODUCT)) {
+            return com.legend.compiler.spec.edition.Edition.LITE;
+        }
+        throw new UnsupportedOperationException("spike A2: the edition is not the style's: hand it");
     }
 
     /** {@link #run(String, String, String, Connection)} for a query the caller typed itself: a body it rewrote

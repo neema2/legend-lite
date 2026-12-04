@@ -2450,10 +2450,10 @@ final class ArchitectureTest {
                     + " table, outside the lowering, the edge and the listed reads") {
                 @Override
                 public boolean test(com.tngtech.archunit.core.domain.JavaAccess<?> access) {
-                    boolean edition = access.getTargetOwner().isEquivalentTo(com.legend.planner.Edition.class);
+                    boolean edition = access.getTargetOwner().getName().equals("com.legend.planner.Edition");
                     // (the lowering's EditionTable and LiteEditionTable, asked here since 2026-11-28: deleted 2026-12-02,
                     // the one-edition program's L4, census C17)
-                    boolean litesOwn = access.getTargetOwner().isEquivalentTo(com.legend.planner.LiteEdition.class);
+                    boolean litesOwn = access.getTargetOwner().getName().equals("com.legend.planner.LiteEdition");
                     if (!edition && !litesOwn) {
                         return false;
                     }
@@ -2493,7 +2493,7 @@ final class ArchitectureTest {
         java.util.Set<String> made = new java.util.TreeSet<>();
         for (com.tngtech.archunit.core.domain.JavaClass c : coreAndTheHostsDoors()) {
             for (com.tngtech.archunit.core.domain.JavaAccess<?> access : c.getAccessesFromSelf()) {
-                if (access.getTargetOwner().isEquivalentTo(com.legend.planner.Edition.class)) {
+                if (access.getTargetOwner().getName().equals("com.legend.planner.Edition")) {
                     made.add(c.getName().replaceAll("\\$.*", "") + " " + access.getName());
                 }
             }

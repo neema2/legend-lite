@@ -2754,7 +2754,7 @@ class SystemArchitectureTest {
         out.add(new HostDoorRule("onlyTheEdgeImplementsTheHooksUpstreamSide", classes -> org.junit.jupiter.api.Assertions
                 .assertEquals(java.util.List.of(), upstreamSidesOutsideTheEdge(classes), "a plan style or an engine-text"
                         + " printer outside com.legend.edge: upstream's forms are the edge's"),
-                planner.PlantedHostDoors.Style.class));
+                planner.PlantedHostDoors.Spells.class /* spike A2: a style is data, nothing plants one */));
         return out;
     }
 
@@ -2804,8 +2804,8 @@ class SystemArchitectureTest {
 
     @Test
     void theHookRuleBitesAPlantedStyle() {
-        org.junit.jupiter.api.Assertions.assertEquals(java.util.List.of(PlantedUpstreamStyle.class.getName()),
-                upstreamSidesOutsideTheEdge(new ClassFileImporter().importClasses(PlantedUpstreamStyle.class)));
+        // spike A2: a style is data, so no class can plant one (PlantedUpstreamStyle deleted); the rule has nothing to bite
+        org.junit.jupiter.api.Assertions.fail("spike A2: PlantedUpstreamStyle deleted -- a plan style is a record");
     }
 
     /**

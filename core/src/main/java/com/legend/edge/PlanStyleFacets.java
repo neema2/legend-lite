@@ -37,38 +37,7 @@ public final class PlanStyleFacets {
     // judge is the only judge in compatibility): six kinds left the list with the database judge's compatibility arms
     // -- JsonGrammar's planning read, CrossKindNumbers, VerdictNumbers, RenderedTextRule, DateLiteralTexts,
     // GoldenNullWord
-    public static final List<Class<?>> TWO_FORMS = List.of(
-            // (lowering.DateTimeTexts, a DateTime's text in a message (census B9, 2026-11-17), and lowering.ListTexts, a
-            // list's text (F's B8, 2026-11-17: the product's JSON array, the edge's [a, b]): deleted 2026-12-03, census
-            // C11 and C10 of the one-edition program -- a list's text is Pure's in every edition (the user's ruling that
-            // day, register S316), and legend-pure's and legend-engine's editions write dateTimeTextAsPure and
-            // formatAsPure for a written DateTime's text; a shrink)
-            // (RelationCounting, how a test counts a relation passed to assertSize/assertEmpty/assertNotEmpty, census
-            // C1's of 2026-11-17, register S137: left 2026-11-24, B3 step 2 -- the planner refuses it, and upstream's
-            // count is a body rewritten by the edge's test-body door before planning, compat.UpstreamTestBodies)
-            // (a test-data generator's timestamp text, TestDataPlanner.Printing: left 2026-12-03, C13 of the one-edition
-            // program -- a fact of the generator's code's edition; the route's layout passes its own form, ROUTE)
-            // (the string entry's value of a serialized root, planner.ExecutedValues, train 17 item 2, the
-            // orchestrator's ruling of 2026-11-18: gone 2026-11-30, part B's B8b -- the edge prints legend-engine's
-            // json-builder envelope where a test reads it, and the frame planner refuses any other reading; a shrink)
-            // (an execute's routing activity, planner.RoutedQueries (J5 of the edge audit, 2026-11-17): deleted 2026-12-03,
-            // census C15 of the one-edition program, the user's ruling that day -- the set a query was routed to is a
-            // product fact of every door's activity, and legend-engine's door prints the routed query where a test reads
-            // it; a shrink)
-            // (an execute's activity SQL, ActivityTexts: deleted 2026-12-03, C14 of the one-edition program -- every
-            // door's activity reports lite's own SQL)
-            // (lowering.LoweringForms, the lowering's two-form choices (the audit's K5, the orchestrator's ruling of
-            // 2026-11-17): deleted 2026-12-03 with its last form, census C12d -- an object reference's connection is the
-            // door's connection data, PlanStyle#objectReferenceConnection; a shrink)
-            // (VerdictWords, the database judge's words of a failure, census J29's: left 2026-11-21, item 3's S3 -- one
-            // catalog words every assert failure, and the database judge plans for lite's flow alone)
-            // (DatabaseSettingsForm, the settings an H2 database has: the door's connection data since P8 of the
-            // one-edition proof, 2026-12-02, no style's kind -- PureText.dialect(H2) on legend-engine's database; a shrink)
-            // the door's edition (the edition program's step 2, 2026-11-25;
-            // docs/records/edition-plan-to-finish-stage-b-2026-11-25.md sections 2.2 and 2.3): the product's has no
-            // row and stamps nothing; a compatibility door's names, per native, the product rule its audience means,
-            // and says where its audience's own code runs. The one kind the other lowering forms fold into as the
-            // program goes. (2026-11-26: the kind is the planner's Edition, which makes the lowering's table for the
-            // statement's database; until then the lowering's table itself, which made the lowering see a database.)
-            com.legend.planner.Edition.class);
+    public static final List<Class<?>> TWO_FORMS = List.of();
+    // (every kind gone: the last, com.legend.planner.Edition, the door's edition, deleted by the one-seam program's spike
+    // A2, 2026-12-03 -- the edition is the type-checker's alone; the style is connection data with no two-form kind)
 }
