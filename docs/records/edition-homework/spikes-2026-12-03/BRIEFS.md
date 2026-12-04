@@ -303,3 +303,63 @@ name it, with the code, and what it would take. FAIL: stage 2 cannot be made ide
 ALSO ANSWER, in two lines each, from what you learn: what is the least the test planner must offer for this (the
 node, the facts about a side); and how much of `SqlTextVerdicts`' 1,609 lines is recognition (the door's), how much is
 planning that the generic path would do, and how much is the record's making.
+
+## Spike F (2026-12-04): ONE road to the step after inlining (the planner's two inliner set-ups merged)
+
+*Added after build B and its audit, and the user's question of 2026-12-04 ("Is it worth doing spikes for the 3 things
+less sure about?"). Build B made the step after inlining ONE call of its hook, reached by THREE roads of the planner.
+This spike asks whether there can be one road, and what it costs. Its size is unknown: that is why it is a spike.*
+
+Branch `claude/spike-f-one-road-f4703r`, made from the head of `claude/build-b-one-step-f4703r` (`8b28d15`, or later
+if its session has pushed fixes: take the head you find and say which). That base is green on the corpus against the
+baseline but for one moved answer (`testAdjustDateTranslationInMappingAndQuery`, a false pass exposed); its audit's
+fixes are being made by another session on that branch: do not make them. A corpus lane takes about 3 minutes warm.
+
+READ, after the common part's list: `RESULTS.md` in this folder, the whole section "Spike B, the step after inlining
+as one call" (its variants (a) and (b), what stopped one road, the audit's condition 7), "Build B" and "The
+independent audit of build B" (its findings P2 and P4: behaviour that depends on which road plans a thing), and in
+"Spike A" the follow-up A3 (the seeds planned from a statement before the step sees it). Then the code:
+`planner.StepAfterInlining`, `planner.ProductStatements` (`prepared`, `prepare`, `inline`), `planner.BodyPlanner`
+(`stagedSide`, `stagedRoot`, `inlinedSide`), `planner.PlanMaker`, and in the test runner `testplan.BodyDriver`
+(`planHostSide`, the helper root) and `testplan.TestKinds`.
+
+WHAT IS THERE. `StepAfterInlining#afterInlining` is the one call of the hook. Three planner methods lead to it:
+`ProductStatements#prepared` (a statement), `BodyPlanner#stagedSide` (an assert's side), `BodyPlanner#stagedRoot` (a
+helper's root). Behind them are TWO inliner set-ups, `ProductStatements.inline` and `BodyPlanner.inlinedSide`: the
+planner's own duplication (G1: one road). What stopped one road in spike B: the host judge folds a program's literals
+BEFORE the step runs (`BodyDriver.planHostSide`); spike B's variant (b) moved the step inside the side's inlining and
+then `toSQLString(..)->replace(a, b)` became literals joined in Java where the database computed the replace on the
+base, 13 corpus tests a lane sent one statement fewer, and one pinned test went red.
+
+THE QUESTION. Can an assert's side and a helper's root be prepared by the SAME preparation a statement is (one
+inliner set-up, one place the step is applied), so that the step after inlining has ONE road in, with no answer
+moving? And where an answer or a statement count must move, exactly which, why, and is the new one right?
+
+STAGES. Report after stage 1; do not redesign around a failure.
+1. THE MAP, no product code: the two set-ups side by side. Every difference between `ProductStatements.inline` and
+   `BodyPlanner.inlinedSide` (what each inlines, unrolls, folds, binds, refuses, and in what order), and for each
+   difference whether it is (a) accidental (the same thing written twice), (b) needed by what a side IS (say why a
+   statement must not get it, or the reverse), or (c) the order problem above (the fold before the step). Count the
+   callers of each road. This map is the heart of the answer.
+2. THE MERGE, as far as the map allows: one set-up, the side's road going through the statement road's preparation
+   (or the reverse, if the map says so: say which and why). Keep the fold AFTER the step where the base computes in
+   the database; never make Java compute a value the database computed on the base (tenet 1 of the six).
+3. MEASURE: both corpus lanes against the baseline (the tests, the messages, the host judge's ledger, the per-test
+   statement origins and counts); the five guard targets; the focused round; PCT channel A on DuckDB and channel B on
+   DuckDB (`//pct:pct_channel_b`). The first guard's numbers and the ways into the step.
+
+RULES OF THIS SPIKE, beyond the common part's.
+- No new hook, flag, or "what am I"; no function-typed parameter added to carry a difference between the roads.
+- The product's own roads (lite's query door, where the step refuses) must not change an answer: say which tests show
+  that.
+- If the merge needs the test runner to call the planner differently, the test runner's reach into the planner may
+  only shrink (`CoreContractLedgerTest`): report the count, pin nothing.
+- When you claim a path is taken, show the condition that takes it.
+
+PASS: one set-up and one road to the step; the corpus and PCT identical to the base of this spike (or a statement
+count that only goes DOWN, each case listed and shown to compute in the database what the base computed there).
+PARTIAL: fewer roads or fewer differences, with what stops the rest named in the code. FAIL: the two set-ups differ
+for a reason of kind (b) that cannot be stated as data; say which.
+
+ALSO ANSWER, in two lines each: how large the real build would be (files, the risky part); whether findings P2 and
+P4 of build B's audit and spike A3's seed problem disappear with one road, and why.
