@@ -136,7 +136,7 @@ public final class ProductStatements {
         // make of legend-engine's calls (OfTheDatabase), and lite's and legend-pure's code holds none of those, so
         // they are the identity there, as in Pure (L4 of the one-edition program, 2026-12-03: until then the door's
         // edition named the flags it read, census C16c)
-        PlanEnv env = made.withFeatures(BodyPlanner.featuresOf(made, statements));
+        PlanEnv env = BodyPlanner.settled(made, statements);
         List<TypedSpec> lets = statements.subList(0, statements.size() - 1);
         // P10 (2026-12-02): where code runs, for every program (Placement); a test body's statement is its own code
         // around its frames, a product program's and a query's are placed by the query rule (the program's kind,

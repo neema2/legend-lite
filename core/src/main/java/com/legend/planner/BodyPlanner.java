@@ -104,6 +104,13 @@ public final class BodyPlanner {
         return Feature.answered(all.isEmpty() ? Set.of() : Collections.unmodifiableSet(new LinkedHashSet<>(all)));
     }
 
+    /** {@code env} with the feature flags {@code statements} run under settled before they are prepared
+     *  ({@link #featuresOf}: a flag nothing consumes refused by name here) -- a product statement's, an assert side's
+     *  and a query's outside any program alike (2A of the one-seam program's build 2, 2026-12-04). */
+    static PlanEnv settled(PlanEnv env, List<TypedSpec> statements) {
+        return env.withFeatures(featuresOf(env, statements));
+    }
+
     public static void collectStores(TypedSpec n, Set<String> out) {
         if (n instanceof TypedTableReference tr) {
             out.add(tr.store());
@@ -207,8 +214,8 @@ public final class BodyPlanner {
      * THE PLANNER'S ONE PREPARATION TO ITS POINT AFTER INLINING (the one-seam program's build 2, 2026-12-04; spike F:
      * until then two inliner set-ups, a statement's, {@code ProductStatements.inline}, and a side's, {@code
      * inlinedSide}, three ways into the point). {@code statements} (the lets before a value, then the value) in
-     * {@code env} (its feature flags settled by its caller as on the base: a statement's before it is prepared, a
-     * side's environment's where it is resolved), inlined by ONE inliner set-up --
+     * {@code env} (its feature flags settled by its caller before it is prepared, a side's as a statement's), inlined
+     * by ONE inliner set-up --
      * a test body's code stamped around its frames where {@code testBody}, its objects' sites under the statement's
      * {@code mark} (null: none), its frames read through {@code frames} (null: none in scope) and inlined once more,
      * once at most, where it pasted a frame more than once that they can read by reference ({@link Pasted#again}), its last
@@ -348,14 +355,17 @@ public final class BodyPlanner {
 
     /** {@code value}, an assert's side or the statement a helper's assert reduces to, after {@code letPrefix},
      *  prepared by the planner's one preparation ({@link #inlined}) as a test body's own code: no statement mark, its
-     *  frames the judges' ({@code frames}), never a frame's rows. Its lets are kept as a statement's are: those it
-     *  still reads (2A of the one-seam program's build 2, 2026-12-04: until then a side kept every let its inliner
-     *  consumed). */
+     *  frames the judges' ({@code frames}), never a frame's rows. Its feature flags are settled as a statement's are,
+     *  before it is prepared: its own {@code withFeatureFlags}, its lets', the environment's and its frame's, a flag
+     *  nothing consumes refused there by name ({@link #settled}); and its lets kept as a statement's are, those it
+     *  still reads. (2A of the one-seam program's build 2, 2026-12-04: until then a side was resolved under its
+     *  environment's flags alone, its own refused by the lowering where nothing consumed them and unread where
+     *  something did, and it kept every let its inliner consumed.) */
     public static Inlined side(TypedSpec value, List<TypedSpec> letPrefix, SpecCompiler specs, PlanEnv env,
             ResultEnvelopeSplice.@Nullable Frames frames) {
         List<TypedSpec> single = new ArrayList<>(letPrefix);
         single.add(value);
-        return inlined(single, null, true, false, frames, Map.of(), specs, env);
+        return inlined(single, null, true, false, frames, Map.of(), specs, settled(env, single));
     }
 
     /** {@code side}'s body, prepared and checked, resolved for execution in the environment it was prepared in (the
