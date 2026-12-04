@@ -120,3 +120,16 @@ clean-up. Then both lanes, the guards and PCT again on the fixed tree, and the c
 **Not checked by the audit** (asked of the build's report): the lanes' numbers; that the door claims each of the 38
 shapes; whether a body that was system-routed on the base now runs its carried sides on the user's session; whether
 the inliner can move a node's compared sides out of step with its carried sides.
+
+**Build 1, stage 4 interim (`2eca1c7`, as reported 2026-12-04; sent before its session had read the audit's fixes).**
+The focused round 42 of 42 after three test-code fixes. Moved failure messages classified: 109 (DuckDB) and 108 (H2),
+eight causes. Two findings, and the working session's calls:
+- *A system-routed body that holds an SQL-text assert is refused by name at planning* (the old arm held it): its
+  carried rows read the user's tables on the body's session while the program runs on the system database. Zero
+  corpus tests on either lane. CALL: left refused by name, with a test and the sentence; no runner change, no second
+  session inside an assert. For the user's list (A9).
+- *The ruling of 2026-09-21 (a byte-equal text is the verdict, no replay) cannot hold* once the node carries no text
+  of ours. CALL: not a conflict; superseded by the user's words of 2026-12-04 ("I don't mind always running the sql
+  for row match no matter if equal or not"). The places that still cite it are to be listed (C4).
+- Smaller: `assertEqualsH2Compatible` over a plan handle's SQL bound by a let is not claimed; build 3 refuses the
+  handle by name.

@@ -15,6 +15,7 @@ ruled (the ruling goes to the build plan and `PROGRESS.md` in the user's words).
 | A5 | A new refusal by name (build 2): a `${name}` in a JSON source's URL that nothing binds | It was sent as written, silently (against "no fallbacks") | Accept |
 | A6 | On lite's own door, `execute(executionPlan(...), ...).values` is refused where it answers rows today (build 3, its own commit) | Lite's door already refuses the bare forms (register S427); this one shape slipped through | Refuse it; the compatibility door keeps running it by one rewrite |
 | A7 | `testAdjustDateTranslationInMappingAndQuery` fails on DuckDB (it passed before this program's batch A, for the wrong reason: a list that says DB2 was read as H2) | Honest failure: lite has no DB2 writer; after build 3 the sentence is the plan-text refusal | Accept as a recorded difference |
+| A9 | A new known limit (build 1): an SQL-text assert in a test body routed to the system store is refused by name when the body is planned (the old code held it). No corpus test on either lane reaches it | Its rows read the user's tables while the body runs on the system database; judging it would need a second session inside one assert | Leave it refused by name |
 | A8 | `testToSqlGenerationFirstDayOfWeek` (already an accepted difference): its failure no longer shows the witness `2014-11-30` | A messaged assert fails with the caller's message alone, as upstream does | Re-word its row |
 
 ## B. Rules and guard rows that grow (a pin moves up only on the user's word)
@@ -25,6 +26,7 @@ ruled (the ruling goes to the build plan and `PROGRESS.md` in the user's words).
 | B2 | The core's contract with the test runner grows (build 1: about +11 members, +10 test-only doors; the exact count after its fixes) | The door plans nothing itself, so it reads typed-tree helpers | Accept the count the fixed build reports; it is asked to be smaller |
 | B3 | `PlanStyle.Writers` (build 4): the one named way the harness's SQL dialect reaches the planner | It replaces a three-member interface with five implementers; it cannot be plain data while a dialect object holds writing state | Accept, with the SQL dialect ruled a layer (C2) |
 | B4 | Guard rows of the deleted plan-text classes leave (build 3) | Their subjects are gone | Accept |
+| B6 | One named exemption in a typed-tree test (build 1): the new node's carried rows are not its children | Carried, never walked: a scan of the statement sees what the assert compares, as it saw the assert the door replaced | Accept |
 | B5 | Any single ledger row that goes up by a MOVE (code arriving from a file with no pin), each with its net | Stated per build in its report | Case by case |
 
 ## C. Wording of the rules
@@ -32,6 +34,7 @@ ruled (the ruling goes to the build plan and `PROGRESS.md` in the user's words).
 | # | What | Recommended |
 |---|---|---|
 | C1 | The goals of record's line on an SQL-text assert: "its rows are sides of its assert, read at the assert; the harness judges them in one call" (it says "appeal after the run" today, which is no longer true) | Accept the new sentence |
+| C4 | The ruling of 2026-09-21 ("a byte-equal text is the verdict, no replay") is superseded by the user's words of 2026-12-04 ("I don't mind always running the sql for row match no matter if equal or not"); wherever it is still cited as in force, the citation is corrected | Confirm |
 | C2 | The measure that proves the one-seam goal (build 5): a POINT in a flow has one way in and is counted to zero; a LAYER the product would have anyway (the SQL dialect, the result writer, an error's words, the type-checker's reader) is listed and reported, not counted to zero | Accept; the guard then replaces the old two numbers |
 | C3 | `AGENTS.md`'s goal table and print-rule text brought in line with what was built | After C2 |
 
