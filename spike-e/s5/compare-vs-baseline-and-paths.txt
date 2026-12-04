@@ -1,0 +1,80 @@
+ .../src/main/java/com/legend/compat/SqlTextAtTheDoor.java            | 4 ++++
+ .../test-harness/src/main/java/com/legend/compat/SqlTextRuns.java    | 5 +++++
+ .../src/main/java/com/legend/compat/SqlTextVerdicts.java             | 1 +
+ test-runner/src/main/java/com/legend/testplan/AssertVerdicts.java    | 1 +
+ 4 files changed, 11 insertions(+)
+EXIT 3
+=== duckdb: [corpus2] pass=2272 fail=284 skipped=7 of 2613 in 136s
+fail-roster DIFFERS
+15a16
+> meta::pure::executionPlan::m2m2r::tests::executeProjectWithNestedDerivedProperty
+17a19,22
+> meta::pure::executionPlan::m2m2r::tests::planProjectWithDerivedProperty
+> meta::pure::executionPlan::m2m2r::tests::planProjectWithDerivedProperty1
+> meta::pure::executionPlan::m2m2r::tests::planProjectWithNestedDerivedProperty
+> meta::pure::executionPlan::m2m2r::tests::planProjectWithNestedProperty
+skipped-roster IDENTICAL
+unordered-register DIFFERS
+1,4d0
+< unordered-chain meta::pure::executionPlan::m2m2r::tests::planProjectWithDerivedProperty
+< unordered-chain meta::pure::executionPlan::m2m2r::tests::planProjectWithDerivedProperty1
+< unordered-chain meta::pure::executionPlan::m2m2r::tests::planProjectWithNestedDerivedProperty
+< unordered-chain meta::pure::executionPlan::m2m2r::tests::planProjectWithNestedProperty
+messages DIFFER: 67 lines
+1,15c1,16
+< meta::external::store::relational::modelJoins::test::testJoinWithConstantDate	AssertFailed: assertEquals (sql-text, rows underivable — DataError: Catalog Error: Table with name "Trades.Trade" does not exist because schema "Trades" does not exist. | LINE 4:   FROM "Trades"."Trade" AS t0 | ^): exp
+< meta::external::store::relational::modelJoins::test::testJoinWithConstantDouble	AssertFailed: assertEquals (sql-text, rows underivable — DataError: Catalog Error: Table with name "Trades.Trade" does not exist because schema "Trades" does not exist. | LINE 4:   FROM "Trades"."Trade" AS t0 | ^): e
+< meta::external::store::relational::modelJoins::test::testJoinWithConstantString	AssertFailed: assertEquals (sql-text, rows underivable — DataError: Catalog Error: Table with name "Trades.Trade" does not exist because schema "Trades" does not exist. | LINE 4:   FROM "Trades"."Trade" AS t0 | ^): e
+< meta::external::store::relational::modelJoins::test::testJoinWithInequalities	AssertFailed: assertEquals (sql-text, rows underivable — DataError: Catalog Error: Table with name "Trades.Trade" does not exist because schema "Trades" does not exist. | LINE 4:   FROM "Trades"."Trade" AS t0 | ^): exp
+< meta::external::store::relational::modelJoins::test::testModelJoinForNonRelationalConcepts	AssertFailed: assertEquals (sql-text, rows underivable — DataError: Catalog Error: Table with name "Trades.Trade" does not exist because schema "Trades" does not exist. | LINE 4:   FROM "Trades"."Trade" AS
+[corpus2] accepted divergences 50
+replays DIFFER
+1,17d0
+< meta::pure::alloy::connections::tests::relationalMapper::testRelationalDatabaseMapper	verify	DECLINED	golden execution: Schema "SNDB" not found; SQL statement: select "root".ID as "pk_0", "root".NAME as "name" from snDB.productSchema.productTable as "root" [90079-214]
+< meta::pure::alloy::connections::tests::relationalMapper::testRelationalDatabaseSchemaMapper	verify	DECLINED	golden execution: Schema "SNDB" not found; SQL statement: select "root".ID as "pk_0", "root".NAME as "name" from snDB.productSchemaNewDBINC.productTable as "root" [90079-214]
+< meta::pure::alloy::connections::tests::relationalMapper::testRelationalDatabaseSchemaTableMapper	verify	DECLINED	golden execution: Schema "SNDB" not found; SQL statement: select "root".ID as "pk_0", "root".NAME as "name" from snDB.productSchemaNewDBINC.productTableNewINC as "root" [90079-214]
+< meta::pure::alloy::connections::tests::relationalMapper::testRelationalDatabaseTableMapper	verify	DECLINED	golden execution: Schema "SNDB" not found; SQL statement: select "root".ID as "pk_0", "root".NAME as "name" from snDB.productSchema.productTableNewINC as "root" [90079-214]
+< meta::pure::alloy::connections::tests::relationalMapper::testRelationalDefaultSchemaMapper	verify	DECLINED	golden execution: Schema "SNDBDEFAULT" not found; SQL statement: select "root".ID as "pk_0", "root".LEGALNAME as "legalName" from snDBDefault.default.firmTableNew as "root" [90079-214]
+[corpus2] referee golden-fanout-collapsed=1
+[corpus2] referee golden-stitch-keys-dropped=11
+[corpus2] referee page-membership=45
+[corpus2] statement-origins body=300 let=1939 mirror_seed=88332 other=6353 referee_golden=1629 referee_ours=1714 seed=3708 session=5192 statement=21 system=157
+=== h2: [corpus2] pass=2143 fail=419 skipped=7 of 2613 in 100s
+fail-roster DIFFERS
+15a16
+> meta::pure::executionPlan::m2m2r::tests::executeProjectWithNestedDerivedProperty
+17a19,22
+> meta::pure::executionPlan::m2m2r::tests::planProjectWithDerivedProperty
+> meta::pure::executionPlan::m2m2r::tests::planProjectWithDerivedProperty1
+> meta::pure::executionPlan::m2m2r::tests::planProjectWithNestedDerivedProperty
+> meta::pure::executionPlan::m2m2r::tests::planProjectWithNestedProperty
+skipped-roster IDENTICAL
+unordered-register DIFFERS
+1,4d0
+< unordered-chain meta::pure::executionPlan::m2m2r::tests::planProjectWithDerivedProperty
+< unordered-chain meta::pure::executionPlan::m2m2r::tests::planProjectWithDerivedProperty1
+< unordered-chain meta::pure::executionPlan::m2m2r::tests::planProjectWithNestedDerivedProperty
+< unordered-chain meta::pure::executionPlan::m2m2r::tests::planProjectWithNestedProperty
+messages DIFFER: 67 lines
+1,15c1,16
+< meta::external::store::relational::modelJoins::test::testJoinWithConstantDate	AssertFailed: assertEquals (sql-text, rows underivable — DataError: Schema "TRADES" not found; SQL statement: | SELECT "_rows1"."Value" AS "Value", "_rows1"."Client/Name" AS "Client/Name" | FROM ( | SELECT "t0"."VALUE"
+< meta::external::store::relational::modelJoins::test::testJoinWithConstantDouble	AssertFailed: assertEquals (sql-text, rows underivable — DataError: Schema "TRADES" not found; SQL statement: | SELECT "_rows1"."Value" AS "Value", "_rows1"."Client/Name" AS "Client/Name" | FROM ( | SELECT "t0"."VALU
+< meta::external::store::relational::modelJoins::test::testJoinWithConstantString	AssertFailed: assertEquals (sql-text, rows underivable — DataError: Schema "TRADES" not found; SQL statement: | SELECT "_rows1"."Value" AS "Value", "_rows1"."Client/Name" AS "Client/Name" | FROM ( | SELECT "t0"."VALU
+< meta::external::store::relational::modelJoins::test::testJoinWithInequalities	AssertFailed: assertEquals (sql-text, rows underivable — DataError: Schema "TRADES" not found; SQL statement: | SELECT "_rows1"."Value" AS "Value", "_rows1"."Client/Name" AS "Client/Name" | FROM ( | SELECT "t0"."VALUE"
+< meta::external::store::relational::modelJoins::test::testModelJoinForNonRelationalConcepts	AssertFailed: assertEquals (sql-text, rows underivable — DataError: Schema "TRADES" not found; SQL statement: | SELECT "_rows1"."Value" AS "Value", "_rows1"."Client/Name" AS "Client/Name" | FROM ( | SELECT
+[corpus2] accepted divergences 44
+replays DIFFER
+1,17d0
+< meta::pure::alloy::connections::tests::relationalMapper::testRelationalDatabaseMapper	verify	DECLINED	golden execution: Schema "SNDB" not found; SQL statement: select "root".ID as "pk_0", "root".NAME as "name" from snDB.productSchema.productTable as "root" [90079-214]
+< meta::pure::alloy::connections::tests::relationalMapper::testRelationalDatabaseSchemaMapper	verify	DECLINED	golden execution: Schema "SNDB" not found; SQL statement: select "root".ID as "pk_0", "root".NAME as "name" from snDB.productSchemaNewDBINC.productTable as "root" [90079-214]
+< meta::pure::alloy::connections::tests::relationalMapper::testRelationalDatabaseSchemaTableMapper	verify	DECLINED	golden execution: Schema "SNDB" not found; SQL statement: select "root".ID as "pk_0", "root".NAME as "name" from snDB.productSchemaNewDBINC.productTableNewINC as "root" [90079-214]
+< meta::pure::alloy::connections::tests::relationalMapper::testRelationalDatabaseTableMapper	verify	DECLINED	golden execution: Schema "SNDB" not found; SQL statement: select "root".ID as "pk_0", "root".NAME as "name" from snDB.productSchema.productTableNewINC as "root" [90079-214]
+< meta::pure::alloy::connections::tests::relationalMapper::testRelationalDefaultSchemaMapper	verify	DECLINED	golden execution: Schema "SNDBDEFAULT" not found; SQL statement: select "root".ID as "pk_0", "root".LEGALNAME as "legalName" from snDBDefault.default.firmTableNew as "root" [90079-214]
+[corpus2] referee golden-fanout-collapsed=1
+[corpus2] referee golden-stitch-keys-dropped=11
+[corpus2] referee page-membership=45
+[corpus2] statement-origins body=300 let=1850 mirror_seed=86503 other=5937 referee_golden=1589 referee_ours=1674 seed=3710 session=6645 statement=21 system=157
+== duckdb door=1695 generic=1656 arm=38
+== h2 door=1695 generic=1638 arm=38
+
+[exited with code 1]

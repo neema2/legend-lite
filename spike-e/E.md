@@ -141,3 +141,47 @@ cases in `AssertVerdicts` and `DatabaseAsserts`, `JudgePlans.evalSide`'s collect
 `unpagedRead` and `enumsOf` out of `EngineTextPlanning`; one record kind in `Appeals.judged`. Two earlier commits of
 this branch carry the census and stage-2/3 probes' diffs as text records (`*probe-not-committed.patch.txt`, removed
 after); the probes' code is in no commit.
+
+## Stage 5: the user's ruling of 2026-12-04, "the rows always decide" (`s5/`; code `c8a9f5b`)
+
+Asked by the orchestrator after the report above. The node's rows (and a paged chain's population) are now ORDINARY
+sides of the assert: planned with the compared sides as one verdict's base (an ask may carry lets of its own, for a plan
+text's bindings and leading lets: `HostSides.Ask.lets`), always read; the edge is handed the typed sides and answers a
+verdict (`SqlTextRuns.rowsLegOver`): the golden always replayed, equal texts no longer a pass on their own, the text the
+contract only where the referee declines. No demand, no reader, no `reads` (`EdgeJudged.on` stays: the referee's
+target). The door's enumerations go to the referee whole (it keeps those our rows' columns hold).
+
+**Measured (both lanes alike, against the baseline):** DuckDB 2,272 / 284 / 7 (base 2,277 / 279 / 7), H2 2,143 / 419 / 7
+(base 2,148 / 414 / 7); every replay that still runs keeps its outcome and detail; 17 replays a lane no longer run.
+
+**What moves, and why** (per lane, the same tests on both):
+1. **The one assert whose texts are equal** is `m2m2r::tests::executeProjectWithNestedDerivedProperty` (confirmed with
+   the narrow runner on `08aed8c` and a temporary print: the door's verdict held it on the text,
+   `equal-texts-probe-at-08aed8c.txt`; on `c8a9f5b` no assert of either lane has equal texts). Its rows cannot be
+   PLANNED (`MappingResolutionException: runtime 'rcorpus::Rt' has 0 mappings binding class ...PersonPeterSmith`), so
+   the referee says nothing. Under the ruling with a side's failure handed to the edge as a value it would still pass
+   (rows underivable: the text decides, and the texts are equal); as an ordinary side the planning failure raises at the
+   assert's turn: **it now FAILS**.
+2. **The 17 "rows underivable"** fail with the read's own error in place of the text-contract sentence (16 a run-time
+   `DataError`, 1 a planning `MappingResolutionException`). The verdict stays a failure; the words move.
+3. **14 bodies refused at planning** ("host judge's planner refused an assert"): the 10 `relationalMapper` and 3
+   `datetime::testPlanForDateTimeConstantParameter*` tests are system-routed (their texts on the system database, their
+   rows on the user's), and one verdict's sides run on one target; `testToSQLStringWithAbs` likewise. All failed on the
+   base already (10 on the referee's decline, 4 on another assert): words move, verdicts do not.
+4. **4 tests newly FAIL**: `m2m2r::tests::planProjectWithDerivedProperty`, `...DerivedProperty1`,
+   `...NestedDerivedProperty`, `...NestedProperty` (`DataError: Table Person not found`); on demand their rows were read
+   and MATCHED. Not traced: the rows, read as an ordinary verdict side, run where the plan's test database is not set
+   up (on demand the program's reader read them on their own target).
+
+So the ruling itself moves no verdict where a side's failure reaches the edge as a value; the ordinary-side form as
+built moves 5 verdicts (1 + 4) and 31 messages a lane, by three causes the rows' form brings: a side's failure is not a
+value, one target per verdict step, and (4) a store not set up where the side is read.
+
+**What our text is still for under the ruling** (every shape goes through the same rows leg, the arm's `rowsLegNow` or
+the door's `rowsLegOver`; nothing routes, replays or records by our text: the routes read the golden, the referee
+replays the golden, the ledger keeps only the failure's message):
+- the sentence of a text-contract failure ("expected ..., got ..."): the referee's decline, rows that cannot be read,
+  a contract appeal (a foreign dialect, an unbindable plan: none in the corpus);
+- the VERDICT in exactly those cases: 28 declines a lane, plus the 17 rows-underivable while a side's failure reaches
+  the edge as a value (with ordinary sides as built they fail on the read's error and the text decides nothing), plus
+  0 contracts. So 45 asserts a lane need our text for a verdict (28 with the rows as built); none in any other shape.
