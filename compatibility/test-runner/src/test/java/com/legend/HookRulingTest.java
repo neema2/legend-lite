@@ -228,13 +228,14 @@ class HookRulingTest {
             // (lowering.ExistsSites#alias() and #keysWhere(), the argument type of the LoweringForms two-form kind's
             // existsJoin: deleted 2026-12-02, the one-edition program's L2, census C12e/C12f: every door writes the EXISTS as lowered and appends its conjuncts (S367 amended by the user's word); a down move)
 
-    /** The hooks: PlanStyle, the facet kinds and the two-form kinds. */
+    /** The hooks: the plan style's writers and the facet kinds. (build 4 of the one-edition program, 2026-12-04: the plan style itself until then, an interface
+     *  each door implemented, and the two-form kinds, PlanStyleFacets.TWO_FORMS; the style is a record of connection
+     *  data since, its one hook its writers, and the two-form kinds are gone with twoForm.) */
     static List<Class<?>> hooks() {
-        List<Class<?>> hooks = new java.util.ArrayList<>(List.of(com.legend.database.PlanStyle.class));
+        List<Class<?>> hooks = new java.util.ArrayList<>(List.of(com.legend.database.PlanStyle.Writers.class));
         // every facet kind, the tests' harness's SQL-text arm included (step 9's S3, 2026-11-30: off the shipped
         // edge's list, still a hook; SystemArchitectureTest.FACET_KINDS)
         hooks.addAll(SystemArchitectureTest.FACET_KINDS);
-        hooks.addAll(com.legend.edge.PlanStyleFacets.TWO_FORMS);
         return hooks;
     }
 
@@ -414,25 +415,13 @@ class HookRulingTest {
         }
     }
 
-    /** The closed list of the plan style's facet kinds (the orchestrator's ruling of 2026-11-17: a registry meets (a)
-     *  when it holds only the kinds' class literals): a private constructor and its lists of interfaces, KINDS and (since
-     *  2026-11-17, census B9: PlanStyle.twoForm's closed list, the orchestrator's ruling) TWO_FORMS; no method, no nested
-     *  type. */
+    /** Every facet kind is an interface (the orchestrator's ruling of 2026-11-17). (build 4 of the one-edition program, 2026-12-04: until then
+     *  theFacetRegistryHoldsNothingButItsList, which also held the closed list's registry, edge.PlanStyleFacets, to a
+     *  private constructor and its one list, TWO_FORMS, and each two-form kind to an interface: the registry and the
+     *  kinds are gone with PlanStyle.twoForm.) */
     @Test
-    void theFacetRegistryHoldsNothingButItsList() {
-        Class<?> registry = com.legend.edge.PlanStyleFacets.class;
-        assertEquals(0, registry.getDeclaredMethods().length, "PlanStyleFacets declares a method");
-        assertEquals(0, registry.getDeclaredClasses().length, "PlanStyleFacets declares a nested type");
-        // (KINDS, the facet kinds: deleted 2026-12-03 with the style's facet, census C07a and C07b)
-        assertEquals(List.of("TWO_FORMS"), java.util.Arrays.stream(registry.getDeclaredFields())
-                .filter(f -> !f.isSynthetic()).map(java.lang.reflect.Field::getName).toList());
-        for (java.lang.reflect.Constructor<?> c : registry.getDeclaredConstructors()) {
-            assertTrue(Modifier.isPrivate(c.getModifiers()) && c.getParameterCount() == 0, c.toString());
-        }
+    void theFacetKindsAreInterfaces() {
         for (Class<?> kind : SystemArchitectureTest.FACET_KINDS) {
-            assertTrue(kind.isInterface(), kind + " is no interface");
-        }
-        for (Class<?> kind : com.legend.edge.PlanStyleFacets.TWO_FORMS) {
             assertTrue(kind.isInterface(), kind + " is no interface");
         }
     }
@@ -483,52 +472,17 @@ class HookRulingTest {
     // PlanStyle.siteWords and the edge's recorder: deleted 2026-11-20 with the hook, stage B's B1 -- no words are
     // recorded at planning; the edge words a raise after the run, PureMessagesWordedTest)
 
-    /** PlanStyle.twoForm (the orchestrator's ruling of 2026-11-17, census B9): its kinds are a CLOSED list, pinned here
-     *  as an exact set (empty until the first family adds its kind, with a dated reason); the product's style answers the
-     *  caller's own product form, whatever the kind; the edge's refuses a kind outside the list by name. */
+    /** The plan style's object reference's connection, the product's none and legend-engine's door its tests' declared
+     *  one. (build 4 of the one-edition program, 2026-12-04: until then theTwoFormKindsAreAClosedListTheProductAnswersItsOwnForm, which also pinned the two-form
+     *  kinds as an exact set -- its last kind the door's edition, com.legend.planner.Edition, gone with PlanStyle.twoForm,
+     *  the edition the type-checker's alone -- and the product's and the edge's answers to twoForm. The record's own
+     *  surface is PlanStyleSurfaceTest's.) */
     @Test
-    void theTwoFormKindsAreAClosedListTheProductAnswersItsOwnForm() {
-        // the two-form kinds, an exact set; each added with its family and its dated reason:
-        // (DateTimeTexts (census B9, 2026-11-17: a DateTime's text in a message) and ListTexts (census B8, 2026-11-17,
-        // TEXT_FORMS: a list's text, the product's JSON form, the edge's legend-pure one): gone 2026-12-03, the
-        // one-edition program's L7, census C11 and C10 -- a list's text is Pure's [a, b] in every edition (the user's
-        // ruling that day, register S316), and legend-pure's and legend-engine's editions write dateTimeTextAsPure and
-        // formatAsPure for a written DateTime's text; a shrink); JsonGrammar (census C1,
-        // 2026-11-17, register S144: a judge's JSON grammar, the product's strict JSON, the edge's json-simple);
-        // (RelationCounting, census C1, 2026-11-17, register S137: left 2026-11-24, B3 step 2 -- the planner refuses a
-        // relation counted as one, upstream's count a body rewritten by the edge's test-body door before planning)
-        assertEquals(List.of(
-                // A4 of the compatibility program (stage A ratified by the user 2026-11-19; moved down by the user's
-                // ruling of 2026-11-19 ~20:45 ("Approved to move guards down"); rule 4 of the rules of record):
-                // JsonGrammar, CrossKindNumbers, VerdictNumbers, RenderedTextRule, DateLiteralTexts and GoldenNullWord
-                // left with the database judge's compatibility arms (each was asked by the database judge alone)
-                // (TestDataPlanner.Printing, census C1, 2026-11-17, L9, a test-data timestamp's text: left 2026-12-03, C13
-                // of the one-edition program -- a fact of the generator's code's edition, LitePrinting.TO_THE_SECOND)
-                // (ExecutedValues, train 17 item 2, 2026-11-18, a serialized root's string-entry value: gone 2026-11-30,
-                // part B's B8b -- legend-engine's json-builder envelope printed at the edge where a test reads it; a
-                // shrink)
-                // (RoutedQueries, J5 of the edge audit, 2026-11-17, an execute's routing activity: gone 2026-12-03, census
-                // C15 of the one-edition program, the user's ruling that day -- the set a query was routed to is a product
-                // fact of every door's activity, and legend-engine's door prints the routed query where a test reads it;
-                // a shrink)
-                // (ActivityTexts, an execute's activity SQL: gone 2026-12-03, C14 of the one-edition program -- every
-                // door's activity reports lite's own SQL; a shrink)
-                // (LoweringForms, the audit's K5, 2026-11-17, the lowering's two-form choices: gone 2026-12-03 with its
-                // last form, the one-edition program's L7, census C12d -- an object reference's connection is the door's
-                // connection data, PlanStyle#objectReferenceConnection; a shrink)
-                // (VerdictWords, census J29's: left 2026-11-21, item 3's S3 -- one catalog words every assert failure)
-                // (DatabaseSettingsForm, a database's settings: the door's connection data since P8 of the one-edition
-                // proof, 2026-12-02, no style's kind; a shrink)
-                // Edition (the edition program's step 2, 2026-11-25;
-                // docs/records/edition-plan-to-finish-stage-b-2026-11-25.md sections 2.2 and 2.3: per native, the product
-                // rule a door's audience means, and where the audience's own code runs; the product's has no row and
-                // stamps nothing. The kind the other lowering forms fold into. 2026-11-26: the planner's Edition in the
-                // lowering's EditionTable's place -- it makes the table for the statement's database, which the
-                // lowering must not see: one kind before and after)
-                // spike A2, 2026-12-03: the edition left the style (planner.Edition deleted)
-                Object.class),
-                com.legend.edge.PlanStyleFacets.TWO_FORMS,
-                "the two-form kinds, an exact set: a kind is added here with its family and its dated reason");
+    void theObjectReferencesConnectionIsTheDoorsData() {
+        // (every two-form kind's history, a closed list emptied kind by kind: DateTimeTexts, ListTexts, JsonGrammar,
+        // CrossKindNumbers, VerdictNumbers, RenderedTextRule, DateLiteralTexts, GoldenNullWord, Printing,
+        // ExecutedValues, RoutedQueries, ActivityTexts, LoweringForms, VerdictWords, DatabaseSettingsForm, and last
+        // Edition, build 4 of the one-edition program, 2026-12-04)
         // (the routing activity's two forms, RoutedQueries: gone 2026-12-03, census C15 -- the product's fact at every
         // door, legend-engine's print at its door where a test reads it)
         // (a DateTime's text and a list's text, each the product's own on the product's style and the edge's on the
@@ -551,7 +505,8 @@ class HookRulingTest {
         // census J29's reads() went with A4 of the compatibility program (stage A ratified by the user 2026-11-19;
         // moved down by the user's ruling of 2026-11-19 ~20:45 ("Approved to move guards down")): the database judge
         // plans for the product alone, so it reads each side WRITTEN, as lite's sentences do
-        // (twoForm's pins: spike A2, 2026-12-03 -- a style is data, no two-form kind is asked of it)
+        // (twoForm's pins, the product answering the caller's own form and the edge refusing an undeclared kind by
+        // name: gone with twoForm, build 4 of the one-edition program, 2026-12-04)
     }
 
     /** The hooks' capabilities decide, never a null or the rules (census C1, the orchestrator's ruling of 2026-11-17):

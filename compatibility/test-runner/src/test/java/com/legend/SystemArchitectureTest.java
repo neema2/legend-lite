@@ -2043,32 +2043,8 @@ class SystemArchitectureTest {
     // and the rules they named, lowering.NamedRule and NamedRules, are deleted; an edition's meaning is a function the
     // type-checker writes, lowered by its own rule, and EditionReadsLedgerTest counts what is left of the edition)
 
-    /**
-     * THE PLANNER'S READS OF THE DOOR'S EDITION ARE ITS LISTED ONES (the closing batch of the edition program's step 6,
-     * 2026-11-27). The user, that day: "We shouldn't land with the planner knowing editions". The comparison of two
-     * whole sides ({@code planner.RootComparison}) read which number rule the door's table had named, and stood aside
-     * by it; it now reads nothing of the door, and the lowering asks it only for a comparison the door's table named
-     * no rule for. What is left are the reads that were there before step 6, each named here: where a door's code is
-     * stamped as outside any store query ({@code ProductStatements}, {@code BodyPlanner}, {@code FramePlanner}) and
-     * the making of the door's table for the statement's database ({@code PlanEnv}). The user ruled the same day
-     * ("2 okay") that they go at the end of the edition program, when only the typer reads the edition (tenet 6 of
-     * the six). Until then the list may only SHRINK: an entry is added with the user's word alone, dated here.
-     *
-     * <p>Read over core, the hosts' doors and the edge: a question asked of {@code planner.Edition}, or of the
-     * door's table {@code lowering.EditionTable}, from outside the lowering (whose table it is) and the edge (whose
-     * doors make both); and any use at all of the product's own edition and table by name
-     * ({@code planner.LiteEdition}, {@code lowering.LiteEditionTable}: a test of "is this lite's?" is a question
-     * too) outside {@code PlanEnv}, which hands the product's edition out, and the lowering. Named limits (the final
-     * review of the closing batch, S3): an edition passed on unread is no read; a public method of the lowering
-     * that answered a fact of the door's table for the planner would not be seen here (none exists:
-     * {@code Lowerer} has no method returning one); and the planner's other per-door forms, older than the
-     * edition, are step 10's ({@code ExecutedValues} went 2026-11-30, part B's B8b, {@code ActivityTexts} 2026-12-03, C14,
-     * {@code RoutedQueries} 2026-12-03, C15).
-     */
-    @Test
-    void thePlannersReadsOfTheEditionAreItsListedOnes() {
-        EDITION_READS_ARE_LISTED.check(coreAndTheHostsDoors());
-    }
+    // (thePlannersReadsOfTheEditionAreItsListedOnes, ArchitectureTest.EDITION_READS_ARE_LISTED over the hosts' doors:
+    // deleted build 4 of the one-edition program, 2026-12-04 with its subject, planner.Edition -- ArchitectureTest's note says why)
 
     /**
      * THE AUTHORED DOOR IS REACHED FROM THE BOUNDARY ALONE (the third re-audit's SHOULD-FIX 5, 2026-11-12): a statement
@@ -2651,12 +2627,14 @@ class SystemArchitectureTest {
             // (its EngineTextDialect clause went 2026-11-19 with the interface: A2 of the compatibility program, stage
             // A ratified by the user 2026-11-19, CP-4) (a guard moving down only: approved by the user 2026-11-19
             // ~20:45 ("Approved to move guards down"))
-            if (c.isInterface() || !(c.isAssignableTo(com.legend.database.PlanStyle.class) || facet)) {
+            // the style's one hook, its writers (build 4 of the one-edition program, 2026-12-04: until then the style
+            // itself, an interface each door implemented; a record since, which no class implements)
+            if (c.isInterface() || !(c.isAssignableTo(com.legend.database.PlanStyle.Writers.class) || facet)) {
                 continue;
             }
-            // the product's own style, exactly its class (the P2 checkpoint audit's S2, 2026-11-16: until then any
-            // PlanStyle$* class, so a second style nested in PlanStyle passed as the product's)
-            boolean product = c.getName().equals(com.legend.database.PlanStyle.PRODUCT.getClass().getName())
+            // (the product's own style, exactly its class, PlanStyle.PRODUCT's: gone with build 4 -- the product's
+            // writers are a method reference, PlanStyle.PRODUCTS, which no class file implements)
+            boolean product = false
                     // the product's own facet objects, each refusing or claiming nothing by name (the one-seam audit, 2026-12-03, the user's "we can do A": the product's own object where an absent hook was checked at each reader -- INTERIM under the one-seam goal (AGENTS.md): still a hook, its call sites counted by OneSeamLedgerTest and to collapse to one)
                     || PRODUCT_FACET_OBJECTS.contains(c.getName());
             // compatibility's package as the edge's (step 9's S11, 2026-11-30: the edge's package until then; a rename)
@@ -2685,8 +2663,6 @@ class SystemArchitectureTest {
                 "a plan style the facet tests do not hold: add it to PlanStyleFacetsTest.STYLES");
     }
 
-    /** The rule bites a planted plan style outside the edge ({@link PlantedUpstreamStyle}, a test class planted for
-     *  this alone). */
     /** The rule bites a planted test-planning facet outside the edge ({@link PlantedEngineTestText}). */
     @Test
     void theHookRuleBitesAPlantedFacet() {
@@ -2754,7 +2730,7 @@ class SystemArchitectureTest {
         out.add(new HostDoorRule("onlyTheEdgeImplementsTheHooksUpstreamSide", classes -> org.junit.jupiter.api.Assertions
                 .assertEquals(java.util.List.of(), upstreamSidesOutsideTheEdge(classes), "a plan style or an engine-text"
                         + " printer outside com.legend.edge: upstream's forms are the edge's"),
-                planner.PlantedHostDoors.Spells.class /* spike A2: a style is data, nothing plants one */));
+                planner.PlantedHostDoors.Writers.class));
         return out;
     }
 
@@ -2802,10 +2778,128 @@ class SystemArchitectureTest {
                 "onlyTheEdgeImplementsTheHooksUpstreamSide")), names, "the rules over the hosts' doors");
     }
 
+    /** The rule bites the style's writers implemented outside the edge and compatibility ({@link PlantedUpstreamWriters};
+     *  build 4 of the one-edition program, 2026-12-04: a planted plan style until then, {@code PlantedUpstreamStyle}). */
     @Test
     void theHookRuleBitesAPlantedStyle() {
-        // spike A2: a style is data, so no class can plant one (PlantedUpstreamStyle deleted); the rule has nothing to bite
-        org.junit.jupiter.api.Assertions.fail("spike A2: PlantedUpstreamStyle deleted -- a plan style is a record");
+        org.junit.jupiter.api.Assertions.assertEquals(java.util.List.of(PlantedUpstreamWriters.class.getName()),
+                upstreamSidesOutsideTheEdge(new ClassFileImporter().importClasses(PlantedUpstreamWriters.class)));
+    }
+
+    /**
+     * WHO MAKES CONNECTION DATA (build 4 of the one-edition program, 2026-12-04, condition 1a of spike A2's audit): the
+     * plan style is a record anyone can construct, so the rule that held a style to the edge by its implementers
+     * (above) holds it by its makers. Its constructors are called by the record itself and by the edge alone
+     * ({@code com.legend.edge}: legend-engine's connection data, {@code PureText}), so no product class can build
+     * legend-engine's values; its writers are replaced ({@code withWriters}) by compatibility alone
+     * ({@code com.legend.compat}: the tests' harness's DuckDB and Postgres, {@code HarnessText}). Read from the compiled
+     * classes, a constructor reference and a method reference counted as calls.
+     */
+    static java.util.List<String> connectionDataMadeOutsideItsMakers(JavaClasses classes) {
+        java.util.List<String> out = new java.util.ArrayList<>();
+        String style = com.legend.database.PlanStyle.class.getName();
+        for (com.tngtech.archunit.core.domain.JavaClass c : classes) {
+            String top = c.getName().split("\\$")[0];
+            String pkg = c.getPackageName();
+            for (com.tngtech.archunit.core.domain.JavaAccess<?> a : c.getAccessesFromSelf()) {
+                if (!a.getTargetOwner().getName().equals(style) || top.equals(style)) {
+                    continue;
+                }
+                String name = a.getTarget().getName();
+                if (name.equals("<init>") && !pkg.equals("com.legend.edge")) {
+                    out.add(top + " makes connection data");
+                } else if (name.equals("withWriters") && !pkg.equals("com.legend.compat")) {
+                    out.add(top + " hands connection data writers");
+                }
+            }
+        }
+        return out.stream().distinct().sorted().toList();
+    }
+
+    /** The edge's connection data, by field: legend-engine's ({@code PureText}) and the tests' harness's copies of it
+     *  ({@code HarnessText}, {@code EngineProjectAudience}). */
+    static final java.util.Set<String> CONNECTION_DATA = java.util.Set.of("com.legend.edge.PureText.UPSTREAM",
+            "com.legend.edge.PureText.PURE_V1", "com.legend.edge.PureText.ENGINE_TESTS",
+            "com.legend.compat.HarnessText.UPSTREAM", "com.legend.compat.HarnessText.ENGINE_TESTS",
+            "com.legend.compat.EngineProjectAudience.BODY_STYLE");
+
+    /** The doors' admits: each types the code it is handed in its door's edition ({@code TypedQuery.inEdition}). */
+    static final java.util.Set<String> ADMITS = java.util.Set.of("com.legend.edge.EngineComparisons.query",
+            "com.legend.edge.EngineComparisons.asTheDatabases", "com.legend.edge.PureComparisons.asPures",
+            "com.legend.compat.UpstreamTestBodies.admitted", "com.legend.compat.UpstreamTestBodies.admittedForPure",
+            "com.legend.compat.EngineProjectAudience.read");
+
+    /** The classes that read connection data and admit nothing, each with its reason: the data's owners, and the one
+     *  door that runs only what another admitted. */
+    static final java.util.Map<String, String> READS_WITHOUT_ADMITTING = java.util.Map.of(
+            "com.legend.edge.PureText", "declares legend-engine's connection data",
+            "com.legend.compat.HarnessText", "derives the harness's copies, the same data with its writers",
+            "com.legend.edge.EdgeServer", "its runner runs the pure/v1 routes' queries, each admitted by those routes"
+                    + " (PureV1Routes, EngineComparisons.query) before it is handed over; the runner is its only reader");
+
+    /**
+     * EVERY DOOR ADMITS (build 4 of the one-edition program, 2026-12-04, condition 1b of spike A2's audit): until build 4
+     * the planner refused a query typed in an edition other than its style's ({@code PlanEnv.refuseAnothersEdition}), a
+     * safety net that caught a door which planned with legend-engine's connection data and never typed the code in its
+     * edition. The style carries no edition now; this holds the door instead: a class that reads the edge's connection
+     * data ({@link #CONNECTION_DATA}) also calls one of the admits ({@link #ADMITS}), or is named with its reason
+     * ({@link #READS_WITHOUT_ADMITTING}). What it measures, and no more: that the class calls an admit, not that every
+     * path through it does, nor that the admit comes before the plan.
+     */
+    static java.util.List<String> doorsThatReadConnectionDataAndAdmitNothing(JavaClasses classes) {
+        java.util.Map<String, boolean[]> seen = new java.util.TreeMap<>();
+        for (com.tngtech.archunit.core.domain.JavaClass c : classes) {
+            String top = c.getName().split("\\$")[0];
+            for (com.tngtech.archunit.core.domain.JavaAccess<?> a : c.getAccessesFromSelf()) {
+                String target = a.getTargetOwner().getName() + "." + a.getTarget().getName();
+                boolean[] readsAdmits = seen.computeIfAbsent(top, k -> new boolean[2]);
+                readsAdmits[0] |= a instanceof com.tngtech.archunit.core.domain.JavaFieldAccess
+                        && CONNECTION_DATA.contains(target);
+                readsAdmits[1] |= ADMITS.contains(target);
+            }
+        }
+        java.util.List<String> out = new java.util.ArrayList<>();
+        seen.forEach((top, ra) -> {
+            if (ra[0] && !ra[1] && !READS_WITHOUT_ADMITTING.containsKey(top)) {
+                out.add(top + " reads connection data and admits nothing");
+            }
+        });
+        return out;
+    }
+
+    @Test
+    void connectionDataIsMadeByTheEdgeAndEveryDoorThatReadsItAdmits() {
+        // the rules read the doors, not the core alone (where both would pass unseen): every datum, admit and named
+        // reader is a member the imported classes declare
+        for (String member : java.util.stream.Stream.concat(CONNECTION_DATA.stream(), ADMITS.stream()).toList()) {
+            int dot = member.lastIndexOf('.');
+            com.tngtech.archunit.core.domain.JavaClass owner = CORE_AND_EDGE_CLASSES.get(member.substring(0, dot));
+            String name = member.substring(dot + 1);
+            org.junit.jupiter.api.Assertions.assertTrue(owner.tryGetField(name).isPresent()
+                    || owner.getMethods().stream().anyMatch(m -> m.getName().equals(name)), "no member " + member);
+        }
+        READS_WITHOUT_ADMITTING.keySet().forEach(n -> org.junit.jupiter.api.Assertions.assertTrue(
+                CORE_AND_EDGE_CLASSES.contain(n), "no class " + n));
+        org.junit.jupiter.api.Assertions.assertEquals(java.util.List.of(),
+                connectionDataMadeOutsideItsMakers(CORE_AND_EDGE_CLASSES), "connection data made outside the edge, or"
+                        + " writers handed it outside compatibility");
+        org.junit.jupiter.api.Assertions.assertEquals(java.util.List.of(),
+                doorsThatReadConnectionDataAndAdmitNothing(CORE_AND_EDGE_CLASSES), "a door plans with legend-engine's"
+                        + " connection data and never admits the code: admit it first (EngineComparisons.query,"
+                        + " UpstreamTestBodies.admitted, ...) so it is typed in the door's edition");
+    }
+
+    @Test
+    void theConnectionDataRulesBiteAPlantedMakerAndDoor() {
+        JavaClasses planted = new ClassFileImporter().importClasses(
+                com.legend.testexec.PlantedConnectionDataMaker.class, com.legend.testexec.PlantedUnadmittedDoor.class);
+        org.junit.jupiter.api.Assertions.assertEquals(java.util.List.of(
+                "com.legend.testexec.PlantedConnectionDataMaker hands connection data writers",
+                "com.legend.testexec.PlantedConnectionDataMaker makes connection data"),
+                connectionDataMadeOutsideItsMakers(planted));
+        org.junit.jupiter.api.Assertions.assertEquals(java.util.List.of(
+                "com.legend.testexec.PlantedUnadmittedDoor reads connection data and admits nothing"),
+                doorsThatReadConnectionDataAndAdmitNothing(planted));
     }
 
     /**
@@ -2833,17 +2927,14 @@ class SystemArchitectureTest {
         return judge
             // compatibility's package as the edge's (step 9's S11, 2026-11-30: the edge's package until then; a rename)
             .should().transitivelyDependOnClassesThat().resideInAnyPackage("com.legend.edge..", "com.legend.compat..")
-            .orShould().transitivelyDependOnClassesThat().haveFullyQualifiedName("com.legend.edge.PlanStyleFacets")
-            .orShould().callMethodWhere(com.tngtech.archunit.base.DescribedPredicate.describe(
-                    "a plan style asked for a facet or a two-form table",
-                    (com.tngtech.archunit.core.domain.JavaMethodCall call) ->
-                            call.getTargetOwner().isAssignableTo(com.legend.database.PlanStyle.class)
-                                    && (call.getName().equals("facet") || call.getName().equals("twoForm"))))
+            // (a plan style asked for a facet or a two-form table, and a reach of edge.PlanStyleFacets, the closed list
+            // of the two-form kinds: gone with twoForm and the list, build 4 of the one-edition program, 2026-12-04 -- the style is connection data and asks
+            // nothing; the edge's and compatibility's packages above hold the rest)
             .because("the database judge is lite's flow's alone: the host judge is the only judge in compatibility"
                     + " (item 3's R1)");
     }
 
-    /** R1 bites: a planted class matched as a judge class that names a style's two-form table is caught. */
+    /** R1 bites: a planted class matched as a judge class that reaches the edge is caught. */
     @Test
     void theDatabaseJudgeRuleBitesAPlantedReach() {
         var planted = new ClassFileImporter().importClasses(PlantedStyleReach.class);
@@ -2851,10 +2942,11 @@ class SystemArchitectureTest {
                 noClasses().that().belongToAnyOf(PlantedStyleReach.class)).check(planted));
     }
 
-    /** A class that names a style's two-form table, as a database judge class must not. */
+    /** A class that reaches the edge's connection data, as a database judge class must not (build 4 of the one-edition
+     *  program, 2026-12-04: until then the style's two-form table, edge.PlanStyleFacets, deleted with the kinds). */
     static final class PlantedStyleReach {
-        static Class<?> styles() {
-            return com.legend.edge.PlanStyleFacets.class;
+        static Object styles() {
+            return com.legend.edge.PureText.UPSTREAM;
         }
     }
 }

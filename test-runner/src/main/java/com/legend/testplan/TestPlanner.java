@@ -144,8 +144,9 @@ public final class TestPlanner {
             BodyDriver.ExecEnv bodyEnv = runtimeFqn == null ? null
                     : BodyDriver.bodyEnv(typed, runtimeFqn, dialect, options);
             BodyDriver.ExecEnv env = bodyEnv;
-            // (the check that a body was typed in its style's edition: deleted by spike A2, 2026-12-03 -- the style carries
-            // no edition)
+            // (the check that a body was typed in its style's edition, C16a: deleted by build 4 of the one-edition
+            // program, 2026-12-04 -- the style is connection data and carries no edition; the door that admits the
+            // body sets it, TypedQuery.inEdition)
             textAppeals = bodyEnv == null ? null : bodyEnv.appeals();
             if (systemRouted) {
                 BodyDriver.ExecEnv on = java.util.Objects.requireNonNull(bodyEnv);

@@ -46,8 +46,8 @@ class EditionReadsLedgerTest {
 
     /** The carriers named directly: everything the style hands out is added from {@code PlanStyleFacets}. */
     private static final Set<String> NAMED_CARRIERS = Set.of(
-            "com.legend.planner.Edition",
-            "com.legend.planner.LiteEdition",
+            // (planner.Edition and planner.LiteEdition: deleted build 4 of the one-edition program, 2026-12-04 -- the edition the type-checker's alone, set by
+            // the door, TypedQuery.inEdition; the style is connection data)
             // (lowering.EditionTable and LiteEditionTable: deleted 2026-12-02, the one-edition program's L4, census C17)
             "com.legend.database.PlanStyle",
             "com.legend.compiler.spec.CrossTypeRule",
@@ -91,7 +91,7 @@ class EditionReadsLedgerTest {
         // one-edition program; the core's step after inlining in its place, which only the
         // doors that run legend-engine's and legend-pure's own tests install)
         all.add("com.legend.planner.AfterInlining");
-        com.legend.edge.PlanStyleFacets.TWO_FORMS.forEach(k -> all.add(k.getName()));
+        // (edge.PlanStyleFacets.TWO_FORMS, the two-form kinds: deleted build 4 of the one-edition program, 2026-12-04 with PlanStyle.twoForm)
         return all;
     }
 
@@ -380,13 +380,14 @@ class EditionReadsLedgerTest {
                 + " the task. The measure:\n" + asLedger(measured));
     }
 
-    /** The ledger sees a planted reader: a planning class asking the door's edition a question. */
+    /** The ledger sees a planted reader: a planning class asking the code's edition a question. (build 4 of the one-edition program, 2026-12-04: until then the
+     *  planner's edition, planner.Edition.typedIn, deleted.) */
     @Test
     void theLedgerSeesAPlantedReader() {
         Map<String, Integer> planted = reads(
                 new ClassFileImporter().importClasses(com.legend.planner.PlantedEditionReader.class), carriers(),
                 carrierMembers());
-        assertTrue(planted.containsKey("planner.PlantedEditionReader -> planner.Edition.typedIn"),
+        assertTrue(planted.containsKey("planner.PlantedEditionReader -> compiler.spec.edition.Edition.ENGINE"),
                 "the ledger did not see the planted reader: " + planted);
     }
 }

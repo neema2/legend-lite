@@ -166,6 +166,10 @@ COMPAT_GUARD_SRCS = [
     "src/test/java/com/legend/compat/PlantedSeamHookImpl.java",
     "src/test/java/com/legend/testexec/PlantedSeamCaller.java",
     "src/test/java/com/legend/testexec/PlantedSeamWrapperCaller.java",
+    # who makes connection data, and every door that reads legend-engine's admits first (build 4 of the one-edition
+    # program, 2026-12-04, conditions 1a and 1b of spike A2's audit): the two rules' planted violators
+    "src/test/java/com/legend/testexec/PlantedConnectionDataMaker.java",
+    "src/test/java/com/legend/testexec/PlantedUnadmittedDoor.java",
 ]
 
 # The core's ArchitectureTest rules that hold of every class whatever its module: run again here, over every module's

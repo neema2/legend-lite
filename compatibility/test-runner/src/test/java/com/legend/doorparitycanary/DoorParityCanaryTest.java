@@ -82,8 +82,8 @@ class DoorParityCanaryTest {
     private record Canary(boolean engine, boolean dialect, boolean gated) {
 
         PlanStyle style() {
-            return PlanStyle.PRODUCT.withWriters((type, h2Settings) -> type != DatabaseType.DuckDB || !dialect && !gated
-                    ? PlanStyle.PRODUCTS.of(type, h2Settings)
+            return PlanStyle.PRODUCT.withWriters((type, settings) -> type != DatabaseType.DuckDB || !dialect && !gated
+                    ? PlanStyle.PRODUCTS.of(type, settings)
                     : dialect ? new TextDuckDb() : new TrimDuckDb());
         }
     }

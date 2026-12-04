@@ -275,14 +275,15 @@ class OneEditionFinishLineTest {
     protected Set<String> notInAPlan() {
         Set<String> all = new TreeSet<>(Set.of(
                 "com.legend.compiler.spec.edition.Edition", "com.legend.compiler.spec.edition.EditionRules",
-                "com.legend.compiler.spec.CrossTypeRule", "com.legend.planner.Edition", "com.legend.planner.LiteEdition",
+                "com.legend.compiler.spec.CrossTypeRule",
+                // (planner.Edition and planner.LiteEdition: deleted build 4 of the one-edition program, 2026-12-04 -- the edition the type-checker's alone)
                 // (lowering.EditionTable, LiteEditionTable and NamedRule: deleted 2026-12-02, L4)
                 "com.legend.database.PlanStyle", "com.legend.platform.Feature", "com.legend.parser.GrammarLevel"));
                 // (result.CellText$Forms: deleted 2026-12-03, L7, census C34)
         // (edge.PlanStyleFacets.KINDS: deleted 2026-12-03, L7, census C07a and C07b: the step after inlining in its
         // place, a hook of its own)
         all.add("com.legend.planner.AfterInlining");
-        com.legend.edge.PlanStyleFacets.TWO_FORMS.forEach(k -> all.add(k.getName()));
+        // (edge.PlanStyleFacets.TWO_FORMS, the two-form kinds: deleted build 4 of the one-edition program, 2026-12-04 with PlanStyle.twoForm)
         return all;
     }
 
@@ -486,7 +487,10 @@ class OneEditionFinishLineTest {
     protected Set<String> hookTypes() {
         Set<String> all = new TreeSet<>(Set.of(
                 // (com.legend.lowering.EditionTable: deleted 2026-12-02, L4)
-                "com.legend.database.PlanStyle", "com.legend.planner.Edition",
+                // the plan style's one hook, its writers (build 4 of the one-edition program, 2026-12-04: the style itself until then, an interface each door
+                // implemented, and planner.Edition, the door's edition it handed out, deleted -- the edition the
+                // type-checker's alone, the style a record of connection data)
+                "com.legend.database.PlanStyle$Writers",
                 // (com.legend.sql.dialect.DatabaseSettingsForm: deleted 2026-12-03, L6)
                 // (com.legend.lowering.LoweringForms: deleted 2026-12-03, L7, census C12 and C12d)
                 // (com.legend.result.CellText$Forms: deleted 2026-12-03, L7, census C34)
@@ -498,7 +502,7 @@ class OneEditionFinishLineTest {
         // (edge.PlanStyleFacets.KINDS: deleted 2026-12-03, L7, census C07a and C07b: the step after inlining in its
         // place, a hook of its own)
         all.add("com.legend.planner.AfterInlining");
-        com.legend.edge.PlanStyleFacets.TWO_FORMS.forEach(k -> all.add(k.getName()));
+        // (edge.PlanStyleFacets.TWO_FORMS, the two-form kinds: deleted build 4 of the one-edition program, 2026-12-04 with PlanStyle.twoForm)
         return all;
     }
 

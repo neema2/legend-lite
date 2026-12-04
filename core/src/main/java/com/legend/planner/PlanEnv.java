@@ -185,8 +185,8 @@ public record PlanEnv(ModelContext ctx, @Nullable String runtimeFqn,
     }
 
     // (edition() and refuseAnothersEdition, the door's edition asked of its style and the check that a query was typed in
-    // it: deleted by the one-seam program's spike A2, 2026-12-03 -- the edition is the type-checker's alone, handed to it
-    // by the door that types the code, TypedQuery.inEdition; the style is connection data)
+    // it, C16a: deleted by build 4 of the one-edition program, 2026-12-04 -- the edition is the type-checker's alone,
+    // handed to it by the door that admits the code, TypedQuery.inEdition; the style is connection data)
 
     /** A Lowerer configured by this environment: its frame's time zone and its door's connection data. (Its style's
      *  text facets went with census C10 and C11, 2026-12-03.) (The trace text, an activity's comment cell: gone 2026-12-03, C05 of the

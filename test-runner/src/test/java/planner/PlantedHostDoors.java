@@ -60,6 +60,9 @@ public final class PlantedHostDoors {
 
     // (ResultEnvelope: gone 2026-11-30 with the lowering's result-envelope facet, part B's B8a; a shrink)
 
-    /** A host implementing a plan style. */
-    // (Style, a host implementing a plan style: spike A2, a style is data)
+    /** A host implementing the plan style's writers (build 4 of the one-edition program, 2026-12-04: until then a host
+     *  implementing a plan style, {@code Style}; the style is a record since, its writers the one part a class can
+     *  implement). */
+    public abstract static class Writers implements com.legend.database.PlanStyle.Writers {
+    }
 }

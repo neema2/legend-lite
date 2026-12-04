@@ -337,11 +337,10 @@ public final class DoorParity {
      *  datum. Build 4, 2026-12-04: until then a style of its own that answered each question asked of it and recorded
      *  the two-forms asked; the style is data since, rebuilt here part by part. */
     private static PlanStyle observed(PlanStyle base, Set<String> product) {
-        PlanStyle withConnection = new PlanStyle(product.contains(DIALECT) ? PlanStyle.PRODUCT.h2Settings()
-                : base.h2Settings(), product.contains(CONNECTION) ? PlanStyle.PRODUCT.objectReferenceConnection()
+        PlanStyle withConnection = new PlanStyle(product.contains(DIALECT) ? PlanStyle.PRODUCT.settings()
+                : base.settings(), product.contains(CONNECTION) ? PlanStyle.PRODUCT.objectReferenceConnection()
                 : base.objectReferenceConnection());
         return withConnection.withWriters(product.contains(DIALECT) ? PlanStyle.PRODUCT.writers() : base.writers());
-    }
     }
 
     // (Watched, the door's edition or the product's in its place where the part EDITION was asked for: deleted

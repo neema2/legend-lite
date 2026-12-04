@@ -26,20 +26,20 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * THE PLAN STYLE'S SURFACE, PINNED (the GUARD stream, step 2's C.9; the edge audit of 2026-11-17, section C.9: "KINDS,
- * TWO_FORMS and PlanStyle's methods pinned exactly; criterion (a) applied to TWO_FORMS; the overrider set pinned"). The
- * plan style is how the edge hands upstream's forms in: a new facet kind, a new two-form kind, a new method on the style
- * or a new class overriding one is a new door. Each is pinned here exactly:
+ * THE PLAN STYLE'S SURFACE, PINNED (the GUARD stream, step 2's C.9; the edge audit of 2026-11-17, section C.9). The
+ * plan style is how a door hands the planner its connection data: a new method on the style, a new part, or a new
+ * class implementing its one hook is a new door. Each is pinned here exactly:
  * <ul>
- *   <li>({@code PlanStyleFacets.KINDS}, the closed list of facet kinds: gone 2026-12-03 with the style's facet, census
- *   C07a and C07b of the one-edition program);</li>
- *   <li>criterion (a) on every {@code PlanStyleFacets.TWO_FORMS} kind (HookRulingTest pins the list itself): an interface
- *   of bare signatures -- no default or static method, no field, no nested type -- but for the pinned exceptions
- *   ({@link #TWO_FORM_EXCEPTIONS}), each found by this guard and reported with its reason;</li>
- *   <li>{@link PlanStyle}'s declared methods, each by its modifiers, its default-ness and its signature;</li>
- *   <li>every class of the product's and the edge's jars implementing {@link PlanStyle}, with the style methods it
- *   declares itself (its overrides).</li>
+ *   <li>{@link PlanStyle}'s declared methods, each by its modifiers and its signature, and its whole surface;</li>
+ *   <li>that it is a record, so no class extends it (javac refuses one);</li>
+ *   <li>criterion (a) on its one hook, {@link PlanStyle.Writers}: an interface of bare signatures -- no default or
+ *   static method, no field, no nested type;</li>
+ *   <li>who replaces its writers ({@code withWriters}): the tests' harness alone.</li>
  * </ul>
+ * Build 4 of the one-edition program, 2026-12-04: until then the style was an interface each door implemented, and
+ * this guard pinned its implementers and their overrides, and criterion (a) on each two-form kind
+ * ({@code PlanStyleFacets.TWO_FORMS}, deleted with the kinds). A record has no implementers, and its one hook is a
+ * named part.
  */
 @Tag("guardrail")
 class PlanStyleSurfaceTest {
@@ -51,71 +51,34 @@ class PlanStyleSurfaceTest {
     // com.legend.lowering.ResultEnvelopes 2026-11-30, part B's B8a; com.legend.lowering.PureOnlyTexts 2026-12-02, L4,
     // census C08. Shrinks.)
 
-    /** Members of a TWO_FORMS kind that break criterion (a), each with its reason: found 2026-11-17. */
-    static final Map<String, String> TWO_FORM_EXCEPTIONS = Map.of();
-    // every exception closed 2026-11-17 by train 6 (E-Java's C.9, 6086df9819's train; d-stage 6240a5147): each product form
-    // moved out of its kind into its own class -- LiteCrossKindNumbers, LiteDateLiteralTexts, LiteGoldenNullWord,
-    // LiteRenderedTextRule, and LoweringForms' PRODUCT field into ProductLoweringForms (TestDataPlanner$Printing#CLEAN
-    // closed earlier by K12, testdatagen.LitePrinting): re-cut on d-stage c37207858 by the GUARD stream
+    // (TWO_FORM_EXCEPTIONS, the members of a two-form kind that broke criterion (a): empty since 2026-11-17, and gone
+    // with the two-form kinds, build 4 of the one-edition program, 2026-12-04 -- PlanStyle.twoForm and
+    // PlanStyleFacets.TWO_FORMS deleted, the edition the type-checker's alone; criterion (a) is held on the style's one
+    // hook instead, theWritersHookMeetsCriterionA)
 
-    /** PlanStyle's declared methods. */
+    /** PlanStyle's declared methods. Build 4 of the one-edition program, 2026-12-04: the style a record of connection
+     *  data. Gone (a down move): {@code twoForm} (the door's edition, the type-checker's alone since). Kept:
+     *  {@code dialect}, {@code objectReferenceConnection} (a record component's accessor now). GROWN, pending the user's
+     *  word: {@code settings()} and {@code writers()} (the record's other two components: H2's session settings, which a
+     *  door's style handed its dialect inside {@code dialect} until then, and the one hook), {@code withWriters} (the
+     *  harness's DuckDB and Postgres; until then the harness wrapped a style, {@code HarnessText.Style}), and the
+     *  record's {@code equals}, {@code hashCode} and {@code toString}. */
     static final Set<String> STYLE_METHODS = Set.of(
-            // (facet(kind): deleted 2026-12-03, L7 of the one-edition program, census C07a and C07b, the user's "Yes to the first two" -- the plan texts are answered after inlining by the step the harness's door installs, planner.AfterInlining, never asked of the style; a down move)
-            // (facet(kind, refusal): deleted 2026-12-03, L4 of the one-edition plan of record, census C08 -- legend-pure's texts are refused by lite's edition where they are typed, never by a style at lowering; a down move under its item 22 (3))
-            "public abstract <F> F twoForm(java.lang.Class<F>, F)",
-            // (judgesEngineText(): the facet question answers(Class) since step 9's S7, 2026-11-30; answers(Class) deleted
-            // 2026-12-02, the one-edition program's L8, census C09: the SQL-text arm is installed in a run's options by the
-            // harness's door, never asked of the style; a down move)
-            // (traceCell() and its type TraceCell: deleted 2026-12-03, C05 of the one-edition program -- an activity's comment in legend-engine's words is its edition's, the type-checker's, compiler.spec.edition.TraceComments; a down move)
-            "public abstract com.legend.sql.dialect.SqlDialect dialect(com.legend.model.ConnectionDefinition$DatabaseType)",
-            // (errorWords: deleted 2026-11-20, stage B's B1: a planned failure carries lite's message and its kinded part as data; a down move)
-            // (graphKeyDate, graphKeyString and their helper dateTimeText: deleted 2026-12-03, C06 of the one-edition program, the user's rulings of that day -- a key with arguments is the property call as Pure writes it on every door, and legend-engine's presenter re-spells it, edge.Presenter#engineKeys; a down move)
-            // + 2026-12-03 (the one-edition program's L7, census C12d, the user's "Connection - okay", plan of record item 35):
-            // an object reference's connection, CONNECTION DATA beside the dialect's (L6's kind) -- the two-form kind
-            // lowering.LoweringForms, which held it as a form, deleted with it; the member leaves with the style at L9
-            "public abstract java.lang.String objectReferenceConnection()");
-            // (siteWords(String, List<RaiseSite>), the planner's offer of each statement and its sites to the edge's
-            // recorder (K10b, 2026-11-17): deleted, stage B's B1, 2026-11-20, errors as records: the edge words a site from its record after the run; a down move, the user's standing approval and D2 of 2026-11-20 ~17:00)
-            // (plainRaises(): gone from the style 2026-11-17, d-int6)
+            "public com.legend.sql.dialect.SqlDialect dialect(com.legend.model.ConnectionDefinition$DatabaseType)",
+            "public java.lang.String objectReferenceConnection()",
+            "public java.util.List<com.legend.sql.dialect.SqlDialect$Setting> settings()",
+            "public com.legend.database.PlanStyle$Writers writers()",
+            "public com.legend.database.PlanStyle withWriters(com.legend.database.PlanStyle$Writers)",
+            "public final boolean equals(java.lang.Object)",
+            "public final int hashCode()",
+            "public final java.lang.String toString()");
+            // (facet(kind), facet(kind, refusal), judgesEngineText()/answers(Class), traceCell(), errorWords,
+            // graphKeyDate, graphKeyString, siteWords, plainRaises: gone before build 4, each a down move with its date)
 
-    /** Every style method by name: each style implements them all today. */
-    private static final Set<String> ALL = Set.of("dialect", "objectReferenceConnection",
-            "twoForm");   // + objectReferenceConnection (2026-12-03, C12d); - graphKeyDate, graphKeyString (2026-12-03, C06);
-                          // - facet (2026-12-03, C07a and C07b)
-            // (answers: 2026-11-30, step 9's S7, judgesEngineText() became the facet question answers(Class), a rename;
-            // deleted 2026-12-02, L8, census C09, a down move)
-
-    /** Each implementer of PlanStyle -> the style methods it declares. */
-    static final Map<String, Set<String>> OVERRIDERS = Map.ofEntries(
-            // the product's style (PlanStyle.PRODUCT) and the edge's (PureText.UPSTREAM, PureText.PURE_V1, and
-            // PureText.ENGINE_TESTS below)
-            Map.entry("com.legend.database.PlanStyle$1", ALL),
-            Map.entry("com.legend.edge.PureText$1", ALL),
-            Map.entry("com.legend.edge.PureText$2", ALL),
-            // 2026-11-26 (the edition program's step 3): legend-engine's own tests' style (PureText.ENGINE_TESTS, the
-            // relational corpus's door) -- UPSTREAM in every method but twoForm's edition, which is legend-engine's
-            // tests' (the queries a test's execute()s run are legend-engine's, the test's own code Pure's). A third
-            // style because the corpus and PCT are two audiences that shared UPSTREAM until now.
-            // The same day, later: the class is PureText.withEdition's, a base style with another edition -- the
-            // corpus's (UPSTREAM with legend-engine's tests' edition), PCT's legend-engine run's too since L5 of the
-            // one-edition program (2026-12-03: PureText.ENGINE_PCT, PURE_V1 with an edition whose programs all ran
-            // in the store, deleted; one class, one style)
-            Map.entry("com.legend.edge.PureText$3", ALL),
-            // 2026-11-26 (the edition program's step 9, slice 2, the orchestrator's rulings): the class
-            // PureText.withDialects made -- UPSTREAM or ENGINE_TESTS in every method but dialect, which is the tests'
-            // harness's (HarnessText, core/src/edge_harness). It exists for the move of the corpus's two dialect hooks
-            // from the edge's DuckDB and Postgres to the harness's subclasses of them. A private final class since the
-            // outside audit of the slice the same day (finding 1; until then an anonymous class, PureText$4, and a
-            // package-private marker interface, PureText$OfTheEdge, two rows): nothing outside PureText can make or
-            // implement one, and the factory's one caller is the harness, held by
-            // onlyTheHarnessMakesAStyleWithItsDialects below. The shipped edge jar gained this class and the factory;
-            // no style the product or a door hands the planner gained a row.
-            // Step 9's S11, 2026-11-30 (the user: "Can we put the dialect extensions in the test side instead and not
-            // make them public?"): the class is the tests' harness's own, compat.HarnessText.Style, a private wrapper of
-            // the edge's style there; PureText$Redialected and its factory are gone from the shipped edge jar, which
-            // opens nothing for the harness. A rename of the row, held by onlyTheHarnessMakesItsStyle below
-            Map.entry("com.legend.compat.HarnessText$Style", ALL));
-            // (the edge's recorder of one planning call's raise-site words, K10b of 2026-11-17: deleted, stage B's B1, 2026-11-20, errors as records: the edge words a site from its record after the run; a down move, the user's standing approval and D2 of 2026-11-20 ~17:00)
+    // (ALL and OVERRIDERS, each implementer of PlanStyle and the style methods it declared -- PlanStyle$1 (the
+    // product's), PureText$1, $2 and $3 (legend-pure's, the pure/v1 routes', legend-engine's tests') and
+    // compat.HarnessText$Style: gone with build 4 of the one-edition program, 2026-12-04 -- the style is a record, which
+    // no class implements; the doors hand one value of connection data, PureText.UPSTREAM; a down move)
 
     private static String signature(Method m) {
         return m.getName() + Arrays.stream(m.getGenericParameterTypes()).map(java.lang.reflect.Type::getTypeName)
@@ -188,33 +151,24 @@ class PlanStyleSurfaceTest {
         return new ClassFileImporter().importJars(jars);
     }
 
-    /** Each concrete class of {@code classes} assignable to PlanStyle (PlanStyle aside) -> the style's method names it
-     *  declares itself. */
-    static Map<String, Set<String>> overriders(Iterable<JavaClass> classes) {
-        Set<String> styleMethods = Arrays.stream(PlanStyle.class.getMethods()).map(Method::getName)
-                .collect(Collectors.toSet());
-        Map<String, Set<String>> out = new TreeMap<>();
-        for (JavaClass c : classes) {
-            if (c.getName().equals(PlanStyle.class.getName()) || !c.isAssignableTo(PlanStyle.class.getName())) {
-                continue;
-            }
-            Set<String> own = new TreeSet<>();
-            c.getMethods().stream().filter(m -> m.getOwner().equals(c) && styleMethods.contains(m.getName())
-                    && !m.getModifiers().contains(com.tngtech.archunit.core.domain.JavaModifier.SYNTHETIC)
-                    && !m.getModifiers().contains(com.tngtech.archunit.core.domain.JavaModifier.BRIDGE))
-                    .forEach(m -> own.add(m.getName()));
-            out.put(c.getName(), own);
-        }
-        return out;
+    // (overriders(classes), each concrete class assignable to PlanStyle and the style methods it declared: gone with
+    // build 4, 2026-12-04, as OVERRIDERS above)
+
+    /** The style's one hook meets criterion (a): bare signatures, nothing the product could hand upstream's form
+     *  through (build 4 of the one-edition program, 2026-12-04: until then each two-form kind,
+     *  eachTwoFormKindMeetsCriterionA). */
+    @Test
+    void theWritersHookMeetsCriterionA() {
+        assertEquals(List.of(), breaksOfA(PlanStyle.Writers.class), "the style's writers break criterion (a)"
+                + " (signatures only)");
     }
 
+    /** The style is a record, so no class extends it: a door hands connection data, never an implementation (build 4,
+     *  2026-12-04: theStylesOverridersArePinned until then, the implementers pinned). */
     @Test
-    void eachTwoFormKindMeetsCriterionA() {
-        List<String> breaks = new ArrayList<>();
-        com.legend.edge.PlanStyleFacets.TWO_FORMS.forEach(k -> breaks.addAll(breaksOfA(k)));
-        assertEquals(new TreeSet<>(TWO_FORM_EXCEPTIONS.keySet()), new TreeSet<>(breaks), "a TWO_FORMS kind breaks"
-                + " criterion (a) (signatures only) beyond its pinned exceptions: move the product's form out of the kind,"
-                + " or rule it here");
+    void theStyleIsARecord() {
+        assertTrue(PlanStyle.class.isRecord() && Modifier.isFinal(PlanStyle.class.getModifiers()),
+                "PlanStyle is a final record");
     }
 
     @Test
@@ -229,32 +183,32 @@ class PlanStyleSurfaceTest {
                 + " edge's forms -- list it here with its ruling");
     }
 
-    /** PlanStyle's whole surface as the open-class walk reads it (the review of 7c37c88d7d, 2026-11-17: its nested types
-     *  Activity and TraceCell, its PRODUCT field and that anonymous class were unpinned). Measured 2026-11-17; TraceCell
-     *  gone 2026-12-03 (C05). */
+    /** PlanStyle's whole surface as the open-class walk reads it (the review of 7c37c88d7d, 2026-11-17). Re-measured with
+     *  build 4 of the one-edition program, 2026-12-04, the style a record: gone (a down move), the product's anonymous
+     *  style {@code $1} and its members, and {@code twoForm}; GROWN, pending the user's word, the record's three
+     *  components and their accessors, its two constructors, {@code withWriters}, {@code equals}, {@code hashCode},
+     *  {@code toString}, the nested hook {@code Writers} and its one method, and the product's writers {@code PRODUCTS}
+     *  (each named in {@link #STYLE_METHODS}' note). */
     static final Set<String> STYLE_SURFACE = Set.of(
-            "$1 (anonymous or local class)",
-            "$1#<init>()",
-            // ($1#facet(kind): deleted 2026-12-03, L7 of the one-edition program, census C07a and C07b, the user's "Yes to the first two" -- the plan texts are answered after inlining by the step the harness's door installs, planner.AfterInlining, never asked of the style; a down move)
-            // (facet(kind, refusal): deleted 2026-12-03, L4 of the one-edition plan of record, census C08 -- legend-pure's texts are refused by lite's edition where they are typed, never by a style at lowering; a down move under its item 22 (3))
-            "$1#public F twoForm(java.lang.Class<F>, F)",
-            "$1#public com.legend.sql.dialect.SqlDialect dialect(com.legend.model.ConnectionDefinition$DatabaseType)",
-            // ($1#errorWords: deleted 2026-11-20, stage B's B1: a planned failure carries lite's message and its kinded part as data; a down move)
-            // (graphKeyDate, graphKeyString and their helper dateTimeText: deleted 2026-12-03, C06 of the one-edition program, the user's rulings of that day -- a key with arguments is the property call as Pure writes it on every door, and legend-engine's presenter re-spells it, edge.Presenter#engineKeys; a down move)
-            // + 2026-12-03 (the one-edition program's L7, census C12d, the user's "Connection - okay", plan of record item 35):
-            // an object reference's connection, CONNECTION DATA beside the dialect's (L6's kind) -- the two-form kind
-            // lowering.LoweringForms, which held it as a form, deleted with it; the member leaves with the style at L9
-            "$1#public java.lang.String objectReferenceConnection()",
-            // (siteWords, K10b's offer of a statement and its sites: deleted, stage B's B1, 2026-11-20, errors as records: the edge words a site from its record after the run; a down move, the user's standing approval and D2 of 2026-11-20 ~17:00)
-            // (facet(kind): deleted 2026-12-03, L7 of the one-edition program, census C07a and C07b, the user's "Yes to the first two" -- the plan texts are answered after inlining by the step the harness's door installs, planner.AfterInlining, never asked of the style; a down move)
-            // (facet(kind, refusal): deleted 2026-12-03, L4 of the one-edition plan of record, census C08 -- legend-pure's texts are refused by lite's edition where they are typed, never by a style at lowering; a down move under its item 22 (3))
-            "public abstract F twoForm(java.lang.Class<F>, F)",
-            // (traceCell() and its type TraceCell: deleted 2026-12-03, C05 of the one-edition program -- an activity's comment in legend-engine's words is its edition's, the type-checker's, compiler.spec.edition.TraceComments; a down move)
-            "public abstract com.legend.sql.dialect.SqlDialect dialect(com.legend.model.ConnectionDefinition$DatabaseType)",
-            // (errorWords: deleted 2026-11-20, stage B's B1: a planned failure carries lite's message and its kinded part as data; a down move)
-            // (graphKeyDate, graphKeyString, dateTimeText: deleted 2026-12-03, C06, as above)
-            "public abstract java.lang.String objectReferenceConnection()",   // + 2026-12-03, C12d, as above
+            "private final java.util.List<com.legend.sql.dialect.SqlDialect$Setting> settings",
+            "private final java.lang.String objectReferenceConnection",
+            "private final com.legend.database.PlanStyle$Writers writers",
+            "public static final com.legend.database.PlanStyle$Writers PRODUCTS",
             "public static final com.legend.database.PlanStyle PRODUCT",
+            "public com.legend.sql.dialect.SqlDialect dialect(com.legend.model.ConnectionDefinition$DatabaseType)",
+            "public java.lang.String objectReferenceConnection()",
+            "public java.util.List<com.legend.sql.dialect.SqlDialect$Setting> settings()",
+            "public com.legend.database.PlanStyle$Writers writers()",
+            "public com.legend.database.PlanStyle withWriters(com.legend.database.PlanStyle$Writers)",
+            "public final boolean equals(java.lang.Object)",
+            "public final int hashCode()",
+            "public final java.lang.String toString()",
+            "public <init>(java.util.List<com.legend.sql.dialect.SqlDialect$Setting>, java.lang.String,"
+                    + " com.legend.database.PlanStyle$Writers)",
+            "public <init>(java.util.List<com.legend.sql.dialect.SqlDialect$Setting>, java.lang.String)",
+            "public abstract static Writers (class)",
+            "Writers#public abstract com.legend.sql.dialect.SqlDialect of(com.legend.model.ConnectionDefinition$DatabaseType,"
+                    + " java.util.List<com.legend.sql.dialect.SqlDialect$Setting>)",
             "static {}");
 
     @Test
@@ -264,37 +218,29 @@ class PlanStyleSurfaceTest {
                 + " PRODUCT's anonymous class changed: pin it with its ruling");
     }
 
-    /** THE HARNESS'S STYLES ARE THE HARNESS'S ALONE (2026-11-26, the edition program's step 9, slice 2; the outside
-     *  audit's finding 1; step 9's S11, 2026-11-30): the harness's style ({@code compat.HarnessText.Style}, one of the
-     *  edge's styles with the harness's dialects of DuckDB and Postgres) is a private class of the harness, made by
-     *  its two constants alone, in the harness's own jar -- the shipped jars hold no factory for it (the edge's
-     *  {@code PureText.withDialects} and its {@code Redialected} until this slice). A second maker fails here. */
+    /** THE HARNESS'S WRITERS ARE THE HARNESS'S ALONE (2026-11-26, the edition program's step 9, slice 2; the outside
+     *  audit's finding 1; step 9's S11, 2026-11-30): the tests' harness's DuckDB and Postgres are handed to the edge's
+     *  connection data by the harness's two constants alone, in the harness's own jar. A second caller fails here
+     *  ({@code SystemArchitectureTest.connectionDataIsMadeByTheEdgeAndEveryDoorThatReadsItAdmits} holds the package).
+     *  Build 4 of the one-edition program, 2026-12-04: until then a private style of the harness's wrapping the edge's,
+     *  {@code HarnessText.Style}, made by those two constants. */
     @Test
-    void onlyTheHarnessMakesItsStyle() throws ClassNotFoundException {
-        Set<String> makers = new TreeSet<>();
+    void onlyTheHarnessHandsItsWriters() {
+        Set<String> callers = new TreeSet<>();
         for (JavaClass c : classes("legend.product.jars", "legend.edge.jars", "legend.authored.jars")) {
-            for (com.tngtech.archunit.core.domain.JavaConstructorCall a : c.getConstructorCallsFromSelf()) {
-                if (a.getTargetOwner().getName().equals("com.legend.compat.HarnessText$Style")) {
-                    makers.add(a.getOrigin().getOwner().getName() + "." + a.getOrigin().getName());
+            for (com.tngtech.archunit.core.domain.JavaMethodCall a : c.getMethodCallsFromSelf()) {
+                if (a.getTargetOwner().getName().equals(PlanStyle.class.getName()) && a.getName().equals("withWriters")
+                        && !a.getOrigin().getOwner().getName().equals(PlanStyle.class.getName())) {
+                    callers.add(a.getOrigin().getOwner().getName() + "." + a.getOrigin().getName());
                 }
             }
         }
-        assertEquals(Set.of("com.legend.compat.HarnessText.<clinit>"), makers,
-                "the harness's style is made by the harness's two constants alone");
-        assertEquals(true, java.lang.reflect.Modifier.isPrivate(
-                Class.forName("com.legend.compat.HarnessText$Style").getModifiers()), "the harness's style is private");
+        assertEquals(Set.of("com.legend.compat.HarnessText.<clinit>"), callers,
+                "the harness's writers are handed by the harness's two constants alone");
     }
 
-    @Test
-    void theStylesOverridersArePinned() {
-        Map<String, Set<String>> found = overriders(classes("legend.product.jars", "legend.edge.jars",
-                "legend.authored.jars"));
-        assertEquals(new TreeMap<>(OVERRIDERS), found, "a class implementing PlanStyle, or a style method it declares,"
-                + " differs from the pinned set");
-    }
-
-    /** Planted: a kind holding a static, a default, a field and a nested type breaks (a) four ways; a planted style that
-     *  overrides one method is an overrider of that method alone. */
+    /** Planted: a kind holding a static, a default, a field and a nested type breaks (a) four ways. (A planted style
+     *  overriding one method: gone with build 4, 2026-12-04 -- a record cannot be extended, javac refuses the plant.) */
     @Test
     void theGuardBites() {
         String k = "PlanStyleSurfaceTest$PlantedKind#";
@@ -303,9 +249,6 @@ class PlanStyleSurfaceTest {
                 k + "ZERO (field)", k + "Product (nested type)", k + "Product#public int one(int) (in a nested type)",
                 "PlanStyleSurfaceTest$PlantedKind<-PlanStyleSurfaceTest$PlantedHelper#helper() (method with a body)")),
                 "four breaks of its own, a nested type's member, and a superinterface's default: " + breaks);
-        Map<String, Set<String>> found = overriders(new ClassFileImporter().importClasses(PlantedStyle.class));
-        assertEquals(1, found.size());
-        assertEquals(Set.of("objectReferenceConnection"), found.values().iterator().next(), "its one override is read");
     }
 
     /** A planted helper a kind extends: its default breaks (a) through the kind. */
@@ -315,7 +258,7 @@ class PlanStyleSurfaceTest {
         }
     }
 
-    /** A planted two-form kind breaking (a) four ways, and a fifth through its superinterface. */
+    /** A planted hook kind breaking (a) four ways, and a fifth through its superinterface. */
     interface PlantedKind extends PlantedHelper {
         int ZERO = 0;
 
@@ -336,14 +279,6 @@ class PlanStyleSurfaceTest {
             public int one(int x) {
                 return x;
             }
-        }
-    }
-
-    /** A planted style: one method overridden. */
-    /** spike A2, 2026-12-03: a style is a record, so nothing can plant an override of it. */
-    abstract static class PlantedStyle {
-        public String objectReferenceConnection() {
-            return "planted";
         }
     }
 }

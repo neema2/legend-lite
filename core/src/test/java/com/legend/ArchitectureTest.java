@@ -2425,84 +2425,12 @@ final class ArchitectureTest {
     // (NAMED_RULES_ARE_THE_TABLES and its planted namer, lowering.PlantedNamedRule, since 2026-11-26: gone 2026-12-02
     // with their subject, the one-edition program's L4, census C17/C18 -- lowering.NamedRule and NamedRules deleted)
 
-    /** Each read of the door's edition outside the lowering and the edge: the asking class, and what it asks. */
-    static final java.util.Set<String> EDITION_READS = java.util.Set.of(
-            // (P10 of the one-edition proof, 2026-12-02: where code runs is worked out for every program,
-            // planner.Placement; the door stated whether its programs ran whole in the store, PCT's adapters, by
-            // Placement's programsRunInTheStore: gone 2026-12-03 with the one-edition program's L5, census C16b --
-            // legend-engine's PCT door writes the store query, ->from(runtime), as upstream's adapter does; a shrink)
-            // (BodyPlanner's, FramePlanner's and ProductStatements' marksOutsideStore, and PlanEnv's rowsByDatabase and
-            // table: gone 2026-12-02 with the one-edition program's L4, census C16d/C17/C19 -- the doors' tables and the
-            // outside-any-store mark deleted, legend-engine's and legend-pure's meanings functions the type-checker
-            // writes; a shrink)
-            // (ProductStatements' writtenFlagsRead: gone 2026-12-03, L4, census C16c -- every door reads the flags a
-            // query carries, settled by the planner; a shrink)
-            // + 2026-11-28, step 6B's slice 7 (the user's ruling that day, "Slice 2 yes refuse"): the comparison
-            // setting of the door whose style a query is planned in, read to REFUSE a query typed under another's
-            // (PlanEnv.refuseAnothersEdition); nothing is chosen by it. Renamed 2026-12-01 (the one-edition program's
-            // E-2): the style's edition is asked the edition its code is typed in, typedIn, no longer a setting
-            "com.legend.planner.PlanEnv typedIn");
-
-    /** The rule of {@link #thePlannersReadsOfTheEditionAreItsListedOnes}. */
-    static final com.tngtech.archunit.lang.ArchRule EDITION_READS_ARE_LISTED = noClasses()
-            .should().accessTargetWhere(new com.tngtech.archunit.base.DescribedPredicate<
-                    com.tngtech.archunit.core.domain.JavaAccess<?>>("a question asked of the door's edition, or of its"
-                    + " table, outside the lowering, the edge and the listed reads") {
-                @Override
-                public boolean test(com.tngtech.archunit.core.domain.JavaAccess<?> access) {
-                    boolean edition = access.getTargetOwner().getName().equals("com.legend.planner.Edition");
-                    // (the lowering's EditionTable and LiteEditionTable, asked here since 2026-11-28: deleted 2026-12-02,
-                    // the one-edition program's L4, census C17)
-                    boolean litesOwn = access.getTargetOwner().getName().equals("com.legend.planner.LiteEdition");
-                    if (!edition && !litesOwn) {
-                        return false;
-                    }
-                    com.tngtech.archunit.core.domain.JavaClass owner = access.getOrigin().getOwner();
-                    String at = owner.getPackageName();
-                    if (litesOwn) {
-                        // the two classes themselves, PlanEnv (the product's edition where a door set none) and the
-                        // lowering (its own table where a lowerer is made with none)
-                        String who = owner.getName().replaceAll("\\$.*", "");
-                        return !(who.equals("com.legend.planner.LiteEdition") || who.equals("com.legend.planner.PlanEnv")
-                                || at.equals("com.legend.lowering"));
-                    }
-                    // compatibility's package as the edge's (step 9's S11, 2026-11-30: the tests' harness and legend-engine's test runner were in the edge's package until then; a rename)
-                    if (at.equals("com.legend.edge") || at.startsWith("com.legend.edge.")
-                            || at.equals("com.legend.compat") || at.startsWith("com.legend.compat.")
-                            || at.equals("com.legend.lowering")) {
-                        return false;
-                    }
-                    // (a lambda's or an inner class's read is its outer class's)
-                    String asking = owner.getName().replaceAll("\\$.*", "");
-                    return !(edition && EDITION_READS.contains(asking + " " + access.getName()));
-                }
-            })
-            .as("the planner's reads of the door's edition are its listed ones (ArchitectureTest.EDITION_READS)");
-
-    /** {@link #thePlannersReadsOfTheEditionAreItsListedOnes} fails on a class of the planner's package that asks the
-     *  edition a question ({@code planner.PlantedEditionReader}, a test class planted for this alone). */
-    @Test
-    void theEditionReadRuleBitesAPlantedReader() {
-        bites(EDITION_READS_ARE_LISTED, com.legend.planner.PlantedEditionReader.class);
-    }
-
-    /** Every entry of {@link #EDITION_READS} is still a read the product makes: a read that goes takes its entry
-     *  with it, so the list only shrinks. */
-    @Test
-    void everyListedEditionReadIsStillMade() {
-        java.util.Set<String> made = new java.util.TreeSet<>();
-        for (com.tngtech.archunit.core.domain.JavaClass c : coreAndTheHostsDoors()) {
-            for (com.tngtech.archunit.core.domain.JavaAccess<?> access : c.getAccessesFromSelf()) {
-                if (access.getTargetOwner().getName().equals("com.legend.planner.Edition")) {
-                    made.add(c.getName().replaceAll("\\$.*", "") + " " + access.getName());
-                }
-            }
-        }
-        java.util.Set<String> gone = new java.util.TreeSet<>(EDITION_READS);
-        gone.removeAll(made);
-        org.junit.jupiter.api.Assertions.assertEquals(java.util.Set.of(), gone,
-                "a listed read of the door's edition is no longer made: take its entry off EDITION_READS");
-    }
+    // (EDITION_READS, EDITION_READS_ARE_LISTED, theEditionReadRuleBitesAPlantedReader and
+    // everyListedEditionReadIsStillMade -- the planner's reads of the door's edition, planner.Edition, each listed, its
+    // last PlanEnv's typedIn, the check that a query was typed in its style's edition: deleted build 4 of the one-edition program, 2026-12-04 with their subject,
+    // planner.Edition and planner.LiteEdition, and that check -- the edition is the type-checker's alone, set by the
+    // door that admits the code, TypedQuery.inEdition. A read of the code's edition after the type-checker is counted by
+    // EditionReadsLedgerTest; the rule thePlannersReadsOfTheEditionAreItsListedOnes, compatibility's, went with it)
 
     /** A JDBC member that sends a statement: one made, prepared or called ({@code Connection.createStatement},
      *  {@code prepareStatement}, {@code prepareCall}), or one executed in any form or batched ({@code Statement}'s and its

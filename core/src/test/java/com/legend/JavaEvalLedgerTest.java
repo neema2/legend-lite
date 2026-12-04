@@ -1064,9 +1064,8 @@ class JavaEvalLedgerTest {
                     // One named exception since 2026-11-26, PrintTail.java below: it computes over a text the edge
                     // itself printed, by the user's words of that day
                     "core/src/main/java/com/legend/edge", java.util.Set.of(
-                            // the plan style's closed list of facet kinds (2026-11-30, step 9's S3: moved from testplan, its
-                            // one reader PureText) -- declarations, nothing evaluated
-                            "PlanStyleFacets.java",
+                            // (PlanStyleFacets.java, the plan style's closed list of kinds (2026-11-30, step 9's S3: moved
+                            // from testplan, its one reader PureText): deleted build 4 of the one-edition program, 2026-12-04 with the two-form kinds; a shrink)
                             // GONE DOWN (2026-11-26, the edition program's step 9, slice 1: test machinery out of the product's sources, moved
                             // unchanged to the testonly //core:edge_harness and //core:edge_service_tests, sources under
                             // core/src/edge_harness -- so out of this register's scan): the 15 rows CompatEdge.java,

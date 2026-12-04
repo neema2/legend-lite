@@ -96,9 +96,9 @@ public final class PureText {
     // 2026-12-02, the one-edition program's L8 (census C09) -- the arm is installed by the harness's door alone, so where
     // it runs its failed texts are appealed)
 
-    // (UPSTREAM, PURE_V1 and ENGINE_TESTS: since the one-seam program's spike A2, 2026-12-03, one value of connection data,
-    // declared below its two parts -- they differed only in the edition each handed the planner, which the type-checker
-    // alone reads now, TypedQuery.inEdition; withEdition and the two-form kind went with it)
+    // (UPSTREAM, PURE_V1 and ENGINE_TESTS: since build 4 of the one-edition program, 2026-12-04, one value of
+    // connection data, declared below its two parts -- they differed only in the edition each handed the planner, which
+    // the type-checker alone reads now, TypedQuery.inEdition; the two-form kind went with it)
 
     // (requirePureV1, an identity check refusing a style that was not pure/v1's at legend-engine's host doors: deleted
     // 2026-12-02, the one-edition program's L2, census C37 -- the doors name their own style, HostAnswers)
@@ -128,9 +128,10 @@ public final class PureText {
      *  2026-11-17; register S362.) */
     private static final String ENGINES_TEST_CONNECTION = engineTestConnection("GMT");
 
-    /** legend-engine's connection data: H2's session settings, and the test connection its object references name
-     *  (spike A2: a style each door implemented until then). legend-pure's door, the pure/v1 routes and legend-engine's
-     *  tests hand the same data; their editions are the type-checker's. */
+    /** legend-engine's connection data: its database's session settings, and the test connection its object references
+     *  name. legend-pure's door, the pure/v1 routes and legend-engine's tests hand the same data; the edition each types
+     *  code in is the type-checker's, set by the door ({@code TypedQuery.inEdition}). Build 4, 2026-12-04: until then a
+     *  style each door implemented, which also handed the planner its edition. */
     public static final PlanStyle UPSTREAM = new PlanStyle(ENGINES_H2_SETTINGS, ENGINES_TEST_CONNECTION);
 
     /** The pure/v1 routes' connection data: {@link #UPSTREAM}'s (their edition, legend-engine's, is the type-checker's). */
@@ -157,14 +158,9 @@ public final class PureText {
      *  door), were the edge's for each database; the last, SQLite's, went with L4 the same day (C02, F05:
      *  HookRulingTest.everyDoorPlansWithTheProductsDialect). */
     public static SqlDialect dialect(DatabaseType type) {
-        return switch (type) {
-            // legend-engine's H2 database (MODE=LEGACY, DEFAULT_NULL_ORDERING=HIGH): the connection's data, on the
-            // product's own H2 dialect (P8, 2026-12-02)
-            case H2 -> new com.legend.sql.dialect.H2(ENGINES_H2_SETTINGS);
-            case SQLite, DuckDB, Postgres, Databricks, Snowflake, BigQuery, MariaDB, MySQL, Trino, ClickHouse, MongoDB, DB2,
-                 MemSQL, Sybase, SybaseIQ, Composite, SqlServer, Hive, Presto, Redshift, Spanner, Athena, Oracle, Aurora ->
-                    com.legend.database.Databases.dialect(type);
-        };
+        // (an arm of its own for H2, given legend-engine's settings, until build 4, 2026-12-04: the settings are
+        // connection data the product's owner hands its H2 dialect, Databases.dialect(type, settings))
+        return UPSTREAM.dialect(type);
     }
 
     // (H2, the edge's subclass that read legend-engine's settings from the style: gone with P8, 2026-12-02 -- the door's

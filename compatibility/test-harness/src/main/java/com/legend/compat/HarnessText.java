@@ -22,8 +22,9 @@ import com.legend.sql.dialect.SqlDialect;
  *
  * <p>ALL OF IT IS THE HARNESS'S, AND THE CORE OPENS NOTHING FOR IT (step 9's S11, 2026-11-30; the user: "Can we put
  * the dialect extensions in the test side instead and not make them public?"). Its DuckDB and Postgres subclass the
- * product's own dialects, whose {@code raw} is a spelling arm a subclass may override already; every other database's dialect is the edge's ({@link PureText#dialect}). Each style here is one of
- * {@link PureText}'s in every facet, form and edition ({@link Style}, which wraps it). (Each judged legend-engine's SQL
+ * product's own dialects, whose {@code raw} is a spelling arm a subclass may override already; every other database's
+ * dialect is the product's. Each style here is one of {@link PureText}'s connection data with the harness's writers
+ * ({@link PlanStyle#withWriters}; build 4, 2026-12-04: a style wrapping one of the edge's until then). (Each judged legend-engine's SQL
  * text with the harness's arm, {@link EdgeEngineTestText}, until 2026-12-02, the one-edition program's L8: the door
  * definition installs that arm in a run's options, {@code HarnessDoor.dressed}; the shipped edge's styles judged none
  * since step 9's S3.) Until this slice the harness shared the edge's package and reached a package-private factory there,
@@ -43,33 +44,28 @@ public final class HarnessText {
 
     /** The harness's dialect of {@code type}: its own DuckDB and Postgres, the edge's for every other database. */
     public static SqlDialect dialect(DatabaseType type) {
-        if (type == DatabaseType.DuckDB) {
-            return new DuckDb();
-        }
-        if (type == DatabaseType.Postgres) {
-            return new Postgres();
-        }
-        return PureText.dialect(type);
+        return UPSTREAM.dialect(type);
     }
 
-    /** The harness's writers (spike A4): its own DuckDB and Postgres, every other database's the product's on the
-     *  connection's settings. */
-    private static SqlDialect writer(DatabaseType type, java.util.List<SqlDialect.Setting> h2Settings) {
+    /** The harness's writers ({@link PlanStyle.Writers}): its own DuckDB and Postgres, every other database's the
+     *  product's on the connection's settings ({@link PlanStyle#PRODUCTS}). Build 4, 2026-12-04: until then a style of
+     *  its own wrapping each of the edge's, {@code Style}. */
+    private static SqlDialect writer(DatabaseType type, java.util.List<SqlDialect.Setting> settings) {
         if (type == DatabaseType.DuckDB) {
             return new DuckDb();
         }
         if (type == DatabaseType.Postgres) {
             return new Postgres();
         }
-        return com.legend.database.Databases.dialect(type, h2Settings);
+        return PlanStyle.PRODUCTS.of(type, settings);
     }
 
     // (isHarnessStyle(PlanStyle), whether a style was one of this class's, asked by the SQL-text arm's appeal gate:
     // deleted 2026-12-02, the one-edition program's L8, census C09 -- the arm is installed by the harness's door, never a
     // facet of these styles, and appeals wherever it runs)
 
-    // (Style, one of the edge's styles in the harness's dialects: deleted by spike A4, 2026-12-04 -- a style is connection
-    // data with one named part, its writers, which this class supplies: writer)
+    // (Style, one of the edge's styles in the harness's dialects: deleted by build 4, 2026-12-04 -- a style is
+    // connection data with one named part, its writers, which this class supplies: writer)
 
     /** The product's DuckDB with the corpus's hook (the edge's own DuckDB adds no arm to it). It keeps the dialect's
      *  simple name, as the edge's does. */
