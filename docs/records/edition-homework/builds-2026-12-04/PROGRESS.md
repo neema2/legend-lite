@@ -558,3 +558,27 @@ left or shrank with a dated note; no rule green and empty; the two lowered cover
   21 DDL statements in the system store's one load; one PCT size pin 7,413,842 -> 7,371,422.)
 - *One branch:* its session was about to open a second branch for the audit's fixes; told to stay on one, the fixes
   on top of Y (Y stays separable by a revert).
+
+## Build 5, the guard: final report (branch `claude/build-guard-f4703r`, `79b53fc`; as reported; its independent audit running)
+
+- *The headline, on one measure that follows a call through one wrapper (static or instance) and counts method
+  references:* calls from outside a hook's place 271 on the base before the builds; 247 with build 4; 197 with
+  builds 4 and 1 (the working branch); 193 on build 3's head. Flags ("what am I") 27 -> 26 -> 24 -> 24. Hook types 35
+  -> 34 -> 30 -> 27.
+- *Seven measures, each pinned exactly (up refused; down "pin it down in this change"), six with a planted
+  violation:* hook types with their place; calls from outside a place; ways into each point; "what am I" methods;
+  JDK function-typed members the edge fills (13); booleans and enumerations the edge hands over (64 rows by kind:
+  DATA 48, EDITION 7, EDGE_ALONE 4, FLAG 5: the grammar level twice, the model print's layout, the audience's session
+  policy, the test-data planner's constant); a compatibility-only type checked outside compatibility (15: the
+  SQL-text node in five classes, the print's note in five, the test plan's extension in two, the edition rows in a
+  second reader). Broad catches: an existing census covers all three modules (a ceiling a file); nothing new built.
+- *The finish table* (a proposal, nothing ruled): every hook type a place, a LAYER, or TO GO. On build 3's head: 10
+  calls counted, 204 reported at a layer (the SQL writer 141, the type-checker's reader 41, the result writer 15,
+  the test plan's codec 6, an error's words 1), nothing left to go. The ten: `LiteV1Planning` beside `LiteV1Api`
+  (2); the print's hearing called outside `BodyRun` (1); the referee's ledger recorder asked at planning (4); the
+  seed SQL's hook and its check (3, which build 3's audit fixes take).
+- *What no guard sees still, as its session lists it:* a value-level flag (a nullable a door writes, a label
+  compared with a literal); a decision by a compared name; a wrapper of a wrapper; a call through a subtype's name;
+  reflection; a narrow catch that continues on another path.
+- *Asked next:* a PLAN for the last calls (the real change for each, not a wrapper), built after builds 3 and 2
+  land ("build 7").
