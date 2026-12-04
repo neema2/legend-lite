@@ -487,9 +487,16 @@ final class HostJudgments {
             // read now, the assert having failed: through the verdict's reader, or the side after the inner ones
             TypedSide read = message != null ? message.get() : sides.get(m.innerSides());
             Object text = com.legend.testexec.AssertRuns.one(com.legend.testexec.AssertRuns.decodeSide(read), "the message");
+            String words = String.valueOf(text);
+            if (HostJudgment.core(m.inner()) instanceof HostJudgment.EdgeJudged) {
+                // SPIKE D5 (the orchestrator's recommendation, pending the user's word): an edge-judged comparison's
+                // failure -- its appeal decided at the step: the rows' sentence -- after the caller's message, so an
+                // accepted divergence keeps its witness. The caller's message alone: delete the next line.
+                words = words + "\n" + e.getMessage();
+            }
             // the caller's own message, a value the program computed: the catalog's MESSAGE record (item 3, 2026-11-21)
             throw new com.legend.error.AssertFailed(com.legend.error.AssertKind.MESSAGE.record(
-                    java.util.Map.of("message", String.valueOf(text))));
+                    java.util.Map.of("message", words)));
         }
     }
 

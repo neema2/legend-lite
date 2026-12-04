@@ -127,7 +127,6 @@ final class AppealJson {
         o.put("kind", x.kind().name());
         o.put("contract", x.contract() == null ? null : x.contract());
         o.put("rows", x.rows() == null ? null : wAppealRows(x.rows()));
-        o.put("atVerdict", x.atVerdict());
         return o;
     }
 
@@ -137,8 +136,7 @@ final class AppealJson {
         Appeal.Kind v_kind = Appeal.Kind.valueOf(str(field(o, "kind", "Appeal")));
         @Nullable String v_contract = absent(o, "contract", "Appeal") ? null : str(o.get("contract"));
         Appeal.@Nullable Rows v_rows = absent(o, "rows", "Appeal") ? null : rAppealRows(obj(o.get("rows")));
-        boolean v_atVerdict = bool(field(o, "atVerdict", "Appeal"));
-        return new Appeal(v_number, v_name, v_kind, v_contract, v_rows, v_atVerdict);
+        return new Appeal(v_number, v_name, v_kind, v_contract, v_rows);
     }
 
     static Map<String, Object> wAppealRows(Appeal.Rows x) {
@@ -196,7 +194,7 @@ final class AppealJson {
 
     static Map<String, Object> wAppealRead(Appeal.Read x) {
         Map<String, Object> o = new LinkedHashMap<>();
-        o.put("side", x.side() == null ? null : RecordJson.side(x.side()));
+        o.put("demand", x.demand() == null ? null : x.demand());
         o.put("shape", x.shape() == null ? null : RecordJson.sideShape(x.shape()));
         o.put("failure", x.failure() == null ? null : RecordJson.failure(x.failure()));
         o.put("unlisted", x.unlisted() == null ? null : wAppealUnlisted(x.unlisted()));
@@ -217,12 +215,13 @@ final class AppealJson {
     }
 
     static Appeal.Read rAppealRead(Json.Obj o) {
-        TestPlan.@Nullable Side v_side = absent(o, "side", "Read") ? null : RecordJson.readSide(obj(o.get("side")));
+        @Nullable Integer v_demand = absent(o, "demand", "Read") ? null
+                : Math.toIntExact(num(o.get("demand")));
         @Nullable SideShape v_shape = absent(o, "shape", "Read") ? null : RecordJson.readSideShape(obj(o.get("shape")));
         @Nullable Failure v_failure = absent(o, "failure", "Read") ? null : RecordJson.readFailure(obj(o.get("failure")));
         Appeal.@Nullable Unlisted v_unlisted = absent(o, "unlisted", "Read") ? null
                 : rAppealUnlisted(obj(o.get("unlisted")));
-        return new Appeal.Read(v_side, v_shape, v_failure, v_unlisted);
+        return new Appeal.Read(v_demand, v_shape, v_failure, v_unlisted);
     }
 
     static Map<String, Object> wAppealTemp(Appeal.TempTable x) {

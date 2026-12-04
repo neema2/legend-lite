@@ -29,17 +29,10 @@ final class BodyRun {
     /** The equality function the body's code compares by, named by its plan (P7, reworked in L3, 2026-12-02). */
     private final HostEquality equality;
 
-    /** SPIKE D: the run's sessions by target, handed to the edge's hearing at a verdict it decides there. */
-    private final java.util.function.Function<com.legend.executionplan.ExecutionPlan.Target,
-            com.legend.exec.Sessions.Session> sessions;
-
-    BodyRun(EdgeHearing hearing, java.util.function.Supplier<@Nullable SideReader> reader, HostEquality equality,
-            java.util.function.Function<com.legend.executionplan.ExecutionPlan.Target,
-                    com.legend.exec.Sessions.Session> sessions) {
+    BodyRun(EdgeHearing hearing, java.util.function.Supplier<@Nullable SideReader> reader, HostEquality equality) {
         this.hearing = hearing;
         this.reader = reader;
         this.equality = equality;
-        this.sessions = sessions;
     }
 
     /** The rules the host judge judges this body's verdicts by: the body's own equality. */
@@ -91,7 +84,7 @@ final class BodyRun {
 
     /** An edge-judged comparison at its verdict step ({@link EdgeHearing#judged}). */
     TypedSide judged(com.legend.testexecutionplan.HostJudgment.EdgeJudged e, java.util.List<TypedSide> sides) {
-        return hearing.judged(e, sides, messaged > 0, this::read, sessions);
+        return hearing.judged(e, sides, messaged > 0, i -> read(e.demand().get(i)));
     }
 
     /** A step of the body that writes is about to run ({@link EdgeHearing#writing}). */

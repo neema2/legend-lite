@@ -29,9 +29,8 @@ final class SqlTextRuns {
      *  decline reported, then the text decides -- equal holds; else the appeal, the walk's own rows leg, now, with the
      *  texts in hand. */
     static TypedSide judge(EngineTextJudgment e, int appeal, List<TypedSide> sides,
-            Appeals run, boolean messaged, com.legend.testexec.SideReader reader,
-            java.util.function.Function<com.legend.executionplan.ExecutionPlan.Target,
-                    com.legend.exec.Sessions.Session> sessions) {
+            Appeals run, boolean messaged, List<com.legend.testexecutionplan.TestPlan.Side> demand,
+            java.util.function.IntFunction<com.legend.testexec.Rows> demanded) {
         // the appeal is heard by its number, the plan's (step 8b): the run records the texts it read, and the edge
         // decides after the run -- a failed text is always appealed here: only the edge's hook hears an edge-judged
         // comparison (NoEdgeRun refuses one by name), and the edge's hook runs only the edge's style's plans
@@ -73,7 +72,7 @@ final class SqlTextRuns {
                 return fail(e.name() + " (sql-text): a golden read at the verdict step whose text chooses a statement"
                         + " route the plan did not plan (a population or in-list temp statement): " + g);
             }
-            return run.heard(e.name(), appeal, g, ours, false, messaged, reader, sessions);
+            return run.heard(e.name(), appeal, g, ours, false, messaged, true, demand, demanded);
         }
         boolean textEqual = e.textEqual();
         if (e.ours() == null) {
@@ -86,7 +85,8 @@ final class SqlTextRuns {
         // the equality arm's census route is the caller's to count once this answered (AssertVerdicts.HostAssert); the
         // decline reported above, the text decides -- equal holds, else the appeal heard, or the texts' failure
         String o = java.util.Objects.requireNonNull(ours);
-        return textEqual ? ok() : run.heard(e.name(), appeal, e.golden(), o, textEqual, messaged, reader, sessions);
+        return textEqual ? ok() : run.heard(e.name(), appeal, e.golden(), o, textEqual, messaged, false, demand,
+                demanded);
     }
 
     /**
@@ -97,13 +97,14 @@ final class SqlTextRuns {
      */
     static TypedSide decideAppeal(Appeal a, String golden, String ours, boolean textEqual,
             @com.legend.base.Nullable SqlReplayReferee referee,
-            com.legend.testexecutionplan.@com.legend.base.Nullable AssertListener listener, com.legend.testexec.SideReader reader,
-            java.util.function.Function<com.legend.executionplan.ExecutionPlan.Target, com.legend.exec.Sessions.Session> sessions) {
+            com.legend.testexecutionplan.@com.legend.base.Nullable AssertListener listener,
+            List<com.legend.testexecutionplan.TestPlan.Side> demand,
+            java.util.function.IntFunction<com.legend.testexec.Rows> demanded) {
         String name = a.name();
         return switch (a.kind()) {
             case CONTRACT -> fail(java.util.Objects.requireNonNull(a.contract()) + ": expected " + golden + ", got "
                     + ours);
-            case ROWS -> rowsLegNow(a, golden, ours, textEqual, referee, listener, reader, sessions);
+            case ROWS -> rowsLegNow(a, golden, ours, textEqual, referee, listener, demand, demanded);
         };
     }
 
@@ -114,8 +115,9 @@ final class SqlTextRuns {
     /** The rows leg itself, from the plan's data: OUR rows as planned, the golden replayed via the referee, judged. */
     private static TypedSide rowsLegNow(Appeal a, String golden, String ours, boolean textEqual,
             @com.legend.base.Nullable SqlReplayReferee referee,
-            com.legend.testexecutionplan.@com.legend.base.Nullable AssertListener listener, com.legend.testexec.SideReader reader,
-            java.util.function.Function<com.legend.executionplan.ExecutionPlan.Target, com.legend.exec.Sessions.Session> sessions) {
+            com.legend.testexecutionplan.@com.legend.base.Nullable AssertListener listener,
+            List<com.legend.testexecutionplan.TestPlan.Side> demand,
+            java.util.function.IntFunction<com.legend.testexec.Rows> demanded) {
         String name = a.name();
         Appeal.Rows r = a.rows();
         if (r == null) {
@@ -135,7 +137,7 @@ final class SqlTextRuns {
         TypedSide rows;
         try {
             // our rows: counted under REFEREE_OURS, the mark on the reader's sessions (Appeals.decide)
-            rows = read(r.rows(), reader);
+            rows = read(r.rows(), demand, demanded);
         } catch (com.legend.base.RunScope.Refused e) {
             // the runtime wall's refusal is never a rows-underivable decline: it fails the body by name
             throw e;
@@ -153,7 +155,7 @@ final class SqlTextRuns {
                 // the PAGE-MEMBERSHIP verdict's population (batch 0.5b): our rows for the same chain without its tail
                 // page. No catch: the paged read just executed, so a failure here is a FAULT of ours and fails the
                 // test loudly -- never a decline that rescues the text
-                TypedSide population = read(r.population(), reader);
+                TypedSide population = read(r.population(), demand, demanded);
                 if (population != null) {
                     facts = facts.withPopulation(population);
                 }
@@ -171,9 +173,9 @@ final class SqlTextRuns {
         SqlReplayReferee.RowVerdict rv;
         // the referee replays the golden beside the body's session, counting its own statements under REFEREE_GOLDEN
         rv = r.goldenPlan() != null
-                ? referee.verifyPlan(sessions.apply(r.on()), r.goldenPlan(), r.planBindings(),
+                ? referee.verifyPlan(r.on(), r.goldenPlan(), r.planBindings(),
                         rows, r.mappingFqn(), r.classFqn(), facts, r.enums())
-                : referee.verify(sessions.apply(r.on()),
+                : referee.verify(r.on(),
                         r.replaySql() != null ? r.replaySql() : golden,
                         rows, r.mappingFqn(), r.classFqn(), facts, r.enums(),
                         temps.isEmpty() ? (seed == null ? List.of()
@@ -216,7 +218,8 @@ final class SqlTextRuns {
     /** One side of the rows leg read after the run: its failure raised as planned; a constant its text decoded; else
      *  its rows through the edge's reader (a plan of its own on the body's sessions), shaped by the plan; none: null. */
     private static @com.legend.base.Nullable TypedSide read(Appeal.Read read,
-            com.legend.testexec.SideReader reader) {
+            List<com.legend.testexecutionplan.TestPlan.Side> demand,
+            java.util.function.IntFunction<com.legend.testexec.Rows> demanded) {
         com.legend.testexecutionplan.Failure f = read.failure();
         if (f != null) {
             throw com.legend.testexecutionplan.Failures.raised(f);
@@ -227,11 +230,13 @@ final class SqlTextRuns {
             throw new IllegalStateException("an appeal's side whose planning failed (" + unlisted.simpleName() + "): "
                     + unlisted.message());
         }
-        com.legend.testexecutionplan.TestPlan.Side side = read.side();
+        Integer at = read.demand();
         com.legend.testexecutionplan.SideShape shape = read.shape();
-        if (side == null || shape == null) {
+        if (at == null || shape == null) {
             return null;
         }
+        // SPIKE D5: the side named by its index in the verdict's on-demand sides
+        com.legend.testexecutionplan.TestPlan.Side side = demand.get(at);
         if (side instanceof com.legend.testexecutionplan.TestPlan.Side.Printed) {
             // (the print rule, 2026-11-29; the independent audit's finding 4: an appeal reads its side here, past the
             // run's print step, TestRunner.printedThenShaped -- it would hand the appeal the side's unprinted rows)
@@ -245,11 +250,7 @@ final class SqlTextRuns {
             }
             return com.legend.testexec.SideShapes.shape(shape, new com.legend.testexec.Rows(c.columns(), cells));
         }
-        try {
-            return com.legend.testexec.SideShapes.shape(shape, reader.read(side));
-        } catch (java.io.IOException e) {
-            throw new java.io.UncheckedIOException(e);
-        }
+        return com.legend.testexec.SideShapes.shape(shape, demanded.apply(at));
     }
 
     /** A decline reported to the run's listener (the edge's after the run, the body's while it runs). */

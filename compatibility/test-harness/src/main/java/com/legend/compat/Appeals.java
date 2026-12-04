@@ -40,7 +40,7 @@ final class Appeals implements com.legend.testexec.EdgeHearing {
      *  run's output): the appeal's number in the plan, the two texts as read and their equality; {@code at} the kept
      *  reports before it; {@code messaged} whether its assert carries a caller's message. */
     private record Held(String name, int number, String golden, String ours, boolean textEqual, int at,
-            boolean messaged) {
+            boolean messaged, List<TestPlan.Side> demand) {
     }
 
     /** A report kept back while an appeal is held: told in order once the appeals before it hold. */
@@ -124,39 +124,51 @@ final class Appeals implements com.legend.testexec.EdgeHearing {
 
     @Override
     public TypedSide judged(com.legend.testexecutionplan.HostJudgment.EdgeJudged j, List<TypedSide> sides,
-            boolean messaged, com.legend.testexec.SideReader reader,
-            Function<ExecutionPlan.Target, Sessions.Session> sessions) {
-        return SqlTextRuns.judge((EngineTextJudgment) j.judgment(), j.appeal(), sides, this, messaged, reader,
-                sessions);
+            boolean messaged, java.util.function.IntFunction<com.legend.testexec.Rows> demanded) {
+        return SqlTextRuns.judge((EngineTextJudgment) j.judgment(), j.appeal(), sides, this, messaged, j.demand(),
+                demanded);
     }
 
-    /** SPIKE D (2026-12-03, throwaway): the appeal numbered {@code number} heard over the failed text of {@code name}
-     *  -- one the plan marks as decided at its verdict ({@link Appeal#atVerdict}) decided NOW, in the run: its rows
-     *  read through the run's own {@code reader} (the step declared them), the referee called once beside the run's
-     *  {@code sessions}, its reports to the run's listener in order, its failure the assert's at its step; any other
-     *  held for after the run ({@link #hold}). */
+    /** SPIKE D5's stages, measured one by one (throwaway): which appeals are decided at their verdict. 1: the equality
+     *  arm's (and every contract appeal); 2: + the root arms (assertSameSQL, the dual golden); 3: + a golden read at the
+     *  step; 4: + the plan-text goldens; 5: + the population and in-list temp-table goldens (every appeal). */
+    static final int STAGE = 1;
+
+    /** Whether {@code a} is decided at its verdict at this {@link #STAGE}. */
+    private static boolean atVerdict(Appeal a, boolean goldenAtStep) {
+        Appeal.Rows r = a.rows();
+        boolean root = "assertSameSQL".equals(a.name()) || "assertEqualsH2Compatible".equals(a.name());
+        boolean plan = r != null && r.goldenPlan() != null;
+        boolean temps = r != null && (!r.temps().isEmpty() || r.seed() != null);
+        int needs = temps ? 5 : plan ? 4 : goldenAtStep ? 3 : root ? 2 : 1;
+        return a.kind() == Appeal.Kind.CONTRACT || STAGE >= needs;
+    }
+
+    /** SPIKE D5: the appeal numbered {@code number} heard over the failed text of {@code name} -- decided NOW, in the
+     *  run, where {@link #atVerdict} says so: its rows the verdict's own on-demand sides ({@code demand}), read by the
+     *  run on request ({@code demanded}), the referee called once, its reports to the run's listener in order, its
+     *  failure the assert's at its step; any other held for after the run ({@link #hold}). */
     TypedSide heard(String name, int number, String golden, String ours, boolean textEqual, boolean messaged,
-            com.legend.testexec.SideReader reader, Function<ExecutionPlan.Target, Sessions.Session> sessions) {
+            boolean goldenAtStep, List<TestPlan.Side> demand,
+            java.util.function.IntFunction<com.legend.testexec.Rows> demanded) {
         Appeal a = PlannedAppeals.of(planned, number);
-        if (!a.atVerdict()) {
-            return hold(name, number, golden, ours, textEqual, messaged);
+        if (!atVerdict(a, goldenAtStep)) {
+            return hold(name, number, golden, ours, textEqual, messaged, demand);
         }
-        // SPIKE D4, MEASUREMENT ONLY (stderr): an appeal heard at its verdict
-        System.err.println("[spike-d4-heard] " + com.legend.base.Attribution.now());
-        return SqlTextRuns.decideAppeal(a, golden, ours, textEqual, referee, keeping, reader, sessions);
+        return SqlTextRuns.decideAppeal(a, golden, ours, textEqual, referee, keeping, demand, demanded);
     }
 
     /** How each held appeal is decided after the run: from the plan's data by its number, by the referee. */
     private Decider decider() {
-        return (n, golden, ours, textEqual, l, reader, sessions) -> SqlTextRuns.decideAppeal(
-                PlannedAppeals.of(planned, n), golden, ours, textEqual, referee, l,
-                reader, sessions);
+        return (n, golden, ours, textEqual, l, demand, demanded) -> SqlTextRuns.decideAppeal(
+                PlannedAppeals.of(planned, n), golden, ours, textEqual, referee, l, demand, demanded);
     }
 
     /** The appeal numbered {@code number} heard over the failed text of {@code name}: recorded for after the run; the
      *  assert holds until then; {@code messaged} whether its assert carries a caller's message (the run record's). */
-    TypedSide hold(String name, int number, String golden, String ours, boolean textEqual, boolean messaged) {
-        held.add(new Held(name, number, golden, ours, textEqual, kept.size(), messaged));
+    TypedSide hold(String name, int number, String golden, String ours, boolean textEqual, boolean messaged,
+            List<TestPlan.Side> demand) {
+        held.add(new Held(name, number, golden, ours, textEqual, kept.size(), messaged, List.copyOf(demand)));
         return com.legend.testexecutionplan.Verdicts.ok();
     }
 
@@ -252,7 +264,8 @@ final class Appeals implements com.legend.testexec.EdgeHearing {
                 tell(kept.get(told));
             }
             try (var noPlanning = com.legend.base.RunScope.judging()) {
-                decider.decide(h.number(), h.golden(), h.ours(), h.textEqual(), keeping, own, sessions);
+                decider.decide(h.number(), h.golden(), h.ours(), h.textEqual(), keeping, h.demand(),
+                        i -> read(own, h.demand().get(i)));
             } catch (com.legend.error.AssertFailed | com.legend.error.DataError e) {
                 failed(h, told, e);
                 throw e;
@@ -303,8 +316,17 @@ final class Appeals implements com.legend.testexec.EdgeHearing {
     @FunctionalInterface
     interface Decider {
         TypedSide decide(int number, String golden, String ours, boolean textEqual,
-                @Nullable AssertListener listener, com.legend.testexec.SideReader reader,
-                Function<ExecutionPlan.Target, Sessions.Session> sessions);
+                @Nullable AssertListener listener, List<TestPlan.Side> demand,
+                java.util.function.IntFunction<com.legend.testexec.Rows> demanded);
+    }
+
+    /** {@code side} read after the run through the edge's own reader. */
+    private static com.legend.testexec.Rows read(com.legend.testexec.SideReader own, TestPlan.Side side) {
+        try {
+            return own.read(side);
+        } catch (java.io.IOException e) {
+            throw new java.io.UncheckedIOException(e);
+        }
     }
 
     /** The caller's listener, its reports kept back while an appeal is held and the run goes on. */

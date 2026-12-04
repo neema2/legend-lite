@@ -46,8 +46,7 @@ public enum ProjectRun implements com.legend.testexec.EdgeRun {
 
         @Override
         public TypedSide judged(HostJudgment.EdgeJudged j, List<TypedSide> sides, boolean messaged,
-                com.legend.testexec.SideReader reader, java.util.function.Function<com.legend.executionplan.ExecutionPlan.Target,
-                        com.legend.exec.Sessions.Session> sessions) {
+                java.util.function.IntFunction<com.legend.testexec.Rows> demanded) {
             throw new NotImplementedException("an edge-judged comparison: " + WHY);
         }
 

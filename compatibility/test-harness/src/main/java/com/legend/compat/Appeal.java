@@ -34,13 +34,8 @@ import java.util.Objects;
  * database half's second hearing of an appeal its host half held (A1, 2026-11-08). The host judge is the only judge in
  * compatibility, so only the host hears an appeal.)
  */
-public record Appeal(int number, String name, Kind kind, @Nullable String contract, @Nullable Rows rows,
-        boolean atVerdict) implements Extension {
-
-    // SPIKE D (2026-12-03, throwaway): {@code atVerdict}, the appeal is decided AT ITS VERDICT STEP in the run -- its
-    // rows read on demand through the run's own reader, the referee called once there -- never held for after the run.
-    // Set by the arm for one shape alone (assertEquals(golden, toSQLString({|..}, mapping, DatabaseType.H2, ext))); a
-    // build where every shape follows has no such field.
+public record Appeal(int number, String name, Kind kind, @Nullable String contract, @Nullable Rows rows)
+        implements Extension {
 
     public Appeal {
         Objects.requireNonNull(name, "name");
@@ -48,33 +43,6 @@ public record Appeal(int number, String name, Kind kind, @Nullable String contra
         if ((kind == Kind.CONTRACT) != (contract != null)) {
             throw new IllegalArgumentException(name + ": a contract appeal, and it alone, carries its words");
         }
-        if (atVerdict && kind != Kind.ROWS) {
-            throw new IllegalArgumentException(name + ": only a rows appeal is decided at its verdict");
-        }
-    }
-
-    /** An appeal held for after the run. */
-    public Appeal(int number, String name, Kind kind, @Nullable String contract, @Nullable Rows rows) {
-        this(number, name, kind, contract, rows, false);
-    }
-
-    /** This appeal, decided at its verdict step. */
-    public Appeal decidedAtVerdict() {
-        return new Appeal(number, name, kind, contract, rows, true);
-    }
-
-    /** The sides this appeal reads on demand at its verdict: our rows, then the population, each where planned. */
-    public java.util.List<TestPlan.Side> demand() {
-        java.util.List<TestPlan.Side> out = new java.util.ArrayList<>(2);
-        if (atVerdict && rows != null) {
-            if (rows.rows().side() != null) {
-                out.add(rows.rows().side());
-            }
-            if (rows.population().side() != null) {
-                out.add(rows.population().side());
-            }
-        }
-        return out;
     }
 
     /** What decides a failed text. */
@@ -89,7 +57,7 @@ public record Appeal(int number, String name, Kind kind, @Nullable String contra
 
     /** The same appeal numbered {@code n} in its body. */
     public Appeal numbered(int n) {
-        return new Appeal(n, name, kind, contract, rows, atVerdict);
+        return new Appeal(n, name, kind, contract, rows);
     }
 
     /**
@@ -156,21 +124,22 @@ public record Appeal(int number, String name, Kind kind, @Nullable String contra
     }
 
     /**
-     * One side of the rows leg as the plan reads it: its statement and its shape, or the failure its planning raised
-     * (raised where the appeal reads it), or neither (the arm has no such side).
+     * One side of the rows leg as the plan reads it: its statement -- named by its index in the verdict's on-demand
+     * sides ({@code HostJudgment.EdgeJudged#demand}, SPIKE D5: the plan carries each side once) -- and its shape, or
+     * the failure its planning raised (raised where the appeal reads it), or neither (the arm has no such side).
      */
-    public record Read(TestPlan.@Nullable Side side, @Nullable SideShape shape, @Nullable Failure failure,
+    public record Read(@Nullable Integer demand, @Nullable SideShape shape, @Nullable Failure failure,
             @Nullable Unlisted unlisted) {
         public Read {
-            if ((side == null) != (shape == null) || side != null && (failure != null || unlisted != null)
+            if ((demand == null) != (shape == null) || demand != null && (failure != null || unlisted != null)
                     || failure != null && unlisted != null) {
                 throw new IllegalArgumentException("a read is a side and its shape, or a failure, or none");
             }
         }
 
         /** A side and its shape, or a failure on the closed list, or none. */
-        public Read(TestPlan.@Nullable Side side, @Nullable SideShape shape, @Nullable Failure failure) {
-            this(side, shape, failure, null);
+        public Read(@Nullable Integer demand, @Nullable SideShape shape, @Nullable Failure failure) {
+            this(demand, shape, failure, null);
         }
 
         /** No such side. */

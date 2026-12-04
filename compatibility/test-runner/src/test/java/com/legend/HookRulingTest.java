@@ -48,7 +48,7 @@ class HookRulingTest {
             Map.entry(com.legend.testexec.EdgeRun.class, List.of(
                     () -> com.legend.testexec.NoEdgeRun.NONE.open(planNaming(), null, java.util.UUID.randomUUID()))),
             Map.entry(com.legend.testexec.EdgeHearing.class, List.of(
-                    () -> productHearing().judged(null, List.of(), false, null, null),
+                    () -> productHearing().judged(null, List.of(), false, null),
                     // a side a door took a print off, printed by the edge from the side's typed rows (AGENTS.md, "the
                     // print rule"; the edition program's step 8): four members, one per answer the plan states for the
                     // side, each typed in and out. WIDENS A HOOK THE USER RULED, on the user's word of 2026-11-29, put

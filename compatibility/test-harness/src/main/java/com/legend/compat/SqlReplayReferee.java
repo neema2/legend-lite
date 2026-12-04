@@ -51,14 +51,14 @@ public interface SqlReplayReferee {
      * inventory + the §7 order rule live with the referee — charter
      * §2 puts comparison policy on the testing side; the platform arm
      * consumes the OUTCOME and owns the assert's judgment).
-     * {@code session} is the executing connection (an H2 session
-     * verifies directly); {@code enums} -- planned under
+     * {@code on} is the target our rows were read on (SPIKE D5: the
+     * referee is handed no session); {@code enums} -- planned under
      * {@code mappingFqn}/{@code rootClassFqn} -- drive the enum
      * source-code→name decode where the query selects raw codes (the
      * plan's data: the referee is handed no model, hole 1, 2026-11-08). Never throws for a comparison problem — every
      * non-answer is a DECLINED outcome with its counted reason.
      */
-    RowVerdict verify(Sessions.Session session, String goldenSql,
+    RowVerdict verify(com.legend.executionplan.ExecutionPlan.Target on, String goldenSql,
             TypedSide ours,
             @com.legend.base.Nullable String mappingFqn,
             @com.legend.base.Nullable String rootClassFqn,
@@ -117,14 +117,14 @@ public interface SqlReplayReferee {
     /** {@link #verify} with the golden's temp tables materialized on the
      * referee session first; the default ignores them (a referee without
      * temp support declines through the missing table as before). */
-    default RowVerdict verify(Sessions.Session session, String goldenSql,
+    default RowVerdict verify(com.legend.executionplan.ExecutionPlan.Target on, String goldenSql,
             TypedSide ours,
             @com.legend.base.Nullable String mappingFqn,
             @com.legend.base.Nullable String rootClassFqn,
             ReplayFacts facts,
             Appeal.Enums enums,
             java.util.List<TempTable> temps) {
-        return verify(session, goldenSql, ours, mappingFqn, rootClassFqn,
+        return verify(on, goldenSql, ours, mappingFqn, rootClassFqn,
                 facts, enums);
     }
 
@@ -136,7 +136,7 @@ public interface SqlReplayReferee {
      * the bindings, and the final Relational node's filled SQL replays;
      * its rows compare with ours. {@code bindings}: parameter name →
      * raw spellings (a scalar is one element). The default declines. */
-    default RowVerdict verifyPlan(Sessions.Session session, String goldenPlan,
+    default RowVerdict verifyPlan(com.legend.executionplan.ExecutionPlan.Target on, String goldenPlan,
             java.util.Map<String, java.util.List<String>> bindings,
             TypedSide ours,
             @com.legend.base.Nullable String mappingFqn,

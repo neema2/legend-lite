@@ -111,7 +111,9 @@ final class SqlTextVerdicts {
      *  text alone and decided after the run. Planning's record alone: the plan carries its data ({@code EngineText}). */
     record Collected(String name, @com.legend.base.Nullable String golden, @com.legend.base.Nullable String ours,
             boolean textEqual, @com.legend.base.Nullable String decline, com.legend.testexecutionplan.Extension appeal,
-            @com.legend.base.Nullable String oursOrigin) {
+            @com.legend.base.Nullable String oursOrigin,
+            List<com.legend.testexecutionplan.TestPlan.Side> demand) {
+        // SPIKE D5: {@code demand}, the sides the appeal reads at its verdict, which its reads name by index
     }
 
 
@@ -129,8 +131,8 @@ final class SqlTextVerdicts {
         HostSides.@com.legend.base.Nullable Ask deferredGolden;
         @com.legend.base.Nullable String deferredOrigin;
         /** The texts the arm holds for the deferred sides: compared by identity, never a text a program spells. */
-        /** SPIKE D: the arm read the one shape decided at its verdict ({@link Appeal#atVerdict}). */
-        boolean atVerdict;
+        /** SPIKE D5: the sides the appeal about to be collected reads at its verdict (its reads name them by index). */
+        List<com.legend.testexecutionplan.TestPlan.Side> pendingDemand = List.of();
         final String token = new String("\u0000 our text, read at the verdict step");
         final String goldenToken = new String("\u0000 the golden, read at the verdict step");
 
@@ -151,7 +153,9 @@ final class SqlTextVerdicts {
                         + " comparison");
             }
             collected.add(new Collected(name, deferredGoldenText ? null : golden, deferredText ? null : ours,
-                    textEqual, decline, appeal, deferredText || deferredGoldenText ? deferredOrigin : null));
+                    textEqual, decline, appeal, deferredText || deferredGoldenText ? deferredOrigin : null,
+                    pendingDemand));
+            pendingDemand = List.of();
         }
 
         @Override
@@ -260,14 +264,10 @@ final class SqlTextVerdicts {
         // (under lite's own rules a failed text is the verdict and no appeal is heard: none is numbered, so the plan
         // names none -- the slice 2 invariant audit's D2, 2026-11-08)
         Appeal planned = (Appeal) c.appeal();
-        if (collecting.atVerdict && planned.kind() == Appeal.Kind.ROWS) {
-            // SPIKE D: the one shape's appeal decided at its verdict, its rows declared as the step's sides on demand
-            planned = planned.decidedAtVerdict();
-        }
         int appeal = EngineTextPlanning.appeal(env, planned::numbered);
         // SPIKE D: a step whose appeal reads its rows on demand runs under the origin the rows leg was read under
         // after the run (REFEREE_OURS, the census's label; the arm's own for a deferred text)
-        List<com.legend.testexecutionplan.TestPlan.Side> demand = planned.demand();
+        List<com.legend.testexecutionplan.TestPlan.Side> demand = c.demand();
         String origin = c.oursOrigin() == null && !demand.isEmpty() ? "REFEREE_OURS" : c.oursOrigin();
         return EngineTextPlanning.check(List.of(golden, ours), new HostJudgment.EdgeJudged(new EngineTextJudgment(
                 c.name(), c.golden(), c.ours(), c.textEqual(), c.decline()), appeal, origin, routed, demand));
@@ -532,12 +532,6 @@ final class SqlTextVerdicts {
             return decide(env, name, golden, ours, textEqual, "foreign-dialect:" + dbType,
                     new Appeal(0, name, Appeal.Kind.CONTRACT, name + " (sql-text, " + dbType
                             + " — text is the contract)", null));
-        }
-        // SPIKE D: the one shape whose appeal is decided at its verdict -- assertEquals(golden,
-        // toSQLString({|..}, mapping, DatabaseType.H2, ext)) -- marked on the planning collector
-        if (EdgeEngineTestText.TO_SQL_STRING.equals(producer.fqn()) && in.dialect() instanceof TypedEnumValue
-                && EngineTextPlanning.collector(env) instanceof Collecting marking && marking.planning()) {
-            marking.atVerdict = true;
         }
         // a MULTI-STATEMENT lambda (leading lets, then the query — the
         // datePeriods `$fn`): the engine's plan is one statement per
@@ -1410,13 +1404,19 @@ final class SqlTextVerdicts {
                 : null;
         // the rows leg as the plan's data (step 8b, 2026-11-08): its reads planned with the assert, its replay facts
         // and the target the referee replays on; null where not planned
-        Appeal.Rows rows = ahead == null ? null : new Appeal.Rows(ahead.rows().data(), ahead.population().data(),
+        // SPIKE D5: the sides the appeal reads at its verdict, each named by its index there (the plan carries it once)
+        List<com.legend.testexecutionplan.TestPlan.Side> demand = new java.util.ArrayList<>(2);
+        Appeal.Read rowsData = ahead == null ? null : ahead.rows().data(demand);
+        Appeal.Rows rows = ahead == null ? null : new Appeal.Rows(rowsData, ahead.population().data(demand),
                 replaySqlOrNull, mappingFqn, classFqn, facts.extentSubset(), facts.ordered(), facts.sortKeys(), goldenPlan,
                 planBindings, temps,
                 seed == null ? null : new Appeal.InListSeed(seed.kind(), seed.values()),
                 EngineTextPlanning.target(java.util.Objects.requireNonNullElse(EngineTextPlanning.appealOn(env), env)),
                 // the enumerations the referee decodes, read from the model now (hole 1, 2026-11-08)
-                Appeal.Enums.of(EngineTextPlanning.enumsOf(EngineTextPlanning.ctx(env), mappingFqn, classFqn, ahead.rows().data().shape())));
+                Appeal.Enums.of(EngineTextPlanning.enumsOf(EngineTextPlanning.ctx(env), mappingFqn, classFqn, rowsData.shape())));
+        if (EngineTextPlanning.collector(env) instanceof Collecting collecting && collecting.planning()) {
+            collecting.pendingDemand = List.copyOf(demand);
+        }
         return decide(env, name, golden, ours, textEqual, null, new Appeal(0, name, Appeal.Kind.ROWS, null, rows));
     }
 
@@ -1458,11 +1458,13 @@ final class SqlTextVerdicts {
     private record SideAhead(JudgePlans.@com.legend.base.Nullable PlannedSide side,
             @com.legend.base.Nullable RuntimeException failure) {
 
-        /** The side as the plan's data (step 8b): its statement and its shape, or its failure, or none. */
-        Appeal.Read data() {
+        /** The side as the plan's data (step 8b): its statement -- added to {@code demand}, named by its index there
+         *  (SPIKE D5) -- and its shape, or its failure, or none. */
+        Appeal.Read data(List<com.legend.testexecutionplan.TestPlan.Side> demand) {
             JudgePlans.PlannedSide p = side;
             if (p != null) {
-                return new Appeal.Read(EngineTextPlanning.side(p), EngineTextPlanning.shapeOf(p), null);
+                demand.add(EngineTextPlanning.side(p));
+                return new Appeal.Read(demand.size() - 1, EngineTextPlanning.shapeOf(p), null);
             }
             RuntimeException f = failure;
             if (f == null) {
