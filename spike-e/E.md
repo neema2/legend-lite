@@ -185,3 +185,52 @@ replays the golden, the ledger keeps only the failure's message):
 - the VERDICT in exactly those cases: 28 declines a lane, plus the 17 rows-underivable while a side's failure reaches
   the edge as a value (with ordinary sides as built they fail on the read's error and the text decides nothing), plus
   0 contracts. So 45 asserts a lane need our text for a verdict (28 with the rows as built); none in any other shape.
+
+## E2: the rows always decide, built for the door's road (`e2/`; code `b8cc87f`)
+
+The orchestrator's follow-up to the user's ruling. Built on stage 5, with one change: a carried rows side whose
+PLANNING fails is handed to the edge as a value (`EdgeJudged.reads`: its failure, as the arm's on-demand read handed
+it), so the rows-underivable decline (the text deciding) stays where the rows cannot be planned. Otherwise the rows and
+the population are ordinary sides of the assert, always planned and read by the run as any side, handed to the edge
+typed; the golden always replayed; no reader for the door's road (the hook's `IntFunction` is still in its signature
+for the old arm's 38, unused here); "carried, not walked" kept (the node's children are the compared sides).
+
+**Measured: no verdict moves.** DuckDB 2,277 / 279 / 7, H2 2,148 / 414 / 7; the fail, skipped and unordered rosters
+identical to the baseline on both lanes; accepted 50 / 44.
+
+**(a) The assert whose texts are equal:** `m2m2r::tests::executeProjectWithNestedDerivedProperty`, the same on both
+lanes (the only one; a temporary print at every equal answer of the door and the arm). Its rows cannot be planned
+(`MappingResolutionException`, runtime 'rcorpus::Rt' binds no mapping for `PersonPeterSmith`), so the referee says
+nothing (no replay); handed over as a value, the decline leaves the text deciding and it passes, as on the base.
+(Stage 5, with the planning failure raised instead, failed it, and with it 4 tests of its package that read a `Person`
+table its body creates in the package's shared session: that cascade is gone here.)
+
+**(b) Failure messages that move: 30 a lane, verdicts unchanged.** Built: a side's PLANNING failure reaches the
+harness as a value; a RUN failure does not (it raises, as any side's read).
+- 16 "rows underivable" whose read fails at RUN time now fail with the read's own error (`DataError: ... does not
+  exist`): `modelJoins` 5, `executionPlan::tests` 8, `testToSQLStringNonPrestoSchemaNameShouldNotConvertDollarSign`,
+  `m2m2r::testProp1`, `testProp2`. The 17th (`testMilestonedProperty`, a planning failure) keeps its words.
+- 14 bodies now refused at planning ("host judge's planner refused an assert"): 10 `relationalMapper`, 3
+  `datetime::testPlanForDateTimeConstantParameter*`, `testToSQLStringWithAbs`. System-routed bodies: their texts are
+  read on the system database and their rows on the user's, and one verdict step's sides run on one target (the arm's
+  appeal read them beside the step). All 14 failed on the base (10 on the referee's decline, 4 on another assert).
+
+**(c) Statements by origin** (base = stage 3c, which equals the baseline in every origin):
+
+| | referee_ours | referee_golden | mirror_seed | session | other |
+|---|---|---|---|---|---|
+| DuckDB base / E2 | 1,741 / 1,715 | 1,646 / 1,633 | 88,996 / 88,562 | 5,207 / 5,194 | 6,358 / 6,355 |
+| H2 base / E2 | 1,701 / 1,675 | 1,606 / 1,593 | 87,167 / 86,733 | 6,659 / 6,646 | 5,942 / 5,939 |
+
+Every drop is the 13 refused bodies' (their 13 replays a lane, 10 declines and 3 matches, no longer run). Reading the
+rows always adds no read in the corpus: the one equal-text assert's rows cannot be planned.
+
+**(d) Bodies whose home session, snapshot or target changes:** none. A temporary print of each body's plan (its session
+target, the targets of every statement it declares, its keyed statements), on stage 3c (rows read on demand, declared)
+and on E2 (`e2/bodies-*`): every body planned in both is identical in all three; the only difference is the 13 refused
+bodies a lane, which E2 plans none of.
+
+**E2.3, what our text is still for** (as stage 5 found; every shape goes through the same rows leg): the sentence of a
+text-contract failure, and the verdict where the referee declines (28 a lane) or our rows cannot be read (17 a lane on
+the base; under E2 only where they cannot be PLANNED, 1 a lane, since a run failure now raises), plus contract appeals
+(0). So 45 asserts a lane on the base's rules, 29 under E2 as built (28 declines + 1 unplannable). Nothing else reads it.

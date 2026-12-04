@@ -1,0 +1,2 @@
+[corpus2] statement-origins body=301 let=1939 mirror_seed=88996 other=6358 referee_golden=1646 referee_ours=1741 seed=3708 session=5207 statement=21 system=157
+[corpus2] statement-origins body=301 let=1939 mirror_seed=88562 other=6355 referee_golden=1633 referee_ours=1715 seed=3708 session=5194 statement=21 system=157
