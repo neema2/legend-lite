@@ -424,7 +424,7 @@ class DataDeliveryMatrixTest {
                     try {
                         // a service's test is a legend-engine project's test (F09, the one-edition program's L4,
                         // 2026-12-03): its session the database legend-engine's style declares
-                        return TestSessions.owning(session(db, com.legend.compat.PureText.EDGE_CONNECTION));
+                        return TestSessions.owning(session(db, com.legend.edge.PureText.EDGE_CONNECTION));
                     } catch (java.sql.SQLException e) {
                         throw new com.legend.error.DataError(String.valueOf(e.getMessage()), e);
                     }

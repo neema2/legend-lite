@@ -20,7 +20,7 @@ public final class PlantedUnadmittedDoor {
 
     /** The same door taking a writer of the edge's connection data through the edge's method, not its field (the audit
      *  of build 4, fix 4). */
-    static final class Writer {
+    public static final class Writer {
         private Writer() {
         }
 

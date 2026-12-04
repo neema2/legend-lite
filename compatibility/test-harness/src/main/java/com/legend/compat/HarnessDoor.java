@@ -60,7 +60,7 @@ public enum HarnessDoor {
     // whole as its own PCT adapter sends it (see the class's note), the compatibility edge, the host judge alone
     ENGINE(EngineProjectAudience::read, com.legend.edge.EngineComparisons::asTheDatabases,
             com.legend.edge.PureMessages::compile, query -> com.legend.edge.PrintedRelations.lift(query, false),
-            HarnessDoor::underTheRuntime, PureText.EDGE_CONNECTION, HarnessText.HARNESS_CONNECTION,
+            HarnessDoor::underTheRuntime, com.legend.edge.PureText.EDGE_CONNECTION, HarnessText.HARNESS_CONNECTION,
             Edge.COMPATIBILITY, EnumSet.of(JudgeMode.HOST), JudgeMode.HOST);
 
     /** The property, read here alone. */
