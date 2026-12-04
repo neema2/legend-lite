@@ -39,6 +39,13 @@ rows that grow are marked pending the user's word. Nothing reaches the step bran
 - The old arm deleted: `EngineTestText`, `NoEngineTestText`, `TextCollector`, `TextAsk`, `TextPlanned`,
   `EngineTextGates`, `EngineTextPlanning` (a typed utility the door needs moves to a public place), the recognition
   in `SqlTextVerdicts`, the side-marking call in `BodyDriver`.
+- The work the arm's gates did BEYOND the arm moves to the door with them (spike E4's finding): the rewrite of a
+  total dual golden to an `assertEquals`, reached today only through the gate `isRoot`; without it one accepted test
+  loses its witness and seven failure messages move.
+- Spike E4 (2026-12-04) proved every shape claimable at the door, the arm answering zero on both lanes. TWO tests
+  move as the plan stood (system-routed bodies: `testViewChainsWithBusinessDate`,
+  `testToSqlStringReplaceTablesPostProcessor`): settled before build 1 starts, by its last experiment (the node with
+  no text of ours) or by the user's word.
 - A match of nothing against nothing reported as its own outcome; the tests that hold only such matches listed.
 - DONE WHEN: no verdict moves on either lane (the 30 failure messages a lane that E2 listed are the only moved
   words, each named); `EngineTestText` and `TextCollector` have ZERO calls and no class; the first guard's and the

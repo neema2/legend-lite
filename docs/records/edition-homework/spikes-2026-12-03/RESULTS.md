@@ -1061,6 +1061,45 @@ context as data, under which the generic path plans every side.
   read a side on the user's database (planner and exec work; spike D5 ran such bodies with the corpus identical, at
   the price of the body's home session moving, which its audit said must be measured).
 
+**The rest: claimed; THE ARM ANSWERS ZERO asserts on both lanes.** The eight whose frame is a helper's call (the
+door follows the lets to the helper's own execute), the two temp-table tests (the population route; the values route
+with named in-list temps, carried in the door's record and handed to the referee), the dual golden's statement-let
+route and a read past the first statement. Each matches as on the base; no new message. The node gained nothing more.
+
+**The final report: PARTIAL by its own criterion (branch head `6ff2cfe`; record `spike-e4/E4.md`).**
+- *Through the door:* every SQL-text assert, both lanes. With the arm switched OFF altogether (the corpus harness
+  installing the product's do-nothing arm, the state build 1 leaves) everything equals the baseline but: the two
+  system-routed tests (pass -> fail), E2's 30 failure messages a lane, and 15 replays a lane not run (E2's 13 and
+  those two).
+- *What the node gained in all:* a caller's message (planned as any assert's) and a context (the execution context
+  its sides are planned under). The door's record gained a contract field (a dialect the reference cannot replay)
+  and the temps. A lets field it tried is unused and goes.
+- *A finding for build 1:* THE ARM'S GATES DO WORK BEYOND THE ARM. With the arm off, a third verdict moved
+  (`testDataGeneration::testQualifier`, accepted -> its witness missing) and seven failing tests' messages: all eight
+  from one behaviour, the test planner's rewrite of a TOTAL dual golden to `assertEquals(upgraded, actual)`, reached
+  only through the gate `isRoot`. Moved to the door (a public core utility), all eight return. Build 1's deletion
+  list did not name it; it does now.
+- *Also measured:* with the arm installed and claiming nothing it was still ASKED in 49 tests a lane (declining in
+  22; raising while it made our text in 27, all failing on the base); switched off, those 27 keep their messages by
+  the ordinary path.
+- *Not run:* PCT, the focused round, the guards (red by construction), legend-pure's door, Postgres.
+
+**What it changes in build 1's design, as its session says:** "no verdict moves" cannot be met with the rows as
+ordinary sides while those two bodies are system-routed (a decision, or the experiment below); and the dual golden's
+rewrite must move to the door when the gates are deleted. Otherwise the plan stands: every shape was claimed by
+reading and rewriting at the door with public core utilities and the arm's own static helpers, which move to the door.
+
+**The two tests, read in their sources by the working session** (the user: "What do those two tests actually look
+like/do concretely, why can't we pass them properly"): `testViewChainsWithBusinessDate` reads the test runtime's
+connection OBJECT for its database type, time zone and quoting flag, asks for the SQL of one query with those, and
+compares the text with a golden; `testToSqlStringReplaceTablesPostProcessor` looks up four TABLE OBJECTS in the
+database's definition, asks for the SQL of one query under a runtime that swaps those tables, and checks the text
+reads the swapped tables. Neither runs its query. Both pass on the base on zero rows against zero. Their metadata
+reads are what route the body to the system database, and those reads exist only to feed our SQL text (the first)
+or to build the producer's runtime (the second). HYPOTHESIS, asked of the spike as a last experiment: with no text
+of ours as a side (the texts are not written for tests any more, by the user's ruling), neither body is
+system-routed and both are ordinary asserts.
+
 ### A guard red on the working base since batch A, found 2026-12-04
 
 `//core:guardrails_edge` fails on one rule, `ArchitectureTest.thePlanHandlesScansLetTheRawSqlRefusalThrough`
