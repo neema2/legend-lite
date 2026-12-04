@@ -1,0 +1,11 @@
+//compatibility/test-runner:tests                                        FAILED in 66.3s
+//compatibility/test-runner:tests_as_legend_engine                       FAILED in 62.5s
+//spec:corpus_duckdb_verdict                                             FAILED in 1.0s
+//spec:corpus_h2_verdict                                                 FAILED in 0.8s
+//spec:update_rcorpus_duckdb_0_test                                      FAILED in 0.1s
+//spec:update_rcorpus_duckdb_1_test                                      FAILED in 0.1s
+//spec:update_rcorpus_duckdb_2_test                                      FAILED in 0.1s
+//spec:update_rcorpus_h2_0_test                                          FAILED in 0.1s
+//spec:update_rcorpus_h2_1_test                                          FAILED in 0.0s
+//spec:update_rcorpus_h2_2_test                                          FAILED in 0.1s
+Executed 57 out of 59 tests: 49 tests pass and 10 fail locally.
