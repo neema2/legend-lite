@@ -6,9 +6,16 @@ package com.legend.testplan;
 import java.util.List;
 
 /**
- * UPSTREAM'S SEED SQL, A HOOK OF THE TESTS' HARNESS (census C07a and C07b of the one-edition program; the user's ruling
- * of 2026-12-03, plan of record item 35, "Yes to the first two"): the setup SQL legend-engine prints for a seed's data
- * on its test database, which its own tests send to the database. Installed in a run's options by the door definitions
+ * UPSTREAM'S SEED SQL TEXT WHERE A TEST ASSERTS ON IT, A HOOK OF THE TESTS' HARNESS (census C07a and C07b of the
+ * one-edition program; the user's ruling of 2026-12-03, plan of record item 35, "Yes to the first two"): the setup SQL
+ * legend-engine prints for a seed's data on its test database, the DDL and the inserts, where a test body reads it as
+ * text -- {@code setUpDataSQLs}' ASSERT surface, compared or printed, reached in one place, {@code SeedSqlForms.assertForm}.
+ * (Its EXECUTION surface, the texts mapped over a database effect, is the product's own CSV forms, {@link Seeds#seedForm},
+ * and never asks this hook.) It stays a hook because its data can be the test-data generator's output, which exists only
+ * after the test planner's generator step ({@code GeneratedTestData}): a rewrite at a compatibility door's input, before
+ * the body is planned, cannot read it (measured by build 3's audit, its F1b, 2026-12-04, and dropped: five of
+ * {@code GeneratedTestDataProgramTest}'s tests moved; the known remainder in
+ * {@code docs/records/edition-homework/builds-2026-12-04/build-3-follow-ups.md}). Installed in a run's options by the door definitions
  * that run those tests ({@link PlanningOptions#withUpstreamPlans}: {@code compat.HarnessDoor} and legend-engine's project
  * door; its implementation {@code compat.EnginePlanTexts}), never by a product caller; every other run's is the
  * product's, {@link NoUpstreamPlans#NONE}, which refuses each by name (never an absent hook: the one-edition program's
