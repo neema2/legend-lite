@@ -823,6 +823,9 @@ lanes; accepted 50 / 44. NO VERDICT MOVES.
 - *The equal-text assert* is `m2m2r::tests::executeProjectWithNestedDerivedProperty` on both lanes, the only one. Its
   rows cannot be planned (the runtime binds no mapping for its class), the referee says nothing, the text decides,
   the texts are equal: it passes, as on the base, on no row evidence.
+  **CORRECTED the same day (the audit of E3, below; the test's source read):** "on no row evidence" is wrong. The
+  test compares an EXECUTED response, eleven rows as JSON, with a written JSON; the "equal texts" are those. The arm
+  mis-claims it as a plan-text assert; its pass is real, reached through the wrong mechanism.
 - *Stage 5's "4 newly failing" explained, a fact and no longer a hypothesis:* raised at planning, that test's body
   never ran and never created the `Person` table in its package's shared session, and four later `m2m2r` tests failed
   reading it. Those four pass on the base only by TEST ORDER; run alone they fail on the base too.
@@ -892,6 +895,55 @@ tests (C's four, which assert legend-engine's plan structure itself, and E's one
 B's four cannot be brought back; against 9 that newly pass. For that: a third of the compatibility edge in `core/`
 deleted, no plan handles, and most of build B's and spike F's machinery unneeded. To be confirmed by the audit: that
 A's 13 really return, what B's cause is, that the 9 pass on real rows, and what else uses the deletable classes.
+
+### The independent audit of the first price (spike E3 at `cb3390c`; a subagent given the question, the data files and the code, never the spike's prose; read-only; `audit-spike-e3.md`): TRUE WITH CORRECTIONS
+
+**The counts are right.** The same 24 newly failing and 9 newly passing on both lanes account for every unit of the
+totals' change, an accepted divergence counted as its own outcome. **Several causes were filed wrongly:**
+
+1. **Group A (13), joined with the base's referee data:** 8 are solid (a match over 1 to 11 rows on each side); 4
+   would "pass" with nothing compared, zero rows against zero (`testNonExecutableSQLString`,
+   `...WithMilestonedEntity`, `testViewChainsWithBusinessDate`, `testToSqlStringReplaceTablesPostProcessor`); 1 is
+   false: `testToSqlGenerationFirstDayOfWeek` DIVERGED on the base and stays an accepted divergence. The door would
+   also have to claim through a chain of `replace` (8 tests) and through a message argument (2).
+2. **Group C:** four are inherent (an assert on legend-engine's trace comment in the SQL; on the size of a plan
+   node's setup-SQL list, twice; one SQL text against another). The fifth, `testPersonToFirmUsingProject`, has no
+   assert at all and was skipped on the base; it now fails with an internal error from a plan-handle let nothing
+   reads: a defect of the spike, not a price.
+3. **Groups B and E are the spike's limits, not the trade, AND THE WORKING SESSION HAD TOLD THE USER OTHERWISE.**
+   `executeProjectWithNestedDerivedProperty` is no text assert. CHECKED by the working session in the pinned source
+   (`m2m2rExecutionPlanTests.pure:120`): it runs `generateAndExecutePlan(query, mapping, runtime, setupData)` and
+   compares the RESPONSE, eleven executed rows as JSON, with a written JSON. Its "equal texts" are real rows compared
+   as JSON. The arm's look-through mis-claims it as a plan-text assert, and the spike's door copied that. So the
+   working session's statement to the user, twice, that this test "passes on no evidence" was WRONG: it passes on
+   real evidence, through the wrong mechanism. With our text removed from the mis-claimed assert nothing read the
+   response, the seed inside the helper never ran, and the four sibling tests lost their table (on the base they
+   matched eleven rows against eleven).
+4. **The 9 newly passing are not established as evidence:** all nine failed on the base while our plan text was made
+   for a query with a parameter; they can pass now only by a referee match with its fixed bindings, and no file
+   records those verdicts or their row counts. Filters such as `firstName == 'A'` very likely give no row on either
+   side.
+5. **The plan-execute peel** (`FramePlanner.chain`) checks nothing about the door. By reading, not by a run: on
+   lite's OWN door `execute(executionPlan(...)).values` is very likely answered with rows, the call gone before the
+   product's refusal can see it, against S427; a bare final `execute(executionPlan(...))` is refused. No test covers
+   either. (Older than this program; to be measured.)
+6. **18 tests a lane end in an internal error** ("class query under TypedMap is not resolvable yet", "lowering not
+   yet implemented for TypedGetAll") where a refusal by name is owed.
+7. **The deletable count is a little high:** `EngineMount` is registered as a service (the shipped server's
+   legend-engine mount) and stays: 15 classes, 3,211 lines at most, and 9 classes, 1,433 lines, without moving one
+   small helper. Seven guard classes name them. And the second door is a real risk: `EngineProjectAudience` serves a
+   legend-engine project's own tests and the service-test runner (the stress suites run through it), with the host
+   judge alone and no referee, so a plan or SQL text there would be refused outright. Not measured.
+
+**The corrected price, as the audit states it.** Of the 22 base-passing or accepted tests the first run lost: lost
+for good 5 (C's four, and the accepted divergence that stays one); back with real row evidence 13 (A's eight; B's
+four and E's one once the mis-claim is fixed: not run); back with nothing compared 4. Newly passing with real
+evidence: none established. So the inherent price in PASSING tests is C's four.
+
+**To measure before the trade is acted on:** the referee's row counts for the 9; a run with the mis-claim fixed; the
+second door and the service and stress suites with plan text off; whether lite's own door answers an executed plan
+handle; refusals by name in place of the internal errors. The first, second and last are with the spike's session
+(its revised E3); the others asked of the baseline session.
 
 ## Spike B, the step after inlining as one call: the approach stands, with conditions; build variant (a) (branch `claude/spike-b-one-step-f4703r`; variant (a) `0a86ac48`, variant (b) `05a5d849`; audited)
 
