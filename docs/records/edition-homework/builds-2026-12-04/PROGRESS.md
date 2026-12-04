@@ -381,3 +381,22 @@ a messaged assert the rows' reason is in the harness's report only.
 - *`testToSqlGenerationFirstDayOfWeek`* moves from an accepted divergence to "not offered" the same way (its rows'
   failure, five of eleven differing, is not what it reports any more). Its row is the user's to re-word.
 - One more failing test's sentence moves to S427 (`m2m2r::testProp1`, failing before on a missing schema).
+
+### Build 1: the second audit's six items done, build 4 merged, re-measured (`9bec840`; as reported; a short third audit pass running)
+
+- *The new measure on the tree with builds 1 and 4:* calls from outside a hook's place 244 -> 178; hook types 35 ->
+  30; flags 27 -> 24. The old measure 33 / 294 -> 28 / 229.
+- *The corpus on the merged tree:* DuckDB 2,287 / 270 and H2 2,158 / 405, test for test as build 1 alone; the same
+  ten up; the one accepted row whose witness left its message.
+- *The six items:* the comparison ledger's pin is back at 12,070 and its test is RED, for the user (measured 12,112:
+  the node's planning +86 and the door's reads +144 landed in counted files, `AssertVerdicts` -105, `JudgmentFacts`
+  -83; no dead comparison code was left to delete; the SQL-text assert's own files, outside the ledger, fell 1,290
+  lines); every unclaimed path counted by its reason, one catch narrowed to a named refusal; NO side channel (the
+  recognition returns its reason as a value; the count lives in the core's census; the `ThreadLocal` and the static
+  counter deleted); the zone shift only for an ISO timestamp; the three tests; the clean-up.
+- *A fact the tests pin, for the user:* a caller's message that RAISES at run on a holding assert leaves it passing;
+  a message lite CANNOT PLAN refuses the assert even when it holds, as for any assert (so build 3's fifth test).
+- *Green, as reported:* 58 of 60 targets (the focused round, PCT both channels on DuckDB and H2). Red: the
+  comparison ledger, by design; and three native-registry census checks in `//spec:spec_tests` that fail identically
+  on the base (`ImplementationTableTest` 843 against 841, `SpecBodyCensusTest`, `CatalogUpstreamDiffTest`): OLDER than
+  these builds, for the landing's list of pins to bring up to date.
