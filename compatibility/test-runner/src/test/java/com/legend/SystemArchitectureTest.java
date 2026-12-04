@@ -2111,11 +2111,9 @@ class SystemArchitectureTest {
             java.util.Map.entry("com.legend.testexec.CanonicalDivergence.QUARANTINED_WALL_TESTS",
                     StaticKind.MEASUREMENT),
             java.util.Map.entry("com.legend.probe.Shadow.SEEN", StaticKind.MEASUREMENT),
-            // NEW, PENDING THE USER'S WORD (2026-12-04, the one-seam program's build 1 and its audit, fix 8): the corpus's
-            // door's census of the SQL-text asserts it saw and did not claim, by reason, and the reason of the statement
-            // it is reading (a thread's holder, read only to name the census line): read through the door's own report
-            java.util.Map.entry("com.legend.compat.SqlTextAtTheDoor.UNCLAIMED", StaticKind.MEASUREMENT),
-            java.util.Map.entry("com.legend.compat.SqlTextAtTheDoor.WHY", StaticKind.MEASUREMENT),
+            // (com.legend.compat.SqlTextAtTheDoor.UNCLAIMED and .WHY: deleted 2026-12-04 by the one-seam program's build 1
+            // and its second audit -- the door's recognition returns its reason as a value and counts it in the core's
+            // census, diagnostics.Census, family SqlTextAtTheDoor.UNCLAIMED_CENSUS; a shrink)
             java.util.Map.entry("com.legend.probe.Shadow.TABLES", StaticKind.MEASUREMENT),
             java.util.Map.entry("com.legend.probe.Shadow.ROWS", StaticKind.MEASUREMENT),
             // (com.legend.compat.StableScanOrder.FIRINGS: 2026-11-30, step 8's part B's B9, carried by step 9, with its class; a shrink)

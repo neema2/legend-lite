@@ -1,0 +1,75 @@
+# Build 1, fixed tree: the 38 judgments the old arm made on the base (base/arm-left), and the door's claims of the same
+# (test, assert) on the fixed tree, with the route each node came by (a temporary print, never committed). Columns:
+# test, assert, the arm's judgments on the base, the door's nodes, routes. Two tests (testViewChainsWithBusinessDate,
+# testToSqlStringReplaceTablesPostProcessor) hold one assertSameSQL each, which the old arm judged twice and the door
+# claims once: 38 judgments of 36 asserts, every one claimed.
+== duckdb
+testFilterMappingWithProjectionOverlappForcedCorrelated	assertSameSQL	base-arm=1	claimed=1	routed<execRead<sameSql x1
+testFilterMappingWithProjectionOverlappForcedOnClause	assertSameSQL	base-arm=1	claimed=1	routed<execRead<sameSql x1
+testMilestoningQueryWithSimpleProjectWithMilestoneFilterForcedCorrelated	assertEqualsH2Compatible	base-arm=1	claimed=1	routed<dualGolden x1
+testMilestoningQueryWithSimpleProjectWithMilestoneFilterForcedOnClause	assertEqualsH2Compatible	base-arm=1	claimed=1	routed<dualGolden x1
+testNonMilestoningQueryWithMilestoneFilterProjectForcedCorrelated	assertEqualsH2Compatible	base-arm=1	claimed=1	routed<dualGolden x1
+testNonMilestoningQueryWithMilestoneFilterProjectForcedOnClause	assertEqualsH2Compatible	base-arm=1	claimed=1	routed<dualGolden x1
+testDerivedWithFilteringTwoPropertiesForcedCorrelated	assertEquals	base-arm=1	claimed=1	routed<execRead x1
+testDerivedWithFilteringTwoPropertiesForcedOnClause	assertEquals	base-arm=1	claimed=1	routed<execRead x1
+testDayOfYear	assertEquals	base-arm=1	claimed=2	producerOver<execRead<judgedOrNull<judgedOrNull<unrolledOrNull<marked x2
+testIsDistinctSQLGeneration	assertSameSQL	base-arm=1	claimed=2	producerOver<execRead<sameSql x2
+testNonExecutableSQLString	assertSameSQL	base-arm=1	claimed=1	producerOver<execRead<sameSql x1
+testSqlGenerationForAdjustStrictDateUsageInFiltersForH2	assertEquals	base-arm=1	claimed=1	producerOver<dualGolden x1
+testSqlGenerationForAdjustStrictDateUsageInProjectionForH2	assertEquals	base-arm=1	claimed=1	producerOver<dualGolden x1
+testToSQLStringWithCodeBlock	assertEquals	base-arm=1	claimed=1	producerOver<dualGolden x1
+testToSQLStringWithLength	assertEquals	base-arm=1	claimed=3	producerOver<execRead x1, producerOver<execRead<judgedOrNull<unrolledOrNull<marked x2
+testToSQLStringWithPosition	assertEquals	base-arm=1	claimed=3	producerOver<execRead x1, producerOver<execRead<judgedOrNull<unrolledOrNull<marked x2
+testToSQLStringWithStdDevPopulation	assertEquals	base-arm=1	claimed=2	producerOver<execRead<judgedOrNull<unrolledOrNull<marked x2
+testToSQLStringWithStdDevSample	assertEquals	base-arm=1	claimed=2	producerOver<execRead<judgedOrNull<unrolledOrNull<marked x2
+testToSqlGenerationFirstDayOfMonth	assertEquals	base-arm=1	claimed=2	producerOver<execRead<judgedOrNull<judgedOrNull<unrolledOrNull<marked x2
+testToSqlGenerationFirstDayOfThisYear	assertEquals	base-arm=1	claimed=2	producerOver<execRead<judgedOrNull<judgedOrNull<unrolledOrNull<marked x2
+testToSqlGenerationFirstDayOfWeek	assertEquals	base-arm=1	claimed=1	producerOver<execRead<judgedOrNull<judgedOrNull<unrolledOrNull<marked x1
+testToSqlGenerationFirstDayOfYear	assertEquals	base-arm=1	claimed=2	producerOver<execRead<judgedOrNull<judgedOrNull<unrolledOrNull<marked x2
+testToSqlGenerationMonth	assertEquals	base-arm=1	claimed=1	producerOver<execRead<judgedOrNull<judgedOrNull<unrolledOrNull<marked x1
+testGroupByWithFilterFunction_noDatePath	assertEquals	base-arm=1	claimed=1	producerOver<dualGolden x1
+testGroupByWithFilterFunction_noDatePath	assertEqualsH2Compatible	base-arm=2	claimed=2	routed<dualGolden x2
+testDateFunctionInMilestonedProperty	assertEquals	base-arm=1	claimed=1	producerOver<dualGolden x1
+testDateFunctionInMilestonedPropertyWithMilestonedEntity	assertEquals	base-arm=1	claimed=1	producerOver<dualGolden x1
+testDerivedDateArgBiTemporalInProjectLambda	assertEquals	base-arm=1	claimed=1	producerOver<dualGolden x1
+testViewChainsWithBusinessDate	assertSameSQL	base-arm=2	claimed=1	producerOver<execRead<sameSql x1
+testToSqlStringReplaceTablesPostProcessor	assertSameSQL	base-arm=2	claimed=1	producerOver<execRead<sameSql x1
+testInExecutionWithTempTableAndQueryChaining	assertEquals	base-arm=2	claimed=2	routed<execRead x2
+testInExecutionWithTempTableAndQueryChainingOnIntegerColumn	assertEquals	base-arm=2	claimed=2	routed<execRead x2
+testDecimal	assertEquals	base-arm=1	claimed=1	producerOver<execRead x1
+asserts the arm judged on the base: 38; claimed by the door at least as often: 34
+== h2
+testFilterMappingWithProjectionOverlappForcedCorrelated	assertSameSQL	base-arm=1	claimed=1	routed<execRead<sameSql x1
+testFilterMappingWithProjectionOverlappForcedOnClause	assertSameSQL	base-arm=1	claimed=1	routed<execRead<sameSql x1
+testMilestoningQueryWithSimpleProjectWithMilestoneFilterForcedCorrelated	assertEqualsH2Compatible	base-arm=1	claimed=1	routed<dualGolden x1
+testMilestoningQueryWithSimpleProjectWithMilestoneFilterForcedOnClause	assertEqualsH2Compatible	base-arm=1	claimed=1	routed<dualGolden x1
+testNonMilestoningQueryWithMilestoneFilterProjectForcedCorrelated	assertEqualsH2Compatible	base-arm=1	claimed=1	routed<dualGolden x1
+testNonMilestoningQueryWithMilestoneFilterProjectForcedOnClause	assertEqualsH2Compatible	base-arm=1	claimed=1	routed<dualGolden x1
+testDerivedWithFilteringTwoPropertiesForcedCorrelated	assertEquals	base-arm=1	claimed=1	routed<execRead x1
+testDerivedWithFilteringTwoPropertiesForcedOnClause	assertEquals	base-arm=1	claimed=1	routed<execRead x1
+testDayOfYear	assertEquals	base-arm=1	claimed=2	producerOver<execRead<judgedOrNull<judgedOrNull<unrolledOrNull<marked x2
+testIsDistinctSQLGeneration	assertSameSQL	base-arm=1	claimed=2	producerOver<execRead<sameSql x2
+testNonExecutableSQLString	assertSameSQL	base-arm=1	claimed=1	producerOver<execRead<sameSql x1
+testSqlGenerationForAdjustStrictDateUsageInFiltersForH2	assertEquals	base-arm=1	claimed=1	producerOver<dualGolden x1
+testSqlGenerationForAdjustStrictDateUsageInProjectionForH2	assertEquals	base-arm=1	claimed=1	producerOver<dualGolden x1
+testToSQLStringWithCodeBlock	assertEquals	base-arm=1	claimed=1	producerOver<dualGolden x1
+testToSQLStringWithLength	assertEquals	base-arm=1	claimed=3	producerOver<execRead x1, producerOver<execRead<judgedOrNull<unrolledOrNull<marked x2
+testToSQLStringWithPosition	assertEquals	base-arm=1	claimed=3	producerOver<execRead x1, producerOver<execRead<judgedOrNull<unrolledOrNull<marked x2
+testToSQLStringWithStdDevPopulation	assertEquals	base-arm=1	claimed=2	producerOver<execRead<judgedOrNull<unrolledOrNull<marked x2
+testToSQLStringWithStdDevSample	assertEquals	base-arm=1	claimed=2	producerOver<execRead<judgedOrNull<unrolledOrNull<marked x2
+testToSqlGenerationFirstDayOfMonth	assertEquals	base-arm=1	claimed=2	producerOver<execRead<judgedOrNull<judgedOrNull<unrolledOrNull<marked x2
+testToSqlGenerationFirstDayOfThisYear	assertEquals	base-arm=1	claimed=2	producerOver<execRead<judgedOrNull<judgedOrNull<unrolledOrNull<marked x2
+testToSqlGenerationFirstDayOfWeek	assertEquals	base-arm=1	claimed=1	producerOver<execRead<judgedOrNull<judgedOrNull<unrolledOrNull<marked x1
+testToSqlGenerationFirstDayOfYear	assertEquals	base-arm=1	claimed=2	producerOver<execRead<judgedOrNull<judgedOrNull<unrolledOrNull<marked x2
+testToSqlGenerationMonth	assertEquals	base-arm=1	claimed=1	producerOver<execRead<judgedOrNull<judgedOrNull<unrolledOrNull<marked x1
+testGroupByWithFilterFunction_noDatePath	assertEquals	base-arm=1	claimed=1	producerOver<dualGolden x1
+testGroupByWithFilterFunction_noDatePath	assertEqualsH2Compatible	base-arm=2	claimed=2	routed<dualGolden x2
+testDateFunctionInMilestonedProperty	assertEquals	base-arm=1	claimed=1	producerOver<dualGolden x1
+testDateFunctionInMilestonedPropertyWithMilestonedEntity	assertEquals	base-arm=1	claimed=1	producerOver<dualGolden x1
+testDerivedDateArgBiTemporalInProjectLambda	assertEquals	base-arm=1	claimed=1	producerOver<dualGolden x1
+testViewChainsWithBusinessDate	assertSameSQL	base-arm=2	claimed=1	producerOver<execRead<sameSql x1
+testToSqlStringReplaceTablesPostProcessor	assertSameSQL	base-arm=2	claimed=1	producerOver<execRead<sameSql x1
+testInExecutionWithTempTableAndQueryChaining	assertEquals	base-arm=2	claimed=2	routed<execRead x2
+testInExecutionWithTempTableAndQueryChainingOnIntegerColumn	assertEquals	base-arm=2	claimed=2	routed<execRead x2
+testDecimal	assertEquals	base-arm=1	claimed=1	producerOver<execRead x1
+asserts the arm judged on the base: 38; claimed by the door at least as often: 34

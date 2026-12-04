@@ -307,12 +307,12 @@ public final class EdgeCodec implements ExtensionCodec {
                 if (ka != null) {
                     sortKeys = new ArrayList<>();
                     for (Json.Node k : ka.items()) {
-                        sortKeys.add(((Json.Str) k).value());
+                        sortKeys.add(element(k, "sortKeys", Json.Str.class).value());
                     }
                 }
                 List<Appeal.TempTable> temps = new ArrayList<>();
                 for (Json.Node n : o.getArr("temps").items()) {
-                    temps.add(AppealJson.rAppealTemp((Json.Obj) n));
+                    temps.add(AppealJson.rAppealTemp(element(n, "temps", Json.Obj.class)));
                 }
                 yield new SqlTextAtTheDoor.Judged(o.getString("name"), o.getStringOr("golden", null),
                         o.getBool("strip"), o.getBool("population"),
@@ -341,10 +341,20 @@ public final class EdgeCodec implements ExtensionCodec {
         return kind.cast(n);
     }
 
+    /** An element of the door's record's field {@code key} as a {@code kind}; another kind fails by name (the build's
+     *  second audit, 2026-12-04: a bare cast threw a ClassCastException naming nothing). */
+    private static <T extends Json.Node> T element(Json.Node n, String key, Class<T> kind) {
+        if (!kind.isInstance(n)) {
+            throw new IllegalArgumentException("the door's SQL-text record: an element of '" + key + "' is no "
+                    + kind.getSimpleName() + ": " + n);
+        }
+        return kind.cast(n);
+    }
+
     private static Map<String, String> strings(Json.Obj o) {
         Map<String, String> out = new java.util.TreeMap<>();
         for (Map.Entry<String, Json.Node> e : o.fields().entrySet()) {
-            out.put(e.getKey(), ((Json.Str) e.getValue()).value());
+            out.put(e.getKey(), element(e.getValue(), "spellings", Json.Str.class).value());
         }
         return out;
     }
@@ -353,8 +363,8 @@ public final class EdgeCodec implements ExtensionCodec {
         Map<String, List<String>> out = new java.util.TreeMap<>();
         for (Map.Entry<String, Json.Node> e : o.fields().entrySet()) {
             List<String> l = new ArrayList<>();
-            for (Json.Node n : ((Json.Arr) e.getValue()).items()) {
-                l.add(((Json.Str) n).value());
+            for (Json.Node n : element(e.getValue(), "planBindings", Json.Arr.class).items()) {
+                l.add(element(n, "planBindings", Json.Str.class).value());
             }
             out.put(e.getKey(), l);
         }

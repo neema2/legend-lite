@@ -245,7 +245,8 @@ class OpenClassMembersTest {
         }
         // a floor that shows the scan reads the edge's accesses at all (an empty import passes nothing): 100 until
         // 2026-12-04, when the one-seam program's build 1 deleted the old SQL-text arm and its reads of the planners
-        // (measured 93 after it); the rows themselves are exact, below
+        // (measured 93 after it, 85 after its audit's fixes deleted the test planner's facade) -- 100 -> 80, a looser
+        // floor, PENDING THE USER'S WORD; the rows themselves are exact, below
         assertTrue(reads > 80, "the edge's reads of the planners are read, its nested classes' too: " + reads);
         assertEquals(List.of(), unlisted, "an edge read of the planners keyed other than by its member, or unlisted");
     }
