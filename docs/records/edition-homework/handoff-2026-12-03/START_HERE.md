@@ -5,6 +5,18 @@ page names is on GitHub; nothing depends on the container it was written in. Wri
 "if we run out of token credits here that I can move to another account and pick up the final work from there ...
 collect any local context, research, homework, work and write up that is only available here").
 
+## State as of 2026-12-04: read THIS first
+
+**The direction, the referee's plan and what is ruled are on one page:
+`../one-edition-CLEAN-SHEET-2026-12-04.md`** (written at the user's request so that no session loses it). It holds,
+word for word, the clean-sheet answer the user liked ("I like everything you explained here - I very much like the
+vision and the program/test view"): two goals hide inside "compatibility" (running upstream's PROGRAMS, a product
+promise; running upstream's TEST SUITES, our own measure of fidelity), the five things a clean sheet would build, the
+rule of thumb (an extension point is fine if a product would have it anyway); the referee explained in plain English;
+what has been measured; the user's rulings of 2026-12-04 in their words; the plan in order; and which claims are
+proven and which are opinion. It is a direction, not a set of rulings: `AGENTS.md` stands where the two differ.
+Every report, measurement and audit since the spikes began is in `../spikes-2026-12-03/RESULTS.md`.
+
 ## State as of 2026-12-03 (late): read this before the sections below
 
 A session in another account picked this handoff up the same day. What changed, in the order it matters:
