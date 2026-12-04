@@ -1,0 +1,3 @@
+test	assert	failure class	on the list	verdict now	verdict on the base	message (first 200)
+meta::pure::executionPlan::m2m2r::tests::executeProjectWithNestedDerivedProperty	meta::pure::functions::asserts::assertEquals	com.legend.error.MappingResolutionException	listed	FAIL	pass	runtime 'rcorpus::Rt' has 0 mappings binding class 'meta::pure::executionPlan::m2m2r::tests::PersonPeterSmith' (of 0 candidates); class-query dispatch needs exactly one
+meta::relational::graphFetch::tests::milestoning::testMilestonedProperty	meta::pure::functions::asserts::assertEquals	com.legend.error.MappingResolutionException	listed	FAIL	FAIL	runtime 'rcorpus::Rt' has 0 mappings binding class 'meta::relational::tests::milestoning::Order' (of 0 candidates); class-query dispatch needs exactly one

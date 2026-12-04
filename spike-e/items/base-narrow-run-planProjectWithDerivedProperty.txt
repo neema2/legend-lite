@@ -1,0 +1,10 @@
+# bazel run //spec:corpus_one -- duckdb meta::pure::executionPlan::m2m2r::tests::planProjectWithDerivedProperty, at fa57164 (the base); the selector also matched ...DerivedProperty1
+[corpus2] body-shapes pure=2 effectful=0 interleaved(effect-after-assert)=0 assertError=0 max-asserts=1 max-frames=0
+[corpus2] statement-origins referee_ours=2 seed=7 session=17 system=157
+[corpus2] statement-origin referee_ours tests=2 statements=2 top: pure::executionPlan::m2m2r::tests::planProjectWithDerivedProperty=1, pure::executionPlan::m2m2r::tests::planProjectWithDerivedProperty1=1
+[corpus2] statement-origin seed tests=1 statements=7 top: pure::executionPlan::m2m2r::tests::planProjectWithDerivedProperty=7
+[corpus2] statement-origin session tests=1 statements=15 top: pure::executionPlan::m2m2r::tests::planProjectWithDerivedProperty=15
+[corpus2] pass=0 fail=2 skipped=0 of 2 in 1s
+[corpus2] FAIL meta::pure::executionPlan::m2m2r::tests::planProjectWithDerivedProperty :: AssertFailed: assertEquals (sql-text, rows underivable — DataError: Catalog Error: Table with name Person does not exist! | Did you mean "PersonTable"? | LINE 2: FROM Person AS t0 | ^): expected Relational | ( | type = TDS[(fullName, String, VARCHAR(8192), "")] | resultColumns = [("fullName", "")] | sql = select concat("root".firstName, ' ', "root".lastName) as "fullName" from Person as "root" | connection = TestDatabaseConnection(type = "H2") | ) | , got Relational | ( | type = TDS[(fullName, String, V
+[corpus2] FAIL meta::pure::executionPlan::m2m2r::tests::planProjectWithDerivedProperty1 :: AssertFailed: assertEquals (sql-text, rows underivable — DataError: Catalog Error: Table with name Person does not exist! | Did you mean "PersonTable"? | LINE 2: FROM Person AS t0 | ^): expected Relational | ( | type = TDS[(isPeterSmith, Boolean, BIT, "")] | resultColumns = [("isPeterSmith", "")] | sql = select concat("root".firstName, ' ', "root".lastName) = 'Peter Smith' as "isPeterSmith" from Person as "root" | connection = TestDatabaseConnection(type = "H2") | ) | , got Relational | ( | type = TDS[
+[corpus2] inert-setups=0

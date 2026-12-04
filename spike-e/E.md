@@ -283,11 +283,14 @@ census's categories, they fall into five groups:
   - The spike did not build these shapes (stage 3c lists them). A door that claimed them would let their rows decide.
 - **B. 4 tests: `m2m2r::tests::planProject*`** (`planToString`, category (i)).
   - Their rows read table `Person`. In this package only `executeProjectWithNestedDerivedProperty` creates that table,
-    with an `executeInDb` seed, and it runs before them in the package's shared session. In E3 that seed no longer
-    runs: run alone, the test sends 1 body statement and 7 seed statements, and none of its 13 `executeInDb`
-    statements.
-  - On the base and in E2 the seed ran, because that test's text of ours was a compared side, so the let holding the
-    seed was read. Keeping the let (`d67ffac`) did not bring the seed back. Not traced further.
+    with an `executeInDb` seed, and it runs before them in the package's shared session.
+  - **Corrected after the E2 items' trace (below):** that test now FAILS, and the corpus harness rolls back a failed
+    effectful body's writes (`MinimalCorpus.bodyFailed` → `ReplayReferee.rollbackAttempt`). So the four lose the table
+    whether or not the seed ran.
+    - At `b22f079` the door also dropped the let holding the seed. At `d67ffac` the let was kept, and the rollback
+      still removes the table.
+    - The first E3 record's "the seed no longer runs; not traced further" is replaced by this. `d67ffac` was beside
+      the point.
   - Upstream's four tests read no rows at all. The only rows they have are another test's data.
 - **C. 5 tests that read the plan handle itself** (`executionPlan`; 4 passed on the base, 1 was skipped):
   - `testPersonToFirmUsingFromProject` and `testSQLCommentsInPlan` compare a plan node's text with a golden.
@@ -403,3 +406,80 @@ seed SQL, which no passing test depends on.
   output is `e3/probe-first-run-<lane>.tsv`: 138 handles in 63 tests, and 87 refusals in 87 tests, a lane.
 - The second run (`d67ffac`) had no print.
 - One narrow run with no print: `bazel run //spec:corpus_one -- duckdb ...executeProjectWithNestedDerivedProperty`.
+
+## The E2 items (the orchestrator's E2b, withdrawn but for these, and the audit's; code `c27b56a`, measured as Run A; `items/`)
+
+**Item 4: the four `m2m2r` `planProject*` tests, traced.**
+- Run alone on the base (`fa57164`), `planProjectWithDerivedProperty` fails, and so does `...DerivedProperty1`, which
+  the selector also matched: "assertEquals (sql-text, rows underivable — DataError: Table with name Person does not
+  exist)" (`items/base-narrow-run-planProjectWithDerivedProperty.txt`).
+- Their rows read table `Person`. Only `executeProjectWithNestedDerivedProperty` creates it: its helper
+  `generateAndExecutePlan` runs `DROP`/`CREATE TABLE Person` and 11 inserts by `executeInDb`. That test runs first
+  (alphabetically) in the package's shared session.
+- The corpus harness brackets each effectful body in an attempt on that session. It commits on a pass
+  (`MinimalCorpus.bodyPassed` → `ReplayReferee.commitAttempt`) and rolls back on a failure (`MinimalCorpus.bodyFailed`
+  → `ReplayReferee.rollbackAttempt`).
+- So the four pass on the base only by test order, and only while `executeProjectWithNestedDerivedProperty` passes.
+  Whenever it fails, its table is rolled back and the four fail: stage 5 (its planning failure raised), E3 (no text),
+  and item 2's variant (below). Upstream's four never read rows.
+
+**Item 1: which failures of a rows side's PLANNING become the value.** E2's catch (`AssertVerdicts.planJudgedAtEdge`) is
+the base's partition, class for class. The base's line is `SqlTextVerdicts.SideAhead.data` at `fa57164`, lines
+1476-1489:
+- **A Java exception** (`java.*`) is thrown: a defect fails loud.
+- **A class on the base's closed list** is carried as the plan's `Failure` record (`Failures.of`: kind, message, phase,
+  and the error's `ErrorRecord` where the kind is recorded). The list is `Failure.Kind`: `NotImplementedException`,
+  `RawSqlRefusal`, `WalledBodyException`, `ModelException`, `ResolutionException`, `MappingResolutionException`,
+  `IslandSyntaxException`, `TypeInferenceException`, `SchemaInvariantException`, `DataError`, `AssertFailed`,
+  `DialectCapability`, and `NOT_A_CONSTANT` by its `Kinded` interface.
+- **Any other class** is the base's "unlisted" decline. The base carries the simple name and legend-pure's words
+  (`PureMessages.compile`). E2 carries the simple name and the message: the test runner cannot reach the edge's
+  `PureMessages`, and `compile` returns the message for every error planning raises (it differs only for a raised
+  site, a marked raise and the parameter errors).
+- `NotImplementedException`, the escape walk's refusal (invariant 7), is on the base's own list, so it becomes the value
+  on the base too. No narrower list was built: that would move the base's answer. At run, the runtime wall's refusal
+  (`RunScope.Refused`) is rethrown, as on the base.
+
+Measured (Run A, a temporary print in that catch; `items/rows-unplannable-<lane>.tsv`): two asserts a lane whose rows
+cannot be planned, both `MappingResolutionException`, on the list:
+- `executeProjectWithNestedDerivedProperty`: passes on the base on its equal texts alone.
+- `graphFetch::tests::milestoning::testMilestonedProperty`: fails on the base too.
+
+No other class, no unlisted class and no Java exception in either lane.
+
+**Item 2: no row verdict FAILS, whatever the texts say.** One marked switch, `SqlTextRuns.NO_ROW_VERDICT_FAILS`, ON: a
+door's assert whose rows were not planned or not read, or whose replay the referee declined, fails. The arm's 38 keep the
+base's rules (their equal texts hold before any appeal). Measured (Run A, both lanes alike):
+- DuckDB 2,272 / 284 / 7, H2 2,143 / 419 / 7.
+- **5 verdicts move a lane, not 1:**
+  - `executeProjectWithNestedDerivedProperty` goes from pass to fail, as predicted.
+  - The four `planProject*` go from pass to fail, by item 4's rollback. The body's other statements do run; the harness
+    then rolls back the failed body's writes.
+- The messages are E2's (the same 30 moves a lane) and no other. The other no-row-verdict asserts already failed, and
+  their texts differ, so their sentence is unchanged.
+- To keep the four, a choice for the user:
+  - the harness keeps a failed body's writes (it rolls them back by design: "a body judged on a half-seeded session is
+    no verdict");
+  - or those four tests' rows stand on a table they do not seed.
+
+**The audit's enumerations.** `SqlTextAtTheDoor.enumsHeld` replaces the silent drop. A column of our rows typed by a
+qualified name the door's set does not hold (an enumeration the superset missed, or a class) fails by name. No corpus
+assert hits it in either lane.
+
+**Item 3: the four text-shaped things in `planJudgedAtEdge`.**
+1. **The `EDGE_TEXT` fold** behaves exactly as `MESSAGE` does (`HostSides.Fold`: `any()` and `joins()` are true for
+   both): the compiler joins a side's literals, the ruled carve-out Q-S7a. As data, a fact about each compared side
+   ("its literals may be joined at planning"): carried by the test planner without knowing what it means, but still the
+   carve-out. Deleted, the generic path takes an ordinary assert's fold, `TOKENS` (`HostJudge.ask`): a golden written
+   as joined literals is joined by the database, one statement read at the verdict step. Run C measures it.
+2. **Compared sides only a String constant or a String-to-one side.** The door claims only asserts whose two sides are
+   texts (`SqlTextAtTheDoor.aText`), so the check repeats the door's in the test planner. Deleted, a compared side of
+   another type would be planned as any side and reach the edge, which reads each compared side as one string
+   (`SqlTextReferee.scalarString`) and fails the assert by name where it reads none. Run C measures it.
+3. **The literal origin `"REFEREE_OURS"`** is a census label: `Verdicts.deferredTextOrigin` names the statement-origin
+   bucket the run counts the verdict step's statements under. As data, the door names its bucket on the node. Or
+   deleted with the bucket: the rows are ordinary sides, counted under the step's own origin.
+4. **`counted = family != null`** is a census line: `AssertRuns.judge` counts `VerdictCensus.sqlTextRouted`. As data, a
+   boolean the door writes on the node, in place of deriving it from `family`. Or deleted with the line.
+
+Neither 3 nor 4 decides a verdict.
