@@ -663,3 +663,24 @@ left is smaller, and it is code, not a ruling. The numbers follow when the guard
   the run holds only the target's load steps. Handing it over at run would mean typed seed steps in every test's
   plan. THE CALL: left; four planning-time calls and one flag are a KNOWN REMAINDER, named for the user (D4).
 - *(a):* after the guard's audit fixes.
+
+### Two things that could not be done as planned, and one found (2026-12-04)
+
+- *Build 3's seed SQL hook stays* (its "F1b", tried, measured, NOT pushed): legend-engine's seed SQL text on its
+  assert surface is read AFTER the test planner's generator step, where a test-data generator's CSV becomes a
+  planning-time value; a rewrite at the door's input runs before it. Forced, five unit tests of the generator path
+  fail and 35 corpus bodies a lane move to the door's refusal (12 verdicts down a lane: accepted rows losing their
+  witness). Moving the rewrite after the generator step would be the test planner calling compatibility again: not
+  consolidation. THE CALL: dropped; `testplan.UpstreamPlans` stays as the seed SQL text alone, one place, named for
+  the user (D7). Its `check` is gone (the audit's F1). Build 3's head for build 2's last merge: `9bb12d0f`.
+- *The user's catch:* compatibility concepts in the core's built-in library and system store. A read-only census is
+  filed (`../library-census-2026-12-04/CENSUS.md`): one boot layer for every edition; 687 declarations, 240 from
+  legend-engine; of 551 types, 339 the language's (122 of them legend-pure's relational classes, arguable), 20 the
+  product's, 156 upstream-only, 36 unsure; the generator (`spec/.../PreludeGenerator`) pulls in every class the
+  core's Java names, the edge's included, every profile of legend-engine's, and the types of its native signatures;
+  8 to 12 of 33 system tables; about 41 native names (66 overloads) of 1,020; a split would touch about 107 sites in
+  33 core files. No guard reads the library file or a table definition for whom a declaration is for. And
+  `AGENTS.md` cites a guard and a method that no longer exist (`LibraryPlatformNamespaceGuardTest`,
+  `Runner.registerLibrarySource`). Put to the user as its own program after the landing (D5, D6).
+- A stray scratch branch, `claude/build-noplantext-v2-f4703r` (three superseded commits, nothing builds on it): a
+  session cannot delete a remote branch here; the user can.
