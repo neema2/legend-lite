@@ -1,0 +1,112 @@
+// TEMPORARY measurement (never committed): lite's own query door, the plan-execute peel
+package com.legend.integration;
+
+import com.legend.testing.LaneFloor;
+import org.junit.jupiter.api.Test;
+
+import java.io.ByteArrayOutputStream;
+import java.nio.charset.StandardCharsets;
+import java.sql.Connection;
+import java.sql.Statement;
+
+@org.junit.jupiter.api.extension.ExtendWith(LaneFloor.class)
+class PeelProbeTest {
+
+    private static final String MODEL = """
+            ###Pure
+            Class model::Employee
+            {
+                name: String[1];
+            }
+
+            ###Relational
+            Database store::EmployeeDb
+            (
+                Table T_EMPLOYEE
+                (
+                    ID INTEGER PRIMARY KEY,
+                    NAME VARCHAR(100) NOT NULL
+                )
+            )
+
+            ###Mapping
+            Mapping model::EmployeeMapping
+            (
+                model::Employee: Relational
+                {
+                    ~mainTable [store::EmployeeDb] T_EMPLOYEE
+                    name: [store::EmployeeDb] T_EMPLOYEE.NAME
+                }
+            )
+
+            ###Connection
+            RelationalDatabaseConnection store::TestConnection
+            {
+                type: DuckDB;
+                specification: DuckDB { };
+                auth: Test;
+            }
+
+            ###Runtime
+            Runtime test::TestRuntime
+            {
+                mappings:
+                [
+                    model::EmployeeMapping
+                ];
+                connections:
+                [
+                    store::EmployeeDb:
+                    [
+                        environment: store::TestConnection
+                    ]
+                ];
+            }
+            """;
+
+    // the shape of the corpus's testDataGeneration tests (loadAndTestExecution: executionPlan(query, mapping, runtime,
+    // extensions) then execute(plan, [], extensions).values), the query as testSimpleSingleTable's
+    private static final String PLAN = "meta::pure::executionPlan::executionPlan(|model::Employee.all()->project([f|$f.name], ['col']),"
+            + " model::EmployeeMapping, test::TestRuntime, meta::relational::extension::relationalExtensions())";
+    private static final String PLAN0 = "meta::pure::executionPlan::executionPlan(|model::Employee.all()->project([f|$f.name], ['col']),"
+            + " model::EmployeeMapping, test::TestRuntime.runtimeValue, [])";
+    private static final String[][] SHAPES = {
+        {"A execute(...).values", "meta::pure::executionPlan::execute(" + PLAN + ", [], meta::relational::extension::relationalExtensions()).values"},
+        {"B bare execute(...)", "meta::pure::executionPlan::execute(" + PLAN + ", [], meta::relational::extension::relationalExtensions())"},
+        {"A2 execute(...).values, extensions []", "meta::pure::executionPlan::execute(" + PLAN0 + ", [], []).values"},
+        {"B2 bare execute(...), extensions []", "meta::pure::executionPlan::execute(" + PLAN0 + ", [], [])"},
+        {"D2 executionPlan(...) alone, extensions []", PLAN0},
+    };
+
+    @Test
+    void probe() throws Exception {
+        for (String[] s : SHAPES) {
+            String outcome;
+            try (Connection c = LaneFloor.backend().open()) {
+                try (Statement st = c.createStatement()) {
+                    st.execute("CREATE TABLE T_EMPLOYEE (ID INTEGER PRIMARY KEY, NAME VARCHAR(100) NOT NULL)");
+                    st.execute("INSERT INTO T_EMPLOYEE VALUES (1, 'Atul Anand'), (2, 'Bob')");
+                }
+                var out = new ByteArrayOutputStream();
+                java.io.Writer w = new java.io.OutputStreamWriter(out, StandardCharsets.UTF_8);
+                try {
+                    com.legend.Execution.run(LaneFloor.model(MODEL, c), s[1], "test::TestRuntime",
+                            com.legend.exec.SessionSource.given(com.legend.testbackend.TestSessions.over(c)),
+                            com.legend.exec.PlanSessions.of(com.legend.testbackend.TestSessions.over(c)),
+                            new com.legend.result.Output.JsonRows(w));
+                    w.flush();
+                    outcome = "ANSWERED: " + out.toString(StandardCharsets.UTF_8);
+                } catch (Throwable e) {
+                    outcome = "REFUSED: " + e.getClass().getName() + ": " + String.valueOf(e.getMessage()).replace('\n', ' ');
+                    StackTraceElement[] at = e.getStackTrace();
+                    StringBuilder where = new StringBuilder();
+                    for (int i = 0; i < Math.min(6, at.length); i++) {
+                        where.append(" | ").append(at[i].getClassName().replace("com.legend.", "")).append('.').append(at[i].getMethodName()).append(':').append(at[i].getLineNumber());
+                    }
+                    outcome += "  at" + where;
+                }
+            }
+            System.out.println("[peelprobe]\t" + s[0] + "\t" + outcome);
+        }
+    }
+}

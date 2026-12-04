@@ -1,0 +1,91 @@
+# TEMPORARY census probe of the step after inlining (edge.EnginePlans): applied in the worktree only, reverted after
+# the run with git checkout; never committed
+import sys
+F='core/src/main/java/com/legend/edge/EnginePlans.java'
+s=open(F).read()
+def sub(old,new):
+    global s
+    assert s.count(old)==1,(old[:70],s.count(old)); s=s.replace(old,new)
+T='(String.valueOf(System.getProperty("legend.test.current", "?")) + "@" + probeOrigin())'
+# 1. the walk, at the top of answered()
+sub("""    private static TypedSpec answered(TypedSpec statement, java.util.List<TypedSpec> letPrefix, SpecCompiler specs,
+            PlanEnv env) {
+""","""    private static TypedSpec answered(TypedSpec statement, java.util.List<TypedSpec> letPrefix, SpecCompiler specs,
+            PlanEnv env) {
+        int probeAt = -1;
+        for (int pi = 0; pi < letPrefix.size(); pi++) { if (letPrefix.get(pi) == statement) { probeAt = pi; } }
+        probeWalk(statement, "", "stmt " + probeAt + "/" + letPrefix.size() + " " + probeRoot(statement));
+""")
+# helpers before answered()
+sub("""    public static final AfterInlining AFTER_INLINING = EnginePlans::answered;
+""","""    public static final AfterInlining AFTER_INLINING = EnginePlans::answered;
+
+    private static String probeOrigin() {
+        java.util.LinkedHashSet<String> seen = new java.util.LinkedHashSet<>();
+        for (StackTraceElement e : Thread.currentThread().getStackTrace()) {
+            String c = e.getClassName();
+            String simple = c.substring(c.lastIndexOf('.') + 1);
+            if (simple.endsWith("Test") || simple.startsWith("ServiceTestRunner") || simple.startsWith("ProjectRun")
+                    || simple.startsWith("EdgeProgram") || simple.startsWith("HarnessDoor") || simple.startsWith("PureTestRunner")
+                    || simple.startsWith("StressSuites") || simple.startsWith("MinimalCorpus")) {
+                seen.add(simple + "." + e.getMethodName());
+            }
+        }
+        return String.join(",", seen);
+    }
+
+    private static String probeLabel(TypedSpec n) {
+        if (n instanceof com.legend.compiler.spec.typed.TypedNativeCall c) { return String.valueOf(c.callee().id()); }
+        if (n instanceof com.legend.compiler.spec.typed.TypedCString cs) { return "Str'" + cs.value().replace('\\t', ' ').replace('\\n', ' ').substring(0, Math.min(30, cs.value().length())) + "'"; }
+        return n.getClass().getSimpleName();
+    }
+
+    private static String probeRoot(TypedSpec n) {
+        StringBuilder b = new StringBuilder(probeLabel(n)).append('(');
+        int[] i = {0};
+        n.mapChildren(ch -> { b.append(i[0]++ == 0 ? "" : ", ").append(ch.getClass().getSimpleName()); return ch; });
+        return b.append(')').toString();
+    }
+
+    private static void probeWalk(TypedSpec n, String path, String root) {
+        String label = probeLabel(n);
+        String kind = null;
+        if (n instanceof com.legend.compiler.spec.typed.TypedNativeCall c) {
+            var r = com.legend.compiler.spec.NativeDispatch.RoutineCall.routineOf(c);
+            if (r.isPresent()) { kind = "text:" + r.get(); }
+            else if (com.legend.builtin.NativeFn.DdlStatement.of(c.callee().id()).isPresent()) { kind = "ddl"; }
+            else if (com.legend.builtin.NativeFn.Effect.isSeedSqlForm(c.callee().id())) { kind = "seed"; }
+            else if (com.legend.compiler.element.type.PlatformTypes.EXECUTION_PLAN.equals(c.callee().qualifiedName())) { kind = "handle"; }
+        }
+        String here = path.isEmpty() ? label : path + " > " + label;
+        if (kind != null) {
+            System.out.println("[stepprobe]\\tcand\\t" + """+T+""" + "\\t" + kind + "\\t" + label + "\\t" + System.identityHashCode(n) + "\\t" + root + "\\t" + here);
+        }
+        if (n instanceof com.legend.compiler.spec.typed.TypedNativeCall co
+                && com.legend.builtin.NativeFn.ContextOwner.of(co.callee().id()).isPresent()) {
+            here = here + "[context-owner]";
+        }
+        String h = here;
+        int[] i = {0};
+        n.mapChildren(ch -> { probeWalk(ch, h + "#" + (i[0]++), root); return ch; });
+    }
+""")
+# 2. the answers
+sub("""        if (routine.isPresent()) {
+            return new com.legend.compiler.spec.typed.TypedCString(routineText(""","""        if (routine.isPresent()) {
+            System.out.println("[stepprobe]\\tans\\t" + """+T+""" + "\\ttext:" + routine.get() + "\\t" + call.callee().id() + "\\t" + System.identityHashCode(n));
+            return new com.legend.compiler.spec.typed.TypedCString(routineText(""")
+sub("""        if (com.legend.builtin.NativeFn.DdlStatement.of(call.callee().id()).isPresent()) {
+            return new""","""        if (com.legend.builtin.NativeFn.DdlStatement.of(call.callee().id()).isPresent()) {
+            System.out.println("[stepprobe]\\tans\\t" + """+T+""" + "\\tddl\\t" + call.callee().id() + "\\t" + System.identityHashCode(n));
+            return new""")
+sub("""        return new com.legend.compiler.spec.typed.TypedCollection(elements, gen.info());
+    }""","""        System.out.println("[stepprobe]\\tans\\t" + """+T+""" + "\\tseed\\t" + gen.callee().id() + "\\t" + System.identityHashCode(statement) + "\\t" + texts.size());
+        return new com.legend.compiler.spec.typed.TypedCollection(elements, gen.info());
+    }""")
+sub("""        return answered;
+    }""","""        System.out.println("[stepprobe]\\tans\\t" + """+T+""" + "\\t" + (answered != n ? "handle" : "handle-norows") + "\\t" + ep.callee().id() + "\\t" + System.identityHashCode(n));
+        return answered;
+    }""")
+open(F,'w').write(s)
+print("applied")
