@@ -484,10 +484,10 @@ public final class SqlTextAtTheDoor {
     static com.legend.testexecutionplan.TypedSide judged(Judged d, HostJudgment.EdgeJudged j,
             List<com.legend.testexecutionplan.TypedSide> sides, Appeals run,
             java.util.function.IntFunction<com.legend.testexec.Rows> demanded) {
-        int expected = d.population() ? 4 : 3;
-        if (sides.size() != expected) {
-            throw new IllegalStateException(d.name() + ": the engine-text step handed " + sides.size()
-                    + " sides, " + expected + " expected (the texts, our rows, the population)");
+        int carried = d.population() ? 2 : 1;
+        if (j.reads().size() != carried) {
+            throw new IllegalStateException(d.name() + ": the plan carries " + j.reads().size() + " of the assert's "
+                    + carried + " rows sides");
         }
         String read = SqlTextReferee.scalarString(sides.get(0));
         String ours = SqlTextReferee.scalarString(sides.get(1));
@@ -499,8 +499,27 @@ public final class SqlTextAtTheDoor {
             return SqlTextReferee.fail(d.name() + " (sql-text): our text side, a String to one, read no string at the"
                     + " verdict step");
         }
-        return run.decidedAtTheDoor(appeal(d, j, golden), golden, ours, golden.equals(ours), sides.get(2),
-                d.population() ? sides.get(3) : null);
+        boolean textEqual = golden.equals(ours);
+        HostJudgment.DemandRead rows = j.reads().get(0);
+        if (rows.demand() == null) {
+            // our rows could not be planned: handed over as a value, the decline the arm made of it (the text decides)
+            return run.underivableAtTheDoor(d.name(), rows, textEqual, golden, ours);
+        }
+        com.legend.testexecutionplan.TypedSide population = null;
+        if (d.population()) {
+            HostJudgment.DemandRead p = j.reads().get(1);
+            if (p.demand() == null) {
+                // the population's planning failed: a fault, as the arm read it
+                if (p.failure() != null) {
+                    throw com.legend.testexecutionplan.Failures.raised(p.failure());
+                }
+                throw new IllegalStateException("an appeal's side whose planning failed (" + p.unlistedClass() + "): "
+                        + p.unlistedMessage());
+            }
+            population = sides.get(p.demand());
+        }
+        return run.decidedAtTheDoor(appeal(d, j, golden), golden, ours, textEqual, sides.get(rows.demand()),
+                population);
     }
 
     /** The appeal's facts, made from the door's record, the target the rows read and, for a plan's text, what the

@@ -870,13 +870,30 @@ public final class AssertVerdicts {
         }
         BodyDriver.ExecEnv at = env.appealOn() != null ? env.appealOn() : env;
         BodyDriver.ExecEnv own = at.withPlan(at.plan().withOwnQueryLets());
+        // each carried side is an ordinary side of the assert, read always (E2); one whose PLANNING fails is handed to
+        // the edge as a value, its failure (E2: a side's failure reaches the harness as a value), and asks for nothing
+        List<HostJudgment.DemandRead> reads = new java.util.ArrayList<>(j.demand().size());
+        List<TypedSpec> lets = new java.util.ArrayList<>(letPrefix);
+        lets.addAll(j.demandLets());
         for (TypedSpec d : j.demand()) {
-            asks.add(new HostSides.Ask(d, false, HostSides.Fold.EDGE_TEXT, hook, own == env ? null : own,
-                    j.demandLets()));
+            try {
+                JudgePlans.plannedSide(d, lets, specs, own, false, HostSides.Fold.EDGE_TEXT, hook);
+            } catch (RuntimeException e) {
+                if (e.getClass().getName().startsWith("java.")) {
+                    throw e;
+                }
+                reads.add(com.legend.testexecutionplan.Failure.Kind.named(e.getClass().getName()) == null
+                        ? new HostJudgment.DemandRead(null, null, null, e.getClass().getSimpleName(), e.getMessage())
+                        : new HostJudgment.DemandRead(null, null, com.legend.testexecutionplan.Failures.of(e,
+                                "AssertVerdicts.planJudgedAtEdge: a carried side"), null, null));
+                continue;
+            }
+            reads.add(new HostJudgment.DemandRead(asks.size(), null, null, null, null));
+            asks.add(new HostSides.Ask(d, false, HostSides.Fold.EDGE_TEXT, hook, own, j.demandLets()));
         }
         HostJudgment.EdgeJudged judged = new HostJudgment.EdgeJudged(
                 (com.legend.testexecutionplan.Extension) j.judgment(), com.legend.testexecutionplan.RootLoop.NO_APPEAL,
-                "REFEREE_OURS", j.family() != null, List.of(), List.of(), at.target());
+                "REFEREE_OURS", j.family() != null, List.of(), reads, at.target());
         return new HostAssert(j.name(), j.family(), true, new HostSides.Check(asks, judged));
     }
 

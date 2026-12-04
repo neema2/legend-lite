@@ -254,6 +254,13 @@ final class SqlTextRuns {
         };
     }
 
+    /** SPIKE E (E2): {@link #underivable}, for a door's assert. */
+    static TypedSide underivableAt(com.legend.testexecutionplan.@com.legend.base.Nullable AssertListener listener,
+            String name, String failedAs, @com.legend.base.Nullable String message, boolean textEqual, String golden,
+            String ours) {
+        return underivable(listener, name, failedAs, message, textEqual, golden, ours);
+    }
+
     /** Our rows underivable: the decline counted, the text the contract (§3.7), the failure in its words. */
     private static TypedSide underivable(com.legend.testexecutionplan.@com.legend.base.Nullable AssertListener listener, String name,
             String failedAs, @com.legend.base.Nullable String message, boolean textEqual, String golden, String ours) {

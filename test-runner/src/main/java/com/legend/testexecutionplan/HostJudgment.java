@@ -319,8 +319,9 @@ public sealed interface HostJudgment permits HostJudgment.AllRows, HostJudgment.
         }
     }
 
-    /** SPIKE E: one demand side of a door's edge-judged assert as the planner planned it: its index among the judgment's
-     *  {@code demand} and its shape; or the failure its planning raised, on the closed list ({@code failure}) or off it
+    /** SPIKE E: one carried side of a door's edge-judged assert as the planner planned it: its index among the verdict's
+     *  sides (E2: the rows are ordinary sides, read always; until then among the judgment's {@code demand}, with its
+     *  shape); or the failure its planning raised, on the closed list ({@code failure}) or off it
      *  (its class's simple name and its message); or none (the side was not planned: the compared sides were one
      *  constant). */
     record DemandRead(@Nullable Integer demand, com.legend.testexecutionplan.@Nullable SideShape shape,

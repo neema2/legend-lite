@@ -78,6 +78,19 @@ final class Appeals implements com.legend.testexec.EdgeHearing {
         return SqlTextRuns.judge((EngineTextJudgment) j.judgment(), j.appeal(), sides, this, j.demand(), demanded);
     }
 
+    /** SPIKE E (E2): a door's assert whose rows could not be planned, handed over as a value: the rows-underivable
+     *  decline, the text the contract, in the arm's words. */
+    TypedSide underivableAtTheDoor(String name, com.legend.testexecutionplan.HostJudgment.DemandRead rows,
+            boolean textEqual, String golden, String ours) {
+        if (rows.failure() != null) {
+            RuntimeException e = com.legend.testexecutionplan.Failures.raised(rows.failure());
+            return SqlTextRuns.underivableAt(listener, name, e.getClass().getSimpleName(),
+                    com.legend.edge.PureMessages.compile(e), textEqual, golden, ours);
+        }
+        return SqlTextRuns.underivableAt(listener, name, String.valueOf(rows.unlistedClass()), rows.unlistedMessage(),
+                textEqual, golden, ours);
+    }
+
     /** SPIKE E: an SQL-text assert the door recognised, decided at its verdict over its typed sides: the rows always
      *  decide (the user's ruling of 2026-12-04). */
     TypedSide decidedAtTheDoor(Appeal a, String golden, String ours, boolean textEqual, TypedSide rows,
