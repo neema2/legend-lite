@@ -139,6 +139,18 @@ platform to emulate pure, why can't we actually run or implement those functions
 reopens, on purpose, the refusals of legend-engine's plan and SQL text functions (register S427) and what an SQL-text
 assert is judged by (rows today, by the user's rulings of 2026-12-04). Nothing is built for it here.
 
+**The referee as ONE item (the user, 2026-12-04: "Sounds like we didn't build the referee correctly?").** Put to the
+user that day: the idea is right (an SQL-text assert judged by rows, their SQL on their own H2 version against our
+query: 1,598 matches, 13 divergences, 28 declined, 0 faults on the DuckDB lane) and the construction is not what would
+be built today. It grew case by case as test machinery BESIDE the product: its own row comparison (a third, item 5),
+its own copy of each test's data on the reference database, planned for the harness (`FOR-THE-USER.md` D4), and an
+emulation of parts of legend-engine's executor (parameter holes, in-list temp tables, enum decodes, the zone), whose
+inputs are the door's 15-field record. Build 1 changed how it is CALLED (a planned side and one call, where it was a
+detour after the run), not what it IS. The form it should have: the door rewrites the assert into an ordinary program
+(their SQL on a second, reference connection; our query; the product's own comparison), with what cannot be said that
+way declined. NOT MEASURED: how many of the 1,598 matches hold under the product's comparison. It gathers items 4, 5 and
+D4 of this list into one piece, spiked first; it is not part of piece 1.
+
 ## 11. What is red today, measured
 
 *Measured: `bazel test //... --keep_going` on the working branch, code at `46a364e6` (builds 1, 3 and 4 and the landing
