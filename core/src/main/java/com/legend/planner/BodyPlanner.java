@@ -274,8 +274,8 @@ public final class BodyPlanner {
     }
 
     /** {@code body} with its last statement, an {@code execute(...)} of a relation-rooted query at its root, read as
-     *  its frame's chain where {@code frameAnswered} (a test program's answer: {@code ProductStatements.prepare}); as it
-     *  is otherwise. */
+     *  its frame's chain where {@code frameAnswered} (a test program's answer: {@code ProductStatements.prepare}); as
+     *  it is otherwise. */
     private static List<TypedSpec> frameAnswered(List<TypedSpec> body,
             com.legend.compiler.spec.ResultEnvelopeSplice.@Nullable Frames frames, boolean frameAnswered) {
         if (!frameAnswered || body.isEmpty()
