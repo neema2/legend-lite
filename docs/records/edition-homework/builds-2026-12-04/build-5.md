@@ -239,6 +239,75 @@ the type-checker alone): as FLAG they keep the headline from reaching zero. Prop
 - **A route's constant the planner words its refusal by:** `edge.TestDataRoutes` calls `TestDataPlanner.seed(...,
   viewRoot = true, ...)` where the test runner passes `false` (a FLAG row of M6).
 
+## THE FINISH TABLE (a proposal; nothing in it is ruled)
+
+The orchestrator's ask (2026-12-04): "for EVERY hook type: the place you propose (one of the goal's places, named as one
+class) or LAYER (a part of the product every door passes through: say which layer and why a product would have it with
+no compatibility at all) or TO GO (which build deletes it) ... The bottom line of the table is what the headline would
+read after builds 2 and 3 land if the user accepts the proposal, and exactly what is left." It is measured, not
+reckoned: the guard's `PROPOSED` map and its report test `theFinishTableReportsTheProposal` (the test's undeclared
+output `one-seam-finish-table.txt`), the same measure run with the proposed places. A LAYER's calls are reported, not
+counted (the user's list, C2); a type TO GO is counted until its build lands.
+
+On the merged tree (`105b8e4`):
+
+| Hook type | Proposal | Place / layer: the one class, and why | Now | Counted under it | Reported at a layer |
+|---|---|---|---|---|---|
+| `compiler.spec.CrossTypeRule` | LAYER | the type-checker applying its comparison rule (the edition rows' reader): every door's code is typed, and a product type-checks with no compatibility | 1 | 0 | 15 |
+| `compiler.spec.NativeDispatch$Routine` | TO GO | build 3 (the plan texts' hooks) | 1 | 0 | 0 |
+| `compiler.spec.OrderedAsserts$AtAssert` | DOOR_INPUT | compiler.spec.OrderedAsserts: a door's rewrite of an order-dependent assert (program -> program); the product refuses it | 3 | 0 | 0 |
+| `compiler.spec.edition.EditionRows` | LAYER | the type-checker reading the edition rows: every door's code is typed in its edition, lite's own rows included | 1 | 0 | 26 |
+| `compiler.spec.typed.TypedJudgedAtEdge$Judgment` | DOOR_INPUT | compiler.spec.typed.TypedJudgedAtEdge: the door's record on the SQL-text assert's node, opaque between the door and the edge | 0 | 0 | 0 |
+| `compiler.spec.typed.TypedPrinted$Print` | PRESENTER | testplan.JudgePlans: the door's note of the print it took off, read where a side is planned for the edge to print (JudgePlans: "the one place that sees both") | 5 | 0 | 0 |
+| `database.PlanStyle$Writers` | LAYER | the SQL writer: every door's statements are written by a dialect chosen by connection data; the harness supplies H2's as one more | 9 | 0 | 9 |
+| `error.ErrorRecord$Words` | LAYER | an error worded from its record: every door words the product's errors | 0 | 0 | 1 |
+| `planner.AfterInlining` | TO GO | build 3 (the step after inlining, deleted whole) | 0 | 0 | 0 |
+| `result.ResultSink` | LAYER | the result writer: every door's answer is streamed to the writer it asks for (JSON, CSV, Arrow are the product's own) | 1 | 0 | 15 |
+| `server.LegendHttpServer$Mount` | DOOR_INPUT | server.LegendHttpServer: which doors a server serves | 0 | 0 | 0 |
+| `server.LegendHttpServer$Routes` | DOOR_INPUT | server.LegendHttpServer: which doors a server serves | 0 | 0 | 0 |
+| `server.LiteV1Api$Models` | DOOR_INPUT | server.LiteV1Api: how lite's routes read their model, reused by legend-engine's door with its own input | 6 | 1 | 0 |
+| `server.LiteV1Api$Runner` | DOOR_INPUT | server.LiteV1Api: lite's routes' runner, reused by legend-engine's door | 0 | 0 | 0 |
+| `server.LiteV1Planning$Runner` | DOOR_INPUT | server.LiteV1Api: lite's routes' planning runner, reused by legend-engine's door | 2 | 1 | 0 |
+| `server.MountProvider` | DOOR_INPUT | server.LegendHttpServer: which doors a server serves | 0 | 0 | 0 |
+| `sql.SqlRewriter` | TO GO | build 3 (its edge subclass, edge.InProtocol, deleted) | 1 | 0 | 0 |
+| `sql.dialect.AnsiSqlRenderer` | LAYER | the SQL writer (the harness's H2 text subclasses the product's dialects) | 11 | 0 | 11 |
+| `sql.dialect.DuckDb` | LAYER | the SQL writer (the harness's H2 text subclasses the product's DuckDB dialect) | 2 | 0 | 2 |
+| `sql.dialect.Postgres` | LAYER | the SQL writer (the harness's H2 text subclasses the product's Postgres dialect) | 0 | 0 | 0 |
+| `sql.dialect.SqlDialect` | LAYER | the SQL writer: every door's statements are written by the product's dialects, one a database, with no compatibility at all | 119 | 0 | 119 |
+| `test.Audience` | HARNESS | test.PureTestRunner: the harness's door table, read at the runner's entry | 0 | 0 | 0 |
+| `testdatagen.TestDataPlanner$Queries` | DOOR_INPUT | testdatagen.TestDataPlanner: the test-data route planning its seed's queries in its code's edition | 2 | 0 | 0 |
+| `testdatagen.TestDataPlanner$Views` | DOOR_INPUT | testdatagen.TestDataPlanner: the test-data route fetching a view | 1 | 0 | 0 |
+| `testexec.EdgeHearing` | HARNESS | testexec.BodyRun: the run's one hearing of the harness, at an assert (print, word, judge) | 5 | 1 | 0 |
+| `testexec.EdgeRun` | HARNESS | testexec.TestRunner: the harness's run, opened once at the run's entry | 3 | 0 | 0 |
+| `testexecutionplan.Edge` | HARNESS | testexec.TestRunner: the referee's ledger the run records | 9 | 4 | 0 |
+| `testexecutionplan.Extension` | LAYER | the test plan's codec: a test plan is portable data (goal G11) and carries a harness's record as an opaque extension, read back by that harness alone (a plan format's extension point; as a place, every codec caller is a way in) | 2 | 0 | 2 |
+| `testexecutionplan.ExtensionCodec` | LAYER | the test plan's codec: the harness's record's reader and writer, found by the codec | 4 | 0 | 4 |
+| `testplan.UpstreamPlans` | HARNESS | testplan.SeedSqlForms: legend-engine's setup SQL for a seed (setUpDataSqls), the harness's; its plan texts go with build 3 | 9 | 5 | 0 |
+
+**The bottom line on the merged tree:** calls from outside a hook's place 12 -> 0 under the proposal (197 now); 204
+reported at a LAYER (the SQL writer 141, the type-checker's reader 41, the result writer 15, the test plan's codec 6, an
+error's words 1); TO GO 8 (the step after inlining 6, `NativeDispatch$Routine` 1, `SqlRewriter` 1). Ways into each point
+under the proposal: DOOR_INPUT 6 -> 1, HARNESS 7 -> 1.
+
+BUILD3_BOTTOM
+
+**Exactly what is left, and what it means for the definition the user rules:**
+- `LiteV1Planning` reads the model and runs on its own (2 calls), beside `LiteV1Api`, the proposed place: the lite
+  routes' two classes would be one place, or the planning half routed through the route.
+- `TestRunner$Moved#printed` calls the run's hearing outside `BodyRun`, the hearing's proposed place (1): the run's three
+  calls to the harness at an assert (print, word, judge) in one class.
+- `TestDoor#planned` asks the referee's ledger recorder (`testexecutionplan.Edge`) at PLANNING (3, and the test
+  planner's call of it, 1), where its place is the run: the ledger asked at two times, planning and run.
+- `UpstreamPlans` (legend-engine's seed SQL, the harness's): the test planner's `check` and its callers through the
+  wrapper (TestPlanner#plan, TestExecution's two), and, until build 3 lands, `afterInlining`.
+- The ways in: DOOR_INPUT's six are lite's own roads into product features that host a door's hook (lite's server route
+  and the authored door into `LiteV1Api`, the test runner into `TestDataPlanner` and into `OrderedAsserts`): those
+  features are LAYERs with a door's variant, or the variant moves to the door before the planner. HARNESS's are the test
+  door's three entries into `TestRunner` and two assert judges into `BodyRun`.
+- 21 of the 30 hook types have no place in `PLACES` today; under the proposal every one has a fate. The definition the
+  user rules: a POINT counts its calls and its ways in to zero and one; a LAYER is reported; a type TO GO counts until
+  deleted.
+
 ## The places (`PLACES`): a proposal, not ruled
 
 | Hook type | Place | Kind | The one class |
@@ -326,11 +395,24 @@ Not touched: `OneSeamLedgerTest` (it stays as it is until the user retires it), 
 
 ## What was run
 
-RUNS
+- The guard alone, on each commit of the branch: `bazel test //compatibility/test-runner:guardrails
+  --test_filter=OneSeamScoreboardTest` -- 15 of 15 on `31274cb` (the report, the finish table, the seven pinned measures,
+  the six bites).
+- The guard copied into a scratch worktree (nothing committed there, the worktree and its output base deleted after),
+  for its report and its finish table: the base `8e9252d`, build 4 merged `d44b2af`, build 3's head `d0dd56e`.
+FULL_GUARDS
+- Not run: the corpus lanes, PCT, the database lanes, `//gates:local`. This build changes no main code: no answer can
+  move. `OneEqualityLedgerTest` is red by design on the merged tree (12,112 against its pin 12,070, the user's to rule;
+  not touched); `//core:guardrails_edge`'s `thePlanHandlesScansLetTheRawSqlRefusalThrough` red on the base (not this
+  build's).
 
 ## The full listing
 
 `build-5-scoreboard-105b8e4.txt` beside this page: the report the guard writes (the test's undeclared outputs,
 `one-seam-scoreboard.txt`): the headline, the table per hook type, the ways into each place, every list in full, every
 call from outside a hook's place by its class, method and line, and the measure written as the pins are.
-LISTINGS
+Beside it: `build-5-finish-table-105b8e4.txt` (the finish table in full, every call that remains under the
+proposal and every way into each point), `build-5-scoreboard-8e9252d.txt`, `build-5-scoreboard-d44b2af.txt` and
+`build-5-scoreboard-d0dd56e.txt` (the guard's report on the base, with build 4 merged and on build 3's head;
+`build-5-finish-table-d0dd56e.txt` beside the last), and `build-5-flag-doors.tsv` (the 64 rows of M6 with their kinds
+and reasons, as pinned).

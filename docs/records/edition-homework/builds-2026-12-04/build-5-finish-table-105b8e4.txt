@@ -1,0 +1,62 @@
+THE FINISH TABLE (a proposal; nothing in it is ruled)
+
+hook type                                          fate   place              now counted   layer  the one class / why
+compiler.spec.CrossTypeRule                        LAYER  -                    1       0      15  the type-checker applying its comparison rule (the edition rows' reader): every door's code is typed, and a product type-checks with no compatibility
+compiler.spec.NativeDispatch$Routine               TO_GO  -                    1       0       0  build 3 (the plan texts' hooks)
+compiler.spec.OrderedAsserts$AtAssert              PLACE  DOOR_INPUT           3       0       0  compiler.spec.OrderedAsserts: a door's rewrite of an order-dependent assert (program -> program); the product refuses it
+compiler.spec.edition.EditionRows                  LAYER  -                    1       0      26  the type-checker reading the edition rows: every door's code is typed in its edition, lite's own rows included
+compiler.spec.typed.TypedJudgedAtEdge$Judgment     PLACE  DOOR_INPUT           0       0       0  compiler.spec.typed.TypedJudgedAtEdge: the door's record on the SQL-text assert's node, opaque between the door and the edge
+compiler.spec.typed.TypedPrinted$Print             PLACE  PRESENTER            5       0       0  testplan.JudgePlans: the door's note of the print it took off, read where a side is planned for the edge to print (JudgePlans: "the one place that sees both")
+database.PlanStyle$Writers                         LAYER  -                    9       0       9  the SQL writer: every door's statements are written by a dialect chosen by connection data; the harness supplies H2's as one more
+error.ErrorRecord$Words                            LAYER  -                    0       0       1  an error worded from its record: every door words the product's errors
+planner.AfterInlining                              TO_GO  -                    0       0       0  build 3 (the step after inlining, deleted whole)
+result.ResultSink                                  LAYER  -                    1       0      15  the result writer: every door's answer is streamed to the writer it asks for (JSON, CSV, Arrow are the product's own)
+server.LegendHttpServer$Mount                      PLACE  DOOR_INPUT           0       0       0  server.LegendHttpServer: which doors a server serves
+server.LegendHttpServer$Routes                     PLACE  DOOR_INPUT           0       0       0  server.LegendHttpServer: which doors a server serves
+server.LiteV1Api$Models                            PLACE  DOOR_INPUT           6       1       0  server.LiteV1Api: how lite's routes read their model, reused by legend-engine's door with its own input
+        remains  com.legend.server.LiteV1Planning#queryRun:155 -> with
+server.LiteV1Api$Runner                            PLACE  DOOR_INPUT           0       0       0  server.LiteV1Api: lite's routes' runner, reused by legend-engine's door
+server.LiteV1Planning$Runner                       PLACE  DOOR_INPUT           2       1       0  server.LiteV1Api: lite's routes' planning runner, reused by legend-engine's door
+        remains  com.legend.server.LiteV1Planning#queryRun:160 -> run
+server.MountProvider                               PLACE  DOOR_INPUT           0       0       0  server.LegendHttpServer: which doors a server serves
+sql.SqlRewriter                                    TO_GO  -                    1       0       0  build 3 (its edge subclass, edge.InProtocol, deleted)
+sql.dialect.AnsiSqlRenderer                        LAYER  -                   11       0      11  the SQL writer (the harness's H2 text subclasses the product's dialects)
+sql.dialect.DuckDb                                 LAYER  -                    2       0       2  the SQL writer (the harness's H2 text subclasses the product's DuckDB dialect)
+sql.dialect.Postgres                               LAYER  -                    0       0       0  the SQL writer (the harness's H2 text subclasses the product's Postgres dialect)
+sql.dialect.SqlDialect                             LAYER  -                  119       0     119  the SQL writer: every door's statements are written by the product's dialects, one a database, with no compatibility at all
+test.Audience                                      PLACE  HARNESS              0       0       0  test.PureTestRunner: the harness's door table, read at the runner's entry
+testdatagen.TestDataPlanner$Queries                PLACE  DOOR_INPUT           2       0       0  testdatagen.TestDataPlanner: the test-data route planning its seed's queries in its code's edition
+testdatagen.TestDataPlanner$Views                  PLACE  DOOR_INPUT           1       0       0  testdatagen.TestDataPlanner: the test-data route fetching a view
+testexec.EdgeHearing                               PLACE  HARNESS              5       1       0  testexec.BodyRun: the run's one hearing of the harness, at an assert (print, word, judge)
+        remains  com.legend.testexec.TestRunner$Moved#printed:334 -> printed
+testexec.EdgeRun                                   PLACE  HARNESS              3       0       0  testexec.TestRunner: the harness's run, opened once at the run's entry
+testexecutionplan.Edge                             PLACE  HARNESS              9       4       0  testexec.TestRunner: the referee's ledger the run records
+        remains  com.legend.testplan.TestDoor#planned:181 -> seed
+        remains  com.legend.testplan.TestDoor#planned:177 -> effect
+        remains  com.legend.testplan.TestDoor#planned:175 -> records
+        remains  com.legend.testplan.TestPlanner#plan:200 -> TestDoor.planned (a wrapper)
+testexecutionplan.Extension                        LAYER  -                    2       0       2  the test plan's codec: a test plan is portable data (goal G11) and carries a harness's record as an opaque extension, read back by that harness alone (a plan format's extension point; as a place, every codec caller is a way in)
+testexecutionplan.ExtensionCodec                   LAYER  -                    4       0       4  the test plan's codec: the harness's record's reader and writer, found by the codec
+testplan.UpstreamPlans                             PLACE  HARNESS              9       5       0  testplan.SeedSqlForms: legend-engine's setup SQL for a seed (setUpDataSqls), the harness's; its plan texts go with build 3
+        remains  com.legend.testplan.TestPlanner#plan:54 -> check
+        remains  com.legend.testplan.TestPlanner#afterInlining:275 -> afterInlining
+        remains  com.legend.testdoor.TestExecution#runProgram:49 -> TestPlanner.plan (a wrapper)
+        remains  com.legend.testdoor.TestExecution#planBody:91 -> TestPlanner.plan (a wrapper)
+        remains  com.legend.testplan.BodyDriver$ExecEnv#of:80 -> TestPlanner.afterInlining (a wrapper)
+
+THE BOTTOM LINE, if the user accepts the proposal and the types TO GO are deleted by their builds:
+  calls from outside a hook's place 12 -> 0 (now 197); reported at a LAYER 204; TO GO 8 (counted until their builds land); hook types with no proposal 0
+  ways into each point under the proposal: AFTER_INLINING 0 -> 1; DOOR_INPUT 6 -> 1; HARNESS 7 -> 1;
+      DOOR_INPUT way in  com.legend.server.LegendHttpServer$LiteHandler#handle:394 -> LiteV1Api.route
+      DOOR_INPUT way in  com.legend.testplan.BodyDriver#helperAssertRoot:306 -> OrderedAsserts.rewrite
+      DOOR_INPUT way in  com.legend.testplan.GeneratedTestData#generated:211 -> TestDataPlanner.plan
+      DOOR_INPUT way in  com.legend.testplan.GeneratedTestData#seedStrings:102 -> TestDataPlanner.seed
+      DOOR_INPUT way in  com.legend.testplan.TestPlanner#lifted:256 -> OrderedAsserts.refuse
+      DOOR_INPUT way in  planner.Boundary#operate:108 -> LiteV1Api.operate
+      HARNESS way in  com.legend.testdoor.TestExecution#runBody:99 -> TestRunner.run
+      HARNESS way in  com.legend.testdoor.TestExecution#runFixture:106 -> TestRunner.run
+      HARNESS way in  com.legend.testdoor.TestExecution#runProgram:49 -> TestRunner.runOpening
+      HARNESS way in  com.legend.testexec.AssertErrorRuns#judged:77 -> BodyRun.caughtMessage
+      HARNESS way in  com.legend.testexec.HostJudgments#judge:310 -> BodyRun.judged
+      HARNESS way in  com.legend.testplan.BodyDriver#effectArms:549 -> SeedSqlForms.assertForm (a method reference)
+      HARNESS way in  com.legend.testplan.BodyDriver#effectArms:550 -> SeedSqlForms.assertForm (a method reference)
