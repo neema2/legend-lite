@@ -245,7 +245,7 @@ public final class ReplayReferee implements com.legend.compat.SqlReplayReferee {
      * database read its copy), the undo run on every exit, the copy
      * deleted. No Java reads the file's cells.
      */
-    private static void replay(Statement st, com.legend.compat.RawLedger.Raw seed) throws SQLException {
+    static void replay(Statement st, com.legend.compat.RawLedger.Raw seed) throws SQLException {
         com.legend.compat.RawLedger.FileRead read = seed.read();
         if (read == null) {
             for (String one : seed.sql().split(";\\s*\n|;\\s*$")) {
@@ -309,6 +309,7 @@ public final class ReplayReferee implements com.legend.compat.SqlReplayReferee {
                     null);
         }
         RefereeVerify.enumPrecheck(enumColumns, enumDecode);
+        ProductGolden.replaying(seeds, extraSeeds);   // SPIKE: what a deferred read replays
         MirrorState mirror = MIRROR;
         if (mirror != null && !mirror.suspended) {
             // INCREMENTAL path: extras run OUTSIDE the cursor (§9a) —

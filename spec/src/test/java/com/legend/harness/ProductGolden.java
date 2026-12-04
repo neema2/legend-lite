@@ -46,6 +46,75 @@ final class ProductGolden {
         return c;
     }
 
+    /** One golden the referee compared during a body's run, kept for the product's read after it. */
+    record Deferred(String golden, TypedSide ours, com.legend.compat.SqlReplayReferee.ReplayFacts facts,
+            Map<Integer, Map<String, String>> enumDecode, String old,
+            List<com.legend.compat.RawLedger.Raw> seeds, List<String> extras) {
+    }
+
+    private record Replaying(List<com.legend.compat.RawLedger.Raw> seeds, List<String> extras) {
+    }
+
+    private static final ThreadLocal<Replaying> REPLAYING = new ThreadLocal<>();
+    private static final ThreadLocal<List<Deferred>> DEFERRED = ThreadLocal.withInitial(ArrayList::new);
+
+    /** What the referee's next verify replays (its seeds and its per-verify extras). */
+    static void replaying(java.util.@com.legend.base.Nullable List<com.legend.compat.RawLedger.Raw> seeds,
+            java.util.@com.legend.base.Nullable List<String> extras) {
+        REPLAYING.set(new Replaying(seeds == null ? List.of() : List.copyOf(seeds),
+                extras == null ? List.of() : List.copyOf(extras)));
+    }
+
+    /** A golden the referee compared, kept with what it replayed; one with no replay context (a plan's replay) is
+     *  counted and not kept. */
+    static void defer(String golden, TypedSide ours, com.legend.compat.SqlReplayReferee.ReplayFacts facts,
+            Map<Integer, Map<String, String>> enumDecode, String old) {
+        Replaying r = REPLAYING.get();
+        REPLAYING.remove();
+        if (r == null) {
+            System.err.println("[referee-spike] new\t" + com.legend.base.Attribution.now() + "\t" + old
+                    + "\tUNMEASURED\tno replay context (a plan's replay)");
+            return;
+        }
+        DEFERRED.get().add(new Deferred(golden, ours, facts, enumDecode, old, r.seeds(), r.extras()));
+    }
+
+    /** Each golden {@code test}'s referee compared, read by the product on a fresh referee connection (the product's
+     *  own H2, legend-engine's settings) replayed from the test's ledger, and judged by the product's comparison: one
+     *  {@code [referee-spike] new} line each. Outside any run (the body's has returned). */
+    static void judgeDeferred(String test) {
+        List<Deferred> all = new ArrayList<>(DEFERRED.get());
+        DEFERRED.get().clear();
+        for (Deferred d : all) {
+            String now;
+            String why;
+            try (Connection c = com.legend.testbackend.RefereeBackend.instance().openReferee("spike"
+                    + System.nanoTime()); java.sql.Statement st = c.createStatement()) {
+                for (com.legend.compat.RawLedger.Raw seed : d.seeds()) {
+                    ReplayReferee.replay(st, seed);
+                }
+                for (String x : d.extras()) {
+                    st.execute(x);
+                }
+                if (d.facts().population() != null) {
+                    now = "DECLINED";
+                    why = "paged: page membership is not a comparison the product has";
+                } else {
+                    why = judge(read(c, d.golden()), d.ours(), d.facts().ordered(), d.enumDecode());
+                    now = why == null ? "MATCH" : "DIVERGED";
+                }
+            } catch (Refused e) {
+                now = "DECLINED";
+                why = e.getMessage();
+            } catch (java.sql.SQLException | RuntimeException e) {
+                now = "SETUP";
+                why = e.getClass().getSimpleName() + ": " + e.getMessage();
+            }
+            System.err.println("[referee-spike] new\t" + test + "\t" + d.old() + "\t" + now + "\t"
+                    + (why == null ? "" : why.replace('\t', ' ').replace('\n', ' ')));
+        }
+    }
+
     /** A golden's rows as the product reads them. */
     record Read(List<ExecutionPlan.Column> columns, List<List<Object>> rows) {
     }

@@ -733,42 +733,26 @@ public final class RefereeVerify {
     /** Run the golden SELECT on {@code st}, compare rows with the frame
      * as ORDER-INSENSITIVE multisets of normalized cells (shared by the
      * replay referee and the session-direct verify). */
-    /** SPIKE (the referee rebuild, step 1, 2026-12-04): the golden read by the product and judged by the product's
-     *  comparison ({@link ProductGolden}); the referee's own comparison run beside it for the record only. Both
-     *  verdicts printed ({@code [referee-spike] new}); the product's decides. */
+    /** SPIKE (the referee rebuild, step 1, 2026-12-04): the referee's comparison decides, as on the base; each golden
+     *  it compares is recorded ({@link ProductGolden#defer}) and, once the body's run has returned, read by the product
+     *  and judged by the product's comparison ({@link ProductGolden#judgeDeferred}): a run starts no run and a run plans
+     *  nothing (RunScope's rules 1 and 4), so the product's read of a golden can only be a step of the body's own plan
+     *  -- the design -- or a program of its own after the body's run, which is what this measures. */
     private static @com.legend.base.Nullable String goldenRowsCompare(Statement st,
             String goldenSql, TypedSide tab,
             java.util.Map<Integer, java.util.Map<String, String>> enumDecode,
             com.legend.compat.SqlReplayReferee.ReplayFacts facts)
             throws SQLException {
-        String product;
-        boolean refused = false;
-        try {
-            product = facts.population() != null
-                    ? "paged: page membership is not a comparison the product has"
-                    : ProductGolden.judge(ProductGolden.read(st.getConnection(), goldenSql), tab, facts.ordered(),
-                            enumDecode);
-            if (facts.population() != null) {
-                refused = true;
-            }
-        } catch (ProductGolden.Refused e) {
-            product = e.getMessage();
-            refused = true;
-        }
         String old;
         try {
-            old = goldenRowsCompareOld(st, goldenSql, tab, enumDecode, facts);
-            old = old == null ? "MATCH" : "DIVERGED";
+            String v = goldenRowsCompareOld(st, goldenSql, tab, enumDecode, facts);
+            old = v == null ? "MATCH" : "DIVERGED";
+            ProductGolden.defer(goldenSql, tab, facts, enumDecode, old);
+            return v;
         } catch (Unverifiable e) {
-            old = "DECLINED";
+            ProductGolden.defer(goldenSql, tab, facts, enumDecode, "DECLINED");
+            throw e;
         }
-        String now = refused ? "DECLINED" : product == null ? "MATCH" : "DIVERGED";
-        System.err.println("[referee-spike] new\t" + CURRENT_TEST.get() + "\t" + old + "\t" + now + "\t"
-                + (product == null ? "" : product.replace('\t', ' ').replace('\n', ' ')));
-        if (refused) {
-            throw new Unverifiable("product-golden: " + product, null);
-        }
-        return product;
     }
 
     private static @com.legend.base.Nullable String goldenRowsCompareOld(Statement st,

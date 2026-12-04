@@ -662,6 +662,9 @@ public final class MinimalCorpus {
                     }
                 }
             }
+            // SPIKE (the referee rebuild, step 1): the goldens this test's referee compared, read by the product and
+            // judged by the product's comparison, now that the body's run has returned
+            com.legend.harness.ProductGolden.judgeDeferred(t.fqn());
             com.legend.harness.RefereeVerify.CURRENT_TEST.remove();
         }
 
