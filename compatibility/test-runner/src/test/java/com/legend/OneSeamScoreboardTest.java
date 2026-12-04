@@ -975,7 +975,7 @@ class OneSeamScoreboardTest {
      *  with its reason beside it, and the guard checks mechanically what it can (EDGE_ALONE and EDITION). A new row is
      *  added with a dated note; a row of kind FLAG, or a row re-kinded FROM FLAG, only on the user's word. The first
      *  reading, 2026-12-04 (build 5), on the working branch with builds 4 and 1 merged (105b8e4): 64 rows, 45 code units;
-     *  the kinds as the orchestrator ruled them the same day (DATA 47, EDITION 7, FLAG 6, EDGE_ALONE 4). */
+     *  the kinds as the orchestrator ruled them the same day (DATA 48, EDITION 7, FLAG 5, EDGE_ALONE 4). */
     static final Map<String, Kinded> FLAG_DOORS = Map.ofEntries(
             Map.entry("com.legend.Compiler.compileFailures(com.legend.protocol.Protocol$PureModelContextData, com.legend.compiler.spec.edition.Edition) <- com.legend.edge.ModelInput",
                     new Kinded(DoorKind.EDITION, "the door sets the edition its code is typed in, read by the type-checker's one reader")),
@@ -1036,7 +1036,7 @@ class OneSeamScoreboardTest {
             Map.entry("record com.legend.compiler.spec.edition.EditionRows$WhenTyped.<init>(com.legend.compiler.spec.edition.EditionRows$Fact, com.legend.model.FunctionId, java.lang.String) <- com.legend.edge.EmptyCellTexts",
                     new Kinded(DoorKind.EDITION, "an edition row's own data, read by the type-checker's one reader")),
             Map.entry("record com.legend.compiler.spec.typed.ExecutionContext$PostProcessors.<init>(java.util.Map, boolean, boolean) <- com.legend.compat.SqlTextAtTheDoor",
-                    new Kinded(DoorKind.FLAG, "the door installs legend-engine's nonExecutable post-processor the program never wrote, and the planner applies it (ProductStatements, BodyPlanner). Status: for the user: what it does and whether it can go (asked of build 1's session)")),
+                    new Kinded(DoorKind.DATA, "a program-level post-processor the product reads from a program's own connection (ContextReading.postProcessors); the door writes it for the one function legend-engine defines by it, toNonExecutableSQLString (toSQLString.pure:83-86)")),
             Map.entry("record com.legend.compiler.spec.typed.ExecutionContext.<init>(java.util.Optional, java.util.Optional, java.util.List, java.util.Map, java.util.List, java.util.List, com.legend.compiler.spec.typed.ExecutionContext$PlanConnection, boolean, java.lang.String, java.lang.String, com.legend.compiler.spec.typed.TypedNewInstance, java.lang.String, boolean, java.util.List, com.legend.compiler.spec.typed.ExecutionContext$PostProcessors, java.util.Set) <- com.legend.compat.SqlTextAtTheDoor",
                     new Kinded(DoorKind.DATA, "a copy of the program's own context, its booleans as written; the door's choice is the PostProcessors row")),
             Map.entry("record com.legend.compiler.spec.typed.TypedCBoolean.<init>(boolean, com.legend.compiler.element.type.ExprType) <- com.legend.compat.LineageTreeLines",
@@ -1107,7 +1107,7 @@ class OneSeamScoreboardTest {
                     new Kinded(DoorKind.EDGE_ALONE, "made by the edge alone (the ruled hook EdgeHearing#printed's answer, build C)")));
 
     /** M6's headline: the rows of kind FLAG (target none). */
-    static final int FLAG_DOORS_OF_KIND_FLAG = 6;   // 2026-12-04, build 5's first reading (105b8e4), the orchestrator's kinds
+    static final int FLAG_DOORS_OF_KIND_FLAG = 5;   // 2026-12-04, build 5's first reading (105b8e4), the orchestrator's kinds (row 10, the door's nonExecutable post-processor, re-kinded DATA on build 1's measurement)
 
     /** Whether {@code door} is the edition's, mechanically: a parameter typed {@code Edition}, or an owner that is
      *  {@code EditionRows} or nested in it. */
