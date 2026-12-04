@@ -44,3 +44,75 @@ javadoc names this limit since this merge.
 **Hidden switches added: none** (the seven measures before and after): no hook type, flag, named object, function door,
 flag door or edge-only check is added or moved; the only moves are the hearing's counts and the harness's ways in,
 above.
+
+**Found running the system guards after (b): a second guard refuses it too.** `SystemEditionReadsLedgerTest` ("a new
+read of the edition after the type-checker ... this ledger grows only on the user's word") reads a NEW key,
+`testexec.BodyRun -> testexec.EdgeHearing.printed` 0 -> 1, beside the key it replaces,
+`testexec.TestRunner -> testexec.EdgeHearing.printed` (1 -> 0): the same one read, moved from `TestRunner` to `BodyRun`.
+Left standing, pending the user's word, as the scoreboard's lines are.
+
+## (a) Lite's own paths and the held models handed to the product's tab boundary (`planner.Boundary`)
+
+**Why the two types were hooks.** `server.LiteV1Api.Models` and `server.LiteV1Planning.Runner` were hook types for ONE
+reason, found by reading: the WebAssembly edge (`com.legend.edge.wasm.EdgeBoundary#pureV1`) re-served lite's own
+`/api/lite/v1/*` paths with its own copy of the tab's held models (an anonymous `Models` delegating to
+`planner.Boundary.withModelText`) and its own refusing runner (a lambda), and handed that copy to legend-engine's routes
+too.
+
+**What changed.**
+- `planner.Boundary` (the product's tab boundary) gains `liteV1(path, body)` -- `LiteV1Api.route` with the refusing
+  runner, its words moved verbatim, on the boundary's own held models -- and `heldModels()`, its held models as a route
+  reads a model's text. `withModelText`, which only the edge's copy called, is deleted.
+- `EdgeBoundary#pureV1` answers legend-engine's paths with `PureV1Routes.route(..., Boundary.heldModels())` and lite's
+  own with `Boundary.liteV1(path, body)`; its copy of the models and its refusing runner are deleted. No edge class
+  implements either type any more.
+- The moved route plans as the server's route does (`TypedQuery::projectPlan`), as the edge's did; the tab's own
+  exports plan with `TypedQuery::executionPlan`. That difference is older than this change and unchanged by it.
+
+**The refusal keeps its words, pinned before and after.** `wasm/engine_routes.mjs` asks the engine module lite's
+`query/run` (one request added, `f443ed1`); its answer -- `500`, kind `internal`, "IllegalArgumentException: this engine
+runs no query itself: the host runs the plan (query/plan) with its own runner" -- was captured from the module BEFORE
+the move and pinned in `wasm/engine-routes.json` with a dated note (`dd3f0d6`; every other pin captured again then,
+identical); `//wasm:engine_routes_test` passes with all 36 pins after the move.
+
+**Members only the edge calls (asked: no READ_API row silently).** `planner.Boundary.liteV1(String, String)` and
+`planner.Boundary.heldModels()` are public members only `EdgeBoundary` calls; the tab's own exports (`TabExports`) use
+neither (they reach lite's operations through `Boundary.modelCheck`, `queryParse` and the rest, over the one road
+`LiteV1Api.operate`). `EdgeOnlyMembersTest` counts members of `com.legend.*` classes alone, so it does not see
+`planner.*` (the deleted `withModelText` stood the same way): no row is needed and none is added. Whether the edge-only
+census should read the authored doors' `planner` package is the user's to rule.
+
+**Guard files changed with it, each by its own rule.**
+- `PlannerSurfaceTest`: the boundary's doors list `heldModels` and `liteV1` where it listed `withModelText`; `liteV1`'s
+  body, lite's own routes' bodies dispatched by path, is named in `CLOSED_ROUTE_FILES` (each route CLOSED by its row of
+  `LITE_ROUTES`), since a path-routed body must be named open or closed.
+- `OneSeamLedgerTest` (the first guard): its two rows unpinned ("gone (unpin it)", its own shrink rule): hooks 28 -> 26.
+  Its only edit; it is not retired.
+- `OneSeamScoreboardTest`: re-pinned for (a)'s deletions alone, each with a dated note; (b)'s lines left at their values
+  before (b), refused. Two labels left with their types ("gone with its hook type", a rule the guard gained
+  for this: a deleted type's label leaves with it; a label that moves while its type stays is still refused).
+
+**The seven measures before and after (a)** (pins, the guard's branch at `d956d80` against this branch):
+
+| Measure | Before | After (a) |
+|---|---|---|
+| M1 hook types | 30 | 28 (`LiteV1Api$Models`, `LiteV1Planning$Runner` gone) |
+| M2 raw / method level / counted / at a layer | 639 / 398 / 60 / 533 | 630 / 389 / 58 / 533 |
+| M3 ways into DOOR_INPUT | 5 | 2 (the lite route's three ways in left with its hook types; the server's two remain) |
+| M4 flags (raw / method level) | 24 / 5 | 24 / 5 |
+| named objects | 9 (29 reads) | 8 (28: `LiteV1Api$Models.COMPILED` is no hook's object now) |
+| M5 function doors | 13 (17 rows) | 12 (16: `planner.Boundary.withModelText` deleted) |
+| M6 flag doors | 64 rows, FLAG 8 | 64 rows, FLAG 8 |
+| M7 edge-only checks and class tests | 27 | 27 |
+
+**Hidden switches added: none.** Every move is down; no hook type, flag, named object, function door, flag door or
+check is added. The two new public members are the tab boundary's (product), and the refusing runner now implemented by
+the product is no hook (no edge class implements its type).
+
+**What was run (this branch, with (a) and (b)).** `//wasm:engine_routes_test`, `//wasm:differential_test`,
+`//wasm:round_trip_test` (its legend-engine and legend-pure archives seeded by `tools/cloud-distdir.sh`),
+`//wasm:product_module_test`, `//wasm:conformance_test`, `//core:lite_api_conformance_test` (the server's and the tab's
+lite API answers against the conformance suite), `//core:guardrails`: all PASSED. `//compatibility/test-runner:guardrails`:
+every test but four -- `OneEqualityLedgerTest` (red by design on the working branch, not this build's), and three that
+are (b)'s refusals pending the user's word: the scoreboard's M2 and M3 lines above, and `SystemEditionReadsLedgerTest`'s
+new key.
