@@ -75,9 +75,7 @@ public final class BodyDriver {
                 com.legend.sql.dialect.SqlDialect dialect, PlanningOptions options) {
             return new ExecEnv(com.legend.planner.PlanEnv.of(ctx, runtimeFqn, dialect, options.style(),
                     options.features())
-                            .withOptions(options.options())
-                            // the step after inlining the run's door installed, or none (census C07b, 2026-12-03)
-                            .withAfterInlining(TestPlanner.afterInlining(options)),
+                            .withOptions(options.options()),
                     JudgePlans.target(com.legend.Compiler.executesOn(ctx, runtimeFqn), dialect),
                     options, null, null,
                     new com.legend.testplan.VerdictIds());
@@ -278,9 +276,9 @@ public final class BodyDriver {
         // code stamped where the door's edition stamps test bodies)
         java.util.List<TypedSpec> body = com.legend.planner.BodyPlanner.inlinedSide(bare, letPrefix, specs, env.plan(),
                 hook);
-        final java.util.List<com.legend.compiler.spec.typed.TypedSpec> stageEnv = body;
-        // the one step after inlining (census C07b, 2026-12-03): each statement handed out and taken back checked
-        body.replaceAll(b -> com.legend.planner.StepAfterInlining.handed(b, stageEnv, specs, env.plan()));
+        // a call of a function whose value the core does not compute refused by name (the step after inlining it was
+        // handed to went with build 3 of the one-edition program's commit Z, 2026-12-04)
+        body.replaceAll(com.legend.planner.StepAfterInlining::checked);
         TypedSpec preRoot = com.legend.compiler.spec.typed.Lets.bare(body.get(body.size() - 1));
         while (preRoot instanceof com.legend.compiler.spec.typed.TypedFrom pf) {
             preRoot = pf.source();

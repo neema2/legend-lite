@@ -199,7 +199,7 @@ public final class TestPlanner {
         try (var p = com.legend.base.RunScope.plans("a test body's program")) {
             plan = TestDoor.planned(typed, runtimeFqn, options.features(),
                     asserts == null ? TestDoor.Asserts.NONE : asserts, systemRouted, options.stores(),
-                    options.edge(), options.style(), facts, options.catalogPreloaded(), afterInlining(options));
+                    options.edge(), options.style(), facts, options.catalogPreloaded());
         }
         // the caller's sink for an answer a statement sends is asked for before anything is sent, as the walk asks
         // for it before its last statement runs (M5f's audit S1: a caller may refuse the shape); a constant's when the
@@ -268,12 +268,8 @@ public final class TestPlanner {
         return out.withOptions(all);
     }
 
-    /** The step the body's statements are handed to after inlining: the run's plan text's ({@link
-     *  PlanningOptions#upstreamPlans}: the tests' harness's, or the product's, which refuses), census C07b of the
-     *  one-edition program, 2026-12-03. */
-    static com.legend.planner.AfterInlining afterInlining(PlanningOptions options) {
-        return options.upstreamPlans().afterInlining();
-    }
+    // (afterInlining(options), the step the body's statements were handed to after inlining, census C07b of the
+    // one-edition program, 2026-12-03: deleted with the step, build 3 of the one-edition program's commit Z, 2026-12-04)
 
     /** Whether a statement of {@code typed}'s body is an assert judged at the edge that carries rows beside its compared
      *  sides ({@code TypedJudgedAtEdge}'s carried sides): the reads a body routed to the system store cannot make. */

@@ -140,6 +140,11 @@ class GuardNamesExistTest {
             Map.entry("OneEditionFinishLineTest.java | com.legend.planner.UpstreamPlans",
                     "held deleted (C07a and C07b, L7: the plan texts answered after inlining by the step the harness's"
                             + " door installs, planner.AfterInlining), 2026-12-03"),
+            // + 2026-12-04, build 3 of the one-edition program's commit Z (the orchestrator's item 2, under the user's
+            // ruling "Okay we can delete the second PlanGen"): the finish line's C07 row, its anchor deleted, held gone
+            Map.entry("OneEditionFinishLineTest.java | com.legend.planner.AfterInlining",
+                    "held deleted (C07, build 3's commit Z: the toDDL text answered at the compatibility door's input,"
+                            + " compat.UpstreamDdlTexts; the plan-text functions refused by name on every door), 2026-12-04"),
             Map.entry("OneEditionFinishLineTest.java | com.legend.database.PlanStyle#traceCell",
                     "held deleted (C05, L7: an activity's comment in legend-engine's words is its edition's), 2026-12-03"),
             Map.entry("OneEditionFinishLineTest.java | com.legend.result.ResultSink#execution",

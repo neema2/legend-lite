@@ -236,8 +236,10 @@ class ProductStatementsTest {
                 Databases.PLATFORM)), query);
         // legend-engine's DDL text is no door's (the one-edition program's C07, 2026-12-03, the user's "Yes to the first
         // two"; register S427): the query door refuses it by name in every style -- only the doors that run
-        // legend-engine's and legend-pure's own tests answer those tests' calls, after inlining (planner.AfterInlining). Until then the edge's plan style answered it
-        // here as a plan constant (phase D's O3, S309, 2026-11-13)
+        // legend-engine's and legend-pure's own tests answer those tests' calls, at their input since build 3 of the
+        // one-edition program's commit Z (2026-12-04: compat.UpstreamDdlTexts; after inlining, planner.AfterInlining,
+        // from C07 until then). Until C07 the edge's plan style answered it here as a plan constant (phase D's O3, S309,
+        // 2026-11-13)
         for (com.legend.testing.Lean.Door door : java.util.List.of(com.legend.testing.Lean.Door.LITE,
                 com.legend.testing.EdgeDoors.PURE)) {
             com.legend.error.NotImplementedException refused = assertThrows(

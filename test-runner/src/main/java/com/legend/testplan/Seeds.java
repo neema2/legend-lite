@@ -142,23 +142,14 @@ public final class Seeds {
         return coll.elements();
     }
 
-    /** {@link #ddlTextSource}'s elements spelled at planning, in order: a generator's text the step after inlining the
-     *  run's door installed answers ({@code planner.AfterInlining}: the tests' harness's, legend-engine's spelling from
-     *  the compiled store; the product's refuses by name -- census C07b, 2026-12-03: until then asked of the plan style's
-     *  facet), a literal folded. */
-    public static List<String> ddlTexts(List<TypedSpec> elements, List<TypedSpec> lets, ModelContext ctx,
-            com.legend.compiler.spec.SpecCompiler specs, com.legend.database.PlanStyle style,
-            com.legend.planner.AfterInlining afterInlining) {
-        com.legend.planner.PlanEnv env = com.legend.planner.ProductStatements.env(ctx, null, java.util.Set.of(),
-                java.util.Map.of(), style).withAfterInlining(afterInlining);
+    /** {@link #ddlTextSource}'s elements spelled at planning, in order: a literal folded. A generator's text is written
+     *  in the body at a compatibility door's input ({@code compat.UpstreamDdlTexts}, build 3 of the one-edition program's commit Z, 2026-12-04:
+     *  the step after inlining the run's door installed answered it until then); one left is refused by name. */
+    public static List<String> ddlTexts(List<TypedSpec> elements, List<TypedSpec> lets) {
         List<String> texts = new ArrayList<>(elements.size());
         for (TypedSpec e : elements) {
             if (e instanceof TypedNativeCall call && NativeFn.DdlStatement.of(call.callee().id()).isPresent()) {
-                if (!(com.legend.planner.StepAfterInlining.handed(call, lets, specs, env)
-                        instanceof com.legend.compiler.spec.typed.TypedCString text)) {
-                    throw com.legend.planner.StepAfterInlining.refusal();
-                }
-                texts.add(text.value());
+                throw com.legend.planner.StepAfterInlining.refusal();
             } else {
                 texts.add((String) java.util.Objects.requireNonNull(Literals.joined(e, lets)));
             }

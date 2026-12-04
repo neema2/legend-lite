@@ -42,8 +42,10 @@ class HookLambdasTest {
      *  of a pinned type in a pinned class -- upstream's form beside the product's -- changes the number: the review of
      *  C.12, 2026-11-17). Measured 2026-11-17. */
     static final Map<String, Map<String, Integer>> LAMBDA_HOOKS = Map.ofEntries(
-            // the product's step after inlining, which refuses a plan-text call by name (the one-seam audit, 2026-12-03, the user's "we can do A" -- INTERIM under the one-seam goal (AGENTS.md): still a hook, its call sites counted by OneSeamLedgerTest)
-            Map.entry("com.legend.planner.StepAfterInlining", Map.of("com.legend.planner.AfterInlining", 1)),
+            // (planner.StepAfterInlining -> planner.AfterInlining, 1, the product's step after inlining, which refused a
+            // plan-text call by name (the one-seam audit, 2026-12-03, the user's "we can do A"): gone 2026-12-04 with
+            // the step, build 3 of the one-edition program's commit Z -- StepAfterInlining is the refusal alone, a
+            // static check the planner calls; a shrink)
             // GROWN, pending the user's word (build 4 of the one-edition program, 2026-12-04): the product's writers, PlanStyle.PRODUCTS = Databases::dialect, a
             // method reference implementing the style's one hook. The style was itself the hook until then (an
             // interface each door implemented, no lambda can implement three methods); a record since, its writers the
@@ -153,18 +155,14 @@ class HookLambdasTest {
             // arm and its collector handed on: deleted 2026-12-04 with the arm, the one-seam program's build 1; a shrink)
             // the plan texts the harness's door installs (the one-edition program's L7, 2026-12-03, census C07a and C07b,
             // the user's "Yes to the first two": asked of the style until then, PlanStyle.facet): read from the run's
-            // options, and the step after inlining they hand out carried down to the planner's environment, where the
-            // planner hands it each statement (planner.StepAfterInlining.handed); and the seeds' setup SQL in legend-engine's
-            // text, read where a seed is spelled
+            // options, and the seeds' setup SQL in legend-engine's text, read where a seed is spelled
             Map.entry("com.legend.testplan.PlanningOptions#upstreamPlans()", "com.legend.testplan.UpstreamPlans"),
             Map.entry("com.legend.testplan.SeedSqlForms#upstream(com.legend.testplan.BodyDriver$ExecEnv)",
-                    "com.legend.testplan.UpstreamPlans"),
-            Map.entry("com.legend.testplan.TestPlanner#afterInlining(com.legend.testplan.PlanningOptions)",
-                    "com.legend.planner.AfterInlining"),
-            Map.entry("com.legend.testplan.TestKinds#afterInlining()", "com.legend.planner.AfterInlining"),
-            Map.entry("com.legend.planner.ProgramKinds#afterInlining()", "com.legend.planner.AfterInlining"),
-            Map.entry("com.legend.planner.ProgramFrames#afterInlining()", "com.legend.planner.AfterInlining"),
-            Map.entry("com.legend.planner.PlanEnv#afterInlining()", "com.legend.planner.AfterInlining"));
+                    "com.legend.testplan.UpstreamPlans"));
+            // (TestPlanner#afterInlining, TestKinds#afterInlining, ProgramKinds#afterInlining, ProgramFrames#afterInlining
+            // and PlanEnv#afterInlining, the step after inlining the plan texts handed out, carried down to the planner's
+            // environment, where the planner handed it each statement: gone 2026-12-04 with the step, build 3 of the
+            // one-edition program's commit Z; a shrink)
 
     /** The facet hooks: the facet kinds, and the hook only the engine-text facet's answers hand out (the collector,
      *  HookRulingTest.RULED's; the database judge's batch, BatchTexts, was the second until A4 of the compatibility
@@ -395,8 +393,7 @@ class HookLambdasTest {
         // census C07a and C07b)
         JavaClasses facets = new ClassFileImporter().importClasses(PlantedFacetReach.class);
         String f = PlantedFacetReach.class.getName();
-        assertEquals(Map.of(f + "#plans()", "com.legend.testplan.UpstreamPlans",
-                f + "#step()", "com.legend.planner.AfterInlining"),
+        assertEquals(Map.of(f + "#plans()", "com.legend.testplan.UpstreamPlans"),
                 facetForwarders(facets, facetHooks(), hookTypes()), "a product method answering a facet hook is read");
     }
 
@@ -465,9 +462,8 @@ class HookLambdasTest {
             return null;
         }
 
-        static com.legend.planner.AfterInlining step() {
-            return null;
-        }
+        // (step(), a forwarder of the step after inlining: gone 2026-12-04 with the step, build 3 of the one-edition
+        // program's commit Z)
 
         // (collector(), a forwarder of the engine-text facet's collector: gone 2026-12-04 with the hook, the one-seam
         // program's build 1)

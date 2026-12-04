@@ -355,11 +355,13 @@ public enum HarnessDoor {
                 referee -> com.legend.testexec.NoEdgeRun.NONE, com.legend.testplan.NoUpstreamPlans.NONE,
                 harness -> UnaryOperator.identity());
 
-        /** A compatibility door: the edge's recorder, its hearing, the harness's plan text, and the harness's own
-         *  marks. */
+        /** A compatibility door: the edge's recorder, its hearing, the harness's seed SQL, and its marks: legend-engine's
+         *  deprecated toDDL texts written in the body (UpstreamDdlTexts; the planner's step after inlining answered them
+         *  until build 3 of the one-edition program's commit Z, 2026-12-04), then the harness's own. */
         static final Edge COMPATIBILITY = new Edge(
                 (recorder, stores) -> com.legend.testdoor.ExecuteOptions.recording(new CompatEdge(recorder, stores),
                         stores),
-                AppealRun::with, EnginePlanTexts.INSTANCE, harness -> harness::marked);
+                AppealRun::with, EnginePlanTexts.INSTANCE,
+                harness -> query -> harness.marked(UpstreamDdlTexts.answered(query)));
     }
 }

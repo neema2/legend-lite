@@ -73,11 +73,7 @@ public interface ProgramKinds {
         return java.util.List.of();
     }
 
-    /** The step the program's statements are handed to after inlining ({@link AfterInlining}; census C07b of the
-     *  one-edition program, 2026-12-03): the product's ({@link StepAfterInlining#REFUSING}), the query door's and every
-     *  product program's. The test planner hands the one its run's options carry: the product's, or the tests'
-     *  harness's own. */
-    default AfterInlining afterInlining() {
-        return StepAfterInlining.REFUSING;
-    }
+    // (afterInlining, the step a program's statements were handed to after inlining, census C07b of the one-edition
+    // program, 2026-12-03: deleted with the step, build 3 of the one-edition program's commit Z, 2026-12-04; a door writes legend-engine's
+    // deprecated toDDL texts at its input, and the planner refuses every other plan or SQL text by name)
 }

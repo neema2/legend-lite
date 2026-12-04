@@ -97,8 +97,10 @@ class HookRulingTest {
             // step, planner.AfterInlining, which only the doors that run legend-engine's and legend-pure's own tests install
             // (compat.HarnessDoor, compat.EngineProjectAudience), through testplan.UpstreamPlans. The product hands neither out: its options carry no step, and a call of one of
             // those functions where none is installed is refused by name (StepAfterInlining.refusal, EdgeSpellingHookTest;
-            // onlyTheHarnessesDoorInstallsThePlanTexts below) -- so no product call is listed
-            Map.entry(com.legend.planner.AfterInlining.class, List.of()),
+            // onlyTheHarnessesDoorInstallsThePlanTexts below) -- so no product call is listed. (planner.AfterInlining
+            // left this list 2026-12-04, deleted whole by build 3 of the one-edition program's commit Z: a deprecated
+            // toDDL generator's text is answered at the compatibility door's input, compat.UpstreamDdlTexts, and every
+            // plan-text function is refused by name on every door; NARROWS THE RULED HOOKS, a shrink)
             // (census B5, 2026-11-17 (Phase 6), lowering.ResultEnvelopes, legend-engine's result envelope composed at
             // lowering: gone 2026-11-30 with the facet, part B's B8a -- printed at the edge where a test reads it; a shrink)
             // (census B8 (i), 2026-11-17, lowering.PureOnlyTexts, the texts only legend-pure writes composed at
@@ -330,7 +332,9 @@ class HookRulingTest {
     static final Set<String> HOOK_ARGUMENT_TYPES = new java.util.TreeSet<>(Set.of(
             // (com.legend.planner.Edition: gone build 4 of the one-edition program, 2026-12-04 with the interface, the door's edition the type-checker's alone; a
             // shrink)
-            "com.legend.planner.PlanEnv",
+            // (com.legend.planner.PlanEnv: no hook's argument since 2026-12-04, build 3 of the one-edition program's commit
+            // Z, the user's ruling "Okay we can delete the second PlanGen" -- the step after inlining, planner.AfterInlining,
+            // the last hook that took it, deleted whole; a shrink: the set is empty)
             // (com.legend.lowering.EditionTable: gone 2026-12-02 with the class, the one-edition program's L4; a shrink)
             // (com.legend.lowering.ListTexts, com.legend.lowering.DateTimeTexts and com.legend.lowering.Styled: gone
             // 2026-12-03 with the two kinds, the one-edition program's L7, census C10 and C11 -- a list's text is Pure's
@@ -343,9 +347,9 @@ class HookRulingTest {
             // (com.legend.testplan.HostSides$Check and com.legend.testplan.TextAsk, the engine-text arm's arguments:
             // gone 2026-12-04 with the arm, the one-seam program's build 1; a shrink)
             // (2026-12-03, the one-edition program's L7, census C07a and C07b: the harness's plan texts,
-            // testplan.UpstreamPlans, hand out the step after inlining, itself a ruled hook, planner.AfterInlining; the
-            // facet's PlanEnv and Edition arguments stay with the step's own)
-            "com.legend.planner.AfterInlining"));
+            // testplan.UpstreamPlans, handed out the step after inlining, itself a ruled hook, planner.AfterInlining,
+            // until build 3 of the one-edition program deleted it whole, its commit Z, 2026-12-04; a shrink)
+            ));
 
     /** A ruled hook's static FORWARDERS (the orchestrator's facade rule, 2026-11-17): each forwards one call to a
      *  helper the product itself uses, and the set is pinned exactly -- shrink-only, a new one is seen. Every other
@@ -612,8 +616,8 @@ class HookRulingTest {
                 // one-edition program, census C08)
                 // (ResultEnvelopes <- com.legend.edge.EngineResultEnvelopes: gone 2026-11-30, part B's B8a)
                 // (UpstreamPlans <- com.legend.edge.EnginePlans$1, the planner's facet: deleted 2026-12-03, census C07a
-                // and C07b; the step after inlining is a method reference of the edge's, EnginePlans.AFTER_INLINING,
-                // no class, and the harness's door input carries it)
+                // and C07b; the step after inlining was a method reference of the edge's, EnginePlans.AFTER_INLINING,
+                // no class, until build 3's commit Z deleted the step, 2026-12-04)
                 "UpstreamPlans <- com.legend.compat.EnginePlanTexts",
                 // (EngineTestText <- com.legend.compat.EdgeEngineTestText, and TextCollector <- SqlTextVerdicts$Deferring
                 // and $Collecting: gone with the old SQL-text arm, the one-seam program's build 1, 2026-12-04; a shrink)

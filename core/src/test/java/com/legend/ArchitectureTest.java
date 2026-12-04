@@ -1124,7 +1124,7 @@ final class ArchitectureTest {
                     + "com.legend.planner.LoadPlanner$DeclaredTable, long, java.util.Map)", "planner.Boundary",
             "planner.Synthesize$Knob$Range#<init>(java.lang.String, java.lang.String, java.lang.Integer)",
             "planner.Boundary",
-            "planner.Synthesize$Knob$Values#<init>(java.util.List)", "planner.Boundary",
+            "planner.Synthesize$Knob$Values#<init>(java.util.List)", "planner.Boundary"
             // W9's planner half (2026-11-16, docs/records/d-plan-2026-11-16.md): upstream's plan text moved to the edge,
             // reached as the step after inlining since 2026-12-03 (census C07b, planner.AfterInlining, installed only by
             // the doors that run legend-engine's and legend-pure's own tests). 2026-12-04, build 3 of the one-edition
@@ -1132,9 +1132,10 @@ final class ArchitectureTest {
             // plan handles' rows are deleted, and with them every row of this list their code reached (the lowering's
             // bindPlanParam, withOptions, the post-processors and nonExecutable; the planner's featuresOf and resolver;
             // the plan environment's features, planRows, options, queryLets, runtimeFqn, tableReplace and withFeatures;
-            // the query parameters' reads; and the template parameters' valueTypeOf). What stays is the step's one read:
-            // a deprecated toDDL generator's table, from the model (EnginePlans.ddlText)
-            "planner.PlanEnv#ctx()", "com.legend.edge.EnginePlans"
+            // the query parameters' reads; and the template parameters' valueTypeOf). What stayed was the step's one
+            // read, the model a deprecated toDDL generator's table is read from (planner.PlanEnv#ctx(), from
+            // com.legend.edge.EnginePlans), until the step went whole: build 3's commit Z, 2026-12-04, the toDDL text
+            // answered at the compatibility door's input from the query's own model (compat.UpstreamDdlTexts)
             // (planner.SqlTextInputs's six rows left 2026-11-18, J40's only-edge-callers census: the record moved to
             // the edge, edge.SqlTextInputs)
             // 2026-11-15 (C5-J item 3): the resolver's seven reads of the lowering's helpers left this list -- the
@@ -1779,11 +1780,12 @@ final class ArchitectureTest {
 
     /**
      * ONLY THE EDGE IMPLEMENTS A STYLE'S FACET (the terminal-hook criteria, the orchestrator's ruling relayed to E-SQL,
-     * 2026-11-17): every kind of the closed list ({@code SystemArchitectureTest.FACET_KINDS}: the core's step after
-     * inlining, {@code planner.AfterInlining}, and the test planner's {@code testplan.UpstreamPlans} and
-     * {@code testplan.EngineTestText}) is a hook whose types are the product's, and which only the edge or the tests'
-     * harness implements -- this rule, held over the hosts' doors as the system twin's rows
-     * {@code onlyTheEdgeImplementsAStylesFacet <kind>}. {@link #theFacetRuleBitesAPlantedImplementer} shows it bites.
+     * 2026-11-17): every kind of the closed list ({@code SystemArchitectureTest.FACET_KINDS}: the test planner's
+     * {@code testplan.UpstreamPlans}; the core's step after inlining, {@code planner.AfterInlining}, until build 3's
+     * commit Z, 2026-12-04, and {@code testplan.EngineTestText} until build 1 of the one-seam program, the same day) is
+     * a hook whose types are the product's, and which only the edge or the tests' harness implements -- this rule, held
+     * over the hosts' doors as the system twin's rows {@code onlyTheEdgeImplementsAStylesFacet <kind>}, which show it
+     * bites.
      * (Until 2026-12-03, census C07a and C07b of the one-edition program, the list was the style's facets,
      * {@code edge.PlanStyleFacets.KINDS}, {@code planner.UpstreamPlans} among them, which the product's style refused by
      * name; the facet is deleted, the step after inlining in its place.)
@@ -1802,26 +1804,17 @@ final class ArchitectureTest {
                 // compatibility's package as the edge's (step 9's S11, 2026-11-30: the tests' harness and legend-engine's test runner were in the edge's package until then; a rename)
                 .should().resideInAnyPackage("com.legend.edge..", "com.legend.compat..")
                 .as("a plan style's facet " + kind.getSimpleName() + " is implemented by the compatibility edge alone");
-        // a kind every implementer of which is a lambda or a method reference has no class for this rule to hold over,
-        // and that kind alone may match none (the independent audit of batch A, 2026-12-03: until then every kind was
-        // allowed to match none, so the rule could pass with nothing checked). Such a kind's implementers are held by
-        // the lambda guards instead (HookLambdasTest, OneSeamLedgerTest's constant-pool reading); the planted
-        // implementers prove each rule bites
-        return LAMBDA_ONLY_FACETS.contains(kind.getName()) ? rule.allowEmptyShould(true) : rule;
+        // (a kind every implementer of which is a lambda or a method reference -- the core's step after inlining,
+        // planner.AfterInlining, the one such kind -- was allowed to match none, LAMBDA_ONLY_FACETS, the independent
+        // audit of batch A, 2026-12-03: the kind deleted with the step, build 3 of the one-edition program's commit Z, 2026-12-04; no kind may match
+        // none now)
+        return rule;
     }
 
-    /** The facet kinds no class implements: the step after inlining ({@code planner.AfterInlining}, census C07,
-     *  2026-12-03), the edge's method reference ({@code EnginePlans.AFTER_INLINING}) and the product's ({@code
-     *  StepAfterInlining.REFUSING}). */
-    static final java.util.Set<String> LAMBDA_ONLY_FACETS = java.util.Set.of("com.legend.planner.AfterInlining");
-
-    /** The facet rule fails on an implementer outside the edge ({@code planner.PlantedDialect.Facet}, a test class
-     *  planted for this alone). */
-    @Test
-    void theFacetRuleBitesAPlantedImplementer() {
-        bites(facetImplementersAreTheEdges(com.legend.planner.AfterInlining.class),
-                com.legend.planner.PlantedDialect.Facet.class);
-    }
+    // (theFacetRuleBitesAPlantedImplementer, the rule's bite on planner.PlantedDialect.Facet, an implementer of the core's
+    // step after inlining: gone with the step, build 3 of the one-edition program's commit Z, 2026-12-04 -- the core implements no facet kind now;
+    // the rule bites in compatibility's system twin, over testplan.UpstreamPlans, SystemArchitectureTest's rows
+    // onlyTheEdgeImplementsAStylesFacet; a shrink)
 
     /**
      * ONLY THE EDGE SPELLS A PLAN UPSTREAM'S WAY (phase D's D1.0, guard (b), 2026-11-12): the doors that take a

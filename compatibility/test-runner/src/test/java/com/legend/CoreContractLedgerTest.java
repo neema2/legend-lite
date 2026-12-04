@@ -175,7 +175,11 @@ class CoreContractLedgerTest {
     // 1,381 (build 1 at 71908c3), 1,363 (build 4) and 1,368 (build 3) -> 1,369 (2026-12-04, build 4 and build 1 merged
     // into build 3 of the one-edition program: the measured number on the merged tree, the three builds' moves
     // together; build 1's growth stays PENDING THE USER'S WORD as above)
-    static final int CONTRACT_MEMBERS = 1369;
+    // 1,369 -> 1,367 (2026-12-04, build 3 of the one-edition program's commit Z, the user's ruling "Okay we can delete the second PlanGen", a shrink, measured): StepAfterInlining#REFUSING and #handed,
+    // PlanEnv#withAfterInlining and EnginePlans#AFTER_INLINING gone with the step (-4); StepAfterInlining#checked, the
+    // test planner's refusal of each statement, and EnginePlans#ddlText, the door's input (compat.UpstreamDdlTexts), reached
+    // in their place (+2)
+    static final int CONTRACT_MEMBERS = 1367;
 
     /** Count 5's public face: the core's test-only units the test runner and compatibility call directly. Measured
      *  2026-11-30, as above: 240 (of 442 test-only units in all: the count 5 research's 769, less the collector's and

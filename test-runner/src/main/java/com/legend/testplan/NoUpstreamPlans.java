@@ -9,9 +9,10 @@ import java.util.List;
  * THE PRODUCT'S ANSWER TO THE PLAN-TEXT HOOK ({@link UpstreamPlans}; the one-edition program's audit of 2026-12-03: an
  * absent hook, checked where it was read, was a decision by who is asking in each reader -- as {@code
  * testexec.NoEdgeRun.NONE} answers the run hook). It answers nothing: a call of a function whose value the core does not
- * compute is refused by name ({@code planner.StepAfterInlining#refusal}) -- the step after inlining the product's
- * ({@code StepAfterInlining.REFUSING}), a seed's setup SQL in legend-engine's text refused, and a body that binds a plan
- * handle refused before either judge plans it, so every judge reports the same failure. Every other implementation is
+ * compute is refused by name ({@code planner.StepAfterInlining#refusal}) -- a seed's setup SQL in legend-engine's text
+ * refused, and a body that binds a plan handle refused before either judge plans it, so every judge reports the same
+ * failure (and the product's step after inlining, {@code StepAfterInlining.REFUSING}, until build 3 of the one-edition
+ * program deleted the step, its commit Z, 2026-12-04: the planner refuses those calls on every door since). Every other implementation is
  * the tests' harness's ({@code compat.EnginePlanTexts}).
  */
 public final class NoUpstreamPlans implements UpstreamPlans {
@@ -20,11 +21,6 @@ public final class NoUpstreamPlans implements UpstreamPlans {
     public static final NoUpstreamPlans NONE = new NoUpstreamPlans();
 
     private NoUpstreamPlans() {
-    }
-
-    @Override
-    public com.legend.planner.AfterInlining afterInlining() {
-        return com.legend.planner.StepAfterInlining.REFUSING;
     }
 
     @Override

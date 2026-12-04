@@ -54,7 +54,7 @@ branch `claude/build-sqltext-f4703r`; the deletion's parent). To read a class:
 
 | Class (lines) | What it knows |
 |---|---|
-| `EnginePlans` (1,044; 128 kept) | the entry: a query's plan text and SQL text written at planning; plan handles answered with their rows. KEPT: the step after inlining reduced to a deprecated `toDDL` generator's text, that text (`ddlText`), and the seed SQL (`engineSeedSql`, `engineSeedSqlFromRecords`) |
+| `EnginePlans` (1,044; 98 kept) | the entry: a query's plan text and SQL text written at planning; plan handles answered with their rows. KEPT: a deprecated `toDDL` generator's text (`ddlText`, written at the compatibility door's input since build 3's commit Z; the step after inlining wrote it until then) and the seed SQL (`engineSeedSql`, `engineSeedSqlFromRecords`) |
 | `PlanText` (980) | legend-engine's `planToString` layout for single-relational plans: the text envelope, the set-implementation identity, the result columns read from the SQL's structure |
 | `PlanNode` (59), `PlanConn` (40) | the plan NODE MODEL, one tree: node kinds by legend-engine's class simple names, a connection on every SQL node. Its javadoc says it was meant for "the text printer, the plan-handle walk vocabulary and, later, the JSON wire serializer": the natural seam for the product's route |
 | `PlanEnvelope` (57) | which envelope a plan takes: lets as allocations in the outer sequence, the relational block around the in-list's allocations and the relational node |
@@ -81,10 +81,12 @@ Their tests went too: `edge.EngineParamsTest` (core), `edge.InCollectionSpliceRe
 - `planTestDataGeneration`'s type constant (`PlatformTypes.PLAN_TEST_DATA_GENERATION`).
 
 What stayed, and why:
-- `planner.AfterInlining` and `planner.StepAfterInlining`: the step answers a deprecated `toDDL` generator's text alone
-  (`EnginePlans.AFTER_INLINING`, installed by the harness's door through `compat.EnginePlanTexts`) and refuses every
-  other plan-text call by name (S427), on every door.
-- `testplan.UpstreamPlans` (and the product's `NoUpstreamPlans`): it still carries the step and the seed SQL.
+- `planner.StepAfterInlining`: the planner's refusal by name of every plan or SQL text call left once inlined (S427),
+  on every door, but the plan an execute runs, which the planner plans as its query (`FramePlanner.chain`); a plan it
+  does not consume is refused by the same sentence in the resolver. Build 3's commit Z deleted the step itself
+  (`planner.AfterInlining`, `EnginePlans.AFTER_INLINING` and their carriers): a compatibility door writes a deprecated
+  `toDDL` generator's text at its input (`compat.UpstreamDdlTexts`, the text still `EnginePlans.ddlText`).
+- `testplan.UpstreamPlans` (and the product's `NoUpstreamPlans`): they carry the seed SQL.
 - `edge.PlanSupportFunctions`, `PreciseTypes`, `EngineText`, `EngineSeedText`: the product's route and the seed SQL.
 - The system store's plan tables and their Pure declarations (`allNodes`, the node classes): the typer reads them, and
   `plan.PlanRows.scopeId` is shared with the execute activity and lineage rows.

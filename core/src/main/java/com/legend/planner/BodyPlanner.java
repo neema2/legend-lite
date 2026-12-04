@@ -214,12 +214,11 @@ public final class BodyPlanner {
         return body;
     }
 
-    /** The inlined side handed to the step after inlining ({@link AfterInlining}; census C07b, 2026-12-03) and resolved
-     *  for execution. */
+    /** The inlined side checked ({@link StepAfterInlining#checked}: a plan or SQL text refused by name) and resolved for
+     *  execution. */
     public static List<TypedSpec> stagedSide(List<TypedSpec> body,
             SpecCompiler specs, PlanEnv env) {
-        final List<TypedSpec> stageEnv = body;
-        body.replaceAll(b -> StepAfterInlining.handed(b, stageEnv, specs, env));
+        body.replaceAll(StepAfterInlining::checked);
         return resolvedToExecute(resolver(specs, env, ProductStatements.sideStamp(body)), body, env);
     }
 
@@ -314,8 +313,9 @@ public final class BodyPlanner {
                     + " it is a let's value (let s = rows->stage()), not a statement's");
         }
         // (a toDDL string generator's text, evaluated here from the plan style's facet, Prepared.DdlText: gone
-        // 2026-12-03, census C07b -- a DDL text is a function whose value the core does not compute, answered by the step
-        // after inlining its program installed, or refused by name, AfterInlining; one the step left is refused here)
+        // 2026-12-03, census C07b -- a DDL text is a function whose value the core does not compute, written at a
+        // compatibility door's input since build 3 of the one-edition program's commit Z, 2026-12-04, compat.UpstreamDdlTexts; one left is
+        // refused here by name)
         if (root instanceof TypedNativeCall ds && StepAfterInlining.noValueOfTheCores(ds)) {
             throw StepAfterInlining.refusal();
         }
@@ -324,7 +324,7 @@ public final class BodyPlanner {
             return new Prepared.Handle(handle);
         }
         // (a COLLECTION whose elements include DDL string generators, Prepared.DdlTexts: gone 2026-12-03, census C07b --
-        // the step after inlining answers each element, a String literal, AfterInlining)
+        // a compatibility door writes each element's text at its input since build 3 of the one-edition program's commit Z, 2026-12-04)
         // map over an EFFECTFUL lambda ($sqls->map(sql|executeInDb(...))):
         // the source collection evaluates through the pipeline; each
         // element executes the lambda body with the parameter bound (the

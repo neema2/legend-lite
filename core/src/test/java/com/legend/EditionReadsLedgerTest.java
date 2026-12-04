@@ -89,8 +89,8 @@ class EditionReadsLedgerTest {
         Set<String> all = new LinkedHashSet<>(NAMED_CARRIERS);
         // (edge.PlanStyleFacets.KINDS: deleted 2026-12-03 with the style's facet, census C07a and C07b of the
         // one-edition program; the core's step after inlining in its place, which only the
-        // doors that run legend-engine's and legend-pure's own tests install)
-        all.add("com.legend.planner.AfterInlining");
+        // doors that run legend-engine's and legend-pure's own tests install -- planner.AfterInlining, a carrier here
+        // until build 3 of the one-edition program deleted it whole, its commit Z, 2026-12-04)
         // (edge.PlanStyleFacets.TWO_FORMS, the two-form kinds: deleted build 4 of the one-edition program, 2026-12-04 with PlanStyle.twoForm)
         return all;
     }
@@ -229,8 +229,10 @@ class EditionReadsLedgerTest {
             // (planner.PlanEnv -> planner.LiteEdition.INSTANCE, 1: build 4 of the one-edition program, 2026-12-04: planner.Edition, LiteEdition, edge.PureEdition and EngineEdition deleted with PlanStyle.twoForm and PlanEnv's edition check -- the edition the type-checker's alone, the style a record of connection data; a down move)
             Map.entry("planner.PlanMaker -> database.PlanStyle.PRODUCT", 3),
             Map.entry("planner.PlanMaker -> database.PlanStyle.dialect", 1),
-            // the one place the planner hands a statement to the step after inlining a program installed (C07)
-            Map.entry("planner.StepAfterInlining -> planner.AfterInlining.statement", 1),
+            // (planner.StepAfterInlining -> planner.AfterInlining.statement, 1, the one place the planner handed a
+            // statement to the step after inlining a program installed (C07): gone 2026-12-04, build 3 of the one-edition
+            // program's commit Z, the step deleted whole -- the toDDL text answered at the compatibility door's input,
+            // compat.UpstreamDdlTexts, and every plan-text function refused by name on every door; a down move)
             Map.entry("planner.ProductStatements -> database.PlanStyle.PRODUCT", 1),
             // (planner.ProductStatements -> planner.Edition.writtenFlagsRead, 2: deleted, every door reads the written flags (2026-12-03, the one-edition program's L4, census C16c and C25: the flags settled by the planner, OfTheDatabase; a down move))
             Map.entry("planner.SystemCatalog -> database.PlanStyle.dialect", 1),

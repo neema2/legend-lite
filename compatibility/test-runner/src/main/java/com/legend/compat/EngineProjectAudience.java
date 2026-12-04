@@ -61,6 +61,9 @@ public enum EngineProjectAudience implements com.legend.test.Audience {
 
     @Override
     public com.legend.TypedQuery admitted(com.legend.TypedQuery typed) {
-        return UpstreamPrints.marked(read(typed));
+        // legend-engine's deprecated toDDL texts written in the body (UpstreamDdlTexts: the planner's step after
+        // inlining answered them until build 3 of the one-edition program's commit Z, 2026-12-04), then the print rule's
+        // marks
+        return UpstreamPrints.marked(UpstreamDdlTexts.answered(read(typed)));
     }
 }

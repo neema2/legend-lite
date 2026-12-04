@@ -3,22 +3,18 @@
 
 package com.legend.edge;
 
-import com.legend.planner.AfterInlining;
-import com.legend.planner.PlanEnv;
-
-import com.legend.compiler.spec.typed.TypedSpec;
-
 /**
- * legend-engine's DDL TEXT AND SEED SQL FOR ITS TESTS: what the tests' harness's step after inlining answers -- a
- * deprecated {@code toDDL} generator's text, a String literal in the call's place ({@link #AFTER_INLINING}, statement to
- * statement, writing nothing into the planner's environment) -- and a seed's setup SQL in legend-engine's text
- * ({@link #engineSeedSql}). Every one is a function of the model over a {@link PlanEnv}: no session, nothing run.
+ * legend-engine's DDL TEXT AND SEED SQL FOR ITS TESTS: a deprecated {@code toDDL} generator's text, which a
+ * compatibility door writes in a body's place before it is planned ({@code compat.UpstreamDdlTexts}), and a seed's
+ * setup SQL in legend-engine's text ({@link #engineSeedSql}). Every one is a function of the compiled model: no
+ * session, nothing run.
  *
  * <p>Until build 3 of the one-edition program (2026-12-04, the user's ruling "Okay we can delete the second PlanGen")
  * this class also wrote legend-engine's plan and SQL texts for tests and answered plan handles with their rows; that
  * generator is deleted, and where to find it is {@code docs/records/engine-plan-generator-NOTE-2026-12-04.md}. A plan
  * text, an SQL text or a plan handle a body still calls is refused by name ({@code StepAfterInlining.refusal},
- * register S427), at every door.
+ * register S427), at every door. Its commit Z moved the DDL text from the planner's step after inlining, deleted with
+ * it, to the door's input.
  */
 public final class EnginePlans {
 
@@ -27,37 +23,6 @@ public final class EnginePlans {
     private static final String DROP_SCHEMA_STATEMENT = com.legend.builtin.NativeFn.DdlStatement.DROP_SCHEMA_STATEMENT.fqn(), CREATE_SCHEMA_STATEMENT = com.legend.builtin.NativeFn.DdlStatement.CREATE_SCHEMA_STATEMENT.fqn(), DROP_TABLE_STATEMENT = com.legend.builtin.NativeFn.DdlStatement.DROP_TABLE_STATEMENT.fqn();
 
     private EnginePlans() {
-    }
-
-    /**
-     * LEGEND-ENGINE'S DDL TEXT AFTER INLINING (census C07a of the one-edition program; the user's ruling of 2026-12-03,
-     * plan of record item 35; left with the DDL text alone by build 3, 2026-12-04): the step the planner hands each
-     * statement of a body to, inlined and unrolled ({@code planner.AfterInlining}), for the deprecated {@code toDDL}
-     * generators, whose text the core does not compute -- each a String literal in the call's place. Installed only by
-     * the doors that run legend-engine's and legend-pure's own tests ({@code compat.HarnessDoor} and
-     * {@code compat.EngineProjectAudience}), through the test runner's options ({@code compat.EnginePlanTexts}).
-     */
-    public static final AfterInlining AFTER_INLINING = EnginePlans::answered;
-
-    private static TypedSpec answered(TypedSpec statement, java.util.List<TypedSpec> letPrefix,
-            com.legend.compiler.spec.SpecCompiler specs, PlanEnv env) {
-        return ddlAnswered(statement, env);
-    }
-
-    /** {@code n} with each deprecated {@code toDDL} generator's call in it replaced by its text, a String literal of the
-     *  call's type; a call that owns its arguments' evaluation context (assertError's catch) is left whole, as the
-     *  step's refusal leaves it (StepAfterInlining). */
-    private static TypedSpec ddlAnswered(TypedSpec n, PlanEnv env) {
-        if (n instanceof com.legend.compiler.spec.typed.TypedNativeCall co
-                && com.legend.builtin.NativeFn.ContextOwner.of(co.callee().id()).isPresent()) {
-            return n;
-        }
-        TypedSpec mapped = n.mapChildren(c -> ddlAnswered(c, env));
-        if (mapped instanceof com.legend.compiler.spec.typed.TypedNativeCall ds
-                && com.legend.builtin.NativeFn.DdlStatement.of(ds.callee().id()).isPresent()) {
-            return new com.legend.compiler.spec.typed.TypedCString(ddlText(ds, env), ds.info());
-        }
-        return mapped;
     }
 
     /** legend-engine's setup SQL for a seed's CSV on its test database ({@code setUpDataSqls}): the DDL and the inserts
@@ -75,19 +40,18 @@ public final class EnginePlans {
                 PureText.dialect(EngineText.ENGINE_TEST_DATABASE));
     }
 
-    /** A DDL text generator's text ({@code toDDL}'s deprecated forms, D30: a plan-time value): the engine walks its
-     *  Database metamodel, we render from the compiled store model in the engine's text (the shared preparation,
-     *  2026-10-31: the body driver's prelude wrote it until then). */
+    /** A DDL text generator's text ({@code toDDL}'s deprecated forms, D30): the engine walks its Database metamodel, we
+     *  render from the compiled store model in the engine's text. Written at a compatibility door's input
+     *  ({@code compat.UpstreamDdlTexts}, build 3 of the one-edition program's commit Z, 2026-12-04: the planner's step
+     *  after inlining until then); a call whose arguments are not written literally is refused by name. */
     public static String ddlText(
-            com.legend.compiler.spec.typed.TypedNativeCall ds, PlanEnv env) {
+            com.legend.compiler.spec.typed.TypedNativeCall ds, com.legend.compiler.element.ModelContext ctx) {
         String fqn = ds.callee().qualifiedName();
         if (DROP_SCHEMA_STATEMENT.equals(fqn)
                 || CREATE_SCHEMA_STATEMENT.equals(fqn)) {
             if (!(ds.args().get(0)
                     instanceof com.legend.compiler.spec.typed.TypedCString sc)) {
-                throw new IllegalStateException(fqn + ": only literal schema"
-                        + " names are supported, got "
-                        + ds.args().get(0).getClass().getSimpleName());
+                throw unreadable(fqn, "(schema)");
             }
             // the engine text renders the IR's schema DDL, as the table statements below
             // (the dialect program's Phase 3, 2026-10-16: until then the text was written here)
@@ -103,15 +67,14 @@ public final class EnginePlans {
                         instanceof com.legend.compiler.spec.typed.TypedCString a1)
                 || (!twoArg && !(ds.args().get(2)
                         instanceof com.legend.compiler.spec.typed.TypedCString))) {
-            throw new IllegalStateException(fqn + ": literal"
-                    + " (database, ['schema',] 'table') arguments required");
+            throw unreadable(fqn, "(database, ['schema',] 'table')");
         }
         String sch = twoArg ? "default" : a1.value();
         String tbl = twoArg ? a1.value()
                 : ((com.legend.compiler.spec.typed.TypedCString)
                         ds.args().get(2)).value();
         String lookup = "default".equals(sch) ? tbl : sch + "." + tbl;
-        var declared = env.ctx().findTableDefinition(db.fullPath(), lookup);
+        var declared = ctx.findTableDefinition(db.fullPath(), lookup);
         if (DROP_TABLE_STATEMENT.equals(fqn)) {
             // the table named as its store declared it, as the create statement names it (A2, 2026-11-19: legend-engine's
             // printer spelled every name bare, so its two texts agreed; a table the store does not declare, bare)
@@ -124,5 +87,12 @@ public final class EnginePlans {
         // PRIMARY KEY constraints) — the EXECUTION flavors stay
         // constraint-free for DuckDB re-seeds
         return PureText.dialect(EngineText.ENGINE_TEST_DATABASE).render(com.legend.setup.Ddl.createTable(def, sch));
+    }
+
+    /** The refusal by name of a generator whose arguments the door cannot read where they are written. */
+    private static com.legend.error.NotImplementedException unreadable(String fqn, String arguments) {
+        return new com.legend.error.NotImplementedException(fqn + ": legend-engine's deprecated toDDL text is written at"
+                + " the compatibility door from the store where its arguments " + arguments + " are written literally;"
+                + " these are computed");
     }
 }
