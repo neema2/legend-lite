@@ -130,10 +130,16 @@ real? and 2 yeah should be generic product feature i think - when we start up, l
   statement; an effect no kind plans (worded two ways today); the target (a test's own, with no declared setup, any
   statement free to read the catalog, a repeatable session, against the runtime's with its declared setup). A boolean
   passed as data is the same branch and is NOT this. Where the one rule changes a product answer, it goes to the user.
-- *Row 2, a product feature and the ONLY way:* a model's catalog is loaded ONCE for the model and every run reads it;
-  the other path (the model's rows registered inside each run and rolled back) is deleted, so no program is asked whether
-  its catalog is preloaded. Another model, or a changed one, is another catalog (the preload is already named for its
-  model). Open: when it is loaded (when a model is held, or at its first run), when it is dropped, memory with many
-  models held.
+- *Row 2, a product feature and the ONLY way, amended by the user the same hour* ("i think the reason we kept second
+  path for Row 2 is that there are lots of tests that dont use the model at all and so loading it each time was thought to
+  be to expense for the core tests for example that dont do anything with system model? so that is like a speed
+  optimization the OTHER way"): so not "load at start" but LOADED AT ITS FIRST USE, ONCE FOR THE MODEL. Today's two paths
+  each hold one half of that: the per-run path loads only where a statement reads the system store (and then re-sends the
+  rows for every run that does: 85% of the core's SQL by `docs/CORE_SQL_SIZE_2026_11_04.md`); the corpus's preload loads
+  once (and loads whether or not anything reads it). One path keeps both: a run that never reads the system store loads
+  nothing; the first that does loads the model's catalog, named for the model, and it stays while the model is held (a
+  single test's model goes with the test; the corpus's and a server's stay). No program is asked whether it is preloaded.
+  Open, for the spike: who holds a model in each setting and when its catalog is dropped; two runs meeting the first load
+  at once; memory with many models held; the core's test time and SQL size, the corpus's timings.
 
 Dropped: build 7 (b) (it removed no call).
