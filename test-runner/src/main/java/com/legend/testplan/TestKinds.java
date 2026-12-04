@@ -117,7 +117,7 @@ final class TestKinds implements ProgramKinds {
         this.afterInlining = afterInlining;
     }
 
-    /** The run's step after inlining ({@link PlanningOptions#upstreamPlans}; census C07b of the one-edition program,
+    /** The run's step after inlining ({@link PlanningOptions#afterInlining}; census C07b of the one-edition program,
      *  2026-12-03): the tests' harness's, or the product's, which refuses by name a call of a function whose value the
      *  core does not compute. */
     @Override

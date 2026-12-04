@@ -34,7 +34,11 @@ class SystemOneEditionFinishLineTest extends OneEditionFinishLineTest {
             // C07a and C07b's harness half (2026-12-03, L7, the user's "Yes to the first two", plan of record item 35):
             // the plan texts the tests' harness's door installs (compat.EnginePlanTexts: the step after inlining and the
             // seed SQL texts), the core's own step neutral; the core's rows of C07 are gone
-            live("C07 the plan texts the harness installs", "com.legend.testplan.UpstreamPlans", Fate.HARNESS_HOOK),
+            // gone 2026-12-04, the one-seam program's build B: the hook's members folded into the step after inlining (the step itself in the run's
+            // options; a seed's setup SQL a call the harness's step answers; the body's check the product's step's own
+            // refusal), so the harness's door installs the core's step, planner.AfterInlining, and no hook of its own
+            new Row("C07 the plan texts the harness installs", "com.legend.testplan.UpstreamPlans", Fate.HARNESS_HOOK,
+                    false),
             live("C09 the engine-text assert arm", "com.legend.testplan.EngineTestText", Fate.HARNESS_HOOK),
             live("C26 the judge", "com.legend.testplan.PlanningOptions$JudgeMode", Fate.KEEP),
             // gone 2026-12-02, L8: the test planner asked the run's style who it was; the doors' one definition holds rule
@@ -168,9 +172,8 @@ class SystemOneEditionFinishLineTest extends OneEditionFinishLineTest {
         // the host judge's forms, the engine-text arm and its collector
         // (com.legend.testexec.HostForms: deleted 2026-12-03, L7's C29b)
         all.addAll(Set.of("com.legend.test.Audience", "com.legend.testexec.EdgeRun", "com.legend.testexec.EdgeHearing",
-                "com.legend.testplan.EngineTestText", "com.legend.testplan.TextCollector",
-                // the plan texts the harness installs (2026-12-03, census C07a and C07b)
-                "com.legend.testplan.UpstreamPlans"));
+                "com.legend.testplan.EngineTestText", "com.legend.testplan.TextCollector"));
+                // (com.legend.testplan.UpstreamPlans, the plan texts the harness installed: gone 2026-12-04, the one-seam program's build B)
         return all;
     }
 
@@ -181,8 +184,7 @@ class SystemOneEditionFinishLineTest extends OneEditionFinishLineTest {
         all.addAll(Set.of("com.legend.testexec.EdgeRun", "com.legend.testexecutionplan.Edge",
                 "com.legend.testexecutionplan.Extension",
                 "com.legend.testplan.EngineTestText",
-                // the plan texts the harness installs (2026-12-03, census C07a and C07b)
-                "com.legend.testplan.UpstreamPlans",
+                // (com.legend.testplan.UpstreamPlans, the plan texts the harness installed: gone 2026-12-04, the one-seam program's build B)
                 // closed over the census (L1's review): the audience, the engine-text collector, the run hook's hearing
                 // (the one-form JSON grammar, JsonGrammar: deleted 2026-12-02, L2, census C42)
                 "com.legend.test.Audience",
@@ -211,9 +213,8 @@ class SystemOneEditionFinishLineTest extends OneEditionFinishLineTest {
             Map.entry("com.legend.testexecutionplan.Extension", Set.of("com.legend.compat.Appeal", "com.legend.compat.EffectTexts", "com.legend.compat.EngineTextJudgment", "com.legend.compat.PrintedSides$Print", "com.legend.compat.RefereeLoad")),
             // + the product's object, 2026-12-03 (the one-seam audit, 2026-12-03, the user's "we can do A" -- INTERIM under the one-seam goal (AGENTS.md): still a hook, its call sites counted by OneSeamLedgerTest)
             Map.entry("com.legend.testplan.EngineTestText", Set.of("com.legend.compat.EdgeEngineTestText", "com.legend.testplan.NoEngineTestText")),
-            // + the plan texts the harness's door installs, 2026-12-03 (census C07a and C07b of the one-edition program)
-            // + the product's object, 2026-12-03 (the one-seam audit, 2026-12-03, the user's "we can do A" -- INTERIM under the one-seam goal (AGENTS.md): still a hook, its call sites counted by OneSeamLedgerTest)
-            Map.entry("com.legend.testplan.UpstreamPlans", Set.of("com.legend.compat.EnginePlanTexts", "com.legend.testplan.NoUpstreamPlans")),
+            // (com.legend.testplan.UpstreamPlans, implemented by compat.EnginePlanTexts and the product's
+            // testplan.NoUpstreamPlans: gone 2026-12-04, the one-seam program's build B, with the hook; a shrink)
             Map.entry("com.legend.testplan.TextCollector", Set.of("com.legend.compat.SqlTextVerdicts$Collecting", "com.legend.compat.SqlTextVerdicts$Deferring")));
 
     @Override

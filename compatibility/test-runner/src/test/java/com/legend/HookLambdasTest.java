@@ -152,8 +152,9 @@ class HookLambdasTest {
             Map.entry("com.legend.testexec.NoEdgeRun$Hearing", Set.of("com.legend.testexec.EdgeHearing")),
             Map.entry("com.legend.testexecutionplan.NoEdge", Set.of("com.legend.testexecutionplan.Edge")),
             // the product's plan text and SQL-text arm, each refusing or claiming nothing by name (the one-seam audit, 2026-12-03, the user's "we can do A" -- INTERIM under the one-seam goal (AGENTS.md): still a hook, its call sites counted by OneSeamLedgerTest)
-            Map.entry("com.legend.testplan.NoEngineTestText", Set.of("com.legend.testplan.EngineTestText")),
-            Map.entry("com.legend.testplan.NoUpstreamPlans", Set.of("com.legend.testplan.UpstreamPlans")));
+            Map.entry("com.legend.testplan.NoEngineTestText", Set.of("com.legend.testplan.EngineTestText")));
+            // (com.legend.testplan.NoUpstreamPlans -> UpstreamPlans: gone 2026-12-04, the one-seam program's build B, with its hook -- the
+            // product's step after inlining, planner.StepAfterInlining.REFUSING, a lambda of the planner's; a shrink)
 
     /** The product methods making an interface's instance by LambdaMetafactory or MethodHandleProxies directly: none
      *  (pinned empty, 2026-11-17). */
@@ -190,9 +191,10 @@ class HookLambdasTest {
             // options, and the step after inlining they hand out carried down to the planner's environment, where the
             // planner hands it each statement (planner.StepAfterInlining.handed); and the seeds' setup SQL in legend-engine's
             // text, read where a seed is spelled
-            Map.entry("com.legend.testplan.PlanningOptions#upstreamPlans()", "com.legend.testplan.UpstreamPlans"),
-            Map.entry("com.legend.testplan.SeedSqlForms#upstream(com.legend.testplan.BodyDriver$ExecEnv)",
-                    "com.legend.testplan.UpstreamPlans"),
+            // (PlanningOptions#upstreamPlans() and SeedSqlForms#upstream, of testplan.UpstreamPlans: gone 2026-12-04, the one-seam program's build B:
+            // the options carry the step after inlining itself, and the harness's step answers the seeds' setup SQL; a
+            // rename and a shrink)
+            Map.entry("com.legend.testplan.PlanningOptions#afterInlining()", "com.legend.planner.AfterInlining"),
             Map.entry("com.legend.testplan.TestPlanner#afterInlining(com.legend.testplan.PlanningOptions)",
                     "com.legend.planner.AfterInlining"),
             Map.entry("com.legend.testplan.TestKinds#afterInlining()", "com.legend.planner.AfterInlining"),
@@ -467,8 +469,8 @@ class HookLambdasTest {
         // census C07a and C07b)
         JavaClasses facets = new ClassFileImporter().importClasses(PlantedFacetReach.class);
         String f = PlantedFacetReach.class.getName();
-        assertEquals(Map.of(f + "#plans()", "com.legend.testplan.UpstreamPlans",
-                f + "#step()", "com.legend.planner.AfterInlining",
+        // (its #plans(), a forwarder of testplan.UpstreamPlans, went with that hook, 2026-12-04, the one-seam program's build B)
+        assertEquals(Map.of(f + "#step()", "com.legend.planner.AfterInlining",
                 f + "#collector()", "com.legend.testplan.TextCollector"),
                 facetForwarders(facets, facetHooks(), hookTypes()), "a product method answering a facet hook is read");
     }

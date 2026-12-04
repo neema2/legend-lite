@@ -50,8 +50,8 @@ public final class TestPlanner {
         SqlDialect dialect = options.style().dialect(com.legend.Compiler.executesOn(typed.context(),
                 runtimeFqn).type());
         // (the body checked here for a plan handle, refused by name before either judge planned it, UpstreamPlans#check:
-        // gone with the one-seam program's build B, 2026-12-04 -- the product's step after inlining refuses a handle where it stands, at the
-        // planner's one point, under every judge)
+        // gone with the one-seam program's build B, 2026-12-04 -- the product's step after inlining refuses a handle
+        // where it stands, at the planner's one point, a let's at the let's turn, planner.PlanMaker)
         // a test-data generator the body binds planned first (B2d.2, 2026-11-11): its reads the values they are, so the
         // body is classed and planned as any other; its texts print a timestamp as its code's edition means (C13, the
         // one-edition program's L7, 2026-12-03: a fact on the generator's node; the style's two-form printing until then)

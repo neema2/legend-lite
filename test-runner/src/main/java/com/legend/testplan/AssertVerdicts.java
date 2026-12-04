@@ -1255,35 +1255,20 @@ public final class AssertVerdicts {
         // forAll = no failing row). The unroll — which FETCHES a zip arm's cells into
         // Java to spell them as literals — stays the road for everything else.
         TypedSpec vectorPredMap = null;
+        // a lambda holding a call the step after inlining answers is unrolled, its element bound before the step: never a
+        // vector, whose element is a row the step cannot read (the one-seam program's build B, 2026-12-04)
+        boolean atPlanning = com.legend.planner.StepAfterInlining.holdsAnAnswer(lam);
         if (!nestedQuantified && lam.body().size() == 1 && fqn != null) {
             TypedSpec pred = com.legend.compiler.spec.AssertConditions.assertAsPredicate(root, specs);
-            if (pred != null && com.legend.compiler.spec.AssertConditions.vectorContract(source, lam, root, pred)
-                    && !answeredAtPlanning(lam)) {
+            if (pred != null && com.legend.compiler.spec.AssertConditions.vectorContract(source, lam, root, pred) && !atPlanning) {
                 vectorPredMap = com.legend.compiler.spec.AssertConditions.predicateVectorOver(source, qm, lam, pred);
             }
         }
         boolean simplePredicate = !nestedQuantified && fqn != null && lam.body().size() == 1
                 && (fqn.equals(com.legend.compiler.element.type.PlatformTypes.ASSERT)
                         || fqn.equals(com.legend.compiler.element.type.PlatformTypes.ASSERT_FALSE))
-                && literalMessage && !answeredAtPlanning(lam);
+                && literalMessage && !atPlanning;
         return new QuantifiedShape(qm, source, lam, root, fqn, nestedQuantified, vectorPredMap, simplePredicate);
-    }
-
-    /** Whether {@code n} holds a call whose value the core does not compute, answered by the step after inlining at
-     *  planning (a plan text, a DDL text, a plan handle: {@code StepAfterInlining.noValueOfTheCores}). A quantified
-     *  assert whose lambda holds one is never a vector the database judges per element: its element would be a row
-     *  variable the step cannot read, so it is unrolled, each element bound before the step (the one-seam program's build B,
-     *  2026-12-03: {@code [DB2]->map(db | toSQLString(.., $db, ..) == ...)} handed the step with {@code $db} free). */
-    private static boolean answeredAtPlanning(TypedSpec n) {
-        if (com.legend.planner.StepAfterInlining.noValueOfTheCores(n, true)) {
-            return true;
-        }
-        for (TypedSpec c : n.children()) {
-            if (answeredAtPlanning(c)) {
-                return true;
-            }
-        }
-        return false;
     }
 
     /** The PER-ELEMENT form's operand pairs for {@code sh} (the asserts-as-plan-nodes program, step 5, 2026-11-04):

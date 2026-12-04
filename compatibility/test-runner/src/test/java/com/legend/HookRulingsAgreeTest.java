@@ -66,7 +66,8 @@ class HookRulingsAgreeTest {
                     + " by name; EngineMount, the edge's, the one provider)",
             // the one neutral step after inlining (the one-edition program's L7, census C07a and C07b, the user's "Yes to
             // the first two", 2026-12-03): no product class names it as compatibility -- it names no legend-engine, and
-            // only the doors that run legend-engine's and legend-pure's own tests install one (testplan.UpstreamPlans, counted) -- so no map counts it
+            // only the doors that run legend-engine's and legend-pure's own tests install one (in the run's options; through
+            // testplan.UpstreamPlans, counted, until 2026-12-04, the one-seam program's build B) -- so no map counts it
             "com.legend.planner.AfterInlining", "B2 HOOK-RULED 2026-11-17; C07 2026-12-03 (the step after inlining:"
                     + " StepAfterInlining refuses where none is installed)");
 
@@ -124,7 +125,8 @@ class HookRulingsAgreeTest {
         Map<String, String> planted = new LinkedHashMap<>(EdgeSeparationTest.HOOKS_RULED);
         planted.put("com.legend.lowering.Scalars -> com.legend.lowering.Repr", "C5 HOOK-RULED 2026-11-17");
         planted.put("com.legend.lowering.Lowerer -> com.legend.testplan.EngineTextPlanning", "C4 HOOK-RULED 2026-11-17");
-        planted.put("com.legend.lowering.Lowerer -> com.legend.testplan.UpstreamPlans", "ruled, trust me");
+        // a living ruled hook, its ruling no line (testplan.UpstreamPlans until 2026-12-04, the one-seam program's build B, when the hook went)
+        planted.put("com.legend.lowering.Lowerer -> com.legend.testplan.EngineTestText", "ruled, trust me");
         Set<String> ruled = new TreeSet<>(ruledHooks());
         ruled.add("com.legend.planner.PlantedHook");
         ruled.remove("com.legend.testexec.EdgeRun");
@@ -132,7 +134,7 @@ class HookRulingsAgreeTest {
         for (String want : List.of("com.legend.lowering.Scalars -> com.legend.lowering.Repr: com.legend.lowering.Repr is"
                 + " no hook", "com.legend.lowering.Lowerer -> com.legend.testplan.EngineTextPlanning: com.legend"
                 + ".testplan.EngineTextPlanning is no hook", "com.legend.lowering.Lowerer -> com.legend.testplan"
-                + ".UpstreamPlans: its ruling", "com.legend.planner.PlantedHook: proven by HookRulingTest.RULED",
+                + ".EngineTestText: its ruling", "com.legend.planner.PlantedHook: proven by HookRulingTest.RULED",
                 "com.legend.testexec.EdgeRun: pinned as an uncounted ruled hook")) {
             assertTrue(found.stream().anyMatch(f -> f.startsWith(want)), "the cross-check bites: " + want + " in "
                     + found);

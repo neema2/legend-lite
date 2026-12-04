@@ -217,7 +217,9 @@
 > user's word, as a row of this table.
 > - **A hook** is any interface, abstract class, function-typed field or parameter, or enum constant with behaviour,
 >   whose implementation differs by who is asking. A product "does nothing" object (`NoEdgeRun.NONE`,
->   `NoUpstreamPlans.NONE`, `StepAfterInlining.REFUSING`) is a hook implementation, not an absence of one.
+>   `StepAfterInlining.REFUSING`) is a hook implementation, not an absence of one. (`NoUpstreamPlans.NONE`, named here
+>   first, went with its hook, `testplan.UpstreamPlans`, on 2026-12-04: the one-seam program's build B folded its
+>   members into the step after inlining.)
 > - **A flag** is a boolean or enum value that code branches on (a field, a parameter, a method answering "what am I",
 >   a comparison with a named door, style or product object). Flags are allowed nowhere but inside the edition rows'
 >   one reader.

@@ -67,13 +67,10 @@ class ProductFormsUseTheirArgumentsTest {
             "NoEdgeRun$Hearing#decide(Session, Leases, Function) arg 2", "2026-11-18: the run's session lookup; the"
                     + " product's run has no appeals to decide",
             "NoEdgeRun$Hearing#afterFailure(RuntimeException, Session, Leases, Function) arg 3", "2026-11-18: the run's"
-                    + " session lookup; the product's run has no appeals to decide",
-            // the product's plan text refuses a seed's setup-SQL text by name before it would read the model's other
-            // databases (the one-seam audit, 2026-12-03, the user's "we can do A": INTERIM under the one-seam goal)
-            "NoUpstreamPlans#engineSeedSql(String, DatabaseDefinition, Function) arg 2", "2026-12-03: the product's"
-                    + " refusal reads no lookup",
-            "NoUpstreamPlans#engineSeedSqlFromRecords(List, DatabaseDefinition, Function) arg 2", "2026-12-03: the"
-                    + " product's refusal reads no lookup");
+                    + " session lookup; the product's run has no appeals to decide");
+            // (NoUpstreamPlans#engineSeedSql and #engineSeedSqlFromRecords, arg 2, the product's refusal of a seed's
+            // setup-SQL text: gone 2026-12-04, the one-seam program's build B, with the class -- the harness's step after inlining answers the
+            // call, and the test runner's arm refuses one no step answered; a shrink)
             // (RefusedExecutedValues.REFUSED#relation and #classes, arg 1, the activity's SQL a refusal never needed --
             // ruled 2026-11-18, train 18, E-Java's item 2b: gone 2026-11-30 with the two methods, part B's B8a, which
             // refuses a relation's and a class's envelope at the frame planner on every door; a shrink)

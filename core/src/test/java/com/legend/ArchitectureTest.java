@@ -571,9 +571,13 @@ final class ArchitectureTest {
                                     && call.getName().equals("open")))
             .as("E-1: the planner writes no file; a capture is a test harness's observer");
 
-    /** The plan handles' scans each ask {@code PlanAllocations.noLineageRows} before answering "no rows" for a
-     *  lowering's failure, so the raw-SQL refusal propagates by name (the final audit of 9af16fbe58's J7, 2026-11-14:
-     *  the catches swallowed Compiler.lowerResolved's refusal). The predicate is ProductStatementsTest's
+    /** The plan handles' scans each tell the raw-SQL refusal apart before answering "no rows" for a lowering's
+     *  failure, so the refusal propagates by name (the final audit of 9af16fbe58's J7, 2026-11-14: the catches swallowed
+     *  Compiler.lowerResolved's refusal). The column lineage scan asks {@code PlanAllocations.noLineageRows}; the plan
+     *  handle's scan is the tests' harness's step after inlining since 2026-12-03 ({@code edge.EnginePlans
+     *  #handleAnswered}: until then {@code PlanAllocations.registerPlanRows}; its subject named here again 2026-12-04, the
+     *  one-seam program's build B, where the scan had moved and the rule read a method that no longer caught), whose
+     *  catch tells the refusal apart by its class and rethrows it. The predicate is ProductStatementsTest's
      *  theLineageScansLetTheRawSqlRefusalThrough (the refusal told apart by its class, com.legend.error.RawSqlRefusal);
      *  that the refusal is rethrown, BodyRouterParityTest's theColumnLineageScanLetsTheRawSqlRefusalThroughAsItself
      *  (a body's failure is the refusal itself, under both judges; the C4 final fix round's nit, 2026-11-14). */
@@ -581,11 +585,22 @@ final class ArchitectureTest {
     void thePlanHandlesScansLetTheRawSqlRefusalThrough() {
         com.tngtech.archunit.core.domain.JavaClass allocations = CORE_PROD_CLASSES.get(
                 com.legend.planner.PlanAllocations.class);
-        for (String scan : java.util.List.of("registerPlanRows", "registerColumnLineageRows")) {
-            org.junit.jupiter.api.Assertions.assertTrue(allocations.getMethods().stream()
-                    .filter(m -> m.getName().equals(scan))
-                    .flatMap(m -> m.getMethodCallsFromSelf().stream())
-                    .anyMatch(c -> c.getName().equals("noLineageRows")), scan + " answers no rows without asking");
+        org.junit.jupiter.api.Assertions.assertTrue(allocations.getMethods().stream()
+                .filter(m -> m.getName().equals("registerColumnLineageRows"))
+                .flatMap(m -> m.getMethodCallsFromSelf().stream())
+                .anyMatch(c -> c.getName().equals("noLineageRows")),
+                "registerColumnLineageRows answers no rows without asking");
+        // the plan handle's scan: a catch, and in it the raw-SQL refusal told apart by its class
+        java.util.List<com.tngtech.archunit.core.domain.JavaMethod> scans = CORE_AND_EDGE_CLASSES
+                .get("com.legend.edge.EnginePlans").getMethods().stream()
+                .filter(m -> m.getName().equals("handleAnswered")).toList();
+        org.junit.jupiter.api.Assertions.assertFalse(scans.isEmpty(), "the plan handle's scan is gone: name its new home");
+        for (com.tngtech.archunit.core.domain.JavaMethod scan : scans) {
+            org.junit.jupiter.api.Assertions.assertFalse(scan.getTryCatchBlocks().isEmpty(),
+                    "the plan handle's scan catches no failure: name the one that answers no rows");
+            org.junit.jupiter.api.Assertions.assertTrue(scan.getInstanceofChecks().stream().anyMatch(i ->
+                    i.getRawType().getName().equals("com.legend.error.RawSqlRefusal")),
+                    "the plan handle's scan answers no rows without telling the raw-SQL refusal apart");
         }
         // registerLineageRows answers no rows for no failure since C5-J item 4 (2026-11-15, G7): it catches nothing, so
         // every failure -- the raw-SQL refusal among them -- propagates as itself
@@ -1158,8 +1173,9 @@ final class ArchitectureTest {
             "com.legend.edge.EngineAllocations com.legend.edge.EnginePlans com.legend.edge.PlanEnvelope",
             "planner.PlanEnv#features()", "com.legend.edge.EnginePlans",
             // (planner.PlanEnv#generatorPlanText() left 2026-12-03 with the style's plan-text facet, census C07: the edge's
-            // step after inlining answers a generator's plan text itself; it registers a plan handle's rows instead)
-            "planner.PlanEnv#planRows()", "com.legend.edge.EnginePlans",
+            // step after inlining answers a generator's plan text itself; planner.PlanEnv#planRows(), by which it wrote a
+            // plan handle's rows, left 2026-12-04, the one-seam program's build B, a shrink: the rows are data the step
+            // returns, compiler.spec.typed.TypedPlanHandleRows, which the planner registers)
             "planner.PlanEnv#options()", "com.legend.edge.EnginePlans",
             "planner.PlanEnv#queryLets()", "com.legend.edge.EnginePlans",
             "planner.PlanEnv#runtimeFqn()", "com.legend.edge.EnginePlans",

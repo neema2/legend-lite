@@ -442,25 +442,26 @@ class EdgeOnlyMembersTest {
             // definition alone calls; and the core's staging of a routine's value, a compiler layer's (invariant 7: the
             // literal it mints is compiler work), which the edge's step alone calls since the product's planner refuses
             // every plan-text call (planner.StepAfterInlining.refusal)
-            Map.entry("com.legend.testdoor.ExecuteOptions#withUpstreamPlans(com.legend.testplan.UpstreamPlans)",
-                    "2026-12-03: the harness's plan texts installed by the door definition (compat.HarnessDoor.dressed)"),
-            Map.entry("com.legend.testplan.PlanningOptions#withUpstreamPlans(com.legend.testplan.UpstreamPlans)",
-                    "2026-12-03: the test planner's options with the plan texts, ExecuteOptions#withUpstreamPlans's one step"),
+            // (withUpstreamPlans, ExecuteOptions' and PlanningOptions', renamed 2026-12-04, the one-seam program's build B, to the step itself)
+            Map.entry("com.legend.testdoor.ExecuteOptions#withAfterInlining(com.legend.planner.AfterInlining)",
+                    "2026-12-03: the harness's step after inlining installed by the door definition"
+                            + " (compat.HarnessDoor.dressed); renamed from withUpstreamPlans 2026-12-04, the one-seam program's build B"),
+            Map.entry("com.legend.testplan.PlanningOptions#withAfterInlining(com.legend.planner.AfterInlining)",
+                    "2026-12-03: the test planner's options with the step, ExecuteOptions#withAfterInlining's one step;"
+                            + " renamed from withUpstreamPlans 2026-12-04, the one-seam program's build B"),
+            // the core's one staging walk, which the edge's step answers through (2026-12-04, the one-seam program's build B: its routine table
+            // and NativeDispatch$Routine went -- the walk takes the step's answer, a node for a node)
             Map.entry("com.legend.compiler.spec.NativeDispatch#stage(com.legend.compiler.spec.typed.TypedSpec,"
-                    + " java.util.List, java.util.Map)",
-                    "2026-12-03: lite's staging of a routine's value as a typed literal, compiler work (invariant 7)"),
-            Map.entry("com.legend.compiler.spec.NativeDispatch$Routine#value(com.legend.compiler.spec.NativeDispatch"
-                    + "$RoutineCall, java.util.List)",
-                    "2026-12-03: lite's native dispatch's routine, the value a staged call takes"),
+                    + " java.util.function.UnaryOperator)",
+                    "2026-12-03: lite's one staging walk, never inside a call that owns its arguments' evaluation"
+                            + " (invariant 7); its signature 2026-12-04, the one-seam program's build B, a rename"),
             Map.entry("com.legend.compiler.spec.NativeDispatch$RoutineCall#<init>(java.lang.String, java.util.List,"
                     + " com.legend.compiler.element.type.ExprType)",
                     "2026-12-03: lite's native dispatch's routine call (a JAVA_ROUTINE's fqn and args)"),
             Map.entry("com.legend.compiler.spec.NativeDispatch$RoutineCall#of(com.legend.compiler.spec.typed"
                     + ".TypedNativeCall)",
                     "2026-12-03: lite's native dispatch's routine call (a JAVA_ROUTINE's fqn and args)"),
-            Map.entry("com.legend.compiler.spec.NativeDispatch$RoutineCall#of(com.legend.compiler.spec.typed"
-                    + ".TypedUserCall)",
-                    "2026-12-03: lite's native dispatch's routine call (a JAVA_ROUTINE's fqn and args)"),
+            // (NativeDispatch$RoutineCall#of(TypedUserCall): deleted 2026-12-04, the one-seam program's build B, no caller; a shrink)
             // a query's declared parameters, lite's own fact about the user's query (as #multiplicity above, the
             // orchestrator's ruling at J40), read by the edge's plan text alone since the planner's facet went (C07)
             Map.entry("com.legend.planner.QueryParameters#of(com.legend.compiler.spec.typed.TypedLambda)",

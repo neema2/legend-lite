@@ -1191,9 +1191,10 @@ class PlannerSurfaceTest {
             // the harness's SQL-text arm, installed by the doors' one definition (the one-edition program's L8, 2026-12-02,
             // census C09: a facet of the harness's styles until then)
             Map.entry("ExecuteOptions#withSqlTextArm(EngineTestText)", List.of(OPTION)),
-            // the harness's plan texts, installed by the doors' one definition (the one-edition program's L7, 2026-12-03,
-            // census C07a and C07b: a facet of the door's style until then)
-            Map.entry("ExecuteOptions#withUpstreamPlans(UpstreamPlans)", List.of(OPTION)),
+            // the harness's step after inlining, installed by the doors' one definition (the one-edition program's L7,
+            // 2026-12-03, census C07a and C07b: a facet of the door's style until then; withUpstreamPlans, of the test
+            // runner's UpstreamPlans, until 2026-12-04, the one-seam program's build B, a rename)
+            Map.entry("ExecuteOptions#withAfterInlining(AfterInlining)", List.of(OPTION)),
             // the judges a door allows (L8, 2026-12-02, census C26; the independent audit's finding 1)
             Map.entry("ExecuteOptions#withJudges(Set<PlanningOptions.JudgeMode>)", List.of(OPTION)),
             Map.entry("ExecuteOptions#catalogPreloaded()", List.of()),

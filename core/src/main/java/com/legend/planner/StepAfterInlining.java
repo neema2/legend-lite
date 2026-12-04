@@ -21,7 +21,8 @@ import java.util.List;
  * rows of each plan handle the step answered registered by the planner itself, and a call of a function whose value
  * the core does not compute refused by name where the step left one. Its own class, so the step's interface is a bare
  * signature (the hook rules, HookRulingTest). Three planner roads reach the point (the one-seam program's build B,
- * 2026-12-04): a statement ({@code ProductStatements}), a judged side ({@code BodyPlanner.stagedSide}) and a helper's
+ * 2026-12-04): a statement ({@code ProductStatements}; a let that binds a plan handle among them, at the let's turn,
+ * {@code PlanMaker}), a judged side ({@code BodyPlanner.stagedSide}) and a helper's
  * assert root ({@code BodyPlanner.stagedRoot}); until then five, two of which asked the step again what it had
  * answered on a statement (a plan handle's call handed alone, a DDL text's generator).
  */
@@ -136,9 +137,21 @@ public final class StepAfterInlining {
     /** Whether a plan handle stands in {@code n} (outside the arguments of a call that owns their evaluation, where the
      *  step is not handed them). */
     static boolean holdsAPlanHandle(TypedSpec n) {
+        return holds(n, StepAfterInlining::isAPlanHandle);
+    }
+
+    /** Whether {@code n} holds a call the step after inlining answers -- a function whose value the core does not
+     *  compute, a plan handle's included -- outside the arguments of a call that owns their evaluation: what must reach
+     *  the step with its arguments bound (a quantified assert over one is unrolled, never a vector whose element is a
+     *  row; the one-seam program's build B, 2026-12-04). */
+    public static boolean holdsAnAnswer(TypedSpec n) {
+        return holds(n, c -> noValueOfTheCores(c, true));
+    }
+
+    private static boolean holds(TypedSpec n, java.util.function.Predicate<TypedSpec> what) {
         boolean[] holds = {false};
         NativeDispatch.stage(n, c -> {
-            holds[0] |= isAPlanHandle(c);
+            holds[0] |= what.test(c);
             return c;
         });
         return holds[0];

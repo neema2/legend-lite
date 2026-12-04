@@ -53,7 +53,8 @@ class EdgeSeparationTest {
             // (B2, com.legend.planner.UpstreamPlans: deleted 2026-12-03, census C07a and C07b of the one-edition program
             // -- the plan texts the test planner's hook of the harness, testplan.UpstreamPlans, which the harness's door
             // installs; the core's step after inlining, planner.AfterInlining, names none of legend-engine's)
-            Map.entry("com.legend.testplan.UpstreamPlans", "B2"),
+            // (com.legend.testplan.UpstreamPlans, B2: gone 2026-12-04, the one-seam program's build B -- its members folded into the step after
+            // inlining, planner.AfterInlining, which the run's options carry; a shrink)
             // (B17, com.legend.lowering.RelationTexts: gone 2026-11-25 with the facet, stage B's B2b S5c; a shrink)
             // (sql.dialect.DateTimePrintText: deleted 2026-11-17, census B12 -- the edge composes legend-pure's DateTime
             // print, edge.PureDateTimePrint)
@@ -141,29 +142,22 @@ class EdgeSeparationTest {
             // (deleted) -- with it; the plan texts are the test planner's hook testplan.UpstreamPlans, which the
             // harness's door installs in a run's options, and its readers the test planner's, each ruled below as B2's
             // line moved; a shrink of the core's four)
-            Map.entry("com.legend.testplan.UpstreamPlans -> (stands in a product package)",
-                    "B2 HOOK-RULED 2026-11-17; C07 moved 2026-12-03 (L7)"),
-            // the product's own objects of the two hooks (the one-seam audit, 2026-12-03, the user's "we can do A": the product's own object where an absent hook was checked at each reader -- INTERIM under the one-seam goal (AGENTS.md): still a hook, its call sites counted by OneSeamLedgerTest and to collapse to one)
-            Map.entry("com.legend.testplan.NoUpstreamPlans -> com.legend.testplan.UpstreamPlans",
-                    "B2 HOOK-RULED 2026-12-03 (the product's object; the one-seam audit, interim)"),
+            // (testplan.UpstreamPlans -> (stands in a product package), and NoUpstreamPlans -> UpstreamPlans: gone
+            // 2026-12-04, the one-seam program's build B, with the hook; a shrink)
+            // the product's own object of the SQL-text arm (the one-seam audit, 2026-12-03, the user's "we can do A": INTERIM under the one-seam goal (AGENTS.md): still a hook, its call sites counted by OneSeamLedgerTest and to collapse to one)
             Map.entry("com.legend.testplan.NoEngineTestText -> com.legend.testplan.EngineTestText",
                     "C4 HOOK-RULED 2026-12-03 (the product's object; the one-seam audit, interim)"),
-            Map.entry("com.legend.testdoor.ExecuteOptions -> com.legend.testplan.UpstreamPlans",
-                    "B2 HOOK-RULED 2026-11-17; C07 moved 2026-12-03 (L7)"),
-            Map.entry("com.legend.testplan.PlanningOptions -> com.legend.testplan.UpstreamPlans",
-                    "B2 HOOK-RULED 2026-11-17; C07 moved 2026-12-03 (L7)"),
-            Map.entry("com.legend.testplan.TestPlanner -> com.legend.testplan.UpstreamPlans",
-                    "B2 HOOK-RULED 2026-11-17; C07 moved 2026-12-03 (L7)"),
+            // (ExecuteOptions, PlanningOptions and TestPlanner -> testplan.UpstreamPlans: gone 2026-12-04, the one-seam program's build B, with the
+            // hook -- the options carry the step after inlining, a ruled hook of the core; a shrink)
             // (BodyDriver -> UpstreamPlans, B2 HOOK-RULED 2026-11-17: gone with C07, 2026-12-03 -- the body's driver asks
             // the planner's step after inlining, never the harness's plan texts; a shrink)
             // (PlanStyleFacets -> UpstreamPlans, B2 HOOK-RULED 2026-11-17: gone with step 9's S3, 2026-11-30 -- the
             // facet list is the edge's, edge.PlanStyleFacets, and its edges to the kinds the edge's own; a shrink)
             // (Seeds -> planner.UpstreamPlans: gone 2026-12-03, census C07b -- a DDL text is handed to the step after
             // inlining, planner.AfterInlining, a neutral core step)
-            // SeedSqlForms: the test planner's arm of legend-engine's setUpDataSQLs (toDDL.pure): it reads the call's
-            // arguments and asks the hook for the statements' text, holding none itself
-            Map.entry("com.legend.testplan.SeedSqlForms -> com.legend.testplan.UpstreamPlans",
-                    "B2 HOOK-RULED 2026-11-17; C07 moved 2026-12-03 (L7)"),
+            // (SeedSqlForms -> testplan.UpstreamPlans, the test planner's arm asking the hook for legend-engine's
+            // setUpDataSQLs text: gone 2026-12-04, the one-seam program's build B -- the harness's step after inlining answers the call, and the
+            // arm refuses one no step answered; a shrink)
             // TestPlanner: asks the hook for the test-data generator's timestamp text when one is printed (B13)
             // TestPlanner -> UpstreamPlans gone (census C1, 2026-11-17: the test-data timestamp text is the two-form
             // TestDataPlanner.Printing kind, asked of the style; the kind itself deleted 2026-12-03, the one-edition

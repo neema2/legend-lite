@@ -83,7 +83,8 @@ class HookRulingTest {
             // 2026-12-03 -- census C07a and C07b of the one-edition program (the user's "Yes to the first two", plan of
             // record item 35): the facet deleted, the plan texts answered after inlining through the core's one neutral
             // step, planner.AfterInlining, which only the doors that run legend-engine's and legend-pure's own tests install
-            // (compat.HarnessDoor, compat.EngineProjectAudience), through testplan.UpstreamPlans. The product hands neither out: its options carry no step, and a call of one of
+            // (compat.HarnessDoor, compat.EngineProjectAudience), in the run's options (through testplan.UpstreamPlans until
+            // 2026-12-04, the one-seam program's build B). The product hands neither out: its options carry no step, and a call of one of
             // those functions where none is installed is refused by name (StepAfterInlining.refusal, EdgeSpellingHookTest;
             // onlyTheHarnessesDoorInstallsThePlanTexts below) -- so no product call is listed
             Map.entry(com.legend.planner.AfterInlining.class, List.of()),
@@ -129,10 +130,11 @@ class HookRulingTest {
     }
 
     /** C07a AND C07b OF THE ONE-EDITION PROGRAM (2026-12-03, the user's "Yes to the first two", plan of record item
-     *  35): the product's options carry the product's plan text, which refuses a call of legend-engine's plan-text
-     *  functions by name ({@code testplan.NoUpstreamPlans}), and a door installs the plan text its own parts name
-     *  ({@code HarnessDoor.Edge}): the product's, or the tests' harness's ({@code compat.EnginePlanTexts}, its step after
-     *  inlining and the seed SQL texts). Until then the product's style refused a facet the edge's styles answered
+     *  35): the product's options carry the product's step after inlining, which refuses a call of legend-engine's
+     *  plan-text functions by name ({@code planner.StepAfterInlining.REFUSING}), and a door installs the step its own
+     *  parts name ({@code HarnessDoor.Edge}): the product's, or the tests' harness's ({@code
+     *  edge.EnginePlans.AFTER_INLINING}; until 2026-12-04, the one-seam program's build B, the test runner's {@code testplan.UpstreamPlans},
+     *  {@code NoUpstreamPlans} and {@code compat.EnginePlanTexts}, folded into the step). Until then the product's style refused a facet the edge's styles answered
      *  ({@code planner.UpstreamPlans}, {@code PlanStyle.facet}, deleted); until the program's audit of the same day, an
      *  absent hook chosen by the door's flag. No door is named here: each is held to its own parts. */
     @Test
@@ -332,8 +334,9 @@ class HookRulingTest {
             // one-edition program's L7, census C13 (i) -- Printing is no style's two-form kind; a shrink)
             "com.legend.testplan.HostSides$Check", "com.legend.testplan.TextAsk",
             // (2026-12-03, the one-edition program's L7, census C07a and C07b: the harness's plan texts,
-            // testplan.UpstreamPlans, hand out the step after inlining, itself a ruled hook, planner.AfterInlining; the
-            // facet's PlanEnv and Edition arguments stay with the step's own)
+            // testplan.UpstreamPlans, handed out the step after inlining, itself a ruled hook, planner.AfterInlining --
+            // carried by the run's options itself since 2026-12-04, the one-seam program's build B; the facet's PlanEnv and Edition arguments
+            // stay with the step's own)
             "com.legend.planner.AfterInlining"));
 
     /** A ruled hook's static FORWARDERS (the orchestrator's facade rule, 2026-11-17): each forwards one call to a
@@ -350,9 +353,9 @@ class HookRulingTest {
             // census C1, 2026-11-17: the product's edge hook, which records no ledger
             "com.legend.testexecutionplan.NoEdge",
             // the product's SQL-text arm, which claims no assert (the one-seam audit, 2026-12-03, interim)
-            "com.legend.testplan.NoEngineTestText",
-            // the product's plan text, which refuses each plan-text call by name (the one-seam audit, 2026-12-03, the user's "we can do A": the product's own object where an absent hook was checked at each reader -- INTERIM under the one-seam goal (AGENTS.md): still a hook, its call sites counted by OneSeamLedgerTest and to collapse to one)
-            "com.legend.testplan.NoUpstreamPlans");
+            "com.legend.testplan.NoEngineTestText");
+            // (com.legend.testplan.NoUpstreamPlans, the product's plan text: gone 2026-12-04, the one-seam program's build B, with its hook; the
+            // product's step after inlining, StepAfterInlining.REFUSING, refuses in its place; a shrink)
 
     /** A test plan naming one appeal, by its verdict's number: what the product's run refuses to open. */
     private static com.legend.testexecutionplan.TestPlan planNaming() {
@@ -658,7 +661,7 @@ class HookRulingTest {
                 // (UpstreamPlans <- com.legend.edge.EnginePlans$1, the planner's facet: deleted 2026-12-03, census C07a
                 // and C07b; the step after inlining is a method reference of the edge's, EnginePlans.AFTER_INLINING,
                 // no class, and the harness's door input carries it)
-                "UpstreamPlans <- com.legend.compat.EnginePlanTexts",
+                // (UpstreamPlans <- com.legend.compat.EnginePlanTexts: gone 2026-12-04, the one-seam program's build B, with the hook; a shrink)
                 "EngineTestText <- com.legend.compat.EdgeEngineTestText",
                 "TextCollector <- com.legend.compat.SqlTextVerdicts$Deferring",
                 "TextCollector <- com.legend.compat.SqlTextVerdicts$Collecting",

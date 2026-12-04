@@ -142,7 +142,7 @@ public final class TestDoor {
     /** {@link #planned(TypedQuery, String, Set, Asserts, boolean, com.legend.executionplan.DataStores,
      *  com.legend.testexecutionplan.Edge, com.legend.database.PlanStyle, com.legend.testexecutionplan.BodyFacts,
      *  boolean)}, the body's statements handed after inlining to {@code afterInlining} ({@code planner.AfterInlining};
-     *  census C07b of the one-edition program, 2026-12-03: the run's options', {@link PlanningOptions#upstreamPlans} --
+     *  census C07b of the one-edition program, 2026-12-03: the run's options', {@link PlanningOptions#afterInlining} --
      *  the tests' harness's step, or the product's, which refuses). */
     public static TestPlan planned(TypedQuery body, String runtime, Set<Feature> features, Asserts asserts,
             boolean systemRouted,

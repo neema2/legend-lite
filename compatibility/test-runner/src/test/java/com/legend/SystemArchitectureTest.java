@@ -426,13 +426,16 @@ class SystemArchitectureTest {
             // the harness's SQL-text arm in the options (the one-edition program's L8, 2026-12-02, census C09: the door
             // definition installs it through ExecuteOptions#withSqlTextArm; a facet of the harness's styles until then)
             "testplan.PlanningOptions#withSqlTextArm(com.legend.testplan.EngineTestText)", "com.legend.testdoor.ExecuteOptions",
-            // the harness's plan texts in the options (the one-edition program's L7, 2026-12-03, census C07a and C07b: the
-            // door definition installs them through ExecuteOptions#withUpstreamPlans; a facet of the door's style until
-            // then)
-            "testplan.PlanningOptions#withUpstreamPlans(com.legend.testplan.UpstreamPlans)",
+            // the harness's step after inlining in the options (the one-edition program's L7, 2026-12-03, census C07a and
+            // C07b: the door definition installs it through ExecuteOptions#withAfterInlining -- withUpstreamPlans, of the
+            // test runner's UpstreamPlans, until 2026-12-04, the one-seam program's build B, a rename; a facet of the
+            // door's style until then)
+            "testplan.PlanningOptions#withAfterInlining(com.legend.planner.AfterInlining)",
             "com.legend.testdoor.ExecuteOptions",
             // the product's plan text and SQL-text arm, which a door's parts name (the one-seam audit, 2026-12-03, the user's "we can do A": the product's own object where an absent hook was checked at each reader -- INTERIM under the one-seam goal (AGENTS.md): still a hook, its call sites counted by OneSeamLedgerTest and to collapse to one)
-            "testplan.NoUpstreamPlans#NONE", "com.legend.compat.HarnessDoor",
+            // (testplan.NoUpstreamPlans#NONE, the product's plan text, went with its hook 2026-12-04, the one-seam
+            // program's build B: the product's step after inlining in its place, below)
+            "planner.StepAfterInlining#REFUSING", "com.legend.compat.HarnessDoor",
             "testplan.NoEngineTestText#NONE", "com.legend.compat.HarnessDoor com.legend.compat.Harness",
             // the judges a door allows in the options (L8, 2026-12-02, census C26's link "onto the setting's judges"; the
             // independent audit's finding 1): set by the doors through ExecuteOptions#withJudges
@@ -939,7 +942,7 @@ class SystemArchitectureTest {
             for (com.tngtech.archunit.core.domain.JavaMethodCall call : c.getMethodCallsFromSelf()) {
                 if (call.getTargetOwner().getName().equals("com.legend.testdoor.ExecuteOptions")
                         && (call.getName().equals("withSqlTextArm") || call.getName().equals("withJudges")
-                                || call.getName().equals("withUpstreamPlans"))) {
+                                || call.getName().equals("withAfterInlining"))) {
                     callers.computeIfAbsent(call.getName(), k -> new java.util.TreeSet<>()).add(topLevel(c));
                 }
             }
@@ -947,8 +950,10 @@ class SystemArchitectureTest {
         org.junit.jupiter.api.Assertions.assertEquals(java.util.Map.of(
                 "withSqlTextArm", java.util.Set.of("com.legend.compat.HarnessDoor"),
                 "withJudges", java.util.Set.of("com.legend.compat.EngineProjectAudience", "com.legend.compat.HarnessDoor"),
-                // the harness's plan texts (census C07a and C07b, 2026-12-03): admitted where a harness's door installs them
-                "withUpstreamPlans", java.util.Set.of("com.legend.compat.EngineProjectAudience",
+                // the harness's step after inlining (census C07a and C07b, 2026-12-03): installed where a harness's door
+                // installs it (withUpstreamPlans until 2026-12-04, the one-seam program's build B: the rule matched the
+                // old name and no longer saw who installs the step -- its subject restored by name)
+                "withAfterInlining", java.util.Set.of("com.legend.compat.EngineProjectAudience",
                         "com.legend.compat.HarnessDoor")),
                 callers, "a door's parts in a run's options set outside the doors");
     }
@@ -2699,15 +2704,16 @@ class SystemArchitectureTest {
     record HostDoorRule(String name, java.util.function.Consumer<JavaClasses> check, Class<?> planted) {
     }
 
-    /** EVERY FACET HOOK, the rules' list: the core's step after inlining ({@code planner.AfterInlining}), the test
-     *  planner's plan texts ({@code testplan.UpstreamPlans}, which carries the step and the seed SQL texts) and the tests'
-     *  harness's SQL-text assert arm, {@code testplan.EngineTestText} -- each installed in a run's options by the tests'
+    /** EVERY FACET HOOK, the rules' list: the core's step after inlining ({@code planner.AfterInlining}; the test
+     *  planner's plan texts, {@code testplan.UpstreamPlans}, which carried the step and the seed SQL texts, went
+     *  2026-12-04, the one-seam program's build B) and the tests' harness's SQL-text assert arm, {@code testplan.EngineTestText} -- each installed in a run's options by the tests'
      *  harness's door alone, and implemented only in the edge's or compatibility's packages. Until 2026-12-03 (census
      *  C07a and C07b of the one-edition program) the list was the style's facets, {@code edge.PlanStyleFacets.KINDS}
      *  ({@code planner.UpstreamPlans}), and the arm, which left KINDS with step 9's S3 (2026-11-30). */
     /** The product's own objects of a test-planning facet kind ({@link #FACET_KINDS}): each refuses or claims nothing by
      *  name (the one-seam audit, 2026-12-03, the user's "we can do A": the product's own object where an absent hook was checked at each reader -- INTERIM under the one-seam goal (AGENTS.md): still a hook, its call sites counted by OneSeamLedgerTest and to collapse to one). */
-    static final java.util.Set<String> PRODUCT_FACET_OBJECTS = java.util.Set.of("com.legend.testplan.NoUpstreamPlans",
+    static final java.util.Set<String> PRODUCT_FACET_OBJECTS = java.util.Set.of(
+            // (com.legend.testplan.NoUpstreamPlans: gone 2026-12-04, the one-seam program's build B, with its hook; a shrink)
             "com.legend.testplan.NoEngineTestText");
 
     static final java.util.List<Class<?>> FACET_KINDS = java.util.List.of(com.legend.planner.AfterInlining.class,
@@ -2795,7 +2801,8 @@ class SystemArchitectureTest {
         }
         org.junit.jupiter.api.Assertions.assertEquals(new java.util.TreeSet<>(java.util.Set.of(
                 "theHostsDoorsReachNoEdge", "dialectsAreTheProductsOrTheEdges",
-                "onlyTheEdgeImplementsAStylesFacet AfterInlining", "onlyTheEdgeImplementsAStylesFacet UpstreamPlans",
+                // (onlyTheEdgeImplementsAStylesFacet UpstreamPlans: gone 2026-12-04, the one-seam program's build B, with the hook)
+                "onlyTheEdgeImplementsAStylesFacet AfterInlining",
                 "onlyTheEdgeImplementsAStylesFacet EngineTestText",
                 "onlyTheEdgeCallsTheSpellingDoors", "reflectionIsBannedInProduction",
                 "onlyTheEdgeImplementsTheHooksUpstreamSide")), names, "the rules over the hosts' doors");

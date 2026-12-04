@@ -849,6 +849,7 @@ public final class BodyDriver {
     }
 
     // (refusePlanHandlesOffTheEdge, a body binding a plan handle refused where the run's door installed no plan text --
-    // an absent hook checked here: since 2026-12-03, the one-edition program's audit, the product's hook refuses it
-    // itself, testplan.NoUpstreamPlans#check, and every run checks its body with its own hook)
+    // an absent hook checked here: from 2026-12-03, the one-edition program's audit, until 2026-12-04 the product's hook
+    // refused it itself, testplan.NoUpstreamPlans#check; since the one-seam program's build B, the product's step after
+    // inlining refuses a handle where it stands, a let's at the let's turn, planner.PlanMaker)
 }

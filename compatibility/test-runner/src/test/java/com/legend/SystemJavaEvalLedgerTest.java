@@ -893,7 +893,8 @@ class SystemJavaEvalLedgerTest {
                     // the plan texts' hook and the product's objects of it and of the SQL-text arm (2026-12-03, census
                     // C07a and C07b; the one-seam audit, INTERIM under the one-seam goal): signatures, a refusal by name
                     // or "claims none" -- nothing evaluated
-                    "UpstreamPlans.java", "NoUpstreamPlans.java", "NoEngineTestText.java",
+                    // (UpstreamPlans.java and NoUpstreamPlans.java: deleted 2026-12-04, the one-seam program's build B, the hook folded into the step)
+                    "NoEngineTestText.java",
                     // 2026-11-11, B2d.2 of the total-wall program (docs/TOTAL_WALL_START_HERE_2026_11_11.md §5.2, the
                     // generator design the user approved 2026-11-10): a body's generateTestData planned before the body
                     // is classed (TestDataPlanner's one read-only statement), its sqls the fetch texts as constants, its
@@ -978,9 +979,8 @@ class SystemJavaEvalLedgerTest {
                     "compatibility/test-runner/src/main/java/com/legend/compat", java.util.Set.of(
                             "CompiledPureHostForms.java",
                             "EngineProjectAudience.java",
-                            // legend-engine's plan texts, the harness's hook (2026-12-03, census C07a and C07b): each
-                            // method forwards to the edge's EnginePlans; nothing evaluated
-                            "EnginePlanTexts.java",
+                            // (EnginePlanTexts.java, legend-engine's plan texts, the harness's hook: deleted
+                            // 2026-12-04, the one-seam program's build B, the doors install the edge's step itself)
                             "EngineSubstitutes.java",
                             "EqualToJson.java",
                             // 2026-11-30 (step 9's S10): the lineage-tree golden's two branches, out of the test

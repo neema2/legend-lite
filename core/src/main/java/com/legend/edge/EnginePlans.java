@@ -219,11 +219,14 @@ public final class EnginePlans {
      * 2026-12-03, plan of record item 35, "Yes to the first two"): the step the planner hands each statement of a body
      * to, inlined and unrolled ({@code planner.AfterInlining}), for the functions whose value the core does not compute --
      * a {@code planToString} or {@code toSQLString} call's text (each a String literal in the call's place), a deprecated
-     * {@code toDDL} generator's text (likewise), and a plan handle's rows, registered under its scope where the planner
-     * hands the handle's call alone ({@code PlanAllocations.registerPlanRows}). Installed only by the doors that run
+     * {@code toDDL} generator's text (likewise), a seed's setup SQL where it is a statement's value (a String collection),
+     * and a plan handle's rows, RETURNED as data in the handle's place ({@code compiler.spec.typed.TypedPlanHandleRows}),
+     * which the planner registers (the one-seam program's build B, 2026-12-04: until then written into the planner's
+     * environment, where the planner handed the handle's call alone). Installed only by the doors that run
      * legend-engine's and legend-pure's own tests ({@code compat.HarnessDoor} and {@code compat.EngineProjectAudience}),
-     * through the test runner's options ({@code compat.EnginePlanTexts}): those tests call them, and every query door refuses them (register S427). Until 2026-12-03 a facet of the edge's plan styles,
-     * {@code planner.UpstreamPlans}, asked inside the planner.
+     * in the test runner's options ({@code testplan.PlanningOptions#withAfterInlining}; until 2026-12-04 through
+     * {@code compat.EnginePlanTexts}): those tests call them, and every query door refuses them (register S427). Until
+     * 2026-12-03 a facet of the edge's plan styles, {@code planner.UpstreamPlans}, asked inside the planner.
      */
     public static final AfterInlining AFTER_INLINING = EnginePlans::answered;
 
@@ -376,7 +379,8 @@ public final class EnginePlans {
     }
 
     /** legend-engine's setup SQL for a seed's CSV on its test database ({@code setUpDataSqls}): the DDL and the inserts
-     *  as its text prints them (Phase 6's A, 2026-11-17). For the tests' harness ({@code compat.EnginePlanTexts}). */
+     *  as its text prints them (Phase 6's A, 2026-11-17). The step after inlining's answer to {@code setUpDataSQLs}
+     *  ({@link #AFTER_INLINING}). */
     public static java.util.List<String> engineSeedSql(String csv, com.legend.model.DatabaseDefinition db,
             java.util.function.Function<String, java.util.Optional<com.legend.model.DatabaseDefinition>> lookup) {
         return EngineSeedText.setUpDataSqlsText(csv, db, lookup, PureText.dialect(EngineText.ENGINE_TEST_DATABASE));

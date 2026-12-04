@@ -33,11 +33,10 @@ class SystemEditionReadsLedgerTest extends EditionReadsLedgerTest {
             // testplan.SeedSqlForms -> database.PlanStyle.facet, 2; testplan.Seeds -> database.PlanStyle.facet and
             // -> planner.UpstreamPlans.ddlText, 1 each: gone 2026-12-03, the one-edition program's L7, census C07a and C07b, the user's "Yes to the first two" -- the harness's plan
             // texts are its door's input, read from the run's options, below; 7 call sites to 3)
-            // the harness's plan texts, its door's input (C07, 2026-12-03): the step after inlining the test planner
-            // installs, and the seeds' setup SQL in legend-engine's text (re-keyed from planner.UpstreamPlans)
-            Map.entry("testplan.SeedSqlForms -> testplan.UpstreamPlans.engineSeedSql", 1),
-            Map.entry("testplan.SeedSqlForms -> testplan.UpstreamPlans.engineSeedSqlFromRecords", 1),
-            Map.entry("testplan.TestPlanner -> testplan.UpstreamPlans.afterInlining", 1),
+            // (the harness's plan texts, its door's input (C07, 2026-12-03): SeedSqlForms -> UpstreamPlans.engineSeedSql
+            // and .engineSeedSqlFromRecords, TestPlanner -> UpstreamPlans.afterInlining, 1 each: gone 2026-12-04, the one-seam program's build B,
+            // with the hook -- the run's options carry the step, and the harness's step answers the seeds' setup SQL; a
+            // shrink)
             Map.entry("testplan.TestDoor -> database.PlanStyle.PRODUCT", 1),
             // (testplan.TestPlanner -> database.PlanStyle.PRODUCT, 1: the judge's link to the audience, census C26,
             // deleted 2026-12-02 by L8 -- rule 4 held where the judge is chosen, the doors' one definition)
@@ -145,14 +144,12 @@ class SystemEditionReadsLedgerTest extends EditionReadsLedgerTest {
             Map.entry("compat.Harness -> compat.EdgeEngineTestText.INSTANCE", 1),
             Map.entry("compat.Harness -> testplan.NoEngineTestText.NONE", 3),
             Map.entry("compat.HarnessDoor -> testplan.NoEngineTestText.NONE", 1),
-            Map.entry("compat.HarnessDoor -> testplan.NoUpstreamPlans.NONE", 1),
+            // (compat.HarnessDoor -> testplan.NoUpstreamPlans.NONE, 1: gone 2026-12-04, the one-seam program's build B, with the hook; a shrink)
             Map.entry("testplan.PlanningOptions -> testplan.NoEngineTestText.NONE", 1),
-            Map.entry("testplan.PlanningOptions -> testplan.NoUpstreamPlans.NONE", 1),
-            Map.entry("testplan.TestPlanner -> testplan.UpstreamPlans.check", 1),
-            // the harness's plan texts, installed by the doors (C07, 2026-12-03): the door definition's and legend-engine's
-            // project door's
-            Map.entry("compat.HarnessDoor -> compat.EnginePlanTexts.INSTANCE", 1),
-            Map.entry("compat.EngineProjectAudience -> compat.EnginePlanTexts.INSTANCE", 1),
+            // (testplan.PlanningOptions -> testplan.NoUpstreamPlans.NONE and testplan.TestPlanner -> UpstreamPlans.check, 1
+            // each; compat.HarnessDoor and compat.EngineProjectAudience -> compat.EnginePlanTexts.INSTANCE, 1 each: gone
+            // 2026-12-04, the one-seam program's build B, with the hook -- the doors install edge.EnginePlans.AFTER_INLINING, the product's
+            // options carry planner.StepAfterInlining.REFUSING; a shrink)
             // legend-engine's door for a test body built on the product's (L8, 2026-12-02, C30 option A, the user's word):
             // its body style and its body reader, defined once in compat.EngineProjectAudience
             Map.entry("compat.HarnessDoor -> compat.EngineProjectAudience.BODY_STYLE", 1),
@@ -177,8 +174,7 @@ class SystemEditionReadsLedgerTest extends EditionReadsLedgerTest {
      *  closed hook there. */
     private static final Set<String> SYSTEM_CARRIERS = Set.of(
             "com.legend.testplan.EngineTestText", "com.legend.testplan.TextCollector",
-            // the plan texts the harness's door installs (2026-12-03, census C07a and C07b)
-            "com.legend.testplan.UpstreamPlans",
+            // (com.legend.testplan.UpstreamPlans, the plan texts the harness's door installed: gone 2026-12-04, the one-seam program's build B)
             "com.legend.testexecutionplan.Edge", "com.legend.testexec.EdgeRun", "com.legend.testexec.EdgeHearing",
             "com.legend.test.Audience");
     // (com.legend.testexec.HostForms: deleted 2026-12-03, the one-edition program's L7, census C29b -- it held a caught
