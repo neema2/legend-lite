@@ -31,9 +31,9 @@ testexec.EdgeHearing                               PLACE  HARNESS              5
         remains  com.legend.testexec.TestRunner$Moved#printed:334 -> printed
 testexec.EdgeRun                                   PLACE  HARNESS              3       0       0  testexec.TestRunner: the harness's run, opened once at the run's entry
 testexecutionplan.Edge                             PLACE  HARNESS              9       4       0  testexec.TestRunner: the referee's ledger the run records
-        remains  com.legend.testplan.TestDoor#planned:181 -> seed
         remains  com.legend.testplan.TestDoor#planned:177 -> effect
         remains  com.legend.testplan.TestDoor#planned:175 -> records
+        remains  com.legend.testplan.TestDoor#planned:181 -> seed
         remains  com.legend.testplan.TestPlanner#plan:200 -> TestDoor.planned (a wrapper)
 testexecutionplan.Extension                        LAYER  -                    2       0       2  the test plan's codec: a test plan is portable data (goal G11) and carries a harness's record as an opaque extension, read back by that harness alone (a plan format's extension point; as a place, every codec caller is a way in)
 testexecutionplan.ExtensionCodec                   LAYER  -                    4       0       4  the test plan's codec: the harness's record's reader and writer, found by the codec

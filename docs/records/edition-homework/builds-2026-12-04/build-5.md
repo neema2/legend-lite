@@ -13,7 +13,8 @@ says plainly what still sees the fourth (a catch that continues on another path)
 
 ## The headline (the report line)
 
-On the working branch with builds 4 and 1 merged (`105b8e4`), the guard's first pinned reading:
+On the working branch with builds 4 and 1 merged (`105b8e4`), the guard's first pinned reading (the same with the
+working branch merged again at `d5c35e1`):
 
 ```
 calls from outside a hook's place 197 -> 0 (17 of them through an instance wrapper); flags 24 -> 0; hook types 30, each listed (9 with a place, 21 UNPLACED)
@@ -419,7 +420,7 @@ rule), so the guard file writes the name in two parts (`GRAMMAR_LEVEL`), as that
 
 - The guard alone, on each commit of the branch: `bazel test //compatibility/test-runner:guardrails
   --test_filter=OneSeamScoreboardTest` -- 15 of 15 on `9f01f99` (the report, the finish table, the seven pinned measures,
-  the six bites).
+  the six bites), and 15 of 15 again with the working branch merged at `d5c35e1` (build 1's follow-up: no pin moved).
 - The guard copied into a scratch worktree (nothing committed there, the worktree and its output base deleted after),
   for its report and its finish table: the base `8e9252d`, build 4 merged `d44b2af`, build 3's head `d0dd56e`.
 - The three guard targets, on `31274cb` and again on `9f01f99` for the compatibility target: `//core:guardrails` PASSED,
