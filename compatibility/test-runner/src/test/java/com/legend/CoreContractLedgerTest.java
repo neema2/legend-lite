@@ -160,6 +160,10 @@ class CoreContractLedgerTest {
      *  asks the source too, as the planner's LetPlanner.unreadAsStatements does, through the compiler's own helpers --
      *  TypedQuery#resolved(), SourceSubst#letName, SourceSubst#freeVarsOfBody: +3. Measured, the lists in the test's
      *  outputs.
+     *  1,381 -> 1,382, PENDING THE USER'S WORD (2026-12-04, the one-seam program's build 1 and its second audit, item 3:
+     *  no static of the door's own): diagnostics.Census#incKeyed, the core's one census owner, where the door counts the
+     *  SQL-text asserts it does not claim, by reason (until then a static map of the door's). Measured.
+     *  (Build 4 of the one-edition program's own notes on this count, made on its branch, follow.)
      *  1,377 -> 1,368 (2026-12-04, the one-edition program's build 3, the user's ruling "Okay we can delete the second
      *  PlanGen", a shrink, measured against a5542f5b's lists): the test runner no longer reaches NativeFn$JavaRoutine's
      *  PLAN_TO_STRING, PLAN_TO_STRING_WITHOUT_FORMATTING, TO_SQL_STRING and TO_SQL_STRING_PRETTY (the body driver's
@@ -179,7 +183,13 @@ class CoreContractLedgerTest {
     // PlanEnv#withAfterInlining and EnginePlans#AFTER_INLINING gone with the step (-4); StepAfterInlining#checked, the
     // test planner's refusal of each statement, and EnginePlans#ddlText, the door's input (compat.UpstreamDdlTexts), reached
     // in their place (+2)
-    static final int CONTRACT_MEMBERS = 1367;
+    // MERGED (2026-12-04, build 4 of the one-edition program merged into the one-seam program's build 1, d44b2afc): the
+    // two builds' counts against their common base (2a4d5ed, 1,366): build 1 +16 (1,382), build 4 -3 (1,363); the merged
+    // tree's measure, 1,379, its growth over the base build 1's and PENDING THE USER'S WORD as above
+    // 1,382 (build 1 at 36f7cde, the working branch 4412a9e9) and 1,367 (build 3 with Z) -> 1,368 (2026-12-04, the
+    // working branch merged into build 3: the measured number on the merged tree; build 1's last growth, Census#incKeyed,
+    // over build 3's count, PENDING THE USER'S WORD as above)
+    static final int CONTRACT_MEMBERS = 1368;
 
     /** Count 5's public face: the core's test-only units the test runner and compatibility call directly. Measured
      *  2026-11-30, as above: 240 (of 442 test-only units in all: the count 5 research's 769, less the collector's and
@@ -238,6 +248,10 @@ class CoreContractLedgerTest {
     // 248 (build 1), 241 (build 4) and 254 (build 3) -> 253 (2026-12-04, build 4 and build 1 merged into build 3 of the
     // one-edition program: the measured number on the merged tree, the three builds' moves together; the growth of
     // each stays PENDING THE USER'S WORD as above)
+    // MERGED (2026-12-04, build 4 merged into build 1, d44b2afc): against the common base's 240, build 1 +8 (248), build 4
+    // +1 (241); the merged tree's measure, 249, both growths PENDING THE USER'S WORD as above
+    // 248 (build 1 at 36f7cde) and 253 (build 3) -> 253 (2026-12-04, the working branch merged into build 3, measured on
+    // the merged tree; the growth of each stays PENDING THE USER'S WORD as above)
     static final int TEST_ONLY_DOORS = 253;
 
     static final Set<String> MACHINERY_PACKAGES = Set.of("com.legend.testplan", "com.legend.testexec",

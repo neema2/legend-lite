@@ -344,3 +344,59 @@ a messaged assert the rows' reason is in the harness's report only.
 - *Guard rows:* 127 touched: 77 shrinks, 33 leaves, 2 new guards, 15 that grow, each marked pending. The comparison
   ledger still reads 12,112 against the base's 12,070 (the second audit's first item, sent).
 - *Green, as reported:* the four guard targets, compatibility's tests both ways, the test runner's, PCT (17 targets).
+
+### Build 3's commit X: the deletion, pushed (`claude/build-noplantext-f4703r` at `4bd7d54`; as reported)
+
+- *The old measure:* hooks 29 -> 27, call sites 246 -> 243 (against build 1 at `a5542f5b`). Main code +186 -4,584.
+- *The plan-generator note* is brought up to date in the same commit: the last commit that holds the code is
+  `a5542f5b`.
+- *Lite's own door: nothing moves,* one test a shape (`PlanHandleOnLitesDoorTest`): an executed plan's `.values`
+  answered with rows; a handle, a navigated handle and an executed plan whole each refused by S427's sentence.
+- *The corpus against build 1:* 8 down a lane, both lanes alike: the four expected, now refused by name; two that
+  were skipped; and the two that are build 1's message defect, to be re-measured after merging build 1's fix. All 28
+  executed plans still pass. 73 moved messages a lane, every one now S427's sentence; the 23 internal errors under a
+  plan handle are gone.
+- *The full round, as reported:* 77 of 78 targets green (both corpus lanes, PCT both channels on DuckDB and H2,
+  stress, compatibility's suites, core, edge and runner tests, the five guard targets: so the edge guard red since
+  batch A is CLOSED); the one red is build 1's, fixed on its branch.
+- *The checklist, as answered:* nothing added on any of the eight lines; deleted: a hook type
+  (`NativeDispatch.Routine`), a "which door" parameter (`handles`), two nullable members of the typed tree's context.
+- *The eight members that became test-only:* three deleted, one no longer a door, four left pending with reasons
+  (one move was tried and REVERTED because it raised the comparison code's ledger).
+- *Next on its branch:* merges of the working branch (build 4) and of build 1's fixes, the two message tests
+  re-measured, then Z (the step after inlining deleted whole), then Y (lite's edition refuses `executionPlan`).
+
+### Build 3 merged with build 4 and build 1's fixes (`8da3fe5`); the two message tests measured: the price is FIVE, not four
+
+- *The merged tree, as reported:* corpus DuckDB 2,282 / 277 / 5 and H2 2,153 / 412 / 5, no verdict moving against the
+  deletion alone; the round green (both corpus lanes, the five guard targets, core's compiler, planner and
+  integration tests, the runner's tests, compatibility's suites). PCT, stress and the edge's tests re-run with Z.
+  Its resolutions of the build 1 / build 4 conflicts aligned word for word with build 2's.
+- *`testToSqlGenerationMonth` does NOT pass again.* Lite's ordinary message wrapper (`HostJudge.messaged`, called for
+  the node's message at `EdgeJudgedPlans.plan`) adds the message as one more ask of the assert's check, and every
+  ask is planned when the body is planned, though a message is read only when the assert fails. Its message calls
+  `toSQLString`, so planning refuses it by S427's sentence whether or not the assert holds. THE WORKING SESSION'S
+  CALL: no change; a test body is planned whole before it runs (the plan is data), for every assert alike. So it is
+  the FIFTH test that goes from pass to "not offered": to the user plainly, since the ruling was made on four.
+- *`testToSqlGenerationFirstDayOfWeek`* moves from an accepted divergence to "not offered" the same way (its rows'
+  failure, five of eleven differing, is not what it reports any more). Its row is the user's to re-word.
+- One more failing test's sentence moves to S427 (`m2m2r::testProp1`, failing before on a missing schema).
+
+### Build 1: the second audit's six items done, build 4 merged, re-measured (`9bec840`; as reported; a short third audit pass running)
+
+- *The new measure on the tree with builds 1 and 4:* calls from outside a hook's place 244 -> 178; hook types 35 ->
+  30; flags 27 -> 24. The old measure 33 / 294 -> 28 / 229.
+- *The corpus on the merged tree:* DuckDB 2,287 / 270 and H2 2,158 / 405, test for test as build 1 alone; the same
+  ten up; the one accepted row whose witness left its message.
+- *The six items:* the comparison ledger's pin is back at 12,070 and its test is RED, for the user (measured 12,112:
+  the node's planning +86 and the door's reads +144 landed in counted files, `AssertVerdicts` -105, `JudgmentFacts`
+  -83; no dead comparison code was left to delete; the SQL-text assert's own files, outside the ledger, fell 1,290
+  lines); every unclaimed path counted by its reason, one catch narrowed to a named refusal; NO side channel (the
+  recognition returns its reason as a value; the count lives in the core's census; the `ThreadLocal` and the static
+  counter deleted); the zone shift only for an ISO timestamp; the three tests; the clean-up.
+- *A fact the tests pin, for the user:* a caller's message that RAISES at run on a holding assert leaves it passing;
+  a message lite CANNOT PLAN refuses the assert even when it holds, as for any assert (so build 3's fifth test).
+- *Green, as reported:* 58 of 60 targets (the focused round, PCT both channels on DuckDB and H2). Red: the
+  comparison ledger, by design; and three native-registry census checks in `//spec:spec_tests` that fail identically
+  on the base (`ImplementationTableTest` 843 against 841, `SpecBodyCensusTest`, `CatalogUpstreamDiffTest`): OLDER than
+  these builds, for the landing's list of pins to bring up to date.

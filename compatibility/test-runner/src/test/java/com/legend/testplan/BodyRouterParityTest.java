@@ -1656,6 +1656,23 @@ class BodyRouterParityTest {
                     + ", 'the callers words');}", "select count(*) from FIRM", FIRM_ROWS,
                     com.legend.testplan.PlanningOptions.JudgeMode.HOST, SQL_TEXT_DOOR);
             assertEquals("ok", held.outcome, held.verdicts.toString());
+            // a caller's message that RAISES where it runs: the assert holds, so the message is never read and the
+            // body passes (the planner's lazy wrapper, as for any assert; the build's second audit, 2026-12-04)
+            Run heldRaising = run(backend, ctx, "x::RT", "{| assertEquals('" + pure(ours) + "', " + producer
+                    + ", parseInteger('x')->toString());}", "select count(*) from FIRM", FIRM_ROWS,
+                    com.legend.testplan.PlanningOptions.JudgeMode.HOST, SQL_TEXT_DOOR);
+            assertEquals("ok", heldRaising.outcome, heldRaising.verdicts.toString());
+            // a caller's message lite cannot PLAN (where this database's dialect does not write a list's at() yet):
+            // answered as the same message on any assert is -- a refusal refuses the body at planning, as itself (the
+            // BE audit's finding 4, 2026-11-21); where it plans, it raises at run and the holding assert passes
+            String unplannable = "[1, 2]->at(5)->toString()";
+            Run onTheNode = run(backend, ctx, "x::RT", "{| assertEquals('" + pure(ours) + "', " + producer + ", "
+                    + unplannable + ");}", "select count(*) from FIRM", FIRM_ROWS,
+                    com.legend.testplan.PlanningOptions.JudgeMode.HOST, SQL_TEXT_DOOR);
+            Run onAnyAssert = run(backend, ctx, "x::RT", "{| assertEquals('a', 'a', " + unplannable + ");}",
+                    "select count(*) from FIRM", FIRM_ROWS, com.legend.testplan.PlanningOptions.JudgeMode.HOST,
+                    SQL_TEXT_DOOR);
+            assertEquals(onAnyAssert.outcome, onTheNode.outcome, onTheNode.verdicts.toString());
         });
     }
 

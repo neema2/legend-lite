@@ -192,27 +192,30 @@ final class SqlTextVerdicts {
     /** A plan producer found by INLINING the side's helper calls (the
      *  platform's own inliner: parameters replaced by the call's
      *  arguments, the helper's lets substituted forward), with the reduced
-     *  let scope the rows leg then binds. */
-    record LookThrough(TypedNativeCall producer, List<TypedSpec> scope) {
+     *  let scope the rows leg then binds; or, where the inliner refuses the
+     *  helper by name, no producer and why (a value the door counts, never
+     *  a side channel: the build's second audit, 2026-12-04). */
+    record LookThrough(@com.legend.base.Nullable TypedNativeCall producer, List<TypedSpec> scope,
+            @com.legend.base.Nullable String why) {
     }
 
+    /** The plan producer behind {@code side}'s helpers; null where none. Only a refusal the inliner raises by name
+     *  (a compile error, a construct not built) is a reason; any other error raises as itself (invariant 4: a defect
+     *  of ours is never an unclaimed assert -- the build's second audit). */
     static @com.legend.base.Nullable LookThrough lookThrough(TypedSpec side,
             List<TypedSpec> letPrefix, SpecCompiler specs) {
+        List<TypedSpec> reduced;
         try {
             List<TypedSpec> seq = new java.util.ArrayList<>(letPrefix);
             seq.add(side);
-            List<TypedSpec> reduced = new com.legend.compiler.spec.UserCallInliner(specs)
-                    .inlineBody(seq);
-            List<TypedSpec> prefix = new java.util.ArrayList<>(
-                    reduced.subList(0, reduced.size() - 1));
-            TypedNativeCall producer = findPlanProducer(reduced.get(reduced.size() - 1), prefix);
-            return producer == null ? null : new LookThrough(producer, prefix);
-        } catch (RuntimeException e) {
-            // an un-inlinable helper: no producer, the assert unclaimed for that reason, counted (the build's audit,
-            // 2026-12-04, fix 8)
-            return SqlTextAtTheDoor.declined("a helper the door could not inline (" + e.getClass().getSimpleName()
-                    + ")");
+            reduced = new com.legend.compiler.spec.UserCallInliner(specs).inlineBody(seq);
+        } catch (com.legend.error.LegendCompileException | com.legend.error.NotImplementedException refused) {
+            return new LookThrough(null, List.of(), "a helper the inliner refuses ("
+                    + refused.getClass().getSimpleName() + ")");
         }
+        List<TypedSpec> prefix = new java.util.ArrayList<>(reduced.subList(0, reduced.size() - 1));
+        TypedNativeCall producer = findPlanProducer(reduced.get(reduced.size() - 1), prefix);
+        return producer == null ? null : new LookThrough(producer, prefix, null);
     }
 
     /** Whether {@code t}, through the lets it reads, executes a plan ({@code meta::pure::executionPlan::execute}). */
@@ -238,11 +241,6 @@ final class SqlTextVerdicts {
         return false;
     }
 
-    static @com.legend.base.Nullable TypedNativeCall lookThroughPlanProducer(TypedSpec side,
-            List<TypedSpec> letPrefix, SpecCompiler specs) {
-        LookThrough lt = lookThrough(side, letPrefix, specs);
-        return lt == null ? null : lt.producer();
-    }
 
     static @com.legend.base.Nullable TypedNativeCall findPlanProducer(
             TypedSpec t, List<TypedSpec> letPrefix) {

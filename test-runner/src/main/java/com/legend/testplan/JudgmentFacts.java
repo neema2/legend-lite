@@ -167,6 +167,6 @@ final class JudgmentFacts {
     }
 
     // (enumsOf, the enumerations an engine-text appeal's referee decodes, with its two helpers: moved to the corpus's
-    // door, compat.SqlTextVerdicts, with the test planner's EngineTextPlanning facade deleted -- the one-seam program's
+    // door, compat.SqlTextReads, with the test planner's EngineTextPlanning facade deleted -- the one-seam program's
     // build 1 and its audit, 2026-12-04)
 }
