@@ -400,3 +400,145 @@ a messaged assert the rows' reason is in the harness's report only.
   comparison ledger, by design; and three native-registry census checks in `//spec:spec_tests` that fail identically
   on the base (`ImplementationTableTest` 843 against 841, `SpecBodyCensusTest`, `CatalogUpstreamDiffTest`): OLDER than
   these builds, for the landing's list of pins to bring up to date.
+
+### Build 1: the third audit pass, and MERGED onto the working branch (`4412a9e9`, 2026-12-04)
+
+- *The third pass* (`audit-build-1-round3.md`; on `71908c3` and `62546aa`; read-only): READY WITH SMALL FIXES. Nothing
+  changes an answer; nothing passes silently where it raised before; no new interface, flag, type check or "what am
+  I"; the door's new records are read only inside the door; the comparison ledger's pin is truly back at 12,070 (its
+  own count of the twenty files: 12,112 on the build, 12,070 on the base) with every other grown pin marked pending.
+- *Its follow-ups, sent to build 1's session:* the map unroll's count (a false count for a map over asserts with
+  lambda lets; an element that reads SQL text and answers nothing not counted); the let rule's second half ("still
+  read after" asks the typed tree alone, so a let an untouched statement reads only through the typer's substitution
+  is dropped); the count written to the core's process-wide census where the test runner's own census is the home;
+  two "shrinks" that are moves; two tests that do not exercise the path they name.
+- *The merge:* the working branch's code is byte-identical to build 1's `36f7cde` (which holds build 4 and took build
+  2's resolutions of the seven conflicts word for word), so its merged-tree runs stand: DuckDB 2,287 / 270, H2 2,158
+  / 405; 58 of 60 targets green. RED ON THE WORKING BRANCH NOW, both known: `OneEqualityLedgerTest` by design (the
+  user's, B8); three native-registry census checks in `//spec:spec_tests`, red on the base too (the landing's).
+- *Told to merge the working branch:* builds 3, 2 and 5.
+
+## Build 5, the guard: its measures run on the working branch; the first hidden flag it found (as reported, 2026-12-04; branch `claude/build-guard-f4703r`, `52f19b1`, 13 of 13 green: 7 measures and 6 bites)
+
+- *The headline on the working branch with builds 1 and 4:* calls from outside a hook's place 197 (17 of them
+  through an INSTANCE wrapper the first guard did not follow: the SQL writers' entry reads 9, its one direct call and
+  eight callers of `PlanStyle#dialect`); flags ("what am I") 24; hook types 30, of which 9 have a place and 21 have
+  none yet; ways into the step after inlining 5.
+- *A hook passed as a JDK function:* 13 signatures the edge fills.
+- *A compatibility-only type checked outside compatibility:* 15 (the new node in five places, the print rule's note in
+  five, the test plan's extension record in two classes, the edition rows in one).
+- *A flag carried as data:* 64 places where the edge hands the core or the test runner a boolean or an enumeration.
+  THE WORKING SESSION'S CALL: all 64 pinned (a new one fails the build); each carries a KIND with a one-line reason:
+  `DATA` (carried, written, bound or counted; nothing chooses a behaviour by who handed it), `EDGE_ALONE` (no caller
+  outside the edge; checked mechanically), `EDITION` (the ruled exception: read by the type-checker's reader), `FLAG`
+  (a value the edge chooses and the product branches on). The reviewer's test for a flag: a value of the parameter
+  that ONLY the edge passes. The headline counts the FLAG rows, to zero. Said plainly in the guard: finding the rows
+  is mechanical; the kind is a judgement no reading of the classes can make.
+- *The FLAG rows as first kinded (five, or seven with the composer's layout option, being checked):* legend-engine's
+  grammar level handed to the parser (two rows); the harness's session policy handed to an audience's options; a
+  route's constant handed to the test-data planner, which words a refusal by it; and ONE THAT BUILD 1 CARRIES: the
+  SQL-text door copies the program's execution context and sets `nonExecutable = true`, which the program never
+  wrote, and the planner branches on it. Found by this guard, missed by three audits. Asked of build 1's session:
+  what it changes, why executed rows need it, whether it can go (measured on both lanes without it).
+- *Asked for the user's ruling on the measure:* THE FINISH TABLE: for every hook type, its proposed place, or LAYER
+  with the reason a product would have it anyway, or TO GO with the build that deletes it, and what the headline
+  reads if the proposal is accepted.
+
+### Build 3's commit Z: THE STEP AFTER INLINING IS DELETED WHOLE (`c259139`; merged with the working branch as `d0dd56e`; as reported; its independent audit running)
+
+- *The old measure:* across build 3, hooks 29 -> 25 and call sites 246 -> 219; on the tree with builds 1, 4 and 3:
+  hooks 33 -> 25, call sites 294 -> 219. Z's own: the hook type `planner.AfterInlining` and its five ways in gone;
+  `testplan.UpstreamPlans` 7 -> 5.
+- *What Z is:* legend-engine's deprecated `toDDL` texts are written at the compatibility door's input by one
+  rewrite (`compat.UpstreamDdlTexts`); a call the door cannot read statically is refused by name there. Deleted:
+  `planner.AfterInlining`, `EnginePlans.AFTER_INLINING`, the do-nothing `StepAfterInlining.REFUSING`, and every
+  field and method that carried the step (`PlanEnv`, `ProgramKinds`, `ProgramFrames`, `ProgramState`, `TestKinds`,
+  `TestPlanner`, `UpstreamPlans`). `StepAfterInlining` is the planner's refusal alone. Main code +175 -312.
+- *Verdicts moved by Z: none.* Corpus DuckDB 2,282 / 277 / 5 and H2 2,153 / 412 / 5, no message moving; the DDL tests
+  and `aggregationAware`'s set-up answer as before. Z's full round 78 of 78 green (PCT both channels on DuckDB and
+  H2, stress, core, edge and runner tests, compatibility's suites, every guard target). On the merge with the
+  working branch the one red is the comparison ledger, by design.
+- *The checklist, as answered:* nothing added; a hook type, a do-nothing object and seven carriers deleted.
+- *`AGENTS.md` sentences Z makes false* (not edited; the user's): the goal table's fifth row; the sentence naming
+  `StepAfterInlining.REFUSING`; "the fifth place is the planner's one step after inlining"; "one of the five places".
+- *Told build 2:* merge `d0dd56e` once; its one preparation then calls no step.
+- *Next on build 3's branch:* Y (lite's edition refuses `executionPlan`), then W (the dead plan tables).
+
+### Build 3's independent audit: READY WITH FIXES (`audit-build-3.md`; X `4bd7d544`, Z `c2591392`, the pins of `8da3fe58`)
+
+*A subagent given the plan, the rules and the two diffs, never the build's report; read-only.*
+
+**What holds:** the deletions are clean (nothing of the generator alive or dangling in main code); nothing else on a
+product door changed (no server, exec or `Execution` file in either diff; the deleted typed-tree members were read
+only by deleted edge code or the SQL-text door); the product's plan export and its tests untouched; the note's last
+commit is right and reachable; Z's rewrite is program to program at the door's input, called once a door, its text
+written from the model alone, and nothing is left as written to fail later; every guard row of a deleted subject
+left or shrank with a dated note; no rule green and empty; the two lowered coverage floors follow the deleted files.
+
+**What does not, the first CHECKED in the code by the working session:**
+1. *A check that differs by door was left in the test planner.* `TestPlanner` calls `upstreamPlans().check(body)` on
+   every test body; lite's implementation refuses ANY `executionPlan` in the body (the executed one included), the
+   harness's is empty. So the "which door" parameter the build deleted lives on as a hook member's two
+   implementations, and lite's test door refuses a shape lite's query door answers. To be deleted with a test of the
+   four shapes on lite's test-body door.
+2. *What is left of that hook* (`testplan.UpstreamPlans`: legend-engine's seed SQL text, five call sites; lite's
+   implementation is the do-nothing-that-refuses object `AGENTS.md` names). Asked: MEASURE whether the same kind of
+   rewrite at the door's input answers it, so the hook goes whole.
+3. *The peel and the refusal's skip are two copies of one rule* that read their argument differently: one shared
+   predicate.
+4. Smaller: lite's door test pins a fragment, not the exact type and sentence; no unit test of the DDL rewrite; the
+   note says a live member was deleted and says four tests where it is five; dead code (`EngineText`'s in-list
+   members) and stale comments; register row S427 still describes the deleted step; a String label compared with a
+   literal moved into the core planner.
+
+**Sent back to build 3's session, before Y.** The register's wording and the "not offered" row stay the user's.
+
+### Build 1's follow-ups from the third pass: merged (`8ac5258`, as `ae04631b`); one item still owed
+
+- *As reported:* both corpus lanes identical to the merged tree test for test (DuckDB 2,287 / 270, H2 2,158 / 405;
+  every failing test and its message the same); the unclaimed count 120 -> 121 a lane (one map element that reads SQL
+  text, now counted). The guard targets green but the comparison ledger, by design; compatibility's and the runner's
+  tests green.
+- *The let rule:* both halves from ONE reading of the source (a let's readers; still read if a reader is a statement
+  the door left); the door's copy of the planner's private rule deleted; a test that fails on the old rule. *The
+  unroll's count:* a reason only for an assert that reads SQL text; the three uncounted cases take the top level's
+  bucket. *The census* stays in the core's (the test runner's counts a closed set of keys), pending. *Tests* now go
+  through the test planner (planned once, shown by a counting hook; an unlisted failure comes out as itself).
+- *Once a body:* the test runner admits a test body once; a set-up is admitted each time it runs. No guard holds it.
+- *Pinned higher, pending the user's word:* the door's size 797 -> 865.
+- *STILL OWED (sent after the six):* the `nonExecutable` flag the door sets on the program's execution context, which
+  the planner branches on: what it changes, why executed rows need it, and both lanes without it.
+
+### The `nonExecutable` value the SQL-text door sets: measured, and NOT a flag by who is asking (a correction to what the working session told the user)
+
+*Measured by build 1's session, nothing committed for it.*
+- *What it is:* one pass of the product's planner (`SqlPostProcessors.nonExecutable`: every SELECT gets `AND 1 = 2`),
+  applied where a statement's or a side's SQL is post-processed. The PROGRAM sets it: a connection whose
+  `sqlQueryPostProcessors` holds legend-engine's `nonExecutable` (read by `ContextReading.postProcessors`; one corpus
+  test does). So the planner's branch is the product's, for any such program, and does not go with build 3.
+- *Where the door sets it:* in ONE route, for `toNonExecutableSQLString`, which legend-engine DEFINES as `toSQLString`
+  under that post-processor (`toSQLString.pure:83-86`). One corpus test
+  (`sqlstring::testNonExecutableSQLString`), an empty-against-empty match.
+- *Without it* (planted, both lanes, the narrow runner): that test goes pass -> fail ("golden 0 rows, ours 1"); the
+  control test with the program's own post-processor is unchanged. So it is legend-engine's MEANING of that function,
+  not a choice by who is asking.
+- *THE CALL:* kept, with the reason in the door's javadoc; the guard's row is kind DATA by the reviewer's test (the
+  product's own code passes the same value for a program that installs the post-processor). The purer home (the
+  type-checker writing the function as its definition) is a follow-up, not built: after build 3 `toSQLString` has no
+  value in any edition outside an assert the door claims.
+- The working session had told the user this was "the first hidden flag the guard found, in build 1". Corrected: the
+  guard was right to raise it and it passes the test. The guard's FLAG rows read four (or six with the composer's
+  layout option, being checked).
+
+### Build 3's commit Y, pending the user's word: lite's edition refuses `executionPlan` where it is typed (`a5406b3`, on `d0dd56e`; as reported)
+
+- One static admit in `compiler.spec.edition` beside `PureOnlyTexts` (`PlanHandles`, 40 lines; 3 in `Typer`): an
+  exhaustive switch over the editions; lite's arm refuses with S427's sentence at TYPE; legend-pure's and
+  legend-engine's admit. No hook, no flag outside the edition's reader, no guard row moved.
+- *On lite's door:* an executed plan's `.values`, answered with rows before, is refused by name at TYPE; the bare
+  handle, the navigated handle and the executed plan whole are refused at TYPE where they were refused at planning.
+- *The corpus:* nothing moves on either lane (its doors type a body in their own edition). Three tests that typed a
+  legend-engine body in lite's edition were re-pointed at their door's edition or now pin the refusal, each with what
+  it pinned before; a new test follows `PureOnlyTextsEditionTest` (lite refuses even in a body no query calls).
+- *Order sent:* the audit's fixes first (its session had not read them when it built Y), then W (the dead plan
+  tables) as a deletion only: if the generated prelude loses a class anything else resolves, it stops and asks.

@@ -36,6 +36,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -1624,6 +1625,90 @@ class BodyRouterParityTest {
         assertTrue(rewritten instanceof com.legend.compiler.spec.typed.TypedNativeCall n
                 && com.legend.builtin.NativeFn.Verdict.of(com.legend.compiler.spec.typed.Calls.calleeIdOf(n))
                         .orElse(null) == com.legend.builtin.NativeFn.Verdict.ASSERT_EQUALS, "rewritten: " + rewritten);
+    }
+
+    /** THE DOOR'S LET RULE READS THE SOURCE ON BOTH SIDES OF ITS REWRITE (the one-seam program's build 1, its third
+     *  audit, 2026-12-04, item 2): a let a statement the door leaves alone reads in the SOURCE alone -- the typer adopts a
+     *  let-bound mapping into {@code from()}, so the typed statement holds the mapping, not the variable -- is still read
+     *  after the rewrite, and stays. Until then "still read after" asked the typed tree alone, and the door dropped it. */
+    @ParameterizedTest
+    @MethodSource("backends")
+    void theDoorKeepsALetAStatementItLeftReadsInTheSourceAlone(TestBackend backend) throws Exception {
+        ModelContext ctx = Compiler.compileModel(frameModel(backend));
+        String producer = "meta::relational::functions::sqlstring::toSQLString(|x::Firm.all()->project([f|$f.name],"
+                + " ['name']), x::M, meta::relational::runtime::DatabaseType.H2, [])";
+        TypedQuery given = typed(ctx, "{| let m = x::M; assertEquals('select 1', " + producer + ");"
+                + " x::Firm.all()->project([f|$f.name], ['name'])->from($m, x::RT);}");
+        // the statement the door leaves reads $m in the source alone: its typed tree holds the mapping
+        assertFalse(com.legend.compiler.spec.typed.FreeVars.ofBodyReadingTrees(List.of(given.body().get(2)))
+                .contains("m"), "the typer adopted the mapping: " + given.body().get(2));
+        List<com.legend.compiler.spec.typed.TypedSpec> body = SQL_TEXT_DOOR.apply(given).body();
+        assertTrue(body.stream().anyMatch(st -> st instanceof com.legend.compiler.spec.typed.TypedJudgedAtEdge),
+                "claimed: " + body);
+        assertTrue(body.stream().anyMatch(st -> st instanceof com.legend.compiler.spec.typed.TypedLet l
+                && "m".equals(l.name())), "the let a statement the door left reads stays: " + body);
+    }
+
+    /** THE NODE PLANNED BY THE TEST PLANNER ITSELF (the one-seam program's build 1, its third audit, 2026-12-04, item 5),
+     *  through {@code EdgeJudgedPlans.plan} on a node the door wrote. A carried side is planned ONCE, end to end: the
+     *  planner's hook sees the carried side when the node is planned, and not again when the step's sides are planned
+     *  from the asks the plan hands on ({@code HostSides.plan}) -- were the planned side not handed on, that planning
+     *  would see it again. And a carried side whose planning raises an error of a class the plan's closed list does
+     *  not name (one of this test's own, no JDK class) raises from {@code EdgeJudgedPlans.plan} as itself. */
+    @ParameterizedTest
+    @MethodSource("backends")
+    void theDoorsNodePlannedThroughTheTestPlanner(TestBackend backend) throws Exception {
+        ModelContext ctx = Compiler.compileModel(frameModel(backend));
+        String producer = "meta::relational::functions::sqlstring::toSQLString(|x::Firm.all()->project([f|$f.name],"
+                + " ['name']), x::M, meta::relational::runtime::DatabaseType.H2, [])";
+        TypedQuery q = SQL_TEXT_DOOR.apply(typed(ctx, "{| assertEquals('select 1', " + producer + ");}"));
+        com.legend.compiler.spec.typed.TypedJudgedAtEdge node =
+                (com.legend.compiler.spec.typed.TypedJudgedAtEdge) q.body().get(q.body().size() - 1);
+        assertFalse(node.carried().isEmpty(), "the node carries our rows");
+        java.util.Set<com.legend.compiler.spec.typed.TypedSpec> carried =
+                java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
+        java.util.ArrayDeque<com.legend.compiler.spec.typed.TypedSpec> work = new java.util.ArrayDeque<>(node.carried());
+        while (!work.isEmpty()) {
+            com.legend.compiler.spec.typed.TypedSpec n = work.poll();
+            if (carried.add(n)) {
+                work.addAll(n.children());
+            }
+        }
+        ExecuteOptions options = UPSTREAMS.dressed(ExecuteOptions.NONE, com.legend.compat.Harness.CORPUS)
+                .withJudgeMode(com.legend.testplan.PlanningOptions.JudgeMode.HOST);
+        BodyDriver.ExecEnv env = BodyDriver.bodyEnv(q, "x::RT", options.planning().style().dialect(
+                Compiler.executesOn(q.context(), "x::RT").type()), options.planning());
+        // planned once: the carried side's nodes seen while the node is planned, none while the step's sides are
+        int[] seen = {0};
+        AssertVerdicts.SpliceHook counting = (n, bound) -> {
+            seen[0] += carried.contains(n) ? 1 : 0;
+            return n;
+        };
+        AssertVerdicts.HostAssert planned = EdgeJudgedPlans.plan(node, List.of(), q.specs(), env, counting);
+        assertTrue(seen[0] > 0, "the carried side planned with the node");
+        seen[0] = 0;
+        HostSides.Planned sides = HostSides.plan(planned.listenerName(), planned.check().asks(), List.of(), q.specs(),
+                env);
+        assertEquals(planned.check().asks().size(), sides.sides().size());
+        assertEquals(0, seen[0], "the carried side not planned again");
+        // an unlisted planning failure on a carried side raises as itself
+        UnlistedRefusal unlisted = new UnlistedRefusal("a refusal no list names");
+        AssertVerdicts.SpliceHook refusing = (n, bound) -> {
+            if (carried.contains(n)) {
+                throw unlisted;
+            }
+            return n;
+        };
+        assertSame(unlisted, org.junit.jupiter.api.Assertions.assertThrows(UnlistedRefusal.class,
+                () -> EdgeJudgedPlans.plan(node, List.of(), q.specs(), env, refusing)));
+    }
+
+    /** A planning refusal of a class no list names: no JDK class, one of this test's own. */
+    private static final class UnlistedRefusal extends RuntimeException {
+
+        UnlistedRefusal(String message) {
+            super(message);
+        }
     }
 
     /** THE NODE AT RUN (the one-seam program's build 1 and its audit, 2026-12-04, fixes 2, 6 and 10): an unread let that

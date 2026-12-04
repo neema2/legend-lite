@@ -131,7 +131,10 @@ public final class LetPlanner {
 
     /** For each let name of {@code source}'s statements (a parameterless lambda's body), whether each of its lets, in
      *  order, is read by a statement after it -- the source's free variables, scoping respected
-     *  ({@code SourceSubst.freeVarsOfBody}); the carriers' captured arguments are source too. Empty for no source. */
+     *  ({@code SourceSubst.freeVarsOfBody}); the carriers' captured arguments are source too. Empty for no source.
+     *  Restated per reading statement by the harness's SQL-text door ({@code compat.SqlTextAtTheDoor.sourceReaders},
+     *  whose "has a reader" is this answer): a change to one is a change to the other (the one-seam program's build 1,
+     *  its third audit, 2026-12-04). */
     private static Map<String, List<Boolean>> readInSource(
             com.legend.protocol.spec.@Nullable ValueSpecification source) {
         Map<String, List<Boolean>> out = new java.util.HashMap<>();
