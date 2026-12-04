@@ -110,12 +110,6 @@ final class TestKinds implements ProgramKinds {
     // (afterInlining, the run's step after inlining, census C07b of the one-edition program, 2026-12-03: deleted with the
     // step, build 3 of the one-edition program's commit Z, 2026-12-04)
 
-    /** A test body's program owns its target (R17 C6): no setup on it, its seeds its own steps, its session repeatable
-     *  (G10). The planner asked the program's door until step 9's S9 (2026-11-30). */
-    @Override
-    public boolean ownsItsTarget() {
-        return true;
-    }
 
     /** A test body's last statement answers as the walk answered it (M5): no value as no row, a handle as no value, an
      *  {@code execute(...)}'s frame as its rows; an effect no kind planned refused in the test door's words. */

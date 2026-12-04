@@ -453,24 +453,23 @@ public final class PlanMaker {
         // metamodel store (M10a: the system tables keep their names there; the program's own seed step registers the
         // model's rows, below); a product program reading the store alone runs on the process's catalog, the model's
         // registration the catalog target's acquisition load (A5, as a query's: SystemCatalog.forQuery)
-        ExecutionPlan.Target target = kinds.ownsItsTarget()
-                ? systemRouted
-                        // (the corpus's preloaded catalog where the program is planned over it, 2026-12-01)
-                        ? SystemCatalog.target(query.context(), runsOn, query.options().contains(com.legend.platform.PlanOption.CATALOG_PRELOADED))
-                        : Targets.repeatable(database(decided.target(), null), dialect)
-                : systemRouted
-                        ? SystemCatalog.forQuery(query.context(), runsOn)
-                        : target(decided.target(), Objects.requireNonNull(runtime), query.context(), dialect,
-                                projectDatabase);
+        // ONE TARGET RULE (piece 2's spike; ownsItsTarget deleted): the runtime's database with its declared setup, a
+        // test body's seeds its own steps after it; the process's catalog where the program reads the store alone
+        // (the preloaded one, named for the model, where the query's option says so)
+        boolean preloaded = query.options().contains(com.legend.platform.PlanOption.CATALOG_PRELOADED);
+        ExecutionPlan.Target target = systemRouted
+                ? preloaded ? SystemCatalog.target(query.context(), runsOn, true)
+                        : SystemCatalog.forQuery(query.context(), runsOn)
+                : target(decided.target(), Objects.requireNonNull(runtime), query.context(), dialect,
+                        projectDatabase);
         List<TypedSpec> body = query.body();
         StagedRows.refuseLetsTheWritesChange(body, query.specs());
         // ONE PROGRAM STATE (B12 item 2), its one minter for the program's objects (B9, 2026-10-31): a let's
         // construction read by two statements is one object in both, and every statement names its sites by the one
         // counter
         ProgramState state = new ProgramState(query, Objects.requireNonNull(runtime), dialect, style, target,
-                slots, features, kinds.ownsItsTarget() ? ProgramState.CatalogReads.ANY
-                        : probe ? ProgramState.CatalogReads.PROBE
-                        : systemRouted ? ProgramState.CatalogReads.CATALOG : ProgramState.CatalogReads.RUNTIME,
+                slots, features, probe ? ProgramState.CatalogReads.PROBE
+                        : systemRouted ? ProgramState.CatalogReads.CATALOG : ProgramState.CatalogReads.ANY,
                 // a test body's code around its frames is placed outside any store query; a product program's
                 // statements by the query rule (ProgramFrames.testBody; the L3 audit's SF1, 2026-12-03)
                 kinds.answersAsATest());
@@ -487,7 +486,7 @@ public final class PlanMaker {
             // catalog target the program names is that catalog's, named for the model (SystemCatalog.preloaded): no
             // registration placed, and every later decision below finds the program's registration decided
             state.registerOnTheCatalog(null);
-        } else if (!kinds.ownsItsTarget() && systemRouted) {
+        } else if (systemRouted) {
             // the catalog target's own acquisition load holds the model's registration
             state.registerOnTheCatalog(null);
         } else if (target.database() instanceof ExecutionPlan.Database.System) {

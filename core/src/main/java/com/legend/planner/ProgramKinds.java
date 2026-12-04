@@ -26,14 +26,7 @@ public interface ProgramKinds {
     // (targetOf, a statement's target beside the program's: deleted by piece 2's spike -- the planner routes a
     // statement reading the system store alone by what it read, PlanMaker.besideOn)
 
-    /** Whether the program's target is its OWN, a test body's (R17 C6): no setup and no product data on it -- the
-     *  program's own steps seed it, and any statement may read the process's catalog -- and its session answers the
-     *  same on every run (the dialect's repeatable session statements, G10: {@link Targets#repeatable}). False, the
-     *  query door's: the runtime's target with its declared setup, or the catalog's, the model's registration its
-     *  acquisition load. Asked where the planner read the program's door until step 9's S9 (2026-11-30). */
-    default boolean ownsItsTarget() {
-        return false;
-    }
+    // (ownsItsTarget: deleted by piece 2's spike -- one target rule, PlanMaker.programmed)
 
     // (catalogPreloaded: the query's planning option since piece 2's spike, PlanOption.CATALOG_PRELOADED)
 
