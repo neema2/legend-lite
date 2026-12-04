@@ -148,3 +148,28 @@ eight causes. Two findings, and the working session's calls:
   user's word. Not a refusal at lite's door's input (it would need a scan through helpers), not a second inliner at
   the door.
 - The brief's item 4 and the build plan's "keep the peel as the compatibility door's rewrite" are corrected by this.
+
+**Build 1's report at `973d66d` (as reported 2026-12-04; written BEFORE its session read the audit's fixes, which
+are queued to it; its own record is `build-1.md` on its branch).**
+- *The new measure* (the scoreboard, copied in, not committed): calls into a hook from outside its place 244 -> 195;
+  hook types 35 -> 31; flags 27 -> 25. Where the 49 went: `EngineTestText` 15 and `TextCollector` 10 (deleted, no
+  class, no call), `AssertListener` 10 (no edge class implements it now), `EdgeHearing` 10 -> 3, `SideReader` 5,
+  `Failure.Kinded` 2. One new hook type, the node's `Judgment`, with 0 calls.
+- *The old measure:* hooks 33 -> 29; call sites 294 -> 246.
+- *The corpus against the baseline:* DuckDB 2,287 / 269 (was 2,277 / 279); H2 2,158 / 404 (was 2,148 / 414). 0
+  verdicts down, the same 10 up on each lane.
+- *The ten up:* nine failed on the base because H2 could not bind an untyped plan parameter of OUR text (no text of
+  ours now); one was refused because no class admitted its body and now matches 7 rows of 7. Three match on rows (7
+  of 7, 4 of 4, 7 of 7); seven on nothing against nothing.
+- *Empty matches,* now their own outcome: 114 tests a lane (the same tests), 39 of them holding other verdicts too.
+- *Moved failure messages,* all in tests that fail before and after: 109 (DuckDB) and 108 (H2), by cause: a dialect
+  no reference database replays, 21 / 20; the referee declined, 33 / 31; rows underivable, 7 / 10; rows diverged, 4 /
+  2 (these four without the old tail quoting our text); an `assert(...)` over plan text the door does not claim, now
+  refused by name, 6 / 6; our side fails when RUN (a table missing) and the raw error is the test's, 16 / 16; our
+  side is now planned and fails on the same missing tables where it was refused earlier, 10 / 11; a second assert
+  reads the plan handle, so the plan's let is planned as a statement and refused by name, 12 / 12.
+- *Green, as reported:* the four guard targets; the focused round 42 of 42; PCT channel A on DuckDB and H2; channel B
+  on DuckDB and H2.
+- *One more answer it names:* an `execute` Result compared with a text is unequal now (legend-pure's answer); the
+  arm used to read the result's SQL. No corpus verdict moved by it.
+- *Rosters:* none regenerated, none edited (the landing's).
