@@ -107,11 +107,12 @@ class EngineSubstitutesTest {
         return String.format(STORE, connectionBody);
     }
 
-    /** The product's connection data with legend-engine's edition: the product's own dialects and session settings (the
-     *  backends' sessions are the product's), every store-bound {@code substring} the function legend-engine's edition
-     *  writes. Until build 4 (2026-12-04) a style of the test's own carried that edition to the planner. */
+    /** The product's connection data behind legend-engine's admit: the product's own dialects and session settings (the
+     *  backends' sessions are the product's), the code admitted as legend-engine's door admits it, so every store-bound
+     *  {@code substring} is the function legend-engine's edition writes. Until build 4 (2026-12-04) a style of the
+     *  test's own carried that edition to the planner. */
     private static final Lean.Door PRODUCT_WITH_THE_TABLE = new Lean.Door(com.legend.database.PlanStyle.PRODUCT,
-            com.legend.compiler.spec.edition.Edition.ENGINE);
+            com.legend.edge.EngineComparisons::asTheDatabases);
 
     private static String query(String subject, String args) {
         return "|" + TABLE + "->extend(~x: r|" + subject + "->substring(" + args.replace("$", subject) + "))"

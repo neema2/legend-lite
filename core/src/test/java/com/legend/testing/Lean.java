@@ -49,18 +49,19 @@ public final class Lean {
     }
 
     /** A DOOR AS A TEST PLANS THROUGH IT (the one-edition program's build 4, 2026-12-04): the connection data its plans
-     *  are written with ({@code style}) and the edition its code is typed in ({@code edition}), which a door sets when it
-     *  admits the code. Until build 4 a test read the edition off the style ({@code editionOf}, through the planner's
+     *  are written with ({@code style}) and the door's admit ({@code admit}), which types the code in the door's edition
+     *  as the door does. Until build 4 a test read the edition off the style ({@code editionOf}, through the planner's
      *  {@code Edition}); the style is connection data now, and legend-pure's and legend-engine's are one value, so a test
      *  names its door. The product's is {@link #LITE}; the edge's doors are the edge tests' ({@code testing.EdgeDoors}). */
-    public record Door(com.legend.database.PlanStyle style, com.legend.compiler.spec.edition.Edition edition) {
-        /** lite's own door: the product's connection data, lite's edition. */
+    public record Door(com.legend.database.PlanStyle style,
+            java.util.function.UnaryOperator<com.legend.TypedQuery> admit) {
+        /** lite's own door: the product's connection data, the code as the product types it (lite's edition). */
         public static final Door LITE = new Door(com.legend.database.PlanStyle.PRODUCT,
-                com.legend.compiler.spec.edition.Edition.LITE);
+                java.util.function.UnaryOperator.identity());
 
-        /** {@code typed} as this door types it: in its edition. */
+        /** {@code typed} as this door admits it. */
         public com.legend.TypedQuery typed(com.legend.TypedQuery typed) {
-            return typed.inEdition(edition);
+            return admit.apply(typed);
         }
     }
 
