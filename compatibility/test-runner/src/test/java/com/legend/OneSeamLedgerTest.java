@@ -177,13 +177,24 @@ class OneSeamLedgerTest {
             // plan's Extension, JudgePlans.edgeRecord, by instanceof alone)
             Map.entry("com.legend.compiler.spec.typed.TypedJudgedAtEdge$Judgment", 0),
             Map.entry("com.legend.compiler.spec.typed.TypedPrinted$Print", 5),
-            Map.entry("com.legend.database.PlanStyle", 17),
+            // (com.legend.database.PlanStyle, 17: gone with build 4 of the one-edition program, 2026-12-04 -- the style is a record of connection data no door
+            // implements; a down move)
+            // + build 4 of the one-edition program, 2026-12-04: the style's one hook, its writers (PlanStyle#dialect -> of); GROWN, pending the user's word -- the
+            // hook the build names, the SQL dialect layer's one entry. THE HONEST NUMBER IS 7, not 1 (the audit of build
+            // 4, fix 3): the one call is PlanStyle#dialect, an instance wrapper this measure does not follow, and seven
+            // places outside the edge call it -- planner.PlanAllocations (an activity's SQL), planner.PlanEnv (a Float
+            // literal's kind), planner.PlanMaker (a target decided), planner.SystemCatalog and planner.SystemRoutes (the
+            // system catalog's engine), testplan.TestPlanner (a body's target), testplan.BodyDriver (a body moved to
+            // another target). So "PlanStyle 17 -> Writers 1" is mostly the measure not following that wrapper: by the
+            // goal's definition ("directly or through a wrapper") it is 17 -> 7
+            Map.entry("com.legend.database.PlanStyle$Writers", 1),
             Map.entry("com.legend.error.ErrorRecord$Words", 1),
             // 6 -> 5 (2026-12-04, the one-edition program's build 3, the user's ruling "Okay we can delete the second
             // PlanGen": PlanAllocations.registerPlanRows, which handed a plan handle's bound query to the step, deleted;
             // a shrink)
             Map.entry("com.legend.planner.AfterInlining", 5),
-            Map.entry("com.legend.planner.Edition", 1),
+            // (com.legend.planner.Edition, 1: deleted build 4 of the one-edition program, 2026-12-04 with PlanEnv's check -- the edition the type-checker's alone;
+            // a down move)
             Map.entry("com.legend.result.ResultSink", 5),
             Map.entry("com.legend.server.LegendHttpServer$Mount", 1),
             Map.entry("com.legend.server.LegendHttpServer$Routes", 3),
@@ -226,7 +237,7 @@ class OneSeamLedgerTest {
             "com.legend.compiler.spec.CrossTypeRule#readsBodies",
             "com.legend.compiler.spec.edition.EditionRows#edition",
             "com.legend.compiler.spec.edition.EditionRows#impossibleCastIsTheDatabases",
-            "com.legend.planner.Edition#typedIn",
+            // (com.legend.planner.Edition#typedIn: deleted build 4 of the one-edition program, 2026-12-04 with the interface; a down move)
             "com.legend.server.LegendHttpServer$Routes#rawPath",
             "com.legend.sql.dialect.AnsiSqlRenderer#floatLiteralKind",
             "com.legend.sql.dialect.AnsiSqlRenderer#labelsResults",

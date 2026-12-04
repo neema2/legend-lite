@@ -70,11 +70,23 @@ public final class Databases {
         };
     }
 
-    /** The dialect a query on {@code type} is planned and executed with. */
+    /** The product's session settings, read by the dialect of a database that takes them (H2's own,
+     *  {@code H2.PRODUCT_SETTINGS}; no other database's dialect reads any). */
+    public static final java.util.List<SqlDialect.Setting> PRODUCT_SETTINGS = com.legend.sql.dialect.H2.PRODUCT_SETTINGS;
+
+    /** The dialect a query on {@code type} is planned and executed with: the product's, on its own settings. */
     public static SqlDialect dialect(DatabaseType type) {
+        return dialect(type, PRODUCT_SETTINGS);
+    }
+
+    /** The dialect a query on {@code type} is planned and executed with, on a connection whose session settings are
+     *  {@code settings} (connection data, P8 of the one-edition proof: legend-engine's H2 declares MODE=LEGACY and
+     *  DEFAULT_NULL_ORDERING=HIGH). H2's dialect reads them; every other database's has none to read. Build 4,
+     *  2026-12-04: the edge's door wrote its own arm for H2 until then ({@code PureText.dialect}). */
+    public static SqlDialect dialect(DatabaseType type, java.util.List<SqlDialect.Setting> settings) {
         return switch (type) {
             case DuckDB -> new com.legend.sql.dialect.DuckDb();
-            case H2 -> new com.legend.sql.dialect.H2();
+            case H2 -> new com.legend.sql.dialect.H2(settings);
             case Postgres -> new com.legend.sql.dialect.Postgres();
             case Databricks -> new com.legend.sql.dialect.Databricks();
             case Snowflake -> new com.legend.sql.dialect.Snowflake();

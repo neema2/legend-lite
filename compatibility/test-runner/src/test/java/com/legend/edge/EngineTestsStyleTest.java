@@ -21,10 +21,10 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * LEGEND-ENGINE'S OWN TESTS' STYLE ({@link PureText#ENGINE_TESTS}; the edition program's step 3, 2026-11-26): a test
+ * LEGEND-ENGINE'S OWN TESTS' STYLE ({@link PureText#EDGE_CONNECTION}; the edition program's step 3, 2026-11-26): a test
  * of legend-engine's is Pure code around the queries it hands to {@code execute()}. The queries get legend-engine's
  * meaning (its table's rows); the test's own code is stamped and keeps Pure's, also where it works on a frame's rows.
- * Each case is read against the same body planned under {@link PureText#UPSTREAM}, legend-pure's door, whose edition
+ * Each case is read against the same body planned under {@link PureText#EDGE_CONNECTION}, legend-pure's door, whose edition
  * is lite's but for where equal numbers of different types land ({@link PureTable}; no case here has such a list): the
  * two plans are the same text exactly where no call of a query's is one the table answers.
  */
@@ -57,7 +57,6 @@ class EngineTestsStyleTest {
     /** The mark every raise lite writes carries in its SQL text. */
     private static final String RAISE = "LG#";
 
-    /** {@code body}'s plan under {@code style}, as text: the body admitted as legend-engine's runners read it. */
     /** A test plan's run, its body's equality fact left out: each door's code compares by its own edition's equality
      *  function, which the plan names and the host judge implements (P7, reworked in the one-edition program's L3,
      *  2026-12-02) -- legend-pure's {@code equalAsWritten}, legend-engine's {@code equalAsWrittenInPlace}; what is
@@ -66,15 +65,22 @@ class EngineTestsStyleTest {
         return plan.replaceFirst("\"equality\":\"[^\"]*\"", "\"equality\":\"\"");
     }
 
-    private static String planned(String body, PlanStyle style) {
-        // (admitted as the style's own door admits a body: legend-pure's tests' reading under legend-pure's style,
-        // legend-engine's runners' under legend-engine's tests' -- one typed under one door's setting and planned in
-        // another's style is refused since step 6B's slice 7)
-        TypedQuery given = Compiler.query(Compiler.compileModel(MODEL), body);
-        TypedQuery typed = style == PureText.UPSTREAM ? UpstreamTestBodies.admittedForPure(given)
-                : UpstreamTestBodies.admitted(given);
+    /** A door of a test body: how it admits one, and the connection data it plans with. Build 4, 2026-12-04: until
+     *  then the admit was chosen by comparing the style with {@link PureText#EDGE_CONNECTION}; the two doors' connection
+     *  data is one value now, so each case names its door. */
+    private record Door(java.util.function.UnaryOperator<TypedQuery> admit, PlanStyle style) { }
+
+    /** legend-pure's tests' door. */
+    private static final Door PURES = new Door(UpstreamTestBodies::admittedForPure, PureText.EDGE_CONNECTION);
+
+    /** legend-engine's runners' door. */
+    private static final Door ENGINES = new Door(UpstreamTestBodies::admitted, PureText.EDGE_CONNECTION);
+
+    /** {@code body}'s test plan at {@code door}, as text. */
+    private static String planned(String body, Door door) {
+        TypedQuery typed = door.admit().apply(Compiler.query(Compiler.compileModel(MODEL), body));
         return TestPlanJson.write(TestExecution.planBody(typed, "x::RT",
-                ExecuteOptions.NONE.withStyle(style).withJudgeMode(PlanningOptions.JudgeMode.HOST)));
+                ExecuteOptions.NONE.withStyle(door.style()).withJudgeMode(PlanningOptions.JudgeMode.HOST)));
     }
 
     @Test
@@ -82,20 +88,20 @@ class EngineTestsStyleTest {
     void theQueryIsLegendEngines() {
         String body = "{| let r = " + executed("x::Firm.all()->filter(f|$f.name->substring(1, 3) == 'cm')"
                 + "->project([f|$f.name], ['name'])") + ";\n$r.values->filter(x|$x.name == 'Acme');}";
-        assertNotEquals(planned(body, PureText.UPSTREAM), planned(body, PureText.ENGINE_TESTS));
+        assertNotEquals(planned(body, PURES), planned(body, ENGINES));
         // lite's substring writes Pure's range check, a raise; legend-engine's is the database's own, with none
-        assertTrue(planned(body, PureText.UPSTREAM).contains(RAISE), "lite's edition checks the range");
-        assertFalse(planned(body, PureText.ENGINE_TESTS).contains(RAISE), "legend-engine's writes no check");
+        assertTrue(planned(body, PURES).contains(RAISE), "lite's edition checks the range");
+        assertFalse(planned(body, ENGINES).contains(RAISE), "legend-engine's writes no check");
     }
 
     @Test
     @DisplayName("the same call in the test's own code, over a frame's rows, is Pure's: the plan is lite's edition's")
     void theTestsOwnCodeIsPures() {
         String body = "{| let r = " + executed(NAMES) + ";\n$r.values->filter(x|$x.name->substring(1, 3) == 'cm');}";
-        assertEquals(run(planned(body, PureText.UPSTREAM)), run(planned(body, PureText.ENGINE_TESTS)));
+        assertEquals(run(planned(body, PURES)), run(planned(body, ENGINES)));
         // the one difference: the equality function each door's code compares by, named in the plan for the host judge
-        assertTrue(planned(body, PureText.UPSTREAM).contains("\"equality\":\"meta::legend::lite::equalAsWritten_"));
-        assertTrue(planned(body, PureText.ENGINE_TESTS).contains(
+        assertTrue(planned(body, PURES).contains("\"equality\":\"meta::legend::lite::equalAsWritten_"));
+        assertTrue(planned(body, ENGINES).contains(
                 "\"equality\":\"meta::legend::lite::equalAsWrittenInPlace_"));
     }
 
@@ -106,8 +112,8 @@ class EngineTestsStyleTest {
         String query = "x::Firm.all()->filter(f|$f.name->substring(1, 3) == 'cm')->project([f|$f.name], ['name'])";
         String bound = "{| let q = {|" + query + "};\nlet r = meta::pure::router::execute($q, x::M,"
                 + " x::RT.runtimeValue, []);\n$r.values->filter(x|$x.name == 'Acme');}";
-        assertTrue(planned(bound, PureText.UPSTREAM).contains(RAISE), "lite's edition checks the range");
-        assertFalse(planned(bound, PureText.ENGINE_TESTS).contains(RAISE), "legend-engine's writes no check");
+        assertTrue(planned(bound, PURES).contains(RAISE), "lite's edition checks the range");
+        assertFalse(planned(bound, ENGINES).contains(RAISE), "legend-engine's writes no check");
     }
 
     @Test
@@ -117,7 +123,7 @@ class EngineTestsStyleTest {
         String body = "{| let r = meta::pure::router::execute(|let cut = 'Acme'->substring(1, 3);"
                 + " x::Firm.all()->filter(f|$f.name == $cut)->project([f|$f.name], ['name']);, x::M,"
                 + " x::RT.runtimeValue, []);\n$r.values->filter(x|$x.name == 'Acme');}";
-        assertEquals(run(planned(body, PureText.UPSTREAM)), run(planned(body, PureText.ENGINE_TESTS)));
+        assertEquals(run(planned(body, PURES)), run(planned(body, ENGINES)));
     }
 
     @Test
@@ -126,7 +132,7 @@ class EngineTestsStyleTest {
         String body = "{| let cut = 'Acme'->substring(1, 3);\nlet r = " + executed("x::Firm.all()"
                 + "->filter(f|$f.name == $cut)->project([f|$f.name], ['name'])") + ";\n"
                 + "$r.values->filter(x|$x.name == 'Acme');}";
-        assertEquals(run(planned(body, PureText.UPSTREAM)), run(planned(body, PureText.ENGINE_TESTS)));
+        assertEquals(run(planned(body, PURES)), run(planned(body, ENGINES)));
     }
 
     /** {@code assert(a == b)} over two lists one of which has no defined order is read as the any-order assert of

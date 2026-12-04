@@ -2389,84 +2389,12 @@ final class ArchitectureTest {
     // (NAMED_RULES_ARE_THE_TABLES and its planted namer, lowering.PlantedNamedRule, since 2026-11-26: gone 2026-12-02
     // with their subject, the one-edition program's L4, census C17/C18 -- lowering.NamedRule and NamedRules deleted)
 
-    /** Each read of the door's edition outside the lowering and the edge: the asking class, and what it asks. */
-    static final java.util.Set<String> EDITION_READS = java.util.Set.of(
-            // (P10 of the one-edition proof, 2026-12-02: where code runs is worked out for every program,
-            // planner.Placement; the door stated whether its programs ran whole in the store, PCT's adapters, by
-            // Placement's programsRunInTheStore: gone 2026-12-03 with the one-edition program's L5, census C16b --
-            // legend-engine's PCT door writes the store query, ->from(runtime), as upstream's adapter does; a shrink)
-            // (BodyPlanner's, FramePlanner's and ProductStatements' marksOutsideStore, and PlanEnv's rowsByDatabase and
-            // table: gone 2026-12-02 with the one-edition program's L4, census C16d/C17/C19 -- the doors' tables and the
-            // outside-any-store mark deleted, legend-engine's and legend-pure's meanings functions the type-checker
-            // writes; a shrink)
-            // (ProductStatements' writtenFlagsRead: gone 2026-12-03, L4, census C16c -- every door reads the flags a
-            // query carries, settled by the planner; a shrink)
-            // + 2026-11-28, step 6B's slice 7 (the user's ruling that day, "Slice 2 yes refuse"): the comparison
-            // setting of the door whose style a query is planned in, read to REFUSE a query typed under another's
-            // (PlanEnv.refuseAnothersEdition); nothing is chosen by it. Renamed 2026-12-01 (the one-edition program's
-            // E-2): the style's edition is asked the edition its code is typed in, typedIn, no longer a setting
-            "com.legend.planner.PlanEnv typedIn");
-
-    /** The rule of {@link #thePlannersReadsOfTheEditionAreItsListedOnes}. */
-    static final com.tngtech.archunit.lang.ArchRule EDITION_READS_ARE_LISTED = noClasses()
-            .should().accessTargetWhere(new com.tngtech.archunit.base.DescribedPredicate<
-                    com.tngtech.archunit.core.domain.JavaAccess<?>>("a question asked of the door's edition, or of its"
-                    + " table, outside the lowering, the edge and the listed reads") {
-                @Override
-                public boolean test(com.tngtech.archunit.core.domain.JavaAccess<?> access) {
-                    boolean edition = access.getTargetOwner().isEquivalentTo(com.legend.planner.Edition.class);
-                    // (the lowering's EditionTable and LiteEditionTable, asked here since 2026-11-28: deleted 2026-12-02,
-                    // the one-edition program's L4, census C17)
-                    boolean litesOwn = access.getTargetOwner().isEquivalentTo(com.legend.planner.LiteEdition.class);
-                    if (!edition && !litesOwn) {
-                        return false;
-                    }
-                    com.tngtech.archunit.core.domain.JavaClass owner = access.getOrigin().getOwner();
-                    String at = owner.getPackageName();
-                    if (litesOwn) {
-                        // the two classes themselves, PlanEnv (the product's edition where a door set none) and the
-                        // lowering (its own table where a lowerer is made with none)
-                        String who = owner.getName().replaceAll("\\$.*", "");
-                        return !(who.equals("com.legend.planner.LiteEdition") || who.equals("com.legend.planner.PlanEnv")
-                                || at.equals("com.legend.lowering"));
-                    }
-                    // compatibility's package as the edge's (step 9's S11, 2026-11-30: the tests' harness and legend-engine's test runner were in the edge's package until then; a rename)
-                    if (at.equals("com.legend.edge") || at.startsWith("com.legend.edge.")
-                            || at.equals("com.legend.compat") || at.startsWith("com.legend.compat.")
-                            || at.equals("com.legend.lowering")) {
-                        return false;
-                    }
-                    // (a lambda's or an inner class's read is its outer class's)
-                    String asking = owner.getName().replaceAll("\\$.*", "");
-                    return !(edition && EDITION_READS.contains(asking + " " + access.getName()));
-                }
-            })
-            .as("the planner's reads of the door's edition are its listed ones (ArchitectureTest.EDITION_READS)");
-
-    /** {@link #thePlannersReadsOfTheEditionAreItsListedOnes} fails on a class of the planner's package that asks the
-     *  edition a question ({@code planner.PlantedEditionReader}, a test class planted for this alone). */
-    @Test
-    void theEditionReadRuleBitesAPlantedReader() {
-        bites(EDITION_READS_ARE_LISTED, com.legend.planner.PlantedEditionReader.class);
-    }
-
-    /** Every entry of {@link #EDITION_READS} is still a read the product makes: a read that goes takes its entry
-     *  with it, so the list only shrinks. */
-    @Test
-    void everyListedEditionReadIsStillMade() {
-        java.util.Set<String> made = new java.util.TreeSet<>();
-        for (com.tngtech.archunit.core.domain.JavaClass c : coreAndTheHostsDoors()) {
-            for (com.tngtech.archunit.core.domain.JavaAccess<?> access : c.getAccessesFromSelf()) {
-                if (access.getTargetOwner().isEquivalentTo(com.legend.planner.Edition.class)) {
-                    made.add(c.getName().replaceAll("\\$.*", "") + " " + access.getName());
-                }
-            }
-        }
-        java.util.Set<String> gone = new java.util.TreeSet<>(EDITION_READS);
-        gone.removeAll(made);
-        org.junit.jupiter.api.Assertions.assertEquals(java.util.Set.of(), gone,
-                "a listed read of the door's edition is no longer made: take its entry off EDITION_READS");
-    }
+    // (EDITION_READS, EDITION_READS_ARE_LISTED, theEditionReadRuleBitesAPlantedReader and
+    // everyListedEditionReadIsStillMade -- the planner's reads of the door's edition, planner.Edition, each listed, its
+    // last PlanEnv's typedIn, the check that a query was typed in its style's edition: deleted build 4 of the one-edition program, 2026-12-04 with their subject,
+    // planner.Edition and planner.LiteEdition, and that check -- the edition is the type-checker's alone, set by the
+    // door that admits the code, TypedQuery.inEdition. A read of the code's edition after the type-checker is counted by
+    // EditionReadsLedgerTest; the rule thePlannersReadsOfTheEditionAreItsListedOnes, compatibility's, went with it)
 
     /** A JDBC member that sends a statement: one made, prepared or called ({@code Connection.createStatement},
      *  {@code prepareStatement}, {@code prepareCall}), or one executed in any form or batched ({@code Statement}'s and its
@@ -2566,11 +2494,13 @@ final class ArchitectureTest {
 
     /**
      * THE PURE/V1 STYLE'S CALLERS (B7, the orchestrator's condition (2) on the {@code plainRaises} hook, 2026-11-17):
-     * {@code edge.PureText.PURE_V1} -- legend-engine's unchecked raises written plain, the user's ruling "pure/v1
-     * matches engine" -- is selected by the pure/v1 routes alone: the route module, the shipped server's runner and the
-     * embedded hosts' execute halves. PCT's legend-pure run keeps {@code UPSTREAM}; the corpus and PCT's legend-engine
-     * run have their own style ({@code ENGINE_TESTS}: the edition program's step 3, 2026-11-26; PCT's own,
-     * {@code ENGINE_PCT}, until the one-edition program's L5, 2026-12-03); a new caller of PURE_V1 is a ruling, not an edit.
+     * in the core and the hosts' doors, the edge's connection data ({@code edge.PureText.EDGE_CONNECTION}) is read by the
+     * pure/v1 routes alone: the route module, the shipped server's runner and the embedded hosts' execute halves. Every
+     * other compatibility door that plans with it (PCT's, the corpus's, a project's service tests) is compatibility's or
+     * the harness's, outside these jars. Build 4 of the one-edition program, 2026-12-04: until then the routes' own style,
+     * {@code PURE_V1}, which also handed the planner legend-engine's edition (its unchecked raises written plain); the
+     * edition is the type-checker's since, set by the routes' admit ({@code EngineComparisons}), and the three edge styles
+     * are one value, one constant. A new caller here is a ruling, not an edit.
      */
     @Test
     void thePureV1StyleIsSelectedByThePureV1RoutesAlone() {
@@ -2587,8 +2517,11 @@ final class ArchitectureTest {
         }
         for (com.tngtech.archunit.core.domain.JavaClass c : classes) {
             for (com.tngtech.archunit.core.domain.JavaFieldAccess a : c.getFieldAccessesFromSelf()) {
-                if (a.getTargetOwner().getName().equals("com.legend.edge.PureText") && a.getName().equals("PURE_V1")
-                        && !a.getOriginOwner().getName().startsWith("com.legend.edge.PureText")) {
+                // (compatibility's classes, which the system's run of this rule imports too, plan with the same data at
+                // the harness's and the project's doors: outside the core and the hosts' doors this rule holds)
+                if (a.getTargetOwner().getName().equals("com.legend.edge.PureText") && a.getName().equals("EDGE_CONNECTION")
+                        && !a.getOriginOwner().getName().startsWith("com.legend.edge.PureText")
+                        && !a.getOriginOwner().getPackageName().equals("com.legend.compat")) {
                     callers.add(a.getOriginOwner().getName().replaceAll("\\$.*$", ""));
                 }
             }
@@ -2597,7 +2530,7 @@ final class ArchitectureTest {
         // C37: the host doors name their own style, the host hands none in)
         org.junit.jupiter.api.Assertions.assertEquals(new java.util.TreeSet<>(java.util.Set.of(
                 "com.legend.edge.EdgeServer", "com.legend.edge.HostAnswers", "com.legend.edge.PureV1Routes")),
-                callers, "PureText.PURE_V1 is selected by the pure/v1 routes alone (B7, 2026-11-17)");
+                callers, "PureText.EDGE_CONNECTION is selected by the pure/v1 routes alone (B7, 2026-11-17)");
     }
 
     /** The classes of core, of the hosts' doors and of the edge ({@code //core:product_jars},

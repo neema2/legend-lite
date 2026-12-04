@@ -58,7 +58,7 @@ public final class EdgeBoundary {
      */
     public static com.legend.server.LiteV1Api.Answer executePlan(String body, String modelsJson) {
         // pure/v1's execute plans in the compatibility edge's pure/v1 style (the D part 1 audit's M2, 2026-11-15; B7,
-        // 2026-11-17: legend-engine's unchecked raises plain, PureText.PURE_V1)
+        // 2026-11-17: legend-engine's unchecked raises plain, PureText.EDGE_CONNECTION)
         return com.legend.edge.HostAnswers.arrowPlan(body, models(modelsJson));
     }
 

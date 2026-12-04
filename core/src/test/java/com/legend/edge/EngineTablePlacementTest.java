@@ -99,25 +99,11 @@ class EngineTablePlacementTest {
         return typed.unchecked();
     }
 
-    static final PlanStyle AS_WRITTEN = new PlanStyle() {
-        @Override
-        public SqlDialect dialect(DatabaseType type) {
-            return PureText.PURE_V1.dialect(type);
-        }
-
-        @Override
-        public String objectReferenceConnection() {
-            return PureText.PURE_V1.objectReferenceConnection();
-        }
-
-        @Override
-        public <F> F twoForm(Class<F> kind, F productForm) {
-            return kind == com.legend.planner.Edition.class ? productForm
-                    : PureText.PURE_V1.twoForm(kind, productForm);
-        }
-
-
-    };
+    /** legend-engine's connection data, which the side read against plans with: its code typed as written, in lite's
+     *  edition ({@link #asWrittenWithNoRow}). Build 4 of the one-edition program, 2026-12-04: until then a style of
+     *  pure/v1's in every part but the edition it handed the planner, the product's; the edition is the type-checker's
+     *  since, set where the code is typed. */
+    static final PlanStyle AS_WRITTEN = PureText.EDGE_CONNECTION;
 
     private static final ModelContext MODELLED = Compiler.compileModel(MODEL);
 
@@ -127,7 +113,7 @@ class EngineTablePlacementTest {
 
     /** {@code query} planned as the door plans it. */
     private static String engines(ModelContext c, String query, String runtime) {
-        return PureV1Routes.asLegendEngine(Compiler.query(c, query)).plan(runtime, PureText.PURE_V1).sql();
+        return PureV1Routes.asLegendEngine(Compiler.query(c, query)).plan(runtime, PureText.EDGE_CONNECTION).sql();
     }
 
     private static String engines(String query) {

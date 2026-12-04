@@ -42,7 +42,7 @@ class EngineProjectAudienceTest {
     @Test
     void itsThreePartsAreTheEnginesTestsStyleARunThatHearsNoAppealAndTheEdgesDoor() {
         EngineProjectAudience audience = EngineProjectAudience.INSTANCE;
-        assertSame(PureText.ENGINE_TESTS, audience.options(false).planning().style());
+        assertSame(PureText.EDGE_CONNECTION, audience.options(false).planning().style());
         // judged by the host: rule 4 of the compatibility program's rules of record, held where the judge is chosen since
         // the one-edition program's L8 (2026-12-02, census C26; the test planner asked the style until then)
         org.junit.jupiter.api.Assertions.assertEquals(com.legend.testplan.PlanningOptions.JudgeMode.HOST,

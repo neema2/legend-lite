@@ -1,0 +1,346 @@
+# The one-edition builds: progress as it arrives (from 2026-12-04)
+
+*The working session's log of the builds of `../one-edition-BUILD-PLAN-2026-12-04.md`: each stage as its session
+reported it, what the working session checked or changed, what is owed to the user. Each build's own full record is
+on its branch (`build-N.md` in this folder there).*
+
+## Build 1, the SQL-text assert in its final form (session "One-edition BUILD 1"; branch `claude/build-sqltext-f4703r`)
+
+**Stage 1 (the door, the generic node, the generic path for every shape; the hold left in place and unused):
+commit `c79354c`, as reported 2026-12-04.**
+- Both lanes against the baseline: 0 verdicts down, 10 up (the ten the no-text experiment found). DuckDB 2,287 pass /
+  269 fail; H2 2,158 / 404. The old arm judged 0 asserts; the node was planned 1,771 times (DuckDB) and 1,753 (H2).
+- The node carries no text of ours; a declined replay, unplannable rows and a foreign dialect fail in the harness's
+  words; unread lets dropped, those with an effect kept; the total dual golden's rewrite moved to the door; the
+  referee takes a target. `executeProjectWithNestedDerivedProperty` passes alone on both lanes.
+- Failure messages against the no-text experiment: 65 (DuckDB) and 63 (H2) differ, wording only.
+
+**A correction by the working session to its own brief (the caller's message).** The brief's amendment 5 asked for a
+messaged SQL-text assert to fail with "the caller's message, then the rows' sentence". To build it the session made
+the caller's message a compared side read at every verdict. WITHDRAWN: a caller's message is read only when the
+assert fails (lite's one rule for every messaged assert, and Pure's), and a wording special to one kind of assert is
+a rule that exists only because of who is asking (the plan's section 1a). Built instead: the planner's ordinary lazy
+message wrapper around the node; the failure is the caller's message alone, upstream's own answer; the rows' detail
+stays in the harness's report line. **Owed to the user at the landing:** `testToSqlGenerationFirstDayOfWeek` stays an
+accepted divergence, but its row's witness (`2014-11-30`, carried on the base by the hold's refusal text, by
+accident) is no longer in its failure message and must be re-worded on the user's word. (This also changes the
+working session's earlier recommendation to the user, which was the composite.)
+
+**Stages 2 and 3 (the deletions; the empty match as its own outcome): commit `a5542f5`, as reported 2026-12-04. NOT
+yet audited, NOT yet merged.**
+- Both lanes identical to stage 1: 0 verdicts down, 10 up. Of the ten up: 7 match on zero rows against zero, 3 on
+  rows (7 of 7, 4 of 4, 7 of 7).
+- The old measure (`OneSeamLedgerTest`): hooks 33 -> 29, call sites 294 -> 246. The new measure (calls from outside a
+  hook's place) is owed by the build's stage 4, on the base and on the build.
+- Main code: 59 files, +1,578 -3,418 (the working session's own count, `git diff --stat 2a4d5ede a5542f5b`). Deleted:
+  `EdgeEngineTestText`, `EngineTextJudgment`, `NotAConstant`, `PlannedAppeals`, `EngineTestText`, `EngineTextGates`,
+  `NoEngineTestText`, `NumberedExtensions`, `TextAsk`, `TextCollector`, `TextPlanned`, `NamedExtensions`;
+  `SqlTextVerdicts` loses 1,358 lines. New: `compat.SqlTextAtTheDoor` (865), `compiler.spec.typed.TypedJudgedAtEdge`
+  (66), `testplan.EdgeJudgedPlans` (86).
+- A match of nothing against nothing is its own outcome (`MATCH_EMPTY`): 114 tests a lane hold only empty matches, 75
+  of them with no other assert.
+- The four guard targets green, as reported.
+
+**What the working session does not take on the report's word, and asked its independent audit (given the plan, the
+rules and the diff, never the report):**
+1. `EngineTextPlanning` is KEPT as a facade of four members (`unpagedRead`, `enumsOf`, `isoTimestamp`, `inZone`); the
+   plan said the class goes. Is it planner-internal reach from the door?
+2. The comparison code's ledger reads 12,070 -> 12,038, "partly a move": the node's planning (86 lines) is a new class
+   the ledger's file set may not count; counted, about 12,104, which would be GROWTH and needs the user's word.
+3. Whether the caller's message is the ordinary lazy wrapper (the correction above): the stage report does not say.
+4. The broad catch that moved from the edge into `EdgeJudgedPlans`: the base's closed list, or wider.
+5. The hidden-switch checklist (the plan's section 1a): the stage reports never carried the line.
+
+**Pending the user's word (growth; nothing lands until ruled):** `TypedJudgedAtEdge$Judgment` as a listed hook type
+of the door's input (0 call sites); the core's contract with the test runner +11 members and +10 test-only doors; two
+register rows (`SqlTextAtTheDoor`, `EdgeJudgedPlans`); `TypedSide#rowCount` and `#rows` read by the edge alone; the
+ten tests that newly pass (7 on zero rows) and the moved failure messages.
+
+## Builds 2, 3 and 4 started beside build 1 (2026-12-04), so nothing waits
+
+The user, 2026-12-04: "keep going don't stop until fully done". Each in its own session with a warm Bazel, each from
+a brief that carries the plan's section 1a (the hidden-switch checklist) and a STOP rule for any new hook, flag or
+check; each audited independently and merged by the working session, in the order 1, 4, 3, 2.
+
+| Build | Session (its spike's) | Branch | Base | Depends on |
+|---|---|---|---|---|
+| 4, `PlanStyle` as connection data and `Writers` | spike A | `claude/build-planstyle-f4703r` | the working branch `8a84aa09` | nothing; merges the working branch once build 1 is on it |
+| 3, no plan or SQL text for tests | spike E | `claude/build-noplantext-f4703r` | build 1's head `a5542f5b` | build 1's audit fixes, merged when they arrive |
+| 2, one preparation in the planner | spike F | `claude/build-one-prep-f4703r` | build 1's head `a5542f5b` | build 3's deletion commit, merged before its final measure |
+
+**Decided by the working session in the briefs, each to be put to the user with its build:**
+- *Build 3 refuses by the core's existing refusal* (`StepAfterInlining.refusal`, register S427), not by new door
+  code: no second list of names.
+- *The executed plan handle* (`execute(executionPlan(...), ...)`, 28 corpus tests) becomes one rewrite at the
+  compatibility door's input and the planner's peel is deleted, in its OWN commit; lite's own door then refuses the
+  shape as S427 says (today it answers rows). Pending the user's word.
+- *Build B's vector rule is not ported* unless something still reaches it: with `toSQLString` refused by name
+  wherever it stands, `testAdjustDateTranslationInMappingAndQuery` fails honestly without it. Build 2 checks and
+  reports the test's sentence on each lane.
+- *Build 4's guards for the safety net that went with the planner's edition check:* who may construct a `PlanStyle`;
+  every door admits before planning; each with a bite test.
+
+## Build 1's independent audit: READY WITH FIXES (`audit-build-1.md` beside this page; at `a5542f5b`, base `2a4d5ede`)
+
+*A subagent given the plan, the rules and the diff, never the build's report; read-only, nothing built or run.*
+
+**What holds:** one generic node and one road; the hold, the decision after the run, the kept-back reports, the old
+arm, its gates, the collector and the appeals by number are deleted, with nothing of them alive in main code; the
+rows are always planned and always read; nothing passes silently. The first guard's pins read hooks 33 -> 29 and call
+sites 294 -> 246.
+
+**What does not, each CHECKED in the build's code by the working session before it was sent back:**
+1. *The caller's message is a compared side,* read at every verdict, and the failure is the message glued to the
+   rows' sentence, marked "pending the user's ruling". The working session's correction (above) was not applied.
+2. *The door drops every unread let with no database effect in a body it touches,* not only those its rewrite
+   orphaned. An unread let runs and what it raises fails the test (the ruling of 2026-11-02); a raising let could now
+   be skipped. It also reads liveness more narrowly than the planner does, so it could drop a let still read.
+3. *`EngineTextPlanning` is kept as a four-member facade* and its guard rows re-attributed to the door.
+4. *Flags carried as data:* the node's `family`, `origin` and `counted` are written by the door and branched on in
+   the test runner (`AssertRuns`, `Verdicts.deferredTextOrigin`, `TestRunner`). They feed the census, never a
+   verdict; they are the old arm's labels moved onto the new node. And one new label comparison in the test runner
+   (`"MATCH_EMPTY"`).
+5. *The comparison code's ledger was pinned down by a move:* 12,070 -> 12,038 with 86 lines of the node's planning in
+   a file the ledger does not count; counted, about 12,124.
+6. *A carried side's planning failure:* the base's own partition (a listed kind as its record; any other project
+   exception as a class name and a message), not narrowed as spike E's audit asked; each carried side planned twice.
+7. Smaller: an assert the door half recognises is left to plain equality uncounted; one catch leaves an assert
+   unclaimed silently; a decode reads a malformed field as null; no guard that only a door constructs the node; a
+   dead referee member; stale comments; one finish-line row's fate changed without a pending mark.
+
+**Sent back to build 1's session, as new commits on its head** (builds 2 and 3 stand on it): the ordinary lazy
+message wrapper and the caller's message alone; only orphaned lets dropped, liveness read the planner's way; the
+facade deleted; the three labels OFF the core's node and the test plan (the origin deleted, the rows being the
+assert's own sides; the SQL-family census lines deleted if only these fed them, else counted by the harness inside
+its own call); no new label comparison in the test runner; an unlisted planning failure raises and is never a value,
+each carried side planned once; the ledger counted honestly; every unclaimed SQL-text assert counted by reason in the
+harness's report; a guard for who constructs the node; unit tests of the door and of the node's planning; the
+clean-up. Then both lanes, the guards and PCT again on the fixed tree, and the checklist's eight lines.
+
+**Not checked by the audit** (asked of the build's report): the lanes' numbers; that the door claims each of the 38
+shapes; whether a body that was system-routed on the base now runs its carried sides on the user's session; whether
+the inliner can move a node's compared sides out of step with its carried sides.
+
+**Build 1, stage 4 interim (`2eca1c7`, as reported 2026-12-04; sent before its session had read the audit's fixes).**
+The focused round 42 of 42 after three test-code fixes. Moved failure messages classified: 109 (DuckDB) and 108 (H2),
+eight causes. Two findings, and the working session's calls:
+- *A system-routed body that holds an SQL-text assert is refused by name at planning* (the old arm held it): its
+  carried rows read the user's tables on the body's session while the program runs on the system database. Zero
+  corpus tests on either lane. CALL: left refused by name, with a test and the sentence; no runner change, no second
+  session inside an assert. For the user's list (A9).
+- *The ruling of 2026-09-21 (a byte-equal text is the verdict, no replay) cannot hold* once the node carries no text
+  of ours. CALL: not a conflict; superseded by the user's words of 2026-12-04 ("I don't mind always running the sql
+  for row match no matter if equal or not"). The places that still cite it are to be listed (C4).
+- Smaller: `assertEqualsH2Compatible` over a plan handle's SQL bound by a let is not claimed; build 3 refuses the
+  handle by name.
+
+**Build 3, a STOP from its session on the executed plan handle (2026-12-04), and the working session's call.**
+- *The fact:* all 28 executed plan handles stand inside a PRIVATE HELPER
+  (`meta::relational::testDataGeneration::tests::loadAndTestExecution`, `testDataGeneration.pure:1784`), not in the
+  test body. A door rewrites the body before inlining and never sees a helper's body, so "the peel as the
+  compatibility door's rewrite" (the brief's item 4) reaches none of them. The planner's peel works because it runs
+  after inlining.
+- *The call:* the planner's peel STAYS, unchanged and the same for every door (a plan executed is its query
+  executed: a rule about the program's shape); the refusal is made uniform and the `handles` parameter (a "which door"
+  flag) is deleted; a bare or navigated handle becomes S427's refusal everywhere, where it is an internal lowering
+  error today. Lite's own refusal is built as ONE ROW OF LITE'S EDITION beside `PureOnlyTexts` (lite's code has no
+  `executionPlan`; refused where it is typed, by the type-checker's one reader), in its own commit, pending the
+  user's word. Not a refusal at lite's door's input (it would need a scan through helpers), not a second inliner at
+  the door.
+- The brief's item 4 and the build plan's "keep the peel as the compatibility door's rewrite" are corrected by this.
+
+**Build 1's report at `973d66d` (as reported 2026-12-04; written BEFORE its session read the audit's fixes, which
+are queued to it; its own record is `build-1.md` on its branch).**
+- *The new measure* (the scoreboard, copied in, not committed): calls into a hook from outside its place 244 -> 195;
+  hook types 35 -> 31; flags 27 -> 25. Where the 49 went: `EngineTestText` 15 and `TextCollector` 10 (deleted, no
+  class, no call), `AssertListener` 10 (no edge class implements it now), `EdgeHearing` 10 -> 3, `SideReader` 5,
+  `Failure.Kinded` 2. One new hook type, the node's `Judgment`, with 0 calls.
+- *The old measure:* hooks 33 -> 29; call sites 294 -> 246.
+- *The corpus against the baseline:* DuckDB 2,287 / 269 (was 2,277 / 279); H2 2,158 / 404 (was 2,148 / 414). 0
+  verdicts down, the same 10 up on each lane.
+- *The ten up:* nine failed on the base because H2 could not bind an untyped plan parameter of OUR text (no text of
+  ours now); one was refused because no class admitted its body and now matches 7 rows of 7. Three match on rows (7
+  of 7, 4 of 4, 7 of 7); seven on nothing against nothing.
+- *Empty matches,* now their own outcome: 114 tests a lane (the same tests), 39 of them holding other verdicts too.
+- *Moved failure messages,* all in tests that fail before and after: 109 (DuckDB) and 108 (H2), by cause: a dialect
+  no reference database replays, 21 / 20; the referee declined, 33 / 31; rows underivable, 7 / 10; rows diverged, 4 /
+  2 (these four without the old tail quoting our text); an `assert(...)` over plan text the door does not claim, now
+  refused by name, 6 / 6; our side fails when RUN (a table missing) and the raw error is the test's, 16 / 16; our
+  side is now planned and fails on the same missing tables where it was refused earlier, 10 / 11; a second assert
+  reads the plan handle, so the plan's let is planned as a statement and refused by name, 12 / 12.
+- *Green, as reported:* the four guard targets; the focused round 42 of 42; PCT channel A on DuckDB and H2; channel B
+  on DuckDB and H2.
+- *One more answer it names:* an `execute` Result compared with a text is unequal now (legend-pure's answer); the
+  arm used to read the result's SQL. No corpus verdict moved by it.
+- *Rosters:* none regenerated, none edited (the landing's).
+
+## Build 4, `PlanStyle` as connection data and one named entry: built, as reported (branch `claude/build-planstyle-f4703r`, head `3ebef22`, 12 commits on `8a84aa09`; its independent audit running)
+
+- *The old measure:* hooks 33 -> 32; call sites 294 -> 277. Gone: `database.PlanStyle` as a hook type (17 call
+  sites) and `planner.Edition` (1). New: `PlanStyle.Writers`, ONE call site (`PlanStyle#dialect`). "What am I"
+  methods 21 -> 20. Main code 12 files, +109 -506.
+- *Verdicts moved: none.* Both corpus lanes: the rosters and every failure message identical to the baseline. PCT
+  channel A on DuckDB, H2 and Postgres and channel B on DuckDB, H2 and Postgres: green. Compatibility's test targets,
+  the edge's tests with the pure/v1 golden net, the door-parity canary, the test runner's targets: green. The guard
+  targets green but the one test red on the base.
+- *The checklist, as its session answered it:* one new interface (`Writers`), nothing else function-typed; no new
+  boolean, enum or nullable branched on; no type check of a compatibility-only type; no "what am I", no comparison
+  with a named door or style in main code; no edition read added, one deleted; no name comparison selecting
+  behaviour (`HarnessText.writer`'s two comparisons of a database type are the base's, moved); no catch or default.
+- *The safety net's guards:* only `PlanStyle` itself and the edge construct one, only compatibility hands its own
+  writers (a planted maker fails it); every class that reads a door's connection data also calls that door's admit
+  (a planted door fails it). Its limit, said by its session: it measures that the class calls an admit, not that
+  every path does nor that the admit comes first.
+- *The spike's emptied guards restored:* each rule that had been turned into a `fail()` or an empty plant either
+  bites a real plant again or is deleted with its subject, dated. Four tests the audit of A2 named, and two more its
+  session found, each shown by a mutation to fail when the meaning it tests is removed.
+- *Growth, each pinned "pending the user's word":* `PlanStyle.Writers` as a hook type with one call; two edition-read
+  rows where the edge makes legend-engine's connection data as a value; `PlanStyle#withWriters` (the harness hands
+  its writers: two reads, one edge-only member, one test-only door of the core's contract, 240 -> 241); the
+  re-measured surface of the record. Shrinks: the core's contract 1,366 -> 1,364; the finish line's still-to-leave 3
+  -> 2 in the core and in the system; ten edition-read rows; the dialect boundary's rows for `PureText`.
+- *Not run:* the other database lanes (the landing's).
+
+**Found on the way, older than build 4: the door-parity lanes are RED ON THE WORKING BASE** (`//pct:door_parity_pct`,
+`//spec:door_parity_corpus_duckdb`, `_h2`; its session ran the base to check: the failure text is byte-identical).
+Their pins name parts batch A deleted on 2026-12-03. They are gate lanes (`gates/BUILD.bazel`), so they are
+regenerated ONCE at the landing, with the corpus rosters (`bazel run //pct:update_door_parity_pct -- '<date and
+reason>'`, `//spec:update_door_parity_corpus_<lane>`), and every moved line read before it is committed.
+
+## Build 3, interim (as reported 2026-12-04; nothing pushed yet), and the working session's calls
+
+- *The deletion compiles on build 1's head:* 15 edge classes (3,211 lines) and `EnginePlans` 1,044 -> 128; the plan
+  handles' rows; `NativeDispatch.Routine` (a hook type gone); the typed tree's plan connection; three dead members.
+  Main code +151 -4,461. The old measure: hooks 29 -> 27, call sites 246 -> 243.
+- *The corpus with the deletion, against build 1:* DuckDB 2,282 pass / 277 fail / 5 skipped; H2 2,153 / 412 / 5. All
+  28 executed plans still pass. Eight more failures a lane: the four expected; two that were SKIPPED and are now
+  refused by name; and TWO NOT EXPECTED (`testToSqlGenerationMonth`, pass -> fail; `testToSqlGenerationFirstDayOfWeek`,
+  accepted divergence -> fail), both because build 1's door plans the caller's message as a compared side and the
+  message prints our SQL text. 73 moved messages a lane, every one now S427's sentence (23 of them were internal
+  lowering errors: closed).
+- *Guards:* shrinks across the ledgers, each dated; one rule tightened; growth pending the user's word: the core
+  contract's test-only doors 250 -> 258 (eight members whose one product caller was the deleted plan text).
+- *A correction it made to itself:* it had deleted the resolver's handle registrar, which also serves an inline
+  lineage handle; the contract guard caught it; restored.
+
+**The calls sent back:**
+1. *The deletion's commit moves nothing on lite's door.* Its first cut moved the bare final
+   `execute(executionPlan(...))` from S427's refusal to an internal error: the refusal must skip exactly the plans
+   the peel consumes, by one shared rule, on every door alike.
+2. *The two unexpected verdicts are build 1's message defect,* being fixed there; build 3 merges those fixes when
+   told and re-measures the two. No rule special to an SQL-text assert's message.
+3. *THE STEP AFTER INLINING IS DELETED WHOLE* (its commit Z): build 3 measured that the step's last use, a table's
+   DDL text, stands only in bodies the door admits, so one more rewrite at the door's input answers it. The goal's
+   table goes from five places back to four (`AGENTS.md`'s table: the user's word). Build 2 was told the same hour:
+   its one preparation then calls no step, and what it built only for the step goes on the merge.
+4. *The system store's plan tables* (dead rows in every test's seed): deleted in their own measured commit, last.
+5. *Lite's refusal of `executionPlan`* as designed (one row of lite's edition, at TYPE), its own commit, pending.
+6. *The eight members now test-only:* each moved to its only callers' module or deleted where that costs nothing.
+
+### Build 4's independent audit: READY WITH FIXES (`audit-build-4.md` beside this page; at `3ebef226`, base `8a84aa09`)
+
+*A subagent given the plan, the rules and the diff, never the build's report; read-only.*
+
+**What holds:** no meaning changed on any main path (on the base nothing in main code read the style's edition but
+the deleted check, so no code was ever typed from the style; every door still sets its edition where it did); the
+checklist's eight lines answered with nothing hidden in the main-code diff (one new interface, `Writers`; no flag, no
+type check, no "what am I", no comparison with a named value in main code); every deletion's subject is gone; no
+guard emptied or made always-true; the four tests the audit of A2 named are fixed; the bite tests plant real
+violations.
+
+**What does not, the first two CHECKED in the code by the working session:**
+1. *The honest number for `Writers` is 7, not 1.* The first guard pins one call site (`PlanStyle#dialect`), and
+   `dialect` has seven callers outside the edge (five in the planner, two in the test planner). "17 -> 1" is mostly
+   the guard not following an instance wrapper. It is the SQL dialect layer: the planner asks for a database's
+   writer at seven places whoever is asking. To be said in the guard's note and reported beside the pin.
+2. *"A door's plan is typed in its door's edition" is held by nothing now.* The deleted check refused a door that
+   admitted in the wrong upstream edition; no test pins each door's admit edition, and one PCT test now compares
+   legend-pure's and legend-engine's doors against values that are equal.
+3. The new "every door admits" guard is class-level (its javadoc says so) and its list of connection data is
+   hand-written, so a new constant would be missed.
+4. One latent path: `ServiceTestRunner.planJson(..., options)` types in lite's edition and plans under the caller's
+   options; no caller passes an edge's today.
+5. Smaller: one guard entry filed under the wrong ruling's list; three stale javadocs.
+
+**Sent back to build 4's session:** a test pinning each door's admit edition (failing with one door's admit swapped),
+the PCT test rewritten to assert the edition; the edge's equal-by-value constants made one; the number 7 stated; the
+guard's list derived from the classes; the latent overload deleted or refusing by name; the entry re-filed; the
+javadocs. The rename of `PlanStyle` is left for one mechanical commit after the merges, if the user wants it.
+
+**The order of merging changes:** build 4 first (it stands on the working branch and its fixes are small), then 1,
+3, 2.
+
+### Build 1's fix commit (`4f41c585`), read by a second independent audit: READY WITH FIXES (`audit-build-1-fixes.md`)
+
+*Given the fix list and the diff, never the build's report; read-only, nothing run.*
+
+**Done as asked (seven), or safely otherwise (one):** the caller's message is the planner's ordinary lazy wrapper and
+the failure is the message alone; only a let the rewrite orphaned is dropped; `EngineTextPlanning` is deleted with no
+new reach into the test planner, the planner or the lowering (one kept: `RefereeCopy.DATABASE`); the census labels
+are gone from the node and the test plan, with `deferredTextOrigin`, the run's text origins and a function-typed
+parameter of `TestRun`; the empty match's label is compatibility's again; a listed planning failure rides as its
+record and any other raises, each carried side planned once; the guard for who writes the node, with a plant; the
+system-routed refusal by name, tested. Nothing new that differs by who is asking.
+
+**Left, sent back the same hour:**
+1. *The comparison code's ledger was RAISED on a dated note* (12,038 -> 12,112; +42 over the base's 12,070). That
+   pin goes up on the user's quoted word alone. To be brought to 12,070 or below by deletion, or the pin put back to
+   12,070 and the test left red and named. (The picture for the user, if it comes to that: the counted files +42,
+   while the SQL-text comparison code outside the ledger's set fell by about 1,358 lines.)
+2. *Three paths still uncounted:* a declined `map` unroll; a dual golden rewritten to a plain equality before the
+   count; plan text made inside a helper (closed by build 3's refusal by name). One catch still turns a Java defect
+   into "unclaimed".
+3. *A side channel:* the reason an assert is not claimed travels by a `ThreadLocal`, and the count is a static.
+4. *A new defect of the fix:* the zone shift now meets a Year or YearMonth literal in an in-list and throws.
+5. *Tests missing:* a non-Java unlisted failure; planned once; a raising message on a passing assert.
+6. Stale comments; one pin row not marked pending; three "shrinks" that are partly moves into an unpinned file.
+
+**For the user, added by this audit:** a LISTED planner refusal on carried rows fails the assert alone, where the
+same refusal on a compared side refuses the whole body (the form spike E2 settled, so that no verdict moves); under
+a messaged assert the rows' reason is in the harness's report only.
+
+### Build 4: its audit fixes in (`275dfb1`), and MERGED onto the working branch (`d44b2afc`, 2026-12-04)
+
+- *The fixes, as reported and spot-checked in the branch:* `edge.DoorEditionsTest` and `EngineComparisonsEditionTest`
+  pin each door's admit EDITION from the typed query (shown to fail with legend-engine's admit swapped for
+  legend-pure's); the PCT audience test asserts editions; the edge's three equal styles are ONE constant
+  (`PureText.EDGE_CONNECTION`), the harness's `HarnessText.HARNESS_CONNECTION`; the guard's list of connection data is
+  derived from the classes and counts `PureText.dialect` as a read; `ServiceTestRunner.planJson` admits through the
+  project audience (its session rightly did not refuse "non-product options": that is a comparison with a named
+  style); `withWriters` re-filed with the hook's entries, pending; the guard's note and `Writers`' javadoc say ONE
+  direct call and SEVEN callers through `PlanStyle.dialect`, "17 -> 7 by the goal's definition".
+- *Runs on `275dfb1`, as reported:* the guard targets green but the test red on the base; compatibility's and the
+  edge's tests, the service tests, the PCT planted and audience tests green; both corpus lanes identical to the
+  baseline. PCT's channels not re-run after the fixes (renames only since the green run on `3ebef22`).
+- *The merge:* the merged tree's code is byte-identical to `275dfb1` (the working branch had moved in `docs/` alone),
+  so its runs stand; no integration run needed.
+- *Offered and NOT built (the working session's call):* its session showed the seven callers could read four by
+  putting pairs of callers behind one method. A call through a wrapper is still a call; lowering the number that way
+  is what the goal forbids. The seven are reported as the SQL dialect layer.
+- *Told to merge the working branch:* builds 1, 2, 3 and 5.
+
+### Build 1 on the fixed tree (`4f41c58`, then `71908c3`; as reported, before its session read the second audit's list)
+
+- *The numbers:* the scoreboard: calls from outside a hook's place 244 -> 195, flags 27 -> 25, hook types 35 -> 31;
+  the old measure 33 / 294 -> 29 / 246. The fixes moved no hook.
+- *The corpus:* DuckDB 2,277 / 279 -> 2,287 / 270; H2 2,148 / 414 -> 2,158 / 405. The same ten up. ONE counted down
+  a lane, `testToSqlGenerationFirstDayOfWeek`: an accepted difference whose witness (`2014-11-30`) is no longer in
+  its failure, which is now the caller's message alone (the referee's detail: golden 11 rows, ours 11, five differ).
+  Its message prints lite's SQL text, still answered on this branch; build 3 refuses it.
+- *Three defects its own lanes found in its fixes, fixed in `71908c3`:* the free-name check left out the names a
+  frame's query binds (one test refused wrongly); liveness from the typed tree alone kept lets the typer had
+  substituted (one of the ten up was lost; the door now asks the source too, as the planner does: +3 members of the
+  core's contract, pending); the unclaimed census never printed.
+- *A CORRECTION by its session:* system-routed bodies holding an SQL-text assert are SIX corpus tests a lane, not
+  zero (the working session's call above was made on zero). All six fail on the base; they are now refused by name.
+  The call stands; the user's list says six.
+- *The door claims all 36 asserts of the 38 judgments spike E left.* 1,774 nodes written a lane. Unclaimed and
+  counted by reason: 120 a lane (24 dual goldens over a text the door reads no rows of; 11 plans whose parameters
+  the referee cannot bind; 13 a plan's text against a side that is no text; 5 and 1 both sides texts; 3 plans of no
+  written lambda; 63 asserts of no shape the door claims, by name). Unlisted carried-side planning failures: 0.
+- *The checklist, as answered:* one interface (`Judgment`); the node's optional parts read by the test planner (a
+  message, a context, carried rows: put to the user by name, B7); seven type checks of the node outside
+  compatibility, none reading the door's record; nothing else.
+- *Guard rows:* 127 touched: 77 shrinks, 33 leaves, 2 new guards, 15 that grow, each marked pending. The comparison
+  ledger still reads 12,112 against the base's 12,070 (the second audit's first item, sent).
+- *Green, as reported:* the four guard targets, compatibility's tests both ways, the test runner's, PCT (17 targets).

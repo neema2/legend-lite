@@ -153,7 +153,14 @@ class CoreContractLedgerTest {
      *  routine keys) or PlanEnv#planRows (-5); ExecutionContext#connectionName, #connectionInstance, #quoteIdentifiers
      *  and #storeFqn are deleted, computed for the plan text alone (-4; the constructor, a member, loses those
      *  arguments). */
-    static final int CONTRACT_MEMBERS = 1368;
+    // 1,366 -> 1,364 (build 4 of the one-edition program, 2026-12-04, a shrink measured by the guard's round: the style's members the test runner and
+    // compatibility call are the record's -- PRODUCT, PRODUCTS, dialect, withWriters and its hook's of -- where the
+    // interface's were, twoForm and objectReferenceConnection among them, planner.Edition's typedIn gone); the harness's
+    // writers call the product's owner, Databases.dialect, not the style's PRODUCTS
+    // 1,364 -> 1,363 (the audit of build 4 (one-edition program), 2026-12-04, a shrink: HarnessText's two constants one, HARNESS_CONNECTION, and EngineProjectAudience's
+    // BODY_STYLE gone -- one edge constant, PureText.EDGE_CONNECTION, read in their place)
+    // MERGED, build 4 into build 3 (2026-12-04, the orchestrator's word: "the measured number on the merged tree"): MEASURE
+    static final int CONTRACT_MEMBERS = 1365;
 
     /** Count 5's public face: the core's test-only units the test runner and compatibility call directly. Measured
      *  2026-11-30, as above: 240 (of 442 test-only units in all: the count 5 research's 769, less the collector's and
@@ -203,7 +210,11 @@ class CoreContractLedgerTest {
      *  ceiling, 12,038 -> 12,073, both measured, so it stayed). Three more were doors in the deletion's first cut and are
      *  not now: ExecutionContext#connectionInstance(), #quoteIdentifiers() and #storeFqn(), deleted; TypedTestDataGen#flavor(),
      *  read by the planner's refusal again (StepAfterInlining.noValueOfTheCores). */
-    static final int TEST_ONLY_DOORS = 254;
+    // 240 -> 241 (build 4 of the one-edition program, 2026-12-04; GROWN, pending the user's word): PlanStyle#withWriters, called by compat.HarnessText alone
+    // (its two constants hand the edge's connection data the harness's writers, its DuckDB and Postgres); until then the
+    // harness wrapped a style of its own, HarnessText.Style, and reached no core member to do it
+    // MERGED, build 4 into build 3 (2026-12-04, the orchestrator's word: "the measured number on the merged tree"): MEASURE
+    static final int TEST_ONLY_DOORS = 255;
 
     static final Set<String> MACHINERY_PACKAGES = Set.of("com.legend.testplan", "com.legend.testexec",
             "com.legend.testexecutionplan", "com.legend.test", "com.legend.testdoor", "com.legend.probe");

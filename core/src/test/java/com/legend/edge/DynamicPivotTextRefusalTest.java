@@ -29,15 +29,15 @@ class DynamicPivotTextRefusalTest {
         TestBackend backend = TestBackends.platform();
         String model = backend.withStorelessRuntime("");
         // toCSV, lite's own text on every plan style since stage B's B2b S5b (2026-11-25): the product's words
-        Exception refused = assertThrows(Exception.class, () -> com.legend.testing.Lean.runInStyle(model,
+        Exception refused = assertThrows(Exception.class, () -> com.legend.testing.Lean.runAt(model,
                 PIVOT + "->meta::relational::tests::csv::toCSV()", com.legend.testbackend.StorelessRuntime.RUNTIME,
-                backend, PureText.UPSTREAM));
+                backend, com.legend.testing.EdgeDoors.PURE));
         assertTrue(chain(refused).contains("a relation's toCSV over a pivot whose columns nothing names: its columns"
                 + " exist only once the database is asked"), chain(refused));
         // toString, lite's own text on every plan style since stage B's B2b S5a (2026-11-24): the product's words
-        Exception text = assertThrows(Exception.class, () -> com.legend.testing.Lean.runInStyle(model,
+        Exception text = assertThrows(Exception.class, () -> com.legend.testing.Lean.runAt(model,
                 PIVOT + "->meta::pure::functions::relation::toString()", com.legend.testbackend.StorelessRuntime.RUNTIME,
-                backend, PureText.UPSTREAM));
+                backend, com.legend.testing.EdgeDoors.PURE));
         assertTrue(chain(text).contains("a relation's toString over a pivot whose columns nothing names: its columns"
                 + " exist only once the database is asked"), chain(text));
     }

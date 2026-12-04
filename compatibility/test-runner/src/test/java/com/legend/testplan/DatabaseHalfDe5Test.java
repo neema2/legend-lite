@@ -51,10 +51,11 @@ class DatabaseHalfDe5Test {
             )
             """;
 
-    /** The compatibility edge's options: the edge's style, and the harness's upstream plans as its door installs them
-     *  (D's hook fold, a4ac096b5, 2026-11-16; a plan handle's rows were the harness's step after inlining from C07,
-     *  2026-12-03, until build 3 of the one-edition program, 2026-12-04: refused by name since, register S427). */
-    private static final ExecuteOptions EDGE = ExecuteOptions.NONE.withStyle(com.legend.edge.PureText.UPSTREAM)
+    /** The compatibility edge's options: the edge's connection data, and the harness's upstream plans as its door
+     *  installs them (D's hook fold, a4ac096b5, 2026-11-16; a plan handle's rows were the harness's step after inlining
+     *  from C07, 2026-12-03, until build 3 of the one-edition program, 2026-12-04: refused by name since, register
+     *  S427). */
+    private static final ExecuteOptions EDGE = ExecuteOptions.NONE.withStyle(com.legend.edge.PureText.EDGE_CONNECTION)
             .withUpstreamPlans(com.legend.compat.EnginePlanTexts.INSTANCE);
 
     /** The judges a body on the edge runs under: the host's alone (rule 4 of the compatibility program's rules of
@@ -74,7 +75,8 @@ class DatabaseHalfDe5Test {
         try (Connection conn = TestBackends.platform().open()) {
             var ctx = Compiler.compileModel(StorelessRuntime.with(model, TestBackends.platform().type()));
             com.legend.testdoor.TestExecution.runProgram(
-                    com.legend.testing.Program.asItsStylesDoorTypes(options).apply(Compiler.query(ctx, body)),
+                    (options == EDGE ? com.legend.testing.EdgeDoors.PURE : com.legend.testing.Lean.Door.LITE)
+                            .typed(Compiler.query(ctx, body)),
                     StorelessRuntime.RUNTIME,
                     com.legend.exec.SessionSource.given(com.legend.testbackend.TestSessions.over(conn)), null,
                     // the edge's style is heard by the edge's run hook (census C1, 2026-11-17: one choice of words)

@@ -1597,6 +1597,56 @@ estimated). Everything else stands on its own as the planner's clean-up.
 **For the user, with build 2:** one moved SQL text (a fix, the verdict unchanged), and the new refusal of an unbound
 `${name}` in a JSON source's URL.
 
+## Spike A4, `PlanStyle` as connection data in the world being built (de-risks build 4): PARTIAL as reported (spike A's session; branch `claude/spike-a4-style-f4703r`, `f1d1ba8`, from the working branch; nothing of A1 ported)
+
+Asked 2026-12-04 while build 1 ran: A2 had been proven only on top of A1 (the H2 setup SQL moved to the step), which
+is not built; and the second plan generator is being deleted. What is `PlanStyle` then?
+
+**As its session reported it:**
+- *The two-form hook has ONE kind left,* the planner's edition, asked at one site for one CHECK (that a query was
+  typed in the edition of the style it is planned in). The type-checker already holds the edition, set by the doors.
+  Deleted with nothing left over: `twoForm`, `planner.Edition`, its three implementations, the check and its two
+  callers.
+- *The dialect is NOT chosen by connection data alone.* The product's per-database plug-in point refuses two
+  plug-ins for one database; a harness dialect registered under a name the door writes would be a hook under another
+  name. Built: `PlanStyle` as a record `(h2Settings, objectReferenceConnection, writers)`, where `writers` is one
+  named interface, `(type, h2Settings) -> SqlDialect`: the product's `Databases::dialect`, the harness's
+  `HarnessText::writer`. **It says so plainly: that interface IS a hook,** reached by about 17 planner calls through
+  one instance method the first guard does not follow; acceptable only if the user rules the SQL writer a layer.
+- *Measured:* corpus DuckDB 2,277 / 279 / 7 and H2 2,148 / 414 / 7, the rosters and every failure message identical to
+  the baseline; PCT channel B on DuckDB at legend-pure's door, the five suites, pass. No verdict moved. The first
+  guard: hooks 33 -> 32, call sites 294 -> 277. Main code 12 files, +94 -448.
+- *The checklist of section 1a, answered for its own diff:* one new interface (it replaces a three-member interface
+  with five implementers); no new boolean, enum or nullable; no new type check, "what am I" or do-nothing object;
+  edition reads removed, none added; no rule loosened.
+
+**Asked as a follow-up:** the VALUE form: no interface at all, the record carrying a dialect value for each database
+type the door serves, a miss refused by name; the only difference by who is asking then being the harness's subclass
+of the product's own dialect type, which `AGENTS.md` already names. And its session's own judgement whether that is
+plainer and truer, or the same hook hidden from the guard as data.
+
+**The follow-up's answer: the value form is NOT built, for a reason in the code.** A map from database type to a
+dialect INSTANCE shares the instance across every statement of a run and every thread of the server, and the
+product's dialects hold writing state on the instance (`AnsiSqlRenderer.inlineMode`, `Snowflake.fresh`, the
+per-render counters of `ExplosionMarkers` and `MongoDbPipeline`); the code's own rule is "one dialect per use ... a
+dialect keeps state while it writes, so none is shared statically". On one thread DuckDB and H2 would probably pass
+by luck of ordering; the server's concurrent planning and Snowflake's fresh names would not. (Its other reason, the
+dialect chosen per target, it withdrew: a map keyed by type covers the catalog's target.) Its judgement, which the
+working session takes: the map is the plainer and truer form ONLY once a dialect is a value; until then it is a
+latent defect and worse than the interface. So build 4 keeps `PlanStyle.Writers`, `(type, h2Settings) -> a NEW
+dialect per use`, as the one named entry, with that reason stated.
+
+**What differs by who is asking, in the end:** the harness's two subclasses of the product's own dialects
+(`compat.HarnessText.DuckDb`, `compat.HarnessText.Postgres`), each overriding ONE arm, `raw(statement, writtenFor)`,
+which translates text written for H2; `raw` is called from three places.
+
+**A follow-up OUTSIDE this program, recorded so it is not lost:** make the product's dialects stateless (the writing
+state of those four classes into the per-render `SqlWriter`); then `PlanStyle` carries dialect values and `Writers`
+goes. A product change across every database's writer, with its own lanes.
+
+**For the user, with build 4 and the guard (build 5):** the SQL dialect as a layer a product would have anyway, and
+`Writers` as its one entry (a one-member interface in place of the three-member one with five implementers).
+
 ## Spike A, the H2 setup SQL at the step after inlining, then `PlanStyle` deleted: A1 holds for two of its three sources and not for the third; A2 stands with conditions (branch `claude/spike-a-setup-sql-f4703r`; A1 `b677cacd`, A2 `b915ee98`; audited; one follow-up running)
 
 **A1, the question.** Can legend-engine's H2 setup SQL be translated by the harness at the step after inlining, so

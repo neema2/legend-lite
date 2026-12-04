@@ -21,17 +21,17 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class PlanStyleFacetsTest {
 
     /** Every style ({@code SystemArchitectureTest.theFacetTestsHoldEveryStyle} holds it to the imported implementers). */
-    static final List<PlanStyle> STYLES = List.of(PlanStyle.PRODUCT, com.legend.edge.PureText.UPSTREAM,
-            com.legend.edge.PureText.PURE_V1,
+    static final List<PlanStyle> STYLES = List.of(PlanStyle.PRODUCT, com.legend.edge.PureText.EDGE_CONNECTION,
+            com.legend.edge.PureText.EDGE_CONNECTION,
             // legend-engine's own tests' style, the relational corpus's door (the edition program's step 3, 2026-11-26)
-            com.legend.edge.PureText.ENGINE_TESTS,
+            com.legend.edge.PureText.EDGE_CONNECTION,
             // (PureText.ENGINE_PCT, PCT's legend-engine run's style: deleted 2026-12-03, L5 of the one-edition
             // program -- that run plans in ENGINE_TESTS, its case under ->from(runtime))
             // the edge's style in the tests' harness's dialects (2026-11-26, the edition program's step 9, slice 2, the
             // orchestrator's ruling): the class PureText.withDialects made (the harness's own, HarnessText.Style, since step 9's S11), which the harness hands the planner where
             // the corpus's two dialect hooks moved from the edge's DuckDB and Postgres to the harness's subclasses of
             // them. Test tooling (core/src/edge_harness): no style of the product's or the edge's own was added
-            com.legend.compat.HarnessText.UPSTREAM);
+            com.legend.compat.HarnessText.HARNESS_CONNECTION);
             // (the edge's recorder of one planning call's raise sites' words, K10b of 2026-11-17: deleted 2026-11-20
             // with stage B's B1)
 

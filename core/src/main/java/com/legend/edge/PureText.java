@@ -10,7 +10,7 @@ import com.legend.sql.dialect.SqlDialect;
 /**
  * THE EDGE'S SQL RENDER TARGET (phase D's D1.0; docs/DATA_DELIVERY_DESIGN_2026_11_10.md §6.1, Q15: "Pure's exact
  * texts at the edge, as the edge's own SQL render target"): the dialect source the compatibility harnesses and
- * routes hand the planner ({@link #UPSTREAM}) -- PCT's channel A, the corpus, pure/v1's upstream routes -- so the
+ * routes hand the planner ({@link #EDGE_CONNECTION}) -- PCT's channel A, the corpus, pure/v1's upstream routes -- so the
  * product's typed plan is spelled as legend-pure and legend-engine spell it. Each dialect here SUBCLASSES the
  * product's (open recursion: an arm the product's renderer reaches from inside its own walk is overridden, which a
  * wrapper could not do) and overrides ONLY the arms that spell upstream's text; an override that changes a product
@@ -96,147 +96,10 @@ public final class PureText {
     // 2026-12-02, the one-edition program's L8 (census C09) -- the arm is installed by the harness's door alone, so where
     // it runs its failed texts are appealed)
 
-    public static final PlanStyle UPSTREAM = new PlanStyle() {
-        @Override
-        public SqlDialect dialect(DatabaseType type) {
-            return PureText.dialect(type);
-        }
-
-        /** legend-engine's test connection as its tests declare it, the connection its object references name
-         *  ({@link #ENGINES_TEST_CONNECTION}; census C12d). */
-        @Override
-        public String objectReferenceConnection() {
-            return ENGINES_TEST_CONNECTION;
-        }
-
-
-
-        // (facet(kind), the style's test-planning facet -- legend-engine's plan text, EnginePlans' facet: deleted
-        // 2026-12-03, census C07a and C07b of the one-edition program; the texts themselves are no longer written, build
-        // 3, 2026-12-04: every door refuses them by name)
-
-
-        /** The edge's form of each declared two-form kind (none declared yet: the kinds arrive with their families,
-         *  census B9's DateTime and F's TEXT_FORMS); a kind outside the closed list is refused by name. */
-        @Override
-        public <F> F twoForm(Class<F> kind, F productForm) {
-            java.util.Objects.requireNonNull(productForm, "a two-form hook's product form");
-            // (lowering.ListTexts, legend-pure's [a, b] for a list's text (B8, 2026-11-17), and lowering.DateTimeTexts,
-            // a DateTime literal's written text (census B9): deleted 2026-12-03, census C10 and C11 of the one-edition
-            // program -- a list's text is Pure's in every edition, and a written DateTime's legend-pure's where
-            // legend-pure's and legend-engine's editions write dateTimeTextAsPure and formatAsPure)
-            // (DatabaseSettingsForm, legend-engine's H2 database settings: the door's connection data since P8 of the
-            // one-edition proof, 2026-12-02 -- the product's H2 dialect on legend-engine's database, dialect(H2))
-            // (LoweringForms, the lowering's two-form choices (the audit's K5, 2026-11-17): deleted 2026-12-03 with its last
-            // form, census C12d -- an object reference's connection is the door's connection data,
-            // objectReferenceConnection())
-            // (planner.ExecutedValues, legend-engine's json-builder envelope around a serialized root's text composed in
-            // SQL, train 17 item 2: gone 2026-11-30, part B's B8b -- printed here, at the edge, where a test reads it:
-            // UpstreamPrints, PrintedSides.jsonBuilder)
-            // (TestDataPlanner.Printing, a test-data generator's timestamp text: gone 2026-12-03, C13 of the one-edition
-            // program -- a fact of the generator's code's edition, LitePrinting.TO_THE_SECOND)
-            // (ActivityTexts, legend-engine's text of an activity's SQL: deleted 2026-12-03, C14 of the one-edition
-            // program -- every door's activity reports lite's own SQL)
-            // (planner.RoutedQueries, legend-engine's AggregationAwareActivity text (J5 of the edge audit, 2026-11-17):
-            // deleted 2026-12-03, census C15 of the one-edition program -- the set a query was routed to is the
-            // product's fact, and legend-engine's door prints the routed query where a test reads it, AggAwareActivities)
-            if (kind == com.legend.planner.Edition.class) {
-                // the door's edition (the edition program's step 2): this style is legend-pure's door (PCT's
-                // legend-pure run, legend-pure's own tests'), and hands legend-pure's edition, whose functions say
-                // where equal numbers of different types land (PureEditionRows since L4; step 6's slice 6.2, 2026-11-26: until then
-                // the product's edition as it is). The corpus and legend-engine's doors hand their own in its place
-                // (ENGINE_TESTS, PURE_V1)
-                return kind.cast(PureEdition.DOOR);
-            }
-            throw new com.legend.error.NotImplementedException("the two-form kind " + kind.getName()
-                    + " is none of the declared kinds (com.legend.edge.PlanStyleFacets.TWO_FORMS)");
-        }
-        // (graphKeyDate and graphKeyString, legend-engine's key arguments (D1.2): gone 2026-12-03, census C06 -- the
-        // door re-spells a graph's keys from the call as Pure writes it, edge.Presenter#engineKeys)
-
-
-    };
-
-    /** THE PURE/V1 ROUTE'S STYLE (B7, the user's ruling of 2026-11-17: pure/v1 matches legend-engine): {@link #UPSTREAM}
-     *  in every dialect (a user's call of a plan-text function is refused by name at every door: no door but the
-     *  tests' harness installs the step that answers one, {@code planner.AfterInlining}), and a raise legend-engine
-     *  writes no check for (its census class A: since L4 of the
-     *  one-edition program its own functions, {@code EngineEditionRows}) is the plain operation, the database's own
-     *  error passing through, and the planner is handed legend-engine's edition
-     *  ({@link EngineEdition#DOOR}; the edition program's step 2, 2026-11-25: its table and the planner's stamp took the
-     *  place of the door's rewrite of the typed query). Handed by the pure/v1 routes alone ({@link PureV1Routes},
-     *  {@link EdgeServer#runner}); PCT's legend-pure run keeps {@link #UPSTREAM}, the corpus plans under
-     *  {@link #ENGINE_TESTS}, as PCT's legend-engine run does (its case under {@code ->from(runtime)}). */
-    public static final PlanStyle PURE_V1 = new PlanStyle() {
-        @Override
-        public SqlDialect dialect(DatabaseType type) {
-            return UPSTREAM.dialect(type);
-        }
-
-        @Override
-        public String objectReferenceConnection() {
-            return UPSTREAM.objectReferenceConnection();
-        }
-
-
-
-        /** UPSTREAM's form of each two-form hook: pure/v1 differs from it in its edition, legend-engine's, whose table
-         *  also says which checks legend-engine's SQL does not write (B7's plain raises; until the edition program's
-         *  step 3 a lowering form of this style's own). */
-        @Override
-        public <F> F twoForm(Class<F> kind, F productForm) {
-            if (kind == com.legend.planner.Edition.class) {
-                java.util.Objects.requireNonNull(productForm, "a two-form hook's product form");
-                return kind.cast(EngineEdition.DOOR);
-            }
-            return UPSTREAM.twoForm(kind, productForm);
-        }
-    };
-
-    /** LEGEND-ENGINE'S OWN TESTS' STYLE (the relational corpus; the edition program's step 3, 2026-11-26;
-     *  docs/records/edition-plan-to-finish-stage-b-2026-11-25.md section 2.3): {@link #UPSTREAM} in every dialect
-     *  and form, and the planner is handed legend-engine's tests' edition ({@link EngineEdition#DOOR}). A test of
-     *  legend-engine's is Pure code that legend-pure runs, around queries it hands to {@code execute()}, which
-     *  legend-engine runs: the queries get legend-engine's meaning, as at its API, and every call of the test's own
-     *  code is stamped and keeps Pure's. Until this step the corpus planned under {@link #UPSTREAM}, lite's meaning on
-     *  both sides. PCT's legend-pure run keeps {@link #UPSTREAM}: legend-pure's own tests, one audience throughout. */
-    public static final PlanStyle ENGINE_TESTS = withEdition(UPSTREAM, EngineEdition.DOOR);
-
-    // (ENGINE_PCT, PCT's legend-engine run's style, PURE_V1's dialects and forms with UPSTREAM's facets and an edition
-    // whose programs all ran in the store: deleted 2026-12-03, L5 of the one-edition program, census C16b. legend-engine's
-    // door writes a PCT case as its own PCT adapter sends it, under ->from(runtime), and plans it in ENGINE_TESTS, the
-    // same dialects, facets and forms; the case's shape places it in the store)
-
-    // (refusePlanText, legend-engine's door's refusal of a user's call of a plan-text function (the user's ruling of
-    // 2026-11-26, register S427): gone 2026-12-03, census C07b -- no door but the tests' harness installs the step that
-    // answers them, planner.AfterInlining, and the planner refuses them by name where none is, at every door)
-
-    /** {@code base} in every dialect and form, with the planner handed {@code edition} in the place of the
-     *  base's own. */
-    private static PlanStyle withEdition(PlanStyle base, EngineEdition edition) {
-        return new PlanStyle() {
-            @Override
-            public SqlDialect dialect(DatabaseType type) {
-                return base.dialect(type);
-            }
-
-            @Override
-            public String objectReferenceConnection() {
-                return base.objectReferenceConnection();
-            }
-
-
-
-            @Override
-            public <F> F twoForm(Class<F> kind, F productForm) {
-                if (kind == com.legend.planner.Edition.class) {
-                    java.util.Objects.requireNonNull(productForm, "a two-form hook's product form");
-                    return kind.cast(edition);
-                }
-                return base.twoForm(kind, productForm);
-            }
-        };
-    }
+    // (UPSTREAM, PURE_V1 and ENGINE_TESTS: one constant since build 4 of the one-edition program, 2026-12-04, EDGE_CONNECTION, declared below its two parts --
+    // the three differed only in the edition each handed the planner, which the type-checker alone reads now,
+    // TypedQuery.inEdition; equal by value once that went, they were three names for one value, which invites a later
+    // comparison with a named style; the two-form kind went with them)
 
     // (requirePureV1, an identity check refusing a style that was not pure/v1's at legend-engine's host doors: deleted
     // 2026-12-02, the one-edition program's L2, census C37 -- the doors name their own style, HostAnswers)
@@ -266,6 +129,15 @@ public final class PureText {
      *  2026-11-17; register S362.) */
     private static final String ENGINES_TEST_CONNECTION = engineTestConnection("GMT");
 
+    /** THE EDGE'S CONNECTION DATA, legend-engine's: its database's session settings, the test connection its object
+     *  references name, and the product's writers. Every compatibility door plans with it -- legend-pure's (PCT's
+     *  legend-pure run, legend-pure's own tests), the pure/v1 routes, legend-engine's tests (the corpus, PCT's
+     *  legend-engine run, a project's service tests) -- and what tells the doors apart is the edition each admits code
+     *  in, the type-checker's ({@code TypedQuery.inEdition}, set by the door's admit). Build 4, 2026-12-04: until then
+     *  three styles each door implemented (UPSTREAM, PURE_V1, ENGINE_TESTS), which also handed the planner its edition. */
+    public static final PlanStyle EDGE_CONNECTION = new PlanStyle(ENGINES_H2_SETTINGS, ENGINES_TEST_CONNECTION,
+            PlanStyle.PRODUCTS);
+
     /** legend-engine's connection JSON of its test connection in {@code timeZone}: H2's, the one database legend-engine's
      *  tests declare (whatever database a lane runs on, the connection the tests declare is the one a reference names). */
     static String engineTestConnection(String timeZone) {
@@ -284,14 +156,9 @@ public final class PureText {
      *  door), were the edge's for each database; the last, SQLite's, went with L4 the same day (C02, F05:
      *  HookRulingTest.everyDoorPlansWithTheProductsDialect). */
     public static SqlDialect dialect(DatabaseType type) {
-        return switch (type) {
-            // legend-engine's H2 database (MODE=LEGACY, DEFAULT_NULL_ORDERING=HIGH): the connection's data, on the
-            // product's own H2 dialect (P8, 2026-12-02)
-            case H2 -> new com.legend.sql.dialect.H2(ENGINES_H2_SETTINGS);
-            case SQLite, DuckDB, Postgres, Databricks, Snowflake, BigQuery, MariaDB, MySQL, Trino, ClickHouse, MongoDB, DB2,
-                 MemSQL, Sybase, SybaseIQ, Composite, SqlServer, Hive, Presto, Redshift, Spanner, Athena, Oracle, Aurora ->
-                    com.legend.database.Databases.dialect(type);
-        };
+        // (an arm of its own for H2, given legend-engine's settings, until build 4, 2026-12-04: the settings are
+        // connection data the product's owner hands its H2 dialect, Databases.dialect(type, settings))
+        return EDGE_CONNECTION.dialect(type);
     }
 
     // (H2, the edge's subclass that read legend-engine's settings from the style: gone with P8, 2026-12-02 -- the door's

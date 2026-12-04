@@ -6,101 +6,69 @@ package com.legend.database;
 import com.legend.model.ConnectionDefinition.DatabaseType;
 import com.legend.sql.dialect.SqlDialect;
 
+import java.util.List;
+
 /**
- * THE PLAN STYLE (renamed from SqlSpelling 2026-11-12, the orchestrator's ruling: it will carry the lowering strategies
- * too, D's lowering hook). The spelling hook (phase D's D1.0, docs/data-delivery-homework/D_BRIEF_2026_11_10.md §0;
- * the design approved by the orchestrator 2026-11-12): where a plan's statements take their dialect from, handed to the planner by its door. The
- * product's doors write {@link #PRODUCT} -- the product's own dialects, lite's own spellings -- with no null,
- * no mode and no default branch anywhere below them. The compatibility edge ({@code com.legend.edge}) is the one other
- * supplier: its dialects subclass the product's and override only the arms that spell legend-pure's or legend-engine's
- * text, so the same typed plan is spelled upstream's way for PCT, the corpus and pure/v1 (G5: the edge depends on the
- * product, never the reverse). A memo of anything a dialect wrote keys on the dialect it was written in (the plan
- * caches' rule, the orchestrator's addition 1).
+ * THE CONNECTION DATA A DOOR HANDS THE PLANNER (build 4 of the one-edition program, 2026-12-04). Its data: the session
+ * settings of the connection's database, which that database's dialect reads ({@code settings}: legend-engine's H2
+ * declares MODE=LEGACY and DEFAULT_NULL_ORDERING=HIGH, P8 of the one-edition proof), and the connection an object
+ * reference names ({@code objectReferenceConnection}, register S362: the product names none). And one named part that is
+ * not data, {@link Writers}.
+ *
+ * <p>Until build 4 this was an interface each door implemented -- the dialect, the object reference's connection, and
+ * the door's edition asked of it as a "two-form" kind -- a hook the edge and the harness implemented, called from 17
+ * places. The edition is the type-checker's alone since ({@code TypedQuery.inEdition}, set by the door that admits the
+ * code); the planner's check that the two agreed went with it.
+ *
+ * @param settings                  the session settings of the connection's database, read by its dialect
+ * @param objectReferenceConnection the connection an object reference names: the product's none, the empty text
+ * @param writers                   the SQL writers of each database
  */
-public interface PlanStyle {
+public record PlanStyle(List<SqlDialect.Setting> settings, String objectReferenceConnection, Writers writers) {
 
-    /** The dialect a statement on {@code type} is written in; a database with none refused by name, as
-     *  {@link Databases#dialect} refuses it. */
-    SqlDialect dialect(DatabaseType type);
+    /**
+     * WHICH SQL WRITER WRITES A DATABASE'S STATEMENTS: a NEW dialect each use, given the connection's settings -- the
+     * product's ({@link #PRODUCTS}), or the ones the tests' harness supplies (its DuckDB and Postgres, which translate
+     * legend-engine's H2 text; the user's ruling: the translation stays a dialect the harness supplies).
+     *
+     * <p>THIS IS A HOOK, the SQL dialect layer's one entry, and it is pending the user's ruling. It is not data because
+     * a dialect holds state while it writes a statement, so each use needs a new one, which a value cannot hand out;
+     * stateless dialects, which would let this be a map of values, are a follow-up outside the one-edition program.
+     *
+     * <p>ITS CALLS, HONESTLY COUNTED: one direct call, {@link #dialect}, and through it SEVEN places outside the edge
+     * where the planner asks for a database's writer, whoever is asking -- {@code planner.PlanAllocations} (an
+     * activity's SQL), {@code planner.PlanEnv} (a Float literal's kind), {@code planner.PlanMaker} (a target decided),
+     * {@code planner.SystemCatalog} and {@code planner.SystemRoutes} (the system catalog's engine),
+     * {@code testplan.TestPlanner} (a body's target) and {@code testplan.BodyDriver} (a body moved to another target).
+     * By the one-seam goal's definition ("directly or through a wrapper") that is 7; {@code OneSeamLedgerTest} pins 1,
+     * because it follows a static wrapper and not an instance one (the audit of build 4, fix 3, 2026-12-04).
+     */
+    @FunctionalInterface
+    public interface Writers {
+        SqlDialect of(DatabaseType type, List<SqlDialect.Setting> settings);
+    }
 
-    /** An object reference's connection segment, CONNECTION DATA beside {@link #dialect}'s (census C12d, the
-     *  one-edition program's L7; the user's ruling of 2026-12-03, plan of record item 35, "Connection - okay"): the
-     *  connection a reference names, as the door hands it. The product's names none, the empty text (register S362);
-     *  legend-engine's door its test connection as its tests declare it, printed as legend-engine's connection JSON
-     *  ({@code edge.PureText}). The lowering writes it as it is given and decides nothing from it. (A two-form kind's
-     *  form until then, {@code LoweringForms#objectReferenceConnection}.) */
-    String objectReferenceConnection();
+    /** The product's writers: each database's own dialect, given the connection's settings. */
+    public static final Writers PRODUCTS = Databases::dialect;
 
-    // (traceCell, an execution's trace text in a TDS cell: gone 2026-12-03, C05 of the one-edition program -- an
-    // activity's comment read in legend-engine's edition is its words joined around the id by the type-checker,
-    // compiler.spec.edition.TraceComments)
+    public PlanStyle {
+        settings = List.copyOf(settings);
+        java.util.Objects.requireNonNull(objectReferenceConnection, "objectReferenceConnection");
+        java.util.Objects.requireNonNull(writers, "writers");
+    }
 
-    // (plainRaises, B7's set of the raises a plan writes plain: gone 2026-11-17, the audit's K5 -- the two-form kind
-    // lowering.LoweringForms, asked by twoForm: the product's writes every check, the edge's pure/v1 form legend-engine's
-    // census class A plain, docs/records/pure-v1-engine-census-2026-11-17.md)
+    /** THE PRODUCT'S: each database's statements in the product's own dialect on the product's settings, and no
+     *  connection named by an object reference. */
+    public static final PlanStyle PRODUCT = new PlanStyle(Databases.PRODUCT_SETTINGS, "", PRODUCTS);
 
+    /** This connection data written by {@code other} writers. */
+    public PlanStyle withWriters(Writers other) {
+        return new PlanStyle(settings, objectReferenceConnection, other);
+    }
 
-    /** A TWO-FORM HOOK's form (the orchestrator's ruling of 2026-11-17, census B9; F's design): a value with a
-     *  PRODUCT form, lite's one canonical form ({@code productForm}, the caller's, passed explicitly every time: no
-     *  default), and an upstream form only the compatibility edge holds. The product's style answers
-     *  {@code productForm}; the edge's answers its own implementation of {@code kind}. The kinds are a CLOSED list,
-     *  declared beside the test planner ({@code edge.PlanStyleFacets.TWO_FORMS}: this layer cannot name them); a
-     *  kind outside it is refused by name by the edge, and {@code HookRulingTest} pins the list as an exact set. */
-    <F> F twoForm(Class<F> kind, F productForm);
-
-    // (graphKeyDate and graphKeyString, a graph fetch's key arguments in the style's text (phase D's D1.2, register
-    // S312): deleted 2026-12-03, census C06 of the one-edition program -- a key with arguments is the property call as
-    // Pure writes it on every door, resolver.GraphEmission#callKey, and legend-engine's door re-spells it, edge.Presenter#engineKeys)
-
-    // (errorWords, an error's message in the style's words where a test plans it as data: deleted 2026-11-20
-    // with stage B's B1 -- a planned failure carries lite's message and its kinded part as data, and every audience
-    // words it after the run)
-
-    // (siteWords, the words of a statement's raise sites offered at planning to the edge's recorder: deleted 2026-11-20
-    // with stage B's B1 -- a site's record carries its operands, and every audience words it after the run)
-
-    // (facet(kind), a test-planning facet of the style -- its last kind upstream's plan text at planning,
-    // planner.UpstreamPlans: deleted 2026-12-03, census C07a and C07b of the one-edition program -- those texts are
-    // answered by one neutral step after inlining, planner.AfterInlining, which only the doors that run legend-engine's and
-    // legend-pure's own tests install (compat.HarnessDoor, compat.EngineProjectAudience), and
-    // refused by name where none is)
-
-    // (answers(Class), whether the style answered a facet only some styles answered -- the SQL-text assert's arm, the one
-    // kind asked: deleted 2026-12-02, the one-edition program's L8 (census C09): the arm is the tests' harness's,
-    // installed in a run's options by the door definition that runs it (testplan.PlanningOptions#sqlTextArm), never a
-    // question to the style)
-
-    // (facet(kind, refusal), a facet asked with its call's refusal, the product's style throwing it: deleted 2026-12-02,
-    // the one-edition program's L4, census C08 -- its one kind, lowering.PureOnlyTexts, went: the texts only legend-pure
-    // writes are written on every door and refused in lite's edition by the type-checker)
-
-    /** THE PRODUCT'S STYLE (phase D's D1.0): each declared type's statements written in the product's own dialect
-     *  ({@link Databases#dialect}), and none of legend-engine's text; the compatibility edge hands its own (G5). */
-    PlanStyle PRODUCT = new PlanStyle() {
-        @Override
-        public SqlDialect dialect(DatabaseType type) {
-            return Databases.dialect(type);
-        }
-
-        /** No connection: the product's reference names none (register S362). */
-        @Override
-        public String objectReferenceConnection() {
-            return "";
-        }
-
-
-
-
-
-        /** The product's form, the caller's own: lite's canonical form, no upstream knowledge. */
-        @Override
-        public <F> F twoForm(Class<F> kind, F productForm) {
-            return kind.cast(java.util.Objects.requireNonNull(productForm, "a two-form hook's product form"));
-        }
-
-    };
-
-    // (dateTimeText, the product's text of a key's date: deleted 2026-12-03, census C06 -- a key's date is written as
-    // Pure writes it, at its written precision)
-
+    /** The dialect a statement on {@code type} is written in, new for this use; a database with none refused by name,
+     *  as {@link Databases#dialect} refuses it. */
+    public SqlDialect dialect(DatabaseType type) {
+        return writers.of(type, settings);
+    }
 }

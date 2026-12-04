@@ -38,9 +38,8 @@ class HookRulingsAgreeTest {
      *  package, and nothing that depends on it) with its ruling and the test that pins it in place of HookRulingTest's
      *  four criteria. */
     static final Map<String, String> RULED_NOT_HOOKS = Map.of(
-            // the closed list of kind types (a final class of one field): HookRulingTest.theFacetRegistryHoldsNothingButItsList
-            "com.legend.edge.PlanStyleFacets -> (stands in a product package)", "C4 HOOK-RULED 2026-11-17, the"
-                    + " registry: HookRulingTest.theFacetRegistryHoldsNothingButItsList",
+            // (com.legend.edge.PlanStyleFacets -> (stands in a product package), C4 HOOK-RULED 2026-11-17, the
+            // registry: deleted build 4 of the one-edition program, 2026-12-04 with the two-form kinds it listed; a down move)
             // the listed facade, forwarding alone: JavaEvalLedgerTest's pin of 189 (193 until the dead defer overload
             // went, 2026-11-17), shrink-only
             "com.legend.testplan.EngineTextPlanning -> (stands in a product package)", "C4 HOOK-RULED 2026-11-17, the"
