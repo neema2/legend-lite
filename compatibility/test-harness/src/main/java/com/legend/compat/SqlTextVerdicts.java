@@ -1406,14 +1406,17 @@ final class SqlTextVerdicts {
         // and the target the referee replays on; null where not planned
         // SPIKE D5: the sides the appeal reads at its verdict, each named by its index there (the plan carries it once)
         List<com.legend.testexecutionplan.TestPlan.Side> demand = new java.util.ArrayList<>(2);
-        Appeal.Read rowsData = ahead == null ? null : ahead.rows().data(demand);
-        Appeal.Rows rows = ahead == null ? null : new Appeal.Rows(rowsData, ahead.population().data(demand),
+        Appeal.Rows rows = null;
+        if (ahead != null) {
+            Appeal.Read rowsData = ahead.rows().data(demand);
+            rows = new Appeal.Rows(rowsData, ahead.population().data(demand),
                 replaySqlOrNull, mappingFqn, classFqn, facts.extentSubset(), facts.ordered(), facts.sortKeys(), goldenPlan,
                 planBindings, temps,
                 seed == null ? null : new Appeal.InListSeed(seed.kind(), seed.values()),
                 EngineTextPlanning.target(java.util.Objects.requireNonNullElse(EngineTextPlanning.appealOn(env), env)),
                 // the enumerations the referee decodes, read from the model now (hole 1, 2026-11-08)
                 Appeal.Enums.of(EngineTextPlanning.enumsOf(EngineTextPlanning.ctx(env), mappingFqn, classFqn, rowsData.shape())));
+        }
         if (EngineTextPlanning.collector(env) instanceof Collecting collecting && collecting.planning()) {
             collecting.pendingDemand = List.copyOf(demand);
         }
