@@ -311,7 +311,15 @@ class CatalogUpstreamDiffTest {
     // empty value (cellTextWritingEmpty, makeStringWritingEmpty); parseJsonLeniently; and the two facts of a written
     // text (textHasNoCasedLetter, textIsPlainDecimal): 66 overloads, Pure.EDITIONS_FUNCTIONS. Upstream has the meanings
     // and no such names
-    private static final int NOT_UPSTREAM_MAX = 179;
+    // 179 -> 181 (2026-12-03, C10 and C11 of the one-edition program, 0784e1c; the user's rulings "Okay let's do it",
+    // 2026-12-03, to the change, and "Okay", 2026-12-04, to this ceiling, piece 1's batch 2, B9): two texts legend-pure's
+    // edition, and legend-engine's outside a store query, write for a written DateTime --
+    // meta::legend::lite::dateTimeTextAsPure(DateTime[1]):String[1] in place of toString, and
+    // meta::legend::lite::formatAsPure(String[1], Any[*]):String[1] in place of format (a written DateTime in a %s or
+    // bare %t slot). Both lite-INTERNAL, Pure.EDITIONS_FUNCTIONS and Pure.WRITTEN_IN_PLACE_OF_A_CALL: written by the
+    // type-checker alone, in place of the call the code wrote, for an edition's meaning. Upstream has the meaning
+    // (legend-pure's printing of a DateTime) and no such names
+    private static final int NOT_UPSTREAM_MAX = 181;
     private static final int MISSING_MAX = 191;
     private static final int UNREADABLE_MAX = 16;
 

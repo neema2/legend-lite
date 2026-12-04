@@ -12,7 +12,7 @@ import com.legend.error.ModelException;
 /**
  * LEGEND-ENGINE'S PLAN HANDLE, ADMITTED BY THE CODE'S EDITION (build 3 of the one-edition program, 2026-12-04, the
  * orchestrator's commit Y on the user's ruling of register S427, "I'm good with refusing those engine functions in the
- * user/product path"; PENDING THE USER'S WORD on this row): {@code executionPlan(query, mapping, runtime, extensions)},
+ * user/product path"; this row RULED by the user 2026-12-04, "F fine" (piece 1's batch 1, A6: commit Y stays)): {@code executionPlan(query, mapping, runtime, extensions)},
  * legend-engine's function that builds a plan its own tests read or execute. Lite's edition refuses it by name where it
  * is typed -- a function's body too, whether or not a query calls it -- with S427's sentence; legend-pure's and
  * legend-engine's admit it, and the planner plans the plan an execute runs as its query (FramePlanner.chain), refusing

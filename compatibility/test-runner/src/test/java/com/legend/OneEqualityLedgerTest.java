@@ -63,7 +63,12 @@ class OneEqualityLedgerTest {
             "testplan/EdgeJudgedPlans.java",
             // the corpus's door's reads, AssertVerdicts's unpagedRead and JudgmentFacts's enumsOf until the build's audit
             // (2026-12-04, fix 3): counted where they landed, a move lowers nothing
-            "compat/SqlTextReads.java");
+            "compat/SqlTextReads.java",
+            // THE SQL-TEXT ASSERT'S OWN FILES, which compare rows too and were never counted (the user, 2026-12-04,
+            // "Okay" to "Widen it", piece 1's batch 2, row B8): the corpus's door, its reads of the texts, the referee's
+            // runs and the appeals. Counted from here, shrink-only as every file of this list
+            "compat/SqlTextAtTheDoor.java", "compat/SqlTextVerdicts.java", "compat/SqlTextRuns.java",
+            "compat/Appeals.java");
 
     /** The lines of {@link #COMPARISON_CODE}, all of them (comments are part of what a reader must hold). 13,470 on
      *  2026-11-28, the landed slices 1 to 6 of step 6B. The finish line is under the 12,556 it started from, and is
@@ -223,7 +228,18 @@ class OneEqualityLedgerTest {
     // old arm's twelve classes deleted, SqlTextVerdicts 1,609 -> 430, SqlTextRuns 281 -> 91, Appeals 341 -> 72, the
     // door's SqlTextAtTheDoor 982 and SqlTextReads 144 added). The user's to rule: raise this pin to 12,112, or ask for
     // 42 lines deleted first.
-    private static final int LINES = 12_070;
+    // 12,070 -> 13,857 (2026-12-04, WIDENED, the user: "Okay", to piece 1's batch 2, row B8, put as a choice with
+    // "Widen it" recommended; the orchestrator's reading of that word, said back to the user the same hour): the
+    // SQL-text assert's own files are counted too, so this one number covers all comparison code. Measured at their
+    // size before build 1 (2a4d5ed): 12,070 + 3,009 = 15,079 (SqlTextVerdicts 1,609, SqlTextRuns 281, Appeals 341,
+    // and the old arm's twelve classes, deleted by build 1: EdgeEngineTestText 160, EngineTextJudgment 18, NotAConstant
+    // 23, PlannedAppeals 56, EngineTestText 53, EngineTextGates 79, EngineTextPlanning 203, NoEngineTestText 52,
+    // NumberedExtensions 55, TextAsk 27, TextCollector 39, TextPlanned 13). Measured now (bd8194dc, builds 1, 3 and 4):
+    // 12,112 + SqlTextAtTheDoor 1,154 + SqlTextVerdicts 428 + SqlTextRuns 91 + Appeals 72 = 13,857, down 1,222. (The
+    // 13,831 put to the user counted SqlTextReads twice, -144; the door at 982 lines, which it was before build 1's
+    // second and third audits and the ruling on its nonExecutable post-processor grew it to 1,154, +172; and
+    // SqlTextVerdicts at 430, which build 1's audits brought to 428, -2: 13,831 - 144 + 172 - 2 = 13,857.)
+    private static final int LINES = 13_857;
 
     /** The ceiling of the CLEAN equality's own classes ({@link #CLEAN_EQUALITY}), counted apart from the
      *  old code (the user, 2026-11-28: "Yes own pin for new classes"; the ceiling ruled the same day with the design,

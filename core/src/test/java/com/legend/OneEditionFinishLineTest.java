@@ -305,7 +305,7 @@ class OneEditionFinishLineTest {
             // (com.legend.database.PlanStyle -> PlanStyle (anonymous, 1), PureText (anonymous, 3): gone build 4 of the one-edition program, 2026-12-04 -- the style
             // a record no door implements; a down move)
             // + build 4 of the one-edition program, 2026-12-04: the style's one hook, its writers, the product's a method reference (PlanStyle.PRODUCTS); GROWN,
-            // pending the user's word -- the hook the build names, the SQL dialect layer's one entry
+            // RULED by the user 2026-12-04, "Okay" (piece 1's batch 2, B3), AS TEMPORARY: build 8 deletes PlanStyle.Writers by the user's ruling of the same day, "Only makes sense to do both I think" -- the hook the build names, the SQL dialect layer's one entry
             Map.entry("com.legend.database.PlanStyle$Writers", Set.of("com.legend.database.PlanStyle (lambda, 1)")),
             Map.entry("com.legend.exec.ProgramRunner$ProgramSink", Set.of("com.legend.exec.ProgramRunner$Through")),
             // (com.legend.lowering.DateTimeTexts: deleted 2026-12-03, L7, census C11)

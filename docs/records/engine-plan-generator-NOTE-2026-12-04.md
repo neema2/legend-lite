@@ -94,12 +94,15 @@ What stayed, and why:
 
 **The corpus tests that exercise plans** (the lists are on the branch `claude/spike-baseline-f4703r`,
 `spike-baseline/step-after-inlining-census.md` and the files beside it): 112 tests print a plan's text, 90 take a plan
-handle (28 of them execute it), 89 print SQL text. The five that assert legend-engine's plan or SQL text itself, and
-become "not offered" with the deletion: `testSQLCommentsInPlan`, `testDatabaseConnectionSQLPopulation` and its
-`Legacy` twin, `testPersonToFirmUsingFromProject`, and `testToSqlGenerationMonth` (the fifth, which this note counted
-as four until the build's audit, 2026-12-04, its fix F4); `testToSqlGenerationFirstDayOfWeek`, an accepted divergence
-until the deletion, moves to "not offered" beside them. They are the first acceptance tests for a fuller product
-generator.
+handle (28 of them execute it), 89 print SQL text. SIX become "not offered" with the deletion:
+- five that passed until it: `testSQLCommentsInPlan`, `testDatabaseConnectionSQLPopulation` and its `Legacy` twin and
+  `testPersonToFirmUsingFromProject`, which assert legend-engine's plan or SQL text itself; and `testToSqlGenerationMonth`,
+  whose assert's message prints a `toSQLString` text;
+- one accepted divergence until it, `testToSqlGenerationFirstDayOfWeek` (the same message shape).
+This note counted four until the build's audit (its fix F4), then "five ... and one beside them" until the second audit of
+its fixes, both 2026-12-04. Two more, skipped until the deletion (`twoDBRenameColumns`, `testPersonToFirmUsingProject`),
+now fail by the same sentence; the proposed register row lists all eight (the build's record,
+`builds-2026-12-04/build-3-follow-ups.md`). They are the first acceptance tests for a fuller product generator.
 
 ## 3. If the product's generator is fleshed out (a suggestion, not a design of record)
 

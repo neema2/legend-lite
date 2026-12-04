@@ -31,7 +31,9 @@ public record PlanStyle(List<SqlDialect.Setting> settings, String objectReferenc
      * product's ({@link #PRODUCTS}), or the ones the tests' harness supplies (its DuckDB and Postgres, which translate
      * legend-engine's H2 text; the user's ruling: the translation stays a dialect the harness supplies).
      *
-     * <p>THIS IS A HOOK, the SQL dialect layer's one entry, and it is pending the user's ruling. It is not data because
+     * <p>THIS IS A HOOK, the SQL dialect layer's one entry, RULED by the user 2026-12-04, "Okay" (piece 1's batch 2,
+     * B3), AS TEMPORARY: build 8 deletes it by the user's ruling of the same day, "Only makes sense to do both I think".
+     * It is not data because
      * a dialect holds state while it writes a statement, so each use needs a new one, which a value cannot hand out;
      * stateless dialects, which would let this be a map of values, are a follow-up outside the one-edition program.
      *

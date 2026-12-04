@@ -505,7 +505,7 @@ public final class BodyPlanner {
         // compatibility door's input since build 3 of the one-edition program's commit Z, 2026-12-04, compat.UpstreamDdlTexts; one left is
         // refused here by name)
         if (root instanceof TypedNativeCall ds && StepAfterInlining.noValueOfTheCores(ds)) {
-            throw StepAfterInlining.refusal();
+            throw StepAfterInlining.refusalOf(ds);
         }
         com.legend.compiler.element.type.@Nullable Type handle = handleType(root, env.ctx());
         if (handle != null) {

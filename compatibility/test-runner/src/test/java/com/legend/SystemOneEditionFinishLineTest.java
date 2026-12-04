@@ -38,7 +38,7 @@ class SystemOneEditionFinishLineTest extends OneEditionFinishLineTest {
             // gone 2026-12-04, the one-seam program's build 1: the arm deleted -- an assert on legend-engine's SQL text is
             // recognised where the corpus's door admits the body (compat.SqlTextAtTheDoor, Harness.CORPUS's marks) and
             // judged at the edge from its planned sides; its fate the door's input (HARNESS_HOOK until then: the arm was to
-            // stay a harness hook behind the door's setting) -- the fate reclassified, PENDING THE USER'S WORD (the
+            // stay a harness hook behind the door's setting) -- the fate reclassified, RULED by the user 2026-12-04, "Hmm okay" (piece 1's batch 2, B1, B6, B7, said after "Sounds like we didn't build the referee correctly?"; the referee is one item of the list of record) (the
             // build's audit, 2026-12-04: a row's fate moves on the user's word)
             new Row("C09 the engine-text assert arm", "com.legend.testplan.EngineTestText", Fate.DOOR_INPUT, false),
             live("C26 the judge", "com.legend.testplan.PlanningOptions$JudgeMode", Fate.KEEP),
@@ -204,7 +204,7 @@ class SystemOneEditionFinishLineTest extends OneEditionFinishLineTest {
             // (com.legend.database.PlanStyle -> compat.HarnessText$Style: gone build 4 of the one-edition program, 2026-12-04 -- the style a record no door
             // implements; a down move)
             // + build 4 of the one-edition program, 2026-12-04: the harness's writers for the style's one hook, a method reference (HarnessText::writer); GROWN,
-            // pending the user's word -- the hook the build names, the SQL dialect layer's one entry
+            // RULED by the user 2026-12-04, "Okay" (piece 1's batch 2, B3), AS TEMPORARY: build 8 deletes PlanStyle.Writers by the user's ruling of the same day, "Only makes sense to do both I think" -- the hook the build names, the SQL dialect layer's one entry
             Map.entry("com.legend.database.PlanStyle$Writers", Set.of("com.legend.compat.HarnessText (lambda, 1)")),
             Map.entry("com.legend.exec.ProgramRunner$ProgramSink", Set.of("com.legend.testexec.TestRunner$Moved")),
             // + the doors' one definition's, 2026-12-02 (L8, C30 option A, the user's word): the corpus's audience, written
@@ -220,7 +220,7 @@ class SystemOneEditionFinishLineTest extends OneEditionFinishLineTest {
             Map.entry("com.legend.testexecutionplan.Edge", Set.of("com.legend.compat.CompatEdge", "com.legend.testexecutionplan.NoEdge")),
             // 2026-12-04, the one-seam program's build 1: compat.Appeal (now the replay facts' holder, no record) and
             // compat.EngineTextJudgment, the old arm's records, gone; the door's record, SqlTextAtTheDoor$Judged, in their
-            // place -- a record of the door's input (PENDING THE USER'S WORD as a listed hook type of that seam, with
+            // place -- a record of the door's input (RULED by the user 2026-12-04, "Hmm okay" (piece 1's batch 2, B1, B6, B7, said after "Sounds like we didn't build the referee correctly?"; the referee is one item of the list of record): a listed hook type of that seam, with
             // TypedJudgedAtEdge$Judgment)
             Map.entry("com.legend.testexecutionplan.Extension", Set.of("com.legend.compat.EffectTexts", "com.legend.compat.PrintedSides$Print", "com.legend.compat.RefereeLoad", "com.legend.compat.SqlTextAtTheDoor$Judged")),
             // (com.legend.testplan.EngineTestText, by compat.EdgeEngineTestText and testplan.NoEngineTestText: deleted
@@ -439,11 +439,11 @@ class SystemOneEditionFinishLineTest extends OneEditionFinishLineTest {
             // the LITE-PCT ratchet's generator sets lite's own door before channel B is first read
             Map.entry("PctRatchets.java", 1),
             // the tests of the doors: channel A's, and the edge's ties at each edition
-            Map.entry("PctPlanRouteAudienceTest.java", 14),   // 11 -> 14 (the audit of build 4 (one-edition program), 2026-12-04, fix 1; GROWN, pending the user's word):
+            Map.entry("PctPlanRouteAudienceTest.java", 14),   // 11 -> 14 (the audit of build 4 (one-edition program), 2026-12-04, fix 1; GROWN, RULED by the user 2026-12-04, "Okay" (piece 1's batch 2, B2)):
             // its PCT case admitted at each of the three doors, the edition each types it in   // 6 -> 11 (2026-12-02, the audit of L8, finding 3): its
             // five lookups of a door by its word, which the first pattern did not see
             Map.entry("UpstreamTiesTest.java", 1),
-            // + the audit of build 4 (one-edition program), 2026-12-04, fix 1 (GROWN, pending the user's word): each harness door's admit pinned to its edition
+            // + the audit of build 4 (one-edition program), 2026-12-04, fix 1 (GROWN, RULED by the user 2026-12-04, "Okay" (piece 1's batch 2, B2)): each harness door's admit pinned to its edition
             Map.entry("DoorEditionsTest.java", 5),   // 4 -> 1 (build 4 of the one-edition program, 2026-12-04, a down move: the test names each case's door,
             // and its reads of the style's edition went with editionOf); 3 -> 4 (2026-12-03, the one-edition program's L5, census C16b):
             // legend-engine's PCT door sends its typed case as the harness's door does (HarnessDoor.ENGINE.sent), where

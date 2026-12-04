@@ -261,10 +261,16 @@ public final class PeRatchets {
                     + " UpstreamDdlTextsTest: two functions and a store; F1's PlanHandleOnLitesTestDoorTest repeats a"
                     + " model core's tests already hold), three more models the two parsers read alike; a floor"
                     + " rising, the user's standing word of 2026-11-24 (\"parser bumps are always okay\"); UP)",
-            "own_corpus.matched 3405 -> 3406 (2026-12-04, the one-seam program's build 2A, measured by"
-                    + " //parser-equivalence:update_ratchets on the commit: its test models (OnePreparationTest's,"
-                    + " TestDoorTest's inlined function), more models the two parsers read alike; a floor rising, the"
-                    + " user's standing word of 2026-11-24 (\"parser bumps are always okay\"); UP)");
+            "own_corpus.matched 3405 -> 3411 (2026-12-04, the second audit of build 3's fixes, its items 4 and 5, measured"
+                    + " by //parser-equivalence:update_ratchets): the new tests' models (compatibility's"
+                    + " PlanHandleAtACompatibilityDoorTest and ElementConsumptionEditionTest), six more models the two"
+                    + " parsers read alike; a floor rising, the user's standing word of 2026-11-24 (\"parser bumps are"
+                    + " always okay\"); UP)",
+            "own_corpus.matched 3411 -> @@PE@@ (2026-12-04, the one-seam program's build 2A merged with piece 1's head,"
+                    + " 87b198c8, measured by //parser-equivalence:update_ratchets on the merged tree: its test models"
+                    + " (OnePreparationTest's two, TestDoorTest's inlined function, the URL pins' JSON model), more models"
+                    + " the two parsers read alike; a floor rising, the user's standing word of 2026-11-24 (\"parser bumps"
+                    + " are always okay\"); UP)");
 
     public static void main(String[] args) throws Exception {
         if (args.length != 1) {
