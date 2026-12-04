@@ -243,7 +243,7 @@ class PlanTypesAreDataTest {
                     "Appeal$InListSeed.values", "Appeal$TempTable.values", "ErrorRecord$Frame.values",
                     // the referee's parameter spellings a plan text's holes are filled with (the one-seam program's
                     // build 1, 2026-12-04: computed into Appeal$Rows.replaySql at planning until then) -- a new row,
-                    // PENDING THE USER'S WORD: the plan now carries the spellings where it carried the SQL they made
+                    // RULED by the user 2026-12-04, "Hmm okay" (piece 1's batch 2, B1, B6, B7, said after "Sounds like we didn't build the referee correctly?"; the referee is one item of the list of record): the plan now carries the spellings where it carried the SQL they made
                     "SqlTextAtTheDoor$Judged.spellings",
                     "ErrorRecord.position", "ErrorRecord.values", "ExecutionPlan$Constant.cells",
                     "ExecutionPlan$Keyed.admitted", "ExecutionPlan$Load.content",
@@ -294,7 +294,7 @@ class PlanTypesAreDataTest {
                     "Appeal$Enums.decodes", "Appeal$InListSeed.kind",
                     // the connection's zone a seed's date-time values are seeded in (2026-12-04, the one-seam program's
                     // build 1 and its audit: carried for the harness's referee to apply), a zone id -- a new field of
-                    // plan data, PENDING THE USER'S WORD
+                    // plan data, RULED by the user 2026-12-04, "Hmm okay" (piece 1's batch 2, B1, B6, B7, said after "Sounds like we didn't build the referee correctly?"; the referee is one item of the list of record)
                     "Appeal$InListSeed.zone", "SqlTextAtTheDoor$Judged.planBindings",
                     "SqlTextAtTheDoor$Judged.sortKeys", "SqlTextAtTheDoor$Judged.contract", "Appeal$TempTable.kind",
                     "Assertion.family", "BodyFacts.shape",

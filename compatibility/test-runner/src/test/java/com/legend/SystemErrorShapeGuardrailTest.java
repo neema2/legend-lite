@@ -111,7 +111,7 @@ class SystemErrorShapeGuardrailTest extends ErrorShapeGuardrailTest {
             // place of the assert's failure where the root fails: the user's lazy rule. Nothing swallowed; the count
             // unchanged
             Map.entry("AssertVerdicts.java", 3),
-            // NEW, PENDING THE USER'S WORD (2026-12-04, the one-seam program's build 1): the node's carried side whose
+            // NEW, RULED by the user 2026-12-04, "Hmm okay" (piece 1's batch 2, B1, B6, B7, said after "Sounds like we didn't build the referee correctly?"; the referee is one item of the list of record) (2026-12-04, the one-seam program's build 1): the node's carried side whose
             // PLANNING fails by an error of a class the plan's closed list names is handed to the edge as that
             // failure's record; any other error raises as itself (the build's audit, fix 6: no class name and message
             // carried as a value) -- the old arm's sideAhead catch in SqlTextVerdicts (above, -1), moved to the test

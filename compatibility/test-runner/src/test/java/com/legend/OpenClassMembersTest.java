@@ -246,7 +246,7 @@ class OpenClassMembersTest {
         // a floor that shows the scan reads the edge's accesses at all (an empty import passes nothing): 100 until
         // 2026-12-04, when the one-seam program's build 1 deleted the old SQL-text arm and its reads of the planners
         // (measured 93 after it, 85 after its audit's fixes deleted the test planner's facade) -- 100 -> 80, a looser
-        // floor, PENDING THE USER'S WORD (the one-seam program's build 1); 80 -> 15 on 2026-12-04, the one-edition
+        // floor, RULED by the user 2026-12-04, "Hmm okay" (piece 1's batch 2, B1, B6, B7, said after "Sounds like we didn't build the referee correctly?"; the referee is one item of the list of record) (the one-seam program's build 1); 80 -> 15 on 2026-12-04, the one-edition
         // program's build 3, the user's ruling "Okay we can delete the second PlanGen": legend-engine's plan text, the
         // edge's main reader of the planners, deleted (measured 21 after it); 15 -> 10 the same day, build 1's audit
         // fixes merged into build 3 (measured 13 on the merged tree: the two deletions together, a floor that follows

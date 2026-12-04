@@ -167,7 +167,7 @@ class EditionReadsLedgerTest {
             // (edge.PureText -> database.PlanStyle.answers, 1: deleted 2026-12-02, the one-edition program's L8, census C09 --
             // the SQL-text arm installed in a run's options by the door definition, never asked of a style)
             Map.entry("edge.PureText -> database.PlanStyle.dialect", 1),   // 2 -> 1 (build 4 of the one-edition program, 2026-12-04: planner.Edition, LiteEdition, edge.PureEdition and EngineEdition deleted with PlanStyle.twoForm and PlanEnv's edition check -- the edition the type-checker's alone, the style a record of connection data; a down move)
-            // + (build 4 of the one-edition program, 2026-12-04: legend-engine's connection data names its writers, the product's (no constructor supplies them by default); GROWN, pending the user's word)
+            // + (build 4 of the one-edition program, 2026-12-04: legend-engine's connection data names its writers, the product's (no constructor supplies them by default); GROWN, RULED by the user 2026-12-04, "Okay" (piece 1's batch 2, B3), AS TEMPORARY: build 8 deletes PlanStyle.Writers by the user's ruling of the same day, "Only makes sense to do both I think")
             Map.entry("edge.PureText -> database.PlanStyle.PRODUCTS", 1),
             // + (build 4 of the one-edition program, 2026-12-04: legend-engine's connection data made as a value, PureText.EDGE_CONNECTION = new PlanStyle(...) -- until then three anonymous styles PureText implemented, whose own answers this ledger did not count; GROWN, pending the user's word)
             Map.entry("edge.PureText -> database.PlanStyle.<init>", 1),

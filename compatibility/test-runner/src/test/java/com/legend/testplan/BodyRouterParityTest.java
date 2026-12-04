@@ -1254,7 +1254,7 @@ class BodyRouterParityTest {
         String handed = "{| let rt = x::testRuntime(); let p = meta::pure::executionPlan::executionPlan(" + query
                 + ", x::M, $rt, []); assertNotEmpty($p.rootExecutionNode.executionNodes);}";
         // (typed in legend-pure's edition, as the corpus's door types such a body: lite's edition refuses executionPlan
-        // where it is typed since build 3 of the one-edition program's commit Y, 2026-12-04, pending the user's word)
+        // where it is typed since build 3 of the one-edition program's commit Y, 2026-12-04, RULED by the user 2026-12-04, "F fine" (piece 1's batch 1, A6: commit Y stays))
         assertFalse(BodyClass.systemRouted(com.legend.testing.EdgeDoors.PURE.typed(typed(ctx, handed)), "x::RT"),
                 "a handed element routes nothing: " + handed);
         // (the body stays on the walk for its plan-object assert, the design note's F5 -- not for a system read)
@@ -1999,7 +1999,7 @@ class BodyRouterParityTest {
         for (String body : List.of(equal, appealed, diverged, deferred, deferredAppealed, deferredDiverged)) {
             // (typed in legend-pure's edition, as the corpus's door types these bodies and run() plans them: lite's
             // edition refuses executionPlan where it is typed since build 3 of the one-edition program's commit Y,
-            // 2026-12-04, pending the user's word)
+            // 2026-12-04, RULED by the user 2026-12-04, "F fine" (piece 1's batch 1, A6: commit Y stays))
             assertTrue(BodyClass.systemRouted(com.legend.testing.EdgeDoors.PURE.typed(typed(ctx, body)), "x::RT"),
                     "system-routed: " + body);
             Run refused = run(backend, ctx, "x::RT", body, "select count(*) from FIRM", FIRM_ROWS,

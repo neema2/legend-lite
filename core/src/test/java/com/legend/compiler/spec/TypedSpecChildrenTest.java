@@ -74,8 +74,8 @@ class TypedSpecChildrenTest {
     }
 
     /**
-     * The components a node carries and deliberately does not walk, by node and component name. PENDING THE USER'S
-     * WORD (the one-seam program's build 1, 2026-12-04: a new entry, the list was empty): an assert a compatibility door
+     * The components a node carries and deliberately does not walk, by node and component name. RULED by the user 2026-12-04, "Hmm okay" (piece 1's batch 2, B1, B6, B7, said after "Sounds like we didn't build the referee correctly?"; the referee is one item of the list of record)
+     * (the one-seam program's build 1, 2026-12-04: a new entry, the list was empty): an assert a compatibility door
      * hands to its edge ({@code TypedJudgedAtEdge}) carries the sides the edge reads at the verdict and the lets written
      * for them alone, and they are not its children -- the orchestrator's amendment 2 to build 1 ("a generic node,
      * carried sides not walked"), measured by spike E's stage 3c: walked, a query the assert's rows read read as the

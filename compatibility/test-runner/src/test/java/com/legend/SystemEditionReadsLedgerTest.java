@@ -56,7 +56,7 @@ class SystemEditionReadsLedgerTest extends EditionReadsLedgerTest {
             // (compat.HarnessText -> database.PlanStyle.objectReferenceConnection, 1: build 4 of the one-edition program, 2026-12-04: the harness's style, HarnessText.Style, deleted -- the harness hands the edge's connection data its writers; a down move)
             // (compat.HarnessText -> database.PlanStyle.twoForm, 1: build 4 of the one-edition program, 2026-12-04: the harness's style, HarnessText.Style, deleted -- the harness hands the edge's connection data its writers; a down move)
             // + (build 4 of the one-edition program, 2026-12-04: the harness hands the edge's connection data its own writers, its
-            // DuckDB and Postgres, PlanStyle.withWriters, once per constant; GROWN, pending the user's word -- the
+            // DuckDB and Postgres, PlanStyle.withWriters, once per constant; GROWN, RULED by the user 2026-12-04, "Okay" (piece 1's batch 2, B3), AS TEMPORARY: build 8 deletes PlanStyle.Writers by the user's ruling of the same day, "Only makes sense to do both I think" -- the
             // style's one hook, PlanStyle.Writers, is that ruling's)
             Map.entry("compat.HarnessText -> database.PlanStyle.withWriters", 1),   // 2 -> 1 (the audit of build 4, fix 2,
             // a down move: the harness's two constants, equal by value, one constant, HARNESS_CONNECTION)

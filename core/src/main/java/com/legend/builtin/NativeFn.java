@@ -39,7 +39,7 @@ public final class NativeFn {
      *  refusal after inlining ({@code planner.StepAfterInlining.refusalOf}) and the statement's preparation
      *  ({@code BodyPlanner.prepare}), the test planner's seed-SQL and DDL-text arms where a call is left
      *  ({@code testplan.SeedSqlForms}, {@code Seeds.ddlTexts}, the product's {@code NoUpstreamPlans}), and -- with build
-     *  3's commit Y, PENDING THE USER'S WORD -- lite's edition where it types {@code executionPlan}
+     *  3's commit Y, RULED by the user 2026-12-04, "F fine" (piece 1's batch 1, A6: commit Y stays) -- lite's edition where it types {@code executionPlan}
      *  ({@code compiler.spec.edition.PlanHandles}, a ModelException at TYPE). A plan met after typing has a sentence of
      *  its own ({@link #PLAN_NOT_A_VALUE}), and so has a plan executed WITH parameter values, lite's gap
      *  ({@code StepAfterInlining.PLAN_VALUES_NOT_BOUND}). (Build 3 of the one-edition program, 2026-12-04; this javadoc

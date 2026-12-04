@@ -656,11 +656,11 @@ class SystemJavaEvalLedgerTest {
             // files were registered with no size, and the shrinks above banked the moves) -- ceilings, shrink-only
             Map.entry("test-runner/src/main/java/com/legend/testplan/EdgeJudgedPlans.java", 54),
             Map.entry("compatibility/test-harness/src/main/java/com/legend/compat/SqlTextReads.java", 116),
-            // 766 -> 797, PENDING THE USER'S WORD (2026-12-04, the build's second audit, items 2 and 3): the door's
+            // 766 -> 797, RULED by the user 2026-12-04, "Okay" (piece 1's batch 2, B2) (2026-12-04, the build's second audit, items 2 and 3): the door's
             // recognition returns its reason as a value (Claim, Unroll, FrameRead: the thread-local and the static map
             // deleted), a declined unroll and a helper's refusal counted by their own reasons, the dual golden's rule
             // written in the class's javadoc; typed trees read, nothing evaluated
-            // 797 -> 865, PENDING THE USER'S WORD (2026-12-04, the build's third audit, items 1 and 2): the let rule asks
+            // 797 -> 865, RULED by the user 2026-12-04, "Okay" (piece 1's batch 2, B2) (2026-12-04, the build's third audit, items 1 and 2): the let rule asks
             // "read" the same two ways before and after the rewrite, one source reading per reader (sourceReaders and
             // its record, +54 net: the door's verbatim copy of LetPlanner.readInSource deleted in it); the map unroll
             // counts a reason only for an assert that reads SQL text, and gives the lambda and the list it cannot
@@ -903,7 +903,7 @@ class SystemJavaEvalLedgerTest {
                     // (FailureWords.java, LiteFailureWords.java: gone 2026-11-18, census J29 -- the database judge's words
                     // are the lowering's two-form VerdictWords kind, lite's form LiteVerdictWords)
                     "AssertVerdicts.java",
-                    // NEW, PENDING THE USER'S WORD (2026-12-04, the one-seam program's build 1 and its audit): the test
+                    // NEW, RULED by the user 2026-12-04, "Okay" (piece 1's batch 2, B2) (2026-12-04, the one-seam program's build 1 and its audit): the test
                     // planner's plan of an assert a compatibility door handed its edge (TypedJudgedAtEdge) -- its compared
                     // and carried sides planned as any assert's (each carried side once), a listed planning failure
                     // handed over as its record and any other raised, the caller's message the planner's own wrapper, the
@@ -993,7 +993,7 @@ class SystemJavaEvalLedgerTest {
                             "RawSqlBoundary.java",
                             "RefereeLoad.java",
                             "SqlReplayReferee.java",
-                            // NEW, PENDING THE USER'S WORD (2026-12-04, the one-seam program's build 1 and its audit): the
+                            // NEW, RULED by the user 2026-12-04, "Okay" (piece 1's batch 2, B2) (2026-12-04, the one-seam program's build 1 and its audit): the
                             // corpus's door, an assert on legend-engine's SQL text recognised once where the body is
                             // admitted and replaced by the generic node with the edge's record, judged at its verdict from
                             // its planned sides (the rows leg the referee's, no text of ours); typed trees read and
@@ -1002,7 +1002,7 @@ class SystemJavaEvalLedgerTest {
                             // String replace per hole) before the golden replays: the harness's own text work on the
                             // golden, never a value of ours
                             "SqlTextAtTheDoor.java",
-                            // NEW, PENDING THE USER'S WORD (2026-12-04, the build's audit, fix 3): the door's reads moved
+                            // NEW, RULED by the user 2026-12-04, "Okay" (piece 1's batch 2, B2) (2026-12-04, the build's audit, fix 3): the door's reads moved
                             // from the test planner (unpagedRead, enumsOf): a typed tree navigated and the model read
                             "SqlTextReads.java",
                             "SqlTextReferee.java",
@@ -1040,7 +1040,7 @@ class SystemJavaEvalLedgerTest {
                             "ReplayGates.java",
                             "ServiceTestRunner.java",
                             "TdsObjectsWriter.java",
-                            // NEW, PENDING THE USER'S WORD (2026-12-04, build 3 of the one-edition program's commit Z,
+                            // NEW, RULED by the user 2026-12-04, "Okay" (piece 1's batch 3, row 4: the narrowed DDL answer) (2026-12-04, build 3 of the one-edition program's commit Z,
                             // the orchestrator's item 2 on the user's ruling "Okay we can delete the second PlanGen"):
                             // legend-engine's deprecated toDDL texts written at the compatibility door's input, each
                             // call replaced by the text the edge writes from the compiled store (EnginePlans.ddlText) --
