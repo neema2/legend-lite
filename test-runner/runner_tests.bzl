@@ -62,6 +62,8 @@ TEST_RUNNER_TEST_SRCS = [
     "src/test/java/com/legend/testplan/RefereeCopyTest.java",
     "src/test/java/com/legend/testplan/RenderedTextTest.java",
     "src/test/java/com/legend/testplan/TestDoorTest.java",
+    # SPIKE (the referee rebuild, step 2, 2026-12-04): a program over two connections, where today's product stops
+    "src/test/java/com/legend/testplan/TwoConnectionProgramSpikeTest.java",
     "src/test/java/com/legend/testplan/TestPlannerIsolationTest.java",
     "src/test/java/com/legend/testplan/VerdictBatchSplitRungTest.java",
     "src/test/java/com/legend/testplan/VerdictIdsTest.java",
