@@ -132,7 +132,7 @@ final class Appeals implements com.legend.testexec.EdgeHearing {
     /** SPIKE D5's stages, measured one by one (throwaway): which appeals are decided at their verdict. 1: the equality
      *  arm's (and every contract appeal); 2: + the root arms (assertSameSQL, the dual golden); 3: + a golden read at the
      *  step; 4: + the plan-text goldens; 5: + the population and in-list temp-table goldens (every appeal). */
-    static final int STAGE = 3;
+    static final int STAGE = 4;
 
     /** Whether {@code a} is decided at its verdict at this {@link #STAGE}. */
     private static boolean atVerdict(Appeal a, boolean goldenAtStep) {
