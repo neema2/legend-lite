@@ -21,6 +21,22 @@ import java.util.LinkedHashMap;
  * compares its live discovery with the committed value, so gate 9 fails when the file is stale. Pass floors and
  * divergence ceilings stay hand-owned in the tests.
  *
+ * <p>PIN MOVES (the file is generated whole, so a move's dated note is kept here, AGENTS.md's guard-file rule):
+ * <ul>
+ * <li>2026-12-04, {@code channel_b.essential.judge.chars} 667950 -> 667997 (+47): C10 ({@code 0784e1c}, "a list prints
+ * [a, b] in every edition", register S466). One test grew, {@code toString::testPairCollectionToString} (1070 -> 1117
+ * characters, one statement): a Pair's list-valued {@code second} is printed
+ * {@code concat('[', coalesce(list_aggregate(CAST(x AS VARCHAR[]), 'string_agg', ', '), ''), ']')} where it was a JSON
+ * cast. DuckDB's shorter {@code array_to_string(x, sep)} was tried first and dropped: it answers {@code ''} where
+ * {@code list_aggregate(x, 'string_agg', sep)} answers NULL for an empty list (DuckDB 1.5.6). The user's word: "Size
+ * pin is fine" (the user, 2026-12-04).</li>
+ * <li>2026-12-04, {@code channel_b.essential.judge.plan} 13233727 -> 13234573 (+846): the same C10 change and the same
+ * one test, {@code toString::testPairCollectionToString} (its verdict step's plan JSON 20332 -> 21178), measured per test
+ * at {@code 4b82c42} and {@code 0784e1c}. It was hidden behind the chars pin, which the test checks first. Moved for
+ * the same reason, under the same word, "Size pin is fine" (the user, 2026-12-04); kept as a commit of its own so it
+ * can be dropped if the word covered the chars pin alone.</li>
+ * </ul>
+ *
  * <pre>
  *   PctRatchets &lt;output&gt;
  * </pre>
