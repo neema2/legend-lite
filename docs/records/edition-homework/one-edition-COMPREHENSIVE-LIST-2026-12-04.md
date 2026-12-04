@@ -1,0 +1,138 @@
+# The one-edition program: everything that must be fixed, deleted or untangled (2026-12-04)
+
+*The user, 2026-12-04: "My list was indicative not complete. Please step back and figure out comprehensive list of
+things we need to fix or delete or untangle for this program to be a success." This page is that list. It is NOT
+written from a session's memory: six independent read-only sweeps of the tree (`sweep-2026-12-04/A` to `F`, each a
+different lens), the library census (`library-census-2026-12-04/`), the builds' audits, and one full test run. It
+REPLACES section 2 of the close-out plan of the same day, which a sweep of the program's own documents found to miss
+38 of 56 items the program had already written down.*
+
+*The numbers are the sweeps' first passes (read and grep, nothing built); each item names the file that holds its
+detail. The goal they are measured against: THE CORE AND THE TEST RUNNER CAN BE READ WITHOUT KNOWING COMPATIBILITY
+EXISTS; a difference by who is asking lives in a few ruled places; a guard proves it; nothing is red or pending.*
+
+## 1. Meaning: the edition is not confined to the type-checker (sweeps A, C, E)
+
+| # | What | Size | Done when |
+|---|---|---|---|
+| 1.1 | Edition code runs AFTER the type-checker: `OutsideAStoreQuery` is called from the resolver and the inliner, `OfTheDatabase` from the planner (`BodyPlanner:75`) | 37 read sites in the core, 54 in the system (the edition-reads ledgers) | Nothing after the type-checker imports the edition package; both ledgers read zero and become a zero rule |
+| 1.2 | `platform.Feature` (legend-engine's execution flags) is carried through the planner, `Execution`, `TypedQuery` | 4 carriers | Out of everything after the type-checker, held by a guard (the rules of record already require it) |
+| 1.3 | Functions that exist only for legend-pure's and legend-engine's editions live in the core's catalog and lowering: 69 in `Pure.Lite` (`...AsTheDatabase`, `...AsWritten`, `dateTimeTextAsPure`, ...), the comparison table `Comparisons.doors()`, `lowering/AsWritten` ("the rules of the compatibility doors' comparison functions"), `PureTexts`, `planner/Placement` ("as legend-engine places it") | about 15 files, 1,500 lines; 314 lines of the doors' comparison rules in the lowering | Each is a ruled product function with a product name and product documentation, or it lives in its edition's library (section 2) |
+| 1.4 | The edition's choice made outside the edition package: `TypedQuery.unchecked()` (public; its one caller is PCT's route) picks legend-pure's comparison rule; the plan carries an equality name that selects how the host judge compares | 2 mechanisms | The type-checker alone chooses; the plan carries no name that selects a comparison |
+| 1.5 | legend-engine's GRAMMAR is a mode of the core's parser | 111 references in 27 parser files, 29 branches; the door-switch registry holds two entries where `AGENTS.md` says one | One product grammar; legend-engine's door refuses lite-only syntax itself; or the user rules the grammar part of the code's edition |
+| 1.6 | Where a project DECLARES its edition and grammar; a test of every edition row in every edition, and of a lite project depending on a legend-engine project | not built | Built and tested |
+| 1.7 | Open questions of meaning: an Integer and a Float of one value at legend-engine's door (the plan of record's item 28); the chained model-to-model filter's placement; the census's defects F06, F07, F10, F13, F15 | 7 | Each ruled or fixed |
+
+## 2. The library: compatibility's vocabulary lives in the core (the census; sweeps A, B)
+
+| # | What | Size | Done when |
+|---|---|---|---|
+| 2.1 | ONE built-in library for every edition; its generator pulls in every class the core's Java names (the edge's included), every legend-engine profile and the types of its native signatures | 687 declarations, 240 from legend-engine; of 551 types 156 upstream-only, 36 unsure | The core's library is the language and the product; an edition's vocabulary is a library the edge supplies; the generator does not read the edge |
+| 2.2 | legend-engine's functions and machinery in the catalog: plan, SQL and DDL text, raw database effects, test set-ups, plan and routing wrappers; `EngineHandlers` and its table, `Subsumed`, `PlatformPure`'s engine machinery, 66 natives declared and not implemented | about 41 names (66 overloads) of 1,020; 142 engine handlers | They belong to legend-engine's library; the core's catalog names none |
+| 2.3 | The core NAMES upstream's concepts in code, mostly to refuse them or read through them | 446 literals in 78 files (222 legend-engine API names); 107 refusal or read-through sites in 33 files; one refusal named in 14 files | Lite's edition does not have the names; one mechanism refuses an unknown name |
+| 2.4 | legend-engine's test asserts recognised BY NAME in the core and the test planner (`assertEqualsH2Compatible`, `ASSERT_SAME_SQL`, the dual golden) | `PlatformTypes`, `AssertVerdicts` | Recognised at the door alone (build 1 was meant to finish this and did not) |
+| 2.5 | Upstream's spellings pinned in the core (`TDSNull` eleven times; legend-engine's H2 lexicon in the product's H2 dialect) | 56 pinned spellings | Each at the presenter or in connection data, or ruled a product spelling |
+| 2.6 | The system store's tables and functions that are upstream's alone: seven plan tables nothing fills, one primary-key table, four functions; the lineage and reflection tables unsure | 8 to 12 of 33 tables | Deleted or moved with 2.1 |
+| 2.7 | Walled bodies of the standard library | 28 walls; 14 carry an open decision in their own reason; 26 cite no register row | Each ruled with a register row, or gone with 2.2 |
+| 2.8 | No guard gives a declaration, a table or a native an OWNER | none | A guard that fails on an upstream-only one in the core |
+
+## 3. The planner and the doors: who is asking still reaches the product (sweeps A, C, D)
+
+| # | What | Size | Done when |
+|---|---|---|---|
+| 3.1 | "Is this a test body?" in the product's planner: `ProgramKinds.answersAsATest`, `ownsItsTarget`, a nullable target; `answersAsATest` changes the ANSWER (an empty constant; a handle answered where it is refused) | 13 reads in `PlanMaker` | The planner plans a program one way; what a test needs is a program the test planner writes |
+| 3.2 | `PlanningOptions.catalogPreloaded`, set by the corpus's harness alone, read by the product's planner | 1 flag | Deleted, or the product's own option with a product caller |
+| 3.3 | The SQL writer is a hook: the harness's two dialect subclasses, the writers' entry threaded through about 30 planner signatures, a class-identity test in `PlanMaker` | 4 hook types, 1 entry | Setup text read into typed tables and rows at the door; the subclasses, the entry and the pattern translator deleted |
+| 3.4 | Nodes only a compatibility door writes sit in the compiler's typed tree (`TypedPrinted`, `TypedJudgedAtEdge`), and the core's lowerer, order analysis and effect analysis branch on them | 16 type checks; `OrderView` answers "order defined" for one | The user rules them the door's two ruled notes, or they leave the core's tree |
+| 3.5 | Flags the edge sets: the grammar level (2), the composer's layout (3), the session policy, the test-data constant, `nonExecutable` | 8 | Each deleted, moved into the type-checker, or ruled |
+| 3.6 | "What am I" methods, named do-nothing or product objects chosen by name, function values handed across | 3 methods; 13 singletons (one dead); 13 function-typed doors | Each deleted with its hook or shown to choose nothing |
+| 3.7 | Environment switches and tolerant modes in the product: one turns an invariant from a throw into print-and-continue; a nullable parse sink switches strict to tolerant for the harness; a plan round-trip property | 21 debug switches in core main; the census of them cannot fail | Deleted, or product options with product callers; the census a real ceiling |
+| 3.8 | A probe left in the compiler: `DecisionProbe`, bound only by a class nothing calls; its javadoc says "deleted at step 4" | 33 hook calls, 410 lines | Deleted |
+| 3.9 | Catches that absorb an upstream shape: a compile error turned into null for "a corpus class"; a dialect capability turned into null; error codes that encode "upstream raises this at run" | 3 real, 13 unsure sites; 33 and 31 broad catches; 32 fallbacks | Each a refusal by name or the product's own rule |
+| 3.10 | Door gaps: setup SQL on a runtime handed to `execute` is dropped silently; the test-data route builds its own SQL and re-parses the product's text; legend-engine's route writes parameters into the statement; a plan executed with values worded as a ruled refusal; two planning entries behind one WebAssembly door | 6 | Each fixed or refused by name |
+| 3.11 | `testdatagen` is reached only through the edge's routes and the test runner | 5 files, 2,609 lines | Ruled a product feature with a product door, or moved to the edge |
+
+## 4. The test runner knows compatibility (sweeps A, B, C, D, E)
+
+| # | What | Size | Done when |
+|---|---|---|---|
+| 4.1 | Whole classes that are compatibility's by content: the referee's copy, the seed SQL forms, the upstream plans, the edge's ledger, run and hearing, the extension and its codec, the printed answer, the audience | 15 classes, about 1,330 lines | The test runner has one product extension point at an assert; the rest is in compatibility |
+| 4.2 | The referee inside the test planner and run: every DDL rendered a second time for a reference H2 on every session; referee copies of seeds; "do you record?" branched on at eight sites; about 42 edge references in the run | about 250 more lines | The test runner names no referee |
+| 4.3 | Referee reporting in product types: the listener's `refereed`, the result's `refereeMatched`, a label compared with "MATCH" | 4 | Compatibility's own report |
+| 4.4 | A measurement instrument in the verdict path (`CanonicalForm`, `CanonicalDivergence`) | 610 lines | Deleted, or a harness's |
+| 4.5 | The test checker still decides things in Java (the earlier remaining-work list's B1 to B9: the verdict-only lane, `isDecided`, `ValueBridge`, H2's Java functions, `SideOrdinal`) | 9 | The checker reads the product's answer and decides nothing |
+| 4.6 | The core's contract with the test runner | 1,368 members called directly (the stated target about 360); 253 test-only units (target 0) | A designed public surface, one entry a feature; the ledger at its target |
+| 4.7 | Left from step 9: the let frames (`FrameCtePlanner`); `//core:ladder_report` depending on the test runner | 2 | Done |
+| 4.8 | Options only compatibility sets (`edge`, `style`, `judges`, `upstreamPlans`) | 4 | Gone with 4.1 |
+
+## 5. One comparison code (sweeps B, D, E)
+
+| # | What | Size | Done when |
+|---|---|---|---|
+| 5.1 | The ledger of comparison code is red | 12,112 against 12,070 | Down by deletion |
+| 5.2 | "Two codes still" in the product (whole sides; single values) and the finish table's zero counts; six guards "to build" | the one-equality burndown's parts A to E | One comparison code, its guards built |
+| 5.3 | Other comparisons outside the host judge: the corpus's referee check, a JSON equality, a host-forms helper, the canonical forms, a row comparison with its own tie search, the SQL-text referee's | about 1,700 lines and the referee's | The host judge is the one Java comparison |
+
+## 6. The edge and compatibility code itself (sweep D; step 8's burndown)
+
+| # | What | Size | Done when |
+|---|---|---|---|
+| 6.1 | Test-only code ships in the product's jar: seven edge classes called only by the test machinery (one called by nothing); more reachable only through a test-side boolean | 692 lines; about 1,400 more (inferred) | The edge holds only what a shipped route reaches |
+| 6.2 | Running a legend-engine user's tests is ruled a product feature (D12) and is built test-only | about 3,290 lines | It ships, or the ruling is reworded: the user's |
+| 6.3 | Second implementations: two legend-pure date printers; JSON rewritten by scanning text; three CSV splitters; a route parsing the product's own text; a second let-liveness analysis in the SQL-text door; two JSON libraries; a second seed renderer; a plan replay | about 10 | One of each |
+| 6.4 | Java that computes values at the edge beyond the three ruled exceptions | 5 classes; the Java-evaluation ledgers hold 1,882 lines in the core and 7,183 in the system | Re-spelling only |
+| 6.5 | The print rule's own list (step 8's burndown and its round 2); legend-engine's result frame written twice | about 25 lines unstruck | Struck |
+| 6.6 | Dead code and comment graveyards: dead members; four "dead" data rows promised deleted on 2026-11-18; ledger rows pinned at zero; 23 of 75 files more than a third history comments | listed in D | Deleted |
+| 6.7 | Product members only the edge calls, classed "an API the edge reads" and counted nowhere | 88 | Each moved to the edge or justified as product API, and counted |
+
+## 7. The proof: guards (sweeps B, E, F; the guard's two audits)
+
+| # | What | Size | Done when |
+|---|---|---|---|
+| 7.1 | The amended one-seam finish line has NO merged guard; the new guard's definition is open (places, layers, the wrapper rule) | the scoreboard, unmerged | Merged as a ratchet; the proof when the user rules the allowed list |
+| 7.2 | Guards that read `com.legend` classes alone do not see the WebAssembly module's product package, nor the PCT and corpus harnesses | to be listed | Every shipped module and every harness in scope |
+| 7.3 | Rules without their guard: the six tenets ("B5's guards" never landed); lazy loading; "the core collects no answer"; asserts as a product feature; the text rule; step 10 (a guard for every "convention until" rule) never started | 6 and a step | Each guarded or struck |
+| 7.4 | Hollow guards: a census that only reports; a coverage floor lowered from 100 to 10 in a day; a bite test that cannot fail; three empty ruled lists; a census row that says deleted for a thing that grew; an admit rule that is class-level | 11 named in B and F | Each bites |
+| 7.5 | "Pending the user's word" marks; "INTERIM" pins left by batch A | 55 in 25 guard files and 3 in main code; 28 in 10 files | Zero |
+| 7.6 | The original census: rows relabelled, not deleted | 2 to go, 5 "harness hooks", 11 "kept" (the grammar level and the judge mode among them) | Each deleted or on the ruled list |
+| 7.7 | Known debt the guards hold in all | about 600 named rows in about 60 guards, 70% compatibility's | Burned down with the items above |
+
+## 8. Tests and records (sweep F; the full run)
+
+| # | What | Size | Done when |
+|---|---|---|---|
+| 8.1 | Red on the working branch | the full run of 2026-12-04 lists them (section 11) | Zero |
+| 8.2 | Corpus rosters stale; moved verdicts not ruled | 10 newly pass (7 on zero rows); 5 to "not offered" (one unruled); 3 more change kind; 6 newly refused by name; about 170 messages a lane | Ruled, regenerated once |
+| 8.3 | The fail rosters carry no reason a test; the reasons for one batch sit on another branch | 279 and 414 failing; 37 accepted rows cite no register row | Every failing test has a recorded reason; every accepted one a ruled row |
+| 8.4 | Tests that pass on nothing: an empty match against an empty match | 114 a lane, 75 with no other assert | Ruled, or given data |
+| 8.5 | The register: rows naming no ruling; provisional, pending and drafted rows; rows citing deleted code; differences the builds made with no row | 61 of 289; 49; at least 4; 7 | Every row ruled and true |
+| 8.6 | Weak tests named by the audits and not known fixed; silent skips; no guard that a test file of the test runner or the harness is registered | listed in F | Fixed |
+| 8.7 | PCT: wrong answers pinned as "expected"; expected failures citing no register row | 49; about 536 of 583 | The user's scope (section 10) |
+
+## 9. Documents and rules (sweeps A, E)
+
+| # | What | Size | Done when |
+|---|---|---|---|
+| 9.1 | `AGENTS.md` is stale: "Current work" names a program that ended; it cites deleted things as live; the goal's table has a row for a deleted seam; the switch registry's count is wrong | 6 identifiers, 4 sentences, 1 section | True, on the user's word |
+| 9.2 | Other pages that would mislead the next session (`GATES.md`, the handoff, three superseded "what is left" pages, `IN_FLIGHT.md`) | 7 | Superseded pages marked; live ones true |
+| 9.3 | Decisions waiting on the user across ALL the program's pages, the oldest from 2026-11-25 | 13 groups | Each ruled or withdrawn |
+| 9.4 | The core's and the test runner's COMMENTS explain the code by compatibility | 6,352 mentions in 776 of 1,138 files | Product documentation; history in the records |
+| 9.5 | Scratch branches left by the program | to be listed | Deleted by the owner |
+
+## 10. Scope: what the user is asked to rule IN or OUT
+
+Earlier pages labelled these "after this program". The user's rule is that nothing is deferred, so each is IN unless
+the user rules it out:
+- the rest of ONE EQUALITY (5.2);
+- the test runner's designed public surface (4.6);
+- step 8's round 2 (6.5);
+- stateless dialects (needed before 3.3's entry can be plain data);
+- step 10's guards (7.3);
+- PCT's pinned wrong answers and unrecorded expected failures (8.7), and the database-specific items (MariaDB's list
+  order, BigQuery's nineteen tests, a Windows timeout, MySQL's trailing-space equality): these are about a
+  DATABASE's answer, not about who is asking; the working session recommends a separate program;
+- lean SQL on every database (its own page says "after stage B"): recommended out.
+
+## 11. What is red today, measured
+
+*To be filled from the full run of every test target on the working branch (`bb6eb29c`), in progress.*

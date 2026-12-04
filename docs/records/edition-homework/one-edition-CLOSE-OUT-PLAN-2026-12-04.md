@@ -19,7 +19,9 @@ closed when every line of section 2 is ticked, and not before.*
 5. **A count is never the goal.** Each item's "done when" is a thing deleted or a behaviour shown, with the number as
    its evidence. No item is closed by a label.
 
-## 2. Everything that is open, by the user's seven headings
+## 2. Everything that is open, by the user's seven headings (SUPERSEDED the same day)
+
+*The user: "My list was indicative not complete." Six independent sweeps then found this section to miss most of what is open (38 of the 56 items the program had itself written down, and far more in the code). THE LIST OF RECORD IS `one-edition-COMPREHENSIVE-LIST-2026-12-04.md`; the phases of section 4 are re-cut from it once the user rules its scope. The table below is kept as first written.*
 
 | # | Item | Phase | Done when |
 |---|---|---|---|
