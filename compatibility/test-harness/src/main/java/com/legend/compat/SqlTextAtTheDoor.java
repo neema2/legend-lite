@@ -81,13 +81,18 @@ public final class SqlTextAtTheDoor {
                 lets.add(statement);
             }
         }
-        return changed ? typed.withBody(withoutUnreadTexts(out)) : typed;
+        return changed ? typed.withBody(withoutUnreadTexts(out, typed.specs())) : typed;
     }
 
     /** SPIKE E3: {@code body} without each let that nothing after it reads any more (the door took our text off the
      *  asserts that read it) and whose value holds a plan text, an SQL text or a plan handle, or reads such a let. The
-     *  door's nodes are read through their compared sides, their rows and their rows' lets. */
-    private static List<TypedSpec> withoutUnreadTexts(List<TypedSpec> body) {
+     *  door's nodes are read through their compared sides, their rows and their rows' lets. A let whose value has a
+     *  database effect (an {@code executeInDb} seed inlined beside the handle) is kept: its effect is the body's, and
+     *  a later test in the package's session may read what it wrote (E3's first run dropped the m2m2r seed with its
+     *  handle, and the package's four plan-text tests lost their table). */
+    private static List<TypedSpec> withoutUnreadTexts(List<TypedSpec> body,
+            com.legend.compiler.spec.SpecCompiler specs) {
+        java.util.Map<com.legend.model.FunctionId, Boolean> memo = new java.util.HashMap<>();
         java.util.Set<String> dropped = new java.util.HashSet<>();
         List<TypedSpec> kept = new ArrayList<>(body);
         boolean again = true;
@@ -99,7 +104,8 @@ public final class SqlTextAtTheDoor {
                 if (i < kept.size() - 1 && st instanceof TypedLet let && !live.contains(let.name())
                         && (holdsATextOrHandle(let.value())
                                 || !java.util.Collections.disjoint(com.legend.compiler.spec.typed.FreeVars.of(let.value()),
-                                        dropped))) {
+                                        dropped))
+                        && !com.legend.compiler.spec.StatementEffects.containsEffect(let.value(), specs, memo)) {
                     dropped.add(let.name());
                     kept.remove(i);
                     again = true;
