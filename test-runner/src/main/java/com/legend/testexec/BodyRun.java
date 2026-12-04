@@ -47,7 +47,9 @@ final class BodyRun {
     /** THE MESSAGE an assertError matches a caught error by (K10b of the edge audit, the orchestrator's ruling (A) of
      *  2026-11-17): under lite's own rules its own message; under the compatibility rules (the run hook's words), a raise of a
      *  planned site is legend-pure's words of that site, worded from its record after the run (stage B's B1,
-     *  2026-11-20); any other error its own message. */
+     *  2026-11-20); any other error its own message. The hearing's words of an error are asked here alone, and this
+     *  from one place, the assertError judge's verdict ({@code AssertErrorRuns}; the one-seam program's build C,
+     *  2026-12-04: until then from each of its three catches, and for the database judge's binding). */
     String caughtMessage(RuntimeException e) {
         // whose words: the run hook's (census J29, 2026-11-18), never a branch of the judge's
         return hearing.caught(e);

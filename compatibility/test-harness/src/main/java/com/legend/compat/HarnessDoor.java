@@ -39,7 +39,10 @@ import java.util.function.UnaryOperator;
 public enum HarnessDoor {
     // lite's own door: the body and the query as written, lite's own words, no print lifted (lite's route prints in the
     // database), the product's style, no edge recorded and no appeal heard, any judge
-    LITE(typed -> typed, typed -> typed, e -> String.valueOf(e.getMessage()), query -> null, (query, runtime) -> query,
+    // (lite's words of a case's error: the test runner's one function of them since the one-seam program's build C,
+    // 2026-12-04; until then spelled here a second way, the same expression)
+    LITE(typed -> typed, typed -> typed, e -> com.legend.testexec.LiteWords.caught(e), query -> null,
+            (query, runtime) -> query,
             PlanStyle.PRODUCT, null, Edge.NONE, EnumSet.allOf(JudgeMode.class), JudgeMode.BOTH),
     // legend-pure's door: a body read as legend-pure's tests read it (the edge's test-body door, B3 step 2, 2026-11-24),
     // a query's comparisons across types answered Pure's way, legend-pure's words, a final print lifted (a value's too),

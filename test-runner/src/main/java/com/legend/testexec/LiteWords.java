@@ -31,6 +31,15 @@ public final class LiteWords {
     private LiteWords() {
     }
 
+    /** LITE'S WORDS OF A CAUGHT ERROR: its own message (K10) -- the one function that holds them (the one-seam
+     *  program's build C, 2026-12-04, and its audit): the product's hearing answers them for an assertError
+     *  ({@code NoEdgeRun}), the database judge binds them for the error its verdict statement matches ({@code TestRun};
+     *  it runs at no compatibility door, whose hearing refuses a plan another judge planned), and lite's own door in the
+     *  tests' harness words a case's error by them. */
+    public static String caught(Throwable error) {
+        return String.valueOf(error.getMessage());
+    }
+
     /** One value's text in a message. */
     public static String value(@Nullable Object v, @Nullable String instanceClass) {
         if (v instanceof Map<?, ?> m) {

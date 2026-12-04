@@ -52,34 +52,20 @@ public final class NoEdgeRun implements EdgeRun {
             throw new NotImplementedException("an edge-judged comparison " + WHY);
         }
 
+        /** Refused by name, whatever the operand holds: a printed side is a door's, and a run with no edge has no
+         *  printer (AGENTS.md invariant 4: never answered by default -- until the one-seam program's build C,
+         *  2026-12-04, the run answered a one-value print of an empty operand empty without asking). */
         @Override
-        public String printedText(com.legend.testexecutionplan.Extension print,
-                List<com.legend.executionplan.ExecutionPlan.Column> columns, List<List<Object>> rows) {
-            throw new NotImplementedException("a side printed at the compatibility edge " + WHY);
-        }
-
-        @Override
-        public List<String> printedLines(com.legend.testexecutionplan.Extension print,
-                List<com.legend.executionplan.ExecutionPlan.Column> columns, List<List<Object>> rows) {
-            throw new NotImplementedException("a side printed at the compatibility edge " + WHY);
-        }
-
-        @Override
-        public long printedInteger(com.legend.testexecutionplan.Extension print,
-                List<com.legend.executionplan.ExecutionPlan.Column> columns, List<List<Object>> rows) {
-            throw new NotImplementedException("a side printed at the compatibility edge " + WHY);
-        }
-
-        @Override
-        public boolean printedBoolean(com.legend.testexecutionplan.Extension print,
+        public com.legend.testexecutionplan.PrintedAnswer printed(com.legend.testexecutionplan.Extension print,
+                TestPlan.Side.Printed.Answers answers, boolean oneValue,
                 List<com.legend.executionplan.ExecutionPlan.Column> columns, List<List<Object>> rows) {
             throw new NotImplementedException("a side printed at the compatibility edge " + WHY);
         }
 
         @Override
         public String caught(RuntimeException error) {
-            // lite's words of a caught error: its own message (K10)
-            return String.valueOf(error.getMessage());
+            // lite's words of a caught error, the product's one function of them
+            return LiteWords.caught(error);
         }
 
         @Override

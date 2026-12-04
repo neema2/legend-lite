@@ -38,6 +38,8 @@ public enum ProjectRun implements com.legend.testexec.EdgeRun {
         if (!plan.extensionsByVerdict().isEmpty()) {
             throw new NotImplementedException("a test plan naming the compatibility edge's appeals: " + WHY);
         }
+        // a plan the host judge planned, alone (tenet 5 of the six; the one-seam program's build C, 2026-12-04)
+        HostJudgeAlone.required(plan, "a legend-engine project test's hearing (compat.ProjectRun)");
         return new Hearing(callers);
     }
 
@@ -53,27 +55,10 @@ public enum ProjectRun implements com.legend.testexec.EdgeRun {
         // the side answers -- as the corpus's hearing prints (compat.Appeals)
 
         @Override
-        public String printedText(com.legend.testexecutionplan.Extension print, List<ExecutionPlan.Column> columns,
+        public com.legend.testexecutionplan.PrintedAnswer printed(com.legend.testexecutionplan.Extension print,
+                TestPlan.Side.Printed.Answers answers, boolean oneValue, List<ExecutionPlan.Column> columns,
                 List<List<Object>> rows) {
-            return PrintedSides.text(print, columns, rows);
-        }
-
-        @Override
-        public List<String> printedLines(com.legend.testexecutionplan.Extension print,
-                List<ExecutionPlan.Column> columns, List<List<Object>> rows) {
-            return PrintedSides.lines(print, columns, rows);
-        }
-
-        @Override
-        public long printedInteger(com.legend.testexecutionplan.Extension print, List<ExecutionPlan.Column> columns,
-                List<List<Object>> rows) {
-            return PrintedSides.integer(print, columns, rows);
-        }
-
-        @Override
-        public boolean printedBoolean(com.legend.testexecutionplan.Extension print,
-                List<ExecutionPlan.Column> columns, List<List<Object>> rows) {
-            return PrintedSides.truth(print, columns, rows);
+            return PrintedSides.answer(print, answers, oneValue, columns, rows);
         }
 
         @Override
