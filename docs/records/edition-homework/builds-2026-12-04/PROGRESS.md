@@ -298,3 +298,23 @@ system-routed refusal by name, tested. Nothing new that differs by who is asking
 **For the user, added by this audit:** a LISTED planner refusal on carried rows fails the assert alone, where the
 same refusal on a compared side refuses the whole body (the form spike E2 settled, so that no verdict moves); under
 a messaged assert the rows' reason is in the harness's report only.
+
+### Build 4: its audit fixes in (`275dfb1`), and MERGED onto the working branch (`d44b2afc`, 2026-12-04)
+
+- *The fixes, as reported and spot-checked in the branch:* `edge.DoorEditionsTest` and `EngineComparisonsEditionTest`
+  pin each door's admit EDITION from the typed query (shown to fail with legend-engine's admit swapped for
+  legend-pure's); the PCT audience test asserts editions; the edge's three equal styles are ONE constant
+  (`PureText.EDGE_CONNECTION`), the harness's `HarnessText.HARNESS_CONNECTION`; the guard's list of connection data is
+  derived from the classes and counts `PureText.dialect` as a read; `ServiceTestRunner.planJson` admits through the
+  project audience (its session rightly did not refuse "non-product options": that is a comparison with a named
+  style); `withWriters` re-filed with the hook's entries, pending; the guard's note and `Writers`' javadoc say ONE
+  direct call and SEVEN callers through `PlanStyle.dialect`, "17 -> 7 by the goal's definition".
+- *Runs on `275dfb1`, as reported:* the guard targets green but the test red on the base; compatibility's and the
+  edge's tests, the service tests, the PCT planted and audience tests green; both corpus lanes identical to the
+  baseline. PCT's channels not re-run after the fixes (renames only since the green run on `3ebef22`).
+- *The merge:* the merged tree's code is byte-identical to `275dfb1` (the working branch had moved in `docs/` alone),
+  so its runs stand; no integration run needed.
+- *Offered and NOT built (the working session's call):* its session showed the seven callers could read four by
+  putting pairs of callers behind one method. A call through a wrapper is still a call; lowering the number that way
+  is what the goal forbids. The seven are reported as the SQL dialect layer.
+- *Told to merge the working branch:* builds 1, 2, 3 and 5.
