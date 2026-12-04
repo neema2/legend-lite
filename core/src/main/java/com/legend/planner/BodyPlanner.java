@@ -286,7 +286,8 @@ public final class BodyPlanner {
             com.legend.compiler.spec.ResultEnvelopeSplice.@Nullable Frames frames) {
         List<TypedSpec> single = new ArrayList<>(letPrefix);
         single.add(value);
-        Inlined side = inlined(single, null, true, false, frames, Map.of(), specs, env);
+        Inlined side = inlined(single, null, true, false, frames, Map.of(), specs,
+                env.withFeatures(featuresOf(env, single)));
         env.queryLets().putAll(side.consumed());
         return side;
     }
