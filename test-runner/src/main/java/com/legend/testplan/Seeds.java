@@ -117,9 +117,11 @@ public final class Seeds {
      * A DDL TEXT COLLECTION mapped over an effect ({@code [dropSchemaStatement('s'), createTableStatement(db, 's', 't'),
      * ...]->map(s | executeInDb($s, $connection))}: the aggregation-aware package's setUp, the corpus burn-down of
      * 2026-11-06): the map's source, as spelled or through the let that binds it, a literal collection whose every
-     * element is a text at planning -- a toDDL string generator over literal arguments (the tests' harness's step after
-     * inlining spells it from the compiled store, {@code EnginePlans.ddlText}: build-time model text, a typed constant) or
-     * a String literal folded
+     * element is a text at planning -- a toDDL string generator over literal arguments (written in the body as a String
+     * literal at a compatibility door's input, {@code compat.UpstreamDdlTexts}, from the compiled store,
+     * {@code EnginePlans.ddlText}: build-time model text, a typed constant; the tests' harness's step after inlining spelled
+     * it until build 3 of the one-edition program's commit Z, 2026-12-04, and this javadoc said so until its audit's fix
+     * F5; one left is refused by {@link #ddlTexts}) or a String literal folded
      * over {@code lets}. Its elements, or null where it is not one.
      */
     public static @Nullable List<TypedSpec> ddlTextSource(TypedMap map, List<TypedSpec> lets) {
