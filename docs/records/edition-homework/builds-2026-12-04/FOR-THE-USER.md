@@ -54,7 +54,7 @@ ruled (the ruling goes to the build plan and `PROGRESS.md` in the user's words).
 
 | # | What | Recommended |
 |---|---|---|
-| D3 | The system store's plan tables (build 3, its own measured commit): nothing writes their rows any more, and every test's seed still carries them | Delete; the SQL-size pins go down |
+| D3 | The system store's plan tables: NOT deleted. Nothing writes their rows any more, but deleting them also removes seven platform declarations (legend-engine's plan node classes) and one function that a legend-engine project's own model can name, and turns a refusal by name into "unknown function" for nine failing tests. The saving would be 21 statements in the system store's one load | A follow-up outside this program, written up with the three ways it could be done |
 
 ## E. At the landing
 

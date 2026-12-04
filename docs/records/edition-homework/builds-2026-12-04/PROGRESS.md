@@ -542,3 +542,19 @@ left or shrank with a dated note; no rule green and empty; the two lowered cover
   it pinned before; a new test follows `PureOnlyTextsEditionTest` (lite refuses even in a body no query calls).
 - *Order sent:* the audit's fixes first (its session had not read them when it built Y), then W (the dead plan
   tables) as a deletion only: if the generated prelude loses a class anything else resolves, it stops and asks.
+
+### Build 3: the generated files, and W (the dead plan tables) LEFT, by the working session's call
+
+- *`//:generated` is red at `d0dd56e`* (not among the targets of X's and Z's rounds): the native claims file still
+  names the deleted `edge.EnginePlans` as an owner (build 3's own), and a native-registry count reads 843 against a
+  pinned 841 (older than the builds: build 1's session saw the same on the base). Build 3's fix is `0863eeb`. The
+  baseline session was given the attribution of every pin red on the base (these, and the three door-parity lanes)
+  to its commit, measure only.
+- *W stopped at the working session's condition and is NOT done.* Removing the seven plan tables also pulls out of
+  the generated prelude seven declarations of legend-engine's plan metamodel and the function `allNodes`, which a
+  legend-engine project's model can name; three test bodies of the SQL-text door type against one of them, and nine
+  failing H2 bodies would fail with "unknown function" where they are refused by name today. No verdict moved in
+  what ran. THE CALL: left; a follow-up outside the program, with its map in build 3's record. (The measured saving:
+  21 DDL statements in the system store's one load; one PCT size pin 7,413,842 -> 7,371,422.)
+- *One branch:* its session was about to open a second branch for the audit's fixes; told to stay on one, the fixes
+  on top of Y (Y stays separable by a revert).
