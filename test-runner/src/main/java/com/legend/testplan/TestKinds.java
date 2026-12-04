@@ -472,11 +472,10 @@ final class TestKinds implements ProgramKinds {
             one.add(e);
             ProductStatements.Statement st = ProductStatements.prepare(program.query(), one, program.runtime(), index,
                     program.features(), afterInlining, program.style());
-            String text = st.prepared() instanceof Prepared.Planned p ? Seeds.ddlText(p.root()) : null;
-            if (text == null) {
+            if (!(st.prepared() instanceof Prepared.Planned p)) {
                 throw com.legend.planner.StepAfterInlining.refusal();
             }
-            texts.add(text);
+            texts.add(Seeds.ddlText(p.root()));
         }
         return texts;
     }
