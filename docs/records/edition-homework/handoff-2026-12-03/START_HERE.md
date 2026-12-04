@@ -7,6 +7,10 @@ collect any local context, research, homework, work and write up that is only av
 
 ## State as of 2026-12-04: read THIS first
 
+**The plan being executed: `../one-edition-BUILD-PLAN-2026-12-04.md`** (the design on one screen; six builds in
+order, each with what makes it done; the one decision the plan forks on; what the user is asked and when). Measuring
+is over but for four runs named there.
+
 **The direction, the referee's plan and what is ruled are on one page:
 `../one-edition-CLEAN-SHEET-2026-12-04.md`** (written at the user's request so that no session loses it). It holds,
 word for word, the clean-sheet answer the user liked ("I like everything you explained here - I very much like the

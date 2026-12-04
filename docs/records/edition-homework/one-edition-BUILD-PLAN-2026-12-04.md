@@ -1,0 +1,96 @@
+# The one-edition program: the design and the build plan of record (2026-12-04)
+
+*Written when the user called time on measuring (2026-12-04: "should wrap up measurements and get to actual real plan
+and execute for real - do we have a holistic design and plan now"). This page is the plan that is EXECUTED. The
+direction and its reasons are `one-edition-CLEAN-SHEET-2026-12-04.md`; every measurement and audit behind a line here
+is in `spikes-2026-12-03/RESULTS.md`. No new spike is started; a build that meets something unknown stops and says so.*
+
+## 1. The design, on one screen
+
+| Part | End state | Proven by |
+|---|---|---|
+| Meaning | each edition's meaning is ordinary calls the type-checker writes; nothing after it sees an edition | landed before this program's last leg |
+| A door | a request in, a program out (or a refusal by name); a typed answer in, upstream's format out; connection differences are data | landed, but for `PlanStyle` (build 4) |
+| The test run and the harness | the run calls the harness only AT AN ASSERT, with typed values: print this side; word this error; judge these sides | printing and wording: build C, merged. Judging: spikes D5, E, E2 |
+| An SQL-text assert | recognised ONCE by the door before planning and replaced by one generic node; the test planner plans it as it plans any assert and knows nothing of SQL text; its rows always decide; the old arm and its six classes are deleted | spike E (1,656 of 1,694 asserts a lane, corpus identical), E2 (no verdict moves), both audited |
+| The planner | ONE preparation for a statement, an assert's side and a helper's root | spike F (corpus and PCT identical), audited |
+| legend-engine's plan and SQL texts for tests | NOT WRITTEN (refused by name, as lite's own door refuses them); no plan handles; the step after inlining left with DDL text and seed SQL only | priced (inherent price: four passing tests); THE USER'S DECISION, section 3 |
+| H2 setup SQL | stays a dialect the harness supplies, chosen by connection data | no work |
+| The proof | a guard that reads the compiled classes: a POINT has one way in; a LAYER the product would have anyway is reported; calls from the middle into compatibility-only things are zero | the scoreboard spike; the measure is the user's to rule (build 5) |
+
+## 2. The builds, in order
+
+Every build: its own session from the working branch (`claude/c07-wip-z7trsb`), the spike's branch as its reference
+and never its base; staged commits; both corpus lanes against the baseline, the guards, the focused round, PCT; an
+independent audit given this page and the diff; then merged onto the working branch by the working session. Guard
+rows that grow are marked pending the user's word. Nothing reaches the step branch before the landing (build 6).
+
+**Build 1. The SQL-text assert in its final form.** Independent of section 3's decision. STARTED 2026-12-04.
+- The door's one rewrite (after the print rule's) claims EVERY SQL-text assert shape: spike E's 1,656 a lane and the
+  38 it left (10 in an unrolled map, 5 on a second runtime, 6 `toSQLString` over several statements or a helper, 8
+  whose frame is a helper's call, 6 population, temp or statement-let routes, 2 String overloads, 1 other). An assert
+  that only looks like one is NOT claimed (`executeProjectWithNestedDerivedProperty` compares executed rows as JSON).
+- One generic node in the typed tree; the rows' query CARRIED, not walked. The test planner's generic path knows no
+  text: the fold, the origin label and the count are data on the node or gone; compared sides of any type.
+- The rows always planned and always read, as the assert's sides; the golden always replayed; rows that cannot be
+  PLANNED handed over as a value (the base's closed list, the error's record); a read that fails at RUN raises.
+- At the assert, ONE call to the harness with typed sides, a verdict back. The hold, the decision after the run, the
+  kept-back reports, the harness's own reader and listener: deleted.
+- The old arm deleted: `EngineTestText`, `NoEngineTestText`, `TextCollector`, `TextAsk`, `TextPlanned`,
+  `EngineTextGates`, `EngineTextPlanning` (a typed utility the door needs moves to a public place), the recognition
+  in `SqlTextVerdicts`, the side-marking call in `BodyDriver`.
+- A match of nothing against nothing reported as its own outcome; the tests that hold only such matches listed.
+- DONE WHEN: no verdict moves on either lane (the 30 failure messages a lane that E2 listed are the only moved
+  words, each named); `EngineTestText` and `TextCollector` have ZERO calls and no class; the first guard's and the
+  scoreboard's numbers are reported; the audits' conditions for spikes D5 and E are each closed or answered.
+
+**Build 2. One preparation in the planner.** After section 3 is answered and spike F's follow-up (F2) is in.
+- `BodyPlanner.inlined` as the one preparation and the one place the step is applied; a side's feature flags applied
+  there; a side's let scope settled; an unbound `${name}` refused by name; the tests the audit lists.
+- If section 3 is YES: built on the working branch with the step answering DDL text and seed SQL only; build B is
+  dropped but for its vector-rule fix (the false pass it exposed stays exposed). If NO: build B merged first (after a
+  second audit of its fix commit), then this on top.
+
+**Build 3. No plan or SQL text for tests** (only if section 3 is YES, and the second door's count allows).
+- The compatibility doors refuse `toSQLString`, `planToString`, `executionPlan` and their kin by name at the door.
+  The SQL-text node carries the golden and the rows, no text of ours. Plan handles and their typed node never land.
+- The edge's plan-text classes deleted (at most 15 classes, 3,211 lines, and most of `EnginePlans`); their guard rows
+  moved on the user's word.
+- The four tests that assert legend-engine's plan structure become accepted rows with a register row; the executed
+  plan handle on lite's own door settled as the user rules once it is measured.
+
+**Build 4. `PlanStyle` deleted:** what is left of it is connection data; the audit's conditions for spike A2.
+
+**Build 5. The guard and the rules.** The scoreboard becomes the guard (shrink-only, bite tests), the old count
+retired; `AGENTS.md`'s goal table and the goals of record's line on the appeal reworded, each on the user's word.
+
+**Build 6. The landing.** The working branch's pieces onto the step branch; the corpus rosters regenerated once,
+every moved answer put to the user in one list first; the outside checks once on the final commit (CI on the pull
+request, the database lanes, the heavy tests); the pull request's branch and `main` only on the user's word.
+
+## 3. The one decision the plan forks on
+
+**Stop writing legend-engine's plan and SQL texts for tests?** The price, audited: FOUR passing tests that assert
+legend-engine's plan structure or text itself (`testSQLCommentsInPlan`, `testDatabaseConnectionSQLPopulation` and its
+`Legacy` twin, `testPersonToFirmUsingFromProject`) become "not offered". What it removes: about 3,000 lines of the
+compatibility edge in `core/`, plan handles, and most of what build B added. Where the text alone decides a test
+today, 0 of 147 pass. Still being measured, and able to change the answer: what runs through the second door
+(a legend-engine project's own tests, the service tests); whether 13 other tests return as expected. The working
+session's recommendation: YES, built last (build 3), so that count is in before anything is deleted.
+
+## 4. What is finishing, and then no more measuring
+
+Four measurements already running feed builds 2 and 3 and end on their own: the revised price (the spike's session);
+what runs through the second door and whether lite's own door answers an executed plan handle (the baseline session);
+spike F's follow-up. Their results are filed in `RESULTS.md` and change this page only where a line above says so.
+
+## 5. What the user is asked, and when
+
+| When | What |
+|---|---|
+| now | section 3, in principle |
+| with build 1 | the 30 moved failure messages a lane; the goals of record's line on the appeal; the wording of a messaged SQL-text assert's failure; the new node's record as a listed hook type of the door's input |
+| with build 2 | any answer the side's feature flags or let scope moves; build B's rows if it is kept |
+| with build 3 | the four tests as accepted rows; the executed plan handle on lite's door; the guard rows of the deleted classes |
+| with build 5 | the measure's definition; the wording of the amended rules |
+| at the landing | the one list of moved answers; the go for the pull request's branch |

@@ -6,6 +6,8 @@ session gave in conversation on 2026-12-04, the explanation of the referee that 
 ruled since, and the plan. Sections 2 and 3 are the answers AS GIVEN, word for word, so nothing is re-derived; where a
 later measurement corrected a sentence, the correction is marked beside it.*
 
+**The plan that is being executed is `one-edition-BUILD-PLAN-2026-12-04.md`** (the design on one screen, six builds in order, the one decision it forks on). This page is the direction and its reasons.
+
 ## 0. What this page is, and what it is not
 
 - **It is the direction of the program**, as the user heard it and liked it: "I like everything you explained here - I
