@@ -1,0 +1,819 @@
+(Build 3's head, d0dd56e, measured with the guard at 9f01f99 copied into a scratch worktree, nothing committed there; M6 kinds as of 9f01f99, before row 10 was re-kinded DATA, so its FLAG count reads 6 where the pins read 5.)
+THE ONE-SEAM SCOREBOARD
+
+calls from outside a hook's place 193 -> 0 (17 of them through an instance wrapper); flags 24 -> 0; hook types 27, each listed (8 with a place, 19 UNPLACED)
+ways into each point: AFTER_INLINING 0 -> 1; DOOR_INPUT 0 -> 1; HARNESS 0 -> 1;  (layers, reported: PRESENTER 24; TYPE_CHECKER 17;)
+function doors 8 (10 rows with their edge classes); flag doors (kind FLAG) 6 -> 0 (47 rows of 38 code units, every kind); edge-only types checked outside the edge 15 -> 0 (4 more held by EdgeOnlyDataTest, 6 at their hook's place)
+
+hook type                                                  at place  OUTSIDE  ways in   refs  place
+compiler.spec.CrossTypeRule                                      10        1        4      0  TYPE_CHECKER
+compiler.spec.OrderedAsserts$AtAssert                             0        3        0      0  UNPLACED
+compiler.spec.edition.EditionRows                                12        1       13      0  TYPE_CHECKER
+compiler.spec.typed.TypedJudgedAtEdge$Judgment                    0        0        0      0  UNPLACED
+compiler.spec.typed.TypedPrinted$Print                            0        5        0      0  UNPLACED
+database.PlanStyle$Writers                                        0        9        0      0  UNPLACED
+error.ErrorRecord$Words                                           1        0       14      0  PRESENTER
+result.ResultSink                                                 4        1       10      0  PRESENTER
+server.LegendHttpServer$Mount                                     1        0        0      0  DOOR_INPUT
+server.LegendHttpServer$Routes                                    3        0        0      0  DOOR_INPUT
+server.LiteV1Api$Models                                           0        6        0      0  UNPLACED
+server.LiteV1Api$Runner                                           0        0        0      0  UNPLACED
+server.LiteV1Planning$Runner                                      0        2        0      0  UNPLACED
+server.MountProvider                                              3        0        0      0  DOOR_INPUT
+sql.dialect.AnsiSqlRenderer                                       0       11        0      0  UNPLACED
+sql.dialect.DuckDb                                                0        2        0      0  UNPLACED
+sql.dialect.Postgres                                              0        0        0      0  UNPLACED
+sql.dialect.SqlDialect                                            0      119        0      2  UNPLACED
+test.Audience                                                     4        0        0      0  HARNESS
+testdatagen.TestDataPlanner$Queries                               0        2        0      0  UNPLACED
+testdatagen.TestDataPlanner$Views                                 0        1        0      0  UNPLACED
+testexec.EdgeHearing                                              0        5        0      0  UNPLACED
+testexec.EdgeRun                                                  0        3        0      0  UNPLACED
+testexecutionplan.Edge                                            0        9        0      0  UNPLACED
+testexecutionplan.Extension                                       0        2        0      0  UNPLACED
+testexecutionplan.ExtensionCodec                                  0        4        0      0  UNPLACED
+testplan.UpstreamPlans                                            0        7        0      2  UNPLACED
+
+WAYS INTO EACH PLACE
+  AFTER_INLINING (POINT): 0
+  DOOR_INPUT (POINT): 0
+  HARNESS (POINT): 0
+  PRESENTER (LAYER): 24
+      com.legend.error.AssertFailed#<init>:28 -> ErrorRecord.sentence
+      com.legend.error.DataError#<init>:70 -> ErrorRecord.sentence
+      com.legend.error.LegendCompileException#<init>:50 -> ErrorRecord.sentence
+      com.legend.error.LegendCompileException#<init>:67 -> ErrorRecord.sentence
+      com.legend.exec.PlanRunner$Streamed#end:303 -> Batcher.start
+      com.legend.exec.PlanRunner$Streamed#end:305 -> Batcher.end
+      com.legend.exec.PlanRunner$Streamed#row:295 -> Batcher.start
+      com.legend.exec.PlanRunner$Streamed#row:297 -> Batcher.row
+      com.legend.exec.PlanSessions#refuseRefused:480 -> ErrorRecord.sentence
+      com.legend.exec.PlanSessions#refuseUnrun:225 -> ErrorRecord.sentence
+      com.legend.result.HostRows#stream:44 -> Batcher.start
+      com.legend.result.HostRows#stream:59 -> Batcher.row
+      com.legend.result.HostRows#stream:61 -> Batcher.end
+      com.legend.result.RaiseWords#sentence:45 -> ErrorRecord.sentence
+      com.legend.setup.ProjectData#fillSteps:130 -> ErrorRecord.sentence
+      com.legend.testdatagen.TestDataPlanner#same:1079 -> ErrorRecord.sentence
+      com.legend.testdatagen.TestDataPlanner#same:1087 -> ErrorRecord.sentence
+      com.legend.testdatagen.TestDataPlanner#same:1100 -> ErrorRecord.sentence
+      com.legend.testexec.SideShapes#host:86 -> Batcher.start
+      com.legend.testexec.SideShapes#host:88 -> Batcher.row
+      com.legend.testexec.SideShapes#host:90 -> Batcher.end
+      com.legend.testexecutionplan.Failure#message:87 -> ErrorRecord.sentence
+      com.legend.testexecutionplan.Failures#of:70 -> ErrorRecord.sentence
+      com.legend.testexecutionplan.Failures#of:74 -> ErrorRecord.sentence
+  TYPE_CHECKER (LAYER): 17
+      com.legend.compiler.spec.CastChecker#check:73 -> EditionRules.castIsItsOwnFunction
+      com.legend.compiler.spec.GenerateTestDataChecker#timestampText:41 -> EditionRules.generatedTimestampText
+      com.legend.compiler.spec.Overloads#applyGeneric:151 -> Typer.compared
+      com.legend.compiler.spec.SpecCompiler#<init>:66 -> EditionRules.crossTypes
+      com.legend.compiler.spec.SpecCompiler#atTheCall:389 -> Typer.atTheCall
+      com.legend.compiler.spec.SpecCompiler#comparedAsInAQuery:368 -> Typer.compared
+      com.legend.compiler.spec.SpecCompiler#equalityFunction:377 -> EditionRules.comparisonFunction
+      com.legend.compiler.spec.SpecCompiler#keptForItsTypes:395 -> Typer.keptForItsTypes
+      com.legend.compiler.spec.Typer#accessProperty:1935 -> EditionRules.traceWords
+      com.legend.compiler.spec.Typer#doorsOwn:406 -> EditionRules.comparisonFunction
+      com.legend.compiler.spec.Typer#doorsOwn:407 -> EditionRules.calledFunction
+      com.legend.compiler.spec.Typer#doorsOwn:413 -> EditionRules.typedFunction
+      com.legend.compiler.spec.Typer#inEdition:188 -> EditionRules.crossTypes
+      com.legend.compiler.spec.Typer#ruleAtTheCall:245 -> EditionRules.crossTypes
+      com.legend.compiler.spec.edition.OutsideAStoreQuery#acrossTypesAsPure:63 -> EditionRules.crossTypes
+      com.legend.compiler.spec.edition.OutsideAStoreQuery#call:29 -> EditionRules.puresOwn
+      com.legend.compiler.spec.edition.OutsideAStoreQuery#node:90 -> EditionRules.puresOwn
+
+M4 FLAGS (a hook type's "what am I" methods)
+  com.legend.compiler.spec.CrossTypeRule#answersAKeptComparisonByItsTypes
+  com.legend.compiler.spec.CrossTypeRule#readsBodies
+  com.legend.compiler.spec.edition.EditionRows#edition
+  com.legend.compiler.spec.edition.EditionRows#impossibleCastIsTheDatabases
+  com.legend.server.LegendHttpServer$Routes#rawPath
+  com.legend.sql.dialect.AnsiSqlRenderer#floatLiteralKind
+  com.legend.sql.dialect.AnsiSqlRenderer#labelsResults
+  com.legend.sql.dialect.AnsiSqlRenderer#supportsQualify
+  com.legend.sql.dialect.AnsiSqlRenderer#writesGridReports
+  com.legend.sql.dialect.DuckDb#inProcess
+  com.legend.sql.dialect.DuckDb#keysSnapshot
+  com.legend.sql.dialect.DuckDb#supportsQualify
+  com.legend.sql.dialect.DuckDb#writesGridReports
+  com.legend.sql.dialect.Postgres#keysSnapshot
+  com.legend.sql.dialect.Postgres#needsStaticPivot
+  com.legend.sql.dialect.SqlDialect#dropsStagedTablesWithTheirTransaction
+  com.legend.sql.dialect.SqlDialect#floatLiteralKind
+  com.legend.sql.dialect.SqlDialect#inProcess
+  com.legend.sql.dialect.SqlDialect#keysSnapshot
+  com.legend.sql.dialect.SqlDialect#needsStaticPivot
+  com.legend.sql.dialect.SqlDialect#relational
+  com.legend.sql.dialect.SqlDialect#stagesSharedRelations
+  com.legend.sql.dialect.SqlDialect#writesEachReadOfAWithAgain
+  com.legend.testexecutionplan.Edge#records
+
+M5 FUNCTION DOORS (a code unit or field of the core's or the test runner's typed as a JDK function, filled by the edge)
+  com.legend.compiler.spec.AssertConditions.unrolledElement(com.legend.compiler.spec.SpecCompiler, java.util.List, com.legend.compiler.spec.typed.TypedLambda, com.legend.compiler.spec.typed.TypedSpec, java.util.function.BiFunction)   x1   (a product caller too)
+      com.legend.compat.SqlTextAtTheDoor#unrolledOrNull:368
+  com.legend.compiler.spec.typed.ExecutionContext$Reader.bind(java.util.function.UnaryOperator)   x2   (a product caller too)
+      com.legend.compat.SqlTextAtTheDoor#producerOver:668
+      com.legend.edge.RuntimeContexts#boundContext:45
+  com.legend.compiler.spec.typed.TypedSpec.mapChildren(java.util.function.UnaryOperator)   x1   (a product caller too)
+      com.legend.compat.UpstreamDdlTexts#answered:53
+  com.legend.result.ArrowWriter.<init>(java.io.OutputStream, java.util.function.Function)   x3   (a product caller too)
+      com.legend.edge.EngineAnswers#arrow:90
+      com.legend.edge.EngineAnswers#arrow:94
+      com.legend.edge.HostAnswers#arrowAnswer:85
+  com.legend.server.LiteV1Api$Models.with(java.lang.String, java.util.function.Function)   x1   (a product caller too)
+      com.legend.edge.ModelInput$Text#with:48
+  com.legend.testdatagen.TestDataPlanner.underMapping(com.legend.protocol.spec.LambdaFunction, java.lang.String, java.lang.String, java.util.function.Function)   x1   (a product caller too)
+      com.legend.edge.TestDataRoutes#seed:477
+  planner.Boundary.withModelText(java.lang.String, java.util.function.Function)   x1   (the edge's alone)
+      com.legend.edge.wasm.EdgeBoundary$1#with:50
+  planner.Folded.http(java.util.function.Supplier)   x4   (the edge's alone)
+      com.legend.edge.wasm.EngineExports#executeArrowAnswerOrError:47
+      com.legend.edge.wasm.EngineExports#executeJsonAnswerOrError:40
+      com.legend.edge.wasm.EngineExports#executeJsonPlanOrError:33
+      com.legend.edge.wasm.EngineExports#pureV1OrError:27
+
+M6 FLAG DOORS (a code unit of the core's or the test runner's with a boolean or enumeration parameter, called by the edge)
+  com.legend.Compiler.compileFailures(com.legend.protocol.Protocol$PureModelContextData, com.legend.compiler.spec.edition.Edition)   x1   (a product caller too)
+      com.legend.edge.ModelInput$Data#compileFailures:77
+  com.legend.Compiler.compileFailures(java.lang.String, com.legend.parser.GrammarLevel, com.legend.compiler.spec.edition.Edition)   x1   (a product caller too)
+      com.legend.edge.ModelInput$Text#compileFailures:53
+  com.legend.Compiler.compileModel(java.lang.String, com.legend.parser.GrammarLevel)   x1   (a product caller too)
+      com.legend.edge.ModelInput$Text#compile:40
+  com.legend.TypedQuery.inEdition(com.legend.compiler.spec.edition.Edition)   x4   (the edge's alone)
+      com.legend.edge.EngineComparisons#asTheDatabases:24
+      com.legend.edge.EngineComparisons#query:35
+      com.legend.edge.EngineComparisons#query:41
+      com.legend.edge.PureComparisons#asPures:29
+  com.legend.database.Databases.dialect(com.legend.model.ConnectionDefinition$DatabaseType, java.util.List)   x1   (a product caller too)
+      com.legend.compat.HarnessText#writer:58
+  com.legend.database.PlanStyle.dialect(com.legend.model.ConnectionDefinition$DatabaseType)   x1   (a product caller too)
+      com.legend.edge.PureText#dialect:161
+  com.legend.error.ModelException.<init>(com.legend.error.LegendCompileException$Phase, java.lang.String)   x2   (a product caller too)
+      com.legend.compat.UpstreamTestBodies#asOne:558
+      com.legend.compat.UpstreamTestBodies#asOne:563
+  com.legend.executionplan.DataStores.read(com.legend.executionplan.DataRef$Namespace, java.lang.String)   x1   (a product caller too)
+      com.legend.compat.CompatEdge#bytes:102
+  com.legend.json.Json$Obj.getBoolOr(java.lang.String, boolean)   x1   (a product caller too)
+      com.legend.edge.TestDataRoutes#testData:346
+  com.legend.json.Json$Writer.writeBool(boolean)   x1   (a product caller too)
+      com.legend.edge.Presenter#writeEngine:80
+  com.legend.json.Json.bool(boolean)   x2   (a product caller too)
+      com.legend.edge.Presenter#engine:58
+      com.legend.edge.Presenter#structure:108
+  com.legend.protocol.ModelComposer.model(com.legend.protocol.Protocol$PureModelContextData, com.legend.protocol.PureComposer$Style)   x1   (a product caller too)
+      com.legend.edge.PureV1Routes#jsonToGrammarModel:162
+  com.legend.protocol.PureComposer.lambda(com.legend.json.Json$Obj, com.legend.protocol.PureComposer$Style)   x1   (a product caller too)
+      com.legend.edge.PureV1Routes#jsonToGrammarLambdaBatch:176
+  com.legend.protocol.PureComposer.lambda(java.lang.String, com.legend.protocol.PureComposer$Style)   x1   (the edge's alone)
+      com.legend.edge.PureV1Routes#jsonToGrammarLambda:146
+  com.legend.sql.SqlExpr$Call.of(com.legend.sql.SqlFn, [Lcom.legend.sql.SqlExpr;)   x3   (a product caller too)
+      com.legend.edge.TestDataRoutes#upstreamKeyText:366
+      com.legend.edge.TestDataRoutes#upstreamKeyText:369
+      com.legend.edge.TestDataRoutes#upstreamKeyText:370
+  com.legend.test.Audience.options(boolean)   x1   (a product caller too)
+      com.legend.compat.ServiceTestRunner#runOne:302
+  com.legend.testdatagen.TestDataPlanner.plan(com.legend.compiler.element.ModelContext, com.legend.protocol.spec.LambdaFunction, java.lang.String, java.util.List, com.legend.testdatagen.TestDataGenerator$MilestoningDates, boolean, com.legend.testdatagen.TestDataPlanner$Views, com.legend.testdatagen.TestDataPlanner$Seed, com.legend.testdatagen.LitePrinting)   x1   (a product caller too)
+      com.legend.edge.TestDataRoutes#testData:345
+  com.legend.testdatagen.TestDataPlanner.seed(com.legend.compiler.element.ModelContext, com.legend.protocol.spec.LambdaFunction, java.lang.String, boolean, com.legend.testdatagen.TestDataPlanner$Queries)   x1   (a product caller too)
+      com.legend.edge.TestDataRoutes#seed:475
+  com.legend.testexecutionplan.TestCensus.inc(com.legend.testexecutionplan.TestCensus$Key)   x1   (a product caller too)
+      com.legend.compat.CompiledPureHostForms#withinUlps:35
+  com.legend.values.PureDateLiteral$Precision.atLeast(com.legend.values.PureDateLiteral$Precision)   x6   (a product caller too)
+      com.legend.edge.Presenter#engineDay:294
+      com.legend.edge.Presenter#engineJson:302
+      com.legend.edge.Presenter#legendPure:449
+      com.legend.edge.Presenter#pureZoned:461
+      com.legend.edge.Presenter#structure:110
+      com.legend.edge.PureValueText#hasTime:174
+  record com.legend.compiler.spec.edition.EditionRows$WhenTyped.<init>(com.legend.compiler.spec.edition.EditionRows$Fact, com.legend.model.FunctionId)   x11   (the edge's alone)
+      com.legend.edge.EngineEditionRows#typed:239
+      com.legend.edge.EngineEditionRows#typed:240
+      com.legend.edge.EngineEditionRows#typed:244
+      com.legend.edge.EngineEditionRows#typed:245
+      com.legend.edge.EngineEditionRows#typed:247
+      com.legend.edge.EngineEditionRows#typed:250
+      com.legend.edge.EngineEditionRows#typed:252
+      com.legend.edge.PureEditionRows#<clinit>:76
+      com.legend.edge.PureEditionRows#<clinit>:84
+      com.legend.edge.PureEditionRows#typed:95
+      com.legend.edge.UpstreamTies#tie:88
+  record com.legend.compiler.spec.edition.EditionRows$WhenTyped.<init>(com.legend.compiler.spec.edition.EditionRows$Fact, com.legend.model.FunctionId, java.lang.String)   x1   (a product caller too)
+      com.legend.edge.EmptyCellTexts#each:61
+  record com.legend.compiler.spec.typed.ExecutionContext$PostProcessors.<init>(java.util.Map, boolean, boolean)   x1   (a product caller too)
+      com.legend.compat.SqlTextAtTheDoor#nonExecutable:712
+  record com.legend.compiler.spec.typed.ExecutionContext.<init>(java.util.Optional, java.util.Optional, java.util.List, java.util.Map, java.util.List, java.util.List, java.lang.String, java.lang.String, boolean, java.util.List, com.legend.compiler.spec.typed.ExecutionContext$PostProcessors, java.util.Set)   x1   (a product caller too)
+      com.legend.compat.SqlTextAtTheDoor#nonExecutable:712
+  record com.legend.compiler.spec.typed.TypedCBoolean.<init>(boolean, com.legend.compiler.element.type.ExprType)   x4   (a product caller too)
+      com.legend.compat.LineageTreeLines#asLines:104
+      com.legend.compat.SqlTextReferee#refereeBindings:140
+      com.legend.compat.UpstreamPrints#literal:100
+      com.legend.edge.PureCrossTypes#falseOf:129
+  record com.legend.compiler.spec.typed.TypedCrossTypeComparison.<init>(com.legend.compiler.spec.typed.TypedSpec, com.legend.compiler.spec.typed.TypedCrossTypeComparison$Kind, java.lang.String, com.legend.compiler.element.type.Type, com.legend.compiler.element.type.Type, com.legend.protocol.SourceInfo)   x1   (a product caller too)
+      com.legend.edge.PureCrossTypes#atTheCall:72
+  record com.legend.executionplan.ExecutionPlan$Column.<init>(java.lang.String, java.lang.String, com.legend.executionplan.ExecutionPlan$Multiplicity, java.lang.String, com.legend.sql.SqlDdl$ColumnType, com.legend.executionplan.ExecutionPlan$Precision)   x1   (a product caller too)
+      com.legend.edge.PureV1Writer#printed:130
+  record com.legend.model.ConnectionDefinition.<init>(java.lang.String, java.lang.String, com.legend.model.ConnectionDefinition$DatabaseType, com.legend.model.ConnectionSpecification, com.legend.model.AuthenticationSpec)   x1   (a product caller too)
+      com.legend.compat.ServiceTestRunner#testRuntime:490
+  record com.legend.protocol.spec.AppliedFunction.<init>(java.lang.String, java.util.List, java.util.List, com.legend.protocol.SourceInfo, boolean, boolean, boolean)   x2   (a product caller too)
+      com.legend.compat.UpstreamPrints#legendQueryAt:436
+      com.legend.compat.UpstreamPrints#withSides:538
+  record com.legend.protocol.spec.KeyExpression.<init>(com.legend.protocol.spec.ValueSpecification, boolean, boolean)   x1   (a product caller too)
+      com.legend.compat.UpstreamPrints#legendQueryAt:429
+  record com.legend.sql.SqlDdl$CreateSchema.<init>(java.lang.String, boolean)   x3   (a product caller too)
+      com.legend.edge.EnginePlans#ddlText:60
+      com.legend.edge.EngineSeedText#setUpDataSqlsText:63
+      com.legend.edge.EngineSeedText#setUpDataSqlsText:66
+  record com.legend.sql.SqlDdl$DropSchema.<init>(java.lang.String, boolean)   x3   (the edge's alone)
+      com.legend.edge.EnginePlans#ddlText:59
+      com.legend.edge.EngineSeedText#setUpDataSqlsText:62
+      com.legend.edge.EngineSeedText#setUpDataSqlsText:65
+  record com.legend.sql.SqlExpr$BoolLit.<init>(boolean)   x1   (a product caller too)
+      com.legend.edge.EngineSeedText#cell:290
+  record com.legend.sql.SqlExpr$Case.<init>(java.util.List, com.legend.sql.SqlExpr, com.legend.sql.SqlExpr$Reason)   x1   (a product caller too)
+      com.legend.edge.TestDataRoutes#upstreamKeyText:369
+  record com.legend.sql.SqlExpr$Cast.<init>(com.legend.sql.SqlExpr, com.legend.sql.SqlType, com.legend.sql.SqlExpr$Reason)   x2   (a product caller too)
+      com.legend.edge.TestDataRoutes#seedJson:311
+      com.legend.edge.TestDataRoutes#upstreamKeyText:366
+  record com.legend.sql.SqlExpr$JsonArrayAgg$Key.<init>(com.legend.sql.SqlExpr, boolean)   x1   (a product caller too)
+      com.legend.edge.TestDataRoutes#seedJson:299
+  record com.legend.sql.SqlSelect.<init>(java.util.List, boolean, com.legend.sql.SqlSource, com.legend.sql.SqlExpr, java.util.List, com.legend.sql.SqlExpr, com.legend.sql.SqlExpr, java.util.List, java.lang.Long, java.lang.Long, java.util.List)   x1   (a product caller too)
+      com.legend.edge.TestDataRoutes#seedJson:314
+  record com.legend.testexecutionplan.PrintedAnswer$BooleanValue.<init>(java.lang.Boolean)   x1   (the edge's alone)
+      com.legend.compat.PrintedSides#answer:216
+
+M7 EDGE-ONLY TYPES CHECKED OUTSIDE THE EDGE
+  com.legend.compiler.spec.OrderView#of:149 instanceof com.legend.compiler.spec.typed.TypedPrinted
+  com.legend.compiler.spec.StatementEffects#isVerdictCall:137 instanceof com.legend.compiler.spec.typed.TypedJudgedAtEdge
+  (at its hook's place) com.legend.compiler.spec.edition.EditionRules#firstThatHolds:103 cast com.legend.compiler.spec.edition.EditionRows$WhenTyped
+  (at its hook's place) com.legend.compiler.spec.edition.EditionRules#installed:37 cast com.legend.compiler.spec.edition.EditionRows
+  (at its hook's place) com.legend.compiler.spec.edition.EditionRules#puresOwn:192 cast com.legend.compiler.spec.edition.EditionRows
+  (at its hook's place) com.legend.compiler.spec.edition.EditionRules#puresOwn:199 cast com.legend.compiler.spec.edition.EditionRows
+  (at its hook's place) com.legend.compiler.spec.edition.EditionRules#rows:50 cast com.legend.compiler.spec.edition.EditionRows
+  com.legend.compiler.spec.edition.OfTheDatabase#settle:56 cast com.legend.compiler.spec.edition.EditionRows$DatabaseRow
+  com.legend.compiler.spec.edition.OfTheDatabase#where:35 cast com.legend.compiler.spec.edition.EditionRows
+  com.legend.lowering.CollectionLanes#valueLane:107 switch_label com.legend.compiler.spec.typed.TypedJudgedAtEdge
+  com.legend.lowering.CollectionLanes#valueLane:107 switch_label com.legend.compiler.spec.typed.TypedPrinted
+  com.legend.lowering.Lowerer#scalar:3987 instanceof com.legend.compiler.spec.typed.TypedPrinted
+  com.legend.lowering.Lowerer#scalar:3994 instanceof com.legend.compiler.spec.typed.TypedJudgedAtEdge
+  (at its hook's place) com.legend.server.LegendHttpServer#configured:621 cast com.legend.server.MountProvider
+  (held by EdgeOnlyDataTest) com.legend.sql.dialect.AnsiSqlRenderer#render:2592 switch_label com.legend.sql.SqlDdl$DropSchema
+  (held by EdgeOnlyDataTest) com.legend.sql.dialect.BigQuery#render:3157 switch_label com.legend.sql.SqlDdl$DropSchema
+  (held by EdgeOnlyDataTest) com.legend.sql.dialect.MongoDb#render:2791 switch_label com.legend.sql.SqlDdl$DropSchema
+  (held by EdgeOnlyDataTest) com.legend.sql.dialect.SQLite#render:3372 switch_label com.legend.sql.SqlDdl$DropSchema
+  com.legend.testexecutionplan.TestPlanJson#extension:375 cast com.legend.testexecutionplan.ExtensionCodec
+  com.legend.testexecutionplan.TestPlanJson#lambda$extensions$0:364 cast com.legend.testexecutionplan.Extension
+  com.legend.testexecutionplan.TestPlanJson#readExtension:387 cast com.legend.testexecutionplan.ExtensionCodec
+  com.legend.testexecutionplan.TestPlanJson$Codecs#load:352 cast com.legend.testexecutionplan.ExtensionCodec
+  com.legend.testplan.AssertVerdicts#listenerName:310 instanceof com.legend.compiler.spec.typed.TypedJudgedAtEdge
+  com.legend.testplan.AssertVerdicts#planHost:739 instanceof com.legend.compiler.spec.typed.TypedJudgedAtEdge
+  com.legend.testplan.HostJudge#planJsonStringsEqual:381 instanceof com.legend.compiler.spec.typed.TypedPrinted
+  com.legend.testplan.JudgePlans#edgeRecord:203 instanceof com.legend.testexecutionplan.Extension
+  com.legend.testplan.JudgePlans#plannedSide:219 instanceof com.legend.compiler.spec.typed.TypedPrinted
+  com.legend.testplan.JudgePlans#plannedSide:222 instanceof com.legend.testexecutionplan.Extension
+  com.legend.testplan.TestPlanner#carriesRows:278 instanceof com.legend.compiler.spec.typed.TypedJudgedAtEdge
+  the edge-only types (21):
+    com.legend.compiler.spec.NativeDispatch$RoutineCall  [made by the edge alone: compiler.spec.NativeDispatch$RoutineCall]
+    com.legend.compiler.spec.edition.EditionRows  [edge.EngineEditionRows; edge.PureEditionRows]
+    com.legend.compiler.spec.edition.EditionRows$DatabaseRow  [made by the edge alone: compiler.spec.edition.EditionRows$DatabaseRow]
+    com.legend.compiler.spec.edition.EditionRows$TraceWords  [made by the edge alone: compiler.spec.edition.EditionRows$TraceWords]
+    com.legend.compiler.spec.edition.EditionRows$WhenTyped  [made by the edge alone: compiler.spec.edition.EditionRows$WhenTyped]
+    com.legend.compiler.spec.typed.TypedJudgedAtEdge  [made by the edge alone: compiler.spec.typed.TypedJudgedAtEdge]
+    com.legend.compiler.spec.typed.TypedJudgedAtEdge$Judgment  [compat.SqlTextAtTheDoor]
+    com.legend.compiler.spec.typed.TypedPrinted  [made by the edge alone: compiler.spec.typed.TypedPrinted]
+    com.legend.compiler.spec.typed.TypedPrinted$Print  [compat.PrintedSides]
+    com.legend.server.LegendHttpServer  [made by the edge alone: server.LegendHttpServer]
+    com.legend.server.MountProvider  [edge.EngineMount]
+    com.legend.sql.SqlDdl$DropSchema  [made by the edge alone: sql.SqlDdl$DropSchema]
+    com.legend.testdatagen.TestDataPlanner$SeedFacts  [made by the edge alone: testdatagen.TestDataPlanner$SeedFacts]
+    com.legend.testexecutionplan.EnumFacts  [made by the edge alone: testexecutionplan.EnumFacts]
+    com.legend.testexecutionplan.Extension  [compat.EffectTexts; compat.PrintedSides; compat.RefereeLoad; compat.SqlTextAtTheDoor]
+    com.legend.testexecutionplan.ExtensionCodec  [compat.EdgeCodec]
+    com.legend.testexecutionplan.PrintedAnswer  [made by the edge alone: testexecutionplan.PrintedAnswer$BooleanValue; made by the edge alone: testexecutionplan.PrintedAnswer$IntegerValue; made by the edge alone: testexecutionplan.PrintedAnswer$Lines; made by the edge alone: testexecutionplan.PrintedAnswer$Text]
+    com.legend.testexecutionplan.PrintedAnswer$BooleanValue  [made by the edge alone: testexecutionplan.PrintedAnswer$BooleanValue]
+    com.legend.testexecutionplan.PrintedAnswer$IntegerValue  [made by the edge alone: testexecutionplan.PrintedAnswer$IntegerValue]
+    com.legend.testexecutionplan.PrintedAnswer$Lines  [made by the edge alone: testexecutionplan.PrintedAnswer$Lines]
+    com.legend.testexecutionplan.PrintedAnswer$Text  [made by the edge alone: testexecutionplan.PrintedAnswer$Text]
+
+PER HOOK TYPE
+
+com.legend.compiler.spec.CrossTypeRule  [implemented by the edge]
+    place: TYPE_CHECKER (LAYER) at com.legend.compiler.spec.Typer
+    OUTSIDE  com.legend.compiler.spec.edition.OutsideAStoreQuery#acrossTypesAsPure:63 -> inBody
+    at place com.legend.compiler.spec.Typer#compared:375 -> readsBodies
+    at place com.legend.compiler.spec.Typer#compared:369 -> readsBodies
+    at place com.legend.compiler.spec.Typer#atTheCall:485 -> atTheCall
+    at place com.legend.compiler.spec.Typer#keptForItsTypes:492 -> answersAKeptComparisonByItsTypes
+    at place com.legend.compiler.spec.Typer#comparedWhereItStands:471 -> inBody
+    at place com.legend.compiler.spec.Typer#comparedWhereItStands:462 -> atTheCall
+    at place com.legend.compiler.spec.Typer#comparedWhereItStands:478 -> inQuery
+    at place com.legend.compiler.spec.Typer#comparedWhereItStands:455 -> atRunTime
+    at place com.legend.compiler.spec.Typer#comparedWhereItStands:474 -> inGenericBody
+    at place com.legend.compiler.spec.Typer#comparedWhereItStands:460 -> atRunTime (a method reference)
+    way in   com.legend.compiler.spec.SpecCompiler#atTheCall:389 -> Typer.atTheCall
+    way in   com.legend.compiler.spec.SpecCompiler#comparedAsInAQuery:368 -> Typer.compared
+    way in   com.legend.compiler.spec.SpecCompiler#keptForItsTypes:395 -> Typer.keptForItsTypes
+    way in   com.legend.compiler.spec.Overloads#applyGeneric:151 -> Typer.compared
+
+com.legend.compiler.spec.OrderedAsserts$AtAssert  [implemented by the edge]
+    place: UNPLACED
+    OUTSIDE  com.legend.compiler.spec.OrderedAsserts#rewrite:68 -> apply
+    OUTSIDE  com.legend.compiler.spec.OrderedAsserts#rewrite:83 -> apply
+    OUTSIDE  com.legend.testplan.BodyDriver#helperAssertRoot:301 -> OrderedAsserts.rewrite (a wrapper)
+
+com.legend.compiler.spec.edition.EditionRows  [implemented by the edge]
+    place: TYPE_CHECKER (LAYER) at com.legend.compiler.spec.edition.EditionRules
+    OUTSIDE  com.legend.compiler.spec.edition.OfTheDatabase#where:36 -> databaseRows
+    at place com.legend.compiler.spec.edition.EditionRules#calledFunction:80 -> calledFunctions
+    at place com.legend.compiler.spec.edition.EditionRules#typedFunction:92 -> typedFunctions
+    at place com.legend.compiler.spec.edition.EditionRules#castIsItsOwnFunction:150 -> impossibleCastIsTheDatabases
+    at place com.legend.compiler.spec.edition.EditionRules#traceWords:170 -> traceWords
+    at place com.legend.compiler.spec.edition.EditionRules#crossTypes:71 -> crossTypes
+    at place com.legend.compiler.spec.edition.EditionRules#puresOwn:194 -> outsideFunctions
+    at place com.legend.compiler.spec.edition.EditionRules#puresOwn:200 -> calledFunctions
+    at place com.legend.compiler.spec.edition.EditionRules#installed:38 -> edition
+    at place com.legend.compiler.spec.edition.EditionRules#installed:42 -> edition
+    at place com.legend.compiler.spec.edition.EditionRules#installed:41 -> edition
+    at place com.legend.compiler.spec.edition.EditionRules#comparisonFunction:179 -> comparisonFunction
+    at place com.legend.compiler.spec.edition.EditionRules#generatedTimestampText:160 -> generatedTimestampText
+    way in   com.legend.compiler.spec.edition.OutsideAStoreQuery#node:90 -> EditionRules.puresOwn
+    way in   com.legend.compiler.spec.edition.OutsideAStoreQuery#call:29 -> EditionRules.puresOwn
+    way in   com.legend.compiler.spec.edition.OutsideAStoreQuery#acrossTypesAsPure:63 -> EditionRules.crossTypes
+    way in   com.legend.compiler.spec.SpecCompiler#equalityFunction:377 -> EditionRules.comparisonFunction
+    way in   com.legend.compiler.spec.SpecCompiler#<init>:66 -> EditionRules.crossTypes
+    way in   com.legend.compiler.spec.GenerateTestDataChecker#timestampText:41 -> EditionRules.generatedTimestampText
+    way in   com.legend.compiler.spec.CastChecker#check:73 -> EditionRules.castIsItsOwnFunction
+    way in   com.legend.compiler.spec.Typer#doorsOwn:407 -> EditionRules.calledFunction
+    way in   com.legend.compiler.spec.Typer#doorsOwn:413 -> EditionRules.typedFunction
+    way in   com.legend.compiler.spec.Typer#doorsOwn:406 -> EditionRules.comparisonFunction
+    way in   com.legend.compiler.spec.Typer#inEdition:188 -> EditionRules.crossTypes
+    way in   com.legend.compiler.spec.Typer#accessProperty:1935 -> EditionRules.traceWords
+    way in   com.legend.compiler.spec.Typer#ruleAtTheCall:245 -> EditionRules.crossTypes
+
+com.legend.compiler.spec.typed.TypedJudgedAtEdge$Judgment  [implemented by the edge]
+    place: UNPLACED
+
+com.legend.compiler.spec.typed.TypedPrinted$Print  [implemented by the edge]
+    place: UNPLACED
+    OUTSIDE  com.legend.testplan.JudgePlans#plannedSide:224 -> getClass
+    OUTSIDE  com.legend.testplan.HostAsserts#planBranch:247 -> JudgePlans.plannedSide (a wrapper)
+    OUTSIDE  com.legend.testplan.HostSides#plan:177 -> JudgePlans.plannedSide (a wrapper)
+    OUTSIDE  com.legend.testplan.DatabaseAsserts#plan:214 -> JudgePlans.plannedSide (a wrapper)
+    OUTSIDE  com.legend.testplan.EdgeJudgedPlans#plan:50 -> JudgePlans.plannedSide (a wrapper)
+
+com.legend.database.PlanStyle$Writers  [implemented by the edge]
+    place: UNPLACED
+    OUTSIDE  com.legend.database.PlanStyle#dialect:72 -> of
+    OUTSIDE  com.legend.planner.PlanMaker#decide:550 -> PlanStyle.dialect (an instance wrapper)
+    OUTSIDE  com.legend.planner.SystemRoutes$Route#dialect:32 -> PlanStyle.dialect (an instance wrapper)
+    OUTSIDE  com.legend.testplan.TestPlanner#plan:50 -> PlanStyle.dialect (an instance wrapper)
+    OUTSIDE  com.legend.Compiler#lowerResolved:966 -> PlanStyle.dialect (an instance wrapper)
+    OUTSIDE  com.legend.planner.SystemCatalog#dialect:38 -> PlanStyle.dialect (an instance wrapper)
+    OUTSIDE  com.legend.testplan.BodyDriver$ExecEnv#withTarget:160 -> PlanStyle.dialect (an instance wrapper)
+    OUTSIDE  com.legend.planner.PlanEnv#floatLiteralKind:79 -> PlanStyle.dialect (an instance wrapper)
+    OUTSIDE  com.legend.planner.PlanAllocations#activityLite:149 -> PlanStyle.dialect (an instance wrapper)
+
+com.legend.error.ErrorRecord$Words  [implemented by the edge]
+    place: PRESENTER (LAYER) at com.legend.error.ErrorRecord
+    at place com.legend.error.ErrorRecord#sentence:63 -> of
+    way in   com.legend.setup.ProjectData#fillSteps:130 -> ErrorRecord.sentence
+    way in   com.legend.error.AssertFailed#<init>:28 -> ErrorRecord.sentence
+    way in   com.legend.testdatagen.TestDataPlanner#same:1100 -> ErrorRecord.sentence
+    way in   com.legend.testdatagen.TestDataPlanner#same:1087 -> ErrorRecord.sentence
+    way in   com.legend.testdatagen.TestDataPlanner#same:1079 -> ErrorRecord.sentence
+    way in   com.legend.error.DataError#<init>:70 -> ErrorRecord.sentence
+    way in   com.legend.testexecutionplan.Failure#message:87 -> ErrorRecord.sentence
+    way in   com.legend.result.RaiseWords#sentence:45 -> ErrorRecord.sentence
+    way in   com.legend.error.LegendCompileException#<init>:67 -> ErrorRecord.sentence
+    way in   com.legend.error.LegendCompileException#<init>:50 -> ErrorRecord.sentence
+    way in   com.legend.exec.PlanSessions#refuseUnrun:225 -> ErrorRecord.sentence
+    way in   com.legend.exec.PlanSessions#refuseRefused:480 -> ErrorRecord.sentence
+    way in   com.legend.testexecutionplan.Failures#of:74 -> ErrorRecord.sentence
+    way in   com.legend.testexecutionplan.Failures#of:70 -> ErrorRecord.sentence
+
+com.legend.result.ResultSink  [implemented by the edge]
+    place: PRESENTER (LAYER) at com.legend.result.Batcher
+    OUTSIDE  com.legend.result.Output#told:66 -> answers
+    at place com.legend.result.Batcher#start:43 -> columns
+    at place com.legend.result.Batcher#row:53 -> batch
+    at place com.legend.result.Batcher#end:67 -> end
+    at place com.legend.result.Batcher#end:65 -> batch
+    way in   com.legend.exec.PlanRunner$Streamed#end:305 -> Batcher.end
+    way in   com.legend.exec.PlanRunner$Streamed#end:303 -> Batcher.start
+    way in   com.legend.exec.PlanRunner$Streamed#row:297 -> Batcher.row
+    way in   com.legend.exec.PlanRunner$Streamed#row:295 -> Batcher.start
+    way in   com.legend.testexec.SideShapes#host:86 -> Batcher.start
+    way in   com.legend.testexec.SideShapes#host:90 -> Batcher.end
+    way in   com.legend.testexec.SideShapes#host:88 -> Batcher.row
+    way in   com.legend.result.HostRows#stream:61 -> Batcher.end
+    way in   com.legend.result.HostRows#stream:59 -> Batcher.row
+    way in   com.legend.result.HostRows#stream:44 -> Batcher.start
+
+com.legend.server.LegendHttpServer$Mount  [implemented by the edge]
+    place: DOOR_INPUT (POINT) at com.legend.server.LegendHttpServer
+    at place com.legend.server.LegendHttpServer#<init>:128 -> routes
+
+com.legend.server.LegendHttpServer$Routes  [implemented by the edge]
+    place: DOOR_INPUT (POINT) at com.legend.server.LegendHttpServer
+    at place com.legend.server.LegendHttpServer#<init>:129 -> prefix
+    at place com.legend.server.LegendHttpServer$ModuleHandler#handle:355 -> rawPath
+    at place com.legend.server.LegendHttpServer$ModuleHandler#handle:355 -> answer
+
+com.legend.server.LiteV1Api$Models  [implemented by the edge]
+    place: UNPLACED
+    OUTSIDE  com.legend.server.LiteV1Api#operate:159 -> with
+    OUTSIDE  com.legend.server.LiteV1Api#operate:165 -> with
+    OUTSIDE  com.legend.server.LiteV1Api#operate:180 -> with
+    OUTSIDE  com.legend.server.LiteV1Planning#queryRun:155 -> with
+    OUTSIDE  planner.Boundary#operate:108 -> LiteV1Api.operate (a wrapper)
+    OUTSIDE  com.legend.server.LiteV1Api#route:123 -> LiteV1Planning.queryRun (a wrapper)
+
+com.legend.server.LiteV1Api$Runner  [implemented by the edge]
+    place: UNPLACED
+
+com.legend.server.LiteV1Planning$Runner  [implemented by the edge]
+    place: UNPLACED
+    OUTSIDE  com.legend.server.LiteV1Planning#queryRun:160 -> run
+    OUTSIDE  com.legend.server.LiteV1Api#route:123 -> LiteV1Planning.queryRun (a wrapper)
+
+com.legend.server.MountProvider  [implemented by the edge]
+    place: DOOR_INPUT (POINT) at com.legend.server.LegendHttpServer
+    at place com.legend.server.LegendHttpServer#configured:623 -> mount
+    at place com.legend.server.LegendHttpServer#configured:625 -> engine
+    at place com.legend.server.LegendHttpServer#configured:622 -> engine
+
+com.legend.sql.dialect.AnsiSqlRenderer  [implemented by the edge]
+    place: UNPLACED
+    OUTSIDE  com.legend.sql.dialect.MongoDbPipeline#baseOf:111 -> refuseUnread
+    OUTSIDE  com.legend.sql.dialect.MongoDbPipeline#source:405 -> refuseUnread
+    OUTSIDE  com.legend.sql.dialect.DuckDbSpellings#timeBucket:58 -> part
+    OUTSIDE  com.legend.sql.dialect.InformationSchemaCatalog#typeCase:105 -> stringLit
+    OUTSIDE  com.legend.sql.dialect.InformationSchemaCatalog#like:112 -> stringLit
+    OUTSIDE  com.legend.sql.dialect.InformationSchemaCatalog#write:65 -> stringLit
+    OUTSIDE  com.legend.sql.dialect.InformationSchemaCatalog#write:65 -> stringLit
+    OUTSIDE  com.legend.sql.dialect.InformationSchemaCatalog#write:75 -> quoteChar
+    OUTSIDE  com.legend.sql.dialect.H2#catalog:300 -> InformationSchemaCatalog.write (a wrapper)
+    OUTSIDE  com.legend.sql.dialect.DuckDb#call:559 -> DuckDbSpellings.timeBucket (a wrapper)
+    OUTSIDE  com.legend.sql.dialect.DuckDb#catalog:924 -> InformationSchemaCatalog.write (a wrapper)
+
+com.legend.sql.dialect.DuckDb  [a concrete type the edge subclasses (DuckDb)]
+    place: UNPLACED
+    OUTSIDE  com.legend.sql.dialect.DuckDbHostOperations#physicalName:33 -> physicalName
+    OUTSIDE  com.legend.sql.dialect.DuckDbHostOperations#columns:190 -> copySelectList
+
+com.legend.sql.dialect.Postgres  [a concrete type the edge subclasses (Postgres)]
+    place: UNPLACED
+
+com.legend.sql.dialect.SqlDialect  [implemented by the edge]
+    place: UNPLACED
+    OUTSIDE  com.legend.testplan.DatabaseJudge#planSide:504 -> renderStatement
+    OUTSIDE  com.legend.setup.CsvSeed$Step#texts:74 -> render
+    OUTSIDE  com.legend.setup.CsvSeed$Step#texts:73 -> render
+    OUTSIDE  com.legend.sql.dialect.HostOperations#of:68 -> hostOperations
+    OUTSIDE  planner.Boundary#catalogColumnsSql:713 -> catalogColumnsQuery
+    OUTSIDE  planner.Boundary#sessionSetup:721 -> sessionSetup
+    OUTSIDE  com.legend.setup.RowLoad#written:112 -> render
+    OUTSIDE  com.legend.setup.RowLoad#refuseFinerThanKept:221 -> timestampColumnDigits
+    OUTSIDE  com.legend.setup.RowLoad#refuseFinerThanKept:231 -> getClass
+    OUTSIDE  com.legend.planner.PlanMaker#planStatement:708 -> renderStatement
+    OUTSIDE  com.legend.planner.PlanMaker#planStatement:728 -> renderStatement
+    OUTSIDE  com.legend.planner.PlanMaker#project:1325 -> getClass
+    OUTSIDE  com.legend.planner.PlanMaker#stagedShared:745 -> stagesSharedRelations
+    OUTSIDE  com.legend.planner.PlanMaker#stagedShared:741 -> writesEachReadOfAWithAgain
+    OUTSIDE  com.legend.planner.PlanMaker#stagedLet:649 -> renderStatement
+    OUTSIDE  com.legend.planner.PlanMaker#staging:866 -> renderStatement
+    OUTSIDE  com.legend.planner.PlanMaker#plan:148 -> getClass
+    OUTSIDE  com.legend.planner.PlanMaker#plan:177 -> dropsStagedTablesWithTheirTransaction
+    OUTSIDE  com.legend.planner.PlanMaker#finished:921 -> dropsStagedTablesWithTheirTransaction
+    OUTSIDE  com.legend.planner.PlanMaker#finished:922 -> render
+    OUTSIDE  com.legend.planner.PlanMaker#sql:1250 -> renderStatement
+    OUTSIDE  com.legend.planner.PlanMaker#copyInto:231 -> renderStatement
+    OUTSIDE  com.legend.planner.PlanMaker#copyInto:219 -> getClass
+    OUTSIDE  com.legend.planner.PlanMaker#copyInto:216 -> getClass
+    OUTSIDE  com.legend.planner.PlanMaker#copyInto:216 -> getClass
+    OUTSIDE  com.legend.planner.PlanMaker#copyInto:218 -> getClass
+    OUTSIDE  com.legend.planner.PlanMaker#rowsOrGridKeyed:1165 -> resultColumnLimit
+    OUTSIDE  com.legend.planner.PlanMaker#rowsOrGridKeyed:1141 -> keysSnapshot
+    OUTSIDE  com.legend.planner.PlanMaker#gridRead:618 -> render
+    OUTSIDE  com.legend.planner.PlanMaker#stagedGridLet:609 -> renderStatement
+    OUTSIDE  com.legend.planner.PlanMaker#dropping:859 -> render
+    OUTSIDE  com.legend.planner.PlanMaker#keyed:1076 -> keysSnapshot
+    OUTSIDE  com.legend.planner.PlanMaker#keyed:1109 -> resultColumnLimit
+    OUTSIDE  com.legend.testplan.JudgePlans$1#chars:135 -> renderStatement
+    OUTSIDE  com.legend.testplan.JudgePlans$1#fusedMembers:145 -> unionMemberBudget
+    OUTSIDE  com.legend.testplan.JudgePlans$1#savepoint:129 -> failureSavepoint
+    OUTSIDE  com.legend.testplan.JudgePlans$1#fusedBudget:140 -> statementCharacterBudget
+    OUTSIDE  com.legend.testplan.TestKinds#close:575 -> script
+    OUTSIDE  com.legend.testplan.TestKinds#close:575 -> scriptAbort
+    OUTSIDE  com.legend.setup.Ddl#metamodelSeed:103 -> render
+    OUTSIDE  com.legend.setup.Ddl#metamodelSeed:104 -> render
+    OUTSIDE  com.legend.setup.Ddl#metamodelSeed:105 -> render
+    OUTSIDE  com.legend.sql.dialect.CatalogModel#copyConversions:83 -> catalogType
+    OUTSIDE  com.legend.sql.dialect.CatalogModel#part:196 -> catalogType
+    OUTSIDE  com.legend.sql.dialect.CatalogModel#ident:245 -> bareNameReaches
+    OUTSIDE  com.legend.testplan.HostAsserts#savepointOf:473 -> failureSavepoint
+    OUTSIDE  com.legend.setup.CsvSeed$Step$Sql#runOn:54 -> raw
+    OUTSIDE  com.legend.planner.ProgramState#statement:211 -> renderStatement
+    OUTSIDE  com.legend.planner.ProgramState#besideAnotherSource:204 -> getClass
+    OUTSIDE  com.legend.Compiler#lowerResolved:966 -> floatLiteralKind
+    OUTSIDE  com.legend.database.Databases#relational:60 -> relational
+    OUTSIDE  com.legend.setup.CsvSeed#planned:100 -> render
+    OUTSIDE  com.legend.setup.CsvSeed#planned:99 -> render
+    OUTSIDE  com.legend.planner.Targets#readBack:99 -> raiseReadBack
+    OUTSIDE  com.legend.planner.Targets#of:26 -> sessionSetup
+    OUTSIDE  com.legend.planner.Targets#repeatable:64 -> sessionSetup
+    OUTSIDE  com.legend.planner.Targets#repeatable:70 -> repeatableSessionSetup
+    OUTSIDE  com.legend.planner.Targets#settings:83 -> databaseSettings
+    OUTSIDE  com.legend.planner.DataSources$Rewriter#source:313 -> deliver
+    OUTSIDE  com.legend.planner.SystemCatalog#catalogDialect:147 -> inProcess
+    OUTSIDE  com.legend.planner.SystemCatalog#engine:30 -> inProcess
+    OUTSIDE  com.legend.testplan.EffectPlanner#loadCsv:213 -> csvLoad
+    OUTSIDE  com.legend.testplan.EffectPlanner#loadCsv:226 -> csvLoad
+    OUTSIDE  com.legend.testplan.EffectPlanner#ddl:253 -> render
+    OUTSIDE  com.legend.testplan.EffectPlanner#ddl:253 -> render
+    OUTSIDE  com.legend.testplan.EffectPlanner#statements:106 -> raw
+    OUTSIDE  com.legend.planner.OutputPlan#make:98 -> render
+    OUTSIDE  com.legend.server.CreateClass#inMemoryPath:545 -> inMemoryPath
+    OUTSIDE  com.legend.testplan.GeneratedTestData#generated:218 -> render
+    OUTSIDE  com.legend.planner.PlanEnv#floatLiteralKind:80 -> floatLiteralKind
+    OUTSIDE  com.legend.planner.PlanAllocations#activityLite:155 -> render
+    OUTSIDE  com.legend.testplan.JudgePlans#target:57 -> Targets.repeatable (a wrapper)
+    OUTSIDE  com.legend.testplan.JudgePlans#tabularPlanned:409 -> PlanMaker.keyed (a wrapper)
+    OUTSIDE  com.legend.testplan.JudgePlans#tabularPlanned:393 -> PlanMaker.sql (a wrapper)
+    OUTSIDE  com.legend.testplan.JudgePlans#objectsPlan:379 -> PlanMaker.sql (a wrapper)
+    OUTSIDE  com.legend.testplan.JudgePlans#rowsPlan:98 -> PlanMaker.rowsOrGridKeyed (a wrapper)
+    OUTSIDE  planner.Boundary#hostOperations:731 -> HostOperations.of (a wrapper)
+    OUTSIDE  planner.Boundary#outputPlan:403 -> OutputPlan.make (a wrapper)
+    OUTSIDE  com.legend.nativelib.Compiler#catalogColumnsSql:252 -> Boundary.catalogColumnsSql (a wrapper)
+    OUTSIDE  com.legend.nativelib.Compiler#sessionSetup:265 -> Boundary.sessionSetup (a wrapper)
+    OUTSIDE  com.legend.setup.ProjectData#of:48 -> HostOperations.of (a wrapper)
+    OUTSIDE  com.legend.planner.LoadPlanner#projectData:69 -> CsvSeed.planned (a wrapper)
+    OUTSIDE  com.legend.planner.LoadPlanner#frameLoad:276 -> HostOperations.of (a wrapper)
+    OUTSIDE  com.legend.planner.LoadPlanner#remoteMount:147 -> HostOperations.of (a wrapper)
+    OUTSIDE  com.legend.planner.LoadPlanner#snapStream:223 -> HostOperations.of (a wrapper)
+    OUTSIDE  com.legend.planner.LoadPlanner#declared:430 -> CsvSeed.planned (a wrapper)
+    OUTSIDE  com.legend.planner.LoadPlanner#hostFile:348 -> HostOperations.of (a wrapper)
+    OUTSIDE  com.legend.planner.LoadPlanner#hostFile:369 -> CsvSeed.planned (a wrapper)
+    OUTSIDE  com.legend.planner.SystemRoutes#route:53 -> SystemCatalog.engine (a wrapper)
+    OUTSIDE  com.legend.planner.PlanMaker#programmed:439 -> Targets.repeatable (a wrapper)
+    OUTSIDE  com.legend.planner.PlanMaker#project:1338 -> CsvSeed.planned (a wrapper)
+    OUTSIDE  com.legend.planner.PlanMaker#target:1301 -> Targets.of (a wrapper)
+    OUTSIDE  com.legend.planner.PlanMaker#repeatableTarget:539 -> Targets.repeatable (a wrapper)
+    OUTSIDE  com.legend.planner.PlanMaker#plan:115 -> ProgramState.besideAnotherSource (a wrapper)
+    OUTSIDE  com.legend.planner.Synthesize#plan:120 -> HostOperations.of (a wrapper)
+    OUTSIDE  com.legend.planner.Synthesize#plan:122 -> CsvSeed.planned (a wrapper)
+    OUTSIDE  com.legend.testplan.TestKinds#eagerRun:395 -> ProgramState.statement (an instance wrapper)
+    OUTSIDE  com.legend.testplan.TestKinds#load:556 -> EffectPlanner.loadCsv (a wrapper)
+    OUTSIDE  com.legend.testplan.TestKinds#effect:527 -> EffectPlanner.statements (a wrapper)
+    OUTSIDE  com.legend.testplan.TestKinds#seed:430 -> CsvSeed.planned (a wrapper)
+    OUTSIDE  com.legend.planner.ProductStatements#lowerer:419 -> PlanEnv.floatLiteralKind (an instance wrapper) (a method reference)
+    OUTSIDE  com.legend.testplan.HostAsserts#plan:162 -> PlanMaker.gridRead (a wrapper)
+    OUTSIDE  com.legend.planner.SnapCopy#plan:38 -> HostOperations.of (a wrapper)
+    OUTSIDE  com.legend.planner.SnapCopy#plan:74 -> PlanMaker.copyInto (a wrapper)
+    OUTSIDE  com.legend.sql.dialect.DuckDbHostOperations#columns:190 -> CatalogModel.copyConversions (a wrapper)
+    OUTSIDE  com.legend.setup.CsvSeed#planned:96 -> Sql.runOn (an instance wrapper)
+    OUTSIDE  com.legend.setup.CsvSeed#sqls:39 -> Step.texts (an instance wrapper)
+    OUTSIDE  com.legend.planner.Targets#transaction:92 -> HostOperations.of (a wrapper)
+    OUTSIDE  com.legend.testplan.DatabaseAsserts#plan:150 -> PlanMaker.gridRead (a wrapper)
+    OUTSIDE  com.legend.testplan.DatabaseAsserts#everyAssertPlansStatically:486 -> PlanMaker.gridRead (a wrapper)
+    OUTSIDE  com.legend.testplan.GeneratedTestData$1#plan:54 -> GeneratedTestData.generated (a wrapper)
+    OUTSIDE  com.legend.TypedQuery#planned:293 -> PlanMaker.plan (a wrapper)
+    OUTSIDE  com.legend.planner.OutputPlan#make:101 -> PlanMaker.copyInto (a wrapper)
+    OUTSIDE  com.legend.planner.BodyPlanner#lowererFor:165 -> PlanEnv.floatLiteralKind (an instance wrapper) (a method reference)
+    OUTSIDE  planner.TabExports#catalogColumnsSqlOrError:193 -> Boundary.catalogColumnsSql (a wrapper)
+    OUTSIDE  planner.TabExports#sessionSetupOrError:199 -> Boundary.sessionSetup (a wrapper)
+    OUTSIDE  com.legend.testplan.RefereeCopy#of:53 -> Step.texts (an instance wrapper)
+    OUTSIDE  com.legend.testplan.RefereeCopy#of:52 -> Step.texts (an instance wrapper)
+    OUTSIDE  com.legend.planner.PlanAllocations#registerColumnLineageRows:344 -> Compiler.lowerResolved (a wrapper)
+
+com.legend.test.Audience  [implemented by the edge]
+    place: HARNESS (POINT) at com.legend.test.PureTestRunner
+    at place com.legend.test.PureTestRunner#run:303 -> admitted
+    at place com.legend.test.PureTestRunner#run:315 -> options
+    at place com.legend.test.PureTestRunner#run:316 -> edgeRun
+    at place com.legend.test.PureTestRunner#runSetup:237 -> admitted
+
+com.legend.testdatagen.TestDataPlanner$Queries  [implemented by the edge]
+    place: UNPLACED
+    OUTSIDE  com.legend.testdatagen.TestDataPlanner#seed:716 -> lowered
+    OUTSIDE  com.legend.testplan.GeneratedTestData#seedStrings:102 -> TestDataPlanner.seed (a wrapper)
+
+com.legend.testdatagen.TestDataPlanner$Views  [implemented by the edge]
+    place: UNPLACED
+    OUTSIDE  com.legend.testdatagen.TestDataPlanner$Walk#view:314 -> fetch
+
+com.legend.testexec.EdgeHearing  [implemented by the edge]
+    place: UNPLACED
+    OUTSIDE  com.legend.testexec.BodyRun#judged:76 -> judged
+    OUTSIDE  com.legend.testexec.BodyRun#caughtMessage:53 -> caught
+    OUTSIDE  com.legend.testexec.TestRunner$Moved#printed:334 -> printed
+    OUTSIDE  com.legend.testexec.AssertErrorRuns#judged:77 -> BodyRun.caughtMessage (an instance wrapper)
+    OUTSIDE  com.legend.testexec.HostJudgments#judge:310 -> BodyRun.judged (an instance wrapper)
+
+com.legend.testexec.EdgeRun  [implemented by the edge]
+    place: UNPLACED
+    OUTSIDE  com.legend.testexec.TestRunner#run:99 -> open
+    OUTSIDE  com.legend.testdoor.TestExecution#runBody:99 -> TestRunner.run (a wrapper)
+    OUTSIDE  com.legend.testdoor.TestExecution#runFixture:106 -> TestRunner.run (a wrapper)
+
+com.legend.testexecutionplan.Edge  [implemented by the edge]
+    place: UNPLACED
+    OUTSIDE  com.legend.testexec.TestRunner$Moved#seeded:406 -> records
+    OUTSIDE  com.legend.testexec.TestRunner$Moved#seeded:418 -> seeded
+    OUTSIDE  com.legend.testexec.TestRunner$Moved#effectRan:439 -> effectRan
+    OUTSIDE  com.legend.testexec.TestRunner$Moved#effectRan:433 -> records
+    OUTSIDE  com.legend.testexec.TestRunner$Moved#<init>:157 -> records
+    OUTSIDE  com.legend.testplan.TestDoor#planned:160 -> effect
+    OUTSIDE  com.legend.testplan.TestDoor#planned:164 -> seed
+    OUTSIDE  com.legend.testplan.TestDoor#planned:158 -> records
+    OUTSIDE  com.legend.testplan.TestPlanner#plan:200 -> TestDoor.planned (a wrapper)
+
+com.legend.testexecutionplan.Extension  [implemented by the edge]
+    place: UNPLACED
+    OUTSIDE  com.legend.testexecutionplan.TestPlanJson#extension:381 -> getClass
+    OUTSIDE  com.legend.testexecutionplan.HostJson#wHjEdgeJudged:610 -> TestPlanJson.extension (a wrapper)
+
+com.legend.testexecutionplan.ExtensionCodec  [implemented by the edge]
+    place: UNPLACED
+    OUTSIDE  com.legend.testexecutionplan.TestPlanJson#extension:376 -> write
+    OUTSIDE  com.legend.testexecutionplan.TestPlanJson#readExtension:388 -> read
+    OUTSIDE  com.legend.testexecutionplan.HostJson#rHjEdgeJudged:624 -> TestPlanJson.readExtension (a wrapper)
+    OUTSIDE  com.legend.testexecutionplan.HostJson#wHjEdgeJudged:610 -> TestPlanJson.extension (a wrapper)
+
+com.legend.testplan.UpstreamPlans  [implemented by the edge]
+    place: UNPLACED
+    OUTSIDE  com.legend.testplan.TestPlanner#plan:54 -> check
+    OUTSIDE  com.legend.testplan.SeedSqlForms#assertForm:38 -> engineSeedSqlFromRecords
+    OUTSIDE  com.legend.testplan.SeedSqlForms#assertForm:56 -> engineSeedSql
+    OUTSIDE  com.legend.testplan.BodyDriver#effectArms:542 -> SeedSqlForms.assertForm (a wrapper) (a method reference)
+    OUTSIDE  com.legend.testplan.BodyDriver#effectArms:543 -> SeedSqlForms.assertForm (a wrapper) (a method reference)
+    OUTSIDE  com.legend.testdoor.TestExecution#runProgram:49 -> TestPlanner.plan (a wrapper)
+    OUTSIDE  com.legend.testdoor.TestExecution#planBody:91 -> TestPlanner.plan (a wrapper)
+
+THE MEASURE, AS PINNED
+
+HOOK_TYPES
+            Map.entry("com.legend.compiler.spec.CrossTypeRule", "TYPE_CHECKER"),
+            Map.entry("com.legend.compiler.spec.OrderedAsserts$AtAssert", "UNPLACED"),
+            Map.entry("com.legend.compiler.spec.edition.EditionRows", "TYPE_CHECKER"),
+            Map.entry("com.legend.compiler.spec.typed.TypedJudgedAtEdge$Judgment", "UNPLACED"),
+            Map.entry("com.legend.compiler.spec.typed.TypedPrinted$Print", "UNPLACED"),
+            Map.entry("com.legend.database.PlanStyle$Writers", "UNPLACED"),
+            Map.entry("com.legend.error.ErrorRecord$Words", "PRESENTER"),
+            Map.entry("com.legend.result.ResultSink", "PRESENTER"),
+            Map.entry("com.legend.server.LegendHttpServer$Mount", "DOOR_INPUT"),
+            Map.entry("com.legend.server.LegendHttpServer$Routes", "DOOR_INPUT"),
+            Map.entry("com.legend.server.LiteV1Api$Models", "UNPLACED"),
+            Map.entry("com.legend.server.LiteV1Api$Runner", "UNPLACED"),
+            Map.entry("com.legend.server.LiteV1Planning$Runner", "UNPLACED"),
+            Map.entry("com.legend.server.MountProvider", "DOOR_INPUT"),
+            Map.entry("com.legend.sql.dialect.AnsiSqlRenderer", "UNPLACED"),
+            Map.entry("com.legend.sql.dialect.DuckDb", "UNPLACED"),
+            Map.entry("com.legend.sql.dialect.Postgres", "UNPLACED"),
+            Map.entry("com.legend.sql.dialect.SqlDialect", "UNPLACED"),
+            Map.entry("com.legend.test.Audience", "HARNESS"),
+            Map.entry("com.legend.testdatagen.TestDataPlanner$Queries", "UNPLACED"),
+            Map.entry("com.legend.testdatagen.TestDataPlanner$Views", "UNPLACED"),
+            Map.entry("com.legend.testexec.EdgeHearing", "UNPLACED"),
+            Map.entry("com.legend.testexec.EdgeRun", "UNPLACED"),
+            Map.entry("com.legend.testexecutionplan.Edge", "UNPLACED"),
+            Map.entry("com.legend.testexecutionplan.Extension", "UNPLACED"),
+            Map.entry("com.legend.testexecutionplan.ExtensionCodec", "UNPLACED"),
+            Map.entry("com.legend.testplan.UpstreamPlans", "UNPLACED"),
+
+OUTSIDE (total 193)
+            Map.entry("com.legend.compiler.spec.CrossTypeRule", 1),
+            Map.entry("com.legend.compiler.spec.OrderedAsserts$AtAssert", 3),
+            Map.entry("com.legend.compiler.spec.edition.EditionRows", 1),
+            Map.entry("com.legend.compiler.spec.typed.TypedJudgedAtEdge$Judgment", 0),
+            Map.entry("com.legend.compiler.spec.typed.TypedPrinted$Print", 5),
+            Map.entry("com.legend.database.PlanStyle$Writers", 9),
+            Map.entry("com.legend.error.ErrorRecord$Words", 0),
+            Map.entry("com.legend.result.ResultSink", 1),
+            Map.entry("com.legend.server.LegendHttpServer$Mount", 0),
+            Map.entry("com.legend.server.LegendHttpServer$Routes", 0),
+            Map.entry("com.legend.server.LiteV1Api$Models", 6),
+            Map.entry("com.legend.server.LiteV1Api$Runner", 0),
+            Map.entry("com.legend.server.LiteV1Planning$Runner", 2),
+            Map.entry("com.legend.server.MountProvider", 0),
+            Map.entry("com.legend.sql.dialect.AnsiSqlRenderer", 11),
+            Map.entry("com.legend.sql.dialect.DuckDb", 2),
+            Map.entry("com.legend.sql.dialect.Postgres", 0),
+            Map.entry("com.legend.sql.dialect.SqlDialect", 119),
+            Map.entry("com.legend.test.Audience", 0),
+            Map.entry("com.legend.testdatagen.TestDataPlanner$Queries", 2),
+            Map.entry("com.legend.testdatagen.TestDataPlanner$Views", 1),
+            Map.entry("com.legend.testexec.EdgeHearing", 5),
+            Map.entry("com.legend.testexec.EdgeRun", 3),
+            Map.entry("com.legend.testexecutionplan.Edge", 9),
+            Map.entry("com.legend.testexecutionplan.Extension", 2),
+            Map.entry("com.legend.testexecutionplan.ExtensionCodec", 4),
+            Map.entry("com.legend.testplan.UpstreamPlans", 7),
+
+WAYS_INTO_POINTS
+            Map.entry("AFTER_INLINING", 0),
+            Map.entry("DOOR_INPUT", 0),
+            Map.entry("HARNESS", 0),
+
+FLAGS
+            "com.legend.compiler.spec.CrossTypeRule#answersAKeptComparisonByItsTypes",
+            "com.legend.compiler.spec.CrossTypeRule#readsBodies",
+            "com.legend.compiler.spec.edition.EditionRows#edition",
+            "com.legend.compiler.spec.edition.EditionRows#impossibleCastIsTheDatabases",
+            "com.legend.server.LegendHttpServer$Routes#rawPath",
+            "com.legend.sql.dialect.AnsiSqlRenderer#floatLiteralKind",
+            "com.legend.sql.dialect.AnsiSqlRenderer#labelsResults",
+            "com.legend.sql.dialect.AnsiSqlRenderer#supportsQualify",
+            "com.legend.sql.dialect.AnsiSqlRenderer#writesGridReports",
+            "com.legend.sql.dialect.DuckDb#inProcess",
+            "com.legend.sql.dialect.DuckDb#keysSnapshot",
+            "com.legend.sql.dialect.DuckDb#supportsQualify",
+            "com.legend.sql.dialect.DuckDb#writesGridReports",
+            "com.legend.sql.dialect.Postgres#keysSnapshot",
+            "com.legend.sql.dialect.Postgres#needsStaticPivot",
+            "com.legend.sql.dialect.SqlDialect#dropsStagedTablesWithTheirTransaction",
+            "com.legend.sql.dialect.SqlDialect#floatLiteralKind",
+            "com.legend.sql.dialect.SqlDialect#inProcess",
+            "com.legend.sql.dialect.SqlDialect#keysSnapshot",
+            "com.legend.sql.dialect.SqlDialect#needsStaticPivot",
+            "com.legend.sql.dialect.SqlDialect#relational",
+            "com.legend.sql.dialect.SqlDialect#stagesSharedRelations",
+            "com.legend.sql.dialect.SqlDialect#writesEachReadOfAWithAgain",
+            "com.legend.testexecutionplan.Edge#records",
+
+FUNCTION_DOORS
+            "com.legend.compiler.spec.AssertConditions.unrolledElement(com.legend.compiler.spec.SpecCompiler, java.util.List, com.legend.compiler.spec.typed.TypedLambda, com.legend.compiler.spec.typed.TypedSpec, java.util.function.BiFunction) <- com.legend.compat.SqlTextAtTheDoor",
+            "com.legend.compiler.spec.typed.ExecutionContext$Reader.bind(java.util.function.UnaryOperator) <- com.legend.compat.SqlTextAtTheDoor",
+            "com.legend.compiler.spec.typed.ExecutionContext$Reader.bind(java.util.function.UnaryOperator) <- com.legend.edge.RuntimeContexts",
+            "com.legend.compiler.spec.typed.TypedSpec.mapChildren(java.util.function.UnaryOperator) <- com.legend.compat.UpstreamDdlTexts",
+            "com.legend.result.ArrowWriter.<init>(java.io.OutputStream, java.util.function.Function) <- com.legend.edge.EngineAnswers",
+            "com.legend.result.ArrowWriter.<init>(java.io.OutputStream, java.util.function.Function) <- com.legend.edge.HostAnswers",
+            "com.legend.server.LiteV1Api$Models.with(java.lang.String, java.util.function.Function) <- com.legend.edge.ModelInput",
+            "com.legend.testdatagen.TestDataPlanner.underMapping(com.legend.protocol.spec.LambdaFunction, java.lang.String, java.lang.String, java.util.function.Function) <- com.legend.edge.TestDataRoutes",
+            "planner.Boundary.withModelText(java.lang.String, java.util.function.Function) <- com.legend.edge.wasm.EdgeBoundary",
+            "planner.Folded.http(java.util.function.Supplier) <- com.legend.edge.wasm.EngineExports",
+
+FLAG_DOORS
+            "com.legend.Compiler.compileFailures(com.legend.protocol.Protocol$PureModelContextData, com.legend.compiler.spec.edition.Edition) <- com.legend.edge.ModelInput",
+            "com.legend.Compiler.compileFailures(java.lang.String, com.legend.parser.GrammarLevel, com.legend.compiler.spec.edition.Edition) <- com.legend.edge.ModelInput",
+            "com.legend.Compiler.compileModel(java.lang.String, com.legend.parser.GrammarLevel) <- com.legend.edge.ModelInput",
+            "com.legend.TypedQuery.inEdition(com.legend.compiler.spec.edition.Edition) <- com.legend.edge.EngineComparisons",
+            "com.legend.TypedQuery.inEdition(com.legend.compiler.spec.edition.Edition) <- com.legend.edge.PureComparisons",
+            "com.legend.database.Databases.dialect(com.legend.model.ConnectionDefinition$DatabaseType, java.util.List) <- com.legend.compat.HarnessText",
+            "com.legend.database.PlanStyle.dialect(com.legend.model.ConnectionDefinition$DatabaseType) <- com.legend.edge.PureText",
+            "com.legend.error.ModelException.<init>(com.legend.error.LegendCompileException$Phase, java.lang.String) <- com.legend.compat.UpstreamTestBodies",
+            "com.legend.executionplan.DataStores.read(com.legend.executionplan.DataRef$Namespace, java.lang.String) <- com.legend.compat.CompatEdge",
+            "com.legend.json.Json$Obj.getBoolOr(java.lang.String, boolean) <- com.legend.edge.TestDataRoutes",
+            "com.legend.json.Json$Writer.writeBool(boolean) <- com.legend.edge.Presenter",
+            "com.legend.json.Json.bool(boolean) <- com.legend.edge.Presenter",
+            "com.legend.protocol.ModelComposer.model(com.legend.protocol.Protocol$PureModelContextData, com.legend.protocol.PureComposer$Style) <- com.legend.edge.PureV1Routes",
+            "com.legend.protocol.PureComposer.lambda(com.legend.json.Json$Obj, com.legend.protocol.PureComposer$Style) <- com.legend.edge.PureV1Routes",
+            "com.legend.protocol.PureComposer.lambda(java.lang.String, com.legend.protocol.PureComposer$Style) <- com.legend.edge.PureV1Routes",
+            "com.legend.sql.SqlExpr$Call.of(com.legend.sql.SqlFn, [Lcom.legend.sql.SqlExpr;) <- com.legend.edge.TestDataRoutes",
+            "com.legend.test.Audience.options(boolean) <- com.legend.compat.ServiceTestRunner",
+            "com.legend.testdatagen.TestDataPlanner.plan(com.legend.compiler.element.ModelContext, com.legend.protocol.spec.LambdaFunction, java.lang.String, java.util.List, com.legend.testdatagen.TestDataGenerator$MilestoningDates, boolean, com.legend.testdatagen.TestDataPlanner$Views, com.legend.testdatagen.TestDataPlanner$Seed, com.legend.testdatagen.LitePrinting) <- com.legend.edge.TestDataRoutes",
+            "com.legend.testdatagen.TestDataPlanner.seed(com.legend.compiler.element.ModelContext, com.legend.protocol.spec.LambdaFunction, java.lang.String, boolean, com.legend.testdatagen.TestDataPlanner$Queries) <- com.legend.edge.TestDataRoutes",
+            "com.legend.testexecutionplan.TestCensus.inc(com.legend.testexecutionplan.TestCensus$Key) <- com.legend.compat.CompiledPureHostForms",
+            "com.legend.values.PureDateLiteral$Precision.atLeast(com.legend.values.PureDateLiteral$Precision) <- com.legend.edge.Presenter",
+            "com.legend.values.PureDateLiteral$Precision.atLeast(com.legend.values.PureDateLiteral$Precision) <- com.legend.edge.PureValueText",
+            "record com.legend.compiler.spec.edition.EditionRows$WhenTyped.<init>(com.legend.compiler.spec.edition.EditionRows$Fact, com.legend.model.FunctionId) <- com.legend.edge.EngineEditionRows",
+            "record com.legend.compiler.spec.edition.EditionRows$WhenTyped.<init>(com.legend.compiler.spec.edition.EditionRows$Fact, com.legend.model.FunctionId) <- com.legend.edge.PureEditionRows",
+            "record com.legend.compiler.spec.edition.EditionRows$WhenTyped.<init>(com.legend.compiler.spec.edition.EditionRows$Fact, com.legend.model.FunctionId) <- com.legend.edge.UpstreamTies",
+            "record com.legend.compiler.spec.edition.EditionRows$WhenTyped.<init>(com.legend.compiler.spec.edition.EditionRows$Fact, com.legend.model.FunctionId, java.lang.String) <- com.legend.edge.EmptyCellTexts",
+            "record com.legend.compiler.spec.typed.ExecutionContext$PostProcessors.<init>(java.util.Map, boolean, boolean) <- com.legend.compat.SqlTextAtTheDoor",
+            "record com.legend.compiler.spec.typed.ExecutionContext.<init>(java.util.Optional, java.util.Optional, java.util.List, java.util.Map, java.util.List, java.util.List, java.lang.String, java.lang.String, boolean, java.util.List, com.legend.compiler.spec.typed.ExecutionContext$PostProcessors, java.util.Set) <- com.legend.compat.SqlTextAtTheDoor",
+            "record com.legend.compiler.spec.typed.TypedCBoolean.<init>(boolean, com.legend.compiler.element.type.ExprType) <- com.legend.compat.LineageTreeLines",
+            "record com.legend.compiler.spec.typed.TypedCBoolean.<init>(boolean, com.legend.compiler.element.type.ExprType) <- com.legend.compat.SqlTextReferee",
+            "record com.legend.compiler.spec.typed.TypedCBoolean.<init>(boolean, com.legend.compiler.element.type.ExprType) <- com.legend.compat.UpstreamPrints",
+            "record com.legend.compiler.spec.typed.TypedCBoolean.<init>(boolean, com.legend.compiler.element.type.ExprType) <- com.legend.edge.PureCrossTypes",
+            "record com.legend.compiler.spec.typed.TypedCrossTypeComparison.<init>(com.legend.compiler.spec.typed.TypedSpec, com.legend.compiler.spec.typed.TypedCrossTypeComparison$Kind, java.lang.String, com.legend.compiler.element.type.Type, com.legend.compiler.element.type.Type, com.legend.protocol.SourceInfo) <- com.legend.edge.PureCrossTypes",
+            "record com.legend.executionplan.ExecutionPlan$Column.<init>(java.lang.String, java.lang.String, com.legend.executionplan.ExecutionPlan$Multiplicity, java.lang.String, com.legend.sql.SqlDdl$ColumnType, com.legend.executionplan.ExecutionPlan$Precision) <- com.legend.edge.PureV1Writer",
+            "record com.legend.model.ConnectionDefinition.<init>(java.lang.String, java.lang.String, com.legend.model.ConnectionDefinition$DatabaseType, com.legend.model.ConnectionSpecification, com.legend.model.AuthenticationSpec) <- com.legend.compat.ServiceTestRunner",
+            "record com.legend.protocol.spec.AppliedFunction.<init>(java.lang.String, java.util.List, java.util.List, com.legend.protocol.SourceInfo, boolean, boolean, boolean) <- com.legend.compat.UpstreamPrints",
+            "record com.legend.protocol.spec.KeyExpression.<init>(com.legend.protocol.spec.ValueSpecification, boolean, boolean) <- com.legend.compat.UpstreamPrints",
+            "record com.legend.sql.SqlDdl$CreateSchema.<init>(java.lang.String, boolean) <- com.legend.edge.EnginePlans",
+            "record com.legend.sql.SqlDdl$CreateSchema.<init>(java.lang.String, boolean) <- com.legend.edge.EngineSeedText",
+            "record com.legend.sql.SqlDdl$DropSchema.<init>(java.lang.String, boolean) <- com.legend.edge.EnginePlans",
+            "record com.legend.sql.SqlDdl$DropSchema.<init>(java.lang.String, boolean) <- com.legend.edge.EngineSeedText",
+            "record com.legend.sql.SqlExpr$BoolLit.<init>(boolean) <- com.legend.edge.EngineSeedText",
+            "record com.legend.sql.SqlExpr$Case.<init>(java.util.List, com.legend.sql.SqlExpr, com.legend.sql.SqlExpr$Reason) <- com.legend.edge.TestDataRoutes",
+            "record com.legend.sql.SqlExpr$Cast.<init>(com.legend.sql.SqlExpr, com.legend.sql.SqlType, com.legend.sql.SqlExpr$Reason) <- com.legend.edge.TestDataRoutes",
+            "record com.legend.sql.SqlExpr$JsonArrayAgg$Key.<init>(com.legend.sql.SqlExpr, boolean) <- com.legend.edge.TestDataRoutes",
+            "record com.legend.sql.SqlSelect.<init>(java.util.List, boolean, com.legend.sql.SqlSource, com.legend.sql.SqlExpr, java.util.List, com.legend.sql.SqlExpr, com.legend.sql.SqlExpr, java.util.List, java.lang.Long, java.lang.Long, java.util.List) <- com.legend.edge.TestDataRoutes",
+            "record com.legend.testexecutionplan.PrintedAnswer$BooleanValue.<init>(java.lang.Boolean) <- com.legend.compat.PrintedSides",
+
+EDGE_ONLY_CHECKS
+            "com.legend.compiler.spec.edition.EditionRows <- com.legend.compiler.spec.edition.OfTheDatabase (cast)",
+            "com.legend.compiler.spec.edition.EditionRows$DatabaseRow <- com.legend.compiler.spec.edition.OfTheDatabase (cast)",
+            "com.legend.compiler.spec.typed.TypedJudgedAtEdge <- com.legend.compiler.spec.StatementEffects (instanceof)",
+            "com.legend.compiler.spec.typed.TypedJudgedAtEdge <- com.legend.lowering.CollectionLanes (switch_label)",
+            "com.legend.compiler.spec.typed.TypedJudgedAtEdge <- com.legend.lowering.Lowerer (instanceof)",
+            "com.legend.compiler.spec.typed.TypedJudgedAtEdge <- com.legend.testplan.AssertVerdicts (instanceof)",
+            "com.legend.compiler.spec.typed.TypedJudgedAtEdge <- com.legend.testplan.TestPlanner (instanceof)",
+            "com.legend.compiler.spec.typed.TypedPrinted <- com.legend.compiler.spec.OrderView (instanceof)",
+            "com.legend.compiler.spec.typed.TypedPrinted <- com.legend.lowering.CollectionLanes (switch_label)",
+            "com.legend.compiler.spec.typed.TypedPrinted <- com.legend.lowering.Lowerer (instanceof)",
+            "com.legend.compiler.spec.typed.TypedPrinted <- com.legend.testplan.HostJudge (instanceof)",
+            "com.legend.compiler.spec.typed.TypedPrinted <- com.legend.testplan.JudgePlans (instanceof)",
+            "com.legend.testexecutionplan.Extension <- com.legend.testexecutionplan.TestPlanJson (cast)",
+            "com.legend.testexecutionplan.Extension <- com.legend.testplan.JudgePlans (instanceof)",
+            "com.legend.testexecutionplan.ExtensionCodec <- com.legend.testexecutionplan.TestPlanJson (cast)",
