@@ -68,7 +68,18 @@ retired; `AGENTS.md`'s goal table and the goals of record's line on the appeal r
 every moved answer put to the user in one list first; the outside checks once on the final commit (CI on the pull
 request, the database lanes, the heavy tests); the pull request's branch and `main` only on the user's word.
 
-## 3. The one decision the plan forks on
+## 3. The one decision the plan forks on: RULED YES (the user, 2026-12-04: "Okay we can delete the second PlanGen")
+
+*Ruled after the working session had first called it "dropping the plan", which the user rightly questioned ("will we
+not be able to generate upstream plans for backwards compatibility? ... We want to be able to import/export engine
+plans"). What is deleted is the SECOND, test-only generator (the plan and SQL TEXTS answered inside upstream's test
+bodies, and the plan handles). The PRODUCT's generator stays: the legend-engine door's route
+`pure/v1/execution/generatePlan` (`edge.PureV1Routes`), which answers legend-engine's plan JSON around lite's own
+statement and uses none of the deleted code. So: build B is dropped but for its vector-rule fix; build 3 is on.
+One thing to keep in view when it is deleted: the test-only generator knows legend-engine's MULTI-node plan shapes
+(allocations, the temp-table protocol for a long in-list, enumeration forms), as text; the product's route writes one
+SQL node. If the product route is ever grown to those shapes, that code is the reference, in the history.*
+
 
 **Stop writing legend-engine's plan and SQL texts for tests?** The price, audited: FOUR passing tests that assert
 legend-engine's plan structure or text itself (`testSQLCommentsInPlan`, `testDatabaseConnectionSQLPopulation` and its

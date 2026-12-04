@@ -204,6 +204,8 @@ And a declined test is not checked at all.
 | The rows always decide an SQL-text assert, equal texts or not | "Even if the texts are equal, I don't mind always running the sql for row match no matter if equal or not" |
 | Build C's six guard rows (one print member answering a closed typed answer; the cost named to them: the compiler's guarantee of each answer's type becomes a check at the run) | "Okay I'm good with C" |
 | The size pin for C10's list print, and the same test's plan-JSON pin | "Size pin is fine"; "Yes to 7" |
+| The second, test-only plan generator is deleted (legend-engine's plan and SQL texts are not written for tests; the product's `generatePlan` route stays); price: four passing tests | "Okay we can delete the second PlanGen" |
+| Every remaining SQL-text assert shape is spiked before build 1 starts | "We can start build 1 but if we get to the other asserts and can't do them I'm going to be pissed - are we sure we don't want to test/spike those first" |
 
 Earlier, 2026-12-03: "yes to both" (five places with zero calls from outside a hook's place; the after-inlining row in
 the goal's table), recorded in `AGENTS.md`.
