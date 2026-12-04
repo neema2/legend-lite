@@ -1,5 +1,7 @@
 package com.legend.integration;
 
+import com.legend.builtin.NativeFn;
+import com.legend.error.NotImplementedException;
 import com.legend.testing.LaneFloor;
 
 import org.junit.jupiter.api.AfterEach;
@@ -12,8 +14,8 @@ import java.sql.Connection;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * A plan handle on lite's own door (Execution.run, the product's road), shape by shape: what the step after inlining
@@ -48,8 +50,6 @@ class PlanHandleOnLitesDoorTest {
             + "|model::Employee.all()->project([e|$e.name], ['col']), model::EmployeeMapping,"
             + " test::TestRuntime.runtimeValue, [])";
 
-    private static final String REFUSED = "are not a user's to call";
-
     private Connection connection;
 
     @BeforeEach
@@ -69,9 +69,13 @@ class PlanHandleOnLitesDoorTest {
                 connection);
     }
 
+    /** Refused by name: exactly the planner's refusal, its type and its one sentence (register S427; the audit of build 3
+     *  of the one-edition program, its fix F6, 2026-12-04: a match on part of the sentence, of any throwable, had pinned
+     *  neither). */
     private void refusedByName(String expression) {
-        Throwable t = assertThrows(Throwable.class, () -> run(expression));
-        assertTrue(String.valueOf(t.getMessage()).contains(REFUSED), "refused by name (S427): " + t);
+        NotImplementedException e = assertThrows(NotImplementedException.class, () -> run(expression));
+        assertSame(NotImplementedException.class, e.getClass(), e.toString());
+        assertEquals(NativeFn.NOT_A_USERS_TO_CALL, e.getMessage());
     }
 
     /** The values of an executed plan: the plan executed is its query executed (the planner's normalization). */
