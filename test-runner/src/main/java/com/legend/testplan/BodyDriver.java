@@ -7,6 +7,7 @@ package com.legend.testplan;
 import com.legend.TypedQuery;
 
 import com.legend.compiler.element.ModelContext;
+import com.legend.planner.BodyPlanner;
 import com.legend.testexecutionplan.TypedSide;
 import com.legend.compiler.spec.SpecCompiler;
 import com.legend.compiler.spec.typed.TypedSpec;
@@ -272,12 +273,11 @@ public final class BodyDriver {
         if (!assertShaped) {
             return null;
         }
-        // the planner's one preparation (the lets spliced, those it reads kept for the resolver; a test body's own code
-        // stamped where the door's edition stamps test bodies), its body checked (a call of a function whose value the
+        // the planner's one preparation (the lets spliced, every one it consumed kept for the resolver; a test body's own
+        // code stamped where the door's edition stamps test bodies), its body checked (a call of a function whose value the
         // core does not compute refused by name), not resolved (the one-seam program's build 2, 2026-12-04: until then
         // the side's inlining and the step after inlining were called here)
-        java.util.List<TypedSpec> body = com.legend.planner.BodyPlanner.side(bare, letPrefix, specs, env.plan(), hook)
-                .body();
+        java.util.List<TypedSpec> body = BodyPlanner.side(bare, letPrefix, specs, env.plan(), hook).body();
         TypedSpec preRoot = com.legend.compiler.spec.typed.Lets.bare(body.get(body.size() - 1));
         while (preRoot instanceof com.legend.compiler.spec.typed.TypedFrom pf) {
             preRoot = pf.source();
@@ -510,9 +510,10 @@ public final class BodyDriver {
                 return com.legend.planner.PlanAllocations.activitySql(ec, f.chain(), letPrefix, specs, env.plan());
             }
 
-            /** No: a side reads each frame through the frame's own CTE, planned once where the frame was planned
-             *  (on the body's batch, above), so a side pastes no frame's chain twice and there is nothing to read as a
-             *  CTE a second time (the one-seam program's build 2, 2026-12-04). */
+            /** No, whatever the side pasted: a side keeps the base's one inlining. A side may paste a frame's chain (an
+             *  unplanned frame's, {@link #frame}; an execute's, {@link #inlineExecute}), and where it pastes one twice
+             *  the chain stays pasted twice, as on the base; these frames have no CTE to read a pasted frame through
+             *  instead, as the program's recorder has (the one-seam program's build 2 and its audits, 2026-12-04). */
             @Override
             public boolean inlineAgain(java.util.List<TypedSpec> body) {
                 return false;
@@ -715,8 +716,7 @@ public final class BodyDriver {
             AssertVerdicts.@com.legend.base.Nullable SpliceHook hook) {
         // the planner's one preparation of the side (the one-seam program's build 2, 2026-12-04): inlined and checked;
         // the fold reads it as the inliner left it (literals, lets, +, joinStrings, replace), and so does the resolver
-        com.legend.planner.BodyPlanner.Inlined side = com.legend.planner.BodyPlanner.side(value, letPrefix, specs,
-                env.plan(), hook);
+        BodyPlanner.Inlined side = BodyPlanner.side(value, letPrefix, specs, env.plan(), hook);
         java.util.List<TypedSpec> inlined = side.body();
         TypedSide constant = fold.any() ? foldedSide(inlined.get(inlined.size() - 1),
                 inlined.subList(0, inlined.size() - 1), fold) : null;
@@ -726,8 +726,7 @@ public final class BodyDriver {
         }
         // (the old SQL-text arm's collector marked a side the judge evaluates outside the body's statement SIDE: deleted
         // with the arm, the one-seam program's build 1, 2026-12-04)
-        BarePlan b = planStaged(com.legend.planner.BodyPlanner.resolvedSide(side, specs), value, env, null, identity,
-                true);
+        BarePlan b = planStaged(BodyPlanner.resolvedSide(side, specs), value, env, null, identity, true);
         if (fold.any() && b.answered() == null) {
             // the planned root's own fold (executeTyped's second fold: a literal the staging exposed)
             TypedSide folded = LiteralFold.fold(b.root());
@@ -762,8 +761,8 @@ public final class BodyDriver {
             com.legend.compiler.spec.SpecCompiler specs, ExecEnv env,
             @com.legend.base.Nullable CanonRider rider,
             AssertVerdicts.@com.legend.base.Nullable SpliceHook hook) {
-        return planStaged(com.legend.planner.BodyPlanner.resolvedSide(com.legend.planner.BodyPlanner.side(value, letPrefix,
-                specs, env.plan(), hook), specs), value, env, rider, false, false);
+        return planStaged(BodyPlanner.resolvedSide(BodyPlanner.side(value, letPrefix, specs, env.plan(), hook), specs),
+                value, env, rider, false, false);
     }
 
     /** {@link #planBare} over a side already inlined, staged and resolved ({@code body}); {@code identityLane} the

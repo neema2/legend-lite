@@ -194,6 +194,8 @@ GENERIC_ARCHITECTURE_RULES = [
     "onlyCheckedSitesMakeATemporalLiteral",
     "onlyTheLoadPlannerMakesALoad",
     "onlyThePlansReadersMintPlannedSql",
+    # the planner's one preparation: no module's main code reaches the point after inlining but through it (2026-12-04)
+    "thePointAfterInliningIsReachedThroughTheOnePreparation",
     "onlyTheSeamMakesSessions",
     "opaqueCarrierIsLockedToTheOverlaySeam",
     "opaqueRecordIsLockedToTheOverlaySeam",

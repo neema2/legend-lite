@@ -10,7 +10,6 @@ import org.junit.jupiter.api.Test;
 
 import java.sql.Connection;
 import java.sql.SQLException;
-import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -137,58 +136,6 @@ class JsonM2MIntegrationTest {
     }
 
     // ==================== Tests ====================
-
-    /** The one-seam program's build 2 and its audit (2026-12-04): a JSON source URL's template on lite's own query
-     *  door. A connection built in the query reads the query's top-level let of the template's name, now that the scan
-     *  of what a statement reads sees a URL's names (until build 2 the let was not kept, and the row's name was
-     *  "${who}"). As the base writes them, pinned so that the URL template rule (a commit of its own) shows what it
-     *  moves: a name no let binds stays as written, and so does a runtime element's template, bound or not. */
-    @Test
-    void aUrlTemplateOnLitesQueryDoorReadsTheQuerysLet() throws SQLException {
-        var bound = Lean.run(TEMPLATE_MODEL, "{| let who = 'Ann'; " + BUILT + ";}", "test::TestRuntime", connection);
-        assertEquals(List.of(List.of("Ann Smith")), bound.rows().stream().map(r -> List.copyOf(r)).toList());
-        var unbound = Lean.run(TEMPLATE_MODEL, BUILT, "test::TestRuntime", connection);
-        assertEquals(List.of(List.of("${who} Smith")), unbound.rows().stream().map(r -> List.copyOf(r)).toList());
-
-        String element = PURE_MODEL.replace("\"firstName\":\"John\"", "\"firstName\":\"${who}\"");
-        for (String query : List.of("{| let who = 'Ann'; model::Person.all()->project(~[fullName:x|$x.fullName]);}",
-                "model::Person.all()->project(~[fullName:x|$x.fullName])")) {
-            var rows = Lean.run(element, query, "test::TestRuntime", connection).rows();
-            assertTrue(rows.stream().anyMatch(r -> "${who} Smith".equals(r.get(0))), rows.toString());
-        }
-    }
-
-    /** {@link #PURE_MODEL} with the model store's class, for a connection built in the query, and a runtime element
-     *  with no JSON connection of its own: a runtime element's JSON connection is written into the mappings it lists, for
-     *  every query (MappingClosures.withJsonIdentitySets), where it would stand before the query's own. */
-    private static final String TEMPLATE_MODEL = PURE_MODEL.substring(0, PURE_MODEL.indexOf("###Runtime")) + """
-            ###Runtime
-            Runtime test::TestRuntime
-            {
-                mappings:
-                [
-                    model::PersonM2MMapping
-                ];
-                connections:
-                [
-                    store::TestDb:
-                    [
-                        env: store::TestConnection
-                    ]
-                ];
-            }
-
-            ###Pure
-            Class meta::external::store::model::ModelStore { }
-            """;
-
-    /** A query over a connection built in it, whose URL's template reads {@code ${who}}. */
-    private static final String BUILT = "model::Person.all()->from(model::PersonM2MMapping,"
-            + " ^meta::core::runtime::Runtime(connectionStores = ^meta::core::runtime::ConnectionStore(element ="
-            + " ^meta::external::store::model::ModelStore(), connection ="
-            + " ^meta::external::store::model::JsonModelConnection(class = model::RawPerson,"
-            + " url = 'data:application/json,[{\"firstName\":\"${who}\",\"lastName\":\"Smith\",\"age\":1}]'"
-            + "))))->project(~[fullName:x|$x.fullName])";
 
     @Test
     @DisplayName("project: model::Person.all()->project(~[fullName, age])")

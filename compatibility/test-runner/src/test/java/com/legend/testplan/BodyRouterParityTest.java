@@ -2062,38 +2062,21 @@ class BodyRouterParityTest {
         }
     }
 
-    /** A JSON source over a class the query maps from (a Pure mapping's source), its connection built in the body
-     *  (the model store's class as legend-engine's model declares it). */
-    private static final String JSON = """
-            Class meta::external::store::model::ModelStore { }
-            Class m::Raw { name: String[1]; }
-            Class m::P { name: String[1]; }
-            ###Mapping
-            Mapping m::MM ( *m::P: Pure { ~src m::Raw name: $src.name } )
-            """;
-
-    /** The one-seam program's build 2 (2026-12-04): a JSON source URL's template parameter, {@code ${name}}, read where
-     *  the frame runs and where an assert's side reads it: the let the query writes binds it (the free-variable scan
-     *  reads the template's name, so the one preparation keeps that let where it is read), and a name no let binds stays
-     *  in the URL as written, as on the base (pinned so that the URL template rule, a commit of its own, shows what it
-     *  moves): the frame's filter then meets the name "${m}", no row. */
+    /** The one-seam program's build 2 (2026-12-04): a side keeps every let its inliner consumed, read or not, as on the
+     *  base (a statement keeps the ones it reads), and a kept let that the side does not read moves no answer -- here
+     *  one named like the filter's own parameter, which the resolver's bindings meet: the verdict is the side's as
+     *  written, on every backend, held and failed. (The two let rules differ observably only where a JSON source URL's
+     *  template reads a let, the URL template rule's, 2B.) */
     @ParameterizedTest
     @MethodSource("backends")
-    void aJsonSourcesUrlTemplateIsBoundOnASideAndAnUnboundNameSentAsWritten(TestBackend backend) throws Exception {
-        ModelContext ctx = Compiler.compileModel(backend.withStorelessRuntime(JSON));
-        java.util.function.Function<String, String> frame = name -> "let r = meta::pure::router::execute({|let n = 'b';"
-                + " m::P.all()->filter(p|$p.name == 'b')->project([p|$p.name], ['name']);}, m::MM,"
-                + " ^meta::core::runtime::Runtime(connectionStores = ^meta::core::runtime::ConnectionStore(element ="
-                + " ^meta::external::store::model::ModelStore(), connection ="
-                + " ^meta::external::store::model::JsonModelConnection(class = m::Raw,"
-                + " url = 'data:application/json,[{\"name\":\"${" + name + "}\"}]'))), []);";
-        Run held = run(backend, ctx, RT, "{| " + frame.apply("n") + " assertEquals(1, $r.values->toOne().rows->size());}",
-                "select 1", List.of(), com.legend.testplan.PlanningOptions.JudgeMode.HOST);
-        assertEquals("ok", held.outcome, "the URL reads the query's let: " + held.verdicts);
-        Run asWritten = run(backend, ctx, RT, "{| " + frame.apply("m") + " assertEquals(1, $r.values->toOne().rows->size());}",
-                "select 1", List.of(), com.legend.testplan.PlanningOptions.JudgeMode.HOST);
-        assertTrue(asWritten.refused == null && asWritten.outcome.startsWith("AssertFailed"),
-                "a name no let binds stays as written, no row: " + asWritten.outcome + " / " + asWritten.refused);
+    void aSidesUnreadLetNamedLikeItsLambdasParameterMovesNoAnswer(TestBackend backend) throws Exception {
+        ModelContext ctx = Compiler.compileModel(frameModel(backend));
+        Run held = run(backend, ctx, "x::RT", "{| let f = 'Bolt'; assertEquals(1, ['Acme', 'Bolt']->filter(f|$f =="
+                + " 'Acme')->size());}", "select 1", List.of(), com.legend.testplan.PlanningOptions.JudgeMode.HOST);
+        assertEquals("ok", held.outcome, held.verdicts + " / " + held.refused);
+        Run failed = run(backend, ctx, "x::RT", "{| let f = 'Acme'; assertEquals(2, ['Acme', 'Bolt']->filter(f|$f =="
+                + " 'Acme')->size());}", "select 1", List.of(), com.legend.testplan.PlanningOptions.JudgeMode.HOST);
+        assertTrue(failed.outcome.startsWith("AssertFailed"), failed.outcome + " / " + failed.refused);
     }
 
     /** The one-seam program's build 2 and its audit (2026-12-04): a literal side (literals joined) is prepared by the

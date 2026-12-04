@@ -2356,6 +2356,45 @@ final class ArchitectureTest {
         ONLY_THE_PLANS_READERS_MINT.check(CORE_PROD_CLASSES);
     }
 
+    /** THE ONE PREPARATION (the one-seam program's build 2, 2026-12-04, and its second audit's F8): the planner's point
+     *  after inlining is reached through {@code planner.BodyPlanner.inlined} alone. It is the one caller of the refusal
+     *  after inlining ({@code StepAfterInlining.checked}, register S427), and of a test body's inliner set-up
+     *  ({@code UserCallInliner.ofTestBody}) but one: the frame chain's ({@code ExecuteChainAssembly.chain}, an execute's
+     *  query lambda inlined into the chain that a statement's own inlining pastes or the frame planner plans once -- a
+     *  different operation, with no frames of its own to read through). A road that grows a private preparation again
+     *  turns this red; {@link #theOnePreparationRuleBites} plants one. Run over every module's main code too
+     *  ({@code GENERIC_ARCHITECTURE_RULES}): the test runner's sides reach it through {@code BodyPlanner.side}. */
+    @Test
+    void thePointAfterInliningIsReachedThroughTheOnePreparation() {
+        ONE_PREPARATION.check(CORE_PROD_CLASSES);
+    }
+
+    /** {@link #thePointAfterInliningIsReachedThroughTheOnePreparation} bites a planted second preparation. */
+    @Test
+    void theOnePreparationRuleBites() {
+        bites(ONE_PREPARATION, com.legend.planner.PlantedSecondPreparation.class);
+    }
+
+    /** THE ONE PREPARATION (the rule of {@link #thePointAfterInliningIsReachedThroughTheOnePreparation}). */
+    static final com.tngtech.archunit.lang.ArchRule ONE_PREPARATION = noClasses()
+            .should().accessTargetWhere(new com.tngtech.archunit.base.DescribedPredicate<
+                    com.tngtech.archunit.core.domain.JavaAccess<?>>("the refusal after inlining or a test body's"
+                    + " inliner set-up reached outside BodyPlanner.inlined (the set-up: and ExecuteChainAssembly.chain)") {
+                @Override
+                public boolean test(com.tngtech.archunit.core.domain.JavaAccess<?> access) {
+                    String target = access.getTargetOwner().getName() + "#" + access.getName();
+                    boolean check = target.equals("com.legend.planner.StepAfterInlining#checked");
+                    boolean setUp = target.equals("com.legend.compiler.spec.UserCallInliner#ofTestBody");
+                    if (!check && !setUp) {
+                        return false;
+                    }
+                    String origin = access.getOrigin().getOwner().getName() + "#" + access.getOrigin().getName();
+                    return !(origin.equals("com.legend.planner.BodyPlanner#inlined")
+                            || (setUp && origin.equals("com.legend.compiler.spec.ExecuteChainAssembly#chain")));
+                }
+            })
+            .as("the planner's one preparation: the point after inlining is reached through BodyPlanner.inlined alone");
+
     /** THE BRAND'S MINT (the rule of {@link #onlyThePlansReadersMintPlannedSql}). */
     static final com.tngtech.archunit.lang.ArchRule ONLY_THE_PLANS_READERS_MINT = noClasses()
             .should().accessTargetWhere(new com.tngtech.archunit.base.DescribedPredicate<

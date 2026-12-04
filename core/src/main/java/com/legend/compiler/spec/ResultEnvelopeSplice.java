@@ -140,8 +140,8 @@ public final class ResultEnvelopeSplice {
          *  assert's side or a helper's root (a statement is inlined twice at most). A program's frames
          *  ({@code planner.ProgramFrames}) answer yes where the first inlining pasted a frame they can plan as a CTE more
          *  than once: the second inlining reads it as its CTE (B10's per-statement rule). An assert side's frames (the
-         *  test planner's) answer no: a side reads each frame through the frame's own CTE, planned once where the frame
-         *  was planned, so a side pastes no frame's chain twice and there is nothing to read as a CTE the second time.
+         *  test planner's) answer no, whatever the side pasted: a side keeps the base's one inlining, a frame's chain
+         *  it pastes twice stays pasted twice, and those frames have no CTE to read a pasted frame through instead.
          *  (The one-seam program's build 2, 2026-12-04: until then the program's road alone asked it, through a second
          *  recorder.) Every implementation answers it; a decorator forwards it. */
         boolean inlineAgain(List<TypedSpec> body);

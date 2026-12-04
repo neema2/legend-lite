@@ -93,13 +93,6 @@ public final class BodyPlanner {
      *  the one place the flags are read). */
     public static Set<Feature> featuresOf(PlanEnv env,
             List<TypedSpec> body) {
-        return Feature.answered(carried(env, body));
-    }
-
-    /** The flags {@code body} carries in {@code env} -- the frame's, the environment's and the body's own, as
-     *  {@link #featuresOf} merges them -- not yet refused: a side's, settled only where the side is resolved
-     *  ({@link #resolvedSide}; the one-seam program's build 2 and its audit, 2026-12-04). */
-    static Set<Feature> carried(PlanEnv env, List<TypedSpec> body) {
         Set<Feature> all =
                 EnumSet.noneOf(Feature.class);
         if (env.frame() != null) {
@@ -107,7 +100,7 @@ public final class BodyPlanner {
         }
         all.addAll(env.features());
         all.addAll(ExecutionContext.treeFeatures(body));
-        return all.isEmpty() ? Set.of() : Collections.unmodifiableSet(new LinkedHashSet<>(all));
+        return Feature.answered(all.isEmpty() ? Set.of() : Collections.unmodifiableSet(new LinkedHashSet<>(all)));
     }
 
     public static void collectStores(TypedSpec n, Set<String> out) {
@@ -202,14 +195,12 @@ public final class BodyPlanner {
 
     /** A body prepared to the planner's point after inlining ({@link #inlined}): {@code body}, as the inliner left it
      *  (its lets dissolved into their readers), checked -- the form a literal-only side is FOLDED from, and the form
-     *  the resolver plans; {@code flags}, the feature flags its statements carry as written ({@link #carried}: a
-     *  statement's are settled before its preparation, a side's where it is resolved, {@link #resolvedSide}, so a side
-     *  that folds, or a helper's root that is never resolved, is never refused for a flag); and {@code env}, the
-     *  environment it was prepared in. */
-    public record Inlined(List<TypedSpec> body, Set<Feature> flags, PlanEnv env) {
+     *  the resolver plans; {@code consumed}, the lets its inliner consumed, in the order it met them; and {@code env},
+     *  the environment it was prepared in. */
+    public record Inlined(List<TypedSpec> body, Map<String, TypedSpec> consumed, PlanEnv env) {
         public Inlined {
             body = List.copyOf(body);
-            flags = Collections.unmodifiableSet(new LinkedHashSet<>(flags));
+            consumed = Collections.unmodifiableMap(new LinkedHashMap<>(consumed));
         }
     }
 
@@ -217,8 +208,8 @@ public final class BodyPlanner {
      * THE PLANNER'S ONE PREPARATION TO ITS POINT AFTER INLINING (the one-seam program's build 2, 2026-12-04; spike F:
      * until then two inliner set-ups, a statement's, {@code ProductStatements.inline}, and a side's, {@code
      * inlinedSide}, three ways into the point). {@code statements} (the lets before a value, then the value) in
-     * {@code env}, the flags they carry as written kept for where they are settled ({@link #carried}), inlined by ONE
-     * inliner set-up --
+     * {@code env} (its feature flags settled by its caller as on the base: a statement's before it is prepared, a
+     * side's environment's where it is resolved), inlined by ONE inliner set-up --
      * a test body's code stamped around its frames where {@code testBody}, its objects' sites under the statement's
      * {@code mark} (null: none), its frames read through {@code frames} (null: none in scope) and inlined once more
      * where they ask, once at most ({@link com.legend.compiler.spec.ResultEnvelopeSplice.Frames#inlineAgain}), its last
@@ -248,8 +239,8 @@ public final class BodyPlanner {
         Map<String, TypedSpec> lets = inliner.queryLets();
         // the consumed lets the body still READS free: the resolver's bindings and the lowering's seeds (a graph-tree
         // qualifier's argument keeps its source spelling and reads its let: the corpus's `customer($processingDate,
-        // $businessDate)` over an executeLegendQuery lambda's parameters, M10c item 12; a JSON source URL's template
-        // reads its let by name); and the lets the frames' chains consumed, read free here
+        // $businessDate)` over an executeLegendQuery lambda's parameters, M10c item 12); and the lets the frames'
+        // chains consumed, read free here (a side keeps every consumed let besides, side)
         Set<String> read = com.legend.compiler.spec.typed.FreeVars.ofBodyReadingTrees(body);
         lets.forEach((name, value) -> {
             if (read.contains(name)) {
@@ -261,15 +252,7 @@ public final class BodyPlanner {
                 env.queryLets().putIfAbsent(name, value);
             }
         });
-        return new Inlined(StepAfterInlining.checked(body), carried(env, statements), env);
-    }
-
-    /** {@code env} with the feature flags {@code statements} carry settled into it, as written ({@link #featuresOf}:
-     *  the frame's, the environment's and the statements' own -- withFeatureFlags, legend-engine's second carrier,
-     *  which the resolver settles into the functions they make of legend-engine's calls; a flag nothing consumes
-     *  refused by name). The same set again for an environment already settled for those statements. */
-    static PlanEnv settled(PlanEnv env, List<TypedSpec> statements) {
-        return env.withFeatures(featuresOf(env, statements));
+        return new Inlined(StepAfterInlining.checked(body), lets, env);
     }
 
     /** {@code body} with its last statement, an {@code execute(...)} of a relation-rooted query at its root, read as
@@ -294,25 +277,25 @@ public final class BodyPlanner {
 
     /** {@code value}, an assert's side or the statement a helper's assert reduces to, after {@code letPrefix},
      *  prepared by the planner's one preparation ({@link #inlined}) as a test body's own code: no statement mark, its
-     *  frames the judges' ({@code frames}), never a frame's rows; the lets it still reads kept in the body's
-     *  environment, by a statement's rule (until the one-seam program's build 2, 2026-12-04, a side kept EVERY let its
-     *  inliner consumed there, read or not). */
+     *  frames the judges' ({@code frames}), never a frame's rows. A side keeps EVERY let its inliner consumed in the
+     *  body's environment, as on the base, where a statement keeps the lets it still reads: the two rules differ
+     *  observably only where a JSON source URL's template reads a let, which the free-variable scan does not see (a
+     *  side's template is written in, a statement's sent as written), and they converge with the URL template rule
+     *  (2B of the one-seam program's build 2, 2026-12-04: one rule there moves that answer on one road). */
     public static Inlined side(TypedSpec value, List<TypedSpec> letPrefix, SpecCompiler specs, PlanEnv env,
             com.legend.compiler.spec.ResultEnvelopeSplice.@Nullable Frames frames) {
         List<TypedSpec> single = new ArrayList<>(letPrefix);
         single.add(value);
-        return inlined(single, null, true, false, frames, Map.of(), specs, env);
+        Inlined side = inlined(single, null, true, false, frames, Map.of(), specs, env);
+        env.queryLets().putAll(side.consumed());
+        return side;
     }
 
-    /** {@code side}'s body, prepared and checked, resolved for execution in the environment it was prepared in, the
-     *  flags its statements carry settled the statement's way, a flag nothing consumes refused by name
-     *  ({@link Feature#answered}), here where a side is resolved and only here (the stamp a statement's mapping code
-     *  takes: {@code ProductStatements.sideStamp}). */
+    /** {@code side}'s body, prepared and checked, resolved for execution in the environment it was prepared in (the
+     *  stamp a statement's mapping code takes: {@code ProductStatements.sideStamp}). */
     public static List<TypedSpec> resolvedSide(Inlined side, SpecCompiler specs) {
-        // settled the statement's way, by the one place the flags are read (featuresOf, through settled)
-        PlanEnv env = settled(side.env().withFeatures(side.flags()), List.of());
         List<TypedSpec> body = new ArrayList<>(side.body());
-        return resolvedToExecute(resolver(specs, env, ProductStatements.sideStamp(body)), body, env);
+        return resolvedToExecute(resolver(specs, side.env(), ProductStatements.sideStamp(body)), body, side.env());
     }
 
     /** Phase H for a body that EXECUTES on the env's session: resolved, then every store it touches checked

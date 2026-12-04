@@ -74,26 +74,6 @@ public record TypedFrom(TypedSpec source, ExecutionContext context,
         return context.jsonSources();
     }
 
-    /** A JSON source URL's template parameter, {@code ${name}} as the base reads it: the query's own top-level let named
-     *  {@code name}, whatever lambda the template stands in -- the scope legend-engine's run gives a URL's template,
-     *  whose state holds the query's top-level lets and never a lambda's parameter or a let nested in one
-     *  ({@code StoreStreamReadingExecutionNodeContext.createUrl}). One pattern and one scope for its two readers: the
-     *  scan of what a statement reads ({@code FreeVars.ofBodyReadingTrees}) and the substitution
-     *  ({@code resolver.JsonSourceFrame}; the one-seam program's build 2 and its audit, 2026-12-04). */
-    public static final java.util.regex.Pattern URL_PARAMETER = java.util.regex.Pattern.compile("\\$\\{(\\w+)\\}");
-
-    /** The let names this from()'s JSON source URLs read, in order ({@link #URL_PARAMETER}). */
-    public java.util.Set<String> urlParameters() {
-        java.util.Set<String> out = new java.util.LinkedHashSet<>();
-        for (String url : jsonSources().values()) {
-            java.util.regex.Matcher m = URL_PARAMETER.matcher(url);
-            while (m.find()) {
-                out.add(m.group(1));
-            }
-        }
-        return out;
-    }
-
     public List<String> sqlSetups() {
         return context.sqlSetups();
     }
