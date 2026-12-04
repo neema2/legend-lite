@@ -130,3 +130,55 @@ continuation (a statement: resolve, `executesOn`, the guards, `BodyPlanner.prepa
 - Not checked: PCT beyond DuckDB, the database and cloud lanes, Postgres; the per-test statement-origin file
   (`corpus2-statement-origins.tsv` is written to the host pass's undeclared outputs, which the action does not keep):
   the per-origin census lines, with their top lists, were compared instead.
+
+# F2: the audit's conditions (2026-12-04, the orchestrator's follow-up)
+
+Commits `e1aca12` (the code), `5a02d00`, and the tests up to the head. Main code since spike F: +122 -34.
+
+## The counts first (temporary prints in the build tree, reverted, never committed; both lanes, at `ca6626d`)
+
+| What | DuckDB | H2 |
+|---|---|---|
+| Sides carrying `withFeatureFlags` of their own (in the side's value) | 0 | 0 |
+| Sides whose let prefix carries flags | 9: `PUSH_DOWN_ENUM_TRANSFORM` 6, `LEGACY_SQL_NULL_UNSAFE_EQUALS` 3 (all inside a plan lambda a let holds) | 9, the same |
+| URL template `${name}` met, on a side | 2, bound | 2, bound |
+| URL template `${name}` met, on the statement road | 4, UNBOUND: written verbatim, silently (`testSourcingJsonResultToQueryWithParametersInUrl`, `${firmName}`) | 4, the same |
+| A plan lambda's free parameter bound by name in `engineSql` | 0 | 0 |
+| A name a side consumed whose value in the body's map is another writer's (a frame chain's, an earlier side's) | 1,391 events over 91 names | 1,381 over 87 |
+
+The quantified unroll writes its element's let into no side's prefix: `AssertConditions.unrolledElement` inlines
+`let <param> = element` with its own inliner, and the reduced statement it hands the judge holds no let; no side puts
+that name.
+
+## What was built
+
+- **F2.1, a side's flags.** `BodyPlanner.inlined` settles the statements' own flags into the environment the step and
+  the resolver plan in (`BodyPlanner.settled`: `featuresOf(env, statements)`, a statement's way), for every road;
+  `Inlined` carries that environment and `resolvedSide` resolves in it. The statement road settles the same set once
+  more for its recorder, which reads the environment while the statement is inlined (idempotent).
+- **F2.2, the lets' scope: the reads modelled, not a copy per side.** The only by-name reader met is the URL template
+  (6 times a lane); a copy of the map per side would not touch the statement road, where its 4 reads were unbound. So
+  the scan models the read: `FreeVars.ofBodyReadingTrees` adds a `from()`'s URL template names
+  (`TypedFrom.urlParameters`, one pattern, `TypedFrom.URL_PARAMETER`, for the scan and the substitution), and the one
+  preparation puts those lets where they are read, on both roads. And `JsonSourceFrame.substituteUrlParams` refuses by
+  name a `${name}` no let binds, or one bound to no String literal (invariant 4). The plan-parameter capture (0 a lane)
+  and the unroll (no write) are not modelled: see below.
+- **F2.3.** `ResultEnvelopeSplice.Frames.inlineAgain` is abstract; the recorder answers it, the judges' frames answer
+  no explicitly, the two core decorators (`shadowed`, `chainsOnly`) forward it, and a test's frames answer no. The one
+  preparation asks after EACH inlining (a third is refused by name); the recorder freezes what the statement read when
+  it answers no -- inside the preparation, before the step -- and `reads()` refuses before that.
+
+## The measurement
+
+**Corpus, both lanes, at `e1aca12` against the base:** verdicts, rosters, every failure message, the host judge's
+ledger and the statement-origin census identical. ONE SQL text moved: on H2 the SQL characters went 29,167,933 ->
+29,167,927 (-6; round trips 14,711 unchanged), on DuckDB unchanged (its JSON payload is a bound parameter, not text).
+-6 is `${firmName}` (11) becoming `Apple` (5): `testSourcingJsonResultToQueryWithParametersInUrl`'s statement road now
+binds the URL's let. Its verdict does not move (it passes both ways). The right answer, by what its author wrote: the
+test writes `let firmName = 'Apple'` inside the query and `"name":"${firmName}"` in the URL, so the second firm is
+named Apple; the base sent the text `${firmName}` as its name. A test that passed while leaving a name unbound: this
+one, on the statement road. No test fails by the new refusal on either lane.
+
+**The flags (F2.1):** no verdict, message, statement count or SQL character moved by settling the 9 sides' flags.
+
+[the focused round, PCT and the guards below]
