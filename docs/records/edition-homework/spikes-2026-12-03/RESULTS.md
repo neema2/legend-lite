@@ -82,10 +82,26 @@ identical to the baseline).
 - **Page-membership** (45 a lane, all MATCH): 8 over an empty page on both sides, 1 over an empty population.
 - **DIVERGED** 13 on DuckDB, 11 on H2; **DECLINED** 28 on each, the same 28: 8 a `datediff` to now (two instants), 20 a
   golden the reference H2 cannot run (a schema or table it does not hold; legend-engine's unspaced `select"root"`).
-- **Not measured:** how many asserts pass on the TEXT alone (ours equal to the golden, no replay); the run counts
-  tests, not asserts. The working session measures it next (it decides whether our rows are read on demand or always).
+- **How often our text equals the golden, measured by the working session** (2026-12-04; four temporary print
+  lines in `compat.SqlTextRuns.judge` in the build tree, at its three "equal" answers and its two holds, reverted with
+  `git checkout` after the run and never committed; `bazel build //spec:corpus_duckdb`, the lines read from the pass's
+  `host.log`; the probed run's results the baseline's: 2,277 / 279 / 7, the referee's outcomes identical): of **1,660**
+  SQL-text asserts judged on the DuckDB lane, our text equals the golden **once**; 1,659 differ (`assertEquals` 902,
+  `assertSameSQL` 452, `assertEqualsH2Compatible` 305). Of the 1,659, 1,639 reach a replay; the other 20 are a
+  contract's failure or rows that could not be read.
 
-**What it means.** About nine matches in ten compare at least one row, seven in ten at least two: the referee is
+**What the text count means for spike D's design.** Reading our rows ONLY when the texts differ saves one read in
+1,660. So the read on demand buys nothing, and it is what costs the design most: the reader handed to the hook (a
+widened hook, the user's word), a read that is none of the three things exec may do beyond the plan's statements (the
+charter's A3, the user's word), the demand declared beside the sides, and the hole the audit found (a refused read
+swallowed into a verdict). The simpler form: our rows are an ORDINARY SIDE of the assert, read as any side is, and the
+harness is handed typed sides and answers a verdict, the same shape as a printed side's. Expected, to be proven by
+the build and not claimed before it: no verdict moves; the 17 tests a lane whose rows cannot be read (failing today on
+the text, "rows underivable") word their failure differently unless a side's failure is handed to the harness as a
+value; the audit's finding 3 (declared sides change a body's shape) applies to this form the same and is measured the
+same.
+
+**What the row counts mean.** About nine matches in ten compare at least one row, seven in ten at least two: the referee is
 real evidence for most of the corpus. About 7% of the matches (and 110 tests, 4% of the corpus) are empty against
 empty; up to 68 tests pass on nothing. Two honest uses: a match of nothing against nothing is REPORTED as its own
 outcome (it is not a failure: upstream's own test proves no more), and the 68 are listed, so nobody reads them as
