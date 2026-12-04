@@ -143,8 +143,8 @@ class CoreContractLedgerTest {
      *  with none named (testplan.TestDoor) -- INTERIM under the one-seam goal (AGENTS.md). */
     // 1,366 -> 1,364 (build 4 of the one-edition program, 2026-12-04, a shrink measured by the guard's round: the style's members the test runner and
     // compatibility call are the record's -- PRODUCT, PRODUCTS, dialect, withWriters and its hook's of -- where the
-    // interface's were, twoForm and objectReferenceConnection among them, planner.Edition's typedIn gone); the harness.s
-    // writers call the product.s owner, Databases.dialect, not the style.s PRODUCTS
+    // interface's were, twoForm and objectReferenceConnection among them, planner.Edition's typedIn gone); the harness's
+    // writers call the product's owner, Databases.dialect, not the style's PRODUCTS
     static final int CONTRACT_MEMBERS = 1364;
 
     /** Count 5's public face: the core's test-only units the test runner and compatibility call directly. Measured
