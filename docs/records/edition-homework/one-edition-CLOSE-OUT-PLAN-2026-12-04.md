@@ -211,4 +211,36 @@ one step, one refusal caller) are its first commits; it is done when the planner
 test, the measured hooks, flags and main code go down, and an audit says so. The orchestrator writes the design on one
 page (research first, read-only); a spike measures it; the user rules what moves; then the build.
 
+**The list of record mapped onto the pieces (2026-12-04, the user: "Let's look at everything we wanted to do in this
+program - especially the other 60 places we wanted to fix - what overlaps with 2 and 3 and what's separate").** Item
+numbers are `one-edition-COMPREHENSIVE-LIST-2026-12-04.md`'s.
+- *Closed or mostly closed by piece 1 (on `main`):* 8.1 (the red list), 8.2 (the rosters and the moved verdicts, ruled),
+  7.5 (this program's pending marks; older ones remain), 9.1 in part (`AGENTS.md`'s seam table and the SQL-text line).
+- *Piece 2 (a test body planned as a product program):* 3.1 and 3.2 (the planner's test questions; the preload option),
+  4.7 (the let frames), 4.5 in part (the test checker deciding in Java), 3.11 (test-data generation: the platform
+  functions package), 1.1 in part (`OfTheDatabase` read by the planner's preparation), 2.4 (legend-engine's asserts
+  recognised by name in the test planner), 4.6 (the core's contract with the test runner changes most here), and from 5.2
+  the instance comparison by key or identity the spike lost.
+- *Piece 3 (H2 raw text in the product, `PlanStyle` deleted; the referee's leaks out):* 3.3 (the SQL writer hook), 4.1 to
+  4.3 (compatibility's classes, the referee's DDL and "do you record?" in the test runner, its fields in the run's
+  result types), 4.8 (options only compatibility sets), 5.3 in part (the referee's own row comparison), 6.3 in part (a
+  second seed renderer), D4.
+- *Piece 4 (the WebAssembly edge):* the wasm half of 3.10.
+- *Piece 5 (the guard):* 7.1, 7.2, 7.4, 7.6.
+- *SEPARATE, not in pieces 2 to 5:*
+  - E. THE EDITION CONFINED TO THE TYPE-CHECKER (theme 1: 1.1 to 1.7): the program's own stated goal. Edition code read
+    after the type-checker (37 core sites), `platform.Feature` carried through the planner, the 69 edition-only
+    functions in the core's catalog, the grammar as a parser mode, where a project declares its edition.
+  - L. THE LIBRARY PER EDITION (theme 2: 2.1 to 2.3, 2.5 to 2.8): legend-engine's vocabulary out of the core's library.
+    It meets piece 2's platform-functions package (functions offered at some doors only) and should be designed with it.
+  - F. FLAGS AND SIDE CHANNELS (3.4 to 3.9, the rest of 3.10): door-written typed nodes, eight flags the edge sets, "what
+    am I" methods, debug and tolerant switches, catches that absorb an upstream shape; `DecisionProbe` (3.8) is a plain
+    deletion.
+  - Q. ONE EQUALITY (5.1, 5.2): the product's two comparison codes and the ledger; it meets piece 2 at the host judge.
+  - X. THE EDGE'S OWN DEBT (6.1 to 6.7): test-only code shipped, the service-test runner (a ruling), second
+    implementations, Java computing at the edge, the print rule's list, dead code, edge-only members.
+  - T. TESTS AND RECORDS (8.3 to 8.7) and DOCUMENTS (9.2 to 9.5).
+  - D. DATABASE-SPECIFIC (BigQuery's 19, MariaDB's list order, and the rest of section 10's): about a database's answer,
+    not who is asking; recommended as its own program.
+
 Dropped: build 7 (b) (it removed no call).
