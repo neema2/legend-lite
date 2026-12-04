@@ -126,6 +126,9 @@ class GuardNamesExistTest {
                     "held deleted (C34, L7: legend-pure's cell text a receiver at the edge, edge.Presenter#legendPureCells), 2026-12-03"),
             Map.entry("OneEditionFinishLineTest.java | com.legend.result.ResultSink#needsAPlan",
                     "held deleted (C35's needsAPlan, L7: no test body's run makes legend-engine's answer), 2026-12-03"),
+            Map.entry("OneEditionFinishLineTest.java | com.legend.planner.Edition",
+                    "held deleted (C16a, build 4 of the one-edition program: the planner's edition and its check deleted, the"
+                            + " edition the type-checker's alone, the style connection data), 2026-12-04"),
             Map.entry("OneEditionFinishLineTest.java | com.legend.planner.ActivityTexts",
                     "held deleted (C14, L7: every door's activity reports the SQL lite ran), 2026-12-03"),
             Map.entry("OneEditionFinishLineTest.java | com.legend.planner.RoutedQueries",
