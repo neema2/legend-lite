@@ -24,9 +24,9 @@ import com.legend.sql.dialect.SqlDialect;
  * the dialect extensions in the test side instead and not make them public?"). Its DuckDB and Postgres subclass the
  * product's own dialects, whose {@code raw} is a spelling arm a subclass may override already; every other database's
  * dialect is the product's. Each style here is one of {@link PureText}'s connection data with the harness's writers
- * ({@link PlanStyle#withWriters}; build 4, 2026-12-04: a style wrapping one of the edge's until then). (Each judged
- * legend-engine's SQL text with the harness's arm, {@code EdgeEngineTestText} (deleted with the arm, the one-seam
- * program's build 1, 2026-12-04), until 2026-12-02, the one-edition program's L8: the door
+ * ({@link PlanStyle#withWriters}; build 4, 2026-12-04: a style wrapping one of the edge's until then). (Each judged legend-engine's SQL
+ * text with the harness's arm, {@code EdgeEngineTestText} (deleted with the arm, the one-seam program's build 1,
+ * 2026-12-04), until 2026-12-02, the one-edition program's L8: the door
  * definition installs that arm in a run's options, {@code HarnessDoor.dressed}; the shipped edge's styles judged none
  * since step 9's S3.) Until this slice the harness shared the edge's package and reached a package-private factory there,
  * and a first cut of this slice gave the edge a public door for the hooks; both are gone.

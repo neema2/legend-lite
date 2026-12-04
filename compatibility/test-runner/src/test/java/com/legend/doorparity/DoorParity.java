@@ -261,8 +261,8 @@ public final class DoorParity {
     // (the style's trace cell part: gone 2026-12-03, C05 of the one-edition program -- an activity's comment in
     // legend-engine's words is its edition's, written by the type-checker)
 
-    /** Every part the product's. ({@code ANY_FORM}, every two-form: gone with the two-form, build 4, 2026-12-04; the
-     *  SQL-text arm's part, ENGINE_TEXT, gone with the arm, the one-seam program's build 1, the same day.) */
+    /** Every part the product's. ({@code ANY_FORM}, every two-form: gone with the two-form, build 4, 2026-12-04;
+     *  {@code ENGINE_TEXT}, the SQL-text arm: gone with the arm, the one-seam program's build 1, 2026-12-04.) */
     static final Set<String> ALL = Set.of(DIALECT, CONNECTION);
 
     /** {@code options} with the door's style observed, each part in {@code product} given the product's answer by the
