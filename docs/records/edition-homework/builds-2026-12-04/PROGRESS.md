@@ -443,3 +443,23 @@ a messaged assert the rows' reason is in the harness's report only.
 - *Asked for the user's ruling on the measure:* THE FINISH TABLE: for every hook type, its proposed place, or LAYER
   with the reason a product would have it anyway, or TO GO with the build that deletes it, and what the headline
   reads if the proposal is accepted.
+
+### Build 3's commit Z: THE STEP AFTER INLINING IS DELETED WHOLE (`c259139`; merged with the working branch as `d0dd56e`; as reported; its independent audit running)
+
+- *The old measure:* across build 3, hooks 29 -> 25 and call sites 246 -> 219; on the tree with builds 1, 4 and 3:
+  hooks 33 -> 25, call sites 294 -> 219. Z's own: the hook type `planner.AfterInlining` and its five ways in gone;
+  `testplan.UpstreamPlans` 7 -> 5.
+- *What Z is:* legend-engine's deprecated `toDDL` texts are written at the compatibility door's input by one
+  rewrite (`compat.UpstreamDdlTexts`); a call the door cannot read statically is refused by name there. Deleted:
+  `planner.AfterInlining`, `EnginePlans.AFTER_INLINING`, the do-nothing `StepAfterInlining.REFUSING`, and every
+  field and method that carried the step (`PlanEnv`, `ProgramKinds`, `ProgramFrames`, `ProgramState`, `TestKinds`,
+  `TestPlanner`, `UpstreamPlans`). `StepAfterInlining` is the planner's refusal alone. Main code +175 -312.
+- *Verdicts moved by Z: none.* Corpus DuckDB 2,282 / 277 / 5 and H2 2,153 / 412 / 5, no message moving; the DDL tests
+  and `aggregationAware`'s set-up answer as before. Z's full round 78 of 78 green (PCT both channels on DuckDB and
+  H2, stress, core, edge and runner tests, compatibility's suites, every guard target). On the merge with the
+  working branch the one red is the comparison ledger, by design.
+- *The checklist, as answered:* nothing added; a hook type, a do-nothing object and seven carriers deleted.
+- *`AGENTS.md` sentences Z makes false* (not edited; the user's): the goal table's fifth row; the sentence naming
+  `StepAfterInlining.REFUSING`; "the fifth place is the planner's one step after inlining"; "one of the five places".
+- *Told build 2:* merge `d0dd56e` once; its one preparation then calls no step.
+- *Next on build 3's branch:* Y (lite's edition refuses `executionPlan`), then W (the dead plan tables).
