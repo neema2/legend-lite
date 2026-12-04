@@ -67,9 +67,9 @@ class DialectOwnerExclusivityTest {
             // Postgres, calling compat.RawSqlBoundary, a registered owner of H2: SystemDatabaseOwners' two role rows,
             // gone with this change)
             new Crossing("core/src/main/java/com/legend/sql/dialect/DuckDb.java", "H2", 1,
-                    "DuckDB's raw arm hands a statement written for H2 to H2's text's owner (H2Text.adapted)"),
+                    "DuckDB's raw arm hands a statement written for H2 to the owner of H2's text"),
             new Crossing("core/src/main/java/com/legend/sql/dialect/Postgres.java", "H2", 1,
-                    "Postgres's raw arm hands a statement written for H2 to H2's text's owner (H2Text.adapted)"));
+                    "Postgres's raw arm hands a statement written for H2 to the owner of H2's text"));
             // (RawGridSchemaDuckDbTest's crossing gone with the test, 2026-10-30: the stamp it tested deleted, S3c)
 
     /** {@code DatabaseType.valueOf} and {@code .values()}: the vocabulary reading a name, deciding nothing. */

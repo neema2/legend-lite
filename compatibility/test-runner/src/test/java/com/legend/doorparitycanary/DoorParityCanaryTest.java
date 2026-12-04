@@ -18,10 +18,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * THE COMPARISON'S CANARIES (A10 of step 8; the audit of 2026-12-01, S7): {@link DoorParity} is run on a door built here
- * whose leak is planted, and must name it. A door whose connection data reaches the plan -- H2's session settings of its
- * own -- is UNEXPLAINED, naming the dialect part (the settings are what the dialect reads); and a door whose code is typed
- * in legend-engine's edition and writes nothing of its own is IDENTICAL to the product reading the same body (the edition
- * moves no planning). (The one-edition program's raw-SQL build, 2026-12-04: until then a door could plant a dialect of
+ * whose leak is planted, and must name it. A door whose connection data reaches the plan's SQL -- its object references
+ * naming a connection of its own -- is UNEXPLAINED, naming the connection part; and a door whose code is typed in
+ * legend-engine's edition and writes nothing of its own is IDENTICAL to the product reading the same body (the edition
+ * moves no planning). (H2's session settings, the style's other part, change no statement's text -- the dialect reads
+ * them into the plan target's settings alone, which the comparison leaves uncompared, {@code DoorParity.UNCOMPARED} --
+ * so no leak can be planted through them; measured with the one-edition program's raw-SQL build, 2026-12-04.) (The one-edition program's raw-SQL build, 2026-12-04: until then a door could plant a dialect of
  * its own through the style's writers, a DuckDB spelling VARCHAR as TEXT, or one writing legend-engine's one-argument
  * TRIM its own way, a leak seen only where that edition's code reaches; the writers are deleted, a door hands
  * connection data alone, so neither can be planted, and that third canary went with them. Until the one-edition
@@ -34,6 +36,29 @@ class DoorParityCanaryTest {
     private static TypedQuery body(String text, DatabaseType database, com.legend.compiler.spec.edition.Edition edition) {
         return Compiler.query(Compiler.compileModel(StorelessRuntime.with("", database)), text).inEdition(edition);
     }
+
+    /** A class mapped to a table, and a runtime on DuckDB over it: an object reference names the connection its door
+     *  hands the planner. */
+    private static final String MAPPED = """
+            ###Pure
+            Class test::Item { id: Integer[1]; name: String[1]; }
+            ###Relational
+            Database store::DB ( Table T_ITEM (ID INTEGER PRIMARY KEY, NAME VARCHAR(50)) )
+            ###Mapping
+            Mapping test::M
+            (
+                test::Item: Relational { ~mainTable [store::DB] T_ITEM id: [store::DB] T_ITEM.ID, name: [store::DB] T_ITEM.NAME }
+            )
+            ###Connection
+            RelationalDatabaseConnection store::Conn { store: store::DB; type: %s; %s; }
+            ###Runtime
+            Runtime test::RT { mappings: [ test::M ]; connections: [ store::DB: [ environment: store::Conn ] ]; }
+            """;
+
+    /** A serialization whose object references name their connection (alloyConfig's last flag). */
+    private static final String REFERENCED = "|meta::pure::functions::asserts::assertEquals('', test::Item.all()"
+            + "->graphFetch(#{test::Item {name}}#)->serialize(#{test::Item {name}}#,"
+            + " meta::pure::graphFetch::execution::alloyConfig(false, false, false, false, true)))";
 
     /** legend-engine's trim inside a store query, as its PCT adapter sends a case: the database's own one-argument
      *  TRIM (outside one, the type-checker's {@code OutsideAStoreQuery} gives it Pure's own). */
@@ -53,10 +78,13 @@ class DoorParityCanaryTest {
 
     @Test
     void aDoorWhoseConnectionDataReachesThePlanIsUnexplained() {
-        DoorParity.Result r = compare("|meta::pure::functions::asserts::assertEquals('1', 1->toString())",
-                DatabaseType.H2, new Canary(false, true));
+        String model = MAPPED.formatted(DatabaseType.DuckDB, com.legend.exec.Connectors.of(
+                com.legend.planner.ConnectionPlans.type(DatabaseType.DuckDB)).storelessDeclaration());
+        com.legend.compiler.element.ModelContext ctx = Compiler.compileModel(model);
+        DoorParity.Result r = DoorParity.compare("canary", Compiler.query(ctx, REFERENCED),
+                Compiler.query(ctx, REFERENCED), "test::RT", PRODUCT.withStyle(new Canary(false, true).style()), PRODUCT);
         assertEquals(DoorParity.Verdict.UNEXPLAINED, r.verdict(), r.line());
-        assertTrue(r.explanations().contains("dialect"), r.line());
+        assertTrue(r.explanations().contains("connection"), r.line());
     }
 
     @Test
@@ -69,15 +97,14 @@ class DoorParityCanaryTest {
     // one-argument TRIM its own way: gone with the one-edition program's raw-SQL build, 2026-12-04 -- a door hands no
     // dialect, so no leak gated by an edition's code can be planted; the settings a door hands reach every statement)
 
-    /** A planted door: the product's connection data but for H2's session settings where {@code settings} (a setting of
-     *  its own, which the plan's session carries), and its code typed in legend-engine's edition where {@code engine}
+    /** A planted door: the product's connection data but for its object references' connection where
+     *  {@code connection} (one of its own, which a reference's text carries), and its code typed in legend-engine's edition where {@code engine}
      *  (its {@code trim} in a store query the database's own one-argument TRIM; the edition is the type-checker's, set on
      *  the body, {@link #compare}). */
-    private record Canary(boolean engine, boolean settings) {
+    private record Canary(boolean engine, boolean connection) {
 
         PlanStyle style() {
-            return settings ? new PlanStyle(java.util.List.of(new com.legend.sql.dialect.SqlDialect.Setting("MODE",
-                    "LEGACY")), PlanStyle.PRODUCT.objectReferenceConnection()) : PlanStyle.PRODUCT;
+            return connection ? new PlanStyle(PlanStyle.PRODUCT.settings(), "planted") : PlanStyle.PRODUCT;
         }
     }
 }
