@@ -811,6 +811,39 @@ contract: 28 referee declines a lane, the 17 unreadable rows (where a failure is
 asserts a lane; in 44 the texts differ and the assert fails whatever our text says; in ONE the texts are equal. So
 across the corpus's 1,694 SQL-text asserts, our own text changes the verdict of one.
 
+### Spike E, "E2": the rows always decide with NO verdict moving (branch head `aa252c8`, code `b8cc87f`; `spike-e/E.md`, "E2"; sent before its session read the working session's "E2b")
+
+**The form.** As stage 5 (the rows and the population ordinary sides: always planned, always read by the run, handed
+typed to the harness; the golden always replayed; no reader for the door's road; "carried, not walked" kept in the
+typed tree), with ONE change: a rows side whose PLANNING fails reaches the harness as a value, so "rows underivable"
+still lets the text decide there. A RUN failure is not a value: it raises like any side's read.
+
+**Measured:** DuckDB 2,277 / 279 / 7 and H2 2,148 / 414 / 7; the three rosters identical to the baseline on both
+lanes; accepted 50 / 44. NO VERDICT MOVES.
+- *The equal-text assert* is `m2m2r::tests::executeProjectWithNestedDerivedProperty` on both lanes, the only one. Its
+  rows cannot be planned (the runtime binds no mapping for its class), the referee says nothing, the text decides,
+  the texts are equal: it passes, as on the base, on no row evidence.
+- *Stage 5's "4 newly failing" explained, a fact and no longer a hypothesis:* raised at planning, that test's body
+  never ran and never created the `Person` table in its package's shared session, and four later `m2m2r` tests failed
+  reading it. Those four pass on the base only by TEST ORDER; run alone they fail on the base too.
+- *30 failure messages move a lane; every one in a test that fails on the base.* 16 asserts whose rows fail at RUN
+  now fail with the read's own error (they failed with the text-contract sentence); 14 bodies are refused at planning
+  (system-routed: their texts on the system database, their rows on the user's, and one verdict step's sides run on
+  one target).
+- *Statements:* every drop belongs to the 13 refused bodies (13 replays a lane: 10 declines, 3 matches). Reading the
+  rows always adds NO read in the corpus. No body's home session, snapshot or target changes (each body's plan
+  printed on both forms and compared).
+- *Our text* decides a verdict on the base's rules in 45 asserts a lane, and in 29 as built (28 referee declines and
+  the one unplannable); nothing else reads it.
+
+**The working session's call.** This form is the one to build, and its "E2b" (per-read targets; a run failure as a
+value; identical messages) is WITHDRAWN: it would add machinery to keep the wording of 30 failing tests, and a read
+that fails at run raising like any side's read closes the hole the audit of spike D5 found. Kept, small: the
+planning-failure value limited to the base's closed list, the error's record carried; the audit's four text-shaped
+things answered; and one variant measured for the user's decision: where there is no row verdict (rows unplannable, or
+the referee declines) the assert FAILS whatever the texts say (expected: exactly one verdict moves, the equal-text
+test, with its body still running so the four tests that lean on it by test order are not dragged down).
+
 ## Spike B, the step after inlining as one call: the approach stands, with conditions; build variant (a) (branch `claude/spike-b-one-step-f4703r`; variant (a) `0a86ac48`, variant (b) `05a5d849`; audited)
 
 **The question.** Can the planner hand statements to the step after inlining at ONE point, under a contract that is
