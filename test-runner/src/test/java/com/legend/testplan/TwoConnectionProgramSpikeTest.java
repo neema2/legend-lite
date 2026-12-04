@@ -41,7 +41,7 @@ class TwoConnectionProgramSpikeTest {
     private static final String BODY = "|meta::pure::functions::asserts::assertEquals("
             + "meta::relational::metamodel::execute::executeInDb('select H2VERSION() as \"v\"', " + H2 + ", 0, 1000)"
             + "->from(ref::RT), "
-            + "meta::relational::metamodel::execute::executeInDb('select ''2.5.252'' as \"v\"', " + DUCKDB + ", 0, 1000)"
+            + "meta::relational::metamodel::execute::executeInDb('select \\'2.5.252\\' as \"v\"', " + DUCKDB + ", 0, 1000)"
             + "->from(lane::RT))";
 
     private static String outcome(String model, String body, String runtime) {
