@@ -1,0 +1,580 @@
+exec ${PAGER:-/usr/bin/less} "$0" || exit 1
+Executing tests from //spec:lean_sql_corpus_h2
+-----------------------------------------------------------------------------
+SLF4J(W): No SLF4J providers were found.
+SLF4J(W): Defaulting to no-operation (NOP) logger implementation
+SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
+
+Test run finished after 91530 ms
+[         4 containers found      ]
+[         0 containers skipped    ]
+[         4 containers started    ]
+[         0 containers aborted    ]
+[         4 containers successful ]
+[         0 containers failed     ]
+[         1 tests found           ]
+[         0 tests skipped         ]
+[         1 tests started         ]
+[         0 tests aborted         ]
+[         0 tests successful      ]
+[         1 tests failed          ]
+
+
+Failures (1):
+  JUnit Jupiter:LeanSqlCorpusTest:theCorpusProductSqlIsHeldToItsBaseline()
+    MethodSource [className = 'com.legend.rcorpus.LeanSqlCorpusTest', methodName = 'theCorpusProductSqlIsHeldToItsBaseline', methodParameterTypes = '']
+    => org.opentest4j.AssertionFailedError: the corpus's product SQL left its baseline (spec/src/test/resources/rcorpus/lean-sql-baseline.tsv):
+  Key[set=corpus, database=H2, family=meta::relational::tests::mapping::embedded::advanced]: statements shrank 28 -> 9 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::mapping::embedded::advanced]: chars shrank 6202 -> 1885 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::mapping::embedded::advanced]: plan JSON chars shrank 221965 -> 66332 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::mapping::embedded::advanced]: subselects shrank 5 -> 2 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::mapping::embedded::advanced]: repeated chars shrank 87 -> 46 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::mapping::embedded::advanced]: queries refused GREW 0 -> 19 (lean SQL is shrink-only, G3); its largest case: meta::relational::tests::mapping::embedded::advanced::otherwiseTestComplexExpression
+  Key[set=corpus, database=H2, family=meta::relational::tests::mapping::embedded]: statements shrank 18 -> 15 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::mapping::embedded]: chars shrank 5425 -> 4515 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::mapping::embedded]: plan JSON chars shrank 114921 -> 94000 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::mapping::embedded]: subselects shrank 6 -> 2 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::mapping::embedded]: queries refused GREW 0 -> 3 (lean SQL is shrink-only, G3); its largest case: meta::relational::tests::mapping::embedded::testDenormMappingOneToManyProject
+  Key[set=corpus, database=H2, family=meta::relational::tests::mapping::join]: statements shrank 27 -> 2 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::mapping::join]: chars shrank 10710 -> 592 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::mapping::join]: plan JSON chars shrank 244902 -> 12664 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::mapping::join]: subselects shrank 7 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::mapping::join]: queries refused GREW 1 -> 26 (lean SQL is shrink-only, G3); its largest case: meta::relational::tests::mapping::join::testChainedInnerJoinsMerge
+  Key[set=corpus, database=H2, family=meta::relational::tests::advanced::contractmoneyscenario]: statements shrank 2 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::advanced::contractmoneyscenario]: chars shrank 778 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::advanced::contractmoneyscenario]: plan JSON chars shrank 20376 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::advanced::contractmoneyscenario]: subselects shrank 2 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::advanced::contractmoneyscenario]: queries refused GREW 0 -> 2 (lean SQL is shrink-only, G3); its largest case: meta::relational::tests::advanced::contractmoneyscenario::test1
+  Key[set=corpus, database=H2, family=meta::relational::tests::postProcessor::filterPushDown]: statements shrank 16 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::postProcessor::filterPushDown]: chars shrank 6994 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::postProcessor::filterPushDown]: plan JSON chars shrank 146708 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::postProcessor::filterPushDown]: subselects shrank 21 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::postProcessor::filterPushDown]: queries refused GREW 1 -> 17 (lean SQL is shrink-only, G3); its largest case: meta::relational::tests::postProcessor::filterPushDown::testPushFiltersDownIntoSubQuery
+  Key[set=corpus, database=H2, family=meta::relational::tests::mergerules]: statements shrank 3 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::mergerules]: chars shrank 636 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::mergerules]: plan JSON chars shrank 18322 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::mergerules]: subselects shrank 1 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::mergerules]: queries refused GREW 0 -> 3 (lean SQL is shrink-only, G3); its largest case: meta::relational::tests::mergerules::testToManyJoinTreeNodesForFilterAndProjectDoNotMerge
+  Key[set=corpus, database=H2, family=meta::pure::executionPlan::tests::execution]: queries refused GREW 2 -> 3 (lean SQL is shrink-only, G3); its largest case: meta::pure::executionPlan::tests::execution::testPureExecutionStrategyForCreateAndPopulateTempTableExecutionNode
+  Key[set=corpus, database=H2, family=meta::relational::tests::tds::groupBy]: statements shrank 29 -> 22 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::tds::groupBy]: chars shrank 7642 -> 5404 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::tds::groupBy]: plan JSON chars shrank 173147 -> 129826 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::tds::groupBy]: subselects shrank 7 -> 6 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::tds::groupBy]: repeated chars shrank 264 -> 72 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::tds::groupBy]: queries refused GREW 0 -> 7 (lean SQL is shrink-only, G3); its largest case: meta::relational::tests::tds::groupBy::GroupByWithIfInMap
+  Key[set=corpus, database=H2, family=meta::relational::tests::mapping::classMappingFilterWithInnerJoin]: statements shrank 31 -> 24 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::mapping::classMappingFilterWithInnerJoin]: chars shrank 17126 -> 11383 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::mapping::classMappingFilterWithInnerJoin]: plan JSON chars shrank 390930 -> 272649 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::mapping::classMappingFilterWithInnerJoin]: subselects shrank 39 -> 29 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::mapping::classMappingFilterWithInnerJoin]: repeated chars shrank 176 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::mapping::classMappingFilterWithInnerJoin]: queries refused GREW 0 -> 7 (lean SQL is shrink-only, G3); its largest case: meta::relational::tests::mapping::classMappingFilterWithInnerJoin::TestClassMappingsWithInnerFilterJoinedWithMilestoningDepthTwoNestedGeneration
+  Key[set=corpus, database=H2, family=meta::relational::tests::milestoning::distinct]: statements shrank 2 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::milestoning::distinct]: chars shrank 303 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::milestoning::distinct]: plan JSON chars shrank 7150 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::milestoning::distinct]: subselects shrank 1 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::milestoning::distinct]: queries refused GREW 0 -> 1 (lean SQL is shrink-only, G3); its largest case: meta::relational::tests::milestoning::distinct::testDistinctUsageAtRootOfMilestonedQuery
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::function::exp]: statements shrank 1 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::function::exp]: chars shrank 678 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::function::exp]: plan JSON chars shrank 10208 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::function::exp]: subselects shrank 1 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::function::exp]: queries refused GREW 0 -> 1 (lean SQL is shrink-only, G3); its largest case: meta::relational::tests::query::function::exp::testFilterUsingExpFunction
+  Key[set=corpus, database=H2, family=meta::relational::tests::mapping::multigrain]: statements shrank 5 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::mapping::multigrain]: chars shrank 1965 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::mapping::multigrain]: plan JSON chars shrank 51526 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::mapping::multigrain]: subselects shrank 4 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::mapping::multigrain]: queries refused GREW 0 -> 5 (lean SQL is shrink-only, G3); its largest case: meta::relational::tests::mapping::multigrain::testProjectFirm
+  Key[set=corpus, database=H2, family=meta::relational::tests::mapping::sqlFunction::date]: queries refused GREW 0 -> 1 (lean SQL is shrink-only, G3); its largest case: meta::relational::tests::mapping::sqlFunction::date::testToSQLConvertDateH2
+  Key[set=corpus, database=H2, family=meta::relational::tests::milestoning::processingSnapshot]: statements shrank 16 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::milestoning::processingSnapshot]: chars shrank 9016 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::milestoning::processingSnapshot]: plan JSON chars shrank 138280 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::milestoning::processingSnapshot]: subselects shrank 15 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::milestoning::processingSnapshot]: repeated chars shrank 376 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::milestoning::processingSnapshot]: queries refused GREW 0 -> 16 (lean SQL is shrink-only, G3); its largest case: meta::relational::tests::milestoning::processingSnapshot::testAllVersionInRangeForProcessingSnapshotMilestoning
+  Key[set=corpus, database=H2, family=meta::relational::tests::projection::association::mixed]: statements shrank 2 -> 1 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::projection::association::mixed]: chars shrank 630 -> 227 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::projection::association::mixed]: plan JSON chars shrank 18104 -> 7689 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::projection::association::mixed]: subselects shrank 2 -> 1 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::projection::association::mixed]: queries refused GREW 0 -> 1 (lean SQL is shrink-only, G3); its largest case: meta::relational::tests::projection::association::mixed::testAssociationMixed
+  Key[set=corpus, database=H2, family=meta::relational::tests::projection::filter::dates::now]: queries refused GREW 0 -> 1 (lean SQL is shrink-only, G3); its largest case: meta::relational::tests::projection::filter::dates::now::testNow
+  Key[set=corpus, database=H2, family=meta::external::store::relational::modelJoins::test]: statements shrank 1 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::external::store::relational::modelJoins::test]: chars shrank 1843 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::external::store::relational::modelJoins::test]: plan JSON chars shrank 9955 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::external::store::relational::modelJoins::test]: subselects shrank 1 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::external::store::relational::modelJoins::test]: queries refused GREW 0 -> 7 (lean SQL is shrink-only, G3); its largest case: meta::external::store::relational::modelJoins::test::testJoinWithConstantDate
+  Key[set=corpus, database=H2, family=meta::relational::tests::projection]: statements shrank 4 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::projection]: chars shrank 2008 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::projection]: plan JSON chars shrank 29248 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::projection]: subselects shrank 2 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::projection]: repeated chars shrank 102 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::projection]: queries refused GREW 0 -> 1 (lean SQL is shrink-only, G3); its largest case: meta::relational::tests::projection::testGroupByWithWindowSubset
+  Key[set=corpus, database=H2, family=meta::relational::tests::tds::tdsExtend]: statements shrank 16 -> 15 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::tds::tdsExtend]: chars shrank 2765 -> 2668 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::tds::tdsExtend]: plan JSON chars shrank 68039 -> 64893 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::tds::tdsExtend]: queries refused GREW 2 -> 5 (lean SQL is shrink-only, G3); its largest case: meta::relational::tests::tds::tdsExtend::testDateLiteral
+  Key[set=corpus, database=H2, family=meta::relational::tests::projection::enumeration]: statements shrank 18 -> 12 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::projection::enumeration]: chars shrank 4493 -> 3698 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::projection::enumeration]: plan JSON chars shrank 106542 -> 82963 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::projection::enumeration]: queries refused GREW 0 -> 6 (lean SQL is shrink-only, G3); its largest case: meta::relational::tests::projection::enumeration::testEnumValueReturnedInIfExp
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::qualifier::advanced]: statements shrank 25 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::qualifier::advanced]: chars shrank 9518 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::qualifier::advanced]: plan JSON chars shrank 257238 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::qualifier::advanced]: subselects shrank 22 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::qualifier::advanced]: queries refused GREW 0 -> 25 (lean SQL is shrink-only, G3); its largest case: meta::relational::tests::query::qualifier::advanced::filterAbstractPropertyWithConditionOnLeftAndRightTable
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::filter::in::tempTable]: statements shrank 8 -> 6 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::filter::in::tempTable]: chars shrank 6382 -> 5863 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::filter::in::tempTable]: plan JSON chars shrank 74307 -> 62572 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::filter::in::tempTable]: subselects shrank 6 -> 2 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::filter::in::tempTable]: queries refused GREW 0 -> 2 (lean SQL is shrink-only, G3); its largest case: meta::relational::tests::query::filter::in::tempTable::testInExecutionWithTempTableAndQueryChaining
+  Key[set=corpus, database=H2, family=meta::pure::alloy::connections::tests::relationalMapper]: queries refused GREW 0 -> 10 (lean SQL is shrink-only, G3); its largest case: meta::pure::alloy::connections::tests::relationalMapper::testRelationalDatabaseMapper
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::function::asin]: statements shrank 1 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::function::asin]: chars shrank 930 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::function::asin]: plan JSON chars shrank 10707 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::function::asin]: subselects shrank 1 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::function::asin]: repeated chars shrank 48 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::function::asin]: queries refused GREW 0 -> 1 (lean SQL is shrink-only, G3); its largest case: meta::relational::tests::query::function::asin::testFilterUsingArcSinFunction
+  Key[set=corpus, database=H2, family=meta::relational::tests::mapping::subType]: statements shrank 1 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::mapping::subType]: chars shrank 300 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::mapping::subType]: plan JSON chars shrank 5907 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::mapping::subType]: subselects shrank 1 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::mapping::subType]: queries refused GREW 0 -> 1 (lean SQL is shrink-only, G3); its largest case: meta::relational::tests::mapping::subType::testProject
+  Key[set=corpus, database=H2, family=meta::relational::tests::postProcessor::nonExecutable]: statements shrank 1 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::postProcessor::nonExecutable]: chars shrank 565 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::postProcessor::nonExecutable]: plan JSON chars shrank 12046 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::postProcessor::nonExecutable]: subselects shrank 2 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::postProcessor::nonExecutable]: queries refused GREW 0 -> 1 (lean SQL is shrink-only, G3); its largest case: meta::relational::tests::postProcessor::nonExecutable::testReplaceTablePostProcessorWithSubQueries
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::function::round]: statements shrank 2 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::function::round]: chars shrank 852 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::function::round]: plan JSON chars shrank 14427 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::function::round]: subselects shrank 1 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::function::round]: repeated chars shrank 56 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::function::round]: queries refused GREW 0 -> 2 (lean SQL is shrink-only, G3); its largest case: meta::relational::tests::query::function::round::testFilterUsingRoundFunction
+  Key[set=corpus, database=H2, family=meta::relational::testDataGeneration::tests::alloy]: statements shrank 77 -> 72 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::testDataGeneration::tests::alloy]: chars shrank 294205 -> 227835 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::testDataGeneration::tests::alloy]: plan JSON chars shrank 980733 -> 773847 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::testDataGeneration::tests::alloy]: repeated chars shrank 58282 -> 50619 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::testDataGeneration::tests::alloy]: queries refused GREW 8 -> 13 (lean SQL is shrink-only, G3); its largest case: meta::relational::testDataGeneration::tests::alloy::testAlloyTestDatGenForNestedViews
+  Key[set=corpus, database=H2, family=meta::relational::tests::mapping::union::optimized]: statements shrank 8 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::mapping::union::optimized]: chars shrank 6802 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::mapping::union::optimized]: plan JSON chars shrank 112728 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::mapping::union::optimized]: subselects shrank 16 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::mapping::union::optimized]: repeated chars shrank 448 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::mapping::union::optimized]: queries refused GREW 0 -> 4 (lean SQL is shrink-only, G3); its largest case: meta::relational::tests::mapping::union::optimized::testSimpleQueryFromAssociationMappingOptimized
+  Key[set=corpus, database=H2, family=meta::relational::tests::projection::qualifier]: statements shrank 25 -> 21 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::projection::qualifier]: chars shrank 8561 -> 6896 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::projection::qualifier]: plan JSON chars shrank 216139 -> 180826 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::projection::qualifier]: subselects shrank 25 -> 17 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::projection::qualifier]: queries refused GREW 0 -> 4 (lean SQL is shrink-only, G3); its largest case: meta::relational::tests::projection::qualifier::testDerivedWithFiltering
+  Key[set=corpus, database=H2, family=meta::pure::executionPlan::tests::datetime]: queries refused GREW 3 -> 6 (lean SQL is shrink-only, G3); its largest case: meta::pure::executionPlan::tests::datetime::testPlanForDateTimeConstantParameterESTTimeZone
+  Key[set=corpus, database=H2, family=meta::relational::tests::advanced::forced::milestoning]: statements shrank 8 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::advanced::forced::milestoning]: chars shrank 134342 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::advanced::forced::milestoning]: plan JSON chars shrank 455002 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::advanced::forced::milestoning]: subselects shrank 2 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::advanced::forced::milestoning]: repeated chars shrank 16380 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::advanced::forced::milestoning]: queries refused GREW 0 -> 4 (lean SQL is shrink-only, G3); its largest case: meta::relational::tests::advanced::forced::milestoning::testMilestoningQueryWithSimpleProjectWithMilestoneFilterForcedCorrelated
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::function::atan2]: statements shrank 1 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::function::atan2]: chars shrank 693 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::function::atan2]: plan JSON chars shrank 10379 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::function::atan2]: subselects shrank 1 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::function::atan2]: queries refused GREW 0 -> 1 (lean SQL is shrink-only, G3); its largest case: meta::relational::tests::query::function::atan2::testFilterUsingArcTan2Function
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::function::pow]: statements shrank 1 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::function::pow]: chars shrank 653 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::function::pow]: plan JSON chars shrank 10292 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::function::pow]: subselects shrank 1 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::function::pow]: queries refused GREW 0 -> 1 (lean SQL is shrink-only, G3); its largest case: meta::relational::tests::query::function::pow::testFilterUsingPowFunction
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::legacyNullUnsafeEquals]: queries refused GREW 2 -> 4 (lean SQL is shrink-only, G3); its largest case: meta::relational::tests::query::legacyNullUnsafeEquals::testDefaultOptionalParamIsNullSafe
+  Key[set=corpus, database=H2, family=meta::relational::tests::milestoning::qualifier]: statements shrank 2 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::milestoning::qualifier]: chars shrank 1259 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::milestoning::qualifier]: plan JSON chars shrank 32489 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::milestoning::qualifier]: queries refused GREW 0 -> 2 (lean SQL is shrink-only, G3); its largest case: meta::relational::tests::milestoning::qualifier::testPlanFilterWithMilestoning
+  Key[set=corpus, database=H2, family=meta::relational::tests::tds::tdsJoin]: statements shrank 54 -> 46 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::tds::tdsJoin]: chars shrank 23569 -> 19468 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::tds::tdsJoin]: plan JSON chars shrank 452023 -> 372410 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::tds::tdsJoin]: subselects shrank 131 -> 115 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::tds::tdsJoin]: queries refused GREW 0 -> 8 (lean SQL is shrink-only, G3); its largest case: meta::relational::tests::tds::tdsJoin::testExtendAfterJoinAfterAfterGroupByAfterJoinInner
+  Key[set=corpus, database=H2, family=meta::relational::tests::postProcessor::cteExtraction]: statements shrank 14 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::postProcessor::cteExtraction]: chars shrank 4898 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::postProcessor::cteExtraction]: plan JSON chars shrank 105270 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::postProcessor::cteExtraction]: subselects shrank 22 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::postProcessor::cteExtraction]: queries refused GREW 0 -> 7 (lean SQL is shrink-only, G3); its largest case: meta::relational::tests::postProcessor::cteExtraction::testComplexSubQueries
+  Key[set=corpus, database=H2, family=meta::relational::tests::ddl]: queries refused GREW 1 -> 4 (lean SQL is shrink-only, G3); its largest case: meta::relational::tests::ddl::createCreateTableStatement
+  Key[set=corpus, database=H2, family=meta::relational::tests::milestoning::projection]: statements shrank 1 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::milestoning::projection]: chars shrank 131 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::milestoning::projection]: plan JSON chars shrank 3267 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::milestoning::projection]: repeated chars shrank 19 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::milestoning::projection]: queries refused GREW 3 -> 4 (lean SQL is shrink-only, G3); its largest case: meta::relational::tests::milestoning::projection::testMilestoningColumnProjectionForEmbedded
+  Key[set=corpus, database=H2, family=meta::relational::tests::functions::sqlstring]: queries refused GREW 27 -> 60 (lean SQL is shrink-only, G3); its largest case: meta::relational::tests::functions::sqlstring::testCbrt
+  Key[set=corpus, database=H2, family=meta::relational::tests::projection::concatenate::tdsQueries]: statements shrank 4 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::projection::concatenate::tdsQueries]: chars shrank 1372 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::projection::concatenate::tdsQueries]: plan JSON chars shrank 30390 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::projection::concatenate::tdsQueries]: queries refused GREW 0 -> 4 (lean SQL is shrink-only, G3); its largest case: meta::relational::tests::projection::concatenate::tdsQueries::testConcatenationOfTdsQueries
+  Key[set=corpus, database=H2, family=meta::relational::tests::milestoning::businessdate]: statements shrank 87 -> 13 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::milestoning::businessdate]: chars shrank 94662 -> 42074 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::milestoning::businessdate]: plan JSON chars shrank 1399618 -> 281198 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::milestoning::businessdate]: subselects shrank 87 -> 21 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::milestoning::businessdate]: repeated chars shrank 4844 -> 4095 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::milestoning::businessdate]: queries refused GREW 6 -> 80 (lean SQL is shrink-only, G3); its largest case: meta::relational::tests::milestoning::businessdate::testBusinessDateInjectionFromParentVarReferenceWithProject
+  Key[set=corpus, database=H2, family=meta::pure::executionPlan::tests]: plan JSON chars shrank 268 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::pure::executionPlan::tests]: queries refused GREW 63 -> 93 (lean SQL is shrink-only, G3); its largest case: meta::pure::executionPlan::tests::inheritance
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::function::rem]: statements shrank 1 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::function::rem]: chars shrank 663 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::function::rem]: plan JSON chars shrank 10344 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::function::rem]: subselects shrank 1 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::function::rem]: queries refused GREW 0 -> 1 (lean SQL is shrink-only, G3); its largest case: meta::relational::tests::query::function::rem::testFilterUsingRemFunction
+  Key[set=corpus, database=H2, family=meta::relational::tests::tds::tdsProject]: statements shrank 34 -> 32 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::tds::tdsProject]: chars shrank 5345 -> 5123 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::tds::tdsProject]: plan JSON chars shrank 144101 -> 137584 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::tds::tdsProject]: queries refused GREW 0 -> 2 (lean SQL is shrink-only, G3); its largest case: meta::relational::tests::tds::tdsProject::testDateLiteral
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::function::divide]: statements shrank 3 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::function::divide]: chars shrank 421 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::function::divide]: plan JSON chars shrank 10751 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::function::divide]: queries refused GREW 0 -> 1 (lean SQL is shrink-only, G3); its largest case: meta::relational::tests::query::function::divide::testDivideFunctionPrecision
+  Key[set=corpus, database=H2, family=meta::relational::tests::mapping::sqlFunction::pow]: statements shrank 2 -> 1 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::mapping::sqlFunction::pow]: chars shrank 184 -> 62 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::mapping::sqlFunction::pow]: plan JSON chars shrank 9460 -> 4381 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::mapping::sqlFunction::pow]: repeated chars shrank 16 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::mapping::sqlFunction::pow]: queries refused GREW 0 -> 1 (lean SQL is shrink-only, G3); its largest case: meta::relational::tests::mapping::sqlFunction::pow::testFilter
+  Key[set=corpus, database=H2, family=meta::relational::tests::projection::filter::dates::today]: queries refused GREW 0 -> 1 (lean SQL is shrink-only, G3); its largest case: meta::relational::tests::projection::filter::dates::today::testToday
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::function::mod]: statements shrank 1 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::function::mod]: chars shrank 710 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::function::mod]: plan JSON chars shrank 10520 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::function::mod]: subselects shrank 1 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::function::mod]: queries refused GREW 0 -> 1 (lean SQL is shrink-only, G3); its largest case: meta::relational::tests::query::function::mod::testFilterUsingModFunction
+  Key[set=corpus, database=H2, family=meta::relational::tests::mapping::merge]: statements shrank 1 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::mapping::merge]: chars shrank 606 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::mapping::merge]: plan JSON chars shrank 15890 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::mapping::merge]: queries refused GREW 0 -> 1 (lean SQL is shrink-only, G3); its largest case: meta::relational::tests::mapping::merge::testDynafunctionMerge
+  Key[set=corpus, database=H2, family=meta::relational::tests::aggregationAware::testRewriteAsNOP::nonAggregationAware]: statements shrank 8 -> 5 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::aggregationAware::testRewriteAsNOP::nonAggregationAware]: chars shrank 2154 -> 1604 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::aggregationAware::testRewriteAsNOP::nonAggregationAware]: plan JSON chars shrank 49993 -> 33456 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::aggregationAware::testRewriteAsNOP::nonAggregationAware]: queries refused GREW 0 -> 3 (lean SQL is shrink-only, G3); its largest case: meta::relational::tests::aggregationAware::testRewriteAsNOP::nonAggregationAware::testRewriteFilter
+  Key[set=corpus, database=H2, family=meta::relational::tests::milestoning::rangeQuery]: statements shrank 4 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::milestoning::rangeQuery]: chars shrank 1515 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::milestoning::rangeQuery]: plan JSON chars shrank 29981 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::milestoning::rangeQuery]: subselects shrank 1 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::milestoning::rangeQuery]: queries refused GREW 8 -> 12 (lean SQL is shrink-only, G3); its largest case: meta::relational::tests::milestoning::rangeQuery::testBuisnessSnapshotRangeQueryOnRootAndProperty
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::filter::isempty]: statements shrank 6 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::filter::isempty]: chars shrank 3254 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::filter::isempty]: plan JSON chars shrank 72642 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::filter::isempty]: subselects shrank 7 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::filter::isempty]: repeated chars shrank 80 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::filter::isempty]: queries refused GREW 1 -> 7 (lean SQL is shrink-only, G3); its largest case: meta::relational::tests::query::filter::isempty::testInputNotIsolatedWhenPropertyPathIsToOne
+  Key[set=corpus, database=H2, family=meta::relational::tests::milestoning::contextpropagation]: statements shrank 42 -> 2 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::milestoning::contextpropagation]: chars shrank 21012 -> 672 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::milestoning::contextpropagation]: plan JSON chars shrank 505339 -> 20056 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::milestoning::contextpropagation]: subselects shrank 21 -> 2 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::milestoning::contextpropagation]: queries refused GREW 0 -> 34 (lean SQL is shrink-only, G3); its largest case: meta::relational::tests::milestoning::contextpropagation::testCurrentMappingPropagationThroughMilestonedQualifiedPropertyWithEmbeddedLeftSideToSubsequentPropert...
+  Key[set=corpus, database=H2, family=meta::relational::tests::advanced::structure]: statements shrank 20 -> 10 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::advanced::structure]: chars shrank 14942 -> 8570 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::advanced::structure]: plan JSON chars shrank 381831 -> 215814 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::advanced::structure]: subselects shrank 42 -> 22 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::advanced::structure]: queries refused GREW 0 -> 10 (lean SQL is shrink-only, G3); its largest case: meta::relational::tests::advanced::structure::testForcedIsolationFilterOnTop
+  Key[set=corpus, database=H2, family=meta::relational::tests::mapping::union::partial]: statements shrank 6 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::mapping::union::partial]: chars shrank 7408 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::mapping::union::partial]: plan JSON chars shrank 95446 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::mapping::union::partial]: subselects shrank 12 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::mapping::union::partial]: repeated chars shrank 102 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::mapping::union::partial]: queries refused GREW 0 -> 6 (lean SQL is shrink-only, G3); its largest case: meta::relational::tests::mapping::union::partial::testPartialUnionAtNestedPropertyWithManyPropertyMappings_AddressIdKey
+  Key[set=corpus, database=H2, family=meta::relational::tests::tds::tdsUnion]: queries refused GREW 0 -> 6 (lean SQL is shrink-only, G3); its largest case: meta::relational::tests::tds::tdsUnion::testMultiUnion
+  Key[set=corpus, database=H2, family=meta::relational::tests::mapping::union::extend]: statements shrank 12 -> 1 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::mapping::union::extend]: chars shrank 12718 -> 245 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::mapping::union::extend]: plan JSON chars shrank 238696 -> 5741 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::mapping::union::extend]: subselects shrank 42 -> 1 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::mapping::union::extend]: repeated chars shrank 640 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::mapping::union::extend]: queries refused GREW 0 -> 11 (lean SQL is shrink-only, G3); its largest case: meta::relational::tests::mapping::union::extend::testAdvancedEmbeddedInMappingQuery
+  Key[set=corpus, database=H2, family=meta::relational::tests::groupBy::datePeriods]: statements shrank 2 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::groupBy::datePeriods]: chars shrank 1743 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::groupBy::datePeriods]: plan JSON chars shrank 104216 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::groupBy::datePeriods]: subselects shrank 5 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::groupBy::datePeriods]: repeated chars shrank 297 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::groupBy::datePeriods]: queries refused GREW 0 -> 2 (lean SQL is shrink-only, G3); its largest case: meta::relational::tests::groupBy::datePeriods::testDayOfWeek
+  Key[set=corpus, database=H2, family=meta::relational::tests::projection::filter::dates::firstDay]: statements shrank 7 -> 3 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::projection::filter::dates::firstDay]: chars shrank 907 -> 379 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::projection::filter::dates::firstDay]: plan JSON chars shrank 22740 -> 9740 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::projection::filter::dates::firstDay]: queries refused GREW 0 -> 4 (lean SQL is shrink-only, G3); its largest case: meta::relational::tests::projection::filter::dates::firstDay::testFirstDayOfMonth
+  Key[set=corpus, database=H2, family=meta::relational::tests::projection::association::toMany]: statements shrank 7 -> 6 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::projection::association::toMany]: chars shrank 1729 -> 1472 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::projection::association::toMany]: plan JSON chars shrank 50358 -> 42731 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::projection::association::toMany]: subselects shrank 3 -> 2 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::projection::association::toMany]: queries refused GREW 0 -> 1 (lean SQL is shrink-only, G3); its largest case: meta::relational::tests::projection::association::toMany::testAssociationToMany
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::function::sin]: statements shrank 1 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::function::sin]: chars shrank 676 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::function::sin]: plan JSON chars shrank 10204 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::function::sin]: subselects shrank 1 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::function::sin]: queries refused GREW 0 -> 1 (lean SQL is shrink-only, G3); its largest case: meta::relational::tests::query::function::sin::testFilterUsingsinFunction
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::function::sign]: statements shrank 1 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::function::sign]: chars shrank 665 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::function::sign]: plan JSON chars shrank 10189 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::function::sign]: subselects shrank 1 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::function::sign]: queries refused GREW 0 -> 1 (lean SQL is shrink-only, G3); its largest case: meta::relational::tests::query::function::sign::testFilterUsingSignFunction
+  Key[set=corpus, database=H2, family=meta::relational::tests::projection::function::concatenate]: statements shrank 10 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::projection::function::concatenate]: chars shrank 4652 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::projection::function::concatenate]: plan JSON chars shrank 93840 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::projection::function::concatenate]: subselects shrank 12 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::projection::function::concatenate]: repeated chars shrank 134 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::projection::function::concatenate]: queries refused GREW 0 -> 10 (lean SQL is shrink-only, G3); its largest case: meta::relational::tests::projection::function::concatenate::testConcatenateClass
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::function::log]: statements shrank 2 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::function::log]: chars shrank 1297 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::function::log]: plan JSON chars shrank 20344 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::function::log]: subselects shrank 2 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::function::log]: queries refused GREW 0 -> 2 (lean SQL is shrink-only, G3); its largest case: meta::relational::tests::query::function::log::testFilterUsingLog10Function
+  Key[set=corpus, database=H2, family=meta::relational::tests::map]: statements shrank 35 -> 33 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::map]: chars shrank 8524 -> 7865 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::map]: plan JSON chars shrank 210770 -> 196947 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::map]: subselects shrank 18 -> 16 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::map]: queries refused GREW 1 -> 3 (lean SQL is shrink-only, G3); its largest case: meta::relational::tests::map::testAdvancedDerivedProperty
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::association::toMany]: statements shrank 7 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::association::toMany]: chars shrank 2567 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::association::toMany]: plan JSON chars shrank 57620 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::association::toMany]: subselects shrank 11 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::association::toMany]: queries refused GREW 0 -> 7 (lean SQL is shrink-only, G3); its largest case: meta::relational::tests::query::association::toMany::testAssociationToMany
+  Key[set=corpus, database=H2, family=meta::relational::tests::milestoning::latestDate]: statements shrank 10 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::milestoning::latestDate]: chars shrank 3653 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::milestoning::latestDate]: plan JSON chars shrank 84941 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::milestoning::latestDate]: subselects shrank 1 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::milestoning::latestDate]: queries refused GREW 1 -> 9 (lean SQL is shrink-only, G3); its largest case: meta::relational::tests::milestoning::latestDate::testLatestIgnoredForNonMilestonedMappedBiTemporalClasses
+  Key[set=corpus, database=H2, family=meta::relational::validation::showcase::standalone]: statements shrank 8 -> 5 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::validation::showcase::standalone]: chars shrank 12780 -> 11694 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::validation::showcase::standalone]: plan JSON chars shrank 249424 -> 225121 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::validation::showcase::standalone]: queries refused GREW 0 -> 3 (lean SQL is shrink-only, G3); its largest case: meta::relational::validation::showcase::standalone::validateAllConstraints
+  Key[set=corpus, database=H2, family=meta::relational::tests::milestoning::otherwise]: statements shrank 2 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::milestoning::otherwise]: chars shrank 856 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::milestoning::otherwise]: plan JSON chars shrank 21133 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::milestoning::otherwise]: subselects shrank 1 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::milestoning::otherwise]: queries refused GREW 0 -> 2 (lean SQL is shrink-only, G3); its largest case: meta::relational::tests::milestoning::otherwise::testAssoWithOtherwise
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::filter::greaterThan]: statements shrank 2 -> 1 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::filter::greaterThan]: chars shrank 883 -> 650 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::filter::greaterThan]: plan JSON chars shrank 13795 -> 10056 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::filter::greaterThan]: queries refused GREW 0 -> 1 (lean SQL is shrink-only, G3); its largest case: meta::relational::tests::query::filter::greaterThan::testConsistencyWithNulls
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::function::atan]: statements shrank 1 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::function::atan]: chars shrank 649 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::function::atan]: plan JSON chars shrank 10172 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::function::atan]: subselects shrank 1 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::function::atan]: queries refused GREW 0 -> 1 (lean SQL is shrink-only, G3); its largest case: meta::relational::tests::query::function::atan::testFilterUsingArcTanFunction
+  Key[set=corpus, database=H2, family=meta::relational::tests::mapping::sqlFunction::atan2]: statements shrank 2 -> 1 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::mapping::sqlFunction::atan2]: chars shrank 208 -> 70 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::mapping::sqlFunction::atan2]: plan JSON chars shrank 9610 -> 4430 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::mapping::sqlFunction::atan2]: repeated chars shrank 24 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::mapping::sqlFunction::atan2]: queries refused GREW 0 -> 1 (lean SQL is shrink-only, G3); its largest case: meta::relational::tests::mapping::sqlFunction::atan2::testFilter
+  Key[set=corpus, database=H2, family=meta::relational::tests::milestoning::bitemporal::propagation]: statements shrank 7 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::milestoning::bitemporal::propagation]: chars shrank 3029 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::milestoning::bitemporal::propagation]: plan JSON chars shrank 68548 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::milestoning::bitemporal::propagation]: subselects shrank 1 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::milestoning::bitemporal::propagation]: queries refused GREW 0 -> 7 (lean SQL is shrink-only, G3); its largest case: meta::relational::tests::milestoning::bitemporal::propagation::testBiTemporalQueryMappedToSingleTemporalStore
+  Key[set=corpus, database=H2, family=meta::relational::testDataGeneration::tests]: statements shrank 184 -> 175 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::testDataGeneration::tests]: chars shrank 881092 -> 852732 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::testDataGeneration::tests]: plan JSON chars shrank 4412455 -> 4287654 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::testDataGeneration::tests]: subselects shrank 1342 -> 1311 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::testDataGeneration::tests]: repeated chars shrank 198377 -> 192788 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::testDataGeneration::tests]: queries refused GREW 5 -> 6 (lean SQL is shrink-only, G3); its largest case: meta::relational::testDataGeneration::tests::TestDatGenForNestedViews
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::paginate]: queries refused GREW 2 -> 3 (lean SQL is shrink-only, G3); its largest case: meta::relational::tests::query::paginate::testPaginated
+  Key[set=corpus, database=H2, family=meta::relational::tests::milestoning::snapshot]: statements shrank 16 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::milestoning::snapshot]: chars shrank 8942 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::milestoning::snapshot]: plan JSON chars shrank 138128 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::milestoning::snapshot]: subselects shrank 15 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::milestoning::snapshot]: repeated chars shrank 376 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::milestoning::snapshot]: queries refused GREW 0 -> 16 (lean SQL is shrink-only, G3); its largest case: meta::relational::tests::milestoning::snapshot::testAllVersionInRangeForBuisnessSnapshotMilestoning
+  Key[set=corpus, database=H2, family=meta::relational::tests::tds::tdsRestrictDistinct]: queries refused GREW 0 -> 1 (lean SQL is shrink-only, G3); its largest case: meta::relational::tests::tds::tdsRestrictDistinct::testRestrictDistinct_ColumnOrdering
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::openvariables]: statements shrank 3 -> 1 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::openvariables]: chars shrank 879 -> 302 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::openvariables]: plan JSON chars shrank 17809 -> 5754 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::openvariables]: subselects shrank 2 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::openvariables]: queries refused GREW 0 -> 2 (lean SQL is shrink-only, G3); its largest case: meta::relational::tests::query::openvariables::testExistsAndBooleanOpenVariables
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::filter::exists]: statements shrank 32 -> 6 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::filter::exists]: chars shrank 10832 -> 2007 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::filter::exists]: plan JSON chars shrank 259973 -> 53091 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::filter::exists]: subselects shrank 31 -> 8 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::filter::exists]: queries refused GREW 2 -> 28 (lean SQL is shrink-only, G3); its largest case: meta::relational::tests::query::filter::exists::testAssociationHandlingDups
+  Key[set=corpus, database=H2, family=meta::relational::tests::mapping::sqlFunction::sin]: statements shrank 2 -> 1 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::mapping::sqlFunction::sin]: chars shrank 165 -> 55 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::mapping::sqlFunction::sin]: plan JSON chars shrank 9084 -> 4252 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::mapping::sqlFunction::sin]: queries refused GREW 0 -> 1 (lean SQL is shrink-only, G3); its largest case: meta::relational::tests::mapping::sqlFunction::sin::testFilter
+  Key[set=corpus, database=H2, family=meta::pure::executionPlan::m2m2r::tests]: queries refused GREW 2 -> 6 (lean SQL is shrink-only, G3); its largest case: meta::pure::executionPlan::m2m2r::tests::executeProjectWithNestedDerivedProperty
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::function::cos]: statements shrank 2 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::function::cos]: chars shrank 1352 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::function::cos]: plan JSON chars shrank 20408 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::function::cos]: subselects shrank 2 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::function::cos]: queries refused GREW 0 -> 2 (lean SQL is shrink-only, G3); its largest case: meta::relational::tests::query::function::cos::testFilterUsingCosFunction
+  Key[set=corpus, database=H2, family=meta::relational::tests::mapping::embedded::advanced::inline::targetid]: statements shrank 8 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::mapping::embedded::advanced::inline::targetid]: chars shrank 1781 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::mapping::embedded::advanced::inline::targetid]: plan JSON chars shrank 51526 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::mapping::embedded::advanced::inline::targetid]: repeated chars shrank 180 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::mapping::embedded::advanced::inline::targetid]: queries refused GREW 0 -> 7 (lean SQL is shrink-only, G3); its largest case: meta::relational::tests::mapping::embedded::advanced::inline::targetid::testDenormWithComplexFilter
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::function::toString]: statements shrank 1 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::function::toString]: chars shrank 662 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::function::toString]: plan JSON chars shrank 10244 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::function::toString]: subselects shrank 1 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::function::toString]: queries refused GREW 0 -> 1 (lean SQL is shrink-only, G3); its largest case: meta::relational::tests::query::function::toString::testFilterUsingToStringFunction
+  Key[set=corpus, database=H2, family=meta::relational::tests::milestoning::temporalDate]: statements shrank 1 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::milestoning::temporalDate]: chars shrank 241 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::milestoning::temporalDate]: plan JSON chars shrank 3804 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::milestoning::temporalDate]: queries refused GREW 8 -> 9 (lean SQL is shrink-only, G3); its largest case: meta::relational::tests::milestoning::temporalDate::testBusinessDateForAllVersions
+  Key[set=corpus, database=H2, family=meta::relational::tests::projection::filter]: statements shrank 8 -> 5 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::projection::filter]: chars shrank 2404 -> 1141 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::projection::filter]: plan JSON chars shrank 59855 -> 31083 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::projection::filter]: subselects shrank 8 -> 3 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::projection::filter]: queries refused GREW 1 -> 6 (lean SQL is shrink-only, G3); its largest case: meta::relational::tests::projection::filter::testChainedFiltersGet
+  Key[set=corpus, database=H2, family=meta::relational::validation::tests::milestoning]: statements shrank 14 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::validation::tests::milestoning]: chars shrank 10490 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::validation::tests::milestoning]: plan JSON chars shrank 183848 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::validation::tests::milestoning]: subselects shrank 20 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::validation::tests::milestoning]: repeated chars shrank 23 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::validation::tests::milestoning]: queries refused GREW 0 -> 13 (lean SQL is shrink-only, G3); its largest case: meta::relational::validation::tests::milestoning::testAggregationOnRootClass
+  Key[set=corpus, database=H2, family=meta::relational::tests::mapping::union::multipleChainedJoins]: statements shrank 17 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::mapping::union::multipleChainedJoins]: chars shrank 54306 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::mapping::union::multipleChainedJoins]: plan JSON chars shrank 1085786 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::mapping::union::multipleChainedJoins]: subselects shrank 111 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::mapping::union::multipleChainedJoins]: repeated chars shrank 3328 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::mapping::union::multipleChainedJoins]: queries refused GREW 0 -> 17 (lean SQL is shrink-only, G3); its largest case: meta::relational::tests::mapping::union::multipleChainedJoins::testUnionWithChainedJoinsAcross2SetsV1
+  Key[set=corpus, database=H2, family=meta::relational::tests::mapping::sqlFunction::log]: statements shrank 2 -> 1 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::mapping::sqlFunction::log]: chars shrank 162 -> 54 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::mapping::sqlFunction::log]: plan JSON chars shrank 9075 -> 4250 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::mapping::sqlFunction::log]: queries refused GREW 0 -> 1 (lean SQL is shrink-only, G3); its largest case: meta::relational::tests::mapping::sqlFunction::log::testFilter
+  Key[set=corpus, database=H2, family=meta::relational::tests::m2m2r]: queries refused GREW 2 -> 5 (lean SQL is shrink-only, G3); its largest case: meta::relational::tests::m2m2r::testPreeavalOnSort
+  Key[set=corpus, database=H2, family=meta::relational::graphFetch::tests::milestoning]: queries refused GREW 1 -> 2 (lean SQL is shrink-only, G3); its largest case: meta::relational::graphFetch::tests::milestoning::testBiTemporalProperty
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::view]: statements shrank 7 -> 6 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::view]: chars shrank 3889 -> 3230 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::view]: plan JSON chars shrank 87654 -> 73916 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::view]: subselects shrank 7 -> 6 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::view]: queries refused GREW 0 -> 1 (lean SQL is shrink-only, G3); its largest case: meta::relational::tests::query::view::testAllWithJoinToView
+  Key[set=corpus, database=H2, family=meta::relational::tests::aggregationAware::testRewrite::objectGroupBy]: statements shrank 13 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::aggregationAware::testRewrite::objectGroupBy]: chars shrank 7790 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::aggregationAware::testRewrite::objectGroupBy]: plan JSON chars shrank 140928 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::aggregationAware::testRewrite::objectGroupBy]: subselects shrank 11 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::aggregationAware::testRewrite::objectGroupBy]: repeated chars shrank 255 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::aggregationAware::testRewrite::objectGroupBy]: queries refused GREW 0 -> 13 (lean SQL is shrink-only, G3); its largest case: meta::relational::tests::aggregationAware::testRewrite::objectGroupBy::testRewriteCanAggregateGroupByOnLiteralWithMultipleAgg
+  Key[set=corpus, database=H2, family=meta::relational::tests::mapping::union::sqlQueryMerging]: statements shrank 8 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::mapping::union::sqlQueryMerging]: chars shrank 14779 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::mapping::union::sqlQueryMerging]: plan JSON chars shrank 319397 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::mapping::union::sqlQueryMerging]: subselects shrank 32 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::mapping::union::sqlQueryMerging]: repeated chars shrank 864 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::mapping::union::sqlQueryMerging]: queries refused GREW 0 -> 8 (lean SQL is shrink-only, G3); its largest case: meta::relational::tests::mapping::union::sqlQueryMerging::testSQLQueryMergingForFilters
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::qualifier]: statements shrank 11 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::qualifier]: chars shrank 4981 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::qualifier]: plan JSON chars shrank 90705 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::qualifier]: subselects shrank 11 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::qualifier]: queries refused GREW 0 -> 8 (lean SQL is shrink-only, G3); its largest case: meta::relational::tests::query::qualifier::testAssociationSpecifiedQualifiedProperty
+  Key[set=corpus, database=H2, family=meta::relational::tests::milestoning::inclusive]: statements shrank 12 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::milestoning::inclusive]: chars shrank 6481 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::milestoning::inclusive]: plan JSON chars shrank 104457 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::milestoning::inclusive]: subselects shrank 4 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::milestoning::inclusive]: queries refused GREW 0 -> 8 (lean SQL is shrink-only, G3); its largest case: meta::relational::tests::milestoning::inclusive::testInFromInclusive
+  Key[set=corpus, database=H2, family=meta::relational::tests::aggregationAware::testRewriteAsNOP::nonGroupBy]: statements shrank 7 -> 3 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::aggregationAware::testRewriteAsNOP::nonGroupBy]: chars shrank 1656 -> 961 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::aggregationAware::testRewriteAsNOP::nonGroupBy]: plan JSON chars shrank 40267 -> 18784 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::aggregationAware::testRewriteAsNOP::nonGroupBy]: queries refused GREW 0 -> 4 (lean SQL is shrink-only, G3); its largest case: meta::relational::tests::aggregationAware::testRewriteAsNOP::nonGroupBy::testRewriteFilter
+  Key[set=corpus, database=H2, family=meta::relational::tests::mapping::union::specialUnion]: statements shrank 7 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::mapping::union::specialUnion]: chars shrank 2626 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::mapping::union::specialUnion]: plan JSON chars shrank 52176 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::mapping::union::specialUnion]: subselects shrank 9 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::mapping::union::specialUnion]: repeated chars shrank 68 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::mapping::union::specialUnion]: queries refused GREW 1 -> 8 (lean SQL is shrink-only, G3); its largest case: meta::relational::tests::mapping::union::specialUnion::testFilteredGetAll
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::function]: statements shrank 26 -> 19 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::function]: chars shrank 8550 -> 5666 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::function]: plan JSON chars shrank 174320 -> 116579 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::function]: subselects shrank 6 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::function]: queries refused GREW 1 -> 6 (lean SQL is shrink-only, G3); its largest case: meta::relational::tests::query::function::testDayOfWeekFunction
+  Key[set=corpus, database=H2, family=meta::relational::tests::functions::objectReferenceIn]: chars GREW 6026 -> 6031 (lean SQL is shrink-only, G3); its largest case: meta::relational::tests::functions::objectReferenceIn::testObjectReferenceInEmbeddedMapping
+  Key[set=corpus, database=H2, family=meta::relational::tests::functions::objectReferenceIn]: plan JSON chars GREW 109769 -> 109779 (lean SQL is shrink-only, G3); its largest case: meta::relational::tests::functions::objectReferenceIn::testObjectReferenceInEmbeddedMapping
+  Key[set=corpus, database=H2, family=meta::relational::tests::postProcessor]: statements shrank 9 -> 2 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::postProcessor]: chars shrank 3367 -> 663 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::postProcessor]: plan JSON chars shrank 73739 -> 14105 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::postProcessor]: subselects shrank 8 -> 2 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::postProcessor]: queries refused GREW 2 -> 10 (lean SQL is shrink-only, G3); its largest case: meta::relational::tests::postProcessor::testDb2ColumnRename
+  Key[set=corpus, database=H2, family=meta::relational::tests::mapping::union]: statements shrank 22 -> 5 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::mapping::union]: chars shrank 19740 -> 3423 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::mapping::union]: plan JSON chars shrank 372808 -> 64872 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::mapping::union]: subselects shrank 63 -> 10 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::mapping::union]: repeated chars shrank 800 -> 112 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::mapping::union]: queries refused GREW 1 -> 17 (lean SQL is shrink-only, G3); its largest case: meta::relational::tests::mapping::union::testAdvancedEmbeddedInMappingQuery
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::function::tan]: statements shrank 1 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::function::tan]: chars shrank 676 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::function::tan]: plan JSON chars shrank 10204 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::function::tan]: subselects shrank 1 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::function::tan]: queries refused GREW 0 -> 1 (lean SQL is shrink-only, G3); its largest case: meta::relational::tests::query::function::tan::testFilterUsingTanFunction
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::take]: queries refused GREW 0 -> 5 (lean SQL is shrink-only, G3); its largest case: meta::relational::tests::query::take::testFilterLimitInSequence
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::function::sqrt]: statements shrank 1 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::function::sqrt]: chars shrank 649 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::function::sqrt]: plan JSON chars shrank 10172 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::function::sqrt]: subselects shrank 1 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::function::sqrt]: queries refused GREW 0 -> 1 (lean SQL is shrink-only, G3); its largest case: meta::relational::tests::query::function::sqrt::testFilterUsingSqrtFunction
+  Key[set=corpus, database=H2, family=meta::relational::tests::mapping::sqlFunction::parseInteger]: queries refused GREW 2 -> 3 (lean SQL is shrink-only, G3); its largest case: meta::relational::tests::mapping::sqlFunction::parseInteger::testToSQLStringParseIntegerinComposite
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::filter::lessThan]: statements shrank 2 -> 1 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::filter::lessThan]: chars shrank 1382 -> 650 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::filter::lessThan]: plan JSON chars shrank 21163 -> 10053 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::filter::lessThan]: subselects shrank 2 -> 1 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::filter::lessThan]: queries refused GREW 0 -> 1 (lean SQL is shrink-only, G3); its largest case: meta::relational::tests::query::filter::lessThan::testLessThan
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::function::floor]: statements shrank 1 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::function::floor]: chars shrank 666 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::function::floor]: plan JSON chars shrank 10191 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::function::floor]: subselects shrank 1 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::function::floor]: queries refused GREW 0 -> 1 (lean SQL is shrink-only, G3); its largest case: meta::relational::tests::query::function::floor::testFilterUsingFloorFunction
+  Key[set=corpus, database=H2, family=meta::relational::tests::functions::pureToSqlQuery::calendarAggregations]: statements shrank 46 -> 7 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::functions::pureToSqlQuery::calendarAggregations]: chars shrank 23609 -> 4286 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::functions::pureToSqlQuery::calendarAggregations]: plan JSON chars shrank 345107 -> 60717 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::functions::pureToSqlQuery::calendarAggregations]: subselects shrank 4 -> 3 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::functions::pureToSqlQuery::calendarAggregations]: repeated chars shrank 384 -> 304 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::functions::pureToSqlQuery::calendarAggregations]: queries refused GREW 46 -> 85 (lean SQL is shrink-only, G3); its largest case: meta::relational::tests::functions::pureToSqlQuery::calendarAggregations::testAnnualizedDateRange
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::function::ceiling]: statements shrank 1 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::function::ceiling]: chars shrank 665 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::function::ceiling]: plan JSON chars shrank 10192 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::function::ceiling]: subselects shrank 1 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::function::ceiling]: queries refused GREW 0 -> 1 (lean SQL is shrink-only, G3); its largest case: meta::relational::tests::query::function::ceiling::testFilterUsingCeilingFunction
+  Key[set=corpus, database=H2, family=meta::relational::tests::milestoning::processingDate]: statements shrank 3 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::milestoning::processingDate]: chars shrank 1212 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::milestoning::processingDate]: plan JSON chars shrank 19491 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::milestoning::processingDate]: subselects shrank 2 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::milestoning::processingDate]: queries refused GREW 0 -> 3 (lean SQL is shrink-only, G3); its largest case: meta::relational::tests::milestoning::processingDate::testProcessingTemporalAllQuery
+  Key[set=corpus, database=H2, family=meta::relational::tests::projection::filter::dates::recent]: statements shrank 3 -> 1 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::projection::filter::dates::recent]: chars shrank 798 -> 253 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::projection::filter::dates::recent]: plan JSON chars shrank 17317 -> 5764 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::projection::filter::dates::recent]: repeated chars shrank 176 -> 52 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::projection::filter::dates::recent]: queries refused GREW 0 -> 3 (lean SQL is shrink-only, G3); its largest case: meta::relational::tests::projection::filter::dates::recent::testMostRecentDayOfWeek
+  Key[set=corpus, database=H2, family=meta::relational::tests::projection::aggregation]: statements shrank 16 -> 15 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::projection::aggregation]: chars shrank 5436 -> 5053 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::projection::aggregation]: plan JSON chars shrank 127280 -> 119633 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::projection::aggregation]: subselects shrank 16 -> 15 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::projection::aggregation]: queries refused GREW 0 -> 1 (lean SQL is shrink-only, G3); its largest case: meta::relational::tests::projection::aggregation::testDateAggregationWithMax
+  Key[set=corpus, database=H2, family=meta::relational::tests::mapping::embedded::advanced::inline::nested]: statements shrank 13 -> 5 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::mapping::embedded::advanced::inline::nested]: chars shrank 3630 -> 2053 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::mapping::embedded::advanced::inline::nested]: plan JSON chars shrank 84043 -> 37880 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::mapping::embedded::advanced::inline::nested]: repeated chars shrank 32 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::mapping::embedded::advanced::inline::nested]: queries refused GREW 0 -> 7 (lean SQL is shrink-only, G3); its largest case: meta::relational::tests::mapping::embedded::advanced::inline::nested::testDenormWithComplexFilter
+  Key[set=corpus, database=H2, family=meta::relational::tests::milestoning::bitemporal]: statements shrank 19 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::milestoning::bitemporal]: chars shrank 10002 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::milestoning::bitemporal]: plan JSON chars shrank 204863 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::milestoning::bitemporal]: subselects shrank 12 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::milestoning::bitemporal]: queries refused GREW 0 -> 14 (lean SQL is shrink-only, G3); its largest case: meta::relational::tests::milestoning::bitemporal::testBiTemporalAllTypeQuery
+  Key[set=corpus, database=H2, family=meta::relational::tests::projection::filter::dates::adjust]: statements shrank 2 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::projection::filter::dates::adjust]: chars shrank 471 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::projection::filter::dates::adjust]: plan JSON chars shrank 8736 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::projection::filter::dates::adjust]: queries refused GREW 0 -> 2 (lean SQL is shrink-only, G3); its largest case: meta::relational::tests::projection::filter::dates::adjust::testAdjust
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::function::acos]: statements shrank 1 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::function::acos]: chars shrank 930 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::function::acos]: plan JSON chars shrank 10707 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::function::acos]: subselects shrank 1 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::function::acos]: repeated chars shrank 48 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::query::function::acos]: queries refused GREW 0 -> 1 (lean SQL is shrink-only, G3); its largest case: meta::relational::tests::query::function::acos::testFilterUsingArcCosFunction
+  Key[set=corpus, database=H2, family=meta::relational::tests::tds::tdsWindow]: statements shrank 5 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::tds::tdsWindow]: chars shrank 1432 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::tds::tdsWindow]: plan JSON chars shrank 35662 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::tds::tdsWindow]: subselects shrank 1 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::tds::tdsWindow]: queries refused GREW 0 -> 3 (lean SQL is shrink-only, G3); its largest case: meta::relational::tests::tds::tdsWindow::testDistinctAfterWindowFunction
+  Key[set=corpus, database=H2, family=meta::relational::tests::projection::union]: queries refused GREW 0 -> 1 (lean SQL is shrink-only, G3); its largest case: meta::relational::tests::projection::union::testSimpleRelationalUnion
+  Key[set=corpus, database=H2, family=meta::relational::tests::groupBy]: statements shrank 46 -> 2 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::groupBy]: chars shrank 14989 -> 842 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::groupBy]: plan JSON chars shrank 351996 -> 23377 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::groupBy]: subselects shrank 15 -> 1 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::groupBy]: repeated chars shrank 292 -> 0 -- re-pin (bazel run //core:update_lean_sql_baseline), dated in the commit
+  Key[set=corpus, database=H2, family=meta::relational::tests::groupBy]: queries refused GREW 1 -> 45 (lean SQL is shrink-only, G3); its largest case: meta::relational::tests::groupBy::testAggFunctionUsingMultipleSetImplementation ==> expected: <true> but was: <false>
+       org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+       org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+       org.junit.jupiter.api.AssertTrue.failNotTrue(AssertTrue.java:63)
+       org.junit.jupiter.api.AssertTrue.assertTrue(AssertTrue.java:36)
+       org.junit.jupiter.api.Assertions.assertTrue(Assertions.java:214)
+       com.legend.rcorpus.LeanSqlCorpusTest.theCorpusProductSqlIsHeldToItsBaseline(LeanSqlCorpusTest.java:149)
+       java.base/java.lang.reflect.Method.invoke(Method.java:565)
+       java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+       java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+
+[bazel] selected 1 tests (a parameterized/dynamic container counts once)
+[bazel] heap: live peak 478 MB (in use after a full collection, 3 asked for to measure it), peak 2020 MB before a collection, of 4096 MB
