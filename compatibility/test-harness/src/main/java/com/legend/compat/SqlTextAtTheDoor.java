@@ -103,6 +103,15 @@ public final class SqlTextAtTheDoor {
                 }
             }
             TypedSpec r = statement instanceof TypedLet ? statement : judgedOrNull(statement, lets, typed);
+            if (r == null && statement instanceof TypedUserCall dual && dual.args().size() == 3
+                    && com.legend.compiler.element.type.PlatformTypes.ASSERT_EQUALS_DUAL_GOLDEN.equals(
+                            dual.callee().qualifiedName())) {
+                // SPIKE E4 (final): a dual golden the door does not claim is the function's own meaning on our H2,
+                // assertEquals(upgraded, actual) -- the rewrite the test planner made where the arm declined it
+                // (AssertVerdicts.planHost's "the arm is TOTAL"), reached there only through the arm's isRoot gate
+                r = com.legend.compiler.spec.AssertConditions.assertEqualsOf(dual.args().get(1), dual.args().get(2),
+                        typed.specs());
+            }
             if (r == null) {
                 r = statement;
             }
