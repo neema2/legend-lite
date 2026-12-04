@@ -2062,6 +2062,38 @@ class BodyRouterParityTest {
         }
     }
 
+    /** A JSON source over a class the query maps from (a Pure mapping's source), its connection built in the body
+     *  (the model store's class as legend-engine's model declares it). */
+    private static final String JSON = """
+            Class meta::external::store::model::ModelStore { }
+            Class m::Raw { name: String[1]; }
+            Class m::P { name: String[1]; }
+            ###Mapping
+            Mapping m::MM ( *m::P: Pure { ~src m::Raw name: $src.name } )
+            """;
+
+    /** The base's behaviour for a JSON source URL's template on an assert's side, pinned as build 2A leaves it (the
+     *  URL rule, a commit of its own on claude/build-2b-url-f4703r, moves it on purpose): a body-level let read only by
+     *  the URL's {@code ${n}} is written in, so the side reads its one row; a name no let binds stays as written, and
+     *  the side reads none. */
+    @ParameterizedTest
+    @MethodSource("backends")
+    void aSidesUrlTemplateIsWrittenFromTheBodysLetAsOnTheBase(TestBackend backend) throws Exception {
+        ModelContext ctx = Compiler.compileModel(backend.withStorelessRuntime(JSON));
+        java.util.function.Function<String, String> side = name -> "m::P.all()->from(m::MM,"
+                + " ^meta::core::runtime::Runtime(connectionStores = ^meta::core::runtime::ConnectionStore(element ="
+                + " ^meta::external::store::model::ModelStore(), connection ="
+                + " ^meta::external::store::model::JsonModelConnection(class = m::Raw,"
+                + " url = 'data:application/json,[{\"name\":\"${" + name + "}\"}]'))))->filter(p|$p.name == 'b')->size()";
+        Run held = run(backend, ctx, RT, "{| let n = 'b'; assertEquals(1, " + side.apply("n") + ");}", "select 1",
+                List.of(), com.legend.testplan.PlanningOptions.JudgeMode.HOST);
+        assertEquals("ok", held.outcome, "the side writes in the body's let: " + held.verdicts + " / " + held.refused);
+        Run asWritten = run(backend, ctx, RT, "{| let n = 'b'; assertEquals(0, " + side.apply("m") + ");}", "select 1",
+                List.of(), com.legend.testplan.PlanningOptions.JudgeMode.HOST);
+        assertEquals("ok", asWritten.outcome, "a name no let binds stays as written: " + asWritten.verdicts + " / "
+                + asWritten.refused);
+    }
+
     /** The one-seam program's build 2 (2026-12-04): a side keeps every let its inliner consumed, read or not, as on the
      *  base (a statement keeps the ones it reads), and a kept let that the side does not read moves no answer -- here
      *  one named like the filter's own parameter, which the resolver's bindings meet: the verdict is the side's as

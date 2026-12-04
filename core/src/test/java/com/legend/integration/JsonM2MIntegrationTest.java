@@ -137,6 +137,45 @@ class JsonM2MIntegrationTest {
 
     // ==================== Tests ====================
 
+    /** The base's behaviour for a JSON source URL's template on lite's own query door, pinned as the one-seam program's
+     *  build 2A leaves it (the URL rule, a commit of its own on claude/build-2b-url-f4703r, moves it on purpose): a
+     *  statement keeps only the lets it reads, and a URL's {@code ${who}} is no read, so the template is sent as written
+     *  even where the query binds {@code who} -- the row's name is "${who} Smith". */
+    @Test
+    void aUrlTemplateOnLitesQueryDoorIsSentAsWrittenAsOnTheBase() throws SQLException {
+        String built = "model::Person.all()->from(model::PersonM2MMapping, ^meta::core::runtime::Runtime("
+                + "connectionStores = ^meta::core::runtime::ConnectionStore(element ="
+                + " ^meta::external::store::model::ModelStore(), connection ="
+                + " ^meta::external::store::model::JsonModelConnection(class = model::RawPerson,"
+                + " url = 'data:application/json,[{\"firstName\":\"${who}\",\"lastName\":\"Smith\",\"age\":1}]'"
+                + "))))->project(~[fullName:x|$x.fullName])";
+        // a runtime element with no JSON connection of its own: one would be written into the mapping it lists, for
+        // every query, before the query's own (MappingClosures.withJsonIdentitySets)
+        String model = PURE_MODEL.substring(0, PURE_MODEL.indexOf("###Runtime")) + """
+                ###Runtime
+                Runtime test::TestRuntime
+                {
+                    mappings:
+                    [
+                        model::PersonM2MMapping
+                    ];
+                    connections:
+                    [
+                        store::TestDb:
+                        [
+                            env: store::TestConnection
+                        ]
+                    ];
+                }
+
+                ###Pure
+                Class meta::external::store::model::ModelStore { }
+                """;
+        var rows = Lean.run(model, "{| let who = 'Ann'; " + built + ";}", "test::TestRuntime", connection).rows();
+        assertEquals(java.util.List.of(java.util.List.of("${who} Smith")), rows.stream().map(r -> java.util.List.copyOf(r))
+                .toList());
+    }
+
     @Test
     @DisplayName("project: model::Person.all()->project(~[fullName, age])")
     void testProjectFromJson() throws SQLException {
