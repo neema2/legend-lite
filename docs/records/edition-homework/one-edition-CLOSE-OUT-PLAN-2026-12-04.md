@@ -178,4 +178,13 @@ does some dialect stuff? Is it better to encapsulate that in a executeInDB or in
 - NOT in this piece: a product that runs one program on more than one database (the one thing that would reopen a real
   rebuild; a product feature to decide on its own merits).
 
+**Piece 2A, the rule for converging (the user, 2026-12-04, correcting the orchestrator's "the product statement road's
+behaviour is the one"): "you are correct that we MUST converge the product and test - that does not mean you have to pick
+the current product behavior if the test behavior (or something else) is BETTER/MORE CORRECT etc - our choice, but
+obviously has to pass the upstream tests".** So for each difference between the roads (which lets enter; whether a
+frame's chain is inlined again; whose feature flags are settled; allocations and lineage preparing on their own): both
+candidates are measured on every road, with why each road has its rule and what Pure means there; the better one is
+chosen on its merits by the orchestrator and, where a product answer changes, ruled by the user; the upstream suites
+pass. Never: both kept, or a setting that keeps a road's old behaviour.
+
 Dropped: build 7 (b) (it removed no call).
