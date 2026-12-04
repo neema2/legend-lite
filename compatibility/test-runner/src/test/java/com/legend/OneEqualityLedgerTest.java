@@ -236,8 +236,9 @@ class OneEqualityLedgerTest {
     // 23, PlannedAppeals 56, EngineTestText 53, EngineTextGates 79, EngineTextPlanning 203, NoEngineTestText 52,
     // NumberedExtensions 55, TextAsk 27, TextCollector 39, TextPlanned 13). Measured now (bd8194dc, builds 1, 3 and 4):
     // 12,112 + SqlTextAtTheDoor 1,154 + SqlTextVerdicts 428 + SqlTextRuns 91 + Appeals 72 = 13,857, down 1,222. (The
-    // 13,831 put to the user counted SqlTextReads twice, -144, and the door at 982 lines, which it was before build 1's
-    // second and third audits and the ruling on its nonExecutable post-processor grew it to 1,154, +172.)
+    // 13,831 put to the user counted SqlTextReads twice, -144; the door at 982 lines, which it was before build 1's
+    // second and third audits and the ruling on its nonExecutable post-processor grew it to 1,154, +172; and
+    // SqlTextVerdicts at 430, which build 1's audits brought to 428, -2: 13,831 - 144 + 172 - 2 = 13,857.)
     private static final int LINES = 13_857;
 
     /** The ceiling of the CLEAN equality's own classes ({@link #CLEAN_EQUALITY}), counted apart from the

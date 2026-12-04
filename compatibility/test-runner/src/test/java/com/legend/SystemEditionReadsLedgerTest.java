@@ -85,8 +85,8 @@ class SystemEditionReadsLedgerTest extends EditionReadsLedgerTest {
             // the audience and its three answers (admitted, edgeRun, options) in place of lite's edition and the
             // product's run (testexec.NoEdgeRun.NONE, 1: gone)
             Map.entry("compat.ServiceTestRunner -> compat.EngineProjectAudience.INSTANCE", 3),   // 1 -> 3 (the audit of build 4 (one-edition program), 2026-12-04, fix 5; GROWN,
-            // RULED by the user 2026-12-04, "Okay" (piece 1's batch 2, the door-edition test lists: the "two more rows")): planJson admits and plans as the run does, at legend-engine's project door
-            // + (the audit of build 4 (one-edition program), 2026-12-04, fix 5; GROWN, RULED by the user 2026-12-04, "Okay" (piece 1's batch 2, the door-edition test lists: the "two more rows")): planJson's admit and options, the door's
+            // the orchestrator's reading, 2026-12-04, of the user's "Okay" to batch 2 as it was put to them (FOR-THE-USER.md, "Batch 2 AS IT WAS PUT", row 10: "two rows in another"; reads in main code, not tests); this row was not named to the user by itself): planJson admits and plans as the run does, at legend-engine's project door
+            // + (the audit of build 4 (one-edition program), 2026-12-04, fix 5; GROWN, the orchestrator's reading, 2026-12-04, of the user's "Okay" to batch 2 as it was put to them (FOR-THE-USER.md, "Batch 2 AS IT WAS PUT", row 10: "two rows in another"; reads in main code, not tests); this row was not named to the user by itself): planJson's admit and options, the door's
             Map.entry("compat.ServiceTestRunner -> compat.EngineProjectAudience.admitted", 1),
             Map.entry("compat.ServiceTestRunner -> compat.EngineProjectAudience.options", 1),
             // (compat.ServiceTestRunner -> result.ResultSink.execution, 1: the hook deleted 2026-12-03, L7's C35, the

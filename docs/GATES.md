@@ -175,9 +175,11 @@ that is on no ruled row:
   `testFilterEqualsWithOptionalParameterDateTimeWithTimeZone`, `testFilterWithOpenVariable`, `twoExpressionWithConstant`,
   `twoRoutedExpressions`; `tds::tdsExtend::testFunctionOnVariable`; `query::sort::testSortByLambda_QueryWithParameters_Plan`.
   OUT on DuckDB, `map::testSubAggregationMultiLevelJoinString` and `base64::testBase64H2` (recorded since 2026-12-02).
-  IN on both lanes, the eight "not offered" (register S467; A3, A8, A10, "B - hmm, okay"): `testSQLCommentsInPlan`,
+  IN on both lanes, seven of the eight "not offered" (register S467; A3, A8, A10, "B - hmm, okay"): `testSQLCommentsInPlan`,
   `testDatabaseConnectionSQLPopulation` and its `Legacy` twin, `testPersonToFirmUsingFromProject`,
-  `testPersonToFirmUsingProject`, `twoDBRenameColumns`, `testToSqlGenerationMonth`, `testToSqlGenerationFirstDayOfWeek`.
+  `testPersonToFirmUsingProject`, `twoDBRenameColumns`, `testToSqlGenerationMonth`. The eighth,
+  `testToSqlGenerationFirstDayOfWeek`, is in the accepted roster, not this one, and stays there, its row re-worded
+  (below). (Until the pre-landing audit, 2026-12-04, this line counted it among the eight that went in.)
   IN on DuckDB, `sqlFunction::testAdjustDateTranslationInMappingAndQuery` and
   `qualifier::testQualifierFunctionConsistencyWithDataTypeProperty` (A7, "E - okay").
 - **`{duckdb,h2}-skipped-roster.txt`.** OUT, `twoDBRenameColumns` and `testPersonToFirmUsingProject`: they reach their
@@ -202,6 +204,29 @@ that is on no ruled row:
   is"), build 1's ten newly passing (A1), build 3's refusals by name (the plan's sentence, S427's sentence; the
   user's "Okay we can delete the second PlanGen", S467, B13), the system-store limit (S470, "D fine"), and DuckDB's
   `testQualifierFunctionConsistencyWithDataTypeProperty`, its fourth assert failing (A7, "E - okay").
+- **`rcorpus/door-parity-{duckdb,h2}.tsv` (re-pin 5, e666eec): the bodies no part explains ("beyond the style"), 36 ->
+  54 on each lane** (listed at the pre-landing audit's word, 2026-12-04). The same 18 bodies are new on both lanes; none
+  went. Each is a body the measure refused or skipped before its fix (6c156f02: it calls the corpus door's own entry)
+  and plans now; each differs from the product's plan by a meaning legend-engine's edition writes (the type-checker's,
+  L4; AGENTS.md's print rule, item 6), the door's first differing statement read on both lanes:
+  - `trim`, legend-engine's (`trim(x)`) where the product writes Pure's (`trim(x, <every whitespace>)`): eleven --
+    `mapping::sqlFunction::trim::testTriminNotSybaseASE`, and the ten chained-unions tests, `mapping::union::` and
+    `mapping::union::extend::` each `testChainedUnionsWithAggregation`, `...WithAggregationWithAdditionalColumn`,
+    `...WithMapAggregation`, `...WithMultipleAggregation`, `...WithMultipleAggregationWithAdditionalColumn` (a filter's
+    `trim` in their union's aggregation).
+  - `substring`, legend-engine's (`substr(x, 0, strpos(...))`, the start as written) where the product writes Pure's,
+    its bounds held by a `CASE`: three -- `executionPlan::tests::testModelConnectionAgg`, `...DeepFunction`,
+    `...MultipleAgg`.
+  - `parseInteger`, legend-engine's plain `CAST(... AS BIGINT)` where the product writes Pure's checked parse: one --
+    `mapping::sqlFunction::parseInteger::testToSQLStringParseIntegerinH2`.
+  - a Float's `toString` mid-chain, legend-engine's plain cast to text (`CAST(revenue AS VARCHAR)`) where the product
+    writes lite's spelling: one -- `aggregationAware::testRewrite::objectGroupBy::testRewriteSwitchToSalesTableWithQualifiedProperty`.
+  - the join chain of a qualifier, from its first join on (the aliases shift: `t6` against `t10`, `t10` against `t18`):
+    two -- `advanced::structure::testQualifierWithForkAndOrWithInlineWithOffset` and `...WithOffsetExplosion`. Their
+    query projects `$p.firm->toOne().employeesByCityOrManager('Hoboken', 'Bla')`, a qualifier whose filter is an `||`
+    of two `==`; which of those edition meanings moves the plan (`toOne`, or an equality written in place) was not
+    read further (the findings hold the first difference alone).
+  The other 36 a lane were held so in the pins before, by name.
 
 ## Item 3's word moves re-recorded, 2026-11-23 -- the corpus's witnesses and the edge goldens (lite's assert words, Q15 = A)
 

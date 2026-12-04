@@ -218,7 +218,11 @@ and AGENTS.md points here.
 - Exec runs only the plan's statements, and the runner's reader refuses a side that is not in the plan:
   - the verdict batch's split rung is decided at planning, and a rejected statement fails by name (no runtime retry);
   - caller-message rows use the plan's own per-verdict message side;
-  - the appeal plans and runs its own statements at the edge after the body's run, never through the body's reader.
+  - an assert on legend-engine's SQL or plan text is recognised at the corpus's door, and its rows are sides of its
+    assert, planned with it and read at the assert; the harness judges them in one call, never through the body's
+    reader (the user, 2026-12-04, "Okay", to piece 1's batch 3, row 5, and to C1 of
+    `docs/records/edition-homework/builds-2026-12-04/FOR-THE-USER.md`; until then the appeal planned and ran its own
+    statements at the edge after the body's run).
 - Planning objects leave run data:
   - relation-level `toOne()` is checked in SQL (D2), so no typed tree is read at run and Java counts no rows;
   - the runner reports which statement failed (no dialect parsing of error text);

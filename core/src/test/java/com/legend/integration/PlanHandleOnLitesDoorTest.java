@@ -82,8 +82,8 @@ class PlanHandleOnLitesDoorTest {
         assertEquals(NativeFn.NOT_A_USERS_TO_CALL, e.getMessage());
     }
 
-    /** The values of an executed plan: refused by name where lite's edition types executionPlan (commit Y, pending the
-     *  user's word; with commit X alone the plan executed was its query executed, its rows answered). */
+    /** The values of an executed plan: refused by name where lite's edition types executionPlan (commit Y, RULED by the
+     *  user 2026-12-04, "F fine" (piece 1's batch 1, A6: commit Y stays); with commit X alone the plan executed was its query executed, its rows answered). */
     @Test
     void theValuesOfAnExecutedPlanAreRefusedByName() {
         refusedByName("meta::pure::executionPlan::execute(" + PLAN + ", [], []).values");

@@ -289,8 +289,9 @@ class PlanTypesAreDataTest {
                     "ExecutionPlan$Setting.name", "ExecutionPlan$Setting.value", "ExecutionPlan$Target.session")),
             Map.entry("a code: a kind, a form, a type's spelling, a slot, a style's name", Set.of(
                     // (Appeal$Rows.planBindings and .sortKeys: the door's record's since 2026-12-04, build 1, a move;
-                    // its contract the dialect a reference cannot replay, by name -- a new row as a code, PENDING THE
-                    // USER'S WORD: Appeal.contract was prose residue until then)
+                    // its contract the dialect a reference cannot replay, by name -- a new row as a code, RULED by the user
+                    // 2026-12-04, "Hmm okay" (batch 2 as put, row 5: four new plan-data fields the referee reads):
+                    // Appeal.contract was prose residue until then)
                     "Appeal$Enums.decodes", "Appeal$InListSeed.kind",
                     // the connection's zone a seed's date-time values are seeded in (2026-12-04, the one-seam program's
                     // build 1 and its audit: carried for the harness's referee to apply), a zone id -- a new field of
