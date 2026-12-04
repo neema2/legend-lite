@@ -762,3 +762,23 @@ and on `2a4d5ede` alike.
 - *Pending the user's word, as its session lists:* Y; the core contract's test-only doors 250 -> 254; one register
   row of the compatibility funnel; S427's "not offered" row and its roster rows; the refusal sentence's proposed
   last words; a typed variant for the test-data generator's flavour; the `AGENTS.md` sentences made false.
+
+### The guard's second audit (`audit-build-5-fixes.md`, at `7de9d718`): FIT as a shrink-only ratchet; NOT fit as the goal's proof
+
+- *As a ratchet:* fit. It refuses a new hook, call, flag, function door, flag door, edge-only type check or label.
+  A drop must not be reported as consolidation on its word alone.
+- *As the proof:* not fit, and what is missing is the user's: each hook type's place and its one class (the edition
+  rows' place being the package); whether a "layer" exists at all and for which types; whether a place may be more
+  than one class; whether the PCT and corpus harnesses are in scope; the wrapper rule; the FLAG rows.
+- *The fourth number, estimated by the audit:* method level with ONLY the goal table's ruled seams as places and
+  nothing of the proposal: about 247 on the working branch (241 with the step's row; about 203 if the comparison rule
+  is ruled part of the edition's seam). Raw and method level with no places mostly count the product's own call
+  graph (10 of the result writer's 44 are `Execution#run`; the edition rows' 147 include the inliner's and the
+  resolver's callers), so neither can reach its printed zero while the edition exists.
+- *A hole in the method level that the working session had repeated to the user:* a hook reached through the base
+  class's own code (the product's renderer calling `raw`, which the harness overrides) reads zero; "9 calls of
+  `raw`" is therefore not yet a measurement. Sent back first.
+- *Also sent back:* the fourth number printed first; the labels' last gap (three messages still say "pin it down"
+  once the label pins are edited); a real consolidation refused as a label's drop; the forwarder cut decided by a
+  return type (a call can be moved across it); three missing bites; limits to state.
+- *The plan:* the guard merges LAST and is pinned once on the integrated tree.
