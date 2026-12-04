@@ -508,3 +508,24 @@ left or shrank with a dated note; no rule green and empty; the two lowered cover
 - *Pinned higher, pending the user's word:* the door's size 797 -> 865.
 - *STILL OWED (sent after the six):* the `nonExecutable` flag the door sets on the program's execution context, which
   the planner branches on: what it changes, why executed rows need it, and both lanes without it.
+
+### The `nonExecutable` value the SQL-text door sets: measured, and NOT a flag by who is asking (a correction to what the working session told the user)
+
+*Measured by build 1's session, nothing committed for it.*
+- *What it is:* one pass of the product's planner (`SqlPostProcessors.nonExecutable`: every SELECT gets `AND 1 = 2`),
+  applied where a statement's or a side's SQL is post-processed. The PROGRAM sets it: a connection whose
+  `sqlQueryPostProcessors` holds legend-engine's `nonExecutable` (read by `ContextReading.postProcessors`; one corpus
+  test does). So the planner's branch is the product's, for any such program, and does not go with build 3.
+- *Where the door sets it:* in ONE route, for `toNonExecutableSQLString`, which legend-engine DEFINES as `toSQLString`
+  under that post-processor (`toSQLString.pure:83-86`). One corpus test
+  (`sqlstring::testNonExecutableSQLString`), an empty-against-empty match.
+- *Without it* (planted, both lanes, the narrow runner): that test goes pass -> fail ("golden 0 rows, ours 1"); the
+  control test with the program's own post-processor is unchanged. So it is legend-engine's MEANING of that function,
+  not a choice by who is asking.
+- *THE CALL:* kept, with the reason in the door's javadoc; the guard's row is kind DATA by the reviewer's test (the
+  product's own code passes the same value for a program that installs the post-processor). The purer home (the
+  type-checker writing the function as its definition) is a follow-up, not built: after build 3 `toSQLString` has no
+  value in any edition outside an assert the door claims.
+- The working session had told the user this was "the first hidden flag the guard found, in build 1". Corrected: the
+  guard was right to raise it and it passes the test. The guard's FLAG rows read four (or six with the composer's
+  layout option, being checked).
