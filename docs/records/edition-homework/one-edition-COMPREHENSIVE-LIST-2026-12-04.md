@@ -135,4 +135,38 @@ the user rules it out:
 
 ## 11. What is red today, measured
 
-*To be filled from the full run of every test target on the working branch (`bb6eb29c`), in progress.*
+*Measured: `bazel test //... --keep_going` on the working branch, code at `46a364e6` (builds 1, 3 and 4 and the landing
+prep merged; build 3's follow-ups, build 2, the guard and build 8 not), 2026-12-04. **702 targets: 652 pass, 49 fail, 1
+skipped.** The log is not in the repository; the red targets and the first failure of each are below.*
+
+| Group | Targets | Count | What it is | State |
+|---|---|---|---|---|
+| A. The root container | 13 Postgres tests of `//core`, `//compatibility/test-runner:data_delivery_matrix_postgres_test`, the five `//pct:pct_postgres_*`, `//warehouse:postgres_live` and `_native`, `//core:is_numeric_probe_test`, `//datacube:verify_app_test` | 22 | each log says initdb (or chromium) refuses root | NOT yet verified green: being rerun unprivileged (the baseline session's item 5) |
+| B. Killed by the memory limit | `//datacube:stress_markets_test`, `//datacube:timeseries_ts_parity_test` | 2 | `Killed`; every test in each log passes up to the kill | being rerun alone (item 5) |
+| C. Red by the user's rule | `//compatibility/test-runner:guardrails`: `OneEqualityLedgerTest`, 12,112 lines against 12,070 (the one failing test of 313) | 1 | item 5.1 above: fixed by deleting, never by a pin | open |
+| D. Generated files and exact pins, cause known | `//spec:update_ratchets_test` and `//spec:spec_tests` (implementation kinds Body 2018 to 2016, Refused 131 to 133: the two walls of S463; and natives upstream lacks 181 against the ceiling 179: `0784e1c`'s two, the user's to rule); `//parser-equivalence:parser_parity` (one stale entry); `//tools/guards:shrink_only_check` (three watched pins build 4 deleted, `TWO_FORM_CALLERS`, `OVERRIDERS`, `TWO_FORM_EXCEPTIONS`: its list takes a dated note); the three door-parity lanes (PCT's reads 1,249 of 1,249 identical: its pin file is stale); the six `//spec:update_rcorpus_*` and four `//spec:update_edge_corpus_*` | 17 | one re-pin on the final tree, every moved line read first | the corpus rosters' moved NAMES are group E's |
+| E. NOT EXPLAINED | see below | 7 | sent to the baseline session for the commit and the cause of each | open |
+
+**Group E, what is not explained (seven targets, four questions).**
+1. **The corpus's product SQL: queries refused.** `//spec:lean_sql_corpus_duckdb` and `_h2`: against the committed
+   baseline (DuckDB's re-pinned on 2026-12-03, `1560db35`) the queries the product road refuses GREW in about 125
+   families a lane, in total **130 to 965 on DuckDB and 207 to 1,012 on H2**. Either a product regression or the
+   measure counting bodies the product never answered; not known which.
+2. **The core's product SQL.** `//core:lean_sql_baseline_test` and `//core:query_capture_test`: family `let` of PCT's
+   channel A GREW on ten databases (DuckDB 130,666 to 130,713 characters; BigQuery, ClickHouse and Databricks by 700 to
+   1,500), subselects on five. Lean SQL is shrink-only (G3).
+3. **The casts and cases.** `//core:cast_case_census_test`: `carrier` casts GREW by 1 or 2 on every database (`print`
+   casts shrank by 2 to 4).
+4. **The corpus tests that moved** (`//spec:corpus_duckdb_verdict`, `_h2_verdict`, and the fail rosters of group D).
+   Against the committed rosters (last committed at `d8991a8e`): **12 tests newly fail on DuckDB and 10 on H2** --
+   eight of `meta::pure::executionPlan::tests::` (`simpleExpressionWithMultipleVariables`, `simpleExpressionWithVariable`,
+   `testCrossDbPlanGenerationWithRelationFromWithOnlyRuntimes`, `testFilterEqualsWithOptionalParameterDateTimeWithTimeZone`,
+   `testFilterWithOpenVariable`, `testMapWithOpenVariable`, `twoExpressionWithConstant`, `twoRoutedExpressions`),
+   `query::sort::testSortByLambda_QueryWithParameters_Plan`, `tds::tdsExtend::testFunctionOnVariable`, and on DuckDB alone
+   `map::testSubAggregationMultiLevelJoinString` and `mapping::sqlFunction::base64::testBase64H2`. **Ten left the fail
+   roster on DuckDB and eight on H2** (two of them into the skipped roster). The user was told build 3 costs five passing
+   tests and build 1 six; whether these names are exactly those eleven is NOT yet checked, name by name.
+
+*Nothing in group E was caught by the builds' own reports, each of which compared its lanes with a base that was
+already red on these targets. That is the cost of working on a red tree, and the reason the rules of the close-out put
+"green first".*
