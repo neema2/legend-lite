@@ -161,4 +161,21 @@ its own: H2-written raw text adapted by the product's dialects, and `PlanStyle` 
 The referee stays as it is until the product can run one program over two databases, which is a product feature to be
 decided on its own merits; the research (15 of 15 checked claims right) is kept for that day.
 
+**Piece 3 as it stands after the user's words of the same evening** ("i dont mind the referee not being a pure program, it
+really is for QA purposes so it does not need to be some polished thing - what i dont want though is a bunch of hacks
+bleeding into the product bc of it"; and, of the H2 text: "so really what we need is a executeInDb() test function that
+does some dialect stuff? Is it better to encapsulate that in a executeInDB or in the Planner?", answered: declared by
+`executeInDb` and by a connection's setup SQL, adapted by the target database's SQL writer, the planner only carrying;
+"okay"):
+- (a) H2-WRITTEN RAW TEXT ADAPTED BY THE PRODUCT'S SQL WRITERS, `PlanStyle` DELETED (build 8, half-built, parked). The
+  text is the corpus's own data setup (about 2,250 `executeInDb` calls and the connections' setup SQL), which must run on
+  the lane's database for our query to have its tables; it is not the referee's. Raw SQL is test-road only (register
+  S307), so the adapting code is reached by tests alone: the trade the user accepted that morning.
+- (b) THE REFEREE STAYS QA MACHINERY and is not rebuilt; what it leaks into the product and the test runner is taken out
+  (items 4.1 to 4.3 of the list of record: the compatibility classes inside the test runner, every DDL rendered a second
+  time for the reference H2, the "do you record?" branches, the referee's fields in the run's result types). Sized and
+  ordered when the piece's turn comes.
+- NOT in this piece: a product that runs one program on more than one database (the one thing that would reopen a real
+  rebuild; a product feature to decide on its own merits).
+
 Dropped: build 7 (b) (it removed no call).
