@@ -146,8 +146,15 @@ class CoreContractLedgerTest {
      *  constructor, which the corpus's door calls (compat.SqlTextAtTheDoor), and its ten accessors (name, family,
      *  compared, carried, carriedLets, context, origin, counted, judgment, info), which the door and the test planner
      *  read (testplan.EdgeJudgedPlans#plan, JudgePlans#edgeRecord): +11. Measured, the lists in the test's
-     *  outputs against the base's (2a4d5ed); the old arm's reaches it replaced were already members. */
-    static final int CONTRACT_MEMBERS = 1377;
+     *  outputs against the base's (2a4d5ed); the old arm's reaches it replaced were already members.
+     *  1,377 -> 1,378, PENDING THE USER'S WORD (2026-12-04, the one-seam program's build 1 and its audit; measured, the
+     *  lists in the test's outputs): the node's three census labels' accessors gone (family, origin, counted, fix 4) and
+     *  its message() added (fix 1); Judgment#getClass gone; the lowering's LiteralSpelling#inZone and #isoTimestamp no
+     *  longer reached (fix 3: the door's reads moved to compatibility, the zone shift to the harness's referee); the
+     *  planner's FreeVars#ofBodyReadingTrees in place of FreeVars#of (fix 2: the door reads liveness as the planner
+     *  does); four public PureDateLiteral#canonicalText reads (the harness's own spelling of a temp seed, the lowering's
+     *  isoTimestamp kept for its own use). */
+    static final int CONTRACT_MEMBERS = 1378;
 
     /** Count 5's public face: the core's test-only units the test runner and compatibility call directly. Measured
      *  2026-11-30, as above: 240 (of 442 test-only units in all: the count 5 research's 769, less the collector's and
@@ -184,8 +191,11 @@ class CoreContractLedgerTest {
      *  fewer after C13's format as data and the plan handle's tolerance left the planner; the list is
      *  core-contract-test-only-doors.txt in the test's outputs).
      *  240 -> 250, PENDING THE USER'S WORD (2026-12-04, the one-seam program's build 1): the same node's constructor and
-     *  its nine accessors the test runner and compatibility alone call (all but name), each a test-only door. */
-    static final int TEST_ONLY_DOORS = 250;
+     *  its nine accessors the test runner and compatibility alone call (all but name), each a test-only door.
+     *  250 -> 248 (2026-12-04, the one-seam program's build 1 and its audit; a shrink, measured): the node's census
+     *  labels' accessors gone (family, origin, counted) and its message() added; FreeVars#of(Collection) no longer
+     *  called. */
+    static final int TEST_ONLY_DOORS = 248;
 
     static final Set<String> MACHINERY_PACKAGES = Set.of("com.legend.testplan", "com.legend.testexec",
             "com.legend.testexecutionplan", "com.legend.test", "com.legend.testdoor", "com.legend.probe");

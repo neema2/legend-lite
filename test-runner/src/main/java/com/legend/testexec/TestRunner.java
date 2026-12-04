@@ -110,7 +110,7 @@ public final class TestRunner {
                 SystemDatabase.Leases systemSessions = leases;
                 Moved moved = new Moved(plan, edge, answer, early, listener, appeals, execution);
                 PlanSessions.Source sessions = PlanSessions.marked(PlanSessions.of(session, systemSessions), origin);
-                TestRun.run(plan, Map.of(), sessions, stores, moved::textOrigin, moved, moved, execution);
+                TestRun.run(plan, Map.of(), sessions, stores, moved, moved, execution);
                 // (the held appeals decided here after the run, completed or failed: deleted with the hold, the one-seam
                 // program's build 1, 2026-12-04)
                 if (answer != null && plan.answersLastVerdict()) {
@@ -142,9 +142,6 @@ public final class TestRunner {
         private final @Nullable ResultSink early;
         /** The database judge's segments, read from the plan (step 5, 2026-11-08), or null under another judge. */
         private final com.legend.testexec.RootLoops.@Nullable Runs databaseRuns;
-        /** The verdict steps whose engine-text check reads OUR text as a side the step runs, by the origin the walk's
-         *  arm marked for it (M10c item 8). */
-        private final java.util.Map<Integer, com.legend.exec.StatementOrigin> deferredTextOrigins;
         private final @Nullable AssertListener listener;
         /** The run record (hole 6, 2026-11-09): the held appeals and the caller's-message depth the judges share. */
         private final BodyRun run;
@@ -180,39 +177,8 @@ public final class TestRunner {
                     ? new com.legend.testexec.RootLoops.Runs(planned.steps()) : null;
             // (a database row's appeal heard by its number, step 8b: deleted with the database judge's appeal path,
             // A4 of the compatibility program, stage A ratified by the user 2026-11-19)
-            java.util.Map<Integer, com.legend.exec.StatementOrigin> textOrigins = new java.util.HashMap<>();
-            List<TestPlan.TestStep> steps = planned.steps();
-            for (int i = 0; i < steps.size(); i++) {
-                // a verdict group's or a branch's statements under the database judge go under BODY, as the walk's
-                // flush sent them (M7): the plan's judge says so (TestRun.program)
-                if (!(steps.get(i) instanceof TestPlan.Verdicts group)) {
-                    continue;
-                }
-                // the host's facts the plan carries (step 4, 2026-11-08): a host judge's one assert's on the group's
-                // first verdict
-                List<TestPlan.Host> hosts = new java.util.ArrayList<>();
-                if (judge == TestPlan.Judge.HOST && group.verdicts().size() == 1
-                        && group.verdicts().get(0).host() != null) {
-                    hosts.add(group.verdicts().get(0).host());
-                }
-                String origin = null;
-                for (TestPlan.Host p : hosts) {
-                    // an engine-text assert whose text is a side the step runs: sent under the origin the walk's arm
-                    // marked for it (M10c item 8); the step reads under one origin, two asserts naming two refused
-                    String o = com.legend.testexecutionplan.Verdicts.deferredTextOrigin(p.judgment());
-                    if (o != null && origin != null && !o.equals(origin)) {
-                        throw new IllegalStateException("verdict step " + i + " reads our text under two origins: "
-                                + origin + " and " + o);
-                    }
-                    if (o != null) {
-                        origin = o;
-                    }
-                }
-                if (origin != null) {
-                    textOrigins.put(i, com.legend.exec.StatementOrigin.named(origin));
-                }
-            }
-            this.deferredTextOrigins = textOrigins;
+            // (the verdict steps' text origins, the origin a step read an engine-text assert's text under: deleted with
+            // the door's census labels, the one-seam program's build 1 and its audit, 2026-12-04)
         }
 
         TypedSide lastVerdict() {
@@ -379,13 +345,6 @@ public final class TestRunner {
                         + " judge declined the sides it read (the walk's generic path has no program form)");
             }
             lastVerdict = v;
-        }
-
-        /** The origin the verdict step at {@code step} reads our text under: an engine-text verdict step reading our
-         *  text as a side, the origin the arm marked for it (M10c item 8); else null. (A frame let's eager run goes
-         *  under LET and the database judge's steps under BODY by the plan's own facts: TestRun.program.) */
-        com.legend.exec.@Nullable StatementOrigin textOrigin(int step) {
-            return deferredTextOrigins.get(step);
         }
 
         /** Whether the program's step {@code step} is the graph's system store's seed step (the planner's). */

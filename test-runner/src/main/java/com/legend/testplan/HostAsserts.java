@@ -93,26 +93,22 @@ final class HostAsserts implements TestDoor.Asserts {
      * asserts after it splice their reads of it as the walk does.
      */
     static @Nullable HostAsserts plan(TypedQuery typed, String runtime, BodyDriver.ExecEnv env) {
-        return plan(typed, runtime, env, null);
+        return plan(typed, runtime, env, false);
     }
 
-    /** {@link #plan(TypedQuery, String, BodyDriver.ExecEnv)}; {@code bodyEnv} non-null where the body is
-     *  SYSTEM-ROUTED (M10a): {@code env}'s session is then the graph's system database, the program's one target, and
-     *  {@code bodyEnv} the body's own environment, the walk's. An engine-text assert's ARM is planned on {@code bodyEnv}
-     *  (M10c item 10): its appeal -- the rows leg over the user's tables -- closes over it and reads them on the body's
-     *  session as the walk's does; its SIDES are planned on {@code env}, so each names the program's one target. The
-     *  assert is planned first as any other and planned again so (the discarded pass sends and counts nothing; it
-     *  writes the plan environment's run-scoped accumulators, as item 8's deferred side planned twice already does). */
-    static @Nullable HostAsserts plan(TypedQuery typed, String runtime, BodyDriver.ExecEnv env,
-            BodyDriver.@Nullable ExecEnv bodyEnv) {
-        return plan(typed, runtime, env, bodyEnv, List.of(), Map.of());
+    /** {@link #plan(TypedQuery, String, BodyDriver.ExecEnv)}; {@code systemRouted} where the body is SYSTEM-ROUTED
+     *  (M10a): {@code env}'s session is then the graph's system database, the program's one target. (Its engine-text
+     *  asserts' appeals, planned on the body's own environment: deleted with the old arm; an assert judged at the edge
+     *  in such a body is refused by name, TestPlanner -- the one-seam program's build 1 and its audit, 2026-12-04.) */
+    static @Nullable HostAsserts plan(TypedQuery typed, String runtime, BodyDriver.ExecEnv env, boolean systemRouted) {
+        return plan(typed, runtime, env, systemRouted, List.of(), Map.of());
     }
 
     /** {@link #plan(TypedQuery, String, BodyDriver.ExecEnv, BodyDriver.ExecEnv)} over a body whose statements follow
      *  {@code lets} and {@code knownFrames} (a branch's side: the lets and frames before the branch, the outer body's,
      *  already planned there). */
     private static @Nullable HostAsserts plan(TypedQuery typed, String runtime, BodyDriver.ExecEnv env,
-            BodyDriver.@Nullable ExecEnv bodyEnv, List<TypedSpec> lets,
+            boolean systemRouted, List<TypedSpec> lets,
             Map<String, BodyDriver.ExecFrame> knownFrames) {
         SpecCompiler specs = typed.specs();
         QueryDoor.Scan scan = new QueryDoor.Scan(typed, runtime);
@@ -193,7 +189,7 @@ final class HostAsserts implements TestDoor.Asserts {
                     // neither judge plans the shape (refused by name, as the database judge refuses it)
                     return null;
                 }
-                Branched b = planBranch(typed, runtime, env, bodyEnv, parts, letPrefix, frames);
+                Branched b = planBranch(typed, runtime, env, systemRouted, parts, letPrefix, frames);
                 if (b == null) {
                     return null;
                 }
@@ -228,30 +224,9 @@ final class HostAsserts implements TestDoor.Asserts {
                 raisedByAnAssert = true;
             } else {
                 p = planAssert(statement, bare, letPrefix, frames, specs, env, env);
-                if (p != null && bodyEnv != null && AssertVerdicts.holdsEdgeJudged(p.assertion().check().judgment())) {
-                    // an engine-text assert of a system-routed body: its arm planned on the program's environment, its
-                    // compatibility APPEAL on the body's -- the user's tables, the referee, the store provision
-                    // (ExecEnv.appealOn: the database judge's split, the host's since 2026-11-06; until then the whole
-                    // arm was planned again on the body's environment, where a text side reading the metamodel -- a
-                    // runtime's table-replace pairs -- does not plan). Sound because a system-routed body is an assert
-                    // program: no frame, so no splice hook binds the two environments
-                    if (!frames.isEmpty()) {
-                        throw new IllegalStateException("a system-routed body with a frame let: its engine-text arm"
-                                + " and its appeal would be planned on two environments over one frame");
-                    }
-                    p = planAssert(statement, bare, letPrefix, frames, specs, env.withAppealOn(bodyEnv), env);
-                }
-                if (p != null && !AssertVerdicts.oneTextOrigin(p.assertion().check().judgment())) {
-                    // an unroll whose parts' texts carry different statement origins: one step cannot be sent under
-                    // both (the M10c item 8 audit's finding 2)
-                    com.legend.diagnostics.Census.unplannedAssert("unrolled engine texts under two origins");
-                    com.legend.diagnostics.Diagnostics.judgeDecline("host", AssertVerdicts.listenerName(bare),
-                            "unrolled engine texts under two origins");
-                    return null;
-                }
                 if (p == null) {
                     com.legend.diagnostics.Diagnostics.judgeDecline("host", AssertVerdicts.listenerName(bare),
-                            "the host's arm planned none" + (bodyEnv != null ? " (system-routed)" : ""));
+                            "the host's arm planned none" + (systemRouted ? " (system-routed)" : ""));
                     return null;
                 }
             }
@@ -267,13 +242,13 @@ final class HostAsserts implements TestDoor.Asserts {
      *  own planned by this planner over the same lets and frames; null where a side holds an assert it does not plan.
      */
     private static @Nullable Branched planBranch(TypedQuery typed, String runtime, BodyDriver.ExecEnv env,
-            BodyDriver.@Nullable ExecEnv bodyEnv, AssertBranch.Parts parts, List<TypedSpec> letPrefix,
+            boolean systemRouted, AssertBranch.Parts parts, List<TypedSpec> letPrefix,
             Map<String, BodyDriver.ExecFrame> frames) {
         TestPlan.Side condition = JudgePlans.plannedSide(parts.condition(), letPrefix, typed.specs(), env, false,
                 HostSides.Fold.NONE, null).side();
-        HostAsserts then = plan(AssertBranch.body(typed, parts.then()), runtime, env, bodyEnv, letPrefix, frames);
+        HostAsserts then = plan(AssertBranch.body(typed, parts.then()), runtime, env, systemRouted, letPrefix, frames);
         HostAsserts otherwise = then == null ? null
-                : plan(AssertBranch.body(typed, parts.otherwise()), runtime, env, bodyEnv, letPrefix, frames);
+                : plan(AssertBranch.body(typed, parts.otherwise()), runtime, env, systemRouted, letPrefix, frames);
         if (then == null || otherwise == null) {
             return null;
         }

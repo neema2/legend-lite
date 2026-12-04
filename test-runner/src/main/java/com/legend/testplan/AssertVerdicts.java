@@ -180,8 +180,8 @@ public final class AssertVerdicts {
         NativeFn.Verdict fn = NativeFn.Verdict.of(com.legend.compiler.spec.typed.Calls.calleeIdOf(bare)).orElse(null);
         if (fn == null && bare instanceof TypedUserCall dual && dual.args().size() == 3
                 && com.legend.compiler.element.type.PlatformTypes.ASSERT_EQUALS_DUAL_GOLDEN.equals(calleeFqn(bare))) {
-            // the dual-golden root whose text arm declined is planned as its own meaning on our H2,
-            // assertEquals(upgraded, actual) (planHost's rewrite): gated as that equality (DE5's second group, 2026-11-16:
+            // a dual-golden root is planned as its own meaning on our H2, assertEquals(upgraded, actual) (the database
+            // judge's own; the corpus's door claims one, compat.SqlTextAtTheDoor): gated as that equality (DE5, 2026-11-16:
             // the gate had looked for a verdict native on the helper's own name and refused four corpus bodies)
             TypedSpec asEquals = com.legend.compiler.spec.AssertConditions.assertEqualsOf(dual.args().get(1),
                     dual.args().get(2), specs);
@@ -382,7 +382,7 @@ public final class AssertVerdicts {
         VerdictArm arm = arm(env);
         // (the engine-text ROOT arms -- assertSameSQL's and the dual golden's, SQLTEXT charter §8.3b/d -- asked of the
         // style's facet: deleted from the database judge with its appeal path, A4 of the compatibility program, stage A
-        // ratified by the user 2026-11-19; the host judge plans them, SqlTextVerdicts.plan)
+        // ratified by the user 2026-11-19; the corpus's door claims them since 2026-12-04, compat.SqlTextAtTheDoor)
         if (com.legend.compiler.element.type.PlatformTypes.ASSERT_EQUALS_DUAL_GOLDEN.equals(fqn)
                 && bare instanceof TypedUserCall hroot) {
             // the arm is TOTAL: where no text arm applies, the function's own
@@ -692,9 +692,7 @@ public final class AssertVerdicts {
      * classifies it, in its order: the grid pair, the rendered text, the equality, the multiset, the size, the JSON
      * text, the membership, {@code assertEq}, the tolerance, the condition, the instance test, the identity, the
      * emptiness, the TDS equivalence. Null where the shape is one the host checks do not plan yet -- a lineage print,
-     * the quantified forms, an engine-text assert whose text side is not a constant of the plan
-     * ({@link SqlTextVerdicts#plan}, M10b: the arms themselves plan since then),
-     * the assertion with a message overload no arm owns, a callee outside the verdict family, and the shapes whose
+     * the quantified forms, the assertion with a message overload no arm owns, a callee outside the verdict family, and the shapes whose
      * judgment would decline the sides it read (M6's audit, S3: a membership of a value not exactly one, a JSON text
      * that is not one String a side, an instance test of a computed type, a TDS equivalence of sides not relations):
      * the walk's own dispatch adjudicates it, and the body router leaves its body on the walk. Planning sends nothing
@@ -1338,34 +1336,6 @@ public final class AssertVerdicts {
     record UnrollPlan(List<Unrolled> elements) implements QuantifiedPlan {
     }
 
-    /** Whether {@code j} is, or holds (an unrolled quantified assert's part), an edge-judged comparison: the one whose
-     *  appeal reads the user store, which a system-routed body's program cannot carry (M10b's refusal). */
-    static boolean holdsEdgeJudged(HostJudgment judgment) {
-        HostJudgment j = HostJudgment.core(judgment);
-        return j instanceof HostJudgment.EdgeJudged
-                || j instanceof HostJudgment.Unrolled u
-                        && u.parts().stream().anyMatch(p -> holdsEdgeJudged(p.judgment()));
-    }
-
-    /** Whether one statement origin serves every part of {@code j}: the program road sends a verdict step's sides
-     *  under one origin where the walk enters each unrolled part's own mark, so an unroll whose parts' marks differ
-     *  (one part's text deferred under the arm's mark, another's not) cannot agree with the walk's census (the M10c
-     *  item 8 audit's finding 2). Any other judgment is one part. */
-    static boolean oneTextOrigin(HostJudgment judgment) {
-        HostJudgment j = HostJudgment.core(judgment);
-        if (!(j instanceof HostJudgment.Unrolled u)) {
-            return true;
-        }
-        java.util.Set<java.util.Optional<String>> marks = new java.util.HashSet<>();
-        for (var p : u.parts()) {
-            if (!oneTextOrigin(p.judgment())) {
-                return false;
-            }
-            marks.add(java.util.Optional.ofNullable(com.legend.testexecutionplan.Verdicts.deferredTextOrigin(p.judgment())));
-        }
-        return marks.size() <= 1;
-    }
-
     /** The unroll's elements as ONE host assert under the statement's name and no family: every element's asks in
      *  order, judged by {@link HostJudgment.Unrolled} element by element (each entered and counted there). */
     static HostAssert composite(TypedSpec bare, UnrollPlan unroll) {
@@ -1553,51 +1523,8 @@ public final class AssertVerdicts {
     // (ReplayGates and replayFacts, the referee's gates, with their sort-key walk: moved to the edge's ReplayGates,
     // 2026-11-18, the edge audit's J40 -- the referee is the edge's, G6)
 
-    /** The rows read WITHOUT its tail page (batch 0.5b): the same read with
-     * the first page node reached through order-preserving tails
-     * ({@code TypedLimit} / {@code TypedDrop} / {@code TypedSlice}, the
-     * typed forms of limit / take / drop / slice) replaced by its source —
-     * OUR unpaged population for the referee's page-membership verdict.
-     * Null when the chain carries no page at its tail. Typed-tree
-     * navigation and rebuild ({@code withChildren}), nothing evaluated. */
-    static @com.legend.base.Nullable TypedSpec unpagedRead(TypedSpec read) {
-        if (read instanceof com.legend.compiler.spec.typed.TypedLimit l) {
-            return l.source();
-        }
-        if (read instanceof com.legend.compiler.spec.typed.TypedDrop d) {
-            return d.source();
-        }
-        if (read instanceof com.legend.compiler.spec.typed.TypedSlice sl) {
-            return sl.source();
-        }
-        boolean wrapper = read instanceof com.legend.compiler.spec.typed.TypedFrom
-                || read instanceof com.legend.compiler.spec.typed.TypedFilter
-                || read instanceof com.legend.compiler.spec.typed.TypedProject
-                || read instanceof com.legend.compiler.spec.typed.TypedSelect
-                || read instanceof com.legend.compiler.spec.typed.TypedRename
-                || read instanceof com.legend.compiler.spec.typed.TypedDistinct
-                || read instanceof com.legend.compiler.spec.typed.TypedSort
-                || read instanceof com.legend.compiler.spec.typed.TypedSortBy
-                || read instanceof com.legend.compiler.spec.typed.TypedMap
-                || read instanceof com.legend.compiler.spec.typed.TypedPropertyAccess
-                || read instanceof com.legend.compiler.spec.typed.TypedCast
-                || read instanceof com.legend.compiler.spec.typed.TypedNavigate;
-        if (read instanceof TypedNativeCall c) {
-            String fqn = c.callee().qualifiedName();
-            wrapper = com.legend.compiler.spec.OrderView.ORDER_PRESERVING.contains(fqn) && !c.args().isEmpty();
-        }
-        if (!wrapper || read.children().isEmpty()) {
-            return null;
-        }
-        TypedSpec inner = unpagedRead(read.children().get(0));
-        if (inner == null) {
-            return null;
-        }
-        List<TypedSpec> kids = new java.util.ArrayList<>(read.children());
-        kids.set(0, inner);
-        return read.withChildren(kids);
-    }
-
+    // (unpagedRead, the rows read without its tail page: moved to the corpus's door, compat.SqlTextVerdicts, with the
+    // EngineTextPlanning facade deleted -- the one-seam program's build 1 and its audit, 2026-12-04)
     private static final String FQ_TO_STRING =
             com.legend.compiler.element.type.PlatformTypes.TO_STRING;
 

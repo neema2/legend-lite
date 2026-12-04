@@ -186,10 +186,9 @@ class TestPlanJsonRoundTripTest {
                 new HostJudgment.Raise(COMPILE_FAILURE),
                 new HostJudgment.Raise(FILE_FAILURE),
                 new HostJudgment.Raise(ASSERT_FAILURE),
-                new HostJudgment.EdgeJudged(doorRecord(), "origin", true, List.of(
-                        new HostJudgment.CarriedRead(1, null, null, null),
-                        new HostJudgment.CarriedRead(null, FAILURE, null, null),
-                        new HostJudgment.CarriedRead(null, null, "DateTimeParseException", "bad text")), anyTarget()),
+                new HostJudgment.EdgeJudged(doorRecord(), List.of(
+                        new HostJudgment.CarriedRead(1, null),
+                        new HostJudgment.CarriedRead(null, FAILURE)), anyTarget()),
                 new HostJudgment.AssertError("expected", 3L, null, FAILURE, part),
                 new HostJudgment.Messaged(new HostJudgment.Size(true), 1, FILE_FAILURE),
                 new HostJudgment.Messaged(new HostJudgment.Size(true), 1),
@@ -205,8 +204,8 @@ class TestPlanJsonRoundTripTest {
     /** An SQL-text assert's record as the corpus's door makes it (the one-seam program's build 1, 2026-12-04: the old
      *  arm's appeal records until then), every field set. */
     private static com.legend.compat.SqlTextAtTheDoor.Judged doorRecord() {
-        return new com.legend.compat.SqlTextAtTheDoor.Judged("assertEquals", "select 1", true, true, true,
-                "my::Mapping", "my::C", true, false, List.of("k"), new Appeal.InListSeed("String", List.of("a")),
+        return new com.legend.compat.SqlTextAtTheDoor.Judged("assertEquals", "select 1", true, true,
+                "my::Mapping", "my::C", true, false, List.of("k"), new Appeal.InListSeed("datetime", List.of("2014-12-01T00:00:00"), "EST"),
                 new Appeal.Enums(List.of("my::E"), Map.of("my::E", Map.of("1", "A")), Map.of("kind", "my::E")),
                 Map.of("p", "1"), Map.of("p", List.of("1")), "DB2",
                 List.of(new Appeal.TempTable("temp", "Integer", List.of("1", "2"))));

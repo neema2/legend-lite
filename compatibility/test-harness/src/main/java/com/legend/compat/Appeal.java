@@ -58,8 +58,9 @@ public final class Appeal {
         }
     }
 
-    /** The in-list seed of the golden's one numbered temp table. */
-    public record InListSeed(String kind, List<String> values) {
+    /** The in-list seed of the golden's one numbered temp table; {@code zone}, the connection's zone its date-time values
+     *  (UTC as written) are seeded in, or none. */
+    public record InListSeed(String kind, List<String> values, @com.legend.base.Nullable String zone) {
         public InListSeed {
             values = List.copyOf(values);
         }
