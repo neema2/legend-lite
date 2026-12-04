@@ -1001,6 +1001,36 @@ first report said otherwise and withdraws it.) The run that settles it is the ba
 else that fell in the spike returns when the door covers its shape (12 passing tests: 8 on rows, 4 on nothing
 compared) or was never a verdict.
 
+### The second door, and lite's own door with an executed plan handle: measured (the baseline session, measure only; `spike-baseline/second-door-and-peel.md`, branch head `d101668`)
+
+**The second door answers nothing.** `compat.EngineProjectAudience` (a legend-engine project's own tests, the
+service-test runner) is installed only by `ServiceTestRunner` and by two tests of its own. With the step census's
+probe on build B's head, each line tagged by its calling test class: compatibility's two test targets (365 cases each,
+the door's 19 among them) printed 650 probe lines, ALL from the corpus harness's callers and none from the service
+runner or the door's tests; the two stress suites (every stress service, through the service runner) printed none,
+and none of the 226 stress sources names these functions. So the door installs the step and the step answers nothing
+there: plan text can be switched off at that door with no test touched.
+
+**Lite's own door answers ONE shape of an executed plan handle, and refuses the others** (a temporary test through
+`Execution.run`, no harness, DuckDB, deleted after the run; the same on the working base and on build B's head):
+
+| The query | Lite's own door |
+|---|---|
+| `execute(executionPlan(...), [], []).values` | ANSWERED, with the query's rows |
+| `execute(executionPlan(...), [], [])`, bare and last | refused, S427's sentence |
+| `executionPlan(...)` alone | refused, S427's sentence |
+
+The path, shown: the product's inlining splices a `.values` read over an inline execute before the step after
+inlining runs, and `FramePlanner.chain` peels `execute(plan, [], ext)` to the plan's own query where the plan traces
+to an `executionPlan(...)` through the lets; it reads nothing about the door. So the `executionPlan` call is gone
+before the product's refusal can see it. Older than this program, and against S427 as ruled ("refusing those engine
+functions in the user/product path"): one shape answered, two refused. The user's to rule; the working session's
+recommendation is to refuse it on lite's own door and keep the peel as the compatibility door's rewrite (the 28
+corpus tests that execute a plan handle need it), in build 3.
+
+**What this closes.** The trade's price is the four passing tests and nothing else: no test of the second door, of
+the service tests or of the stress suites uses legend-engine's plan or SQL texts.
+
 ## Spike B, the step after inlining as one call: the approach stands, with conditions; build variant (a) (branch `claude/spike-b-one-step-f4703r`; variant (a) `0a86ac48`, variant (b) `05a5d849`; audited)
 
 **The question.** Can the planner hand statements to the step after inlining at ONE point, under a contract that is

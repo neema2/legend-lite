@@ -76,16 +76,17 @@ legend-engine's plan structure or text itself (`testSQLCommentsInPlan`, `testDat
 compatibility edge in `core/`, plan handles, and most of what build B added. Where the text alone decides a test
 today, 0 of 147 pass. The revised price is in (`spikes-2026-12-03/RESULTS.md`, "The price, REVISED"): the four are
 the whole inherent price; with one mis-claimed test fixed, no assert in the corpus has equal texts at all; 12 other
-passing tests fall only while the door does not claim their shape (build 1 claims them). Still being measured, and
-able to change the answer: what runs through the second door (a legend-engine project's own tests, the service
-tests), and what lite's own door does with an executed plan handle. The working session's recommendation: YES, built
-last (build 3), so that count is in before anything is deleted.
+passing tests fall only while the door does not claim their shape (build 1 claims them). The second door is measured
+too ("The second door, and lite's own door"): it answers NOTHING (the service tests and the stress suites use none of
+these functions), so the four tests are the whole price. One more thing came out of it for the user: lite's own door
+ANSWERS `execute(executionPlan(...), [], []).values` with rows and refuses the bare forms, against S427; recommended:
+refuse it there, keep the peel as the compatibility door's rewrite (build 3). The working session's recommendation on
+the fork: YES, built third.
 
 ## 4. What is finishing, and then no more measuring
 
-Four measurements already running feed builds 2 and 3 and end on their own: the revised price (the spike's session);
-what runs through the second door and whether lite's own door answers an executed plan handle (the baseline session);
-spike F's follow-up. Their results are filed in `RESULTS.md` and change this page only where a line above says so.
+Of the four measurements that were running, three are in and filed (the revised price; the second door; lite's own
+door with an executed plan handle). One is left: spike F's follow-up, which feeds build 2. Nothing else is measured.
 
 ## 5. What the user is asked, and when
 
