@@ -85,8 +85,10 @@ the fork: YES, built third.
 
 ## 4. What is finishing, and then no more measuring
 
-Of the four measurements that were running, three are in and filed (the revised price; the second door; lite's own
-door with an executed plan handle). One is left: spike F's follow-up, which feeds build 2. Nothing else is measured.
+All four measurements that were running are in and filed (the revised price; the second door; lite's own door with
+an executed plan handle; spike F's follow-up). ONE spike was added at the user's word before build 1 starts ("are we
+sure we don't want to test/spike those first"): E4, every remaining SQL-text assert shape at the door, run by build
+1's own session; build 1 is on hold until it reports.
 
 ## 5. What the user is asked, and when
 

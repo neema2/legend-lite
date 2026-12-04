@@ -1441,6 +1441,40 @@ plan text, an SQL text or an answer, and any that moves is theirs to hear.
 **Sent to the spike's session as a follow-up (F2):** conditions 1 to 3 built and measured on both lanes and PCT on
 DuckDB, every moved answer listed with its cause; the tests; whether any corpus test meets the three by-name readers.
 
+### Spike F's follow-up, "F2" (as its session reported it, 2026-12-04; branch head `8aeb8e0`, main code `e1aca12`; `spike-f/RESULT.md`, "F2"): PARTIAL by its own count, and nothing in the corpus moved but one SQL text, which is a fix
+
+**The numbers, the audit's way:** calls into the step's place from outside it 3 -> 1 (`BodyPlanner#inlined`, which has
+two callers); the places that reach the step unchanged (11 call sites of `ProductStatements.prepare`, and the four
+callers of `side`); the first guard: hooks 31, call sites 287 -> 285. The core contract MEASURED against its base's
+own passing run: count 9 unchanged at 1,367 (four members out, four in); doors 241 -> 240; test-only units 439 -> 440.
+
+**Counted, both lanes alike** (temporary prints, reverted): sides carrying their OWN feature flags: none; sides whose
+let prefix carries flags: 9, all inside a plan lambda held by a let. A URL template's `${name}`: met twice on sides,
+both bound; met four times on the STATEMENT road, all UNBOUND and sent as written, silently
+(`testSourcingJsonResultToQueryWithParametersInUrl`). A plan lambda's parameter bound by name: never. The quantified
+unroll writes no let, so nothing can go stale.
+
+**Built:** a side's flags settled the statement's way inside the one preparation (moved nothing); the URL template's
+names added to the free-variable scan, one pattern for the scan and the substitution; an unbound `${name}`, or one
+bound to no String literal, REFUSED BY NAME; `inlineAgain` abstract and answered explicitly, the recorder's reads
+frozen before the step.
+
+**Measured:** both lanes: verdicts, rosters, failure messages, the host judge's ledger and the statement-origin
+census identical. ONE SQL text moved: on H2 the SQL's characters fall by 6, `${firmName}` becoming `Apple`. The test
+is the one that passed while leaving a name unbound: its author wrote `let firmName = 'Apple'` inside the query and
+the base sent the literal text `${firmName}` as a firm's name; its verdict is the same either way; the new text is
+the right one. No test fails by the new refusal. PCT on DuckDB green; channel B 13 of 14, the base's pin.
+
+**The tests:** five of the audit's seven written or found, each shown to fail with its fix removed where it can; two
+not written because nothing can reach the case today (a dissolved let binding a plan parameter; a stale unroll
+binding).
+
+**If the step were removed:** about 25 of the 490 changed main lines would go (5%, not the fifth the audit
+estimated). Everything else stands on its own as the planner's clean-up.
+
+**For the user, with build 2:** one moved SQL text (a fix, the verdict unchanged), and the new refusal of an unbound
+`${name}` in a JSON source's URL.
+
 ## Spike A, the H2 setup SQL at the step after inlining, then `PlanStyle` deleted: A1 holds for two of its three sources and not for the third; A2 stands with conditions (branch `claude/spike-a-setup-sql-f4703r`; A1 `b677cacd`, A2 `b915ee98`; audited; one follow-up running)
 
 **A1, the question.** Can legend-engine's H2 setup SQL be translated by the harness at the step after inlining, so
