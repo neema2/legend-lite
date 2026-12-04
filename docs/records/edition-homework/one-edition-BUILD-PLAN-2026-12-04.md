@@ -18,6 +18,53 @@ is in `spikes-2026-12-03/RESULTS.md`. No new spike is started; a build that meet
 | H2 setup SQL | stays a dialect the harness supplies, chosen by connection data | no work |
 | The proof | a guard that reads the compiled classes: a POINT has one way in; a LAYER the product would have anyway is reported; calls from the middle into compatibility-only things are zero | the scoreboard spike; the measure is the user's to rule (build 5) |
 
+## 1a. The standing rule for every build, and how it is held (the user, 2026-12-04)
+
+**The user's words:** "keep going don't stop until fully done with 'one edition' make sure everything sticks to our
+tenets of not checking or building new hidden flags or enums or 'ifs' or workarounds or hooks that change behavior or
+hidden checks for what edition is being run".
+
+**What holds it mechanically today** (each fails the build; pins move down with a dated note, up only on the user's
+word):
+- a NEW hook type, a new call into a hook, a new "what am I" method: `OneSeamLedgerTest` (it finds the hooks from the
+  compiled classes itself; shrink-only; two planted violations prove it bites);
+- a NEW read of the edition after the type-checker: `EditionReadsLedgerTest`, `SystemEditionReadsLedgerTest`, and
+  `ArchitectureTest`'s edition rules (a planted reader fails; nothing decides by what an edition swapped);
+- a hook implemented outside the edge, by a class or by a lambda; a product member or a piece of plan data only the
+  edge uses; a product form handed a function it never calls: `HookRulingTest`, `HookLambdasTest`,
+  `EdgeOnlyMembersTest`, `EdgeOnlyDataTest`, `ProductFormsUseTheirArgumentsTest`;
+- the product branching on upstream's shape or carrying upstream's spellings; the product's build reaching the edge
+  or the test machinery: `UpstreamBranchesTest`, `CompatSpellingGuardTest`, `EdgeSeparationTest`, the architecture
+  tests' walls;
+- the old mechanisms staying deleted: `OneEditionFinishLineTest`.
+
+**What no guard sees today, found so far only by the audits** (each was found at least once in this program):
+- a hook passed as a JDK function type (a `UnaryOperator`, an `IntFunction`, a `BiFunction` parameter or field): the
+  first guard does not count `java.*` types;
+- a flag carried as DATA: a field a door writes on a node or a plan record that product or test-runner code then
+  branches on (an enum value such as a text-only fold; "is this field null"; a label compared with a literal);
+- an `instanceof` of a compatibility-only judgment or record inside the test runner;
+- a catch that turns a refusal into another path.
+Build 5 makes the scoreboard the guard, and it counts the first two kinds (function-typed doors; flags). Until then
+they are held by the audit below, and a build that needs one STOPS and says so.
+
+**THE HIDDEN-SWITCH CHECKLIST: every build's independent audit answers each line, with file and line, for the whole
+diff of main code** (and the working session checks the audit's answers in the code before merging):
+1. Every new interface, abstract class, function-typed field or parameter (JDK function types included), and who
+   passes or implements it differently: a door, the harness, the edge?
+2. Every new boolean, enum, nullable field or parameter that code branches on, and where its value comes from. A
+   value a door, the harness or an edition sets, directly or as data on a node or a plan record, and that product or
+   test-runner code branches on, is a FLAG, whatever it is called.
+3. Every new `instanceof`, cast or class comparison of a type only compatibility implements or only a door writes,
+   outside compatibility.
+4. Every new method that answers "what am I" or "who is asking", and every comparison with a named door, style,
+   product object or do-nothing object. Every do-nothing object put where a null stood.
+5. Every read of the edition outside the type-checker's one reader.
+6. Every comparison of a NAME (a function's, a test's, a dialect's, a label's) that selects behaviour.
+7. Every new catch that continues on another path, every default arm, every "if absent, assume".
+8. Every guard row that grew and every rule that reads looser than before.
+A build passes only with each line answered "none", or each finding either removed or put to the user by name.
+
 ## 2. The builds, in order
 
 Every build: its own session from the working branch (`claude/c07-wip-z7trsb`), the spike's branch as its reference
