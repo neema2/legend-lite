@@ -89,7 +89,34 @@ public final class RefereeVerify {
             java.util.concurrent.atomic.LongAdder> VERDICT_ROSTER =
             new java.util.concurrent.ConcurrentHashMap<>();
 
+    /** SPIKE (the referee rebuild's homework, 2026-12-04): one comparison feature an assert's verdict leaned on, per
+     *  test, read from host.log ({@code [referee-spike] cmp}). */
+    static void spikeCmp(String key) {
+        System.err.println("[referee-spike] cmp\t" + CURRENT_TEST.get() + "\t" + key);
+    }
+
+    /** SPIKE: a carrier's kind as the host judge reads it (testexec.Equality's carrierKind, by class name). */
+    static String spikeKind(@com.legend.base.Nullable Object v) {
+        if (v == null) {
+            return "null";
+        }
+        return switch (v) {
+            case java.math.BigDecimal ignored -> "DECIMAL";
+            case Double ignored -> "FLOAT";
+            case Float ignored -> "FLOAT";
+            case Long ignored -> "INTEGER";
+            case Integer ignored -> "INTEGER";
+            case Short ignored -> "INTEGER";
+            case Byte ignored -> "INTEGER";
+            case java.math.BigInteger ignored -> "INTEGER";
+            case String ignored -> "STRING";
+            case Boolean ignored -> "BOOLEAN";
+            default -> v.getClass().getSimpleName();
+        };
+    }
+
     public static void verdict(String kind) {
+        spikeCmp("verdict:" + kind);
         VERDICT_ROSTER.computeIfAbsent(kind + " " + CURRENT_TEST.get(),
                 k -> new java.util.concurrent.atomic.LongAdder()).increment();
     }
@@ -167,6 +194,7 @@ public final class RefereeVerify {
             new java.util.concurrent.ConcurrentHashMap<>();
 
     private static void ord(String tag) {
+        spikeCmp("ord:" + tag);
         ORD_CENSUS.computeIfAbsent(tag + " " + CURRENT_TEST.get(),
                 k -> new java.util.concurrent.atomic.LongAdder()).increment();
     }
@@ -197,6 +225,7 @@ public final class RefereeVerify {
             new java.util.concurrent.ConcurrentHashMap<>();
 
     private static void leniency(String tag) {
+        spikeCmp("leniency:" + tag);
         LENIENCY_CENSUS.computeIfAbsent(tag + " " + CURRENT_TEST.get(),
                 k -> new java.util.concurrent.atomic.LongAdder()).increment();
     }
@@ -736,9 +765,27 @@ public final class RefereeVerify {
                         : null;
                 List<Cells> theirKeys = new ArrayList<>();
                 com.legend.exec.StatementOrigin.count(REFEREE_GOLDEN);
+                boolean[] spikeDecoded = {false};   // SPIKE
+                String[] spikeGoldenKind = new String[Math.max(tab.columns().size(), 64)];   // SPIKE
                 try (ResultSet rs = st.executeQuery(goldenSql)) {
                     int n = rs.getMetaData().getColumnCount();
                     theirsCols[0] = n;
+                    if (spikeGoldenKind.length < n) {
+                        spikeGoldenKind = java.util.Arrays.copyOf(spikeGoldenKind, n);
+                    }
+                    // SPIKE: the golden's column labels against our column names, as the product's == of two tables reads
+                    // them (by name, in order)
+                    if (n == tab.columns().size()) {
+                        boolean exact = true, folded = true;
+                        for (int i = 1; i <= n; i++) {
+                            String g = rs.getMetaData().getColumnLabel(i), o = tab.columns().get(i - 1).name();
+                            exact &= g.equals(o);
+                            folded &= g.equalsIgnoreCase(o);
+                        }
+                        if (!exact) {
+                            spikeCmp(folded ? "names-differ-by-case" : "names-differ");
+                        }
+                    }
                     while (rs.next()) {
                         boolean allNull = true;
                         String[] cells = new String[n];
@@ -752,8 +799,15 @@ public final class RefereeVerify {
                             var dec = enumDecode.get(i - 1);
                             cells[i - 1] = dec == null ? cell
                                     : dec.getOrDefault(cell, cell);
+                            if (dec != null && dec.containsKey(cell)) {
+                                spikeDecoded[0] = true;   // SPIKE
+                            }
+                            if (raw != null && spikeGoldenKind[i - 1] == null) {
+                                spikeGoldenKind[i - 1] = spikeKind(raw);   // SPIKE
+                            }
                         }
                         if (valueFrame && n == 1 && allNull) {
+                            spikeCmp("golden-null-row-dropped");   // SPIKE
                             continue;
                         }
                         theirs.add(new Cells(cells));
@@ -782,6 +836,25 @@ public final class RefereeVerify {
                     throw new Unverifiable("column arity differs: golden "
                             + theirsCols[0] + " vs frame "
                             + tab.columns().size(), null);
+                }
+                if (spikeDecoded[0]) {
+                    spikeCmp("enum-decoded");   // SPIKE
+                }
+                // SPIKE: each column's carrier kind on the golden's side against ours (first non-null of each), as the host
+                // judge reads them: a pair of different kinds is a match the typed comparison would not make, unless both
+                // are exact numbers (Integer and Decimal compare by value)
+                for (int c = 0; c < tab.columns().size() && c < spikeGoldenKind.length; c++) {
+                    String g = spikeGoldenKind[c];
+                    String o = null;
+                    for (Row r : tab.rows()) {
+                        if (r.values().get(c) != null) {
+                            o = spikeKind(r.values().get(c));
+                            break;
+                        }
+                    }
+                    if (g != null && o != null && !g.equals(o)) {
+                        spikeCmp("kind:" + g + "~" + o);
+                    }
                 }
                 List<Cells> mine = new ArrayList<>();
                 List<Cells> mineKeys = new ArrayList<>();

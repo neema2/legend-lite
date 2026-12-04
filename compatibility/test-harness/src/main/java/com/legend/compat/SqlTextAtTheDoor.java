@@ -1093,6 +1093,7 @@ public final class SqlTextAtTheDoor {
             // the old arm's foreign-dialect residue (its "foreign-dialect:" decline): no reference database replays
             // the dialect, and no text of ours is written
             SqlTextRuns.declinedTo(listener, d.name(), "foreign-dialect:" + d.contract());
+            SqlTextRuns.spikeLine(d, "CONTRACT", null, null, null, null, golden);   // SPIKE: the per-assert line
             return d.name() + " (sql-text, " + d.contract() + " — no reference database replays this dialect, and no"
                     + " text of ours is written)";
         }
@@ -1103,6 +1104,7 @@ public final class SqlTextAtTheDoor {
             RuntimeException e = com.legend.testexecutionplan.Failures.raised(
                     java.util.Objects.requireNonNull(rows.failure(), "a carried side planned or failed"));
             SqlTextRuns.declinedTo(listener, d.name(), "rows-underivable");
+            SqlTextRuns.spikeLine(d, "ROWS_UNDERIVABLE", null, null, null, null, golden);   // SPIKE: the per-assert line
             return d.name() + " (sql-text, rows underivable — " + e.getClass().getSimpleName() + ": "
                     + com.legend.edge.PureMessages.compile(e) + ")";
         }

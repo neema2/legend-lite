@@ -48,6 +48,9 @@ final class SqlTextRuns {
                         r.classFqn(), facts, r.enums(),
                         temps.isEmpty() ? (seed == null ? List.of() : inListTemps(seed, golden))
                                 : temps);
+        // SPIKE (the referee rebuild's homework, 2026-12-04): one line per judged assert, its outcome and the special
+        // cases its record and its replay need, for the per-lane counts (a measurement, read from host.log)
+        spikeLine(r, rv.outcome().name(), replaySql, goldenPlan, temps, seed, golden);
         if (listener != null) {
             // (an empty-against-empty match is the harness referee's own count, where it compares the rows: the
             // listener hears the referee's outcome, as on the base -- the build's audit, 2026-12-04)
@@ -62,6 +65,33 @@ final class SqlTextRuns {
                 yield name + " (sql-text, oracle declined: " + rv.detail() + ")";
             }
         };
+    }
+
+    /** SPIKE: the referee rebuild's per-assert line ({@code [referee-spike] outcome}): the test, the assert, its outcome
+     *  and the special cases it needs, tab-separated. */
+    static void spikeLine(SqlTextAtTheDoor.Judged r, String outcome, @com.legend.base.Nullable String replaySql,
+            @com.legend.base.Nullable String goldenPlan, @com.legend.base.Nullable List<SqlReplayReferee.TempTable> temps,
+            Appeal.@com.legend.base.Nullable InListSeed seed, @com.legend.base.Nullable String golden) {
+        java.util.List<String> f = new java.util.ArrayList<>();
+        if (r.golden() != null) { f.add("golden-literal"); } else { f.add("golden-computed"); }
+        if (r.strip()) { f.add("strip-chained-warning"); }
+        if (r.population()) { f.add("paged-population"); }
+        if (r.extentSubset()) { f.add("extent-subset"); }
+        f.add(r.ordered() ? "ordered" : "unordered");
+        if (r.sortKeys() != null && !r.sortKeys().isEmpty()) { f.add("sort-keys"); }
+        if (seed != null) { f.add("inlist-seed"); if (seed.zone() != null) { f.add("inlist-zone"); } }
+        if (!r.enums().enums().isEmpty()) { f.add("enums-in-scope"); }
+        if (r.spellings() != null) { f.add("plan-text-holes"); }
+        if (r.planBindings() != null) { f.add("plan-bindings"); }
+        if (r.contract() != null) { f.add("contract:" + r.contract()); }
+        if (!r.temps().isEmpty()) { f.add("named-temps"); }
+        if (temps != null && !temps.isEmpty() && r.temps().isEmpty()) { f.add("numbered-inlist-temp"); }
+        if (goldenPlan != null) { f.add("plan-replay"); }
+        if (replaySql != null) { f.add("plan-single-sql"); }
+        if (golden != null && golden.contains("${")) { f.add("golden-has-holes"); }
+        if (r.mappingFqn() != null) { f.add("under-mapping"); }
+        System.err.println("[referee-spike] outcome\t" + com.legend.base.Attribution.now() + "\t" + r.name() + "\t"
+                + outcome + "\t" + String.join(",", f));
     }
 
     /** A decline reported to the run's listener. */
