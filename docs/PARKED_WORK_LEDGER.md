@@ -345,7 +345,13 @@ file, `TdsLegacy.java`.
 
 ---
 
-## PARK-15 — The legacy plan picks an enumeration mapping without the place it is used
+## PARK-15 — CLOSED 2026-12-04: the legacy plan picked an enumeration mapping without the place it is used
+
+**Closed** 2026-12-04 by build 3 of the one-edition program (the user's ruling of that day, "Okay we can delete the
+second PlanGen"): the legacy plan -- legend-engine's plan text and plan handles answered for tests -- was deleted, and
+with it the three choices this row parked; where to find that code, `docs/records/engine-plan-generator-NOTE-2026-12-04.md`.
+The product's plan route (`edge.PureV1Routes`, `generatePlan`) writes one SQL node and makes none of these choices.
+The row below is history.
 
 **Parked** 2026-10-08 by the user's step 2 decisions (docs/EXECUTION_PLAN_BOUNDARY_2026_10_05.md §9), found while
 reading the legacy plan's parameter code for the one parameter list; widened by that landing's audit.
@@ -353,11 +359,11 @@ reading the legacy plan's parameter code for the one parameter list; widened by 
 **What happens today.** One mapping may map an enum twice — two columns storing it two ways. The legacy,
 legend-engine-shaped plan (`executionPlan(...)`'s text and node model) then picks an enumeration mapping without
 knowing where it is used:
-- an enum PARAMETER's translation is one template function per parameter: `PlanText.enumMapFnOf` asks
+- an enum PARAMETER's translation is one template function per parameter: the plan text's `enumMapFnOf` asks
   `enumMappingOf(ctx, mappingFqn, enumFqn)`, the first enumeration mapping over that enum (the mapping's own, then its
-  includes', an exact path before a simple name), and `EnginePlanRows.templateFunctions` (the edge's; `PlanAllocations.planTemplateFunctions` until 2026-11-17, J4) emits that one
+  includes', an exact path before a simple name), and the plan handle's rows' `templateFunctions` (the edge's; `PlanAllocations.planTemplateFunctions` until 2026-11-17, J4) emits that one
   `enumMap_` function the same way;
-- a RESULT column's enumeration-mapping id (`PlanText.enumMappingIdFor`) is chosen by the physical column when the
+- a RESULT column's enumeration-mapping id (the plan text's `enumMappingIdFor`) is chosen by the physical column when the
   property mapping names it, and otherwise falls back to the first one declared.
 legend-engine chooses at the place of use, from the property mapping there (`pureToSQLQuery.pure:8511`:
 `'enumMap_' + fetchEnumFullPath($propertyMapping.currentPropertyMapping->at(0)->getEnumPropMappingTransformer() ...)`).
@@ -372,10 +378,11 @@ table written into that place's SQL (the user, 2026-10-07).
 property mapping — parameter template functions and result-column ids alike — and a test with one enum mapped twice
 in one mapping shows each place naming its own, as legend-engine's plan does.
 
-**Anchor.** The three choices with no place of use: `enumMapFnOf`'s call `enumMappingOf(ctx, mappingFqn, enumFqn)` in
-`PlanText.java`; `templateFunctions`' call `com.legend.plan.EnumMappings.of(ctx, mappingFqn, enumFqn)` in
-`EnginePlanRows.java` (re-pointed 2026-11-17, J4: moved from `PlanAllocations.java`, unchanged); and `enumMappingIdFor`'s `candidates.get(0)` fallback in `PlanText.java`. Choosing per place
-changes all three.
+**Anchor** (until the deletion). The three choices with no place of use: `enumMapFnOf`'s call
+`enumMappingOf(ctx, mappingFqn, enumFqn)` in the plan text's printer; `templateFunctions`' call
+`com.legend.plan.EnumMappings.of(ctx, mappingFqn, enumFqn)` in the plan handle's rows (re-pointed 2026-11-17, J4: moved
+from `PlanAllocations.java`, unchanged); and `enumMappingIdFor`'s `candidates.get(0)` fallback in the plan text's
+printer. All three were deleted with the legacy plan, 2026-12-04.
 
 ---
 

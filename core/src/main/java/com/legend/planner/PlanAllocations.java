@@ -60,41 +60,10 @@ public final class PlanAllocations {
     private PlanAllocations() {
     }
 
-    // (planTimeZone, planMapping and planEnumParameters, the facts a plan handle's rows are built from: the edge's since
-    // 2026-12-03, census C07b -- the step after inlining that answers the handle registers its rows, edge.EnginePlans)
-
-    /** The plan handle's nodes as rows under its scope id (PlanRows);
-     * a plan the model cannot build registers nothing (the handle stays
-     * symbolic and its reads keep their loud walls). */
-    public static void registerPlanRows(
-            TypedNativeCall pn,
-            List<TypedSpec> letPrefix, SpecCompiler specs, PlanEnv env) {
-        String scope = PlanRows.scopeId(pn);
-        if (env.planRows().containsKey(scope)) {
-            return;
-        }
-        // the handle's arguments through the let prefix (let l = {…};
-        // executionPlan($l, …)): the plan model needs the lambda itself;
-        // the rows register under BOTH spellings — the handle as written
-        // and as the inliner's substitution rebuilds it
-        List<TypedSpec> bound = new ArrayList<>();
-        for (TypedSpec a : pn.args()) {
-            bound.add(Lets.bound(a, letPrefix));
-        }
-        TypedNativeCall pnBound =
-                (TypedNativeCall) pn.withChildren(bound);
-        // the handle's call handed to the step after inlining its program installed, which registers the handle's rows
-        // under its scope (census C07b, 2026-12-03: until then asked of the plan style's facet). The product's step
-        // refuses it by name, and that refusal fails the body -- it is never "no rows" (J16/K4 of the edge audit,
-        // 2026-11-17, G7); the harness's registers nothing for a shape its plan model does not build (its own
-        // tolerance, edge.EnginePlans: caught here until the one-seam audit of 2026-12-03)
-        StepAfterInlining.handed(pnBound, letPrefix, specs, env);
-        // the rows under BOTH spellings: the handle as written and as the inliner's substitution rebuilds it
-        var rows = env.planRows().get(PlanRows.scopeId(pnBound));
-        if (rows != null) {
-            env.planRows().put(scope, rows);
-        }
-    }
+    // (registerPlanRows, a plan handle's nodes as rows under its scope, handed to the step after inlining that answered
+    // them: deleted with legend-engine's plan text for tests, build 3 of the one-edition program, 2026-12-04, the user's
+    // ruling "Okay we can delete the second PlanGen" -- no plan handle is answered; where to find it,
+    // docs/records/engine-plan-generator-NOTE-2026-12-04.md)
 
     /** The SQL an execute() call's RelationalActivity records: the
      * engine-style render of the frame's OWN assembled chain (the caller's
@@ -293,17 +262,15 @@ public final class PlanAllocations {
         }
     }
 
-    /** A HANDLE native bound by a let (executionPlan, scanRelations): its
-     * rows register under the handle's scope (PlanRows / LineageRows). */
+    /** A HANDLE native bound by a let (scanRelations, scanColumns): its rows register under the handle's scope
+     *  (LineageRows; a plan handle registers none since build 3 of the one-edition program, 2026-12-04). */
     public static void registerHandleRows(String letName,
             TypedNativeCall pn,
             List<TypedSpec> letPrefix,
             SpecCompiler specs,
             PlanEnv env) {
         String fqn = pn.callee().qualifiedName();
-        if (PlatformTypes.EXECUTION_PLAN.equals(fqn)) {
-            registerPlanRows(pn, letPrefix, specs, env);
-        } else if (PlatformTypes.SCAN_RELATIONS
+        if (PlatformTypes.SCAN_RELATIONS
                 .equals(fqn)) {
             registerLineageRows(letName, pn, letPrefix, env);
         } else if (PlatformTypes.SCAN_COLUMNS

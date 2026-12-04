@@ -11,11 +11,9 @@ package com.legend.planner;
  */
 public final class PlantedDialect extends com.legend.sql.dialect.DuckDb {
 
-    /** A product class implementing the step after inlining: the defect
-     *  {@code ArchitectureTest.theFacetRuleBitesAPlantedImplementer} refuses (2026-11-17; the style's upstream facet
-     *  until 2026-12-03, census C07b, the step in its place). */
-    public abstract static class Facet implements AfterInlining {
-    }
+    // (Facet, a product class implementing the step after inlining, ArchitectureTest.theFacetRuleBitesAPlantedImplementer's
+    // planted defect: gone with the step and that test, build 3 of the one-edition program's commit Z, 2026-12-04; the rule bites in compatibility's
+    // system twin, SystemArchitectureTest's rows onlyTheEdgeImplementsAStylesFacet, a shrink)
 
     /** A product class spelling a plan through a source of its own: the defect the rule refuses. */
     public static final class Spells {

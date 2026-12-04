@@ -51,11 +51,11 @@ class DatabaseHalfDe5Test {
             )
             """;
 
-    /** The compatibility edge's options: the plan handle ({@code executionPlan}'s value, its nodes and text) is
-     *  legend-engine's, so a body that reads one runs on the edge's style (D's hook fold, a4ac096b5, 2026-11-16). */
+    /** The compatibility edge's options: the edge's connection data, and the harness's upstream plans as its door
+     *  installs them (D's hook fold, a4ac096b5, 2026-11-16; a plan handle's rows were the harness's step after inlining
+     *  from C07, 2026-12-03, until build 3 of the one-edition program, 2026-12-04: refused by name since, register
+     *  S427). */
     private static final ExecuteOptions EDGE = ExecuteOptions.NONE.withStyle(com.legend.edge.PureText.EDGE_CONNECTION)
-            // the plan handle's rows are the harness's step after inlining (C07, 2026-12-03), installed with the edge's
-            // style as the harness's door installs it
             .withUpstreamPlans(com.legend.compat.EnginePlanTexts.INSTANCE);
 
     /** The judges a body on the edge runs under: the host's alone (rule 4 of the compatibility program's rules of
@@ -100,14 +100,19 @@ class DatabaseHalfDe5Test {
         }
     }
 
-    /** A let's mapping error -- the corpus's plan-handle idiom (testModelConnectionJoin's `let res = executionPlan(...)`)
-     *  over a class the mapping does not map -- refuses the body at planning under every judge, nothing run, an assert
-     *  before it reporting nothing (the user's option 1 of 2026-11-21, register S393: a mapping error is refused at
-     *  planning until its codes land, docs/records/compat-mapping-errors-followup-2026-11-21.md; until then the error
-     *  was held for the next assert's turn, the PR1 re-review's B1). */
+    /** A let's mapping error -- a let executing a query over a class the mapping does not map -- refuses the body at
+     *  planning under every judge, nothing run, an assert before it reporting nothing (the user's option 1 of
+     *  2026-11-21, register S393: a mapping error is refused at planning until its codes land,
+     *  docs/records/compat-mapping-errors-followup-2026-11-21.md; until then the error was held for the next assert's
+     *  turn, the PR1 re-review's B1). The let was the corpus's plan-handle idiom (testModelConnectionJoin's
+     *  `let res = executionPlan(...)`) until build 3 of the one-edition program, 2026-12-04: that body is refused by
+     *  name since, before its mapping is read (register S427), pinned below. */
     @Test
     void aLetsMappingErrorRefusesTheBodyAtPlanningUnderEveryJudge() {
-        String let = " let p = meta::pure::executionPlan::executionPlan(|p::B.all()->project([b|$b.x], ['x']),"
+        String let = " let r = meta::pure::router::execute(|p::B.all()->project([b|$b.x], ['x']),"
+                + " p::M, " + StorelessRuntime.RUNTIME + ".runtimeValue, []);"
+                + " assertNotEmpty($r.values.rows);}";
+        String handle = " let p = meta::pure::executionPlan::executionPlan(|p::B.all()->project([b|$b.x], ['x']),"
                 + " p::M, " + StorelessRuntime.RUNTIME + ".runtimeValue, []);"
                 + " assertNotEmpty($p.rootExecutionNode.executionNodes);}";
         for (String before : List.of("{|", "{| assertEquals(1, 2);", "{| assertEquals(1, 1);")) {
@@ -116,6 +121,9 @@ class DatabaseHalfDe5Test {
             assertTrue(host.startsWith("MappingResolutionException"), "HOST, " + before + ": " + host);
             for (PlanningOptions.JudgeMode mode : EDGE_JUDGES) {
                 assertEquals(host, onTheEdge(UNMAPPED, body, mode), mode + ", " + before + ": the host's own refusal");
+                String refused = onTheEdge(UNMAPPED, before + handle, mode);
+                assertTrue(refused.startsWith("NotImplementedException") && refused.contains("are not a user's to call"),
+                        mode + ", " + before + ": the plan handle refused by name: " + refused);
             }
         }
     }

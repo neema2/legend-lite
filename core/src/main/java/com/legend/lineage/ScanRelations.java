@@ -802,8 +802,9 @@ public final class ScanRelations {
         return false;
     }
 
-    // (rootImpl, both overloads, and its M2M chase: moved to the edge's SetImplementations 2026-11-18, J40 --
-    // legend-engine's set-implementation identity for the plan printer; the mapping reads it uses are public below)
+    // (rootImpl, both overloads, and its M2M chase: moved to the edge 2026-11-18, J40 -- legend-engine's
+    // set-implementation identity for the plan printer, deleted with it, build 3 of the one-edition program, 2026-12-04;
+    // the mapping reads it used are public below)
 
     /** Whether {@code name} is a VIEW of {@code db} (include closure). */
     public static boolean isView(ModelContext ctx, String db,

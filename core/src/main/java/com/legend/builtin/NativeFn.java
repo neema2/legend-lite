@@ -34,6 +34,16 @@ public final class NativeFn {
     private NativeFn() {
     }
 
+    /** The refusal's sentence for the functions whose value the core does not compute: legend-engine's plan and SQL
+     *  texts, its plan handle and its DDL text generators (register S427). One sentence, where the planner's step
+     *  ({@code planner.StepAfterInlining.refusal}) and the resolver (a plan the planner's plan-execute normalization did
+     *  not consume) both read it (build 3 of the one-edition program, 2026-12-04). */
+    public static final String NOT_A_USERS_TO_CALL = "legend-engine's plan-text functions (toSQLString,"
+            + " toSQLStringPretty, toNonExecutableSQLString, planToString, planToStringWithoutFormatting,"
+            + " executionPlan and the DDL text generators) are not a user's to call: legend-engine refuses a"
+            + " query or a model that calls one when it compiles it (\"Function does not exist\"), and so does"
+            + " this door";
+
     /** One member of a family: the FQN it implements and every catalog overload of it. */
     public interface Member {
         String fqn();
@@ -775,7 +785,9 @@ public final class NativeFn {
         }
     }
 
-    /** natives the platform computes as a VALUE in Java at orchestration time (compiler-output surfaces: plan text, SQL text); staged by NativeDispatch, the result re-enters the statement as a bound literal. */
+    /** legend-engine's compiler-output surfaces (plan text, SQL text), whose value the core does not compute: refused by
+     *  name on every door (planner.StepAfterInlining.refusal, register S427). Until build 3 of the one-edition program,
+     *  2026-12-04, the tests' harness staged them as a value in Java, NativeDispatch's routines, deleted with it. */
     public enum JavaRoutine implements Member {
         PLAN_TO_STRING("meta::pure::executionPlan::toString::planToString",
                 Pure.PLAN_TO_STRING__EXECUTION_PLAN_1__EXTENSION_MANY),
@@ -949,14 +961,6 @@ public final class NativeFn {
         public static int orchestrationArgument(@com.legend.base.Nullable com.legend.model.FunctionId id,
                 int argCount) {
             return isExecute(id) && argCount >= 3 ? 2 : -1;
-        }
-
-        /** Which handle forces EAGERLY when consumed at a statement's value
-         *  position: execute's frame run IS the value; plan handles stay
-         *  symbolic (navigated by the plan reader). */
-        public static boolean forcesAtValuePosition(@com.legend.base.Nullable com.legend.model.FunctionId id) {
-            Handle h = id == null ? null : BY_ID.get(id);
-            return h == EXECUTE || h == EXECUTE_LEGEND_QUERY;
         }
     }
 

@@ -91,21 +91,12 @@ public final class ProgramFrames {
      *  test body's, a product write program at pure/v1 among them). */
     private final boolean testBody;
 
-    /** The step the program's statements are handed to after inlining ({@link ProgramKinds#afterInlining}). */
-    private final AfterInlining afterInlining;
-
     ProgramFrames() {
-        this(false, StepAfterInlining.REFUSING);
+        this(false);
     }
 
-    ProgramFrames(boolean testBody, AfterInlining afterInlining) {
+    ProgramFrames(boolean testBody) {
         this.testBody = testBody;
-        this.afterInlining = java.util.Objects.requireNonNull(afterInlining, "the step after inlining");
-    }
-
-    /** The step the program's statements are handed to after inlining ({@link AfterInlining}). */
-    public AfterInlining afterInlining() {
-        return afterInlining;
     }
 
     /** Whether the program is a test body ({@link #testBody}). */

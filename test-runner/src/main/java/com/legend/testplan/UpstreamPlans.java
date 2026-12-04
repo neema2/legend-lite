@@ -17,10 +17,9 @@ import java.util.List;
  */
 @com.legend.base.OpenLine("B2") public interface UpstreamPlans {
 
-    /** The step a program's statements are handed to after inlining ({@code planner.AfterInlining}), which answers the
-     *  plan-text functions a body calls (a plan's text, a deprecated {@code toDDL} generator's text, a plan handle's
-     *  rows): the program's kinds hand it to the planner ({@code ProgramKinds#afterInlining}). */
-    com.legend.planner.AfterInlining afterInlining();
+    // (afterInlining, the step a program's statements were handed to after inlining, planner.AfterInlining: deleted with
+    // the step, build 3 of the one-edition program's commit Z, 2026-12-04 -- a compatibility door writes legend-engine's deprecated toDDL texts at
+    // its input, compat.UpstreamDdlTexts)
 
     /** legend-engine's setup SQL for a seed's CSV on its test database ({@code setUpDataSqls}): the DDL and the inserts
      *  as its text prints them. */

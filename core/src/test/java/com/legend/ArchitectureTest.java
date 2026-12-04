@@ -576,12 +576,16 @@ final class ArchitectureTest {
      *  the catches swallowed Compiler.lowerResolved's refusal). The predicate is ProductStatementsTest's
      *  theLineageScansLetTheRawSqlRefusalThrough (the refusal told apart by its class, com.legend.error.RawSqlRefusal);
      *  that the refusal is rethrown, BodyRouterParityTest's theColumnLineageScanLetsTheRawSqlRefusalThroughAsItself
-     *  (a body's failure is the refusal itself, under both judges; the C4 final fix round's nit, 2026-11-14). */
+     *  (a body's failure is the refusal itself, under both judges; the C4 final fix round's nit, 2026-11-14).
+     *  2026-12-04, build 3 of the one-edition program, the user's ruling "Okay we can delete the second PlanGen": the
+     *  plan rows' scan, registerPlanRows, is deleted with the plan handles' rows, and leaves the list (red since batch A
+     *  of the one-seam program, its catch had moved to the edge's step; its subject is gone); the column lineage's scan
+     *  is held as before. */
     @Test
     void thePlanHandlesScansLetTheRawSqlRefusalThrough() {
         com.tngtech.archunit.core.domain.JavaClass allocations = CORE_PROD_CLASSES.get(
                 com.legend.planner.PlanAllocations.class);
-        for (String scan : java.util.List.of("registerPlanRows", "registerColumnLineageRows")) {
+        for (String scan : java.util.List.of("registerColumnLineageRows")) {
             org.junit.jupiter.api.Assertions.assertTrue(allocations.getMethods().stream()
                     .filter(m -> m.getName().equals(scan))
                     .flatMap(m -> m.getMethodCallsFromSelf().stream())
@@ -1001,8 +1005,12 @@ final class ArchitectureTest {
             // the edge's EnginePlans lowers legend-engine's plan text through the same two (W9's planner half,
             // d4bab2df66, 2026-11-16; its note written 2026-11-18, when the shrink-only check read notes by blame)
             "lowering.Lowerer#<init>(java.util.function.Function, java.util.function.Predicate, "
-                    + "com.legend.platform.ImplementationTable)", "com.legend.Compiler com.legend.edge.EnginePlans",
-            "lowering.Lowerer#lower(java.util.List)", "com.legend.Compiler com.legend.edge.EnginePlans",
+                    + "com.legend.platform.ImplementationTable)", "com.legend.Compiler",
+            "lowering.Lowerer#lower(java.util.List)", "com.legend.Compiler",
+            // (com.legend.edge.EnginePlans, a caller of the four Lowerer entries here and of PlanEnv#floatLiteralKind and
+            // #objectReferenceConnection below: its engine SQL deleted 2026-12-04, build 3 of the one-edition program,
+            // the user's ruling "Okay we can delete the second PlanGen"; PlanEnv#floatLiteralKind is read by the planner
+            // alone now, and #objectReferenceConnection is made private, its one reader PlanEnv#configure; a shrink)
             // the planner's fact that a statement's EXISTS may take the style's join form (the edge audit's J19, 2026-11-17:
             // withExistsAsJoinDistinct renamed, the choice the plan style's forms')
             // EnginePlans asks the Lowerer's own in place of LoweringShape#withExistsJoinable, gone (2026-11-18, J40, the
@@ -1036,9 +1044,7 @@ final class ArchitectureTest {
             // kind, passed to the lowering as data -- the product's for lowerResolved's runtime, the plan environment's
             // for the edge's engine SQL (row 21, legend-engine's DECIMAL, until the user deleted it 2026-11-25: the
             // edge's dialects now say the product's kind); the user, 2026-11-17, approved 5b's landing ('Okay')
-            "lowering.Lowerer#withFloatLiteralKind(java.util.function.Supplier)",
-            "com.legend.Compiler com.legend.edge.EnginePlans",
-            "planner.PlanEnv#floatLiteralKind()", "com.legend.edge.EnginePlans",
+            "lowering.Lowerer#withFloatLiteralKind(java.util.function.Supplier)", "com.legend.Compiler",
             // (the audit's K6, 2026-11-17: a Lowerer's style chosen, never an implicit product default --
             // Lowerer#withStyled, Styled#PRODUCT and PlanEnv#styled(): deleted 2026-12-03 with the plan style's text
             // facets, census C10 and C11 of the one-edition program -- a list's text is Pure's in every edition, and a
@@ -1048,9 +1054,7 @@ final class ArchitectureTest {
             // "Connection - okay"): an object reference's connection is connection data the Lowerer is given, chosen as
             // its style is -- the product's lowerResolved the product's (none), the edge's engine SQL its plan
             // environment's (a lowering form of the style's two-form kind until then, LoweringForms)
-            "lowering.Lowerer#withObjectReferenceConnection(java.lang.String)",
-            "com.legend.Compiler com.legend.edge.EnginePlans",
-            "planner.PlanEnv#objectReferenceConnection()", "com.legend.edge.EnginePlans",
+            "lowering.Lowerer#withObjectReferenceConnection(java.lang.String)", "com.legend.Compiler",
             "lowering.Lowerer#withInstanceKeys(java.util.function.Function)", "com.legend.Compiler",
             "lowering.Lowerer#withObjectIdentity(java.util.function.Function)", "com.legend.Compiler",
             "lowering.ObjectSites#<init>()", "com.legend.Compiler",
@@ -1120,60 +1124,18 @@ final class ArchitectureTest {
                     + "com.legend.planner.LoadPlanner$DeclaredTable, long, java.util.Map)", "planner.Boundary",
             "planner.Synthesize$Knob$Range#<init>(java.lang.String, java.lang.String, java.lang.Integer)",
             "planner.Boundary",
-            "planner.Synthesize$Knob$Values#<init>(java.util.List)", "planner.Boundary",
-            // W9's planner half (2026-11-16, docs/records/d-plan-2026-11-16.md): upstream's plan text moved to the edge
-            // (edge.EnginePlans, PlanEnvelope, EngineAllocations: the planner's own until then), reached as the style's
-            // facet planner.UpstreamPlans until 2026-12-03 and as the step after inlining since (census C07b,
-            // planner.AfterInlining, installed only by the doors that run legend-engine's and legend-pure's own tests); it lowers and renders a query in legend-engine's text through the product's
-            // lowering and the plan's environment, so each of those reaches is listed here, by signature and caller
-            "lowering.Lowerer#bindPlanParam(com.legend.sql.SqlExpr$PlanParam)", "com.legend.edge.EnginePlans",
-            // (Lowerer#withShape, LoweringShape#<init> and #withExistsJoinable: GONE 2026-11-18, J40, the orchestrator's
-            // ruling (7) -- one forms source, the plan style's; legend-engine's shape the edge's Styled,
-            // EdgeLoweringForms.engineSql, read through the Styled entries below, and the planner's fact the
-            // Lowerer's own withExistsJoinable)
-            // (Lowerer#withFeatures: GONE 2026-12-03, L4 of the one-edition program, census C25 -- no flag reaches the
-            // lowering, the planner settles each into the functions it makes, OfTheDatabase)
-            "lowering.Lowerer#withOptions(java.util.Set)", "com.legend.edge.EnginePlans",
-            // its caller edge.EnginePlans -> edge.EngineParams (2026-11-18, the audit's J31: legend-engine's template
-            // parameters are the edge's own table, which kinds each slot; one entry, moved); kindOf -> valueTypeOf
-            // (2026-11-18, train 18, L-B.PlanParam: E-Java's df50405375 renames it with the component; the same entry)
-            "lowering.PlanParams#valueTypeOf(com.legend.compiler.element.type.Type)", "com.legend.edge.EngineParams",
-            "lowering.SqlPostProcessors#apply(com.legend.sql.SqlQuery, java.util.Map)", "com.legend.edge.EnginePlans",
-            "lowering.SqlPostProcessors#apply(com.legend.sql.SqlQuery, java.util.function.UnaryOperator)",
-            "com.legend.edge.EnginePlans",
-            // (lowering.SqlPostProcessors#applyRecorded and planner.PlanEnv#postProcessors left 2026-12-03, the
-            // one-edition program's C14: their one edge caller, EnginePlans.activitySql, deleted -- an activity reports
-            // lite's own SQL on every door, the user: "yes the sql lite ran!")
-            "lowering.SqlPostProcessors#nonExecutable(com.legend.sql.SqlQuery)", "com.legend.edge.EnginePlans",
-            // (planner.BodyPlanner#boundContext left 2026-11-18, J40's only-edge-callers census: edge.RuntimeContexts)
-            "planner.BodyPlanner#featuresOf(com.legend.planner.PlanEnv, java.util.List)", "com.legend.edge.EnginePlans",
-            // (planner.BodyPlanner#pushDownEnums left 2026-11-18, J40: the edge's, EnginePlans.pushDownEnums, over featuresOf)
-            // (2026-11-26, the edition program's step 2: the statement resolver's one factory takes a third parameter,
-            // the model's and the mappings' code it stamps as outside any store query; the edge's plan text passes
-            // none. The same entry and caller, re-keyed by its signature)
-            "planner.BodyPlanner#resolver(com.legend.compiler.spec.SpecCompiler, com.legend.planner.PlanEnv, "
-                    + "com.legend.resolver.StampedCode)",
-            "com.legend.edge.EnginePlans",
-            "planner.PlanEnv#ctx()",
-            "com.legend.edge.EngineAllocations com.legend.edge.EnginePlans com.legend.edge.PlanEnvelope",
-            "planner.PlanEnv#features()", "com.legend.edge.EnginePlans",
-            // (planner.PlanEnv#generatorPlanText() left 2026-12-03 with the style's plan-text facet, census C07: the edge's
-            // step after inlining answers a generator's plan text itself; it registers a plan handle's rows instead)
-            "planner.PlanEnv#planRows()", "com.legend.edge.EnginePlans",
-            "planner.PlanEnv#options()", "com.legend.edge.EnginePlans",
-            "planner.PlanEnv#queryLets()", "com.legend.edge.EnginePlans",
-            "planner.PlanEnv#runtimeFqn()", "com.legend.edge.EnginePlans",
-            // planner.PlanEnv#style() GONE 2026-11-17 (Phase 6's A, the orchestrator's approved method list): the edge
-            // reaches its own engine-text printers (edge.PureText), no longer the plan style's engine methods
-            "planner.PlanEnv#tableReplace()", "com.legend.edge.EnginePlans",
-            "planner.PlanEnv#withFeatures(java.util.Set)", "com.legend.edge.EnginePlans",
-            "planner.QueryParameters#of(com.legend.compiler.spec.typed.TypedLambda)", "com.legend.edge.EnginePlans",
-            "planner.QueryParameters$Declared#multiplicity()", "com.legend.edge.EnginePlans",
-            "planner.QueryParameters$Declared#name()", "com.legend.edge.EnginePlans",
-            "planner.QueryParameters$Declared#optional()", "com.legend.edge.EnginePlans",
-            // Declared#planParam(String) and #signature() GONE 2026-11-18 (the audit's J31): legend-engine's template
-            // parameter is the edge's (edge.EngineParams), which reads the declared multiplicity and optionality
-            "planner.QueryParameters$Declared#type()", "com.legend.edge.EnginePlans"
+            "planner.Synthesize$Knob$Values#<init>(java.util.List)", "planner.Boundary"
+            // W9's planner half (2026-11-16, docs/records/d-plan-2026-11-16.md): upstream's plan text moved to the edge,
+            // reached as the step after inlining since 2026-12-03 (census C07b, planner.AfterInlining, installed only by
+            // the doors that run legend-engine's and legend-pure's own tests). 2026-12-04, build 3 of the one-edition
+            // program, the user's ruling "Okay we can delete the second PlanGen": the plan and SQL texts for tests and the
+            // plan handles' rows are deleted, and with them every row of this list their code reached (the lowering's
+            // bindPlanParam, withOptions, the post-processors and nonExecutable; the planner's featuresOf and resolver;
+            // the plan environment's features, planRows, options, queryLets, runtimeFqn, tableReplace and withFeatures;
+            // the query parameters' reads; and the template parameters' valueTypeOf). What stayed was the step's one
+            // read, the model a deprecated toDDL generator's table is read from (planner.PlanEnv#ctx(), from
+            // com.legend.edge.EnginePlans), until the step went whole: build 3's commit Z, 2026-12-04, the toDDL text
+            // answered at the compatibility door's input from the query's own model (compat.UpstreamDdlTexts)
             // (planner.SqlTextInputs's six rows left 2026-11-18, J40's only-edge-callers census: the record moved to
             // the edge, edge.SqlTextInputs)
             // 2026-11-15 (C5-J item 3): the resolver's seven reads of the lowering's helpers left this list -- the
@@ -1634,8 +1596,9 @@ final class ArchitectureTest {
 
     /**
      * <strong>E4 final burn — the INTERPRETER performs no JDBC.</strong>
-     * The metamodel channel (PlanText, AggAwareActivities — MetamodelWalk
-     * and MetamodelSteps were DELETED in batch 55a) evaluates MODEL
+     * The metamodel channel (AggAwareActivities — MetamodelWalk
+     * and MetamodelSteps were DELETED in batch 55a, the plan text's
+     * printer on 2026-12-04) evaluates MODEL
      * CONSTANTS only:
      * grid chains COMPILE to SQL at the exec seam
      * ({@code GridReads.tryLower} — its JDBC sites are the chartered
@@ -1645,14 +1608,16 @@ final class ArchitectureTest {
      * never be produced inside the channel, because the channel cannot
      * reach a connection.
      *
-     * <p>The channel left the product for the compatibility edge (2026-11-17: PlanText with J4/K3 of the edge audit,
-     * AggAwareActivities with J5), so the rule checks the product's and the edge's classes together: it would fail on an
-     * empty set if it read the product's alone, and the channel still must not reach a connection.
+     * <p>The channel left the product for the compatibility edge (2026-11-17: the plan text's printer with J4/K3 of the edge
+     * audit, AggAwareActivities with J5), so the rule checks the product's and the edge's classes together: it would fail
+     * on an empty set if it read the product's alone, and the channel still must not reach a connection. 2026-12-04, build
+     * 3 of the one-edition program, the user's ruling "Okay we can delete the second PlanGen": the printer is deleted and
+     * leaves the pattern; the rule is unchanged for what is left.
      */
     @Test
     void theInterpreterPerformsNoJdbc() {
         noClasses()
-            .that().haveNameMatching(".*\\.(PlanText|AggAwareActivities)")
+            .that().haveNameMatching(".*\\.(AggAwareActivities)")
             .should().dependOnClassesThat()
             .resideInAnyPackage(JDBC_AND_DRIVERS)
             .as("E4: the metamodel channel evaluates model constants"
@@ -1815,11 +1780,12 @@ final class ArchitectureTest {
 
     /**
      * ONLY THE EDGE IMPLEMENTS A STYLE'S FACET (the terminal-hook criteria, the orchestrator's ruling relayed to E-SQL,
-     * 2026-11-17): every kind of the closed list ({@code SystemArchitectureTest.FACET_KINDS}: the core's step after
-     * inlining, {@code planner.AfterInlining}, and the test planner's {@code testplan.UpstreamPlans} and
-     * {@code testplan.EngineTestText}) is a hook whose types are the product's, and which only the edge or the tests'
-     * harness implements -- this rule, held over the hosts' doors as the system twin's rows
-     * {@code onlyTheEdgeImplementsAStylesFacet <kind>}. {@link #theFacetRuleBitesAPlantedImplementer} shows it bites.
+     * 2026-11-17): every kind of the closed list ({@code SystemArchitectureTest.FACET_KINDS}: the test planner's
+     * {@code testplan.UpstreamPlans}; the core's step after inlining, {@code planner.AfterInlining}, until build 3's
+     * commit Z, 2026-12-04, and {@code testplan.EngineTestText} until build 1 of the one-seam program, the same day) is
+     * a hook whose types are the product's, and which only the edge or the tests' harness implements -- this rule, held
+     * over the hosts' doors as the system twin's rows {@code onlyTheEdgeImplementsAStylesFacet <kind>}, which show it
+     * bites.
      * (Until 2026-12-03, census C07a and C07b of the one-edition program, the list was the style's facets,
      * {@code edge.PlanStyleFacets.KINDS}, {@code planner.UpstreamPlans} among them, which the product's style refused by
      * name; the facet is deleted, the step after inlining in its place.)
@@ -1838,26 +1804,17 @@ final class ArchitectureTest {
                 // compatibility's package as the edge's (step 9's S11, 2026-11-30: the tests' harness and legend-engine's test runner were in the edge's package until then; a rename)
                 .should().resideInAnyPackage("com.legend.edge..", "com.legend.compat..")
                 .as("a plan style's facet " + kind.getSimpleName() + " is implemented by the compatibility edge alone");
-        // a kind every implementer of which is a lambda or a method reference has no class for this rule to hold over,
-        // and that kind alone may match none (the independent audit of batch A, 2026-12-03: until then every kind was
-        // allowed to match none, so the rule could pass with nothing checked). Such a kind's implementers are held by
-        // the lambda guards instead (HookLambdasTest, OneSeamLedgerTest's constant-pool reading); the planted
-        // implementers prove each rule bites
-        return LAMBDA_ONLY_FACETS.contains(kind.getName()) ? rule.allowEmptyShould(true) : rule;
+        // (a kind every implementer of which is a lambda or a method reference -- the core's step after inlining,
+        // planner.AfterInlining, the one such kind -- was allowed to match none, LAMBDA_ONLY_FACETS, the independent
+        // audit of batch A, 2026-12-03: the kind deleted with the step, build 3 of the one-edition program's commit Z, 2026-12-04; no kind may match
+        // none now)
+        return rule;
     }
 
-    /** The facet kinds no class implements: the step after inlining ({@code planner.AfterInlining}, census C07,
-     *  2026-12-03), the edge's method reference ({@code EnginePlans.AFTER_INLINING}) and the product's ({@code
-     *  StepAfterInlining.REFUSING}). */
-    static final java.util.Set<String> LAMBDA_ONLY_FACETS = java.util.Set.of("com.legend.planner.AfterInlining");
-
-    /** The facet rule fails on an implementer outside the edge ({@code planner.PlantedDialect.Facet}, a test class
-     *  planted for this alone). */
-    @Test
-    void theFacetRuleBitesAPlantedImplementer() {
-        bites(facetImplementersAreTheEdges(com.legend.planner.AfterInlining.class),
-                com.legend.planner.PlantedDialect.Facet.class);
-    }
+    // (theFacetRuleBitesAPlantedImplementer, the rule's bite on planner.PlantedDialect.Facet, an implementer of the core's
+    // step after inlining: gone with the step, build 3 of the one-edition program's commit Z, 2026-12-04 -- the core implements no facet kind now;
+    // the rule bites in compatibility's system twin, over testplan.UpstreamPlans, SystemArchitectureTest's rows
+    // onlyTheEdgeImplementsAStylesFacet; a shrink)
 
     /**
      * ONLY THE EDGE SPELLS A PLAN UPSTREAM'S WAY (phase D's D1.0, guard (b), 2026-11-12): the doors that take a

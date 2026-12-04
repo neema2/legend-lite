@@ -83,20 +83,11 @@ class EdgeOnlyDataTest {
             // facts of lite's own (the orchestrator's rulings at J40 and 06:40)
             Map.entry("variant com.legend.sql.SqlDdl$DropSchema: by the edge",
                     "READ_API (2026-11-18): generic SQL DDL in lite's sealed MIR vocabulary (ruled READ_API at J40)"),
-            Map.entry("component com.legend.compiler.spec.typed.ExecutionContext#connectionInstance: by the edge",
-                    "READ_API (2026-11-18): lite's execution frame's own connection fact (ruled at J40)"),
-            Map.entry("component com.legend.compiler.spec.typed.ExecutionContext#quoteIdentifiers: by the edge",
-                    "READ_API (2026-11-18): lite's execution frame's own connection fact (ruled at J40)"),
-            Map.entry("component com.legend.compiler.spec.typed.ExecutionContext#storeFqn: by the edge",
-                    "READ_API (2026-11-18): lite's execution frame's own connection fact (ruled at J40)"),
-            // train 16 (F's e92c465d) moved planText to the edge's EnginePlans: a plan connection's class name and type
-            // are now read by the edge alone -- EdgeOnlyMembers' READ_API rows of the same members (guard-d16)
-            Map.entry("component com.legend.compiler.spec.typed.ExecutionContext$PlanConnection#className: by the edge",
-                    "READ_API (2026-11-18): a plan connection's own fact (ruled at J40; planText moved to the edge,"
-                            + " train 16)"),
-            Map.entry("component com.legend.compiler.spec.typed.ExecutionContext$PlanConnection#type: by the edge",
-                    "READ_API (2026-11-18): a plan connection's own fact (ruled at J40; planText moved to the edge,"
-                            + " train 16)"),
+            // (component ExecutionContext#connectionInstance, #quoteIdentifiers and #storeFqn, by the edge, READ_API since
+            // 2026-11-18: read for legend-engine's plan text alone and deleted with it, 2026-12-04, build 3 of the one-edition program (item 6 of the orchestrator's answer to its interim: a member that became test-only, deleted where it costs nothing); a shrink)
+            // (ExecutionContext$PlanConnection#className and #type, by the edge, READ_API since 2026-11-18: deleted
+            // 2026-12-04 with ExecutionContext's connectionName, the one-edition program's build 3, the user's ruling "Okay we can delete the second PlanGen" -- legend-engine's
+            // plan text named the connection, and nothing else read it; a shrink)
             Map.entry("component com.legend.testexecutionplan.EnumFacts#decodes: by the edge",
                     "READ_API (2026-11-18): lite's test plan's enum facts (plan-as-data slice 4)"),
             Map.entry("component com.legend.testexecutionplan.EnumFacts#enums: by the edge",
@@ -170,8 +161,8 @@ class EdgeOnlyDataTest {
             // L-B.PlanParam (the orchestrator's ruling of 2026-11-18, train 18): the parameter's declared Pure type as a
             // value class, a fact about the user's program, read for the product's own decision -- sql.EnumValueTables
             // tests ENUM to choose the value-table IN (applied by PlanMaker and ProgramState); only the template
-            // spellings (DATETIME->TIMESTAMP, DB2 BOOLEAN, quoted ENUM, InProtocol's OTHER) are the edge's, in its
-            // dialects and EngineParams. E-Java renamed it (df50405375: Kind -> ValueType, the component kind ->
+            // spellings (DATETIME->TIMESTAMP, DB2 BOOLEAN, quoted ENUM, the in-list temp-table protocol's OTHER) are the edge's, in its
+            // dialects and the plan's template parameters. E-Java renamed it (df50405375: Kind -> ValueType, the component kind ->
             // valueType; the wire key "kind" kept, the plan version unchanged): this row followed, 2026-11-18
             "component com.legend.sql.SqlExpr$PlanParam#valueType",
             "2026-11-18: the parameter's declared value class, the user's program's; EnumValueTables decides by it");

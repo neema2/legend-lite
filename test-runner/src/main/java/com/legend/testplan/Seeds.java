@@ -142,16 +142,19 @@ public final class Seeds {
         return coll.elements();
     }
 
-    /** One element of {@link #ddlTextSource} as the planner's one preparation left it, the planned root of the element
-     *  prepared as a statement of its own: its text (the step after inlining answered a generator with a String
-     *  literal; a String literal folded), or the refusal by name of a call whose value the core does not compute (the
-     *  one-seam program's build 2, 2026-12-04: until then {@code ddlTexts} asked the step here, a second way into it,
-     *  in an environment of its own). */
-    public static String ddlText(TypedSpec preparedRoot) {
-        if (!(Literals.joined(preparedRoot, List.of()) instanceof String text)) {
-            throw com.legend.planner.StepAfterInlining.refusal();
+    /** {@link #ddlTextSource}'s elements spelled at planning, in order: a literal folded. A generator's text is written
+     *  in the body at a compatibility door's input ({@code compat.UpstreamDdlTexts}, build 3 of the one-edition program's commit Z, 2026-12-04:
+     *  the step after inlining the run's door installed answered it until then); one left is refused by name. */
+    public static List<String> ddlTexts(List<TypedSpec> elements, List<TypedSpec> lets) {
+        List<String> texts = new ArrayList<>(elements.size());
+        for (TypedSpec e : elements) {
+            if (e instanceof TypedNativeCall call && NativeFn.DdlStatement.of(call.callee().id()).isPresent()) {
+                throw com.legend.planner.StepAfterInlining.refusal();
+            } else {
+                texts.add((String) java.util.Objects.requireNonNull(Literals.joined(e, lets)));
+            }
         }
-        return text;
+        return texts;
     }
 
     /** Whether {@code map}'s lambda is ONE db-effect statement the test door writes, over its one parameter ({@code sql |

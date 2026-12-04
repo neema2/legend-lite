@@ -185,9 +185,9 @@ public final class BodyPlanner {
         return RootComparison.asking(lowerer, body, env, ctx, identity);
     }
 
-    /** A VALUE as the executor's body: the let prefix spliced, user calls inlined (with the caller's frames), handed
-     *  to the step after inlining, stores resolved -- the ONE road both the driver's evalValue and planValue take (leg
-     *  3.1b: the audit's one real duplication), through the planner's one preparation ({@link #side}). */
+    /** A VALUE as the executor's body: the let prefix spliced, user calls inlined (with the caller's frames), checked,
+     *  stores resolved -- the ONE road both the driver's evalValue and planValue take (leg 3.1b: the audit's one real
+     *  duplication), through the planner's one preparation ({@link #side}). */
     static List<TypedSpec> sideBody(TypedSpec value, List<TypedSpec> letPrefix, SpecCompiler specs, PlanEnv env,
             com.legend.compiler.spec.ResultEnvelopeSplice.@Nullable Frames frames) {
         return resolvedSide(side(value, letPrefix, specs, env, frames), specs);
@@ -195,9 +195,8 @@ public final class BodyPlanner {
 
     /** A body prepared to the planner's point after inlining ({@link #inlined}): {@code written}, as the inliner left
      *  it (its lets dissolved into their readers) -- the form a literal-only side is FOLDED from -- and {@code body},
-     *  as the step after inlining handed it back; with the lets the inliner consumed, in the order it met them, and
-     *  {@code env}, the environment the step and the resolver plan it in, its feature flags settled
-     *  ({@link #settled}). */
+     *  checked; with the lets the inliner consumed, in the order it met them, and {@code env}, the environment the
+     *  resolver plans it in, its feature flags settled ({@link #settled}). */
     public record Inlined(List<TypedSpec> written, List<TypedSpec> body, Map<String, TypedSpec> lets, PlanEnv env) {
         public Inlined {
             written = List.copyOf(written);
@@ -216,9 +215,11 @@ public final class BodyPlanner {
      * where they ask ({@link com.legend.compiler.spec.ResultEnvelopeSplice.Frames#inlineAgain}), its last
      * {@code execute(...)} read as its frame's rows where {@code frameAnswered} -- then the lets it still READS put in
      * the environment (a let dissolved everywhere is neither bound in the resolver, where it would rename a lambda
-     * parameter of its name, nor seeded), with those of {@code framesLets} it reads, and each statement handed to the
-     * step after inlining ({@link StepAfterInlining#handed}), whose one caller this is. Every statement, assert side
-     * and helper root the planner prepares comes through here.
+     * parameter of its name, nor seeded), with those of {@code framesLets} it reads, and each statement checked
+     * ({@link StepAfterInlining#checked}: a call of a function whose value the core does not compute refused by name,
+     * register S427). Every statement, assert side and helper root the planner prepares comes through here. (Until
+     * build 3 of the one-edition program's commit Z, 2026-12-04, each statement was handed here to the step after
+     * inlining a program installed, which could answer a call in place; the step is deleted.)
      */
     static Inlined inlined(List<TypedSpec> statements, @Nullable Integer mark, boolean testBody,
             boolean frameAnswered, com.legend.compiler.spec.ResultEnvelopeSplice.@Nullable Frames frames,
@@ -226,16 +227,14 @@ public final class BodyPlanner {
         PlanEnv env = settled(given, statements);
         UserCallInliner inliner = UserCallInliner.ofTestBody(specs,
                 frames == null ? null : com.legend.compiler.spec.ResultEnvelopeSplice.hook(frames), testBody);
-        List<TypedSpec> written = frameAnswered(inliner.inlineBody(new ArrayList<>(statements), mark, true), frames,
+        List<TypedSpec> body = frameAnswered(inliner.inlineBody(new ArrayList<>(statements), mark, true), frames,
                 frameAnswered);
-        // the frames asked after each inlining, before the step: once more where they want it (M3g, B10), and no after
-        // that -- a program's recorder freezes what the statement read when it answers no
-        if (frames != null && frames.inlineAgain(written)) {
+        // the frames asked after each inlining: once more where they want it (M3g, B10), and no after that
+        if (frames != null && frames.inlineAgain(body)) {
             inliner = UserCallInliner.ofTestBody(specs, com.legend.compiler.spec.ResultEnvelopeSplice.hook(frames),
                     testBody);
-            written = frameAnswered(inliner.inlineBody(new ArrayList<>(statements), mark, true), frames,
-                    frameAnswered);
-            if (frames.inlineAgain(written)) {
+            body = frameAnswered(inliner.inlineBody(new ArrayList<>(statements), mark, true), frames, frameAnswered);
+            if (frames.inlineAgain(body)) {
                 throw new IllegalStateException("the frames asked for a third inlining of one statement: a statement"
                         + " is inlined twice at most, its frames read twice or more as their CTE the second time");
             }
@@ -245,7 +244,7 @@ public final class BodyPlanner {
         // qualifier's argument keeps its source spelling and reads its let: the corpus's `customer($processingDate,
         // $businessDate)` over an executeLegendQuery lambda's parameters, M10c item 12; a JSON source URL's template
         // reads its let by name); and the lets the frames' chains consumed, read free here
-        Set<String> read = com.legend.compiler.spec.typed.FreeVars.ofBodyReadingTrees(written);
+        Set<String> read = com.legend.compiler.spec.typed.FreeVars.ofBodyReadingTrees(body);
         lets.forEach((name, value) -> {
             if (read.contains(name)) {
                 env.queryLets().put(name, value);
@@ -256,13 +255,9 @@ public final class BodyPlanner {
                 env.queryLets().putIfAbsent(name, value);
             }
         });
-        // the one neutral step after inlining (census C07b, 2026-12-03): each statement handed to the step the program
-        // installed and taken back checked; with none, a call of a function whose value the core does not compute
-        // refused by name
-        List<TypedSpec> body = new ArrayList<>(written);
-        final List<TypedSpec> stageEnv = body;
-        body.replaceAll(b -> StepAfterInlining.handed(b, stageEnv, specs, env));
-        return new Inlined(written, body, lets, env);
+        List<TypedSpec> checked = new ArrayList<>(body);
+        checked.replaceAll(StepAfterInlining::checked);
+        return new Inlined(body, checked, lets, env);
     }
 
     /** {@code env} with the feature flags {@code statements} carry settled into it, as written ({@link #featuresOf}:
@@ -305,9 +300,8 @@ public final class BodyPlanner {
         return inlined(single, null, true, false, frames, Map.of(), specs, env);
     }
 
-    /** {@code side}'s body as the step after inlining handed it back, resolved for execution in the environment it
-     *  was prepared in, its own feature flags settled (the stamp a statement's mapping code takes:
-     *  {@code ProductStatements.sideStamp}). */
+    /** {@code side}'s body, prepared and checked, resolved for execution in the environment it was prepared in, its
+     *  own feature flags settled (the stamp a statement's mapping code takes: {@code ProductStatements.sideStamp}). */
     public static List<TypedSpec> resolvedSide(Inlined side, SpecCompiler specs) {
         List<TypedSpec> body = new ArrayList<>(side.body());
         return resolvedToExecute(resolver(specs, side.env(), ProductStatements.sideStamp(body)), body, side.env());
@@ -404,9 +398,10 @@ public final class BodyPlanner {
                     + " it is a let's value (let s = rows->stage()), not a statement's");
         }
         // (a toDDL string generator's text, evaluated here from the plan style's facet, Prepared.DdlText: gone
-        // 2026-12-03, census C07b -- a DDL text is a function whose value the core does not compute, answered by the step
-        // after inlining its program installed, or refused by name, AfterInlining; one the step left is refused here)
-        if (root instanceof TypedNativeCall ds && StepAfterInlining.noValueOfTheCores(ds, false)) {
+        // 2026-12-03, census C07b -- a DDL text is a function whose value the core does not compute, written at a
+        // compatibility door's input since build 3 of the one-edition program's commit Z, 2026-12-04, compat.UpstreamDdlTexts; one left is
+        // refused here by name)
+        if (root instanceof TypedNativeCall ds && StepAfterInlining.noValueOfTheCores(ds)) {
             throw StepAfterInlining.refusal();
         }
         com.legend.compiler.element.type.@Nullable Type handle = handleType(root, env.ctx());
@@ -414,7 +409,7 @@ public final class BodyPlanner {
             return new Prepared.Handle(handle);
         }
         // (a COLLECTION whose elements include DDL string generators, Prepared.DdlTexts: gone 2026-12-03, census C07b --
-        // the step after inlining answers each element, a String literal, AfterInlining)
+        // a compatibility door writes each element's text at its input since build 3 of the one-edition program's commit Z, 2026-12-04)
         // map over an EFFECTFUL lambda ($sqls->map(sql|executeInDb(...))):
         // the source collection evaluates through the pipeline; each
         // element executes the lambda body with the parameter bound (the

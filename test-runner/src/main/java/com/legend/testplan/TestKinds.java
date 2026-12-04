@@ -104,26 +104,17 @@ final class TestKinds implements ProgramKinds {
      *  ({@link #catalogPreloaded}). */
     private final boolean catalogPreloaded;
 
-    /** The step the body's statements are handed to after inlining, the run's options' ({@link #afterInlining}). */
-    private final com.legend.planner.AfterInlining afterInlining;
-
     TestKinds(TypedQuery body, String runtime, TestDoor.Asserts asserts, com.legend.executionplan.DataStores stores,
-            boolean catalogPreloaded, com.legend.planner.AfterInlining afterInlining) {
+            boolean catalogPreloaded) {
         this.scan = new QueryDoor.Scan(body, runtime);
         this.asserts = asserts;
         this.body = body;
         this.stores = stores;
         this.catalogPreloaded = catalogPreloaded;
-        this.afterInlining = afterInlining;
     }
 
-    /** The run's step after inlining ({@link PlanningOptions#upstreamPlans}; census C07b of the one-edition program,
-     *  2026-12-03): the tests' harness's, or the product's, which refuses by name a call of a function whose value the
-     *  core does not compute. */
-    @Override
-    public com.legend.planner.AfterInlining afterInlining() {
-        return afterInlining;
-    }
+    // (afterInlining, the run's step after inlining, census C07b of the one-edition program, 2026-12-03: deleted with the
+    // step, build 3 of the one-edition program's commit Z, 2026-12-04)
 
     /** The planning options' word (2026-12-01, the corpus's preload): the body is planned over the preloaded catalog
      *  ({@code PlanningOptions.withCatalogPreloaded}). */
@@ -205,7 +196,7 @@ final class TestKinds implements ProgramKinds {
             // run where it stands as a check, its rows dropped, as Pure evaluates it and the walk runs it
             TypedQuery query = program.query();
             PlanEnv env = ProductStatements.env(query.context(), program.runtime(), program.features(),
-                    program.frames().planRows(), program.style()).withAfterInlining(afterInlining);
+                    program.frames().planRows(), program.style());
             FramePlanner.FrameChain fc = FramePlanner.chain(ec, program.lets(), query.specs(), env);
             program.add(eagerRun(program, index, fc, program.frames().newStamp()));
             return true;
@@ -283,7 +274,7 @@ final class TestKinds implements ProgramKinds {
         }
         TypedQuery query = program.query();
         PlanEnv env = ProductStatements.env(query.context(), program.runtime(), program.features(), frames.planRows(),
-                program.style()).withAfterInlining(afterInlining);
+                program.style());
         FramePlanner.FrameChain fc = FramePlanner.chain(ec, program.lets(), query.specs(), env);
         frames.consumed(fc.env().queryLets());
         // the run's stamp: the asserts' planner's name where its sides read the frame's activity comment (M9c), the
@@ -360,7 +351,7 @@ final class TestKinds implements ProgramKinds {
             }
             TypedQuery query = program.query();
             PlanEnv env = ProductStatements.env(query.context(), program.runtime(), program.features(),
-                    program.frames().planRows(), program.style()).withAfterInlining(afterInlining);
+                    program.frames().planRows(), program.style());
             FramePlanner.FrameChain fc = FramePlanner.chain((TypedNativeCall) arg, program.lets(), query.specs(), env);
             program.add(eagerRun(program, index, fc, program.frames().newStamp()));
             return;
@@ -459,27 +450,6 @@ final class TestKinds implements ProgramKinds {
         seeds.put(setup, planned.referee());
     }
 
-    /** {@link Seeds#ddlTextSource}'s elements spelled at planning, in order: each element prepared as a statement of
-     *  its own by the planner's one preparation (the statement road, which hands it to the step after inlining the
-     *  run's door installed -- the tests' harness's answers a generator with legend-engine's spelling from the compiled
-     *  store; the product's refuses by name) and read off its planned root, a String literal or a literal folded (the
-     *  one-seam program's build 2, 2026-12-04: until then {@code Seeds.ddlTexts} asked the step itself, a second way
-     *  into it, in an environment of its own). */
-    private List<String> ddlTexts(ProgramState program, int index, List<TypedSpec> elements) {
-        List<String> texts = new ArrayList<>(elements.size());
-        for (TypedSpec e : elements) {
-            List<TypedSpec> one = new ArrayList<>(program.lets());
-            one.add(e);
-            ProductStatements.Statement st = ProductStatements.prepare(program.query(), one, program.runtime(), index,
-                    program.features(), afterInlining, program.style());
-            if (!(st.prepared() instanceof Prepared.Planned p)) {
-                throw com.legend.planner.StepAfterInlining.refusal();
-            }
-            texts.add(Seeds.ddlText(p.root()));
-        }
-        return texts;
-    }
-
     /** The effect {@code statement}'s statements added to the open script; the script closed and the effect's answer
      *  placed where it is the program's last statement. */
     private void effect(ProgramState program, int index, TypedSpec statement, boolean last) {
@@ -493,7 +463,7 @@ final class TestKinds implements ProgramKinds {
         List<TypedSpec> statements = new ArrayList<>(program.lets());
         statements.add(statement);
         ProductStatements.Statement st = ProductStatements.prepare(program.query(), statements, program.runtime(),
-                index, program.features(), afterInlining, program.style());
+                index, program.features(), program.style());
         List<Prepared.Effect> effects = new ArrayList<>();
         // a SEED FORM mapped over an effect, read as the class rule read it: on the statement as spelled, its source
         // through the let that binds it (Seeds.seedForm), its lambda one effect the door writes (oneEffectMapper)
@@ -502,7 +472,7 @@ final class TestKinds implements ProgramKinds {
         // or a DDL text collection mapped over it (the aggregation-aware setUp; the corpus burn-down, 2026-11-06)
         List<TypedSpec> ddl = raw == null || form != null ? null : Seeds.ddlTextSource(raw, program.lets());
         List<String> texts = form != null ? form.texts(program.query().context(), program.dialect())
-                : ddl != null ? ddlTexts(program, index, ddl) : null;
+                : ddl != null ? Seeds.ddlTexts(ddl, program.lets()) : null;
         if (st.prepared() instanceof Prepared.Effect e) {
             effects.add(e);
         } else if (st.prepared() instanceof Prepared.EffectfulMap && raw != null && texts != null) {
@@ -516,7 +486,7 @@ final class TestKinds implements ProgramKinds {
                 List<TypedSpec> one = new ArrayList<>(program.lets());
                 one.add(bound);
                 ProductStatements.Statement bst = ProductStatements.prepare(program.query(), one, program.runtime(),
-                        index, program.features(), afterInlining, program.style());
+                        index, program.features(), program.style());
                 if (!(bst.prepared() instanceof Prepared.Effect be)) {
                     throw new NotImplementedException("a text form's statement bound into its map's lambda prepared as "
                             + bst.prepared().getClass().getSimpleName() + " on the test door's program road");

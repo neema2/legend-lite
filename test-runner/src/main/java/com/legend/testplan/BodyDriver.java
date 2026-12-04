@@ -75,9 +75,7 @@ public final class BodyDriver {
                 com.legend.sql.dialect.SqlDialect dialect, PlanningOptions options) {
             return new ExecEnv(com.legend.planner.PlanEnv.of(ctx, runtimeFqn, dialect, options.style(),
                     options.features())
-                            .withOptions(options.options())
-                            // the step after inlining the run's door installed, or none (census C07b, 2026-12-03)
-                            .withAfterInlining(TestPlanner.afterInlining(options)),
+                            .withOptions(options.options()),
                     JudgePlans.target(com.legend.Compiler.executesOn(ctx, runtimeFqn), dialect),
                     options, null, null,
                     new com.legend.testplan.VerdictIds());
@@ -104,9 +102,6 @@ public final class BodyDriver {
         }
         java.util.Map<String, String> tableReplace() {
             return plan.tableReplace();
-        }
-        java.util.Map<String, java.util.Map<String, java.util.List<java.util.List<String>>>> planRows() {
-            return plan.planRows();
         }
         java.util.List<com.legend.protocol.spec.ValueSpecification> protocolBody() {
             return plan.protocolBody();
@@ -278,8 +273,9 @@ public final class BodyDriver {
             return null;
         }
         // the planner's one preparation (the lets spliced, those it reads kept for the resolver; a test body's own code
-        // stamped where the door's edition stamps test bodies), its body as the step after inlining handed it back, not
-        // resolved (the one-seam program's build 2, 2026-12-04: until then the side's inlining and the step called here)
+        // stamped where the door's edition stamps test bodies), its body checked (a call of a function whose value the
+        // core does not compute refused by name), not resolved (the one-seam program's build 2, 2026-12-04: until then
+        // the side's inlining and the step after inlining were called here)
         java.util.List<TypedSpec> body = com.legend.planner.BodyPlanner.side(bare, letPrefix, specs, env.plan(), hook)
                 .body();
         TypedSpec preRoot = com.legend.compiler.spec.typed.Lets.bare(body.get(body.size() - 1));
@@ -323,8 +319,6 @@ public final class BodyDriver {
                 letPrefix, specs);
         return union == null ? env : env.withTableReplace(union);
     }
-
-    // ===== the plan-handle WALK vocabulary (plan node model) =========
 
     // =====================================================================
     // The RESULT FRAME (audit 19d B2): let-bound execute() runs EAGERLY and
@@ -572,21 +566,14 @@ public final class BodyDriver {
     }
 
     /** Governance surface: the registry's keys — pinned equal to the
-     * catalog's EFFECT rows by NativeDispatchTest. */
+     * catalog's EFFECT rows by NativeRegistryGovernanceTest. */
     public static java.util.Set<String> registeredEffectKeys() {
         return EFFECT_ARMS.keySet();
     }
 
-    /** Governance surface: the staged-routine keys — pinned equal to
-     * the catalog's JAVA_ROUTINE rows by NativeDispatchTest. */
-    public static java.util.Set<String> registeredRoutineKeys() {
-        return java.util.Set.of(
-                com.legend.builtin.NativeFn.JavaRoutine.PLAN_TO_STRING.fqn(),
-                com.legend.builtin.NativeFn.JavaRoutine.PLAN_TO_STRING_WITHOUT_FORMATTING.fqn(),
-                com.legend.builtin.NativeFn.JavaRoutine.TO_SQL_STRING.fqn(),
-                com.legend.builtin.NativeFn.JavaRoutine.TO_SQL_STRING_PRETTY.fqn(),
-                com.legend.builtin.NativeFn.JavaRoutine.TO_NON_EXECUTABLE_SQL_STRING.fqn());
-    }
+    // (registeredRoutineKeys, the staged routines' keys pinned to the catalog's JAVA_ROUTINE rows: deleted with the
+    // routines' staging, build 3 of the one-edition program, 2026-12-04 -- no routine is answered; each is refused by
+    // name, register S427)
 
     /**
      * The I&rarr;J&rarr;K tail over a resolved TYPED body — shared by
@@ -725,10 +712,8 @@ public final class BodyDriver {
             java.util.List<TypedSpec> letPrefix,
             com.legend.compiler.spec.SpecCompiler specs, ExecEnv env, boolean identity, HostSides.Fold fold,
             AssertVerdicts.@com.legend.base.Nullable SpliceHook hook) {
-        // the planner's one preparation of the side (the one-seam program's build 2, 2026-12-04): inlined, then handed to
-        // the step after inlining; the fold reads the side as the inliner left it, BEFORE the step answered anything --
-        // a side it folds holds nothing the step answers (literals, lets, +, joinStrings, replace), and a text the step
-        // answers under a function the database computes (a replace over it) stays the database's to compute
+        // the planner's one preparation of the side (the one-seam program's build 2, 2026-12-04): inlined, then checked
+        // (the step after inlining until build 3's commit Z); the fold reads the side as the inliner left it
         com.legend.planner.BodyPlanner.Inlined side = com.legend.planner.BodyPlanner.side(value, letPrefix, specs,
                 env.plan(), hook);
         java.util.List<TypedSpec> inlined = side.written();

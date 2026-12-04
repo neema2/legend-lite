@@ -34,8 +34,8 @@ public sealed interface Prepared {
 
     // (DdlText and DdlTexts, a toDDL string generator's text and a collection of them, written at planning from the plan
     // style's facet: gone 2026-12-03, census C07b of the one-edition program -- a DDL text is a function whose value the
-    // core does not compute, answered as a String literal by the step after inlining its program installed, or refused
-    // by name, AfterInlining)
+    // core does not compute, written as a String literal at a compatibility door's input since build 3 of the one-edition program's commit Z, 2026-12-04
+    // (compat.UpstreamDdlTexts), and refused by name otherwise, StepAfterInlining)
 
     /** An orchestration handle (a connection, a runtime, a connection store): no rows, never lowered. */
     record Handle(com.legend.compiler.element.type.Type type) implements Prepared {

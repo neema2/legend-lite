@@ -33,16 +33,12 @@ import java.util.function.UnaryOperator;
  *                       the engine runs them when it establishes the
  *                       connection, before the query
  * @param csvSetups      {@code testDataSetupCsv} blocks with the store they seed
- * @param connectionName the connection instance's plan-text reading ({@link PlanConnection}), null when the
- *                       runtime carries no connection instance
- * @param quoteIdentifiers the connection's quoteIdentifiers flag
  * @param timeZone       the connection's timeZone, null when absent
  * @param databaseType   the connection's DatabaseType name, null when the
  *                       runtime carries no connection instance
- * @param connectionInstance the first relational connection INSTANCE under
- *                       the runtime value (the plan surface spells its
- *                       datasource), null when none
- * @param storeFqn       the first ConnectionStore's element store, null when none
+ * (quoteIdentifiers, connectionInstance and storeFqn -- the connection's quoting flag, its first instance and the first
+ * ConnectionStore's store, read for legend-engine's plan text alone -- were deleted 2026-12-04, build 3 of the one-edition program, item 6 of the orchestrator's answer to its interim;
+ * the database type is still read off the first connection instance)
  * @param driverTablePk  the engine's {@code addDriverTablePkForProject} execution option
  *                       (RelationalExecutionContext): projections gain their driver
  *                       table's primary-key columns
@@ -57,12 +53,8 @@ public record ExecutionContext(Optional<TypedPackageableRef> mapping,
                                Map<String, String> jsonSources,
                                List<String> sqlSetups,
                                List<CsvSetup> csvSetups,
-                               @com.legend.base.Nullable PlanConnection connectionName,
-                               boolean quoteIdentifiers,
                                @com.legend.base.Nullable String timeZone,
                                @com.legend.base.Nullable String databaseType,
-                               @com.legend.base.Nullable TypedNewInstance connectionInstance,
-                               @com.legend.base.Nullable String storeFqn,
                                boolean driverTablePk,
                                List<com.legend.compiler.element.type.Type.Column> importDataFlowColumns,
                                PostProcessors postProcessors,
@@ -108,16 +100,13 @@ public record ExecutionContext(Optional<TypedPackageableRef> mapping,
             List<com.legend.compiler.element.type.Type.Column> cols) {
         return cols.equals(importDataFlowColumns) ? this
                 : new ExecutionContext(mapping, runtime, chainMappings, jsonSources, sqlSetups,
-                        csvSetups, connectionName, quoteIdentifiers, timeZone, databaseType,
-                        connectionInstance, storeFqn, driverTablePk, cols, postProcessors, features);
+                        csvSetups, timeZone, databaseType,
+                        driverTablePk, cols, postProcessors, features);
     }
 
-    /** A connection instance as the typer reads it: its class's simple name, and its DatabaseType's name, or null
-     *  when the body computes the type -- unknown here, never assumed (invariant 4). */
-    public record PlanConnection(String className, @com.legend.base.Nullable String type) {
-        // (planText, legend-engine's plan text line for it: moved to the edge's EnginePlans, 2026-11-18, the edge
-        // audit's J40 -- the fact stays, its engine spelling is the edge's printer's)
-    }
+    // (PlanConnection, a connection instance as legend-engine's plan text named it, and the connectionName component
+    // that carried it: deleted 2026-12-04 with legend-engine's plan text for tests, build 3 of the one-edition program,
+    // the user's ruling "Okay we can delete the second PlanGen" -- nothing reads it)
 
     /** No binding at all (a from() the resolver scopes from its outer context). */
     public static final ExecutionContext NONE = of(Optional.empty(), Optional.empty());
@@ -126,7 +115,7 @@ public record ExecutionContext(Optional<TypedPackageableRef> mapping,
     public static ExecutionContext of(Optional<TypedPackageableRef> mapping,
             Optional<TypedPackageableRef> runtime) {
         return new ExecutionContext(mapping, runtime, List.of(), Map.of(), List.of(),
-                List.of(), null, false, null, null, null, null, false, List.of(), PostProcessors.NONE, java.util.Set.of());
+                List.of(), null, null, false, List.of(), PostProcessors.NONE, java.util.Set.of());
     }
 
     /** References plus a chain (a wrapper envelope inheriting a resolver context). */
@@ -134,21 +123,21 @@ public record ExecutionContext(Optional<TypedPackageableRef> mapping,
             Optional<TypedPackageableRef> runtime, List<String> chainMappings,
             Map<String, String> jsonSources) {
         return new ExecutionContext(mapping, runtime, chainMappings, jsonSources,
-                List.of(), List.of(), null, false, null, null, null, null, false, List.of(), PostProcessors.NONE, java.util.Set.of());
+                List.of(), List.of(), null, null, false, List.of(), PostProcessors.NONE, java.util.Set.of());
     }
 
     /** This context with the given mapping reference. */
     public ExecutionContext withMapping(Optional<TypedPackageableRef> m) {
         return new ExecutionContext(m, runtime, chainMappings, jsonSources, sqlSetups,
-                csvSetups, connectionName, quoteIdentifiers, timeZone, databaseType,
-                connectionInstance, storeFqn, driverTablePk, importDataFlowColumns, postProcessors, features);
+                csvSetups, timeZone, databaseType,
+                driverTablePk, importDataFlowColumns, postProcessors, features);
     }
 
     /** This context with the given runtime reference. */
     public ExecutionContext withRuntime(Optional<TypedPackageableRef> r) {
         return new ExecutionContext(mapping, r, chainMappings, jsonSources, sqlSetups,
-                csvSetups, connectionName, quoteIdentifiers, timeZone, databaseType,
-                connectionInstance, storeFqn, driverTablePk, importDataFlowColumns, postProcessors, features);
+                csvSetups, timeZone, databaseType,
+                driverTablePk, importDataFlowColumns, postProcessors, features);
     }
 
     /** This context with more chain mappings appended (the query-side
@@ -160,8 +149,8 @@ public record ExecutionContext(Optional<TypedPackageableRef> mapping,
         List<String> merged = new ArrayList<>(chainMappings);
         more.stream().filter(m -> !merged.contains(m)).forEach(merged::add);
         return new ExecutionContext(mapping, runtime, merged, jsonSources, sqlSetups,
-                csvSetups, connectionName, quoteIdentifiers, timeZone, databaseType,
-                connectionInstance, storeFqn, driverTablePk, importDataFlowColumns, postProcessors, features);
+                csvSetups, timeZone, databaseType,
+                driverTablePk, importDataFlowColumns, postProcessors, features);
     }
 
     /** This context with the execution OPTIONS read off an execute call's
@@ -171,8 +160,8 @@ public record ExecutionContext(Optional<TypedPackageableRef> mapping,
         boolean pk = ContextReading.contextFlag("addDriverTablePkForProject", contextArg, bind);
         ExecutionContext out = pk == driverTablePk ? this
                 : new ExecutionContext(mapping, runtime, chainMappings, jsonSources, sqlSetups,
-                        csvSetups, connectionName, quoteIdentifiers, timeZone, databaseType,
-                        connectionInstance, storeFqn, pk, importDataFlowColumns, postProcessors, features);
+                        csvSetups, timeZone, databaseType,
+                        pk, importDataFlowColumns, postProcessors, features);
         return out.withFeatures(ContextReading.contextFeatures(contextArg, bind));
     }
 
@@ -192,8 +181,8 @@ public record ExecutionContext(Optional<TypedPackageableRef> mapping,
         all.addAll(features);
         all.addAll(more);
         return new ExecutionContext(mapping, runtime, chainMappings, jsonSources, sqlSetups,
-                csvSetups, connectionName, quoteIdentifiers, timeZone, databaseType,
-                connectionInstance, storeFqn, driverTablePk, importDataFlowColumns, postProcessors,
+                csvSetups, timeZone, databaseType,
+                driverTablePk, importDataFlowColumns, postProcessors,
                 java.util.Collections.unmodifiableSet(new java.util.LinkedHashSet<>(all)));
     }
 
@@ -205,8 +194,8 @@ public record ExecutionContext(Optional<TypedPackageableRef> mapping,
     public ExecutionContext inheritingChain(List<String> outerChain) {
         return chainMappings.isEmpty() && !outerChain.isEmpty()
                 ? new ExecutionContext(mapping, runtime, outerChain, jsonSources,
-                        sqlSetups, csvSetups, connectionName, quoteIdentifiers,
-                        timeZone, databaseType, connectionInstance, storeFqn, driverTablePk, importDataFlowColumns, postProcessors, features)
+                        sqlSetups, csvSetups,
+                        timeZone, databaseType, driverTablePk, importDataFlowColumns, postProcessors, features)
                 : this;
     }
 

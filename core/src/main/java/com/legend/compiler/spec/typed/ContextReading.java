@@ -68,10 +68,9 @@ final class ContextReading {
         collectSetups(runtimeArg, sql, csv, null);
         TypedNewInstance conn = connectionInstance(runtimeArg);
         return new ExecutionContext(mapping, Optional.empty(), chain, json, sql, csv,
-                connectionName(runtimeArg), quoteIdentifiers(runtimeArg),
                 timeZone(runtimeArg),
-                conn != null ? typeOf(conn) : helperDatabaseType(runtimeArg), conn,
-                storeFqn(runtimeArg), false, List.of(), postProcessors(runtimeArg),
+                conn != null ? typeOf(conn) : helperDatabaseType(runtimeArg),
+                false, List.of(), postProcessors(runtimeArg),
                 java.util.Set.of());
     }
 
@@ -794,29 +793,6 @@ final class ContextReading {
         return null;
     }
 
-    /** The first ConnectionStore's {@code element} store reference, or null. */
-    private @com.legend.base.Nullable String storeFqn(TypedSpec runtimeArg) {
-        ArrayDeque<TypedSpec> work = new ArrayDeque<>();
-        work.add(runtimeArg);
-        while (!work.isEmpty()) {
-            TypedSpec t = work.poll();
-            if (t instanceof TypedVariable) {
-                TypedSpec b = chase(t);
-                if (b != t) {
-                    work.add(b);
-                }
-                continue;
-            }
-            if (t instanceof TypedNewInstance ni
-                    && PlatformTypes.CONNECTION_STORE.equals(ni.classFqn())
-                    && ni.properties().get("element") instanceof TypedPackageableRef pr) {
-                return pr.fullPath();
-            }
-            work.addAll(t.children());
-        }
-        return null;
-    }
-
     /** The connection's declared DatabaseType name, read statically: a literal, a let-bound one, or one a
      *  zero-parameter function answers. Null when it cannot be read: the language of the connection's raw text is
      *  then unknown, refused by name (decision D2), never assumed to be H2's (invariant 4; until the PR #39 audit,
@@ -973,99 +949,6 @@ final class ContextReading {
         return null;
     }
 
-    /** The connection instance as the plan text names it ({@code DatabaseConnection(type = "DB2")}): the instance's
-     * class simple name with its DatabaseType; a helper-constructed runtime's instance lives in the callee's raw
-     * body. Null when no connection instance appears. The first instance found answers, its type unread when the
-     * body computes it: the walk never goes on to a sibling's (the PR audit of 2026-10-16). */
-    private ExecutionContext.@com.legend.base.Nullable PlanConnection connectionName(TypedSpec n) {
-        if (n instanceof TypedVariable) {
-            TypedSpec b = chase(n);
-            return b == n ? null : connectionName(b);
-        }
-        if (n instanceof TypedNewInstance ni) {
-            String simple = PlatformTypes.relationalConnectionSimpleName(ni.classFqn());
-            if (simple != null) {
-                return new ExecutionContext.PlanConnection(simple, typeOf(ni));
-            }
-        }
-        if (n instanceof TypedUserCall uc && uc.callee().body().isPresent()) {
-            for (ValueSpecification b : uc.callee().body().get()) {
-                ExecutionContext.PlanConnection r = rawConnectionName(b);
-                if (r != null) {
-                    return r;
-                }
-            }
-        }
-        for (TypedSpec c : n.children()) {
-            ExecutionContext.PlanConnection r = connectionName(c);
-            if (r != null) {
-                return r;
-            }
-        }
-        return null;
-    }
-
-    private ExecutionContext.@com.legend.base.Nullable PlanConnection rawConnectionName(ValueSpecification n) {
-        if (n instanceof com.legend.protocol.spec.NewInstance ni) {
-            String simple = PlatformTypes.relationalConnectionSimpleName(ni.className());
-            if (simple != null) {
-                // a literal type only, as typeOf reads the typed instance's: one the raw body computes is unknown
-                // here, never assumed to be H2's (the dialect program's Phase 3, 2026-10-16; invariant 4)
-                com.legend.protocol.spec.KeyExpression ke = ni.first("type");
-                return new ExecutionContext.PlanConnection(simple,
-                        ke != null && ke.value() instanceof com.legend.protocol.spec.EnumValue ev ? ev.value() : null);
-            }
-        }
-        List<ValueSpecification> kids = switch (n) {
-            case com.legend.protocol.spec.AppliedFunction af -> af.parameters();
-            case com.legend.protocol.spec.NewInstance ni2 -> ni2.properties().stream()
-                    .map(b -> b.expression().value()).toList();
-            case com.legend.protocol.spec.PureCollection pc -> pc.values();
-            case com.legend.protocol.spec.LambdaFunction lf -> lf.body();
-            default -> List.of();
-        };
-        for (ValueSpecification c : kids) {
-            ExecutionContext.PlanConnection r = rawConnectionName(c);
-            if (r != null) {
-                return r;
-            }
-        }
-        return null;
-    }
-
-    /** {@code quoteIdentifiers} off a connection instance; the platform-
-     * native {@code testRuntime(quoteIdentifiers)} overload carries the
-     * flag as its argument (the corpus contract, relationalSetUp.pure). */
-    private boolean quoteIdentifiers(TypedSpec runtimeArg) {
-        ArrayDeque<TypedSpec> work = new ArrayDeque<>();
-        work.add(runtimeArg);
-        while (!work.isEmpty()) {
-            TypedSpec t = work.poll();
-            if (t instanceof TypedVariable) {
-                TypedSpec b = chase(t);
-                if (b != t) {
-                    work.add(b);
-                }
-                continue;
-            }
-            if (t instanceof TypedNewInstance ni
-                    && ni.properties().get("quoteIdentifiers") instanceof TypedSpec qv) {
-                Boolean b2 = staticBool(qv);
-                if (b2 != null) {
-                    return b2;
-                }
-            }
-            if (t instanceof TypedNativeCall nc
-                    && PlatformTypes.TEST_RUNTIME.equals(nc.callee().qualifiedName())
-                    && nc.args().size() == 1
-                    && nc.args().get(0) instanceof TypedCBoolean fb) {
-                return fb.value();
-            }
-            work.addAll(t.children());
-        }
-        return false;
-    }
-
     /** The connection's {@code timeZone}: the property may be a helper's
      * parameter bound through lets — chased through {@link #bind}. */
     private @com.legend.base.Nullable String timeZone(TypedSpec runtimeArg) {
@@ -1093,47 +976,6 @@ final class ContextReading {
                 }
             }
             work.addAll(t.children());
-        }
-        return null;
-    }
-
-    /** Bounded constant-fold of the corpus connection-builder idiom
-     * ({@code if($q->isEmpty(), |false, |$q->toOne())} over an inlined
-     * literal). Null = not statically known; never guesses. */
-    private static @com.legend.base.Nullable Boolean staticBool(TypedSpec t) {
-        return switch (t) {
-            case TypedCBoolean b -> b.value();
-            case TypedNativeCall nc
-                    when com.legend.builtin.Pure.isToOneCall(nc.callee().qualifiedName())
-                    && nc.args().size() >= 1 -> staticBool(nc.args().get(0));
-            case TypedIf i -> {
-                Boolean empt = staticIsEmpty(i.condition());
-                if (empt == null) {
-                    yield null;
-                }
-                TypedSpec branch = empt ? i.thenBranch() : i.elseBranch().orElse(null);
-                if (branch instanceof TypedLambda l && !l.body().isEmpty()) {
-                    branch = l.body().get(l.body().size() - 1);
-                }
-                yield branch == null ? null : staticBool(branch);
-            }
-            default -> null;
-        };
-    }
-
-    private static @com.legend.base.Nullable Boolean staticIsEmpty(TypedSpec cond) {
-        if (!(cond instanceof TypedNativeCall nc
-                && PlatformTypes.IS_EMPTY.equals(nc.callee().qualifiedName())
-                && nc.args().size() == 1)) {
-            return null;
-        }
-        TypedSpec x = nc.args().get(0);
-        if (x instanceof TypedCollection c) {
-            return c.elements().isEmpty();
-        }
-        if (x instanceof TypedCBoolean || x instanceof TypedCString
-                || x instanceof TypedCInteger) {
-            return false;
         }
         return null;
     }

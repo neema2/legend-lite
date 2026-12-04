@@ -236,8 +236,10 @@ class ProductStatementsTest {
                 Databases.PLATFORM)), query);
         // legend-engine's DDL text is no door's (the one-edition program's C07, 2026-12-03, the user's "Yes to the first
         // two"; register S427): the query door refuses it by name in every style -- only the doors that run
-        // legend-engine's and legend-pure's own tests answer those tests' calls, after inlining (planner.AfterInlining). Until then the edge's plan style answered it
-        // here as a plan constant (phase D's O3, S309, 2026-11-13)
+        // legend-engine's and legend-pure's own tests answer those tests' calls, at their input since build 3 of the
+        // one-edition program's commit Z (2026-12-04: compat.UpstreamDdlTexts; after inlining, planner.AfterInlining,
+        // from C07 until then). Until C07 the edge's plan style answered it here as a plan constant (phase D's O3, S309,
+        // 2026-11-13)
         for (com.legend.testing.Lean.Door door : java.util.List.of(com.legend.testing.Lean.Door.LITE,
                 com.legend.testing.EdgeDoors.PURE)) {
             com.legend.error.NotImplementedException refused = assertThrows(
@@ -249,6 +251,22 @@ class ProductStatementsTest {
         com.legend.error.NotImplementedException none = assertThrows(com.legend.error.NotImplementedException.class,
                 () -> Lowered.lower(typed, StorelessRuntime.RUNTIME, false));
         assertTrue(none.getMessage().contains("are not a user's to call"), none.getMessage());
+    }
+
+    @Test
+    void aTestDataGenerationsPlanIsRefusedByName() {
+        // planTestDataGeneration's plan, the generator's node of the "plan" kind, has no value of the core's: its plan's
+        // text and fetches went with legend-engine's plan text for tests (build 3 of the one-edition program, 2026-12-04,
+        // the user's ruling "Okay we can delete the second PlanGen"), so the planner's refusal names it (register S427)
+        var plan = new com.legend.compiler.spec.typed.TypedTestDataGen(List.of(), "plan", List.of(),
+                new com.legend.compiler.element.type.ExprType(new com.legend.compiler.element.type.Type.ClassType(
+                        "meta::pure::executionPlan::ExecutionPlan"),
+                        com.legend.compiler.element.type.Multiplicity.Bounded.ONE));
+        assertTrue(StepAfterInlining.noValueOfTheCores(plan));
+        // the generator's other kinds are the core's own (its data is generated, its seed's text written)
+        assertEquals(false, StepAfterInlining.noValueOfTheCores(new com.legend.compiler.spec.typed.TypedTestDataGen(
+                List.of(), "generate", List.of(), plan.info())));
+        assertTrue(StepAfterInlining.refusal().getMessage().contains("are not a user's to call"));
     }
 
     @Test

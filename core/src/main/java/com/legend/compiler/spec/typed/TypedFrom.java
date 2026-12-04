@@ -100,10 +100,6 @@ public record TypedFrom(TypedSpec source, ExecutionContext context,
         return context.csvSetups();
     }
 
-    public ExecutionContext.@com.legend.base.Nullable PlanConnection connectionName() {
-        return context.connectionName();
-    }
-
     @Override
     public List<TypedSpec> children() {
         List<TypedSpec> out = new java.util.ArrayList<>();
