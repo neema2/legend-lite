@@ -169,7 +169,7 @@ must do differently:
    `SystemEditionReadsLedgerTest`, which grows by two keys while five leave and so needs the user's word (keeping the
    `caught` call in `BodyRun` avoids one of the two).
 
-### Build C: built, green against the baseline, as reported (branch `claude/build-c-print-f4703r`, `5c559a27`, two commits); its independent audit pending
+### Build C: built, green against the baseline, as reported (branch `claude/build-c-print-f4703r`, `5c559a27`, two commits); audited: ready with fixes (`audit-build-c.md`)
 
 **What was built** (its session's report, against the audit's conditions).
 - *One typed member.* `EdgeHearing`'s four printed members are one, `PrintedAnswer printed(print, answers, oneValue,
@@ -200,6 +200,49 @@ caller and hook left (`TestRunner -> EdgeHearing.printed`), and two new ones (`A
 the refusal; `TestRun -> NoEdgeRun.productWords`, the database judge's binding); a line pin (`AssertErrorRuns` 56 ->
 57); `PrintedAnswer`'s four constructors as members the edge alone calls; its four variants as data the edge alone
 makes; the ruled hook re-typed, four members to one.
+
+### The independent audit of build C (a subagent given the brief and the diff, never the session's report; read-only, nothing built or run; `audit-build-c.md`)
+
+**Its verdict: ready with fixes.** By reading, neither edge hearing changes behaviour: for a text, lines, an Integer
+and a Boolean, and for the one-value case with no rows or a null first cell, the host judge is handed the same
+columns, multiplicities, cell classes and empty rows as on the base; an error's words are asked once, the same
+exceptions at the same moment; the refusal covers every way an edge hearing opens. No new hook type, no "what am I"
+method, no function value. Its findings, the first four CHECKED in the code by the working session:
+
+1. **A new test does not test what it says** (`NoEdgeRunPrintedTest`): it calls the product hearing's `printed`
+   directly, which throws whatever it is given; the regression its javadoc names lived in the RUN (the base's
+   early return of empty rows for a one-value print of an empty operand, `TestRunner.Moved#printed`), and that line
+   put back leaves the test green. Fix: run a plan holding such a side through `TestRunner.run` with no edge, and
+   assert the refusal.
+2. **Nothing checks the edge's answer against the answer the plan states.** On the base the four members' Java return
+   types did; now the run takes the columns and rows of whichever variant comes back (`TestRunner.java:384`). The
+   edge's one implementation matches by construction, so nothing moves today; a mismatch would reach the judge as an
+   Integer in a column stated to be text. Fix: one static check in the plan's package that refuses a mismatch by
+   name, and a test with a hearing that answers wrongly.
+3. **Both new edition-reads rows were avoidable, and one names a real smell:** the database judge's path calls the
+   product's hook implementation by name for lite's words of an error (`TestRun` -> `NoEdgeRun.productWords`). Lite's
+   words of an error is a product function, not a member of a hook's implementation: in a plain class of the test
+   runner it is no carrier read at all, and the product's hearing calls it too. The same for the check that an edge
+   hearing serves the host judge alone (`ProjectRun.hostJudged`).
+4. **A javadoc the build made untrue** (`compat.UpstreamPrints`: "four `printed...` members, one per answer").
+5. **The pending notes leave out the hook's history** (step 8's burndown, A9, 2026-11-29): a closed type on one member
+   was tried first, two hook guards refused it, and the user then agreed to four typed members ("make it all strongly
+   typed both ways in and out"). This build returns to one member with a closed type, the type now a record of the
+   plan's package and not nested in the hook. The user rules knowing that; the notes must cite A9.
+6. Smaller: the agreement test opens a plan the runner never opens that way (the runner splits it first; no door
+   builds one at an edge); the refusal names "the relational corpus's hearing" where the class serves every
+   compatibility door, and throws a not-implemented exception for a permanent rule; the empty-operand rule moved into
+   the edge (`PrintedSides.answer`) with no unit test; two ledger notes misplaced or misworded. Older than the build:
+   `HarnessDoor` (lite's harness door) spells lite's words of an error a second way.
+
+**The seven guard rows, as the audit read them:** the one-seam ledger's `EdgeHearing` 13 -> 10 is a shrink, dated and
+consistent; the four `printed*` edition-reads rows out and one in is a rename and shrink; two edition-reads rows are
+growth and avoidable (finding 3); one line of the host judge's Java (56 -> 57), four constructors only the edge
+calls, and four variants of the typed answer "by the edge" are growth with true reasons. No growth beyond the seven
+reported.
+
+**What it means.** The build's shape holds. Sent back to its session: findings 1 to 4 and the smaller ones, which
+take the pending rows from seven to five. Not integrated until that is in and re-measured.
 
 ## Spike D, an SQL-text assert judged at the verdict: the approach stands, with conditions (branch `claude/spike-d-replay-f4703r`, code `efefdb60`; audited; two follow-up measurements running)
 
