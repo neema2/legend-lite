@@ -74,9 +74,12 @@ request, the database lanes, the heavy tests); the pull request's branch and `ma
 legend-engine's plan structure or text itself (`testSQLCommentsInPlan`, `testDatabaseConnectionSQLPopulation` and its
 `Legacy` twin, `testPersonToFirmUsingFromProject`) become "not offered". What it removes: about 3,000 lines of the
 compatibility edge in `core/`, plan handles, and most of what build B added. Where the text alone decides a test
-today, 0 of 147 pass. Still being measured, and able to change the answer: what runs through the second door
-(a legend-engine project's own tests, the service tests); whether 13 other tests return as expected. The working
-session's recommendation: YES, built last (build 3), so that count is in before anything is deleted.
+today, 0 of 147 pass. The revised price is in (`spikes-2026-12-03/RESULTS.md`, "The price, REVISED"): the four are
+the whole inherent price; with one mis-claimed test fixed, no assert in the corpus has equal texts at all; 12 other
+passing tests fall only while the door does not claim their shape (build 1 claims them). Still being measured, and
+able to change the answer: what runs through the second door (a legend-engine project's own tests, the service
+tests), and what lite's own door does with an executed plan handle. The working session's recommendation: YES, built
+last (build 3), so that count is in before anything is deleted.
 
 ## 4. What is finishing, and then no more measuring
 

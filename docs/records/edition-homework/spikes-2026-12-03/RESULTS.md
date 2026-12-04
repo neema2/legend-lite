@@ -945,6 +945,62 @@ second door and the service and stress suites with plan text off; whether lite's
 handle; refusals by name in place of the internal errors. The first, second and last are with the spike's session
 (its revised E3); the others asked of the baseline session.
 
+### The price, REVISED (spike E3 again, with the audit's corrections taken in; as its session reported it, 2026-12-04; branch head `4b9e362`, code `d740539`; `spike-e/E.md`, "The E2 items" and "E3 revised", lists in `spike-e/items/` and `spike-e/e3r/`)
+
+**The totals** (pass / fail / skipped / accepted): DuckDB 2,277 / 279 / 7 / 50 on the base; 2,270 / 289 / 5 / 49
+revised (the first run: 2,265 / 294 / 5 / 49). H2 2,148 / 414 / 7 / 44; 2,141 / 424 / 5 / 43. **19 newly failing a
+lane, the same on both; 9 newly passing.**
+
+| The 19 | Tests | What they are |
+|---|---|---|
+| A: shapes the revised door still does not claim (a chain of `replace`, 8; a message argument, 2; `toNonExecutableSQLString`; `SQLResult.toSQLString`), so refused by name | 13 (12 passing, 1 accepted) | NOT the price. By the base's referee: 8 match on rows (1 to 11 a side), 4 match zero rows against zero, 1 (`testToSqlGenerationFirstDayOfWeek`) DIVERGED eleven against eleven and stays an accepted divergence |
+| C: the verdict reads the plan itself | 4 passing | THE PRICE, inherent: `testSQLCommentsInPlan`, `testDatabaseConnectionSQLPopulation` and its `Legacy` twin, `testPersonToFirmUsingFromProject`; now S427's refusal |
+| no assert at all, or a plan text printed outside any assert | 2 skipped | refused by name; no verdict lost |
+
+**The mis-claim, fixed and measured.** One predicate (`SqlTextVerdicts.findPlanProducer`: a side that EXECUTES the plan
+through its lets has no plan-text producer) serves the arm, the door and the look-through. On the base the arm reached
+the helper's `executionPlan` through the response's let and took the executed rows' JSON as "our text"; equal texts
+answered before any appeal, so the base passed the test on real rows compared as JSON, through the text shortcut,
+the referee never running. Fixed: `executeProjectWithNestedDerivedProperty` passes as an ordinary `assertEquals`; its
+four siblings match eleven rows against eleven. The helper needs NO plan handle answered (the planner's peel runs the
+plan's execution from the build).
+
+**Why a failure of that one test dragged four others** (traced): the corpus's harness brackets every effectful body
+in an attempt and ROLLS BACK a failed body's writes; that test alone creates the `Person` table its four siblings
+read in the package's shared session. Run alone on the base, the four fail.
+
+**With the mis-claim fixed, NO assert in the corpus has equal texts** (a print at every point where equal texts
+decide fired zero times on both lanes). So our own text decides no pass anywhere.
+
+**The 9 newly passing, with the referee's rows:** 7 match zero rows against zero; 2 match on rows
+(`testMapWithOpenVariable` 4 against 4, `tdsExtend::testFunctionOnVariable` 7 against 7). Evidence for two of nine.
+
+**Refusals by name:** an unanswered handle is refused with S427's sentence wherever it stands (a statement reading
+one that is not the plan an execute runs; a let of one nothing reads, at the door). Internal errors 30 a lane -> 1,
+and that one is on the base and no handle. Messages moved in tests already failing: 167 a lane.
+
+**The planning catch** is the base's own partition, class for class: `java.*` thrown; the plan's listed failure kinds
+(the escape walk's refusal among them, on the BASE's list) the plan's record; anything else the base's unlisted
+decline. Two asserts a lane have rows that cannot be planned, both a mapping-resolution error.
+
+**The four text-shaped things in the generic path, answered:** the text fold behaves as the message's does and can
+be the ordinary one (measured with the String-only check deleted too: no verdict and no message moves; 82 more
+statements a lane, the joined goldens read from the database); the origin label and the count are census lines,
+written by the door as data or deleted; none decides a verdict.
+
+**What could go:** the edge's plan-text classes, 15 and 3,211 lines with one small helper moved (9 and 1,433
+without), and about 974 lines of `EnginePlans`; the SQL-text machinery, once the 38 shapes are at the door: the test
+runner's seven classes, 466 lines, and the compatibility arm's 1,791. Nine guard classes name a deletable class.
+`EngineProjectAudience` still installs the plan texts and is unmeasured.
+
+**The peel, read in the code** (not run): it checks nothing about the door and is reached on lite's product road
+before the product's refusal, so an executed plan handle's `.values` very likely has a product answer. (The spike's
+first report said otherwise and withdraws it.) The run that settles it is the baseline session's.
+
+**So the price is firm:** FOUR passing tests, which assert legend-engine's plan structure or text itself. Everything
+else that fell in the spike returns when the door covers its shape (12 passing tests: 8 on rows, 4 on nothing
+compared) or was never a verdict.
+
 ## Spike B, the step after inlining as one call: the approach stands, with conditions; build variant (a) (branch `claude/spike-b-one-step-f4703r`; variant (a) `0a86ac48`, variant (b) `05a5d849`; audited)
 
 **The question.** Can the planner hand statements to the step after inlining at ONE point, under a contract that is
