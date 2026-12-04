@@ -30,17 +30,7 @@ public interface ProgramKinds {
 
     // (catalogPreloaded: the query's planning option since piece 2's spike, PlanOption.CATALOG_PRELOADED)
 
-    /** Whether the program's last statement ANSWERS AS A TEST BODY'S does (the test-is-the-product plan's M5): a value
-     *  it wrote with no value answers no row ({@link ProductStatements#asATestAnswers}); an orchestration handle
-     *  answers no value, where the query door refuses one as an answer; an {@code execute(...)} of a relation-rooted
-     *  query answers its frame's rows; and a statement the road prepares as an effect that no kind planned is refused
-     *  in the test door's words. False, the query door's. Asked where the planner read the program's door until step
-     *  9's S9 (2026-11-30). Its name keeps the word "test" on purpose (the audit of 2026-11-30's nit h): the rule it
-     *  asks is the test body's answer, M5's, which {@link ProductStatements#asATestAnswers} implements by that name;
-     *  the two are renamed or moved together with the test door's entries left in {@code PlanMaker} (S9's rest). */
-    default boolean answersAsATest() {
-        return false;
-    }
+    // (answersAsATest: deleted by piece 2's spike -- each of its four answers one rule for every program)
 
     // (plannedAhead, the steps planned before the program: deleted by piece 2's spike -- the first step that reads
     // the catalog decides the registration, ProgramState.place)

@@ -111,12 +111,6 @@ final class TestKinds implements ProgramKinds {
     // step, build 3 of the one-edition program's commit Z, 2026-12-04)
 
 
-    /** A test body's last statement answers as the walk answered it (M5): no value as no row, a handle as no value, an
-     *  {@code execute(...)}'s frame as its rows; an effect no kind planned refused in the test door's words. */
-    @Override
-    public boolean answersAsATest() {
-        return true;
-    }
 
     /** The verdict steps this program placed, by their handle in the planner's program (the plan-as-data design's step
      *  3, 2026-11-08: the planner holds a test's step by its handle and the statements it reads alone). */

@@ -308,20 +308,6 @@ public final class PlanMaker {
         return out;
     }
 
-    /** The test door's refusal of a statement its library does not plan and the product road prepares as no query
-     *  (the M3 audit: the query door's words misled there). */
-    private static void unplannedOnTheTestDoor(ProductStatements.Statement st) {
-        switch (st.prepared()) {
-            case Prepared.Effect e -> throw new NotImplementedException("an effect ("
-                    + e.call().callee().qualifiedName() + ") on the test door's program road: not planned yet (the"
-                    + " test-is-the-product plan's M5; setUpDataSQLs' texts as a constant, B12 item 4, deferred there)");
-            case Prepared.EffectfulMap m -> throw new NotImplementedException("a map over an effect on"
-                    + " the test door's program road: the T9 kind the test-is-the-product plan's M9 plans");
-            default -> {
-                // planned, or answered above (a store write, a constant, a handle)
-            }
-        }
-    }
 
     /** Whether {@code step} sends a statement to the process's catalog (a {@code Database.System} target). */
     static boolean readsTheCatalog(PlannedStep step) {
@@ -472,7 +458,9 @@ public final class PlanMaker {
                         : systemRouted ? ProgramState.CatalogReads.CATALOG : ProgramState.CatalogReads.ANY,
                 // a test body's code around its frames is placed outside any store query; a product program's
                 // statements by the query rule (ProgramFrames.testBody; the L3 audit's SF1, 2026-12-03)
-                kinds.answersAsATest());
+                // ONE PLACEMENT RULE (piece 2's spike; answersAsATest deleted): a program's code around its frames is
+                // placed outside any store query, every program's (a query's own statement keeps the query rule)
+                true);
         state.catalogPreloaded(query.options().contains(com.legend.platform.PlanOption.CATALOG_PRELOADED));
         // the let kinds' effect scan, memoized over the program (LetPlanner.kind)
         Map<FunctionId, Boolean> effectMemo = new HashMap<>();
@@ -706,7 +694,7 @@ public final class PlanMaker {
         boolean answers = last || read;
         TypedQuery query = state.query();
         ProductStatements.Statement st = ProductStatements.prepare(query, with(state.lets(), stmt), state.runtime(), i,
-                state.features(), state.frames(), Map.of(), answers && kinds.answersAsATest(),
+                state.features(), state.frames(), Map.of(), answers,
                 state.style());
         state.prepared(st);
         // ONE ROUTING RULE (piece 2's spike; the planner's own, asked of no one): a statement reading the system
@@ -735,11 +723,12 @@ public final class PlanMaker {
             if (read) {
                 state.addRead(i, constant);
             } else if (last) {
-                state.add(kinds.answersAsATest() ? ProductStatements.asATestAnswers(constant) : constant);
+                // a value with no value answers no row, Pure's [] (one rule, every program)
+                state.add(ProductStatements.asATestAnswers(constant));
             }
             return;
         }
-        if (answers && kinds.answersAsATest() && ProductStatements.handle(st)) {
+        if (answers && ProductStatements.handle(st)) {
             // a test's program ending on a handle (a setup that returns its runtime): answered as the walk answers
             // it, no value, which no judge compares; the query door refuses a handle as an answer (planned())
             ExecutionPlan.Constant none = ProductStatements.asATestAnswers(ProductStatements.scalar(
@@ -765,9 +754,7 @@ public final class PlanMaker {
             }
             return;
         }
-        if (kinds.answersAsATest()) {
-            unplannedOnTheTestDoor(st);
-        }
+        // (an unplanned effect refused in the test door's words: one refusal, the product's, piece 2's spike)
         Prepared.Planned p = ProductStatements.planned(st);
         Staged staged = stagedShared(dialect, state.lowered(st, answers), target, state.staged().size());
         for (String table : staged.tables()) {
