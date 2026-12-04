@@ -620,7 +620,7 @@ deleted, with the corpus unmoved. It is not a build. The build is findings 1, 3 
 re-pinned or ruled, the leftovers deleted, and four words from the user: P1's line, the read on demand as a thing exec
 may do, the reader parameter on the hook, and the failure text of a messaged assert.
 
-## Spike E, an SQL-text assert recognised once at the door: running (session `session_0195rQEksRfwuHAZt47Po8EK`; branch `claude/spike-e-door-text-f4703r`, from spike D5's head; brief in `BRIEFS.md`)
+## Spike E, an SQL-text assert recognised once at the door: PASS as reported, 1,656 of 1,694 asserts a lane through the door; its audit and a follow-up (the rows always decide) running (session `session_0195rQEksRfwuHAZt47Po8EK`; branch `claude/spike-e-door-text-f4703r`, head `4f41e0a`, code `08aed8c`, from spike D5's head; record `spike-e/E.md`; brief in `BRIEFS.md`)
 
 ### The interim report: the census (stage 1), as its session reported it, 2026-12-04
 
@@ -663,6 +663,65 @@ Its stage 2 builds the executed-result route (44% of the arm).
 (`probe-count-sqltext-kinds.py.txt`, the relational store's core Pure jar): `sqlRemoveFormatting(` 1,229,
 `assertSameSQL(` 495, `assertEqualsH2Compatible(` 378, `toSQLString(` 112. Corrected to the user at once. The lesson
 is the one already recorded: a claim is checked against the code or a count before it is told.
+
+### Spike E's report: PASS (as its session reported it, 2026-12-04; its independent audit running)
+
+**The answer.** Yes: the door's one rewrite, after the print rule's, recognises an SQL-text assert and puts ONE generic
+node in its place; the test planner plans it as it plans any assert's sides and calls none of `EngineTestText`,
+`EngineTextGates`, `TextAsk`, `TextPlanned`, `TextCollector` or `EngineTextPlanning` for it. Built for all but 38
+asserts a lane; both corpus lanes identical to the baseline; the census finds nothing that cannot be stated at the
+door or handed over generically.
+
+**What it built.**
+- *The core, generic:* `compiler.spec.typed.TypedJudgedAtEdge` (a name, a family, the compared sides, the demand
+  sides with their own lets, an opaque judgment and its record). Its CHILDREN are the compared sides alone; the demand
+  is carried, not walked. A verdict call to the effects reader; refused in the lowering.
+- *The plan:* the edge judgment gains the demand's reads (each side's index and shape, or its planning failure) and
+  the target, with their JSON.
+- *The test planner:* one generic path, `AssertVerdicts.planJudgedAtEdge`, about 90 lines: the compared sides planned
+  as any side (a constant, or a String read at the step); the demand planned on the appeal's environment with its
+  lets; no appeal numbering.
+- *The harness:* `compat.SqlTextAtTheDoor` (567 lines, reusing 15 of the arm's helpers), installed in the corpus's
+  harness after `UpstreamPrints.marked`: the executed result's route, `assertSameSQL` and its String overload, the
+  dual golden's main route, a `toSQLString` with a written H2 dialect over one statement, plan texts direct and through
+  a helper. The enumerations: the door decodes every one the frame's query names and the class's; the verdict filters
+  by the planned shape.
+
+**Measured, at every stage, both lanes, against the baseline:** 2,277 / 279 / 7 and 2,148 / 414 / 7; the three
+rosters, every message, the accepted rows, all 1,639 and 1,599 replays with outcome and detail, every statement
+origin: identical. Through the door 1,656 asserts a lane; left to the arm 38.
+
+**The one answer that moved, and the design lesson.** With the demand among the node's CHILDREN, a plan text's query
+(which the arm read beside the statement) read as the statement's own, and 21 bodies were refused by the body's class
+rule on both lanes. Carrying the demand, not walking it, made it identical again. So "our rows as an ordinary side"
+is not free in the typed tree: for a plan-text assert the rows' query is not part of the statement the test wrote.
+"Always read" (the user's ruling) is about when the run reads the plan's sides; whether the tree's walks see them is
+a separate question, and the answer for these is no.
+
+**The 38 left to the arm, a lane:** 10 in an unrolled map (the dialect and the golden are the list element's: the
+dialect as a third compared side, or the door unrolls the written list); 5 on the runtime overload (a context on the
+node); 6 `toSQLString` over several statements or a helper; 8 whose frame is a helper's call; 6 population, temp or
+statement-let routes; 2 String overloads over a producer; 1 other. Argued as stateable at the door or as generic
+facts; not built.
+
+**The numbers.** The first guard: hooks and call sites 31 / 275 (its base, D5) -> 32 / 278. The scoreboard: 33 / 225
+-> 34 / 228. `EngineTestText` 15 and `TextCollector` 10 are UNCHANGED, because the old arm still serves the 38
+through all 25 call sites: only deleting the arm takes them to zero. So this spike moves no number yet: it shows the
+road by which 25 calls and six classes go.
+
+**`SqlTextVerdicts`' 1,631 lines, by what they do:** about 940 recognition (the door's), about 345 planning the
+generic path does, about 220 making the record.
+
+**Guards red by the spike** (none re-pinned; the core's and the test runner's guards green): the comparison code's
+ledger up (a road added beside the old one); the door reaching four members of the test planner; a constant's literal
+minted as its ask in the generic path; a literal fold on the compared sides; a new class in the funnel register; a
+planning failure carried as prose in the plan; a new implementation of a hook type; two broad catches more in
+`AssertVerdicts`. Not run: PCT, the focused round, legend-pure's door, Postgres.
+
+**NOT in the report, asked for as a follow-up (E2):** the user's ruling that the rows always decide. The spike kept
+its base's read on demand. E2 builds the door's road with the carried rows read ALWAYS by the run and handed to the
+harness as typed rows (no reader handed to the hook), lists what moves by that alone (the one equal-text assert; the
+"rows underivable" messages; a body's home, snapshot or target), and counts what our text is still needed for.
 
 ## Spike B, the step after inlining as one call: the approach stands, with conditions; build variant (a) (branch `claude/spike-b-one-step-f4703r`; variant (a) `0a86ac48`, variant (b) `05a5d849`; audited)
 
