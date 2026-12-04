@@ -18,8 +18,8 @@ import java.util.List;
  * THE CORPUS'S DOOR-VERSUS-PRODUCT PLAN COMPARISON (A10 of step 8, part B, round 1; {@link DoorParity}): every
  * door-versus-product plan difference attributed to a named part of the door's style and pinned. The corpus's door is
  * legend-engine's tests' style, not legend-pure's; 926 bodies on DuckDB (1019 on H2) are refused and not compared.
- * every corpus body, as the corpus's runner admits it ({@code UpstreamPrints.marked(UpstreamTestBodies.admitted(...))},
- * as {@link LeanSqlCorpusTest} plans it, G11), planned with no database in its door's style
+ * every corpus body, as the corpus's runner admits it (the door's own entry, {@code HarnessDoor#admittedBody} for
+ * {@code Harness.CORPUS}, as {@link LeanSqlCorpusTest} plans it, G11; a copy of it until 2026-12-04), planned with no database in its door's style
  * ({@code HarnessText.HARNESS_CONNECTION}, as the corpus's runner plans it: legend-engine's own tests' edition, the corpus's door) and in the product's, under
  * the host judge both. The bodies whose two plans differ where the door's edition does not explain it are pinned with
  * their parts in {@code rcorpus/door-parity-<lane>.tsv} ({@link DoorParityPins}): a new one fails, and so does one that
@@ -54,8 +54,10 @@ class DoorParityCorpusTest {
             com.legend.TypedQuery own;
             try {
                 var resolved = Compiler.resolveQuery(List.copyOf(t.fn().body()), t.imports(), corpus.context());
-                admitted = com.legend.compat.UpstreamPrints.marked(com.legend.compat.UpstreamTestBodies.admitted(
-                        Compiler.queryResolved(corpus.context(), resolved)));
+                // admitted by the corpus's door itself, its one entry (2026-12-04: a copy of the door's admission
+                // stood here and had drifted from it, as LeanSqlCorpusTest's had)
+                admitted = com.legend.compat.Harness.CORPUS.byDefault().admittedBody(
+                        Compiler.queryResolved(corpus.context(), resolved), com.legend.compat.Harness.CORPUS);
                 own = Compiler.queryResolved(corpus.context(), resolved);
                 admitted.body();
             } catch (RuntimeException e) {
