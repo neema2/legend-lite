@@ -841,3 +841,8 @@ and on `2a4d5ede` alike.
   let-bound plan executed with values untested; a compatibility-door test pinning a sentence untrue there; the
   register's "one commit a revert undoes"; stale revert numbers). Sent back; not merged.
 - *Build 7 (a)* (`claude/build-wasm-boundary-f4703r`, `ab462c42`): its independent audit is running.
+- *CORRECTED the same hour:* "12 corpus tests newly failing on DuckDB (10 on H2)" was the roster diff read backwards.
+  Those newly PASS (build 1's ten, and two recorded on 2026-12-02); the eight that newly fail on both lanes are build
+  3's reported price, name for name (its session's own records agree: none of the ten is build 3's). Every moved
+  corpus name is accounted for. Not explained: three questions, five targets (the refused queries, the grown SQL, the
+  casts).
