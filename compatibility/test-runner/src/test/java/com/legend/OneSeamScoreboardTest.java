@@ -661,7 +661,7 @@ class OneSeamScoreboardTest {
             long kindFlag = flagDoorRows().stream().filter(r -> FLAG_DOORS.containsKey(r)
                     && FLAG_DOORS.get(r).kind() == DoorKind.FLAG).count();
             b.append("function doors ").append(functionDoors.size()).append(" (").append(functionDoorRows().size())
-                    .append(" rows with their edge classes); flag doors of kind FLAG ").append(kindFlag)
+                    .append(" rows with their edge classes); flag doors (kind FLAG) ").append(kindFlag)
                     .append(" -> 0 (").append(flagDoorRows().size()).append(" rows of ").append(flagDoors.size())
                     .append(" code units, every kind); edge-only types checked outside the edge ")
                     .append(edgeOnlyCheckRows().size()).append(" -> 0 (")
@@ -935,16 +935,27 @@ class OneSeamScoreboardTest {
             "planner.Boundary.withModelText(java.lang.String, java.util.function.Function) <- com.legend.edge.wasm.EdgeBoundary",
             "planner.Folded.http(java.util.function.Supplier) <- com.legend.edge.wasm.EngineExports");
 
-    /** A flag door's kind: the DETECTION is mechanical, the KIND is a judgement a reviewer checks (below). */
+    /** A flag door's kind (the orchestrator's four, 2026-12-04): the DETECTION is mechanical, the KIND is a judgement a
+     *  reviewer checks in one line (below), the guard checking mechanically what it can. */
     enum DoorKind {
-        /** The value is a value of the user's program, the model or an error being written (a literal, an operator, a
-         *  multiplicity, a phase, connection data); the edge passes on what the code says, never a constant it chose. */
-        PROGRAM_DATA,
-        /** A code unit no class outside the edge calls: the value is the edge's by construction (checked: the guard fails
-         *  a row of this kind whose code unit gains a caller outside the edge). */
+        /** A value that is carried, written, bound or counted; no product or test-runner code chooses a behaviour by WHO
+         *  handed it: the program's, the model's, a request's own field, an error's phase, the plan's own reference, a
+         *  counter's key, a sample value bound to a parameter, connection data. */
+        DATA,
+        /** A code unit no class outside the edge calls: the value is the edge's by construction. Checked: a row of this
+         *  kind whose code unit gains a caller outside the edge fails. */
         EDGE_ALONE,
-        /** A value the door, the harness or an edition CHOOSES and that product or test-runner code then branches on:
-         *  who is asking, carried in data. The headline counts these, to zero. */
+        /** The code's edition, or an edition row's data, read by the type-checker's one reader: the ruled permanent
+         *  exception, not a flag (AGENTS.md, the six tenets, tenet 6's "One exception, the edition", the user,
+         *  2026-11-25: "Edition seems best of all options"). Checked: a row of this kind has a parameter typed
+         *  {@code compiler.spec.edition.Edition}, or its owner is {@code compiler.spec.edition.EditionRows} or nested in
+         *  it. */
+        EDITION,
+        /** A value the door, the harness or the edge CHOOSES and product or test-runner code branches on: who is asking,
+         *  carried in data. THE REVIEWER'S TEST: if a value of this parameter is passed ONLY by the edge or compatibility,
+         *  and the product's own callers never pass it, it is a flag; if the product's own callers pass every value the
+         *  edge passes, it is the product's own option (DATA). Each FLAG row's reason ends with its status: "to go: how",
+         *  or "for the user: what is asked". The headline counts these, to zero. */
         FLAG
     }
 
@@ -956,141 +967,163 @@ class OneSeamScoreboardTest {
      *  THIS GUARD HOLDS A LIST A PERSON KEEPS, said plainly: the rows are found from the compiled classes (a new row of any
      *  kind fails the build), but whether a row's value is the program's or a door's choice is a judgement -- no reading
      *  of the classes can tell a literal the program wrote from a constant a door chose -- so each kind is a reviewer's,
-     *  with its reason beside it. A new row is added with a dated note; a row of kind FLAG, or a row re-kinded FROM FLAG,
-     *  only on the user's word. Kinds proposed 2026-12-04 (build 5) and sent to the orchestrator before pinning; the
-     *  first reading on the working branch with builds 4 and 1 merged (105b8e4): 64 rows, 45 code units. */
+     *  with its reason beside it, and the guard checks mechanically what it can (EDGE_ALONE and EDITION). A new row is
+     *  added with a dated note; a row of kind FLAG, or a row re-kinded FROM FLAG, only on the user's word. The first
+     *  reading, 2026-12-04 (build 5), on the working branch with builds 4 and 1 merged (105b8e4): 64 rows, 45 code units;
+     *  the kinds as the orchestrator ruled them the same day (DATA 47, EDITION 7, FLAG 6, EDGE_ALONE 4). */
     static final Map<String, Kinded> FLAG_DOORS = Map.ofEntries(
             Map.entry("com.legend.Compiler.compileFailures(com.legend.protocol.Protocol$PureModelContextData, com.legend.compiler.spec.edition.Edition) <- com.legend.edge.ModelInput",
-                    new Kinded(DoorKind.FLAG, "the door sets the edition its code is typed in, read by the type-checker's reader (the edition seam: EDITION, if that kind is added)")),
+                    new Kinded(DoorKind.EDITION, "the door sets the edition its code is typed in, read by the type-checker's one reader")),
             Map.entry("com.legend.Compiler.compileFailures(java.lang.String, com.legend.parser.GrammarLevel, com.legend.compiler.spec.edition.Edition) <- com.legend.edge.ModelInput",
-                    new Kinded(DoorKind.FLAG, "the door chooses legend-engine's grammar and edition for the text; the parser and the type-checker branch on them")),
+                    new Kinded(DoorKind.FLAG, "the door's choice of grammar, read by the parser; the one-edition program's F02, 2026-12-03 (its edition, beside it, is the code's: tenet 6). Status: for the user: whether the grammar a text is written in is the code's own, as its edition is")),
             Map.entry("com.legend.Compiler.compileModel(java.lang.String, com.legend.parser.GrammarLevel) <- com.legend.edge.ModelInput",
-                    new Kinded(DoorKind.FLAG, "the door chooses the grammar the parser reads the text in (legend-engine's), the parser branches on it")),
+                    new Kinded(DoorKind.FLAG, "the door's choice of grammar, read by the parser; the one-edition program's F02, 2026-12-03. Status: for the user: whether the grammar a text is written in is the code's own, as its edition is")),
             Map.entry("com.legend.TypedQuery.inEdition(com.legend.compiler.spec.edition.Edition) <- com.legend.edge.EngineComparisons",
-                    new Kinded(DoorKind.EDGE_ALONE, "the door's admit setting its code's edition: the edition's one seam, called by the edge alone")),
+                    new Kinded(DoorKind.EDITION, "the door's admit setting its code's edition, read by the type-checker's one reader (called by the edge alone)")),
             Map.entry("com.legend.TypedQuery.inEdition(com.legend.compiler.spec.edition.Edition) <- com.legend.edge.PureComparisons",
-                    new Kinded(DoorKind.EDGE_ALONE, "the door's admit setting its code's edition: the edition's one seam, called by the edge alone")),
+                    new Kinded(DoorKind.EDITION, "the door's admit setting its code's edition, read by the type-checker's one reader (called by the edge alone)")),
             Map.entry("com.legend.database.Databases.dialect(com.legend.model.ConnectionDefinition$DatabaseType, java.util.List) <- com.legend.compat.HarnessText",
-                    new Kinded(DoorKind.PROGRAM_DATA, "the connection's database type: connection data, which the goal's table rules data, not a hook")),
+                    new Kinded(DoorKind.DATA, "the connection's database type: connection data, which the goal's table rules data, not a hook")),
             Map.entry("com.legend.database.PlanStyle.dialect(com.legend.model.ConnectionDefinition$DatabaseType) <- com.legend.edge.PureText",
-                    new Kinded(DoorKind.PROGRAM_DATA, "the connection's database type: connection data, which the goal's table rules data, not a hook")),
+                    new Kinded(DoorKind.DATA, "the connection's database type: connection data, which the goal's table rules data, not a hook")),
             Map.entry("com.legend.error.ModelException.<init>(com.legend.error.LegendCompileException$Phase, java.lang.String) <- com.legend.compat.UpstreamTestBodies",
-                    new Kinded(DoorKind.PROGRAM_DATA, "the phase of an error being written")),
+                    new Kinded(DoorKind.DATA, "the phase of an error being written")),
             Map.entry("com.legend.executionplan.DataStores.read(com.legend.executionplan.DataRef$Namespace, java.lang.String) <- com.legend.compat.CompatEdge",
-                    new Kinded(DoorKind.PROGRAM_DATA, "the namespace of the plan's own data reference, read as the plan's load read it")),
+                    new Kinded(DoorKind.DATA, "the namespace of the plan's own data reference, read as the plan's load read it")),
             Map.entry("com.legend.json.Json$Obj.getBoolOr(java.lang.String, boolean) <- com.legend.edge.TestDataRoutes",
-                    new Kinded(DoorKind.PROGRAM_DATA, "a field of the request, read with the JSON library's default")),
+                    new Kinded(DoorKind.DATA, "a field of the request, read with the JSON library's default")),
             Map.entry("com.legend.json.Json$Writer.writeBool(boolean) <- com.legend.edge.Presenter",
-                    new Kinded(DoorKind.PROGRAM_DATA, "a Boolean value the presenter writes")),
+                    new Kinded(DoorKind.DATA, "a Boolean value the presenter writes")),
             Map.entry("com.legend.json.Json.bool(boolean) <- com.legend.edge.Presenter",
-                    new Kinded(DoorKind.PROGRAM_DATA, "a Boolean value the presenter writes")),
+                    new Kinded(DoorKind.DATA, "a Boolean value the presenter writes")),
             Map.entry("com.legend.protocol.ModelComposer.model(com.legend.protocol.Protocol$PureModelContextData, com.legend.protocol.PureComposer$Style) <- com.legend.edge.PureV1Routes",
-                    new Kinded(DoorKind.FLAG, "the request's layout, PRETTY when it names none (upstream's default, the door's choice); the composer lays out by it")),
+                    new Kinded(DoorKind.FLAG, "PRETTY is passed by legend-engine's grammar route alone (upstream's default when the request names none); the product's own model print passes STANDARD. Status: to go: the product's model print takes the style as lite's query print does (then DATA)")),
             Map.entry("com.legend.protocol.PureComposer.lambda(com.legend.json.Json$Obj, com.legend.protocol.PureComposer$Style) <- com.legend.edge.PureV1Routes",
-                    new Kinded(DoorKind.FLAG, "the request's layout, PRETTY when it names none (upstream's default, the door's choice); the composer lays out by it")),
+                    new Kinded(DoorKind.DATA, "the product composer's own layout option, the request's field: lite's own query print (LiteV1Planning.queryPrint) passes both styles")),
             Map.entry("com.legend.protocol.PureComposer.lambda(java.lang.String, com.legend.protocol.PureComposer$Style) <- com.legend.edge.PureV1Routes",
                     new Kinded(DoorKind.EDGE_ALONE, "called by legend-engine's grammar route alone")),
             Map.entry("com.legend.sql.SqlExpr$Call.of(com.legend.sql.SqlFn, [Lcom.legend.sql.SqlExpr;) <- com.legend.edge.TestDataFetches",
-                    new Kinded(DoorKind.PROGRAM_DATA, "an operator of the statement the edge writes")),
+                    new Kinded(DoorKind.DATA, "an operator of the statement the edge writes")),
             Map.entry("com.legend.sql.SqlExpr$Call.of(com.legend.sql.SqlFn, [Lcom.legend.sql.SqlExpr;) <- com.legend.edge.TestDataRoutes",
-                    new Kinded(DoorKind.PROGRAM_DATA, "an operator of the statement the edge writes")),
+                    new Kinded(DoorKind.DATA, "an operator of the statement the edge writes")),
             Map.entry("com.legend.sql.SqlExpr$Column.physical(java.lang.String, java.lang.String, boolean) <- com.legend.edge.TestDataFetches",
-                    new Kinded(DoorKind.PROGRAM_DATA, "whether the column was declared quoted (the allocation's quoted alias)")),
+                    new Kinded(DoorKind.DATA, "whether the column was declared quoted (the allocation's quoted alias)")),
             Map.entry("com.legend.test.Audience.options(boolean) <- com.legend.compat.ServiceTestRunner",
-                    new Kinded(DoorKind.FLAG, "the harness's session policy (shared or private), handed to the audience's own options; the product's audience ignores it")),
+                    new Kinded(DoorKind.FLAG, "the harness's session policy (FRESH_PER_TEST, or the test's effects) handed to the audience's own options; the product's audience ignores it. Status: to go: the harness's audience makes its session choice itself")),
             Map.entry("com.legend.testdatagen.TestDataGenerator.onDate(java.lang.String, com.legend.model.DatabaseDefinition$TableDefinition, java.lang.String, com.legend.sql.SqlFn, java.lang.String) <- com.legend.edge.TestDataFetches",
-                    new Kinded(DoorKind.PROGRAM_DATA, "a comparison operator of the milestoning filter the edge writes")),
+                    new Kinded(DoorKind.DATA, "a comparison operator of the milestoning filter the edge writes")),
             Map.entry("com.legend.testdatagen.TestDataPlanner.plan(com.legend.compiler.element.ModelContext, com.legend.protocol.spec.LambdaFunction, java.lang.String, java.util.List, com.legend.testdatagen.TestDataGenerator$MilestoningDates, boolean, com.legend.testdatagen.TestDataPlanner$Views, com.legend.testdatagen.TestDataPlanner$Seed, com.legend.testdatagen.LitePrinting) <- com.legend.edge.TestDataRoutes",
-                    new Kinded(DoorKind.PROGRAM_DATA, "the request's own hashStrings")),
+                    new Kinded(DoorKind.DATA, "the request's own hashStrings")),
             Map.entry("com.legend.testdatagen.TestDataPlanner.seed(com.legend.compiler.element.ModelContext, com.legend.protocol.spec.LambdaFunction, java.lang.String, boolean, com.legend.testdatagen.TestDataPlanner$Queries) <- com.legend.edge.TestDataRoutes",
-                    new Kinded(DoorKind.FLAG, "the route's constant viewRoot=true (the test runner passes false); the planner words its refusal by it")),
+                    new Kinded(DoorKind.FLAG, "viewRoot=true is passed by legend-engine's test-data route alone (the test runner passes false); the planner words its refusal by it. Status: to go: the route words its own refusal (the presenter), the planner refusing one way")),
             Map.entry("com.legend.testexecutionplan.TestCensus.inc(com.legend.testexecutionplan.TestCensus$Key) <- com.legend.compat.CompiledPureHostForms",
-                    new Kinded(DoorKind.FLAG, "a census counter's key the compatibility host form chooses; the census counts it and never branches (no other kind is true in one line)")),
+                    new Kinded(DoorKind.DATA, "a counter's key: the census counts it, nothing branches on it")),
             Map.entry("com.legend.values.PureDateLiteral$Precision.atLeast(com.legend.values.PureDateLiteral$Precision) <- com.legend.edge.Presenter",
-                    new Kinded(DoorKind.PROGRAM_DATA, "the precision of the date value being written")),
+                    new Kinded(DoorKind.DATA, "the precision of the date value being written")),
             Map.entry("com.legend.values.PureDateLiteral$Precision.atLeast(com.legend.values.PureDateLiteral$Precision) <- com.legend.edge.PureValueText",
-                    new Kinded(DoorKind.PROGRAM_DATA, "the precision of the date value being written")),
+                    new Kinded(DoorKind.DATA, "the precision of the date value being written")),
             Map.entry("record com.legend.compiler.spec.edition.EditionRows$WhenTyped.<init>(com.legend.compiler.spec.edition.EditionRows$Fact, com.legend.model.FunctionId) <- com.legend.edge.EngineEditionRows",
-                    new Kinded(DoorKind.EDGE_ALONE, "the edition rows' own data, made by the editions' rows alone")),
+                    new Kinded(DoorKind.EDITION, "an edition row's own data, read by the type-checker's one reader")),
             Map.entry("record com.legend.compiler.spec.edition.EditionRows$WhenTyped.<init>(com.legend.compiler.spec.edition.EditionRows$Fact, com.legend.model.FunctionId) <- com.legend.edge.PureEditionRows",
-                    new Kinded(DoorKind.EDGE_ALONE, "the edition rows' own data, made by the editions' rows alone")),
+                    new Kinded(DoorKind.EDITION, "an edition row's own data, read by the type-checker's one reader")),
             Map.entry("record com.legend.compiler.spec.edition.EditionRows$WhenTyped.<init>(com.legend.compiler.spec.edition.EditionRows$Fact, com.legend.model.FunctionId) <- com.legend.edge.UpstreamTies",
-                    new Kinded(DoorKind.EDGE_ALONE, "the edition rows' own data, made by the editions' rows alone")),
+                    new Kinded(DoorKind.EDITION, "an edition row's own data, read by the type-checker's one reader")),
             Map.entry("record com.legend.compiler.spec.edition.EditionRows$WhenTyped.<init>(com.legend.compiler.spec.edition.EditionRows$Fact, com.legend.model.FunctionId, java.lang.String) <- com.legend.edge.EmptyCellTexts",
-                    new Kinded(DoorKind.FLAG, "an edition row's fact, chosen by the edition and read by the type-checker's reader (the edition seam: EDITION, if that kind is added)")),
+                    new Kinded(DoorKind.EDITION, "an edition row's own data, read by the type-checker's one reader")),
             Map.entry("record com.legend.compiler.spec.typed.ExecutionContext$PostProcessors.<init>(java.util.Map, boolean, boolean) <- com.legend.compat.SqlTextAtTheDoor",
-                    new Kinded(DoorKind.FLAG, "the door installs legend-engine's nonExecutable post-processor the program never wrote; the planner applies it (ProductStatements, BodyPlanner)")),
+                    new Kinded(DoorKind.FLAG, "the door installs legend-engine's nonExecutable post-processor the program never wrote, and the planner applies it (ProductStatements, BodyPlanner). Status: for the user: what it does and whether it can go (asked of build 1's session)")),
             Map.entry("record com.legend.compiler.spec.typed.ExecutionContext.<init>(java.util.Optional, java.util.Optional, java.util.List, java.util.Map, java.util.List, java.util.List, com.legend.compiler.spec.typed.ExecutionContext$PlanConnection, boolean, java.lang.String, java.lang.String, com.legend.compiler.spec.typed.TypedNewInstance, java.lang.String, boolean, java.util.List, com.legend.compiler.spec.typed.ExecutionContext$PostProcessors, java.util.Set) <- com.legend.compat.SqlTextAtTheDoor",
-                    new Kinded(DoorKind.PROGRAM_DATA, "a copy of the program's own context, its booleans as written; the door's choice is the PostProcessors row")),
+                    new Kinded(DoorKind.DATA, "a copy of the program's own context, its booleans as written; the door's choice is the PostProcessors row")),
             Map.entry("record com.legend.compiler.spec.typed.TypedCBoolean.<init>(boolean, com.legend.compiler.element.type.ExprType) <- com.legend.compat.LineageTreeLines",
-                    new Kinded(DoorKind.PROGRAM_DATA, "the lineage function's own default for an argument the program leaves out")),
+                    new Kinded(DoorKind.DATA, "the lineage function's own default for an argument the program leaves out")),
             Map.entry("record com.legend.compiler.spec.typed.TypedCBoolean.<init>(boolean, com.legend.compiler.element.type.ExprType) <- com.legend.compat.SqlTextReferee",
-                    new Kinded(DoorKind.FLAG, "the referee's sample value for a Boolean parameter its replay binds, not the program's")),
+                    new Kinded(DoorKind.DATA, "a sample value the referee's replay binds to a Boolean parameter")),
             Map.entry("record com.legend.compiler.spec.typed.TypedCBoolean.<init>(boolean, com.legend.compiler.element.type.ExprType) <- com.legend.compat.UpstreamPrints",
-                    new Kinded(DoorKind.PROGRAM_DATA, "a value the run answered, read back as a literal")),
+                    new Kinded(DoorKind.DATA, "a value the run answered, read back as a literal")),
             Map.entry("record com.legend.compiler.spec.typed.TypedCBoolean.<init>(boolean, com.legend.compiler.element.type.ExprType) <- com.legend.edge.PureCrossTypes",
-                    new Kinded(DoorKind.PROGRAM_DATA, "legend-pure's answer to a cross-type comparison the program wrote: false, as its edition defines it (the door's ruled rewrite)")),
+                    new Kinded(DoorKind.DATA, "legend-pure's answer to a cross-type comparison the program wrote: false, as its edition defines it (the door's ruled rewrite)")),
             Map.entry("record com.legend.compiler.spec.typed.TypedCrossTypeComparison.<init>(com.legend.compiler.spec.typed.TypedSpec, com.legend.compiler.spec.typed.TypedCrossTypeComparison$Kind, java.lang.String, com.legend.compiler.element.type.Type, com.legend.compiler.element.type.Type, com.legend.protocol.SourceInfo) <- com.legend.edge.PureCrossTypes",
-                    new Kinded(DoorKind.PROGRAM_DATA, "the comparison's kind, computed by the product (EqualityClasses.heldCrossing) from the call the program wrote")),
+                    new Kinded(DoorKind.DATA, "the comparison's kind, computed by the product (EqualityClasses.heldCrossing) from the call the program wrote")),
             Map.entry("record com.legend.executionplan.ExecutionPlan$Column.<init>(java.lang.String, java.lang.String, com.legend.executionplan.ExecutionPlan$Multiplicity, java.lang.String, com.legend.sql.SqlDdl$ColumnType, com.legend.executionplan.ExecutionPlan$Precision) <- com.legend.edge.PureV1Writer",
-                    new Kinded(DoorKind.PROGRAM_DATA, "a result column's multiplicity and precision")),
+                    new Kinded(DoorKind.DATA, "a result column's multiplicity and precision")),
             Map.entry("record com.legend.model.ConnectionDefinition.<init>(java.lang.String, java.lang.String, com.legend.model.ConnectionDefinition$DatabaseType, com.legend.model.ConnectionSpecification, com.legend.model.AuthenticationSpec) <- com.legend.compat.ServiceTestRunner",
-                    new Kinded(DoorKind.PROGRAM_DATA, "the test runtime's connection: connection data, which the goal's table rules data, not a hook")),
+                    new Kinded(DoorKind.DATA, "the test runtime's connection: connection data, which the goal's table rules data, not a hook")),
             Map.entry("record com.legend.model.RelationalOperation$BooleanOp.<init>(com.legend.model.RelationalOperation, com.legend.model.LogicalOp, com.legend.model.RelationalOperation) <- com.legend.edge.TestDataFetches",
-                    new Kinded(DoorKind.PROGRAM_DATA, "the mapping's own operator, copied")),
+                    new Kinded(DoorKind.DATA, "the mapping's own operator, copied")),
             Map.entry("record com.legend.model.RelationalOperation$Comparison.<init>(com.legend.model.RelationalOperation, com.legend.model.ComparisonOp, com.legend.model.RelationalOperation) <- com.legend.edge.TestDataFetches",
-                    new Kinded(DoorKind.PROGRAM_DATA, "the mapping's own operator, copied")),
+                    new Kinded(DoorKind.DATA, "the mapping's own operator, copied")),
             Map.entry("record com.legend.protocol.spec.AppliedFunction.<init>(java.lang.String, java.util.List, java.util.List, com.legend.protocol.SourceInfo, boolean, boolean, boolean) <- com.legend.compat.UpstreamPrints",
-                    new Kinded(DoorKind.PROGRAM_DATA, "how a call of the program the door's rewrite writes is spelled (property call, grouped, infix): plainly")),
+                    new Kinded(DoorKind.DATA, "how a call of the program the door's rewrite writes is spelled (property call, grouped, infix): plainly")),
             Map.entry("record com.legend.protocol.spec.KeyExpression.<init>(com.legend.protocol.spec.ValueSpecification, boolean, boolean) <- com.legend.compat.UpstreamPrints",
-                    new Kinded(DoorKind.PROGRAM_DATA, "how a key of the program the door's rewrite writes is spelled (isAdd, isLocal): plainly")),
+                    new Kinded(DoorKind.DATA, "how a key of the program the door's rewrite writes is spelled (isAdd, isLocal): plainly")),
             Map.entry("record com.legend.sql.SqlDdl$CreateSchema.<init>(java.lang.String, boolean) <- com.legend.edge.EnginePlans",
-                    new Kinded(DoorKind.PROGRAM_DATA, "the statement's own IF NOT EXISTS")),
+                    new Kinded(DoorKind.DATA, "the statement's own IF NOT EXISTS")),
             Map.entry("record com.legend.sql.SqlDdl$CreateSchema.<init>(java.lang.String, boolean) <- com.legend.edge.EngineSeedText",
-                    new Kinded(DoorKind.PROGRAM_DATA, "the statement's own IF NOT EXISTS")),
+                    new Kinded(DoorKind.DATA, "the statement's own IF NOT EXISTS")),
             Map.entry("record com.legend.sql.SqlDdl$DropSchema.<init>(java.lang.String, boolean) <- com.legend.edge.EnginePlans",
                     new Kinded(DoorKind.EDGE_ALONE, "made by the edge alone (EdgeOnlyDataTest's READ_API row)")),
             Map.entry("record com.legend.sql.SqlDdl$DropSchema.<init>(java.lang.String, boolean) <- com.legend.edge.EngineSeedText",
                     new Kinded(DoorKind.EDGE_ALONE, "made by the edge alone (EdgeOnlyDataTest's READ_API row)")),
             Map.entry("record com.legend.sql.SqlExpr$BoolLit.<init>(boolean) <- com.legend.edge.EngineSeedText",
-                    new Kinded(DoorKind.PROGRAM_DATA, "a Boolean literal of the statement the edge writes")),
+                    new Kinded(DoorKind.DATA, "a Boolean literal of the statement the edge writes")),
             Map.entry("record com.legend.sql.SqlExpr$BoolLit.<init>(boolean) <- com.legend.edge.TestDataFetches",
-                    new Kinded(DoorKind.PROGRAM_DATA, "a Boolean literal of the statement the edge writes")),
+                    new Kinded(DoorKind.DATA, "a Boolean literal of the statement the edge writes")),
             Map.entry("record com.legend.sql.SqlExpr$Call.<init>(com.legend.sql.SqlFn, java.util.List) <- com.legend.edge.InProtocol",
-                    new Kinded(DoorKind.PROGRAM_DATA, "an operator of the statement the edge writes")),
+                    new Kinded(DoorKind.DATA, "an operator of the statement the edge writes")),
             Map.entry("record com.legend.sql.SqlExpr$Call.<init>(com.legend.sql.SqlFn, java.util.List) <- com.legend.edge.PlanEnumForm",
-                    new Kinded(DoorKind.PROGRAM_DATA, "an operator of the statement the edge writes")),
+                    new Kinded(DoorKind.DATA, "an operator of the statement the edge writes")),
             Map.entry("record com.legend.sql.SqlExpr$Case.<init>(java.util.List, com.legend.sql.SqlExpr, com.legend.sql.SqlExpr$Reason) <- com.legend.edge.PlanEnumForm",
-                    new Kinded(DoorKind.PROGRAM_DATA, "why the CASE stands in the statement: copied, or its declared type")),
+                    new Kinded(DoorKind.DATA, "why the CASE stands in the statement: copied, or its declared type")),
             Map.entry("record com.legend.sql.SqlExpr$Case.<init>(java.util.List, com.legend.sql.SqlExpr, com.legend.sql.SqlExpr$Reason) <- com.legend.edge.TestDataRoutes",
-                    new Kinded(DoorKind.PROGRAM_DATA, "why the CASE stands in the statement: copied, or its declared type")),
+                    new Kinded(DoorKind.DATA, "why the CASE stands in the statement: copied, or its declared type")),
             Map.entry("record com.legend.sql.SqlExpr$Cast.<init>(com.legend.sql.SqlExpr, com.legend.sql.SqlType, com.legend.sql.SqlExpr$Reason) <- com.legend.edge.PlanEnumForm",
-                    new Kinded(DoorKind.PROGRAM_DATA, "why the cast stands in the statement: copied, or its declared type")),
+                    new Kinded(DoorKind.DATA, "why the cast stands in the statement: copied, or its declared type")),
             Map.entry("record com.legend.sql.SqlExpr$Cast.<init>(com.legend.sql.SqlExpr, com.legend.sql.SqlType, com.legend.sql.SqlExpr$Reason) <- com.legend.edge.TestDataRoutes",
-                    new Kinded(DoorKind.PROGRAM_DATA, "why the cast stands in the statement: copied, or its declared type")),
+                    new Kinded(DoorKind.DATA, "why the cast stands in the statement: copied, or its declared type")),
             Map.entry("record com.legend.sql.SqlExpr$JsonArrayAgg$Key.<init>(com.legend.sql.SqlExpr, boolean) <- com.legend.edge.TestDataRoutes",
-                    new Kinded(DoorKind.PROGRAM_DATA, "the aggregate's own sort direction")),
+                    new Kinded(DoorKind.DATA, "the aggregate's own sort direction")),
             Map.entry("record com.legend.sql.SqlExpr$PlanParam.<init>(java.lang.String, com.legend.sql.SqlExpr$PlanParam$ValueType, boolean, com.legend.sql.TypeFact, com.legend.sql.DeclaredKind) <- com.legend.edge.EngineParams",
-                    new Kinded(DoorKind.PROGRAM_DATA, "the parameter's declared value class and optionality, the program's")),
+                    new Kinded(DoorKind.DATA, "the parameter's declared value class and optionality, the program's")),
             Map.entry("record com.legend.sql.SqlSelect.<init>(java.util.List, boolean, com.legend.sql.SqlSource, com.legend.sql.SqlExpr, java.util.List, com.legend.sql.SqlExpr, com.legend.sql.SqlExpr, java.util.List, java.lang.Long, java.lang.Long, java.util.List) <- com.legend.edge.EngineAllocations",
-                    new Kinded(DoorKind.PROGRAM_DATA, "the statement's own DISTINCT")),
+                    new Kinded(DoorKind.DATA, "the statement's own DISTINCT")),
             Map.entry("record com.legend.sql.SqlSelect.<init>(java.util.List, boolean, com.legend.sql.SqlSource, com.legend.sql.SqlExpr, java.util.List, com.legend.sql.SqlExpr, com.legend.sql.SqlExpr, java.util.List, java.lang.Long, java.lang.Long, java.util.List) <- com.legend.edge.PlanEnumForm",
-                    new Kinded(DoorKind.PROGRAM_DATA, "the statement's own DISTINCT")),
+                    new Kinded(DoorKind.DATA, "the statement's own DISTINCT")),
             Map.entry("record com.legend.sql.SqlSelect.<init>(java.util.List, boolean, com.legend.sql.SqlSource, com.legend.sql.SqlExpr, java.util.List, com.legend.sql.SqlExpr, com.legend.sql.SqlExpr, java.util.List, java.lang.Long, java.lang.Long, java.util.List) <- com.legend.edge.PlanText",
-                    new Kinded(DoorKind.PROGRAM_DATA, "the statement's own DISTINCT")),
+                    new Kinded(DoorKind.DATA, "the statement's own DISTINCT")),
             Map.entry("record com.legend.sql.SqlSelect.<init>(java.util.List, boolean, com.legend.sql.SqlSource, com.legend.sql.SqlExpr, java.util.List, com.legend.sql.SqlExpr, com.legend.sql.SqlExpr, java.util.List, java.lang.Long, java.lang.Long, java.util.List) <- com.legend.edge.TestDataFetches",
-                    new Kinded(DoorKind.PROGRAM_DATA, "the statement's own DISTINCT")),
+                    new Kinded(DoorKind.DATA, "the statement's own DISTINCT")),
             Map.entry("record com.legend.sql.SqlSelect.<init>(java.util.List, boolean, com.legend.sql.SqlSource, com.legend.sql.SqlExpr, java.util.List, com.legend.sql.SqlExpr, com.legend.sql.SqlExpr, java.util.List, java.lang.Long, java.lang.Long, java.util.List) <- com.legend.edge.TestDataRoutes",
-                    new Kinded(DoorKind.PROGRAM_DATA, "the statement's own DISTINCT")),
+                    new Kinded(DoorKind.DATA, "the statement's own DISTINCT")),
             Map.entry("record com.legend.sql.SqlSource$Join.<init>(com.legend.sql.SqlSource, com.legend.sql.SqlSource, com.legend.sql.SqlSource$Join$Kind, com.legend.sql.SqlExpr) <- com.legend.edge.PlanText",
-                    new Kinded(DoorKind.PROGRAM_DATA, "the join's own kind")),
+                    new Kinded(DoorKind.DATA, "the join's own kind")),
             Map.entry("record com.legend.sql.SqlSource$Join.<init>(com.legend.sql.SqlSource, com.legend.sql.SqlSource, com.legend.sql.SqlSource$Join$Kind, com.legend.sql.SqlExpr) <- com.legend.edge.TestDataFetches",
-                    new Kinded(DoorKind.PROGRAM_DATA, "the join's own kind")),
+                    new Kinded(DoorKind.DATA, "the join's own kind")),
             Map.entry("record com.legend.testexecutionplan.PrintedAnswer$BooleanValue.<init>(java.lang.Boolean) <- com.legend.compat.PrintedSides",
                     new Kinded(DoorKind.EDGE_ALONE, "made by the edge alone (the ruled hook EdgeHearing#printed's answer, build C)")));
 
     /** M6's headline: the rows of kind FLAG (target none). */
-    static final int FLAG_DOORS_OF_KIND_FLAG = 11;   // 2026-12-04, build 5's first reading (105b8e4)
+    static final int FLAG_DOORS_OF_KIND_FLAG = 6;   // 2026-12-04, build 5's first reading (105b8e4), the orchestrator's kinds
+
+    /** Whether {@code door} is the edition's, mechanically: a parameter typed {@code Edition}, or an owner that is
+     *  {@code EditionRows} or nested in it. */
+    static boolean editionShaped(Door door) {
+        String owner = door.owner();
+        if (owner.equals("com.legend.compiler.spec.edition.EditionRows")
+                || owner.startsWith("com.legend.compiler.spec.edition.EditionRows$")) {
+            return true;
+        }
+        String what = door.what();
+        int open = what.lastIndexOf('(');
+        if (open < 0) {
+            return false;
+        }
+        for (String p : what.substring(open + 1, what.length() - 1).split(", ")) {
+            if (p.equals("com.legend.compiler.spec.edition.Edition")) {
+                return true;
+            }
+        }
+        return false;
+    }
 
     /** M7: the edge-only types checked outside the edge ("type <- checking class (kind)"); target none. */
     static final Set<String> EDGE_ONLY_CHECKS = Set.of(
@@ -1268,6 +1301,10 @@ class OneSeamScoreboardTest {
                 Kinded k = FLAG_DOORS.get(row);
                 if (k != null && k.kind() == DoorKind.EDGE_ALONE && d.productCalls()) {
                     moves.append("\n  KINDED EDGE_ALONE BUT CALLED OUTSIDE THE EDGE (re-kind it, with a dated note): ")
+                            .append(row);
+                }
+                if (k != null && k.kind() == DoorKind.EDITION && !editionShaped(d)) {
+                    moves.append("\n  KINDED EDITION BUT NO EDITION OR EDITION ROW IN ITS SIGNATURE (re-kind it): ")
                             .append(row);
                 }
             }

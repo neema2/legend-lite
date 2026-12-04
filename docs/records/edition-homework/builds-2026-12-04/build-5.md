@@ -18,7 +18,7 @@ On the working branch with builds 4 and 1 merged (`105b8e4`), the guard's first 
 ```
 calls from outside a hook's place 197 -> 0 (17 of them through an instance wrapper); flags 24 -> 0; hook types 30, each listed (9 with a place, 21 UNPLACED)
 ways into each point: AFTER_INLINING 5 -> 1; DOOR_INPUT 0 -> 1; HARNESS 0 -> 1;  (layers, reported: PRESENTER 24; TYPE_CHECKER 17;)
-function doors 13 (17 rows with their edge classes); flag doors of kind FLAG 11 -> 0 (64 rows of 45 code units, every kind); edge-only types checked outside the edge 15 -> 0 (4 more held by EdgeOnlyDataTest, 6 at their hook's place)
+function doors 13 (17 rows with their edge classes); flag doors (kind FLAG) 6 -> 0 (64 rows of 45 code units, every kind); edge-only types checked outside the edge 15 -> 0 (4 more held by EdgeOnlyDataTest, 6 at their hook's place)
 ```
 
 The first shrinks, with the same measure (the guard copied into a scratch worktree at each commit, nothing committed
@@ -81,11 +81,8 @@ those (a `Comparator`); a function handed over inside a collection or an `Object
 **M6. The flag doors (blind spot 2).** Every method or constructor of ours outside the edge with a parameter (a record's
 component among them) typed `boolean`, `Boolean` or an enumeration declared outside the edge, that an edge class calls.
 Rows "(signature) <- (the edge's top-level class)". Every row is pinned, and every row carries a KIND and a one-line
-reason (the orchestrator's ruling, 2026-12-04): `PROGRAM_DATA` (a value of the user's program, the model or an error
-being written: a literal, an operator, a multiplicity, a phase, connection data; the edge passes on what the code says),
-`EDGE_ALONE` (a code unit no class outside the edge calls: the value is the edge's by construction, checked by the
-guard), `FLAG` (a value the door, the harness or an edition CHOOSES and that product or test-runner code then branches
-on). The headline counts the rows of kind FLAG, to zero. THIS IS THE ONE PLACE THE GUARD HOLDS A LIST A PERSON KEEPS:
+reason (the orchestrator's ruling, 2026-12-04): `DATA`, `EDGE_ALONE`, `EDITION` or `FLAG`, defined in the section on
+the flag doors below. The headline counts the rows of kind FLAG, to zero. THIS IS THE ONE PLACE THE GUARD HOLDS A LIST A PERSON KEEPS:
 the detection is mechanical (a new row of any kind fails), the kind is a judgement a reviewer checks, because no reading
 of the classes can tell a literal the program wrote from a constant a door chose. A new row is added with a dated note; a
 FLAG row, or a row re-kinded from FLAG, only on the user's word. The table of all 64 rows with their kinds is below.
@@ -140,79 +137,90 @@ checklist's, in every build's audit.
 
 ## The flag doors (M6), each row with its kind
 
-Counts: PROGRAM_DATA 44, FLAG 11, EDGE_ALONE 9 (64 rows, 45 code units). Proposed by this build and sent to the
-orchestrator before pinning; the kinds are a reviewer's, each with its reason. Three FLAG rows (1, 2 and 9 below) and two
-EDGE_ALONE rows (`TypedQuery.inEdition`) are THE EDITION, the ruled permanent switch (meaning follows the code; read by
-the type-checker alone): as FLAG they keep the headline from reaching zero. Proposed to the user: a fourth kind, EDITION
-("the code's edition, or an edition row's data, read by the type-checker's reader alone"); with it the FLAG rows read 9
-(8 if the grammar level is ruled part of the door's admit).
+The orchestrator's four kinds (2026-12-04), each checkable in one line:
+- `DATA`: a value that is carried, written, bound or counted; no product or test-runner code chooses a behaviour by WHO
+  handed it.
+- `EDGE_ALONE`: a code unit no class outside the edge calls (checked by the guard).
+- `EDITION`: the code's edition, or an edition row's data, read by the type-checker's one reader -- the ruled permanent
+  exception (`AGENTS.md`, tenet 6, 2026-11-25), not a flag (checked: a parameter typed `Edition`, or an owner that is
+  `EditionRows` or nested in it).
+- `FLAG`: a value the door, the harness or the edge CHOOSES and product or test-runner code branches on. The reviewer's
+  test: if a value is passed ONLY by the edge or compatibility and the product's own callers never pass it, it is a
+  flag; if the product's own callers pass every value the edge passes, it is the product's own option (`DATA`). Each FLAG
+  row says its status: "to go: how" or "for the user: what is asked".
 
-| # | Row: (signature) <- (the edge's class) | Kind | Reason |
+Counts: DATA 47, EDITION 7, FLAG 6, EDGE_ALONE 4 (64 rows, 45 code units). The headline: "flag doors (kind FLAG) 6 ->
+0". The `PureComposer.Style` check the orchestrator asked for: lite's own query print (`LiteV1Planning.queryPrint`) passes
+both styles to `PureComposer.lambda(Json$Obj, Style)`, so that row is DATA; the product's model print passes `STANDARD`
+alone and `PRETTY` reaches `ModelComposer.model(PureModelContextData, Style)` from legend-engine's grammar route alone, so
+that row is FLAG.
+
+| # | Row: (signature) <- (the edge's class) | Kind | Reason (a FLAG row's with its status) |
 |---|---|---|---|
-| 1 | `Compiler.compileFailures(protocol.Protocol$PureModelContextData, compiler.spec.edition.Edition) <- edge.ModelInput` | FLAG | the door sets the edition its code is typed in, read by the type-checker's reader (the edition seam: EDITION, if that kind is added) |
-| 2 | `Compiler.compileFailures(java.lang.String, parser.GrammarLevel, compiler.spec.edition.Edition) <- edge.ModelInput` | FLAG | the door chooses legend-engine's grammar and edition for the text; the parser and the type-checker branch on them |
-| 3 | `Compiler.compileModel(java.lang.String, parser.GrammarLevel) <- edge.ModelInput` | FLAG | the door chooses the grammar the parser reads the text in (legend-engine's), the parser branches on it |
-| 4 | `protocol.ModelComposer.model(protocol.Protocol$PureModelContextData, protocol.PureComposer$Style) <- edge.PureV1Routes` | FLAG | the request's layout, PRETTY when it names none (upstream's default, the door's choice); the composer lays out by it |
-| 5 | `protocol.PureComposer.lambda(json.Json$Obj, protocol.PureComposer$Style) <- edge.PureV1Routes` | FLAG | the request's layout, PRETTY when it names none (upstream's default, the door's choice); the composer lays out by it |
-| 6 | `test.Audience.options(boolean) <- compat.ServiceTestRunner` | FLAG | the harness's session policy (shared or private), handed to the audience's own options; the product's audience ignores it |
-| 7 | `testdatagen.TestDataPlanner.seed(compiler.element.ModelContext, protocol.spec.LambdaFunction, java.lang.String, boolean, testdatagen.TestDataPlanner$Queries) <- edge.TestDataRoutes` | FLAG | the route's constant viewRoot=true (the test runner passes false); the planner words its refusal by it |
-| 8 | `testexecutionplan.TestCensus.inc(testexecutionplan.TestCensus$Key) <- compat.CompiledPureHostForms` | FLAG | a census counter's key the compatibility host form chooses; the census counts it and never branches (no other kind is true in one line) |
-| 9 | `record compiler.spec.edition.EditionRows$WhenTyped.<init>(compiler.spec.edition.EditionRows$Fact, model.FunctionId, java.lang.String) <- edge.EmptyCellTexts` | FLAG | an edition row's fact, chosen by the edition and read by the type-checker's reader (the edition seam: EDITION, if that kind is added) |
-| 10 | `record compiler.spec.typed.ExecutionContext$PostProcessors.<init>(java.util.Map, boolean, boolean) <- compat.SqlTextAtTheDoor` | FLAG | the door installs legend-engine's nonExecutable post-processor the program never wrote; the planner applies it (ProductStatements, BodyPlanner) |
-| 11 | `record compiler.spec.typed.TypedCBoolean.<init>(boolean, compiler.element.type.ExprType) <- compat.SqlTextReferee` | FLAG | the referee's sample value for a Boolean parameter its replay binds, not the program's |
-| 12 | `TypedQuery.inEdition(compiler.spec.edition.Edition) <- edge.EngineComparisons` | EDGE_ALONE | the door's admit setting its code's edition: the edition's one seam, called by the edge alone |
-| 13 | `TypedQuery.inEdition(compiler.spec.edition.Edition) <- edge.PureComparisons` | EDGE_ALONE | the door's admit setting its code's edition: the edition's one seam, called by the edge alone |
+| 1 | `Compiler.compileFailures(java.lang.String, parser.GrammarLevel, compiler.spec.edition.Edition) <- edge.ModelInput` | FLAG | the door's choice of grammar, read by the parser; the one-edition program's F02, 2026-12-03 (its edition, beside it, is the code's: tenet 6). Status: for the user: whether the grammar a text is written in is the code's own, as its edition is |
+| 2 | `Compiler.compileModel(java.lang.String, parser.GrammarLevel) <- edge.ModelInput` | FLAG | the door's choice of grammar, read by the parser; the one-edition program's F02, 2026-12-03. Status: for the user: whether the grammar a text is written in is the code's own, as its edition is |
+| 3 | `protocol.ModelComposer.model(protocol.Protocol$PureModelContextData, protocol.PureComposer$Style) <- edge.PureV1Routes` | FLAG | PRETTY is passed by legend-engine's grammar route alone (upstream's default when the request names none); the product's own model print passes STANDARD. Status: to go: the product's model print takes the style as lite's query print does (then DATA) |
+| 4 | `test.Audience.options(boolean) <- compat.ServiceTestRunner` | FLAG | the harness's session policy (FRESH_PER_TEST, or the test's effects) handed to the audience's own options; the product's audience ignores it. Status: to go: the harness's audience makes its session choice itself |
+| 5 | `testdatagen.TestDataPlanner.seed(compiler.element.ModelContext, protocol.spec.LambdaFunction, java.lang.String, boolean, testdatagen.TestDataPlanner$Queries) <- edge.TestDataRoutes` | FLAG | viewRoot=true is passed by legend-engine's test-data route alone (the test runner passes false); the planner words its refusal by it. Status: to go: the route words its own refusal (the presenter), the planner refusing one way |
+| 6 | `record compiler.spec.typed.ExecutionContext$PostProcessors.<init>(java.util.Map, boolean, boolean) <- compat.SqlTextAtTheDoor` | FLAG | the door installs legend-engine's nonExecutable post-processor the program never wrote, and the planner applies it (ProductStatements, BodyPlanner). Status: for the user: what it does and whether it can go (asked of build 1's session) |
+| 7 | `Compiler.compileFailures(protocol.Protocol$PureModelContextData, compiler.spec.edition.Edition) <- edge.ModelInput` | EDITION | the door sets the edition its code is typed in, read by the type-checker's one reader |
+| 8 | `TypedQuery.inEdition(compiler.spec.edition.Edition) <- edge.EngineComparisons` | EDITION | the door's admit setting its code's edition, read by the type-checker's one reader (called by the edge alone) |
+| 9 | `TypedQuery.inEdition(compiler.spec.edition.Edition) <- edge.PureComparisons` | EDITION | the door's admit setting its code's edition, read by the type-checker's one reader (called by the edge alone) |
+| 10 | `record compiler.spec.edition.EditionRows$WhenTyped.<init>(compiler.spec.edition.EditionRows$Fact, model.FunctionId) <- edge.EngineEditionRows` | EDITION | an edition row's own data, read by the type-checker's one reader |
+| 11 | `record compiler.spec.edition.EditionRows$WhenTyped.<init>(compiler.spec.edition.EditionRows$Fact, model.FunctionId) <- edge.PureEditionRows` | EDITION | an edition row's own data, read by the type-checker's one reader |
+| 12 | `record compiler.spec.edition.EditionRows$WhenTyped.<init>(compiler.spec.edition.EditionRows$Fact, model.FunctionId) <- edge.UpstreamTies` | EDITION | an edition row's own data, read by the type-checker's one reader |
+| 13 | `record compiler.spec.edition.EditionRows$WhenTyped.<init>(compiler.spec.edition.EditionRows$Fact, model.FunctionId, java.lang.String) <- edge.EmptyCellTexts` | EDITION | an edition row's own data, read by the type-checker's one reader |
 | 14 | `protocol.PureComposer.lambda(java.lang.String, protocol.PureComposer$Style) <- edge.PureV1Routes` | EDGE_ALONE | called by legend-engine's grammar route alone |
-| 15 | `record compiler.spec.edition.EditionRows$WhenTyped.<init>(compiler.spec.edition.EditionRows$Fact, model.FunctionId) <- edge.EngineEditionRows` | EDGE_ALONE | the edition rows' own data, made by the editions' rows alone |
-| 16 | `record compiler.spec.edition.EditionRows$WhenTyped.<init>(compiler.spec.edition.EditionRows$Fact, model.FunctionId) <- edge.PureEditionRows` | EDGE_ALONE | the edition rows' own data, made by the editions' rows alone |
-| 17 | `record compiler.spec.edition.EditionRows$WhenTyped.<init>(compiler.spec.edition.EditionRows$Fact, model.FunctionId) <- edge.UpstreamTies` | EDGE_ALONE | the edition rows' own data, made by the editions' rows alone |
-| 18 | `record sql.SqlDdl$DropSchema.<init>(java.lang.String, boolean) <- edge.EnginePlans` | EDGE_ALONE | made by the edge alone (EdgeOnlyDataTest's READ_API row) |
-| 19 | `record sql.SqlDdl$DropSchema.<init>(java.lang.String, boolean) <- edge.EngineSeedText` | EDGE_ALONE | made by the edge alone (EdgeOnlyDataTest's READ_API row) |
-| 20 | `record testexecutionplan.PrintedAnswer$BooleanValue.<init>(java.lang.Boolean) <- compat.PrintedSides` | EDGE_ALONE | made by the edge alone (the ruled hook EdgeHearing#printed's answer, build C) |
-| 21 | `database.Databases.dialect(model.ConnectionDefinition$DatabaseType, java.util.List) <- compat.HarnessText` | PROGRAM_DATA | the connection's database type: connection data, which the goal's table rules data, not a hook |
-| 22 | `database.PlanStyle.dialect(model.ConnectionDefinition$DatabaseType) <- edge.PureText` | PROGRAM_DATA | the connection's database type: connection data, which the goal's table rules data, not a hook |
-| 23 | `error.ModelException.<init>(error.LegendCompileException$Phase, java.lang.String) <- compat.UpstreamTestBodies` | PROGRAM_DATA | the phase of an error being written |
-| 24 | `executionplan.DataStores.read(executionplan.DataRef$Namespace, java.lang.String) <- compat.CompatEdge` | PROGRAM_DATA | the namespace of the plan's own data reference, read as the plan's load read it |
-| 25 | `json.Json$Obj.getBoolOr(java.lang.String, boolean) <- edge.TestDataRoutes` | PROGRAM_DATA | a field of the request, read with the JSON library's default |
-| 26 | `json.Json$Writer.writeBool(boolean) <- edge.Presenter` | PROGRAM_DATA | a Boolean value the presenter writes |
-| 27 | `json.Json.bool(boolean) <- edge.Presenter` | PROGRAM_DATA | a Boolean value the presenter writes |
-| 28 | `sql.SqlExpr$Call.of(sql.SqlFn, [Lsql.SqlExpr;) <- edge.TestDataFetches` | PROGRAM_DATA | an operator of the statement the edge writes |
-| 29 | `sql.SqlExpr$Call.of(sql.SqlFn, [Lsql.SqlExpr;) <- edge.TestDataRoutes` | PROGRAM_DATA | an operator of the statement the edge writes |
-| 30 | `sql.SqlExpr$Column.physical(java.lang.String, java.lang.String, boolean) <- edge.TestDataFetches` | PROGRAM_DATA | whether the column was declared quoted (the allocation's quoted alias) |
-| 31 | `testdatagen.TestDataGenerator.onDate(java.lang.String, model.DatabaseDefinition$TableDefinition, java.lang.String, sql.SqlFn, java.lang.String) <- edge.TestDataFetches` | PROGRAM_DATA | a comparison operator of the milestoning filter the edge writes |
-| 32 | `testdatagen.TestDataPlanner.plan(compiler.element.ModelContext, protocol.spec.LambdaFunction, java.lang.String, java.util.List, testdatagen.TestDataGenerator$MilestoningDates, boolean, testdatagen.TestDataPlanner$Views, testdatagen.TestDataPlanner$Seed, testdatagen.LitePrinting) <- edge.TestDataRoutes` | PROGRAM_DATA | the request's own hashStrings |
-| 33 | `values.PureDateLiteral$Precision.atLeast(values.PureDateLiteral$Precision) <- edge.Presenter` | PROGRAM_DATA | the precision of the date value being written |
-| 34 | `values.PureDateLiteral$Precision.atLeast(values.PureDateLiteral$Precision) <- edge.PureValueText` | PROGRAM_DATA | the precision of the date value being written |
-| 35 | `record compiler.spec.typed.ExecutionContext.<init>(java.util.Optional, java.util.Optional, java.util.List, java.util.Map, java.util.List, java.util.List, compiler.spec.typed.ExecutionContext$PlanConnection, boolean, java.lang.String, java.lang.String, compiler.spec.typed.TypedNewInstance, java.lang.String, boolean, java.util.List, compiler.spec.typed.ExecutionContext$PostProcessors, java.util.Set) <- compat.SqlTextAtTheDoor` | PROGRAM_DATA | a copy of the program's own context, its booleans as written; the door's choice is the PostProcessors row |
-| 36 | `record compiler.spec.typed.TypedCBoolean.<init>(boolean, compiler.element.type.ExprType) <- compat.LineageTreeLines` | PROGRAM_DATA | the lineage function's own default for an argument the program leaves out |
-| 37 | `record compiler.spec.typed.TypedCBoolean.<init>(boolean, compiler.element.type.ExprType) <- compat.UpstreamPrints` | PROGRAM_DATA | a value the run answered, read back as a literal |
-| 38 | `record compiler.spec.typed.TypedCBoolean.<init>(boolean, compiler.element.type.ExprType) <- edge.PureCrossTypes` | PROGRAM_DATA | legend-pure's answer to a cross-type comparison the program wrote: false, as its edition defines it (the door's ruled rewrite) |
-| 39 | `record compiler.spec.typed.TypedCrossTypeComparison.<init>(compiler.spec.typed.TypedSpec, compiler.spec.typed.TypedCrossTypeComparison$Kind, java.lang.String, compiler.element.type.Type, compiler.element.type.Type, protocol.SourceInfo) <- edge.PureCrossTypes` | PROGRAM_DATA | the comparison's kind, computed by the product (EqualityClasses.heldCrossing) from the call the program wrote |
-| 40 | `record executionplan.ExecutionPlan$Column.<init>(java.lang.String, java.lang.String, executionplan.ExecutionPlan$Multiplicity, java.lang.String, sql.SqlDdl$ColumnType, executionplan.ExecutionPlan$Precision) <- edge.PureV1Writer` | PROGRAM_DATA | a result column's multiplicity and precision |
-| 41 | `record model.ConnectionDefinition.<init>(java.lang.String, java.lang.String, model.ConnectionDefinition$DatabaseType, model.ConnectionSpecification, model.AuthenticationSpec) <- compat.ServiceTestRunner` | PROGRAM_DATA | the test runtime's connection: connection data, which the goal's table rules data, not a hook |
-| 42 | `record model.RelationalOperation$BooleanOp.<init>(model.RelationalOperation, model.LogicalOp, model.RelationalOperation) <- edge.TestDataFetches` | PROGRAM_DATA | the mapping's own operator, copied |
-| 43 | `record model.RelationalOperation$Comparison.<init>(model.RelationalOperation, model.ComparisonOp, model.RelationalOperation) <- edge.TestDataFetches` | PROGRAM_DATA | the mapping's own operator, copied |
-| 44 | `record protocol.spec.AppliedFunction.<init>(java.lang.String, java.util.List, java.util.List, protocol.SourceInfo, boolean, boolean, boolean) <- compat.UpstreamPrints` | PROGRAM_DATA | how a call of the program the door's rewrite writes is spelled (property call, grouped, infix): plainly |
-| 45 | `record protocol.spec.KeyExpression.<init>(protocol.spec.ValueSpecification, boolean, boolean) <- compat.UpstreamPrints` | PROGRAM_DATA | how a key of the program the door's rewrite writes is spelled (isAdd, isLocal): plainly |
-| 46 | `record sql.SqlDdl$CreateSchema.<init>(java.lang.String, boolean) <- edge.EnginePlans` | PROGRAM_DATA | the statement's own IF NOT EXISTS |
-| 47 | `record sql.SqlDdl$CreateSchema.<init>(java.lang.String, boolean) <- edge.EngineSeedText` | PROGRAM_DATA | the statement's own IF NOT EXISTS |
-| 48 | `record sql.SqlExpr$BoolLit.<init>(boolean) <- edge.EngineSeedText` | PROGRAM_DATA | a Boolean literal of the statement the edge writes |
-| 49 | `record sql.SqlExpr$BoolLit.<init>(boolean) <- edge.TestDataFetches` | PROGRAM_DATA | a Boolean literal of the statement the edge writes |
-| 50 | `record sql.SqlExpr$Call.<init>(sql.SqlFn, java.util.List) <- edge.InProtocol` | PROGRAM_DATA | an operator of the statement the edge writes |
-| 51 | `record sql.SqlExpr$Call.<init>(sql.SqlFn, java.util.List) <- edge.PlanEnumForm` | PROGRAM_DATA | an operator of the statement the edge writes |
-| 52 | `record sql.SqlExpr$Case.<init>(java.util.List, sql.SqlExpr, sql.SqlExpr$Reason) <- edge.PlanEnumForm` | PROGRAM_DATA | why the CASE stands in the statement: copied, or its declared type |
-| 53 | `record sql.SqlExpr$Case.<init>(java.util.List, sql.SqlExpr, sql.SqlExpr$Reason) <- edge.TestDataRoutes` | PROGRAM_DATA | why the CASE stands in the statement: copied, or its declared type |
-| 54 | `record sql.SqlExpr$Cast.<init>(sql.SqlExpr, sql.SqlType, sql.SqlExpr$Reason) <- edge.PlanEnumForm` | PROGRAM_DATA | why the cast stands in the statement: copied, or its declared type |
-| 55 | `record sql.SqlExpr$Cast.<init>(sql.SqlExpr, sql.SqlType, sql.SqlExpr$Reason) <- edge.TestDataRoutes` | PROGRAM_DATA | why the cast stands in the statement: copied, or its declared type |
-| 56 | `record sql.SqlExpr$JsonArrayAgg$Key.<init>(sql.SqlExpr, boolean) <- edge.TestDataRoutes` | PROGRAM_DATA | the aggregate's own sort direction |
-| 57 | `record sql.SqlExpr$PlanParam.<init>(java.lang.String, sql.SqlExpr$PlanParam$ValueType, boolean, sql.TypeFact, sql.DeclaredKind) <- edge.EngineParams` | PROGRAM_DATA | the parameter's declared value class and optionality, the program's |
-| 58 | `record sql.SqlSelect.<init>(java.util.List, boolean, sql.SqlSource, sql.SqlExpr, java.util.List, sql.SqlExpr, sql.SqlExpr, java.util.List, java.lang.Long, java.lang.Long, java.util.List) <- edge.EngineAllocations` | PROGRAM_DATA | the statement's own DISTINCT |
-| 59 | `record sql.SqlSelect.<init>(java.util.List, boolean, sql.SqlSource, sql.SqlExpr, java.util.List, sql.SqlExpr, sql.SqlExpr, java.util.List, java.lang.Long, java.lang.Long, java.util.List) <- edge.PlanEnumForm` | PROGRAM_DATA | the statement's own DISTINCT |
-| 60 | `record sql.SqlSelect.<init>(java.util.List, boolean, sql.SqlSource, sql.SqlExpr, java.util.List, sql.SqlExpr, sql.SqlExpr, java.util.List, java.lang.Long, java.lang.Long, java.util.List) <- edge.PlanText` | PROGRAM_DATA | the statement's own DISTINCT |
-| 61 | `record sql.SqlSelect.<init>(java.util.List, boolean, sql.SqlSource, sql.SqlExpr, java.util.List, sql.SqlExpr, sql.SqlExpr, java.util.List, java.lang.Long, java.lang.Long, java.util.List) <- edge.TestDataFetches` | PROGRAM_DATA | the statement's own DISTINCT |
-| 62 | `record sql.SqlSelect.<init>(java.util.List, boolean, sql.SqlSource, sql.SqlExpr, java.util.List, sql.SqlExpr, sql.SqlExpr, java.util.List, java.lang.Long, java.lang.Long, java.util.List) <- edge.TestDataRoutes` | PROGRAM_DATA | the statement's own DISTINCT |
-| 63 | `record sql.SqlSource$Join.<init>(sql.SqlSource, sql.SqlSource, sql.SqlSource$Join$Kind, sql.SqlExpr) <- edge.PlanText` | PROGRAM_DATA | the join's own kind |
-| 64 | `record sql.SqlSource$Join.<init>(sql.SqlSource, sql.SqlSource, sql.SqlSource$Join$Kind, sql.SqlExpr) <- edge.TestDataFetches` | PROGRAM_DATA | the join's own kind |
+| 15 | `record sql.SqlDdl$DropSchema.<init>(java.lang.String, boolean) <- edge.EnginePlans` | EDGE_ALONE | made by the edge alone (EdgeOnlyDataTest's READ_API row) |
+| 16 | `record sql.SqlDdl$DropSchema.<init>(java.lang.String, boolean) <- edge.EngineSeedText` | EDGE_ALONE | made by the edge alone (EdgeOnlyDataTest's READ_API row) |
+| 17 | `record testexecutionplan.PrintedAnswer$BooleanValue.<init>(java.lang.Boolean) <- compat.PrintedSides` | EDGE_ALONE | made by the edge alone (the ruled hook EdgeHearing#printed's answer, build C) |
+| 18 | `database.Databases.dialect(model.ConnectionDefinition$DatabaseType, java.util.List) <- compat.HarnessText` | DATA | the connection's database type: connection data, which the goal's table rules data, not a hook |
+| 19 | `database.PlanStyle.dialect(model.ConnectionDefinition$DatabaseType) <- edge.PureText` | DATA | the connection's database type: connection data, which the goal's table rules data, not a hook |
+| 20 | `error.ModelException.<init>(error.LegendCompileException$Phase, java.lang.String) <- compat.UpstreamTestBodies` | DATA | the phase of an error being written |
+| 21 | `executionplan.DataStores.read(executionplan.DataRef$Namespace, java.lang.String) <- compat.CompatEdge` | DATA | the namespace of the plan's own data reference, read as the plan's load read it |
+| 22 | `json.Json$Obj.getBoolOr(java.lang.String, boolean) <- edge.TestDataRoutes` | DATA | a field of the request, read with the JSON library's default |
+| 23 | `json.Json$Writer.writeBool(boolean) <- edge.Presenter` | DATA | a Boolean value the presenter writes |
+| 24 | `json.Json.bool(boolean) <- edge.Presenter` | DATA | a Boolean value the presenter writes |
+| 25 | `protocol.PureComposer.lambda(json.Json$Obj, protocol.PureComposer$Style) <- edge.PureV1Routes` | DATA | the product composer's own layout option, the request's field: lite's own query print (LiteV1Planning.queryPrint) passes both styles |
+| 26 | `sql.SqlExpr$Call.of(sql.SqlFn, [Lsql.SqlExpr;) <- edge.TestDataFetches` | DATA | an operator of the statement the edge writes |
+| 27 | `sql.SqlExpr$Call.of(sql.SqlFn, [Lsql.SqlExpr;) <- edge.TestDataRoutes` | DATA | an operator of the statement the edge writes |
+| 28 | `sql.SqlExpr$Column.physical(java.lang.String, java.lang.String, boolean) <- edge.TestDataFetches` | DATA | whether the column was declared quoted (the allocation's quoted alias) |
+| 29 | `testdatagen.TestDataGenerator.onDate(java.lang.String, model.DatabaseDefinition$TableDefinition, java.lang.String, sql.SqlFn, java.lang.String) <- edge.TestDataFetches` | DATA | a comparison operator of the milestoning filter the edge writes |
+| 30 | `testdatagen.TestDataPlanner.plan(compiler.element.ModelContext, protocol.spec.LambdaFunction, java.lang.String, java.util.List, testdatagen.TestDataGenerator$MilestoningDates, boolean, testdatagen.TestDataPlanner$Views, testdatagen.TestDataPlanner$Seed, testdatagen.LitePrinting) <- edge.TestDataRoutes` | DATA | the request's own hashStrings |
+| 31 | `testexecutionplan.TestCensus.inc(testexecutionplan.TestCensus$Key) <- compat.CompiledPureHostForms` | DATA | a counter's key: the census counts it, nothing branches on it |
+| 32 | `values.PureDateLiteral$Precision.atLeast(values.PureDateLiteral$Precision) <- edge.Presenter` | DATA | the precision of the date value being written |
+| 33 | `values.PureDateLiteral$Precision.atLeast(values.PureDateLiteral$Precision) <- edge.PureValueText` | DATA | the precision of the date value being written |
+| 34 | `record compiler.spec.typed.ExecutionContext.<init>(java.util.Optional, java.util.Optional, java.util.List, java.util.Map, java.util.List, java.util.List, compiler.spec.typed.ExecutionContext$PlanConnection, boolean, java.lang.String, java.lang.String, compiler.spec.typed.TypedNewInstance, java.lang.String, boolean, java.util.List, compiler.spec.typed.ExecutionContext$PostProcessors, java.util.Set) <- compat.SqlTextAtTheDoor` | DATA | a copy of the program's own context, its booleans as written; the door's choice is the PostProcessors row |
+| 35 | `record compiler.spec.typed.TypedCBoolean.<init>(boolean, compiler.element.type.ExprType) <- compat.LineageTreeLines` | DATA | the lineage function's own default for an argument the program leaves out |
+| 36 | `record compiler.spec.typed.TypedCBoolean.<init>(boolean, compiler.element.type.ExprType) <- compat.SqlTextReferee` | DATA | a sample value the referee's replay binds to a Boolean parameter |
+| 37 | `record compiler.spec.typed.TypedCBoolean.<init>(boolean, compiler.element.type.ExprType) <- compat.UpstreamPrints` | DATA | a value the run answered, read back as a literal |
+| 38 | `record compiler.spec.typed.TypedCBoolean.<init>(boolean, compiler.element.type.ExprType) <- edge.PureCrossTypes` | DATA | legend-pure's answer to a cross-type comparison the program wrote: false, as its edition defines it (the door's ruled rewrite) |
+| 39 | `record compiler.spec.typed.TypedCrossTypeComparison.<init>(compiler.spec.typed.TypedSpec, compiler.spec.typed.TypedCrossTypeComparison$Kind, java.lang.String, compiler.element.type.Type, compiler.element.type.Type, protocol.SourceInfo) <- edge.PureCrossTypes` | DATA | the comparison's kind, computed by the product (EqualityClasses.heldCrossing) from the call the program wrote |
+| 40 | `record executionplan.ExecutionPlan$Column.<init>(java.lang.String, java.lang.String, executionplan.ExecutionPlan$Multiplicity, java.lang.String, sql.SqlDdl$ColumnType, executionplan.ExecutionPlan$Precision) <- edge.PureV1Writer` | DATA | a result column's multiplicity and precision |
+| 41 | `record model.ConnectionDefinition.<init>(java.lang.String, java.lang.String, model.ConnectionDefinition$DatabaseType, model.ConnectionSpecification, model.AuthenticationSpec) <- compat.ServiceTestRunner` | DATA | the test runtime's connection: connection data, which the goal's table rules data, not a hook |
+| 42 | `record model.RelationalOperation$BooleanOp.<init>(model.RelationalOperation, model.LogicalOp, model.RelationalOperation) <- edge.TestDataFetches` | DATA | the mapping's own operator, copied |
+| 43 | `record model.RelationalOperation$Comparison.<init>(model.RelationalOperation, model.ComparisonOp, model.RelationalOperation) <- edge.TestDataFetches` | DATA | the mapping's own operator, copied |
+| 44 | `record protocol.spec.AppliedFunction.<init>(java.lang.String, java.util.List, java.util.List, protocol.SourceInfo, boolean, boolean, boolean) <- compat.UpstreamPrints` | DATA | how a call of the program the door's rewrite writes is spelled (property call, grouped, infix): plainly |
+| 45 | `record protocol.spec.KeyExpression.<init>(protocol.spec.ValueSpecification, boolean, boolean) <- compat.UpstreamPrints` | DATA | how a key of the program the door's rewrite writes is spelled (isAdd, isLocal): plainly |
+| 46 | `record sql.SqlDdl$CreateSchema.<init>(java.lang.String, boolean) <- edge.EnginePlans` | DATA | the statement's own IF NOT EXISTS |
+| 47 | `record sql.SqlDdl$CreateSchema.<init>(java.lang.String, boolean) <- edge.EngineSeedText` | DATA | the statement's own IF NOT EXISTS |
+| 48 | `record sql.SqlExpr$BoolLit.<init>(boolean) <- edge.EngineSeedText` | DATA | a Boolean literal of the statement the edge writes |
+| 49 | `record sql.SqlExpr$BoolLit.<init>(boolean) <- edge.TestDataFetches` | DATA | a Boolean literal of the statement the edge writes |
+| 50 | `record sql.SqlExpr$Call.<init>(sql.SqlFn, java.util.List) <- edge.InProtocol` | DATA | an operator of the statement the edge writes |
+| 51 | `record sql.SqlExpr$Call.<init>(sql.SqlFn, java.util.List) <- edge.PlanEnumForm` | DATA | an operator of the statement the edge writes |
+| 52 | `record sql.SqlExpr$Case.<init>(java.util.List, sql.SqlExpr, sql.SqlExpr$Reason) <- edge.PlanEnumForm` | DATA | why the CASE stands in the statement: copied, or its declared type |
+| 53 | `record sql.SqlExpr$Case.<init>(java.util.List, sql.SqlExpr, sql.SqlExpr$Reason) <- edge.TestDataRoutes` | DATA | why the CASE stands in the statement: copied, or its declared type |
+| 54 | `record sql.SqlExpr$Cast.<init>(sql.SqlExpr, sql.SqlType, sql.SqlExpr$Reason) <- edge.PlanEnumForm` | DATA | why the cast stands in the statement: copied, or its declared type |
+| 55 | `record sql.SqlExpr$Cast.<init>(sql.SqlExpr, sql.SqlType, sql.SqlExpr$Reason) <- edge.TestDataRoutes` | DATA | why the cast stands in the statement: copied, or its declared type |
+| 56 | `record sql.SqlExpr$JsonArrayAgg$Key.<init>(sql.SqlExpr, boolean) <- edge.TestDataRoutes` | DATA | the aggregate's own sort direction |
+| 57 | `record sql.SqlExpr$PlanParam.<init>(java.lang.String, sql.SqlExpr$PlanParam$ValueType, boolean, sql.TypeFact, sql.DeclaredKind) <- edge.EngineParams` | DATA | the parameter's declared value class and optionality, the program's |
+| 58 | `record sql.SqlSelect.<init>(java.util.List, boolean, sql.SqlSource, sql.SqlExpr, java.util.List, sql.SqlExpr, sql.SqlExpr, java.util.List, java.lang.Long, java.lang.Long, java.util.List) <- edge.EngineAllocations` | DATA | the statement's own DISTINCT |
+| 59 | `record sql.SqlSelect.<init>(java.util.List, boolean, sql.SqlSource, sql.SqlExpr, java.util.List, sql.SqlExpr, sql.SqlExpr, java.util.List, java.lang.Long, java.lang.Long, java.util.List) <- edge.PlanEnumForm` | DATA | the statement's own DISTINCT |
+| 60 | `record sql.SqlSelect.<init>(java.util.List, boolean, sql.SqlSource, sql.SqlExpr, java.util.List, sql.SqlExpr, sql.SqlExpr, java.util.List, java.lang.Long, java.lang.Long, java.util.List) <- edge.PlanText` | DATA | the statement's own DISTINCT |
+| 61 | `record sql.SqlSelect.<init>(java.util.List, boolean, sql.SqlSource, sql.SqlExpr, java.util.List, sql.SqlExpr, sql.SqlExpr, java.util.List, java.lang.Long, java.lang.Long, java.util.List) <- edge.TestDataFetches` | DATA | the statement's own DISTINCT |
+| 62 | `record sql.SqlSelect.<init>(java.util.List, boolean, sql.SqlSource, sql.SqlExpr, java.util.List, sql.SqlExpr, sql.SqlExpr, java.util.List, java.lang.Long, java.lang.Long, java.util.List) <- edge.TestDataRoutes` | DATA | the statement's own DISTINCT |
+| 63 | `record sql.SqlSource$Join.<init>(sql.SqlSource, sql.SqlSource, sql.SqlSource$Join$Kind, sql.SqlExpr) <- edge.PlanText` | DATA | the join's own kind |
+| 64 | `record sql.SqlSource$Join.<init>(sql.SqlSource, sql.SqlSource, sql.SqlSource$Join$Kind, sql.SqlExpr) <- edge.TestDataFetches` | DATA | the join's own kind |
 
 ## Found on the way (each held by a pin now; none changed: this build changes no main code)
 
@@ -365,8 +373,8 @@ old measure.":
 >   harness's run entry), target one each; the flags (a hook's "what am I" methods); the function doors (a JDK
 >   function-typed parameter, component or field of the core or the test runner that the edge fills); the flag doors
 >   a boolean or enumeration parameter or component of the core or the test runner that the edge
->   hands over, each row with its kind -- the program's data, the edge's alone, or a FLAG -- the FLAG rows the number, to
->   zero; the kind a reviewer's judgement, the one list a person keeps; and the edge-only types checked outside the edge (an `instanceof`, a cast or a switch label of
+>   hands over, each row with its kind -- data, the edge's alone, the edition, or a FLAG -- the FLAG rows the number, to
+>   zero; the kind a reviewer's judgement checked in one line, the one list a person keeps; and the edge-only types checked outside the edge (an `instanceof`, a cast or a switch label of
 >   a type only the edge implements or makes), target none. A LAYER the product passes through on its own roads (the
 >   type-checker reading the edition rows, the result writer, an error worded from its record) has its ways in
 >   reported, never targeted. Each place is one class, a row of the guard's `PLACES`, which moves only on the user's
