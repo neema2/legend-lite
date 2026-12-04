@@ -32,6 +32,8 @@ COMPAT_TEST_SRCS = [
     # split off 2026-12-01, the merge of step 9 into part B)
     "src/test/java/com/legend/compat/JsonWalkSidesTest.java",
     "src/test/java/com/legend/compat/UpstreamPrintsTest.java",
+    # legend-engine's deprecated toDDL texts at the door's input (build 3 of the one-edition program, its audit's F7, 2026-12-04)
+    "src/test/java/com/legend/compat/UpstreamDdlTextsTest.java",
     "src/test/java/com/legend/edge/UpstreamTiesTest.java",
     "src/test/java/com/legend/exec/ExecuteInDbDuckDbEdgeTest.java",
     "src/test/java/com/legend/exec/ExecutionTraceTest.java",

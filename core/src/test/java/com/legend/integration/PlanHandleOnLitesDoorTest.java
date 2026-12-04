@@ -1,5 +1,8 @@
 package com.legend.integration;
 
+import com.legend.builtin.NativeFn;
+import com.legend.error.LegendCompileException;
+import com.legend.error.ModelException;
 import com.legend.testing.LaneFloor;
 
 import org.junit.jupiter.api.AfterEach;
@@ -12,15 +15,16 @@ import java.sql.Connection;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * A plan handle on lite's own door (Execution.run, the product's road), shape by shape: what the step after inlining
- * refuses by name (register S427) and what the planner's plan-execute normalization answers (FramePlanner.chain).
- * Written with build 3 of the one-edition program (2026-12-04, the orchestrator's commit X on the user's ruling "Okay
- * we can delete the second PlanGen"): the step's refusal is the same on every door and skips exactly the plan an
- * execute runs, so a plan executed is its query executed.
+ * A plan handle on lite's own door (Execution.run, the product's road), shape by shape, every one refused by name
+ * (register S427). Written with build 3 of the one-edition program (2026-12-04, the orchestrator's commit X on the
+ * user's ruling "Okay we can delete the second PlanGen"): the planner's refusal is the same on every door and skips
+ * exactly the plan an execute runs (FramePlanner.chain), so on X alone a plan executed was its query executed. Since
+ * commit Y (the same day, PENDING THE USER'S WORD) lite's edition refuses {@code executionPlan} where it is typed
+ * ({@code compiler.spec.edition.PlanHandles}), so on lite's door that shape is refused too, at TYPE.
  */
 @org.junit.jupiter.api.extension.ExtendWith(LaneFloor.class)
 class PlanHandleOnLitesDoorTest {
@@ -48,8 +52,6 @@ class PlanHandleOnLitesDoorTest {
             + "|model::Employee.all()->project([e|$e.name], ['col']), model::EmployeeMapping,"
             + " test::TestRuntime.runtimeValue, [])";
 
-    private static final String REFUSED = "are not a user's to call";
-
     private Connection connection;
 
     @BeforeEach
@@ -69,17 +71,22 @@ class PlanHandleOnLitesDoorTest {
                 connection);
     }
 
+    /** Refused by name: exactly the type-checker's refusal in lite's edition (commit Y), its type, its phase and its one
+     *  sentence (register S427; the audit of build 3 of the one-edition program, its fix F6, 2026-12-04: a match on part
+     *  of the sentence, of any throwable, had pinned none of them). Without Y the planner refuses the three shapes but
+     *  the values, by the same sentence, as a NotImplementedException. */
     private void refusedByName(String expression) {
-        Throwable t = assertThrows(Throwable.class, () -> run(expression));
-        assertTrue(String.valueOf(t.getMessage()).contains(REFUSED), "refused by name (S427): " + t);
+        ModelException e = assertThrows(ModelException.class, () -> run(expression));
+        assertSame(ModelException.class, e.getClass(), e.toString());
+        assertEquals(LegendCompileException.Phase.TYPE, e.phase(), e.toString());
+        assertEquals(NativeFn.NOT_A_USERS_TO_CALL, e.getMessage());
     }
 
-    /** The values of an executed plan: the plan executed is its query executed (the planner's normalization). */
+    /** The values of an executed plan: refused by name where lite's edition types executionPlan (commit Y, pending the
+     *  user's word; with commit X alone the plan executed was its query executed, its rows answered). */
     @Test
-    void theValuesOfAnExecutedPlanAreItsQuerysRows() {
-        // the query sorts nothing, so its rows are compared as a set
-        assertEquals(java.util.Set.of(List.of("Ann"), List.of("Bob")), java.util.Set.copyOf(
-                run("meta::pure::executionPlan::execute(" + PLAN + ", [], []).values").rows()));
+    void theValuesOfAnExecutedPlanAreRefusedByName() {
+        refusedByName("meta::pure::executionPlan::execute(" + PLAN + ", [], []).values");
     }
 
     /** A plan executed as the last statement, its result whole, has no answer: the planner's normalization plans an

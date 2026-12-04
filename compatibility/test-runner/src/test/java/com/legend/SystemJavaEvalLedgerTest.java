@@ -660,17 +660,15 @@ class SystemJavaEvalLedgerTest {
             // recognition returns its reason as a value (Claim, Unroll, FrameRead: the thread-local and the static map
             // deleted), a declined unroll and a helper's refusal counted by their own reasons, the dual golden's rule
             // written in the class's javadoc; typed trees read, nothing evaluated
-            // 797 -> 796 (2026-12-04, the working branch at 4412a9e9 merged into build 3 of the one-edition program,
-            // measured on the merged tree: build 3's shrink of the door's context copy, 766 -> 765, beside build 1's growth)
             // 797 -> 865, PENDING THE USER'S WORD (2026-12-04, the build's third audit, items 1 and 2): the let rule asks
             // "read" the same two ways before and after the rewrite, one source reading per reader (sourceReaders and
             // its record, +54 net: the door's verbatim copy of LetPlanner.readInSource deleted in it); the map unroll
             // counts a reason only for an assert that reads SQL text, and gives the lambda and the list it cannot
             // unroll the top level's bucket (+12, the bucket one function for both levels: +4, the top level -2);
             // typed and source trees read, nothing evaluated
-            // 796 (build 3) and 865 (build 1's third audit) -> 864 (2026-12-04, the one-seam program's build 2 merging the
-            // working branch at c7c00f1d97 after build 3's d0dd56e: the measured number on the merged tree, the two
-            // moves together; build 1's growth stays PENDING THE USER'S WORD as above)
+            // 865 -> 864 (2026-12-04, the working branch at d5c35e10 merged into build 3 of the one-edition program,
+            // measured on the merged tree: build 3's shrink of the door's context copy, -1, under build 1's pending 865;
+            // the one line build 3's side had pinned 797 -> 796 before the merge; not yet measured by the guard here)
             Map.entry("compatibility/test-harness/src/main/java/com/legend/compat/SqlTextAtTheDoor.java", 864),
             // NEW ROW (batch 59, 2026-09-04): the lineage-tree verdict arm —
             // the scanRelations sibling of SqlTextVerdicts: both prints

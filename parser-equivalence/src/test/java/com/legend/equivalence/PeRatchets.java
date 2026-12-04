@@ -251,11 +251,21 @@ public final class PeRatchets {
                     + " one-edition program, measured by //parser-equivalence:update_ratchets on the merged tree: the"
                     + " two builds' test models beside build 3's deletions, one more model the two parsers read alike;"
                     + " a floor rising, the user's standing word of 2026-11-24 (\"parser bumps are always okay\"); UP)",
-            "own_corpus.matched 3396 -> 3400 (2026-12-04, the one-seam program's build 2 merged with build 3 and the"
-                    + " working branch, measured by //parser-equivalence:update_ratchets on the merged tree: build 2's own"
+            "own_corpus.matched 3396 -> 3402 (2026-12-04, build 3 of the one-edition program's commit Y, measured by"
+                    + " //parser-equivalence:update_ratchets at Y and at its parent, d0dd56e, which reads 3396): Y's test"
+                    + " model (PlanHandleEditionTest's class, store, mapping, connection, runtime and function), six"
+                    + " more models the two parsers read alike; a floor rising, the user's standing word of 2026-11-24"
+                    + " (\"parser bumps are always okay\"); UP)",
+            "own_corpus.matched 3402 -> 3405 (2026-12-04, build 3 of the one-edition program's audit, its fixes F1 and"
+                    + " F7, measured by //parser-equivalence:update_ratchets): the new tests' models (F7's"
+                    + " UpstreamDdlTextsTest: two functions and a store; F1's PlanHandleOnLitesTestDoorTest repeats a"
+                    + " model core's tests already hold), three more models the two parsers read alike; a floor"
+                    + " rising, the user's standing word of 2026-11-24 (\"parser bumps are always okay\"); UP)",
+            "own_corpus.matched 3405 -> 3409 (2026-12-04, the one-seam program's build 2 merged with build 3's head"
+                    + " (9bb12d0f), measured by //parser-equivalence:update_ratchets on the merged tree: build 2's own"
                     + " test models (a JSON source URL template's, in BodyRouterParityTest and JsonSourceUrlTemplateTest),"
-                    + " four more models the two parsers read alike; a floor rising, the user's standing word of"
-                    + " 2026-11-24 (\"parser bumps are always okay\"); UP)");
+                    + " more models the two parsers read alike; a floor rising, the user's standing word of 2026-11-24"
+                    + " (\"parser bumps are always okay\"); UP)");
 
     public static void main(String[] args) throws Exception {
         if (args.length != 1) {

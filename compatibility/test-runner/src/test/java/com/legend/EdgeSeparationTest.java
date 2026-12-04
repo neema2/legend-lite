@@ -155,8 +155,9 @@ class EdgeSeparationTest {
                     "B2 HOOK-RULED 2026-11-17; C07 moved 2026-12-03 (L7)"),
             Map.entry("com.legend.testplan.PlanningOptions -> com.legend.testplan.UpstreamPlans",
                     "B2 HOOK-RULED 2026-11-17; C07 moved 2026-12-03 (L7)"),
-            Map.entry("com.legend.testplan.TestPlanner -> com.legend.testplan.UpstreamPlans",
-                    "B2 HOOK-RULED 2026-11-17; C07 moved 2026-12-03 (L7)"),
+            // (TestPlanner -> UpstreamPlans, B2 HOOK-RULED 2026-11-17, C07 moved 2026-12-03 (L7): gone 2026-12-04, build 3
+            // of the one-edition program's audit, its fix F1 -- the test planner's check of a body, UpstreamPlans#check,
+            // deleted; a shrink)
             // (BodyDriver -> UpstreamPlans, B2 HOOK-RULED 2026-11-17: gone with C07, 2026-12-03 -- the body's driver asks
             // the planner's step after inlining, never the harness's plan texts; a shrink)
             // (PlanStyleFacets -> UpstreamPlans, B2 HOOK-RULED 2026-11-17: gone with step 9's S3, 2026-11-30 -- the

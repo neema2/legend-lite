@@ -1253,7 +1253,10 @@ class BodyRouterParityTest {
         // plan read as a value is no read of the store, and the body is not system-routed by it
         String handed = "{| let rt = x::testRuntime(); let p = meta::pure::executionPlan::executionPlan(" + query
                 + ", x::M, $rt, []); assertNotEmpty($p.rootExecutionNode.executionNodes);}";
-        assertFalse(BodyClass.systemRouted(typed(ctx, handed), "x::RT"), "a handed element routes nothing: " + handed);
+        // (typed in legend-pure's edition, as the corpus's door types such a body: lite's edition refuses executionPlan
+        // where it is typed since build 3 of the one-edition program's commit Y, 2026-12-04, pending the user's word)
+        assertFalse(BodyClass.systemRouted(com.legend.testing.EdgeDoors.PURE.typed(typed(ctx, handed)), "x::RT"),
+                "a handed element routes nothing: " + handed);
         // (the body stays on the walk for its plan-object assert, the design note's F5 -- not for a system read)
         // the element's navigation (a read of its row) consumed inside the frame's lambda: a system read beside the
         // user read -- two targets, no class (BodyClass.elementNavigation)
@@ -2043,7 +2046,11 @@ class BodyRouterParityTest {
         String deferredDiverged = "{| assertEquals('M', x::M.name); " + planLet + " assertEquals('"
                 + pure(overOtherRows(planSql)) + "', " + nav + ");}";
         for (String body : List.of(equal, appealed, diverged, deferred, deferredAppealed, deferredDiverged)) {
-            assertTrue(BodyClass.systemRouted(typed(ctx, body), "x::RT"), "system-routed: " + body);
+            // (typed in legend-pure's edition, as the corpus's door types these bodies and run() plans them: lite's
+            // edition refuses executionPlan where it is typed since build 3 of the one-edition program's commit Y,
+            // 2026-12-04, pending the user's word)
+            assertTrue(BodyClass.systemRouted(com.legend.testing.EdgeDoors.PURE.typed(typed(ctx, body)), "x::RT"),
+                    "system-routed: " + body);
             Run refused = run(backend, ctx, "x::RT", body, "select count(*) from FIRM", FIRM_ROWS,
                     com.legend.testplan.PlanningOptions.JudgeMode.HOST, SQL_TEXT_DOOR);
             assertTrue(refused.refused() != null && refused.refused().startsWith("NotImplementedException: the program"

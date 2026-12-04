@@ -49,9 +49,10 @@ public final class TestPlanner {
         String runtimeFqn = com.legend.planner.PlanMaker.runtimeOf(typed, given);
         SqlDialect dialect = options.style().dialect(com.legend.Compiler.executesOn(typed.context(),
                 runtimeFqn).type());
-        // what the run's plan text cannot answer refused by name before either judge plans the body (the product's refuses
-        // a plan handle: NoUpstreamPlans#check)
-        options.upstreamPlans().check(typed);
+        // (the run's plan text's check of the body, UpstreamPlans#check, which on lite's test door refused any plan handle
+        // -- the plan an execute runs included -- and on the compatibility doors refused none: deleted 2026-12-04, the audit of build 3 of the one-edition program, its fix F1;
+        // the planner's refusal, StepAfterInlining.checked, and the resolver refuse every handle the plan-execute
+        // normalization does not consume, the same on every door)
         // a test-data generator the body binds planned first (B2d.2, 2026-11-11): its reads the values they are, so the
         // body is classed and planned as any other; its texts print a timestamp as its code's edition means (C13, the
         // one-edition program's L7, 2026-12-03: a fact on the generator's node; the style's two-form printing until then)

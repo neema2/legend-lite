@@ -33,6 +33,10 @@ EDGE_TEST_SRCS = [
     "src/test/java/com/legend/edge/EditionRowsTest.java",
     # L4 (2026-12-02, census C08): the texts only legend-pure writes, admitted by the code's edition
     "src/test/java/com/legend/edge/PureOnlyTextsEditionTest.java",
+    # build 3 of the one-edition program's commit Y (2026-12-04, PENDING the user's word): legend-engine's plan handle,
+    # admitted by the code's edition -- refused in lite's, admitted in legend-pure's and legend-engine's, whose rows
+    # come with the edge
+    "src/test/java/com/legend/edge/PlanHandleEditionTest.java",
     # P4 (the one-edition program's proof, 2026-12-02): code of two editions typed together
     "src/test/java/com/legend/edge/EditionMixingTest.java",
     # the proof's open checks (2026-12-02)

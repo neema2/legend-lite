@@ -255,9 +255,7 @@ public final class BodyPlanner {
                 env.queryLets().putIfAbsent(name, value);
             }
         });
-        List<TypedSpec> checked = new ArrayList<>(body);
-        checked.replaceAll(StepAfterInlining::checked);
-        return new Inlined(checked, lets, env);
+        return new Inlined(StepAfterInlining.checked(body), lets, env);
     }
 
     /** {@code env} with the feature flags {@code statements} carry settled into it, as written ({@link #featuresOf}:

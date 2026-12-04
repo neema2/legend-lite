@@ -115,16 +115,20 @@ class ElementConsumptionTest {
     }
 
     /** The audit's HIGH-1: a let that only HANDS the element's variable to a planning-time native carries nothing --
-     *  the plan read as a value is no read of the store, and the body is not system-routed by it. */
+     *  the plan read as a value is no read of the store, and the body is not system-routed by it. Its one planning-time
+     *  native is legend-engine's executionPlan, which lite's edition refuses by name where it is typed since build 3 of
+     *  the one-edition program's commit Y (2026-12-04, register S427, PENDING THE USER'S WORD); this module types in
+     *  lite's edition alone (the other editions' rows come with the compatibility edge), so the body is refused here.
+     *  PINNED BEFORE: the let consumed by the plan's orchestration argument, the plan's let no element-only let, and the
+     *  body not system-routed. The same analysis is held in legend-pure's edition, as the corpus's door types such a
+     *  body, by BodyRouterParityTest's consumedElementReferencePrograms (its handed body). */
     @Test
     void aLetHandingTheElementToAPlanningTimeNativeCarriesNothing() {
         String body = "{| let rt = x::rt(x::DB); let plan = meta::pure::executionPlan::executionPlan(" + QUERY
                 + ", x::M, $rt, []); assertNotEmpty($plan.rootExecutionNode.executionNodes);}";
-        ElementConsumption a = of(body);
-        assertTrue(a.consumedElementLet(0), "rt is consumed by the plan's orchestration argument");
-        assertFalse(a.elementOnlyLet(1), "the plan carries no element: it is a value of its own");
-        ModelContext ctx = Compiler.compileModel(MODEL);
-        assertFalse(BodyClass.systemRouted(Compiler.query(ctx, body), "x::RT"), "no system read: " + body);
+        com.legend.error.ModelException refused = org.junit.jupiter.api.Assertions.assertThrows(
+                com.legend.error.ModelException.class, () -> of(body));
+        assertTrue(refused.getMessage().contains("are not a user's to call"), refused.getMessage());
     }
 
     /** The corpus's setupTestData whole (the audit's MEDIUM-3): the store consumed by the seed form's store argument

@@ -37,8 +37,5 @@ public final class EnginePlanTexts implements com.legend.testplan.UpstreamPlans 
         return com.legend.edge.EnginePlans.engineSeedSqlFromRecords(records, db, lookup);
     }
 
-    /** Every body is admitted: the harness answers what its tests call. */
-    @Override
-    public void check(com.legend.TypedQuery body) {
-    }
+    // (check(body), which admitted every body: deleted with the hook member, 2026-12-04, the audit of build 3 of the one-edition program, its fix F1)
 }
