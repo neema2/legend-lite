@@ -330,9 +330,7 @@ public final class TestRunner {
          *  asked one of four members), refused by name where it is not the answer the plan states
          *  ({@code PrintedAnswer.stated}); a run with no edge refuses it by name ({@code NoEdgeRun}). */
         private Rows printed(TestPlan.Side.Printed side, Rows operand) {
-            com.legend.testexecutionplan.PrintedAnswer answer = com.legend.testexecutionplan.PrintedAnswer.stated(
-                    side.answers(), run.hearing().printed(side.print(), side.answers(), side.oneValue(),
-                            operand.columns(), operand.rows()));
+            com.legend.testexecutionplan.PrintedAnswer answer = run.printed(side, operand);
             return new Rows(answer.columns(), answer.rows());
         }
 

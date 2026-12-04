@@ -129,7 +129,11 @@ class OneSeamScoreboardTest {
             Map.entry("com.legend.server.MountProvider",
                     new Placed(Place.DOOR_INPUT, "com.legend.server.LegendHttpServer")),
             // the harness's door table, at the test runner's run entry
-            Map.entry("com.legend.test.Audience", new Placed(Place.HARNESS, "com.legend.test.PureTestRunner")));
+            Map.entry("com.legend.test.Audience", new Placed(Place.HARNESS, "com.legend.test.PureTestRunner")),
+            // the run's hearing of the harness, held by the run's record alone (the one-seam program's last calls, (b),
+            // 2026-12-04, on the orchestrator's go: BodyRun answers the print as it answers the word and the judgment;
+            // the finish table's proposal; the user's to rule)
+            Map.entry("com.legend.testexec.EdgeHearing", new Placed(Place.HARNESS, "com.legend.testexec.BodyRun")));
 
     static boolean inEdge(String name) {
         return OneSeamLedgerTest.inEdge(name);
@@ -825,7 +829,9 @@ class OneSeamScoreboardTest {
             Map.entry("com.legend.test.Audience", "HARNESS"),
             Map.entry("com.legend.testdatagen.TestDataPlanner$Queries", "UNPLACED"),
             Map.entry("com.legend.testdatagen.TestDataPlanner$Views", "UNPLACED"),
-            Map.entry("com.legend.testexec.EdgeHearing", "UNPLACED"),
+            // UNPLACED -> HARNESS (2026-12-04, the one-seam program's last calls, (b): the run's hearing held by BodyRun alone,
+            // placed there as the finish table proposes; the user's to rule)
+            Map.entry("com.legend.testexec.EdgeHearing", "HARNESS"),
             Map.entry("com.legend.testexec.EdgeRun", "UNPLACED"),
             Map.entry("com.legend.testexecutionplan.Edge", "UNPLACED"),
             Map.entry("com.legend.testexecutionplan.Extension", "UNPLACED"),
@@ -867,7 +873,9 @@ class OneSeamScoreboardTest {
             Map.entry("com.legend.test.Audience", 0),
             Map.entry("com.legend.testdatagen.TestDataPlanner$Queries", 2),
             Map.entry("com.legend.testdatagen.TestDataPlanner$Views", 1),
-            Map.entry("com.legend.testexec.EdgeHearing", 5),
+            // 5 -> 0 (2026-12-04, the one-seam program's last calls, (b): BodyRun answers the print as it answers the word
+            // and the judgment, its getter deleted; the hearing placed at BodyRun)
+            Map.entry("com.legend.testexec.EdgeHearing", 0),
             Map.entry("com.legend.testexec.EdgeRun", 3),
             Map.entry("com.legend.testexecutionplan.Edge", 9),
             Map.entry("com.legend.testexecutionplan.Extension", 2),
@@ -875,7 +883,7 @@ class OneSeamScoreboardTest {
             Map.entry("com.legend.testplan.UpstreamPlans", 9));
 
     /** M2's total: the headline number, which must reach zero. */
-    static final int OUTSIDE_TOTAL = 197;   // 2026-12-04, build 5's first reading (builds 4 and 1 merged, 105b8e4)
+    static final int OUTSIDE_TOTAL = 192;   // 197 -> 192 (2026-12-04, the last calls' (b): EdgeHearing 5 -> 0); 197 build 5's first reading (105b8e4)
 
     /** M3: the ways into each POINT place (target 1 each). */
     static final Map<String, Integer> WAYS_INTO_POINTS = Map.ofEntries(
@@ -885,7 +893,11 @@ class OneSeamScoreboardTest {
             // called from the server's own place, the harness's audience from the runner's own place
             Map.entry("AFTER_INLINING", 5),
             Map.entry("DOOR_INPUT", 0),
-            Map.entry("HARNESS", 0));
+            // 0 -> 3 (2026-12-04, the last calls' (b), PENDING THE USER'S WORD, a pin moving up: the hearing placed at
+            // BodyRun has three ways in by design -- the run's three asks at an assert: the print while a side is shaped
+            // (TestRunner$Moved#printed), the word inside the assertError judge (AssertErrorRuns#judged), the judgment
+            // of an edge-judged comparison (HostJudgments#judge))
+            Map.entry("HARNESS", 3));
 
     /** M4: the "what am I" methods of the hook types (target none). */
     static final Set<String> FLAGS = Set.of(

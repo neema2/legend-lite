@@ -38,8 +38,15 @@ final class BodyRun {
         return new HostRules(equality);
     }
 
-    EdgeHearing hearing() {
-        return hearing;
+    /** A PRINTED side's answer (the print rule): the hearing prints {@code operand}'s typed rows once, and its typed
+     *  answer is taken back as the side's value, refused by name where it is not the answer the plan states
+     *  ({@code PrintedAnswer.stated}). Asked here, as the word ({@link #caughtMessage}) and the judgment
+     *  ({@link #judged}) are: the run's three asks of the harness at an assert, its hearing held by this record alone
+     *  (the one-seam program's last calls, 2026-12-04: until then the run reached round the record through a getter). */
+    com.legend.testexecutionplan.PrintedAnswer printed(com.legend.testexecutionplan.TestPlan.Side.Printed side,
+            Rows operand) {
+        return com.legend.testexecutionplan.PrintedAnswer.stated(side.answers(), hearing.printed(side.print(),
+                side.answers(), side.oneValue(), operand.columns(), operand.rows()));
     }
 
     /** THE MESSAGE an assertError matches a caught error by (K10b of the edge audit, the orchestrator's ruling (A) of
