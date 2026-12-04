@@ -53,7 +53,11 @@ public final class SqlTextAtTheDoor {
 
     /** The census family the door's unclaimed SQL-text asserts are counted in, by reason: the core's one census owner,
      *  where the corpus's other per-run counts live (the build's second audit, 2026-12-04: no static of the door's own,
-     *  no side channel). */
+     *  no side channel). Not the test runner's (its third audit asked): {@code TestCensus} counts a closed list of keys
+     *  and holds one list, the fused verdict's fallbacks, so a count by an open set of reasons would be a member of its
+     *  own there; the test plan's {@code VerdictCensus.sqlRoute} counts by key, but it also sets the flag its run reads
+     *  ({@code CHANNEL_SEEN}, for {@code sqlRaised}) and words its row as an assert judged by a route with no byte
+     *  channel. PENDING THE USER'S WORD: the core contract's one member this costs, {@code Census#incKeyed}. */
     public static final String UNCLAIMED_CENSUS = "sql-text-unclaimed";
 
     /** What the door's recognition answers for a statement, or for one route of it: the node it claims, or why it
@@ -164,9 +168,7 @@ public final class SqlTextAtTheDoor {
                 // where no route named its reason, the assert's own name is the bucket's, so no reason hides in one
                 // count (a measurement: nothing reads it but the corpus's report)
                 String why = claim.why();
-                com.legend.diagnostics.Census.incKeyed(UNCLAIMED_CENSUS, why != null ? why
-                        : "no shape the door claims: " + com.legend.compiler.spec.typed.Calls.calleeOf(
-                                com.legend.compiler.spec.typed.Lets.bare(statement)));
+                com.legend.diagnostics.Census.incKeyed(UNCLAIMED_CENSUS, why != null ? why : noShape(statement));
             }
             changed |= r != null;
             out.add(r == null ? statement : r);
@@ -181,44 +183,49 @@ public final class SqlTextAtTheDoor {
 
     /** {@code rewritten} (the door's rewrite of {@code original}) without each let whose readers the rewrite took
      *  away: a let a statement after it READ in {@code original} that nothing after it reads in {@code rewritten} any
-     *  more (a node reading through its compared sides, its message, its carried sides and their lets), whose value
-     *  has no database effect, to a fixed point (a let only such a let read goes too). Reads are the planner's
-     *  ({@code FreeVars.ofBodyReadingTrees}: a graph tree's qualifier arguments are reads). A let NO statement read in
-     *  {@code original} stays whatever it is: it runs, and what it raises fails the test (the ruling of 2026-11-02,
-     *  {@code LetPlanner.unreadAsStatements}); so does a let with an effect, which is the body's (the build's audit,
-     *  2026-12-04: every unread let was dropped). Whether {@code original} read a let is the planner's rule too: the
-     *  typer substitutes a let into the lambdas that read it, so the typed tree alone can miss a read, and the SOURCE
-     *  is asked too, each let by its name and its occurrence ({@code LetPlanner.unreadAsStatements}; the corpus's
-     *  {@code testCrossDbPlanGenerationWithRelationFromWithOnlyRuntimes}, whose runtimes the plan's lambda reads in the
-     *  source alone). Unlike the planner, a let the source does not hold is not assumed read here: the door drops only
-     *  what a read shows it may. */
+     *  more, whose value has no database effect, to a fixed point (a let only such a let read goes too). A let NO
+     *  statement read in {@code original} stays whatever it is: it runs, and what it raises fails the test (the ruling
+     *  of 2026-11-02, {@code LetPlanner.unreadAsStatements}); so does a let with an effect, which is the body's (the
+     *  build's audit, 2026-12-04: every unread let was dropped).
+     *
+     *  <p>"Read" is asked the same two ways on both sides of the rewrite (the build's third audit, 2026-12-04: "still
+     *  read after" asked the typed tree alone, so a let a statement the door left alone read only in the source was
+     *  dropped). The typed tree's reads, as the planner reads them ({@code FreeVars.ofBodyReadingTrees}: a graph tree's
+     *  qualifier arguments are reads; after the rewrite, a node's compared sides, message, carried sides and their
+     *  lets); and the SOURCE's, because the typer substitutes a let into the lambdas that read it, so the typed tree
+     *  alone can miss a read (the corpus's {@code testCrossDbPlanGenerationWithRelationFromWithOnlyRuntimes}, whose
+     *  runtimes the plan's lambda reads in the source alone). The source's readers are {@link #sourceReaders}: read
+     *  before, a let has one; still read after, one of them is a statement the door did not replace and has not
+     *  dropped. Unlike the planner, a let the source does not hold is not assumed read: the door drops only what a read
+     *  shows it may. */
     private static List<TypedSpec> withoutUnreadLets(List<TypedSpec> original, List<TypedSpec> rewritten,
             TypedQuery typed) {
         com.legend.compiler.spec.SpecCompiler specs = typed.specs();
-        java.util.Map<String, List<Boolean>> readInSource = readInSource(typed.resolved());
-        java.util.Map<String, Integer> seen = new java.util.HashMap<>();
-        java.util.Map<TypedSpec, Boolean> readBefore = new java.util.IdentityHashMap<>();
+        Map<TypedSpec, SourceReads> source = sourceReaders(typed.resolved(), original);
+        Map<TypedSpec, Boolean> readBefore = new java.util.IdentityHashMap<>();
         for (int i = 0; i < original.size(); i++) {
             if (original.get(i) instanceof TypedLet let) {
-                int occurrence = seen.merge(let.name(), 1, Integer::sum) - 1;
-                List<Boolean> reads = readInSource.get(let.name());
-                // a let the source does not hold is judged by the typed tree alone, never assumed read: left where it
-                // stands unless a typed statement after it read it
-                boolean inSource = reads != null && occurrence < reads.size() && reads.get(occurrence);
-                readBefore.put(let, inSource || com.legend.compiler.spec.typed.FreeVars.ofBodyReadingTrees(
-                        original.subList(i + 1, original.size())).contains(let.name()));
+                SourceReads inSource = source.get(let);
+                readBefore.put(let, inSource != null && inSource.any()
+                        || com.legend.compiler.spec.typed.FreeVars.ofBodyReadingTrees(
+                                original.subList(i + 1, original.size())).contains(let.name()));
             }
         }
-        java.util.Map<com.legend.model.FunctionId, Boolean> memo = new java.util.HashMap<>();
+        Map<com.legend.model.FunctionId, Boolean> memo = new java.util.HashMap<>();
         List<TypedSpec> kept = new ArrayList<>(rewritten);
+        // the statements still in the body, by identity: a statement the door replaced, or a let dropped, is not
+        Set<TypedSpec> live = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
+        live.addAll(kept);
         boolean again = true;
         while (again) {
             again = false;
             for (int i = kept.size() - 2; i >= 0; i--) {
                 if (kept.get(i) instanceof TypedLet let && Boolean.TRUE.equals(readBefore.get(let))
                         && !readAfter(kept, i).contains(let.name())
+                        && !(source.get(let) instanceof SourceReads inSource && inSource.anyOf(live))
                         && !com.legend.compiler.spec.StatementEffects.containsEffect(let.value(), specs, memo)) {
                     kept.remove(i);
+                    live.remove(let);
                     again = true;
                 }
             }
@@ -226,24 +233,92 @@ public final class SqlTextAtTheDoor {
         return kept;
     }
 
-    /** For each let name of {@code source}'s statements (a parameterless lambda's body), whether each of its lets, in
-     *  order, is read by a statement after it, scoping respected: the planner's reading of the source
-     *  ({@code LetPlanner.unreadAsStatements}), from the compiler's own helpers. Empty for no source. */
-    private static java.util.Map<String, List<Boolean>> readInSource(
-            com.legend.protocol.spec.@Nullable ValueSpecification source) {
-        java.util.Map<String, List<Boolean>> out = new java.util.HashMap<>();
+    /** The statements after a let whose SOURCE reads it, each as the typed statement it stands for, and whether one
+     *  of them stands for none the door can name (a let the typer parks; every reader where the source's statements do
+     *  not pair with the typed ones). */
+    private record SourceReads(List<TypedSpec> readers, boolean unnamed) {
+
+        /** Whether the source reads the let at all. */
+        boolean any() {
+            return unnamed || !readers.isEmpty();
+        }
+
+        /** Whether one of the statements still in the body reads it in the source (an unnamed one always may). */
+        boolean anyOf(Set<TypedSpec> live) {
+            return unnamed || readers.stream().anyMatch(live::contains);
+        }
+    }
+
+    /** For each let of {@code original} with a source let ({@code source} a parameterless lambda's statements; the let
+     *  of its name and occurrence, as the planner pairs them), the source statements after it that read it until a
+     *  source let binds its name again ({@code SourceSubst.freeVarsOfBody} of each one statement, scoping respected: a
+     *  reader's lambdas and a let's value count), each as the typed statement it stands for: a let by its name and
+     *  occurrence, the other statements one for one in order (the typer parks a deferred let and lifts an island's
+     *  lets, so only lets can be missing or added). A let with no source let has no entry; no source, no entries.
+     *  Whether a let has a reader is exactly the planner's "read in the source" ({@code LetPlanner.readInSource}): this
+     *  is its per-reader form, a restatement the planner's javadoc names, so a change to one is a change to the other
+     *  (the build's third audit, 2026-12-04: the door kept a verbatim copy of the planner's private one for one half
+     *  of its rule and asked the typed tree alone for the other). */
+    private static Map<TypedSpec, SourceReads> sourceReaders(
+            com.legend.protocol.spec.@Nullable ValueSpecification source, List<TypedSpec> original) {
+        Map<TypedSpec, SourceReads> out = new java.util.IdentityHashMap<>();
         if (!(source instanceof com.legend.protocol.spec.LambdaFunction lf)) {
             return out;
         }
-        List<com.legend.protocol.spec.ValueSpecification> statements = lf.body();
-        for (int j = 0; j < statements.size(); j++) {
-            com.legend.protocol.spec.CString name = com.legend.compiler.spec.SourceSubst.letName(statements.get(j));
+        List<com.legend.protocol.spec.ValueSpecification> src = lf.body();
+        Map<String, List<TypedSpec>> typedLets = new java.util.HashMap<>();
+        List<TypedSpec> typedOthers = new ArrayList<>();
+        for (TypedSpec t : original) {
+            if (t instanceof TypedLet l) {
+                typedLets.computeIfAbsent(l.name(), k -> new ArrayList<>()).add(l);
+            } else {
+                typedOthers.add(t);
+            }
+        }
+        boolean paired = src.stream().filter(st -> com.legend.compiler.spec.SourceSubst.letName(st) == null).count()
+                == typedOthers.size();
+        // the typed statement each source statement stands for; none for a parked let, or a statement that does not pair
+        Map<Integer, TypedSpec> standsFor = new java.util.HashMap<>();
+        Map<String, Integer> seen = new java.util.HashMap<>();
+        int other = 0;
+        for (int k = 0; k < src.size(); k++) {
+            com.legend.protocol.spec.CString name = com.legend.compiler.spec.SourceSubst.letName(src.get(k));
             if (name == null) {
+                if (paired) {
+                    standsFor.put(k, typedOthers.get(other));
+                }
+                other++;
                 continue;
             }
-            boolean read = com.legend.compiler.spec.SourceSubst.freeVarsOfBody(
-                    statements.subList(j + 1, statements.size())).contains(name.value());
-            out.computeIfAbsent(name.value(), k -> new ArrayList<>()).add(read);
+            int occurrence = seen.merge(name.value(), 1, Integer::sum) - 1;
+            List<TypedSpec> same = typedLets.getOrDefault(name.value(), List.of());
+            if (occurrence < same.size()) {
+                standsFor.put(k, same.get(occurrence));
+            }
+        }
+        for (int j = 0; j < src.size(); j++) {
+            com.legend.protocol.spec.CString name = com.legend.compiler.spec.SourceSubst.letName(src.get(j));
+            TypedSpec let = standsFor.get(j);
+            if (name == null || let == null) {
+                continue;
+            }
+            List<TypedSpec> readers = new ArrayList<>();
+            boolean unnamed = false;
+            for (int k = j + 1; k < src.size(); k++) {
+                if (com.legend.compiler.spec.SourceSubst.freeVarsOfBody(List.of(src.get(k))).contains(name.value())) {
+                    TypedSpec reader = standsFor.get(k);
+                    if (reader == null) {
+                        unnamed = true;
+                    } else {
+                        readers.add(reader);
+                    }
+                }
+                com.legend.protocol.spec.CString again = com.legend.compiler.spec.SourceSubst.letName(src.get(k));
+                if (again != null && again.value().equals(name.value())) {
+                    break;
+                }
+            }
+            out.put(let, new SourceReads(readers, unnamed));
         }
         return out;
     }
@@ -309,6 +384,13 @@ public final class SqlTextAtTheDoor {
         return out;
     }
 
+    /** The census's bucket for an SQL-text assert no route named a reason for: the statement's own name, so no reason
+     *  hides in one count (a measurement: nothing reads it but the corpus's report). The top level's and the unroll's. */
+    private static String noShape(TypedSpec statement) {
+        return "no shape the door claims: " + com.legend.compiler.spec.typed.Calls.calleeOf(
+                com.legend.compiler.spec.typed.Lets.bare(statement));
+    }
+
     /** The lets a statement's planning reads as its prefix: the frame lets ({@code execute(...)}'s results) are the
      *  planner's frames, never its let prefix. */
     private static List<TypedSpec> prefixOf(List<TypedSpec> lets) {
@@ -338,8 +420,13 @@ public final class SqlTextAtTheDoor {
      * around it or not), its lambda lets and then an SQL-text assert: one node per element, in the list's order (spike
      * E4's group (a)). Each element is reduced as the planner's own unroll reduces it, by the core's two functions
      * ({@code AssertConditions.unrollElements}, {@code unrolledElement}): every element of the corpus reduces to one
-     * closed assert. Null where an element's reduction leaves a let of its own, or its assert is not a claimed shape:
-     * the statement is then left whole.
+     * closed assert. Where it writes none it says why, but only for an assert that reads SQL text (the build's third
+     * audit, 2026-12-04: a map over asserts with lambda lets was counted whether or not they read any): an element whose
+     * reduction leaves a let of its own, or whose assert the door does not claim (its route's reason, else the top
+     * level's bucket, {@link #noShape}); a lambda the door cannot unroll (a statement before its last that is no let)
+     * or a list it cannot (no literal elements), the top level's bucket for the map. Neither (no nodes, no reason)
+     * where the statement is no such map or its assert reads no SQL text; an empty list runs no assert and is not
+     * counted. The statement is then left whole.
      */
     private static Unroll unrolledOrNull(TypedSpec statement, List<TypedSpec> lets,
             TypedQuery typed) {
@@ -349,14 +436,23 @@ public final class SqlTextAtTheDoor {
             return Unroll.NONE;
         }
         List<TypedSpec> lamBody = qm.mapper().body();
+        // (the reads below look a variable up among the lets alone, Lets.binding: the lambda's other statements are
+        // passed over)
+        List<TypedSpec> lamLets = java.util.stream.Stream.concat(lets.stream(),
+                lamBody.subList(0, lamBody.size() - 1).stream()).toList();
+        // whether the lambda's assert reads SQL text, as the top level asks it of a statement: what the counts below ask
+        boolean readsText = SqlTextVerdicts.readsSqlText(lamBody.get(lamBody.size() - 1), lamLets);
         for (int i = 0; i < lamBody.size() - 1; i++) {
             if (!(lamBody.get(i) instanceof TypedLet)) {
-                return Unroll.NONE;
+                return readsText ? new Unroll(null, noShape(statement)) : Unroll.NONE;
             }
         }
         List<TypedSpec> elements = com.legend.compiler.spec.AssertConditions.unrollElements(
                 com.legend.compiler.spec.typed.Lets.bound(qm.source(), lets), lets, typed.context());
-        if (elements == null || elements.isEmpty()) {
+        if (elements == null) {
+            return readsText ? new Unroll(null, noShape(statement)) : Unroll.NONE;
+        }
+        if (elements.isEmpty()) {
             return Unroll.NONE;
         }
         Set<String> bodyNames = new LinkedHashSet<>();
@@ -367,24 +463,32 @@ public final class SqlTextAtTheDoor {
         for (TypedSpec element : elements) {
             List<TypedSpec> reduced = com.legend.compiler.spec.AssertConditions.unrolledElement(typed.specs(), lets,
                     qm.mapper(), element, null);
+            TypedSpec elementAssert = reduced.get(reduced.size() - 1);
+            List<TypedSpec> elementLets = java.util.stream.Stream.concat(lets.stream(),
+                    reduced.subList(0, reduced.size() - 1).stream()).toList();
             for (TypedSpec r : reduced.subList(0, reduced.size() - 1)) {
                 if (!(r instanceof TypedLet rl) || !bodyNames.contains(rl.name())) {
-                    // a let of the element's own the reduction left: not a closed assert
-                    return new Unroll(null, "an unrolled element with a let of its own");
+                    // a let of the element's own the reduction left: not a closed assert, counted where it reads SQL
+                    // text
+                    return SqlTextVerdicts.readsSqlText(elementAssert, elementLets)
+                            ? new Unroll(null, "an unrolled element with a let of its own") : Unroll.NONE;
                 }
             }
-            Claim judged = judgedOrNull(reduced.get(reduced.size() - 1), lets, typed);
+            Claim judged = judgedOrNull(elementAssert, lets, typed);
             if (judged.node() == null) {
-                // an element the door does not claim leaves the statement whole, with the element's reason where it
-                // named one
-                return judged.why() == null ? Unroll.NONE : new Unroll(null, judged.why());
+                // an element the door does not claim leaves the statement whole, counted where it reads SQL text: by
+                // its route's reason, else the top level's bucket for the element
+                String why = judged.why();
+                return !SqlTextVerdicts.readsSqlText(elementAssert, elementLets) ? Unroll.NONE
+                        : new Unroll(null, why != null ? why : noShape(elementAssert));
             }
             out.add(judged.node());
         }
         return new Unroll(out, null);
     }
 
-    /** {@code statement}'s node, where it is one of the claimed shapes; null otherwise. */
+    /** {@code statement}'s claim: its node where it is one of the claimed shapes; where a route reads the shape and
+     *  claims none, why ({@link Claim#declined}); {@link Claim#NONE} where no route reads it. */
     private static Claim judgedOrNull(TypedSpec statement, List<TypedSpec> lets, TypedQuery typed) {
         com.legend.compiler.spec.SpecCompiler specs = typed.specs();
         List<TypedSpec> prefix = prefixOf(lets);
@@ -791,7 +895,8 @@ public final class SqlTextAtTheDoor {
 
     /** The {@code execute(...)} a frame variable names: the frame let as the program writes it, through another let
      *  (a helper the body holds inlined: its own frame let), or through a helper's call read by the product's inliner
-     *  (as the print door reads a helper, B8); null otherwise. */
+     *  (as the print door reads a helper, B8); where the inliner refuses that helper by name, why; {@link
+     *  FrameRead#NONE} where the variable names no {@code execute(...)}. */
     private static FrameRead frameOf(TypedSpec resultArg, List<TypedSpec> lets,
             com.legend.compiler.spec.SpecCompiler specs) {
         if (!(resultArg instanceof com.legend.compiler.spec.typed.TypedVariable rv)) {
@@ -818,8 +923,9 @@ public final class SqlTextAtTheDoor {
                 ? new FrameRead(ec, null) : FrameRead.NONE;
     }
 
-    /** The {@code execute(...)} a helper's answer names, read through the product's inliner; null where none, or where
-     *  the inliner refuses the helper by name. */
+    /** The value a helper's call answers, read through the product's inliner, as the claim's node (its caller,
+     *  {@link #frameOf}, asks whether it is an {@code execute(...)}); where the inliner refuses the helper by name, why
+     *  ({@link Claim#declined}). */
     private static Claim helperFrame(TypedUserCall helper, List<TypedSpec> lets,
             com.legend.compiler.spec.SpecCompiler specs) {
         List<TypedSpec> inlined;
