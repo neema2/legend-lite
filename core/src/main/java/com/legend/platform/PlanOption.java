@@ -18,5 +18,9 @@ public enum PlanOption {
      * written as each database writes one: DuckDB's and Snowflake's own answer any one of tied rows, the emulation of
      * a database without one answers each (docs/SEMANTICS_REGISTER.md). The tests turn it on.
      */
-    DETERMINISTIC_AS_OF
+    DETERMINISTIC_AS_OF,
+    /** The process's catalog holds the query's model already, committed by whoever preloaded it (a server holding a
+     *  model; the corpus's runner, 2026-12-01): every catalog target is the one named for the model, and no
+     *  registration of the model's rows is placed (piece 2's spike: {@code ProgramKinds.catalogPreloaded} until then). */
+    CATALOG_PRELOADED
 }

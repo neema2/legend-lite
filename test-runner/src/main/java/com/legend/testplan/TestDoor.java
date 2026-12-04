@@ -212,7 +212,7 @@ public final class TestDoor {
             boolean catalogPreloaded) {
         TypedQuery body = written.body();
         Asserts asserts = written.asWritten(given);
-        TestKinds kinds = new TestKinds(body, runtime, asserts, stores, catalogPreloaded);
+        TestKinds kinds = new TestKinds(body, runtime, asserts, stores);
         PlanMaker.Program program = PlanMaker.program(body, runtime, features, kinds, systemRouted, style,
                 written.reads());
         // each written assert's reads, gathered in order; its verdict step placed where its last read stands

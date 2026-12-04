@@ -263,12 +263,18 @@ public final class TestPlanner {
         // the run's planning options reach the body's own statements (its lets, checks and answer, which
         // ProductStatements plans by the query's options) as they reach its asserts (the planner's env): the final
         // review of PR #81, 2026-11-09 -- DETERMINISTIC_AS_OF had reached only the asserts
-        if (out.options().containsAll(options.options())) {
+        java.util.Set<com.legend.platform.PlanOption> wanted = java.util.EnumSet.noneOf(com.legend.platform.PlanOption.class);
+        wanted.addAll(options.options());
+        if (options.catalogPreloaded()) {
+            // the run's preload is the query's planning option (piece 2's spike)
+            wanted.add(com.legend.platform.PlanOption.CATALOG_PRELOADED);
+        }
+        if (out.options().containsAll(wanted)) {
             return out;
         }
         java.util.Set<com.legend.platform.PlanOption> all = java.util.EnumSet.noneOf(com.legend.platform.PlanOption.class);
         all.addAll(out.options());
-        all.addAll(options.options());
+        all.addAll(wanted);
         return out.withOptions(all);
     }
 

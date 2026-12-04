@@ -456,7 +456,7 @@ public final class PlanMaker {
         ExecutionPlan.Target target = kinds.ownsItsTarget()
                 ? systemRouted
                         // (the corpus's preloaded catalog where the program is planned over it, 2026-12-01)
-                        ? SystemCatalog.target(query.context(), runsOn, kinds.catalogPreloaded())
+                        ? SystemCatalog.target(query.context(), runsOn, query.options().contains(com.legend.platform.PlanOption.CATALOG_PRELOADED))
                         : Targets.repeatable(database(decided.target(), null), dialect)
                 : systemRouted
                         ? SystemCatalog.forQuery(query.context(), runsOn)
@@ -474,7 +474,7 @@ public final class PlanMaker {
                 // a test body's code around its frames is placed outside any store query; a product program's
                 // statements by the query rule (ProgramFrames.testBody; the L3 audit's SF1, 2026-12-03)
                 kinds.answersAsATest());
-        state.catalogPreloaded(kinds.catalogPreloaded());
+        state.catalogPreloaded(query.options().contains(com.legend.platform.PlanOption.CATALOG_PRELOADED));
         // the let kinds' effect scan, memoized over the program (LetPlanner.kind)
         Map<FunctionId, Boolean> effectMemo = new HashMap<>();
         // the model's registration on the process's catalog, placed by the program's state ahead of every step that
@@ -482,7 +482,7 @@ public final class PlanMaker {
         // ahead of every one, not the first alone, so a turn rolled back after a failed statement registers again) --
         // the program's own target, or the catalog beside it (per-statement routing), or the steps planned ahead of
         // the program that read it (an assert's side, its message, a branch's)
-        if (kinds.catalogPreloaded()) {
+        if (query.options().contains(com.legend.platform.PlanOption.CATALOG_PRELOADED)) {
             // the catalog holds the model already, made by its runner's preload (2026-12-01, the corpus's), and every
             // catalog target the program names is that catalog's, named for the model (SystemCatalog.preloaded): no
             // registration placed, and every later decision below finds the program's registration decided

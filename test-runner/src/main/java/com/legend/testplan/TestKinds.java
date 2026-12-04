@@ -100,28 +100,15 @@ final class TestKinds implements ProgramKinds {
      *  docs/DATA_IN_THE_PLAN_2026_11_09.md L1, 2026-11-09; a resolver function to a local path until then). */
     private final com.legend.executionplan.DataStores stores;
 
-    /** Whether the process's catalog holds the body's model already, committed by its runner's preload
-     *  ({@link #catalogPreloaded}). */
-    private final boolean catalogPreloaded;
-
-    TestKinds(TypedQuery body, String runtime, TestDoor.Asserts asserts, com.legend.executionplan.DataStores stores,
-            boolean catalogPreloaded) {
+    TestKinds(TypedQuery body, String runtime, TestDoor.Asserts asserts, com.legend.executionplan.DataStores stores) {
         this.scan = new QueryDoor.Scan(body, runtime);
         this.asserts = asserts;
         this.body = body;
         this.stores = stores;
-        this.catalogPreloaded = catalogPreloaded;
     }
 
     // (afterInlining, the run's step after inlining, census C07b of the one-edition program, 2026-12-03: deleted with the
     // step, build 3 of the one-edition program's commit Z, 2026-12-04)
-
-    /** The planning options' word (2026-12-01, the corpus's preload): the body is planned over the preloaded catalog
-     *  ({@code PlanningOptions.withCatalogPreloaded}). */
-    @Override
-    public boolean catalogPreloaded() {
-        return catalogPreloaded;
-    }
 
     /** A test body's program owns its target (R17 C6): no setup on it, its seeds its own steps, its session repeatable
      *  (G10). The planner asked the program's door until step 9's S9 (2026-11-30). */
@@ -135,13 +122,6 @@ final class TestKinds implements ProgramKinds {
     @Override
     public boolean answersAsATest() {
         return true;
-    }
-
-        return com.legend.planner.PlanMaker.systemBeside(program.target(), body.context(), catalogPreloaded);
-    }
-
-        }
-        return out;
     }
 
     /** The verdict steps this program placed, by their handle in the planner's program (the plan-as-data design's step
