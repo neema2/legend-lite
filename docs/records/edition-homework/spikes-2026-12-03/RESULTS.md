@@ -1625,7 +1625,27 @@ type the door serves, a miss refused by name; the only difference by who is aski
 of the product's own dialect type, which `AGENTS.md` already names. And its session's own judgement whether that is
 plainer and truer, or the same hook hidden from the guard as data.
 
-**For the user, with build 4 and the guard (build 5):** the SQL dialect as a layer a product would have anyway.
+**The follow-up's answer: the value form is NOT built, for a reason in the code.** A map from database type to a
+dialect INSTANCE shares the instance across every statement of a run and every thread of the server, and the
+product's dialects hold writing state on the instance (`AnsiSqlRenderer.inlineMode`, `Snowflake.fresh`, the
+per-render counters of `ExplosionMarkers` and `MongoDbPipeline`); the code's own rule is "one dialect per use ... a
+dialect keeps state while it writes, so none is shared statically". On one thread DuckDB and H2 would probably pass
+by luck of ordering; the server's concurrent planning and Snowflake's fresh names would not. (Its other reason, the
+dialect chosen per target, it withdrew: a map keyed by type covers the catalog's target.) Its judgement, which the
+working session takes: the map is the plainer and truer form ONLY once a dialect is a value; until then it is a
+latent defect and worse than the interface. So build 4 keeps `PlanStyle.Writers`, `(type, h2Settings) -> a NEW
+dialect per use`, as the one named entry, with that reason stated.
+
+**What differs by who is asking, in the end:** the harness's two subclasses of the product's own dialects
+(`compat.HarnessText.DuckDb`, `compat.HarnessText.Postgres`), each overriding ONE arm, `raw(statement, writtenFor)`,
+which translates text written for H2; `raw` is called from three places.
+
+**A follow-up OUTSIDE this program, recorded so it is not lost:** make the product's dialects stateless (the writing
+state of those four classes into the per-render `SqlWriter`); then `PlanStyle` carries dialect values and `Writers`
+goes. A product change across every database's writer, with its own lanes.
+
+**For the user, with build 4 and the guard (build 5):** the SQL dialect as a layer a product would have anyway, and
+`Writers` as its one entry (a one-member interface in place of the three-member one with five implementers).
 
 ## Spike A, the H2 setup SQL at the step after inlining, then `PlanStyle` deleted: A1 holds for two of its three sources and not for the third; A2 stands with conditions (branch `claude/spike-a-setup-sql-f4703r`; A1 `b677cacd`, A2 `b915ee98`; audited; one follow-up running)
 

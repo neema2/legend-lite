@@ -125,7 +125,13 @@ rows that grow are marked pending the user's word. Nothing reaches the step bran
 - The four tests that assert legend-engine's plan structure become accepted rows with a register row; the executed
   plan handle on lite's own door settled as the user rules once it is measured.
 
-**Build 4. `PlanStyle` deleted:** what is left of it is connection data; the audit's conditions for spike A2.
+**Build 4. `PlanStyle` reduced to connection data and one named entry** (spike A4, 2026-12-04, measured: no verdict
+moves on the corpus; PCT green at legend-pure's door). The two-form hook goes with its last kind, the planner's
+edition check (the type-checker already holds the edition), and `planner.Edition` with its three implementations.
+What is left: a record of connection data (H2's session settings, the object reference's connection) and
+`PlanStyle.Writers`, how the harness's SQL dialect reaches the planner, a new dialect per use. It cannot be plain data
+while a dialect holds writing state (a follow-up outside this program: stateless dialects). The user rules the SQL
+dialect as a layer, with build 5's measure; the audit's conditions for spike A2 carry over.
 
 **Build 5. The guard and the rules.** The scoreboard becomes the guard (shrink-only, bite tests), the old count
 retired; `AGENTS.md`'s goal table and the goals of record's line on the appeal reworded, each on the user's word.
