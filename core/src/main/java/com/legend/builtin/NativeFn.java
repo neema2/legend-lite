@@ -44,12 +44,14 @@ public final class NativeFn {
      *  its own ({@link #PLAN_NOT_A_VALUE}), and so has a plan executed WITH parameter values, lite's gap
      *  ({@code StepAfterInlining.PLAN_VALUES_NOT_BOUND}). (Build 3 of the one-edition program, 2026-12-04; this javadoc
      *  named the step and the resolver alone until the second audit of its fixes, the same day; the plan handle was
-     *  refused by it after typing until the audit of the follow-ups, its F-3, the same day.) */
+     *  refused by it after typing until the audit of the follow-ups, its F-3, the same day. Its end "and lite refuses
+     *  this call", decided for the user 2026-12-04 (piece 1's batch 3, row 1: speaks of the call in front of it, true at
+     *  TYPE and at every planning site): until then "and so does this door", untrue at TYPE.) */
     public static final String NOT_A_USERS_TO_CALL = "legend-engine's plan-text functions (toSQLString,"
             + " toSQLStringPretty, toNonExecutableSQLString, planToString, planToStringWithoutFormatting,"
             + " executionPlan and the DDL text generators) are not a user's to call: legend-engine refuses a"
-            + " query or a model that calls one when it compiles it (\"Function does not exist\"), and so does"
-            + " this door";
+            + " query or a model that calls one when it compiles it (\"Function does not exist\"), and lite refuses"
+            + " this call";
 
     /** What lite says of a PLAN it meets after typing -- built by {@code executionPlan} or
      *  {@code planTestDataGeneration}, then read, compared or navigated -- where the plan types (legend-engine's and
