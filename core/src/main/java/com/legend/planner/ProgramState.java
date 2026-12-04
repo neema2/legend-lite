@@ -250,6 +250,18 @@ public final class ProgramState {
         }
     }
 
+    /** Whether the program reads the corpus's preloaded catalog (the planning option, {@code ProgramKinds}' until
+     *  piece 2's spike's last step). */
+    private boolean catalogPreloaded;
+
+    void catalogPreloaded(boolean preloaded) {
+        this.catalogPreloaded = preloaded;
+    }
+
+    boolean catalogPreloaded() {
+        return catalogPreloaded;
+    }
+
     /** Whether {@link #registerOnTheCatalog} decided the program's registration. */
     boolean catalogRegistered() {
         return catalogRegistered;

@@ -474,6 +474,7 @@ public final class PlanMaker {
                 // a test body's code around its frames is placed outside any store query; a product program's
                 // statements by the query rule (ProgramFrames.testBody; the L3 audit's SF1, 2026-12-03)
                 kinds.answersAsATest());
+        state.catalogPreloaded(kinds.catalogPreloaded());
         // the let kinds' effect scan, memoized over the program (LetPlanner.kind)
         Map<FunctionId, Boolean> effectMemo = new HashMap<>();
         // the model's registration on the process's catalog, placed by the program's state ahead of every step that
@@ -502,11 +503,7 @@ public final class PlanMaker {
             if (stmt instanceof TypedLet let && !last && !reads.contains(i)) {
                 planLet(state, body, i, let, effectMemo, kinds);
             } else {
-                ExecutionPlan.Target on = kinds.targetOf(state, i, stmt);
-                if (on != null && on.database() instanceof ExecutionPlan.Database.System) {
-                    state.registerOnTheCatalog(SystemCatalog.seeds(query.context(), on));
-                }
-                planStatement(state, i, stmt, last, reads.contains(i), kinds, on);
+                planStatement(state, i, stmt, last, reads.contains(i), kinds);
             }
         }
         if (state.probing()) {
@@ -592,16 +589,14 @@ public final class PlanMaker {
             case HELD -> {
                 // a relation read after a later effect, held at its turn (the let rule); on the catalog, which a run
                 // never writes, its readers read what the turn would hold: spliced
-                if (state.target().database() instanceof ExecutionPlan.Database.System
-                        || kinds.targetOf(state, i, let) != null) {
+                if (state.target().database() instanceof ExecutionPlan.Database.System) {
                     state.let(let);
                 } else {
-                    stagedLet(state, i, let, let.value());
+                    stagedLet(state, i, let, let.value(), let);
                 }
             }
             case STAGED -> {
-                if (state.target().database() instanceof ExecutionPlan.Database.System
-                        || kinds.targetOf(state, i, let) != null) {
+                if (state.target().database() instanceof ExecutionPlan.Database.System) {
                     // rows of the process's CATALOG alone (the program's own target, or routed beside it): spliced
                     // into their readers, never staged (the B checkpoint's correctness audit, C9, 2026-11-11: they were
                     // staged on the program's own database, which holds no catalog table -- "table not found"). The
@@ -610,7 +605,7 @@ public final class PlanMaker {
                     // effect stays a splice (STAGED_GRID); its readers route to the catalog by their stores
                     state.let(StagedRows.unstaged(let));
                 } else {
-                    stagedLet(state, i, let, Objects.requireNonNull(StagedRows.rowsOf(let)));
+                    stagedLet(state, i, let, Objects.requireNonNull(StagedRows.rowsOf(let)), StagedRows.unstaged(let));
                 }
             }
         }
@@ -658,7 +653,7 @@ public final class PlanMaker {
 
     /** STAGED ROWS: a let's rows computed at its statement's turn into a temporary table of the session, which the
      *  statements after read by name (the writes between read the rows as they were). */
-    private static void stagedLet(ProgramState state, int i, TypedLet let, TypedSpec rows) {
+    private static void stagedLet(ProgramState state, int i, TypedLet let, TypedSpec rows, TypedLet spliced) {
         TypedQuery query = state.query();
         ModelContext ctx = query.context();
         String table = StagedRows.table(let.name());
@@ -666,6 +661,13 @@ public final class PlanMaker {
         ProductStatements.Statement st = ProductStatements.prepare(query, with(state.lets(), rows), state.runtime(), i,
                 state.features(), state.frames(), state.style());
         state.prepared(st);
+        if (besideOn(state, st) != null) {
+            // rows of the process's CATALOG alone, beside the program's own database (the one routing rule, below):
+            // spliced into their readers, never staged -- the catalog is read only in a run, so the rows the let's
+            // turn would hold are the rows every reader reads
+            state.let(spliced);
+            return;
+        }
         Prepared.Planned sp = ProductStatements.planned(st);
         if (state.probing()) {
             // the probe: the let bound as the plan binds it, nothing lowered or written
@@ -700,19 +702,26 @@ public final class PlanMaker {
      *  when last), an orchestration handle (no step; the test door answers a last one as no value), a store write (an
      *  update, its count the answer when last), or a query (a check, its rows dropped; the typed answer when last). */
     private static void planStatement(ProgramState state, int i, TypedSpec stmt, boolean last, boolean read,
-            ProgramKinds kinds, ExecutionPlan.@Nullable Target routed) {
+            ProgramKinds kinds) {
         // a statement whose answer the caller reads is planned as an answer is, and held for the caller
         boolean answers = last || read;
         TypedQuery query = state.query();
+        ProductStatements.Statement st = ProductStatements.prepare(query, with(state.lets(), stmt), state.runtime(), i,
+                state.features(), state.frames(), Map.of(), answers && kinds.answersAsATest(),
+                state.style());
+        state.prepared(st);
+        // ONE ROUTING RULE (piece 2's spike; the planner's own, asked of no one): a statement reading the system
+        // metamodel store alone, in a program whose own database is another, runs on the catalog beside it, its model
+        // registered there first
+        ExecutionPlan.Target routed = besideOn(state, st);
+        if (routed != null) {
+            state.registerOnTheCatalog(SystemCatalog.seeds(query.context(), routed));
+        }
         ExecutionPlan.Target target = routed != null ? routed : state.target();
         // a statement routed to the catalog beside the program's own database is written in the catalog's dialect
         // (B4, 2026-11-11: DuckDB's for a program on a server); every other in the program's
         SqlDialect dialect = routed != null ? SystemCatalog.dialect(systemEngine(routed), state.style())
                 : state.dialect();
-        ProductStatements.Statement st = ProductStatements.prepare(query, with(state.lets(), stmt), state.runtime(), i,
-                state.features(), state.frames(), Map.of(), answers && kinds.answersAsATest(),
-                state.style());
-        state.prepared(st);
         if (state.probing()) {
             // the probe: what the statement reads, nothing lowered or written; a store write writes another source
             if (st.prepared() instanceof Prepared.StoreWrite) {
@@ -931,6 +940,16 @@ public final class PlanMaker {
                 return s;
             }
         }.rewrite(q);
+    }
+
+    /** The catalog beside the program's own database where {@code st} reads the system metamodel store alone and the
+     *  program's own database is another; null otherwise (the one routing rule). */
+    private static ExecutionPlan.@Nullable Target besideOn(ProgramState state, ProductStatements.Statement st) {
+        if (state.target().database() instanceof ExecutionPlan.Database.System
+                || !st.stores().equals(Set.of(com.legend.builtin.SystemMetamodel.STORE_FQN))) {
+            return null;
+        }
+        return systemBeside(state.target(), state.query().context(), state.catalogPreloaded());
     }
 
     /** The process's CATALOG beside {@code home} (a program's own target): a statement reading the system metamodel

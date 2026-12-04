@@ -137,15 +137,6 @@ final class TestKinds implements ProgramKinds {
         return true;
     }
 
-    /** A statement reading the system metamodel store alone, in a program whose target is the user's: the graph's
-     *  system database beside it (per-statement routing, the walker-deletion program, 2026-11-03). */
-    @Override
-    public ExecutionPlan.@com.legend.base.Nullable Target targetOf(ProgramState program, int index,
-            TypedSpec statement) {
-        if (program.target().database() instanceof ExecutionPlan.Database.System
-                || BodyClass.storesOf(statement, body, index) != BodyClass.Stores.SYSTEM) {
-            return null;
-        }
         return com.legend.planner.PlanMaker.systemBeside(program.target(), body.context(), catalogPreloaded);
     }
 

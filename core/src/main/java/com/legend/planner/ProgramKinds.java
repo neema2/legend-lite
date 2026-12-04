@@ -23,15 +23,8 @@ public interface ProgramKinds {
      *  {@code program} and answers true when it holds a kind the library plans; false leaves it to the planner. */
     boolean plan(ProgramState program, int index, TypedSpec statement, boolean last);
 
-    /** The target {@code statement} (the program's at {@code index}, one the planner plans) runs on where it is not
-     *  the program's: the graph's system database for a statement that reads the system metamodel store alone, beside
-     *  a program whose target is the user's (per-statement routing, the walker-deletion program, 2026-11-03); null for
-     *  the program's own. */
-    default com.legend.executionplan.ExecutionPlan.@com.legend.base.Nullable Target targetOf(ProgramState program,
-            int index,
-            TypedSpec statement) {
-        return null;
-    }
+    // (targetOf, a statement's target beside the program's: deleted by piece 2's spike -- the planner routes a
+    // statement reading the system store alone by what it read, PlanMaker.besideOn)
 
     /** Whether the program's target is its OWN, a test body's (R17 C6): no setup and no product data on it -- the
      *  program's own steps seed it, and any statement may read the process's catalog -- and its session answers the
