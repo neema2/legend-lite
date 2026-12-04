@@ -60,8 +60,21 @@ public final class SqlTextAtTheDoor {
     record Judged(String name, @Nullable String golden, boolean strip, boolean population, @Nullable String mappingFqn,
             @Nullable String classFqn, boolean extentSubset, boolean ordered, @Nullable List<String> sortKeys,
             Appeal.@Nullable InListSeed seed, Appeal.Enums enums, @Nullable Map<String, String> spellings,
-            @Nullable Map<String, List<String>> planBindings, @Nullable String contract)
+            @Nullable Map<String, List<String>> planBindings, @Nullable String contract,
+            List<Appeal.TempTable> temps)
             implements TypedJudgedAtEdge.Judgment, Extension {
+        // SPIKE E4: {@code temps}, the named in-list temps the golden reads (the arm's population temp route)
+        Judged {
+            temps = List.copyOf(temps);
+        }
+
+        Judged(String name, @Nullable String golden, boolean strip, boolean population, @Nullable String mappingFqn,
+                @Nullable String classFqn, boolean extentSubset, boolean ordered, @Nullable List<String> sortKeys,
+                Appeal.@Nullable InListSeed seed, Appeal.Enums enums, @Nullable Map<String, String> spellings,
+                @Nullable Map<String, List<String>> planBindings, @Nullable String contract) {
+            this(name, golden, strip, population, mappingFqn, classFqn, extentSubset, ordered, sortKeys, seed, enums,
+                    spellings, planBindings, contract, List.of());
+        }
         // SPIKE E4 (a): {@code contract}, a written dialect the reference cannot replay (the arm's foreign-dialect
         // residue: the text is the contract, no rows read), or none
         Judged(String name, @Nullable String golden, boolean strip, boolean population, @Nullable String mappingFqn,
@@ -231,27 +244,86 @@ public final class SqlTextAtTheDoor {
         TypedSpec oursSide = r0 != null ? args.get(0) : args.get(1);
         TypedSpec goldenSide = r0 != null ? args.get(1) : args.get(0);
         TypedUserCall read = java.util.Objects.requireNonNull(r0 != null ? r0 : r1);
-        if (SqlTextVerdicts.readIndex(read) != 0 || !aText(oursSide, true) || !aText(goldenSide, false)) {
+        if (!aText(oursSide, true) || !aText(goldenSide, false)) {
             return null;
         }
-        TypedNativeCall ec = frameOf(read.args().get(0), lets);
+        return routed(listenerName, family, name, goldenSide, oursSide, read, false, lets, prefix, typed, info);
+    }
+
+    /**
+     * SPIKE E4: an exec read's statement routes, as the arm routes them ({@code SqlTextVerdicts.statementRoute}, the
+     * exec-read and dual-golden tails): golden(k) for k below the frame query's statement lets is let k's own rows (but
+     * a population golden at 0), golden(#lets) the main statement, a golden naming an in-list temp the main statement
+     * with its population temp, a population golden over a to-many let that let's rows; our text, where k is not 0,
+     * our one statement (read at 0). The golden decides the route, so a golden the program does not write as a literal
+     * is claimed only where no route depends on it. {@code stripFirst}: the dual golden routes by its stripped golden.
+     */
+    private static @Nullable TypedSpec routed(String listenerName, @Nullable String family, String name,
+            TypedSpec goldenSide, TypedSpec oursSide, TypedUserCall read, boolean stripFirst, List<TypedSpec> lets,
+            List<TypedSpec> prefix, TypedQuery typed, com.legend.compiler.element.type.ExprType info) {
+        com.legend.compiler.spec.SpecCompiler specs = typed.specs();
+        TypedSpec resultArg = read.args().get(0);
+        TypedNativeCall ec = frameOf(resultArg, lets, specs);
         if (ec == null) {
             return null;
         }
         Frame fm = frame(ec, prefix, specs);
-        // the routes the arm takes by the golden's text: the frame's values, no statement let, no population or temps.
-        // With no statement let in the frame's query and no let before its last statement, no golden chooses another
-        // route, and the golden need not be read here
+        TypedPackageableRef mappingRef = ec.args().get(1) instanceof TypedPackageableRef mr ? mr : null;
         String golden = literal(goldenSide, prefix);
-        if (!SqlTextVerdicts.statementLets(fm.query()).isEmpty()) {
+        int k = SqlTextVerdicts.readIndex(read);
+        List<TypedLet> stmtLets = SqlTextVerdicts.statementLets(fm.query());
+        boolean routeOnGolden = k > 0 || !stmtLets.isEmpty()
+                || fm.query() instanceof TypedLambda ql && ql.body().size() >= 2;
+        if (golden == null && routeOnGolden) {
+            return null;   // the golden chooses the route and the door does not read it
+        }
+        String g = golden == null ? null : stripFirst ? SqlTextReferee.stripChainedPlanWarning(golden) : golden;
+        TypedLet let = null;
+        if (g != null && SqlTextVerdicts.NAMED_IN_TEMP.matcher(g).find()) {
+            let = null;
+        } else if (k < stmtLets.size()) {
+            if (!(k == 0 && g != null && SqlTextReferee.isPopulationGolden(g))) {
+                let = stmtLets.get(k);
+            }
+        } else if (k != stmtLets.size()) {
             return null;
         }
-        if (golden == null ? fm.query() instanceof TypedLambda lam && lam.body().size() >= 2
-                : SqlTextVerdicts.populationShape(SqlTextReferee.stripChainedPlanWarning(golden), fm.query()) != null) {
-            return null;
+        TypedSpec ours = k > 0 ? SqlTextReferee.firstStatementRead(read) : oursSide;
+        if (let != null) {
+            if (mappingRef == null) {
+                return null;
+            }
+            TypedSpec rows = SqlTextReferee.fromWrapped(let.value(), mappingRef, fm.context());
+            Frame lf = new Frame(fm.mapping(), let.value().info().type()
+                    instanceof com.legend.compiler.element.type.Type.ClassType ct ? ct.fqn() : null,
+                    ReplayGates.of(let.value(), prefix), com.legend.testplan.EngineTextPlanning.unpagedRead(rows),
+                    fm.query(), fm.context());
+            return node(listenerName, family, name, golden, goldenSide, true, ours, rows, lf, prefix, typed, info);
         }
-        return node(listenerName, family, name, golden, goldenSide, true, oursSide,
-                com.legend.compiler.spec.AssertConditions.valuesRead(read.args().get(0)), fm, prefix, typed, info);
+        SqlTextVerdicts.PopulationShape pop = g == null ? null
+                : SqlTextVerdicts.populationShape(SqlTextReferee.stripChainedPlanWarning(g), fm.query());
+        if (pop != null && pop.rowsRead() != null) {
+            if (mappingRef == null) {
+                return null;
+            }
+            TypedSpec rows = SqlTextReferee.fromWrapped(pop.rowsRead(), mappingRef, fm.context());
+            Frame pf = new Frame(fm.mapping(), null, ReplayGates.of(pop.rowsRead(), prefix),
+                    com.legend.testplan.EngineTextPlanning.unpagedRead(rows), fm.query(), fm.context());
+            return node(listenerName, family, name, golden, goldenSide, true, ours, rows, pf, prefix, typed, info);
+        }
+        TypedJudgedAtEdge n = (TypedJudgedAtEdge) node(listenerName, family, name, golden, goldenSide, true, ours,
+                com.legend.compiler.spec.AssertConditions.valuesRead(resultArg), fm, prefix, typed, info);
+        return pop == null || pop.temps().isEmpty() ? n : withTemps(n, pop.temps());
+    }
+
+    /** SPIKE E4: {@code n} whose golden reads the named in-list temps {@code temps}, materialised by the referee. */
+    private static TypedJudgedAtEdge withTemps(TypedJudgedAtEdge n, List<Appeal.TempTable> temps) {
+        Judged d = (Judged) n.judgment();
+        Judged t = new Judged(d.name(), d.golden(), d.strip(), d.population(), d.mappingFqn(), d.classFqn(),
+                d.extentSubset(), d.ordered(), d.sortKeys(), d.seed(), d.enums(), d.spellings(), d.planBindings(),
+                d.contract(), temps);
+        return new TypedJudgedAtEdge(n.name(), n.family(), n.compared(), n.demand(), n.demandLets(), t, n.info(),
+                n.lets(), n.message(), n.context());
     }
 
     /** A plan's SQL text against its golden ({@code $plan.rootExecutionNode...sqlQuery}, the producer
@@ -468,7 +540,7 @@ public final class SqlTextAtTheDoor {
             return null;
         }
         TypedSpec strip = SqlTextReferee.sqlStripRead(resultArg, typed.context());
-        TypedNativeCall ec = frameOf(resultArg, lets);
+        TypedNativeCall ec = frameOf(resultArg, lets, typed.specs());
         if (strip == null || !aText(strip, true) || ec == null) {
             return null;
         }
@@ -499,22 +571,12 @@ public final class SqlTextAtTheDoor {
                     com.legend.builtin.Comparisons.name(root.callee().qualifiedName()), "assertEquals", "assertEquals",
                     prefix, typed, root.info());
         }
-        if (read == null || SqlTextVerdicts.readIndex(read) != 0) {
+        if (read == null) {
             return null;
         }
-        TypedNativeCall ec = frameOf(read.args().get(0), lets);
-        if (ec == null) {
-            return null;
-        }
-        Frame fm = frame(ec, prefix, typed.specs());
-        // no statement let: the main route, whatever the golden
-        if (!SqlTextVerdicts.statementLets(fm.query()).isEmpty()) {
-            return null;
-        }
-        return node(com.legend.builtin.Comparisons.name(root.callee().qualifiedName()), null,
-                "assertEqualsH2Compatible", literal(goldenSide, prefix), goldenSide, true, actualSide,
-                com.legend.compiler.spec.AssertConditions.valuesRead(read.args().get(0)), fm, prefix, typed,
-                root.info());
+        // SPIKE E4: every route the arm's dual golden takes (dualGoldenVerdict: routed by the stripped golden)
+        return routed(com.legend.builtin.Comparisons.name(root.callee().qualifiedName()), null,
+                "assertEqualsH2Compatible", goldenSide, actualSide, read, true, lets, prefix, typed, root.info());
     }
 
     /** Whether {@code side} is a text the arm reads: a String to one, or for our text an Any to one. */
@@ -534,13 +596,39 @@ public final class SqlTextAtTheDoor {
     }
 
     /** The {@code execute(...)} a frame variable names: the frame let as the program writes it; null otherwise. */
-    private static @Nullable TypedNativeCall frameOf(TypedSpec resultArg, List<TypedSpec> lets) {
+    private static @Nullable TypedNativeCall frameOf(TypedSpec resultArg, List<TypedSpec> lets,
+            com.legend.compiler.spec.SpecCompiler specs) {
         if (!(resultArg instanceof com.legend.compiler.spec.typed.TypedVariable rv)) {
             return null;
         }
         TypedLet frameLet = com.legend.compiler.spec.typed.Lets.binding(lets, rv.name());
-        return frameLet != null && com.legend.planner.LetPlanner.rhs(frameLet) instanceof TypedNativeCall ec
+        TypedSpec rhs = frameLet == null ? null : com.legend.planner.LetPlanner.rhs(frameLet);
+        if (rhs instanceof TypedUserCall helper) {
+            // SPIKE E4: a frame that is a helper's call: the helper read through by the product's inliner, as the
+            // print door reads a helper (B8); its frame the execute(...) its answer names
+            rhs = helperFrame(helper, lets, specs);
+        }
+        return rhs instanceof TypedNativeCall ec
                 && com.legend.builtin.NativeFn.Handle.isExecute(ec.callee().id()) && ec.args().size() >= 2 ? ec : null;
+    }
+
+    /** SPIKE E4: the {@code execute(...)} a helper's answer names, read through the inliner; null where none. */
+    private static @Nullable TypedSpec helperFrame(TypedUserCall helper, List<TypedSpec> lets,
+            com.legend.compiler.spec.SpecCompiler specs) {
+        List<TypedSpec> inlined;
+        try {
+            List<TypedSpec> program = new ArrayList<>(lets);
+            program.add(helper);
+            inlined = new com.legend.compiler.spec.UserCallInliner(specs).inlineBody(program);
+        } catch (com.legend.error.LegendCompileException | com.legend.error.NotImplementedException refused) {
+            return null;
+        }
+        TypedSpec last = inlined.get(inlined.size() - 1);
+        TypedSpec v = com.legend.compiler.spec.typed.Lets.bound(last, inlined.subList(0, inlined.size() - 1));
+        while (v instanceof com.legend.compiler.spec.typed.TypedFrom f) {
+            v = f.source();
+        }
+        return v;
     }
 
     /** The node: the golden (its literal where the door read one, stripped where the arm strips it) and our text
@@ -722,7 +810,7 @@ public final class SqlTextAtTheDoor {
         }
         return new Appeal(0, d.name(), Appeal.Kind.ROWS, null, new Appeal.Rows(Appeal.Read.NONE, Appeal.Read.NONE,
                 replaySql, d.mappingFqn(), d.classFqn(), d.extentSubset(), d.ordered(), d.sortKeys(), goldenPlan,
-                d.planBindings() == null ? Map.of() : d.planBindings(), List.of(), d.seed(),
+                d.planBindings() == null ? Map.of() : d.planBindings(), d.temps(), d.seed(),
                 java.util.Objects.requireNonNull(j.on(), "the target the rows read"), d.enums()));
     }
 

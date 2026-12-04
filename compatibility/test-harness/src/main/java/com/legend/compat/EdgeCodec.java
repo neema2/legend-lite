@@ -27,6 +27,17 @@ public final class EdgeCodec implements ExtensionCodec {
     private static final String TAG = "_type";
 
     /** The tags of the edge's records, one spelling for the writer and the reader. */
+    /** SPIKE E4: a door record's in-list temps. */
+    private static List<Appeal.TempTable> tempsOf(Json.Obj o) {
+        List<Appeal.TempTable> out = new ArrayList<>();
+        if (o.get("temps") instanceof Json.Arr a) {
+            for (Json.Node n : a.items()) {
+                out.add(AppealJson.rAppealTemp((Json.Obj) n));
+            }
+        }
+        return out;
+    }
+
     private enum Tag { effectTexts, refereeLoad, appeal, engineText, print, doorSqlText }
 
     @Override
@@ -87,6 +98,9 @@ public final class EdgeCodec implements ExtensionCodec {
                     o.put("planBindings", pb);
                 }
                 o.put("contract", d.contract());
+                List<Object> temps = new ArrayList<>();
+                d.temps().forEach(t -> temps.add(AppealJson.wAppealTemp(t)));
+                o.put("temps", temps);
             }
             case PrintedSides.Print p -> {
                 // a print a door took off a test body's side (the print rule; its typed record since 2026-11-30)
@@ -346,7 +360,7 @@ public final class EdgeCodec implements ExtensionCodec {
                         AppealJson.rAppealEnums((Json.Obj) java.util.Objects.requireNonNull(o.get("enums"))),
                         o.get("spellings") instanceof Json.Obj sp ? strings(sp) : null,
                         o.get("planBindings") instanceof Json.Obj pb ? lists(pb) : null,
-                        o.getStringOr("contract", null));
+                        o.getStringOr("contract", null), tempsOf(o));
             }
         };
     }
