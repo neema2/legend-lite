@@ -204,7 +204,10 @@ final class TestKinds implements ProgramKinds {
         if (kinds.isEmpty()) {
             return false;
         }
-        if (statement instanceof TypedLet && kinds.equals(EnumSet.of(QueryDoor.TestOnly.ASSERT))) {
+        if (kinds.equals(EnumSet.of(QueryDoor.TestOnly.ASSERT)) && (statement instanceof TypedLet
+                || NativeFn.Verdict.of(com.legend.compiler.spec.typed.Calls.calleeIdOf(statement)).isEmpty()
+                        && !AssertErrorRoots.assertErrorRoot(statement, program.query().specs())
+                        && asserts.at(index) == null)) {
             // a value let whose asserts are a helper's own guards below its root (BodyClass.assertProgram): planned as
             // any value let, spliced into its readers (2026-11-06)
             return false;
