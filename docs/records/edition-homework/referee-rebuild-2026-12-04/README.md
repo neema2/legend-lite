@@ -63,3 +63,22 @@ flat golden twice more after the body; not the program form's cost).
 4. A golden Decimal against our `Number` column (40): diverge and record?
 5. Graph fetches (392): spike the projection before any rebuild decision, or decline them?
 6. A given runtime against a different `from()` runtime: refuse it?
+
+## Corrections by round 2's independent audit (`builds-2026-12-04/audit-referee-spike-round2.md`, 047d32b6 on `claude/c07-wip-z7trsb`)
+
+The audit reproduced every number above exactly and kept the verdict (not viable at today's cost, on the plumbing
+evidence). It corrects this record's own text in five places; where they differ, the audit holds:
+1. **Strict is 924 (DuckDB) / 904 (H2), 57%, not 897 / 877.** The spike's Java sort of the golden ignores a sort key's
+   `desc`, so the 27 "tie" losses of 4.3 are the measurement's, not the form's.
+2. **"The product's own cast" is not a database cast.** For a late-bound column no SQL `CAST` is written; the conversion
+   is exec's Java decoder, with no register row, and it breaks 5 asserts (4.4's "product construct" overclaims).
+3. **"The smallest honest improvement" is not yet defined.** Its verdict would move after the body, a new call of the
+   referee's hook; the graph path keeps most of `RefereeVerify`; and two of its 49 moves are a real loss (the golden
+   NULL-row drop).
+4. **Product finding (c), a given runtime overriding a `from()` runtime, is register row S187**, ruled by the user on
+   2026-11-10: not new.
+5. **The `lowering.Fold` change (a raw grid's column written delimited) is unmeasured on three dialects**: it moves
+   answers on H2, Postgres and Snowflake. It is spike code on this branch only and must not land anywhere as it is.
+
+The decision (the orchestrator, 2026-12-04): the ordinary-program referee waits for a product that can run one program
+over two databases. The spike is parked.
