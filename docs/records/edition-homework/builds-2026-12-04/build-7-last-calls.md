@@ -45,6 +45,22 @@ javadoc names this limit since this merge.
 flag door or edge-only check is added or moved; the only moves are the hearing's counts and the harness's ways in,
 above.
 
+**Re-read with the guard's second audit in (its fixes 1 to 7, `a8ec5f0`; this branch at the merge that follows it).**
+The method level now counts template calls, so every number moved by the measure alone; (b)'s own moves, against pins
+that leave it out:
+
+| | Pinned (with (a), without (b)) | Measured (with (a) and (b)) | The guard's answer |
+|---|---|---|---|
+| (iv) the ruled seams alone | 416 | 415 (the hearing 7 -> 6) | pin it down -- but see the chain end |
+| (i) raw / (ii) method level | 812 / 573 | 811 / 572 | the same |
+| (iii) counted under the proposal | 134 | 131 (the hearing 3 -> 0) | read as a real consolidation (the raw drop 1, one call more at the place, one way in more: fix 4) |
+| the hearing at its place / its ways in | 2 / 2 | 3 / 3 | pin it, with a dated note |
+| ways into the HARNESS point | 9 | 10 | REFUSED, up only on the user's word |
+| the chain ends | `TestRunner$Moved#sides` | `BodyRun#printed` | REFUSED: a new chain end (fix 5) -- the end-pinning catches exactly the wrapping that lowers raw by one |
+
+So (b) still waits on the user, held by three refusals now: a way into the harness more, a new chain end, and the
+edition-reads ledger's new key (below).
+
 **Found running the system guards after (b): a second guard refuses it too.** `SystemEditionReadsLedgerTest` ("a new
 read of the edition after the type-checker ... this ledger grows only on the user's word") reads a NEW key,
 `testexec.BodyRun -> testexec.EdgeHearing.printed` 0 -> 1, beside the key it replaces,
@@ -92,7 +108,10 @@ census should read the authored doors' `planner` package is the user's to rule.
   before (b), refused. Two labels left with their types ("gone with its hook type", a rule the guard gained
   for this: a deleted type's label leaves with it; a label that moves while its type stays is still refused).
 
-**The seven measures before and after (a)** (pins, the guard's branch at `d956d80` against this branch):
+**The seven measures before and after (a)** (pins, the guard's branch at `d956d80` against this branch; re-read with the
+second audit's guard: the ruled seams 425 -> 416, raw 821 -> 812, method level 582 -> 573, counted 136 -> 134, the same
+two hook types, DOOR_INPUT 5 -> 2, and three chain ends gone with them -- `LiteV1Api#operate`, `#route`,
+`LiteV1Planning#queryRun`):
 
 | Measure | Before | After (a) |
 |---|---|---|

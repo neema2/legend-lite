@@ -291,12 +291,12 @@ class OneSeamScoreboardTest {
                     "com.legend.server.LegendHttpServer", "which doors a server serves")),
             Map.entry("com.legend.server.MountProvider", place(Place.DOOR_INPUT, "com.legend.server.LegendHttpServer",
                     "which doors a server serves")),
-            Map.entry("com.legend.server.LiteV1Api$Models", place(Place.DOOR_INPUT, "com.legend.server.LiteV1Api",
-                    "how lite's routes read their model, reused by legend-engine's door with its own input")),
+            // (server.LiteV1Api$Models and server.LiteV1Planning$Runner, PLACE DOOR_INPUT at server.LiteV1Api: gone
+            // with their types, 2026-12-04, the one-edition program's build 7, its (a): the WebAssembly edge hands
+            // lite's own paths and its held models to the product's tab boundary (planner.Boundary.liteV1, heldModels),
+            // so no edge class implements either)
             Map.entry("com.legend.server.LiteV1Api$Runner", place(Place.DOOR_INPUT, "com.legend.server.LiteV1Api",
                     "lite's routes' runner, reused by legend-engine's door")),
-            Map.entry("com.legend.server.LiteV1Planning$Runner", place(Place.DOOR_INPUT, "com.legend.server.LiteV1Api",
-                    "lite's routes' planning runner, reused by legend-engine's door")),
             Map.entry("com.legend.sql.SqlRewriter", toGo("build 3 (its edge subclass, edge.InProtocol, deleted)")),
             Map.entry("com.legend.sql.dialect.AnsiSqlRenderer", layer("the SQL writer (the harness's H2 text"
                     + " subclasses the product's dialects)")),
@@ -1474,9 +1474,10 @@ class OneSeamScoreboardTest {
             "hook com.legend.result.ResultSink: LAYER",
             "hook com.legend.server.LegendHttpServer$Mount: PLACE DOOR_INPUT at com.legend.server.LegendHttpServer",
             "hook com.legend.server.LegendHttpServer$Routes: PLACE DOOR_INPUT at com.legend.server.LegendHttpServer",
-            "hook com.legend.server.LiteV1Api$Models: PLACE DOOR_INPUT at com.legend.server.LiteV1Api",
+            // (the two lite routes' hook types' lines: gone with their types, 2026-12-04, the one-edition program's
+            // build 7, its (a): the WebAssembly edge hands lite's own paths and its held models to the product's tab
+            // boundary (planner.Boundary.liteV1, heldModels), so no edge class implements either)
             "hook com.legend.server.LiteV1Api$Runner: PLACE DOOR_INPUT at com.legend.server.LiteV1Api",
-            "hook com.legend.server.LiteV1Planning$Runner: PLACE DOOR_INPUT at com.legend.server.LiteV1Api",
             "hook com.legend.server.MountProvider: PLACE DOOR_INPUT at com.legend.server.LegendHttpServer",
             "hook com.legend.sql.SqlRewriter: TO_GO",
             "hook com.legend.sql.dialect.AnsiSqlRenderer: LAYER",
@@ -1518,9 +1519,10 @@ class OneSeamScoreboardTest {
             "com.legend.result.ResultSink",
             "com.legend.server.LegendHttpServer$Mount",
             "com.legend.server.LegendHttpServer$Routes",
-            "com.legend.server.LiteV1Api$Models",
+            // (server.LiteV1Api$Models, server.LiteV1Planning$Runner: gone, 2026-12-04, the one-edition program's build
+            // 7, its (a): the WebAssembly edge hands lite's own paths and its held models to the product's tab boundary
+            // (planner.Boundary.liteV1, heldModels), so no edge class implements either)
             "com.legend.server.LiteV1Api$Runner",
-            "com.legend.server.LiteV1Planning$Runner",
             "com.legend.server.MountProvider",
             "com.legend.sql.SqlRewriter",
             "com.legend.sql.dialect.AnsiSqlRenderer",
@@ -1556,9 +1558,11 @@ class OneSeamScoreboardTest {
             Map.entry("com.legend.result.ResultSink", c(44, 44, 44, 0, 44, 0, 0)),
             Map.entry("com.legend.server.LegendHttpServer$Mount", c(1, 1, 1, 0, 0, 1, 2)),
             Map.entry("com.legend.server.LegendHttpServer$Routes", c(3, 3, 3, 0, 0, 3, 2)),
-            Map.entry("com.legend.server.LiteV1Api$Models", c(7, 7, 7, 1, 0, 3, 3)),
+            // (server.LiteV1Api$Models c(7, 7, 7, 1, 0, 3, 3), server.LiteV1Planning$Runner c(2, 2, 2, 1, 0, 0, 0):
+            // gone, 2026-12-04, the one-edition program's build 7, its (a): the WebAssembly edge hands lite's own paths
+            // and its held models to the product's tab boundary (planner.Boundary.liteV1, heldModels), so no edge class
+            // implements either)
             Map.entry("com.legend.server.LiteV1Api$Runner", c(0, 0, 0, 0, 0, 0, 0)),
-            Map.entry("com.legend.server.LiteV1Planning$Runner", c(2, 2, 2, 1, 0, 0, 0)),
             Map.entry("com.legend.server.MountProvider", c(3, 3, 3, 0, 0, 3, 0)),
             Map.entry("com.legend.sql.SqlRewriter", c(106, 77, 77, 106, 0, 0, 0)),
             Map.entry("com.legend.sql.dialect.AnsiSqlRenderer", c(111, 105, 105, 0, 111, 0, 0)),
@@ -1579,14 +1583,19 @@ class OneSeamScoreboardTest {
     // 2026-12-04, after the guard's audit (8ccb1b2): the headline three ways, and the proposal's layer
     // 2026-12-04, the guard's second audit (fix 1, the template calls; fix 2, the ruled seams): re-read on the guard's
     // branch; raw 639 -> 821, method level 398 -> 582, counted 60 -> 136, layer 533 -> 639 by the measure's change alone
-    static final int RULED_TOTAL = 425;
-    static final int RAW_TOTAL = 821;
-    static final int METHOD_TOTAL = 582;
-    static final int COUNTED_TOTAL = 136;
+    // build 7's (a), 2026-12-04: the two lite routes' hook types gone (the ruled seams, raw and method level -9,
+    // counted -2); build 7's (b) NOT pinned (pending the user's word, build-7-last-calls.md)
+    static final int RULED_TOTAL = 416;
+    static final int RAW_TOTAL = 812;
+    static final int METHOD_TOTAL = 573;
+    static final int COUNTED_TOTAL = 134;
     static final int LAYER_TOTAL = 639;
 
     /** M2's chain ends: every method where a wrapper's chain ends (the raw view), a label in effect. */
     static final Set<String> CHAIN_ENDS = Set.of(
+            // (server.LiteV1Api#operate, #route and server.LiteV1Planning#queryRun: no chain ends there since their
+            // hook types went, build 7's (a), 2026-12-04; testexec.TestRunner$Moved#sides stays pinned: build 7's (b)
+            // moves the end to testexec.BodyRun#printed, refused, the user's word)
             // 2026-12-04, the guard's second audit (fix 5): every method where a chain ends, the raw view
             "com.legend.Compiler#lowerResolved",
             "com.legend.compiler.spec.CastChecker#check",
@@ -1655,9 +1664,6 @@ class OneSeamScoreboardTest {
             "com.legend.result.Batcher#row",
             "com.legend.result.Batcher#start",
             "com.legend.server.CreateClass#apply",
-            "com.legend.server.LiteV1Api#operate",
-            "com.legend.server.LiteV1Api#route",
-            "com.legend.server.LiteV1Planning#queryRun",
             "com.legend.setup.CsvSeed#planned",
             "com.legend.setup.CsvSeed#sqls",
             "com.legend.setup.CsvSeed$Step#texts",
@@ -1762,7 +1768,9 @@ class OneSeamScoreboardTest {
             // measured: 0 and 0 at the first reading were structural zeros; a call through an interface its method
             // implements reaches it by dispatch, ProgramRunner's two calls of the run's sink among the harness's)
             Map.entry("AFTER_INLINING", 5),
-            Map.entry("DOOR_INPUT", 5),
+            // DOOR_INPUT 5 -> 2, build 7's (a), 2026-12-04: the lite route's three ways in left with its hook types;
+            // the server's two remain. HARNESS stays 9: build 7's (b) adds one, refused, the user's word
+            Map.entry("DOOR_INPUT", 2),
             Map.entry("HARNESS", 9));
 
     /** M4: the "what am I" methods of the hook types, at the raw level (target: none but the edition rows' own, the
@@ -1816,7 +1824,7 @@ class OneSeamScoreboardTest {
             Map.entry("com.legend.compiler.spec.LiteCrossTypeRule.INSTANCE (com.legend.compiler.spec.LiteCrossTypeRule)", 4),
             Map.entry("com.legend.database.PlanStyle.PRODUCT (com.legend.database.PlanStyle)", 12),
             Map.entry("com.legend.planner.StepAfterInlining.REFUSING (com.legend.planner.AfterInlining)", 6),
-            Map.entry("com.legend.server.LiteV1Api$Models.COMPILED (com.legend.server.LiteV1Api$Models)", 1),
+            // (server.LiteV1Api$Models.COMPILED, 1: no named object of a hook since its type is no hook, build 7's (a))
             Map.entry("com.legend.test.Audience.PRODUCT (com.legend.test.Audience)", 1),
             Map.entry("com.legend.testexec.NoEdgeRun.NONE (com.legend.testexec.NoEdgeRun)", 1),
             Map.entry("com.legend.testexecutionplan.NoEdge.NONE (com.legend.testexecutionplan.NoEdge)", 2),
@@ -1842,7 +1850,7 @@ class OneSeamScoreboardTest {
             "com.legend.result.ArrowWriter.<init>(java.io.OutputStream, java.util.function.Function) <- com.legend.edge.HostAnswers",
             "com.legend.server.LiteV1Api$Models.with(java.lang.String, java.util.function.Function) <- com.legend.edge.ModelInput",
             "com.legend.testdatagen.TestDataPlanner.underMapping(com.legend.protocol.spec.LambdaFunction, java.lang.String, java.lang.String, java.util.function.Function) <- com.legend.edge.TestDataRoutes",
-            "planner.Boundary.withModelText(java.lang.String, java.util.function.Function) <- com.legend.edge.wasm.EdgeBoundary",
+            // (planner.Boundary.withModelText(String, Function) <- edge.wasm.EdgeBoundary: deleted, build 7's (a))
             "planner.Folded.http(java.util.function.Supplier) <- com.legend.edge.wasm.EngineExports");
 
     /** A flag door's kind: the DETECTION is mechanical, the KIND is a reviewer's judgement in one line (below), checked
