@@ -114,6 +114,7 @@ public final class SqlTextAtTheDoor {
                 continue;
             }
             TypedSpec r = judgedOrNull(statement, lets, typed);
+            boolean unclaimed = r == null;
             if (r == null && statement instanceof TypedUserCall dual && dual.args().size() == 3
                     && com.legend.compiler.element.type.PlatformTypes.ASSERT_EQUALS_DUAL_GOLDEN.equals(
                             dual.callee().qualifiedName())) {
@@ -123,11 +124,15 @@ public final class SqlTextAtTheDoor {
                 r = com.legend.compiler.spec.AssertConditions.assertEqualsOf(dual.args().get(1), dual.args().get(2),
                         typed.specs());
             }
-            if (r == null && SqlTextVerdicts.readsSqlText(statement, lets)) {
+            if (unclaimed && SqlTextVerdicts.readsSqlText(statement, lets)) {
                 // an SQL-text assert the door saw and did not claim: counted by its reason, never silent (the build's
-                // audit, 2026-12-04, fix 8); the statement stays the program's own comparison
+                // audit, 2026-12-04, fix 8); the statement stays the program's own comparison (a dual golden the
+                // function's own assertEquals, above)
                 String why = WHY.get();
-                UNCLAIMED.computeIfAbsent(why == null ? "no shape the door claims" : why,
+                // where no route named its reason, the assert's own name is the bucket's, so no reason hides in one
+                // count (a measurement: nothing reads it but the corpus's report)
+                UNCLAIMED.computeIfAbsent(why != null ? why : "no shape the door claims: "
+                        + com.legend.compiler.spec.typed.Calls.calleeOf(com.legend.compiler.spec.typed.Lets.bare(statement)),
                         k -> new java.util.concurrent.atomic.LongAdder()).increment();
             }
             changed |= r != null;
@@ -136,7 +141,7 @@ public final class SqlTextAtTheDoor {
         if (!changed) {
             return typed;
         }
-        List<TypedSpec> kept = withoutUnreadLets(body, out, typed.specs());
+        List<TypedSpec> kept = withoutUnreadLets(body, out, typed);
         carriedSidesBound(kept);
         return typed.withBody(kept);
     }
@@ -148,13 +153,26 @@ public final class SqlTextAtTheDoor {
      *  ({@code FreeVars.ofBodyReadingTrees}: a graph tree's qualifier arguments are reads). A let NO statement read in
      *  {@code original} stays whatever it is: it runs, and what it raises fails the test (the ruling of 2026-11-02,
      *  {@code LetPlanner.unreadAsStatements}); so does a let with an effect, which is the body's (the build's audit,
-     *  2026-12-04: every unread let was dropped). */
+     *  2026-12-04: every unread let was dropped). Whether {@code original} read a let is the planner's rule too: the
+     *  typer substitutes a let into the lambdas that read it, so the typed tree alone can miss a read, and the SOURCE
+     *  is asked too, each let by its name and its occurrence ({@code LetPlanner.unreadAsStatements}; the corpus's
+     *  {@code testCrossDbPlanGenerationWithRelationFromWithOnlyRuntimes}, whose runtimes the plan's lambda reads in the
+     *  source alone). Unlike the planner, a let the source does not hold is not assumed read here: the door drops only
+     *  what a read shows it may. */
     private static List<TypedSpec> withoutUnreadLets(List<TypedSpec> original, List<TypedSpec> rewritten,
-            com.legend.compiler.spec.SpecCompiler specs) {
+            TypedQuery typed) {
+        com.legend.compiler.spec.SpecCompiler specs = typed.specs();
+        java.util.Map<String, List<Boolean>> readInSource = readInSource(typed.resolved());
+        java.util.Map<String, Integer> seen = new java.util.HashMap<>();
         java.util.Map<TypedSpec, Boolean> readBefore = new java.util.IdentityHashMap<>();
         for (int i = 0; i < original.size(); i++) {
             if (original.get(i) instanceof TypedLet let) {
-                readBefore.put(let, com.legend.compiler.spec.typed.FreeVars.ofBodyReadingTrees(
+                int occurrence = seen.merge(let.name(), 1, Integer::sum) - 1;
+                List<Boolean> reads = readInSource.get(let.name());
+                // a let the source does not hold is judged by the typed tree alone, never assumed read: left where it
+                // stands unless a typed statement after it read it
+                boolean inSource = reads != null && occurrence < reads.size() && reads.get(occurrence);
+                readBefore.put(let, inSource || com.legend.compiler.spec.typed.FreeVars.ofBodyReadingTrees(
                         original.subList(i + 1, original.size())).contains(let.name()));
             }
         }
@@ -175,12 +193,39 @@ public final class SqlTextAtTheDoor {
         return kept;
     }
 
-    /** Each node's carried sides read only names the lets before it bind (the body's, then the node's carried lets):
-     *  a defect of the door's let dropping or of its node fails loudly here, never as a planning failure the edge would
-     *  take for underivable rows (the build's audit, 2026-12-04, fix 9: spike E's F4 and F6). */
+    /** For each let name of {@code source}'s statements (a parameterless lambda's body), whether each of its lets, in
+     *  order, is read by a statement after it, scoping respected: the planner's reading of the source
+     *  ({@code LetPlanner.unreadAsStatements}), from the compiler's own helpers. Empty for no source. */
+    private static java.util.Map<String, List<Boolean>> readInSource(
+            com.legend.protocol.spec.@Nullable ValueSpecification source) {
+        java.util.Map<String, List<Boolean>> out = new java.util.HashMap<>();
+        if (!(source instanceof com.legend.protocol.spec.LambdaFunction lf)) {
+            return out;
+        }
+        List<com.legend.protocol.spec.ValueSpecification> statements = lf.body();
+        for (int j = 0; j < statements.size(); j++) {
+            com.legend.protocol.spec.CString name = com.legend.compiler.spec.SourceSubst.letName(statements.get(j));
+            if (name == null) {
+                continue;
+            }
+            boolean read = com.legend.compiler.spec.SourceSubst.freeVarsOfBody(
+                    statements.subList(j + 1, statements.size())).contains(name.value());
+            out.computeIfAbsent(name.value(), k -> new ArrayList<>()).add(read);
+        }
+        return out;
+    }
+
+    /** Each node's carried sides read only names the lets before it bind (the body's, the lets of the query each
+     *  frame before it runs, then the node's carried lets): a defect of the door's let dropping or of its node fails
+     *  loudly here, never as a planning failure the edge would take for underivable rows (the build's audit,
+     *  2026-12-04, fix 9: spike E's F4 and F6). A frame's query's lets are in scope after the frame as the planner
+     *  scopes them (the inliner's consumed lets, which a later planning of the body reads by name): a statement let of
+     *  a frame's query, read as our rows, reads the lets before it there (the corpus's
+     *  {@code testGroupByWithFilterFunction_noDatePath}, its {@code $endDate}). */
     private static void carriedSidesBound(List<TypedSpec> body) {
         Set<String> bound = new java.util.HashSet<>();
-        for (TypedSpec st : body) {
+        for (int i = 0; i < body.size(); i++) {
+            TypedSpec st = body.get(i);
             if (st instanceof TypedJudgedAtEdge j) {
                 List<TypedSpec> carried = new ArrayList<>(j.carriedLets());
                 carried.addAll(j.carried());
@@ -194,8 +239,26 @@ public final class SqlTextAtTheDoor {
             }
             if (st instanceof TypedLet let) {
                 bound.add(let.name());
+                bound.addAll(frameQueryLets(let, body.subList(0, i)));
             }
         }
+    }
+
+    /** The names the lets of the query {@code let} runs as a frame bind ({@code let r = execute({|let x = ...; ...},
+     *  ...)}, its query written or bound by a let before it); none where {@code let} runs no frame. */
+    private static Set<String> frameQueryLets(TypedLet let, List<TypedSpec> before) {
+        if (!(rhs(let) instanceof TypedNativeCall nc
+                && com.legend.builtin.NativeFn.Handle.runsAFrame(nc.callee().id()) && !nc.args().isEmpty()
+                && com.legend.compiler.spec.typed.Lets.bound(nc.args().get(0), before) instanceof TypedLambda q)) {
+            return Set.of();
+        }
+        Set<String> out = new java.util.HashSet<>();
+        for (TypedSpec s : q.body()) {
+            if (s instanceof TypedLet l) {
+                out.add(l.name());
+            }
+        }
+        return out;
     }
 
     /** The names the statements of {@code body} after {@code i} read, as the planner reads them, with each node's
@@ -643,7 +706,7 @@ public final class SqlTextAtTheDoor {
         TypedSpec actualSide = root.args().get(2);
         if (actualSide.info().type() != com.legend.compiler.element.type.Type.Primitive.STRING
                 || !aText(goldenSide, false) || !aText(actualSide, true)) {
-            return null;
+            return declined("a dual golden against a side that is no text");
         }
         String listenerName = com.legend.builtin.Comparisons.name(root.callee().qualifiedName());
         TypedUserCall read = SqlTextVerdicts.findSqlRead(actualSide, prefix);
@@ -652,7 +715,9 @@ public final class SqlTextAtTheDoor {
                     prefix, typed, root.info());
         }
         if (read == null) {
-            return null;
+            // a plan handle's SQL bound by a let, or any text the door reads no rows of (the orchestrator's ruling,
+            // 2026-12-04: stays unclaimed, counted by its reason)
+            return declined("a dual golden over a text the door reads no rows of");
         }
         return routed(listenerName, "assertEqualsH2Compatible", goldenSide, read, true, lets, prefix, typed,
                 root.info());

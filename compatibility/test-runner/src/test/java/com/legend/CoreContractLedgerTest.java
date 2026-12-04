@@ -153,8 +153,14 @@ class CoreContractLedgerTest {
      *  longer reached (fix 3: the door's reads moved to compatibility, the zone shift to the harness's referee); the
      *  planner's FreeVars#ofBodyReadingTrees in place of FreeVars#of (fix 2: the door reads liveness as the planner
      *  does); four public PureDateLiteral#canonicalText reads (the harness's own spelling of a temp seed, the lowering's
-     *  isoTimestamp kept for its own use). */
-    static final int CONTRACT_MEMBERS = 1378;
+     *  isoTimestamp kept for its own use).
+     *  1,378 -> 1,381, PENDING THE USER'S WORD (2026-12-04, the one-seam program's build 1, after its audit's fixes: the
+     *  fixed tree's lanes found fix 2's liveness read the typed tree alone, which misses a let the typer substituted into
+     *  the lambdas that read it -- testCrossDbPlanGenerationWithRelationFromWithOnlyRuntimes lost its verdict): the door
+     *  asks the source too, as the planner's LetPlanner.unreadAsStatements does, through the compiler's own helpers --
+     *  TypedQuery#resolved(), SourceSubst#letName, SourceSubst#freeVarsOfBody: +3. Measured, the lists in the test's
+     *  outputs. */
+    static final int CONTRACT_MEMBERS = 1381;
 
     /** Count 5's public face: the core's test-only units the test runner and compatibility call directly. Measured
      *  2026-11-30, as above: 240 (of 442 test-only units in all: the count 5 research's 769, less the collector's and

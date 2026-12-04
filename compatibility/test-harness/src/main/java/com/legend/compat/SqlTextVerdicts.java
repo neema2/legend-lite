@@ -420,7 +420,10 @@ final class SqlTextVerdicts {
             case com.legend.values.PureDateLiteral.DateWithMinute mi -> mi.canonicalText() + ":00";
             case com.legend.values.PureDateLiteral.DateWithSecond se -> se.canonicalText();
             case com.legend.values.PureDateLiteral.DateWithSubsecond su -> su.canonicalText();
-            default -> null;
+            // a date with no hour is no date-time: its own arms, no default (the hidden-switch checklist's line 7)
+            case com.legend.values.PureDateLiteral.Year y -> null;
+            case com.legend.values.PureDateLiteral.YearMonth ym -> null;
+            case com.legend.values.PureDateLiteral.StrictDate sd -> null;
         };
     }
 

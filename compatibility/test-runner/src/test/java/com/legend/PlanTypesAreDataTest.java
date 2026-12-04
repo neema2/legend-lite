@@ -242,7 +242,8 @@ class PlanTypesAreDataTest {
                     "PureRelationText$RowPart$Literal.text",
                     "Appeal$InListSeed.values", "Appeal$TempTable.values", "ErrorRecord$Frame.values",
                     // the referee's parameter spellings a plan text's holes are filled with (the one-seam program's
-                    // build 1, 2026-12-04: computed into Appeal$Rows.replaySql at planning until then)
+                    // build 1, 2026-12-04: computed into Appeal$Rows.replaySql at planning until then) -- a new row,
+                    // PENDING THE USER'S WORD: the plan now carries the spellings where it carried the SQL they made
                     "SqlTextAtTheDoor$Judged.spellings",
                     "ErrorRecord.position", "ErrorRecord.values", "ExecutionPlan$Constant.cells",
                     "ExecutionPlan$Keyed.admitted", "ExecutionPlan$Load.content",
@@ -288,10 +289,12 @@ class PlanTypesAreDataTest {
                     "ExecutionPlan$Setting.name", "ExecutionPlan$Setting.value", "ExecutionPlan$Target.session")),
             Map.entry("a code: a kind, a form, a type's spelling, a slot, a style's name", Set.of(
                     // (Appeal$Rows.planBindings and .sortKeys: the door's record's since 2026-12-04, build 1, a move;
-                    // its contract the dialect a reference cannot replay, by name)
+                    // its contract the dialect a reference cannot replay, by name -- a new row as a code, PENDING THE
+                    // USER'S WORD: Appeal.contract was prose residue until then)
                     "Appeal$Enums.decodes", "Appeal$InListSeed.kind",
                     // the connection's zone a seed's date-time values are seeded in (2026-12-04, the one-seam program's
-                    // build 1 and its audit: carried for the harness's referee to apply), a zone id
+                    // build 1 and its audit: carried for the harness's referee to apply), a zone id -- a new field of
+                    // plan data, PENDING THE USER'S WORD
                     "Appeal$InListSeed.zone", "SqlTextAtTheDoor$Judged.planBindings",
                     "SqlTextAtTheDoor$Judged.sortKeys", "SqlTextAtTheDoor$Judged.contract", "Appeal$TempTable.kind",
                     "Assertion.family", "BodyFacts.shape",
