@@ -200,7 +200,7 @@ public final class OrderedAsserts {
             return pa.property().equals("activities");
         }
         return s instanceof com.legend.compiler.spec.typed.TypedFilter f ? readsActivities(f.source())
-                : s instanceof com.legend.compiler.spec.typed.TypedCast c ? readsActivities(c.source())
+                : s instanceof com.legend.compiler.spec.typed.TypedCast cast ? readsActivities(cast.source())
                 : s instanceof TypedNativeCall c && !c.args().isEmpty() && readsActivities(c.args().get(0));
     }
 
