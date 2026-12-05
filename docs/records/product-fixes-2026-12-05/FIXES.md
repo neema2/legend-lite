@@ -83,6 +83,15 @@ legend-engine's own runner (`lite-vs-engine-toOne.md` on `claude/c07-wip-z7trsb`
     `toOne()`'s raise as its slot (`Coercions`, as `fail()` already is, `Cast(raise, type, RAISE)`).
     `ToOneOverAPathTest.aToOneOfAWrittenEmptyListRaisesInAComputation` pins it on H2, DuckDB and SQLite.
 
+**Follow-ups from the measurement at 3701f617** (`lite-vs-engine-toOne.md`, section "Round 3", on
+`claude/c07-wip-z7trsb`). Each answers as it does on `main`, and none is Pure's answer at lite's own door:
+- (a) `$x.product->toOne().id`, and the same `+ 1`, read through a missing join as NULL, where Pure raises. This is the
+  "inside a path over an instance" look-through already listed below.
+- (b) `...->filter(x|false)->toOne().id + 1` and `...->toString()` answer `[[null]]`, where Pure raises.
+- (c) A `[1]` property whose row holds NULL is served as null in a graph fetch, checked or not, and in a class result.
+- (d) `[1,2]->toOne()` on H2 is refused: lite's H2 dialect does not write `LIST_FILTER` yet. This is lite's dialect, not
+  an H2 limit (AGENTS.md, common mistake 12).
+
 ## The re-audit, round 3 (2026-12-05)
 
 The round-3 audit (`audit-FIXES-round3.md` on `claude/c07-wip-z7trsb` at b3d5054c): land after fixes; the one form
