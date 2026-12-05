@@ -1110,10 +1110,10 @@ class SystemJavaEvalLedgerTest {
                             "JsonKeyOrder.java",
                             // a frame's planned CTE (step 9's S9, 2026-11-30: planner/FramePlanner's cte until then,
                             // made only by the test kinds) -- a let's chain planned once, IR, nothing evaluated
-                            "FrameCtePlanner.java",
-                            // the assert boundary's scan-order key (step 9's S10, 2026-11-30: sql/ScanOrder until then,
-                            // read by the test planner and the harness alone) -- an ORDER BY written as MIR, no value
-                            "ScanOrder.java")));
+                            "FrameCtePlanner.java"
+                            // (ScanOrder.java, the assert boundary's scan-order key: deleted by ruling 5, 2026-12-05,
+                            // the user's "Yes amend s131 and widen lite refusal"; a shrink)
+                            )));
 
     /** THE JUDGMENT-ONLY VOCABULARY PIN (user directive 2026-09-01):
      * verdict-arm files may JUDGE database-produced results — equals,

@@ -343,13 +343,13 @@ public final class JudgePlans {
             TypedSide answered = java.util.Objects.requireNonNull(pv.answered(), "a side neither planned nor answered");
             return new PlannedSide(constantSide(answered, pv.joined()), Kind.CONSTANT, null, answered, null, null);
         }
-        return plannedOf(side, env, true, pv.root());
+        return plannedOf(side, env, pv.root());
     }
 
     /** {@code w}'s plan value: a graph fetch's one-cell statement; a grid's typed rows (a late-bound grid framed by
-     *  the database's reported columns; a dynamic pivot nothing names as a keyed result; a grid under assertion
-     *  stabilized); a value root's one-column rows. */
-    static PlannedSide plannedOf(BodyDriver.WrappedSide w, BodyDriver.ExecEnv env0, boolean assertBoundary,
+     *  the database's reported columns; a dynamic pivot nothing names as a keyed result); a value root's
+     *  one-column rows. */
+    static PlannedSide plannedOf(BodyDriver.WrappedSide w, BodyDriver.ExecEnv env0,
             @com.legend.base.Nullable TypedSpec root) {
         // planned on the side's own target: a side routed to the graph's system database names it, so a program
         // running it beside the body's own sends it there (per-statement routing, 2026-11-03)
@@ -358,7 +358,7 @@ public final class JudgePlans {
         return switch (w.shape()) {
             case GRAPH -> new PlannedSide(new TestPlan.Side.Rows(objectsPlan(w, env)), Kind.GRAPH, w, null,
                     root, null);
-            case TABULAR -> tabularPlanned(w, env, assertBoundary, root);
+            case TABULAR -> tabularPlanned(w, env, root);
             // a side that is a UNION ALL read in its branches' order, the order the database judge numbers it by
             // (2026-11-06, the final audit: the two judges read one order)
             case SCALAR, COLLECTION -> new PlannedSide(sideOf(rowsPlan(withFrames(
@@ -475,7 +475,7 @@ public final class JudgePlans {
     }
 
     private static PlannedSide tabularPlanned(BodyDriver.WrappedSide w, BodyDriver.ExecEnv env,
-            boolean assertBoundary, @com.legend.base.Nullable TypedSpec root) {
+            @com.legend.base.Nullable TypedSpec root) {
         ExprType info = w.shapeInfo();
         SqlQuery plan = w.plan();
         Type.RelationType schema = Type.schemaView(info.type());
@@ -508,14 +508,9 @@ public final class JudgePlans {
         // a grid that is a UNION ALL read in its branches' order, the order the database judge numbers it by
         // (2026-11-06, the final audit: the two judges read one order)
         plan = VerdictSql.inBranchOrder(plan);
-        if (assertBoundary) {
-            // ASSERT-BOUNDARY determinism (user design, 2026-08-29; the rule of the legacy TDS canon wrap this side
-            // no longer rides, kept on the plan path): a grid under assertion is deterministically ordered even when
-            // the test forgot to sort -- a FEATURE of the assert surface, always on; ScanOrder is the one key owner
-            // (the corpus lane's test-only scan-order pass that once found this order in place was deleted
-            // 2026-11-30, step 8's part B's B9, carried by step 9).
-            plan = ScanOrder.stabilize(plan);
-        }
+        // (no scan-order key: ScanOrder, which ordered a grid under assertion by its base table's row order, was
+        // deleted by ruling 5 of 2026-12-05 -- a position read of unordered rows is refused in a test body, made
+        // order-free at a compatibility door, OrderedAsserts)
         plan = withFrames(plan, env);
         // a grid's cells typed from the driver: a temporal cell by the database's own kind (a DATE a day)
         return new PlannedSide(sideOf(rowsPlan(plan, schema, env)), Kind.TABULAR, w, null,

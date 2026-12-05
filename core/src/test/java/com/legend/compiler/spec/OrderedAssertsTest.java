@@ -49,4 +49,29 @@ class OrderedAssertsTest {
             assertDoesNotThrow(() -> refuse(q), q);
         }
     }
+
+    @Test
+    @DisplayName("one value read by its place of unsorted rows, in a test body: refused, naming the fixes (ruling 5)")
+    void aPositionReadOfUnsortedRowsIsRefused() {
+        for (String q : List.of("|assertEquals(1, x::A.all().n->at(0))", "|assertEquals(1, x::A.all()->first().n)",
+                "|assert(x::A.all()->at(1).n == 2)", "|let r = x::A.all(); assertEquals(1, $r->at(0).n);",
+                "|assertEquals(1, x::A.all().n->head())", "|assertEquals(1, x::A.all().n->last())")) {
+            ModelException e = assertThrows(ModelException.class, () -> refuse(q), q);
+            assertTrue(e.getMessage().contains("reads one value by its place")
+                    && e.getMessage().contains("sort the rows, or ask whether some row holds the condition"),
+                    e.getMessage());
+        }
+    }
+
+    @Test
+    @DisplayName("a place read of sorted rows, of one value, of a written list, outside an assert: admitted")
+    void thesePositionReadsAreAdmitted() {
+        for (String q : List.of("|assertEquals(1, x::A.all().n->sort()->at(0))", "|assertEquals(1, [1, 2]->at(0))",
+                "|assertEquals(1, x::A.all()->sortBy(a | $a.n)->first().n)",
+                "|let v = x::A.all().n->at(0); true;",
+                "|assertError(| assertEquals(1, x::A.all().n->at(0)), 'no')",
+                "|assertEquals(1, x::A.all().n->filter(v | $v == 1)->size())")) {
+            assertDoesNotThrow(() -> refuse(q), q);
+        }
+    }
 }

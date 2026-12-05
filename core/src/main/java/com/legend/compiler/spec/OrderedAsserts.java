@@ -29,8 +29,13 @@ import java.util.List;
  * (never a frame read) and its own lets are read in order; an {@code assertError}'s lambda is not walked (its asserts are
  * the thing that must fail). An assert inside a helper the body calls is refused where the judges inline it
  * ({@code testplan.BodyDriver.helperAssertRoot}); the door does not reach it (none in the corpus or PCT, measured
- * 2026-11-24). Not reached (recorded, step 4's review): a single value picked from unordered rows ({@code at(0)},
- * {@code first()}).
+ * 2026-11-24).
+ *
+ * <p>A single value picked from unordered rows ({@code at(n)}, {@code first()}, {@code head()}, {@code last()}; ruling 5
+ * of 2026-12-05, S131 amended by the user, "Yes amend s131 and widen lite refusal") is refused too, in a test body
+ * ({@link #refusePositionReads}): which row stands at a place is the database's choice. A product query is not
+ * refused. The compatibility door makes upstream's such reads order-free where an exact form says the same
+ * ({@code compat.UpstreamTestBodies.positionsOrderFree}) and leaves the rest to this refusal.
  */
 public final class OrderedAsserts {
 
@@ -49,7 +54,50 @@ public final class OrderedAsserts {
         List<TypedSpec> lets = new ArrayList<>();
         for (TypedSpec statement : body) {
             rewrite(statement, lets, OrderedAsserts::refused);
+            refusePositionReads(statement, lets);
             lets.add(statement);
+        }
+    }
+
+    /** Refuses an assert anywhere in {@code n} one of whose arguments reads one value by position of rows whose order
+     *  the program does not define ({@link #positionRead}), {@code lets} the statements before it; as {@link #rewrite}
+     *  walks: an {@code assertError}'s lambda is not walked, and a lambda's parameters are values the walk cannot
+     *  see. */
+    public static void refusePositionReads(TypedSpec n, List<TypedSpec> lets) {
+        if (n instanceof TypedNativeCall call) {
+            if (NativeFn.ContextOwner.of(Calls.calleeIdOf(n)).orElse(null) == NativeFn.ContextOwner.ASSERT_ERROR) {
+                return;
+            }
+            NativeFn.Verdict fn = NativeFn.Verdict.of(Calls.calleeIdOf(n)).orElse(null);
+            if (fn != null) {
+                for (TypedSpec arg : call.args()) {
+                    TypedNativeCall read = positionRead(arg, lets);
+                    if (read != null) {
+                        throw new com.legend.error.ModelException(com.legend.error.LegendCompileException.Phase.TYPE,
+                                fn.bareName() + " reads one value by its place (" + read.callee().qualifiedName()
+                                        .substring(read.callee().qualifiedName().lastIndexOf(':') + 1)
+                                        + ") of rows whose order is not defined (a store or frame read with no sort,"
+                                        + " or past a grouping, a join or a union): which row stands there is the"
+                                        + " database's choice -- sort the rows, or ask whether some row holds the"
+                                        + " condition (->filter(r | ...)->size() >= 1, or assertSameElements of the"
+                                        + " whole rows)");
+                    }
+                }
+            }
+        }
+        if (n instanceof TypedLambda lambda) {
+            List<TypedSpec> scope = new ArrayList<>(lets);
+            for (String p : lambda.parameters()) {
+                scope.add(new TypedLet(p, new TypedCollection(List.of(), lambda.info(), false, false), lambda.info()));
+            }
+            for (TypedSpec statement : lambda.body()) {
+                refusePositionReads(statement, scope);
+                scope.add(statement);
+            }
+            return;
+        }
+        for (TypedSpec k : n.children()) {
+            refusePositionReads(k, lets);
         }
     }
 

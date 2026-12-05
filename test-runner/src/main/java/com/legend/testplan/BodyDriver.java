@@ -300,6 +300,8 @@ public final class BodyDriver {
             // H1, 2026-11-24: an assertEquals of unordered rows inside a helper escaped the refusal)
             com.legend.compiler.spec.OrderedAsserts.rewrite(root, body.subList(0, body.size() - 1),
                     com.legend.compiler.spec.OrderedAsserts::refused);
+            // and its reads of one value by place (ruling 5, 2026-12-05)
+            com.legend.compiler.spec.OrderedAsserts.refusePositionReads(root, body.subList(0, body.size() - 1));
         }
         return root;
     }
