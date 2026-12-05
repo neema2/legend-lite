@@ -1,0 +1,760 @@
+meta::relational::graphFetch::tests::simple::testObjectReferenceInUsingResultReferences	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::advanced::forcedselfjoin::isolationTest	door UpstreamPrints.incidental	1
+meta::relational::tests::advanced::structure::testQualifierWithForkAndOrWithInline	door UpstreamTestBodies.joinsOrderFree	1
+meta::relational::tests::advanced::structure::testQualifierWithForkAndOrWithInline	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::advanced::structure::testQualifierWithLineAndOrWithInLine	door UpstreamTestBodies.joinsOrderFree	1
+meta::relational::tests::fromMapping::testClassMappingsAreCorrectlyIsolated	judge assertSameElements grid cells pass only as a multiset	1
+meta::relational::tests::fromMapping::testClassMappingsWithUnions	judge assertSameElements grid cells pass only as a multiset	1
+meta::relational::tests::fromMapping::testEnumProjection	judge assertSameElements grid cells pass only as a multiset	1
+meta::relational::tests::fromMapping::testMappingFromQueriesViaMappingWithAssociationsOnly	judge assertSameElements grid cells pass only as a multiset	1
+meta::relational::tests::functions::pureToSqlQuery::calendarAggregations::testAnnualizedValue	door UpstreamPrints.incidental	1
+meta::relational::tests::functions::pureToSqlQuery::calendarAggregations::testCmeValue	door UpstreamPrints.incidental	1
+meta::relational::tests::functions::pureToSqlQuery::calendarAggregations::testCwValue	door UpstreamPrints.incidental	1
+meta::relational::tests::functions::pureToSqlQuery::calendarAggregations::testCw_FmValue	door UpstreamPrints.incidental	1
+meta::relational::tests::functions::pureToSqlQuery::calendarAggregations::testCyminus2Value	door UpstreamPrints.incidental	1
+meta::relational::tests::functions::pureToSqlQuery::calendarAggregations::testCyminus3Value	door UpstreamPrints.incidental	1
+meta::relational::tests::functions::pureToSqlQuery::calendarAggregations::testGroupbyAfterCalendar	door UpstreamPrints.incidental	1
+meta::relational::tests::functions::pureToSqlQuery::calendarAggregations::testJoinAfterCalendar	door UpstreamPrints.incidental	1
+meta::relational::tests::functions::pureToSqlQuery::calendarAggregations::testMtdValue	door UpstreamPrints.incidental	1
+meta::relational::tests::functions::pureToSqlQuery::calendarAggregations::testNestedAttributeCalendar	door UpstreamPrints.incidental	1
+meta::relational::tests::functions::pureToSqlQuery::calendarAggregations::testP12MtdValue	door UpstreamPrints.incidental	1
+meta::relational::tests::functions::pureToSqlQuery::calendarAggregations::testP12WaValue	door UpstreamPrints.incidental	1
+meta::relational::tests::functions::pureToSqlQuery::calendarAggregations::testP12WtdValue	door UpstreamPrints.incidental	1
+meta::relational::tests::functions::pureToSqlQuery::calendarAggregations::testP4WaValue	door UpstreamPrints.incidental	1
+meta::relational::tests::functions::pureToSqlQuery::calendarAggregations::testP4WtdValue	door UpstreamPrints.incidental	1
+meta::relational::tests::functions::pureToSqlQuery::calendarAggregations::testP52WaValue	door UpstreamPrints.incidental	1
+meta::relational::tests::functions::pureToSqlQuery::calendarAggregations::testP52WtdValue	door UpstreamPrints.incidental	1
+meta::relational::tests::functions::pureToSqlQuery::calendarAggregations::testPmaValue	door UpstreamPrints.incidental	1
+meta::relational::tests::functions::pureToSqlQuery::calendarAggregations::testPmaValueOnStartYear	door UpstreamPrints.incidental	1
+meta::relational::tests::functions::pureToSqlQuery::calendarAggregations::testPmtdValue	door UpstreamPrints.incidental	1
+meta::relational::tests::functions::pureToSqlQuery::calendarAggregations::testPqtdValue	door UpstreamPrints.incidental	1
+meta::relational::tests::functions::pureToSqlQuery::calendarAggregations::testPriordayValue	door UpstreamPrints.incidental	1
+meta::relational::tests::functions::pureToSqlQuery::calendarAggregations::testPrioryearValue	door UpstreamPrints.incidental	1
+meta::relational::tests::functions::pureToSqlQuery::calendarAggregations::testPwValue	door UpstreamPrints.incidental	1
+meta::relational::tests::functions::pureToSqlQuery::calendarAggregations::testPw_FmValue	door UpstreamPrints.incidental	1
+meta::relational::tests::functions::pureToSqlQuery::calendarAggregations::testPwaValue	door UpstreamPrints.incidental	1
+meta::relational::tests::functions::pureToSqlQuery::calendarAggregations::testPwaValueOnStartYear	door UpstreamPrints.incidental	1
+meta::relational::tests::functions::pureToSqlQuery::calendarAggregations::testPwtdValue	door UpstreamPrints.incidental	1
+meta::relational::tests::functions::pureToSqlQuery::calendarAggregations::testPymtdValue	door UpstreamPrints.incidental	1
+meta::relational::tests::functions::pureToSqlQuery::calendarAggregations::testPyqtdValue	door UpstreamPrints.incidental	1
+meta::relational::tests::functions::pureToSqlQuery::calendarAggregations::testPytdValue	door UpstreamPrints.incidental	1
+meta::relational::tests::functions::pureToSqlQuery::calendarAggregations::testPywaValue	door UpstreamPrints.incidental	1
+meta::relational::tests::functions::pureToSqlQuery::calendarAggregations::testPywaValueOnStartYear	door UpstreamPrints.incidental	1
+meta::relational::tests::functions::pureToSqlQuery::calendarAggregations::testPywtdValue	door UpstreamPrints.incidental	1
+meta::relational::tests::functions::pureToSqlQuery::calendarAggregations::testQtdValue	door UpstreamPrints.incidental	1
+meta::relational::tests::functions::pureToSqlQuery::calendarAggregations::testReportenddayValue	door UpstreamPrints.incidental	1
+meta::relational::tests::functions::pureToSqlQuery::calendarAggregations::testSubclassDate	door UpstreamPrints.incidental	1
+meta::relational::tests::functions::pureToSqlQuery::calendarAggregations::testSubclassValue	door UpstreamPrints.incidental	1
+meta::relational::tests::functions::pureToSqlQuery::calendarAggregations::testUnionWithWtdAndPwa	door UpstreamPrints.incidental	1
+meta::relational::tests::functions::pureToSqlQuery::calendarAggregations::testWtdValue	door UpstreamPrints.incidental	1
+meta::relational::tests::functions::pureToSqlQuery::calendarAggregations::testYtdValue	door UpstreamPrints.incidental	1
+meta::relational::tests::groupBy::testAggToManyWithMaxDate	judge assertSameElements grid cells pass only as a multiset	1
+meta::relational::tests::groupBy::testAggToManyWithMinDate	judge assertSameElements grid cells pass only as a multiset	1
+meta::relational::tests::groupBy::testGroupByAndFilterIsolatedJoinMerge	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::groupBy::testGroupByOnRootLevelPrimitiveAttributeWithNoJoinAndFilter	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::groupBy::testJoinStringsTwiceWithAssociation	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::groupBy::testUniqueValueOnly1	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::groupBy::testUniqueValueOnly2	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::groupBy::testUniqueValueOnly3	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::groupBy::testUniqueValueOnly4	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::map::testAdvancedDerivedProperty	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::map::testAdvancedDerivedPropertyThroughAssociation	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::map::testAssociationDeep	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::map::testAssociationToManyAutoMap	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::map::testAssociationToOneAutoMap	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::map::testBoolean	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::map::testDeepBooleanFilterWithPropertyUsingOr	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::map::testFilter	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::map::testFilterOnSimpleTypeProperty	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::map::testFilterOnSimpleTypePropertyDeep	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::map::testFilterPostMapWithObject	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::map::testFilterThenMapAndReturnObject	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::map::testFilterWithProperty	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::map::testIntegerMultiply	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::map::testOperation	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::map::testSimpleAutoMap	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::map::testSimpleDerivedProperty	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::map::testSimpleExplicitMap	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::map::testSubAggregation	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::map::testSubAggregationAverageInQualifier	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::map::testSubAggregationAverageWithOperation	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::map::testSubAggregationMaxInQualifier	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::map::testSubAggregationMultiLevel	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::map::testSubAggregationMultiLevel	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::map::testSubAggregationMultiLevelJoinString	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::map::testSubAggregationMultiLevelJoinString	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::map::testSubAggregationSumInQualifier	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::map::testSubAggregationSumWithOperation	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::map::testSubAggregationUsingIf	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::mapping::association::embedded::testFirmToOrganisations	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::mapping::association::embedded::testPersonToOrganisations	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::mapping::association::embedded::testPersonToOrganisationsInlineEmbedded	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::mapping::association::inheritence::testGroupBy	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::mapping::association::inheritence::testProjectTwoLambdas	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::mapping::association::inheritence::testSubTypeInColumnProjectionsWithInlineMappings	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::mapping::association::inheritence::testSubTypeProjectSharedNonDirectlyRouted	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::mapping::association::testFirmToEmployees	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::mapping::association::testFirmToEmployeesIncludes	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::mapping::association::testFirmToEmployeesWithDefaults	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::mapping::association::testPersonToFirm	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::mapping::association::testPersonToFirmIncludes	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::mapping::association::testPersonToFirmWithDefaults	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::mapping::boolean::testProject	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::mapping::classMappingFilterWithInnerJoin::TestClassMappingsWithInnerFilterJoinedWithMilestoningDepthTwoNestedGeneration	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::mapping::classMappingFilterWithInnerJoin::TestClassMappingsWithInnerFilterJoinedWithMilestoningDepthTwoNestedGeneration	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::mapping::classMappingFilterWithInnerJoin::testChainedJoinsWithUnionsAndIsolationWithProjectionQueryTableFilter	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::mapping::classMappingFilterWithInnerJoin::testCorrelatedSubSqlQueryGeneration	door UpstreamPrints.incidental	1
+meta::relational::tests::mapping::classMappingFilterWithInnerJoin::testDynafunctionMergeWithProjectionQueryWithInnerJoinTableFilter	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::mapping::classMappingFilterWithInnerJoin::testDynafunctionMergeWithProjectionQueryWithInnerJoinTableFilter	judge TdsCompare.grids rows pass only as a multiset	1
+meta::relational::tests::mapping::classMappingFilterWithInnerJoin::testInnerJoinClassMappingFilterWithFilterPresentInJoinCondition	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::mapping::classMappingFilterWithInnerJoin::testInnerJoinClassMappingFilterWithFilterPresentInJoinCondition	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::mapping::classMappingFilterWithInnerJoin::testInnerJoinClassMappingFilterWithSameFilterInQuery	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::mapping::classMappingFilterWithInnerJoin::testMergeForClassMappingInnerJoinFilter	door UpstreamPrints.incidental	1
+meta::relational::tests::mapping::classMappingFilterWithInnerJoin::testMergeForClassMappingInnerJoinFilter	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::mapping::classMappingFilterWithInnerJoin::testMergeForClassMappingInnerJoinFilter1	door UpstreamPrints.incidental	1
+meta::relational::tests::mapping::classMappingFilterWithInnerJoin::testMergeForClassMappingInnerJoinFilter1	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::mapping::classMappingFilterWithInnerJoin::testPropertyProjectionQueryWithInnerJoinClassOwnedPropertyMappingTable	door UpstreamTestBodies.rowsOrderFree	2
+meta::relational::tests::mapping::classMappingFilterWithInnerJoin::testRootFilterAndProjectionQueryWithInnerJoinClassMappingFilterAndPropertyMappedWithJoinToFilterTable	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::mapping::classMappingFilterWithInnerJoin::testRootFilterAndProjectionQueryWithInnerJoinClassOwnedPropertyMappingTable	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::mapping::classMappingFilterWithInnerJoin::testRootFilterQueryWithInnerJoinClassMappingTableFilter	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::mapping::classMappingFilterWithInnerJoin::testRootQueryWithInnerJoinClassMappingFilterAndPropertyMappedWithJoinToFilterTable	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::mapping::classMappingFilterWithInnerJoin::testRootQueryWithInnerJoinClassMappingTableFilter	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::mapping::classMappingFilterWithInnerJoin::testRootQueryWithInnerJoinClassMappingTableFilter	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::mapping::classMappingFilterWithInnerJoin::testRootQueryWithInnerJoinClassOwnedPropertyMappingTableFilter	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::mapping::classMappingFilterWithInnerJoin::testSourceViewPropertyQueryWithInnerJoinClassMappingTableFilter	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::mapping::classMappingFilterWithInnerJoin::testSourceViewPropertyQueryWithInnerJoinClassMappingTableFilter	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::mapping::classMappingFilterWithInnerJoin::testSourceViewPropertyQueryWithInnerJoinClassMappingViewFilter	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::mapping::classMappingFilterWithInnerJoin::testSourceViewPropertyQueryWithInnerJoinClassMappingViewFilter	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::mapping::classMappingFilterWithInnerJoin::testSourceViewRootQueryWithInnerJoinClassMappingTableFilter	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::mapping::classMappingFilterWithInnerJoin::testTargetViewPropertyQueryWithInnerJoinClassMappingViewFilter	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::mapping::classMappingFilterWithInnerJoin::testTargetViewPropertyQueryWithInnerJoinClassMappingViewFilter	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::mapping::classMappingFilterWithInnerJoin::testTargetViewRootQueryWithInnerJoinClassMappingViewFilter	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::mapping::distinct::testDistinctMappingSimpleProjectDistinct	door UpstreamPrints.incidental	1
+meta::relational::tests::mapping::distinct::testDistinctMappingWithDistinctInJoinWithFilter	door UpstreamPrints.incidental	1
+meta::relational::tests::mapping::distinct::testDistinctMappingWithDistinctInJoinWithFilterOnJoin	door UpstreamPrints.incidental	1
+meta::relational::tests::mapping::distinct::testDistinctMappingWithFullDenormSelfJoins	door UpstreamPrints.incidental	1
+meta::relational::tests::mapping::distinct::testDistinctMappingWithFullDenormSelfJoinsWithFilterOnJoin	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::mapping::distinct::testDistinctMappingWithJoinProject	door UpstreamPrints.incidental	1
+meta::relational::tests::mapping::distinct::testProjectDistinctMappingWithDistinctInJoin	door UpstreamPrints.incidental	1
+meta::relational::tests::mapping::distinct::testProjectDistinctMappingWithDistinctInJoinWithDup	door UpstreamPrints.incidental	1
+meta::relational::tests::mapping::dynajoin::testFilterOnMultiLevelJoinWithNonAggregateFunction	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::mapping::embedded::advanced::inline::nested::testDenormWithComplexFilter	door UpstreamPrints.incidental	1
+meta::relational::tests::mapping::embedded::advanced::inline::nested::testFilter	door UpstreamPrints.incidental	2
+meta::relational::tests::mapping::embedded::advanced::inline::nested::testGroupBy	door UpstreamPrints.incidental	1
+meta::relational::tests::mapping::embedded::advanced::inline::nested::testGroupByComplexAgg	door UpstreamPrints.incidental	1
+meta::relational::tests::mapping::embedded::advanced::inline::nested::testProjection	door UpstreamPrints.incidental	1
+meta::relational::tests::mapping::embedded::advanced::inline::nested::testQualifierProperty	door UpstreamPrints.incidental	1
+meta::relational::tests::mapping::embedded::advanced::inline::targetid::testDenormWithComplexFilter	door UpstreamPrints.incidental	1
+meta::relational::tests::mapping::embedded::advanced::inline::targetid::testFilter	door UpstreamPrints.incidental	2
+meta::relational::tests::mapping::embedded::advanced::inline::targetid::testGroupBy	door UpstreamPrints.incidental	1
+meta::relational::tests::mapping::embedded::advanced::inline::targetid::testGroupByComplexAgg	door UpstreamPrints.incidental	1
+meta::relational::tests::mapping::embedded::advanced::inline::targetid::testProjection	door UpstreamPrints.incidental	1
+meta::relational::tests::mapping::embedded::advanced::inline::targetid::testQualifierProperty	door UpstreamPrints.incidental	1
+meta::relational::tests::mapping::embedded::advanced::inline::targetid::testSubType	door UpstreamPrints.incidental	1
+meta::relational::tests::mapping::embedded::advanced::otherwiseTestComplexExpression	door UpstreamPrints.incidental	1
+meta::relational::tests::mapping::embedded::advanced::otherwiseTestComplexExpressionWithEnumMapping	door UpstreamPrints.incidental	1
+meta::relational::tests::mapping::embedded::advanced::otherwiseTestDenormWithComplexFilter	door UpstreamPrints.incidental	1
+meta::relational::tests::mapping::embedded::advanced::otherwiseTestEmbeddedToEmbedded	door UpstreamPrints.incidental	1
+meta::relational::tests::mapping::embedded::advanced::otherwiseTestFilter	door UpstreamPrints.incidental	1
+meta::relational::tests::mapping::embedded::advanced::otherwiseTestFilterExistsOnEmbeddedProperty	door UpstreamPrints.incidental	1
+meta::relational::tests::mapping::embedded::advanced::otherwiseTestFilterExistsOnOtherwiseProperty	door UpstreamPrints.incidental	1
+meta::relational::tests::mapping::embedded::advanced::otherwiseTestGroupBy	door UpstreamPrints.incidental	1
+meta::relational::tests::mapping::embedded::advanced::otherwiseTestGroupByComplexAgg	door UpstreamPrints.incidental	1
+meta::relational::tests::mapping::embedded::advanced::otherwiseTestGroupByComplexExpressionEmbeddedAndJoin	door UpstreamPrints.incidental	1
+meta::relational::tests::mapping::embedded::advanced::otherwiseTestProjectExistsOnEmbeddedProperty	door UpstreamPrints.incidental	1
+meta::relational::tests::mapping::embedded::advanced::otherwiseTestProjectExistsOnOtherwiseProperty	door UpstreamPrints.incidental	1
+meta::relational::tests::mapping::embedded::advanced::otherwiseTestProjection	door UpstreamPrints.incidental	1
+meta::relational::tests::mapping::embedded::advanced::otherwiseTestQualifierProperty	door UpstreamPrints.incidental	1
+meta::relational::tests::mapping::embedded::advanced::otherwiseTestQualifierPropertyExpressionWithEmbeddedProperty	door UpstreamPrints.incidental	1
+meta::relational::tests::mapping::embedded::advanced::otherwiseTestQualifierPropertyExpressionWithEmbeddedPropertyandJoinProperty	door UpstreamPrints.incidental	1
+meta::relational::tests::mapping::embedded::advanced::otherwiseTestQualifierPropertyExpressionWithPropertyInJoinOnly	door UpstreamPrints.incidental	1
+meta::relational::tests::mapping::embedded::advanced::testDenormWithComplexFilter	door UpstreamPrints.incidental	1
+meta::relational::tests::mapping::embedded::advanced::testFilter	door UpstreamPrints.incidental	1
+meta::relational::tests::mapping::embedded::advanced::testGroupBy	door UpstreamPrints.incidental	1
+meta::relational::tests::mapping::embedded::advanced::testGroupByComplexAgg	door UpstreamPrints.incidental	1
+meta::relational::tests::mapping::embedded::advanced::testInlineEmbeddedMappingWithAssociationFromRootMapping	door UpstreamPrints.incidental	1
+meta::relational::tests::mapping::embedded::advanced::testProjection	door UpstreamPrints.incidental	1
+meta::relational::tests::mapping::embedded::advanced::testProjectionOtherwise	door UpstreamPrints.incidental	1
+meta::relational::tests::mapping::embedded::advanced::testProjectionOtherwiseNonPrimitive	door UpstreamPrints.incidental	1
+meta::relational::tests::mapping::embedded::advanced::testQualifierProperty	door UpstreamPrints.incidental	1
+meta::relational::tests::mapping::embedded::testDenormMappingOneToManyProject	door UpstreamPrints.incidental	1
+meta::relational::tests::mapping::embedded::testDenormMappingOneToManyProjectEmbeddedQualifier	door UpstreamPrints.incidental	1
+meta::relational::tests::mapping::embedded::testDenormMappingOneToManyProjectUsingPaths	door UpstreamPrints.incidental	1
+meta::relational::tests::mapping::embedded::testDenormMappingOneToManyProjectWithComplexFilter	door UpstreamPrints.incidental	1
+meta::relational::tests::mapping::embedded::testDenormMappingOneToManyProjectWithEnum	door UpstreamPrints.incidental	1
+meta::relational::tests::mapping::embedded::testDenormMappingOneToManyProjectWithFilter	door UpstreamPrints.incidental	1
+meta::relational::tests::mapping::embedded::testDenormMappingOneToManyProjectWithFilterOnEnumLeft	door UpstreamPrints.incidental	1
+meta::relational::tests::mapping::embedded::testDenormMappingOneToManyProjectWithFilterOnEnumRight	door UpstreamPrints.incidental	1
+meta::relational::tests::mapping::embedded::testDenormMappingWithQualifierWithIfAndEquals	door UpstreamPrints.incidental	1
+meta::relational::tests::mapping::embedded::testFilterWithEmbeddedQualifier	door UpstreamPrints.incidental	1
+meta::relational::tests::mapping::embedded::testIsEmpty	door UpstreamPrints.incidental	1
+meta::relational::tests::mapping::enumeration::testEnumInRelation	door UpstreamPrints.incidental	1
+meta::relational::tests::mapping::extend::union::propertyMapping::testPropertyMappingOverridesWithUnion	judge assertSameElements values pass only as a multiset	2
+meta::relational::tests::mapping::extend::union::propertyMapping::testPropertyMappingsForA	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::mapping::extend::union::propertyMapping::testPropertyMappingsForB	judge assertSameElements values pass only as a multiset	2
+meta::relational::tests::mapping::extend::union::propertyMapping::testPropertyMappingsForC	judge assertSameElements values pass only as a multiset	3
+meta::relational::tests::mapping::filter::filterMappingWithJoinInFilterAndPropertyGetAll	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::mapping::filter::filterMappingWithJoinInFilterAndPropertyGetAll	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::mapping::filter::testFilterMappingQuery	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::mapping::filter::testFilterMappingWithJoinNotEmpty	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::mapping::filter::testFilterMappingWithProjectionAndJoinAndQuery	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::mapping::inheritance::cross::testGroupBy	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::mapping::inheritance::cross::testProject	judge assertSameElements grid cells pass only as a multiset	1
+meta::relational::tests::mapping::inheritance::cross::testProjectAssociation	judge assertSameElements grid cells pass only as a multiset	1
+meta::relational::tests::mapping::inheritance::cross::testProjectTwoLambdas	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::mapping::inheritance::milestoned::testMilestonedSubTypingWithDifferentDates	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::mapping::inheritance::relational::multiJoins::testForcedSubTypeProjectDirect	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::mapping::inheritance::relational::multiJoins::testProjectAssociation	judge assertSameElements grid cells pass only as a multiset	1
+meta::relational::tests::mapping::inheritance::relational::multiJoins::testSubTypeProjectDirect	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::mapping::inheritance::relational::selfJoin::testSubTypeProjectSharedNonDirectlyRouted	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::mapping::inheritance::relational::testEmbeddMappingInSubTypes	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::mapping::inheritance::relational::testGetAllFilter	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::mapping::inheritance::relational::testGroupBy	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::mapping::inheritance::relational::testProjectTwoLambdas	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::mapping::inheritance::relational::testSubTypeGroupBy	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::mapping::inheritance::relational::testSubTypeProjectDirect	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::mapping::inheritance::relational::testSubTypeProjectShared	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::mapping::inheritance::relational::testSubTypeProjectSharedNonDirectlyRouted	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::mapping::inheritance::relational::union::testGetAllFilter	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::mapping::inheritance::relational::union::testGroupBy	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::mapping::inheritance::relational::union::testProjectTwoLambdas	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::mapping::inheritance::relational::union::testSubTypeProjectDirect	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::mapping::inheritance::relational::union::testSubTypeProjectShared	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::mapping::inheritance::relational::union::testSubTypeProjectSharedNonDirectlyRouted	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::mapping::innerjoin::isolation::testIsolationForFiltersWithoutAliasAndInnerJoins	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::mapping::innerjoin::isolation::testIsolationOfInnerJoins	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::mapping::join::testChainedInnerJoinsMerge	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::mapping::join::testChainedInnerJoinsWithFilterMerge	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::mapping::join::testChainedOuterJoinsMerge	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::mapping::join::testChainedOuterJoinsWithFilterInproject	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::mapping::join::testChainedOuterJoinsWithQualifierInproject	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::mapping::join::testFilterOnSimpleTypePropertyDeepWithJoinInMapping	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::mapping::join::testJoinInPropertyMapping	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::mapping::join::testJoinInPropertyMappingAndJoinInQuery	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::mapping::join::testJoinInPropertyMappingAndJoinInQueryWithGrouping	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::mapping::join::testJoinInPropertyMappingDeep	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::mapping::join::testJoinInPropertyMappingUsingIncludes	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::mapping::join::testJoinInPropertyMappingUsingNestedIncludes	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::mapping::join::testMultipleJoinsInPropertyMappingWithDatesInClass	judge assertSameElements values pass only as a multiset	3
+meta::relational::tests::mapping::join::testProjectOfTypeMadeOfMultipleJoinsOnlyIncludesJoinsRequiredForProjectedColumns	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::mapping::join::testSameTableNameDifferentSchema1	door UpstreamTestBodies.rowsOrderFree	2
+meta::relational::tests::mapping::join::testSameTableNameDifferentSchema1	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::mapping::join::testSameTableNameDifferentSchema2	door UpstreamTestBodies.rowsOrderFree	2
+meta::relational::tests::mapping::join::testTwoJoinsInPropertyMappingAndJoinInQueryWithGrouping	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::mapping::join::testTwoJoinsInPropertyMultipleParenthesisMappingAndJoinInQueryWithGrouping	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::mapping::modelJoin::advanced::testNestedInFilter	door UpstreamPrints.incidental	1
+meta::relational::tests::mapping::modelJoin::advanced::testRelationalNestedInFilter	door UpstreamPrints.incidental	1
+meta::relational::tests::mapping::multigrain::testProjectFirm	door UpstreamPrints.incidental	1
+meta::relational::tests::mapping::multigrain::testProjectPerson	door UpstreamPrints.incidental	1
+meta::relational::tests::mapping::multigrain::testProjectPersonWithJoinToAddress	door UpstreamPrints.incidental	1
+meta::relational::tests::mapping::relation::aggregation::testSubAggregationCountOnlyOnRelationMapping	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::mapping::relation::aggregation::testSubAggregationJoinStringsOnRelationMapping	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::mapping::relation::aggregation::testSubAggregationMaxOnRelationMapping	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::mapping::relation::aggregation::testSubAggregationMinOnRelationMapping	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::mapping::relation::aggregation::testSubAggregationOnRelationMapping	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::mapping::relation::aggregation::testSubAggregationOnRelationMappingWithSimpleProperty	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::mapping::relation::aggregation::testSubAggregationSumOnRelationMapping	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::mapping::relation::aggregation::testSubAggregationWithIfOnRelationMapping	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::mapping::relation::aggregation::testTwoSubAggregationOnRelationMapping	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::mapping::selfJoin::testSelfJoinPropertyMapping	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::mapping::sqlFunction::acos::testProject	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::mapping::sqlFunction::asin::testProject	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::mapping::sqlFunction::atan2::testProject	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::mapping::sqlFunction::atan::testProject	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::mapping::sqlFunction::base64::testBase64H2	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::mapping::sqlFunction::castInteger::testProject	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::mapping::sqlFunction::ceiling::testFilter	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::mapping::sqlFunction::ceiling::testProject	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::mapping::sqlFunction::cos::testProject	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::mapping::sqlFunction::exp::testProject	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::mapping::sqlFunction::floor::testFilter	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::mapping::sqlFunction::floor::testProject	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::mapping::sqlFunction::indexOf::testProject	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::mapping::sqlFunction::isNumeric::testFilter	door UpstreamTestBodies.rowsOrderFree	2
+meta::relational::tests::mapping::sqlFunction::isNumeric::testProject	door UpstreamTestBodies.rowsOrderFree	2
+meta::relational::tests::mapping::sqlFunction::left::testProject	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::mapping::sqlFunction::log::testProject	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::mapping::sqlFunction::lower::testProject	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::mapping::sqlFunction::ltrim::testProject	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::mapping::sqlFunction::mod::testProject	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::mapping::sqlFunction::parseDate::testToSQLStringParseDateForH2	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::mapping::sqlFunction::parseDate::testToSQLStringWithParseDateInQueryForH2	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::mapping::sqlFunction::parseDecimal::testToSQLStringParseDecimalExecutioninH2	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::mapping::sqlFunction::parseDecimal::testToSQLStringParseDecimalSQLCompilationinH2	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::mapping::sqlFunction::pow::testProject	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::mapping::sqlFunction::rem::testProject	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::mapping::sqlFunction::replace::testProject	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::mapping::sqlFunction::right::testProject	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::mapping::sqlFunction::round::testProject	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::mapping::sqlFunction::rtrim::testProject	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::mapping::sqlFunction::sin::testProject	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::mapping::sqlFunction::sqrt::testProject	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::mapping::sqlFunction::stringToDate::testToSQLStringconvertToDateinH2	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::mapping::sqlFunction::stringToDate::testToSQLStringconvertToDateinH2UserDefinedFormat	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::mapping::sqlFunction::tan::testProject	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::mapping::sqlFunction::testAdjustDateTranslationInMappingAndQuery	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::mapping::sqlFunction::toString::testProject	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::mapping::sqlFunction::upper::testProject	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::mapping::subType::testProject	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::mapping::subType::testProjectWithIds	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::mapping::union::extend::testChainedUnionsWithAggregation	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::mapping::union::extend::testChainedUnionsWithAggregationWithAdditionalColumn	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::mapping::union::extend::testChainedUnionsWithMultipleAggregation	door UpstreamTestBodies.joinsOrderFree	1
+meta::relational::tests::mapping::union::extend::testChainedUnionsWithMultipleAggregationWithAdditionalColumn	door UpstreamTestBodies.joinsOrderFree	1
+meta::relational::tests::mapping::union::extend::testProjectThroughAsso	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::mapping::union::extend::testProjectThroughAssoWithAssociationMapping	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::mapping::union::extend::testProjectThroughAssoWithJoinInMapping	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::mapping::union::extend::testProjectThroughAssoWithMultiJoinInMapping	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::mapping::union::extend::testProjectThroughAssoWithUnionToUnionMapping	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::mapping::union::extend::testSimpleProject	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::mapping::union::extend::testSimpleProjectWithFunctionInMappingProject	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::mapping::union::extend::testSimpleProjectWithJoinInMapping	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::mapping::union::extend::testSimpleProjectWithJoinInMappingWithFunction	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::mapping::union::extend::testSimpleProjectionFromWithEmbeddedInMappingWithConstant	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::mapping::union::extend::testSimpleQueryFrom	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::mapping::union::extend::testSimpleQueryFromAssociationMapping	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::mapping::union::extend::testSimpleQueryFromWithEmbeddedInMapping	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::mapping::union::extend::testSimpleQueryFromWithFilterInMapping	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::mapping::union::extend::testSimpleQueryFromWithJoinInMapping	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::mapping::union::multipleChainedJoins::testUnionWithChainedJoinsAcross2SetsV1	door UpstreamTestBodies.rowsOrderFree	3
+meta::relational::tests::mapping::union::multipleChainedJoins::testUnionWithChainedJoinsAcross2SetsV2	door UpstreamTestBodies.rowsOrderFree	3
+meta::relational::tests::mapping::union::multipleChainedJoins::testUnionWithChainedJoinsAcross2SetsV3	door UpstreamTestBodies.rowsOrderFree	3
+meta::relational::tests::mapping::union::multipleChainedJoins::testUnionWithChainedJoinsAcross2SetsV4	door UpstreamTestBodies.rowsOrderFree	3
+meta::relational::tests::mapping::union::multipleChainedJoins::testUnionWithChainedJoinsAcross2SetsV5	door UpstreamTestBodies.rowsOrderFree	3
+meta::relational::tests::mapping::union::multipleChainedJoins::testUnionWithChainedJoinsAcross3SetsV1	door UpstreamTestBodies.rowsOrderFree	3
+meta::relational::tests::mapping::union::multipleChainedJoins::testUnionWithChainedJoinsAcross3SetsV2	door UpstreamTestBodies.rowsOrderFree	3
+meta::relational::tests::mapping::union::multipleChainedJoins::testUnionWithChainedJoinsAcross3SetsV3	door UpstreamTestBodies.rowsOrderFree	3
+meta::relational::tests::mapping::union::multipleChainedJoins::testUnionWithChainedJoinsAcross3SetsV4	door UpstreamTestBodies.rowsOrderFree	3
+meta::relational::tests::mapping::union::multipleChainedJoins::testUnionWithChainedJoinsAcross3SetsV5	door UpstreamTestBodies.rowsOrderFree	3
+meta::relational::tests::mapping::union::multipleChainedJoins::testUnionWithChainedJoinsAcross4SetsV1	door UpstreamTestBodies.rowsOrderFree	3
+meta::relational::tests::mapping::union::multipleChainedJoins::testUnionWithChainedJoinsAcross4SetsV2	door UpstreamTestBodies.rowsOrderFree	3
+meta::relational::tests::mapping::union::multipleChainedJoins::testUnionWithChainedJoinsAcross4SetsV3	door UpstreamTestBodies.rowsOrderFree	3
+meta::relational::tests::mapping::union::multipleChainedJoins::testUnionWithChainedJoinsAcross4SetsV4	door UpstreamTestBodies.rowsOrderFree	3
+meta::relational::tests::mapping::union::multipleChainedJoins::testUnionWithChainedJoinsAcross4SetsV5	door UpstreamTestBodies.rowsOrderFree	3
+meta::relational::tests::mapping::union::optimized::testSimpleQueryFromAssociationMappingOptimized	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::mapping::union::optimized::testSimpleQueryFromAssociationMappingOptimizedHalf	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::mapping::union::partial::testPartialUnionMappingOfSubTypePrimitiveProperties_EmbeddedMapping	door UpstreamPrints.incidental	1
+meta::relational::tests::mapping::union::partial::testPartialUnionMappingOfSubTypePrimitiveProperties_MappingToColumn	door UpstreamPrints.incidental	1
+meta::relational::tests::mapping::union::partial::testPartialUnionMappingOfSubTypePrimitiveProperties_MappingToRelationalOperation	door UpstreamPrints.incidental	1
+meta::relational::tests::mapping::union::partial::testProject	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::mapping::union::partial::testProjectAutoMap	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::mapping::union::partial::testProjectShareSet	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::mapping::union::relation::testUnionOfRelationAndRelational_FilterWithStartsWith	door UpstreamPrints.incidental	1
+meta::relational::tests::mapping::union::relation::testUnionTwoRelationMappings_EmbeddedFirmFilter	door UpstreamPrints.incidental	1
+meta::relational::tests::mapping::union::relation::testUnionTwoRelationMappings_EmbeddedFirmFilter_Tds	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::mapping::union::relation::testUnionTwoRelationMappings_EmbeddedFirmProject_Tds	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::mapping::union::relation::testUnionTwoRelationMappings_EnumFilter	door UpstreamPrints.incidental	2
+meta::relational::tests::mapping::union::relation::testUnionTwoRelationMappings_FilterWithStartsWith	door UpstreamPrints.incidental	1
+meta::relational::tests::mapping::union::specialUnion::testFilteredGetAll	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::mapping::union::specialUnion::testFilteredProject	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::mapping::union::specialUnion::testFilteredProjectWithPostTdsOperations	door UpstreamTestBodies.joinsOrderFree	1
+meta::relational::tests::mapping::union::specialUnion::testGroupBy	door UpstreamTestBodies.joinsOrderFree	1
+meta::relational::tests::mapping::union::specialUnion::testGroupBy	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::mapping::union::specialUnion::testProject	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::mapping::union::specialUnion::testProjectWithPostTdsOperations	door UpstreamTestBodies.joinsOrderFree	1
+meta::relational::tests::mapping::union::specialUnion::testProjectWithPostTdsOperations	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::mapping::union::specialUnion::testSimpleGetAll	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::mapping::union::sqlQueryMerging::testSQLQueryMergingForFilters	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::mapping::union::sqlQueryMerging::testSQLQueryMergingForFiltersAndProjections	door UpstreamTestBodies.rowsOrderFree	3
+meta::relational::tests::mapping::union::sqlQueryMerging::testSQLQueryMergingForFiltersAndProjectionsDeep	door UpstreamTestBodies.rowsOrderFree	4
+meta::relational::tests::mapping::union::sqlQueryMerging::testSQLQueryMergingForFiltersDeep	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::mapping::union::sqlQueryMerging::testSQLQueryMergingForInnerJoins	door UpstreamTestBodies.rowsOrderFree	3
+meta::relational::tests::mapping::union::sqlQueryMerging::testSQLQueryMergingForInnerJoins	judge assertSameElements values pass only as a multiset	3
+meta::relational::tests::mapping::union::sqlQueryMerging::testSQLQueryMergingForInnerJoins2	door UpstreamTestBodies.rowsOrderFree	3
+meta::relational::tests::mapping::union::sqlQueryMerging::testSQLQueryMergingForProjections	door UpstreamTestBodies.rowsOrderFree	3
+meta::relational::tests::mapping::union::sqlQueryMerging::testSQLQueryMergingForProjectionsDeep	door UpstreamTestBodies.rowsOrderFree	4
+meta::relational::tests::mapping::union::testChainedUnionsWithAggregation	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::mapping::union::testChainedUnionsWithAggregationWithAdditionalColumn	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::mapping::union::testChainedUnionsWithMultipleAggregation	door UpstreamTestBodies.joinsOrderFree	1
+meta::relational::tests::mapping::union::testChainedUnionsWithMultipleAggregationWithAdditionalColumn	door UpstreamTestBodies.joinsOrderFree	1
+meta::relational::tests::mapping::union::testPksWithImportDataFlow	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::mapping::union::testProjectAndFilterSamePropertySameJoinInUnion	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::mapping::union::testProjectThroughAsso	door UpstreamPrints.incidental	1
+meta::relational::tests::mapping::union::testProjectThroughAsso	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::mapping::union::testProjectThroughAssoWithAssociationMapping	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::mapping::union::testProjectThroughAssoWithJoinInMapping	door UpstreamPrints.incidental	1
+meta::relational::tests::mapping::union::testProjectThroughAssoWithJoinInMapping	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::mapping::union::testProjectThroughAssoWithMultiJoinInMapping	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::mapping::union::testProjectThroughAssoWithUnionToUnionMapping	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::mapping::union::testSimpleProject	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::mapping::union::testSimpleProjectWithFunctionInMappingProject	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::mapping::union::testSimpleProjectWithJoinInMapping	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::mapping::union::testSimpleProjectWithJoinInMappingWithFunction	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::mapping::union::testSimpleProjectionFromWithEmbeddedInMappingWithConstant	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::mapping::union::testSimpleQueryFrom	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::mapping::union::testSimpleQueryFromAssociationMapping	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::mapping::union::testSimpleQueryFromWithEmbeddedInMapping	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::mapping::union::testSimpleQueryFromWithFilterInMapping	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::mapping::union::testSimpleQueryFromWithJoinInMapping	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::mapping::union::testUnionOfViewsWithFilterInQualifiedProperty	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::mapping::union::testUnionOfViewsWithFilterInQualifiedPropertyAndNonOverlappingJoinSequnece	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::mapping::union::testUnionViewJoins	door UpstreamTestBodies.joinsOrderFree	1
+meta::relational::tests::mapping::union::testUnionWithSinglePropertyMapping	door UpstreamPrints.incidental	1
+meta::relational::tests::mergerules::testToManyJoinTreeNodesForFilterAndProjectDoNotMerge	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::mergerules::testToOneJoinTreeNodesForFilterAndProjectMerge	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::milestoning::bitemporal::propagation::testBiTemporalQueryMappedToSingleTemporalStore	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::milestoning::bitemporal::propagation::testBiTemporalToBiTemporalDatePropagation	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::milestoning::bitemporal::propagation::testBusinessToBiTemporalDatePropagation	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::milestoning::bitemporal::propagation::testProcessingToBiTemporalDatePropagation	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::milestoning::bitemporal::testBiTemporalPropertyUsageInProject	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::milestoning::bitemporal::testBiTemporalPropertyUsageInProjectPath	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::milestoning::bitemporal::testMultipleBiTemporalPropertyUsageInProject	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::milestoning::bitemporal::testMultipleBiTemporalPropertyUsageInProjectWithMilestoningInfinityNotSpecifiedInDB	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::milestoning::businessdate::testBusinessDateInjectionFromVarReferenceWithUnion	judge assertSameElements values pass only as a multiset	2
+meta::relational::tests::milestoning::businessdate::testBusinessDatePropagationInColFunction	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::milestoning::businessdate::testBusinessDatePropagationInColFunctionWithDoc	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::milestoning::businessdate::testConcatenationOfTemporalTdsQueries	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::milestoning::businessdate::testConcatenationOfTemporalTdsQueriesWithGroupBy	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::milestoning::businessdate::testDeepUnionOperationWithNonTemporalAndNonUnionRoot	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::milestoning::businessdate::testDerivedDateArgFromOuterVarInProjectLambda	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::milestoning::businessdate::testDerivedPropertyOnNonTemporalClassWithMilestonedChain	door UpstreamTestBodies.rowsOrderFree	2
+meta::relational::tests::milestoning::businessdate::testIsolationWhereLeftSideOfFilterIsEmbedded	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::milestoning::businessdate::testMilestonedQualifiedPropertyUsedOnSuperTypeInEmbedded	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::milestoning::businessdate::testMilestonedThisBusinessDateWithNestedDerivedProperty	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::milestoning::businessdate::testMilestonedThisBusinessDateWithNonThisAccessParameter	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::milestoning::businessdate::testMilestoningContextPropagatedFromParentViewToViewsReferencedInItsColumns	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::milestoning::businessdate::testMilestoningContextPropagatedFromParentViewToViewsReferencedInItsColumns	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::milestoning::businessdate::testMilestoningContextPropagatedThruPropertyToViewWithNonMilestonedRoot	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::milestoning::businessdate::testMilestoningContextPropagatedWithViewAsMainRelationOfView	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::milestoning::businessdate::testMilestoningContextPropagatedWithViewAsMainRelationOfView	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::milestoning::businessdate::testMilestoningContextPropagationForSimplePropertyReferenceWithMultipleJoinsViaProject	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::milestoning::businessdate::testMilestoningCriteriaAppliedToJoinFromViewRoot	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::milestoning::businessdate::testMilestoningCriteriaAppliedToJoinsOnBusinessTemporalClassForComplexProperty	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::milestoning::businessdate::testMilestoningCriteriaAppliedToSimplePropertyJoinFromTemporalClass	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::milestoning::businessdate::testMilestoningCriteriaAppliedToSimplePropertyJoinFromTemporalClassThroughQualifiedProperty	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::milestoning::businessdate::testMilestoningCriteriaAppliedToViewRoot	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::milestoning::businessdate::testMilestoningCriteriaAppliedToViewRoot	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::milestoning::businessdate::testMultiLevelIsolatedToSubSelectHasCorrectExtraColumns	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::milestoning::businessdate::testPartiallyMilestoningUnionOperationWithNonTemporalRoot	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::milestoning::businessdate::testPartiallyMilestoningUnionOperationWithNonTemporalRootWithPropagation	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::milestoning::businessdate::testPartiallyMilestoningUnionOperationWithNonTemporalRootWithPropagation	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::milestoning::businessdate::testPartiallyMilestoningUnionOperationWithTemporalRootWithPropagation	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::milestoning::businessdate::testPopulationOfMilestonedBusinessDateWithTimeComponentInQuery	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::milestoning::businessdate::testPopulationOfMilestonedThisBusinessDatesInProject	door UpstreamTestBodies.rowsOrderFree	2
+meta::relational::tests::milestoning::businessdate::testThisBusinessDateUsageInQualifiedProperty	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::milestoning::contextpropagation::testCurrentMappingPropagationThroughMilestonedQualifiedPropertyWithEmbeddedLeftSideToSubsequentPropertyInProjectPath	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::milestoning::contextpropagation::testExtraColumnsAreNotAppliedToIntermediateMilestonedJoinTables	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::milestoning::contextpropagation::testMilestoneDateNotPropogatedThroughNonMilestonedType	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::milestoning::contextpropagation::testMilestoningContextIsPropogatedThroughAutoMap	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::milestoning::contextpropagation::testMilestoningContextIsPropogatedThroughSubType	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::milestoning::contextpropagation::testMilestoningContextNotPropogatedThroughNonTemporalPropertiesFromAll	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::milestoning::contextpropagation::testMilestoningContextNotPropogatedThroughNonTemporalPropertiesFromMilestonedQualifiedProperty	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::milestoning::contextpropagation::testMilestoningContextNotPropogatedThroughNonTemporalPropertiesFromMilestonedQualifiedProperty	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::milestoning::contextpropagation::testMilestoningContextPropagatedFromMilestoningQualifiedPropertyWithArgToNoArgMilestonedQualifiedPropertyInProjectPath	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::milestoning::contextpropagation::testMilestoningContextPropagatedThroughFilterToNoArgMilestonedQualifiedPropertyInProjectPath	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::milestoning::contextpropagation::testMilestoningContextPropagatedUsingConstantInProjectMoveLetInBlock	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::milestoning::contextpropagation::testMilestoningContextPropagatedUsingVariableInProject	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::milestoning::contextpropagation::testMilestoningContextPropagatedUsingVariableInProjectMoveLetInBlock	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::milestoning::contextpropagation::testMilestoningContextPropagatedUsingVariableInProjectPath	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::milestoning::contextpropagation::testMilestoningFiltersAppliedToIntermediateMilestonedJoinTablesWhereSourceIsEmbeddedTargetTypeIsNonTemporalAndTargetMainTableIsNotMilestoned	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::milestoning::contextpropagation::testMilestoningFiltersAppliedToIntermediateMilestonedJoinTablesWhereTargetTypeIsTemporalAndTargetMainTableIsNotMilestoned	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::milestoning::contextpropagation::testMilestoningFiltersNotPropogatedFromAllToNonTemporalClassMappedToTemporalTable	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::milestoning::contextpropagation::testMilestoningFiltersOnIntermediateInnerJoins	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::milestoning::contextpropagation::testMilestoningFiltersPropogatedFromAllThroughFilterToDataTypePropertiesInProject	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::milestoning::contextpropagation::testMilestoningFiltersPropogatedToDataTypePropertiesFromAllInProject	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::milestoning::contextpropagation::testMilestoningFiltersUsedOnIntermediateJoinOnlyFromAllToNonTemporalClassMappedToTemporalTable	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::milestoning::contextpropagation::testMilestoningFiltersUsedOnIntermediateJoinOnlyFromAllToNonTemporalClassMappedToTemporalTableWithFilter	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::milestoning::latestDate::testPopulationOfLatestMilestonedDateInQuery	door UpstreamTestBodies.rowsOrderFree	2
+meta::relational::tests::milestoning::processingDate::testProcessingTemporalAllQuery	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::milestoning::processingSnapshot::testDateTimeMilestoningParamUnion	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::milestoning::processingSnapshot::testDateTimeVariableMilestoningParamUnion	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::milestoning::processingSnapshot::testUnionQueryOnNonTemporalRootWithTemporalProperty	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::milestoning::processingSnapshot::testUnionQueryOnTemporalRoot	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::milestoning::processingSnapshot::testUnionQueryWithPropagationOnNonTemporalRootWithTemporalProperty	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::milestoning::processingSnapshot::testUnionQueryWithPropagationOnTemporalRoot	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::milestoning::projection::testMilestoningColumnProjectionForEmbedded	judge assertSameElements values pass only as a multiset	2
+meta::relational::tests::milestoning::projection::testMilestoningColumnProjectionForInlineEmbedded	judge assertSameElements values pass only as a multiset	2
+meta::relational::tests::milestoning::projection::testMilestoningColumnProjectionForRoot	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::milestoning::rangeQuery::testBusinessTemporalRangeQueryOnProperty	judge assertSameElements values pass only as a multiset	2
+meta::relational::tests::milestoning::rangeQuery::testBusinessTemporalRangeQueryOnRootAndProperty	judge assertSameElements values pass only as a multiset	2
+meta::relational::tests::milestoning::rangeQuery::testBusinessTemporalRangeQueryOnRootAndPropertyDeep	judge assertSameElements values pass only as a multiset	2
+meta::relational::tests::milestoning::rangeQuery::testProcessingTemporalRangeQueryOnRoot	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::milestoning::snapshot::testDateTimeMilestoningParamUnion	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::milestoning::snapshot::testDateTimeVariableMilestoningParamUnion	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::milestoning::snapshot::testUnionQueryOnNonTemporalRootWithTemporalProperty	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::milestoning::snapshot::testUnionQueryOnTemporalRoot	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::milestoning::snapshot::testUnionQueryWithPropagationOnNonTemporalRootWithTemporalProperty	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::milestoning::snapshot::testUnionQueryWithPropagationOnTemporalRoot	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::milestoning::temporalDate::testBusinessDateForAllVersions	judge assertSameElements values pass only as a multiset	2
+meta::relational::tests::milestoning::temporalDate::testBusinessDateForAllVersionsInRange	judge assertSameElements values pass only as a multiset	2
+meta::relational::tests::milestoning::temporalDate::testProcessingDateForAllVersions	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::milestoning::temporalDate::testProcessingDateForAllVersionsInRange	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::milestoning::union::testHybridMilestoningUnionOperationWithNonTemporalRoot	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::milestoning::union::testMilestoningWithUnionOnView	door UpstreamPrints.incidental	1
+meta::relational::tests::milestoning::union::testMilestoningWithUnionOnViewWithAllVersions	door UpstreamPrints.incidental	1
+meta::relational::tests::milestoning::union::testPlanHybridMilestoningUnionOperationWithNonTemporalRootWithPropagation	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::milestoning::union::testPlanHybridMilestoningUnionOperationWithTemporalRootWithPropagation	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::postProcessor::cteExtraction::testComplexSubQueries	door UpstreamPrints.incidental	1
+meta::relational::tests::postProcessor::cteExtraction::testCorrelatedSubQueryIsolationStrategy	door UpstreamPrints.incidental	1
+meta::relational::tests::postProcessor::cteExtraction::testCorrelatedSubQueryIsolationStrategy	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::postProcessor::cteExtraction::testDeepSubQueries	door UpstreamPrints.incidental	1
+meta::relational::tests::postProcessor::cteExtraction::testMultipleSubQueries	door UpstreamPrints.incidental	1
+meta::relational::tests::postProcessor::cteExtraction::testNoSubQueries	door UpstreamPrints.incidental	1
+meta::relational::tests::postProcessor::cteExtraction::testSingleSubQueryFromOperations	door UpstreamPrints.incidental	1
+meta::relational::tests::postProcessor::cteExtraction::testSingleSubQueryFromView	door UpstreamPrints.incidental	1
+meta::relational::tests::postProcessor::testSqlRealiasFreeMarker	door UpstreamTestBodies.joinsOrderFree	1
+meta::relational::tests::postProcessor::testSqlRealiasFreeMarker	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::projection::aggregation::testDeepSubAggregation	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::projection::aggregation::testProjectQualifierContainingAggregation	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::projection::aggregation::testProjectQualifierContainingAggregationWithSubAgg	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::projection::aggregation::testSubAggregation	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::projection::aggregation::testSubAggregationWithAnotherSimpleProperty	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::projection::aggregation::testSubAggregationWithDeep	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::projection::aggregation::testSubAggregationWithDeepAndOverlap	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::projection::aggregation::testSubAggregationWithDeepAndOverlap_WithColVar	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::projection::aggregation::testSubAggregationWithIf	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::projection::aggregation::testSubAggregationWithJoinStrings	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::projection::aggregation::testSubAggregationWithJoinStringsOrderBy	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::projection::aggregation::testSubAggregationWithMax	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::projection::aggregation::testSubAggregationWithTopLevelIf	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::projection::aggregation::testTwoSubAggregationSameProperty	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::projection::association::toMany::testAssociationToManyColumnProtocolWithDoc	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::projection::association::toOne::testTwoAssociationsToOneBranchWithQuery	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::projection::concatenate::tdsQueries::testConcatenationOfTdsQueries	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::projection::concatenate::tdsQueries::testConcatenationOfTdsQueriesWithFilter	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::projection::concatenate::tdsQueries::testConcatenationOfTdsQueriesWithFilterAndGroupBy	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::projection::enumeration::testProjectionWithEnumAndFunctionsUsingLambda	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::projection::exists::testExistsAsQualifier	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::projection::exists::testSimpleExists	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::projection::filter::greaterThan::testGreaterThanWithOptionalProperty	judge assertSameElements grid cells pass only as a multiset	1
+meta::relational::tests::projection::filter::greaterThanEqual::testGreaterThanEqual	judge assertSameElements grid cells pass only as a multiset	1
+meta::relational::tests::projection::filter::in::testContains	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::projection::filter::in::testContainsWithListVariable	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::projection::filter::in::testContainsWithVariables	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::projection::filter::in::testDeepContains	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::projection::filter::in::testDeepContainsWithMultipleProject	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::projection::filter::in::testDeepIn	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::projection::filter::in::testDeepInWithMultipleProject	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::projection::filter::in::testIn	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::projection::filter::in::testInWithDynaFunction	judge assertSameElements grid cells pass only as a multiset	1
+meta::relational::tests::projection::filter::in::testInWithListVariable	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::projection::filter::in::testInWithVariables	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::projection::filter::in::testNotContains	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::projection::filter::in::testNotIn	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::projection::filter::in::testQualifierWithInThroughJoin	judge assertSameElements grid cells pass only as a multiset	1
+meta::relational::tests::projection::filter::isolation::testIsolatioWhereNoConstaintsAndInnerJoin	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::projection::filter::isolation::testIsolationOfFiltersWithoutAlias	door UpstreamTestBodies.rowsOrderFree	3
+meta::relational::tests::projection::filter::isolation::testIsolationOfVariableNamesAccrossDifferentPaths	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::projection::filter::lessThan::testLessThan	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::projection::filter::lessThan::testLessThanFilterAsVariable	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::projection::filter::lessThanEqual::testIsolationOfFiltersWithoutAliasWithChainedJoins	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::projection::filter::lessThanEqual::testIsolationOfFiltersWithoutAliasWithChainedJoins	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::projection::filter::lessThanEqual::testLessThanEqual	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::projection::filter::testChainedFiltersProject	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::projection::filter::testIsNotNullColumn	judge assertSameElements grid cells pass only as a multiset	1
+meta::relational::tests::projection::filter::testSavedRootPropogatedCorrectlyThroughFilter	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::projection::function::abs::testAbs	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::projection::function::concatenate::testConcatenateClassJoin	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::projection::function::concatenate::testConcatenateClassJoin	judge assertSameElements grid cells pass only as a multiset	1
+meta::relational::tests::projection::function::concatenate::testConcatenateFlat	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::projection::function::concatenate::testConcatenateFlat	judge TdsCompare.grids rows pass only as a multiset	1
+meta::relational::tests::projection::function::concatenate::testConcatenateFlatWithOtherProperty	door UpstreamTestBodies.rowsOrderFree	2
+meta::relational::tests::projection::function::concatenate::testConcatenateFlatWithOtherProperty	judge assertSameElements values pass only as a multiset	2
+meta::relational::tests::projection::function::concatenate::testConcatenateWithFilter	door UpstreamPrints.incidental	1
+meta::relational::tests::projection::function::concatenate::testQualifierConcatenateTwoSimilarJoins	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::projection::function::concatenate::testQualifierConcatenateTwoSimilarJoinsEmbedded	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::projection::function::date::testDateDiffZeroToOne	door UpstreamTestBodies.rowsOrderFree	2
+meta::relational::tests::projection::function::date::testDayOfMonth	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::projection::function::date::testMonthNumberZeroToOne	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::projection::function::date::testWeekOfYearWithZeroToOne	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::projection::function::date::testYearZeroToOne	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::projection::functionvariables::testProjectOnQualifiedPropertyReturningAConstant	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::projection::functionvariables::testProjectReferenceInRhsFilterWithConflictingVarNamesViaQualifiedProperty	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::projection::functionvariables::testProjectReferenceInRhsFilterWithDistinctVarNamesViaNonPropertyFunctionExpression	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::projection::functionvariables::testProjectReferenceInRhsFilterWithDistinctVarNamesViaQualifiedProperty	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::projection::functionvariables::testProjectReferenceInRhsFilterWithPotentiallyConflictingVarNamesViaQualifiedProperty	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::projection::qualifier::testNestedIfWithIsEmpty	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::projection::qualifier::testNestedIfWithIsEmptyCanReturnNull	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::projection::qualifier::testQualifierBeforeProject	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::projection::qualifier::testQualifierFunctionConsistencyWithComplexTypeProperty	door UpstreamTestBodies.rowsOrderFree	3
+meta::relational::tests::projection::qualifier::testQualifierFunctionConsistencyWithDataTypeProperty	door UpstreamTestBodies.rowsOrderFree	2
+meta::relational::tests::projection::qualifier::testQualifierInLambdaDeep	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::projection::qualifier::testQualifierWithFilterWithDataTypeResult	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::projection::qualifier::testQualifierWithIsEmptyOnComplexType	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::projection::qualifier::testQualifierWithIsNotEmptyOnComplexType	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::projection::qualifier::testQualifierWithVariableArg	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::projection::qualifier::testQualifierWithVariableArgReferencedFirstInFilterEqualCriteria	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::projection::qualifier::testQualifierWithVariableArgWithComplexTypeProperty	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::projection::qualifier::testQualifierWithVariableArgWithComplexTypePropertyAndSubsequentComplexTypePropertyCall	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::projection::qualifier::testTwoQualifiersUsingSameJoinWithNoUserParams	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::projection::view::testAssnToViewWithGroupBy	door UpstreamTestBodies.joinsOrderFree	1
+meta::relational::tests::projection::view::testJoinThroughView	door UpstreamTestBodies.joinsOrderFree	1
+meta::relational::tests::projection::view::testJoinThroughView	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::projection::view::testJoinToView	door UpstreamTestBodies.joinsOrderFree	1
+meta::relational::tests::projection::view::testUnionOnViewsMapping	door UpstreamTestBodies.joinsOrderFree	1
+meta::relational::tests::projection::view::testUnionOnViewsMapping	door UpstreamPrints.incidental	1
+meta::relational::tests::projection::view::testViewOnView	door UpstreamTestBodies.joinsOrderFree	1
+meta::relational::tests::projection::view::testViewWithGroupBy	door UpstreamTestBodies.joinsOrderFree	1
+meta::relational::tests::query::association::mixed::testAssociationMixed	door UpstreamTestBodies.joinsOrderFree	1
+meta::relational::tests::query::association::mixed::testAssociationMixed	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::query::association::toMany::testAssociationToManyNotExists	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::query::association::toMany::testAssociationToManyWithBoolean	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::query::association::toOne::testAssociationToOne	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::query::association::toOne::testAssociationToOneWithBoolean	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::query::association::toOne::testTwoAssociationsToOneBranchWithOr	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::query::eval::testAssociationToOneThroughEval	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::query::filter::combinations::testGrouping	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::query::filter::combinations::testSelectChainOfAndOrOperators	judge assertSameElements values pass only as a multiset	2
+meta::relational::tests::query::filter::combinations::testSelectNotEqualNotAnd	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::query::filter::exists::testAssociationTwoLevelDeep	door UpstreamTestBodies.joinsOrderFree	1
+meta::relational::tests::query::filter::exists::testAssociationTwoLevelDeep	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::query::filter::exists::testExistsWithAttributesFromLeftInAndCondition	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::query::filter::exists::testExistsWithAttributesFromLeftInOrCondition	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::query::filter::exists::testExistsWithOrCondition	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::query::filter::exists::testIsEmptyNested	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::query::filter::exists::testIsNotEmpty	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::query::filter::exists::testWithFilterGroupBy	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::query::filter::exists::testWithFilterGroupByNestedAssociation	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::query::filter::exists::testWithProjectGroupByRemoveDups	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::query::filter::exists::testWithProjectGroupByRemoveDupsTwo	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::query::filter::greaterThanEqual::testGreaterThanEqual	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::query::filter::greaterThanEqual::testGreaterThanEqualString	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::query::filter::in::tempTable::testInExecutionWithTempTableAndQueryChaining	judge assertSameElements values pass only as a multiset	2
+meta::relational::tests::query::filter::in::tempTable::testInExecutionWithTempTableAndQueryChainingOnIntegerColumn	judge assertSameElements values pass only as a multiset	2
+meta::relational::tests::query::filter::in::tempTable::testInExecutionWithTempTableForNumbers	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::query::filter::in::tempTable::testInExecutionWithTempTableForStrings	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::query::filter::in::testContains	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::query::filter::in::testContainsEscapePercentage	door UpstreamTestBodies.joinsOrderFree	1
+meta::relational::tests::query::filter::in::testContainsEscapeUnderscore	door UpstreamTestBodies.joinsOrderFree	1
+meta::relational::tests::query::filter::in::testContainsWithListVariable	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::query::filter::in::testContainsWithVariables	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::query::filter::in::testDeepContains	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::query::filter::in::testDeepIn	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::query::filter::in::testIn	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::query::filter::in::testInWithFunction	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::query::filter::in::testInWithJoinStrings	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::query::filter::in::testInWithListVariable	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::query::filter::in::testInWithVariables	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::query::filter::in::testNotContains	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::query::filter::in::testNotIn	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::query::filter::isempty::testIsEmptyOnQualifiedPropertyFollowedByClassPropertyInput	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::query::filter::isempty::testIsEmptyOnQualifiedPropertyFollowedByClassPropertyInput	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::query::filter::isempty::testIsolationOfInputToIsEmptyWithForcedFiltersOnInput	door UpstreamTestBodies.joinsOrderFree	1
+meta::relational::tests::query::filter::isempty::testIsolationOfTheSameInputInABooleanExprWhereOneSideIsEmpty	door UpstreamTestBodies.joinsOrderFree	1
+meta::relational::tests::query::filter::isempty::testIsolationOfTheSameInputInABooleanExprWhereOneSideIsEmpty	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::query::filter::isolation::testLateIsolationOfTypeFilterDoesntPreventMerging	door UpstreamTestBodies.joinsOrderFree	1
+meta::relational::tests::query::filter::lessThan::testLessThan	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::query::filter::lessThan::testLessThanWithArithmetic	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::query::filter::lessThanEqual::testLessThanEqual	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::query::filter::lessThanEqual::testLessThanEqualString	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::query::filter::notEqual::testSelectNotEqual	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::query::filter::notEqual::testSelectNotEqualWithEnumMappedToConstant	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::query::function::round::testFilterUsingRoundFunctionWithScale	door UpstreamPrints.incidental	1
+meta::relational::tests::query::function::testDayOfWeekFunction	door UpstreamPrints.incidental	1
+meta::relational::tests::query::function::testDayOfWeekNumberFunction	door UpstreamPrints.incidental	1
+meta::relational::tests::query::function::testFilterUsingContainsFunction	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::query::function::testFilterUsingEndsWithFunction	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::query::function::testFilterUsingFunctionWithVariable	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::query::function::testFilterUsingIfFunction	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::query::function::testFilterUsingMatchesFunction	judge assertSameElements values pass only as a multiset	2
+meta::relational::tests::query::function::testFilterUsingPlusFunction	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::query::function::testFilterUsingStartsWithFunction	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::query::openvariables::testExistsAndBooleanOpenVariables	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::query::qualifier::advanced::filterFunctionExpressionWithConditionOnRightTableOrExpression	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::query::qualifier::advanced::nestedFilterFunctionExpressionWithOrCondition	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::query::qualifier::advanced::nestedFilterInQualifierWithOrCondition	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::query::qualifier::advanced::projectionInvolvingOneNestedAtributeOnTriangularJoinAndOtherJoin	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::query::routing::testCompositionInExtend	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::query::routing::testCompositionInGroupBy	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::query::routing::testCompositionInGroupBy	judge TdsCompare.grids rows pass only as a multiset	1
+meta::relational::tests::query::routing::testCompositionInJoin	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::query::routing::testCompositionInJoin	judge assertSameElements grid cells pass only as a multiset	1
+meta::relational::tests::query::routing::testCompositionInUnion	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::query::routing::testCompositionInUnion	judge assertSameElements grid cells pass only as a multiset	1
+meta::relational::tests::query::routing::testNoRoutingWhenTraversingFunction	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::query::routing::testRoutingTwoExpressionsWithVariable	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::query::view::testAllWithJoinToView	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::query::view::testViewAll	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::query::view::testViewSimpleFilter	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::tds::tabletds::testExtendStringLiteral	door UpstreamTestBodies.joinsOrderFree	1
+meta::relational::tests::tds::tabletds::testProjectStringColumn	door UpstreamTestBodies.joinsOrderFree	1
+meta::relational::tests::tds::tabletds::testSimpleFilter	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::tds::tdsConcatenate::testConcatenateWithJoin	ties PrintedSides.Ties reordered tied rows	1
+meta::relational::tests::tds::tdsContains::testTDSContainsType1	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::tds::tdsContains::testTDSContainsType2	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::tds::tdsContains::testTDSContainsType2NegationFurtherOps	judge assertSameElements grid cells pass only as a multiset	1
+meta::relational::tests::tds::tdsExtend::testDateLiteral	door UpstreamTestBodies.joinsOrderFree	1
+meta::relational::tests::tds::tdsExtend::testExtendAndExtendAgain	door UpstreamTestBodies.joinsOrderFree	1
+meta::relational::tests::tds::tdsExtend::testExtendOnDynaFunctionColumn	door UpstreamTestBodies.joinsOrderFree	1
+meta::relational::tests::tds::tdsExtend::testExtendOnMultiple	door UpstreamTestBodies.joinsOrderFree	1
+meta::relational::tests::tds::tdsExtend::testFirstNotNullFunction	door UpstreamTestBodies.joinsOrderFree	1
+meta::relational::tests::tds::tdsExtend::testFunctionOnStringColumn	door UpstreamTestBodies.joinsOrderFree	1
+meta::relational::tests::tds::tdsExtend::testFunctionOnStringLiteral	door UpstreamTestBodies.joinsOrderFree	1
+meta::relational::tests::tds::tdsExtend::testMultipleFunctions	door UpstreamTestBodies.joinsOrderFree	1
+meta::relational::tests::tds::tdsExtend::testNoopFunctions	door UpstreamTestBodies.joinsOrderFree	1
+meta::relational::tests::tds::tdsExtend::testNull	door UpstreamTestBodies.joinsOrderFree	1
+meta::relational::tests::tds::tdsExtend::testStringColumn	door UpstreamTestBodies.joinsOrderFree	1
+meta::relational::tests::tds::tdsExtend::testStringLiteral	door UpstreamTestBodies.joinsOrderFree	1
+meta::relational::tests::tds::tdsFilter::testChainPostFilter	door UpstreamTestBodies.joinsOrderFree	1
+meta::relational::tests::tds::tdsFilter::testEvalInFilter	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::tds::tdsFilter::testFilterBeforeAndFilterAfter	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::tds::tdsFilter::testFilterBeforeWithOrAndFilterAfter	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::tds::tdsFilter::testFilterFollowedByGroupByWithFilterOnRootClass	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::tds::tdsFilter::testFilterMultipleExpressions1	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::tds::tdsFilter::testFilterMultipleExpressions1_chain	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::tds::tdsFilter::testFilterMultipleExpressions2	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::tds::tdsFilter::testFilterOnDynaFunctionColumn	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::tds::tdsFilter::testFilterOnEnum	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::tds::tdsFilter::testFilterOnRootClassAggValueAfterGroupBy	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::tds::tdsFilter::testFilterTwoExpressions	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::tds::tdsFilter::testFilterTwoExpressions_chain	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::tds::tdsFilter::testFilterUsingFunction	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::tds::tdsFilter::testFilterWithStringConcat	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::tds::tdsFilter::testFirstNotNullFunction	door UpstreamTestBodies.joinsOrderFree	1
+meta::relational::tests::tds::tdsFilter::testInOnColumnInSubselect	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::tds::tdsFilter::testSimpleFilter	door UpstreamTestBodies.rowsOrderFree	1
+meta::relational::tests::tds::tdsJoin::testExtendAfterJoinAfterAfterGroupByAfterJoinInner	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::tds::tdsJoin::testExtendAfterJoinAfterAfterGroupByAfterJoinOuter	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::tds::tdsJoin::testGroupByAfterJoinInner	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::tds::tdsJoin::testGroupByAfterJoinOuter	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::tds::tdsJoin::testInnerJoinConditionTrue	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::tds::tdsJoin::testInnerJoinConditionTrueUsingCol	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::tds::tdsJoin::testInnerJoinWithQualifiedPropertiesOnLeft	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::tds::tdsJoin::testInnerJoinWithQualifiedPropertiesOnRight	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::tds::tdsJoin::testJoinAfterExtendInner	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::tds::tdsJoin::testJoinAfterExtendOuter	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::tds::tdsJoin::testJoinAfterGroupByAfterJoinInner	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::tds::tdsJoin::testJoinAfterGroupByAfterJoinOuter	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::tds::tdsJoin::testJoinByCommonColumnName_RightOuter	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::tds::tdsJoin::testJoinBySingleColumnNameRightOuter	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::tds::tdsJoin::testMultipleJoins	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::tds::tdsProject::testDateLiteral	door UpstreamTestBodies.joinsOrderFree	1
+meta::relational::tests::tds::tdsProject::testHourFunction	door UpstreamTestBodies.joinsOrderFree	1
+meta::relational::tests::tds::tdsProject::testProjectAndProjectAgain	door UpstreamTestBodies.joinsOrderFree	1
+meta::relational::tests::tds::tdsProject::testProjectEnumFromOpenVariable	door UpstreamTestBodies.joinsOrderFree	1
+meta::relational::tests::tds::tdsProject::testProjectFunctionOnStringColumn	door UpstreamTestBodies.joinsOrderFree	1
+meta::relational::tests::tds::tdsProject::testProjectFunctionOnStringLiteral	door UpstreamTestBodies.joinsOrderFree	1
+meta::relational::tests::tds::tdsProject::testProjectMultipleFunctions	door UpstreamTestBodies.joinsOrderFree	1
+meta::relational::tests::tds::tdsProject::testProjectOnDynaFunctionColumn	door UpstreamTestBodies.joinsOrderFree	1
+meta::relational::tests::tds::tdsProject::testProjectOnMultiple	door UpstreamTestBodies.joinsOrderFree	1
+meta::relational::tests::tds::tdsProject::testProjectReduceColumns	door UpstreamTestBodies.joinsOrderFree	1
+meta::relational::tests::tds::tdsProject::testProjectStringColumn	door UpstreamTestBodies.joinsOrderFree	1
+meta::relational::tests::tds::tdsProject::testProjectStringLiteral	door UpstreamTestBodies.joinsOrderFree	1
+meta::relational::tests::tds::tdsProject::testProjectWithAdjustFunction	door UpstreamTestBodies.joinsOrderFree	1
+meta::relational::tests::tds::tdsProject::testProjectWithColumnSubSet	door UpstreamTestBodies.joinsOrderFree	1
+meta::relational::tests::tds::tdsProject::testProjectWithColumnSubSetFunctions	door UpstreamTestBodies.joinsOrderFree	1
+meta::relational::tests::tds::tdsRename::testChainedRenameColumns	door UpstreamTestBodies.joinsOrderFree	1
+meta::relational::tests::tds::tdsRename::testRenameColumns	door UpstreamTestBodies.joinsOrderFree	1
+meta::relational::tests::tds::tdsRestrict::testLowerProjectColsEliminated	door UpstreamTestBodies.joinsOrderFree	1
+meta::relational::tests::tds::tdsRestrict::testProjectAllColumns_Mulitple	door UpstreamTestBodies.joinsOrderFree	1
+meta::relational::tests::tds::tdsRestrict::testProjectAllColumns_Single	door UpstreamTestBodies.joinsOrderFree	1
+meta::relational::tests::tds::tdsWindow::testDistinctAfterWindowFunction	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::tds::tdsWindow::testDistinctBeforeWindowFunction	judge assertSameElements values pass only as a multiset	1
+meta::relational::tests::tds::tdsWindow::testPercentileWindowFunction	judge assertSameElements values pass only as a multiset	3
+meta::relational::validation::complex::validateComplexValidation1	door UpstreamPrints.incidental	1
+meta::relational::validation::complex::validateComplexValidation10	door UpstreamPrints.incidental	1
+meta::relational::validation::complex::validateComplexValidation2	door UpstreamPrints.incidental	1
+meta::relational::validation::complex::validateComplexValidation3	door UpstreamPrints.incidental	1
+meta::relational::validation::complex::validateComplexValidation4	door UpstreamPrints.incidental	1
+meta::relational::validation::complex::validateComplexValidation5	door UpstreamPrints.incidental	1
+meta::relational::validation::complex::validateComplexValidation6	door UpstreamPrints.incidental	1
+meta::relational::validation::complex::validateComplexValidation7	door UpstreamPrints.incidental	1
+meta::relational::validation::complex::validateComplexValidation8	door UpstreamPrints.incidental	1
+meta::relational::validation::complex::validateComplexValidation9	door UpstreamPrints.incidental	1
+meta::relational::validation::showcase::standalone::validateAllConstraints	door UpstreamPrints.incidental	1
+meta::relational::validation::showcase::standalone::validateAllConstraints	judge assertSameElements values pass only as a multiset	1
+meta::relational::validation::showcase::standalone::validateAllConstraintsWithInnerJoinInFilter	door UpstreamPrints.incidental	1
+meta::relational::validation::showcase::standalone::validateMultipleConstraints	door UpstreamPrints.incidental	1
+meta::relational::validation::showcase::standalone::validateMultiplesConstraintWithAdditionalProjections	door UpstreamPrints.incidental	1
+meta::relational::validation::showcase::standalone::validateMultiplesConstraintWithConstraintInformation	door UpstreamPrints.incidental	1
+meta::relational::validation::showcase::standalone::validateSingleConstraint	door UpstreamPrints.incidental	1

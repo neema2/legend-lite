@@ -1,0 +1,1 @@
+bazel test //pct:pct_channel_b --cache_test_results=no --keep_going --local_test_jobs=2 --test_env=LL_ORD_COUNT=1 --test_env=JAVA_TOOL_OPTIONS="-Dhonest.t1d=true -Dhonest.t2s=true" --test_output=all
