@@ -54,7 +54,7 @@ public class MinimalCorpusTest {
      * an action never reads what it writes: these files are no classpath resources. The other rcorpus files are
      * POLICY (allowances, reasons, ceilings, shrink-only work lists) and stay hand-owned with dated rows. */
     private static final Set<String> MEASURED = Stream.of(TestBackends.platform(), RefereeBackend.instance())
-            .flatMap(lane -> Stream.of("fail-roster", "skipped-roster", "unordered-register")
+            .flatMap(lane -> Stream.of("fail-roster", "skipped-roster", "unordered-register", "unwitnessed-roster")
                     .map(kind -> "/rcorpus/" + lane.name() + "-" + kind + ".txt"))
             .collect(java.util.stream.Collectors.toUnmodifiableSet());
 
@@ -186,6 +186,8 @@ public class MinimalCorpusTest {
         List<String> fail = new ArrayList<>();
         List<String> skipped = new ArrayList<>();
         List<String> accepted = new ArrayList<>();
+        // the passes that witness nothing (the honest-verdicts build's part 4, T3): every rows leg empty on both sides
+        List<String> unwitnessed = new ArrayList<>();
         // a lane on another database (not a reference lane) accepts nothing the reference lanes accept: its
         // failures are its own, held to its own roster below
         java.util.Map<String, String[]> acceptedRegister = !LaneHolder.LANE.reference() ? new java.util.HashMap<>()
@@ -268,6 +270,7 @@ public class MinimalCorpusTest {
                     case FAIL -> fail.add(r.fqn() + " :: " + r.reason());
                     case SKIPPED -> skipped.add(r.fqn() + " :: " + r.reason());
                     case ACCEPTED -> accepted.add(r.fqn() + " :: " + r.reason());
+                    case UNWITNESSED -> unwitnessed.add(r.fqn() + " :: " + r.reason());
                 }
                 elapsed.put(r.fqn(), (System.nanoTime() - tStart) / 1_000_000L);
                 java.util.Map<String, Long> originDelta = new java.util.TreeMap<>();
@@ -389,14 +392,17 @@ public class MinimalCorpusTest {
             System.out.println("[corpus2] statement-origin " + o.toLowerCase(java.util.Locale.ROOT)
                     + " tests=" + per.size() + " statements=" + sum + " top: " + top);
         }
-        System.out.println("[corpus2] pass=" + pass.size() + " fail=" + fail.size()
-                + " skipped=" + skipped.size() + " of " + ran.size() + " in "
+        System.out.println("[corpus2] pass=" + pass.size() + " unwitnessed=" + unwitnessed.size() + " fail="
+                + fail.size() + " skipped=" + skipped.size() + " of " + ran.size() + " in "
                 + (System.nanoTime() - t0) / 1_000_000_000L + "s");
         for (String f : fail) {
             System.out.println("[corpus2] FAIL " + f);
         }
         for (String k : skipped) {
             System.out.println("[corpus2] SKIP " + k);
+        }
+        for (String u : unwitnessed) {
+            System.out.println("[corpus2] UNWITNESSED " + u);
         }
         // the referee's own roster: row verdicts by kind and the decline
         // buckets — DISPLAYED, no verdict flows through it
@@ -434,7 +440,7 @@ public class MinimalCorpusTest {
         }
         System.out.println("[corpus2] inert-setups=" + corpus.inertSetups().size());
         // every measured roster written before the first assertion below, so a failing check never leaves one unwritten
-        writeMeasured(only, fail, skipped);
+        writeMeasured(only, fail, skipped, unwitnessed);
         if (only.isEmpty()) {
             org.junit.jupiter.api.Assertions.assertEquals(INERT_SETUPS, corpus.inertSetups().size(),
                     "inert setups (the platform says the body has no effects) moved:"
@@ -443,6 +449,7 @@ public class MinimalCorpusTest {
         }
         pinRoster(only, ran, fail, "fail", laneFile("fail-roster"), true);
         pinRoster(only, ran, skipped, "skipped", laneFile("skipped-roster"), false);
+        pinRoster(only, ran, unwitnessed, "unwitnessed", laneFile("unwitnessed-roster"), false);
         pinRoster(only, ran, accepted, "accepted", laneFile(ACCEPTED), false);
         java.util.Map<String, Integer> acceptedByBucket = new java.util.TreeMap<>();
         for (String a : accepted) {
@@ -1016,7 +1023,7 @@ public class MinimalCorpusTest {
      *  skipped rosters and its unordered-chain register (the engine-order register went with the scan-order
      *  imitation, 2026-11-30, part B's B9). Sorted names, LF line ends on every platform (the committed copies are LF;
      *  the diff test compares bytes). */
-    private static void writeMeasured(String only, List<String> fail, List<String> skipped)
+    private static void writeMeasured(String only, List<String> fail, List<String> skipped, List<String> unwitnessed)
             throws IOException {
         String out = System.getProperty("rcorpus.measured.out", "").trim();
         if (out.isEmpty() || !only.isEmpty()) {
@@ -1031,6 +1038,7 @@ public class MinimalCorpusTest {
         }
         writeRoster(out, lane + "-fail-roster.txt", fail);
         writeRoster(out, lane + "-skipped-roster.txt", skipped);
+        writeRoster(out, lane + "-unwitnessed-roster.txt", unwitnessed);
         writeRoster(out, lane + "-unordered-register.txt", unordered);
     }
 
