@@ -1,0 +1,5 @@
+suite	test	status	class	message
+Essential	meta::pure::functions::date::tests::testAdjustByMonthsBigNumber	ERROR	D	DataError: Conversion Error: date field value out of range: "800002016-02-29"
+Essential	meta::pure::functions::date::tests::testAdjustByWeeksBigNumber	ERROR	D	DataError: Conversion Error: date field value out of range: "236611261-10-03"
+Essential	meta::pure::functions::date::tests::testAdjustByDaysBigNumber	ERROR	D	DataError: Conversion Error: date field value out of range: "33803336-12-17"
+Essential	meta::pure::functions::date::tests::testAdjustByHoursBigNumber	ERROR	D	DataError: Conversion Error: timestamp field value out of range: "1410404-07-12T00:00:00"
