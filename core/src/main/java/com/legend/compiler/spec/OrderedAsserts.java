@@ -165,6 +165,53 @@ public final class OrderedAsserts {
                 && !com.legend.compiler.element.type.Type.isRelation(info.type());
     }
 
+    /** The single-position reads ({@code at}, {@code first}, {@code head}, {@code last}) a test assert must not make of
+     *  rows whose order the program does not define (ruling 5 of 2026-12-05, S131 amended: where the database is free
+     *  to choose the order, a test passes if some order the database may return would pass it). */
+    private static final java.util.Set<String> POSITION = java.util.Set.of(
+            com.legend.builtin.Pure.AT__T_MANY__INTEGER_1.qualifiedName(),
+            com.legend.builtin.Pure.FIRST__T_MANY.qualifiedName(),
+            com.legend.builtin.Pure.HEAD__T_MANY.qualifiedName(),
+            com.legend.builtin.Pure.LAST__T_MANY.qualifiedName());
+
+    /** Whether {@code n} is a single-position read ({@link #POSITION}) of more than one value whose order the program
+     *  does not define. Not one: a read of a list holding one result -- a relation, or a TDS, an execution envelope's
+     *  {@code values} for a relation's query -- and a read of an execution's {@code activities}, which are in the order
+     *  they ran. */
+    public static boolean isPositionRead(TypedSpec n, List<TypedSpec> lets) {
+        if (!(n instanceof TypedNativeCall c) || !POSITION.contains(c.callee().qualifiedName()) || c.args().isEmpty()) {
+            return false;
+        }
+        TypedSpec source = c.args().get(0);
+        com.legend.compiler.element.type.Type t = source.info().type();
+        if (com.legend.compiler.element.type.Type.isRelation(t)
+                || t instanceof com.legend.compiler.element.type.Type.ClassType ct
+                        && com.legend.compiler.element.type.PlatformTypes.TABULAR_DATA_SET.equals(ct.fqn())
+                || source instanceof com.legend.compiler.spec.typed.TypedPropertyAccess pa
+                        && pa.property().equals("activities")) {
+            return false;
+        }
+        return !atMostOne(source) && unorderedRows(source, lets);
+    }
+
+    /** The first single-position read under {@code side} ({@link #isPositionRead}), or null. A lambda's body is its own
+     *  (its parameters are values the walk cannot see). */
+    public static @com.legend.base.Nullable TypedNativeCall positionRead(TypedSpec side, List<TypedSpec> lets) {
+        if (isPositionRead(side, lets)) {
+            return (TypedNativeCall) side;
+        }
+        if (side instanceof TypedLambda) {
+            return null;
+        }
+        for (TypedSpec k : side.children()) {
+            TypedNativeCall r = positionRead(k, lets);
+            if (r != null) {
+                return r;
+            }
+        }
+        return null;
+    }
+
     /** The planner's answer at an order-dependent assert: a TYPE-phase refusal naming the two fixes. */
     public static TypedSpec refused(TypedNativeCall call, NativeFn.Verdict fn, int side, List<TypedSpec> lets) {
         if (fn == NativeFn.Verdict.ASSERT) {

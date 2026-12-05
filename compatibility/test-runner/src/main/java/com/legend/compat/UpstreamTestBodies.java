@@ -67,7 +67,265 @@ public final class UpstreamTestBodies {
     /** {@code body}, of a query typed under its audience's comparison setting, with the body's rewrites (above); itself
      *  where nothing is rewritten. */
     private static List<TypedSpec> rewritten(com.legend.TypedQuery typed, List<TypedSpec> body) {
-        return rowsOrderFree(typed, joinsOrderFree(typed, jsonGoldensCleaned(countedAsOne(body))));
+        return rowsOrderFree(typed, joinsOrderFree(typed, jsonGoldensCleaned(countedAsOne(
+                positionsOrderFree(typed, body)))));
+    }
+
+    /**
+     * POSITION READS OF ROWS WITH NO DEFINED ORDER, made order-free EXACTLY (ruling 5 of 2026-12-05, S131 amended by
+     * the user, "Yes amend s131 and widen lite refusal": where the database is free to choose the order, a test passes if
+     * some order the database may return would pass it). The statement-root asserts of the body that read one source
+     * {@code S} by position ({@code S->at(i)}, {@code first()}, {@code head()}, {@code last()};
+     * {@code compiler.spec.OrderedAsserts.isPositionRead}, the walk lite's refusal shares) are grouped by index, each
+     * index's asserts read as the conditions they mean ({@code AssertConditions.assertAsPredicate}) over one row:
+     * <ul>
+     *   <li>one index: {@code assert(S->exists(r | <every condition at that index>))} -- some order puts a row there
+     *       that holds them all, exactly when one such row exists;</li>
+     *   <li>several indices, each an equality of the same projections of the row with values that read no row: rows
+     *       equal on those projections are interchangeable, so some order passes exactly when, for each distinct tuple of
+     *       values written {@code c} times, {@code S->filter(r | <its equalities>)->size() >= c} (one written: the
+     *       {@code exists} above). With a size asserted and every index read, the counts add up to it: the multiset
+     *       equality of the rows;</li>
+     *   <li>anything else (an index read inside a statement that reads another, an index not a whole-number literal,
+     *       predicates that are no equalities of the same projections, an effect between the asserts, an assert with no
+     *       condition form): left as written -- the residue lite's refusal names.</li>
+     * </ul>
+     * The group's asserts are replaced by the new ones where its last stood. Each is typed by the type-checker from a
+     * skeleton ({@code assert($s->exists(r | $p))}) whose source and condition are the body's own typed nodes.
+     */
+    static List<TypedSpec> positionsOrderFree(com.legend.TypedQuery typed, List<TypedSpec> body) {
+        com.legend.compiler.spec.SpecCompiler specs = typed.specs();
+        // each statement-root assert's one position read, by statement
+        java.util.Map<Integer, com.legend.compiler.spec.typed.TypedNativeCall> readAt = new java.util.LinkedHashMap<>();
+        List<TypedSpec> lets = new java.util.ArrayList<>();
+        java.util.Map<TypedSpec, List<Integer>> bySource = new java.util.LinkedHashMap<>();
+        java.util.Set<TypedSpec> broken = new java.util.HashSet<>();
+        for (int i = 0; i < body.size(); i++) {
+            TypedSpec statement = body.get(i);
+            com.legend.compiler.spec.typed.TypedNativeCall read = statement
+                    instanceof com.legend.compiler.spec.typed.TypedNativeCall call
+                    && NativeFn.Verdict.of(Calls.calleeIdOf(statement)).isPresent()
+                    && NativeFn.ContextOwner.of(Calls.calleeIdOf(statement)).orElse(null)
+                            != NativeFn.ContextOwner.ASSERT_ERROR
+                    ? com.legend.compiler.spec.OrderedAsserts.positionRead(call, lets) : null;
+            if (read != null) {
+                TypedSpec source = read.args().get(0);
+                readAt.put(i, read);
+                bySource.computeIfAbsent(source, k -> new java.util.ArrayList<>()).add(i);
+                // one statement, one (source, index): a second read of another index or source keeps the group as written
+                if (reads(statement, lets).size() != 1) {
+                    broken.add(source);
+                }
+            }
+            lets.add(statement);
+        }
+        if (readAt.isEmpty()) {
+            return body;
+        }
+        List<TypedSpec> out = new java.util.ArrayList<>(body);
+        java.util.Set<Integer> dropped = new java.util.HashSet<>();
+        java.util.Map<Integer, List<TypedSpec>> placed = new java.util.HashMap<>();
+        for (var group : bySource.entrySet()) {
+            if (broken.contains(group.getKey())) {
+                continue;
+            }
+            List<TypedSpec> replaced = exactForms(typed, specs, group.getKey(), group.getValue(), readAt, body);
+            if (replaced == null) {
+                continue;
+            }
+            List<Integer> at = group.getValue();
+            dropped.addAll(at);
+            placed.put(at.get(at.size() - 1), replaced);
+        }
+        if (placed.isEmpty()) {
+            return body;
+        }
+        List<TypedSpec> rewritten = new java.util.ArrayList<>();
+        for (int i = 0; i < out.size(); i++) {
+            if (placed.containsKey(i)) {
+                rewritten.addAll(placed.get(i));
+            } else if (!dropped.contains(i)) {
+                rewritten.add(out.get(i));
+            }
+        }
+        return rewritten;
+    }
+
+    /** Every position read ({@code OrderedAsserts.isPositionRead}) under {@code n}, outside lambdas. */
+    private static List<TypedSpec> reads(TypedSpec n, List<TypedSpec> lets) {
+        List<TypedSpec> out = new java.util.ArrayList<>();
+        if (com.legend.compiler.spec.OrderedAsserts.isPositionRead(n, lets)) {
+            out.add(n);
+            return out;
+        }
+        if (n instanceof com.legend.compiler.spec.typed.TypedLambda) {
+            return out;
+        }
+        for (TypedSpec k : n.children()) {
+            out.addAll(reads(k, lets));
+        }
+        return out;
+    }
+
+    /** The index a position read reads: {@code at}'s whole-number literal, 0 for {@code first} and {@code head}, -1 for
+     *  {@code last}; null where it is not a literal. */
+    private static @com.legend.base.Nullable Long indexOf(com.legend.compiler.spec.typed.TypedNativeCall read) {
+        String fqn = read.callee().qualifiedName();
+        if (fqn.equals(com.legend.builtin.Pure.AT__T_MANY__INTEGER_1.qualifiedName())) {
+            return read.args().size() == 2 && read.args().get(1) instanceof com.legend.compiler.spec.typed.TypedCInteger i
+                    && !(i.value() instanceof java.math.BigInteger) ? i.value().longValue() : null;
+        }
+        return fqn.equals(com.legend.builtin.Pure.LAST__T_MANY.qualifiedName()) ? -1L : 0L;
+    }
+
+    /** The asserts that replace the group {@code at} of position reads of {@code source}, or null where no exact form
+     *  holds (see {@link #positionsOrderFree}). */
+    private static @com.legend.base.Nullable List<TypedSpec> exactForms(com.legend.TypedQuery typed,
+            com.legend.compiler.spec.SpecCompiler specs, TypedSpec source, List<Integer> at,
+            java.util.Map<Integer, com.legend.compiler.spec.typed.TypedNativeCall> readAt, List<TypedSpec> body) {
+        // no effect between the group's first and last assert: the new asserts stand where the last one stood
+        for (int i = at.get(0); i <= at.get(at.size() - 1); i++) {
+            if (!at.contains(i) && com.legend.compiler.spec.StatementEffects.containsEffect(body.get(i), specs,
+                    new java.util.HashMap<>())) {
+                return null;
+            }
+        }
+        Type rowType = source.info().type();
+        com.legend.compiler.spec.typed.TypedVariable row = new com.legend.compiler.spec.typed.TypedVariable(ROW,
+                com.legend.compiler.element.type.ExprType.one(rowType));
+        // each index's conditions over one row
+        java.util.Map<Long, List<TypedSpec>> conditions = new java.util.LinkedHashMap<>();
+        java.util.Map<Long, List<TypedSpec>> projections = new java.util.LinkedHashMap<>();
+        java.util.Map<Long, List<TypedSpec>> values = new java.util.LinkedHashMap<>();
+        boolean equalities = true;
+        for (int i : at) {
+            com.legend.compiler.spec.typed.TypedNativeCall read = readAt.get(i);
+            Long index = indexOf(read);
+            if (index == null) {
+                return null;
+            }
+            TypedSpec condition = com.legend.compiler.spec.AssertConditions.assertAsPredicate(body.get(i), specs);
+            if (condition == null) {
+                return null;
+            }
+            conditions.computeIfAbsent(index, k -> new java.util.ArrayList<>()).add(replace(condition, read, row));
+            // an equality of a projection of the row with a value that reads no row
+            List<TypedSpec> args = Calls.argsOf(body.get(i));
+            boolean assertEquals = com.legend.compiler.element.type.PlatformTypes.ASSERT_EQUALS
+                    .equals(Calls.calleeOf(body.get(i))) && args.size() == 2;
+            int side = !assertEquals ? -1 : contains(args.get(1), read) && !contains(args.get(0), read) ? 1
+                    : contains(args.get(0), read) && !contains(args.get(1), read) ? 0 : -1;
+            if (side < 0) {
+                equalities = false;
+            } else {
+                projections.computeIfAbsent(index, k -> new java.util.ArrayList<>()).add(replace(args.get(side), read,
+                        row));
+                values.computeIfAbsent(index, k -> new java.util.ArrayList<>()).add(args.get(1 - side));
+            }
+        }
+        if (conditions.size() > 1 && conditions.containsKey(-1L)) {
+            // the last row beside rows at other places: their places are relative to each other
+            return null;
+        }
+        if (conditions.size() == 1) {
+            List<TypedSpec> all = conditions.values().iterator().next();
+            return List.of(exists(typed, specs, source, row, all));
+        }
+        if (!equalities) {
+            return null;
+        }
+        // several indices: equalities of the same projections, in the same order, at every index
+        List<TypedSpec> first = projections.values().iterator().next();
+        for (List<TypedSpec> p : projections.values()) {
+            if (!p.equals(first)) {
+                return null;
+            }
+        }
+        // each distinct tuple of written values, and how many indices wrote it
+        java.util.Map<List<TypedSpec>, List<Long>> tuples = new java.util.LinkedHashMap<>();
+        for (var e : values.entrySet()) {
+            tuples.computeIfAbsent(e.getValue(), k -> new java.util.ArrayList<>()).add(e.getKey());
+        }
+        List<TypedSpec> out = new java.util.ArrayList<>();
+        for (var tuple : tuples.entrySet()) {
+            List<TypedSpec> held = conditions.get(tuple.getValue().get(0));
+            int count = tuple.getValue().size();
+            out.add(count == 1 ? exists(typed, specs, source, row, held)
+                    : atLeast(typed, specs, source, row, held, count));
+        }
+        return out;
+    }
+
+    /** The name the row a position read stands for is bound to in the conditions. */
+    private static final String ROW = "lite__row";
+
+    /** {@code assert($source->exists(row | <conditions, and-ed>))}, typed by the type-checker. */
+    private static TypedSpec exists(com.legend.TypedQuery typed, com.legend.compiler.spec.SpecCompiler specs,
+            TypedSpec source, com.legend.compiler.spec.typed.TypedVariable row, List<TypedSpec> conditions) {
+        return skeleton(typed, specs, "assert($lite__rows->exists(" + ROW + " | " + holds(conditions.size()) + "))",
+                source, row, conditions);
+    }
+
+    /** {@code assert($source->filter(row | <conditions, and-ed>)->size() >= count)}, typed by the type-checker. */
+    private static TypedSpec atLeast(com.legend.TypedQuery typed, com.legend.compiler.spec.SpecCompiler specs,
+            TypedSpec source, com.legend.compiler.spec.typed.TypedVariable row, List<TypedSpec> conditions, int count) {
+        return skeleton(typed, specs, "assert($lite__rows->filter(" + ROW + " | " + holds(conditions.size())
+                + ")->size() >= " + count + ")", source, row, conditions);
+    }
+
+    /** {@code $lite__holds0 && $lite__holds1 && ...}. */
+    private static String holds(int n) {
+        StringBuilder out = new StringBuilder();
+        for (int i = 0; i < n; i++) {
+            out.append(i == 0 ? "" : " && ").append("$lite__holds").append(i);
+        }
+        return out.toString();
+    }
+
+    /** {@code text}, a skeleton over {@code $lite__rows} (the source) and {@code $lite__holds<i>} (the conditions),
+     *  typed by the type-checker and then given the body's own typed nodes in their places. */
+    private static TypedSpec skeleton(com.legend.TypedQuery typed, com.legend.compiler.spec.SpecCompiler specs,
+            String text, TypedSpec source, com.legend.compiler.spec.typed.TypedVariable row, List<TypedSpec> conditions) {
+        com.legend.protocol.spec.ValueSpecification parsed = com.legend.compiler.NameResolver.resolveQuery(
+                com.legend.parser.SpecParser.parse(text, com.legend.parser.GrammarLevel.LEGEND_LITE));
+        java.util.Map<String, com.legend.compiler.element.type.ExprType> bindings = new java.util.LinkedHashMap<>();
+        bindings.put("lite__rows", source.info());
+        java.util.Map<String, TypedSpec> nodes = new java.util.HashMap<>();
+        nodes.put("lite__rows", source);
+        for (int i = 0; i < conditions.size(); i++) {
+            bindings.put("lite__holds" + i, com.legend.compiler.element.type.ExprType.one(Type.Primitive.BOOLEAN));
+            nodes.put("lite__holds" + i, conditions.get(i));
+        }
+        return substituted(specs.typeExpression(parsed, bindings), nodes);
+    }
+
+    /** {@code n} with each variable {@code nodes} names replaced by its node. */
+    private static TypedSpec substituted(TypedSpec n, java.util.Map<String, TypedSpec> nodes) {
+        if (n instanceof com.legend.compiler.spec.typed.TypedVariable v && nodes.containsKey(v.name())) {
+            return nodes.get(v.name());
+        }
+        return n.mapChildren(k -> substituted(k, nodes));
+    }
+
+    /** {@code n} with every subtree equal to {@code target} replaced by {@code with}. */
+    private static TypedSpec replace(TypedSpec n, TypedSpec target, TypedSpec with) {
+        if (n.equals(target)) {
+            return with;
+        }
+        return n.mapChildren(k -> replace(k, target, with));
+    }
+
+    /** Whether {@code target} occurs under {@code n}. */
+    private static boolean contains(TypedSpec n, TypedSpec target) {
+        if (n.equals(target)) {
+            return true;
+        }
+        for (TypedSpec k : n.children()) {
+            if (contains(k, target)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static com.legend.TypedQuery withBody(com.legend.TypedQuery typed, List<TypedSpec> read) {
