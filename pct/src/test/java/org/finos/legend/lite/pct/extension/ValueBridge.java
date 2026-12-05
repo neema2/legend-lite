@@ -60,7 +60,7 @@ final class ValueBridge {
     CoreInstance values(List<?> cells0, com.legend.executionplan.ExecutionPlan.Column column, ExprType declared,
             ProcessorSupport ps) {
         Type type = declared.type();
-        // a date carries the precision the compiler states for it (compiler.spec.DatePrecisions, the plan's DateDigits: the
+        // a date carries the precision the compiler states for it (compiler.spec.typed.DatePrecisions, the plan's DateDigits: the
         // reader presents each cell at it, WRITTEN) or the precision it was written at (a temporal-text carrier,
         // WRITTEN); a value root's date-time whose precision the compiler does not state (MINIMAL) is refused by name,
         // never trimmed to the digits it shows (the datetime-precision spike, 2026-12-05: the trim of S118 deleted)
@@ -345,7 +345,7 @@ final class ValueBridge {
                     com.legend.values.PureDateLiteral.Precision.HOUR) ->
                     throw new IllegalStateException("DATE PRECISION UNSTATED: column '" + column.name() + "' ("
                             + column.type() + ") answered the date-time " + d + " whose written precision the compiler"
-                            + " does not state (compiler.spec.DatePrecisions): legend-pure's value carries it, a timestamp does"
+                            + " does not state (compiler.spec.typed.DatePrecisions): legend-pure's value carries it, a timestamp does"
                             + " not");
             case List<?> l -> l.forEach(x -> refuseUnstated(x, column));
             case Map<?, ?> m -> m.values().forEach(x -> refuseUnstated(x, column));

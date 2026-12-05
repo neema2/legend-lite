@@ -698,7 +698,7 @@ public record ExecutionPlan(List<Parameter> parameters, Node root, boolean write
     public record DecimalDigits(int precision, int scale) {
     }
 
-    /** A date column's written precision where the type-checker states it ({@code compiler.spec.DatePrecisions}: the
+    /** A date column's written precision where the type-checker states it ({@code compiler.spec.typed.DatePrecisions}: the
      *  datetime-precision spike, 2026-12-05), written as data beside the column's plain {@code type}: {@code subsecond}
      *  digits after the second, {@code 0} the second. A reader presents each cell at it (no TIMESTAMP keeps the digits
      *  a value was written with). Null where the compiler states none -- unknown, never defaulted. */

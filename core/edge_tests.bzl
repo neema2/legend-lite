@@ -116,6 +116,9 @@ EDGE_TEST_SRCS = [
     "src/test/java/com/legend/exec/SeamBenchmarkH2Test.java",
     "src/test/java/com/legend/integration/CsvJsonColumnTest.java",
     "src/test/java/com/legend/integration/DataReleaseTest.java",
+    # a fractional date() under a lambda keeps its written digits at legend-pure's door (the datetime-precision spike's
+    # S-a, 2026-12-05)
+    "src/test/java/com/legend/integration/DatePrecisionDoorTest.java",
     "src/test/java/com/legend/integration/EmbeddedDataKindsTest.java",
     "src/test/java/com/legend/integration/FloatLiteralKindTest.java",
     "src/test/java/com/legend/integration/FloatTextTest.java",
