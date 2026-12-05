@@ -108,9 +108,13 @@ public class MinimalCorpusTest {
     /** The SKIPPED rosters (Phase 0.3): tests whose program reaches no
      * verdict function and that adjudicated none — never a pass. */
     /** ACCEPTED DIVERGENCES (batch 144, USER-decided 2026-09-08): one row per
-     * lane and test — {@code fqn ||| bucket ||| witness}; the failure must
-     * carry the witness or the row is an ordinary FAIL (the divergence
-     * changed: re-decide); a row that stops failing is GAINED (trim it).
+     * lane and test — {@code fqn ||| bucket ||| witness}; the failure's whole
+     * message, normalized ({@link #pinnedMessage}), must BE the witness, or the
+     * row is an ordinary FAIL (the divergence changed: re-decide); a row that
+     * stops failing is GAINED (trim it). (Until the honest-verdicts build's
+     * part 3, 2026-12-05, the witness was a fragment the message had to
+     * contain: 36 of DuckDB's 50 fragments were the golden's half alone, so any
+     * other wrong answer of ours would have been accepted.)
      * Six sqlstring rows restored/added by the user's ruling of 2026-11-19 ~20:35, under batch 144 of 2026-09-08 (the
      * stage-A batch, A2 + A5 + A4): rung 2a's (7dfbdf601) four removed rows back verbatim -- DuckDB's testHashFunctions,
      * testToSQLStringForTDSStringJoin and testToSqlGenerationFirstDayOfWeek, H2's testToSQLStringForTDSStringJoin --
@@ -244,13 +248,15 @@ public class MinimalCorpusTest {
                 }
                 String[] acc = acceptedRegister.get(r.fqn());
                 if (acc != null && r.status() == MinimalCorpus.Status.FAIL) {
-                    r = r.reason().contains(acc[1])
+                    // the failure's WHOLE message, OUR side included, is the witness (the honest-verdicts build's part 3,
+                    // T4, 2026-12-05): a fragment of the golden's half accepted any other wrong answer of ours
+                    r = pinnedMessage(r.reason()).equals(acc[1])
                             ? new MinimalCorpus.Result(r.fqn(), MinimalCorpus.Status.ACCEPTED,
                                     r.verdicts(), acc[0] + " :: " + r.reason())
                             : new MinimalCorpus.Result(r.fqn(), MinimalCorpus.Status.FAIL,
-                                    r.verdicts(), "accepted-divergence WITNESS MISSING ('"
-                                    + acc[1] + "') — the divergence changed, re-decide :: "
-                                    + r.reason());
+                                    r.verdicts(), "accepted-divergence WITNESS MISSING (the pinned message, '"
+                                    + acc[1] + "', is not the failure's: '" + pinnedMessage(r.reason())
+                                    + "') — the divergence changed, re-decide");
                 }
                 if (r.status() == MinimalCorpus.Status.PASS) {
                     strength.merge(r.strength().name()
@@ -926,6 +932,15 @@ public class MinimalCorpusTest {
                 // every lane's goldens replay on the H2 mirror (the referee's own lane, whose golden ran on the same
                 // connection as our query, went 2026-11-05; its check deleted 2026-12-02, L2, census H11)
                 + " oracle=h2-mirror");
+    }
+
+    /** An accepted failure's message as its roster row pins it (the honest-verdicts build's part 3, T4, 2026-12-05): the
+     *  failure's whole message, both its sides, with what changes from run to run normalized away -- an interpreter's
+     *  per-run object ids ({@code @_0030heh}) and an execution's id -- and its white space collapsed to one space. */
+    static String pinnedMessage(String reason) {
+        return reason.replaceAll("@_[0-9a-z]+", "@_")
+                .replaceAll("[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", "<id>")
+                .replaceAll("\\s+", " ").strip();
     }
 
     /** The accepted-divergence register: {@code fqn -> {bucket, witness}}. */
