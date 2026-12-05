@@ -39,7 +39,7 @@ final class SpikeVerdictCount {
     }
 
     static void record(PureTests.TestCase t, ModelContext ctx, String status, int reported,
-            TestPlan.@com.legend.base.Nullable TestPlan plan, String shape) {
+            @com.legend.base.Nullable TestPlan plan, String shape) {
         if (!on()) {
             return;
         }
