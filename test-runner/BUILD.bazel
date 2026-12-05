@@ -130,7 +130,7 @@ legend_java_library(
     name = "test",
     visibility = _USERS,
     srcs = glob(["src/main/java/com/legend/test/*.java"]),
-    deps = ["//base", "//json", "//core:compiler", "//core:error", "//core:exec", ":test_execution",
+    deps = ["//core:parser", "//base", "//json", "//core:compiler", "//core:error", "//core:exec", ":test_execution",
             "//core:execution_plan", ":testexec", "//core:model", "//core:planner", "//core:protocol", "//core:result",
             "//core:sql", ":test_plan", "//core:values"],
 )

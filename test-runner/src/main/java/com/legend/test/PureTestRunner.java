@@ -283,7 +283,7 @@ public final class PureTestRunner implements AutoCloseable {
         if (!t.pkg().equals(sessionPkg)) {
             beginSession(t.pkg());
         }
-        List<ValueSpecification> body = t.fn().body();
+        List<ValueSpecification> body = SeedScratch.prepend(t.fqn(), t.fn().body());
         // the platform's facts about the program decide the session: a test
         // that seeds inline CSV data gets a private workspace
         ValueSpecification resolved;
@@ -309,7 +309,11 @@ public final class PureTestRunner implements AutoCloseable {
             return new Result(t.fqn(), Status.FAIL, List.of(), "type: " + whole(e.getMessage()));
         }
         bodyShapes.put(t.fqn(), facts.shape());
-        boolean shared = !facts.seedsInlineCsv();
+        boolean shared = !facts.seedsInlineCsv() && !(SeedScratch.PRIVATE_EFFECTS && facts.effects());
+        if (!shared) {
+            System.out.println("[honest] private-workspace " + t.fqn() + " effects=" + facts.effects()
+                    + " csv=" + facts.seedsInlineCsv());
+        }
         observer.privateWorkspace(!shared);
         com.legend.exec.Sessions.Session conn = shared ? java.util.Objects.requireNonNull(sessionConn, "session") : sessions.open();
         ExecuteOptions options = overCatalog(audience.options(shared).judgedAs(judging));
