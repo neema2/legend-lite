@@ -616,8 +616,63 @@ public final class MinimalCorpus {
                     com.legend.executionplan.DataStores.resources(Corpus.RELATIONAL.getParent().getParent()));
         }
 
+        /** SCRATCH (honest-verdicts spike, item 7; never lands): seed rows per test FQN, {@code -Dscratch.seeds=FILE}
+         *  (lines "fqn TAB statement"); run on lite's session and recorded in the referee's ledger before the body, and
+         *  deleted (by each insert's first column) after it. */
+        private static final java.util.Map<String, List<String>> SCRATCH_SEEDS = scratchSeeds();
+        private @com.legend.base.Nullable java.sql.Connection seededOn;
+        private List<String> seededDeletes = List.of();
+
+        private static java.util.Map<String, List<String>> scratchSeeds() {
+            String f = System.getProperty("scratch.seeds");
+            java.util.Map<String, List<String>> m = new java.util.HashMap<>();
+            if (f == null) {
+                return m;
+            }
+            try {
+                for (String line : java.nio.file.Files.readAllLines(java.nio.file.Path.of(f))) {
+                    int tab = line.indexOf('\t');
+                    if (tab > 0) {
+                        m.computeIfAbsent(line.substring(0, tab), k -> new java.util.ArrayList<>())
+                                .add(line.substring(tab + 1).trim());
+                    }
+                }
+            } catch (java.io.IOException e) {
+                throw new IllegalStateException(e);
+            }
+            return m;
+        }
+
+        private void scratchRun(java.sql.Connection c, String sql) throws SQLException {
+            try (java.sql.Statement st = c.createStatement()) {
+                st.execute(sql);
+            }
+            java.util.Objects.requireNonNull(recorder).recordExecuted(sql, false);
+        }
+
         @Override
         public void bodyStarting(com.legend.exec.Sessions.Session conn, boolean effectful) {
+            List<String> seeds = currentTest == null ? null : SCRATCH_SEEDS.get(currentTest);
+            if (seeds != null && recorder != null) {
+                try {
+                    java.sql.Connection c = com.legend.testbackend.TestSessions.connectionOf(conn);
+                    List<String> deletes = new java.util.ArrayList<>();
+                    java.util.regex.Pattern ins = java.util.regex.Pattern.compile(
+                            "(?is)insert\\s+into\\s+(\\S+)\\s*\\(\\s*([^,\\s)]+)[^)]*\\)\\s*values\\s*\\(\\s*([^,)]+)");
+                    for (String sql : seeds) {
+                        scratchRun(c, sql);
+                        var m = ins.matcher(sql);
+                        if (m.find()) {
+                            deletes.add("delete from " + m.group(1) + " where " + m.group(2) + " = " + m.group(3).trim());
+                        }
+                    }
+                    seededOn = c;
+                    seededDeletes = deletes;
+                    System.out.println("[honest] seeded " + currentTest + " rows=" + seeds.size());
+                } catch (SQLException e) {
+                    System.out.println("[honest] seed-failed " + currentTest + " :: " + e.getMessage());
+                }
+            }
             // the harness's own referee brackets the attempt on the driver's connection: the session's, asked for it
             try {
                 mark = effectful ? java.util.Objects.requireNonNull(referee).beginAttempt(com.legend.testbackend.TestSessions.connectionOf(conn)) : null;
@@ -654,6 +709,17 @@ public final class MinimalCorpus {
 
         @Override
         public void bodyFinished(PureTests.TestCase t, boolean shared, com.legend.testdoor.ExecuteOptions options) {
+            if (seededOn != null) {
+                try {
+                    for (String d : seededDeletes) {
+                        scratchRun(seededOn, d);
+                    }
+                } catch (SQLException e) {
+                    System.out.println("[honest] unseed-failed " + t.fqn() + " :: " + e.getMessage());
+                }
+                seededOn = null;
+                seededDeletes = List.of();
+            }
             if (shared && recorder != null) {
                 seedLedger.clear();
                 for (var stmt : recorder.entries()) {
