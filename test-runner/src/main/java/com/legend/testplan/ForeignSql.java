@@ -20,7 +20,7 @@ import java.util.List;
  *   <li>written for the target's own database: sent AS WRITTEN (Phase 6's B4 (ii), 2026-11-17: "A raw statement as
  *   this session runs it: AS WRITTEN, on every database");</li>
  *   <li>written in the one language read here, H2's (legend-engine's test database, which every connection of its
- *   tests declares), for a plan on another database: read into the product's DDL and DML tree ({@link H2Reader}) and
+ *   tests declares), for a plan on another database: read into the product's DDL and DML tree ({@link SetupTextReader}) and
  *   written by the target's own dialect (piece 3 of the one-edition close-out, the user's "okay": "declared by
  *   executeInDb and by a connection's setup SQL, adapted by the target database's SQL writer, the planner only
  *   carrying");</li>
@@ -35,7 +35,7 @@ final class ForeignSql {
     private ForeignSql() {
     }
 
-    /** The one language whose text is read into the tree: the database type {@link H2Reader} reads the grammar of. */
+    /** The one language whose text is read into the tree: the database type {@link SetupTextReader} reads the grammar of. */
     static final String READ = "H2";
 
     /** {@code statement}, one statement written for {@code writtenFor}, as a plan on {@code target} sends it:
@@ -50,8 +50,8 @@ final class ForeignSql {
                     + target.name() + ": only text written for " + READ + " is read into the tree for another database");
         }
         try {
-            return H2Reader.read(statement);
-        } catch (H2Reader.Unread u) {
+            return SetupTextReader.read(statement);
+        } catch (SetupTextReader.Unread u) {
             throw new com.legend.error.NotImplementedException("raw SQL written for " + writtenFor + ", in a plan on "
                     + target.name() + ", that the reader of " + READ + "'s text does not read (" + u.getMessage() + "): "
                     + statement);

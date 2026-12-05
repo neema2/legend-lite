@@ -988,9 +988,10 @@ class SystemJavaEvalLedgerTest {
                             // two enums of parts and facts and one read of a property; nothing run and no value computed
                             "Harness.java",
                             "HarnessDoor.java",
-                            "HarnessText.java",
+                            // (HarnessText.java and RawSqlBoundary.java, the harness's DuckDB and Postgres and legend-engine's H2
+                            // text's translation: deleted with the setup-SQL build, 2026-12-05, the translation the product
+                            // dialects' own, testplan.ForeignSql; a shrink)
                             "RawLedger.java",
-                            "RawSqlBoundary.java",
                             "RefereeLoad.java",
                             "SqlReplayReferee.java",
                             // NEW, RULED by the user 2026-12-04, "Okay" (piece 1's batch 2, B2) (2026-12-04, the one-seam program's build 1 and its audit): the
@@ -1079,6 +1080,11 @@ class SystemJavaEvalLedgerTest {
                             // an effect's statements: the texts executeInDb and the DDL natives send, written from their
                             // String arguments' values (S2d; moved from the planner at M3d)
                             "EffectPlanner.java",
+                            // a test's raw setup SQL by where it stands, and the reader of the one language it reads,
+                            // H2's (the setup-SQL build, 2026-12-05): the text as written for the plan's own database,
+                            // else read into the product's DDL/DML tree for the target's dialect to write -- planning, a
+                            // statement read, no value computed (a value is the database's to cast, as H2's is)
+                            "ForeignSql.java", "SetupTextReader.java",
                             // a statement's seeds: their sources (the key the session's state is checked by) and their
                             // setup steps (CsvSeed.planned), one owner for the walk and the test door (M3e, from the
                             // body driver); since M10c item 7c (2026-11-02) the one reader of a seed form mapped over an

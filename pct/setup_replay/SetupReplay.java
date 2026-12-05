@@ -110,7 +110,7 @@ public final class SetupReplay {
                 }
                 Object tree = null;
                 try {
-                    tree = H2Reader.read(l.sql());
+                    tree = SetupTextReader.read(l.sql());
                 } catch (RuntimeException unread) {
                     // a statement the reader does not read touches no table this replay can name
                 }

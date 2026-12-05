@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** A test's raw setup SQL by where it stands ({@link ForeignSql}) and the reader of H2's text ({@link H2Reader}): the
+/** A test's raw setup SQL by where it stands ({@link ForeignSql}) and the reader of H2's text ({@link SetupTextReader}): the
  *  setup-SQL build, 2026-12-05. */
 class ForeignSqlTest {
 

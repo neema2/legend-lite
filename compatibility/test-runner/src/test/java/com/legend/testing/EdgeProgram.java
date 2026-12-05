@@ -31,13 +31,11 @@ public final class EdgeProgram {
 
     /** The plan style of the door this run is. */
     public static com.legend.database.PlanStyle style() {
-        return DOOR.style(com.legend.compat.Harness.EDGE_TESTS);
+        return DOOR.bodyStyle();
     }
 
-    /** The style of the door this run is, in the tests' harness's dialects. */
-    public static com.legend.database.PlanStyle harnessStyle() {
-        return DOOR.harnessStyle();
-    }
+    // (harnessStyle(), the style of the door this run is in the tests' harness's dialects: gone with the setup-SQL build, 2026-12-05 -- the product's
+    // DuckDB and Postgres adapt text written for H2 themselves)
 
     /** A typed body admitted as the door this run is admits one. */
     private static com.legend.TypedQuery admitted(com.legend.TypedQuery typed) {
@@ -81,11 +79,10 @@ public final class EdgeProgram {
     }
 
     /** {@code options} if they plan in upstream's style, else refused by name: a body the edge's door admitted is
-     *  upstream's reading, never planned by the product's rules (the review of B3 step 2's M1, 2026-11-24). Upstream's
-     *  style in the tests' harness's dialects is upstream's style too ({@code compat.HarnessText.HARNESS_CONNECTION}, 2026-11-26,
-     *  the edition program's step 9, slice 2: a test that sends legend-engine's H2 text to DuckDB plans in it). */
+     *  upstream's reading, never planned by the product's rules (the review of B3 step 2's M1, 2026-11-24). (Upstream's
+     *  style in the tests' harness's dialects, compat.HarnessText's, was upstream's style too from 2026-11-26 until the setup-SQL build, 2026-12-05.) */
     private static ExecuteOptions upstream(ExecuteOptions options) {
-        if (options.planning().style() != style() && options.planning().style() != harnessStyle()) {
+        if (options.planning().style() != style()) {
             throw new IllegalArgumentException("the edge's door admits a body for upstream's reading; its options plan"
                     + " in " + options.planning().style() + ", not the style of the door this run is (EdgeProgram.compat,"
                     + " upstream or style)");

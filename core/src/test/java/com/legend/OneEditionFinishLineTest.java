@@ -104,8 +104,11 @@ class OneEditionFinishLineTest {
             // the two-form kind and its two forms are deleted
             new Row("C03 H2's session settings", "com.legend.sql.dialect.DatabaseSettingsForm", Fate.CONNECTION_DATA,
                     false),
-            live("C04 raw SQL's translation in the harness's dialects", "com.legend.sql.dialect.SqlDialect#raw",
-                    Fate.DOOR_INPUT),
+            // gone 2026-12-05, the setup-SQL build (the spike audit's verdict, design B, piece 3 of the one-edition
+            // close-out): the raw arm and the harness's DuckDB and Postgres that overrode it are deleted; a test's text written
+            // for H2 is read into the product's tree by the test planner and written by each dialect (testplan.ForeignSql)
+            new Row("C04 raw SQL's translation in the harness's dialects", "com.legend.sql.dialect.SqlDialect#raw",
+                    Fate.DELETED, false),
             // gone 2026-12-03, L7 (the user: "7 okay", an edition row): an activity's comment in legend-engine's words is
             // its edition's, written by the type-checker around the read (compiler.spec.edition.TraceComments)
             new Row("C05 the trace cell's text", "com.legend.database.PlanStyle#traceCell", Fate.DELETED, false),
@@ -304,9 +307,8 @@ class OneEditionFinishLineTest {
             // (PureCrossTypes moved to the edge 2026-12-02, L3: legend-pure's rule is the edition rows' provider's)
             // (com.legend.database.PlanStyle -> PlanStyle (anonymous, 1), PureText (anonymous, 3): gone build 4 of the one-edition program, 2026-12-04 -- the style
             // a record no door implements; a down move)
-            // + build 4 of the one-edition program, 2026-12-04: the style's one hook, its writers, the product's a method reference (PlanStyle.PRODUCTS); GROWN,
-            // RULED by the user 2026-12-04, "Okay" (piece 1's batch 2, B3), AS TEMPORARY: build 8 deletes PlanStyle.Writers by the user's ruling of the same day, "Only makes sense to do both I think" -- the hook the build names, the SQL dialect layer's one entry
-            Map.entry("com.legend.database.PlanStyle$Writers", Set.of("com.legend.database.PlanStyle (lambda, 1)")),
+            // (com.legend.database.PlanStyle$Writers -> PlanStyle (lambda, 1), grown with build 4 of the one-edition
+            // program, 2026-12-04, pending the user's word: gone with the setup-SQL build, 2026-12-05; a down move)
             Map.entry("com.legend.exec.ProgramRunner$ProgramSink", Set.of("com.legend.exec.ProgramRunner$Through")),
             // (com.legend.lowering.DateTimeTexts: deleted 2026-12-03, L7, census C11)
             // (com.legend.lowering.PureOnlyTexts: deleted 2026-12-02, L4, census C08)
@@ -500,10 +502,9 @@ class OneEditionFinishLineTest {
     protected Set<String> hookTypes() {
         Set<String> all = new TreeSet<>(Set.of(
                 // (com.legend.lowering.EditionTable: deleted 2026-12-02, L4)
-                // the plan style's one hook, its writers (build 4 of the one-edition program, 2026-12-04: the style itself until then, an interface each door
-                // implemented, and planner.Edition, the door's edition it handed out, deleted -- the edition the
-                // type-checker's alone, the style a record of connection data)
-                "com.legend.database.PlanStyle$Writers",
+                // (the plan style's one hook, its writers, from build 4 of the one-edition program, 2026-12-04 -- the
+                // style itself, an interface each door implemented, until then, and planner.Edition: gone with the setup-SQL build, 2026-12-05, the
+                // style a record of connection data with no hook)
                 // (com.legend.sql.dialect.DatabaseSettingsForm: deleted 2026-12-03, L6)
                 // (com.legend.lowering.LoweringForms: deleted 2026-12-03, L7, census C12 and C12d)
                 // (com.legend.result.CellText$Forms: deleted 2026-12-03, L7, census C34)

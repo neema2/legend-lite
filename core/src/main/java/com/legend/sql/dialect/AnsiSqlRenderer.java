@@ -285,13 +285,8 @@ public abstract class AnsiSqlRenderer implements SqlDialect {
         return v.toPlainString();
     }
 
-    /** {@inheritDoc} A raw statement AS WRITTEN (Phase 6's B4 (ii), 2026-11-17): a SPELLING arm -- the statement's
-     *  text, no decision -- so the tests' harness's DuckDB and Postgres translate legend-engine's H2 text here. */
-    @SpellingArm
-    @Override
-    public String raw(String statement, @com.legend.base.Nullable String writtenFor) {
-        return statement;
-    }
+    // (raw, a raw statement as written, the spelling arm the tests' harness's dialects overrode: deleted by the setup-SQL
+    // build, 2026-12-05, with SqlDialect.raw)
 
     /** Whether this dialect reads a column STORED as {@code t} other than as the database holds
      *  it ({@link SqlExpr.StoredRead}). Base: a type Pure cannot name ({@code OTHER},

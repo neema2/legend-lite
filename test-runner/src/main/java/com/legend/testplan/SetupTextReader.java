@@ -36,13 +36,13 @@ import java.util.Set;
  * the connection declares, as written (Phase 6's B4 (ii)); only a test body whose lane runs elsewhere than its
  * connection declares meets text written for another database. So it is no second SQL parser of the product beside
  * the SQL island's ({@code protocol.sql.SqlParser}): the core cannot reach it (the test runner depends on the core,
- * never the reverse), {@code TestRunnerArchitectureTest.theReaderOfH2sTextIsTheTestPlannersAlone} holds its callers to
+ * never the reverse), {@code TestRunnerArchitectureTest.theReaderOfSetupTextIsTheTestPlannersAlone} holds its callers to
  * {@link ForeignSql}, and it asks the run's wall before it reads, as the parse doors do. The core's parse guard
  * ({@code ArchitectureTest.isParseEntry}) judges the core's jars, which do not hold it.
  */
-final class H2Reader {
+final class SetupTextReader {
 
-    private H2Reader() {
+    private SetupTextReader() {
     }
 
     /** A statement this reader does not read, and why. */
@@ -610,17 +610,17 @@ final class H2Reader {
                         case "FALSE" -> {
                             return new SqlExpr.BoolLit(false);
                         }
-                        case "DATE", "TIMESTAMP", "TIME" -> {
+                        case "DATE", "TIMESTAMP" -> {
+                            // a typed literal's text, as a person wrote it: an escaped string the database casts to its
+                            // type (never a typed literal made from unchecked text: ArchitectureTest's temporal rule)
                             if (peek().kind() == Kind.STRING) {
-                                String iso = next().text();
-                                return switch (w) {
-                                    case "DATE" -> new SqlExpr.DateLit(iso);
-                                    case "TIMESTAMP" -> new SqlExpr.TimestampLit(iso);
-                                    default -> new SqlExpr.TimeLit(iso);
-                                };
+                                return new SqlExpr.Cast(new SqlExpr.StringLit(next().text()), w.equals("DATE")
+                                        ? com.legend.sql.SqlType.Scalar.DATE : com.legend.sql.SqlType.Scalar.TIMESTAMP,
+                                        SqlExpr.Reason.DECLARED);
                             }
                             throw new Unread("the function or name " + w + " in a row");
                         }
+                        case "TIME" -> throw new Unread("a TIME literal (the tree's TIME keeps a fraction H2's does not)");
                         case "CURRENT_TIMESTAMP", "NOW", "LOCALTIMESTAMP" -> {
                             if (acceptPunct("(")) {
                                 expectPunct(")");

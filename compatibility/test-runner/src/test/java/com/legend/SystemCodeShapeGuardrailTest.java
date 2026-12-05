@@ -35,6 +35,9 @@ class SystemCodeShapeGuardrailTest extends CodeShapeGuardrailTest {
             // 2026-11-10, the tenets audit (8): the referee's copy of a seed, written when an edge first asks, once
             // (CsvSeed.made until 2026-11-30: the copy moved to the test runner with step 9's S7)
             "RefereeCopy.made",
+            // 2026-12-05, the setup-SQL build: the test planner's reader of a test's text written for H2, its position over
+            // the statement's tokens -- one reader per statement (SetupTextReader.read), never shared
+            "SetupTextReader.at",
             "PureTestRunner.sessionConn", "PureTestRunner.sessionPkg",
             // (same date) A FRAME'S cursor, one instance per pass and never shared: the verdict batch's open root, the
             // canon rider's wrap and its decline, the lowerer's connection time zone and id minter (set at

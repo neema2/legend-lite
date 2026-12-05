@@ -87,15 +87,15 @@ class TestRunnerArchitectureTest {
     }
 
     /** THE READER OF H2'S TEXT IS THE TEST PLANNER'S ALONE (the setup-SQL build, 2026-12-05; the spike audit's 1a and
-     *  1b): {@code testplan.H2Reader} is reached from {@code testplan.ForeignSql} alone, which only the test planner's
+     *  1b): {@code testplan.SetupTextReader} is reached from {@code testplan.ForeignSql} alone, which only the test planner's
      *  effect and seed planning call -- never a second SQL reader of the product. */
     @Test
-    void theReaderOfH2sTextIsTheTestPlannersAlone() {
+    void theReaderOfSetupTextIsTheTestPlannersAlone() {
         noClasses()
             .that().doNotHaveFullyQualifiedName("com.legend.testplan.ForeignSql")
-            .and().haveNameNotMatching("com\\.legend\\.testplan\\.H2Reader(\\$.*)?")
-            .should().dependOnClassesThat().haveNameMatching("com\\.legend\\.testplan\\.H2Reader(\\$.*)?")
-            .as("the setup-SQL build: the reader of H2's text is reached through ForeignSql alone")
+            .and().haveNameNotMatching("com\\.legend\\.testplan\\.SetupTextReader(\\$.*)?")
+            .should().dependOnClassesThat().haveNameMatching("com\\.legend\\.testplan\\.SetupTextReader(\\$.*)?")
+            .as("the setup-SQL build: the reader of a test's setup text is reached through ForeignSql alone")
             .check(RUNNER_CLASSES);
         noClasses()
             .that().haveNameNotMatching("com\\.legend\\.testplan\\.(EffectPlanner|TestKinds|ForeignSql)(\\$.*)?")

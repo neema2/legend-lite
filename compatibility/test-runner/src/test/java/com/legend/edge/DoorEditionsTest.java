@@ -112,8 +112,8 @@ class DoorEditionsTest {
     /** The edition is what tells the compatibility doors apart: their connection data is one value. */
     @Test
     void theCompatibilityDoorsShareTheirConnectionData() {
-        assertEquals(PureText.EDGE_CONNECTION, HarnessDoor.PURE.style(Harness.PCT_CASES));
-        assertEquals(PureText.EDGE_CONNECTION, HarnessDoor.ENGINE.style(Harness.PCT_CASES));
+        assertEquals(PureText.EDGE_CONNECTION, HarnessDoor.PURE.bodyStyle());
+        assertEquals(PureText.EDGE_CONNECTION, HarnessDoor.ENGINE.bodyStyle());
         assertEquals(PureText.EDGE_CONNECTION,
                 EngineProjectAudience.INSTANCE.options(true).planning().style());
     }
