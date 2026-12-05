@@ -248,7 +248,8 @@ corpus_lane(
     name = "corpus_h2",
     memory_mb = 4096,
     data = _CORPUS_INPUTS,
-    jvm_flags = ["-Drcorpus.backend=h2"],
+    # SPIKE (claude/spike-setup-sql-f4703r): design B renders text written for H2 on H2 too
+    jvm_flags = ["-Drcorpus.backend=h2", "-Dspike.b.h2=true"],
     rosters = "h2",
     runtime_deps = [":spec_tests_lib"],
 )
