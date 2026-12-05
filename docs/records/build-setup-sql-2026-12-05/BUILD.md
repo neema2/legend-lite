@@ -6,7 +6,89 @@ Branch `claude/build-setup-sql-f4703r`, from main `837c14a5`, one commit per par
 product's DDL/DML tree in the test planner, and each database's own dialect writes it. Nothing is translated by regex,
 and nothing falls back to the text as written.
 
-## The numbers
+## After the audit (parts 8 and 9, 2026-12-05): the final numbers
+
+The independent audit of `b8279aec` (`audit-BUILD.md` on `claude/c07-wip-z7trsb`, `f63657d6`): land after fixes. Parts
+8 and 9 build the user's ruling 7 and make the audit's fixes. The final code is `b68fc349`. Measured on it:
+
+| Measure | main `837c14a5` | this build | Moved |
+|---|---|---|---|
+| `//spec:corpus_duckdb` | 2,282 / 276 / 5 | 2,281 / 277 / 5 | one test, `ddl::dropAndCreateTable` (case 1, proposed row **S478**); roster not moved |
+| `//spec:corpus_h2` | 2,153 / 411 / 5 | the same, every roster byte-identical | none |
+| `//spec:corpus_on_postgres` (2,611 tests: the two that overflow on main left out) | 622 / 1,984 / 5 | **621 / 1,985 / 5** | the same one test, `ddl::dropAndCreateTable` |
+| `//pct:pct_sqlite`, `//pct:pct_channel_b_sqlite` (the audit's S3: SQLite's ISO check) | 10 of 10 pass | 10 of 10 pass | none: per suite the same counts (345, 137, 469, 205, 93; channel B 1 each), and the expressions run and the errors printed identical line for line (`logs/final/sqlite_{build,main}/`) |
+| `//pct:pct_duckdb`, `//pct:pct_channel_b` | pass | pass | none |
+| `//core:core_tests`, `//core:guardrails`, `//test-runner:guardrails`, `//test-runner:runner_tests_testplan` | pass | pass | none |
+| `//compatibility/test-runner:guardrails` | pass | every guard passes but `CoreContractLedgerTest` | **count 9 = 1,398, count 5's doors = 255** against the pins 1,368 / 253 (+30 / +2). Not moved: for the user with S478 |
+| The replay, legend-engine's meaning (the corpus's), segments clean of 428 | Postgres 85, MariaDB 77, MySQL 77 (as committed in part 3) | **Postgres 418, MariaDB 387, MySQL 387**; nothing refused | Postgres and MySQL round `.123456789` to `.123457`; MariaDB cuts it to `.123456` |
+
+**Ruling 7 (part 8).** The user, 2026-12-05: "the upstream compatibility editions can cut if that's what pure/engine do,
+we should not cut timestamps in lite though".
+
+- legend-engine's edition rows turn `executeInDb` into its own function, `meta::legend::lite::executeInDbAsTheDatabaseHolds`
+  (`EngineEditionRows.calledFunctions`; `outsideFunctions` keeps it itself, as it is never in a store query).
+- The type-checker alone reads the edition. The test planner reads the call's function (`ForeignSql.meaningOf`).
+- H2's `TIMESTAMP(9)` is the database's finest date-time in every edition (`Kind.TIMESTAMP_FINEST`), never a declaration
+  a database refuses (the audit's M1).
+- legend-engine's function sends a finer value whole. Lite's and legend-pure's refuse it by name: the table, the
+  column, the value, its digits and the digits kept (`ForeignSql.Body`, using the dialect's `timestampColumnDigits`
+  and `finestTimestampDigits`).
+- No product path changes: no store or project declares the finest kind, and `TIMESTAMP_NS` is as it was.
+
+**The audit's fixes (part 9).**
+
+- **M2.** Snowflake now labels a bare name in upper case in `SelectMerge` and `SelectLayers`, as H2 does
+  (`SelectMergeAliasTest` pins it).
+  - A CTE's name keeps its case (the user's ruling 3; the orchestrator's correction): `cteName` is `ident` again.
+  - A table read that names a CTE of its own statement is read as that CTE (`CteReadsAsCtes`).
+  - A star's exclusion is expanded into its columns, each spelled as the store declared it (`StarExceptToColumns`, as
+    Postgres's).
+- **S1.** The reader refuses each partial read by name:
+  - a CAST's precision, and a CAST to TIME;
+  - a TIMESTAMP literal or CAST of more than six digits of a second;
+  - `TIMESTAMP(7|8)` and `CREATE GLOBAL TEMPORARY`;
+  - a size or a number that is no number.
+- **S2.** The referee's copy gets the author's steps.
+- **The notes.**
+  - A raw read written for neither the target nor H2 is refused by name (`ForeignSql.admitRead`, called by `TestKinds`).
+  - The reader's and ForeignSql's results are sealed and switched with no `default`.
+- **The contract, honestly lower.** The reader's result carries what it read (a created table's columns and date-time
+  kinds, a dropped table's or schema's key, an insert's table, columns and value texts), so nothing reads the
+  product's tree back. Of 1,398 / 255:
+  - gone since the last report: `SqlDdl.Column`'s four accessors, `Kind.TIMESTAMP_NS`, `Scalar.TIME`;
+  - added, each needed: `Kind.TIMESTAMP_FINEST`, `SqlDialect.finestTimestampDigits` and `timestampColumnDigits`,
+    `TypedRawSqlRelation#writtenFor` (the raw-read refusal), and the new function's id list (`meaningOf`).
+- **The replay** names its two blind spots in every summary: a now()-filled table is compared by its count, and a REAL
+  by `floatValue`.
+- **The guards' own fixes:**
+  - EdgeOnlyMembersTest: legend-engine's row names the overloads directly.
+  - SystemJavaEvalLedgerTest: `EffectPlanner` 225 -> 221, a shrink; `BodyDriver` finds an effect's arm by
+    `writtenName`.
+  - PARK-2's anchor: a WITH is rebuilt by `SqlWith.with`.
+  - The reader has no mutable field.
+
+**Still owed, for the orchestrator to start: the Snowflake lanes** (`//pct:pct_snowflake`, `//pct:pct_channel_b_snowflake`)
+on `b68fc349`: the fold, the CREATE SCHEMA block, and the M2 labels. Nothing was run against Snowflake.
+
+**Follow-ups, recorded, not built:**
+
+- **Item 3 (a query literal or parameter in legend-engine's edition).**
+  - S181 refuses these in every edition. In the Postgres corpus, 5 tests refuse a nine-digit literal, the same on
+    main: `retrieveDateWithTimeZone`, `datetime::testGet`, `datetime::testQuery`, `testDateTimeInclusiveRangeQuery`
+    and `testAdjustWithMicroseconds`.
+  - legend-engine's door queries of such a literal would also move. PCT's 45 entries are legend-pure's own tests and
+    stay refused.
+- **Whether lite should create a store's `TIMESTAMP_NS` at microseconds and refuse only the values**, on Postgres,
+  MariaDB and MySQL. The user's to rule.
+- **The marked-tables form** (a refused statement marks only the tables it writes). It concerns lite's and
+  legend-pure's raw setup text, which the corpus does not have.
+- **A connection's setup SQL** is read with lite's meaning: it is connection data, not a call. None of the corpus's
+  138 statements declares or holds a value finer than a microsecond.
+- **The pre-existing overflow** (on main too): `debugPrint::testSomeAST_thenIsWrapped` and
+  `testWhenCaseEqualBooleanLit_thenBothWrapped` overflow Postgres's list rendering. They are recorded with the defect
+  (part 3) and left out of no roster; the Postgres lane has none.
+
+## The numbers at the first report (b8279aec)
 
 | Measure | main `837c14a5` | this build | Moved |
 |---|---|---|---|
