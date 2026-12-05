@@ -78,7 +78,7 @@ corpus	DuckDB	meta::relational::tests::mapping::association	0	0	0	0	0	0
 corpus	DuckDB	meta::relational::tests::mapping::association::embedded	0	0	0	0	0	0
 corpus	DuckDB	meta::relational::tests::mapping::association::inheritence	1	2931	34622	2	131	0
 corpus	DuckDB	meta::relational::tests::mapping::boolean	3	1318	24321	2	67	0
-corpus	DuckDB	meta::relational::tests::mapping::classMappingFilterWithInnerJoin	31	15283	371006	39	176	0
+corpus	DuckDB	meta::relational::tests::mapping::classMappingFilterWithInnerJoin	31	15227	369904	39	176	0
 corpus	DuckDB	meta::relational::tests::mapping::dataType	5	2641	53367	0	0	0
 corpus	DuckDB	meta::relational::tests::mapping::dates::datetime	8	4124	69214	7	0	0
 corpus	DuckDB	meta::relational::tests::mapping::dates::strictdate	4	1722	30260	3	0	0
@@ -103,7 +103,7 @@ corpus	DuckDB	meta::relational::tests::mapping::extend::storeSubstitution	2	363	
 corpus	DuckDB	meta::relational::tests::mapping::extend::union::embeddedPropertyMapping	2	1316	29912	2	0	0
 corpus	DuckDB	meta::relational::tests::mapping::extend::union::inlineEmbeddedPropertyMapping	2	1316	29912	2	0	0
 corpus	DuckDB	meta::relational::tests::mapping::extend::union::propertyMapping	26	14536	354528	26	0	0
-corpus	DuckDB	meta::relational::tests::mapping::filter	9	2422	56265	4	0	0
+corpus	DuckDB	meta::relational::tests::mapping::filter	9	2300	54272	4	0	0
 corpus	DuckDB	meta::relational::tests::mapping::groupBy	10	3248	67327	9	0	0
 corpus	DuckDB	meta::relational::tests::mapping::in	4	732	21785	0	0	0
 corpus	DuckDB	meta::relational::tests::mapping::include	0	0	0	0	0	0
@@ -113,8 +113,8 @@ corpus	DuckDB	meta::relational::tests::mapping::inheritance::relational	1	535	65
 corpus	DuckDB	meta::relational::tests::mapping::inheritance::relational::multiJoins	1	941	16299	1	16	0
 corpus	DuckDB	meta::relational::tests::mapping::inheritance::relational::selfJoin	0	0	0	0	0	0
 corpus	DuckDB	meta::relational::tests::mapping::inheritance::relational::union	0	0	0	0	0	1
-corpus	DuckDB	meta::relational::tests::mapping::innerjoin::isolation	2	1416	35907	5	0	0
-corpus	DuckDB	meta::relational::tests::mapping::join	28	10373	239791	7	20	0
+corpus	DuckDB	meta::relational::tests::mapping::innerjoin::isolation	2	1416	35335	5	0	0
+corpus	DuckDB	meta::relational::tests::mapping::join	28	10373	238637	7	20	0
 corpus	DuckDB	meta::relational::tests::mapping::merge	1	562	15291	0	0	0
 corpus	DuckDB	meta::relational::tests::mapping::modelJoin::advanced	48	32199	299219	34	756	1
 corpus	DuckDB	meta::relational::tests::mapping::modelJoin::milestoning	18	16984	151922	25	0	0
@@ -168,7 +168,7 @@ corpus	DuckDB	meta::relational::tests::mapping::subType	1	272	5340	1	0	0
 corpus	DuckDB	meta::relational::tests::mapping::tree	12	10589	204304	47	0	0
 # UP 2026-12-05, the user's ruling "Yes on Sql pins" (docs/records/honest-verdicts-2026-12-05/RULINGS.md, ruling 4, on claude/c07-wip-z7trsb at 792e84a9): two navigated [0..1] sides of == are now null-safe, two empty sides equal, the ruled rule (A2, FIXES.md)
 corpus	DuckDB	meta::relational::tests::mapping::union	22	17433	357163	63	826	1
-corpus	DuckDB	meta::relational::tests::mapping::union::biTemporal	3	5474	109383	10	16	0
+corpus	DuckDB	meta::relational::tests::mapping::union::biTemporal	3	5414	105868	10	16	0
 corpus	DuckDB	meta::relational::tests::mapping::union::extend	12	11194	229726	42	640	0
 corpus	DuckDB	meta::relational::tests::mapping::union::multipleChainedJoins	17	49408	1067303	111	3328	0
 corpus	DuckDB	meta::relational::tests::mapping::union::optimized	8	6118	107300	16	448	0
@@ -180,7 +180,7 @@ corpus	DuckDB	meta::relational::tests::mergerules	3	584	16685	1	0	0
 corpus	DuckDB	meta::relational::tests::milestoning::applyMilestoningFilters	0	0	0	0	0	1
 corpus	DuckDB	meta::relational::tests::milestoning::bitemporal	19	9073	193301	12	0	0
 corpus	DuckDB	meta::relational::tests::milestoning::bitemporal::propagation	7	2797	64507	1	0	0
-corpus	DuckDB	meta::relational::tests::milestoning::businessdate	88	89099	1364414	87	5191	5
+corpus	DuckDB	meta::relational::tests::milestoning::businessdate	88	89099	1351223	87	5191	5
 corpus	DuckDB	meta::relational::tests::milestoning::contextpropagation	42	19458	480723	21	60	0
 corpus	DuckDB	meta::relational::tests::milestoning::distinct	2	241	6026	1	0	0
 corpus	DuckDB	meta::relational::tests::milestoning::inclusive	12	6005	97433	4	0	0
@@ -190,7 +190,7 @@ corpus	DuckDB	meta::relational::tests::milestoning::processingDate	3	1137	17823	
 corpus	DuckDB	meta::relational::tests::milestoning::processingSnapshot	16	8338	128748	15	376	0
 corpus	DuckDB	meta::relational::tests::milestoning::projection	4	381	12828	0	19	0
 corpus	DuckDB	meta::relational::tests::milestoning::qualifier	2	1174	31302	0	0	0
-corpus	DuckDB	meta::relational::tests::milestoning::rangeQuery	12	4053	93593	4	0	0
+corpus	DuckDB	meta::relational::tests::milestoning::rangeQuery	12	4053	92453	4	0	0
 corpus	DuckDB	meta::relational::tests::milestoning::snapshot	16	8264	128596	15	376	0
 corpus	DuckDB	meta::relational::tests::milestoning::temporalDate	9	2319	35276	0	0	0
 corpus	DuckDB	meta::relational::tests::milestoning::union	5	13501	190317	12	1914	0
@@ -284,7 +284,7 @@ corpus	DuckDB	meta::relational::tests::query::limit	3	526	11310	2	0	0
 corpus	DuckDB	meta::relational::tests::query::openvariables	3	812	16157	2	0	0
 corpus	DuckDB	meta::relational::tests::query::paginate	0	0	0	0	0	2
 corpus	DuckDB	meta::relational::tests::query::qualifier	11	4487	84304	11	0	0
-corpus	DuckDB	meta::relational::tests::query::qualifier::advanced	25	8398	239753	22	0	0
+corpus	DuckDB	meta::relational::tests::query::qualifier::advanced	25	8398	239469	22	0	0
 corpus	DuckDB	meta::relational::tests::query::routing	19	3103	98532	5	32	2
 corpus	DuckDB	meta::relational::tests::query::routing::multipleexpressions	0	0	0	0	0	2
 corpus	DuckDB	meta::relational::tests::query::simple	4	615	15492	3	0	0
@@ -315,7 +315,7 @@ corpus	DuckDB	meta::relational::tests::tds::tdsWindow	5	2510	34051	1	355	0
 corpus	DuckDB	meta::relational::tests::tds::window::routing	0	0	0	0	0	0
 corpus	DuckDB	meta::relational::tests::typeInference	0	0	0	0	0	1
 corpus	DuckDB	meta::relational::transform::autogen::tests	0	0	0	0	0	1
-corpus	DuckDB	meta::relational::validation::complex	10	8641	200372	34	44	0
+corpus	DuckDB	meta::relational::validation::complex	10	8468	196789	34	44	0
 corpus	DuckDB	meta::relational::validation::showcase::standalone	8	11623	242453	17	0	0
 corpus	DuckDB	meta::relational::validation::tests::milestoning	14	9489	174829	20	0	0
 corpus	H2	meta::external::store::relational::modelJoins::test	0	0	0	0	0	2
@@ -396,7 +396,7 @@ corpus	H2	meta::relational::tests::mapping::association	0	0	0	0	0	0
 corpus	H2	meta::relational::tests::mapping::association::embedded	0	0	0	0	0	0
 corpus	H2	meta::relational::tests::mapping::association::inheritence	1	3075	35421	2	131	0
 corpus	H2	meta::relational::tests::mapping::boolean	3	1488	26136	2	69	0
-corpus	H2	meta::relational::tests::mapping::classMappingFilterWithInnerJoin	31	17097	390377	39	176	0
+corpus	H2	meta::relational::tests::mapping::classMappingFilterWithInnerJoin	31	17033	389259	39	176	0
 corpus	H2	meta::relational::tests::mapping::dataType	4	2912	46270	0	0	1
 corpus	H2	meta::relational::tests::mapping::dates::datetime	7	4636	70701	7	0	1
 corpus	H2	meta::relational::tests::mapping::dates::strictdate	4	2024	32740	3	0	0
@@ -421,7 +421,7 @@ corpus	H2	meta::relational::tests::mapping::extend::storeSubstitution	2	399	1016
 corpus	H2	meta::relational::tests::mapping::extend::union::embeddedPropertyMapping	2	1510	31312	2	0	0
 corpus	H2	meta::relational::tests::mapping::extend::union::inlineEmbeddedPropertyMapping	2	1510	31312	2	0	0
 corpus	H2	meta::relational::tests::mapping::extend::union::propertyMapping	26	16860	371814	26	0	0
-corpus	H2	meta::relational::tests::mapping::filter	9	2674	61338	4	0	0
+corpus	H2	meta::relational::tests::mapping::filter	9	2544	59329	4	0	0
 corpus	H2	meta::relational::tests::mapping::groupBy	10	3678	73289	9	0	0
 corpus	H2	meta::relational::tests::mapping::in	4	805	23970	0	0	0
 corpus	H2	meta::relational::tests::mapping::include	0	0	0	0	0	0
@@ -431,8 +431,8 @@ corpus	H2	meta::relational::tests::mapping::inheritance::relational	1	571	7089	1
 corpus	H2	meta::relational::tests::mapping::inheritance::relational::multiJoins	1	1033	16994	1	16	0
 corpus	H2	meta::relational::tests::mapping::inheritance::relational::selfJoin	0	0	0	0	0	0
 corpus	H2	meta::relational::tests::mapping::inheritance::relational::union	0	0	0	0	0	1
-corpus	H2	meta::relational::tests::mapping::innerjoin::isolation	2	1588	37223	5	0	0
-corpus	H2	meta::relational::tests::mapping::join	27	10656	243802	7	0	1
+corpus	H2	meta::relational::tests::mapping::innerjoin::isolation	2	1534	36593	5	0	0
+corpus	H2	meta::relational::tests::mapping::join	27	10550	242534	7	0	1
 corpus	H2	meta::relational::tests::mapping::merge	1	606	15890	0	0	0
 corpus	H2	meta::relational::tests::mapping::modelJoin::advanced	48	32298	317496	34	696	1
 corpus	H2	meta::relational::tests::mapping::modelJoin::milestoning	18	17343	158900	25	0	0
@@ -486,7 +486,7 @@ corpus	H2	meta::relational::tests::mapping::subType	1	300	5907	1	0	0
 corpus	H2	meta::relational::tests::mapping::tree	12	11727	212692	47	0	0
 # UP 2026-12-05, the user's ruling "Yes on Sql pins" (docs/records/honest-verdicts-2026-12-05/RULINGS.md, ruling 4, on claude/c07-wip-z7trsb at 792e84a9): two navigated [0..1] sides of == are now null-safe, two empty sides equal, the ruled rule (A2, FIXES.md)
 corpus	H2	meta::relational::tests::mapping::union	22	19761	372839	63	800	1
-corpus	H2	meta::relational::tests::mapping::union::biTemporal	3	6122	111922	10	16	0
+corpus	H2	meta::relational::tests::mapping::union::biTemporal	3	5742	108057	10	16	0
 corpus	H2	meta::relational::tests::mapping::union::extend	12	12718	238696	42	640	0
 corpus	H2	meta::relational::tests::mapping::union::multipleChainedJoins	17	54306	1085786	111	3328	0
 corpus	H2	meta::relational::tests::mapping::union::optimized	8	6802	112728	16	448	0
@@ -498,7 +498,7 @@ corpus	H2	meta::relational::tests::mergerules	3	636	18322	1	0	0
 corpus	H2	meta::relational::tests::milestoning::applyMilestoningFilters	0	0	0	0	0	1
 corpus	H2	meta::relational::tests::milestoning::bitemporal	19	10002	204863	12	0	0
 corpus	H2	meta::relational::tests::milestoning::bitemporal::propagation	7	3029	68548	1	0	0
-corpus	H2	meta::relational::tests::milestoning::businessdate	87	94520	1398275	87	4844	6
+corpus	H2	meta::relational::tests::milestoning::businessdate	87	93159	1383627	87	4844	6
 corpus	H2	meta::relational::tests::milestoning::contextpropagation	42	21012	505339	21	0	0
 corpus	H2	meta::relational::tests::milestoning::distinct	2	303	7150	1	0	0
 corpus	H2	meta::relational::tests::milestoning::inclusive	12	6481	104457	4	0	0
@@ -508,7 +508,7 @@ corpus	H2	meta::relational::tests::milestoning::processingDate	3	1212	19491	2	0	
 corpus	H2	meta::relational::tests::milestoning::processingSnapshot	16	9016	138280	15	376	0
 corpus	H2	meta::relational::tests::milestoning::projection	1	131	3267	0	19	3
 corpus	H2	meta::relational::tests::milestoning::qualifier	2	1259	32489	0	0	0
-corpus	H2	meta::relational::tests::milestoning::rangeQuery	4	1515	29981	1	0	8
+corpus	H2	meta::relational::tests::milestoning::rangeQuery	4	1403	28721	1	0	8
 corpus	H2	meta::relational::tests::milestoning::snapshot	16	8942	138128	15	376	0
 corpus	H2	meta::relational::tests::milestoning::temporalDate	1	241	3804	0	0	8
 corpus	H2	meta::relational::tests::milestoning::union	5	14652	195159	12	1914	0
@@ -602,7 +602,7 @@ corpus	H2	meta::relational::tests::query::limit	3	570	12921	2	0	0
 corpus	H2	meta::relational::tests::query::openvariables	3	879	17809	2	0	0
 corpus	H2	meta::relational::tests::query::paginate	0	0	0	0	0	2
 corpus	H2	meta::relational::tests::query::qualifier	11	4981	90705	11	0	0
-corpus	H2	meta::relational::tests::query::qualifier::advanced	25	9314	254272	22	0	0
+corpus	H2	meta::relational::tests::query::qualifier::advanced	25	9289	253961	22	0	0
 corpus	H2	meta::relational::tests::query::routing	19	3394	108830	5	36	2
 corpus	H2	meta::relational::tests::query::routing::multipleexpressions	0	0	0	0	0	2
 corpus	H2	meta::relational::tests::query::simple	4	761	17744	3	0	0
@@ -633,6 +633,6 @@ corpus	H2	meta::relational::tests::tds::tdsWindow	5	1432	35662	1	0	0
 corpus	H2	meta::relational::tests::tds::window::routing	0	0	0	0	0	0
 corpus	H2	meta::relational::tests::typeInference	0	0	0	0	0	1
 corpus	H2	meta::relational::transform::autogen::tests	0	0	0	0	0	1
-corpus	H2	meta::relational::validation::complex	10	9656	207579	34	48	0
+corpus	H2	meta::relational::validation::complex	10	9469	203968	34	48	0
 corpus	H2	meta::relational::validation::showcase::standalone	8	12701	248495	17	0	0
 corpus	H2	meta::relational::validation::tests::milestoning	14	10490	183848	20	23	0

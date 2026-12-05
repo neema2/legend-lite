@@ -134,12 +134,9 @@ final class Scalars {
                     for (int i = 0; i < args.size(); i++) {
                         padded.add(dateArg(n.args().get(i), args.get(i)));
                     }
-                    // pure's [0..1] overload bodies ($left->isNotEmpty() && ...): lite's orderings answer for an empty
-                    // side where they are written (Lowerer.written, Equalities.falseWhereEmpty); the dynaFunction
-                    // shims, a mapping's own conditions, keep the overload body's guards here (audit 20a H2)
-                    SqlExpr compared = new SqlExpr.Call(cmp.getValue(), padded);
-                    return NullSemantics.FALSE_WHERE_EMPTY.contains(f) ? compared
-                            : NullSemantics.optionalOperandGuards(n, padded, compared);
+                    // pure's [0..1] overload bodies ($left->isNotEmpty() && ...): an empty side is answered where the
+                    // comparison is written (Lowerer.written, Equalities.falseWhereEmpty), the dynaFunction shims' too
+                    return new SqlExpr.Call(cmp.getValue(), padded);
                 });
             }
         }
@@ -830,11 +827,11 @@ final class Scalars {
                 for (int i = 0; i < args.size(); i++) {
                     padded.add(dateArg(n.args().get(i), args.get(i)));
                 }
-                return (new SqlExpr.Group(SqlExpr.Call.of(SqlFn.AND,
+                return new SqlExpr.Group(SqlExpr.Call.of(SqlFn.AND,
                                 SqlExpr.Call.of(SqlFn.GREATER_EQUAL,
                                         padded.get(0), padded.get(1)),
                                 SqlExpr.Call.of(SqlFn.LESS_EQUAL,
-                                        padded.get(0), padded.get(2)))));
+                                        padded.get(0), padded.get(2))));
             });
         }
         for (com.legend.model.FunctionId f : Pure.AT_LANG_COMPARE) {

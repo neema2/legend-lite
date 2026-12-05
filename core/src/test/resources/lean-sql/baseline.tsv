@@ -3447,7 +3447,7 @@ core	DuckDB	TypedExtendAgg	25	6129	124307	1	230	0
 core	DuckDB	TypedExtendWindow	124	38915	778954	2	1272	0
 core	DuckDB	TypedFilter	48	12094	227788	26	360	0
 core	DuckDB	TypedFold	26	3947	84053	0	215	0
-core	DuckDB	TypedFrom	68	13188	320679	30	240	0
+core	DuckDB	TypedFrom	68	13188	320392	30	240	0
 core	DuckDB	TypedGetAll	1	80	2041	0	0	0
 core	DuckDB	TypedGroupBy	124	21709	526456	6	402	0
 core	DuckDB	TypedIf	5	459	11484	0	0	0

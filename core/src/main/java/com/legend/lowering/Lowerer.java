@@ -298,9 +298,10 @@ public final class Lowerer {
     }
 
     /** The comparisons standing as POSITIVE CONDITIONS ({@link #asCondition}), by node, while their condition is
-     *  lowered: the equalities, and the functions Pure answers false for where a side is empty
-     *  ({@code NullSemantics.FALSE_WHERE_EMPTY}: the orderings, startsWith, endsWith, a String's contains, between;
-     *  2026-12-05). */
+     *  lowered: the equalities, and the two-sided functions Pure answers false for where a side is empty
+     *  ({@code NullSemantics.FALSE_WHERE_EMPTY}: the orderings, startsWith, endsWith, a String's contains; 2026-12-05).
+     *  {@code between}, of three sides, is never marked: it is written false where a side is empty in every position,
+     *  a filter's too, which is the same answer there. */
     private final java.util.Set<TypedSpec> positiveConditions =
             java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
 
@@ -401,9 +402,10 @@ public final class Lowerer {
     private SqlExpr written(TypedNativeCall call, List<SqlExpr> args) {
         SqlExpr e = Scalars.lower(call, args, implementations);
         if (NullSemantics.FALSE_WHERE_EMPTY.contains(call.callee().id())) {
-            // false where a side is empty, as Pure answers, where it is written (as the equality below)
-            return verbatimEquality ? NullSemantics.optionalOperandGuards(call, args, e)
-                    : Equalities.falseWhereEmpty(call, args, e, positiveConditions.contains(call));
+            // false where a side is empty, as Pure answers, where it is written (as the equality below); a mapping's own
+            // conditions (verbatim) too: a join's and a filter's are positive conditions here (sideCondition,
+            // tryPredicate), so they are written as they are, and one under a ! answers false for its empty side
+            return Equalities.falseWhereEmpty(call, args, e, positiveConditions.contains(call));
         }
         if (verbatimEquality) {
             return EqNot.verbatim(true, e);

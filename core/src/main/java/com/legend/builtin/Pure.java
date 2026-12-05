@@ -2939,7 +2939,7 @@ public final class Pure {
     public static final NativeFunctionDefinition STARTS_WITH__STRING_1__STRING_1 = signature("native function meta::pure::functions::string::startsWith(source:meta::pure::metamodel::type::String[1], val:meta::pure::metamodel::type::String[1]):meta::pure::metamodel::type::Boolean[1];");
     /** REAL engine overloads (core stringExtension.pure:26/31): the
      * [0..1]-source forms — isNotEmpty && startsWith/endsWith, the
-     * null-guarded comparison NullSemantics.optionalOperandGuards
+     * null-guarded comparison Equalities.falseWhereEmpty
      * already emits. The strict kernel demands the registration exist. */
     public static final NativeFunctionDefinition STARTS_WITH__STRING_0_1__STRING_1 = signature("native function meta::pure::functions::string::startsWith(source:meta::pure::metamodel::type::String[0..1], val:meta::pure::metamodel::type::String[1]):meta::pure::metamodel::type::Boolean[1];");
     public static final NativeFunctionDefinition STD_DEV_POPULATION__NUMBER_MANY = signature("native function meta::pure::functions::math::stdDevPopulation(numbers:meta::pure::metamodel::type::Number[*]):meta::pure::metamodel::type::Number[1];");
