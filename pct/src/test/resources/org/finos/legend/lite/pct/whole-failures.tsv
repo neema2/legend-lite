@@ -1,0 +1,5 @@
+# CHANNEL A'S EXPECTED FAILURES, WHOLE (the honest-verdicts build's audit, 1g, 2026-12-05; WholeFailures): a lane, a
+# test's path, and its failure's WHOLE message as WholeFailures.pinned writes it (per-run ids normalized, line breaks
+# <NL>, tabs <TAB>). On a lane not on NotPinnedYet's list, every expected failure must be a row here, its message
+# exactly this; a row joins or moves only with the run that captured it. Captured 2026-12-05 by a run of each lane in
+# the build's container: duckdb (the reference), duckdb-lite (lite's rules), h2, sqlite.

@@ -1247,21 +1247,26 @@ public final class RefereeVerify {
 
     /** The first 5 rows, readable; where there are more, their count and a digest of EVERY row beside them, so a pin
      *  of the message holds the whole list, in any order (the audit's S4, 2026-12-05: a pin of the head alone held 5 of
-     *  7 rows). */
+     *  7 rows). The digest is the sum of the rows' own SHA-256s, modulo 2^256: the same rows in any order give the same
+     *  sum, a row twice is counted twice, and nothing is reordered. */
     static String head(List<Cells> rows) {
         String shown = rows.subList(0, Math.min(rows.size(), 5)).toString();
         if (rows.size() <= 5) {
             return shown;
         }
+        java.math.BigInteger sum = java.math.BigInteger.ZERO;
         try {
-            byte[] d = java.security.MessageDigest.getInstance("SHA-256")
-                    .digest(rows.stream().sorted().toList().toString()
-                            .getBytes(java.nio.charset.StandardCharsets.UTF_8));
-            return shown + " (and " + (rows.size() - 5) + " more; all " + rows.size() + " rows' sha256 "
-                    + java.util.HexFormat.of().formatHex(d, 0, 8) + ")";
+            for (Cells r : rows) {
+                byte[] d = java.security.MessageDigest.getInstance("SHA-256")
+                        .digest(r.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                sum = sum.add(new java.math.BigInteger(1, d));
+            }
         } catch (java.security.NoSuchAlgorithmException e) {
             throw new IllegalStateException("SHA-256 is a JDK algorithm", e);
         }
+        String hex = sum.mod(java.math.BigInteger.ONE.shiftLeft(256)).toString(16);
+        return shown + " (and " + (rows.size() - 5) + " more; all " + rows.size() + " rows' sha256 sum "
+                + hex.substring(0, Math.min(16, hex.length())) + ")";
     }
 
     /** The DIFFERING rows (multiset difference, both directions, 5 max

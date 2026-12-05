@@ -948,9 +948,9 @@ public class MinimalCorpusTest {
      *  answers that differ only there (a {@code | |} cell) still differ (the audit's 1e, 2026-12-05: until then every
      *  run of white space collapsed to one space). */
     static String pinnedMessage(String reason) {
-        return reason.replaceAll("@_[0-9a-z]+", "@_")
+        return reason.strip().replaceAll("@_[0-9a-z]+", "@_")
                 .replaceAll("[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", "<id>")
-                .replaceAll("[ \\t]*(\\r\\n|\\r|\\n)[ \\t]*", "<NL>").strip();
+                .replaceAll("[ \\t]*(\\r\\n|\\r|\\n)[ \\t]*", "<NL>");
     }
 
     /** A witness whose actual is lite's own generated SQL text: the pinned message ends {@code actual: <lite's SQL

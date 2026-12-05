@@ -21,28 +21,10 @@ import java.util.Map;
  */
 final class ChannelBLedger {
 
-    /** One expected failure: the test's full name and the text its failure's detail is ({@link #WHOLE}, the failure's
-     *  whole detail as {@link #pinned} writes it) or, on a lane whose rows have not been captured whole, contains. */
+    /** One expected failure: the test's full name and the text its failure's detail is: its WHOLE detail, normalized
+     *  ({@link org.finos.legend.lite.pct.WholeFailures#pinned}), or, on a lane not pinned whole yet
+     *  ({@link org.finos.legend.lite.pct.NotPinnedYet}), a text it contains. */
     record Expected(String testFqn, String contains) {
-        /** Whether the row pins the failure's whole detail. */
-        boolean whole() {
-            return contains.startsWith(WHOLE);
-        }
-    }
-
-    /** A row's text that is the failure's WHOLE detail, normalized ({@link #pinned}), begins with this (the
-     *  honest-verdicts build's audit, 1g, 2026-12-05: a row whose text the failure merely contains accepted any other
-     *  failure that contained it). A lane's rows are captured whole by a run of that lane; until then they contain. */
-    static final String WHOLE = "= ";
-
-    /** A failure's detail as a whole row pins it: an interpreter's per-run object ids ({@code @_0030heh}) and an
-     *  execution's id normalized, its line breaks and tabs written {@code <NL>} and {@code <TAB>} so the row is one
-     *  line, white space inside a line kept. */
-    static String pinned(String full) {
-        return full.replaceAll("@_[0-9a-z]+", "@_")
-                .replaceAll("[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", "<id>")
-                .replaceAll("[ \\t]*(\\r\\n|\\r|\\n)[ \\t]*", "<NL>")
-                .replace("\t", "<TAB>").strip();
     }
 
     private ChannelBLedger() {
@@ -85,6 +67,17 @@ final class ChannelBLedger {
     /** {@code out} judged against {@code ledger}: throws naming every difference -- a judge disagreement first, which
      *  no row may ledger. */
     static void judge(String suite, List<ChannelB.Outcome> out, List<Expected> ledger) {
+        judge(suite, out, ledger, true);
+    }
+
+    /** {@link #judge(String, List, List)} on {@code lane}: its rows whole unless the lane is not pinned whole yet
+     *  ({@link org.finos.legend.lite.pct.NotPinnedYet}, the one named residue; the honest-verdicts build's audit, 1g,
+     *  2026-12-05). */
+    static void judge(String suite, List<ChannelB.Outcome> out, List<Expected> ledger, String lane) {
+        judge(suite, out, ledger, !org.finos.legend.lite.pct.NotPinnedYet.has(lane));
+    }
+
+    private static void judge(String suite, List<ChannelB.Outcome> out, List<Expected> ledger, boolean whole) {
         Map<String, Expected> byTest = new LinkedHashMap<>();
         for (Expected e : ledger) {
             if (byTest.put(e.testFqn(), e) != null) {
@@ -109,12 +102,12 @@ final class ChannelBLedger {
                 }
             } else if (e == null) {
                 wrong.add("FAILS, not ledgered: " + o.testFqn() + " :: " + o.status() + " " + o.detail());
-            } else if (e.whole() ? !pinned(o.full()).equals(e.contains().substring(WHOLE.length()))
+            } else if (whole ? !org.finos.legend.lite.pct.WholeFailures.pinned(o.full()).equals(e.contains())
                     : !o.full().contains(e.contains())) {
                 // matched in the FULL text: the display's clipped middle never decides a match (2026-11-15)
                 wrong.add("FAILS DIFFERENTLY: " + o.testFqn() + " :: " + o.detail() + " -- the ledger expects it to"
-                        + (e.whole() ? " be: " : " contain: ") + e.contains() + " -- its whole detail, pinned, is: "
-                        + WHOLE + pinned(o.full()));
+                        + (whole ? " be: " : " contain: ") + e.contains() + " -- its whole detail, pinned, is: "
+                        + org.finos.legend.lite.pct.WholeFailures.pinned(o.full()));
             }
         }
         for (Expected e : ledger) {

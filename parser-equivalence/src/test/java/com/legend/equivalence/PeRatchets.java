@@ -271,7 +271,16 @@ public final class PeRatchets {
                     + " a type parameter on their function (x::one<T> to x::one of a String), so legend-engine's grammar"
                     + " reads them: their five elements (two functions and a class; a function and a class) join the"
                     + " models the two parsers read alike; a floor rising, the user's standing word of 2026-11-24"
-                    + " (\"parser bumps are always okay\"); UP)");
+                    + " (\"parser bumps are always okay\"); UP)",
+            "own_corpus.matched 3416 -> 3417 (2026-12-05, the honest-verdicts build's part 2b, 725e7a2c, measured by"
+                    + " //parser-equivalence:update_ratchets): RelationalMappingIntegrationTest"
+                    + ".testStringPropertyOverIntegerColumn's model, one more model the two parsers read alike; a floor"
+                    + " rising, the user's standing word of 2026-11-24 (\"parser bumps are always okay\"); UP)",
+            "own_corpus.matched 3417 -> 3426 (2026-12-05, the honest-verdicts build's audit fixes, measured by"
+                    + " //parser-equivalence:update_ratchets): the new tests' models (GraphAnswerTypeTest's Firm and"
+                    + " Person store, the String-over-BIT and String-over-binary tests' models) and"
+                    + " upstream-api/s472-datetime-inclusive-range.pure, legend-engine's answer for register S472; a"
+                    + " floor rising, the user's standing word of 2026-11-24 (\"parser bumps are always okay\"); UP)");
 
     public static void main(String[] args) throws Exception {
         if (args.length != 1) {

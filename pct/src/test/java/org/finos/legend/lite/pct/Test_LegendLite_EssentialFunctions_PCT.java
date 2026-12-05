@@ -11,7 +11,6 @@ import org.finos.legend.pure.m3.pct.reports.config.PCTReportConfiguration;
 import org.finos.legend.pure.m3.pct.reports.config.exclusion.ExclusionSpecification;
 import org.finos.legend.pure.m3.pct.reports.model.Adapter;
 import org.finos.legend.pure.m3.pct.shared.model.ReportScope;
-import org.finos.legend.pure.runtime.java.interpreted.testHelper.PureTestBuilderInterpreted;
 
 import static org.finos.legend.engine.test.shared.framework.PureTestHelperFramework.wrapSuite;
 
@@ -166,7 +165,7 @@ public class Test_LegendLite_EssentialFunctions_PCT extends PCTReportConfigurati
         // invariants at suite teardown (PctCensusGate)
         return PctCensusGate.wrap("Essential", wrapSuite(
                 () -> true,
-                () -> IdentityPins.byValue(PureTestBuilderInterpreted.buildPCTTestSuite(reportScope, expectedFailures,
+                () -> IdentityPins.byValue(WholeFailures.buildPCTTestSuite(reportScope, expectedFailures,
                         adapter), BY_VALUE),
                 () -> false,
                 Lists.mutable.empty()));

@@ -234,20 +234,25 @@ fixes, by the audit's numbering:
 5. **S5, the 19 S193 rows a lane.** A witness ending `actual: <lite's SQL text>` pins upstream's side and the kind of
    the difference: everything before it equal, and our actual a query of lite's (`WITH` or `SELECT`)
    (`MinimalCorpusTest.witnessed`, `AcceptedWitnessTest`). No SQL text of ours is pinned.
-6. **1g, whole messages in all three places.** What this container can run:
-   - **channel B's ledger:** a row whose text begins `= ` pins the failure's WHOLE detail, normalized as the corpus
-     pins are (`ChannelBLedger.pinned`; `ChannelBLedgerTest.aWholeRowIsTheWholeDetail`). The lanes run here are whole:
-     duckdb (4), duckdb-lite (59), h2 (29) and sqlite (17). 51 were captured from a run; the other 58 already held the
-     whole text. The other eight lanes' rows (bigquery, clickhouse, databricks, mariadb, mysql, postgres, snowflake,
-     trino; 125 rows) still match by `contains` until a run of each lane captures them.
-   - **the identity tests on other lanes:** SQLite's suites hold the same 8 by-value pins as DuckDB's; H2's hold the 6
-     it fails on identity alone (its two find tests and testMapInstance fail earlier, on lite's H2 dialect gaps).
-   - **channel A's other expected failures: NOT DONE.** Upstream's runner (`PureTestBuilderInterpreted`) swallows an
-     expected failure whose message contains the pinned text, so a wrapper never sees the message, and the raw
-     message carries per-run object ids, so a whole text cannot be given to upstream's `contains`. A whole pin needs a
-     wrapper that takes the pinned tests out of the list upstream is handed, runs them, and judges the normalized
-     whole message itself (the `IdentityPins` pattern), keeping the `ExclusionOneTest` list for the PCT report. Put to
-     the orchestrator as its own step: 583 expected failures over 14 lanes, three of them cloud lanes.
+6. **1g, whole messages in all three places**, as the orchestrator ruled: one generic mechanism, whole normalized
+   message equality after upstream's `contains` accepts, no fallback, and the lanes not yet pinned on ONE shrink-only
+   named list.
+   - **The list:** `pct/.../NotPinnedYet.LANES`, read by both channels; a lane on it keeps legend-pure's `contains` and
+     its runs print "NOT PINNED WHOLE YET" by name. Starting size **9**: postgres, mariadb, mysql, clickhouse, trino,
+     mongodb, databricks, snowflake, bigquery (the embedded-server and cloud lanes, whose sessions capture them when all
+     databases run). It is pinned exactly (`ChannelBLedgerTest.theNotPinnedYetListOnlyShrinks`): a lane leaves it with
+     its pins, and the ceiling moves down with it.
+   - **Channel A:** `WholeFailures.buildPCTTestSuite` builds each suite as legend-pure's builder does (the same test
+     collection, the same exclusions' validation, legend-pure's executor's logic) and, where the executor accepts an
+     expected failure by `contains`, holds its whole message, normalized (`WholeFailures.pinned`: per-run ids, line
+     breaks `<NL>`, tabs `<TAB>`), to the lane's row in `whole-failures.tsv`; a failure with no row fails by name. All 66
+     suite classes build through it. Captured from a run of this container: @WHOLEA@.
+   - **Channel B:** `ChannelBLedger` holds a row to the failure's whole detail, normalized the same way, on every lane
+     not on the list (`ChannelBLedgerTest.aWholeRowIsTheWholeDetail`). duckdb (4), duckdb-lite (59), h2 (29) and sqlite
+     (17) are whole: 51 captured from a run, 58 already the whole text; a second run held all of them. The other eight
+     lanes' 125 rows match by `contains`, named by the list.
+   - **The identity tests on other lanes:** SQLite's suites hold the DuckDB lane's 8 by-value pins; H2's the 6 it fails
+     on identity alone (its two find tests and testMapInstance fail earlier, on lite's H2 dialect gaps). Both lanes pass.
 7. **The guard blind spot (audit point 3).** `TypedCast` carries the chosen cast FUNCTION, not a boolean
    (`TypedCast.function`, as `TypedSlice` carries its own): `wire()` is read off it (the generic `castAsDeclared`,
    `Pure.CAST_AS_DECLARED_WIRE`). The type-checker no longer works a boolean out of the edition's choice; casts the
