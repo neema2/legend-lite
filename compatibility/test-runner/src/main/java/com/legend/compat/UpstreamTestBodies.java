@@ -442,9 +442,14 @@ public final class UpstreamTestBodies {
     private static TypedSpec oneRow(TypedSpec n, com.legend.compiler.spec.typed.TypedVariable row) {
         TypedSpec kids = n.mapChildren(k -> oneRow(k, row));
         return kids instanceof com.legend.compiler.spec.typed.TypedNativeCall c
-                && c.callee().qualifiedName().equals(com.legend.builtin.Pure.TO_ONE__T_MANY.qualifiedName())
+                && ONE_OF.contains(c.callee().qualifiedName())
                 && c.args().size() == 1 && c.args().get(0).equals(row) ? row : kids;
     }
+
+    /** {@code toOne}, and legend-engine's {@code toOneAsTheDatabase} its edition types it to. */
+    private static final java.util.Set<String> ONE_OF = java.util.Set.of(
+            com.legend.builtin.Pure.TO_ONE__T_MANY.qualifiedName(),
+            com.legend.builtin.Pure.TO_ONE_AS_THE_DATABASE__T_MANY.qualifiedName());
 
     /** {@code n} with each variable {@code nodes} names replaced by its node. */
     private static TypedSpec substituted(TypedSpec n, java.util.Map<String, TypedSpec> nodes) {
