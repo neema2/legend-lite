@@ -1,0 +1,4 @@
+//compatibility/test-runner:tests                                        FAILED in 68.6s
+//test-runner:runner_tests_testplan                                      FAILED in 72.9s
+Executed 2 out of 2 tests: 2 fail locally.
+EXIT 3

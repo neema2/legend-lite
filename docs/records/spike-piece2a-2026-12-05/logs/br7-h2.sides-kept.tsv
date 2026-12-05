@@ -1,0 +1,534 @@
+meta::pure::executionPlan::tests::testExecutionPlanGenerationForLambdaFromWithEnumMapping	assert	fold MESSAGE
+meta::pure::executionPlan::tests::testSubstringIndexingCorrectedByFeatureFlag	assert	fold MESSAGE
+meta::pure::tds::tests::extensions::testFirstNotNull	assertEquals	identity (instances)
+meta::relational::functions::sqlQueryToString::debugPrint::testSomeAST_thenIsWrapped	assertEquals	identity (instances)
+meta::relational::functions::sqlQueryToString::debugPrint::testWhenCaseEqualBooleanLit_thenBothWrapped	assertEquals	identity (instances)
+meta::relational::functions::sqlQueryToString::debugPrint::testWhenCaseEqualTrue_thenNoOp	assertEquals	identity (instances)
+meta::relational::functions::sqlQueryToString::debugPrint::testWhenCaseEqualYesNoLit_thenNoOp	assertEquals	identity (instances)
+meta::relational::functions::sqlQueryToString::debugPrint::testWhenCaseNestedByAnd_thenIsWrapped	assertEquals	identity (instances)
+meta::relational::functions::sqlQueryToString::debugPrint::testWhenCaseNestedByGroup_thenIsWrapped	assertEquals	identity (instances)
+meta::relational::functions::sqlQueryToString::debugPrint::testWhenCaseNestedByNot_thenIsWrapped	assertEquals	identity (instances)
+meta::relational::functions::sqlQueryToString::debugPrint::testWhenCaseNestedByOr_thenIsWrapped	assertEquals	identity (instances)
+meta::relational::functions::sqlQueryToString::debugPrint::testWhenJustCase_thenIsWrapped	assertEquals	identity (instances)
+meta::relational::functions::toPostgresModel::tests::testConvertAlias	assertEquals	identity (instances)
+meta::relational::functions::toPostgresModel::tests::testConvertColumnName	assertEquals	identity (instances)
+meta::relational::functions::toPostgresModel::tests::testConvertCommonTableExpressionReference	assertEquals	identity (instances)
+meta::relational::functions::toPostgresModel::tests::testConvertDynaFnToFunctionCall	assertEquals	identity (instances)
+meta::relational::functions::toPostgresModel::tests::testConvertDynaFnToLogicalExpression	assertEquals	identity (instances)
+meta::relational::functions::toPostgresModel::tests::testConvertDynaFnToPredicate	assertEquals	identity (instances)
+meta::relational::functions::toPostgresModel::tests::testConvertJoinStrings	assertEquals	identity (instances)
+meta::relational::functions::toPostgresModel::tests::testConvertLiteral	assertEquals	identity (instances)
+meta::relational::functions::toPostgresModel::tests::testConvertLiteralList	assertEquals	identity (instances)
+meta::relational::functions::toPostgresModel::tests::testConvertSelectSQLQueryWithCTE	assertEquals	identity (instances)
+meta::relational::functions::toPostgresModel::tests::testConvertSubqueryPredicates	assertEquals	identity (instances)
+meta::relational::functions::toPostgresModel::tests::testConvertTable	assertEquals	identity (instances)
+meta::relational::functions::toPostgresModel::tests::testConvertTableAliasColumn	assertEquals	identity (instances)
+meta::relational::functions::toPostgresModel::tests::testConvertTableAliasColumnName	assertEquals	identity (instances)
+meta::relational::functions::toPostgresModel::tests::testConvertTabularFunction	assertEquals	identity (instances)
+meta::relational::functions::toPostgresModel::tests::testConvertUnion	assertEquals	identity (instances)
+meta::relational::functions::toPostgresModel::tests::testConvertVarCrossSetPlaceHolder	assertEquals	identity (instances)
+meta::relational::functions::toPostgresModel::tests::testConvertVarPlaceHolder	assertEquals	identity (instances)
+meta::relational::functions::toPostgresModel::tests::testConvertVarSetPlaceHolder	assertEquals	identity (instances)
+meta::relational::functions::toPostgresModel::tests::testConvertWindowColumn	assertEquals	identity (instances)
+meta::relational::metamodel::execute::tests::testExecuteInDbToTDS	assertEquals	identity (instances)
+meta::relational::testDataGeneration::tests::alloy::testAlloyTestDatGenForNestedViews	assert	fold MESSAGE
+meta::relational::testDataGeneration::tests::alloy::testAlloyTestDatGenForNestedViews	quantified-assert	fold MESSAGE
+meta::relational::testDataGeneration::tests::alloy::testAlloyTestDatGenWithQuotedColumnsForViews	assert	fold MESSAGE
+meta::relational::testDataGeneration::tests::alloy::testAlloyTestDatGenWithQuotedColumnsForViews	quantified-assert	fold MESSAGE
+meta::relational::testDataGeneration::tests::alloy::testConstant_Alloy	assert	fold MESSAGE
+meta::relational::testDataGeneration::tests::alloy::testConstant_Alloy	quantified-assert	fold MESSAGE
+meta::relational::testDataGeneration::tests::alloy::testDataGenerationWithBiTemporalMilestoning_WithMilestoningDates_Alloy	assert	fold MESSAGE
+meta::relational::testDataGeneration::tests::alloy::testDataGenerationWithBiTemporalMilestoning_WithMilestoningDates_Alloy	quantified-assert	fold MESSAGE
+meta::relational::testDataGeneration::tests::alloy::testDataGenerationWithBusinessDateMilestoning_WithMilestoningDates_Alloy	assert	fold MESSAGE
+meta::relational::testDataGeneration::tests::alloy::testDataGenerationWithBusinessDateMilestoning_WithMilestoningDates_Alloy	quantified-assert	fold MESSAGE
+meta::relational::testDataGeneration::tests::alloy::testDataGenerationWithSnapshotMilestoning_WithMilestoningDates_Alloy	assert	fold MESSAGE
+meta::relational::testDataGeneration::tests::alloy::testDataGenerationWithSnapshotMilestoning_WithMilestoningDates_Alloy	quantified-assert	fold MESSAGE
+meta::relational::testDataGeneration::tests::alloy::testInheritanceMultipleLevel_Alloy	assert	fold MESSAGE
+meta::relational::testDataGeneration::tests::alloy::testInheritanceMultipleLevel_Alloy	quantified-assert	fold MESSAGE
+meta::relational::testDataGeneration::tests::alloy::testInheritanceMultipleTableJoin_Alloy	assert	fold MESSAGE
+meta::relational::testDataGeneration::tests::alloy::testInheritanceMultipleTableJoin_Alloy	quantified-assert	fold MESSAGE
+meta::relational::testDataGeneration::tests::alloy::testQualifier_Alloy	assert	fold MESSAGE
+meta::relational::testDataGeneration::tests::alloy::testQualifier_Alloy	quantified-assert	fold MESSAGE
+meta::relational::testDataGeneration::tests::alloy::testSelfJoin_Alloy	assert	fold MESSAGE
+meta::relational::testDataGeneration::tests::alloy::testSelfJoin_Alloy	quantified-assert	fold MESSAGE
+meta::relational::testDataGeneration::tests::alloy::testSimpleSingleTableWithNoDataToInsert_Alloy	assert	fold MESSAGE
+meta::relational::testDataGeneration::tests::alloy::testSimpleSingleTableWithNoDataToInsert_Alloy	quantified-assert	fold MESSAGE
+meta::relational::testDataGeneration::tests::alloy::testSimpleSingleTable_Alloy	assert	fold MESSAGE
+meta::relational::testDataGeneration::tests::alloy::testSimpleSingleTable_Alloy	quantified-assert	fold MESSAGE
+meta::relational::testDataGeneration::tests::alloy::testSimpleTableToViewJoin_Alloy	assert	fold MESSAGE
+meta::relational::testDataGeneration::tests::alloy::testSimpleTableToViewJoin_Alloy	quantified-assert	fold MESSAGE
+meta::relational::testDataGeneration::tests::alloy::testSimpleTwoTableMultipleStartRows_Alloy	assert	fold MESSAGE
+meta::relational::testDataGeneration::tests::alloy::testSimpleTwoTableMultipleStartRows_Alloy	quantified-assert	fold MESSAGE
+meta::relational::testDataGeneration::tests::alloy::testSimpleTwoTable_Alloy	assert	fold MESSAGE
+meta::relational::testDataGeneration::tests::alloy::testSimpleTwoTable_Alloy	quantified-assert	fold MESSAGE
+meta::relational::testDataGeneration::tests::alloy::testSimpleViewRootToJoin_Alloy	assert	fold MESSAGE
+meta::relational::testDataGeneration::tests::alloy::testSimpleViewRootToJoin_Alloy	quantified-assert	fold MESSAGE
+meta::relational::testDataGeneration::tests::alloy::testTableToTDSMultipleJoins	assert	fold MESSAGE
+meta::relational::testDataGeneration::tests::alloy::testTableToTDSMultipleJoins	quantified-assert	fold MESSAGE
+meta::relational::testDataGeneration::tests::alloy::testTableToTdsWithConcatenate	assert	fold MESSAGE
+meta::relational::testDataGeneration::tests::alloy::testTableToTdsWithConcatenate	quantified-assert	fold MESSAGE
+meta::relational::testDataGeneration::tests::alloy::testTableToTdsWithJoinAndUnion	assert	fold MESSAGE
+meta::relational::testDataGeneration::tests::alloy::testTableToTdsWithJoinAndUnion	quantified-assert	fold MESSAGE
+meta::relational::testDataGeneration::tests::alloy::testUnionToUnionMultipleLevelsWithStringHashing_Alloy	assert	fold MESSAGE
+meta::relational::testDataGeneration::tests::alloy::testUnionToUnionMultipleLevelsWithStringHashing_Alloy	quantified-assert	fold MESSAGE
+meta::relational::testDataGeneration::tests::alloy::testUnionToUnionMultipleLevels_Alloy	assert	fold MESSAGE
+meta::relational::testDataGeneration::tests::alloy::testUnionToUnionMultipleLevels_Alloy	quantified-assert	fold MESSAGE
+meta::relational::testDataGeneration::tests::alloy::testViewChild_Alloy	assert	fold MESSAGE
+meta::relational::testDataGeneration::tests::alloy::testViewChild_Alloy	quantified-assert	fold MESSAGE
+meta::relational::testDataGeneration::tests::alloy::testViewEmbeddedInChainedJoin_Alloy	assert	fold MESSAGE
+meta::relational::testDataGeneration::tests::alloy::testViewEmbeddedInChainedJoin_Alloy	quantified-assert	fold MESSAGE
+meta::relational::testDataGeneration::tests::testConstant	assert	fold MESSAGE
+meta::relational::testDataGeneration::tests::testConstant	quantified-assert	fold MESSAGE
+meta::relational::testDataGeneration::tests::testDataGenerationWithBiTemporalMilestoning	assert	fold MESSAGE
+meta::relational::testDataGeneration::tests::testDataGenerationWithBiTemporalMilestoning	quantified-assert	fold MESSAGE
+meta::relational::testDataGeneration::tests::testDataGenerationWithBiTemporalMilestoning_WithMilestoningDates	assert	fold MESSAGE
+meta::relational::testDataGeneration::tests::testDataGenerationWithBiTemporalMilestoning_WithMilestoningDates	quantified-assert	fold MESSAGE
+meta::relational::testDataGeneration::tests::testDataGenerationWithBusinessDateMilestoning	assert	fold MESSAGE
+meta::relational::testDataGeneration::tests::testDataGenerationWithBusinessDateMilestoning	quantified-assert	fold MESSAGE
+meta::relational::testDataGeneration::tests::testDataGenerationWithSnapshotMilestoning	assert	fold MESSAGE
+meta::relational::testDataGeneration::tests::testDataGenerationWithSnapshotMilestoning	quantified-assert	fold MESSAGE
+meta::relational::testDataGeneration::tests::testDataGenerationWithSnapshotMilestoning_WithMilestoningDates	assert	fold MESSAGE
+meta::relational::testDataGeneration::tests::testDataGenerationWithSnapshotMilestoning_WithMilestoningDates	quantified-assert	fold MESSAGE
+meta::relational::testDataGeneration::tests::testInheritanceMultipleLevel	assert	fold MESSAGE
+meta::relational::testDataGeneration::tests::testInheritanceMultipleLevel	quantified-assert	fold MESSAGE
+meta::relational::testDataGeneration::tests::testInheritanceMultipleTableJoin	assert	fold MESSAGE
+meta::relational::testDataGeneration::tests::testInheritanceMultipleTableJoin	quantified-assert	fold MESSAGE
+meta::relational::testDataGeneration::tests::testQualifier	assert	fold MESSAGE
+meta::relational::testDataGeneration::tests::testQualifier	quantified-assert	fold MESSAGE
+meta::relational::testDataGeneration::tests::testSelfJoin	assert	fold MESSAGE
+meta::relational::testDataGeneration::tests::testSelfJoin	quantified-assert	fold MESSAGE
+meta::relational::testDataGeneration::tests::testSimpleSingleTable	assert	fold MESSAGE
+meta::relational::testDataGeneration::tests::testSimpleSingleTable	quantified-assert	fold MESSAGE
+meta::relational::testDataGeneration::tests::testSimpleSingleTableWithNoDataToInsert	assert	fold MESSAGE
+meta::relational::testDataGeneration::tests::testSimpleSingleTableWithNoDataToInsert	quantified-assert	fold MESSAGE
+meta::relational::testDataGeneration::tests::testSimpleTableToViewJoin	assert	fold MESSAGE
+meta::relational::testDataGeneration::tests::testSimpleTableToViewJoin	quantified-assert	fold MESSAGE
+meta::relational::testDataGeneration::tests::testSimpleTwoTable	assert	fold MESSAGE
+meta::relational::testDataGeneration::tests::testSimpleTwoTable	quantified-assert	fold MESSAGE
+meta::relational::testDataGeneration::tests::testSimpleTwoTableMultipleStartRows	assert	fold MESSAGE
+meta::relational::testDataGeneration::tests::testSimpleTwoTableMultipleStartRows	quantified-assert	fold MESSAGE
+meta::relational::testDataGeneration::tests::testSimpleViewRoot	assert	fold MESSAGE
+meta::relational::testDataGeneration::tests::testSimpleViewRoot	quantified-assert	fold MESSAGE
+meta::relational::testDataGeneration::tests::testSimpleViewRootToJoin	assert	fold MESSAGE
+meta::relational::testDataGeneration::tests::testSimpleViewRootToJoin	quantified-assert	fold MESSAGE
+meta::relational::testDataGeneration::tests::testTableToTDSMultipleJoins	assert	fold MESSAGE
+meta::relational::testDataGeneration::tests::testTableToTDSMultipleJoins	quantified-assert	fold MESSAGE
+meta::relational::testDataGeneration::tests::testTableToTDSSimple	assert	fold MESSAGE
+meta::relational::testDataGeneration::tests::testTableToTDSSimple	quantified-assert	fold MESSAGE
+meta::relational::testDataGeneration::tests::testTableToTdsWithAppliedFunctions	assert	fold MESSAGE
+meta::relational::testDataGeneration::tests::testTableToTdsWithAppliedFunctions	quantified-assert	fold MESSAGE
+meta::relational::testDataGeneration::tests::testTableToTdsWithConcatenate	assert	fold MESSAGE
+meta::relational::testDataGeneration::tests::testTableToTdsWithConcatenate	quantified-assert	fold MESSAGE
+meta::relational::testDataGeneration::tests::testTableToTdsWithGroupBy	assert	fold MESSAGE
+meta::relational::testDataGeneration::tests::testTableToTdsWithGroupBy	quantified-assert	fold MESSAGE
+meta::relational::testDataGeneration::tests::testTableToTdsWithJoinAndOLAPGroupBy	assert	fold MESSAGE
+meta::relational::testDataGeneration::tests::testTableToTdsWithJoinAndOLAPGroupBy	quantified-assert	fold MESSAGE
+meta::relational::testDataGeneration::tests::testTableToTdsWithJoinAndUnion	assert	fold MESSAGE
+meta::relational::testDataGeneration::tests::testTableToTdsWithJoinAndUnion	quantified-assert	fold MESSAGE
+meta::relational::testDataGeneration::tests::testTableToTdsWithJoinToSameTable	assert	fold MESSAGE
+meta::relational::testDataGeneration::tests::testTableToTdsWithJoinToSameTable	quantified-assert	fold MESSAGE
+meta::relational::testDataGeneration::tests::testUnion	assert	fold MESSAGE
+meta::relational::testDataGeneration::tests::testUnion	quantified-assert	fold MESSAGE
+meta::relational::testDataGeneration::tests::testUnionToUnion	assert	fold MESSAGE
+meta::relational::testDataGeneration::tests::testUnionToUnion	quantified-assert	fold MESSAGE
+meta::relational::testDataGeneration::tests::testUnionToUnionMultipleLevels	assert	fold MESSAGE
+meta::relational::testDataGeneration::tests::testUnionToUnionMultipleLevels	quantified-assert	fold MESSAGE
+meta::relational::testDataGeneration::tests::testUnionToUnionMultipleLevelsWithStringHashing	assert	fold MESSAGE
+meta::relational::testDataGeneration::tests::testUnionToUnionMultipleLevelsWithStringHashing	quantified-assert	fold MESSAGE
+meta::relational::testDataGeneration::tests::testUnionViewOnView	assert	fold MESSAGE
+meta::relational::testDataGeneration::tests::testUnionViewOnView	quantified-assert	fold MESSAGE
+meta::relational::testDataGeneration::tests::testViewEmbeddedInChainedJoin	assert	fold MESSAGE
+meta::relational::testDataGeneration::tests::testViewEmbeddedInChainedJoin	quantified-assert	fold MESSAGE
+meta::relational::tests::advanced::forced::structure::testQualifierQuery	assertSize	instances
+meta::relational::tests::advanced::forced::structure::testQualifierQueryWithOr	assertSize	instances
+meta::relational::tests::advanced::structure::testQualifierQuery	assertSize	instances
+meta::relational::tests::advanced::structure::testQualifierQueryWithOr	assertSize	instances
+meta::relational::tests::aggregationAware::testRewrite::objectGroupBy::testRewriteEmployeeToSales	assertEmpty	instances
+meta::relational::tests::aggregationAware::testRewrite::objectGroupBy::testRewriteEmployeeToSalesBackToEmployee	assertEmpty	instances
+meta::relational::tests::aggregationAware::testRewrite::objectGroupBy::testRewriteEmployeeToSalesToProduct	assertEmpty	instances
+meta::relational::tests::aggregationAware::testRewrite::objectGroupBy::testRewriteEmployeeToSalesToProductToProdLine	assertEmpty	instances
+meta::relational::tests::aggregationAware::testRewriteAsNOP::nonAggregationAware::testRewriteFilter	assertEmpty	instances
+meta::relational::tests::aggregationAware::testRewriteAsNOP::nonAggregationAware::testRewriteGetAllQuery	assertEmpty	instances
+meta::relational::tests::aggregationAware::testRewriteAsNOP::nonAggregationAware::testRewriteProjectCol	assertEmpty	instances
+meta::relational::tests::aggregationAware::testRewriteAsNOP::nonAggregationAware::testRewriteProjectColMulti	assertEmpty	instances
+meta::relational::tests::aggregationAware::testRewriteAsNOP::nonAggregationAware::testRewriteProjectFunction	assertEmpty	instances
+meta::relational::tests::aggregationAware::testRewriteAsNOP::nonAggregationAware::testRewriteProjectFunctionMulti	assertEmpty	instances
+meta::relational::tests::aggregationAware::testRewriteAsNOP::nonAggregationAware::testRewriteTDSGroupBy	assertEmpty	instances
+meta::relational::tests::aggregationAware::testRewriteAsNOP::nonAggregationAware::testRewriteTDSOperation	assertEmpty	instances
+meta::relational::tests::ddl::dropAndCreateTable	assertEquals	identity (instances)
+meta::relational::tests::ddl::findTableByName	assertNotEmpty	fold MESSAGE
+meta::relational::tests::ddl::findTableByName	assertNotEmpty	instances
+meta::relational::tests::ddl::testSetupDataSqlGeneration	assertSameElements	effect
+meta::relational::tests::ddl::testSetupDataSqlGenerationWithColumnValueHasDelimiterAndQuotes	assertSameElements	effect
+meta::relational::tests::ddl::testSetupDataSqlGenerationWithDataAsString	assertSameElements	effect
+meta::relational::tests::fromMapping::testEnumProjection	assertSameElements	identity (instances)
+meta::relational::tests::functions::fetchDbMetaData::testFetchDbColumnsMetaData	assertContains	instances
+meta::relational::tests::functions::pureToSqlQuery::calendarAggregations::testPywaDateRange	assertEquals	identity (instances)
+meta::relational::tests::functions::pureToSqlQuery::testFindFunctionSequenceMultiplicity	assertEquals	identity (instances)
+meta::relational::tests::functions::sqlstring::testCbrt	meta::pure::functions::asserts::assertEquals	fold MESSAGE
+meta::relational::tests::functions::sqlstring::testDayOfYear	meta::pure::functions::asserts::assertEquals	fold MESSAGE
+meta::relational::tests::functions::sqlstring::testLeftRight	meta::pure::functions::asserts::assertEquals	fold MESSAGE
+meta::relational::tests::functions::sqlstring::testPad	meta::pure::functions::asserts::assertEquals	fold MESSAGE
+meta::relational::tests::functions::sqlstring::testToSQLStringWithAggregation	assert	fold MESSAGE
+meta::relational::tests::functions::sqlstring::testToSQLStringWithAggregation	assertEquals	fold MESSAGE
+meta::relational::tests::functions::sqlstring::testToSqlGenerationFirstDayOfMonth	meta::pure::functions::asserts::assertEquals	fold MESSAGE
+meta::relational::tests::functions::sqlstring::testToSqlGenerationFirstDayOfThisYear	meta::pure::functions::asserts::assertEquals	fold MESSAGE
+meta::relational::tests::functions::sqlstring::testToSqlGenerationFirstDayOfWeek	meta::pure::functions::asserts::assertEquals	fold MESSAGE
+meta::relational::tests::functions::sqlstring::testToSqlGenerationFirstDayOfYear	meta::pure::functions::asserts::assertEquals	fold MESSAGE
+meta::relational::tests::functions::sqlstring::testToSqlGenerationMonth	meta::pure::functions::asserts::assertEquals	fold MESSAGE
+meta::relational::tests::functions::sqlstring::testTrim	meta::pure::functions::asserts::assertEquals	fold MESSAGE
+meta::relational::tests::getter::testGetterTwice	assertSize	instances
+meta::relational::tests::groupBy::testAggFunctionUsingMultipleSetImplementation	assertEquals	identity (instances)
+meta::relational::tests::groupBy::testAggToManyWithFilter	assertEquals	identity (instances)
+meta::relational::tests::groupBy::testAggToManyWithMaxDate	assertSameElements	identity (instances)
+meta::relational::tests::groupBy::testAggToManyWithMaxInteger	assertSameElements	identity (instances)
+meta::relational::tests::groupBy::testAggToManyWithMinDate	assertSameElements	identity (instances)
+meta::relational::tests::groupBy::testAggToManyWithMinInteger	assertSameElements	identity (instances)
+meta::relational::tests::groupBy::testFilterWithQualifiedProperty	assertEquals	identity (instances)
+meta::relational::tests::groupBy::testGroupByEmptyColsNonTerminalOperation	assertEquals	identity (instances)
+meta::relational::tests::groupBy::testGroupByWithJoinH2	assertEquals	identity (instances)
+meta::relational::tests::groupBy::testJoinStringsTwiceWithAssociation	assertSameElements	identity (instances)
+meta::relational::tests::groupBy::testMax	assertEquals	identity (instances)
+meta::relational::tests::groupBy::testMin	assertEquals	identity (instances)
+meta::relational::tests::groupBy::testSimple	assertEquals	identity (instances)
+meta::relational::tests::groupBy::testSimpleJoinStrings	assertEquals	identity (instances)
+meta::relational::tests::groupBy::testSimpleOneAggInAnArray	assertEquals	identity (instances)
+meta::relational::tests::groupBy::testSimpleTwoAggs	assertEquals	identity (instances)
+meta::relational::tests::groupBy::testSimpleWithFilter	assertEquals	identity (instances)
+meta::relational::tests::groupBy::testStdDevPopulation	assertEquals	identity (instances)
+meta::relational::tests::groupBy::testStdDevSample	assertEquals	identity (instances)
+meta::relational::tests::groupBy::testUniqueValueOnly2	assertSameElements	identity (instances)
+meta::relational::tests::groupBy::testUniqueValueOnly3	assertSameElements	identity (instances)
+meta::relational::tests::groupBy::testUniqueValueOnly4	assertSameElements	identity (instances)
+meta::relational::tests::groupBy::testUsingAFunctionInTheMapLambdaAndAMultiplyInTheAggregation	assertEquals	identity (instances)
+meta::relational::tests::groupBy::testUsingAMultiplyInTheAggregation	assertEquals	identity (instances)
+meta::relational::tests::groupBy::testUsingAnAssociationInTheMapFunction	assertEquals	identity (instances)
+meta::relational::tests::groupBy::testUsingAnAssociationInTheMapFunctionNestedInAFunctionAndTwoGroupBysUsingOneAssociation	assertEquals	identity (instances)
+meta::relational::tests::groupBy::testUsingFunctionInMapLambdaTakingAFirstParameterThatMustBeProcessed	assertEquals	identity (instances)
+meta::relational::tests::groupBy::testUsingFunctionInMapLambdaTakingAParameter	assertEquals	identity (instances)
+meta::relational::tests::groupBy::testUsingFunctionInMapLambdaTakingAParameterPartial	assertEquals	identity (instances)
+meta::relational::tests::groupBy::testUsingFunctionInMapLambdaTakingAPathParameterPartial	assertEquals	identity (instances)
+meta::relational::tests::groupBy::testVariancePopulation	assertEquals	identity (instances)
+meta::relational::tests::groupBy::testVarianceSample	assertEquals	identity (instances)
+meta::relational::tests::map::testFilter	assertSize	instances
+meta::relational::tests::map::testFilterPostMapWithObject	assertSize	instances
+meta::relational::tests::map::testFilterThenMapAndReturnObject	assertSize	instances
+meta::relational::tests::mapping::boolean::testGet	assertSize	instances
+meta::relational::tests::mapping::boolean::testQuery	assertSize	instances
+meta::relational::tests::mapping::dataType::testSimpleTypeMapping	assertSize	instances
+meta::relational::tests::mapping::dataType::testSimpleTypeMappingBooleanFalse	assertSize	instances
+meta::relational::tests::mapping::dataType::testSimpleTypeMappingNulls	assertEquals	identity (instances)
+meta::relational::tests::mapping::dataType::testSimpleTypeMappingNulls	assertSize	instances
+meta::relational::tests::mapping::dates::datetime::testGet	assertSize	instances
+meta::relational::tests::mapping::dates::datetime::testQuery	assertSize	instances
+meta::relational::tests::mapping::dates::strictdate::testGet	assertSize	instances
+meta::relational::tests::mapping::dates::strictdate::testProject	assertEquals	identity (instances)
+meta::relational::tests::mapping::dates::strictdate::testQuery	assertSize	instances
+meta::relational::tests::mapping::dynajoin::testFilterOnJoinWithAggregateFunction	assertSize	instances
+meta::relational::tests::mapping::dynajoin::testFilterOnJoinWithAggregateFunctionWithProject	assertEquals	identity (instances)
+meta::relational::tests::mapping::dynajoin::testJoinWithAggregateFunction	assertSize	instances
+meta::relational::tests::mapping::dynajoin::testSelfJoinWithAggregateFunction	assertSize	instances
+meta::relational::tests::mapping::enumeration::testEnumMappings	assertEquals	identity (instances)
+meta::relational::tests::mapping::enumeration::testEnumMappingsWithInclude	assertEquals	identity (instances)
+meta::relational::tests::mapping::enumeration::testEnumTheSame	assertEquals	identity (instances)
+meta::relational::tests::mapping::enumeration::testMapping	assertEquals	identity (instances)
+meta::relational::tests::mapping::enumeration::testMapping	assertSize	instances
+meta::relational::tests::mapping::enumeration::testNestedCaseFlattensToSingleCase	assertSize	instances
+meta::relational::tests::mapping::enumeration::testNestedIfFlattensToSingleCase	assertSize	instances
+meta::relational::tests::mapping::extend::mainTable::testMainTableForB1	assertEquals	identity (instances)
+meta::relational::tests::mapping::extend::mainTable::testMainTableForB2	assertEquals	identity (instances)
+meta::relational::tests::mapping::extend::mainTable::testMainTableForC1	assertEquals	identity (instances)
+meta::relational::tests::mapping::extend::mainTable::testMainTableForC2	assertEquals	identity (instances)
+meta::relational::tests::mapping::inheritance::relational::testGetAll	assertSameElements	identity (instances)
+meta::relational::tests::mapping::inheritance::relational::union::testGetAll	assertSameElements	identity (instances)
+meta::relational::tests::mapping::innerjoin::isolation::testIsolationOfInnerJoins	assertSameElements	identity (instances)
+meta::relational::tests::mapping::join::testJoinInPropertyMapping	assertSize	instances
+meta::relational::tests::mapping::join::testJoinInPropertyMappingAndJoinInQuery	assertSize	instances
+meta::relational::tests::mapping::join::testJoinInPropertyMappingAndJoinInQueryWithGrouping	assertSize	instances
+meta::relational::tests::mapping::join::testJoinInPropertyMappingDeep	assertSize	instances
+meta::relational::tests::mapping::join::testJoinInPropertyMappingQuery	assertSize	instances
+meta::relational::tests::mapping::join::testJoinInPropertyMappingUsingIncludes	assertSize	instances
+meta::relational::tests::mapping::join::testJoinInPropertyMappingUsingNestedIncludes	assertSize	instances
+meta::relational::tests::mapping::join::testMultipleJoinsInPropertyMapping	assertSize	instances
+meta::relational::tests::mapping::join::testMultipleJoinsInPropertyMappingWithDateInJoin	assertSize	instances
+meta::relational::tests::mapping::join::testMultipleJoinsInPropertyMappingWithDatesInClass	assertSize	instances
+meta::relational::tests::mapping::join::testTwoJoinsInPropertyMappingAndJoinInQueryWithGrouping	assertSize	instances
+meta::relational::tests::mapping::join::testTwoJoinsInPropertyMultipleParenthesisMappingAndJoinInQueryWithGrouping	assertSize	instances
+meta::relational::tests::mapping::relation::testAutoInferPKEmptyForAggregate	assertEquals	identity (instances)
+meta::relational::tests::mapping::relation::testAutoInferPKEmptyForConcatenate	assertEquals	identity (instances)
+meta::relational::tests::mapping::relation::testAutoInferPKEmptyForNonAccessorLeaf	assertEquals	identity (instances)
+meta::relational::tests::mapping::relation::testAutoInferPKEmptyForPivot	assertEquals	identity (instances)
+meta::relational::tests::mapping::relation::testAutoInferPKThroughExtendThenSelectDroppingPK	assertEquals	identity (instances)
+meta::relational::tests::mapping::relation::testAutoInferPKThroughGroupByThenSelectDroppingPK	assertEquals	identity (instances)
+meta::relational::tests::mapping::relation::testAutoInferPKThroughRenameThenSelectDroppingPK	assertEquals	identity (instances)
+meta::relational::tests::mapping::relation::testAutoInferPKThroughSelectDroppingPK	assertEquals	identity (instances)
+meta::relational::tests::mapping::selfJoin::testSelfJoinPropertyMapping	assertSameElements	identity (instances)
+meta::relational::tests::mapping::selfJoin::testSelfJoinPropertyMappingWithDynaFunction	assertEquals	identity (instances)
+meta::relational::tests::mapping::subType::testSubTypeMappingValidWhenMappedExplicitly	assertSize	instances
+meta::relational::tests::mapping::tree::testJoinIsolationDeeperTwoIsolations_LeftOuterLeftOuterThenInner	assertEquals	identity (instances)
+meta::relational::tests::mapping::tree::testJoinIsolationDeeper_LeftOuterLeftOuterThenInner	assertEquals	identity (instances)
+meta::relational::tests::mapping::union::biTemporal::testBiTemporalUnionAsJoinTarget_correlatedSubqueryQuoting	assert	fold MESSAGE
+meta::relational::tests::mapping::union::biTemporal::testBiTemporalUnionJoin_milestoningColumnInOnClause	assert	fold MESSAGE
+meta::relational::tests::mapping::union::multipleChainedJoins::testUnionWithChainedJoinsAcross2SetsV1	assertSameElements	identity (instances)
+meta::relational::tests::mapping::union::multipleChainedJoins::testUnionWithChainedJoinsAcross2SetsV2	assertSameElements	identity (instances)
+meta::relational::tests::mapping::union::multipleChainedJoins::testUnionWithChainedJoinsAcross2SetsV3	assertSameElements	identity (instances)
+meta::relational::tests::mapping::union::multipleChainedJoins::testUnionWithChainedJoinsAcross2SetsV4	assertSameElements	identity (instances)
+meta::relational::tests::mapping::union::multipleChainedJoins::testUnionWithChainedJoinsAcross2SetsV5	assertSameElements	identity (instances)
+meta::relational::tests::mapping::union::multipleChainedJoins::testUnionWithChainedJoinsAcross3SetsV1	assertSameElements	identity (instances)
+meta::relational::tests::mapping::union::multipleChainedJoins::testUnionWithChainedJoinsAcross3SetsV2	assertSameElements	identity (instances)
+meta::relational::tests::mapping::union::multipleChainedJoins::testUnionWithChainedJoinsAcross3SetsV3	assertSameElements	identity (instances)
+meta::relational::tests::mapping::union::multipleChainedJoins::testUnionWithChainedJoinsAcross3SetsV4	assertSameElements	identity (instances)
+meta::relational::tests::mapping::union::multipleChainedJoins::testUnionWithChainedJoinsAcross3SetsV5	assertSameElements	identity (instances)
+meta::relational::tests::mapping::union::multipleChainedJoins::testUnionWithChainedJoinsAcross4SetsV1	assertSameElements	identity (instances)
+meta::relational::tests::mapping::union::multipleChainedJoins::testUnionWithChainedJoinsAcross4SetsV2	assertSameElements	identity (instances)
+meta::relational::tests::mapping::union::multipleChainedJoins::testUnionWithChainedJoinsAcross4SetsV3	assertSameElements	identity (instances)
+meta::relational::tests::mapping::union::multipleChainedJoins::testUnionWithChainedJoinsAcross4SetsV4	assertSameElements	identity (instances)
+meta::relational::tests::mapping::union::multipleChainedJoins::testUnionWithChainedJoinsAcross4SetsV5	assertSameElements	identity (instances)
+meta::relational::tests::mapping::union::sqlQueryMerging::testSQLQueryMergingForFilters	assertSameElements	identity (instances)
+meta::relational::tests::mapping::union::sqlQueryMerging::testSQLQueryMergingForFiltersAndProjections	assertSameElements	identity (instances)
+meta::relational::tests::mapping::union::sqlQueryMerging::testSQLQueryMergingForFiltersAndProjectionsDeep	assertSameElements	identity (instances)
+meta::relational::tests::mapping::union::sqlQueryMerging::testSQLQueryMergingForFiltersDeep	assertSameElements	identity (instances)
+meta::relational::tests::mapping::union::sqlQueryMerging::testSQLQueryMergingForInnerJoins	assertSameElements	identity (instances)
+meta::relational::tests::mapping::union::sqlQueryMerging::testSQLQueryMergingForInnerJoins2	assertSameElements	identity (instances)
+meta::relational::tests::mapping::union::sqlQueryMerging::testSQLQueryMergingForProjections	assertSameElements	identity (instances)
+meta::relational::tests::mapping::union::sqlQueryMerging::testSQLQueryMergingForProjectionsDeep	assertSameElements	identity (instances)
+meta::relational::tests::milestoning::businessdate::testCalculationOnBusinessDateInGetAll	assertEquals	identity (instances)
+meta::relational::tests::milestoning::businessdate::testViewChainsWithBusinessDate	meta::relational::functions::asserts::assertSameSQL	at
+meta::relational::tests::milestoning::processingSnapshot::testAllVersionInRangeForProcessingSnapshotMilestoning	assertEquals	identity (instances)
+meta::relational::tests::milestoning::processingSnapshot::testDateTimeMilestoningParam	assertEquals	identity (instances)
+meta::relational::tests::milestoning::processingSnapshot::testDateTimeMilestoningParamPropagation	assertEquals	identity (instances)
+meta::relational::tests::milestoning::processingSnapshot::testDateTimeMilestoningParamUnion	assertSameElements	identity (instances)
+meta::relational::tests::milestoning::processingSnapshot::testDateTimeVariableMilestoningParam	assertEquals	identity (instances)
+meta::relational::tests::milestoning::processingSnapshot::testDateTimeVariableMilestoningParamPropagation	assertEquals	identity (instances)
+meta::relational::tests::milestoning::processingSnapshot::testDateTimeVariableMilestoningParamUnion	assertSameElements	identity (instances)
+meta::relational::tests::milestoning::processingSnapshot::testQueryOnNonTemporalRootWithTemporalProperty	assertEquals	identity (instances)
+meta::relational::tests::milestoning::processingSnapshot::testQueryOnTemporalRoot	assertEquals	identity (instances)
+meta::relational::tests::milestoning::processingSnapshot::testQueryWithPropagationOnNonTemporalRootWithTemporalProperty	assertEquals	identity (instances)
+meta::relational::tests::milestoning::processingSnapshot::testQueryWithPropagationOnTemporalRoot	assertEquals	identity (instances)
+meta::relational::tests::milestoning::processingSnapshot::testUnionQueryOnNonTemporalRootWithTemporalProperty	assertSameElements	identity (instances)
+meta::relational::tests::milestoning::processingSnapshot::testUnionQueryOnTemporalRoot	assertSameElements	identity (instances)
+meta::relational::tests::milestoning::processingSnapshot::testUnionQueryWithPropagationOnNonTemporalRootWithTemporalProperty	assertSameElements	identity (instances)
+meta::relational::tests::milestoning::processingSnapshot::testUnionQueryWithPropagationOnTemporalRoot	assertSameElements	identity (instances)
+meta::relational::tests::milestoning::projection::testMilestoningColumnProjectionWithNonMilestonedTable	assertSameElements	identity (instances)
+meta::relational::tests::milestoning::snapshot::testAllVersionInRangeForBuisnessSnapshotMilestoning	assertEquals	identity (instances)
+meta::relational::tests::milestoning::snapshot::testDateTimeMilestoningParam	assertEquals	identity (instances)
+meta::relational::tests::milestoning::snapshot::testDateTimeMilestoningParamPropagation	assertEquals	identity (instances)
+meta::relational::tests::milestoning::snapshot::testDateTimeMilestoningParamUnion	assertSameElements	identity (instances)
+meta::relational::tests::milestoning::snapshot::testDateTimeVariableMilestoningParam	assertEquals	identity (instances)
+meta::relational::tests::milestoning::snapshot::testDateTimeVariableMilestoningParamPropagation	assertEquals	identity (instances)
+meta::relational::tests::milestoning::snapshot::testDateTimeVariableMilestoningParamUnion	assertSameElements	identity (instances)
+meta::relational::tests::milestoning::snapshot::testQueryOnNonTemporalRootWithTemporalProperty	assertEquals	identity (instances)
+meta::relational::tests::milestoning::snapshot::testQueryOnTemporalRoot	assertEquals	identity (instances)
+meta::relational::tests::milestoning::snapshot::testQueryWithPropagationOnNonTemporalRootWithTemporalProperty	assertEquals	identity (instances)
+meta::relational::tests::milestoning::snapshot::testQueryWithPropagationOnTemporalRoot	assertEquals	identity (instances)
+meta::relational::tests::milestoning::snapshot::testUnionQueryOnNonTemporalRootWithTemporalProperty	assertSameElements	identity (instances)
+meta::relational::tests::milestoning::snapshot::testUnionQueryOnTemporalRoot	assertSameElements	identity (instances)
+meta::relational::tests::milestoning::snapshot::testUnionQueryWithPropagationOnNonTemporalRootWithTemporalProperty	assertSameElements	identity (instances)
+meta::relational::tests::milestoning::snapshot::testUnionQueryWithPropagationOnTemporalRoot	assertSameElements	identity (instances)
+meta::relational::tests::postProcessor::testToSqlStringReplaceTablesPostProcessor	meta::relational::functions::asserts::assertSameSQL	at
+meta::relational::tests::projection::enumeration::testProjectWithIfWhereBothSidesUseTheSameEnumMapping	assertEquals	identity (instances)
+meta::relational::tests::projection::enumeration::testProjectWithIfWhereOneSideIsEnumLiteral	assertEquals	identity (instances)
+meta::relational::tests::projection::enumeration::testProjectionWithEnumThroughAssociation	assertEquals	identity (instances)
+meta::relational::tests::projection::filter::greaterThan::testGreaterThanWithOptionalProperty	assertSameElements	identity (instances)
+meta::relational::tests::projection::filter::in::H2Test	assertSameElements	identity (instances)
+meta::relational::tests::projection::filter::in::H2Test	assertSize	instances
+meta::relational::tests::projection::filter::in::testInWithDynaFunction	assertSameElements	identity (instances)
+meta::relational::tests::projection::filter::testChainedFiltersQuery	assertSize	instances
+meta::relational::tests::projection::filter::testIsNotNullColumn	assertSameElements	identity (instances)
+meta::relational::tests::projection::function::concatenate::testConcatenateClassJoin	assertSameElements	identity (instances)
+meta::relational::tests::projection::function::date::testDateDiffZeroToOne	assertSameElements	identity (instances)
+meta::relational::tests::projection::function::date::testDayOfMonth	assertSameElements	identity (instances)
+meta::relational::tests::projection::function::date::testMonthNumberZeroToOne	assertSameElements	identity (instances)
+meta::relational::tests::projection::function::date::testWeekOfYearWithZeroToOne	assertSameElements	identity (instances)
+meta::relational::tests::projection::function::date::testYearZeroToOne	assertSameElements	identity (instances)
+meta::relational::tests::projection::functionvariables::testVariableReferenceInFilterWithSameNameAsThatInParentProject	assert	fold MESSAGE
+meta::relational::tests::projection::functionvariables::testVariableReferenceInMapWithNestedFilter	assert	fold MESSAGE
+meta::relational::tests::projection::functionvariables::testVariableReferenceInMapWithSameNameAsThatInParentProject	assert	fold MESSAGE
+meta::relational::tests::projection::qualifier::testFilterInQualifierWithFilterInMappingInAggGroupBy	assertEquals	identity (instances)
+meta::relational::tests::projection::qualifier::testFilterInQualifierWithFilterInMappingInProjectGroupBy	assertEquals	identity (instances)
+meta::relational::tests::query::association::mixed::testAssociationMixed	assertSize	instances
+meta::relational::tests::query::association::mixed::testAssociationMixedDeep	assertSize	instances
+meta::relational::tests::query::association::toMany::testAssociationToMany	assertSize	instances
+meta::relational::tests::query::association::toMany::testAssociationToManyNotExists	assertSize	instances
+meta::relational::tests::query::association::toMany::testAssociationToManyWithBoolean	assertSize	instances
+meta::relational::tests::query::association::toMany::testAssociationToManyWithConstantPredicate	assertSize	instances
+meta::relational::tests::query::association::toMany::testAssociationToManyWithTwoSeparateExists	assertSize	instances
+meta::relational::tests::query::association::toMany::testTwoAssociationsToManyDeep	assertSize	instances
+meta::relational::tests::query::association::toMany::testTwoAssociationsToManyDeepWithOr	assertSize	instances
+meta::relational::tests::query::association::toOne::testAssociationToOne	assertSize	instances
+meta::relational::tests::query::association::toOne::testAssociationToOneWithBoolean	assertSize	instances
+meta::relational::tests::query::association::toOne::testSimpleAndAssociationToOne	assertEmpty	instances
+meta::relational::tests::query::association::toOne::testTwoAssociationsToOneBranch	assertSize	instances
+meta::relational::tests::query::association::toOne::testTwoAssociationsToOneBranchWithOr	assertSize	instances
+meta::relational::tests::query::association::toOne::testTwoAssociationsToOneDeep	assertSize	instances
+meta::relational::tests::query::drop::testSimpleDrop	assertSize	instances
+meta::relational::tests::query::enumeration::testAggregationFunctionWithEnum	assertEquals	identity (instances)
+meta::relational::tests::query::enumeration::testQueryWithEnum	assertSize	instances
+meta::relational::tests::query::eval::testAssociationToOneThroughEval	assertSize	instances
+meta::relational::tests::query::eval::testPredicateThroughEval	assertSize	instances
+meta::relational::tests::query::filter::combinations::testGrouping	assertSize	instances
+meta::relational::tests::query::filter::combinations::testSelectChainOfAndOrOperators	assertSize	instances
+meta::relational::tests::query::filter::combinations::testSelectEqualAnd	assertSize	instances
+meta::relational::tests::query::filter::combinations::testSelectNotEqualNotAnd	assertSize	instances
+meta::relational::tests::query::filter::equal::testBuildFilterWithValueThatCanBeNull	assertSize	instances
+meta::relational::tests::query::filter::equal::testBuildFilterWithValueThatCanBeNullWithIn	assertSize	instances
+meta::relational::tests::query::filter::equal::testOtherType	assertSize	instances
+meta::relational::tests::query::filter::equal::testSelectConstantPredicate	assertSize	instances
+meta::relational::tests::query::filter::equal::testSelectEqual	assertSize	instances
+meta::relational::tests::query::filter::exists::testAssociationHandlingDups	assertSize	instances
+meta::relational::tests::query::filter::exists::testAssociationThreeLevelDeep	assertSize	instances
+meta::relational::tests::query::filter::exists::testAssociationTwoLevelDeep	assertSize	instances
+meta::relational::tests::query::filter::exists::testComplexExistsToManyProperty	assertSize	instances
+meta::relational::tests::query::filter::exists::testComplexOrExistsToManyProperty	assertSize	instances
+meta::relational::tests::query::filter::exists::testContains	assertSize	instances
+meta::relational::tests::query::filter::exists::testContainsNegated	assertSize	instances
+meta::relational::tests::query::filter::exists::testExistsInAbstractProperty	assertSize	instances
+meta::relational::tests::query::filter::exists::testExistsToManyProperty	assertSize	instances
+meta::relational::tests::query::filter::exists::testExistsToManyPropertySwapped	assertSize	instances
+meta::relational::tests::query::filter::exists::testExistsToManyPropertyWithAndFilter	assertSize	instances
+meta::relational::tests::query::filter::exists::testExistsToManyPropertyWithAndFilterAndLiteralConditions	assertSize	instances
+meta::relational::tests::query::filter::exists::testExistsToManyPropertyWithAndFilterAndLiteralConditionsDeep	assertSize	instances
+meta::relational::tests::query::filter::exists::testExistsWithAttributesFromLeftInAndCondition	assertSize	instances
+meta::relational::tests::query::filter::exists::testExistsWithAttributesFromLeftInOrCondition	assertSize	instances
+meta::relational::tests::query::filter::exists::testExistsWithOrCondition	assertSize	instances
+meta::relational::tests::query::filter::exists::testFilterAfterFilterWithExistsExpression	assertSize	instances
+meta::relational::tests::query::filter::exists::testFilterFunctionExpressionWithAndConditionOnRightTableIsEmptyExpression	assertSize	instances
+meta::relational::tests::query::filter::exists::testFilterFunctionExpressionWithConditionOnRightTableIsEmptyExpression	assertSize	instances
+meta::relational::tests::query::filter::exists::testIn	assertSize	instances
+meta::relational::tests::query::filter::exists::testInExistsCombined	assertSize	instances
+meta::relational::tests::query::filter::exists::testInNegated	assertSize	instances
+meta::relational::tests::query::filter::exists::testIsEmpty	assertSize	instances
+meta::relational::tests::query::filter::exists::testIsEmptyNested	assertSize	instances
+meta::relational::tests::query::filter::exists::testNestedExistsOne	assertSize	instances
+meta::relational::tests::query::filter::exists::testNestedExistsWithExistsInAbstractProperty	assertSize	instances
+meta::relational::tests::query::filter::exists::testNestedNotExists	assertSize	instances
+meta::relational::tests::query::filter::exists::testNotExists	assertSize	instances
+meta::relational::tests::query::filter::greaterThan::testGreaterThan	assertSize	instances
+meta::relational::tests::query::filter::greaterThan::testGreaterThanDate	assertSize	instances
+meta::relational::tests::query::filter::greaterThanEqual::testGreaterThanEqual	assertSize	instances
+meta::relational::tests::query::filter::greaterThanEqual::testGreaterThanEqualString	assertSize	instances
+meta::relational::tests::query::filter::in::testContains	assertSize	instances
+meta::relational::tests::query::filter::in::testContainsOnToManyProperty	assertSize	instances
+meta::relational::tests::query::filter::in::testContainsOnToOneProperty	assertSize	instances
+meta::relational::tests::query::filter::in::testContainsWithListVariable	assertSize	instances
+meta::relational::tests::query::filter::in::testContainsWithVariables	assertSize	instances
+meta::relational::tests::query::filter::in::testDeepContains	assertSize	instances
+meta::relational::tests::query::filter::in::testDeepIn	assertSize	instances
+meta::relational::tests::query::filter::in::testIn	assertSize	instances
+meta::relational::tests::query::filter::in::testInWithFunction	assertSize	instances
+meta::relational::tests::query::filter::in::testInWithJoinStrings	assertSize	instances
+meta::relational::tests::query::filter::in::testInWithListVariable	assertSize	instances
+meta::relational::tests::query::filter::in::testInWithMultiplicityZeroToOne	assertSize	instances
+meta::relational::tests::query::filter::in::testInWithNegativeNumbers	assertSize	instances
+meta::relational::tests::query::filter::in::testInWithOneValue	assertSize	instances
+meta::relational::tests::query::filter::in::testInWithVariables	assertSize	instances
+meta::relational::tests::query::filter::in::testNotContains	assertSize	instances
+meta::relational::tests::query::filter::in::testNotIn	assertSize	instances
+meta::relational::tests::query::filter::isempty::testIsolationOfInputToIsEmpty	assertEmpty	instances
+meta::relational::tests::query::filter::lessThan::testLessThan	assertSize	instances
+meta::relational::tests::query::filter::lessThan::testLessThanWithArithmetic	assertSize	instances
+meta::relational::tests::query::filter::lessThanEqual::testLessThanEqual	assertSize	instances
+meta::relational::tests::query::filter::lessThanEqual::testLessThanEqualString	assertSize	instances
+meta::relational::tests::query::filter::notEqual::testSelectNotEqual	assertSize	instances
+meta::relational::tests::query::filter::notEqual::testSelectNotEqualWithEnumMappedToConstant	assertSize	instances
+meta::relational::tests::query::filter::or::testOrFilterWithTypeFilter	assertSize	instances
+meta::relational::tests::query::function::concatenate::testAll	assertSize	instances
+meta::relational::tests::query::function::concatenate::testConcatenateClass	assertSize	instances
+meta::relational::tests::query::function::concatenate::testConcatenateDataType	assertSize	instances
+meta::relational::tests::query::function::concatenate::testConcatenateDataTypeDiffProperty	assertSize	instances
+meta::relational::tests::query::function::concatenate::testConcatenateDataTypeMerge	assertSize	instances
+meta::relational::tests::query::function::isempty::testDerivedWithIsEmpty	assertSize	instances
+meta::relational::tests::query::function::testFilterEnumOnClassProp	assertSize	instances
+meta::relational::tests::query::function::testFilterThroughAssociationUsingPlusFunction	assertSize	instances
+meta::relational::tests::query::function::testFilterUsingContainsFunction	assertSize	instances
+meta::relational::tests::query::function::testFilterUsingEndsWithFunction	assertSize	instances
+meta::relational::tests::query::function::testFilterUsingFunctionWithVariable	assertSize	instances
+meta::relational::tests::query::function::testFilterUsingIfFunction	assertSize	instances
+meta::relational::tests::query::function::testFilterUsingIsEmptyFunction	assertSize	instances
+meta::relational::tests::query::function::testFilterUsingLengthFunction	assertSize	instances
+meta::relational::tests::query::function::testFilterUsingMatchesFunction	assertSize	instances
+meta::relational::tests::query::function::testFilterUsingPlusFunction	assertSize	instances
+meta::relational::tests::query::function::testFilterUsingQuarterNumberFunction	assertSameElements	identity (instances)
+meta::relational::tests::query::function::testFilterUsingStartsWithFunction	assertSize	instances
+meta::relational::tests::query::function::testFilterUsingSubstringFunction	assertSize	instances
+meta::relational::tests::query::function::testFilterUsingToLowerFunction	assertSize	instances
+meta::relational::tests::query::function::testFilterUsingToUpperFunction	assertSize	instances
+meta::relational::tests::query::legacyNullUnsafeEquals::testDefaultOptionalParamIsNullSafe	assert	fold MESSAGE
+meta::relational::tests::query::legacyNullUnsafeEquals::testDefaultProjectionIsNullSafe	assert	fold MESSAGE
+meta::relational::tests::query::legacyNullUnsafeEquals::testLegacyFlagProjectionEmitsPlainEquals	assert	fold MESSAGE
+meta::relational::tests::query::legacyNullUnsafeEquals::testLegacyFlagRestoresOptionalParamFreeMarkerSelector	assert	fold MESSAGE
+meta::relational::tests::query::limit::testSimpleLimit	assertSize	instances
+meta::relational::tests::query::openvariables::testExistsAndBooleanOpenVariables	assertSize	instances
+meta::relational::tests::query::openvariables::testExistsOpenVariable	assertSize	instances
+meta::relational::tests::query::openvariables::testGroupOpenVariable	assertSize	instances
+meta::relational::tests::query::qualifier::advanced::filterAbstractPropertyWithConditionOnLeftAndRightTable	assertSize	instances
+meta::relational::tests::query::qualifier::advanced::filterAbstractPropertyWithConditionOnRightTableExistsExpression	assertSize	instances
+meta::relational::tests::query::qualifier::advanced::filterAsbtractPropertyWithConditionRightTable	assertSize	instances
+meta::relational::tests::query::qualifier::advanced::filterFunctionExpressionWithAndConditionOnRightTable	assertSize	instances
+meta::relational::tests::query::qualifier::advanced::filterFunctionExpressionWithAndConditionOnRootAndRightTable	assertSize	instances
+meta::relational::tests::query::qualifier::advanced::filterFunctionExpressionWithConditionOnLeftAndRightTable	assertSize	instances
+meta::relational::tests::query::qualifier::advanced::filterFunctionExpressionWithConditionOnLeftAndRightTableNested	assertSize	instances
+meta::relational::tests::query::qualifier::advanced::filterFunctionExpressionWithConditionOnLeftAndRightTableNestedDynaFunction	assertSize	instances
+meta::relational::tests::query::qualifier::advanced::filterFunctionExpressionWithConditionOnRightTableAndExpression	assertSize	instances
+meta::relational::tests::query::qualifier::advanced::filterFunctionExpressionWithConditionOnRightTableIsEmptyExpression	assertSize	instances
+meta::relational::tests::query::qualifier::advanced::filterFunctionExpressionWithConditionOnRightTableOrExpression	assertSize	instances
+meta::relational::tests::query::qualifier::advanced::filterFunctionExpressionWithConditionRightTable	assertSize	instances
+meta::relational::tests::query::qualifier::advanced::filterFunctionExpressionWithOrConditionOnRightTable	assertSize	instances
+meta::relational::tests::query::qualifier::testAssociationSpecifiedQualifiedProperty	assertSize	instances
+meta::relational::tests::query::qualifier::testExistsWithQualifierOnleftSide	assertSize	instances
+meta::relational::tests::query::qualifier::testNoParameters	assertSize	instances
+meta::relational::tests::query::qualifier::testNoParametersThroughAssociation	assertSize	instances
+meta::relational::tests::query::qualifier::testWithParameter	assertSize	instances
+meta::relational::tests::query::qualifier::testWithParameterToClassNestedSelect	assertSize	instances
+meta::relational::tests::query::qualifier::testWithParameterUsedWithinExists	assertSize	instances
+meta::relational::tests::query::routing::testRoutingTwoExpressionsWithVariable	assertSize	instances
+meta::relational::tests::query::routing::testRoutingWithClassAsVariableForGetAll	assertSize	instances
+meta::relational::tests::query::simple::testAll	assertSize	instances
+meta::relational::tests::query::slice::testSlice	assertSize	instances
+meta::relational::tests::query::sort::testSortByLambdaColumnAddition	assertSize	instances
+meta::relational::tests::query::sort::testSortByLambdaDeepOptional	assertSize	instances
+meta::relational::tests::query::sort::testSortByLambdaMultiple	assertSize	instances
+meta::relational::tests::query::sort::testSortByLambdaSimple	assertSize	instances
+meta::relational::tests::query::sort::testSortByLambdaWIthIfElseColumn	assertSize	instances
+meta::relational::tests::query::sort::testSortByLambdaWithComplexExpr	assertSize	instances
+meta::relational::tests::query::sort::testSortByLambdaWithIfElseValue	assertSize	instances
+meta::relational::tests::query::sort::testSortSimple	assertSize	instances
+meta::relational::tests::query::take::testSimpleTake	assertSize	instances
+meta::relational::tests::runtime::extractDBs::testExtractDBsWithSubstituition	assertSize	instances
+meta::relational::tests::semistructured::explode::testExplodeReturnTypeAcceptedNames	assertEmpty	fold MESSAGE
+meta::relational::tests::semistructured::explode::testExplodeReturnTypeAcceptedNames	assertEmpty	instances
+meta::relational::tests::semistructured::explode::testExplodeReturnTypeAcceptedNames	assertEquals	identity (instances)
+meta::relational::tests::tds::distinct::testSimpleDistinctGroupBy	assertEquals	identity (instances)
+meta::relational::tests::tds::groupBy::GroupByWithIfInMap	assertEquals	identity (instances)
+meta::relational::tests::tds::groupBy::GroupByWithMapFnColumns	assertEquals	identity (instances)
+meta::relational::tests::tds::groupBy::GroupByWithMapFnConstant	assertEquals	identity (instances)
+meta::relational::tests::tds::groupBy::simpleGroupByAggFuncAsLambdaWithTake	assertEquals	identity (instances)
+meta::relational::tests::tds::groupBy::simpleGroupByAnd	assertEquals	identity (instances)
+meta::relational::tests::tds::groupBy::simpleGroupByAverage	assertEquals	identity (instances)
+meta::relational::tests::tds::groupBy::simpleGroupByMax	assertEquals	identity (instances)
+meta::relational::tests::tds::groupBy::simpleGroupByMin	assertEquals	identity (instances)
+meta::relational::tests::tds::groupBy::simpleGroupByOr	assertEquals	identity (instances)
+meta::relational::tests::tds::groupBy::simpleGroupBySum	assertEquals	identity (instances)
+meta::relational::tests::tds::groupBy::simpleGroupByTwo	assertEquals	identity (instances)
+meta::relational::tests::tds::groupBy::simpleGroupByWithJoinStrings	assertEquals	identity (instances)
+meta::relational::tests::tds::groupBy::simpleGroupConstantAggregates	assertEquals	identity (instances)
+meta::relational::tests::tds::groupBy::simpleGroupCount	assertEquals	identity (instances)
+meta::relational::tests::tds::groupBy::simpleGroupDistinctCount	assertEquals	identity (instances)
+meta::relational::tests::tds::groupBy::simpleGroupDistinctCountWithExtendedPrimitives	assertEquals	identity (instances)
+meta::relational::tests::tds::groupBy::testTDSGroupByEmptyColsNonTerminalOperation	assertEquals	identity (instances)
+meta::relational::tests::tds::tabletds::simpleGroupCount	assertEquals	identity (instances)
+meta::relational::tests::tds::tdsContains::testTDSContainsType1	assertSize	instances
+meta::relational::tests::tds::tdsContains::testTDSContainsType1Negation	assertSize	instances
+meta::relational::tests::tds::tdsContains::testTDSContainsType1NegationFurtherOps	assertSameElements	identity (instances)
+meta::relational::tests::tds::tdsContains::testTDSContainsType1NegationWithExtendedPrimitives	assertSize	instances
+meta::relational::tests::tds::tdsContains::testTDSContainsType2	assertSize	instances
+meta::relational::tests::tds::tdsContains::testTDSContainsType2Negation	assertSize	instances
+meta::relational::tests::tds::tdsContains::testTDSContainsType2NegationFurtherOps	assertSameElements	identity (instances)
+meta::relational::tests::tds::tdsExtend::testDecimal	meta::pure::functions::asserts::assertEquals	at
+meta::relational::tests::tds::tdsExtend::testFunctionOnStringColumn	assertEquals	identity (instances)
+meta::relational::tests::tds::tdsFilter::testFilterOnDynaFunctionColumn	assertSameElements	identity (instances)
+meta::relational::tests::tds::tdsFilter::testInOnColumnInSubselect	assertSameElements	identity (instances)
+meta::relational::tests::tds::tdsJoin::testFullOuterJoinSimple	assertEquals	identity (instances)
+meta::relational::tests::tds::tdsJoin::testRightOuterJoinSimple	assertEquals	identity (instances)
+meta::relational::tests::tds::tdsProject::testProjectFunctionOnStringColumn	assertEquals	identity (instances)
+meta::relational::tests::tds::tdsRestrict::testRestrictOnGroupByColumn_SubSetOfGroupByColumns	assertEquals	identity (instances)

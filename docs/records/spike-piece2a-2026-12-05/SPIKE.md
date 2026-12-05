@@ -6,7 +6,135 @@ here lands; it is read and judged. Every number below is measured on this contai
 it says "read". The verdict measures' raw files: the commits named below and the logs kept in the session's
 scratchpad (`logs/`), not in the repository.*
 
-## The numbers first
+## Round 2 (the audit `audit-SPIKE.md` on `claude/c07-wip-z7trsb` at b15b5ca7; the orchestrator's ten items)
+
+Every number here is from a run on this container; the run logs are committed under `logs/` (its README names each
+run). Round 1's section follows unchanged except where round 2 corrects it (marked).
+
+### The numbers first (round 2's head)
+
+| | `main` | round 1 (bb86bbb9) | round 2 |
+|---|---|---|---|
+| Corpus DuckDB: verdicts moved against `main` | -- | 19 | **12**: 11 positional (cause A (b)), 1 frame-run side (B) |
+| Corpus H2: verdicts moved | -- | 2 | **2** (B, and C' fail -> pass with 2 of 2 verdicts) |
+| Vacuous passes (both lanes) | 0 | 0 | **0**; no pass lost a verdict against `main` |
+| Retiring `ScanOrder` for BOTH judges (item 8), against round 2 | -- | -- | corpus DuckDB 0, H2 0, PCT A 0, PCT B 0, core 0, test runner 0, compatibility 0 more |
+| Test runner and compatibility tests red | 0 | 3 | **3** (the same three moved answers) |
+| PCT A and B | green | green | green under the retirement run (round 2's head; 20 of 20 targets) |
+| Main lines against `main` (measure files `Spike*` left out; `ScanOrder`'s and `TestKinds`' measure lines in) | -- | +646 / -131 | +751 / -130 (core +134 / -39, test runner +560 / -90, compatibility +57 / -1) |
+| `kinds.` reads in `PlanMaker` / the planner reading "am I a test" in `answer` | 14 / -- | 11 / 1 | **11 / 0** |
+| `ProgramKinds` as a measured hook (item 10, by grep, the guard unchanged) | hooks 26, call sites 230 | 26, 228 | **26, 228** (pinned measure: hooks 25, call sites 217) |
+| Guards red: core / test runner / compatibility | 0 / 0 / 0 | 0 / 1 / 17 | **0 / 1 / 17** (sorted below) |
+
+### The fixes (items 1 to 7), each measured
+
+1. **Cause A's whole-list routing tests (S131) -- FIXED, 7 move back to pass.** The audit's diagnosis was half right:
+   `OrderView` does answer DEFINED, but not at `executeInternal(...)` -- the door already sees the inlined
+   `execute(|eval(|firmGetAll()->project(...)))` (probed: `PROBE let result callee meta::pure::router::execute arg0
+   TypedLambda ... TypedEval[... TypedProject[source=TypedUserCall[firmGetAll ...`). The user function inside the frame's
+   lambda (`firmGetAll()`, a call with no input) is DEFINED to `leastOrdered`. Fix, under S131, at the door
+   (`UpstreamTestBodies.frameLetsSeen`): the order rule reads a let that answers an execution envelope (`Result`) and
+   calls a user function with those calls inlined (`UserCallInliner`), so the frame's query is in sight. The rewritten
+   assert is the door's as before (assertSameElements). Moved: `query::routing::testSimpleEval`,
+   `testEvalFunctionAsVariable`, `testCompositionInProject`, `...InGetAll`, `...InGetAllAndColSpecs`,
+   `...InFilterCondition`, `...InProjectAndNestedFilter`: fail (round 1) -> pass (DuckDB). Nothing else moved on either
+   lane (`logs/r2b-*`).
+2. **A written side that is a handle -- refused by name** (`PlanMaker.answer`: "... is an orchestration handle (T): it has
+   no value to read"). Moved: nothing (no such side in any suite).
+3. **The below-the-root arm -- main's refusal restored.** The first spike's widening (a non-let statement whose asserts
+   sit below its root planned as a value) is reverted: such a statement is refused by name again ("M6-M8: an assert its
+   judge planned no verdict step for"), so a Runtime- or Connection-typed one can no longer be planned as nothing. A
+   written side that holds a helper's guards is planned by the written arm, which comes first. Moved: nothing.
+4. **Mixed asserts -- every statement the step sends is declared** (`TestKinds`: `TestPlan.statements(step)`, as `main`
+   declares every verdict step). Measured: DuckDB 2,399 asserts declare more statements than their written reads (2,454
+   statements; 339 read the catalog), H2 2,377 (2,432; 339). (The count is wider than "kept sides": a message or a print
+   is a statement of the step too.) Moved: nothing -- the corpus preloads, so no catalog placement could differ; on a
+   run with no preload the kept catalog reads are now placed after the model's registration, as on `main`.
+5. **F2 -- the exact rule, and the program left clean.** *A written side whose planning raises an error that
+   `Failures.atItsTurn` keeps -- an `AssertFailed` with no unjudged reason, ANY `DataError`, or a `LegendError` whose
+   record's code is a `CompileKind` marked raised at run -- is its assert's raise at its turn; the assert's later sides
+   are not planned. Any other error refuses the body at planning (rethrown).* It now turns errors of the PRODUCT planner
+   (`ProductStatements.prepare`/`planned`, the lowering) into run-time raises where they carry those codes. `answer` now
+   plans and lowers before it changes the program: the catalog registration, the statement's facts (`prepared`) and its
+   staged relations' steps are placed only once nothing raised. Left behind by a raise: the object sites and frame stamps
+   its preparation minted, and the "reads another source" fact its lowering recorded. The catch is still broad
+   (`RuntimeException`, as `HostSides.planChecked`'s): `AssertFailed` and `DataError` are runtime exceptions implementing
+   the `LegendError` interface, so no narrower catch names all three. Moved: nothing.
+6. **Commit 56e121b1 (lineage handle rows on every program) -- its core half REVERTED.** The registration
+   (`PlanAllocations.registerHandlesIn` for a value let) is now the test door's (`TestKinds.lineageRows`, on the program's
+   plan rows, for a non-last let), where the judges' let loop did it on `main`; `PlanMaker.planLet`'s `VALUE` arm is
+   `main`'s again. No product program changes. Moved: nothing (the 54 lineage sides of round 1 still pass).
+7. **`ofATestBody` in `answer` -- REMOVED.** `PlanMaker.answer` asks the program nothing: a read statement is answered by
+   the PRODUCT's rule (`frameAnswered` false; a constant as the product writes it; an effect refused in the product's
+   words). Moved: nothing.
+
+### Item 8: retiring `ScanOrder` for both judges (measured, not decided)
+
+`LEGEND_SPIKE_NO_SCANORDER=1` (a measure-only switch in `ScanOrder.stabilize`, never for landing) retires it for both
+callers, the host judge's road (`JudgePlans`) and the database judge's (`CanonWrapSql`). Against round 2 (where written
+sides already lack it): **nothing moves** -- corpus DuckDB 0, H2 0 (`logs/r2so-*`); PCT channel A and B green; core
+green (it never used it); the test runner's tests (both judges) and compatibility's: only the branch's own three.
+Against `main`, retiring it moves exactly cause A (b), the 11 positional DuckDB tests (`forced` x2,
+`mapping::filter`, `selfJoin` x2, `tree` x2, `enumeration` x3, `map::testSequenceMapWithConfusingSetImplementation`);
+cause A (a) no longer depends on it (item 1). So the ruling is: keep `ScanOrder` (and give the written road the same
+order -- the test planner would compose SQL after the product lowered it, the side road the design deletes, or the
+product orders an unsorted relation by its scan) or retire it for both (11 DuckDB tests fail, recorded as
+order-dependent; H2 moves nothing).
+
+### Item 9: the preload, two honest forms (sized, not built)
+
+The audit is right: round 1's 1c is state written by a planning call (`SystemCatalog.preload`'s memo on the
+`ModelContext`) and read in five places, the product's `forQuery` included, and it says "preloaded" even where exec then
+refuses the preload (`CatalogPreloadTest`'s second model). It is a flag by AGENTS.md's definition. The code stays as
+round 1 left it, to be replaced by one of:
+- **(i) An explicit planning input with a product caller.** A server holding a model preloads its catalog once at start:
+  plan `SystemCatalog.preload` and open a session for it through exec (the act `TestRunner.preload` does today, about 5
+  lines, made an `Execution` entry), then plan every query of that model with a planning option naming the preload
+  (`PlanOption`, as `DETERMINISTIC_AS_OF` is one; or a `TypedQuery` option), which `PlanMaker` reads where `main` reads
+  `kinds.catalogPreloaded()` (3 places) and `forQuery` reads too. The corpus sets the same option from its run options.
+  Size: core about +30 (the option, its reads, the exec entry), server about +40 (preload at start for a held model;
+  one model a process, as now), a product test about +60. Still a flag the planner branches on, but one a product sets.
+- **(ii) `main`'s form, named honestly.** `ProgramKinds.catalogPreloaded()` and the run option
+  (`ExecuteOptions.withCatalogPreloaded`), documented as the test door's input (the corpus's preload, the user's rule of
+  2026-12-01). Size: round 1's 1c reverted (about +40 / -45 lines back to `main`), no product change.
+
+### Item 10: `ProgramKinds` as a hook (the guard unchanged)
+
+`OneSeamLedgerTest` does not list `ProgramKinds`. Counted by grep of main code (the guard counts invocations from the
+compiled classes, so this is an estimate of what it would say): 2 implementations (`TestKinds`, `PlanMaker.NO_TEST_KINDS`),
+call sites in `PlanMaker` alone -- `main` 14 (`answersAsATest` 5, `catalogPreloaded` 2, `ownsItsTarget` 3, `plan` 1,
+`plannedAhead` 1, `targetOf` 2), round 2 11 (`catalogPreloaded` gone). Listed, the guard would read hooks 26 and call
+sites 230 on `main` (its pins 25 and 216, the latter worked back from round 1's measure of 217 = +2 `TypedPrinted$Print`,
+-1 `Edge`) and 26 and 228 here.
+
+### The guards on round 2's head (none edited)
+
+- `//core:guardrails` green. `//test-runner:guardrails`: `ValueTextCensusTest` -- `SideShapes` 0 -> 1 (the graph-row rule)
+  and `TestKinds` 1 -> 2 (round 2's measure line).
+- `//compatibility/test-runner:guardrails`: 17 red (round 1 counted 7 + 4 + 7 = 18 by listing `OneSeamLedgerTest` twice;
+  it is one test with a shrink and a grow in it):
+  - measure-only (7): `noNewDebugEnvFlags`, `everyHarnessPropertyIsPinned`, `staticStateIsConstantOrRegistered`,
+    `thePlannerWritesNoFile`, `theFunnelPackagesAreClosedRegisters`, `theHostDoorRulesHold`, `EdgePackageBoundaryTest`;
+  - shrinks only (3): `PlannerSurfaceTest.theRootDoorsAreClosed`, `SystemEditionReadsLedgerTest`,
+    `SystemOneEditionFinishLineTest.everyCensusRowIsLiveOrGoneAsPinned` (all 1c's option deleted);
+  - grows (7): `OneSeamLedgerTest` (`TypedPrinted$Print` 5 -> 7, with `Edge` 9 -> 8), `CoreContractLedgerTest` (count 9
+    1,368 -> 1,375; count 5's doors 253 -> 254), `thePlannerEntriesAreTheMeasuredOnesExactly` (`PlanMaker.answer`),
+    `broadCatchCountsPinnedPerFile` (F2's catch), `javaEvaluationSurfaceOnlyShrinks` and `thePrintDoorPlansAndRunsNothing`
+    (the graph-row rule), `theLiteralJoinsServeTheCarveOutsAlone`.
+
+### What round 2 does not change, and what is still open
+
+- Cause B (`testWithParameterToClassNestedSelect`, both lanes) still refused: a side that IS `execute(...)` is written
+  and the product refuses it. A `writable` rule keeping a frame-run side on the judge's road would win it back (not made:
+  the brief listed it as F1's).
+- Cause G (the graph-row rule) still reads any count of rows but one as the product's objects on the judge's road too,
+  where `main` refused it; the read's `TdsResult` shape would decide it without a sniff (not made).
+- The user's rulings: `ScanOrder` (item 8), the preload's form (item 9), F2 as worded in item 5, the five 1d rules,
+  causes D, E, F.
+
+## Round 1
+
+### The numbers first (round 1)
 
 | | `main` (837c14a5 + the measure) | this branch (head) |
 |---|---|---|

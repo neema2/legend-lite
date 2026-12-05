@@ -1,0 +1,39 @@
+//core:core_tests_architecture                                  (cached) PASSED in 2.7s
+//core:core_tests_builtin                                       (cached) PASSED in 4.0s
+//core:core_tests_cache                                         (cached) PASSED in 2.4s
+//core:core_tests_compiler                                      (cached) PASSED in 13.3s
+//core:core_tests_exec                                          (cached) PASSED in 48.6s
+//core:core_tests_ide                                           (cached) PASSED in 2.5s
+//core:core_tests_integration                                   (cached) PASSED in 112.7s
+//core:core_tests_lexer                                         (cached) PASSED in 2.4s
+//core:core_tests_lineage                                       (cached) PASSED in 2.6s
+//core:core_tests_lowering                                      (cached) PASSED in 14.9s
+//core:core_tests_model                                         (cached) PASSED in 3.6s
+//core:core_tests_normalizer                                    (cached) PASSED in 6.6s
+//core:core_tests_parser                                        (cached) PASSED in 3.3s
+//core:core_tests_planner                                       (cached) PASSED in 32.9s
+//core:core_tests_platform                                      (cached) PASSED in 3.6s
+//core:core_tests_protocol                                      (cached) PASSED in 10.9s
+//core:core_tests_resolver                                      (cached) PASSED in 17.5s
+//core:core_tests_root                                          (cached) PASSED in 22.6s
+//core:core_tests_server                                        (cached) PASSED in 14.5s
+//core:core_tests_setup                                         (cached) PASSED in 7.2s
+//core:core_tests_sql                                           (cached) PASSED in 21.0s
+//core:core_tests_testdatagen                                   (cached) PASSED in 5.0s
+//core:core_tests_testing                                       (cached) PASSED in 2.0s
+//core:guardrails                                               (cached) PASSED in 44.5s
+//test-runner:runner_tests_catalogpreload                                PASSED in 5.6s
+//test-runner:runner_tests_exec                                          PASSED in 5.7s
+//test-runner:runner_tests_executionplan                                 PASSED in 1.0s
+//test-runner:runner_tests_integration                                   PASSED in 4.7s
+//test-runner:runner_tests_ladder                                        PASSED in 5.4s
+//test-runner:runner_tests_planner                                       PASSED in 6.6s
+//test-runner:runner_tests_resolver                                      PASSED in 3.4s
+//test-runner:runner_tests_root                                          PASSED in 21.7s
+//test-runner:runner_tests_test                                          PASSED in 3.5s
+//test-runner:runner_tests_testexec                                      PASSED in 5.3s
+//compatibility/test-runner:guardrails                                   FAILED in 316.3s
+//test-runner:guardrails                                                 FAILED in 3.2s
+//test-runner:runner_tests_testplan                                      FAILED in 58.7s
+Executed 13 out of 37 tests: 34 tests pass and 3 fail locally.
+EXIT 3

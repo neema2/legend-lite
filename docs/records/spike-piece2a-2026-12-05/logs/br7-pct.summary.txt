@@ -1,0 +1,22 @@
+//pct:pct_channel_b_essential                                            PASSED in 14.0s
+//pct:pct_channel_b_grammar                                              PASSED in 8.4s
+//pct:pct_channel_b_ledger_test                                          PASSED in 1.2s
+//pct:pct_channel_b_lite_essential                                       PASSED in 23.1s
+//pct:pct_channel_b_lite_grammar                                         PASSED in 14.9s
+//pct:pct_channel_b_lite_relation                                        PASSED in 32.3s
+//pct:pct_channel_b_lite_standard                                        PASSED in 15.2s
+//pct:pct_channel_b_lite_unclassified                                    PASSED in 7.8s
+//pct:pct_channel_b_relation                                             PASSED in 19.5s
+//pct:pct_channel_b_standard                                             PASSED in 12.9s
+//pct:pct_channel_b_twice_guard_test                                     PASSED in 1.0s
+//pct:pct_channel_b_unclassified                                         PASSED in 8.0s
+//pct:pct_discipline                                                     PASSED in 1.0s
+//pct:pct_duckdb_essential                                               PASSED in 52.8s
+//pct:pct_duckdb_grammar                                                 PASSED in 46.5s
+//pct:pct_duckdb_relation                                                PASSED in 89.3s
+//pct:pct_duckdb_standard                                                PASSED in 54.5s
+//pct:pct_duckdb_unclassified                                            PASSED in 33.5s
+//pct:pct_route_audience_test                                            PASSED in 3.7s
+//pct:pct_route_print_test                                               PASSED in 3.8s
+Executed 20 out of 20 tests: 20 tests pass.
+EXIT 0

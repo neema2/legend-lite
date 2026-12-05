@@ -1,0 +1,7 @@
+      3 at
+      3 effect
+    348 fold MESSAGE
+    354 identity (instances)
+    239 instances
+   2377 mixed
+   8918 written
