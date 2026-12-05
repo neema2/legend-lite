@@ -357,7 +357,10 @@ public class Snowflake extends AnsiSqlRenderer {
      *  exist" on every channel B test (measured on the lane, 2026-10-21). */
     @Override
     protected String cteName(String name) {
-        return ident(name);
+        // the fold (2026-12-05): a CTE the query reads as a TABLE (VerdictSql, SideEqualities, SameValuesForm,
+        // EqOverRows) is a bare table name, which the fold spells in upper case; its head is spelled the same, so
+        // the two meet -- as on Postgres, whose bare CTE head and bare reference both fold to lower case
+        return physicalName(name);
     }
 
     /** Alias-less projections label EXPLICITLY from the declared output: Snowflake labels an expression by its

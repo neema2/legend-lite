@@ -166,7 +166,7 @@ class StoreTypesTest {
                 new com.legend.sql.SqlExpr.Cast(com.legend.sql.SqlExpr.Column.physical("t", "c"),
                         com.legend.sql.SqlType.Scalar.VARCHAR, com.legend.sql.SqlExpr.Reason.USER), "x", null)), false,
                 new SqlSource.Dual(), null, List.of(), null, null, List.of(), null, null, List.of()));
-        var m = java.util.regex.Pattern.compile("CAST\\([^)]*\\bc[\"`]?\\s+AS ([^)]+)\\)").matcher(sql);
+        var m = java.util.regex.Pattern.compile("CAST\\([^)]*\\b[cC][\"`]?\\s+AS ([^)]+)\\)").matcher(sql);
         assertTrue(m.find(), sql);
         return m.group(1);
     }
