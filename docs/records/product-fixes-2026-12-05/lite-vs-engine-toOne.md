@@ -49,3 +49,44 @@ join misses.
   measured. By the user's direction for the compatibility editions ("should do what each engine does"), each is
   matched in legend-engine's edition, or brought to the user as a register row. They go on one follow-up list.
 - **The move at lite's own door** (`!(toOne() > 0)`) goes back to the product-fixes worker before anything lands.
+
+## Round 3: lite at 3701f617 (measured 2026-12-05, the same session)
+
+`origin/claude/product-fixes-f4703r` at `3701f617` holds four commits: the && / || short-circuit (`7f68d6b5`), the
+row-lane toOne() check (`4efa1a94`), the record (`bf057018`), and DuckDB's typed raise (`3701f617`). The whole probe was
+rerun on H2 and DuckDB, plus four && / || shapes that legend-engine's runner was asked too. Raw outputs and tables are in
+the measuring session's scratchpad, `LITE_REPORT.md` section "Round 3" and `TABLES3.md`.
+
+1. **legend-engine's door: nothing moved against main,** on either database, in any shape. Every cell that matched
+   legend-engine still matches. The differences in section 3 above are unchanged.
+2. **Lite's own door: 18 cells moved on H2, 20 on DuckDB,** all from rows to Pure's raise:
+   `422 {"kind":"data","message":"Cannot cast a collection of size 0 to multiplicity [1]","raise":"sizeNotMultiplicity"}`.
+   - Project or extend of the empty property: `1.project.int`, `1.project.str`, `1.project.relationApi`,
+     `1.relation.extend`.
+   - Something after `toOne()`: `2.plus1`, `2.toString`, `2.abs`, `2.toUpper`, `2.length`, `2.floatTimes`, `2.concat`,
+     `2.isEmptyAfter`, `2.relation.plus1`.
+   - Filters: `3.filter.eq`, `3.filter.ne`, `3.filter.gt`, `3.filter.notGt`. The whole query raises when any row's
+     `toOne()` is empty, as Pure evaluates the filter on every row. legend-engine answers rows, because `toOne()` is a
+     no-op there.
+   - The association: `4.assoc.propToOne`.
+   - DuckDB only: `7.const.plus1` and `7.const.plus1.fromRT` (`[]->cast(@Integer)->toOne() + 1`), which were `[[null]]`.
+     H2 already raised.
+   - `!(qty->toOne() > 0)`, which answered `[[2]]` on main and `[]` on `2c559943`, now raises.
+3. **&& / ||, guarded by isNotEmpty / isEmpty.** legend-engine answers the same on H2 and DuckDB. At `3701f617` lite
+   agrees with it at both doors:
+
+   | Shape | legend-engine | Lite, own door, `2c559943` | Lite, `3701f617` (both doors) |
+   |---|---|---|---|
+   | `filter(o\|$o.product->isNotEmpty() && ($o.product.id->toOne() > 0))` | `[[1]]` | H2 `[[1]]`; DuckDB raised | `[[1]]` |
+   | the same Boolean projected | `[[1,true],[2,false]]` | raised on both | `[[1,true],[2,false]]` |
+   | `filter(o\|$o.product->isEmpty() \|\| ($o.product.id->toOne() > 0))` | `[[1],[2]]` | H2 raised; DuckDB `[[1],[2]]` | `[[1],[2]]` |
+   | the same Boolean projected | `[[1,true],[2,true]]` | raised on both | `[[1,true],[2,true]]` |
+
+4. **Still not Pure's answer at lite's own door.** Each is the same as main, and goes on the follow-up list:
+   - `$x.product->toOne().id`, `->toOne().id + 1` and the filter `!= 10` read through a missing join as NULL. Pure
+     raises.
+   - `...->filter(x|false)->toOne().id + 1`, and `->toString()`, answer `[[null]]`. Pure raises.
+   - A `[1]` property NULL in the row is served as `null` in a graph fetch, checked or not, and in a class result. Pure
+     and legend-engine raise.
+   - `[1,2]->toOne()` on H2: lite's H2 dialect does not write the list operation yet (`LIST_FILTER`). DuckDB raises
+     size 2.
