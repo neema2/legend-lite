@@ -2053,6 +2053,15 @@ public final class Pure {
     // plan/toSQLString goldens never spell wire coercions
     // (conformance-cast provenance seam).
     public static final NativeFunctionDefinition CAST_AS_DECLARED__ANY_01__T_1 = signature("native function meta::legend::lite::castAsDeclared<T>(value:meta::pure::metamodel::type::Any[0..1], type:T[1]):T[0..1];");
+    // castAsDeclared's String target (the honest-verdicts build's part 2, M1, 2026-12-05; the user's ruling of that
+    // day, "why can't we do what each upstream does in each edition? Lite can follow pure?"): a String property mapped
+    // to a column of another kind. Its own overload, so an edition's row can name it: lite's and legend-pure's keep it,
+    // the REAL cast to the declared String (Pure's meaning: the property holds the text), legend-engine's maps it to
+    // the generic castAsDeclared, the wire cast (its meaning: cast where the value is consumed, the raw cell at a
+    // projection's root; EngineEditionRows, Typer's CAST_AS_DECLARED arm). The Boolean
+    // target stays the two-argument castAsDeclared, the wire cast, in every edition. One catalog count, pending the
+    // user's word (BUILD.md of the honest-verdicts build).
+    public static final NativeFunctionDefinition CAST_AS_DECLARED__ANY_01 = signature("native function meta::legend::lite::castAsDeclared(value:meta::pure::metamodel::type::Any[0..1]):meta::pure::metamodel::type::String[0..1];");
     public static final NativeFunctionDefinition ID__ANY_1 = signature("native function meta::pure::functions::meta::id(instance:meta::pure::metamodel::type::Any[1]):meta::pure::metamodel::type::String[1];");
     // Real platform_store_relational/functions.pure:227/:249 — metamodel
     // navigation (ordinary pure over the store metamodel there; typed
@@ -3136,7 +3145,7 @@ public final class Pure {
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_BARE_DECIMAL_OF_THE_DATABASE = com.legend.model.FunctionId.ofAll(BARE_DECIMAL_OF_THE_DATABASE__NUMBER_1);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_BIT_SHIFT_LEFT_AS_THE_DATABASE = com.legend.model.FunctionId.ofAll(BIT_SHIFT_LEFT_AS_THE_DATABASE__INTEGER_1__INTEGER_1);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_BIT_SHIFT_RIGHT_AS_THE_DATABASE = com.legend.model.FunctionId.ofAll(BIT_SHIFT_RIGHT_AS_THE_DATABASE__INTEGER_1__INTEGER_1);
-    public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_CAST_AS_DECLARED = com.legend.model.FunctionId.ofAll(CAST_AS_DECLARED__ANY_01__T_1);
+    public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_CAST_AS_DECLARED = com.legend.model.FunctionId.ofAll(CAST_AS_DECLARED__ANY_01__T_1, CAST_AS_DECLARED__ANY_01);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_CAST_AS_THE_DATABASE = com.legend.model.FunctionId.ofAll(CAST_AS_THE_DATABASE__ANY_MANY);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_CELL_TEXT = com.legend.model.FunctionId.ofAll(CELL_TEXT__STRING_0_1);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_CELL_TEXT_WRITING_EMPTY = com.legend.model.FunctionId.ofAll(CELL_TEXT_WRITING_EMPTY__STRING_0_1__STRING_1);
