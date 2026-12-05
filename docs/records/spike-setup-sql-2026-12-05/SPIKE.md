@@ -246,7 +246,7 @@ stayed in the workspace. A has no tree to hang it on: it would need a Snowflake 
 | baseline | `12c16a57` (main + the capture, off unless `SPIKE_CAPTURE` is set) | 2,282 / 276 / 5, rosters pass | 2,153 / 411 / 5, rosters pass |
 | A | `main` + build 8's four commits cherry-picked (local branch `spike-a-tmp`, not pushed: the brief allows one branch) | 2,282 / 276 / 5, rosters pass | 2,153 / 411 / 5, rosters pass |
 | B | `8645f1ab` | 2,281 / 277 / 5, `update_rcorpus_duckdb_0_test` FAILS: + `ddl::dropAndCreateTable` | 2,153 / 411 / 5, rosters pass |
-| B rendered on H2 too | `4e3532b7` (`-Dspike.b.h2=true`) | | 2,153 / 411 / 5, rosters pass |
+| B rendered on H2 too | `d1da8479` (`-Dspike.b.h2=true`; the timing round ran `4e3532b7`, which adds only an off-by-default Snowflake switch) | | 2,153 / 411 / 5, rosters pass |
 
 (pass / fail / skipped. B printed 22 `[spike-B] unread` lines on DuckDB, all SELECT reads, decision 3; none on H2.)
 
