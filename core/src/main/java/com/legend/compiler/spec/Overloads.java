@@ -663,7 +663,19 @@ final class Overloads {
         List<TypedSpec> typedArgs = NumberLiterals.inExactArithmetic(r.chosen(), Typer.withOperatorRun(r.chosen(),
                 args));
         return new Application(r.chosen(), typedArgs, NumberKinds.refine(r.chosen(), typedArgs,
-                refineParseDate(r.chosen(), typedArgs, refineDecimalCarrier(r.chosen(), r.output()))));
+                refineAdjust(r.chosen(), typedArgs, refineParseDate(r.chosen(), typedArgs,
+                        refineDecimalCarrier(r.chosen(), r.output())))));
+    }
+
+    /** adjust of a DateTime is a DateTime: legend-pure's {@code adjust} answers its input's class (each {@code add*}
+     *  of a date with a time is {@code newWith} that class: {@code AbstractDateWithHour}, {@code
+     *  AbstractDateWithSubsecond}), where its declaration says the abstract Date (the datetime-precision spike's round
+     *  3: the lowering re-typed it until then, the audit's S3). */
+    private static ExprType refineAdjust(TypedFunction chosen, List<TypedSpec> args, ExprType out) {
+        return out.type() == com.legend.compiler.element.type.Type.Primitive.DATE && !args.isEmpty()
+                && com.legend.builtin.Pure.AT_DATE_ADJUST.contains(chosen.id())
+                && args.get(0).info().type() == com.legend.compiler.element.type.Type.Primitive.DATE_TIME
+                ? new ExprType(com.legend.compiler.element.type.Type.Primitive.DATE_TIME, out.multiplicity()) : out;
     }
 
     /** parseDate over a LITERAL refines its abstract Date output to the

@@ -176,7 +176,7 @@ final class MixedEncoding {
             SqlExpr x = unwrapVariant(lowered.get(i));
             String kind;
             SqlType slot;
-            Type t = com.legend.compiler.spec.DatePrecisions.statedType(e);
+            Type t = e.info().type();
             if (x instanceof SqlExpr.Tagged one && one.candidates().size() == 1) {
                 // a value typed when the query runs whose one kind the text names (1->cast(@Any)): that kind's
                 x = one.candidates().get(0).value();
@@ -758,7 +758,7 @@ final class MixedEncoding {
         // a carrier-wrapped element unwraps: identity/comparable both
         // build from the RAW value (floatRepr over json cannot type)
         x = unwrapVariant(x);
-        Type t = com.legend.compiler.spec.DatePrecisions.statedType(e);
+        Type t = e.info().type();
         if (t == Type.Primitive.INTEGER) {
             vals.add(new SqlExpr.Cast(x, SqlType.Scalar.DOUBLE, SqlExpr.Reason.CARRIER));
             if (!(unwrapLiteral(x) instanceof SqlExpr.IntLit)) {
@@ -1235,7 +1235,8 @@ final class MixedEncoding {
     /** A date-time candidate's slot kind, carrying for the reader the precision no TIMESTAMP keeps: the digits the
      *  type-checker states, else the second -- where the value holds more, the reader refuses the cut (4c). */
     private static String dateTimeKind(TypedSpec e) {
-        int d = com.legend.compiler.spec.DatePrecisions.digits(e).orElse(0);
+        Integer stated = e.info().statedDigits();
+        int d = stated == null ? 0 : stated;
         return d > 0 ? "DateTime(" + d + ")" : "DateTime";
     }
 }

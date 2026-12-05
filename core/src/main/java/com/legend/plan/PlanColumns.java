@@ -66,10 +66,9 @@ public final class PlanColumns {
      *  relation's cells carry none: every writer spells them at nine digits (S312). */
     public static List<ExecutionPlan.Column> of(Type.RelationType schema, SqlQuery lowered,
             ExecutionPlan.TdsResult.Shape shape, com.legend.compiler.spec.typed.@com.legend.base.Nullable TypedSpec root) {
-        java.util.OptionalInt digits = root == null ? java.util.OptionalInt.empty()
-                : com.legend.compiler.spec.DatePrecisions.digits(root);
-        ExecutionPlan.DateDigits date = digits.isPresent() && schema.columns().size() == 1
-                ? new ExecutionPlan.DateDigits(digits.getAsInt()) : null;
+        Integer digits = root == null ? null : root.info().statedDigits();
+        ExecutionPlan.DateDigits date = digits != null && schema.columns().size() == 1
+                ? new ExecutionPlan.DateDigits(digits) : null;
         return ColumnFacts.columns(schema.columns().stream()
                 .map(c -> new ColumnFacts.Pure(c.name(), PureSpelling.typePath(c.type()), multiplicity(c.multiplicity()),
                         decimal(c.type()), date))
