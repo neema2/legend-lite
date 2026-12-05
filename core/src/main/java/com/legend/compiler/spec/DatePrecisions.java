@@ -1,10 +1,24 @@
 // Copyright 2026 Legend Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-package com.legend.compiler.spec.typed;
+package com.legend.compiler.spec;
 
 import com.legend.builtin.Pure;
+import com.legend.compiler.element.type.ExprType;
 import com.legend.compiler.element.type.Type;
+import com.legend.compiler.spec.typed.HeldValues;
+import com.legend.compiler.spec.typed.TypedCDate;
+import com.legend.compiler.spec.typed.TypedCDecimal;
+import com.legend.compiler.spec.typed.TypedCFloat;
+import com.legend.compiler.spec.typed.TypedCInteger;
+import com.legend.compiler.spec.typed.TypedCString;
+import com.legend.compiler.spec.typed.TypedCast;
+import com.legend.compiler.spec.typed.TypedCollection;
+import com.legend.compiler.spec.typed.TypedConcatenate;
+import com.legend.compiler.spec.typed.TypedEnumValue;
+import com.legend.compiler.spec.typed.TypedIf;
+import com.legend.compiler.spec.typed.TypedNativeCall;
+import com.legend.compiler.spec.typed.TypedSpec;
 import com.legend.values.PureDateLiteral;
 
 import java.util.List;
@@ -13,15 +27,14 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * A DATE-TIME'S WRITTEN PRECISION WHERE THE PROGRAM FIXES IT: a fact read beside the type, never in it (the
- * datetime-precision spike: inside the type, round 1, it leaked through type equality, type-variable binding and every
- * {@code == DATE_TIME}). Read from the TYPED tree after inlining (G&frac12;), as {@link HeldValues} reads what a side
- * holds, so a user function's body states what its caller's arguments fix; the planner reads it for a value root's
- * column ({@code plan.PlanColumns}), the lowering for a mixed selection's slot kind (invariant 6h admits this package).
- * The digits after the second ({@code 0}: the second) where legend-pure's own rules fix them, nothing otherwise --
- * unknown, never defaulted. The same in every edition: the functions' meaning. (Round 3 of the spike measured the other
- * form, the fact written on each node's {@code ExprType} by the type-checker, and the orchestrator chose this one: no
- * field outside a type's equality, no {@code withInfo} that could drop it.)
+ * A DATE-TIME'S WRITTEN PRECISION WHERE THE PROGRAM FIXES IT: a fact the TYPE-CHECKER writes on each node beside its
+ * type ({@link com.legend.compiler.element.type.ExprType#statedDigits}), never in it (the datetime-precision spike:
+ * inside the type, round 1, it leaked through type equality, type-variable binding and every {@code == DATE_TIME}; read
+ * from the tree on demand by the lowering, round 2, it broke invariant 6h). Written by one bottom-up pass
+ * ({@link #stated}) when a body is inlined (G&frac12;, {@code UserCallInliner}), so a user function's body states what
+ * its caller's arguments fix; read by the planner (a value root's column, {@code plan.PlanColumns}) and the lowering (a
+ * mixed selection's slot kind). The digits after the second ({@code 0}: the second) where legend-pure's own rules fix
+ * them, nothing otherwise -- unknown, never defaulted. The same in every edition: the functions' meaning.
  *
  * <ul>
  *   <li>a literal at the second or finer: its written digits (an hour's or a minute's states none);</li>
@@ -42,9 +55,21 @@ public final class DatePrecisions {
     private DatePrecisions() {
     }
 
-    /** The digits {@code spec}'s date-time values are written at, where the program fixes them; empty for anything
-     *  else (unknown, or no time of day). */
-    public static OptionalInt digits(TypedSpec spec) {
+    /** {@code root} with every node's stated digits written on its {@code info()}, bottom up: each node's from its
+     *  children's facts and its own rule; a {@code DateTime} or {@code Date} node whose digits nothing fixes is written
+     *  {@link ExprType#UNKNOWN_DIGITS}, so a null there later is a lost fact, refused where it is read. A node whose fact
+     *  and children are unchanged is itself. */
+    public static TypedSpec stated(TypedSpec root) {
+        TypedSpec n = root.mapChildren(DatePrecisions::stated);
+        OptionalInt d = of(n);
+        Type t = n.info().type();
+        return d.isPresent() ? n.withInfo(n.info().withStatedDigits(d.getAsInt()))
+                : t == Type.Primitive.DATE_TIME || t == Type.Primitive.DATE
+                ? n.withInfo(n.info().withStatedDigits(ExprType.UNKNOWN_DIGITS)) : n;
+    }
+
+    /** The digits a node's values are written at, from its children's stated facts and its own rule. */
+    private static OptionalInt of(TypedSpec spec) {
         return switch (spec) {
             case TypedCDate d -> switch (d.value()) {
                 case PureDateLiteral.DateWithSecond s -> OptionalInt.of(0);
@@ -52,7 +77,7 @@ public final class DatePrecisions {
                         ? OptionalInt.of(s.subsecond().length()) : OptionalInt.empty();
                 default -> OptionalInt.empty();
             };
-            case TypedCast c when !c.wire() -> digits(c.source());
+            case TypedCast c when !c.wire() -> fact(c.source());
             case TypedIf i -> common(i.elseBranch().isPresent() ? List.of(i.thenBranch(), i.elseBranch().get())
                     : List.of(i.thenBranch()));
             case TypedCollection c -> common(c.elements());
@@ -60,9 +85,15 @@ public final class DatePrecisions {
             case TypedNativeCall n -> called(n);
             default -> {
                 TypedSpec source = HeldValues.valuesOf(spec);
-                yield source != null ? digits(source) : OptionalInt.empty();
+                yield source != null ? fact(source) : OptionalInt.empty();
             }
         };
+    }
+
+    /** A node's stated digits, as the type-checker wrote them. */
+    private static OptionalInt fact(TypedSpec spec) {
+        Integer d = spec.info().statedDigits();
+        return d == null || d == ExprType.UNKNOWN_DIGITS ? OptionalInt.empty() : OptionalInt.of(d);
     }
 
     private static OptionalInt called(TypedNativeCall n) {
@@ -84,16 +115,16 @@ public final class DatePrecisions {
             return common(args);
         }
         TypedSpec source = HeldValues.valuesOf(n);
-        return source != null ? digits(source) : OptionalInt.empty();
+        return source != null ? fact(source) : OptionalInt.empty();
     }
 
     private static OptionalInt common(List<TypedSpec> candidates) {
         if (candidates.isEmpty()) {
             return OptionalInt.empty();
         }
-        OptionalInt first = digits(candidates.get(0));
+        OptionalInt first = fact(candidates.get(0));
         for (TypedSpec c : candidates.subList(1, candidates.size())) {
-            if (first.isEmpty() || !digits(c).equals(first)) {
+            if (first.isEmpty() || !fact(c).equals(first)) {
                 return OptionalInt.empty();
             }
         }
@@ -103,7 +134,7 @@ public final class DatePrecisions {
     /** adjust keeps its input's precision; a written unit finer than the input holds, by a non-zero amount, is
      *  legend-pure's run-time refusal and legend-engine's SQL: unknown here, never refused and never defaulted. */
     private static OptionalInt adjusted(List<TypedSpec> args) {
-        OptionalInt in = args.isEmpty() ? OptionalInt.empty() : digits(args.get(0));
+        OptionalInt in = args.isEmpty() ? OptionalInt.empty() : fact(args.get(0));
         if (in.isEmpty() || args.size() != 3 || !(args.get(2) instanceof TypedEnumValue unit)) {
             return OptionalInt.empty();
         }

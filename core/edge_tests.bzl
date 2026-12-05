@@ -119,6 +119,8 @@ EDGE_TEST_SRCS = [
     # a fractional date() under a lambda keeps its written digits at legend-pure's door (the datetime-precision spike's
     # S-a, 2026-12-05)
     "src/test/java/com/legend/integration/DatePrecisionDoorTest.java",
+    # a lost precision fact is refused by name, never trimmed (the datetime-precision spike, 2026-12-05)
+    "src/test/java/com/legend/integration/DatePrecisionFactLostTest.java",
     "src/test/java/com/legend/integration/EmbeddedDataKindsTest.java",
     "src/test/java/com/legend/integration/FloatLiteralKindTest.java",
     "src/test/java/com/legend/integration/FloatTextTest.java",

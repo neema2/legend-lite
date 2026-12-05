@@ -441,7 +441,9 @@ public final class UserCallInliner {
             TypedSpec result = statement == null ? reduction.get() : instantiatedAs(-(statement + 1), reduction);
             readOnce(scope.terms, result);
             finishedOnce.clear();
-            return List.of(atTheCall(finish(result, List.of(), List.of(), false)));
+            // each node's stated date-time digits written by the type-checker's rule, now that every call stands in place
+            // with its arguments (DatePrecisions: the datetime-precision spike's round 3)
+            return List.of(DatePrecisions.stated(atTheCall(finish(result, List.of(), List.of(), false))));
         }
     }
 

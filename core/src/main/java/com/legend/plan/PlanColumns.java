@@ -61,13 +61,12 @@ public final class PlanColumns {
     }
 
     /** {@link #of(Type.RelationType, SqlQuery, ExecutionPlan.TdsResult.Shape)}, a value root's one column carrying the
-     *  digits the program fixes for {@code root}'s date-time values as data ({@code compiler.spec.typed.DatePrecisions};
-     *  the datetime-precision spike, 2026-12-05: a fact beside the type, never in it); no root, no digits. A
+     *  digits the type-checker states for {@code root}'s date-time values as data ({@code compiler.spec.DatePrecisions};
+     *  the datetime-precision spike's round 2, 2026-12-05: a fact beside the type, never in it); no root, no digits. A
      *  relation's cells carry none: every writer spells them at nine digits (S312). */
     public static List<ExecutionPlan.Column> of(Type.RelationType schema, SqlQuery lowered,
             ExecutionPlan.TdsResult.Shape shape, com.legend.compiler.spec.typed.@com.legend.base.Nullable TypedSpec root) {
-        java.util.OptionalInt digits = root == null ? java.util.OptionalInt.empty()
-                : com.legend.compiler.spec.typed.DatePrecisions.digits(root);
+        java.util.OptionalInt digits = root == null ? java.util.OptionalInt.empty() : root.info().writtenDigits();
         ExecutionPlan.DateDigits date = digits.isPresent() && schema.columns().size() == 1
                 ? new ExecutionPlan.DateDigits(digits.getAsInt()) : null;
         return ColumnFacts.columns(schema.columns().stream()

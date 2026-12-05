@@ -88,7 +88,7 @@ public final class PureValueText {
         }
         if (c.type().equals("DateTime") && v instanceof PureDateLiteral d) {
             if (hasTime(d) && c.date() != null) {
-                // its digits stated (compiler.spec.typed.DatePrecisions), the reader presented it at them: legend-pure's own
+                // its digits stated (compiler.spec.DatePrecisions), the reader presented it at them: legend-pure's own
                 // print, never trimmed (the datetime-precision spike's round 3, the audit's S-d)
                 return d.canonicalText() + "+0000";
             }

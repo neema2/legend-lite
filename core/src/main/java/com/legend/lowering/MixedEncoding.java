@@ -1233,9 +1233,9 @@ final class MixedEncoding {
     }
 
     /** A date-time candidate's slot kind, carrying for the reader the precision no TIMESTAMP keeps: the digits the
-     *  program fixes (compiler.spec.typed.DatePrecisions), else the second -- where the value holds more, the reader refuses the cut (4c). */
+     *  type-checker states, else the second -- where the value holds more, the reader refuses the cut (4c). */
     private static String dateTimeKind(TypedSpec e) {
-        int d = com.legend.compiler.spec.typed.DatePrecisions.digits(e).orElse(0);
+        int d = e.info().writtenDigits().orElse(0);
         return d > 0 ? "DateTime(" + d + ")" : "DateTime";
     }
 }

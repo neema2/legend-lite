@@ -77,8 +77,10 @@ dialect's computed-timestamp width as a fact the planner can read through an exi
    (`PureValueText.dateTime`, the one trim left); PCT channel A refuses such a value by name. A value whose data
    contradicts its stated precision is refused, never cut."
 2. **`adjust` by a finer unit**: "`%2015-04-15T13:11:11->adjust(1, DurationUnit.MILLISECONDS)`, a written non-zero
-   amount in a unit finer than the input holds: legend-pure refuses it ('Cannot add milliseconds to a date that does not
-   have milliseconds'); legend-engine computes it in SQL inside a store query (the corpus's
+   amount in a unit finer than the input holds: legend-pure refuses it when it runs -- a bare
+   `UnsupportedOperationException` with no message for a whole-second input (`DateWithSecond.addMilliseconds`, read:
+   legend-pure-m4 `DateWithSecond.java:45-47`), 'Cannot add milliseconds to a date that does not have milliseconds: ...'
+   for a subsecond input of fewer than three digits (`AbstractDateWithSubsecond.java:67-69`); legend-engine computes it in SQL inside a store query (the corpus's
    `testAdjustWithMicroseconds`). Lite now states no precision for the result and lets the database compute it, in
    every edition. Keep that, or refuse it in legend-pure's edition in the type-checker (the edition's one reader) and
    leave it unknown in lite's and legend-engine's? A register row either way."
