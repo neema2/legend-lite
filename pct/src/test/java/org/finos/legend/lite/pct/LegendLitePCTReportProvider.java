@@ -52,4 +52,11 @@ public class LegendLitePCTReportProvider implements PCTReportProvider {
     public MutableList<AdapterReport> getAdapterReports() {
         return Lists.mutable.empty();
     }
+
+    /** SPIKE (honest verdicts, 2026-12-05, never lands): -Dhonest.t4 runs with no expected failures, so every
+     *  failure's FULL message is reported (and compared with its pinned text offline). */
+    static MutableList<org.finos.legend.pure.m3.pct.reports.config.exclusion.ExclusionSpecification> honestT4(
+            MutableList<org.finos.legend.pure.m3.pct.reports.config.exclusion.ExclusionSpecification> expected) {
+        return Boolean.getBoolean("honest.t4") ? Lists.mutable.empty() : expected;
+    }
 }

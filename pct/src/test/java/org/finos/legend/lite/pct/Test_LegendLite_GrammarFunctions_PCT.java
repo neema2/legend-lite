@@ -72,7 +72,7 @@ public class Test_LegendLite_GrammarFunctions_PCT extends PCTReportConfiguration
         // invariants at suite teardown (PctCensusGate)
         return PctCensusGate.wrap("Grammar", wrapSuite(
                 () -> true,
-                () -> PureTestBuilderInterpreted.buildPCTTestSuite(reportScope, expectedFailures, adapter),
+                () -> PureTestBuilderInterpreted.buildPCTTestSuite(reportScope, LegendLitePCTReportProvider.honestT4(expectedFailures), adapter),
                 () -> false,
                 Lists.mutable.empty()));
     }

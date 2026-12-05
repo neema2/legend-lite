@@ -696,6 +696,13 @@ public final class MinimalCorpus {
             boolean other = r.verdicts().stream().anyMatch(v -> v.refereeOutcome() == null);
             System.out.println("[corpus2] empty-match-only " + t.fqn() + " " + r.status() + " refereed=" + refereed
                     + (other ? " +other-verdicts" : ""));
+            // SPIKE (honest verdicts, 2026-12-05, never lands): -Dhonest.t3 scores an empty-against-empty match with no
+            // other verdict as UNWITNESSED, not a pass
+            if (Boolean.getBoolean("honest.t3") && !other
+                    && r.status() == com.legend.test.PureTestRunner.Status.PASS) {
+                return new Result(t.fqn(), Status.FAIL, r.verdictCount(),
+                        "honest.t3 UNWITNESSED: every refereed rows leg matched empty against empty (" + refereed + ")");
+            }
         }
         return switch (r.status()) {
             case FAIL -> new Result(t.fqn(), Status.FAIL, r.verdictCount(), r.reason());

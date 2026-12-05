@@ -31,7 +31,7 @@ public class Test_LegendLite_UnclassifiedFunctions_PCT extends PCTReportConfigur
         // invariants at suite teardown (PctCensusGate)
         return PctCensusGate.wrap("Unclassified", wrapSuite(
                 () -> true,
-                () -> PureTestBuilderInterpreted.buildPCTTestSuite(reportScope, expectedFailures, adapter),
+                () -> PureTestBuilderInterpreted.buildPCTTestSuite(reportScope, LegendLitePCTReportProvider.honestT4(expectedFailures), adapter),
                 () -> false,
                 Lists.mutable.empty()));
     }

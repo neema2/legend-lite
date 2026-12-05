@@ -679,8 +679,12 @@ public final class RefereeVerify {
                     return null;
                 }
                 ordFallback();
+                if (HONEST_T2) {
+                    return "honest.t2 ordered (keys unmappable) and the sequences differ: " + divergence(theirs, mine);
+                }
             } else {
                 ord("unordered-chain");
+                honestCountUnordered(theirs, mine);
             }
             List<Cells> sortedTheirs = new ArrayList<>(theirs);
             Collections.sort(sortedTheirs);
@@ -829,11 +833,15 @@ public final class RefereeVerify {
                         return null;
                     }
                     ordFallback();
+                    if (HONEST_T2) {
+                        return "honest.t2 ordered (keys unmappable) and the sequences differ: " + divergence(theirs, mine);
+                    }
                 } else {
                     // F2.4 / §7: an UNORDERED query's rows compare as a
                     // multiset — tagged by the CHAIN, pinned as an exact
                     // register by the harness
                     ord("unordered-chain");
+                    honestCountUnordered(theirs, mine);
                 }
                 Collections.sort(theirs);
                 Collections.sort(mine);
@@ -1011,6 +1019,22 @@ public final class RefereeVerify {
      * had no usable tie boundaries, and whose two sides differ in
      * sequence (a tie's order or a wrong one, which no key here tells
      * apart), rode the multiset verdict. */
+    /** SPIKE: -Dhonest.t2 compares a sorted chain whose keys are unmappable, and a page, in sequence. */
+    private static final boolean HONEST_T2 = Boolean.getBoolean("honest.t2");
+
+    /** SPIKE: under -Dhonest.t2count, a no-sort chain whose rows equal as a multiset but differ in sequence is counted. */
+    private static void honestCountUnordered(List<Cells> theirs, List<Cells> mine) {
+        if (Boolean.getBoolean("honest.t2count") && !theirs.equals(mine)) {
+            List<Cells> a = new ArrayList<>(theirs);
+            List<Cells> b = new ArrayList<>(mine);
+            Collections.sort(a);
+            Collections.sort(b);
+            if (a.equals(b)) {
+                System.out.println("[honest] t2count unordered-would-differ-in-sequence " + CURRENT_TEST.get());
+            }
+        }
+    }
+
     private static void ordFallback() {
         ord("ordered-keys-unmappable");
     }
@@ -1114,6 +1138,9 @@ public final class RefereeVerify {
      * spelling. Counted on the verdict roster as its own kind. */
     private static @com.legend.base.Nullable String pageMembership(List<Cells> theirs,
             List<Cells> mine, List<Cells> population) {
+        if (HONEST_T2 && !theirs.equals(mine)) {
+            return "honest.t2 page compared in sequence: golden page " + head(theirs) + " ours " + head(mine);
+        }
         if (theirs.size() != mine.size()) {
             return "page-membership divergence: golden page has " + theirs.size()
                     + " row(s), ours " + mine.size();
@@ -1330,7 +1357,37 @@ public final class RefereeVerify {
                 : o.size() > n ? "ours extra [" + o.get(n) + "]" : "?";
     }
 
+    /** SPIKE (honest verdicts, 2026-12-05, never lands): -Dhonest.t1 keeps each cell's type family. */
+    private static final boolean HONEST_T1 = Boolean.getBoolean("honest.t1");
+
     static String norm(Object v) {
+        String spelled = normLoose(v);
+        if (!HONEST_T1 || v == null) {
+            return spelled;
+        }
+        String family = switch (v) {
+            case Boolean b -> "bool";
+            case Byte b -> "exact";
+            case Short b -> "exact";
+            case Integer b -> "exact";
+            case Long b -> "exact";
+            case java.math.BigInteger b -> "exact";
+            case java.math.BigDecimal b -> "exact";
+            case Double b -> "float";
+            case Float b -> "float";
+            case java.time.LocalDate d -> "date";
+            case java.sql.Date d -> "date";
+            case java.time.LocalDateTime d -> "datetime";
+            case java.sql.Timestamp d -> "datetime";
+            case com.legend.values.PureDateLiteral d -> d.precision().atLeast(
+                    com.legend.values.PureDateLiteral.Precision.HOUR) ? "datetime" : "date";
+            case String x -> "string";
+            default -> v.getClass().getSimpleName();
+        };
+        return family + ":" + spelled;
+    }
+
+    static String normLoose(Object v) {
         if (v == null) {
             return "<null>";
         }

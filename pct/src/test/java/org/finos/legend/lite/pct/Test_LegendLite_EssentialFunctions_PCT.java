@@ -157,7 +157,7 @@ public class Test_LegendLite_EssentialFunctions_PCT extends PCTReportConfigurati
         // invariants at suite teardown (PctCensusGate)
         return PctCensusGate.wrap("Essential", wrapSuite(
                 () -> true,
-                () -> PureTestBuilderInterpreted.buildPCTTestSuite(reportScope, expectedFailures, adapter),
+                () -> PureTestBuilderInterpreted.buildPCTTestSuite(reportScope, LegendLitePCTReportProvider.honestT4(expectedFailures), adapter),
                 () -> false,
                 Lists.mutable.empty()));
     }

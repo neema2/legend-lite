@@ -66,12 +66,19 @@ final class ValueBridge {
         // where the slot's spelling was matched until then)
         boolean written = column.precision() == com.legend.executionplan.ExecutionPlan.Precision.WRITTEN;
         List<?> cells = written ? cells0 : cells0.stream().map(ValueBridge::trimmedDates).toList();
+        if (honestT5("trim") && !cells.equals(cells0)) {
+            throw new IllegalStateException("honest.t5 trim: a date's trailing zero fraction trimmed: " + cells0
+                    + " -> " + cells);
+        }
         if (!declared.multiplicity().requireBounded("a PCT value").isMany()) {
             if (cells.size() > 1) {
                 throw new IllegalStateException("a to-one value (" + declared + ") answered " + cells.size()
                         + " elements");
             }
             Object value = cells.isEmpty() ? null : cells.get(0);
+            if (honestT5("null") && !cells.isEmpty() && value == null) {
+                throw new IllegalStateException("honest.t5 null: a to-one NULL made empty (" + declared + ")");
+            }
             if (emptyCell(value)) {
                 return ValueSpecificationBootstrap.wrapValueSpecification(
                         org.eclipse.collections.api.factory.Lists.immutable.empty(), true, ps);
@@ -79,6 +86,10 @@ final class ValueBridge {
             return ValueSpecificationBootstrap.wrapValueSpecification(toCoreInstance(value, type, ps), true, ps);
         }
         var coreInstances = new ArrayList<CoreInstance>();
+        if (honestT5("null") && cells.contains(null)) {
+            throw new IllegalStateException("honest.t5 null: a NULL element dropped from " + cells + " (" + declared
+                    + ")");
+        }
         for (Object value : cells) {
             if (!emptyCell(value)) {
                 coreInstances.add(toCoreInstance(value, type, ps));
@@ -334,6 +345,14 @@ final class ValueBridge {
     }
 
 
+    /** SPIKE (honest verdicts, 2026-12-05, never lands): -Dhonest.t5=trim|null|decimal raises where that loss would
+     *  change a value, so the verdicts that depend on it show as failures. */
+    private static final String HONEST_T5 = System.getProperty("honest.t5", "");
+
+    private static boolean honestT5(String loss) {
+        return HONEST_T5.contains(loss);
+    }
+
     /** {@code v} with every date in it at the precision its digits show (a timestamp's trailing zero fraction
      *  dropped). */
     private static Object trimmedDates(Object v) {
@@ -564,12 +583,29 @@ final class ValueBridge {
             }
             Instance.addValueToProperty(result, "columns", col, ps);
         }
+        List<String> honestTypes = new ArrayList<>();
+        for (com.legend.json.Json.Node c : ((com.legend.json.Json.Arr) builder.get("columns")).items()) {
+            honestTypes.add(((com.legend.json.Json.Obj) c).get("type") instanceof com.legend.json.Json.Str t
+                    ? t.value() : "");
+        }
         com.legend.json.Json.Obj data = (com.legend.json.Json.Obj) answer.get("result");
         CoreInstance tdsNull = pctClass("meta::pure::tds::TDSNull", ps);
         for (com.legend.json.Json.Node r : ((com.legend.json.Json.Arr) data.get("rows")).items()) {
             CoreInstance row = modelRepository.newCoreInstance("EngineTDSRow", rowClass, null);
+            int honestCol = 0;
             for (com.legend.json.Json.Node v : ((com.legend.json.Json.Arr) ((com.legend.json.Json.Obj) r).get("values"))
                     .items()) {
+                String honestType = honestCol < honestTypes.size() ? honestTypes.get(honestCol) : "";
+                honestCol++;
+                if (honestT5("decimal") && v instanceof com.legend.json.Json.Num n
+                        && (honestType.toLowerCase(java.util.Locale.ROOT).contains("decimal")
+                                || honestType.toLowerCase(java.util.Locale.ROOT).contains("numeric"))) {
+                    String token = n.token() != null ? n.token() : com.legend.json.Json.toCompact(n);
+                    if (token.contains(".") || token.contains("e") || token.contains("E")) {
+                        throw new IllegalStateException("honest.t5 decimal: a " + honestType + " cell " + token
+                                + " re-read as the Float " + Double.toString(Double.parseDouble(token)));
+                    }
+                }
                 Instance.addValueToProperty(row, "values", engineValue(v, tdsNull), ps);
             }
             Instance.addValueToProperty(result, "rows", row, ps);
