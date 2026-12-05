@@ -168,7 +168,7 @@ class OneSeamLedgerTest {
             // (com.legend.compiler.spec.NativeDispatch$Routine, 1: the hook type deleted 2026-12-04, the one-edition
             // program's build 3, the user's "Okay we can delete the second PlanGen" -- no routine's value is staged; a
             // shrink)
-            // (3 until piece 2A's build, 2026-12-05, a shrink: a helper's assert root refused by OrderedAsserts.refuseIn,
+            // (3 until piece 2A's build, 2026-12-05, a shrink: a helper's assert root refused by OrderedAsserts.refuse (the body's own refusal),
             // where BodyDriver handed the walk its refusal itself)
             Map.entry("com.legend.compiler.spec.OrderedAsserts$AtAssert", 2),
             Map.entry("com.legend.compiler.spec.edition.EditionRows", 26),

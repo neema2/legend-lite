@@ -136,7 +136,7 @@ public final class UpstreamTestBodies {
     private static @com.legend.base.Nullable List<TypedSpec> unfolded(com.legend.TypedQuery typed,
             com.legend.compiler.spec.typed.TypedLet let, com.legend.compiler.spec.typed.TypedUserCall call,
             java.util.Set<String> bodyNames) {
-        if (call.callee().body().isEmpty() || call.callee().isNative() || call.callee().body().get().size() < 2
+        if (call.callee().body().isEmpty() || call.callee().body().get().size() < 2
                 || call.callee().body().get().stream().noneMatch(UpstreamTestBodies::anAssertCall)) {
             return null;
         }
@@ -200,8 +200,6 @@ public final class UpstreamTestBodies {
             com.legend.compiler.spec.typed.TypedNativeCall read = statement
                     instanceof com.legend.compiler.spec.typed.TypedNativeCall call
                     && NativeFn.Verdict.of(Calls.calleeIdOf(statement)).isPresent()
-                    && NativeFn.ContextOwner.of(Calls.calleeIdOf(statement)).orElse(null)
-                            != NativeFn.ContextOwner.ASSERT_ERROR
                     ? com.legend.compiler.spec.OrderedAsserts.positionRead(call, lets) : null;
             if (read != null) {
                 TypedSpec source = read.args().get(0);
@@ -225,7 +223,7 @@ public final class UpstreamTestBodies {
             if (broken.contains(group.getKey())) {
                 continue;
             }
-            List<TypedSpec> replaced = exactForms(typed, specs, group.getKey(), group.getValue(), readAt, body);
+            List<TypedSpec> replaced = exactForms(specs, group.getKey(), group.getValue(), readAt, body);
             if (replaced == null) {
                 continue;
             }
@@ -247,10 +245,11 @@ public final class UpstreamTestBodies {
         return rewritten;
     }
 
-    /** Every position read ({@code OrderedAsserts.isPositionRead}) under {@code n}, outside lambdas. */
+    /** Every position read ({@code OrderedAsserts.positionRead}, of which {@code n} is one where it answers {@code n})
+     *  under {@code n}, outside lambdas. */
     private static List<TypedSpec> reads(TypedSpec n, List<TypedSpec> lets) {
         List<TypedSpec> out = new java.util.ArrayList<>();
-        if (com.legend.compiler.spec.OrderedAsserts.isPositionRead(n, lets)) {
+        if (com.legend.compiler.spec.OrderedAsserts.positionRead(n, lets) == n) {
             out.add(n);
             return out;
         }
@@ -271,13 +270,20 @@ public final class UpstreamTestBodies {
             return read.args().size() == 2 && read.args().get(1) instanceof com.legend.compiler.spec.typed.TypedCInteger i
                     && !(i.value() instanceof java.math.BigInteger) ? i.value().longValue() : null;
         }
-        return fqn.equals(com.legend.builtin.Pure.LAST__T_MANY.qualifiedName()) ? -1L : 0L;
+        return fqn.equals(LAST) ? -1L : 0L;
+    }
+
+    private static final String LAST = "meta::pure::functions::collection::last";
+
+    /** Whether {@code a} and {@code b} are the same typed node, by value. */
+    private static boolean same(@com.legend.base.Nullable Object a, @com.legend.base.Nullable Object b) {
+        return java.util.Objects.equals(a, b);
     }
 
     /** The asserts that replace the group {@code at} of position reads of {@code source}, or null where no exact form
      *  holds (see {@link #positionsOrderFree}). */
-    private static @com.legend.base.Nullable List<TypedSpec> exactForms(com.legend.TypedQuery typed,
-            com.legend.compiler.spec.SpecCompiler specs, TypedSpec source, List<Integer> at,
+    private static @com.legend.base.Nullable List<TypedSpec> exactForms(com.legend.compiler.spec.SpecCompiler specs,
+            TypedSpec source, List<Integer> at,
             java.util.Map<Integer, com.legend.compiler.spec.typed.TypedNativeCall> readAt, List<TypedSpec> body) {
         // no effect between the group's first and last assert: the new asserts stand where the last one stood
         for (int i = at.get(0); i <= at.get(at.size() - 1); i++) {
@@ -302,9 +308,9 @@ public final class UpstreamTestBodies {
             }
             List<TypedSpec> args = Calls.argsOf(body.get(i));
             // assertSize(S->at(i), 1): S has a value at i -- some row, the condition true
-            TypedSpec condition = com.legend.builtin.Pure.ASSERT_SIZE__ANY_MANY__INTEGER_1.qualifiedName()
-                    .equals(Calls.calleeOf(body.get(i))) && args.size() == 2
-                    && args.get(0).equals(read)
+            TypedSpec condition = NativeFn.Verdict.of(Calls.calleeIdOf(body.get(i))).orElse(null)
+                    == NativeFn.Verdict.ASSERT_SIZE && args.size() == 2
+                    && same(args.get(0), read)
                     && args.get(1) instanceof com.legend.compiler.spec.typed.TypedCInteger one && one.value().longValue() == 1L
                     ? new com.legend.compiler.spec.typed.TypedCBoolean(true,
                             com.legend.compiler.element.type.ExprType.one(Type.Primitive.BOOLEAN))
@@ -320,9 +326,9 @@ public final class UpstreamTestBodies {
                     .equals(Calls.calleeOf(body.get(i))) && args.size() == 2;
             int side = !assertEquals ? -1 : contains(args.get(1), read) && !contains(args.get(0), read) ? 1
                     : contains(args.get(0), read) && !contains(args.get(1), read) ? 0 : -1;
-            if (side >= 0 && rowType instanceof Type.RelationType && replace(args.get(side), read, row).equals(row)) {
+            if (side >= 0 && rowType instanceof Type.RelationType && same(replace(args.get(side), read, row), row)) {
                 // a TDS row's cells against a written list: the database compares a row column by column
-                condition = cellByCell(typed, specs, row, args.get(1 - side));
+                condition = cellByCell(specs, rowType, args.get(1 - side));
                 if (condition == null) {
                     return null;
                 }
@@ -352,7 +358,7 @@ public final class UpstreamTestBodies {
         }
         if (conditions.size() == 1) {
             List<TypedSpec> all = conditions.values().iterator().next();
-            return List.of(atLeast(typed, specs, source, row, all, 1));
+            return List.of(atLeast(specs, source, all, 1));
         }
         if (!equalities) {
             return null;
@@ -373,7 +379,7 @@ public final class UpstreamTestBodies {
         for (var tuple : tuples.entrySet()) {
             List<TypedSpec> held = java.util.Objects.requireNonNull(conditions.get(tuple.getValue().get(0)));
             int count = tuple.getValue().size();
-            out.add(atLeast(typed, specs, source, row, held, count));
+            out.add(atLeast(specs, source, held, count));
         }
         return out;
     }
@@ -384,56 +390,36 @@ public final class UpstreamTestBodies {
     /** {@code assert($source->filter(row | <conditions, and-ed>)->size() >= count)}, typed by the type-checker: with a
      *  count of one, "some row holds them" (written as a filter, the product's own reading of rows by a condition,
      *  rather than {@code exists}, which the product plans over a list's values alone). */
-    private static TypedSpec atLeast(com.legend.TypedQuery typed, com.legend.compiler.spec.SpecCompiler specs,
-            TypedSpec source, com.legend.compiler.spec.typed.TypedVariable row, List<TypedSpec> conditions, int count) {
+    private static TypedSpec atLeast(com.legend.compiler.spec.SpecCompiler specs, TypedSpec source,
+            List<TypedSpec> conditions, int count) {
         java.util.Map<String, com.legend.compiler.element.type.ExprType> bindings = new java.util.LinkedHashMap<>();
         bindings.put("lite__rows", source.info());
         java.util.Map<String, TypedSpec> nodes = new java.util.HashMap<>();
         nodes.put("lite__rows", source);
-        List<com.legend.protocol.spec.ValueSpecification> held = new java.util.ArrayList<>();
+        List<String> held = new java.util.ArrayList<>();
         for (int i = 0; i < conditions.size(); i++) {
             bindings.put("lite__holds" + i, com.legend.compiler.element.type.ExprType.one(Type.Primitive.BOOLEAN));
             nodes.put("lite__holds" + i, conditions.get(i));
-            held.add(var("lite__holds" + i));
+            held.add("$lite__holds" + i);
         }
-        com.legend.protocol.spec.ValueSpecification template = call("assert", call("greaterThanEqual",
-                call("size", call("filter", var("lite__rows"), lambda(ROW, and(held)))),
-                new com.legend.protocol.spec.CInteger(count)));
-        return typedTemplate(specs, template, bindings, nodes);
+        return typedTemplate(specs, "assert($lite__rows->filter(" + ROW + " | " + String.join(" && ", held)
+                + ")->size() >= " + count + ")", bindings, nodes);
     }
 
-    /** {@code template}, a tree of the protocol's records over named values (no text parsed: the door builds what a
-     *  parse would), its names resolved, typed by the type-checker with {@code bindings}, then given the body's own
-     *  typed nodes in their places ({@code nodes}). */
-    private static TypedSpec typedTemplate(com.legend.compiler.spec.SpecCompiler specs,
-            com.legend.protocol.spec.ValueSpecification template,
+    /** {@code text}, a template over named values, read through the parse door the product's queries take
+     *  ({@code Compiler.parseQuery}, then its names resolved, {@code Compiler.resolveQuery}), typed by the type-checker
+     *  with {@code bindings}, then given the body's own typed nodes in their places ({@code nodes}). */
+    private static TypedSpec typedTemplate(com.legend.compiler.spec.SpecCompiler specs, String text,
             java.util.Map<String, com.legend.compiler.element.type.ExprType> bindings,
             java.util.Map<String, TypedSpec> nodes) {
-        return substituted(specs.typeExpression(com.legend.compiler.NameResolver.resolveQuery(template), bindings),
-                nodes);
-    }
-
-    private static com.legend.protocol.spec.Variable var(String name) {
-        return new com.legend.protocol.spec.Variable(name);
-    }
-
-    private static com.legend.protocol.spec.AppliedFunction call(String function,
-            com.legend.protocol.spec.ValueSpecification... args) {
-        return new com.legend.protocol.spec.AppliedFunction(function, List.of(args), List.of());
-    }
-
-    private static com.legend.protocol.spec.LambdaFunction lambda(String parameter,
-            com.legend.protocol.spec.ValueSpecification body) {
-        return new com.legend.protocol.spec.LambdaFunction(List.of(var(parameter)), List.of(body));
-    }
-
-    /** {@code c0 && c1 && ...}, nested to the right. */
-    private static com.legend.protocol.spec.ValueSpecification and(List<com.legend.protocol.spec.ValueSpecification> cs) {
-        com.legend.protocol.spec.ValueSpecification out = cs.get(cs.size() - 1);
-        for (int i = cs.size() - 2; i >= 0; i--) {
-            out = call("and", cs.get(i), out);
+        com.legend.protocol.spec.ValueSpecification resolved = com.legend.Compiler.resolveQuery(
+                List.of(com.legend.Compiler.parseQuery(text)), new com.legend.model.ImportScope(List.of()), specs.ctx());
+        // the resolver answers the statement as a lambda's body: typed as that lambda, its one statement read back
+        if (!(specs.typeExpression(resolved, bindings) instanceof com.legend.compiler.spec.typed.TypedLambda lambda)
+                || lambda.body().size() != 1) {
+            throw new IllegalStateException("a door's template is one statement: " + text);
         }
-        return out;
+        return substituted(lambda.body().get(0), nodes);
     }
 
     /** The condition of an assert about one value read by position that {@code AssertConditions.assertAsPredicate}
@@ -468,7 +454,7 @@ public final class UpstreamTestBodies {
         bindings.put("lite__a", a.info());
         bindings.put("lite__b", b.info());
         // typed with the read in its place, then the row in the read's place
-        TypedSpec typedCondition = typedTemplate(specs, call(operator, var("lite__a"), var("lite__b")), bindings,
+        TypedSpec typedCondition = typedTemplate(specs, operator + "($lite__a, $lite__b)", bindings,
                 java.util.Map.of("lite__a", a, "lite__b", b));
         return oneRow(replace(typedCondition, read, row), row);
     }
@@ -492,34 +478,33 @@ public final class UpstreamTestBodies {
         if (written.elements().size() != projected.elements().size() || written.elements().isEmpty()) {
             return null;
         }
-        List<com.legend.protocol.spec.ValueSpecification> equalities = new java.util.ArrayList<>();
+        List<String> equalities = new java.util.ArrayList<>();
         java.util.Map<String, com.legend.compiler.element.type.ExprType> bindings = new java.util.LinkedHashMap<>();
         java.util.Map<String, TypedSpec> nodes = new java.util.HashMap<>();
         for (int j = 0; j < written.elements().size(); j++) {
             TypedSpec w = written.elements().get(j);
             TypedSpec p = projected.elements().get(j);
-            if (!w.info().multiplicity().equals(com.legend.compiler.element.type.Multiplicity.Bounded.ONE)
+            if (!com.legend.compiler.element.type.Multiplicity.Bounded.ONE.equals(w.info().multiplicity())
                     || !(p.info().multiplicity() instanceof com.legend.compiler.element.type.Multiplicity.Bounded b)
                     || b.upper() == null || b.upper() > 1) {
                 return null;
             }
-            equalities.add(call("equal", var("lite__w" + j), var("lite__p" + j)));
+            equalities.add("$lite__w" + j + " == $lite__p" + j);
             bindings.put("lite__w" + j, w.info());
             bindings.put("lite__p" + j, p.info());
             nodes.put("lite__w" + j, w);
             nodes.put("lite__p" + j, p);
         }
-        return typedTemplate(specs, and(equalities), bindings, nodes);
+        return typedTemplate(specs, String.join(" && ", equalities), bindings, nodes);
     }
 
     /** A row's cells equal to a written list, column by column: {@code $row.c0 == v0 && $row.c1->isEmpty() && ...}
      *  ({@code ^TDSNull()} written for a column with no value), typed by the type-checker. Null (the read left as
      *  written) unless the list has one element a column, each one value (of its column's type, or compared as written,
      *  Any, by its run-time type). */
-    private static @com.legend.base.Nullable TypedSpec cellByCell(com.legend.TypedQuery typed,
-            com.legend.compiler.spec.SpecCompiler specs, com.legend.compiler.spec.typed.TypedVariable row,
-            TypedSpec written) {
-        if (!(row.info().type() instanceof Type.RelationType rel) || !rel.dynamicColumns().isEmpty()) {
+    private static @com.legend.base.Nullable TypedSpec cellByCell(com.legend.compiler.spec.SpecCompiler specs,
+            Type rowType, TypedSpec written) {
+        if (!(rowType instanceof Type.RelationType rel) || !rel.dynamicColumns().isEmpty()) {
             return null;
         }
         // one value written for a row of one column: a list of it
@@ -528,40 +513,38 @@ public final class UpstreamTestBodies {
         if (cells.size() != rel.columns().size()) {
             return null;
         }
-        List<com.legend.protocol.spec.ValueSpecification> conditions = new java.util.ArrayList<>();
+        List<String> conditions = new java.util.ArrayList<>();
         java.util.Map<String, com.legend.compiler.element.type.ExprType> bindings = new java.util.LinkedHashMap<>();
         java.util.Map<String, TypedSpec> nodes = new java.util.HashMap<>();
-        bindings.put(ROW, row.info());
+        bindings.put(ROW, com.legend.compiler.element.type.ExprType.one(rowType));
         for (int j = 0; j < cells.size(); j++) {
             Type.Column column = rel.columns().get(j);
             TypedSpec cell = cells.get(j);
-            com.legend.protocol.spec.ValueSpecification cellOfRow =
-                    new com.legend.protocol.spec.AppliedProperty(var(ROW), column.name());
+            String cellOfRow = "$" + ROW + "." + (column.name().matches("[A-Za-z_][A-Za-z0-9_]*") ? column.name()
+                    : "'" + column.name().replace("\\", "\\\\").replace("'", "\\'") + "'");
             if (cell instanceof com.legend.compiler.spec.typed.TypedNewInstance
-                    && com.legend.compiler.element.type.PlatformTypes.isTdsNull(cell.info().type())) {
-                conditions.add(call("isEmpty", cellOfRow));
+                    && cell.info().type() instanceof Type.ClassType tdsNull
+                    && tdsNull.fqn().equals(com.legend.compiler.element.type.PlatformTypes.TDS_NULL_FQN)) {
+                conditions.add(cellOfRow + "->isEmpty()");
             } else if (cell.info().type().equals(column.type())
-                    && cell.info().multiplicity().equals(com.legend.compiler.element.type.Multiplicity.Bounded.ONE)) {
-                conditions.add(call("equal", cellOfRow, var("lite__cell" + j)));
+                    && com.legend.compiler.element.type.Multiplicity.Bounded.ONE.equals(cell.info().multiplicity())) {
+                conditions.add(cellOfRow + " == $lite__cell" + j);
                 bindings.put("lite__cell" + j, cell.info());
                 nodes.put("lite__cell" + j, cell);
-            } else if (cell.info().multiplicity().equals(com.legend.compiler.element.type.Multiplicity.Bounded.ONE)) {
+            } else if (com.legend.compiler.element.type.Multiplicity.Bounded.ONE.equals(cell.info().multiplicity())) {
                 // a cell of another type than its column's -- a String property mapped to an INT column, written as the
                 // Integer the database returns: the row's value as written (Any), compared by its run-time type and
                 // value (the orchestrator's form, 2026-12-05; the corpus's tree::testJoinIsolationDeeper x2 pass so on
                 // both lanes. Compared at the column's declared String, legend-engine's equality outside a store query
                 // is legend-pure's and a String against an Integer is false: measured the same day)
-                conditions.add(call("equal", call("cast", cellOfRow,
-                        new com.legend.protocol.spec.TypeAnnotation.Named(
-                                new com.legend.protocol.TypeExpression.NameRef("meta::pure::metamodel::type::Any", null))),
-                        var("lite__cell" + j)));
+                conditions.add(cellOfRow + "->cast(@meta::pure::metamodel::type::Any) == $lite__cell" + j);
                 bindings.put("lite__cell" + j, cell.info());
                 nodes.put("lite__cell" + j, cell);
             } else {
                 return null;
             }
         }
-        return typedTemplate(specs, and(conditions), bindings, nodes);
+        return typedTemplate(specs, String.join(" && ", conditions), bindings, nodes);
     }
 
     /** {@code n} with each {@code $row->toOne()} as {@code $row}: the read it stood for was one value, and the row
@@ -570,13 +553,13 @@ public final class UpstreamTestBodies {
         TypedSpec kids = n.mapChildren(k -> oneRow(k, row));
         return kids instanceof com.legend.compiler.spec.typed.TypedNativeCall c
                 && ONE_OF.contains(c.callee().qualifiedName())
-                && c.args().size() == 1 && c.args().get(0).equals(row) ? row : kids;
+                && c.args().size() == 1 && same(c.args().get(0), row) ? row : kids;
     }
 
     /** {@code toOne}, and legend-engine's {@code toOneAsTheDatabase} its edition types it to. */
     private static final java.util.Set<String> ONE_OF = java.util.Set.of(
             com.legend.builtin.Pure.TO_ONE__T_MANY.qualifiedName(),
-            com.legend.builtin.Pure.TO_ONE_AS_THE_DATABASE__T_MANY.qualifiedName());
+            com.legend.builtin.Pure.Lite.TO_ONE_AS_THE_DATABASE);
 
     /** {@code n} with each variable {@code nodes} names replaced by its node. */
     private static TypedSpec substituted(TypedSpec n, java.util.Map<String, TypedSpec> nodes) {
@@ -588,7 +571,7 @@ public final class UpstreamTestBodies {
 
     /** {@code n} with every subtree equal to {@code target} replaced by {@code with}. */
     private static TypedSpec replace(TypedSpec n, TypedSpec target, TypedSpec with) {
-        if (n.equals(target)) {
+        if (same(n, target)) {
             return with;
         }
         return n.mapChildren(k -> replace(k, target, with));
@@ -596,7 +579,7 @@ public final class UpstreamTestBodies {
 
     /** Whether {@code target} occurs under {@code n}. */
     private static boolean contains(TypedSpec n, TypedSpec target) {
-        if (n.equals(target)) {
+        if (same(n, target)) {
             return true;
         }
         for (TypedSpec k : n.children()) {
@@ -681,7 +664,7 @@ public final class UpstreamTestBodies {
             TypedSpec let = lets.get(i);
             if (let instanceof com.legend.compiler.spec.typed.TypedLet l
                     && answersAnEnvelope(l.value().info().type()) && callsAUserFunction(l.value())) {
-                List<TypedSpec> inlined = com.legend.compiler.spec.UserCallInliner.ofTestBody(typed.specs(), null, false)
+                List<TypedSpec> inlined = new com.legend.compiler.spec.UserCallInliner(typed.specs())
                         .inlineBody(List.of(l.value()));
                 if (out == null) {
                     out = new java.util.ArrayList<>(lets.subList(0, i));

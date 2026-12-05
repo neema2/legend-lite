@@ -53,16 +53,10 @@ public final class OrderedAsserts {
     public static void refuse(List<? extends TypedSpec> body) {
         List<TypedSpec> lets = new ArrayList<>();
         for (TypedSpec statement : body) {
-            refuseIn(statement, lets);
+            rewrite(statement, lets, OrderedAsserts::refused);
+            refusePositionReads(statement, lets);
             lets.add(statement);
         }
-    }
-
-    /** {@link #rewrite} with {@link #refused} and {@link #refusePositionReads}, over one statement: the order rule's
-     *  two refusals, where a helper's assert is planned ({@code testplan.BodyDriver}). */
-    public static void refuseIn(TypedSpec statement, List<TypedSpec> lets) {
-        rewrite(statement, lets, OrderedAsserts::refused);
-        refusePositionReads(statement, lets);
     }
 
     /** Refuses an assert anywhere in {@code n} one of whose arguments reads one value by position of rows whose order
@@ -232,7 +226,7 @@ public final class OrderedAsserts {
      *  does not define. Not one: a read of a list holding one result -- a relation, or a TDS, an execution envelope's
      *  {@code values} for a relation's query -- and a read of an execution's {@code activities} (filtered or cast too),
      *  which are in the order they ran; and a read of a raw SQL text's rows ({@link #readsARawGrid}). */
-    public static boolean isPositionRead(TypedSpec n, List<TypedSpec> lets) {
+    static boolean isPositionRead(TypedSpec n, List<TypedSpec> lets) {
         if (!(n instanceof TypedNativeCall c) || !POSITION.contains(c.callee().qualifiedName()) || c.args().isEmpty()) {
             return false;
         }
@@ -318,8 +312,12 @@ public final class OrderedAsserts {
     }
 
     /** The first single-position read under {@code side} ({@link #isPositionRead}), or null. A lambda's body is its own
-     *  (its parameters are values the walk cannot see). */
+     *  (its parameters are values the walk cannot see), and an {@code assertError}'s is not walked. */
     public static @com.legend.base.Nullable TypedNativeCall positionRead(TypedSpec side, List<TypedSpec> lets) {
+        if (NativeFn.ContextOwner.of(Calls.calleeIdOf(side)).orElse(null) == NativeFn.ContextOwner.ASSERT_ERROR) {
+            // an assertError's lambda: its asserts are the thing that must fail
+            return null;
+        }
         if (isPositionRead(side, lets)) {
             return (TypedNativeCall) side;
         }
