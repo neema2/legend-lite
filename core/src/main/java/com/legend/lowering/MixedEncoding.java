@@ -1233,11 +1233,8 @@ final class MixedEncoding {
     }
 
     /** A date-time candidate's slot kind, carrying for the reader the precision no TIMESTAMP keeps: the digits the
-     *  type-checker states (a literal at the hour or minute: the second); refused where nothing states them (4c). */
+     *  type-checker states, else the second -- where the value holds more, the reader refuses the cut (4c). */
     private static String dateTimeKind(TypedSpec e) {
-        if (!(e instanceof TypedCDate) && com.legend.compiler.spec.DatePrecisions.digits(e).isEmpty()) {
-            throw new com.legend.error.NotImplementedException("a mixed date-time whose precision nothing states");
-        }
         int d = com.legend.compiler.spec.DatePrecisions.digits(e).orElse(0);
         return d > 0 ? "DateTime(" + d + ")" : "DateTime";
     }
