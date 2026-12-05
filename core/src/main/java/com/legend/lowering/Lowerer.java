@@ -217,7 +217,7 @@ public final class Lowerer {
     /** Pre-bind a free variable to an execution-plan TEMPLATE parameter
      * ({@code ${name}} — the plan printer's vocabulary): the variable
      * resolves through the ordinary let-binding channel. */
-    /** VERBATIM equality under the mapping's own definition (NullSemantics.verbatim). */
+    /** VERBATIM equality under the mapping's own definition (EqNot.verbatim): the plain {@code =} kept. */
     private boolean verbatimEquality;
     // (existsJoinable, whether a filter's correlated EXISTS over a to-many join could be written as a join to the
     // distinct keys where the plan style's forms chose -- legend-engine's shape, the edge audit's J19: deleted 2026-12-02,
@@ -389,7 +389,7 @@ public final class Lowerer {
     /**
      * {@code call} WRITTEN by its rule over its lowered arguments: the one place the lowering picks a scalar native's
      * rule ({@link Scalars#lower}). Then, for an equality: the mapping's own definition and legend-engine's
-     * null-unsafe mode keep the plain {@code =} ({@link NullSemantics#verbatim}); any other is answered for its empty
+     * null-unsafe mode keep the plain {@code =} ({@code EqNot.verbatim}); any other is answered for its empty
      * sides as Pure answers ({@link Equalities#emptySidesAsPure}), but legend-engine's own equality
      * ({@code Pure.Lite.EQUAL_AS_WRITTEN_IN_PLACE}) where its call runs inside a store query. That one is by where it
      * runs (run 2026-11-27 on legend-engine 4.145.0,

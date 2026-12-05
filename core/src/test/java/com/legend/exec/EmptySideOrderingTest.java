@@ -122,4 +122,42 @@ class EmptySideOrderingTest {
         }
         assertEquals(List.of(), wrong, "every case on every database");
     }
+
+    /** A mapping's own filter, a ###Relational definition, under a {@code !}: a verbatim position (the round-3 audit's
+     *  note). Its dynaFunction ordering reads a column the store types alone, so no side is known to be empty and it is
+     *  written as the database's definition, {@code NOT N > 0}, the row whose N is NULL not taken: as on main, before
+     *  and after the one form (Equalities.falseWhereEmpty) took these positions. */
+    @Test
+    void aMappingsOwnFilterUnderANotIsTheDatabasesDefinition() throws Exception {
+        String model = """
+                ###Pure
+                Class p::O { id: Integer[1]; n: Integer[0..1]; }
+                ###Relational
+                Database p::DB (
+                  Table OT (ID INTEGER PRIMARY KEY, N INTEGER)
+                  Filter NotPositive(not(OT.N > 0))
+                )
+                ###Mapping
+                Mapping p::M (
+                  p::O: Relational { ~filter [p::DB]NotPositive ~mainTable [p::DB] OT id: OT.ID, n: OT.N }
+                )
+                ###Connection
+                RelationalDatabaseConnection p::C { store: p::DB; type: %s;
+                    specification: LocalH2 { testDataSetupCSV: 'default\\nOT\\nID,N\\n1,1\\n2,\\n3,-1\\n'; };
+                    auth: DefaultH2; }
+                ###Runtime
+                Runtime p::RT { mappings: [p::M]; connections: [ p::DB: [ c0: p::C ] ]; }
+                """;
+        List<String> wrong = new ArrayList<>();
+        for (var backend : TestBackends.inProcess()) {
+            try (Connection connection = backend.open()) {
+                List<List<Object>> rows = Lean.established(model.formatted(backend.type()),
+                        "|p::O.all()->project(~[id: o|$o.id])->sort(~id->ascending())", "p::RT", connection).rows();
+                if (!List.of(List.of(3L)).equals(rows)) {
+                    wrong.add(backend.type() + " -> " + rows);
+                }
+            }
+        }
+        assertEquals(List.of(), wrong, "every database");
+    }
 }

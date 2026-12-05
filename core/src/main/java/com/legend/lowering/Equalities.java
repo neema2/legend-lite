@@ -948,7 +948,7 @@ final class Equalities {
         // testProjectEqualityOnNullableColumns, where the equality sits
         // in a PROJECT column); the operands' own multiplicities decide.
         // A verbatim context (the mapping's own definition) rewrites the
-        // result to plain '=' at the Lowerer ({@link NullSemantics#verbatim}).
+        // result to plain '=' at the Lowerer (EqNot.verbatim).
         // A NULL-literal operand (an empty value, as a NULL constant's
         // column reads once inlined): pure x == [] IS the absence test, and
         // [] == [] is TRUE -- a bare '=' with a NULL is never TRUE (#SQL's

@@ -4,12 +4,9 @@
 package com.legend.lowering;
 
 /**
- * The engine's NULL-COMPENSATION emissions for negated predicates
- * (dbExtension.pure processNotEqual/processNotIn): pure equality is
- * TOTAL over collections (eq over empty is false, so {@code x != v}
- * MATCHES null x) while SQL three-valued {@code <>} silently drops null
- * rows — the corpus's null-consistency family pins the difference
- * (task #62). Split from {@link Scalars} (file-size seam).
+ * Which functions Pure answers false for where a side is empty ({@link #FALSE_WHERE_EMPTY}), and the multiplicity test
+ * the equality reads ({@link #isOptional}). Its negations' null compensation moved to {@code EqNot} (2026-11-29) and
+ * its overload guard went on 2026-12-05 (the one form, {@code Equalities.falseWhereEmpty}).
  */
 final class NullSemantics {
 

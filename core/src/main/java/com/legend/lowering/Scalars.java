@@ -520,8 +520,8 @@ final class Scalars {
                 Map.entry(Pure.AT_MATH_BIT_XOR, SqlFn.BIT_XOR),
 
                 // Strings — plain families first; index-shifted below.
-                // (startsWith/endsWith re-register with [0..1]-operand
-                // guards right after this table — audit 20a H2)
+                // (startsWith/endsWith re-register below, their empty
+                // source answered in Lowerer.written — falseWhereEmpty)
                 Map.entry(Pure.AT_STRING_STARTS_WITH, SqlFn.STARTS_WITH),
                 Map.entry(Pure.AT_STRING_ENDS_WITH, SqlFn.ENDS_WITH),
                 Map.entry(Pure.AT_STRING_MATCHES, SqlFn.REGEXP_FULL_MATCH),
