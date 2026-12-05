@@ -176,8 +176,8 @@ public final class OrderedAsserts {
 
     /** Whether {@code n} is a single-position read ({@link #POSITION}) of more than one value whose order the program
      *  does not define. Not one: a read of a list holding one result -- a relation, or a TDS, an execution envelope's
-     *  {@code values} for a relation's query -- and a read of an execution's {@code activities}, which are in the order
-     *  they ran. */
+     *  {@code values} for a relation's query -- and a read of an execution's {@code activities} (filtered or cast too),
+     *  which are in the order they ran. */
     public static boolean isPositionRead(TypedSpec n, List<TypedSpec> lets) {
         if (!(n instanceof TypedNativeCall c) || !POSITION.contains(c.callee().qualifiedName()) || c.args().isEmpty()) {
             return false;
@@ -187,11 +187,19 @@ public final class OrderedAsserts {
         if (com.legend.compiler.element.type.Type.isRelation(t)
                 || t instanceof com.legend.compiler.element.type.Type.ClassType ct
                         && com.legend.compiler.element.type.PlatformTypes.TABULAR_DATA_SET.equals(ct.fqn())
-                || source instanceof com.legend.compiler.spec.typed.TypedPropertyAccess pa
-                        && pa.property().equals("activities")) {
+                || readsActivities(source)) {
             return false;
         }
         return !atMostOne(source) && unorderedRows(source, lets);
+    }
+
+    /** Whether {@code s} is an execution's {@code activities}, read directly or through the calls that keep their
+     *  order (a filter, a cast: each call's first argument is followed down). */
+    private static boolean readsActivities(TypedSpec s) {
+        if (s instanceof com.legend.compiler.spec.typed.TypedPropertyAccess pa) {
+            return pa.property().equals("activities");
+        }
+        return s instanceof TypedNativeCall c && !c.args().isEmpty() && readsActivities(c.args().get(0));
     }
 
     /** The first single-position read under {@code side} ({@link #isPositionRead}), or null. A lambda's body is its own

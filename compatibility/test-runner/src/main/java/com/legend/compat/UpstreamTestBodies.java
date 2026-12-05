@@ -208,13 +208,22 @@ public final class UpstreamTestBodies {
             if (condition == null) {
                 return null;
             }
-            conditions.computeIfAbsent(index, k -> new java.util.ArrayList<>()).add(replace(condition, read, row));
             // an equality of a projection of the row with a value that reads no row
             List<TypedSpec> args = Calls.argsOf(body.get(i));
             boolean assertEquals = com.legend.compiler.element.type.PlatformTypes.ASSERT_EQUALS
                     .equals(Calls.calleeOf(body.get(i))) && args.size() == 2;
             int side = !assertEquals ? -1 : contains(args.get(1), read) && !contains(args.get(0), read) ? 1
                     : contains(args.get(0), read) && !contains(args.get(1), read) ? 0 : -1;
+            if (side >= 0 && replace(args.get(side), read, row).equals(row)) {
+                // a TDS row's cells against a written list: the database compares a row column by column
+                condition = cellByCell(typed, specs, row, args.get(1 - side));
+                if (condition == null) {
+                    return null;
+                }
+            } else {
+                condition = replace(condition, read, row);
+            }
+            conditions.computeIfAbsent(index, k -> new java.util.ArrayList<>()).add(condition);
             if (side < 0) {
                 equalities = false;
             } else {
@@ -296,6 +305,46 @@ public final class UpstreamTestBodies {
             bindings.put("lite__holds" + i, com.legend.compiler.element.type.ExprType.one(Type.Primitive.BOOLEAN));
             nodes.put("lite__holds" + i, conditions.get(i));
         }
+        return substituted(specs.typeExpression(parsed, bindings), nodes);
+    }
+
+    /** A row's cells equal to a written list, column by column: {@code $row.c0 == v0 && $row.c1->isEmpty() && ...}
+     *  ({@code ^TDSNull()} written for a column with no value), typed by the type-checker. Null (the read left as
+     *  written) unless the list has one element a column, each of its column's type, and every column is named as a
+     *  plain identifier. */
+    private static @com.legend.base.Nullable TypedSpec cellByCell(com.legend.TypedQuery typed,
+            com.legend.compiler.spec.SpecCompiler specs, com.legend.compiler.spec.typed.TypedVariable row,
+            TypedSpec written) {
+        if (!(row.info().type() instanceof Type.RelationType rel) || !rel.dynamicColumns().isEmpty()
+                || !(written instanceof com.legend.compiler.spec.typed.TypedCollection list)
+                || list.elements().size() != rel.columns().size()) {
+            return null;
+        }
+        StringBuilder text = new StringBuilder();
+        java.util.Map<String, com.legend.compiler.element.type.ExprType> bindings = new java.util.LinkedHashMap<>();
+        java.util.Map<String, TypedSpec> nodes = new java.util.HashMap<>();
+        bindings.put(ROW, row.info());
+        for (int j = 0; j < list.elements().size(); j++) {
+            Type.Column column = rel.columns().get(j);
+            TypedSpec cell = list.elements().get(j);
+            if (!column.name().matches("[A-Za-z_][A-Za-z0-9_]*")) {
+                return null;
+            }
+            text.append(j == 0 ? "" : " && ").append('$').append(ROW).append('.').append(column.name());
+            if (cell instanceof com.legend.compiler.spec.typed.TypedNewInstance
+                    && com.legend.compiler.element.type.PlatformTypes.isTdsNull(cell.info().type())) {
+                text.append("->isEmpty()");
+            } else if (cell.info().type().equals(column.type())
+                    && cell.info().multiplicity().equals(com.legend.compiler.element.type.Multiplicity.Bounded.ONE)) {
+                text.append(" == $lite__cell").append(j);
+                bindings.put("lite__cell" + j, cell.info());
+                nodes.put("lite__cell" + j, cell);
+            } else {
+                return null;
+            }
+        }
+        com.legend.protocol.spec.ValueSpecification parsed = com.legend.compiler.NameResolver.resolveQuery(
+                com.legend.parser.SpecParser.parse(text.toString(), com.legend.parser.GrammarLevel.LEGEND_LITE));
         return substituted(specs.typeExpression(parsed, bindings), nodes);
     }
 
