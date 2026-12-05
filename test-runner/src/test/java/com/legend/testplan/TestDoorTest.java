@@ -93,6 +93,32 @@ class TestDoorTest {
         }
     }
 
+    /** A BODY WHOSE FIRST STATEMENT REACHES A DATABASE EFFECT (the private-seeds build, 2026-12-05; the user's ruling 9,
+     *  "Rule3 yes"; the audit's M2): the door states {@code firstStepEffect} true -- the second session-isolation fact,
+     *  which gives the body a private workspace -- the plan carries it, and its JSON reads it back; the same effect
+     *  anywhere but first states it false. */
+    @Test
+    void aBodyWhoseFirstStatementIsADatabaseEffectStatesTheFirstStepEffect() {
+        var ctx = Compiler.compileModel(SEEDED.replace("type: H2;", "type: DuckDB;"));
+        String effect = "meta::relational::metamodel::execute::executeInDb('insert into FIRM (ID, NAME) values (900, \\'Seeded\\');',"
+                + " ^meta::external::store::relational::runtime::TestDatabaseConnection("
+                + "type=meta::relational::runtime::DatabaseType.DuckDB), 0, 1000);\n";
+        String read = "let n = x::Firm.all()->project([f|$f.name], ['name'])->size();\n";
+        String first = "{|" + effect + read + "assertEquals(1, $n);}";
+        com.legend.testexecutionplan.BodyFacts stated = com.legend.testdoor.TestExecution.facts(Compiler.query(ctx, first));
+        assertTrue(stated.firstStepEffect(), "an executeInDb first: the first step reaches a database effect");
+        assertTrue(stated.effects());
+        com.legend.testexecutionplan.TestPlan plan = com.legend.testdoor.TestExecution.planBody(Compiler.query(ctx, first),
+                "x::RT", com.legend.testdoor.ExecuteOptions.NONE);
+        assertEquals(stated, plan.facts(), "the plan carries the fact the door states");
+        assertTrue(com.legend.testexecutionplan.TestPlanJson.read(com.legend.testexecutionplan.TestPlanJson.write(plan))
+                .facts().firstStepEffect(), "the fact reads back from the plan's JSON as written");
+        String later = "{|" + read + effect + "assertEquals(1, $n);}";
+        com.legend.testexecutionplan.BodyFacts laterFacts = com.legend.testdoor.TestExecution.facts(Compiler.query(ctx, later));
+        assertTrue(laterFacts.effects(), "the effect is still the body's");
+        assertFalse(laterFacts.firstStepEffect(), "an effect after a read is not the first step");
+    }
+
     /** A TEST BODY'S FACTS ARE DATA ITS PLAN CARRIES (C5-J item 2, 2026-11-15): the record the test door states before
      *  the body is planned is the plan's own, and reads back from the plan's JSON as written -- the PCT runner reads
      *  them from the door and the plan, never the planner's {@code ProgramFacts}. */
