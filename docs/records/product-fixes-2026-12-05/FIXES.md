@@ -41,6 +41,43 @@ The re-audit asked for one form (below): they now take `falseWhereEmpty` too, an
 **Pins after the audit's fixes:** no lean-SQL row moves, up or down (`//core:lean_sql_baseline_test`,
 `//spec:lean_sql_corpus_duckdb`, `_h2` pass on 5abadf1d).
 
+## The re-audit, round 3 (2026-12-05)
+
+The round-3 audit (`audit-FIXES-round3.md` on `claude/c07-wip-z7trsb` at b3d5054c): land after fixes; the one form
+passes, nothing is hidden from the ledger, and the association, exists and graph-fetch fixes are right.
+
+- **M1, probed first: the `toOne()` arm turns Pure's false into a raise under `&&`.** On H2, DuckDB and SQLite,
+  `$o.product->isNotEmpty() && ($o.product.id->toOne() > 0)` over an order with no product raises in a projection and
+  under `!`, and in a filter on DuckDB and SQLite. Pure answers false: legend-pure's interpreted `And` evaluates its
+  arguments in order and returns at the first false (`natives/grammar/_boolean/operation/And.java:61`), and the
+  compiled form is Java's `&&`. The cause is general: lite writes `&&` as SQL `AND` and `||` as `OR`, which no
+  database promises to short-circuit, so any raise on the right can surface where Pure never reads it. A fix (a
+  `CASE WHEN` where a later operand holds a raise) is proposed to the orchestrator; the arm does not land until it is
+  decided. The three cases are written in `ToOneOverAPathTest`, not committed until then.
+- **S2, done (94c4dc8f).** Under a temporal root, four routes stamped a dated head by its own date and again by the
+  root's: the extra identity of a hop (`StoreResolver.registerExtraIdentity`), the navigate-slot chain, a union's first
+  hop (`UnionHeads.hop`) and the element reroutes. `S.all(%2021)` with `product(%2016).productDescription(%2016)` as a
+  second identity answered null; now Pure's `Widget v1`. `TemporalFrame.rootJoinTemporalFilters` spares the heads'
+  slots. It also replaces the association route's second pass, so that route no longer repeats the head's window.
+- **S3, documented (no code).** A user's `toOne()` is still read through, unchecked, on lite's own door over a path to
+  a `[0..1]` leaf, over a `[0..1]` property read off the instance, and over a relation column. S384's text now claims
+  only the plain path read to a `[1]` leaf, and names legend-engine's `[0..1]` case `toOneAsTheDatabase`.
+- **Notes, done (8566d8cf).**
+  - The two refusals (two dated hops; a dotted membership over a to-many) are asserted by name in a test.
+  - The stale comments are fixed.
+  - A mapping's own filter under a `!` is pinned (`NOT N > 0`, as on `main`).
+  - This record's stale lines are corrected.
+
+**A new wrong answer found while probing, not fixed (follow-up).** Two reads of the same dated embedded head at two
+dates in one query (`$s.product.productDescription(%2016).description` and `...productDescription(%2021).description`)
+both answer the `%2016` version. Pure answers `Widget v2` for the second. The temporal specs are keyed by chain, one
+per chain, and the second date is dropped without a word.
+
+**Follow-up: where a user's `toOne()` may still be read through, unchecked (round 3's S3, added to the list below).**
+- `RelationReads.java:115-119`, `CollectionLanes.java:184`, `Coercions.java:117-125`: a path to a `[0..1]` leaf, a
+  `[0..1]` property off the instance, a relation column.
+- The lowering's own look-throughs: `Lowerer.java:1107`, `Lowerer.java:1382-1385`, `Coercions`' `aggStrip`.
+
 ## The re-audit, round 2 (2026-12-05)
 
 The re-audit (`audit-FIXES-round2.md` on `claude/c07-wip-z7trsb` at 3cd1367a) passed S1, the sweep and S40. What was
@@ -51,7 +88,7 @@ done for the rest:
 | 1 | compact `falseWhereEmpty` | an `anyMatch` over the sides, a two-line javadoc, the unreachable size check gone (its two callers hand it the call's own lowered arguments). **Ledger: 13,857 on main -> 13,869 after round 1 -> 13,862 now** (`Equalities.java` 982 -> 987), not raised: the user's word |
 | 2 | S4's second form | unified: verbatim positions and the four `###Relational` ordering shims call `falseWhereEmpty` with the position's own mark. A mapping's join condition (`sideCondition`) and a correlation filter (`tryPredicate(..., true)`) are lowered as positive conditions already, so they are written bare, and one under a `!` answers false for its empty side. `NullSemantics.optionalOperandGuards` is deleted. Measured on core, both corpora and PCT channel A and B on DuckDB and H2: **no verdict moves**; only SQL shrinks, 19 lean-SQL rows down (re-pinned in 28563c2e), none up. The two forms differed only for a NULL in a `[1]`-typed operand (neither guarded it) and for a `[0..*]` side carried as one value (`falseWhereEmpty` reads it as one that may be empty): no test reaches either difference. `between`'s javadoc fixed: it has three sides, `countPositive` marks two-sided calls only, so it is written false-where-empty in every position, a filter's too, which is the same answer there |
 | 3 | S3's other shapes | probed each on DuckDB, then a core test on H2, DuckDB and SQLite (`DatedEmbeddedPropertyTest.theHeadsOwnDateOnEveryRoute`). **Three more wrong answers found and fixed, all already wrong on `main`:** the association route (every version of the head), `exists` over a to-many (read every version), and a graph fetch's child (the hop's version). A temporal root at the root and through a propagated hop were right (the hop one since round 1's S3; on `main` it read the hop's version). **Two shapes are refused by name, before and after:** two dated hops (`multi-hop navigation ... through an embedded/slot head is not supported yet`) and a dotted membership over a to-many (`set membership over the multi-hop to-many navigation ... is not supported yet`), so neither can carry a dated head today |
-| 4 | `toOne()` through a path on lite's own door | sized (below); `DatedEmbeddedPropertyTest`'s comment now says what lite does today and that it is open |
+| 4 | `toOne()` through a path on lite's own door | sized, then built in 9c1f7d55 (below, "S2: built"); round 3 narrowed its claim (below) |
 | 5 | NOTEs | the sweep check reads the head's binding explicitly (no default); `between`'s redundant parentheses gone; `MissingValueInComputedColumnTest`'s javadoc and S40 (an `if`'s condition is bare) updated; the range wording above corrected |
 
 **The fix for (c) and (d).** `TemporalFrame.targetJoinTemporalFilters` replaces the routes' `applyJoinTemporalFilters(pipe,
@@ -246,8 +283,8 @@ where the order has no product. Probed on H2, DuckDB and SQLite with a small mod
      these too), the comparison is as written.
    - Elsewhere, where a side may be empty, it is `COALESCE(l > r, FALSE)`: one function per value, the operand written
      once.
-   - In verbatim positions (a mapping's own join and correlation conditions), the old guard is kept as it was.
-   - The `###Relational` dynaFunction shims keep the old guard in `Scalars`.
+   - Verbatim positions (a mapping's own join and correlation conditions) and the `###Relational` dynaFunction shims
+     kept the old guard in this commit; round 2 (28563c2e) moved them onto the one form and deleted the old guard.
 
    Until now the overload's guard was written in every position, with its operand twice.
 
@@ -283,12 +320,10 @@ the spike's seeds product 2238011724 has no description row, and Pure's `toOne()
 `2238011724|:abc|40`. The spike's `DIAGNOSIS.md` §1(d) ("Pure gives the golden's 3 rows") and this record's first
 version were wrong on that point. Only the version filter was a lite defect, and only it is fixed.
 
-After the fix lite gives legend-engine's rows, with no raise. That is not this branch's change. `pathOf` reads a
-`toOne()` over a path as transparent (`Substitution.pathOf`: "the coercion is multiplicity-only and transparent to the
-path"), so the user's `toOne()` is dropped with the path's read. Register row S384 records it in its last clause:
-"A row's value lite already lets through unchecked on both doors". It is a departure from Pure on lite's own door,
-already in the register. Checking it would change `pathOf` for every path under a `toOne()`, which is not sized here.
-No core test pins it either way.
+At this commit lite gave legend-engine's rows, with no raise: `pathOf` reads a `toOne()` over a path as transparent,
+so the user's `toOne()` was dropped with the path's read. Since 9c1f7d55 a user's `toOne()` over a plain path read
+keeps its check, and A1's shape raises Pure's error (`ToOneOverAPathTest`; register row S384's exception). Whether
+that arm can land depends on round 3's M1 (below).
 
 **Root cause.** The head's own date was dropped in two places, whether or not the aggregation-aware rewrite was
 involved: a small model over a plain mapping failed the same way, at the root and one navigation deep.
