@@ -252,7 +252,7 @@ public class MinimalCorpusTest {
                 if (acc != null && r.status() == MinimalCorpus.Status.FAIL) {
                     // the failure's WHOLE message, OUR side included, is the witness (the honest-verdicts build's part 3,
                     // T4, 2026-12-05): a fragment of the golden's half accepted any other wrong answer of ours
-                    r = pinnedMessage(r.reason()).equals(acc[1])
+                    r = witnessed(pinnedMessage(r.reason()), acc[1])
                             ? new MinimalCorpus.Result(r.fqn(), MinimalCorpus.Status.ACCEPTED,
                                     r.verdicts(), acc[0] + " :: " + r.reason())
                             : new MinimalCorpus.Result(r.fqn(), MinimalCorpus.Status.FAIL,
@@ -943,11 +943,34 @@ public class MinimalCorpusTest {
 
     /** An accepted failure's message as its roster row pins it (the honest-verdicts build's part 3, T4, 2026-12-05): the
      *  failure's whole message, both its sides, with what changes from run to run normalized away -- an interpreter's
-     *  per-run object ids ({@code @_0030heh}) and an execution's id -- and its white space collapsed to one space. */
+     *  per-run object ids ({@code @_0030heh}) and an execution's id -- and its line breaks, each with the frame's
+     *  indentation around it, written {@code <NL>} so the row is one line. White space inside a line is kept, so two
+     *  answers that differ only there (a {@code | |} cell) still differ (the audit's 1e, 2026-12-05: until then every
+     *  run of white space collapsed to one space). */
     static String pinnedMessage(String reason) {
         return reason.replaceAll("@_[0-9a-z]+", "@_")
                 .replaceAll("[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", "<id>")
-                .replaceAll("\\s+", " ").strip();
+                .replaceAll("[ \\t]*(\\r\\n|\\r|\\n)[ \\t]*", "<NL>").strip();
+    }
+
+    /** A witness whose actual is lite's own generated SQL text: the pinned message ends {@code actual: <lite's SQL
+     *  text>}, so the row pins upstream's side and the kind of the difference, never our SQL's spelling, which is no
+     *  promise (the audit's S5, 2026-12-05; AGENTS.md: SQL text staying the same is not a goal; register S193). */
+    static final String OUR_SQL_TEXT = "actual: <lite's SQL text>";
+
+    /** Whether the failure's pinned message is the row's witness: equal, or, for a witness ending in
+     *  {@link #OUR_SQL_TEXT}, equal up to its actual, which is lite's own SQL (a query: {@code WITH} or
+     *  {@code SELECT}). */
+    static boolean witnessed(String pinned, String witness) {
+        if (!witness.endsWith(OUR_SQL_TEXT)) {
+            return pinned.equals(witness);
+        }
+        String upstream = witness.substring(0, witness.length() - OUR_SQL_TEXT.length());
+        if (!pinned.startsWith(upstream + "actual: \"") || !pinned.endsWith("\"")) {
+            return false;
+        }
+        String ours = pinned.substring(upstream.length() + "actual: \"".length());
+        return ours.regionMatches(true, 0, "WITH ", 0, 5) || ours.regionMatches(true, 0, "SELECT ", 0, 7);
     }
 
     /** The accepted-divergence register: {@code fqn -> {bucket, witness}}. */

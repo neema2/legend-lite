@@ -69,4 +69,22 @@ class RefereeVerifyNormTest {
         assertThrows(IllegalStateException.class,
                 () -> RefereeVerify.ours("x", "Variant", java.sql.Types.VARCHAR, new String[1], 0));
     }
+
+    /** A row list longer than its readable head carries its count and a digest of every row, in any order (the audit's
+     *  S4, 2026-12-05): a sixth row that differs changes the message. */
+    @Test
+    void aTruncatedListIsDigestedWhole() {
+        java.util.List<RefereeVerify.Cells> six = new java.util.ArrayList<>();
+        for (int i = 0; i < 6; i++) {
+            six.add(new RefereeVerify.Cells(java.util.List.of("r" + i)));
+        }
+        java.util.List<RefereeVerify.Cells> otherSixth = new java.util.ArrayList<>(six.subList(0, 5));
+        otherSixth.add(new RefereeVerify.Cells(java.util.List.of("other")));
+        assertNotEquals(RefereeVerify.head(six), RefereeVerify.head(otherSixth));
+        java.util.List<RefereeVerify.Cells> reordered = new java.util.ArrayList<>(six);
+        java.util.Collections.swap(reordered, 5, 4);
+        assertEquals(RefereeVerify.head(six).substring(RefereeVerify.head(six).indexOf(" (and ")),
+                RefereeVerify.head(reordered).substring(RefereeVerify.head(reordered).indexOf(" (and ")));
+        assertEquals(RefereeVerify.head(six.subList(0, 5)), six.subList(0, 5).toString());
+    }
 }
