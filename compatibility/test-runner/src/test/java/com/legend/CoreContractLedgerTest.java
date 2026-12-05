@@ -252,7 +252,10 @@ class CoreContractLedgerTest {
     // +1 (241); the merged tree's measure, 249, both growths RULED by the user 2026-12-04, "Okay" (piece 1's batch 2, B2)
     // 248 (build 1 at 36f7cde) and 253 (build 3) -> 253 (2026-12-04, the working branch merged into build 3, measured on
     // the merged tree; the growth of each RULED by the user 2026-12-04, "Okay" (piece 1's batch 2, B2))
-    static final int TEST_ONLY_DOORS = 253;
+    // 253 -> 252 (2026-12-05, the product fixes' M1, 7f68d6b5; a SHRINK): SqlExpr#raisesItself, until then called by
+    // testplan.VerdictBatch alone, is reached by the product now (SqlExpr.raisesWithin, which Scalars.andAsPure and
+    // orAsPure read), so it is no longer test-only
+    static final int TEST_ONLY_DOORS = 252;
 
     static final Set<String> MACHINERY_PACKAGES = Set.of("com.legend.testplan", "com.legend.testexec",
             "com.legend.testexecutionplan", "com.legend.test", "com.legend.testdoor", "com.legend.probe");
