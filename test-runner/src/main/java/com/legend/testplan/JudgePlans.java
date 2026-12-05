@@ -82,7 +82,17 @@ public final class JudgePlans {
      *  streamed answer is a VALUE, as the product's plan says it; the doors, 2026-10-29). */
     static ExecutionPlan.Node rowsPlan(SqlQuery statement, Type.RelationType schema,
             BodyDriver.ExecEnv env, ExecutionPlan.TdsResult.Shape shape) {
-        List<ExecutionPlan.Column> columns = PlanColumns.of(schema, statement, shape);
+        return rowsPlan(statement, schema, env, shape, null);
+    }
+
+    /** {@link #rowsPlan(SqlQuery, Type.RelationType, BodyDriver.ExecEnv, ExecutionPlan.TdsResult.Shape)} of a value
+     *  side whose root is {@code root}: its column carries the digits the type-checker states for the root's
+     *  date-times (the datetime-precision spike's round 2), which the reader presents its cells at. */
+    static ExecutionPlan.Node rowsPlan(SqlQuery statement, Type.RelationType schema,
+            BodyDriver.ExecEnv env, ExecutionPlan.TdsResult.Shape shape,
+            com.legend.compiler.spec.typed.@com.legend.base.Nullable TypedSpec root) {
+        List<ExecutionPlan.Column> columns = root == null ? PlanColumns.of(schema, statement, shape)
+                : PlanColumns.ofValue(schema, statement, shape, root);
         List<OutputCol> outs = statement.outputs();
         boolean anyByName = columns.stream().anyMatch(c -> outs.stream().anyMatch(o -> o.name().equals(c.name())));
         if (anyByName && columns.size() == outs.size()) {
@@ -268,7 +278,8 @@ public final class JudgePlans {
             // a side that is a UNION ALL read in its branches' order, the order the database judge numbers it by
             // (2026-11-06, the final audit: the two judges read one order)
             case SCALAR, COLLECTION -> new PlannedSide(sideOf(rowsPlan(withFrames(
-                    VerdictSql.inBranchOrder(w.plan()), env), TypedRows.schema(info), env)),
+                    VerdictSql.inBranchOrder(w.plan()), env), TypedRows.schema(info), env,
+                    ExecutionPlan.TdsResult.Shape.RELATION, root)),
                     Kind.VALUES, w, null, root, null);
         };
     }

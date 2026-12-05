@@ -206,7 +206,7 @@ public final class SideShapes {
                 }
                 yield new TypedSide.Tabular(columns, rowsOf(rows), s.typeName(), s.oneCarrier());
             }
-            case VALUES -> valuesShape(valueLane(rows), s);
+            case VALUES -> valuesShape(rows, s);
         };
     }
 
@@ -318,32 +318,5 @@ public final class SideShapes {
         }
         throw new IllegalStateException("a reported column's type '" + c.type() + "' is no primitive the wire table"
                 + " names");
-    }
-
-    /** A value root's rows in the VALUE lane's carrier: a timestamp slot's cell with its digits trimmed
-     *  ({@link com.legend.values.PureDateLiteral#trimmed}) -- the database judge's value-lane canon spells a
-     *  timestamp so ({@code dateTimeText}: a whole second none, {@code .123} three), and so did the JSON rows
-     *  wire's carrier spelling of a value root (step 6), where a grid's cell keeps the nine digits of the engine's
-     *  relational read (its GRID_FETCH canon; step 7, 2026-10-18). A text-carried temporal (a literal's own digits)
-     *  is read as written and stays. */
-    private static Rows valueLane(Rows rows) {
-        List<ExecutionPlan.Column> columns = rows.columns();
-        boolean any = columns.stream().anyMatch(c -> c.slot() != null && c.slot().startsWith("TIMESTAMP"));
-        if (!any) {
-            return rows;
-        }
-        List<List<Object>> out = new ArrayList<>(rows.rows().size());
-        for (List<Object> r : rows.rows()) {
-            List<Object> cells = new ArrayList<>(r);
-            for (int i = 0; i < columns.size(); i++) {
-                String slot = columns.get(i).slot();
-                if (slot != null && slot.startsWith("TIMESTAMP")
-                        && cells.get(i) instanceof com.legend.values.PureDateLiteral d) {
-                    cells.set(i, d.trimmed());
-                }
-            }
-            out.add(cells);
-        }
-        return new Rows(columns, out);
     }
 }
