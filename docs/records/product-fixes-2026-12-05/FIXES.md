@@ -63,17 +63,33 @@ redundancy:** the association route stamps its target twice (after materializing
 so its SQL repeats the head's window (`... AND t2.from_z <= DATE '2016-06-01' AND t2.thru_z > ... AND t2.from_z <= ...`).
 The answer is right; whether the route repeats the root's window on its other slots too was not checked. A follow-up.
 
-**S2 sized (asked twice).** On lite's own door a user's `toOne()` over a path is read through, unchecked:
-`Substitution.pathOf` treats it as transparent and the rewrite replaces the call by the path's read. Register row
-S384's lite column says lite raises Pure's error, so this is a divergence with no ruled row. A probe, not committed:
-in `Substitution.substituted`, a user's `toOne()` (`meta::pure::functions::multiplicity::toOne`, not `trustOne` or
-`first`) over a path keeps its call, the path rewritten under it. That is one file, about 6 code lines plus a javadoc,
-plus a core test of about 30 lines. A1's shape then raises Pure's "Cannot cast a collection of size 0 to multiplicity
-[1]". Measured on DuckDB and H2 under the probe: no verdict moves in core, the corpus or PCT (channel A on DuckDB and
-H2, channel B). One core lean-SQL row grows: DuckDB `TypedSort`, 67,858 -> 67,943 chars, a `toOne()` in a sort key now
-checked. The corpus does not move because it runs at legend-engine's door, where a store-bound `toOne()` is `trustOne`'s
-rule (S384). Not measured: 113 other `toOne()` look-throughs in 20 resolver files (exists, aggregates, correlated
-subselects, graph fetch) may erase a user's check too; auditing them is about a day.
+**S2: built (the orchestrator's decision, 2026-12-05: not a new ruling).** AGENTS.md never accepts "a NULL where
+Pure raises", and register row S384's lite column says lite raises Pure's error. Yet on lite's own door a user's
+`toOne()` over a path was read through, unchecked: `Substitution.pathOf` treats it as transparent, and the rewrite
+replaced the call by the path's read. Now a user's `toOne()` (`AT_MULTIPLICITY_TO_ONE`; not `trustOne`, not `first()`)
+over a path keeps its call, the path rewritten under it (`Substitution.substituted`, about 6 code lines).
+- Test: `exec/ToOneOverAPathTest` (H2, DuckDB, SQLite). `$o.product.id->toOne()` raises "Cannot cast a collection of
+  size 0 to multiplicity [1]" for an order with no product, and it answered a null before the arm. A filled value is
+  read as before, and `first()` still answers empty.
+- A1's shape (`...productDescription($date).description->toOne()`) now raises as Pure does.
+- Register row S384 is updated: the plain path read raises on lite's own door and legend-pure's; legend-engine's door
+  is unchanged (`trustOne`'s rule).
+- Measured (the probe of the same arm): no verdict moves in core, the corpus on DuckDB and H2, or PCT (channel A on
+  DuckDB and H2, channel B). One core lean-SQL row grows: DuckDB `TypedSort`, 67,858 -> 67,943 chars (a `toOne()` in a
+  sort key now checked). It is **left unraised, for the user's word**.
+
+**Follow-up, not done (about one day): the other arms that may still erase a user's `toOne()`.**
+- A `toOne()` inside a path, over an instance: `$o.product->toOne().id` is still read through. Checking it needs the
+  joined row's existence, not a value's.
+- The resolver's other look-throughs: 114 sites, by file: `Substitution.java` 25, `TemporalFrame.java` 18, `GraphEmission.java` 14, `StackBuilder.java` 8, `CastNav.java` 7, `SyntheticHeads.java` 5, `StoreResolver.java` 5, `InnerDemand.java` 5, `AssociationJoins.java` 4, `UnionHeads.java` 3, `ClassWrites.java` 3, `Pipelines.java` 2, `NavMaterializer.java` 2, `GenericTypeReflection.java` 2, `CorrelatedSubselects.java` 2, `ClassSources.java` 2, `SubQueryLift.java` 1, `ScalarValueReads.java` 1, `NavExistsMaterial.java` 1, `FlattenOps.java` 1, `DriverPkAppend.java` 1, `DottedExists.java` 1, `ConstructedRowForm.java` 1.
+- Most read a path's shape or its demand and are no erasure. Those that may erase a check are:
+  - the exists and dotted-exists routes;
+  - the aggregates over a navigation;
+  - the correlated subselects;
+  - graph fetch;
+  - the strict-read hoist (`Substitution.strictReadHoist` / `stripToOnes`, task #72).
+
+  Each wants a probe and a core case.
 
 ## A2. An ordering on an empty side, under a NOT
 
