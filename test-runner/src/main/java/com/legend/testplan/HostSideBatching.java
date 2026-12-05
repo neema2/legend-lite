@@ -115,7 +115,7 @@ final class HostSideBatching {
             }
             for (int c = 0; c < own.size(); c++) {
                 ExecutionPlan.Column col = own.get(c);
-                columns.add(col.renamed(t.columns().get(c + 2).name()));
+                columns.add(col.named(t.columns().get(c + 2).name()));
             }
             statement = new ExecutionPlan.TdsResult(t.shape(), columns, t.sql());
         } catch (com.legend.sql.DialectCapability refused) {

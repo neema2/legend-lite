@@ -676,9 +676,9 @@ public record ExecutionPlan(List<Parameter> parameters, Node root, boolean write
             this(name, type, multiplicity, slot, store, precision, null);
         }
 
-        /** This column's facts under the name {@code renamed} (a statement that writes its cells under another name). */
-        public Column renamed(String renamed) {
-            return new Column(renamed, type, multiplicity, slot, store, precision, decimal, date);
+        /** This column's facts under the name {@code named} (a statement that writes its cells under another name). */
+        public Column named(String named) {
+            return new Column(named, type, multiplicity, slot, store, precision, decimal, date);
         }
 
         /** The physical column holding slot {@code i} of a tagged column ({@code TAGGED<kind slot, ...>},

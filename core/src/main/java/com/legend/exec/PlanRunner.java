@@ -843,7 +843,7 @@ public final class PlanRunner {
 
     /** {@code c} read under the name its statement writes it: the column's facts, that name. */
     private static ExecutionPlan.Column named(ExecutionPlan.Column c, String name) {
-        return c.renamed(name);
+        return c.named(name);
     }
 
     private static String cellText(List<Object> key, int cell) {

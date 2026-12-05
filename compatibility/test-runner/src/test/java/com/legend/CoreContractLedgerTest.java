@@ -190,7 +190,7 @@ class CoreContractLedgerTest {
     // working branch merged into build 3: the measured number on the merged tree; build 1's last growth, Census#incKeyed,
     // over build 3's count, RULED by the user 2026-12-04, "Okay" (piece 1's batch 2, B2))
     // 1,368 -> 1,364 (2026-12-05, the datetime-precision spike's round 2b, a shrink, measured): the test runner copies a
-    // column by ExecutionPlan.Column#renamed (HostSideBatching) where it reached the column's constructor and its six
+    // column by ExecutionPlan.Column#named (HostSideBatching) where it reached the column's constructor and its six
     // accessors, and reaches one PlanColumns#of (the value root's digits) where it reached the three-argument one
     static final int CONTRACT_MEMBERS = 1364;
 
