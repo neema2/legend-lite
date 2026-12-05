@@ -222,8 +222,6 @@ final class SetupTextReader {
     static final class Parser {
         private final List<Tok> toks;
         private int at;
-        /** The date-time kind the last {@link #type} read, or null. */
-        private SqlDdl.ColumnType.@com.legend.base.Nullable Kind dateTime;
 
         Parser(List<Tok> toks) {
             this.toks = toks;
@@ -450,10 +448,10 @@ final class SetupTextReader {
 
         Col column() {
             Name n = name();
-            dateTime = null;
+            // the column's date-time kind, the reader's own fact (never read back off the product's column): read off
+            // the type's tokens before type() takes them, as type() reads them
+            SqlDdl.ColumnType.@com.legend.base.Nullable Kind dateTime = dateTimeAhead();
             SqlDdl.ColumnType type = type();
-            // the date-time kind type() read, the reader's own fact (never read back off the product's column)
-            SqlDdl.ColumnType.@com.legend.base.Nullable Kind dateTime = this.dateTime;
             boolean notNull = false;
             boolean key = false;
             while (true) {
@@ -488,6 +486,17 @@ final class SetupTextReader {
         }
 
         /** H2's column types as the store's declared vocabulary means them. */
+        /** The date-time kind of the type the next tokens spell, as {@link #type} reads it, or null: a TIMESTAMP (or
+         *  DATETIME) of six digits or none is the tree's TIMESTAMP, of nine the database's finest. */
+        SqlDdl.ColumnType.@com.legend.base.Nullable Kind dateTimeAhead() {
+            String w = peek().text().toUpperCase(Locale.ROOT);
+            if (peek().kind() != Kind.WORD || !(w.equals("TIMESTAMP") || w.equals("DATETIME"))) {
+                return null;
+            }
+            boolean nine = at + 2 < toks.size() && toks.get(at + 1).punct("(") && toks.get(at + 2).text().equals("9");
+            return nine ? SqlDdl.ColumnType.Kind.TIMESTAMP_FINEST : SqlDdl.ColumnType.Kind.TIMESTAMP;
+        }
+
         SqlDdl.ColumnType type() {
             Tok t = next();
             if (t.kind() != Kind.WORD) {
@@ -549,7 +558,6 @@ final class SetupTextReader {
                     if (peek().word("with") || peek().word("without")) {
                         throw new Unread("TIMESTAMP " + peek().text().toUpperCase(Locale.ROOT) + " TIME ZONE");
                     }
-                    dateTime = kind;
                     return plain(kind);
                 }
                 case "VARCHAR", "CHAR", "CHARACTER", "NVARCHAR", "VARCHAR2", "LONGVARCHAR", "VARBINARY", "BINARY" -> {
