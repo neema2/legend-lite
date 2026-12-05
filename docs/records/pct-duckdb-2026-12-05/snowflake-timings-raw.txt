@@ -1,0 +1,27 @@
+# Snowflake lane, 2026-12-05, code = main 987bd963 (branch claude/pct-duckdb-baseline-f4703r @ ab5b03f39f)
+== build: bazel build --build_tests_only //pct:pct_snowflake //pct:pct_channel_b_snowflake: 84 s
+== channel B, one target per invocation, --strategy=TestRunner=local, JFR settings=profile (label wall s, then Bazel's line)
+=== pct_channel_b_snowflake_essential exit 0 142s 11:24:29
+=== pct_channel_b_snowflake_grammar exit 0 47s 11:25:16
+=== pct_channel_b_snowflake_relation exit 0 97s 11:26:53
+=== pct_channel_b_snowflake_standard exit 0 100s 11:28:33
+=== pct_channel_b_snowflake_unclassified exit 0 24s 11:28:57
+//pct:pct_channel_b_snowflake_essential                                  PASSED in 139.8s
+//pct:pct_channel_b_snowflake_grammar                                    PASSED in 45.3s
+//pct:pct_channel_b_snowflake_relation                                   PASSED in 95.1s
+//pct:pct_channel_b_snowflake_standard                                   PASSED in 99.1s
+//pct:pct_channel_b_snowflake_unclassified                               PASSED in 22.9s
+== channel A, //pct:pct_snowflake, SQL capture on
+=== pct_snowflake exit 0 309s 11:34:06
+//pct:pct_snowflake_essential                                            PASSED in 135.5s
+//pct:pct_snowflake_grammar                                              PASSED in 90.7s
+//pct:pct_snowflake_relation                                             PASSED in 121.4s
+//pct:pct_snowflake_standard                                             PASSED in 126.0s
+//pct:pct_snowflake_unclassified                                         PASSED in 50.7s
+== the DuckDB rerun for SQL texts, //pct:pct_duckdb, SQL capture on (same container, same day)
+//pct:pct_discipline                                                     PASSED in 0.7s
+//pct:pct_duckdb_essential                                               PASSED in 54.5s
+//pct:pct_duckdb_grammar                                                 PASSED in 44.9s
+//pct:pct_duckdb_relation                                                PASSED in 74.7s
+//pct:pct_duckdb_standard                                                PASSED in 48.3s
+//pct:pct_duckdb_unclassified                                            PASSED in 23.8s

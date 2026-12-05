@@ -1,0 +1,38 @@
+# channel B on Snowflake: JFR main-thread attribution (all five suites; jdk.ExecutionSample 10 ms, jdk.NativeMethodSample 20 ms, jdk.SocketRead >= 10 ms)
+main-thread socket reads >=10ms: 2577, 346.9s; by category {'open session (once a suite)': 15, 'statements (JdbcStatements.send)': 2562}
+   301.1s  statements (JdbcStatements.send)
+    10.3s  lite per-test (typer, planners, lowering, render, plan JSON, judge)
+     4.9s  JVM warm-up (class loading, lambdas)
+     4.3s  open session (once a suite)
+     1.8s  compile legend-pure platform sources
+     0.0s  other (JUnit, JDK)
+top Java leaf frames:
+    111 java.util.HashMap.getNode
+     32 java.util.zip.ZipFile$Source.getEntryPos
+     27 java.lang.invoke.DirectMethodHandle$Holder.invokeStatic
+     26 java.lang.AbstractStringBuilder.append
+     21 java.util.HashMap.putVal
+     18 java.util.Arrays.copyOf
+     17 java.lang.invoke.Invokers$Holder.linkToTargetMethod
+     14 java.util.ArrayList.grow
+top lite frames nearest the leaf (Java samples):
+    708 com.legend.exec.JdbcStatements.send
+    115 com.legend.testbackend.CloudBackend.open
+     42 com.legend.compiler.NameResolver.addKnown
+     38 com.legend.tools.junit.JUnitMain.execute
+     38 com.legend.testbackend.CloudBackend.lambda$unclosable$0
+     24 com.legend.compiler.BareNames.tiered
+     19 com.legend.compiler.BareNames.catalogTiered
+     19 com.legend.exec.JdbcStatements.lambda$rows$1
+     17 com.legend.json.Json$Parser.parseString
+     17 com.legend.sql.SqlRewriter.mapList
+essential: main-thread socket reads >=10ms: 874, 126.7s; by category {'open session (once a suite)': 3, 'statements (JdbcStatements.send)': 871}
+grammar: main-thread socket reads >=10ms: 333, 35.5s; by category {'open session (once a suite)': 3, 'statements (JdbcStatements.send)': 330}
+relation: main-thread socket reads >=10ms: 493, 81.1s; by category {'open session (once a suite)': 3, 'statements (JdbcStatements.send)': 490}
+standard: main-thread socket reads >=10ms: 747, 86.9s; by category {'open session (once a suite)': 3, 'statements (JdbcStatements.send)': 744}
+unclassified: main-thread socket reads >=10ms: 130, 16.5s; by category {'open session (once a suite)': 3, 'statements (JdbcStatements.send)': 127}
+# socket reads by lite caller
+ 2555   343.2s  com.legend.exec.JdbcStatements.send < com.legend.exec.JdbcStatements.rows < com.legend.exec.PlanRunner.result < com.legend.exec.ProgramRunner$Open.read
+   15     2.8s  com.legend.testbackend.CloudBackend.open < com.legend.testbackend.TestBackend.open < org.finos.legend.lite.pct.extension.PctBackend.connect < org.finos.legend.lite.pct.channelb.ChannelB.runOneInner
+    5     0.6s  com.legend.exec.JdbcStatements.send < com.legend.exec.JdbcStatements.execute < com.legend.exec.PlanRunner.opened < com.legend.exec.ProgramRunner.programRun
+    2     0.2s  com.legend.exec.JdbcStatements.send < com.legend.exec.JdbcStatements.query < com.legend.exec.Statements$Marked.query < com.legend.exec.PlanRunner.check
