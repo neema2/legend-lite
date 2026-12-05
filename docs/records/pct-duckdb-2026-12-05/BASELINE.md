@@ -175,12 +175,17 @@ edited. The counts leave out the per-case session statement (`SET TimeZone='UTC'
 
 | | Statements | Characters |
 |---|---|---|
-| legend-pure's edition | 2,599 | 685,566 |
-| lite's edition | 2,547 | 668,629 |
-| difference | +52 | +16,937 (+2.5%) |
+| legend-pure's edition | 2,599 | 915,100 |
+| lite's edition | 2,547 | 882,430 |
+| difference | +52 | +32,670 (+3.7%) |
 
-**About 549 characters a case.** 28 test names differ between the two editions: in 17 legend-pure's edition sends more,
-in 6 lite's does. Five more names (the `testTimeBucket*` tests, `testParseZero`, `testSimple`) occur twice in their
+*Corrected 2026-12-05: the first count read only the first line of each statement, and 622 statements span several
+lines (a relation's `FROM (VALUES ...)` and its `CROSS JOIN LATERAL`s). It read 685,566 and 668,629 (+2.5%). The
+characters are now each statement's full length as the executor counts it (the `[sql-size]` line); the causes did not
+change.*
+
+**About 733 characters a case.** 29 test names differ between the two editions: in 17 legend-pure's edition sends more,
+in 7 lite's does (`testMixedSortNoComparator` is the one the full count adds: lite's statement is 137 characters longer). Five more names (the `testTimeBucket*` tests, `testParseZero`, `testSimple`) occur twice in their
 suite; the two runs ordered the twins differently, so their pairs cancel exactly. `lean-sql-per-case.tsv` pairs them as
 run; `lean-sql-differences.tsv` sums by name.
 
@@ -190,8 +195,8 @@ legend-pure means. The extra, by cause:
 
 | Cause | Extra characters | Cases (three named) |
 |---|---|---|
-| Instances compared across unrelated classes: lite's strict equality refuses, legend-pure plans the comparison | 14,124 | `testEqualNonPrimitive` (+11,744; 48 statements against 34), `testContainsNonPrimitive` (+1,307), `testInNonPrimitive` (+965), and `testEqNonPrimitive` (+108) |
-| Cross-type comparisons and mixed lists (a day against a date-time, an exact number against a Float): lite refuses, legend-pure answers | 3,197 | `testDateCompare` (+658), `testMax_Numbers` (+540), `testCompareMixedTypes` (+405) |
+| Instances compared across unrelated classes: lite's strict equality refuses, legend-pure plans the comparison | 27,966 | `testEqualNonPrimitive` (+25,586; 48 statements against 34), `testContainsNonPrimitive` (+1,307), `testInNonPrimitive` (+965), and `testEqNonPrimitive` (+108) |
+| Cross-type comparisons and mixed lists (a day against a date-time, an exact number against a Float): lite refuses, legend-pure answers | 5,225 | `testMax_Numbers` (+1,032), `testMax_Date` (+902), `testDateCompare` (+658), `testCompareMixedTypes` (+405) |
 | legend-pure-only text functions (an instance's `toString`, `format`'s `%r` and zero padding, a date-time's `toString`): legend-pure's edition writes them in SQL (`lowering/PureTexts`), lite's refuses | 1,757 | `testComplexClassToString` (+679), `testFormatIntegerWithZeroPadding` (+391), `testFormatRepr` (+289) |
 
 **Where legend-pure's edition is smaller** (2,141 characters, 6 cases): the print rule. legend-pure's door strips a
@@ -203,7 +208,7 @@ The causes were read from each case's first differing statement for three cases 
 and from the test names for the rest.
 
 **The waste is in both editions, not between them.** The largest cost by far is one case: Grammar `testBasic`
-(`getAll` over the metamodel) sends **115 statements and 365,008 characters (53% of all channel A SQL)** to seed the
+(`getAll` over the metamodel) sends **115 statements and 365,008 characters (40% of all channel A SQL)** to seed the
 system metamodel, then one 75-character query (`SELECT NOT EXISTS (SELECT 1 AS c FROM "metamodel"."classes" ...)`).
 That matches the finding of `docs/CORE_SQL_SIZE_2026_11_04.md`. After it come the instance literals
 (`testEqualNonPrimitive`'s 61K: every instance a struct literal with typed NULL casts per property) and a session
@@ -221,8 +226,8 @@ That matches the finding of `docs/CORE_SQL_SIZE_2026_11_04.md`. After it come th
      re-sort or relax.
 4. **Fast: already near the aim.** Channel A takes 2 minutes and channel B 1 minute (63 s summed, about 30 s two at a
    time). Channel A's biggest lever is its ~95 s of interpreter startup.
-5. **Lean SQL: legend-pure's edition is +2.5% over lite's, all of it meaning, none of it waste.** The waste is shared by
-   both editions: the metamodel seed is 53% of channel A's SQL.
+5. **Lean SQL: legend-pure's edition is +3.7% over lite's, all of it meaning, none of it waste.** The waste is shared by
+   both editions: the metamodel seed is 40% of channel A's SQL.
 
 ## Addendum: lite's own edition, both channels (the same runs)
 
@@ -281,3 +286,33 @@ pauses ~7 ms each) and time the main thread waits.
 **The largest single cost is a fresh DuckDB per test**: 1,249 opens at ~8.6 ms each. The product's server holds its
 databases open (`PlanSessions.PROJECT_DATABASES`); the harness opening its own session per test is the deviation of
 section 3. One database for a suite (each test in its own schema or transaction) would remove most of it.
+
+## Addendum 3: the SQL without `testBasic`, full statements (corrected count)
+
+Without `testBasic`, channel A's legend-pure edition sends 2,483 statements and **550,493 characters** (the first,
+first-line-only count read 320,483). Where it goes:
+
+| What | Characters | Share | Waste? |
+|---|---|---|---|
+| The tests' own tables (`FROM (VALUES ...) AS _tds0(...)`, the `#TDS` literals), in 525 statements | 129,970 | 23.6% | no: the test's input |
+| Text inside a 100-character window repeated in the same statement | 87,650 | 15.9% | **yes**: one expression written several times |
+| Instance tags (`'__id': 'o1'`, `'__type': '...'`) | 35,749 | 6.5% | partly: carried even where no property is read |
+| The `SELECT ... AS value` shell | 34,616 | 6.3% | no |
+| `list_filter(..., x -> x IS NOT NULL)` wrappers | 6,219 | 1.1% | mostly |
+| Raise texts (`error(chr(31) ...)`) | 5,073 | 0.9% | no |
+| Typed NULL casts in instance literals | 5,121 | 0.9% | partly |
+
+The biggest statements, with their full text:
+
+| Test | Characters | What makes it big |
+|---|---|---|
+| `testFlatten_LateralJoin_Nested_Extend` | 7,736 | the variant ARRAY check (`DuckDb.variantElements`) nested in each `CROSS JOIN LATERAL`, and `toOne()` writing its whole filter pipeline twice |
+| `testFlatten_LateralJoin_Nested` | 5,406 | the variant ARRAY check nested in each `CROSS JOIN LATERAL` |
+| `testFlatten_Variant_Map` | 3,166 | the variant ARRAY check nested twice: its input 16 times |
+| `testEqualNonPrimitive` | 3,141 (48 such statements, 95,020 in all) | two instances printed to JSON text and compared as strings |
+| `testFlatten_Variant_Array` | 2,766 | the variant ARRAY check nested twice |
+| `testRemoveDuplicates*` | ~1,486 | (not read further) |
+| `testAsOfJoinWithKeyMatch*` | 1,316 | (not read further) |
+
+The variant ARRAY check is in 4 statements that hold 19,074 characters. Binding its input once removes most of them, and
+the larger statements are where the fix pays: each nesting multiplies the check by five.
