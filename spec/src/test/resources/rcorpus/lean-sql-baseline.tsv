@@ -353,7 +353,7 @@ corpus	H2	meta::relational::graphFetch::tests::union::relationalGraphFetchUnionW
 corpus	H2	meta::relational::graphFetch::tests::union::rootLevel	2	1139	19362	4	0	0
 corpus	H2	meta::relational::metamodel::execute::tests	0	0	268	0	0	5
 corpus	H2	meta::relational::tds::schema::tests	0	0	0	0	0	1
-corpus	H2	meta::relational::testDataGeneration::tests	184	881092	4412455	1342	198377	5
+corpus	H2	meta::relational::testDataGeneration::tests	184	881092	4412455	1342	198377	4
 corpus	H2	meta::relational::testDataGeneration::tests::alloy	72	227835	773847	0	50619	13
 corpus	H2	meta::relational::tests::advanced::contractmoneyscenario	2	778	20376	2	0	0
 corpus	H2	meta::relational::tests::advanced::failures	0	0	536	0	0	0

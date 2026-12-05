@@ -168,7 +168,9 @@ class OneSeamLedgerTest {
             // (com.legend.compiler.spec.NativeDispatch$Routine, 1: the hook type deleted 2026-12-04, the one-edition
             // program's build 3, the user's "Okay we can delete the second PlanGen" -- no routine's value is staged; a
             // shrink)
-            Map.entry("com.legend.compiler.spec.OrderedAsserts$AtAssert", 3),
+            // (3 until piece 2A's build, 2026-12-05, a shrink: a helper's assert root refused by OrderedAsserts.refuseIn,
+            // where BodyDriver handed the walk its refusal itself)
+            Map.entry("com.legend.compiler.spec.OrderedAsserts$AtAssert", 2),
             Map.entry("com.legend.compiler.spec.edition.EditionRows", 26),
             // NEW, RULED by the user 2026-12-04, "Hmm okay" (piece 1's batch 2, B1, B6, B7, said after "Sounds like we didn't build the referee correctly?"; the referee is one item of the list of record) (2026-12-04, the one-seam program's build 1): the record a compatibility door
             // writes on an assert it hands its edge (compiler.spec.typed.TypedJudgedAtEdge's Judgment, implemented by the
