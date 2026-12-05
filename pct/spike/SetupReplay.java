@@ -112,7 +112,10 @@ public final class SetupReplay {
             sendLine.put(lines.get(i), send[i]);
         }
         Map<String, Integer> schemaSwitches = new TreeMap<>();
-        for (String s : TestBackends.of(type).sessionSetUp()) {
+        // the session as a plan's run opens it: the dialect's own session statements (MariaDB's ANSI_QUOTES, ...)
+        java.util.List<String> sessionStatements = new ArrayList<>(dialect.sessionSetup());
+        sessionStatements.addAll(TestBackends.of(type).sessionSetUp());
+        for (String s : sessionStatements) {
             try (Statement st = db.createStatement()) {
                 st.execute(s);
             }
@@ -217,6 +220,15 @@ public final class SetupReplay {
                 try {
                     try (Statement st = db.createStatement()) {
                         st.execute(written);
+                    }
+                    if (tree instanceof SqlDdl.CreateTable made) {
+                        // the table's name as this database's statement wrote it (SQLite writes schema.table as one name)
+                        java.util.regex.Matcher m = java.util.regex.Pattern.compile(
+                                "(?is)^\\s*create\\s+(?:temporary\\s+)?table\\s+(?:if\\s+not\\s+exists\\s+)?(.+?)\\s*\\(")
+                                .matcher(written);
+                        if (m.find()) {
+                            WRITTEN_NAME.put(key(made.schema(), made.table(), made.quoting().table()), m.group(1).trim());
+                        }
                     }
                     if (!product) {
                         record(stmtOutcome, sql, refOk ? "ok" : "ok(ref failed)");
@@ -335,6 +347,8 @@ public final class SetupReplay {
         };
     }
 
+    private static final Map<String, String> WRITTEN_NAME = new LinkedHashMap<>();
+
     private static final Set<String> NOW_FILLED = new LinkedHashSet<>();
 
     private static final Map<String, SqlDdl.CreateTable> DECLS = new LinkedHashMap<>();
@@ -375,8 +389,9 @@ public final class SetupReplay {
         }
         String refName = (decl.schema() == null ? "" : (decl.quoting().schema() ? "\"" + decl.schema() + "\""
                 : decl.schema()) + ".") + (decl.quoting().table() ? "\"" + decl.table() + "\"" : decl.table());
-        String dbName = (decl.schema() == null ? "" : dialect.storedName(decl.schema(), decl.quoting().schema()) + ".")
-                + dialect.storedName(decl.table(), decl.quoting().table());
+        String dbName = WRITTEN_NAME.getOrDefault(key, (decl.schema() == null ? ""
+                : dialect.storedName(decl.schema(), decl.quoting().schema()) + ".")
+                + dialect.storedName(decl.table(), decl.quoting().table()));
         try {
             List<String> a;
             try {
