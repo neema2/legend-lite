@@ -34,7 +34,7 @@ included.
 | SQLite | 2,057 / 28 / 2,598 | 1,815 / 8 / 234 | 1,940 / 2,941 | 78 / 78 | 122 |
 | Postgres | 1,991 / 9,792 / 135 | 1,991 / 3 / 63 | 974 / 9,792 | 85 / 85 | 135 |
 | MariaDB | 1,969 / 12,056 / 123 | 1,976 / 3 / 78 | 974 / 10,088 | 77 / 77 | 123 |
-| MySQL | 1,969 / 12,056 / 123 | MYSQL_AFTER | | | |
+| MySQL | 1,969 / 12,056 / 123 | 1,976 / 3 / 78 | 974 / 10,088 | 77 / 77 | 123 |
 | ClickHouse (first 60 tests) | 859 of 965 / 2,643 of 12,537 / 12 of 60 | 859 / 0 / 106 of 965 | 0 / 2,643 | 12 / 10 of 60 | (not counted) |
 
 MariaDB and MySQL are shown after part 4b. It took the failed sends from 13,983 to 10,088, and no table outlives
@@ -141,7 +141,7 @@ Snowflake write their own nanosecond type. `ForeignSqlTest` pins both.
 | Postgres, the corpus lane, exact | **every test: 0 of 2,613 pass** (main does not finish, see the numbers; its last whole run passed 1,883). The corpus's shared `createTablesAndFillDb` declares `tradeTable.settlementDateTime TIMESTAMP(9)`, and a package's setup stops at its first refusal. 1,428 tests fail at that setup alone, and the rest at it and their own package's setup. |
 | Postgres, the replay | 342 of 428 segments' first failure; 974 refused sends, with 9,758 `relation "tradetable" does not exist` after them. With `TIMESTAMP(9)` read as a plain `TIMESTAMP` (the spike's variant, which cuts the digits S181 refuses to cut), the approximate count of tests whose setup ran went from 135 to 2,548. Counting the segments that stop first at the refusal as clean gives an upper bound of 2,588. |
 | MariaDB, the replay | 342 of 351 failed segments stop first at the refusal (the other 9 at a name longer than MariaDB's 64 characters). Lifting it would let at most 2,576 tests' setup run (upper bound, against 123 now). |
-| MySQL, the replay | MYSQL_TS |
+| MySQL, the replay | As MariaDB's, number for number: 342 of 351 failed segments stop first at the refusal; at most 2,576 tests' setup would run if it were lifted. MySQL's refusal is MariaDB's, its parent dialect, and names "MariaDB" (a wording nit). |
 
 What would lift it is S181's own feature-list item ("refuse for now and put this on feature list", its cost ruling of
 2026-11-11): a nanosecond column where the database has none. It is not built here.
@@ -210,6 +210,26 @@ capture runs past an hour there).
 - The spike's probe e proved the shape. `REPLACE` inside the block, and the arm itself, are unverified on Snowflake.
   `ForeignSqlTest.snowflakesSchemaCreationKeepsTheSessionsSchema` pins the text only.
 - **Needs `//pct:pct_snowflake` and `//pct:pct_channel_b_snowflake` before it lands.**
+
+### ClickHouse gets no fold: its case mismatches are that lane's gap (the user's ruling, relayed 2026-12-05)
+
+ClickHouse's names are case-sensitive, and H2 folds a bare name. A setup text that creates `PERSON_ID` and inserts
+`person_id` works on H2 and fails on ClickHouse. In the replay's first 60 tests, **721 of ClickHouse's 2,643 failed
+sends** are such mismatches:
+
+| Mismatch | Sends |
+|---|---|
+| `addressTable`'s `Id` inserted as `id` | 550 |
+| `salesPersonTable`'s `PERSON_ID`/`ACCOUNT_ID` inserted as `person_id`/`account_id` | 106 |
+| `traderKerb` inserted as `traderkerb` (`tradeTable`, `tradeTable2`, `tradeTable_XStore`) | 32 |
+| `productName` inserted as `productname` (and `productname2`) | 22 |
+| `PARTY` for the table made as `Party` | 6 |
+| `ID` against `streetTable`'s `id` | 3 |
+| `TYPE` against `BondClassificationTable`'s `type` | 2 |
+
+Most of the other 1,922 failures are schemas: ClickHouse's dialect writes `Create Schema` and `Drop schema ...
+cascade`, which ClickHouse does not parse (412 sends), and every statement in a schema that was not made then fails
+(1,498, `UNKNOWN_DATABASE`). Neither is fixed here; ClickHouse has no corpus lane.
 
 ## Part 6: deleted, and `PlanStyle` folded
 
