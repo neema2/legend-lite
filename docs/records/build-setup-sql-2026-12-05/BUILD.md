@@ -94,7 +94,9 @@ label is the statement's own; lite never promises upstream's SQL text, CP-4). On
   (ii) forbids.
 - This build: the text is sent as written. DuckDB labels the column `count_star()`, so the read of `"COUNT(*)"`
   fails: `Binder Error: Referenced table "t1" not found! ... t1."COUNT(*)"`.
-- **Proposed register row S471** (representation; drafted for the user's word): "A raw `executeInDb` read's column
+- **Proposed register row S478** (renumbered from S471, 2026-12-05: S471-S477 are the step 1 build's rows on
+  `claude/honest-verdicts-build-f4703r`, `157b07ee`; S478 was free on main and every recent branch) (representation;
+  drafted for the user's word): "A raw `executeInDb` read's column
   labels are the database's own. legend-engine runs the text on H2 and reads H2's label (`COUNT(*)`). Lite sends the
   text as written on every database (B4 (ii)) and reads the label that database gives (`count_star()` on DuckDB).
   A test that reads a label of H2's from a read on another database fails there. Evidence:
