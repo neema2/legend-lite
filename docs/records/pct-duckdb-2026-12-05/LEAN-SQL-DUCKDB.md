@@ -51,3 +51,55 @@ The two instance groups (the JSON text and its null guards) are one writer, the 
 instance. That writer is database-neutral: binding there needs a binding node in the SQL tree that every dialect writes,
 which the tree does not have today. The variant check is DuckDB's own dialect method, and it is the largest group, so it
 is bound first.
+
+## 2. Group 1 bound: `toMany(@Variant)`'s check (`DuckDb.variantElements`)
+
+**The form.** The value is written once, as the one element of a list, and read by a lambda's name:
+`list_extract(list_transform([CAST(v AS JSON)], __vj -> CASE WHEN json_type(__vj) = 'ARRAY' THEN ... END), 1)`.
+
+**Why a lambda rather than the other two forms.**
+- A lambda reads no row, so the bound value can be a column, a lateral's value or a nested check, and no
+  correlation is needed.
+- A one-row derived table would be a correlated subquery inside an `UNNEST` in a `LATERAL`.
+- The row source's own column does not exist here: the value is computed.
+
+**Probed on DuckDB 1.5.6** (the product's JDBC driver) against the five-fold form:
+- **The same answers, type (`JSON[]`) and raised text** for arrays, nested arrays, JSON null, SQL NULL, an empty
+  array, an object and a number, over a lateral's column.
+- **Size:** two nested levels went from 2,210 to 632 characters.
+
+| Measure | Before | After |
+|---|---|---|
+| Channel A, legend-pure's edition | 915,100 characters | 903,436 (**-11,664**, -1.27%) |
+| Channel A, lite's edition | 882,430 | 870,766 (**-11,664**, -1.32%) |
+| Statements | 2,599 / 2,547 | unchanged |
+| Cases changed | | 4, every one smaller: `testFlatten_LateralJoin_Nested_Extend` -3,792, `testFlatten_LateralJoin_Nested` -3,276, `testFlatten_Variant_Map` -2,490, `testFlatten_Variant_Array` -2,106 |
+| `//core:lean_sql_baseline_test` | | 8 DuckDB rows shrank past the 1% re-pin threshold, re-pinned; no row grew (channel_a `TypedCollectionRelation` 6,098 -> 1,502, `TypedSort` 18,064 -> 10,996; core `TypedPivot` 25,064 -> 21,668, `TypedSort` 70,912 -> 68,704, `TypedFold`, `TypedProject`, `TypedSelect`, `TypedSerialize`) |
+| `//core:cast_case_census_test` | | passed |
+
+**Verdicts: none moved.**
+- `//pct:pct_duckdb` and `//pct:pct_duckdb_lite`: green, so every expected failure still fails with its pinned text
+  and every other case passes.
+- Channel B's five legend-pure-edition suites: every `[chB]` status line identical to the baseline's.
+- `//spec:corpus_duckdb`: verdict passed, its rosters unchanged.
+- `//core:core_tests_lowering` and `//core:core_tests_sql`: passed, with `LowerRelationDuckDbTest`'s golden
+  following the form.
+
+**Timings** (this commit, the SQL capture on):
+- channel A 173 s, lite's channel A 151 s;
+- channel B's five suites 48 s (two at a time);
+- the corpus's host pass and verdict 109 s.
+
+## 3. What is left, and why it stops here
+
+After group 1 about 22,500 characters (2.5%) of repetition remain in legend-pure's edition, and most of it is not
+the dialect's.
+- **The instance's JSON text (9,108).** Its repeat is the same per-element printing lambda written for each side of
+  the comparison: one function applied to two values. Binding a value does not remove it; it goes with the
+  comparison by text itself (the one-equality program).
+- **The property null guards (2,798) and a tagged mixed list's slots (2,614).** These are written by the
+  database-neutral lowering (`CanonicalRenderSql`, `TaggedLists`). Binding there needs a binding node in the SQL tree
+  that every dialect writes, a design for all databases, so it is not a DuckDB slice.
+- **The repeated window specification (1,177).** This is DuckDB's own, and the `WINDOW` clause names it once; it is
+  small.
+- **The rest:** under 1,000 characters a group.
