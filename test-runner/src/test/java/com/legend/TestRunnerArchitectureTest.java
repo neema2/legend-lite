@@ -86,6 +86,24 @@ class TestRunnerArchitectureTest {
             .check(RUNNER_CLASSES);
     }
 
+    /** THE READER OF H2'S TEXT IS THE TEST PLANNER'S ALONE (the setup-SQL build, 2026-12-05; the spike audit's 1a and
+     *  1b): {@code testplan.H2Reader} is reached from {@code testplan.ForeignSql} alone, which only the test planner's
+     *  effect and seed planning call -- never a second SQL reader of the product. */
+    @Test
+    void theReaderOfH2sTextIsTheTestPlannersAlone() {
+        noClasses()
+            .that().doNotHaveFullyQualifiedName("com.legend.testplan.ForeignSql")
+            .and().haveNameNotMatching("com\\.legend\\.testplan\\.H2Reader(\\$.*)?")
+            .should().dependOnClassesThat().haveNameMatching("com\\.legend\\.testplan\\.H2Reader(\\$.*)?")
+            .as("the setup-SQL build: the reader of H2's text is reached through ForeignSql alone")
+            .check(RUNNER_CLASSES);
+        noClasses()
+            .that().haveNameNotMatching("com\\.legend\\.testplan\\.(EffectPlanner|TestKinds|ForeignSql)(\\$.*)?")
+            .should().dependOnClassesThat().haveFullyQualifiedName("com.legend.testplan.ForeignSql")
+            .as("the setup-SQL build: a test's raw setup SQL is routed by the effect and seed planning alone")
+            .check(RUNNER_CLASSES);
+    }
+
     /**
      * <strong>THE PLAN/RUN SPLIT, HARD (the plan-as-data design's slice 5, docs/PLAN_AS_DATA_2026_11_07.md section 11,
      * 2026-11-09).</strong> Until slice 5 a report-mode test measured the crossings between the halves and pinned them,

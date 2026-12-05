@@ -29,8 +29,16 @@ import java.util.Set;
  * say as written (a DROP without IF EXISTS, a DROP SCHEMA that does not cascade, a TIME column, a TIMESTAMP coarser than
  * microseconds, a column option), is refused by name ({@link Unread}), never sent as written and never widened.
  *
- * <p>Reached from the test planner alone ({@link ForeignSql}): a product door refuses raw SQL (register S307), and text
- * written for the database a plan runs on is sent as written (Phase 6's B4 (ii)).
+ * <p>WHERE IT LIVES, AND WHY NOT IN THE CORE (the audit's SHOULD-KNOW 1a and 1b): it is reached from the test planner
+ * alone, through {@link ForeignSql}, which {@code EffectPlanner} (an {@code executeInDb}'s statements, 119,709 of the
+ * corpus's 119,847) and {@code TestKinds.seed} (a connection's setup SQL, the other 138) call. No product path needs
+ * it: a product door refuses raw SQL (register S307), and a product plan runs a connection's setup SQL on the database
+ * the connection declares, as written (Phase 6's B4 (ii)); only a test body whose lane runs elsewhere than its
+ * connection declares meets text written for another database. So it is no second SQL parser of the product beside
+ * the SQL island's ({@code protocol.sql.SqlParser}): the core cannot reach it (the test runner depends on the core,
+ * never the reverse), {@code TestRunnerArchitectureTest.theReaderOfH2sTextIsTheTestPlannersAlone} holds its callers to
+ * {@link ForeignSql}, and it asks the run's wall before it reads, as the parse doors do. The core's parse guard
+ * ({@code ArchitectureTest.isParseEntry}) judges the core's jars, which do not hold it.
  */
 final class H2Reader {
 
@@ -44,8 +52,10 @@ final class H2Reader {
         }
     }
 
-    /** The statement read: a {@link SqlDdl} or a {@link SqlDml}. */
+    /** The statement read: a {@link SqlDdl} or a {@link SqlDml}. Planning work: it asks the run's wall first, as the
+     *  parse doors do (a run reads no text). */
     static Object read(String statement) {
+        com.legend.base.RunScope.planning("read a statement written for H2");
         return new Parser(tokens(statement)).statement();
     }
 
@@ -98,7 +108,7 @@ final class H2Reader {
                     b.append(d);
                     i++;
                 }
-                out.add(new Tok(Kind.STRING, b.toString()));
+                out.add(new Tok(Kind.STRING, b.substring(0)));
             } else if (c == '"') {
                 StringBuilder b = new StringBuilder();
                 i++;
@@ -119,7 +129,7 @@ final class H2Reader {
                     b.append(d);
                     i++;
                 }
-                out.add(new Tok(Kind.QUOTED, b.toString()));
+                out.add(new Tok(Kind.QUOTED, b.substring(0)));
             } else if (Character.isDigit(c) || (c == '.' && i + 1 < n && Character.isDigit(s.charAt(i + 1)))) {
                 int st = i;
                 while (i < n && (Character.isDigit(s.charAt(i)) || s.charAt(i) == '.')) {
@@ -145,7 +155,7 @@ final class H2Reader {
                 }
                 out.add(new Tok(Kind.WORD, s.substring(st, i)));
             } else {
-                out.add(new Tok(Kind.PUNCT, String.valueOf(c)));
+                out.add(new Tok(Kind.PUNCT, s.substring(i, i + 1)));
                 i++;
             }
         }
