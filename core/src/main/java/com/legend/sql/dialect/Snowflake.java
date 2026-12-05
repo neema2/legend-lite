@@ -276,6 +276,27 @@ public class Snowflake extends AnsiSqlRenderer {
     // Lexical: identifiers, literals, types
     // ==================================================================
 
+    /**
+     * {@inheritDoc} Snowflake's CREATE SCHEMA also makes the new schema the session's current one, so a later
+     * unqualified table would land in it, which no plan means (probed 2026-12-05, docs/records/spike-setup-sql-2026-12-05:
+     * a schema qualified by its database and one made inside an anonymous block move the session too; IF NOT EXISTS of
+     * a schema already there does not; no session parameter turns it off). Written as one block that puts the session
+     * back in the schema it began in, the name doubled where it holds a quote; a name holding {@code $$} cannot stand in
+     * the block and is refused by name. NEEDS THE SNOWFLAKE LANES (//pct:pct_snowflake, //pct:pct_channel_b_snowflake)
+     * before it lands: the setup-SQL build, 2026-12-05, ran nothing against Snowflake.
+     */
+    @Override
+    protected String createSchema(com.legend.sql.SqlDdl.CreateSchema cs) {
+        String name = storedName(cs.schema(), cs.quoted());
+        if (name.contains("$$")) {
+            throw new DialectCapability("a schema named " + cs.schema() + " reached Snowflake: its creation is written"
+                    + " inside a $$ block, which such a name would end");
+        }
+        return "EXECUTE IMMEDIATE $$ DECLARE s VARCHAR DEFAULT CURRENT_SCHEMA(); BEGIN CREATE SCHEMA "
+                + (cs.ifNotExists() ? "IF NOT EXISTS " : "") + name + "; IF (s IS NOT NULL) THEN EXECUTE IMMEDIATE"
+                + " 'USE SCHEMA \"' || REPLACE(:s, '\"', '\"\"') || '\"'; END IF; END; $$";
+    }
+
     /** Every identifier quoted (an unquoted one folds to upper case); a quote-bearing declaration ({@code "date"}) is
      *  already its own spelling. */
     @Override

@@ -2621,11 +2621,16 @@ public abstract class AnsiSqlRenderer implements SqlDialect {
             }
             case com.legend.sql.SqlDdl.DropTable dt -> (dt.temporary() ? dropTemporaryTable() : "Drop table if exists ")
                     + ddlQualified(dt.schema(), dt.table(), dt.quoting()) + ";";
-            case com.legend.sql.SqlDdl.CreateSchema cs -> "Create Schema " + (cs.ifNotExists() ? "if not exists " : "")
-                    + storedName(cs.schema(), cs.quoted()) + ";";
+            case com.legend.sql.SqlDdl.CreateSchema cs -> createSchema(cs);
             case com.legend.sql.SqlDdl.DropSchema ds ->
                     "Drop schema if exists " + storedName(ds.schema(), ds.quoted()) + " cascade;";
         };
+    }
+
+    /** A schema's creation ({@link com.legend.sql.SqlDdl.CreateSchema}): the ANSI statement here; a database whose
+     *  creation does more than create writes its own (Snowflake's moves the session into the new schema). */
+    protected String createSchema(com.legend.sql.SqlDdl.CreateSchema cs) {
+        return "Create Schema " + (cs.ifNotExists() ? "if not exists " : "") + storedName(cs.schema(), cs.quoted()) + ";";
     }
 
     /** What a CREATE TABLE writes after its columns, before its ';': nothing here (a dialect whose database needs a

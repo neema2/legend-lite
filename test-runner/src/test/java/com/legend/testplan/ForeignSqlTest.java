@@ -84,4 +84,15 @@ class ForeignSqlTest {
         assertTrue(ForeignSql.sent(created, "H2", DatabaseType.DuckDB, new com.legend.sql.dialect.DuckDb())
                 .contains("TIMESTAMP_NS"));
     }
+
+    /** Part 5: Snowflake's CREATE SCHEMA, an arm of the DDL switch, puts the session back in the schema it began in
+     *  (the text only: the build ran nothing against Snowflake; the arm needs the Snowflake lanes). */
+    @Test
+    void snowflakesSchemaCreationKeepsTheSessionsSchema() {
+        String sent = ForeignSql.sent("Create schema productSchema", "H2", DatabaseType.Snowflake,
+                new com.legend.sql.dialect.Snowflake());
+        assertEquals("EXECUTE IMMEDIATE $$ DECLARE s VARCHAR DEFAULT CURRENT_SCHEMA(); BEGIN CREATE SCHEMA"
+                + " \"productSchema\"; IF (s IS NOT NULL) THEN EXECUTE IMMEDIATE 'USE SCHEMA \"' || REPLACE(:s, '\"',"
+                + " '\"\"') || '\"'; END IF; END; $$", sent);
+    }
 }
