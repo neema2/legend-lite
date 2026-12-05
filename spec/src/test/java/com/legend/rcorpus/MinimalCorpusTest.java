@@ -243,6 +243,11 @@ public class MinimalCorpusTest {
                     System.out.println("[corpus2] body-router moved " + (movedNow - movedBefore) + " " + t.fqn());
                 }
                 String[] acc = acceptedRegister.get(r.fqn());
+                if (acc != null && r.status() == MinimalCorpus.Status.FAIL && Boolean.getBoolean("honest.t4")) {
+                    // SPIKE (honest verdicts, 2026-12-05, never lands): the accepted failure's full message beside its witness
+                    System.out.println("[honest] t4 accepted " + r.fqn() + " witness=<" + acc[1] + "> full=<"
+                            + r.reason().replace('\n', ' ') + ">");
+                }
                 if (acc != null && r.status() == MinimalCorpus.Status.FAIL) {
                     r = r.reason().contains(acc[1])
                             ? new MinimalCorpus.Result(r.fqn(), MinimalCorpus.Status.ACCEPTED,
