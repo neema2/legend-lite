@@ -131,11 +131,11 @@ public final class UpstreamTestBodies {
     }
 
     /**
-     * {@code lets} as the order rule reads them (piece 2A's spike, round 2): a let bound to a USER call that answers an
-     * execution's envelope ({@code Result}: a test's own function wrapping {@code execute(...)}, the corpus's
-     * {@code executeInternal(|q)}) is read with that call inlined, so its frame's query is in sight
-     * ({@code OrderView}'s execute rule) -- the user function is otherwise one value to the rule, its order DEFINED,
-     * whatever its query sorts or not. Every other let as it is. The lets the door's rewrite answers are never these:
+     * {@code lets} as the order rule reads them (piece 2A's spike, round 2): a let that answers an execution's envelope
+     * ({@code Result}) and calls a user function anywhere in it (the corpus's {@code executeInternal(|firmProjected())},
+     * inlined by the door to {@code execute(|eval(|firmGetAll()->project(...)))}) is read with its user calls inlined,
+     * so its frame's query is in sight ({@code OrderView}'s execute rule) -- a user function is otherwise one value or a
+     * call with no input to the rule, its order DEFINED, whatever its query reads. Every other let as it is. The lets the door's rewrite answers are never these:
      * they serve the order rule's decision alone (S131).
      */
     private static List<TypedSpec> frameLetsSeen(com.legend.TypedQuery typed, List<TypedSpec> lets) {
@@ -143,8 +143,7 @@ public final class UpstreamTestBodies {
         for (int i = 0; i < lets.size(); i++) {
             TypedSpec let = lets.get(i);
             if (let instanceof com.legend.compiler.spec.typed.TypedLet l
-                    && l.value() instanceof com.legend.compiler.spec.typed.TypedUserCall
-                    && answersAnEnvelope(l.value().info().type())) {
+                    && answersAnEnvelope(l.value().info().type()) && callsAUserFunction(l.value())) {
                 List<TypedSpec> inlined = com.legend.compiler.spec.UserCallInliner.ofTestBody(typed.specs(), null, false)
                         .inlineBody(List.of(l.value()));
                 if (out == null) {
@@ -157,6 +156,19 @@ public final class UpstreamTestBodies {
             }
         }
         return out == null ? lets : out;
+    }
+
+    /** Whether {@code n} calls a user function anywhere under it (a frame's query written through one). */
+    private static boolean callsAUserFunction(TypedSpec n) {
+        if (n instanceof com.legend.compiler.spec.typed.TypedUserCall) {
+            return true;
+        }
+        for (TypedSpec c : n.children()) {
+            if (callsAUserFunction(c)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** Whether {@code t} is an execution's envelope, {@code Result}. */
