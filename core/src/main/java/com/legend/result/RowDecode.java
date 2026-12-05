@@ -391,6 +391,17 @@ public final class RowDecode {
         }
         int digits = kind.startsWith("DateTime(") ? Integer.parseInt(kind.substring("DateTime(".length(),
                 kind.length() - 1)) : 0;
+        return atDigits(d, digits);
+    }
+
+    /** A cell of a column whose digits the compiler states ({@link ExecutionPlan.DateDigits}, the datetime-precision
+     *  spike) presented at them, as a tagged slot's kind presents its own ({@link #presented}); any other cell as read. */
+    public static @com.legend.base.Nullable Object stated(@com.legend.base.Nullable Object v, ExecutionPlan.Column c) {
+        return c.date() != null && v instanceof PureDateLiteral d ? atDigits(d, c.date().subsecond()) : v;
+    }
+
+    /** The one presentation at a written precision: {@code d} at {@code digits} subsecond digits. */
+    private static PureDateLiteral atDigits(PureDateLiteral d, int digits) {
         return d.presentedAt(digits);
     }
 

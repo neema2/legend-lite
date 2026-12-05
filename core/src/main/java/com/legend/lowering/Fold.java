@@ -1537,6 +1537,7 @@ final class Fold {
 
     static SqlExpr jsonDateWrap(SqlExpr e,
             com.legend.compiler.element.type.Type t) {
+        t = com.legend.compiler.element.type.Type.withoutDatePrecision(t);
         if (t == com.legend.compiler.element.type.Type.Primitive.FLOAT) {
             // JUDGING_TWO_MODES §1: a Float-DECLARED JSON leaf converts to
             // DOUBLE once here, keyed by the declared type — the same rule
