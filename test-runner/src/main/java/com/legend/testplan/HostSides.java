@@ -210,13 +210,20 @@ public final class HostSides {
      *  let by splicing its value where it is read). */
     private static boolean readsAnEffect(TypedSpec arg, List<TypedSpec> lets, SpecCompiler specs) {
         java.util.Map<com.legend.model.FunctionId, Boolean> memo = new java.util.HashMap<>();
-        if (com.legend.compiler.spec.StatementEffects.containsEffect(arg, specs, memo)) {
+        java.util.Map<com.legend.model.FunctionId, Boolean> effects = new java.util.HashMap<>();
+        // an effect the database runs (executeInDb), or any effectful native the product prepares as an effect
+        // (BodyPlanner.prepare's catalog dispatch: the test-data generator's setUpDataSQLs among them)
+        java.util.function.Predicate<TypedSpec> effect = n -> n instanceof com.legend.compiler.spec.typed.TypedNativeCall nc
+                && com.legend.builtin.NativeFn.Effect.of(nc.callee().id()).isPresent();
+        if (com.legend.compiler.spec.StatementEffects.containsEffect(arg, specs, memo)
+                || com.legend.compiler.spec.StatementEffects.reaches(arg, effect, specs, effects)) {
             return true;
         }
         java.util.Set<String> reads = new java.util.HashSet<>(com.legend.compiler.spec.typed.FreeVars.of(arg));
         for (int i = lets.size() - 1; i >= 0; i--) {
             if (lets.get(i) instanceof com.legend.compiler.spec.typed.TypedLet let && reads.contains(let.name())) {
-                if (com.legend.compiler.spec.StatementEffects.containsEffect(let.value(), specs, memo)) {
+                if (com.legend.compiler.spec.StatementEffects.containsEffect(let.value(), specs, memo)
+                        || com.legend.compiler.spec.StatementEffects.reaches(let.value(), effect, specs, effects)) {
                     return true;
                 }
                 reads.addAll(com.legend.compiler.spec.typed.FreeVars.of(let.value()));
