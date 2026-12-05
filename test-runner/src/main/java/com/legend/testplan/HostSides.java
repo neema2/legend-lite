@@ -160,6 +160,35 @@ public final class HostSides {
         static final Planned NONE = new Planned(List.of(), List.of(), null);
     }
 
+    /**
+     * Whether {@code a} may be WRITTEN as a statement of the body's program (piece 2A's spike, P1 item 3): each of the
+     * ask's planning inputs is given its product meaning or keeps the side on the judge's own road, named, never
+     * dropped in silence (invariant 4).
+     * <ul>
+     *   <li>{@code hook}, the judges' frame splice ({@code BodyDriver.spliceHook}): the product's own -- a written
+     *       statement is spliced by the program's frames ({@code ProgramFrames}, {@code ResultEnvelopeSplice}), the
+     *       same rule (AssertVerdicts.SpliceHook's javadoc: "identical to the ordinary-statement path"). Written.</li>
+     *   <li>{@code fold} {@link Fold#TOKENS}: the product's constant rule (a String or Boolean literal answered with
+     *       nothing sent, {@code ProductStatements.constant}; any other value computed by the database). The value is
+     *       the same; only who computes it differs. Written.</li>
+     *   <li>{@code fold} {@link Fold#MESSAGE}: the compiler's join of a message's literals ({@code Literals.joined}, a
+     *       ruled carve-out) has no product counterpart (a product statement computes {@code 'a' + 'b'} in SQL).
+     *       Not written.</li>
+     *   <li>{@code identity}: an instance's keys or identity as the side's value has no product answer (the
+     *       audit's cause D; out of this spike's scope). Not written.</li>
+     *   <li>{@code at} (a side's own environment) and {@code lets} (lets of its own): a written statement has the
+     *       program's environment and lets alone. Not written.</li>
+     * </ul>
+     */
+    private static boolean writable(String name, Ask a) {
+        String why = a.identity() ? "identity" : a.fold() == Fold.MESSAGE ? "fold MESSAGE"
+                : a.at() != null ? "at" : !a.lets().isEmpty() ? "lets" : null;
+        if (why != null) {
+            SpikeUnwritten.note(name, why);
+        }
+        return why == null;
+    }
+
     /** The arm's sides planned as one verdict's base, run nowhere yet. */
     static Planned plan(String name, List<Ask> asks, List<TypedSpec> letPrefix, SpecCompiler specs,
             BodyDriver.ExecEnv env) {
@@ -187,7 +216,7 @@ public final class HostSides {
                 lets.addAll(a.lets());
             }
             JudgePlans.PlannedSide p = a.planned() != null ? a.planned()
-                    : written ? JudgePlans.written(a.arg())
+                    : written && writable(name, a) ? JudgePlans.written(a.arg())
                     : JudgePlans.plannedSide(a.arg(), lets, specs, a.at() != null ? a.at() : env, a.identity(),
                             a.fold(), a.hook());
             planned.add(p);
