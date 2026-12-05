@@ -844,8 +844,10 @@ public final class RefereeVerify {
             }
             if (facts.ordered()) {
                 // the keys unmappable: the two sides IN SEQUENCE (the user, 2026-11-20 ~13:10, "Yes need to do result
-                // order next") -- equal rows in equal order prove the orders agree, a tie's included; a difference may
-                // be a tie's, which no key here tells from a wrong order, so it keeps the multiset compare, counted
+                // order next") -- equal rows in equal order prove the orders agree, a tie's included; a difference
+                // FAILS BY NAME (the honest-verdicts build's part 5, 2026-12-05): no key here tells a tie's order from a
+                // wrong one, and a sorted chain is never compared as a multiset (S131 leaves a sort's ties free, not its
+                // order) -- until then it rode the multiset compare, counted (used 0 times, the spike's measure)
                 boolean collapsedInSequence = collapsed != null && collapsed.equals(mine);
                 if (theirs.equals(mine) || collapsedInSequence) {
                     ord(ORDERED_IN_SEQUENCE);
@@ -855,6 +857,7 @@ public final class RefereeVerify {
                     return null;
                 }
                 ordFallback();
+                return unmappableOrder(theirs, mine);
             } else {
                 ord("unordered-chain");
             }
@@ -998,13 +1001,13 @@ public final class RefereeVerify {
                 }
                 if (facts.ordered()) {
                     // the keys unmappable: the two sides IN SEQUENCE (the user, 2026-11-20 ~13:10) -- equal rows in
-                    // equal order prove the orders agree, a tie's included; a difference may be a tie's, which no key
-                    // here tells from a wrong order, so it keeps the multiset compare, counted
+                    // equal order prove the orders agree, a tie's included; a difference FAILS BY NAME (part 5, above)
                     if (theirs.equals(mine)) {
                         ord(ORDERED_IN_SEQUENCE);
                         return null;
                     }
                     ordFallback();
+                    return unmappableOrder(theirs, mine);
                 } else {
                     // F2.4 / §7: an UNORDERED query's rows compare as a
                     // multiset — tagged by the CHAIN, pinned as an exact
@@ -1149,10 +1152,9 @@ public final class RefereeVerify {
      * §7 strict path has no tie boundaries here — underivable keys
      * (computed sort expressions) or keys the compared output does not
      * carry (sort-then-rename, non-projected keys). The compare then
-     * KEEPS the multiset verdict for this row set — verification is
-     * preserved, the residual order-leniency stays COUNTED under
-     * LL_ORD_COUNT with its own tag (a named burn candidate), never a
-     * decline that loses a working row verdict. */
+     * holds the two sides IN SEQUENCE, a difference failing by name
+     * (part 5 of the honest-verdicts build, 2026-12-05: until then the
+     * multiset verdict, counted under LL_ORD_COUNT). */
     private static int @com.legend.base.Nullable [] sortKeyIndexes(
             List<String> columnNames, @com.legend.base.Nullable List<String> keys) {
         if (keys == null) {
@@ -1186,9 +1188,18 @@ public final class RefereeVerify {
     /** The counted §7 residue: an ORDERED query whose strict compare
      * had no usable tie boundaries, and whose two sides differ in
      * sequence (a tie's order or a wrong one, which no key here tells
-     * apart), rode the multiset verdict. */
+     * apart): it fails by name since part 5 of the honest-verdicts build
+     * ({@link #unmappableOrder}), counted still. */
     private static void ordFallback() {
         ord("ordered-keys-unmappable");
+    }
+
+    /** An ORDERED chain whose sort keys the compared output does not carry, the two sides different in sequence: a
+     *  divergence by name (the honest-verdicts build's part 5, 2026-12-05), never the multiset compare it rode until
+     *  then -- no key here tells a tie's order from a wrong one, and the referee does not guess which. */
+    private static String unmappableOrder(List<Cells> theirs, List<Cells> mine) {
+        return "ordered chain whose sort keys our rows do not carry, and the two sides differ in sequence (no key tells"
+                + " a tie's order from a wrong one): " + divergence(theirs, mine);
     }
 
     private static Cells keyTuple(String[] cells, int[] keyIdx) {
