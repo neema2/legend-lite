@@ -203,8 +203,8 @@ public class MinimalCorpusTest {
         // every label counted in the run is known
         List<java.util.Map.Entry<String, java.util.Map<String, Long>>> originRows = new ArrayList<>();
         List<String> shapeRows = new ArrayList<>();
-        // the bodies that write before they read, and the tests run (the private-seeds guard, below)
-        java.util.Set<String> firstWriters = new java.util.HashSet<>();
+        // the bodies whose first statement reaches a database effect, and the tests run (the private-seeds guard, below)
+        java.util.Set<String> firstEffects = new java.util.HashSet<>();
         java.util.Set<String> ranTests = new java.util.HashSet<>();
         List<String> fallbackRows = new ArrayList<>();
         // each assert the host planner declined, by its shape, per test (the test-is-the-product plan's M10c)
@@ -287,8 +287,8 @@ public class MinimalCorpusTest {
                 });
                 originRows.add(java.util.Map.entry(r.fqn(), originDelta));
                 String shape = corpus.bodyShape(r.fqn());
-                if (corpus.writesFirst(r.fqn())) {
-                    firstWriters.add(r.fqn());
+                if (corpus.effectFirst(r.fqn())) {
+                    firstEffects.add(r.fqn());
                 }
                 ranTests.add(r.fqn());
                 shapeRows.add(r.fqn() + "\t" + (shape == null ? "" : shape));
@@ -339,22 +339,23 @@ public class MinimalCorpusTest {
         // statement (F frame let, L let, A assert, X assertError, E effect, O other)
         Files.write(com.legend.testing.TestOutputs.file("corpus2-body-shapes.tsv"), shapeRows);
         // THE PRIVATE-SEEDS GUARD (the private-seeds build, 2026-12-05; the user's "Rule3 yes"): a body whose first
-        // statement writes runs on a private workspace, so the bodies that write first must be EXACTLY the ones the
-        // harness seeds (its rows, written first by the door) -- read from the bodies as the run typed them. An
-        // upstream body admitted with a first write would run apart from its package, its writes unseen by the tests
-        // after it: pinned at 0, moved only on the user's word.
+        // statement reaches a database effect runs on a private workspace, so those bodies must be EXACTLY the ones
+        // the harness seeds (its rows, written first by the door) -- read from the bodies as the run typed them. An
+        // upstream body admitted with a first-step effect would run apart from its package, its writes unseen by the
+        // tests after it: pinned at 0, moved only on the user's word.
         java.util.Set<String> seededRun = new java.util.HashSet<>(com.legend.compat.SeedRows.seededTests());
         seededRun.retainAll(ranTests);
-        java.util.Set<String> upstreamFirstWriters = new java.util.HashSet<>(firstWriters);
-        upstreamFirstWriters.removeAll(seededRun);
+        java.util.Set<String> upstreamFirstEffects = new java.util.HashSet<>(firstEffects);
+        upstreamFirstEffects.removeAll(seededRun);
         java.util.Set<String> seededNotFirst = new java.util.HashSet<>(seededRun);
-        seededNotFirst.removeAll(firstWriters);
-        System.out.println("[corpus2] private-seeds first-writers=" + firstWriters.size() + " seeded=" + seededRun.size()
-                + " upstream-first-writers=" + upstreamFirstWriters.size());
-        org.junit.jupiter.api.Assertions.assertEquals(java.util.Set.of(), upstreamFirstWriters,
-                "an upstream body admitted with a first write (pinned at 0): it would run apart from its package");
+        seededNotFirst.removeAll(firstEffects);
+        System.out.println("[corpus2] private-seeds first-effects=" + firstEffects.size() + " seeded=" + seededRun.size()
+                + " upstream-first-effects=" + upstreamFirstEffects.size());
+        org.junit.jupiter.api.Assertions.assertEquals(java.util.Set.of(), upstreamFirstEffects,
+                "an upstream body admitted with a first-step database effect (pinned at 0): it would run apart from its"
+                        + " package");
         org.junit.jupiter.api.Assertions.assertEquals(java.util.Set.of(), seededNotFirst,
-                "a seeded test whose body does not write first: its rows were not written before its reads");
+                "a seeded test whose first statement is not a database effect: its rows were not written first");
         Files.write(com.legend.testing.TestOutputs.file("corpus2-fallbacks.tsv"), fallbackRows);
         int pure = 0;
         int effectful = 0;

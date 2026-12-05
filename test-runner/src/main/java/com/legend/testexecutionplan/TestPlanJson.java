@@ -158,7 +158,7 @@ public final class TestPlanJson {
         Map<String, Object> facts = new LinkedHashMap<>();
         facts.put("effects", plan.facts().effects());
         facts.put("seedsInlineCsv", plan.facts().seedsInlineCsv());
-        facts.put("firstStepWrites", plan.facts().firstStepWrites());
+        facts.put("firstStepEffect", plan.facts().firstStepEffect());
         facts.put("verdicts", plan.facts().verdicts());
         facts.put("shape", plan.facts().shape());
         facts.put("equality", plan.facts().equality());
@@ -332,7 +332,7 @@ public final class TestPlanJson {
     }
 
     private static BodyFacts factsOf(Json.Obj f) {
-        return new BodyFacts(f.getBool("effects"), f.getBool("seedsInlineCsv"), f.getBool("firstStepWrites"),
+        return new BodyFacts(f.getBool("effects"), f.getBool("seedsInlineCsv"), f.getBool("firstStepEffect"),
                 f.getBool("verdicts"),
                 f.getString("shape"), f.getString("equality"));
     }

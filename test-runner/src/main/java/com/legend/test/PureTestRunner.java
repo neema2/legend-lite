@@ -275,12 +275,12 @@ public final class PureTestRunner implements AutoCloseable {
     }
 
     /** CENSUS (the private-seeds build, 2026-12-05): the run bodies whose first statement writes
-     * ({@link com.legend.testexecutionplan.BodyFacts#firstStepWrites}), each run on a private workspace -- read by the
-     * corpus's guard that they are exactly the bodies its harness seeds. */
-    private final java.util.Set<String> firstWriters = new java.util.LinkedHashSet<>();
+     * ({@link com.legend.testexecutionplan.BodyFacts#firstStepEffect}: the first statement reaches a database effect),
+     * each run on a private workspace -- read by the corpus's guard that they are exactly the bodies its harness seeds. */
+    private final java.util.Set<String> firstEffects = new java.util.LinkedHashSet<>();
 
-    public boolean writesFirst(String fqn) {
-        return firstWriters.contains(fqn);
+    public boolean effectFirst(String fqn) {
+        return firstEffects.contains(fqn);
     }
 
     /** Run one test: its package session (opened on demand), its setups once,
@@ -294,7 +294,7 @@ public final class PureTestRunner implements AutoCloseable {
         }
         List<ValueSpecification> body = t.fn().body();
         // the platform's facts about the program decide the session: a test
-        // that seeds inline CSV data, or writes before it reads, gets a private workspace
+        // that seeds inline CSV data, or whose first statement reaches a database effect, gets a private workspace
         ValueSpecification resolved;
         com.legend.TypedQuery admitted;
         com.legend.testexecutionplan.BodyFacts facts;
@@ -318,13 +318,15 @@ public final class PureTestRunner implements AutoCloseable {
             return new Result(t.fqn(), Status.FAIL, List.of(), "type: " + whole(e.getMessage()));
         }
         bodyShapes.put(t.fqn(), facts.shape());
-        if (facts.firstStepWrites()) {
-            firstWriters.add(t.fqn());
+        if (facts.firstStepEffect()) {
+            firstEffects.add(t.fqn());
         }
-        // a body that seeds inline CSV, or whose FIRST statement writes (it writes before it reads: a harness's seed rows,
-        // which the package's later tests must never see), runs on a private workspace: a fresh session with the
-        // package's setups, thrown away after (the private-seeds build, 2026-12-05; the user's "Rule3 yes")
-        boolean shared = !facts.seedsInlineCsv() && !facts.firstStepWrites();
+        // a body that seeds inline CSV, or whose FIRST statement reaches a database effect (it touches the database
+        // before anything else: a harness's seed rows, which the package's later tests must never see; raw SQL is not
+        // read, so a read is not told from a write), runs on a private workspace: a fresh session with the package's
+        // setups, thrown away after (the private-seeds build, 2026-12-05; the user's "Rule3 yes", read by the
+        // orchestrator as "a test whose first step touches the database gets its own database")
+        boolean shared = !facts.seedsInlineCsv() && !facts.firstStepEffect();
         observer.privateWorkspace(!shared);
         com.legend.exec.Sessions.Session conn = shared ? java.util.Objects.requireNonNull(sessionConn, "session") : sessions.open();
         ExecuteOptions options = overCatalog(audience.options(shared).judgedAs(judging));

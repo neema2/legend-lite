@@ -688,9 +688,9 @@ public final class MinimalCorpus {
         return runner.bodyShape(fqn);
     }
 
-    /** Whether the body of a test this corpus ran writes before it reads (its first statement writes). */
-    public boolean writesFirst(String fqn) {
-        return runner.writesFirst(fqn);
+    /** Whether the first statement of the body of a test this corpus ran reaches a database effect. */
+    public boolean effectFirst(String fqn) {
+        return runner.effectFirst(fqn);
     }
 
     public Result run(PureTests.TestCase t) {
