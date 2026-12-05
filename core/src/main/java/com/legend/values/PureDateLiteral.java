@@ -328,12 +328,6 @@ public sealed interface PureDateLiteral
     }
 
     /**
-     * This value in its minimal canonical form: a subsecond's trailing zeros trimmed, a whole second with none
-     * ({@link #fromLocalDateTime}'s form, the text {@code dateTimeText} spells) -- the carrier of the judges' value
-     * lane, whose database canon trims a timestamp's digits the same way, where a grid's cell keeps the nine
-     * ({@link #fromDatabaseTimestamp}). A value with no subsecond is itself.
-     */
-    /**
      * This instant presented at a WRITTEN precision, the plan's fact for a tagged DateTime slot
      * (docs/RESULTS_AND_RENDERERS_2026_10_22.md §5a; the slot's kind {@code DateTime} or {@code DateTime(n)}): no
      * TIMESTAMP keeps the digits a literal was written with, so the reader restores them -- {@code n} subsecond
@@ -355,18 +349,6 @@ public sealed interface PureDateLiteral
                     .presentedAt(subsecondDigits);
             default -> this;
         };
-    }
-
-    default PureDateLiteral trimmed() {
-        if (!(this instanceof DateWithSubsecond s)) {
-            return this;
-        }
-        String frac = s.subsecond().replaceFirst("0+$", "");
-        if (frac.isEmpty()) {
-            return new DateWithSecond(s.year(), s.month(), s.day(), s.hour(), s.minute(), s.second());
-        }
-        return frac.equals(s.subsecond()) ? this
-                : new DateWithSubsecond(s.year(), s.month(), s.day(), s.hour(), s.minute(), s.second(), frac);
     }
 
     /**

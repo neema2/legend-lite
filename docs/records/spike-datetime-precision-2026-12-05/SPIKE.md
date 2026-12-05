@@ -5,6 +5,50 @@ Brief: the orchestrator's message of 2026-12-05; evidence it builds on:
 `docs/records/honest-verdicts-2026-12-05/research-datetime-precision.md` (branch `claude/c07-wip-z7trsb`, af5455bf).
 "Run" = measured with Bazel in this session; "read" = quoted from code with file:line.
 
+## Round 3 (2026-12-05, after the audit of round 2): the fact on the node
+
+The audit of round 2 (`audit-ROUND2.md`, branch `claude/c07-wip-z7trsb` b468b76e): the separate fact is sound and beats
+the in-type form; land after fixes. Round 3 made them, one commit each. This section supersedes round 2's where they
+differ.
+
+### The numbers
+@@R3NUMBERS@@
+
+### What changed
+1. **The fact is the type-checker's, on the node** (form A, built after its sizing was sent). `ExprType` carries
+   `statedDigits` beside the type -- out of its equality, hash and text, so no type comparison sees it. One bottom-up
+   pass, `compiler.spec.DatePrecisions.stated`, writes it on every node when a body is inlined
+   (`UserCallInliner.inlined`, the funnel of every `inlineBody`), so it survives inlining and a user function's body
+   states what its caller's arguments fix. The planner (`PlanColumns.of`) and the lowering (`MixedEncoding`) read
+   `info().statedDigits()`; nothing below the type-checker reaches `DatePrecisions` (6h green). `adjust` of a DateTime
+   is typed DateTime by the Typer (`Overloads.refineAdjust`, beside `refineParseDate`; legend-pure's class), and
+   `statedType` is deleted.
+2. **The plan-time mixed-selection refusal is dropped.** An unstated date-time's slot kind is the second, as on
+   `main`; the reader refuses a cut at run time (item 8). Whole-second values answer as on `main`.
+3. **`Column.named(String)`**, one core entry for `HostSideBatching` and `PlanRunner.named`.
+4. **MongoDB's decoder** presents a stated column at its digits (`RowDecode.stated`).
+5. **S-b**: a value root stating more digits than the dialect's TIMESTAMP keeps is refused at planning by name (S181;
+   `PlanColumns.kept`, from `PlanMaker`).
+6. **S-a**: the two narrowed carriers are REVERTED to `main`'s (a fractional `date()` and a root subsecond literal keep
+   their text carrier), so carrier and fact agree per node, and no dialect's TIMESTAMP width is assumed in the lowering
+   (MongoDB keeps 3). The Decimal second's carrier is fixed (4a: `59.999D` is a `PrecisionDecimal`).
+7. **The rest**: S-c the edge `Presenter` has no unreachable branch and no digit-count guess (a structure's date as the
+   reader decoded it); S-d `PureValueText` prints a stated value at its digits (an unstated one keeps its trim, the one
+   left); S-e the plan is v62; S-f the probe test and `PureDateLiteral.trimmed()` are deleted (its last caller went); the three round-2 shrinks are pinned down, and round 3's shrink too.
+8. **The standalone 4c fix** is a `DataError` in `RowDecode.presented` (the run-time error type of S181's other "never
+   cut" refusals), with `MixedSelectionDateTimeTest`. Built on `main` alone as commit `f34d8412` (local branch, not
+   pushed: the patch is `standalone-4c-on-main.patch` in this directory, `git am` applies it to 837c14a5). Run on
+   `main` with it: `//core:core_tests_integration`, `_h2`, `_sqlite` green.
+
+### Product-road refusals that remain (S-g): draft register rows, for the user to rule
+- **R-a, the reader's cut refusal** (`RowDecode`, a `DataError`): a date-time whose value holds a non-zero digit past
+  the digits its column or slot states is refused by name, never cut. On `main` with the standalone fix it fires for a
+  computed date-time with a fraction in a mixed selection (`[%2015-01-01, parseDate('…:11.338')]->greatest()`), where
+  `main` answers `…:11.000000000Z`; with the fact that query answers `…:11.338000000Z` and the refusal fires only where a
+  stated precision is contradicted (none in the suites).
+- **R-b, S181 at planning** (`PlanColumns.kept`): a value root stating more subsecond digits than the database's
+  TIMESTAMP keeps is refused at planning (`parseDate('2014-02-27T10:01:35.123456789')` on DuckDB, which keeps 6).
+
 ## Round 2 (2026-12-05, after the independent audit): the SEPARATE-FACT form
 
 The audit (`docs/records/spike-datetime-precision-2026-12-05/audit-SPIKE.md`, branch `claude/c07-wip-z7trsb`
