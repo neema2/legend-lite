@@ -323,7 +323,9 @@ class CatalogUpstreamDiffTest {
     // function", docs/records/honest-verdicts-2026-12-05/RULINGS.md on claude/c07-wip-z7trsb, 792e84a9):
     // meta::legend::lite::castAsDeclared's String target, its own overload (lite-INTERNAL, the normalizer's), so an
     // edition's row can name it -- a real cast to the declared String in lite's and legend-pure's editions, the wire
-    // cast in legend-engine's; upstream declares no such function
+    // cast in legend-engine's; upstream declares no such function. Its one-argument form (value) where the question was
+    // worded (value, type:String[1]): the user's ruling of 2026-12-05, "Yes on cast if it's the same idea we agreed
+    // earlier", RULINGS.md item 8 (9fc5e836), beside item 1
     private static final int NOT_UPSTREAM_MAX = 182;
     private static final int MISSING_MAX = 191;
     private static final int UNREADABLE_MAX = 16;
