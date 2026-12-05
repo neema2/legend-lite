@@ -93,7 +93,7 @@ class TestPlanJsonRoundTripTest {
                 new TestPlan.Host(ASSERTION, new HostJudgment.Raise(ASSERT_FAILURE), List.of(shape())));
         TestPlan plan = new TestPlan(List.of(), List.of(new TestPlan.Verdicts(List.of(v), null, null)),
                 TestPlan.Judge.HOST, Map.of(), false, anyTarget(),
-                new com.legend.testexecutionplan.BodyFacts(true, false, true, "A", "meta::pure::functions::boolean::equal_Any_MANY__Any_MANY__Boolean_1_"));
+                new com.legend.testexecutionplan.BodyFacts(true, false, false, true, "A", "meta::pure::functions::boolean::equal_Any_MANY__Any_MANY__Boolean_1_"));
         String json = com.legend.testexecutionplan.TestPlanJson.write(plan);
         String one = json.replaceFirst("\\[\"1\",\\s*\"2\"\\]", "[\"1\"]");
         org.junit.jupiter.api.Assertions.assertNotEquals(json, one, "the record's two values were found");
@@ -139,7 +139,7 @@ class TestPlanJsonRoundTripTest {
         // (byVerdict, the old SQL-text arm's appeals by number: deleted with them, the one-seam program's build 1,
         // 2026-12-04 -- the door's record rides its EdgeJudged, round-tripped among the judgments)
         TestPlan plan = new TestPlan(List.of(), List.of(group, branch), TestPlan.Judge.DATABASE, byStep,
-                true, anyTarget(), new com.legend.testexecutionplan.BodyFacts(true, false, true, "FLAXEO", "meta::pure::functions::boolean::equal_Any_MANY__Any_MANY__Boolean_1_"));
+                true, anyTarget(), new com.legend.testexecutionplan.BodyFacts(true, false, false, true, "FLAXEO", "meta::pure::functions::boolean::equal_Any_MANY__Any_MANY__Boolean_1_"));
 
         assertNull(TestPlanJson.roundTripDifference(plan));
     }

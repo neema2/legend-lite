@@ -230,7 +230,8 @@ public final class TestPlanner {
         com.legend.base.RunScope.planning("state a test body's facts");
         ProgramFacts f = ProgramFacts.of(given.body(), given.specs());
         // the equality function the body's code compares by, which the host judge implements (P7, reworked in L3)
-        return new com.legend.testexecutionplan.BodyFacts(f.effects(), f.seedsInlineCsv(), f.verdicts(), f.shape(),
+        return new com.legend.testexecutionplan.BodyFacts(f.effects(), f.seedsInlineCsv(), f.firstStepWrites(), f.verdicts(),
+                f.shape(),
                 given.specs().equalityFunction().qualified());
     }
 

@@ -17,11 +17,11 @@ package com.legend.testplan;
  * no caller was left). The test planner's since step 9's S9 (2026-11-30; {@code planner.ProgramFacts} until then).
  */
 public record ProgramFacts(boolean effects, boolean seedsInlineCsv, boolean verdicts,
-        java.util.Set<String> seedsStores, String shape) {
+        java.util.Set<String> seedsStores, String shape, boolean firstStepWrites) {
 
     public ProgramFacts(boolean effects, boolean seedsInlineCsv, boolean verdicts,
             java.util.Set<String> seedsStores) {
-        this(effects, seedsInlineCsv, verdicts, seedsStores, "");
+        this(effects, seedsInlineCsv, verdicts, seedsStores, "", false);
     }
 
     /** The body's SHAPE, one letter per statement in order (block-compiler
@@ -44,6 +44,7 @@ public record ProgramFacts(boolean effects, boolean seedsInlineCsv, boolean verd
         boolean effects = false;
         boolean seeds = false;
         boolean verdicts = false;
+        boolean firstStepWrites = false;
         java.util.Set<String> stores = new java.util.LinkedHashSet<>();
         StringBuilder shape = new StringBuilder(body.size());
         for (int i = 0; i < body.size(); i++) {
@@ -54,6 +55,9 @@ public record ProgramFacts(boolean effects, boolean seedsInlineCsv, boolean verd
             boolean verdict = com.legend.compiler.spec.StatementEffects.callsVerdict(s, specs, verdictMemo);
             shape.append(statementKind(s, effect, verdict));
             effects |= effect;
+            // the body's FIRST statement writes (a session-isolation fact, the private-seeds build, 2026-12-05):
+            // a body that writes before it reads anything
+            firstStepWrites |= i == 0 && effect;
             stores.addAll(SeededStores.of(s, specs, storeMemo));
             // the ONE reader of runtime shapes: inline CSV test data anywhere
             // in the statement (a from(), an execute's runtime argument, a
@@ -65,7 +69,7 @@ public record ProgramFacts(boolean effects, boolean seedsInlineCsv, boolean verd
                     .csvSetups(s).isEmpty();
             verdicts |= verdict;
         }
-        return new ProgramFacts(effects, seeds, verdicts, stores, shape.toString());
+        return new ProgramFacts(effects, seeds, verdicts, stores, shape.toString(), firstStepWrites);
     }
 
     /** One statement's letter in {@link ProgramFacts#shape()}. */

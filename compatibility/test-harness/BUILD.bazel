@@ -34,7 +34,7 @@ legend_java_library(
     name = "test_harness",
     testonly = True,
     srcs = glob(["src/main/java/com/legend/compat/*.java"]),
-    resources = glob(["src/main/resources/META-INF/**"]),
+    resources = glob(["src/main/resources/META-INF/**", "src/main/resources/com/legend/compat/*.tsv"]),
     resource_strip_prefix = "compatibility/test-harness/src/main/resources",
     deps = [
         "//base", "//json", "//core:builtin", "//core:compiler", "//core:compiler_element_type", "//core:database",

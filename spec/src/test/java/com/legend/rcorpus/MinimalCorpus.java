@@ -617,7 +617,9 @@ public final class MinimalCorpus {
                         return made;
                     },
                     () -> java.util.Objects.requireNonNull(referee, "the test's referee, made with its options"),
-                    com.legend.executionplan.DataStores.resources(Corpus.RELATIONAL.getParent().getParent()));
+                    com.legend.executionplan.DataStores.resources(Corpus.RELATIONAL.getParent().getParent()),
+                    // the harness's seed rows for this test, its data (the private-seeds build, 2026-12-05)
+                    com.legend.compat.SeedRows.of(t.fqn()));
         }
 
         @Override
@@ -684,6 +686,11 @@ public final class MinimalCorpus {
      * corpus ran — the block-compiler homework's census. */
     public @com.legend.base.Nullable String bodyShape(String fqn) {
         return runner.bodyShape(fqn);
+    }
+
+    /** Whether the body of a test this corpus ran writes before it reads (its first statement writes). */
+    public boolean writesFirst(String fqn) {
+        return runner.writesFirst(fqn);
     }
 
     public Result run(PureTests.TestCase t) {

@@ -155,7 +155,16 @@ public enum HarnessDoor {
     /** A test body as this door reads it, before it is planned; where the harness asks for it, each print that is an
      *  assert's argument taken off (the print rule, 2026-11-28: {@code compat.UpstreamPrints.marked}). */
     public TypedQuery admittedBody(TypedQuery typed, Harness harness) {
-        return edge.marks().apply(harness).apply(admitsBody.apply(typed));
+        return admittedBody(typed, harness, SeedRows.NONE);
+    }
+
+    /** {@link #admittedBody(TypedQuery, Harness)} with the harness's seed rows for the test written first, typed by the
+     *  type-checker ({@link SeedRows#writtenInto}): the door's one input step, the rows its data (the private-seeds
+     *  build, 2026-12-05). */
+    public TypedQuery admittedBody(TypedQuery typed, Harness harness, SeedRows seeds) {
+        // the rows after the door's admission: it types the body in the door's edition (a new query), and the rows are
+        // typed in that query's own context, the edition's
+        return seeds.writtenInto(edge.marks().apply(harness).apply(admitsBody.apply(typed)));
     }
 
     /** A query (a PCT case) as this door admits each comparison across types in it (B3 step 5, the one equality). */
@@ -284,14 +293,25 @@ public enum HarnessDoor {
     public com.legend.test.Audience audience(Harness harness,
             java.util.function.Function<Boolean, RawLedger.Recorder> recorderFor,
             java.util.function.Supplier<SqlReplayReferee> referee, com.legend.executionplan.DataStores stores) {
-        return new HarnessAudience(this, harness, recorderFor, referee, stores);
+        return audience(harness, recorderFor, referee, stores, SeedRows.NONE);
+    }
+
+    /** {@link #audience(Harness, java.util.function.Function, java.util.function.Supplier,
+     *  com.legend.executionplan.DataStores)} with the harness's seed rows for the test, its data, which the door writes
+     *  into the body it admits (the private-seeds build, 2026-12-05). */
+    public com.legend.test.Audience audience(Harness harness,
+            java.util.function.Function<Boolean, RawLedger.Recorder> recorderFor,
+            java.util.function.Supplier<SqlReplayReferee> referee, com.legend.executionplan.DataStores stores,
+            SeedRows seeds) {
+        return new HarnessAudience(this, harness, recorderFor, referee, stores, seeds);
     }
 
     /** One test's audience at a door: the harness's recorder in the door's options, the door's run hook deciding by the
      *  harness's referee. It holds no state of its own: the harness keeps its per-test machinery. */
     private record HarnessAudience(HarnessDoor door, Harness harness,
             java.util.function.Function<Boolean, RawLedger.Recorder> recorderFor,
-            java.util.function.Supplier<SqlReplayReferee> referee, com.legend.executionplan.DataStores stores)
+            java.util.function.Supplier<SqlReplayReferee> referee, com.legend.executionplan.DataStores stores,
+            SeedRows seeds)
             implements com.legend.test.Audience {
 
         @Override
@@ -306,7 +326,7 @@ public enum HarnessDoor {
 
         @Override
         public TypedQuery admitted(TypedQuery typed) {
-            return door.admittedBody(typed, harness);
+            return door.admittedBody(typed, harness, seeds);
         }
     }
 

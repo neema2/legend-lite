@@ -8,7 +8,9 @@ import java.util.Objects;
 /**
  * A test body's FACTS, data (C5-J item 2, 2026-11-15: until then the PCT runner read the planner's
  * {@code testplan.ProgramFacts}, the planner's until step 9's S9): whether its statements carry effects (store writes, executions, test-data generation),
- * whether its execution contexts seed inline CSV test data (a session-isolation fact), whether it reaches a verdict
+ * whether its execution contexts seed inline CSV test data (a session-isolation fact), whether its first statement
+ * writes (a body that writes before it reads: the second session-isolation fact, the private-seeds build, 2026-12-05,
+ * the user's "Rule3 yes"), whether it reaches a verdict
  * function, and its shape, one letter per statement ({@code F} a let bound to an execute, {@code L} another let,
  * {@code A} a verdict, {@code X} an assertError, {@code E} an effect, {@code O} anything else). The test planner states
  * them over the body as its caller gave it, BEFORE any rewrite -- a test-data generator's planning, an unread let made
@@ -19,7 +21,8 @@ import java.util.Objects;
  * by, its id ({@code equality}; P7 of the one-edition program, reworked in its L3, 2026-12-02): the function the
  * type-checker chose for the code's edition, which the host judge implements ({@code testexec.HostEquality}).
  */
-public record BodyFacts(boolean effects, boolean seedsInlineCsv, boolean verdicts, String shape, String equality) {
+public record BodyFacts(boolean effects, boolean seedsInlineCsv, boolean firstStepWrites, boolean verdicts, String shape,
+        String equality) {
 
     public BodyFacts {
         Objects.requireNonNull(shape, "shape");
