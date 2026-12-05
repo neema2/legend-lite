@@ -3204,7 +3204,8 @@ public class BigQuery extends AnsiSqlRenderer {
                 case BIGINT, SMALLINT, TINYINT, INTEGER -> "INT64";
                 case FLOAT, DOUBLE, REAL -> "FLOAT64";
                 case BIT -> "BOOL";
-                case TIMESTAMP -> "DATETIME";
+                // the finest (ruling 7): its date-time, microseconds
+                case TIMESTAMP, TIMESTAMP_FINEST -> "DATETIME";
                 case DATE -> "DATE";
                 case TIME -> "TIME";
                 case JSON -> "JSON";

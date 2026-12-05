@@ -3582,7 +3582,8 @@ public class MariaDb extends AnsiSqlRenderer {
                 case INTEGER -> "INT";
                 case BIT -> "BOOLEAN";
                 case FLOAT, DOUBLE, REAL -> "DOUBLE";
-                case TIMESTAMP -> "DATETIME(6)";
+                // the finest (ruling 7): its date-time, microseconds; a finer value is cut by the database
+                case TIMESTAMP, TIMESTAMP_FINEST -> "DATETIME(6)";
                 case DATE -> "DATE";
                 case TIME -> "TIME(6)";
                 // a nanosecond timestamp column: MariaDB's DATETIME keeps microseconds

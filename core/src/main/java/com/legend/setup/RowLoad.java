@@ -193,7 +193,9 @@ public record RowLoad(@Nullable String schema, String table, com.legend.sql.Name
                 // and a text the database rejects fails under the load's name
                 case DATE -> DATE.matcher(t).matches() ? new SqlExpr.DateLit(t)
                         : new SqlExpr.Cast(new SqlExpr.StringLit(text), com.legend.sql.SqlType.Scalar.DATE, SqlExpr.Reason.DECLARED);
-                case TIMESTAMP, TIMESTAMP_NS -> DATE_TIME.matcher(t).matches() ? new SqlExpr.TimestampLit(t)
+                // the finest (ruling 7; no store declares it): a cell as a TIMESTAMP's, never refused for its digits
+                // (refuseFinerThanKept reads TIMESTAMP and TIMESTAMP_NS alone): the database holds it as it does
+                case TIMESTAMP, TIMESTAMP_NS, TIMESTAMP_FINEST -> DATE_TIME.matcher(t).matches() ? new SqlExpr.TimestampLit(t)
                         : new SqlExpr.Cast(new SqlExpr.StringLit(text), com.legend.sql.SqlType.Scalar.TIMESTAMP, SqlExpr.Reason.DECLARED);
                 case TIME -> TIME.matcher(t).matches() ? new SqlExpr.TimeLit(t)
                         : new SqlExpr.Cast(new SqlExpr.StringLit(text), com.legend.sql.SqlType.Scalar.TIME, SqlExpr.Reason.DECLARED);

@@ -52,11 +52,26 @@ final class SetupTextReader {
         }
     }
 
-    /** The statement read: a {@link SqlDdl} or a {@link SqlDml}. Planning work: it asks the run's wall first, as the
-     *  parse doors do (a run reads no text). */
-    static Object read(String statement) {
+    /** What a value H2's text holds means where the target keeps fewer of its digits (ruling 7, the user, 2026-12-05:
+     *  "the upstream compatibility editions can cut if that's what pure/engine do, we should not cut timestamps in lite
+     *  though"): the meaning of the call whose text is read, given by the call's own function, never by an edition, a
+     *  door or a mode. */
+    enum Meaning {
+        /** {@code executeInDb}, lite's and legend-pure's: every digit is the value's, so a column H2 declares finer
+         *  than a microsecond is the product's nanosecond column, which a database that keeps fewer refuses by name
+         *  (S181: refused, never cut). */
+        EVERY_DIGIT,
+        /** legend-engine's {@code executeInDb} ({@code Pure.Lite.EXECUTE_IN_DB_AS_THE_DATABASE_HOLDS}): the text is
+         *  sent whole and the database holds each value as it does, so that column is the database's finest date-time
+         *  ({@code TIMESTAMP_FINEST}), a finer value rounded or cut by the database. */
+        AS_THE_DATABASE_HOLDS
+    }
+
+    /** The statement read, under {@code meaning}: a {@link SqlDdl} or a {@link SqlDml}. Planning work: it asks the
+     *  run's wall first, as the parse doors do (a run reads no text). */
+    static Object read(String statement, Meaning meaning) {
         com.legend.base.RunScope.planning("read a statement written for H2");
-        return new Parser(tokens(statement)).statement();
+        return new Parser(tokens(statement), meaning).statement();
     }
 
     // ------------------------------------------------------------------ tokens
@@ -182,10 +197,12 @@ final class SetupTextReader {
 
     static final class Parser {
         private final List<Tok> toks;
+        private final Meaning meaning;
         private int at;
 
-        Parser(List<Tok> toks) {
+        Parser(List<Tok> toks, Meaning meaning) {
             this.toks = toks;
+            this.meaning = meaning;
         }
 
         Tok peek() {
@@ -479,9 +496,14 @@ final class SetupTextReader {
                         int p = intArg();
                         expectPunct(")");
                         if (p > 6) {
-                            // H2 keeps the nanoseconds: the product's nanosecond column, which a database that keeps
-                            // microseconds refuses by name (register S181: refused, never cut)
-                            kind = SqlDdl.ColumnType.Kind.TIMESTAMP_NS;
+                            // H2 keeps the nanoseconds. Every digit the value's (lite's and legend-pure's): the
+                            // product's nanosecond column, which a database that keeps microseconds refuses by name
+                            // (register S181: refused, never cut). As the database holds it (legend-engine's, ruling 7):
+                            // the database's finest date-time, a finer value the database's to round or cut
+                            kind = switch (meaning) {
+                                case EVERY_DIGIT -> SqlDdl.ColumnType.Kind.TIMESTAMP_NS;
+                                case AS_THE_DATABASE_HOLDS -> SqlDdl.ColumnType.Kind.TIMESTAMP_FINEST;
+                            };
                         } else if (p < 6) {
                             throw new Unread("TIMESTAMP(" + p + ") (the tree's TIMESTAMP keeps microseconds)");
                         }

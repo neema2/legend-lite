@@ -91,7 +91,8 @@ public final class EffectPlanner {
      *  statements before it ({@code body}: a raw statement's connection argument, bound by a let, names the language
      *  it is written in); {@code target}: the database the body's plan runs on, its target's (plan data). */
     public static List<Statement> statements(TypedNativeCall call, List<String> values,
-            List<TypedSpec> body, PlanEnv env, com.legend.executionplan.DatabaseType target) {
+            List<TypedSpec> body, PlanEnv env, com.legend.executionplan.DatabaseType target,
+            ForeignSql.Columns columns) {
         return switch (effectOf(call)) {
             case EXECUTE_IN_DB -> {
                 // the database its connection declares (decision D2, lets bound): every corpus call's reads, measured
@@ -103,7 +104,8 @@ public final class EffectPlanner {
                 // The ledger records each as authored, the text the referee's H2 runs
                 List<Statement> out = new ArrayList<>();
                 for (String stmt : RawSql.splitStatements(values.get(0))) {
-                    out.add(new Statement(ForeignSql.sent(stmt, writtenFor, target, env.writtenIn()), stmt, false));
+                    out.add(new Statement(ForeignSql.sent(stmt, writtenFor, target, env.writtenIn(),
+                            ForeignSql.meaningOf(call.callee().id()), columns), stmt, false));
                 }
                 yield out;
             }

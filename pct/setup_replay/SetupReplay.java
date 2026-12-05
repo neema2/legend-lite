@@ -59,6 +59,10 @@ public final class SetupReplay {
         DatabaseType type = DatabaseType.valueOf(args[2]);
         com.legend.executionplan.DatabaseType planType = com.legend.executionplan.DatabaseType.valueOf(type.name());
         int maxTests = args.length > 3 ? Integer.parseInt(args[3]) : Integer.MAX_VALUE;
+        // the meaning the capture's statements are read under: the corpus is legend-engine's code, whose executeInDb is
+        // its own (ruling 7); -Dreplay.meaning=EVERY_DIGIT reads them as lite's and legend-pure's
+        SetupTextReader.Meaning meaning = SetupTextReader.Meaning.valueOf(
+                System.getProperty("replay.meaning", SetupTextReader.Meaning.AS_THE_DATABASE_HOLDS.name()));
         Files.createDirectories(out);
         Map<String, List<Line>> byTest = new LinkedHashMap<>();
         for (String l : Files.readAllLines(capture, StandardCharsets.UTF_8)) {
@@ -102,6 +106,7 @@ public final class SetupReplay {
             tests++;
             String firstFailure = null;
             Set<String> touched = new LinkedHashSet<>();
+            ForeignSql.Columns columns = new ForeignSql.Columns();
             for (Line l : e.getValue()) {
                 boolean product = l.site().startsWith("product");
                 boolean refOk = execute(ref, l.sql());
@@ -110,7 +115,7 @@ public final class SetupReplay {
                 }
                 Object tree = null;
                 try {
-                    tree = SetupTextReader.read(l.sql());
+                    tree = SetupTextReader.read(l.sql(), meaning);
                 } catch (RuntimeException unread) {
                     // a statement the reader does not read touches no table this replay can name
                 }
@@ -125,7 +130,7 @@ public final class SetupReplay {
                         }
                         text = tree instanceof SqlDdl d ? dialect.render(d) : dialect.render((SqlDml) tree);
                     } else {
-                        text = ForeignSql.sent(l.sql(), l.writtenFor(), planType, dialect);
+                        text = ForeignSql.sent(l.sql(), l.writtenFor(), planType, dialect, meaning, columns);
                     }
                 } catch (RuntimeException r) {
                     text = null;

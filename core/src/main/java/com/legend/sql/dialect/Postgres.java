@@ -1350,7 +1350,7 @@ public class Postgres extends AnsiSqlRenderer {
                 case JSON -> JsonbRead.CAST;
                 case ARRAY, OBJECT -> JsonbRead.CONVERT;
                 case BIGINT, SMALLINT, TINYINT, INTEGER, FLOAT, DOUBLE, REAL, BIT, TIMESTAMP, DATE, TIME,
-                        TIMESTAMP_NS, VARCHAR, OTHER, DISTINCT -> JsonbRead.NONE;
+                        TIMESTAMP_NS, TIMESTAMP_FINEST, VARCHAR, OTHER, DISTINCT -> JsonbRead.NONE;
             };
             case com.legend.sql.SqlDdl.ColumnType.Sized ignored -> JsonbRead.NONE;
             case com.legend.sql.SqlDdl.ColumnType.Scaled ignored -> JsonbRead.NONE;
@@ -2648,7 +2648,8 @@ public class Postgres extends AnsiSqlRenderer {
                 case FLOAT, DOUBLE -> "DOUBLE PRECISION";
                 case REAL -> "REAL";
                 case BIT -> "BOOLEAN";
-                case TIMESTAMP -> "TIMESTAMP";
+                // the finest (ruling 7): its timestamp, microseconds; a finer value is rounded by the database
+                case TIMESTAMP, TIMESTAMP_FINEST -> "TIMESTAMP";
                 case DATE -> "DATE";
                 case TIME -> "TIME";
                 // a nanosecond timestamp column: Postgres's timestamps keep microseconds (the nanosecond leg's wall)

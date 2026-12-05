@@ -3411,7 +3411,7 @@ public class SQLite extends AnsiSqlRenderer {
         String day = "[0-9][0-9][0-9][0-9]-[0-1][0-9]-[0-3][0-9]";
         return switch (p.kind()) {
             case DATE -> " CHECK (" + name + " IS NULL OR " + name + " GLOB '" + day + "')";
-            case TIMESTAMP, TIMESTAMP_NS -> " CHECK (" + name + " IS NULL OR " + name + " GLOB '" + day
+            case TIMESTAMP, TIMESTAMP_NS, TIMESTAMP_FINEST -> " CHECK (" + name + " IS NULL OR " + name + " GLOB '" + day
                     + " [0-2][0-9]:[0-5][0-9]:[0-5][0-9]*')";
             case BIGINT, SMALLINT, TINYINT, INTEGER, FLOAT, DOUBLE, REAL, BIT, TIME, JSON, VARCHAR, OTHER, DISTINCT,
                  ARRAY, OBJECT -> "";
@@ -3477,7 +3477,7 @@ public class SQLite extends AnsiSqlRenderer {
             case com.legend.sql.SqlDdl.ColumnType.Plain p -> switch (p.kind()) {
                 case BIGINT, SMALLINT, TINYINT, INTEGER, BIT -> "INTEGER";
                 case FLOAT, DOUBLE, REAL -> "REAL";
-                case TIMESTAMP, DATE, TIME, TIMESTAMP_NS, JSON, VARCHAR, OTHER, DISTINCT, ARRAY, OBJECT -> "TEXT";
+                case TIMESTAMP, DATE, TIME, TIMESTAMP_NS, TIMESTAMP_FINEST, JSON, VARCHAR, OTHER, DISTINCT, ARRAY, OBJECT -> "TEXT";
             };
             case com.legend.sql.SqlDdl.ColumnType.Sized z -> z.kind().toUpperCase(Locale.ROOT).contains("BINARY")
                     ? "BLOB" : "TEXT";

@@ -499,7 +499,7 @@ public class H2 extends AnsiSqlRenderer {
                 case TIMESTAMP -> "TIMESTAMP";
                 case DATE -> "DATE";
                 case TIME -> "TIME(9)"; // (a fraction of a second kept, as the cast's)
-                case TIMESTAMP_NS -> "TIMESTAMP(9)";
+                case TIMESTAMP_NS, TIMESTAMP_FINEST -> "TIMESTAMP(9)";
                 case JSON -> "JSON";
                 case VARCHAR -> "VARCHAR";
                 case OTHER, DISTINCT, ARRAY, OBJECT -> throw DdlSpelling.unspelled(p.kind());

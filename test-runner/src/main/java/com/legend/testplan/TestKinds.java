@@ -70,6 +70,9 @@ final class TestKinds implements ProgramKinds {
     private final QueryDoor.Scan scan;
     /** The open script: the effect statements since the last statement of another kind. */
     private final List<EffectPlanner.Statement> script = new ArrayList<>();
+    /** The date-time columns this body's read setup statements declared, each value checked against them under lite's
+     *  and legend-pure's meaning (ruling 7, ForeignSql.Columns). */
+    private final ForeignSql.Columns columns = new ForeignSql.Columns();
     /** Each effect step this program planned, its segment and ledger texts beside it (M5): beside the plan, never in
      *  it. */
     private final Map<ExecutionPlan.Node, TestDoor.Effect> effects = new IdentityHashMap<>();
@@ -427,7 +430,7 @@ final class TestKinds implements ProgramKinds {
         Seeded planned = generated.computeIfAbsent(sources, s -> {
             // a connection's setup SQL written for another database than the plan's: read into the tree (ForeignSql)
             List<CsvSeed.Step> steps = ForeignSql.steps(com.legend.planner.LoadPlanner.statementSeeds(statement,
-                    program.runtime(), ctx, program.dialect()), program.target().database().type());
+                    program.runtime(), ctx, program.dialect()), program.target().database().type(), program.dialect());
             com.legend.setup.LoadSteps load = CsvSeed.planned(steps, program.dialect());
             // the referee's copy, made from the same steps when an edge asks for it (step 9's S7, 2026-11-30)
             return new Seeded(load, RefereeCopy.of(steps, load));
@@ -526,7 +529,7 @@ final class TestKinds implements ProgramKinds {
             // load (B1, 2026-11-11, census M7-seed STAYING: as a load they lost the script's transaction bracket and
             // abort, its ledger on failure and the B8 refusal -- the M1 correctness audit's C3, 2026-11-09)
             script.addAll(EffectPlanner.statements(e.call(), values, e.body(),
-                    e.env().withDialect(program.dialect()), program.target().database().type()));
+                    e.env().withDialect(program.dialect()), program.target().database().type(), columns));
         }
         if (last) {
             close(program);

@@ -888,7 +888,8 @@ public class Databricks extends AnsiSqlRenderer {
                 case DOUBLE -> "DOUBLE";
                 case REAL -> "REAL";
                 case BIT -> "BOOLEAN";
-                case TIMESTAMP -> "TIMESTAMP";
+                // the finest (ruling 7): its timestamp, microseconds
+                case TIMESTAMP, TIMESTAMP_FINEST -> "TIMESTAMP";
                 case DATE -> "DATE";
                 case JSON -> "JSON";
                 case VARCHAR -> "STRING";

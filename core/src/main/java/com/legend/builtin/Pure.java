@@ -777,6 +777,12 @@ public final class Pure {
         public static final String DATE_TIME_TEXT_OF_THE_DATABASE = PKG + "dateTimeTextOfTheDatabase";
         /** L4: legend-engine's {@code max} of two numbers: inside a store query the database's own CASE over the two (an Integer and a Float answer a Float), outside one Pure's, keeping a tie's first argument. */
         public static final String MAX_OF_TWO_AS_THE_DATABASE = PKG + "maxOfTwoAsTheDatabase";
+        /** Ruling 7 (the user, 2026-12-05: "the upstream compatibility editions can cut if that's what pure/engine do,
+         *  we should not cut timestamps in lite though"): legend-engine's {@code executeInDb}, which sends its text's
+         *  values whole and lets the database hold each as it does -- a date-time column H2 declares finer than the
+         *  target keeps is the target's finest, and a value of more digits is the database's to round or cut. Lite's
+         *  and legend-pure's keep {@code executeInDb}, whose reading refuses what the target cannot hold (S181). */
+        public static final String EXECUTE_IN_DB_AS_THE_DATABASE_HOLDS = PKG + "executeInDbAsTheDatabaseHolds";
         /** L4: legend-engine's {@code min} of two numbers: inside a store query the database's own CASE over the two, outside one Pure's. */
         public static final String MIN_OF_TWO_AS_THE_DATABASE = PKG + "minOfTwoAsTheDatabase";
         /** L4: legend-engine's {@code rem}: no zero check inside a store query, Pure's raise outside one. */
@@ -877,6 +883,7 @@ public final class Pure {
             Lite.DATE_TIME_TEXT_OF_THE_DATABASE,
             Lite.MAX_OF_TWO_AS_THE_DATABASE,
             Lite.MIN_OF_TWO_AS_THE_DATABASE,
+            Lite.EXECUTE_IN_DB_AS_THE_DATABASE_HOLDS,
             Lite.REM_AS_THE_DATABASE,
             Lite.QUOTIENT_AS_THE_DATABASE,
             Lite.SQRT_AS_THE_DATABASE,
@@ -957,6 +964,7 @@ public final class Pure {
         own.add(Lite.DATE_TIME_TEXT_AS_THE_DATABASE);
         own.add(Lite.DATE_TIME_TEXT_OF_THE_DATABASE);
         own.add(Lite.MAX_OF_TWO_AS_THE_DATABASE);
+        own.add(Lite.EXECUTE_IN_DB_AS_THE_DATABASE_HOLDS);
         own.add(Lite.MIN_OF_TWO_AS_THE_DATABASE);
         own.add(Lite.REM_AS_THE_DATABASE);
         own.add(Lite.QUOTIENT_AS_THE_DATABASE);
@@ -1403,6 +1411,9 @@ public final class Pure {
     public static final NativeFunctionDefinition FLOAT_TEXT_OF_THE_DATABASES_DOUBLE__FLOAT_1 = signature("native function meta::legend::lite::floatTextOfTheDatabasesDouble(value:meta::pure::metamodel::type::Float[1]):meta::pure::metamodel::type::String[1];");
     public static final NativeFunctionDefinition DATE_TIME_TEXT_AS_THE_DATABASE__DATE_TIME_1 = signature("native function meta::legend::lite::dateTimeTextAsTheDatabase(value:meta::pure::metamodel::type::DateTime[1]):meta::pure::metamodel::type::String[1];");
     public static final NativeFunctionDefinition DATE_TIME_TEXT_OF_THE_DATABASE__DATE_TIME_1 = signature("native function meta::legend::lite::dateTimeTextOfTheDatabase(value:meta::pure::metamodel::type::DateTime[1]):meta::pure::metamodel::type::String[1];");
+    public static final NativeFunctionDefinition EXECUTE_IN_DB_AS_THE_DATABASE_HOLDS__STRING_1__CONN_1__INTEGER_1__INTEGER_1 = signature("native function meta::legend::lite::executeInDbAsTheDatabaseHolds(sql:meta::pure::metamodel::type::String[1], databaseConnection:meta::external::store::relational::runtime::DatabaseConnection[1], timeOutInSeconds:meta::pure::metamodel::type::Integer[1], fetchSize:meta::pure::metamodel::type::Integer[1]):meta::relational::metamodel::execute::ResultSet[1];");
+    public static final NativeFunctionDefinition EXECUTE_IN_DB_AS_THE_DATABASE_HOLDS__STRING_1__CONN_1 = signature("native function meta::legend::lite::executeInDbAsTheDatabaseHolds(sql:meta::pure::metamodel::type::String[1], databaseConnection:meta::external::store::relational::runtime::DatabaseConnection[1]):meta::relational::metamodel::execute::ResultSet[1];");
+    public static final NativeFunctionDefinition EXECUTE_IN_DB_AS_THE_DATABASE_HOLDS__STRING_1__CONNECTION_STORE_1 = signature("native function meta::legend::lite::executeInDbAsTheDatabaseHolds(sql:meta::pure::metamodel::type::String[1], connectionStore:meta::core::runtime::ConnectionStore[1]):meta::relational::metamodel::execute::ResultSet[1];");
     public static final NativeFunctionDefinition MAX_OF_TWO_AS_THE_DATABASE__NUMBER_1__NUMBER_1 = signature("native function meta::legend::lite::maxOfTwoAsTheDatabase(left:meta::pure::metamodel::type::Number[1], right:meta::pure::metamodel::type::Number[1]):meta::pure::metamodel::type::Number[1];");
     public static final NativeFunctionDefinition MIN_OF_TWO_AS_THE_DATABASE__NUMBER_1__NUMBER_1 = signature("native function meta::legend::lite::minOfTwoAsTheDatabase(left:meta::pure::metamodel::type::Number[1], right:meta::pure::metamodel::type::Number[1]):meta::pure::metamodel::type::Number[1];");
     public static final NativeFunctionDefinition REM_AS_THE_DATABASE__NUMBER_1__NUMBER_1 = signature("native function meta::legend::lite::remAsTheDatabase(dividend:meta::pure::metamodel::type::Number[1], divisor:meta::pure::metamodel::type::Number[1]):meta::pure::metamodel::type::Number[1];");
@@ -1486,6 +1497,9 @@ public final class Pure {
                 DATE_TIME_TEXT_OF_THE_DATABASE__DATE_TIME_1,
                 MAX_OF_TWO_AS_THE_DATABASE__NUMBER_1__NUMBER_1,
                 MIN_OF_TWO_AS_THE_DATABASE__NUMBER_1__NUMBER_1,
+                EXECUTE_IN_DB_AS_THE_DATABASE_HOLDS__STRING_1__CONN_1__INTEGER_1__INTEGER_1,
+                EXECUTE_IN_DB_AS_THE_DATABASE_HOLDS__STRING_1__CONN_1,
+                EXECUTE_IN_DB_AS_THE_DATABASE_HOLDS__STRING_1__CONNECTION_STORE_1,
                 REM_AS_THE_DATABASE__NUMBER_1__NUMBER_1,
                 QUOTIENT_AS_THE_DATABASE__INTEGER_1__INTEGER_1,
                 SQRT_AS_THE_DATABASE__NUMBER_1,
@@ -3201,6 +3215,7 @@ public final class Pure {
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_MAKE_STRING_WRITING_EMPTY = com.legend.model.FunctionId.ofAll(MAKE_STRING_WRITING_EMPTY__ANY_MANY__STRING_1, MAKE_STRING_WRITING_EMPTY__ANY_MANY__STRING_1__STRING_1, MAKE_STRING_WRITING_EMPTY__ANY_MANY__STRING_1__STRING_1__STRING_1__STRING_1);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_MAX_BY = com.legend.model.FunctionId.ofAll(LITE_MAX_BY__ROW_MAPPER_MANY);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_MAX_KEEPING_TIES = com.legend.model.FunctionId.ofAll(MAX_KEEPING_TIES__T_MANY, MAX_KEEPING_TIES__T_1_MANY, MAX_KEEPING_TIES__T_1__T_1, MAX_KEEPING_TIES__T_1_MANY__FUNCTION_1);
+    public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_EXECUTE_IN_DB_AS_THE_DATABASE_HOLDS = com.legend.model.FunctionId.ofAll(EXECUTE_IN_DB_AS_THE_DATABASE_HOLDS__STRING_1__CONN_1__INTEGER_1__INTEGER_1, EXECUTE_IN_DB_AS_THE_DATABASE_HOLDS__STRING_1__CONN_1, EXECUTE_IN_DB_AS_THE_DATABASE_HOLDS__STRING_1__CONNECTION_STORE_1);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_MAX_OF_TWO_AS_THE_DATABASE = com.legend.model.FunctionId.ofAll(MAX_OF_TWO_AS_THE_DATABASE__NUMBER_1__NUMBER_1);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_MERGE = com.legend.model.FunctionId.ofAll(MERGE__RELATION_1__ACCESSOR_1__COL_SPEC_ARRAY_1);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_MERGE_INSTANCES = com.legend.model.FunctionId.ofAll(MERGE_INSTANCES__RELATION_1__CLASS_1__COL_SPEC_1);

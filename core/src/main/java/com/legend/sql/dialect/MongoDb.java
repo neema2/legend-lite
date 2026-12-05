@@ -2762,7 +2762,8 @@ public class MongoDb extends AnsiSqlRenderer {
                 case BIGINT, INTEGER, SMALLINT, TINYINT -> "long";
                 case FLOAT, DOUBLE, REAL -> "double";
                 case BIT -> "bool";
-                case TIMESTAMP, DATE -> "date";
+                // the finest (ruling 7): its date, milliseconds
+                case TIMESTAMP, DATE, TIMESTAMP_FINEST -> "date";
                 // main's column kinds of 2026-10-17 (the Cypher line's temporal legs): a BSON date keeps milliseconds
                 // and no time of day apart from a day
                 case TIME -> throw new DialectCapability("a TIME column: MongoDB has no time-of-day type");

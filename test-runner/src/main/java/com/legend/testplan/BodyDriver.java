@@ -534,6 +534,8 @@ public final class BodyDriver {
         // a statement an effect sends is a step of the body's plan (testplan.EffectPlanner, placed by the test door):
         // a side never runs one (I2, 2026-11-07: the walk's sending arms deleted -- measured unreached on every lane)
         m.put(com.legend.builtin.NativeFn.Effect.EXECUTE_IN_DB.fqn(), BodyDriver::effectIsAPlanStep);
+        // ruling 7: legend-engine's executeInDb, the same effect
+        m.put(com.legend.builtin.Pure.Lite.EXECUTE_IN_DB_AS_THE_DATABASE_HOLDS, BodyDriver::effectIsAPlanStep);
         m.put(com.legend.builtin.NativeFn.Effect.DROP_AND_CREATE_TABLE_IN_DB.fqn(), BodyDriver::effectIsAPlanStep);
         m.put(com.legend.builtin.NativeFn.Effect.DROP_AND_CREATE_SCHEMA_IN_DB.fqn(), BodyDriver::effectIsAPlanStep);
         m.put(com.legend.builtin.NativeFn.Effect.CREATE_TEMP_TABLE.fqn(), BodyDriver::effectIsAPlanStep);

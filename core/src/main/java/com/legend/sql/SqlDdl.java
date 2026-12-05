@@ -27,9 +27,12 @@ public sealed interface SqlDdl
          *  declares it (the grammar sizes VARCHAR); a bulk load's staging
          *  columns hold each cell as text before the database casts it. */
         /** {@code TIMESTAMP_NS}: a date-time of nanosecond precision, lite's column type (2026-10-17); a dialect
-         *  whose timestamps keep microseconds refuses it by name. */
+         *  whose timestamps keep microseconds refuses it by name. {@code TIMESTAMP_FINEST}: the database's finest
+         *  date-time, whatever it keeps, a value of more digits held as the database holds it (rounded or cut): the
+         *  column legend-engine's {@code executeInDb} declares where its text declares one finer than a microsecond
+         *  (ruling 7, the user, 2026-12-05; no store and no project declares it). */
         enum Kind { BIGINT, SMALLINT, TINYINT, INTEGER, FLOAT, DOUBLE, REAL, BIT, TIMESTAMP, DATE, TIME,
-            TIMESTAMP_NS, JSON, VARCHAR, OTHER, DISTINCT, ARRAY, OBJECT }
+            TIMESTAMP_NS, TIMESTAMP_FINEST, JSON, VARCHAR, OTHER, DISTINCT, ARRAY, OBJECT }
         record Plain(Kind kind) implements ColumnType {
         }
         /** {@code VARCHAR(n)}, {@code CHAR(n)}, {@code BINARY(n)}, {@code VARBINARY(n)}. */

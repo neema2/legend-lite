@@ -408,8 +408,8 @@ public final class BodyPlanner {
 
     public static boolean isLiteralSelect(
             TypedNativeCall nc) {
-        String fqn = nc.callee().qualifiedName();
-        boolean sqlCarrier = NativeFn.Effect.EXECUTE_IN_DB.fqn().equals(fqn);
+        // executeInDb or legend-engine's own (ruling 7): one effect, by its overloads' ids
+        boolean sqlCarrier = NativeFn.Effect.of(nc.callee().id()).orElse(null) == NativeFn.Effect.EXECUTE_IN_DB;
         return sqlCarrier && !nc.args().isEmpty()
                 && nc.args().get(0)
                         instanceof TypedCString cs

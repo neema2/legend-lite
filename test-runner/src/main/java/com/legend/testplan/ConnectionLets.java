@@ -84,9 +84,10 @@ public final class ConnectionLets {
         if (n instanceof TypedVariable tv) {
             return names.contains(tv.name());
         }
+        // executeInDb or legend-engine's own (ruling 7): one effect, by its overloads' ids
         boolean isExec = n instanceof TypedNativeCall nc
-                && com.legend.compiler.element.type.PlatformTypes.EXECUTE_IN_DB
-                        .equals(nc.callee().qualifiedName())
+                && com.legend.builtin.NativeFn.Effect.of(nc.callee().id()).orElse(null)
+                        == com.legend.builtin.NativeFn.Effect.EXECUTE_IN_DB
                 || n instanceof TypedUserCall uc
                 && "meta::relational::metamodel::execute::executeInDb"
                         .equals(uc.callee().qualifiedName());
