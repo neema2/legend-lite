@@ -309,6 +309,16 @@ class DataMechanismCensusTest {
             new Row("M7-authored", "executeInDb is the TEST road's; the product's one authored SQL is the playground",
                     new Staying("P9: an effect's statements are the author's text, folded; the playground's, one plan's"
                             + " statement as written")),
+            // STAYING (2026-12-05, the private-seeds build; RULED by the user, RULINGS item 9, "Rule3 yes"): a harness's
+            // seed rows for a corpus test whose golden and lite's SQL read nothing, its data, enter the database ONLY as
+            // the test body's first statements -- typed executeInDb effects the compatibility door writes when it admits
+            // the body, folded into the effect's script like any author's, the ledger recording them as authored -- and
+            // such a body runs on a private workspace (the test runner's firstStepEffect rule), so no row reaches another
+            // test. Never a load, never a setup's. Guard: the corpus's private-seeds assertion (spec's MinimalCorpusTest:
+            // the bodies whose first statement is a database effect are exactly the seeded tests, upstream's pinned at 0)
+            new Row("M7-harness-seeds", "a harness's seed rows, written by the door as the body's first executeInDb",
+                    new Staying("MinimalCorpusTest's private-seeds assertion: the first-step-effect bodies are exactly"
+                            + " the seeded tests (upstream 0), each on a private workspace")),
             // BOUNDED (2026-11-11, the user's ruling: "we need to make json work everywhere"; the orchestrator's brief
             // of that day, docs/DATA_DELIVERY_DESIGN_2026_11_10.md §6): a data: payload is a session table the plan's
             // load makes wherever the database holds one, and the payload in the statement only where measured: its own
