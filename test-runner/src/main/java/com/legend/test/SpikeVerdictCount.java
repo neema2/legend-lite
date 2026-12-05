@@ -29,18 +29,15 @@ import java.util.Set;
  */
 final class SpikeVerdictCount {
 
-    private static final String FILE = System.getenv("LEGEND_SPIKE_VERDICTS");
+    private static final @com.legend.base.Nullable String FILE = System.getenv("LEGEND_SPIKE_VERDICTS");
 
     private SpikeVerdictCount() {
     }
 
-    static boolean on() {
-        return FILE != null && !FILE.isEmpty();
-    }
-
     static void record(PureTests.TestCase t, ModelContext ctx, String status, int reported,
             @com.legend.base.Nullable TestPlan plan, String shape) {
-        if (!on()) {
+        String file = FILE;
+        if (file == null || file.isEmpty()) {
             return;
         }
         int planned = plan == null ? -1 : planned(plan.steps());
@@ -51,7 +48,7 @@ final class SpikeVerdictCount {
                 + reached + "\t" + shape + "\n";
         synchronized (SpikeVerdictCount.class) {
             try {
-                Files.writeString(Path.of(FILE), row, StandardCharsets.UTF_8, StandardOpenOption.CREATE,
+                Files.writeString(Path.of(file), row, StandardCharsets.UTF_8, StandardOpenOption.CREATE,
                         StandardOpenOption.APPEND);
             } catch (IOException e) {
                 throw new java.io.UncheckedIOException(e);
@@ -75,7 +72,8 @@ final class SpikeVerdictCount {
 
     /** The assert calls under {@code node} (any record or list holding specs), following user functions through
      *  {@code ctx} where given, each once ({@code seen}). */
-    private static int asserts(Object node, ModelContext ctx, Set<String> seen) {
+    private static int asserts(@com.legend.base.Nullable Object node, @com.legend.base.Nullable ModelContext ctx,
+            @com.legend.base.Nullable Set<String> seen) {
         if (node == null) {
             return 0;
         }
@@ -95,7 +93,7 @@ final class SpikeVerdictCount {
             String simple = name.substring(name.lastIndexOf(':') + 1);
             if (simple.startsWith("assert")) {
                 n++;
-            } else if (ctx != null && name.contains("::") && seen.add(name)) {
+            } else if (ctx != null && seen != null && name.contains("::") && seen.add(name)) {
                 for (com.legend.model.FunctionDefinition d : ctx.findFunctionDefinitions(name)) {
                     if (!d.qualifiedName().startsWith("meta::pure::functions::")) {
                         n += asserts(d.body(), ctx, seen);
