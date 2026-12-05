@@ -34,8 +34,8 @@ final class CteReadsAsCtes extends SqlRewriter {
         List<SqlWith.Cte> ctes = new ArrayList<>(w.ctes().size());
         Set<String> before = new java.util.HashSet<>();
         for (SqlWith.Cte c : w.ctes()) {
-            ctes.add(new SqlWith.Cte(c.name(), reads(w.recursive() ? all : Set.copyOf(before)).rewrite(c.query()),
-                    c.materialized()));
+            Set<String> seen = w.recursive() ? all : new java.util.HashSet<>(before);
+            ctes.add(new SqlWith.Cte(c.name(), reads(seen).rewrite(c.query()), c.materialized()));
             before.add(c.name());
         }
         return w.with(ctes, reads(all).rewrite(w.body()));

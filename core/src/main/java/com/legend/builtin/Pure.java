@@ -3174,6 +3174,7 @@ public final class Pure {
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_EQUAL_AS_WRITTEN = com.legend.model.FunctionId.ofAll(EQUAL_AS_WRITTEN__ANY_MANY__ANY_MANY);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_EQUAL_AS_WRITTEN_IN_PLACE = com.legend.model.FunctionId.ofAll(EQUAL_AS_WRITTEN_IN_PLACE__ANY_MANY__ANY_MANY);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_EQUAL_OF_THE_DATABASE = com.legend.model.FunctionId.ofAll(EQUAL_OF_THE_DATABASE__ANY_MANY__ANY_MANY);
+    public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_EXECUTE_IN_DB_AS_THE_DATABASE_HOLDS = com.legend.model.FunctionId.ofAll(EXECUTE_IN_DB_AS_THE_DATABASE_HOLDS__STRING_1__CONN_1__INTEGER_1__INTEGER_1, EXECUTE_IN_DB_AS_THE_DATABASE_HOLDS__STRING_1__CONN_1, EXECUTE_IN_DB_AS_THE_DATABASE_HOLDS__STRING_1__CONNECTION_STORE_1);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_FLOAT_CAST_OF_THE_DATABASE = com.legend.model.FunctionId.ofAll(FLOAT_CAST_OF_THE_DATABASE__STRING_1);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_FLOAT_TEXT_AS_THE_DATABASE = com.legend.model.FunctionId.ofAll(FLOAT_TEXT_AS_THE_DATABASE__FLOAT_1);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_FLOAT_TEXT_OF_THE_DATABASE = com.legend.model.FunctionId.ofAll(FLOAT_TEXT_OF_THE_DATABASE__FLOAT_1);
@@ -3215,7 +3216,6 @@ public final class Pure {
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_MAKE_STRING_WRITING_EMPTY = com.legend.model.FunctionId.ofAll(MAKE_STRING_WRITING_EMPTY__ANY_MANY__STRING_1, MAKE_STRING_WRITING_EMPTY__ANY_MANY__STRING_1__STRING_1, MAKE_STRING_WRITING_EMPTY__ANY_MANY__STRING_1__STRING_1__STRING_1__STRING_1);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_MAX_BY = com.legend.model.FunctionId.ofAll(LITE_MAX_BY__ROW_MAPPER_MANY);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_MAX_KEEPING_TIES = com.legend.model.FunctionId.ofAll(MAX_KEEPING_TIES__T_MANY, MAX_KEEPING_TIES__T_1_MANY, MAX_KEEPING_TIES__T_1__T_1, MAX_KEEPING_TIES__T_1_MANY__FUNCTION_1);
-    public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_EXECUTE_IN_DB_AS_THE_DATABASE_HOLDS = com.legend.model.FunctionId.ofAll(EXECUTE_IN_DB_AS_THE_DATABASE_HOLDS__STRING_1__CONN_1__INTEGER_1__INTEGER_1, EXECUTE_IN_DB_AS_THE_DATABASE_HOLDS__STRING_1__CONN_1, EXECUTE_IN_DB_AS_THE_DATABASE_HOLDS__STRING_1__CONNECTION_STORE_1);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_MAX_OF_TWO_AS_THE_DATABASE = com.legend.model.FunctionId.ofAll(MAX_OF_TWO_AS_THE_DATABASE__NUMBER_1__NUMBER_1);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_MERGE = com.legend.model.FunctionId.ofAll(MERGE__RELATION_1__ACCESSOR_1__COL_SPEC_ARRAY_1);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_MERGE_INSTANCES = com.legend.model.FunctionId.ofAll(MERGE_INSTANCES__RELATION_1__CLASS_1__COL_SPEC_1);
