@@ -73,7 +73,7 @@ final class Equalities {
      *  column read under a {@code forAll} over the rows is typed many, measured 2026-11-27: read by its declaration
      *  alone it was never guarded, and the {@code forAll} answered true over a row whose comparison had no value).
      *  A list value is no such side: it is empty as a list, which its own comparison answers. */
-    private static boolean mayHoldNoValue(TypedSpec side, SqlExpr lowered) {
+    static boolean mayHoldNoValue(TypedSpec side, SqlExpr lowered) {
         if (!(side.info().multiplicity() instanceof com.legend.compiler.element.type.Multiplicity.Bounded b)
                 || b.lower() != 0) {
             return false;

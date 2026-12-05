@@ -357,7 +357,8 @@ public final class Lowerer {
      *  times it is so reached. */
     private void countPositive(TypedSpec condition, java.util.IdentityHashMap<TypedSpec, int[]> out) {
         if (condition instanceof TypedNativeCall n) {
-            if (isFamily(n, com.legend.builtin.Comparisons.EQUAL) && n.args().size() == 2) {
+            if ((isFamily(n, com.legend.builtin.Comparisons.EQUAL) || NullSemantics.ORDERINGS.contains(n.callee().id()))
+                    && n.args().size() == 2) {
                 out.computeIfAbsent(n, k -> new int[1])[0]++;
             } else if (isFamily(n, Pure.AT_BOOLEAN_AND) || isFamily(n, Pure.AT_BOOLEAN_OR)) {
                 n.args().forEach(a -> countPositive(a, out));
@@ -396,6 +397,10 @@ public final class Lowerer {
      */
     private SqlExpr written(TypedNativeCall call, List<SqlExpr> args) {
         SqlExpr e = Scalars.lower(call, args, implementations);
+        if (NullSemantics.ORDERINGS.contains(call.callee().id())) {
+            // an ordering answers for its empty sides as Pure does, where it is written (as the equality below)
+            return NullSemantics.orderedAsPure(call, e, verbatimEquality, positiveConditions.contains(call));
+        }
         if (verbatimEquality) {
             return EqNot.verbatim(true, e);
         }

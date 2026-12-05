@@ -43,7 +43,7 @@ class PostgresDialectTest {
         assertEquals("""
                 SELECT "t0".id AS "id", "t0".sym AS "sym", "t0".px AS "px"
                 FROM trades AS "t0"
-                WHERE ("t0".qty IS NOT NULL AND "t0".qty > 10)
+                WHERE "t0".qty > 10
                 ORDER BY "t0".id DESC NULLS FIRST
                 LIMIT 5""", plan("->filter(r|$r.qty > 10)->select(~[id, sym, px])"
                 + "->sort(~id->descending())->limit(5)"));

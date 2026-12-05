@@ -134,9 +134,12 @@ final class Scalars {
                     for (int i = 0; i < args.size(); i++) {
                         padded.add(dateArg(n.args().get(i), args.get(i)));
                     }
-                    // pure [0..1] overload bodies inline HERE (audit 20a H2)
-                    return NullSemantics.optionalOperandGuards(n, padded,
-                            new SqlExpr.Call(cmp.getValue(), padded));
+                    // pure's [0..1] overload bodies ($left->isNotEmpty() && ...): lite's orderings answer for an empty
+                    // side where they are written (Lowerer.written, NullSemantics.orderedAsPure); the dynaFunction
+                    // shims, a mapping's own conditions, keep the overload body's guards here (audit 20a H2)
+                    SqlExpr compared = new SqlExpr.Call(cmp.getValue(), padded);
+                    return NullSemantics.ORDERINGS.contains(f) ? compared
+                            : NullSemantics.optionalOperandGuards(n, padded, compared);
                 });
             }
         }
@@ -591,15 +594,13 @@ final class Scalars {
                     new SqlExpr.Call(SqlFn.TO_VARIANT, List.of(MixedEncoding.declaredOnly(args.get(0)))),
                     new SqlExpr.Cast(new SqlExpr.StringLit("null"), SqlType.Scalar.JSON, SqlExpr.Reason.CARRIER))));
         }
-        // startsWith/endsWith carry the pure [0..1]-overload guards
-        // (stringExtension.pure: $source->isNotEmpty() && ...) — the
-        // COMPARISON-SITE null tolerance (audit 20a H2), overriding the
-        // plain-family registration above.
+        // startsWith/endsWith: their pure [0..1] overloads (stringExtension.pure: $source->isNotEmpty() && ...) answer
+        // for an empty source where they are written, as the orderings do (Lowerer.written,
+        // NullSemantics.orderedAsPure; until 2026-12-05 the guards were written here, in every position)
         for (var e : Map.of(Pure.AT_STRING_STARTS_WITH, SqlFn.STARTS_WITH,
                 Pure.AT_STRING_ENDS_WITH, SqlFn.ENDS_WITH).entrySet()) {
             for (com.legend.model.FunctionId f : e.getKey()) {
-                RULES.put(f, (n, args) -> NullSemantics.optionalOperandGuards(
-                        n, args, new SqlExpr.Call(e.getValue(), args)));
+                RULES.put(f, (n, args) -> new SqlExpr.Call(e.getValue(), args));
             }
         }
         // ---- Date family (H-audit registrations bucket) ----

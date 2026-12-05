@@ -1990,10 +1990,10 @@ final class Substitution {
         }
         List<String> path = pathOf(n, target.userVar());
         if (path != null && path.size() == 2) {
-            return rewritePath(path.get(0), path.get(1), n);
+            return mayHoldNoValueAsTyped(rewritePath(path.get(0), path.get(1), n), n);
         }
         if (path != null && path.size() > 2) {
-            return rewriteMultiHop(path, n);
+            return mayHoldNoValueAsTyped(rewriteMultiHop(path, n), n);
         }
         String prop = propertyOnUserVar(n, target.userVar());
         if (prop != null) {
@@ -2467,6 +2467,30 @@ final class Substitution {
     }
 
     /** {@code $p.head.leaf}: embedded ctor look-through, or association leaf. */
+    /**
+     * A NAVIGATED READ MAY HOLD NO VALUE WHERE ITS TYPE SAYS SO (2026-12-05, the honest-verdicts spike's seeded
+     * milestoning test). {@code read} is what {@code original}, a path from the instance ({@code $o.product.id}),
+     * resolved to: the mapped read of the last hop's class, typed by that class's own mapping -- {@code id} is
+     * {@code Integer[1]} there, its read a {@code trustOne} of the joined column. But the hop is a LEFT OUTER JOIN:
+     * where {@code $o} has no product the column holds nothing, and the typer said so, {@code [0..1]}. The read keeps
+     * the typer's multiplicity (invariant 1: the typer is the one source of types), so what is lowered over it answers
+     * for the empty side as Pure does: {@code !($o.product.id > 0)} is true where the product is absent (Pure's
+     * {@code greaterThan(Number[0..1], Number[1])} is {@code $left->isNotEmpty() && ...}, legend-pure
+     * {@code inequality/greaterThan.pure}), and {@code $o.product.id == 3} kept as a value is false there. It was
+     * {@code NOT (col > 0)}, no value, and the row was dropped; and the equality answered no value. Only the bound
+     * moves, from one to zero; a read whose type says it always holds one, or that is a list, is as it was.
+     */
+    private static TypedSpec mayHoldNoValueAsTyped(TypedSpec read, TypedSpec original) {
+        if (read == original
+                || !(original.info().multiplicity() instanceof Multiplicity.Bounded typed)
+                || typed.lower() != 0 || !Integer.valueOf(1).equals(typed.upper())
+                || !(read.info().multiplicity() instanceof Multiplicity.Bounded held)
+                || held.lower() != 1 || !Integer.valueOf(1).equals(held.upper())) {
+            return read;
+        }
+        return read.withInfo(new com.legend.compiler.element.type.ExprType(read.info().type(), typed));
+    }
+
     private TypedSpec rewritePath(String head, String leaf, TypedSpec original) {
         // the generated milestone STRUCT: $p.milestoning.from/.thru reads
         // the MAIN table's milestone column
