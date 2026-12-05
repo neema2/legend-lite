@@ -1624,8 +1624,12 @@ final class TemporalFrame {
         // property-function dates (specs) — those still apply
         // (a non-temporal root navigating $p.firm(%d) filters firm's
         // versions; audit: the lifted union navigate joined unfiltered)
+        // ... and a dated embedded head's join slot carries its own date (datedEmbeddedMidSlots: a mid slot whose
+        // chain has a spec) whatever the root's context: it is stamped (2026-12-05: under a root that is not temporal
+        // the head's date was dropped here)
         if (root.isEmpty()
-                && (navPrefixToClass.isEmpty() || specs.isEmpty())) {
+                && (navPrefixToClass.isEmpty() || specs.isEmpty())
+                && midPrefixToChain.values().stream().noneMatch(specs::containsKey)) {
             return n;
         }
         return switch (n) {
@@ -1645,6 +1649,15 @@ final class TemporalFrame {
                     // governance left spec-less mids unstamped).
                     TemporalSpec midSpec = specs.get(midChain);
                     MilestoningStrategy specDim = midPrefixToDim.get(j.prefix().orElseThrow());
+                    if (midSpec != null && midSpec.sweep() && midSpec.dates().isEmpty()
+                            && Pipelines.unwrapToOne(cs.bindings().getOrDefault(midChain, n))
+                                    instanceof com.legend.compiler.spec.typed.TypedNewInstance) {
+                        // a dated EMBEDDED head's allVersions(): every version, the raw extent (Pure's; and main's
+                        // answer under a root that is not temporal, before this pass read such heads, 2026-12-05)
+                        yield new TypedJoin(applyJoinTemporalFilters(j.left(), cs, navPrefixToClass,
+                                navPrefixToChain, midPrefixToChain, midPrefixToDim), right, j.kind(), j.condition(),
+                                j.prefix(), j.frameName(), j.info(), j.userCondition());
+                    }
                     // audit 23 #75: a chain spec that EXISTS but is not
                     // the single-date shape (range/pair or sweep) must
                     // not silently fall back to the ROOT context — the
@@ -2231,6 +2244,66 @@ final class TemporalFrame {
     }
 
     /**
+     * A NAVIGATION TARGET'S OWN DATED EMBEDDED HEADS (2026-12-05; the honest-verdicts spike's seeded
+     * {@code aggregationAware testRewriteWithMilestonedDescriptionPropertyAccess}):
+     * {@code $x.product.productDescription(%2021-01-01).description}, where {@code productDescription} is an embedded
+     * block of the Product set whose join reaches a milestoned table. The target's pipeline is materialized for the
+     * hop ({@code NavMaterializer.navTargetMaterialized}), and its join slots were stamped only by the HOP's context
+     * -- none for an undated hop to a class that is not temporal -- so the head's explicit date was dropped and every
+     * version of the description joined (Widget v1 beside Widget v2). The root's rule is the same step
+     * ({@link #datedEmbeddedMidSlots}, called by the store resolver over the root's bindings); here it runs over the
+     * target's, with the specs under {@code chainPrefix} keyed as the target's own ({@code product.productDescription}
+     * as {@code productDescription}), and stamps those join slots alone: nothing else of the pipeline is stamped
+     * again (the frame's root context is none).
+     */
+    TypedSpec stampDatedEmbeddedHeads(TypedSpec pipe, ClassSource target, Map<String, String> slotPrefixes,
+            @com.legend.base.Nullable String chainPrefix) {
+        OwnHeads heads = ownDatedEmbeddedHeads(target, slotPrefixes, chainPrefix);
+        return heads == null ? pipe
+                : heads.frame().applyJoinTemporalFilters(pipe, target, Map.of(), Map.of(), heads.chains(),
+                        heads.dims());
+    }
+
+    /** The prefixes of the join slots {@link #stampDatedEmbeddedHeads} stamps by their head's own date: a hop that
+     *  has a context of its own stamps every OTHER slot by it ({@link #filterMilestonedJoinTargets}), never these
+     *  (the audit of 2026-12-05, S3: {@code $o.product(%d1).productDescription(%d2)} read the version of
+     *  {@code %d1}; Pure's generated qualified property filters by its own argument alone, legend-pure
+     *  {@code MilestoningStereotypeEnum.java:223}). */
+    Set<String> datedEmbeddedSlotPrefixes(ClassSource target, Map<String, String> slotPrefixes,
+            @com.legend.base.Nullable String chainPrefix) {
+        OwnHeads heads = ownDatedEmbeddedHeads(target, slotPrefixes, chainPrefix);
+        return heads == null ? Set.of() : heads.chains().keySet();
+    }
+
+    /** A target's dated embedded heads: the frame whose specs are the target's own (those under {@code chainPrefix},
+     *  re-keyed), and each head's join slot by prefix, with its chain and its class's dimension. Null where there is
+     *  none. */
+    private record OwnHeads(TemporalFrame frame, Map<String, String> chains, Map<String, MilestoningStrategy> dims) {
+    }
+
+    private @com.legend.base.Nullable OwnHeads ownDatedEmbeddedHeads(ClassSource target,
+            Map<String, String> slotPrefixes, @com.legend.base.Nullable String chainPrefix) {
+        if (chainPrefix == null) {
+            return null;
+        }
+        Map<String, TemporalSpec> own = new java.util.LinkedHashMap<>();
+        specs.forEach((chain, spec) -> {
+            if (chain.startsWith(chainPrefix + ".")) {
+                own.put(chain.substring(chainPrefix.length() + 1), spec);
+            }
+        });
+        if (own.isEmpty()) {
+            return null;
+        }
+        TemporalFrame targets = new TemporalFrame(ctx, sources, TemporalContext.NONE, own, letEnv);
+        Map<String, String> midPrefixToChain = new java.util.LinkedHashMap<>();
+        Map<String, MilestoningStrategy> midPrefixToDim = new java.util.LinkedHashMap<>();
+        targets.datedEmbeddedMidSlots(target, Map.of(), slotPrefixes, Pipelines.slotAliases(target.pipeline()),
+                midPrefixToChain, midPrefixToDim);
+        return midPrefixToChain.isEmpty() ? null : new OwnHeads(targets, midPrefixToChain, midPrefixToDim);
+    }
+
+    /**
      * A temporal TARGET's pipeline filtered by its milestoning columns —
      * explicit spec (property-function dates) wins; else the ROOT context
      * propagates when the immediate parent is temporal and the strategies
@@ -2426,9 +2499,16 @@ final class TemporalFrame {
      * skip fanned classification versions — W40). */
     TypedSpec filterMilestonedJoinTargets(TypedSpec n,
             TemporalContext c, @com.legend.base.Nullable String chainPrefix) {
+        return filterMilestonedJoinTargets(n, c, chainPrefix, Set.of());
+    }
+
+    /** ... but the slots whose prefixes are {@code ownDated}: a dated embedded head's, stamped by its own date
+     *  ({@link #datedEmbeddedSlotPrefixes}). */
+    TypedSpec filterMilestonedJoinTargets(TypedSpec n,
+            TemporalContext c, @com.legend.base.Nullable String chainPrefix, Set<String> ownDated) {
         if (n instanceof TypedJoin j) {
             TypedSpec right = j.right();
-            if (right instanceof TypedTableReference) {
+            if (right instanceof TypedTableReference && !j.prefix().map(ownDated::contains).orElse(false)) {
                 right = stampByOwnBlocks(right, c, "nested join target");
                 if (chainPrefix != null && j.prefix().isPresent()) {
                     deferOuterSlotWindows(j.right(), c, chainPrefix,
@@ -2436,7 +2516,7 @@ final class TemporalFrame {
                 }
             }
             return new TypedJoin(
-                    filterMilestonedJoinTargets(j.left(), c, chainPrefix),
+                    filterMilestonedJoinTargets(j.left(), c, chainPrefix, ownDated),
                     right, j.kind(), j.condition(), j.prefix(),
                     j.frameName(), j.info(),
                 j.userCondition() /* rebuild */);
@@ -2447,7 +2527,7 @@ final class TemporalFrame {
         // ON at expansion (onFormRelocate), landing the engine's
         // per-table-alias condition inside the view frame
         if (n instanceof com.legend.compiler.spec.typed.TypedJoinSlot js
-                && js.target() instanceof TypedTableReference) {
+                && js.target() instanceof TypedTableReference && !ownDated.contains(js.alias() + "_")) {
             TypedSpec st = stampByOwnBlocks(js.target(), c,
                     "slot join target");
             if (chainPrefix != null) {
@@ -2457,7 +2537,7 @@ final class TemporalFrame {
             return st == js.target() ? js
                     : new com.legend.compiler.spec.typed.TypedJoinSlot(
                             filterMilestonedJoinTargets(js.source(), c,
-                                    chainPrefix),
+                                    chainPrefix, ownDated),
                             js.alias(), st, js.condition(), js.frameName(),
                             js.info());
         }
@@ -2466,7 +2546,7 @@ final class TemporalFrame {
         java.util.List<TypedSpec> mapped = new ArrayList<>(kids.size());
         boolean changed = false;
         for (TypedSpec k : kids) {
-            TypedSpec m = filterMilestonedJoinTargets(k, c, chainPrefix);
+            TypedSpec m = filterMilestonedJoinTargets(k, c, chainPrefix, ownDated);
             changed |= m != k;
             mapped.add(m);
         }
