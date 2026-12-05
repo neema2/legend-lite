@@ -79,19 +79,19 @@ public final class UpstreamTestBodies {
      * {@code compiler.spec.OrderedAsserts.isPositionRead}, the walk lite's refusal shares) are grouped by index, each
      * index's asserts read as the conditions they mean ({@code AssertConditions.assertAsPredicate}) over one row:
      * <ul>
-     *   <li>one index: {@code assert(S->exists(r | <every condition at that index>))} -- some order puts a row there
-     *       that holds them all, exactly when one such row exists;</li>
+     *   <li>one index: {@code assert(S->filter(r | <every condition at that index>)->size() >= 1)} -- some order puts a
+     *       row there that holds them all, exactly when one such row exists;</li>
      *   <li>several indices, each an equality of the same projections of the row with values that read no row: rows
      *       equal on those projections are interchangeable, so some order passes exactly when, for each distinct tuple of
      *       values written {@code c} times, {@code S->filter(r | <its equalities>)->size() >= c} (one written: the
-     *       {@code exists} above). With a size asserted and every index read, the counts add up to it: the multiset
+     *       form above). With a size asserted and every index read, the counts add up to it: the multiset
      *       equality of the rows;</li>
      *   <li>anything else (an index read inside a statement that reads another, an index not a whole-number literal,
      *       predicates that are no equalities of the same projections, an effect between the asserts, an assert with no
      *       condition form): left as written -- the residue lite's refusal names.</li>
      * </ul>
      * The group's asserts are replaced by the new ones where its last stood. Each is typed by the type-checker from a
-     * skeleton ({@code assert($s->exists(r | $p))}) whose source and condition are the body's own typed nodes.
+     * skeleton ({@code assert($s->filter(r | $p)->size() >= 1)}) whose source and condition are the body's own typed nodes.
      */
     static List<TypedSpec> positionsOrderFree(com.legend.TypedQuery typed, List<TypedSpec> body) {
         List<TypedSpec> unfolded = helpersUnfolded(typed, body);
@@ -136,7 +136,8 @@ public final class UpstreamTestBodies {
     private static @com.legend.base.Nullable List<TypedSpec> unfolded(com.legend.TypedQuery typed,
             com.legend.compiler.spec.typed.TypedLet let, com.legend.compiler.spec.typed.TypedUserCall call,
             java.util.Set<String> bodyNames) {
-        if (call.callee().body().isEmpty() || call.callee().isNative()) {
+        if (call.callee().body().isEmpty() || call.callee().isNative() || call.callee().body().get().size() < 2
+                || call.callee().body().get().stream().noneMatch(UpstreamTestBodies::anAssertCall)) {
             return null;
         }
         List<TypedSpec> statements = typed.specs().compile(call.callee()).body();
@@ -176,6 +177,15 @@ public final class UpstreamTestBodies {
             out.add(new com.legend.compiler.spec.typed.TypedLet(let.name(), last, let.info()));
         }
         return out;
+    }
+
+    /** Whether {@code v}, a statement as written, calls an assert at its root (read before the helper is compiled). */
+    private static boolean anAssertCall(com.legend.protocol.spec.ValueSpecification v) {
+        if (!(v instanceof com.legend.protocol.spec.AppliedFunction f)) {
+            return false;
+        }
+        String name = f.function().substring(f.function().lastIndexOf(':') + 1);
+        return name.startsWith("assert");
     }
 
     private static List<TypedSpec> positionsOrderFreeIn(com.legend.TypedQuery typed, List<TypedSpec> body) {
@@ -323,7 +333,7 @@ public final class UpstreamTestBodies {
         }
         if (conditions.size() == 1) {
             List<TypedSpec> all = conditions.values().iterator().next();
-            return List.of(exists(typed, specs, source, row, all));
+            return List.of(atLeast(typed, specs, source, row, all, 1));
         }
         if (!equalities) {
             return null;
@@ -344,8 +354,7 @@ public final class UpstreamTestBodies {
         for (var tuple : tuples.entrySet()) {
             List<TypedSpec> held = java.util.Objects.requireNonNull(conditions.get(tuple.getValue().get(0)));
             int count = tuple.getValue().size();
-            out.add(count == 1 ? exists(typed, specs, source, row, held)
-                    : atLeast(typed, specs, source, row, held, count));
+            out.add(atLeast(typed, specs, source, row, held, count));
         }
         return out;
     }
@@ -353,14 +362,9 @@ public final class UpstreamTestBodies {
     /** The name the row a position read stands for is bound to in the conditions. */
     private static final String ROW = "lite__row";
 
-    /** {@code assert($source->exists(row | <conditions, and-ed>))}, typed by the type-checker. */
-    private static TypedSpec exists(com.legend.TypedQuery typed, com.legend.compiler.spec.SpecCompiler specs,
-            TypedSpec source, com.legend.compiler.spec.typed.TypedVariable row, List<TypedSpec> conditions) {
-        return skeleton(typed, specs, "assert($lite__rows->exists(" + ROW + " | " + holds(conditions.size()) + "))",
-                source, row, conditions);
-    }
-
-    /** {@code assert($source->filter(row | <conditions, and-ed>)->size() >= count)}, typed by the type-checker. */
+    /** {@code assert($source->filter(row | <conditions, and-ed>)->size() >= count)}, typed by the type-checker: with a
+     *  count of one, "some row holds them" (written as a filter, the product's own reading of rows by a condition,
+     *  rather than {@code exists}, which the product plans over a list's values alone). */
     private static TypedSpec atLeast(com.legend.TypedQuery typed, com.legend.compiler.spec.SpecCompiler specs,
             TypedSpec source, com.legend.compiler.spec.typed.TypedVariable row, List<TypedSpec> conditions, int count) {
         return skeleton(typed, specs, "assert($lite__rows->filter(" + ROW + " | " + holds(conditions.size())
