@@ -16,7 +16,7 @@ corpus	DuckDB	meta::pure::graphFetch::tests::m2m2r::milestoning::nonMilestonedSo
 corpus	DuckDB	meta::pure::lineage::scanColumns::test	0	0	0	0	0	1
 corpus	DuckDB	meta::pure::lineage::scanRelations::test	0	0	0	0	0	0
 corpus	DuckDB	meta::pure::router::preeval::tests	0	0	0	0	0	1
-corpus	DuckDB	meta::pure::tds::tests::extensions	11	15970	299594	39	1470	0
+corpus	DuckDB	meta::pure::tds::tests::extensions	11	15760	299384	39	1225	0
 corpus	DuckDB	meta::pure::tds::toRelation	0	0	0	0	0	2
 corpus	DuckDB	meta::relational::functions::sqlQueryToString::debugPrint	0	0	0	0	0	0
 corpus	DuckDB	meta::relational::functions::sqlQueryToString::default	0	0	0	0	0	1
@@ -65,7 +65,7 @@ corpus	DuckDB	meta::relational::tests::functions::pureToSqlQuery	0	0	0	0	0	8
 corpus	DuckDB	meta::relational::tests::functions::pureToSqlQuery::calendarAggregations	92	43537	604737	4	448	0
 corpus	DuckDB	meta::relational::tests::functions::sqlstring	0	0	0	0	0	14
 corpus	DuckDB	meta::relational::tests::getter	2	380	6688	0	0	0
-corpus	DuckDB	meta::relational::tests::groupBy	46	14053	326338	15	480	0
+corpus	DuckDB	meta::relational::tests::groupBy	46	14023	326308	15	445	0
 corpus	DuckDB	meta::relational::tests::groupBy::datePeriods	2	1583	102926	5	252	0
 corpus	DuckDB	meta::relational::tests::injection	0	0	0	0	0	0
 corpus	DuckDB	meta::relational::tests::json	0	0	0	0	0	1
@@ -80,7 +80,7 @@ corpus	DuckDB	meta::relational::tests::mapping::classMappingFilterWithInnerJoin	
 corpus	DuckDB	meta::relational::tests::mapping::dataType	5	2641	53367	0	0	0
 corpus	DuckDB	meta::relational::tests::mapping::dates::datetime	8	4240	70473	7	0	0
 corpus	DuckDB	meta::relational::tests::mapping::dates::strictdate	4	1722	30260	3	0	0
-corpus	DuckDB	meta::relational::tests::mapping::distinct	21	6203	140453	24	0	0
+corpus	DuckDB	meta::relational::tests::mapping::distinct	21	6051	140301	24	0	0
 corpus	DuckDB	meta::relational::tests::mapping::dynajoin	6	3118	72956	5	0	0
 corpus	DuckDB	meta::relational::tests::mapping::embedded	18	4774	104662	6	92	0
 corpus	DuckDB	meta::relational::tests::mapping::embedded::advanced	28	5266	206253	5	19	0
@@ -290,8 +290,8 @@ corpus	DuckDB	meta::relational::tests::query::take	5	862	18747	3	0	0
 corpus	DuckDB	meta::relational::tests::query::view	7	3370	83214	7	0	0
 corpus	DuckDB	meta::relational::tests::runtime::extractDBs	0	0	0	0	0	0
 corpus	DuckDB	meta::relational::tests::semistructured::explode	0	0	0	0	0	0
-corpus	DuckDB	meta::relational::tests::tds::distinct	4	999	25985	2	32	0
-corpus	DuckDB	meta::relational::tests::tds::groupBy	29	7804	157888	7	509	0
+corpus	DuckDB	meta::relational::tests::tds::distinct	4	971	25957	2	0	0
+corpus	DuckDB	meta::relational::tests::tds::groupBy	29	7744	157828	7	439	0
 corpus	DuckDB	meta::relational::tests::tds::slice	5	317	11123	0	0	0
 corpus	DuckDB	meta::relational::tests::tds::sort	20	3667	93004	5	0	1
 corpus	DuckDB	meta::relational::tests::tds::tabletds	8	818	24717	2	0	0
@@ -303,7 +303,7 @@ corpus	DuckDB	meta::relational::tests::tds::tdsJoin	54	19858	417424	126	60	0
 corpus	DuckDB	meta::relational::tests::tds::tdsJoin::alloy	2	1023	20669	6	0	0
 corpus	DuckDB	meta::relational::tests::tds::tdsProject	34	5018	125882	11	71	0
 corpus	DuckDB	meta::relational::tests::tds::tdsRename	6	935	25420	3	0	0
-corpus	DuckDB	meta::relational::tests::tds::tdsRestrict	13	2275	59617	6	0	0
+corpus	DuckDB	meta::relational::tests::tds::tdsRestrict	13	2268	59610	6	0	0
 corpus	DuckDB	meta::relational::tests::tds::tdsRestrictDistinct	12	1765	58673	3	0	0
 corpus	DuckDB	meta::relational::tests::tds::tdsUnion	1	169	4722	1	0	0
 corpus	DuckDB	meta::relational::tests::tds::tdsWindow	5	2510	34051	1	355	0
