@@ -34,6 +34,19 @@ value's is the renderer's (`literalFractionDigits`, protected): Trino keeps 9 th
 `testAdjustByMicroseconds`'s expected error; and it added a hook call site (one-seam 110 to 111). Doing it needs the
 dialect's computed-timestamp width as a fact the planner can read through an existing seam: a design question.
 
+### Channel B's +177, isolated (run, 2026-12-05)
+Per test, `pct_channel_b_lite_essential` with a print-only line in `ChannelB` (never committed), `main` 837c14a5 against
+`2361da3c`: 667,997 against 668,174 over the same 345 bodies; two tests moved, nothing else.
+- `testDateFromSubSecond` +521: its third assert, `date(2015, 4, 16, 14, 51, 59.999D)`, now takes the text carrier its
+  Float twin (`59.999`) takes: the statement is 1,355 on `main`, 1,876 on the branch, beside the Float's 1,878. It is
+  probe 4a's fix (`DateCtorRule`: a Decimal literal is a `Type.PrecisionDecimal`, which `main`'s `== DECIMAL` missed, so
+  `59.999D` reached a TIMESTAMP).
+- `testAdjustByMicrosecondsBigNumber` -344: `adjust` of a DateTime is a DateTime (`Overloads.refineAdjust`), so the
+  judge compares two DateTimes and no longer through the abstract Date's StrictDate-or-DateTime text compare (1,932 to
+  1,760 and 1,999 to 1,827).
+Back to 667,997 only by reverting 4a, which would put a Decimal second's written digits through a TIMESTAMP again
+(cut past the database's width, the case the carrier exists for). The pin is not moved.
+
 ### Follow-up, not this round: S-b (the orchestrator, 2026-12-05)
 A value root stating more digits than its database keeps for a COMPUTED timestamp (`parseDate` of nine digits on a
 microsecond database, `adjust` by NANOSECONDS there) is padded over the database's cut and labelled WRITTEN. The fix is
