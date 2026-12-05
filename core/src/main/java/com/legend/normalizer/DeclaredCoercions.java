@@ -116,9 +116,26 @@ final class DeclaredCoercions {
         if (colKind == null || colKind.equals(declared)) {
             return read;
         }
+        if ("String".equals(declared)) {
+            // a String property over a join's column of another kind: the String target, as a plain column's (each
+            // edition's own meaning, the honest-verdicts build's part 2); until then the type alone, in every edition
+            return asDeclaredText(read);
+        }
         return Calls.exact(Pure.Lite.TYPE_AS_DECLARED, List.of(read,
                 new TypeAnnotation.Named(
                         new TypeExpression.NameRef(declared))));
+    }
+
+    /**
+     * A String property's read of a column of another kind: {@code castAsDeclared(read)}, castAsDeclared's String
+     * target (the honest-verdicts build's part 2, M1, 2026-12-05; the user's ruling of that day: each edition answers as
+     * its upstream does). The normalizer reads no edition: the type-checker gives the call its edition's function --
+     * the cast to the declared String in lite's and legend-pure's (Pure's meaning, the property holds the text), the
+     * value as the database delivers it in legend-engine's (its TDS column is the declared String, its cell whatever
+     * the database holds).
+     */
+    private static ValueSpecification asDeclaredText(ValueSpecification read) {
+        return Calls.exact(Pure.Lite.CAST_AS_DECLARED, List.of(read));
     }
 
     /**
@@ -160,7 +177,10 @@ final class DeclaredCoercions {
         // coercion — castAsDeclared casts at execution but the
         // engine-text funnel reads the expression bare (engine goldens
         // never spell wire coercions; the runtime converts on the wire)
-        if ("String".equals(declared) || "Boolean".equals(declared)) {
+        if ("String".equals(declared)) {
+            return asDeclaredText(read);
+        }
+        if ("Boolean".equals(declared)) {
             return Calls.exact(Pure.Lite.CAST_AS_DECLARED, List.of(read,
                     new TypeAnnotation.Named(
                             new TypeExpression.NameRef(declared))));

@@ -172,6 +172,28 @@ class RelationalMappingIntegrationTest {
         }
 
         @Test
+        @DisplayName("A String property over an INT column holds the text (Pure's meaning, lite's edition)")
+        void testStringPropertyOverIntegerColumn() throws SQLException {
+            // the honest-verdicts build's part 2, M1 (2026-12-05; the user's ruling of that day: each edition answers as
+            // its upstream does): lite's edition casts the column to the declared String -- its JSON prints "11", never
+            // a bare 11 (until then the cell root's wire cast was stripped in every edition, legend-engine's integer)
+            sql("CREATE TABLE T1 (ID INT, NUM INT)",
+                "INSERT INTO T1 VALUES (1, 11), (2, 12)");
+            String m = singleTableModel("P", "T1", "store::DB", "model::M",
+                    "Class model::P { number: String[1]; }",
+                    "ID INTEGER, NUM INTEGER",
+                    "number: [store::DB] T1.NUM");
+            var r = exec(m, "model::P.all()->project(~[number:x|$x.number])->sort(~number->ascending())");
+            assertEquals(List.of("11", "12"), r.rows().stream().map(row -> row.get(0)).toList());
+            assertTrue(r.text().contains("\"11\""), "lite's JSON prints the text: " + r.text());
+            assertFalse(r.text().matches("(?s).*[\\[,]11[,\\]].*"), "never a bare 11: " + r.text());
+            // consumed inside an expression: the text, cast where it stands (DuckDB does not coerce an INTEGER for a
+            // String function -- legend-engine's validateComplexValidation8 shape)
+            var f = exec(m, "model::P.all()->filter(x|$x.number->startsWith('12'))->project(~[number:x|$x.number])");
+            assertEquals(List.of("12"), f.rows().stream().map(row -> row.get(0)).toList());
+        }
+
+        @Test
         @DisplayName("Date column mapping")
         void testDateColumn() throws SQLException {
             sql("CREATE TABLE T1 (ID INT, DOB DATE)",
