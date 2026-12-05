@@ -171,3 +171,49 @@ Each answers a question put to the user that afternoon, with the recommendation 
     - **What follows.** Lite, legend-pure's edition and legend-engine's edition answer Monday. S387's evidence gains
       `projection::filter::dates::firstDay::testFirstDayOfWeek`, an accepted divergence on both corpus lanes, pinned by
       its whole message. There is no new row and no product change.
+
+## Rulings of 2026-12-05, night (the user's words: "Yes on the 3 date decsions", "Raise yes")
+
+The date-precision spike, branch `claude/spike-datetime-precision-f4703r` at `52979a6a`, record
+`docs/records/spike-datetime-precision-2026-12-05/SPIKE.md` (its section "The rulings still open"). Put to the user the
+same night with a recommendation each; the user took every recommendation.
+
+12. **S118 rewritten: lite tracks a date-time's precision.** The type-checker states the digits legend-pure prints
+    wherever legend-pure's rules fix them from what the program writes: a literal; `date()` with a written second;
+    `parseDate` of a written text; `adjust`, which keeps its input's digits; a selection whose candidates agree; whatever
+    passes a value on. The fact sits beside the type, the plan carries it as data, and every door presents the value at
+    it.
+    - **Where nothing states the digits** (`now()`, a store column, a computed second, candidates that differ): lite's own
+      writers write nine digits (S312), legend-engine's door nine digits, and legend-pure's door the instant as read.
+      The last-step `toString()` keeps its trim (`PureValueText.dateTime`), the one left.
+    - **Never cut.** A value whose data holds a non-zero digit past its stated digits is refused by name. This is R-a,
+      the reader's cut refusal (`RowDecode`, a `DataError`), recorded as a register row with S118.
+    - **A lost fact is refused.** A Date or DateTime node reaching the planner or the lowering without the fact is refused
+      by name as an internal error (`ExprType.writtenDigits()`, `DatePrecisionFactLostTest`). That is the three-state
+      fact built at `2361da3c`.
+13. **`adjust` by a smaller unit than the date holds** (`%2015-04-15T13:11:11->adjust(1, DurationUnit.MILLISECONDS)`).
+    Each edition answers as its own engine:
+    - legend-pure's edition refuses it, as legend-pure does. Read in the pinned sources: `DateWithSecond.java:45-47`
+      throws a bare `UnsupportedOperationException`. `AbstractDateWithSubsecond.java:67-69` throws "Cannot add
+      milliseconds to a date that does not have milliseconds" for a subsecond input with fewer than 3 digits. The
+      coarser classes refuse a finer unit the same way.
+    - legend-engine's edition computes it, as legend-engine does inside a store query (the corpus's
+      `testAdjustWithMicroseconds`).
+    - Lite computes it (`…11.001`; `…11.33` plus 1 ms gives `.331`), recorded as a reasoned departure. Adding a
+      millisecond to 13:11:11 has one answer.
+    - The refusal is the type-checker's, in the edition rows (`compiler.spec.edition`), where the amount is written and
+      the input's digits are stated. A register row records all three answers.
+14. **S312 kept as ruled on 2026-11-22.** Lite's own writers (LEAN JSON, CSV, Arrow) write every time-bearing cell with
+    nine digits and `Z`, whether or not its digits are stated. The stated digits shape only the compatibility doors'
+    text. There is one product spelling per type.
+15. **"Raise yes": channel B's essential judge characters, 667,997 -> 668,174 (+177).** The user's word for the pin, which
+    moves with a dated line citing this item. Measured by the worker, test by test, on main and the branch over the same
+    345 bodies:
+    - +521, `testDateFromSubSecond`: a Decimal second (`date(2015,4,16,14,51,59.999D)`) now takes the same text
+      carrier as its Float twin. Main's `== DECIMAL` missed `Type.PrecisionDecimal` (`DateCtorRule`), so the written
+      digits reached a TIMESTAMP.
+    - −344, `testAdjustByMicrosecondsBigNumber`: `adjust` of a DateTime is typed DateTime (`Overloads.refineAdjust`), so
+      the judge compares two DateTimes directly.
+    - Coming back down would undo the Decimal fix.
+
+Landing still waits on the independent audit of the round-3 code (started the same night) and the user's word to land.
