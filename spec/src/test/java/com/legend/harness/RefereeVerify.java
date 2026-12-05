@@ -401,7 +401,17 @@ public final class RefereeVerify {
         }
         return ours instanceof TypedSide.Graph g
                 ? goldenGraphCompare(st, goldenSql, g, graphEnumProp, facts)
-                : goldenRowsCompare(st, goldenSql, ours, enumDecode, facts);
+                : honestT1Types(goldenRowsCompare(st, goldenSql, ours, enumDecode, facts), ours);
+    }
+
+    /** honest.t1 (spike): name our side's declared Pure column types beside a divergence. */
+    private static @com.legend.base.Nullable String honestT1Types(@com.legend.base.Nullable String verdict,
+            TypedSide ours) {
+        if (!HONEST_T1 || verdict == null) {
+            return verdict;
+        }
+        return verdict + " [honest-t1 ourTypes=" + ours.columns().stream()
+                .map(c -> c.pureType()).toList() + "]";
     }
 
     /** offset/fetch/limit spellings in a golden. */
@@ -754,8 +764,10 @@ public final class RefereeVerify {
                             // transform the compared frame ran (0-based
                             // frame column = 1-based JDBC index - 1)
                             var dec = enumDecode.get(i - 1);
-                            cells[i - 1] = dec == null ? cell
-                                    : dec.getOrDefault(cell, cell);
+                            // honest.t1: decode on the unprefixed spelling; a decoded name is a String
+                            String loose = raw == null ? cell : normLoose(raw);
+                            cells[i - 1] = dec == null || !dec.containsKey(loose) ? cell
+                                    : (HONEST_T1 ? "string:" : "") + dec.get(loose);
                         }
                         if (valueFrame && n == 1 && allNull) {
                             continue;
