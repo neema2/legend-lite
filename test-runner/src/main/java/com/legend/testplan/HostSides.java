@@ -174,18 +174,23 @@ public final class HostSides {
      *   <li>{@code fold} {@link Fold#MESSAGE}: the compiler's join of a message's literals ({@code Literals.joined}, a
      *       ruled carve-out) has no product counterpart (a product statement computes {@code 'a' + 'b'} in SQL).
      *       Not written.</li>
-     *   <li>{@code identity}: an instance's keys or identity as the side's value has no product answer (the
-     *       audit's cause D; out of this spike's scope). Not written.</li>
+     *   <li>{@code identity}: the lowering's identity lane carries an instance's identity; a side whose values are no
+     *       instances lowers the same either way. Written there. A side of instances ({@code Any} included): an
+     *       instance's keys or identity as the side's value has no product answer (the audit's cause D; out of this
+     *       spike's scope). Not written.</li>
      *   <li>{@code at} (a side's own environment) and {@code lets} (lets of its own): a written statement has the
      *       program's environment and lets alone. Not written.</li>
      * </ul>
      */
     private static boolean writable(String name, Ask a) {
-        String why = a.identity() ? "identity" : a.fold() == Fold.MESSAGE ? "fold MESSAGE"
+        com.legend.compiler.element.type.Type type = a.arg().info().type();
+        // the identity lane changes a lowering only where the side's values are instances (an instance's identity
+        // carried with it, BodyPlanner.lowerAndPrepare); a side of any other type is the same statement either way
+        boolean instances = type instanceof com.legend.compiler.element.type.Type.ClassType
+                || com.legend.compiler.element.type.PlatformTypes.isAny(type);
+        String why = a.identity() && instances ? "identity (instances)" : a.fold() == Fold.MESSAGE ? "fold MESSAGE"
                 : a.at() != null ? "at" : !a.lets().isEmpty() ? "lets" : null;
-        if (why != null) {
-            SpikeUnwritten.note(name, why);
-        }
+        SpikeUnwritten.note(name, why == null ? "written" : why);
         return why == null;
     }
 
