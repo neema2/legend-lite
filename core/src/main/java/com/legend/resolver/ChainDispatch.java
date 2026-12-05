@@ -112,7 +112,7 @@ final class ChainDispatch {
             TypedSpec filtered = new TypedFilter(mr.input(), pred, mr.input().info(), TypedFilter.Stamp.NONE /* runtime-if branch */);
             TypedSpec cast = new com.legend.compiler.spec.typed.TypedCast(filtered, armType,
                     new ExprType(armType, mr.input().info().multiplicity()),
-                    /*wire*/ false);
+                    com.legend.compiler.spec.typed.TypedCast.PURE_CAST);
             TypedLambda body = new TypedLambda(List.of(arm.param()), List.of(arm.body()),
                     new ExprType(new Type.FunctionType(
                             List.of(new Type.Param(armType, Multiplicity.Bounded.ONE)),

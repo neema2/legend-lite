@@ -77,7 +77,49 @@ final class CastChecker {
             return new com.legend.compiler.spec.typed.TypedNativeCall(own.get(0), java.util.List.of(a.args().get(0)), a.out(),
                     af.pos());
         }
-        return new TypedCast(a.args().get(0), ref.target(), a.out(), false);
+        return new TypedCast(a.args().get(0), ref.target(), a.out(), a.chosen().id());
+    }
+
+    /**
+     * A String property read from a column of another kind, {@code castAsDeclared(value)}, as the function the code's
+     * edition chose for it ({@code own}, {@code Typer.doorsOwn}; the honest-verdicts build's part 2 and its audit,
+     * 2026-12-05). The user's ruling 1: "declared String, so it holds the text, by a cast in the SQL".
+     * <ul>
+     *   <li>The generic castAsDeclared (legend-engine's row) is the WIRE cast: the database's own conversion where the
+     *       value is consumed, the raw cell at a projection's root, exempt from the cross-kind rule.</li>
+     *   <li>The String target's own function (lite's and legend-pure's) is a cast to the text: where the column's kind
+     *       converts to text by a cast (a number, a date, a text), that cast; where a cast of it to a String can never
+     *       succeed ({@code Type.castNeverSucceeds}), the edition's rule for such a cast first (as {@link #check}
+     *       reads it: a function of its own, the database's, where the edition's rows say so), else a Boolean's text by
+     *       the product's own spelling of it ({@code toString}), and any other kind (a binary column) refused by name.
+     *   </li>
+     * </ul>
+     */
+    static TypedSpec declaredText(Typer t, TypedSpec value, TypedSpec own, AppliedFunction af) {
+        if (!(own instanceof com.legend.compiler.spec.typed.TypedNativeCall call)) {
+            throw new IllegalStateException("type-checker bug: castAsDeclared's own function is no call: " + own);
+        }
+        com.legend.compiler.element.type.Type text = com.legend.compiler.element.type.Type.Primitive.STRING;
+        TypedCast cast = new TypedCast(value, text, call.info(), call.callee().id());
+        com.legend.compiler.element.type.Type source = value.info().type();
+        if (cast.wire() || !com.legend.compiler.element.type.Type.castNeverSucceeds(source, text)) {
+            return cast;
+        }
+        if (com.legend.compiler.spec.edition.EditionRules.castIsItsOwnFunction(t.edition(), source, text)) {
+            var theDatabases = t.model().findFunctionById(com.legend.model.FunctionId.of(
+                    com.legend.builtin.Pure.CAST_AS_THE_DATABASE__ANY_MANY).qualified());
+            return new com.legend.compiler.spec.typed.TypedNativeCall(theDatabases.get(0), java.util.List.of(value),
+                    call.info(), af.pos());
+        }
+        if (source == com.legend.compiler.element.type.Type.Primitive.BOOLEAN) {
+            var toString = t.model().findFunctionById(com.legend.model.FunctionId.of(
+                    com.legend.builtin.Pure.TO_STRING__ANY_1).qualified());
+            return new com.legend.compiler.spec.typed.TypedNativeCall(toString.get(0), java.util.List.of(value),
+                    call.info(), af.pos());
+        }
+        throw new TypeInferenceException("a String property mapped to a column of type "
+                + source.typeName() + " has no text by a cast: map it to a column that holds text, or declare the"
+                + " property as the column's type");
     }
 
     /** {@code {..}->deactivate()->cast(@InstanceValue).values->at(0)

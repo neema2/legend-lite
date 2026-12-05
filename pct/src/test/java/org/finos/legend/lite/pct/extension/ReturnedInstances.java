@@ -16,27 +16,38 @@ import java.util.Map;
  * channel A pins of those tests ({@code IdentityPins}) are checked against this record: our instances by value, the
  * way channel B compares them.
  *
- * <p>Per thread: one test runs on its thread at a time, and {@code IdentityPins} clears it before the test.
+ * <p>Per thread: one test runs on its thread at a time, and {@code IdentityPins} starts the record before the pinned
+ * test and stops it after.
  */
 public final class ReturnedInstances {
 
     private ReturnedInstances() {
     }
 
-    private static final ThreadLocal<List<String>> RETURNED = ThreadLocal.withInitial(ArrayList::new);
+    /** The instances returned on this thread while a pinned test runs, or nothing outside one: the bridge records only
+     *  between {@link #start} and {@link #stop}, so the record holds one test's answer and never grows with the suite
+     *  (the audit's 7d, 2026-12-05: until then it recorded every PCT answer). */
+    private static final ThreadLocal<java.util.Optional<List<String>>> RETURNED =
+            ThreadLocal.withInitial(java.util.Optional::empty);
 
-    /** Forgets what earlier tests returned on this thread. */
-    public static void clear() {
-        RETURNED.set(new ArrayList<>());
+    /** Starts recording this thread's returned instances, from none. */
+    public static void start() {
+        RETURNED.set(java.util.Optional.of(new ArrayList<>()));
     }
 
-    /** What the bridge returned on this thread since the last {@link #clear}, in order, each by value. */
+    /** Stops recording on this thread, forgetting what was recorded. */
+    public static void stop() {
+        RETURNED.set(java.util.Optional.empty());
+    }
+
+    /** What the bridge returned on this thread since {@link #start}, in order, each by value. */
     public static List<String> returned() {
-        return List.copyOf(RETURNED.get());
+        return List.copyOf(RETURNED.get().orElseThrow(
+                () -> new IllegalStateException("no pinned test is recording on this thread")));
     }
 
     static void record(Object cell, String declaredClass) {
-        RETURNED.get().add(byValue(cell, declaredClass));
+        RETURNED.get().ifPresent(r -> r.add(byValue(cell, declaredClass)));
     }
 
     /** An instance by value: {@code Class(property=value, ...)}, its properties in the order the answer holds them (the

@@ -3149,6 +3149,19 @@ public final class StoreResolver {
         }
     }
 
+    /** The chain a graph terminal serializes, as the type-checker typed it: an explicit serialize's source under its
+     *  graph fetch (the serialize itself is typed String), else the root itself (the implicit serialize). Its type is
+     *  the graph node's: the objects the graph serializes are the chain's, a map or a navigation to another class
+     *  included ({@code Firm.all()->map(f | $f.employees)} answers Persons). Until 2026-12-05 the node took the
+     *  extent's type ({@code g.info()}, Firm) -- the honest-verdicts build's finding: the referee's type check saw a
+     *  Firm-typed side holding Persons ({@code GraphAnswerTypeTest}). */
+    private static TypedSpec serializedChain(TypedSpec top) {
+        if (top instanceof TypedSerialize sz) {
+            return sz.source() instanceof TypedGraphFetch gf ? gf.source() : sz.source();
+        }
+        return top;
+    }
+
     private TypedSpec resolveObject(TypedSpec top, Context context) {
         OpChain phase1 = collectOpChain(top, context);
         List<TypedSpec> ops = phase1.ops();
@@ -3352,8 +3365,9 @@ public final class StoreResolver {
         }
 
         if (tree != null) {   // 4a. GRAPH terminal (H4a snapshot envelope)
+            // the node's type is the serialized chain's own, never the extent's (serializedChain)
             TypedSerializeGraph env = new GraphEmission(ctx, sources, assocMaterial, temporal, this::dispatch, () -> freshVarCounter++)
-                    .buildGraphNode(cs, pipeline, m.slotPrefixes(), m.stripped(), fresh, tree, context, /*arrayWrap*/ true, g.info(), checkedEnvelope);
+                    .buildGraphNode(cs, pipeline, m.slotPrefixes(), m.stripped(), fresh, tree, context, /*arrayWrap*/ true, serializedChain(top).info(), checkedEnvelope);
             return serializeTypeCfg == null ? env : GraphEmission.withTypeKey(
                     env, serializeTypeCfg, GraphEmission.stringPlusCallee(ctx),
                     serializeTypeCfg.includeObjectReference() ? GraphEmission.asorPrefix(ctx, cs) : null);

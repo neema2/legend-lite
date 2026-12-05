@@ -1131,20 +1131,12 @@ final class Typer {
                 if (ta.args().size() == 1
                         && com.legend.builtin.Pure.Lite.CAST_AS_DECLARED.equals(af.function())) {
                     // the String target, castAsDeclared(value) (the honest-verdicts build's part 2, 2026-12-05): a
-                    // call of its own overload, which the code's edition gives its function (doorsOwn), each
-                    // function its own cast -- castAsDeclared(value) the REAL cast to the declared String (lite's and
-                    // legend-pure's: the property holds the text), the generic castAsDeclared the WIRE cast
-                    // (legend-engine's: cast where consumed, the raw cell at a projection's root,
-                    // CastPolicy.cellRootUnwrapWire)
+                    // call of its own overload, which the code's edition gives its function (doorsOwn); the cast is
+                    // the function chosen (CastChecker.declaredText)
                     ExprType text = new ExprType(com.legend.compiler.element.type.Type.Primitive.STRING,
                             ta.args().get(0).info().multiplicity());
-                    TypedSpec own = doorsOwn(new com.legend.compiler.spec.typed.TypedNativeCall(ta.chosen(),
-                            ta.args(), text));
-                    yield new com.legend.compiler.spec.typed.TypedCast(ta.args().get(0),
-                            com.legend.compiler.element.type.Type.Primitive.STRING, text,
-                            own instanceof com.legend.compiler.spec.typed.TypedNativeCall ownCall
-                                    && com.legend.builtin.Pure.AT_LEGEND_LITE_CAST_AS_DECLARED.get(0)
-                                            .equals(ownCall.callee().id()));
+                    yield CastChecker.declaredText(this, ta.args().get(0), doorsOwn(
+                            new com.legend.compiler.spec.typed.TypedNativeCall(ta.chosen(), ta.args(), text)), af);
                 }
                 if (ta.args().size() != 2
                         || !(ta.args().get(1) instanceof
@@ -1158,7 +1150,7 @@ final class Typer {
                     // a WIRE-flagged cast: every TypedCast consumer rides
                     // it unchanged; only the lowering treats it specially
                     yield new com.legend.compiler.spec.typed.TypedCast(
-                            ta.args().get(0), tr.target(), out, true);
+                            ta.args().get(0), tr.target(), out, ta.chosen().id());
                 }
                 var callees = model().findFunction(
                         "meta::legend::lite::typeAsDeclared");

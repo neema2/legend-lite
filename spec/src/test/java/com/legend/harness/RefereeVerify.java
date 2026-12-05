@@ -887,11 +887,18 @@ public final class RefereeVerify {
                 // compare (the 103 measured unordered leniency passes
                 // are incidental backend order, legitimate forever).
                 if (facts.population() != null) {
+                    // the population our page is drawn from, spelled as our page is: each cell in OUR declared kind
+                    // (ours, one kind a column across the page and its population; the audit's S2, 2026-12-05)
+                    TypedSide pop = facts.population();
+                    if (pop.columns().size() != tab.columns().size()) {
+                        throw new Unverifiable("population arity differs: page " + tab.columns().size()
+                                + " vs population " + pop.columns().size(), null);
+                    }
                     List<Cells> population = new ArrayList<>();
-                    for (Row r : facts.population().rows()) {
+                    for (Row r : pop.rows()) {
                         String[] cells = new String[r.values().size()];
                         for (int i = 0; i < r.values().size(); i++) {
-                            cells[i] = norm(r.values().get(i));
+                            cells[i] = ours(r.values().get(i), pop.columns().get(i).pureType(), goldenJdbc[i], held, i);
                         }
                         population.add(new Cells(cells));
                     }
@@ -1238,8 +1245,23 @@ public final class RefereeVerify {
                 + mine.size() + " row(s); " + diffRows(theirs, mine);
     }
 
-    private static String head(List<Cells> rows) {
-        return rows.subList(0, Math.min(rows.size(), 5)).toString();
+    /** The first 5 rows, readable; where there are more, their count and a digest of EVERY row beside them, so a pin
+     *  of the message holds the whole list, in any order (the audit's S4, 2026-12-05: a pin of the head alone held 5 of
+     *  7 rows). */
+    static String head(List<Cells> rows) {
+        String shown = rows.subList(0, Math.min(rows.size(), 5)).toString();
+        if (rows.size() <= 5) {
+            return shown;
+        }
+        try {
+            byte[] d = java.security.MessageDigest.getInstance("SHA-256")
+                    .digest(rows.stream().sorted().toList().toString()
+                            .getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            return shown + " (and " + (rows.size() - 5) + " more; all " + rows.size() + " rows' sha256 "
+                    + java.util.HexFormat.of().formatHex(d, 0, 8) + ")";
+        } catch (java.security.NoSuchAlgorithmException e) {
+            throw new IllegalStateException("SHA-256 is a JDK algorithm", e);
+        }
     }
 
     /** The DIFFERING rows (multiset difference, both directions, 5 max
