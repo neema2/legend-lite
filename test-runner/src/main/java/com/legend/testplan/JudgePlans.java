@@ -91,8 +91,7 @@ public final class JudgePlans {
     static ExecutionPlan.Node rowsPlan(SqlQuery statement, Type.RelationType schema,
             BodyDriver.ExecEnv env, ExecutionPlan.TdsResult.Shape shape,
             com.legend.compiler.spec.typed.@com.legend.base.Nullable TypedSpec root) {
-        List<ExecutionPlan.Column> columns = root == null ? PlanColumns.of(schema, statement, shape)
-                : PlanColumns.ofValue(schema, statement, shape, root);
+        List<ExecutionPlan.Column> columns = PlanColumns.of(schema, statement, shape, root);
         List<OutputCol> outs = statement.outputs();
         boolean anyByName = columns.stream().anyMatch(c -> outs.stream().anyMatch(o -> o.name().equals(c.name())));
         if (anyByName && columns.size() == outs.size()) {

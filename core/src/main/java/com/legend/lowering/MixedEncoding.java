@@ -494,10 +494,7 @@ final class MixedEncoding {
             return "StrictDate";
         }
         if (t == Type.Primitive.DATE_TIME) {
-            // the family: every reader of a needle's kind reads it through family() (KindFamilies, TaggedLists), never
-            // its digits -- the digit label a literal's kind carried here was never read (the datetime-precision
-            // spike's audit, S2, 2026-12-05)
-            return "DateTime";
+            return "DateTime";   // the family: a needle's kind is read through family(), never its digits
         }
         if (t == Type.Primitive.DATE) {
             // a PARTIAL date written in the query (%2014, %2014-02) is the Date kind; a value typed Date otherwise
@@ -792,12 +789,7 @@ final class MixedEncoding {
         }
         if (t == Type.Primitive.DATE_TIME) {
             vals.add(x);
-            // the written precision is part of a DateTime value and no TIMESTAMP keeps it: the slot's kind carries
-            // it as a fact the reader presents the instant at -- a subsecond literal's digit count, else the
-            // second (as the spelling carrier spelled a computed or whole-second DateTime at ISO_LOCAL; the
-            // Snowflake lane's five date winners read back at nine digits, 2026-10-23)
-            String kind = dateTimeKind(e);
-            candidates.add(new SqlExpr.Tagged.Candidate(kind, SqlType.Scalar.TIMESTAMP, x));
+            candidates.add(new SqlExpr.Tagged.Candidate(dateTimeKind(e), SqlType.Scalar.TIMESTAMP, x));
             return true;
         }
         if (t == Type.Primitive.DATE) {
@@ -1240,21 +1232,13 @@ final class MixedEncoding {
         }
     }
 
-    /** A date-time element's slot kind: {@code DateTime(n)} where the type-checker states its {@code n} subsecond digits
-     *  ({@code compiler.spec.DatePrecisions}: a literal's own, a computed value's by legend-pure's rule), {@code DateTime}
-     *  where it states the second or the literal is written at the hour or minute. A computed date-time whose digits
-     *  nothing states is refused by name: presented at the second it lost its fraction (4c, a wrong answer on main), and
-     *  left to the untagged carrier it would lose the other candidates' kinds (the datetime-precision spike, 2026-12-05). */
+    /** A date-time candidate's slot kind, carrying for the reader the precision no TIMESTAMP keeps: the digits the
+     *  type-checker states (a literal at the hour or minute: the second); refused where nothing states them (4c). */
     private static String dateTimeKind(TypedSpec e) {
-        java.util.OptionalInt d = com.legend.compiler.spec.DatePrecisions.digits(e);
-        if (d.isPresent()) {
-            return d.getAsInt() > 0 ? "DateTime(" + d.getAsInt() + ")" : "DateTime";
+        if (!(e instanceof TypedCDate) && com.legend.compiler.spec.DatePrecisions.digits(e).isEmpty()) {
+            throw new com.legend.error.NotImplementedException("a mixed date-time whose precision nothing states");
         }
-        if (e instanceof TypedCDate) {
-            return "DateTime";   // a literal at the hour or minute: its own precision, as before
-        }
-        throw new com.legend.error.NotImplementedException("a date-time among mixed kinds whose written precision the"
-                + " compiler does not state (" + e.getClass().getSimpleName() + "): its tagged slot has no kind to present"
-                + " it at (the datetime-precision spike)");
+        int d = com.legend.compiler.spec.DatePrecisions.digits(e).orElse(0);
+        return d > 0 ? "DateTime(" + d + ")" : "DateTime";
     }
 }

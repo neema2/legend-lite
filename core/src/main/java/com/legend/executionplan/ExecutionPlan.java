@@ -676,6 +676,11 @@ public record ExecutionPlan(List<Parameter> parameters, Node root, boolean write
             this(name, type, multiplicity, slot, store, precision, null);
         }
 
+        /** This column's facts under the name {@code renamed} (a statement that writes its cells under another name). */
+        public Column renamed(String renamed) {
+            return new Column(renamed, type, multiplicity, slot, store, precision, decimal, date);
+        }
+
         /** The physical column holding slot {@code i} of a tagged column ({@code TAGGED<kind slot, ...>},
          *  docs/RESULTS_AND_RENDERERS_2026_10_22.md §5a): the SQL tree's one owner of the name
          *  ({@link com.legend.sql.SqlType.Tagged#slotColumn}), reached from here by the runner, which reads no SQL

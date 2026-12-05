@@ -1019,7 +1019,7 @@ public final class PlanMaker {
             // binder's own to-one column (the test-is-the-product plan's §9 item 3; the user, 2026-11-01: "match
             // upstream engine/pure"; the engine answers the value's rows, upstream-api/m5-answers.json)
             case SCALAR, COLLECTION -> rowsOrGridKeyed(ExecutionPlan.TdsResult.Shape.VALUE,
-                    PlanColumns.ofValue(TypedRows.schema(ResultShape.valueInfo(root)), lowered,
+                    PlanColumns.of(TypedRows.schema(ResultShape.valueInfo(root)), lowered,
                             ExecutionPlan.TdsResult.Shape.VALUE, rootSpec),
                     TypedRows.statement(lowered), dialect, target, style);
         };
