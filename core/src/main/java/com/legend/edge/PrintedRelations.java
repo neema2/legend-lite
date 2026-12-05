@@ -339,7 +339,7 @@ public final class PrintedRelations {
         if (!seen.add(n)) {
             return false;
         }
-        com.legend.compiler.element.type.Type type = n.info().type();
+        com.legend.compiler.element.type.Type type = com.legend.compiler.element.type.Type.withoutDatePrecision(n.info().type());
         boolean date = type == com.legend.compiler.element.type.Type.Primitive.DATE
                 || type == com.legend.compiler.element.type.Type.Primitive.DATE_TIME
                 || type == com.legend.compiler.element.type.Type.Primitive.STRICT_DATE;
@@ -647,7 +647,7 @@ public final class PrintedRelations {
                     && c.args().get(0).info().type() == com.legend.compiler.element.type.Type.Primitive.FLOAT;
             if (values && (name.equals(PlatformTypes.TO_STRING) && c.args().size() == 1 || representation)) {
                 TypedSpec operand = c.args().get(0);
-                com.legend.compiler.element.type.Type type = operand.info().type();
+                com.legend.compiler.element.type.Type type = com.legend.compiler.element.type.Type.withoutDatePrecision(operand.info().type());
                 if (type == com.legend.compiler.element.type.Type.Primitive.FLOAT) {
                     // a LITERAL's print is a fact of the program: written here from the typed literal, where it
                     // stands or through the let it is bound to, so no database parses the literal and hands a double

@@ -654,11 +654,19 @@ public record ExecutionPlan(List<Parameter> parameters, Node root, boolean write
      *  matched the slot's spelling for it) -- null when no temporal stands in the column itself. */
     public record Column(String name, String type, Multiplicity multiplicity, @com.legend.base.Nullable String slot,
             com.legend.sql.SqlDdl.@com.legend.base.Nullable ColumnType store,
-            @com.legend.base.Nullable Precision precision, @com.legend.base.Nullable DecimalDigits decimal) {
+            @com.legend.base.Nullable Precision precision, @com.legend.base.Nullable DecimalDigits decimal,
+            @com.legend.base.Nullable DateDigits date) {
         public Column {
             Objects.requireNonNull(name, "name");
             Objects.requireNonNull(type, "type");
             Objects.requireNonNull(multiplicity, "multiplicity");
+        }
+
+        /** A column whose type states no date's digits: no {@link #date}. */
+        public Column(String name, String type, Multiplicity multiplicity, @com.legend.base.Nullable String slot,
+                com.legend.sql.SqlDdl.@com.legend.base.Nullable ColumnType store,
+                @com.legend.base.Nullable Precision precision, @com.legend.base.Nullable DecimalDigits decimal) {
+            this(name, type, multiplicity, slot, store, precision, decimal, null);
         }
 
         /** A column whose type is no precise decimal: no {@link #decimal}. */
@@ -683,6 +691,18 @@ public record ExecutionPlan(List<Parameter> parameters, Node root, boolean write
      *  decimal -- a plain {@code Decimal} carries none. Its {@code slot} is the database's own type, which may differ
      *  (a computed {@code toDecimal()}'s {@code DECIMAL(38,0)}); this is the compiler's. */
     public record DecimalDigits(int precision, int scale) {
+    }
+
+    /** A date column's written precision where the compiler states it ({@code Type.PrecisionDate}: the
+     *  datetime-precision spike, 2026-12-05), written as data beside the column's plain {@code type}: {@code subsecond}
+     *  digits after the second, {@code 0} the second. A reader presents each cell at it (no TIMESTAMP keeps the digits
+     *  a value was written with). Null where the compiler states none -- unknown, never defaulted. */
+    public record DateDigits(int subsecond) {
+        public DateDigits {
+            if (subsecond < 0 || subsecond > 9) {
+                throw new IllegalArgumentException("a date's subsecond digits are 0 to 9: " + subsecond);
+            }
+        }
     }
 
     /**

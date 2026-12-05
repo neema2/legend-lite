@@ -319,6 +319,13 @@ final class JdbcDecode {
      *  ({@link PureDateLiteral#fromDatabaseTimestamp}); a date a day; a text its written precision, but a store's
      *  declared TIMESTAMP column's text read as the database's timestamp, as every other database's is. */
     private static Object temporal(Object v, ExecutionPlan.Column c) {
+        Object read = decodedTemporal(v, c);
+        // a column whose digits the compiler states (ExecutionPlan.DateDigits, the datetime-precision spike): each cell
+        // presented at them, as a tagged slot's kind presents its own (RowDecode.presented)
+        return c.date() != null && read instanceof PureDateLiteral d ? d.presentedAt(c.date().subsecond()) : read;
+    }
+
+    private static Object decodedTemporal(Object v, ExecutionPlan.Column c) {
         return switch (v) {
             case LocalDateTime t -> PureDateLiteral.fromDatabaseTimestamp(t);
             // a structure's leaf, never re-read, or a driver that re-reads no timestamp: its wall clock, its era kept

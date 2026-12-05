@@ -60,12 +60,14 @@ final class ValueBridge {
     CoreInstance values(List<?> cells0, com.legend.executionplan.ExecutionPlan.Column column, ExprType declared,
             ProcessorSupport ps) {
         Type type = declared.type();
-        // a date the database holds as a timestamp has the precision its digits show (the fraction's trailing zeros
-        // dropped), the closest to the precision Pure wrote (register S118); one carried as its own text keeps the
-        // precision it was written at -- the plan's written-precision fact (ExecutionPlan.Precision, 2026-10-28,
-        // where the slot's spelling was matched until then)
-        boolean written = column.precision() == com.legend.executionplan.ExecutionPlan.Precision.WRITTEN;
-        List<?> cells = written ? cells0 : cells0.stream().map(ValueBridge::trimmedDates).toList();
+        // a date carries the precision the compiler states for it (Type.PrecisionDate, the plan's DateDigits: the
+        // reader presents each cell at it, WRITTEN) or the precision it was written at (a temporal-text carrier,
+        // WRITTEN); a value root's date-time whose precision the compiler does not state (MINIMAL) is refused by name,
+        // never trimmed to the digits it shows (the datetime-precision spike, 2026-12-05: the trim of S118 deleted)
+        if (column.precision() == com.legend.executionplan.ExecutionPlan.Precision.MINIMAL) {
+            cells0.forEach(c -> refuseUnstated(c, column));
+        }
+        List<?> cells = cells0;
         if (!declared.multiplicity().requireBounded("a PCT value").isMany()) {
             if (cells.size() > 1) {
                 throw new IllegalStateException("a to-one value (" + declared + ") answered " + cells.size()
@@ -334,20 +336,21 @@ final class ValueBridge {
     }
 
 
-    /** {@code v} with every date in it at the precision its digits show (a timestamp's trailing zero fraction
-     *  dropped). */
-    private static Object trimmedDates(Object v) {
-        return switch (v) {
-            case null -> null;
-            case com.legend.values.PureDateLiteral d -> d.trimmed();
-            case List<?> l -> l.stream().map(ValueBridge::trimmedDates).toList();
-            case Map<?, ?> m -> {
-                Map<Object, Object> out = new java.util.LinkedHashMap<>();
-                m.forEach((k, x) -> out.put(k, trimmedDates(x)));
-                yield out;
-            }
-            default -> v;
-        };
+    /** Refuses a time-bearing date in {@code v} whose precision the compiler does not state: legend-pure's value
+     *  carries the precision it was written at, which a database's timestamp does not keep. */
+    private static void refuseUnstated(Object v, com.legend.executionplan.ExecutionPlan.Column column) {
+        switch (v) {
+            case null -> { }
+            case com.legend.values.PureDateLiteral d when d.precision().atLeast(
+                    com.legend.values.PureDateLiteral.Precision.HOUR) ->
+                    throw new IllegalStateException("DATE PRECISION UNSTATED: column '" + column.name() + "' ("
+                            + column.type() + ") answered the date-time " + d + " whose written precision the compiler"
+                            + " does not state (Type.PrecisionDate): legend-pure's value carries it, a timestamp does"
+                            + " not");
+            case List<?> l -> l.forEach(x -> refuseUnstated(x, column));
+            case Map<?, ?> m -> m.values().forEach(x -> refuseUnstated(x, column));
+            default -> { }
+        }
     }
 
     /** THE channel-scoped empty rule — ONE owner (documented-debts

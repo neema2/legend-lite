@@ -201,7 +201,7 @@ public final class EqForm {
 
     /** Whether {@code side} is typed a container: a Pair, a List or a map (one, or a list of them). */
     public static boolean aContainer(TypedSpec side) {
-        Type t = side.info().type();
+        Type t = com.legend.compiler.element.type.Type.withoutDatePrecision(side.info().type());
         return com.legend.compiler.element.type.PlatformTypes.isPairCarrier(t)
                 || com.legend.compiler.element.type.PlatformTypes.isListCarrier(t)
                 || com.legend.compiler.element.type.PlatformTypes.isMapCarrier(t);
@@ -232,14 +232,14 @@ public final class EqForm {
 
     /** Whether {@code side} is a container compared by its form ({@link #hasOwnForm}): not an object itself. */
     public static boolean containerWithAForm(TypedSpec side) {
-        Type t = side.info().type();
+        Type t = com.legend.compiler.element.type.Type.withoutDatePrecision(side.info().type());
         return hasOwnForm(t) && !InstanceEquality.userClass(t) && !Type.isRelation(t);
     }
 
     /** Whether {@code side} is a container (a Pair, a list, a map) that holds an object at some depth: a value no
      *  typed rows carry, so a test's assert over it is the comparison it means. */
     public static boolean containerHoldingAnObject(TypedSpec side) {
-        Type t = side.info().type();
+        Type t = com.legend.compiler.element.type.Type.withoutDatePrecision(side.info().type());
         return !InstanceEquality.userClass(t) && !Type.isRelation(t) && holdsAUserClass(t);
     }
 
@@ -347,7 +347,7 @@ public final class EqForm {
      *  by the database, which is the rule there. Until 2026-11-29 removeDuplicates, distinct and isDistinct compared
      *  the texts. */
     static @com.legend.base.Nullable SqlExpr formsOfDates(TypedSpec list, SqlExpr values) {
-        Type t = list.info().type();
+        Type t = com.legend.compiler.element.type.Type.withoutDatePrecision(list.info().type());
         return (t == Type.Primitive.DATE || t == Type.Primitive.DATE_TIME)
                 && stated(values) instanceof com.legend.sql.SqlType.Array held
                 && held.element() == com.legend.sql.SqlType.Scalar.TEMPORAL_TEXT ? dateForms(values) : null;

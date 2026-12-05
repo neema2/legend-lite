@@ -33,7 +33,13 @@ public final class ColumnFacts {
     /** What the typer says of a column: its name, its Pure type's plain path, its multiplicity, and a precise
      *  decimal's digits ({@link ExecutionPlan.DecimalDigits}, null for any other type; v57, 2026-11-17). */
     public record Pure(String name, String type, ExecutionPlan.Multiplicity multiplicity,
-            ExecutionPlan.@com.legend.base.Nullable DecimalDigits decimal) {
+            ExecutionPlan.@com.legend.base.Nullable DecimalDigits decimal,
+            ExecutionPlan.@com.legend.base.Nullable DateDigits date) {
+        /** A column that states no date's digits. */
+        public Pure(String name, String type, ExecutionPlan.Multiplicity multiplicity,
+                ExecutionPlan.@com.legend.base.Nullable DecimalDigits decimal) {
+            this(name, type, multiplicity, decimal, null);
+        }
     }
 
     /**
@@ -69,7 +75,8 @@ public final class ColumnFacts {
                 // engine reads a raw result set's cell by the type the database reports
                 boolean wire = rawGridCell(lowered, out.name(), Map.of());
                 cols.add(new ExecutionPlan.Column(p.name(), p.type(), p.multiplicity(), wire ? null : slot(out.type()),
-                        stored, wire ? null : precision(p.type(), out.type(), shape), p.decimal()));
+                        stored, wire ? null : precision(p.type(), out.type(), shape, p.date()), p.decimal(),
+                        wire ? null : p.date()));
                 continue;
             }
             String bare = p.name().length() > 1 && p.name().startsWith("'") && p.name().endsWith("'")
@@ -78,7 +85,7 @@ public final class ColumnFacts {
             if (hits.size() == 1) {
                 SqlType t = hits.get(0).type();
                 cols.add(new ExecutionPlan.Column(p.name(), p.type(), p.multiplicity(), t == null ? null : slot(t),
-                        null, precision(p.type(), t, shape), p.decimal()));
+                        null, precision(p.type(), t, shape, p.date()), p.decimal(), p.date()));
             } else {
                 // (until 2026-10-29 a column whose name prefixed some outputs -- an unflattened row-struct column --
                 // passed here with no slot, and the plan declared one column where the statement answered its parts;
@@ -234,6 +241,15 @@ public final class ColumnFacts {
      *  Any other column has no temporal of its own: null, said. */
     public static ExecutionPlan.@com.legend.base.Nullable Precision precision(String type,
             @com.legend.base.Nullable SqlType slot, ExecutionPlan.TdsResult.Shape shape) {
+        return precision(type, slot, shape, null);
+    }
+
+    /** {@link #precision(String, SqlType, ExecutionPlan.TdsResult.Shape)}, where the compiler states the column's
+     *  digits ({@code date}, the datetime-precision spike): a value root's cell is then presented at them by its
+     *  reader, so it carries the precision written (WRITTEN); a relation's cell stays an INSTANT. */
+    public static ExecutionPlan.@com.legend.base.Nullable Precision precision(String type,
+            @com.legend.base.Nullable SqlType slot, ExecutionPlan.TdsResult.Shape shape,
+            ExecutionPlan.@com.legend.base.Nullable DateDigits date) {
         if (slot instanceof SqlType.Tagged) {
             // whatever its Pure type (Any, Date, DateTime: a mixed temporal selection's root): its slots' kinds carry
             // the precision (the L2 audit, 2026-10-29: a Date-typed tagged column answered MINIMAL here)
@@ -248,6 +264,9 @@ public final class ColumnFacts {
         }
         if (slot == SqlType.Scalar.TIMESTAMP || slot == SqlType.Scalar.TIMESTAMPTZ || type.equals("Date")
                 || type.equals("DateTime")) {
+            if (value && date != null) {
+                return ExecutionPlan.Precision.WRITTEN;
+            }
             return value ? ExecutionPlan.Precision.MINIMAL : ExecutionPlan.Precision.INSTANT;
         }
         return null;

@@ -45,6 +45,8 @@ final class CallNodes {
         // 2026-09-25.)
         boolean nativeNode = chosen.body().isEmpty()
                 || implementations.runsByRule(chosen.definition());
+        // a date's precision where legend-pure's rule for the function fixes it (the datetime-precision spike)
+        out = DatePrecisions.refine(chosen, args, out);
         return nativeNode
                 ? NormalizeFolds.foldReflection(new TypedNativeCall(chosen, args, out, pos))
                 : new TypedUserCall(chosen, args, out, pos);

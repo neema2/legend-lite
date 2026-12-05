@@ -161,6 +161,7 @@ public final class InferenceKernel {
             // Primitive lattice (precision/width-agnostic).
             case Type.Primitive ignored -> requirePrimitiveSubtype(actual, formal);
             case Type.PrecisionDecimal ignored -> requirePrimitiveSubtype(actual, formal);
+            case Type.PrecisionDate ignored -> requirePrimitiveSubtype(actual, formal);
 
             case Type.EnumType e -> {
                 // the m3 Enum METACLASS in value position is "some enumeration
@@ -693,7 +694,7 @@ public final class InferenceKernel {
 
     /** A concrete VALUE kind — the types real-pure covariance LUBs to Any. */
     private static boolean isValueKind(Type t) {
-        return t instanceof Type.Primitive || t instanceof Type.PrecisionDecimal
+        return t instanceof Type.Primitive || t instanceof Type.PrecisionDecimal || t instanceof Type.PrecisionDate
                 || t instanceof Type.EnumType || t instanceof Type.ClassType;
     }
 
@@ -745,6 +746,7 @@ public final class InferenceKernel {
             case Type.FunctionType ignored -> false;
             case Type.Primitive ignored -> false;
             case Type.PrecisionDecimal ignored -> false;
+            case Type.PrecisionDate ignored -> false;
             case Type.ClassType ignored -> false;
             case Type.EnumType ignored -> false;
         };
@@ -967,6 +969,7 @@ public final class InferenceKernel {
             // Leaves: no variables to substitute.
             case Type.Primitive ignored -> t;
             case Type.PrecisionDecimal ignored -> t;
+            case Type.PrecisionDate ignored -> t;
             case Type.ClassType ignored -> t;
             case Type.EnumType ignored -> t;
         };
@@ -1439,6 +1442,10 @@ public final class InferenceKernel {
             // matches (see match): it fits Any and a type parameter alike
             return FunctionMatch.TypeFit.NON_CONCRETE;
         }
+        if (actual instanceof Type.PrecisionDate pd && !(formal instanceof Type.TypeVar)) {
+            // a date's known precision matches as its base (Type.PrecisionDate): overloads never read it
+            return typeFit(formal, pd.base(), anyConcrete);
+        }
         if (formal.equals(actual)) {
             return FunctionMatch.TypeFit.EXACT;
         }
@@ -1778,6 +1785,7 @@ public final class InferenceKernel {
 
             case Type.Primitive ignored -> primitiveTypeScore(actual, formal);
             case Type.PrecisionDecimal ignored -> primitiveTypeScore(actual, formal);
+            case Type.PrecisionDate ignored -> primitiveTypeScore(actual, formal);
 
             case Type.ClassType fc
                     when fc.fqn().equals(PlatformTypes.TABULAR_DATA_SET)
@@ -1971,6 +1979,15 @@ public final class InferenceKernel {
     public Type commonSupertype(Type a, Type b) {
         if (a.equals(b)) {
             return a;
+        }
+        // a date's known precision (Type.PrecisionDate) joins as its base; two that agree keep it, as legend-pure's
+        // selection answers one of its candidates (the datetime-precision spike, 2026-12-05)
+        if (a instanceof Type.PrecisionDate || b instanceof Type.PrecisionDate) {
+            Type base = commonSupertype(Type.withoutDatePrecision(a), Type.withoutDatePrecision(b));
+            return a instanceof Type.PrecisionDate pa && b instanceof Type.PrecisionDate pb
+                    && pa.subsecondDigits() == pb.subsecondDigits()
+                    && (base == Type.Primitive.DATE || base == Type.Primitive.DATE_TIME)
+                    ? new Type.PrecisionDate((Type.Primitive) base, pa.subsecondDigits()) : base;
         }
         // raw vs parameterized, same class: the raw side is the class over Any
         if (rawOfSameClass(a, b)) {
@@ -2241,6 +2258,7 @@ public final class InferenceKernel {
         return switch (t) {
             case Type.Primitive p -> p.qualifiedName();
             case Type.PrecisionDecimal pd -> pd.basePrimitive().qualifiedName();
+            case Type.PrecisionDate pd -> pd.basePrimitive().qualifiedName();
             case Type.ClassType c -> c.fqn();
             case Type.EnumType e -> e.fqn();
             // a parameterized class is NOMINALLY its raw class (Pair<S,I>
@@ -2315,6 +2333,9 @@ public final class InferenceKernel {
         if (t instanceof Type.PrecisionDecimal pd) {
             return pd.basePrimitive().qualifiedName();
         }
+        if (t instanceof Type.PrecisionDate pd) {
+            return pd.basePrimitive().qualifiedName();
+        }
         return null;
     }
 
@@ -2329,7 +2350,8 @@ public final class InferenceKernel {
         if (rawOfSameClass(existing, actual)) {
             return true;
         }
-        if (existing instanceof Type.Primitive || existing instanceof Type.PrecisionDecimal) {
+        if (existing instanceof Type.Primitive || existing instanceof Type.PrecisionDecimal
+                || existing instanceof Type.PrecisionDate) {
             String a = primitiveFqn(actual), e = primitiveFqn(existing);
             return a != null && a.equals(e);   // precision-agnostic
         }

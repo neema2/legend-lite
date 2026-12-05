@@ -730,6 +730,8 @@ public final class PlanJson {
             }
             // omitted when null (2026-11-18, ruling (A): lean SQL's G3; the reader reads it absent as null)
             if (digits != null) co.put("decimal", digits);
+            // a date's stated digits (the datetime-precision spike): omitted when null, as decimal's
+            if (c.date() != null) co.put("date", Map.of("subsecond", c.date().subsecond()));
             cols.add(co);
         }
         return cols;
@@ -1314,9 +1316,13 @@ public final class PlanJson {
                     readMultiplicity(c.getObj("multiplicity")), c.getStringOr("slot", null),
                     readStore(c.getObjOr("store", null)),
                     precision == null ? null : ExecutionPlan.Precision.valueOf(precision),
-                    readDecimal(c.getObjOr("decimal", null))));
+                    readDecimal(c.getObjOr("decimal", null)), readDate(c.getObjOr("date", null))));
         }
         return cols;
+    }
+
+    private static ExecutionPlan.@com.legend.base.Nullable DateDigits readDate(@com.legend.base.Nullable Json.Obj o) {
+        return o == null ? null : new ExecutionPlan.DateDigits(o.getInt("subsecond"));
     }
 
     private static ExecutionPlan.@com.legend.base.Nullable DecimalDigits readDecimal(@com.legend.base.Nullable Json.Obj o) {

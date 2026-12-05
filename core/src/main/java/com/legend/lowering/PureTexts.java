@@ -48,6 +48,7 @@ final class PureTexts {
      *  temporals take the {@code %} literal prefix, Decimal the {@code D} suffix; everything else is the toString
      *  spelling. */
     static SqlExpr representationOf(Type t, SqlExpr x) {
+        t = com.legend.compiler.element.type.Type.withoutDatePrecision(t);
         if (t == Type.Primitive.STRING) {
             // CAST first: identity for a real string, and keeps a DEAD size-1 branch (assertEquals' %r fast path over a
             // known-many collection) VALID SQL -- DuckDB type-checks dead branches
@@ -102,7 +103,7 @@ final class PureTexts {
     /** A date's representation, or null when not a date: a DateTime's legend-pure's text
      *  ({@link Scalars#dateTimeTextAsPure}: a literal's written text), any other date literal's as written. */
     private static @com.legend.base.Nullable SqlExpr dateReprOf(TypedSpec typed, SqlExpr e) {
-        if (typed.info().type() == Type.Primitive.DATE_TIME) {
+        if (com.legend.compiler.element.type.Type.withoutDatePrecision(typed.info().type()) == Type.Primitive.DATE_TIME) {
             return Scalars.dateTimeTextAsPure(typed, e);
         }
         return Scalars.dateLiteralText(typed);

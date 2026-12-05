@@ -386,7 +386,7 @@ public final class ExecuteChainAssembly {
             throw new IllegalStateException("a serialized, relation or class root's envelope is legend-engine's text,"
                     + " refused by the frame planner before it is asked here");
         }
-        Type t = chain.info().type();
+        Type t = com.legend.compiler.element.type.Type.withoutDatePrecision(chain.info().type());
         if (t instanceof Type.Primitive p
                 && chain.info().multiplicity().equals(Multiplicity.Bounded.ONE)
                 && (p == Type.Primitive.BOOLEAN || p == Type.Primitive.INTEGER

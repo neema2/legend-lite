@@ -148,7 +148,7 @@ public final class EqualityClasses {
     }
 
     private static Type held(TypedSpec side) {
-        Type t = side.info().type();
+        Type t = com.legend.compiler.element.type.Type.withoutDatePrecision(side.info().type());
         if (side instanceof com.legend.compiler.spec.typed.TypedCast c && !c.wire() && c.target().equals(t)
                 && EqualityFacts.declaredOpen(t) && EqualityFacts.castNeverFails(c.source().info().type(), t)) {
             // (a cast DOWN from Any names no held type either: its source's is Any, which has no class here)
@@ -265,6 +265,7 @@ public final class EqualityClasses {
                 case NUMBER, DATE, LATEST_DATE -> Optional.empty();
             };
             case Type.PrecisionDecimal ignored -> Optional.of(Type.Primitive.DECIMAL);
+            case Type.PrecisionDate d -> of(d.base());
             case Type.EnumType e -> Optional.of(e);
             // the SQL null, in both its spellings (a TDSNull instance and the bare reference's sqlNull() funnel), is
             // a presence test's sentinel, never a value's class: $v != TDSNull asks whether $v is there (step 4,

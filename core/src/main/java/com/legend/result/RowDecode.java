@@ -369,7 +369,7 @@ public final class RowDecode {
      *  value's own precision and the parent column's fact ({@code CellText.structure}). */
     public static ExecutionPlan.Column element(ExecutionPlan.Column c) {
         return new ExecutionPlan.Column(c.name(), c.type(), c.multiplicity(), inside(c, "ARRAY"), null, null,
-                c.decimal());
+                c.decimal(), c.date());
     }
 
     /** The key and value columns of a map column ({@code MAP<key,value>}): each its slot, its type Any. */

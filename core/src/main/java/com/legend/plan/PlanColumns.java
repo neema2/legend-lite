@@ -47,6 +47,13 @@ public final class PlanColumns {
                 ? new ExecutionPlan.DecimalDigits(d.precision(), d.scale()) : null;
     }
 
+    /** A date type's stated digits as the plan's data ({@code Type.PrecisionDate}: the datetime-precision spike), or
+     *  null for any other type -- a plain Date or DateTime states none (unknown). */
+    public static ExecutionPlan.@com.legend.base.Nullable DateDigits date(com.legend.compiler.element.type.Type t) {
+        return t instanceof com.legend.compiler.element.type.Type.PrecisionDate d
+                ? new ExecutionPlan.DateDigits(d.subsecondDigits()) : null;
+    }
+
     /** {@code schema}'s columns (the answer's typed relation, {@code TypedRows.schema}) over {@code lowered}, in a
      *  result of {@code shape}. Each column's type is its plain path ({@link PureSpelling#typePath}: {@code Decimal},
      *  never {@code Decimal(10,2)}): a precise decimal's precision and scale are data -- its {@code store} where it is
@@ -56,7 +63,7 @@ public final class PlanColumns {
             ExecutionPlan.TdsResult.Shape shape) {
         return ColumnFacts.columns(schema.columns().stream()
                 .map(c -> new ColumnFacts.Pure(c.name(), PureSpelling.typePath(c.type()), multiplicity(c.multiplicity()),
-                        decimal(c.type())))
+                        decimal(c.type()), date(c.type())))
                 .toList(), lowered, shape);
     }
 }

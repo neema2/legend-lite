@@ -114,6 +114,7 @@ final class PureSql {
                 yield c;
             }
             case Type.PrecisionDecimal d -> new SqlType.Decimal(d.precision(), d.scale());
+            case Type.PrecisionDate d -> type(d.base());
             case Type.ClassType ct -> {
                 if (PlatformTypes.isVariant(ct)) {
                     yield SqlType.Scalar.JSON;
