@@ -203,8 +203,24 @@ final class TestKinds implements ProgramKinds {
             // statement is (PlanMaker.answer), on the catalog where it reads the system store alone; its verdict step
             // placed where its assert's last side stands. Asked before every other arm, so none takes it (the audit's
             // 1a): a side holding a kind the product does not answer is refused by the product's own words.
-            ExecutionPlan.Node read = com.legend.planner.PlanMaker.answer(program, index, statement,
-                    targetOf(program, index, statement));
+            if (judged.contains(sideOf)) {
+                // an earlier side of its assert raised at planning: the assert raises at its turn, its later sides
+                // are not planned (as the judge's road plans none after the side that failed)
+                return true;
+            }
+            ExecutionPlan.Node read;
+            try {
+                read = com.legend.planner.PlanMaker.answer(program, index, statement,
+                        targetOf(program, index, statement));
+            } catch (RuntimeException e) {
+                // F2 (piece 2A's spike): a side that fails to plan with an error upstream raises when it runs is its
+                // assert's raise at its turn; any other error refuses the body at planning (thrown by raisedAtItsTurn)
+                extensions.add(java.util.Objects.requireNonNull(written.host(), "a written assert's judge")
+                        .raisedAtItsTurn(sideOf, e));
+                program.addExtension(extensions.size() - 1, List.of());
+                judged.add(sideOf);
+                return true;
+            }
             if (read == null) {
                 // the probe: nothing planned
                 return true;

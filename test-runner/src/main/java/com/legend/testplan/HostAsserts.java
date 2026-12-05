@@ -577,6 +577,18 @@ final class HostAsserts implements TestDoor.Asserts {
         return verdicts(p.assertion(), base, shapes, p.savepoint(), p.id());
     }
 
+    /** The verdict step of the WRITTEN assert at {@code statement} whose side's planning raised {@code e}, an error
+     *  upstream raises when the side runs ({@code Failures.atItsTurn}): the assert raises it at its turn, as the judge's
+     *  road plans a side that fails to plan (HostSides.planChecked's catch, F2 of the design). Any other error is the
+     *  body's refusal at planning, thrown here. */
+    TestPlan.Verdicts raisedAtItsTurn(int statement, RuntimeException e) {
+        Planned p = java.util.Objects.requireNonNull(byStatement.get(statement), "an assert written at " + statement);
+        AssertVerdicts.HostAssert raising = AssertVerdicts.HostAssert.raising(p.assertion().listenerName(),
+                p.assertion().family(), com.legend.testexecutionplan.Failures.planned(e,
+                        "HostAsserts.raisedAtItsTurn: a written side's planning"));
+        return verdicts(raising, List.of(), List.of(), p.savepoint(), p.id());
+    }
+
     /** {@code assertion}'s verdict step over {@code base}, each side shaped by {@code shapes}. */
     private static TestPlan.Verdicts verdicts(AssertVerdicts.HostAssert assertion, List<TestPlan.Side> base,
             List<com.legend.testexecutionplan.SideShape> shapes, TestPlan.Verdicts.@Nullable Savepoint savepoint,

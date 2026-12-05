@@ -178,6 +178,8 @@ public final class HostSides {
      *       instances lowers the same either way. Written there. A side of instances ({@code Any} included): an
      *       instance's keys or identity as the side's value has no product answer (the audit's cause D; out of this
      *       spike's scope). Not written.</li>
+     *   <li>(not an input) a side holding an effect -- the test-data generator's texts -- which the product answers no
+     *       value for (its query door refuses one; the judge's road answers it). Not written.</li>
      *   <li>(not an input, the side's TYPE) a side of instances -- a class's, a list carrier's ({@code List},
      *       {@code Pair}), {@code Any} -- on any lane: the product answers an instance's values as rows, not the
      *       instance (its keys, its identity, a carrier's order: the audit's causes D and E, a product build or a
@@ -186,13 +188,19 @@ public final class HostSides {
      *       program's environment and lets alone. Not written.</li>
      * </ul>
      */
-    private static boolean writable(String name, Ask a) {
+    private static boolean writable(String name, Ask a, SpecCompiler specs) {
         com.legend.compiler.element.type.Type type = a.arg().info().type();
         // the identity lane changes a lowering only where the side's values are instances (an instance's identity
         // carried with it, BodyPlanner.lowerAndPrepare); a side of any other type is the same statement either way
         boolean instances = type instanceof com.legend.compiler.element.type.Type.ClassType
-                || com.legend.compiler.element.type.PlatformTypes.isAny(type);
+                || com.legend.compiler.element.type.PlatformTypes.isAny(type)
+                || com.legend.compiler.element.type.PlatformTypes.isListCarrier(type)
+                || com.legend.compiler.element.type.PlatformTypes.isPairCarrier(type);
         String why = instances ? (a.identity() ? "identity (instances)" : "instances")
+                // an effect the product answers no value for (the test-data generator's texts, which the judge's road
+                // answers: the design's "what the product does not have" stays the test plan's)
+                : com.legend.compiler.spec.StatementEffects.containsEffect(a.arg(), specs, new java.util.HashMap<>())
+                        ? "effect"
                 : a.fold() == Fold.MESSAGE ? "fold MESSAGE"
                 : a.at() != null ? "at" : !a.lets().isEmpty() ? "lets" : null;
         SpikeUnwritten.note(name, why == null ? "written" : why);
@@ -226,7 +234,7 @@ public final class HostSides {
                 lets.addAll(a.lets());
             }
             JudgePlans.PlannedSide p = a.planned() != null ? a.planned()
-                    : written && writable(name, a) ? JudgePlans.written(a.arg())
+                    : written && writable(name, a, specs) ? JudgePlans.written(a.arg())
                     : JudgePlans.plannedSide(a.arg(), lets, specs, a.at() != null ? a.at() : env, a.identity(),
                             a.fold(), a.hook());
             planned.add(p);
