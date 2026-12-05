@@ -66,4 +66,22 @@ class ForeignSqlTest {
         assertEquals(new SqlDdl.ColumnType.Plain(SqlDdl.ColumnType.Kind.TIMESTAMP_NS), t.columns().get(0).type());
         assertEquals(new SqlDdl.ColumnType.Plain(SqlDdl.ColumnType.Kind.TIMESTAMP), t.columns().get(1).type());
     }
+
+    /** Part 3 of the setup-SQL build: H2's TIMESTAMP(9) on a database whose timestamps keep microseconds is refused by
+     *  name, never cut and never sent for the database to round (register S181, RULED 2026-11-10: "refused, never
+     *  cut"); where the database keeps nanoseconds, its own nanosecond type. */
+    @Test
+    void aNanosecondColumnIsRefusedByNameWhereTheDatabaseKeepsMicroseconds() {
+        String created = "Create Table tradeTable(id INT, settlementDateTime TIMESTAMP(9))";
+        for (var refusing : java.util.List.of(new Object[] {DatabaseType.Postgres, new com.legend.sql.dialect.Postgres()},
+                new Object[] {DatabaseType.MariaDB, new com.legend.sql.dialect.MariaDb()},
+                new Object[] {DatabaseType.MySQL, new com.legend.sql.dialect.MySql()})) {
+            RuntimeException e = assertThrows(RuntimeException.class, () -> ForeignSql.sent(created, "H2",
+                    (DatabaseType) refusing[0], (com.legend.sql.dialect.SqlDialect) refusing[1]));
+            assertTrue(e.getMessage().contains("TIMESTAMP_NS") && e.getMessage().contains("microseconds"),
+                    e.getMessage());
+        }
+        assertTrue(ForeignSql.sent(created, "H2", DatabaseType.DuckDB, new com.legend.sql.dialect.DuckDb())
+                .contains("TIMESTAMP_NS"));
+    }
 }
