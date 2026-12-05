@@ -39,9 +39,10 @@ applied where every native call node is minted (`CallNodes.mint`, `CallNodes.jav
 - `date(y,m,d,h,mi,s)`: an Integer second is the second; a written Float or Decimal second is the digits after its
   point (legend-pure `NewDate.getSecondAndSubSecond`: `valueName.substring(decimalIndex + 1)`); a computed one unknown;
 - `adjust`: its input's digits (legend-pure `AbstractDateWithSubsecond`, `DateWithSecond`); a written non-zero amount in
-  a unit finer than the input holds is refused at compile time with legend-pure's sentence ("Cannot add milliseconds to
-  a date that does not have milliseconds"). A zero amount is not refused: `AdjustDate.adjustDate` returns the date
-  itself for 0 before it dispatches (read);
+  a unit finer than the input holds is left UNSTATED -- not refused, not defaulted (legend-pure refuses it when it runs,
+  "Cannot add milliseconds to a date that does not have milliseconds"; legend-engine computes it in SQL inside a store
+  query; section 8, ruling 2). A first version refused it at compile time and moved the corpus's
+  `testAdjustWithMicroseconds`; that was dropped in round 1. A zero amount is the date itself (`AdjustDate.adjustDate`);
 - `parseDate` of a written text: the digits written after its second (a zone suffix kept); otherwise unknown;
 - a selection (`date::max`, `date::min`, `greatest`, `least`, collection `max`/`min`, `if`): the candidates' common
   digits where they agree; unknown where they differ or one is unknown (the database picks the winner).
