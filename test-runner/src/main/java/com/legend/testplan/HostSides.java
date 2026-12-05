@@ -188,7 +188,7 @@ public final class HostSides {
      *       program's environment and lets alone. Not written.</li>
      * </ul>
      */
-    private static boolean writable(String name, Ask a, SpecCompiler specs) {
+    private static boolean writable(String name, Ask a, SpecCompiler specs, List<TypedSpec> lets) {
         com.legend.compiler.element.type.Type type = a.arg().info().type();
         // the identity lane changes a lowering only where the side's values are instances (an instance's identity
         // carried with it, BodyPlanner.lowerAndPrepare); a side of any other type is the same statement either way
@@ -199,12 +199,30 @@ public final class HostSides {
         String why = instances ? (a.identity() ? "identity (instances)" : "instances")
                 // an effect the product answers no value for (the test-data generator's texts, which the judge's road
                 // answers: the design's "what the product does not have" stays the test plan's)
-                : com.legend.compiler.spec.StatementEffects.containsEffect(a.arg(), specs, new java.util.HashMap<>())
-                        ? "effect"
+                : readsAnEffect(a.arg(), lets, specs) ? "effect"
                 : a.fold() == Fold.MESSAGE ? "fold MESSAGE"
                 : a.at() != null ? "at" : !a.lets().isEmpty() ? "lets" : null;
         SpikeUnwritten.note(name, why == null ? "written" : why);
         return why == null;
+    }
+
+    /** Whether {@code arg} holds an effect, or reads a let of {@code lets} whose value holds one (the product reads a
+     *  let by splicing its value where it is read). */
+    private static boolean readsAnEffect(TypedSpec arg, List<TypedSpec> lets, SpecCompiler specs) {
+        java.util.Map<com.legend.model.FunctionId, Boolean> memo = new java.util.HashMap<>();
+        if (com.legend.compiler.spec.StatementEffects.containsEffect(arg, specs, memo)) {
+            return true;
+        }
+        java.util.Set<String> reads = new java.util.HashSet<>(com.legend.compiler.spec.typed.FreeVars.of(arg));
+        for (int i = lets.size() - 1; i >= 0; i--) {
+            if (lets.get(i) instanceof com.legend.compiler.spec.typed.TypedLet let && reads.contains(let.name())) {
+                if (com.legend.compiler.spec.StatementEffects.containsEffect(let.value(), specs, memo)) {
+                    return true;
+                }
+                reads.addAll(com.legend.compiler.spec.typed.FreeVars.of(let.value()));
+            }
+        }
+        return false;
     }
 
     /** The arm's sides planned as one verdict's base, run nowhere yet. */
@@ -234,7 +252,7 @@ public final class HostSides {
                 lets.addAll(a.lets());
             }
             JudgePlans.PlannedSide p = a.planned() != null ? a.planned()
-                    : written && writable(name, a, specs) ? JudgePlans.written(a.arg())
+                    : written && writable(name, a, specs, lets) ? JudgePlans.written(a.arg())
                     : JudgePlans.plannedSide(a.arg(), lets, specs, a.at() != null ? a.at() : env, a.identity(),
                             a.fold(), a.hook());
             planned.add(p);
