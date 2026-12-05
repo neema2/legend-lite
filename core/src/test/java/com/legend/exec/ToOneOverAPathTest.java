@@ -26,27 +26,33 @@ import org.junit.jupiter.api.Test;
  * ({@code Substitution.substituted}); {@code first()}, which answers empty for empty, stays as it was.
  *
  * <p>Measured before (2026-12-05, H2, DuckDB, SQLite): both raising cases answered a row with a null.
+ *
+ * <p>A column's own {@code [0..1]} value too (2026-12-05, the moved answer the measurement against legend-engine's
+ * runner found): the row lane's {@code toOne()} wrote no check ({@code Coercions}, legend-engine's processNoOp), so
+ * {@code !($o.qty->toOne() > 0)} sent {@code WHERE NOT t0.QTY > 0} and dropped the row with no quantity, where Pure
+ * raises. It is checked now on lite's and legend-pure's editions; legend-engine's edition calls
+ * {@code toOneAsTheDatabase}, which keeps its flow inside a store query.
  */
 class ToOneOverAPathTest {
 
     private static final String MODEL = """
             ###Pure
-            Class p::O { id: Integer[1]; product: p::P[0..1]; }
+            Class p::O { id: Integer[1]; qty: Integer[0..1]; product: p::P[0..1]; }
             Class p::P { id: Integer[1]; }
             ###Relational
             Database p::DB (
-              Table OT (ID INTEGER PRIMARY KEY, PID INTEGER)
+              Table OT (ID INTEGER PRIMARY KEY, QTY INTEGER, PID INTEGER)
               Table PT (ID INTEGER PRIMARY KEY)
               Join OP (OT.PID = PT.ID)
             )
             ###Mapping
             Mapping p::M (
-              p::O: Relational { ~mainTable [p::DB] OT id: OT.ID, product: [p::DB]@OP }
+              p::O: Relational { ~mainTable [p::DB] OT id: OT.ID, qty: OT.QTY, product: [p::DB]@OP }
               p::P: Relational { ~mainTable [p::DB] PT id: PT.ID }
             )
             ###Connection
             RelationalDatabaseConnection p::C { store: p::DB; type: %s;
-                specification: LocalH2 { testDataSetupCSV: 'default\\nOT\\nID,PID\\n1,3\\n2,\\n---\\ndefault\\nPT\\nID\\n3\\n'; };
+                specification: LocalH2 { testDataSetupCSV: 'default\\nOT\\nID,QTY,PID\\n1,5,3\\n2,,\\n---\\ndefault\\nPT\\nID\\n3\\n'; };
                 auth: DefaultH2; }
             ###Runtime
             Runtime p::RT { mappings: [p::M]; connections: [ p::DB: [ c0: p::C ] ]; }
@@ -55,8 +61,8 @@ class ToOneOverAPathTest {
     /** The expectation of a query that raises Pure's error. */
     private static final String RAISES = "Cannot cast a collection of size 0 to multiplicity [1]";
 
-    @Test
-    void aUsersToOneOverAPathRaisesOnAnEmptyValue() throws Exception {
+    /** Each case and its answer, or the text of the error it raises. */
+    static Map<String, Object> cases() {
         Map<String, Object> cases = new LinkedHashMap<>();
         // order 2 has no product: Pure raises
         cases.put("|p::O.all()->project(~[id: o|$o.id, p: o|$o.product.id->toOne()])", RAISES);
@@ -68,22 +74,44 @@ class ToOneOverAPathTest {
         // first() answers empty for empty: no check
         cases.put("|p::O.all()->project(~[id: o|$o.id, p: o|$o.product.id->first()])->sort(~id->ascending())",
                 List.of(List.of(1L, 3L), java.util.Arrays.asList(2L, null)));
+        // a column's own [0..1] value (2026-12-05, the moved answer: order 2's QTY is NULL, so its toOne() flowed NULL
+        // and !(... > 0) dropped the row, where Pure raises): checked as any toOne() of lite's and legend-pure's
+        cases.put("|p::O.all()->project(~[id: o|$o.id, q: o|$o.qty->toOne()])", RAISES);
+        cases.put("|p::O.all()->filter(o|!($o.qty->toOne() > 0))->project(~[id: o|$o.id])", RAISES);
+        cases.put("|p::O.all()->filter(o|$o.qty->toOne() > 0)->project(~[id: o|$o.id])", RAISES);
+        // read only where it holds a value (&& decides on its left: ShortCircuitTest)
+        cases.put("|p::O.all()->filter(o|$o.qty->isNotEmpty() && ($o.qty->toOne() > 0))->project(~[id: o|$o.id])",
+                List.of(List.of(1L)));
+        cases.put("|p::O.all()->filter(o|$o.id == 1)->project(~[id: o|$o.id, q: o|$o.qty->toOne()])",
+                List.of(List.of(1L, 5L)));
+        return cases;
+    }
+
+    /** The cases {@code backend} answers otherwise than Pure. */
+    static List<String> wrong(com.legend.testbackend.TestBackend backend) throws Exception {
         List<String> wrong = new ArrayList<>();
-        for (var backend : TestBackends.inProcess()) {
-            String model = MODEL.formatted(backend.type());
-            for (Map.Entry<String, Object> c : cases.entrySet()) {
-                try (Connection connection = backend.open()) {
-                    Lean.Result r = Lean.established(model, c.getKey(), "p::RT", connection);
-                    if (!c.getValue().equals(r.rows())) {
-                        wrong.add(backend.type() + ": " + c.getKey() + " -> " + r.rows());
-                    }
-                } catch (RuntimeException e) {
-                    if (!(c.getValue() instanceof String raised) || !String.valueOf(e.getMessage()).contains(raised)) {
-                        wrong.add(backend.type() + ": " + c.getKey() + " -> " + e.getClass().getSimpleName() + ": "
-                                + String.valueOf(e.getMessage()).lines().findFirst().orElse(""));
-                    }
+        String model = MODEL.formatted(backend.type());
+        for (Map.Entry<String, Object> c : cases().entrySet()) {
+            try (Connection connection = backend.open()) {
+                Lean.Result r = Lean.established(model, c.getKey(), "p::RT", connection);
+                if (!c.getValue().equals(r.rows())) {
+                    wrong.add(backend.type() + ": " + c.getKey() + " -> " + r.rows());
+                }
+            } catch (RuntimeException e) {
+                if (!(c.getValue() instanceof String raised) || !String.valueOf(e.getMessage()).contains(raised)) {
+                    wrong.add(backend.type() + ": " + c.getKey() + " -> " + e.getClass().getSimpleName() + ": "
+                            + String.valueOf(e.getMessage()).lines().findFirst().orElse(""));
                 }
             }
+        }
+        return wrong;
+    }
+
+    @Test
+    void aUsersToOneOverAPathRaisesOnAnEmptyValue() throws Exception {
+        List<String> wrong = new ArrayList<>();
+        for (var backend : TestBackends.inProcess()) {
+            wrong.addAll(wrong(backend));
         }
         assertEquals(List.of(), wrong, "every case on every database");
     }
