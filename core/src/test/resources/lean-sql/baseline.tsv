@@ -933,7 +933,7 @@ channel_a	Databricks	user	16	2684	55821	0	655	0
 channel_a	DuckDB	TypedAggregate	4	526	12351	0	0	0
 channel_a	DuckDB	TypedAsOfJoin	4	3438	40290	0	0	0
 channel_a	DuckDB	TypedCast	2	896	16124	2	26	0
-channel_a	DuckDB	TypedCollectionRelation	4	1502	10595	0	244	0
+channel_a	DuckDB	TypedCollectionRelation	4	880	9973	0	0	0
 channel_a	DuckDB	TypedConcatenate	1	231	3877	0	0	0
 channel_a	DuckDB	TypedCrossTypeComparison	0	0	0	0	0	17
 channel_a	DuckDB	TypedDeactivate	0	0	0	0	0	1
@@ -955,7 +955,7 @@ channel_a	DuckDB	TypedProject	16	7109	141942	15	275	1
 channel_a	DuckDB	TypedRename	1	133	3274	0	0	0
 channel_a	DuckDB	TypedSelect	8	2284	47997	1	221	0
 channel_a	DuckDB	TypedSlice	7	753	16664	0	0	0
-channel_a	DuckDB	TypedSort	17	10996	117809	12	1796	0
+channel_a	DuckDB	TypedSort	17	9808	116621	12	1308	0
 channel_a	DuckDB	TypedWrite	1	210	5359	2	0	0
 channel_a	DuckDB	let	240	130713	2065844	140	8251	4
 channel_a	DuckDB	meta::pure::functions::boolean::and_Boolean_1__Boolean_1__Boolean_1_	0	0	5375	0	0	0
@@ -3458,14 +3458,14 @@ core	DuckDB	TypedMatch	7	270	9929	0	0	0
 core	DuckDB	TypedMerge	15	3678	30059	13	55	0
 core	DuckDB	TypedNewInstance	5	1086	25079	0	0	0
 core	DuckDB	TypedPackageableRef	1	23	52094	0	0	0
-core	DuckDB	TypedPivot	53	21668	388954	46	544	0
+core	DuckDB	TypedPivot	53	21074	388360	46	300	0
 core	DuckDB	TypedProject	638	92286	6628390	138	2627	0
 core	DuckDB	TypedPropertyAccess	7	5893	79144	6	174	0
 core	DuckDB	TypedRename	4	473	15468	0	0	0
 core	DuckDB	TypedSelect	143	23990	619308	22	1155	0
 core	DuckDB	TypedSerialize	68	29235	454850	70	1335	0
 core	DuckDB	TypedSlice	12	1831	38619	3	0	0
-core	DuckDB	TypedSort	231	68704	1415178	105	6060	0
+core	DuckDB	TypedSort	231	68407	1414881	105	5938	0
 core	DuckDB	TypedSortBy	1	149	3197	1	0	0
 core	DuckDB	TypedTableReference	3	274	7314	0	0	0
 core	DuckDB	TypedTds	8	767	14658	0	0	0
