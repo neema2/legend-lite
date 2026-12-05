@@ -322,7 +322,7 @@ final class JdbcDecode {
         Object read = decodedTemporal(v, c);
         // a column whose digits the compiler states (ExecutionPlan.DateDigits, the datetime-precision spike): each cell
         // presented at them, as a tagged slot's kind presents its own (RowDecode.presented)
-        return com.legend.result.RowDecode.stated(read, c);
+        return java.util.Objects.requireNonNull(com.legend.result.RowDecode.stated(read, c));
     }
 
     private static Object decodedTemporal(Object v, ExecutionPlan.Column c) {
