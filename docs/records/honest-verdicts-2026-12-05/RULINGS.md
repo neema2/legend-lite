@@ -30,3 +30,27 @@ the data, not the mode: a Pure DateTime carries its precision (to the second, or
 Where the plan knows the written precision (`ExecutionPlan.Precision.WRITTEN`) nothing is trimmed; the trim applies
 where the database computed the date-time. Under research: whether the type-checker can state the exact precision from
 the written literals and Pure's rules for each date function, so the plan carries it and the trim is deleted.
+
+## Rulings of 2026-12-05, evening (the user's words: "Yes on the new function", "Yes on the 7", "Yes on fold", "Yes on Sql pins")
+
+Each answers a question put to the user that afternoon, with the recommendation beside it.
+
+1. **"Yes on the new function."** The catalog's count of lite's own natives goes up by one for the String overload
+   `meta::legend::lite::castAsDeclared(value:Any[0..1], type:String[1]):String[0..1]`. The normalizer writes it for a
+   String target. In lite's and legend-pure's editions it becomes a real cast; legend-engine's edition keeps the wire
+   cast (cast where the value is consumed, the raw cell at a projection's root). Built on
+   `claude/honest-verdicts-build-f4703r`.
+2. **"Yes on the 7."** The seven legend-engine departures (`round3/m4-casesheet.md` on
+   `claude/honest-verdicts-spike-f4703r`) become register rows. Lite answers Pure. legend-engine's answer comes from
+   its own bug or its test setup: two SQL-generation bugs, one test whose expected rows come from another test's
+   seed, three from its test client's result path, and one upstream marks to-fix. They stay accepted failures. Nothing
+   imitates them.
+3. **"Yes on fold."** On Snowflake a name a store declares bare is case-insensitive, as legend-engine sends it and as
+   Snowflake folds it. It is spelled upper case, in D8's exact shape (the user's ruling for Postgres, 2026-10-13: "fold,
+   as legend-engine does"): store-declared bare names only; a quoted declaration, an alias, a CTE name and a label keep
+   the case they are written in. It is measured on Snowflake's PCT lanes before it lands. ClickHouse has no fold of
+   its own, so its case mismatches are recorded as that lane's gap.
+4. **"Yes on Sql pins."** The five lean-SQL families that grow because an answer is now correct are re-pinned up, on
+   DuckDB and H2 (10 rows): aggregationAware objectGroupBy (the missing date window), tdsContains (the test's own
+   `toOne()` now checked), resultSourcing, mapping::union and projection::functionvariables (two empty sides now equal,
+   the ruled rule). On `claude/product-fixes-f4703r`.
