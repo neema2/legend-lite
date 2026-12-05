@@ -100,3 +100,43 @@ a TDS envelope's `values->at(0)` (the compatibility tests).
 - `tds::groupBy::simpleGroupByWithAssociationWithJoinStrings`: FIRST
 - `tds::groupBy::simpleGroupByWithJoinStrings`: FIRST
 - `tds::tdsFilter::testFilterOnEnum`: PICK-NOSIZE
+
+## After the exact rewrites and the detection fixes (the orchestrator's reply, 2026-12-05), re-measured
+
+Head `df15b2c3`, measured with the same probe (not committed) plus one at the door's rewrite. Against the build branch
+before ruling 5 (`b1`, ScanOrder still in place on both):
+
+| Suite | Moved verdicts | Rewritten at the door | Still read by position (the residue) |
+|---|---|---|---|
+| Corpus DuckDB | +11 pass, 0 fail (forced::filter x2, map::testSequenceMapWithConfusingSetImplementation, mapping::filter::testFilterMappingWithProjectionOverlapp, selfJoin x2, tree::testProjectionDeeper(Inlined), projection::enumeration x3) | 74 | 3 |
+| Corpus H2 | 0 | 74 | 3 (the same) |
+| PCT A and B (DuckDB) | 0 | -- | 0 |
+| Core, test runner, compatibility | 0 (the same 3 known reds: AssertBarTest, JsonWalkSidesTest.anExecutedSerializesValues, UpstreamPrintsTest.printedSidesAreBatchedAsAnySideIs) | -- | 1 |
+
+The exact forms (`compat.UpstreamTestBodies.positionsOrderFree`), each typed by the type-checker from a skeleton:
+- one index read: `assert(S->filter(r | <every condition at that index>)->size() >= 1)` (a filter, not `exists`: the
+  product plans `exists` over a list's values alone, and over a class query's rows it does not);
+- several indices, each an equality of the same projections: per distinct written tuple of count c,
+  `S->filter(r | <its equalities>)->size() >= c`;
+- conditions: `assertAsPredicate`'s (assert, assertFalse, assertEquals, assertEqWithinTolerance), and
+  `assertSize(read, 1)` as true, `assertEq` as `eq`, `assertSameElements` of one value as `==`;
+- a TDS row's `values` against a written list (or one value for a one-column row) column by column
+  (`$r.c == v`, `^TDSNull()` as `$r.c->isEmpty()`), each cell of its column's type; a written list against a list of
+  the row's values element by element; a read made more than once in one statement; `$row->toOne()` as the row;
+- a helper whose own asserts read rows by position, unfolded into the body where that makes them order-free
+  (forced::filter's `testFilterMappingWithProjectionOverlapp(isolation)`).
+
+Detection fixes (`compiler.spec.OrderedAsserts.isPositionRead`): a relation, a TDS (an envelope's `values` of a
+relation's query), an execution's `activities` (filtered or cast too), a raw grid (`executeInDb`, `executeInDbToTDS`,
+typed `TypedRawSqlRelation`; the orchestrator's ruling) and the test-data generator's texts are not refused over.
+`exec.TaggedListProgramTest` and `integration.PlanHandleAtACompatibilityDoorTest` x2 read their one row or one TDS by
+`toOne()`.
+
+The residue, every test the widened refusal would still refuse at a compatibility door:
+
+| Test | Shape | DuckDB | H2 |
+|---|---|---|---|
+| `relational::tests::mapping::tree::testJoinIsolationDeeper_LeftOuterLeftOuterThenInner` | ROWS-FULL: `$tds.rows->at(i).values` against `[11, 'OrgName3']`; lite types the column `number` String where the test writes an Integer, so no exact column-by-column form types | pass | pass |
+| `relational::tests::mapping::tree::testJoinIsolationDeeperTwoIsolations_LeftOuterLeftOuterThenInner` | the same | pass | pass |
+| `relational::graphFetch::domain::tests::testGraphFetch` | a false positive: `$plans->at(i)` of a list of execution plans a function computes, not rows (its order is the language's); fails at compile today (`save_T_MANY...` unknown) | fail | fail |
+| `testdatagen.GeneratedTestDataProgramTest#theQueryRunsOverTheSlice` (lite's own) | a false positive: upstream's helper `loadAndTestExecution` (copied in `GeneratorFixtures`) reads `$result.values->at(0)` of a plan's execute, typed `Any` (one TDS) | pass | pass |
