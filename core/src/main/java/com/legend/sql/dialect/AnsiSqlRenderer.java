@@ -208,7 +208,7 @@ public abstract class AnsiSqlRenderer implements SqlDialect {
      *  projection, but those named in {@code except}: a join's sides in turn, a padded side's columns nullable (as the
      *  select's own outputs expand a star: SqlSelect.expandStar). False when a source it reads declares no columns,
      *  whose names only the database knows. */
-    private static boolean starred(SqlSource src, @com.legend.base.Nullable String table, List<String> except,
+    static boolean starred(SqlSource src, @com.legend.base.Nullable String table, List<String> except,
             boolean padded, List<SqlSelect.Projection> into) {
         if (src instanceof SqlSource.Join j) {
             boolean left = starred(j.left(), table, except, padded || j.kind().padsLeft(), into);
@@ -425,7 +425,7 @@ public abstract class AnsiSqlRenderer implements SqlDialect {
             appendQualify(writer, s, depth);
         }
         if (!s.orderBy().isEmpty()) {
-            nl(writer, depth).append("ORDER BY ").join(s.orderBy(), ", ", this::sortKey);
+            orderByKeys(nl(writer, depth).append("ORDER BY "), s);
         }
         if (s.limit() != null) {
             nl(writer, depth).append("LIMIT ").append(s.limit());
@@ -593,12 +593,16 @@ public abstract class AnsiSqlRenderer implements SqlDialect {
         return p.out() != null && p.out().origin() == com.legend.sql.OutputCol.Origin.PER_KEY;
     }
 
+    /** What every per-key name starts with ({@link #perKeyName}); a dialect that asks whether a label could be one
+     *  reads it here (DuckDB's ORDER BY by name, the re-audit of lean SQL on DuckDB, 2026-12-05). */
+    static final String PER_KEY_PREFIX = "_pk";
+
     /** A per-key name ({@link com.legend.sql.OutputCol.Origin#PER_KEY}): delimited, the key's position written into it by
-     *  the runner after its {@code _pk} ({@code "_pk3__u0"} for {@code _u0}); the dialect's quote
+     *  the runner after its {@link #PER_KEY_PREFIX} ({@code "_pk3__u0"} for {@code _u0}); the dialect's quote
      *  doubled inside. Refused outside a per-key region. */
     protected SqlWriter perKeyName(SqlWriter writer, String stem) {
         String q = String.valueOf(quoteChar());
-        return writer.append(q + "_pk").counter().append(delimitedBody("_" + stem) + q);
+        return writer.append(q + PER_KEY_PREFIX).counter().append(delimitedBody("_" + stem) + q);
     }
 
     /** The label an alias-less projection spells, or null for none. Base: a STORED READ keeps
@@ -616,6 +620,13 @@ public abstract class AnsiSqlRenderer implements SqlDialect {
                 || t == com.legend.sql.SqlType.Scalar.DOUBLE || t == com.legend.sql.SqlType.Scalar.VARCHAR
                 || t == com.legend.sql.SqlType.Scalar.DATE || t == com.legend.sql.SqlType.Scalar.TIMESTAMP
                 || t == com.legend.sql.SqlType.Scalar.TIMESTAMPTZ;
+    }
+
+    /** {@code s}'s ORDER BY keys, written: each its expression here (a dialect whose database reads an ORDER BY name as
+     *  one of its select's outputs writes a key its select projects by that projection's name, DuckDB: lean SQL,
+     *  2026-12-05; as {@link #groupByKeys} is ClickHouse's). */
+    protected SqlWriter orderByKeys(SqlWriter writer, SqlSelect s) {
+        return writer.join(s.orderBy(), ", ", this::sortKey);
     }
 
     protected SqlWriter sortKey(SqlWriter writer, SqlSelect.SortKey k) {
