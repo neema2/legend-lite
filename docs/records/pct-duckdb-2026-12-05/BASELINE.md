@@ -223,3 +223,39 @@ That matches the finding of `docs/CORE_SQL_SIZE_2026_11_04.md`. After it come th
    time). Channel A's biggest lever is its ~95 s of interpreter startup.
 5. **Lean SQL: legend-pure's edition is +2.5% over lite's, all of it meaning, none of it waste.** The waste is shared by
    both editions: the metamodel seed is 53% of channel A's SQL.
+
+## Addendum: lite's own edition, both channels (the same runs)
+
+`//pct:pct_duckdb_lite` (channel A under `-Dlegend.harness.door=lite`) and `pct_channel_b_lite_<suite>` (part of
+`//pct:pct_channel_b`) ran in the timings above. Both are green against their own ledgers. Their raw outcomes:
+
+| Channel, lite's edition | Pass | (D) | (S): lite's date-time spelling | Lite's meaning (refused by design) | Defect |
+|---|---|---|---|---|---|
+| A (`//pct:pct_duckdb_lite`, its effective ledger, `LiteRulesLedger.under`) | 1,205 (96.5%) | 5 | 4 | 18 | 17 harness + 1 |
+| B (`pct_channel_b_lite_*`, from the `[chB]` lines; `lite-nonpass.tsv`) | 1,190 (95.3%) | 4 | 37 | 17 | 1 |
+
+**Channel A (44 non-pass).**
+- 21 are the legend-pure edition's rows carried over unchanged: the 5 (D) and 16 of the 17 harness OTHER.
+- 23 are lite's own rows:
+  - 15 strict-equality refusals: the `NonPrimitive` comparisons, enums, mixed types, a day against a date-time, an
+    integer against a Float in `max`, `min` and `compare`.
+  - 3 legend-pure-only texts refused: `format`'s `%r` and `%05d`, and an instance's `toString`.
+  - 4 date-time spellings: lite writes `2014-01-01T00:00:00.000000000Z` where legend-pure writes
+    `2014-01-01T00:00:00.000+0000`.
+  - 1 defect, below.
+
+**Channel B (59 non-pass, all ERROR).**
+- 4 (D).
+- 37 spelling: 33 relation goldens print lite's date-time `2024-01-29 00:32:34` against legend-pure's
+  `2024-01-29T00:32:34.000+0000`, with every number equal. They are 26 `over::testRangeInterval_*`, 4 `asOfJoin`,
+  `testExtendMax/MinDate` and `testDayOfWeek_Relation`. The other 4 are the scalar date-time `toString` and `format`
+  tests. Channel A passes all 33 relation ones, because there legend-pure's interpreter prints the relation from typed
+  values.
+- 17 lite's meaning: 13 strict-equality refusals; 3 legend-pure-only texts; `hashCode::testHashCodeAggregate`, an
+  `assertEquals` whose side has no defined order.
+- 1 defect.
+
+**The one defect (both channels):** `toString::testFloatToStringWithNegativeExponent`. In lite's edition
+`134.21e-10->toString()` answers `'0.0'`, where Pure answers `'0.000000013421'`. legend-pure's edition passes it,
+because its door strips the final `toString` and prints the Float in Java (the print rule), so lite's SQL `toString` of
+a Float is never exercised there. The defect is lite's product spelling of a small Float.
