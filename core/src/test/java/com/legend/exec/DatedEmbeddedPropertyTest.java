@@ -62,6 +62,16 @@ class DatedEmbeddedPropertyTest {
             Runtime p::RT { mappings: [p::M]; connections: [ p::DB: [ c0: p::C ] ]; }
             """;
 
+    /** The same, the product business-temporal too: the hop {@code product(%d1)} has a date of its own. */
+    private static final String DATED_HOP_MODEL = MODEL
+            .replace("Class p::P {", "Class <<temporal.businesstemporal>> p::P {")
+            .replace("Table PT (PROD_ID INTEGER PRIMARY KEY)",
+                    "Table PT (milestoning(business(BUS_FROM=p_from, BUS_THRU=p_thru))"
+                    + " PROD_ID INTEGER PRIMARY KEY, p_from TIMESTAMP, p_thru TIMESTAMP)")
+            .replace("PT\\nPROD_ID\\n901\\n902\\n903\\n",
+                    "PT\\nPROD_ID,p_from,p_thru\\n901,2000-01-01 00:00:00,9999-12-31 00:00:00\\n"
+                    + "902,2000-01-01 00:00:00,9999-12-31 00:00:00\\n903,2000-01-01 00:00:00,9999-12-31 00:00:00\\n");
+
     @Test
     void theHeadsDateSelectsTheVersionAtTheRootAndOneNavigationDeep() throws Exception {
         List<Object> onTheDay = new ArrayList<>();
@@ -87,9 +97,48 @@ class DatedEmbeddedPropertyTest {
                 + ".description], [agg(x|$x.id, y|$y->count())], ['pid', 'd', 'c'])->sort('pid')",
                 List.of(List.of(901L, "Widget v2", 1L), List.of(902L, "Gadget", 1L),
                         java.util.Arrays.asList(903L, null, 1L)));
+        // the description read through the embedded block may be empty (903 has none): under a negation that product
+        // is kept (the audit of 2026-12-05, S1). (A toOne() of it raises in Pure; lite lets a row's value through a
+        // toOne() unchecked on every door, register row S384's last clause: not this test's, FIXES.md S2)
+        String ids = "->project(~[id: s|$s.id])->sort(~id->ascending())";
+        cases.put("|p::S.all()->filter(s|!($s.product.productDescription(%2021-01-01).description->startsWith('W')))"
+                + ids, List.of(List.of(2L), List.of(3L)));
+        cases.put("|p::P.all()->filter(p|!($p.productDescription(%2021-01-01).description->startsWith('W')))"
+                + "->project(~[id: p|$p.productId - 900])->sort(~id->ascending())", List.of(List.of(2L), List.of(3L)));
+        // every version: the head's allVersions() keeps them all (main's answer, and Pure's)
+        cases.put("|p::P.all()->project(~[id: p|$p.productId - 900, d: p|$p.productDescriptionAllVersions().description])"
+                + "->sort([~id->ascending(), ~d->ascending()])", List.of(List.of(1L, "Widget v1"),
+                        List.of(1L, "Widget v2"), List.of(2L, "Gadget"), java.util.Arrays.asList(3L, null)));
+        assertEquals(List.of(), wrongOf(MODEL, cases), "every case on every database");
+    }
+
+    @Test
+    void theHeadsOwnDateWinsOverTheHopsDate() throws Exception {
+        // the audit of 2026-12-05, S3: Pure's generated qualified property filters by its own argument alone
+        // (legend-pure MilestoningStereotypeEnum.java:223, prop(td){$this.propAllVersions->filter(v|$v.businessDate
+        // ->eq($td))}), whatever date the hop was read at; lite stamped the head's join by the hop's date
+        Map<String, Object> cases = new LinkedHashMap<>();
+        List<Object> earlier = new ArrayList<>();
+        earlier.add(List.of(1L, "Widget v1"));
+        earlier.add(List.of(2L, "Gadget"));
+        earlier.add(java.util.Arrays.asList(3L, null));
+        cases.put("|p::S.all()->project(~[id: s|$s.id,"
+                + " d: s|$s.product(%2021-01-01).productDescription(%2016-06-01).description])->sort(~id->ascending())",
+                earlier);
+        List<Object> later = new ArrayList<>();
+        later.add(List.of(1L, "Widget v2"));
+        later.add(List.of(2L, "Gadget"));
+        later.add(java.util.Arrays.asList(3L, null));
+        cases.put("|p::S.all()->project(~[id: s|$s.id,"
+                + " d: s|$s.product(%2016-06-01).productDescription(%2021-01-01).description])->sort(~id->ascending())",
+                later);
+        assertEquals(List.of(), wrongOf(DATED_HOP_MODEL, cases), "every case on every database");
+    }
+
+    private static List<String> wrongOf(String modelTemplate, Map<String, Object> cases) throws Exception {
         List<String> wrong = new ArrayList<>();
         for (var backend : TestBackends.inProcess()) {
-            String model = MODEL.formatted(backend.type());
+            String model = modelTemplate.formatted(backend.type());
             for (Map.Entry<String, Object> c : cases.entrySet()) {
                 try (Connection connection = backend.open()) {
                     Lean.Result r = Lean.established(model, c.getKey(), "p::RT", connection);
@@ -102,6 +151,6 @@ class DatedEmbeddedPropertyTest {
                 }
             }
         }
-        assertEquals(List.of(), wrong, "every case on every database");
+        return wrong;
     }
 }

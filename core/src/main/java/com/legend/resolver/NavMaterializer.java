@@ -293,11 +293,12 @@ final class NavMaterializer {
                 putUnderEmbedded(subTree, t.bindings(), t.rowVar(), embPath, prop, sn);
             }
         }
-        // (a dated embedded head's own date, where the hop has no context to stamp its slots by: a hop that has one
-        // stamps every slot by it, the head's own date not read -- a known gap, docs/records/product-fixes-2026-12-05)
-        TypedSpec pipe = slotCtx.isEmpty()
-                ? temporal.stampDatedEmbeddedHeads(matM.pipeline(), t, matM.slotPrefixes(), chainPrefix)
-                : stampSlotTargets(temporal, t, matM, slotCtx, chainPrefix);
+        // a dated embedded head's join slot takes its OWN date, whatever the hop's context; the hop's context stamps
+        // every other slot (2026-12-05: with no context nothing was stamped, and with one the head's own date was
+        // never read)
+        TypedSpec pipe = temporal.stampDatedEmbeddedHeads(stampSlotTargets(temporal, t, matM, slotCtx, chainPrefix,
+                temporal.datedEmbeddedSlotPrefixes(t, matM.slotPrefixes(), chainPrefix)), t, matM.slotPrefixes(),
+                chainPrefix);
         pipe = foldAssocSubs(temporal, t, pipe, subTree, assocSubLeaves,
                 assocSubTails, chainPrefix);
         pipe = foldExtraSubIdentities(temporal, mappingFqn, t, pipe, subTree,
@@ -558,11 +559,11 @@ final class NavMaterializer {
      * stamp in-pipe (W40). */
     private static TypedSpec stampSlotTargets(TemporalFrame temporal,
             ClassSource t, Pipelines.Materialized matM,
-            TemporalContext slotCtx, @com.legend.base.Nullable String chainPrefix) {
+            TemporalContext slotCtx, @com.legend.base.Nullable String chainPrefix, Set<String> ownDated) {
         return !slotCtx.isEmpty()
                 && temporal.hasMilestonedSlotTarget(t.pipeline())
                 ? temporal.filterMilestonedJoinTargets(matM.pipeline(),
-                        slotCtx, chainPrefix)
+                        slotCtx, chainPrefix, ownDated)
                 : matM.pipeline();
     }
 
