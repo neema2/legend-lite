@@ -1,0 +1,1 @@
+85546560 Setup-SQL build, part 6: HarnessText, RawSqlBoundary, SqlDialect.raw and PlanStyle.Writers deleted; PlanStyle folded into its two fields of ruled connection data
