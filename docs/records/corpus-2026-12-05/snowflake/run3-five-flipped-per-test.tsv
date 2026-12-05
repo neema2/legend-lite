@@ -1,0 +1,6 @@
+test	statements	chars	seed_sends	seed_sql_statements	seed_chars	query_statements	query_chars
+meta::relational::graphFetch::tests::simple::testObjectReferenceInUsingResultReferences	11	35257	10	304	35030	0	0
+meta::relational::tests::functions::pureToSqlQuery::calendarAggregations::testAnnualizedDateRange	8	63561	7	286	63334	0	0
+meta::relational::tests::mapping::dataType::testSimpleTypeMappingProject	7	18640	6	157	18413	0	0
+meta::relational::tests::query::filter::exists::testExistsWithAttributesFromLeftInAndCondition	11	35257	10	304	35030	0	0
+meta::relational::tests::tds::groupBy::simpleGroupByAverage	11	35257	10	304	35030	0	0
