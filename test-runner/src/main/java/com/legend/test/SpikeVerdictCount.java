@@ -44,6 +44,8 @@ final class SpikeVerdictCount {
         long roots = shape.chars().filter(c -> c == 'A' || c == 'X').count();
         int direct = asserts(t.fn().body(), null, null);
         int reached = asserts(t.fn().body(), ctx, new HashSet<>());
+        // (reached: each user function's own count memoized over the run -- REACH -- a helper called from two places
+        // counted twice; a cycle counts its function once)
         String row = t.fqn() + "\t" + status + "\t" + reported + "\t" + planned + "\t" + roots + "\t" + direct + "\t"
                 + reached + "\t" + shape + "\n";
         synchronized (SpikeVerdictCount.class) {
@@ -70,6 +72,26 @@ final class SpikeVerdictCount {
         return n;
     }
 
+    /** Each user function's assert calls, its callees' included (memoized for the run). */
+    private static final java.util.Map<String, Integer> REACH = new java.util.concurrent.ConcurrentHashMap<>();
+
+    private static int reach(String name, ModelContext ctx, Set<String> inProgress) {
+        Integer known = REACH.get(name);
+        if (known != null) {
+            return known;
+        }
+        if (!inProgress.add(name)) {
+            return 0;
+        }
+        int n = 0;
+        for (com.legend.model.FunctionDefinition d : ctx.findFunctionDefinitions(name)) {
+            n += asserts(d.body(), ctx, inProgress);
+        }
+        inProgress.remove(name);
+        REACH.put(name, n);
+        return n;
+    }
+
     /** The assert calls under {@code node} (any record or list holding specs), following user functions through
      *  {@code ctx} where given, each once ({@code seen}). */
     private static int asserts(@com.legend.base.Nullable Object node, @com.legend.base.Nullable ModelContext ctx,
@@ -93,12 +115,8 @@ final class SpikeVerdictCount {
             String simple = name.substring(name.lastIndexOf(':') + 1);
             if (simple.startsWith("assert")) {
                 n++;
-            } else if (ctx != null && seen != null && name.contains("::") && seen.add(name)) {
-                for (com.legend.model.FunctionDefinition d : ctx.findFunctionDefinitions(name)) {
-                    if (!d.qualifiedName().startsWith("meta::pure::functions::")) {
-                        n += asserts(d.body(), ctx, seen);
-                    }
-                }
+            } else if (ctx != null && seen != null && name.contains("::") && !name.startsWith("meta::pure::")) {
+                n += reach(name, ctx, seen);
             }
         }
         for (java.lang.reflect.RecordComponent c : r.getClass().getRecordComponents()) {
