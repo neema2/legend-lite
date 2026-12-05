@@ -1,0 +1,69 @@
+// Copyright 2026 Legend Contributors
+// SPDX-License-Identifier: Apache-2.0
+
+package com.legend.testplan;
+
+import com.legend.executionplan.DatabaseType;
+import com.legend.sql.SqlDdl;
+import com.legend.sql.SqlDml;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/** A test's raw setup SQL by where it stands ({@link ForeignSql}) and the reader of H2's text ({@link H2Reader}): the
+ *  setup-SQL build, 2026-12-05. */
+class ForeignSqlTest {
+
+    @Test
+    void textWrittenForThePlansOwnDatabaseIsSentAsWritten() {
+        String s = "insert into T (else) values (1)";
+        assertNull(ForeignSql.tree(s, "H2", DatabaseType.H2));
+        assertEquals(s, ForeignSql.sent(s, "H2", DatabaseType.H2, new com.legend.sql.dialect.H2()));
+        assertEquals("select 1", ForeignSql.sent("select 1", "DuckDB", DatabaseType.DuckDB,
+                new com.legend.sql.dialect.DuckDb()));
+    }
+
+    @Test
+    void h2TextOnAnotherDatabaseIsReadAndWrittenByItsDialect() {
+        String created = ForeignSql.sent("Create Table testTable(quantity INT, else INT, f FLOAT)", "H2",
+                DatabaseType.Postgres, new com.legend.sql.dialect.Postgres());
+        // the dialect's names and types: a keyword quoted, H2's FLOAT a double
+        assertTrue(created.contains("\"else\"") && created.contains("DOUBLE PRECISION"), created);
+        assertInstanceOf(SqlDml.InsertValues.class,
+                ForeignSql.tree("insert into addressTable (id, name) values (1, 'Hoboken')", "H2", DatabaseType.DuckDB));
+        assertInstanceOf(SqlDdl.DropSchema.class,
+                ForeignSql.tree("Drop schema schemaB if exists cascade", "H2", DatabaseType.DuckDB));
+        assertEquals(false, ((SqlDdl.CreateSchema) ForeignSql.tree("Create schema productSchema", "H2",
+                DatabaseType.DuckDB)).ifNotExists());
+    }
+
+    @Test
+    void whatTheReaderDoesNotReadIsRefusedByName_neverSentAsWritten() {
+        for (String s : new String[] {"select count(*) from bar_t", "alter table T add column c INT",
+                "drop table T", "Drop schema S cascade", "Drop schema if exists S", "Create Table T(t TIME)",
+                "Create Table T(t TIMESTAMP(3))", "insert into T select * from U", "insert into T values (f(1))"}) {
+            com.legend.error.NotImplementedException e = assertThrows(com.legend.error.NotImplementedException.class,
+                    () -> ForeignSql.tree(s, "H2", DatabaseType.DuckDB), s);
+            assertTrue(e.getMessage().contains("does not read"), e.getMessage());
+        }
+    }
+
+    @Test
+    void textOfAnotherLanguageOnAnotherDatabaseIsRefusedByName() {
+        com.legend.error.NotImplementedException e = assertThrows(com.legend.error.NotImplementedException.class,
+                () -> ForeignSql.tree("select 1", "Postgres", DatabaseType.DuckDB));
+        assertTrue(e.getMessage().contains("only text written for H2"), e.getMessage());
+    }
+
+    @Test
+    void h2sNanosecondTimestampIsTheProductsNanosecondColumn() {
+        SqlDdl.CreateTable t = (SqlDdl.CreateTable) ForeignSql.tree("Create Table T(ts TIMESTAMP(9), d TIMESTAMP)",
+                "H2", DatabaseType.Postgres);
+        assertEquals(new SqlDdl.ColumnType.Plain(SqlDdl.ColumnType.Kind.TIMESTAMP_NS), t.columns().get(0).type());
+        assertEquals(new SqlDdl.ColumnType.Plain(SqlDdl.ColumnType.Kind.TIMESTAMP), t.columns().get(1).type());
+    }
+}

@@ -3174,8 +3174,8 @@ public class BigQuery extends AnsiSqlRenderer {
             }
             case com.legend.sql.SqlDdl.DropTable dt -> "DROP TABLE IF EXISTS " + qualified(dt.schema(), dt.table(), dt.quoting())
                     + ";";
-            case com.legend.sql.SqlDdl.CreateSchema cs -> "CREATE SCHEMA IF NOT EXISTS " + storedName(cs.schema(), cs.quoted())
-                    + ";";
+            case com.legend.sql.SqlDdl.CreateSchema cs -> "CREATE SCHEMA " + (cs.ifNotExists() ? "IF NOT EXISTS " : "")
+                    + storedName(cs.schema(), cs.quoted()) + ";";
             case com.legend.sql.SqlDdl.DropSchema ds -> "DROP SCHEMA IF EXISTS " + storedName(ds.schema(), ds.quoted())
                     + " CASCADE;";
         };

@@ -679,7 +679,8 @@ public abstract class AnsiSqlRenderer implements SqlDialect {
             case SqlSource.Values v -> valuesSource(writer, v);
             // authored raw SQL as a relation source (the typed executeInDb grid) — carried text, parenthesized, in
             // this session's language (raw: the engine's H2 text translated, any other as written)
-            case SqlSource.RawSql r -> writer.append("(").append(raw(r.sql(), r.writtenFor()))
+            // a raw read as written, on every database (Phase 6's B4 (ii); its column labels each database's own, S447)
+            case SqlSource.RawSql r -> writer.append("(").append(r.sql())
                     .append(") AS ").append(aliasIdent(r.alias()));
             // a catalog grid of the session's database: where it keeps its catalog is the dialect's
             case SqlSource.GridReport g -> gridReport(writer.append("("), g).append(") AS ").append(aliasIdent(g.alias()));
@@ -2620,8 +2621,8 @@ public abstract class AnsiSqlRenderer implements SqlDialect {
             }
             case com.legend.sql.SqlDdl.DropTable dt -> (dt.temporary() ? dropTemporaryTable() : "Drop table if exists ")
                     + ddlQualified(dt.schema(), dt.table(), dt.quoting()) + ";";
-            case com.legend.sql.SqlDdl.CreateSchema cs ->
-                    "Create Schema if not exists " + storedName(cs.schema(), cs.quoted()) + ";";
+            case com.legend.sql.SqlDdl.CreateSchema cs -> "Create Schema " + (cs.ifNotExists() ? "if not exists " : "")
+                    + storedName(cs.schema(), cs.quoted()) + ";";
             case com.legend.sql.SqlDdl.DropSchema ds ->
                     "Drop schema if exists " + storedName(ds.schema(), ds.quoted()) + " cascade;";
         };

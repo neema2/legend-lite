@@ -72,8 +72,14 @@ public sealed interface SqlDdl
         }
     }
 
-    /** {@code CREATE SCHEMA IF NOT EXISTS schema}; {@code quoted}: the store declared the name quoted. */
-    record CreateSchema(String schema, boolean quoted) implements SqlDdl {
+    /** {@code CREATE SCHEMA [IF NOT EXISTS] schema}; {@code quoted}: the store declared the name quoted;
+     *  {@code ifNotExists}: a schema already there is no error (the platform's own creation always; a statement read
+     *  from a test's setup text as it was written, the setup-SQL build, 2026-12-05). */
+    record CreateSchema(String schema, boolean quoted, boolean ifNotExists) implements SqlDdl {
+        /** The platform's own creation: {@code IF NOT EXISTS}. */
+        public CreateSchema(String schema, boolean quoted) {
+            this(schema, quoted, true);
+        }
     }
 
     /** {@code DROP SCHEMA IF EXISTS schema CASCADE}; {@code quoted} as {@link CreateSchema}'s. */

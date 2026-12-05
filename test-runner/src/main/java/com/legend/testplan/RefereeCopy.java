@@ -51,6 +51,8 @@ public final class RefereeCopy {
                             rows.load().where()));
                     case CsvSeed.Step.Schema d -> step.texts(referee).forEach(copy::statement);
                     case CsvSeed.Step.Clear c -> step.texts(referee).forEach(copy::statement);
+                    // a foreign text read into the tree: the referee's H2 writes it back from the tree
+                    case CsvSeed.Step.Values v -> step.texts(referee).forEach(copy::statement);
                 }
             }
             LoadSteps built = copy.build();

@@ -425,8 +425,9 @@ final class TestKinds implements ProgramKinds {
             return;
         }
         Seeded planned = generated.computeIfAbsent(sources, s -> {
-            List<CsvSeed.Step> steps = com.legend.planner.LoadPlanner.statementSeeds(statement, program.runtime(), ctx,
-                    program.dialect());
+            // a connection's setup SQL written for another database than the plan's: read into the tree (ForeignSql)
+            List<CsvSeed.Step> steps = ForeignSql.steps(com.legend.planner.LoadPlanner.statementSeeds(statement,
+                    program.runtime(), ctx, program.dialect()), program.target().database().type());
             com.legend.setup.LoadSteps load = CsvSeed.planned(steps, program.dialect());
             // the referee's copy, made from the same steps when an edge asks for it (step 9's S7, 2026-11-30)
             return new Seeded(load, RefereeCopy.of(steps, load));
@@ -525,7 +526,7 @@ final class TestKinds implements ProgramKinds {
             // load (B1, 2026-11-11, census M7-seed STAYING: as a load they lost the script's transaction bracket and
             // abort, its ledger on failure and the B8 refusal -- the M1 correctness audit's C3, 2026-11-09)
             script.addAll(EffectPlanner.statements(e.call(), values, e.body(),
-                    e.env().withDialect(program.dialect())));
+                    e.env().withDialect(program.dialect()), program.target().database().type()));
         }
         if (last) {
             close(program);
