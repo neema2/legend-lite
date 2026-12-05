@@ -183,6 +183,21 @@ class SnowflakeDialectTest {
         assertFalse(sql.matches("(?s).*[^\"]__se[^\"].*") || sql.contains("__SE"), sql);
     }
 
+    /** A CTE's own query reads only the CTEs before it as CTEs, as SQL scopes them; a recursive WITH reads all of them
+     *  (the confirming audit of the setup-SQL build, 2026-12-05): a later CTE's name there is a store's table. */
+    @Test
+    void aCtesQueryReadsOnlyTheCtesBeforeIt_unlessTheWithIsRecursive() {
+        List<OutputCol> outs = List.of(new OutputCol("n", SqlType.Scalar.BIGINT, false));
+        SqlSource later = new SqlSource.Table("b", "t", outs, false, Map.of(), com.legend.sql.NameQuoting.BARE);
+        List<SqlWith.Cte> ctes = List.of(new SqlWith.Cte("a", selectOne(later), false),
+                new SqlWith.Cte("b", selectOne(new SqlSource.Dual()), false));
+        com.legend.sql.SqlQuery body = selectOne(new SqlSource.Cte("a", "x", outs));
+        String plain = new Snowflake().render(new SqlWith(ctes, body, false));
+        assertTrue(plain.contains("\"B\" AS \"t\""), plain);
+        String recursive = new Snowflake().render(new SqlWith(ctes, body, true));
+        assertTrue(recursive.contains("\"b\" AS \"t\"") && !recursive.contains("\"B\""), recursive);
+    }
+
     /**
      * A continuous quantile over a window is interpolated as DuckDB and the engine do, over the partition's values
      * sorted in the quantile's order (2026-10-21): Snowflake's own window PERCENTILE_CONT computes another last bit

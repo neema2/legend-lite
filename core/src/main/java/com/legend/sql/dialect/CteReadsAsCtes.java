@@ -19,18 +19,31 @@ import java.util.Set;
  * store's bare names (Snowflake's, D8's shape) would spell as a store's table, while the CTE's head keeps the case it is
  * written in (the user's ruling 3: a CTE name is never folded). Here each such table, bare and plain (no call, no
  * stored types), named by a CTE of the WITH it stands in, becomes a {@link SqlSource.Cte}, which the dialect spells as the
- * head ({@code cteName}). A name a nearer WITH declares again is that nearer one's: the walk is post-order, so the inner
- * WITH is rewritten first.
+ * head ({@code cteName}): in the WITH's body every CTE's name, in a CTE's own query only the CTEs before it (all of them in
+ * a recursive WITH), as SQL scopes them (the confirming audit of the setup-SQL build). A name a nearer WITH declares
+ * again is that nearer one's: the walk is post-order, so the inner WITH is rewritten first.
  */
 final class CteReadsAsCtes extends SqlRewriter {
 
     @Override
     protected SqlQuery with(SqlWith w) {
-        Set<String> names = new java.util.HashSet<>();
+        Set<String> all = new java.util.HashSet<>();
         for (SqlWith.Cte c : w.ctes()) {
-            names.add(c.name());
+            all.add(c.name());
         }
-        SqlRewriter reads = new SqlRewriter() {
+        List<SqlWith.Cte> ctes = new ArrayList<>(w.ctes().size());
+        Set<String> before = new java.util.HashSet<>();
+        for (SqlWith.Cte c : w.ctes()) {
+            ctes.add(new SqlWith.Cte(c.name(), reads(w.recursive() ? all : Set.copyOf(before)).rewrite(c.query()),
+                    c.materialized()));
+            before.add(c.name());
+        }
+        return w.with(ctes, reads(all).rewrite(w.body()));
+    }
+
+    /** The rewrite that reads a bare plain table named in {@code names} as that CTE. */
+    private static SqlRewriter reads(Set<String> names) {
+        return new SqlRewriter() {
             @Override
             protected SqlSource source(SqlSource s) {
                 if (s instanceof SqlSource.Table t && names.contains(t.name()) && !t.call() && t.storedTypes().isEmpty()
@@ -40,10 +53,5 @@ final class CteReadsAsCtes extends SqlRewriter {
                 return s;
             }
         };
-        List<SqlWith.Cte> ctes = new ArrayList<>(w.ctes().size());
-        for (SqlWith.Cte c : w.ctes()) {
-            ctes.add(new SqlWith.Cte(c.name(), reads.rewrite(c.query()), c.materialized()));
-        }
-        return w.with(ctes, reads.rewrite(w.body()));
     }
 }
