@@ -42,7 +42,12 @@ public interface ProgramKinds {
         return false;
     }
 
-    /** Whether the program reads the corpus's PRELOADED catalog (2026-12-01,
+    /** CONNECTION DATA, not a question about who is asking (piece 2A, the orchestrator's choice of 2026-12-05, form
+     *  (ii)): whether the session's database already holds the system catalog -- the model's rows committed by a
+     *  preload made once, up front, by the runner that holds the model (the corpus's, the user's rule of 2026-12-01: "do
+     *  it ONCE upfront with nothing in the plans"). The test door's input; no product door sets it.
+     *
+     *  <p>Whether the program reads the corpus's PRELOADED catalog (2026-12-01,
      *  docs/records/corpus-catalog-preload-2026-12-01.md): every catalog target it names is the one named for its
      *  model ({@code SystemCatalog.preloaded}: no load), and it places no registration of the model's rows -- its steps
      *  read them where the preload committed them. Where no preload made that catalog, or the process's catalog is
