@@ -54,8 +54,9 @@ is bound first.
 
 ## 2. Group 1 bound: `toMany(@Variant)`'s check (`DuckDb.variantElements`)
 
-*Amended by section 6 (the audit's S1 and S3): a bare column's check is the five-fold CASE form again, main's text;
-the form below is a computed value's. Of this section's eight re-pinned rows, two had shrunk by less than 1%.*
+*Amended by section 6 (the audit's S1 and S3, the re-audit's SF1): the check is the five-fold CASE form again, main's
+text, for every value but one that holds a check of its own; the form below is that nested check's. Of this section's
+eight re-pinned rows, two had shrunk by less than 1%.*
 
 **The form.** The value is written once, as the one element of a list, and read by a lambda's name:
 `list_extract(list_transform([CAST(v AS JSON)], __vj -> CASE WHEN json_type(__vj) = 'ARRAY' THEN ... END), 1)`.
@@ -224,7 +225,10 @@ case-sensitive, so `project(~[name: x|$x.Name->toLower(), Name: x|$x.Name])->sor
 
 **S1, the run-time cost.** The lambda form ran 40-55% slower per row than the CASE form over a column.
 - A bare column's check is the CASE form again, the column read in each place, character for character main's text.
-- The bind-once lambda form is kept for a computed value, where repeating the value costs evaluation and text.
+- The bind-once lambda form was kept for every other value, "where repeating the value costs evaluation and text".
+  That was wrong about evaluation: DuckDB evaluates the repeated value once (the re-audit, SF1). Corrected in the
+  second round below: the lambda form is a value's that holds a check of its own, where only the TEXT grows,
+  five-fold a level.
 - The flatten fold and the skipped second JSON cast are unchanged; the audit found them correct.
 
 **S2, tests pinning the new paths.** Each runs its SQL on DuckDB and checks the rows, not only the text.
@@ -317,7 +321,9 @@ main's text, which `LowerRelationDuckDbTest`'s golden pins:
   character, so what differs there is the run, not the SQL.
 - On the same runs the lambda form's median is 41-57% above the CASE form's: 581 against 401, 1,035 against 658, 225
   against 160 and 195 against 137.
-- A computed value keeps the lambda form: there the CASE form would compute the value five times.
+- (Corrected in the second round below.) This round kept the lambda form for a computed value, "where the CASE form
+  would compute the value five times". It does not: the CASE form over a repeated cast runs as fast as over a bare
+  column. The lambda form pays only for a nested check, whose text grows five-fold a level.
 
 ### No verdict moved
 
@@ -341,3 +347,99 @@ Not run here: `//gates:local` as one target (its parts this change can reach are
 Not filed: an after-state `lean-sql-per-case.tsv`. That file is channel A's capture before this work, and the
 after-state is in the pin files the size guards read: core's `lean-sql/baseline.tsv`, channel B's `ratchets.tsv` and
 the corpus's `rcorpus/lean-sql-baseline.tsv`.
+
+### The second round: the re-audit and its fixes (2026-12-05)
+
+The re-audit of these fixes is filed beside this record, verbatim: `reaudit-lean-sql-duckdb.md`. Its verdict was "LAND",
+with no MUST-FIX. What changed in this round:
+
+**SF1, the lambda form only where it pays.** The first round kept the bind-once lambda form for every value that is not
+a bare column. The re-audit measured that as about 30% slower per row than main for a navigation and a cast column, and
+found the reason given for it wrong: DuckDB evaluates a repeated value once, so the CASE form over a repeated cast runs
+as fast as over a bare column.
+- The lambda form is now written only where the checked value holds a `toMany(@Variant)` check of its own
+  (`DuckDb.holdsACheck`, a search of the value's SQL tree through `SqlExpr.children`). That nesting is where the text
+  grew five-fold a level. What the lambda saves is text, not evaluation.
+- Every other value is written in main's CASE form: a bare column, a navigation, a grouped column, a stored read, and any
+  computed value without a nested check. A navigation's text is main's character for character, pinned by
+  `DuckDbValidityTest.MAIN_NAVIGATION`.
+- A value already cast to JSON keeps the first round's skipped second cast, in the CASE form: `CAST(t.s AS JSON)` in
+  each of its five places, where main wrote `CAST(CAST(t.s AS JSON) AS JSON)`. That is the one input whose text is not
+  main's, by design: the same form, less text, and it ran at main's speed (below).
+- The flatten fold (`VARIANT_ELEMENTS(VARIANT_ELEMENTS(x))` written once) is unchanged.
+
+The re-audit's timing probe rerun (its `b2.sql` and `b3.sql` statements) on DuckDB 1.5.6, 2M rows, seven interleaved
+runs, in ms, median and range:
+
+| Query | Threads | Main | This round | The first round (lambda) |
+|---|---|---|---|---|
+| `sum(len(check(CAST((t.j -> 'k') AS JSON))))`, a navigation | 1 | 523 (489-933) | 570 (497-904) | 783 (652-1,155) |
+| `sum(len(check(CAST(t.s AS JSON))))`, a cast column | 1 | 522 (491-718) | 531 (490-671) | 700 (673-893) |
+| `UNNEST(check(navigation))`, the flatten shape | 4 | 256 (215-271) | 248 (237-317) | 232 (222-306) |
+
+- A navigation's text this round is main's, so its two columns differ by the run alone.
+- The cast column this round is the CASE form over `CAST(t.s AS JSON)`; main's repeats the cast. They run alike.
+- The lambda form's medians are 32% (the cast column) and 50% (the navigation) above main's.
+- The 4-thread flatten shape is about even in all three forms, as the re-audit found (about +5% there).
+
+**The NOTES.**
+- The per-key prefix has one owner: `AnsiSqlRenderer.PER_KEY_PREFIX`, which `perKeyName` writes and DuckDB's label count
+  reads. A change to the spelling can no longer leave the count behind.
+- A label is read by the dialect's own quote character (`quoteChar()`), not a written `'"'`.
+- New tests in `DuckDbValidityTest`, each running on DuckDB:
+  - `aNameAPerKeyColumnMayTakeKeepsTheExpression`: a projection labeled `_pk0__u0` beside a dynamic pivot's per-key
+    column, the statement written for one key as the runner writes it. By the name, DuckDB orders by the per-key column
+    (rows `-2|3|-3, -1|2|-2, -3|1|-1`); the key keeps its expression and the rows are in `-a`'s order. The rows are
+    checked first.
+  - `whereALabelIsNotKnownEveryKeyKeepsItsExpression`: a star over a source that declares no columns, and a computed
+    value with no label of lite's. Every key keeps its expression, and the rows are checked.
+  - `theVariantCheckWritesItsValueInEachPlaceAndANestedCheckOnce`: a column and a navigation in main's form, a nested
+    check written once, the same rows and raised texts.
+  - `aValueCastToJsonIsNotCastAgain`: the CASE form, the cast written once in each place.
+- With the per-key count removed, the unknown-label refusal removed and the lambda form back for every value but a
+  column (a scratch run, never committed), these four tests fail.
+
+**What this round moved.** Re-pinned by `bazel run //core:update_lean_sql_baseline` and `bazel run //pct:update_ratchets`;
+the corpus's `bazel run //spec:update_lean_sql_corpus_duckdb` wrote its file unchanged. Each statement that moved is a
+value's check back in main's form. Every column of every row is at or below main's, and no non-DuckDB row moved.
+
+| Row (chars / plan / repeated) | Main | The first round | This round |
+|---|---|---|---|
+| channel_a `TypedCollectionRelation` | 6,098 / 15,287 / 3,264 | 880 / 9,973 / 0 | 1,138 / 10,247 / 288 |
+| channel_a `TypedSort` | 18,064 / 124,877 / 6,200 | 8,938 / 115,746 / 667 | 9,406 / 116,214 / 1,048 |
+| core `TypedFold` | 3,947 / 84,053 / 215 | 3,754 / 83,860 / 23 | main's |
+| core `TypedPivot` | 25,064 / 392,350 / 2,814 | 21,074 / 388,360 / 300 | 21,244 / 388,530 / 522 |
+| core `TypedSelect` | 24,415 / 619,733 / 1,710 | 23,785 / 619,103 / 1,100 | 24,210 / 619,528 / 1,655 |
+| core `TypedSerialize` | 29,529 / 455,144 / 1,515 | 29,293 / 454,908 / 1,376 | main's |
+| core `TypedSort` | 70,912 / 1,417,386 / 7,724 | 67,407 / 1,413,871 / 5,355 | 68,002 / 1,414,466 / 5,995 |
+| channel B `relation.judge.chars` / `.plan` | 1,176,728 / 21,334,376 | 1,162,154 / 21,319,701 | 1,162,880 / 21,320,443 |
+
+The final size against main, every DuckDB row of `core/src/test/resources/lean-sql/baseline.tsv` summed:
+
+| Measure | Main | The first round | This round |
+|---|---|---|---|
+| Characters | 1,118,487 | 1,094,257 (-24,230) | 1,096,602 (**-21,885**, -1.96%) |
+| Plan JSON | 33,640,633 | 33,616,292 | 33,618,653 (-21,980) |
+| Repeated | 94,740 | 79,158 | 81,575 (-13,165) |
+| Statements, subselects, refused | 5,200 / 1,179 / 54 | the same | the same |
+
+By set: channel A -13,750 characters, core -8,135. The corpus's DuckDB rows are as the first round left them
+(characters -487 against main).
+
+**No verdict moved in this round either.** On the committed code, every lane an exact gate:
+
+| Check | Result |
+|---|---|
+| `//core:core_tests_sql` (`DuckDbValidityTest`), `//core:core_tests_lowering` (`LowerRelationDuckDbTest`) | passed |
+| `//core:lean_sql_baseline_test`, `//spec:lean_sql_corpus_duckdb` | passed |
+| `//core:guardrails`, `//core:census`, `//compatibility/test-runner:guardrails` | passed |
+| `//pct:pct_duckdb`'s five suites, `pct_discipline`, `pct_route_audience_test`, `pct_route_print_test` | passed |
+| Channel B on DuckDB, legend-pure's edition (five suites, the ledger test, the twice guard) and lite's (five suites) | passed |
+| `//spec:corpus_duckdb` (its verdict and three passes; run although the corpus's SQL did not move) | passed |
+
+**Open, outside this pull request (the re-audit's last finding, the same on main).** Over a CTE or a subselect whose
+columns are `C` and `c`, lite's root labeling writes `SELECT w0.C AS C, w0.c AS c FROM w AS w0`. DuckDB renames the
+second column `c_1`, binds both `w0.C` and `w0.c` to the first, and both result columns come back with `C`'s values,
+without an error. Main, the first round and this round give the same rows. It is not yet shown that a Pure query
+reaches this shape (for example `project(~[name: ..., Name: ...])` followed by an operation that isolates it in a
+subselect). It needs its own look.
