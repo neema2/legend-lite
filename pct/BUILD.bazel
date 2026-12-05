@@ -1303,3 +1303,43 @@ test_suite(
         "//tools/guards:edge_normalize_test",
     ],
 )
+
+# THE SETUP-SQL BUILD'S REPLAY (2026-12-05, docs/records/build-setup-sql-2026-12-05): a measurement, never product code --
+# the relational corpus's captured setup statements replayed on a database as the test planner writes them
+# (testplan.ForeignSql), every touched table compared with H2's by typed value. Run as an unprivileged user (the embedded
+# servers refuse root), with TEST_TMPDIR set:
+#   setup_replay <capture.tsv> <out dir> <DuckDB|H2|SQLite|Postgres|MariaDB|MySQL|ClickHouse> [max tests]
+legend_java_binary(
+    name = "setup_replay",
+    testonly = True,
+    srcs = ["setup_replay/SetupReplay.java"],
+    data = _POSTGRES_DATA + [
+        "@embedded_mariadb//:mariadb",
+        "@embedded_mariadb//:mariadb/MARIADB_ROOT",
+        "@embedded_mysql//:mysql",
+        "@embedded_mysql//:mysql/MYSQL_ROOT",
+        "@embedded_clickhouse//:clickhouse",
+        "@embedded_clickhouse//:clickhouse/CLICKHOUSE_ROOT",
+    ],
+    jvm_flags = _POSTGRES_FLAGS + [
+        "-Dembedded.mariadb.root=$(rlocationpath @embedded_mariadb//:mariadb/MARIADB_ROOT)",
+        "-Dembedded.mysql.root=$(rlocationpath @embedded_mysql//:mysql/MYSQL_ROOT)",
+        "-Dembedded.clickhouse.root=$(rlocationpath @embedded_clickhouse//:clickhouse/CLICKHOUSE_ROOT)",
+        "--enable-native-access=ALL-UNNAMED",
+        "-Duser.timezone=GMT",
+        "-Xmx4096m",
+    ],
+    main_class = "com.legend.testplan.SetupReplay",
+    tags = ["manual"],
+    deps = [
+        "//core",
+        "//core:edge",
+        "//core:test_backends",
+        "//test-runner:testplan",
+    ],
+    runtime_deps = [
+        "//core:drivers",
+        "@mariadb_jdbc//jar",
+        "@clickhouse_jdbc//jar",
+    ],
+)
