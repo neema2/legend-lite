@@ -1957,7 +1957,14 @@ final class Substitution {
         return n.mapChildren(this::withAggReads);
     }
 
+    /** {@code n} substituted over the target's bindings ({@link #substituted}), never narrower than the typer said
+     *  ({@link #mayHoldNoValueAsTyped}): on every route a read takes (a path, a head property, a qualified or
+     *  milestoned property, an embedded block, a hoisted arm), the audit of 2026-12-05, S1. */
     private TypedSpec rewrite(TypedSpec n) {
+        return mayHoldNoValueAsTyped(substituted(n), n);
+    }
+
+    private TypedSpec substituted(TypedSpec n) {
         // AGGREGATE over a to-many navigation (identity-registered by the
         // demand scan): the whole call reads its grouped-subselect column —
         // same ExprType as the node it replaces (discipline, plan risk #1).
@@ -1990,10 +1997,10 @@ final class Substitution {
         }
         List<String> path = pathOf(n, target.userVar());
         if (path != null && path.size() == 2) {
-            return mayHoldNoValueAsTyped(rewritePath(path.get(0), path.get(1), n), n);
+            return rewritePath(path.get(0), path.get(1), n);
         }
         if (path != null && path.size() > 2) {
-            return mayHoldNoValueAsTyped(rewriteMultiHop(path, n), n);
+            return rewriteMultiHop(path, n);
         }
         String prop = propertyOnUserVar(n, target.userVar());
         if (prop != null) {
@@ -2466,7 +2473,6 @@ final class Substitution {
         return rebuilt;
     }
 
-    /** {@code $p.head.leaf}: embedded ctor look-through, or association leaf. */
     /**
      * A NAVIGATED READ MAY HOLD NO VALUE WHERE ITS TYPE SAYS SO (2026-12-05, the honest-verdicts spike's seeded
      * milestoning test). {@code read} is what {@code original}, a path from the instance ({@code $o.product.id}),
@@ -2491,6 +2497,7 @@ final class Substitution {
         return read.withInfo(new com.legend.compiler.element.type.ExprType(read.info().type(), typed));
     }
 
+    /** {@code $p.head.leaf}: embedded ctor look-through, or association leaf. */
     private TypedSpec rewritePath(String head, String leaf, TypedSpec original) {
         // the generated milestone STRUCT: $p.milestoning.from/.thru reads
         // the MAIN table's milestone column
