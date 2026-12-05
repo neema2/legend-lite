@@ -1,0 +1,276 @@
+# Product fixes, 2026-12-05
+
+Branch `claude/product-fixes-f4703r`, from `main` at 837c14a5. One commit per defect.
+
+## The numbers
+
+| | |
+|---|---|
+| Defects fixed | **2** (A1 and A2, both product defects; one commit each) |
+| Theme N tests found to be legend-engine's departures or its SQL text, not lite defects | **6 of 6**: 5 assert legend-engine's SQL text, 1 is legend-engine binding a lambda to the outer row (each written up as a case below) |
+| Verdicts moved | **0** in the round: the corpus on DuckDB and H2 holds its rosters, and core, PCT DuckDB and PCT channel B are green on both commits. The two seeded tests (A1, A2) now give Pure's answer; they are judged empty-to-empty in the corpus as committed, so their verdict does not move |
+| Lean-SQL pins moved down (re-pinned in the A2 commit) | 33 core rows, 31 corpus rows (DuckDB and H2) |
+| Lean-SQL pins that would move UP (held at their old values; the orchestrator has put them to the user) | **10 corpus rows**: 5 families on DuckDB and the same 5 on H2 (listed below) |
+| New core tests | `exec/EmptySideOrderingTest`, `exec/DatedEmbeddedPropertyTest` (H2, DuckDB, SQLite; each fails on `main`) |
+
+## A2. An ordering on an empty side, under a NOT
+
+**The test.** `meta::relational::tests::milestoning::businessdate::testMilestonedThisBusinessDateUsedAsParameterToFunctionInMilestoningQualifiedPropertyMappedToView`,
+seeded by the honest-verdicts spike (`round3/item7.seeds`, branch `claude/honest-verdicts-spike-f4703r`). The
+constraint is `$this.product($this.businessDate->adjust(-1, DAYS)).id > 0` with `product: Product[0..1]`, and
+`validate` keeps the rows where it fails, `!(...)`. Lite reported no violation. Pure and legend-engine's SQL report 902
+(no intermediate row) and 903 (link 999, no product).
+
+**Pure, read in the pinned sources.** legend-pure 5.99.0,
+`legend-pure-core/legend-pure-m3-core/src/main/resources/platform/pure/grammar/functions/boolean/inequality/greaterThan.pure:65-88`:
+```
+function meta::pure::functions::boolean::greaterThan(left:Number[0..1], right:Number[1]):Boolean[1]
+{
+    $left->isNotEmpty() && greaterThan($left->toOne(), $right)
+}
+```
+`lessThan`, `lessThanEqual` and `greaterThanEqual` are the same for every `[0..1]` overload. So `[] > 0` is false and
+`!([] > 0)` is true. legend-engine's `startsWith` and `endsWith` of a `String[0..1]`
+(`legend-engine-core/.../core/pure/corefunctions/stringExtension.pure:26-34`) have the same body.
+
+**Root cause.** It was not in the ordering rule. Lite already guarded a `[0..1]` operand of an ordering
+(`NullSemantics.optionalOperandGuards`, `x IS NOT NULL AND x > 0`, in every position), but it read the operand's
+multiplicity after store resolution. The store resolver replaces a navigated read (`$o.product.id`) by the target
+class's mapped read, `trustOne(<joined column>)`. That read is typed `[1]` by the target class's own mapping (`id` is
+`Integer[1]` on Product), and it dropped the typer's `[0..1]`. But the hop is a LEFT OUTER JOIN, so the column is NULL
+where the order has no product. Probed on H2, DuckDB and SQLite with a small model:
+- `filter(o|!($o.product.id > 0))` kept no row. Pure keeps the two orders with no product.
+- `project(e: o|$o.product.id == 3)` answered NULL for those orders. Pure says false. The same root cause: the
+  equality's empty-side rule (`Equalities.emptySidesAsPure`) also reads the side's multiplicity.
+
+**The fix** (commit 7869f69f):
+1. `resolver/Substitution.mayHoldNoValueAsTyped`: a rewritten path from the instance keeps the typer's multiplicity
+   where the typer said `[0..1]` and the mapped read says `[1]` (invariant 1: the typer is the source of types).
+2. `lowering/NullSemantics.orderedAsPure`, called from `Lowerer.written` (the one place a scalar native's rule is
+   picked): an ordering, `startsWith` and `endsWith` answer for an empty side as the equality does, in the same places
+   and the same form.
+   - In a positive condition (a filter's, a join's, an `if`'s, through `&&` and `||`; `Lowerer.asCondition` now marks
+     these too), the comparison is as written.
+   - Elsewhere, where a side may be empty, it is `COALESCE(l > r, FALSE)`: one function per value, the operand written
+     once.
+   - In verbatim positions (a mapping's own join and correlation conditions), the old guard is kept as it was.
+   - The `###Relational` dynaFunction shims keep the old guard in `Scalars`.
+
+   Until now the overload's guard was written in every position, with its operand twice.
+
+**SQL before and after**, the milestoning test on DuckDB (from the corpus's lean-SQL measure):
+```
+before:  WHERE NOT t5.InterTwo_Product_link > 0
+after:   WHERE NOT coalesce(t5.InterTwo_Product_link > 0, FALSE)
+```
+A plain optional column in a filter now writes no guard, a value position writes one `coalesce`:
+```
+filter(r|$r.qty > 10)              before: WHERE ("t0".qty IS NOT NULL AND "t0".qty > 10)   after: WHERE "t0".qty > 10
+project(e: o|$o.product.id > 0)    before: t1.ID > 0 AS e   (NULL where no product)        after: coalesce(t1.ID > 0, FALSE) AS e
+```
+
+**Its test.** `core/src/test/java/com/legend/exec/EmptySideOrderingTest.java`, 17 cases on H2, DuckDB and SQLite.
+Every navigated case failed on `main`. Two dialect SQL-text expectations were updated, since a filter's ordering no
+longer writes the guard: `PostgresDialectTest.identifiersAreQuotedAndSortsSpellTheirNulls`, and
+`MongoDbDialectTest.aFilteredSortedSelectIsAPipelineOverTheCollection` (the `$match` keeps D7's three-valued guard, so
+a missing value is still dropped).
+
+## A1. A dated embedded property loses its business-date filter
+
+**The test.** `meta::relational::tests::aggregationAware::testRewrite::objectGroupBy::testRewriteWithMilestonedDescriptionPropertyAccess`,
+seeded by the spike. `$x.product.productDescription($date).description` with `$date = %2021-01-01`. `productDescription`
+is an embedded block of the Product set, `productDescription ( description: @Product_To_Description |
+base_view.ProductDescription.prod_description )`. Its class is `<<temporal.businesstemporal>>` and its table declares
+`milestoning(business(BUS_FROM=from_z, BUS_THRU=thru_z))`. Lite joined every version of the description and returned
+`Widget v1` beside `Widget v2`. Pure, and legend-engine's SQL, take the version valid on the day.
+
+**Root cause.** The head's own date was dropped in two places, whether or not the aggregation-aware rewrite was
+involved: a small model over a plain mapping failed the same way, at the root and one navigation deep.
+1. At the root (`P.all()->project(p|$p.productDescription(d).description)`), `TemporalFrame.datedEmbeddedMidSlots`
+   registered the head's join slot with its spec. But `applyJoinTemporalFilters` returned at once when the root has
+   no temporal context and no class navigation.
+2. One navigation deep (`$s.product.productDescription(d)`), `NavMaterializer.navTargetMaterialized` stamped the
+   target's join slots by the hop's context alone (`stampSlotTargets`). An undated hop to a class that is not
+   temporal has no context, so the embedded join was never stamped.
+
+**The fix** (commit 74b31596):
+- `applyJoinTemporalFilters` goes on when a mid slot's chain carries a spec. An empty context stamps nothing else
+  (`stampByOwnBlocks` returns at once), so nothing else changes.
+- `TemporalFrame.stampDatedEmbeddedHeads` runs the root's rule (`datedEmbeddedMidSlots`) over the navigation target's
+  bindings, with the specs under the hop's chain keyed as the target's own (`product.productDescription` as
+  `productDescription`), and stamps those slots alone. `navTargetMaterialized` calls it when the hop has no context.
+
+**SQL before and after**, the corpus test on DuckDB:
+```
+before:  LEFT OUTER JOIN "base_view"."ProductDescription" AS t2 ON t1.prod_id = t2.prod_id
+after:   LEFT OUTER JOIN "base_view"."ProductDescription" AS t2 ON t1.prod_id = t2.prod_id
+             AND t2.from_z <= DATE '2021-01-01' AND t2.thru_z > DATE '2021-01-01'
+```
+legend-engine's golden puts the same window in a subselect (`where from_z <= '2021-01-01' and thru_z > '2021-01-01'`).
+
+**Its test.** `core/src/test/java/com/legend/exec/DatedEmbeddedPropertyTest.java`: the root, one navigation deep with a
+literal and with a `let` date, an earlier day (which reads `Widget v1`), and a `groupBy` as the corpus test groups. It
+runs on H2, DuckDB and SQLite, and every case answered both versions on `main`.
+
+**A known gap, not fixed.** A hop that has a context of its own (`$o.product(%d1).productDescription(%d2)`, a dated or
+propagated hop) still stamps every slot of the target by the hop's date, and the head's own date is not read.
+`filterMilestonedJoinTargets` does not consult the chain's specs. The new step stays out of that case so that no slot
+is stamped twice. No corpus test is known to reach it.
+
+## Theme N: six tests settled, none a lite defect
+
+Record: `docs/records/corpus-2026-12-05/THEMES.md` theme N, on branch `claude/corpus-duckdb-f4703r`.
+
+### Five union tests: the failing assert reads legend-engine's SQL text
+
+- `meta::relational::tests::mapping::union::testChainedUnions`
+- `meta::relational::tests::mapping::union::testProjectThroughAsso`
+- `meta::relational::tests::mapping::union::testProjectThroughAssoWithJoinInMapping`
+- `meta::relational::tests::mapping::union::testUnionWithSinglePropertyMapping`
+- `meta::relational::tests::projection::view::testUnionOnViewsMapping`
+
+Each runs its query twice. The second run is under
+`testRuntimeWithRemoveUnionOrJoinsFeatureEnabled()`, and the test then asserts
+```
+assert($result2->meta::relational::mapping::sql()->contains('union_gen_source_pk_0'));
+```
+(`core_relational/relational/tests/mapping/union/testUnion.pure:93,169,368,388`;
+`core_relational/relational/functions/tests/projection/testView.pure:70`). `union_gen_source_pk_0` is an alias written
+by legend-engine's `removeUnionOrJoins` post-processor
+(`postprocessor/defaultPostProcessor/removeUnionOrJoinsPostProcessor.pure`), which replaces an OR-join over a union with
+a bridge union of primary keys. The corpus record's "Assert failed" is this bare `assert`. The tests' other asserts
+compare rows (`assertEquals`, `assertSameElements`, a CSV of the two runs), give expected and actual on failure, and do
+not fail. Confirmed on the branch with `bazel run //spec:corpus_one -- duckdb meta::relational::tests::mapping::union::testChainedUnions`. It prints `FAIL ... :: AssertFailed: Assert failed` and the door's `sql-text-unclaimed {no shape the door claims: meta::pure::functions::asserts::assert=1}`, which marks the one bare `assert` that reads SQL text. `docs/CORPUS_ZERO_PROGRAM_2026_09_12.md` (the 5 rows "fail ONLY on the engine's
+removeUnionOrJoins post-processor half") recorded the same in September.
+
+- Expression: `Firm.all()->project([f|$f.legalName, f|$f.employees.lastName], ...)` and the like, over union mappings.
+- legend-engine: the rows the tests list, and a SQL text containing its post-processor's alias.
+- Pure: the same rows. Pure says nothing about SQL text.
+- Lite: the same rows (the row asserts pass). Its SQL is its own and does not contain the alias.
+- Verdict: **not a lite defect, and not a meaning difference**. The assert is on legend-engine's SQL text. Matching it
+  would mean imitating upstream's SQL ("the product's SQL never imitates upstream's text", AGENTS.md's print rule 6;
+  tenet 4 of the six). Theme N should list these under the SQL-text themes (A/E), not "a different answer".
+
+### `meta::relational::tests::mapping::relation::testMixedMappingWithFilterInProject`: legend-engine binds the lambda to the outer row
+
+- **Expression** (`core_relational/relational/tests/mapping/relation/tests.pure:179-198`):
+  `Person.all()->project(~[name1:x|$x.firstName, name2:x|$x.firm.employees->filter(e|$e.age < 35).firstName])` with
+  mapping `MixedMapping` (`relationMappingSetup.pure:515-540`). Person is a Relation mapping over
+  `personFunctionWithProject` (`PersonWithFirmId.all()->filter(x|$x.age > 25)`, `:1020-1031`), Firm is relational, and
+  `Person_Firm` is an XStore association (`employees[firm, person]: $this.id == $that.firmId`).
+- **Data** (`relationMappingSetup.pure:1211-1225`): the persons over 25 are John (30, firm 1), Fabrice (45, firm 4),
+  Oliver (26, firm 4) and David (52, firm 5).
+- **legend-engine's answer** (the test's expectation): `David,null / Fabrice,null / John,John / Oliver,Fabrice /
+  Oliver,Oliver`.
+- **Pure's answer**, worked from the data with ordinary lambda binding (`$e` is each employee):
+  - firm 1's employees under 35 are [John];
+  - firm 4's are [Oliver] (Fabrice is 45);
+  - firm 5's are none.
+
+  So Pure gives `David,null / Fabrice,Oliver / John,John / Oliver,Oliver`.
+- **Lite's answer**: `David,null / Fabrice,Oliver / John,John / Oliver,Oliver`, which is Pure's.
+- legend-engine's rows are exactly what reading `$e.age` from the OUTER person gives:
+  - Oliver (26) takes every firm-4 employee, so both Fabrice and Oliver;
+  - Fabrice (45) and David (52) take none;
+  - John (30) takes John.
+
+  This is the round-3 case sheet's "filter-lambda-binds-outer-row" (its item 3, the same query over `SimpleMapping`).
+  The test has no golden SQL, so the mechanism is inferred from the rows, not read.
+- **Verdict: legend-engine departs from Pure** (an artifact of its lowering, inferred). Not fixed. Lite answers Pure's
+  way. If it is to be recorded, it would be a register row for the user's ruling, alongside the case sheet's item 3.
+
+## Verdicts moved
+
+One full round on each, at `--jobs=3 --local_test_jobs=2`: `//core:core_tests` (23 packages), `//spec:corpus_duckdb`,
+`//spec:corpus_h2`, `//pct:pct_duckdb`, `//pct:pct_channel_b`, `//core:guardrails`, `//compatibility/test-runner:guardrails`,
+`//core:lean_sql_baseline_test`, `//spec:lean_sql_corpus_duckdb`, `//spec:lean_sql_corpus_h2`. That is 56 targets.
+
+| Target | `main` (837c14a5) | branch |
+|---|---|---|
+| `//core:core_tests` (all 23) | passed | passed |
+| `//spec:corpus_duckdb_verdict`, `//spec:corpus_h2_verdict` | passed | passed: the rosters hold, **no corpus verdict moved** on either database |
+| `//pct:pct_duckdb` (5 suites), `//pct:pct_channel_b` (all suites and guards) | passed | passed |
+| `//compatibility/test-runner:guardrails` | passed | passed |
+| `//core:lean_sql_baseline_test` | passed | passed (re-pinned down) |
+| `//core:guardrails` | passed | failed in the round on a `Set.copyOf` that A2 wrote (`NoSaltedIterationOrderTest`). Fixed in the A2 commit, and passed when re-run on the branch's final commits |
+| `//spec:lean_sql_corpus_duckdb`, `_h2` | passed | **failed, on the 10 held rows alone** (below) |
+
+**Verdicts moved: none.** The two seeded tests are not seeded in the committed corpus. Their answers, now Pure's, are
+pinned by the new core tests:
+
+| Test | `main` | branch |
+|---|---|---|
+| `exec/EmptySideOrderingTest` (17 cases by 3 databases) | failed: every navigated case | passed |
+| `exec/DatedEmbeddedPropertyTest` (5 cases by 3 databases) | failed: every case answered `Widget v1` too | passed |
+| `sql/dialect/PostgresDialectTest.identifiersAreQuotedAndSortsSpellTheirNulls` | passed (old text) | passed (expectation updated: no guard in a filter) |
+| `sql/dialect/MongoDbDialectTest.aFilteredSortedSelectIsAPipelineOverTheCollection` | passed (old text) | passed (expectation updated) |
+
+Not run: the seeded corpus runs of the spike (its `-Dscratch.seeds` harness is not on `main`). Instead, the corpus's
+own SQL for both tests was read from the lean-SQL measure on the branch (A1's window, A2's `coalesce`, above), and the
+answers are pinned by the core tests over the same shapes with the spike's rows.
+
+## Lean-SQL pins
+
+### Down, re-pinned in the A2 commit (2026-12-05)
+
+- `//core:update_lean_sql_baseline`: **33 rows down, none up**. These are channel A's `TypedFilter` set on every
+  database and the core sets. A filter's ordering no longer writes the `[0..1]` overload's guard, and a value position
+  writes one `coalesce` where it wrote the guard with its operand twice.
+- `//spec:update_lean_sql_corpus_duckdb` and `_h2`: **31 rows down** (DuckDB and H2), the same cause. A1 moves no row
+  down.
+
+### Up: 10 corpus rows HELD at their old values, for the user's word (the orchestrator, 2026-12-05)
+
+`//spec:lean_sql_corpus_duckdb` and `_h2` stay red on exactly these rows. Each grows because an answer is now right.
+The measured values are those of the branch's tip.
+
+| Family | DuckDB chars | H2 chars | Commit | Why |
+|---|---|---|---|---|
+| `aggregationAware::testRewrite::objectGroupBy` | 7242 -> 7311 | 7790 -> 7863 | A1 | the missing business-date window |
+| `tds::tdsContains` | 2893 -> 3313 | 3060 -> 3550 | A2 | the test's own `toOne()` is now checked |
+| `advanced::resultSourcing` | 71572 -> 71593 | 66191 -> 66212 | A2 | two empty sides are equal |
+| `mapping::union` | 17412 -> 17433 | 19740 -> 19761 | A2 | two empty sides are equal |
+| `projection::functionvariables` | 6023 -> 6086 | 6799 -> 6862 | A2 | two empty sides are equal |
+
+The SQL on DuckDB (from the corpus's lean-SQL measure, `main` against the branch):
+
+1. **`objectGroupBy`**, `testRewriteWithMilestonedDescriptionPropertyAccess` (+69). This is A1's fix itself: the
+   join to the milestoned table takes the head's date.
+   ```
+   before: LEFT OUTER JOIN "base_view"."ProductDescription" AS t2 ON t1.prod_id = t2.prod_id
+   after:  LEFT OUTER JOIN "base_view"."ProductDescription" AS t2 ON t1.prod_id = t2.prod_id AND t2.from_z <= DATE '2021-01-01' AND t2.thru_z > DATE '2021-01-01'
+   ```
+2. **`tdsContains`**, `testTDSContainsType2`, `...Type2Negation` and `...Type2NegationFurtherOps` (+168, +168, +84).
+   - The test writes `{a,b|($a.getString('L_NAME')->toOne()->length() == ...) && $a.getString('L_NAME')->toOne()->contains('X')}`
+     over `[p|$p.firm.legalName]`.
+   - `$p.firm.legalName` is `[0..1]` to the typer, since a person may have no firm. Lite checks a user's `toOne()`
+     as Pure does: it raises on an empty value.
+   - Before, the resolver's `[1]` made the check look unnecessary and it was left out. No verdict moves: no person
+     in the corpus data reaches it without a firm.
+   ```
+   before: WHERE length(CAST(t1.LEGALNAME AS VARCHAR)) = ... AND strpos(t1.LEGALNAME, 'X') > 0
+   after:  WHERE length(CAST(CASE WHEN t1.LEGALNAME IS NULL THEN error(chr(31) || ('LG#1') || chr(31)) ELSE t1.LEGALNAME END AS VARCHAR)) = ...
+           AND strpos(CASE WHEN t1.LEGALNAME IS NULL THEN error(...) ELSE t1.LEGALNAME END, 'X') > 0
+   ```
+   The check is written once for each `toOne()` the test wrote, so twice here.
+3. **`resultSourcing`**, `relationalResultSourcingOfList` (+21). An equality of two navigated `[0..1]` sides is now the
+   null-safe one. This is the ruled equality: two empty sides are equal, in a filter too (`Equalities.emptySidesAsPure`,
+   AGENTS.md's "An empty side"). Both sides used to be typed `[1]`.
+   ```
+   before: WHERE t3.u_map__legalName = t1.LEGALNAME
+   after:  WHERE (t3.u_map__legalName IS NOT DISTINCT FROM t1.LEGALNAME)
+   ```
+4. **`mapping::union`**, `testUnionToUnionJoinSequenceWithMultipleChildrenInUnionSourceTree` (+21), the same cause:
+   ```
+   before: WHERE t3.legalName = t4.extrainfo
+   after:  WHERE (t3.legalName IS NOT DISTINCT FROM t4.extrainfo)
+   ```
+5. **`functionvariables`**, `testVariableReferenceWithNestedFilterMultiple` (+42) and
+   `testProjectReferenceInRhsFilterWithDistinctVarNamesViaNonPropertyFunctionExpression` (+21), the same cause:
+   ```
+   before: WHERE t7.address_address_NAME = t3.NAME AND ...
+   after:  WHERE (t7.address_address_NAME IS NOT DISTINCT FROM t3.NAME) AND ...
+   ```
+
+Rows 3 to 5 are legend-engine's suite read in lite's own equality, whose rule for two empty sides was ruled on
+2026-11-27. None moves a verdict.
