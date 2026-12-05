@@ -8,10 +8,39 @@ Branch `claude/product-fixes-f4703r`, from `main` at 837c14a5. One commit per de
 |---|---|
 | Defects fixed | **2** (A1 and A2, both product defects; one commit each) |
 | Theme N tests found to be legend-engine's departures or its SQL text, not lite defects | **6 of 6**: 5 assert legend-engine's SQL text, 1 is legend-engine binding a lambda to the outer row (each written up as a case below) |
-| Verdicts moved | **0** in the round: the corpus on DuckDB and H2 holds its rosters, and core, PCT DuckDB and PCT channel B are green on both commits. The two seeded tests (A1, A2) now give Pure's answer; they are judged empty-to-empty in the corpus as committed, so their verdict does not move |
+| Verdicts moved | **0** in the round: the corpus on DuckDB and H2 holds its rosters, and core, PCT DuckDB and PCT channel B are green on both commits. The two seeded tests are judged empty-to-empty in the corpus as committed, so their verdict does not move. A2's seeded test now gives Pure's answer. A1's gives Pure's version filter, but **not Pure's whole answer**: Pure raises there (S2 below) |
 | Lean-SQL pins moved down (re-pinned in the A2 commit) | 33 core rows, 31 corpus rows (DuckDB and H2) |
 | Lean-SQL pins moved UP | **10 corpus rows**: 5 families on DuckDB and the same 5 on H2 (listed below). Held at first, then raised on the user's ruling of 2026-12-05, "Yes on Sql pins" (`docs/records/honest-verdicts-2026-12-05/RULINGS.md`, ruling 4, on `claude/c07-wip-z7trsb` at 792e84a9) |
 | New core tests | `exec/EmptySideOrderingTest`, `exec/DatedEmbeddedPropertyTest` (H2, DuckDB, SQLite; each fails on `main`) |
+
+## The independent audit (2026-12-05) and what was done
+
+The audit (`docs/records/product-fixes-2026-12-05/audit-FIXES.md` on `claude/c07-wip-z7trsb` at 5d22e72d) found no
+blocking defect. Its findings, one commit each:
+
+| | Finding | Done |
+|---|---|---|
+| S1 | the resolver kept the typer's `[0..1]` on two substitution routes only | 0dc22f6d: `Substitution.rewrite` is the one entry over every route, so no route can narrow `[0..1]`. The audit's new cases (an ordering under `!` over the embedded read at the root and one hop deep) passed with the two-route form already: no other route was found dropping `[0..1]` on these shapes |
+| S2 | A1's seeded test: Pure's answer is a `toOne()` raise, not `:abc` | corrected below (A1, "Pure's answer"). Not changed in the product, see there |
+| S3 | `$o.product(%d1).productDescription(%d2)` read `%d1`'s version | fixed, 11797acc, with a core test that failed before |
+| S4 | the ordering's empty-side form was a second copy, outside the equality ledger, beside the old guard | 5abadf1d: one helper, `Equalities.falseWhereEmpty`, for the orderings, `startsWith`, `endsWith`, a String's `contains` and `between`; `emptySidesAsPure`'s one-empty-side case calls it; it takes the lowered sides and throws by name on a mismatch |
+| S5 | the binding case needs a register row | it is "Yes on the 7", ruling 2 (below) |
+| S6 | lanes | see "Lanes" below |
+| S7 | register row S40's SQL description was stale | updated: a positive condition renders the bare comparison, any other place `coalesce(cmp, FALSE)`; the answers are unchanged |
+| NOTEs | `rewritePath`'s javadoc; stale comments; the `nullArms` credit; the sweep/range refusal | the javadoc is back; the comments of the `not` rule, `EqMember`, `positiveConditions`, `asCondition` and `countPositive` are fixed; the credit is corrected below; the sweep keeps every version (11797acc), the range stays refused (below) |
+
+**OneEqualityLedgerTest: 13,857 before, 13,869 after** (`Equalities.java` 982 -> 994: the helper, less the four
+lines of `emptySidesAsPure`'s tail it replaces). `LINES` is **not** raised: it moves up on the user's word alone, so
+`//compatibility/test-runner:guardrails` reports this one line until then. `EqMember`'s moved-in pin went down,
+370 -> 369.
+
+**Verbatim positions kept their guard.** A mapping's own join and correlation conditions (`verbatimEquality`) and the
+`###Relational` dynaFunction shims keep `NullSemantics.optionalOperandGuards`, unchanged from `main`. It is correct
+there in every position (it is the overload's body), and leaving it means nothing in a mapping's own definition
+moves. No measurement says changing it would move anything; it was not tried.
+
+**Pins after the audit's fixes:** no lean-SQL row moves, up or down (`//core:lean_sql_baseline_test`,
+`//spec:lean_sql_corpus_duckdb`, `_h2` pass on 5abadf1d).
 
 ## A2. An ordering on an empty side, under a NOT
 
@@ -46,7 +75,8 @@ where the order has no product. Probed on H2, DuckDB and SQLite with a small mod
 **The fix** (commit 7869f69f):
 1. `resolver/Substitution.mayHoldNoValueAsTyped`: a rewritten path from the instance keeps the typer's multiplicity
    where the typer said `[0..1]` and the mapped read says `[1]` (invariant 1: the typer is the source of types).
-2. `lowering/NullSemantics.orderedAsPure`, called from `Lowerer.written` (the one place a scalar native's rule is
+2. `lowering/NullSemantics.orderedAsPure` (since the audit's S4, `Equalities.falseWhereEmpty`, which also serves a
+   String's `contains` and `between`), called from `Lowerer.written` (the one place a scalar native's rule is
    picked): an ordering, `startsWith` and `endsWith` answer for an empty side as the equality does, in the same places
    and the same form.
    - In a positive condition (a filter's, a join's, an `if`'s, through `&&` and `||`; `Lowerer.asCondition` now marks
@@ -84,6 +114,19 @@ base_view.ProductDescription.prod_description )`. Its class is `<<temporal.busin
 `milestoning(business(BUS_FROM=from_z, BUS_THRU=thru_z))`. Lite joined every version of the description and returned
 `Widget v1` beside `Widget v2`. Pure, and legend-engine's SQL, take the version valid on the day.
 
+**Pure's answer, corrected (the audit's S2).** The test writes `...productDescription($date).description->toOne()`. In
+the spike's seeds product 2238011724 has no description row, and Pure's `toOne()` raises on `[]` (legend-pure
+`grammar/functions/lang/cast/toOne.pure`). So **Pure's answer for that test is an error**, not the golden's
+`2238011724|:abc|40`. The spike's `DIAGNOSIS.md` §1(d) ("Pure gives the golden's 3 rows") and this record's first
+version were wrong on that point. Only the version filter was a lite defect, and only it is fixed.
+
+After the fix lite gives legend-engine's rows, with no raise. That is not this branch's change. `pathOf` reads a
+`toOne()` over a path as transparent (`Substitution.pathOf`: "the coercion is multiplicity-only and transparent to the
+path"), so the user's `toOne()` is dropped with the path's read. Register row S384 records it in its last clause:
+"A row's value lite already lets through unchecked on both doors". It is a departure from Pure on lite's own door,
+already in the register. Checking it would change `pathOf` for every path under a `toOne()`, which is not sized here.
+No core test pins it either way.
+
 **Root cause.** The head's own date was dropped in two places, whether or not the aggregation-aware rewrite was
 involved: a small model over a plain mapping failed the same way, at the root and one navigation deep.
 1. At the root (`P.all()->project(p|$p.productDescription(d).description)`), `TemporalFrame.datedEmbeddedMidSlots`
@@ -112,10 +155,21 @@ legend-engine's golden puts the same window in a subselect (`where from_z <= '20
 literal and with a `let` date, an earlier day (which reads `Widget v1`), and a `groupBy` as the corpus test groups. It
 runs on H2, DuckDB and SQLite, and every case answered both versions on `main`.
 
-**A known gap, not fixed.** A hop that has a context of its own (`$o.product(%d1).productDescription(%d2)`, a dated or
-propagated hop) still stamps every slot of the target by the hop's date, and the head's own date is not read.
-`filterMilestonedJoinTargets` does not consult the chain's specs. The new step stays out of that case so that no slot
-is stamped twice. No corpus test is known to reach it.
+**The dated hop, fixed after the audit (its S3, commit 11797acc).** A hop that has a context of its own
+(`$o.product(%d1).productDescription(%d2)`, a dated or propagated hop) stamped every slot of the target by the hop's
+date, and the head's own date was not read. That is a wrong answer: Pure's generated qualified property filters by its
+own argument alone (legend-pure `MilestoningStereotypeEnum.java:223`, `prop(td){$this.propAllVersions->filter(v|
+$v.businessDate->eq($td))}`). Now the head's slots (`TemporalFrame.datedEmbeddedSlotPrefixes`) are left out of the
+hop's stamping and stamped by their own date. Test: `DatedEmbeddedPropertyTest.theHeadsOwnDateWinsOverTheHopsDate`,
+both orders of the two dates. It answered the hop's version on the commit before.
+
+**A sweep and a range on a dated embedded head (the audit's NOTE).**
+- `allVersions()` (a sweep with no dates) under a root that is not temporal answered every version on `main`. That is
+  Pure's answer. After A1 it would have reached the mid-chain refusal; it keeps every version again (11797acc, with a
+  core case that failed before).
+- `allVersionsInRange(s, e)` answered every version on `main`. That was **not** Pure's answer, which is the versions
+  overlapping the range. It is refused by name now (the existing "only single-date mid stamping is built"), a refusal
+  where `main` gave a wrong answer. Building the range window is a follow-up.
 
 ## Theme N: six tests settled, none a lite defect
 
@@ -177,7 +231,10 @@ removeUnionOrJoins post-processor half") recorded the same in September.
   This is the round-3 case sheet's "filter-lambda-binds-outer-row" (its item 3, the same query over `SimpleMapping`).
   The test has no golden SQL, so the mechanism is inferred from the rows, not read.
 - **Verdict: legend-engine departs from Pure** (an artifact of its lowering, inferred). Not fixed. Lite answers Pure's
-  way. If it is to be recorded, it would be a register row for the user's ruling, alongside the case sheet's item 3.
+  way. It is the same departure as the case sheet's item 3, "filter-lambda-binds-outer-row", which the user ruled into
+  the register with the other six ("Yes on the 7", `RULINGS.md` ruling 2, on `claude/c07-wip-z7trsb` at 792e84a9).
+  That row is being written on `claude/honest-verdicts-build-f4703r` and has no number on `main` yet. This test belongs
+  under it beside `testSimpleMappingQueryWithFilterInProject`: the same query over `MixedMapping`.
 
 ## Verdicts moved
 
@@ -208,6 +265,23 @@ pinned by the new core tests:
 Not run: the seeded corpus runs of the spike (its `-Dscratch.seeds` harness is not on `main`). Instead, the corpus's
 own SQL for both tests was read from the lean-SQL measure on the branch (A1's window, A2's `coalesce`, above), and the
 answers are pinned by the core tests over the same shapes with the spike's rows.
+
+## Lanes (the audit's S6), on the branch at 5abadf1d
+
+Every lane the change touches that runs in this container passed, so **no verdict moves on any of them**: each lane's
+suites are judged against its own committed expectations.
+
+| Lane | Result |
+|---|---|
+| PCT channel A on H2 (`//pct:pct_h2`, 5 suites) | passed |
+| PCT channel A on Postgres (`//pct:pct_postgres`, 5 suites, through `tools/postgres/as_unprivileged.sh ubuntu`) | passed |
+| PCT channel A on SQLite, MariaDB, MySQL and ClickHouse (5 suites each, embedded servers) | passed (20 suites) |
+| MongoDB's plan test (`//core:mongodb_plan_test`) | passed |
+| The stress corpus (`//gates:stress`: `stress_suites`, `stress_suites_h2`) | passed |
+| After the audit's fixes: corpus DuckDB and H2, PCT DuckDB and channel B, `//core:core_tests`, `//core:guardrails`, the three lean-SQL suites | passed |
+| `//compatibility/test-runner:guardrails` | one line red: `OneEqualityLedgerTest`, 13,869 against its pin of 13,857 (S4 above), for the user's word |
+
+Not run: the cloud lanes (Trino, Databricks, Snowflake, BigQuery), by the brief. Trino's embedded lane was not asked.
 
 ## Lean-SQL pins
 
@@ -256,8 +330,10 @@ The SQL on DuckDB (from the corpus's lean-SQL measure, `main` against the branch
    ```
    The check is written once for each `toOne()` the test wrote, so twice here.
 3. **`resultSourcing`**, `relationalResultSourcingOfList` (+21). An equality of two navigated `[0..1]` sides is now the
-   null-safe one. This is the ruled equality: two empty sides are equal, in a filter too (`Equalities.emptySidesAsPure`,
-   AGENTS.md's "An empty side"). Both sides used to be typed `[1]`.
+   null-safe one. In the corpus (legend-engine's door, inside a store query) the form is `Equalities.nullArms`,
+   legend-engine's own `nullSafeEqualsOperation`, not `emptySidesAsPure` as this record first said (the audit's NOTE).
+   Either way it is right: legend-engine's own goldens write `is not distinct from` for these tests
+   (`testUnion.pure:236-241`). Both sides used to be typed `[1]`, so neither rule saw an empty side.
    ```
    before: WHERE t3.u_map__legalName = t1.LEGALNAME
    after:  WHERE (t3.u_map__legalName IS NOT DISTINCT FROM t1.LEGALNAME)
@@ -274,5 +350,5 @@ The SQL on DuckDB (from the corpus's lean-SQL measure, `main` against the branch
    after:  WHERE (t7.address_address_NAME IS NOT DISTINCT FROM t3.NAME) AND ...
    ```
 
-Rows 3 to 5 are legend-engine's suite read in lite's own equality, whose rule for two empty sides was ruled on
-2026-11-27. None moves a verdict.
+Rows 3 to 5 are legend-engine's own form for two optional sides, which its goldens write too. None moves a
+verdict.
