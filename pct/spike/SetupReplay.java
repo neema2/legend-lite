@@ -44,11 +44,20 @@ public final class SetupReplay {
     }
 
     public static void main(String[] args) throws Exception {
+        if (args[0].equals("probe")) {
+            SnowflakeSchemaProbe.main(args);
+            return;
+        }
         Path capture = Path.of(args[0]);
         Path out = Path.of(args[1]);
         DatabaseType type = DatabaseType.valueOf(args[2]);
         String design = args[3];
-        int maxTests = args.length > 4 ? Integer.parseInt(args[4]) : Integer.MAX_VALUE;
+        int maxTests = args.length > 4 && !args[4].equals("-") ? Integer.parseInt(args[4]) : Integer.MAX_VALUE;
+        // distinct: each statement sent once, at its first occurrence, plus a DROP whose next statement is sent (so a
+        // table made again with other columns can be); for a cloud database's budget
+        boolean distinctOnly = args.length > 5 && args[5].equals("distinct");
+        // restore: after a CREATE SCHEMA, the session put back in the schema it was in (Snowflake's third failure)
+        boolean restore = args.length > 6 && args[6].equals("restore");
         Files.createDirectories(out);
         List<Line> lines = new ArrayList<>();
         for (String l : Files.readAllLines(capture, StandardCharsets.UTF_8)) {
@@ -64,11 +73,45 @@ public final class SetupReplay {
             byTest.computeIfAbsent(l.test(), k -> new ArrayList<>()).add(l);
         }
         SqlDialect dialect = com.legend.database.Databases.dialect(type);
-        SqlDialect harness = com.legend.compat.HarnessText.HARNESS_CONNECTION.dialect(type);
         long t0 = System.nanoTime();
         Connection ref = TestBackends.of(DatabaseType.H2).open(com.legend.edge.PureText.EDGE_CONNECTION);
         Connection db = type == DatabaseType.H2 ? TestBackends.of(DatabaseType.H2).open(
-                com.legend.edge.PureText.EDGE_CONNECTION) : TestBackends.of(type).open();
+                com.legend.edge.PureText.EDGE_CONNECTION)
+                : type == DatabaseType.Snowflake ? TestBackends.of(type).openWorkspace() : TestBackends.of(type).open();
+        String workspace = null;
+        Set<String> schemasBefore = new LinkedHashSet<>();
+        if (type == DatabaseType.Snowflake) {
+            try (Statement st = db.createStatement(); ResultSet rs = st.executeQuery("SELECT CURRENT_SCHEMA()")) {
+                rs.next();
+                workspace = rs.getString(1);
+            }
+            try (Statement st = db.createStatement(); ResultSet rs = st.executeQuery("SHOW SCHEMAS")) {
+                while (rs.next()) {
+                    schemasBefore.add(rs.getString("name"));
+                }
+            }
+            System.out.println("workspace " + workspace + "; schemas before the run: " + schemasBefore.size());
+        }
+        // which lines are sent (distinct mode)
+        boolean[] send = new boolean[lines.size()];
+        {
+            Set<String> seen = new java.util.HashSet<>();
+            for (int i = 0; i < lines.size(); i++) {
+                send[i] = !distinctOnly || seen.add(lines.get(i).sql());
+            }
+            if (distinctOnly) {
+                for (int i = 0; i + 1 < lines.size(); i++) {
+                    if (!send[i] && send[i + 1] && lines.get(i).sql().trim().toLowerCase(Locale.ROOT).startsWith("drop")) {
+                        send[i] = true;
+                    }
+                }
+            }
+        }
+        java.util.IdentityHashMap<Line, Boolean> sendLine = new java.util.IdentityHashMap<>();
+        for (int i = 0; i < lines.size(); i++) {
+            sendLine.put(lines.get(i), send[i]);
+        }
+        Map<String, Integer> schemaSwitches = new TreeMap<>();
         for (String s : TestBackends.of(type).sessionSetUp()) {
             try (Statement st = db.createStatement()) {
                 st.execute(s);
@@ -96,6 +139,9 @@ public final class SetupReplay {
             Map<String, SqlDdl.CreateTable> touched = new LinkedHashMap<>();
             for (Line l : e.getValue()) {
                 String sql = l.sql();
+                if (!sendLine.get(l)) {
+                    continue;
+                }
                 boolean h2Text = "H2".equals(l.writtenFor());
                 // the reference: H2 runs the text as written
                 boolean refOk = true;
@@ -120,6 +166,9 @@ public final class SetupReplay {
                     touched.put(key(ct.schema(), ct.table(), ct.quoting().table()), ct);
                 } else if (tree instanceof SqlDml.InsertValues iv) {
                     touched.putIfAbsent(key(iv.schema(), iv.table(), iv.quoting().table()), null);
+                    if (sql.toUpperCase(Locale.ROOT).contains("CURRENT_TIMESTAMP")) {
+                        NOW_FILLED.add(key(iv.schema(), iv.table(), iv.quoting().table()));
+                    }
                 }
                 String written;
                 String kind;
@@ -135,7 +184,7 @@ public final class SetupReplay {
                     } else if (!h2Text) {
                         written = sql;
                     } else if (design.equals("A")) {
-                        written = harness.raw(sql, l.writtenFor());
+                        written = designA(type, sql);
                     } else if (design.equals("B") && type == DatabaseType.H2) {
                         written = sql; // text written for H2 on H2: as written
                     } else if (design.equals("B") || design.equals("B-H2")) {
@@ -166,13 +215,25 @@ public final class SetupReplay {
                     sent++;
                 }
                 try {
-                    for (String one : com.legend.sql.RawSql.splitStatements(written)) {
-                        try (Statement st = db.createStatement()) {
-                            st.execute(one);
-                        }
+                    try (Statement st = db.createStatement()) {
+                        st.execute(written);
                     }
                     if (!product) {
                         record(stmtOutcome, sql, refOk ? "ok" : "ok(ref failed)");
+                    }
+                    if (workspace != null && sql.trim().toLowerCase(Locale.ROOT).startsWith("create schema")) {
+                        String now;
+                        try (Statement st = db.createStatement(); ResultSet rs = st.executeQuery("SELECT CURRENT_SCHEMA()")) {
+                            rs.next();
+                            now = rs.getString(1);
+                        }
+                        schemaSwitches.merge(workspace.equals(now) ? "stayed in the workspace" : "moved to " + now, 1,
+                                Integer::sum);
+                        if (restore && !workspace.equals(now)) {
+                            try (Statement st = db.createStatement()) {
+                                st.execute("USE SCHEMA \"" + workspace + "\"");
+                            }
+                        }
                     }
                 } catch (Exception ex) {
                     if (!product) {
@@ -195,7 +256,7 @@ public final class SetupReplay {
             }
             // the tables this test made or filled, compared by typed value
             List<String> diffs = new ArrayList<>();
-            if (ok) {
+            if (ok && !Boolean.getBoolean("spike.nocompare")) {
                 for (Map.Entry<String, SqlDdl.CreateTable> t : touched.entrySet()) {
                     String d = compare(ref, db, dialect, t.getKey(), t.getValue(), touchedDecl(t.getKey(), t.getValue()));
                     if (d != null) {
@@ -211,6 +272,30 @@ public final class SetupReplay {
                     : "rows-differ\t" + String.join(" | ", diffs)));
         }
         long ms = (System.nanoTime() - t0) / 1_000_000;
+        if (type == DatabaseType.Snowflake) {
+            // clean up: the schemas the setups made (in the account's database, beside the workspace), those only
+            // that were not there before this run; then the workspace, dropped by its close
+            List<String> dropped = new ArrayList<>();
+            try (Statement st = db.createStatement(); ResultSet rs = st.executeQuery("SHOW SCHEMAS")) {
+                List<String> now = new ArrayList<>();
+                while (rs.next()) {
+                    now.add(rs.getString("name"));
+                }
+                for (String n : now) {
+                    if (!schemasBefore.contains(n) && !n.equals(workspace)) {
+                        dropped.add(n);
+                    }
+                }
+            }
+            for (String n : dropped) {
+                try (Statement st = db.createStatement()) {
+                    st.execute("DROP SCHEMA IF EXISTS \"" + n.replace("\"", "\"\"") + "\" CASCADE");
+                }
+            }
+            System.out.println("schema switches after CREATE SCHEMA: " + schemaSwitches);
+            System.out.println("cleanup: dropped the run's own schemas " + dropped + ", then the workspace " + workspace);
+            db.close();
+        }
         int distinct = stmtOutcome.size();
         long distinctOk = stmtOutcome.values().stream().filter(v -> v.startsWith("ok")).count();
         try (PrintWriter w = new PrintWriter(Files.newBufferedWriter(out.resolve("summary.txt")))) {
@@ -220,6 +305,9 @@ public final class SetupReplay {
                     refFailed, unreadSent);
             w.printf(Locale.ROOT, "distinct statements %d, ok %d%n", distinct, distinctOk);
             w.printf(Locale.ROOT, "elapsed %d ms%n", ms);
+            if (!schemaSwitches.isEmpty()) {
+                w.printf(Locale.ROOT, "after CREATE SCHEMA: %s%n", schemaSwitches);
+            }
             w.println();
             w.println("failures by kind (count of sends):");
             failureKinds.entrySet().stream().sorted((a, b) -> b.getValue() - a.getValue())
@@ -233,6 +321,21 @@ public final class SetupReplay {
         System.out.println(Files.readString(out.resolve("summary.txt")));
         System.exit(0);
     }
+
+    /** Design A: main's harness adaptation (HarnessText's DuckDB and Postgres over RawSqlBoundary), which build 8 moved
+     *  unchanged into the product's two dialects (H2Text); every other database the text as written. */
+    static String designA(DatabaseType type, String sql) {
+        return switch (type) {
+            case DuckDB -> com.legend.compat.RawSqlBoundary.translated(sql, t -> t, b -> b);
+            case Postgres -> com.legend.compat.RawSqlBoundary.translated(sql,
+                    t -> t.replaceAll("(?i)\\bDOUBLE\\b(?!\\s+PRECISION)", "DOUBLE PRECISION")
+                            .replaceAll("(?i)\\bTINYINT\\b", "SMALLINT"),
+                    b -> b.toLowerCase(Locale.ROOT));
+            default -> sql;
+        };
+    }
+
+    private static final Set<String> NOW_FILLED = new LinkedHashSet<>();
 
     private static final Map<String, SqlDdl.CreateTable> DECLS = new LinkedHashMap<>();
 
@@ -275,8 +378,23 @@ public final class SetupReplay {
         String dbName = (decl.schema() == null ? "" : dialect.storedName(decl.schema(), decl.quoting().schema()) + ".")
                 + dialect.storedName(decl.table(), decl.quoting().table());
         try {
-            List<String> a = rows(ref, "SELECT * FROM " + refName, decl);
+            List<String> a;
+            try {
+                a = rows(ref, "SELECT * FROM " + refName, decl);
+            } catch (Exception gone) {
+                // dropped again within the test's own statements (a DROP SCHEMA ... CASCADE): nothing to compare
+                try {
+                    rows(db, "SELECT * FROM " + dbName, decl);
+                } catch (Exception alsoGone) {
+                    return null;
+                }
+                return key + ": gone on H2, still here";
+            }
             List<String> b = rows(db, "SELECT * FROM " + dbName, decl);
+            if (NOW_FILLED.contains(key)) {
+                // a table filled with CURRENT_TIMESTAMP(): the clocks differ, the row count is compared
+                return a.size() == b.size() ? null : key + ": " + a.size() + " vs " + b.size() + " rows (now-filled)";
+            }
             if (a.equals(b)) {
                 return null;
             }

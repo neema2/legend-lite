@@ -240,7 +240,14 @@ public final class H2Reader {
             if (head.word("create")) {
                 next();
                 if (accept("table")) {
-                    return createTable();
+                    return createTable(false);
+                }
+                if ((peek().word("temporary") || peek().word("local") || peek().word("global"))) {
+                    while (accept("local") || accept("global") || accept("temporary")) {
+                        // H2's CREATE [LOCAL|GLOBAL] TEMPORARY TABLE
+                    }
+                    expect("table");
+                    return createTable(true);
                 }
                 if (accept("schema")) {
                     accept("if");
@@ -288,6 +295,16 @@ public final class H2Reader {
                 }
                 throw new Unread("DROP " + peek().text().toUpperCase(Locale.ROOT));
             }
+            if (head.word("delete")) {
+                next();
+                expect("from");
+                Qualified q = qualified();
+                if (peek().word("where")) {
+                    throw new Unread("DELETE ... WHERE");
+                }
+                end();
+                return new SqlDml.DeleteAll(q.schemaText(), q.table().text(), q.quoting());
+            }
             if (head.word("insert")) {
                 next();
                 expect("into");
@@ -296,7 +313,7 @@ public final class H2Reader {
             throw new Unread(head.text().toUpperCase(Locale.ROOT) + " (not a setup statement this reader reads)");
         }
 
-        Object createTable() {
+        Object createTable(boolean temporary) {
             if (accept("if")) {
                 expect("not");
                 expect("exists");
@@ -333,7 +350,7 @@ public final class H2Reader {
                 }
                 cols = keyed;
             }
-            return new SqlDdl.CreateTable(q.schemaText(), q.table().text(), q.quoting(), cols);
+            return new SqlDdl.CreateTable(q.schemaText(), q.table().text(), q.quoting(), cols, temporary);
         }
 
         /** H2's rule: a quoted name is its text, a bare one its text in upper case. */

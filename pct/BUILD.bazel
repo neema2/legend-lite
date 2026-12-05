@@ -1310,7 +1310,7 @@ test_suite(
 legend_java_binary(
     name = "spike_setup_replay",
     testonly = True,
-    srcs = ["spike/SetupReplay.java"],
+    srcs = ["spike/SetupReplay.java", "spike/SnowflakeSchemaProbe.java"],
     data = _POSTGRES_DATA + [
         "@embedded_mariadb//:mariadb",
         "@embedded_mariadb//:mariadb/MARIADB_ROOT",

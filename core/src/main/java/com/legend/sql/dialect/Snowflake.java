@@ -276,6 +276,20 @@ public class Snowflake extends AnsiSqlRenderer {
     // Lexical: identifiers, literals, types
     // ==================================================================
 
+    /** SPIKE (claude/spike-setup-sql-f4703r; never lands): Snowflake's CREATE SCHEMA also makes the new schema the
+     *  session's current one (probed 2026-12-05: a qualified name and an anonymous block move it too; IF NOT EXISTS of a
+     *  schema already there does not; no session parameter turns it off). Written as one block that puts the session
+     *  back in the schema it began in, so a later unqualified table stays in the session's own schema. */
+    @Override
+    public String render(com.legend.sql.SqlDdl ddl) {
+        if (ddl instanceof com.legend.sql.SqlDdl.CreateSchema cs) {
+            return "EXECUTE IMMEDIATE $$ DECLARE s VARCHAR DEFAULT CURRENT_SCHEMA(); BEGIN CREATE SCHEMA IF NOT EXISTS "
+                    + storedName(cs.schema(), cs.quoted()) + "; IF (s IS NOT NULL) THEN EXECUTE IMMEDIATE 'USE SCHEMA \"' || :s || '\"'; END IF;"
+                    + " END; $$";
+        }
+        return super.render(ddl);
+    }
+
     /** Every identifier quoted (an unquoted one folds to upper case); a quote-bearing declaration ({@code "date"}) is
      *  already its own spelling. */
     @Override
