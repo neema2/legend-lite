@@ -514,7 +514,8 @@ public final class UpstreamTestBodies {
 
     /** A row's cells equal to a written list, column by column: {@code $row.c0 == v0 && $row.c1->isEmpty() && ...}
      *  ({@code ^TDSNull()} written for a column with no value), typed by the type-checker. Null (the read left as
-     *  written) unless the list has one element a column, each one value of its column's type. */
+     *  written) unless the list has one element a column, each one value (of its column's type, or compared as written,
+     *  Any, by its run-time type). */
     private static @com.legend.base.Nullable TypedSpec cellByCell(com.legend.TypedQuery typed,
             com.legend.compiler.spec.SpecCompiler specs, com.legend.compiler.spec.typed.TypedVariable row,
             TypedSpec written) {
@@ -541,11 +542,19 @@ public final class UpstreamTestBodies {
                 conditions.add(call("isEmpty", cellOfRow));
             } else if (cell.info().type().equals(column.type())
                     && cell.info().multiplicity().equals(com.legend.compiler.element.type.Multiplicity.Bounded.ONE)) {
-                // (a cell of another type than its column's -- a String property mapped to an INT column, written as the
-                // Integer the database returns -- stays as written: typed through the edition, the comparison stands
-                // in the test's own code, where legend-engine's equality is legend-pure's and a String against an
-                // Integer is false; measured 2026-12-05 on the corpus's tree::testJoinIsolationDeeper)
                 conditions.add(call("equal", cellOfRow, var("lite__cell" + j)));
+                bindings.put("lite__cell" + j, cell.info());
+                nodes.put("lite__cell" + j, cell);
+            } else if (cell.info().multiplicity().equals(com.legend.compiler.element.type.Multiplicity.Bounded.ONE)) {
+                // a cell of another type than its column's -- a String property mapped to an INT column, written as the
+                // Integer the database returns: the row's value as written (Any), compared by its run-time type and
+                // value (the orchestrator's form, 2026-12-05; the corpus's tree::testJoinIsolationDeeper x2 pass so on
+                // both lanes. Compared at the column's declared String, legend-engine's equality outside a store query
+                // is legend-pure's and a String against an Integer is false: measured the same day)
+                conditions.add(call("equal", call("cast", cellOfRow,
+                        new com.legend.protocol.spec.TypeAnnotation.Named(
+                                new com.legend.protocol.TypeExpression.NameRef("meta::pure::metamodel::type::Any", null))),
+                        var("lite__cell" + j)));
                 bindings.put("lite__cell" + j, cell.info());
                 nodes.put("lite__cell" + j, cell);
             } else {
