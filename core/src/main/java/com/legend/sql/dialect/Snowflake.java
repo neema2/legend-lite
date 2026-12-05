@@ -297,8 +297,11 @@ public class Snowflake extends AnsiSqlRenderer {
         if (quotedIdentifier(name, '"')) {
             return name;
         }
-        return delimited(name);
+        // SPIKE (-Dspike.snowflake.upper=true): a bare name folded to upper case, as Snowflake and H2 fold it
+        return delimited(UPPER ? name.toUpperCase(java.util.Locale.ROOT) : name);
     }
+
+    private static final boolean UPPER = Boolean.getBoolean("spike.snowflake.upper");
 
     /** A CTE's name quoted as every identifier is: written bare it folds to upper case, and a reference written as a
      *  table is quoted -- the database judge's verdict read its CTEs so and was refused "Object '"__se"' does not
