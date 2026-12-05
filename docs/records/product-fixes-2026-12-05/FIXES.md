@@ -10,7 +10,7 @@ Branch `claude/product-fixes-f4703r`, from `main` at 837c14a5. One commit per de
 | Theme N tests found to be legend-engine's departures or its SQL text, not lite defects | **6 of 6**: 5 assert legend-engine's SQL text, 1 is legend-engine binding a lambda to the outer row (each written up as a case below) |
 | Verdicts moved | **0** in the round: the corpus on DuckDB and H2 holds its rosters, and core, PCT DuckDB and PCT channel B are green on both commits. The two seeded tests (A1, A2) now give Pure's answer; they are judged empty-to-empty in the corpus as committed, so their verdict does not move |
 | Lean-SQL pins moved down (re-pinned in the A2 commit) | 33 core rows, 31 corpus rows (DuckDB and H2) |
-| Lean-SQL pins that would move UP (held at their old values; the orchestrator has put them to the user) | **10 corpus rows**: 5 families on DuckDB and the same 5 on H2 (listed below) |
+| Lean-SQL pins moved UP | **10 corpus rows**: 5 families on DuckDB and the same 5 on H2 (listed below). Held at first, then raised on the user's ruling of 2026-12-05, "Yes on Sql pins" (`docs/records/honest-verdicts-2026-12-05/RULINGS.md`, ruling 4, on `claude/c07-wip-z7trsb` at 792e84a9) |
 | New core tests | `exec/EmptySideOrderingTest`, `exec/DatedEmbeddedPropertyTest` (H2, DuckDB, SQLite; each fails on `main`) |
 
 ## A2. An ordering on an empty side, under a NOT
@@ -219,9 +219,11 @@ answers are pinned by the core tests over the same shapes with the spike's rows.
 - `//spec:update_lean_sql_corpus_duckdb` and `_h2`: **31 rows down** (DuckDB and H2), the same cause. A1 moves no row
   down.
 
-### Up: 10 corpus rows HELD at their old values, for the user's word (the orchestrator, 2026-12-05)
+### Up: 10 corpus rows, raised on the user's ruling of 2026-12-05, "Yes on Sql pins"
 
-`//spec:lean_sql_corpus_duckdb` and `_h2` stay red on exactly these rows. Each grows because an answer is now right.
+Held at their old values in the two fix commits, then raised in a commit of their own. Each row carries a dated `#` line
+in `spec/src/test/resources/rcorpus/lean-sql-baseline.tsv` citing the ruling (RULINGS.md, ruling 4, on
+`claude/c07-wip-z7trsb` at 792e84a9) and the row's reason. `//spec:lean_sql_corpus_duckdb` and `_h2` pass. Each grows because an answer is now right.
 The measured values are those of the branch's tip.
 
 | Family | DuckDB chars | H2 chars | Commit | Why |
