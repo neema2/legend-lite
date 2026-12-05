@@ -54,3 +54,36 @@ Each answers a question put to the user that afternoon, with the recommendation 
    DuckDB and H2 (10 rows): aggregationAware objectGroupBy (the missing date window), tdsContains (the test's own
    `toOne()` now checked), resultSourcing, mapping::union and projection::functionvariables (two empty sides now equal,
    the ruled rule). On `claude/product-fixes-f4703r`.
+
+## Rulings of 2026-12-05, later (the user's words: "Yes amend s131 and widen lite refusal", "Yes on runtime error raised in it's turn")
+
+5. **"Yes amend s131 and widen lite refusal."** This replaces retiring `ScanOrder` alone, which would have failed 11
+   DuckDB corpus tests. All 11 run a query with no sort, assert the row count, and check rows by position
+   (`$tds.rows->at(i).values`). Upstream's expected rows are in the order H2 happens to return them. `ScanOrder` made
+   DuckDB match by adding an `ORDER BY` on the table's physical row order to the test's SQL, so the test ran SQL the
+   product does not run.
+   - **The rule (S131, amended).** Where the database is free to choose the order, a test passes if some order the
+     database may return would pass it. This is the rule already behind S131's multiset and A12's tied rows.
+   - **At the compatibility doors.**
+     - Position reads that cover every row (n rows, `at(0)` to `at(n-1)`) become one `assertSameElements` of the
+       written rows against the rows. This covers 9 of the 11.
+     - Position reads that cover only some rows become "these rows are among the rows": the written rows are a
+       sub-multiset. This covers the two `tree` tests, which check 2 of 3 rows.
+   - **What runs.** The product's SQL is unchanged, with no `ORDER BY`. `ScanOrder` is deleted for both judges.
+   - **In lite's edition.** The planner refuses a test assert that reads unsorted rows by position (`at(n)`,
+     `first()`), naming the two fixes. `OrderedAsserts` recorded this case as not reached until now. The door and the
+     refusal share one walk, so the door rewrites exactly what lite refuses. Product queries are unchanged.
+   - **Measured first.** Any lite, core or PCT test the widened refusal would refuse goes to the user before it lands.
+6. **"Yes on runtime error raised in it's turn."** A test statement whose planning raises an error that Pure raises
+   when the expression runs is planned as that raise at its turn. The earlier asserts report, and an `assertError`
+   catches it. Any other planning error still refuses the body.
+   - **The user's question: "can that only be to match upstream editions or has to be for everything".** Answered: for
+     everything.
+   - **It applies the user's own ruling of 2026-11-21, "D".** Every error kind states, from Pure's sources, whether
+     Pure raises it while compiling or while running (`CompileKind.atRun`). On the judge's road it is applied today in
+     every edition (`HostSides.planChecked`, `Failures.atItsTurn`); F2 only makes the written road do the same.
+   - **An edition-only form would need a flag.** The test planner would have to ask "am I upstream?", which the
+     one-seam rule forbids: only the type-checker reads the edition. Where lite means something else (comparing two
+     types is a compile error in lite), the type-checker already decides whether there is an error at all.
+   - **It suits lite's own tests.** A real compile error (a wrong type, an unknown property) still refuses the whole
+     body in every edition. Product queries still refuse at planning, whatever the error.
