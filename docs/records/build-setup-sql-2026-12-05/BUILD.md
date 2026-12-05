@@ -12,7 +12,7 @@ and nothing falls back to the text as written.
 |---|---|---|---|
 | `//spec:corpus_duckdb`: pass / fail / skipped of 2,613 | 2,282 / 276 / 5 | 2,281 / 277 / 5 | **1 test, pass to fail: `ddl::dropAndCreateTable`** (case 1 below); the roster test `update_rcorpus_duckdb_0_test` fails on that line alone; the roster is not moved |
 | `//spec:corpus_h2` | 2,153 / 411 / 5, rosters | the same, every roster byte-identical | none |
-| `//spec:corpus_on_postgres` (measured only, no roster) | **does not finish**: `OutOfMemoryError` in Postgres's list rendering (`Postgres.listTransform` -> `unnest`), one statement's text past Java's largest array (`Required array length 2147483642 + 74`) at 4 GB and again at 9 GB, before any verdict is printed (a host assert's side, `JudgePlans.rowsPlan`). Last recorded whole run: 1,883 / 716 / 14 on main `86bbe71e` (docs/GATES.md) | 0 / 2,613 / 0: every test's package setup refuses H2's `TIMESTAMP(9)` (S181, part 3), so no test reaches the statement that overflows | every test that passed on Postgres now fails at setup (part 3's cost) |
+| `//spec:corpus_on_postgres` (measured only, no roster; 2,611 tests, the two that overflow on main left out) | 622 / 1,984 / 5 (whole, it does not finish: two tests overflow Postgres's list rendering, part 3) | **0 / 2,612 / 0** as committed (the declaration refused). **Measured, not landed:** the value form 0 / 2,612; **the engine form (the user's ruling for legend-engine's edition) 621 / 1,985 / 5** | as committed, every pass lost; under the engine form one verdict moves, `ddl::dropAndCreateTable` (case 1) |
 | `//core:core_tests` | green | 23 of 23 pass | none |
 | `//pct:pct_duckdb` (5 suites), `//pct:pct_channel_b` (every suite, ledgers, guards) | green | all pass | none |
 | `//core:guardrails`, `//test-runner:guardrails` | green | green | none |
@@ -128,23 +128,103 @@ INSERT ... VALUES, DELETE) into the product's MIR. It refuses everything else by
 column, a time zone, a constraint, a column option, INSERT ... SELECT, and any function but `CURRENT_TIMESTAMP`, `NOW`,
 `LOCALTIMESTAMP` and `CAST`. Its 3 refusal sites are registered with `SystemSqlTextRatchetTest`.
 
-## Part 3: `TIMESTAMP(9)` is settled by S181 ("refused, never cut", ruled 2026-11-10)
+## Part 3: `TIMESTAMP(9)`, S181, and the user's ruling of 2026-12-05 (item 7)
 
-The reader reads H2's `TIMESTAMP(p>6)` as the product's `TIMESTAMP_NS`. Postgres's, MariaDB's and MySQL's dialects
-refuse that column by name ("a TIMESTAMP_NS column: <database> keeps microseconds"). DuckDB, H2, ClickHouse, Trino and
-Snowflake write their own nanosecond type. `ForeignSqlTest` pins both.
+**What the branch does (part 3, as committed).** The reader reads H2's `TIMESTAMP(p>6)` as the product's `TIMESTAMP_NS`.
+Postgres's, MariaDB's and MySQL's dialects refuse that column's DECLARATION by name ("a TIMESTAMP_NS column: <database>
+keeps microseconds"). The orchestrator's correction: S181 rules on VALUES ("a date-time with more fraction digits than its
+target keeps is REFUSED, never cut"), and declaring a column cuts nothing.
 
-**Its cost per database:**
+**The user's ruling, 2026-12-05** (item 7 of `docs/records/honest-verdicts-2026-12-05/RULINGS.md` on
+`claude/c07-wip-z7trsb`, `d1e8b513`): "Well the upstream compatibility editions can cut if that's what pure/engine do,
+we should not cut timestamps in lite though".
 
-| Database | What `TIMESTAMP(9)` blocks |
-|---|---|
-| Postgres, the corpus lane, exact | **every test: 0 of 2,613 pass** (main does not finish, see the numbers; its last whole run passed 1,883). The corpus's shared `createTablesAndFillDb` declares `tradeTable.settlementDateTime TIMESTAMP(9)`, and a package's setup stops at its first refusal. 1,428 tests fail at that setup alone, and the rest at it and their own package's setup. |
-| Postgres, the replay | 342 of 428 segments' first failure; 974 refused sends, with 9,758 `relation "tradetable" does not exist` after them. With `TIMESTAMP(9)` read as a plain `TIMESTAMP` (the spike's variant, which cuts the digits S181 refuses to cut), the approximate count of tests whose setup ran went from 135 to 2,548. Counting the segments that stop first at the refusal as clean gives an upper bound of 2,588. |
-| MariaDB, the replay | 342 of 351 failed segments stop first at the refusal (the other 9 at a name longer than MariaDB's 64 characters). Lifting it would let at most 2,576 tests' setup run (upper bound, against 123 now). |
-| MySQL, the replay | As MariaDB's, number for number: 342 of 351 failed segments stop first at the refusal; at most 2,576 tests' setup would run if it were lifted. MySQL's refusal is MariaDB's, its parent dialect, and names "MariaDB" (a wording nit). |
+- Lite's edition: never cut, refused by name.
+- legend-pure's edition: it keeps every digit, so it refuses like lite.
+- legend-engine's edition: the value is sent whole and the database holds it as it does.
 
-What would lift it is S181's own feature-list item ("refuse for now and put this on feature list", its cost ruling of
-2026-11-11): a nanosecond column where the database has none. It is not built here.
+The corpus runs in legend-engine's edition.
+
+**Three forms measured, NONE landed** (the experiment: `value-form.diff`, applied, measured and reverted):
+
+- **The value form (lite's and legend-pure's).** On Postgres, MariaDB and MySQL a `TIMESTAMP_NS` column is written as
+  the database's finest date-time (`TIMESTAMP`, `DATETIME(6)`), and its kept digits (`nanosecondColumnDigits`) are 6.
+  A cell with a non-zero digit past 6 is refused by name, the column's kind read from the script's own CREATE.
+- **The engine form (legend-engine's).** The same column type, and the value is sent whole. In a build, the
+  type-checker would make the call legend-engine's own `executeInDb`. The experiment stands for that function's
+  meaning with a property, `-Dlegend.valueform=engine`; no door or edition is read below the type-checker.
+- **The marked-tables form.** A refused statement marks the tables it writes, and only tests that read them fail. It
+  was started and dropped on the orchestrator's word. It matters only for lite's and legend-pure's code with raw setup
+  text, which the corpus does not have: **a follow-up**. Measured that far, it lets `createTablesAndFillDb` run on
+  Postgres, and the lane then meets the overflow below.
+
+**The setup that decides it.** `createTablesAndFillDb` (`relationalSetUp.pure:1294-1317`), which nearly every corpus
+test runs, creates `tradeTable` and `weightedTradeTable` with `settlementDateTime TIMESTAMP(9)`. It then inserts
+`'2014-12-04 15:22:23.123456789'` into both. The store declares that column plain `TIMESTAMP`.
+
+**The Postgres corpus** (`//spec:corpus_on_postgres`, 2,611 tests: the two that overflow on main are left out of
+every run, see below):
+
+| Form | pass / fail / skipped | Against main |
+|---|---|---|
+| main `837c14a5` | 622 / 1,984 / 5 | (about 1,050 of its failures are sql-text asserts whose referee declined: "h2 driver not on classpath", this binary's own gap, the same on every form) |
+| this branch (the declaration refused) | 0 / 2,612 / 0 | every pass lost |
+| the value form (lite's) | 0 / 2,612 / 0: 2,575 refused at `createTablesAndFillDb`'s INSERT | every pass lost |
+| **the engine form (legend-engine's)** | **621 / 1,985 / 5** | **one verdict moves: `ddl::dropAndCreateTable`, pass to fail.** It is case 1 again: Postgres labels `count(*)` `count`, and the test reads `COUNT(*)` |
+
+**The replay** (segments whose setup ran clean, of 428; the approximate corpus tests whose setup ran, of 2,613):
+
+| Database | This branch | Value form | Engine form | What the database stores for `15:22:23.123456789` (read back) |
+|---|---|---|---|---|
+| Postgres | 85; 135 | 85 (988 cells refused) | **418; about 2,548**, rows differing from H2's only in that value and the Boolean-as-text cell | `15:22:23.123457`: **rounds** |
+| MariaDB | 77; 123 | (not rerun) | **387; about 2,212** | `15:22:23.123456`: **truncates** |
+| MySQL | 77; 123 | (not rerun) | **387; about 2,212** | `15:22:23.123457`: **rounds** |
+
+**The value form's refusals, by cell.** 988 sends: `tradeTable` 502 and `weightedTradeTable` 486. They are
+`createTablesAndFillDb`'s row 7 in each, plus four rows of `retrieveDateWithTimeZone`, `strictdate::testGet`,
+`testSubAggregationCountOnlyOnRelationMapping` and `testAutoInferPKEmptyForAggregate` (`'2016-…T21:00:00.123456789'`).
+The first refusal stops 342 of the 428 segments.
+
+**Product paths that make a `TIMESTAMP_NS` column (item 1), and what the value or engine form would change:**
+
+- A store's `TIMESTAMP_NS` declaration (lite's grammar extension: `RelationalDataType.TimestampNs`, `StoreCompiler`).
+  Its DDL comes from `setup.Ddl` for a connection's or a project's test data (`CsvSeed`, `RowLoad`) and the edge's
+  test-data routes. **This would change:** on Postgres, MariaDB and MySQL that DDL is refused by name today; under
+  either form it is created as microseconds. Under the value form `RowLoad` refuses a cell past 6 digits (its kept
+  digits for the kind go 9 -> 6); under the engine form the database rounds or truncates as above.
+- A `createTempTable` of a metamodel `TimestampNs` column (`EffectPlanner`): the same.
+- The graph island's nanosecond property (`GraphEdges`, `CypherToPure`): it reads the column; its nanosecond parts
+  are refused by name on a microsecond engine whatever the DDL.
+- `JdbcDecode` reads a `TIMESTAMP_NS` column as a date-time on every form.
+- The reader of H2's text (this build): the only path the corpus exercises.
+
+**Item 3: should a query LITERAL or PARAMETER in legend-engine's edition take the same function?** S181 refuses them
+today in every edition (`AnsiSqlRenderer.keptFraction`, `RowLoad`, `PlanRunner`'s raise).
+
+- In the corpus on Postgres: **5 tests**, refused the same on main and under the engine form:
+  - `mapping::dates::datetime::retrieveDateWithTimeZone`, `datetime::testGet` and `datetime::testQuery`;
+  - `mapping::relation::testDateTimeInclusiveRangeQuery`;
+  - `projection::filter::dates::adjust::testAdjustWithMicroseconds`.
+
+  Each is a literal `2014-12-04T15:22:23.123456789` or `2016-02-05T21:00:00.123456789`. Under the same function they
+  would be sent whole, and their verdicts would be the database's.
+- In PCT: 9 tests on each of Postgres, MySQL, MariaDB, BigQuery and Databricks, 45 expected-failure entries
+  (`testDatePart`, grammar `testDateCompare`, and seven `timeBucket::dateTime` tests). These are legend-pure's own tests,
+  so under the ruling legend-pure's edition keeps refusing them. They move only if PCT ran in legend-engine's edition.
+- legend-engine's door (`pure/v1`, `generatePlan`): a query of such a literal on those databases would be sent whole.
+  This is a product change, for the user.
+- Not built.
+
+**The pre-existing product defect found here: Postgres's list rendering overflows** (on main too; not fixed in this
+build).
+
+- Two corpus tests run out of memory while their statement is written:
+  `meta::relational::functions::sqlQueryToString::debugPrint::testSomeAST_thenIsWrapped` and
+  `...::testWhenCaseEqualBooleanLit_thenBothWrapped`. Each was found by running every `debugPrint` test alone on main.
+- The stack: `Postgres.listTransform` -> `overElements` -> `elementsFrom` -> `unnest`, in a host assert's side
+  (`JudgePlans.rowsPlan`). One statement's text grows past Java's largest array: "Required array length 2147483642 +
+  74 is too large" at 9 GB, `Java heap space` at 4 GB.
+- The whole Postgres lane cannot finish on main while either test is in it.
 
 ## Part 4: "handled" means "stored the same" (the audit's M3)
 
@@ -333,7 +413,7 @@ word.**
 | DuckDB corpus `meta::relational::tests::ddl::dropAndCreateTable` | pass (the regex aliased the label) | fail (DuckDB's own label, case 1) |
 | `//spec:corpus_duckdb`'s roster test `update_rcorpus_duckdb_0_test` | pass | fail on that one line (the roster is not moved) |
 | `//compatibility/test-runner:guardrails`, `CoreContractLedgerTest` | pass | fail: +31, +1 (case 2; the pin is not moved) |
-| `//spec:corpus_on_postgres` (no roster) | does not finish (an `OutOfMemoryError`, at 4 GB and 9 GB); last whole run 1,883 / 716 / 14 (`86bbe71e`) | 0 / 2,613 / 0 (part 3) |
+| `//spec:corpus_on_postgres` (no roster; 2,611 tests) | 622 / 1,984 / 5 | 0 / 2,612 / 0 as committed; under the engine form 621 / 1,985 / 5, the one move `ddl::dropAndCreateTable` pass to fail |
 | Every other target in part 7 | pass | pass |
 
 ## How to rerun; what is in this directory
@@ -342,7 +422,12 @@ word.**
 - `replay/<database>/`: the replay's `summary.txt`, `tests.tsv`, `tables.tsv` and `statements.tsv` (gzipped).
 - `capture-duckdb.tsv.gz`: the replay's input, the DuckDB corpus's captured setup statements.
 - `corpus2-elapsed.txt`: the corpus's run order, the input of `unblocked.py`.
-- `tools/`: `build_replays.sh`, `measure.sh`, `unblocked.py`, `stored_same.py`.
+- `tools/`: `build_replays.sh`, `measure.sh`, `unblocked.py`, `stored_same.py`; S181's chains, `measure-value-form.sh`,
+  `measure-engine-form.sh` and `measure-engine-form2.sh`.
+- `s181/`: the experiment (`value-form.EXPERIMENT.diff`: the value form, the engine form under
+  `-Dlegend.valueform=engine` and the marked-tables form under `=marks`; never committed to code), its run logs, its
+  replays (`vf-value-Postgres`, `ef-engine-{Postgres,MariaDB,MySQL}`) and the two tests that overflow Postgres's list
+  rendering on main (`postgres-overflowing-tests.txt`).
 - The replay: `bazel build //pct:setup_replay`, copy the binary and its runfiles where an unprivileged user reads them,
   then `build_replays.sh <bin dir> <label> <database>[:max]...` (the embedded servers refuse root).
 - The Postgres lane: `bazel run --run_under="env TEST_TMPDIR=<dir> HOME=<dir> $PWD/tools/postgres/as_unprivileged.sh
