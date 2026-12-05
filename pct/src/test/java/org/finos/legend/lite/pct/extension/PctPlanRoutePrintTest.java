@@ -108,9 +108,10 @@ class PctPlanRoutePrintTest {
         java.util.Map<String, String> answers = new java.util.LinkedHashMap<>();
         answers.put("|%2014-01-01T00:00:00.000+0000->toString()", "2014-01-01T00:00:00.000+0000");
         answers.put("|%2014-01-01T00:00:00.000+0000->adjust(1, meta::pure::functions::date::DurationUnit.DAYS)->cast(@DateTime)"
-                + "->toString()", "2014-01-02T00:00:00+0000");
+                + "->toString()", "2014-01-02T00:00:00.000+0000");   // (the datetime-precision spike, round 3: adjust keeps
+        // its input's digits, legend-pure's print; trimmed to the second until then, S118)
         answers.put("|%2014-01-01T10:20:30.250+0000->adjust(1, meta::pure::functions::date::DurationUnit.HOURS)->cast(@DateTime)"
-                + "->toString()", "2014-01-01T11:20:30.25+0000");
+                + "->toString()", "2014-01-01T11:20:30.250+0000");
         answers.put("|%2014-01-01T10:20:30.123456+0000->adjust(2, meta::pure::functions::date::DurationUnit.SECONDS)->cast(@DateTime)"
                 + "->toString()", "2014-01-01T10:20:32.123456+0000");
         answers.put("|%2014-01-01T10:20:30.123+0000->adjust(1, meta::pure::functions::date::DurationUnit.DAYS)->cast(@DateTime)"

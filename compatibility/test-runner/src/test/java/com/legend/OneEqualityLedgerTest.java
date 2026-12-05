@@ -239,7 +239,9 @@ class OneEqualityLedgerTest {
     // 13,831 put to the user counted SqlTextReads twice, -144; the door at 982 lines, which it was before build 1's
     // second and third audits and the ruling on its nonExecutable post-processor grew it to 1,154, +172; and
     // SqlTextVerdicts at 430, which build 1's audits brought to 428, -2: 13,831 - 144 + 172 - 2 = 13,857.)
-    private static final int LINES = 13_857;
+    // 13,857 -> 13,854 (2026-12-05, the datetime-precision spike's round 3, a shrink, measured): MixedEncoding's
+    // date-time slot kind read from the type-checker's stated digits, where three literal-only copies were
+    private static final int LINES = 13_854;
 
     /** The ceiling of the CLEAN equality's own classes ({@link #CLEAN_EQUALITY}), counted apart from the
      *  old code (the user, 2026-11-28: "Yes own pin for new classes"; the ceiling ruled the same day with the design,

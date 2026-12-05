@@ -130,13 +130,15 @@ class PureRelationTextParityTest {
         String hours = "->adjust(1, meta::pure::functions::date::DurationUnit.HOURS)->cast(@DateTime)";
         java.util.Map<String, String> texts = new java.util.LinkedHashMap<>();
         java.util.Map<String, String> lites = new java.util.LinkedHashMap<>();
-        texts.put("%2014-01-01T10:20:30.250+0000" + hours, "2014-01-01T11:20:30.25+0000");
+        // (the datetime-precision spike, round 3: a computed date-time whose digits the type-checker states prints at
+        // them, legend-pure's print -- .250 and .000 where the pinned SQL composition's trim wrote .25 and none, S118)
+        texts.put("%2014-01-01T10:20:30.250+0000" + hours, "2014-01-01T11:20:30.250+0000");
         lites.put("%2014-01-01T10:20:30.250+0000" + hours, "2014-01-01T11:20:30.250000000Z");
         texts.put("%2014-01-01T10:20:30+0000" + hours, "2014-01-01T11:20:30+0000");
         lites.put("%2014-01-01T10:20:30+0000" + hours, "2014-01-01T11:20:30.000000000Z");
         texts.put("%2014-01-01T10:20:30.123456+0000" + hours, "2014-01-01T11:20:30.123456+0000");
         lites.put("%2014-01-01T10:20:30.123456+0000" + hours, "2014-01-01T11:20:30.123456000Z");
-        texts.put("%2014-01-01T23:00:00.000+0000" + hours, "2014-01-02T00:00:00+0000");
+        texts.put("%2014-01-01T23:00:00.000+0000" + hours, "2014-01-02T00:00:00.000+0000");
         lites.put("%2014-01-01T23:00:00.000+0000" + hours, "2014-01-02T00:00:00.000000000Z");
         try (Connection c = backend.open(PureText.EDGE_CONNECTION)) {
             for (var e : texts.entrySet()) {
