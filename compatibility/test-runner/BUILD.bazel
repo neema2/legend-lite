@@ -72,9 +72,10 @@ legend_java_library(
     deps = [
         "//base", "//json", "//core:builtin", "//core:compiler", "//core:compiler_element_type", "//core:database",
         "//core:diagnostics", "//core:edge", "//core:error", "//core:exec", "//core:execution_plan", "//core:model",
-        "//core:planner", "//core:protocol", "//core:result", "//core:sql", "//core:sql_dialect", "//core:values",
-        "//test-runner:test", "//test-runner:test_execution", "//test-runner:test_plan", "//test-runner:testexec",
-        "//test-runner:testplan",
+        # :parser for the order-free skeletons the door types (UpstreamTestBodies.positionsOrderFree, piece 2A, ruling 5)
+        "//core:parser", "//core:planner", "//core:protocol", "//core:result", "//core:sql", "//core:sql_dialect",
+        "//core:values", "//test-runner:test", "//test-runner:test_execution", "//test-runner:test_plan",
+        "//test-runner:testexec", "//test-runner:testplan",
     ],
     visibility = [
         "//compatibility/test-harness:__pkg__",

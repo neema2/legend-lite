@@ -248,7 +248,7 @@ public final class UpstreamTestBodies {
         }
         List<TypedSpec> out = new java.util.ArrayList<>();
         for (var tuple : tuples.entrySet()) {
-            List<TypedSpec> held = conditions.get(tuple.getValue().get(0));
+            List<TypedSpec> held = java.util.Objects.requireNonNull(conditions.get(tuple.getValue().get(0)));
             int count = tuple.getValue().size();
             out.add(count == 1 ? exists(typed, specs, source, row, held)
                     : atLeast(typed, specs, source, row, held, count));
