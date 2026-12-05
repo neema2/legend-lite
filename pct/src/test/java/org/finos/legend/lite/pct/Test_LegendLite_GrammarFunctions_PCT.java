@@ -70,7 +70,7 @@ public class Test_LegendLite_GrammarFunctions_PCT extends PCTReportConfiguration
     /** The identity tests' pins checked by value (the honest-verdicts build's part 3, 2026-12-05): the instances lite
      *  returns, by class and properties, as each test's own source writes the instance it expects
      *  ({@link IdentityPins}). */
-    private static final java.util.Map<String, java.util.List<String>> BY_VALUE = java.util.Map.of(
+    static final java.util.Map<String, java.util.List<String>> BY_VALUE = java.util.Map.of(
             "testFilterInstance", java.util.List.of("CO_Person(lastName='Smith', firstName='Fabrice')", "CO_Person(lastName='Doe', firstName='Pierre')"),
             "testFirstComplex", java.util.List.of("CO_Firm(legalName='Firm1', employees=[CO_Person(lastName='Smith', firstName='Fabrice')])",
                     "CO_Person(lastName='Doe', firstName='Pierre')"),

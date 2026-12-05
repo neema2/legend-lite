@@ -60,4 +60,18 @@ class ChannelBLedgerTest {
                 Class.forName("com.legend.testexec.IsolatedRun$JudgesDisagree").getSimpleName() + ": ",
                 ChannelBLedger.DISAGREEMENT);
     }
+
+    /** A whole row is the failure's whole detail, normalized: another failure that contains the row's text fails it
+     *  (the honest-verdicts build's audit, 1g, 2026-12-05). */
+    @Test
+    void aWholeRowIsTheWholeDetail() {
+        ChannelB.Outcome o = new ChannelB.Outcome("t::a", ChannelB.Status.FAIL, "x", "Assert failed\n   at @_0030heh  |  |");
+        ChannelBLedger.judge("s", List.of(o), List.of(new ChannelBLedger.Expected("t::a",
+                ChannelBLedger.WHOLE + "Assert failed<NL>at @_  |  |")));
+        AssertionError e = org.junit.jupiter.api.Assertions.assertThrows(AssertionError.class,
+                () -> ChannelBLedger.judge("s", List.of(o), List.of(new ChannelBLedger.Expected("t::a",
+                        ChannelBLedger.WHOLE + "Assert failed"))));
+        assertTrue(e.getMessage().contains("its whole detail, pinned, is: = Assert failed<NL>at @_  |  |"),
+                e.getMessage());
+    }
 }

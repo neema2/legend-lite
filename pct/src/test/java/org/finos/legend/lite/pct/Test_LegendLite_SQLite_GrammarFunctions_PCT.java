@@ -69,7 +69,9 @@ public class Test_LegendLite_SQLite_GrammarFunctions_PCT extends PCTReportConfig
     public static Test suite() {
         return PctCensusGate.wrap("Grammar", wrapSuite(
                 () -> true,
-                () -> PureTestBuilderInterpreted.buildPCTTestSuite(reportScope, expectedFailures, adapter),
+                // the DuckDB lane's identity pins, by value: SQLite fails the same eight tests on identity alone (the audit's 1g, 2026-12-05)
+                () -> IdentityPins.byValue(PureTestBuilderInterpreted.buildPCTTestSuite(reportScope, expectedFailures,
+                        adapter), Test_LegendLite_GrammarFunctions_PCT.BY_VALUE),
                 () -> false,
                 Lists.mutable.empty()));
     }

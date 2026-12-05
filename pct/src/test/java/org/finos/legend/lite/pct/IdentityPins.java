@@ -31,6 +31,20 @@ final class IdentityPins {
     private IdentityPins() {
     }
 
+    /** {@code pins} restricted to {@code tests}, each of which it must name: a lane whose identity failures are a subset
+     *  of the DuckDB lane's holds those alone. */
+    static Map<String, List<String>> only(Map<String, List<String>> pins, String... tests) {
+        Map<String, List<String>> out = new java.util.LinkedHashMap<>();
+        for (String t : tests) {
+            List<String> pin = pins.get(t);
+            if (pin == null) {
+                throw new IllegalStateException("no identity pin names " + t);
+            }
+            out.put(t, pin);
+        }
+        return out;
+    }
+
     /** {@code suite} with each test {@code byValue} names (its function's name, as legend-pure names a PCT case) held to
      *  the instances it lists; a name that matches no test, or more than one, fails by name. */
     static TestSuite byValue(TestSuite suite, Map<String, List<String>> byValue) {
@@ -73,13 +87,18 @@ final class IdentityPins {
 
         @Override
         public void run(TestResult result) {
-            ReturnedInstances.clear();
+            ReturnedInstances.start();
             int failures = result.failureCount() + result.errorCount();
-            inner.run(result);
+            List<String> returned;
+            try {
+                inner.run(result);
+                returned = new ArrayList<>(ReturnedInstances.returned());
+            } finally {
+                ReturnedInstances.stop();
+            }
             if (result.failureCount() + result.errorCount() != failures) {
                 return;   // the expected failure did not hold: legend-pure's runner reported it
             }
-            List<String> returned = new ArrayList<>(ReturnedInstances.returned());
             if (!returned.equals(expected)) {
                 result.startTest(this);
                 result.addFailure(this, new AssertionFailedError(name + ": the identity pin is checked by value, and lite"

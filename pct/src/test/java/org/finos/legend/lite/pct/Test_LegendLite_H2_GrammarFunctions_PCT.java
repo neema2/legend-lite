@@ -62,7 +62,11 @@ public class Test_LegendLite_H2_GrammarFunctions_PCT extends PCTReportConfigurat
     public static Test suite() {
         return PctCensusGate.wrap("Grammar", wrapSuite(
                 () -> true,
-                () -> PureTestBuilderInterpreted.buildPCTTestSuite(reportScope, expectedFailures, adapter),
+                // the DuckDB lane's identity pins of the tests H2 fails on identity alone (its find tests and testMapInstance fail earlier, lite's H2 dialect gaps; the audit's 1g, 2026-12-05)
+                () -> IdentityPins.byValue(PureTestBuilderInterpreted.buildPCTTestSuite(reportScope, expectedFailures,
+                        adapter), IdentityPins.only(Test_LegendLite_GrammarFunctions_PCT.BY_VALUE, "testFilterInstance",
+                        "testFirstComplex", "testMapRelationshipFromManyToMany", "testMapRelationshipFromManyToOne",
+                        "testMapRelationshipFromOneToOne")),
                 () -> false,
                 Lists.mutable.empty()));
     }
