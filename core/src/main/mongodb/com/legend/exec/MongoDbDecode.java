@@ -181,10 +181,11 @@ final class MongoDbDecode {
     /** A BSON date under a timestamp: nine digits, as a database timestamp is read everywhere
      *  ({@link PureDateLiteral#fromDatabaseTimestamp}). */
     private static Object timed(BsonValue v, ExecutionPlan.Column c) {
-        if (v.isDateTime()) {
-            return PureDateLiteral.fromDatabaseTimestamp(utc(v));
-        }
-        return PureDateLiteral.parse(text(v, c).trim().replace(' ', 'T'));
+        PureDateLiteral read = v.isDateTime() ? PureDateLiteral.fromDatabaseTimestamp(utc(v))
+                : PureDateLiteral.parse(text(v, c).trim().replace(' ', 'T'));
+        // a column whose digits the type-checker states: presented at them, as every decoder does (RowDecode.stated;
+        // the datetime-precision spike's round 3, the audit's M-c)
+        return java.util.Objects.requireNonNull(com.legend.result.RowDecode.stated(read, c));
     }
 
     private static LocalDateTime utc(BsonValue v) {
