@@ -98,6 +98,11 @@ round 1 left it, to be replaced by one of:
   (`ExecuteOptions.withCatalogPreloaded`), documented as the test door's input (the corpus's preload, the user's rule of
   2026-12-01). Size: round 1's 1c reverted (about +40 / -45 lines back to `main`), no product change.
 
+**The orchestrator's choice (2026-12-05, after round 2): form (ii).** `main`'s form is kept as a planning input and named
+for what it is: CONNECTION DATA -- the fact that this session's database already holds the system catalog (the model's
+rows committed by a preload), not a question about who is asking. Not built in the spike: it goes into the build,
+where round 1's 1c (the memo read as "a fact of the model") is replaced by it.
+
 ### Item 10: `ProgramKinds` as a hook (the guard unchanged)
 
 `OneSeamLedgerTest` does not list `ProgramKinds`. Counted by grep of main code (the guard counts invocations from the
