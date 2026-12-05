@@ -113,9 +113,8 @@ final class ForeignSql {
     static final class Body {
         private final com.legend.executionplan.DatabaseType target;
         private final SqlDialect dialect;
-        /** Each table's columns in declared order, each its date-time kind, or null for any other. */
-        private final java.util.Map<String, List<java.util.Map.Entry<String, SqlDdl.ColumnType.@com.legend.base.Nullable Kind>>>
-                tables = new java.util.HashMap<>();
+        /** Each table's columns in declared order, each its date-time kind or null, by the table's key (H2's identity). */
+        private final java.util.Map<String, List<SetupTextReader.Column>> tables = new java.util.HashMap<>();
 
         Body(com.legend.executionplan.DatabaseType target, SqlDialect dialect) {
             this.target = target;
@@ -137,7 +136,7 @@ final class ForeignSql {
         String sent(String statement, String writtenFor, Meaning meaning) {
             return switch (placed(statement, writtenFor, target)) {
                 case Placed.AsWritten ignored -> statement;
-                case Placed.Tree(SetupTextReader.Read read) -> written(see(read, meaning));
+                case Placed.Tree tree -> written(see(tree.read(), meaning));
             };
         }
 
@@ -156,14 +155,14 @@ final class ForeignSql {
                 }
                 for (String statement : com.legend.sql.RawSql.splitStatements(sql.text())) {
                     Placed placed = placed(statement, sql.writtenFor(), target);
-                    if (!(placed instanceof Placed.Tree(SetupTextReader.Read read))) {
+                    if (!(placed instanceof Placed.Tree tree)) {
                         throw new IllegalStateException("text written for " + sql.writtenFor() + " on " + target.name()
                                 + " is read or refused, never sent as written");
                     }
-                    out.add(switch (see(read, Meaning.EVERY_DIGIT)) {
-                        case SetupTextReader.Read.Ddl(SqlDdl d) -> new CsvSeed.Step.Schema(d);
-                        case SetupTextReader.Read.Delete(SqlDml.DeleteAll d) -> new CsvSeed.Step.Clear(d);
-                        case SetupTextReader.Read.Insert(SqlDml.InsertValues v) -> new CsvSeed.Step.Values(v);
+                    out.add(switch (see(tree.read(), Meaning.EVERY_DIGIT)) {
+                        case SetupTextReader.Read.Ddl d -> new CsvSeed.Step.Schema(d.ddl());
+                        case SetupTextReader.Read.Delete d -> new CsvSeed.Step.Clear(d.delete());
+                        case SetupTextReader.Read.Insert v -> new CsvSeed.Step.Values(v.insert());
                     });
                 }
             }
@@ -172,33 +171,28 @@ final class ForeignSql {
 
         private String written(SetupTextReader.Read read) {
             return switch (read) {
-                case SetupTextReader.Read.Ddl(SqlDdl d) -> dialect.render(d);
-                case SetupTextReader.Read.Insert(SqlDml.InsertValues v) -> dialect.render(v);
-                case SetupTextReader.Read.Delete(SqlDml.DeleteAll d) -> dialect.render(d);
+                case SetupTextReader.Read.Ddl d -> dialect.render(d.ddl());
+                case SetupTextReader.Read.Insert v -> dialect.render(v.insert());
+                case SetupTextReader.Read.Delete d -> dialect.render(d.delete());
             };
         }
 
-        /** {@code read}, seen: a table's date-time columns recorded, a row's values checked under {@code meaning}. */
+        /** {@code read}, seen: a table's date-time columns recorded, a row's values checked under {@code meaning} --
+         *  each from what the reader read (its own facts on the result), never read back off the product's tree. */
         SetupTextReader.Read see(SetupTextReader.Read read, Meaning meaning) {
             switch (read) {
-                case SetupTextReader.Read.Ddl(SqlDdl.CreateTable ct) -> {
-                    List<java.util.Map.Entry<String, SqlDdl.ColumnType.@com.legend.base.Nullable Kind>> cols =
-                            new ArrayList<>();
-                    for (SqlDdl.Column c : ct.columns()) {
-                        SqlDdl.ColumnType.Kind kind = c.type() instanceof SqlDdl.ColumnType.Plain p
-                                && (p.kind() == SqlDdl.ColumnType.Kind.TIMESTAMP
-                                        || p.kind() == SqlDdl.ColumnType.Kind.TIMESTAMP_FINEST) ? p.kind() : null;
-                        cols.add(new java.util.AbstractMap.SimpleImmutableEntry<>(
-                                c.name().toUpperCase(java.util.Locale.ROOT), kind));
+                case SetupTextReader.Read.Ddl ddl -> {
+                    if (ddl.dropped() != null) {
+                        // a table's key, or a schema's ("S."): every table it held
+                        tables.keySet().removeIf(k -> k.equals(ddl.dropped()) || k.startsWith(ddl.dropped()));
                     }
-                    tables.put(key(ct.schema(), ct.table()), cols);
+                    if (ddl.created() != null) {
+                        tables.put(ddl.created().key(), ddl.created().columns());
+                    }
                 }
-                case SetupTextReader.Read.Ddl(SqlDdl.DropTable dt) -> tables.remove(key(dt.schema(), dt.table()));
-                case SetupTextReader.Read.Ddl ignored -> {
-                }
-                case SetupTextReader.Read.Insert(SqlDml.InsertValues iv) -> {
+                case SetupTextReader.Read.Insert insert -> {
                     if (meaning == Meaning.EVERY_DIGIT) {
-                        check(iv);
+                        check(insert);
                     }
                 }
                 case SetupTextReader.Read.Delete ignored -> {
@@ -207,63 +201,44 @@ final class ForeignSql {
             return read;
         }
 
-        private static String key(@com.legend.base.Nullable String schema, String table) {
-            return ((schema == null ? "" : schema + ".") + table).toUpperCase(java.util.Locale.ROOT);
-        }
-
-        private void check(SqlDml.InsertValues iv) {
-            String table = key(iv.schema(), iv.table());
-            List<java.util.Map.Entry<String, SqlDdl.ColumnType.@com.legend.base.Nullable Kind>> declared =
-                    tables.get(table);
+        private void check(SetupTextReader.Read.Insert insert) {
+            List<SetupTextReader.Column> declared = tables.get(insert.table());
             if (declared == null) {
                 return;
             }
-            List<String> names = new ArrayList<>();
-            if (iv.columns().isEmpty()) {
-                for (var c : declared) {
-                    names.add(c.getKey());
-                }
-            } else {
-                for (String c : iv.columns()) {
-                    names.add(c.toUpperCase(java.util.Locale.ROOT));
+            List<String> names = new ArrayList<>(insert.columns());
+            if (names.isEmpty()) {
+                for (SetupTextReader.Column c : declared) {
+                    names.add(c.name());
                 }
             }
-            for (List<com.legend.sql.SqlExpr> row : iv.rows()) {
+            for (List<@com.legend.base.Nullable String> row : insert.texts()) {
                 for (int i = 0; i < row.size() && i < names.size(); i++) {
                     SqlDdl.ColumnType.@com.legend.base.Nullable Kind kind = kindOf(declared, names.get(i));
-                    String text = dateTimeText(row.get(i));
-                    if (kind == null || text == null) {
+                    String text = row.get(i);
+                    if (kind == null || text == null || !ISO.matcher(text).matches()) {
                         continue;
                     }
                     int kept = kind == SqlDdl.ColumnType.Kind.TIMESTAMP_FINEST ? dialect.finestTimestampDigits()
                             : dialect.timestampColumnDigits();
                     int digits = fractionDigits(text);
                     if (digits > kept) {
-                        throw new com.legend.error.DataError("the table " + table + "'s column " + names.get(i)
-                                + " is " + kind + ", which keeps " + kept + " fraction digits on "
-                                + dialect.getClass().getSimpleName() + ", and its data holds '" + text + "', of "
-                                + digits + ": refused, never cut (S181)");
+                        throw new com.legend.error.DataError("the table " + insert.table() + "'s column " + names.get(i)
+                                + " is " + kind + ", which keeps " + kept + " fraction digits on " + target.name()
+                                + ", and its data holds '" + text + "', of " + digits + ": refused, never cut (S181)");
                     }
                 }
             }
         }
 
-        private static SqlDdl.ColumnType.@com.legend.base.Nullable Kind kindOf(
-                List<java.util.Map.Entry<String, SqlDdl.ColumnType.@com.legend.base.Nullable Kind>> declared,
+        private static SqlDdl.ColumnType.@com.legend.base.Nullable Kind kindOf(List<SetupTextReader.Column> declared,
                 String name) {
-            for (var c : declared) {
-                if (c.getKey().equals(name)) {
-                    return c.getValue();
+            for (SetupTextReader.Column c : declared) {
+                if (c.name().equals(name)) {
+                    return c.dateTime();
                 }
             }
             return null;
-        }
-
-        /** A value's date-time text where it is one: a string, or a string cast to TIMESTAMP, in an ISO shape. */
-        private static @com.legend.base.Nullable String dateTimeText(com.legend.sql.SqlExpr value) {
-            com.legend.sql.SqlExpr v = value instanceof com.legend.sql.SqlExpr.Cast c ? c.value() : value;
-            return v instanceof com.legend.sql.SqlExpr.StringLit s && ISO.matcher(s.value()).matches() ? s.value()
-                    : null;
         }
 
         private static final java.util.regex.Pattern ISO = java.util.regex.Pattern.compile(

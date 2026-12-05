@@ -44,6 +44,6 @@ final class CteReadsAsCtes extends SqlRewriter {
         for (SqlWith.Cte c : w.ctes()) {
             ctes.add(new SqlWith.Cte(c.name(), reads.rewrite(c.query()), c.materialized()));
         }
-        return new SqlWith(ctes, reads.rewrite(w.body()), w.recursive());
+        return w.with(ctes, reads.rewrite(w.body()));
     }
 }

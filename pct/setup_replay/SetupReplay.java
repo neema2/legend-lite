@@ -116,9 +116,9 @@ public final class SetupReplay {
                 Object tree = null;
                 try {
                     tree = switch (SetupTextReader.read(l.sql())) {
-                        case SetupTextReader.Read.Ddl(SqlDdl d) -> d;
-                        case SetupTextReader.Read.Insert(SqlDml.InsertValues v) -> v;
-                        case SetupTextReader.Read.Delete(SqlDml.DeleteAll d) -> d;
+                        case SetupTextReader.Read.Ddl d -> d.ddl();
+                        case SetupTextReader.Read.Insert v -> v.insert();
+                        case SetupTextReader.Read.Delete d -> d.delete();
                     };
                 } catch (RuntimeException unread) {
                     // a statement the reader does not read touches no table this replay can name

@@ -92,7 +92,7 @@ class TestRunnerArchitectureTest {
     @Test
     void theReaderOfSetupTextIsTheTestPlannersAlone() {
         noClasses()
-            .that().doNotHaveFullyQualifiedName("com.legend.testplan.ForeignSql")
+            .that().haveNameNotMatching("com\\.legend\\.testplan\\.ForeignSql(\\$.*)?")
             .and().haveNameNotMatching("com\\.legend\\.testplan\\.SetupTextReader(\\$.*)?")
             .should().dependOnClassesThat().haveNameMatching("com\\.legend\\.testplan\\.SetupTextReader(\\$.*)?")
             .as("the setup-SQL build: the reader of a test's setup text is reached through ForeignSql alone")

@@ -55,17 +55,30 @@ final class SetupTextReader {
     /** A statement read: a DDL statement, a row insertion or a deletion of every row, each the product's own node
      *  (sealed, so its readers switch over it with no default). */
     sealed interface Read permits Read.Ddl, Read.Insert, Read.Delete {
-        /** A table's or a schema's creation or drop. */
-        record Ddl(SqlDdl ddl) implements Read {
+        /** A table's or a schema's creation or drop; the table it creates ({@code created}) or drops
+         *  ({@code dropped}, a table's key or a schema's, {@code "S."}), as the reader read them. */
+        record Ddl(SqlDdl ddl, @com.legend.base.Nullable Table created, @com.legend.base.Nullable String dropped)
+                implements Read {
         }
 
-        /** Rows inserted by value. */
-        record Insert(SqlDml.InsertValues insert) implements Read {
+        /** Rows inserted by value, with what the reader read of them: the table's key, the columns as named (none: the
+         *  table's own, in order) and each value's text where it was written as a string, else null. */
+        record Insert(SqlDml.InsertValues insert, String table, List<String> columns,
+                List<List<@com.legend.base.Nullable String>> texts) implements Read {
         }
 
         /** Every row of a table deleted. */
         record Delete(SqlDml.DeleteAll delete) implements Read {
         }
+    }
+
+    /** A table as created: its key (H2's identity: a quoted name as written, a bare one in upper case) and its columns'
+     *  date-time kinds, each null for a column of another kind. */
+    record Table(String key, List<Column> columns) {
+    }
+
+    /** A created column: its name (H2's identity) and its date-time kind, or null. */
+    record Column(String name, SqlDdl.ColumnType.@com.legend.base.Nullable Kind dateTime) {
     }
 
     /** The statement read. Planning work: it asks the run's wall first, as the parse doors do (a run reads no text).
@@ -184,6 +197,10 @@ final class SetupTextReader {
 
     /** A name as written: its text and whether it was quoted. */
     record Name(String text, boolean quoted) {
+        /** H2's identity of the name: a quoted name as written, a bare one in upper case. */
+        String identity() {
+            return quoted ? text : text.toUpperCase(Locale.ROOT);
+        }
     }
 
     /** {@code [schema.]table}. */
@@ -195,11 +212,18 @@ final class SetupTextReader {
         NameQuoting quoting() {
             return new NameQuoting(schema != null && schema.quoted(), table.quoted());
         }
+
+        /** H2's identity of the table: {@code SCHEMA.TABLE}. */
+        String key() {
+            return (schema == null ? "" : schema.identity() + ".") + table.identity();
+        }
     }
 
     static final class Parser {
         private final List<Tok> toks;
         private int at;
+        /** The date-time kind the last {@link #type} read, or null. */
+        private SqlDdl.ColumnType.@com.legend.base.Nullable Kind dateTime;
 
         Parser(List<Tok> toks) {
             this.toks = toks;
@@ -284,7 +308,7 @@ final class SetupTextReader {
             if (head.word("create")) {
                 next();
                 if (accept("table")) {
-                    return new Read.Ddl(createTable(false));
+                    return createTable(false);
                 }
                 if (peek().word("global")) {
                     // a GLOBAL temporary table is every session's; the tree's temporary table is the session's own
@@ -295,7 +319,7 @@ final class SetupTextReader {
                     accept("local");
                     expect("temporary");
                     expect("table");
-                    return new Read.Ddl(createTable(true));
+                    return createTable(true);
                 }
                 if (accept("schema")) {
                     boolean ifNotExists = false;
@@ -306,7 +330,7 @@ final class SetupTextReader {
                     }
                     Name s = name();
                     end();
-                    return new Read.Ddl(new SqlDdl.CreateSchema(s.text(), s.quoted(), ifNotExists));
+                    return new Read.Ddl(new SqlDdl.CreateSchema(s.text(), s.quoted(), ifNotExists), null, null);
                 }
                 throw new Unread("CREATE " + peek().text().toUpperCase(Locale.ROOT));
             }
@@ -326,7 +350,7 @@ final class SetupTextReader {
                         throw new Unread("DROP TABLE ... " + peek().text().toUpperCase(Locale.ROOT));
                     }
                     end();
-                    return new Read.Ddl(new SqlDdl.DropTable(q.schemaText(), q.table().text(), q.quoting()));
+                    return new Read.Ddl(new SqlDdl.DropTable(q.schemaText(), q.table().text(), q.quoting()), null, q.key());
                 }
                 if (accept("schema")) {
                     // IF EXISTS before the name, or after it as H2 also reads it
@@ -341,7 +365,7 @@ final class SetupTextReader {
                                 + " CASCADE)");
                     }
                     end();
-                    return new Read.Ddl(new SqlDdl.DropSchema(s.text(), s.quoted()));
+                    return new Read.Ddl(new SqlDdl.DropSchema(s.text(), s.quoted()), null, s.identity() + ".");
                 }
                 throw new Unread("DROP " + peek().text().toUpperCase(Locale.ROOT));
             }
@@ -358,12 +382,12 @@ final class SetupTextReader {
             if (head.word("insert")) {
                 next();
                 expect("into");
-                return new Read.Insert(insert());
+                return insert();
             }
             throw new Unread(head.text().toUpperCase(Locale.ROOT) + " (not a setup statement this reader reads)");
         }
 
-        SqlDdl.CreateTable createTable(boolean temporary) {
+        Read.Ddl createTable(boolean temporary) {
             if (accept("if")) {
                 expect("not");
                 expect("exists");
@@ -394,22 +418,24 @@ final class SetupTextReader {
             }
             // each column built once, its key known: a key the table's PRIMARY KEY names, or its own
             List<SqlDdl.Column> built = new ArrayList<>();
+            List<Column> read = new ArrayList<>();
             for (Col c : cols) {
                 boolean key = c.key() || keys.stream().anyMatch(k -> sameName(k, c.name()));
                 built.add(new SqlDdl.Column(c.name().text(), c.name().quoted(), c.type(), c.notNull(), key));
+                read.add(new Column(c.name().identity(), c.dateTime()));
             }
-            return new SqlDdl.CreateTable(q.schemaText(), q.table().text(), q.quoting(), built, temporary);
+            return new Read.Ddl(new SqlDdl.CreateTable(q.schemaText(), q.table().text(), q.quoting(), built, temporary),
+                    new Table(q.key(), read), null);
         }
 
         /** A column as written, before the table's key is known. */
-        record Col(Name name, SqlDdl.ColumnType type, boolean notNull, boolean key) {
+        record Col(Name name, SqlDdl.ColumnType type, SqlDdl.ColumnType.@com.legend.base.Nullable Kind dateTime,
+                boolean notNull, boolean key) {
         }
 
         /** H2's rule: a quoted name is its text, a bare one its text in upper case. */
         static boolean sameName(Name k, Name c) {
-            String a = k.quoted() ? k.text() : k.text().toUpperCase(Locale.ROOT);
-            String b = c.quoted() ? c.text() : c.text().toUpperCase(Locale.ROOT);
-            return a.equals(b);
+            return k.identity().equals(c.identity());
         }
 
         List<Name> nameList() {
@@ -424,7 +450,10 @@ final class SetupTextReader {
 
         Col column() {
             Name n = name();
+            dateTime = null;
             SqlDdl.ColumnType type = type();
+            // the date-time kind type() read, the reader's own fact (never read back off the product's column)
+            SqlDdl.ColumnType.@com.legend.base.Nullable Kind dateTime = this.dateTime;
             boolean notNull = false;
             boolean key = false;
             while (true) {
@@ -443,7 +472,7 @@ final class SetupTextReader {
                     break;
                 }
             }
-            return new Col(n, type, notNull, key);
+            return new Col(n, type, dateTime, notNull, key);
         }
 
         int intArg() {
@@ -520,6 +549,7 @@ final class SetupTextReader {
                     if (peek().word("with") || peek().word("without")) {
                         throw new Unread("TIMESTAMP " + peek().text().toUpperCase(Locale.ROOT) + " TIME ZONE");
                     }
+                    dateTime = kind;
                     return plain(kind);
                 }
                 case "VARCHAR", "CHAR", "CHARACTER", "NVARCHAR", "VARCHAR2", "LONGVARCHAR", "VARBINARY", "BINARY" -> {
@@ -567,12 +597,14 @@ final class SetupTextReader {
             }
         }
 
-        SqlDml.InsertValues insert() {
+        Read.Insert insert() {
             Qualified q = qualified();
+            List<String> named = new ArrayList<>();
             List<String> cols = new ArrayList<>();
             Set<String> quotedCols = new LinkedHashSet<>();
             if (peek().punct("(")) {
                 for (Name n : nameList()) {
+                    named.add(n.identity());
                     cols.add(n.text());
                     if (n.quoted()) {
                         quotedCols.add(n.text());
@@ -584,12 +616,17 @@ final class SetupTextReader {
             }
             expect("values");
             List<List<SqlExpr>> rows = new ArrayList<>();
+            List<List<@com.legend.base.Nullable String>> texts = new ArrayList<>();
             do {
                 expectPunct("(");
                 List<SqlExpr> row = new ArrayList<>();
+                List<@com.legend.base.Nullable String> text = new ArrayList<>();
                 do {
+                    // a value written as a string: its text, which the test planner checks against its column
+                    text.add(peek().kind() == Kind.STRING ? peek().text() : null);
                     row.add(value());
                 } while (acceptPunct(","));
+                texts.add(text);
                 expectPunct(")");
                 if (!cols.isEmpty() && row.size() != cols.size()) {
                     throw new Unread("a row of " + row.size() + " values for " + cols.size() + " columns");
@@ -597,7 +634,8 @@ final class SetupTextReader {
                 rows.add(row);
             } while (acceptPunct(","));
             end();
-            return new SqlDml.InsertValues(q.schemaText(), q.table().text(), q.quoting(), cols, quotedCols, rows);
+            return new Read.Insert(new SqlDml.InsertValues(q.schemaText(), q.table().text(), q.quoting(), cols, quotedCols,
+                    rows), q.key(), named, texts);
         }
 
         /** A value of a row: a literal as written, its type its own token's (the database casts it into the column,
