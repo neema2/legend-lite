@@ -187,7 +187,7 @@ public final class OrderedAsserts {
         if (com.legend.compiler.element.type.Type.isRelation(t)
                 || t instanceof com.legend.compiler.element.type.Type.ClassType ct
                         && com.legend.compiler.element.type.PlatformTypes.TABULAR_DATA_SET.equals(ct.fqn())
-                || readsActivities(source) || readsARawGrid(source, lets, 0)) {
+                || readsActivities(source) || readsARawGrid(source, lets, 0) || aPlansEnvelope(source, lets)) {
             return false;
         }
         return !atMostOne(source) && unorderedRows(source, lets);
@@ -229,6 +229,27 @@ public final class OrderedAsserts {
         // a property read, a filter, a cast, a map of a property: what it reads is its first child
         return !(s instanceof com.legend.compiler.spec.typed.TypedLambda) && !s.children().isEmpty()
                 && readsARawGrid(s.children().get(0), lets, depth + 1);
+    }
+
+    /** Whether {@code s} is the {@code values} of a plan's execute ({@code $plan->execute(...)}, directly or through
+     *  the let that binds it): an envelope that holds the one result of its plan's query, as a TDS envelope's
+     *  {@code values} does (ruling 5's follow-up, 2026-12-05: upstream's {@code loadAndTestExecution} reads it by
+     *  {@code at(0)}). */
+    private static boolean aPlansEnvelope(TypedSpec s, List<TypedSpec> lets) {
+        if (!(s instanceof com.legend.compiler.spec.typed.TypedPropertyAccess pa) || !pa.property().equals("values")) {
+            return false;
+        }
+        TypedSpec envelope = pa.source();
+        if (envelope instanceof com.legend.compiler.spec.typed.TypedVariable v) {
+            for (int i = lets.size() - 1; i >= 0; i--) {
+                if (lets.get(i) instanceof com.legend.compiler.spec.typed.TypedLet l && l.name().equals(v.name())) {
+                    envelope = l.value();
+                    break;
+                }
+            }
+        }
+        return envelope instanceof TypedNativeCall c && com.legend.compiler.element.type.PlatformTypes
+                .EXECUTION_PLAN_EXECUTE.equals(c.callee().qualifiedName());
     }
 
     /** Whether {@code s} is an execution's {@code activities}, read directly or through the calls that keep their

@@ -249,6 +249,12 @@ public enum OrderView {
         if (s instanceof com.legend.compiler.spec.typed.TypedAggregate) {
             return OrderView.DEFINED;
         }
+        // a list a function computes and returns, its body not in sight (a call that stands as a typed value): in the
+        // order its body writes it, the language's (ruling 5's follow-up, 2026-12-05: the corpus's graphFetch
+        // testGraphFetch read a computed list of plans by position; whatever the call is handed, a lambda included)
+        if (s instanceof com.legend.compiler.spec.typed.TypedUserCall) {
+            return OrderView.DEFINED;
+        }
         if (s instanceof com.legend.compiler.spec.typed.TypedGraphFetch gf) {
             return of(gf.source(), lets, seen, hook);
         }

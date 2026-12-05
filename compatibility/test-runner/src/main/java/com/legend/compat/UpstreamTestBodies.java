@@ -499,9 +499,7 @@ public final class UpstreamTestBodies {
 
     /** A row's cells equal to a written list, column by column: {@code $row.c0 == v0 && $row.c1->isEmpty() && ...}
      *  ({@code ^TDSNull()} written for a column with no value), typed by the type-checker. Null (the read left as
-     *  written) unless the list has one element a column, each of its column's type, and every column is named as a
-     *  plain identifier
-     *  or written quoted. */
+     *  written) unless the list has one element a column, each one value. */
     private static @com.legend.base.Nullable TypedSpec cellByCell(com.legend.TypedQuery typed,
             com.legend.compiler.spec.SpecCompiler specs, com.legend.compiler.spec.typed.TypedVariable row,
             TypedSpec written) {
@@ -527,8 +525,9 @@ public final class UpstreamTestBodies {
             if (cell instanceof com.legend.compiler.spec.typed.TypedNewInstance
                     && com.legend.compiler.element.type.PlatformTypes.isTdsNull(cell.info().type())) {
                 text.append("->isEmpty()");
-            } else if (cell.info().type().equals(column.type())
-                    && cell.info().multiplicity().equals(com.legend.compiler.element.type.Multiplicity.Bounded.ONE)) {
+            } else if (cell.info().multiplicity().equals(com.legend.compiler.element.type.Multiplicity.Bounded.ONE)) {
+                // a cell of another type than its column's (a String property mapped to an INT column, written as the
+                // Integer the database returns) is the edition's own equality, as the assert it stands for is
                 text.append(" == $lite__cell").append(j);
                 bindings.put("lite__cell" + j, cell.info());
                 nodes.put("lite__cell" + j, cell);
