@@ -74,18 +74,4 @@ public final class PlanColumns {
                         decimal(c.type()), date))
                 .toList(), lowered, shape);
     }
-
-    /** {@code columns}, where none states more subsecond digits than a TIMESTAMP slot keeps ({@code kept}, the dialect's
-     *  {@code timestampColumnDigits}): a stated count beyond it would be presented as WRITTEN over the database's cut --
-     *  refused at planning by name, never cut (S181; the datetime-precision spike's round 3, the audit's S-b). A
-     *  text-carried value keeps every written digit and is not refused. */
-    public static List<ExecutionPlan.Column> kept(List<ExecutionPlan.Column> columns, int kept) {
-        for (ExecutionPlan.Column c : columns) {
-            if (c.date() != null && c.date().subsecond() > kept && c.slot() != null && c.slot().startsWith("TIMESTAMP")) {
-                throw new com.legend.sql.DialectCapability("column '" + c.name() + "' states " + c.date().subsecond()
-                        + " subsecond digits, and the database's timestamp keeps " + kept + ": refused, never cut (S181)");
-            }
-        }
-        return columns;
-    }
 }
