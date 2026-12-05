@@ -308,11 +308,25 @@ class PlanJsonTest {
         assertEquals(null, read.columns().get(0).decimal(), json);
     }
 
+    /** A value root's stated date digits are data in the plan (v62, the datetime-precision spike): written as
+     *  {@code date: {subsecond: n}} and read back; a column with none writes no key. */
+    @Test
+    void aColumnsDateDigitsRoundTrip() {
+        Target t = target(new ConnectionSpecification.InMemory(), new AuthenticationSpec.TestAuth());
+        String json = PlanJson.write(ExecutionPlan.reading(List.of(), new TdsResult(TdsResult.Shape.VALUE,
+                List.of(new Column("value", "DateTime", new Multiplicity(1, 1), "TIMESTAMP", null,
+                        ExecutionPlan.Precision.WRITTEN, null, new ExecutionPlan.DateDigits(3))),
+                new Sql("select 1", List.of(), t, null))));
+        assertTrue(json.contains("\"date\":{\"subsecond\":3}"), json);
+        TdsResult read = (TdsResult) PlanJson.read(json).root();
+        assertEquals(new ExecutionPlan.DateDigits(3), read.columns().get(0).date(), json);
+    }
+
     @Test
     void anotherFormatIsRefusedByName() {
         var refused = assertThrows(IllegalArgumentException.class,
                 () -> PlanJson.read("{\"_type\":\"simple\",\"rootExecutionNode\":{}}"));
-        assertTrue(refused.getMessage().contains("not a legend-lite-plan v61 plan"), refused.getMessage());
+        assertTrue(refused.getMessage().contains("not a legend-lite-plan v62 plan"), refused.getMessage());
     }
 
     /**
