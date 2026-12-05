@@ -6,10 +6,10 @@ Branch `claude/product-fixes-f4703r`, from `main` at 837c14a5. One commit per de
 
 | | |
 |---|---|
-| Defects fixed | **2** (A1 and A2, both product defects; one commit each) |
+| Defects fixed | **2** (A1 and A2, both product defects; one commit each), and after the two audits **4 more wrong answers of the same family, all already wrong on `main`**: a dated embedded head under a dated hop (S3), and under the association, exists and graph-fetch child routes (round 2) |
 | Theme N tests found to be legend-engine's departures or its SQL text, not lite defects | **6 of 6**: 5 assert legend-engine's SQL text, 1 is legend-engine binding a lambda to the outer row (each written up as a case below) |
 | Verdicts moved | **0** in the round: the corpus on DuckDB and H2 holds its rosters, and core, PCT DuckDB and PCT channel B are green on both commits. The two seeded tests are judged empty-to-empty in the corpus as committed, so their verdict does not move. A2's seeded test now gives Pure's answer. A1's gives Pure's version filter, but **not Pure's whole answer**: Pure raises there (S2 below) |
-| Lean-SQL pins moved down (re-pinned in the A2 commit) | 33 core rows, 31 corpus rows (DuckDB and H2) |
+| Lean-SQL pins moved down | 33 core rows, 31 corpus rows (DuckDB and H2) in the A2 commit; 19 more (18 corpus, 1 core) in round 2's 28563c2e |
 | Lean-SQL pins moved UP | **10 corpus rows**: 5 families on DuckDB and the same 5 on H2 (listed below). Held at first, then raised on the user's ruling of 2026-12-05, "Yes on Sql pins" (`docs/records/honest-verdicts-2026-12-05/RULINGS.md`, ruling 4, on `claude/c07-wip-z7trsb` at 792e84a9) |
 | New core tests | `exec/EmptySideOrderingTest`, `exec/DatedEmbeddedPropertyTest` (H2, DuckDB, SQLite; each fails on `main`) |
 
@@ -34,13 +34,46 @@ lines of `emptySidesAsPure`'s tail it replaces). `LINES` is **not** raised: it m
 `//compatibility/test-runner:guardrails` reports this one line until then. `EqMember`'s moved-in pin went down,
 370 -> 369.
 
-**Verbatim positions kept their guard.** A mapping's own join and correlation conditions (`verbatimEquality`) and the
-`###Relational` dynaFunction shims keep `NullSemantics.optionalOperandGuards`, unchanged from `main`. It is correct
-there in every position (it is the overload's body), and leaving it means nothing in a mapping's own definition
-moves. No measurement says changing it would move anything; it was not tried.
+**Verbatim positions: kept at first, unified in round 2.** After the first audit, a mapping's own join and correlation
+conditions (`verbatimEquality`) and the `###Relational` dynaFunction shims kept `NullSemantics.optionalOperandGuards`.
+The re-audit asked for one form (below): they now take `falseWhereEmpty` too, and `optionalOperandGuards` is deleted.
 
 **Pins after the audit's fixes:** no lean-SQL row moves, up or down (`//core:lean_sql_baseline_test`,
 `//spec:lean_sql_corpus_duckdb`, `_h2` pass on 5abadf1d).
+
+## The re-audit, round 2 (2026-12-05)
+
+The re-audit (`audit-FIXES-round2.md` on `claude/c07-wip-z7trsb` at 3cd1367a) passed S1, the sweep and S40. What was
+done for the rest:
+
+| | Ask | Done |
+|---|---|---|
+| 1 | compact `falseWhereEmpty` | an `anyMatch` over the sides, a two-line javadoc, the unreachable size check gone (its two callers hand it the call's own lowered arguments). **Ledger: 13,857 on main -> 13,869 after round 1 -> 13,862 now** (`Equalities.java` 982 -> 987), not raised: the user's word |
+| 2 | S4's second form | unified: verbatim positions and the four `###Relational` ordering shims call `falseWhereEmpty` with the position's own mark. A mapping's join condition (`sideCondition`) and a correlation filter (`tryPredicate(..., true)`) are lowered as positive conditions already, so they are written bare, and one under a `!` answers false for its empty side. `NullSemantics.optionalOperandGuards` is deleted. Measured on core, both corpora and PCT channel A and B on DuckDB and H2: **no verdict moves**; only SQL shrinks, 19 lean-SQL rows down (re-pinned in 28563c2e), none up. The two forms differed only for a NULL in a `[1]`-typed operand (neither guarded it) and for a `[0..*]` side carried as one value (`falseWhereEmpty` reads it as one that may be empty): no test reaches either difference. `between`'s javadoc fixed: it has three sides, `countPositive` marks two-sided calls only, so it is written false-where-empty in every position, a filter's too, which is the same answer there |
+| 3 | S3's other shapes | probed each on DuckDB, then a core test on H2, DuckDB and SQLite (`DatedEmbeddedPropertyTest.theHeadsOwnDateOnEveryRoute`). **Three more wrong answers found and fixed, all already wrong on `main`:** the association route (every version of the head), `exists` over a to-many (read every version), and a graph fetch's child (the hop's version). A temporal root at the root and through a propagated hop were right (the hop one since round 1's S3; on `main` it read the hop's version). **Two shapes are refused by name, before and after:** two dated hops (`multi-hop navigation ... through an embedded/slot head is not supported yet`) and a dotted membership over a to-many (`set membership over the multi-hop to-many navigation ... is not supported yet`), so neither can carry a dated head today |
+| 4 | `toOne()` through a path on lite's own door | sized (below); `DatedEmbeddedPropertyTest`'s comment now says what lite does today and that it is open |
+| 5 | NOTEs | the sweep check reads the head's binding explicitly (no default); `between`'s redundant parentheses gone; `MissingValueInComputedColumnTest`'s javadoc and S40 (an `if`'s condition is bare) updated; the range wording above corrected |
+
+**The fix for (c) and (d).** `TemporalFrame.targetJoinTemporalFilters` replaces the routes' `applyJoinTemporalFilters(pipe,
+target, Map.of())`: the root's context stamps the target's slots, and the target's dated embedded heads' slots take their
+own date (registered as mid slots under the hop's full chain, so the root's date never reaches them). Its callers:
+`AssociationJoins` (three sites), `NavExistsMaterial`, `DottedExists`. A graph fetch's child keys its specs by the head
+alone: `GraphEmission` leaves those slots out of the hop's stamping and stamps them by their own date. **A known
+redundancy:** the association route stamps its target twice (after materializing, and after the condition's widening),
+so its SQL repeats the head's window (`... AND t2.from_z <= DATE '2016-06-01' AND t2.thru_z > ... AND t2.from_z <= ...`).
+The answer is right; whether the route repeats the root's window on its other slots too was not checked. A follow-up.
+
+**S2 sized (asked twice).** On lite's own door a user's `toOne()` over a path is read through, unchecked:
+`Substitution.pathOf` treats it as transparent and the rewrite replaces the call by the path's read. Register row
+S384's lite column says lite raises Pure's error, so this is a divergence with no ruled row. A probe, not committed:
+in `Substitution.substituted`, a user's `toOne()` (`meta::pure::functions::multiplicity::toOne`, not `trustOne` or
+`first`) over a path keeps its call, the path rewritten under it. That is one file, about 6 code lines plus a javadoc,
+plus a core test of about 30 lines. A1's shape then raises Pure's "Cannot cast a collection of size 0 to multiplicity
+[1]". Measured on DuckDB and H2 under the probe: no verdict moves in core, the corpus or PCT (channel A on DuckDB and
+H2, channel B). One core lean-SQL row grows: DuckDB `TypedSort`, 67,858 -> 67,943 chars, a `toOne()` in a sort key now
+checked. The corpus does not move because it runs at legend-engine's door, where a store-bound `toOne()` is `trustOne`'s
+rule (S384). Not measured: 113 other `toOne()` look-throughs in 20 resolver files (exists, aggregates, correlated
+subselects, graph fetch) may erase a user's check too; auditing them is about a day.
 
 ## A2. An ordering on an empty side, under a NOT
 
@@ -167,8 +200,9 @@ both orders of the two dates. It answered the hop's version on the commit before
 - `allVersions()` (a sweep with no dates) under a root that is not temporal answered every version on `main`. That is
   Pure's answer. After A1 it would have reached the mid-chain refusal; it keeps every version again (11797acc, with a
   core case that failed before).
-- `allVersionsInRange(s, e)` answered every version on `main`. That was **not** Pure's answer, which is the versions
-  overlapping the range. It is refused by name now (the existing "only single-date mid stamping is built"), a refusal
+- `allVersionsInRange(s, e)` answered every version on `main`. That was **not** Pure's answer: Pure keeps the
+  versions whose businessDate equals the start (legend-pure `MilestoningStereotypeEnum.java:239`,
+  `$this.propAllVersions->filter(v|$v.businessDate->eq($start))`). It is refused by name now (the existing "only single-date mid stamping is built"), a refusal
   where `main` gave a wrong answer. Building the range window is a follow-up.
 
 ## Theme N: six tests settled, none a lite defect
@@ -282,6 +316,11 @@ suites are judged against its own committed expectations.
 | `//compatibility/test-runner:guardrails` | one line red: `OneEqualityLedgerTest`, 13,869 against its pin of 13,857 (S4 above), for the user's word |
 
 Not run: the cloud lanes (Trino, Databricks, Snowflake, BigQuery), by the brief. Trino's embedded lane was not asked.
+
+**Round 2's lanes, on c6a0bca6:** PCT channel A on H2, Postgres (as_unprivileged), SQLite, MariaDB, MySQL and
+ClickHouse (5 suites each), MongoDB's plan test, the stress corpus (`stress_suites`, `stress_suites_h2`), core's exec
+tests, both corpus verdicts, `//core:guardrails` and the three lean-SQL suites all passed: **no verdict moved**. The one
+red line is `OneEqualityLedgerTest`, 13,862 against its pin of 13,857, for the user's word.
 
 ## Lean-SQL pins
 

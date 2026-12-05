@@ -19,8 +19,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  * rows where legend-pure types a column argument {@code [0..1]} and we type it {@code [1]} ({@code greaterThan},
  * {@code in}, {@code contains}, {@code startsWith}, ...). In a filter the rows are the same either way. In a computed
  * column, legend-pure's own value for a missing argument is {@code false} (the {@code [0..1]} body over an empty
- * value), and so is ours: the lowering guards the missing value ({@code coalesce(x IN (...), FALSE)},
- * {@code x IS NOT NULL AND x > 3}), so the computed value is {@code false} on DuckDB and on H2, where legend-engine's
+ * value), and so is ours: the lowering answers the missing value as false where the comparison is a value
+ * ({@code coalesce(x IN (...), FALSE)}, {@code coalesce(x > 3, FALSE)}: {@code Equalities.falseWhereEmpty}, since
+ * 2026-12-05; {@code x IS NOT NULL AND x > 3} until then), so the computed value is {@code false} on DuckDB and on H2, where legend-engine's
  * plain SQL ({@code x IN (...)}, {@code x > 3}) would give NULL. Pinned here as the evidence for the recorded,
  * type-only difference ({@code reasons.tsv} OVERLOAD rows; SEMANTICS_REGISTER S40).
  */
