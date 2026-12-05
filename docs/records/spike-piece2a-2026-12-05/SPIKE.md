@@ -21,8 +21,8 @@ scratchpad (`logs/`), not in the repository.*
 | `ProgramKinds` questions / `kinds.` reads in `PlanMaker` | 6 / 14 | **5 / 11** (`catalogPreloaded` deleted) |
 | Main code, lines against `main` (the measure files left out) | -- | +646 / -131 (core +118 / -40; test runner +523 / -91; compatibility +5) |
 | Test runner's and compatibility's own tests | green | 3 tests red, each a moved answer listed below |
-| PCT channel A (DuckDB), channel B (DuckDB) | green (CI on `main`) | PCT_RESULT |
-| Guards | green (CI on `main`) | GUARD_RESULT |
+| PCT channel A (`//pct:pct_duckdb`), channel B (`//pct:pct_channel_b`, DuckDB) | green (CI on `main`) | **green: 20 of 20 targets** (run, 4.5 min) |
+| Guards (`//core:guardrails`, `//test-runner:guardrails`, `//compatibility/test-runner:guardrails`) | green (CI on `main`) | core green; test runner 1 red, compatibility 17 red: 7 the measure files alone, 4 shrinks to pin down, 7 grows (listed below; none moved) |
 
 ## How it was measured
 
@@ -130,16 +130,28 @@ A neutral rule exists for one of the six; the other five change a product answer
 
 | The rule (where `main` asks) | Neutral candidate | Moves |
 |---|---|---|
-| Placement: a test body's code around its frames is outside any store query (`ProgramFrames.testBody` -> `stampedTestCode`) | (i) the test door writes the placement as the door's input (seam row 2, "admit: program -> program") instead of the planner asking; (ii) none in the planner: a product program has no frame (the query door refuses a let-bound `execute`), so "code around frames" is empty there except what the stamp marks as legend-engine's out-of-store code | FLIP_PLACEMENT |
-| `frameAnswered`: a last `execute(...)` answers its frame's rows | the product admits a last `execute(...)` as the query it runs (F1 (a)): a product feature, a refusal becomes an answer | FLIP_FRAME |
-| A no-value constant answers no row (Pure's `[]`) | Pure's `[]` on every door: moves R18 (the user, 2026-11-01: a query ending on `print` answers a null cell) | FLIP_CONSTANT |
-| A last handle answers no value | either answer on every door: a product refusal becomes an answer, or a test body ending on a handle is refused | FLIP_HANDLE |
+| Placement: a test body's code around its frames is outside any store query (`ProgramFrames.testBody` -> `stampedTestCode`) | (i) the test door writes the placement as the door's input (seam row 2, "admit: program -> program") instead of the planner asking; (ii) none in the planner: a product program has no frame (the query door refuses a let-bound `execute`), so "code around frames" is empty there except what the stamp marks as legend-engine's out-of-store code | none measured (below) |
+| `frameAnswered`: a last `execute(...)` answers its frame's rows | the product admits a last `execute(...)` as the query it runs (F1 (a)): a product feature, a refusal becomes an answer | none measured |
+| A no-value constant answers no row (Pure's `[]`) | Pure's `[]` on every door: moves R18 (the user, 2026-11-01: a query ending on `print` answers a null cell) | none measured |
+| A last handle answers no value | either answer on every door: a product refusal becomes an answer, or a test body ending on a handle is refused | none measured |
 | An effect no kind planned: refused in the test door's words | ONE refusal, either wording: neutral (the product's query door refuses an effect before; a write program never prepares one) | none expected |
-| `ownsItsTarget`: no declared setup, a repeatable session, any statement may read the catalog | (i) every in-process target repeatable (DuckDB on one thread for the product too); (ii) the test runner's held sessions run the target's own loads | FLIP_TARGET |
+| `ownsItsTarget`: no declared setup, a repeatable session, any statement may read the catalog | (i) every in-process target repeatable (DuckDB on one thread for the product too); (ii) the test runner's held sessions run the target's own loads | 3 core tests (below) |
 
 *Measured where they bite* (a measurement build, local only, never pushed: `answersAsATest` true for every program and
 every in-process target repeatable, on this branch's head; `//core:core_tests` and `//core:edge_tests`, which hold the
-product's write programs and legend-engine's door at pure/v1): FLIP_RESULT
+product's write programs and legend-engine's door at pure/v1, `PureV1ApiTest` among them; run):
+- `answersAsATest` on every program (placement, the last `execute(...)`, the no-value constant, the last handle, the one
+  refusal): **no test moved** in either suite. Read honestly: the product's write programs and pure/v1's tests in these
+  suites do not reach a program ending on a value with no value, a handle or an `execute(...)`, or a frame (the query
+  door refuses a let-bound `execute`), so "no move" says the suites do not cover these rules, not that the rules are
+  neutral. A test of each would be the first step of their build.
+- every in-process target repeatable: **3 core tests**, each pinning a product plan that is not single-threaded --
+  `PlanMakerDuckDbTest.aTestPlansSessionRunsSingleThreaded_aProductPlansDoesNot` and
+  `...theTargetIsWhole_itsDatabaseSessionAndSetup` (`[SET TimeZone='UTC']` expected, `[SET TimeZone='UTC', SET threads
+  TO 1]` planned), and `PlanMakerTest.theMetamodelStoresTablesAreTheInProcessCatalogsOnEveryDatabase` (the same, on its
+  Postgres row's catalog). The first spike measured the same three; the other fork (the test runner's held sessions run
+  the target's loads) was measured there (4 test-runner targets, 2 compatibility tests) and not again here.
+- The compatibility suites' two red tests under the flip are this branch's own (causes G and I below), not the flip's.
 
 ## P2 (should)
 
@@ -221,10 +233,36 @@ Within the run-to-run spread the first spike also saw; not a measurement of batc
 | C''. The same, a test runner case | `AssertBarTest.theLastFamiliesAreTypedOrRefusedByName` | `{|assert(^p::KVN(id=1, v='1'->fromJson()) != ^p::KVN(id=2, v='1'->fromJson()))}` on H2 | refused (DialectCapability) -> pass |
 | G. The edge reads a serialized graph's rows as the product answers them | compatibility | `JsonWalkSidesTest.anExecutedSerializesValues` | the refusal of several rows -> an answer |
 | I. A written side is its own statement (not fused with its assert's other sides by `HostSideBatching`) | compatibility | `UpstreamPrintsTest.printedSidesAreBatchedAsAnySideIs` | batched -> not batched |
-| PCT | PCT_MOVES | | |
+| PCT | channels A and B | none | -- |
 
 Causes D, E, F and H of the first spike do not move here (sides of instances, carriers and messages stay on the judge's
 road; the test door writes the body itself wherever the host judge's asserts are handed to it).
+
+## The guards (run on the head; none edited)
+
+- `//core:guardrails`: green. `//test-runner:guardrails`: 1 red, `ValueTextCensusTest` (`SideShapes`: 0 -> 1 value sites,
+  the graph-row rule below).
+- `//compatibility/test-runner:guardrails`: 17 red.
+  - **The measure files alone (7; they go with the measure):** `ObservabilityGuardrailTest.noNewDebugEnvFlags` and
+    `SystemOneEditionFinishLineTest.everyHarnessPropertyIsPinned` (`LEGEND_SPIKE_VERDICTS`);
+    `SystemArchitectureTest.staticStateIsConstantOrRegistered` (the measure's memo); `...thePlannerWritesNoFile` and
+    `SystemJavaEvalLedgerTest.theFunnelPackagesAreClosedRegisters` (`SpikeUnwritten`); `...theHostDoorRulesHold`
+    (reflection in `SpikeVerdictCount`); `EdgePackageBoundaryTest` (a prefix check in `SpikeVerdictCount`).
+  - **Shrinks to pin down (4; the preload's option deleted, 1c):** `PlannerSurfaceTest.theRootDoorsAreClosed` (two listed
+    doors gone: `ExecuteOptions#catalogPreloaded`, `#withCatalogPreloaded`); `SystemEditionReadsLedgerTest` (the reads of
+    `PlanningOptions.catalogPreloaded` and `withCatalogPreloaded` -> 0); `SystemOneEditionFinishLineTest.
+    everyCensusRowIsLiveOrGoneAsPinned` (census row C40, "the corpus's run configuration
+    (`PlanningOptions#catalogPreloaded`)", live -> gone); `OneSeamLedgerTest`'s `testexecutionplan.Edge` call sites 9 -> 8.
+  - **Grows, reported, never moved (7):** `OneSeamLedgerTest`: hooks 25 (pinned 25), call sites 217, of which
+    `TypedPrinted$Print` 5 -> 7 (the written road reads a door's print record: `JudgePlans.read`,
+    `HostAsserts.completed`); `CoreContractLedgerTest`: count 9 (the core's members the test runner and compatibility
+    call) 1,368 -> 1,373 (`PlanMaker.answer`, `SystemCatalog.catalog`, `isPreloaded`, the re-signed
+    `systemBeside`/`systemTarget`), count 5's doors 253 -> 251; `SystemArchitectureTest.thePlannerEntriesAreTheMeasuredOnesExactly`
+    (the test planner's new entry, `PlanMaker.answer`); `SystemErrorShapeGuardrailTest` (`TestKinds`: one broad catch,
+    F2's, as `HostSides.planChecked` has); `SystemJavaEvalLedgerTest.javaEvaluationSurfaceOnlyShrinks` (`SideShapes` 281
+    -> 300 lines) and `SystemArchitectureTest.thePrintDoorPlansAndRunsNothing` (`PrintedSides` calls `SideShapes`'
+    graph-row rule) -- both the graph-row rule below; `SystemLiteralJoinCensusTest` (a literal-join site moved in
+    `TestKinds`).
 
 ## What is still a hook or a flag (AGENTS.md's definitions)
 
