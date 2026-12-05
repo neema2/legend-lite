@@ -21,14 +21,14 @@ Monday") in RULINGS.md on `claude/c07-wip-z7trsb`. The spike that chose the rule
    - **The rows are written only into a program that reaches a verdict** (`TestExecution.facts(typed).verdicts()`).
      The door admits each of the package's setups through the same step, and a setup asserts nothing. Without this the
      rows were written into every setup too, ahead of the setup's own CREATE TABLE (measured in the fast loop).
-3. **The rule.** `PureTestRunner`: `shared = !facts.seedsInlineCsv() && !facts.firstStepWrites()`. A body that seeds
-   inline CSV, or whose first statement writes, runs on a private workspace: a fresh session with the package's
+3. **The rule.** `PureTestRunner`: `shared = !facts.seedsInlineCsv() && !facts.firstStepEffect()`. A body that seeds
+   inline CSV, or whose first statement reaches a database effect, runs on a private workspace: a fresh session with the package's
    setups, thrown away after.
-   - `firstStepWrites` is one new component of `BodyFacts`, beside `seedsInlineCsv`. The test planner states it in its
-     one typing pass (`ProgramFacts.of`: the first statement carries an effect). It is carried in the test plan's JSON.
-4. **The guard** (`MinimalCorpusTest`, read from the bodies as the run typed them, `PureTestRunner.writesFirst`): the
-   bodies that write first must be exactly the seeded ones that ran. It asserts upstream first-writers = {} (pinned at
-   0) and seeded-but-not-first = {}. Measured: `first-writers=58 seeded=58 upstream-first-writers=0` on both lanes.
+   - `firstStepEffect` (named `firstStepWrites` until the audit's M1) is one new component of `BodyFacts`, beside `seedsInlineCsv`. The test planner states it in its
+     one typing pass (`ProgramFacts.of`: the first statement reaches a database effect -- an executeInDb, a temp table, a CSV load, a table dropped and made, directly or through a function it calls; raw SQL is not read, so a read is not told from a write: "a test whose first step touches the database gets its own database", the orchestrator's reading of ruling 9). It is carried in the test plan's JSON.
+4. **The guard** (`MinimalCorpusTest`, read from the bodies as the run typed them, `PureTestRunner.effectFirst`): the
+   bodies whose first statement is a database effect must be exactly the seeded ones that ran. It asserts upstream first-step effects = {} (pinned at
+   0) and seeded-but-not-first = {}. Measured: `first-effects=58 seeded=58 upstream-first-effects=0` on both lanes.
 5. **The referee replays the same rows.** The rows are statements of the body, so the recorder logs them in the
    test's ledger and legend-engine's SQL on H2 reads them too, as in the spike.
 6. **testFirstDayOfWeek** (rulings 10 as corrected, and 11):
@@ -109,5 +109,5 @@ passes.
 2. **The connection argument of each row is `testRuntime().connectionStores->toOne()`.** It is typed, never
    evaluated. The spike's `connectionByElement(db)->cast(@TestDatabaseConnection)` needed three protocol constructors
    the harness did not reach before (the core-contract count 1368 to 1372); this form needs none.
-3. **The guard reads `PureTestRunner.writesFirst`,** a census set beside `bodyShape`. The corpus compares it with the
+3. **The guard reads `PureTestRunner.effectFirst`,** a census set beside `bodyShape`. The corpus compares it with the
    harness's seeded tests.
