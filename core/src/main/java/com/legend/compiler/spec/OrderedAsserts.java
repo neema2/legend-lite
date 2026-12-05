@@ -202,6 +202,10 @@ public final class OrderedAsserts {
         if (depth > 32) {
             return false;
         }
+        if (s instanceof com.legend.compiler.spec.typed.TypedRawSqlRelation) {
+            // executeInDb(sql, ...) as the type-checker types it: the rows of one raw statement
+            return true;
+        }
         if (s instanceof TypedNativeCall c) {
             String fqn = c.callee().qualifiedName();
             if (fqn.equals(com.legend.builtin.Pure.EXECUTE_IN_DB__STRING_1__CONN_1.qualifiedName())
