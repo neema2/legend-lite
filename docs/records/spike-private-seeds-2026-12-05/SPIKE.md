@@ -85,17 +85,27 @@ It gives 206 tests a private workspace: our 58, plus 142 upstream tests that wri
   writes, that test would move. The corpus has none today. This needs a guard if it lands: a pin on the count of
   upstream bodies starting with `E`, today 0.
 
-## The new disagreement: testFirstDayOfWeek (legend-engine departs from Pure)
+## The new disagreement: testFirstDayOfWeek (CORRECTED 2026-12-05, after the orchestrator's locale probe)
 
 - **The disagreement.** The seeded rows are 2017-09-17 (Sunday), 18 (Monday), 21 and 25, and the filter is
-  `firstDayOfWeek(date) == %2017-09-18`.
-  - The golden (legend-engine's H2 2.x text) returns 0 rows; lite returns 2017-09-18 and 2017-09-21.
+  `firstDayOfWeek(date) == %2017-09-18`. The golden the referee replays returns 0 rows; lite returns 2017-09-18 and
+  2017-09-21.
 - **Pure is lite's answer.** `firstDayOfWeek` is `mostRecentDayOfWeek(DayOfWeek.Monday)` (`dateExtension.pure:202-205`).
-- **Why legend-engine gets 0 rows.** Its H2 2.x SQL writes `date_trunc('week', d)`, which on H2 2.1.214 truncates to
-  SUNDAY (probed, `firstDayOfWeek-h2-probe.java`). Its older H2 1.x text, `dateadd(DAY, -(mod(dayofweek(d)+5, 7)), d)`,
-  gives Monday and lite's two rows.
-- **What it is:** a database departure in legend-engine's H2 2.x extension, for a register row and the user's word.
-  Before seeding, the empty table hid it.
+- **Which golden the referee replays.** For `assertEqualsH2Compatible(legacy, upgraded, actual)` it replays the
+  UPGRADED one (`SqlTextAtTheDoor.dualGolden`, `root.args().get(1)`), here `testDateFilters.pure:67`:
+  `cast(cast(date_trunc('week', d) as timestamp) as date) = DATE'2017-09-18'`.
+- **That text is not what legend-engine's pinned generator writes.** Both pinned H2 extensions write
+  `dateadd(DAY, -(mod(dayofweek(%s)+5, 7)), %s)` for `firstDayOfWeek`: `h2Extension2_1_214.pure:223` and
+  `h2Extension1_4_200.pure:118`. No non-test source in the pinned checkout writes the `date_trunc('week')` form for H2
+  (only the presto, memsql, redshift, oracle and trino extensions do). So the upgraded golden is stale against its own
+  generator, and the generator's form gives Monday, which is lite's 2 rows (probed).
+- **`date_trunc('week')` on H2 2.1.214 depends on the JVM's default locale** (the orchestrator's probe: en_US gives
+  Sunday; de_DE and en_GB give Monday). The referee's H2 runs in the corpus's own JVM, and every Bazel java action pins
+  `-Duser.language=en -Duser.country=US` (`tools/java_run/defs.bzl:85-89`, `tools/junit/defs.bzl:54`, held by
+  `tools/junit/pins/PinsTest`). My hand runs reuse the same params. So on our runners the replay is deterministic:
+  Sunday, 0 rows.
+- **The verdict: a STALE UPSTREAM GOLDEN, not a departure of legend-engine's generator.** Replayed under en_US it
+  disagrees with Pure and with legend-engine's own generator. Before seeding, the empty table hid it.
 
 The two defects the item-7 seeds found earlier (a dated embedded property; an ordering under `not`) now pass with their
 rows on both lanes: the product fixes work.
