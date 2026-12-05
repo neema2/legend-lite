@@ -46,6 +46,12 @@ final class SeedScratch {
         }
         java.util.List<com.legend.protocol.spec.ValueSpecification> out = new java.util.ArrayList<>();
         for (String sql : rows) {
+            if (sql.startsWith("PURE:")) {
+                // rule 2: a Pure statement as written (a read whose runtime carries the rows as inline CSV)
+                out.addAll(com.legend.parser.SpecParser.parseCodeBlock(sql.substring(5),
+                        com.legend.parser.GrammarLevel.LEGEND_ENGINE));
+                continue;
+            }
             String lit = "'" + sql.replace("\\", "\\\\").replace("'", "\\'") + "'";
             String stmt = "meta::relational::metamodel::execute::executeInDb(" + lit
                     + ", meta::external::store::relational::tests::testRuntime()"
