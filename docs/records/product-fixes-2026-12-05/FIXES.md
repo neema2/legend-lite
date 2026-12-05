@@ -41,6 +41,47 @@ The re-audit asked for one form (below): they now take `falseWhereEmpty` too, an
 **Pins after the audit's fixes:** no lean-SQL row moves, up or down (`//core:lean_sql_baseline_test`,
 `//spec:lean_sql_corpus_duckdb`, `_h2` pass on 5abadf1d).
 
+## Round 4: M1 built, the moved answer, DuckDB's swallowed raise (2026-12-05)
+
+The orchestrator chose to build M1 (option (a)), and sent two findings from the measurement of lite against
+legend-engine's own runner (`lite-vs-engine-toOne.md` on `claude/c07-wip-z7trsb` at 493eced0).
+
+- **M1, built: `&&` and `||` decide on their left.** legend-pure reads the right side only where the left does not
+  decide: its interpreted `And` returns at the first false, its `Or` at the first true
+  (`natives/grammar/_boolean/operation/{And,Or}.java`).
+  - SQL's AND and OR promise no order. So where an operand after the first holds a raise, the lowering writes
+    `CASE WHEN a THEN b ELSE FALSE END` for `&&` and `CASE WHEN a THEN TRUE ELSE b END` for `||`
+    (`Scalars.andAsPure`, `orAsPure`).
+  - "Holds a raise" is a structural walk of the typed SQL records, `SqlExpr.raisesWithin`, built on `raisesItself`.
+    It does not enter a subquery, and casts are left out, as in `raisesItself`.
+  - Everywhere else the plain AND and OR are kept. The CASE is the existing typed record, with reason `OPERATOR`.
+  - Pinned by `exec/ShortCircuitTest` on H2, DuckDB and SQLite: a projection, a filter and `!`, `||`'s mirror, a chain
+    of three with the raise in the middle and at the end, and `fail('boom')` on the right (reached, and never reached).
+- **The moved answer: `filter(o | !($o.qty->toOne() > 0))`, `[[2]]` on `main`, `[]` on 2c559943, now Pure's raise.**
+  - Lite sent `WHERE NOT t0.QTY > 0`. A user's `toOne()` over a column's own `[0..1]` value is the row lane's, which
+    wrote no check (`Coercions`, the flow arm: legend-engine's processNoOp). So order 2's NULL quantity flowed into the
+    comparison.
+  - On the tip the operand is typed `[1]` (the `toOne()`), so the comparison is written bare, NULL comes through, and
+    the NOT drops the row. On `main` the old guard answered false and the NOT kept it. Neither is Pure's answer:
+    `toOne()` of an empty value raises.
+  - Now the row lane's `[0..1]` arm writes Pure's check too, `CASE WHEN x IS NULL THEN <size error> ELSE x END`. A NULL
+    cell is empty, the row lane's own convention.
+  - legend-engine's edition is untouched. It calls `toOneAsTheDatabase` for a `[0..1]` operand
+    (`EngineEditionRows`), whose check is the database's inside a store query (`Scalars.checked`), so its flow is kept
+    by the function, never by the lane.
+  - Pinned in `exec/ToOneOverAPathTest`: the moved case, a projection, a filter, and the same read behind
+    `isNotEmpty() &&`, which answers `[[1]]`.
+  - Still flowing, a follow-up: a many-stamped row-lane collection's `toOne()` (a correlated navigation, a window
+    read), where a size above one is not checked.
+- **DuckDB swallows a raise: separate from M1, a follow-up.** `[]->cast(@Integer)->toOne() + 1` answers `[[null]]` on
+  DuckDB on `main` and the tip, and raises on H2 and SQLite.
+  - Lite sends `SELECT error(...) + 1`. DuckDB types `error()` as its NULL type, binds `+` over a NULL-typed argument
+    to a constant NULL, and never evaluates the error.
+  - Measured on the in-process DuckDB: `SELECT error('x') + 1` gives NULL, while `SELECT CAST(error('x') AS INTEGER) +
+    1` raises.
+  - The CASE work does not touch it: a CASE takes its other branch's type. The fix is the statically empty `toOne()`'s
+    raise typed as its slot (`Coercions`, as `fail()` already is, `Cast(raise, type, RAISE)`). It is not built here.
+
 ## The re-audit, round 3 (2026-12-05)
 
 The round-3 audit (`audit-FIXES-round3.md` on `claude/c07-wip-z7trsb` at b3d5054c): land after fixes; the one form
@@ -75,7 +116,8 @@ per chain, and the second date is dropped without a word.
 
 **Follow-up: where a user's `toOne()` may still be read through, unchecked (round 3's S3, added to the list below).**
 - `RelationReads.java:115-119`, `CollectionLanes.java:184`, `Coercions.java:117-125`: a path to a `[0..1]` leaf, a
-  `[0..1]` property off the instance, a relation column.
+  `[0..1]` property off the instance, a relation column. (Round 4: the `[0..1]` property off the instance is checked
+  now, through `Coercions`' row-lane arm. The other two are not re-measured.)
 - The lowering's own look-throughs: `Lowerer.java:1107`, `Lowerer.java:1382-1385`, `Coercions`' `aggStrip`.
 
 ## The re-audit, round 2 (2026-12-05)
