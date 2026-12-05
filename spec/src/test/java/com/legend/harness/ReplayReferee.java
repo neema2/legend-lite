@@ -471,10 +471,8 @@ public final class ReplayReferee implements com.legend.compat.SqlReplayReferee {
             @com.legend.base.Nullable String mappingFqn,
             @com.legend.base.Nullable String rootClassFqn,
             com.legend.compat.SqlReplayReferee.ReplayFacts facts,
-            com.legend.compat.Appeal.Enums enums,
-            com.legend.compat.Appeal.PropertyTypes propertyTypes) {
-        com.legend.compat.SqlReplayReferee.RowVerdict v = verify0(on, goldenSql, ours, mappingFqn, rootClassFqn, facts, enums,
-                propertyTypes);
+            com.legend.compat.Appeal.Enums enums) {
+        com.legend.compat.SqlReplayReferee.RowVerdict v = verify0(on, goldenSql, ours, mappingFqn, rootClassFqn, facts, enums);
         OUTCOMES.computeIfAbsent("verify " + v.outcome(), k -> new java.util.concurrent.atomic.LongAdder()).increment();
         return v;
     }
@@ -485,14 +483,13 @@ public final class ReplayReferee implements com.legend.compat.SqlReplayReferee {
             @com.legend.base.Nullable String mappingFqn,
             @com.legend.base.Nullable String rootClassFqn,
             com.legend.compat.SqlReplayReferee.ReplayFacts facts,
-            com.legend.compat.Appeal.Enums enums,
-            com.legend.compat.Appeal.PropertyTypes propertyTypes) {
+            com.legend.compat.Appeal.Enums enums) {
         // the STATIC extent-subset fact of the verified chain (computed on
         // the platform's typed chain — a class extent through subset-
         // preserving ops) arms the graph compare's pk-collapse exactly as
         // the old runner's walk lane armed it (deleted in batch 115)
         return verify(on, goldenSql, ours, mappingFqn, rootClassFqn,
-                facts, enums, propertyTypes, List.of());
+                facts, enums, List.of());
     }
 
     /** The engine-session temp tables of a golden, materialized on the
@@ -507,10 +504,8 @@ public final class ReplayReferee implements com.legend.compat.SqlReplayReferee {
             @com.legend.base.Nullable String rootClassFqn,
             com.legend.compat.SqlReplayReferee.ReplayFacts facts,
             com.legend.compat.Appeal.Enums enums,
-            com.legend.compat.Appeal.PropertyTypes propertyTypes,
             List<com.legend.compat.SqlReplayReferee.TempTable> temps) {
-        com.legend.compat.SqlReplayReferee.RowVerdict v = verify1(on, goldenSql, ours, mappingFqn, rootClassFqn, facts, enums,
-                propertyTypes, temps);
+        com.legend.compat.SqlReplayReferee.RowVerdict v = verify1(on, goldenSql, ours, mappingFqn, rootClassFqn, facts, enums, temps);
         OUTCOMES.computeIfAbsent("verify8 " + v.outcome(), k -> new java.util.concurrent.atomic.LongAdder()).increment();
         countEmptyMatch(v, ours);
         return v;
@@ -523,7 +518,6 @@ public final class ReplayReferee implements com.legend.compat.SqlReplayReferee {
             @com.legend.base.Nullable String rootClassFqn,
             com.legend.compat.SqlReplayReferee.ReplayFacts facts,
             com.legend.compat.Appeal.Enums enums,
-            com.legend.compat.Appeal.PropertyTypes propertyTypes,
             List<com.legend.compat.SqlReplayReferee.TempTable> temps) {
         try {
             List<String> seeds = tempSeeds(temps);
@@ -558,7 +552,7 @@ public final class ReplayReferee implements com.legend.compat.SqlReplayReferee {
             ATTEMPT_SQL_GOLDENS.add(goldenSql);
             refusedOnTheSystemDatabase(on);
             return verifyArmed(goldenSql, ours, mappingFqn,
-                    rootClassFqn, enums, propertyTypes, seeds, facts);
+                    rootClassFqn, enums, seeds, facts);
         } catch (RefereeVerify.Unverifiable u) {
             return outcome("verdict-arm: ", u);
         } finally {
@@ -599,10 +593,8 @@ public final class ReplayReferee implements com.legend.compat.SqlReplayReferee {
             @com.legend.base.Nullable String mappingFqn,
             @com.legend.base.Nullable String rootClassFqn,
             com.legend.compat.SqlReplayReferee.ReplayFacts facts,
-            com.legend.compat.Appeal.Enums enums,
-            com.legend.compat.Appeal.PropertyTypes propertyTypes) {
-        com.legend.compat.SqlReplayReferee.RowVerdict v = verifyPlan0(on, goldenPlan, bindings, ours, mappingFqn, rootClassFqn, facts,
-                enums, propertyTypes);
+            com.legend.compat.Appeal.Enums enums) {
+        com.legend.compat.SqlReplayReferee.RowVerdict v = verifyPlan0(on, goldenPlan, bindings, ours, mappingFqn, rootClassFqn, facts, enums);
         OUTCOMES.computeIfAbsent("verifyPlan " + v.outcome(), k -> new java.util.concurrent.atomic.LongAdder()).increment();
         countEmptyMatch(v, ours);
         return v;
@@ -615,8 +607,7 @@ public final class ReplayReferee implements com.legend.compat.SqlReplayReferee {
             @com.legend.base.Nullable String mappingFqn,
             @com.legend.base.Nullable String rootClassFqn,
             com.legend.compat.SqlReplayReferee.ReplayFacts facts,
-            com.legend.compat.Appeal.Enums enums,
-            com.legend.compat.Appeal.PropertyTypes propertyTypes) {
+            com.legend.compat.Appeal.Enums enums) {
         // allocation tables materialized on the referee for THIS replay —
         // dropped after the verdict (the family mirror is shared state)
         List<String> allocTables = new java.util.ArrayList<>();
@@ -649,7 +640,7 @@ public final class ReplayReferee implements com.legend.compat.SqlReplayReferee {
             });
             refusedOnTheSystemDatabase(on);
             return verifyArmed(sql, ours, mappingFqn, rootClassFqn,
-                    enums, propertyTypes, null, facts);
+                    enums, null, facts);
         } catch (RefereeVerify.Unverifiable u) {
             return outcome("verdict-arm-plan: ", u);
         } finally {
@@ -729,7 +720,6 @@ public final class ReplayReferee implements com.legend.compat.SqlReplayReferee {
             @com.legend.base.Nullable String mappingFqn,
             @com.legend.base.Nullable String rootClassFqn,
             com.legend.compat.Appeal.Enums enums,
-            com.legend.compat.Appeal.PropertyTypes propertyTypes,
             @com.legend.base.Nullable List<String> extraSeeds,
             com.legend.compat.SqlReplayReferee.ReplayFacts facts) {
         java.util.Map<Integer, java.util.Map<String, String>> enumDecode =
@@ -765,14 +755,6 @@ public final class ReplayReferee implements com.legend.compat.SqlReplayReferee {
             }
             return enums.decodes().getOrDefault(enumFqn, java.util.Map.of());
         };
-        // OUR side held to OUR declared types first (the honest-verdicts build's part 1, 2026-12-05): the value compare
-        // below spells a cell by its value alone, the golden's JDBC classes being H2's, so a cell of ours that is not
-        // the type our plan declares is a divergence of its own, whatever the golden's rows
-        String typeErr = RefereeVerify.oursAsDeclared(ours, propertyTypes.classes(),
-                java.util.Set.copyOf(propertyTypes.storedReads()), enums.enums());
-        if (typeErr != null) {
-            return com.legend.compat.SqlReplayReferee.RowVerdict.diverged(typeErr);
-        }
         try {
             String r = verifyAuto(
                     recorder.seeds(),

@@ -27,7 +27,7 @@ public final class ReturnedInstances {
 
     /** Forgets what earlier tests returned on this thread. */
     public static void clear() {
-        RETURNED.get().clear();
+        RETURNED.set(new ArrayList<>());
     }
 
     /** What the bridge returned on this thread since the last {@link #clear}, in order, each by value. */

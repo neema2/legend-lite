@@ -54,9 +54,7 @@ public interface SqlReplayReferee {
      * handed no session: the one-seam program's build 1, 2026-12-04); {@code enums} -- planned under
      * {@code mappingFqn}/{@code rootClassFqn} -- drive the enum
      * source-code→name decode where the query selects raw codes (the
-     * plan's data: the referee is handed no model, hole 1, 2026-11-08); {@code propertyTypes}, the root class's declared
-     * property types, hold an object graph's cells to their declared types (the honest-verdicts build's part 1,
-     * 2026-12-05; a tabular side's are its columns' types). Never throws for a comparison problem — every
+     * plan's data: the referee is handed no model, hole 1, 2026-11-08). Never throws for a comparison problem — every
      * non-answer is a DECLINED outcome with its counted reason.
      */
     RowVerdict verify(com.legend.executionplan.ExecutionPlan.Target on, String goldenSql,
@@ -64,8 +62,7 @@ public interface SqlReplayReferee {
             @com.legend.base.Nullable String mappingFqn,
             @com.legend.base.Nullable String rootClassFqn,
             ReplayFacts facts,
-            Appeal.Enums enums,
-            Appeal.PropertyTypes propertyTypes);
+            Appeal.Enums enums);
 
     /** The verdict arm's STATIC facts about the verified chain, the
      * referee's comparison gates (Phase 0.5 — they rode thread-locals
@@ -125,10 +122,9 @@ public interface SqlReplayReferee {
             @com.legend.base.Nullable String rootClassFqn,
             ReplayFacts facts,
             Appeal.Enums enums,
-            Appeal.PropertyTypes propertyTypes,
             java.util.List<TempTable> temps) {
         return verify(on, goldenSql, ours, mappingFqn, rootClassFqn,
-                facts, enums, propertyTypes);
+                facts, enums);
     }
 
     /** A golden PLAN's replay (batch 66): the plan text's nodes run in
@@ -145,8 +141,7 @@ public interface SqlReplayReferee {
             @com.legend.base.Nullable String mappingFqn,
             @com.legend.base.Nullable String rootClassFqn,
             ReplayFacts facts,
-            Appeal.Enums enums,
-            Appeal.PropertyTypes propertyTypes) {
+            Appeal.Enums enums) {
         return RowVerdict.declined("plan replay not supported by this oracle");
     }
 

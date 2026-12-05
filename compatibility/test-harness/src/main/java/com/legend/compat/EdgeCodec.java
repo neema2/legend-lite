@@ -70,7 +70,6 @@ public final class EdgeCodec implements ExtensionCodec {
                 o.put("sortKeys", d.sortKeys() == null ? null : new ArrayList<Object>(d.sortKeys()));
                 o.put("seed", d.seed() == null ? null : AppealJson.wAppealSeed(d.seed()));
                 o.put("enums", AppealJson.wAppealEnums(d.enums()));
-                o.put("propertyTypes", AppealJson.wAppealPropertyTypes(d.propertyTypes()));
                 o.put("spellings", d.spellings() == null ? null : new java.util.TreeMap<String, Object>(d.spellings()));
                 if (d.planBindings() == null) {
                     o.put("planBindings", null);
@@ -321,7 +320,6 @@ public final class EdgeCodec implements ExtensionCodec {
                         o.getBool("ordered"), sortKeys,
                         optional(o, "seed", Json.Obj.class) instanceof Json.Obj so ? AppealJson.rAppealSeed(so) : null,
                         AppealJson.rAppealEnums(o.getObj("enums")),
-                        AppealJson.rAppealPropertyTypes(o.getObj("propertyTypes")),
                         optional(o, "spellings", Json.Obj.class) instanceof Json.Obj sp ? strings(sp) : null,
                         optional(o, "planBindings", Json.Obj.class) instanceof Json.Obj pb ? lists(pb) : null,
                         o.getStringOr("contract", null), temps);
