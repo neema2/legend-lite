@@ -246,7 +246,7 @@ fixes, by the audit's numbering:
      collection, the same exclusions' validation, legend-pure's executor's logic) and, where the executor accepts an
      expected failure by `contains`, holds its whole message, normalized (`WholeFailures.pinned`: per-run ids, line
      breaks `<NL>`, tabs `<TAB>`), to the lane's row in `whole-failures.tsv`; a failure with no row fails by name. All 66
-     suite classes build through it. Captured from a run of this container: @WHOLEA@.
+     suite classes build through it. Captured from a run of this container: 324 pins, duckdb 22, duckdb-lite 44, h2 224, sqlite 34; every failure of that run was a capture (none another failure), and a second run held them.
    - **Channel B:** `ChannelBLedger` holds a row to the failure's whole detail, normalized the same way, on every lane
      not on the list (`ChannelBLedgerTest.aWholeRowIsTheWholeDetail`). duckdb (4), duckdb-lite (59), h2 (29) and sqlite
      (17) are whole: 51 captured from a run, 58 already the whole text; a second run held all of them. The other eight
