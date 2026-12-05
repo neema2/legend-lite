@@ -1995,6 +1995,15 @@ final class Substitution {
                         target.existsSubs().get(pp.get(0)));
             }
         }
+        // a USER toOne() over a path keeps its check, the path rewritten under it (2026-12-05: pathOf reads through a
+        // toOne(), so the path's read replaced the whole call and an empty to-one answered NULL where Pure raises --
+        // AGENTS.md's "never accepted for cost: a NULL where Pure raises"; register row S384). The conformance
+        // trustOne and first() are no checks and stay transparent
+        if (n instanceof TypedNativeCall one && one.args().size() == 1
+                && com.legend.builtin.Pure.AT_MULTIPLICITY_TO_ONE.contains(one.callee().id())
+                && pathOf(one.args().get(0), target.userVar()) != null) {
+            return one.mapChildren(this::rewrite);
+        }
         List<String> path = pathOf(n, target.userVar());
         if (path != null && path.size() == 2) {
             return rewritePath(path.get(0), path.get(1), n);

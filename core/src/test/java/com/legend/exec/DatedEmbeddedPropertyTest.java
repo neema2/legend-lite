@@ -98,9 +98,8 @@ class DatedEmbeddedPropertyTest {
                 List.of(List.of(901L, "Widget v2", 1L), List.of(902L, "Gadget", 1L),
                         java.util.Arrays.asList(903L, null, 1L)));
         // the description read through the embedded block may be empty (903 has none): under a negation that product
-        // is kept (the audit of 2026-12-05, S1). (A toOne() of it raises in Pure. Lite today does not raise: on its own
-        // door a toOne() over a path is read through, unchecked (Substitution.pathOf), which no ruled register row
-        // records -- an OPEN divergence, sized in FIXES.md S2 for the user's word)
+        // is kept (the audit of 2026-12-05, S1). (A toOne() of it raises, in Pure and, since the same day, in lite on
+        // its own door and legend-pure's: ToOneOverAPathTest, register row S384)
         String ids = "->project(~[id: s|$s.id])->sort(~id->ascending())";
         cases.put("|p::S.all()->filter(s|!($s.product.productDescription(%2021-01-01).description->startsWith('W')))"
                 + ids, List.of(List.of(2L), List.of(3L)));
