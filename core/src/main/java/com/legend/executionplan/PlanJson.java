@@ -178,8 +178,10 @@ public final class PlanJson {
      *  (VALUE_NOT_HELD, FRACTION_NOT_KEPT and the old CSV_TOO_WIDE went); a v59 plan is refused by its version.
      *  61 since 2026-11-25 (stage B's B2b S7a, the user's ruling "go with A"; the slice's review): a raise record carries
      *  no {@code asData} (a checked graph's unevaluable-constraint defect is a string literal) and the raise kind
-     *  CONSTRAINT_UNEVALUABLE went; a v60 plan, which may carry either, is refused by its version. */
-    public static final int VERSION = 61;
+     *  CONSTRAINT_UNEVALUABLE went; a v60 plan, which may carry either, is refused by its version. 62 since 2026-12-05
+     *  (the datetime-precision spike's round 3, the audit's S-e): a value root's column may carry its {@code date}
+     *  digits, the reader presenting each cell at them; a v61 plan, which states none, is refused by its version. */
+    public static final int VERSION = 62;
 
     private PlanJson() {
     }

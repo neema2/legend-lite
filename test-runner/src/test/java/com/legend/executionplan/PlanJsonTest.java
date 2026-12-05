@@ -270,8 +270,9 @@ class PlanJsonTest {
         // sites, a raise a bare token (phase D's Phase 2); 57 since 2026-11-17: a decimal column's digits (the host train); 58 since 2026-11-18: a site carries no upstream
         // words (K10); 59 since 2026-11-20: a site carries its operands and no words, the plan's raises its kinds (B1);
         // 60 since 2026-11-21: a site carries no where, the plan's text components no prose (stage B's BE); 61 since
-        // 2026-11-25: no raise record carries words as data, CONSTRAINT_UNEVALUABLE went (B2b's S7a)
-        assertTrue(json.startsWith("{\"format\":\"legend-lite-plan\",\"version\":61,"), json);
+        // 2026-11-25: no raise record carries words as data, CONSTRAINT_UNEVALUABLE went (B2b's S7a); 62 since 2026-12-05:
+        // a value root's column may carry its date digits (the datetime-precision spike)
+        assertTrue(json.startsWith("{\"format\":\"legend-lite-plan\",\"version\":62,"), json);
     }
 
     /** A v55 plan (each statement's raises a kind's name in its text) is refused by its version, never read as a v56
@@ -285,11 +286,11 @@ class PlanJsonTest {
         Target t = target(new ConnectionSpecification.InMemory(), new AuthenticationSpec.TestAuth());
         String json = PlanJson.write(ExecutionPlan.reading(List.of(), new TdsResult(TdsResult.Shape.RELATION, List.of(),
                 new Sql("select 1", List.of(), t, null))));
-        for (int old : List.of(55, 56, 57, 58, 59, 60)) {
-            String older = json.replace("\"version\":61,", "\"version\":" + old + ",");
+        for (int old : List.of(55, 56, 57, 58, 59, 60, 61)) {
+            String older = json.replace("\"version\":62,", "\"version\":" + old + ",");
             assertTrue(!older.equals(json), json);
             var refused = assertThrows(IllegalArgumentException.class, () -> PlanJson.read(older));
-            assertTrue(refused.getMessage().contains("not a legend-lite-plan v61 plan (format legend-lite-plan, version "
+            assertTrue(refused.getMessage().contains("not a legend-lite-plan v62 plan (format legend-lite-plan, version "
                     + old + ")"), refused.getMessage());
         }
     }

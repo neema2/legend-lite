@@ -439,11 +439,10 @@ public final class Presenter {
 
     private static String legendPure(PureDateLiteral d, String type, ExecutionPlan.Column c, boolean nested) {
         if (nested) {
-            // a structure's date-time: a text the database carried keeps the precision written; an instant a timestamp
-            // gave (its nine digits) has no fact stating its written precision -- refused by name at legend-pure's
-            // door, never trimmed to the digits it shows (the datetime-precision spike's round 2: S118's trim deleted)
-            return d instanceof PureDateLiteral.DateWithSubsecond s && s.subsecond().length() == 9 ? unstated(d, c)
-                    : pureZoned(d);
+            // a structure's date-time as the reader decoded it: a carried text at its written precision, a timestamp at
+            // the database's nine digits -- never trimmed to the digits it shows (the datetime-precision spike's round
+            // 3, the audit's S-c: no guess from a digit count)
+            return pureZoned(d);
         }
         boolean own = type.equals(c.type());
         ExecutionPlan.Precision p = c.precision();
@@ -457,20 +456,8 @@ public final class Presenter {
         if (own && p == ExecutionPlan.Precision.INSTANT) {
             return engineJson(d);
         }
-        if (p == ExecutionPlan.Precision.MINIMAL) {
-            // a value root's date-time whose written precision the type-checker does not state: refused by name, never
-            // trimmed (the datetime-precision spike's round 2, the audit's ruling 3: S118's trim deleted)
-            return unstated(d, c);
-        }
-        // a tagged slot's cell: presented at its kind's digits by the reader already
+        // a tagged slot's cell, presented at its kind's digits by the reader already
         return pureZoned(d);
-    }
-
-    private static String unstated(PureDateLiteral d, ExecutionPlan.Column c) {
-        throw new IllegalStateException("DATE PRECISION UNSTATED at legend-pure's door: column '" + c.name() + "' ("
-                + c.type() + ") holds the date-time " + d + " whose written precision the type-checker does not state"
-                + " (compiler.spec.DatePrecisions): legend-pure prints the precision written, which a timestamp does"
-                + " not keep -- refused, never trimmed");
     }
 
     /** A date at its own precision, legend-pure's {@code +0000} from a minute on (an hour-only date has none). */
