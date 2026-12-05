@@ -175,7 +175,101 @@ public final class JudgePlans {
     // ---- a side as a plan value, and its shaping once read (the seam program's S2f, 2026-10-30) ------------------
 
     /** The five forms a planned side's rows are shaped as. */
-    public enum Kind { CONSTANT, GRAPH, TABULAR, KEYED, VALUES }
+    public enum Kind { CONSTANT, GRAPH, TABULAR, KEYED, VALUES, WRITTEN }
+
+    /** A side WRITTEN into the body's program as a statement whose answer the test planner reads (piece 2's spike,
+     *  2026-12-04): the product planner plans it with the program; nothing is planned here. */
+    static PlannedSide written(TypedSpec arg) {
+        return new PlannedSide(UNPLANNED, Kind.WRITTEN, null, null, arg, null);
+    }
+
+    /** A written side's place-holder: no plan value (it is the program's read), never placed in a verdict. */
+    private static final TestPlan.Side UNPLANNED = new TestPlan.Side.Constant(List.of(new ExecutionPlan.Column(
+            "unplanned", "String", new ExecutionPlan.Multiplicity(0, 1), null, null, null)), List.of(), false);
+
+    /** A written side, read: the plan's side over the program's typed read {@code node} of {@code arg}, and its shape,
+     *  decided from the read the product planned and the side's declared type. */
+    record Read(TestPlan.Side side, com.legend.testexecutionplan.SideShape shape) {
+    }
+
+    static Read read(TypedSpec arg, ExecutionPlan.Node node) {
+        if (arg instanceof com.legend.compiler.spec.typed.TypedPrinted printed) {
+            if (!(printed.print() instanceof com.legend.testexecutionplan.Extension print)) {
+                throw new IllegalStateException("a door's print record is no test plan extension: "
+                        + printed.print().getClass().getName());
+            }
+            Read operand = read(printed.operand(), node);
+            if (operand.side() instanceof TestPlan.Side.Constant) {
+                throw new com.legend.error.NotImplementedException("a printed side whose operand the program"
+                        + " answered as a constant: nothing was fetched to print");
+            }
+            ExprType answers = printed.info();
+            TestPlan.Side.Printed.Answers kind = answers.multiplicity().isMany() ? TestPlan.Side.Printed.Answers.LINES
+                    : answers.type() == Type.Primitive.STRING ? TestPlan.Side.Printed.Answers.TEXT
+                    : answers.type() == Type.Primitive.INTEGER ? TestPlan.Side.Printed.Answers.INTEGER
+                    : answers.type() == Type.Primitive.BOOLEAN ? TestPlan.Side.Printed.Answers.BOOLEAN
+                    : null;
+            if (kind == null || answers.multiplicity().isMany() && answers.type() != Type.Primitive.STRING) {
+                throw new IllegalStateException("a door's print answers a String, its lines, an Integer or a Boolean,"
+                        + " not " + answers);
+            }
+            boolean oneValue = operand.shape().kind() == com.legend.testexecutionplan.SideShape.Kind.VALUES
+                    && !printed.operand().info().multiplicity().isMany();
+            PlannedSide p = new PlannedSide(new TestPlan.Side.Printed(operand.side(), kind, oneValue, print),
+                    Kind.VALUES, null, null, null, null);
+            return new Read(p.side(), shapeOf(p));
+        }
+        ExprType info = com.legend.plan.ResultShape.valueInfo(arg.info());
+        Type type = info.type();
+        return switch (node) {
+            // the constant's own column type (a value declared Any is the literal the program wrote)
+            case ExecutionPlan.Constant c -> new Read(new TestPlan.Side.Constant(c.columns(), c.cells(), false),
+                    sideShape(com.legend.testexecutionplan.SideShape.Kind.CONSTANT, c.columns().get(0).type(), List.of(),
+                            List.of(), false, !info.multiplicity().isMany(), 0, "", false, false, false));
+            case ExecutionPlan.Keyed k -> {
+                Type.RelationType schema = TypedRows.schema(arg.info());
+                List<com.legend.testexecutionplan.SideShape.Column> templates = new ArrayList<>();
+                for (Type.Column c : schema.dynamicColumns()) {
+                    templates.add(shapeColumn(c));
+                }
+                List<com.legend.testexecutionplan.SideShape.Column> columns = new ArrayList<>();
+                for (Type.Column c : schema.columns()) {
+                    columns.add(shapeColumn(c));
+                }
+                yield new Read(new TestPlan.Side.KeyedRows(k), sideShape(
+                        com.legend.testexecutionplan.SideShape.Kind.KEYED, arg.info().type().typeName(), columns,
+                        templates, oneCarrier(arg.info().type()), false, 0, "", false, false, false));
+            }
+            case ExecutionPlan.TdsResult t -> switch (t.shape()) {
+                case OBJECTS -> new Read(new TestPlan.Side.Rows(t), sideShape(
+                        com.legend.testexecutionplan.SideShape.Kind.GRAPH, type.typeName(), List.of(), List.of(), false,
+                        false, 0, "", false, false, false));
+                case RELATION -> {
+                    List<com.legend.testexecutionplan.SideShape.Column> columns = new ArrayList<>();
+                    if (!t.columns().isEmpty()) {
+                        for (Type.Column c : TypedRows.schema(arg.info()).columns()) {
+                            columns.add(shapeColumn(c));
+                        }
+                    }
+                    yield new Read(new TestPlan.Side.Rows(t), sideShape(
+                            com.legend.testexecutionplan.SideShape.Kind.TABULAR, arg.info().type().typeName(), columns,
+                            List.of(), oneCarrier(arg.info().type()), false, 0, "", false, false, false));
+                }
+                case VALUE -> {
+                    boolean tdsNullRoot = type.equals(new Type.ClassType(PlatformTypes.TDS_NULL_FQN));
+                    boolean nullable = PlatformTypes.isAny(type) || tdsNullRoot
+                            || type instanceof Type.ClassType ct && PlatformTypes.isVariant(ct);
+                    long lower = info.multiplicity().requireBounded("result shape").lower();
+                    yield new Read(new TestPlan.Side.Rows(t), sideShape(
+                            com.legend.testexecutionplan.SideShape.Kind.VALUES, type.typeName(), List.of(), List.of(),
+                            false, com.legend.plan.ResultShape.of(arg) == com.legend.plan.ResultShape.SCALAR, lower,
+                            info.multiplicity().text(), tdsNullRoot, nullable, PlatformTypes.isListCarrier(type)));
+                }
+            };
+            default -> throw new IllegalStateException("a written side read as a "
+                    + node.getClass().getSimpleName() + ": a side's read is a typed or keyed result or a constant");
+        };
+    }
 
     /**
      * A side PLANNED before any run: the plan value a verdict step's base holds ({@link TestPlan.Side}: typed
@@ -305,6 +399,7 @@ public final class JudgePlans {
                     List.of(), List.of(), false, !lines, lines ? 0 : 1, lines ? "[*]" : "[1]", false, false, false);
         }
         return switch (p.kind()) {
+            case WRITTEN -> throw new IllegalStateException("a written side's shape is its read's (JudgePlans.read)");
             case CONSTANT -> {
                 TypedSide answered = java.util.Objects.requireNonNull(p.answered(), "a constant side's value");
                 decodeConstant((TestPlan.Side.Constant) p.side(), answered, constantRows(p));

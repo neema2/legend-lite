@@ -90,6 +90,74 @@ public final class TestDoor {
         }
     }
 
+    /**
+     * A body as the test planner WROTE it for the product planner (piece 2's spike, 2026-12-04): the given body with
+     * each host assert whose sides are written replaced by those sides, each a statement whose answer its verdict step
+     * reads. {@code originalOf}: each written statement's place in the given body (-1 for a side); {@code assertOf}: a
+     * side's assert's place there (-1 for any other statement).
+     */
+    record Written(TypedQuery body, List<Integer> originalOf, List<Integer> assertOf, boolean answersLastVerdict,
+            @Nullable HostAsserts host) {
+        Written {
+            originalOf = List.copyOf(originalOf);
+            assertOf = List.copyOf(assertOf);
+        }
+
+        /** {@code body} as given: nothing written. */
+        static Written asGiven(TypedQuery body, Asserts asserts) {
+            List<Integer> places = new java.util.ArrayList<>();
+            List<Integer> none = new java.util.ArrayList<>();
+            for (int i = 0; i < body.body().size(); i++) {
+                places.add(i);
+                none.add(-1);
+            }
+            return new Written(body, places, none, asserts.at(body.body().size() - 1) != null, null);
+        }
+
+        /** The assert the written side at {@code statement} is a side of, or -1 where it is no written side. */
+        int sideOf(int statement) {
+            return assertOf.get(statement);
+        }
+
+        /** How many written sides the assert at {@code statement} (the given body's place) has. */
+        int sidesOf(int statement) {
+            int n = 0;
+            for (int a : assertOf) {
+                if (a == statement) {
+                    n++;
+                }
+            }
+            return n;
+        }
+
+        /** {@code asserts} asked by the written body's places. */
+        Asserts asWritten(Asserts asserts) {
+            return new Asserts() {
+                @Override
+                public @Nullable List<? extends TestPlan.TestStep> at(int statement) {
+                    int o = originalOf.get(statement);
+                    return o < 0 ? null : asserts.at(o);
+                }
+
+                @Override
+                public TestPlan.Judge judge() {
+                    return asserts.judge();
+                }
+
+                @Override
+                public boolean runsFrames() {
+                    return asserts.runsFrames();
+                }
+
+                @Override
+                public @Nullable String frameStamp(int statement) {
+                    int o = originalOf.get(statement);
+                    return o < 0 ? null : asserts.frameStamp(o);
+                }
+            };
+        }
+    }
+
     /** {@link #plan}, no assert planned and nothing for the edge. */
     public static TestPlan planned(TypedQuery body, String runtime, Set<Feature> features) {
         return planned(body, runtime, features, Asserts.NONE);
@@ -125,9 +193,9 @@ public final class TestDoor {
 
     /** {@link #planned(TypedQuery, String, Set, Asserts, boolean, com.legend.executionplan.DataStores,
      *  com.legend.testexecutionplan.Edge, com.legend.database.PlanStyle, com.legend.testexecutionplan.BodyFacts)};
-     *  {@code catalogPreloaded}: the process's catalog holds the body's model already, committed by its runner's preload
-     *  (2026-12-01, the corpus's), so the program places no registration of the model's rows
-     *  ({@code ProgramKinds.catalogPreloaded}). */
+     *  {@code catalogPreloaded}: CONNECTION DATA -- the session's database already holds the system catalog with the
+     *  body's model's rows, committed by its runner's preload (2026-12-01, the corpus's), so the program names that
+     *  catalog and places no registration of the model's rows ({@code ProgramKinds.catalogPreloaded}). */
     public static TestPlan planned(TypedQuery body, String runtime, Set<Feature> features, Asserts asserts,
             boolean systemRouted,
             com.legend.executionplan.DataStores stores,
@@ -135,8 +203,28 @@ public final class TestDoor {
             com.legend.database.PlanStyle style,
             com.legend.testexecutionplan.BodyFacts facts,
             boolean catalogPreloaded) {
-        TestKinds kinds = new TestKinds(body, runtime, asserts, stores, catalogPreloaded);
+        // the body as the test planner WRITES it: a host judge's asserts as statements whose answers their verdicts
+        // read (piece 2A's spike); any other judge's as given
+        Written written = asserts instanceof HostAsserts host ? host.write(body) : Written.asGiven(body, asserts);
+        return planned(written, runtime, features, asserts, systemRouted, stores, edge, style, facts, catalogPreloaded);
+    }
+
+    /** {@link #planned}, over the body as the test planner wrote it ({@link Written}). */
+    static TestPlan planned(Written written, String runtime, Set<Feature> features, Asserts given,
+            boolean systemRouted,
+            com.legend.executionplan.DataStores stores,
+            com.legend.testexecutionplan.Edge edge,
+            com.legend.database.PlanStyle style,
+            com.legend.testexecutionplan.BodyFacts facts,
+            boolean catalogPreloaded) {
+        TypedQuery body = written.body();
+        Asserts asserts = written.asWritten(given);
+        TestKinds kinds = new TestKinds(body, runtime, asserts, stores, catalogPreloaded, written);
         PlanMaker.Program program = PlanMaker.program(body, runtime, features, kinds, systemRouted, style);
+        // EVERY WRITTEN ASSERT JUDGED (piece 2A's spike, P1, the audit's 1a): an assert whose sides were written as
+        // statements gets its verdict step once all of them are read; one that did not is refused by name, never left
+        // unjudged
+        kinds.everyWrittenAssertJudged();
         List<PlannedStep> planned = program.steps();
         // each step the planner holds as the test plan holds it: a product node, a frame let's eager run (M9: sent under
         // its own origin, LET -- a fact of the plan, marked where it was planned), or the verdict step the library
@@ -169,7 +257,7 @@ public final class TestDoor {
         }
         // whether the body's last statement is an assert, whose verdict is then the body's answer: a fact of the plan
         // (the slice 2 invariant audit's hole 3, 2026-11-08)
-        boolean answersLastVerdict = asserts.at(body.body().size() - 1) != null;
+        boolean answersLastVerdict = written.answersLastVerdict();
         // the session the body runs on: its runtime's database, the test door's own target (slice 5, 2026-11-09: the
         // door planned it beside the plan until then)
         // the body's facts, stated over the body as its caller gave it, before any rewrite (C5-J item 2, 2026-11-15;

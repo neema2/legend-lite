@@ -108,8 +108,15 @@ public final class HostSides {
 
     static PlannedCheck planChecked(String name, Check check, List<TypedSpec> letPrefix, SpecCompiler specs,
             BodyDriver.ExecEnv env) {
+        return planChecked(name, check, letPrefix, specs, env, false);
+    }
+
+    /** {@link #planChecked}; {@code written}: each side the arm did not plan already is WRITTEN into the body's program
+     *  (piece 2's spike), planned there by the product planner, nothing planned here. */
+    static PlannedCheck planChecked(String name, Check check, List<TypedSpec> letPrefix, SpecCompiler specs,
+            BodyDriver.ExecEnv env, boolean written) {
         try {
-            return new PlannedCheck(check, plan(name, check.asks(), letPrefix, specs, env));
+            return new PlannedCheck(check, plan(name, check.asks(), letPrefix, specs, env, written));
         } catch (RuntimeException e) {
             // an error upstream would not raise where the message runs -- a refusal, a compile error, a defect --
             // refuses the body at planning, as itself (the BE audit's finding 4, 2026-11-21: it became the assert's
@@ -118,7 +125,7 @@ public final class HostSides {
             if (c == null) {
                 throw e;
             }
-            return new PlannedCheck(c, plan(name, c.asks(), letPrefix, specs, env));
+            return new PlannedCheck(c, plan(name, c.asks(), letPrefix, specs, env, written));
         }
     }
 
@@ -153,9 +160,85 @@ public final class HostSides {
         static final Planned NONE = new Planned(List.of(), List.of(), null);
     }
 
+    /**
+     * Whether {@code a} may be WRITTEN as a statement of the body's program (piece 2A's spike, P1 item 3): each of the
+     * ask's planning inputs is given its product meaning or keeps the side on the judge's own road, named, never
+     * dropped in silence (invariant 4).
+     * <ul>
+     *   <li>{@code hook}, the judges' frame splice ({@code BodyDriver.spliceHook}): the product's own -- a written
+     *       statement is spliced by the program's frames ({@code ProgramFrames}, {@code ResultEnvelopeSplice}), the
+     *       same rule (AssertVerdicts.SpliceHook's javadoc: "identical to the ordinary-statement path"). Written.</li>
+     *   <li>{@code fold} {@link Fold#TOKENS}: the product's constant rule (a String or Boolean literal answered with
+     *       nothing sent, {@code ProductStatements.constant}; any other value computed by the database). The value is
+     *       the same; only who computes it differs. Written.</li>
+     *   <li>{@code fold} {@link Fold#MESSAGE}: the compiler's join of a message's literals ({@code Literals.joined}, a
+     *       ruled carve-out) has no product counterpart (a product statement computes {@code 'a' + 'b'} in SQL).
+     *       Not written.</li>
+     *   <li>{@code identity}: the lowering's identity lane carries an instance's identity; a side whose values are no
+     *       instances lowers the same either way. Written there. A side of instances ({@code Any} included): an
+     *       instance's keys or identity as the side's value has no product answer (the audit's cause D; out of this
+     *       spike's scope). Not written.</li>
+     *   <li>(not an input) a side holding an effect -- the test-data generator's texts -- which the product answers no
+     *       value for (its query door refuses one; the judge's road answers it). Not written.</li>
+     *   <li>(not an input, the side's TYPE) a side of instances -- a class's, a list carrier's ({@code List},
+     *       {@code Pair}), {@code Any} -- on any lane: the product answers an instance's values as rows, not the
+     *       instance (its keys, its identity, a carrier's order: the audit's causes D and E, a product build or a
+     *       ruling this spike does not make). Not written.</li>
+     *   <li>{@code at} (a side's own environment) and {@code lets} (lets of its own): a written statement has the
+     *       program's environment and lets alone. Not written.</li>
+     * </ul>
+     */
+    private static boolean writable(String name, Ask a, SpecCompiler specs, List<TypedSpec> lets) {
+        com.legend.compiler.element.type.Type type = a.arg().info().type();
+        // the identity lane changes a lowering only where the side's values are instances (an instance's identity
+        // carried with it, BodyPlanner.lowerAndPrepare); a side of any other type is the same statement either way
+        boolean instances = type instanceof com.legend.compiler.element.type.Type.ClassType
+                || com.legend.compiler.element.type.PlatformTypes.isAny(type)
+                || com.legend.compiler.element.type.PlatformTypes.isListCarrier(type)
+                || com.legend.compiler.element.type.PlatformTypes.isPairCarrier(type);
+        String why = instances ? (a.identity() ? "identity (instances)" : "instances")
+                // an effect the product answers no value for (the test-data generator's texts, which the judge's road
+                // answers: the design's "what the product does not have" stays the test plan's)
+                : readsAnEffect(a.arg(), lets, specs) ? "effect"
+                : a.fold() == Fold.MESSAGE ? "fold MESSAGE"
+                : a.at() != null ? "at" : !a.lets().isEmpty() ? "lets" : null;
+        return why == null;
+    }
+
+    /** Whether {@code arg} holds an effect, or reads a let of {@code lets} whose value holds one (the product reads a
+     *  let by splicing its value where it is read). */
+    private static boolean readsAnEffect(TypedSpec arg, List<TypedSpec> lets, SpecCompiler specs) {
+        java.util.Map<com.legend.model.FunctionId, Boolean> memo = new java.util.HashMap<>();
+        java.util.Map<com.legend.model.FunctionId, Boolean> effects = new java.util.HashMap<>();
+        // an effect the database runs (executeInDb), or any effectful native the product prepares as an effect
+        // (BodyPlanner.prepare's catalog dispatch: the test-data generator's setUpDataSQLs among them)
+        java.util.function.Predicate<TypedSpec> effect = n -> n instanceof com.legend.compiler.spec.typed.TypedNativeCall nc
+                && com.legend.builtin.NativeFn.Effect.of(nc.callee().id()).isPresent();
+        if (com.legend.compiler.spec.StatementEffects.containsEffect(arg, specs, memo)
+                || com.legend.compiler.spec.StatementEffects.reaches(arg, effect, specs, effects)) {
+            return true;
+        }
+        java.util.Set<String> reads = new java.util.HashSet<>(com.legend.compiler.spec.typed.FreeVars.of(arg));
+        for (int i = lets.size() - 1; i >= 0; i--) {
+            if (lets.get(i) instanceof com.legend.compiler.spec.typed.TypedLet let && reads.contains(let.name())) {
+                if (com.legend.compiler.spec.StatementEffects.containsEffect(let.value(), specs, memo)
+                        || com.legend.compiler.spec.StatementEffects.reaches(let.value(), effect, specs, effects)) {
+                    return true;
+                }
+                reads.addAll(com.legend.compiler.spec.typed.FreeVars.of(let.value()));
+            }
+        }
+        return false;
+    }
+
     /** The arm's sides planned as one verdict's base, run nowhere yet. */
     static Planned plan(String name, List<Ask> asks, List<TypedSpec> letPrefix, SpecCompiler specs,
             BodyDriver.ExecEnv env) {
+        return plan(name, asks, letPrefix, specs, env, false);
+    }
+
+    static Planned plan(String name, List<Ask> asks, List<TypedSpec> letPrefix, SpecCompiler specs,
+            BodyDriver.ExecEnv env, boolean written) {
         List<JudgePlans.PlannedSide> planned = new ArrayList<>(asks.size());
         List<TestPlan.Side> base = new ArrayList<>(asks.size());
         // the group's one target: where a side reading a store was routed (two such sides on two targets are refused
@@ -174,10 +257,14 @@ public final class HostSides {
                 lets = new ArrayList<>(letPrefix);
                 lets.addAll(a.lets());
             }
-            JudgePlans.PlannedSide p = a.planned() != null ? a.planned() : JudgePlans.plannedSide(a.arg(), lets, specs,
-                    a.at() != null ? a.at() : env, a.identity(), a.fold(), a.hook());
+            JudgePlans.PlannedSide p = a.planned() != null ? a.planned()
+                    : written && writable(name, a, specs, lets) ? JudgePlans.written(a.arg())
+                    : JudgePlans.plannedSide(a.arg(), lets, specs, a.at() != null ? a.at() : env, a.identity(),
+                            a.fold(), a.hook());
             planned.add(p);
-            base.add(p.side());
+            if (p.kind() != JudgePlans.Kind.WRITTEN) {
+                base.add(p.side());
+            }
             if (p.wrapped() != null) {
                 ExecutionPlan.Target s = p.wrapped().target();
                 if (p.wrapped().storeFree()) {

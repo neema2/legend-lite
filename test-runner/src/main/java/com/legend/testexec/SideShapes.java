@@ -294,7 +294,37 @@ public final class SideShapes {
         return new TypedSide.Collection(values, s.typeName());
     }
 
+    /**
+     * Whether {@code rows}, a graph's or a serialized graph's answer, are the PRODUCT's -- one object's JSON per row
+     * (a side written as a statement of the body's program, piece 2's spike, F3) -- and not the judge's road's one
+     * cell holding the objects' array: any count of rows but one, or one row holding an object ({@code {...}}), where
+     * the judge's road's cell holds an array ({@code [...]}). The one rule both readers use (this class's graph shape and
+     * the compatibility edge's serialized text).
+     */
+    public static boolean objectPerRow(List<List<Object>> rows) {
+        return rows.size() != 1 || rows.get(0).get(0) instanceof String one && one.startsWith("{");
+    }
+
+    /** {@code rows}, the product's one object per row ({@link #objectPerRow}), as the objects' array; a row holding no
+     *  object is refused by name (a graph answers an object or no row). */
+    public static String objectsArray(List<List<Object>> rows) {
+        StringBuilder array = new StringBuilder("[");
+        for (List<Object> row : rows) {
+            if (!(row.get(0) instanceof String object)) {
+                throw new IllegalStateException("a graph's row holds no object's text: " + row.get(0));
+            }
+            if (array.length() > 1) {
+                array.append(',');
+            }
+            array.append(object);
+        }
+        return array.append(']').toString();
+    }
+
     private static String objectsShape(Rows rows) {
+        if (objectPerRow(rows.rows())) {
+            return objectsArray(rows.rows());
+        }
         if (rows.rows().size() != 1) {
             throw new IllegalStateException("a graph fetch side's statement answered " + rows.rows().size()
                     + " rows: its objects' array is one row");
