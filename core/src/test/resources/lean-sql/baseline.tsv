@@ -955,7 +955,7 @@ channel_a	DuckDB	TypedProject	16	7109	141942	15	275	1
 channel_a	DuckDB	TypedRename	1	133	3274	0	0	0
 channel_a	DuckDB	TypedSelect	8	2284	47997	1	221	0
 channel_a	DuckDB	TypedSlice	7	753	16664	0	0	0
-channel_a	DuckDB	TypedSort	17	8848	115656	12	749	0
+channel_a	DuckDB	TypedSort	17	8938	115746	12	667	0
 channel_a	DuckDB	TypedWrite	1	210	5359	2	0	0
 channel_a	DuckDB	let	240	130713	2065844	140	8251	4
 channel_a	DuckDB	meta::pure::functions::boolean::and_Boolean_1__Boolean_1__Boolean_1_	0	0	5375	0	0	0
@@ -3459,11 +3459,11 @@ core	DuckDB	TypedMerge	15	3678	30059	13	55	0
 core	DuckDB	TypedNewInstance	5	1086	25079	0	0	0
 core	DuckDB	TypedPackageableRef	1	23	52094	0	0	0
 core	DuckDB	TypedPivot	53	21074	388360	46	300	0
-core	DuckDB	TypedProject	638	92286	6628390	138	2627	0
+core	DuckDB	TypedProject	638	92307	6628411	138	2690	0
 core	DuckDB	TypedPropertyAccess	7	5893	79144	6	174	0
 core	DuckDB	TypedRename	4	473	15468	0	0	0
 core	DuckDB	TypedSelect	143	23785	619103	22	1100	0
-core	DuckDB	TypedSerialize	68	29235	454850	70	1335	0
+core	DuckDB	TypedSerialize	68	29293	454908	70	1376	0
 core	DuckDB	TypedSlice	12	1831	38619	3	0	0
 core	DuckDB	TypedSort	231	67407	1413871	105	5355	0
 core	DuckDB	TypedSortBy	1	149	3197	1	0	0
