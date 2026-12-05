@@ -316,7 +316,7 @@ public final class UpstreamTestBodies {
                     return null;
                 }
             } else {
-                condition = replace(condition, read, row);
+                condition = oneRow(replace(condition, read, row), row);
             }
             conditions.computeIfAbsent(index, k -> new java.util.ArrayList<>()).add(condition);
             if (side < 0) {
@@ -435,6 +435,15 @@ public final class UpstreamTestBodies {
         com.legend.protocol.spec.ValueSpecification parsed = com.legend.compiler.NameResolver.resolveQuery(
                 com.legend.parser.SpecParser.parse(text.toString(), com.legend.parser.GrammarLevel.LEGEND_LITE));
         return substituted(specs.typeExpression(parsed, bindings), nodes);
+    }
+
+    /** {@code n} with each {@code $row->toOne()} as {@code $row}: the read it stood for was one value, and the row
+     *  is one. */
+    private static TypedSpec oneRow(TypedSpec n, com.legend.compiler.spec.typed.TypedVariable row) {
+        TypedSpec kids = n.mapChildren(k -> oneRow(k, row));
+        return kids instanceof com.legend.compiler.spec.typed.TypedNativeCall c
+                && c.callee().qualifiedName().equals(com.legend.builtin.Pure.TO_ONE__T_MANY.qualifiedName())
+                && c.args().size() == 1 && c.args().get(0).equals(row) ? row : kids;
     }
 
     /** {@code n} with each variable {@code nodes} names replaced by its node. */
