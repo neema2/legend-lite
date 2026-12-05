@@ -1,9 +1,9 @@
 # THE HARNESS'S SEED ROWS (the private-seeds build, 2026-12-05; the user's "Rule3 yes"): rows for the corpus tests
 # that matched empty against empty, so the rows the golden SQL and lite's SQL read witness something. One row a
-# line: the test, the statement, written as
-# both H2 and DuckDB read it. Written by the door into the body as executeInDb statements before everything else;
-# a body whose first statement writes runs on a private workspace. Item 7 and the 38 of
-# docs/records/honest-verdicts-2026-12-05/ and docs/records/spike-private-seeds-2026-12-05/.
+# line: the test, the statement, in H2's text as upstream's own executeInDb texts are (on DuckDB the existing boundary
+# translator rewrites it). Written by the door into the judging body as executeInDb statements before everything else;
+# a body whose first statement reaches a database effect runs on a private workspace. What each test's rows witness,
+# with the golden predicate and DDL behind them: seed-rows-witness.tsv, beside this file.
 meta::pure::executionPlan::tests::testFilterEqualsWithOptionalParameterDateTimeWithTimeZone	insert into orderTable (id, prodid, accountId, quantity, orderDate, settlementDateTime) values (901, 1, 1, 10, '2015-10-15', '2015-10-15 17:00:00')
 meta::pure::executionPlan::tests::testFilterEqualsWithOptionalParameterDateTimeWithTimeZone	insert into orderTable (id, prodid, accountId, quantity, orderDate, settlementDateTime) values (902, 1, 1, 10, '2015-10-16', '2015-10-16 00:00:00')
 meta::pure::executionPlan::tests::twoRoutedExpressions	insert into personTable (ID, FIRSTNAME, LASTNAME, AGE, ADDRESSID, FIRMID, MANAGERID) values (901, 'ok', 'Peter', 30, NULL, NULL, NULL)

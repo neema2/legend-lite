@@ -149,6 +149,12 @@ Commit 166b118b.
 
 **The referee data (the 22 seeds): PARKED, on the orchestrator's ruling.** Nothing of it is committed: not `SeedRows`,
 not the door's argument, not the seed file.
+
+> **SUPERSEDED (2026-12-05, the private-seeds build, on the user's ruling 9, "Rule3 yes").** The parked design was built
+> on `claude/build-private-seeds-f4703r`: `compat.SeedRows`, the door's argument (`HarnessDoor.audience(..., SeedRows)`),
+> and the seed file (`compat/seed-rows.tsv`, 58 tests, beside its witness file), with the rule that a body whose first
+> statement reaches a database effect runs on a private workspace. The record is
+> `docs/records/private-seeds-build-2026-12-05/RECORD.md`.
 - **What was tried.** The rows go in as data through the corpus door: `HarnessDoor.audience(..., SeedRows)` hands the
   admit the rows, never a test's name, and the door writes each row as an ordinary `executeInDb` in the body. So the rows
   run on the product's road and land in the raw ledger the referee replays. `FixtureWriteCensusTest`,

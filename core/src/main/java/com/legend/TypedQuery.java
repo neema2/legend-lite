@@ -41,8 +41,10 @@ public final class TypedQuery {
         this.bodyRewritten = false;
     }
 
-    /** This query with {@code body} as its typed statements (a body the test door rewrote statement for statement, the
-     *  places kept: {@code LetPlanner.unreadAsStatements}); the model, the resolved query and the spec compiler shared.
+    /** This query with {@code body} as its typed statements (a body the test door rewrote statement for statement,
+     *  {@code LetPlanner.unreadAsStatements}, the places kept; or one with statements added: a compatibility door's
+     *  harness seed rows written first, the private-seeds build, 2026-12-05 -- nothing reads a statement's place in the
+     *  resolved query, the lets are looked up by name); the model, the resolved query and the spec compiler shared.
      *  An internal of the execution door's, public for the driver's tests as {@link #specs} is. */
     public TypedQuery withBody(List<TypedSpec> body) {
         TypedQuery q = new TypedQuery(ctx, resolved, specs, options, true);
