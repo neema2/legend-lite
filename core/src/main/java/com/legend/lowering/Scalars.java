@@ -163,7 +163,7 @@ final class Scalars {
                             : SqlExpr.Call.of(SqlFn.COALESCE,
                                     new SqlExpr.Call(SqlFn.LIST_BOOL_AND, args),
                                     new SqlExpr.BoolLit(true)))
-                    : Fold.mergeAnd(args.toArray(new SqlExpr[0])));
+                    : andAsPure(args));
         }
         for (com.legend.model.FunctionId f : com.legend.model.FunctionId.all(Pure.AT_BOOLEAN_OR, Pure.AT_COLLECTION_OR)) {
             RULES.put(f, (n, args) -> args.size() == 1
@@ -175,7 +175,7 @@ final class Scalars {
                             : SqlExpr.Call.of(SqlFn.COALESCE,
                                     new SqlExpr.Call(SqlFn.LIST_BOOL_OR, args),
                                     new SqlExpr.BoolLit(false)))
-                    : new SqlExpr.Call(SqlFn.OR, args));
+                    : orAsPure(args));
         }
         // elementToPath: a REFERENCE is its path literal (rows: resolver)
         for (com.legend.model.FunctionId f : Pure.AT_META_ELEMENT_TO_PATH) {
@@ -2792,6 +2792,39 @@ final class Scalars {
      *  operation alone, the database's own error passing through. {@code n}: the call the check belongs to. */
     static SqlExpr guarded(TypedNativeCall n, SqlExpr cond, SqlExpr.RaiseText msg, SqlExpr value) {
         return checked(n) ? guarded(cond, msg, value) : value;
+    }
+
+    /** {@code a && b && ...}: SQL's AND, or, where a side after the first may raise ({@link SqlExpr#raisesWithin}),
+     *  {@code CASE WHEN a THEN b ELSE FALSE END}. Pure reads the right side only where the left is true (legend-pure's
+     *  {@code And.java}, returning at the first false), and SQL's AND promises no order: a raise Pure never reaches
+     *  must not be reached (the round-3 audit's M1, 2026-12-05). Where nothing may raise, the plain AND. */
+    static SqlExpr andAsPure(List<SqlExpr> args) {
+        SqlExpr out = args.get(0);
+        for (int i = 1; i < args.size(); i++) {
+            SqlExpr right = args.get(i);
+            out = SqlExpr.raisesWithin(right)
+                    ? new SqlExpr.Case(List.of(new SqlExpr.Case.When(out, right)), new SqlExpr.BoolLit(false),
+                            SqlExpr.Reason.OPERATOR)
+                    : Fold.mergeAnd(out, right);
+        }
+        return out;
+    }
+
+    /** {@code a || b || ...}: SQL's OR, or, where a side after the first may raise, {@code CASE WHEN a THEN TRUE ELSE b
+     *  END}: Pure reads the right side only where the left is false (legend-pure's {@code Or.java}). */
+    static SqlExpr orAsPure(List<SqlExpr> args) {
+        if (args.stream().skip(1).noneMatch(SqlExpr::raisesWithin)) {
+            return new SqlExpr.Call(SqlFn.OR, args);
+        }
+        SqlExpr out = args.get(0);
+        for (int i = 1; i < args.size(); i++) {
+            SqlExpr right = args.get(i);
+            out = SqlExpr.raisesWithin(right)
+                    ? new SqlExpr.Case(List.of(new SqlExpr.Case.When(out, new SqlExpr.BoolLit(true))), right,
+                            SqlExpr.Reason.OPERATOR)
+                    : SqlExpr.Call.of(SqlFn.OR, out, right);
+        }
+        return out;
     }
 
     /** Whether {@code n} writes Pure's check: every function's call but one of legend-engine's own that write none,
