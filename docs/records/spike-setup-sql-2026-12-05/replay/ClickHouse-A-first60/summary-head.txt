@@ -1,0 +1,60 @@
+database ClickHouse design A
+tests 60, setup ok and tables equal 1
+statements sent 12537, failed 2891 (reference H2 failed 0), unread by B 0
+distinct statements 965, ok 783
+elapsed 400265 ms
+
+failures by kind (count of sends):
+   251  Code: N. DB::Exception: Cannot parse string '…' as DateTime: syntax error at position N (parsed just '…'): while executing '…'DateTime'…'DateTime'…'DateTime'…'D
+        e.g. insert into ProductTable values(1,'ProductName','STOCK','ISE', 'SYS1','SYS1', 1, '2015-8-15 00:00:00', '2015-8-26 00:00:00')
+            written: insert into ProductTable values(1,'ProductName','STOCK','ISE', 'SYS1','SYS1', 1, '2015-8-15 00:00:00', '2015-8-26 00:00:00')
+            -> Code: 6. DB::Exception: Cannot parse string '2015-8-15 00:00:00' as DateTime: syntax error at position 10 (parsed just '2015-8-15 '): while executing 'FUNCTION if(isNull(-dummy-0) : 3, defaultValueOfTypeName('DateTime') :: 2, _CAST(-dummy-0, 'DateTime') :: 4) -> if(isNull(-dummy-0), defaultValueOfTypeName('DateTime'), _CAST(-dummy-0, 'DateTime')) DateTime : 1': While executing WaitForAsyncInsert. (CANNOT_PARSE_TEXT) (version 26.3.60.2 (official build))  (queryId= 507cca5c-2f80-41ed-a4a0-bdfd51357fa3)
+    51  Code: N. DB::Exception: Syntax error: failed at position N (schema): schema if exists productSchema cascade. Expected one of: ALL, DATABASE, TABLES, TEMPORARY, 
+        e.g. Drop schema if exists productSchema cascade
+            written: Drop schema if exists productSchema cascade
+            -> Code: 62. DB::Exception: Syntax error: failed at position 6 (schema): schema if exists productSchema cascade. Expected one of: ALL, DATABASE, TABLES, TEMPORARY, VIEW, DICTIONARY, TABLE, FUNCTION, WORKLOAD, RESOURCE, NAMED COLLECTION, INDEX, USER, ROLE, SETTINGS PROFILE, PROFILE, ROW POLICY, POLICY, QUOTA, MASKING POLICY, POLICY. (SYNTAX_ERROR) (version 26.3.60.2 (official build))  (queryId= e5fe76fd-3156-42df-9772-b90df135c7b1)
+    51  Code: N. DB::Exception: Syntax error: failed at position N (schema): schema productSchema. Expected one of: OR REPLACE, TEMPORARY, TABLE, DATABASE, sql security
+        e.g. Create schema productSchema
+            written: Create schema productSchema
+            -> Code: 62. DB::Exception: Syntax error: failed at position 8 (schema): schema productSchema. Expected one of: OR REPLACE, TEMPORARY, TABLE, DATABASE, sql security, DEFINER, SQL SECURITY, MATERIALIZED, VIEW, DICTIONARY, WINDOW, USER, ROLE, QUOTA, POLICY, ROW POLICY, MASKING POLICY, SETTINGS PROFILE, PROFILE, FUNCTION, WORKLOAD, RESOURCE, NAMED COLLECTION, UNIQUE, INDEX. (SYNTAX_ERROR) (version 26.3.60.2 (official build))  (queryId= 06dde4cc-ed11-431c-8c7c-086f3559f4c3)
+    50  Code: N. DB::Exception: Syntax error: failed at position N (schema): schema if exists schemaA cascade. Expected one of: ALL, DATABASE, TABLES, TEMPORARY, VIEW, 
+        e.g. Drop schema if exists schemaA cascade
+            written: Drop schema if exists schemaA cascade
+            -> Code: 62. DB::Exception: Syntax error: failed at position 6 (schema): schema if exists schemaA cascade. Expected one of: ALL, DATABASE, TABLES, TEMPORARY, VIEW, DICTIONARY, TABLE, FUNCTION, WORKLOAD, RESOURCE, NAMED COLLECTION, INDEX, USER, ROLE, SETTINGS PROFILE, PROFILE, ROW POLICY, POLICY, QUOTA, MASKING POLICY, POLICY. (SYNTAX_ERROR) (version 26.3.60.2 (official build))  (queryId= 78a9806f-77e7-4281-9618-bf1b333ffd8a)
+    50  Code: N. DB::Exception: Syntax error: failed at position N (schema): schema if exists schemaB cascade. Expected one of: ALL, DATABASE, TABLES, TEMPORARY, VIEW, 
+        e.g. Drop schema if exists schemaB cascade
+            written: Drop schema if exists schemaB cascade
+            -> Code: 62. DB::Exception: Syntax error: failed at position 6 (schema): schema if exists schemaB cascade. Expected one of: ALL, DATABASE, TABLES, TEMPORARY, VIEW, DICTIONARY, TABLE, FUNCTION, WORKLOAD, RESOURCE, NAMED COLLECTION, INDEX, USER, ROLE, SETTINGS PROFILE, PROFILE, ROW POLICY, POLICY, QUOTA, MASKING POLICY, POLICY. (SYNTAX_ERROR) (version 26.3.60.2 (official build))  (queryId= 6a9ef866-d8ad-437b-94ca-b8c370fd7a75)
+    50  Code: N. DB::Exception: Syntax error: failed at position N (schema): schema if exists simple cascade. Expected one of: ALL, DATABASE, TABLES, TEMPORARY, VIEW, D
+        e.g. Drop schema if exists simple cascade
+            written: Drop schema if exists simple cascade
+            -> Code: 62. DB::Exception: Syntax error: failed at position 6 (schema): schema if exists simple cascade. Expected one of: ALL, DATABASE, TABLES, TEMPORARY, VIEW, DICTIONARY, TABLE, FUNCTION, WORKLOAD, RESOURCE, NAMED COLLECTION, INDEX, USER, ROLE, SETTINGS PROFILE, PROFILE, ROW POLICY, POLICY, QUOTA, MASKING POLICY, POLICY. (SYNTAX_ERROR) (version 26.3.60.2 (official build))  (queryId= 426c08cf-8fa2-4915-bc39-3671a8b1f883)
+    50  Code: N. DB::Exception: Syntax error: failed at position N (schema): schema schemaA. Expected one of: OR REPLACE, TEMPORARY, TABLE, DATABASE, sql security, DEFI
+        e.g. create schema schemaA
+            written: create schema schemaA
+            -> Code: 62. DB::Exception: Syntax error: failed at position 8 (schema): schema schemaA. Expected one of: OR REPLACE, TEMPORARY, TABLE, DATABASE, sql security, DEFINER, SQL SECURITY, MATERIALIZED, VIEW, DICTIONARY, WINDOW, USER, ROLE, QUOTA, POLICY, ROW POLICY, MASKING POLICY, SETTINGS PROFILE, PROFILE, FUNCTION, WORKLOAD, RESOURCE, NAMED COLLECTION, UNIQUE, INDEX. (SYNTAX_ERROR) (version 26.3.60.2 (official build))  (queryId= 9ed289ec-579a-4310-bede-c912ccac3c41)
+    50  Code: N. DB::Exception: Syntax error: failed at position N (schema): schema schemaB. Expected one of: OR REPLACE, TEMPORARY, TABLE, DATABASE, sql security, DEFI
+        e.g. create schema schemaB
+            written: create schema schemaB
+            -> Code: 62. DB::Exception: Syntax error: failed at position 8 (schema): schema schemaB. Expected one of: OR REPLACE, TEMPORARY, TABLE, DATABASE, sql security, DEFINER, SQL SECURITY, MATERIALIZED, VIEW, DICTIONARY, WINDOW, USER, ROLE, QUOTA, POLICY, ROW POLICY, MASKING POLICY, SETTINGS PROFILE, PROFILE, FUNCTION, WORKLOAD, RESOURCE, NAMED COLLECTION, UNIQUE, INDEX. (SYNTAX_ERROR) (version 26.3.60.2 (official build))  (queryId= 897250d3-d84f-49b4-a52a-0f4df7a57430)
+    50  Code: N. DB::Exception: Syntax error: failed at position N (schema): schema simple. Expected one of: OR REPLACE, TEMPORARY, TABLE, DATABASE, sql security, DEFIN
+        e.g. Create schema simple
+            written: Create schema simple
+            -> Code: 62. DB::Exception: Syntax error: failed at position 8 (schema): schema simple. Expected one of: OR REPLACE, TEMPORARY, TABLE, DATABASE, sql security, DEFINER, SQL SECURITY, MATERIALIZED, VIEW, DICTIONARY, WINDOW, USER, ROLE, QUOTA, POLICY, ROW POLICY, MASKING POLICY, SETTINGS PROFILE, PROFILE, FUNCTION, WORKLOAD, RESOURCE, NAMED COLLECTION, UNIQUE, INDEX. (SYNTAX_ERROR) (version 26.3.60.2 (official build))  (queryId= f23780e9-0be7-4e19-a6cb-6dcd812daffe)
+    11  Code: N. DB::Exception: No such column id in table default.addressTable (NaNfbc-NbN-NdN-NeN-NaabNfeN). (NO_SUCH_COLUMN_IN_TABLE) (version N.N.N.N (official buil
+        e.g. insert into addressTable (id, type, name, street, comments) values (1,1,'Hoboken', null, 'A comment with a % in the middle')
+            written: insert into addressTable (id, type, name, street, comments) values (1,1,'Hoboken', null, 'A comment with a % in the middle')
+            -> Code: 16. DB::Exception: No such column id in table default.addressTable (619a8fbc-47b0-4d52-86e4-3aab66fe4216). (NO_SUCH_COLUMN_IN_TABLE) (version 26.3.60.2 (official build))  (queryId= aae7e021-127a-4de5-bbed-662437f02223)
+    11  Code: N. DB::Exception: No such column id in table default.addressTable (NaaaNeN-N-Nd-NcN-NebcNcccfN). (NO_SUCH_COLUMN_IN_TABLE) (version N.N.N.N (official buil
+        e.g. insert into addressTable (id, type, name, street, comments) values (1,1,'Hoboken', null, 'A comment with a % in the middle')
+            written: insert into addressTable (id, type, name, street, comments) values (1,1,'Hoboken', null, 'A comment with a % in the middle')
+            -> Code: 16. DB::Exception: No such column id in table default.addressTable (5aaa1e08-0474-411d-86c9-0ebc485cccf2). (NO_SUCH_COLUMN_IN_TABLE) (version 26.3.60.2 (official build))  (queryId= e277b53d-8268-476f-a0ba-7282ba42ab70)
+    11  Code: N. DB::Exception: No such column id in table default.addressTable (NabbedN-N-NfNa-Ndd-cNaNbbN). (NO_SUCH_COLUMN_IN_TABLE) (version N.N.N.N (official build
+        e.g. insert into addressTable (id, type, name, street, comments) values (1,1,'Hoboken', null, 'A comment with a % in the middle')
+            written: insert into addressTable (id, type, name, street, comments) values (1,1,'Hoboken', null, 'A comment with a % in the middle')
+            -> Code: 16. DB::Exception: No such column id in table default.addressTable (10abbed2-1826-4f2a-81dd-c566a2bb8210). (NO_SUCH_COLUMN_IN_TABLE) (version 26.3.60.2 (official build))  (queryId= 9752ef06-91b9-4e1b-89fb-03c0a6894f0c)
+    11  Code: N. DB::Exception: No such column id in table default.addressTable (NaddN-NbeN-NdNf-bNa-dNeNdN). (NO_SUCH_COLUMN_IN_TABLE) (version N.N.N.N (official build
+        e.g. insert into addressTable (id, type, name, street, comments) values (1,1,'Hoboken', null, 'A comment with a % in the middle')
+            written: insert into addressTable (id, type, name, street, comments) values (1,1,'Hoboken', null, 'A comment with a % in the middle')
+            -> Code: 16. DB::Exception: No such column id in table default.addressTable (657add20-8be8-4d4f-b82a-d8e536d89492). (NO_SUCH_COLUMN_IN_TABLE) (version 26.3.60.2 (official build))  (queryId= e7fd092e-e7f5-4ccf-be04-65339dc87764)
+    11  Code: N. DB::Exception: No such column id in table default.addressTable (NbNcN-NbN-Nc-Nd-NcNaN). (NO_SUCH_COLUMN_IN_TABLE) (version N.N.N.N (official build))  (

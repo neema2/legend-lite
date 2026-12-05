@@ -1,0 +1,7 @@
+database H2 design B-H2
+tests 428, setup ok and tables equal 428
+statements sent 119847, failed 0 (reference H2 failed 0), unread by B 0
+distinct statements 2057, ok 2057
+elapsed 10582 ms
+
+failures by kind (count of sends):

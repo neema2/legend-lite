@@ -1,0 +1,60 @@
+database ClickHouse design B
+tests 60, setup ok and tables equal 10
+statements sent 12537, failed 2643 (reference H2 failed 0), unread by B 0
+distinct statements 965, ok 859
+elapsed 398208 ms
+
+failures by kind (count of sends):
+   211  Code: N. DB::Exception: Syntax error: failed at position N (Schema): Schema if not exists "…";. Expected one of: OR REPLACE, TEMPORARY, TABLE, DATABASE, sql sec
+        e.g. Create schema productSchema
+            written: Create Schema if not exists "productSchema";
+            -> Code: 62. DB::Exception: Syntax error: failed at position 8 (Schema): Schema if not exists "productSchema";. Expected one of: OR REPLACE, TEMPORARY, TABLE, DATABASE, sql security, DEFINER, SQL SECURITY, MATERIALIZED, VIEW, DICTIONARY, WINDOW, USER, ROLE, QUOTA, POLICY, ROW POLICY, MASKING POLICY, SETTINGS PROFILE, PROFILE, FUNCTION, WORKLOAD, RESOURCE, NAMED COLLECTION, UNIQUE, INDEX. (SYNTAX_ERROR) (version 26.3.60.2 (official build))  (queryId= 7401d406-ee55-4753-a9bf-aba07938db98)
+   201  Code: N. DB::Exception: Syntax error: failed at position N (schema): schema if exists "…" cascade;. Expected one of: ALL, DATABASE, TABLES, TEMPORARY, VIEW, DIC
+        e.g. Drop schema if exists productSchema cascade
+            written: Drop schema if exists "productSchema" cascade;
+            -> Code: 62. DB::Exception: Syntax error: failed at position 6 (schema): schema if exists "productSchema" cascade;. Expected one of: ALL, DATABASE, TABLES, TEMPORARY, VIEW, DICTIONARY, TABLE, FUNCTION, WORKLOAD, RESOURCE, NAMED COLLECTION, INDEX, USER, ROLE, SETTINGS PROFILE, PROFILE, ROW POLICY, POLICY, QUOTA, MASKING POLICY, POLICY. (SYNTAX_ERROR) (version 26.3.60.2 (official build))  (queryId= e4941278-cc23-4373-95c6-fb319cdd6067)
+    11  Code: N. DB::Exception: No such column id in table default.addressTable (N-N-Ne-aNba-NdN). (NO_SUCH_COLUMN_IN_TABLE) (version N.N.N.N (official build))  (queryI
+        e.g. insert into addressTable (id, type, name, street, comments) values (1,1,'Hoboken', null, 'A comment with a % in the middle')
+            written: INSERT INTO "addressTable" ("id", "type", "name", "street", "comments") VALUES (toInt64(1), toInt64(1), 'Hoboken', NULL, 'A comment with a % in the middle');
+            -> Code: 16. DB::Exception: No such column id in table default.addressTable (62717785-1314-472e-a8ba-5402498d0837). (NO_SUCH_COLUMN_IN_TABLE) (version 26.3.60.2 (official build))  (queryId= 2e74e3fa-d228-47e8-86d5-501e112dd8d5)
+    11  Code: N. DB::Exception: No such column id in table default.addressTable (NaN-bNcN-NdN-bN-NaNdaN). (NO_SUCH_COLUMN_IN_TABLE) (version N.N.N.N (official build))  
+        e.g. insert into addressTable (id, type, name, street, comments) values (1,1,'Hoboken', null, 'A comment with a % in the middle')
+            written: INSERT INTO "addressTable" ("id", "type", "name", "street", "comments") VALUES (toInt64(1), toInt64(1), 'Hoboken', NULL, 'A comment with a % in the middle');
+            -> Code: 16. DB::Exception: No such column id in table default.addressTable (982137a7-b0c7-4d15-b207-09a76305da03). (NO_SUCH_COLUMN_IN_TABLE) (version 26.3.60.2 (official build))  (queryId= 162e5403-a823-4168-9d8a-bf401b66d78a)
+    11  Code: N. DB::Exception: No such column id in table default.addressTable (NaNabaN-dcdc-Nb-Nca-bNdNcNcfN). (NO_SUCH_COLUMN_IN_TABLE) (version N.N.N.N (official bu
+        e.g. insert into addressTable (id, type, name, street, comments) values (1,1,'Hoboken', null, 'A comment with a % in the middle')
+            written: INSERT INTO "addressTable" ("id", "type", "name", "street", "comments") VALUES (toInt64(1), toInt64(1), 'Hoboken', NULL, 'A comment with a % in the middle');
+            -> Code: 16. DB::Exception: No such column id in table default.addressTable (2a32aba5-dcdc-401b-89ca-b49d1c1cf867). (NO_SUCH_COLUMN_IN_TABLE) (version 26.3.60.2 (official build))  (queryId= 6883d14a-edde-40d7-b913-0cbd0c498ce1)
+    11  Code: N. DB::Exception: No such column id in table default.addressTable (NabNf-ebN-N-N-NeeedNb). (NO_SUCH_COLUMN_IN_TABLE) (version N.N.N.N (official build))  (
+        e.g. insert into addressTable (id, type, name, street, comments) values (1,1,'Hoboken', null, 'A comment with a % in the middle')
+            written: INSERT INTO "addressTable" ("id", "type", "name", "street", "comments") VALUES (toInt64(1), toInt64(1), 'Hoboken', NULL, 'A comment with a % in the middle');
+            -> Code: 16. DB::Exception: No such column id in table default.addressTable (2ab6801f-eb49-4011-9905-657eeed1944b). (NO_SUCH_COLUMN_IN_TABLE) (version 26.3.60.2 (official build))  (queryId= 373c30e9-9418-4ccb-a7e4-8ef199b6c318)
+    11  Code: N. DB::Exception: No such column id in table default.addressTable (NaeNcbN-Ncf-NeNe-N-NdNaNed). (NO_SUCH_COLUMN_IN_TABLE) (version N.N.N.N (official build
+        e.g. insert into addressTable (id, type, name, street, comments) values (1,1,'Hoboken', null, 'A comment with a % in the middle')
+            written: INSERT INTO "addressTable" ("id", "type", "name", "street", "comments") VALUES (toInt64(1), toInt64(1), 'Hoboken', NULL, 'A comment with a % in the middle');
+            -> Code: 16. DB::Exception: No such column id in table default.addressTable (0ae21cb2-95cf-4e5e-9933-230d926a41ed). (NO_SUCH_COLUMN_IN_TABLE) (version 26.3.60.2 (official build))  (queryId= 4cedff37-6e9b-4f80-9d0f-4382a7d2adb5)
+    11  Code: N. DB::Exception: No such column id in table default.addressTable (NbNaN-NcN-NdN-bNb-NccNfcNbN). (NO_SUCH_COLUMN_IN_TABLE) (version N.N.N.N (official buil
+        e.g. insert into addressTable (id, type, name, street, comments) values (1,1,'Hoboken', null, 'A comment with a % in the middle')
+            written: INSERT INTO "addressTable" ("id", "type", "name", "street", "comments") VALUES (toInt64(1), toInt64(1), 'Hoboken', NULL, 'A comment with a % in the middle');
+            -> Code: 16. DB::Exception: No such column id in table default.addressTable (2285b0a5-62c4-44d4-b60b-5cc9fc604b64). (NO_SUCH_COLUMN_IN_TABLE) (version 26.3.60.2 (official build))  (queryId= 68c07e60-09c9-4df8-bbfb-18ba13d9c0de)
+    11  Code: N. DB::Exception: No such column id in table default.addressTable (NbNc-NeN-NeN-baNc-NafNfNb). (NO_SUCH_COLUMN_IN_TABLE) (version N.N.N.N (official build)
+        e.g. insert into addressTable (id, type, name, street, comments) values (1,1,'Hoboken', null, 'A comment with a % in the middle')
+            written: INSERT INTO "addressTable" ("id", "type", "name", "street", "comments") VALUES (toInt64(1), toInt64(1), 'Hoboken', NULL, 'A comment with a % in the middle');
+            -> Code: 16. DB::Exception: No such column id in table default.addressTable (65731b8c-18e3-49e9-ba6c-499af403f11b). (NO_SUCH_COLUMN_IN_TABLE) (version 26.3.60.2 (official build))  (queryId= 2dd8186d-d5ce-4dc6-8ff5-2887e99a77bb)
+    11  Code: N. DB::Exception: No such column id in table default.addressTable (NbNeN-dNbf-Nfe-Ne-NcNbN). (NO_SUCH_COLUMN_IN_TABLE) (version N.N.N.N (official build)) 
+        e.g. insert into addressTable (id, type, name, street, comments) values (1,1,'Hoboken', null, 'A comment with a % in the middle')
+            written: INSERT INTO "addressTable" ("id", "type", "name", "street", "comments") VALUES (toInt64(1), toInt64(1), 'Hoboken', NULL, 'A comment with a % in the middle');
+            -> Code: 16. DB::Exception: No such column id in table default.addressTable (322b3e84-d3bf-48fe-880e-0c70b6776227). (NO_SUCH_COLUMN_IN_TABLE) (version 26.3.60.2 (official build))  (queryId= 1436e238-cdc0-4006-9ae2-ad772617561e)
+    11  Code: N. DB::Exception: No such column id in table default.addressTable (NbaN-Ne-N-bNcN-NeaaefdNe). (NO_SUCH_COLUMN_IN_TABLE) (version N.N.N.N (official build))
+        e.g. insert into addressTable (id, type, name, street, comments) values (1,1,'Hoboken', null, 'A comment with a % in the middle')
+            written: INSERT INTO "addressTable" ("id", "type", "name", "street", "comments") VALUES (toInt64(1), toInt64(1), 'Hoboken', NULL, 'A comment with a % in the middle');
+            -> Code: 16. DB::Exception: No such column id in table default.addressTable (514ba427-069e-4217-b4c3-9eaaefd8272e). (NO_SUCH_COLUMN_IN_TABLE) (version 26.3.60.2 (official build))  (queryId= 02d011c6-99c2-44e2-a25e-beb0beace99f)
+    11  Code: N. DB::Exception: No such column id in table default.addressTable (NbaN-Neb-N-aNaN-NeNedNbN). (NO_SUCH_COLUMN_IN_TABLE) (version N.N.N.N (official build))
+        e.g. insert into addressTable (id, type, name, street, comments) values (1,1,'Hoboken', null, 'A comment with a % in the middle')
+            written: INSERT INTO "addressTable" ("id", "type", "name", "street", "comments") VALUES (toInt64(1), toInt64(1), 'Hoboken', NULL, 'A comment with a % in the middle');
+            -> Code: 16. DB::Exception: No such column id in table default.addressTable (7ba83691-74eb-4162-a8a3-14e1ed3472b5). (NO_SUCH_COLUMN_IN_TABLE) (version 26.3.60.2 (official build))  (queryId= 02317cc1-f813-47c8-8b96-537d4291c9c5)
+    11  Code: N. DB::Exception: No such column id in table default.addressTable (NbbNeff-Nf-Nef-beN-bfNbcfecNef). (NO_SUCH_COLUMN_IN_TABLE) (version N.N.N.N (official b
+        e.g. insert into addressTable (id, type, name, street, comments) values (1,1,'Hoboken', null, 'A comment with a % in the middle')
+            written: INSERT INTO "addressTable" ("id", "type", "name", "street", "comments") VALUES (toInt64(1), toInt64(1), 'Hoboken', NULL, 'A comment with a % in the middle');
+            -> Code: 16. DB::Exception: No such column id in table default.addressTable (35bb8eff-874f-45ef-be32-bf41bcfec2ef). (NO_SUCH_COLUMN_IN_TABLE) (version 26.3.60.2 (official build))  (queryId= 80ee189e-3f64-4487-8b59-cfee3dafb8c8)
+    11  Code: N. DB::Exception: No such column id in table default.addressTable (NcNccd-dNc-NdN-NeN-NcNeNeNeNe). (NO_SUCH_COLUMN_IN_TABLE) (version N.N.N.N (official bu

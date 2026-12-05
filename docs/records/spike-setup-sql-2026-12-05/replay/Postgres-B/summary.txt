@@ -1,0 +1,26 @@
+database Postgres design B
+tests 428, setup ok and tables equal 85
+statements sent 118873, failed 9792 (reference H2 failed 0), unread by B 0
+distinct statements 2057, ok 1991
+elapsed 35707 ms
+
+failures by kind (count of sends):
+  9758  ERROR: relation "…" does not exist
+        e.g. insert into tradeTable (id, prodid, accountId, quantity, tradeDate, settlementDateTime) values (1, 1, 1, 25, '2014-12-01', '2014-12-02 21:00:00')
+            written: INSERT INTO tradetable (id, prodid, accountid, quantity, tradedate, settlementdatetime) VALUES (1, 1, 1, 25, '2014-12-01', '2014-12-02 21:00:00');
+            -> ERROR: relation "tradetable" does not exist
+          Position: 13
+   974  write: a TIMESTAMP_NS column: Postgres keeps microseconds
+        e.g. Create Table tradeTable(id INT, prodid INT, accountId INT, quantity FLOAT, tradeDate DATE, settlementDateTime TIMESTAMP(9))
+            -> a TIMESTAMP_NS column: Postgres keeps microseconds
+    24  ERROR: column "…" of relation "…" does not exist
+        e.g. insert into Currency (contractId,  Value) values (1, 'EUR')
+            written: INSERT INTO currency (contractid, value) VALUES (1, 'EUR');
+            -> ERROR: column "value" of relation "currency" does not exist
+          Position: 35
+    10  ERROR: column "…" is of type boolean but expression is of type integer
+        e.g. insert into personTable (id, firstName, lastName, active) values (1, 'F1', 'L1', 0)
+            written: INSERT INTO persontable (id, firstname, lastname, active) VALUES (1, 'F1', 'L1', 0);
+            -> ERROR: column "active" is of type boolean but expression is of type integer
+          Hint: You will need to rewrite or cast the expression.
+          Position: 82

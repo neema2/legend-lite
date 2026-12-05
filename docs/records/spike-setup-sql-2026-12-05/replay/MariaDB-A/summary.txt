@@ -1,0 +1,269 @@
+database MariaDB design A
+tests 428, setup ok and tables equal 66
+statements sent 119847, failed 18522 (reference H2 failed 0), unread by B 0
+distinct statements 2057, ok 1865
+elapsed 94843 ms
+
+failures by kind (count of sends):
+  9863  (conn=N) Table '…' doesn't exist
+        e.g. insert into tradeTable (id, prodid, accountId, quantity, tradeDate, settlementDateTime) values (1, 1, 1, 25, '2014-12-01', '2014-12-02 21:00:00')
+            written: insert into tradeTable (id, prodid, accountId, quantity, tradeDate, settlementDateTime) values (1, 1, 1, 25, '2014-12-01', '2014-12-02 21:00:00')
+            -> (conn=4) Table 'pct.tradeTable' doesn't exist
+  3509  (conn=N) You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near '…' at line N
+        e.g. Drop schema if exists productSchema cascade
+            written: Drop schema if exists productSchema cascade
+            -> (conn=4) You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near 'cascade' at line 1
+   974  (conn=N) Too big precision specified for '…'. Maximum is N
+        e.g. Create Table tradeTable(id INT, prodid INT, accountId INT, quantity FLOAT, tradeDate DATE, settlementDateTime TIMESTAMP(9))
+            written: Create Table tradeTable(id INT, prodid INT, accountId INT, quantity FLOAT, tradeDate DATE, settlementDateTime TIMESTAMP(9))
+            -> (conn=4) Too big precision specified for 'settlementDateTime'. Maximum is 6
+   483  (conn=N) Can'…'productSchema'; database exists
+        e.g. Create schema productSchema
+            written: Create schema productSchema
+            -> (conn=4) Can't create database 'productSchema'; database exists
+   482  (conn=N) Can'…'schemaB'; database exists
+        e.g. create schema schemaB
+            written: create schema schemaB
+            -> (conn=4) Can't create database 'schemaB'; database exists
+   481  (conn=N) Can'…'schemaA'; database exists
+        e.g. create schema schemaA
+            written: create schema schemaA
+            -> (conn=4) Can't create database 'schemaA'; database exists
+   481  (conn=N) Can'…'simple'; database exists
+        e.g. Create schema simple
+            written: Create schema simple
+            -> (conn=4) Can't create database 'simple'; database exists
+   285  (conn=N) Incorrect table name '…'
+        e.g. drop table if exists BiTemporalProductClassificationTableWithBusinessSnapshotMilestoning
+            written: drop table if exists BiTemporalProductClassificationTableWithBusinessSnapshotMilestoning
+            -> (conn=4) Incorrect table name 'BiTemporalProductClassificationTableWithBusinessSnapshotMilestoning'
+   114  (conn=N) Incorrect datetime value: '…' for column `pct`.`TypeTableB`.`IN_Z` at row N
+        e.g. insert into TypeTableB (id, TypePropertyB, IN_Z, OUT_Z) values (1, 'Row1B old', '1900-01-01 00:00:00', '2014-09-24 00:00:00')
+            written: insert into TypeTableB (id, TypePropertyB, IN_Z, OUT_Z) values (1, 'Row1B old', '1900-01-01 00:00:00', '2014-09-24 00:00:00')
+            -> (conn=4) Incorrect datetime value: '1900-01-01 00:00:00' for column `pct`.`TypeTableB`.`IN_Z` at row 1
+   114  (conn=N) Incorrect datetime value: '…' for column `pct`.`TypeTableB`.`OUT_Z` at row N
+        e.g. insert into TypeTableB (id, TypePropertyB, IN_Z, OUT_Z) values (1, 'Row1B', '2014-09-24 00:00:00', '9999-12-31 23:59:59.999')
+            written: insert into TypeTableB (id, TypePropertyB, IN_Z, OUT_Z) values (1, 'Row1B', '2014-09-24 00:00:00', '9999-12-31 23:59:59.999')
+            -> (conn=4) Incorrect datetime value: '9999-12-31 23:59:59.999' for column `pct`.`TypeTableB`.`OUT_Z` at row 1
+    78  (conn=N) Incorrect datetime value: '…' for column `pct`.`BiTemporalProductTable_In_From_Inclusive`.`out_z` at row N
+        e.g. insert into BiTemporalProductTable_In_From_Inclusive values(1, 'abc1', '2018-05-02 00:00:00', '9999-12-31 00:00:00', '2018-05-01 00:00:00', '9999-12-31 00:00:00')
+            written: insert into BiTemporalProductTable_In_From_Inclusive values(1, 'abc1', '2018-05-02 00:00:00', '9999-12-31 00:00:00', '2018-05-01 00:00:00', '9999-12-31 00:00:00')
+            -> (conn=4) Incorrect datetime value: '9999-12-31 00:00:00' for column `pct`.`BiTemporalProductTable_In_From_Inclusive`.`out_z` at row 1
+    78  (conn=N) Incorrect datetime value: '…' for column `pct`.`BiTemporalProductTable_In_Thru_Inclusive`.`out_z` at row N
+        e.g. insert into BiTemporalProductTable_In_Thru_Inclusive values(1, 'abc1', '2018-05-02 00:00:00', '9999-12-31 00:00:00', '2018-05-01 00:00:00', '9999-12-31 00:00:00')
+            written: insert into BiTemporalProductTable_In_Thru_Inclusive values(1, 'abc1', '2018-05-02 00:00:00', '9999-12-31 00:00:00', '2018-05-01 00:00:00', '9999-12-31 00:00:00')
+            -> (conn=4) Incorrect datetime value: '9999-12-31 00:00:00' for column `pct`.`BiTemporalProductTable_In_Thru_Inclusive`.`out_z` at row 1
+    78  (conn=N) Incorrect datetime value: '…' for column `pct`.`BiTemporalProductTable_Out_From_Inclusive`.`out_z` at row N
+        e.g. insert into BiTemporalProductTable_Out_From_Inclusive values(1, 'abc1', '2018-05-02 00:00:00', '9999-12-31 00:00:00', '2018-05-01 00:00:00', '9999-12-31 00:00:00')
+            written: insert into BiTemporalProductTable_Out_From_Inclusive values(1, 'abc1', '2018-05-02 00:00:00', '9999-12-31 00:00:00', '2018-05-01 00:00:00', '9999-12-31 00:00:00')
+            -> (conn=4) Incorrect datetime value: '9999-12-31 00:00:00' for column `pct`.`BiTemporalProductTable_Out_From_Inclusive`.`out_z` at row 1
+    78  (conn=N) Incorrect datetime value: '…' for column `pct`.`BiTemporalProductTable_Out_Thru_Inclusive`.`out_z` at row N
+        e.g. insert into BiTemporalProductTable_Out_Thru_Inclusive values(1, 'abc1', '2018-05-02 00:00:00', '9999-12-31 00:00:00', '2018-05-01 00:00:00', '9999-12-31 00:00:00')
+            written: insert into BiTemporalProductTable_Out_Thru_Inclusive values(1, 'abc1', '2018-05-02 00:00:00', '9999-12-31 00:00:00', '2018-05-01 00:00:00', '9999-12-31 00:00:00')
+            -> (conn=4) Incorrect datetime value: '9999-12-31 00:00:00' for column `pct`.`BiTemporalProductTable_Out_Thru_Inclusive`.`out_z` at row 1
+    78  (conn=N) Incorrect datetime value: '…' for column `pct`.`CertificationTable`.`out_z` at row N
+        e.g. insert into CertificationTable (kerberos, name, in_z, out_z) values ('ggekko', 'SRCE','1980-1-1 00:00:00','9999-12-31 00:00:00')
+            written: insert into CertificationTable (kerberos, name, in_z, out_z) values ('ggekko', 'SRCE','1980-1-1 00:00:00','9999-12-31 00:00:00')
+            -> (conn=4) Incorrect datetime value: '9999-12-31 00:00:00' for column `pct`.`CertificationTable`.`out_z` at row 1
+    78  (conn=N) Incorrect datetime value: '…' for column `pct`.`child_entity`.`thru_z` at row N
+        e.g. insert into child_entity values(10, 'Child1', '2015-8-26 00:00:00', '9999-12-31 00:00:00')
+            written: insert into child_entity values(10, 'Child1', '2015-8-26 00:00:00', '9999-12-31 00:00:00')
+            -> (conn=4) Incorrect datetime value: '9999-12-31 00:00:00' for column `pct`.`child_entity`.`thru_z` at row 1
+    78  (conn=N) Incorrect datetime value: '…' for column `pct`.`leaf_entity`.`thru_z` at row N
+        e.g. insert into leaf_entity values(100, 10, 'test', '2015-8-26 00:00:00', '9999-12-31 00:00:00')
+            written: insert into leaf_entity values(100, 10, 'test', '2015-8-26 00:00:00', '9999-12-31 00:00:00')
+            -> (conn=4) Incorrect datetime value: '9999-12-31 00:00:00' for column `pct`.`leaf_entity`.`thru_z` at row 1
+    78  (conn=N) Incorrect datetime value: '…' for column `pct`.`parent_entity`.`thru_z` at row N
+        e.g. insert into parent_entity values(1, 'Parent1', '2015-8-26 00:00:00', '9999-12-31 00:00:00')
+            written: insert into parent_entity values(1, 'Parent1', '2015-8-26 00:00:00', '9999-12-31 00:00:00')
+            -> (conn=4) Incorrect datetime value: '9999-12-31 00:00:00' for column `pct`.`parent_entity`.`thru_z` at row 1
+    68  (conn=N) Incorrect datetime value: '…' for column `pct`.`ProductSynonymTable`.`thru_z` at row N
+        e.g. insert into ProductSynonymTable values(2, 'ProductName2','GS-Mod-S1','CUSIP','smith','2015-8-15 00:00:00','9999-12-31 00:00:00')
+            written: insert into ProductSynonymTable values(2, 'ProductName2','GS-Mod-S1','CUSIP','smith','2015-8-15 00:00:00','9999-12-31 00:00:00')
+            -> (conn=4) Incorrect datetime value: '9999-12-31 00:00:00' for column `pct`.`ProductSynonymTable`.`thru_z` at row 1
+    66  (conn=N) Incorrect datetime value: '…' for column `pct`.`ProductTable`.`thru_z` at row N
+        e.g. insert into ProductTable values(2,'ProductName2','STOCK','LNSE', 'SYS1', 'SYS1',1, '2015-10-16 00:00:00', '9999-12-31 00:00:00')
+            written: insert into ProductTable values(2,'ProductName2','STOCK','LNSE', 'SYS1', 'SYS1',1, '2015-10-16 00:00:00', '9999-12-31 00:00:00')
+            -> (conn=4) Incorrect datetime value: '9999-12-31 00:00:00' for column `pct`.`ProductTable`.`thru_z` at row 1
+    52  (conn=N) Incorrect datetime value: '…' for column `pct`.`BiTemporalProductClassificationTableWithBiTemporalMilestoning`.`thru_z` at row N
+        e.g. insert into BiTemporalProductClassificationTableWithBiTemporalMilestoning values('STOCK', 'STOCK DESC-V3', '2015-10-16', '2015-10-16', '9999-12-31')
+            written: insert into BiTemporalProductClassificationTableWithBiTemporalMilestoning values('STOCK', 'STOCK DESC-V3', '2015-10-16', '2015-10-16', '9999-12-31')
+            -> (conn=4) Incorrect datetime value: '9999-12-31' for column `pct`.`BiTemporalProductClassificationTableWithBiTemporalMilestoning`.`thru_z` at row 1
+    52  (conn=N) Incorrect datetime value: '…' for column `pct`.`BiTemporalProductClassificationTableWithBusinessMilestoning`.`thru_z` at row N
+        e.g. insert into BiTemporalProductClassificationTableWithBusinessMilestoning values('STOCK', 'STOCK DESC-V3', '2015-10-16', '9999-12-31')
+            written: insert into BiTemporalProductClassificationTableWithBusinessMilestoning values('STOCK', 'STOCK DESC-V3', '2015-10-16', '9999-12-31')
+            -> (conn=4) Incorrect datetime value: '9999-12-31' for column `pct`.`BiTemporalProductClassificationTableWithBusinessMilestoning`.`thru_z` at row 1
+    52  (conn=N) Incorrect datetime value: '…' for column `pct`.`BiTemporalProductClassificationTableWithProcessingMilestoning`.`out_z` at row N
+        e.g. insert into BiTemporalProductClassificationTableWithProcessingMilestoning values('STOCK', 'STOCK DESC-V3', '2015-10-16', '9999-12-31')
+            written: insert into BiTemporalProductClassificationTableWithProcessingMilestoning values('STOCK', 'STOCK DESC-V3', '2015-10-16', '9999-12-31')
+            -> (conn=4) Incorrect datetime value: '9999-12-31' for column `pct`.`BiTemporalProductClassificationTableWithProcessingMilestoning`.`out_z` at row 1
+    52  (conn=N) Incorrect datetime value: '…' for column `pct`.`BiTemporalProductTableWithBiTemporalMilestoning`.`thru_z` at row N
+        e.g. insert into BiTemporalProductTableWithBiTemporalMilestoning values(1 ,'ProductName2', 'STOCK', '2015-10-16', '2015-10-16 00:00:00', '9999-12-31 00:00:00')
+            written: insert into BiTemporalProductTableWithBiTemporalMilestoning values(1 ,'ProductName2', 'STOCK', '2015-10-16', '2015-10-16 00:00:00', '9999-12-31 00:00:00')
+            -> (conn=4) Incorrect datetime value: '9999-12-31 00:00:00' for column `pct`.`BiTemporalProductTableWithBiTemporalMilestoning`.`thru_z` at row 1
+    52  (conn=N) Incorrect datetime value: '…' for column `pct`.`BiTemporalProductTableWithBusinessMilestoning`.`thru_z` at row N
+        e.g. insert into BiTemporalProductTableWithBusinessMilestoning values(1, 'ProductName2', 'STOCK', '2015-10-16 00:00:00', '9999-12-31 00:00:00')
+            written: insert into BiTemporalProductTableWithBusinessMilestoning values(1, 'ProductName2', 'STOCK', '2015-10-16 00:00:00', '9999-12-31 00:00:00')
+            -> (conn=4) Incorrect datetime value: '9999-12-31 00:00:00' for column `pct`.`BiTemporalProductTableWithBusinessMilestoning`.`thru_z` at row 1
+    52  (conn=N) Incorrect datetime value: '…' for column `pct`.`BiTemporalProductTableWithProcessingMilestoning`.`out_z` at row N
+        e.g. insert into BiTemporalProductTableWithProcessingMilestoning values(1, 'ProductName2', 'STOCK', '2015-10-16 00:00:00', '9999-12-31 00:00:00')
+            written: insert into BiTemporalProductTableWithProcessingMilestoning values(1, 'ProductName2', 'STOCK', '2015-10-16 00:00:00', '9999-12-31 00:00:00')
+            -> (conn=4) Incorrect datetime value: '9999-12-31 00:00:00' for column `pct`.`BiTemporalProductTableWithProcessingMilestoning`.`out_z` at row 1
+    52  (conn=N) Incorrect datetime value: '…' for column `pct`.`TraderTable`.`out_z` at row N
+        e.g. insert into TraderTable (kerberos, in_z, out_z) values ('ggekko','2013-1-1 00:00:00','9999-12-31 00:00:00')
+            written: insert into TraderTable (kerberos, in_z, out_z) values ('ggekko','2013-1-1 00:00:00','9999-12-31 00:00:00')
+            -> (conn=4) Incorrect datetime value: '9999-12-31 00:00:00' for column `pct`.`TraderTable`.`out_z` at row 1
+    52  (conn=N) Incorrect datetime value: '…' for column `pct`.`salesPersonTable`.`thru_z` at row N
+        e.g. insert into salesPersonTable (account_id, name, from_z, thru_z) values (1, 'Joe Martinez','2013-1-1 00:00:00','9999-12-31 00:00:00')
+            written: insert into salesPersonTable (account_id, name, from_z, thru_z) values (1, 'Joe Martinez','2013-1-1 00:00:00','9999-12-31 00:00:00')
+            -> (conn=4) Incorrect datetime value: '9999-12-31 00:00:00' for column `pct`.`salesPersonTable`.`thru_z` at row 1
+    52  (conn=N) Incorrect datetime value: '…' for column `pct`.`tradePnlTable`.`thru_z` at row N
+        e.g. insert into tradePnlTable (TRADE_ID, pnl, from_z, thru_z) values (1, 101,'2016-6-1 00:00:00','9999-12-31 00:00:00')
+            written: insert into tradePnlTable (TRADE_ID, pnl, from_z, thru_z) values (1, 101,'2016-6-1 00:00:00','9999-12-31 00:00:00')
+            -> (conn=4) Incorrect datetime value: '9999-12-31 00:00:00' for column `pct`.`tradePnlTable`.`thru_z` at row 1
+    28  (conn=N) Table '…' already exists
+        e.g. Create Table base_view.SalesTable(id INTEGER NOT NULL, sales_date DATE NOT NULL, is_cancelled_flag VARCHAR(1) NOT NULL, product_id BIGINT NOT NULL, revenue BIGINT NOT NULL, discount BIGINT NULL, emp_id BIGINT NOT NULL, PRIMARY KEY(id,sales_date,is_cancelled_flag,product_id,revenue,emp_id))
+            written: Create Table base_view.SalesTable(id INTEGER NOT NULL, sales_date DATE NOT NULL, is_cancelled_flag VARCHAR(1) NOT NULL, product_id BIGINT NOT NULL, revenue BIGINT NOT NULL, discount BIGINT NULL, emp_id BIGINT NOT NULL, PRIMARY KEY(id,sales_date,is_cancelled_flag,product_id,revenue,emp_id))
+            -> (conn=4) Table 'SalesTable' already exists
+    27  (conn=N) Incorrect datetime value: '…' for column `pct`.`ProductClassificationTable`.`thru_z` at row N
+        e.g. insert into ProductClassificationTable values('STOCK','STOCK DESC-V4','SYS1', 'LNSE', '2015-10-17 00:00:00','9999-12-31 00:00:00')
+            written: insert into ProductClassificationTable values('STOCK','STOCK DESC-V4','SYS1', 'LNSE', '2015-10-17 00:00:00','9999-12-31 00:00:00')
+            -> (conn=4) Incorrect datetime value: '9999-12-31 00:00:00' for column `pct`.`ProductClassificationTable`.`thru_z` at row 1
+    27  (conn=N) Incorrect datetime value: '…' for column `pct`.`ProductExchangeTable`.`thru_z` at row N
+        e.g. insert into ProductExchangeTable values('LNSE','London','2015-8-15 00:00:00','9999-12-31 00:00:00')
+            written: insert into ProductExchangeTable values('LNSE','London','2015-8-15 00:00:00','9999-12-31 00:00:00')
+            -> (conn=4) Incorrect datetime value: '9999-12-31 00:00:00' for column `pct`.`ProductExchangeTable`.`thru_z` at row 1
+    26  (conn=N) Incorrect datetime value: '…' for column `pct`.`AuthorshipTable`.`out_z` at row N
+        e.g. INSERT INTO AuthorshipTable (in_z, out_z, author_child_id, book_id, author_type, author_end_d) VALUES ('2020-01-01', '9999-12-31', 5001, 101, 'PRI', NULL), ('2018-01-01', '2019-12-31', 5002, 101, 'PRI', NULL), ('2020-01-01', '9999-12-31', 5003, 101, 'SUP', NULL)
+            written: INSERT INTO AuthorshipTable (in_z, out_z, author_child_id, book_id, author_type, author_end_d) VALUES ('2020-01-01', '9999-12-31', 5001, 101, 'PRI', NULL), ('2018-01-01', '2019-12-31', 5002, 101, 'PRI', NULL), ('2020-01-01', '9999-12-31', 5003, 101, 'SUP', NULL)
+            -> (conn=4) Incorrect datetime value: '9999-12-31' for column `pct`.`AuthorshipTable`.`out_z` at row 1
+    26  (conn=N) Incorrect datetime value: '…' for column `pct`.`BiTemporalLocationTable`.`out_z` at row N
+        e.g. insert into BiTemporalLocationTable values (1, 'ggekko', 'miami', '2015-6-9 00:00:00', '9999-12-31 00:00:00', '2017-6-9 00:00:00', '9999-12-29 19:00:00.0000')
+            written: insert into BiTemporalLocationTable values (1, 'ggekko', 'miami', '2015-6-9 00:00:00', '9999-12-31 00:00:00', '2017-6-9 00:00:00', '9999-12-29 19:00:00.0000')
+            -> (conn=4) Incorrect datetime value: '9999-12-31 00:00:00' for column `pct`.`BiTemporalLocationTable`.`out_z` at row 1
+    26  (conn=N) Incorrect datetime value: '…' for column `pct`.`BiTemporalProductClassificationTableWithLatest`.`out_z` at row N
+        e.g. insert into BiTemporalProductClassificationTableWithLatest values('STOCK','STOCK DESC-V1','SYS1', 'LNSE', '2017-6-11 00:00:00', '9999-12-31', '2017-6-10 00:00:00', '9999-12-31')
+            written: insert into BiTemporalProductClassificationTableWithLatest values('STOCK','STOCK DESC-V1','SYS1', 'LNSE', '2017-6-11 00:00:00', '9999-12-31', '2017-6-10 00:00:00', '9999-12-31')
+            -> (conn=4) Incorrect datetime value: '9999-12-31' for column `pct`.`BiTemporalProductClassificationTableWithLatest`.`out_z` at row 1
+    26  (conn=N) Incorrect datetime value: '…' for column `pct`.`BiTemporalProductClassificationTable`.`out_z` at row N
+        e.g. insert into BiTemporalProductClassificationTable values('STOCK','STOCK DESC-V1','SYS1', 'LNSE', '2017-6-11 00:00:00', '9999-12-31 00:00:00', '2017-6-10 00:00:00', '9999-12-31 00:00:00')
+            written: insert into BiTemporalProductClassificationTable values('STOCK','STOCK DESC-V1','SYS1', 'LNSE', '2017-6-11 00:00:00', '9999-12-31 00:00:00', '2017-6-10 00:00:00', '9999-12-31 00:00:00')
+            -> (conn=4) Incorrect datetime value: '9999-12-31 00:00:00' for column `pct`.`BiTemporalProductClassificationTable`.`out_z` at row 1
+    26  (conn=N) Incorrect datetime value: '…' for column `pct`.`BiTemporalProductTableWithLatest`.`out_z` at row N
+        e.g. insert into BiTemporalProductTableWithLatest values(1, 'STOCK', '2017-6-9 00:00:00', '9999-12-31 00:00:00', '2017-6-9 00:00:00', '2017-6-26 00:00:00')
+            written: insert into BiTemporalProductTableWithLatest values(1, 'STOCK', '2017-6-9 00:00:00', '9999-12-31 00:00:00', '2017-6-9 00:00:00', '2017-6-26 00:00:00')
+            -> (conn=4) Incorrect datetime value: '9999-12-31 00:00:00' for column `pct`.`BiTemporalProductTableWithLatest`.`out_z` at row 1
+    26  (conn=N) Incorrect datetime value: '…' for column `pct`.`BiTemporalProductTable`.`out_z` at row N
+        e.g. insert into BiTemporalProductTable values(1, 'STOCK', '2017-6-9 00:00:00', '9999-12-31 00:00:00', '2017-6-9 00:00:00', '2017-6-26 00:00:00')
+            written: insert into BiTemporalProductTable values(1, 'STOCK', '2017-6-9 00:00:00', '9999-12-31 00:00:00', '2017-6-9 00:00:00', '2017-6-26 00:00:00')
+            -> (conn=4) Incorrect datetime value: '9999-12-31 00:00:00' for column `pct`.`BiTemporalProductTable`.`out_z` at row 1
+    26  (conn=N) Incorrect datetime value: '…' for column `pct`.`Bicycles`.`out_z` at row N
+        e.g. INSERT INTO Bicycles (in_z, out_z, id, description) VALUES
+        ('2020-01-01', '2050-01-01', 5, 'Mountain Bike'),
+        ('2020-01-01', '2050-01-01', 4, 'Road Bike'),
+        ('2020-01-01', '2050-01-01', 3, 'Hybrid Bike'),
+        ('2020-01-01', '2050-01-01', 2, 'Electric Bike'),
+        ('2020-01-01', '2050-01-01', 1, 'Folding Bike'),
+        ('2200-01-01', '2300-01-01', 6, 'Nuclear Bike')
+            written: INSERT INTO Bicycles (in_z, out_z, id, description) VALUES
+        ('2020-01-01', '2050-01-01', 5, 'Mountain Bike'),
+        ('2020-01-01', '2050-01-01', 4, 'Road Bike'),
+        ('2020-01-01', '2050-01-01', 3, 'Hybrid Bike'),
+        ('2020-01-01', '2050-01-01', 2, 'Electric Bike'),
+        ('2020-01-01', '2050-01-01', 1, 'Folding Bike'),
+        ('2200-01-01', '2300-01-01', 6, 'Nuclear Bike')
+            -> (conn=4) Incorrect datetime value: '2050-01-01' for column `pct`.`Bicycles`.`out_z` at row 1
+    26  (conn=N) Incorrect datetime value: '…' for column `pct`.`BookTable`.`out_z` at row N
+        e.g. INSERT INTO BookTable (in_z, out_z, book_id) VALUES ('2020-01-01', '9999-12-31', 101)
+            written: INSERT INTO BookTable (in_z, out_z, book_id) VALUES ('2020-01-01', '9999-12-31', 101)
+            -> (conn=4) Incorrect datetime value: '9999-12-31' for column `pct`.`BookTable`.`out_z` at row 1
+    26  (conn=N) Incorrect datetime value: '…' for column `pct`.`CancelActivitiesTable`.`thru_z` at row N
+        e.g. insert into CancelActivitiesTable values (2, '2015-10-15 00:00:00','9999-12-31 00:00:00')
+            written: insert into CancelActivitiesTable values (2, '2015-10-15 00:00:00','9999-12-31 00:00:00')
+            -> (conn=4) Incorrect datetime value: '9999-12-31 00:00:00' for column `pct`.`CancelActivitiesTable`.`thru_z` at row 1
+    26  (conn=N) Incorrect datetime value: '…' for column `pct`.`CarDetails`.`time` at row N
+        e.g. INSERT INTO CarDetails (id, time) VALUES
+        (1, '2025-01-01'),
+        (2, '2030-01-01'),
+        (3, '2035-01-01'),
+        (4, '2040-01-01'),
+        (5, '2045-01-01'),
+        (6, '2150-01-01')
+            written: INSERT INTO CarDetails (id, time) VALUES
+        (1, '2025-01-01'),
+        (2, '2030-01-01'),
+        (3, '2035-01-01'),
+        (4, '2040-01-01'),
+        (5, '2045-01-01'),
+        (6, '2150-01-01')
+            -> (conn=4) Incorrect datetime value: '2040-01-01' for column `pct`.`CarDetails`.`time` at row 4
+    26  (conn=N) Incorrect datetime value: '…' for column `pct`.`Cars`.`out_z` at row N
+        e.g. INSERT INTO Cars (in_z, out_z, id, description) VALUES
+        ('2020-01-01', '2050-01-01', 1, 'Sedan'),
+        ('2020-01-01', '2050-01-01', 2, 'SUV'),
+        ('2020-01-01', '2050-01-01', 3, 'Hatchback'),
+        ('2020-01-01', '2050-01-01', 4, 'Convertible'),
+        ('2020-01-01', '2050-01-01', 5, 'Truck'),
+        ('2100-01-01', '2200-01-01', 6, 'Nuclear Car')
+            written: INSERT INTO Cars (in_z, out_z, id, description) VALUES
+        ('2020-01-01', '2050-01-01', 1, 'Sedan'),
+        ('2020-01-01', '2050-01-01', 2, 'SUV'),
+        ('2020-01-01', '2050-01-01', 3, 'Hatchback'),
+        ('2020-01-01', '2050-01-01', 4, 'Convertible'),
+        ('2020-01-01', '2050-01-01', 5, 'Truck'),
+        ('2100-01-01', '2200-01-01', 6, 'Nuclear Car')
+            -> (conn=4) Incorrect datetime value: '2050-01-01' for column `pct`.`Cars`.`out_z` at row 1
+    26  (conn=N) Incorrect datetime value: '…' for column `pct`.`Jets`.`out_z` at row N
+        e.g. INSERT INTO Jets (in_z, out_z, id, description) VALUES
+        ('2020-01-01', '2050-01-01', 3, 'Fighter Jet'),
+        ('2020-01-01', '2050-01-01', 8, 'Water Jet'),
+        ('2020-01-01', '2050-01-01', 6, 'Hybrid Jet'),
+        ('2020-01-01', '2050-01-01', 4, 'Supersonic Jet'),
+        ('2020-01-01', '2050-01-01', 2, 'Transformer Jet')
+            written: INSERT INTO Jets (in_z, out_z, id, description) VALUES
+        ('2020-01-01', '2050-01-01', 3, 'Fighter Jet'),
+        ('2020-01-01', '2050-01-01', 8, 'Water Jet'),
+        ('2020-01-01', '2050-01-01', 6, 'Hybrid Jet'),
+        ('2020-01-01', '2050-01-01', 4, 'Supersonic Jet'),
+        ('2020-01-01', '2050-01-01', 2, 'Transformer Jet')
+            -> (conn=4) Incorrect datetime value: '2050-01-01' for column `pct`.`Jets`.`out_z` at row 1
+    26  (conn=N) Incorrect datetime value: '…' for column `pct`.`ProcessedMilestonedProductExchangeTable`.`out_z` at row N
+        e.g. insert into ProcessedMilestonedProductExchangeTable values('LNSE','London','2015-8-15 00:00:00','9999-12-31 00:00:00')
+            written: insert into ProcessedMilestonedProductExchangeTable values('LNSE','London','2015-8-15 00:00:00','9999-12-31 00:00:00')
+            -> (conn=4) Incorrect datetime value: '9999-12-31 00:00:00' for column `pct`.`ProcessedMilestonedProductExchangeTable`.`out_z` at row 1
+    26  (conn=N) Incorrect datetime value: '…' for column `pct`.`ProductClassificationSystemTable`.`thru_z` at row N
+        e.g. insert into ProductClassificationSystemTable values(1,'SYS1','2015-10-15 00:00:00','9999-12-31 00:00:00')
+            written: insert into ProductClassificationSystemTable values(1,'SYS1','2015-10-15 00:00:00','9999-12-31 00:00:00')
+            -> (conn=4) Incorrect datetime value: '9999-12-31 00:00:00' for column `pct`.`ProductClassificationSystemTable`.`thru_z` at row 1
+    26  (conn=N) Incorrect datetime value: '…' for column `pct`.`StockProductTable`.`thru_z` at row N
+        e.g. insert into StockProductTable values(2,'2015-10-16 00:00:00','9999-12-31 00:00:00')
+            written: insert into StockProductTable values(2,'2015-10-16 00:00:00','9999-12-31 00:00:00')
+            -> (conn=4) Incorrect datetime value: '9999-12-31 00:00:00' for column `pct`.`StockProductTable`.`thru_z` at row 1
+    24  (conn=N) Incorrect datetime value: '…' for column `Entity`.`Entity`.`out_z` at row N
+        e.g. INSERT INTO Entity.Entity(entityId,country,in_z, out_z,from_z,thru_z) VALUES (12,'US','2023-10-12 00:00:00', '9999-12-31 00:00:00', '2023-10-12 00:00:00','9999-12-31 00:00:00')
+            written: INSERT INTO Entity.Entity(entityId,country,in_z, out_z,from_z,thru_z) VALUES (12,'US','2023-10-12 00:00:00', '9999-12-31 00:00:00', '2023-10-12 00:00:00','9999-12-31 00:00:00')
+            -> (conn=4) Incorrect datetime value: '9999-12-31 00:00:00' for column `Entity`.`Entity`.`out_z` at row 1
+     4  (conn=N) Incorrect datetime value: '…' for column `productSchema`.`ProductTable`.`thru_z` at row N
+        e.g. insert into productSchema.ProductTable (id, name, from_z, thru_z) values (1, 'Firm A', '2015-10-26 00:00:00', '9999-12-31 00:00:00')
+            written: insert into productSchema.ProductTable (id, name, from_z, thru_z) values (1, 'Firm A', '2015-10-26 00:00:00', '9999-12-31 00:00:00')
+            -> (conn=4) Incorrect datetime value: '9999-12-31 00:00:00' for column `productSchema`.`ProductTable`.`thru_z` at row 1
+     4  (conn=N) Incorrect datetime value: '…' for column `productSchema`.`SynonymTable`.`thru_z` at row N
+        e.g. insert into productSchema.SynonymTable (id, prodid, type, name, from_z, thru_z) values (2, 1, 'ISIN', 'ISIN1', '2015-10-26 00:00:00', '9999-12-31 00:00:00')
+            written: insert into productSchema.SynonymTable (id, prodid, type, name, from_z, thru_z) values (2, 1, 'ISIN', 'ISIN1', '2015-10-26 00:00:00', '9999-12-31 00:00:00')
+            -> (conn=4) Incorrect datetime value: '9999-12-31 00:00:00' for column `productSchema`.`SynonymTable`.`thru_z` at row 1
+     2  (conn=N) Duplicate entry '…' for key '…'
+        e.g. insert into base_view.Calendar ( oid, dt_date, fiscal_year, fiscal_month, fiscal_qtr ) values (52456699, '2014-01-10', 2014, 10 , 1)
+            written: insert into base_view.Calendar ( oid, dt_date, fiscal_year, fiscal_month, fiscal_qtr ) values (52456699, '2014-01-10', 2014, 10 , 1)
+            -> (conn=4) Duplicate entry '52456699' for key 'PRIMARY'
+     2  (conn=N) Incorrect datetime value: '…' for column `pct`.`auditTable`.`OUT_Z` at row N
+        e.g. INSERT INTO auditTable (ID, ENTITYREF, MESSAGE, IN_Z, OUT_Z) VALUES (1, 'ALPHA', 'Audit1', TIMESTAMP '2023-01-01 00:00:00', TIMESTAMP '2025-01-01 00:00:00'), (2, 'ALPHA', 'Audit2', TIMESTAMP '2025-01-01 00:00:00', TIMESTAMP '9999-12-31 00:00:00'), (3, 'BETA', 'Audit3', TIMESTAMP '2023-01-01 00:00:00', TIMESTAMP '2025-01-01 00:00:00')
+            written: INSERT INTO auditTable (ID, ENTITYREF, MESSAGE, IN_Z, OUT_Z) VALUES (1, 'ALPHA', 'Audit1', TIMESTAMP '2023-01-01 00:00:00', TIMESTAMP '2025-01-01 00:00:00'), (2, 'ALPHA', 'Audit2', TIMESTAMP '2025-01-01 00:00:00', TIMESTAMP '9999-12-31 00:00:00'), (3, 'BETA', 'Audit3', TIMESTAMP '2023-01-01 00:00:00', TIMESTAMP '2025-01-01 00:00:00')
+            -> (conn=4) Incorrect datetime value: '9999-12-31 00:00:00' for column `pct`.`auditTable`.`OUT_Z` at row 2
+     2  (conn=N) You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near '…'Somet...' at
+        e.g. insert into dataTable (pk, ti, si, int, bi, vc, c, date, ts, f, d, bit, dec, n) values (0, 1, 2, 3, 1000, 'Something', 'c', '2003-07-19', '2003-07-19 00:00:00', 1.1, 2.2, 1, 1.234000, 1.23456)
+            written: insert into dataTable (pk, ti, si, int, bi, vc, c, date, ts, f, d, bit, dec, n) values (0, 1, 2, 3, 1000, 'Something', 'c', '2003-07-19', '2003-07-19 00:00:00', 1.1, 2.2, 1, 1.234000, 1.23456)
+            -> (conn=4) You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near 'int, bi, vc, c, date, ts, f, d, bit, dec, n) values (0, 1, 2, 3, 1000, 'Somet...' at line 1
+     2  [product] (conn=N) Specified key was too long; max key length is N bytes
+        e.g. Create Table bridgeTable(productId INTEGER NOT NULL, tradeId VARCHAR(1000) NOT NULL, PRIMARY KEY(productId,tradeId));
+            written: Create Table "bridgeTable"("productId" INT NOT NULL, "tradeId" VARCHAR(1000) NOT NULL, PRIMARY KEY("productId","tradeId"));
+            -> (conn=4) Specified key was too long; max key length is 3072 bytes

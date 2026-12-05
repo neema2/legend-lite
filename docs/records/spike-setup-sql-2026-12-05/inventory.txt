@@ -1,0 +1,39 @@
+captured lines 123690 raw 119847 product (DDL/rows written by the product) 3843
+tests with any setup line 428 tests with a raw line 427
+raw by site Counter({'executeInDb': 119709, 'setupSql': 138})
+raw by declared database Counter({'H2': 119847})
+raw distinct 2057 total 119847
+
+kind	distinct	total
+insert into	1484	80195
+create table	316	17900
+drop table	239	17861
+create schema	10	1951
+drop schema	8	1940
+
+H2-specific or notable feature	distinct	total
+schema-qualified table	160	17816
+PRIMARY KEY	53	445
+multi-row VALUES	50	278
+NOT NULL	39	307
+a quoted name	35	2448
+bare keyword column name	12	1458
+type FLOAT (H2: a double)	10	2515
+typed DATE/TIMESTAMP literal	6	13
+CREATE SCHEMA without IF NOT EXISTS	4	1931
+type TIMESTAMP(7-9)	3	974
+type DOUBLE	3	513
+CURRENT_TIMESTAMP()	2	18
+type CLOB	1	5
+DROP SCHEMA x IF EXISTS (H2 word order)	1	1
+
+mixed quoting: tables created quoted (mixed case) and filled by a bare-name raw insert: 2 tables, 89 inserts; e.g. ['firmTable', 'personTable']
+bare column names reserved on Snowflake: 3 distinct, 1446 total
+bare column names reserved on DuckDb: 3 distinct, 1446 total
+bare column names reserved on Postgres: 3 distinct, 1446 total
+bare column names reserved on SQLite: 9 distinct, 1452 total
+bare column names reserved on MariaDb: 12 distinct, 1458 total
+bare column names reserved on ClickHouse: 3 distinct, 1446 total
+bare column names reserved on H2: 0 distinct, 0 total
+
+other statements (distinct):

@@ -1,0 +1,71 @@
+database MySQL design A
+tests 428, setup ok and tables equal 65
+statements sent 119847, failed 18957 (reference H2 failed 0), unread by B 0
+distinct statements 2057, ok 1831
+elapsed 193971 ms
+
+failures by kind (count of sends):
+ 10247  (conn=N) Table '…' doesn't exist
+        e.g. insert into tradeTable (id, prodid, accountId, quantity, tradeDate, settlementDateTime) values (1, 1, 1, 25, '2014-12-01', '2014-12-02 21:00:00')
+            written: insert into tradeTable (id, prodid, accountId, quantity, tradeDate, settlementDateTime) values (1, 1, 1, 25, '2014-12-01', '2014-12-02 21:00:00')
+            -> (conn=8) Table 'pct.tradeTable' doesn't exist
+  3632  (conn=N) You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near '…' at line N
+        e.g. Drop schema if exists productSchema cascade
+            written: Drop schema if exists productSchema cascade
+            -> (conn=8) You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near 'cascade' at line 1
+  1739  (conn=N) Incorrect datetime value: '…' for column '…' at row N
+        e.g. INSERT INTO Entity.Entity(entityId,country,in_z, out_z,from_z,thru_z) VALUES (12,'US','2023-10-12 00:00:00', '9999-12-31 00:00:00', '2023-10-12 00:00:00','9999-12-31 00:00:00')
+            written: INSERT INTO Entity.Entity(entityId,country,in_z, out_z,from_z,thru_z) VALUES (12,'US','2023-10-12 00:00:00', '9999-12-31 00:00:00', '2023-10-12 00:00:00','9999-12-31 00:00:00')
+            -> (conn=8) Incorrect datetime value: '9999-12-31 00:00:00' for column 'out_z' at row 1
+   974  (conn=N) Too-big precision N specified for '…'. Maximum is N.
+        e.g. Create Table tradeTable(id INT, prodid INT, accountId INT, quantity FLOAT, tradeDate DATE, settlementDateTime TIMESTAMP(9))
+            written: Create Table tradeTable(id INT, prodid INT, accountId INT, quantity FLOAT, tradeDate DATE, settlementDateTime TIMESTAMP(9))
+            -> (conn=8) Too-big precision 9 specified for 'settlementDateTime'. Maximum is 6.
+   483  (conn=N) Can'…'productSchema'; database exists
+        e.g. Create schema productSchema
+            written: Create schema productSchema
+            -> (conn=8) Can't create database 'productSchema'; database exists
+   482  (conn=N) Can'…'schemaB'; database exists
+        e.g. create schema schemaB
+            written: create schema schemaB
+            -> (conn=8) Can't create database 'schemaB'; database exists
+   481  (conn=N) Can'…'schemaA'; database exists
+        e.g. create schema schemaA
+            written: create schema schemaA
+            -> (conn=8) Can't create database 'schemaA'; database exists
+   481  (conn=N) Can'…'simple'; database exists
+        e.g. Create schema simple
+            written: Create schema simple
+            -> (conn=8) Can't create database 'simple'; database exists
+   285  (conn=N) Identifier name '…' is too long
+        e.g. drop table if exists BiTemporalProductClassificationTableWithBusinessSnapshotMilestoning
+            written: drop table if exists BiTemporalProductClassificationTableWithBusinessSnapshotMilestoning
+            -> (conn=8) Identifier name 'BiTemporalProductClassificationTableWithBusinessSnapshotMilestoning' is too long
+   114  (conn=N) Datetime function: datetime field overflow
+        e.g. insert into TypeTableB (id, TypePropertyB, IN_Z, OUT_Z) values (1, 'Row1B', '2014-09-24 00:00:00', '9999-12-31 23:59:59.999')
+            written: insert into TypeTableB (id, TypePropertyB, IN_Z, OUT_Z) values (1, 'Row1B', '2014-09-24 00:00:00', '9999-12-31 23:59:59.999')
+            -> (conn=8) Datetime function: datetime field overflow
+    28  (conn=N) Table '…' already exists
+        e.g. Create Table base_view.SalesTable(id INTEGER NOT NULL, sales_date DATE NOT NULL, is_cancelled_flag VARCHAR(1) NOT NULL, product_id BIGINT NOT NULL, revenue BIGINT NOT NULL, discount BIGINT NULL, emp_id BIGINT NOT NULL, PRIMARY KEY(id,sales_date,is_cancelled_flag,product_id,revenue,emp_id))
+            written: Create Table base_view.SalesTable(id INTEGER NOT NULL, sales_date DATE NOT NULL, is_cancelled_flag VARCHAR(1) NOT NULL, product_id BIGINT NOT NULL, revenue BIGINT NOT NULL, discount BIGINT NULL, emp_id BIGINT NOT NULL, PRIMARY KEY(id,sales_date,is_cancelled_flag,product_id,revenue,emp_id))
+            -> (conn=8) Table 'SalesTable' already exists
+     6  (conn=N) You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near '…'N' at line N
+        e.g. insert into SALES_GCS (key, if_code, division_id, credits, tradeDate) values (1, 1002, 2, 500000.0, '2015-01-05')
+            written: insert into SALES_GCS (key, if_code, division_id, credits, tradeDate) values (1, 1002, 2, 500000.0, '2015-01-05')
+            -> (conn=8) You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near 'key, if_code, division_id, credits, tradeDate) values (1, 1002, 2, 500000.0, '20' at line 1
+     2  (conn=N) Duplicate entry '…' for key '…'
+        e.g. insert into base_view.Calendar ( oid, dt_date, fiscal_year, fiscal_month, fiscal_qtr ) values (52456699, '2014-01-10', 2014, 10 , 1)
+            written: insert into base_view.Calendar ( oid, dt_date, fiscal_year, fiscal_month, fiscal_qtr ) values (52456699, '2014-01-10', 2014, 10 , 1)
+            -> (conn=8) Duplicate entry '52456699' for key 'Calendar.PRIMARY'
+     2  (conn=N) You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near '…'Somethin' at l
+        e.g. insert into dataTable (pk, ti, si, int, bi, vc, c, date, ts, f, d, bit, dec, n) values (0, 1, 2, 3, 1000, 'Something', 'c', '2003-07-19', '2003-07-19 00:00:00', 1.1, 2.2, 1, 1.234000, 1.23456)
+            written: insert into dataTable (pk, ti, si, int, bi, vc, c, date, ts, f, d, bit, dec, n) values (0, 1, 2, 3, 1000, 'Something', 'c', '2003-07-19', '2003-07-19 00:00:00', 1.1, 2.2, 1, 1.234000, 1.23456)
+            -> (conn=8) You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near 'int, bi, vc, c, date, ts, f, d, bit, dec, n) values (0, 1, 2, 3, 1000, 'Somethin' at line 1
+     2  [product] (conn=N) Specified key was too long; max key length is N bytes
+        e.g. Create Table bridgeTable(productId INTEGER NOT NULL, tradeId VARCHAR(1000) NOT NULL, PRIMARY KEY(productId,tradeId));
+            written: Create Table "bridgeTable"("productId" INT NOT NULL, "tradeId" VARCHAR(1000) NOT NULL, PRIMARY KEY("productId","tradeId"));
+            -> (conn=8) Specified key was too long; max key length is 3072 bytes
+     1  (conn=N) You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near '…'US'…'UK'…'US'…
+        e.g. INSERT INTO profileTable (ID, PERSONID, RANK) VALUES (1, 1, 'US'), (2, 2, 'UK'), (3, 3, 'US')
+            written: INSERT INTO profileTable (ID, PERSONID, RANK) VALUES (1, 1, 'US'), (2, 2, 'UK'), (3, 3, 'US')
+            -> (conn=8) You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near 'RANK) VALUES (1, 1, 'US'), (2, 2, 'UK'), (3, 3, 'US')' at line 1

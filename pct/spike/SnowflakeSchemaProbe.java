@@ -76,6 +76,17 @@ public final class SnowflakeSchemaProbe {
     }
 
     public static void main(String[] args) throws Exception {
+        if (args.length > 1 && args[1].equals("list")) {
+            // the database's schemas, to check what a run left
+            try (Connection c = TestBackends.of(DatabaseType.Snowflake).openSystem();
+                    Statement st = c.createStatement(); ResultSet rs = st.executeQuery("SHOW SCHEMAS")) {
+                while (rs.next()) {
+                    System.out.println("SCHEMA " + rs.getString("name") + "\t" + rs.getString("created_on") + "\t"
+                            + rs.getString("owner"));
+                }
+            }
+            System.exit(0);
+        }
         probe("a. CREATE SCHEMA x", (c, ws) -> exec(c, "CREATE SCHEMA " + fresh()));
         String pre = fresh();
         probe("b. CREATE SCHEMA IF NOT EXISTS x, x already there", (c, ws) -> {

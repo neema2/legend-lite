@@ -1,0 +1,15 @@
+database SQLite design B
+tests 428, setup ok and tables equal 78
+statements sent 119847, failed 28 (reference H2 failed 0), unread by B 0
+distinct statements 2057, ok 2057
+elapsed 12551 ms
+
+failures by kind (count of sends):
+    26  [SQLITE_ERROR] SQL error or missing database (table "…" already exists)
+        e.g. Create Table base_view.SalesTable(id INTEGER NOT NULL, sales_date DATE NOT NULL, is_cancelled_flag VARCHAR(1) NOT NULL, product_id BIGINT NOT NULL, revenue BIGINT NOT NULL, discount BIGINT NULL, emp_id BIGINT NOT NULL, PRIMARY KEY(id,sales_date,is_cancelled_flag,product_id,revenue,emp_id))
+            written: Create Table "base_view.SalesTable"(id INTEGER NOT NULL, sales_date TEXT NOT NULL, is_cancelled_flag TEXT NOT NULL, product_id INTEGER NOT NULL, revenue INTEGER NOT NULL, discount INTEGER NULL, emp_id INTEGER NOT NULL, PRIMARY KEY(id,sales_date,is_cancelled_flag,product_id,revenue,emp_id));
+            -> [SQLITE_ERROR] SQL error or missing database (table "base_view.SalesTable" already exists)
+     2  [SQLITE_CONSTRAINT_PRIMARYKEY] A PRIMARY KEY constraint failed (UNIQUE constraint failed: base_view.Calendar.oid)
+        e.g. insert into base_view.Calendar ( oid, dt_date, fiscal_year, fiscal_month, fiscal_qtr ) values (52456699, '2014-01-10', 2014, 10 , 1)
+            written: INSERT INTO "base_view.Calendar" (oid, dt_date, fiscal_year, fiscal_month, fiscal_qtr) VALUES (52456699, '2014-01-10', 2014, 10, 1);
+            -> [SQLITE_CONSTRAINT_PRIMARYKEY] A PRIMARY KEY constraint failed (UNIQUE constraint failed: base_view.Calendar.oid)

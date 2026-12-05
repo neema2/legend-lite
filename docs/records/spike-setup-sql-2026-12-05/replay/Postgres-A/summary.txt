@@ -1,0 +1,18 @@
+database Postgres design A
+tests 428, setup ok and tables equal 85
+statements sent 119847, failed 34 (reference H2 failed 0), unread by B 0
+distinct statements 2057, ok 2033
+elapsed 39130 ms
+
+failures by kind (count of sends):
+    24  ERROR: column "…" of relation "…" does not exist
+        e.g. insert into Currency (contractId,  Value) values (1, 'EUR')
+            written: insert into Currency ("contractid", "value") values (1, 'EUR')
+            -> ERROR: column "value" of relation "currency" does not exist
+          Position: 37
+    10  ERROR: column "…" is of type boolean but expression is of type integer
+        e.g. insert into personTable (id, firstName, lastName, active) values (1, 'F1', 'L1', 0)
+            written: insert into personTable ("id", "firstname", "lastname", "active") values (1, 'F1', 'L1', 0)
+            -> ERROR: column "active" is of type boolean but expression is of type integer
+          Hint: You will need to rewrite or cast the expression.
+          Position: 90

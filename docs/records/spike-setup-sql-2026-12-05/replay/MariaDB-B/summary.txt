@@ -1,0 +1,34 @@
+database MariaDB design B
+tests 428, setup ok and tables equal 77
+statements sent 118873, failed 12056 (reference H2 failed 0), unread by B 0
+distinct statements 2057, ok 1969
+elapsed 115990 ms
+
+failures by kind (count of sends):
+  9801  (conn=N) Table '…' doesn't exist
+        e.g. insert into tradeTable (id, prodid, accountId, quantity, tradeDate, settlementDateTime) values (1, 1, 1, 25, '2014-12-01', '2014-12-02 21:00:00')
+            written: INSERT INTO "tradeTable" ("id", "prodid", "accountId", "quantity", "tradeDate", "settlementDateTime") VALUES (1, 1, 1, 25, '2014-12-01', '2014-12-02 21:00:00');
+            -> (conn=4) Table 'pct.tradeTable' doesn't exist
+  1940  (conn=N) You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near '…' at line N
+        e.g. Drop schema if exists productSchema cascade
+            written: Drop schema if exists "productSchema" cascade;
+            -> (conn=4) You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near 'cascade' at line 1
+   974  write: a TIMESTAMP_NS column: MariaDB keeps microseconds
+        e.g. Create Table tradeTable(id INT, prodid INT, accountId INT, quantity FLOAT, tradeDate DATE, settlementDateTime TIMESTAMP(9))
+            -> a TIMESTAMP_NS column: MariaDB keeps microseconds
+   285  (conn=N) Incorrect table name '…'
+        e.g. drop table if exists BiTemporalProductClassificationTableWithBusinessSnapshotMilestoning
+            written: Drop table if exists "BiTemporalProductClassificationTableWithBusinessSnapshotMilestoning";
+            -> (conn=4) Incorrect table name 'BiTemporalProductClassificationTableWithBusinessSnapshotMilestoning'
+    28  (conn=N) Table '…' already exists
+        e.g. Create Table base_view.SalesTable(id INTEGER NOT NULL, sales_date DATE NOT NULL, is_cancelled_flag VARCHAR(1) NOT NULL, product_id BIGINT NOT NULL, revenue BIGINT NOT NULL, discount BIGINT NULL, emp_id BIGINT NOT NULL, PRIMARY KEY(id,sales_date,is_cancelled_flag,product_id,revenue,emp_id))
+            written: Create Table "base_view"."SalesTable"("id" INT NOT NULL, "sales_date" DATE NOT NULL, "is_cancelled_flag" VARCHAR(1) NOT NULL, "product_id" BIGINT NOT NULL, "revenue" BIGINT NOT NULL, "discount" BIGINT NULL, "emp_id" BIGINT NOT NULL, PRIMARY KEY("id","sales_date","is_cancelled_flag","product_id","revenue","emp_id"));
+            -> (conn=4) Table 'SalesTable' already exists
+     2  (conn=N) Duplicate entry '…' for key '…'
+        e.g. insert into base_view.Calendar ( oid, dt_date, fiscal_year, fiscal_month, fiscal_qtr ) values (52456699, '2014-01-10', 2014, 10 , 1)
+            written: INSERT INTO "base_view"."Calendar" ("oid", "dt_date", "fiscal_year", "fiscal_month", "fiscal_qtr") VALUES (52456699, '2014-01-10', 2014, 10, 1);
+            -> (conn=4) Duplicate entry '52456699' for key 'PRIMARY'
+     2  [product] (conn=N) Specified key was too long; max key length is N bytes
+        e.g. Create Table bridgeTable(productId INTEGER NOT NULL, tradeId VARCHAR(1000) NOT NULL, PRIMARY KEY(productId,tradeId));
+            written: Create Table "bridgeTable"("productId" INT NOT NULL, "tradeId" VARCHAR(1000) NOT NULL, PRIMARY KEY("productId","tradeId"));
+            -> (conn=4) Specified key was too long; max key length is 3072 bytes

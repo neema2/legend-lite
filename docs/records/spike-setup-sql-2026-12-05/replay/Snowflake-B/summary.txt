@@ -1,0 +1,28 @@
+database Snowflake design B
+tests 428, setup ok and tables equal 408
+statements sent 2121, failed 150 (reference H2 failed 55), unread by B 0
+distinct statements 2057, ok 1907
+elapsed 790002 ms
+after CREATE SCHEMA: {stayed in the workspace=17}
+
+failures by kind (count of sends):
+   103  SQL compilation error: error line N at position N
+        e.g. insert into addressTable (id, type, name, street, comments) values (1,1,'Hoboken', null, 'A comment with a % in the middle')
+            written: INSERT INTO "addressTable" ("id", "type", "name", "street", "comments") VALUES (1, 1, 'Hoboken', NULL, 'A comment with a % in the middle');
+            -> SQL compilation error: error line 1 at position 28
+        invalid identifier '"id"'
+    26  [ref failed too] SQL compilation error: error line N at position N
+        e.g. insert into tradeTable (tradeId, quantity, productId, traderkerb) values (5, 100, 40, 'abc')
+            written: INSERT INTO "tradeTable" ("tradeId", "quantity", "productId", "traderkerb") VALUES (5, 100, 40, 'abc');
+            -> SQL compilation error: error line 1 at position 26
+        invalid identifier '"tradeId"'
+    21  SQL compilation error:
+        e.g. insert into PARTY (ID, NAME ) values (3, 'Party 1')
+            written: INSERT INTO "PARTY" ("ID", "NAME") VALUES (3, 'Party 1');
+            -> SQL compilation error:
+        Table 'PARTY' does not exist or not authorized. Your primary role INTEGRATION_ROLE1 or one of your secondary roles must have at least one privilege granted on TABLE PARTY.
+     1  [product] [ref failed too] SQL compilation error: error line N at position N
+        e.g. INSERT INTO addressTable (ID, TYPE, NAME) VALUES ('1', '1', 'Address_1'), ('2', '2', 'Address_2');
+            written: INSERT INTO "addressTable" ("ID", "TYPE", "NAME") VALUES ('1', '1', 'Address_1'), ('2', '2', 'Address_2');
+            -> SQL compilation error: error line 1 at position 34
+        invalid identifier 'TYPE'

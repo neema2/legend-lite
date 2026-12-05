@@ -1,0 +1,38 @@
+database Snowflake design A
+tests 428, setup ok and tables equal 399
+statements sent 2121, failed 421 (reference H2 failed 55), unread by B 0
+distinct statements 2057, ok 1636
+elapsed 670115 ms
+after CREATE SCHEMA: {moved to BASE_VIEW=1, moved to ENTITY=1, moved to OLAP=3, moved to PRODUCTSCHEMA=1, moved to SCHEMAA=1, moved to SCHEMAB=1, moved to SIMPLE=1, moved to TRADE=2, moved to USER_VIEW_AGG=1, moved to USER_VIEW_MULTI_AGG=5}
+
+failures by kind (count of sends):
+   315  SQL compilation error:
+        e.g. insert into addressTable (id, type, name, street, comments) values (1,1,'Hoboken', null, 'A comment with a % in the middle')
+            written: insert into addressTable (id, type, name, street, comments) values (1,1,'Hoboken', null, 'A comment with a % in the middle')
+            -> SQL compilation error:
+        Table 'ADDRESSTABLE' does not exist or not authorized. Your primary role INTEGRATION_ROLE1 or one of your secondary roles must have at least one privilege granted on TABLE ADDRESSTABLE.
+    79  SQL compilation error: error line N at position N
+        e.g. insert into Person (id, state, unitNumber, in_z, out_z ) values (1, 'CA', 7, '2022-10-21 23:59:59', '9999-12-31 00:00:00' )
+            written: insert into Person (id, state, unitNumber, in_z, out_z ) values (1, 'CA', 7, '2022-10-21 23:59:59', '9999-12-31 00:00:00' )
+            -> SQL compilation error: error line 1 at position 24
+        invalid identifier 'STATE'
+    23  [ref failed too] SQL compilation error:
+        e.g. insert into FirmTable (id, legalName, addressId) values (8, 'No Employees', 11)
+            written: insert into FirmTable (id, legalName, addressId) values (8, 'No Employees', 11)
+            -> SQL compilation error:
+        Table 'FIRMTABLE' does not exist or not authorized. Your primary role INTEGRATION_ROLE1 or one of your secondary roles must have at least one privilege granted on TABLE FIRMTABLE.
+     4  [ref failed too] SQL compilation error: error line N at position N
+        e.g. insert into tradeTable (tradeId, quantity, productId, traderkerb) values (5, 100, 40, 'abc')
+            written: insert into tradeTable (tradeId, quantity, productId, traderkerb) values (5, 100, 40, 'abc')
+            -> SQL compilation error: error line 1 at position 24
+        invalid identifier 'TRADEID'
+     1  [product] SQL compilation error:
+        e.g. DELETE FROM addressTable;
+            written: DELETE FROM "addressTable";
+            -> SQL compilation error:
+        Object '"addressTable"' does not exist or not authorized. Your primary role INTEGRATION_ROLE1 or one of your secondary roles must have at least one privilege granted on TABLE "addressTable".
+     1  [product] [ref failed too] SQL compilation error:
+        e.g. INSERT INTO addressTable (ID, TYPE, NAME) VALUES ('1', '1', 'Address_1'), ('2', '2', 'Address_2');
+            written: INSERT INTO "addressTable" ("ID", "TYPE", "NAME") VALUES ('1', '1', 'Address_1'), ('2', '2', 'Address_2');
+            -> SQL compilation error:
+        Table '"addressTable"' does not exist or not authorized. Your primary role INTEGRATION_ROLE1 or one of your secondary roles must have at least one privilege granted on TABLE "addressTable".

@@ -1,0 +1,10 @@
+  414  T1 a table the product's DDL made (quoted, case kept), filled by a bare-name insert
+       e.g. insert into addressTable (id, type, name, street, comments) values (1,1,'Hoboken', null, 'A comment with a % in the middle')
+    4  its table's CREATE failed (T2 cascade)
+       e.g. insert into testTable (quantity, Class, boolean, abstract, assert, break, byte, catch, char, const, continue, default, do, double, else, enum, final, finally, float, goto, implements, instanceof, inte
+    1  T2 a bare column name Snowflake reserves
+       e.g. Create Table testTable(quantity INT, Class VARCHAR(200),boolean  INT, abstract  INT, assert  INT, break  INT, byte  INT, catch  INT, char  INT, const  INT, continue  INT, default  INT, do  INT, double
+    1  CREATE TABLE, other
+       e.g. Create table fetchDbMetaDatatestTable4(ID INT NOT NULL,FIRSTNAME VARCHAR(200),OTHERSQLTYPE CLOB)
+    1  DROP, other
+       e.g. Drop schema schemaB if exists cascade

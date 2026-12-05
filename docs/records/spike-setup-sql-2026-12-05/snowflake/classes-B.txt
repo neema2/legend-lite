@@ -1,0 +1,4 @@
+  126  T1 a table the product's DDL made (quoted, case kept), filled by a bare-name insert
+       e.g. insert into addressTable (id, type, name, street, comments) values (1,1,'Hoboken', null, 'A comment with a % in the middle')
+   24  INSERT, other
+       e.g. insert into salesPersonTable (person_id, account_id, name) values (1, 1, 'Peter Smith')

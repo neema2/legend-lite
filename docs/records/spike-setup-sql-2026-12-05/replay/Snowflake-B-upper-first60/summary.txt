@@ -1,0 +1,13 @@
+database Snowflake design B
+tests 60, setup ok and tables equal 60
+statements sent 977, failed 2 (reference H2 failed 2), unread by B 0
+distinct statements 965, ok 963
+elapsed 383147 ms
+after CREATE SCHEMA: {stayed in the workspace=7}
+
+failures by kind (count of sends):
+     2  [ref failed too] SQL compilation error: error line N at position N
+        e.g. insert into tradeTable (tradeId, quantity, productId, traderkerb) values (5, 100, 40, 'abc')
+            written: INSERT INTO "TRADETABLE" ("TRADEID", "QUANTITY", "PRODUCTID", "TRADERKERB") VALUES (5, 100, 40, 'abc');
+            -> SQL compilation error: error line 1 at position 26
+        invalid identifier 'TRADEID'
