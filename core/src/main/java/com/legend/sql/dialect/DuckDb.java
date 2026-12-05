@@ -1263,22 +1263,28 @@ public class DuckDb extends AnsiSqlRenderer {
      * and {@code list_transform} over the CASE then fails to bind; the cast of a list to its own type is the
      * identity, and the Cypher island's typed null Variant ({@code CAST(NULL AS JSON)}, a class lacking a property
      * typed two ways) is such a constant.
+     *
+     * <p>The value is written ONCE (lean SQL on DuckDB, 2026-12-05, docs/records/pct-duckdb-2026-12-05/LEAN-SQL-DUCKDB.md):
+     * the check reads it five times, so writing it in each place made a nested {@code toMany(@Variant)} five times
+     * larger per level (two levels: 2,210 characters). It is bound as the one element of a list and read by the
+     * lambda's name ({@code list_extract(list_transform([v], __vj -> ...), 1)}): a lambda reads no row, so the bound
+     * value may be a column, a lateral's or a nested check's, and the answer, its type ({@code JSON[]}) and the raised
+     * text are the five-fold form's (probed on DuckDB 1.5.6 against it: arrays, nested arrays, JSON null, SQL NULL, an
+     * empty array, an object and a number raising, over a lateral's column). A nested check stands in the list, outside
+     * the lambda's body, so the one name never shadows itself.
      */
     @Override
     protected SqlWriter variantElements(SqlWriter writer, List<SqlExpr> args) {
-        SqlWriter.Piece json = w -> {
-            w.append("CAST(");
-            if (storedVariant(args.get(0))) {
-                navigated(w, args.get(0));
-            } else {
-                w.expr(args.get(0), 0);
-            }
-            w.append(" AS JSON)");
-        };
-        return writer.append("(CASE WHEN json_type(").piece(json).append(") = 'ARRAY' THEN CAST(json_extract(")
-                .piece(json).append(", '$[*]') AS JSON[]) WHEN ").piece(json).append(" IS NULL OR json_type(")
-                .piece(json).append(") = 'NULL' THEN NULL ELSE error('Expect variant that contains an ''ARRAY'',")
-                .append(" but got ''' || json_type(").piece(json).append(") || '''') END)");
+        writer.append("list_extract(list_transform([CAST(");
+        if (storedVariant(args.get(0))) {
+            navigated(writer, args.get(0));
+        } else {
+            writer.expr(args.get(0), 0);
+        }
+        return writer.append(" AS JSON)], __vj -> CASE WHEN json_type(__vj) = 'ARRAY' THEN CAST(json_extract(__vj,")
+                .append(" '$[*]') AS JSON[]) WHEN __vj IS NULL OR json_type(__vj) = 'NULL' THEN NULL ELSE")
+                .append(" error('Expect variant that contains an ''ARRAY'', but got ''' || json_type(__vj) || '''')")
+                .append(" END), 1)");
     }
 
     @Override

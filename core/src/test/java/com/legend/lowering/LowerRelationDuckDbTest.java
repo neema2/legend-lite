@@ -32,12 +32,12 @@ class LowerRelationDuckDbTest {
     private static final TestBackend DUCKDB = TestBackends.of(DatabaseType.DuckDB);
     /** DuckDB's toMany(@Variant) of a stored Variant column (DuckDb.variantElements, 2026-10-12): JSON's null elements
      *  kept, a value that is not an array toMany's error; the wildcard's list cast to JSON[] (2026-10-17: a constant
-     *  NULL input binds the wildcard as JSON, not a list). */
-    private static final java.util.function.Function<String, String> ELEMENTS = col -> "(CASE WHEN json_type(CAST(t0."
-            + col + " AS JSON)) = 'ARRAY' THEN CAST(json_extract(CAST(t0." + col + " AS JSON), '$[*]') AS JSON[]) WHEN"
-            + " CAST(t0." + col + " AS JSON) IS NULL OR json_type(CAST(t0." + col + " AS JSON)) = 'NULL' THEN NULL ELSE"
-            + " error('Expect variant that contains an ''ARRAY'', but got ''' || json_type(CAST(t0." + col
-            + " AS JSON)) || '''') END)";
+     *  NULL input binds the wildcard as JSON, not a list); the value written once, read by a lambda's name (lean SQL
+     *  on DuckDB, 2026-12-05). */
+    private static final java.util.function.Function<String, String> ELEMENTS = col -> "list_extract(list_transform("
+            + "[CAST(t0." + col + " AS JSON)], __vj -> CASE WHEN json_type(__vj) = 'ARRAY' THEN CAST(json_extract(__vj,"
+            + " '$[*]') AS JSON[]) WHEN __vj IS NULL OR json_type(__vj) = 'NULL' THEN NULL ELSE error('Expect variant"
+            + " that contains an ''ARRAY'', but got ''' || json_type(__vj) || '''') END), 1)";
 
 
     private static final String MODEL = """
