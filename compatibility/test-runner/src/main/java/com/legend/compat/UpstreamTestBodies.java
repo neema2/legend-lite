@@ -207,8 +207,9 @@ public final class UpstreamTestBodies {
                 TypedSpec source = read.args().get(0);
                 readAt.put(i, read);
                 bySource.computeIfAbsent(source, k -> new java.util.ArrayList<>()).add(i);
-                // one statement, one (source, index): a second read of another index or source keeps the group as written
-                if (reads(statement, lets).size() != 1) {
+                // one statement, one (source, index), read once or more: a read of another index or source keeps the
+                // group as written
+                if (new java.util.HashSet<>(reads(statement, lets)).size() != 1) {
                     broken.add(source);
                 }
             }
@@ -299,12 +300,19 @@ public final class UpstreamTestBodies {
             if (index == null) {
                 return null;
             }
-            TypedSpec condition = com.legend.compiler.spec.AssertConditions.assertAsPredicate(body.get(i), specs);
+            List<TypedSpec> args = Calls.argsOf(body.get(i));
+            // assertSize(S->at(i), 1): S has a value at i -- some row, the condition true
+            TypedSpec condition = com.legend.builtin.Pure.ASSERT_SIZE__ANY_MANY__INTEGER_1.qualifiedName()
+                    .equals(Calls.calleeOf(body.get(i))) && args.size() == 2
+                    && args.get(0).equals(read)
+                    && args.get(1) instanceof com.legend.compiler.spec.typed.TypedCInteger one && one.value().longValue() == 1L
+                    ? new com.legend.compiler.spec.typed.TypedCBoolean(true,
+                            com.legend.compiler.element.type.ExprType.one(Type.Primitive.BOOLEAN))
+                    : com.legend.compiler.spec.AssertConditions.assertAsPredicate(body.get(i), specs);
             if (condition == null) {
                 return null;
             }
             // an equality of a projection of the row with a value that reads no row
-            List<TypedSpec> args = Calls.argsOf(body.get(i));
             boolean assertEquals = com.legend.compiler.element.type.PlatformTypes.ASSERT_EQUALS
                     .equals(Calls.calleeOf(body.get(i))) && args.size() == 2;
             int side = !assertEquals ? -1 : contains(args.get(1), read) && !contains(args.get(0), read) ? 1
@@ -312,6 +320,14 @@ public final class UpstreamTestBodies {
             if (side >= 0 && replace(args.get(side), read, row).equals(row)) {
                 // a TDS row's cells against a written list: the database compares a row column by column
                 condition = cellByCell(typed, specs, row, args.get(1 - side));
+                if (condition == null) {
+                    return null;
+                }
+            } else if (side >= 0 && args.get(1 - side) instanceof com.legend.compiler.spec.typed.TypedCollection written
+                    && oneRow(replace(args.get(side), read, row), row)
+                            instanceof com.legend.compiler.spec.typed.TypedCollection projected) {
+                // a written list against a list of the row's values: element by element
+                condition = elementByElement(specs, written, projected);
                 if (condition == null) {
                     return null;
                 }
@@ -397,29 +413,65 @@ public final class UpstreamTestBodies {
         return substituted(specs.typeExpression(parsed, bindings), nodes);
     }
 
+    /** {@code [w0, w1, ...] == [p0, p1, ...]} as {@code w0 == p0 && w1 == p1 && ...}: exact where the lists are of
+     *  one length, each written element one value and each projected one at most one (a list with an empty element is
+     *  shorter, and equal to no written list of the length; an empty element is equal to no written value). Null
+     *  otherwise. */
+    private static @com.legend.base.Nullable TypedSpec elementByElement(com.legend.compiler.spec.SpecCompiler specs,
+            com.legend.compiler.spec.typed.TypedCollection written,
+            com.legend.compiler.spec.typed.TypedCollection projected) {
+        if (written.elements().size() != projected.elements().size() || written.elements().isEmpty()) {
+            return null;
+        }
+        StringBuilder text = new StringBuilder();
+        java.util.Map<String, com.legend.compiler.element.type.ExprType> bindings = new java.util.LinkedHashMap<>();
+        java.util.Map<String, TypedSpec> nodes = new java.util.HashMap<>();
+        for (int j = 0; j < written.elements().size(); j++) {
+            TypedSpec w = written.elements().get(j);
+            TypedSpec p = projected.elements().get(j);
+            if (!w.info().multiplicity().equals(com.legend.compiler.element.type.Multiplicity.Bounded.ONE)
+                    || !(p.info().multiplicity() instanceof com.legend.compiler.element.type.Multiplicity.Bounded b)
+                    || b.upper() == null || b.upper() > 1) {
+                return null;
+            }
+            text.append(j == 0 ? "" : " && ").append("$lite__w").append(j).append(" == $lite__p").append(j);
+            bindings.put("lite__w" + j, w.info());
+            bindings.put("lite__p" + j, p.info());
+            nodes.put("lite__w" + j, w);
+            nodes.put("lite__p" + j, p);
+        }
+        com.legend.protocol.spec.ValueSpecification parsed = com.legend.compiler.NameResolver.resolveQuery(
+                com.legend.parser.SpecParser.parse(text.toString(), com.legend.parser.GrammarLevel.LEGEND_LITE));
+        return substituted(specs.typeExpression(parsed, bindings), nodes);
+    }
+
     /** A row's cells equal to a written list, column by column: {@code $row.c0 == v0 && $row.c1->isEmpty() && ...}
      *  ({@code ^TDSNull()} written for a column with no value), typed by the type-checker. Null (the read left as
      *  written) unless the list has one element a column, each of its column's type, and every column is named as a
-     *  plain identifier. */
+     *  plain identifier
+     *  or written quoted. */
     private static @com.legend.base.Nullable TypedSpec cellByCell(com.legend.TypedQuery typed,
             com.legend.compiler.spec.SpecCompiler specs, com.legend.compiler.spec.typed.TypedVariable row,
             TypedSpec written) {
-        if (!(row.info().type() instanceof Type.RelationType rel) || !rel.dynamicColumns().isEmpty()
-                || !(written instanceof com.legend.compiler.spec.typed.TypedCollection list)
-                || list.elements().size() != rel.columns().size()) {
+        if (!(row.info().type() instanceof Type.RelationType rel) || !rel.dynamicColumns().isEmpty()) {
+            return null;
+        }
+        // one value written for a row of one column: a list of it
+        List<TypedSpec> cells = written instanceof com.legend.compiler.spec.typed.TypedCollection list ? list.elements()
+                : rel.columns().size() == 1 ? List.of(written) : List.of();
+        if (cells.size() != rel.columns().size()) {
             return null;
         }
         StringBuilder text = new StringBuilder();
         java.util.Map<String, com.legend.compiler.element.type.ExprType> bindings = new java.util.LinkedHashMap<>();
         java.util.Map<String, TypedSpec> nodes = new java.util.HashMap<>();
         bindings.put(ROW, row.info());
-        for (int j = 0; j < list.elements().size(); j++) {
+        for (int j = 0; j < cells.size(); j++) {
             Type.Column column = rel.columns().get(j);
-            TypedSpec cell = list.elements().get(j);
-            if (!column.name().matches("[A-Za-z_][A-Za-z0-9_]*")) {
-                return null;
-            }
-            text.append(j == 0 ? "" : " && ").append('$').append(ROW).append('.').append(column.name());
+            TypedSpec cell = cells.get(j);
+            String name = column.name().matches("[A-Za-z_][A-Za-z0-9_]*") ? column.name()
+                    : "'" + column.name().replace("\\", "\\\\").replace("'", "\\'") + "'";
+            text.append(j == 0 ? "" : " && ").append('$').append(ROW).append('.').append(name);
             if (cell instanceof com.legend.compiler.spec.typed.TypedNewInstance
                     && com.legend.compiler.element.type.PlatformTypes.isTdsNull(cell.info().type())) {
                 text.append("->isEmpty()");
