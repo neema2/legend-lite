@@ -49,18 +49,6 @@ class DuckDbValidityTest {
                     + " (3, 'Eve', 45, NULL, TIMESTAMP '2024-01-03 10:00:00')");
             st.execute("INSERT INTO T_FIRM VALUES"
                     + " (10, 'ACME', TIMESTAMP '2024-01-01 09:00:00')");
-            // lean SQL on DuckDB (2026-12-05): ORDER BY by a projection's name, and the variant check
-            st.execute("CREATE TABLE S (a INTEGER, c INTEGER, Name VARCHAR)");
-            st.execute("INSERT INTO S VALUES (1, 2, 'B'), (2, 3, 'a'), (3, 1, 'C')");
-            st.execute("CREATE TABLE V (id INTEGER, j JSON, s VARCHAR)");
-            st.execute("INSERT INTO V VALUES (1, '[1, 2]', '[1, 2]'), (2, '[]', '[]'), (3, 'null', 'null'),"
-                    + " (4, NULL, NULL), (5, '[null, \"x\"]', '[null, \"x\"]'),"
-                    + " (6, '[[3], {\"k\":4}]', '[[3], {\"k\":4}]')");
-            st.execute("CREATE TABLE K (id INTEGER, j JSON)");
-            st.execute("INSERT INTO K VALUES (1, '{\"k\":[1, 2]}'), (2, '{\"k\":[]}'), (3, '{\"k\":null}'),"
-                    + " (4, '{}'), (5, '{\"k\":[null, \"x\"]}'), (6, '{\"k\":[[3], {\"k\":4}]}')");
-            st.execute("CREATE TABLE BAD (j JSON)");
-            st.execute("INSERT INTO BAD VALUES ('{\"k\":1}')");
         }
     }
 
@@ -234,13 +222,18 @@ class DuckDbValidityTest {
 
     // ---- lean SQL on DuckDB (2026-12-05): ORDER BY a projection by its name, and the variant check ----
 
-    /** S(a, c, Name): {@code -a} and {@code c} order the rows two different ways, and so do {@code lower(Name)} and
-     *  {@code Name} (DuckDB orders text by its bytes: B, C, a). Its columns declared, so a star over it is spelled. */
-    private static final SqlSource.Table S = new SqlSource.Table("S", "t", List.of(
-            new OutputCol("a", SqlType.Scalar.INTEGER, true, OutputCol.Origin.PHYSICAL),
-            new OutputCol("c", SqlType.Scalar.INTEGER, true, OutputCol.Origin.PHYSICAL),
-            new OutputCol("Name", SqlType.Scalar.VARCHAR, true, OutputCol.Origin.PHYSICAL)),
-            false, java.util.Map.of(), com.legend.sql.NameQuoting.BARE);
+    /** S(a, c, Name), rows written in the statement (no table: a fixture's writes are bounded,
+     *  FixtureWriteCensusTest): {@code -a} and {@code c} order the rows two different ways, and so do
+     *  {@code lower(Name)} and {@code Name} (DuckDB orders text by its bytes: B, C, a). Its columns declared, so a star
+     *  over it is spelled. */
+    private static final SqlSource.Values S = new SqlSource.Values(List.of(
+            List.of(new SqlExpr.IntLit(1), new SqlExpr.IntLit(2), new SqlExpr.StringLit("B")),
+            List.of(new SqlExpr.IntLit(2), new SqlExpr.IntLit(3), new SqlExpr.StringLit("a")),
+            List.of(new SqlExpr.IntLit(3), new SqlExpr.IntLit(1), new SqlExpr.StringLit("C"))),
+            List.of("a", "c", "Name"), "t", List.of(
+                    new OutputCol("a", SqlType.Scalar.INTEGER, false, OutputCol.Origin.DERIVED),
+                    new OutputCol("c", SqlType.Scalar.INTEGER, false, OutputCol.Origin.DERIVED),
+                    new OutputCol("Name", SqlType.Scalar.VARCHAR, false, OutputCol.Origin.DERIVED)));
 
     private static SqlExpr s(String name) {
         return new SqlExpr.Column("t", name);
@@ -329,15 +322,34 @@ class DuckDbValidityTest {
         assertEquals(List.of("-3|-3", "-2|-2", "-1|-1"), rows(shared), shared);
     }
 
-    /** V(id, j JSON, s VARCHAR): j a stored Variant, s the same JSON as text; K(id, j JSON): each V's j under k. */
-    private static final SqlSource.Table V = new SqlSource.Table("V", "t", List.of(), false, java.util.Map.of(),
-            com.legend.sql.NameQuoting.BARE);
-    private static final SqlSource.Table K = new SqlSource.Table("K", "t", List.of(), false, java.util.Map.of(),
-            com.legend.sql.NameQuoting.BARE);
-    /** BAD(j JSON): one value that is no array, an object whose k is a number. */
-    private static final SqlSource.Table BAD = new SqlSource.Table("BAD", "t", List.of(), false, java.util.Map.of(),
-            com.legend.sql.NameQuoting.BARE);
+    /** JSON text cast to JSON, a cell of a JSON column; null for SQL's NULL. */
+    private static SqlExpr json(@com.legend.base.Nullable String text) {
+        return new SqlExpr.Cast(text == null ? new SqlExpr.NullLit() : new SqlExpr.StringLit(text), SqlType.Scalar.JSON,
+                SqlExpr.Reason.DECLARED);
+    }
 
+    private static SqlExpr text(@com.legend.base.Nullable String text) {
+        return text == null ? new SqlExpr.NullLit() : new SqlExpr.StringLit(text);
+    }
+
+    /** The JSON V's rows hold: arrays, an empty one, JSON's null, SQL's NULL, JSON's null as an element, nested. */
+    private static final List<String> V_JSON = java.util.Arrays.asList("[1, 2]", "[]", "null", null, "[null, \"x\"]",
+            "[[3], {\"k\":4}]");
+
+    /** V(id, j JSON, s VARCHAR): j a JSON column, s the same JSON as text; K(id, j JSON): each V's j under k. Rows
+     *  written in the statement, as S's. */
+    private static final SqlSource.Values V = new SqlSource.Values(java.util.stream.IntStream.range(0, V_JSON.size())
+            .mapToObj(i -> List.<SqlExpr>of(new SqlExpr.IntLit(i + 1), json(V_JSON.get(i)), text(V_JSON.get(i))))
+            .toList(), List.of("id", "j", "s"), "t", List.of());
+    private static final SqlSource.Values K = new SqlSource.Values(java.util.stream.IntStream.range(0, V_JSON.size())
+            .mapToObj(i -> List.<SqlExpr>of(new SqlExpr.IntLit(i + 1),
+                    json(V_JSON.get(i) == null ? "{}" : "{\"k\":" + V_JSON.get(i) + "}")))
+            .toList(), List.of("id", "j"), "t", List.of());
+    /** BAD(j JSON): one value that is no array, an object whose k is a number. */
+    private static final SqlSource.Values BAD = new SqlSource.Values(List.of(List.of(json("{\"k\":1}"))),
+            List.of("j"), "t", List.of());
+
+    /** V's j as a stored Variant column is read (DuckDb.storedVariant: its own read, the cast to JSON the check's). */
     private static SqlExpr storedJ() {
         return new SqlExpr.Column("t", "j", new TypeFact.Typed(SqlType.Scalar.JSON, true), OutputCol.Origin.PHYSICAL);
     }
@@ -350,7 +362,7 @@ class DuckDbValidityTest {
         return SqlExpr.Call.of(SqlFn.VARIANT_GET, storedJ(), new SqlExpr.StringLit("k"));
     }
 
-    private static String over(SqlSource.Table src, SqlExpr e) {
+    private static String over(SqlSource src, SqlExpr e) {
         return duck.render(SqlSelect.starOf(src).withProjections(List.of(as(e, "e")))
                 .withOrderBy(List.of(SqlSelect.SortKey.asc(s("id")))));
     }
