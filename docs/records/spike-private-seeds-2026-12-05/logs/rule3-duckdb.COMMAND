@@ -1,0 +1,1 @@
+cd /root/.cache/bazel/_bazel_root/e8817d619d2dbe75028d8b0114f08e2c/execroot/_main && /root/.cache/bazel/_bazel_root/e8817d619d2dbe75028d8b0114f08e2c/external/rules_java++toolchains+remotejdk25_linux/bin/java @/tmp/claude-0/s/698947322181/scratchpad/ps/rule3/duckdb/params2
