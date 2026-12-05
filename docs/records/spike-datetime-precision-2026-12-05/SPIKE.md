@@ -34,6 +34,14 @@ value's is the renderer's (`literalFractionDigits`, protected): Trino keeps 9 th
 `testAdjustByMicroseconds`'s expected error; and it added a hook call site (one-seam 110 to 111). Doing it needs the
 dialect's computed-timestamp width as a fact the planner can read through an existing seam: a design question.
 
+### Follow-up, not this round: S-b (the orchestrator, 2026-12-05)
+A value root stating more digits than its database keeps for a COMPUTED timestamp (`parseDate` of nine digits on a
+microsecond database, `adjust` by NANOSECONDS there) is padded over the database's cut and labelled WRITTEN. The fix is
+to cap the stated digits, or refuse by name at planning, from the dialect's computed-timestamp width -- not
+`timestampColumnDigits` (a column's width: Trino keeps 9 computed and 6 in a column, MongoDB 3), and read through an
+EXISTING seam (the attempt above added a dialect call: one-seam 110 to 111). Today that width is the renderer's
+protected `literalFractionDigits`. To design: where the planner reads that fact as data without a new hook call site.
+
 ### What changed
 1. **The fact is the type-checker's, on the node** (form A, built after its sizing was sent). `ExprType` carries
    `statedDigits` beside the type -- out of its equality, hash and text, so no type comparison sees it. One bottom-up
@@ -81,7 +89,9 @@ dialect's computed-timestamp width as a fact the planner can read through an exi
    `UnsupportedOperationException` with no message for a whole-second input (`DateWithSecond.addMilliseconds`, read:
    legend-pure-m4 `DateWithSecond.java:45-47`), 'Cannot add milliseconds to a date that does not have milliseconds: ...'
    for a subsecond input of fewer than three digits (`AbstractDateWithSubsecond.java:67-69`); legend-engine computes it in SQL inside a store query (the corpus's
-   `testAdjustWithMicroseconds`). Lite now states no precision for the result and lets the database compute it, in
+   `testAdjustWithMicroseconds`). Lite's answer, run on DuckDB (2026-12-05, `2361da3c` plus a probe, not committed; lite's JSON writer at each door):
+   `2015-04-15T13:11:11.001000000Z` on lite's road and at both doors (the database computes it; `.33` by one
+   millisecond answers `.331`, where legend-pure refuses with its message). Lite now states no precision for the result and lets the database compute it, in
    every edition. Keep that, or refuse it in legend-pure's edition in the type-checker (the edition's one reader) and
    leave it unknown in lite's and legend-engine's? A register row either way."
 3. **S312**: "Lite's own writers (LEAN JSON, CSV, Arrow) keep S312's nine digits and `Z` for every time-bearing cell,
