@@ -9,6 +9,9 @@ final class SeedScratch {
 
     static final boolean PRIVATE_EFFECTS = "effects".equals(System.getProperty("scratch.private", ""));
 
+    /** Rule 3: a body whose shape STARTS with an effect (it writes before it reads) gets a private workspace. */
+    static final boolean PRIVATE_LEADING_EFFECT = "leading-effect".equals(System.getProperty("scratch.private", ""));
+
     private static final java.util.Map<String, java.util.List<String>> SEEDS = load();
 
     private static java.util.Map<String, java.util.List<String>> load() {

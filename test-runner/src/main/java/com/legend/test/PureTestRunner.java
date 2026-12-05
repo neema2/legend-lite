@@ -309,10 +309,11 @@ public final class PureTestRunner implements AutoCloseable {
             return new Result(t.fqn(), Status.FAIL, List.of(), "type: " + whole(e.getMessage()));
         }
         bodyShapes.put(t.fqn(), facts.shape());
-        boolean shared = !facts.seedsInlineCsv() && !(SeedScratch.PRIVATE_EFFECTS && facts.effects());
+        boolean shared = !facts.seedsInlineCsv() && !(SeedScratch.PRIVATE_EFFECTS && facts.effects())
+                && !(SeedScratch.PRIVATE_LEADING_EFFECT && facts.shape().startsWith("E"));
         if (!shared) {
             System.out.println("[honest] private-workspace " + t.fqn() + " effects=" + facts.effects()
-                    + " csv=" + facts.seedsInlineCsv());
+                    + " csv=" + facts.seedsInlineCsv() + " shape=" + facts.shape());
         }
         observer.privateWorkspace(!shared);
         com.legend.exec.Sessions.Session conn = shared ? java.util.Objects.requireNonNull(sessionConn, "session") : sessions.open();
