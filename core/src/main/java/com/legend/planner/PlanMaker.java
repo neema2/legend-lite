@@ -739,7 +739,7 @@ public final class PlanMaker {
      */
     public static ExecutionPlan.@Nullable Node answer(ProgramState state, int i, TypedSpec stmt,
             ExecutionPlan.@Nullable Target routed) {
-        boolean asATest = state.frames().testBody();
+        boolean asATest = state.frames().ofATestBody();
         if (routed != null && routed.database() instanceof ExecutionPlan.Database.System) {
             state.registerOnTheCatalog(SystemCatalog.seeds(state.query().context(), routed));
         }
