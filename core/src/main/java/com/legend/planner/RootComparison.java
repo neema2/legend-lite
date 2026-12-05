@@ -295,7 +295,7 @@ final class RootComparison {
      * the rows arrived).
      */
     private static Type valueType(TypedSpec side) {
-        Type t = com.legend.compiler.element.type.Type.withoutDatePrecision(side.info().type());
+        Type t = side.info().type();
         return side.info().multiplicity().isMany() && Type.schemaView(t) instanceof Type.RelationType rows
                 && rows.columns().size() == 1 ? rows.columns().get(0).type() : t;
     }
@@ -402,7 +402,7 @@ final class RootComparison {
         if (written(side)) {
             return false;
         }
-        Type t = com.legend.compiler.element.type.Type.withoutDatePrecision(side.info().type());
+        Type t = side.info().type();
         // (a map too: its entries are compared whatever order they were written in, which no database's own map
         // comparison promises -- measured 2026-11-27, newMap([a, b]) == newMap([b, a]) answered false on DuckDB and
         // SQLite where an assert of the two passes)

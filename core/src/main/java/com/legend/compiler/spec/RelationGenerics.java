@@ -56,7 +56,6 @@ public final class RelationGenerics {
             case Type.RelationType r -> r.columns().stream().anyMatch(c -> reads(c.type(), true));
             case Type.Primitive ignored -> false;
             case Type.PrecisionDecimal ignored -> false;
-            case Type.PrecisionDate ignored -> false;
             case Type.ClassType ignored -> false;
             case Type.EnumType ignored -> false;
         };

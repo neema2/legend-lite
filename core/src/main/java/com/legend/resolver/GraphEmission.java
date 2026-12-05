@@ -1465,7 +1465,7 @@ final class GraphEmission {
         }
         java.util.List<TypedGraphTree> out = new ArrayList<>();
         for (var cp : cls.properties()) {
-            if ((com.legend.compiler.element.type.Type.withoutDatePrecision(cp.type()) instanceof Type.Primitive
+            if ((cp.type() instanceof Type.Primitive
                     || cp.type() instanceof Type.EnumType)
                     && mapped.contains(cp.name())) {
                 out.add(new TypedGraphTree(cp.name(), List.of()));

@@ -592,7 +592,7 @@ public final class DatabaseJudge {
                 : com.legend.lowering.SideEqualities.emptyKind(r.kinds().isEmpty() ? arg.info().type()
                         : r.kinds().stream().allMatch(com.legend.compiler.element.type.PlatformTypes::isNil)
                         ? r.kinds().get(0) : oneKind(r), sw.plan());
-        com.legend.compiler.element.type.Type kind = com.legend.compiler.element.type.Type.withoutDatePrecision(rk != null ? rk : arg.info().type());
+        com.legend.compiler.element.type.Type kind = rk != null ? rk : arg.info().type();
         SideRows empty = wantEmpty && !graphSide && !com.legend.compiler.element.type.PlatformTypes.isNil(kind) ? null
                 : planSide(com.legend.compiler.spec.AssertConditions.holdsNothing(arg, specs), false, letPrefix, specs,
                         env, hook);

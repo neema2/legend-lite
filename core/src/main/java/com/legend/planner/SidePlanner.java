@@ -104,7 +104,7 @@ public final class SidePlanner {
     public static boolean collectionDeclared(
             com.legend.compiler.element.type.@Nullable ExprType declaredInfo, TypedSpec root) {
         return declaredInfo != null
-                && com.legend.compiler.element.type.Type.withoutDatePrecision(declaredInfo.type()) instanceof Type.Primitive
+                && declaredInfo.type() instanceof Type.Primitive
                 && declaredInfo.multiplicity().requireBounded("result shape").isMany()
                 && Type.isRelation(root.info().type());
     }

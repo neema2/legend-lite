@@ -46,7 +46,7 @@ import java.util.stream.Collectors;
  * </ul>
  */
 public sealed interface Type permits
-        Type.Primitive, Type.PrecisionDecimal, Type.PrecisionDate,
+        Type.Primitive, Type.PrecisionDecimal,
         Type.ClassType, Type.EnumType,
         Type.TypeVar, Type.GenericType,
         Type.FunctionType, Type.RelationType,
@@ -285,43 +285,6 @@ public sealed interface Type permits
         }
     }
 
-    /**
-     * A date whose written precision is known where the program is compiled: {@code subsecondDigits} digits after the
-     * second ({@code 0}: the second, no fraction), as legend-pure's own rules fix it from what is written -- a literal,
-     * {@code date()}'s arity and its second's argument, {@code adjust} keeping its input's, {@code parseDate} of a
-     * written text, a selection of candidates that agree (the datetime-precision spike, 2026-12-05). {@code base} is
-     * the declared type it refines ({@link Primitive#DATE_TIME}, or the abstract {@link Primitive#DATE} a native
-     * such as {@code adjust} declares): subtyping, overloads and the plan's type path read the base, as a
-     * {@link PrecisionDecimal} reads {@code Decimal}. A precision NOT known where the program is compiled has no
-     * such type: the plain base (unknown, never defaulted). The same rule in every edition: it is legend-pure's
-     * function's meaning, not an audience's.
-     */
-    record PrecisionDate(Primitive base, int subsecondDigits) implements Type {
-        public PrecisionDate {
-            if (base != Primitive.DATE && base != Primitive.DATE_TIME) {
-                throw new IllegalArgumentException("a date's precision refines Date or DateTime, not " + base);
-            }
-            if (subsecondDigits < 0 || subsecondDigits > 9) {
-                throw new IllegalArgumentException("subsecond digits must be in [0, 9], got " + subsecondDigits);
-            }
-        }
-
-        /** The scalar kind it refines, for subtyping and every check that reads a primitive. */
-        public Primitive basePrimitive() {
-            return base;
-        }
-
-        @Override
-        public String typeName() {
-            return base.typeName();
-        }
-    }
-
-    /** {@code t} with a date's precision erased ({@link PrecisionDate} to its base), any other type itself. */
-    static Type withoutDatePrecision(Type t) {
-        return t instanceof PrecisionDate d ? d.base() : t;
-    }
-
     // ====================================================================
     // Nominal (FQN-only)
     // ====================================================================
@@ -472,9 +435,6 @@ public sealed interface Type permits
     private static Primitive.@com.legend.base.Nullable Family castFamily(Type t) {
         if (t instanceof PrecisionDecimal) {
             return Primitive.Family.NUMERIC;
-        }
-        if (t instanceof PrecisionDate) {
-            return Primitive.Family.TEMPORAL;
         }
         return t instanceof Primitive p ? p.family() : null;
     }

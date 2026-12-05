@@ -167,8 +167,8 @@ public final class EqTagged {
         if (l == left && r == right || !Stamps.toOne(left) || !Stamps.toOne(right)) {
             return false;
         }
-        Type lt = com.legend.compiler.element.type.Type.withoutDatePrecision(l.info().type());
-        Type rt = com.legend.compiler.element.type.Type.withoutDatePrecision(r.info().type());
+        Type lt = l.info().type();
+        Type rt = r.info().type();
         boolean concrete = (lt instanceof Type.EnumType || lt instanceof Type.Primitive && lt != Type.Primitive.DATE
                 && lt != Type.Primitive.NUMBER) && (rt instanceof Type.EnumType || rt instanceof Type.Primitive
                 && rt != Type.Primitive.DATE && rt != Type.Primitive.NUMBER);
@@ -190,7 +190,7 @@ public final class EqTagged {
 
     /** Whether {@code side} is a written date or a day or an instant, under any upcast. */
     static boolean aDate(TypedSpec side) {
-        Type t = com.legend.compiler.element.type.Type.withoutDatePrecision(EqForm.held(side).info().type());
+        Type t = EqForm.held(side).info().type();
         return EqForm.held(side) instanceof com.legend.compiler.spec.typed.TypedCDate || t == Type.Primitive.STRICT_DATE
                 || t == Type.Primitive.DATE_TIME;
     }
@@ -211,7 +211,7 @@ public final class EqTagged {
             // an INSTANT the database holds against a text declared the abstract Date: the text's instant where it
             // is written with a time, and no instant -- so not the same -- where it is a year, a month or a day
             if (Equalities.carriedAs(sides.get(held), com.legend.sql.SqlType.Scalar.TIMESTAMP)
-                    && com.legend.compiler.element.type.Type.withoutDatePrecision(specs.get(1 - held).info().type()) == Type.Primitive.DATE) {
+                    && specs.get(1 - held).info().type() == Type.Primitive.DATE) {
                 return SqlExpr.Call.of(SqlFn.COALESCE, SqlExpr.Call.of(SqlFn.EQUAL, sides.get(held),
                         SideEqualities.instantOfTextOrNone(text)), new SqlExpr.BoolLit(false));
             }
@@ -239,7 +239,7 @@ public final class EqTagged {
         }
         SqlExpr plain = MixedEncoding.unwrapVariant(value);
         com.legend.sql.SqlType own = plain.type() instanceof com.legend.sql.TypeFact.Typed t ? t.type() : null;
-        Type kind = com.legend.compiler.element.type.Type.withoutDatePrecision(was.info().type());
+        Type kind = was.info().type();
         if ((kind == Type.Primitive.DECIMAL || kind instanceof Type.PrecisionDecimal)
                 && !(own instanceof com.legend.sql.SqlType.Decimal)) {
             return null;

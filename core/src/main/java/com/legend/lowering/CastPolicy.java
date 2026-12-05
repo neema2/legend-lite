@@ -71,7 +71,7 @@ final class CastPolicy {
             // DELIBERATE divergence: pure's cast never converts; the
             // corpus contract (engine-lite lineage) is SQL-style
             // conversion, so a NARROWING cast converts here.
-            Type src = com.legend.compiler.element.type.Type.withoutDatePrecision(c.source().info().type());
+            Type src = c.source().info().type();
             if (isSqlPrimitive(c.target()) && isSqlPrimitive(src)
                     && !isWidening(src, c.target())
                     && !PureSql.type(src).equals(PureSql.type(c.target()))) {

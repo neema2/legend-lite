@@ -2145,11 +2145,6 @@ final class Typer {
     /** Date-literal precision: year/year-month = Date; a full day = StrictDate; any time part = DateTime. */
     private static Type dateType(PureDateLiteral lit) {
         PureDateLiteral.Precision p = lit.precision();
-        // a literal at the second or finer states its digits (Type.PrecisionDate: the datetime-precision spike)
-        java.util.OptionalInt digits = DatePrecisions.digits(new TypedCDate(lit, ExprType.one(Type.Primitive.DATE_TIME)));
-        if (digits.isPresent()) {
-            return new Type.PrecisionDate(Type.Primitive.DATE_TIME, digits.getAsInt());
-        }
         return p.atLeast(PureDateLiteral.Precision.HOUR) ? Type.Primitive.DATE_TIME
                 : p == PureDateLiteral.Precision.DAY ? Type.Primitive.STRICT_DATE
                 : Type.Primitive.DATE;

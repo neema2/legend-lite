@@ -819,8 +819,8 @@ public final class AssertVerdicts {
     static boolean primitivePair(TypedSpec left, TypedSpec right) {
         // (a pair only identity decides refused by name first, register S401: assertIs, assertNotEq and assertIsNot
         // read the pair here -- the audit of 581a93cb and 386db8fe, 2026-11-23)
-        return JudgmentFacts.computed(left, right) && java.util.stream.Stream.of(left, right).allMatch(s -> com.legend.compiler.element.type.Type.withoutDatePrecision(s.info()
-                .type()) instanceof com.legend.compiler.element.type.Type.Primitive && !isAnyStamped(s));
+        return JudgmentFacts.computed(left, right) && java.util.stream.Stream.of(left, right).allMatch(s -> s.info()
+                .type() instanceof com.legend.compiler.element.type.Type.Primitive && !isAnyStamped(s));
     }
 
     /** {@code fn}'s arm planned over {@code bare}'s arguments, or null where the host checks do not plan the shape. */
@@ -1706,7 +1706,7 @@ public final class AssertVerdicts {
         if (fqn != null && env.ctx().tracksClassifier(fqn)) {
             return new KindClass.Element(fqn);
         }
-        return JudgmentFacts.kindOf(com.legend.compiler.element.type.Type.withoutDatePrecision(spec.info().type()));
+        return JudgmentFacts.kindOf(spec.info().type());
     }
 
     /** A type written as a VALUE: a primitive type reference ({@code

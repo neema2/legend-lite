@@ -107,7 +107,7 @@ final class Numerics {
                     && Integer.valueOf(1).equals(b.upper()))) {
                 return null;
             }
-            com.legend.compiler.element.type.Type t = com.legend.compiler.element.type.Type.withoutDatePrecision(e.info().type());
+            com.legend.compiler.element.type.Type t = e.info().type();
             if (!(t == com.legend.compiler.element.type.Type.Primitive.INTEGER
                     || t == com.legend.compiler.element.type.Type.Primitive.FLOAT
                     || t == com.legend.compiler.element.type.Type.Primitive.DECIMAL)

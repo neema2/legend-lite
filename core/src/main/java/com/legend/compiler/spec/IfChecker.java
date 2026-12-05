@@ -68,8 +68,7 @@ final class IfChecker {
         Optional<TypedSpec> elseBranch = args.size() > 2
                 ? Optional.of(thunkBody(t, args.get(2), env)) : Optional.empty();
         Type result = elseBranch
-                .map(e -> DatePrecisions.selected(t.kernel().commonSupertype(thenBranch.info().type(),
-                        e.info().type()), List.of(thenBranch, e)))
+                .map(e -> t.kernel().commonSupertype(thenBranch.info().type(), e.info().type()))
                 .orElse(thenBranch.info().type());
         // Result multiplicity is the branches' shared `m` (real-pure if<T|m>:T[m]) — the common
         // multiplicity of the two branches, NOT a hardcoded [1]. An else-less if is optional (the

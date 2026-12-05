@@ -156,8 +156,8 @@ public final class VariantEquality {
     public static Type sideType(TypedSpec s) {
         Set<Type> seen = seen(s);
         Type one = seen.size() == 1 ? seen.iterator().next() : null;
-        return PlatformTypes.isAny(s.info().type()) && one != null && (PlatformTypes.isVariant(one) || one instanceof
-                Type.EnumType || one == Type.Primitive.STRING) ? one : Type.withoutDatePrecision(s.info().type());
+        return PlatformTypes.isAny(s.info().type()) && one != null && (PlatformTypes.isVariant(one)
+                || one instanceof Type.EnumType || one == Type.Primitive.STRING) ? one : s.info().type();
     }
 
     /**

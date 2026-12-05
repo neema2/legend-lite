@@ -363,7 +363,7 @@ final class Equalities {
                 return new SqlExpr.Call(SqlFn.EQUAL, args);
             }
             int o = p0 != null ? 1 : 0;
-            Type other = com.legend.compiler.element.type.Type.withoutDatePrecision(EqForm.held(n.args().get(o)).info().type());
+            Type other = EqForm.held(n.args().get(o)).info().type();
             // a year or a year-month COMPUTED (date(1973), a partial's datePart, a partial moved by years or by
             // months) is typed the abstract Date and carried, as the literal is, as the text it prints
             // (TEMPORAL_TEXT): the two texts are compared, equal at the same precision and value alone. Until the
@@ -542,13 +542,13 @@ final class Equalities {
             return new Member(null, instantsOfHeld(list), SideEqualities.instantOfText(needle));
         }
         if (carriedAs(needle, SqlType.Scalar.TIMESTAMP) && listOf(list, SqlType.Scalar.TEMPORAL_TEXT)
-                && com.legend.compiler.element.type.Type.withoutDatePrecision(listSpec.info().type()) == Type.Primitive.DATE_TIME) {
+                && listSpec.info().type() == Type.Primitive.DATE_TIME) {
             return new Member(null, instantsOfTexts(list), SideEqualities.instantOfHeld(needle));
         }
         // (a date-time carried as its text among date-times carried as theirs, both sides declared DateTime: by
         // their instants too, as == reads two such -- asInstants; a list of one the SQL writes as its one value)
-        if (carriedAs(needle, SqlType.Scalar.TEMPORAL_TEXT) && com.legend.compiler.element.type.Type.withoutDatePrecision(needleSpec.info().type()) == Type.Primitive.DATE_TIME
-                && com.legend.compiler.element.type.Type.withoutDatePrecision(listSpec.info().type()) == Type.Primitive.DATE_TIME) {
+        if (carriedAs(needle, SqlType.Scalar.TEMPORAL_TEXT) && needleSpec.info().type() == Type.Primitive.DATE_TIME
+                && listSpec.info().type() == Type.Primitive.DATE_TIME) {
             if (listOf(list, SqlType.Scalar.TEMPORAL_TEXT)) {
                 return new Member(null, instantsOfTexts(list), SideEqualities.instantOfText(needle));
             }
@@ -732,8 +732,8 @@ final class Equalities {
             // statement read these as instants, and compared as texts '...T14' never equalled '...T14:00'). Under any
             // other declaration a list of texts may hold a year or a year-month, which is no instant, and the two
             // are compared as the texts they are
-            return com.legend.compiler.element.type.Type.withoutDatePrecision(n.args().get(0).info().type()) == Type.Primitive.DATE_TIME
-                    && com.legend.compiler.element.type.Type.withoutDatePrecision(n.args().get(1).info().type()) == Type.Primitive.DATE_TIME
+            return n.args().get(0).info().type() == Type.Primitive.DATE_TIME
+                    && n.args().get(1).info().type() == Type.Primitive.DATE_TIME
                     ? List.of(instantsOfTexts(l), instantsOfTexts(r)) : null;
         }
         // (one list of texts against held date-times: read as instants whatever the side is declared -- restricting
@@ -745,13 +745,13 @@ final class Equalities {
         // its instant against the list's -- review 7 of slice 3: the planner stands aside for the pair, and compared
         // as texts '...T14' never equalled '...T14:00')
         if (lTexts != rTexts && carriedAs(lTexts ? r : l, SqlType.Scalar.TEMPORAL_TEXT)
-                && com.legend.compiler.element.type.Type.withoutDatePrecision(n.args().get(0).info().type()) == Type.Primitive.DATE_TIME
-                && com.legend.compiler.element.type.Type.withoutDatePrecision(n.args().get(1).info().type()) == Type.Primitive.DATE_TIME) {
+                && n.args().get(0).info().type() == Type.Primitive.DATE_TIME
+                && n.args().get(1).info().type() == Type.Primitive.DATE_TIME) {
             SqlExpr one = PureSql.asList(SideEqualities.instantOfText(lTexts ? r : l), false);
             return lTexts ? List.of(instantsOfTexts(l), one) : List.of(one, instantsOfTexts(r));
         }
         if (lTexts != rTexts) {
-            boolean dateTimes = com.legend.compiler.element.type.Type.withoutDatePrecision(n.args().get(lTexts ? 0 : 1).info().type()) == Type.Primitive.DATE_TIME;
+            boolean dateTimes = n.args().get(lTexts ? 0 : 1).info().type() == Type.Primitive.DATE_TIME;
             SqlExpr a = lTexts ? (dateTimes ? instantsOfTexts(l) : instantsWhereWritten(l)) : heldInstants(l, dateTimes);
             SqlExpr b = rTexts ? (dateTimes ? instantsOfTexts(r) : instantsWhereWritten(r)) : heldInstants(r, dateTimes);
             return a == null || b == null ? null : List.of(a, b);
@@ -761,8 +761,8 @@ final class Equalities {
         // slice 5 no arm read this pair, and date(2020, 1, 1, 10) == date(2020, 1, 1, 10, 0) compared the texts
         // '...T10' and '...T10:00': false, where the same two as a list each, or one of them written, answered true)
         if (carriedAs(l, SqlType.Scalar.TEMPORAL_TEXT) && carriedAs(r, SqlType.Scalar.TEMPORAL_TEXT)
-                && com.legend.compiler.element.type.Type.withoutDatePrecision(n.args().get(0).info().type()) == Type.Primitive.DATE_TIME
-                && com.legend.compiler.element.type.Type.withoutDatePrecision(n.args().get(1).info().type()) == Type.Primitive.DATE_TIME) {
+                && n.args().get(0).info().type() == Type.Primitive.DATE_TIME
+                && n.args().get(1).info().type() == Type.Primitive.DATE_TIME) {
             return List.of(SideEqualities.instantOfText(l), SideEqualities.instantOfText(r));
         }
         // (one text against a LIST of held date-times: the list of its instant against the list's)
@@ -894,7 +894,7 @@ final class Equalities {
      *  is resolved, as a relation of one column and many rows: a list of that column's values, no table (the
      *  planner's reading, {@code RootComparison.valueType}). */
     static Type valueType(TypedSpec side) {
-        Type t = com.legend.compiler.element.type.Type.withoutDatePrecision(side.info().type());
+        Type t = side.info().type();
         return side.info().multiplicity().isMany() && Type.schemaView(t) instanceof Type.RelationType rows
                 && rows.columns().size() == 1 ? rows.columns().get(0).type() : t;
     }

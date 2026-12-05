@@ -107,7 +107,7 @@ final class DateCtorRule {
                     || second instanceof Type.PrecisionDecimal) {
                 args = new ArrayList<>(args);
                 args.set(5, keptSecond(args.get(5), n));
-                if (n.info().type() instanceof Type.PrecisionDate) {
+                if (com.legend.compiler.spec.DatePrecisions.digits(n).isPresent()) {
                     // the compiler states the digits (a written second, compiler.spec.DatePrecisions): the timestamp
                     // carries the value and the reader presents it at them -- no text carrier (the spike's item 5;
                     // a Decimal literal's PrecisionDecimal type missed the text path until then, item 4a)

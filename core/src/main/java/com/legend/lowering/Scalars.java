@@ -197,7 +197,7 @@ final class Scalars {
                 SqlExpr raised = PureSql.raise(args.isEmpty()
                         ? new SqlExpr.RaiseText(com.legend.sql.RaiseKind.ASSERT_TRUE, List.of())
                         : new SqlExpr.RaiseText(com.legend.sql.RaiseKind.USER_FAIL, List.of(args.get(0))), n.pos());
-                return com.legend.compiler.element.type.Type.withoutDatePrecision(n.info().type()) instanceof Type.Primitive p
+                return n.info().type() instanceof Type.Primitive p
                         && p != Type.Primitive.BOOLEAN
                         ? new SqlExpr.Cast(raised, PureSql.type(p), SqlExpr.Reason.RAISE)
                         : raised;
@@ -1814,7 +1814,6 @@ final class Scalars {
                             && p != Type.Primitive.DATE ->
                             p.qualifiedName().substring(p.qualifiedName().lastIndexOf(':') + 1);
                     case Type.PrecisionDecimal ignored -> "Decimal";
-                    case Type.PrecisionDate d when d.base() == Type.Primitive.DATE_TIME -> "DateTime";
                     // Any's path is the static type, never the value's (S341, 2026-11-13: [1, 'a']->map(x|$x->type())
                     // answered Any's path for each element)
                     case Type.ClassType ct when PlatformTypes.isAny(ct) -> null;
@@ -2018,7 +2017,7 @@ final class Scalars {
         // separator and no offset. Other types keep the plain cast.
         for (com.legend.model.FunctionId f : com.legend.model.FunctionId.all(Pure.AT_RELATION_TO_STRING, Pure.AT_STRING_TO_STRING)) {
             RULES.put(f, (n, args) -> {
-                Type t = com.legend.compiler.element.type.Type.withoutDatePrecision(n.args().get(0).info().type());
+                Type t = n.args().get(0).info().type();
                 // A LATE-BOUND grid cell read (Phase 1c) is PHYSICAL —
                 // present it as the map-binder scalar cell (the
                 // single-cell collapse convention below)
@@ -2171,7 +2170,7 @@ final class Scalars {
                 // on the wire. Casting everything to TIMESTAMP delivered a
                 // midnight DateTime under a StrictDate stamp, which only
                 // the PCT adapter's narrowing arm absorbed (now deleted).
-                Type rt = com.legend.compiler.element.type.Type.withoutDatePrecision(n.info().type());
+                Type rt = n.info().type();
                 return new SqlExpr.Cast(SqlExpr.Call.of(SqlFn.PARSE_DATE, in), PureSql.type(
                         rt == Type.Primitive.STRICT_DATE
                                 ? Type.Primitive.STRICT_DATE
@@ -2351,7 +2350,7 @@ final class Scalars {
                     "instanceOf with a non-literal type argument ("
                     + n.args().get(1).getClass().getSimpleName() + ")");
         };
-        Type actual = com.legend.compiler.element.type.Type.withoutDatePrecision(n.args().get(0).info().type());
+        Type actual = n.args().get(0).info().type();
         boolean sure = target != null
                 && (actual instanceof Type.ClassType a && a.fqn().equals(target)
                     || com.legend.compiler.element.type.PlatformTypes
@@ -2588,7 +2587,7 @@ final class Scalars {
         boolean scalarCell = Type.schemaView(t) instanceof Type.RelationType rt
                 && rt.columns().size() == 1
                 && rt.dynamicColumns().isEmpty()
-                && (com.legend.compiler.element.type.Type.withoutDatePrecision(rt.columns().get(0).type()) instanceof Type.Primitive
+                && (rt.columns().get(0).type() instanceof Type.Primitive
                         // the map-binder value column over a LATE-BOUND
                         // grid cell is Any-typed (Phase 1c) — still ONE
                         // cell, the same collapse
@@ -3351,7 +3350,7 @@ final class Scalars {
             // %s over a number: pure prints the value's toString (format('got %s', [2]) is 'got 2'); printf's %s
             // takes text, and DuckDB's refuses an integer (2026-11-04, the asserts-as-plan-nodes program: the format
             // overload of an assert's message reached it -- PCT formats no number by %s)
-            if (d == 's' && typed != null && com.legend.compiler.element.type.Type.withoutDatePrecision(typed.info().type()) instanceof Type.Primitive p
+            if (d == 's' && typed != null && typed.info().type() instanceof Type.Primitive p
                     && (p == Type.Primitive.INTEGER || p == Type.Primitive.FLOAT || p == Type.Primitive.DECIMAL
                             || p == Type.Primitive.NUMBER)) {
                 spread.set(argIdx, pureToString(p, spread.get(argIdx)));
@@ -3419,7 +3418,7 @@ final class Scalars {
     /** A date's text in a format slot ({@code %s}), or null when not a date: a DateTime's {@code dateTimes}'s, any
      *  other date literal's as written. */
     static @com.legend.base.Nullable SqlExpr datePrintOf(DateTimeText dateTimes, TypedSpec typed, SqlExpr e) {
-        if (com.legend.compiler.element.type.Type.withoutDatePrecision(typed.info().type()) == Type.Primitive.DATE_TIME) {
+        if (typed.info().type() == Type.Primitive.DATE_TIME) {
             return dateTimes.text(typed, e);
         }
         return dateLiteralText(typed);
@@ -3551,7 +3550,7 @@ final class Scalars {
     }
 
     private static SqlExpr emptyAs(SqlFn agg, SqlExpr list, TypedNativeCall n, long unit) {
-        if (!(com.legend.compiler.element.type.Type.withoutDatePrecision(n.info().type()) instanceof Type.Primitive p) || !p.isNumeric()) {
+        if (!(n.info().type() instanceof Type.Primitive p) || !p.isNumeric()) {
             // numeric returns only (E8); the string form of plus has its own path
             return SqlExpr.Call.of(agg, list);
         }
@@ -3584,7 +3583,7 @@ final class Scalars {
         // the plain arm's array coerces them to one SQL type; read as its kinds where every element is of one
         // (the spelling carrier's sort encoded exactly these, L2 2026-10-29)
         if (spec instanceof TypedCollection c && lowered instanceof SqlExpr.ArrayLit la
-                && com.legend.compiler.element.type.Type.withoutDatePrecision(c.info().type()) == Type.Primitive.DATE && c.elements().size() >= 2
+                && c.info().type() == Type.Primitive.DATE && c.elements().size() >= 2
                 && la.elements().size() == c.elements().size()
                 && c.elements().stream().map(e -> EqForm.held(e).info().type()).distinct().count() > 1) {
             return MixedEncoding.taggedList(c, la.elements());
@@ -3691,10 +3690,6 @@ final class Scalars {
             };
         }
         var t = arg.info().type();
-        if (t instanceof Type.PrecisionDate p) {
-            // the compiler states it (compiler.spec.DatePrecisions: adjust, date(), parseDate, a selection)
-            return p.subsecondDigits() == 0 ? PureDateLiteral.Precision.SECOND : PureDateLiteral.Precision.SUBSECOND;
-        }
         if (t == Type.Primitive.DATE_TIME) {
             return PureDateLiteral.Precision.SUBSECOND;
         }
@@ -4099,7 +4094,7 @@ final class Scalars {
 
     /** {@code e}'s number kind (Integer, Float, Decimal) by its static type; null for any other. */
     private static @com.legend.base.Nullable String numberKind(TypedSpec e) {
-        Type t = com.legend.compiler.element.type.Type.withoutDatePrecision(e.info().type());
+        Type t = e.info().type();
         return t == Type.Primitive.INTEGER ? "Integer" : t == Type.Primitive.FLOAT ? "Float"
                 : t == Type.Primitive.DECIMAL || t instanceof Type.PrecisionDecimal ? "Decimal" : null;
     }
@@ -4125,7 +4120,7 @@ final class Scalars {
 
     /** {@code e}'s date kind (StrictDate, DateTime, Date) by its static type; null for any other. */
     private static @com.legend.base.Nullable String dateKind(TypedSpec e) {
-        Type t = com.legend.compiler.element.type.Type.withoutDatePrecision(e.info().type());
+        Type t = e.info().type();
         return t == Type.Primitive.STRICT_DATE ? "StrictDate" : t == Type.Primitive.DATE_TIME ? "DateTime"
                 : t == Type.Primitive.DATE ? "Date" : null;
     }

@@ -3,9 +3,9 @@
 
 package com.legend.compiler.spec;
 
-import com.legend.compiler.element.TypedFunction;
-import com.legend.compiler.element.type.ExprType;
+import com.legend.builtin.Pure;
 import com.legend.compiler.element.type.Type;
+import com.legend.compiler.spec.typed.HeldValues;
 import com.legend.compiler.spec.typed.TypedCDate;
 import com.legend.compiler.spec.typed.TypedCDecimal;
 import com.legend.compiler.spec.typed.TypedCFloat;
@@ -13,129 +13,137 @@ import com.legend.compiler.spec.typed.TypedCInteger;
 import com.legend.compiler.spec.typed.TypedCString;
 import com.legend.compiler.spec.typed.TypedCast;
 import com.legend.compiler.spec.typed.TypedCollection;
+import com.legend.compiler.spec.typed.TypedConcatenate;
 import com.legend.compiler.spec.typed.TypedEnumValue;
+import com.legend.compiler.spec.typed.TypedIf;
+import com.legend.compiler.spec.typed.TypedNativeCall;
 import com.legend.compiler.spec.typed.TypedSpec;
-import com.legend.builtin.Pure;
-import com.legend.error.TypeInferenceException;
 import com.legend.values.PureDateLiteral;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.OptionalInt;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * A date's written precision where the program fixes it (the datetime-precision spike, 2026-12-05): the type-checker's
- * one rule set, legend-pure's own function rules, the same in every edition (they are the functions' meaning, not an
- * audience's). A precision this states is the type {@link Type.PrecisionDate} ({@code subsecondDigits} after the
- * second, {@code 0} the second); one it cannot state stays the plain declared type -- unknown, never defaulted.
+ * A DATE-TIME'S WRITTEN PRECISION WHERE THE PROGRAM FIXES IT: a fact the type-checker states beside the type, never in
+ * it (the datetime-precision spike's round 2, 2026-12-05: the precision inside the type, {@code Type.PrecisionDate},
+ * leaked through type equality, type-variable binding and every {@code == DATE_TIME} written before it -- the
+ * audit's M1 to M4). The type stays the declared one; this states, from the typed tree, the digits after the second
+ * ({@code 0}: the second) where legend-pure's own rules fix them, and nothing otherwise -- unknown, never defaulted.
+ * The same in every edition: the rules are the functions' meaning, not an audience's.
  *
  * <ul>
- *   <li>a literal: its own (a {@link TypedCDate}'s value carries it; a literal keeps its plain type, its value is the
- *       carrier);</li>
+ *   <li>a literal at the second or finer: its written digits (an hour's or a minute's states none: no digit count);</li>
  *   <li>{@code date(y, m, d, h, mi, s)}: an Integer second the second; a written Float or Decimal second the digits
- *       written after its point (legend-pure's {@code NewDate}); a computed fractional second unknown;</li>
- *   <li>{@code adjust(d, n, unit)}: its input's ({@code AbstractDateWithSubsecond}, {@code DateWithSecond}); a
- *       written unit finer than the input holds leaves it unstated (legend-pure refuses it when it runs,
- *       legend-engine computes it in SQL inside a store query);</li>
+ *       after its point (legend-pure's {@code NewDate}, compiled {@code CoreHelper.newDate}); a computed one unknown;</li>
+ *   <li>{@code adjust(d, n, unit)}: its input's ({@code AbstractDateWithSubsecond}, {@code DateWithSecond}); a written
+ *       unit finer than the input holds, by a non-zero amount, unknown (legend-pure refuses it when it runs,
+ *       legend-engine computes it in SQL inside a store query: the user's to rule);</li>
  *   <li>{@code parseDate} of a written text: the digits written after its second;</li>
- *   <li>a selection ({@code max}, {@code min}, {@code greatest}, {@code least}, {@code if}): its candidates' common
- *       precision, where they agree; unknown where they differ (the database picks the winner).</li>
+ *   <li>what passes its values on ({@link HeldValues#valuesOf}: a filter, a sort, toOne, first, at, ...), a cast:
+ *       the values' own;</li>
+ *   <li>what chooses among or joins several values ({@code if}, a written list, {@code concatenate}, {@code add},
+ *       {@code max}, {@code min}, {@code greatest}, {@code least}): their common digits where they agree, unknown where
+ *       they differ (the database picks the winner; the audit's M1).</li>
  * </ul>
+ * The planner writes it into a value root's column as data ({@code ExecutionPlan.DateDigits}); the lowering reads it
+ * for a mixed selection's slot kind. Nothing reads it to decide a type.
  */
 public final class DatePrecisions {
     private DatePrecisions() {
     }
 
-    /** The digits {@code spec}'s value is written at, where the program fixes them: a time-bearing literal at the
-     *  second or finer, a node whose type states it; empty for anything else (unknown, or no second at all). */
+    /** The digits {@code spec}'s date-time values are written at, where the program fixes them; empty for anything
+     *  else (unknown, or no time of day). */
     public static OptionalInt digits(TypedSpec spec) {
-        if (spec instanceof TypedCDate d) {
-            return switch (d.value()) {
+        return switch (spec) {
+            case TypedCDate d -> switch (d.value()) {
                 case PureDateLiteral.DateWithSecond s -> OptionalInt.of(0);
                 case PureDateLiteral.DateWithSubsecond s -> s.subsecond().length() <= 9
                         ? OptionalInt.of(s.subsecond().length()) : OptionalInt.empty();
                 default -> OptionalInt.empty();
             };
-        }
-        if (spec instanceof TypedCast up && !up.wire() && up.target() == Type.Primitive.DATE) {
-            return digits(up.source());   // an upcast the author wrote: the date it was
-        }
-        return spec.info().type() instanceof Type.PrecisionDate p ? OptionalInt.of(p.subsecondDigits())
-                : OptionalInt.empty();
+            case TypedCast c when !c.wire() -> digits(c.source());
+            case TypedIf i -> common(i.elseBranch().isPresent() ? List.of(i.thenBranch(), i.elseBranch().get())
+                    : List.of(i.thenBranch()));
+            case TypedCollection c -> common(c.elements());
+            case TypedConcatenate c -> common(List.of(c.left(), c.right()));
+            case TypedNativeCall n -> called(n);
+            default -> {
+                TypedSpec source = HeldValues.valuesOf(spec);
+                yield source != null ? digits(source) : OptionalInt.empty();
+            }
+        };
     }
 
-    /** {@code out}, the declared result of {@code chosen} over {@code args}, with the precision legend-pure's rule for
-     *  the function fixes, where it fixes one; {@code out} itself otherwise. */
-    static ExprType refine(TypedFunction chosen, List<TypedSpec> args, ExprType out) {
-        Type base = Type.withoutDatePrecision(out.type());
-        if (base != Type.Primitive.DATE && base != Type.Primitive.DATE_TIME) {
-            return out;
-        }
-        com.legend.model.FunctionId id = chosen.id();
-        OptionalInt d = Pure.AT_DATE_ADJUST.contains(id) || Pure.AT_LEGEND_LITE_ADJUST_TEMPORAL.contains(id)
-                ? adjusted(args)
-                : Pure.AT_DATE_DATE.contains(id) ? constructed(args)
-                : Pure.AT_STRING_PARSE_DATE.contains(id) ? (args.size() == 1 ? parsed(args.get(0)) : OptionalInt.empty())
-                : Pure.AT_DATE_MAX.contains(id) || Pure.AT_DATE_MIN.contains(id)
-                        || Pure.AT_COLLECTION_GREATEST.contains(id) || Pure.AT_COLLECTION_LEAST.contains(id)
-                        || Pure.AT_COLLECTION_MAX.contains(id) || Pure.AT_COLLECTION_MIN.contains(id)
-                        ? common(candidates(args))
-                : OptionalInt.empty();
-        return d.isPresent() ? new ExprType(new Type.PrecisionDate((Type.Primitive) base, d.getAsInt()),
-                out.multiplicity()) : out;
+    /** The type a mixed selection's kind reads {@code spec} as: a value the type-checker states digits for is a
+     *  date-time (it holds a second), whatever the abstract type its function declares ({@code adjust} declares
+     *  {@code Date}; legend-pure's answers the input's class); any other value its own type. The type-checker's
+     *  statement, read by the lowering (the audit's S3: the lowering decided it until then, {@code heldKind}). */
+    public static Type statedType(TypedSpec spec) {
+        Type t = spec.info().type();
+        return t == Type.Primitive.DATE && digits(spec).isPresent() ? Type.Primitive.DATE_TIME : t;
     }
 
-    /** {@code joined}, the join of a selection's branches, with their common precision where they agree. */
-    static Type selected(Type joined, List<TypedSpec> branches) {
-        Type base = Type.withoutDatePrecision(joined);
-        if (base != Type.Primitive.DATE && base != Type.Primitive.DATE_TIME) {
-            return joined;
+    private static OptionalInt called(TypedNativeCall n) {
+        com.legend.model.FunctionId id = n.callee().id();
+        List<TypedSpec> args = n.args();
+        if (Pure.AT_DATE_ADJUST.contains(id) || Pure.AT_LEGEND_LITE_ADJUST_TEMPORAL.contains(id)) {
+            return adjusted(args);
         }
-        OptionalInt d = common(branches);
-        return d.isPresent() ? new Type.PrecisionDate((Type.Primitive) base, d.getAsInt()) : base;
-    }
-
-    private static List<TypedSpec> candidates(List<TypedSpec> args) {
-        return args.size() == 1 && args.get(0) instanceof TypedCollection c ? c.elements() : args;
+        if (Pure.AT_DATE_DATE.contains(id)) {
+            return constructed(args);
+        }
+        if (Pure.AT_STRING_PARSE_DATE.contains(id)) {
+            return args.size() == 1 ? parsed(args.get(0)) : OptionalInt.empty();
+        }
+        if (Pure.AT_DATE_MAX.contains(id) || Pure.AT_DATE_MIN.contains(id)
+                || Pure.AT_COLLECTION_GREATEST.contains(id) || Pure.AT_COLLECTION_LEAST.contains(id)
+                || Pure.AT_COLLECTION_MAX.contains(id) || Pure.AT_COLLECTION_MIN.contains(id)
+                || Pure.AT_COLLECTION_ADD.contains(id) || Pure.AT_COLLECTION_CONCATENATE.contains(id)) {
+            return common(args.size() == 1 && args.get(0) instanceof TypedCollection c ? c.elements() : args);
+        }
+        TypedSpec source = HeldValues.valuesOf(n);
+        return source != null ? digits(source) : OptionalInt.empty();
     }
 
     private static OptionalInt common(List<TypedSpec> candidates) {
-        if (candidates.isEmpty()) {
+        List<TypedSpec> flat = new ArrayList<>();
+        for (TypedSpec c : candidates) {
+            if (c instanceof TypedCollection inner) {
+                flat.addAll(inner.elements());
+            } else {
+                flat.add(c);
+            }
+        }
+        if (flat.isEmpty()) {
             return OptionalInt.empty();
         }
-        OptionalInt first = digits(candidates.get(0));
-        if (first.isEmpty()) {
-            return first;
-        }
-        for (TypedSpec c : candidates.subList(1, candidates.size())) {
-            if (!digits(c).equals(first)) {
+        OptionalInt first = digits(flat.get(0));
+        for (TypedSpec c : flat.subList(1, flat.size())) {
+            if (first.isEmpty() || !digits(c).equals(first)) {
                 return OptionalInt.empty();
             }
         }
         return first;
     }
 
-    /** adjust keeps its input's precision (legend-pure: AbstractDateWithSubsecond, DateWithSecond). A WRITTEN unit
-     *  finer than the input holds, by a written non-zero amount, is legend-pure's run-time refusal ("Cannot add
-     *  milliseconds to a date that does not have milliseconds"; a zero amount is the date itself, AdjustDate) and
-     *  legend-engine's SQL inside a store query (the corpus's testAdjustWithMicroseconds): its precision is not
-     *  stated here -- unknown, never refused and never defaulted (the user's to rule, SPIKE.md section 8). */
+    /** adjust keeps its input's precision; a written unit finer than the input holds, by a non-zero amount, is
+     *  legend-pure's run-time refusal and legend-engine's SQL: unknown here, never refused and never defaulted. */
     private static OptionalInt adjusted(List<TypedSpec> args) {
-        OptionalInt in = digits(args.get(0));
-        if (in.isEmpty() || args.size() != 3) {
+        OptionalInt in = args.isEmpty() ? OptionalInt.empty() : digits(args.get(0));
+        if (in.isEmpty() || args.size() != 3 || !(args.get(2) instanceof TypedEnumValue unit)) {
             return OptionalInt.empty();
-        }
-        if (!(args.get(2) instanceof TypedEnumValue unit)) {
-            return OptionalInt.empty();   // a unit the program computes: its fineness unknown
         }
         boolean finer = switch (unit.value()) {
             case "MILLISECONDS" -> in.getAsInt() < 3;
             case "MICROSECONDS" -> in.getAsInt() < 6;
             case "NANOSECONDS" -> in.getAsInt() < 9;
             case "YEARS", "MONTHS", "WEEKS", "DAYS", "HOURS", "MINUTES", "SECONDS" -> false;
-            default -> throw new TypeInferenceException("adjust by a DurationUnit this rule does not know: "
-                    + unit.value());
+            default -> throw new com.legend.error.TypeInferenceException("adjust by a DurationUnit this rule does not"
+                    + " know: " + unit.value());
         };
         boolean zero = args.get(1) instanceof TypedCInteger amount && amount.value().longValue() == 0;
         return finer && !zero ? OptionalInt.empty() : in;

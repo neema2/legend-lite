@@ -47,13 +47,6 @@ public final class PlanColumns {
                 ? new ExecutionPlan.DecimalDigits(d.precision(), d.scale()) : null;
     }
 
-    /** A date type's stated digits as the plan's data ({@code Type.PrecisionDate}: the datetime-precision spike), or
-     *  null for any other type -- a plain Date or DateTime states none (unknown). */
-    public static ExecutionPlan.@com.legend.base.Nullable DateDigits date(com.legend.compiler.element.type.Type t) {
-        return t instanceof com.legend.compiler.element.type.Type.PrecisionDate d
-                ? new ExecutionPlan.DateDigits(d.subsecondDigits()) : null;
-    }
-
     /** {@code schema}'s columns (the answer's typed relation, {@code TypedRows.schema}) over {@code lowered}, in a
      *  result of {@code shape}. Each column's type is its plain path ({@link PureSpelling#typePath}: {@code Decimal},
      *  never {@code Decimal(10,2)}): a precise decimal's precision and scale are data -- its {@code store} where it is
@@ -63,7 +56,22 @@ public final class PlanColumns {
             ExecutionPlan.TdsResult.Shape shape) {
         return ColumnFacts.columns(schema.columns().stream()
                 .map(c -> new ColumnFacts.Pure(c.name(), PureSpelling.typePath(c.type()), multiplicity(c.multiplicity()),
-                        decimal(c.type()), date(c.type())))
+                        decimal(c.type())))
+                .toList(), lowered, shape);
+    }
+
+    /** A value root's one column over {@code lowered} ({@link #of}), with the digits the type-checker states for the
+     *  root's date-time values as data ({@code compiler.spec.DatePrecisions}; the datetime-precision spike's round 2,
+     *  2026-12-05: a fact beside the type, never in it). A relation's cells carry none: every writer spells them at
+     *  nine digits (S312). */
+    public static List<ExecutionPlan.Column> ofValue(Type.RelationType schema, SqlQuery lowered,
+            ExecutionPlan.TdsResult.Shape shape, com.legend.compiler.spec.typed.TypedSpec root) {
+        java.util.OptionalInt digits = com.legend.compiler.spec.DatePrecisions.digits(root);
+        ExecutionPlan.DateDigits date = digits.isPresent() && schema.columns().size() == 1
+                ? new ExecutionPlan.DateDigits(digits.getAsInt()) : null;
+        return ColumnFacts.columns(schema.columns().stream()
+                .map(c -> new ColumnFacts.Pure(c.name(), PureSpelling.typePath(c.type()), multiplicity(c.multiplicity()),
+                        decimal(c.type()), date))
                 .toList(), lowered, shape);
     }
 }

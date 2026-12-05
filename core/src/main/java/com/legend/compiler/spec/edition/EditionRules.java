@@ -117,7 +117,7 @@ public final class EditionRules {
             case FIRST_OPERAND_A_FLOAT -> first != null
                     && first.info().type() == com.legend.compiler.element.type.Type.Primitive.FLOAT;
             case FIRST_OPERAND_A_DATE_TIME -> first != null
-                    && com.legend.compiler.element.type.Type.withoutDatePrecision(first.info().type()) == com.legend.compiler.element.type.Type.Primitive.DATE_TIME;
+                    && first.info().type() == com.legend.compiler.element.type.Type.Primitive.DATE_TIME;
             case FIRST_OPERAND_ALWAYS_EMPTY -> first != null
                     && first.info().multiplicity() instanceof com.legend.compiler.element.type.Multiplicity.Bounded b
                     && b.upper() != null && b.upper() == 0;

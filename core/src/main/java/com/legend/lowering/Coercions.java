@@ -149,7 +149,7 @@ final class Coercions {
                 // its operands: the two types, or a match's value's type alone
                 com.legend.sql.SqlExpr raised = PureSql.raise(new com.legend.sql.SqlExpr.RaiseText(k,
                         List.of(from, to)), n.pos());
-                return com.legend.compiler.element.type.Type.withoutDatePrecision(n.info().type()) instanceof com.legend.compiler.element.type.Type.Primitive p && p != com.legend.compiler.element.type.Type.Primitive.BOOLEAN
+                return n.info().type() instanceof com.legend.compiler.element.type.Type.Primitive p && p != com.legend.compiler.element.type.Type.Primitive.BOOLEAN
                         ? new com.legend.sql.SqlExpr.Cast(raised, PureSql.type(p), com.legend.sql.SqlExpr.Reason.RAISE)
                         : raised;
             });
@@ -167,7 +167,7 @@ final class Coercions {
                 }
                 com.legend.sql.SqlExpr raised = PureSql.raise(new com.legend.sql.SqlExpr.RaiseText(k, List.of()),
                         n.pos());
-                return com.legend.compiler.element.type.Type.withoutDatePrecision(n.info().type()) instanceof com.legend.compiler.element.type.Type.Primitive p && p != com.legend.compiler.element.type.Type.Primitive.BOOLEAN
+                return n.info().type() instanceof com.legend.compiler.element.type.Type.Primitive p && p != com.legend.compiler.element.type.Type.Primitive.BOOLEAN
                         ? new com.legend.sql.SqlExpr.Cast(raised, PureSql.type(p), com.legend.sql.SqlExpr.Reason.RAISE)
                         : raised;
             });

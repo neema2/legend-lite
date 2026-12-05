@@ -128,7 +128,7 @@ final class JsonEmission {
                 int cut = tn.lastIndexOf("::");
                 typeName = cut < 0 ? tn : tn.substring(cut + 2);
                 // toJSON.pure: PrimitiveType / Enumeration / InvalidType
-                metaType = com.legend.compiler.element.type.Type.withoutDatePrecision(col.type()) instanceof Type.Primitive ? "PrimitiveType"
+                metaType = col.type() instanceof Type.Primitive ? "PrimitiveType"
                         : col.type() instanceof Type.EnumType ? "Enumeration" : "InvalidType";
             }
             List<SqlExpr> meta = new ArrayList<>(List.of(

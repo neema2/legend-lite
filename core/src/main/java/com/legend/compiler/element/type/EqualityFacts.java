@@ -28,14 +28,12 @@ public final class EqualityFacts {
     /** A date of any kind: a day, a date-time, or the abstract Date (a year, a year-month, a date built to the
      *  hour). A day and a date-time are two types; a date typed the abstract Date is read by its written precision. */
     public static boolean aDate(Type t) {
-        t = Type.withoutDatePrecision(t);
         return t == Type.Primitive.DATE || t == Type.Primitive.STRICT_DATE || t == Type.Primitive.DATE_TIME;
     }
 
     /** A type its author declared open -- any number, any date, anything: its values are compared by the types
      *  they hold when the query runs. */
     public static boolean declaredOpen(Type t) {
-        t = Type.withoutDatePrecision(t);
         return t == Type.Primitive.NUMBER || t == Type.Primitive.DATE || PlatformTypes.isAny(t);
     }
 
@@ -45,7 +43,6 @@ public final class EqualityFacts {
      *  {@code is} of one is refused where it is compiled, naming {@code ==} and {@code eq} (the user's ruling of
      *  2026-12-03, "Okay agree with all"). A type known only when the query runs ({@code Any}) passes. */
     public static boolean hasIdentity(Type t) {
-        t = Type.withoutDatePrecision(t);
         return !(t instanceof Type.Primitive) && !(t instanceof Type.PrecisionDecimal);
     }
 
@@ -56,8 +53,6 @@ public final class EqualityFacts {
      *  by the type-checker either, which until 2026-11-29 read through any cast to an abstract type and answered
      *  {@code 1 == %2020-01-01->cast(@Number)} false where the cast raises. */
     public static boolean castNeverFails(Type from, Type to) {
-        from = Type.withoutDatePrecision(from);
-        to = Type.withoutDatePrecision(to);
         if (to instanceof Type.ClassType c && PlatformTypes.isAny(c)
                 || from instanceof Type.ClassType f && PlatformTypes.isAny(f)) {
             return to instanceof Type.ClassType || to == Type.Primitive.NUMBER || to == Type.Primitive.DATE;

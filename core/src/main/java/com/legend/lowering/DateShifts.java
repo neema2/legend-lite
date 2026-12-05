@@ -186,7 +186,7 @@ final class DateShifts {
                 // "latest - 2y" over a line of days was a date-time until 2026-11-27)
                 boolean strictIn = n.args().get(0).info().type()
                         == Type.Primitive.STRICT_DATE
-                        || com.legend.compiler.element.type.Type.withoutDatePrecision(n.args().get(0).info().type()) == Type.Primitive.DATE
+                        || n.args().get(0).info().type() == Type.Primitive.DATE
                                 && args.get(0).type() instanceof com.legend.sql.TypeFact.Typed held
                                 && held.type() == SqlType.Scalar.DATE;
                 boolean coarse = switch (Scalars.enumName(n.args().get(2))) {

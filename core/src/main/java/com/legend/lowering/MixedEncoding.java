@@ -176,7 +176,7 @@ final class MixedEncoding {
             SqlExpr x = unwrapVariant(lowered.get(i));
             String kind;
             SqlType slot;
-            Type t = heldKind(e.info().type());
+            Type t = com.legend.compiler.spec.DatePrecisions.statedType(e);
             if (x instanceof SqlExpr.Tagged one && one.candidates().size() == 1) {
                 // a value typed when the query runs whose one kind the text names (1->cast(@Any)): that kind's
                 x = one.candidates().get(0).value();
@@ -211,10 +211,7 @@ final class MixedEncoding {
                 kind = "StrictDate";
                 slot = SqlType.Scalar.DATE;
             } else if (t == Type.Primitive.DATE_TIME) {
-                kind = dateTimeKind(e, true);
-                if (kind == null) {
-                    return null;   // a computed date-time whose precision nothing states: no kind (the spike)
-                }
+                kind = dateTimeKind(e);
                 slot = SqlType.Scalar.TIMESTAMP;
             } else if (t == Type.Primitive.DATE) {
                 if (Scalars.datePrecisionOrUnknown(e) == null || partialComparable(e, x) == null) {
@@ -309,7 +306,7 @@ final class MixedEncoding {
         }
         Set<Type> kinds = new HashSet<>();
         for (int i = 0; i < c.elements().size(); i++) {
-            Type t = heldKind(EqForm.held(c.elements().get(i)).info().type());
+            Type t = EqForm.held(c.elements().get(i)).info().type();
             Type kind = t instanceof Type.PrecisionDecimal ? Type.Primitive.DECIMAL : t;
             if ((kind != Type.Primitive.INTEGER && kind != Type.Primitive.FLOAT && kind != Type.Primitive.DECIMAL)
                     || !isNumericLiteral(unwrapVariant(la.elements().get(i)))) {
@@ -477,7 +474,7 @@ final class MixedEncoding {
                 || e instanceof com.legend.compiler.spec.typed.TypedPackageableRef) {
             return "String";
         }
-        Type t = heldKind(e.info().type());
+        Type t = e.info().type();
         if (t == Type.Primitive.INTEGER) {
             return "Integer";
         }
@@ -497,11 +494,10 @@ final class MixedEncoding {
             return "StrictDate";
         }
         if (t == Type.Primitive.DATE_TIME) {
-            // a written subsecond literal is its own kind, DateTime(n): Pure's date equality reads the subsecond
-            // TEXT (AbstractPureDate.equals, the L1 audit, 2026-10-29), so .000 is not none
-            // a needle's kind: its family is what equality reads; an unstated precision keeps the second's kind, the
-            // residue the spike counts (SPIKE.md section 2)
-            return dateTimeKind(e, false);
+            // the family: every reader of a needle's kind reads it through family() (KindFamilies, TaggedLists), never
+            // its digits -- the digit label a literal's kind carried here was never read (the datetime-precision
+            // spike's audit, S2, 2026-12-05)
+            return "DateTime";
         }
         if (t == Type.Primitive.DATE) {
             // a PARTIAL date written in the query (%2014, %2014-02) is the Date kind; a value typed Date otherwise
@@ -528,7 +524,7 @@ final class MixedEncoding {
         if (fixed != null) {
             return fixed;
         }
-        Type t = heldKind(spec.info().type());
+        Type t = spec.info().type();
         boolean open = t == Type.Primitive.NUMBER || t == Type.Primitive.DATE
                 || t instanceof Type.ClassType ct && PlatformTypes.isAny(ct);
         if (!open) {
@@ -558,7 +554,7 @@ final class MixedEncoding {
         if (fixed != null) {
             return fixed;
         }
-        Type t = heldKind(spec.info().type());
+        Type t = spec.info().type();
         boolean open = t == Type.Primitive.NUMBER || t == Type.Primitive.DATE
                 || t instanceof Type.ClassType ct && PlatformTypes.isAny(ct);
         if (!open) {
@@ -765,7 +761,7 @@ final class MixedEncoding {
         // a carrier-wrapped element unwraps: identity/comparable both
         // build from the RAW value (floatRepr over json cannot type)
         x = unwrapVariant(x);
-        Type t = heldKind(e.info().type());
+        Type t = com.legend.compiler.spec.DatePrecisions.statedType(e);
         if (t == Type.Primitive.INTEGER) {
             vals.add(new SqlExpr.Cast(x, SqlType.Scalar.DOUBLE, SqlExpr.Reason.CARRIER));
             if (!(unwrapLiteral(x) instanceof SqlExpr.IntLit)) {
@@ -800,12 +796,7 @@ final class MixedEncoding {
             // it as a fact the reader presents the instant at -- a subsecond literal's digit count, else the
             // second (as the spelling carrier spelled a computed or whole-second DateTime at ISO_LOCAL; the
             // Snowflake lane's five date winners read back at nine digits, 2026-10-23)
-            // (the datetime-precision spike: a computed value's stated digits too; an unstated one has no kind and the
-            // selection is refused by its caller, never presented at the second)
-            String kind = dateTimeKind(e, true);
-            if (kind == null) {
-                return false;
-            }
+            String kind = dateTimeKind(e);
             candidates.add(new SqlExpr.Tagged.Candidate(kind, SqlType.Scalar.TIMESTAMP, x));
             return true;
         }
@@ -830,7 +821,7 @@ final class MixedEncoding {
      *  parity phase: {@code compare(%2001, %10999)} composed year 10999 as a timestamp, which MySQL, MariaDB and SQLite
      *  have none of -- a NULL compared, a wrong answer). */
     static @com.legend.base.Nullable SqlExpr dayNumberOrNull(TypedSpec e, SqlExpr x) {
-        Type t = heldKind(e.info().type());
+        Type t = e.info().type();
         List<SqlExpr> parts;
         if (t == Type.Primitive.DATE) {
             PureDateLiteral.Precision prec = Scalars.datePrecision(e);
@@ -862,7 +853,7 @@ final class MixedEncoding {
     /** A date operand's chronological comparable (strptime-padded partials); non-dates pass through. */
     static SqlExpr dateComparableOrSelf(TypedSpec e,
                                         SqlExpr x) {
-        Type t = heldKind(e.info().type());
+        Type t = e.info().type();
         if (t == Type.Primitive.DATE) {
             SqlExpr cmp = partialComparable(e, x);
             if (cmp != null) {
@@ -1249,36 +1240,21 @@ final class MixedEncoding {
         }
     }
 
-    /** A DateTime element's kind: {@code DateTime(n)} where its {@code n} subsecond digits are stated (a literal's own,
-     *  a computed value's type, {@code compiler.spec.DatePrecisions}: the datetime-precision spike, 2026-12-05; until
-     *  then a written literal's alone, and a computed value's fraction was dropped by {@code DateTime}), {@code DateTime}
-     *  at the second, null where nothing states it. */
-    private static @com.legend.base.Nullable String dateTimeKind(com.legend.compiler.spec.typed.TypedSpec e,
-            boolean refuseUnstated) {
-        if (e instanceof TypedCDate cd) {
-            // a literal's precision is written (an hour's or a minute's too, which no digit count says): its own kind,
-            // as before the spike
-            return cd.value() instanceof PureDateLiteral.DateWithSubsecond s ? "DateTime(" + s.subsecond().length() + ")"
-                    : "DateTime";
-        }
+    /** A date-time element's slot kind: {@code DateTime(n)} where the type-checker states its {@code n} subsecond digits
+     *  ({@code compiler.spec.DatePrecisions}: a literal's own, a computed value's by legend-pure's rule), {@code DateTime}
+     *  where it states the second or the literal is written at the hour or minute. A computed date-time whose digits
+     *  nothing states is refused by name: presented at the second it lost its fraction (4c, a wrong answer on main), and
+     *  left to the untagged carrier it would lose the other candidates' kinds (the datetime-precision spike, 2026-12-05). */
+    private static String dateTimeKind(TypedSpec e) {
         java.util.OptionalInt d = com.legend.compiler.spec.DatePrecisions.digits(e);
-        if (d.isEmpty() && !refuseUnstated) {
-            return "DateTime";
+        if (d.isPresent()) {
+            return d.getAsInt() > 0 ? "DateTime(" + d.getAsInt() + ")" : "DateTime";
         }
-        if (d.isEmpty()) {
-            // its precision unstated (a computed date-time no rule states, a store's column): refused by name, never
-            // presented at the second (which dropped its fraction until the spike) and never left to fall back to an
-            // untagged carrier (which loses the other candidates' kinds)
-            throw new com.legend.error.NotImplementedException("a date-time among mixed kinds whose written precision"
-                    + " the compiler does not state (" + e.getClass().getSimpleName() + ", " + e.info().type().typeName()
-                    + "): its tagged slot has no kind to present it at (the datetime-precision spike)");
+        if (e instanceof TypedCDate) {
+            return "DateTime";   // a literal at the hour or minute: its own precision, as before
         }
-        return d.getAsInt() > 0 ? "DateTime(" + d.getAsInt() + ")" : "DateTime";
-    }
-
-    /** {@code t} as a kind reads it: a date whose digits are stated ({@link Type.PrecisionDate}) has a second, so it is
-     *  a DateTime whatever its declared base (an {@code adjust} declares the abstract Date); any other type itself. */
-    private static Type heldKind(Type t) {
-        return t instanceof Type.PrecisionDate ? Type.Primitive.DATE_TIME : t;
+        throw new com.legend.error.NotImplementedException("a date-time among mixed kinds whose written precision the"
+                + " compiler does not state (" + e.getClass().getSimpleName() + "): its tagged slot has no kind to present"
+                + " it at (the datetime-precision spike)");
     }
 }
