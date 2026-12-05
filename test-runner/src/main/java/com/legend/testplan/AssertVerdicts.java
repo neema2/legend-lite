@@ -1706,7 +1706,7 @@ public final class AssertVerdicts {
         if (fqn != null && env.ctx().tracksClassifier(fqn)) {
             return new KindClass.Element(fqn);
         }
-        return JudgmentFacts.kindOf(spec.info().type());
+        return JudgmentFacts.kindOf(com.legend.compiler.element.type.Type.withoutDatePrecision(spec.info().type()));
     }
 
     /** A type written as a VALUE: a primitive type reference ({@code

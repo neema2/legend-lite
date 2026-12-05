@@ -62,7 +62,6 @@ final class JudgmentFacts {
 
     /** The kind class of a type; null for a shape with no equality kind. */
     static @Nullable KindClass kindOf(Type t) {
-        t = com.legend.compiler.element.type.Type.withoutDatePrecision(t);
         if (t == Type.Primitive.INTEGER || t == Type.Primitive.FLOAT
                 || t == Type.Primitive.DECIMAL
                 // NUMBER is the numeric tower's supertype -- the concrete render refines from the PLAN's SQL type
