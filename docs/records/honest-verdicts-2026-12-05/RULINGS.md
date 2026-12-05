@@ -104,3 +104,17 @@ Each answers a question put to the user that afternoon, with the recommendation 
      construct as a typed call of its own, as it does for legend-engine's equality (`Pure.Lite.EQUAL_AS_WRITTEN_IN_PLACE`).
      The planner and the dialects see a different function, never a question about who is asking.
    - **To measure, then record:** S181 amended with the user's words above, every moved answer listed.
+
+## Ruling of 2026-12-05, night (the user's words: "Yes on cast if it's the same idea we agreed earlier")
+
+8. **The cast function in its one-argument form.** The step 1 build wrote `castAsDeclared(value:Any[0..1]):String[0..1]`,
+   not item 1's `castAsDeclared(value:Any[0..1], type:String[1]):String[0..1]`. The pre-landing audit
+   (`audit-BUILD.md`, M1) found it the same idea:
+   - one native more in the catalog (181 -> 182);
+   - the normalizer writes it for a String target;
+   - lite's and legend-pure's editions make it a real cast, so the property holds the text;
+   - legend-engine's edition keeps the wire cast.
+
+   The only difference is the second argument. It always named String, so it said nothing, and as a second overload
+   it would have competed with the generic `castAsDeclared<T>(value, @T)` when called with `@String`. The user's
+   condition, "if it's the same idea", is met by this list. The catalog pin's comment cites this item.
