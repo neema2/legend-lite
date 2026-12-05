@@ -3564,6 +3564,14 @@ public class MariaDb extends AnsiSqlRenderer {
     // DDL (test fixtures)
     // ==================================================================
 
+    /** A schema is a database here, and its drop takes every table it holds: CASCADE's meaning, without the word, which
+     *  MariaDB's and MySQL's grammars refuse (the setup-SQL build, 2026-12-05: every such drop failed as a syntax error
+     *  and the schema's tables outlived it). */
+    @Override
+    protected String dropSchema(com.legend.sql.SqlDdl.DropSchema ds) {
+        return "Drop schema if exists " + storedName(ds.schema(), ds.quoted()) + ";";
+    }
+
     @Override
     protected String ddlType(com.legend.sql.SqlDdl.ColumnType t) {
         return switch (t) {

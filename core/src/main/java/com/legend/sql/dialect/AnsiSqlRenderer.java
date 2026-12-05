@@ -2617,9 +2617,14 @@ public abstract class AnsiSqlRenderer implements SqlDialect {
             case com.legend.sql.SqlDdl.DropTable dt -> (dt.temporary() ? dropTemporaryTable() : "Drop table if exists ")
                     + ddlQualified(dt.schema(), dt.table(), dt.quoting()) + ";";
             case com.legend.sql.SqlDdl.CreateSchema cs -> createSchema(cs);
-            case com.legend.sql.SqlDdl.DropSchema ds ->
-                    "Drop schema if exists " + storedName(ds.schema(), ds.quoted()) + " cascade;";
+            case com.legend.sql.SqlDdl.DropSchema ds -> dropSchema(ds);
         };
+    }
+
+    /** A schema's drop with what it holds ({@link com.legend.sql.SqlDdl.DropSchema}): the ANSI statement here; a
+     *  database whose schema is dropped whole without the word writes its own (MariaDB's, a schema being a database). */
+    protected String dropSchema(com.legend.sql.SqlDdl.DropSchema ds) {
+        return "Drop schema if exists " + storedName(ds.schema(), ds.quoted()) + " cascade;";
     }
 
     /** A schema's creation ({@link com.legend.sql.SqlDdl.CreateSchema}): the ANSI statement here; a database whose

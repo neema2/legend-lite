@@ -85,6 +85,21 @@ class ForeignSqlTest {
                 .contains("TIMESTAMP_NS"));
     }
 
+    /** Part 4: a schema's drop takes what it holds on every database that reads it; MariaDB's and MySQL's schema is a
+     *  database, dropped whole without the word CASCADE their grammars refuse. */
+    @Test
+    void aSchemasDropTakesWhatItHoldsInEachDatabasesOwnWords() {
+        String drop = "Drop schema schemaB if exists cascade";
+        assertTrue(ForeignSql.sent(drop, "H2", DatabaseType.DuckDB, new com.legend.sql.dialect.DuckDb())
+                .endsWith(" cascade;"));
+        for (var mariaLike : java.util.List.of(new Object[] {DatabaseType.MariaDB, new com.legend.sql.dialect.MariaDb()},
+                new Object[] {DatabaseType.MySQL, new com.legend.sql.dialect.MySql()})) {
+            String sent = ForeignSql.sent(drop, "H2", (DatabaseType) mariaLike[0],
+                    (com.legend.sql.dialect.SqlDialect) mariaLike[1]);
+            assertTrue(sent.startsWith("Drop schema if exists ") && !sent.contains("cascade"), sent);
+        }
+    }
+
     /** Part 5: Snowflake's CREATE SCHEMA, an arm of the DDL switch, puts the session back in the schema it began in
      *  (the text only: the build ran nothing against Snowflake; the arm needs the Snowflake lanes). */
     @Test
