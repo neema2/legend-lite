@@ -199,7 +199,9 @@ public final class OrderedAsserts {
         if (s instanceof com.legend.compiler.spec.typed.TypedPropertyAccess pa) {
             return pa.property().equals("activities");
         }
-        return s instanceof TypedNativeCall c && !c.args().isEmpty() && readsActivities(c.args().get(0));
+        return s instanceof com.legend.compiler.spec.typed.TypedFilter f ? readsActivities(f.source())
+                : s instanceof com.legend.compiler.spec.typed.TypedCast c ? readsActivities(c.source())
+                : s instanceof TypedNativeCall c && !c.args().isEmpty() && readsActivities(c.args().get(0));
     }
 
     /** The first single-position read under {@code side} ({@link #isPositionRead}), or null. A lambda's body is its own

@@ -94,6 +94,91 @@ public final class UpstreamTestBodies {
      * skeleton ({@code assert($s->exists(r | $p))}) whose source and condition are the body's own typed nodes.
      */
     static List<TypedSpec> positionsOrderFree(com.legend.TypedQuery typed, List<TypedSpec> body) {
+        List<TypedSpec> unfolded = helpersUnfolded(typed, body);
+        if (unfolded != body) {
+            // a helper's own asserts read by position: unfolded only where that makes them order-free
+            List<TypedSpec> rewritten = positionsOrderFreeIn(typed, unfolded);
+            return rewritten == unfolded ? positionsOrderFreeIn(typed, body) : rewritten;
+        }
+        return positionsOrderFreeIn(typed, body);
+    }
+
+    /**
+     * {@code body} with each {@code let x = helper(args)} whose helper's own statements hold a statement-root assert
+     * reading rows by position ({@code OrderedAsserts.positionRead}) unfolded into the body: {@code let p = arg} for
+     * each parameter, the helper's statements, and {@code let x = <its last>} (left out where its last is {@code $x}).
+     * The corpus's {@code forced::filter} tests (ruling 5 (c), 2026-12-05) read their rows in such a helper. Only where
+     * no name the helper binds is bound by the body elsewhere; else the body itself.
+     */
+    private static List<TypedSpec> helpersUnfolded(com.legend.TypedQuery typed, List<TypedSpec> body) {
+        java.util.Set<String> bodyNames = new java.util.HashSet<>();
+        for (TypedSpec st : body) {
+            if (st instanceof com.legend.compiler.spec.typed.TypedLet l) {
+                bodyNames.add(l.name());
+            }
+        }
+        List<TypedSpec> out = new java.util.ArrayList<>();
+        boolean changed = false;
+        for (TypedSpec st : body) {
+            List<TypedSpec> inner = st instanceof com.legend.compiler.spec.typed.TypedLet l
+                    && l.value() instanceof com.legend.compiler.spec.typed.TypedUserCall call
+                    ? unfolded(typed, l, call, bodyNames) : null;
+            if (inner == null) {
+                out.add(st);
+            } else {
+                out.addAll(inner);
+                changed = true;
+            }
+        }
+        return changed ? out : body;
+    }
+
+    private static @com.legend.base.Nullable List<TypedSpec> unfolded(com.legend.TypedQuery typed,
+            com.legend.compiler.spec.typed.TypedLet let, com.legend.compiler.spec.typed.TypedUserCall call,
+            java.util.Set<String> bodyNames) {
+        if (call.callee().body().isEmpty() || call.callee().isNative()) {
+            return null;
+        }
+        List<TypedSpec> statements = typed.specs().compile(call.callee()).body();
+        if (statements.size() < 2) {
+            return null;
+        }
+        java.util.Set<String> names = new java.util.HashSet<>();
+        call.callee().parameters().forEach(p -> names.add(p.name()));
+        boolean reads = false;
+        List<TypedSpec> lets = new java.util.ArrayList<>();
+        for (TypedSpec st : statements) {
+            if (st instanceof com.legend.compiler.spec.typed.TypedLet l) {
+                names.add(l.name());
+            }
+            reads |= st instanceof com.legend.compiler.spec.typed.TypedNativeCall c
+                    && NativeFn.Verdict.of(Calls.calleeIdOf(st)).isPresent()
+                    && com.legend.compiler.spec.OrderedAsserts.positionRead(c, lets) != null;
+            lets.add(st);
+        }
+        TypedSpec last = statements.get(statements.size() - 1);
+        boolean lastIsTheLet = last instanceof com.legend.compiler.spec.typed.TypedVariable v
+                && v.name().equals(let.name());
+        java.util.Set<String> others = new java.util.HashSet<>(bodyNames);
+        others.remove(let.name());
+        if (!reads || !java.util.Collections.disjoint(names, others) || names.contains(let.name()) && !lastIsTheLet
+                || last instanceof com.legend.compiler.spec.typed.TypedLet) {
+            return null;
+        }
+        List<TypedSpec> out = new java.util.ArrayList<>();
+        for (int i = 0; i < call.args().size(); i++) {
+            TypedSpec arg = call.args().get(i);
+            out.add(new com.legend.compiler.spec.typed.TypedLet(call.callee().parameters().get(i).name(), arg,
+                    arg.info()));
+        }
+        out.addAll(statements.subList(0, statements.size() - 1));
+        if (!lastIsTheLet) {
+            out.add(new com.legend.compiler.spec.typed.TypedLet(let.name(), last, let.info()));
+        }
+        return out;
+    }
+
+    private static List<TypedSpec> positionsOrderFreeIn(com.legend.TypedQuery typed, List<TypedSpec> body) {
         com.legend.compiler.spec.SpecCompiler specs = typed.specs();
         // each statement-root assert's one position read, by statement
         java.util.Map<Integer, com.legend.compiler.spec.typed.TypedNativeCall> readAt = new java.util.LinkedHashMap<>();
