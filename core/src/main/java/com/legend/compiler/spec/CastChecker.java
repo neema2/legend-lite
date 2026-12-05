@@ -70,8 +70,12 @@ final class CastChecker {
         }
         // P1 (2026-12-01): a cast that can never succeed, in an edition where it is a function of its own
         if (a.chosen().qualifiedName().equals("meta::pure::functions::lang::cast")
-                && editionsOwnCast(t, a.args().get(0), ref.target(), a.out(), af) instanceof TypedSpec own) {
-            return own;
+                && com.legend.compiler.spec.edition.EditionRules.castIsItsOwnFunction(t.edition(),
+                        a.args().get(0).info().type(), ref.target())) {
+            var own = t.model().findFunctionById(com.legend.model.FunctionId.of(
+                    com.legend.builtin.Pure.CAST_AS_THE_DATABASE__ANY_MANY).qualified());
+            return new com.legend.compiler.spec.typed.TypedNativeCall(own.get(0), java.util.List.of(a.args().get(0)), a.out(),
+                    af.pos());
         }
         return new TypedCast(a.args().get(0), ref.target(), a.out(), a.chosen().id());
     }
@@ -85,10 +89,10 @@ final class CastChecker {
      *       value is consumed, the raw cell at a projection's root, exempt from the cross-kind rule.</li>
      *   <li>The String target's own function (lite's and legend-pure's) is a cast to the text: where the column's kind
      *       converts to text by a cast (a number, a date, a text), that cast; where a cast of it to a String can never
-     *       succeed ({@code Type.castNeverSucceeds}), the edition's rule for such a cast first (as {@link #check}
-     *       reads it: a function of its own, the database's, where the edition's rows say so), else a Boolean's text by
-     *       the product's own spelling of it ({@code toString}), and any other kind (a binary column) refused by name.
-     *   </li>
+     *       succeed ({@code Type.castNeverSucceeds}), a Boolean's text by the product's own spelling of it
+     *       ({@code toString}), and any other kind (a binary column) refused by name. (Only legend-engine's edition makes
+     *       an impossible cast the database's own, {@code EditionRules.castIsItsOwnFunction}, and that edition never
+     *       reaches here: its row makes this call the wire cast; the confirming audit's S2, 2026-12-05.)</li>
      * </ul>
      */
     static TypedSpec declaredText(Typer t, TypedSpec value, TypedSpec own, AppliedFunction af) {
@@ -101,9 +105,6 @@ final class CastChecker {
         if (cast.wire() || !com.legend.compiler.element.type.Type.castNeverSucceeds(source, text)) {
             return cast;
         }
-        if (editionsOwnCast(t, value, text, call.info(), af) instanceof TypedSpec theDatabases) {
-            return theDatabases;
-        }
         if (source == com.legend.compiler.element.type.Type.Primitive.BOOLEAN) {
             var toString = t.model().findFunctionById(com.legend.model.FunctionId.of(
                     com.legend.builtin.Pure.TO_STRING__ANY_1).qualified());
@@ -113,21 +114,6 @@ final class CastChecker {
         throw new TypeInferenceException("a String property mapped to a column of type "
                 + source.typeName() + " has no text by a cast: map it to a column that holds text, or declare the"
                 + " property as the column's type");
-    }
-
-    /** A cast of {@code value} to {@code target} that can never succeed, as the code's edition means it where that is a
-     *  function of its own (castAsTheDatabase; P1 of the one-edition program, 2026-12-01), or none: the one place a
-     *  cast reads the edition's rule ({@code EditionRules.castIsItsOwnFunction}). */
-    private static @com.legend.base.Nullable TypedSpec editionsOwnCast(Typer t, TypedSpec value,
-            com.legend.compiler.element.type.Type target, com.legend.compiler.element.type.ExprType out,
-            AppliedFunction af) {
-        if (!com.legend.compiler.spec.edition.EditionRules.castIsItsOwnFunction(t.edition(), value.info().type(),
-                target)) {
-            return null;
-        }
-        var own = t.model().findFunctionById(com.legend.model.FunctionId.of(
-                com.legend.builtin.Pure.CAST_AS_THE_DATABASE__ANY_MANY).qualified());
-        return new com.legend.compiler.spec.typed.TypedNativeCall(own.get(0), java.util.List.of(value), out, af.pos());
     }
 
     /** {@code {..}->deactivate()->cast(@InstanceValue).values->at(0)

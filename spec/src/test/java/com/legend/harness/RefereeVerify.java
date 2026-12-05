@@ -1206,8 +1206,11 @@ public final class RefereeVerify {
     /** The PAGE-MEMBERSHIP verdict (batch 0.5b): the golden page and our
      * page have the same size, and every golden row is a member of OUR
      * unpaged population (as a multiset — a duplicated row needs a
-     * duplicate). All three sides render through the same {@link #norm}
-     * spelling. Counted on the verdict roster as its own kind. */
+     * duplicate). The golden page is spelled by {@link #norm}; our page and
+     * our population by {@link #ours}, each cell in the kind our plan
+     * declares for its column (one kind a column across both; the
+     * confirming audit's S5, 2026-12-05). Counted on the verdict roster as
+     * its own kind. */
     private static @com.legend.base.Nullable String pageMembership(List<Cells> theirs,
             List<Cells> mine, List<Cells> population) {
         if (theirs.size() != mine.size()) {

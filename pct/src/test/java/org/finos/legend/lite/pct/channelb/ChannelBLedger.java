@@ -64,15 +64,10 @@ final class ChannelBLedger {
      *  ({@code testexec.IsolatedRun.JudgesDisagree}, package-private there) before its words. */
     static final String DISAGREEMENT = "JudgesDisagree: ";
 
-    /** {@code out} judged against {@code ledger}: throws naming every difference -- a judge disagreement first, which
-     *  no row may ledger. */
-    static void judge(String suite, List<ChannelB.Outcome> out, List<Expected> ledger) {
-        judge(suite, out, ledger, true);
-    }
-
-    /** {@link #judge(String, List, List)} on {@code lane}: its rows whole unless the lane is not pinned whole yet
-     *  ({@link org.finos.legend.lite.pct.NotPinnedYet}, the one named residue; the honest-verdicts build's audit, 1g,
-     *  2026-12-05). */
+    /** {@code out} judged against {@code ledger} on {@code lane}: throws naming every difference -- a judge
+     *  disagreement first, which no row may ledger. Each row is the failure's whole detail unless the lane is not pinned
+     *  whole yet ({@link org.finos.legend.lite.pct.NotPinnedYet}, the one named residue; the honest-verdicts build's
+     *  audit, 1g, 2026-12-05); every caller names its lane, the reference lane's suites included. */
     static void judge(String suite, List<ChannelB.Outcome> out, List<Expected> ledger, String lane) {
         judge(suite, out, ledger, !org.finos.legend.lite.pct.NotPinnedYet.has(lane));
     }

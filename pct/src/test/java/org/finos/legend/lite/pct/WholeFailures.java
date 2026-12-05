@@ -43,20 +43,24 @@ public final class WholeFailures {
     }
 
     /** A failure's message as a whole pin holds it: an interpreter's per-run object ids ({@code @_0030heh}) and an
-     *  execution's id normalized, its line breaks (with the indentation around them) and tabs written {@code <NL>} and
-     *  {@code <TAB>} so the pin is one line; white space inside a line kept. */
+     *  execution's id normalized, H2's quotation of the statement it refused ({@code ; SQL statement: ... [90022-252]})
+     *  written {@code <lite's SQL>} beside H2's own error code, so no pin holds lite's SQL text (the confirming audit's
+     *  S1, 2026-12-05: SQL text staying the same is no promise), its line breaks (with the indentation around them) and
+     *  tabs written {@code <NL>} and {@code <TAB>} so the pin is one line; white space inside a line kept. */
     public static String pinned(String message) {
-        return message.strip().replaceAll("@_[0-9a-z]+", "@_")
+        return message.strip().replaceAll("(?s); SQL statement:.*?\\[(\\d+-\\d+)]", "; SQL statement: <lite's SQL> [$1]")
+                .replaceAll("@_[0-9a-z]+", "@_")
                 .replaceAll("[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", "<id>")
                 .replaceAll("[ \\t]*(\\r\\n|\\r|\\n)[ \\t]*", "<NL>")
                 .replace("\t", "<TAB>");
     }
 
-    /** The lane this run is: the database's name and the harness door's suffix (channel B's lane names). */
+    /** The lane this run is: the database's name and channel A's harness door's suffix ({@code Harness.PCT_CASES}, the
+     *  harness of a PCT case; legend-engine's lane is {@code -engine}, lite's rules {@code -lite}). */
     static String lane() {
         return org.finos.legend.lite.pct.extension.PctBackend.name()
-                + com.legend.compat.HarnessDoor.current(com.legend.compat.Harness.PCT_BODIES)
-                        .laneSuffix(com.legend.compat.Harness.PCT_BODIES);
+                + com.legend.compat.HarnessDoor.current(com.legend.compat.Harness.PCT_CASES)
+                        .laneSuffix(com.legend.compat.Harness.PCT_CASES);
     }
 
     /** The suite of {@code reportScope}, each expected failure held to its whole message on a pinned lane. */
@@ -72,6 +76,19 @@ public final class WholeFailures {
         TestCollection collection = TestCollection.buildPCTTestCollection(reportScope._package, reportScope.filePath, ps);
         TestCollection.validateExclusions(collection, expected);
         Map<String, String> pins = pins(lane);
+        // every pin of this suite's tests names a test that is still an expected failure (the confirming audit's S6: a
+        // pin whose failure left the list is refused by name, as channel B refuses a ledgered test that passes)
+        java.util.List<String> stale = new java.util.ArrayList<>();
+        collection.forEachTestFunction(f -> {
+            String path = PackageableElement.getUserPathForPackageableElement(f);
+            if (pins.containsKey(path) && !expected.containsKey(path)) {
+                stale.add(path);
+            }
+        });
+        if (!stale.isEmpty()) {
+            throw new IllegalStateException(lane + ": whole pins name tests that are no expected failure (remove them"
+                    + " from whole-failures.tsv): " + stale);
+        }
         String adapterPath = adapter.function;
         PureTestBuilder.F2<CoreInstance, MutableList<Object>, Object> executor = (test, args) -> {
             // legend-pure's executor (PureTestBuilderInterpreted.getTestExecutor, 5.99.0), and the whole pin
