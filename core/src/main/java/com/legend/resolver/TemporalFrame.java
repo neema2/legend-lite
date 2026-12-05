@@ -1619,6 +1619,16 @@ final class TemporalFrame {
             Map<String, String> navPrefixToChain,
             Map<String, String> midPrefixToChain,
             Map<String, MilestoningStrategy> midPrefixToDim) {
+        return applyJoinTemporalFilters(n, cs, navPrefixToClass, navPrefixToChain, midPrefixToChain, midPrefixToDim,
+                Set.of());
+    }
+
+    /** ... sparing the join slots whose prefixes are {@code spared} ({@link #rootJoinTemporalFilters}). */
+    private TypedSpec applyJoinTemporalFilters(TypedSpec n, ClassSource cs,
+            Map<String, String> navPrefixToClass,
+            Map<String, String> navPrefixToChain,
+            Map<String, String> midPrefixToChain,
+            Map<String, MilestoningStrategy> midPrefixToDim, Set<String> spared) {
         // ROOT context absent: physical joinslot targets have nothing to
         // filter by, but CLASS-typed navigate targets may carry EXPLICIT
         // property-function dates (specs) — those still apply
@@ -1635,7 +1645,7 @@ final class TemporalFrame {
         return switch (n) {
             case TypedJoin j when j.prefix().map(spared::contains).orElse(false) -> new TypedJoin(
                     applyJoinTemporalFilters(j.left(), cs, navPrefixToClass, navPrefixToChain, midPrefixToChain,
-                            midPrefixToDim),
+                            midPrefixToDim, spared),
                     j.right(), j.kind(), j.condition(), j.prefix(), j.frameName(), j.info(), j.userCondition());
             case TypedJoin j -> {
                 TypedSpec right = j.right();
@@ -1660,7 +1670,7 @@ final class TemporalFrame {
                         // a dated EMBEDDED head's allVersions(): every version, the raw extent (Pure's; and main's
                         // answer under a root that is not temporal, before this pass read such heads, 2026-12-05)
                         yield new TypedJoin(applyJoinTemporalFilters(j.left(), cs, navPrefixToClass,
-                                navPrefixToChain, midPrefixToChain, midPrefixToDim), right, j.kind(), j.condition(),
+                                navPrefixToChain, midPrefixToChain, midPrefixToDim, spared), right, j.kind(), j.condition(),
                                 j.prefix(), j.frameName(), j.info(), j.userCondition());
                     }
                     // audit 23 #75: a chain spec that EXISTS but is not
@@ -1725,7 +1735,7 @@ final class TemporalFrame {
                             yield new TypedJoin(applyJoinTemporalFilters(
                                     j.left(), cs, navPrefixToClass,
                                     navPrefixToChain, midPrefixToChain,
-                                    midPrefixToDim),
+                                    midPrefixToDim, spared),
                                     biRight, j.kind(), bi, j.prefix(),
                                     j.frameName(), j.info(),
                 j.userCondition() /* rebuild */);
@@ -1738,7 +1748,7 @@ final class TemporalFrame {
                         TypedSpec processedLeft = applyJoinTemporalFilters(
                                 j.left(), cs, navPrefixToClass,
                                 navPrefixToChain, midPrefixToChain,
-                                midPrefixToDim);
+                                midPrefixToDim, spared);
                         TypedSpec hoisted = hoistDeferredOuterSubJoins(j,
                                 processedLeft, chainHead, outerCol, navClass);
                         if (hoisted != null) {
@@ -1770,28 +1780,28 @@ final class TemporalFrame {
                             "join target");
                 }
                 yield new TypedJoin(
-                        applyJoinTemporalFilters(j.left(), cs, navPrefixToClass, navPrefixToChain, midPrefixToChain, midPrefixToDim),
+                        applyJoinTemporalFilters(j.left(), cs, navPrefixToClass, navPrefixToChain, midPrefixToChain, midPrefixToDim, spared),
                         filtered, j.kind(), j.condition(), j.prefix(),
                         j.frameName(), j.info(),
                 j.userCondition() /* rebuild */);
             }
             case TypedFilter f -> new TypedFilter(
-                    applyJoinTemporalFilters(f.source(), cs, navPrefixToClass, navPrefixToChain, midPrefixToChain, midPrefixToDim),
+                    applyJoinTemporalFilters(f.source(), cs, navPrefixToClass, navPrefixToChain, midPrefixToChain, midPrefixToDim, spared),
                     f.predicate(), f.info(), f.stamp());
             case TypedDistinct d ->
                     new TypedDistinct(
-                            applyJoinTemporalFilters(d.source(), cs, navPrefixToClass, navPrefixToChain, midPrefixToChain, midPrefixToDim),
+                            applyJoinTemporalFilters(d.source(), cs, navPrefixToClass, navPrefixToChain, midPrefixToChain, midPrefixToDim, spared),
                             d.columns(), d.info());
             case TypedSelect sel -> new TypedSelect(
-                    applyJoinTemporalFilters(sel.source(), cs, navPrefixToClass, navPrefixToChain, midPrefixToChain, midPrefixToDim),
+                    applyJoinTemporalFilters(sel.source(), cs, navPrefixToClass, navPrefixToChain, midPrefixToChain, midPrefixToDim, spared),
                     sel.columns(), sel.info());
             case TypedProject pr -> new TypedProject(
-                    applyJoinTemporalFilters(pr.source(), cs, navPrefixToClass, navPrefixToChain, midPrefixToChain, midPrefixToDim),
+                    applyJoinTemporalFilters(pr.source(), cs, navPrefixToClass, navPrefixToChain, midPrefixToChain, midPrefixToDim, spared),
                     pr.columns(), pr.info());
             case TypedConcatenate cc ->
                     new TypedConcatenate(
-                            applyJoinTemporalFilters(cc.left(), cs, navPrefixToClass, navPrefixToChain, midPrefixToChain, midPrefixToDim),
-                            applyJoinTemporalFilters(cc.right(), cs, navPrefixToClass, navPrefixToChain, midPrefixToChain, midPrefixToDim),
+                            applyJoinTemporalFilters(cc.left(), cs, navPrefixToClass, navPrefixToChain, midPrefixToChain, midPrefixToDim, spared),
+                            applyJoinTemporalFilters(cc.right(), cs, navPrefixToClass, navPrefixToChain, midPrefixToChain, midPrefixToDim, spared),
                             cc.info());
             default -> {
                 // LOUD on unrecognized shapes carrying joins (audit 10): a
@@ -2285,10 +2295,6 @@ final class TemporalFrame {
         return applyJoinTemporalFilters(pipe, target, Map.of(), Map.of(), chains, heads.dims());
     }
 
-    /** The join slots {@link #applyJoinTemporalFilters} leaves as they are, while {@link #rootJoinTemporalFilters} runs:
-     *  a target's dated embedded heads', stamped by their own date already. */
-    private Set<String> spared = Set.of();
-
     /** A navigation target's join slots stamped by this frame's context (its root's), but its dated embedded heads'
      *  slots, which the target's materialization stamped by their own date already
      *  ({@code NavMaterializer.navTargetMaterialized}): the root's date stamped them a second time and narrowed the
@@ -2297,13 +2303,8 @@ final class TemporalFrame {
      *  first hop, the element reroutes, and the association route's second pass. */
     TypedSpec rootJoinTemporalFilters(TypedSpec pipe, ClassSource target, Map<String, String> slotPrefixes,
             String chainKey) {
-        Set<String> before = spared;
-        spared = datedEmbeddedSlotPrefixes(target, slotPrefixes, chainKey);
-        try {
-            return applyJoinTemporalFilters(pipe, target, Map.of());
-        } finally {
-            spared = before;
-        }
+        return applyJoinTemporalFilters(pipe, target, Map.of(), Map.of(), Map.of(), Map.of(),
+                datedEmbeddedSlotPrefixes(target, slotPrefixes, chainKey));
     }
 
     /** The prefixes of the join slots {@link #stampDatedEmbeddedHeads} stamps by their head's own date: a hop that
