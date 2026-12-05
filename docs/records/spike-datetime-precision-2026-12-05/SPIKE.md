@@ -5,6 +5,77 @@ Brief: the orchestrator's message of 2026-12-05; evidence it builds on:
 `docs/records/honest-verdicts-2026-12-05/research-datetime-precision.md` (branch `claude/c07-wip-z7trsb`, af5455bf).
 "Run" = measured with Bazel in this session; "read" = quoted from code with file:line.
 
+## Round 2 (2026-12-05, after the independent audit): the SEPARATE-FACT form
+
+The audit (`docs/records/spike-datetime-precision-2026-12-05/audit-SPIKE.md`, branch `claude/c07-wip-z7trsb`
+20e41839) found that the precision INSIDE the type leaks (M1 a type variable keeps the first binding's digits and a
+fraction is cut; M2 two relations of different stated precisions do not unite; M3 a relation's `toString` changes text;
+M4 81 erase sites). Round 2 keeps the DateTime type as on `main` and carries the precision as a FACT beside it. Sections
+"The numbers" to 9 below describe the round-1 IN-TYPE form (code head `60ac7fc0`, record head `6603fba7`); this section
+supersedes them where they differ. Head of round 2: the commit this record lands in.
+
+### The two forms, measured the same way
+
+DuckDB, against `main` 837c14a5; the in-type form's six targets (49 test targets, 6,934 cases), the separate-fact form's
+the same six plus `//core:edge_tests` (52 test targets, 8,477 cases; `main`'s edge baseline run for it). Run.
+
+| | in-type (`60ac7fc0`) | separate fact (round 2 head) |
+|---|---|---|
+| where the precision lives | `Type.PrecisionDate`, the node's type | `compiler.spec.DatePrecisions.digits(spec)`, read from the typed tree; the type as on `main` |
+| erase sites (`withoutDatePrecision`, `heldKind`) | 87 | **0** |
+| test verdicts moved | 0 | **0** (corpus rosters and 5,618 host-verdict rows identical; channel A 0 refusals) |
+| the audit's M1, M2, M3 on the product road | wrong answer, refusal, text change (the audit's runs) | **pass** (`DatePrecisionAuditCasesTest`, 4 tests; they pass on `main` too, run) |
+| `CoreContractLedgerTest` (count 9, pin 1,368) | 1,370 (+2) | **1,369 (+1)**: `PlanColumns.ofValue`, `Column.date()` |
+| `OneEqualityLedgerTest` (ceiling 13,857) | 13,898 (+41) | **13,873 (+16)**: `MixedEncoding`'s slot kind (presentation, counted by the file rule) |
+| channel B essential judge chars (pin 667,997) | 649,560, a shrink, not re-pinned | 651,405, a shrink, **pinned down** |
+| channel B standard plan JSON (pin 12,152,587) | +5,289 bytes | **unchanged** (only a value root's column carries the digits) |
+| trims deleted | 1 (PCT harness) | **3 of 3**: `ValueBridge` (harness), `SideShapes.valueLane` (test runner), the edge `Presenter`'s MINIMAL trim (refuses instead) |
+| net lines, main code + bridge | +398 | **+307** |
+| other pins moved | none | three SHRINKS pinned down: the edge's `trimmed` registry row (gone), `SideShapes` 281 → 261, the essential chars above |
+
+### What round 2 built (items 1-9 of the brief)
+
+1. **The separate-fact form.** `DatePrecisions.digits(spec)` states the digits from the typed tree by the same rules as
+   round 1, and passes them through what keeps its values (`HeldValues.valuesOf`), a non-wire cast, `if`, a written list,
+   `concatenate` (node and call), `add`, and the selections, where every candidate agrees; anything else is unknown. The
+   planner writes them on a value root's column (`PlanColumns.ofValue`, from `PlanMaker`'s value roots and the judges'
+   value sides, `JudgePlans.rowsPlan`); the reader presents each cell at them (`RowDecode.stated`); the lowering reads them
+   for a mixed slot's kind. No type changes, so schema equality and type-variable binding are `main`'s (M1, M2 cannot
+   arise) and no `== DATE_TIME` needs erasing (M3, M4).
+2. **M1, M2, M3 and a two-list union as tests** (`core/.../integration/DatePrecisionAuditCasesTest.java`): pass on
+   `main` (run) and on round 2 (run). The in-type form fails M1-M3 (the audit's runs).
+3. **`presentedAt` refuses to cut a non-zero digit** (`PureDateLiteral.presentedAt`): a stated precision the value
+   contradicts is refused by name, never cut.
+4. **The three trims.** `SideShapes.valueLane` deleted (the judges' value sides carry the digits); the edge's
+   `Presenter.legendPure` refuses an unstated value root (`MINIMAL`) and a structure's nine-digit instant at legend-pure's
+   door instead of trimming (a structure's text-carried date keeps its written precision: a first version refused those
+   too and moved `PureDatesArrowTest`, fixed). What moved: no test verdict (the edge suites green); `SideShapes`' Java
+   evaluation shrank 20 lines.
+5. **The needle's kind** returns the family `DateTime`; the digit label (never read: the audit's S2) is deleted.
+6. **4c alone, for `main`**: commit `7c7085f1` (`presentedAt`'s refusal plus `MixedSelectionDateTimeTest`). Cherry-picked
+   onto `main` alone and run on the six targets: **0 verdicts moved, 49/49 green** (run); on `main` the selection now
+   answers a named refusal instead of `…:11.000000000Z`; with the separate fact it answers `…:11.338000000Z`.
+7. **Stale docs**: section 1 below (adjust's finer unit is unstated, not refused) and the `DatePrecisions` javadoc.
+8. **`heldKind` deleted.** The lowering reads `DatePrecisions.statedType(spec)`: the type-checker's statement that a
+   value whose digits it states is a date-time (an `adjust` declares `Date`; legend-pure answers the input's class).
+   `Scalars.dateKind` is untouched (it never saw a precise type in this form).
+9. **Postgres**: `//pct:pct_postgres` (channel A, all five suites, 1,249 cases) on the round-2 head, run unprivileged
+   (`tools/postgres/as_unprivileged.sh`): **5/5 green against its pinned ledger, 0 `DATE PRECISION UNSTATED`** -- the
+   two narrowed carriers and the deleted trim move nothing there. `main` was not run on Postgres (the suite's ledger is
+   the comparison).
+
+### Places that reach "unknown" (round 2)
+The same six kinds of source as section 2. The reading sites: `ValueBridge`'s refusal (0 in channel A), `MixedEncoding`'s
+refusal (0 in the suites, 2 in the probe: `now()` in a mixed selection), the edge `Presenter`'s refusal (0 in the edge
+suites). No default to the second remains (the needle's is a family now).
+
+### Rulings still the user's
+The round-1 list (section 8) stands, with the audit's recommendations: (2) adjust's finer unit: refuse in legend-pure's
+edition in the type-checker, unknown elsewhere, ledgered; (3) rewrite S118 for legend-pure's door, whose trim this round
+replaces with a refusal (measured: nothing moved); (4) keep S312's nine digits; (5) keep the narrowed carriers (DuckDB,
+H2, SQLite by the audit; Postgres above). New: whether to land the separate-fact form at its two growth pins (+1 contract
+member, +16 equality lines).
+
 ## The numbers
 
 Measured on DuckDB, `main` 837c14a5 against the branch head (the commit this record lands in; code head `60ac7fc0`),
