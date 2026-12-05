@@ -1412,6 +1412,17 @@ public class DuckDb extends AnsiSqlRenderer {
 
     /** Whether {@code e} holds a {@code toMany(@Variant)} check anywhere in its tree, through the one structural
      *  contract every walker shares ({@link SqlExpr#children}): the one value {@link #variantElements} binds once. */
+    /** DuckDB plans {@code x = ANY(list)} apart from the CASE it stands in, so a raise in {@code x} is reached for a row
+     *  whose branch is not taken ({@code CASE WHEN i = 1 THEN <raise on row 3> = ANY(?) ELSE FALSE END} raised;
+     *  {@code list_contains(?, ...)} did not: measured 2026-12-05, the product fixes' M1). Where the needle may raise,
+     *  {@code list_contains}, which answers the same for a list parameter (it holds no NULL). */
+    @Override
+    protected SqlWriter boundListMembership(SqlWriter writer, SqlExpr needle, SqlWriter.Piece bound) {
+        return SqlExpr.raisesWithin(needle)
+                ? writer.append("list_contains(").piece(bound).append(", ").expr(needle, 0).append(")")
+                : super.boundListMembership(writer, needle, bound);
+    }
+
     private static boolean holdsACheck(SqlExpr e) {
         if (e instanceof SqlExpr.Call c && c.fn() == SqlFn.VARIANT_ELEMENTS) {
             return true;

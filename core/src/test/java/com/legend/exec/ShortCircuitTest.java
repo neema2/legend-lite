@@ -109,6 +109,38 @@ class ShortCircuitTest {
         return wrong;
     }
 
+    /** A list parameter on the right (the round-4 finding, PlanMakerTest's list case): DuckDB plans {@code x = ANY(?)}
+     *  apart from the CASE it stands in, so the parameterised plan raised for an order with no product where the
+     *  query with its values as lets did not. The plan answers as the lets do, on every database. */
+    @Test
+    void aListParameterOnTheRightIsReachedOnlyWhereTheLeftDoesNotDecide() throws Exception {
+        String body = "p::O.all()->filter(o|$o.product->isNotEmpty() && $ns->contains($o.product.id->toOne()))"
+                + "->project(~[id: o|$o.id])";
+        List<String> wrong = new ArrayList<>();
+        for (TestBackend backend : TestBackends.inProcess()) {
+            String model = MODEL.formatted(backend.type());
+            try (Connection lets = backend.open(); Connection planned = backend.open()) {
+                String today = com.legend.testcases.PlanCases.today(model, "|let ns = [3];" + body + ";", "p::RT", lets,
+                        com.legend.testcases.PlanCases.Written.CSV);
+                String plan = com.legend.testcases.PlanCases.write(com.legend.Compiler.query(
+                        com.legend.Compiler.compileModel(com.legend.testing.LaneFloor.model(model, planned)),
+                        "{ns: Integer[*]|" + body + "}").executionPlan("p::RT"), planned, Map.of("ns", List.of(3L)),
+                        com.legend.testcases.PlanCases.Written.CSV::writer);
+                if (!today.equals(plan) || today.lines().count() != 2) {
+                    wrong.add(backend.type() + ": lets " + today + " / plan " + plan);
+                }
+            } catch (RuntimeException e) {
+                // SQLite binds no array: its refusal by name, as PlanMakerTest records it
+                if (!(backend.type() == com.legend.model.ConnectionDefinition.DatabaseType.SQLite
+                        && String.valueOf(e.getMessage()).contains("which binds no array"))) {
+                    wrong.add(backend.type() + ": " + e.getClass().getSimpleName() + ": "
+                            + String.valueOf(e.getMessage()).lines().findFirst().orElse(""));
+                }
+            }
+        }
+        assertEquals(List.of(), wrong, "the plan answers as the lets do, order 1 alone");
+    }
+
     @Test
     void theRightSideIsReachedOnlyWhereTheLeftDoesNotDecide() throws Exception {
         List<String> wrong = new ArrayList<>();

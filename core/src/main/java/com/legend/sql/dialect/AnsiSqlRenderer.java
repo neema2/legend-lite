@@ -2449,10 +2449,16 @@ public abstract class AnsiSqlRenderer implements SqlDialect {
             Integer kept = type == null || type.asText() == null ? null : type.asText().fraction();
             fraction = kept == null || kept >= 9 ? null : kept;
         }
-        writer.expr(needle, 5).append(" = ANY(").bind(new RenderedStatement.Bind(list.name(),
-                        new RenderedStatement.Binding.Array(element.name(), fraction)))
-                .append(")");
+        RenderedStatement.Bind bound = new RenderedStatement.Bind(list.name(),
+                new RenderedStatement.Binding.Array(element.name(), fraction));
+        boundListMembership(writer, needle, w -> w.bind(bound));
         return wrap ? writer.append(")") : writer;
+    }
+
+    /** {@code needle} a member of the list {@code bound} writes: {@code needle = ANY(?)}. A database that reads
+     *  {@code = ANY} outside a CASE's untaken branch writes its own form where the needle may raise (DuckDB). */
+    protected SqlWriter boundListMembership(SqlWriter writer, SqlExpr needle, SqlWriter.Piece bound) {
+        return writer.expr(needle, 5).append(" = ANY(").piece(bound).append(")");
     }
 
     /** A parameter written where ONE value goes: a list parameter is bound only as a whole list ({@code in},
