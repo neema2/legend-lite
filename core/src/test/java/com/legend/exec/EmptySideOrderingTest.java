@@ -29,7 +29,7 @@ import org.junit.jupiter.api.Test;
  * column) {@code [1]}, the mapped property's own multiplicity, where the typer said {@code [0..1]}
  * ({@code Substitution.mayHoldNoValueAsTyped}), so no comparison over it answered for its empty side -- the ordering
  * under {@code !} dropped the row, and {@code $o.product.id == 3} kept as a value answered no value; and the
- * ordering's guard is now the equality's form, where it is written ({@code NullSemantics.orderedAsPure}): as written
+ * ordering's guard is now the equality's form, where it is written ({@code Equalities.falseWhereEmpty}, called by {@code Lowerer.written}): as written
  * in a positive condition, {@code COALESCE(l > r, FALSE)} elsewhere.
  *
  * <p>Measured before (2026-12-05, on H2, DuckDB and SQLite): {@code !($o.product.id > 0)} and
@@ -79,6 +79,9 @@ class EmptySideOrderingTest {
         cases.put("|p::O.all()->filter(o|!($o.product.id <= 99))" + ids, twoAndThree);
         cases.put("|p::O.all()->filter(o|!($o.product.name->startsWith('P')))" + ids, twoAndThree);
         cases.put("|p::O.all()->filter(o|!(($o.product.id > 0) || ($o.id == 7)))" + ids, twoAndThree);
+        // a String's contains and between have the same body ($x->isNotEmpty() && ...; the audit of 2026-12-05, S4)
+        cases.put("|p::O.all()->filter(o|!($o.product.name->contains('a')))" + ids, twoAndThree);
+        cases.put("|p::O.all()->filter(o|!($o.product.id->between(0, 99)))" + ids, twoAndThree);
         // ... and of a plain optional column, as before
         cases.put("|p::O.all()->filter(o|!($o.n > 0))" + ids, twoAndThree);
         cases.put("|p::O.all()->filter(o|!($o.nick->endsWith('b')))" + ids, twoAndThree);
@@ -95,6 +98,9 @@ class EmptySideOrderingTest {
         cases.put("|p::O.all()->project(~[id: o|$o.id, e: o|$o.product.name->startsWith('P')])" + byId,
                 trueFalseFalse);
         cases.put("|p::O.all()->project(~[id: o|$o.id, e: o|$o.nick->endsWith('b')])" + byId, trueFalseFalse);
+        cases.put("|p::O.all()->project(~[id: o|$o.id, e: o|$o.nick->contains('b')])" + byId, trueFalseFalse);
+        cases.put("|p::O.all()->project(~[id: o|$o.id, e: o|$o.n->between(0, 5)])" + byId, trueFalseFalse);
+        cases.put("|p::O.all()->project(~[id: o|$o.id, e: o|$o.product.id->between(0, 5)])" + byId, trueFalseFalse);
         // the equality over a navigation, kept as a value (the same root cause: the read was typed [1])
         cases.put("|p::O.all()->project(~[id: o|$o.id, e: o|$o.product.id == 3])" + byId, trueFalseFalse);
         cases.put("|p::O.all()->project(~[id: o|$o.id, e: o|!($o.product.id > 0)])" + byId,

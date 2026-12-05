@@ -297,17 +297,20 @@ public final class Lowerer {
         return SqlSelect.starOf(new SqlSource.Cte(cte.name(), nextAlias(), cte.outputs()));
     }
 
-    /** The equalities standing as POSITIVE CONDITIONS ({@link #asCondition}), by node, while their condition is
-     *  lowered. */
+    /** The comparisons standing as POSITIVE CONDITIONS ({@link #asCondition}), by node, while their condition is
+     *  lowered: the equalities, and the functions Pure answers false for where a side is empty
+     *  ({@code NullSemantics.FALSE_WHERE_EMPTY}: the orderings, startsWith, endsWith, a String's contains, between;
+     *  2026-12-05). */
     private final java.util.Set<TypedSpec> positiveConditions =
             java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
 
     /**
      * {@code condition} is lowered as a POSITIVE CONDITION -- a filter's, a join's, an {@code exists}'s, an
      * {@code if}'s: there the database's "no value" for a comparison one side of which is empty and Pure's false are
-     * one answer (the row is not taken, the branch is not chosen), so the equalities it is made of are left as they
-     * are written. Those are the equalities reached from {@code condition} through {@code &&} and {@code ||} alone.
-     * Every other equality is answered for its empty side where it is written ({@link #written}): a kept value (a
+     * one answer (the row is not taken, the branch is not chosen), so the comparisons it is made of are left as they
+     * are written. Those are the equalities (and, since 2026-12-05, the comparisons of
+     * {@code NullSemantics.FALSE_WHERE_EMPTY}) reached from {@code condition} through {@code &&} and {@code ||} alone.
+     * Every other one is answered for its empty side where it is written ({@link #written}): a kept value (a
      * column, a query's answer, an aggregate's or a window's input, an operand, a list lambda's result), and
      * anything under a {@code !} or a {@code forAll}, where "no value" is no longer false --
      * {@code filter(r | !($r.nick == 'a' || $r.id == 7))} dropped the row whose nick is empty, where Pure keeps it
@@ -353,11 +356,11 @@ public final class Lowerer {
         }
     }
 
-    /** The equalities reached from {@code condition} through {@code &&} and {@code ||} alone, each with how many
-     *  times it is so reached. */
+    /** The comparisons ({@link #positiveConditions}) reached from {@code condition} through {@code &&} and {@code ||}
+     *  alone, each with how many times it is so reached. */
     private void countPositive(TypedSpec condition, java.util.IdentityHashMap<TypedSpec, int[]> out) {
         if (condition instanceof TypedNativeCall n) {
-            if ((isFamily(n, com.legend.builtin.Comparisons.EQUAL) || NullSemantics.ORDERINGS.contains(n.callee().id()))
+            if ((isFamily(n, com.legend.builtin.Comparisons.EQUAL) || NullSemantics.FALSE_WHERE_EMPTY.contains(n.callee().id()))
                     && n.args().size() == 2) {
                 out.computeIfAbsent(n, k -> new int[1])[0]++;
             } else if (isFamily(n, Pure.AT_BOOLEAN_AND) || isFamily(n, Pure.AT_BOOLEAN_OR)) {
@@ -397,9 +400,10 @@ public final class Lowerer {
      */
     private SqlExpr written(TypedNativeCall call, List<SqlExpr> args) {
         SqlExpr e = Scalars.lower(call, args, implementations);
-        if (NullSemantics.ORDERINGS.contains(call.callee().id())) {
-            // an ordering answers for its empty sides as Pure does, where it is written (as the equality below)
-            return NullSemantics.orderedAsPure(call, e, verbatimEquality, positiveConditions.contains(call));
+        if (NullSemantics.FALSE_WHERE_EMPTY.contains(call.callee().id())) {
+            // false where a side is empty, as Pure answers, where it is written (as the equality below)
+            return verbatimEquality ? NullSemantics.optionalOperandGuards(call, args, e)
+                    : Equalities.falseWhereEmpty(call, args, e, positiveConditions.contains(call));
         }
         if (verbatimEquality) {
             return EqNot.verbatim(true, e);

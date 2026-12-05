@@ -135,10 +135,10 @@ final class Scalars {
                         padded.add(dateArg(n.args().get(i), args.get(i)));
                     }
                     // pure's [0..1] overload bodies ($left->isNotEmpty() && ...): lite's orderings answer for an empty
-                    // side where they are written (Lowerer.written, NullSemantics.orderedAsPure); the dynaFunction
+                    // side where they are written (Lowerer.written, Equalities.falseWhereEmpty); the dynaFunction
                     // shims, a mapping's own conditions, keep the overload body's guards here (audit 20a H2)
                     SqlExpr compared = new SqlExpr.Call(cmp.getValue(), padded);
-                    return NullSemantics.ORDERINGS.contains(f) ? compared
+                    return NullSemantics.FALSE_WHERE_EMPTY.contains(f) ? compared
                             : NullSemantics.optionalOperandGuards(n, padded, compared);
                 });
             }
@@ -218,9 +218,10 @@ final class Scalars {
                     return negated;
                 }
                 // everything else is BARE not (engine processNot default):
-                // null tolerance for optional operands lives at the
-                // COMPARISON SITE (NullSemantics.optionalOperandGuards —
-                // audit 20a H2 removed the wrong-layer COALESCE wrap here)
+                // an empty side is answered at the COMPARISON SITE, where it
+                // is written (Lowerer.written: Equalities.emptySidesAsPure,
+                // falseWhereEmpty — audit 20a H2 removed the wrong-layer
+                // COALESCE wrap here)
                 return new SqlExpr.Call(SqlFn.NOT, args);
             });
         }
@@ -596,7 +597,7 @@ final class Scalars {
         }
         // startsWith/endsWith: their pure [0..1] overloads (stringExtension.pure: $source->isNotEmpty() && ...) answer
         // for an empty source where they are written, as the orderings do (Lowerer.written,
-        // NullSemantics.orderedAsPure; until 2026-12-05 the guards were written here, in every position)
+        // Equalities.falseWhereEmpty; until 2026-12-05 the guards were written here, in every position)
         for (var e : Map.of(Pure.AT_STRING_STARTS_WITH, SqlFn.STARTS_WITH,
                 Pure.AT_STRING_ENDS_WITH, SqlFn.ENDS_WITH).entrySet()) {
             for (com.legend.model.FunctionId f : e.getKey()) {
@@ -818,18 +819,18 @@ final class Scalars {
         }
         // ---- Misc (registrations bucket) ----
         for (com.legend.model.FunctionId f : Pure.AT_BOOLEAN_BETWEEN) {
-            // between IS the two guarded comparisons composed — every
-            // operand is [0..1] and an EMPTY operand yields false, never
-            // SQL NULL (C1.5a; same optionalOperandGuards the standalone
-            // >=/<= rules apply). Partial-date literals pad like the
-            // comparison family (dateArg).
+            // between IS the two comparisons composed (between.pure:
+            // ($value >= $lower) && ($value <= $upper)) — every operand is
+            // [0..1] and an EMPTY operand yields false, never SQL NULL,
+            // answered where it is written (Lowerer.written,
+            // Equalities.falseWhereEmpty; C1.5a's guards until 2026-12-05).
+            // Partial-date literals pad like the comparison family (dateArg).
             RULES.put(f, (n, args) -> {
                 List<SqlExpr> padded = new ArrayList<>(args.size());
                 for (int i = 0; i < args.size(); i++) {
                     padded.add(dateArg(n.args().get(i), args.get(i)));
                 }
-                return NullSemantics.optionalOperandGuards(n, padded,
-                        new SqlExpr.Group(SqlExpr.Call.of(SqlFn.AND,
+                return (new SqlExpr.Group(SqlExpr.Call.of(SqlFn.AND,
                                 SqlExpr.Call.of(SqlFn.GREATER_EQUAL,
                                         padded.get(0), padded.get(1)),
                                 SqlExpr.Call.of(SqlFn.LESS_EQUAL,

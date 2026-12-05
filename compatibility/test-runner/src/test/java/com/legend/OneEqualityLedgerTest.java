@@ -303,8 +303,10 @@ class OneEqualityLedgerTest {
      *  lines it arrived with, so the move is seen and what arrived only shrinks; it is no growth of the comparison
      *  code, which left the file it came from by as much. A number moves up on the user's own word alone. */
     private static final java.util.Map<String, Integer> MOVED_IN = java.util.Map.of(
-            // contains, in and indexOf, from lowering/Scalars.java (2026-11-29)
-            "lowering/EqMember.java", 370,
+            // contains, in and indexOf, from lowering/Scalars.java (2026-11-29); 369 since 2026-12-05 (the product
+            // fixes' audit, S4: a String's contains answers its empty source by Equalities.falseWhereEmpty, the guard
+            // it wrote here went)
+            "lowering/EqMember.java", 369,
             // != and not(==), from lowering/NullSemantics.java (2026-11-29)
             "lowering/EqNot.java", 145,
             // mode, removeDuplicatesBy, isDistinct (lowering/Scalars.java), uniqueValueOnly (DateShifts), the dedup

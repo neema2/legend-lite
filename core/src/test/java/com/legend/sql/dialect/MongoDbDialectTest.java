@@ -75,7 +75,7 @@ class MongoDbDialectTest {
         assertTrue(s.startsWith("{\"aggregate\": \"people\", \"pipeline\": [{\"$project\": {\"_id\": 0, "), s);
         // the filter: the three-valued comparison through its guard (D7), which leaves a missing age no value, and the
         // $match drops it; a filter is a positive condition, so the ordering is as written, with no null rejection of
-        // its own (2026-12-05, NullSemantics.orderedAsPure: until then the [0..1] overload's guard was written too)
+        // its own (2026-12-05, Equalities.falseWhereEmpty: until then the [0..1] overload's guard was written too)
         assertTrue(s.contains("{\"$match\": {\"$expr\": {\"$let\": {\"vars\": {\"g0\": \"$t0.age\", \"g1\":"
                 + " {\"$numberLong\": \"30\"}}"), s);
         assertTrue(s.contains("{\"$gt\": [\"$$g0\", \"$$g1\"]}"), s);

@@ -62,10 +62,22 @@ final class Equalities {
             // equality inside a store query never reaches here, Lowerer.written -- one the store builds itself does)
             return new SqlExpr.Call(SqlFn.NULL_SAFE_EQUAL, c.args());
         }
-        if (first == second || positiveCondition) {
-            return compared;
+        return first == second ? compared : falseWhereEmpty(n, c.args(), compared, positiveCondition);
+    }
+
+    /** {@code compared}, the SQL of {@code n} over its lowered {@code sides}, where Pure's {@code n} is false when a
+     *  side is empty ({@code $x->isNotEmpty() && ...}; the equality's one empty side): as written in a positive
+     *  condition or where no side may be empty, else false where one is (the one form; the audit of 2026-12-05, S4). */
+    static SqlExpr falseWhereEmpty(TypedNativeCall n, List<SqlExpr> sides, SqlExpr compared, boolean positiveCondition) {
+        if (sides.size() != n.args().size()) {
+            throw new IllegalStateException("lowering bug: " + n.callee().qualifiedName() + " lowered to " + sides);
         }
-        return SqlExpr.Call.of(SqlFn.COALESCE, compared, new SqlExpr.BoolLit(false));
+        for (int i = 0; i < sides.size() && !positiveCondition; i++) {
+            if (mayHoldNoValue(n.args().get(i), sides.get(i))) {
+                return SqlExpr.Call.of(SqlFn.COALESCE, compared, new SqlExpr.BoolLit(false));
+            }
+        }
+        return compared;
     }
 
     /** Whether {@code side}, written as {@code lowered}, is ONE SQL value that may be no value: declared to hold at
