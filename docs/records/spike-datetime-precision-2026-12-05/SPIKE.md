@@ -25,13 +25,18 @@ the same six plus `//core:edge_tests` (52 test targets, 8,477 cases; `main`'s ed
 | erase sites (`withoutDatePrecision`, `heldKind`) | 87 | **0** |
 | test verdicts moved | 0 | **0** (corpus rosters and 5,618 host-verdict rows identical; channel A 0 refusals) |
 | the audit's M1, M2, M3 on the product road | wrong answer, refusal, text change (the audit's runs) | **pass** (`DatePrecisionAuditCasesTest`, 4 tests; they pass on `main` too, run) |
-| `CoreContractLedgerTest` (count 9, pin 1,368) | 1,370 (+2) | **1,369 (+1)**: `PlanColumns.ofValue`, `Column.date()` |
-| `OneEqualityLedgerTest` (ceiling 13,857) | 13,898 (+41) | **13,873 (+16)**: `MixedEncoding`'s slot kind (presentation, counted by the file rule) |
+| `CoreContractLedgerTest` (count 9, pin 1,368) | 1,370 (+2) | **1,364 (−4, pinned down)** after round 2b: the test runner copies a column by `Column.renamed` and reaches one `PlanColumns.of` (4 arguments) where it reached the 3-argument one (1,369, +1, before 2b) |
+| `OneEqualityLedgerTest` (ceiling 13,857) | 13,898 (+41) | **13,857 (0)** after round 2b: `MixedEncoding` net zero lines (its stale literal-only comments rewritten, the kind helper compacted; nothing moved to another file). 13,873 (+16) before 2b |
 | channel B essential judge chars (pin 667,997) | 649,560, a shrink, not re-pinned | 651,405, a shrink, **pinned down** |
 | channel B standard plan JSON (pin 12,152,587) | +5,289 bytes | **unchanged** (only a value root's column carries the digits) |
 | trims deleted | 1 (PCT harness) | **3 of 3**: `ValueBridge` (harness), `SideShapes.valueLane` (test runner), the edge `Presenter`'s MINIMAL trim (refuses instead) |
 | net lines, main code + bridge | +398 | **+307** |
 | other pins moved | none | three SHRINKS pinned down: the edge's `trimmed` registry row (gone), `SideShapes` 281 → 261, the essential chars above |
+
+### Other databases (round 2b head, run)
+PCT channel A, all five suites (1,249 cases each), against each lane's pinned ledger: H2, SQLite, MariaDB, MySQL,
+ClickHouse (in-process) and Postgres (unprivileged): **all green, 0 `DATE PRECISION UNSTATED`**. Postgres on `main` too:
+5/5 green against the same ledger, so both answer alike there.
 
 ### What round 2 built (items 1-9 of the brief)
 
