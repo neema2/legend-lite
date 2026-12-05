@@ -84,7 +84,7 @@ final class RootLiterals {
         return switch (d) {
             case PureDateLiteral.DateWithHour h -> true;
             case PureDateLiteral.DateWithMinute m -> true;
-            // a subsecond the TIMESTAMP holds (six digits: the compiler states its count, Type.PrecisionDate, and the
+            // a subsecond the TIMESTAMP holds (six digits: the type-checker states its count, compiler.spec.DatePrecisions, and the
             // reader presents it at them -- the spike's item 5); more than six only the text keeps
             case PureDateLiteral.DateWithSubsecond s -> s.subsecond().length() > 6;
             default -> false;
