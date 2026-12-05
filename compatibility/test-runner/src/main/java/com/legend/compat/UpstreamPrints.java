@@ -712,11 +712,15 @@ public final class UpstreamPrints {
             TypedNativeCall at, List<TypedSpec> beforeTheAssert) {
         // only where the planner refuses it: with at most one value on either side an ordered and an order-free
         // comparison agree, and the side is marked and printed (the audit of the audit's fixes, 2026-11-30, 1)
-        return PrintTail.STRINGS.equals(side.answers()) && !side.sorted() && comparesInOrder(at)
+        boolean r = PrintTail.STRINGS.equals(side.answers()) && !side.sorted() && comparesInOrder(at)
                 && com.legend.compiler.spec.OrderView.of(side.relation(), lets)
                         == com.legend.compiler.spec.OrderView.INCIDENTAL
                 && com.legend.compiler.spec.OrderedAsserts.unorderedSide(at.args().get(0), at.args().get(1),
                         beforeTheAssert) >= 0;
+        if (r) {
+            com.legend.testexec.HonestCount.t2s("door UpstreamPrints.readsAnUndefinedOrder");
+        }
+        return r;
     }
 
     /** How the rows a sort ties in {@code side} are printed ({@link PrintedSides.Ties}): the sort's key columns, read
@@ -763,9 +767,13 @@ public final class UpstreamPrints {
 
     private static boolean incidental(PrintedRelations.Side side, List<TypedSpec> lets) {
         // a value's print has no row order of its own
-        return side.form() != PureRelationTextWriter.Form.VALUE
+        boolean r = side.form() != PureRelationTextWriter.Form.VALUE
                 && com.legend.compiler.spec.OrderView.of(side.relation(), lets)
                         == com.legend.compiler.spec.OrderView.INCIDENTAL;
+        if (r) {
+            com.legend.testexec.HonestCount.t2s("door UpstreamPrints.incidental");
+        }
+        return r;
     }
 
     /** {@code call} as an explicit order-free assert, or null: an {@code assertEquals} whose one side is a golden text

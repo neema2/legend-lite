@@ -404,6 +404,139 @@ public final class RefereeVerify {
                 : honestT1Types(goldenRowsCompare(st, goldenSql, ours, enumDecode, facts), ours);
     }
 
+    /** honest.t1d (spike): our cells against OUR declared Pure type -- the tabular side's column types, the graph side's
+     *  root-class property types ({@link com.legend.compat.HonestScratch}). Null when every cell holds its type; else
+     *  the first offending cell of each column. Number, Date and Any are reported per column, never failed. */
+    static @com.legend.base.Nullable String honestT1dTypes(TypedSide ours,
+            @com.legend.base.Nullable String rootClassFqn) {
+        List<String> bad = new ArrayList<>();
+        if (ours instanceof TypedSide.Graph g) {
+            java.util.Map<String, String> declared = com.legend.compat.HonestScratch.propertyTypes(rootClassFqn);
+            Object parsed;
+            try {
+                parsed = com.legend.sql.Json.parse(g.json());
+            } catch (RuntimeException e) {
+                return null;
+            }
+            if (!(parsed instanceof List<?> arr)) {
+                return null;
+            }
+            java.util.Map<String, String> seen = new java.util.TreeMap<>();
+            for (Object o : arr) {
+                if (!(o instanceof java.util.Map<?, ?> m)) {
+                    continue;
+                }
+                for (var e : m.entrySet()) {
+                    String key = String.valueOf(e.getKey());
+                    String type = declared.get(key);
+                    Object v = e.getValue();
+                    if (v == null || v instanceof java.util.Map || v instanceof List) {
+                        continue;
+                    }
+                    if (type == null) {
+                        seen.putIfAbsent(key, "undeclared:" + v.getClass().getSimpleName());
+                        continue;
+                    }
+                    String err = graphCellErr(type, v);
+                    if (err != null && !seen.containsKey(key)) {
+                        seen.put(key, err);
+                        bad.add(key + " " + err);
+                    }
+                }
+            }
+            if (declared.isEmpty() && !arr.isEmpty()) {
+                System.out.println("[honest] t1d graph-no-declared-types root=" + rootClassFqn);
+            }
+        } else {
+            List<com.legend.testexecutionplan.Column> cols = ours.columns();
+            List<List<Object>> rows = new ArrayList<>();
+            if (ours instanceof TypedSide.Tabular t) {
+                for (Row r : t.rows()) {
+                    rows.add(r.values());
+                }
+            } else if (ours instanceof TypedSide.Collection c) {
+                for (Object v : c.values()) {
+                    rows.add(java.util.Collections.singletonList(v));
+                }
+            } else if (ours instanceof TypedSide.Scalar s) {
+                rows.add(java.util.Collections.singletonList(s.value()));
+            }
+            for (int i = 0; i < cols.size(); i++) {
+                String type = cols.get(i).pureType();
+                java.util.Set<String> families = new java.util.TreeSet<>();
+                String first = null;
+                for (List<Object> r : rows) {
+                    if (i >= r.size() || r.get(i) == null) {
+                        continue;
+                    }
+                    Object v = r.get(i);
+                    families.add(v.getClass().getSimpleName());
+                    String err = tabularCellErr(type, v);
+                    if (err != null && first == null) {
+                        first = err;
+                    }
+                }
+                if (first != null) {
+                    bad.add(cols.get(i).name() + ":" + type + " " + first);
+                }
+                if (type.equals("Number") || type.equals("Date") || type.equals("Any")) {
+                    System.out.println("[honest] t1d open-type " + cols.get(i).name() + ":" + type + " holds "
+                            + families);
+                }
+            }
+        }
+        if (bad.isEmpty()) {
+            return null;
+        }
+        String m = "honest.t1d our cell is not its declared type: " + bad;
+        System.out.println("[honest] t1d " + m);
+        return m;
+    }
+
+    private static @com.legend.base.Nullable String tabularCellErr(String type, Object v) {
+        String c = v.getClass().getSimpleName();
+        boolean ok = switch (type) {
+            case "Integer" -> v instanceof Long || v instanceof Integer || v instanceof Short || v instanceof Byte
+                    || v instanceof java.math.BigInteger;
+            case "Float" -> v instanceof Double || v instanceof Float;
+            case "Decimal" -> v instanceof BigDecimal;
+            case "Number" -> v instanceof Number;
+            case "String" -> v instanceof String;
+            case "Boolean" -> v instanceof Boolean;
+            case "StrictDate" -> v instanceof com.legend.values.PureDateLiteral d
+                    ? d.precision() == com.legend.values.PureDateLiteral.Precision.DAY
+                    : v instanceof java.time.LocalDate;
+            case "DateTime" -> v instanceof com.legend.values.PureDateLiteral d
+                    ? d.precision().atLeast(com.legend.values.PureDateLiteral.Precision.HOUR)
+                    : v instanceof java.time.LocalDateTime || v instanceof java.time.Instant
+                            || v instanceof java.time.OffsetDateTime;
+            case "Date" -> v instanceof com.legend.values.PureDateLiteral || v instanceof java.time.temporal.Temporal;
+            case "Any" -> true;
+            default -> type.startsWith("Decimal(") ? v instanceof BigDecimal
+                    // an enumeration's value (its name) or a class: not judged here
+                    : true;
+        };
+        return ok ? null : "holds " + c + " '" + v + "'";
+    }
+
+    private static @com.legend.base.Nullable String graphCellErr(String type, Object v) {
+        // the graph's JSON: an integer token reads as a Long, a fraction as a BigDecimal, a date as text
+        boolean frac = v instanceof BigDecimal;
+        boolean ok = switch (type) {
+            case "Integer" -> v instanceof Long || v instanceof java.math.BigInteger;
+            case "Float" -> frac;
+            case "Decimal" -> v instanceof Number;
+            case "Number" -> v instanceof Number;
+            case "String" -> v instanceof String;
+            case "Boolean" -> v instanceof Boolean;
+            case "StrictDate" -> v instanceof String s && s.matches("\\d{4}-\\d{2}-\\d{2}");
+            case "DateTime" -> v instanceof String s && s.contains("T");
+            case "Date" -> v instanceof String;
+            default -> true;
+        };
+        return ok ? null : "declared " + type + " json " + v.getClass().getSimpleName() + " '" + v + "'";
+    }
+
     /** honest.t1 (spike): name our side's declared Pure column types beside a divergence. */
     private static @com.legend.base.Nullable String honestT1Types(@com.legend.base.Nullable String verdict,
             TypedSide ours) {

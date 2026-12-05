@@ -68,6 +68,8 @@ public final class TdsCompare {
         e.forEach(ef::addAll);
         List<Object> af = new ArrayList<>();
         a.forEach(af::addAll);
+        HonestCount.t1dGrid("expected", ef, eKinds);
+        HonestCount.t1dGrid("actual", af, aKinds);
         List<Equality.Typed> te = Equality.grid(ef, eKinds);
         List<Equality.Typed> ta = Equality.grid(af, aKinds);
         if (ordered) {
@@ -79,6 +81,9 @@ public final class TdsCompare {
         // C0.4: a multiset pass the POSITIONAL compare would reject is a
         // pass that depends on order leniency — countable per sweep
         ordLeniency("row-multiset", () -> Equality.ordered(te, ta, rules));
+        if (HonestCount.T2S) {
+            HonestCount.t2sGrid(!Equality.ordered(te, ta, rules));
+        }
         return true;
     }
 

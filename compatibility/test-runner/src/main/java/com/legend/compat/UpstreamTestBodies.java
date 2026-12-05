@@ -120,6 +120,9 @@ public final class UpstreamTestBodies {
                             // assertNotEquals has no order-free twin in Pure: left as written, so lite's planner refuses
                             // it by name (none in the corpus or PCT, measured 2026-11-24)
                             : call);
+            if (r != statement) {
+                com.legend.testexec.HonestCount.t2s("door UpstreamTestBodies.rowsOrderFree");
+            }
             changed |= r != statement;
             out.add(r);
             lets.add(r);
@@ -281,6 +284,9 @@ public final class UpstreamTestBodies {
         boolean changed = false;
         for (TypedSpec statement : body) {
             TypedSpec r = joinOrderFree(typed, statement, lets);
+            if (r != statement) {
+                com.legend.testexec.HonestCount.t2s("door UpstreamTestBodies.joinsOrderFree");
+            }
             changed |= r != statement;
             out.add(r);
             lets.add(r);

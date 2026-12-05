@@ -293,6 +293,10 @@ public final class PrintedSides {
                 : ties == null ? PureRelationText.rowTexts(columns, rows, row)
                 : tiesAsTheGolden(PureRelationText.rowTexts(columns, rows, row), runs(columns, rows, ties.keys()), ties,
                         rowsJoinedBy);
+        if (ties != null && form == PureRelationTextWriter.Form.ROW_TEXTS
+                && !rowTexts.equals(PureRelationText.rowTexts(columns, rows, row))) {
+            com.legend.testexec.HonestCount.t2s("ties PrintedSides.Ties reordered tied rows");
+        }
         if (form == PureRelationTextWriter.Form.ROW_TEXTS && rowsJoinedBy == null) {
             // the rows' texts, a list: nothing reads one further
             return sortedIf(sorted, rowTexts);

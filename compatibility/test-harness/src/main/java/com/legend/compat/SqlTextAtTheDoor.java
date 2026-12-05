@@ -987,6 +987,7 @@ public final class SqlTextAtTheDoor {
         seedLets.addAll(seedLetsAfter);
         SqlTextVerdicts.InListSeed seed = fm.query() == null ? null
                 : SqlTextVerdicts.inListSeed(fm.query(), seedLets, fm.context().timeZone());
+        HonestScratch.record(typed.context(), fm.cls());
         Judged judged = new Judged(name, g, strip, population, fm.mapping(), fm.cls(),
                 fm.gates().extentSubset(), fm.gates().ordered(), fm.gates().sortKeys(),
                 seed == null ? null : new Appeal.InListSeed(seed.kind(), seed.values(), seed.zone()),

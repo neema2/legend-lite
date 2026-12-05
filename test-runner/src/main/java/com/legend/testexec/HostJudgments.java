@@ -130,6 +130,11 @@ final class HostJudgments {
                 && com.legend.testexec.Equality.rowMultiset(
                         com.legend.testexec.Equality.Typed.all(e, null),
                         com.legend.testexec.Equality.Typed.all(a, null), 1, rules);
+        if (hostHeld && HonestCount.T2S && !com.legend.testexec.Equality.ordered(
+                com.legend.testexec.Equality.Typed.all(e, null), com.legend.testexec.Equality.Typed.all(a, null),
+                rules)) {
+            HonestCount.t2s("judge " + family + " grid cells pass only as a multiset");
+        }
         return finish(family, true, hostHeld,
                 () -> AssertRecords.sameElements(e, a, null, null));
     }
@@ -629,6 +634,10 @@ final class HostJudgments {
                 ? null : AssertRecords.equality(true, true, e, a, ef.values(), af.values(), j.e(), j.a());
         com.legend.testexec.CanonicalDivergence.probeSameElements(
                 e, a, d == null);
+        if (d == null && HonestCount.T2S && !com.legend.testexec.Equality.ordered(typedSide(e, j.e()),
+                typedSide(a, j.a()), rules)) {
+            HonestCount.t2s("judge assertSameElements values pass only as a multiset");
+        }
         // V4/V11 — the multiset BYTE VERDICT OF RECORD: rows
         // arrive ORDER BY canon text (the wrap's sort key) in
         // the SAME execution; the host multiset judgment above

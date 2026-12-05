@@ -400,6 +400,12 @@ final class ValueBridge {
         if (value instanceof Boolean b) {
             return modelRepository.newBooleanCoreInstance(b);
         }
+        if (honestT5("numeric") && (value instanceof Integer || value instanceof Long || value instanceof BigInteger)
+                && (type instanceof Type.Primitive pi && pi != Type.Primitive.INTEGER && pi != Type.Primitive.NUMBER
+                        || type instanceof Type.PrecisionDecimal)) {
+            throw new IllegalStateException("honest.t5 numeric: an integer " + value + " made an Integer where "
+                    + type + " is declared");
+        }
         if (value instanceof Integer i) {
             return modelRepository.newIntegerCoreInstance(i);
         }
@@ -430,6 +436,10 @@ final class ValueBridge {
             // (FloatCoreInstance extends PrimitiveCoreInstance<BigDecimal>),
             // and newFloatCoreInstance takes the BigDecimal directly.
             if (type instanceof Type.Primitive p2 && p2 == Type.Primitive.FLOAT) {
+                if (honestT5("numeric")) {
+                    throw new IllegalStateException("honest.t5 numeric: a BigDecimal " + bd
+                            + " made a Float (a DECIMAL answer where Float is declared)");
+                }
                 return modelRepository.newFloatCoreInstance(bd);
             }
             throw new UnsupportedOperationException(
@@ -437,6 +447,11 @@ final class ValueBridge {
                     + type + " — no kind re-derivation");
         }
         if (value instanceof Double d) {
+            if (honestT5("numeric") && (type instanceof Type.PrecisionDecimal
+                    || type instanceof Type.Primitive pd && pd == Type.Primitive.DECIMAL)) {
+                throw new IllegalStateException("honest.t5 numeric: a Double " + d + " made a Float where " + type
+                        + " is declared");
+            }
             if (!Double.isFinite(d)) {
                 // legend-pure's Float is a decimal (FloatCoreInstance holds a BigDecimal): it has no NaN or infinity
                 throw new IllegalStateException("the database answered " + d + " for a Float, which has no " + d

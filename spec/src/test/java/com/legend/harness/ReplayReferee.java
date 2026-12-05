@@ -759,6 +759,12 @@ public final class ReplayReferee implements com.legend.compat.SqlReplayReferee {
             String r = verifyAuto(
                     recorder.seeds(),
                     extraSeeds, goldenSql, ours, enumDecode, enumColumns, enumProp, facts);
+            if (com.legend.compat.HonestScratch.T1D) {
+                String typeErr = RefereeVerify.honestT1dTypes(ours, rootClassFqn);
+                if (typeErr != null) {
+                    r = r == null ? typeErr : r + " || " + typeErr;
+                }
+            }
             return r == null
                     ? com.legend.compat.SqlReplayReferee.RowVerdict.match()
                     : com.legend.compat.SqlReplayReferee.RowVerdict
