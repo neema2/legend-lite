@@ -310,6 +310,9 @@ public final class UpstreamTestBodies {
                             com.legend.compiler.element.type.ExprType.one(Type.Primitive.BOOLEAN))
                     : com.legend.compiler.spec.AssertConditions.assertAsPredicate(body.get(i), specs);
             if (condition == null) {
+                condition = oneValueCondition(specs, body.get(i), read, row);
+            }
+            if (condition == null) {
                 return null;
             }
             // an equality of a projection of the row with a value that reads no row
@@ -411,6 +414,55 @@ public final class UpstreamTestBodies {
             nodes.put("lite__holds" + i, conditions.get(i));
         }
         return substituted(specs.typeExpression(parsed, bindings), nodes);
+    }
+
+    /** The condition of an assert about one value read by position that {@code AssertConditions.assertAsPredicate}
+     *  does not read: {@code assertEq(a, b)} as {@code eq(a, b)}; {@code assertSameElements(a, b)} where the read side is
+     *  one value and the other one value or a list of one, as {@code a == b} (two lists of one element are the same
+     *  elements exactly when the elements are equal). Null for any other assert. */
+    private static @com.legend.base.Nullable TypedSpec oneValueCondition(com.legend.compiler.spec.SpecCompiler specs,
+            TypedSpec statement, TypedSpec read, com.legend.compiler.spec.typed.TypedVariable row) {
+        String callee = Calls.calleeOf(statement);
+        List<TypedSpec> args = Calls.argsOf(statement);
+        if (callee == null || args.size() != 2) {
+            return null;
+        }
+        String operator;
+        if (callee.equals(com.legend.compiler.element.type.PlatformTypes.ASSERTS_PACKAGE + "assertEq")) {
+            operator = "eq";
+        } else if (callee.equals(com.legend.compiler.element.type.PlatformTypes.ASSERTS_PACKAGE + "assertSameElements")) {
+            operator = "==";
+        } else {
+            return null;
+        }
+        TypedSpec a = args.get(0);
+        TypedSpec b = args.get(1);
+        if (operator.equals("==")) {
+            a = oneOf(a);
+            b = oneOf(b);
+            if (a == null || b == null) {
+                return null;
+            }
+        }
+        java.util.Map<String, com.legend.compiler.element.type.ExprType> bindings = new java.util.LinkedHashMap<>();
+        bindings.put("lite__a", a.info());
+        bindings.put("lite__b", b.info());
+        String text = operator.equals("eq") ? "eq($lite__a, $lite__b)" : "$lite__a == $lite__b";
+        com.legend.protocol.spec.ValueSpecification parsed = com.legend.compiler.NameResolver.resolveQuery(
+                com.legend.parser.SpecParser.parse(text, com.legend.parser.GrammarLevel.LEGEND_LITE));
+        // typed with the read in its place, then the row in the read's place
+        TypedSpec typedCondition = substituted(specs.typeExpression(parsed, bindings),
+                java.util.Map.of("lite__a", a, "lite__b", b));
+        return oneRow(replace(typedCondition, read, row), row);
+    }
+
+    /** {@code v} as one value: itself where it is at most one, the element of a literal list of one; else null. */
+    private static @com.legend.base.Nullable TypedSpec oneOf(TypedSpec v) {
+        if (v instanceof com.legend.compiler.spec.typed.TypedCollection c) {
+            return c.elements().size() == 1 ? oneOf(c.elements().get(0)) : null;
+        }
+        return v.info().multiplicity() instanceof com.legend.compiler.element.type.Multiplicity.Bounded b
+                && b.upper() != null && b.upper() <= 1 ? v : null;
     }
 
     /** {@code [w0, w1, ...] == [p0, p1, ...]} as {@code w0 == p0 && w1 == p1 && ...}: exact where the lists are of
