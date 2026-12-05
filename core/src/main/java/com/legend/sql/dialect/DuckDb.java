@@ -1275,13 +1275,26 @@ public class DuckDb extends AnsiSqlRenderer {
      */
     @Override
     protected SqlWriter variantElements(SqlWriter writer, List<SqlExpr> args) {
-        writer.append("list_extract(list_transform([CAST(");
-        if (storedVariant(args.get(0))) {
-            navigated(writer, args.get(0));
-        } else {
-            writer.expr(args.get(0), 0);
+        if (args.get(0) instanceof SqlExpr.Call inner && inner.fn() == SqlFn.VARIANT_ELEMENTS) {
+            // the elements of a Variant's elements ($v->toMany(@Variant)->flatten(~c), whose flatten takes the
+            // elements of its input): the inner is a JSON[] or NULL, which as JSON is an array or NULL, whose elements
+            // are the same list -- the check written once (lean SQL on DuckDB, 2026-12-05)
+            return writer.expr(inner, 0);
         }
-        return writer.append(" AS JSON)], __vj -> CASE WHEN json_type(__vj) = 'ARRAY' THEN CAST(json_extract(__vj,")
+        writer.append("list_extract(list_transform([");
+        if (args.get(0) instanceof SqlExpr.Cast c && c.target() == com.legend.sql.SqlType.Scalar.JSON) {
+            // a value cast to JSON already: CAST AS JSON passes JSON through untouched, so a second is the same value
+            writer.expr(args.get(0), 0);
+        } else {
+            writer.append("CAST(");
+            if (storedVariant(args.get(0))) {
+                navigated(writer, args.get(0));
+            } else {
+                writer.expr(args.get(0), 0);
+            }
+            writer.append(" AS JSON)");
+        }
+        return writer.append("], __vj -> CASE WHEN json_type(__vj) = 'ARRAY' THEN CAST(json_extract(__vj,")
                 .append(" '$[*]') AS JSON[]) WHEN __vj IS NULL OR json_type(__vj) = 'NULL' THEN NULL ELSE")
                 .append(" error('Expect variant that contains an ''ARRAY'', but got ''' || json_type(__vj) || '''')")
                 .append(" END), 1)");
