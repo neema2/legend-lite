@@ -274,7 +274,7 @@ fixes, by the audit's numbering:
     chain ending in `first()` declares `s::Firm[0..1]` and one in `toOne()` `[1]`, and an extent `[*]`
     (`GraphAnswerTypeTest.aChainThatEndsInOneObjectDeclaresItsMultiplicity`).
 
-**The focused round:** @AUDITROUND@
+**The focused round:** on 25608e61, 85 of 85 green: //core:core_tests, :edge_tests, :guardrails; //test-runner:guardrails, runner_tests_integration; //compatibility/test-runner:guardrails, :tests, :tests_as_legend_engine; //spec:spec_tests, corpus_duckdb, corpus_h2, lean_sql_corpus_duckdb; //pct:pct_duckdb, pct_duckdb_lite, pct_h2, pct_sqlite, pct_channel_b, pct_channel_b_h2, pct_channel_b_sqlite, pct_channel_b_ledger_test, pct_discipline; //parser-equivalence:update_ratchets_test, parser_parity. Against 4a6ac4e0: no verdict moves (corpus DuckDB pass 2207 / unwitnessed 75 / fail 276 / accepted 50, H2 2078 / 75 / 411 / 44, the fail rosters untouched; the accepted rosters' witnesses re-pinned, 24 rows a lane, none leaving). Pins: none moved up but the parser floor 3417 -> 3426 (the standing word); one new pin, the not-pinned-yet list's size, 9. The first round on these fixes caught four guards (the edition read in CastChecker twice, a sort in the referee's digest, 2 lines in AssertConditions, a second call into the edition rows); each was fixed in the code, none moved. Net since main: +2195 / -350 over 114 files (324 of the lines are channel A's whole pins).
 
 ## How it was measured
 
