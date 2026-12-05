@@ -295,21 +295,6 @@ public final class SideShapes {
     }
 
     private static String objectsShape(Rows rows) {
-        if (rows.rows().size() != 1 || rows.rows().get(0).get(0) instanceof String one && one.startsWith("{")) {
-            // the product's answer (a side planned as a statement of the program, piece 2's spike): one object per
-            // row, read as the objects' array
-            StringBuilder array = new StringBuilder("[");
-            for (List<Object> row : rows.rows()) {
-                if (row.get(0) == null) {
-                    continue;
-                }
-                if (array.length() > 1) {
-                    array.append(',');
-                }
-                array.append((String) row.get(0));
-            }
-            return array.append(']').toString();
-        }
         if (rows.rows().size() != 1) {
             throw new IllegalStateException("a graph fetch side's statement answered " + rows.rows().size()
                     + " rows: its objects' array is one row");

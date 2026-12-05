@@ -188,8 +188,10 @@ public final class TestDoor {
             com.legend.testexecutionplan.Edge edge,
             com.legend.database.PlanStyle style,
             com.legend.testexecutionplan.BodyFacts facts) {
-        return planned(Written.asGiven(body, asserts), runtime, features, asserts, systemRouted, stores, edge, style,
-                facts);
+        // the body as the test planner WRITES it: a host judge's asserts as statements whose answers their verdicts
+        // read (piece 2A's spike); any other judge's as given
+        Written written = asserts instanceof HostAsserts host ? host.write(body) : Written.asGiven(body, asserts);
+        return planned(written, runtime, features, asserts, systemRouted, stores, edge, style, facts);
     }
 
     /** {@link #planned}, over the body as the test planner wrote it ({@link Written}). */

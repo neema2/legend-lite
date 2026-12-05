@@ -178,6 +178,10 @@ public final class HostSides {
      *       instances lowers the same either way. Written there. A side of instances ({@code Any} included): an
      *       instance's keys or identity as the side's value has no product answer (the audit's cause D; out of this
      *       spike's scope). Not written.</li>
+     *   <li>(not an input, the side's TYPE) a side of instances -- a class's, a list carrier's ({@code List},
+     *       {@code Pair}), {@code Any} -- on any lane: the product answers an instance's values as rows, not the
+     *       instance (its keys, its identity, a carrier's order: the audit's causes D and E, a product build or a
+     *       ruling this spike does not make). Not written.</li>
      *   <li>{@code at} (a side's own environment) and {@code lets} (lets of its own): a written statement has the
      *       program's environment and lets alone. Not written.</li>
      * </ul>
@@ -188,7 +192,8 @@ public final class HostSides {
         // carried with it, BodyPlanner.lowerAndPrepare); a side of any other type is the same statement either way
         boolean instances = type instanceof com.legend.compiler.element.type.Type.ClassType
                 || com.legend.compiler.element.type.PlatformTypes.isAny(type);
-        String why = a.identity() && instances ? "identity (instances)" : a.fold() == Fold.MESSAGE ? "fold MESSAGE"
+        String why = instances ? (a.identity() ? "identity (instances)" : "instances")
+                : a.fold() == Fold.MESSAGE ? "fold MESSAGE"
                 : a.at() != null ? "at" : !a.lets().isEmpty() ? "lets" : null;
         SpikeUnwritten.note(name, why == null ? "written" : why);
         return why == null;
