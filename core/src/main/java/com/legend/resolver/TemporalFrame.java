@@ -1633,6 +1633,10 @@ final class TemporalFrame {
             return n;
         }
         return switch (n) {
+            case TypedJoin j when j.prefix().map(spared::contains).orElse(false) -> new TypedJoin(
+                    applyJoinTemporalFilters(j.left(), cs, navPrefixToClass, navPrefixToChain, midPrefixToChain,
+                            midPrefixToDim),
+                    j.right(), j.kind(), j.condition(), j.prefix(), j.frameName(), j.info(), j.userCondition());
             case TypedJoin j -> {
                 TypedSpec right = j.right();
                 String navClass = j.prefix()
@@ -2279,6 +2283,27 @@ final class TemporalFrame {
         Map<String, String> chains = new java.util.LinkedHashMap<>();
         heads.chains().forEach((prefix, head) -> chains.put(prefix, chainKey + "." + head));
         return applyJoinTemporalFilters(pipe, target, Map.of(), Map.of(), chains, heads.dims());
+    }
+
+    /** The join slots {@link #applyJoinTemporalFilters} leaves as they are, while {@link #rootJoinTemporalFilters} runs:
+     *  a target's dated embedded heads', stamped by their own date already. */
+    private Set<String> spared = Set.of();
+
+    /** A navigation target's join slots stamped by this frame's context (its root's), but its dated embedded heads'
+     *  slots, which the target's materialization stamped by their own date already
+     *  ({@code NavMaterializer.navTargetMaterialized}): the root's date stamped them a second time and narrowed the
+     *  answer (the round-3 audit of 2026-12-05, S2: Widget v1 became null under a temporal root). The routes that
+     *  stamp a materialized target again by the root: the extra identity of a hop, the navigate-slot chain, a union's
+     *  first hop, the element reroutes, and the association route's second pass. */
+    TypedSpec rootJoinTemporalFilters(TypedSpec pipe, ClassSource target, Map<String, String> slotPrefixes,
+            String chainKey) {
+        Set<String> before = spared;
+        spared = datedEmbeddedSlotPrefixes(target, slotPrefixes, chainKey);
+        try {
+            return applyJoinTemporalFilters(pipe, target, Map.of());
+        } finally {
+            spared = before;
+        }
     }
 
     /** The prefixes of the join slots {@link #stampDatedEmbeddedHeads} stamps by their head's own date: a hop that

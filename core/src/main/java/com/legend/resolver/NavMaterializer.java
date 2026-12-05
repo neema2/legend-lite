@@ -494,8 +494,7 @@ final class NavMaterializer {
             NavMat mat = navTargetMaterialized(temporal, target, mappingFqn, targetCls,
                     t.scope(), tails, subChain, hopCtx);
             TypedSpec tPipe = temporal.temporalTargetPipe(t, target, subChain,
-                    temporal.applyJoinTemporalFilters(mat.pipeline(), target,
-                            Map.of()));
+                    temporal.rootJoinTemporalFilters(mat.pipeline(), target, mat.slotPrefixes(), subChain));
             tPipe = synthetics.applyToPipe(head, tPipe, (p, pred) ->
                     CorrelatedSubselects.predFilteredPipe(p, target,
                             mat.slotPrefixes(), mat.subNavs(), pred, mappingFqn));

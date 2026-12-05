@@ -1034,7 +1034,8 @@ final class AssociationJoins {
         // audit 10: the target pipeline's OWN materialized slot joins to
         // milestoned tables filter by the temporal context too (every
         // milestoned table alias filters — the dead wall this replaces)
-        tPipe = temporal.targetJoinTemporalFilters(tPipe, target, tMat.slotPrefixes(), chainKey);
+        // (its heads stamped by their own date in the first pass, basePipe: spared here, not stamped twice)
+        tPipe = temporal.rootJoinTemporalFilters(tPipe, target, tMat.slotPrefixes(), chainKey);
         tPipe = synthetics.applyToPipe(head, tPipe, (p, pred) ->
                 CorrelatedSubselects.predFilteredPipe(p, target, tMat.slotPrefixes(),
                         nestedSubNavs, pred, cs.mappingFqn()));

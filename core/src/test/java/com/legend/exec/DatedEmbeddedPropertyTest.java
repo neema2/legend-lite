@@ -199,6 +199,12 @@ class DatedEmbeddedPropertyTest {
                 + ".description == 'Widget v1'))->project(~[id: q|$q.qid])", List.of(List.of(1L)));
         cases.put("|p::Q.all()->filter(q|$q.products(%2021-01-01)->exists(p|$p.productDescription(%2016-06-01)"
                 + ".description == 'Widget v2'))->project(~[id: q|$q.qid])", List.of());
+        // (b) a temporal root over an EXTRA identity of a dated hop (the same hop read at two dates): the second
+        // identity's head was stamped by its own date and again by the root's, and answered null (the round-3 audit, S2)
+        cases.put("|p::S.all(%2021-01-01)->project(~[id: s|$s.id,"
+                + " a: s|$s.product(%2021-01-01).productDescription(%2016-06-01).description,"
+                + " b: s|$s.product(%2016-06-01).productDescription(%2016-06-01).description])->sort(~id->ascending())",
+                List.of(List.of(1L, "Widget v1", "Widget v1"), List.of(2L, "Gadget", "Gadget")));
         List<String> wrong = wrongOf(ROUTES_MODEL, cases);
         // (c) a graph fetch's child: the head under the hop product (dated %2021 by the root) reads its own %2016
         String tree = "#{p::S{id, product{productId, productDescription(%2016-06-01){description}}}}#";
@@ -212,10 +218,27 @@ class DatedEmbeddedPropertyTest {
                 }
             }
         }
-        // (a) two dated hops ($r.sale(%d).product(%d).productDescription(%d)) and a dotted membership over a to-many
-        // ($q.products(%d).productDescription(%d).description->contains(..)) are refused by name before and after:
-        // "multi-hop navigation ... through an embedded/slot head is not supported yet", "set membership over the
-        // multi-hop to-many navigation ... is not supported yet"
+        // (a) two dated hops and a dotted membership over a to-many are refused by name, before and after: neither can
+        // carry a dated head today
+        Map<String, String> refused = new LinkedHashMap<>();
+        refused.put("|p::R.all()->project(~[id: r|$r.rid,"
+                + " d: r|$r.sale(%2021-01-01).product(%2021-01-01).productDescription(%2016-06-01).description])",
+                "through an embedded/slot head is not supported yet");
+        refused.put("|p::Q.all()->filter(q|$q.products(%2021-01-01).productDescription(%2016-06-01).description"
+                + "->contains('Widget v1'))->project(~[id: q|$q.qid])", "set membership over the multi-hop to-many");
+        for (var backend : TestBackends.inProcess()) {
+            for (Map.Entry<String, String> r : refused.entrySet()) {
+                try (Connection connection = backend.open()) {
+                    wrong.add(backend.type() + ": " + r.getKey() + " answered "
+                            + Lean.established(ROUTES_MODEL.formatted(backend.type()), r.getKey(), "p::RT", connection)
+                                    .rows());
+                } catch (com.legend.error.NotImplementedException e) {
+                    if (!String.valueOf(e.getMessage()).contains(r.getValue())) {
+                        wrong.add(backend.type() + ": " + r.getKey() + " refused otherwise: " + e.getMessage());
+                    }
+                }
+            }
+        }
         assertEquals(List.of(), wrong, "every case on every database");
     }
 
