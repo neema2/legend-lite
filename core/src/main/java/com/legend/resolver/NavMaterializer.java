@@ -293,8 +293,11 @@ final class NavMaterializer {
                 putUnderEmbedded(subTree, t.bindings(), t.rowVar(), embPath, prop, sn);
             }
         }
-        TypedSpec pipe = stampSlotTargets(temporal, t, matM, slotCtx,
-                chainPrefix);
+        // (a dated embedded head's own date, where the hop has no context to stamp its slots by: a hop that has one
+        // stamps every slot by it, the head's own date not read -- a known gap, docs/records/product-fixes-2026-12-05)
+        TypedSpec pipe = slotCtx.isEmpty()
+                ? temporal.stampDatedEmbeddedHeads(matM.pipeline(), t, matM.slotPrefixes(), chainPrefix)
+                : stampSlotTargets(temporal, t, matM, slotCtx, chainPrefix);
         pipe = foldAssocSubs(temporal, t, pipe, subTree, assocSubLeaves,
                 assocSubTails, chainPrefix);
         pipe = foldExtraSubIdentities(temporal, mappingFqn, t, pipe, subTree,

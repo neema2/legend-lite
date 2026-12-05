@@ -1,0 +1,107 @@
+// Copyright 2026 Legend Contributors
+// SPDX-License-Identifier: Apache-2.0
+
+package com.legend.exec;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import com.legend.testbackend.TestBackends;
+import com.legend.testing.Lean;
+
+import java.sql.Connection;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+import org.junit.jupiter.api.Test;
+
+/**
+ * A DATED EMBEDDED PROPERTY READS THE VERSION OF ITS DATE (2026-12-05; found by the honest-verdicts spike, which seeded
+ * data into {@code aggregationAware testRewriteWithMilestonedDescriptionPropertyAccess}: lite joined every version of
+ * the description, where legend-engine's SQL and Pure take the one valid on the date). {@code productDescription} is
+ * an EMBEDDED block of the Product set, {@code productDescription(description: @PDJ | PD.DESCR)}, whose class is
+ * business-temporal and whose table is milestoned; {@code $p.productDescription(%2021-01-01)} is the version valid on
+ * that day ({@code from_z <= d < thru_z}): for 901, {@code Widget v2} alone.
+ *
+ * <p>The join slot the block reads took no date when the class it hangs off is not temporal: at the root, the
+ * resolver's temporal pass returned before it looked at the head's own date ({@code TemporalFrame
+ * .applyJoinTemporalFilters}); one navigation deep ({@code $s.product.productDescription(d)}), the target's slots were
+ * stamped by the hop's context alone, none for an undated hop ({@code TemporalFrame.stampDatedEmbeddedHeads}).
+ *
+ * <p>Measured before (2026-12-05, DuckDB): every case below answered {@code Widget v1} beside {@code Widget v2}.
+ */
+class DatedEmbeddedPropertyTest {
+
+    private static final String MODEL = """
+            ###Pure
+            Class p::S { id: Integer[1]; product: p::P[0..1]; }
+            Class p::P { productId: Integer[1]; productDescription: p::D[0..1]; }
+            Class <<temporal.businesstemporal>> p::D { description: String[1]; }
+            ###Relational
+            Database p::DB (
+              Table ST (ID INTEGER PRIMARY KEY, PID INTEGER)
+              Table PT (PROD_ID INTEGER PRIMARY KEY)
+              Table PD (
+                milestoning(business(BUS_FROM=from_z, BUS_THRU=thru_z))
+                from_z TIMESTAMP PRIMARY KEY, thru_z TIMESTAMP, PROD_ID INTEGER PRIMARY KEY, DESCR VARCHAR(200))
+              Join SP (ST.PID = PT.PROD_ID)
+              Join PDJ (PT.PROD_ID = PD.PROD_ID)
+            )
+            ###Mapping
+            Mapping p::M (
+              p::S: Relational { ~mainTable [p::DB] ST id: ST.ID, product: [p::DB]@SP }
+              p::P: Relational { ~mainTable [p::DB] PT productId: PT.PROD_ID,
+                  productDescription ( description: [p::DB]@PDJ | PD.DESCR ) }
+            )
+            ###Connection
+            RelationalDatabaseConnection p::C { store: p::DB; type: %s;
+                specification: LocalH2 { testDataSetupCSV: 'default\\nST\\nID,PID\\n1,901\\n2,902\\n3,903\\n---\\ndefault\\nPT\\nPROD_ID\\n901\\n902\\n903\\n---\\ndefault\\nPD\\nfrom_z,thru_z,PROD_ID,DESCR\\n2020-01-01 00:00:00,9999-12-31 00:00:00,901,Widget v2\\n2015-01-01 00:00:00,2020-01-01 00:00:00,901,Widget v1\\n2015-01-01 00:00:00,9999-12-31 00:00:00,902,Gadget\\n'; };
+                auth: DefaultH2; }
+            ###Runtime
+            Runtime p::RT { mappings: [p::M]; connections: [ p::DB: [ c0: p::C ] ]; }
+            """;
+
+    @Test
+    void theHeadsDateSelectsTheVersionAtTheRootAndOneNavigationDeep() throws Exception {
+        List<Object> onTheDay = new ArrayList<>();
+        onTheDay.add(List.of(1L, "Widget v2"));
+        onTheDay.add(List.of(2L, "Gadget"));
+        onTheDay.add(java.util.Arrays.asList(3L, null));
+        Map<String, Object> cases = new LinkedHashMap<>();
+        cases.put("|p::P.all()->project(~[id: p|$p.productId - 900, d: p|$p.productDescription(%2021-01-01).description])"
+                + "->sort(~id->ascending())", onTheDay);
+        cases.put("|p::S.all()->project(~[id: s|$s.id, d: s|$s.product.productDescription(%2021-01-01).description])"
+                + "->sort(~id->ascending())", onTheDay);
+        cases.put("|let date = %2021-01-01; p::S.all()->project(~[id: s|$s.id,"
+                + " d: s|$s.product.productDescription($date).description])->sort(~id->ascending());", onTheDay);
+        // an earlier day reads the earlier version
+        List<Object> earlier = new ArrayList<>();
+        earlier.add(List.of(1L, "Widget v1"));
+        earlier.add(List.of(2L, "Gadget"));
+        earlier.add(java.util.Arrays.asList(3L, null));
+        cases.put("|p::S.all()->project(~[id: s|$s.id, d: s|$s.product.productDescription(%2016-06-01).description])"
+                + "->sort(~id->ascending())", earlier);
+        // grouped by it, as the aggregation-aware test groups
+        cases.put("|p::S.all()->groupBy([x|$x.product.productId, x|$x.product.productDescription(%2021-01-01)"
+                + ".description], [agg(x|$x.id, y|$y->count())], ['pid', 'd', 'c'])->sort('pid')",
+                List.of(List.of(901L, "Widget v2", 1L), List.of(902L, "Gadget", 1L),
+                        java.util.Arrays.asList(903L, null, 1L)));
+        List<String> wrong = new ArrayList<>();
+        for (var backend : TestBackends.inProcess()) {
+            String model = MODEL.formatted(backend.type());
+            for (Map.Entry<String, Object> c : cases.entrySet()) {
+                try (Connection connection = backend.open()) {
+                    Lean.Result r = Lean.established(model, c.getKey(), "p::RT", connection);
+                    if (!c.getValue().equals(r.rows())) {
+                        wrong.add(backend.type() + ": " + c.getKey() + " -> " + r.rows());
+                    }
+                } catch (RuntimeException e) {
+                    wrong.add(backend.type() + ": " + c.getKey() + " -> " + e.getClass().getSimpleName() + ": "
+                            + String.valueOf(e.getMessage()).lines().findFirst().orElse(""));
+                }
+            }
+        }
+        assertEquals(List.of(), wrong, "every case on every database");
+    }
+}

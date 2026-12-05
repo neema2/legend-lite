@@ -1624,8 +1624,12 @@ final class TemporalFrame {
         // property-function dates (specs) — those still apply
         // (a non-temporal root navigating $p.firm(%d) filters firm's
         // versions; audit: the lifted union navigate joined unfiltered)
+        // ... and a dated embedded head's join slot carries its own date (datedEmbeddedMidSlots: a mid slot whose
+        // chain has a spec) whatever the root's context: it is stamped (2026-12-05: under a root that is not temporal
+        // the head's date was dropped here)
         if (root.isEmpty()
-                && (navPrefixToClass.isEmpty() || specs.isEmpty())) {
+                && (navPrefixToClass.isEmpty() || specs.isEmpty())
+                && midPrefixToChain.values().stream().noneMatch(specs::containsKey)) {
             return n;
         }
         return switch (n) {
@@ -2228,6 +2232,43 @@ final class TemporalFrame {
                 }
             }
         }
+    }
+
+    /**
+     * A NAVIGATION TARGET'S OWN DATED EMBEDDED HEADS (2026-12-05; the honest-verdicts spike's seeded
+     * {@code aggregationAware testRewriteWithMilestonedDescriptionPropertyAccess}):
+     * {@code $x.product.productDescription(%2021-01-01).description}, where {@code productDescription} is an embedded
+     * block of the Product set whose join reaches a milestoned table. The target's pipeline is materialized for the
+     * hop ({@code NavMaterializer.navTargetMaterialized}), and its join slots were stamped only by the HOP's context
+     * -- none for an undated hop to a class that is not temporal -- so the head's explicit date was dropped and every
+     * version of the description joined (Widget v1 beside Widget v2). The root's rule is the same step
+     * ({@link #datedEmbeddedMidSlots}, called by the store resolver over the root's bindings); here it runs over the
+     * target's, with the specs under {@code chainPrefix} keyed as the target's own ({@code product.productDescription}
+     * as {@code productDescription}), and stamps those join slots alone: nothing else of the pipeline is stamped
+     * again (the frame's root context is none).
+     */
+    TypedSpec stampDatedEmbeddedHeads(TypedSpec pipe, ClassSource target, Map<String, String> slotPrefixes,
+            @com.legend.base.Nullable String chainPrefix) {
+        if (chainPrefix == null) {
+            return pipe;
+        }
+        Map<String, TemporalSpec> own = new java.util.LinkedHashMap<>();
+        specs.forEach((chain, spec) -> {
+            if (chain.startsWith(chainPrefix + ".")) {
+                own.put(chain.substring(chainPrefix.length() + 1), spec);
+            }
+        });
+        if (own.isEmpty()) {
+            return pipe;
+        }
+        TemporalFrame targets = new TemporalFrame(ctx, sources, TemporalContext.NONE, own, letEnv);
+        Map<String, String> midPrefixToChain = new java.util.LinkedHashMap<>();
+        Map<String, MilestoningStrategy> midPrefixToDim = new java.util.LinkedHashMap<>();
+        targets.datedEmbeddedMidSlots(target, Map.of(), slotPrefixes, Pipelines.slotAliases(target.pipeline()),
+                midPrefixToChain, midPrefixToDim);
+        return midPrefixToChain.isEmpty() ? pipe
+                : targets.applyJoinTemporalFilters(pipe, target, Map.of(), Map.of(), midPrefixToChain,
+                        midPrefixToDim);
     }
 
     /**
