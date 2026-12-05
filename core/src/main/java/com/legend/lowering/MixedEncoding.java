@@ -800,8 +800,12 @@ final class MixedEncoding {
             // it as a fact the reader presents the instant at -- a subsecond literal's digit count, else the
             // second (as the spelling carrier spelled a computed or whole-second DateTime at ISO_LOCAL; the
             // Snowflake lane's five date winners read back at nine digits, 2026-10-23)
-            String kind = e instanceof TypedCDate cd && cd.value() instanceof PureDateLiteral.DateWithSubsecond d
-                    ? "DateTime(" + d.subsecond().length() + ")" : "DateTime";
+            // (the datetime-precision spike: a computed value's stated digits too; an unstated one has no kind and the
+            // selection is refused by its caller, never presented at the second)
+            String kind = dateTimeKind(e, true);
+            if (kind == null) {
+                return false;
+            }
             candidates.add(new SqlExpr.Tagged.Candidate(kind, SqlType.Scalar.TIMESTAMP, x));
             return true;
         }
