@@ -312,9 +312,14 @@ final class SetupTextReader {
                     // a GLOBAL temporary table is every session's; the tree's temporary table is the session's own
                     throw new Unread("CREATE GLOBAL TEMPORARY TABLE (the tree's temporary table is the session's own)");
                 }
-                if (peek().word("temporary") || peek().word("local")) {
-                    // H2's CREATE [LOCAL] TEMPORARY TABLE
-                    accept("local");
+                if (peek().word("temporary")) {
+                    // H2 makes a bare CREATE TEMPORARY TABLE a GLOBAL one (H2 2.5.252's parser; H2.java agrees): every
+                    // session's, where the tree's temporary table is the session's own (the confirming audit)
+                    throw new Unread("CREATE TEMPORARY TABLE, which H2 makes GLOBAL (the tree's temporary table is the"
+                            + " session's own: write CREATE LOCAL TEMPORARY TABLE)");
+                }
+                if (accept("local")) {
+                    // H2's CREATE LOCAL TEMPORARY TABLE: the session's own
                     expect("temporary");
                     expect("table");
                     return createTable(true);

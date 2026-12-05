@@ -88,7 +88,10 @@ class TestRunnerArchitectureTest {
 
     /** THE READER OF H2'S TEXT IS THE TEST PLANNER'S ALONE (the setup-SQL build, 2026-12-05; the spike audit's 1a and
      *  1b): {@code testplan.SetupTextReader} is reached from {@code testplan.ForeignSql} alone, which only the test planner's
-     *  effect and seed planning call -- never a second SQL reader of the product. */
+     *  effect and seed planning call -- never a second SQL reader of the product. ForeignSql's nested classes (its
+     *  {@code Body}, its {@code Placed} records) are ForeignSql: the exemption names them, never another class (ruling
+     *  7's build, 2026-12-05, which moved a body's statements into {@code ForeignSql.Body}; the confirming audit's
+     *  note, the same day). */
     @Test
     void theReaderOfSetupTextIsTheTestPlannersAlone() {
         noClasses()

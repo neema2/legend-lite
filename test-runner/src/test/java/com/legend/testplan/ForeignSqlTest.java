@@ -63,6 +63,8 @@ class ForeignSqlTest {
                 // the audit of the setup-SQL build, its S1: every partial read refused by name
                 "Create Table T(t TIMESTAMP(7))", "Create Table T(t TIMESTAMP(8))",
                 "Create global temporary table T(id INT)",
+                // the confirming audit: H2 makes a bare CREATE TEMPORARY TABLE a GLOBAL one
+                "Create temporary table T(id INT)",
                 "insert into T values (CAST('2014-12-04 15:22:23' AS TIMESTAMP(9)))",
                 "insert into T values (CAST('a' AS VARCHAR(10)))", "insert into T values (CAST(1.5 AS FLOAT(24)))",
                 "insert into T values (CAST('10:00:00' AS TIME))",
@@ -73,6 +75,8 @@ class ForeignSqlTest {
                     () -> ForeignSql.placed(s, "H2", DatabaseType.DuckDB), s);
             assertTrue(e.getMessage().contains("does not read"), e.getMessage());
         }
+        // the session's own temporary table is read
+        assertTrue(((SqlDdl.CreateTable) ddl("Create local temporary table T(id INT)")).temporary());
         // six digits, or zeros past them, are kept by the tree's TIMESTAMP
         assertInstanceOf(SetupTextReader.Read.Insert.class,
                 read("insert into T values (TIMESTAMP '2014-12-04 15:22:23.123456000')"));
@@ -150,6 +154,22 @@ class ForeignSqlTest {
         // legend-engine's meaning sends the same value whole
         assertTrue(body.sent("insert into T (id, ts) values (1, '2014-12-04 15:22:23.123456789')", "H2", HELD)
                 .contains("123456789"));
+    }
+
+    /** The confirming audit's lite exception, closed by refusal: under lite's and legend-pure's meaning a value finer
+     *  than the target's TIMESTAMP keeps, into a table whose declaration the body does not hold, is refused by name --
+     *  lite never cuts what it cannot see; legend-engine's meaning sends it whole. */
+    @Test
+    void underEveryDigitAFineValueIntoATableTheBodyDidNotDeclareIsRefusedByName() {
+        String insert = "insert into U (id, ts) values (1, '2014-12-04 15:22:23.123456789')";
+        ForeignSql.Body body = new ForeignSql.Body(DatabaseType.Postgres, new com.legend.sql.dialect.Postgres());
+        com.legend.error.DataError e = assertThrows(com.legend.error.DataError.class,
+                () -> body.sent(insert, "H2", EVERY));
+        assertTrue(e.getMessage().contains("did not declare") && e.getMessage().contains("keeps 6")
+                && e.getMessage().contains("S181"), e.getMessage());
+        assertTrue(body.sent("insert into U (id, ts) values (1, '2014-12-04 15:22:23.123456')", "H2", EVERY)
+                .contains("123456"));
+        assertTrue(body.sent(insert, "H2", HELD).contains("123456789"));
     }
 
     /** Part 4: a schema's drop takes what it holds on every database that reads it; MariaDB's and MySQL's schema is a

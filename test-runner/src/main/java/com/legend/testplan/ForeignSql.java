@@ -204,6 +204,10 @@ final class ForeignSql {
         private void check(SetupTextReader.Read.Insert insert) {
             List<SetupTextReader.Column> declared = tables.get(insert.table());
             if (declared == null) {
+                // a table this body's raw text did not create: its columns are not seen here, so a value finer than the
+                // target's TIMESTAMP keeps is refused by name wherever it is written -- lite never cuts what it cannot
+                // see (the confirming audit of the setup-SQL build: the lite exception closed by refusal)
+                refuseUnseen(insert);
                 return;
             }
             List<String> names = new ArrayList<>(insert.columns());
@@ -226,6 +230,22 @@ final class ForeignSql {
                         throw new com.legend.error.DataError("the table " + insert.table() + "'s column " + names.get(i)
                                 + " is " + kind + ", which keeps " + kept + " fraction digits on " + target.name()
                                 + ", and its data holds '" + text + "', of " + digits + ": refused, never cut (S181)");
+                    }
+                }
+            }
+        }
+
+        /** Each value of {@code insert} written as a date-time string with more digits of a second than the target's
+         *  TIMESTAMP keeps, into a table whose declaration this body does not hold: refused by name. */
+        private void refuseUnseen(SetupTextReader.Read.Insert insert) {
+            int kept = dialect.timestampColumnDigits();
+            for (List<@com.legend.base.Nullable String> row : insert.texts()) {
+                for (String text : row) {
+                    if (text != null && ISO.matcher(text).matches() && fractionDigits(text) > kept) {
+                        throw new com.legend.error.DataError("the table " + insert.table() + ", whose columns this"
+                                + " body's setup did not declare, is given '" + text + "', of " + fractionDigits(text)
+                                + " fraction digits, where a TIMESTAMP keeps " + kept + " on " + target.name()
+                                + ": refused, never cut (S181)");
                     }
                 }
             }
