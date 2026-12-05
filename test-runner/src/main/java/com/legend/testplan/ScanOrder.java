@@ -42,8 +42,16 @@ public final class ScanOrder {
     /** The query with the deterministic scan-order key applied where
      * the shape needs and permits it; identity otherwise. */
     public static SqlQuery stabilize(SqlQuery q) {
+        // MEASURE ONLY (piece 2A's spike, round 2, item 8; never for landing): the feature retired for both judges
+        // where LEGEND_SPIKE_NO_SCANORDER is set, to list what moves
+        if (RETIRED) {
+            return q;
+        }
         return stabilize(q, java.util.Set.of());
     }
+
+    /** Whether the measure retires the feature (item 8). */
+    private static final boolean RETIRED = System.getenv("LEGEND_SPIKE_NO_SCANORDER") != null;
 
     /** {@link #stabilize(SqlQuery)} inside a statement whose CTEs are named by {@code frames}: a table source that
      *  names one of them is that frame, not a base-table scan -- it has no rowid (the plan path program's step 6,
