@@ -174,6 +174,12 @@ public class ClickHouse extends AnsiSqlRenderer {
                 + " legend_index");
     }
 
+    /** {@inheritDoc} 9: its DateTime64(9) keeps nanoseconds (ruling 7, 2026-12-05). */
+    @Override
+    public int finestTimestampDigits() {
+        return 9;
+    }
+
     /** {@inheritDoc} 0: its {@code TIMESTAMP} column is a {@code DateTime}, of whole seconds (S181, A7, 2026-11-10). */
     @Override
     public int timestampColumnDigits() {

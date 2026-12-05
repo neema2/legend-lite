@@ -174,6 +174,12 @@ public class SQLite extends AnsiSqlRenderer {
         return 9;
     }
 
+    /** {@inheritDoc} 9: its date-time is ISO text, nine digits checked (ruling 7, 2026-12-05). */
+    @Override
+    public int finestTimestampDigits() {
+        return 9;
+    }
+
     /** {@inheritDoc} 9: a date-time column is TEXT, every digit kept (S181, A7, 2026-11-10). */
     @Override
     public int timestampColumnDigits() {

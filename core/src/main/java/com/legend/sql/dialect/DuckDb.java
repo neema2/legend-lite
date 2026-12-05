@@ -82,6 +82,12 @@ public class DuckDb extends AnsiSqlRenderer {
         return 9;
     }
 
+    /** {@inheritDoc} 9: its TIMESTAMP_NS keeps nanoseconds (ruling 7, 2026-12-05). */
+    @Override
+    public int finestTimestampDigits() {
+        return 9;
+    }
+
     /** {@inheritDoc} 6: its {@code TIMESTAMP} keeps microseconds (measured: a finer digit is cut) (S181, A7, 2026-11-10). */
     @Override
     public int timestampColumnDigits() {

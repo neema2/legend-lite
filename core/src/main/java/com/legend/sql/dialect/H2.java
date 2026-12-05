@@ -90,6 +90,12 @@ public class H2 extends AnsiSqlRenderer {
         return 9;
     }
 
+    /** {@inheritDoc} 9: its TIMESTAMP(9) keeps nanoseconds (ruling 7, 2026-12-05). */
+    @Override
+    public int finestTimestampDigits() {
+        return 9;
+    }
+
     /** {@inheritDoc} 6: its {@code TIMESTAMP}'s default precision (measured on 2.5.252: a finer digit is rounded) (S181, A7, 2026-11-10). */
     @Override
     public int timestampColumnDigits() {

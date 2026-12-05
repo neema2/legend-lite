@@ -78,6 +78,12 @@ public class Snowflake extends AnsiSqlRenderer {
         return 9;
     }
 
+    /** {@inheritDoc} 9: its TIMESTAMP_NTZ(9) keeps nanoseconds (ruling 7, 2026-12-05). */
+    @Override
+    public int finestTimestampDigits() {
+        return 9;
+    }
+
     /** {@inheritDoc} 9: its date-time column is a {@code TIMESTAMP_NTZ}, of nine digits (S181, A7, 2026-11-10). */
     @Override
     public int timestampColumnDigits() {

@@ -123,6 +123,12 @@ public class Trino extends AnsiSqlRenderer {
                 + " legend_ord)");
     }
 
+    /** {@inheritDoc} 9: its TIMESTAMP(9) keeps nanoseconds (ruling 7, 2026-12-05). */
+    @Override
+    public int finestTimestampDigits() {
+        return 9;
+    }
+
     /** {@inheritDoc} 6: its date-time column is a {@code TIMESTAMP(6)} (S181, A7, 2026-11-10). */
     @Override
     public int timestampColumnDigits() {

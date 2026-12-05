@@ -61,10 +61,9 @@ public interface SqlDialect {
     /** The digits of a second the database's finest date-time keeps ({@code SqlDdl.ColumnType.Kind.TIMESTAMP_FINEST}):
      *  nine where the database has a nanosecond type; a database whose finest keeps fewer states its own (ruling 7, the
      *  setup-SQL build, 2026-12-05: a value finer than this is refused in lite's and legend-pure's code, and held as the
-     *  database holds it in legend-engine's). */
-    default int finestTimestampDigits() {
-        return 9;
-    }
+     *  database holds it in legend-engine's). Abstract, as {@link #timestampColumnDigits} is (invariant 4: no default;
+     *  the confirming audit of the setup-SQL build). */
+    int finestTimestampDigits();
 
     /**
      * How a raise this dialect keeps in the SESSION is read back after a statement fails (C2, 2026-11-12, D4: the charter's
