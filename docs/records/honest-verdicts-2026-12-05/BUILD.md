@@ -205,6 +205,72 @@ Commit 9579db6a, approved by the orchestrator as its own commit.
     JSON envelope of a graph answer, which writes the objects as the database built them.
 - **Measured:** `//core:core_tests`, `//core:edge_tests`, `//compatibility/test-runner:tests` and `:tests_as_legend_engine`, `//test-runner:runner_tests_integration`, both corpus lanes (rosters main's, line for line; the unordered registers unchanged) and `//pct:pct_duckdb` green. No recorded answer or golden moved, the edge's JSON included. One guard caught the first draft: `CodeShapeGuardrailTest` (a method at most 250 lines) read `resolveObject` at 252 with the explanation inline; the explanation moved to the helper's javadoc (248), the limit unmoved.
 
+## The pre-landing audit's fixes (2026-12-05)
+
+The orchestrator's xhigh audit of 4a6ac4e0 (`audit-BUILD.md` on `claude/c07-wip-z7trsb`, e2fe509e): land after fixes, 0
+paths looser than main. M1 (the one-argument `castAsDeclared`) is with the user, and its signature is unchanged. The
+fixes, by the audit's numbering:
+
+1. **S1 / 7a, a String property over a Boolean or a binary column** (a product risk). In lite's and legend-pure's
+   editions the String target's cast now goes through `CastChecker.declaredText`, beside the cast rule:
+   - a column whose kind converts to text by a cast (a number, a date, a text) takes that cast;
+   - where a cast of it to a String can never succeed (`Type.castNeverSucceeds`), the edition's rule for such a cast
+     first (`EditionRules.castIsItsOwnFunction`, as `CastChecker.check` reads it), then a Boolean's text by the
+     product's own spelling of it (`toString`), and any other kind (binary) refused by name in the type-checker;
+   - legend-engine's wire cast is unchanged;
+   - core tests in lite's edition: a String over a BIT column reads `"true"`/`"false"` and a String function over it
+     reads the text; a String over a VARBINARY column is refused by name
+     (`RelationalMappingIntegrationTest.testStringPropertyOverBitColumn`, `...OverBinaryColumnIsRefused`).
+2. **S2, the paged path.** `pageMembership`'s population is spelled by `ours`, in the same column kinds as the page
+   (one `held` array), so T1 holds there.
+3. **S3.** The dated comment lines for `own_corpus.matched` 3416 -> 3417 and, measured again, 3417 -> 3426 (the new
+   tests' models and the S472 model; the standing "parser bumps are always okay").
+4. **S4 and 1e, whole pins.**
+   - `RefereeVerify.head` keeps its readable 5 rows and, when there are more, adds their count and a SHA-256 of every
+     row, sorted (`RefereeVerifyNormTest.aTruncatedListIsDigestedWhole`). testHashFunctions and
+     testToSQLStringForTDSStringJoin now pin all 7 differing rows on both lanes.
+   - `pinnedMessage` normalizes only line breaks (with the frame's indentation around them, written `<NL>`) beside the
+     ids; white space inside a line is kept (`AcceptedWitnessTest`). 24 rows a lane re-pinned from a run.
+5. **S5, the 19 S193 rows a lane.** A witness ending `actual: <lite's SQL text>` pins upstream's side and the kind of
+   the difference: everything before it equal, and our actual a query of lite's (`WITH` or `SELECT`)
+   (`MinimalCorpusTest.witnessed`, `AcceptedWitnessTest`). No SQL text of ours is pinned.
+6. **1g, whole messages in all three places.** What this container can run:
+   - **channel B's ledger:** a row whose text begins `= ` pins the failure's WHOLE detail, normalized as the corpus
+     pins are (`ChannelBLedger.pinned`; `ChannelBLedgerTest.aWholeRowIsTheWholeDetail`). The lanes run here are whole:
+     duckdb (4), duckdb-lite (59), h2 (29) and sqlite (17). 51 were captured from a run; the other 58 already held the
+     whole text. The other eight lanes' rows (bigquery, clickhouse, databricks, mariadb, mysql, postgres, snowflake,
+     trino; 125 rows) still match by `contains` until a run of each lane captures them.
+   - **the identity tests on other lanes:** SQLite's suites hold the same 8 by-value pins as DuckDB's; H2's hold the 6
+     it fails on identity alone (its two find tests and testMapInstance fail earlier, on lite's H2 dialect gaps).
+   - **channel A's other expected failures: NOT DONE.** Upstream's runner (`PureTestBuilderInterpreted`) swallows an
+     expected failure whose message contains the pinned text, so a wrapper never sees the message, and the raw
+     message carries per-run object ids, so a whole text cannot be given to upstream's `contains`. A whole pin needs a
+     wrapper that takes the pinned tests out of the list upstream is handed, runs them, and judges the normalized
+     whole message itself (the `IdentityPins` pattern), keeping the `ExclusionOneTest` list for the PCT report. Put to
+     the orchestrator as its own step: 583 expected failures over 14 lanes, three of them cloud lanes.
+7. **The guard blind spot (audit point 3).** `TypedCast` carries the chosen cast FUNCTION, not a boolean
+   (`TypedCast.function`, as `TypedSlice` carries its own): `wire()` is read off it (the generic `castAsDeclared`,
+   `Pure.CAST_AS_DECLARED_WIRE`). The type-checker no longer works a boolean out of the edition's choice; casts the
+   compiler makes of its own carry Pure's `cast` (`TypedCast.PURE_CAST`).
+8. **The register.**
+   - **S472, asked of legend-engine itself** with the engine runner (4.145.0's plan and execution, H2 2.2.224, over
+     the test's own mapping and seed rows): it answers ONE row, `21:00`, as lite and Pure do; with the bound written
+     `.123` it answers the two rows the test expects. The row now says the test's expectation is the defect, not a
+     departure (`core/src/test/resources/upstream-api/s472-datetime-inclusive-range.pure` and `.txt`).
+   - S474 to S476 carry the case sheet's UNSURE about legend-engine's server half.
+   - `docs/DIFFERENCES_FROM_LEGEND_ENGINE.md` has the seven, entry 39.
+9. **7f, a join path's String read in legend-engine's edition.** legend-engine's own SQL reads the column bare there
+   (the corpus's one such property, `sqlQueryMerging`'s `A.p3`, in `testUnionForSQLQueryMerging.pure`'s golden). So
+   main's form is back: a String property over a join's column of another kind is the type-only assertion in every
+   edition (the normalizer reads no edition). **Follow-up:** lite's and legend-pure's editions read the database's
+   value there, not the text (Pure's meaning would be the text); the corpus has one such property.
+10. **Small items.** The stale comments (`Pure.java`, `DeclaredCoercions.java`) are corrected. `ReturnedInstances`
+    records only while a pinned test runs (`start`/`stop` around it), so it no longer grows with the suite. A graph
+    chain ending in `first()` declares `s::Firm[0..1]` and one in `toOne()` `[1]`, and an extent `[*]`
+    (`GraphAnswerTypeTest.aChainThatEndsInOneObjectDeclaresItsMultiplicity`).
+
+**The focused round:** @AUDITROUND@
+
 ## How it was measured
 
 - Main: `bazel test //spec:corpus_duckdb //spec:corpus_h2 //pct:pct_duckdb //pct:pct_channel_b //core:core_tests
