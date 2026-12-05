@@ -154,3 +154,20 @@ Each answers a question put to the user that afternoon, with the recommendation 
       `projection::filter::dates::firstDay::testFirstDayOfWeek`.
     - **Until the user rules again,** S387 stands. The test is an accepted divergence under S387, pinned by its whole
       message. There is no new row and no product change.
+
+## Ruling of 2026-12-05, night (the user's words: "Okay keep Monday")
+
+11. **firstDayOfWeek: S387 stands, Monday in every edition.** This answers item 10's correction.
+    - **The user's question:** "Is it a bug in engine or just a database passthrough? If its actually a bug then fine we
+      should keep Monday but if it's passthrough like substring then maybe we do same thing as substring?"
+    - **Answered from the pinned sources: a bug.**
+      - legend-engine's H2 route translates the query into a Postgres SQL model (`sqlDialectTranslation/toPostgresModel.pure:356`,
+        `dateTruncCall('week')`), where a week starts on Monday. It then prints the query for H2, whose `date_trunc('week')`
+        starts the week on the JVM locale's first day.
+      - Everywhere else legend-engine computes Monday on purpose: its DuckDB form (`duckdbExtension.pure:228`), its own H2
+        extension's formula, and Postgres itself.
+      - `substring` differs: legend-engine deliberately hands every database the database's own function, whose answer
+        does not depend on the machine.
+    - **What follows.** Lite, legend-pure's edition and legend-engine's edition answer Monday. S387's evidence gains
+      `projection::filter::dates::firstDay::testFirstDayOfWeek`, an accepted divergence on both corpus lanes, pinned by
+      its whole message. There is no new row and no product change.
