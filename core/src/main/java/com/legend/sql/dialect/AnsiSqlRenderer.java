@@ -593,12 +593,16 @@ public abstract class AnsiSqlRenderer implements SqlDialect {
         return p.out() != null && p.out().origin() == com.legend.sql.OutputCol.Origin.PER_KEY;
     }
 
+    /** What every per-key name starts with ({@link #perKeyName}); a dialect that asks whether a label could be one
+     *  reads it here (DuckDB's ORDER BY by name, the re-audit of lean SQL on DuckDB, 2026-12-05). */
+    static final String PER_KEY_PREFIX = "_pk";
+
     /** A per-key name ({@link com.legend.sql.OutputCol.Origin#PER_KEY}): delimited, the key's position written into it by
-     *  the runner after its {@code _pk} ({@code "_pk3__u0"} for {@code _u0}); the dialect's quote
+     *  the runner after its {@link #PER_KEY_PREFIX} ({@code "_pk3__u0"} for {@code _u0}); the dialect's quote
      *  doubled inside. Refused outside a per-key region. */
     protected SqlWriter perKeyName(SqlWriter writer, String stem) {
         String q = String.valueOf(quoteChar());
-        return writer.append(q + "_pk").counter().append(delimitedBody("_" + stem) + q);
+        return writer.append(q + PER_KEY_PREFIX).counter().append(delimitedBody("_" + stem) + q);
     }
 
     /** The label an alias-less projection spells, or null for none. Base: a STORED READ keeps

@@ -844,13 +844,13 @@ public class DuckDb extends AnsiSqlRenderer {
 
     /** The labels a select writes, as DuckDB reads them (a delimited one by its body): its aliases, a column's own
      *  label, a star's columns; and how many per-key names it writes ({@code _pk<n>_<stem>}, the key's place the
-     *  runner's). */
+     *  runner's, so any name with the per-key prefix may be one of them). */
     private record Labels(List<String> names, int perKey) {
         /** How many of these labels {@code name} matches, as DuckDB matches an ORDER BY name: without regard to case
          *  (Java's folding is at least as wide as DuckDB's, so it errs toward more matches, and the expression). */
         long matching(String name) {
             long same = names.stream().filter(name::equalsIgnoreCase).count();
-            return name.regionMatches(true, 0, "_pk", 0, 3) ? same + perKey : same;
+            return name.regionMatches(true, 0, PER_KEY_PREFIX, 0, PER_KEY_PREFIX.length()) ? same + perKey : same;
         }
     }
 
@@ -888,9 +888,10 @@ public class DuckDb extends AnsiSqlRenderer {
     }
 
     /** A written identifier as DuckDB reads it: a delimited one's body, its doubled quotes single. */
-    private static String labelRead(String written) {
-        return quotedIdentifier(written, '"')
-                ? written.substring(1, written.length() - 1).replace("\"\"", "\"") : written;
+    private String labelRead(String written) {
+        String q = String.valueOf(quoteChar());
+        return quotedIdentifier(written, quoteChar())
+                ? written.substring(1, written.length() - 1).replace(q + q, q) : written;
     }
 
     /** {@code k} written by the name of the one projection that IS it ({@link #orderByKeys}), else as it is. */
@@ -1360,17 +1361,18 @@ public class DuckDb extends AnsiSqlRenderer {
      * identity, and the Cypher island's typed null Variant ({@code CAST(NULL AS JSON)}, a class lacking a property
      * typed two ways) is such a constant.
      *
-     * <p>A computed value is written ONCE (lean SQL on DuckDB, 2026-12-05,
-     * docs/records/pct-duckdb-2026-12-05/LEAN-SQL-DUCKDB.md): the check reads it five times, so writing it in each
-     * place made a nested {@code toMany(@Variant)} five times larger per level (two levels: 2,210 characters). It is
-     * bound as the one element of a list and read by the lambda's name
+     * <p>A value that holds a check of its own ({@link #holdsACheck}) is written ONCE (lean SQL on DuckDB, 2026-12-05,
+     * docs/records/pct-duckdb-2026-12-05/LEAN-SQL-DUCKDB.md): the check reads its value five times, so writing a
+     * nested {@code toMany(@Variant)} in each place made the TEXT five times larger per level (two levels: 2,210
+     * characters). It is bound as the one element of a list and read by the lambda's name
      * ({@code list_extract(list_transform([v], __vj -> ...), 1)}): a lambda reads no row, so the bound value may be a
      * lateral's or a nested check's, and the answer, its type ({@code JSON[]}) and the raised text are the five-fold
      * form's (probed on DuckDB 1.5.6 against it: arrays, nested arrays, JSON null, SQL NULL, an empty array, an object
      * and a number raising, over a lateral's column). A nested check stands in the list, outside the lambda's body, so
-     * the one name never shadows itself. A COLUMN is read in each place, as before: repeating a read costs nothing
-     * (DuckDB computes the repeated cast once), and the list and the lambda cost each row 40-55% more there (the
-     * independent audit of lean SQL on DuckDB, S1, 2026-12-05: 2M rows on 1.5.6).
+     * the one name never shadows itself. Every other value -- a column, a navigation, a cast, a stored read -- is
+     * written in each place, as before: DuckDB evaluates the repeated value once, so the five-fold form runs as fast
+     * as over a bare column, and the list and the lambda cost each row about 30-57% more (the independent audit of
+     * lean SQL on DuckDB, S1, and its re-audit, SF1, 2026-12-05: 2M rows on 1.5.6).
      */
     @Override
     protected SqlWriter variantElements(SqlWriter writer, List<SqlExpr> args) {
@@ -1395,7 +1397,7 @@ public class DuckDb extends AnsiSqlRenderer {
                 w.append(" AS JSON)");
             }
         };
-        if (v instanceof SqlExpr.Column) {
+        if (!holdsACheck(v)) {
             return writer.append("(CASE WHEN json_type(").piece(json).append(") = 'ARRAY' THEN CAST(json_extract(")
                     .piece(json).append(", '$[*]') AS JSON[]) WHEN ").piece(json).append(" IS NULL OR json_type(")
                     .piece(json).append(") = 'NULL' THEN NULL ELSE error('Expect variant that contains an ''ARRAY'',")
@@ -1406,6 +1408,20 @@ public class DuckDb extends AnsiSqlRenderer {
                 .append(" '$[*]') AS JSON[]) WHEN __vj IS NULL OR json_type(__vj) = 'NULL' THEN NULL ELSE")
                 .append(" error('Expect variant that contains an ''ARRAY'', but got ''' || json_type(__vj) || '''')")
                 .append(" END), 1)");
+    }
+
+    /** Whether {@code e} holds a {@code toMany(@Variant)} check anywhere in its tree, through the one structural
+     *  contract every walker shares ({@link SqlExpr#children}): the one value {@link #variantElements} binds once. */
+    private static boolean holdsACheck(SqlExpr e) {
+        if (e instanceof SqlExpr.Call c && c.fn() == SqlFn.VARIANT_ELEMENTS) {
+            return true;
+        }
+        for (SqlExpr k : e.children()) {
+            if (holdsACheck(k)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     @Override

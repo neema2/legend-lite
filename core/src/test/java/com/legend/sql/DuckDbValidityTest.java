@@ -322,6 +322,77 @@ class DuckDbValidityTest {
         assertEquals(List.of("-3|-3", "-2|-2", "-1|-1"), rows(shared), shared);
     }
 
+    /** {@code st} as the runner writes it for ONE key (exec's PlanRunner.expand, for a statement with one per-key
+     *  region): the region's text once, its counters the key's position 0, its key cells bound to {@code key}. */
+    private static List<String> rowsForOneKey(com.legend.sql.dialect.RenderedStatement st, List<Object> key)
+            throws SQLException {
+        assertEquals(1, st.regions().size(), st.sql());
+        com.legend.sql.dialect.RenderedStatement.Region r = st.regions().get(0);
+        StringBuilder body = new StringBuilder(st.sql().substring(r.start(), r.end()));
+        for (int i = r.counters().size() - 1; i >= 0; i--) {
+            body.insert(r.counters().get(i) - r.start(), "0");
+        }
+        String sql = st.sql().substring(0, r.start()) + r.lead() + body + st.sql().substring(r.end());
+        List<String> out = new java.util.ArrayList<>();
+        try (java.sql.PreparedStatement ps = conn.prepareStatement(sql)) {
+            for (int i = 0; i < st.binds().size(); i++) {
+                com.legend.sql.dialect.RenderedStatement.Binding b = st.binds().get(i).binding();
+                ps.setObject(i + 1, key.get(((com.legend.sql.dialect.RenderedStatement.Binding.Key) b).cell()));
+            }
+            try (ResultSet rs = ps.executeQuery()) {
+                int n = rs.getMetaData().getColumnCount();
+                while (rs.next()) {
+                    StringBuilder b = new StringBuilder();
+                    for (int i = 1; i <= n; i++) {
+                        b.append(i > 1 ? "|" : "").append(rs.getString(i));
+                    }
+                    out.add(b.toString());
+                }
+            }
+        }
+        return out;
+    }
+
+    @Test
+    @DisplayName("ORDER BY: a name a per-key column may take keeps the key's expression (the runner names those columns)")
+    void aNameAPerKeyColumnMayTakeKeepsTheExpression() throws SQLException {
+        // a dynamic pivot's per-key column: "_pk<position>__u0", t.c times the key's cell, one copy per key
+        SqlExpr byKey = SqlExpr.Call.of(SqlFn.TIMES, s("c"),
+                new SqlExpr.KeyCell(0, new TypeFact.Typed(SqlType.Scalar.INTEGER, false)));
+        SqlSelect.Projection perKey = new SqlSelect.Projection(byKey, null,
+                new OutputCol("_u0", SqlType.Scalar.INTEGER, true, OutputCol.Origin.PER_KEY));
+        // -a labeled as the first key's column will be: by that name, DuckDB would take the per-key column (the last)
+        com.legend.sql.dialect.RenderedStatement clash = duck.renderStatement(
+                overS(List.of(as(minusA(), "_pk0__u0"), as(s("c"), "c"), perKey), minusA()));
+        // the key -1: the per-key column is -c, which orders the rows another way (by name: -2|3|-3, -1|2|-2, -3|1|-1)
+        assertEquals(List.of("-3|1|-1", "-2|3|-3", "-1|2|-2"), rowsForOneKey(clash, List.of(-1)), clash.sql());
+        assertTrue(orderByLine(clash.sql()).contains("t.a"), clash.sql());
+        assertTrue(clash.sql().contains("\"_pk"), clash.sql());
+        // a name with no per-key prefix beside the same column: by that name
+        com.legend.sql.dialect.RenderedStatement beside = duck.renderStatement(
+                overS(List.of(as(minusA(), "neg"), as(s("c"), "c"), perKey), minusA()));
+        assertTrue(orderByLine(beside.sql()).startsWith("ORDER BY neg"), beside.sql());
+        assertEquals(List.of("-3|1|-1", "-2|3|-3", "-1|2|-2"), rowsForOneKey(beside, List.of(-1)), beside.sql());
+    }
+
+    @Test
+    @DisplayName("ORDER BY: where a label is not known here, every key keeps its expression")
+    void whereALabelIsNotKnownEveryKeyKeepsItsExpression() throws SQLException {
+        // a star over a source that declares no columns: its names only the database knows
+        SqlSource.Values undeclared = new SqlSource.Values(S.rows(), S.columns(), "t", List.of());
+        String star = duck.render(SqlSelect.starOf(undeclared).withProjections(List.of(
+                        new SqlSelect.Projection(new SqlExpr.Star(null), null, null), as(minusA(), "neg")))
+                .withOrderBy(List.of(SqlSelect.SortKey.asc(minusA()))));
+        assertTrue(orderByLine(star).contains("t.a"), star);
+        assertEquals(List.of("3|1|C|-3", "2|3|a|-2", "1|2|B|-1"), rows(star), star);
+        // a value with no label of lite's: the database labels it by its text
+        String unlabeled = duck.render(overS(List.of(
+                new SqlSelect.Projection(SqlExpr.Call.of(SqlFn.NEGATE, s("c")), null, null), as(minusA(), "neg")),
+                minusA()));
+        assertTrue(orderByLine(unlabeled).contains("t.a"), unlabeled);
+        assertEquals(List.of("-1|-3", "-3|-2", "-2|-1"), rows(unlabeled), unlabeled);
+    }
+
     /** JSON text cast to JSON, a cell of a JSON column; null for SQL's NULL. */
     private static SqlExpr json(@com.legend.base.Nullable String text) {
         return new SqlExpr.Cast(text == null ? new SqlExpr.NullLit() : new SqlExpr.StringLit(text), SqlType.Scalar.JSON,
@@ -379,30 +450,54 @@ class DuckDbValidityTest {
     private static final List<String> V_ELEMENTS = List.of("[1, 2]", "[]", "null", "null", "[null, \"x\"]",
             "[[3], {\"k\":4}]");
 
+    /** Main's check of a navigation, character for character (origin/main's DuckDb.variantElements; the re-audit of
+     *  lean SQL on DuckDB, 2026-12-05, rendered it): the value in each of its five places. */
+    private static final String MAIN_NAVIGATION = "(CASE WHEN json_type(CAST((t.j -> 'k') AS JSON)) = 'ARRAY' THEN"
+            + " CAST(json_extract(CAST((t.j -> 'k') AS JSON), '$[*]') AS JSON[]) WHEN CAST((t.j -> 'k') AS JSON) IS NULL"
+            + " OR json_type(CAST((t.j -> 'k') AS JSON)) = 'NULL' THEN NULL ELSE error('Expect variant that contains an"
+            + " ''ARRAY'', but got ''' || json_type(CAST((t.j -> 'k') AS JSON)) || '''') END)";
+
     @Test
-    @DisplayName("toMany(@Variant) of a column reads it in each place; of a computed value, once, by a lambda's name")
-    void theVariantCheckReadsAColumnInEachPlaceAndAComputedValueOnce() throws SQLException {
+    @DisplayName("toMany(@Variant) writes its value in each place, as main does; a value holding a check of its own, once")
+    void theVariantCheckWritesItsValueInEachPlaceAndANestedCheckOnce() throws SQLException {
         String column = over(V, elements(storedJ()));
         assertTrue(column.contains("(CASE WHEN json_type(CAST(t.j AS JSON)) = 'ARRAY'"), column);
         assertEquals(5, occurrences(column, "CAST(t.j AS JSON)"), column);
         assertFalse(column.contains("list_transform"), column);
         assertEquals(V_ELEMENTS, rows(column), column);
 
-        // a computed value (a navigation): written once, the answers the same as the column's in each place
-        String computed = over(K, elements(inK()));
-        assertEquals(1, occurrences(computed, "'k'"), computed);
-        assertEquals(1, occurrences(computed, "list_extract(list_transform([CAST("), computed);
-        assertEquals(V_ELEMENTS, rows(computed), computed);
+        // a navigation: main's text (DuckDB evaluates the repeated value once; the lambda cost each row about a third)
+        String navigation = over(K, elements(inK()));
+        assertTrue(navigation.contains("SELECT " + MAIN_NAVIGATION + " AS e"), navigation);
+        assertFalse(navigation.contains("list_transform"), navigation);
+        assertEquals(V_ELEMENTS, rows(navigation), navigation);
+
+        // a value that holds a check: written once, by a lambda's name (in each place its text grew five-fold a level)
+        String nested = over(V, elements(new SqlExpr.Cast(elements(storedJ()), SqlType.Scalar.JSON,
+                SqlExpr.Reason.USER)));
+        assertEquals(1, occurrences(nested, "list_extract(list_transform([CAST((CASE WHEN json_type("), nested);
+        assertEquals(5, occurrences(nested, "CAST(t.j AS JSON)"), nested);
+        assertEquals(V_ELEMENTS, rows(nested), nested);
+        String nestedInK = over(K, elements(new SqlExpr.Cast(elements(inK()), SqlType.Scalar.JSON,
+                SqlExpr.Reason.USER)));
+        assertEquals(1, occurrences(nestedInK, MAIN_NAVIGATION), nestedInK);
+        assertEquals(5, occurrences(nestedInK, "'k'"), nestedInK);
+        assertEquals(V_ELEMENTS, rows(nestedInK), nestedInK);
 
         // the raised text is the same either way: Pure's toMany of a value that is no array
         SQLException byColumn = org.junit.jupiter.api.Assertions.assertThrows(SQLException.class,
                 () -> rows(duck.render(SqlSelect.starOf(BAD).withProjections(List.of(as(elements(storedJ()), "e"))))));
         assertTrue(byColumn.getMessage().contains("Expect variant that contains an 'ARRAY', but got 'OBJECT'"),
                 byColumn.getMessage());
-        SQLException computedRaise = org.junit.jupiter.api.Assertions.assertThrows(SQLException.class,
+        SQLException byNavigation = org.junit.jupiter.api.Assertions.assertThrows(SQLException.class,
                 () -> rows(duck.render(SqlSelect.starOf(BAD).withProjections(List.of(as(elements(inK()), "e"))))));
-        assertTrue(computedRaise.getMessage().contains("Expect variant that contains an 'ARRAY', but got 'UBIGINT'"),
-                computedRaise.getMessage());
+        assertTrue(byNavigation.getMessage().contains("Expect variant that contains an 'ARRAY', but got 'UBIGINT'"),
+                byNavigation.getMessage());
+        SQLException byNested = org.junit.jupiter.api.Assertions.assertThrows(SQLException.class,
+                () -> rows(duck.render(SqlSelect.starOf(BAD).withProjections(List.of(as(elements(new SqlExpr.Cast(
+                        elements(storedJ()), SqlType.Scalar.JSON, SqlExpr.Reason.USER)), "e"))))));
+        assertTrue(byNested.getMessage().contains("Expect variant that contains an 'ARRAY', but got 'OBJECT'"),
+                byNested.getMessage());
     }
 
     @Test
@@ -425,8 +520,10 @@ class DuckDbValidityTest {
     @DisplayName("a value cast to JSON already is not cast again")
     void aValueCastToJsonIsNotCastAgain() throws SQLException {
         String sql = over(V, elements(new SqlExpr.Cast(s("s"), SqlType.Scalar.JSON, SqlExpr.Reason.USER)));
-        assertTrue(sql.contains("list_extract(list_transform([CAST(t.s AS JSON)], __vj -> "), sql);
+        assertTrue(sql.contains("(CASE WHEN json_type(CAST(t.s AS JSON)) = 'ARRAY'"), sql);
+        assertEquals(5, occurrences(sql, "CAST(t.s AS JSON)"), sql);
         assertFalse(sql.contains("CAST(CAST("), sql);
+        assertFalse(sql.contains("list_transform"), sql);
         assertEquals(V_ELEMENTS, rows(sql), sql);
     }
 }
