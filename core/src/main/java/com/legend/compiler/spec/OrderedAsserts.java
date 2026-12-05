@@ -210,23 +210,17 @@ public final class OrderedAsserts {
             }
             return !c.args().isEmpty() && readsARawGrid(c.args().get(0), lets, depth + 1);
         }
-        if (s instanceof com.legend.compiler.spec.typed.TypedPropertyAccess pa) {
-            return readsARawGrid(pa.source(), lets, depth + 1);
-        }
-        if (s instanceof com.legend.compiler.spec.typed.TypedFilter f) {
-            return readsARawGrid(f.source(), lets, depth + 1);
-        }
-        if (s instanceof com.legend.compiler.spec.typed.TypedCast cast) {
-            return readsARawGrid(cast.source(), lets, depth + 1);
-        }
         if (s instanceof com.legend.compiler.spec.typed.TypedVariable v) {
             for (int i = lets.size() - 1; i >= 0; i--) {
                 if (lets.get(i) instanceof com.legend.compiler.spec.typed.TypedLet l && l.name().equals(v.name())) {
                     return readsARawGrid(l.value(), lets.subList(0, i), depth + 1);
                 }
             }
+            return false;
         }
-        return false;
+        // a property read, a filter, a cast, a map of a property: what it reads is its first child
+        return !(s instanceof com.legend.compiler.spec.typed.TypedLambda) && !s.children().isEmpty()
+                && readsARawGrid(s.children().get(0), lets, depth + 1);
     }
 
     /** Whether {@code s} is an execution's {@code activities}, read directly or through the calls that keep their
