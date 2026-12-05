@@ -194,6 +194,37 @@ class RelationalMappingIntegrationTest {
         }
 
         @Test
+        @DisplayName("A String property over a BIT column holds the Boolean's text (lite's edition)")
+        void testStringPropertyOverBitColumn() throws SQLException {
+            // the honest-verdicts build's audit, S1 (2026-12-05; the user's ruling 1: "declared String, so it holds the
+            // text, by a cast in the SQL"): a Boolean's cast to a String can never succeed, so its text is the product's
+            // own spelling of a Boolean (CastChecker.declaredText) -- never the cast's raise
+            sql("CREATE TABLE T1 (ID INT, FLAG BOOLEAN)",
+                "INSERT INTO T1 VALUES (1, true), (2, false)");
+            String m = singleTableModel("P", "T1", "store::DB", "model::M",
+                    "Class model::P { flag: String[1]; }",
+                    "ID INTEGER, FLAG BIT",
+                    "flag: [store::DB] T1.FLAG");
+            var r = exec(m, "model::P.all()->project(~[flag:x|$x.flag])->sort(~flag->ascending())");
+            assertEquals(List.of("false", "true"), r.rows().stream().map(row -> row.get(0)).toList());
+            var f = exec(m, "model::P.all()->filter(x|$x.flag->startsWith('t'))->project(~[flag:x|$x.flag])");
+            assertEquals(List.of("true"), f.rows().stream().map(row -> row.get(0)).toList());
+        }
+
+        @Test
+        @DisplayName("A String property over a binary column is refused by name (lite's edition)")
+        void testStringPropertyOverBinaryColumnIsRefused() {
+            // the honest-verdicts build's audit, S1: a kind whose text is no one cast is refused where the code is typed
+            String m = singleTableModel("P", "T1", "store::DB", "model::M",
+                    "Class model::P { blob: String[1]; }",
+                    "ID INTEGER, BLOB VARBINARY(16)",
+                    "blob: [store::DB] T1.BLOB");
+            Exception e = assertThrows(Exception.class,
+                    () -> exec(m, "model::P.all()->project(~[blob:x|$x.blob])"));
+            assertTrue(String.valueOf(e.getMessage()).contains("has no text by a cast"), String.valueOf(e.getMessage()));
+        }
+
+        @Test
         @DisplayName("Date column mapping")
         void testDateColumn() throws SQLException {
             sql("CREATE TABLE T1 (ID INT, DOB DATE)",

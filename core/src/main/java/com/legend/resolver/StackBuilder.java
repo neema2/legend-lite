@@ -582,7 +582,7 @@ final class StackBuilder {
         if (declared == Type.Primitive.STRING && value.info().type() != Type.Primitive.STRING
                 && !(value instanceof TypedCollection tc && tc.elements().isEmpty())) {
             return new TypedCast(value, Type.Primitive.STRING,
-                    new ExprType(Type.Primitive.STRING, value.info().multiplicity()), false);
+                    new ExprType(Type.Primitive.STRING, value.info().multiplicity()), TypedCast.PURE_CAST);
         }
         return value;
     }

@@ -137,7 +137,7 @@ final class JsonSourceFrame {
             if (!PlatformTypes.isVariant(p.type())) {
                 // the platform's own to(@T) seam: -> becomes ->> + CAST
                 v = new TypedCast(v, p.type(),
-                        new ExprType(p.type(), zeroOne), false);
+                        new ExprType(p.type(), zeroOne), TypedCast.PURE_CAST);
             }
             if (one.equals(p.multiplicity())) {
                 // conform to the declared [1] BY EMISSION (toOne erases

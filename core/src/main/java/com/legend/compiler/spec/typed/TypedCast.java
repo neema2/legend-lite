@@ -15,15 +15,34 @@ import java.util.List;
  * @param source the value being converted
  * @param target the resolved conversion target
  * @param info   the result &mdash; target type at the signature's multiplicity
- * @param wire   a mapping WIRE coercion (castAsDeclared): SQL cast at
- *               execution, bare in engine-text lowering
+ * @param function the cast function the node is, as the type-checker chose it: Pure's {@code cast}/{@code to}/
+ *                 {@code toMany}, the String target's {@code castAsDeclared(value)}, or the generic
+ *                 {@code castAsDeclared}, a mapping's WIRE coercion ({@link #wire}). A function, never who is asking
+ *                 (the honest-verdicts build's audit, 2026-12-05: until then a boolean the type-checker worked out
+ *                 from the edition's chosen function, which {@code nothingDecidesByWhatAnEditionSwapped} could not
+ *                 see; the chosen function is carried as {@code TypedSlice} carries its own)
  */
 public record TypedCast(TypedSpec source, Type target, ExprType info,
-        boolean wire) implements TypedSpec {
+        com.legend.model.FunctionId function) implements TypedSpec {
 
-    // NO short overload: a defaulted wire flag re-founded the user-cast vs
+    /** Pure's {@code cast}: the function of a cast the compiler makes of its own (a conformance, a coercion of a
+     *  frame's value), never a mapping's wire coercion. */
+    public static final com.legend.model.FunctionId PURE_CAST = com.legend.builtin.Pure.AT_LANG_CAST.get(0);
+
+    // NO short overload: a defaulted function re-founded the user-cast vs
     // conformance-cast provenance at rebuild sites (remediation T2.2);
     // every construction names every field.
+
+    public TypedCast {
+        java.util.Objects.requireNonNull(function, "a cast names the cast function it is");
+    }
+
+    /** A mapping's WIRE coercion: the generic {@code castAsDeclared}, whose meaning is the database's own conversion
+     *  where the value is consumed and the raw cell at a projection's root ({@code CastPolicy.cellRootUnwrapWire}); the
+     *  cross-kind raise never applies to it. Read off the function the node is. */
+    public boolean wire() {
+        return com.legend.builtin.Pure.CAST_AS_DECLARED_WIRE.equals(function);
+    }
 
     @Override
     public List<TypedSpec> children() {
@@ -33,10 +52,10 @@ public record TypedCast(TypedSpec source, Type target, ExprType info,
     @Override
     public TypedSpec withChildren(java.util.List<TypedSpec> kids) {
         TypedSpec.expectChildren(kids, 1, "TypedCast");
-        return new TypedCast(kids.get(0), target, info, wire);
+        return new TypedCast(kids.get(0), target, info, function);
     }
     @Override
     public TypedSpec withInfo(ExprType info) {
-        return new TypedCast(source, target, info, wire);
+        return new TypedCast(source, target, info, function);
     }
 }

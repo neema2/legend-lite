@@ -2058,10 +2058,14 @@ public final class Pure {
     // to a column of another kind. Its own overload, so an edition's row can name it: lite's and legend-pure's keep it,
     // the REAL cast to the declared String (Pure's meaning: the property holds the text), legend-engine's maps it to
     // the generic castAsDeclared, the wire cast (its meaning: cast where the value is consumed, the raw cell at a
-    // projection's root; EngineEditionRows, Typer's CAST_AS_DECLARED arm). The Boolean
-    // target stays the two-argument castAsDeclared, the wire cast, in every edition. One catalog count, pending the
-    // user's word (BUILD.md of the honest-verdicts build).
+    // projection's root; EngineEditionRows, CastChecker.declaredText). The Boolean
+    // target stays the two-argument castAsDeclared, the wire cast, in every edition. One catalog count: the user's
+    // ruling of 2026-12-05, "Yes on the new function" (CatalogUpstreamDiffTest.NOT_UPSTREAM_MAX).
     public static final NativeFunctionDefinition CAST_AS_DECLARED__ANY_01 = signature("native function meta::legend::lite::castAsDeclared(value:meta::pure::metamodel::type::Any[0..1]):meta::pure::metamodel::type::String[0..1];");
+    /** The generic castAsDeclared's identity: a mapping's WIRE coercion, the function a {@code TypedCast} is when it is
+     *  one ({@code TypedCast.wire}). */
+    public static final com.legend.model.FunctionId CAST_AS_DECLARED_WIRE =
+            com.legend.model.FunctionId.of(CAST_AS_DECLARED__ANY_01__T_1);
     public static final NativeFunctionDefinition ID__ANY_1 = signature("native function meta::pure::functions::meta::id(instance:meta::pure::metamodel::type::Any[1]):meta::pure::metamodel::type::String[1];");
     // Real platform_store_relational/functions.pure:227/:249 — metamodel
     // navigation (ordinary pure over the store metamodel there; typed

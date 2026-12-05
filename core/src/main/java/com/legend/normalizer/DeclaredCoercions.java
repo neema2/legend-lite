@@ -95,7 +95,12 @@ final class DeclaredCoercions {
 
     /** {@code typeAsDeclared(read, @Declared)} when the terminal column's
      * physical kind differs from the declared platform kind — the TYPE-ONLY
-     * assertion (no SQL); matching kinds pass through untouched. */
+     * assertion (no SQL); matching kinds pass through untouched. A String
+     * property over a join's column of another kind stays the type alone in
+     * every edition: legend-engine's own SQL reads the column bare there
+     * (testUnionForSQLQueryMerging's golden), and the normalizer reads no
+     * edition (the honest-verdicts build's audit, 7f, 2026-12-05; lite's
+     * text for it is BUILD.md's follow-up). */
     static ValueSpecification declaredAssertion(ValueSpecification read,
             PropertyMapping.JoinTerminalColumn jtc, String ownerClassFqn,
             ModelBuilder model, MappingLedger ledger) {
@@ -115,11 +120,6 @@ final class DeclaredCoercions {
         String colKind = cd == null ? null : RelationalKinds.pureKindOf(cd.dataType());
         if (colKind == null || colKind.equals(declared)) {
             return read;
-        }
-        if ("String".equals(declared)) {
-            // a String property over a join's column of another kind: the String target, as a plain column's (each
-            // edition's own meaning, the honest-verdicts build's part 2); until then the type alone, in every edition
-            return asDeclaredText(read);
         }
         return Calls.exact(Pure.Lite.TYPE_AS_DECLARED, List.of(read,
                 new TypeAnnotation.Named(
@@ -173,10 +173,13 @@ final class DeclaredCoercions {
         // assertion (typeAsDeclared, no SQL cast): the declared kind drives
         // result typing, the database delivers the raw value. Anything else
         // falls through uncast and the type checker stays the loud arbiter.
-        // String/Boolean-declared over a mismatched column is a WIRE
-        // coercion — castAsDeclared casts at execution but the
-        // engine-text funnel reads the expression bare (engine goldens
-        // never spell wire coercions; the runtime converts on the wire)
+        // String-declared over a mismatched column is castAsDeclared(value),
+        // the String target's own function, which the code's edition gives
+        // its cast (CastChecker.declaredText: the text by a cast in lite's
+        // and legend-pure's, the WIRE coercion in legend-engine's; the
+        // honest-verdicts build, 2026-12-05). Boolean-declared over a
+        // mismatched column is the generic castAsDeclared, the WIRE
+        // coercion in every edition (the runtime converts on the wire)
         if ("String".equals(declared)) {
             return asDeclaredText(read);
         }

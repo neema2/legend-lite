@@ -43,13 +43,18 @@ class GraphAnswerTypeTest {
             Runtime s::RT { mappings: [s::M]; connections: [ s::DB: [ c1: s::Conn ] ]; }
             """;
 
-    /** The plan's one column of a graph fetch's objects: its declared type path. */
-    private static String objectsType(String query) {
+    /** The plan's one column of a graph fetch's objects. */
+    private static ExecutionPlan.Column objects(String query) {
         ExecutionPlan plan = Compiler.query(Compiler.compileModel(MODEL), query).executionPlan("s::RT");
         ExecutionPlan.TdsResult root = (ExecutionPlan.TdsResult) plan.root();
         assertEquals(ExecutionPlan.TdsResult.Shape.OBJECTS, root.shape(), query);
         assertEquals(1, root.columns().size(), query);
-        return root.columns().get(0).type();
+        return root.columns().get(0);
+    }
+
+    /** The plan's one column of a graph fetch's objects: its declared type path. */
+    private static String objectsType(String query) {
+        return objects(query).type();
     }
 
     @Test
@@ -62,5 +67,22 @@ class GraphAnswerTypeTest {
     void aChainThatKeepsItsClassDeclaresIt() {
         assertEquals("s::Firm", objectsType("|s::Firm.all()->filter(f | $f.legalName == 'Firm1')"
                 + "->graphFetch(#{s::Firm{legalName}}#)->serialize(#{s::Firm{legalName}}#)"));
+    }
+
+    /** A chain that ends in {@code first()} or {@code toOne()} declares the chain's own multiplicity (the audit of
+     *  2026-12-05 asked it pinned: until the fix every graph declared the extent's {@code [*]}). */
+    @Test
+    void aChainThatEndsInOneObjectDeclaresItsMultiplicity() {
+        String tree = "#{s::Firm{legalName}}#";
+        ExecutionPlan.Column first = objects("|s::Firm.all()->sortBy(f | $f.legalName)->first()"
+                + "->graphFetch(" + tree + ")->serialize(" + tree + ")");
+        assertEquals("s::Firm", first.type());
+        assertEquals(new ExecutionPlan.Multiplicity(0, 1), first.multiplicity());
+        ExecutionPlan.Column one = objects("|s::Firm.all()->filter(f | $f.legalName == 'Firm1')->toOne()"
+                + "->graphFetch(" + tree + ")->serialize(" + tree + ")");
+        assertEquals("s::Firm", one.type());
+        assertEquals(new ExecutionPlan.Multiplicity(1, 1), one.multiplicity());
+        ExecutionPlan.Column many = objects("|s::Firm.all()->graphFetch(" + tree + ")->serialize(" + tree + ")");
+        assertEquals(new ExecutionPlan.Multiplicity(0, null), many.multiplicity());
     }
 }
