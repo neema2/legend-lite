@@ -414,6 +414,7 @@ public final class PureTestRunner implements AutoCloseable {
                 failure = "no verdict: the body calls an assert the platform did not adjudicate";
             }
             if (failure != null) {
+                SpikeVerdictCount.record(t, ctx, "FAIL", verdicts.size(), planned, facts.shape());
                 return new Result(t.fqn(), Status.FAIL, verdicts, failure, refereeMatched[0]);
             }
             passed = true;
@@ -421,9 +422,11 @@ public final class PureTestRunner implements AutoCloseable {
             if (verdicts.isEmpty()) {
                 // the plan's facts().verdicts() is false here: the program reaches no
                 // verdict function — nothing was proved
+                SpikeVerdictCount.record(t, ctx, "SKIPPED", 0, planned, facts.shape());
                 return new Result(t.fqn(), Status.SKIPPED, verdicts,
                         "no assertion reachable (the program calls no verdict function)", refereeMatched[0]);
             }
+            SpikeVerdictCount.record(t, ctx, "PASS", verdicts.size(), planned, facts.shape());
             return new Result(t.fqn(), Status.PASS, verdicts, verdicts.size() + " verdict(s)", refereeMatched[0]);
         } finally {
             if (!passed) {
