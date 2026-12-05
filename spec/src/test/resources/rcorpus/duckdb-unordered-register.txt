@@ -10,10 +10,12 @@ unordered-chain meta::pure::executionPlan::tests::tdsReturn
 unordered-chain meta::pure::executionPlan::tests::tdsTwoJoinThreeDB
 unordered-chain meta::pure::executionPlan::tests::testCrossDbPlanGenerationWithFromWithoutExternalMapping
 unordered-chain meta::pure::executionPlan::tests::testCrossDbPlanGenerationWithRelationFromWithOnlyRuntimes
+unordered-chain meta::pure::executionPlan::tests::testFilterEqualsWithOptionalParameterDateTimeWithTimeZone
 unordered-chain meta::pure::executionPlan::tests::testMapWithOpenVariable
 unordered-chain meta::pure::executionPlan::tests::testMapWithOpenVariableOutsideBlock
 unordered-chain meta::pure::executionPlan::tests::testTwoMappingsOneRuntime
 unordered-chain meta::pure::executionPlan::tests::testTwoMappingsOneRuntimeWithoutExternalMapping
+unordered-chain meta::pure::executionPlan::tests::twoRoutedExpressions
 unordered-chain meta::pure::executionPlan::tests::withPlatform
 unordered-chain meta::relational::tests::advanced::contractmoneyscenario::test1
 unordered-chain meta::relational::tests::advanced::contractmoneyscenario::test2
@@ -32,9 +34,11 @@ unordered-chain meta::relational::tests::advanced::forced::structure::testQualif
 unordered-chain meta::relational::tests::advanced::forced::structure::testQualifierWithOperation
 unordered-chain meta::relational::tests::advanced::forced::structure::testTwoQualifiersWithOperation
 unordered-chain meta::relational::tests::advanced::forcedselfjoin::isolationTest
+unordered-chain meta::relational::tests::advanced::structure::testForcedIsolationFilterOnTop
 unordered-chain meta::relational::tests::advanced::structure::testIfIncludingQualifiers
 unordered-chain meta::relational::tests::advanced::structure::testLiteralConditionsForcedIsolation
 unordered-chain meta::relational::tests::advanced::structure::testMultipleIsolationWithSameProp
+unordered-chain meta::relational::tests::advanced::structure::testQualifierContainingAJoinWithIsolationAndExistsDeep
 unordered-chain meta::relational::tests::advanced::structure::testQualifierQuery
 unordered-chain meta::relational::tests::advanced::structure::testQualifierQueryWithOr
 unordered-chain meta::relational::tests::advanced::structure::testQualifierWithForkAndOrWithInline
@@ -684,6 +688,7 @@ unordered-chain meta::relational::tests::milestoning::businessdate::testQueryOfM
 unordered-chain meta::relational::tests::milestoning::businessdate::testViewChainsWithBusinessDate
 unordered-chain meta::relational::tests::milestoning::contextpropagation::testCurrentMappingPropagationThroughMilestonedQualifiedPropertyWithEmbeddedLeftSideToSubsequentPropertyInProjectPath
 unordered-chain meta::relational::tests::milestoning::contextpropagation::testExtraColumnsAreNotAppliedToIntermediateMilestonedJoinTables
+unordered-chain meta::relational::tests::milestoning::contextpropagation::testIsolationOfMilestoningFiltersUsedOnIntermediateJoinInOR
 unordered-chain meta::relational::tests::milestoning::contextpropagation::testLatestMilestoneDateMappedTableDateDoesNotOverrideLatestDateFromChildPropertyInPropogation
 unordered-chain meta::relational::tests::milestoning::contextpropagation::testLatestMilestoneDatePropogationFromTypeQueryDoesNotOverrideThatSpecifiedAsArgToMilestonedQpInFilter
 unordered-chain meta::relational::tests::milestoning::contextpropagation::testLatestMilestoningFiltersPropogatedToDataTypePropertiesFromAllInProject
@@ -823,6 +828,9 @@ unordered-chain meta::relational::tests::postProcessor::filterPushDown::testPush
 unordered-chain meta::relational::tests::postProcessor::filterPushDown::testPushFiltersDownToJoinsPostProcessorTDSFilterUnaryOp
 unordered-chain meta::relational::tests::postProcessor::nonExecutable::testReplaceTablePostProcessorWithSubQueries
 unordered-chain meta::relational::tests::postProcessor::testReplaceTableMultiplePostProcessor
+unordered-chain meta::relational::tests::postProcessor::testReplaceTablePostProcessor
+unordered-chain meta::relational::tests::postProcessor::testReplaceTablePostProcessorWithExists
+unordered-chain meta::relational::tests::postProcessor::testReplaceTablePostProcessorWithView
 unordered-chain meta::relational::tests::postProcessor::testReplaceTablesPostProcessor
 unordered-chain meta::relational::tests::postProcessor::testSQLRealiasCaseSensitiveTableNames
 unordered-chain meta::relational::tests::postProcessor::testSqlRealiasFreeMarker
@@ -1206,6 +1214,7 @@ unordered-chain meta::relational::tests::query::view::testAllWithJoinToView
 unordered-chain meta::relational::tests::query::view::testDistinctOnlyIncludesTopLevelColumns
 unordered-chain meta::relational::tests::query::view::testViewAll
 unordered-chain meta::relational::tests::query::view::testViewPropertyFilterWithPrimaryKey
+unordered-chain meta::relational::tests::query::view::testViewSimpleExists
 unordered-chain meta::relational::tests::query::view::testViewSimpleFilter
 unordered-chain meta::relational::tests::query::view::testViewWithJoinsAndDistinct
 unordered-chain meta::relational::tests::tds::groupBy::groupByAfterASortOnColumnInGroupBy
