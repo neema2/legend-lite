@@ -1,0 +1,1166 @@
+suite	test	duckdb_chars	snowflake_chars	delta_chars	from_quoting	residual	cause
+essential	testAdd	85	252	167	8	159	B
+essential	testAddWithOffset	247	1054	807	8	799	B
+essential	testAdjustByDays	492	724	232	16	216	C
+essential	testAdjustByDaysBigNumber	70	99	29	2	27	C
+essential	testAdjustByHours	373	547	174	12	162	C
+essential	testAdjustByHoursBigNumber	71	100	29	2	27	C
+essential	testAdjustByMicroseconds	461	635	174	12	162	C
+essential	testAdjustByMicrosecondsBigNumber	343	457	114	28	86	C
+essential	testAdjustByMilliseconds	443	617	174	12	162	C
+essential	testAdjustByMillisecondsBigNumber	165	223	58	4	54	C
+essential	testAdjustByMinutes	389	563	174	12	162	C
+essential	testAdjustByMinutesBigNumber	147	205	58	4	54	C
+essential	testAdjustByMonths	953	1398	445	34	411	C
+essential	testAdjustByMonthsBigNumber	71	100	29	2	27	C
+essential	testAdjustBySeconds	389	563	174	12	162	C
+essential	testAdjustBySecondsBigNumber	147	205	58	4	54	C
+essential	testAdjustByWeeks	368	542	174	12	162	C
+essential	testAdjustByWeeksBigNumber	71	100	29	2	27	C
+essential	testAdjustByYears	374	557	183	12	171	C
+essential	testArcCosine	301	330	29	6	23	C
+essential	testArcCosineError	105	154	49	2	47	C
+essential	testArcSine	301	330	29	6	23	C
+essential	testArcSineError	105	154	49	2	47	C
+essential	testArcTangent	75	79	4	4	0	quoting only
+essential	testArcTangent2	89	91	2	2	0	quoting only
+essential	testAt	0	0	0	0	0	equal
+essential	testAtError	215	234	19	2	17	B
+essential	testAtOtherScenario	921	1137	216	30	186	B
+essential	testAtWithVariable	0	0	0	0	0	equal
+essential	testBigFloatAbs	43	61	18	2	16	C
+essential	testBigIntAbs	40	42	2	2	0	quoting only
+essential	testBinFloorExactBoundary	138	144	6	6	0	quoting only
+essential	testBinFloorNegative	137	143	6	6	0	quoting only
+essential	testBinFloorPositive	131	137	6	6	0	quoting only
+essential	testBinFloorWidthOne	84	88	4	4	0	quoting only
+essential	testBooleanToString	75	79	4	4	0	quoting only
+essential	testClassToString	28	30	2	2	0	quoting only
+essential	testCoTangent	48	50	2	2	0	quoting only
+essential	testComplexClassToString	679	782	103	2	101	B
+essential	testComplexPow	74	74	0	0	0	equal
+essential	testConcatenateMixedType	463	884	421	54	367	B
+essential	testConcatenateSimple	72	223	151	8	143	B
+essential	testConcatenateTypeInference	1080	2492	1412	70	1342	B
+essential	testContainsNonPrimitive	6535	8565	2030	50	1980	B
+essential	testContainsPrimitive	598	620	22	22	0	quoting only
+essential	testContainsWithFunction	2120	2820	700	30	670	B
+essential	testCosine	72	76	4	4	0	quoting only
+essential	testCubeRoot	76	80	4	4	0	quoting only
+essential	testDateDiffDays	700	690	-10	0	-10	smaller on Snowflake
+essential	testDateDiffHours	812	1743	931	14	917	C
+essential	testDateDiffMilliseconds	742	735	-7	0	-7	smaller on Snowflake
+essential	testDateDiffMinutes	798	1729	931	14	917	C
+essential	testDateDiffMonths	820	809	-11	0	-11	smaller on Snowflake
+essential	testDateDiffSeconds	791	1722	931	14	917	C
+essential	testDateDiffWeeks	5306	7616	2310	28	2282	C
+essential	testDateDiffWithDifferentTimeZones	582	979	397	10	387	C
+essential	testDateDiffYears	553	546	-7	0	-7	smaller on Snowflake
+essential	testDateFromDay	77	93	16	4	12	D
+essential	testDateFromHour	357	485	128	4	124	D
+essential	testDateFromMinute	436	600	164	4	160	D
+essential	testDateFromMonth	197	253	56	4	52	D
+essential	testDateFromSecond	142	210	68	4	64	D
+essential	testDateFromSubSecond	569	774	205	62	143	D
+essential	testDateFromYear	102	106	4	4	0	quoting only
+essential	testDatePart	133	134	1	1	0	quoting only
+essential	testDatePartTrivial	94	98	4	4	0	quoting only
+essential	testDatePartYearMonthOnly	50	54	4	4	0	quoting only
+essential	testDatePartYearOnly	44	48	4	4	0	quoting only
+essential	testDateTimeToString	177	185	8	8	0	quoting only
+essential	testDateTimeWithTimezoneToString	352	368	16	16	0	quoting only
+essential	testDateToString	150	162	12	12	0	quoting only
+essential	testDayOfMonth	315	315	0	0	0	equal
+essential	testDayOfMonthError	74	85	11	2	9	C
+essential	testDecimalAbs	49	145	96	4	92	C
+essential	testDecimalCeiling	85	89	4	4	0	quoting only
+essential	testDecimalFloor	87	91	4	4	0	quoting only
+essential	testDecimalRound	911	437	-474	0	-474	smaller on Snowflake
+essential	testDecimalToDecimal	19	44	25	2	23	C
+essential	testDecimalToFloat	35	37	2	2	0	quoting only
+essential	testDoubleToDecimal	19	44	25	2	23	C
+essential	testDoubleToFloat	21	37	16	2	14	C
+essential	testDropExceedsSizeOnEmptyList	61	172	111	8	103	B
+essential	testDropExceedsSizeOnNonEmptyList	61	171	110	8	102	B
+essential	testDropInList	22	39	17	2	15	B
+essential	testDropManyOnEmptyList	61	172	111	8	103	B
+essential	testDropManyOnNonEmptyList	60	199	139	8	131	B
+essential	testDropNegativeOnEmptyList	88	274	186	8	178	B
+essential	testDropNegativeOnNonEmptyList	98	353	255	8	247	B
+essential	testDropOneOnEmptyList	61	172	111	8	103	B
+essential	testDropOneOnNonEmptyList	63	205	142	8	134	B
+essential	testDropZeroOnEmptyList	61	172	111	8	103	B
+essential	testDropZeroOnNonEmptyList	66	211	145	8	137	B
+essential	testEmptyLength	26	28	2	2	0	quoting only
+essential	testEnumerationToString	98	102	4	4	0	quoting only
+essential	testExists	2480	3182	702	18	684	B
+essential	testExistsInSelect	4727	12369	7642	152	7490	B
+essential	testFalseContains	85	90	5	2	3	D
+essential	testFalseEndsWith	85	86	1	1	0	quoting only
+essential	testFalseStartsWith	90	91	1	1	0	quoting only
+essential	testFindInstance	516	661	145	8	137	B
+essential	testFindLiteral	225	272	47	12	35	B
+essential	testFindLiteralFromVar	110	125	15	6	9	B
+essential	testFindUsingVarForFunction	516	661	145	8	137	B
+essential	testFloatAbs	29	45	16	2	14	C
+essential	testFloatRoundWithScale	76	130	54	4	50	C
+essential	testFloatToString	0	0	0	0	0	equal
+essential	testFloatToStringWithExcessTrailingZeros	0	0	0	0	0	equal
+essential	testFloatToStringWithNegativeExponent	0	0	0	0	0	equal
+essential	testFloatToStringWithNoLeadingZero	0	0	0	0	0	equal
+essential	testFloatToStringWithPositiveExponent	0	0	0	0	0	equal
+essential	testFold	979	1204	225	14	211	B
+essential	testFoldCollectionAccumulator	341	1168	827	52	775	B
+essential	testFoldEmptyListAndEmptyIdentity	98	411	313	16	297	B
+essential	testFoldEmptyListAndNonEmptyIdentity	93	186	93	14	79	B
+essential	testFoldFiltering	1096	1437	341	20	321	B
+essential	testFoldMixedAccumulatorTypes	144	215	71	14	57	B
+essential	testFoldToMany	1030	1342	312	16	296	B
+essential	testFoldWithEmptyAccumulator	85	361	276	8	268	B
+essential	testFoldWithSingleValue	79	349	270	8	262	B
+essential	testFormatBoolean	161	189	28	4	24	D
+essential	testFormatDate	1911	3085	1174	96	1078	C
+essential	testFormatFloat	497	1098	601	4	597	C
+essential	testFormatFloatWithRounding	1203	2871	1668	28	1640	C
+essential	testFormatFloatWithTruncation	169	399	230	4	226	C
+essential	testFormatFloatWithZeroPadding	167	393	226	4	222	C
+essential	testFormatInteger	155	183	28	4	24	D
+essential	testFormatIntegerWithZeroPadding	391	415	24	4	20	D
+essential	testFormatList	288	825	537	2	535	B
+essential	testFormatPair	312	909	597	2	595	B
+essential	testFormatRepr	289	306	17	4	13	D
+essential	testFormatString	162	166	4	4	0	quoting only
+essential	testFromIndex	244	260	16	4	12	D
+essential	testGet	194	1349	1155	34	1121	A
+essential	testHasDay	142	156	14	14	0	quoting only
+essential	testHasHour	143	157	14	14	0	quoting only
+essential	testHasMinute	144	158	14	14	0	quoting only
+essential	testHasMonth	141	155	14	14	0	quoting only
+essential	testHasSecond	145	159	14	14	0	quoting only
+essential	testHasSubsecond	146	160	14	14	0	quoting only
+essential	testHasSubsecondWithAtLeastPrecision	228	250	22	22	0	quoting only
+essential	testHeadComplex	963	1223	260	4	256	B
+essential	testHeadOnEmptySet	37	39	2	2	0	quoting only
+essential	testHeadOnOneElement	19	21	2	2	0	quoting only
+essential	testHeadSimple	43	68	25	2	23	B
+essential	testHour	268	268	0	0	0	equal
+essential	testHourError	74	85	11	2	9	C
+essential	testIfWithEvaluate	151	155	4	4	0	quoting only
+essential	testIfWithFunctionCall	194	196	2	2	0	quoting only
+essential	testIndexOf	106	124	18	2	16	B
+essential	testIndexOfOneElement	72	82	10	4	6	D
+essential	testInit	67	214	147	8	139	B
+essential	testInitOnEmptySet	61	172	111	8	103	B
+essential	testInitOneElement	61	172	111	8	103	B
+essential	testIntAbs	23	25	2	2	0	quoting only
+essential	testIntToDecimal	41	43	2	2	0	quoting only
+essential	testIntToFloat	33	35	2	2	0	quoting only
+essential	testIntegerSum	229	472	243	30	213	B
+essential	testIntegerToString	69	73	4	4	0	quoting only
+essential	testJoinStrings	178	394	216	4	212	B
+essential	testJoinStringsNoStrings	194	474	280	20	260	C
+essential	testJoinStringsSingleString	56	58	2	2	0	quoting only
+essential	testJoinStringsUsingGenericArrow	178	394	216	4	212	B
+essential	testKeys	369	1862	1493	64	1429	A
+essential	testLTrim	145	151	6	6	0	quoting only
+essential	testLast	0	0	0	0	0	equal
+essential	testLastFromEmpty	37	39	2	2	0	quoting only
+essential	testLastOfOneElementList	0	0	0	0	0	equal
+essential	testLeft	72	76	4	4	0	quoting only
+essential	testLeftEmptyString	27	29	2	2	0	quoting only
+essential	testLeftExactLength	33	35	2	2	0	quoting only
+essential	testLeftTooShortString	30	32	2	2	0	quoting only
+essential	testLeftZeroLength	33	35	2	2	0	quoting only
+essential	testLength	69	71	2	2	0	quoting only
+essential	testListToString	370	1052	682	4	678	B
+essential	testMatch	0	0	0	0	0	equal
+essential	testMatchManyWithMany	54	66	12	2	10	D
+essential	testMatchOneWith	43	41	-2	0	-2	smaller on Snowflake
+essential	testMatchOneWithMany	0	0	0	0	0	equal
+essential	testMatchOneWithZeroOne	17	19	2	2	0	quoting only
+essential	testMatchWithExtraParam	144	258	114	4	110	B
+essential	testMatchWithExtraParamsAndFunctionsAsParam	64	60	-4	0	-4	smaller on Snowflake
+essential	testMatchWithFunctions	146	435	289	18	271	B
+essential	testMatchWithFunctionsAsParam	146	435	289	18	271	B
+essential	testMatchWithFunctionsAsParamManyMatch	369	1105	736	44	692	B
+essential	testMatchWithFunctionsManyMatch	369	1105	736	44	692	B
+essential	testMatchWithMixedReturnType	0	0	0	0	0	equal
+essential	testMatchZeroWithMany	0	0	0	0	0	equal
+essential	testMatchZeroWithZero	0	0	0	0	0	equal
+essential	testMinute	208	208	0	0	0	equal
+essential	testMinuteError	74	85	11	2	9	C
+essential	testMixedSortNoComparator	716	1538	822	72	750	B
+essential	testMod	78	82	4	4	0	quoting only
+essential	testModWithNegativeNumbers	80	84	4	4	0	quoting only
+essential	testMonthNumber	1118	1144	26	26	0	quoting only
+essential	testMultiIf	194	200	6	6	0	quoting only
+essential	testNegativeFloatCeiling	136	136	0	0	0	equal
+essential	testNegativeFloatFloor	139	139	0	0	0	equal
+essential	testNegativeFloatRoundDown	54	65	11	2	9	D
+essential	testNegativeFloatRoundHalfEvenDown	54	65	11	2	9	D
+essential	testNegativeFloatRoundHalfEvenUp	54	65	11	2	9	D
+essential	testNegativeFloatRoundUp	54	65	11	2	9	D
+essential	testNegativeFloatWithZeroDecimalCeiling	45	66	21	2	19	C
+essential	testNegativeFloatWithZeroDecimalFloor	46	67	21	2	19	C
+essential	testNegativeFloatWithZeroDecimalRound	54	86	32	2	30	C
+essential	testNegativeIntegerCeiling	41	43	2	2	0	quoting only
+essential	testNegativeIntegerFloor	42	44	2	2	0	quoting only
+essential	testNegativeIntegerRound	50	63	13	2	11	D
+essential	testNewDateError	74	92	18	2	16	C
+essential	testNumberExp	26	47	21	2	19	C
+essential	testNumberExpLowPrecision	26	47	21	2	19	C
+essential	testNumberLog	39	39	0	0	0	equal
+essential	testNumberLog10	25	29	4	2	2	D
+essential	testNumberLogLowPrecision	39	39	0	0	0	equal
+essential	testNumberPow	31	52	21	2	19	C
+essential	testPairCollectionToString	477	3198	2721	54	2667	B
+essential	testPairToString	278	594	316	4	312	B
+essential	testParseDate	157	261	104	4	100	D
+essential	testParseDateTypes	143	243	100	4	96	D
+essential	testParseDateWithTimezone	334	726	392	8	384	C
+essential	testParseDateWithZ	159	355	196	4	192	C
+essential	testParseDecimal	272	282	10	10	0	quoting only
+essential	testParseDecimalWithPrecisionScale	318	330	12	12	0	quoting only
+essential	testParseFalse	280	294	14	14	0	quoting only
+essential	testParseFloat	873	1035	162	6	156	C
+essential	testParseInteger	738	766	28	8	20	C
+essential	testParseTrue	234	246	12	12	0	quoting only
+essential	testParseZero	620	732	112	8	104	C
+essential	testPersonToString	88	88	0	0	0	equal
+essential	testPositiveFloatCeiling	133	133	0	0	0	equal
+essential	testPositiveFloatFloor	136	136	0	0	0	equal
+essential	testPositiveFloatRoundDown	53	64	11	2	9	D
+essential	testPositiveFloatRoundHalfEvenDown	53	64	11	2	9	D
+essential	testPositiveFloatRoundHalfEvenUp	53	64	11	2	9	D
+essential	testPositiveFloatRoundUp	53	64	11	2	9	D
+essential	testPositiveFloatWithZeroDecimalCeiling	44	65	21	2	19	C
+essential	testPositiveFloatWithZeroDecimalFloor	45	66	21	2	19	C
+essential	testPositiveFloatWithZeroDecimalRound	53	85	32	2	30	C
+essential	testPositiveIntegerCeiling	40	42	2	2	0	quoting only
+essential	testPositiveIntegerFloor	41	43	2	2	0	quoting only
+essential	testPositiveIntegerRound	49	62	13	2	11	D
+essential	testPutAll_emptyInputMap	416	1842	1426	64	1362	A
+essential	testPutAll_emptyPutEntries	416	1192	776	44	732	A
+essential	testPutAll_overridesExistingAndAddNew	510	2496	1986	84	1902	A
+essential	testPut_addsEntry	158	1042	884	42	842	A
+essential	testPut_emptyMap	144	775	631	32	599	A
+essential	testPut_overridesEntry	158	1042	884	42	842	A
+essential	testRTrim	145	151	6	6	0	quoting only
+essential	testRem	52	56	4	4	0	quoting only
+essential	testRemError	94	105	11	2	9	C
+essential	testRemWithDecimals	101	142	41	2	39	C
+essential	testRemWithFloats	208	267	59	4	55	C
+essential	testRemWithMixedIntegersAndFloats	131	178	47	4	43	C
+essential	testRemWithNegativeFloats	315	405	90	6	84	C
+essential	testRemWithNegativeIntegers	54	58	4	4	0	quoting only
+essential	testRemoveDuplicatesByPrimitive	2864	19048	16184	464	15720	B
+essential	testRemoveDuplicatesEmptyList	124	542	418	28	390	B
+essential	testRemoveDuplicatesEmptyListExplicit	572	2316	1744	128	1616	B
+essential	testRemoveDuplicatesPrimitiveNonStandardFunction	3732	28608	24876	940	23936	B
+essential	testRemoveDuplicatesPrimitiveStandardFunctionExplicit	4912	38362	33450	1246	32204	B
+essential	testRemoveDuplicatesPrimitiveStandardFunctionMixedTypes	1383	11374	9991	378	9613	B
+essential	testRemoveDuplicatesPrimitiveStandardFunctionSimple	330	1717	1387	56	1331	B
+essential	testReplace	44	46	2	2	0	quoting only
+essential	testReverse	86	254	168	8	160	B
+essential	testReverseEmpty	37	39	2	2	0	quoting only
+essential	testReverseString	57	61	4	4	0	quoting only
+essential	testRight	74	78	4	4	0	quoting only
+essential	testRightEmptyString	28	30	2	2	0	quoting only
+essential	testRightExactLength	34	36	2	2	0	quoting only
+essential	testRightIsTheMirrorOfLeft	67	71	4	4	0	quoting only
+essential	testRightTooShortString	31	33	2	2	0	quoting only
+essential	testRightZeroLength	34	36	2	2	0	quoting only
+essential	testSecond	140	140	0	0	0	equal
+essential	testSecondError	74	85	11	2	9	C
+essential	testSign	252	258	6	6	0	quoting only
+essential	testSimple	409	453	44	18	26	C
+essential	testSimpleDateToString	46	48	2	2	0	quoting only
+essential	testSimpleFormatDate	212	216	4	4	0	quoting only
+essential	testSimpleIf	151	155	4	4	0	quoting only
+essential	testSimpleLog10	25	29	4	2	2	D
+essential	testSimpleLowPrecision	165	194	29	12	17	C
+essential	testSimplePow	126	172	46	8	38	C
+essential	testSimpleSort	182	527	345	16	329	B
+essential	testSimpleSortNoComparator	182	527	345	16	329	B
+essential	testSimpleSortReversed	198	583	385	16	369	B
+essential	testSimpleSortWithFunctionVariables	471	3108	2637	112	2525	B
+essential	testSimpleSortWithKey	471	3108	2637	112	2525	B
+essential	testSine	70	74	4	4	0	quoting only
+essential	testSlice	66	211	145	8	137	B
+essential	testSliceEqualBounds	61	171	110	8	102	B
+essential	testSliceError	160	473	313	8	305	B
+essential	testSliceInList	22	39	17	2	15	B
+essential	testSliceOnBounds	69	217	148	8	140	B
+essential	testSliceOnEmpty	61	172	111	8	103	B
+essential	testSliceOutOfBounds	159	471	312	8	304	B
+essential	testSortEmptySet	37	39	2	2	0	quoting only
+essential	testSplit	89	214	125	8	117	B
+essential	testSplitWithNoSplit	89	214	125	8	117	B
+essential	testSquareRoot	318	363	45	6	39	C
+essential	testSquareRootError	102	167	65	2	63	C
+essential	testStart	844	962	118	10	108	C
+essential	testStartEnd	990	1135	145	10	135	C
+essential	testStringSum	280	609	329	30	299	B
+essential	testStringToString	113	117	4	4	0	quoting only
+essential	testSubstrEmptyResult	229	287	58	4	54	C
+essential	testSubstrStart	458	518	60	6	54	C
+essential	testSubstrStartEnd	590	677	87	6	81	C
+essential	testTail	67	214	147	8	139	B
+essential	testTailOnEmptySet	61	172	111	8	103	B
+essential	testTailOneElement	61	172	111	8	103	B
+essential	testTakeExceedsSizeOnEmptyList	61	172	111	8	103	B
+essential	testTakeExceedsSizeOnNonEmptyList	66	211	145	8	137	B
+essential	testTakeInList	22	39	17	2	15	B
+essential	testTakeManyOnEmptyList	61	172	111	8	103	B
+essential	testTakeManyOnNonEmptyList	63	205	142	8	134	B
+essential	testTakeNegativeOnEmptyList	80	244	164	8	156	B
+essential	testTakeNegativeOnNonEmptyList	85	283	198	8	190	B
+essential	testTakeOneOnEmptyList	61	172	111	8	103	B
+essential	testTakeOneOnNonEmptyList	60	199	139	8	131	B
+essential	testTakeZeroOnEmptyList	61	172	111	8	103	B
+essential	testTakeZeroOnNonEmptyList	61	171	110	8	102	B
+essential	testTangent	44	48	4	4	0	quoting only
+essential	testToLower	58	62	4	4	0	quoting only
+essential	testToUpper	58	62	4	4	0	quoting only
+essential	testTrim	116	120	4	4	0	quoting only
+essential	testTrueContains	171	181	10	4	6	D
+essential	testTrueEndsWith	163	165	2	2	0	quoting only
+essential	testTrueStartsWith	178	180	2	2	0	quoting only
+essential	testValues	375	3421	3046	128	2918	A
+essential	testYear	439	443	4	4	0	quoting only
+essential	testZipBothListsAreOfPairs	294	1135	841	8	833	B
+essential	testZipBothListsEmpty	61	171	110	8	102	B
+essential	testZipBothListsSameLength	173	633	460	8	452	B
+essential	testZipFirstListEmpty	61	171	110	8	102	B
+essential	testZipFirstListLonger	115	413	298	8	290	B
+essential	testZipFirstListsIsOfPairs	216	823	607	8	599	B
+essential	testZipSecondListEmpty	61	171	110	8	102	B
+essential	testZipSecondListLonger	115	413	298	8	290	B
+essential	testZipSecondListsIsOfPairs	216	823	607	8	599	B
+essential	testforAllOnEmptySet	79	84	5	5	0	quoting only
+essential	testforAllOnNonEmptySetIsFalse	84	111	27	6	21	B
+essential	testforAllOnNonEmptySetIsTrue	84	111	27	6	21	B
+grammar	testAssignLiteralToVariable	0	0	0	0	0	equal
+grammar	testAssignNewInstance	681	248	-433	0	-433	smaller on Snowflake
+grammar	testBasic	365083	365083	0	0	0	equal
+grammar	testBasicAnd	0	0	0	0	0	equal
+grammar	testBasicNot	0	0	0	0	0	equal
+grammar	testBasicOr	0	0	0	0	0	equal
+grammar	testBinaryExpressions	0	0	0	0	0	equal
+grammar	testBinaryTruthTable	0	0	0	0	0	equal
+grammar	testBooleanCompare	256	262	6	6	0	quoting only
+grammar	testCompareDecimalAndLongTypes	534	540	6	6	0	quoting only
+grammar	testCompareMixedTypes	405	425	20	20	0	quoting only
+grammar	testComplexDivide	374	382	8	8	0	quoting only
+grammar	testComplexMinus	188	200	12	12	0	quoting only
+grammar	testComplexPlus	31	33	2	2	0	quoting only
+grammar	testComplexTimes	60	64	4	4	0	quoting only
+grammar	testDateCompare	2132	2246	114	114	0	quoting only
+grammar	testDecimalDivide	476	835	359	12	347	C
+grammar	testDecimalMinus	90	328	238	6	232	C
+grammar	testDecimalPlus	90	328	238	6	232	C
+grammar	testDecimalTimes	112	190	78	6	72	C
+grammar	testDivideWithNonTerminatingExpansion	56	58	2	2	0	quoting only
+grammar	testEqBoolean	0	0	0	0	0	equal
+grammar	testEqDate	350	362	12	12	0	quoting only
+grammar	testEqEnum	0	0	0	0	0	equal
+grammar	testEqFloat	95	108	13	6	7	C
+grammar	testEqInteger	25	27	2	2	0	quoting only
+grammar	testEqNonPrimitive	567	609	42	42	0	quoting only
+grammar	testEqPrimitiveExtension	0	0	0	0	0	equal
+grammar	testEqString	39	37	-2	0	-2	smaller on Snowflake
+grammar	testEqVarIdentity	27	29	2	2	0	quoting only
+grammar	testEqualBoolean	0	0	0	0	0	equal
+grammar	testEqualDate	536	548	12	12	0	quoting only
+grammar	testEqualDateStrictYear	208	220	12	12	0	quoting only
+grammar	testEqualEmpty	302	318	16	16	0	quoting only
+grammar	testEqualEnum	0	0	0	0	0	equal
+grammar	testEqualFloat	192	218	26	12	14	C
+grammar	testEqualInteger	50	54	4	4	0	quoting only
+grammar	testEqualNonPrimitive	95020	105078	10058	2312	7746	B
+grammar	testEqualPrimitiveExtension	0	0	0	0	0	equal
+grammar	testEqualString	78	74	-4	0	-4	smaller on Snowflake
+grammar	testEqualVarIdentity	2924	3060	136	124	12	B
+grammar	testFilterInstance	540	1401	861	20	841	B
+grammar	testFilterLiteral	266	686	420	32	388	B
+grammar	testFilterLiteralFromVar	134	328	194	16	178	B
+grammar	testFirstComplex	414	511	97	4	93	B
+grammar	testFirstOnEmptySet	37	39	2	2	0	quoting only
+grammar	testFirstOnOneElement	0	0	0	0	0	equal
+grammar	testFirstSimple	0	0	0	0	0	equal
+grammar	testFloatCompare	456	468	12	10	2	C
+grammar	testFloatDivide	32	62	30	2	28	C
+grammar	testFloatMinus	101	165	64	8	56	C
+grammar	testFloatPlus	80	126	46	6	40	C
+grammar	testFloatTimes	54	84	30	4	26	C
+grammar	testGreaterThanEqual_Boolean	232	248	16	16	0	quoting only
+grammar	testGreaterThanEqual_Date	324	336	12	12	0	quoting only
+grammar	testGreaterThanEqual_Number	0	0	0	0	0	equal
+grammar	testGreaterThanEqual_String	156	168	12	12	0	quoting only
+grammar	testGreaterThan_Boolean	224	240	16	16	0	quoting only
+grammar	testGreaterThan_Date	318	330	12	12	0	quoting only
+grammar	testGreaterThan_Number	0	0	0	0	0	equal
+grammar	testGreaterThan_String	150	162	12	12	0	quoting only
+grammar	testIntegerCompare	368	378	10	10	0	quoting only
+grammar	testIsEmpty	0	0	0	0	0	equal
+grammar	testIsEmptyFalseMultiple	0	0	0	0	0	equal
+grammar	testIsEmptyFalseSingle	0	0	0	0	0	equal
+grammar	testIsNotEmptyFalse	0	0	0	0	0	equal
+grammar	testIsNotEmptyMultiple	0	0	0	0	0	equal
+grammar	testIsNotEmptySingle	0	0	0	0	0	equal
+grammar	testLambdaAsFunctionParameter	134	328	194	16	178	B
+grammar	testLargeMinus	82	130	48	4	44	C
+grammar	testLargePlus	237	329	92	6	86	C
+grammar	testLargeTimes	112	170	58	4	54	C
+grammar	testLessThanEqual_Boolean	232	248	16	16	0	quoting only
+grammar	testLessThanEqual_Date	324	336	12	12	0	quoting only
+grammar	testLessThanEqual_Number	0	0	0	0	0	equal
+grammar	testLessThanEqual_String	156	168	12	12	0	quoting only
+grammar	testLessThan_Boolean	224	240	16	16	0	quoting only
+grammar	testLessThan_Date	318	330	12	12	0	quoting only
+grammar	testLessThan_Number	0	0	0	0	0	equal
+grammar	testLessThan_String	150	162	12	12	0	quoting only
+grammar	testLetAsLastStatement	0	0	0	0	0	equal
+grammar	testLetChainedWithAnotherFunction	113	306	193	8	185	B
+grammar	testLetInsideIf	59	61	2	2	0	quoting only
+grammar	testLetWithParam	0	0	0	0	0	equal
+grammar	testMapInstance	1060	1512	452	16	436	B
+grammar	testMapRelationshipFromManyToMany	450	1135	685	8	677	B
+grammar	testMapRelationshipFromManyToOne	323	829	506	8	498	B
+grammar	testMapRelationshipFromOneToOne	144	172	28	2	26	B
+grammar	testMultiPlus	340	356	16	8	8	D
+grammar	testMultiPlusWithFunctionExpressions	100	146	46	2	44	D
+grammar	testMultiPlusWithPropertyExpressions	62	62	0	0	0	equal
+grammar	testNegativeDivide	112	116	4	4	0	quoting only
+grammar	testNegativePlus	22	24	2	2	0	quoting only
+grammar	testNegativeTimes	22	24	2	2	0	quoting only
+grammar	testNotFalse	0	0	0	0	0	equal
+grammar	testNotFalseExpression	0	0	0	0	0	equal
+grammar	testNotInCollection	0	0	0	0	0	equal
+grammar	testNotTrue	0	0	0	0	0	equal
+grammar	testNotTrueExpression	0	0	0	0	0	equal
+grammar	testNumberCompare	334	326	-8	0	-8	smaller on Snowflake
+grammar	testOperatorScope	0	0	0	0	0	equal
+grammar	testPlus	32	30	-2	0	-2	smaller on Snowflake
+grammar	testPlusFloat	55	84	29	2	27	C
+grammar	testPlusInCollect	381	1114	733	20	713	B
+grammar	testPlusInIterate	554	827	273	16	257	B
+grammar	testPlusInteger	35	37	2	2	0	quoting only
+grammar	testPlusMany	29	31	2	2	0	quoting only
+grammar	testPlusNumber	43	99	56	2	54	C
+grammar	testRange	546	1658	1112	48	1064	B
+grammar	testRangeStepError	140	399	259	8	251	B
+grammar	testRangeWithStartStopEqual	136	430	294	16	278	B
+grammar	testRangeWithStep	1400	3990	2590	80	2510	B
+grammar	testRangeWithVariables	280	798	518	16	502	B
+grammar	testReverseRange	426	1209	783	24	759	B
+grammar	testReverseRangeWithPositiveStep	416	1228	812	32	780	B
+grammar	testReverseRangeWithStep	1278	3627	2349	72	2277	B
+grammar	testShortCircuitSimple	0	0	0	0	0	equal
+grammar	testSimpleDivide	330	342	12	12	0	quoting only
+grammar	testSimpleMinus	151	165	14	14	0	quoting only
+grammar	testSimplePlus	21	23	2	2	0	quoting only
+grammar	testSimpleTimes	21	23	2	2	0	quoting only
+grammar	testSingleExpressionMinus	45	49	4	4	0	quoting only
+grammar	testSingleMinus	74	82	8	8	0	quoting only
+grammar	testSingleMinusType	48	52	4	4	0	quoting only
+grammar	testSinglePlus	51	57	6	6	0	quoting only
+grammar	testSinglePlusType	48	52	4	4	0	quoting only
+grammar	testSize	17	19	2	2	0	quoting only
+grammar	testSizeEmpty	17	19	2	2	0	quoting only
+grammar	testSizeOnGraphObject	17	19	2	2	0	quoting only
+grammar	testStringCompare	342	350	8	8	0	quoting only
+grammar	testTernaryExpressions	0	0	0	0	0	equal
+grammar	testTernaryTruthTable	0	0	0	0	0	equal
+relation	TestJoin_CurrentUserId	279	329	50	48	2	D
+relation	testAsOfJoinWithKeyMatch	2632	2922	290	268	22	D
+relation	testAsOfJoinWithKeyMatch_MultipleExpressions	2632	2922	290	268	22	D
+relation	testCoalesceInPreFilter	799	952	153	8	145	B
+relation	testComparisonOperationAfterSize	102	110	8	8	0	quoting only
+relation	testComparisonOperationAfterSize_MultipleExpressions	102	110	8	8	0	quoting only
+relation	testConcatenateFilterInSubQuery	446	492	46	46	0	quoting only
+relation	testConcatenateWithJoinOnOneSide	555	619	64	64	0	quoting only
+relation	testDistinctAll	139	157	18	18	0	quoting only
+relation	testDistinctAll_MultipleExpressions	139	157	18	18	0	quoting only
+relation	testDistinctMultiple	139	157	18	18	0	quoting only
+relation	testDistinctMultiple_MultipleExpressions	139	157	18	18	0	quoting only
+relation	testDistinctSingle	121	133	12	12	0	quoting only
+relation	testDistinctSingle_MultipleExpressions	121	133	12	12	0	quoting only
+relation	testEqualAll	287	325	38	38	0	quoting only
+relation	testEqualAll_EmptyRelation	297	339	42	42	0	quoting only
+relation	testEqualAll_Negated	291	329	38	38	0	quoting only
+relation	testEqualAll_NullInRelation	278	316	38	38	0	quoting only
+relation	testEqualAll_NullValue	271	309	38	38	0	quoting only
+relation	testEqualAny	287	325	38	38	0	quoting only
+relation	testEqualAny_EmptyRelation	297	339	42	42	0	quoting only
+relation	testEqualAny_Negated	291	329	38	38	0	quoting only
+relation	testEqualAny_NullInRelation	278	316	38	38	0	quoting only
+relation	testEqualAny_NullValue	271	309	38	38	0	quoting only
+relation	testExistsCorrelated	327	359	32	32	0	quoting only
+relation	testExistsCorrelated_ExtraInnerPredicate	373	411	38	38	0	quoting only
+relation	testExistsCorrelated_Negated	331	363	32	32	0	quoting only
+relation	testExistsInExtend	338	372	34	34	0	quoting only
+relation	testExistsOnEmptyRelation	325	361	36	36	0	quoting only
+relation	testExistsOnGroupedRelation	474	544	70	56	14	D
+relation	testExistsSelfReferencing	257	289	32	32	0	quoting only
+relation	testExistsUncorrelated	278	306	28	28	0	quoting only
+relation	testExistsWithNestedIn	367	419	52	52	0	quoting only
+relation	testExtendAddOnNull	214	264	50	28	22	C
+relation	testExtendFilter	247	331	84	36	48	D
+relation	testExtendFilterOutNull	389	451	62	40	22	C
+relation	testExtendJoinStringOnNull	298	422	124	44	80	D
+relation	testExtendLeadAdjustDerivedOffset	832	947	115	88	27	C
+relation	testExtendWindowFilter	363	417	54	54	0	quoting only
+relation	testFilterArithmeticComparisonExpression	159	185	26	26	0	quoting only
+relation	testFilterEqualOnNullableColumns	252	286	34	34	0	quoting only
+relation	testFilterNotEqualOnNullableColumns	248	282	34	34	0	quoting only
+relation	testFilterPostProject	977	1932	955	36	919	B
+relation	testFlatten_LateralJoin	353	435	82	34	48	B
+relation	testFlatten_LateralJoin_Nested	5406	1691	-3715	0	-3715	smaller on Snowflake
+relation	testFlatten_LateralJoin_Nested_Extend	7728	2326	-5402	0	-5402	smaller on Snowflake
+relation	testFlatten_Scalar	38	189	151	8	143	B
+relation	testFlatten_Variant_Array	2766	239	-2527	0	-2527	smaller on Snowflake
+relation	testFlatten_Variant_Map	3166	271	-2895	0	-2895	smaller on Snowflake
+relation	testFlatten_Variant_Navigation	128	324	196	12	184	B
+relation	testFullJoin	366	418	52	52	0	quoting only
+relation	testGreaterThanAll_CorrelatedSubQuery	357	409	52	52	0	quoting only
+relation	testGreaterThanAll_DerivedRelation	343	389	46	46	0	quoting only
+relation	testGreaterThanAll_EmptyRelation	297	339	42	42	0	quoting only
+relation	testGreaterThanAll_GroupedRelationWithNull	441	511	70	58	12	D
+relation	testGreaterThanAll_InExtend	285	319	34	34	0	quoting only
+relation	testGreaterThanAll_LimitedRelationWithNull	355	401	46	46	0	quoting only
+relation	testGreaterThanAll_Negated	291	329	38	38	0	quoting only
+relation	testGreaterThanAll_Negated_NullValueAndNullInRelation	280	312	32	32	0	quoting only
+relation	testGreaterThanAll_NullInRelation	278	316	38	38	0	quoting only
+relation	testGreaterThanAll_NullValue	270	308	38	38	0	quoting only
+relation	testGreaterThanAll_NullValueAndNullInRelation	278	316	38	38	0	quoting only
+relation	testGreaterThanAll_OnlyNullsInRelation	318	362	44	44	0	quoting only
+relation	testGreaterThanAll_String	270	308	38	38	0	quoting only
+relation	testGreaterThanAny_CorrelatedSubQuery	357	409	52	52	0	quoting only
+relation	testGreaterThanAny_DerivedRelation	343	389	46	46	0	quoting only
+relation	testGreaterThanAny_EmptyRelation	297	339	42	42	0	quoting only
+relation	testGreaterThanAny_GroupedRelationWithNull	441	511	70	58	12	D
+relation	testGreaterThanAny_InExtend	284	318	34	34	0	quoting only
+relation	testGreaterThanAny_Negated	291	329	38	38	0	quoting only
+relation	testGreaterThanAny_Negated_NullValueAndNullInRelation	280	312	32	32	0	quoting only
+relation	testGreaterThanAny_NullInRelation	278	316	38	38	0	quoting only
+relation	testGreaterThanAny_NullValue	270	308	38	38	0	quoting only
+relation	testGreaterThanAny_NullValueAndNullInRelation	278	316	38	38	0	quoting only
+relation	testGreaterThanAny_OnlyNullsInRelation	318	362	44	44	0	quoting only
+relation	testGreaterThanAny_String	269	307	38	38	0	quoting only
+relation	testGreaterThanEqualAll	288	326	38	38	0	quoting only
+relation	testGreaterThanEqualAll_EmptyRelation	298	340	42	42	0	quoting only
+relation	testGreaterThanEqualAll_Negated	292	330	38	38	0	quoting only
+relation	testGreaterThanEqualAll_NullInRelation	279	317	38	38	0	quoting only
+relation	testGreaterThanEqualAll_NullValue	271	309	38	38	0	quoting only
+relation	testGreaterThanEqualAny	288	326	38	38	0	quoting only
+relation	testGreaterThanEqualAny_EmptyRelation	298	340	42	42	0	quoting only
+relation	testGreaterThanEqualAny_Negated	292	330	38	38	0	quoting only
+relation	testGreaterThanEqualAny_NullInRelation	279	317	38	38	0	quoting only
+relation	testGreaterThanEqualAny_NullValue	271	309	38	38	0	quoting only
+relation	testGroupByCastAfterAgg	179	223	44	22	22	C
+relation	testGroupByCastBeforeAgg	179	223	44	22	22	C
+relation	testGroupByFilterExtendFilter	458	571	113	76	37	C
+relation	testGroupByOnNull	163	207	44	22	22	C
+relation	testGroupBySize	314	409	95	38	57	D
+relation	testGroupBySize_MultipleExpressions	314	409	95	38	57	D
+relation	testGroupBy_Conflicting_Alias_With_Table_Columns	407	493	86	50	36	C
+relation	testIn_CorrelatedSubQuery	397	449	52	52	0	quoting only
+relation	testIn_DerivedRelation	431	477	46	46	0	quoting only
+relation	testIn_EmptyRelation	379	423	44	44	0	quoting only
+relation	testIn_GroupedRelationWithNull	531	603	72	58	14	D
+relation	testIn_InExtend	393	435	42	42	0	quoting only
+relation	testIn_InExtend_NullValueAndNullInRelation	339	375	36	36	0	quoting only
+relation	testIn_NullInRelation	378	418	40	40	0	quoting only
+relation	testIn_NullValue	354	394	40	40	0	quoting only
+relation	testIn_String	357	395	38	38	0	quoting only
+relation	testJoinOnNullKey	332	370	38	38	0	quoting only
+relation	testJoinStrings_Aggregate_Ascending	127	212	85	20	65	D
+relation	testJoinStrings_Aggregate_EmptyLast	151	236	85	20	65	D
+relation	testJoinStrings_GroupBy_Ascending	204	301	97	32	65	D
+relation	testJoinStrings_GroupBy_Descending	205	302	97	32	65	D
+relation	testJoinStrings_GroupBy_EmptyFirst	206	303	97	32	65	D
+relation	testJoinStrings_GroupBy_ForcingSubSelect	271	445	174	44	130	D
+relation	testJoinStrings_GroupBy_MultipleSortColumns	234	337	103	38	65	D
+relation	testJoinStrings_GroupBy_RowFunction	235	420	185	42	143	D
+relation	testJoinStrings_GroupBy_SortColumnNotAggregated	186	283	97	32	65	D
+relation	testJoinStrings_GroupBy_Unordered	162	238	76	26	50	D
+relation	testJoin_forFailedJoinWhenNoRowsMatchJoinCondition	266	318	52	52	0	quoting only
+relation	testLateralJoin	617	671	54	54	0	quoting only
+relation	testLateralJoinAreInnerJoins	620	674	54	54	0	quoting only
+relation	testLateralJoin_Chained	876	1099	223	90	133	C
+relation	testLateralJoin_CorrelatedColumnNameAlsoOnInner	268	324	56	46	10	D
+relation	testLessThanAll	287	325	38	38	0	quoting only
+relation	testLessThanAll_EmptyRelation	297	339	42	42	0	quoting only
+relation	testLessThanAll_Negated	291	329	38	38	0	quoting only
+relation	testLessThanAll_NullInRelation	278	316	38	38	0	quoting only
+relation	testLessThanAll_NullValue	271	309	38	38	0	quoting only
+relation	testLessThanAny	287	325	38	38	0	quoting only
+relation	testLessThanAny_EmptyRelation	297	339	42	42	0	quoting only
+relation	testLessThanAny_Negated	291	329	38	38	0	quoting only
+relation	testLessThanAny_NullInRelation	278	316	38	38	0	quoting only
+relation	testLessThanAny_NullValue	271	309	38	38	0	quoting only
+relation	testLessThanEqualAll	288	326	38	38	0	quoting only
+relation	testLessThanEqualAll_EmptyRelation	298	340	42	42	0	quoting only
+relation	testLessThanEqualAll_Negated	292	330	38	38	0	quoting only
+relation	testLessThanEqualAll_NullInRelation	279	317	38	38	0	quoting only
+relation	testLessThanEqualAll_NullValue	272	310	38	38	0	quoting only
+relation	testLessThanEqualAny	288	326	38	38	0	quoting only
+relation	testLessThanEqualAny_EmptyRelation	298	340	42	42	0	quoting only
+relation	testLessThanEqualAny_Negated	292	330	38	38	0	quoting only
+relation	testLessThanEqualAny_NullInRelation	279	317	38	38	0	quoting only
+relation	testLessThanEqualAny_NullValue	272	310	38	38	0	quoting only
+relation	testMixColumnNamesRenameExtend	546	675	129	46	83	D
+relation	testMixColumnNamesRenameFilter	379	417	38	38	0	quoting only
+relation	testMultiCoalesceInProject	480	510	30	30	0	quoting only
+relation	testMultiColsSelectShared	166	186	20	20	0	quoting only
+relation	testMultiColsSelect_MultipleExpressions	166	186	20	20	0	quoting only
+relation	testMultiIfTDS	251	299	48	48	0	quoting only
+relation	testNestedJoinArithmeticComparisonExpression	663	751	88	88	0	quoting only
+relation	testOLAPAggCastWithPartitionWindow	282	340	58	36	22	C
+relation	testOLAPAggIntegerWithPartitionAndOrderWindow	317	379	62	40	22	C
+relation	testOLAPAggIntegerWithPartitionAndOrderWindow_MultipleExpressions	317	379	62	40	22	C
+relation	testOLAPAggNoWindow	260	314	54	32	22	C
+relation	testOLAPAggNoWindowChainedWithSimple	464	529	65	56	9	C
+relation	testOLAPAggNoWindowChainedWithSimple_MultipleExpressions	464	529	65	56	9	C
+relation	testOLAPAggNoWindowMultipleColums	293	375	82	38	44	C
+relation	testOLAPAggNoWindowMultipleColums_MultipleExpressions	293	375	82	38	44	C
+relation	testOLAPAggNoWindow_MultipleExpressions	260	314	54	32	22	C
+relation	testOLAPAggStringWithPartitionAndOrderASCUnboundedWindow	381	471	90	48	42	D
+relation	testOLAPAggStringWithPartitionAndOrderUnboundedWindow	387	473	86	48	38	D
+relation	testOLAPAggStringWithPartitionAndOrderUnboundedWindow_MultipleExpressions	387	473	86	48	38	D
+relation	testOLAPAggStringWithPartitionAndOrderWindow	330	516	186	52	134	D
+relation	testOLAPAggStringWithPartitionAndOrderWindow_MultipleExpressions	330	516	186	52	134	D
+relation	testOLAPAggStringWithPartitionAndUnboundedWindow	352	419	67	44	23	D
+relation	testOLAPAggWithNullableOrderEmptyFirst	186	236	50	28	22	C
+relation	testOLAPAggWithNullableOrderEmptyLast	185	235	50	28	22	C
+relation	testOLAPAggWithOrderWindow	294	352	58	36	22	C
+relation	testOLAPAggWithOrderWindow_MultipleExpressions	294	352	58	36	22	C
+relation	testOLAPAggWithPartitionAndOrderUnboundedWindowMultipleColumns	533	655	122	62	60	C
+relation	testOLAPAggWithPartitionAndOrderUnboundedWindowMultipleColumns_MultipleExpressions	533	655	122	62	60	C
+relation	testOLAPAggWithPartitionAndOrderWindowMultipleColumns	419	641	222	66	156	C
+relation	testOLAPAggWithPartitionAndOrderWindowMultipleColumns_MultipleExpressions	419	641	222	66	156	C
+relation	testOLAPAggWithPartitionWindow	282	340	58	36	22	C
+relation	testOLAPAggWithPartitionWindowMultipleColumns	337	427	90	46	44	C
+relation	testOLAPAggWithPartitionWindowMultipleColumns_MultipleExpressions	337	427	90	46	44	C
+relation	testOLAPCastAggWithPartitionWindow	282	340	58	36	22	C
+relation	testOLAPCastExtractAggWithPartitionWindow	282	340	58	36	22	C
+relation	testOLAPCastExtractCastAggWithPartitionWindow	282	340	58	36	22	C
+relation	testOLAPWithMultiplePartitionsAndOrderWindowMultipleColumns	497	624	127	70	57	D
+relation	testOLAPWithMultiplePartitionsAndOrderWindowMultipleColumns_MultipleExpressions	497	624	127	70	57	D
+relation	testOLAPWithPartitionAndMultipleOrderWindowMultipleColumns	531	658	127	70	57	D
+relation	testOLAPWithPartitionAndMultipleOrderWindowMultipleColumnsWithFilter	550	681	131	74	57	D
+relation	testOLAPWithPartitionAndOrderCummulativeDistribution	329	879	550	68	482	D
+relation	testOLAPWithPartitionAndOrderDenseRank	315	351	36	36	0	quoting only
+relation	testOLAPWithPartitionAndOrderFirstWindow	326	423	97	40	57	D
+relation	testOLAPWithPartitionAndOrderLastWindow	324	435	111	44	67	D
+relation	testOLAPWithPartitionAndOrderNTile	313	349	36	36	0	quoting only
+relation	testOLAPWithPartitionAndOrderNthWindow	326	581	255	48	207	D
+relation	testOLAPWithPartitionAndOrderNthWindow2	326	581	255	48	207	D
+relation	testOLAPWithPartitionAndOrderPercentRank	317	353	36	36	0	quoting only
+relation	testOLAPWithPartitionAndOrderRank	309	345	36	36	0	quoting only
+relation	testOLAPWithPartitionAndOrderWindow	318	358	40	40	0	quoting only
+relation	testOLAPWithPartitionAndOrderWindowMultipleColumns	417	528	111	54	57	D
+relation	testOLAPWithPartitionAndOrderWindowMultipleColumns_MultipleExpressions	417	528	111	54	57	D
+relation	testOLAPWithPartitionAndOrderWindowUsingLag	319	359	40	40	0	quoting only
+relation	testOLAPWithPartitionAndRowNumber	315	351	36	36	0	quoting only
+relation	testPivot_MultipleMultiple	837	1065	228	70	158	C
+relation	testPivot_MultipleMultiple_Dynamic_Aggregation	928	1170	242	84	158	C
+relation	testPivot_MultipleMultiple_MultipleExpressions	837	1065	228	70	158	C
+relation	testPivot_MultipleSingle	684	834	150	58	92	C
+relation	testPivot_MultipleSingle_MultipleExpressions	684	834	150	58	92	C
+relation	testPivot_SingleMultiple	879	1077	198	66	132	C
+relation	testPivot_SingleMultiple_Dynamic_Aggregation	979	1191	212	80	132	C
+relation	testPivot_SingleMultiple_MultipleExpressions	879	1077	198	66	132	C
+relation	testPivot_SingleSingle	660	780	120	54	66	C
+relation	testPivot_SingleSingle_MultipleExpressions	660	780	120	54	66	C
+relation	testProjectDistinct	148	166	18	18	0	quoting only
+relation	testProjectEqualityOnNullableColumns	219	243	24	24	0	quoting only
+relation	testProjectExtendNestedIfLeadAdjust	826	931	105	78	27	C
+relation	testProjectJoinWithProjectProject	357	413	56	56	0	quoting only
+relation	testProjectNotEqualityOnNullableColumns	216	240	24	24	0	quoting only
+relation	testProjectNumbersPlusTimesMinus	491	777	286	58	228	C
+relation	testProjectOfComputedColumn_withCast	112	128	16	16	0	quoting only
+relation	testRangeInterval_CurrentRow_CurrentRow_WithSinglePartition_WithOrderByASC	2020	2220	200	80	120	C
+relation	testRangeInterval_CurrentRow_CurrentRow_WithSinglePartition_WithOrderByDESC	2032	2232	200	80	120	C
+relation	testRangeInterval_CurrentRow_NFollowing_WithSinglePartition_WithOrderByASC	2048	2176	128	80	48	C
+relation	testRangeInterval_CurrentRow_NFollowing_WithSinglePartition_WithOrderByDESC	2060	2188	128	80	48	C
+relation	testRangeInterval_CurrentRow_UnboundedFollowing_WithSinglePartition_WithOrderByASC	2036	2160	124	80	44	C
+relation	testRangeInterval_CurrentRow_UnboundedFollowing_WithSinglePartition_WithOrderByDESC	2048	2172	124	80	44	C
+relation	testRangeInterval_NFollowing_NFollowing_WithDifferentDurationUnits_WithSinglePartition_WithOrderByASC	2082	2214	132	80	52	C
+relation	testRangeInterval_NFollowing_NFollowing_WithDifferentDurationUnits_WithSinglePartition_WithOrderByDESC	2094	2226	132	80	52	C
+relation	testRangeInterval_NFollowing_NFollowing_WithSinglePartition_WithOrderByASC	2076	2208	132	80	52	C
+relation	testRangeInterval_NFollowing_NFollowing_WithSinglePartition_WithOrderByDESC	2088	2220	132	80	52	C
+relation	testRangeInterval_NFollowing_UnboundedFollowing_WithSinglePartition_WithOrderByASC	2064	2192	128	80	48	C
+relation	testRangeInterval_NFollowing_UnboundedFollowing_WithSinglePartition_WithOrderByDESC	2076	2204	128	80	48	C
+relation	testRangeInterval_NPreceding_CurrentRow_WithSinglePartition_WithOrderByASC	2048	2176	128	80	48	C
+relation	testRangeInterval_NPreceding_CurrentRow_WithSinglePartition_WithOrderByDESC	2060	2188	128	80	48	C
+relation	testRangeInterval_NPreceding_NFollowing_WithSinglePartition_WithOrderByASC	2076	2208	132	80	52	C
+relation	testRangeInterval_NPreceding_NFollowing_WithSinglePartition_WithOrderByDESC	2088	2220	132	80	52	C
+relation	testRangeInterval_NPreceding_NPreceding_WithSinglePartition_WithOrderByASC	2076	2208	132	80	52	C
+relation	testRangeInterval_NPreceding_NPreceding_WithSinglePartition_WithOrderByDESC	2088	2220	132	80	52	C
+relation	testRangeInterval_NPreceding_UnboundedFollowing_WithSinglePartition_WithOrderByASC	2064	2192	128	80	48	C
+relation	testRangeInterval_NPreceding_UnboundedFollowing_WithSinglePartition_WithOrderByDESC	2076	2204	128	80	48	C
+relation	testRangeInterval_UnboundedPreceding_CurrentRow_WithSinglePartition_WithOrderByASC	2036	2160	124	80	44	C
+relation	testRangeInterval_UnboundedPreceding_CurrentRow_WithSinglePartition_WithOrderByDESC	2048	2172	124	80	44	C
+relation	testRangeInterval_UnboundedPreceding_NFollowing_WithSinglePartition_WithOrderByASC	2064	2192	128	80	48	C
+relation	testRangeInterval_UnboundedPreceding_NFollowing_WithSinglePartition_WithOrderByDESC	2076	2204	128	80	48	C
+relation	testRangeInterval_UnboundedPreceding_NPreceding_WithSinglePartition_WithOrderByASC	2064	2192	128	80	48	C
+relation	testRangeInterval_UnboundedPreceding_NPreceding_WithSinglePartition_WithOrderByDESC	2076	2204	128	80	48	C
+relation	testRange_CurrentRow_UnboundedFollowing_WithSinglePartition_WithOrderByASC	852	976	124	80	44	C
+relation	testRange_CurrentRow_UnboundedFollowing_WithSinglePartition_WithOrderByDESC	864	988	124	80	44	C
+relation	testRange_ExplicitOffsets_WithNullValues_WithSinglePartition_WithOrderByASC	866	990	124	80	44	C
+relation	testRange_ExplicitOffsets_WithNullValues_WithSinglePartition_WithOrderByDESC	878	1002	124	80	44	C
+relation	testRange_InvalidWindowFrameBoundary	0	0	0	0	0	equal
+relation	testRange_NFollowing_NFollowing_WithSinglePartition_WithOrderByASC	836	960	124	80	44	C
+relation	testRange_NFollowing_NFollowing_WithSinglePartition_WithOrderByDESC	848	972	124	80	44	C
+relation	testRange_NFollowing_UnboundedFollowing_WithSinglePartition_WithOrderByASC	852	976	124	80	44	C
+relation	testRange_NFollowing_UnboundedFollowing_WithSinglePartition_WithOrderByDESC	864	988	124	80	44	C
+relation	testRange_NPreceding_NFollowing_WithSinglePartition_WithOrderByASC	836	960	124	80	44	C
+relation	testRange_NPreceding_NFollowing_WithSinglePartition_WithOrderByDESC	848	972	124	80	44	C
+relation	testRange_NPreceding_NPreceding_WithSinglePartition_WithOrderByASC	836	960	124	80	44	C
+relation	testRange_NPreceding_NPreceding_WithSinglePartition_WithOrderByDESC	848	972	124	80	44	C
+relation	testRange_NPreceding_UnboundedFollowing_WithNullValues_WithSinglePartition_WithOrderByASC	882	1006	124	80	44	C
+relation	testRange_NPreceding_UnboundedFollowing_WithSinglePartition_WithOrderByASC	852	976	124	80	44	C
+relation	testRange_NPreceding_UnboundedFollowing_WithSinglePartition_WithOrderByDESC	864	988	124	80	44	C
+relation	testRange_UnboundedPreceding_CurrentRow_WithSinglePartition_WithOrderByASC	852	976	124	80	44	C
+relation	testRange_UnboundedPreceding_CurrentRow_WithSinglePartition_WithOrderByDESC	864	988	124	80	44	C
+relation	testRange_UnboundedPreceding_NFollowing_WithNullValues_WithSinglePartition_WithOrderByDESC	894	1018	124	80	44	C
+relation	testRange_UnboundedPreceding_NFollowing_WithSinglePartition_WithOrderByASC	852	976	124	80	44	C
+relation	testRange_UnboundedPreceding_NFollowing_WithSinglePartition_WithOrderByDESC	864	988	124	80	44	C
+relation	testRange_UnboundedPreceding_NPreceding_WithSinglePartition_WithOrderByASC	852	976	124	80	44	C
+relation	testRange_UnboundedPreceding_NPreceding_WithSinglePartition_WithOrderByDESC	864	988	124	80	44	C
+relation	testRange_WithNumbers_CurrentRow_NFollowing_WithoutPartition_WithSingleOrderBy	968	1458	490	56	434	C
+relation	testRange_WithNumbers_NFollowing_NFollowing_WithoutPartition_WithSingleOrderBy	972	1462	490	56	434	C
+relation	testRightJoin	365	417	52	52	0	quoting only
+relation	testRows_CurrentRow_CurrentRow	896	1028	132	88	44	C
+relation	testRows_CurrentRow_NFollowing	896	1028	132	88	44	C
+relation	testRows_CurrentRow_UnboundedFollowing	912	1044	132	88	44	C
+relation	testRows_InvalidWindowFrameBoundary	0	0	0	0	0	equal
+relation	testRows_NFollowing_NFollowing	896	1028	132	88	44	C
+relation	testRows_NFollowing_UnboundedFollowing	912	1044	132	88	44	C
+relation	testRows_NPreceding_CurrentRow	896	1028	132	88	44	C
+relation	testRows_NPreceding_NFollowing	896	1028	132	88	44	C
+relation	testRows_NPreceding_NPreceding	896	1028	132	88	44	C
+relation	testRows_NPreceding_UnboundedFollowing	912	1044	132	88	44	C
+relation	testRows_UnboundedPreceding_CurrentRow	912	1044	132	88	44	C
+relation	testRows_UnboundedPreceding_CurrentRow_WithMultiplePartitions_WithSingleOrderBy	890	1022	132	88	44	C
+relation	testRows_UnboundedPreceding_NFollowing	912	1044	132	88	44	C
+relation	testRows_UnboundedPreceding_NPreceding	912	1044	132	88	44	C
+relation	testRows_UnboundedPreceding_UnboundedFollowing	928	1060	132	88	44	C
+relation	testRows_UnboundedPreceding_UnboundedFollowing_WithMultiplePartitions_WithoutOrderBy	850	860	10	10	0	quoting only
+relation	testRows_UnboundedPreceding_UnboundedFollowing_WithSinglePartition_WithoutOrderBy	832	834	2	2	0	quoting only
+relation	testSelectAll	184	210	26	26	0	quoting only
+relation	testSelectAll_MultipleExpressions	184	210	26	26	0	quoting only
+relation	testSimpleAggregate_AggColSpec	105	141	36	14	22	C
+relation	testSimpleAggregate_AggColSpecArray	143	239	96	24	72	C
+relation	testSimpleAggregate_WithFilter	168	194	26	26	0	quoting only
+relation	testSimpleAsOfJoin	2290	2554	264	244	20	D
+relation	testSimpleAsOfJoin_MultipleExpressions	2290	2554	264	244	20	D
+relation	testSimpleConcatenateShared	231	267	36	36	0	quoting only
+relation	testSimpleConcatenate_MultipleExpressions	356	410	54	54	0	quoting only
+relation	testSimpleDropShared	169	202	33	22	11	D
+relation	testSimpleDrop_MultipleExpressions	172	216	44	20	24	D
+relation	testSimpleEval	163	199	36	36	0	quoting only
+relation	testSimpleExists	95	105	10	10	0	quoting only
+relation	testSimpleExists_NoMatch	97	107	10	10	0	quoting only
+relation	testSimpleExtendFloat	164	277	113	24	89	C
+relation	testSimpleExtendFloat_MultipleExpressions	164	277	113	24	89	C
+relation	testSimpleExtendInt	153	177	24	24	0	quoting only
+relation	testSimpleExtendInt_MultipleExpressions	153	177	24	24	0	quoting only
+relation	testSimpleExtendStrShared	185	237	52	28	24	D
+relation	testSimpleExtendStr_MultipleExpressions	185	237	52	28	24	D
+relation	testSimpleFilterShared	85	99	14	14	0	quoting only
+relation	testSimpleFilter_MultipleExpressions	108	126	18	18	0	quoting only
+relation	testSimpleGreaterThanAll	287	325	38	38	0	quoting only
+relation	testSimpleGreaterThanAny	287	325	38	38	0	quoting only
+relation	testSimpleGroupBy_MultipleMultiple	321	430	109	40	69	C
+relation	testSimpleGroupBy_MultipleMultiple_MultipleExpressions	272	378	106	34	72	C
+relation	testSimpleGroupBy_MultipleSingle	248	326	78	28	50	D
+relation	testSimpleGroupBy_MultipleSingle_MultipleExpressions	248	326	78	28	50	D
+relation	testSimpleGroupBy_SingleMultiple	272	378	106	34	72	C
+relation	testSimpleGroupBy_SingleMultiple_MultipleExpressions	272	378	106	34	72	C
+relation	testSimpleGroupBy_SingleSingle	248	326	78	28	50	D
+relation	testSimpleGroupBy_SingleSingle_MultipleExpressions	248	326	78	28	50	D
+relation	testSimpleIn	385	425	40	40	0	quoting only
+relation	testSimpleIn_Negated	389	429	40	40	0	quoting only
+relation	testSimpleJoinShared	661	765	104	104	0	quoting only
+relation	testSimpleJoin_MultipleExpressions	661	765	104	104	0	quoting only
+relation	testSimpleLimitShared	168	190	22	22	0	quoting only
+relation	testSimpleLimit_MultipleExpressions	168	190	22	22	0	quoting only
+relation	testSimpleMultipleColumns	189	229	40	30	10	D
+relation	testSimpleMultipleColumns_MultipleExpressions	189	229	40	30	10	D
+relation	testSimpleProject	825	1768	943	22	921	B
+relation	testSimpleProjectList	1471	2960	1489	58	1431	B
+relation	testSimpleProjectWithEmpty	460	948	488	22	466	B
+relation	testSimpleRelationProject	149	189	40	16	24	D
+relation	testSimpleRelationProjectLiterals	126	158	32	18	14	C
+relation	testSimpleRenameShared	133	151	18	18	0	quoting only
+relation	testSimpleRename_MultipleExpressions	133	151	18	18	0	quoting only
+relation	testSimpleSize	98	106	8	8	0	quoting only
+relation	testSimpleSize_MultipleExpressions	98	106	8	8	0	quoting only
+relation	testSimpleSliceShared	177	199	22	22	0	quoting only
+relation	testSimpleSlice_MultipleExpressions	181	201	20	20	0	quoting only
+relation	testSimpleSortShared	664	738	74	74	0	quoting only
+relation	testSimpleSort_MultipleExpressions	664	738	74	74	0	quoting only
+relation	testSingleColSelectShared	144	158	14	14	0	quoting only
+relation	testSingleColSelect_MultipleExpressions	144	158	14	14	0	quoting only
+relation	testSingleSelectWithQuotedColumn	169	177	8	8	0	quoting only
+relation	testSingleSelectWithQuotedColumn_MultipleExpressions	169	177	8	8	0	quoting only
+relation	testSize_GroupBy	121	139	18	18	0	quoting only
+relation	testSize_Relation_Aggregate	305	331	26	26	0	quoting only
+relation	testSize_Relation_Window	284	320	36	36	0	quoting only
+relation	testSortCanonicalNullOrdering	150	172	22	22	0	quoting only
+relation	testSortEmptyFirst	188	214	26	26	0	quoting only
+relation	testSortEmptyFirstTwoArg	151	173	22	22	0	quoting only
+relation	testSortEmptyLast	204	230	26	26	0	quoting only
+relation	testSortEmptyLastTwoArg	150	172	22	22	0	quoting only
+relation	testSortMultipleColumnsMixedNullOrder	208	234	26	26	0	quoting only
+relation	testStaticPivot_AfterConcatenate	444	618	174	42	132	B
+relation	testStaticPivot_AfterExtendConcatenate	552	758	206	66	140	B
+relation	testStaticPivot_SingleSingle	626	1105	479	44	435	B
+relation	testStaticPivot_SingleSingle_StringPivotValue	841	1493	652	44	608	B
+relation	testTDSPlusTimesMinus	197	235	38	38	0	quoting only
+relation	testVariantArrayColumn_joinStrings	292	394	102	28	74	D
+relation	testVariantArrayColumn_reverse	338	347	9	9	0	quoting only
+relation	testVariantArrayColumn_sort	333	342	9	9	0	quoting only
+relation	testVariantColumn	294	313	19	19	0	quoting only
+relation	testVariantColumn_contains	289	429	140	40	100	D
+relation	testVariantColumn_distinct_removeDuplicates	569	964	395	72	323	B
+relation	testVariantColumn_extend_indexExtraction_filter	391	414	23	23	0	quoting only
+relation	testVariantColumn_filter	367	381	14	14	0	quoting only
+relation	testVariantColumn_filterOnIndexExtractionValue	342	359	17	17	0	quoting only
+relation	testVariantColumn_filterOnIsEmptyOfKeyExtraction	302	345	43	22	21	B
+relation	testVariantColumn_filterOnIsEmptyOfModelConversion	252	294	42	22	20	B
+relation	testVariantColumn_filterOnIsNotEmptyOfKeyExtraction	306	349	43	22	21	B
+relation	testVariantColumn_filterOnIsNotEmptyOfModelConversion	256	298	42	22	20	B
+relation	testVariantColumn_filterOnKeyExtractionValue	520	579	59	30	29	B
+relation	testVariantColumn_filterOutputFromLambda	343	361	18	18	0	quoting only
+relation	testVariantColumn_fold	337	408	71	32	39	B
+relation	testVariantColumn_functionComposition	343	361	18	18	0	quoting only
+relation	testVariantColumn_indexExtraction	302	325	23	23	0	quoting only
+relation	testVariantColumn_indexOf	287	331	44	28	16	D
+relation	testVariantColumn_isEmpty	254	282	28	24	4	D
+relation	testVariantColumn_isNotEmpty	257	285	28	24	4	D
+relation	testVariantColumn_keyExtraction	425	483	58	36	22	B
+relation	testVariantColumn_map	370	384	14	14	0	quoting only
+relation	testVariantColumn_modelOutputNotSupported	0	0	0	0	0	equal
+relation	testVariantColumn_projectModelProperty	211	242	31	12	19	B
+relation	testVariantColumn_slice	579	778	199	56	143	D
+relation	testVariantMapColumn_keys_LateralFlatten	316	534	218	46	172	B
+relation	testVariantMapColumn_values_LateralFlatten	529	1082	553	82	471	B
+relation	testVariant_if	509	493	-16	0	-16	smaller on Snowflake
+relation	testWindowFunctionsAfterProject	541	611	70	70	0	quoting only
+relation	testWindowSize	286	310	24	24	0	quoting only
+relation	testWrite	210	274	64	32	32	D
+relation	test_Distinct_Filter	225	277	52	38	14	D
+relation	test_Distinct_GroupBy	232	306	74	38	36	C
+relation	test_Distinct_GroupBy_Filter	267	359	92	48	44	C
+relation	test_Distinct_Size	203	242	39	24	15	D
+relation	test_Extend_Filter_Select_ComplexGroupBy_Pivot	800	1008	208	86	122	C
+relation	test_Extend_Filter_Select_GroupBy_Pivot_Extend_Sort_Limit	795	1105	310	116	194	D
+relation	test_Extend_Filter_Select_Pivot_GroupBy_Extend_Sort	735	955	220	76	144	C
+relation	test_Extend_GroupBy_Extend_Select	354	472	118	44	74	C
+relation	test_Extend_GroupBy_Project	354	472	118	44	74	C
+relation	test_Extend_Sort_Extend_Select	558	710	152	74	78	D
+relation	test_Extend_Sort_Project	558	710	152	74	78	D
+relation	test_GroupBy_Distinct	180	202	22	22	0	quoting only
+relation	test_GroupBy_Distinct_Filter	282	335	53	46	7	D
+relation	test_GroupBy_Filter	180	228	48	26	22	C
+relation	test_GroupBy_GroupBy	287	376	89	52	37	C
+relation	test_Limit_Size	182	194	12	12	0	quoting only
+relation	test_Pivot_Filter	600	941	341	80	261	D
+relation	test_Project_Filter_Before_Static_Pivot	784	1013	229	74	155	B
+relation	test_Slice_Size	191	203	12	12	0	quoting only
+relation	test_Static_Pivot_Filter	616	963	347	74	273	B
+standard	testAnd	20	22	2	2	0	quoting only
+standard	testAverage_Floats	82	683	601	12	589	A
+standard	testAverage_Floats_Relation_Aggregate	349	746	397	26	371	C
+standard	testAverage_Floats_Relation_Window	328	735	407	36	371	C
+standard	testAverage_Integers	74	315	241	12	229	A
+standard	testAverage_Integers_Relation_Aggregate	309	372	63	26	37	C
+standard	testAverage_Integers_Relation_Window	344	443	99	46	53	C
+standard	testAverage_Numbers	122	472	350	12	338	A
+standard	testAverage_Numbers_Relation_Aggregate	349	746	397	26	371	C
+standard	testAverage_Numbers_Relation_Window	328	735	407	36	371	C
+standard	testAverage_Round_Integers_Relation_Window	240	759	519	60	459	C
+standard	testBetween_Date	978	990	12	12	0	quoting only
+standard	testBetween_DateTime	1755	1773	18	18	0	quoting only
+standard	testBetween_NumberFloat	463	435	-28	0	-28	smaller on Snowflake
+standard	testBetween_NumberInteger	513	535	22	22	0	quoting only
+standard	testBetween_NumberLong	716	732	16	16	0	quoting only
+standard	testBetween_StrictDate	594	606	12	12	0	quoting only
+standard	testBetween_String	586	604	18	18	0	quoting only
+standard	testBitAnd_LargeNumbers	643	695	52	12	40	C
+standard	testBitAnd_NegativeNumbers	123	158	35	10	25	D
+standard	testBitAnd_SmallNumbers	144	186	42	12	30	D
+standard	testBitNot_LargeNumbers	409	420	11	11	0	quoting only
+standard	testBitNot_NegativeNumbers	138	143	5	5	0	quoting only
+standard	testBitNot_SmallNumbers	133	138	5	5	0	quoting only
+standard	testBitOr_LargeNumbers	643	689	46	12	34	C
+standard	testBitOr_NegativeNumbers	123	153	30	10	20	D
+standard	testBitOr_SmallNumbers	121	151	30	10	20	D
+standard	testBitShiftLeft_MoreThan62Bits	54	65	11	2	9	C
+standard	testBitShiftLeft_UpTo62Bits	409	529	120	20	100	D
+standard	testBitShiftRight_MoreThan62Bits	54	65	11	2	9	C
+standard	testBitShiftRight_UpTo62Bits	481	611	130	20	110	D
+standard	testBitXor_LargeNumbers	655	695	40	12	28	C
+standard	testBitXor_NegativeNumbers	133	158	25	10	15	D
+standard	testBitXor_SmallNumbers	131	156	25	10	15	D
+standard	testCorr	671	1666	995	38	957	B
+standard	testCosH_Eval	209	209	0	0	0	equal
+standard	testCosH_EvalFuncSig	242	246	4	4	0	quoting only
+standard	testCosH_Floats	209	209	0	0	0	equal
+standard	testCosH_Identities	209	219	10	10	0	quoting only
+standard	testCosH_Integers	94	102	8	8	0	quoting only
+standard	testCovarPopulation	686	1681	995	38	957	B
+standard	testCovarSample	882	2155	1273	50	1223	B
+standard	testDayOfWeek	196	724	528	8	520	C
+standard	testDayOfWeek_Relation	251	374	123	16	107	D
+standard	testExtendMaxDate	537	573	36	36	0	quoting only
+standard	testExtendMinDate	537	573	36	36	0	quoting only
+standard	testFloatStdDev	207	4857	4650	276	4374	A
+standard	testFormatDate_ISO8601	55	87	32	6	26	C
+standard	testFormatDate_ISO8601_NanoSecondPrecision	96	126	30	14	16	D
+standard	testGenerateGuid	39	31	-8	0	-8	smaller on Snowflake
+standard	testGenerateGuidWithRelation	127	137	10	10	0	quoting only
+standard	testGreatest_Boolean	137	242	105	6	99	B
+standard	testGreatest_Date	1675	2068	393	142	251	B
+standard	testGreatest_DateTime	342	465	123	6	117	B
+standard	testGreatest_Empty	390	780	390	48	342	C
+standard	testGreatest_Float	148	322	174	6	168	B
+standard	testGreatest_Integer	105	207	102	6	96	B
+standard	testGreatest_Number	1898	2619	721	238	483	B
+standard	testGreatest_Single	198	295	97	16	81	C
+standard	testGreatest_StrictDate	249	345	96	6	90	B
+standard	testGreatest_String	122	227	105	6	99	B
+standard	testHashCode	1061	480	-581	0	-581	smaller on Snowflake
+standard	testHashCodeAggregate	450	775	325	26	299	C
+standard	testInForDecimal	110	112	2	2	0	quoting only
+standard	testInIsEmpty	21	23	2	2	0	quoting only
+standard	testInNonPrimitive	4825	7975	3150	50	3100	B
+standard	testInPrimitive	191	197	6	6	0	quoting only
+standard	testIn_relation_extend	192	216	24	24	0	quoting only
+standard	testIn_relation_filter	186	208	22	22	0	quoting only
+standard	testIntStdDev	112	3070	2958	184	2774	A
+standard	testLeast_Boolean	136	241	105	6	99	B
+standard	testLeast_Date	1679	2064	385	142	243	B
+standard	testLeast_DateTime	342	465	123	6	117	B
+standard	testLeast_Empty	390	780	390	48	342	C
+standard	testLeast_Float	148	322	174	6	168	B
+standard	testLeast_Integer	105	207	102	6	96	B
+standard	testLeast_Number	1898	2625	727	238	489	B
+standard	testLeast_Single	198	295	97	16	81	C
+standard	testLeast_StrictDate	249	345	96	6	90	B
+standard	testLeast_String	122	227	105	6	99	B
+standard	testMax	566	1347	781	40	741	B
+standard	testMaxBy	886	4526	3640	172	3468	B
+standard	testMax_Date	902	1140	238	76	162	B
+standard	testMax_DateArray	1726	2176	450	148	302	B
+standard	testMax_DateTime	180	210	30	4	26	D
+standard	testMax_DateTimeArray	440	622	182	14	168	B
+standard	testMax_Floats	78	132	54	4	50	C
+standard	testMax_FloatsArray	135	286	151	10	141	B
+standard	testMax_Floats_Relation_Aggregate	353	519	166	26	140	C
+standard	testMax_Floats_Relation_Window	322	498	176	36	140	C
+standard	testMax_Integers	60	90	30	4	26	D
+standard	testMax_IntegersArray	106	188	82	10	72	B
+standard	testMax_Integers_Relation_Aggregate	303	329	26	26	0	quoting only
+standard	testMax_Integers_Relation_Window	282	318	36	36	0	quoting only
+standard	testMax_Numbers	1032	1397	365	114	251	B
+standard	testMax_NumbersArray	1321	1908	587	170	417	B
+standard	testMax_Numbers_Relation_Aggregate	348	619	271	26	245	C
+standard	testMax_Numbers_Relation_Window	322	498	176	36	140	C
+standard	testMax_StrictDate	124	154	30	4	26	D
+standard	testMax_StrictDateArray	328	470	142	14	128	B
+standard	testMedian_Floats	135	3420	3285	4	3281	B
+standard	testMedian_Floats_Relation_Aggregate	346	722	376	26	350	C
+standard	testMedian_Floats_Relation_Window	325	711	386	36	350	C
+standard	testMedian_Integers	91	1322	1231	4	1227	B
+standard	testMedian_Integers_Relation_Aggregate	306	348	42	26	16	C
+standard	testMedian_Integers_Relation_Window	285	337	52	36	16	C
+standard	testMedian_Numbers	111	2322	2211	4	2207	B
+standard	testMedian_Numbers_Relation_Aggregate	346	722	376	26	350	C
+standard	testMedian_Numbers_Relation_Window	325	501	176	36	140	C
+standard	testMin	566	1347	781	40	741	B
+standard	testMinBy	850	4454	3604	172	3432	B
+standard	testMin_Date	902	1140	238	76	162	B
+standard	testMin_DateArray	1726	2176	450	148	302	B
+standard	testMin_DateTime	174	204	30	4	26	D
+standard	testMin_DateTimeArray	440	622	182	14	168	B
+standard	testMin_Floats	72	126	54	4	50	C
+standard	testMin_FloatsArray	135	286	151	10	141	B
+standard	testMin_Floats_Relation_Aggregate	353	519	166	26	140	C
+standard	testMin_Floats_Relation_Window	322	498	176	36	140	C
+standard	testMin_Integers	54	84	30	4	26	D
+standard	testMin_IntegersArray	106	188	82	10	72	B
+standard	testMin_Integers_Relation_Aggregate	303	329	26	26	0	quoting only
+standard	testMin_Integers_Relation_Window	282	318	36	36	0	quoting only
+standard	testMin_Numbers	992	1347	355	114	241	B
+standard	testMin_NumbersArray	1369	1977	608	172	436	B
+standard	testMin_Numbers_Relation_Aggregate	348	619	271	26	245	C
+standard	testMin_Numbers_Relation_Window	322	498	176	36	140	C
+standard	testMin_StrictDate	118	148	30	4	26	D
+standard	testMin_StrictDateArray	328	470	142	14	128	B
+standard	testMixedStdDev	124	3214	3090	184	2906	A
+standard	testMode_Float	178	5410	5232	310	4922	A
+standard	testMode_Floats_Relation_Aggregate	343	719	376	26	350	C
+standard	testMode_Floats_Relation_Window	312	698	386	36	350	C
+standard	testMode_Integer	142	5081	4939	310	4629	A
+standard	testMode_Integer_Relation_Aggregate	303	329	26	26	0	quoting only
+standard	testMode_Integer_Relation_Window	272	308	36	36	0	quoting only
+standard	testMode_Number	1671	7133	5462	562	4900	A
+standard	testMode_Number_Relation_Aggregate	343	719	376	26	350	C
+standard	testMode_Number_Relation_Window	312	698	386	36	350	C
+standard	testNegativeNumberStdDev	185	4827	4642	276	4366	A
+standard	testOr	41	45	4	4	0	quoting only
+standard	testPercentile	1718	9019	7301	676	6625	B
+standard	testPercentile_Relation_Aggregate	323	513	190	22	168	C
+standard	testPercentile_Relation_Window	876	1495	619	58	561	B
+standard	testPi	20	22	2	2	0	quoting only
+standard	testPopulationStandardDeviation	104	4056	3952	244	3708	A
+standard	testSimpleGroupByMaxBy	324	353	29	29	0	quoting only
+standard	testSimpleGroupByMinBy	324	353	29	29	0	quoting only
+standard	testSimpleGroupByMultipleWavg	608	996	388	52	336	C
+standard	testSimpleGroupByStandardDeviationPopulation	135	173	38	22	16	C
+standard	testSimpleGroupByStandardDeviationSample	212	465	253	22	231	C
+standard	testSimpleGroupByVariancePopulation	132	170	38	22	16	C
+standard	testSimpleGroupByVarianceSample	173	405	232	22	210	C
+standard	testSimpleGroupByWavg	427	631	204	36	168	C
+standard	testSimpleWindowCorr	216	288	72	40	32	C
+standard	testSimpleWindowCovarPopulation	221	293	72	40	32	C
+standard	testSimpleWindowCovarSample	222	294	72	40	32	C
+standard	testSimpleWindowStandardDeviationPopulation	227	297	70	38	32	C
+standard	testSimpleWindowStandardDeviationSample	241	500	259	28	231	C
+standard	testSimpleWindowVariancePopulation	161	205	44	28	16	C
+standard	testSimpleWindowVarianceSample	202	440	238	28	210	C
+standard	testSinH_Eval	209	209	0	0	0	equal
+standard	testSinH_EvalFuncSig	242	246	4	4	0	quoting only
+standard	testSinH_Floats	209	209	0	0	0	equal
+standard	testSinH_Identities	209	219	10	10	0	quoting only
+standard	testSinH_Integers	94	102	8	8	0	quoting only
+standard	testSum_Floats	78	361	283	10	273	A
+standard	testSum_Floats_Relation_Aggregate	352	518	166	26	140	C
+standard	testSum_Floats_Relation_Window	322	498	176	36	140	C
+standard	testSum_Integers	56	271	215	10	205	A
+standard	testSum_Integers_Relation_Aggregate	303	351	48	26	22	C
+standard	testSum_Integers_Relation_Window	282	340	58	36	22	C
+standard	testSum_Numbers	66	392	326	10	316	A
+standard	testSum_Numbers_Relation_Aggregate	349	620	271	26	245	C
+standard	testSum_Numbers_Relation_Window	322	498	176	36	140	C
+standard	testTanH_Eval	209	209	0	0	0	equal
+standard	testTanH_EvalFuncSig	242	246	4	4	0	quoting only
+standard	testTanH_Floats	209	209	0	0	0	equal
+standard	testTanH_Identities	474	496	22	22	0	quoting only
+standard	testTanH_Integers	94	102	8	8	0	quoting only
+standard	testTimeBucketDays	3045	3246	201	154	47	C
+standard	testTimeBucketHours	1895	2118	223	132	91	C
+standard	testTimeBucketMinutes	1917	2140	223	132	91	C
+standard	testTimeBucketMonths	3089	3290	201	154	47	C
+standard	testTimeBucketSeconds	1917	2140	223	132	91	C
+standard	testTimeBucketWeeks	3067	3268	201	154	47	C
+standard	testTimeBucketYears	3067	3268	201	154	47	C
+standard	testToDegrees	44	44	0	0	0	equal
+standard	testToRadians	28	30	2	2	0	quoting only
+standard	testVariancePopulation	98	4044	3946	244	3702	A
+standard	testVarianceSample	118	3265	3147	184	2963	A
+standard	testVariance_Population	98	4044	3946	244	3702	A
+standard	testVariance_Sample	118	3265	3147	184	2963	A
+standard	testXor_BinaryExpressions	236	244	8	8	0	quoting only
+standard	testXor_BinaryTruthTable	240	248	8	8	0	quoting only
+standard	testZScore	351	436	85	40	45	C
+standard	testZScore_FloatValues	313	541	228	40	188	C
+standard	testZScore_SingleValuePartition	284	369	85	40	45	C
+unclassified	TestToLowerFirstCharacter	70	72	2	2	0	quoting only
+unclassified	TestToLowerFirstCharacterAlreadyLower	70	72	2	2	0	quoting only
+unclassified	TestToLowerFirstCharacterEmptyString	56	58	2	2	0	quoting only
+unclassified	TestToLowerFirstCharacterNumber	68	70	2	2	0	quoting only
+unclassified	TestToLowerFirstCharacterSingleCharacter	58	60	2	2	0	quoting only
+unclassified	TestToUpperFirstCharacter	70	72	2	2	0	quoting only
+unclassified	TestToUpperFirstCharacterAlreadyLower	70	72	2	2	0	quoting only
+unclassified	TestToUpperFirstCharacterEmptyString	56	58	2	2	0	quoting only
+unclassified	TestToUpperFirstCharacterNumber	68	70	2	2	0	quoting only
+unclassified	TestToUpperFirstCharacterSingleCharacter	58	60	2	2	0	quoting only
+unclassified	coalesce2_AllEmpty	42	44	2	2	0	quoting only
+unclassified	coalesce2_DefaultNotEmpty	41	43	2	2	0	quoting only
+unclassified	coalesce2_FirstNotEmpty	47	49	2	2	0	quoting only
+unclassified	coalesce2_FirstNotEmpty_AllOthersEmpty	45	47	2	2	0	quoting only
+unclassified	coalesce2_SecondNotEmpty	44	46	2	2	0	quoting only
+unclassified	coalesce2_SecondNotEmpty_AllOthersEmpty	45	47	2	2	0	quoting only
+unclassified	coalesce3_AllEmpty	48	50	2	2	0	quoting only
+unclassified	coalesce3_DefaultNotEmpty	49	51	2	2	0	quoting only
+unclassified	coalesce3_FirstNotEmpty	54	56	2	2	0	quoting only
+unclassified	coalesce3_FirstNotEmpty_AllOthersEmpty	51	53	2	2	0	quoting only
+unclassified	coalesce3_SecondNotEmpty	51	53	2	2	0	quoting only
+unclassified	coalesce3_ThirdNotEmpty	48	50	2	2	0	quoting only
+unclassified	coalesce_AllEmpty	36	38	2	2	0	quoting only
+unclassified	coalesce_FirstEmpty	39	41	2	2	0	quoting only
+unclassified	coalesce_NotEmpty	42	44	2	2	0	quoting only
+unclassified	coalesce_NotEmpty_DefaultEmpty	39	41	2	2	0	quoting only
+unclassified	testAsciiDigit	52	56	4	4	0	quoting only
+unclassified	testAsciiEmptyChar	25	27	2	2	0	quoting only
+unclassified	testAsciiLower	52	56	4	4	0	quoting only
+unclassified	testAsciiMultiCharString	28	30	2	2	0	quoting only
+unclassified	testAsciiNewline	26	28	2	2	0	quoting only
+unclassified	testAsciiUpper	52	56	4	4	0	quoting only
+unclassified	testAsciiWhitespace	26	28	2	2	0	quoting only
+unclassified	testCharDigits	80	50	-30	0	-30	smaller on Snowflake
+unclassified	testCharLower	81	51	-30	0	-30	smaller on Snowflake
+unclassified	testCharUpper	80	50	-30	0	-30	smaller on Snowflake
+unclassified	testCurrentUserId	28	32	4	2	2	D
+unclassified	testDecodeBase64	59	62	3	2	1	D
+unclassified	testDecodeBase64NoPadding	59	62	3	2	1	D
+unclassified	testDecodeBase64RoundTrip	217	207	-10	0	-10	smaller on Snowflake
+unclassified	testEmptyChar	39	24	-15	0	-15	smaller on Snowflake
+unclassified	testEncodeBase64	56	48	-8	0	-8	smaller on Snowflake
+unclassified	testEncodeBase64RoundTrip	84	77	-7	0	-7	smaller on Snowflake
+unclassified	testJaroWinklerSimilarityEqual	67	4556	4489	184	4305	A
+unclassified	testJaroWinklerSimilarityNotEqual	67	4556	4489	184	4305	A
+unclassified	testLevenshteinDistanceEqual	55	58	3	2	1	D
+unclassified	testLevenshteinDistanceNotEqual	55	58	3	2	1	D
+unclassified	testLpad	37	39	2	2	0	quoting only
+unclassified	testLpadDefaultCharacter	37	39	2	2	0	quoting only
+unclassified	testLpadEmptyChar	22	24	2	2	0	quoting only
+unclassified	testLpadEmptyString	32	34	2	2	0	quoting only
+unclassified	testLpadStringLongerThanLength	36	38	2	2	0	quoting only
+unclassified	testMD5Hash	36	38	2	2	0	quoting only
+unclassified	testMatches	110	112	2	2	0	quoting only
+unclassified	testMatchesAlternation	211	215	4	4	0	quoting only
+unclassified	testMatchesNoMatch	64	65	1	1	0	quoting only
+unclassified	testMatchesUnanchoredIsFullMatch	96	98	2	2	0	quoting only
+unclassified	testNewline	40	25	-15	0	-15	smaller on Snowflake
+unclassified	testRegexpCount	202	242	40	4	36	D
+unclassified	testRegexpCount_CaseInsensitive	64	81	17	2	15	D
+unclassified	testRegexpExtract	354	1026	672	24	648	B
+unclassified	testRegexpExtractAll	212	568	356	16	340	B
+unclassified	testRegexpIndexOf	679	931	252	4	248	B
+unclassified	testRegexpIndexOf_GroupNumber	288	386	98	2	96	B
+unclassified	testRegexpIndexOf_NoMatch	472	616	144	4	140	B
+unclassified	testRegexpLike	384	544	160	16	144	D
+unclassified	testRegexpLike_CaseInsensitive	46	63	17	2	15	D
+unclassified	testRegexpLike_CaseInsensitive_Multiline	60	77	17	2	15	D
+unclassified	testRegexpLike_CaseInsensitive_Multiline_NonNewlineSensitive	55	72	17	2	15	D
+unclassified	testRegexpLike_CaseInsensitive_NonNewlineSensitive	57	74	17	2	15	D
+unclassified	testRegexpLike_CaseSensitive	57	77	20	2	18	D
+unclassified	testRegexpLike_Multiline	53	70	17	2	15	D
+unclassified	testRegexpLike_Multiline_NonNewlineSensitive	56	73	17	2	15	D
+unclassified	testRegexpLike_NonNewlineSensitive	56	73	17	2	15	D
+unclassified	testRepeatString	31	33	2	2	0	quoting only
+unclassified	testRepeatStringEmptyString	29	31	2	2	0	quoting only
+unclassified	testRepeatStringNoString	48	50	2	2	0	quoting only
+unclassified	testRpad	37	39	2	2	0	quoting only
+unclassified	testRpadDefaultCharacter	37	39	2	2	0	quoting only
+unclassified	testRpadEmptyChar	22	24	2	2	0	quoting only
+unclassified	testRpadEmptyString	32	34	2	2	0	quoting only
+unclassified	testRpadMultiChar	35	37	2	2	0	quoting only
+unclassified	testRpadStringLongerThanLength	36	38	2	2	0	quoting only
+unclassified	testSHA1Hash	37	39	2	2	0	quoting only
+unclassified	testSHA256Hash	39	44	5	2	3	D
+unclassified	testSpace	40	25	-15	0	-15	smaller on Snowflake
+unclassified	testSplitPart	184	278	94	12	82	B
+unclassified	testSplitPartEmptyString	83	130	47	6	41	B
+unclassified	testSplitPartEmptyToken	29	31	2	2	0	quoting only
+unclassified	testSplitPartTypicalToken	479	714	235	30	205	B
+unclassified	testSplitPartWithNoSplit	92	139	47	6	41	B
+unclassified	testregexpReplace	55	64	9	2	7	D
+unclassified	testregexpReplaceAll	56	64	8	2	6	D
