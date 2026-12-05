@@ -54,6 +54,9 @@ is bound first.
 
 ## 2. Group 1 bound: `toMany(@Variant)`'s check (`DuckDb.variantElements`)
 
+*Amended by section 6 (the audit's S1 and S3): a bare column's check is the five-fold CASE form again, main's text;
+the form below is a computed value's. Of this section's eight re-pinned rows, two had shrunk by less than 1%.*
+
 **The form.** The value is written once, as the one element of a list, and read by a lambda's name:
 `list_extract(list_transform([CAST(v AS JSON)], __vj -> CASE WHEN json_type(__vj) = 'ARRAY' THEN ... END), 1)`.
 
@@ -146,6 +149,10 @@ is JSON needs its SQL type at the dialect (`storedVariant` reads it for stored c
 
 ## 5. Group 2: ORDER BY a select's own projection by its name
 
+*Amended by section 6 (the audit's M1 and M2): `ordersByOutputName()` and `AnsiSqlRenderer.byOutputName` are deleted;
+DuckDB's dialect overrides `orderByKeys`, and writes a key by its name only where that name matches exactly one label
+of the select, compared without regard to case.*
+
 **The waste.** A sort over an extended column wrote that column's whole expression again in `ORDER BY`. In
 `testFlatten_LateralJoin_Nested_Extend` that was 958 characters: the filter, `at(0)` and both checks a second time.
 The sort keys already carry their output name (`SqlSelect.SortKey.outputName`); the renderer wrote the resolved
@@ -188,3 +195,149 @@ node (section 3).
 
 **Timings (SQL capture on):** channel A 197 s, lite 175 s, channel B 47 s, corpus 133 s. Within this container's run
 to run spread (channel A was 147 s to 173 s on the two runs before), not a measured slowdown.
+
+
+## 6. The independent audit and its fixes (2026-12-05)
+
+The audit is filed beside this record, verbatim: `audit-lean-sql-duckdb.md`. Its verdict was "land after fixes". Each
+finding, and what was done:
+
+**M1, the one-seam guard.** The boolean `AnsiSqlRenderer#ordersByOutputName` was a new "what am I" method on a hook
+type, so `OneSeamLedgerTest.theWhatAmIMethodsAreThePinnedOnes_shrinkOnly` would have failed in
+`//compatibility/test-runner:guardrails`.
+- The boolean and `byOutputName` are deleted. The base writes its ORDER BY keys through an overridable
+  `AnsiSqlRenderer#orderByKeys(SqlWriter, SqlSelect)`, each key's expression as before, and `DuckDb` overrides it, as
+  ClickHouse overrides `groupByKeys`.
+- No method answering a boolean or an enumeration was added, and no pin of any guard moved.
+
+**M2, a wrong row order.** DuckDB matches an ORDER BY name to a select's aliases without regard to case, quoted names
+too, and of two that match it takes the last without an error. The branch's check of a name's uniqueness was
+case-sensitive, so `project(~[name: x|$x.Name->toLower(), Name: x|$x.Name])->sort(~name)` answered B, C, a.
+- `DuckDb#orderByKeys` writes a key by its projection's name only where that name matches exactly one label the select
+  writes, compared without regard to case. It counts every alias, a column's own label, a star's columns and a
+  per-key name.
+- Where a label cannot be known (a star over a source that declares no columns, a computed value with no alias), every
+  key keeps its expression.
+- The reference is checked as written (`columnRef` against `aliasIdent`), the audit's first latent issue.
+- Probed on 1.5.6: an unaliased column and a star's columns never enter DuckDB's alias map, so counting them only errs
+  toward the expression.
+
+**S1, the run-time cost.** The lambda form ran 40-55% slower per row than the CASE form over a column.
+- A bare column's check is the CASE form again, the column read in each place, character for character main's text.
+- The bind-once lambda form is kept for a computed value, where repeating the value costs evaluation and text.
+- The flatten fold and the skipped second JSON cast are unchanged; the audit found them correct.
+
+**S2, tests pinning the new paths.** Each runs its SQL on DuckDB and checks the rows, not only the text.
+- `DuckDbValidityTest`:
+  - the ORDER BY rewrite;
+  - each refusal: the audit's pair (`-t.a AS C`, `t.c AS c`), with and without `DISTINCT`; `lower(Name) AS name` beside
+    `Name AS Name`; a star's column alike but for case; a key no projection is; a key two projections share;
+  - the variant check of a column (the CASE form) and of a computed value (the lambda form): the same answers and the
+    same raised text;
+  - `VARIANT_ELEMENTS(VARIANT_ELEMENTS(x))` folded, its rows equal to the database's own double check;
+  - a value cast to JSON not cast again.
+- `LowerRelationDuckDbTest` runs the realistic Pure query above through the whole pipeline.
+- Against the branch's previous code these tests fail: the Pure query answered `b|B, c|C, a|a`, and the column's check
+  was the lambda form.
+- `DuckDbValidityTest`'s rows are each select's own `VALUES` source, the JSON cells cast to JSON as a JSON column's
+  are. A first draft made its tables by JDBC writes, which moved the fixture write census
+  (`SystemFixtureWriteCensusTest.theFixturesWritesAreBounded`) from the file's pinned 6 to 14; written as `VALUES`
+  the file is at 6 again, and no pin moved.
+
+**S3, the records.** Corrected here.
+- Section 2's sentence "8 DuckDB rows shrank past the 1% re-pin threshold" was wrong. Two of the eight shrank by less
+  than 1%: core `TypedProject` (-21 of 92,307, 0.02%) and core `TypedSerialize` (-294 of 29,529, 0.996%). The tool
+  writes every row it measures, so it re-pinned them anyway.
+- The guard runs the branch had skipped are run below.
+
+### What the fixes moved
+
+Re-pinned by `bazel run //core:update_lean_sql_baseline` and `bazel run //pct:update_ratchets`. Every changed statement
+is a column's variant check back in the CASE form; statement dumps of both sets on both versions show no ORDER BY
+rewrite lost to M2's count.
+
+| Row | Main | This branch before the fixes | After the fixes |
+|---|---|---|---|
+| channel_a DuckDB `TypedSort` chars / plan / repeated | 18,064 / 124,877 / 6,200 | 8,848 / 115,656 / 749 | 8,938 / 115,746 / 667 |
+| core DuckDB `TypedProject` chars / plan / repeated | 92,307 / 6,628,411 / 2,690 | 92,286 / 6,628,390 / 2,627 | 92,307 / 6,628,411 / 2,690 (main's) |
+| core DuckDB `TypedSerialize` chars / plan / repeated | 29,529 / 455,144 / 1,515 | 29,235 / 454,850 / 1,335 | 29,293 / 454,908 / 1,376 |
+| channel B `relation.judge.chars` / `.plan` | 1,176,728 / 21,334,376 | 1,162,064 / 21,319,611 | 1,162,154 / 21,319,701 |
+
+The channel A rows are `testFlatten_LateralJoin_Nested_Extend` and `testFlatten_LateralJoin_Nested`, +45 characters
+each. No row is above main's value in any column, and no non-DuckDB row moved.
+
+### The final size against main
+
+`core/src/test/resources/lean-sql/baseline.tsv`, every DuckDB row summed:
+
+| Measure | Main | After the fixes | Change |
+|---|---|---|---|
+| Characters | 1,118,487 | 1,094,257 | -24,230 (-2.17%) |
+| Plan JSON | 33,640,633 | 33,616,292 | -24,341 |
+| Repeated | 94,740 | 79,158 | -15,582 |
+| Statements, subselects, refused | 5,200 / 1,179 / 54 | the same | 0 |
+
+Before the fixes the branch was at -24,399 characters, -24,510 plan JSON and -15,604 repeated. By set: channel A
+-14,566 characters before the fixes and -14,476 after; core -9,833 before and -9,754 after.
+
+### The corpus's size pins
+
+CI on PR #150's head (86c06ae4) failed `//spec:lean_sql_corpus_duckdb`: the relational corpus's DuckDB families had
+shrunk past the 1% re-pin threshold, and the branch had never re-pinned `spec/src/test/resources/rcorpus/lean-sql-baseline.tsv`,
+so its pins were main's. Re-pinned on the final code by `bazel run //spec:update_lean_sql_corpus_duckdb`. The numbers
+are the ones CI measured on 86c06ae4, so the audit's fixes moved none of them. Every moved row is a sort key written
+by its projection's name (a `DISTINCT`'s or a group's sort):
+
+| Family | Characters (main -> now) | Plan JSON | Repeated |
+|---|---|---|---|
+| `meta::pure::tds::tests::extensions` | 15,970 -> 15,760 | 299,594 -> 299,384 | 1,470 -> 1,225 |
+| `meta::relational::tests::groupBy` | 14,053 -> 14,023 | 326,338 -> 326,308 | 480 -> 445 |
+| `meta::relational::tests::mapping::distinct` | 6,203 -> 6,051 | 140,453 -> 140,301 | 0 |
+| `meta::relational::tests::tds::distinct` | 999 -> 971 | 25,985 -> 25,957 | 32 -> 0 |
+| `meta::relational::tests::tds::groupBy` | 7,804 -> 7,744 | 157,888 -> 157,828 | 509 -> 439 |
+| `meta::relational::tests::tds::tdsRestrict` | 2,275 -> 2,268 | 59,617 -> 59,610 | 0 |
+
+`tdsRestrict` shrank under 1% and is written because the tool writes every row it measures. The corpus's DuckDB
+total: statements 2,302, subselects 3,066 and refused 167 unchanged; characters 2,274,437 -> 2,273,950 (-487); plan
+JSON 24,157,842 -> 24,157,355; repeated 348,309 -> 347,927 (-382). No row is above main's, and no H2 row moved.
+
+### Timing of a column's check
+
+The audit's benchmark rerun on DuckDB 1.5.6, 2M rows, five interleaved runs (ms). The fixed form of a column's check is
+main's text, which `LowerRelationDuckDbTest`'s golden pins:
+
+| Query | Threads | CASE form (main, and after the fixes) | Lambda form (the branch before) | The audit's run of the old form |
+|---|---|---|---|---|
+| `sum(len(check(json_col)))` | 1 | 340-563 | 520-679 | 310-542 |
+| The same over a VARCHAR column | 1 | 535-886 | 692-1,117 | 518-894 |
+| `UNNEST(check(j))`, the flatten shape | 4 | 150-198 | 180-232 | 112-159 |
+| `len(check(j))` | 4 | 121-154 | 161-231 | 108-141 |
+
+- The CASE form's runs overlap the audit's runs of the old form on every query. Its text is main's, character for
+  character, so what differs there is the run, not the SQL.
+- On the same runs the lambda form's median is 41-57% above the CASE form's: 581 against 401, 1,035 against 658, 225
+  against 160 and 195 against 137.
+- A computed value keeps the lambda form: there the CASE form would compute the value five times.
+
+### No verdict moved
+
+The dialect code is the same from the first fix commit on; the commits after it change tests and pins only. Each
+lane below is an exact gate: it passes only if every verdict is the one its ledger or roster pins.
+
+| Check | Result |
+|---|---|
+| `//compatibility/test-runner:guardrails` | passed. `OneSeamLedgerTest` passed from the first run (M1). The first draft of the tests failed `SystemFixtureWriteCensusTest` (see S2), and the run after the `VALUES` rewrite passed |
+| `//core:guardrails`, `//core:census` | passed |
+| `//core:lean_sql_baseline_test` | passed, after the re-pin and again on the final commit |
+| `//spec:lean_sql_corpus_duckdb` | failed before its re-pin, as on CI; passed after it |
+| `//spec:corpus_duckdb` | passed on the final code: `corpus_duckdb_verdict` and the three passes' tests, its rosters unchanged |
+| `//pct:pct_duckdb`'s five suites, `pct_discipline`, `pct_route_audience_test`, `pct_route_print_test` | passed: every expected failure fails with its pinned text, and every other case passes |
+| Channel B, legend-pure's edition: the five suites, `pct_channel_b_ledger_test`, `pct_channel_b_twice_guard_test` | passed: every row of `channelb/ledger.tsv` for the lane, exact |
+| Channel B, lite's edition: `pct_channel_b_lite_*`, the five suites | passed: lane `duckdb-lite`'s rows, exact |
+| `//core:core_tests`: its 23 targets, the 22 packages and the root package's own, among them `exec`, `planner`, `resolver`, `server` and `root` (S3's list) | passed |
+| `//core:edge_tests`: `core_edge_tests`, `//compatibility/test-runner:tests` and `tests_as_legend_engine` | passed |
+
+Not run here: `//gates:local` as one target (its parts this change can reach are above; CI on the pull request runs it).
+Not filed: an after-state `lean-sql-per-case.tsv`. That file is channel A's capture before this work, and the
+after-state is in the pin files the size guards read: core's `lean-sql/baseline.tsv`, channel B's `ratchets.tsv` and
+the corpus's `rcorpus/lean-sql-baseline.tsv`.
