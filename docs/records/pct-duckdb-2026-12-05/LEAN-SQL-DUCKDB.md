@@ -143,3 +143,48 @@ Two gaps stood between them, and both are closed in `DuckDb.variantElements`:
 **What still separates the nested statement from the hand-written one:** its line breaks, and a `CAST(... AS JSON)`
 around a value that is JSON already (a JSON column, a `->` result). That is about 30 characters, and knowing the value
 is JSON needs its SQL type at the dialect (`storedVariant` reads it for stored columns alone today).
+
+## 5. Group 2: ORDER BY a select's own projection by its name
+
+**The waste.** A sort over an extended column wrote that column's whole expression again in `ORDER BY`. In
+`testFlatten_LateralJoin_Nested_Extend` that was 958 characters: the filter, `at(0)` and both checks a second time.
+The sort keys already carry their output name (`SqlSelect.SortKey.outputName`); the renderer wrote the resolved
+expression.
+
+**The fix: name a key that IS a projection, where the dialect allows it.**
+- `AnsiSqlRenderer.byOutputName` writes such a key by the projection's name when two things hold:
+  - the key is exactly one of the same select's projections, not a column already, and shared with no other
+    projection;
+  - the dialect orders by output names (`ordersByOutputName()`, off by default).
+- **DuckDB opts in, probed on 1.5.6:**
+  - the output name wins over an input column of the same name (`SELECT -t.a AS a ... ORDER BY a` orders by `-a`);
+  - a `DISTINCT` select, an aggregate's name and a quoted name order alike.
+- **Other databases stay as they were.** Each can opt in with one method once its lane shows the same; MariaDB
+  writes a key inside expressions (`(x IS NULL)`), so it needs its own look.
+
+The `at`/`toOne` repeat is not done here. Binding it after the fact in DuckDB's dialect would mean guessing repeats by
+size and by which nodes to avoid: a workaround for the binding node the SQL tree lacks, not a fix. It waits for that
+node (section 3).
+
+**Measured.**
+
+| Measure | Baseline | After 1b | After 2 |
+|---|---|---|---|
+| Channel A, legend-pure's edition | 915,100 | 901,626 | **900,573** (-14,527, -1.59%) |
+| Channel A, lite's edition | 882,430 | 868,956 | **867,864** (-14,566, -1.65%) |
+| `testFlatten_LateralJoin_Nested_Extend` | 7,736 | 3,350 | **2,390** (the hand-written 1,924 adds the `at` bind) |
+| `testMixedSortNoComparator` | | | -93 and -132 |
+
+- **Statements:** unchanged.
+- **Size guard (`lean_sql_baseline`):** shrinks only, re-pinned in its own commit. Channel A `TypedSort` 9,808 ->
+  8,848; core `TypedSort` 68,407 -> 67,407, `sort` 3,022 -> 2,314, and `TypedFrom`, `TypedLimit`, `TypedWrite`.
+
+**Verdicts: none moved.**
+- Channel A in both editions: green.
+- Channel B's five suites: identical `[chB]` lines.
+- The corpus verdict: passed.
+- `//core:core_tests_lowering`, `core_tests_sql` and `core_tests_integration`: passed.
+- The cast census: passed.
+
+**Timings (SQL capture on):** channel A 197 s, lite 175 s, channel B 47 s, corpus 133 s. Within this container's run
+to run spread (channel A was 147 s to 173 s on the two runs before), not a measured slowdown.
