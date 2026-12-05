@@ -191,15 +191,28 @@ capture runs past an hour there).
 
 ## Part 5: Snowflake (nothing was run against Snowflake)
 
-**The bare-name fold is not built** (it is the user's ruling). It is prepared in decision D8's exact shape as
-`snowflake-bare-name-fold.PREPARED.diff` (55 lines; it compiles; reverted after the check).
+**The bare-name fold: BUILT (parts 5b and 5c), on the user's ruling "Yes on fold"** (2026-12-05, relayed by the
+orchestrator; `docs/records/honest-verdicts-2026-12-05/RULINGS.md` on `claude/c07-wip-z7trsb`, `792e84a9`). It needs
+the Snowflake lanes; nothing was run against Snowflake.
 
-- It folds only store-declared bare names: `physicalName` (upper case, delimited), `tableName`, `columnName`,
-  `ddlIdentifier` and `bareNameReaches`.
-- It never folds `ident`, aliases, CTE names or labels.
-- The spike measured it at 963 of 965 distinct statements on Snowflake's first 60 tests; the other 2 fail on H2 too.
-- **Lanes that must judge it:** `//pct:pct_snowflake` and `//pct:pct_channel_b_snowflake`, and Snowflake's
-  time-series replays where the library's text moves. The corpus has no Snowflake lane.
+- **Part 5b** applied the prepared diff (`snowflake-bare-name-fold.PREPARED.diff`) in decision D8's exact shape: a name
+  a store declares bare is spelled in upper case, delimited (`physicalName`; `tableName` and `storedName` per part;
+  `ddlIdentifier` for a DDL column; `columnName` for a stored column; `bareNameReaches` for a catalog's name). A name
+  declared quoted keeps its case, and `ident` (an alias, a CTE's name, a label) is not changed.
+- **Part 5c** fixes two misses of the prepared diff, both caught by `//core:core_tests_sql`:
+  - **A CTE that a query reads as a TABLE** (`VerdictSql`, `SideEqualities`, `SameValuesForm`, `EqOverRows`) became
+    `"__SE"` while its head stayed `"__se"`. Snowflake's `cteName` now spells a CTE as a bare table name is spelled,
+    so the head and every reference meet. This is Postgres's D8 again: there a bare CTE head and a bare reference both
+    fold to lower case.
+  - **`LongRowsFramesAsRanges`** (Snowflake's ROWS frames past 1,000 rows) wraps the rows in a subselect labelled by
+    each column's name. The columns above that subselect kept their store origin, so they were folded (`"t"."V"`)
+    against the label (`"v"`). Above the subselect a FROM column is now DERIVED: the subselect's own label.
+  - `SnowflakeDialectTest`'s pins moved to the fold's spellings, and `StoreTypesTest`'s text-cast probe reads the
+    column in either case.
+- `//core:core_tests` 23/23, `//core:guardrails`, `//test-runner:guardrails` and `//test-runner:runner_tests_testplan`
+  pass on 5c. `//compatibility/test-runner:guardrails` fails on `CoreContractLedgerTest` alone, the same +31/+1.
+- **Lanes that must judge it before it lands:** `//pct:pct_snowflake` and `//pct:pct_channel_b_snowflake`, and
+  Snowflake's time-series replays where the library's text moves. The corpus has no Snowflake lane.
 
 **The CREATE SCHEMA block: built, marked "needs the Snowflake lanes".**
 
