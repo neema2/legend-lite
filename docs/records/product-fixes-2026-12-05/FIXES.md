@@ -73,14 +73,15 @@ legend-engine's own runner (`lite-vs-engine-toOne.md` on `claude/c07-wip-z7trsb`
     `isNotEmpty() &&`, which answers `[[1]]`.
   - Still flowing, a follow-up: a many-stamped row-lane collection's `toOne()` (a correlated navigation, a window
     read), where a size above one is not checked.
-- **DuckDB swallows a raise: separate from M1, a follow-up.** `[]->cast(@Integer)->toOne() + 1` answers `[[null]]` on
+- **DuckDB swallows a raise: separate from M1, fixed in its own commit at the orchestrator's word.** `[]->cast(@Integer)->toOne() + 1` answers `[[null]]` on
   DuckDB on `main` and the tip, and raises on H2 and SQLite.
   - Lite sends `SELECT error(...) + 1`. DuckDB types `error()` as its NULL type, binds `+` over a NULL-typed argument
     to a constant NULL, and never evaluates the error.
   - Measured on the in-process DuckDB: `SELECT error('x') + 1` gives NULL, while `SELECT CAST(error('x') AS INTEGER) +
     1` raises.
-  - The CASE work does not touch it: a CASE takes its other branch's type. The fix is the statically empty `toOne()`'s
-    raise typed as its slot (`Coercions`, as `fail()` already is, `Cast(raise, type, RAISE)`). It is not built here.
+  - The CASE work does not touch it: a CASE takes its other branch's type. The fix types the statically empty
+    `toOne()`'s raise as its slot (`Coercions`, as `fail()` already is, `Cast(raise, type, RAISE)`).
+    `ToOneOverAPathTest.aToOneOfAWrittenEmptyListRaisesInAComputation` pins it on H2, DuckDB and SQLite.
 
 ## The re-audit, round 3 (2026-12-05)
 

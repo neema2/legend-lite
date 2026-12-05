@@ -63,10 +63,16 @@ final class Coercions {
                 }
                 Multiplicity.Bounded m = n.args().get(0).info()
                         .multiplicity().requireBounded("toOne operand");
-                // STATICALLY empty ([] literal): pure raises — size 0
+                // STATICALLY empty ([] literal): pure raises — size 0. Typed as its slot, as fail()'s raise is
+                // (2026-12-05): DuckDB types an untyped error() as its NULL, binds error(...) + 1 to a constant NULL
+                // and never raises
                 if (m.upper() != null && m.upper() == 0) {
-                    return SqlExpr.Call.of(SqlFn.ERROR, SqlExpr.RaiseText.placed(
+                    SqlExpr raised = SqlExpr.Call.of(SqlFn.ERROR, SqlExpr.RaiseText.placed(
                             com.legend.sql.RaiseKind.SIZE_NOT_MULTIPLICITY, "[1]"));
+                    return n.info().type() instanceof com.legend.compiler.element.type.Type.Primitive p
+                            && p != com.legend.compiler.element.type.Type.Primitive.BOOLEAN
+                            ? new SqlExpr.Cast(raised, PureSql.type(p), SqlExpr.Reason.RAISE)
+                            : raised;
                 }
                 if (args.get(0) instanceof SqlExpr.TaggedList mixed) {
                     // the one element of a list whose elements carry their kinds: the element at its one position,

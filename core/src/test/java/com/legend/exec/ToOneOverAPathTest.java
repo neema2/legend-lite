@@ -107,6 +107,28 @@ class ToOneOverAPathTest {
         return wrong;
     }
 
+    /** A {@code toOne()} of a written empty list raises on every database (2026-12-05): DuckDB answered
+     *  {@code [[null]]} for {@code ... + 1}, binding {@code error(...) + 1} over the untyped raise to a constant NULL;
+     *  the raise is typed as its slot now, as {@code fail()}'s is ({@code Coercions}). */
+    @Test
+    void aToOneOfAWrittenEmptyListRaisesInAComputation() throws Exception {
+        List<String> wrong = new ArrayList<>();
+        for (var backend : TestBackends.inProcess()) {
+            String model = MODEL.formatted(backend.type());
+            for (String q : List.of("|[]->cast(@Integer)->toOne() + 1", "|[]->cast(@String)->toOne() + 'a'",
+                    "|[]->cast(@Integer)->toOne()")) {
+                try (Connection connection = backend.open()) {
+                    wrong.add(backend.type() + ": " + q + " -> " + Lean.established(model, q, "p::RT", connection).rows());
+                } catch (RuntimeException e) {
+                    if (!String.valueOf(e.getMessage()).contains(RAISES)) {
+                        wrong.add(backend.type() + ": " + q + " -> " + e.getMessage());
+                    }
+                }
+            }
+        }
+        assertEquals(List.of(), wrong, "every database raises Pure's error");
+    }
+
     @Test
     void aUsersToOneOverAPathRaisesOnAnEmptyValue() throws Exception {
         List<String> wrong = new ArrayList<>();
