@@ -186,6 +186,12 @@ public final class HostSides {
      *       ruling this spike does not make). Not written.</li>
      *   <li>{@code at} (a side's own environment) and {@code lets} (lets of its own): a written statement has the
      *       program's environment and lets alone. Not written.</li>
+     *   <li>(not an input) a side that runs an {@code execute(...)} where it stands: the product refuses one there
+     *       (M9, cause B); the judge's road runs it. Not written.</li>
+     *   <li>(not an input) a door's print ({@code TypedPrinted}) and a side of a graph's objects (a graph fetch or a
+     *       serialize, in the side or in a let it reads): the judge's road reads them as one text, the print rule's
+     *       printers and the graph's array; the product answers a graph one object a row (cause G, which this piece
+     *       does not grow). Not written.</li>
      * </ul>
      */
     private static boolean writable(String name, Ask a, SpecCompiler specs, List<TypedSpec> lets) {
@@ -200,9 +206,61 @@ public final class HostSides {
                 // an effect the product answers no value for (the test-data generator's texts, which the judge's road
                 // answers: the design's "what the product does not have" stays the test plan's)
                 : readsAnEffect(a.arg(), lets, specs) ? "effect"
-                : a.fold() == Fold.MESSAGE ? "fold MESSAGE"
+                // an execute(...) run where the side stands: the product refuses it there (M9), the judge's road runs
+                // it (cause B, until it is built)
+                : runsAFrame(a.arg()) ? "a frame run"
+                : a.fold().joins() ? "a message's literals joined"
+                // a door's print, and a graph's objects: the judge's road reads them as their one text (the print rule's
+                // printers; the graph's array), the product answers a graph one object a row (cause G, not grown)
+                : a.arg() instanceof com.legend.compiler.spec.typed.TypedPrinted || readsAGraph(a.arg(), lets) ? "a print or a graph"
                 : a.at() != null ? "at" : !a.lets().isEmpty() ? "lets" : null;
         return why == null;
+    }
+
+    /** Whether {@code arg} holds a graph fetch or a serialize, or reads a let of {@code lets} whose value holds one
+     *  (an execution's frame of a graph query among them: its query's lambda is walked). */
+    private static boolean readsAGraph(TypedSpec arg, List<TypedSpec> lets) {
+        if (holdsAGraph(arg)) {
+            return true;
+        }
+        java.util.Set<String> reads = new java.util.HashSet<>(com.legend.compiler.spec.typed.FreeVars.of(arg));
+        for (int i = lets.size() - 1; i >= 0; i--) {
+            if (lets.get(i) instanceof com.legend.compiler.spec.typed.TypedLet let && reads.contains(let.name())) {
+                if (holdsAGraph(let.value())) {
+                    return true;
+                }
+                reads.addAll(com.legend.compiler.spec.typed.FreeVars.of(let.value()));
+            }
+        }
+        return false;
+    }
+
+    private static boolean holdsAGraph(TypedSpec n) {
+        if (n instanceof com.legend.compiler.spec.typed.TypedGraphFetch
+                || n instanceof com.legend.compiler.spec.typed.TypedSerializeGraph
+                || n instanceof com.legend.compiler.spec.typed.TypedSerialize) {
+            return true;
+        }
+        for (TypedSpec k : n.children()) {
+            if (holdsAGraph(k)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Whether {@code n} holds an {@code execute(...)} call. */
+    private static boolean runsAFrame(TypedSpec n) {
+        if (n instanceof com.legend.compiler.spec.typed.TypedNativeCall call
+                && com.legend.builtin.NativeFn.Handle.isExecute(call.callee().id())) {
+            return true;
+        }
+        for (TypedSpec k : n.children()) {
+            if (runsAFrame(k)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** Whether {@code arg} holds an effect, or reads a let of {@code lets} whose value holds one (the product reads a

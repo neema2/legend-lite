@@ -193,32 +193,7 @@ public final class JudgePlans {
     }
 
     static Read read(TypedSpec arg, ExecutionPlan.Node node) {
-        if (arg instanceof com.legend.compiler.spec.typed.TypedPrinted printed) {
-            if (!(printed.print() instanceof com.legend.testexecutionplan.Extension print)) {
-                throw new IllegalStateException("a door's print record is no test plan extension: "
-                        + printed.print().getClass().getName());
-            }
-            Read operand = read(printed.operand(), node);
-            if (operand.side() instanceof TestPlan.Side.Constant) {
-                throw new com.legend.error.NotImplementedException("a printed side whose operand the program"
-                        + " answered as a constant: nothing was fetched to print");
-            }
-            ExprType answers = printed.info();
-            TestPlan.Side.Printed.Answers kind = answers.multiplicity().isMany() ? TestPlan.Side.Printed.Answers.LINES
-                    : answers.type() == Type.Primitive.STRING ? TestPlan.Side.Printed.Answers.TEXT
-                    : answers.type() == Type.Primitive.INTEGER ? TestPlan.Side.Printed.Answers.INTEGER
-                    : answers.type() == Type.Primitive.BOOLEAN ? TestPlan.Side.Printed.Answers.BOOLEAN
-                    : null;
-            if (kind == null || answers.multiplicity().isMany() && answers.type() != Type.Primitive.STRING) {
-                throw new IllegalStateException("a door's print answers a String, its lines, an Integer or a Boolean,"
-                        + " not " + answers);
-            }
-            boolean oneValue = operand.shape().kind() == com.legend.testexecutionplan.SideShape.Kind.VALUES
-                    && !printed.operand().info().multiplicity().isMany();
-            PlannedSide p = new PlannedSide(new TestPlan.Side.Printed(operand.side(), kind, oneValue, print),
-                    Kind.VALUES, null, null, null, null);
-            return new Read(p.side(), shapeOf(p));
-        }
+        // (a door's print and a graph's objects are not written: HostSides.writable)
         ExprType info = com.legend.plan.ResultShape.valueInfo(arg.info());
         Type type = info.type();
         return switch (node) {
@@ -241,9 +216,8 @@ public final class JudgePlans {
                         templates, oneCarrier(arg.info().type()), false, 0, "", false, false, false));
             }
             case ExecutionPlan.TdsResult t -> switch (t.shape()) {
-                case OBJECTS -> new Read(new TestPlan.Side.Rows(t), sideShape(
-                        com.legend.testexecutionplan.SideShape.Kind.GRAPH, type.typeName(), List.of(), List.of(), false,
-                        false, 0, "", false, false, false));
+                case OBJECTS -> throw new IllegalStateException("a written side read as a graph's objects: a graph's"
+                        + " side is the judge's (HostSides.writable)");
                 case RELATION -> {
                     List<com.legend.testexecutionplan.SideShape.Column> columns = new ArrayList<>();
                     if (!t.columns().isEmpty()) {

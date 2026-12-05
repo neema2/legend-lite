@@ -240,9 +240,12 @@ final class TestKinds implements ProgramKinds {
             try {
                 read = com.legend.planner.PlanMaker.answer(program, index, statement,
                         targetOf(program, index, statement));
-            } catch (RuntimeException e) {
+            } catch (com.legend.error.AssertFailed | com.legend.error.DataError
+                    | com.legend.error.LegendCompileException e) {
                 // F2 (piece 2A's spike): a side that fails to plan with an error upstream raises when it runs is its
-                // assert's raise at its turn; any other error refuses the body at planning (thrown by raisedAtItsTurn)
+                // assert's raise at its turn (Failures.atItsTurn: a failed assert, a database's error, a compile kind
+                // raised at run -- the three classes caught); any other of them refuses the body at planning (thrown
+                // by raisedAtItsTurn), and any other class is not caught
                 extensions.add(java.util.Objects.requireNonNull(written.host(), "a written assert's judge")
                         .raisedAtItsTurn(sideOf, e));
                 program.addExtension(extensions.size() - 1, List.of());

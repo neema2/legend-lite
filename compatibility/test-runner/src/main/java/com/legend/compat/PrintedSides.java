@@ -134,11 +134,6 @@ public final class PrintedSides {
      *  with arguments in legend-engine's spelling, re-spelled from the call as Pure writes it (census C06,
      *  2026-12-03: {@code edge.Presenter#engineKeys}). */
     private static String serializedText(List<ExecutionPlan.Column> columns, List<List<Object>> rows) {
-        if (columns.size() == 1 && com.legend.testexec.SideShapes.objectPerRow(rows)) {
-            // the product's answer to a graph (piece 2's spike, F3): one object per row, read as the objects' array
-            return com.legend.edge.Presenter.engineKeys(com.legend.edge.Presenter.engineReferences(
-                    com.legend.testexec.SideShapes.objectsArray(rows)));
-        }
         if (columns.size() != 1 || rows.size() != 1 || !(rows.get(0).get(0) instanceof String text)) {
             throw new IllegalStateException("a serialized root's answer is its one text; the side holds " + rows.size()
                     + " row(s) of " + columns.size() + " column(s)");
