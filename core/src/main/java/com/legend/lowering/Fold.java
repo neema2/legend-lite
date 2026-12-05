@@ -45,6 +45,7 @@ final class Fold {
             // an enum's value travels as its NAME string
             case com.legend.compiler.element.type.Type.EnumType e -> com.legend.sql.SqlExpr.PlanParam.ValueType.ENUM;
             case com.legend.compiler.element.type.Type.PrecisionDecimal x -> com.legend.sql.SqlExpr.PlanParam.ValueType.OTHER;
+            case com.legend.compiler.element.type.Type.PrecisionDate d -> planValueTypeOf(d.base());
             case com.legend.compiler.element.type.Type.ClassType x -> com.legend.sql.SqlExpr.PlanParam.ValueType.OTHER;
             case com.legend.compiler.element.type.Type.TypeVar x -> com.legend.sql.SqlExpr.PlanParam.ValueType.OTHER;
             case com.legend.compiler.element.type.Type.GenericType x -> com.legend.sql.SqlExpr.PlanParam.ValueType.OTHER;
