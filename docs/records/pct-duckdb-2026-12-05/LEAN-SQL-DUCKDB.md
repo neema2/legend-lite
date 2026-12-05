@@ -103,3 +103,43 @@ the dialect's.
 - **The repeated window specification (1,177).** This is DuckDB's own, and the `WINDOW` clause names it once; it is
   small.
 - **The rest:** under 1,000 characters a group.
+
+## 4. Group 1b: the SQL written by hand first, then reached
+
+**The target, written by hand from the Pure.** `$x.payload->toMany(@Variant)->flatten(~c)` is one array check of
+the value, raising Pure's error otherwise, and its elements as rows. Written by hand on DuckDB 1.5.6, it returned the
+same rows as the generated SQL (30 and 2) in:
+- `testFlatten_LateralJoin_Nested`: 1,496 characters against 2,130;
+- `testFlatten_Variant_Map`: 365 against 676.
+
+Two gaps stood between them, and both are closed in `DuckDb.variantElements`:
+1. **The check was written twice.** `CollectionRelations.flatten` takes the elements of its input, and here the
+   input was already `toMany(@Variant)`. So the list was cast back to JSON and checked again, a check that cannot
+   fail: the inner check is a `JSON[]` or NULL, which as JSON is an array or NULL, whose elements are the same list.
+   - It is folded in the dialect, where the equality is DuckDB's fact (probed: nested equals single for every input,
+     including the raised text).
+   - The lowering would be the cleaner home for every database, once each dialect's elements-of-elements is checked
+     the same way.
+2. **A value already cast to JSON was cast again.** DuckDB's `CAST(... AS JSON)` passes JSON through untouched.
+
+**Measured.**
+
+| Measure | Baseline | After 1 | After 1b |
+|---|---|---|---|
+| Channel A, legend-pure's edition | 915,100 | 903,436 | **901,626** (-13,474, -1.47%) |
+| Channel A, lite's edition | 882,430 | 870,766 | **868,956** (-13,474, -1.53%) |
+| `testFlatten_LateralJoin_Nested_Extend` | 7,736 | 3,944 | 3,350 |
+| `testFlatten_LateralJoin_Nested` | 5,406 | 2,130 | 1,536 (the hand-written 1,496) |
+| `testFlatten_Variant_Map` | 3,166 | 676 | **365 = the hand-written SQL, character for character** |
+| `testFlatten_Variant_Array` | 2,766 | 660 | 349 |
+
+- **Statements:** unchanged.
+- **Size guard (`lean_sql_baseline`):** DuckDB rows shrank again, none grew; re-pinned in its own commit. Channel A's
+  `TypedCollectionRelation` is now 880 characters (6,098 at the baseline) with 0 repeated.
+- **Verdicts: none moved.** Channel A in both editions is green; channel B's five suites have identical `[chB]` lines;
+  the corpus verdict passed; the core's lowering and SQL tests passed; the cast census passed.
+- **Timings:** channel A 147 s, lite 152 s, channel B 42 s, corpus 115 s.
+
+**What still separates the nested statement from the hand-written one:** its line breaks, and a `CAST(... AS JSON)`
+around a value that is JSON already (a JSON column, a `->` result). That is about 30 characters, and knowing the value
+is JSON needs its SQL type at the dialect (`storedVariant` reads it for stored columns alone today).
