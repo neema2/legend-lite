@@ -507,7 +507,7 @@ public final class PlanMaker {
     }
 
     /** The graph's system database's target, where a statement of {@code steps} names it; else null. */
-    private static ExecutionPlan.@Nullable Target systemTargetOf(List<PlannedStep> steps) {
+    static ExecutionPlan.@Nullable Target systemTargetOf(List<PlannedStep> steps) {
         for (PlannedStep step : steps) {
             for (ExecutionPlan.Sql sql : sqls(step)) {
                 if (sql.target().database() instanceof ExecutionPlan.Database.System) {
