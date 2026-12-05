@@ -561,19 +561,7 @@ public final class PlanMaker {
             case FRAME -> throw new IllegalStateException("a let-bound execute(...) reached the planner: the"
                     + " query door refuses it, the test door's library plans it");
             case STAGED_GRID -> stagedGridLet(state, i, let);
-            case VALUE -> {
-                // a handle in its binding (a lineage scan) registers its rows for the statements that read it, as the
-                // judges' let loop registered them for an assert's side (piece 2's spike: one rule, every program)
-                TypedQuery query = state.query();
-                PlanEnv rows = ProductStatements.env(query.context(), state.runtime(), state.features(),
-                        state.frames().planRows(), state.style());
-                if (query.resolved() instanceof com.legend.protocol.spec.LambdaFunction rlf
-                        && rlf.parameters().isEmpty()) {
-                    rows = rows.withProtocolBody(rlf.body());
-                }
-                PlanAllocations.registerHandlesIn(let.name(), LetPlanner.rhs(let), state.lets(), query.specs(), rows);
-                state.let(let);
-            }
+            case VALUE -> state.let(let);
             case STAGED -> {
                 if (state.target().database() instanceof ExecutionPlan.Database.System
                         || kinds.targetOf(state, i, let) != null) {
@@ -726,36 +714,65 @@ public final class PlanMaker {
     }
 
     /**
-     * A STATEMENT'S ANSWER (piece 2A's spike, 2026-12-05): what the statement at {@code i} answers, planned in
-     * {@code state} at its turn exactly as a program's last statement's answer is ({@link #answerOf}), and NOT placed:
-     * the caller holds it. A statement no answer can be read from -- a store write (its count is a last statement's
-     * alone), or a handle where the program does not answer as a test -- is refused by name. Null while the program is
-     * only probed (nothing planned). {@code routed}: the catalog's target beside the program's, where the statement
-     * reads the system store alone ({@link ProgramKinds#targetOf}); else null.
+     * A STATEMENT'S ANSWER (piece 2A's spike, 2026-12-05; round 2): what the statement at {@code i} answers, planned in
+     * {@code state} at its turn as the PRODUCT answers a statement -- its typed read, or the value it wrote -- and NOT
+     * placed: the caller holds it. A store write (its count is a last statement's alone) and an orchestration handle
+     * (no value) are refused by name. Null while the program is only probed (nothing planned). {@code routed}: the
+     * catalog's target beside the program's, where the statement reads the system store alone
+     * ({@link ProgramKinds#targetOf}); else null.
      *
-     * <p>Its one caller beside the last statement is the test door's library (a written assert side, read by its
-     * verdict step): it plans the side through the program's hook ({@link ProgramKinds#plan}) at its turn, as it plans
-     * every test-only kind, so the planner holds no parameter or step kind for it.
+     * <p>It asks the program nothing about who is asking (round 2, the audit's 1b-ii: it read the program's
+     * {@code ofATestBody} until then): a statement read here is answered by the product's rule, never a test body's.
+     * And it changes the program only once nothing raised (round 2, the audit's F2 point): the statement is prepared and
+     * lowered first; then its catalog registration, its facts ({@code prepared}) and its staged relations' steps are
+     * placed. What a raise still leaves behind: the object sites and frame stamps its preparation minted (numbers no
+     * later statement reuses) and the "reads another source" fact its lowering recorded.
+     *
+     * <p>Its one caller is the test door's library (a written assert side, read by its verdict step), through the
+     * program's hook ({@link ProgramKinds#plan}) at its turn, as it plans every test-only kind; the product's last
+     * statement is answered by {@code planStatement}'s own {@link #answerOf}. So this is a core entry only the test
+     * runner calls (counted by the core contract's ledger).
      */
     public static ExecutionPlan.@Nullable Node answer(ProgramState state, int i, TypedSpec stmt,
             ExecutionPlan.@Nullable Target routed) {
-        boolean asATest = state.frames().ofATestBody();
-        if (routed != null && routed.database() instanceof ExecutionPlan.Database.System) {
-            state.registerOnTheCatalog(SystemCatalog.seeds(state.query().context(), routed));
-        }
         ExecutionPlan.Target target = routed != null ? routed : state.target();
         SqlDialect dialect = dialectOn(state, routed);
         ProductStatements.Statement st = ProductStatements.prepare(state.query(), with(state.lets(), stmt),
-                state.runtime(), i, state.features(), state.frames(), Map.of(), asATest, state.style());
-        state.prepared(st);
+                state.runtime(), i, state.features(), state.frames(), Map.of(), false, state.style());
         if (state.probing()) {
+            state.prepared(st);
             return null;
         }
         if (st.prepared() instanceof Prepared.StoreWrite) {
             throw new NotImplementedException("a statement whose answer is read (the program's statement " + i
                     + ") is a store write: a write's count is answered only as the program's last statement");
         }
-        return answerOf(state, st, dialect, target, asATest);
+        if (ProductStatements.handle(st)) {
+            // (round 2, the audit's 1a-ii: answered "no value" until then, and compared)
+            throw new NotImplementedException("a statement whose answer is read (the program's statement " + i
+                    + ") is an orchestration handle (" + ProductStatements.handleType(st) + "): it has no value to read");
+        }
+        ExecutionPlan.Constant constant = ProductStatements.constant(st);
+        // planned and lowered before the program is changed: an effect, a refusal, a compile or data error raises here
+        Prepared.Planned p = constant != null ? null : ProductStatements.planned(st);
+        SqlQuery lowered = constant != null ? null : state.lowered(st, true);
+        // nothing raised: the program takes the statement
+        if (routed != null && routed.database() instanceof ExecutionPlan.Database.System) {
+            state.registerOnTheCatalog(SystemCatalog.seeds(state.query().context(), routed));
+        }
+        state.prepared(st);
+        if (constant != null) {
+            return constant;
+        }
+        Staged staged = stagedShared(dialect, java.util.Objects.requireNonNull(lowered), target, state.staged().size());
+        for (String table : staged.tables()) {
+            state.add(new ExecutionPlan.Effect(dropping(dialect, table, target)));
+            state.add(new ExecutionPlan.Effect(staging(dialect, staged, table, target, state.style())));
+            state.stage(table);
+        }
+        Prepared.Planned planned = java.util.Objects.requireNonNull(p);
+        TypedSpec answer = planned.body().get(planned.body().size() - 1);
+        return stampedIfRead(typed(answer, staged.statement(), dialect, target, state.style()), st.reads().ownStamp());
     }
 
     /** The dialect a statement {@code routed} (or on the program's own target, null) is written in. */

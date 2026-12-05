@@ -167,6 +167,20 @@ final class TestKinds implements ProgramKinds {
      *  3, 2026-11-08: the planner holds a test's step by its handle and the statements it reads alone). */
     private final List<TestPlan.TestStep> extensions = new ArrayList<>();
 
+    /** A handle in {@code let}'s binding (a lineage scan) registers its rows for the statements after that read it.
+     *  The judges' let loop registered them for an assert's side on its own environment; a written side is a statement
+     *  of this program, so they are registered on the program's (round 2 of piece 2A's spike, the audit's point 6: the
+     *  test door's step -- the first spike did it in the planner, for every program's value lets). */
+    private static void lineageRows(ProgramState program, TypedLet let) {
+        TypedQuery query = program.query();
+        PlanEnv rows = ProductStatements.env(query.context(), program.runtime(), program.features(),
+                program.frames().planRows(), program.style());
+        if (query.resolved() instanceof com.legend.protocol.spec.LambdaFunction rlf && rlf.parameters().isEmpty()) {
+            rows = rows.withProtocolBody(rlf.body());
+        }
+        PlanAllocations.registerHandlesIn(let.name(), LetPlanner.rhs(let), program.lets(), query.specs(), rows);
+    }
+
     /** Refuses, by name, a written assert whose verdict step was not placed (piece 2A's spike, the audit's 1a). */
     void everyWrittenAssertJudged() {
         for (int a = 0; a < written.assertOf().size(); a++) {
@@ -228,11 +242,20 @@ final class TestKinds implements ProgramKinds {
             List<ExecutionPlan.Node> reads = sideReads.computeIfAbsent(sideOf, k -> new ArrayList<>());
             reads.add(read);
             if (reads.size() == written.sidesOf(sideOf)) {
-                extensions.add(java.util.Objects.requireNonNull(written.host(), "a written assert's judge")
-                        .completed(sideOf, reads));
-                program.addExtension(extensions.size() - 1, reads.stream()
-                        .filter(n -> !(n instanceof ExecutionPlan.Constant)).toList());
+                TestPlan.Verdicts step = java.util.Objects.requireNonNull(written.host(), "a written assert's judge")
+                        .completed(sideOf, reads);
+                extensions.add(step);
+                // every statement the step sends, its sides kept on the judge's road included (round 2, the audit's
+                // 1a-iv: the written reads alone were declared, so the catalog's placement never saw a kept side)
+                List<ExecutionPlan.Node> declared = TestPlan.statements(step);
+                program.addExtension(extensions.size() - 1, declared);
                 judged.add(sideOf);
+                // (measure only: a mixed assert's kept statements, and how many read the catalog)
+                long readsWritten = reads.stream().filter(n -> !(n instanceof ExecutionPlan.Constant)).count();
+                if (declared.size() > readsWritten) {
+                    long catalog = declared.stream().filter(n -> n.toString().contains("System[")).count();
+                    SpikeUnwritten.note("mixed", "kept " + (declared.size() - readsWritten) + " catalog " + catalog);
+                }
             }
             return true;
         }
@@ -253,14 +276,21 @@ final class TestKinds implements ProgramKinds {
             return true;
         }
         if (kinds.isEmpty()) {
+            if (statement instanceof TypedLet let && !last) {
+                lineageRows(program, let);
+            }
             return false;
         }
-        if (kinds.equals(EnumSet.of(QueryDoor.TestOnly.ASSERT)) && (statement instanceof TypedLet
-                || NativeFn.Verdict.of(com.legend.compiler.spec.typed.Calls.calleeIdOf(statement)).isEmpty()
-                        && !AssertErrorRoots.assertErrorRoot(statement, program.query().specs())
-                        && asserts.at(index) == null)) {
+        if (statement instanceof TypedLet && kinds.equals(EnumSet.of(QueryDoor.TestOnly.ASSERT))) {
             // a value let whose asserts are a helper's own guards below its root (BodyClass.assertProgram): planned as
             // any value let, spliced into its readers (2026-11-06)
+            // (the first spike's widening to any statement whose asserts are below its root went in round 2 of piece
+            // 2A's spike, the audit's 1a-iii: a non-let one typed Runtime or Connection is a handle the planner plans
+            // as nothing, its guard dropped; such a statement is refused by name below, as on main -- a written side
+            // that holds a helper's guards is planned by the written arm above, before this one)
+            if (!last) {
+                lineageRows(program, (TypedLet) statement);
+            }
             return false;
         }
         if (kinds.equals(EnumSet.of(QueryDoor.TestOnly.LET_EXECUTE)) && !last) {

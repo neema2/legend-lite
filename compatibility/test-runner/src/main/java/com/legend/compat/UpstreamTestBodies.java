@@ -106,7 +106,10 @@ public final class UpstreamTestBodies {
         boolean changed = false;
         for (TypedSpec statement : body) {
             // the planner's own walk (OrderedAsserts.rewrite): the door rewrites exactly the asserts lite would refuse
-            TypedSpec r = com.legend.compiler.spec.OrderedAsserts.rewrite(statement, lets,
+            // (lets read by the order rule through a user call that answers an execution's envelope: piece 2A's spike,
+            // round 2 -- OrderView sees no user function's body, so a let bound to executeInternal(|q) read as one value,
+            // its order DEFINED, and S131's rewrite missed the frame's unsorted rows)
+            TypedSpec r = com.legend.compiler.spec.OrderedAsserts.rewrite(statement, frameLetsSeen(typed, lets),
                     (call, fn, side, scope) -> fn == NativeFn.Verdict.ASSERT_EQUALS
                             // a TDS's flattened cells against a literal golden: compared as rows (asRows); otherwise
                             // each assertEquals overload its assertSameElements twin (the message, the formatted
@@ -125,6 +128,42 @@ public final class UpstreamTestBodies {
             lets.add(r);
         }
         return changed ? out : body;
+    }
+
+    /**
+     * {@code lets} as the order rule reads them (piece 2A's spike, round 2): a let bound to a USER call that answers an
+     * execution's envelope ({@code Result}: a test's own function wrapping {@code execute(...)}, the corpus's
+     * {@code executeInternal(|q)}) is read with that call inlined, so its frame's query is in sight
+     * ({@code OrderView}'s execute rule) -- the user function is otherwise one value to the rule, its order DEFINED,
+     * whatever its query sorts or not. Every other let as it is. The lets the door's rewrite answers are never these:
+     * they serve the order rule's decision alone (S131).
+     */
+    private static List<TypedSpec> frameLetsSeen(com.legend.TypedQuery typed, List<TypedSpec> lets) {
+        List<TypedSpec> out = null;
+        for (int i = 0; i < lets.size(); i++) {
+            TypedSpec let = lets.get(i);
+            if (let instanceof com.legend.compiler.spec.typed.TypedLet l
+                    && l.value() instanceof com.legend.compiler.spec.typed.TypedUserCall
+                    && answersAnEnvelope(l.value().info().type())) {
+                List<TypedSpec> inlined = com.legend.compiler.spec.UserCallInliner.ofTestBody(typed.specs(), null, false)
+                        .inlineBody(List.of(l.value()));
+                if (out == null) {
+                    out = new java.util.ArrayList<>(lets.subList(0, i));
+                }
+                out.add(new com.legend.compiler.spec.typed.TypedLet(l.name(), inlined.get(inlined.size() - 1),
+                        l.info()));
+            } else if (out != null) {
+                out.add(let);
+            }
+        }
+        return out == null ? lets : out;
+    }
+
+    /** Whether {@code t} is an execution's envelope, {@code Result}. */
+    private static boolean answersAnEnvelope(Type t) {
+        String result = com.legend.compiler.element.type.PlatformTypes.RESULT;
+        return t instanceof Type.GenericType g && g.rawFqn().equals(result)
+                || t instanceof Type.ClassType c && c.fqn().equals(result);
     }
 
     /** {@code assert($a == $b, ...)} one of whose sides has no defined order, as {@code assertSameElements($a, $b,
