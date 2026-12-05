@@ -933,7 +933,7 @@ channel_a	Databricks	user	16	2684	55821	0	655	0
 channel_a	DuckDB	TypedAggregate	4	526	12351	0	0	0
 channel_a	DuckDB	TypedAsOfJoin	4	3438	40290	0	0	0
 channel_a	DuckDB	TypedCast	2	896	16124	2	26	0
-channel_a	DuckDB	TypedCollectionRelation	4	880	9973	0	0	0
+channel_a	DuckDB	TypedCollectionRelation	4	1138	10247	0	288	0
 channel_a	DuckDB	TypedConcatenate	1	231	3877	0	0	0
 channel_a	DuckDB	TypedCrossTypeComparison	0	0	0	0	0	17
 channel_a	DuckDB	TypedDeactivate	0	0	0	0	0	1
@@ -955,7 +955,7 @@ channel_a	DuckDB	TypedProject	16	7109	141942	15	275	1
 channel_a	DuckDB	TypedRename	1	133	3274	0	0	0
 channel_a	DuckDB	TypedSelect	8	2284	47997	1	221	0
 channel_a	DuckDB	TypedSlice	7	753	16664	0	0	0
-channel_a	DuckDB	TypedSort	17	8938	115746	12	667	0
+channel_a	DuckDB	TypedSort	17	9406	116214	12	1048	0
 channel_a	DuckDB	TypedWrite	1	210	5359	2	0	0
 channel_a	DuckDB	let	240	130713	2065844	140	8251	4
 channel_a	DuckDB	meta::pure::functions::boolean::and_Boolean_1__Boolean_1__Boolean_1_	0	0	5375	0	0	0
@@ -3446,7 +3446,7 @@ core	DuckDB	TypedExtend	174	24925	524199	10	82	0
 core	DuckDB	TypedExtendAgg	25	6129	124307	1	230	0
 core	DuckDB	TypedExtendWindow	124	38915	778954	2	1272	0
 core	DuckDB	TypedFilter	48	12310	231351	26	393	0
-core	DuckDB	TypedFold	26	3754	83860	0	23	0
+core	DuckDB	TypedFold	26	3947	84053	0	215	0
 core	DuckDB	TypedFrom	68	13261	322319	30	240	0
 core	DuckDB	TypedGetAll	1	80	2041	0	0	0
 core	DuckDB	TypedGroupBy	124	21709	526456	6	402	0
@@ -3458,14 +3458,14 @@ core	DuckDB	TypedMatch	7	270	9929	0	0	0
 core	DuckDB	TypedMerge	15	3678	30059	13	55	0
 core	DuckDB	TypedNewInstance	5	1086	25079	0	0	0
 core	DuckDB	TypedPackageableRef	1	23	52094	0	0	0
-core	DuckDB	TypedPivot	53	21074	388360	46	300	0
+core	DuckDB	TypedPivot	53	21244	388530	46	522	0
 core	DuckDB	TypedProject	638	92307	6628411	138	2690	0
 core	DuckDB	TypedPropertyAccess	7	5893	79144	6	174	0
 core	DuckDB	TypedRename	4	473	15468	0	0	0
-core	DuckDB	TypedSelect	143	23785	619103	22	1100	0
-core	DuckDB	TypedSerialize	68	29293	454908	70	1376	0
+core	DuckDB	TypedSelect	143	24210	619528	22	1655	0
+core	DuckDB	TypedSerialize	68	29529	455144	70	1515	0
 core	DuckDB	TypedSlice	12	1831	38619	3	0	0
-core	DuckDB	TypedSort	231	67407	1413871	105	5355	0
+core	DuckDB	TypedSort	231	68002	1414466	105	5995	0
 core	DuckDB	TypedSortBy	1	149	3197	1	0	0
 core	DuckDB	TypedTableReference	3	274	7314	0	0	0
 core	DuckDB	TypedTds	8	767	14658	0	0	0
