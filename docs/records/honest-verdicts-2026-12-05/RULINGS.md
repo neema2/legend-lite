@@ -87,3 +87,20 @@ Each answers a question put to the user that afternoon, with the recommendation 
      types is a compile error in lite), the type-checker already decides whether there is an error at all.
    - **It suits lite's own tests.** A real compile error (a wrong type, an unknown property) still refuses the whole
      body in every edition. Product queries still refuse at planning, whatever the error.
+
+## Ruling of 2026-12-05, evening (the user's words: "Well the upstream compatibility editions can cut if that's what pure/engine do, we should not cut timestamps in lite though")
+
+7. **S181 by edition.** The question was the setup-SQL build's (`claude/build-setup-sql-f4703r`). The corpus's shared
+   setup (`createTablesAndFillDb`) inserts `'2014-12-04 15:22:23.123456789'`. Postgres, MariaDB and MySQL keep six
+   digits of a second, so S181 ("refused, never cut", ruled 2026-11-10) refused every corpus test on those lanes.
+   - **Lite's edition:** unchanged. A date-time is never cut; a value the target cannot hold is refused by name.
+   - **legend-pure's edition:** legend-pure keeps every digit. A Pure DateTime holds its fraction of a second as a
+     string of digits (`subsecond`, read in the pinned legend-pure sources, e.g. `NewDate.java`). So Pure does not
+     cut, and a database that cannot hold the digits refuses, as in lite. This is the user's "db cannot represent".
+   - **legend-engine's edition:** legend-engine sends a date-time's every digit, and the database does with it what it
+     does (S181's own row, read from upstream: on Postgres `23:59:59.9999995` becomes the next day). That edition sends
+     the value whole for the database to hold as it does.
+   - **How, without a flag:** only the type-checker reads the edition. In legend-engine's edition it writes the
+     construct as a typed call of its own, as it does for legend-engine's equality (`Pure.Lite.EQUAL_AS_WRITTEN_IN_PLACE`).
+     The planner and the dialects see a different function, never a question about who is asking.
+   - **To measure, then record:** S181 amended with the user's words above, every moved answer listed.
