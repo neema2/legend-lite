@@ -175,9 +175,12 @@ unordered-chain meta::relational::tests::map::testBoolean
 unordered-chain meta::relational::tests::map::testBooleanFilterWithProperty
 unordered-chain meta::relational::tests::map::testDeepBooleanFilterWithProperty
 unordered-chain meta::relational::tests::map::testDeepBooleanFilterWithPropertyUsingOr
+unordered-chain meta::relational::tests::map::testFilter
 unordered-chain meta::relational::tests::map::testFilterOnSimpleTypeProperty
 unordered-chain meta::relational::tests::map::testFilterOnSimpleTypePropertyDeep
 unordered-chain meta::relational::tests::map::testFilterOnSimpleTypePropertyEq
+unordered-chain meta::relational::tests::map::testFilterPostMapWithObject
+unordered-chain meta::relational::tests::map::testFilterThenMapAndReturnObject
 unordered-chain meta::relational::tests::map::testFilterWithProperty
 unordered-chain meta::relational::tests::map::testGlobalAggregation
 unordered-chain meta::relational::tests::map::testIntegerMultiply
