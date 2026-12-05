@@ -81,7 +81,121 @@ over a path keeps its call, the path rewritten under it (`Substitution.substitut
 **Follow-up, not done (about one day): the other arms that may still erase a user's `toOne()`.**
 - A `toOne()` inside a path, over an instance: `$o.product->toOne().id` is still read through. Checking it needs the
   joined row's existence, not a value's.
-- The resolver's other look-throughs: 114 sites, by file: `Substitution.java` 25, `TemporalFrame.java` 18, `GraphEmission.java` 14, `StackBuilder.java` 8, `CastNav.java` 7, `SyntheticHeads.java` 5, `StoreResolver.java` 5, `InnerDemand.java` 5, `AssociationJoins.java` 4, `UnionHeads.java` 3, `ClassWrites.java` 3, `Pipelines.java` 2, `NavMaterializer.java` 2, `GenericTypeReflection.java` 2, `CorrelatedSubselects.java` 2, `ClassSources.java` 2, `SubQueryLift.java` 1, `ScalarValueReads.java` 1, `NavExistsMaterial.java` 1, `FlattenOps.java` 1, `DriverPkAppend.java` 1, `DottedExists.java` 1, `ConstructedRowForm.java` 1.
+- The resolver's other look-throughs, 114 sites (on 71bc7d76; `isToOneCall`, `unwrapToOne`, `stripToOnes`), one line each:
+  - `GenericTypeReflection.java:41`: `&& Pipelines.unwrapToOne(vpa.source())`
+  - `GenericTypeReflection.java:57`: `Pipelines.unwrapToOne(vpa.source());`
+  - `InnerDemand.java:132`: `&& com.legend.builtin.Pure.isToOneCall(w.callee().qualifiedName())) {`
+  - `InnerDemand.java:323`: `&& com.legend.builtin.Pure.isToOneCall(c.callee().qualifiedName())) {`
+  - `InnerDemand.java:382`: `&& (com.legend.builtin.Pure.isToOneCall(w.callee().qualifiedName())`
+  - `InnerDemand.java:547`: `&& (com.legend.builtin.Pure.isToOneCall(w.callee().qualifiedName())`
+  - `InnerDemand.java:577`: `&& (com.legend.builtin.Pure.isToOneCall(w.callee().qualifiedName())`
+  - `ClassSources.java:909`: `TypedSpec inner = Pipelines.unwrapToOne(be.getValue());`
+  - `ClassSources.java:1080`: `TypedSpec v = Pipelines.unwrapToOne(e.getValue());`
+  - `ScalarValueReads.java:75`: `&& com.legend.builtin.Pure.isToOneCall(`
+  - `DriverPkAppend.java:169`: `&& com.legend.builtin.Pure.isToOneCall(nc.callee().qualifiedName())) {`
+  - `SubQueryLift.java:117`: `&& (com.legend.builtin.Pure.isToOneCall(c.callee().qualifiedName())`
+  - `UnionHeads.java:173`: `&& Pipelines.unwrapToOne(tb) instanceof TypedNewInstance ctor) {`
+  - `UnionHeads.java:228`: `if (Type.asClassType(Pipelines.unwrapToOne(b).info().type()) instanceof Type.ClassType`
+  - `UnionHeads.java:229`: `|| Pipelines.unwrapToOne(b) instanceof TypedNewInstance) {`
+  - `DottedExists.java:155`: `&& com.legend.builtin.Pure.isToOneCall(c1.callee().qualifiedName())) {`
+  - `ClassWrites.java:139`: `&& com.legend.builtin.Pure.isToOneCall(c.callee().qualifiedName())) {`
+  - `ClassWrites.java:303`: `&& com.legend.builtin.Pure.isToOneCall(c.callee().qualifiedName())) {`
+  - `ClassWrites.java:319`: `&& com.legend.builtin.Pure.isToOneCall(c.callee().qualifiedName())) {`
+  - `TemporalFrame.java:387`: `collectVarChains(unwrapToOne(d), chains);`
+  - `TemporalFrame.java:394`: `TypedSpec n0 = unwrapToOne(n);`
+  - `TemporalFrame.java:399`: `cur = unwrapToOne(pa.source());`
+  - `TemporalFrame.java:417`: `TypedSpec d0 = unwrapToOne(specDate);`
+  - `TemporalFrame.java:425`: `TypedSpec a0 = unwrapToOne(a);`
+  - `TemporalFrame.java:830`: `? col.apply(sv, outerCol) : unwrapToOne(literal);`
+  - `TemporalFrame.java:886`: `d = unwrapToOne(d);`
+  - `TemporalFrame.java:893`: `&& unwrapToOne(pa2.source()) instanceof TypedPropertyAccess pb2`
+  - `TemporalFrame.java:918`: `b = b == null ? null : unwrapToOne(b);`
+  - `TemporalFrame.java:980`: `TypedSpec d = unwrapToOne(spec.dates().get(0));`
+  - `TemporalFrame.java:1001`: `lb = lb == null ? null : unwrapToOne(lb);`
+  - `TemporalFrame.java:1008` (definition): `private static TypedSpec unwrapToOne(TypedSpec d) {`
+  - `TemporalFrame.java:1011`: `&& com.legend.builtin.Pure.isToOneCall(c.callee().qualifiedName())`
+  - `TemporalFrame.java:1332`: `TypedSpec d0 = unwrapToOne(date);`
+  - `TemporalFrame.java:1344`: `&& unwrapToOne(p0.source())`
+  - `TemporalFrame.java:1654`: `&& Pipelines.unwrapToOne(headBinding)`
+  - `TemporalFrame.java:2214`: `TypedSpec eb = Pipelines.unwrapToOne(be.getValue());`
+  - `TemporalFrame.java:2754`: `&& com.legend.builtin.Pure.isToOneCall(c.callee().qualifiedName())`
+  - `SyntheticHeads.java:362`: `&& com.legend.builtin.Pure.isToOneCall(`
+  - `SyntheticHeads.java:948`: `&& com.legend.builtin.Pure.isToOneCall(c.callee().qualifiedName())) {`
+  - `SyntheticHeads.java:1326`: `&& com.legend.builtin.Pure.isToOneCall(w.callee().qualifiedName())) {`
+  - `SyntheticHeads.java:1599`: `&& (com.legend.builtin.Pure.isToOneCall(`
+  - `SyntheticHeads.java:1739`: `when c.args().size() == 1 && com.legend.builtin.Pure.isToOneCall(c.callee().qualifiedName(`
+  - `CorrelatedSubselects.java:2239`: `&& Pipelines.unwrapToOne(sources.get(om, ownCt.fqn(), null /* binding-shape probe */)`
+  - `CorrelatedSubselects.java:2771`: `&& com.legend.builtin.Pure.isToOneCall(c.callee().qualifiedName())) {`
+  - `Substitution.java:574`: `&& com.legend.builtin.Pure.isToOneCall(c0.callee().qualifiedName())) {`
+  - `Substitution.java:757`: `if (com.legend.builtin.Pure.isToOneCall(c.callee().qualifiedName())) {`
+  - `Substitution.java:788`: `TypedSpec stripped = stripToOnes(call.args().get(0));`
+  - `Substitution.java:813` (definition): `private static TypedSpec stripToOnes(TypedSpec n) {`
+  - `Substitution.java:815`: `&& com.legend.builtin.Pure.isToOneCall(`
+  - `Substitution.java:817`: `return stripToOnes(c.args().get(0));`
+  - `Substitution.java:820`: `TypedSpec src = stripToOnes(pa.source());`
+  - `Substitution.java:825`: `TypedSpec src = stripToOnes(ma.source());`
+  - `Substitution.java:853`: `&& com.legend.builtin.Pure.isToOneCall(c.callee().qualifiedName())) {`
+  - `Substitution.java:972`: `&& Pipelines.unwrapToOne(call.args().get(0))`
+  - `Substitution.java:983`: `List<String> ap = pathOf(Pipelines.unwrapToOne(arm),`
+  - `Substitution.java:1320`: `&& com.legend.builtin.Pure.isToOneCall(c3.callee().qualifiedName())) {`
+  - `Substitution.java:1370`: `&& com.legend.builtin.Pure.isToOneCall(c1.callee().qualifiedName())) {`
+  - `Substitution.java:1402`: `&& com.legend.builtin.Pure.isToOneCall(c4.callee().qualifiedName())) {`
+  - `Substitution.java:1580`: `&& com.legend.builtin.Pure.isToOneCall(cc.callee().qualifiedName())) {`
+  - `Substitution.java:1612`: `&& com.legend.builtin.Pure.isToOneCall(c1.callee().qualifiedName())) {`
+  - `Substitution.java:1704`: `&& (com.legend.builtin.Pure.isToOneCall(`
+  - `Substitution.java:1723`: `&& (com.legend.builtin.Pure.isToOneCall(w.callee().qualifiedName())`
+  - `Substitution.java:2536`: `&& com.legend.builtin.Pure.isToOneCall(c.callee().qualifiedName())) {`
+  - `Substitution.java:2686`: `TypedSpec leafInner = Pipelines.unwrapToOne(leafBinding);`
+  - `Substitution.java:2976`: `TypedSpec inner = Pipelines.unwrapToOne(binding);`
+  - `Substitution.java:3202`: `&& (com.legend.builtin.Pure.isToOneCall(`
+  - `Substitution.java:3484`: `&& com.legend.builtin.Pure.isToOneCall(c.callee().qualifiedName())) {`
+  - `Substitution.java:3524`: `&& com.legend.builtin.Pure.isToOneCall(c.callee().qualifiedName())) {`
+  - `Substitution.java:3540`: `&& com.legend.builtin.Pure.isToOneCall(c.callee().qualifiedName())) {`
+  - `NavMaterializer.java:1184`: `TypedSpec inner = Pipelines.unwrapToOne(drill);`
+  - `NavMaterializer.java:1232`: `return expr != null && Pipelines.unwrapToOne(expr)`
+  - `FlattenOps.java:413`: `&& com.legend.builtin.Pure.isToOneCall(c.callee().qualifiedName())`
+  - `NavExistsMaterial.java:56`: `&& com.legend.builtin.Pure.isToOneCall(`
+  - `GraphEmission.java:124`: `&& com.legend.builtin.Pure.isToOneCall(c.callee().qualifiedName())) {`
+  - `GraphEmission.java:366`: `&& com.legend.builtin.Pure.isToOneCall(c.callee().qualifiedName())) {`
+  - `GraphEmission.java:941`: `&& com.legend.builtin.Pure.isToOneCall(c1.callee().qualifiedName())) {`
+  - `GraphEmission.java:1042`: `&& (com.legend.builtin.Pure.isToOneCall(fw.callee().qualifiedName())`
+  - `GraphEmission.java:1957`: `&& com.legend.builtin.Pure.isToOneCall(tc1.callee().qualifiedName())) {`
+  - `GraphEmission.java:2279`: `&& (com.legend.builtin.Pure.isToOneCall(w.callee().qualifiedName())`
+  - `GraphEmission.java:2295`: `&& (com.legend.builtin.Pure.isToOneCall(w.callee().qualifiedName())`
+  - `GraphEmission.java:2366`: `&& (com.legend.builtin.Pure.isToOneCall(bw.callee().qualifiedName())`
+  - `GraphEmission.java:2450`: `&& (com.legend.builtin.Pure.isToOneCall(w.callee().qualifiedName())`
+  - `GraphEmission.java:2460`: `&& (com.legend.builtin.Pure.isToOneCall(w2.callee().qualifiedName())`
+  - `GraphEmission.java:2481`: `&& (com.legend.builtin.Pure.isToOneCall(w4.callee().qualifiedName())`
+  - `GraphEmission.java:2497`: `&& (com.legend.builtin.Pure.isToOneCall(w3.callee().qualifiedName())`
+  - `GraphEmission.java:2704`: `&& (com.legend.builtin.Pure.isToOneCall(w.callee().qualifiedName())`
+  - `GraphEmission.java:2735`: `&& (com.legend.builtin.Pure.isToOneCall(mw.callee().qualifiedName())`
+  - `ConstructedRowForm.java:79`: `&& com.legend.builtin.Pure.isToOneCall(c.callee().qualifiedName())`
+  - `CastNav.java:30`: `return unwrapToOne(drill) instanceof TypedNewInstanceCast nic`
+  - `CastNav.java:36`: `return java.util.Objects.requireNonNull(unwrapToOne(`
+  - `CastNav.java:37`: `((TypedNewInstanceCast) java.util.Objects.requireNonNull(unwrapToOne(drill)))`
+  - `CastNav.java:79` (definition): `private static @com.legend.base.Nullable TypedSpec unwrapToOne(`
+  - `CastNav.java:82`: `&& com.legend.builtin.Pure.isToOneCall(c.callee().qualifiedName())`
+  - `CastNav.java:101`: `if (Pipelines.unwrapToOne(e.getValue())`
+  - `CastNav.java:103`: `&& Pipelines.unwrapToOne(nic.source())`
+  - `StackBuilder.java:291`: `v = Pipelines.unwrapToOne(v);`
+  - `StackBuilder.java:630`: `if (Pipelines.unwrapToOne(e.getValue()) instanceof TypedNewInstance ni) {`
+  - `StackBuilder.java:696`: `TypedSpec v = Pipelines.unwrapToOne(pe.getValue());`
+  - `StackBuilder.java:750`: `: Pipelines.unwrapToOne(b) instanceof TypedNewInstance n ? n : null;`
+  - `StackBuilder.java:753`: `ni = sub == null ? null : Pipelines.unwrapToOne(sub) instanceof TypedNewInstance n ? n : n`
+  - `StackBuilder.java:835`: `TypedSpec v = Pipelines.unwrapToOne(e.getValue());`
+  - `StackBuilder.java:843`: `TypedSpec lv = Pipelines.unwrapToOne(pe.getValue());`
+  - `StackBuilder.java:1434`: `if (Pipelines.unwrapToOne(b.getValue()) instanceof TypedPropertyAccess pa`
+  - `AssociationJoins.java:108`: `&& com.legend.builtin.Pure.isToOneCall(c.callee().qualifiedName())) {`
+  - `AssociationJoins.java:1063`: `&& !(Pipelines.unwrapToOne(bv) instanceof com.legend.compiler.spec.typed.TypedNewInstance)`
+  - `AssociationJoins.java:1397`: `&& (com.legend.builtin.Pure.isToOneCall(w.callee().qualifiedName())`
+  - `AssociationJoins.java:1429`: `&& (com.legend.builtin.Pure.isToOneCall(oneW.callee().qualifiedName())`
+  - `StoreResolver.java:1070`: `&& !(Pipelines.unwrapToOne(b) instanceof TypedNewInstance)) {`
+  - `StoreResolver.java:1257`: `&& !(Pipelines.unwrapToOne(b) instanceof TypedNewInstance)) {`
+  - `StoreResolver.java:1297`: `&& !(Pipelines.unwrapToOne(b) instanceof TypedNewInstance)) {`
+  - `StoreResolver.java:1563`: `&& com.legend.builtin.Pure.isToOneCall(c.callee().qualifiedName());`
+  - `StoreResolver.java:1865`: `&& com.legend.builtin.Pure.isToOneCall(tc1.callee().qualifiedName())) {`
+  - `Pipelines.java:119` (definition): `static TypedSpec unwrapToOne(TypedSpec n) {`
+  - `Pipelines.java:122`: `&& com.legend.builtin.Pure.isToOneCall(c.callee().qualifiedName())`
 - Most read a path's shape or its demand and are no erasure. Those that may erase a check are:
   - the exists and dotted-exists routes;
   - the aggregates over a navigation;
