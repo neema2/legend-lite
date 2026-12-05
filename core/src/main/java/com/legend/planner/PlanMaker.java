@@ -338,7 +338,6 @@ public final class PlanMaker {
         return switch (step) {
             case PlannedStep.Product p -> sqls(p.node());
             case PlannedStep.FrameRun f -> sqls(f.check());
-            case PlannedStep.Read r -> sqls(r.node());
             case PlannedStep.Extension e -> {
                 List<ExecutionPlan.Sql> out = new ArrayList<>();
                 e.declared().forEach(n -> out.addAll(sqls(n)));
@@ -377,16 +376,9 @@ public final class PlanMaker {
      */
     public static Program program(TypedQuery query, String runtime, Set<Feature> features,
             ProgramKinds kinds, boolean systemRouted, com.legend.database.PlanStyle style) {
-        return program(query, runtime, features, kinds, systemRouted, style, Set.of());
-    }
-
-    /** {@link #program}; {@code reads}: the places of the statements whose answers the caller reads, each planned as
-     *  the last statement's answer is and held as a {@link PlannedStep.Read} the program does not send in its turn. */
-    public static Program program(TypedQuery query, String runtime, Set<Feature> features,
-            ProgramKinds kinds, boolean systemRouted, com.legend.database.PlanStyle style, Set<Integer> reads) {
         List<QueryParameters.Declared> declared = query.parameters();
         Programmed programmed = programmed(query, runtime, slots(declared), features, kinds,
-                systemRouted, false, false, style, reads);
+                systemRouted, false, false, style);
         return new Program(declarations(declared, query.context()), programmed.steps(), programmed.target());
     }
 
@@ -431,14 +423,6 @@ public final class PlanMaker {
             List<SqlExpr.PlanParam> slots, Set<Feature> features,
             ProgramKinds kinds, boolean systemRouted, boolean projectDatabase,
             boolean probe, com.legend.database.PlanStyle style) {
-        return programmed(query, runtime, slots, features, kinds, systemRouted, projectDatabase, probe, style,
-                Set.of());
-    }
-
-    private static Programmed programmed(TypedQuery query, @Nullable String runtime,
-            List<SqlExpr.PlanParam> slots, Set<Feature> features,
-            ProgramKinds kinds, boolean systemRouted, boolean projectDatabase,
-            boolean probe, com.legend.database.PlanStyle style, Set<Integer> reads) {
         Decided decided = decide(query.context(), runtime, style);
         com.legend.executionplan.DatabaseType runsOn = ConnectionPlans.type(decided.target().type());
         // a program routed to the system store is written in its catalog's dialect, whatever database holds the user's
@@ -451,7 +435,7 @@ public final class PlanMaker {
         ExecutionPlan.Target target = kinds.ownsItsTarget()
                 ? systemRouted
                         // (the corpus's preloaded catalog where the program is planned over it, 2026-12-01)
-                        ? SystemCatalog.target(query.context(), runsOn, kinds.catalogPreloaded())
+                        ? SystemCatalog.catalog(query.context(), runsOn)
                         : Targets.repeatable(database(decided.target(), null), dialect)
                 : systemRouted
                         ? SystemCatalog.forQuery(query.context(), runsOn)
@@ -476,7 +460,7 @@ public final class PlanMaker {
         // ahead of every one, not the first alone, so a turn rolled back after a failed statement registers again) --
         // the program's own target, or the catalog beside it (per-statement routing), or the steps planned ahead of
         // the program that read it (an assert's side, its message, a branch's)
-        if (kinds.catalogPreloaded()) {
+        if (SystemCatalog.isPreloaded(query.context(), runsOn)) {
             // the catalog holds the model already, made by its runner's preload (2026-12-01, the corpus's), and every
             // catalog target the program names is that catalog's, named for the model (SystemCatalog.preloaded): no
             // registration placed, and every later decision below finds the program's registration decided
@@ -498,23 +482,16 @@ public final class PlanMaker {
             boolean last = i == body.size() - 1;
             if (kinds.plan(state, i, stmt, last)) {
                 // a test's kind, the test-planning library's (the test door only)
-                if (reads.contains(i)) {
-                    // a statement whose answer the caller reads, taken by the extension: no read is planned for it,
-                    // and the caller's verdict over it would never be placed (piece 2A's spike, P1, the audit's 1a)
-                    throw new NotImplementedException("a statement whose answer the caller reads (the program's"
-                            + " statement " + i + ") is planned by the program's extension as its own kind: no read"
-                            + " of it is planned");
-                }
                 continue;
             }
-            if (stmt instanceof TypedLet let && !last && !reads.contains(i)) {
+            if (stmt instanceof TypedLet let && !last) {
                 planLet(state, body, i, let, effectMemo, kinds);
             } else {
                 ExecutionPlan.Target on = kinds.targetOf(state, i, stmt);
                 if (on != null && on.database() instanceof ExecutionPlan.Database.System) {
                     state.registerOnTheCatalog(SystemCatalog.seeds(query.context(), on));
                 }
-                planStatement(state, i, stmt, last, reads.contains(i), kinds, on);
+                planStatement(state, i, stmt, last, kinds, on);
             }
         }
         if (state.probing()) {
@@ -698,18 +675,15 @@ public final class PlanMaker {
     /** A statement of the program (any but a let before the last): a value the program wrote (a constant, the answer
      *  when last), an orchestration handle (no step; the test door answers a last one as no value), a store write (an
      *  update, its count the answer when last), or a query (a check, its rows dropped; the typed answer when last). */
-    private static void planStatement(ProgramState state, int i, TypedSpec stmt, boolean last, boolean read,
+    private static void planStatement(ProgramState state, int i, TypedSpec stmt, boolean last,
             ProgramKinds kinds, ExecutionPlan.@Nullable Target routed) {
-        // a statement whose answer the caller reads is planned as an answer is, and held for the caller
-        boolean answers = last || read;
         TypedQuery query = state.query();
         ExecutionPlan.Target target = routed != null ? routed : state.target();
         // a statement routed to the catalog beside the program's own database is written in the catalog's dialect
         // (B4, 2026-11-11: DuckDB's for a program on a server); every other in the program's
-        SqlDialect dialect = routed != null ? SystemCatalog.dialect(systemEngine(routed), state.style())
-                : state.dialect();
+        SqlDialect dialect = dialectOn(state, routed);
         ProductStatements.Statement st = ProductStatements.prepare(query, with(state.lets(), stmt), state.runtime(), i,
-                state.features(), state.frames(), Map.of(), answers && kinds.answersAsATest(),
+                state.features(), state.frames(), Map.of(), last && kinds.answersAsATest(),
                 state.style());
         state.prepared(st);
         if (state.probing()) {
@@ -719,41 +693,18 @@ public final class PlanMaker {
             }
             return;
         }
-        ExecutionPlan.Constant constant = ProductStatements.constant(st);
-        if (constant != null) {
-            // a value the program wrote: the answer where it is the last statement (a test's as the walk answers
-            // it, M5); before it, nothing to run
-            if (read) {
-                state.addRead(i, constant);
-            } else if (last) {
-                state.add(kinds.answersAsATest() ? ProductStatements.asATestAnswers(constant) : constant);
-            }
+        if (last && !(st.prepared() instanceof Prepared.StoreWrite)) {
+            // the program's answer: the statement's own (answerOf), a test's as the walk answers it (M5)
+            state.add(answerOf(state, st, dialect, target, kinds.answersAsATest()));
             return;
         }
-        if (answers && kinds.answersAsATest() && ProductStatements.handle(st)) {
-            // a test's program ending on a handle (a setup that returns its runtime): answered as the walk answers
-            // it, no value, which no judge compares; the query door refuses a handle as an answer (planned())
-            ExecutionPlan.Constant none = ProductStatements.asATestAnswers(ProductStatements.scalar(
-                    ProductStatements.handleType(st), null));
-            if (read) {
-                state.addRead(i, none);
-            } else {
-                state.add(none);
-            }
+        if (ProductStatements.constant(st) != null) {
+            // a value the program wrote, before its last statement: nothing to run
             return;
-        }
-        if (read && ProductStatements.handle(st)) {
-            // (a read handle the test door answered as no value above; any other has no answer to read)
-            throw new NotImplementedException("a statement whose answer the caller reads (the program's statement " + i
-                    + ") is an orchestration handle: it answers no value to read");
         }
         if (!last && ProductStatements.handle(st)) {
             // an orchestration handle (a connection, a runtime) before the last statement: nothing to run
             return;
-        }
-        if (read && st.prepared() instanceof Prepared.StoreWrite) {
-            throw new NotImplementedException("a statement whose answer the caller reads (the program's statement " + i
-                    + ") is a store write: a write's count is answered only as the program's last statement");
         }
         if (st.prepared() instanceof Prepared.StoreWrite w) {
             SqlDml dml = state.read(ProductStatements.storeWrite(query, w, state.slots(),
@@ -768,22 +719,85 @@ public final class PlanMaker {
         if (kinds.answersAsATest()) {
             unplannedOnTheTestDoor(st);
         }
+        Staged staged = staged(state, st, false, dialect, target);
+        SqlQuery q = staged.statement();
+        state.add(stampedIfRead(new ExecutionPlan.Check(sql(dialect.renderStatement(q), target, q)),
+                st.reads().ownStamp()));
+    }
+
+    /**
+     * A STATEMENT'S ANSWER (piece 2A's spike, 2026-12-05): what the statement at {@code i} answers, planned in
+     * {@code state} at its turn exactly as a program's last statement's answer is ({@link #answerOf}), and NOT placed:
+     * the caller holds it. A statement no answer can be read from -- a store write (its count is a last statement's
+     * alone), or a handle where the program does not answer as a test -- is refused by name. Null while the program is
+     * only probed (nothing planned). {@code routed}: the catalog's target beside the program's, where the statement
+     * reads the system store alone ({@link ProgramKinds#targetOf}); else null.
+     *
+     * <p>Its one caller beside the last statement is the test door's library (a written assert side, read by its
+     * verdict step): it plans the side through the program's hook ({@link ProgramKinds#plan}) at its turn, as it plans
+     * every test-only kind, so the planner holds no parameter or step kind for it.
+     */
+    public static ExecutionPlan.@Nullable Node answer(ProgramState state, int i, TypedSpec stmt,
+            ExecutionPlan.@Nullable Target routed) {
+        boolean asATest = state.frames().testBody();
+        if (routed != null && routed.database() instanceof ExecutionPlan.Database.System) {
+            state.registerOnTheCatalog(SystemCatalog.seeds(state.query().context(), routed));
+        }
+        ExecutionPlan.Target target = routed != null ? routed : state.target();
+        SqlDialect dialect = dialectOn(state, routed);
+        ProductStatements.Statement st = ProductStatements.prepare(state.query(), with(state.lets(), stmt),
+                state.runtime(), i, state.features(), state.frames(), Map.of(), asATest, state.style());
+        state.prepared(st);
+        if (state.probing()) {
+            return null;
+        }
+        if (st.prepared() instanceof Prepared.StoreWrite) {
+            throw new NotImplementedException("a statement whose answer is read (the program's statement " + i
+                    + ") is a store write: a write's count is answered only as the program's last statement");
+        }
+        return answerOf(state, st, dialect, target, asATest);
+    }
+
+    /** The dialect a statement {@code routed} (or on the program's own target, null) is written in. */
+    private static SqlDialect dialectOn(ProgramState state, ExecutionPlan.@Nullable Target routed) {
+        return routed != null ? SystemCatalog.dialect(systemEngine(routed), state.style()) : state.dialect();
+    }
+
+    /** What {@code st} ANSWERS, its staged relations placed before it: a value the program wrote (a constant), a test's
+     *  handle as no value ({@code asATest}; elsewhere a handle is refused as an answer, {@code planned()}), or the
+     *  typed read of its query. */
+    private static ExecutionPlan.Node answerOf(ProgramState state, ProductStatements.Statement st,
+            SqlDialect dialect, ExecutionPlan.Target target, boolean asATest) {
+        ExecutionPlan.Constant constant = ProductStatements.constant(st);
+        if (constant != null) {
+            // a value the program wrote (a test's as the walk answers it, M5)
+            return asATest ? ProductStatements.asATestAnswers(constant) : constant;
+        }
+        if (asATest && ProductStatements.handle(st)) {
+            // a test's program ending on a handle (a setup that returns its runtime): answered as the walk answers
+            // it, no value, which no judge compares; the query door refuses a handle as an answer (planned())
+            return ProductStatements.asATestAnswers(ProductStatements.scalar(ProductStatements.handleType(st), null));
+        }
+        if (asATest) {
+            unplannedOnTheTestDoor(st);
+        }
         Prepared.Planned p = ProductStatements.planned(st);
+        SqlQuery q = staged(state, st, true, dialect, target).statement();
+        TypedSpec answer = p.body().get(p.body().size() - 1);
+        return stampedIfRead(typed(answer, q, dialect, target, state.style()), st.reads().ownStamp());
+    }
+
+    /** {@code st} lowered ({@code answers}: as an answer, streamed), its shared relations staged where the database
+     *  computes each read again, their steps placed. */
+    private static Staged staged(ProgramState state, ProductStatements.Statement st, boolean answers,
+            SqlDialect dialect, ExecutionPlan.Target target) {
         Staged staged = stagedShared(dialect, state.lowered(st, answers), target, state.staged().size());
         for (String table : staged.tables()) {
             state.add(new ExecutionPlan.Effect(dropping(dialect, table, target)));
             state.add(new ExecutionPlan.Effect(staging(dialect, staged, table, target, state.style())));
             state.stage(table);
         }
-        SqlQuery q = staged.statement();
-        TypedSpec answer = p.body().get(p.body().size() - 1);
-        if (read) {
-            state.addRead(i, stampedIfRead(typed(answer, q, dialect, target, state.style()), st.reads().ownStamp()));
-            return;
-        }
-        state.add(stampedIfRead(last ? typed(answer, q, dialect, target, state.style())
-                : new ExecutionPlan.Check(sql(dialect.renderStatement(q), target, q)),
-                st.reads().ownStamp()));
+        return staged;
     }
 
     /**
@@ -947,13 +961,13 @@ public final class PlanMaker {
      *  {@code preloaded}: the corpus's preloaded catalog, named for {@code ctx}'s model (2026-12-01,
      *  {@link SystemCatalog#preloaded}). */
     public static ExecutionPlan.Target systemBeside(ExecutionPlan.Target home,
-            com.legend.compiler.element.ModelContext ctx, boolean preloaded) {
+            com.legend.compiler.element.ModelContext ctx) {
         com.legend.executionplan.DatabaseType type = switch (home.database()) {
             case ExecutionPlan.Database.Declared d -> d.connection().databaseType();
             case ExecutionPlan.Database.Platform p -> p.type();
             case ExecutionPlan.Database.System s -> s.type();
         };
-        return SystemCatalog.target(ctx, type, preloaded);
+        return SystemCatalog.catalog(ctx, type);
     }
 
     /** The engine of {@code system}, a target naming the process's catalog; another target refused by name. */

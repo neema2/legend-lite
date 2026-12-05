@@ -203,7 +203,7 @@ public final class TestPlanner {
             // whose answers their verdicts read (piece 2's spike)
             TestDoor.Written written = host != null ? host.write(typed) : TestDoor.Written.asGiven(typed, placed);
             plan = TestDoor.planned(written, runtimeFqn, options.features(), placed, systemRouted, options.stores(),
-                    options.edge(), options.style(), facts, options.catalogPreloaded());
+                    options.edge(), options.style(), facts);
         }
         // the caller's sink for an answer a statement sends is asked for before anything is sent, as the walk asks
         // for it before its last statement runs (M5f's audit S1: a caller may refuse the shape); a constant's when the

@@ -146,7 +146,9 @@ public final class PureTestRunner implements AutoCloseable {
     /** {@code options} as this runner's bodies are planned: over the preloaded catalog where the run's options say so
      *  ({@code judging}: the corpus's, 2026-12-01, {@code TestExecution.preloadCatalog}). */
     private ExecuteOptions overCatalog(ExecuteOptions options) {
-        return judging.catalogPreloaded() ? options.withCatalogPreloaded() : options;
+        // (over the preloaded catalog where the run's options said so, 2026-12-01: the catalog a body names is a fact of
+        // its model since piece 2A's spike, SystemCatalog.catalog -- preloaded once, every body planned over it)
+        return options;
     }
 
     /** The setups the platform derived as INERT (no statement effects) and

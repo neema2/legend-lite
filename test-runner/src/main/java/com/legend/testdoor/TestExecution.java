@@ -80,7 +80,7 @@ public final class TestExecution {
      *  the model -- one planning call ({@code TestPlanner.catalogPreload}: that catalog's target with the loads that make
      *  it) and one run call ({@link TestRunner#preload}: exec makes the catalog with them). For a runner made for ONE
      *  model whose bodies all read it (the relational corpus); its bodies are then planned over it
-     *  ({@link ExecuteOptions#withCatalogPreloaded}). */
+     *  (every body planned over its model after this names the preloaded catalog: SystemCatalog.catalog). */
     public static void preloadCatalog(com.legend.compiler.element.ModelContext model, String runtimeFqn) {
         TestRunner.preload(TestPlanner.catalogPreload(model, runtimeFqn));
     }

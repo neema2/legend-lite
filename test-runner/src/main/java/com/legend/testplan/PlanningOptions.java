@@ -37,7 +37,6 @@ public record PlanningOptions(
         JudgeMode judgeMode,
         java.util.Set<com.legend.platform.PlanOption> options,
         com.legend.database.PlanStyle style,
-        boolean catalogPreloaded,
         java.util.Set<JudgeMode> judges,
         UpstreamPlans upstreamPlans) {
 
@@ -60,11 +59,11 @@ public record PlanningOptions(
         }
     }
 
-    /** Options whose catalog holds no preloaded model: the body's model is registered in its run's turn. */
+    /** Options with every judge allowed and the product's plan text. */
     public PlanningOptions(com.legend.testexecutionplan.Edge edge, com.legend.executionplan.DataStores stores,
             java.util.Set<com.legend.platform.Feature> features, JudgeMode judgeMode,
             java.util.Set<com.legend.platform.PlanOption> options, com.legend.database.PlanStyle style) {
-        this(edge, stores, features, judgeMode, options, style, false,
+        this(edge, stores, features, judgeMode, options, style,
                 java.util.EnumSet.allOf(JudgeMode.class), NoUpstreamPlans.NONE);
     }
 
@@ -76,28 +75,19 @@ public record PlanningOptions(
      *  options kept a copy of it, mapped by a switch). */
     public enum JudgeMode { HOST, DATABASE, BOTH }
 
-    /** These options over the corpus's PRELOADED catalog (2026-12-01; docs/records/corpus-catalog-preload-2026-12-01.md):
-     *  the body names the catalog named for its model ({@code SystemCatalog.preloaded}) and places no registration of
-     *  the model's rows. Nothing is trusted: where no preload made that catalog in the process, or the process's catalog
-     *  is another, exec refuses the run by the catalog's name. */
-    public PlanningOptions withCatalogPreloaded() {
-        return new PlanningOptions(edge, stores, features, judgeMode, options, style, true, judges,
-                upstreamPlans);
-    }
-
     public PlanningOptions withJudgeMode(JudgeMode mode) {
-        return new PlanningOptions(edge, stores, features, mode, options, style, catalogPreloaded, judges,
+        return new PlanningOptions(edge, stores, features, mode, options, style, judges,
                 upstreamPlans);
     }
 
     public PlanningOptions withFeatures(java.util.Set<com.legend.platform.Feature> f) {
-        return new PlanningOptions(edge, stores, f, judgeMode, options, style, catalogPreloaded, judges,
+        return new PlanningOptions(edge, stores, f, judgeMode, options, style, judges,
                 upstreamPlans);
     }
 
     /** Lite's own planning options for every query of the body ({@link com.legend.platform.PlanOption}). */
     public PlanningOptions withOptions(java.util.Set<com.legend.platform.PlanOption> o) {
-        return new PlanningOptions(edge, stores, features, judgeMode, o, style, catalogPreloaded, judges,
+        return new PlanningOptions(edge, stores, features, judgeMode, o, style, judges,
                 upstreamPlans);
     }
 
@@ -106,7 +96,7 @@ public record PlanningOptions(
 
 
     public PlanningOptions withStyle(com.legend.database.PlanStyle d) {
-        return new PlanningOptions(edge, stores, features, judgeMode, options, d, catalogPreloaded, judges,
+        return new PlanningOptions(edge, stores, features, judgeMode, options, d, judges,
                 upstreamPlans);
     }
 
@@ -114,14 +104,14 @@ public record PlanningOptions(
      *  answers the plan-text functions a body calls, and its seeds' setup SQL in legend-engine's text), or the
      *  product's, {@link NoUpstreamPlans#NONE}, which refuses each such call by name (census C07b, 2026-12-03). */
     public PlanningOptions withUpstreamPlans(UpstreamPlans plans) {
-        return new PlanningOptions(edge, stores, features, judgeMode, options, style, catalogPreloaded,
+        return new PlanningOptions(edge, stores, features, judgeMode, options, style,
                 judges, plans);
     }
 
     /** These options with the judges their door allows ({@code allowed}); refused by name where the options' own judge is
      *  not among them. */
     public PlanningOptions withJudges(java.util.Set<JudgeMode> allowed) {
-        return new PlanningOptions(edge, stores, features, judgeMode, options, style, catalogPreloaded,
+        return new PlanningOptions(edge, stores, features, judgeMode, options, style,
                 allowed, upstreamPlans);
     }
 }

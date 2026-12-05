@@ -114,15 +114,20 @@ public final class TestDoor {
             return new Written(body, places, none, asserts.at(body.body().size() - 1) != null, null);
         }
 
-        /** The places of the written sides. */
-        Set<Integer> reads() {
-            Set<Integer> out = new java.util.LinkedHashSet<>();
-            for (int i = 0; i < assertOf.size(); i++) {
-                if (assertOf.get(i) >= 0) {
-                    out.add(i);
+        /** The assert the written side at {@code statement} is a side of, or -1 where it is no written side. */
+        int sideOf(int statement) {
+            return assertOf.get(statement);
+        }
+
+        /** How many written sides the assert at {@code statement} (the given body's place) has. */
+        int sidesOf(int statement) {
+            int n = 0;
+            for (int a : assertOf) {
+                if (a == statement) {
+                    n++;
                 }
             }
-            return out;
+            return n;
         }
 
         /** {@code asserts} asked by the written body's places. */
@@ -183,23 +188,8 @@ public final class TestDoor {
             com.legend.testexecutionplan.Edge edge,
             com.legend.database.PlanStyle style,
             com.legend.testexecutionplan.BodyFacts facts) {
-        return planned(body, runtime, features, asserts, systemRouted, stores, edge, style, facts, false);
-    }
-
-    /** {@link #planned(TypedQuery, String, Set, Asserts, boolean, com.legend.executionplan.DataStores,
-     *  com.legend.testexecutionplan.Edge, com.legend.database.PlanStyle, com.legend.testexecutionplan.BodyFacts)};
-     *  {@code catalogPreloaded}: the process's catalog holds the body's model already, committed by its runner's preload
-     *  (2026-12-01, the corpus's), so the program places no registration of the model's rows
-     *  ({@code ProgramKinds.catalogPreloaded}). */
-    public static TestPlan planned(TypedQuery body, String runtime, Set<Feature> features, Asserts asserts,
-            boolean systemRouted,
-            com.legend.executionplan.DataStores stores,
-            com.legend.testexecutionplan.Edge edge,
-            com.legend.database.PlanStyle style,
-            com.legend.testexecutionplan.BodyFacts facts,
-            boolean catalogPreloaded) {
         return planned(Written.asGiven(body, asserts), runtime, features, asserts, systemRouted, stores, edge, style,
-                facts, catalogPreloaded);
+                facts);
     }
 
     /** {@link #planned}, over the body as the test planner wrote it ({@link Written}). */
@@ -208,63 +198,26 @@ public final class TestDoor {
             com.legend.executionplan.DataStores stores,
             com.legend.testexecutionplan.Edge edge,
             com.legend.database.PlanStyle style,
-            com.legend.testexecutionplan.BodyFacts facts,
-            boolean catalogPreloaded) {
+            com.legend.testexecutionplan.BodyFacts facts) {
         TypedQuery body = written.body();
         Asserts asserts = written.asWritten(given);
-        TestKinds kinds = new TestKinds(body, runtime, asserts, stores, catalogPreloaded);
-        PlanMaker.Program program = PlanMaker.program(body, runtime, features, kinds, systemRouted, style,
-                written.reads());
-        // each written assert's reads, gathered in order; its verdict step placed where its last read stands
-        Map<Integer, List<ExecutionPlan.Node>> readsOf = new LinkedHashMap<>();
-        Map<Integer, Integer> sidesOf = new LinkedHashMap<>();
-        for (int a : written.assertOf()) {
-            if (a >= 0) {
-                sidesOf.merge(a, 1, Integer::sum);
-            }
-        }
+        TestKinds kinds = new TestKinds(body, runtime, asserts, stores, written);
+        PlanMaker.Program program = PlanMaker.program(body, runtime, features, kinds, systemRouted, style);
+        // EVERY WRITTEN ASSERT JUDGED (piece 2A's spike, P1, the audit's 1a): an assert whose sides were written as
+        // statements gets its verdict step once all of them are read; one that did not is refused by name, never left
+        // unjudged
+        kinds.everyWrittenAssertJudged();
         List<PlannedStep> planned = program.steps();
         // each step the planner holds as the test plan holds it: a product node, a frame let's eager run (M9: sent under
         // its own origin, LET -- a fact of the plan, marked where it was planned), or the verdict step the library
         // placed under its handle
         List<TestPlan.TestStep> steps = new java.util.ArrayList<>(planned.size());
-        // the steps beside the plan's (effects, seeds) are keyed by the planner's step; a written assert's reads are
-        // no step of their own, so the plan's places are the planner's with them taken out
-        List<PlannedStep> placed = new java.util.ArrayList<>(planned.size());
         for (int i = 0; i < planned.size(); i++) {
-            PlannedStep step = planned.get(i);
-            if (step instanceof PlannedStep.Read r) {
-                int a = written.assertOf().get(r.statement());
-                List<ExecutionPlan.Node> reads = readsOf.computeIfAbsent(a, k -> new java.util.ArrayList<>());
-                reads.add(r.node());
-                if (reads.size() == sidesOf.getOrDefault(a, 0)) {
-                    steps.add(java.util.Objects.requireNonNull(written.host(), "a written assert's judge")
-                            .completed(a, reads));
-                    // the verdict step stands in the planner's place of its last read: an extension's, reading them
-                    placed.add(new PlannedStep.Extension(-1, reads.stream()
-                            .filter(n -> !(n instanceof ExecutionPlan.Constant)).toList()));
-                }
-                continue;
-            }
-            placed.add(step);
-            steps.add(switch (step) {
+            steps.add(switch (planned.get(i)) {
                 case PlannedStep.FrameRun f -> new TestPlan.FrameRun(f.check());
                 case PlannedStep.Product p -> new TestPlan.Run(p.node());
                 case PlannedStep.Extension e -> kinds.extension(e.handle());
-                case PlannedStep.Read r -> throw new IllegalStateException("placed above");
             });
-        }
-        planned = placed;
-        // EVERY WRITTEN ASSERT JUDGED (piece 2A's spike, P1, the audit's 1a): an assert whose sides were written as
-        // statements gets its verdict step once all of them are read; one that did not is refused by name, never left
-        // unjudged
-        for (Map.Entry<Integer, Integer> e : sidesOf.entrySet()) {
-            int got = readsOf.getOrDefault(e.getKey(), List.of()).size();
-            if (got != e.getValue()) {
-                throw new com.legend.error.NotImplementedException("an assert whose sides were written as statements"
-                        + " of the body's program (its statement " + e.getKey() + ") had " + got + " of its "
-                        + e.getValue() + " side(s) read: its verdict step was not placed");
-            }
         }
         Map<Integer, Effect> effects = byStep(planned, kinds.effects());
         Map<Integer, java.util.function.Supplier<com.legend.setup.LoadSteps>> seeds = byStep(planned, kinds.seeds());

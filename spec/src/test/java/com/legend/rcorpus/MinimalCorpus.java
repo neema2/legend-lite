@@ -352,7 +352,7 @@ public final class MinimalCorpus {
                 // (the judge: the host's, the corpus being a compatibility audience (rule 4 of the rules of record); the
                 // -Dlegend.judge.mode property that named it, whose one accepted value was host, deleted 2026-12-02, the
                 // one-edition program's L8, the census's H05)
-                com.legend.testdoor.ExecuteOptions.NONE.withJudgeMode(DOOR.judge(null)).withCatalogPreloaded());
+                com.legend.testdoor.ExecuteOptions.NONE.withJudgeMode(DOOR.judge(null)));
         sharedSetupPrograms.forEach(runner::registerSetup);
     }
 

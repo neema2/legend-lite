@@ -40,7 +40,9 @@ class CatalogPreloadTest {
     private static final String PERSON = "Class test::Person { name: String[1]; }\n";
     private static final String TRADE = "Class test::Trade { id: Integer[1]; }\n";
 
-    private static final ExecuteOptions OVER = ExecuteOptions.NONE.withCatalogPreloaded();
+    /** (Over the preload or not was the run's option until piece 2A's spike, 2026-12-05: it is a fact of the model
+     *  now, SystemCatalog.catalog -- a body is planned over its model's preload once the process made it.) */
+    private static final ExecuteOptions OVER = ExecuteOptions.NONE;
 
     /** A test body that counts the classes named {@code name} in the metamodel. */
     private static String counts(int expected, String name) {
@@ -80,34 +82,30 @@ class CatalogPreloadTest {
     @Test
     void theOneModelsCatalogIsMadeOnce_itsBodiesReadIt_andEveryMistakeIsRefusedByTheCatalogsName() throws Exception {
         var person = Compiler.compileModel(StorelessRuntime.with(PERSON, Databases.PLATFORM));
-        TestPlan overThePreload = plan(person, counts(1, "Person"), OVER);
+        // (piece 2A's spike: a body planned over a preload nothing made, and the same body planned without the preload
+        // in a process that holds it, can no longer be written -- the catalog a body names is its model's fact, decided
+        // by the preload itself; the two refusals that tested them are gone with the option)
 
-        // 1. the plan of a body over the preload names the catalog made for its model, and carries no row
+        // 1. the preload makes the model's catalog, once, with its rows
+        TestExecution.preloadCatalog(person, StorelessRuntime.RUNTIME);
+
+        // 2. a body planned now names the catalog made for its model, and carries no row
+        TestPlan overThePreload = plan(person, counts(1, "Person"), OVER);
         String json = TestPlanJson.write(overThePreload);
         assertTrue(json.contains("preloaded"), "it names the preloaded catalog");
         assertFalse(json.contains("\"PER_TRANSACTION\"") || json.contains("\"ONCE\""),
                 "it carries no load of the catalog's");
 
-        // 2. run where nothing made that catalog: refused by its name, never answered from the platform's rows alone
-        refused("nothing in the process made it", () -> run(overThePreload, OVER));
-
-        // 3. the preload makes it, once, with the model's rows
-        TestExecution.preloadCatalog(person, StorelessRuntime.RUNTIME);
-
-        // 4. now the body reads them and sends the catalog nothing, run after run, the platform's rows beside them
+        // 3. the body reads them and sends the catalog nothing, run after run, the platform's rows beside them
         assertEquals(0, run(overThePreload, OVER), "a body over the preload registers nothing");
         assertEquals(0, run(overThePreload, OVER), "the next run neither; the class counted once");
         assertEquals(0, run(plan(person, counts(1, "Any"), OVER), OVER), "the platform's rows beside the model's");
 
-        // 5. the same body planned WITHOUT the preload names the platform's catalog: refused, never a second copy
-        refused("a second catalog", () -> run(plan(person, counts(1, "Person"), ExecuteOptions.NONE),
-                ExecuteOptions.NONE));
-
-        // 6. a body of ANOTHER model over a preload names its own model's catalog: refused, never the first's rows
+        // 4. a body of ANOTHER model names its own model's catalog: refused, never the first's rows
         var trade = Compiler.compileModel(StorelessRuntime.with(TRADE, Databases.PLATFORM));
         refused("a second catalog", () -> run(plan(trade, counts(1, "Trade"), OVER), OVER));
 
-        // 7. another model's preload: refused; the first model's catalog is as it was
+        // 5. another model's preload: refused; the first model's catalog is as it was
         refused("a second catalog", () -> TestExecution.preloadCatalog(trade, StorelessRuntime.RUNTIME));
         assertEquals(0, run(overThePreload, OVER), "and the first model's catalog reads as before");
     }

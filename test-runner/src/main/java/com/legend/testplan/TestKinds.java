@@ -100,28 +100,28 @@ final class TestKinds implements ProgramKinds {
      *  docs/DATA_IN_THE_PLAN_2026_11_09.md L1, 2026-11-09; a resolver function to a local path until then). */
     private final com.legend.executionplan.DataStores stores;
 
-    /** Whether the process's catalog holds the body's model already, committed by its runner's preload
-     *  ({@link #catalogPreloaded}). */
-    private final boolean catalogPreloaded;
+
+    /** The body as the test planner wrote it: which statements are written assert sides, read by their verdict
+     *  steps (piece 2A's spike). */
+    private final TestDoor.Written written;
+
+    /** Each written assert's sides read so far, by the assert's place in the given body (piece 2A's spike). */
+    private final java.util.Map<Integer, List<ExecutionPlan.Node>> sideReads = new java.util.LinkedHashMap<>();
+
+    /** The written asserts whose verdict step this program placed. */
+    private final java.util.Set<Integer> judged = new java.util.HashSet<>();
 
     TestKinds(TypedQuery body, String runtime, TestDoor.Asserts asserts, com.legend.executionplan.DataStores stores,
-            boolean catalogPreloaded) {
+            TestDoor.Written written) {
+        this.written = written;
         this.scan = new QueryDoor.Scan(body, runtime);
         this.asserts = asserts;
         this.body = body;
         this.stores = stores;
-        this.catalogPreloaded = catalogPreloaded;
     }
 
     // (afterInlining, the run's step after inlining, census C07b of the one-edition program, 2026-12-03: deleted with the
     // step, build 3 of the one-edition program's commit Z, 2026-12-04)
-
-    /** The planning options' word (2026-12-01, the corpus's preload): the body is planned over the preloaded catalog
-     *  ({@code PlanningOptions.withCatalogPreloaded}). */
-    @Override
-    public boolean catalogPreloaded() {
-        return catalogPreloaded;
-    }
 
     /** A test body's program owns its target (R17 C6): no setup on it, its seeds its own steps, its session repeatable
      *  (G10). The planner asked the program's door until step 9's S9 (2026-11-30). */
@@ -146,7 +146,7 @@ final class TestKinds implements ProgramKinds {
                 || BodyClass.storesOf(statement, body, index) != BodyClass.Stores.SYSTEM) {
             return null;
         }
-        return com.legend.planner.PlanMaker.systemBeside(program.target(), body.context(), catalogPreloaded);
+        return com.legend.planner.PlanMaker.systemBeside(program.target(), body.context());
     }
 
     /** The statements of the asserts' steps, as their judge planned them before the program (the statements' in
@@ -167,6 +167,18 @@ final class TestKinds implements ProgramKinds {
      *  3, 2026-11-08: the planner holds a test's step by its handle and the statements it reads alone). */
     private final List<TestPlan.TestStep> extensions = new ArrayList<>();
 
+    /** Refuses, by name, a written assert whose verdict step was not placed (piece 2A's spike, the audit's 1a). */
+    void everyWrittenAssertJudged() {
+        for (int a = 0; a < written.assertOf().size(); a++) {
+            int of = written.assertOf().get(a);
+            if (of >= 0 && !judged.contains(of)) {
+                throw new NotImplementedException("an assert whose sides were written as statements of the body's"
+                        + " program (its statement " + of + ") had " + sideReads.getOrDefault(of, List.of()).size()
+                        + " of its " + written.sidesOf(of) + " side(s) read: its verdict step was not placed");
+            }
+        }
+    }
+
     /** The verdict step placed under {@code handle}. */
     TestPlan.TestStep extension(int handle) {
         return extensions.get(handle);
@@ -185,6 +197,29 @@ final class TestKinds implements ProgramKinds {
         }
         // the statement's seeds, as the walk establishes its contexts before every statement (M3e)
         seed(program, statement);
+        int sideOf = written.sideOf(index);
+        if (sideOf >= 0) {
+            // A WRITTEN ASSERT SIDE (piece 2A's spike): planned as what it answers, exactly as a program's last
+            // statement is (PlanMaker.answer), on the catalog where it reads the system store alone; its verdict step
+            // placed where its assert's last side stands. Asked before every other arm, so none takes it (the audit's
+            // 1a): a side holding a kind the product does not answer is refused by the product's own words.
+            ExecutionPlan.Node read = com.legend.planner.PlanMaker.answer(program, index, statement,
+                    targetOf(program, index, statement));
+            if (read == null) {
+                // the probe: nothing planned
+                return true;
+            }
+            List<ExecutionPlan.Node> reads = sideReads.computeIfAbsent(sideOf, k -> new ArrayList<>());
+            reads.add(read);
+            if (reads.size() == written.sidesOf(sideOf)) {
+                extensions.add(java.util.Objects.requireNonNull(written.host(), "a written assert's judge")
+                        .completed(sideOf, reads));
+                program.addExtension(extensions.size() - 1, reads.stream()
+                        .filter(n -> !(n instanceof ExecutionPlan.Constant)).toList());
+                judged.add(sideOf);
+            }
+            return true;
+        }
         if (statement instanceof TypedLet eagerLet && !last) {
             // an execute(...) a value let reads eagerly (size(execute(...)), through the helpers it calls) runs at the
             // let's turn, as Pure evaluates the let (2026-11-06)

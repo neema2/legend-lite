@@ -82,11 +82,22 @@ public final class SystemCatalog {
         return seeded.steps().isEmpty() ? null : seeded.load(cadence, system);
     }
 
-    /** {@link #target}, or the corpus's {@link #preloaded} catalog where the program is planned over the preload
-     *  ({@code preloaded}, 2026-12-01): the one place a test body's catalog target is chosen. */
-    public static com.legend.executionplan.ExecutionPlan.Target target(com.legend.compiler.element.ModelContext ctx,
-            com.legend.executionplan.DatabaseType runtime, boolean preloaded) {
-        return preloaded ? preloaded(ctx, runtime) : target(ctx, runtime);
+    /**
+     * THE CATALOG A PROGRAM OVER {@code ctx} NAMES on {@code runtime}'s engine (piece 2A's spike, 2026-12-05): the
+     * {@link #preloaded} catalog where this process PRELOADED {@code ctx}'s model on that engine ({@link #preload}:
+     * a fact of the model, known once its preload is made, whoever made it -- the corpus's runner today, a long-running
+     * holder of a model tomorrow), else {@link #target}. Nobody passes it: the planner asks the model, never who is
+     * asking (the corpus's {@code catalogPreloaded} option, a word passed through the program's extension until then).
+     */
+    public static com.legend.executionplan.ExecutionPlan.Target catalog(com.legend.compiler.element.ModelContext ctx,
+            com.legend.executionplan.DatabaseType runtime) {
+        return isPreloaded(ctx, runtime) ? preloaded(ctx, runtime) : target(ctx, runtime);
+    }
+
+    /** Whether this process preloaded {@code ctx}'s model on {@code runtime}'s engine ({@link #preload}). */
+    public static boolean isPreloaded(com.legend.compiler.element.ModelContext ctx,
+            com.legend.executionplan.DatabaseType runtime) {
+        return ctx.derived(SeedMemo.class, c -> new SeedMemo()).preloaded.containsKey(engine(runtime));
     }
 
     /**
@@ -304,6 +315,10 @@ public final class SystemCatalog {
      */
     public static com.legend.executionplan.ExecutionPlan.Target forQuery(com.legend.compiler.element.ModelContext ctx,
             com.legend.executionplan.DatabaseType runtime) {
+        if (isPreloaded(ctx, runtime)) {
+            // the model's rows are committed in its preloaded catalog: no registration to load (catalog's javadoc)
+            return preloaded(ctx, runtime);
+        }
         var catalog = target(ctx, runtime);
         com.legend.executionplan.DatabaseType type = engine(runtime);
         var acquisition = com.legend.executionplan.ExecutionPlan.Load.Cadence.PER_ACQUISITION;

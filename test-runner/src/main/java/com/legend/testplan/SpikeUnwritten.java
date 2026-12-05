@@ -16,19 +16,20 @@ import java.nio.file.StandardOpenOption;
  */
 final class SpikeUnwritten {
 
-    private static final String FILE = System.getenv("LEGEND_SPIKE_VERDICTS");
+    private static final @com.legend.base.Nullable String FILE = System.getenv("LEGEND_SPIKE_VERDICTS");
 
     private SpikeUnwritten() {
     }
 
     static void note(String assertName, String reason) {
-        if (FILE == null || FILE.isEmpty()) {
+        String file = FILE;
+        if (file == null || file.isEmpty()) {
             return;
         }
         String row = System.getProperty("legend.test.current", "?") + "\t" + assertName + "\t" + reason + "\n";
         synchronized (SpikeUnwritten.class) {
             try {
-                Files.writeString(Path.of(FILE + ".unwritten"), row, StandardCharsets.UTF_8, StandardOpenOption.CREATE,
+                Files.writeString(Path.of(file + ".unwritten"), row, StandardCharsets.UTF_8, StandardOpenOption.CREATE,
                         StandardOpenOption.APPEND);
             } catch (IOException e) {
                 throw new java.io.UncheckedIOException(e);
