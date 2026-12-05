@@ -6,6 +6,64 @@ Branch `claude/build-setup-sql-f4703r`, from main `837c14a5`, one commit per par
 product's DDL/DML tree in the test planner, and each database's own dialect writes it. Nothing is translated by regex,
 and nothing falls back to the text as written.
 
+## After the confirming audit (part 10, 2026-12-05)
+
+The confirming audit of `b68fc349` (`audit-FIXES.md` on `claude/c07-wip-z7trsb`, `5f62be81`): land after fixes. Part 10
+makes them. Measured on the final tree (`logs/confirm/`):
+
+| Measure | the final report (`b68fc349`) | part 10 | Moved |
+|---|---|---|---|
+| `//spec:corpus_duckdb` | 2,281 / 277 / 5 | 2,281 / 277 / 5 | none (the roster's shard 0 fails on S478's one test, as before) |
+| `//spec:corpus_h2` | 2,153 / 411 / 5 | 2,153 / 411 / 5 | none |
+| `//spec:corpus_on_postgres` (2,611 tests) | 621 / 1,985 / 5 | 621 / 1,985 / 5 | none |
+| `//core:core_tests`, `//core:guardrails`, `//test-runner:guardrails`, `//test-runner:runner_tests_testplan` | pass | pass | none |
+| `CoreContractLedgerTest` (pins 1,368 / 253) | 1,398 / 255 | **1,398 / 254** | one door fewer: `SqlDialect#finestTimestampDigits` is the product's now (`RowLoad`), no test-only door. Not moved: the user's |
+| `CatalogUpstreamDiffTest`'s `NOT_UPSTREAM_MAX` = 181 | (not run) | **184** | the three overloads of ruling 7's function. Not moved: the user's word, with the contract pins. Step 1's branch (`claude/honest-verdicts-build-f4703r`) takes it to 182 on its own, so the two landed together make **185** |
+
+So no corpus or core test moves for the refusal of a value lite cannot see, nor for the `RowLoad` refusal.
+
+**The MUST-FIXes.**
+
+- **The catalog is regenerated** (`bazel run //:update_generated`): `native-claims.tsv` gains the three lite rows
+  (184), `Pure.java`'s generated id lists are reordered by name, and `ratchets.tsv`'s `implementation.kinds.Intrinsic`
+  goes 843 -> 846 (the same three overloads; a generated count, reported).
+- **`NOT_UPSTREAM_MAX` is not moved:** it goes to the user with the contract pins (above).
+- **The full local gate on the final commit:** reported to the orchestrator.
+
+**The SHOULD-FIXes.**
+
+- `SqlDialect.finestTimestampDigits()` is abstract, each dialect stating its own (invariant 4): 9 on DuckDB, H2,
+  SQLite, Trino, ClickHouse, Snowflake; 6 on Postgres, MariaDB, MySQL, BigQuery, Databricks; 3 on MongoDB.
+- `RowLoad` refuses by name a value finer than the database's finest type keeps (the `TIMESTAMP_FINEST` arm).
+- The reader refuses a bare `CREATE TEMPORARY TABLE`, which H2 makes GLOBAL; `CREATE LOCAL TEMPORARY TABLE` is read.
+- `CteReadsAsCtes`: a CTE's own query reads only the CTEs before it as CTEs (every one in a recursive WITH); the
+  WITH's body reads all of them (`SnowflakeDialectTest.aCtesQueryReadsOnlyTheCtesBeforeIt_unlessTheWithIsRecursive`).
+  **Snowflake's SQL:** a statement changes only where a CTE's query names a CTE written after it in a non-recursive
+  WITH, a statement SQL scoping makes invalid on every database; the product marks a WITH that reads itself recursive
+  (`SqlWith.with` carries it). So no statement that runs changes; the dialect's tests pass unchanged.
+- **The lite exception, closed by refusal:** under lite's and legend-pure's meaning, a value with more fraction digits
+  than the target's TIMESTAMP keeps, written into a table whose declaration the body does not hold, is refused by name
+  (`ForeignSql.Body.refuseUnseen`, S181). Lite never cuts what it cannot see. legend-engine's meaning sends it whole.
+
+**The notes.**
+
+- `BodyDriver` finds an effect's arm by `NativeFn.Effect.of`, never by a written name (its ledger line count unchanged).
+- The stale javadocs of `SelectMerge` and `SelectLayers` say Snowflake labels a bare name in upper case.
+- `TestRunnerArchitectureTest`'s exemption of ForeignSql's nested classes carries its dated reason.
+- S478's evidence (case 1, `s478/`): the pinned source's lines, DuckDB's label probed (`count_star()`), Postgres's move.
+
+**Follow-ups, named (the confirming audit):**
+
+- **legend-engine's edition over-refuses** what its meaning would send whole:
+  - a TIMESTAMP literal or CAST of seven to nine digits of a second in its raw setup text (the reader refuses it in
+    every edition);
+  - a connection's setup SQL, read with lite's meaning, since it is connection data, not a call.
+
+  None is in the corpus.
+- The fraction digits are counted in three places (`ForeignSql`, `SetupTextReader`, `RowLoad`).
+- The product's own temporary table is written `Create Temporary Table` on H2, which H2 makes GLOBAL. This predates the
+  branch.
+
 ## After the audit (parts 8 and 9, 2026-12-05): the final numbers
 
 The independent audit of `b8279aec` (`audit-BUILD.md` on `claude/c07-wip-z7trsb`, `f63657d6`): land after fixes. Parts
