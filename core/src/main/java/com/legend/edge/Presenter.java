@@ -439,9 +439,11 @@ public final class Presenter {
 
     private static String legendPure(PureDateLiteral d, String type, ExecutionPlan.Column c, boolean nested) {
         if (nested) {
-            // a structure's date-time: no fact states its written precision (the datetime-precision spike's round 2:
-            // refused by name at legend-pure's door, never trimmed to the digits it shows -- S118)
-            return d.precision().atLeast(PureDateLiteral.Precision.HOUR) ? unstated(d, c) : pureZoned(d);
+            // a structure's date-time: a text the database carried keeps the precision written; an instant a timestamp
+            // gave (its nine digits) has no fact stating its written precision -- refused by name at legend-pure's
+            // door, never trimmed to the digits it shows (the datetime-precision spike's round 2: S118's trim deleted)
+            return d instanceof PureDateLiteral.DateWithSubsecond s && s.subsecond().length() == 9 ? unstated(d, c)
+                    : pureZoned(d);
         }
         boolean own = type.equals(c.type());
         ExecutionPlan.Precision p = c.precision();
