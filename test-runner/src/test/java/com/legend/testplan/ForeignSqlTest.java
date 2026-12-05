@@ -5,12 +5,11 @@ package com.legend.testplan;
 
 import com.legend.executionplan.DatabaseType;
 import com.legend.sql.SqlDdl;
-import com.legend.sql.SqlDml;
+import com.legend.sql.dialect.SqlDialect;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
-import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -18,136 +17,139 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  *  setup-SQL build, 2026-12-05. */
 class ForeignSqlTest {
 
-    private static final SetupTextReader.Meaning EVERY = SetupTextReader.Meaning.EVERY_DIGIT;
-    private static final SetupTextReader.Meaning HELD = SetupTextReader.Meaning.AS_THE_DATABASE_HOLDS;
+    private static final ForeignSql.Meaning EVERY = ForeignSql.Meaning.EVERY_DIGIT;
+    private static final ForeignSql.Meaning HELD = ForeignSql.Meaning.AS_THE_DATABASE_HOLDS;
+
+    private static String sent(String statement, DatabaseType target, SqlDialect dialect) {
+        return new ForeignSql.Body(target, dialect).sent(statement, "H2", EVERY);
+    }
+
+    private static SetupTextReader.Read read(String statement) {
+        return ((ForeignSql.Placed.Tree) ForeignSql.placed(statement, "H2", DatabaseType.DuckDB)).read();
+    }
+
+    private static SqlDdl ddl(String statement) {
+        return ((SetupTextReader.Read.Ddl) read(statement)).ddl();
+    }
 
     @Test
     void textWrittenForThePlansOwnDatabaseIsSentAsWritten() {
         String s = "insert into T (else) values (1)";
-        assertNull(ForeignSql.tree(s, "H2", DatabaseType.H2, EVERY));
-        assertEquals(s, ForeignSql.sent(s, "H2", DatabaseType.H2, new com.legend.sql.dialect.H2(), EVERY, new ForeignSql.Columns()));
-        assertEquals("select 1", ForeignSql.sent("select 1", "DuckDB", DatabaseType.DuckDB,
-                new com.legend.sql.dialect.DuckDb(), EVERY, new ForeignSql.Columns()));
+        assertInstanceOf(ForeignSql.Placed.AsWritten.class, ForeignSql.placed(s, "H2", DatabaseType.H2));
+        assertEquals(s, new ForeignSql.Body(DatabaseType.H2, new com.legend.sql.dialect.H2()).sent(s, "H2", EVERY));
+        assertEquals("select 1", new ForeignSql.Body(DatabaseType.DuckDB, new com.legend.sql.dialect.DuckDb())
+                .sent("select 1", "DuckDB", EVERY));
     }
 
     @Test
     void h2TextOnAnotherDatabaseIsReadAndWrittenByItsDialect() {
-        String created = ForeignSql.sent("Create Table testTable(quantity INT, else INT, f FLOAT)", "H2",
-                DatabaseType.Postgres, new com.legend.sql.dialect.Postgres(), EVERY, new ForeignSql.Columns());
+        String created = sent("Create Table testTable(quantity INT, else INT, f FLOAT)", DatabaseType.Postgres,
+                new com.legend.sql.dialect.Postgres());
         // the dialect's names and types: a keyword quoted, H2's FLOAT a double
         assertTrue(created.contains("\"else\"") && created.contains("DOUBLE PRECISION"), created);
-        assertInstanceOf(SqlDml.InsertValues.class,
-                ForeignSql.tree("insert into addressTable (id, name) values (1, 'Hoboken')", "H2", DatabaseType.DuckDB, EVERY));
-        assertInstanceOf(SqlDdl.DropSchema.class,
-                ForeignSql.tree("Drop schema schemaB if exists cascade", "H2", DatabaseType.DuckDB, EVERY));
-        assertEquals(false, ((SqlDdl.CreateSchema) ForeignSql.tree("Create schema productSchema", "H2",
-                DatabaseType.DuckDB, EVERY)).ifNotExists());
+        assertInstanceOf(SetupTextReader.Read.Insert.class, read("insert into addressTable (id, name) values (1, 'Hoboken')"));
+        assertInstanceOf(SqlDdl.DropSchema.class, ddl("Drop schema schemaB if exists cascade"));
+        assertEquals(false, ((SqlDdl.CreateSchema) ddl("Create schema productSchema")).ifNotExists());
+        // a key named after the columns is each column's own, set before the column is built
+        SqlDdl.CreateTable keyed = (SqlDdl.CreateTable) ddl("Create Table K(a INT, b INT, PRIMARY KEY(B))");
+        assertTrue(!keyed.columns().get(0).primaryKey() && keyed.columns().get(1).primaryKey());
     }
 
     @Test
     void whatTheReaderDoesNotReadIsRefusedByName_neverSentAsWritten() {
         for (String s : new String[] {"select count(*) from bar_t", "alter table T add column c INT",
                 "drop table T", "Drop schema S cascade", "Drop schema if exists S", "Create Table T(t TIME)",
-                "Create Table T(t TIMESTAMP(3))", "insert into T select * from U", "insert into T values (f(1))"}) {
+                "Create Table T(t TIMESTAMP(3))", "insert into T select * from U", "insert into T values (f(1))",
+                // the audit of the setup-SQL build, its S1: every partial read refused by name
+                "Create Table T(t TIMESTAMP(7))", "Create Table T(t TIMESTAMP(8))",
+                "Create global temporary table T(id INT)",
+                "insert into T values (CAST('2014-12-04 15:22:23' AS TIMESTAMP(9)))",
+                "insert into T values (CAST('a' AS VARCHAR(10)))", "insert into T values (CAST(1.5 AS FLOAT(24)))",
+                "insert into T values (CAST('10:00:00' AS TIME))",
+                "insert into T values (TIMESTAMP '2014-12-04 15:22:23.1234567')",
+                "insert into T values (CAST('2014-12-04 15:22:23.123456789' AS TIMESTAMP))",
+                "Create Table T(v VARCHAR(99999999999))"}) {
             com.legend.error.NotImplementedException e = assertThrows(com.legend.error.NotImplementedException.class,
-                    () -> ForeignSql.tree(s, "H2", DatabaseType.DuckDB, EVERY), s);
+                    () -> ForeignSql.placed(s, "H2", DatabaseType.DuckDB), s);
             assertTrue(e.getMessage().contains("does not read"), e.getMessage());
         }
+        // six digits, or zeros past them, are kept by the tree's TIMESTAMP
+        assertInstanceOf(SetupTextReader.Read.Insert.class,
+                read("insert into T values (TIMESTAMP '2014-12-04 15:22:23.123456000')"));
     }
 
     @Test
     void textOfAnotherLanguageOnAnotherDatabaseIsRefusedByName() {
         com.legend.error.NotImplementedException e = assertThrows(com.legend.error.NotImplementedException.class,
-                () -> ForeignSql.tree("select 1", "Postgres", DatabaseType.DuckDB, EVERY));
+                () -> ForeignSql.placed("select 1", "Postgres", DatabaseType.DuckDB));
         assertTrue(e.getMessage().contains("only text written for H2"), e.getMessage());
     }
 
+    /** A raw read is sent as written on its own database or as H2's text; any other database's is refused by name
+     *  (invariant 4; the audit's note: RawSql.writtenFor was read by nobody). */
     @Test
-    void h2sNanosecondTimestampIsTheProductsNanosecondColumn() {
-        SqlDdl.CreateTable t = (SqlDdl.CreateTable) ForeignSql.tree("Create Table T(ts TIMESTAMP(9), d TIMESTAMP)",
-                "H2", DatabaseType.Postgres, EVERY);
-        assertEquals(new SqlDdl.ColumnType.Plain(SqlDdl.ColumnType.Kind.TIMESTAMP_NS), t.columns().get(0).type());
-        assertEquals(new SqlDdl.ColumnType.Plain(SqlDdl.ColumnType.Kind.TIMESTAMP), t.columns().get(1).type());
+    void aRawReadWrittenForNeitherTheTargetNorH2IsRefusedByName() {
+        ForeignSql.admitRead("H2", DatabaseType.DuckDB);
+        ForeignSql.admitRead("DuckDB", DatabaseType.DuckDB);
+        com.legend.error.NotImplementedException e = assertThrows(com.legend.error.NotImplementedException.class,
+                () -> ForeignSql.admitRead("Postgres", DatabaseType.DuckDB));
+        assertTrue(e.getMessage().contains("a raw read written for Postgres"), e.getMessage());
     }
 
-    /** Ruling 7 (the user, 2026-12-05): legend-engine's executeInDb holds each value as the database does -- H2's
-     *  TIMESTAMP(9) is the database's finest date-time, and a finer value is sent whole for the database to hold;
-     *  lite's and legend-pure's keep every digit. The meaning is the call's own function's. */
+    /** Ruling 7 (the user, 2026-12-05) and the audit's M1: H2's TIMESTAMP(9) is the database's finest date-time in every
+     *  edition -- never a declaration a database refuses; legend-engine's executeInDb sends a finer value whole for the
+     *  database to hold, lite's and legend-pure's refuse it by name. The meaning is the call's own function's. */
     @Test
-    void legendEnginesExecuteInDbHoldsEachValueAsTheDatabaseDoes() {
+    void timestamp9IsTheDatabasesFinest_andAFinerValueIsHeldOrRefusedByTheCallsFunction() {
         assertEquals(HELD, ForeignSql.meaningOf(com.legend.builtin.Pure.AT_LEGEND_LITE_EXECUTE_IN_DB_AS_THE_DATABASE_HOLDS.get(1)));
         assertEquals(EVERY, ForeignSql.meaningOf(com.legend.builtin.Pure.AT_RELATIONAL_METAMODEL_EXECUTE_EXECUTE_IN_DB.get(1)));
         String created = "Create Table tradeTable(id INT, settlementDateTime TIMESTAMP(9))";
         assertEquals(new SqlDdl.ColumnType.Plain(SqlDdl.ColumnType.Kind.TIMESTAMP_FINEST),
-                ((SqlDdl.CreateTable) ForeignSql.tree(created, "H2", DatabaseType.Postgres, HELD)).columns().get(1).type());
-        ForeignSql.Columns columns = new ForeignSql.Columns();
-        String onPostgres = ForeignSql.sent(created, "H2", DatabaseType.Postgres, new com.legend.sql.dialect.Postgres(),
-                HELD, columns);
-        assertTrue(onPostgres.contains("TIMESTAMP") && !onPostgres.contains("TIMESTAMP_NS"), onPostgres);
-        assertTrue(ForeignSql.sent(created, "H2", DatabaseType.MariaDB, new com.legend.sql.dialect.MariaDb(), HELD,
-                new ForeignSql.Columns()).contains("DATETIME(6)"));
-        assertTrue(ForeignSql.sent(created, "H2", DatabaseType.DuckDB, new com.legend.sql.dialect.DuckDb(), HELD,
-                new ForeignSql.Columns()).contains("TIMESTAMP_NS"));
-        // the value sent whole: the database's to round (Postgres) or cut (MariaDB), never refused here
+                ((SqlDdl.CreateTable) ddl(created)).columns().get(1).type());
         String insert = "insert into tradeTable (id, settlementDateTime) values (7, '2014-12-04 15:22:23.123456789')";
-        assertTrue(ForeignSql.sent(insert, "H2", DatabaseType.Postgres, new com.legend.sql.dialect.Postgres(), HELD,
-                columns).contains("'2014-12-04 15:22:23.123456789'"));
+        for (Object[] db : new Object[][] {{DatabaseType.Postgres, new com.legend.sql.dialect.Postgres(), "TIMESTAMP"},
+                {DatabaseType.MariaDB, new com.legend.sql.dialect.MariaDb(), "DATETIME(6)"},
+                {DatabaseType.MySQL, new com.legend.sql.dialect.MySql(), "DATETIME(6)"}}) {
+            DatabaseType type = (DatabaseType) db[0];
+            SqlDialect dialect = (SqlDialect) db[1];
+            for (ForeignSql.Meaning meaning : ForeignSql.Meaning.values()) {
+                ForeignSql.Body body = new ForeignSql.Body(type, dialect);
+                String made = body.sent(created, "H2", meaning);
+                // the declaration is the database's finest, never refused
+                assertTrue(made.contains((String) db[2]) && !made.contains("TIMESTAMP_NS"), made);
+                if (meaning == HELD) {
+                    // legend-engine's: the value whole, the database's to round or cut
+                    assertTrue(body.sent(insert, "H2", meaning).contains("'2014-12-04 15:22:23.123456789'"));
+                } else {
+                    // lite's and legend-pure's: a cut value refused by name, the digits kept named
+                    com.legend.error.DataError e = assertThrows(com.legend.error.DataError.class,
+                            () -> body.sent(insert, "H2", meaning));
+                    assertTrue(e.getMessage().contains("keeps 6") && e.getMessage().contains("S181"), e.getMessage());
+                }
+            }
+        }
+        // where the database's finest keeps nine, the value is kept whole in every meaning
+        ForeignSql.Body duck = new ForeignSql.Body(DatabaseType.DuckDB, new com.legend.sql.dialect.DuckDb());
+        assertTrue(duck.sent(created, "H2", EVERY).contains("TIMESTAMP_NS"));
+        assertTrue(duck.sent(insert, "H2", EVERY).contains("123456789"));
     }
 
-    /** Lite's and legend-pure's meaning (S181 on VALUES): a value with more digits of a second than its column keeps
-     *  on the target is refused by name, the column read from the body's own CREATE; one the column keeps is sent. */
+    /** Lite's and legend-pure's meaning (S181 on VALUES): a value with more digits of a second than a TIMESTAMP column
+     *  keeps on the target is refused by name, the column read from the body's own CREATE; one it keeps is sent. */
     @Test
-    void underEveryDigitAValueFinerThanItsColumnKeepsIsRefusedByName() {
-        com.legend.sql.dialect.DuckDb duck = new com.legend.sql.dialect.DuckDb();
-        ForeignSql.Columns columns = new ForeignSql.Columns();
-        ForeignSql.sent("Create Table T(id INT, ts TIMESTAMP, ns TIMESTAMP(9))", "H2", DatabaseType.DuckDB, duck, EVERY,
-                columns);
-        // a TIMESTAMP keeps six on DuckDB: nine digits refused, naming the value and the digits kept
-        com.legend.error.DataError e = assertThrows(com.legend.error.DataError.class, () -> ForeignSql.sent(
-                "insert into T (id, ts) values (1, '2014-12-04 15:22:23.123456789')", "H2", DatabaseType.DuckDB, duck,
-                EVERY, columns));
+    void underEveryDigitAValueFinerThanATimestampKeepsIsRefusedByName() {
+        ForeignSql.Body body = new ForeignSql.Body(DatabaseType.DuckDB, new com.legend.sql.dialect.DuckDb());
+        body.sent("Create Table T(id INT, ts TIMESTAMP)", "H2", EVERY);
+        com.legend.error.DataError e = assertThrows(com.legend.error.DataError.class, () -> body.sent(
+                "insert into T (id, ts) values (1, '2014-12-04 15:22:23.123456789')", "H2", EVERY));
         assertTrue(e.getMessage().contains("'2014-12-04 15:22:23.123456789'") && e.getMessage().contains("keeps 6")
                 && e.getMessage().contains("S181"), e.getMessage());
-        // the nanosecond column keeps nine; zeros past the last digit are no digit
-        assertTrue(ForeignSql.sent("insert into T (id, ns) values (1, '2014-12-04 15:22:23.123456789')", "H2",
-                DatabaseType.DuckDB, duck, EVERY, columns).contains("123456789"));
-        assertTrue(ForeignSql.sent("insert into T values (1, '2014-12-04 15:22:23.123456000', null)", "H2",
-                DatabaseType.DuckDB, duck, EVERY, columns).contains("123456000"));
+        // zeros past the last digit are no digit
+        assertTrue(body.sent("insert into T values (1, '2014-12-04 15:22:23.123456000')", "H2", EVERY)
+                .contains("123456000"));
         // legend-engine's meaning sends the same value whole
-        assertTrue(ForeignSql.sent("insert into T (id, ts) values (1, '2014-12-04 15:22:23.123456789')", "H2",
-                DatabaseType.DuckDB, duck, HELD, columns).contains("123456789"));
-    }
-
-    /** Part 3 of the setup-SQL build: H2's TIMESTAMP(9) on a database whose timestamps keep microseconds is refused by
-     *  name, never cut and never sent for the database to round (register S181, RULED 2026-11-10: "refused, never
-     *  cut"); where the database keeps nanoseconds, its own nanosecond type. */
-    @Test
-    void aNanosecondColumnIsRefusedByNameWhereTheDatabaseKeepsMicroseconds() {
-        String created = "Create Table tradeTable(id INT, settlementDateTime TIMESTAMP(9))";
-        for (var refusing : java.util.List.of(new Object[] {DatabaseType.Postgres, new com.legend.sql.dialect.Postgres()},
-                new Object[] {DatabaseType.MariaDB, new com.legend.sql.dialect.MariaDb()},
-                new Object[] {DatabaseType.MySQL, new com.legend.sql.dialect.MySql()})) {
-            RuntimeException e = assertThrows(RuntimeException.class, () -> ForeignSql.sent(created, "H2",
-                    (DatabaseType) refusing[0], (com.legend.sql.dialect.SqlDialect) refusing[1], EVERY, new ForeignSql.Columns()));
-            assertTrue(e.getMessage().contains("TIMESTAMP_NS") && e.getMessage().contains("microseconds"),
-                    e.getMessage());
-        }
-        assertTrue(ForeignSql.sent(created, "H2", DatabaseType.DuckDB, new com.legend.sql.dialect.DuckDb(), EVERY, new ForeignSql.Columns())
-                .contains("TIMESTAMP_NS"));
-    }
-
-    /** The Snowflake fold (decision D8's shape): a name the store declares bare is folded to upper case; a name
-     *  declared quoted keeps its case. */
-    @Test
-    void snowflakeFoldsABareDeclaredNameAndKeepsAQuotedOne() {
-        com.legend.sql.dialect.Snowflake sf = new com.legend.sql.dialect.Snowflake();
-        assertEquals("\"PERSONTABLE\"", sf.physicalName("personTable"));
-        assertEquals("\"firstName\"", sf.physicalName("\"firstName\""));
-        assertTrue(sf.bareNameReaches("PERSONTABLE") && !sf.bareNameReaches("PersonTable"));
-        String created = ForeignSql.sent("Create Table personTable(id INT, \"lastName\" VARCHAR(20))", "H2",
-                DatabaseType.Snowflake, sf, EVERY, new ForeignSql.Columns());
-        assertTrue(created.contains("\"PERSONTABLE\"") && created.contains("\"ID\"")
-                && created.contains("\"lastName\""), created);
+        assertTrue(body.sent("insert into T (id, ts) values (1, '2014-12-04 15:22:23.123456789')", "H2", HELD)
+                .contains("123456789"));
     }
 
     /** Part 4: a schema's drop takes what it holds on every database that reads it; MariaDB's and MySQL's schema is a
@@ -155,25 +157,35 @@ class ForeignSqlTest {
     @Test
     void aSchemasDropTakesWhatItHoldsInEachDatabasesOwnWords() {
         String drop = "Drop schema schemaB if exists cascade";
-        assertTrue(ForeignSql.sent(drop, "H2", DatabaseType.DuckDB, new com.legend.sql.dialect.DuckDb(), EVERY, new ForeignSql.Columns())
-                .endsWith(" cascade;"));
-        for (var mariaLike : java.util.List.of(new Object[] {DatabaseType.MariaDB, new com.legend.sql.dialect.MariaDb()},
-                new Object[] {DatabaseType.MySQL, new com.legend.sql.dialect.MySql()})) {
-            String sent = ForeignSql.sent(drop, "H2", (DatabaseType) mariaLike[0],
-                    (com.legend.sql.dialect.SqlDialect) mariaLike[1], EVERY, new ForeignSql.Columns());
+        assertTrue(sent(drop, DatabaseType.DuckDB, new com.legend.sql.dialect.DuckDb()).endsWith(" cascade;"));
+        for (Object[] mariaLike : new Object[][] {{DatabaseType.MariaDB, new com.legend.sql.dialect.MariaDb()},
+                {DatabaseType.MySQL, new com.legend.sql.dialect.MySql()}}) {
+            String sent = sent(drop, (DatabaseType) mariaLike[0], (SqlDialect) mariaLike[1]);
             assertTrue(sent.startsWith("Drop schema if exists ") && !sent.contains("cascade"), sent);
         }
     }
 
-    /** Part 5: Snowflake's CREATE SCHEMA, an arm of the DDL switch, puts the session back in the schema it began in;
-     *  the schema declared bare is folded to upper case (the fold, "Yes on fold"). The text only: the build ran
-     *  nothing against Snowflake; the arm and the fold need the Snowflake lanes. */
+    /** The Snowflake fold (decision D8's shape, the user's ruling 3): a name the store declares bare is folded to upper
+     *  case; a name declared quoted keeps its case. */
+    @Test
+    void snowflakeFoldsABareDeclaredNameAndKeepsAQuotedOne() {
+        com.legend.sql.dialect.Snowflake sf = new com.legend.sql.dialect.Snowflake();
+        assertEquals("\"PERSONTABLE\"", sf.physicalName("personTable"));
+        assertEquals("\"firstName\"", sf.physicalName("\"firstName\""));
+        assertTrue(sf.bareNameReaches("PERSONTABLE") && !sf.bareNameReaches("PersonTable"));
+        String created = sent("Create Table personTable(id INT, \"lastName\" VARCHAR(20))", DatabaseType.Snowflake, sf);
+        assertTrue(created.contains("\"PERSONTABLE\"") && created.contains("\"ID\"")
+                && created.contains("\"lastName\""), created);
+    }
+
+    /** Part 5: Snowflake's CREATE SCHEMA, an arm of the DDL switch, puts the session back in the schema it began in; the
+     *  schema declared bare is folded to upper case (the fold). The text only: the build ran nothing against Snowflake;
+     *  the arm and the fold need the Snowflake lanes. */
     @Test
     void snowflakesSchemaCreationKeepsTheSessionsSchema() {
-        String sent = ForeignSql.sent("Create schema productSchema", "H2", DatabaseType.Snowflake,
-                new com.legend.sql.dialect.Snowflake(), EVERY, new ForeignSql.Columns());
         assertEquals("EXECUTE IMMEDIATE $$ DECLARE s VARCHAR DEFAULT CURRENT_SCHEMA(); BEGIN CREATE SCHEMA"
                 + " \"PRODUCTSCHEMA\"; IF (s IS NOT NULL) THEN EXECUTE IMMEDIATE 'USE SCHEMA \"' || REPLACE(:s, '\"',"
-                + " '\"\"') || '\"'; END IF; END; $$", sent);
+                + " '\"\"') || '\"'; END IF; END; $$", sent("Create schema productSchema", DatabaseType.Snowflake,
+                new com.legend.sql.dialect.Snowflake()));
     }
 }

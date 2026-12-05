@@ -218,6 +218,12 @@ public class MariaDb extends AnsiSqlRenderer {
                 + " legend_element JSON PATH '$')) AS legend_payload");
     }
 
+    /** {@inheritDoc} 6: its DATETIME(6) keeps microseconds (ruling 7, 2026-12-05). */
+    @Override
+    public int finestTimestampDigits() {
+        return 6;
+    }
+
     /** {@inheritDoc} 6: its date-time column is a {@code DATETIME(6)} (S181, A7, 2026-11-10). */
     @Override
     public int timestampColumnDigits() {

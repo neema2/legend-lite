@@ -61,8 +61,8 @@ public final class SetupReplay {
         int maxTests = args.length > 3 ? Integer.parseInt(args[3]) : Integer.MAX_VALUE;
         // the meaning the capture's statements are read under: the corpus is legend-engine's code, whose executeInDb is
         // its own (ruling 7); -Dreplay.meaning=EVERY_DIGIT reads them as lite's and legend-pure's
-        SetupTextReader.Meaning meaning = SetupTextReader.Meaning.valueOf(
-                System.getProperty("replay.meaning", SetupTextReader.Meaning.AS_THE_DATABASE_HOLDS.name()));
+        ForeignSql.Meaning meaning = ForeignSql.Meaning.valueOf(
+                System.getProperty("replay.meaning", ForeignSql.Meaning.AS_THE_DATABASE_HOLDS.name()));
         Files.createDirectories(out);
         Map<String, List<Line>> byTest = new LinkedHashMap<>();
         for (String l : Files.readAllLines(capture, StandardCharsets.UTF_8)) {
@@ -106,7 +106,7 @@ public final class SetupReplay {
             tests++;
             String firstFailure = null;
             Set<String> touched = new LinkedHashSet<>();
-            ForeignSql.Columns columns = new ForeignSql.Columns();
+            ForeignSql.Body body = new ForeignSql.Body(planType, dialect);
             for (Line l : e.getValue()) {
                 boolean product = l.site().startsWith("product");
                 boolean refOk = execute(ref, l.sql());
@@ -115,7 +115,11 @@ public final class SetupReplay {
                 }
                 Object tree = null;
                 try {
-                    tree = SetupTextReader.read(l.sql(), meaning);
+                    tree = switch (SetupTextReader.read(l.sql())) {
+                        case SetupTextReader.Read.Ddl(SqlDdl d) -> d;
+                        case SetupTextReader.Read.Insert(SqlDml.InsertValues v) -> v;
+                        case SetupTextReader.Read.Delete(SqlDml.DeleteAll d) -> d;
+                    };
                 } catch (RuntimeException unread) {
                     // a statement the reader does not read touches no table this replay can name
                 }
@@ -130,7 +134,7 @@ public final class SetupReplay {
                         }
                         text = tree instanceof SqlDdl d ? dialect.render(d) : dialect.render((SqlDml) tree);
                     } else {
-                        text = ForeignSql.sent(l.sql(), l.writtenFor(), planType, dialect, meaning, columns);
+                        text = body.sent(l.sql(), l.writtenFor(), meaning);
                     }
                 } catch (RuntimeException r) {
                     text = null;
@@ -214,7 +218,11 @@ public final class SetupReplay {
                     distinct);
             w.printf(Locale.ROOT, "the product's own statements refused or failed: %d%n", productFailed);
             w.printf(Locale.ROOT, "tables compared (per test): %s%n", tableVerdicts);
-            w.printf(Locale.ROOT, "elapsed %d ms%n%n", ms);
+            w.printf(Locale.ROOT, "elapsed %d ms%n", ms);
+            // what this comparison cannot see (the audit of the setup-SQL build, its S7): named in every summary
+            w.printf(Locale.ROOT, "blind spots: a table a now() call filled (%s) is compared by its row count alone;"
+                    + " a REAL is compared as a Java float (its floatValue), so two databases' REALs that differ past"
+                    + " a float's digits read as equal%n%n", String.join(", ", NOW_FILLED));
             w.println("refusals and failures by kind (count of sends):");
             kinds.entrySet().stream().sorted((a, b) -> b.getValue() - a.getValue())
                     .forEach(f -> w.printf(Locale.ROOT, "%6d  %s%n        e.g. %s%n", f.getValue(), f.getKey(),

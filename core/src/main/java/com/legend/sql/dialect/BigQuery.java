@@ -118,6 +118,12 @@ public class BigQuery extends AnsiSqlRenderer {
         return 6;
     }
 
+    /** {@inheritDoc} 6: its DATETIME keeps microseconds (ruling 7, 2026-12-05). */
+    @Override
+    public int finestTimestampDigits() {
+        return 6;
+    }
+
     /** {@inheritDoc} 6: its date-time column is a {@code DATETIME}, of microseconds (S181, A7, 2026-11-10). */
     @Override
     public int timestampColumnDigits() {

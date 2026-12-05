@@ -2578,6 +2578,12 @@ public class MongoDb extends AnsiSqlRenderer {
         return inlineRows(payload);
     }
 
+    /** {@inheritDoc} 3: a BSON date keeps milliseconds (ruling 7, 2026-12-05). */
+    @Override
+    public int finestTimestampDigits() {
+        return 3;
+    }
+
     /** {@inheritDoc} 3: a BSON date keeps milliseconds (S181, A7, 2026-11-10). */
     @Override
     public int timestampColumnDigits() {

@@ -91,8 +91,7 @@ public final class EffectPlanner {
      *  statements before it ({@code body}: a raw statement's connection argument, bound by a let, names the language
      *  it is written in); {@code target}: the database the body's plan runs on, its target's (plan data). */
     public static List<Statement> statements(TypedNativeCall call, List<String> values,
-            List<TypedSpec> body, PlanEnv env, com.legend.executionplan.DatabaseType target,
-            ForeignSql.Columns columns) {
+            List<TypedSpec> body, PlanEnv env, ForeignSql.Body foreign) {
         return switch (effectOf(call)) {
             case EXECUTE_IN_DB -> {
                 // the database its connection declares (decision D2, lets bound): every corpus call's reads, measured
@@ -102,12 +101,7 @@ public final class EffectPlanner {
                 // each statement by where it stands (ForeignSql): written for the target's database, as written (B4
                 // (ii)); written for H2 on another, read into the tree and written by the target's dialect; else refused.
                 // The ledger records each as authored, the text the referee's H2 runs
-                List<Statement> out = new ArrayList<>();
-                for (String stmt : RawSql.splitStatements(values.get(0))) {
-                    out.add(new Statement(ForeignSql.sent(stmt, writtenFor, target, env.writtenIn(),
-                            ForeignSql.meaningOf(call.callee().id()), columns), stmt, false));
-                }
-                yield out;
+                yield foreign.statements(values.get(0), writtenFor, call.callee().id());
             }
             case DROP_AND_CREATE_SCHEMA_IN_DB -> {
                 // create-if-missing: the DDL seeds already own tables in the schema, and the setup's own

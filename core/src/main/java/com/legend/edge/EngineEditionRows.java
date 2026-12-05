@@ -65,7 +65,12 @@ public final class EngineEditionRows implements EditionRows {
         pairs(m, Pure.AT_MATH_TO_DECIMAL, Pure.AT_LEGEND_LITE_TO_DECIMAL_AS_THE_DATABASE);
         // ruling 7 (the user, 2026-12-05): legend-engine sends executeInDb's text whole and the database holds each value
         // as it does (S181's row: Postgres rounds, MariaDB cuts); lite's and legend-pure's refuse what it cannot hold
-        pairs(m, Pure.AT_RELATIONAL_METAMODEL_EXECUTE_EXECUTE_IN_DB, Pure.AT_LEGEND_LITE_EXECUTE_IN_DB_AS_THE_DATABASE_HOLDS);
+        m.put(FunctionId.of(Pure.EXECUTE_IN_DB__STRING_1__CONN_1__INTEGER_1__INTEGER_1),
+                FunctionId.of(Pure.EXECUTE_IN_DB_AS_THE_DATABASE_HOLDS__STRING_1__CONN_1__INTEGER_1__INTEGER_1));
+        m.put(FunctionId.of(Pure.EXECUTE_IN_DB__STRING_1__CONN_1),
+                FunctionId.of(Pure.EXECUTE_IN_DB_AS_THE_DATABASE_HOLDS__STRING_1__CONN_1));
+        m.put(FunctionId.of(Pure.EXECUTE_IN_DB__STRING_1__CONNECTION_STORE_1),
+                FunctionId.of(Pure.EXECUTE_IN_DB_AS_THE_DATABASE_HOLDS__STRING_1__CONNECTION_STORE_1));
         pairs(m, Pure.AT_STRING_PARSE_INTEGER, Pure.AT_LEGEND_LITE_PARSE_INTEGER_AS_THE_DATABASE);
         pairs(m, Pure.AT_STRING_PARSE_FLOAT, Pure.AT_LEGEND_LITE_PARSE_FLOAT_AS_THE_DATABASE);
         // the functions legend-engine's SQL writes no check for inside a store query (its census class A,

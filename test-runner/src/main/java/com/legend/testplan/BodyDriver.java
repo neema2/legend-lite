@@ -534,8 +534,6 @@ public final class BodyDriver {
         // a statement an effect sends is a step of the body's plan (testplan.EffectPlanner, placed by the test door):
         // a side never runs one (I2, 2026-11-07: the walk's sending arms deleted -- measured unreached on every lane)
         m.put(com.legend.builtin.NativeFn.Effect.EXECUTE_IN_DB.fqn(), BodyDriver::effectIsAPlanStep);
-        // ruling 7: legend-engine's executeInDb, the same effect
-        m.put(com.legend.builtin.Pure.Lite.EXECUTE_IN_DB_AS_THE_DATABASE_HOLDS, BodyDriver::effectIsAPlanStep);
         m.put(com.legend.builtin.NativeFn.Effect.DROP_AND_CREATE_TABLE_IN_DB.fqn(), BodyDriver::effectIsAPlanStep);
         m.put(com.legend.builtin.NativeFn.Effect.DROP_AND_CREATE_SCHEMA_IN_DB.fqn(), BodyDriver::effectIsAPlanStep);
         m.put(com.legend.builtin.NativeFn.Effect.CREATE_TEMP_TABLE.fqn(), BodyDriver::effectIsAPlanStep);
@@ -637,7 +635,9 @@ public final class BodyDriver {
             case com.legend.planner.Prepared.Planned p ->
                     throw new IllegalStateException("a planned body is run through its plan, never answered");
             case com.legend.planner.Prepared.Effect e -> {
-                EffectRoutine arm = EFFECT_ARMS.get(e.call().callee().qualifiedName());
+                // by what the call's code wrote (legend-engine's executeInDb is the arm of the executeInDb it was
+                // written as: ruling 7), the one record a reader reads it by (TypedNativeCall.writtenName)
+                EffectRoutine arm = EFFECT_ARMS.get(e.call().writtenName());
                 if (arm == null) {
                     throw new com.legend.error.NotImplementedException(
                             "catalog says '" + e.call().callee().qualifiedName()

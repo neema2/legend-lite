@@ -175,12 +175,12 @@ class SnowflakeDialectTest {
         SqlSource asCte = new SqlSource.Cte("__se", "a", outs);
         String sql = new Snowflake().render(new SqlWith(List.of(new SqlWith.Cte("__se", selectOne(new SqlSource.Dual()))),
                 selectOne(new SqlSource.Join(asTable, asCte, SqlSource.Join.Kind.CROSS, null))));
-        // the fold (2026-12-05): a bare table name is spelled in upper case, and the CTE's head with it, so the two
-        // meet (as Postgres's bare head and bare reference both fold to lower case)
-        assertTrue(sql.startsWith("WITH \"__SE\" AS ("), sql);
-        assertTrue(sql.contains("\"__SE\" AS \"e\""), sql);
-        assertTrue(sql.contains("\"__SE\" AS \"a\""), sql);
-        assertFalse(sql.matches("(?s).*[^\"]__(se|SE)[^\"].*"), sql);
+        // the fold (2026-12-05, D8's exact shape): a CTE's name keeps its case, and a table read that names it is read
+        // as the CTE (CteReadsAsCtes), never folded as a store's name
+        assertTrue(sql.startsWith("WITH \"__se\" AS ("), sql);
+        assertTrue(sql.contains("\"__se\" AS \"e\""), sql);
+        assertTrue(sql.contains("\"__se\" AS \"a\""), sql);
+        assertFalse(sql.matches("(?s).*[^\"]__se[^\"].*") || sql.contains("__SE"), sql);
     }
 
     /**

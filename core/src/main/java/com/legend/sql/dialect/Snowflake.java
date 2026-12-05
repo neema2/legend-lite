@@ -226,11 +226,17 @@ public class Snowflake extends AnsiSqlRenderer {
      */
     @Override
     protected List<com.legend.sql.SqlRewriter> passes() {
-        return List.of(new CarrierStrategies(CAPS), new PivotAsGroupBy(), new CheckedDefectsToLists(),
+        // the fold (D8's shape, 2026-12-05): a star's exclusion expanded into its columns, each spelled as the store
+        // declared it (as Postgres's, whose fold it mirrors), and a table read that names a CTE of its own statement read
+        // as that CTE, whose name keeps its case
+        return List.of(new CteReadsAsCtes(), new CarrierStrategies(CAPS), new StarExceptToColumns(), new PivotAsGroupBy(),
+                new CheckedDefectsToLists(),
                 new SubstringClamp(), new ExplosionMarkers.LateralUnnestAsMarker(),
                 new ExplosionMarkers.SelectListUnnestAsLateral(), new ExplosionMarkers.StarOverExplosionUnwrapped(),
-                new SelectMerge(java.util.function.UnaryOperator.identity(), SelectMerge.IN_PLACE),   // every name quoted: labelled as written
-                new SelectLayers(java.util.function.UnaryOperator.identity()), new LongRowsFramesAsRanges("Snowflake", 1000, OVER_NUMBERS),
+                // a bare name labelled in upper case, as the fold spells a store's bare name (H2's, which folds the same way)
+                new SelectMerge(n -> n.toUpperCase(java.util.Locale.ROOT), SelectMerge.IN_PLACE),
+                new SelectLayers(n -> n.toUpperCase(java.util.Locale.ROOT)),
+                new LongRowsFramesAsRanges("Snowflake", 1000, OVER_NUMBERS),
                 new ConstantKeysAsExpressions(), new RootNumericTypes());
     }
 
@@ -357,10 +363,9 @@ public class Snowflake extends AnsiSqlRenderer {
      *  exist" on every channel B test (measured on the lane, 2026-10-21). */
     @Override
     protected String cteName(String name) {
-        // the fold (2026-12-05): a CTE the query reads as a TABLE (VerdictSql, SideEqualities, SameValuesForm,
-        // EqOverRows) is a bare table name, which the fold spells in upper case; its head is spelled the same, so
-        // the two meet -- as on Postgres, whose bare CTE head and bare reference both fold to lower case
-        return physicalName(name);
+        // a CTE's name keeps the case it is written in (the user's ruling 3, D8's exact shape): a table read that names
+        // a CTE of its own statement is read as that CTE (CteReadsAsCtes), never folded as a store's name
+        return ident(name);
     }
 
     /** Alias-less projections label EXPLICITLY from the declared output: Snowflake labels an expression by its

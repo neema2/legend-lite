@@ -52,26 +52,28 @@ final class SetupTextReader {
         }
     }
 
-    /** What a value H2's text holds means where the target keeps fewer of its digits (ruling 7, the user, 2026-12-05:
-     *  "the upstream compatibility editions can cut if that's what pure/engine do, we should not cut timestamps in lite
-     *  though"): the meaning of the call whose text is read, given by the call's own function, never by an edition, a
-     *  door or a mode. */
-    enum Meaning {
-        /** {@code executeInDb}, lite's and legend-pure's: every digit is the value's, so a column H2 declares finer
-         *  than a microsecond is the product's nanosecond column, which a database that keeps fewer refuses by name
-         *  (S181: refused, never cut). */
-        EVERY_DIGIT,
-        /** legend-engine's {@code executeInDb} ({@code Pure.Lite.EXECUTE_IN_DB_AS_THE_DATABASE_HOLDS}): the text is
-         *  sent whole and the database holds each value as it does, so that column is the database's finest date-time
-         *  ({@code TIMESTAMP_FINEST}), a finer value rounded or cut by the database. */
-        AS_THE_DATABASE_HOLDS
+    /** A statement read: a DDL statement, a row insertion or a deletion of every row, each the product's own node
+     *  (sealed, so its readers switch over it with no default). */
+    sealed interface Read permits Read.Ddl, Read.Insert, Read.Delete {
+        /** A table's or a schema's creation or drop. */
+        record Ddl(SqlDdl ddl) implements Read {
+        }
+
+        /** Rows inserted by value. */
+        record Insert(SqlDml.InsertValues insert) implements Read {
+        }
+
+        /** Every row of a table deleted. */
+        record Delete(SqlDml.DeleteAll delete) implements Read {
+        }
     }
 
-    /** The statement read, under {@code meaning}: a {@link SqlDdl} or a {@link SqlDml}. Planning work: it asks the
-     *  run's wall first, as the parse doors do (a run reads no text). */
-    static Object read(String statement, Meaning meaning) {
+    /** The statement read. Planning work: it asks the run's wall first, as the parse doors do (a run reads no text).
+     *  One reading whatever the call's meaning: what a value means where the target keeps fewer of its digits is the
+     *  test planner's to decide, by the call's own function ({@code ForeignSql.Meaning}, ruling 7). */
+    static Read read(String statement) {
         com.legend.base.RunScope.planning("read a statement written for H2");
-        return new Parser(tokens(statement), meaning).statement();
+        return new Parser(tokens(statement)).statement();
     }
 
     // ------------------------------------------------------------------ tokens
@@ -197,12 +199,10 @@ final class SetupTextReader {
 
     static final class Parser {
         private final List<Tok> toks;
-        private final Meaning meaning;
         private int at;
 
-        Parser(List<Tok> toks, Meaning meaning) {
+        Parser(List<Tok> toks) {
             this.toks = toks;
-            this.meaning = meaning;
         }
 
         Tok peek() {
@@ -279,19 +279,23 @@ final class SetupTextReader {
             return new Qualified(null, first);
         }
 
-        Object statement() {
+        Read statement() {
             Tok head = peek();
             if (head.word("create")) {
                 next();
                 if (accept("table")) {
-                    return createTable(false);
+                    return new Read.Ddl(createTable(false));
                 }
-                if ((peek().word("temporary") || peek().word("local") || peek().word("global"))) {
-                    while (accept("local") || accept("global") || accept("temporary")) {
-                        // H2's CREATE [LOCAL|GLOBAL] TEMPORARY TABLE
-                    }
+                if (peek().word("global")) {
+                    // a GLOBAL temporary table is every session's; the tree's temporary table is the session's own
+                    throw new Unread("CREATE GLOBAL TEMPORARY TABLE (the tree's temporary table is the session's own)");
+                }
+                if (peek().word("temporary") || peek().word("local")) {
+                    // H2's CREATE [LOCAL] TEMPORARY TABLE
+                    accept("local");
+                    expect("temporary");
                     expect("table");
-                    return createTable(true);
+                    return new Read.Ddl(createTable(true));
                 }
                 if (accept("schema")) {
                     boolean ifNotExists = false;
@@ -302,7 +306,7 @@ final class SetupTextReader {
                     }
                     Name s = name();
                     end();
-                    return new SqlDdl.CreateSchema(s.text(), s.quoted(), ifNotExists);
+                    return new Read.Ddl(new SqlDdl.CreateSchema(s.text(), s.quoted(), ifNotExists));
                 }
                 throw new Unread("CREATE " + peek().text().toUpperCase(Locale.ROOT));
             }
@@ -322,7 +326,7 @@ final class SetupTextReader {
                         throw new Unread("DROP TABLE ... " + peek().text().toUpperCase(Locale.ROOT));
                     }
                     end();
-                    return new SqlDdl.DropTable(q.schemaText(), q.table().text(), q.quoting());
+                    return new Read.Ddl(new SqlDdl.DropTable(q.schemaText(), q.table().text(), q.quoting()));
                 }
                 if (accept("schema")) {
                     // IF EXISTS before the name, or after it as H2 also reads it
@@ -337,7 +341,7 @@ final class SetupTextReader {
                                 + " CASCADE)");
                     }
                     end();
-                    return new SqlDdl.DropSchema(s.text(), s.quoted());
+                    return new Read.Ddl(new SqlDdl.DropSchema(s.text(), s.quoted()));
                 }
                 throw new Unread("DROP " + peek().text().toUpperCase(Locale.ROOT));
             }
@@ -349,17 +353,17 @@ final class SetupTextReader {
                     throw new Unread("DELETE ... WHERE");
                 }
                 end();
-                return new SqlDml.DeleteAll(q.schemaText(), q.table().text(), q.quoting());
+                return new Read.Delete(new SqlDml.DeleteAll(q.schemaText(), q.table().text(), q.quoting()));
             }
             if (head.word("insert")) {
                 next();
                 expect("into");
-                return insert();
+                return new Read.Insert(insert());
             }
             throw new Unread(head.text().toUpperCase(Locale.ROOT) + " (not a setup statement this reader reads)");
         }
 
-        Object createTable(boolean temporary) {
+        SqlDdl.CreateTable createTable(boolean temporary) {
             if (accept("if")) {
                 expect("not");
                 expect("exists");
@@ -367,7 +371,7 @@ final class SetupTextReader {
             }
             Qualified q = qualified();
             expectPunct("(");
-            List<SqlDdl.Column> cols = new ArrayList<>();
+            List<Col> cols = new ArrayList<>();
             List<Name> keys = new ArrayList<>();
             do {
                 if (peek().word("primary")) {
@@ -383,26 +387,28 @@ final class SetupTextReader {
             } while (acceptPunct(","));
             expectPunct(")");
             end();
-            if (!keys.isEmpty()) {
-                List<SqlDdl.Column> keyed = new ArrayList<>();
-                for (SqlDdl.Column c : cols) {
-                    boolean key = keys.stream().anyMatch(k -> sameName(k, c));
-                    keyed.add(key ? new SqlDdl.Column(c.name(), c.declaredQuoted(), c.type(), c.notNull(), true) : c);
+            for (Name k : keys) {
+                if (cols.stream().noneMatch(c -> sameName(k, c.name()))) {
+                    throw new Unread("a key column no column declares: " + k.text());
                 }
-                for (Name k : keys) {
-                    if (cols.stream().noneMatch(c -> sameName(k, c))) {
-                        throw new Unread("a key column no column declares: " + k.text());
-                    }
-                }
-                cols = keyed;
             }
-            return new SqlDdl.CreateTable(q.schemaText(), q.table().text(), q.quoting(), cols, temporary);
+            // each column built once, its key known: a key the table's PRIMARY KEY names, or its own
+            List<SqlDdl.Column> built = new ArrayList<>();
+            for (Col c : cols) {
+                boolean key = c.key() || keys.stream().anyMatch(k -> sameName(k, c.name()));
+                built.add(new SqlDdl.Column(c.name().text(), c.name().quoted(), c.type(), c.notNull(), key));
+            }
+            return new SqlDdl.CreateTable(q.schemaText(), q.table().text(), q.quoting(), built, temporary);
+        }
+
+        /** A column as written, before the table's key is known. */
+        record Col(Name name, SqlDdl.ColumnType type, boolean notNull, boolean key) {
         }
 
         /** H2's rule: a quoted name is its text, a bare one its text in upper case. */
-        static boolean sameName(Name k, SqlDdl.Column c) {
+        static boolean sameName(Name k, Name c) {
             String a = k.quoted() ? k.text() : k.text().toUpperCase(Locale.ROOT);
-            String b = c.declaredQuoted() ? c.name() : c.name().toUpperCase(Locale.ROOT);
+            String b = c.quoted() ? c.text() : c.text().toUpperCase(Locale.ROOT);
             return a.equals(b);
         }
 
@@ -416,7 +422,7 @@ final class SetupTextReader {
             return out;
         }
 
-        SqlDdl.Column column() {
+        Col column() {
             Name n = name();
             SqlDdl.ColumnType type = type();
             boolean notNull = false;
@@ -437,7 +443,7 @@ final class SetupTextReader {
                     break;
                 }
             }
-            return new SqlDdl.Column(n.text(), n.quoted(), type, notNull, key);
+            return new Col(n, type, notNull, key);
         }
 
         int intArg() {
@@ -445,7 +451,11 @@ final class SetupTextReader {
             if (t.kind() != Kind.NUMBER) {
                 throw new Unread("expected a size at '" + t.text() + "'");
             }
-            return Integer.parseInt(t.text());
+            try {
+                return Integer.parseInt(t.text());
+            } catch (NumberFormatException e) {
+                throw new Unread("a size that is no whole number in range: '" + t.text() + "'");
+            }
         }
 
         /** H2's column types as the store's declared vocabulary means them. */
@@ -495,17 +505,16 @@ final class SetupTextReader {
                     if (acceptPunct("(")) {
                         int p = intArg();
                         expectPunct(")");
-                        if (p > 6) {
-                            // H2 keeps the nanoseconds. Every digit the value's (lite's and legend-pure's): the
-                            // product's nanosecond column, which a database that keeps microseconds refuses by name
-                            // (register S181: refused, never cut). As the database holds it (legend-engine's, ruling 7):
-                            // the database's finest date-time, a finer value the database's to round or cut
-                            kind = switch (meaning) {
-                                case EVERY_DIGIT -> SqlDdl.ColumnType.Kind.TIMESTAMP_NS;
-                                case AS_THE_DATABASE_HOLDS -> SqlDdl.ColumnType.Kind.TIMESTAMP_FINEST;
-                            };
-                        } else if (p < 6) {
-                            throw new Unread("TIMESTAMP(" + p + ") (the tree's TIMESTAMP keeps microseconds)");
+                        if (p == 9) {
+                            // H2 keeps the nanoseconds: the database's finest date-time, never a declaration a database
+                            // refuses (S181 rules on values: ruling 7, the audit's M1); a value finer than the target
+                            // keeps is the test planner's to refuse (lite's, legend-pure's) or to send whole
+                            // (legend-engine's), by the call's own function (ForeignSql.Meaning)
+                            kind = SqlDdl.ColumnType.Kind.TIMESTAMP_FINEST;
+                        } else if (p != 6) {
+                            // fewer than six, or seven or eight: no column of the tree keeps exactly those digits
+                            throw new Unread("TIMESTAMP(" + p + ") (the tree keeps six digits of a second, or the"
+                                    + " database's finest for nine)");
                         }
                     }
                     if (peek().word("with") || peek().word("without")) {
@@ -558,7 +567,7 @@ final class SetupTextReader {
             }
         }
 
-        Object insert() {
+        SqlDml.InsertValues insert() {
             Qualified q = qualified();
             List<String> cols = new ArrayList<>();
             Set<String> quotedCols = new LinkedHashSet<>();
@@ -610,7 +619,12 @@ final class SetupTextReader {
                         return new SqlExpr.Cast(new SqlExpr.StringLit(digits), com.legend.sql.SqlType.Scalar.DOUBLE,
                                 SqlExpr.Reason.DECLARED);
                     }
-                    BigDecimal n = new BigDecimal(digits);
+                    BigDecimal n;
+                    try {
+                        n = new BigDecimal(digits);
+                    } catch (NumberFormatException e) {
+                        throw new Unread("a number that is not one: '" + digits + "'");
+                    }
                     if (digits.indexOf('.') < 0 && n.compareTo(BigDecimal.valueOf(Long.MIN_VALUE)) >= 0
                             && n.compareTo(BigDecimal.valueOf(Long.MAX_VALUE)) <= 0) {
                         return new SqlExpr.IntLit(n.longValueExact());
@@ -636,6 +650,8 @@ final class SetupTextReader {
                             // a typed literal's text, as a person wrote it: an escaped string the database casts to its
                             // type (never a typed literal made from unchecked text: ArchitectureTest's temporal rule)
                             if (peek().kind() == Kind.STRING) {
+                                // a TIMESTAMP's text of more than six digits of a second: the cast would cut it (S181)
+                                refuseFinerThanMicroseconds(peek().text(), "a TIMESTAMP literal");
                                 return new SqlExpr.Cast(new SqlExpr.StringLit(next().text()), w.equals("DATE")
                                         ? com.legend.sql.SqlType.Scalar.DATE : com.legend.sql.SqlType.Scalar.TIMESTAMP,
                                         SqlExpr.Reason.DECLARED);
@@ -659,7 +675,8 @@ final class SetupTextReader {
                                 case "DOUBLE", "FLOAT" -> com.legend.sql.SqlType.Scalar.DOUBLE;
                                 case "DATE" -> com.legend.sql.SqlType.Scalar.DATE;
                                 case "TIMESTAMP" -> com.legend.sql.SqlType.Scalar.TIMESTAMP;
-                                case "TIME" -> com.legend.sql.SqlType.Scalar.TIME;
+                                case "TIME" -> throw new Unread("a CAST to TIME (the tree's TIME keeps a fraction H2's"
+                                        + " does not)");
                                 case "JSON" -> com.legend.sql.SqlType.Scalar.JSON;
                                 case "VARCHAR" -> com.legend.sql.SqlType.Scalar.VARCHAR;
                                 case "INTEGER", "INT" -> com.legend.sql.SqlType.Scalar.INTEGER;
@@ -667,10 +684,13 @@ final class SetupTextReader {
                                 case "BOOLEAN" -> com.legend.sql.SqlType.Scalar.BOOLEAN;
                                 default -> throw new Unread("a CAST to " + tn);
                             };
-                            if (acceptPunct("(")) {
-                                // a precision on the cast's type: the scalar's own
-                                intArg();
-                                expectPunct(")");
+                            if (peek().punct("(")) {
+                                // a precision on the cast's type, which the tree's cast does not carry
+                                throw new Unread("a CAST to " + tn + " with a precision (the tree's cast has none)");
+                            }
+                            if (target == com.legend.sql.SqlType.Scalar.TIMESTAMP
+                                    && v instanceof SqlExpr.StringLit text) {
+                                refuseFinerThanMicroseconds(text.value(), "a CAST to TIMESTAMP");
                             }
                             expectPunct(")");
                             return new SqlExpr.Cast(v, target, SqlExpr.Reason.DECLARED);
@@ -680,6 +700,27 @@ final class SetupTextReader {
                 }
                 default -> throw new Unread("'" + t.text() + "' in a row");
             }
+        }
+    }
+
+    /** {@code text}, a date-time cast to the tree's TIMESTAMP, refused by name where it carries a digit of a second past
+     *  the sixth: the cast keeps microseconds and would cut it (S181; the audit's S1). Zeros past the last other digit
+     *  are no digit. */
+    private static void refuseFinerThanMicroseconds(String text, String what) {
+        int dot = text.lastIndexOf('.');
+        if (dot < 0) {
+            return;
+        }
+        int end = text.length();
+        while (end > dot + 1 && !Character.isDigit(text.charAt(end - 1))) {
+            end--;
+        }
+        while (end > dot + 1 && text.charAt(end - 1) == '0') {
+            end--;
+        }
+        if (end - dot - 1 > 6) {
+            throw new Unread(what + " of " + (end - dot - 1) + " digits of a second, '" + text + "' (the tree's"
+                    + " TIMESTAMP keeps six)");
         }
     }
 

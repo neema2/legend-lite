@@ -88,6 +88,12 @@ public class Postgres extends AnsiSqlRenderer {
         return 6;
     }
 
+    /** {@inheritDoc} 6: its TIMESTAMP keeps microseconds (ruling 7, 2026-12-05). */
+    @Override
+    public int finestTimestampDigits() {
+        return 6;
+    }
+
     /** {@inheritDoc} 6: its {@code TIMESTAMP} keeps microseconds and rounds a finer digit (S181, A7, 2026-11-10). */
     @Override
     public int timestampColumnDigits() {
