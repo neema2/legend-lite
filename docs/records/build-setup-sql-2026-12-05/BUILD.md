@@ -170,19 +170,26 @@ label is the statement's own; lite never promises upstream's SQL text, CP-4). On
 
 ### Case 1, for the user to rule: `meta::relational::tests::ddl::dropAndCreateTable` on DuckDB
 
-- Source: `testDdlGeneration.pure:54`, `executeInDb('select count(*) from bar_t', $c)`, then `.value('COUNT(*)')`.
+- Source, read in the pinned legend-engine archive: `testDdlGeneration.pure:54` is the test, `:60` the SELECT
+  (`executeInDb('select count(*) from bar_t', $c)`), `:62` its read of the label (`.value('COUNT(*)')`), and `:66` a
+  second SELECT read the same way (`s478/README.txt`; the confirming audit cited `:56`, `:58` and `:62`, which the
+  pinned file does not bear out).
 - Upstream (legend-engine on H2): H2 labels the column `COUNT(*)`, and the test passes.
 - Main: `RawSqlBoundary`'s regex aliased `count(*)` to `"COUNT(*)"` on DuckDB, rewriting the statement's text, which B4
   (ii) forbids.
-- This build: the text is sent as written. DuckDB labels the column `count_star()`, so the read of `"COUNT(*)"`
-  fails: `Binder Error: Referenced table "t1" not found! ... t1."COUNT(*)"`.
+- This build: the text is sent as written. DuckDB labels the column `count_star()` (probed with the product's DuckDB
+  1.5.6 driver: `s478/Label.java`), so the read of `"COUNT(*)"` fails: `Binder Error: Referenced table "t1" not found!
+  ... t1."COUNT(*)"`.
+- Postgres moves the same way (`//spec:corpus_on_postgres`, 622 -> 621): Postgres labels the column `count`, and the
+  read fails with `ERROR: column t1.COUNT(*) does not exist` (`logs/final/corpus_on_postgres.log`, line 3560).
 - **Proposed register row S478** (renumbered from S471, 2026-12-05: S471-S477 are the step 1 build's rows on
   `claude/honest-verdicts-build-f4703r`, `157b07ee`; S478 was free on main and every recent branch) (representation;
   drafted for the user's word): "A raw `executeInDb` read's column
   labels are the database's own. legend-engine runs the text on H2 and reads H2's label (`COUNT(*)`). Lite sends the
   text as written on every database (B4 (ii)) and reads the label that database gives (`count_star()` on DuckDB).
   A test that reads a label of H2's from a read on another database fails there. Evidence:
-  `ddl::dropAndCreateTable`, DuckDB corpus roster +1. Never patched by rewriting the text."
+  `ddl::dropAndCreateTable`, DuckDB corpus roster +1, and the Postgres corpus's one move. Never patched by rewriting
+  the text."
 - The alternative is to keep a text rewrite for this one label. That is a second SQL translator, which B4 (ii) and
   invariant 4 refuse.
 
