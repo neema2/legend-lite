@@ -1303,3 +1303,43 @@ test_suite(
         "//tools/guards:edge_normalize_test",
     ],
 )
+
+# SPIKE ONLY (claude/spike-setup-sql-f4703r; never lands): the corpus's captured setup statements replayed on a
+# database by design A (the harness's H2 adaptation) or B (read into the product's DDL/DML tree, written by its dialect),
+# compared with H2 running the original text.
+legend_java_binary(
+    name = "spike_setup_replay",
+    testonly = True,
+    srcs = ["spike/SetupReplay.java"],
+    data = _POSTGRES_DATA + [
+        "@embedded_mariadb//:mariadb",
+        "@embedded_mariadb//:mariadb/MARIADB_ROOT",
+        "@embedded_mysql//:mysql",
+        "@embedded_mysql//:mysql/MYSQL_ROOT",
+        "@embedded_clickhouse//:clickhouse",
+        "@embedded_clickhouse//:clickhouse/CLICKHOUSE_ROOT",
+    ],
+    jvm_flags = _POSTGRES_FLAGS + [
+        "-Dembedded.mariadb.root=$(rlocationpath @embedded_mariadb//:mariadb/MARIADB_ROOT)",
+        "-Dembedded.mysql.root=$(rlocationpath @embedded_mysql//:mysql/MYSQL_ROOT)",
+        "-Dembedded.clickhouse.root=$(rlocationpath @embedded_clickhouse//:clickhouse/CLICKHOUSE_ROOT)",
+        "--add-opens=java.base/java.nio=ALL-UNNAMED",
+        "--enable-native-access=ALL-UNNAMED",
+        "-Duser.timezone=GMT",
+        "-Xmx4096m",
+    ],
+    main_class = "spike.SetupReplay",
+    tags = ["manual"],
+    deps = [
+        "//core",
+        "//core:edge",
+        "//core:test_backends",
+        "//compatibility/test-harness:test_harness",
+    ],
+    runtime_deps = [
+        "//core:drivers",
+        "@mariadb_jdbc//jar",
+        "@clickhouse_jdbc//jar",
+        _CLOUD_DRIVERS["snowflake"],
+    ],
+)

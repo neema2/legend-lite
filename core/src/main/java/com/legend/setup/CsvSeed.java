@@ -51,6 +51,7 @@ public final class CsvSeed {
 
             /** The statement as the session runs it: the engine's H2 text translated, any other as written. */
             public String runOn(com.legend.sql.dialect.SqlDialect dialect) {
+                com.legend.sql.SpikeCapture.raw("setupSql", writtenFor, text);
                 return dialect.raw(text, writtenFor);
             }
         }
@@ -96,9 +97,22 @@ public final class CsvSeed {
                         out.statement(new Step.Sql(statement, blob.writtenFor()).runOn(dialect));
                     }
                 }
-                case Step.Schema d -> out.statement(dialect.render(d.ddl()));
-                case Step.Clear c -> out.statement(dialect.render(c.clear()));
-                case Step.Rows rows -> out.add(LoadSteps.rows(rows.load(), dialect));
+                case Step.Schema d -> {
+                    com.legend.sql.SpikeCapture.raw("productDdl", "H2", new com.legend.sql.dialect.H2().render(d.ddl()));
+                    out.statement(dialect.render(d.ddl()));
+                }
+                case Step.Clear c -> {
+                    com.legend.sql.SpikeCapture.raw("productDdl", "H2", new com.legend.sql.dialect.H2().render(c.clear()));
+                    out.statement(dialect.render(c.clear()));
+                }
+                case Step.Rows rows -> {
+                    if (com.legend.sql.SpikeCapture.on()) {
+                        for (String r : rows.load().writtenIn(new com.legend.sql.dialect.H2())) {
+                            com.legend.sql.SpikeCapture.raw("productRows", "H2", r);
+                        }
+                    }
+                    out.add(LoadSteps.rows(rows.load(), dialect));
+                }
             }
         }
         return out.build();

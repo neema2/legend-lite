@@ -103,6 +103,7 @@ public final class EffectPlanner {
                 // (decision D2); the ledger records each as authored
                 List<Statement> out = new ArrayList<>();
                 for (String stmt : RawSql.splitStatements(values.get(0))) {
+                    com.legend.sql.SpikeCapture.raw("executeInDb", writtenFor, stmt);
                     out.add(new Statement(env.writtenIn().raw(stmt, writtenFor), stmt, false));
                 }
                 yield out;
@@ -250,7 +251,9 @@ public final class EffectPlanner {
 
     /** A DDL statement: the session's dialect's text sent, the referee's recorded. */
     private static Statement ddl(SqlDdl ddl, PlanEnv env) {
-        return new Statement(env.writtenIn().render(ddl), refereeDdl().render(ddl), true);
+        String h2 = refereeDdl().render(ddl);
+        com.legend.sql.SpikeCapture.raw("productDdl", "H2", h2);
+        return new Statement(env.writtenIn().render(ddl), h2, true);
     }
 
     /** {@code dropAndCreateTableInDb}'s store: its first argument, a store reference, or refused by name. */
