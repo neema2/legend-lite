@@ -118,3 +118,33 @@ Each answers a question put to the user that afternoon, with the recommendation 
    The only difference is the second argument. It always named String, so it said nothing, and as a second overload
    it would have competed with the generic `castAsDeclared<T>(value, @T)` when called with `@String`. The user's
    condition, "if it's the same idea", is met by this list. The catalog pin's comment cites this item.
+
+## Rulings of 2026-12-05, night (the user's words: "Rule3 yes", and "First day of the week. In compatibility modes should do what each engine does, in lite can be pure")
+
+9. **"Rule3 yes": a test that writes before it reads gets a database of its own.** This answers ruling 2's 75
+   unwitnessed tests, measured by the private-seeds spike (`claude/spike-private-seeds-f4703r`, record
+   `docs/records/spike-private-seeds-2026-12-05/SPIKE.md`, corrected at 7feb7fc4).
+   - **The rule.** The test runner opens a fresh session for a body whose first step writes, as it already does for a
+     body that seeds inline CSV. Our seed rows are written at the start of the 58 seeded tests, so only those tests
+     get a session of their own. No upstream corpus body starts with a write: the count is 0, and a guard pins it.
+   - **Measured.** Unwitnessed 75 -> 17 per lane. 57 seeded tests pass with real rows. No pass is lost. DuckDB takes
+     about 7% longer, H2 about 4%.
+   - **The rejected rules.** Rule 1 (any body that writes) lost 4 passes: tests that read a table an earlier body
+     made in the shared database. Rule 2 (only inline seeds) is the user's "only tests we seed that upstream does
+     not"; rule 3 reaches exactly that set, while rule 2's form was refused by every one of the 58 bodies.
+   - **Built the way the guards allow.** The rows are the harness's data. The compatibility door writes them into the
+     body as typed statements (its admit: program -> program). The spike's scratch seeder, which the test runner
+     parsed, is not kept.
+10. **firstDayOfWeek: "In compatibility modes should do what each engine does, in lite can be pure."** Read from the
+    pinned sources:
+    - legend-pure defines `firstDayOfWeek` as `mostRecentDayOfWeek(Monday)` (`dateExtension.pure:202`).
+    - legend-engine's H2 generators both write `dateadd(DAY, -(mod(dayofweek(d)+5, 7)), d)`
+      (`h2Extension2_1_214.pure:223`, `h2Extension1_4_200.pure:118`), which gives Monday.
+
+    So all three editions answer Monday, as lite does, and nothing in the product changes. `testFirstDayOfWeek` fails
+    only because its own H2 2.x expected text (`testDateFilters.pure:66`, the upgraded argument of
+    `assertEqualsH2Compatible`) uses `date_trunc('week')`. legend-engine's generator does not write that, and on H2
+    2.1.214 it depends on the JVM's locale: Sunday under en_US, which every Bazel action pins; Monday under de_DE or
+    en_GB. Probed by the orchestrator. The referee replays that stale text, so the test stays an accepted failure,
+    pinned by its whole message. A register row records it as an upstream test-text defect: legend-engine's generator
+    agrees with lite.
