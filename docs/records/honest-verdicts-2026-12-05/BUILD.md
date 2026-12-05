@@ -1,0 +1,218 @@
+# The honest-verdicts build (2026-12-05)
+
+Branch `claude/honest-verdicts-build-f4703r`, from `main` (837c14a5). The brief is the orchestrator's, written on the
+spike `claude/honest-verdicts-spike-f4703r` (09a9e355), its audit and the user's rulings (`audit-SPIKE.md` and
+`RULINGS.md` on `claude/c07-wip-z7trsb`). No spike switch is copied: each honest form is the only behaviour.
+
+## The numbers
+
+**Corpus**, each lane's whole run (2613 tests):
+
+| Lane | | pass | unwitnessed | fail | accepted | skipped |
+|---|---|---|---|---|---|---|
+| DuckDB | main | 2282 | (counted as pass) | 276 | 50 | 5 |
+| DuckDB | this branch | (pending) | (pending) | (pending) | (pending) | 5 |
+| H2 | main | 2153 | (counted as pass) | 411 | 44 | 5 |
+| H2 | this branch | (pending) | (pending) | (pending) | (pending) | 5 |
+
+**Verdicts moved: none.** The two fail rosters are main's, line for line. The 75 tests a lane that leave the pass
+column are part 4's new count, not failures.
+
+**PCT:** channel A (`//pct:pct_duckdb`) (the final run is pending); channel B (`//pct:pct_channel_b`) (the final run is pending). The 8 identity pins are
+checked by value now, and 8 of 8 hold.
+
+**Lean SQL** (`//spec:lean_sql_corpus_duckdb`): (the final run is pending).
+
+**Pins moved:**
+- UP, on the user's ruling: `CatalogUpstreamDiffTest.NOT_UPSTREAM_MAX` 181 -> 182, the one new overload
+  ("Yes on the new function"), with its justification beside it.
+- Measured ratchets that move with the code they count, each in its commit: `ratchets.tsv`
+  `implementation.kinds.Form` 228 -> 229 (that overload) and parser-equivalence's `own_corpus.matched` 3416 -> 3417
+  (one more matched Pure snippet: part 2's new core test).
+- Nothing else moved. `CoreContractLedgerTest` stays at 1368, `SystemJavaEvalLedgerTest` stays at 864 for
+  `SqlTextAtTheDoor`, and `OneEqualityLedgerTest` stays at 13857.
+
+**Net lines:** +814 / -127 over 27 files before this record (Java +557 / -29 over 17 files, most of it tests; rosters, register and ratchets +255 / -97). Most of the roster growth is part 3's whole messages.
+
+**Guards red:** none (`//core:guardrails`, `//test-runner:guardrails`, `//compatibility/test-runner:guardrails`).
+
+**Commits**, one per part, in order:
+
+| Commit | Part |
+|---|---|
+| 2ff6fbc3 | 5: the sorted chain's fallback is strict |
+| b85e74d1 | 1, first form (an added check, its door data); replaced by d1296e89 |
+| b0684600 | 3 (T4): accepted failures pinned on our side |
+| 166b118b | 4 (T3): "unwitnessed" is its own count |
+| 26c614c3 | 3, fix: `ReturnedInstances`' slot is written (the dangling-state guard) |
+| d1296e89 | 1, rework (T1): a replacement in the referee's own spelling of our cells |
+| fa558586 | 2a: castAsDeclared's String target, its own overload |
+| 725e7a2c | 2b (M1): a String property over a column of another kind, per edition |
+| 9579db6a | a product fix: a graph fetch's plan declares the chain's own class |
+| 157b07ee | the seven register rows (S471-S477), the accepted rows pointing at them, this record |
+
+## Part 1: the referee compares types honestly (T1)
+
+**Built (commit d1296e89, replacing b85e74d1).** The referee spells each cell of OUR rows by its value only where the
+cell holds the kind our plan declares for its column (`RefereeVerify.ours`, used in place of `norm` in the one rows
+compare). A cell of another kind is spelled as the mismatch it is, which no golden cell spells, so the same compare
+diverges. There is no second comparison, no door data and no change to the SPI. The door, `Appeal`, the codec and the
+replay referee are main's again.
+- An Integer is told apart from a Decimal and from a Float. Number, the abstract Date and Any take the kind their column
+  holds, one kind a column. A type the spelling does not know fails by name.
+- legend-engine's meaning, at its door alone: a String column's cell is what the database delivers. So a String column
+  takes the kind the golden's own column delivers (an integer, where a String property is mapped to an INT column).
+- The 2-ULP float tolerance is untouched.
+- `RefereeVerifyNormTest` bites on each of these: an Integer under Float, a Decimal under Integer, a second kind in a
+  Number column, an integer String where the golden delivers text, and an unknown type.
+
+**(i) tabular alone, against (ii) tabular plus the object graph**, measured as the orchestrator asked:
+
+| | CoreContract (pin 1368) | JavaEval `SqlTextAtTheDoor` (pin 864) | OneEquality (pin 13857) | movers |
+|---|---|---|---|---|
+| (ii) tabular + graph, the first form (b85e74d1) | 1374 | 944 | 13955 | 3 |
+| (i) tabular alone, the rework (d1296e89) | 1368 | 864 | at or under | 0 |
+
+(i) holds every pin, so (i) is kept. The graph half was **measured once and found 0 movers (round 2), and is not kept as
+a check.** Keeping it would cost three pins: the door reading each class's property types from the model (+80 stripped
+lines at the door, six new reaches into the core) and +98 lines of comparison code.
+
+The 3 movers of (ii) were real. In `map::testFilter`, `testFilterPostMapWithObject` and
+`testFilterThenMapAndReturnObject` (`Firm.all()->map(f | $f.employees->filter(...))`), our graph side was declared
+`Firm` and held `Person` objects. The cause was in the core, not the harness: see the product fix below.
+
+## Part 2: a String property mapped to a column of another kind (M1)
+
+**Built (commits fa558586 and 725e7a2c), option (A), the orchestrator's ruling.**
+- **The overload.** castAsDeclared's String target is its own one-argument overload,
+  `meta::legend::lite::castAsDeclared(value:Any[0..1]):String[0..1]`. The user's word: "Yes on the new function". One
+  catalog count, pinned with that ruling. **A deviation, flagged:** the ruling was worded with a two-argument form
+  `(value, type:String[1])`. The one-argument form cannot be ambiguous with the generic overload, and it is the same one
+  function and one count.
+- The normalizer writes it for a plain column, and now for a join path's terminal column too
+  (`DeclaredCoercions.declaredAssertion`). A Boolean target keeps the generic form.
+- The type-checker types it as its own call and passes it through the edition rows (`Typer.doorsOwn`). There is no new
+  Fact and no flag.
+  - In lite's and legend-pure's editions it is the REAL cast to the declared String: the property holds the text.
+  - In legend-engine's edition, the row (`EngineEditionRows`) maps it to the generic castAsDeclared, which is the WIRE
+    cast: typed String, cast where the value is consumed, the raw cell at a projection's root.
+- **The brief is corrected:** `CastPolicy.cellRootUnwrapWire` STAYS. It is how legend-engine's meaning answers at a
+  projection's root, and it decides by the typed node (a wire cast), never by the edition. After the type-checker, only
+  legend-engine's code holds a String wire cast. Deleting it, with an identity row in its place, moved
+  `validateComplexValidation3` (both lanes) and `validateComplexValidation8` (DuckDB: `starts_with(INTEGER, ...)`),
+  measured.
+- `ArchitectureTest`'s `nothingDecidesByWhatAnEditionSwapped` stays green: the type-checker reads the swap where it makes
+  it, and nothing after it does.
+- **validate in lite's edition**, checked: the new core test reads `"11"` for `P.number : String` over INT, lite's JSON
+  prints `"11"` (never a bare `11`), and a String function over it (`startsWith('12')`) reads the text
+  (`RelationalMappingIntegrationTest.testStringPropertyOverIntegerColumn`).
+- Measured: no corpus verdict moves on either lane.
+
+## Part 3: accepted failures pinned on our side (T4)
+
+Commits b0684600 and 26c614c3.
+- **Corpus.**
+  - Each accepted roster row's witness is now the failure's whole message, both sides, matched by equality.
+  - What changes from run to run is normalized away (`MinimalCorpusTest.pinnedMessage`): an interpreter's object ids
+    `@_...`, an execution id, and white space.
+  - Until now the witness was a fragment the message had to contain, and 36 of DuckDB's 50 fragments were the golden's
+    half alone, so any other wrong answer of ours would have been accepted.
+  - 50 DuckDB rows and 44 H2 rows were re-pinned from the run and matched again on a second run. No verdict moves.
+- **The h2-literal-coercion description is corrected.** The bucket is renamed
+  `engine-golden-defect:expects-a-sibling-tests-seed`: the pinned H2 2.1.214 does not coerce (1 row on every probe, round
+  3's case sheet), and the golden's two rows fit the sibling dates test's seed (`.123456789`).
+- **The seven register rows** (the user: "Yes on the 7"): S471 to S477 in `docs/SEMANTICS_REGISTER.md`, PROVISIONAL, one
+  for each test of round 3's case sheet. Each says what lite answers (Pure's answer), what legend-engine answers and why,
+  and that nothing in lite imitates it. Every accepted row of those tests names its register row in its bucket.
+- **PCT channel A, the 8 identity tests** (find x2, head, first, filter, map x3).
+  - Each is still an expected failure under legend-pure's runner, because identity cannot cross the wire (S436).
+  - Each is now also held to the instances lite returned, by class and properties, as its own source writes the instance
+    it expects (`IdentityPins`).
+  - The instances are recorded where the bridge builds them (`ReturnedInstances`: per thread, insertion order, nothing
+    sorted, so `PctDisciplineTest` stays green; the slot is set, not mutated, so `SystemDanglingStateGuardTest` stays
+    green).
+  - A wrong instance fails the pin. 8 of 8 hold.
+  - Note for the audit: the pin check is a Java equality of two by-value spellings in the PCT module. It is of the same
+    kind as an expected failure's message match, not a judge's comparison.
+
+## Part 4: "unwitnessed" is its own count (T3)
+
+Commit 166b118b.
+- A corpus test whose every judging assert is a rows leg the referee matched empty against empty, with no other verdict,
+  is `UNWITNESSED`.
+  - That is the harness's own status (`MinimalCorpus.Status`), never the test runner's `PureTestRunner.Status`.
+  - Each lane lists them in a measured roster (`rcorpus/<lane>-unwitnessed-roster.txt`, generated by the pass and
+    diff-tested like the fail roster), and the summary line counts them.
+- 75 per lane. No fail moves.
+- The differential strength count drops by the same 75 (DuckDB 1460 -> 1385, H2 1440 -> 1365). It stays above its
+  floors (990 and 944), so no pin moves.
+
+**The referee data (the 22 seeds): PARKED, on the orchestrator's ruling.** Nothing of it is committed: not `SeedRows`,
+not the door's argument, not the seed file.
+- **What was tried.** The rows go in as data through the corpus door: `HarnessDoor.audience(..., SeedRows)` hands the
+  admit the rows, never a test's name, and the door writes each row as an ordinary `executeInDb` in the body. So the rows
+  run on the product's road and land in the raw ledger the referee replays. `FixtureWriteCensusTest`,
+  `DataMechanismCensusTest` and `JdbcSurfaceCensusTest` do not grow.
+- **What held.** The rows plan and run, written after the admit (written before it, the planner refuses "a query whose
+  body was rewritten is not typed again"). With a DELETE-then-INSERT at the body's head, the 2 product defects show as
+  expected on both lanes (`aggregationAware...testRewriteWithMilestonedDescriptionPropertyAccess` and
+  `businessdate...MappedToView`).
+- **The leak.** The cleanup cannot follow the body: no body class admits a write after the last assert (`ASSERT_PROGRAM`
+  and `FRAME_PROGRAM`: "the last statement an assert or a statement that sends nothing"). Seeded at the head alone, the
+  rows stay for the later tests of the package: `query::sort::testSortSimple`, which is not seeded, fails, and so do 2
+  seeded aggregationAware tests.
+- **What it would take.** A body class that admits a trailing effect: a write after the last assert, planned as an
+  effect step of the test plan and run after the verdict steps whatever they answer (a cleanup the runner sends even on
+  a failed assert, or the next test inherits the rows). That is a test-runner change (`testplan.BodyClass`, the test
+  plan's step order, and `testexec.TestRunner` sending the cleanup in a `finally`-like step). Or a ruling that seeds go
+  in each package's setup instead.
+- Until then the 22 stay among the unwitnessed.
+
+## Part 5: the sorted chain's fallback is strict
+
+Commit 2ff6fbc3.
+- An ordered chain whose sort keys our rows do not carry is compared in sequence.
+- A difference is now a divergence named as such (`RefereeVerify.unmappableOrder`), never the multiset compare it rode.
+  The ord register's tag still counts it.
+- Measured: the fallback is reached 0 times on each lane (8 and 7 chains agree in sequence). No verdict moves.
+
+## A product fix: a graph fetch's plan declares the chain's own class
+
+Commit 9579db6a, approved by the orchestrator as its own commit.
+- **The defect.** `StoreResolver`'s graph terminal typed the serialized node with the extent's type (`g.info()`, the
+  `getAll`'s class). A chain that maps to another class, such as `Firm.all()->map(f | $f.employees->filter(...))`,
+  serializes Persons, and its plan said Firm.
+- **The fix.** The node takes the type the type-checker gave the chain under the graph fetch (an explicit serialize's
+  source, or the root itself for an implicit one: `StoreResolver.serializedChain`). It is not a type built from the
+  class source.
+- **The test.** `planner.GraphAnswerTypeTest` plans `Firm.all()->map(f|$f.employees->filter(...))->graphFetch(...)
+  ->serialize(...)` and reads `s::Person` from the plan's objects column, plus a control (a filter, no change of class)
+  that stays `s::Firm`. With the old line, the first test fails (`expected s::Person but was s::Firm`) and the control
+  passes.
+- **Who reads that type, and what each sees now** (only chains that change class see anything new):
+  - The plan's objects column (`PlanMaker.typed`, the GRAPH arm): its type path, multiplicity, precision and decimal
+    digits. Now the chain's class and multiplicity.
+  - The plan JSON (`PlanJson`, written from that column) and the server's host route (`HostAnswers`: `resultColumns`,
+    beside the builder `{"_type": "json"}`). The column's type there now names the chain's class.
+  - The test planner's side wrap (`testplan.SideWrap.wrap`: `ResultShape.valueInfo(root.info())` of the resolved
+    root) and what it feeds:
+    - the side shape's type name (`JudgePlans`), which is the SQL-text referee's declared type for a graph side. This
+      is where the build found it.
+    - the database judge's canon wrap of a graph side (`CanonWrapSql.wrapWithCanon`): the equality keys and the
+      classifier it resolves for that type, now the chain's class (a Person's keys, where they were a Firm's).
+  - `GraphEmission.withChecked` and `withTypeKey` carry it unchanged onto the checked and typed nodes.
+  - Not read by the lowering (`Lowerer.serializeGraph` reads the tree, never the node's type), and not by the edge's
+    JSON envelope of a graph answer, which writes the objects as the database built them.
+- **Measured:** `//core:core_tests`, `//core:edge_tests`, `//compatibility/test-runner:tests` and `:tests_as_legend_engine`, `//test-runner:runner_tests_integration`, both corpus lanes (rosters main's, line for line; the unordered registers unchanged) and `//pct:pct_duckdb` green. No recorded answer or golden moved, the edge's JSON included. One guard caught the first draft: `CodeShapeGuardrailTest` (a method at most 250 lines) read `resolveObject` at 252 with the explanation inline; the explanation moved to the helper's javadoc (248), the limit unmoved.
+
+## How it was measured
+
+- Main: `bazel test //spec:corpus_duckdb //spec:corpus_h2 //pct:pct_duckdb //pct:pct_channel_b //core:core_tests
+  //core:guardrails //compatibility/test-runner:guardrails //test-runner:guardrails //spec:lean_sql_corpus_duckdb` on
+  837c14a5: 55 of 55 green.
+- Each part: the two corpus passes first (`bazel build //spec:judge_host_duckdb //spec:judge_host_h2`, about 2 minutes
+  each), then the lanes it touches.
+- The product fix: `//core:core_tests`, `//core:edge_tests`, `//compatibility/test-runner:tests` and `:tests_as_legend_engine`,
+  `//test-runner:runner_tests_integration`, the three guard targets, then `//spec:corpus_duckdb`, `//spec:corpus_h2` and
+  `//pct:pct_duckdb`.
+- The whole stack: the same set as main, on the final commit: (the final run is pending).
