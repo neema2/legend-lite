@@ -194,7 +194,7 @@ public final class OrderedAsserts {
     }
 
     /** Whether {@code s} reads the rows of a raw SQL text run on a connection ({@code executeInDb},
-     *  {@code executeInDbToTDS}), followed down through the property reads, the calls (their first argument) and the
+     *  {@code executeInDbToTDS}) or the texts the test-data generator writes ({@code generateTestData}), followed down through the property reads, the calls (their first argument) and the
      *  lets that carry them: not read as rows whose order the program leaves free (the orchestrator's ruling 5
      *  follow-up, 2026-12-05: a raw grid's rows are the text's, as its database returns them, and its cells are not the
      *  product's typed rows to compare one by one). */
@@ -209,7 +209,11 @@ public final class OrderedAsserts {
         if (s instanceof TypedNativeCall c) {
             String fqn = c.callee().qualifiedName();
             if (fqn.equals(com.legend.builtin.Pure.EXECUTE_IN_DB__STRING_1__CONN_1.qualifiedName())
-                    || fqn.equals(com.legend.builtin.Pure.EXECUTE_IN_DB_TO_TDS__STRING_1__FN_1.qualifiedName())) {
+                    || fqn.equals(com.legend.builtin.Pure.EXECUTE_IN_DB_TO_TDS__STRING_1__FN_1.qualifiedName())
+                    // the test-data generator's texts, in the order it writes them (its tables', then its rows')
+                    || fqn.equals(com.legend.builtin.Pure
+                            .GENERATE_TEST_DATA__FUNCTION_DEFINITION_1__MAPPING_1__RUNTIME_1__TABLE_ROW_IDENTIFIERS_MANY__EXTENSION_MANY
+                            .qualifiedName())) {
                 return true;
             }
             return !c.args().isEmpty() && readsARawGrid(c.args().get(0), lets, depth + 1);
