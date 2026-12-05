@@ -222,7 +222,9 @@ class OneSeamLedgerTest {
             // 2026-12-04, the one-seam program's build 1, a shrink -- the edge implemented them only for the hold, the
             // held appeals' reader after the run, Appeals.reader, and the listener that kept reports back,
             // Appeals.Keeping)
-            Map.entry("com.legend.testexecutionplan.Edge", 9),
+            // (9 until piece 2A's build, 2026-12-05, a shrink: a host judge's assert sides written as statements of
+            // the body's program, one call site of the edge's fewer)
+            Map.entry("com.legend.testexecutionplan.Edge", 8),
             Map.entry("com.legend.testexecutionplan.Extension", 2),
             Map.entry("com.legend.testexecutionplan.ExtensionCodec", 4),
             // (com.legend.testexecutionplan.Failure$Kinded, 2, com.legend.testplan.EngineTestText, 15, and

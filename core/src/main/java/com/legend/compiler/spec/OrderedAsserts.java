@@ -53,10 +53,16 @@ public final class OrderedAsserts {
     public static void refuse(List<? extends TypedSpec> body) {
         List<TypedSpec> lets = new ArrayList<>();
         for (TypedSpec statement : body) {
-            rewrite(statement, lets, OrderedAsserts::refused);
-            refusePositionReads(statement, lets);
+            refuseIn(statement, lets);
             lets.add(statement);
         }
+    }
+
+    /** {@link #rewrite} with {@link #refused} and {@link #refusePositionReads}, over one statement: the order rule's
+     *  two refusals, where a helper's assert is planned ({@code testplan.BodyDriver}). */
+    public static void refuseIn(TypedSpec statement, List<TypedSpec> lets) {
+        rewrite(statement, lets, OrderedAsserts::refused);
+        refusePositionReads(statement, lets);
     }
 
     /** Refuses an assert anywhere in {@code n} one of whose arguments reads one value by position of rows whose order

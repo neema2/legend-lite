@@ -298,10 +298,8 @@ public final class BodyDriver {
         if (root != null) {
             // the helper's assert under the order rule too, read with the inlined lets before it (B3 step 4's review,
             // H1, 2026-11-24: an assertEquals of unordered rows inside a helper escaped the refusal)
-            com.legend.compiler.spec.OrderedAsserts.rewrite(root, body.subList(0, body.size() - 1),
-                    com.legend.compiler.spec.OrderedAsserts::refused);
-            // and its reads of one value by place (ruling 5, 2026-12-05)
-            com.legend.compiler.spec.OrderedAsserts.refusePositionReads(root, body.subList(0, body.size() - 1));
+            // (and, since ruling 5 of 2026-12-05, its reads of one value by place)
+            com.legend.compiler.spec.OrderedAsserts.refuseIn(root, body.subList(0, body.size() - 1));
         }
         return root;
     }
