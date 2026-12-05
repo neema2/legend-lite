@@ -189,7 +189,7 @@ public final class HostSides {
      *   <li>(not an input) a side that runs an {@code execute(...)} where it stands: the product refuses one there
      *       (M9, cause B); the judge's road runs it. Not written.</li>
      *   <li>(not an input) a door's print ({@code TypedPrinted}) and a side of a graph's objects (a graph fetch or a
-     *       serialize, in the side or in a let it reads): the judge's road reads them as one text, the print rule's
+     *       serialize, in the side, in a let it reads, or in a frame the judges' splice reads): the judge's road reads them as one text, the print rule's
      *       printers and the graph's array; the product answers a graph one object a row (cause G, which this piece
      *       does not grow). Not written.</li>
      * </ul>
@@ -212,15 +212,16 @@ public final class HostSides {
                 : a.fold().joins() ? "a message's literals joined"
                 // a door's print, and a graph's objects: the judge's road reads them as their one text (the print rule's
                 // printers; the graph's array), the product answers a graph one object a row (cause G, not grown)
-                : a.arg() instanceof com.legend.compiler.spec.typed.TypedPrinted || readsAGraph(a.arg(), lets) ? "a print or a graph"
+                : a.arg() instanceof com.legend.compiler.spec.typed.TypedPrinted || readsAGraph(a.arg(), lets, a.hook()) ? "a print or a graph"
                 : a.at() != null ? "at" : !a.lets().isEmpty() ? "lets" : null;
         return why == null;
     }
 
     /** Whether {@code arg} holds a graph fetch or a serialize, or reads a let of {@code lets} whose value holds one
      *  (an execution's frame of a graph query among them: its query's lambda is walked). */
-    private static boolean readsAGraph(TypedSpec arg, List<TypedSpec> lets) {
-        if (holdsAGraph(arg)) {
+    private static boolean readsAGraph(TypedSpec arg, List<TypedSpec> lets,
+            java.util.function.@com.legend.base.Nullable BiFunction<TypedSpec, java.util.Set<String>, TypedSpec> hook) {
+        if (holdsAGraph(arg) || hook != null && splicesAGraph(arg, hook)) {
             return true;
         }
         java.util.Set<String> reads = new java.util.HashSet<>(com.legend.compiler.spec.typed.FreeVars.of(arg));
@@ -230,6 +231,22 @@ public final class HostSides {
                     return true;
                 }
                 reads.addAll(com.legend.compiler.spec.typed.FreeVars.of(let.value()));
+            }
+        }
+        return false;
+    }
+
+    /** Whether the judges' frame splice ({@code hook}) puts a graph's chain in the place of a node of {@code n} (an
+     *  execution's frame, {@code $result.values}, read through its splice). */
+    private static boolean splicesAGraph(TypedSpec n,
+            java.util.function.BiFunction<TypedSpec, java.util.Set<String>, TypedSpec> hook) {
+        TypedSpec spliced = hook.apply(n, java.util.Set.of());
+        if (spliced != n && holdsAGraph(spliced)) {
+            return true;
+        }
+        for (TypedSpec k : n.children()) {
+            if (splicesAGraph(k, hook)) {
+                return true;
             }
         }
         return false;
