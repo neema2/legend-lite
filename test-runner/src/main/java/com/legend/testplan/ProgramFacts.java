@@ -19,10 +19,6 @@ package com.legend.testplan;
 public record ProgramFacts(boolean effects, boolean seedsInlineCsv, boolean verdicts,
         java.util.Set<String> seedsStores, String shape, boolean firstStepEffect) {
 
-    public ProgramFacts(boolean effects, boolean seedsInlineCsv, boolean verdicts,
-            java.util.Set<String> seedsStores) {
-        this(effects, seedsInlineCsv, verdicts, seedsStores, "", false);
-    }
 
     /** The body's SHAPE, one letter per statement in order (block-compiler
      * homework 2026-09-21): {@code F} a let bound to an execute (a frame),

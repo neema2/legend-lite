@@ -282,23 +282,18 @@ public enum HarnessDoor {
                 .withJudges(judges);
     }
 
-    /** The audience of one test of {@code harness} at this door, for the Pure test runner, which asks for one per test
+    
+
+/** The audience of one test of {@code harness} at this door, for the Pure test runner, which asks for one per test
      *  (census C30, the one-edition program's L8, 2026-12-02; the user's word to option A, "Okay"): this door's options for
      *  the harness ({@link #options}), its run hook ({@link #run}) and its body reader ({@link #admittedBody}), built here
      *  where the door is defined. The harness hands in its own per-test machinery alone, and keeps it: {@code recorderFor}
      *  makes the recorder the test's options record into, given whether the test runs on its package's shared session
      *  (and the referee over it, which the harness keeps), and {@code referee} reads the referee that decides the test's
      *  appeals (the runner asks for the options before the run hook). Until L8 the corpus wrote this audience itself, in
-     *  its tests' code, where the hooks' closed list could not see it. */
-    public com.legend.test.Audience audience(Harness harness,
-            java.util.function.Function<Boolean, RawLedger.Recorder> recorderFor,
-            java.util.function.Supplier<SqlReplayReferee> referee, com.legend.executionplan.DataStores stores) {
-        return audience(harness, recorderFor, referee, stores, SeedRows.NONE);
-    }
-
-    /** {@link #audience(Harness, java.util.function.Function, java.util.function.Supplier,
-     *  com.legend.executionplan.DataStores)} with the harness's seed rows for the test, its data, which the door writes
-     *  into the body it admits (the private-seeds build, 2026-12-05). */
+     *  its tests' code, where the hooks' closed list could not see it.
+     *  And {@code seeds}, the harness's seed rows for the test, its data, which the door writes into the body it admits
+     *  (the private-seeds build, 2026-12-05). */
     public com.legend.test.Audience audience(Harness harness,
             java.util.function.Function<Boolean, RawLedger.Recorder> recorderFor,
             java.util.function.Supplier<SqlReplayReferee> referee, com.legend.executionplan.DataStores stores,
