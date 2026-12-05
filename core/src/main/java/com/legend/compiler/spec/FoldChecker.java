@@ -187,7 +187,7 @@ final class FoldChecker {
         boolean arithmetic = com.legend.compiler.element.type.PlatformTypes.isPlus(af.function())
                 || com.legend.compiler.ResolvedNames.names(af, com.legend.compiler.element.type.PlatformTypes.TIMES);
         boolean commutative = arithmetic
-                ? init.type() instanceof Type.Primitive p && p != Type.Primitive.STRING
+                ? com.legend.compiler.element.type.Type.withoutDatePrecision(init.type()) instanceof Type.Primitive p && p != Type.Primitive.STRING
                 : com.legend.compiler.ResolvedNames.names(af, com.legend.compiler.element.type.PlatformTypes.AND) || com.legend.compiler.ResolvedNames.names(af, com.legend.compiler.element.type.PlatformTypes.OR);
         if (commutative
                 && run.get(1) instanceof Variable v && v.name().equals(accParam)) {

@@ -2176,7 +2176,7 @@ final class TemporalFrame {
     }
 
     private static boolean isDateTyped(com.legend.compiler.spec.typed.TypedSpec a) {
-        return a.info().type() instanceof Type.Primitive p
+        return com.legend.compiler.element.type.Type.withoutDatePrecision(a.info().type()) instanceof Type.Primitive p
                 && p.family() == Type.Primitive.Family.TEMPORAL;
     }
 

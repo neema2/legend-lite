@@ -88,15 +88,15 @@ final class LiteralUnroll {
             case TypedCBoolean b -> Optional.of(new Scalar(Type.Primitive.BOOLEAN.qualifiedName(), b.value()));
             case TypedCFloat f -> Optional.of(new Scalar(Type.Primitive.FLOAT.qualifiedName(), f.value()));
             case TypedEnumValue ev -> Optional.of(new Scalar(ev.enumFqn(), ev.enumFqn() + "." + ev.value()));
-            case com.legend.compiler.spec.typed.TypedCDate d when d.info().type() instanceof Type.Primitive p ->
+            case com.legend.compiler.spec.typed.TypedCDate d when com.legend.compiler.element.type.Type.withoutDatePrecision(d.info().type()) instanceof Type.Primitive p ->
                     // the literal body, a key for the structural folds (W8, 2026-11-16: no print form's zone); not
                     // compared as a value by ==, in or contains (comparedHere); the map's get still does (step 10)
                     Optional.of(new Scalar(p.qualifiedName(), d.value().canonicalText()));
-            case com.legend.compiler.spec.typed.TypedCDecimal d when d.info().type() instanceof Type.Primitive p ->
+            case com.legend.compiler.spec.typed.TypedCDecimal d when com.legend.compiler.element.type.Type.withoutDatePrecision(d.info().type()) instanceof Type.Primitive p ->
                     Optional.of(new Scalar(p.qualifiedName(), d.value()));
-            case com.legend.compiler.spec.typed.TypedCTime d when d.info().type() instanceof Type.Primitive p ->
+            case com.legend.compiler.spec.typed.TypedCTime d when com.legend.compiler.element.type.Type.withoutDatePrecision(d.info().type()) instanceof Type.Primitive p ->
                     Optional.of(new Scalar(p.qualifiedName(), String.valueOf(d.value())));
-            case com.legend.compiler.spec.typed.TypedCLatestDate d when d.info().type() instanceof Type.Primitive p ->
+            case com.legend.compiler.spec.typed.TypedCLatestDate d when com.legend.compiler.element.type.Type.withoutDatePrecision(d.info().type()) instanceof Type.Primitive p ->
                     Optional.of(new Scalar(p.qualifiedName(), "%latest"));
             // a spelled pair is an instance literal of Pair (first/second)
             case TypedNativeCall c when is(c, Pure.AT_COLLECTION_PAIR) && c.args().size() == 2

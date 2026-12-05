@@ -432,7 +432,7 @@ public final class AssertConditions {
         // type alone, so assertInstanceOf($dt, DateTime) and testHashCode's Integer walled under the database judge)
         String target = typeTarget(typeArg);
         if (target != null && value.info().multiplicity().equals(Multiplicity.Bounded.ONE)
-                && value.info().type() instanceof Type.Primitive p && CONCRETE_PRIMITIVES.contains(p)) {
+                && com.legend.compiler.element.type.Type.withoutDatePrecision(value.info().type()) instanceof Type.Primitive p && CONCRETE_PRIMITIVES.contains(p)) {
             return new com.legend.compiler.spec.typed.TypedCBoolean(
                     specs.ctx().isSubtype(p.qualifiedName(), target),
                     new ExprType(Type.Primitive.BOOLEAN, Multiplicity.Bounded.ONE));
@@ -828,7 +828,7 @@ public final class AssertConditions {
                     return new RenderedSide(relation, true);
                 }
             }
-            if (coll.info().type() instanceof Type.Primitive
+            if (com.legend.compiler.element.type.Type.withoutDatePrecision(coll.info().type()) instanceof Type.Primitive
                     || coll.info().type() instanceof Type.EnumType) {
                 return new RenderedSide(coll, false);
             }

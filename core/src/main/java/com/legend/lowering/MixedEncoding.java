@@ -211,7 +211,7 @@ final class MixedEncoding {
                 kind = "StrictDate";
                 slot = SqlType.Scalar.DATE;
             } else if (t == Type.Primitive.DATE_TIME) {
-                kind = dateTimeKind(e);
+                kind = dateTimeKind(e, true);
                 if (kind == null) {
                     return null;   // a computed date-time whose precision nothing states: no kind (the spike)
                 }
@@ -499,7 +499,9 @@ final class MixedEncoding {
         if (t == Type.Primitive.DATE_TIME) {
             // a written subsecond literal is its own kind, DateTime(n): Pure's date equality reads the subsecond
             // TEXT (AbstractPureDate.equals, the L1 audit, 2026-10-29), so .000 is not none
-            return dateTimeKind(e);
+            // a needle's kind: its family is what equality reads; an unstated precision keeps the second's kind, the
+            // residue the spike counts (SPIKE.md section 2)
+            return dateTimeKind(e, false);
         }
         if (t == Type.Primitive.DATE) {
             // a PARTIAL date written in the query (%2014, %2014-02) is the Date kind; a value typed Date otherwise
@@ -1247,8 +1249,18 @@ final class MixedEncoding {
      *  a computed value's type, {@code compiler.spec.DatePrecisions}: the datetime-precision spike, 2026-12-05; until
      *  then a written literal's alone, and a computed value's fraction was dropped by {@code DateTime}), {@code DateTime}
      *  at the second, null where nothing states it. */
-    private static @com.legend.base.Nullable String dateTimeKind(com.legend.compiler.spec.typed.TypedSpec e) {
+    private static @com.legend.base.Nullable String dateTimeKind(com.legend.compiler.spec.typed.TypedSpec e,
+            boolean refuseUnstated) {
+        if (e instanceof TypedCDate cd) {
+            // a literal's precision is written (an hour's or a minute's too, which no digit count says): its own kind,
+            // as before the spike
+            return cd.value() instanceof PureDateLiteral.DateWithSubsecond s ? "DateTime(" + s.subsecond().length() + ")"
+                    : "DateTime";
+        }
         java.util.OptionalInt d = com.legend.compiler.spec.DatePrecisions.digits(e);
+        if (d.isEmpty() && !refuseUnstated) {
+            return "DateTime";
+        }
         if (d.isEmpty()) {
             // its precision unstated (a computed date-time no rule states, a store's column): no kind, refused by
             // the caller, never presented at the second (which dropped its fraction until the spike)

@@ -43,6 +43,10 @@ public final class CanonRider {
      * the two modes are mutually exclusive by construction). */
     public record Wrap(List<Type> kinds, boolean many, int literalIndex,
             int tdsWidth) {
+        public Wrap {
+            // a date's stated digits are no kind of their own (Type.PrecisionDate: the datetime-precision spike)
+            kinds = kinds.stream().map(Type::withoutDatePrecision).toList();
+        }
     }
 
     private final boolean canonicalOrder;

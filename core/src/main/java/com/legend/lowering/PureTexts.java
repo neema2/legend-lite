@@ -87,7 +87,7 @@ final class PureTexts {
             if (dp != null) {
                 return Scalars.cat(new SqlExpr.StringLit("%"), dp);
             }
-            if (typed.info().type() instanceof Type.Primitive p && p != Type.Primitive.STRING) {
+            if (com.legend.compiler.element.type.Type.withoutDatePrecision(typed.info().type()) instanceof Type.Primitive p && p != Type.Primitive.STRING) {
                 // a number, a Boolean, a Decimal: pure's representation by its type
                 return representationOf(p, e);
             }

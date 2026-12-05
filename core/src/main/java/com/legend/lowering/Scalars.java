@@ -197,7 +197,7 @@ final class Scalars {
                 SqlExpr raised = PureSql.raise(args.isEmpty()
                         ? new SqlExpr.RaiseText(com.legend.sql.RaiseKind.ASSERT_TRUE, List.of())
                         : new SqlExpr.RaiseText(com.legend.sql.RaiseKind.USER_FAIL, List.of(args.get(0))), n.pos());
-                return n.info().type() instanceof Type.Primitive p
+                return com.legend.compiler.element.type.Type.withoutDatePrecision(n.info().type()) instanceof Type.Primitive p
                         && p != Type.Primitive.BOOLEAN
                         ? new SqlExpr.Cast(raised, PureSql.type(p), SqlExpr.Reason.RAISE)
                         : raised;
@@ -2588,7 +2588,7 @@ final class Scalars {
         boolean scalarCell = Type.schemaView(t) instanceof Type.RelationType rt
                 && rt.columns().size() == 1
                 && rt.dynamicColumns().isEmpty()
-                && (rt.columns().get(0).type() instanceof Type.Primitive
+                && (com.legend.compiler.element.type.Type.withoutDatePrecision(rt.columns().get(0).type()) instanceof Type.Primitive
                         // the map-binder value column over a LATE-BOUND
                         // grid cell is Any-typed (Phase 1c) — still ONE
                         // cell, the same collapse
@@ -3351,7 +3351,7 @@ final class Scalars {
             // %s over a number: pure prints the value's toString (format('got %s', [2]) is 'got 2'); printf's %s
             // takes text, and DuckDB's refuses an integer (2026-11-04, the asserts-as-plan-nodes program: the format
             // overload of an assert's message reached it -- PCT formats no number by %s)
-            if (d == 's' && typed != null && typed.info().type() instanceof Type.Primitive p
+            if (d == 's' && typed != null && com.legend.compiler.element.type.Type.withoutDatePrecision(typed.info().type()) instanceof Type.Primitive p
                     && (p == Type.Primitive.INTEGER || p == Type.Primitive.FLOAT || p == Type.Primitive.DECIMAL
                             || p == Type.Primitive.NUMBER)) {
                 spread.set(argIdx, pureToString(p, spread.get(argIdx)));
@@ -3551,7 +3551,7 @@ final class Scalars {
     }
 
     private static SqlExpr emptyAs(SqlFn agg, SqlExpr list, TypedNativeCall n, long unit) {
-        if (!(n.info().type() instanceof Type.Primitive p) || !p.isNumeric()) {
+        if (!(com.legend.compiler.element.type.Type.withoutDatePrecision(n.info().type()) instanceof Type.Primitive p) || !p.isNumeric()) {
             // numeric returns only (E8); the string form of plus has its own path
             return SqlExpr.Call.of(agg, list);
         }

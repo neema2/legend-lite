@@ -635,7 +635,13 @@ class TypeCheckerTest {
         // Year/year-month -> Date; full day -> StrictDate; time part -> DateTime; %latest -> LatestDate.
         assertEquals(Type.Primitive.DATE, typeQuery("%2020").info().type());
         assertEquals(Type.Primitive.STRICT_DATE, typeQuery("%2020-01-01").info().type());
-        assertEquals(Type.Primitive.DATE_TIME, typeQuery("%2020-01-01T10:30:00").info().type());
+        // a date-time literal at the second or finer states its digits (Type.PrecisionDate: the datetime-precision
+        // spike, 2026-12-05); one at the hour or minute is the plain DateTime
+        assertEquals(new Type.PrecisionDate(Type.Primitive.DATE_TIME, 0),
+                typeQuery("%2020-01-01T10:30:00").info().type());
+        assertEquals(new Type.PrecisionDate(Type.Primitive.DATE_TIME, 3),
+                typeQuery("%2020-01-01T10:30:00.500").info().type());
+        assertEquals(Type.Primitive.DATE_TIME, typeQuery("%2020-01-01T10:30").info().type());
         assertEquals(Type.Primitive.LATEST_DATE, typeQuery("%latest").info().type());
         assertEquals(Multiplicity.Bounded.ONE, typeQuery("%2020-01-01").info().multiplicity());
     }

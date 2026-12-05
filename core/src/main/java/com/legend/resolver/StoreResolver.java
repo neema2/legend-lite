@@ -365,7 +365,7 @@ public final class StoreResolver {
      *  needs a condition decidable at planning ({@link #resolveStaticIf}). */
     private TypedSpec anchoredIf(TypedIf i, Context context) {
         if (LiteralFolds.staticBool(i.condition()) == null && !i.info().multiplicity().isMany()
-                && (i.info().type() instanceof Type.Primitive || i.info().type() instanceof Type.EnumType)) {
+                && (com.legend.compiler.element.type.Type.withoutDatePrecision(i.info().type()) instanceof Type.Primitive || i.info().type() instanceof Type.EnumType)) {
             return structural(i, context);
         }
         TypedSpec st = resolveStaticIf(i, context);

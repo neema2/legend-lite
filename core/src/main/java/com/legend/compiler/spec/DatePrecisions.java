@@ -15,6 +15,7 @@ import com.legend.compiler.spec.typed.TypedCast;
 import com.legend.compiler.spec.typed.TypedCollection;
 import com.legend.compiler.spec.typed.TypedEnumValue;
 import com.legend.compiler.spec.typed.TypedSpec;
+import com.legend.builtin.Pure;
 import com.legend.error.TypeInferenceException;
 import com.legend.values.PureDateLiteral;
 
@@ -34,8 +35,9 @@ import java.util.regex.Pattern;
  *       carrier);</li>
  *   <li>{@code date(y, m, d, h, mi, s)}: an Integer second the second; a written Float or Decimal second the digits
  *       written after its point (legend-pure's {@code NewDate}); a computed fractional second unknown;</li>
- *   <li>{@code adjust(d, n, unit)}: its input's, and a unit finer than the input holds is refused, as legend-pure
- *       refuses it ({@code AbstractDateWithSubsecond}, {@code DateWithSecond});</li>
+ *   <li>{@code adjust(d, n, unit)}: its input's ({@code AbstractDateWithSubsecond}, {@code DateWithSecond}); a
+ *       written unit finer than the input holds leaves it unstated (legend-pure refuses it when it runs,
+ *       legend-engine computes it in SQL inside a store query);</li>
  *   <li>{@code parseDate} of a written text: the digits written after its second;</li>
  *   <li>a selection ({@code max}, {@code min}, {@code greatest}, {@code least}, {@code if}): its candidates' common
  *       precision, where they agree; unknown where they differ (the database picks the winner).</li>
@@ -44,8 +46,6 @@ import java.util.regex.Pattern;
 public final class DatePrecisions {
     private DatePrecisions() {
     }
-
-    private static final String DATE_PKG = "meta::pure::functions::date::";
 
     /** The digits {@code spec}'s value is written at, where the program fixes them: a time-bearing literal at the
      *  second or finer, a node whose type states it; empty for anything else (unknown, or no second at all). */
@@ -72,16 +72,16 @@ public final class DatePrecisions {
         if (base != Type.Primitive.DATE && base != Type.Primitive.DATE_TIME) {
             return out;
         }
-        OptionalInt d = switch (chosen.qualifiedName()) {
-            case DATE_PKG + "adjust", "meta::legend::lite::adjustTemporal" -> adjusted(args);
-            case DATE_PKG + "date" -> constructed(args);
-            case "meta::pure::functions::string::parseDate" -> args.size() == 1 ? parsed(args.get(0))
-                    : OptionalInt.empty();
-            case DATE_PKG + "max", DATE_PKG + "min", "meta::pure::functions::collection::greatest",
-                    "meta::pure::functions::collection::least", "meta::pure::functions::collection::max",
-                    "meta::pure::functions::collection::min" -> common(candidates(args));
-            default -> OptionalInt.empty();
-        };
+        com.legend.model.FunctionId id = chosen.id();
+        OptionalInt d = Pure.AT_DATE_ADJUST.contains(id) || Pure.AT_LEGEND_LITE_ADJUST_TEMPORAL.contains(id)
+                ? adjusted(args)
+                : Pure.AT_DATE_DATE.contains(id) ? constructed(args)
+                : Pure.AT_STRING_PARSE_DATE.contains(id) ? (args.size() == 1 ? parsed(args.get(0)) : OptionalInt.empty())
+                : Pure.AT_DATE_MAX.contains(id) || Pure.AT_DATE_MIN.contains(id)
+                        || Pure.AT_COLLECTION_GREATEST.contains(id) || Pure.AT_COLLECTION_LEAST.contains(id)
+                        || Pure.AT_COLLECTION_MAX.contains(id) || Pure.AT_COLLECTION_MIN.contains(id)
+                        ? common(candidates(args))
+                : OptionalInt.empty();
         return d.isPresent() ? new ExprType(new Type.PrecisionDate((Type.Primitive) base, d.getAsInt()),
                 out.multiplicity()) : out;
     }
@@ -116,26 +116,29 @@ public final class DatePrecisions {
         return first;
     }
 
-    /** adjust keeps its input's precision; a unit finer than the input holds is refused, as legend-pure refuses it. */
+    /** adjust keeps its input's precision (legend-pure: AbstractDateWithSubsecond, DateWithSecond). A WRITTEN unit
+     *  finer than the input holds, by a written non-zero amount, is legend-pure's run-time refusal ("Cannot add
+     *  milliseconds to a date that does not have milliseconds"; a zero amount is the date itself, AdjustDate) and
+     *  legend-engine's SQL inside a store query (the corpus's testAdjustWithMicroseconds): its precision is not
+     *  stated here -- unknown, never refused and never defaulted (the user's to rule, SPIKE.md section 8). */
     private static OptionalInt adjusted(List<TypedSpec> args) {
         OptionalInt in = digits(args.get(0));
-        // legend-pure adjusts by a zero amount to the date itself (AdjustDate.adjustDate), so only a written non-zero
-        // amount is refused here; a computed one is legend-pure's run-time refusal, not stated
-        if (in.isPresent() && args.size() == 3 && args.get(1) instanceof TypedCInteger amount
-                && amount.value().longValue() != 0 && args.get(2) instanceof TypedEnumValue unit) {
-            int needs = switch (unit.value()) {
-                case "MILLISECONDS" -> 3;
-                case "MICROSECONDS" -> 6;
-                case "NANOSECONDS" -> 9;
-                default -> 0;
-            };
-            if (needs > in.getAsInt()) {
-                throw new TypeInferenceException("Cannot add " + unit.value().toLowerCase(java.util.Locale.ROOT)
-                        + " to a date that does not have " + unit.value().toLowerCase(java.util.Locale.ROOT)
-                        + " (adjust keeps its input's precision: " + in.getAsInt() + " subsecond digits)");
-            }
+        if (in.isEmpty() || args.size() != 3) {
+            return OptionalInt.empty();
         }
-        return in;
+        if (!(args.get(2) instanceof TypedEnumValue unit)) {
+            return OptionalInt.empty();   // a unit the program computes: its fineness unknown
+        }
+        boolean finer = switch (unit.value()) {
+            case "MILLISECONDS" -> in.getAsInt() < 3;
+            case "MICROSECONDS" -> in.getAsInt() < 6;
+            case "NANOSECONDS" -> in.getAsInt() < 9;
+            case "YEARS", "MONTHS", "WEEKS", "DAYS", "HOURS", "MINUTES", "SECONDS" -> false;
+            default -> throw new TypeInferenceException("adjust by a DurationUnit this rule does not know: "
+                    + unit.value());
+        };
+        boolean zero = args.get(1) instanceof TypedCInteger amount && amount.value().longValue() == 0;
+        return finer && !zero ? OptionalInt.empty() : in;
     }
 
     /** date(y, m, d, h, mi, s): an Integer second the second; a written fractional second its written digits. */

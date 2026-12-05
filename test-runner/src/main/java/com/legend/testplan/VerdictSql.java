@@ -627,8 +627,8 @@ public final class VerdictSql {
             SqlQuery actual, Type.RelationType aRows, SqlQuery delta, SqlQuery timeDelta, CellCondition within) {
         SideEqualities.GridSide one = new SideEqualities.GridSide(expected, eRows.columns().size());
         SideEqualities.GridSide two = new SideEqualities.GridSide(actual, aRows.columns().size());
-        List<Type> kinds = eRows.columns().stream().map(c -> c.type()).toList();
-        List<Type> twoKinds = aRows.columns().stream().map(c -> c.type()).toList();
+        List<Type> kinds = eRows.columns().stream().map(c -> Type.withoutDatePrecision(c.type())).toList();
+        List<Type> twoKinds = aRows.columns().stream().map(c -> Type.withoutDatePrecision(c.type())).toList();
         boolean columnsDiffer = SideEqualities.columnsDiffer(eRows, aRows);
         SqlQuery dRows = SideEqualities.valueRows(delta);
         SqlQuery tRows = SideEqualities.valueRows(timeDelta);

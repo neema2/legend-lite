@@ -123,7 +123,7 @@ final class MatchChecker {
             lubMult = lubMult == null ? body.info().multiplicity()
                     : Multiplicity.union(lubMult, body.info().multiplicity());
             if (selected == null
-                    && t.kernel().accepts(branchType, input.info().type())
+                    && t.kernel().accepts(branchType, Type.withoutDatePrecision(input.info().type()))
                     && multAccepts(param, input.info().multiplicity())) {
                 selected = new TypedMatch(input, param.name(), body, extraParam,
                         extraParam.isPresent() ? extra : Optional.empty(),
@@ -188,7 +188,7 @@ final class MatchChecker {
     private static @com.legend.base.Nullable TypedSpec runtimeMatch(Typer t, TypedSpec input,
             Optional<TypedSpec> extra, List<LambdaFunction> branches, Env env,
             Optional<TypedSpec> dynamicArms) {
-        Type inputType = input.info().type();
+        Type inputType = Type.withoutDatePrecision(input.info().type());
         boolean narrows = false;
         boolean someAccepts = false;
         for (LambdaFunction branch : branches) {
@@ -290,7 +290,7 @@ final class MatchChecker {
                 return null;
             }
             Type branchType = t.namedType(param.type());
-            if (!t.kernel().accepts(branchType, input.info().type())) {
+            if (!t.kernel().accepts(branchType, Type.withoutDatePrecision(input.info().type()))) {
                 continue;
             }
             Multiplicity bm = param.multiplicity() == null ? null
