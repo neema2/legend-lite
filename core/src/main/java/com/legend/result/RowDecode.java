@@ -400,8 +400,16 @@ public final class RowDecode {
         return c.date() != null && v instanceof PureDateLiteral d ? atDigits(d, c.date().subsecond()) : v;
     }
 
-    /** The one presentation at a written precision: {@code d} at {@code digits} subsecond digits. */
+    /** The one presentation at a written precision: {@code d} at {@code digits} subsecond digits, where that cuts no
+     *  digit the value holds. A stated precision the value contradicts is refused by name, never cut (S181's rule; the
+     *  datetime-precision spike's 4c: a computed date-time in a mixed selection lost its fraction here, presented at
+     *  the second, on every door). */
     private static PureDateLiteral atDigits(PureDateLiteral d, int digits) {
+        if (d instanceof PureDateLiteral.DateWithSubsecond s && s.subsecond().length() > digits
+                && s.subsecond().substring(digits).chars().anyMatch(c -> c != '0')) {
+            throw new com.legend.error.DataError("the date-time " + d + " cannot be presented at " + digits
+                    + " subsecond digits: it holds a non-zero digit past them (refused, never cut)");
+        }
         return d.presentedAt(digits);
     }
 

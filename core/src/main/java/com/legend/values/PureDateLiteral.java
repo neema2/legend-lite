@@ -341,14 +341,6 @@ public sealed interface PureDateLiteral
      * of day is itself.
      */
     default PureDateLiteral presentedAt(int subsecondDigits) {
-        if (this instanceof DateWithSubsecond s && s.subsecond().length() > subsecondDigits
-                && s.subsecond().substring(subsecondDigits).chars().anyMatch(c -> c != '0')) {
-            // a stated precision the value contradicts: presenting it would cut a digit the value holds -- refused by
-            // name, never cut (the datetime-precision spike's audit, M1 and 4c, 2026-12-05: a computed date-time in a
-            // mixed selection lost its fraction here, presented at the second)
-            throw new IllegalStateException("the date-time " + canonicalText() + " cannot be presented at "
-                    + subsecondDigits + " subsecond digits: it holds a non-zero digit past them (refused, never cut)");
-        }
         return switch (this) {
             case DateWithSubsecond s -> subsecondDigits == 0
                     ? new DateWithSecond(s.year(), s.month(), s.day(), s.hour(), s.minute(), s.second())
