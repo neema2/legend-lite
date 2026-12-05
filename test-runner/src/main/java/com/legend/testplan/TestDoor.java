@@ -255,6 +255,17 @@ public final class TestDoor {
             });
         }
         planned = placed;
+        // EVERY WRITTEN ASSERT JUDGED (piece 2A's spike, P1, the audit's 1a): an assert whose sides were written as
+        // statements gets its verdict step once all of them are read; one that did not is refused by name, never left
+        // unjudged
+        for (Map.Entry<Integer, Integer> e : sidesOf.entrySet()) {
+            int got = readsOf.getOrDefault(e.getKey(), List.of()).size();
+            if (got != e.getValue()) {
+                throw new com.legend.error.NotImplementedException("an assert whose sides were written as statements"
+                        + " of the body's program (its statement " + e.getKey() + ") had " + got + " of its "
+                        + e.getValue() + " side(s) read: its verdict step was not placed");
+            }
+        }
         Map<Integer, Effect> effects = byStep(planned, kinds.effects());
         Map<Integer, java.util.function.Supplier<com.legend.setup.LoadSteps>> seeds = byStep(planned, kinds.seeds());
         // the ledger texts are the compatibility edge's to plan, by the step's index (the plan-as-data design's step 8,

@@ -498,6 +498,13 @@ public final class PlanMaker {
             boolean last = i == body.size() - 1;
             if (kinds.plan(state, i, stmt, last)) {
                 // a test's kind, the test-planning library's (the test door only)
+                if (reads.contains(i)) {
+                    // a statement whose answer the caller reads, taken by the extension: no read is planned for it,
+                    // and the caller's verdict over it would never be placed (piece 2A's spike, P1, the audit's 1a)
+                    throw new NotImplementedException("a statement whose answer the caller reads (the program's"
+                            + " statement " + i + ") is planned by the program's extension as its own kind: no read"
+                            + " of it is planned");
+                }
                 continue;
             }
             if (stmt instanceof TypedLet let && !last && !reads.contains(i)) {
@@ -735,9 +742,18 @@ public final class PlanMaker {
             }
             return;
         }
+        if (read && ProductStatements.handle(st)) {
+            // (a read handle the test door answered as no value above; any other has no answer to read)
+            throw new NotImplementedException("a statement whose answer the caller reads (the program's statement " + i
+                    + ") is an orchestration handle: it answers no value to read");
+        }
         if (!last && ProductStatements.handle(st)) {
             // an orchestration handle (a connection, a runtime) before the last statement: nothing to run
             return;
+        }
+        if (read && st.prepared() instanceof Prepared.StoreWrite) {
+            throw new NotImplementedException("a statement whose answer the caller reads (the program's statement " + i
+                    + ") is a store write: a write's count is answered only as the program's last statement");
         }
         if (st.prepared() instanceof Prepared.StoreWrite w) {
             SqlDml dml = state.read(ProductStatements.storeWrite(query, w, state.slots(),
