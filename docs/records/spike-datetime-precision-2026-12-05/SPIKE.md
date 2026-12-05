@@ -12,7 +12,27 @@ the in-type form; land after fixes. Round 3 made them, one commit each. This sec
 differ.
 
 ### The numbers
-@@R3NUMBERS@@
+Head: the commit this record lands in (code head `7b3523ae`). Run, against `main` 837c14a5.
+
+| | round 2 (`5039266e`) | round 3 (head) |
+|---|---|---|
+| where the fact lives | read from the tree on demand (`DatePrecisions`) by the planner and the lowering | **written on each node's `ExprType` by the type-checker** (one pass at inlining); planner and lowering read `info().statedDigits()` |
+| invariant 6h (`//core:guardrails_edge`) | red (by the audit's reading; never run) | **green** (run) |
+| `statedType` / lowering re-typing | yes | **deleted**; the Typer types `adjust` of a DateTime as DateTime |
+| `OneEqualityLedgerTest` (13,857) | 13,857 | **13,854, a shrink, pinned down** |
+| `CoreContractLedgerTest` (1,368) | 1,364 | **1,364** (`Column.named`) |
+| `OneSeamLedgerTest` | green | **green** (S-b's dialect call reverted with S-b) |
+| channel B essential judge chars (667,997) | 651,405 (carriers narrowed) | **668,174: +177, growth, NOT moved** (cause not isolated; the carriers are back, and the Decimal second now rides the text carrier) |
+| verdicts moved | 0 | **0** across `core_tests`, both guard targets, `guardrails_edge`, `edge_tests`, PCT A and B on DuckDB, PCT A on H2, SQLite, MongoDB (`main` run too: identical) and Postgres, `corpus_duckdb` (rosters and 5,618 host rows identical), `corpus_h2` (committed rosters) |
+| answers moved in lite's own tests (pins updated, toward legend-pure) | -- | `PctPlanRoutePrintTest` 2, `PureRelationTextParityTest` 2 (`adjust` keeps `.250`/`.000`, legend-pure's print), `PrintedRelationsTest` 1 (`adjust` of a DateTime is lifted: a DateTime now) |
+| not done | -- | **S-b** (below) |
+
+**S-b, not done (run).** A refusal at planning of a value root stating more digits than the dialect's TIMESTAMP keeps,
+read from `SqlDialect.timestampColumnDigits`, was built and reverted: that fact is a COLUMN's width, and a computed
+value's is the renderer's (`literalFractionDigits`, protected): Trino keeps 9 there and 6 in a column, so
+`TrinoNanosecondTest` was refused a correct answer; on MongoDB (3) it moved `testParseDateTypes` (pass to fail) and
+`testAdjustByMicroseconds`'s expected error; and it added a hook call site (one-seam 110 to 111). Doing it needs the
+dialect's computed-timestamp width as a fact the planner can read through an existing seam: a design question.
 
 ### What changed
 1. **The fact is the type-checker's, on the node** (form A, built after its sizing was sent). `ExprType` carries
@@ -27,8 +47,7 @@ differ.
    `main`; the reader refuses a cut at run time (item 8). Whole-second values answer as on `main`.
 3. **`Column.named(String)`**, one core entry for `HostSideBatching` and `PlanRunner.named`.
 4. **MongoDB's decoder** presents a stated column at its digits (`RowDecode.stated`).
-5. **S-b**: a value root stating more digits than the dialect's TIMESTAMP keeps is refused at planning by name (S181;
-   `PlanColumns.kept`, from `PlanMaker`).
+5. **S-b**: built, measured and reverted (see above).
 6. **S-a**: the two narrowed carriers are REVERTED to `main`'s (a fractional `date()` and a root subsecond literal keep
    their text carrier), so carrier and fact agree per node, and no dialect's TIMESTAMP width is assumed in the lowering
    (MongoDB keeps 3). The Decimal second's carrier is fixed (4a: `59.999D` is a `PrecisionDecimal`).
@@ -40,14 +59,36 @@ differ.
    pushed: the patch is `standalone-4c-on-main.patch` in this directory, `git am` applies it to 837c14a5). Run on
    `main` with it: `//core:core_tests_integration`, `_h2`, `_sqlite` green.
 
-### Product-road refusals that remain (S-g): draft register rows, for the user to rule
+### Product-road refusals that remain (S-g): a draft register row, for the user to rule
 - **R-a, the reader's cut refusal** (`RowDecode`, a `DataError`): a date-time whose value holds a non-zero digit past
   the digits its column or slot states is refused by name, never cut. On `main` with the standalone fix it fires for a
   computed date-time with a fraction in a mixed selection (`[%2015-01-01, parseDate('…:11.338')]->greatest()`), where
   `main` answers `…:11.000000000Z`; with the fact that query answers `…:11.338000000Z` and the refusal fires only where a
   stated precision is contradicted (none in the suites).
-- **R-b, S181 at planning** (`PlanColumns.kept`): a value root stating more subsecond digits than the database's
-  TIMESTAMP keeps is refused at planning (`parseDate('2014-02-27T10:01:35.123456789')` on DuckDB, which keeps 6).
+
+### The rulings still open, worded to be put to the user
+1. **S118, rewritten** (proposed text): "legend-pure prints a DateTime at the precision it was written. Lite states
+   that precision where legend-pure's rules fix it from what the program writes -- a literal; `date()` with a written
+   second; `adjust`, keeping its input's; `parseDate` of a written text; a selection whose candidates agree; what passes
+   a value on -- as a fact the type-checker writes beside the type, which the plan carries as data and the reader
+   presents each value at, on every door. Where nothing states it (`now()`, a store column, a computed second,
+   candidates that differ), lite's own writers write nine digits (S312), legend-engine's door nine digits, and
+   legend-pure's door the instant as read, but for a last-step `toString()`, which writes the digits the instant shows
+   (`PureValueText.dateTime`, the one trim left); PCT channel A refuses such a value by name. A value whose data
+   contradicts its stated precision is refused, never cut."
+2. **`adjust` by a finer unit**: "`%2015-04-15T13:11:11->adjust(1, DurationUnit.MILLISECONDS)`, a written non-zero
+   amount in a unit finer than the input holds: legend-pure refuses it ('Cannot add milliseconds to a date that does not
+   have milliseconds'); legend-engine computes it in SQL inside a store query (the corpus's
+   `testAdjustWithMicroseconds`). Lite now states no precision for the result and lets the database compute it, in
+   every edition. Keep that, or refuse it in legend-pure's edition in the type-checker (the edition's one reader) and
+   leave it unknown in lite's and legend-engine's? A register row either way."
+3. **S312**: "Lite's own writers (LEAN JSON, CSV, Arrow) keep S312's nine digits and `Z` for every time-bearing cell,
+   whether or not its digits are stated; the stated digits shape only the compatibility doors' text. Keep S312 as ruled
+   on 2026-11-22, or have lite's writers spell a stated value at its digits (a change of S312)?"
+4. **The carriers**: nothing to rule. The two narrowed text carriers were reverted in round 3 (the lowering cannot know a
+   database's TIMESTAMP width; MongoDB keeps 3); `main`'s carriers stand, with the Decimal second's carrier fixed.
+5. **R-a**, the reader's cut refusal, as a register row; and the growth of channel B's essential judge characters
+   (+177).
 
 ## Round 2 (2026-12-05, after the independent audit): the SEPARATE-FACT form
 
