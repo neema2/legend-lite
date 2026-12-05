@@ -31,6 +31,7 @@ class DatePrecisionProbeTest {
         "|[%2015-01-01, %2015-04-15T13:11:11.338->adjust(1, DurationUnit.MILLISECONDS)]->greatest()",
         "|[%2015-01-01, %2015-04-15T13:11:11.338]->greatest()",
         "|[%2015-01-01, now()]->greatest()",
+        "|[%2099-01-01, now()]->greatest()",
         "|[%2015-01-01, parseDate('2015-04-15T13:11:11.338')]->max()",
         "|%2015-04-15T13:11:11.338->adjust(2, DurationUnit.MILLISECONDS)",
     };

@@ -1266,9 +1266,12 @@ final class MixedEncoding {
             return "DateTime";
         }
         if (d.isEmpty()) {
-            // its precision unstated (a computed date-time no rule states, a store's column): no kind, refused by
-            // the caller, never presented at the second (which dropped its fraction until the spike)
-            return null;
+            // its precision unstated (a computed date-time no rule states, a store's column): refused by name, never
+            // presented at the second (which dropped its fraction until the spike) and never left to fall back to an
+            // untagged carrier (which loses the other candidates' kinds)
+            throw new com.legend.error.NotImplementedException("a date-time among mixed kinds whose written precision"
+                    + " the compiler does not state (" + e.getClass().getSimpleName() + ", " + e.info().type().typeName()
+                    + "): its tagged slot has no kind to present it at (the datetime-precision spike)");
         }
         return d.getAsInt() > 0 ? "DateTime(" + d.getAsInt() + ")" : "DateTime";
     }

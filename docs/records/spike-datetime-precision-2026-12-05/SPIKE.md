@@ -46,7 +46,7 @@ stated (`ColumnFacts.java:267`): the cell then carries its precision, so every r
 says `MINIMAL`) is refused by name (`DATE PRECISION UNSTATED`, `ValueBridge.java:341`), never trimmed.
 
 **The per-row form.** A mixed selection's tagged slot kind reads the stated digits (`MixedEncoding.dateTimeKind`,
-`MixedEncoding.java:1250`) instead of a written literal's alone; a date-time whose digits nothing states has no kind and
+`MixedEncoding.java:1256`; its three callers :214, :504, :805) instead of a written literal's alone; a date-time whose digits nothing states has no kind and
 the encoding is refused by its caller.
 
 ## 2. Places that reach "unknown"
@@ -85,10 +85,10 @@ defaults it.
 `date(…, 11.0)`, `date(…, 59.999)` and `date(…, 59.999D)` (legend-pure `date/creation/date.pure:126-128`). On `main`,
 `DateCtorRule` writes the text carrier only when the second's type is `== Type.Primitive.FLOAT` or
 `== Type.Primitive.DECIMAL` (`DateCtorRule.java:105-106` on main). A Decimal LITERAL is typed `Type.PrecisionDecimal`
-(`Typer.java:614`, `decimalType`), never the plain `DECIMAL`, so the third assert went to `MAKE_TIMESTAMP`. The probe line
+(`Typer.java:615`, `decimalType`), never the plain `DECIMAL`, so the third assert went to `MAKE_TIMESTAMP`. The probe line
 on the branch shows exactly that split: `11.0` and `59.999` arrive in a `TEMPORAL_TEXT` slot, `59.999D` in a `TIMESTAMP`
 slot (run: a temporary print in `ValueBridge`, not committed). The same type test sits in `Scalars.datePrecision`'s
-`date()` arm (`Scalars.java:3687-3691`), so on `main` `date(…, 59.999D)->hasSubsecond()` would answer from the SECOND
+`date()` arm (`Scalars.java:3685-3689`), so on `main` `date(…, 59.999D)->hasSubsecond()` would answer from the SECOND
 arm (read; not run). On the branch the Decimal second is stated (3 digits) and presented exactly; the text path also
 accepts a `PrecisionDecimal` second now (`DateCtorRule.java:105-107`).
 
@@ -112,8 +112,8 @@ vacuous as to the digits on `main`, exact on the branch.
 | `[%2015-01-01, %2015-04-15T13:11:11.338]->greatest()` (literal) | `…:11.338000000Z` | @@B5@@ |
 | `[%2015-01-01, parseDate('…:11.338')]` (a list, no selection) | `…:11.338000000Z` | same |
 
-The cause is as the research read it: a computed element's slot kind was `DateTime` (`MixedEncoding.java:213-215` on
-main) and the reader presents that kind at the second (`PureDateLiteral.presentedAt(0)`). A plain mixed LIST is not
+The cause is as the research read it: a computed element's slot kind was `DateTime` (`MixedEncoding.java:214-215, 500-501, 803-804` on
+main: three literal-only sites, the last the selection's encoding) and the reader presents that kind at the second (`PureDateLiteral.presentedAt(0)`). A plain mixed LIST is not
 affected (it is not tagged on DuckDB: same JSON on both trees).
 
 ## 4. The lowering's one-off text paths (item 5)
@@ -128,8 +128,8 @@ Each is listed with what the stated type makes of it. Two were narrowed on the b
 | `DateShifts`, adjust of a partial date | `DateShifts.java:139-162` | a year or year-month text | no: a partial date is not a digit count. |
 | `DateShifts`, adjust of a literal with more than 6 digits | `DateShifts.java:163-182` | the source's 7th-9th digits as text | no: the TIMESTAMP holds six. |
 | `timeBucket`'s zero padding | `Scalars.java:727-741` | `.000…` text of the input literal's length | yes in principle, for ≤ 6 digits, once a `timeBucket` rule states the input's digits; not built (its rule was not read in the pinned sources). |
-| `Scalars.datePrecision` / `datePrecisionOrUnknown` | `Scalars.java:2678, 3666-3711` | a precision RANK, re-derived from the tree in the lowering (invariant 2's territory) | partly: it now reads the stated type first (`Scalars.java:3698-3701`); its literal, `date()`-arity and upcast arms duplicate `DatePrecisions.digits`, and its `DateTime → SUBSECOND` arm is a default. Folding it into the type-checker needs the rank for hours and minutes too (a `PrecisionDate` that says HOUR/MINUTE). 9 callers. |
-| `MixedEncoding`'s literal-only `DateTime(n)` | `MixedEncoding.java:214, 502, 1250-1268` | a slot kind | **replaced**: reads the stated digits (item 4c). |
+| `Scalars.datePrecision` / `datePrecisionOrUnknown` | `Scalars.java:2678, 3666-3711` | a precision RANK, re-derived from the tree in the lowering (invariant 2's territory) | partly: it now reads the stated type first (`Scalars.java:3694-3697`); its literal, `date()`-arity and upcast arms duplicate `DatePrecisions.digits`, and its `DateTime → SUBSECOND` arm is a default. Folding it into the type-checker needs the rank for hours and minutes too (a `PrecisionDate` that says HOUR/MINUTE). 9 callers. |
+| `MixedEncoding`'s literal-only `DateTime(n)` | `MixedEncoding.java:214, 504, 805, 1256-1281` | a slot kind | **replaced**: reads the stated digits (item 4c). |
 | `Overloads.refineParseDate` (a typer refinement, not a text) | `Overloads.java:673-690` | parseDate of a literal typed DateTime/StrictDate | overlaps `DatePrecisions.parsed`; one could hold both. Not merged. |
 
 ## 5. Verdicts moved
