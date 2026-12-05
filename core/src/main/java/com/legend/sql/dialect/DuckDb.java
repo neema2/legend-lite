@@ -824,12 +824,100 @@ public class DuckDb extends AnsiSqlRenderer {
 
     // ---- structural capabilities ----
 
-    /** DuckDB orders by an output column's name, the name standing for the output even where an input column has it
-     *  too (probed on 1.5.6, 2026-12-05: {@code SELECT -t.a AS a ... ORDER BY a} orders by {@code -a}; a quoted name,
-     *  a DISTINCT select's and an aggregate's name too). */
+    /**
+     * {@inheritDoc} A key that IS one of its select's projections (the same expression; not a column or a literal,
+     * short already, and an integer literal is a position) is written by that projection's name: the value written
+     * once, in the select list (lean SQL on DuckDB, 2026-12-05: a sort over an extended column wrote the column's whole
+     * expression again). DuckDB reads an ORDER BY name as one of the select's aliases before any input column (probed
+     * on 1.5.6: {@code SELECT -t.a AS a ... ORDER BY a} orders by {@code -a}; a DISTINCT select's and an aggregate's
+     * name too), but it matches the name WITHOUT REGARD TO CASE, a quoted name too, and of two that match it takes the
+     * last without a word ({@code SELECT -t.a AS "C", t.c AS c ... ORDER BY "C"} orders by {@code c}: the independent
+     * audit of lean SQL on DuckDB, M2, 2026-12-05). So a key is written by name only where that name matches exactly
+     * one label the select writes, compared without regard to case ({@link #labelsWritten}); otherwise, or where a
+     * label is not known here, by its expression, as on every other database.
+     */
     @Override
-    protected boolean ordersByOutputName() {
-        return true;
+    protected SqlWriter orderByKeys(SqlWriter writer, SqlSelect s) {
+        Labels labels = labelsWritten(s);
+        return writer.join(s.orderBy(), ", ", (w, k) -> sortKey(w, byOutputName(s, k, labels)));
+    }
+
+    /** The labels a select writes, as DuckDB reads them (a delimited one by its body): its aliases, a column's own
+     *  label, a star's columns; and how many per-key names it writes ({@code _pk<n>_<stem>}, the key's place the
+     *  runner's). */
+    private record Labels(List<String> names, int perKey) {
+        /** How many of these labels {@code name} matches, as DuckDB matches an ORDER BY name: without regard to case
+         *  (Java's folding is at least as wide as DuckDB's, so it errs toward more matches, and the expression). */
+        long matching(String name) {
+            long same = names.stream().filter(name::equalsIgnoreCase).count();
+            return name.regionMatches(true, 0, "_pk", 0, 3) ? same + perKey : same;
+        }
+    }
+
+    /** {@code s}'s labels ({@link Labels}); null where one is not known here: a star over a source that declares no
+     *  columns, a value with no label of lite's (the database's own label is its text). */
+    private @com.legend.base.Nullable Labels labelsWritten(SqlSelect s) {
+        List<String> names = new java.util.ArrayList<>();
+        int perKey = 0;
+        for (SqlSelect.Projection p : s.projections()) {
+            String implicit = p.alias() == null ? implicitLabel(p) : null;
+            if ((p.out() != null && p.out().origin() == com.legend.sql.OutputCol.Origin.PER_KEY)
+                    || (p.expr() instanceof SqlExpr.Column c && c.origin() == com.legend.sql.OutputCol.Origin.PER_KEY)) {
+                perKey++;
+            } else if (p.alias() != null) {
+                names.add(labelRead(aliasIdent(p.alias())));
+            } else if (implicit != null) {
+                names.add(labelRead(implicit));
+            } else if (p.expr() instanceof SqlExpr.Column c) {
+                names.add(labelRead(columnName(c)));
+            } else if (p.expr() instanceof SqlExpr.Star || p.expr() instanceof SqlExpr.StarExcept) {
+                List<SqlSelect.Projection> spelled = new java.util.ArrayList<>();
+                boolean known = p.expr() instanceof SqlExpr.Star st
+                        ? starred(s.from(), st.table(), List.of(), false, spelled)
+                        : starred(s.from(), ((SqlExpr.StarExcept) p.expr()).table(),
+                                ((SqlExpr.StarExcept) p.expr()).except(), false, spelled);
+                if (!known) {
+                    return null;
+                }
+                spelled.forEach(sp -> names.add(labelRead(aliasIdent(java.util.Objects.requireNonNull(sp.alias())))));
+            } else {
+                return null;
+            }
+        }
+        return new Labels(names, perKey);
+    }
+
+    /** A written identifier as DuckDB reads it: a delimited one's body, its doubled quotes single. */
+    private static String labelRead(String written) {
+        return quotedIdentifier(written, '"')
+                ? written.substring(1, written.length() - 1).replace("\"\"", "\"") : written;
+    }
+
+    /** {@code k} written by the name of the one projection that IS it ({@link #orderByKeys}), else as it is. */
+    private SqlSelect.SortKey byOutputName(SqlSelect s, SqlSelect.SortKey k, @com.legend.base.Nullable Labels labels) {
+        if (labels == null || k.expr() instanceof SqlExpr.Column || k.expr() instanceof SqlExpr.IntLit
+                || k.expr() instanceof SqlExpr.StringLit) {
+            return k;
+        }
+        SqlSelect.Projection only = null;
+        for (SqlSelect.Projection p : s.projections()) {
+            if (p.expr().equals(k.expr())) {
+                if (only != null) {
+                    return k;
+                }
+                only = p;
+            }
+        }
+        if (only == null || only.alias() == null
+                || (only.out() != null && only.out().origin() == com.legend.sql.OutputCol.Origin.PER_KEY)) {
+            return k;
+        }
+        SqlExpr.Column byName = SqlExpr.Column.derived(null, only.alias());
+        String written = columnRef(byName);
+        if (!written.equals(aliasIdent(only.alias())) || labels.matching(labelRead(written)) != 1) {
+            return k;
+        }
+        return new SqlSelect.SortKey(byName, k.ascending(), k.nullOrder(), k.outputName());
     }
 
     @Override
@@ -1272,37 +1360,49 @@ public class DuckDb extends AnsiSqlRenderer {
      * identity, and the Cypher island's typed null Variant ({@code CAST(NULL AS JSON)}, a class lacking a property
      * typed two ways) is such a constant.
      *
-     * <p>The value is written ONCE (lean SQL on DuckDB, 2026-12-05, docs/records/pct-duckdb-2026-12-05/LEAN-SQL-DUCKDB.md):
-     * the check reads it five times, so writing it in each place made a nested {@code toMany(@Variant)} five times
-     * larger per level (two levels: 2,210 characters). It is bound as the one element of a list and read by the
-     * lambda's name ({@code list_extract(list_transform([v], __vj -> ...), 1)}): a lambda reads no row, so the bound
-     * value may be a column, a lateral's or a nested check's, and the answer, its type ({@code JSON[]}) and the raised
-     * text are the five-fold form's (probed on DuckDB 1.5.6 against it: arrays, nested arrays, JSON null, SQL NULL, an
-     * empty array, an object and a number raising, over a lateral's column). A nested check stands in the list, outside
-     * the lambda's body, so the one name never shadows itself.
+     * <p>A computed value is written ONCE (lean SQL on DuckDB, 2026-12-05,
+     * docs/records/pct-duckdb-2026-12-05/LEAN-SQL-DUCKDB.md): the check reads it five times, so writing it in each
+     * place made a nested {@code toMany(@Variant)} five times larger per level (two levels: 2,210 characters). It is
+     * bound as the one element of a list and read by the lambda's name
+     * ({@code list_extract(list_transform([v], __vj -> ...), 1)}): a lambda reads no row, so the bound value may be a
+     * lateral's or a nested check's, and the answer, its type ({@code JSON[]}) and the raised text are the five-fold
+     * form's (probed on DuckDB 1.5.6 against it: arrays, nested arrays, JSON null, SQL NULL, an empty array, an object
+     * and a number raising, over a lateral's column). A nested check stands in the list, outside the lambda's body, so
+     * the one name never shadows itself. A COLUMN is read in each place, as before: repeating a read costs nothing
+     * (DuckDB computes the repeated cast once), and the list and the lambda cost each row 40-55% more there (the
+     * independent audit of lean SQL on DuckDB, S1, 2026-12-05: 2M rows on 1.5.6).
      */
     @Override
     protected SqlWriter variantElements(SqlWriter writer, List<SqlExpr> args) {
-        if (args.get(0) instanceof SqlExpr.Call inner && inner.fn() == SqlFn.VARIANT_ELEMENTS) {
+        SqlExpr v = args.get(0);
+        if (v instanceof SqlExpr.Call inner && inner.fn() == SqlFn.VARIANT_ELEMENTS) {
             // the elements of a Variant's elements ($v->toMany(@Variant)->flatten(~c), whose flatten takes the
             // elements of its input): the inner is a JSON[] or NULL, which as JSON is an array or NULL, whose elements
             // are the same list -- the check written once (lean SQL on DuckDB, 2026-12-05)
             return writer.expr(inner, 0);
         }
-        writer.append("list_extract(list_transform([");
-        if (args.get(0) instanceof SqlExpr.Cast c && c.target() == com.legend.sql.SqlType.Scalar.JSON) {
-            // a value cast to JSON already: CAST AS JSON passes JSON through untouched, so a second is the same value
-            writer.expr(args.get(0), 0);
-        } else {
-            writer.append("CAST(");
-            if (storedVariant(args.get(0))) {
-                navigated(writer, args.get(0));
+        SqlWriter.Piece json = w -> {
+            if (v instanceof SqlExpr.Cast c && c.target() == com.legend.sql.SqlType.Scalar.JSON) {
+                // a value cast to JSON already: CAST AS JSON passes JSON through untouched, so a second is the same
+                w.expr(v, 0);
             } else {
-                writer.expr(args.get(0), 0);
+                w.append("CAST(");
+                if (storedVariant(v)) {
+                    navigated(w, v);
+                } else {
+                    w.expr(v, 0);
+                }
+                w.append(" AS JSON)");
             }
-            writer.append(" AS JSON)");
+        };
+        if (v instanceof SqlExpr.Column) {
+            return writer.append("(CASE WHEN json_type(").piece(json).append(") = 'ARRAY' THEN CAST(json_extract(")
+                    .piece(json).append(", '$[*]') AS JSON[]) WHEN ").piece(json).append(" IS NULL OR json_type(")
+                    .piece(json).append(") = 'NULL' THEN NULL ELSE error('Expect variant that contains an ''ARRAY'',")
+                    .append(" but got ''' || json_type(").piece(json).append(") || '''') END)");
         }
-        return writer.append("], __vj -> CASE WHEN json_type(__vj) = 'ARRAY' THEN CAST(json_extract(__vj,")
+        return writer.append("list_extract(list_transform([").piece(json)
+                .append("], __vj -> CASE WHEN json_type(__vj) = 'ARRAY' THEN CAST(json_extract(__vj,")
                 .append(" '$[*]') AS JSON[]) WHEN __vj IS NULL OR json_type(__vj) = 'NULL' THEN NULL ELSE")
                 .append(" error('Expect variant that contains an ''ARRAY'', but got ''' || json_type(__vj) || '''')")
                 .append(" END), 1)");

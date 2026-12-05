@@ -32,12 +32,14 @@ class LowerRelationDuckDbTest {
     private static final TestBackend DUCKDB = TestBackends.of(DatabaseType.DuckDB);
     /** DuckDB's toMany(@Variant) of a stored Variant column (DuckDb.variantElements, 2026-10-12): JSON's null elements
      *  kept, a value that is not an array toMany's error; the wildcard's list cast to JSON[] (2026-10-17: a constant
-     *  NULL input binds the wildcard as JSON, not a list); the value written once, read by a lambda's name (lean SQL
-     *  on DuckDB, 2026-12-05). */
-    private static final java.util.function.Function<String, String> ELEMENTS = col -> "list_extract(list_transform("
-            + "[CAST(t0." + col + " AS JSON)], __vj -> CASE WHEN json_type(__vj) = 'ARRAY' THEN CAST(json_extract(__vj,"
-            + " '$[*]') AS JSON[]) WHEN __vj IS NULL OR json_type(__vj) = 'NULL' THEN NULL ELSE error('Expect variant"
-            + " that contains an ''ARRAY'', but got ''' || json_type(__vj) || '''') END), 1)";
+     *  NULL input binds the wildcard as JSON, not a list). A column is read in each of the check's places (the
+     *  independent audit of lean SQL on DuckDB, S1, 2026-12-05: a computed value is written once, read by a lambda's
+     *  name, and a column's read costs nothing to repeat). */
+    private static final java.util.function.Function<String, String> ELEMENTS = col -> "(CASE WHEN json_type(CAST(t0."
+            + col + " AS JSON)) = 'ARRAY' THEN CAST(json_extract(CAST(t0." + col + " AS JSON), '$[*]') AS JSON[]) WHEN"
+            + " CAST(t0." + col + " AS JSON) IS NULL OR json_type(CAST(t0." + col + " AS JSON)) = 'NULL' THEN NULL ELSE"
+            + " error('Expect variant that contains an ''ARRAY'', but got ''' || json_type(CAST(t0." + col
+            + " AS JSON)) || '''') END)";
 
 
     private static final String MODEL = """
@@ -156,6 +158,25 @@ class LowerRelationDuckDbTest {
         assertTrue(sql.contains("WITH RECURSIVE __walk0 AS ("), sql);
         assertTrue(sql.contains("UNION ALL"), sql);
         assertEquals(List.of("1", "2", "3", "4", "5"), exec(sql), sql);
+    }
+
+    @Test
+    @DisplayName("sort by a column whose name another's differs from only by case: the rows in the sorted column's order")
+    void aSortByANameAnotherDiffersFromOnlyByCaseOrdersByItsOwnColumn() throws SQLException {
+        // the independent audit of lean SQL on DuckDB, M2 (2026-12-05): DuckDB matches an ORDER BY name to a select's
+        // aliases without regard to case and takes the last of two silently, so ORDER BY name ordered by Name (B, C,
+        // a); the key keeps its expression where its name is not the select's one label of that name
+        String sql = sqlOf("#TDS{Name\nB\na\nC\n}#->project(~[name: x|$x.Name->toLower(), Name: x|$x.Name])"
+                + "->sort(~name->ascending())");
+        assertEquals(List.of("a|a", "b|B", "c|C"), exec(sql), sql);
+        String desc = sqlOf("#TDS{Name\nB\na\nC\n}#->project(~[name: x|$x.Name->toLower(), Name: x|$x.Name])"
+                + "->sort(~name->descending())");
+        assertEquals(List.of("c|C", "b|B", "a|a"), exec(desc), desc);
+        // no other label of that name: by the name, the value written once
+        String alone = sqlOf("#TDS{Name\nB\na\nC\n}#->project(~[low: x|$x.Name->toLower(), Name: x|$x.Name])"
+                + "->sort(~low->ascending())");
+        assertEquals(List.of("a|a", "b|B", "c|C"), exec(alone), alone);
+        assertEquals(1, count(alone, "lower("), alone);
     }
 
     @Test
