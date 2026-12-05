@@ -177,7 +177,7 @@ public final class OrderedAsserts {
     /** Whether {@code n} is a single-position read ({@link #POSITION}) of more than one value whose order the program
      *  does not define. Not one: a read of a list holding one result -- a relation, or a TDS, an execution envelope's
      *  {@code values} for a relation's query -- and a read of an execution's {@code activities} (filtered or cast too),
-     *  which are in the order they ran. */
+     *  which are in the order they ran; and a read of a raw SQL text's rows ({@link #readsARawGrid}). */
     public static boolean isPositionRead(TypedSpec n, List<TypedSpec> lets) {
         if (!(n instanceof TypedNativeCall c) || !POSITION.contains(c.callee().qualifiedName()) || c.args().isEmpty()) {
             return false;
@@ -187,10 +187,46 @@ public final class OrderedAsserts {
         if (com.legend.compiler.element.type.Type.isRelation(t)
                 || t instanceof com.legend.compiler.element.type.Type.ClassType ct
                         && com.legend.compiler.element.type.PlatformTypes.TABULAR_DATA_SET.equals(ct.fqn())
-                || readsActivities(source)) {
+                || readsActivities(source) || readsARawGrid(source, lets, 0)) {
             return false;
         }
         return !atMostOne(source) && unorderedRows(source, lets);
+    }
+
+    /** Whether {@code s} reads the rows of a raw SQL text run on a connection ({@code executeInDb},
+     *  {@code executeInDbToTDS}), followed down through the property reads, the calls (their first argument) and the
+     *  lets that carry them: not read as rows whose order the program leaves free (the orchestrator's ruling 5
+     *  follow-up, 2026-12-05: a raw grid's rows are the text's, as its database returns them, and its cells are not the
+     *  product's typed rows to compare one by one). */
+    private static boolean readsARawGrid(TypedSpec s, List<TypedSpec> lets, int depth) {
+        if (depth > 32) {
+            return false;
+        }
+        if (s instanceof TypedNativeCall c) {
+            String fqn = c.callee().qualifiedName();
+            if (fqn.equals(com.legend.builtin.Pure.EXECUTE_IN_DB__STRING_1__CONN_1.qualifiedName())
+                    || fqn.equals(com.legend.builtin.Pure.EXECUTE_IN_DB_TO_TDS__STRING_1__FN_1.qualifiedName())) {
+                return true;
+            }
+            return !c.args().isEmpty() && readsARawGrid(c.args().get(0), lets, depth + 1);
+        }
+        if (s instanceof com.legend.compiler.spec.typed.TypedPropertyAccess pa) {
+            return readsARawGrid(pa.source(), lets, depth + 1);
+        }
+        if (s instanceof com.legend.compiler.spec.typed.TypedFilter f) {
+            return readsARawGrid(f.source(), lets, depth + 1);
+        }
+        if (s instanceof com.legend.compiler.spec.typed.TypedCast cast) {
+            return readsARawGrid(cast.source(), lets, depth + 1);
+        }
+        if (s instanceof com.legend.compiler.spec.typed.TypedVariable v) {
+            for (int i = lets.size() - 1; i >= 0; i--) {
+                if (lets.get(i) instanceof com.legend.compiler.spec.typed.TypedLet l && l.name().equals(v.name())) {
+                    return readsARawGrid(l.value(), lets.subList(0, i), depth + 1);
+                }
+            }
+        }
+        return false;
     }
 
     /** Whether {@code s} is an execution's {@code activities}, read directly or through the calls that keep their
