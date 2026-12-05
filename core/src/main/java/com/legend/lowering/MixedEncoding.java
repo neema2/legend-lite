@@ -1235,8 +1235,7 @@ final class MixedEncoding {
     /** A date-time candidate's slot kind, carrying for the reader the precision no TIMESTAMP keeps: the digits the
      *  type-checker states, else the second -- where the value holds more, the reader refuses the cut (4c). */
     private static String dateTimeKind(TypedSpec e) {
-        Integer stated = e.info().statedDigits();
-        int d = stated == null ? 0 : stated;
+        int d = java.util.Objects.requireNonNullElse(e.info().statedDigits(), 0);
         return d > 0 ? "DateTime(" + d + ")" : "DateTime";
     }
 }

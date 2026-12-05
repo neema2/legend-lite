@@ -221,7 +221,11 @@ class PrintedRelationsTest {
                 true));
         // legend-engine's door's rule lifts no value; the abstract Date and a StrictDate are not lifted
         assertNull(PrintedRelations.lift(typed("|" + computed + "->toString()")));
-        assertNull(PrintedRelations.lift(typed("|%2014-01-01T10:20:30+0000->adjust(1,"
+        assertNull(PrintedRelations.lift(typed("|%2014-01-01->adjust(1,"
+                + " meta::pure::functions::date::DurationUnit.DAYS)->toString()"), true));
+        // adjust of a DateTime IS a DateTime (legend-pure's class; the datetime-precision spike's round 3, the type-checker
+        // types it so where until then the abstract Date stood): lifted
+        assertNotNull(PrintedRelations.lift(typed("|%2014-01-01T10:20:30+0000->adjust(1,"
                 + " meta::pure::functions::date::DurationUnit.HOURS)->toString()"), true));
         assertNull(PrintedRelations.lift(typed("|%2014-01-01->toString()"), true));
     }
