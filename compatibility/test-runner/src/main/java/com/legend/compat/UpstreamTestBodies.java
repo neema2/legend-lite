@@ -317,7 +317,7 @@ public final class UpstreamTestBodies {
                     .equals(Calls.calleeOf(body.get(i))) && args.size() == 2;
             int side = !assertEquals ? -1 : contains(args.get(1), read) && !contains(args.get(0), read) ? 1
                     : contains(args.get(0), read) && !contains(args.get(1), read) ? 0 : -1;
-            if (side >= 0 && replace(args.get(side), read, row).equals(row)) {
+            if (side >= 0 && rowType instanceof Type.RelationType && replace(args.get(side), read, row).equals(row)) {
                 // a TDS row's cells against a written list: the database compares a row column by column
                 condition = cellByCell(typed, specs, row, args.get(1 - side));
                 if (condition == null) {
