@@ -11,17 +11,17 @@ spike `claude/honest-verdicts-spike-f4703r` (09a9e355), its audit and the user's
 | Lane | | pass | unwitnessed | fail | accepted | skipped |
 |---|---|---|---|---|---|---|
 | DuckDB | main | 2282 | (counted as pass) | 276 | 50 | 5 |
-| DuckDB | this branch | (pending) | (pending) | (pending) | (pending) | 5 |
+| DuckDB | this branch | 2207 | 75 | 276 | 50 | 5 |
 | H2 | main | 2153 | (counted as pass) | 411 | 44 | 5 |
-| H2 | this branch | (pending) | (pending) | (pending) | (pending) | 5 |
+| H2 | this branch | 2078 | 75 | 411 | 44 | 5 |
 
 **Verdicts moved: none.** The two fail rosters are main's, line for line. The 75 tests a lane that leave the pass
 column are part 4's new count, not failures.
 
-**PCT:** channel A (`//pct:pct_duckdb`) (the final run is pending); channel B (`//pct:pct_channel_b`) (the final run is pending). The 8 identity pins are
+**PCT:** channel A (`//pct:pct_duckdb`) green, the five suites, as on main; channel B (`//pct:pct_channel_b`) green, every suite, and its census as on main (essential 341 PASS / 4 ERROR, grammar 137; DuckDB lite essential 332, grammar 130, relation 439). The 8 identity pins are
 checked by value now, and 8 of 8 hold.
 
-**Lean SQL** (`//spec:lean_sql_corpus_duckdb`): (the final run is pending).
+**Lean SQL** (`//spec:lean_sql_corpus_duckdb`): green, no SQL size pin moved.
 
 **Pins moved:**
 - UP, on the user's ruling: `CatalogUpstreamDiffTest.NOT_UPSTREAM_MAX` 181 -> 182, the one new overload
@@ -215,4 +215,4 @@ Commit 9579db6a, approved by the orchestrator as its own commit.
 - The product fix: `//core:core_tests`, `//core:edge_tests`, `//compatibility/test-runner:tests` and `:tests_as_legend_engine`,
   `//test-runner:runner_tests_integration`, the three guard targets, then `//spec:corpus_duckdb`, `//spec:corpus_h2` and
   `//pct:pct_duckdb`.
-- The whole stack: the same set as main, on the final commit: (the final run is pending).
+- The whole stack: the same set as main, on the final commit: 157b07ee, 57 of 57 green.
