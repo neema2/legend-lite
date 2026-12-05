@@ -204,7 +204,7 @@ public class MinimalCorpusTest {
         List<java.util.Map.Entry<String, java.util.Map<String, Long>>> originRows = new ArrayList<>();
         List<String> shapeRows = new ArrayList<>();
         // the bodies that write before they read, and the tests run (the private-seeds guard, below)
-        java.util.Set<String> firstWriters = new java.util.TreeSet<>();
+        java.util.Set<String> firstWriters = new java.util.HashSet<>();
         java.util.Set<String> ranTests = new java.util.HashSet<>();
         List<String> fallbackRows = new ArrayList<>();
         // each assert the host planner declined, by its shape, per test (the test-is-the-product plan's M10c)
@@ -343,11 +343,11 @@ public class MinimalCorpusTest {
         // harness seeds (its rows, written first by the door) -- read from the bodies as the run typed them. An
         // upstream body admitted with a first write would run apart from its package, its writes unseen by the tests
         // after it: pinned at 0, moved only on the user's word.
-        java.util.Set<String> seededRun = new java.util.TreeSet<>(com.legend.compat.SeedRows.seededTests());
+        java.util.Set<String> seededRun = new java.util.HashSet<>(com.legend.compat.SeedRows.seededTests());
         seededRun.retainAll(ranTests);
-        java.util.Set<String> upstreamFirstWriters = new java.util.TreeSet<>(firstWriters);
+        java.util.Set<String> upstreamFirstWriters = new java.util.HashSet<>(firstWriters);
         upstreamFirstWriters.removeAll(seededRun);
-        java.util.Set<String> seededNotFirst = new java.util.TreeSet<>(seededRun);
+        java.util.Set<String> seededNotFirst = new java.util.HashSet<>(seededRun);
         seededNotFirst.removeAll(firstWriters);
         System.out.println("[corpus2] private-seeds first-writers=" + firstWriters.size() + " seeded=" + seededRun.size()
                 + " upstream-first-writers=" + upstreamFirstWriters.size());

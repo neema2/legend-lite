@@ -993,6 +993,11 @@ class SystemJavaEvalLedgerTest {
                             "RawSqlBoundary.java",
                             "RefereeLoad.java",
                             "SqlReplayReferee.java",
+                            // NEW (2026-12-05, the private-seeds build; RULED by the user, RULINGS item 9, "Rule3 yes"):
+                            // the harness's seed rows for a test, its data, read from a table beside it; the door writes
+                            // them into the judging body as typed executeInDb statements (the type-checker types each),
+                            // a typed tree rewritten, nothing run and no value computed
+                            "SeedRows.java",
                             // NEW, RULED by the user 2026-12-04, "Okay" (piece 1's batch 2, B2) (2026-12-04, the one-seam program's build 1 and its audit): the
                             // corpus's door, an assert on legend-engine's SQL text recognised once where the body is
                             // admitted and replaced by the generic node with the edge's record, judged at its verdict from

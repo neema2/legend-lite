@@ -12,17 +12,17 @@ import java.util.List;
 /**
  * A HARNESS'S SEED ROWS FOR ONE TEST, data (the private-seeds build, 2026-12-05; the user's "Rule3 yes"): the rows the
  * corpus adds to a test whose golden SQL and lite's SQL both read nothing from the package's own data, so the two
- * answers witness something. Read from the harness's table ({@code seed-rows.tsv}, beside this class): the test, the
- * Database its rows are written over, the statement. The door writes them into the body as its first statements
- * ({@link #writtenInto}), each a typed {@code executeInDb} over the Database's test connection; the connection argument
- * is never evaluated (one ambient session a run), it types the call. A body whose first statement writes runs on a
+ * answers witness something. Read from the harness's table ({@code seed-rows.tsv}, beside this class): the test and
+ * the statement. The door writes them into the body as its first statements ({@link #writtenInto}), each a typed
+ * {@code executeInDb} over the test runtime's connection store; the connection argument is never evaluated (one
+ * ambient session a run, {@code testplan.BodyDriver}'s executeInDb), it types the call. A body whose first statement writes runs on a
  * private workspace (the test runner's rule, {@code BodyFacts.firstStepWrites}), so no row reaches another test, and
  * the referee replays them with the rest of the test's ledger, so legend-engine's SQL sees them too.
  */
 public record SeedRows(List<Row> rows) {
 
-    /** One row: the Database its statement is written over, and the statement. */
-    public record Row(String database, String sql) {
+    /** One row: its statement. */
+    public record Row(String sql) {
     }
 
     public static final SeedRows NONE = new SeedRows(List.of());
@@ -55,16 +55,18 @@ public record SeedRows(List<Row> rows) {
                 if (line.isBlank() || line.startsWith("#")) {
                     continue;
                 }
-                String[] cells = line.split("\t", 3);
-                if (cells.length != 3) {
-                    throw new IllegalStateException("a seed row is a test, a Database and a statement: " + line);
+                String[] cells = line.split("\t", 2);
+                if (cells.length != 2) {
+                    throw new IllegalStateException("a seed row is a test and a statement: " + line);
                 }
-                out.computeIfAbsent(cells[0], k -> new ArrayList<>()).add(new Row(cells[1], cells[2]));
+                out.computeIfAbsent(cells[0], k -> new ArrayList<>()).add(new Row(cells[1]));
             }
         } catch (java.io.IOException e) {
             throw new java.io.UncheckedIOException(e);
         }
-        return out;
+        java.util.Map<String, List<Row>> constant = new java.util.LinkedHashMap<>();
+        out.forEach((k, v) -> constant.put(k, List.copyOf(v)));
+        return java.util.Collections.unmodifiableMap(constant);
     }
 
     /** {@code typed} with these rows written first, each typed by the type-checker in the body's context; itself where
@@ -74,7 +76,7 @@ public record SeedRows(List<Row> rows) {
         // the rows are the judging body's: the door admits each of the package's setups through the same step, and a
         // setup asserts nothing -- so a program that reaches no verdict (a setup) is admitted as it is, by the facts
         // the test planner states of it
-        if (rows.isEmpty() || !com.legend.testplan.ProgramFacts.of(typed.body(), typed.specs()).verdicts()) {
+        if (rows.isEmpty() || !com.legend.testdoor.TestExecution.facts(typed).verdicts()) {
             return typed;
         }
         List<TypedSpec> body = new ArrayList<>(rows.size() + typed.body().size());
@@ -85,20 +87,16 @@ public record SeedRows(List<Row> rows) {
         return typed.withBody(body);
     }
 
-    /** {@code executeInDb(sql, testRuntime()->connectionByElement(database)->cast(@TestDatabaseConnection))}, built as
-     *  the value specification the parser makes of it (no text is parsed). */
+    /** {@code executeInDb(sql, testRuntime().connectionStores->toOne())}, built as the value specification the parser
+     *  makes of it (no text is parsed); the connection store types the call and is never evaluated. */
     private static com.legend.protocol.spec.ValueSpecification statement(Row row) {
         var runtime = new com.legend.protocol.spec.AppliedFunction(
-                "meta::external::store::relational::tests::testRuntime", List.of(), List.of(), null, false, false);
-        var connection = new com.legend.protocol.spec.AppliedFunction("meta::core::runtime::connectionByElement",
-                List.of(runtime, new com.legend.protocol.spec.PackageableElementPtr(row.database())), List.of(), null,
-                false, false);
-        var cast = new com.legend.protocol.spec.AppliedFunction("meta::pure::functions::lang::cast",
-                List.of(connection, new com.legend.protocol.spec.TypeAnnotation.Named(
-                        new com.legend.protocol.TypeExpression.NameRef(
-                                "meta::external::store::relational::runtime::TestDatabaseConnection", null))),
-                List.of(), null, false, false);
+                "meta::external::store::relational::tests::testRuntime", List.of(), List.of(), null, false, false,
+                false);
+        var store = new com.legend.protocol.spec.AppliedFunction("meta::pure::functions::multiplicity::toOne",
+                List.of(new com.legend.protocol.spec.AppliedProperty(runtime, "connectionStores", null, null)),
+                List.of(), null, false, false, false);
         return new com.legend.protocol.spec.AppliedFunction("meta::relational::metamodel::execute::executeInDb",
-                List.of(new com.legend.protocol.spec.CString(row.sql()), cast), List.of(), null, false, false);
+                List.of(new com.legend.protocol.spec.CString(row.sql()), store), List.of(), null, false, false, false);
     }
 }
