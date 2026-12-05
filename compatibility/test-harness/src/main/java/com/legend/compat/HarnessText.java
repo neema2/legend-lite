@@ -49,6 +49,10 @@ public final class HarnessText {
      *  product's on the connection's settings ({@code Databases.dialect}). Build 4, 2026-12-04: until then a style of
      *  its own wrapping each of the edge's, {@code Style}. */
     private static SqlDialect writer(DatabaseType type, java.util.List<SqlDialect.Setting> settings) {
+        if (true) {
+            // SPIKE design B: every database's own dialect, which reads H2 text into its tree (AnsiSqlRenderer.raw)
+            return com.legend.database.Databases.dialect(type, settings);
+        }
         if (type == DatabaseType.DuckDB) {
             return new DuckDb();
         }

@@ -290,7 +290,21 @@ public abstract class AnsiSqlRenderer implements SqlDialect {
     @SpellingArm
     @Override
     public String raw(String statement, @com.legend.base.Nullable String writtenFor) {
-        return statement;
+        // SPIKE design B (claude/spike-setup-sql-f4703r; never lands): text written for H2 is read into the product's
+        // DDL/DML tree and written by this dialect; text written for this database itself runs as written (H2 on H2,
+        // unless -Dspike.b.h2=true renders it there too). A statement the reader does not read runs as written, and
+        // is printed, so the spike counts it.
+        if (!"H2".equals(writtenFor) || ("H2".equals(product()) && !Boolean.getBoolean("spike.b.h2"))) {
+            return statement;
+        }
+        Object tree;
+        try {
+            tree = H2Reader.read(statement);
+        } catch (H2Reader.Unread u) {
+            System.err.println("[spike-B] unread (" + u.getMessage() + "): " + statement.replace("\n", " "));
+            return statement;
+        }
+        return tree instanceof com.legend.sql.SqlDdl d ? render(d) : render((com.legend.sql.SqlDml) tree);
     }
 
     /** Whether this dialect reads a column STORED as {@code t} other than as the database holds
