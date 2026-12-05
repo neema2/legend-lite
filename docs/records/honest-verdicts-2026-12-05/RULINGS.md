@@ -135,16 +135,22 @@ Each answers a question put to the user that afternoon, with the recommendation 
    - **Built the way the guards allow.** The rows are the harness's data. The compatibility door writes them into the
      body as typed statements (its admit: program -> program). The spike's scratch seeder, which the test runner
      parsed, is not kept.
-10. **firstDayOfWeek: "In compatibility modes should do what each engine does, in lite can be pure."** Read from the
-    pinned sources:
-    - legend-pure defines `firstDayOfWeek` as `mostRecentDayOfWeek(Monday)` (`dateExtension.pure:202`).
-    - legend-engine's H2 generators both write `dateadd(DAY, -(mod(dayofweek(d)+5, 7)), d)`
-      (`h2Extension2_1_214.pure:223`, `h2Extension1_4_200.pure:118`), which gives Monday.
-
-    So all three editions answer Monday, as lite does, and nothing in the product changes. `testFirstDayOfWeek` fails
-    only because its own H2 2.x expected text (`testDateFilters.pure:66`, the upgraded argument of
-    `assertEqualsH2Compatible`) uses `date_trunc('week')`. legend-engine's generator does not write that, and on H2
-    2.1.214 it depends on the JVM's locale: Sunday under en_US, which every Bazel action pins; Monday under de_DE or
-    en_GB. Probed by the orchestrator. The referee replays that stale text, so the test stays an accepted failure,
-    pinned by its whole message. A register row records it as an upstream test-text defect: legend-engine's generator
-    agrees with lite.
+10. **firstDayOfWeek: "In compatibility modes should do what each engine does, in lite can be pure."** CORRECTED the
+    same night: the facts this ruling was given were wrong, so it goes back to the user.
+    - **What the user was told.** legend-engine's generator writes `dateadd(...)` (Monday), so every edition answers
+      Monday and the test's expected text is stale. That was wrong: the orchestrator read the H2 extension, which is
+      not on legend-engine's route.
+    - **What is true (read from the pinned sources; already register row S387).**
+      - legend-engine sends every H2 SELECT through its SQL dialect translation (`relationalMappingExecution.pure:440-443`,
+        `useDialectTranslation`).
+      - That translation writes `date_trunc('week')` (`sqlDialectTranslation/toPostgresModel.pure:356`). So
+        `testDateFilters.pure:67`'s text IS legend-engine's real H2 SQL.
+      - H2 starts that week on the JVM locale's first day: Sunday under en_US, which every Bazel action pins; Monday
+        under en_GB and de_DE. Probed again by the orchestrator, 2026-12-05.
+      - On DuckDB legend-engine writes an `isodow` form: Monday under every locale (`duckdbExtension.pure:228`).
+      - Pure's answer is Monday (`dateExtension.pure:202`). Lite answers Monday everywhere.
+    - **S387** was ruled by the user on 2026-09-05 and 2026-09-08 as a legend-engine defect ("quarantine/bucket those as
+      engine bugs"; accepted divergence `firstDayOfWeek-h2-week-start`). The seeds expose a second test of it,
+      `projection::filter::dates::firstDay::testFirstDayOfWeek`.
+    - **Until the user rules again,** S387 stands. The test is an accepted divergence under S387, pinned by its whole
+      message. There is no new row and no product change.
