@@ -386,34 +386,54 @@ public final class UpstreamTestBodies {
      *  rather than {@code exists}, which the product plans over a list's values alone). */
     private static TypedSpec atLeast(com.legend.TypedQuery typed, com.legend.compiler.spec.SpecCompiler specs,
             TypedSpec source, com.legend.compiler.spec.typed.TypedVariable row, List<TypedSpec> conditions, int count) {
-        return skeleton(typed, specs, "assert($lite__rows->filter(" + ROW + " | " + holds(conditions.size())
-                + ")->size() >= " + count + ")", source, row, conditions);
-    }
-
-    /** {@code $lite__holds0 && $lite__holds1 && ...}. */
-    private static String holds(int n) {
-        StringBuilder out = new StringBuilder();
-        for (int i = 0; i < n; i++) {
-            out.append(i == 0 ? "" : " && ").append("$lite__holds").append(i);
-        }
-        return out.toString();
-    }
-
-    /** {@code text}, a skeleton over {@code $lite__rows} (the source) and {@code $lite__holds<i>} (the conditions),
-     *  typed by the type-checker and then given the body's own typed nodes in their places. */
-    private static TypedSpec skeleton(com.legend.TypedQuery typed, com.legend.compiler.spec.SpecCompiler specs,
-            String text, TypedSpec source, com.legend.compiler.spec.typed.TypedVariable row, List<TypedSpec> conditions) {
-        com.legend.protocol.spec.ValueSpecification parsed = com.legend.compiler.NameResolver.resolveQuery(
-                com.legend.parser.SpecParser.parse(text, com.legend.parser.GrammarLevel.LEGEND_LITE));
         java.util.Map<String, com.legend.compiler.element.type.ExprType> bindings = new java.util.LinkedHashMap<>();
         bindings.put("lite__rows", source.info());
         java.util.Map<String, TypedSpec> nodes = new java.util.HashMap<>();
         nodes.put("lite__rows", source);
+        List<com.legend.protocol.spec.ValueSpecification> held = new java.util.ArrayList<>();
         for (int i = 0; i < conditions.size(); i++) {
             bindings.put("lite__holds" + i, com.legend.compiler.element.type.ExprType.one(Type.Primitive.BOOLEAN));
             nodes.put("lite__holds" + i, conditions.get(i));
+            held.add(var("lite__holds" + i));
         }
-        return substituted(specs.typeExpression(parsed, bindings), nodes);
+        com.legend.protocol.spec.ValueSpecification template = call("assert", call("greaterThanEqual",
+                call("size", call("filter", var("lite__rows"), lambda(ROW, and(held)))),
+                new com.legend.protocol.spec.CInteger(count)));
+        return typedTemplate(specs, template, bindings, nodes);
+    }
+
+    /** {@code template}, a tree of the protocol's records over named values (no text parsed: the door builds what a
+     *  parse would), its names resolved, typed by the type-checker with {@code bindings}, then given the body's own
+     *  typed nodes in their places ({@code nodes}). */
+    private static TypedSpec typedTemplate(com.legend.compiler.spec.SpecCompiler specs,
+            com.legend.protocol.spec.ValueSpecification template,
+            java.util.Map<String, com.legend.compiler.element.type.ExprType> bindings,
+            java.util.Map<String, TypedSpec> nodes) {
+        return substituted(specs.typeExpression(com.legend.compiler.NameResolver.resolveQuery(template), bindings),
+                nodes);
+    }
+
+    private static com.legend.protocol.spec.Variable var(String name) {
+        return new com.legend.protocol.spec.Variable(name);
+    }
+
+    private static com.legend.protocol.spec.AppliedFunction call(String function,
+            com.legend.protocol.spec.ValueSpecification... args) {
+        return new com.legend.protocol.spec.AppliedFunction(function, List.of(args), List.of());
+    }
+
+    private static com.legend.protocol.spec.LambdaFunction lambda(String parameter,
+            com.legend.protocol.spec.ValueSpecification body) {
+        return new com.legend.protocol.spec.LambdaFunction(List.of(var(parameter)), List.of(body));
+    }
+
+    /** {@code c0 && c1 && ...}, nested to the right. */
+    private static com.legend.protocol.spec.ValueSpecification and(List<com.legend.protocol.spec.ValueSpecification> cs) {
+        com.legend.protocol.spec.ValueSpecification out = cs.get(cs.size() - 1);
+        for (int i = cs.size() - 2; i >= 0; i--) {
+            out = call("and", cs.get(i), out);
+        }
+        return out;
     }
 
     /** The condition of an assert about one value read by position that {@code AssertConditions.assertAsPredicate}
@@ -431,13 +451,13 @@ public final class UpstreamTestBodies {
         if (callee.equals(com.legend.compiler.element.type.PlatformTypes.ASSERTS_PACKAGE + "assertEq")) {
             operator = "eq";
         } else if (callee.equals(com.legend.compiler.element.type.PlatformTypes.ASSERTS_PACKAGE + "assertSameElements")) {
-            operator = "==";
+            operator = "equal";
         } else {
             return null;
         }
         TypedSpec a = args.get(0);
         TypedSpec b = args.get(1);
-        if (operator.equals("==")) {
+        if (operator.equals("equal")) {
             a = oneOf(a);
             b = oneOf(b);
             if (a == null || b == null) {
@@ -447,11 +467,8 @@ public final class UpstreamTestBodies {
         java.util.Map<String, com.legend.compiler.element.type.ExprType> bindings = new java.util.LinkedHashMap<>();
         bindings.put("lite__a", a.info());
         bindings.put("lite__b", b.info());
-        String text = operator.equals("eq") ? "eq($lite__a, $lite__b)" : "$lite__a == $lite__b";
-        com.legend.protocol.spec.ValueSpecification parsed = com.legend.compiler.NameResolver.resolveQuery(
-                com.legend.parser.SpecParser.parse(text, com.legend.parser.GrammarLevel.LEGEND_LITE));
         // typed with the read in its place, then the row in the read's place
-        TypedSpec typedCondition = substituted(specs.typeExpression(parsed, bindings),
+        TypedSpec typedCondition = typedTemplate(specs, call(operator, var("lite__a"), var("lite__b")), bindings,
                 java.util.Map.of("lite__a", a, "lite__b", b));
         return oneRow(replace(typedCondition, read, row), row);
     }
@@ -475,7 +492,7 @@ public final class UpstreamTestBodies {
         if (written.elements().size() != projected.elements().size() || written.elements().isEmpty()) {
             return null;
         }
-        StringBuilder text = new StringBuilder();
+        List<com.legend.protocol.spec.ValueSpecification> equalities = new java.util.ArrayList<>();
         java.util.Map<String, com.legend.compiler.element.type.ExprType> bindings = new java.util.LinkedHashMap<>();
         java.util.Map<String, TypedSpec> nodes = new java.util.HashMap<>();
         for (int j = 0; j < written.elements().size(); j++) {
@@ -486,15 +503,13 @@ public final class UpstreamTestBodies {
                     || b.upper() == null || b.upper() > 1) {
                 return null;
             }
-            text.append(j == 0 ? "" : " && ").append("$lite__w").append(j).append(" == $lite__p").append(j);
+            equalities.add(call("equal", var("lite__w" + j), var("lite__p" + j)));
             bindings.put("lite__w" + j, w.info());
             bindings.put("lite__p" + j, p.info());
             nodes.put("lite__w" + j, w);
             nodes.put("lite__p" + j, p);
         }
-        com.legend.protocol.spec.ValueSpecification parsed = com.legend.compiler.NameResolver.resolveQuery(
-                com.legend.parser.SpecParser.parse(text.toString(), com.legend.parser.GrammarLevel.LEGEND_LITE));
-        return substituted(specs.typeExpression(parsed, bindings), nodes);
+        return typedTemplate(specs, and(equalities), bindings, nodes);
     }
 
     /** A row's cells equal to a written list, column by column: {@code $row.c0 == v0 && $row.c1->isEmpty() && ...}
@@ -512,35 +527,32 @@ public final class UpstreamTestBodies {
         if (cells.size() != rel.columns().size()) {
             return null;
         }
-        StringBuilder text = new StringBuilder();
+        List<com.legend.protocol.spec.ValueSpecification> conditions = new java.util.ArrayList<>();
         java.util.Map<String, com.legend.compiler.element.type.ExprType> bindings = new java.util.LinkedHashMap<>();
         java.util.Map<String, TypedSpec> nodes = new java.util.HashMap<>();
         bindings.put(ROW, row.info());
         for (int j = 0; j < cells.size(); j++) {
             Type.Column column = rel.columns().get(j);
             TypedSpec cell = cells.get(j);
-            String name = column.name().matches("[A-Za-z_][A-Za-z0-9_]*") ? column.name()
-                    : "'" + column.name().replace("\\", "\\\\").replace("'", "\\'") + "'";
-            text.append(j == 0 ? "" : " && ").append('$').append(ROW).append('.').append(name);
+            com.legend.protocol.spec.ValueSpecification cellOfRow =
+                    new com.legend.protocol.spec.AppliedProperty(var(ROW), column.name());
             if (cell instanceof com.legend.compiler.spec.typed.TypedNewInstance
                     && com.legend.compiler.element.type.PlatformTypes.isTdsNull(cell.info().type())) {
-                text.append("->isEmpty()");
+                conditions.add(call("isEmpty", cellOfRow));
             } else if (cell.info().type().equals(column.type())
                     && cell.info().multiplicity().equals(com.legend.compiler.element.type.Multiplicity.Bounded.ONE)) {
                 // (a cell of another type than its column's -- a String property mapped to an INT column, written as the
                 // Integer the database returns -- stays as written: typed through the edition, the comparison stands
                 // in the test's own code, where legend-engine's equality is legend-pure's and a String against an
                 // Integer is false; measured 2026-12-05 on the corpus's tree::testJoinIsolationDeeper)
-                text.append(" == $lite__cell").append(j);
+                conditions.add(call("equal", cellOfRow, var("lite__cell" + j)));
                 bindings.put("lite__cell" + j, cell.info());
                 nodes.put("lite__cell" + j, cell);
             } else {
                 return null;
             }
         }
-        com.legend.protocol.spec.ValueSpecification parsed = com.legend.compiler.NameResolver.resolveQuery(
-                com.legend.parser.SpecParser.parse(text.toString(), com.legend.parser.GrammarLevel.LEGEND_LITE));
-        return substituted(specs.typeExpression(parsed, bindings), nodes);
+        return typedTemplate(specs, and(conditions), bindings, nodes);
     }
 
     /** {@code n} with each {@code $row->toOne()} as {@code $row}: the read it stood for was one value, and the row
