@@ -231,7 +231,7 @@ That matches the finding of `docs/CORE_SQL_SIZE_2026_11_04.md`. After it come th
 
 | Channel, lite's edition | Pass | (D) | (S): lite's date-time spelling | Lite's meaning (refused by design) | Defect |
 |---|---|---|---|---|---|
-| A (`//pct:pct_duckdb_lite`, its effective ledger, `LiteRulesLedger.under`) | 1,205 (96.5%) | 5 | 4 | 18 | 17 harness + 1 |
+| A (`//pct:pct_duckdb_lite`, its effective ledger, `LiteRulesLedger.under`) | 1,205 (96.5%) | 5 | 4 | 18 | 16 harness OTHER + 1 |
 | B (`pct_channel_b_lite_*`, from the `[chB]` lines; `lite-nonpass.tsv`) | 1,190 (95.3%) | 4 | 37 | 17 | 1 |
 
 **Channel A (44 non-pass).**
