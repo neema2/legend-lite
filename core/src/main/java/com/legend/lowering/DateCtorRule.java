@@ -102,10 +102,17 @@ final class DateCtorRule {
             // FLOAT seconds = SUB-SECOND precision: real pure prints
             // the ISO form with the fraction trimmed to its minimal
             // digits (11.0, not 11.000) — the string carrier again.
-            if (n.args().get(5).info().type() == Type.Primitive.FLOAT
-                    || n.args().get(5).info().type() == Type.Primitive.DECIMAL) {
+            Type second = n.args().get(5).info().type();
+            if (second == Type.Primitive.FLOAT || second == Type.Primitive.DECIMAL
+                    || second instanceof Type.PrecisionDecimal) {
                 args = new ArrayList<>(args);
                 args.set(5, keptSecond(args.get(5), n));
+                if (n.info().type() instanceof Type.PrecisionDate) {
+                    // the compiler states the digits (a written second, compiler.spec.DatePrecisions): the timestamp
+                    // carries the value and the reader presents it at them -- no text carrier (the spike's item 5;
+                    // a Decimal literal's PrecisionDecimal type missed the text path until then, item 4a)
+                    return new SqlExpr.Call(SqlFn.MAKE_TIMESTAMP, args);
+                }
                 SqlExpr iso = SqlExpr.Call.of(SqlFn.STRFTIME,
                         new SqlExpr.Call(SqlFn.MAKE_TIMESTAMP, args),
                         // %f = MICROseconds — %g's milliseconds
