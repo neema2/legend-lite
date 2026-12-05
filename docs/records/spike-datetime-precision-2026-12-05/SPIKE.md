@@ -7,7 +7,21 @@ Brief: the orchestrator's message of 2026-12-05; evidence it builds on:
 
 ## The numbers
 
-@@NUMBERS@@
+Measured on DuckDB, `main` 837c14a5 against the branch head (the commit this record lands in; code head `60ac7fc0`),
+the same six targets on each: `//pct:pct_duckdb` (channel A), `//pct:pct_channel_b`, `//core:core_tests`,
+`//core:guardrails`, `//compatibility/test-runner:guardrails`, `//spec:corpus_duckdb` (49 test targets, 6,934 test cases).
+
+| | |
+|---|---|
+| **trims deleted** | **1 of 1 in the PCT harness**: `ValueBridge.trimmedDates` (`main` `ValueBridge.java:63-68, 337-350`). The edge's own trim of a MINIMAL value (`Presenter.legendPure`, `Presenter.java:442, 456`) stays: it is product code, not harness, and was not in scope. |
+| **places that reach "unknown"** | 6 kinds of source (section 2) and 4 reading sites: `ValueBridge.refuseUnstated` (reached **0** times in channel A), `MixedEncoding.dateTimeKind(e, true)` refusal (2 callers; reached **0** times in the suites, 2 in the probe), `MixedEncoding.dateTimeKind(e, false)` (a needle's kind: the one remaining default at the second), `Presenter`'s MINIMAL trim (2 lines, product edge). |
+| **verdicts moved** | **0 test verdicts** (channel A 1,165 cases, channel B, core, the corpus: its fail and unordered rosters and all 5,618 per-assert host verdicts identical). **4 guard/ratchet tests** red, every one a pin that would move up (section 7). |
+| **net lines** | +457 (579 added, 122 deleted, 54 files, docs excluded); +398 in main code and the bridge; the rest is the probe test (53) and one test's expectation. |
+| **guards red** | 2 guards in `//compatibility/test-runner:guardrails` (`CoreContractLedgerTest` +2, `OneEqualityLedgerTest` +41 lines) and 2 channel B size ratchets (`pct_channel_b_lite_essential`: judge characters shrank 2.8% past the 1% band; `pct_channel_b_lite_standard`: plan JSON +5,289 bytes). `//core:guardrails` green. None was moved. |
+
+The 23 trim-dependent tests of the research all pass with the trim deleted, each now carrying legend-pure's own
+digits (a probe line per cell: `type=… slot=TIMESTAMP precision=WRITTEN date=DateDigits[subsecond=n]`), including
+`testParseDateTypes`' `.000000`.
 
 ## 1. What was built
 
@@ -69,9 +83,10 @@ defaults it.
 - `ValueBridge.refuseUnstated` (`ValueBridge.java:341`): a value root's date-time at `MINIMAL` in PCT channel A is
   refused by name (`DATE PRECISION UNSTATED`). **Measured: reached 0 times** in channel A on DuckDB (grep of the five
   suites' logs, both rounds).
-- `MixedEncoding.dateTimeKind(e, true)` (the mixed selection's tagged slot): a computed date-time whose precision
-  nothing states now has no kind and its encoding is refused by the caller, where until now it was presented at the
-  second and lost its fraction (item 4c).
+- `MixedEncoding.dateTimeKind(e, true)` (a mixed list's and a mixed selection's tagged slot, callers
+  `MixedEncoding.java:214, 805`): a computed date-time whose precision nothing states is refused by name
+  (`NotImplementedException`), where until now it was presented at the second and lost its fraction (item 4c).
+  **Measured: reached 0 times** in the six targets (the corpus's host log and every test log), twice in the probe.
 - `MixedEncoding.dateTimeKind(e, false)` (a needle's equality kind): an unstated precision keeps the kind `DateTime`, as
   before -- the one remaining default at the second, kept because equality reads the kind's family there, not its
   digits. A residue to name, not a fix.
@@ -105,12 +120,17 @@ vacuous as to the digits on `main`, exact on the branch.
 
 | query | `main` | branch |
 |---|---|---|
-| `[%2015-01-01, parseDate('2015-04-15T13:11:11.338')]->greatest()` | `2015-04-15T13:11:11.000000000Z` (fraction lost) | @@B1@@ |
-| `[%2015-01-01, parseDate('2015-04-15T13:11:11.338')]->max()` | `2015-04-15T13:11:11.000000000Z` (fraction lost) | @@B2@@ |
-| `[%2015-01-01, now()]->greatest()` | `…T18:56:09.000000000Z` (fraction lost) | @@B3@@ |
-| `[%2015-01-01, %2015-04-15T13:11:11.338->adjust(1, MILLISECONDS)]->greatest()` | refused: "a date-precision predicate over the abstract Date type is not statically decidable" | @@B4@@ |
-| `[%2015-01-01, %2015-04-15T13:11:11.338]->greatest()` (literal) | `…:11.338000000Z` | @@B5@@ |
+| `[%2015-01-01, parseDate('2015-04-15T13:11:11.338')]->greatest()` | `2015-04-15T13:11:11.000000000Z` (fraction lost) | `…:11.338000000Z` |
+| `[%2015-01-01, parseDate('2015-04-15T13:11:11.338')]->max()` | `2015-04-15T13:11:11.000000000Z` (fraction lost) | `…:11.338000000Z` |
+| `[%2015-01-01, now()]->greatest()` | `…T18:56:09.000000000Z` (fraction lost) | refused by name ("a date-time among mixed kinds whose written precision the compiler does not state") |
+| `[%2015-01-01, %2015-04-15T13:11:11.338->adjust(1, MILLISECONDS)]->greatest()` | refused: "a date-precision predicate over the abstract Date type is not statically decidable" | `…:11.339000000Z` |
+| `[%2015-01-01, %2015-04-15T13:11:11.338]->greatest()` (literal) | `…:11.338000000Z` | `…:11.338000000Z` |
 | `[%2015-01-01, parseDate('…:11.338')]` (a list, no selection) | `…:11.338000000Z` | same |
+| `[%2015-01-01, date(2015, 4, 15, 13, 11, 11.338)]` | refused by DuckDB: "Cannot deduce template type 'T' in function: list_value" (the text carrier beside a DATE) | `…:11.338000000Z` (the written second now rides a TIMESTAMP, item 5) |
+| `[%2099-01-01, now()]->greatest()` | not run on `main` | refused by name, as `now()` above |
+
+An intermediate branch commit (`eecb551f`) let an unstated candidate fall back to the untagged carrier; that answer is
+not trusted (the fallback can hand a StrictDate winner back as a date-time; not run) and was replaced by the refusal.
 
 The cause is as the research read it: a computed element's slot kind was `DateTime` (`MixedEncoding.java:214-215, 500-501, 803-804` on
 main: three literal-only sites, the last the selection's encoding) and the reader presents that kind at the second (`PureDateLiteral.presentedAt(0)`). A plain mixed LIST is not
@@ -134,7 +154,19 @@ Each is listed with what the stated type makes of it. Two were narrowed on the b
 
 ## 5. Verdicts moved
 
-@@VERDICTS@@
+**None.** `tools/verdicts.py`-style comparison of every JUnit case (6,934 on each side) moved exactly four, all pins
+(section 7). The corpus lane's measured rosters (`duckdb-fail-roster.txt`, `duckdb-unordered-register.txt`,
+`duckdb-skipped-roster.txt`) are byte-identical to `main`'s, and so is every row of `judge-host.tsv` (test, assert,
+verdict; 5,618 rows). Channel A: 1,165 cases, the same verdicts, no `DATE PRECISION UNSTATED`.
+
+What the first branch round moved, and what fixed it (each found by the run, fixed in the type's readers, not in a
+test): `TypeCheckerTest.dateLiteralsTypeByPrecision` (the literal's type is now `PrecisionDate`: the expectation
+updated, the hour and minute cases added); `DatesTypedByTheirColumnsTest` x2 (an hour/minute literal and a store column
+had lost their tagged kind: restored); `PctPlanRoutePrintTest` (`LiteralUnroll.literal` matched a date literal only by a
+`Primitive` type: erased); channel B's 17+19 `UNJUDGED … no typed form` (the database judge's kinds: erased where the
+judges read a side's type, `VariantEquality.sideType`, `CanonRider.Wrap`); corpus `testConvertLiteral` (a `match` over a
+date literal), `testDateTimeInQuery` (a graph leaf's `Fold.jsonDateWrap`), and `testAdjustWithMicroseconds` (the
+compile-time refusal of a finer unit: dropped, section 8).
 
 ## 6. Lite's own result writers at the stated precision
 
@@ -153,12 +185,56 @@ nine digits; and whether S118's row is rewritten to say where MINIMAL still appl
 
 ## 7. Guards
 
-@@GUARDS@@
+Every red guard is a pin that would move up. None was moved.
+
+| guard | `main` → branch | what moved it |
+|---|---|---|
+| `CoreContractLedgerTest` (count 9) | 1,368 → 1,370 | the test runner reaches two new core members: `Type.withoutDatePrecision` (the judges erase a stated precision: `CanonRider`, `VerdictSql`, `AssertVerdicts`, `DatabaseJudge`) and `ExecutionPlan.Column.date()` with the 8-argument `Column` (`HostSideBatching` copies a column). |
+| `OneEqualityLedgerTest` | ceiling 13,857 → 13,898 (+41) | `MixedEncoding` +40 net (`dateTimeKind`, `heldKind`, the refusal), the rest the erasure wraps in `Equalities`, `EqTagged`, `EqForm`, `VerdictSql`, `EqualityClasses`. |
+| channel B `Essential judge characters` | 667,997 → 649,560 (−2.8%, past the 1% band) | a shrink the ratchet asks to re-pin; not re-pinned. |
+| channel B `Standard judge plan JSON` | 12,152,587 → 12,157,876 bytes (+5,289) | the plan's new `date: {subsecond}` on each stated column. |
+
+Red in the first round and made green without a pin, by moving code: `WriterCarriageGuardTest` (the decoder presents
+through `RowDecode`'s one registered `presentedAt`), `ErrorShapeGuardrailTest` (a `default -> 0` in the adjust rule:
+every `DurationUnit` named), `PlatformNamesGuardrailTest` (FQN strings replaced by the `Pure.AT_*` catalogs),
+`JavaEvalLedgerTest` (no line added to `JudgmentFacts`). The one-seam rule: the change adds no hook, no flag and no
+"what am I" method; the rule set reads no edition (read: `DatePrecisions.java` takes the call and its arguments only).
 
 ## 8. What the user must rule
 
-@@RULINGS@@
+1. **Land the design or not.** A precise date type (`Type.PrecisionDate`) beside `PrecisionDecimal`, minted by one
+   rule class, carried in the plan as data, presented by the reader; the harness trim gone. It costs the two guard pins
+   above (+2 contract members, +41 equality lines) and two ratchet re-pins, and 87 places that read a date type
+   erase the precision (`Type.withoutDatePrecision`, `MixedEncoding.heldKind`: counted by grep): the type is new, and every `== DATE_TIME` written before it
+   is a place it could slip through (four slipped in the first round; the suites caught them).
+2. **`adjust` by a unit finer than the input holds** (`%2015-04-15T13:11:11->adjust(1, MILLISECONDS)`). legend-pure
+   refuses it when it runs ("Cannot add milliseconds to a date that does not have milliseconds", or a bare
+   `UnsupportedOperationException` from a second-precision date; a zero amount is the date itself); legend-engine
+   computes it in SQL inside a store query (the corpus's `testAdjustWithMicroseconds`, `dateadd(microsecond, 123456,
+   …)`). The branch states no precision for it (unknown), refuses nothing, and lets the database compute it, as
+   `main` does. A compile-time refusal "in every edition" moved that corpus test, so it is the user's to rule: refuse
+   in legend-pure's edition, or leave it unstated. No PCT test exercises it.
+3. **Where MINIMAL still applies.** S118's row says lite's own LEAN JSON and CSV write MINIMAL; they do not (S312:
+   nine digits and `Z` for every time-bearing cell). Where it still applies is legend-pure's door
+   (`Presenter.legendPure`) for an unstated value. Rewrite S118, and decide whether that trim goes the same way (refuse
+   an unstated value at legend-pure's door, as the harness now does).
+4. **The product writers at the stated precision** (section 6): today they write nine digits always (S312). Changing
+   that is a change of S312, the user's ruling of 2026-11-22.
+5. **The two narrowed text carriers** (`c4be52e3`: `date()`'s written fractional second and a root literal's ≤ 6
+   subsecond digits ride a TIMESTAMP with stated digits). Measured on DuckDB only. Other databases' TIMESTAMP widths were
+   not run (section 9); keep or revert.
+6. **The needle's default.** A needle's equality kind still defaults an unstated date-time to `DateTime` (the second):
+   the one remaining default. Equality reads the kind's family, so no answer moved; it is named, not fixed.
 
 ## 9. Not run
 
-@@NOTRUN@@
+- Every database but DuckDB: H2, Postgres, SQLite and the server and cloud lanes (PCT channel A and B there, H2's
+  corpus). The narrowed carriers (`c4be52e3`) and the decoder's presentation are the parts a database could answer
+  differently (a TIMESTAMP's width).
+- `//gates:local`, the heavy lanes, the stress corpus, the edge's own test suites (`//core:edge_tests`,
+  `//compatibility/test-runner:tests`), lite's own PCT channel A (`heavy`).
+- `[%2099-01-01, now()]->greatest()` on `main` (the probe ran it on the branch only), and the intermediate fallback
+  commit's answer to it.
+- `date(…, 59.999D)->hasSubsecond()` on `main` (item 4a's claim about `Scalars.datePrecision` is read, not run).
+- `now()`'s and `today()`'s precision in legend-pure (not read; they are unstated on the branch).
+- `timeBucket`'s precision rule (not read; its text carrier is untouched).
