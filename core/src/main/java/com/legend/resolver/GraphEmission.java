@@ -1168,10 +1168,14 @@ final class GraphEmission {
         TypedSpec cPipe = cMat.pipeline();
         TemporalContext hopCtx = temporal.contextAt(node.property(),
                 childClass, TemporalContext.NONE);
+        // (but a dated embedded head's slots: its own date, the tree keying it by the head alone; the re-audit of
+        // 2026-12-05, S3 (c): a child's head read the hop's version)
         if (!hopCtx.isEmpty()
                 && temporal.hasMilestonedSlotTarget(child.pipeline())) {
-            cPipe = temporal.filterMilestonedJoinTargets(cPipe, hopCtx);
+            cPipe = temporal.filterMilestonedJoinTargets(cPipe, hopCtx, null,
+                    temporal.datedEmbeddedSlotPrefixes(child, cMat.slotPrefixes(), ""));
         }
+        cPipe = temporal.stampDatedEmbeddedHeads(cPipe, child, cMat.slotPrefixes(), "");
         // MILESTONED child: the tree node's date arg registered as the
         // hop's temporal spec (collectTreeSweeps) — the child pipeline
         // filters by its window here, exactly like the relational

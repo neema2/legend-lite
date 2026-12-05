@@ -1649,8 +1649,9 @@ final class TemporalFrame {
                     // governance left spec-less mids unstamped).
                     TemporalSpec midSpec = specs.get(midChain);
                     MilestoningStrategy specDim = midPrefixToDim.get(j.prefix().orElseThrow());
-                    if (midSpec != null && midSpec.sweep() && midSpec.dates().isEmpty()
-                            && Pipelines.unwrapToOne(cs.bindings().getOrDefault(midChain, n))
+                    TypedSpec headBinding = cs.bindings().get(midChain.substring(midChain.lastIndexOf('.') + 1));
+                    if (midSpec != null && midSpec.sweep() && midSpec.dates().isEmpty() && headBinding != null
+                            && Pipelines.unwrapToOne(headBinding)
                                     instanceof com.legend.compiler.spec.typed.TypedNewInstance) {
                         // a dated EMBEDDED head's allVersions(): every version, the raw extent (Pure's; and main's
                         // answer under a root that is not temporal, before this pass read such heads, 2026-12-05)
@@ -2264,6 +2265,22 @@ final class TemporalFrame {
                         heads.dims());
     }
 
+    /** A navigation target's join slots stamped by this frame's context (its root's), but its dated embedded heads'
+     *  slots, which take their own date ({@link #stampDatedEmbeddedHeads}): the association, exists and dotted-exists
+     *  routes (the re-audit of 2026-12-05, S3 (d): {@code $a.aProducts(%d1).productDescription(%d2)} joined every
+     *  version of the description, and an exists over it read every version). {@code chainKey}: the hop's chain, the
+     *  key its own specs are registered under. */
+    TypedSpec targetJoinTemporalFilters(TypedSpec pipe, ClassSource target, Map<String, String> slotPrefixes,
+            String chainKey) {
+        OwnHeads heads = ownDatedEmbeddedHeads(target, slotPrefixes, chainKey);
+        if (heads == null) {
+            return applyJoinTemporalFilters(pipe, target, Map.of());
+        }
+        Map<String, String> chains = new java.util.LinkedHashMap<>();
+        heads.chains().forEach((prefix, head) -> chains.put(prefix, chainKey + "." + head));
+        return applyJoinTemporalFilters(pipe, target, Map.of(), Map.of(), chains, heads.dims());
+    }
+
     /** The prefixes of the join slots {@link #stampDatedEmbeddedHeads} stamps by their head's own date: a hop that
      *  has a context of its own stamps every OTHER slot by it ({@link #filterMilestonedJoinTargets}), never these
      *  (the audit of 2026-12-05, S3: {@code $o.product(%d1).productDescription(%d2)} read the version of
@@ -2286,10 +2303,12 @@ final class TemporalFrame {
         if (chainPrefix == null) {
             return null;
         }
+        // (an empty prefix: the specs are keyed by the head itself, as a graph fetch's tree keys them)
+        String under = chainPrefix.isEmpty() ? "" : chainPrefix + ".";
         Map<String, TemporalSpec> own = new java.util.LinkedHashMap<>();
         specs.forEach((chain, spec) -> {
-            if (chain.startsWith(chainPrefix + ".")) {
-                own.put(chain.substring(chainPrefix.length() + 1), spec);
+            if (chain.startsWith(under)) {
+                own.put(chain.substring(under.length()), spec);
             }
         });
         if (own.isEmpty()) {

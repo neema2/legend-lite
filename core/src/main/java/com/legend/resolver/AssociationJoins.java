@@ -262,7 +262,7 @@ final class AssociationJoins {
                     pfx, sub.rowVar(), sub.bindings()));
         }
         TypedSpec tPipe0 = temporal.temporalTargetPipe(cs, t, head,
-                temporal.applyJoinTemporalFilters(tMat.pipeline(), t, Map.of()));
+                temporal.targetJoinTemporalFilters(tMat.pipeline(), t, tMat.slotPrefixes(), head));
         // a lifted head's parked material (filter / union branches)
         // applies to the aggregated target exactly like the plain routes.
         // A CORRELATED pred does NOT apply here — it composes into the
@@ -967,8 +967,8 @@ final class AssociationJoins {
                                     java.util.Set.of(), tcn).pipeline();
                         });
         TypedSpec basePipe = temporal.temporalTargetPipe(cs, target, chainKey,
-                temporal.applyJoinTemporalFilters(tMat0.pipeline(), target,
-                        Map.of()));
+                temporal.targetJoinTemporalFilters(tMat0.pipeline(), target,
+                        tMat0.slotPrefixes(), chainKey));
         // NESTED-ASSOCIATION widening (the navigate() rule): a condition or
         // the synthetic predicate reading $tgt.<assocProp>.<col> joins the
         // nested association's target into the materialized pipe, prefixed
@@ -1034,7 +1034,7 @@ final class AssociationJoins {
         // audit 10: the target pipeline's OWN materialized slot joins to
         // milestoned tables filter by the temporal context too (every
         // milestoned table alias filters — the dead wall this replaces)
-        tPipe = temporal.applyJoinTemporalFilters(tPipe, target, Map.of());
+        tPipe = temporal.targetJoinTemporalFilters(tPipe, target, tMat.slotPrefixes(), chainKey);
         tPipe = synthetics.applyToPipe(head, tPipe, (p, pred) ->
                 CorrelatedSubselects.predFilteredPipe(p, target, tMat.slotPrefixes(),
                         nestedSubNavs, pred, cs.mappingFqn()));

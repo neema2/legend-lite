@@ -175,7 +175,7 @@ final class NavExistsMaterial {
         }
         TypedSpec tTemporal = temporal.temporalTargetPipe(cs, t,
                 registerKey,
-                temporal.applyJoinTemporalFilters(tPipe0, t, Map.of()));
+                temporal.targetJoinTemporalFilters(tPipe0, t, tMat0.slotPrefixes(), registerKey));
         final ClassSource ft = t;
         // a CORRELATED lifted pred composes into the nav step's own
         // (parent, target) condition — both rows in scope, the same
