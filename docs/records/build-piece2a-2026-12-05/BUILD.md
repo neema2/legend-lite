@@ -34,9 +34,10 @@ reverted. No product change.
   assert kind. The templates are built as the protocol's records and typed by the type-checker (no text parsed).
 - (c) `forced::filter` x2: reached, by unfolding a helper whose own asserts read so; both pass on DuckDB.
 - (d) Lite's refusal: `compiler.spec.OrderedAsserts.refusePositionReads` (in a test body and a helper's assert root,
-  `refuseIn`); a product query is not refused. Measured residue on a compatibility door: the two
-  `mapping::tree::testJoinIsolationDeeper*` tests (a written Integer under a column the model declares String); the
-  user rules on them.
+  `refuseIn`); a product query is not refused. Residue on a compatibility door: none. The two
+  `mapping::tree::testJoinIsolationDeeper*` tests (a written Integer under a column the model declares String, over an
+  INT column) are made exact by comparing the cell as written (`Any`), by its run-time type and value (the
+  orchestrator's form, 2026-12-05).
 - (e) The 11 DuckDB tests pass. `ScanOrder` is deleted for both judges (`JudgePlans`, `CanonWrapSql`), with its
   parameter `assertBoundary`.
 
@@ -56,17 +57,32 @@ names finds 11, every one of them already unnamed on `main` (not made dead by 2A
 `RecordJson.readKindClass`; `TestPlan.sentTexts`; `CanonRider.dataPrefix`, `canonColumns`, `rowCanonPosition`;
 `CanonWrapSql.unwrapTdsCanon`.
 
-Net main lines against `main` (every `src/main` file): see the report (the door's rewrite is most of the growth).
+Net main lines against `main` (every `src/main` file, head 000657b6): +1,458 -251, net +1,207. The door's rewrite
+(`UpstreamTestBodies`) is about +600 of it, the order rule's refusal and detection (`OrderedAsserts`) about +200, the
+written road the rest.
+
+## The final run (head 8f9f2f90, the shrinks pinned at 000657b6)
+
+Against `main`'s committed rosters: DuckDB and H2 move `query::qualifier::testWithParameterToClassNestedSelect` pass
+to refused (cause B: a side that is an `execute(...)` run), and H2 moves
+`testDataGeneration::tests::testGenerateNecessaryTableColumnsForSingleTable` refused to pass. Nothing else. PCT A and B
+(DuckDB) and core: green. The test runner and compatibility: the 3 known reds (`AssertBarTest` H2's KVN, cause C'';
+`JsonWalkSidesTest.anExecutedSerializesValues`, cause G; `UpstreamPrintsTest.printedSidesAreBatchedAsAnySideIs`,
+cause I). The lean SQL: `//core:lean_sql_baseline_test` green; the corpus's `query::qualifier` family refused 0 -> 1 on
+both lanes (the same cause B test, its statements, characters and subselects shrinking with it; not re-pinned, a
+grow).
 
 ## Guards
 
 Shrinks pinned down in their change: `SystemTestLaneOrderGuardrailTest` (ScanOrder's rows), `SystemHarnessDisciplineTest`
-(`ScanOrder.java`), `SystemJavaEvalLedgerTest` (`ScanOrder.java`), `OneSeamLedgerTest` (`testexecutionplan.Edge` 9 to 8).
+(`ScanOrder.java`), `SystemJavaEvalLedgerTest` (`ScanOrder.java`; `BodyDriver` 490 to 489), `OneSeamLedgerTest`
+(`testexecutionplan.Edge` 9 to 8, `OrderedAsserts$AtAssert` 3 to 2), the corpus's lean SQL (H2 `testDataGeneration::tests`
+refused 5 to 4).
 The grows that remain, each reported, none moved (pending the user's word):
 
 | Guard | Measured | Reason |
 |---|---|---|
-| `CoreContractLedgerTest` | count 9 and count 5's doors above their pins (numbers in the report) | the door's rewrite reaches the type-checker, the name resolver, the protocol's records and the order rule; the written road reaches `PlanMaker.answer` |
+| `CoreContractLedgerTest` | count 9 1,388 (pinned 1,368); count 5's doors 256 (253) | the door's rewrite reaches the type-checker, the name resolver, the protocol's records and the order rule; the written road reaches `PlanMaker.answer` |
 | `OneSeamLedgerTest` | `TypedPrinted$Print` 7 (pinned 5) | the written road's two readers of a side (`JudgePlans.read`, `plannedSide`) |
 | `EdgeOnlyDataTest` | `SqlExpr$RowOrder` now "by none" | its one maker on the test planner's side was `ScanOrder`; the dialect's `LateralExplodeToUnion` still makes it |
 | `SystemArchitectureTest.thePrintDoorPlansAndRunsNothing` | 2 calls | `PrintedSides.serializedText` reads a serialized graph's rows by `SideShapes.objectPerRow`/`objectsArray` |
