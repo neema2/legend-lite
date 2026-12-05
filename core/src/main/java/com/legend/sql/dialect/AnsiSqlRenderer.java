@@ -425,7 +425,7 @@ public abstract class AnsiSqlRenderer implements SqlDialect {
             appendQualify(writer, s, depth);
         }
         if (!s.orderBy().isEmpty()) {
-            nl(writer, depth).append("ORDER BY ").join(s.orderBy(), ", ", this::sortKey);
+            nl(writer, depth).append("ORDER BY ").join(byOutputName(s), ", ", this::sortKey);
         }
         if (s.limit() != null) {
             nl(writer, depth).append("LIMIT ").append(s.limit());
@@ -616,6 +616,48 @@ public abstract class AnsiSqlRenderer implements SqlDialect {
                 || t == com.legend.sql.SqlType.Scalar.DOUBLE || t == com.legend.sql.SqlType.Scalar.VARCHAR
                 || t == com.legend.sql.SqlType.Scalar.DATE || t == com.legend.sql.SqlType.Scalar.TIMESTAMP
                 || t == com.legend.sql.SqlType.Scalar.TIMESTAMPTZ;
+    }
+
+    /** Whether this database orders a SELECT by an output column's name, the name standing for that column's value
+     *  even where an input column has it too. Off here; a dialect turns it on once its database is shown to (lean SQL,
+     *  2026-12-05: a sort over an extended column wrote the column's whole expression again in ORDER BY). */
+    protected boolean ordersByOutputName() {
+        return false;
+    }
+
+    /** {@code s}'s keys, each that IS one of its own projections (the same expression, not a column already) written
+     *  by that projection's name where this database orders by output names ({@link #ordersByOutputName}): the value
+     *  written once, in the select list. A key two projections share, a projection with no name or a per-key one keeps
+     *  its expression. */
+    protected List<SqlSelect.SortKey> byOutputName(SqlSelect s) {
+        if (!ordersByOutputName()) {
+            return s.orderBy();
+        }
+        List<SqlSelect.SortKey> out = new java.util.ArrayList<>(s.orderBy().size());
+        for (SqlSelect.SortKey k : s.orderBy()) {
+            String name = null;
+            if (!(k.expr() instanceof SqlExpr.Column) && !(k.expr() instanceof SqlExpr.IntLit)
+                    && !(k.expr() instanceof SqlExpr.StringLit)) {
+                int same = 0;
+                for (SqlSelect.Projection p : s.projections()) {
+                    if (p.expr().equals(k.expr())) {
+                        same++;
+                        name = p.alias() != null
+                                && (p.out() == null || p.out().origin() != com.legend.sql.OutputCol.Origin.PER_KEY)
+                                ? p.alias() : null;
+                    }
+                }
+                String chosen = name;
+                if (same != 1 || chosen == null
+                        || s.projections().stream().filter(p -> chosen.equals(p.alias())).count() != 1
+                        || !aliasIdent(chosen).equals(ident(chosen))) {
+                    name = null;
+                }
+            }
+            out.add(name == null ? k : new SqlSelect.SortKey(SqlExpr.Column.derived(null, name), k.ascending(),
+                    k.nullOrder(), k.outputName()));
+        }
+        return out;
     }
 
     protected SqlWriter sortKey(SqlWriter writer, SqlSelect.SortKey k) {

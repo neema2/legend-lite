@@ -824,6 +824,14 @@ public class DuckDb extends AnsiSqlRenderer {
 
     // ---- structural capabilities ----
 
+    /** DuckDB orders by an output column's name, the name standing for the output even where an input column has it
+     *  too (probed on 1.5.6, 2026-12-05: {@code SELECT -t.a AS a ... ORDER BY a} orders by {@code -a}; a quoted name,
+     *  a DISTINCT select's and an aggregate's name too). */
+    @Override
+    protected boolean ordersByOutputName() {
+        return true;
+    }
+
     @Override
     protected boolean supportsQualify() {
         return true;
