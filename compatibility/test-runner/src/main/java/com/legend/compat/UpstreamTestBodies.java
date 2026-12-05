@@ -199,7 +199,7 @@ public final class UpstreamTestBodies {
         java.util.Map<Long, List<TypedSpec>> values = new java.util.LinkedHashMap<>();
         boolean equalities = true;
         for (int i : at) {
-            com.legend.compiler.spec.typed.TypedNativeCall read = readAt.get(i);
+            com.legend.compiler.spec.typed.TypedNativeCall read = java.util.Objects.requireNonNull(readAt.get(i));
             Long index = indexOf(read);
             if (index == null) {
                 return null;
