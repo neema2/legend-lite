@@ -801,6 +801,12 @@ public final class RefereeVerify {
                 }
                 List<Cells> mine = new ArrayList<>();
                 List<Cells> mineKeys = new ArrayList<>();
+                if (HONEST_T1 && !tab.rows().isEmpty()) {
+                    System.out.println("[honest] t1 mine-classes " + tab.getClass().getSimpleName() + " cols="
+                            + tab.columns().stream().map(c -> c.name() + ":" + c.pureType()).toList() + " row0="
+                            + tab.rows().get(0).values().stream()
+                                    .map(v -> v == null ? "null" : v.getClass().getSimpleName()).toList());
+                }
                 for (Row r : tab.rows()) {
                     String[] cells = new String[r.values().size()];
                     for (int i = 0; i < r.values().size(); i++) {
