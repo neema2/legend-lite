@@ -207,6 +207,7 @@ class TestPlanJsonRoundTripTest {
         return new com.legend.compat.SqlTextAtTheDoor.Judged("assertEquals", "select 1", true, true,
                 "my::Mapping", "my::C", true, false, List.of("k"), new Appeal.InListSeed("datetime", List.of("2014-12-01T00:00:00"), "EST"),
                 new Appeal.Enums(List.of("my::E"), Map.of("my::E", Map.of("1", "A")), Map.of("kind", "my::E")),
+                new Appeal.PropertyTypes(Map.of("my::C", Map.of("kind", "my::E", "n", "Integer")), List.of("n")),
                 Map.of("p", "1"), Map.of("p", List.of("1")), "DB2",
                 List.of(new Appeal.TempTable("temp", "Integer", List.of("1", "2"))));
     }

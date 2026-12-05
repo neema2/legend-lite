@@ -328,6 +328,11 @@ class PlanTypesAreDataTest {
                     // (Appeal$Rows.classFqn and .mappingFqn, Appeal$Unlisted.simpleName, Appeal.name and
                     // EngineTextJudgment.name: the door's record's and a carried read's since 2026-12-04, build 1, a move)
                     "Appeal$Enums.enums", "Appeal$Enums.properties", "SqlTextAtTheDoor$Judged.classFqn",
+                    // the root class's declared property types, each property's name to its type's name (the
+                    // honest-verdicts build's part 1, 2026-12-05: compatibility data beside Appeal$Enums, the
+                    // orchestrator's brief on the user's rulings of that day, docs/records/honest-verdicts-2026-12-05/;
+                    // never a field of the test plan's sides) -- a new row, put to the user in BUILD.md
+                    "Appeal$PropertyTypes.classes", "Appeal$PropertyTypes.storedReads",
                     "SqlTextAtTheDoor$Judged.mappingFqn", "Appeal$TempTable.name",
                     // (HostJudgment$CarriedRead.unlistedClass: gone 2026-12-04, the build's audit, fix 6; a shrink)
                     "SqlTextAtTheDoor$Judged.name",

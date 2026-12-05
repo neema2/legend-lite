@@ -404,6 +404,182 @@ public final class RefereeVerify {
                 : goldenRowsCompare(st, goldenSql, ours, enumDecode, facts);
     }
 
+    /**
+     * OUR CELLS AGAINST OUR DECLARED TYPES (the honest-verdicts build's part 1, T1, 2026-12-05): the value compare spells
+     * a cell by its value alone ({@link #norm}: {@code 1}, {@code 1.0D} and a Float {@code 1.0} are one spelling), because
+     * the golden's cells are H2's JDBC classes, not Pure's types (H2 2.1's DECFLOAT arithmetic, legend-engine's text
+     * Booleans). So our side is held to the type OUR plan declares, apart from the golden: a tabular side's cells to its
+     * columns' types, an object graph's to the root class's declared property types ({@code propertyTypes}, carried
+     * from the door beside the enumerations). An Integer is told from a Decimal and a Float; an open type -- Number, the
+     * abstract Date, Any -- takes the kind its column holds, every cell of the column one kind (the equality rule's "a
+     * type only a column gives"). Null where every cell holds its type; else the first offending cell of each column.
+     * A type this check does not know fails by name, never read as any type (invariant 4).
+     *
+     * <p>One case is legend-engine's meaning, answered in its edition (the SQL-text door is legend-engine's alone): a
+     * String property read straight from the store ({@code storedReads}) is typed String, its cell what the database
+     * delivers (an integer where the mapping maps it to an integer column) -- so such a column takes the kind it holds,
+     * one kind for the column, as an open type does.
+     */
+    static @com.legend.base.Nullable String oursAsDeclared(TypedSide ours,
+            java.util.Map<String, java.util.Map<String, String>> classes, java.util.Set<String> storedReads,
+            List<String> enumTypes) {
+        List<String> bad = new ArrayList<>();
+        if (ours instanceof TypedSide.Graph g) {
+            // the graph's own class, by its type: the door carries the types of every class its query names
+            java.util.Map<String, String> propertyTypes = classes.get(g.returnType());
+            if (propertyTypes == null) {
+                throw new IllegalStateException("the referee's type check: our object graph's class '" + g.returnType()
+                        + "' is none the door carried the declared types of (" + classes.keySet() + ")");
+            }
+            Object parsed = com.legend.sql.Json.parse(g.json());
+            if (!(parsed instanceof List<?> arr)) {
+                // not an array: the graph compare declines it by name ("graph frame is not a json array")
+                return null;
+            }
+            java.util.Map<String, String> held = new java.util.TreeMap<>();
+            java.util.Set<String> reported = new java.util.HashSet<>();
+            for (Object o : arr) {
+                if (!(o instanceof java.util.Map<?, ?> m)) {
+                    continue;   // nesting: the graph compare declines it by name
+                }
+                for (var e : m.entrySet()) {
+                    String key = String.valueOf(e.getKey());
+                    Object v = e.getValue();
+                    if (v == null) {
+                        continue;
+                    }
+                    String declared = propertyTypes.get(key);
+                    String err;
+                    if (declared == null) {
+                        err = "a property the root class does not declare";
+                    } else if (v instanceof java.util.Map || v instanceof List) {
+                        // a nested object or list: the graph compare declines nesting by name; a primitive property
+                        // holding one is ours wrong
+                        err = PRIMITIVES.contains(declared) || enumTypes.contains(declared)
+                                ? "declared " + declared + ", holds a nested " + v.getClass().getSimpleName() : null;
+                    } else {
+                        String as = storedReads.contains(key) && "String".equals(declared) ? "Any" : declared;
+                        String kind = graphKind(as, v, enumTypes);
+                        err = kind == null ? "declared " + declared + ", the JSON holds "
+                                + v.getClass().getSimpleName() + " '" + v + "'" : oneKind(held, key, as, kind);
+                    }
+                    if (err != null && reported.add(key)) {
+                        bad.add(key + ": " + err);
+                    }
+                }
+            }
+        } else {
+            List<com.legend.testexecutionplan.Column> cols = ours.columns();
+            for (int i = 0; i < cols.size(); i++) {
+                String declared = cols.get(i).pureType();
+                String as = storedReads.contains(cols.get(i).name()) && "String".equals(declared) ? "Any" : declared;
+                java.util.Map<String, String> held = new java.util.HashMap<>();
+                for (Row r : ours.rows()) {
+                    Object v = r.values().get(i);
+                    if (v == null) {
+                        continue;
+                    }
+                    String kind = cellKind(as, v, enumTypes);
+                    String err = kind == null ? "declared " + declared + ", holds " + v.getClass().getSimpleName()
+                            + " '" + v + "'" : oneKind(held, "", as, kind);
+                    if (err != null) {
+                        bad.add(cols.get(i).name() + ": " + err);
+                        break;
+                    }
+                }
+            }
+        }
+        return bad.isEmpty() ? null : "our cell is not the type our plan declares: " + bad;
+    }
+
+    /** The platform's primitive type names a cell is checked against. */
+    private static final java.util.Set<String> PRIMITIVES = java.util.Set.of("Integer", "Float", "Decimal", "Number",
+            "String", "Boolean", "StrictDate", "DateTime", "Date", "StrictTime", "Any");
+
+    /** An open type's column holds one kind: the first cell's settles it, every later cell must agree. */
+    private static @com.legend.base.Nullable String oneKind(java.util.Map<String, String> held, String key,
+            String declared, String kind) {
+        if (!declared.equals("Number") && !declared.equals("Date") && !declared.equals("Any")) {
+            return null;
+        }
+        String first = held.putIfAbsent(key, kind);
+        return first == null || first.equals(kind) ? null
+                : "declared " + declared + ", the column holds both " + first + " and " + kind;
+    }
+
+    /** A tabular cell's kind under {@code declared}, or null where it is not that type. */
+    private static @com.legend.base.Nullable String cellKind(String declared, Object v, List<String> enumTypes) {
+        String exact = v instanceof Long || v instanceof Integer || v instanceof Short || v instanceof Byte
+                || v instanceof java.math.BigInteger ? "Integer" : null;
+        String number = exact != null ? exact : v instanceof Double || v instanceof Float ? "Float"
+                : v instanceof BigDecimal ? "Decimal" : null;
+        String date = v instanceof com.legend.values.PureDateLiteral d
+                ? d instanceof com.legend.values.PureDateLiteral.StrictDate ? "StrictDate"
+                        : d.precision().atLeast(com.legend.values.PureDateLiteral.Precision.HOUR) ? "DateTime"
+                                : d.getClass().getSimpleName()
+                : null;
+        return switch (declared) {
+            case "Integer" -> exact;
+            case "Float" -> v instanceof Double || v instanceof Float ? "Float" : null;
+            case "Decimal" -> v instanceof BigDecimal ? "Decimal" : null;
+            case "Number" -> number;
+            case "String" -> v instanceof String ? "String" : null;
+            case "Boolean" -> v instanceof Boolean ? "Boolean" : null;
+            case "StrictDate" -> "StrictDate".equals(date) ? date : null;
+            case "DateTime" -> "DateTime".equals(date) ? date : null;
+            case "Date" -> date;
+            case "StrictTime" -> v instanceof com.legend.values.PureTimeLiteral ? "StrictTime" : null;
+            case "Any" -> number != null ? number : date != null ? date : v.getClass().getSimpleName();
+            default -> {
+                if (declared.startsWith("Decimal(")) {
+                    yield v instanceof BigDecimal ? "Decimal" : null;
+                }
+                if (enumTypes.contains(declared)) {
+                    // an enumeration's value: the referee reads its name (the decode's target)
+                    yield v instanceof String ? declared : null;
+                }
+                throw new IllegalStateException("the referee's type check: our column is declared '" + declared
+                        + "', a type it does not know (a new type of the plan's: add its arm)");
+            }
+        };
+    }
+
+    /** An object graph's JSON value's kind under {@code declared}, or null where it is not that type. The JSON reads an
+     *  integral token as a Long or BigInteger and a token with a fraction as a BigDecimal ({@code Json.parse}), so a
+     *  Float is a fraction token, an Integer an integral one; a Decimal and a Number may be either (the token cannot
+     *  tell a whole Decimal from an Integer); a date is its ISO text. */
+    private static @com.legend.base.Nullable String graphKind(String declared, Object v, List<String> enumTypes) {
+        boolean integral = v instanceof Long || v instanceof java.math.BigInteger;
+        boolean fraction = v instanceof BigDecimal;
+        String text = v instanceof String s ? s : null;
+        // a date-time's JSON text: ISO's 'T' or the space a milestoning date's carrier writes
+        String date = text == null ? null : text.matches("\\d{4}-\\d{2}-\\d{2}") ? "StrictDate"
+                : text.matches("\\d{4}-\\d{2}-\\d{2}[T ]\\d.*") ? "DateTime" : null;
+        return switch (declared) {
+            case "Integer" -> integral ? "Integer" : null;
+            case "Float" -> fraction ? "Float" : null;
+            case "Decimal" -> integral || fraction ? "Decimal" : null;
+            case "Number" -> integral ? "Integer" : fraction ? "Fraction" : null;
+            case "String" -> text != null ? "String" : null;
+            case "Boolean" -> v instanceof Boolean ? "Boolean" : null;
+            case "StrictDate" -> "StrictDate".equals(date) ? date : null;
+            case "DateTime" -> "DateTime".equals(date) ? date : null;
+            case "Date" -> date;
+            case "StrictTime" -> text != null && text.matches("\\d{2}:\\d{2}(:\\d{2}(\\.\\d+)?)?") ? "StrictTime" : null;
+            case "Any" -> v.getClass().getSimpleName();
+            default -> {
+                if (declared.startsWith("Decimal(")) {
+                    yield integral || fraction ? "Decimal" : null;
+                }
+                if (enumTypes.contains(declared)) {
+                    yield text != null ? declared : null;
+                }
+                throw new IllegalStateException("the referee's type check: our property is declared '" + declared
+                        + "', a type it does not know (a new type of the plan's: add its arm)");
+            }
+        };
+    }
+
     /** offset/fetch/limit spellings in a golden. */
     private static final java.util.regex.Pattern PAGINATED =
             java.util.regex.Pattern.compile(

@@ -219,6 +219,9 @@ meta::relational::tests::m2m2r::testProp1
 meta::relational::tests::m2m2r::testProp2
 meta::relational::tests::m2m2r::testProp3
 meta::relational::tests::m2m2r::testProp4
+meta::relational::tests::map::testFilter
+meta::relational::tests::map::testFilterPostMapWithObject
+meta::relational::tests::map::testFilterThenMapAndReturnObject
 meta::relational::tests::mapping::inheritance::relational::testGetAll
 meta::relational::tests::mapping::inheritance::relational::union::testGetAll
 meta::relational::tests::mapping::modelJoin::advanced::testNestedModelJoinCompoundInnerCondition

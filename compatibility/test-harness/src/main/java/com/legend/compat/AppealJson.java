@@ -94,6 +94,18 @@ final class AppealJson {
         return new Appeal.Enums(v_enums, v_decodes, v_properties);
     }
 
+    static Map<String, Object> wAppealPropertyTypes(Appeal.PropertyTypes x) {
+        Map<String, Object> o = new LinkedHashMap<>();
+        o.put("classes", map(x.classes(), e0 -> map(e0, e1 -> e1)));
+        o.put("storedReads", list(x.storedReads(), e0 -> e0));
+        return o;
+    }
+
+    static Appeal.PropertyTypes rAppealPropertyTypes(Json.Obj o) {
+        return new Appeal.PropertyTypes(readMap(field(o, "classes", "PropertyTypes"), n0 -> readMap(n0, n1 -> str(n1))),
+                readList(field(o, "storedReads", "PropertyTypes"), n0 -> str(n0)));
+    }
+
     static Map<String, Object> wAppealTemp(Appeal.TempTable x) {
         Map<String, Object> o = new LinkedHashMap<>();
         o.put("name", x.name());

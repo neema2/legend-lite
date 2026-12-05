@@ -43,9 +43,9 @@ final class SqlTextRuns {
         Appeal.InListSeed seed = r.seed();
         SqlReplayReferee.RowVerdict rv = goldenPlan != null
                 ? referee.verifyPlan(on, goldenPlan, r.planBindings() == null ? java.util.Map.of() : r.planBindings(),
-                        rows, r.mappingFqn(), r.classFqn(), facts, r.enums())
+                        rows, r.mappingFqn(), r.classFqn(), facts, r.enums(), r.propertyTypes())
                 : referee.verify(on, replaySql != null ? replaySql : golden, rows, r.mappingFqn(),
-                        r.classFqn(), facts, r.enums(),
+                        r.classFqn(), facts, r.enums(), r.propertyTypes(),
                         temps.isEmpty() ? (seed == null ? List.of() : inListTemps(seed, golden))
                                 : temps);
         if (listener != null) {

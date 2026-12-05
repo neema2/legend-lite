@@ -51,6 +51,36 @@ public final class Appeal {
         }
     }
 
+    /**
+     * The declared property types of the classes our rows may be instances of, read from the model at the door beside
+     * {@link Enums} (the
+     * honest-verdicts build's part 1, 2026-12-05): the referee holds each cell of our object graph to the type its
+     * property declares, as it holds a tabular side's cells to the plan's column types. Compatibility data the door's
+     * record carries, never a field of the test plan's sides.
+     *
+     * <p>One case is legend-engine's own meaning, answered in its edition (the SQL-text door is legend-engine's
+     * alone): a String property read straight from the store is typed String, and its cell is what the database
+     * delivers -- an integer where the mapping maps it to an integer column ({@code Account.number : String} over
+     * {@code accountTable.id INT}; the orchestrator's ruling on part 2, 2026-12-05). {@code storedReads} names those
+     * reads, so the referee accepts the database's kind there and nowhere else.
+     *
+     * @param classes     each class the frame's query and our rows read name, to each of its properties (inherited
+     *                    ones too, the most derived winning) to its declared type's name, as the plan spells a type
+     *                    ({@code Integer}, {@code Decimal}, a class's or an enumeration's FQN)
+     * @param storedReads the columns of our rows (a projection's column by its name; an object graph's property by its
+     *                    name) that read a String-declared stored property straight from the store
+     */
+    public record PropertyTypes(Map<String, Map<String, String>> classes, List<String> storedReads) {
+        public static final PropertyTypes NONE = new PropertyTypes(Map.of(), List.of());
+
+        public PropertyTypes {
+            Map<String, Map<String, String>> c = new LinkedHashMap<>();
+            classes.forEach((k, v) -> c.put(k, Collections.unmodifiableMap(new LinkedHashMap<>(v))));
+            classes = Collections.unmodifiableMap(c);
+            storedReads = List.copyOf(storedReads);
+        }
+    }
+
     /** A temp table the golden reads: its name, its values' kind, its values. */
     public record TempTable(String name, String kind, List<String> values) {
         public TempTable {

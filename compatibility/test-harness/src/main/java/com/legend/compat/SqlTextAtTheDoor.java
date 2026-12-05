@@ -106,6 +106,8 @@ public final class SqlTextAtTheDoor {
      * @param classFqn     the root class
      * @param seed         the in-list seed, or none
      * @param enums        the enumerations our rows may hold, decoded under the mapping
+     * @param propertyTypes the root class's declared property types, which the referee holds our object graph's cells
+     *                      to
      * @param spellings    a plan text's parameter spellings the golden's holes are filled with, or none
      * @param planBindings a plan text's parameter bindings the referee replays a plan under, or none
      * @param contract     a written dialect the reference cannot replay (no rows are read), or none
@@ -114,12 +116,13 @@ public final class SqlTextAtTheDoor {
     public record Judged(String name, @Nullable String golden, boolean strip, boolean population,
             @Nullable String mappingFqn, @Nullable String classFqn, boolean extentSubset, boolean ordered,
             @Nullable List<String> sortKeys, Appeal.@Nullable InListSeed seed, Appeal.Enums enums,
-            @Nullable Map<String, String> spellings, @Nullable Map<String, List<String>> planBindings,
+            Appeal.PropertyTypes propertyTypes, @Nullable Map<String, String> spellings, @Nullable Map<String, List<String>> planBindings,
             @Nullable String contract, List<Appeal.TempTable> temps)
             implements TypedJudgedAtEdge.Judgment, Extension {
         public Judged {
             java.util.Objects.requireNonNull(name, "name");
             java.util.Objects.requireNonNull(enums, "enums");
+            java.util.Objects.requireNonNull(propertyTypes, "propertyTypes");
             temps = List.copyOf(temps);
         }
     }
@@ -991,6 +994,7 @@ public final class SqlTextAtTheDoor {
                 fm.gates().extentSubset(), fm.gates().ordered(), fm.gates().sortKeys(),
                 seed == null ? null : new Appeal.InListSeed(seed.kind(), seed.values(), seed.zone()),
                 Appeal.Enums.of(enumsOf(typed.context(), fm.mapping(), fm.cls(), fm.query())),
+                propertyTypesOf(typed.context(), fm.cls(), fm.query(), rowsRead),
                 plan == null ? null : plan.spellings(), plan == null ? null : plan.lists(), contract, temps);
         TypedSpec goldenOf = g == null ? goldenSide : SqlTextReferee.text(g);
         return Claim.of(new TypedJudgedAtEdge(listenerName, List.of(goldenOf), carried,
@@ -1038,6 +1042,99 @@ public final class SqlTextAtTheDoor {
             }
         }
         return SqlTextReads.enumsOf(ctx, mapping, cls, types);
+    }
+
+    /** The declared property types ({@link Appeal.PropertyTypes}) of every class the frame's query and our rows read
+     *  name -- an object graph's rows are instances of one of them, which the referee finds by the graph's own type --
+     *  each class's own properties, then each superclass's, a derived class's name winning, and the milestoning dates
+     *  Pure generates on a temporal class. A class the model does not hold fails by name. With them, the columns that
+     *  read a String-declared stored property straight from the store: an object graph's such properties, and a
+     *  projection's column whose lambda ends in such a read. */
+    private static Appeal.PropertyTypes propertyTypesOf(com.legend.compiler.element.ModelContext ctx,
+            @Nullable String frameClass, @Nullable TypedSpec query, TypedSpec rowsRead) {
+        Set<String> named = new LinkedHashSet<>();
+        if (frameClass != null) {
+            named.add(frameClass);
+        }
+        List<String> storedReads = new ArrayList<>();
+        java.util.ArrayDeque<TypedSpec> nodes = new java.util.ArrayDeque<>();
+        nodes.add(rowsRead);
+        if (query != null) {
+            nodes.add(query);
+        }
+        while (!nodes.isEmpty()) {
+            TypedSpec n = nodes.poll();
+            classesOf(n.info().type(), named);
+            if (n instanceof com.legend.compiler.spec.typed.TypedProject tp) {
+                // a projection's column whose lambda reads a String-declared stored property straight from the store
+                for (com.legend.compiler.spec.typed.TypedFuncCol col : tp.columns()) {
+                    List<TypedSpec> body = col.fn().body();
+                    if (!body.isEmpty() && body.get(body.size() - 1)
+                            instanceof com.legend.compiler.spec.typed.TypedPropertyAccess pa
+                            && pa.source().info().type()
+                                    instanceof com.legend.compiler.element.type.Type.ClassType owner
+                            && ctx.findProperty(owner.fqn(), pa.property()).filter(
+                                    SqlTextAtTheDoor::stringStored).isPresent()) {
+                        storedReads.add(col.name());
+                    }
+                }
+            }
+            nodes.addAll(n.children());
+        }
+        Map<String, Map<String, String>> classes = new java.util.LinkedHashMap<>();
+        for (String cls : named) {
+            Map<String, String> out = new java.util.LinkedHashMap<>();
+            java.util.ArrayDeque<String> work = new java.util.ArrayDeque<>(List.of(cls));
+            Set<String> seen = new java.util.HashSet<>();
+            while (!work.isEmpty()) {
+                String fqn = work.poll();
+                if (!seen.add(fqn)) {
+                    continue;
+                }
+                com.legend.compiler.element.TypedClass c = ctx.findClass(fqn).orElseThrow(() ->
+                        new IllegalStateException("the door's class '" + fqn + "' is not in the model"));
+                for (com.legend.compiler.element.Property p : c.properties()) {
+                    if (out.putIfAbsent(p.name(), p.type().typeName()) == null && stringStored(p)
+                            && !storedReads.contains(p.name())) {
+                        storedReads.add(p.name());   // an object graph's property, read straight from the store
+                    }
+                }
+                work.addAll(c.superClassFqns());
+            }
+            // the milestoning dates Pure generates on a temporal class (businessDate, processingDate): its members too
+            for (String generated : List.of("businessDate", "processingDate")) {
+                com.legend.compiler.element.type.ExprType member =
+                        com.legend.compiler.element.Temporal.generatedMember(ctx, cls, generated);
+                if (member != null) {
+                    out.putIfAbsent(generated, member.type().typeName());
+                }
+            }
+            classes.put(cls, out);
+        }
+        return new Appeal.PropertyTypes(classes, storedReads);
+    }
+
+    /** Each class {@code t} names, through a generic's arguments, a function's parameters and result, and a relation's
+     *  columns. */
+    private static void classesOf(com.legend.compiler.element.type.@Nullable Type t, Set<String> out) {
+        switch (t) {
+            case com.legend.compiler.element.type.Type.ClassType c -> out.add(c.fqn());
+            case com.legend.compiler.element.type.Type.GenericType g -> g.arguments().forEach(a -> classesOf(a, out));
+            case com.legend.compiler.element.type.Type.FunctionType f -> {
+                f.params().forEach(p -> classesOf(p.type(), out));
+                classesOf(f.result().type(), out);
+            }
+            case com.legend.compiler.element.type.Type.RelationType r -> r.columns().forEach(c -> classesOf(c.type(), out));
+            case null, default -> {
+                // a primitive, an enumeration, a type variable: no class
+            }
+        }
+    }
+
+    /** Whether {@code p} is a stored property declared a String: its read is a column's value. */
+    private static boolean stringStored(com.legend.compiler.element.Property p) {
+        return p instanceof com.legend.compiler.element.Property.Stored
+                && p.type() == com.legend.compiler.element.type.Type.Primitive.STRING;
     }
 
     private static void collectEnums(com.legend.compiler.element.type.@Nullable Type t, Set<String> out) {

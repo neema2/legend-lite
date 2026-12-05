@@ -314,6 +314,9 @@ meta::relational::tests::m2m2r::testProp1
 meta::relational::tests::m2m2r::testProp2
 meta::relational::tests::m2m2r::testProp3
 meta::relational::tests::m2m2r::testProp4
+meta::relational::tests::map::testFilter
+meta::relational::tests::map::testFilterPostMapWithObject
+meta::relational::tests::map::testFilterThenMapAndReturnObject
 meta::relational::tests::map::testSubAggregationMultiLevelJoinString
 meta::relational::tests::mapping::dataType::testSimpleTypeMappingProject
 meta::relational::tests::mapping::dataType::testSimpleTypeMappingProjectNulls
