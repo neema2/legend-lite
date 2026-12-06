@@ -255,3 +255,10 @@ Landing still waits on the independent audit of the round-3 code (started the sa
 20. **Step 1: a String property mapped to a binary column is refused by name in lite's and legend-pure's editions.**
     The user's words: "Refuse binary okay". legend-engine's edition reads the value bare. Nothing in the corpus, PCT
     or the edge goldens reaches it; only the test that pins it does. It is part of register row S484.
+21. **Step 1: the door-parity pins are re-pinned for ruling 1's edition split.** The user's words: "Okay raise it". On
+    both lanes, 16 bodies newly differ beyond the door's style: a property declared String but mapped to an INT
+    column is cast to text in lite's edition and read bare at legend-engine's door (ruling 1, items 8 and 17; register
+    S484). The heavy session confirmed three of the 16 in the corpus's model sources. UNEXPLAINED goes 189 -> 205
+    (DuckDB) and 54 -> 70 (H2), IDENTICAL down by the same 16. The re-pin is written by the update tool on PR #151's
+    final head, with a dated line citing this item. A follow-up: teach door parity that an edition's meaning
+    difference is expected, rather than counting it as unexplained.
