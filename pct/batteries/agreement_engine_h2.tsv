@@ -1,4 +1,4 @@
-# the battery on h2, lite as legend-engine's audience against legend-engine's pinned answers (bazel run //pct:update_batteries): {AGREE=56, BOTH_FAIL=1, DIFFER=2}
+# the battery on h2, lite as legend-engine's audience against legend-engine's pinned answers (bazel run //pct:update_batteries): {AGREE=58, BOTH_FAIL=1, DIFFER=5}
 request	legend-engine	lite	verdict
 col.c01	ROWS:	ROWS:	AGREE
 col.c02	ROWS:	ROWS:	AGREE
@@ -9,6 +9,9 @@ col.i04	REFUSES:indexOf_String_1__String_1__Integer_1__Integer_1_	ROWS:[["Credit
 col.i05	REFUSES:REFUSES_OTHER: couldn't find dynafunction	ERROR:OTHER	BOTH_FAIL
 col.i06	ROWS:	ROWS:	AGREE
 col.i07	ROWS:	ROWS:	AGREE
+col.m01	ROWS:[[1,-1],[2,0],[3,-2],[4,-1],[5,0],[6,1],[7,2]]	ROWS:[[1,2],[2,0],[3,1],[4,2],[5,0],[6,1],[7,2]]	DIFFER
+col.m02	ROWS:	ROWS:	AGREE
+col.m03	ROWS:[[1,2],[2,0],[3,1],[4,2],[5,0],[6,1],[7,2]]	ROWS:[[1,-1],[2,0],[3,-2],[4,-1],[5,0],[6,-2],[7,-1]]	DIFFER
 col.r01	ROWS:	ROWS:	AGREE
 col.r02	ROWS:	ROWS:	AGREE
 col.s01	ROWS:	ROWS:	AGREE
@@ -38,6 +41,8 @@ lit.i03	ROWS:	ROWS:	AGREE
 lit.i04	REFUSES:indexOf_String_1__String_1__Integer_1__Integer_1_	ROWS:[["Credit",2],["Equity",2],["FX",2],["Rates",2]]	DIFFER
 lit.i06	ROWS:	ROWS:	AGREE
 lit.i07	ROWS:	ROWS:	AGREE
+lit.m01	ROWS:[[1,-1],[2,-1],[3,-1],[4,-1],[5,-1],[6,-1],[7,-1]]	ROWS:[[1,2],[2,2],[3,2],[4,2],[5,2],[6,2],[7,2]]	DIFFER
+lit.m02	ROWS:	ROWS:	AGREE
 lit.r01	ROWS:	ROWS:	AGREE
 lit.r02	ROWS:	ROWS:	AGREE
 lit.s01	ROWS:	ROWS:	AGREE

@@ -1,4 +1,4 @@
-# the battery on duckdb, lite as legend-engine's audience against legend-engine's pinned answers (bazel run //pct:update_batteries): {AGREE=57, DIFFER=2}
+# the battery on duckdb, lite as legend-engine's audience against legend-engine's pinned answers (bazel run //pct:update_batteries): {AGREE=62, DIFFER=2}
 request	legend-engine	lite	verdict
 col.c01	ROWS:	ROWS:	AGREE
 col.c02	ROWS:	ROWS:	AGREE
@@ -9,6 +9,9 @@ col.i04	REFUSES:indexOf_String_1__String_1__Integer_1__Integer_1_	ROWS:[["Credit
 col.i05	ROWS:	ROWS:	AGREE
 col.i06	ROWS:	ROWS:	AGREE
 col.i07	ROWS:	ROWS:	AGREE
+col.m01	ROWS:	ROWS:	AGREE
+col.m02	ROWS:	ROWS:	AGREE
+col.m03	ROWS:	ROWS:	AGREE
 col.r01	ROWS:	ROWS:	AGREE
 col.r02	ROWS:	ROWS:	AGREE
 col.s01	ROWS:	ROWS:	AGREE
@@ -38,6 +41,8 @@ lit.i03	ROWS:	ROWS:	AGREE
 lit.i04	REFUSES:indexOf_String_1__String_1__Integer_1__Integer_1_	ROWS:[["Credit",2],["Equity",2],["FX",2],["Rates",2]]	DIFFER
 lit.i06	ROWS:	ROWS:	AGREE
 lit.i07	ROWS:	ROWS:	AGREE
+lit.m01	ROWS:	ROWS:	AGREE
+lit.m02	ROWS:	ROWS:	AGREE
 lit.r01	ROWS:	ROWS:	AGREE
 lit.r02	ROWS:	ROWS:	AGREE
 lit.s01	ROWS:	ROWS:	AGREE
