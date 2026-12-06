@@ -258,13 +258,18 @@ public final class EngineEditionRows implements EditionRows {
         m.put(FunctionId.of(Pure.TO_STRING__ANY_1), java.util.List.of(
                 new WhenTyped(Fact.FIRST_OPERAND_A_FLOAT, Pure.AT_LEGEND_LITE_FLOAT_TEXT_AS_THE_DATABASE.get(0)),
                 new WhenTyped(Fact.FIRST_OPERAND_A_DATE_TIME, Pure.AT_LEGEND_LITE_DATE_TIME_TEXT_AS_THE_DATABASE.get(0))));
-        // toOne: of an operand that is always empty, the operand's SQL null; of one that holds no value or one, no
-        // check (legend-engine's processNoOp; its census class A, SIZE_NOT_MULTIPLICITY: EditionTable.checks until L4)
+        // toOne: of an operand that is always empty, the operand's SQL null; of any other, no check inside a store
+        // query (legend-engine's processNoOp, registered for toOne_T_MANY__T_1_ by function, whatever the operand's
+        // multiplicity: pureToSQLQuery.pure:10793; its census class A, SIZE_NOT_MULTIPLICITY: EditionTable.checks until
+        // L4). Every operand, not only one typed [0..1] (spike theme E, 2026-12-06, S482): the store resolver makes a
+        // [*] or [1] operand a [0..1] read after the type-checker (a filtered to-many, a milestoned navigation, a
+        // LEFT OUTER JOIN's column), which a fact of the typed operand cannot see. Outside a store query it is Pure's own
+        // toOne (OUTSIDE, below).
         m.put(FunctionId.of(Pure.TO_ONE__T_MANY), java.util.List.of(
                 new WhenTyped(Fact.FIRST_OPERAND_ALWAYS_EMPTY, Pure.AT_LEGEND_LITE_TO_ONE_OF_EMPTY_AS_THE_DATABASE.get(0)),
-                new WhenTyped(Fact.FIRST_OPERAND_ZERO_OR_ONE, Pure.AT_LEGEND_LITE_TO_ONE_AS_THE_DATABASE.get(0))));
+                new WhenTyped(Fact.ALWAYS, Pure.AT_LEGEND_LITE_TO_ONE_AS_THE_DATABASE.get(0))));
         m.put(FunctionId.of(Pure.TO_ONE__T_MANY__STRING_1), java.util.List.of(
-                new WhenTyped(Fact.FIRST_OPERAND_ZERO_OR_ONE, Pure.AT_LEGEND_LITE_TO_ONE_AS_THE_DATABASE.get(1))));
+                new WhenTyped(Fact.ALWAYS, Pure.AT_LEGEND_LITE_TO_ONE_AS_THE_DATABASE.get(1))));
         // max and min of two numbers: the database's CASE, never the tie's row of the same overload
         m.put(FunctionId.of(Pure.MAX__NUMBER_1__NUMBER_1), java.util.List.of(
                 new WhenTyped(Fact.ALWAYS, Pure.AT_LEGEND_LITE_MAX_OF_TWO_AS_THE_DATABASE.get(0))));
