@@ -52,7 +52,7 @@ legend-pure's edition), F2 (a branch that only raises -- `fail`, `typeRaise`, `a
 selection, so `adjust(1 - 1, ...)` keeps its date's digits: `PctPlanRoutePrintTest`), F4 (`MixedSelectionDateTimeTest`
 catches no `DataError`). B1: the plan JSON pin behind the characters pin, measured with the ratchet generator
 (`//pct:ratchets`, its output only; no pin edited), numbers in the report.
-Follow-ups, not done (the audit has no F10):
+Follow-ups, not done:
 - **F3.** `WrittenDigits`' message says "after inlining"; facts are also written at the resolver's exit. It labels an
   internal error as phase TYPE.
 - **F5.** `TypedFrom` and other pass-through wrappers are not in `HeldValues.valuesOf`, so a stated root under `from()`
@@ -62,8 +62,9 @@ Follow-ups, not done (the audit has no F10):
 - **F7.** Type `stated`'s memo as `IdentityHashMap`.
 - **F8.** A StrictDate input with `adjust($n, HOURS)`: the raise is cast to TIMESTAMP (the abstract Date) beside a
   DATE-typed arm. Unrun.
-- **F9.** `DatePrecisionStoredTest`'s `now()` check (`contains("T")`) is weak; a Float second below 0.001 gives 5 digits
-  in lite and compiled legend-pure, 4 interpreted.
+- **F9.** `DatePrecisionStoredTest`'s `now()` check (`contains("T")`) is weak.
+- **F10.** A Float second below 0.001 gives 5 digits in lite and in compiled legend-pure, 4 in interpreted legend-pure
+  (negligible).
 
 ## Round 3 (2026-12-05, after the audit of round 2): the fact on the node
 
