@@ -90,3 +90,32 @@ The grows that remain, each reported, none moved (pending the user's word):
 | `SystemJavaEvalLedgerTest.javaEvaluationSurfaceOnlyShrinks` | `SideShapes` 300 (281) | the written road's shapes of a side's rows for the judge |
 | `SystemLiteralJoinCensusTest` | `HostSides` 1 (none) | `writable` reads a fold MESSAGE side as the judge's |
 | `ValueTextCensusTest` | `SideShapes` 1 (0) | as `SideShapes` above |
+
+## The orchestrator's guard round (2026-12-05/06; head cccc8b5d, full run on b8b1d66d)
+
+Supersedes the tables above where they differ.
+
+- Kept on the judge's road, beside the inputs listed in section 1: a side that runs an `execute(...)` where it stands
+  (cause B: `query::qualifier::testWithParameterToClassNestedSelect` passes again), a door's print, and a graph's
+  objects -- in the side, in a let it reads, or in a frame the judges' splice reads (cause G not grown: `SideShapes`
+  and `PrintedSides` are `main`'s again; `JudgePlans.read` has no print or graph arm).
+- F2's catch names the three classes it keeps (`AssertFailed | DataError | LegendCompileException`).
+- The door's templates are read through the parse door the product's queries take (`Compiler.parseQuery`,
+  `Compiler.resolveQuery`); names compared by inlined constants; structural equality by `Objects.equals`; the door's
+  one entry into the order rule is `OrderedAsserts.positionRead`; `BodyDriver` refuses a helper's root by
+  `OrderedAsserts.refuse`.
+- A planner fix found by `//spec:lean_sql_corpus_*` (planning with no preload): a step whose declared statements read
+  the system store registers the catalog ahead of it (`ProgramState.addExtension`).
+
+Moves against `main`'s rosters: H2 `testDataGeneration::tests::testGenerateNecessaryTableColumnsForSingleTable`
+refused -> pass; nothing else. `AssertBarTest`'s `KVN !=` on H2 under the host checker: refused -> pass (its
+expectation per judge, dated). PCT A and B (DuckDB), core, the test runner, compatibility: green.
+
+Guards: green but two. `CoreContractLedgerTest` count 9 1,368 (its pin), count 5's doors 254 (253): the written road's
+entry `PlanMaker.answer` and the door's shared walk `OrderedAsserts.positionRead` in, `OrderedAsserts.refused` out.
+`EdgeOnlyDataTest` `SqlExpr$RowOrder` "by none": still made by the dialect's `LateralExplodeToUnion`, a `SqlRewriter`
+whose make the guard counts as a copy. Shrinks pinned: OneSeam `Edge` 9 -> 8 and `AtAssert` 3 -> 2; JavaEval
+`BodyDriver` 490 -> 489; the corpus's lean SQL `query::qualifier` 11 -> 10 statements (both lanes) and H2
+`testDataGeneration::tests` refused 5 -> 4; the ScanOrder rows of four guards.
+
+Net main lines against `main`: +1,456 -250, net +1,206.
