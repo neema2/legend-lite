@@ -60,7 +60,7 @@ public class Test_LegendLite_RelationFunctions_PCT extends PCTReportConfiguratio
         // invariants at suite teardown (PctCensusGate)
         return PctCensusGate.wrap("Relation", wrapSuite(
                 () -> true,
-                () -> PureTestBuilderInterpreted.buildPCTTestSuite(reportScope, expectedFailures, adapter),
+                () -> WholeFailures.buildPCTTestSuite(reportScope, expectedFailures, adapter),
                 () -> false,
                 Lists.mutable.empty()));
     }

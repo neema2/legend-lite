@@ -90,7 +90,7 @@ final class ChannelBLane {
         // THE EXACT GATE, as the reference lane's (2026-11-03, the walker-deletion program: a floor and two ceilings
         // let a failure change kind, or a body the closed walk refused, pass unseen): every failure a row of the lane's
         // ledger with its text, every row's test failing (ChannelBLedger, ledger.tsv)
-        ChannelBLedger.judge(lane + " " + suite, out, ChannelBLedger.of(lane, suite));
+        ChannelBLedger.judge(lane + " " + suite, out, ChannelBLedger.of(lane, suite), lane);
         // the judge SQL's pins, held where they are measured: the LITE-PCT lane (2026-11-23, item 3's final round: the
         // call sat at the end of each suite's census, after the early return this lane takes since 4fb8ee8b, and the
         // compatibility lanes measure none -- so no lane held the pins, which went stale; a no-op on every other lane)

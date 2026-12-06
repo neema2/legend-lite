@@ -634,8 +634,8 @@ public final class AssertConditions {
         return side.info().multiplicity() instanceof com.legend.compiler.element.type.Multiplicity.Bounded b
                 && b.lower() >= 1 && b.upper() != null && b.upper() <= 1
                 ? new com.legend.compiler.spec.typed.TypedCast(side, side.info().type(),
-                        new com.legend.compiler.element.type.ExprType(side.info().type(),
-                                com.legend.compiler.element.type.Multiplicity.Bounded.ZERO_ONE), false)
+                        new ExprType(side.info().type(), Multiplicity.Bounded.ZERO_ONE),
+                        com.legend.compiler.spec.typed.TypedCast.PURE_CAST)
                 : side;
     }
 
@@ -643,8 +643,8 @@ public final class AssertConditions {
      *  {@code cells} over it (never lowered: the side is bound to those cells). */
     public static TypedSpec valuesOf(TypedSpec side, Type cells) {
         return new com.legend.compiler.spec.typed.TypedCast(side, cells,
-                new com.legend.compiler.element.type.ExprType(cells,
-                        com.legend.compiler.element.type.Multiplicity.Bounded.ZERO_MANY), false);
+                new ExprType(cells, Multiplicity.Bounded.ZERO_MANY),
+                com.legend.compiler.spec.typed.TypedCast.PURE_CAST);
     }
 
     /** {@code collection->contains(value)} over the two sides as they are typed: the membership an

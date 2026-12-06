@@ -292,8 +292,9 @@ class ChannelBEssentialTest {
         assertTrue(trueWireBug == 0,
                 "TRUE wire-bug census grew from ZERO: " + trueWireBug);
         // the EXACT gate (2026-11-03): every failure ledgered with its text, every ledgered test failing
-        ChannelBLedger.judge("Essential", out, ChannelBLedger.of(org.finos.legend.lite.pct.extension.PctBackend.name(),
-                "Essential"));
+        // the reference lane's rows, judged as its lane is (whole unless it is on NotPinnedYet)
+        String lane = org.finos.legend.lite.pct.extension.PctBackend.name();
+        ChannelBLedger.judge("Essential", out, ChannelBLedger.of(lane, "Essential"), lane);
     }
 
     /** The engine's relational essential manifest exclusions (its relational

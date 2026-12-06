@@ -21,16 +21,16 @@ class ChannelBLedgerTest {
         String full = "x".repeat(600) + WORDS + "y".repeat(600);
         ChannelB.Outcome o = new ChannelB.Outcome("t::a", ChannelB.Status.FAIL,
                 full.substring(0, 400) + "…" + full.substring(full.length() - 400), full);
-        // the display does not hold the words; the full text does, and the ledger matches it
+        // the display does not hold the words; the full text does, and a lane not pinned whole yet matches it
         assertTrue(!o.detail().contains(WORDS));
-        ChannelBLedger.judge("s", List.of(o), List.of(new ChannelBLedger.Expected("t::a", WORDS)));
+        ChannelBLedger.judge("s", List.of(o), List.of(new ChannelBLedger.Expected("t::a", WORDS)), "postgres");
     }
 
     @Test
     void aLedgerRowTheFullTextDoesNotHoldStillFails() {
         ChannelB.Outcome o = new ChannelB.Outcome("t::a", ChannelB.Status.FAIL, "other", "other words");
         AssertionError e = assertThrows(AssertionError.class, () -> ChannelBLedger.judge("s", List.of(o),
-                List.of(new ChannelBLedger.Expected("t::a", WORDS))));
+                List.of(new ChannelBLedger.Expected("t::a", WORDS)), "postgres"));
         assertTrue(e.getMessage().contains("FAILS DIFFERENTLY"), e.getMessage());
     }
 
@@ -47,7 +47,7 @@ class ChannelBLedgerTest {
         ChannelB.Outcome o = new ChannelB.Outcome("t::a", ChannelB.Status.ERROR, full, full);
         assertTrue(o.full().contains(error));
         AssertionError e = assertThrows(AssertionError.class, () -> ChannelBLedger.judge("s", List.of(o),
-                List.of(new ChannelBLedger.Expected("t::a", error))));
+                List.of(new ChannelBLedger.Expected("t::a", error)), "duckdb"));
         assertTrue(e.getMessage().contains("THE JUDGES DISAGREE"), e.getMessage());
     }
 
@@ -59,5 +59,29 @@ class ChannelBLedgerTest {
         org.junit.jupiter.api.Assertions.assertEquals(
                 Class.forName("com.legend.testexec.IsolatedRun$JudgesDisagree").getSimpleName() + ": ",
                 ChannelBLedger.DISAGREEMENT);
+    }
+
+    /** On a lane pinned whole, a row is the failure's whole detail, normalized: another failure that contains the row's
+     *  text fails it (the honest-verdicts build's audit, 1g, 2026-12-05). */
+    @Test
+    void aWholeRowIsTheWholeDetail() {
+        ChannelB.Outcome o = new ChannelB.Outcome("t::a", ChannelB.Status.FAIL, "x", "Assert failed\n   at @_0030heh  |  |");
+        ChannelBLedger.judge("s", List.of(o), List.of(new ChannelBLedger.Expected("t::a",
+                "Assert failed<NL>at @_  |  |")), "duckdb");
+        AssertionError e = assertThrows(AssertionError.class, () -> ChannelBLedger.judge("s", List.of(o),
+                List.of(new ChannelBLedger.Expected("t::a", "Assert failed")), "duckdb"));
+        assertTrue(e.getMessage().contains("its whole detail, pinned, is: Assert failed<NL>at @_  |  |"),
+                e.getMessage());
+    }
+
+    /** The lanes not pinned whole yet only shrink ({@link org.finos.legend.lite.pct.NotPinnedYet}), pinned by their names (the confirming audit's S3): 9 on 2026-12-05
+     *  (the honest-verdicts build's audit, 1g: the embedded-server lanes and the cloud lanes; this container captured
+     *  DuckDB, lite's rules on DuckDB, H2 and SQLite). A lane leaves the list with its pins, and this ceiling moves
+     *  down with it; a lane joins only with a dated reason here. */
+    @Test
+    void theNotPinnedYetListOnlyShrinks() {
+        org.junit.jupiter.api.Assertions.assertEquals(List.of("postgres", "mariadb", "mysql", "clickhouse", "trino",
+                "mongodb", "databricks", "snowflake", "bigquery"), org.finos.legend.lite.pct.NotPinnedYet.LANES,
+                "the not-pinned-yet list moved: a lane leaves it with its pins, and this list with it; none joins");
     }
 }

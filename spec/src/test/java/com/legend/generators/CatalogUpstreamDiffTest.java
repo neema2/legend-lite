@@ -319,7 +319,19 @@ class CatalogUpstreamDiffTest {
     // bare %t slot). Both lite-INTERNAL, Pure.EDITIONS_FUNCTIONS and Pure.WRITTEN_IN_PLACE_OF_A_CALL: written by the
     // type-checker alone, in place of the call the code wrote, for an edition's meaning. Upstream has the meaning
     // (legend-pure's printing of a DateTime) and no such names
-    private static final int NOT_UPSTREAM_MAX = 181;
+    // 181 -> 182 (2026-12-05, the honest-verdicts build's part 2, M1; the user's ruling of that day, "Yes on the new
+    // function", docs/records/honest-verdicts-2026-12-05/RULINGS.md on claude/c07-wip-z7trsb, 792e84a9):
+    // meta::legend::lite::castAsDeclared's String target, its own overload (lite-INTERNAL, the normalizer's), so an
+    // edition's row can name it -- a real cast to the declared String in lite's and legend-pure's editions, the wire
+    // cast in legend-engine's; upstream declares no such function. Its one-argument form (value) where the question was
+    // worded (value, type:String[1]): the user's ruling of 2026-12-05, "Yes on cast if it's the same idea we agreed
+    // earlier", RULINGS.md item 8 (9fc5e836), beside item 1
+    // 182 -> 183 (2026-12-05, the honest-verdicts build's confirming audit, S4; the user's ruling "Yes to both +1s",
+    // RULINGS.md item 17): meta::legend::lite::typeAsDeclared's String target, its own overload (lite-INTERNAL, the
+    // normalizer's), so an edition's row can name it -- a String property read through a JOIN from a column of another
+    // kind: the cast to the text in lite's and legend-pure's editions, the bare read in legend-engine's; upstream
+    // declares no such function
+    private static final int NOT_UPSTREAM_MAX = 183;
     private static final int MISSING_MAX = 191;
     private static final int UNREADABLE_MAX = 16;
 

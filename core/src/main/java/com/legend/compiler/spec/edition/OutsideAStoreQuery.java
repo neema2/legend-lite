@@ -33,7 +33,7 @@ public final class OutsideAStoreQuery {
             return acrossTypesAsPure(call, ctx);
         }
         if (pures.equals(EditionRules.CAST)) {
-            return new TypedCast(call.args().get(0), call.info().type(), call.info(), false);
+            return new TypedCast(call.args().get(0), call.info().type(), call.info(), TypedCast.PURE_CAST);
         }
         var fn = ctx.findFunctionById(pures.qualified());
         if (fn.size() != 1) {
