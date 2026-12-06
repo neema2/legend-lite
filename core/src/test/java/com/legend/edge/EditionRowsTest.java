@@ -64,7 +64,12 @@ class EditionRowsTest {
             + " outside a store query")
     void everyAsTheDatabaseFunctionHasPuresOwn() {
         for (var e : new EngineEditionRows().calledFunctions().entrySet()) {
-            assertEquals(e.getKey(), EditionRules.puresOwn(e.getValue()), e.getValue().qualified());
+            // one exception, named: ruling 7's executeInDb (the user, 2026-12-05) is never in a store query and means
+            // legend-engine's own wherever it is called, so outside one it stands for itself (the setup-SQL build's
+            // part 8; the gate of the confirming audit's fixes, 2026-12-06)
+            FunctionId outside = Pure.AT_LEGEND_LITE_EXECUTE_IN_DB_AS_THE_DATABASE_HOLDS.contains(e.getValue())
+                    ? e.getValue() : e.getKey();
+            assertEquals(outside, EditionRules.puresOwn(e.getValue()), e.getValue().qualified());
         }
         assertEquals(EditionRules.CAST, EditionRules.puresOwn(Pure.AT_LEGEND_LITE_CAST_AS_THE_DATABASE.get(0)));
         assertEquals(null, EditionRules.puresOwn(FunctionId.of(Pure.TRIM__STRING_1)));

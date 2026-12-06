@@ -75,6 +75,14 @@ class ForeignSqlTest {
                     () -> ForeignSql.placed(s, "H2", DatabaseType.DuckDB), s);
             assertTrue(e.getMessage().contains("does not read"), e.getMessage());
         }
+        // H2's +, - and * between numbers, the database's to compute (ExecuteInDbDuckDbTest: 'values (41 + 1)'); '/'
+        // and arithmetic on what is no number refused by name (the gate of the confirming audit's fixes, 2026-12-06)
+        assertTrue(sent("insert into T (id) values (41 + 1 * 2 - 3)", DatabaseType.DuckDB,
+                new com.legend.sql.dialect.DuckDb()).contains("41"));
+        for (String s : new String[] {"insert into T values (4 / 2)", "insert into T values ('a' + 1)"}) {
+            assertThrows(com.legend.error.NotImplementedException.class,
+                    () -> ForeignSql.placed(s, "H2", DatabaseType.DuckDB), s);
+        }
         // the session's own temporary table is read
         assertTrue(((SqlDdl.CreateTable) ddl("Create local temporary table T(id INT)")).temporary());
         // six digits, or zeros past them, are kept by the tree's TIMESTAMP

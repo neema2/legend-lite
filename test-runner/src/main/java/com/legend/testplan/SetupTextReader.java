@@ -637,7 +637,7 @@ final class SetupTextReader {
                 do {
                     // a value written as a string: its text, which the test planner checks against its column
                     text.add(peek().kind() == Kind.STRING ? peek().text() : null);
-                    row.add(value());
+                    row.add(sum());
                 } while (acceptPunct(","));
                 texts.add(text);
                 expectPunct(")");
@@ -649,6 +649,40 @@ final class SetupTextReader {
             end();
             return new Read.Insert(new SqlDml.InsertValues(q.schemaText(), q.table().text(), q.quoting(), cols, quotedCols,
                     rows), q.key(), named, texts);
+        }
+
+        /** A row's value with H2's {@code +}, {@code -} and {@code *} between numbers, {@code *} binding tighter: the
+         *  database computes it (an executeInDb's text may carry {@code 41 + 1}; ExecuteInDbDuckDbTest). Only these
+         *  three, which mean the same on every database; {@code /} is refused by name, as H2 divides two whole numbers
+         *  whole where DuckDB does not (the gate of the confirming audit's fixes, 2026-12-06). */
+        SqlExpr sum() {
+            SqlExpr left = product();
+            while (peek().punct("+") || peek().punct("-")) {
+                com.legend.sql.SqlFn op = next().punct("+") ? com.legend.sql.SqlFn.PLUS : com.legend.sql.SqlFn.MINUS;
+                left = SqlExpr.Call.of(op, number(left), number(product()));
+            }
+            if (peek().punct("/")) {
+                throw new Unread("'/' in a value (H2 divides two whole numbers whole, other databases do not)");
+            }
+            return left;
+        }
+
+        private SqlExpr product() {
+            SqlExpr left = value();
+            while (acceptPunct("*")) {
+                left = SqlExpr.Call.of(com.legend.sql.SqlFn.TIMES, number(left), number(value()));
+            }
+            return left;
+        }
+
+        /** {@code e}, an operand of arithmetic, if it is a number or arithmetic of numbers; else refused by name. */
+        private static SqlExpr number(SqlExpr e) {
+            if (e instanceof SqlExpr.IntLit || e instanceof SqlExpr.DecimalLit
+                    || e instanceof SqlExpr.Call c && (c.fn() == com.legend.sql.SqlFn.PLUS
+                            || c.fn() == com.legend.sql.SqlFn.MINUS || c.fn() == com.legend.sql.SqlFn.TIMES)) {
+                return e;
+            }
+            throw new Unread("arithmetic on a value that is not a number");
         }
 
         /** A value of a row: a literal as written, its type its own token's (the database casts it into the column,
