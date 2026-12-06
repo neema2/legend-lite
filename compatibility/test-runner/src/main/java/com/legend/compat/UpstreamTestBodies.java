@@ -121,8 +121,14 @@ public final class UpstreamTestBodies {
         List<TypedSpec> lets = new java.util.ArrayList<>();
         boolean changed = false;
         for (int i = 0; i < out.size(); i++) {
+            List<TypedSpec> withLet = new java.util.ArrayList<>(lets);
+            withLet.add(out.get(i));
+            // (asked through the variable, as an assert reads it: the order rule's answer for a let-bound read, which
+            // leaves a navigation from a picked object to the judge's road)
             if (out.get(i) instanceof com.legend.compiler.spec.typed.TypedLet let
-                    && com.legend.compiler.spec.OrderedAsserts.positionRead(let.value(), lets) == let.value()) {
+                    && com.legend.compiler.spec.OrderedAsserts.positionRead(
+                            new com.legend.compiler.spec.typed.TypedVariable(let.name(), let.value().info()), withLet)
+                            == let.value()) {
                 for (int j = i + 1; j < out.size(); j++) {
                     if (out.get(j) instanceof com.legend.compiler.spec.typed.TypedLet again
                             && again.name().equals(let.name())) {

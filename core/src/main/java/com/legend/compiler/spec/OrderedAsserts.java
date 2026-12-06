@@ -364,7 +364,11 @@ public final class OrderedAsserts {
             // assertEquals(1, $r.n) escaped), its value read with the lets before it, as OrderView follows a let
             for (int i = lets.size() - 1; i >= 0; i--) {
                 if (lets.get(i) instanceof TypedLet l && l.name().equals(v.name())) {
-                    return positionRead(l.value(), lets.subList(0, i));
+                    TypedNativeCall read = positionRead(l.value(), lets.subList(0, i));
+                    // (a read of a to-many navigation from an object already picked -- $firm.employees, firm one row --
+                    // is left to the judge's road, as on main: its exact form waits on TypedFrom being substitutable;
+                    // the orchestrator's option (c), 2026-12-06)
+                    return read != null && fromAPick(read.args().get(0), lets.subList(0, i), 0) ? null : read;
                 }
             }
             return null;
@@ -376,6 +380,26 @@ public final class OrderedAsserts {
             }
         }
         return null;
+    }
+
+    /** Whether {@code s} navigates from an object a read by place picked ({@code $firm.employees}, {@code firm} bound to
+     *  {@code $rows->at(0)}): its properties and the lets that carry it followed down. */
+    private static boolean fromAPick(TypedSpec s, List<TypedSpec> lets, int depth) {
+        if (depth > 32) {
+            return false;
+        }
+        if (s instanceof com.legend.compiler.spec.typed.TypedPropertyAccess pa) {
+            return fromAPick(pa.source(), lets, depth + 1);
+        }
+        if (s instanceof com.legend.compiler.spec.typed.TypedVariable v) {
+            for (int i = lets.size() - 1; i >= 0; i--) {
+                if (lets.get(i) instanceof TypedLet l && l.name().equals(v.name())) {
+                    return fromAPick(l.value(), lets.subList(0, i), depth + 1);
+                }
+            }
+            return false;
+        }
+        return s instanceof TypedNativeCall c && POSITION.contains(c.callee().qualifiedName());
     }
 
     /** The planner's answer at an order-dependent assert: a TYPE-phase refusal naming the two fixes. */
