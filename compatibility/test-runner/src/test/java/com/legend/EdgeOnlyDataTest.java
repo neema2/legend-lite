@@ -230,7 +230,46 @@ class EdgeOnlyDataTest {
         String name = owner.getName();
         return unit.getMethodCallsFromSelf().stream().anyMatch(c -> c.getTargetOwner().getName().equals(name))
                 || unit.getFieldAccesses().stream().anyMatch(f -> f.getTargetOwner().getName().equals(name))
-                || unit.getInstanceofChecks().stream().anyMatch(i -> i.getRawType().getName().equals(name));
+                || unit.getInstanceofChecks().stream().anyMatch(i -> i.getRawType().getName().equals(name))
+                || switchesOn(unit, owner);
+    }
+
+    /** Whether {@code unit} matches a value against {@code owner} in a pattern switch: a {@code typeSwitch} case naming
+     *  it, or the cast to it a pattern's binding makes. ArchUnit records neither (an {@code invokedynamic}'s bootstrap
+     *  arguments and a checkcast), so the method's bytecode is read (the orchestrator, 2026-12-06, after the audit:
+     *  {@code case SqlExpr.RowOrder ignored -> new SqlExpr.RowOrder(null)} is a rebuild, UnqualifyPivotArgs's). */
+    static boolean switchesOn(JavaCodeUnit unit, JavaClass owner) {
+        var source = unit.getOwner().getSource();
+        if (source.isEmpty()) {
+            return false;
+        }
+        byte[] bytes;
+        try (var in = source.get().getUri().toURL().openStream()) {
+            bytes = in.readAllBytes();
+        } catch (IOException e) {
+            throw new java.io.UncheckedIOException(e);
+        }
+        String descriptor = "L" + owner.getName().replace('.', '/') + ";";
+        for (java.lang.classfile.MethodModel m : java.lang.classfile.ClassFile.of().parse(bytes).methods()) {
+            if (!m.methodName().equalsString(unit.getName()) || m.code().isEmpty()) {
+                continue;
+            }
+            for (java.lang.classfile.CodeElement e : m.code().get()) {
+                if (e instanceof java.lang.classfile.instruction.TypeCheckInstruction t
+                        && t.opcode() == java.lang.classfile.Opcode.CHECKCAST
+                        && t.type().asSymbol().descriptorString().equals(descriptor)) {
+                    return true;
+                }
+                if (e instanceof java.lang.classfile.instruction.InvokeDynamicInstruction indy
+                        && indy.bootstrapMethod().owner().descriptorString()
+                                .equals("Ljava/lang/runtime/SwitchBootstraps;")
+                        && indy.bootstrapArgs().stream().anyMatch(a -> a instanceof java.lang.constant.ClassDesc c
+                                && c.descriptorString().equals(descriptor))) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     static Who who(JavaAccess<?> use, JavaClass owner) {
@@ -457,7 +496,8 @@ class EdgeOnlyDataTest {
                 com.legend.sql.PlantedEdgeOnlyMir.Node.class, com.legend.sql.PlantedEdgeOnlyMir.Made.class,
                 com.legend.sql.PlantedEdgeOnlyMir.Shared.class, com.legend.sql.PlantedEdgeOnlyMir.Kind.class,
                 com.legend.sql.PlantedEdgeOnlyMir.Ruled.class, com.legend.sql.PlantedEdgeOnlyMir.Fresh.class,
-                com.legend.sql.PlantedEdgeOnlyMir.Rebuilt.class, com.legend.sql.PlantedDecidingRewriter.class,
+                com.legend.sql.PlantedEdgeOnlyMir.Rebuilt.class, com.legend.sql.PlantedEdgeOnlyMir.Switched.class,
+                com.legend.sql.PlantedDecidingRewriter.class,
                 com.legend.edge.PlantedEdgeOnlyMirMaker.class);
         String p = "com.legend.sql.PlantedEdgeOnlyMir$";
         assertEquals(new TreeSet<>(Set.of(
@@ -466,9 +506,11 @@ class EdgeOnlyDataTest {
                 "component " + p + "Shared#template: by the edge",
                 "constant " + p + "Kind.RAW: by the edge",
                 "component " + p + "Ruled#copied: by none",
-                "variant " + p + "Rebuilt: by none")), found(planted, Set.of("com.legend.sql")),
+                "variant " + p + "Rebuilt: by none",
+                "variant " + p + "Switched: by none")), found(planted, Set.of("com.legend.sql")),
                 "J28's shape (a variant the edge alone makes) and J31's (a field and a constant the edge alone reads);"
                         + " a rewriter's read to decide a use (Ruled#flag), its read only to rebuild a copy (Ruled#copied);"
-                        + " a rewriter's make from nothing a make (Fresh), its make of what it read a copy (Rebuilt)");
+                        + " a rewriter's make from nothing a make (Fresh), its make of what it read a copy (Rebuilt, and"
+                        + " Switched, matched by a pattern switch)");
     }
 }

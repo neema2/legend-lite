@@ -312,7 +312,8 @@ public final class OrderedAsserts {
     }
 
     /** The first single-position read under {@code side} ({@link #isPositionRead}), or null. A lambda's body is its own
-     *  (its parameters are values the walk cannot see), and an {@code assertError}'s is not walked. */
+     *  (its parameters are values the walk cannot see), and an {@code assertError}'s is not walked; a variable is followed
+     *  to the let of {@code lets} that binds it. */
     public static @com.legend.base.Nullable TypedNativeCall positionRead(TypedSpec side, List<TypedSpec> lets) {
         if (NativeFn.ContextOwner.of(Calls.calleeIdOf(side)).orElse(null) == NativeFn.ContextOwner.ASSERT_ERROR) {
             // an assertError's lambda: its asserts are the thing that must fail
@@ -322,6 +323,16 @@ public final class OrderedAsserts {
             return (TypedNativeCall) side;
         }
         if (side instanceof TypedLambda) {
+            return null;
+        }
+        if (side instanceof com.legend.compiler.spec.typed.TypedVariable v) {
+            // a read bound by a let the side reads (the audit's MUST-FIX 4, 2026-12-06: |let r = X.all()->at(0);
+            // assertEquals(1, $r.n) escaped), its value read with the lets before it, as OrderView follows a let
+            for (int i = lets.size() - 1; i >= 0; i--) {
+                if (lets.get(i) instanceof TypedLet l && l.name().equals(v.name())) {
+                    return positionRead(l.value(), lets.subList(0, i));
+                }
+            }
             return null;
         }
         for (TypedSpec k : side.children()) {

@@ -303,7 +303,8 @@ public final class UpstreamTestBodies {
         for (int i : at) {
             com.legend.compiler.spec.typed.TypedNativeCall read = java.util.Objects.requireNonNull(readAt.get(i));
             Long index = indexOf(read);
-            if (index == null) {
+            if (index == null || !contains(body.get(i), read)) {
+                // (a read a let binds, not the assert's own: left as written, the refusal's)
                 return null;
             }
             List<TypedSpec> args = Calls.argsOf(body.get(i));
@@ -356,32 +357,67 @@ public final class UpstreamTestBodies {
             // the last row beside rows at other places: their places are relative to each other
             return null;
         }
+        // a read at place i holds only where the rows reach i: Pure's at(i) over fewer rows fails (the audit, 2026-12-06)
+        long furthest = conditions.keySet().stream().mapToLong(Long::longValue).max().orElse(0L);
+        List<TypedSpec> reach = furthest >= 1 ? List.of(sizeAtLeast(specs, source, furthest + 1)) : List.of();
         if (conditions.size() == 1) {
             List<TypedSpec> all = conditions.values().iterator().next();
-            return List.of(atLeast(specs, source, all, 1));
+            List<TypedSpec> out = new java.util.ArrayList<>(reach);
+            out.add(atLeast(specs, source, all, 1));
+            return out;
         }
         if (!equalities) {
             return null;
         }
         // several indices: equalities of the same projections, in the same order, at every index
-        List<TypedSpec> first = projections.values().iterator().next();
+        Object first = valueKey(projections.values().iterator().next());
         for (List<TypedSpec> p : projections.values()) {
-            if (!p.equals(first)) {
+            if (!same(valueKey(p), first)) {
                 return null;
             }
         }
-        // each distinct tuple of written values, and how many indices wrote it
-        java.util.Map<List<TypedSpec>, List<Long>> tuples = new java.util.LinkedHashMap<>();
+        // each distinct tuple of written values (by value: where a value was written is not part of it), and how many
+        // indices wrote it
+        java.util.Map<Object, List<Long>> tuples = new java.util.LinkedHashMap<>();
         for (var e : values.entrySet()) {
-            tuples.computeIfAbsent(e.getValue(), k -> new java.util.ArrayList<>()).add(e.getKey());
+            tuples.computeIfAbsent(valueKey(e.getValue()), k -> new java.util.ArrayList<>()).add(e.getKey());
         }
-        List<TypedSpec> out = new java.util.ArrayList<>();
+        List<TypedSpec> out = new java.util.ArrayList<>(reach);
         for (var tuple : tuples.entrySet()) {
             List<TypedSpec> held = java.util.Objects.requireNonNull(conditions.get(tuple.getValue().get(0)));
             int count = tuple.getValue().size();
             out.add(atLeast(specs, source, held, count));
         }
         return out;
+    }
+
+    /** {@code n} as a value, without where it was written: a native call by its function and its arguments' values, a
+     *  list by its elements', {@code ^TDSNull()} as one value (its construction's place set aside), anything else as it
+     *  is (a literal's record is its value). */
+    private static Object valueKey(Object n) {
+        if (n instanceof List<?> list) {
+            return list.stream().map(UpstreamTestBodies::valueKey).toList();
+        }
+        if (n instanceof com.legend.compiler.spec.typed.TypedNativeCall c) {
+            return List.of("call", c.callee().qualifiedName(), valueKey(c.args()));
+        }
+        if (n instanceof com.legend.compiler.spec.typed.TypedCollection c) {
+            return List.of("list", valueKey(c.elements()));
+        }
+        if (n instanceof com.legend.compiler.spec.typed.TypedNewInstance && n instanceof TypedSpec t
+                && t.info().type() instanceof Type.ClassType ct
+                && ct.fqn().equals(com.legend.compiler.element.type.PlatformTypes.TDS_NULL_FQN)) {
+            return "TDSNull";
+        }
+        return n;
+    }
+
+    /** {@code assert($source->size() >= count)}. */
+    private static TypedSpec sizeAtLeast(com.legend.compiler.spec.SpecCompiler specs, TypedSpec source, long count) {
+        java.util.Map<String, com.legend.compiler.element.type.ExprType> bindings = new java.util.LinkedHashMap<>();
+        bindings.put("lite__rows", source.info());
+        return typedTemplate(specs, "assert($lite__rows->size() >= " + count + ")", bindings,
+                java.util.Map.of("lite__rows", source));
     }
 
     /** The name the row a position read stands for is bound to in the conditions. */

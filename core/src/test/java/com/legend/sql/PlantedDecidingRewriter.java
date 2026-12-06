@@ -25,6 +25,14 @@ public final class PlantedDecidingRewriter extends SqlRewriter {
         return n instanceof PlantedEdgeOnlyMir.Rebuilt ? new PlantedEdgeOnlyMir.Rebuilt() : n;
     }
 
+    /** A make of what a pattern switch matched (a copy), as {@code UnqualifyPivotArgs} rebuilds a row order. */
+    public static PlantedEdgeOnlyMir.Node switched(PlantedEdgeOnlyMir.Node n) {
+        return switch (n) {
+            case PlantedEdgeOnlyMir.Switched ignored -> new PlantedEdgeOnlyMir.Switched();
+            default -> n;
+        };
+    }
+
     /** A rebuild: both read to make the record again. */
     public static PlantedEdgeOnlyMir.Ruled rebuild(PlantedEdgeOnlyMir.Ruled r) {
         return new PlantedEdgeOnlyMir.Ruled(r.flag(), r.copied());

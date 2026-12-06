@@ -55,7 +55,9 @@ class OrderedAssertsTest {
     void aPositionReadOfUnsortedRowsIsRefused() {
         for (String q : List.of("|assertEquals(1, x::A.all().n->at(0))", "|assertEquals(1, x::A.all()->first().n)",
                 "|assert(x::A.all()->at(1).n == 2)", "|let r = x::A.all(); assertEquals(1, $r->at(0).n);",
-                "|assertEquals(1, x::A.all().n->head())", "|assertEquals(1, x::A.all().n->last())")) {
+                "|assertEquals(1, x::A.all().n->head())", "|assertEquals(1, x::A.all().n->last())",
+                // a read a let binds (the audit's MUST-FIX 4, 2026-12-06)
+                "|let r = x::A.all()->at(0); assertEquals(1, $r.n);")) {
             ModelException e = assertThrows(ModelException.class, () -> refuse(q), q);
             assertTrue(e.getMessage().contains("reads one value by its place")
                     && e.getMessage().contains("sort the rows, or ask whether some row holds the condition"),
