@@ -12,6 +12,7 @@ A number is taken here before a branch writes it.
 | S481 | `claude/honest-verdicts-build-f4703r` (step 1; CLOSED by the fold if it lands: the gap is fixed and the row deleted) | a String property read through a JOIN from a column of another kind (the join-path gap, RULINGS item 17); was written as S478 on 0a98e994, renumbered 2026-12-06 |
 | S482 | `claude/product-fixes-f4703r` | KNOWN gap: a toOne in model code (qualifier bodies, constraints, a milestoning filter, tdsContains) raises at legend-engine's door, where legend-engine would read it as a no-op; no corpus verdict moved |
 | S483 | `claude/product-fixes-f4703r` | MariaDB: a toOne() check in an untaken if-branch inside a window query raises (its raise's subquery is evaluated outside the branch); a pass on main, a MariaDB expected failure (PCT relation testExtendLeadAdjustDerivedOffset) |
+| S484 | `claude/honest-verdicts-build-f4703r` (step 1) | ruling 1's split (RULINGS items 8 and 17): a String property mapped to a column of another kind, plain or through a join, reads the text in lite's and legend-pure's editions (a cast; a BIT as `true`/`false`; a binary column refused by name) where legend-engine reads the value bare; found missing by PR #151's final audit |
 | S129 (amended, no new row) | `claude/fix-let-order-f4703r` | a read let around a database effect: one value at the let's turn, the rest refused by name |
 
-Next free: S484.
+Next free: S485.
