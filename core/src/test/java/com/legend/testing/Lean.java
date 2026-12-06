@@ -53,16 +53,16 @@ public final class Lean {
      *  as the door does. Until build 4 a test read the edition off the style ({@code editionOf}, through the planner's
      *  {@code Edition}); the style is connection data now, and legend-pure's and legend-engine's are one value, so a test
      *  names its door. The product's is {@link #LITE}; the edge's doors are the edge tests' ({@code testing.EdgeDoors}). */
-    public record Door(com.legend.model.ConnectionData data,
+    public record Door(com.legend.model.@com.legend.base.Nullable ConnectionData data,
             java.util.function.UnaryOperator<com.legend.TypedQuery> admit) {
         /** lite's own door: the product's connection data, the code as the product types it (lite's edition). */
-        public static final Door LITE = new Door(com.legend.model.ConnectionData.DECLARED,
+        public static final Door LITE = new Door(null,
                 java.util.function.UnaryOperator.identity());
 
         /** {@code typed} as this door admits it, on this door's connection data (handed with the query's connections,
          *  2026-12-06: the plan's style until then). */
         public com.legend.TypedQuery typed(com.legend.TypedQuery typed) {
-            return admit.apply(typed).withConnectionData(data);
+            return data == null ? admit.apply(typed) : admit.apply(typed).withConnectionData(data);
         }
     }
 
@@ -71,7 +71,7 @@ public final class Lean {
      *  for this run and closed after it. */
     public static Result runAt(String model, String query, @com.legend.base.Nullable String runtime,
             com.legend.testbackend.TestBackend backend, Door door) {
-        try (Connection c = backend.open(door.data())) {
+        try (Connection c = backend.open(door.data() == null ? com.legend.model.ConnectionData.DECLARED : door.data())) {
             return runAt(model, query, runtime, c, door);
         } catch (java.sql.SQLException e) {
             throw new IllegalStateException(e);

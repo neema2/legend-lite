@@ -97,8 +97,8 @@ public final class ProgramState {
 
     /** The data of the program's connection (its session settings: a statement routed off the program's own
      *  database, to its catalog, is written on them; 2026-12-06, a planner's style until then). */
-    public com.legend.model.ConnectionData connectionData() {
-        return com.legend.Compiler.executesOn(query.context(), runtime).data();
+    public java.util.List<com.legend.model.ConnectionData.SessionSetting> connectionSettings() {
+        return com.legend.Compiler.executesOn(query.context(), runtime).sessionSettings();
     }
 
     /** The program's target. */

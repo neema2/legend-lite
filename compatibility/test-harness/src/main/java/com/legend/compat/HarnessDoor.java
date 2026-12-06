@@ -42,7 +42,7 @@ public enum HarnessDoor {
     // 2026-12-04; until then spelled here a second way, the same expression)
     LITE(typed -> typed, typed -> typed, e -> com.legend.testexec.LiteWords.caught(e), query -> null,
             (query, runtime) -> query,
-            com.legend.model.ConnectionData.DECLARED, Edge.NONE, EnumSet.allOf(JudgeMode.class), JudgeMode.BOTH),
+            null, Edge.NONE, EnumSet.allOf(JudgeMode.class), JudgeMode.BOTH),
     // legend-pure's door: a body read as legend-pure's tests read it (the edge's test-body door, B3 step 2, 2026-11-24),
     // a query's comparisons across types answered Pure's way, legend-pure's words, a final print lifted (a value's too),
     // legend-pure's style (UPSTREAM, in the harness's dialects where its setup SQL is H2's), the compatibility edge, the
@@ -85,13 +85,13 @@ public enum HarnessDoor {
     private final Function<Throwable, String> words;
     private final Lift lifts;
     private final Send sends;
-    private final com.legend.model.ConnectionData connectionData;
+    private final com.legend.model.@Nullable ConnectionData connectionData;
     private final Edge edge;
     private final Set<JudgeMode> judges;
     private final JudgeMode judge;
 
     HarnessDoor(UnaryOperator<TypedQuery> admitsBody, UnaryOperator<TypedQuery> admitsQuery,
-            Function<Throwable, String> words, Lift lifts, Send sends, com.legend.model.ConnectionData connectionData,
+            Function<Throwable, String> words, Lift lifts, Send sends, com.legend.model.@Nullable ConnectionData connectionData,
             Edge edge, Set<JudgeMode> judges, JudgeMode judge) {
         this.admitsBody = admitsBody;
         this.admitsQuery = admitsQuery;
@@ -153,13 +153,19 @@ public enum HarnessDoor {
      *  assert's argument taken off (the print rule, 2026-11-28: {@code compat.UpstreamPrints.marked}); on this door's
      *  connection data ({@link #connectionData}: handed with the body's connections, 2026-12-06). */
     public TypedQuery admittedBody(TypedQuery typed, Harness harness) {
-        return edge.marks().apply(harness).apply(admitsBody.apply(typed)).withConnectionData(connectionData);
+        return onConnectionData(edge.marks().apply(harness).apply(admitsBody.apply(typed)));
     }
 
     /** A query (a PCT case) as this door admits each comparison across types in it (B3 step 5, the one equality), on
      *  this door's connection data. */
     public TypedQuery admittedQuery(TypedQuery typed) {
-        return admitsQuery.apply(typed).withConnectionData(connectionData);
+        return onConnectionData(admitsQuery.apply(typed));
+    }
+
+    /** {@code typed} on this door's connection data: a compatibility door's overlays its connections (legend-engine's
+     *  H2 settings, its test connection's name); lite's own door hands the connections as the model declares them. */
+    private TypedQuery onConnectionData(TypedQuery typed) {
+        return connectionData == null ? typed : typed.withConnectionData(connectionData);
     }
 
     /** Any error of a case in this door's words. */
@@ -180,7 +186,7 @@ public enum HarnessDoor {
      *  opened with, and the name an object reference gives a connection (2026-12-06, the user: "yes put settings on the
      *  connection"; a plan style until then). Handed with a body's or a query's connections where this door admits
      *  it; a harness opens its sessions on its settings. */
-    public com.legend.model.ConnectionData connectionData() {
+    public com.legend.model.@Nullable ConnectionData connectionData() {
         return connectionData;
     }
 

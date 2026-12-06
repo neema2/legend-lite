@@ -55,7 +55,23 @@ public record ConnectionDefinition(
             DatabaseType databaseType, ConnectionSpecification specification, AuthenticationSpec authentication,
             List<String> rowMappers) {
         this(qualifiedName, storeName, databaseType, specification, authentication, rowMappers,
-                ConnectionData.DECLARED);
+                new ConnectionData(List.of(), modelName(qualifiedName)));
+    }
+
+    /** The name a project resolves this connection by (2026-12-06, the user: "if there is a feature in engine that
+     *  people use - why dont we have a cheap version of that in the product too"): an element's path, or, for a
+     *  connection written inside a runtime (no element of its own, hoisted under the reserved {@code runtime$store$id}
+     *  name), where the runtime writes it -- {@code runtime[store: id]}, as its grammar does
+     *  ({@code connections: [ store: [ id: ... ] ]}). Never its details: no host, port, database, user or credential. */
+    public static String modelName(String qualifiedName) {
+        String[] parts = qualifiedName.split("\\$", -1);
+        if (parts.length == 1) {
+            return qualifiedName;
+        }
+        if (parts.length != 3 || parts[0].isEmpty() || parts[1].isEmpty() || parts[2].isEmpty()) {
+            throw new IllegalStateException("a connection's reserved name is runtime$store$id: " + qualifiedName);
+        }
+        return parts[0] + "[" + parts[1] + ": " + parts[2] + "]";
     }
 
     /** This connection with a door's {@code data} (an overlay of the door's model, never the model's text). */

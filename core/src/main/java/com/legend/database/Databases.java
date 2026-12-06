@@ -84,13 +84,19 @@ public final class Databases {
      *  for each use (a dialect holds state while it writes). The planner's one read of a connection's settings
      *  (2026-12-06: until then a PlanStyle the planner was handed). */
     public static SqlDialect dialect(Target target) {
-        return dialect(target.type(), settings(target.data()));
+        return dialect(target.type(), settings(target.sessionSettings()));
     }
 
     /** A connection's session settings as its dialect reads them: the product's where it declares none. */
-    public static java.util.List<SqlDialect.Setting> settings(com.legend.model.ConnectionData data) {
-        return data.sessionSettings().isEmpty() ? PRODUCT_SETTINGS : data.sessionSettings().stream()
+    public static java.util.List<SqlDialect.Setting> settings(
+            java.util.List<com.legend.model.ConnectionData.SessionSetting> settings) {
+        return settings.isEmpty() ? PRODUCT_SETTINGS : settings.stream()
                 .map(s -> new SqlDialect.Setting(s.name(), s.value())).toList();
+    }
+
+    /** {@link #settings(java.util.List)} of {@code data}'s. */
+    public static java.util.List<SqlDialect.Setting> settings(com.legend.model.ConnectionData data) {
+        return settings(data.sessionSettings());
     }
 
     /** The dialect a query on {@code type} is planned and executed with, on a connection whose session settings are

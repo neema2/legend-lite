@@ -196,8 +196,8 @@ public final class DoorParity {
             return new Result(test, Verdict.DOOR_REFUSES, List.of(), List.of(), List.of(), refusal(e));
         }
         // the door's connection data, which its admitted body carries (2026-12-06: its options' style until then)
-        ConnectionData style = runtime == null ? ConnectionData.DECLARED
-                : com.legend.Compiler.executesOn(door.context(), runtime).data();
+        com.legend.database.Target target = com.legend.Compiler.executesOn(door.context(), runtime);
+        ConnectionData style = new ConnectionData(target.sessionSettings(), target.objectReferenceName());
         Planned productPlan;
         String against = "";
         try {

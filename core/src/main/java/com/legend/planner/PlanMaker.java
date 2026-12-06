@@ -151,7 +151,7 @@ public final class PlanMaker {
             com.legend.executionplan.DatabaseType runsOn = ConnectionPlans.type(decided.target().type());
             ExecutionPlan.Target catalog = SystemCatalog.forQuery(l.ctx(), runsOn);
             return ExecutionPlan.reading(declarations(declared, l.ctx()), stampedIfRead(typed(l.root(),
-                    EnumValueTables.apply(l.plan()), SystemCatalog.dialect(runsOn, decided.target().data()), catalog), st.reads().ownStamp()));
+                    EnumValueTables.apply(l.plan()), SystemCatalog.dialect(runsOn, decided.target().sessionSettings()), catalog), st.reads().ownStamp()));
         }
         // an enumeration parameter compared with a mapped column: through that place's value table; each data: source
         // read as the target's database takes it, by the statement itself (the JSON pass, 2026-11-11)
@@ -427,7 +427,7 @@ public final class PlanMaker {
         com.legend.executionplan.DatabaseType runsOn = ConnectionPlans.type(decided.target().type());
         // a program routed to the system store is written in its catalog's dialect, whatever database holds the user's
         // data (B4, 2026-11-11: the runtime's own in process, DuckDB's for a server)
-        SqlDialect dialect = systemRouted ? SystemCatalog.dialect(runsOn, decided.target().data()) : decided.dialect();
+        SqlDialect dialect = systemRouted ? SystemCatalog.dialect(runsOn, decided.target().sessionSettings()) : decided.dialect();
         // the test door's target carries no setup (R17 C6), and names the process's CATALOG where the body reads the
         // metamodel store (M10a: the system tables keep their names there; the program's own seed step registers the
         // model's rows, below); a product program reading the store alone runs on the process's catalog, the model's
@@ -774,7 +774,7 @@ public final class PlanMaker {
 
     /** The dialect a statement {@code routed} (or on the program's own target, null) is written in. */
     private static SqlDialect dialectOn(ProgramState state, ExecutionPlan.@Nullable Target routed) {
-        return routed != null ? SystemCatalog.dialect(systemEngine(routed), state.connectionData()) : state.dialect();
+        return routed != null ? SystemCatalog.dialect(systemEngine(routed), state.connectionSettings()) : state.dialect();
     }
 
     /** What {@code st} ANSWERS, its staged relations placed before it: a value the program wrote (a constant), a test's

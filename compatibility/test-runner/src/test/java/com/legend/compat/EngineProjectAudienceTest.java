@@ -46,8 +46,11 @@ class EngineProjectAudienceTest {
         // style until then)
         com.legend.TypedQuery admitted = audience.admitted(com.legend.Compiler.query(
                 com.legend.Compiler.compileModel(MODEL), "|1"));
-        assertSame(PureText.ENGINE_CONNECTION_DATA,
-                com.legend.Compiler.executesOn(admitted.context(), "q::RT").data());
+        com.legend.database.Target target = com.legend.Compiler.executesOn(admitted.context(), "q::RT");
+        org.junit.jupiter.api.Assertions.assertEquals(PureText.ENGINE_CONNECTION_DATA.sessionSettings(),
+                target.sessionSettings());
+        org.junit.jupiter.api.Assertions.assertEquals(PureText.ENGINE_CONNECTION_DATA.objectReferenceName(),
+                target.objectReferenceName());
         // judged by the host: rule 4 of the compatibility program's rules of record, held where the judge is chosen since
         // the one-edition program's L8 (2026-12-02, census C26; the test planner asked the style until then)
         org.junit.jupiter.api.Assertions.assertEquals(com.legend.testplan.PlanningOptions.JudgeMode.HOST,

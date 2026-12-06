@@ -190,7 +190,10 @@ public record PlanEnv(ModelContext ctx, @Nullable String runtimeFqn,
      *  a planner parameter until then): a connection lite declares names none, legend-engine's doors' connection its
      *  tests' declared connection. None where the environment names no runtime (no connection, nothing named). */
     private String objectReferenceConnection() {
-        return runtimeFqn == null ? ""
-                : com.legend.Compiler.executesOn(ctx, runtimeFqn).data().objectReferenceName();
+        if (runtimeFqn == null) {
+            throw new com.legend.error.NotImplementedException("an object reference names the connection it was read"
+                    + " from, and this planning names no runtime");
+        }
+        return com.legend.Compiler.executesOn(ctx, runtimeFqn).objectReferenceName();
     }
 }

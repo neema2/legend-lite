@@ -162,7 +162,7 @@ public final class BodyDriver {
             com.legend.database.Target bodys = com.legend.Compiler.executesOn(ctx(), runtimeFqn());
             com.legend.planner.PlanEnv p = from == to ? plan : plan.withDialect(com.legend.database.Databases.dialect(
                     to != null ? com.legend.planner.ConnectionPlans.model(to) : bodys.type(),
-                    com.legend.database.Databases.settings(bodys.data())));
+                    com.legend.database.Databases.settings(bodys.sessionSettings())));
             return new ExecEnv(p, other, options, verdictBatch, failureMessage, verdictIds);
         }
 

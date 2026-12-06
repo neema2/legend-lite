@@ -35,9 +35,9 @@ public final class SystemCatalog {
      *  engine's ({@link #engine}), on the session settings of the
      *  runtime's connection ({@code data}: an in-process catalog is the runtime's own database). */
     public static com.legend.sql.dialect.SqlDialect dialect(com.legend.executionplan.DatabaseType runtime,
-            com.legend.model.ConnectionData data) {
+            java.util.List<com.legend.model.ConnectionData.SessionSetting> settings) {
         return com.legend.database.Databases.dialect(ConnectionPlans.model(engine(runtime)),
-                com.legend.database.Databases.settings(data));
+                com.legend.database.Databases.settings(settings));
     }
 
     /**
