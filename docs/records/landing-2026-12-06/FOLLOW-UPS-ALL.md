@@ -104,6 +104,8 @@ The first version of this page was built only from the three per-PR follow-up fi
 | | - `readsActivities` matches the property by name. | | |
 | 5 | **The product's temporary table on H2** is written `Create Temporary Table`, which H2 makes GLOBAL, so it is visible to other sessions. That can be a wrong answer under concurrency. Predates 2B. | 2B §3 | NO |
 
+| 5b | **SQLite: a cast of a non-ISO text to a date is silently NULL.** `DATE '2015-8-15'` or `CAST('2015-8-15' AS DATE)` in raw setup text is read into a cast to DATE. SQLite's cast arm writes it `date('2015-8-15')`, which is NULL, and the GLOB CHECK admits NULL. The same holds for any product cast of a non-ISO text to DATE on SQLite. A bare string cell is refused loudly by the CHECK. Found by 2B's worker, 2026-12-06. No SQLite corpus lane. | 2B fix-batch audit | NO |
+
 ## Tier 2: loud but real (15)
 
 | # | What | Source | Plan |
