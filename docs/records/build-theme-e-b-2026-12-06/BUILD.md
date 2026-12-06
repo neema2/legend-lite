@@ -63,7 +63,7 @@ counted until it is deleted (B1a's N7):
 **Other pins, all shrinks:** `JavaEvalLedgerTest`'s `BodyPlanner` 289 -> 272; `SystemJavaEvalLedgerTest`'s `BodyDriver`
 489 -> 485 (the flags no longer handed to the planning half, and the unread frame accessor).
 
-**Main code:** +521 -294 lines. Most of it is the typed records the type-checker now writes. Tests, tools and records:
+**Main code:** +521 -297 lines. Most of it is the typed records the type-checker now writes. Tests, tools and records:
 +293 -181.
 
 ## What changed
