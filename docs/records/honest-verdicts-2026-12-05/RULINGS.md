@@ -262,3 +262,12 @@ Landing still waits on the independent audit of the round-3 code (started the sa
     (DuckDB) and 54 -> 70 (H2), IDENTICAL down by the same 16. The re-pin is written by the update tool on PR #151's
     final head, with a dated line citing this item. A follow-up: teach door parity that an edition's meaning
     difference is expected, rather than counting it as unexplained.
+22. **Piece 2A: a read by place of a raw SQL text's rows (or a catalog read's rows) is left as on main for now, and becomes a follow-up.**
+    - The user's words, 2026-12-06: "Put it as yet another follow-up, the list is getting very long".
+    - Before that, they asked: "can we do the right thing in lite, but in upstream compatibility modes match what upstream does?"
+    - Ruling 5's refusal leaves out `executeInDb(...)`, `executeInDbToTDS(...)` and `fetchDb*MetaData(...)` rows read by place (`OrderedAsserts.readsARawGrid`), in every edition, as on main. The final audit found this exemption was the orchestrator's, not ruled.
+    - **What was measured.** Removing the exemption everywhere touches 3 tests. Each reads a result of exactly one row, with no ORDER BY:
+      - `TaggedListProgramTest`, refused;
+      - the corpus's `testFetchDbPrimaryKeysMetaData`, refused on both lanes;
+      - `testExecuteInDbToTDS`, which fails on H2 because the door's rewrite writes the mixed-case column unquoted.
+    - **The follow-up, in the user's direction.** Lite's edition refuses such a read at the type-checker, as it refuses `executionPlan`, and `TaggedListProgramTest` reads its one row with `toOne()`. legend-engine's and legend-pure's editions run it as written, in the database's order, as upstream does, so no corpus test moves. S131's part (ii) is reworded with it. PR #152 lands with S131 saying "pending the user's word" for (ii); the follow-up's PR replaces that with this ruling.
