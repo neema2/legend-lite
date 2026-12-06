@@ -661,7 +661,7 @@ legend-engine writes no check for these, so the database answers. Lite raises Pu
   defect or a test client's reading of the answer. Where a client of yours reads an empty text as null, it reads lite's
   answer the same way.
 
-### 40. A String property mapped to a number column holds the text on lite's own route (the honest-verdicts build, 2026-12-05 and 2026-12-06; register S484, provisional; ruled by the user: RULINGS items 1, 8 and 17)
+### 40. A String property mapped to a number column holds the text on lite's own route (the honest-verdicts build, 2026-12-05 and 2026-12-06; register S484, final for legend-engine's edition; ruled by the user: RULINGS items 1, 8 and 17, and on 2026-12-06 the referee's question 2, "A - that's in engine compatibility mode right? If so then I'm good with that")
 - **You write** a class with a `String` property and map it to a column of another kind, directly
   (`number: [DB] ACCOUNT.ID` over an `INT` column) or through a join (`code: [DB]@J | FIRM.NUM`).
 - **legend-engine** reads the value bare: the cell is the integer, the column typed String. At legend-engine's door lite

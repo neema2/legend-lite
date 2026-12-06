@@ -34,7 +34,7 @@ final class SqlTextRuns {
             throw new IllegalStateException(name + " (sql-text): an assert decided with no replay referee");
         }
         SqlReplayReferee.ReplayFacts facts = new SqlReplayReferee.ReplayFacts(r.extentSubset(), r.ordered(),
-                r.sortKeys());
+                r.sortKeys(), r.pageKeys());
         if (population != null) {
             facts = facts.withPopulation(population);
         }

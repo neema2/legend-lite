@@ -170,12 +170,9 @@ public final class ReplayReferee implements com.legend.compat.SqlReplayReferee {
             "advisory", "seed replay: ", "h2 connection: ",
             "h2 connection: ");
 
-    static final Session TDG_SESSION = new Session(
-            "tdgreplay", null, "golden replay: ", "golden fresh replay: ");
-
     /**
      * THE ONE oracle-session acquisition (previously duplicated across
-     * verify/freshVerify/tdgSqlReplay/tdgChainedReplay): a live family
+     * verify/freshVerify and the deleted test-data generator's replays): a live family
      * mirror (not suspended) gets the INCREMENTAL ledger replay and
      * poison discipline; otherwise a fresh in-memory H2 replays the
      * full recorded history (extensions + seeds). {@code work} runs on
@@ -368,79 +365,9 @@ public final class ReplayReferee implements com.legend.compat.SqlReplayReferee {
 
     // (tdgSqlReplay, the test-data generator's two-sided fetch replay on the run's session: deleted by the one-seam
     // program's build 1 and its audit, 2026-12-04 -- no caller since B2d.2 (2026-11-11), and it took a Connection)
-    /** The CHAINED-fetch golden replay (live-session refereeing, census
-     * §10o leg 1): a chained golden references its parent's
-     * {@code testDataGen_Temp_*} table — an ENGINE-session artifact the
-     * mirror does not hold. The engine's own mechanics (testDataGeneration
-     * .pure chained arm) fill that temp with the PARENT fetch's rows,
-     * i.e. the parent GOLDEN's result — so the synthesis materializes
-     * each ancestor temp on the mirror FROM ITS OWN GOLDEN, root-first,
-     * then executes this hop's golden and referees against our
-     * live-session transcript rows. Golden-side only — fully
-     * independent of our side. {@code ancestors} = {tempName, goldenSql}
-     * pairs root-first. */
-    public static @com.legend.base.Nullable String tdgChainedReplay(
-            java.util.@com.legend.base.Nullable List<com.legend.compat.RawLedger.Raw> seeds,
-            List<String[]> ancestors, String goldenSql,
-            List<RefereeVerify.Cells> oursRows) {
-        if (!RefereeVerify.ready()) {
-            throw new RefereeVerify.Unverifiable("h2 driver not on classpath",
-                    null);
-        }
-        List<RefereeVerify.Cells> golden = onReferee(seeds, TDG_SESSION,
-                st -> goldenWithTemps(st, ancestors, goldenSql));
-        return RefereeVerify.multisetCompare(golden, oursRows);
-    }
-
-    /** Materialize the ancestor temps (root-first; a self-join chain
-     * reuses the engine's per-root temp NAME, so a repeat materializes
-     * through a stage swap — the stage reads the OLD temp before it
-     * drops, exactly the engine's sequential create/insert/drop
-     * discipline), execute the hop's golden, and ALWAYS drop what was
-     * created — the family mirror is shared state. */
-    private static List<RefereeVerify.Cells> goldenWithTemps(Statement st,
-            List<String[]> ancestors, String goldenSql)
-            throws SQLException {
-        java.util.LinkedHashSet<String> created =
-                new java.util.LinkedHashSet<>();
-        try {
-            for (String[] a : ancestors) {
-                String name = a[0];
-                String sql = a[1];
-                if (created.contains(name)) {
-                    com.legend.exec.StatementOrigin.count(RefereeVerify.REFEREE_GOLDEN);
-                    st.execute("create table TDG_TEMP_STAGE as " + sql);
-                    com.legend.exec.StatementOrigin.count(RefereeVerify.REFEREE_GOLDEN);
-                    st.execute("drop table " + name);
-                    com.legend.exec.StatementOrigin.count(RefereeVerify.REFEREE_GOLDEN);
-                    st.execute("alter table TDG_TEMP_STAGE rename to "
-                            + name);
-                } else {
-                    com.legend.exec.StatementOrigin.count(RefereeVerify.REFEREE_GOLDEN);
-                    st.execute("drop table if exists " + name);
-                    com.legend.exec.StatementOrigin.count(RefereeVerify.REFEREE_GOLDEN);
-                    st.execute("create table " + name + " as " + sql);
-                    created.add(name);
-                }
-            }
-            return RefereeVerify.rawRows(st, goldenSql, RefereeVerify.REFEREE_GOLDEN);
-        } finally {
-            for (String name : created) {
-                try {
-                    com.legend.exec.StatementOrigin.count(RefereeVerify.REFEREE_GOLDEN);
-                    st.execute("drop table if exists " + name);
-                } catch (SQLException ignored) {
-                    // cleanup best-effort; the next use drops-if-exists
-                }
-            }
-            try {
-                com.legend.exec.StatementOrigin.count(RefereeVerify.REFEREE_GOLDEN);
-                st.execute("drop table if exists TDG_TEMP_STAGE");
-            } catch (SQLException ignored) {
-                // same
-            }
-        }
-    }
+    // (tdgChainedReplay and goldenWithTemps, the test-data generator's chained-fetch golden replay: deleted 2026-12-06
+    // on the user's ruling on the referee's leaks -- no caller since the generator's capture went; its TDG session with
+    // them)
 
     // =================================================================
     // THE PLATFORM SPI (SQLTEXT charter §2)
