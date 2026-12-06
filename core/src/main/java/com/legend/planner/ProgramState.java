@@ -263,7 +263,15 @@ public final class ProgramState {
      *  plan-as-data design's step 3, 2026-11-08: a test's verdict group or branch, which the product's plan never
      *  holds). */
     public void addExtension(int handle, List<ExecutionPlan.Node> declared) {
-        place(new PlannedStep.Extension(handle, declared));
+        PlannedStep.Extension step = new PlannedStep.Extension(handle, declared);
+        // a step whose statements read the graph's system store is the first to read it where none before it did: the
+        // catalog's registration then stands ahead of it (piece 2A's build, 2026-12-05: a host judge's step declares
+        // the sides it keeps on the judge's road, planned at its place, not ahead of the program)
+        ExecutionPlan.Target system = PlanMaker.systemTargetOf(List.of(step));
+        if (system != null) {
+            registerOnTheCatalog(SystemCatalog.seeds(query().context(), system));
+        }
+        place(step);
     }
 
     /** Adds {@code let} to the lets the statements after read. */

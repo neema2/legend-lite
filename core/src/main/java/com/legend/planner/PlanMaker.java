@@ -507,7 +507,7 @@ public final class PlanMaker {
     }
 
     /** The graph's system database's target, where a statement of {@code steps} names it; else null. */
-    private static ExecutionPlan.@Nullable Target systemTargetOf(List<PlannedStep> steps) {
+    static ExecutionPlan.@Nullable Target systemTargetOf(List<PlannedStep> steps) {
         for (PlannedStep step : steps) {
             for (ExecutionPlan.Sql sql : sqls(step)) {
                 if (sql.target().database() instanceof ExecutionPlan.Database.System) {
@@ -669,8 +669,7 @@ public final class PlanMaker {
         ExecutionPlan.Target target = routed != null ? routed : state.target();
         // a statement routed to the catalog beside the program's own database is written in the catalog's dialect
         // (B4, 2026-11-11: DuckDB's for a program on a server); every other in the program's
-        SqlDialect dialect = routed != null ? SystemCatalog.dialect(systemEngine(routed), state.style())
-                : state.dialect();
+        SqlDialect dialect = dialectOn(state, routed);
         ProductStatements.Statement st = ProductStatements.prepare(query, with(state.lets(), stmt), state.runtime(), i,
                 state.features(), state.frames(), Map.of(), last && kinds.answersAsATest(),
                 state.style());
@@ -682,20 +681,13 @@ public final class PlanMaker {
             }
             return;
         }
-        ExecutionPlan.Constant constant = ProductStatements.constant(st);
-        if (constant != null) {
-            // a value the program wrote: the answer where it is the last statement (a test's as the walk answers
-            // it, M5); before it, nothing to run
-            if (last) {
-                state.add(kinds.answersAsATest() ? ProductStatements.asATestAnswers(constant) : constant);
-            }
+        if (last && !(st.prepared() instanceof Prepared.StoreWrite)) {
+            // the program's answer: the statement's own (answerOf), a test's as the walk answers it (M5)
+            state.add(answerOf(state, st, dialect, target, kinds.answersAsATest()));
             return;
         }
-        if (last && kinds.answersAsATest() && ProductStatements.handle(st)) {
-            // a test's program ending on a handle (a setup that returns its runtime): answered as the walk answers
-            // it, no value, which no judge compares; the query door refuses a handle as an answer (planned())
-            state.add(ProductStatements.asATestAnswers(ProductStatements.scalar(ProductStatements.handleType(st),
-                    null)));
+        if (ProductStatements.constant(st) != null) {
+            // a value the program wrote, before its last statement: nothing to run
             return;
         }
         if (!last && ProductStatements.handle(st)) {
@@ -715,18 +707,114 @@ public final class PlanMaker {
         if (kinds.answersAsATest()) {
             unplannedOnTheTestDoor(st);
         }
-        Prepared.Planned p = ProductStatements.planned(st);
-        Staged staged = stagedShared(dialect, state.lowered(st, last), target, state.staged().size());
+        Staged staged = staged(state, st, false, dialect, target);
+        SqlQuery q = staged.statement();
+        state.add(stampedIfRead(new ExecutionPlan.Check(sql(dialect.renderStatement(q), target, q)),
+                st.reads().ownStamp()));
+    }
+
+    /**
+     * A STATEMENT'S ANSWER (piece 2A's spike, 2026-12-05; round 2): what the statement at {@code i} answers, planned in
+     * {@code state} at its turn as the PRODUCT answers a statement -- its typed read, or the value it wrote -- and NOT
+     * placed: the caller holds it. A store write (its count is a last statement's alone) and an orchestration handle
+     * (no value) are refused by name. Null while the program is only probed (nothing planned). {@code routed}: the
+     * catalog's target beside the program's, where the statement reads the system store alone
+     * ({@link ProgramKinds#targetOf}); else null.
+     *
+     * <p>It asks the program nothing about who is asking (round 2, the audit's 1b-ii: it read the program's
+     * {@code ofATestBody} until then): a statement read here is answered by the product's rule, never a test body's.
+     * And it changes the program only once nothing raised (round 2, the audit's F2 point): the statement is prepared and
+     * lowered first; then its catalog registration, its facts ({@code prepared}) and its staged relations' steps are
+     * placed. What a raise still leaves behind: the object sites and frame stamps its preparation minted (numbers no
+     * later statement reuses) and the "reads another source" fact its lowering recorded.
+     *
+     * <p>Its one caller is the test door's library (a written assert side, read by its verdict step), through the
+     * program's hook ({@link ProgramKinds#plan}) at its turn, as it plans every test-only kind; the product's last
+     * statement is answered by {@code planStatement}'s own {@link #answerOf}. So this is a core entry only the test
+     * runner calls (counted by the core contract's ledger).
+     */
+    public static ExecutionPlan.@Nullable Node answer(ProgramState state, int i, TypedSpec stmt,
+            ExecutionPlan.@Nullable Target routed) {
+        ExecutionPlan.Target target = routed != null ? routed : state.target();
+        SqlDialect dialect = dialectOn(state, routed);
+        ProductStatements.Statement st = ProductStatements.prepare(state.query(), with(state.lets(), stmt),
+                state.runtime(), i, state.features(), state.frames(), Map.of(), false, state.style());
+        if (state.probing()) {
+            state.prepared(st);
+            return null;
+        }
+        if (st.prepared() instanceof Prepared.StoreWrite) {
+            throw new NotImplementedException("a statement whose answer is read (the program's statement " + i
+                    + ") is a store write: a write's count is answered only as the program's last statement");
+        }
+        if (ProductStatements.handle(st)) {
+            // (round 2, the audit's 1a-ii: answered "no value" until then, and compared)
+            throw new NotImplementedException("a statement whose answer is read (the program's statement " + i
+                    + ") is an orchestration handle (" + ProductStatements.handleType(st) + "): it has no value to read");
+        }
+        ExecutionPlan.Constant constant = ProductStatements.constant(st);
+        // planned and lowered before the program is changed: an effect, a refusal, a compile or data error raises here
+        Prepared.Planned p = constant != null ? null : ProductStatements.planned(st);
+        SqlQuery lowered = constant != null ? null : state.lowered(st, true);
+        // nothing raised: the program takes the statement
+        if (routed != null && routed.database() instanceof ExecutionPlan.Database.System) {
+            state.registerOnTheCatalog(SystemCatalog.seeds(state.query().context(), routed));
+        }
+        state.prepared(st);
+        if (constant != null) {
+            return constant;
+        }
+        Staged staged = stagedShared(dialect, java.util.Objects.requireNonNull(lowered), target, state.staged().size());
         for (String table : staged.tables()) {
             state.add(new ExecutionPlan.Effect(dropping(dialect, table, target)));
             state.add(new ExecutionPlan.Effect(staging(dialect, staged, table, target, state.style())));
             state.stage(table);
         }
-        SqlQuery q = staged.statement();
+        Prepared.Planned planned = java.util.Objects.requireNonNull(p);
+        TypedSpec answer = planned.body().get(planned.body().size() - 1);
+        return stampedIfRead(typed(answer, staged.statement(), dialect, target, state.style()), st.reads().ownStamp());
+    }
+
+    /** The dialect a statement {@code routed} (or on the program's own target, null) is written in. */
+    private static SqlDialect dialectOn(ProgramState state, ExecutionPlan.@Nullable Target routed) {
+        return routed != null ? SystemCatalog.dialect(systemEngine(routed), state.style()) : state.dialect();
+    }
+
+    /** What {@code st} ANSWERS, its staged relations placed before it: a value the program wrote (a constant), a test's
+     *  handle as no value ({@code asATest}; elsewhere a handle is refused as an answer, {@code planned()}), or the
+     *  typed read of its query. */
+    private static ExecutionPlan.Node answerOf(ProgramState state, ProductStatements.Statement st,
+            SqlDialect dialect, ExecutionPlan.Target target, boolean asATest) {
+        ExecutionPlan.Constant constant = ProductStatements.constant(st);
+        if (constant != null) {
+            // a value the program wrote (a test's as the walk answers it, M5)
+            return asATest ? ProductStatements.asATestAnswers(constant) : constant;
+        }
+        if (asATest && ProductStatements.handle(st)) {
+            // a test's program ending on a handle (a setup that returns its runtime): answered as the walk answers
+            // it, no value, which no judge compares; the query door refuses a handle as an answer (planned())
+            return ProductStatements.asATestAnswers(ProductStatements.scalar(ProductStatements.handleType(st), null));
+        }
+        if (asATest) {
+            unplannedOnTheTestDoor(st);
+        }
+        Prepared.Planned p = ProductStatements.planned(st);
+        SqlQuery q = staged(state, st, true, dialect, target).statement();
         TypedSpec answer = p.body().get(p.body().size() - 1);
-        state.add(stampedIfRead(last ? typed(answer, q, dialect, target, state.style())
-                : new ExecutionPlan.Check(sql(dialect.renderStatement(q), target, q)),
-                st.reads().ownStamp()));
+        return stampedIfRead(typed(answer, q, dialect, target, state.style()), st.reads().ownStamp());
+    }
+
+    /** {@code st} lowered ({@code answers}: as an answer, streamed), its shared relations staged where the database
+     *  computes each read again, their steps placed. */
+    private static Staged staged(ProgramState state, ProductStatements.Statement st, boolean answers,
+            SqlDialect dialect, ExecutionPlan.Target target) {
+        Staged staged = stagedShared(dialect, state.lowered(st, answers), target, state.staged().size());
+        for (String table : staged.tables()) {
+            state.add(new ExecutionPlan.Effect(dropping(dialect, table, target)));
+            state.add(new ExecutionPlan.Effect(staging(dialect, staged, table, target, state.style())));
+            state.stage(table);
+        }
+        return staged;
     }
 
     /**

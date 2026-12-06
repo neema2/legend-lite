@@ -93,11 +93,10 @@ class SystemHarnessDisciplineTest extends HarnessDisciplineTest {
             // FrameCtePlanner (2026-11-30, step 9's S9: the frame's CTE, classExtentRows with it, moved here from the
             // planner -- a path move, not a new site): a select's distinct() accessor, carried into the extent's rows
             // as the fold wrote it (no reordering of a result)
-            Map.entry("FrameCtePlanner.java", 1),
-            // ScanOrder (2026-11-30, step 9's S10: moved from sql/ to the test planner, so this scan reads it now -- not
-            // a new site): a select's distinct() accessor, read to decline the key over a DISTINCT root (set semantics:
-            // no reordering of a result)
-            Map.entry("ScanOrder.java", 1));
+            Map.entry("FrameCtePlanner.java", 1));
+            // (ScanOrder.java, 1: a select's distinct() accessor, read to decline the key over a DISTINCT root --
+            // deleted with the class by ruling 5, 2026-12-05, the user's "Yes amend s131 and widen lite refusal"; a
+            // shrink)
 
     private static final String MOVED = "moved from the core's HarnessDisciplineTest by step 9's S6, count 8, 2026-11-30: a path move";
 

@@ -17,28 +17,9 @@ class SystemTestLaneOrderGuardrailTest extends TestLaneOrderGuardrailTest {
 
     private static final String MOVED = "moved from the core's TestLaneOrderGuardrailTest by step 9's S6, count 8, 2026-11-30: a path move";
 
-    @Override
-    TreeSet<String> rowOrderOwners() {
-        TreeSet<String> all = super.rowOrderOwners();
-        all.addAll(List.of(
-                // the assert boundary's key (sql/ScanOrder until step 9's S10, 2026-11-30: a path move to the test planner,
-                // its only users the test planner and the compatibility harness)
-                "com/legend/testplan/ScanOrder.java"));
-        return all;
-    }
-
-    @Override
-    TreeSet<String> stabilizeSites() {
-        TreeSet<String> all = super.stabilizeSites();
-        all.addAll(List.of(
-                // 2026-10-18 (the plan path program's step 6, both judges on plans): the judges' canon-ordered side,
-                // the assert's own wrap over a plan -- a judge's path, no product render
-                // (the driver's until slice 5, 2026-11-09: the test's planner's since)
-                "com/legend/testplan/JudgePlans.java",
-                // (com/legend/compat/StableScanOrder.java: left these sources for the edge's test harness, 2026-11-26,
-                // the edition program's step 9, slice 2)
-                // the assert's canon wrap (lowering/CanonicalRenderSql's until step 9's S10, 2026-11-30: a path move)
-                "com/legend/testplan/CanonWrapSql.java"));
-        return all;
-    }
+    // (rowOrderOwners: com/legend/testplan/ScanOrder.java, the assert boundary's key, and stabilizeSites: the two
+    // judges' sites that applied it, com/legend/testplan/JudgePlans.java and com/legend/testplan/CanonWrapSql.java --
+    // deleted with ScanOrder by ruling 5, 2026-12-05, the user's "Yes amend s131 and widen lite refusal": a position
+    // read of unordered rows is refused in a test body and made order-free at a compatibility door, OrderedAsserts. A
+    // shrink: the core's rows, inherited, are the whole of both sets.)
 }

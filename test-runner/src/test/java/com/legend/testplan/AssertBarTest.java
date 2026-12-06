@@ -1131,8 +1131,11 @@ class AssertBarTest {
         // the keyed instances' rows, as before the change
         want.put("{|assertEquals(^p::KVN(id=1, v='1'->fromJson()), ^p::KVN(id=1, v='2'->fromJson()))}",
                 "pass|H2=DialectCapability");
+        // (H2 under the host checker: pass since piece 2A's build, 2026-12-05 -- the assert's side written as a
+        // statement of the body's program, answered by the product without the list encoding H2's dialect lacks; until
+        // then refused by name on every H2 judge, "pass|H2=DialectCapability". A refusal that became Pure's answer)
         want.put("{|assert(^p::KVN(id=1, v='1'->fromJson()) != ^p::KVN(id=2, v='1'->fromJson()))}",
-                "pass|H2=DialectCapability");
+                "pass|H2/DATABASE=DialectCapability|H2/BOTH=DialectCapability");
         // an index, a count and a map's parameter are not values of the side (the same review: they had been counted,
         // and the equality refused)
         want.put("{|assert(!(['1'->fromJson()]->cast(@Any)->at(0) == 'a'))}", "pass");

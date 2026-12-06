@@ -175,7 +175,75 @@ public final class JudgePlans {
     // ---- a side as a plan value, and its shaping once read (the seam program's S2f, 2026-10-30) ------------------
 
     /** The five forms a planned side's rows are shaped as. */
-    public enum Kind { CONSTANT, GRAPH, TABULAR, KEYED, VALUES }
+    public enum Kind { CONSTANT, GRAPH, TABULAR, KEYED, VALUES, WRITTEN }
+
+    /** A side WRITTEN into the body's program as a statement whose answer the test planner reads (piece 2's spike,
+     *  2026-12-04): the product planner plans it with the program; nothing is planned here. */
+    static PlannedSide written(TypedSpec arg) {
+        return new PlannedSide(UNPLANNED, Kind.WRITTEN, null, null, arg, null);
+    }
+
+    /** A written side's place-holder: no plan value (it is the program's read), never placed in a verdict. */
+    private static final TestPlan.Side UNPLANNED = new TestPlan.Side.Constant(List.of(new ExecutionPlan.Column(
+            "unplanned", "String", new ExecutionPlan.Multiplicity(0, 1), null, null, null)), List.of(), false);
+
+    /** A written side, read: the plan's side over the program's typed read {@code node} of {@code arg}, and its shape,
+     *  decided from the read the product planned and the side's declared type. */
+    record Read(TestPlan.Side side, com.legend.testexecutionplan.SideShape shape) {
+    }
+
+    static Read read(TypedSpec arg, ExecutionPlan.Node node) {
+        // (a door's print and a graph's objects are not written: HostSides.writable)
+        ExprType info = com.legend.plan.ResultShape.valueInfo(arg.info());
+        Type type = info.type();
+        return switch (node) {
+            // the constant's own column type (a value declared Any is the literal the program wrote)
+            case ExecutionPlan.Constant c -> new Read(new TestPlan.Side.Constant(c.columns(), c.cells(), false),
+                    sideShape(com.legend.testexecutionplan.SideShape.Kind.CONSTANT, c.columns().get(0).type(), List.of(),
+                            List.of(), false, !info.multiplicity().isMany(), 0, "", false, false, false));
+            case ExecutionPlan.Keyed k -> {
+                Type.RelationType schema = TypedRows.schema(arg.info());
+                List<com.legend.testexecutionplan.SideShape.Column> templates = new ArrayList<>();
+                for (Type.Column c : schema.dynamicColumns()) {
+                    templates.add(shapeColumn(c));
+                }
+                List<com.legend.testexecutionplan.SideShape.Column> columns = new ArrayList<>();
+                for (Type.Column c : schema.columns()) {
+                    columns.add(shapeColumn(c));
+                }
+                yield new Read(new TestPlan.Side.KeyedRows(k), sideShape(
+                        com.legend.testexecutionplan.SideShape.Kind.KEYED, arg.info().type().typeName(), columns,
+                        templates, oneCarrier(arg.info().type()), false, 0, "", false, false, false));
+            }
+            case ExecutionPlan.TdsResult t -> switch (t.shape()) {
+                case OBJECTS -> throw new IllegalStateException("a written side read as a graph's objects: a graph's"
+                        + " side is the judge's (HostSides.writable)");
+                case RELATION -> {
+                    List<com.legend.testexecutionplan.SideShape.Column> columns = new ArrayList<>();
+                    if (!t.columns().isEmpty()) {
+                        for (Type.Column c : TypedRows.schema(arg.info()).columns()) {
+                            columns.add(shapeColumn(c));
+                        }
+                    }
+                    yield new Read(new TestPlan.Side.Rows(t), sideShape(
+                            com.legend.testexecutionplan.SideShape.Kind.TABULAR, arg.info().type().typeName(), columns,
+                            List.of(), oneCarrier(arg.info().type()), false, 0, "", false, false, false));
+                }
+                case VALUE -> {
+                    boolean tdsNullRoot = type.equals(new Type.ClassType(PlatformTypes.TDS_NULL_FQN));
+                    boolean nullable = PlatformTypes.isAny(type) || tdsNullRoot
+                            || type instanceof Type.ClassType ct && PlatformTypes.isVariant(ct);
+                    long lower = info.multiplicity().requireBounded("result shape").lower();
+                    yield new Read(new TestPlan.Side.Rows(t), sideShape(
+                            com.legend.testexecutionplan.SideShape.Kind.VALUES, type.typeName(), List.of(), List.of(),
+                            false, com.legend.plan.ResultShape.of(arg) == com.legend.plan.ResultShape.SCALAR, lower,
+                            info.multiplicity().text(), tdsNullRoot, nullable, PlatformTypes.isListCarrier(type)));
+                }
+            };
+            default -> throw new IllegalStateException("a written side read as a "
+                    + node.getClass().getSimpleName() + ": a side's read is a typed or keyed result or a constant");
+        };
+    }
 
     /**
      * A side PLANNED before any run: the plan value a verdict step's base holds ({@link TestPlan.Side}: typed
@@ -249,13 +317,13 @@ public final class JudgePlans {
             TypedSide answered = java.util.Objects.requireNonNull(pv.answered(), "a side neither planned nor answered");
             return new PlannedSide(constantSide(answered, pv.joined()), Kind.CONSTANT, null, answered, null, null);
         }
-        return plannedOf(side, env, true, pv.root());
+        return plannedOf(side, env, pv.root());
     }
 
     /** {@code w}'s plan value: a graph fetch's one-cell statement; a grid's typed rows (a late-bound grid framed by
-     *  the database's reported columns; a dynamic pivot nothing names as a keyed result; a grid under assertion
-     *  stabilized); a value root's one-column rows. */
-    static PlannedSide plannedOf(BodyDriver.WrappedSide w, BodyDriver.ExecEnv env0, boolean assertBoundary,
+     *  the database's reported columns; a dynamic pivot nothing names as a keyed result); a value root's
+     *  one-column rows. */
+    static PlannedSide plannedOf(BodyDriver.WrappedSide w, BodyDriver.ExecEnv env0,
             @com.legend.base.Nullable TypedSpec root) {
         // planned on the side's own target: a side routed to the graph's system database names it, so a program
         // running it beside the body's own sends it there (per-statement routing, 2026-11-03)
@@ -264,7 +332,7 @@ public final class JudgePlans {
         return switch (w.shape()) {
             case GRAPH -> new PlannedSide(new TestPlan.Side.Rows(objectsPlan(w, env)), Kind.GRAPH, w, null,
                     root, null);
-            case TABULAR -> tabularPlanned(w, env, assertBoundary, root);
+            case TABULAR -> tabularPlanned(w, env, root);
             // a side that is a UNION ALL read in its branches' order, the order the database judge numbers it by
             // (2026-11-06, the final audit: the two judges read one order)
             case SCALAR, COLLECTION -> new PlannedSide(sideOf(rowsPlan(withFrames(
@@ -305,6 +373,7 @@ public final class JudgePlans {
                     List.of(), List.of(), false, !lines, lines ? 0 : 1, lines ? "[*]" : "[1]", false, false, false);
         }
         return switch (p.kind()) {
+            case WRITTEN -> throw new IllegalStateException("a written side's shape is its read's (JudgePlans.read)");
             case CONSTANT -> {
                 TypedSide answered = java.util.Objects.requireNonNull(p.answered(), "a constant side's value");
                 decodeConstant((TestPlan.Side.Constant) p.side(), answered, constantRows(p));
@@ -380,7 +449,7 @@ public final class JudgePlans {
     }
 
     private static PlannedSide tabularPlanned(BodyDriver.WrappedSide w, BodyDriver.ExecEnv env,
-            boolean assertBoundary, @com.legend.base.Nullable TypedSpec root) {
+            @com.legend.base.Nullable TypedSpec root) {
         ExprType info = w.shapeInfo();
         SqlQuery plan = w.plan();
         Type.RelationType schema = Type.schemaView(info.type());
@@ -413,14 +482,9 @@ public final class JudgePlans {
         // a grid that is a UNION ALL read in its branches' order, the order the database judge numbers it by
         // (2026-11-06, the final audit: the two judges read one order)
         plan = VerdictSql.inBranchOrder(plan);
-        if (assertBoundary) {
-            // ASSERT-BOUNDARY determinism (user design, 2026-08-29; the rule of the legacy TDS canon wrap this side
-            // no longer rides, kept on the plan path): a grid under assertion is deterministically ordered even when
-            // the test forgot to sort -- a FEATURE of the assert surface, always on; ScanOrder is the one key owner
-            // (the corpus lane's test-only scan-order pass that once found this order in place was deleted
-            // 2026-11-30, step 8's part B's B9, carried by step 9).
-            plan = ScanOrder.stabilize(plan);
-        }
+        // (no scan-order key: ScanOrder, which ordered a grid under assertion by its base table's row order, was
+        // deleted by ruling 5 of 2026-12-05 -- a position read of unordered rows is refused in a test body, made
+        // order-free at a compatibility door, OrderedAsserts)
         plan = withFrames(plan, env);
         // a grid's cells typed from the driver: a temporal cell by the database's own kind (a DATE a day)
         return new PlannedSide(sideOf(rowsPlan(plan, schema, env)), Kind.TABULAR, w, null,

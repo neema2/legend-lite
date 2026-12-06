@@ -386,13 +386,9 @@ public final class CanonWrapSql {
             return TdsWrap.decline(plan, "tds-canon: plan/schema width "
                     + plan.outputs().size() + "/" + schema.columns().size());
         }
-        // ASSERT-BOUNDARY determinism (user design, 2026-08-29): results
-        // under assertion are deterministically ordered even when the
-        // test forgot to sort — positional reads over an unordered
-        // relation are otherwise undefined. Always on: a FEATURE of the
-        // assert surface, and both verdict channels read one ordered
-        // relation by construction. ScanOrder is the one key owner.
-        plan = ScanOrder.stabilize(plan);
+        // (no scan-order key: ScanOrder, which ordered a grid under assertion by its base table's row order, was
+        // deleted by ruling 5 of 2026-12-05 -- a position read of unordered rows is refused in a test body, made
+        // order-free at a compatibility door, OrderedAsserts)
         // VALUE-READ decode IN SQL (Java-eval retirement, disagree-9
         // burn close): a grid under assertion is being READ AS PURE
         // VALUES, so its wire cells conform to the engine's decode

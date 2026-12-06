@@ -108,8 +108,15 @@ public final class HostSides {
 
     static PlannedCheck planChecked(String name, Check check, List<TypedSpec> letPrefix, SpecCompiler specs,
             BodyDriver.ExecEnv env) {
+        return planChecked(name, check, letPrefix, specs, env, false);
+    }
+
+    /** {@link #planChecked}; {@code written}: each side the arm did not plan already is WRITTEN into the body's program
+     *  (piece 2's spike), planned there by the product planner, nothing planned here. */
+    static PlannedCheck planChecked(String name, Check check, List<TypedSpec> letPrefix, SpecCompiler specs,
+            BodyDriver.ExecEnv env, boolean written) {
         try {
-            return new PlannedCheck(check, plan(name, check.asks(), letPrefix, specs, env));
+            return new PlannedCheck(check, plan(name, check.asks(), letPrefix, specs, env, written));
         } catch (RuntimeException e) {
             // an error upstream would not raise where the message runs -- a refusal, a compile error, a defect --
             // refuses the body at planning, as itself (the BE audit's finding 4, 2026-11-21: it became the assert's
@@ -118,7 +125,7 @@ public final class HostSides {
             if (c == null) {
                 throw e;
             }
-            return new PlannedCheck(c, plan(name, c.asks(), letPrefix, specs, env));
+            return new PlannedCheck(c, plan(name, c.asks(), letPrefix, specs, env, written));
         }
     }
 
@@ -153,9 +160,166 @@ public final class HostSides {
         static final Planned NONE = new Planned(List.of(), List.of(), null);
     }
 
+    /**
+     * Whether {@code a} may be WRITTEN as a statement of the body's program (piece 2A's spike, P1 item 3): each of the
+     * ask's planning inputs is given its product meaning or keeps the side on the judge's own road, named, never
+     * dropped in silence (invariant 4).
+     * <ul>
+     *   <li>{@code hook}, the judges' frame splice ({@code BodyDriver.spliceHook}): the product's own -- a written
+     *       statement is spliced by the program's frames ({@code ProgramFrames}, {@code ResultEnvelopeSplice}), the
+     *       same rule (AssertVerdicts.SpliceHook's javadoc: "identical to the ordinary-statement path"). Written.</li>
+     *   <li>{@code fold} {@link Fold#TOKENS}: the product's constant rule (a String or Boolean literal answered with
+     *       nothing sent, {@code ProductStatements.constant}; any other value computed by the database). The value is
+     *       the same; only who computes it differs. Written.</li>
+     *   <li>{@code fold} {@link Fold#MESSAGE}: the compiler's join of a message's literals ({@code Literals.joined}, a
+     *       ruled carve-out) has no product counterpart (a product statement computes {@code 'a' + 'b'} in SQL).
+     *       Not written.</li>
+     *   <li>{@code identity}: the lowering's identity lane carries an instance's identity; a side whose values are no
+     *       instances lowers the same either way. Written there. A side of instances ({@code Any} included): an
+     *       instance's keys or identity as the side's value has no product answer (the audit's cause D; out of this
+     *       spike's scope). Not written.</li>
+     *   <li>(not an input) a side holding an effect -- the test-data generator's texts -- which the product answers no
+     *       value for (its query door refuses one; the judge's road answers it). Not written.</li>
+     *   <li>(not an input, the side's TYPE) a side of any type but a primitive, a Decimal of a precision, an
+     *       enumeration's value or a relation -- a class's, {@code Any}, a carrier's ({@code List}, {@code Pair},
+     *       {@code Map}), a parameterised class, a plan's {@code Result}, a type variable -- on any lane: it may hold
+     *       instances, and the product answers an instance's values as rows, not the instance (its keys, its identity, a
+     *       carrier's order: the audit's causes D and E, a product build or a ruling this spike does not make). An
+     *       allowlist (the second audit's fix 2, 2026-12-06). Not written.</li>
+     *   <li>{@code at} (a side's own environment) and {@code lets} (lets of its own): a written statement has the
+     *       program's environment and lets alone. Not written.</li>
+     *   <li>(not an input) a side that runs an {@code execute(...)} where it stands: the product refuses one there
+     *       (M9, cause B); the judge's road runs it. Not written.</li>
+     *   <li>(not an input) a door's print ({@code TypedPrinted}) and a side of a graph's objects (a graph fetch or a
+     *       serialize, in the side, in a let it reads, or in a frame the judges' splice reads): the judge's road reads them as one text, the print rule's
+     *       printers and the graph's array; the product answers a graph one object a row (cause G, which this piece
+     *       does not grow). Not written.</li>
+     * </ul>
+     */
+    static boolean writable(String name, Ask a, SpecCompiler specs, List<TypedSpec> lets) {
+        com.legend.compiler.element.type.Type type = a.arg().info().type();
+        // WRITTEN ONLY FOR A TYPE WHOSE VALUES ARE ROWS' CELLS (the second audit's fix 2, 2026-12-06: an allowlist, as
+        // on main every side stayed on the judge's road): a primitive, a Decimal of a precision, an enumeration's value, a
+        // relation. Any other type -- a class's, Any, a carrier's (List, Pair, Map), a parameterised class, a plan's
+        // Result, a type variable left after typing -- may hold instances, which the product answers as rows, not as the
+        // instance (its keys, its identity, a carrier's order: e4d20fde's bug, a keyed object in a map's value compared by
+        // every field), so it stays on the judge's road
+        boolean instances = !(type instanceof com.legend.compiler.element.type.Type.Primitive
+                || type instanceof com.legend.compiler.element.type.Type.PrecisionDecimal
+                || type instanceof com.legend.compiler.element.type.Type.EnumType
+                || type instanceof com.legend.compiler.element.type.Type.RelationType);
+        String why = instances ? (a.identity() ? "identity (instances)" : "instances")
+                // an effect the product answers no value for (the test-data generator's texts, which the judge's road
+                // answers: the design's "what the product does not have" stays the test plan's)
+                : readsAnEffect(a.arg(), lets, specs) ? "effect"
+                // an execute(...) run where the side stands: the product refuses it there (M9), the judge's road runs
+                // it (cause B, until it is built)
+                : runsAFrame(a.arg()) ? "a frame run"
+                : a.fold().joins() ? "a message's literals joined"
+                // a door's print, and a graph's objects: the judge's road reads them as their one text (the print rule's
+                // printers; the graph's array), the product answers a graph one object a row (cause G, not grown)
+                : a.arg() instanceof com.legend.compiler.spec.typed.TypedPrinted || readsAGraph(a.arg(), lets, a.hook()) ? "a print or a graph"
+                : a.at() != null ? "at" : !a.lets().isEmpty() ? "lets" : null;
+        return why == null;
+    }
+
+    /** Whether {@code arg} holds a graph fetch or a serialize, or reads a let of {@code lets} whose value holds one
+     *  (an execution's frame of a graph query among them: its query's lambda is walked). */
+    private static boolean readsAGraph(TypedSpec arg, List<TypedSpec> lets,
+            java.util.function.@com.legend.base.Nullable BiFunction<TypedSpec, java.util.Set<String>, TypedSpec> hook) {
+        if (holdsAGraph(arg) || hook != null && splicesAGraph(arg, hook)) {
+            return true;
+        }
+        java.util.Set<String> reads = new java.util.HashSet<>(com.legend.compiler.spec.typed.FreeVars.of(arg));
+        for (int i = lets.size() - 1; i >= 0; i--) {
+            if (lets.get(i) instanceof com.legend.compiler.spec.typed.TypedLet let && reads.contains(let.name())) {
+                if (holdsAGraph(let.value())) {
+                    return true;
+                }
+                reads.addAll(com.legend.compiler.spec.typed.FreeVars.of(let.value()));
+            }
+        }
+        return false;
+    }
+
+    /** Whether the judges' frame splice ({@code hook}) puts a graph's chain in the place of a node of {@code n} (an
+     *  execution's frame, {@code $result.values}, read through its splice). */
+    private static boolean splicesAGraph(TypedSpec n,
+            java.util.function.BiFunction<TypedSpec, java.util.Set<String>, TypedSpec> hook) {
+        TypedSpec spliced = hook.apply(n, java.util.Set.of());
+        if (spliced != n && holdsAGraph(spliced)) {
+            return true;
+        }
+        for (TypedSpec k : n.children()) {
+            if (splicesAGraph(k, hook)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean holdsAGraph(TypedSpec n) {
+        if (n instanceof com.legend.compiler.spec.typed.TypedGraphFetch
+                || n instanceof com.legend.compiler.spec.typed.TypedSerializeGraph
+                || n instanceof com.legend.compiler.spec.typed.TypedSerialize) {
+            return true;
+        }
+        for (TypedSpec k : n.children()) {
+            if (holdsAGraph(k)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Whether {@code n} holds an {@code execute(...)} call. */
+    private static boolean runsAFrame(TypedSpec n) {
+        if (n instanceof com.legend.compiler.spec.typed.TypedNativeCall call
+                && com.legend.builtin.NativeFn.Handle.isExecute(call.callee().id())) {
+            return true;
+        }
+        for (TypedSpec k : n.children()) {
+            if (runsAFrame(k)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Whether {@code arg} holds an effect, or reads a let of {@code lets} whose value holds one (the product reads a
+     *  let by splicing its value where it is read). */
+    private static boolean readsAnEffect(TypedSpec arg, List<TypedSpec> lets, SpecCompiler specs) {
+        java.util.Map<com.legend.model.FunctionId, Boolean> memo = new java.util.HashMap<>();
+        java.util.Map<com.legend.model.FunctionId, Boolean> effects = new java.util.HashMap<>();
+        // an effect the database runs (executeInDb), or any effectful native the product prepares as an effect
+        // (BodyPlanner.prepare's catalog dispatch: the test-data generator's setUpDataSQLs among them)
+        java.util.function.Predicate<TypedSpec> effect = n -> n instanceof com.legend.compiler.spec.typed.TypedNativeCall nc
+                && com.legend.builtin.NativeFn.Effect.of(nc.callee().id()).isPresent();
+        if (com.legend.compiler.spec.StatementEffects.containsEffect(arg, specs, memo)
+                || com.legend.compiler.spec.StatementEffects.reaches(arg, effect, specs, effects)) {
+            return true;
+        }
+        java.util.Set<String> reads = new java.util.HashSet<>(com.legend.compiler.spec.typed.FreeVars.of(arg));
+        for (int i = lets.size() - 1; i >= 0; i--) {
+            if (lets.get(i) instanceof com.legend.compiler.spec.typed.TypedLet let && reads.contains(let.name())) {
+                if (com.legend.compiler.spec.StatementEffects.containsEffect(let.value(), specs, memo)
+                        || com.legend.compiler.spec.StatementEffects.reaches(let.value(), effect, specs, effects)) {
+                    return true;
+                }
+                reads.addAll(com.legend.compiler.spec.typed.FreeVars.of(let.value()));
+            }
+        }
+        return false;
+    }
+
     /** The arm's sides planned as one verdict's base, run nowhere yet. */
     static Planned plan(String name, List<Ask> asks, List<TypedSpec> letPrefix, SpecCompiler specs,
             BodyDriver.ExecEnv env) {
+        return plan(name, asks, letPrefix, specs, env, false);
+    }
+
+    static Planned plan(String name, List<Ask> asks, List<TypedSpec> letPrefix, SpecCompiler specs,
+            BodyDriver.ExecEnv env, boolean written) {
         List<JudgePlans.PlannedSide> planned = new ArrayList<>(asks.size());
         List<TestPlan.Side> base = new ArrayList<>(asks.size());
         // the group's one target: where a side reading a store was routed (two such sides on two targets are refused
@@ -174,10 +338,14 @@ public final class HostSides {
                 lets = new ArrayList<>(letPrefix);
                 lets.addAll(a.lets());
             }
-            JudgePlans.PlannedSide p = a.planned() != null ? a.planned() : JudgePlans.plannedSide(a.arg(), lets, specs,
-                    a.at() != null ? a.at() : env, a.identity(), a.fold(), a.hook());
+            JudgePlans.PlannedSide p = a.planned() != null ? a.planned()
+                    : written && writable(name, a, specs, lets) ? JudgePlans.written(a.arg())
+                    : JudgePlans.plannedSide(a.arg(), lets, specs, a.at() != null ? a.at() : env, a.identity(),
+                            a.fold(), a.hook());
             planned.add(p);
-            base.add(p.side());
+            if (p.kind() != JudgePlans.Kind.WRITTEN) {
+                base.add(p.side());
+            }
             if (p.wrapped() != null) {
                 ExecutionPlan.Target s = p.wrapped().target();
                 if (p.wrapped().storeFree()) {

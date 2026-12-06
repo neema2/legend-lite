@@ -201,7 +201,6 @@ meta::relational::testDataGeneration::tests::alloy::testDataGenerationWithSnapsh
 meta::relational::testDataGeneration::tests::alloy::testErrorDueToNoSeedForRoot
 meta::relational::testDataGeneration::tests::testGenerateNecessaryTableColumnsForMilestoningTable
 meta::relational::testDataGeneration::tests::testGenerateNecessaryTableColumnsForMultiTables
-meta::relational::testDataGeneration::tests::testGenerateNecessaryTableColumnsForSingleTable
 meta::relational::tests::advanced::forced::structure::testQualifierWithOperation
 meta::relational::tests::advanced::forced::structure::testTwoQualifiersWithOperation
 meta::relational::tests::advanced::resultSourcing::relationalResultSourcingOfListExecutionPlan
