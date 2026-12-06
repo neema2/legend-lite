@@ -1568,6 +1568,10 @@ class OneSeamScoreboardTest {
             "com.legend.compiler.spec.CrossTypeRule#inGenericBody",
             "com.legend.compiler.spec.OrderedAsserts#refuse",
             "com.legend.compiler.spec.SpecCompiler#<init>",
+            // PENDING the orchestrator's word (2026-12-06, B1b of the one-edition program): a chain ends at the
+            // type-checker's last pass, which writes each call's answer outside a store query on the typed call -- in
+            // place of OutsideAStoreQuery#all and #node, the planner's reads of the rows, gone (two ends out, one in)
+            "com.legend.compiler.spec.edition.OutsideAStoreQuery#written",
             "com.legend.compiler.spec.Typer#asItsAuthors",
             "com.legend.compiler.spec.Typer#atTheCall",
             "com.legend.compiler.spec.Typer#compared",
