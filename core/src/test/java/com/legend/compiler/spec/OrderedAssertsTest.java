@@ -22,8 +22,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class OrderedAssertsTest {
 
-    private static final String MODEL = "Class x::A { n: Integer[1]; items: x::B[*]; }\nClass x::B { name: String[1]; }\n"
-            + "function x::helper(f: Function<{->x::A[*]}>[1]): x::A[*] { $f->eval() }\n";
+    private static final String MODEL = "Class x::A { n: Integer[1]; items: x::B[*]; }\nClass x::B { name: String[1]; }\n";
 
     private static void refuse(String query) {
         ModelContext ctx = Compiler.compileModel(MODEL);
@@ -83,7 +82,10 @@ class OrderedAssertsTest {
     @Test
     @DisplayName("a function handed a lambda that reads the store: as ordered as the lambda's answer, INCIDENTAL, as on main")
     void aUserCallHandedAThunkReadsAsItsAnswer() {
-        ModelContext ctx = Compiler.compileModel(MODEL);
+        // the helper takes a function-typed parameter, legend-pure's grammar and not legend-engine's: it is a
+        // resource, not a string of this class, so the parser-equivalence corpus (which reads core's test strings as
+        // legend-engine's text) does not read it, as tools/equality-measure's models are files for the same reason
+        ModelContext ctx = Compiler.compileModel(MODEL + resource("ordered-asserts-thunk.txt"));
         List<com.legend.compiler.spec.typed.TypedSpec> body = Compiler.query(ctx, "|x::helper(|x::A.all())").body();
         org.junit.jupiter.api.Assertions.assertEquals(OrderView.INCIDENTAL,
                 OrderView.of(body.get(body.size() - 1), List.of()));
@@ -97,5 +99,16 @@ class OrderedAssertsTest {
         String q = "|let rows = x::A.all(); assertSize($rows, 1); let f = $rows->at(0); let e = $f.items->at(0);"
                 + " assertEquals('a', $e.name);";
         assertDoesNotThrow(() -> refuse(q), q);
+    }
+
+    private static String resource(String name) {
+        try (java.io.InputStream in = OrderedAssertsTest.class.getResourceAsStream(name)) {
+            if (in == null) {
+                throw new IllegalStateException("no test resource " + name + " beside OrderedAssertsTest");
+            }
+            return new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        } catch (java.io.IOException e) {
+            throw new java.io.UncheckedIOException(e);
+        }
     }
 }
