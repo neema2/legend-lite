@@ -37,6 +37,7 @@ TEST_RUNNER_TEST_SRCS = [
     "src/test/java/com/legend/ladder/LeanSqlLadderTest.java",
     "src/test/java/com/legend/planner/SentStatementsAreThePlansTest.java",
     "src/test/java/com/legend/resolver/ResolveDeepEmptinessProbeProgramTest.java",
+    "src/test/java/com/legend/test/LetOrderTest.java",
     "src/test/java/com/legend/test/PureTestRunnerTest.java",
     "src/test/java/com/legend/testexec/BranchConditionTest.java",
     "src/test/java/com/legend/testexec/CanonicalFormTest.java",

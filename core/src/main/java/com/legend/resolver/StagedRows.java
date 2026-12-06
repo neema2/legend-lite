@@ -135,6 +135,7 @@ public final class StagedRows {
         // 2026-11-29 every read of a let asked every statement between the let and the read, written or not)
         java.util.List<Write> writes = new java.util.ArrayList<>();
         java.util.Map<com.legend.model.FunctionId, Boolean> memo = new java.util.HashMap<>();
+        java.util.List<Integer> fx = new java.util.ArrayList<>();
         for (int j = 0; j < body.size(); j++) {
             com.legend.compiler.spec.typed.TypedSpec stmt = body.get(j);
             boolean plainLet = stmt instanceof TypedLet && rowsOf(stmt) == null && j < body.size() - 1;
@@ -146,8 +147,17 @@ public final class StagedRows {
                 }
                 // (the writes before the let are none of its concern: held against them from the start)
                 lets.put(let.name(), new PlainLet(touched(let.value(), specs, new java.util.HashMap<>(), false),
-                        com.legend.compiler.spec.typed.FreeVars.of(let.value()), writes.size()));
+                        com.legend.compiler.spec.typed.FreeVars.of(let.value()), writes.size(), j));
                 continue;
+            }
+            if (PROBE && !fx.isEmpty()) {
+                for (String name : com.legend.compiler.spec.typed.FreeVars.of(stmt)) {
+                    PlainLet pl = lets.get(name);
+                    if (pl != null && (pl.reads().any() || !pl.reads().tables().isEmpty()) && pl.at() < fx.get(fx.size() - 1)) {
+                        System.out.println("[probe] letfx let=" + name + " at=" + (pl.at() + 1) + " effect="
+                                + (fx.get(fx.size() - 1) + 1) + " read=" + (j + 1) + " reads=" + pl.reads());
+                    }
+                }
             }
             // a read site: each let it reads, and the lets their values read, computed here
             java.util.ArrayDeque<String> work = new java.util.ArrayDeque<>(
@@ -176,6 +186,9 @@ public final class StagedRows {
             }
             if (com.legend.compiler.spec.StatementEffects.writesStore(stmt, specs, memo)) {
                 writes.add(new Write(j, touched(stmt, specs, new java.util.HashMap<>(), true)));
+            } else if (PROBE && com.legend.compiler.spec.StatementEffects.containsEffect(stmt, specs,
+                    new java.util.HashMap<>())) {
+                fx.add(j);
             }
         }
     }
@@ -187,11 +200,14 @@ public final class StagedRows {
     /** A let whose value is inlined where it is read: the tables its value reads, the variables its value reads
      *  (the lets before it), and how many of the program's writes so far it has been held against (those before
      *  it, at first). */
-    private record PlainLet(Touched reads, Set<String> uses, int held) {
+    private record PlainLet(Touched reads, Set<String> uses, int held, int at) {
         PlainLet heldAgainst(int writes) {
-            return new PlainLet(reads, uses, writes);
+            return new PlainLet(reads, uses, writes, at);
         }
     }
+
+    /** SCRATCH (the let-order probe, 2026-12-06; never lands). */
+    private static final boolean PROBE = Boolean.getBoolean("probe.letfx");
 
     /** The tables a term reads ({@code writes} false) or writes ({@code writes} true), each {@code store.table};
      *  {@code any} when they are not known before the store resolver (a class, a class write, a user function's). */
