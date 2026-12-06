@@ -1,0 +1,272 @@
+# Piece 2(b), built: one rule plans every program, whoever wrote it (2026-12-06)
+
+Scratch branch `claude/build-piece2b-f4703r`, on `main` at `e515db55`. No PR, nothing on `main`. The brief is the
+orchestrator's of 2026-12-06, written after the user's rulings on `FOR-THE-USER.md` (on `claude/c07-wip-z7trsb`). The
+spike (`claude/spike-piece2b-f4703r`, 41 commits behind `main`) was the starting point. This build is on `main`. The
+placement probe used for the measurements is on `claude/build-piece2b-probe-f4703r` (`648ac3c3`, `f36c1ff6`). It is
+scratch only and never landed.
+
+## The numbers
+
+| Measure | `main` (`e515db55`) | this build |
+|---|---|---|
+| **The planner's questions of a program** (`PlannerQuestionsLedgerTest`, new, compiled classes, pinned exactly; `main`'s column read from its sources) | | |
+| `ProgramKinds` methods | 6 | **5** |
+| `ProgramKinds` "what am I" methods | 3 (`answersAsATest`, `ownsItsTarget`, `catalogPreloaded`) | **2** |
+| the planner's call sites of `ProgramKinds` | 13 | **9** |
+| call sites of `PlanMaker.program` / `PlanMaker.answer` / `UserCallInliner.forVerdictSource` | 1 / 1 / 1 | 1 / 1 / 1 |
+| members named as the deleted question (`answersAsATest`, `asATestAnswers`, `ofTestBody`, `ofATestBody`, `testBody`, `stampedTestCode`, `unplannedOnTheTestDoor`, `frameAnswered`) | 10 | **0** |
+| **The one-seam ledger, the old measure** (`OneSeamLedgerTest`) | hooks 22 -> target 4; call sites 93 -> target 4 | unchanged: hooks 22, call sites 93 (no hook, flag or call site added or removed) |
+| **`CoreContractLedgerTest`** count 9 / count 5's doors | 1,400 / 255 | **1,399** / 255 (a shrink: `asATestAnswers` is no longer called) |
+| **EFFECTIVE meaning changes against the old test rule** (the spike's ABSTRACT/EFFECTIVE probe, re-built for this rule) | -- | see below |
+| the test runner's 48 test targets + PCT channel B (examined 349,887 placements) | -- | **0** |
+| corpus DuckDB (examined: not totalled, the pass's log ends before the shutdown line) | spike: 68 statements in 35 tests | **66 statements in 34 tests, every one INSIDE a query handed over (section 2); around a boundary: 0** |
+| corpus H2 (examined 361,200) | spike: 68 in 35 | **66 in 34**, the same list line for line |
+| pins moved up | -- | **none** |
+
+## 1. What was built
+
+**The question is deleted.** `ProgramKinds.answersAsATest` is gone, together with everything that carried it:
+- `TestKinds`' override;
+- `ProgramFrames.testBody` and `ofATestBody`;
+- the `testBody` parameter of `ProgramState`, `FramePlanner.chain` and `ExecuteChainAssembly.chain`;
+- `UserCallInliner.ofTestBody`, with `stampAroundFrames`, `stampedTestCode` and the `testLets` count;
+- `ProductStatements.prepare`'s `frameAnswered`, and `asATestAnswers`;
+- `PlanMaker.unplannedOnTheTestDoor`, and `answerOf`'s `asATest`.
+
+`PlanMaker.planStatement` no longer takes the kinds.
+
+**Decision 1A: the frame boundary, marked in the typed tree.** `TypedFrom` gains one component, `executeRows`. It says
+that the envelope is an `execute(...)`'s query, and that its rows are a value the code around it reads.
+- **Where it is written:** where the execute's chain is assembled, `ExecuteChainAssembly.chain`. That is either the
+  envelope the chain wraps the query in, or each of the query's own envelopes on its pipeline.
+- **Where it is kept:** by every rebuild: `withSource`, `withChildren`, `withInfo`, `withContext`, `withExecutedExtent`
+  and `withExtentFrame`. The resolver's rebuild and the class frame's extent now go through these methods instead of the
+  record's constructor.
+- **No identity map.** A later rewrite that rebuilds the node keeps the mark. Code that builds a fresh `TypedFrom` from
+  parts must set it itself.
+- **Who reads it:** only the inliner's placement. The resolver and the lowering never read it.
+
+**The one rule** (`UserCallInliner.stampedIfStoreFree`) applies to every statement of every program.
+
+A **boundary** is any of these:
+- a marked `TypedFrom`, which is a frame;
+- a `TypedFrameRef`, which is a planned frame's CTE;
+- a `TypedTableSwap`, which is the test-data generator re-running a query over its slice;
+- a call that hands a query over and still stands, together with its arguments (`NativeFn.Handle.handsAQuery`):
+  - `execute`, `executeLegendQuery`, `executionPlan::execute`;
+  - `executionPlan`, `toSQL`, `toSQLString` and its forms;
+  - new in this build: `scanRelations`, `scanProperties`, `scanColumns`;
+- a lambda that reads a store and is held as a property value of a constructed instance (1b (iii), below).
+
+How a statement is placed:
+- **If it holds a boundary,** it is part of a store query only where it reads a store *outside* its boundaries, or reads
+  a fragment. Otherwise, every call around the boundaries is placed outside any store query (Pure's meaning), and each
+  boundary is left as the store's.
+- **If it holds no boundary,** it keeps the query rule exactly as on `main`.
+
+The reader's own calls over a frame (`toOne`, `at`, `size`, a filter) are not part of the frame. They stand outside the
+marked envelope, so they count as code around it.
+
+**Sub-decision 1b (iii): a query handed over as code.** Upstream was read first (section 3). Three changes:
+- the lineage scans join `handsAQuery`, so the call is a boundary, as `executionPlan` and `toSQLString` already were;
+- a lambda that reads a store and is held as a property value of a `^Instance(...)` or a copy is a boundary
+  (`UserCallInliner.handedAsCode`). This is the same shape that `StatementEffects.reachesRunning` already skips;
+- the test-data generator's re-run query (`TypedTableSwap`) is a frame.
+
+AUDIT-SPIKE2's case `functions::sqlstring::testToSQLStringWithAggregation` is now placed outside. The `==` in
+`testCasesForDocGeneration()->filter(c|$c.id==$testCaseId)` sits around the stored lambdas and is Pure's again. It has
+left the list of meaning changes (the spike's 68 included it; this build's 66 do not).
+
+**Decision 3A: `print` answers no row on every road.** In `ProductStatements.constant`, a one-valued constant with no
+value has no row. That is one place, and every road goes through it: the query road, a product program, a written
+assert side and a test body all answer `|print('x')` with no row (Pure's `[]`).
+
+**Decisions 2 and 4 are OPEN, so `main`'s answers are kept, each as one local arm.**
+- **The planner** has one rule for a last statement (`PlanMaker.answerOf`):
+  - a last `execute(...)` is lowered as on `main` (the product's internal error, unchanged);
+  - a last handle is refused.
+- **A test's last statement** of either kind is a kind the test library plans (`TestKinds.openAnswer`). It goes through
+  the extension point `plan`, which already existed:
+  - a handle answers no value. This covers the corpus's fixtures; `PureTestRunner` is unchanged;
+  - a last `execute(...)` of a relation-rooted query answers its frame's rows. It goes through the planner's one
+    read-answer entry, `PlanMaker.answer`, which is still called from one place (`TestKinds.answerRead`).
+- **When the user rules,** each decision is one local change:
+  - decision 2: `answerOf` answers a last `execute(...)` by the ruled rule, and the arm is deleted;
+  - decision 4: the same, with the handle refusal (`ProductStatements.handleRefused`), and the arm is deleted.
+- **Neither arm is a flag.** Nothing in the core reads who wrote the program. The test library plans its own kinds
+  through the existing extension point, and the guard counts the planner's reads of it (9).
+
+**One wording for the handle refusal.** `ProductStatements.handleRefused` is used both by `planned()` (the query road and
+a program's last statement) and by `PlanMaker.answer` (a written assert side). The wording is "a <type> (an
+orchestration handle) answered by a query: it has no value a plan can answer". `TestDoorTest` pins the product's
+sentence exactly.
+
+**The spike's Q5.** `unplannedOnTheTestDoor` is gone. A statement it used to refuse is now refused in the product road's
+words (`ProductStatements.planned`).
+
+**The guard.** `PlannerQuestionsLedgerTest` is one of compatibility's system guards. It reads the compiled classes, is
+pinned exactly, and has a bite test, `theGuardSeesAPlantedQuestion`. The bite runs over a planted class,
+`com.legend.planner.PlantedPlannerQuestion`, which asks each question once. The guard counts:
+- `ProgramKinds`' methods, and its "what am I" methods;
+- the planner's call sites of those methods;
+- the call sites of `PlanMaker.program`, `PlanMaker.answer` and `UserCallInliner.forVerdictSource`;
+- members named as the deleted question (expected 0).
+
+**Stale comments fixed:**
+- `UserCallInliner`: `inlineBody`, `inlineFrameQuery`;
+- `ProductStatements`: `prepare`, `planned`, `constant`;
+- `PlanMaker`: `planStatement`, `answerOf`, `answer`;
+- `ProgramState`, `ProgramKinds`, `ProgramFrames`;
+- `ExecuteChainAssembly.chain`, `FramePlanner.chain`;
+- `BodyClass`'s note on the frame answer.
+
+## 2. EFFECTIVE, every changed call (both corpora, identical)
+
+The probe recomputes the deleted test rule beside the new rule at each place the old rule applied, and compares them:
+- each test body's statement and let, except a frame's own query;
+- each let of a frame's prefix;
+- each assert side.
+
+Each difference is listed with every differing call, marked `[in]` or `[around]` a boundary of the new tree.
+
+| Where | Statements | Tests | The calls (old rule -> new rule) |
+|---|---|---|---|
+| inside a lineage scan's handed lambda (`scanRelations::test::*` 13 tests, `scanColumns::test::testQualifier`) | 42 | 14 | equality, `toOne`, `in`: each Pure's -> the store's |
+| inside a test-data generator's re-run query (`testDataGeneration::tests::*`) | 8 | 5 | equality |
+| the query an `executionPlan`/`toSQLString` assert hands over, planned as the SQL-text assert's own side by the corpus's referee (`executionPlan::tests::*` 7 tests, `groupBy::datePeriods::testGroupByWithFilterFunction_noDatePath`, `advanced::resultSourcing::relationalResultSourcingOfListExecutionPlan`) | 10 | 9 | equality 9, `in` 1 |
+| a relation function handed by reference to `pkOfFunc` ("Bodies are never executed; `pkOfFunc()` only walks their expression tree", upstream `pkInferenceHelpers.pure:20`) (`mapping::relation::testAutoInferPK*`) | 6 | 6 | equality |
+
+By call: equality 103 (`equalAsWritten` -> `equalAsWrittenInPlace` 97, a folded `true`/`false` -> `equalAsWrittenInPlace`
+6), `toOne` -> `toOneAsTheDatabase` 8, `in` 3.
+
+The probe's own `inside=` flag marks 50 of the 66 inside. It marks the last 16 rows (the referee's sides and
+`pkOfFunc`) as "around", because there the handed query is the whole statement planned, with no boundary inside it.
+Each of the 16 was read in the test's source (with the probe's verbose output, `PROBE_VERBOSE=1`). Each is a query's own
+code that legend-engine never runs in Pure.
+
+**Around a boundary: 0.** Every frame read, let or assert side that the old test rule placed around a frame is placed
+the same way.
+
+**What the 66 mean.** Inside a query handed over, the code now has the store's meaning. The old test rule gave it Pure's
+meaning, and was wrong there: legend-engine translates that code to SQL, and the database computes it (ruling 1b (iii):
+"its body is the store's meaning").
+- No corpus outcome moved: both rosters are identical to `main`'s, and the runs with the probe matched `main`'s rosters
+  file for file.
+
+**Known limit, listed.** Six tests write their query's own `->from()` below other steps of the query:
+- `fromMapping::testClassMappingsAreCorrectlyIsolated`, `testMappingFromQueriesViaMappingWithAssociationsOnly`: a
+  `concatenate` of two `from`'d queries;
+- `platform::operations::testIs(Not)EmptyForRelational_*`: four tests.
+
+In these, each envelope is marked, but the steps above the envelopes (`concatenate`, `isEmpty`) are placed with the code
+around. That is what the old rule did, so EFFECTIVE stays 0. A step there whose meaning differs by place would be placed
+wrong. None of the steps in these tests does.
+
+## 3. Ruling 1b: what upstream does with a query it is handed
+
+Read in the pinned legend-engine sources (4.145.0, `git clone --branch legend-engine-4.145.0`, read only). Two
+abbreviations:
+- `CORE` = `legend-engine-core/legend-engine-core-pure/legend-engine-pure-code-compiled-core/src/main/resources/core/pure`;
+- `REL` = `legend-engine-xts-relationalStore/.../legend-engine-xt-relationalStore-core-pure/src/main/resources/core_relational/relational`.
+
+**None of the three families runs the handed query in Pure.** The query is walked, routed, translated to SQL or a plan,
+and, where it runs, run by the database.
+
+What upstream does evaluate in Pure (`reactivate`) are fragments:
+- a `let` right-hand side that can run without a store;
+- constant subexpressions (preeval);
+- spec constructors (`agg(...)`, `col(...)`);
+- the arguments of `from`/`with`.
+
+Upstream does the same for an `execute(...)`'s query, so handed queries get exactly the treatment of a frame's query.
+This matches 1b (iii), and it is lite's existing query rule for a query's own store-free lets.
+
+- **Lineage.**
+  - `scanRelations` receives the lambda at `REL/lineage/scanRelations/scanRelations.pure:74,79,341,346,352`.
+  - The no-runtime overload walks it (`:82-93`, `CORE/lineage/helperFunctions.pure:35-56`, `CORE/lineage/scanProperties.pure:220`). It has no `eval`, `evaluate` or `reactivate`.
+  - The runtime overload routes it and translates each store cluster with `toSQLQuery` (`:397-441`, `:418`). Its `let`
+    statements are reactivated (`:401-412`, `:407`).
+  - `scanProperties` takes a `ValueSpecification` (`CORE/lineage/scanProperties.pure:194-217`).
+  - `scanColumns` takes a property tree (`REL/lineage/scanColumns/scanColumns.pure:30-42`). Its only `eval` is a debug
+    message (`:220`).
+- **Plan generation and SQL text.**
+  - `executionPlan` (`CORE/executionPlan/executionPlan_generation.pure:25-176`) calls `routeFunction` (`:156`/`:162`),
+    then turns each cluster into an execution node (`:182,185,311`). Platform clusters become plan nodes that the Java
+    engine runs later. The `eval` at `:147` applies the runtime's preprocessing hook *to* the lambda.
+  - `toSQLString` (`REL/transform/fromPure/toSQLString.pure:35-93`) calls `routeFunction` with a mock runtime, then
+    `toSQL`, `toSQLQuery` and `sqlQueryToString` (`:95-153`). The one exception is a leading platform `let` cluster,
+    which is executed through `router_execution.pure:65-69` (`reactivate`).
+- **Test-data generation** (`REL/testDataGeneration/testDataGeneration.pure`).
+  - It receives the lambda at `:104-216`, `:753`, `:800-853`.
+  - It reads the parameters (`:232-254`) and calls `scanRelations` (`:187,219,803,831`). It builds its own SQL and runs
+    it in the database (`executeInDb`, `:331-552`).
+  - Seed generation wraps the query and runs it with `execute(...)` (`:226`, `:256-290`). The database computes that
+    query.
+  - The tests' `loadAndTestExecution` (`.../tests/testDataGeneration.pure:1784-1792`) runs the query's plan on H2.
+- **AUDIT-SPIKE2's case** (`REL/transform/fromPure/tests/testToSQLString.pure`).
+  - `TestCase.query` is a stored lambda (`:30-39`).
+  - `runTestCaseById` (`:64-72`) is plain Pure over the records: `->filter(c|$c.id==$testCaseId)` (`:66`), then `toOne`
+    (`:67-68`).
+  - The stored query is only translated (`toSQLString`, `:70`).
+  - So the `==` around it is Pure's, and this build places it there.
+
+## 4. Moved answers (each pinned)
+
+| Where | Expression | `main` | this build | Pinned by |
+|---|---|---|---|---|
+| the product's query road (every door), a product program, a written assert side | `\|print('x')`, `println` | one row holding a null cell (`[{"value":null}]`; CSV `value\n\n`) | no row (`[]`; CSV `value\n`), Pure's `Nil[0]`; the test body's answer, unchanged | `TestDoorTest.printAnswersNoRowOnEveryRoad` (both roads, equal constants); register S128 amended (draft wording), R21's note marked superseded |
+| a product query at legend-engine's door that reads an inline `execute(...)`'s rows | `\|execute(\|m::P.all()->filter(p\|$p.id == 1), m::M, m::RT.runtimeValue, []).values->toOne().id == 1.0` | `true` (the database's `==`: on `main` a product statement holding a frame was placed whole by the query rule) | `false` (Pure's, around the frame: one rule for every program) | `FrameBoundaryTest.aProductQueryReadingAnInlineExecuteIsPuresAroundIt` (checked: with the frame's mark ignored it answers `true`) |
+| a written assert side ending on a handle | `assert(... $c ...)` | refused, "... is an orchestration handle (T): it has no value to read" | refused, the one wording | `TestDoorTest` (both doors) |
+| a test body's statement that is an effect no kind planned | -- | refused in the test door's words | refused in the product road's words | (no test pinned either wording) |
+
+Nothing else moved in `//core:edge_tests`, compatibility's test runner (`:tests`, `:tests_as_legend_engine`, the stress
+and parity targets), `//core:core_tests`, the test runner's tests, PCT, or either corpus.
+
+New pins for Pure's meaning around a frame, at legend-engine's reading of a test body (`FrameBoundaryTest`, run under
+both doors of the edge's tests):
+- **`toOne()` of an empty frame raises**, read three ways. On the platform's database the database's to-one reader
+  raises too, so this case pins Pure's answer without telling the two rules apart.
+- **A comparison across types around a frame's row is Pure's** (`1 == 1.0` is false).
+- **The same holds through a let, and in a statement that reads the frame twice.**
+
+The cross-type cases and the product case were checked against the rule they guard: with the frame's mark ignored, they
+fail.
+
+## 5. The suites
+
+All on this build's code (the core's code has not changed since `3c16c259`). The later commits changed only tests,
+guards and records.
+
+- **Round 1** (on `81487fe5`): `//core:core_tests` and `//core:edge_tests` (24 targets), and `//compatibility/test-runner/...`
+  (107 targets, including the stress and parity suites). All green but one:
+  - `data_delivery_matrix_postgres_test`: `initdb refuses root`, the container runs as root. Re-run under
+    `tools/postgres/as_unprivileged.sh ubuntu`, it passed.
+  - The compatibility guardrails did not build in this round (the planted class was package-private); they are in
+    round 2.
+- **Round 2** (on the final code, 136 targets, all green):
+  - `//core:guardrails`, `//test-runner:guardrails`, `//compatibility/test-runner:guardrails`;
+  - `//:generated`;
+  - `//test-runner/...` (48 targets);
+  - `//compatibility/test-runner:tests` and `:tests_as_legend_engine`;
+  - `//pct:pct_duckdb` (5) and `//pct:pct_channel_b` (15);
+  - `//spec:corpus_duckdb` and `//spec:corpus_h2`. Every roster is byte-identical to the committed ones: DuckDB 277
+    lines in its fail roster, H2 410; the skipped, unordered and unwitnessed rosters are the same too.
+- **With the probe** (scratch, the same rule): both corpora's rosters were identical as well, and the test runner's 48
+  targets and PCT channel B saw 0 EFFECTIVE. The only failure in that run was the old `TestDoorTest` print pin, which
+  this build re-pins.
+- **Not run:** SQLite (parked by the user); the server and cloud database lanes. The one Postgres-backed target that
+  failed on root was re-run unprivileged and passed.
+
+## 6. For the orchestrator
+
+- **No pin moved up.** Two guard tables were nearly raised by the first cut of `FrameBoundaryTest`, because it named a
+  harness door (`SystemOneEditionFinishLineTest.DOOR_NAMINGS`) and wrote its row by JDBC (`SystemFixtureWriteCensusTest`).
+  The test was rewritten to do neither: it uses `UpstreamTestBodies.admitted` and the model's `testDataSetupSqls`.
+- **The test runner calls one new set of existing core members** (`BodyPlanner.handleType`, `NativeFn.Handle.of`,
+  `FramePlanner.chain`, `PlanMaker.answer` through one wrapper). Count 9 still went down by one.
+- **Open for the user:**
+  - decisions 2 and 4 (section 1);
+  - the S128 and R21 wording (drafts);
+  - the known limit in section 2.
+- **Out of scope, untouched:** `ownsItsTarget`. SQLite: nothing was run or changed.
