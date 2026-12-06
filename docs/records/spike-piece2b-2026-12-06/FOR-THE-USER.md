@@ -63,7 +63,10 @@ piece, which target a test runs on (`ownsItsTarget`), needs a spike of its own.
   in Pure.
 - **Decision 3 (A, `print` answers no row, Pure's answer, on every road; S128 amended):** "3 - agree to match pure if not
   too hard/expensive - that also is consistent with decision 1 I think?"
-- **Decision 2 (a last `execute(...)`): OPEN.** The user asked whether to answer Pure's whole Result (lite's own SQL and
-  activities in Pure's Result structure), and whether `execute` should always return it.
-- **Decision 4 (a connection or runtime as the answer): OPEN.** The user asked what Pure does, and whether it should be a
-  system metamodel query.
+- **Decision 2 (a last `execute(...)`): the whole Result** (the user, 2026-12-06 ~15:05Z: "Yes whole result"). The
+  answer is Pure's Result: the rows and the activities, with the SQL lite ran; no timings (a register row). Lite's
+  earlier recommendation, the rows alone, was withdrawn: it drops the activities (data lost).
+- **Decision 4 (a connection or runtime as the answer): refused by name wherever the answer is read** (the user, the
+  same message: "For decision 4 refuse wherever answer read as long as doesn't change corpus results right?"). The
+  condition: no corpus result changes (the second spike measured both rosters unchanged; the build measures again). An
+  unread setup answer plans no answer; the test runner's setup program is written through the parser (no pin moves).
