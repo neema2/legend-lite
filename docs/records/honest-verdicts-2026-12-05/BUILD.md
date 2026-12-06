@@ -294,7 +294,7 @@ The confirming audit of bc6de52f (`audit-FIXES.md` on `claude/c07-wip-z7trsb`): 
 - **S4, join paths: recorded, built right after step 1.** The user ruled the join-path function (RULINGS item 17,
   "Yes to both +1s": a one-argument `typeAsDeclared(value):String[0..1]`, lite's and legend-pure's editions the text,
   legend-engine's the bare read, `NOT_UPSTREAM_MAX` 182 -> 183). The orchestrator took it out of this round so step 1
-  lands; it follows as its own small change on top. Until then the gap is register row S478: a String property read
+  lands; it follows as its own small change on top. Until then the gap is register row S481: a String property read
   through a join from an INT column answers the integer in lite's and legend-pure's editions.
 - **S5.** `pageMembership`'s javadoc says what it spells (ours for our page and population); the guards above are named.
 - **S6.** A whole pin whose test is no longer an expected failure is refused by name when its suite is built, the
@@ -308,7 +308,7 @@ The confirming audit of bc6de52f (`audit-FIXES.md` on `claude/c07-wip-z7trsb`): 
 
 ## Follow-ups (after step 1)
 
-- **The join-path function** (S478; RULINGS item 17): `typeAsDeclared(value):String[0..1]`, its edition rows, the
+- **The join-path function** (S481; RULINGS item 17): `typeAsDeclared(value):String[0..1]`, its edition rows, the
   normalizer's join read, `NOT_UPSTREAM_MAX` 182 -> 183, and the tests per edition (lite's answer the text; legend-pure's
   and legend-engine's plans). Built and kept beside this build, not landed.
 - **The whole pins of the lanes on `NotPinnedYet`** (9 lanes): each lane's session captures its channel A pins and its
