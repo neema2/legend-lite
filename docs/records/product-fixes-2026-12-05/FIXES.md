@@ -117,6 +117,34 @@ timeseries tile 149,722 over 148,500 (the library's text: a map is longer to wri
 **Follow-up 20b** (recorded by the orchestrator): lite takes `filter(x | <Boolean[0..1]>)`; Pure's filter takes
 `{T[1]->Boolean[1]}`. Not relied on, not fixed here.
 
+### The final audit of 28d775fb (2026-12-06): two wrong answers fixed, six notes left as follow-ups
+
+The audit is `docs/records/product-fixes-2026-12-05/audit-FINAL.md` (on `claude/c07-wip-z7trsb`).
+
+- **F1, fixed (bf0c68ff).** The lean map left out its empty-value CASE over a body that raises outside its
+  parameter. `$r.notional->map(n | $n + $r.notional->toOne())` over a row with no notional raised "Cannot cast a
+  collection of size 0 to multiplicity [1]" on H2 and Postgres, where Pure and `main` answer empty. The CASE now stays
+  wherever the body raises outside its reads of `x`. `MapOfOneTest` covers the scalar and window channels;
+  `MapOfOnePostgresTest` covers Postgres.
+- **F2, fixed (6532bf4a).** The lean map wrote a source drawn afresh at each read: `random()->map(v | $v - $v)` was
+  not 0 on DuckDB, H2 and Postgres, and `generateGuid()->map(g | $g + '|' + $g)` gave two GUIDs. Such a source now
+  keeps the list form, which binds it once (`main`'s answer). On H2, lite's dialect does not write the list form yet,
+  so it refuses by name, as on `main`.
+  `MapOfOneTest.aMapOverAValueDrawnAfreshBindsItOnce` and `MapOfOnePostgresTest` pin it.
+
+**Follow-ups from the final audit (notes, not blocking), one line each:**
+- N1. `mapOfOne` does not call `lw.iterating`, unlike the list path. An object value in the body is refused further
+  down, never answered wrong.
+- N2. The window arm has no `TaggedList` guard, though the scalar arm has one. A mixed-type source there is unlikely
+  to be reachable: the source must be a primitive with upper 1.
+- N3. `strictIn`'s `default -> false` is a conservative answer in an analysis switch, not a render switch.
+- N4. A statically empty raise cast to its slot type goes through `PureSql.type`, which throws for Byte. It is loud,
+  not wrong (follow-up 6 above).
+- N5. `andAsPure` and `orAsPure` write a CASE only where a right operand raises. A raise on the left is evaluated
+  first, as in Pure; deeper nesting is follow-up 1 above.
+- N6. With the toOne check in every lane, a pushdown or decorrelation that moves a predicate above its guard can reach
+  a check (follow-up 3 above). No instance found.
+
 ## The independent audit (2026-12-05) and what was done
 
 The audit (`docs/records/product-fixes-2026-12-05/audit-FIXES.md` on `claude/c07-wip-z7trsb` at 5d22e72d) found no
