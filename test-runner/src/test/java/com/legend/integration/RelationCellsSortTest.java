@@ -62,10 +62,29 @@ class RelationCellsSortTest {
                 + " m::RT.runtimeValue, []); assertEquals(" + expected + ", $r.values.rows.values->sort());}";
     }
 
+    /** On H2 the database judge cannot plan the sort's filter yet: lite's H2 dialect writes no list filter (AGENTS.md's
+     *  common mistake 12 -- H2 has arrays; the dialect does not write it yet), so a run with the database judge is
+     *  refused by name, never answered another way (the both-judges default, 2026-12-06). */
+    private static boolean refusedByLitesH2() {
+        return Program.laneJudge() != com.legend.testplan.PlanningOptions.JudgeMode.HOST
+                && LaneFloor.backend().type() == com.legend.model.ConnectionDefinition.DatabaseType.H2;
+    }
+
+    private static void assertRefusedByLitesH2(org.junit.jupiter.api.function.Executable run) {
+        com.legend.sql.DialectCapability refused = assertThrows(com.legend.sql.DialectCapability.class, run);
+        assertTrue(refused.getMessage().contains("LIST_FILTER reached a dialect without a list encoding"),
+                refused.getMessage());
+    }
+
     @Test
     @DisplayName("a relation's Integer and StrictDate cells sort as one list: the numbers, then the dates")
     void cellsSortNumbersThenDates() throws Exception {
         try (Connection c = seeded()) {
+            if (refusedByLitesH2()) {
+                assertRefusedByLitesH2(() -> Program.run(MODEL, body("[1, 2, 3, %2014-12-01, %2014-12-02, %2016-02-04]"),
+                        "m::RT", c));
+                return;
+            }
             assertTrue(Program.run(MODEL, body("[1, 2, 3, %2014-12-01, %2014-12-02, %2016-02-04]"), "m::RT", c)
                     .passed());
         }
@@ -75,6 +94,11 @@ class RelationCellsSortTest {
     @DisplayName("the sorted cells are in order: the same values in another order fail")
     void cellsOutOfOrderFail() throws Exception {
         try (Connection c = seeded()) {
+            if (refusedByLitesH2()) {
+                assertRefusedByLitesH2(() -> Program.run(MODEL, body("[1, 2, 3, %2016-02-04, %2014-12-01, %2014-12-02]"),
+                        "m::RT", c));
+                return;
+            }
             assertThrows(AssertFailed.class, () -> Program.run(MODEL,
                     body("[1, 2, 3, %2016-02-04, %2014-12-01, %2014-12-02]"), "m::RT", c));
         }

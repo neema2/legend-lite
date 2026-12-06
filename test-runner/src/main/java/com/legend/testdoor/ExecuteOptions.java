@@ -24,12 +24,13 @@ public record ExecuteOptions(PlanningOptions planning, com.legend.executionplan.
     /** Options with {@code edge} (the compatibility edge the run is handed, with the referee's raw-SQL ledger;
      *  {@code NoEdge.NONE}: none, lite's own rules -- an edge implies the compatibility rules, the plan-as-data design's step 8),
      *  {@code stores} (where a load's data reference resolves, for planning and for the run alike) and
-     *  {@code features}, judged on the host. */
+     *  {@code features}, judged by BOTH judges: two judges in the product (tenet 5 of the six; the both-judges default,
+     *  2026-12-06 -- until then the host's alone). A compatibility door names the host's itself ({@link #recording}). */
     public ExecuteOptions(
             com.legend.testexecutionplan.Edge edge,
             com.legend.executionplan.DataStores stores,
             java.util.Set<com.legend.platform.Feature> features) {
-        this(new PlanningOptions(edge, stores, features, PlanningOptions.JudgeMode.HOST,
+        this(new PlanningOptions(edge, stores, features, PlanningOptions.JudgeMode.BOTH,
                 java.util.Set.of(), com.legend.database.PlanStyle.PRODUCT),
                 stores);
     }
@@ -114,6 +115,7 @@ public record ExecuteOptions(PlanningOptions planning, com.legend.executionplan.
      *  spec, never runtime): the caller owns both, the executor keeps neither. */
     public static ExecuteOptions recording(com.legend.testexecutionplan.Edge edge,
             com.legend.executionplan.DataStores stores) {
-        return new ExecuteOptions(edge, stores, java.util.Set.of());
+        // a compatibility door's run: the host judge alone, named (tenet 5 of the six: one judge in compatibility)
+        return new ExecuteOptions(edge, stores, java.util.Set.of()).withJudgeMode(PlanningOptions.JudgeMode.HOST);
     }
 }

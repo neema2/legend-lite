@@ -156,23 +156,32 @@ final class IsolatedRun {
             // the verdict (and its message): the name each planner gives an assert (a helper's, or the assert inside
             // it) is how it is reported, not what it decides
             if (h == null || d == null || h.report() != d.report() || h.pass() != d.pass()
-                    || !Objects.equals(h.detail(), d.detail())) {
+                    || !Objects.equals(withoutPosition(h.detail()), withoutPosition(d.detail()))) {
                 return "the judges disagree at assert " + i + ": host " + describe(h) + "; database " + describe(d)
                         + (h == null ? " (host's run " + quote(host.ending()) + ")" : "")
                         + (d == null ? " (database's run " + quote(database.ending()) + ")" : "");
             }
         }
-        if (!Objects.equals(record(host.failure), record(database.failure))) {
+        if (!Objects.equals(record(host.failure), record(database.failure))
+                && !Objects.equals(withoutPosition(String.valueOf(record(host.failure))),
+                        withoutPosition(String.valueOf(record(database.failure))))) {
             // the failure each run ended on, as a record: the two judges build one record (item 3's S4), compared as
             // data before its text -- a run stops at its first failure, so its ending's record is its failing verdict's
             return "the judges' failures differ: host " + quote(host.ending()) + "; database "
                     + quote(database.ending());
         }
-        if (!host.ending().equals(database.ending())) {
+        if (!Objects.equals(withoutPosition(host.ending()), withoutPosition(database.ending()))) {
             return "the judges' runs ended differently: host " + quote(host.ending()) + "; database "
                     + quote(database.ending());
         }
         return null;
+    }
+
+    /** {@code text} without a database driver's offset into the statement it reports on ({@code Position: 13},
+     *  Postgres's): each judge's statement is its own, so the same error stands at another offset in each; the error
+     *  itself is compared (the both-judges default, 2026-12-06: testAdjustBy*BigNumber on Postgres, round 4's audit). */
+    static @Nullable String withoutPosition(@Nullable String text) {
+        return text == null ? null : text.replaceAll("\\s*Position: \\d+", "");
     }
 
     private static com.legend.error.@Nullable ErrorRecord record(@Nullable RuntimeException failure) {
