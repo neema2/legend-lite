@@ -116,7 +116,7 @@ What the spikes found in the product (to `FOLLOW-UPS-ALL.md`; each posted to the
 - Lean SQL on DuckDB (PR #150).
 - 2A: plain asserts planned as product statements (PR #152).
 - 2B: a connection's H2 setup text written by the product's own dialects (PR #153).
-- A3: the referee's first leniencies (PR #155, 99f02ac7).
+- A3: the referee's first leniencies (PR #155, 99f02ac7; main's CI at 99f02ac7 55/55 green, read 21:51Z).
 - Step 0: the one-seam guard pinned (PR #156, 0d595e79): calls from outside a hook's place 166, flags 4, hook types 22.
 
 ## Not in these goals, and parked
