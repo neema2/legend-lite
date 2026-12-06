@@ -152,7 +152,7 @@ What the spikes found in the product (to `FOLLOW-UPS-ALL.md`; each posted to the
 - **PARKED, the product fixes (PR #154, a draft):** picked up after B1 (theme E and S482); the record is `landing-2026-12-06/FOLLOW-UPS-ALL.md`.
 - **Off the plan unless the user brings them back:** rule 3 (the 75 unwitnessed tests), the let-order fix, date precision.
 - **Parked by the user:** SQLite, all of it (2026-12-06).
-- **In no queue yet:** the corpus's product themes H, I, K, L and M (57 tests, `FOLLOW-UPS-ALL.md` part 1 C); the corpus's seed-once saving; every database to PCT-on-DuckDB's finish line.
+- **In no queue yet:** a wrong answer found by the lane round of 2026-12-06 (~23:00Z), present before #158 (it fails on main bd53fe44 in 3 of 4 runs). On MariaDB, PCT channel B's `zip` tests (`testZipBothListsSameLength`, `...AreOfPairs`, `...FirstListsIsOfPairs`, `...SecondListsIsOfPairs`, `...FirstListLonger`) answer the right Pairs in a varying order. A zip's order is its lists' positions, so this is the product's MariaDB SQL leaving an order undefined (the "MariaDB order flake" the lanes rerun past), not a test flake. Its logs are in the MariaDB lane session's `rerun/` folder. Also: the corpus's product themes H, I, K, L and M (57 tests, `FOLLOW-UPS-ALL.md` part 1 C); the corpus's seed-once saving; every database to PCT-on-DuckDB's finish line.
 
 ## What the user is asked, and when
 
