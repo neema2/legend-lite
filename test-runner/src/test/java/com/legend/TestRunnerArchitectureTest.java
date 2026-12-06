@@ -102,7 +102,8 @@ class TestRunnerArchitectureTest {
             .check(RUNNER_CLASSES);
         noClasses()
             .that().haveNameNotMatching("com\\.legend\\.testplan\\.(EffectPlanner|TestKinds|ForeignSql)(\\$.*)?")
-            .should().dependOnClassesThat().haveFullyQualifiedName("com.legend.testplan.ForeignSql")
+            // ForeignSql's nested classes too: its Body is ForeignSql (the final audit of the setup-SQL build, 2026-12-06)
+            .should().dependOnClassesThat().haveNameMatching("com\\.legend\\.testplan\\.ForeignSql(\\$.*)?")
             .as("the setup-SQL build: a test's raw setup SQL is routed by the effect and seed planning alone")
             .check(RUNNER_CLASSES);
     }

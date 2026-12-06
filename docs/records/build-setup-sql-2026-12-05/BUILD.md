@@ -6,6 +6,27 @@ Branch `claude/build-setup-sql-f4703r`, from main `837c14a5`, one commit per par
 product's DDL/DML tree in the test planner, and each database's own dialect writes it. Nothing is translated by regex,
 and nothing falls back to the text as written.
 
+## The final audit's fixes (2026-12-06; the audit on `c40e5302`, verdict "land after fixes")
+
+- **S181 by edition** (RULINGS item 7): the register's row reads lite refused, never cut; legend-pure refused (Pure
+  keeps every digit); legend-engine sent whole through `executeInDbAsTheDatabaseHolds`, the database holding it as it
+  does. No answer on the rostered lanes moved by the amendment; the setup replay's clean segments did (part 3).
+  `docs/DIFFERENCES_FROM_LEGEND_ENGINE.md` says the same for a test's own setup text.
+- **The order rule's raw grid by effect:** `OrderedAsserts.readsARawGrid` keys an `executeInDb` by
+  `NativeFn.Effect.of(...) == EXECUTE_IN_DB`, as `BodyDriver`, `Overloads` and `BodyPlanner.isLiteralSelect` do, so
+  legend-engine's own is exempt too. `EditionRowsTest.aRawGridReadByPlaceIsNoPositionReadInEveryEdition` holds it in
+  each edition.
+- **A cell not in the ISO shape is refused** under lite's and legend-pure's meaning: a DATE column's cell must be
+  `YYYY-MM-DD`, a date-time column's `YYYY-MM-DD HH:MM:SS` with at most nine digits of a second (the reader marks a DATE
+  column now, as it marks a TIMESTAMP one). A month or day of one digit, no seconds, a zone suffix, ten digits:
+  refused by name, never sent for a database to NULL or read otherwise. legend-engine's meaning sends it whole, as ruled.
+- **The reader's architecture rule** covers ForeignSql's nested classes in its second half too.
+- **The Postgres corpus:** no roster or golden carries it (the lane is measured by its log alone); S478's move is in
+  the DuckDB fail roster and the DuckDB host-judge golden.
+
+**Follow-ups, the orchestrator's list:** ForeignSql's drop of T forgets T2 (an over-refusal); `dateTimeAhead` refuses
+`TIMESTAMP(09)`; SQLite's ISO CHECK refuses date-only and no-seconds cells (the orchestrator's ruling, not the user's).
+
 ## Stacked on piece 2A, and the user's rulings applied (2026-12-06)
 
 Merged `claude/build-piece2a-f4703r` at `6a2f5b4c` (step 1 within it) as `c40e5302`. Two conflicts, both generated
@@ -21,10 +42,9 @@ Measured on the merged tree and applied, each within what was put to the user:
 | 25, `NOT_UPSTREAM_MAX` | 186 against the merged pin 183: +3 | 183 -> 186, dated; the generated claims with it |
 | 26, the lean SQL | the corpus's DuckDB growth exactly as ruled (forced::milestoning, businessdate, modelJoin::milestoning, platform::operations), the core's SQLite TypedSelect +402; 18 metrics shrink | both baselines re-pinned to the measure (`bazel run //spec:update_lean_sql_corpus_{duckdb,h2}`, `//core:update_lean_sql_baseline`) |
 
-**Not applied, put back to the orchestrator: count 5's doors.** Measured 255 against the pin 253 and 2A's head 254.
+**Count 5's doors, ruled after (item 27).** Measured 255 against the merged pin 254 (2A's item 16 took it 253 -> 254; the orchestrator's correction).
 2B's own net door is +1, as reported before the ruling: `PlanStyle#withWriters` gone, `CsvSeed$Step$Sql#writtenFor` and
-`CsvSeed$Step$Values#<init>` in (the test planner's reading of a seed's raw text into the tree). Item 24 was put as
-2B's doors unchanged, so the pin stays.
+`CsvSeed$Step$Values#<init>` in (the test planner's reading of a seed's raw text into the tree). 2B's move is 254 -> 255, RULED by the user 2026-12-06, "Okay" (RULINGS item 27, which replaces item 24's "net doors unchanged"), and pinned in the final audit's fix commit with `SystemSqlTextRatchetTest`'s `SetupTextReader.java` 3, accepted by the same item.
 
 ## After the confirming audit (part 10, 2026-12-05)
 

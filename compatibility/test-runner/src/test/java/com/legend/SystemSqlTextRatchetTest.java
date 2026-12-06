@@ -35,7 +35,8 @@ class SystemSqlTextRatchetTest extends SqlTextRatchetTest {
             all.put("compat/SqlTextReferee.java", 1);
             // 2026-12-05, the setup-SQL build: the test planner's reader of a test's text written for H2 -- its three sites are
             // its refusals' words, naming the statement it does not read (a CREATE TABLE IF NOT EXISTS, a DROP without IF
-            // EXISTS, an INSERT ... SELECT); it emits no SQL, it reads text into the product's tree, which the dialect writes
+            // EXISTS, an INSERT ... SELECT); it emits no SQL, it reads text into the product's tree, which the dialect writes;
+            // accepted by the user 2026-12-06, RULINGS item 27 (on claude/c07-wip-z7trsb), "Okay"
             all.put("testplan/SetupTextReader.java", 3);
         return all;
     }

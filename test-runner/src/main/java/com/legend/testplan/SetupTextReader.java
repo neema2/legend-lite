@@ -495,6 +495,10 @@ final class SetupTextReader {
          *  DATETIME) of six digits or none is the tree's TIMESTAMP, of nine the database's finest. */
         SqlDdl.ColumnType.@com.legend.base.Nullable Kind dateTimeAhead() {
             String w = peek().text().toUpperCase(Locale.ROOT);
+            if (peek().kind() == Kind.WORD && w.equals("DATE")) {
+                // a day's column: its cells checked for the ISO day's shape (the final audit, 2026-12-06)
+                return SqlDdl.ColumnType.Kind.DATE;
+            }
             if (peek().kind() != Kind.WORD || !(w.equals("TIMESTAMP") || w.equals("DATETIME"))) {
                 return null;
             }

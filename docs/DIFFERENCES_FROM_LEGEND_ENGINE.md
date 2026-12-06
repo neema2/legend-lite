@@ -348,6 +348,10 @@ legend-engine writes no check for these, so the database answers. Lite raises Pu
   where legend-pure passes it; so do `assertNotEq` and `assertNotContains` of such a pair.
 - **Every subsecond digit a value carries is compared**, up to nine. A date-time literal with a nonzero tenth digit is
   refused when the query is planned (register S181); lite never cuts or rounds a digit.
+- **A test's own setup text** (`executeInDb`'s SQL, written for H2): in legend-engine's edition it is sent whole, and
+  each database holds a date-time's digits as it does -- Postgres and MySQL round `.123456789` to `.123457`, MariaDB
+  cuts it to `.123456` -- as legend-engine sends it (register S181, amended by edition 2026-12-05). In lite's and
+  legend-pure's editions such a value is refused by name where the column keeps fewer digits. **read**
 - **On DuckDB**, an assert whose values have nanoseconds compares them in DuckDB's nanosecond timestamp, which holds
   the days 1677-09-22 to 2262-04-10; a value outside them in such an assert is refused by name. Any other date-time
   assert compares to the microsecond, in every year, and refuses by name a value with a digit past the sixth.

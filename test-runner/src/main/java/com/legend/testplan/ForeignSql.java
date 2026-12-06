@@ -220,7 +220,19 @@ final class ForeignSql {
                 for (int i = 0; i < row.size() && i < names.size(); i++) {
                     SqlDdl.ColumnType.@com.legend.base.Nullable Kind kind = kindOf(declared, names.get(i));
                     String text = row.get(i);
-                    if (kind == null || text == null || !ISO.matcher(text).matches()) {
+                    if (kind == null || text == null) {
+                        continue;
+                    }
+                    if (!(kind == SqlDdl.ColumnType.Kind.DATE ? DAY : ISO).matcher(text).matches()) {
+                        // not the ISO shape: a database may read it otherwise, NULL it or cut it (SQLite's
+                        // date('2015-8-15') is NULL), so lite never sends it (the final audit, 2026-12-06)
+                        throw new com.legend.error.DataError("the table " + insert.table() + "'s column " + names.get(i)
+                                + " is " + kind + ", and its data holds '" + text + "', which is not the ISO "
+                                + (kind == SqlDdl.ColumnType.Kind.DATE ? "day (YYYY-MM-DD)"
+                                        : "date-time (YYYY-MM-DD HH:MM:SS[.fraction of up to 9 digits])")
+                                + ": refused, never sent for " + target.name() + " to read otherwise (S181)");
+                    }
+                    if (kind == SqlDdl.ColumnType.Kind.DATE) {
                         continue;
                     }
                     int kept = kind == SqlDdl.ColumnType.Kind.TIMESTAMP_FINEST ? dialect.finestTimestampDigits()
@@ -260,6 +272,9 @@ final class ForeignSql {
             }
             return null;
         }
+
+        /** An ISO day: four digits of a year, two of a month, two of a day. */
+        private static final java.util.regex.Pattern DAY = java.util.regex.Pattern.compile("\\d{4}-\\d{2}-\\d{2}");
 
         private static final java.util.regex.Pattern ISO = java.util.regex.Pattern.compile(
                 "\\d{4}-\\d{2}-\\d{2}[ T]\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,9})?");

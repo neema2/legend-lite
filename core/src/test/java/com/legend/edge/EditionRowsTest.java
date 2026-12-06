@@ -43,6 +43,27 @@ class EditionRowsTest {
     }
 
     @Test
+    @DisplayName("a raw grid's rows read by place are not the order rule's in any edition: legend-engine's executeInDb"
+            + " is executeInDb's effect (the final audit of the setup-SQL build, 2026-12-06)")
+    void aRawGridReadByPlaceIsNoPositionReadInEveryEdition() {
+        // ruling 7 makes legend-engine's executeInDb its own function, executeInDbAsTheDatabaseHolds: the order rule's
+        // raw-grid exemption read the written name, so in that edition the grid's rows read as unordered and the door's
+        // order-free rewrite reached them; it reads the call's effect now (OrderedAsserts.readsARawGrid)
+        var ctx = Compiler.compileModel(MODEL);
+        String q = "|let c = ^meta::external::store::relational::runtime::TestDatabaseConnection("
+                + "type=meta::relational::runtime::DatabaseType.H2); "
+                + "let rs = meta::relational::metamodel::execute::executeInDb('select 1 as N', $c, 0, 1000); "
+                + "assertEquals(1, $rs.rows->at(0).getInteger('N'));";
+        for (Edition e : List.of(Edition.LITE, Edition.PURE, Edition.ENGINE)) {
+            List<com.legend.compiler.spec.typed.TypedSpec> body = Compiler.query(ctx, q).inEdition(e).body();
+            com.legend.compiler.spec.typed.TypedSpec last = body.get(body.size() - 1);
+            com.legend.compiler.spec.typed.TypedNativeCall assertion = (com.legend.compiler.spec.typed.TypedNativeCall) last;
+            assertEquals(null, com.legend.compiler.spec.OrderedAsserts.positionRead(assertion.args().get(1),
+                    body.subList(0, body.size() - 1)), e.name());
+        }
+    }
+
+    @Test
     @DisplayName("with the edge on the class path, the core finds legend-pure's and legend-engine's rows, one each")
     void theEdgeInstallsTwoEditions() {
         Map<Edition, String> found = EditionRules.installedRows().stream()
