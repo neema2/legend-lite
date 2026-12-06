@@ -210,8 +210,17 @@ public final class BodyPlanner {
         // placed by the query rule, as every statement is (piece 2(b)'s spike, 2026-12-06: a test body's own code
         // around its frames until then, UserCallInliner.ofTestBody)
         var inliner = new UserCallInliner(specs, hook);
-        List<TypedSpec> body = new ArrayList<>(
-                inliner.inlineBody(single, null, true));
+        boolean probeWas = com.legend.compiler.spec.UserCallInliner.PlacementProbe.TEST.get();
+        String whereWas = com.legend.compiler.spec.UserCallInliner.PlacementProbe.WHERE.get();
+        com.legend.compiler.spec.UserCallInliner.PlacementProbe.TEST.set(true);
+        com.legend.compiler.spec.UserCallInliner.PlacementProbe.WHERE.set("assert-side");
+        List<TypedSpec> body;
+        try {
+            body = new ArrayList<>(inliner.inlineBody(single, null, true));
+        } finally {
+            com.legend.compiler.spec.UserCallInliner.PlacementProbe.TEST.set(probeWas);
+            com.legend.compiler.spec.UserCallInliner.PlacementProbe.WHERE.set(whereWas);
+        }
         env.queryLets().putAll(inliner.queryLets());
         return body;
     }
