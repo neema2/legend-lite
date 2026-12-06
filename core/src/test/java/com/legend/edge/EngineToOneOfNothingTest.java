@@ -7,6 +7,7 @@ import com.legend.json.Json;
 import com.legend.server.LiteV1Api;
 import org.junit.jupiter.api.Test;
 
+import java.util.List;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -141,6 +142,22 @@ class EngineToOneOfNothingTest {
         String json = rows(execute("|t::Person.all()->sortBy(p|$p.name)->project([p|$p.name, p|$p.kindA()],"
                 + " ['n', 'k'])->from(t::M, t::RT)"));
         assertTrue(json.contains("[\"a\",\"a\"]") && json.contains("[\"b\",null]"), json);
+    }
+
+    /** The message form, {@code toOne(values, message)}, of a {@code [*]} or {@code [1]} operand inside a store query is
+     *  Pure's {@code toOne}, not the database's: legend-engine maps only the one-argument form to {@code processNoOp}
+     *  ({@code pureToSQLQuery.pure:10793}) and has no SQL translation for the message form (B1a's audit, B1,
+     *  2026-12-06). */
+    @Test
+    void theMessageFormOfAToOneThatIsNotTypedZeroOrOne_isPuresToOne() {
+        String pures = "meta::pure::functions::multiplicity::toOne";
+        for (String query : List.of(
+                "|t::Person.all()->project([p|$p.events->filter(e|$e.kind == 'a').kind->toOne('none')], ['k'])"
+                        + "->from(t::M, t::RT)",
+                "|t::Person.all()->project([p|$p.firm.legal->toOne('none')], ['f'])->from(t::M, t::RT)")) {
+            com.legend.TypedQuery q = EngineComparisons.query(com.legend.Compiler.compileModel(MODEL), query);
+            assertEquals(List.of(pures), EditionRowsTest.calledIn(q, ENGINES, pures), query);
+        }
     }
 
     /** A constraint's {@code toOne()} under {@code validate}: typed in legend-engine's edition, its {@code toOne} is

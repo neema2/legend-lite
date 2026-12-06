@@ -195,7 +195,10 @@ class CoreContractLedgerTest {
     // accept", item 24 of RULINGS.md (docs/records/honest-verdicts-2026-12-05/, on claude/c07-wip-z7trsb at 6179dcb7))
     // 1,400 -> 1,399 (2026-12-06, B1a of the one-edition program, a shrink): SpecCompiler#unchecked(ModelContext) out -- the
     // test planner's effect scan reads the admitted query's own spec compiler (TypedQuery#specs, already in the contract)
-    static final int CONTRACT_MEMBERS = 1399;
+    // 1,399 -> 1,398 (2026-12-06, B1a's audit fixes, N5, a shrink): SpecCompiler#typeQueryBody(ValueSpecification) out --
+    // the test planner's effect scan reads the body its door admitted (TypedQuery#body, already in the contract), not
+    // its resolved statements typed again
+    static final int CONTRACT_MEMBERS = 1398;
 
     /** Count 5's public face: the core's test-only units the test runner and compatibility call directly. Measured
      *  2026-11-30, as above: 240 (of 442 test-only units in all: the count 5 research's 769, less the collector's and

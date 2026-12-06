@@ -8,21 +8,25 @@ that priced it: `docs/records/spike-theme-e-2026-12-06/SPIKE.md` on `claude/spik
 
 Measured on the head against `main` (`0d595e79`).
 
-**The edition-reads ledgers** (the core's `EditionReadsLedgerTest`; the system's rows, `SystemEditionReadsLedgerTest`):
+**The edition-reads ledgers** (the core's `EditionReadsLedgerTest`; the system's rows, `SystemEditionReadsLedgerTest`).
+PlanStyle is counted, not relabelled (the audit's N7, the user's ruling, quoted beside its rows: "agree on b - lets
+delete the code and remove that  from going through all the pipleine at all!"):
 
-| Ledger | Before | Deleted | Moved | Relabelled | Newly counted | After |
-|---|---|---|---|---|---|---|
-| Core, all sites | 64 | -1 (`SpecCompiler -> CrossTypeRule.AS_WRITTEN`) | 0 | -20 (`PlanStyle`) | +7 (`OutsideAStoreQuery` 6, `OfTheDatabase` 1) | 50 |
-| of which: outside the compiler package (row 1.1's "37", 35 today) | 35 | 0 | 0 | -20 | +4 (`ClassSources` 2, `StoreResolver` 1, `BodyPlanner` 1) | 19 |
-| of which: the compiler package's own | 29 | -1 | 0 | 0 | +3 (`UserCallInliner`) | 31 |
-| System rows (the test runner's, compatibility's) | 52 | 0 | 0 | -5 (`PlanStyle`) | +1 (`TestPlanner -> SpecCompiler.equalityFunction`) | 48 |
+| Ledger | Before | Deleted | Newly counted | PlanStyle, counted until deleted | After |
+|---|---|---|---|---|---|
+| Core, all sites | 64 | -1 (`SpecCompiler -> CrossTypeRule.AS_WRITTEN`) | +7 (`OutsideAStoreQuery` 6, `OfTheDatabase` 1) | 20 of the 64 and of the 70 | 70 |
+| of which: outside the compiler package (row 1.1's "37", 35 today) | 35 | 0 | +4 (`ClassSources` 2, `StoreResolver` 1, `BodyPlanner` 1) | 20 of the 35 and of the 39 | 39 |
+| of which: the compiler package's own | 29 | -1 | +3 (`UserCallInliner`) | 0 | 31 |
+| System rows (the test runner's, compatibility's) | 52 | 0 | +1 (`TestPlanner -> SpecCompiler.equalityFunction`) | 5 of the 52 and of the 53 | 53 |
 
 - **Deleted, one read:** `SpecCompiler.unchecked`'s rule. legend-engine's rows' read of the same rule is renamed, not
   counted twice: it moved to the edge as `edge.EngineCrossTypes`.
 - **Moved:** nothing, in B1a. B1b moves the 8 newly counted.
-- **Relabelled:** 25 rows of connection data.
-- **The 19 sites outside the compiler package:**
+- **PlanStyle:** its 25 rows are main's, unchanged, read the same; a pin above B1a's first head (50 and 48), at main's
+  own rows, on the user's word quoted beside them. PlanStyle is deleted by its own build, based on this head.
+- **The 39 sites outside the compiler package:**
   - the 14 door and rows-provider sites, which stay;
+  - PlanStyle's 20;
   - `BodyPlanner -> Feature.answered`;
   - the 4 newly counted calls.
 
@@ -35,10 +39,10 @@ types 22 -- unchanged.
   (`OneEditionFinishLineTest`).
 
 **The core's contract with the test runner** (`CoreContractLedgerTest`):
-- count 9: 1,400 -> 1,399 (`SpecCompiler#unchecked` out);
+- count 9: 1,400 -> 1,398 (`SpecCompiler#unchecked` out; then `SpecCompiler#typeQueryBody`, with the audit's N5);
 - count 5's doors: 255, unchanged. The orchestrator's call 1, route (c), took this in place of a raise to 256.
 
-**Main code:** +118 -100 lines. Tests, tools and build: +330 -99.
+**Main code:** +137 -106 lines. Tests, tools, build and records: +621 -110.
 
 ## What changed
 
@@ -106,15 +110,22 @@ types 22 -- unchanged.
 4. **The edition-reads ledgers count what they missed.**
    - `OutsideAStoreQuery` and `OfTheDatabase` are carriers, and `SpecCompiler.equalityFunction` a carrier member. The 7
      calls after the type-checker and the test plan's equality name are COUNTED: 8 sites, nothing newly read.
-5. **`database.PlanStyle` RELABELLED as connection data.** Its 25 rows (core 20, system 5) left the ledgers; nothing was
-   deleted.
-   - It is a record of two fields since the setup-SQL build. It varies by DOOR (`PRODUCT` and `EDGE_CONNECTION`, the
-     pure and engine doors sharing the second), never by edition.
-   - AGENTS.md's one-seam table names connection data as data the dialect reads, not a hook.
+5. **`database.PlanStyle`: the relabel is dropped** (the audit's N7). Its 25 rows (core 20, system 5) are counted
+   until PlanStyle is deleted by its own build.
 
 ## The moved tests
 
-Round on the head: 44 of 44 targets pass.
+**The audit's fixes, round on the head (2026-12-06): 27 of 27 targets pass.** The narrow round covers what the fixes
+touch:
+- `//core:core_edge_tests`;
+- the four guard targets;
+- `//compatibility/test-runner:tests`;
+- `//test-runner:runner_tests` (its 11 targets, the N4 test runner's own);
+- both roster suites, whose host passes ran again and whose eight roster files are EXACT.
+
+`//core:core_tests` was not rerun: no product class moved, only `edge.EngineEditionRows`'s message-form row.
+
+**The first head's round:** 44 of 44 targets pass.
 - `//spec:corpus_duckdb` and `//spec:corpus_h2`: the host passes ran on the head, and all eight roster files are EXACT.
 - `//core:core_tests` (22 targets), `//core:core_edge_tests`, `//compatibility/test-runner:tests`.
 - `//core:guardrails`, `//core:guardrails_edge`, `//compatibility/test-runner:guardrails`, `//test-runner:guardrails`.
@@ -124,3 +135,109 @@ Round on the head: 44 of 44 targets pass.
 - the corpus's `testSavedRootPropogatedCorrectlyThroughFilter`: the resolver's rebuild, item 1;
 - five tests that read the deleted `unchecked()` and failed without it, item 2: two placement tests, one DateTime text
   test, two ties tests. A third ties test that read it was re-pointed with them.
+
+## The audit's fixes (2026-12-06, the orchestrator's audit of B1a)
+
+**B1, the blocker: the message form of `toOne` is main's row again.** `toOne(values, message)` keeps
+`FIRST_OPERAND_ZERO_OR_ONE` (`EngineEditionRows`). legend-engine registers `processNoOp` for `toOne_T_MANY__T_1_`, the
+one-argument form alone (`pureToSQLQuery.pure:10793`); the message form has no SQL translation there
+(`pureToSQLQuery.pure:2892`, "No SQL translation exists"). The wider row made it the database's for a `[*]` or `[1]`
+operand too, which legend-engine never does.
+- **The test:** `EngineToOneOfNothingTest.theMessageFormOfAToOneThatIsNotTypedZeroOrOne_isPuresToOne`. A `[*]` operand
+  and a `[1]` operand of `toOne('none')` inside a store query are typed as Pure's `toOne`, not `toOneAsTheDatabase`.
+- **A follow-up for the user, main's answer and not changed here:** a `[0..1]` operand of the message form inside a store
+  query is `toOneAsTheDatabase` on main, so lite answers NULL for an empty one. legend-engine has no SQL translation for
+  the message form and refuses it. This residue is main's (its row, unchanged since L4), and is not changed by this build.
+
+**N1: what legend-engine's door answers for `toOne()` of nothing, measured at run level.** The probe was a temporary test,
+never committed. It ran three queries through pure/v1's execute route on H2:
+- an operand typed `[*]` (`$p.events->filter(e|$e.kind == 'a').kind->toOne()`);
+- one typed `[1]` (`$p.firm.legal->toOne()`, over a LEFT OUTER JOIN);
+- a qualified property's body (`kindA()`).
+
+Person `b` has none of the three, so each reads nothing for it.
+
+| Code | `[*]` | `[1]` | qualifier |
+|---|---|---|---|
+| `main`'s row | NULL | NULL | NULL |
+| `main`'s row plus #154's `Coercions` arm (4efa1a94) | NULL | NULL | NULL |
+| B1a's row | NULL | NULL | NULL |
+| B1a's row plus 4efa1a94's arm | NULL | NULL | NULL |
+
+- **No answer moves without #154's check:** on `main`'s code and on B1a alike, legend-engine's door answers NULL, as
+  legend-engine does. Its operand is typed `[*]` or `[1]`, so `main`'s row types Pure's `toOne`, and the lowering writes no
+  check for it there. 4efa1a94's arm alone does not change that: it checks the row lane's `[0..1]`, and these operands are
+  not typed `[0..1]`.
+- **What moves once #154 lands:** #154 also makes a navigated read keep the type-checker's `[0..1]` (7869f69f). With
+  that and 4efa1a94, `main`'s row raises "Cannot cast a collection of size 0 to multiplicity [1]" in five corpus tests
+  where legend-engine answers NULL. B1a's row keeps NULL there; the spike measured it (`SPIKE.md`, the parked branch at
+  4efa1a94, with and without the fix):
+  - `isolationTest`;
+  - the two `testConstraintUsageOfThisMilestoningContext2`;
+  - `testQualifierWithFilterWithDataTypeResult`;
+  - `testQualifierFunctionConsistencyWithDataTypeProperty` on H2.
+- **S384 (`docs/SEMANTICS_REGISTER.md`, the row at :260) is stale; not edited here.** The row says legend-engine's case
+  is "a row of the door's table, `EngineTable`". That table is gone: it is legend-engine's edition row since L4. The row
+  also says lite still raises "a computed value empty at run time (legend-engine's answer not yet asked)". Inside a store
+  query that is no longer true: legend-engine's edition makes every one-argument `toOne` its database's there, and the
+  answer is NULL. Proposed wording for that part of the row's lite column:
+
+  > At legend-engine's door, a `toOne()` inside a store query is legend-engine's edition's `toOneAsTheDatabase`, for
+  > every operand, whatever its typed multiplicity (`EngineEditionRows`; legend-engine's `processNoOp`, registered for
+  > `toOne_T_MANY__T_1_` by function, `pureToSQLQuery.pure:10793`, 4.145.0). The database writes no check there, so an
+  > operand that reads nothing answers legend-engine's `null`: one that is always empty, a filtered to-many, a navigation
+  > over an outer join, a qualified property's or a constraint's body (`EngineToOneOfNothingTest`, on H2). An operand
+  > always empty is its SQL null (`processValue`, `:714`). Outside a store query it is Pure's own `toOne`, which raises,
+  > as legend-engine's own Java does. Still lite's raise at that door: a literal list of two or more (legend-engine
+  > refuses it at planning with legend-pure's sentence, the oracle's `raise.toOneOverMany`). The message form,
+  > `toOne(values, message)`, has no SQL translation in legend-engine (`:2892`). Inside a store query lite types it as
+  > Pure's `toOne` for a `[*]` or `[1]` operand, and as `toOneAsTheDatabase` for a `[0..1]` one, which answers `null`
+  > where legend-engine refuses: a follow-up for the user's word.
+
+**N2: tests that compare legend-pure's door's ANSWERS with legend-engine's for the same queries.** None is added; these
+exist:
+- `UpstreamTiesTest.theCorpussOwnCodeKeepsUpstreamsTies` runs three bodies' plans at both doors, on H2, and compares the
+  rows they answer: `sort`, `max` of a list, and `max` of two.
+- `EngineTestsStyleTest` compares both doors' test plans, which are equal but for the equality function each names:
+  `theTestsOwnCodeIsPures`, `aQuerysOwnStoreFreeLetIsPures` and `aTestsLetReadInsideAQueryIsPures`. Its other two tests
+  pin the plans' differences.
+- `EngineTablePlacementTest` compares SQL texts: legend-pure's edition is the reference side.
+
+**N3: the corpus's shared fixture (`MinimalCorpus`, test code) calls `DOOR.admittedBody`**, its door's admission, to read
+a shared helper's effects in the corpus's edition. A helper that does not type there is now kept as a setup, so running
+it names the helper in each test's failure. Before this fix, the typing error was thrown from the corpus's constructor
+and killed every test.
+
+**N4: `PureTestRunner`.**
+- **The effect scan runs once per setup.** A setup's verdict is read the first time its door admits it; an effectful
+  setup is remembered (`effectfulSetups`), as an inert one was already (`inertSetups`). The stale javadoc of
+  `deriveSetups` is corrected: it resolves, and the verdict is read where the setup is admitted.
+- **Kept: one change of meaning, and why.** On `main`, a setup was typed at session start with no edition's reading
+  (`SpecCompiler.unchecked`). An inert setup that types there but not in its code's edition (a cross-type comparison in
+  lite's edition, say) was skipped silently.
+  - Now its admission fails, and each test of its package fails with "setup <fqn>() => <the typing error>", as an
+    effectful setup that fails to type always did.
+  - The old meaning is not kept: whether a setup is inert can be read only on a typed program, and the one typing in no
+    one's edition is what this build deletes (the user's direction, "editions untangled").
+  - A setup its door refuses is code that door refuses, and the failure now names it.
+  - Measured: no test moved, rosters EXACT, `//test-runner:runner_tests` green.
+
+**N5: the scan reads the program as the door admitted it.** `ProgramFacts.statementEffects` scans `admitted.body()`, a
+door's rewrite included. The build's claim before this fix was not true of the code: it typed the resolved statements
+again in the door's edition, so a door's rewrite never reached the scan.
+
+**N6: `ServiceTestRunner` keeps the old failure's words.** The admission, the effect scan, the session's choice and the
+run are one block under the run's one catch, as the admission and the run were on `main`. A service query that fails to
+type in legend-engine's edition fails with "execute: " and the compile message, as running it did; a `Skip` passes
+through. No broad catch is added (`SystemErrorShapeGuardrailTest` pins `ServiceTestRunner` at 4). One wording moves: a
+private session that fails to OPEN is now "execute: <message>", where `main` threw it to the suite's loop, "harness:
+<class>: <message>".
+
+**N7: the PlanStyle relabel is dropped** (the user's ruling, quoted by the orchestrator: "agree on b - lets delete the code
+and remove that  from going through all the pipleine at all!"). `database.PlanStyle` is a carrier again, and its rows
+count, marked "COUNTED UNTIL DELETED". It is deleted by its own build, based on this head.
+
+**N9: stale text cleared.**
+- `EngineTablePlacementTest`: the orphan javadoc and the stale comments are cleared. The AS_PURE `toOne` case is named
+  for what it pins: the same SQL.
+- `EngineFloatTextRowTest`: line 68.

@@ -111,6 +111,8 @@ public final class PureTestRunner implements AutoCloseable {
     /** Each setup's resolved program (or {@link #INERT_SETUP}) — derived once. */
     private final Map<String, ValueSpecification> setupPrograms = new HashMap<>();
     private final Set<String> inertSetups = new LinkedHashSet<>();
+    /** The setups whose effects were read and found (once per setup: B1a's audit, N4). */
+    private final Set<String> effectfulSetups = new LinkedHashSet<>();
 
     /**
      * @param ctx            the compiled model the tests live in (with its execution overlay)
@@ -206,9 +208,9 @@ public final class PureTestRunner implements AutoCloseable {
         return new ArrayList<>(new LinkedHashSet<>(candidates));
     }
 
-    /** A setup's resolved program and its effect verdict are facts about the
-     * MODEL: derived once per setup, at session start — so nothing resolves
-     * between a test's own resolution and its execution. */
+    /** A setup's resolved program is a fact about the MODEL: resolved once per setup, at session start -- so nothing
+     * resolves between a test's own resolution and its execution. Its effect verdict is read once, where its door first
+     * admits it, in its code's edition ({@link #runSetups}; B1a of the one-edition program, 2026-12-06). */
     private void deriveSetups(String pkg) {
         for (String fqn : setupCandidates(pkg)) {
             deriveSetup(fqn);
@@ -250,10 +252,14 @@ public final class PureTestRunner implements AutoCloseable {
                 // never runs, read once on the admitted program (B1a, 2026-12-06: until then at session start, with no
                 // edition's reading)
                 com.legend.TypedQuery admitted = audience.admitted(Compiler.queryResolved(ctx, call));
-                if (!com.legend.testdoor.TestExecution.statementEffects(admitted)) {
-                    setupPrograms.put(fqn, INERT_SETUP);
-                    inertSetups.add(fqn);
-                    continue;
+                // read once per setup (B1a's audit, N4): an effectful setup's verdict kept for the tests after
+                if (!effectfulSetups.contains(fqn)) {
+                    if (!com.legend.testdoor.TestExecution.statementEffects(admitted)) {
+                        setupPrograms.put(fqn, INERT_SETUP);
+                        inertSetups.add(fqn);
+                        continue;
+                    }
+                    effectfulSetups.add(fqn);
                 }
                 // the fixture's statements counted under SEED: the program's own mark (TestExecution.runFixture's
                 // origin); a package-start fixture keeps the engine's own rule -- the later one wins the name

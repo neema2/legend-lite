@@ -86,8 +86,6 @@ class EngineTablePlacementTest {
     static final String CORRECTED = "->meta::pure::executionPlan::featureFlag::withFeatureFlags("
             + "meta::pure::executionPlan::features::Feature.CORRECT_SQL_SUBSTRING_INDEXING)";
 
-    /** The door's style with the product's edition in legend-engine's place: the door's own plan of a query as written,
-     *  every call by its own rule. What a row's effect is read against. */
     /** {@code typed} as the side a row's effect is read against: typed in legend-pure's edition, Pure's meaning with
      *  every call by its own rule, where a comparison across types ({@code max(3, 3.0)}, an Integer column against a
      *  Float) is answered as Pure answers it, as a compatibility door admits it, rather than refused. The two sides
@@ -102,10 +100,10 @@ class EngineTablePlacementTest {
         return typed.inEdition(com.legend.compiler.spec.edition.Edition.PURE);
     }
 
-    /** legend-engine's connection data, which the side read against plans with: its code typed as written, in lite's
-     *  edition ({@link #inLegendPuresEdition}). Build 4 of the one-edition program, 2026-12-04: until then a style of
-     *  pure/v1's in every part but the edition it handed the planner, the product's; the edition is the type-checker's
-     *  since, set where the code is typed. */
+    /** legend-engine's connection data, which the side read against plans with, that side typed in legend-pure's edition
+     *  ({@link #inLegendPuresEdition}). Build 4 of the one-edition program, 2026-12-04: until then a style of pure/v1's
+     *  in every part but the edition it handed the planner, the product's; the edition is the type-checker's since, set
+     *  where the code is typed. */
     static final PlanStyle AS_WRITTEN = PureText.EDGE_CONNECTION;
 
     private static final ModelContext MODELLED = Compiler.compileModel(MODEL);
@@ -125,9 +123,7 @@ class EngineTablePlacementTest {
 
     /** {@code query} planned in the door's style with no row: every call by its own rule. */
     private static String asWritten(ModelContext c, String query, String runtime) {
-        // (its comparisons the product's own functions, none across types checked, as the style's edition is the
-        // product's: a query typed under legend-engine's setting and planned with the product's edition is refused
-        // since step 6B's slice 7)
+        // typed in legend-pure's edition, with legend-engine's connection data (B1a, 2026-12-06)
         return inLegendPuresEdition(Compiler.query(c, query)).plan(runtime, AS_WRITTEN).sql();
     }
 
@@ -242,7 +238,9 @@ class EngineTablePlacementTest {
                 "{|let x = t::firstThree('abcdef'); " + TABLE + "->filter(r|$r.NAME == $x)->from(t::RT);}");
         AS_PURE.put("the three-argument indexOf",
                 "|" + TABLE + "->extend(~[b: r|$r.NAME->toOne()->indexOf('o', 1)])->from(t::RT)");
-        AS_PURE.put("a toOne of a value that may be empty, and of one that is exactly one",
+        // (legend-engine's toOneAsTheDatabase for both since B1a, 2026-12-06: inside a store query its SQL, no check, is
+        // the same as Pure's toOne writes for a column that may be empty and one that is exactly one)
+        AS_PURE.put("a toOne of a value that may be empty, and of one that is exactly one: the same SQL",
                 "|" + TABLE + "->extend(~[b: r|$r.NAME->toOne(), c: r|$r.ID->toOne()])->from(t::RT)");
         AS_PURE.put("a class read whose constraint calls substring",
                 "|t::Person.all()->project(~[n: p|$p.name])->from(t::M, t::RT)");
@@ -438,7 +436,7 @@ class EngineTablePlacementTest {
         assertTrue(engines(host).contains("LG#"), engines(host));
         String store = "|" + TABLE + "->extend(~m: r|$r.ID->toOne()->rem(0))->from(t::RT)";
         assertFalse(engines(store).contains("LG#"), engines(store));
-        // the product's edition writes the check in both places
+        // legend-pure's edition writes the check in both places
         assertTrue(asWritten(host).contains("LG#") && asWritten(store).contains("LG#"), asWritten(store));
     }
 
