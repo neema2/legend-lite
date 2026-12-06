@@ -33,17 +33,6 @@ public final class TestPlanner {
      *  runtime's dialect chosen, an unread let made the statement it binds (the user's ruling, 2026-11-02), then
      *  {@link #plan(TypedQuery, String, SqlDialect, PlanningOptions)}. */
     public static TestPlan plan(TypedQuery typed, @Nullable String given, PlanningOptions options) {
-        // PLACEMENT PROBE (piece 2(b)'s spike, scratch only): marks the planning of a test body
-        boolean was = com.legend.compiler.spec.UserCallInliner.PlacementProbe.PROGRAM.get();
-        com.legend.compiler.spec.UserCallInliner.PlacementProbe.PROGRAM.set(true);
-        try {
-            return plan0(typed, given, options);
-        } finally {
-            com.legend.compiler.spec.UserCallInliner.PlacementProbe.PROGRAM.set(was);
-        }
-    }
-
-    private static TestPlan plan0(TypedQuery typed, @Nullable String given, PlanningOptions options) {
         if (options.judgeMode() == PlanningOptions.JudgeMode.BOTH) {
             // both judges ISOLATED (the user's judge model, 2026-11-17): each plans the body alone, and their verdicts and
             // messages agree. Lite's own door alone chooses BOTH: a compatibility door's judge is the host's (A4 of the

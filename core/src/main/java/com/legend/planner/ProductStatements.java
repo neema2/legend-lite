@@ -143,18 +143,8 @@ public final class ProductStatements {
         // P10 (2026-12-02): where code runs, for every program (Placement); a test body's statement is its own code
         // around its frames, a product program's and a query's are placed by the query rule (the program's kind,
         // ProgramFrames.ofATestBody: the L3 audit's SF1, 2026-12-03 -- until then any statement with a mark)
-        boolean probeWas = com.legend.compiler.spec.UserCallInliner.PlacementProbe.TEST.get();
-        String whereWas = com.legend.compiler.spec.UserCallInliner.PlacementProbe.WHERE.get();
-        com.legend.compiler.spec.UserCallInliner.PlacementProbe.TEST.set(com.legend.compiler.spec.UserCallInliner.PlacementProbe.PROGRAM.get() && !frame);
-        com.legend.compiler.spec.UserCallInliner.PlacementProbe.WHERE.set("statement");
-        Inlined inlined;
-        try {
-            inlined = inline(specs, statements, mark, frames.recorder(lets, specs, env, rows), frameAnswered,
-                    true);
-        } finally {
-            com.legend.compiler.spec.UserCallInliner.PlacementProbe.TEST.set(probeWas);
-            com.legend.compiler.spec.UserCallInliner.PlacementProbe.WHERE.set(whereWas);
-        }
+        Inlined inlined = inline(specs, statements, mark, frames.recorder(lets, specs, env, rows), frameAnswered,
+                true);
         // the consumed lets the body still READS free (a graph-tree qualifier's argument keeps its source spelling):
         // the resolver's bindings and the lowering's seeds. A let dissolved everywhere is neither -- bound in the
         // resolver it would rename a lambda parameter of its name, seeded it would spend alias numbers

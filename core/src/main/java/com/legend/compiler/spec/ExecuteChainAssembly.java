@@ -536,19 +536,7 @@ public final class ExecuteChainAssembly {
         List<TypedSpec> qb = new ArrayList<>(letPrefix);
         qb.addAll(p.lam().body());
         var inliner = new UserCallInliner(specs, null);
-        boolean probeWas = UserCallInliner.PlacementProbe.TEST.get();
-        String whereWas = UserCallInliner.PlacementProbe.WHERE.get();
-        UserCallInliner.PlacementProbe.TEST.set(false);
-        UserCallInliner.PlacementProbe.WHERE.set("frame-let-prefix");
-        UserCallInliner.PlacementProbe.TEST_LETS.set(UserCallInliner.PlacementProbe.PROGRAM.get() ? letPrefix.size() : 0);
-        TypedSpec chain;
-        try {
-            chain = inliner.inlineFrameQuery(qb, true).get(0);
-        } finally {
-            UserCallInliner.PlacementProbe.TEST.set(probeWas);
-            UserCallInliner.PlacementProbe.WHERE.set(whereWas);
-            UserCallInliner.PlacementProbe.TEST_LETS.set(0);
-        }
+        TypedSpec chain = inliner.inlineFrameQuery(qb, true).get(0);
         queryLetsSink.putAll(inliner.queryLets());
         if (!containsTypedFrom(chain)) {
             if (p.mref() == null) {

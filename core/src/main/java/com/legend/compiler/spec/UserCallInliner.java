@@ -226,201 +226,6 @@ public final class UserCallInliner {
      *  the value run here, the code it holds runs where it is applied, and the two cannot be told apart in one term. */
     private TypedSpec stampedIfStoreFree(boolean stamp, TypedSpec written, TypedSpec reduced,
             java.util.Set<String> fragments) {
-        PlacementProbe.OUTSIDE.set(false);
-        PlacementProbe.FRAMED.set(false);
-        TypedSpec out = stampedIfStoreFree0(stamp, written, reduced, fragments);
-        if (PlacementProbe.TEST.get()) {
-            PlacementProbe.compare(this, written, reduced, out, PlacementProbe.OUTSIDE.get());
-        }
-        return out;
-    }
-
-    // ===== PLACEMENT PROBE (piece 2(b)'s spike, SCRATCH ONLY, measure only, 2026-12-06) =====
-    /** The old test rule (deleted), reproduced for the probe alone: never used for a result. */
-    TypedSpec probeOldStampAroundFrames(TypedSpec n) {
-        if (n instanceof com.legend.compiler.spec.typed.TypedFrom
-                || n instanceof com.legend.compiler.spec.typed.TypedFrameRef
-                || n instanceof TypedNativeCall ec
-                        && com.legend.builtin.NativeFn.Handle.handsEngineAQuery(ec.callee().id())) {
-            return n;
-        }
-        if (reducedTerms.containsKey(n) && !holdsCode(n.info().type())) {
-            return n;
-        }
-        return com.legend.compiler.spec.edition.OutsideAStoreQuery.node(n.mapChildren(this::probeOldStampAroundFrames),
-                specs.ctx());
-    }
-
-    TypedSpec probeOldStampedTestCode(TypedSpec written, TypedSpec reduced) {
-        return written instanceof TypedLet && holdsCode(reduced.info().type()) ? reduced
-                : probeOldStampAroundFrames(reduced);
-    }
-
-    /** The calls the old rule places outside: its walk's visits. */
-    void probeOldVisits(TypedSpec n, java.util.Set<TypedSpec> out) {
-        if (n instanceof com.legend.compiler.spec.typed.TypedFrom
-                || n instanceof com.legend.compiler.spec.typed.TypedFrameRef
-                || n instanceof TypedNativeCall ec
-                        && com.legend.builtin.NativeFn.Handle.handsEngineAQuery(ec.callee().id())) {
-            return;
-        }
-        if (reducedTerms.containsKey(n) && !holdsCode(n.info().type())) {
-            return;
-        }
-        if (n instanceof TypedNativeCall || n instanceof com.legend.compiler.spec.typed.TypedSlice) {
-            out.add(n);
-        }
-        n.children().forEach(c -> probeOldVisits(c, out));
-    }
-
-    /** The calls the query rule places outside where it stamps: stampOutside's visits. */
-    void probeNewVisits(TypedSpec n, java.util.Set<TypedSpec> out) {
-        if (reducedTerms.containsKey(n) && !holdsCode(n.info().type())
-                || PlacementProbe.FRAMED.get() && isFrame(n)) {
-            return;
-        }
-        if (n instanceof TypedNativeCall || n instanceof com.legend.compiler.spec.typed.TypedSlice) {
-            out.add(n);
-        }
-        n.children().forEach(c -> probeNewVisits(c, out));
-    }
-
-    /** The probe's state and counts. */
-    public static final class PlacementProbe {
-        public static final ThreadLocal<Boolean> TEST = ThreadLocal.withInitial(() -> false);
-        public static final ThreadLocal<Integer> TEST_LETS = ThreadLocal.withInitial(() -> 0);
-        public static final ThreadLocal<Boolean> PROGRAM = ThreadLocal.withInitial(() -> false);
-        static final ThreadLocal<Boolean> OUTSIDE = ThreadLocal.withInitial(() -> false);
-        static final ThreadLocal<Boolean> FRAMED = ThreadLocal.withInitial(() -> false);
-        static final java.util.concurrent.atomic.AtomicLong EXAMINED = new java.util.concurrent.atomic.AtomicLong();
-        static final java.util.concurrent.atomic.AtomicLong ABSTRACT = new java.util.concurrent.atomic.AtomicLong();
-        static final java.util.concurrent.atomic.AtomicLong EFFECTIVE = new java.util.concurrent.atomic.AtomicLong();
-        static final java.util.concurrent.atomic.AtomicLong OLD_ONLY = new java.util.concurrent.atomic.AtomicLong();
-        static final java.util.concurrent.atomic.AtomicLong NEW_ONLY = new java.util.concurrent.atomic.AtomicLong();
-        static final java.util.concurrent.atomic.AtomicInteger SAMPLES = new java.util.concurrent.atomic.AtomicInteger();
-        static final java.util.concurrent.atomic.AtomicInteger EFF_SAMPLES = new java.util.concurrent.atomic.AtomicInteger();
-        public static final ThreadLocal<String> WHERE = ThreadLocal.withInitial(() -> "?");
-        public static final ThreadLocal<String> TEST_NAME = ThreadLocal.withInitial(() -> "?");
-
-        static {
-            Runtime.getRuntime().addShutdownHook(new Thread(() -> System.err.println("[placement-probe] TOTAL examined="
-                    + EXAMINED.get() + " abstractDiff=" + ABSTRACT.get() + " (oldOnlyCalls=" + OLD_ONLY.get()
-                    + " newOnlyCalls=" + NEW_ONLY.get() + ") effectiveDiff=" + EFFECTIVE.get())));
-        }
-
-        private PlacementProbe() {
-        }
-
-        static void compare(UserCallInliner in, TypedSpec written, TypedSpec reduced, TypedSpec out,
-                boolean newStamped) {
-            EXAMINED.incrementAndGet();
-            TypedSpec old;
-            java.util.Set<TypedSpec> oldSet = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
-            java.util.Set<TypedSpec> newSet = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
-            try {
-                old = in.probeOldStampedTestCode(written, reduced);
-                if (!(written instanceof TypedLet && holdsCode(reduced.info().type()))) {
-                    in.probeOldVisits(reduced, oldSet);
-                }
-            } catch (RuntimeException e) {
-                System.err.println("[placement-probe] OLD-RAISES " + WHERE.get() + " :: " + e.getMessage());
-                return;
-            }
-            if (newStamped) {
-                in.probeNewVisits(reduced, newSet);
-            }
-            long oldOnly = oldSet.stream().filter(x -> !newSet.contains(x)).count();
-            long newOnly = newSet.stream().filter(x -> !oldSet.contains(x)).count();
-            boolean effective = !old.equals(out);
-            if (oldOnly + newOnly > 0 || effective) {
-                String why = "";
-                if (!newStamped) {
-                    boolean writtenReaches = StatementEffects.reaches(written, UserCallInliner::isAStoreRead, in.specs,
-                            in.storeReach);
-                    boolean reducedFrom = holds(reduced, n -> n instanceof com.legend.compiler.spec.typed.TypedFrom);
-                    boolean reducedItself = in.readsAStoreItself(reduced);
-                    why = " why=[writtenReachesStore=" + writtenReaches + " reducedHoldsTypedFrom=" + reducedFrom
-                            + " readsAStoreItself=" + reducedItself + "]";
-                }
-                System.err.println("[placement-probe] D " + (effective ? "EFF" : "ABS") + " " + TEST_NAME.get() + " "
-                        + WHERE.get() + why + " framed=" + FRAMED.get() + " newInside=" + !newStamped + " calls=" + names(oldSet, newSet)
-                        + (effective ? " first=" + firstDiff(old, out) : ""));
-            }
-            if (oldOnly + newOnly > 0) {
-                ABSTRACT.incrementAndGet();
-                OLD_ONLY.addAndGet(oldOnly);
-                NEW_ONLY.addAndGet(newOnly);
-                if (SAMPLES.incrementAndGet() <= 40) {
-                    System.err.println("[placement-probe] ABSTRACT " + WHERE.get() + " oldOnly=" + oldOnly + " newOnly="
-                            + newOnly + " newInside=" + !newStamped + " calls="
-                            + names(oldSet, newSet) + " :: " + text(written));
-                }
-            }
-            if (effective) {
-                EFFECTIVE.incrementAndGet();
-                if (EFF_SAMPLES.incrementAndGet() <= 40) {
-                    System.err.println("[placement-probe] EFFECTIVE " + WHERE.get() + " :: " + text(written)
-                            + " ||OLD " + text(old) + " ||NEW " + text(out));
-                }
-            }
-        }
-
-        /** The first place the old and new trees differ: the node kinds or callees there. */
-        private static String firstDiff(TypedSpec a, TypedSpec b) {
-            if (a.getClass() != b.getClass()) {
-                return label(a) + " -> " + label(b);
-            }
-            if (a instanceof TypedNativeCall x && b instanceof TypedNativeCall y
-                    && !x.callee().qualifiedName().equals(y.callee().qualifiedName())) {
-                return label(a) + " -> " + label(b);
-            }
-            java.util.List<TypedSpec> ca = a.children();
-            java.util.List<TypedSpec> cb = b.children();
-            if (ca.size() == cb.size()) {
-                for (int i = 0; i < ca.size(); i++) {
-                    if (!ca.get(i).equals(cb.get(i))) {
-                        return label(a) + "/" + firstDiff(ca.get(i), cb.get(i));
-                    }
-                }
-            }
-            return label(a) + "(differs in itself) -> " + label(b);
-        }
-
-        private static String label(TypedSpec x) {
-            return x instanceof TypedNativeCall c ? c.callee().qualifiedName().replaceAll(".*::", "")
-                    : x.getClass().getSimpleName()
-                           ;
-        }
-
-        private static String names(java.util.Set<TypedSpec> a, java.util.Set<TypedSpec> b) {
-            java.util.Set<String> n = new java.util.TreeSet<>();
-            for (TypedSpec x : a) {
-                if (!b.contains(x)) {
-                    n.add("-" + name(x));
-                }
-            }
-            for (TypedSpec x : b) {
-                if (!a.contains(x)) {
-                    n.add("+" + name(x));
-                }
-            }
-            return n.toString();
-        }
-
-        private static String name(TypedSpec x) {
-            return x instanceof TypedNativeCall c ? c.callee().qualifiedName().replaceAll(".*::", "")
-                    : x.getClass().getSimpleName();
-        }
-
-        private static String text(TypedSpec t) {
-            String s = String.valueOf(t);
-            return s.length() > 400 ? s.substring(0, 400) + "..." : s;
-        }
-    }
-    // ===== END PROBE =====
-
-    private TypedSpec stampedIfStoreFree0(boolean stamp, TypedSpec written, TypedSpec reduced,
-            java.util.Set<String> fragments) {
         if (!stamp) {
             return reduced;
         }
@@ -432,7 +237,6 @@ public final class UserCallInliner {
         // frames; read from the program's shape, for every program (until then a test body's own code was placed so by
         // a question of the program, ofTestBody, and a product program's by the query rule alone)
         boolean framed = holdsAFrame(reduced);
-        PlacementProbe.FRAMED.set(framed);
         boolean inside = framed
                 ? !java.util.Collections.disjoint(FreeVars.of(value), fragments) || readsAStoreOutsideFrames(reduced)
                 : StatementEffects.reaches(written, UserCallInliner::isAStoreRead, specs, storeReach)
@@ -456,7 +260,6 @@ public final class UserCallInliner {
                     + " is made and the code it holds runs where it is applied, and the planner cannot place the two"
                     + " apart; write the lambda itself as the let's value");
         }
-        PlacementProbe.OUTSIDE.set(true);
         return framed ? stampAroundFrames(reduced) : stampOutside(reduced);
     }
 
@@ -635,15 +438,7 @@ public final class UserCallInliner {
                             "only let statements may precede the query expression");
                 }
                 TypedSpec reduced = reduce(let.value(), scope);
-                boolean was = PlacementProbe.TEST.get();
-                if (i < PlacementProbe.TEST_LETS.get()) {
-                    PlacementProbe.TEST.set(true);
-                }
-                try {
-                    scope.put(let.name(), stampedIfStoreFree(stampStoreFree, let, reduced, fragments));
-                } finally {
-                    PlacementProbe.TEST.set(was);
-                }
+                scope.put(let.name(), stampedIfStoreFree(stampStoreFree, let, reduced, fragments));
             }
             // graph-tree args are NOT β-reduced (source spelling is the
             // serialize key) — the resolver reads consumed lets through this
