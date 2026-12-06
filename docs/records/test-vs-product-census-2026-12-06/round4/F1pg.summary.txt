@@ -1,0 +1,12 @@
+INFO: Build completed, 8 tests FAILED, 71 total actions
+//pct:pct_postgres_relation                                              PASSED in 102.2s
+//pct:pct_postgres_unclassified                                          PASSED in 38.9s
+//pct:pct_channel_b_postgres_essential                                   FAILED in 21.8s
+//pct:pct_channel_b_postgres_grammar                                     FAILED in 14.2s
+//pct:pct_channel_b_postgres_relation                                    FAILED in 26.8s
+//pct:pct_channel_b_postgres_standard                                    FAILED in 17.3s
+//pct:pct_channel_b_postgres_unclassified                                FAILED in 6.7s
+//pct:pct_postgres_essential                                             FAILED in 61.8s
+//pct:pct_postgres_grammar                                               FAILED in 57.5s
+//pct:pct_postgres_standard                                              FAILED in 61.6s
+Executed 10 out of 10 tests: 2 tests pass and 8 fail locally.

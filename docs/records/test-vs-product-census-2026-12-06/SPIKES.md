@@ -463,3 +463,142 @@ five suites, so no PCT body moves.
   a multi-execution service 4.
 - **What they need:** a product meaning (an `EqualTo` judged by the product's comparison), or each reported as
   refused, not skipped. Refusing them turns 36 SKIPPED into FAIL on both stress lanes.
+
+## Round 4 (2026-12-06), after the audit of round 3 (`AUDIT-ROUND3.md` on `claude/c07-wip-z7trsb`)
+
+**Tenet 5 of the six:** two judges in the product, the host alone in compatibility. Measure only, on `88ad08d1`.
+
+Everything is in `round4/`:
+- **every target's log for both runs**: `logs-B0-F1.tar.gz`, one `test.log` per test target and each run's Bazel output;
+- the target lists, summaries and `run-status.txt`;
+- the two patches;
+- `moves.py`, which recomputes the moves from the logs;
+- its output `moves.tsv`, `item3.tsv` and `f1-failures.tsv`.
+
+### What was changed (`r4-flip.patch.txt`) and run
+
+The product's three defaults are flipped to BOTH:
+- `ExecuteOptions.NONE`;
+- `testing.Program.laneJudge()`'s default;
+- `PureTestRunner.java:127`, users' own tests. It takes `NONE`, so it follows the first flip.
+
+The compatibility doors stay on HOST, named:
+- `EngineProjectAudience` builds its options with the three-argument constructor and names HOST;
+- `recording()` and that constructor are untouched (they hard-code HOST).
+
+Test sites that rely on HOST name it: round 3's 13, plus `BodyRouterParityTest.java:2479`,
+`HostOnlyCompatibilityTest.java:84` and `AssertBarTest.java:1621` and `:1624`.
+
+The harness's `PctBackend.connect` opens a lite door's session with the product's own settings (`PlanStyle.PRODUCT`),
+so channel B of lite's door on H2 is a real lane.
+
+The probes (`r4-probes.patch.txt`, in both runs) log:
+- every `testing.Program` body's judge, database and outcome;
+- `planIsolated`'s host-alone returns and the database judge's refusals at planning;
+- every isolated pair and `JudgesDisagree`;
+- `TestPlanner.plan`'s judge for every body, any road.
+
+| Run | Targets | Result |
+|---|---|---|
+| B0 (main's defaults) | `//test-runner:runner_tests`, `runner_tests_integration_{h2,sqlite}`, `//compatibility/test-runner:{tests,tests_as_legend_engine,tests_integration_h2,tests_integration_sqlite}` | 17 of 17 pass |
+| F1 (flipped) | the same, plus `//core:core_tests`, `//pct:pct_duckdb_lite` (channel A) and `//pct:pct_channel_b` (channel B, lite and pure, DuckDB) | 59 targets: 54 pass, 5 fail |
+| F1, SQLite | `//pct:pct_sqlite`, `//pct:pct_channel_b_sqlite` at lite's door | 10 fail (the lanes' ledgers are legend-pure's) |
+| F1, H2 | `//pct:pct_channel_b_h2` at lite's door, with lite's settings | 1 fails (ledger) |
+| F1, Postgres | `//pct:pct_postgres`, `//pct:pct_channel_b_postgres` at lite's door, run unprivileged (`tools/postgres/as_unprivileged.sh ubuntu`) | 2 pass, 8 fail (ledger) |
+
+### 1. What the flip moves, excluding tests that name their own judge
+
+**Method.**
+- A body follows a default when its judge in F1 differs from its judge in B0. A test naming its own judge plans the
+  same judge in both runs, so it is excluded.
+- A move is a body that follows a default and answers differently.
+- Counted from `testing.Program`'s body probe (`moves.py`); test-level outcomes from JUnit.
+
+**Results:**
+- **Bodies seen in both runs: 1,295.** Of them, **183 follow a default** (HOST in B0, BOTH in F1).
+- **3 move:**
+  - **DuckDB, `JudgeJsonTest#theDoorCleansTheStrayQuote`.** The body is
+    `assertJsonStringsEqual('[{"id":2},' + ' {"id":3}]"', ...)`. B0's host raises `IllegalStateException: golden JSON
+    does not parse`. F1's database judge refuses at planning: `UNJUDGED in database mode — json golden is not one
+    literal`. **Both fail.** The failure changes kind, from the host's parse error to the database judge's refusal by
+    name. The test still passes.
+  - **H2, `RelationCellsSortTest#cellsSortNumbersThenDates`** (B0 pass) and **`#cellsOutOfOrderFail`** (B0
+    AssertFailed, as its test expects). F1: `DialectCapability: LIST_FILTER reached a dialect without a list
+    encoding`. **A database lite cannot judge on yet: lite's H2 dialect does not write a list filter** (AGENTS
+    mistake 12). Both JUnit tests fail.
+- **By test, on every road** (`TestPlanner.plan`'s probe): 251 test methods plan a body in both runs, and **94 change
+  judge** (HOST to BOTH). That includes `PureTestRunnerTest#discoversAndRunsAUsersTests`, the users'-tests default,
+  which passes under BOTH.
+- **Of lite's own door, 92 of the 94 pass unchanged; the 2 `RelationCellsSortTest` tests fail on H2.**
+- **The other F1 failures are compatibility tests that still lean on a lite default** (20 in `:tests` and the same 20
+  in `:tests_as_legend_engine`; 2 in each integration lane):
+  - The edge's test helper `compatibility/test-runner/src/test/java/com/legend/testing/EdgeProgram.java:53` builds its door's options from `Program.defaults()`, which is `laneJudge()`, now BOTH. The compatibility door then refuses BOTH by name.
+  - The same holds for `AssertVerdictSpliceTest.java:132` (`Program.defaults()`) and `:183` (`laneJudge()`).
+  - Tests failing on this: `AssertVerdictSpliceTest` (12 methods), and through `EdgeProgram`: `RelationToOneGuardEdgeTest`, `DeclaredQuotedTableH2Test`, `ToOneLaneEdgeTest`, `TaggedListEdgeTest`, `ProductStatementsEdgeTest`, `MultiplicityStrictnessEdgeTest`.
+  - These are **three more test-code sites to name HOST**. They are not moves of an answer: each is the compatibility door's refusal of BOTH (tenet 5).
+- **PCT moves nothing, by construction and by measure:**
+  - Channel A never reaches the test planner: 0 plannings logged on `pct_duckdb_lite`, `pct_sqlite` and `pct_postgres`.
+  - Channel B at lite's door names BOTH itself (the LITE door's own judge, `HarnessDoor.java:44-46`).
+  - F1's lite channel B on DuckDB has the same census as round 3's R1: ERROR 13 / 7 / 30 / 9 / 0.
+- **`//core:core_tests`:** passes under F1 (it cannot reach the test runner).
+
+**Wording that survives the audit:** "Flipping the product's three defaults to BOTH, with the compatibility doors
+naming HOST, moves 3 of 183 bodies that follow a default:
+- 2 to a refusal by name on H2 (lite's H2 dialect has no list filter);
+- 1 from one failure to another on DuckDB.
+
+It leaves 3 more test-code sites to name HOST (`EdgeProgram.java:53`, `AssertVerdictSpliceTest.java:132` and `:183`)."
+
+### 2. The lanes that use a default, with lite's channel B on four databases (all under BOTH)
+
+| Lane, lite's door, channel B | PASS / ERROR | Isolated pairs that ran both judges | Database judge cannot plan (`r3-dbrefused`) | Real `JudgesDisagree` |
+|---|---|---|---|---|
+| DuckDB | 1,190 / 59 (13 + 7 + 30 + 9 + 0) | 1,232 | 0 | 0 |
+| SQLite | 1,177 / 72 | 1,224 | 0 | 2 |
+| H2 (with lite's settings) | Relation only: 406 / 63 | 436 | 5 | 0 |
+| Postgres | 1,155 / 94 | 1,207 | 13 | 11 |
+
+Channel A at lite's door, by its own ledgers, which are legend-pure's lanes' ledgers (not judged by a judge):
+- DuckDB: 1,249 of 1,249 pass;
+- SQLite: 56 fail;
+- Postgres: 23 fail.
+
+### 3. Where the database judge cannot plan, apart from real disagreements (`item3.tsv`)
+
+**Database judge cannot plan, so BOTH refuses (36 distinct bodies over the runs):**
+- **PCT channel B, lite, H2: 5**, every one `LIST_GET reached a dialect without a list encoding`:
+  `project::testSimpleProject`, `testSimpleProjectList`, `testSimpleProjectWithEmpty`,
+  `composition::testFilterPostProject`, `testCoalesceInPreFilter`.
+- **PCT channel B, lite, Postgres: 13:**
+  - `LIST_ZIP reached Postgres: collections over the jsonb carrier` ×6 (`put::testPut_*` ×3, `putAll::*` ×3);
+  - `a list transform of unknown result type reached Postgres` ×4 (`eq::testEqVarIdentity`, `testEqNonPrimitive`,
+    `equal::testEqualVarIdentity`, `testEqualNonPrimitive`);
+  - `LIST_LENGTH over Bottom[]` ×2 (`drop::testDropNegativeOnEmptyList`, `take::testTakeNegativeOnEmptyList`);
+  - `a string holding NUL reached Postgres` ×1 (`char::testEmptyChar`).
+- **The test runner, F1: 14 in `AssertBarTest`** (it names its judges itself), 2 in `RelationCellsSortTest` (H2,
+  `LIST_FILTER`), and 1 each in the compatibility `:tests` and `:tests_as_legend_engine`.
+
+**Real `JudgesDisagree` (17 distinct):**
+- **The test runner: 4 distinct pairs, round 2's pinned seven** (each `AssertBarTest` method once here): SQLite's
+  date-times, both databases' Pairs, H2's host-side list syntax.
+- **PCT channel B, lite, SQLite: 2.** `plus::testLargePlus` and `times::testLargeTimes`. The host raises "an integer
+  past 64 bits has no SQLite value"; the database judge holds. **An unruled difference:** the database judge passes a
+  value SQLite cannot hold.
+- **PCT channel B, lite, Postgres: 11:**
+  - **The database judge wrong, a product bug in lite's Postgres SQL, 6:**
+    - `ERROR: function min(jsonb) does not exist` ×4 (`first::testFirstComplex`, `find::testFindInstance`,
+      `testFindUsingVarForFunction`, `head::testHeadComplex`);
+    - `ERROR: UNION types text and character varying cannot be matched` ×2 (`hashCode::testHashCode`,
+      `parseDate::testParseDateTypes`).
+  - **An unruled difference, 5:** `testAdjustBy{Months,Weeks,Days,Hours,Minutes}BigNumber`. The host's statement
+    raises Postgres's date or time-zone range error, (D) the database cannot represent it; the database judge holds.
+    The database judge should raise the same range error and does not.
+
+### 4. F14 per lane (round 3's logs)
+
+Each stress lane (`stress_suites`, `stress_suites_h2`) has:
+- **36** `EqualTo` (spec value) assertions SKIPPED: F14;
+- **10** provisioning-spans-several-stores skips;
+- **2** multi-execution-service skips.
+
+Round 3's "20 and 4" were the two lanes summed. `tests` and `tests_integration_{h2,sqlite}`: 0 F14.

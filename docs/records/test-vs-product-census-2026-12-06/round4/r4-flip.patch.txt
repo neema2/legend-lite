@@ -1,0 +1,247 @@
+diff --git a/compatibility/test-runner/src/main/java/com/legend/compat/EngineProjectAudience.java b/compatibility/test-runner/src/main/java/com/legend/compat/EngineProjectAudience.java
+index c49b10f107..9d765d1adc 100644
+--- a/compatibility/test-runner/src/main/java/com/legend/compat/EngineProjectAudience.java
++++ b/compatibility/test-runner/src/main/java/com/legend/compat/EngineProjectAudience.java
+@@ -47,7 +47,9 @@ public enum EngineProjectAudience implements com.legend.test.Audience {
+      *  cannot replace it (the one-edition program's L8, 2026-12-02, census C26: the independent audit's finding 1). */
+     @Override
+     public com.legend.testdoor.ExecuteOptions options(boolean shared) {
+-        return com.legend.testdoor.ExecuteOptions.NONE.withStyle(PureText.EDGE_CONNECTION)
++        return new com.legend.testdoor.ExecuteOptions(com.legend.testexecutionplan.NoEdge.NONE,
++                com.legend.executionplan.DataStores.none(), java.util.Set.of()) // the host judge, named: not NONE
++                .withJudgeMode(com.legend.testplan.PlanningOptions.JudgeMode.HOST).withStyle(PureText.EDGE_CONNECTION)
+                 // legend-engine's plan text for the plan-text functions its tests call (census C07b, 2026-12-03: until
+                 // then a facet of the body style)
+                 .withUpstreamPlans(EnginePlanTexts.INSTANCE)
+diff --git a/compatibility/test-runner/src/test/java/com/legend/AssertErrorNativeTest.java b/compatibility/test-runner/src/test/java/com/legend/AssertErrorNativeTest.java
+index 499ff1ace8..ac197357b9 100644
+--- a/compatibility/test-runner/src/test/java/com/legend/AssertErrorNativeTest.java
++++ b/compatibility/test-runner/src/test/java/com/legend/AssertErrorNativeTest.java
+@@ -48,7 +48,7 @@ class AssertErrorNativeTest {
+         // legend-pure's own assertError.pure, ported: its messages are legend-pure's, the edge's run's -- its style and
+         // its hook together (census C1, the orchestrator's ruling of 2026-11-17: one choice per run)
+         return com.legend.testing.EdgeProgram.last(StorelessRuntime.with("", Databases.PLATFORM), query,
+-                StorelessRuntime.RUNTIME, conn, com.legend.testdoor.ExecuteOptions.NONE.withStyle(com.legend.testing.EdgeProgram.style()));
++                StorelessRuntime.RUNTIME, conn, com.legend.testdoor.ExecuteOptions.NONE.withJudgeMode(com.legend.testplan.PlanningOptions.JudgeMode.HOST).withStyle(com.legend.testing.EdgeProgram.style()));
+     }
+ 
+     /** {@code query} under the COMPATIBILITY RULES, heard by the edge's run (K10b of the edge audit, 2026-11-17):
+diff --git a/compatibility/test-runner/src/test/java/com/legend/HookRulingTest.java b/compatibility/test-runner/src/test/java/com/legend/HookRulingTest.java
+index 2540e1608d..d9d2a1647a 100644
+--- a/compatibility/test-runner/src/test/java/com/legend/HookRulingTest.java
++++ b/compatibility/test-runner/src/test/java/com/legend/HookRulingTest.java
+@@ -140,7 +140,7 @@ class HookRulingTest {
+                 com.legend.testdoor.ExecuteOptions.NONE.planning().upstreamPlans());
+         for (com.legend.compat.Harness harness : com.legend.compat.Harness.values()) {
+             for (com.legend.compat.HarnessDoor door : harness.doors()) {
+-                com.legend.testplan.UpstreamPlans plans = door.dressed(com.legend.testdoor.ExecuteOptions.NONE, harness)
++                com.legend.testplan.UpstreamPlans plans = door.dressed(com.legend.testdoor.ExecuteOptions.NONE.withJudgeMode(com.legend.testplan.PlanningOptions.JudgeMode.HOST), harness)
+                         .planning().upstreamPlans();
+                 assertSame(door.edge().plans(), plans, harness + " at " + door.value() + "'s door");
+                 assertTrue(plans == com.legend.testplan.NoUpstreamPlans.NONE
+@@ -184,7 +184,7 @@ class HookRulingTest {
+                 // and the options the door makes refuse any other, however the judge is asked for afterwards -- a test
+                 // runner's own judge included (judgedAs; the independent audit of L8, finding 1)
+                 for (com.legend.compat.Harness harness : com.legend.compat.Harness.values()) {
+-                    com.legend.testdoor.ExecuteOptions options = door.dressed(com.legend.testdoor.ExecuteOptions.NONE,
++                    com.legend.testdoor.ExecuteOptions options = door.dressed(com.legend.testdoor.ExecuteOptions.NONE.withJudgeMode(com.legend.testplan.PlanningOptions.JudgeMode.HOST),
+                             harness);
+                     for (com.legend.testplan.PlanningOptions.JudgeMode judge : java.util.List.of(
+                             com.legend.testplan.PlanningOptions.JudgeMode.DATABASE,
+diff --git a/compatibility/test-runner/src/test/java/com/legend/compat/UpstreamDdlTextsTest.java b/compatibility/test-runner/src/test/java/com/legend/compat/UpstreamDdlTextsTest.java
+index 42dd72e7f6..feede53360 100644
+--- a/compatibility/test-runner/src/test/java/com/legend/compat/UpstreamDdlTextsTest.java
++++ b/compatibility/test-runner/src/test/java/com/legend/compat/UpstreamDdlTextsTest.java
+@@ -132,7 +132,7 @@ class UpstreamDdlTextsTest {
+         assertInstanceOf(TypedUserCall.class, last(answered), "the door leaves a helper's call whole");
+         NotImplementedException e = assertThrows(NotImplementedException.class,
+                 () -> com.legend.testdoor.TestExecution.planBody(answered, StorelessRuntime.RUNTIME,
+-                        com.legend.testdoor.ExecuteOptions.NONE));
++                        com.legend.testdoor.ExecuteOptions.NONE.withJudgeMode(com.legend.testplan.PlanningOptions.JudgeMode.HOST)));
+         assertSame(NotImplementedException.class, e.getClass(), e.toString());
+         assertEquals(NativeFn.NOT_A_USERS_TO_CALL, e.getMessage());
+     }
+diff --git a/compatibility/test-runner/src/test/java/com/legend/compat/UpstreamPrintsTest.java b/compatibility/test-runner/src/test/java/com/legend/compat/UpstreamPrintsTest.java
+index 46a52f144b..9773b28893 100644
+--- a/compatibility/test-runner/src/test/java/com/legend/compat/UpstreamPrintsTest.java
++++ b/compatibility/test-runner/src/test/java/com/legend/compat/UpstreamPrintsTest.java
+@@ -585,7 +585,7 @@ class UpstreamPrintsTest {
+             RuntimeException e = assertThrows(RuntimeException.class, () -> com.legend.testdoor.TestExecution.runProgram(marked,
+                     com.legend.testbackend.StorelessRuntime.RUNTIME,
+                     com.legend.exec.SessionSource.given(com.legend.testbackend.TestSessions.over(c)), null,
+-                    com.legend.testexec.NoEdgeRun.NONE, com.legend.testdoor.ExecuteOptions.NONE));
++                    com.legend.testexec.NoEdgeRun.NONE, com.legend.testdoor.ExecuteOptions.NONE.withJudgeMode(com.legend.testplan.PlanningOptions.JudgeMode.HOST)));
+             assertTrue(String.valueOf(e.getMessage()).contains("printed at the compatibility edge"), e.toString());
+             // and a printed node that stands where no judge's side stands (here a body's answer) is refused by name
+             // where it would be lowered
+@@ -594,7 +594,7 @@ class UpstreamPrintsTest {
+             RuntimeException lowered = assertThrows(RuntimeException.class, () -> com.legend.testdoor.TestExecution.runProgram(
+                     answered, com.legend.testbackend.StorelessRuntime.RUNTIME,
+                     com.legend.exec.SessionSource.given(com.legend.testbackend.TestSessions.over(c)), null,
+-                    com.legend.testexec.NoEdgeRun.NONE, com.legend.testdoor.ExecuteOptions.NONE,
++                    com.legend.testexec.NoEdgeRun.NONE, com.legend.testdoor.ExecuteOptions.NONE.withJudgeMode(com.legend.testplan.PlanningOptions.JudgeMode.HOST),
+                     new com.legend.result.Output.Rows(new com.legend.result.ResultSink() {
+                         @Override
+                         public void columns(List<com.legend.executionplan.ExecutionPlan.Column> columns) {
+@@ -680,7 +680,7 @@ class UpstreamPrintsTest {
+         try (java.sql.Connection c = com.legend.testbackend.TestBackends.platform().open()) {
+             RuntimeException e = assertThrows(RuntimeException.class, () -> com.legend.testdoor.TestExecution.runBody(
+                     empty, com.legend.testbackend.TestSessions.over(c), null, com.legend.testexec.NoEdgeRun.NONE,
+-                    com.legend.testdoor.ExecuteOptions.NONE, null));
++                    com.legend.testdoor.ExecuteOptions.NONE.withJudgeMode(com.legend.testplan.PlanningOptions.JudgeMode.HOST), null));
+             assertTrue(String.valueOf(e.getMessage()).contains("a side printed at the compatibility edge "),
+                     e.toString());
+         }
+diff --git a/compatibility/test-runner/src/test/java/com/legend/edge/UpstreamTiesTest.java b/compatibility/test-runner/src/test/java/com/legend/edge/UpstreamTiesTest.java
+index d1402159b1..5da98a3d2d 100644
+--- a/compatibility/test-runner/src/test/java/com/legend/edge/UpstreamTiesTest.java
++++ b/compatibility/test-runner/src/test/java/com/legend/edge/UpstreamTiesTest.java
+@@ -343,7 +343,7 @@ class UpstreamTiesTest {
+      *  admit was chosen by the style's edition, which a style no longer carries. */
+     private static String planned(TypedQuery typed, PlanStyle style) {
+         return com.legend.testexecutionplan.TestPlanJson.write(com.legend.testdoor.TestExecution.planBody(typed, "s::RT",
+-                com.legend.testdoor.ExecuteOptions.NONE.withStyle(style)
++                com.legend.testdoor.ExecuteOptions.NONE.withJudgeMode(com.legend.testplan.PlanningOptions.JudgeMode.HOST).withStyle(style)
+                         .withJudgeMode(com.legend.testplan.PlanningOptions.JudgeMode.HOST)));
+     }
+ 
+diff --git a/compatibility/test-runner/src/test/java/com/legend/exec/ExecuteInDbDuckDbEdgeTest.java b/compatibility/test-runner/src/test/java/com/legend/exec/ExecuteInDbDuckDbEdgeTest.java
+index c7bf8fa2b0..55ae121b39 100644
+--- a/compatibility/test-runner/src/test/java/com/legend/exec/ExecuteInDbDuckDbEdgeTest.java
++++ b/compatibility/test-runner/src/test/java/com/legend/exec/ExecuteInDbDuckDbEdgeTest.java
+@@ -26,7 +26,7 @@ class ExecuteInDbDuckDbEdgeTest {
+ 
+     /** The compatibility edge's road, in the tests' harness's dialects. */
+     private static final com.legend.testdoor.ExecuteOptions EDGE =
+-            com.legend.testdoor.ExecuteOptions.NONE.withStyle(com.legend.testing.EdgeProgram.harnessStyle());
++            com.legend.testdoor.ExecuteOptions.NONE.withJudgeMode(com.legend.testplan.PlanningOptions.JudgeMode.HOST).withStyle(com.legend.testing.EdgeProgram.harnessStyle());
+ 
+     private Connection conn;
+ 
+diff --git a/compatibility/test-runner/src/test/java/com/legend/testexec/MixedRunRefusalTest.java b/compatibility/test-runner/src/test/java/com/legend/testexec/MixedRunRefusalTest.java
+index 94287bb6b0..7fd619fdbb 100644
+--- a/compatibility/test-runner/src/test/java/com/legend/testexec/MixedRunRefusalTest.java
++++ b/compatibility/test-runner/src/test/java/com/legend/testexec/MixedRunRefusalTest.java
+@@ -43,7 +43,7 @@ class MixedRunRefusalTest {
+     @Test
+     void eachStyleWithItsOwnHookRuns() throws Exception {
+         run(ExecuteOptions.NONE, com.legend.testing.Lean.Door.LITE, NoEdgeRun.NONE);
+-        run(ExecuteOptions.NONE.withStyle(com.legend.edge.PureText.EDGE_CONNECTION), com.legend.testing.EdgeDoors.PURE,
++        run(com.legend.testdoor.ExecuteOptions.NONE.withJudgeMode(com.legend.testplan.PlanningOptions.JudgeMode.HOST).withStyle(com.legend.edge.PureText.EDGE_CONNECTION), com.legend.testing.EdgeDoors.PURE,
+                 com.legend.compat.AppealRun.with(null));
+     }
+ }
+diff --git a/compatibility/test-runner/src/test/java/com/legend/testplan/BodyRouterParityTest.java b/compatibility/test-runner/src/test/java/com/legend/testplan/BodyRouterParityTest.java
+index f2325b1c66..547995170d 100644
+--- a/compatibility/test-runner/src/test/java/com/legend/testplan/BodyRouterParityTest.java
++++ b/compatibility/test-runner/src/test/java/com/legend/testplan/BodyRouterParityTest.java
+@@ -1314,7 +1314,7 @@ class BodyRouterParityTest {
+      *  load nor the session's (B1, census M7-seed STAYING: the form's texts are the author's folded effect). */
+     private static void assertSeedFormInTheScriptAlone(ModelContext ctx, String body) {
+         com.legend.testexecutionplan.TestPlan plan = com.legend.testdoor.TestExecution.planBody(typed(ctx, body), "x::RT",
+-                com.legend.testdoor.ExecuteOptions.NONE);
++                com.legend.testdoor.ExecuteOptions.NONE.withJudgeMode(com.legend.testplan.PlanningOptions.JudgeMode.HOST));
+         List<String> scripts = new ArrayList<>();
+         List<com.legend.executionplan.ExecutionPlan.Load> loads = new ArrayList<>(plan.session().loads());
+         for (com.legend.testexecutionplan.TestPlan.TestStep step : plan.steps()) {
+@@ -1677,7 +1677,7 @@ class BodyRouterParityTest {
+                 work.addAll(n.children());
+             }
+         }
+-        ExecuteOptions options = UPSTREAMS.dressed(ExecuteOptions.NONE, com.legend.compat.Harness.CORPUS)
++        ExecuteOptions options = UPSTREAMS.dressed(com.legend.testdoor.ExecuteOptions.NONE.withJudgeMode(com.legend.testplan.PlanningOptions.JudgeMode.HOST), com.legend.compat.Harness.CORPUS)
+                 .withJudgeMode(com.legend.testplan.PlanningOptions.JudgeMode.HOST);
+         BodyDriver.ExecEnv env = BodyDriver.bodyEnv(q, "x::RT", options.planning().style().dialect(
+                 Compiler.executesOn(q.context(), "x::RT").type()), options.planning());
+@@ -2476,7 +2476,7 @@ class BodyRouterParityTest {
+                     // style: the product refuses it at LOWER (Phase 6's B5, 2026-11-17, ResultEnvelopeRefusalTest); so
+                     // did one binding a plan handle until build 3 of the one-edition program, 2026-12-04
+                     : body.contains("meta::legend::executeLegendQuery(")
+-                            ? UPSTREAMS.dressed(ExecuteOptions.NONE, com.legend.compat.Harness.CORPUS)
++                            ? UPSTREAMS.dressed(com.legend.testdoor.ExecuteOptions.NONE.withJudgeMode(com.legend.testplan.PlanningOptions.JudgeMode.HOST), com.legend.compat.Harness.CORPUS)
+                             : ExecuteOptions.NONE).withJudgeMode(judgeFor(body, mode));
+             // (typed in the edition of the door whose connection data the options plan with: legend-pure's, UPSTREAMS,
+             // for the edge's; lite's for the product's -- build 4, 2026-12-04: until then read off the style)
+diff --git a/compatibility/test-runner/src/test/java/com/legend/testplan/DatabaseHalfDe5Test.java b/compatibility/test-runner/src/test/java/com/legend/testplan/DatabaseHalfDe5Test.java
+index baa0d8c5e3..3a73e18f4c 100644
+--- a/compatibility/test-runner/src/test/java/com/legend/testplan/DatabaseHalfDe5Test.java
++++ b/compatibility/test-runner/src/test/java/com/legend/testplan/DatabaseHalfDe5Test.java
+@@ -55,7 +55,7 @@ class DatabaseHalfDe5Test {
+      *  installs them (D's hook fold, a4ac096b5, 2026-11-16; a plan handle's rows were the harness's step after inlining
+      *  from C07, 2026-12-03, until build 3 of the one-edition program, 2026-12-04: refused by name since, register
+      *  S427). */
+-    private static final ExecuteOptions EDGE = ExecuteOptions.NONE.withStyle(com.legend.edge.PureText.EDGE_CONNECTION)
++    private static final ExecuteOptions EDGE = com.legend.testdoor.ExecuteOptions.NONE.withJudgeMode(com.legend.testplan.PlanningOptions.JudgeMode.HOST).withStyle(com.legend.edge.PureText.EDGE_CONNECTION)
+             .withUpstreamPlans(com.legend.compat.EnginePlanTexts.INSTANCE);
+ 
+     /** The judges a body on the edge runs under: the host's alone (rule 4 of the compatibility program's rules of
+diff --git a/pct/src/test/java/org/finos/legend/lite/pct/extension/PctBackend.java b/pct/src/test/java/org/finos/legend/lite/pct/extension/PctBackend.java
+index b093e759d5..7d5a0fecd4 100644
+--- a/pct/src/test/java/org/finos/legend/lite/pct/extension/PctBackend.java
++++ b/pct/src/test/java/org/finos/legend/lite/pct/extension/PctBackend.java
+@@ -64,7 +64,8 @@ public final class PctBackend {
+     /** A session on this lane's database. */
+     public static Connection connect() throws SQLException {
+         // PCT runs on the edge's database (the audit's J22, 2026-11-17: H2's settings are the plan style's)
+-        return backend().open(com.legend.edge.PureText.EDGE_CONNECTION);
++        return backend().open("lite".equals(System.getProperty("legend.harness.door"))
++                ? com.legend.database.PlanStyle.PRODUCT : com.legend.edge.PureText.EDGE_CONNECTION);
+     }
+ 
+     /** Whether the lane's database's sessions are its connector's own, not JDBC's (MongoDB's,
+diff --git a/test-runner/src/main/java/com/legend/testdoor/ExecuteOptions.java b/test-runner/src/main/java/com/legend/testdoor/ExecuteOptions.java
+index 4e9912b160..25967d3bef 100644
+--- a/test-runner/src/main/java/com/legend/testdoor/ExecuteOptions.java
++++ b/test-runner/src/main/java/com/legend/testdoor/ExecuteOptions.java
+@@ -36,7 +36,7 @@ public record ExecuteOptions(PlanningOptions planning, com.legend.executionplan.
+ 
+     public static final ExecuteOptions NONE = new ExecuteOptions(com.legend.testexecutionplan.NoEdge.NONE,
+             com.legend.executionplan.DataStores.none(),
+-            java.util.Set.of());
++            java.util.Set.of()).withJudgeMode(PlanningOptions.JudgeMode.BOTH);
+ 
+     /** The compatibility edge the run is handed, or the product's {@code NoEdge.NONE} (lite's own rules). */
+     public com.legend.testexecutionplan.Edge edge() {
+diff --git a/test-runner/src/test/java/com/legend/testing/Program.java b/test-runner/src/test/java/com/legend/testing/Program.java
+index e8f9970e97..ca233470c6 100644
+--- a/test-runner/src/test/java/com/legend/testing/Program.java
++++ b/test-runner/src/test/java/com/legend/testing/Program.java
+@@ -68,7 +68,7 @@ public final class Program {
+      *  do (the core parity program, 2026-11-03: the user's "100% parity on host+database on our core tests"). A test
+      *  that passes its own options keeps its own judge. */
+     public static com.legend.testplan.PlanningOptions.JudgeMode laneJudge() {
+-        return com.legend.testplan.PlanningOptions.JudgeMode.valueOf(System.getProperty("legend.test.judge", "HOST"));
++        return com.legend.testplan.PlanningOptions.JudgeMode.valueOf(System.getProperty("legend.test.judge", "BOTH"));
+     }
+ 
+     /** The last statement's side of {@code body} run through the program entry, read through the twin's reader: for
+diff --git a/test-runner/src/test/java/com/legend/testplan/AssertBarTest.java b/test-runner/src/test/java/com/legend/testplan/AssertBarTest.java
+index c7ace7e10d..9b7bc8cb5b 100644
+--- a/test-runner/src/test/java/com/legend/testplan/AssertBarTest.java
++++ b/test-runner/src/test/java/com/legend/testplan/AssertBarTest.java
+@@ -1618,10 +1618,10 @@ class AssertBarTest {
+             assertTrue(json.contains("not one literal"), "a joined JSON golden refused by name: " + json);
+         }
+         String compared = com.legend.testexecutionplan.TestPlanJson.write(Program.plan(model,
+-                "{|assertEquals('ab', 'a' + 'b')}", StorelessRuntime.RUNTIME, ExecuteOptions.NONE));
++                "{|assertEquals('ab', 'a' + 'b')}", StorelessRuntime.RUNTIME, ExecuteOptions.NONE.withJudgeMode(com.legend.testplan.PlanningOptions.JudgeMode.HOST)));
+         assertTrue(!compared.contains("\"folded\":true"), "a compared join is no joined constant: " + compared);
+         String messaged = com.legend.testexecutionplan.TestPlanJson.write(Program.plan(model,
+-                "{|assertEquals('ab', 'a' + 'c', 'got ' + 'it')}", StorelessRuntime.RUNTIME, ExecuteOptions.NONE));
++                "{|assertEquals('ab', 'a' + 'c', 'got ' + 'it')}", StorelessRuntime.RUNTIME, ExecuteOptions.NONE.withJudgeMode(com.legend.testplan.PlanningOptions.JudgeMode.HOST)));
+         assertTrue(messaged.contains("\"folded\":true"), "a caller's message keeps its join: " + messaged);
+     }
+ 
+diff --git a/test-runner/src/test/java/com/legend/testplan/HostOnlyCompatibilityTest.java b/test-runner/src/test/java/com/legend/testplan/HostOnlyCompatibilityTest.java
+index accaf4e7bd..9a9b5263bb 100644
+--- a/test-runner/src/test/java/com/legend/testplan/HostOnlyCompatibilityTest.java
++++ b/test-runner/src/test/java/com/legend/testplan/HostOnlyCompatibilityTest.java
+@@ -81,7 +81,7 @@ class HostOnlyCompatibilityTest {
+      *  audit of L8, finding 1). */
+     @Test
+     void theOptionsHoldTheJudgesTheirDoorAllows() {
+-        ExecuteOptions hostOnly = ExecuteOptions.NONE.withJudges(java.util.EnumSet.of(PlanningOptions.JudgeMode.HOST));
++        ExecuteOptions hostOnly = ExecuteOptions.NONE.withJudgeMode(PlanningOptions.JudgeMode.HOST).withJudges(java.util.EnumSet.of(PlanningOptions.JudgeMode.HOST));
+         for (PlanningOptions.JudgeMode judge : new PlanningOptions.JudgeMode[] {PlanningOptions.JudgeMode.DATABASE,
+                 PlanningOptions.JudgeMode.BOTH}) {
+             for (org.junit.jupiter.api.function.Executable asked : java.util.List.<org.junit.jupiter.api.function.Executable>of(

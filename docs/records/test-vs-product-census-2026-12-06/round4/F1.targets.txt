@@ -1,0 +1,1 @@
+//core:core_tests //test-runner:runner_tests //test-runner:runner_tests_integration_h2 //test-runner:runner_tests_integration_sqlite //compatibility/test-runner:tests //compatibility/test-runner:tests_as_legend_engine //compatibility/test-runner:tests_integration_h2 //compatibility/test-runner:tests_integration_sqlite //pct:pct_duckdb_lite //pct:pct_channel_b

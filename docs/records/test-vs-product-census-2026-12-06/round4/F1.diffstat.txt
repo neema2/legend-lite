@@ -1,0 +1,19 @@
+ .../com/legend/compat/EngineProjectAudience.java   |  4 +++-
+ .../java/com/legend/compat/ServiceTestRunner.java  |  2 ++
+ .../java/com/legend/AssertErrorNativeTest.java     |  2 +-
+ .../src/test/java/com/legend/HookRulingTest.java   |  4 ++--
+ .../com/legend/compat/UpstreamDdlTextsTest.java    |  2 +-
+ .../java/com/legend/compat/UpstreamPrintsTest.java |  6 +++---
+ .../java/com/legend/edge/UpstreamTiesTest.java     |  2 +-
+ .../com/legend/exec/ExecuteInDbDuckDbEdgeTest.java |  2 +-
+ .../com/legend/testexec/MixedRunRefusalTest.java   |  2 +-
+ .../com/legend/testplan/BodyRouterParityTest.java  |  6 +++---
+ .../com/legend/testplan/DatabaseHalfDe5Test.java   |  2 +-
+ .../legend/lite/pct/extension/PctBackend.java      |  3 ++-
+ .../java/com/legend/testdoor/ExecuteOptions.java   |  2 +-
+ .../main/java/com/legend/testexec/IsolatedRun.java | 14 +++++++++++++-
+ .../main/java/com/legend/testplan/TestPlanner.java | 11 ++++++++++-
+ .../src/test/java/com/legend/testing/Program.java  | 22 +++++++++++++++++++---
+ .../java/com/legend/testplan/AssertBarTest.java    |  4 ++--
+ .../legend/testplan/HostOnlyCompatibilityTest.java |  2 +-
+ 18 files changed, 67 insertions(+), 25 deletions(-)

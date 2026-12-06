@@ -1,0 +1,12 @@
+INFO: Build completed, 10 tests FAILED, 71 total actions
+//pct:pct_channel_b_sqlite_essential                                     FAILED in 14.3s
+//pct:pct_channel_b_sqlite_grammar                                       FAILED in 10.2s
+//pct:pct_channel_b_sqlite_relation                                      FAILED in 18.3s
+//pct:pct_channel_b_sqlite_standard                                      FAILED in 14.6s
+//pct:pct_channel_b_sqlite_unclassified                                  FAILED in 6.9s
+//pct:pct_sqlite_essential                                               FAILED in 51.7s
+//pct:pct_sqlite_grammar                                                 FAILED in 49.0s
+//pct:pct_sqlite_relation                                                FAILED in 94.3s
+//pct:pct_sqlite_standard                                                FAILED in 59.5s
+//pct:pct_sqlite_unclassified                                            FAILED in 31.4s
+Executed 10 out of 10 tests: 10 fail locally.
