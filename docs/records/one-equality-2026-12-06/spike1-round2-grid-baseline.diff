@@ -1,0 +1,48 @@
+8390,8391c8390,8392
+< DuckDB	values	tables: a day column and a date-time column	  F [right]: statement, not, if, and, or, not-equal, lets, function-any, table-filter, table-column, assertEquals (host), assertEquals (database), assertNotEquals (host), assertNotEquals (database), assert (host), assert (database)
+< DuckDB	values	tables: a day column and a date-time column	  refused DialectCapability [refused]: kept-in-map, list-filter, list-exists, list-forAll, reads-element
+---
+> DuckDB	values	tables: a day column and a date-time column	  F [right]: assertEquals (host), assertNotEquals (host)
+> DuckDB	values	tables: a day column and a date-time column	  refused DialectCapability [refused]: reads-element
+> DuckDB	values	tables: a day column and a date-time column	  refused NotImplementedException [refused]: statement, not, if, and, or, not-equal, lets, kept-in-map, list-filter, list-exists, list-forAll, function-any, table-filter, table-column, assert (host), assert (database)
+8392a8394
+> DuckDB	values	tables: a day column and a date-time column	  unjudged [refused]: assertEquals (database), assertNotEquals (database)
+8407,8408c8409,8411
+< DuckDB	values	tables: a whole-number column and a Float column	  F [right]: statement, not, if, and, or, not-equal, lets, function-any, table-filter, table-column, assertEquals (host), assertEquals (database), assertNotEquals (host), assertNotEquals (database), assert (host), assert (database)
+< DuckDB	values	tables: a whole-number column and a Float column	  refused DialectCapability [refused]: kept-in-map, list-filter, list-exists, list-forAll, reads-element
+---
+> DuckDB	values	tables: a whole-number column and a Float column	  F [right]: assertEquals (host), assertNotEquals (host)
+> DuckDB	values	tables: a whole-number column and a Float column	  refused DialectCapability [refused]: reads-element
+> DuckDB	values	tables: a whole-number column and a Float column	  refused NotImplementedException [refused]: statement, not, if, and, or, not-equal, lets, kept-in-map, list-filter, list-exists, list-forAll, function-any, table-filter, table-column, assert (host), assert (database)
+8409a8413
+> DuckDB	values	tables: a whole-number column and a Float column	  unjudged [refused]: assertEquals (database), assertNotEquals (database)
+8411,8412c8415,8417
+< DuckDB	values	tables: a whole-number column and a String column	  F [right]: statement, not, if, and, or, not-equal, lets, function-any, table-filter, table-column, assertEquals (host), assertEquals (database), assertNotEquals (host), assertNotEquals (database), assert (host), assert (database)
+< DuckDB	values	tables: a whole-number column and a String column	  refused DialectCapability [refused]: kept-in-map, list-filter, list-exists, list-forAll, reads-element
+---
+> DuckDB	values	tables: a whole-number column and a String column	  F [right]: assertEquals (host), assertNotEquals (host)
+> DuckDB	values	tables: a whole-number column and a String column	  refused DialectCapability [refused]: reads-element
+> DuckDB	values	tables: a whole-number column and a String column	  refused NotImplementedException [refused]: statement, not, if, and, or, not-equal, lets, kept-in-map, list-filter, list-exists, list-forAll, function-any, table-filter, table-column, assert (host), assert (database)
+8413a8419
+> DuckDB	values	tables: a whole-number column and a String column	  unjudged [refused]: assertEquals (database), assertNotEquals (database)
+15315c15321,15322
+< H2	values	tables: a day column and a date-time column	  F [right]: statement, not, if, and, or, not-equal, lets, list-filter, function-any, table-filter, table-column, assertEquals (host), assertEquals (database), assertNotEquals (host), assertNotEquals (database), assert (host), assert (database)
+---
+> H2	values	tables: a day column and a date-time column	  F [right]: assertEquals (host), assertNotEquals (host)
+> H2	values	tables: a day column and a date-time column	  refused NotImplementedException [refused]: statement, not, if, and, or, not-equal, lets, list-filter, function-any, table-filter, table-column, assert (host), assert (database)
+15316a15324
+> H2	values	tables: a day column and a date-time column	  unjudged [refused]: assertEquals (database), assertNotEquals (database)
+15321c15329,15330
+< H2	values	tables: a whole-number column and a Float column	  F [right]: statement, not, if, and, or, not-equal, lets, list-filter, function-any, table-filter, table-column, assertEquals (host), assertEquals (database), assertNotEquals (host), assertNotEquals (database), assert (host), assert (database)
+---
+> H2	values	tables: a whole-number column and a Float column	  F [right]: assertEquals (host), assertNotEquals (host)
+> H2	values	tables: a whole-number column and a Float column	  refused NotImplementedException [refused]: statement, not, if, and, or, not-equal, lets, list-filter, function-any, table-filter, table-column, assert (host), assert (database)
+15322a15332
+> H2	values	tables: a whole-number column and a Float column	  unjudged [refused]: assertEquals (database), assertNotEquals (database)
+15324c15334,15335
+< H2	values	tables: a whole-number column and a String column	  F [right]: statement, not, if, and, or, not-equal, lets, list-filter, function-any, table-filter, table-column, assertEquals (host), assertEquals (database), assertNotEquals (host), assertNotEquals (database), assert (host), assert (database)
+---
+> H2	values	tables: a whole-number column and a String column	  F [right]: assertEquals (host), assertNotEquals (host)
+> H2	values	tables: a whole-number column and a String column	  refused NotImplementedException [refused]: statement, not, if, and, or, not-equal, lets, list-filter, function-any, table-filter, table-column, assert (host), assert (database)
+15325a15337
+> H2	values	tables: a whole-number column and a String column	  unjudged [refused]: assertEquals (database), assertNotEquals (database)
