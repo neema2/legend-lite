@@ -102,10 +102,11 @@ public record ProgramFacts(boolean effects, boolean seedsInlineCsv, boolean verd
      *  {@code SpecCompiler.unchecked}, lite's functions with no cross-type check, an edition of no one's, deleted). */
     public static boolean statementEffects(com.legend.TypedQuery admitted) {
         com.legend.compiler.spec.SpecCompiler specs = admitted.specs();
-        com.legend.protocol.spec.ValueSpecification resolved = admitted.resolved();
         java.util.Map<com.legend.model.FunctionId, Boolean> memo = new java.util.HashMap<>();
         boolean effects = false;
-        for (com.legend.compiler.spec.typed.TypedSpec s : specs.typeQueryBody(resolved)) {
+        // the program as its door admitted it, a rewrite of its body included (B1a's audit, N5: until then its resolved
+        // statements typed again, which a door's rewrite never reached)
+        for (com.legend.compiler.spec.typed.TypedSpec s : admitted.body()) {
             // every statement scanned, as the facts' one pass scanned them
             effects |= com.legend.compiler.spec.StatementEffects.containsEffect(s, specs, memo)
                     || com.legend.compiler.spec.StatementEffects.containsTdgGenerator(s);

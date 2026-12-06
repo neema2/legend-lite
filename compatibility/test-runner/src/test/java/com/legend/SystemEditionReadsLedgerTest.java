@@ -25,8 +25,7 @@ class SystemEditionReadsLedgerTest extends EditionReadsLedgerTest {
      *  rule (HostForms.exactNumbersByValue) went, and the run's forms are read once where the run builds its rules
      *  (BodyRun, 1 -> 2), not where the host judge judges (HostJudgments, 1 -> 0). L4 (2026-12-03), 1 call site fewer:
      *  the harness's text no longer delegates the style's facet(kind, refusal), deleted with census C08. B1a (2026-12-06):
-     *  database.PlanStyle's 5 rows here RELABELLED as connection data, with the core's 20 (EditionReadsLedgerTest's carriers,
-     *  the dated note there), nothing deleted. */
+     *  database.PlanStyle's rows counted until PlanStyle is deleted (the user's ruling that day, quoted beside them). */
     private static final Map<String, Integer> SYSTEM_READS = Map.ofEntries(
             // the test door and the test planner (the test runner's)
             // (testplan.BodyDriver -> database.PlanStyle.facet, 2, and -> planner.UpstreamPlans.generatedTestDataPlan, 1;
@@ -123,6 +122,14 @@ class SystemEditionReadsLedgerTest extends EditionReadsLedgerTest {
             Map.entry("testplan.TestDoor -> testexecutionplan.Edge.seed", 1),
             Map.entry("testplan.TestDoor -> testexecutionplan.NoEdge.NONE", 1),
             Map.entry("testplan.TestPlanner -> testplan.PlanningOptions.catalogPreloaded", 1),
+            // PlanStyle, COUNTED UNTIL DELETED (2026-12-06, B1a of the one-edition program): the relabel of these rows as
+            // connection data dropped by the user's ruling, "agree on b - lets delete the code and remove that  from going
+            // through all the pipleine at all!" -- PlanStyle is deleted by its own build; until then its reads count here
+            Map.entry("testdoor.ExecuteOptions -> database.PlanStyle.PRODUCT", 1),
+            Map.entry("testplan.BodyDriver -> database.PlanStyle.dialect", 1),
+            Map.entry("testplan.TestDoor -> database.PlanStyle.PRODUCT", 1),
+            Map.entry("testplan.TestPlanner -> database.PlanStyle.dialect", 1),
+            Map.entry("compat.HarnessDoor -> database.PlanStyle.PRODUCT", 1),
             // COUNTED, not grown (B1a of the one-edition program, 2026-12-06): the equality function a body's plan names,
             // read off the spec compiler after typing (SpecCompiler.equalityFunction, a carrier member since B1a; the
             // theme-E spike's measure). B1b chooses it in the type-checker

@@ -290,8 +290,16 @@ public final class ServiceTestRunner implements AutoCloseable {
         // code's edition (B1a of the one-edition program, 2026-12-06: until then with no edition's reading)
         com.legend.test.Audience door = EngineProjectAudience.INSTANCE;
         com.legend.TypedQuery admitted = door.admitted(Compiler.queryResolved(rt.ctx(), resolved));
-        boolean privateSession = policy == Sessions.FRESH_PER_TEST
-                || com.legend.testdoor.TestExecution.statementEffects(admitted);
+        boolean privateSession;
+        try {
+            privateSession = policy == Sessions.FRESH_PER_TEST
+                    || com.legend.testdoor.TestExecution.statementEffects(admitted);
+        } catch (Skip s) {
+            throw s;
+        } catch (RuntimeException e) {
+            // typing the query in its edition fails as running it did: worded as the run's failure (B1a's audit, N6)
+            return fail(svc, suite, test, "execute: " + PureTestRunner.whole(PureMessages.compile(e)));
+        }
         com.legend.exec.Sessions.Session conn = privateSession ? opener.open() : shared(rt.data());
         try {
             java.io.StringWriter out = new java.io.StringWriter();

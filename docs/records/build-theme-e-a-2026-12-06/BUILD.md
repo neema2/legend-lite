@@ -124,3 +124,104 @@ Round on the head: 44 of 44 targets pass.
 - the corpus's `testSavedRootPropogatedCorrectlyThroughFilter`: the resolver's rebuild, item 1;
 - five tests that read the deleted `unchecked()` and failed without it, item 2: two placement tests, one DateTime text
   test, two ties tests. A third ties test that read it was re-pointed with them.
+
+## The audit's fixes (2026-12-06, the orchestrator's audit of B1a)
+
+**B1, the blocker: the message form of `toOne` is main's row again.** `toOne(values, message)` keeps
+`FIRST_OPERAND_ZERO_OR_ONE` (`EngineEditionRows`). legend-engine registers `processNoOp` for `toOne_T_MANY__T_1_`, the
+one-argument form alone (`pureToSQLQuery.pure:10793`); the message form has no SQL translation there
+(`pureToSQLQuery.pure:2892`, "No SQL translation exists"). The wider row made it the database's for a `[*]` or `[1]`
+operand too, which legend-engine never does.
+- **The test:** `EngineToOneOfNothingTest.theMessageFormOfAToOneThatIsNotTypedZeroOrOne_isPuresToOne`. A `[*]` operand
+  and a `[1]` operand of `toOne('none')` inside a store query are typed as Pure's `toOne`, not `toOneAsTheDatabase`.
+- **A follow-up for the user, main's answer and not changed here:** a `[0..1]` operand of the message form inside a store
+  query is `toOneAsTheDatabase` on main, so lite answers NULL for an empty one. legend-engine has no SQL translation for
+  the message form and refuses it. This residue is main's (its row, unchanged since L4), and is not changed by this build.
+
+**N1: what legend-engine's door answers for `toOne()` of nothing, measured at run level.** The probe was a temporary test,
+never committed. It ran three queries through pure/v1's execute route on H2:
+- an operand typed `[*]` (`$p.events->filter(e|$e.kind == 'a').kind->toOne()`);
+- one typed `[1]` (`$p.firm.legal->toOne()`, over a LEFT OUTER JOIN);
+- a qualified property's body (`kindA()`).
+
+Person `b` has none of the three, so each reads nothing for it.
+
+| Code | `[*]` | `[1]` | qualifier |
+|---|---|---|---|
+| `main`'s row | NULL | NULL | NULL |
+| `main`'s row plus #154's `Coercions` arm (4efa1a94) | NULL | NULL | NULL |
+| B1a's row | NULL | NULL | NULL |
+| B1a's row plus 4efa1a94's arm | NULL | NULL | NULL |
+
+- **No answer moves without #154's check:** on `main`'s code and on B1a alike, legend-engine's door answers NULL, as
+  legend-engine does. Its operand is typed `[*]` or `[1]`, so `main`'s row types Pure's `toOne`, and the lowering writes no
+  check for it there. 4efa1a94's arm alone does not change that: it checks the row lane's `[0..1]`, and these operands are
+  not typed `[0..1]`.
+- **What moves once #154 lands:** #154 also makes a navigated read keep the type-checker's `[0..1]` (7869f69f). With
+  that and 4efa1a94, `main`'s row raises "Cannot cast a collection of size 0 to multiplicity [1]" in five corpus tests
+  where legend-engine answers NULL. B1a's row keeps NULL there; the spike measured it (`SPIKE.md`, the parked branch at
+  4efa1a94, with and without the fix):
+  - `isolationTest`;
+  - the two `testConstraintUsageOfThisMilestoningContext2`;
+  - `testQualifierWithFilterWithDataTypeResult`;
+  - `testQualifierFunctionConsistencyWithDataTypeProperty` on H2.
+- **S384 (`docs/SEMANTICS_REGISTER.md`, the row at :260) is stale; not edited here.** The row says legend-engine's case
+  is "a row of the door's table, `EngineTable`". That table is gone: it is legend-engine's edition row since L4. The row
+  also says lite still raises "a computed value empty at run time (legend-engine's answer not yet asked)". Inside a store
+  query that is no longer true: legend-engine's edition makes every one-argument `toOne` its database's there, and the
+  answer is NULL. Proposed wording for that part of the row's lite column:
+
+  > At legend-engine's door, a `toOne()` inside a store query is legend-engine's edition's `toOneAsTheDatabase`, for
+  > every operand, whatever its typed multiplicity (`EngineEditionRows`; legend-engine's `processNoOp`, registered for
+  > `toOne_T_MANY__T_1_` by function, `pureToSQLQuery.pure:10793`, 4.145.0). The database writes no check there, so an
+  > operand that reads nothing answers legend-engine's `null`: one that is always empty, a filtered to-many, a navigation
+  > over an outer join, a qualified property's or a constraint's body (`EngineToOneOfNothingTest`, on H2). An operand
+  > always empty is its SQL null (`processValue`, `:714`). Outside a store query it is Pure's own `toOne`, which raises,
+  > as legend-engine's own Java does. Still lite's raise at that door: a literal list of two or more (legend-engine
+  > refuses it at planning with legend-pure's sentence, the oracle's `raise.toOneOverMany`). The message form,
+  > `toOne(values, message)`, has no SQL translation in legend-engine (`:2892`). Inside a store query lite raises Pure's
+  > error for a `[*]` or `[1]` operand and answers `null` for a `[0..1]` one: the second is a follow-up for the user's word.
+
+**N2: tests that compare legend-pure's door's ANSWERS with legend-engine's for the same queries.** None is added; these
+exist:
+- `UpstreamTiesTest.theCorpussOwnCodeKeepsUpstreamsTies` runs three bodies' plans at both doors, on H2, and compares the
+  rows they answer: `sort`, `max` of a list, and `max` of two.
+- `EngineTestsStyleTest` compares both doors' test plans, which are equal but for the equality function each names:
+  `theTestsOwnCodeIsPures`, `aQuerysOwnStoreFreeLetIsPures` and `aTestsLetReadInsideAQueryIsPures`. Its other two tests
+  pin the plans' differences.
+- `EngineTablePlacementTest` compares SQL texts: legend-pure's edition is the reference side.
+
+**N3: the corpus's shared fixture (`MinimalCorpus`, test code) calls `DOOR.admittedBody`**, its door's admission, to read
+a shared helper's effects in the corpus's edition. A helper that does not type there is now kept as a setup, so running
+it names the helper in each test's failure. Before this fix, the typing error was thrown from the corpus's constructor
+and killed every test.
+
+**N4: `PureTestRunner`.**
+- **The effect scan runs once per setup.** A setup's verdict is read the first time its door admits it; an effectful
+  setup is remembered (`effectfulSetups`), as an inert one was already (`inertSetups`). The stale javadoc of
+  `deriveSetups` is corrected: it resolves, and the verdict is read where the setup is admitted.
+- **Kept: one change of meaning, and why.** On `main`, a setup was typed at session start with no edition's reading
+  (`SpecCompiler.unchecked`). An inert setup that types there but not in its code's edition (a cross-type comparison in
+  lite's edition, say) was skipped silently.
+  - Now its admission fails, and each test of its package fails with "setup <fqn>() => <the typing error>", as an
+    effectful setup that fails to type always did.
+  - The old meaning is not kept: whether a setup is inert can be read only on a typed program, and the one typing in no
+    one's edition is what this build deletes (the user's direction, "editions untangled").
+  - A setup its door refuses is code that door refuses, and the failure now names it.
+  - Measured: no test moved, rosters EXACT, `//test-runner:runner_tests` green.
+
+**N5: the scan reads the program as the door admitted it.** `ProgramFacts.statementEffects` scans `admitted.body()`, a
+door's rewrite included. The build's claim before this fix was not true of the code: it typed the resolved statements
+again in the door's edition, so a door's rewrite never reached the scan.
+
+**N6: `ServiceTestRunner` keeps the old failure's words.** A service query that fails to type in legend-engine's edition
+where the scan reads it fails with "execute: " and the compile message, as running it did. A `Skip` passes through.
+
+**N7: the PlanStyle relabel is dropped** (the user's ruling, quoted by the orchestrator: "agree on b - lets delete the code
+and remove that  from going through all the pipleine at all!"). `database.PlanStyle` is a carrier again, and its rows
+count, marked "COUNTED UNTIL DELETED". It is deleted by its own build, based on this head.
+
+**N9: stale text cleared.**
+- `EngineTablePlacementTest`: the orphan javadoc and the stale comments are cleared. The AS_PURE `toOne` case is named
+  for what it pins: the same SQL.
+- `EngineFloatTextRowTest`: line 68.
