@@ -6,33 +6,39 @@ that priced it: `docs/records/spike-theme-e-2026-12-06/SPIKE.md` on `claude/spik
 
 ## The numbers
 
-Measured on the head (`fb7adf85`) against `main` (`0d595e79`).
+Measured on the head against `main` (`0d595e79`).
 
 **The edition-reads ledgers** (the core's `EditionReadsLedgerTest`; the system's rows, `SystemEditionReadsLedgerTest`):
 
 | Ledger | Before | Deleted | Moved | Relabelled | Newly counted | After |
 |---|---|---|---|---|---|---|
-| Core, all sites | 64 | 0 | 0 | -20 (`PlanStyle`) | +7 (`OutsideAStoreQuery` 6, `OfTheDatabase` 1) | 51 |
+| Core, all sites | 64 | -1 (`SpecCompiler -> CrossTypeRule.AS_WRITTEN`) | 0 | -20 (`PlanStyle`) | +7 (`OutsideAStoreQuery` 6, `OfTheDatabase` 1) | 50 |
 | of which: outside the compiler package (row 1.1's "37", 35 today) | 35 | 0 | 0 | -20 | +4 (`ClassSources` 2, `StoreResolver` 1, `BodyPlanner` 1) | 19 |
-| of which: the compiler package's own | 29 | 0 | 0 | 0 | +3 (`UserCallInliner`) | 32 |
+| of which: the compiler package's own | 29 | -1 | 0 | 0 | +3 (`UserCallInliner`) | 31 |
 | System rows (the test runner's, compatibility's) | 52 | 0 | 0 | -5 (`PlanStyle`) | +1 (`TestPlanner -> SpecCompiler.equalityFunction`) | 48 |
 
-No read of the edition was deleted or moved in B1a: B1b moves the 8 newly counted. The relabelled 25 are connection
-data. The 19 sites outside the compiler package are:
-- the 14 door and rows-provider sites, which stay;
-- `BodyPlanner -> Feature.answered`;
-- the 4 newly counted calls.
+- **Deleted, one read:** `SpecCompiler.unchecked`'s rule. legend-engine's rows' read of the same rule is renamed, not
+  counted twice: it moved to the edge as `edge.EngineCrossTypes`.
+- **Moved:** nothing, in B1a. B1b moves the 8 newly counted.
+- **Relabelled:** 25 rows of connection data.
+- **The 19 sites outside the compiler package:**
+  - the 14 door and rows-provider sites, which stay;
+  - `BodyPlanner -> Feature.answered`;
+  - the 4 newly counted calls.
 
 **The one-seam guard** (`OneSeamScoreboardTest`, pinned by #156): calls from outside a hook's place 166, flags 4, hook
-types 22 -- unchanged. One intermediate form raised it, and was refused: the three-argument `lowerResolved` typing in
-lite's edition reached `EditionRows` from `Compiler`, 147 -> 148 (item 3).
-
-**Main code:** +30 -33 lines (5 files). Tests, tools and build: +309 -89.
+types 22 -- unchanged.
+- One intermediate form raised it, and was refused: the three-argument `lowerResolved` typing in lite's edition reached
+  `EditionRows` from `Compiler`, 147 -> 148 (item 3).
+- Named objects 7 -> 6 (`CrossTypeRule.AS_WRITTEN` moved to the edge).
+- `CrossTypeRule`'s three implementations: the core's anonymous one swapped for the edge's `EngineCrossTypes`
+  (`OneEditionFinishLineTest`).
 
 **The core's contract with the test runner** (`CoreContractLedgerTest`):
-- count 9 unchanged, 1,400;
-- count 5's doors 255 -> 256, PENDING the user's word, in its own commit (`fb7adf85`, droppable). `SpecCompiler#unchecked`
-  is the test runner's alone now. B1b deletes it.
+- count 9: 1,400 -> 1,399 (`SpecCompiler#unchecked` out);
+- count 5's doors: 255, unchanged. The orchestrator's call 1, route (c), took this in place of a raise to 256.
+
+**Main code:** +118 -100 lines. Tests, tools and build: +330 -99.
 
 ## What changed
 
@@ -66,9 +72,12 @@ lite's edition reached `EditionRows` from `Compiler`, 147 -> 148 (item 3).
    - The placement tests' reference side (`EngineTablePlacementTest.inLegendPuresEdition`, was `asWrittenWithNoRow`) is
      legend-pure's edition. Their queries compare an Integer with a Float, which lite's edition refuses and legend-pure's
      answers.
-   - The ties tests (`UpstreamTiesTest`) read the door's TYPED call (the orchestrator's ruling): at each upstream door the
-     call is an edition's function (a ties function, or legend-engine's max and min of two), and lite's code calls none.
-     Their one-type check reads against lite's edition, which has no row.
+   - The ties tests (`UpstreamTiesTest`) read the door's TYPED call (the orchestrator's call 2): at each upstream door the
+     call is an edition's function, and lite's code calls none.
+     - The set read is the six ties functions plus `maxOfTwoAsTheDatabase` and `minOfTwoAsTheDatabase`. At legend-engine's
+       door `max(3, 3.0)` types as legend-engine's own row for two numbers, which overrides the ties row; outside a store
+       query the planner turns it into the ties function.
+     - Their one-type check ("the rows add nothing") reads against lite's edition, which has no row.
    - `EngineDateTimeTextRowTest`'s reference is lite's own `toString`, typed in lite's edition (its queries compare
      nothing across types).
 3. **`SpecCompiler.unchecked`'s two users.**
@@ -80,17 +89,20 @@ lite's edition reached `EditionRows` from `Compiler`, 147 -> 148 (item 3).
        edition rows from outside the type-checker (+1 on the one-seam guard, measured and refused).
      - Its 15 callers in tests and the census tool pass a spec compiler; `PlannerSurfaceTest`'s rows are swapped and
        deleted.
-   - **`testplan.ProgramFacts.statementEffects`: NOT moved; the orchestrator ruled (c) for B1b, and its contract pin is
-     PENDING the user's word.**
-     - The test planner's effect scan runs on a setup function before any door admits it. It types the bodies it reaches
-       with no cross-type check, and lite's edition would refuse an engine library's crossing there.
-     - Its callers (the corpus, `PureTestRunner`, `ServiceTestRunner`) reach their door's edition only through the doors'
-       hooks (`Audience.admitted`, `EngineProjectAudience`): new call sites the one-seam guard counts.
-     - Options:
-       - (a) the scan takes the door's `Edition` as a value: a new edition read in the test runner, on the system ledger;
-       - (b) the scan runs after admission, on the admitted query's spec compiler: a reorder in `PureTestRunner`'s setup
-         derivation, and the corpus's;
-       - (c) it stays, named, as the last user of `SpecCompiler.unchecked`.
+   - **`testplan.ProgramFacts.statementEffects`: moved** (the orchestrator's call 1, route (c); the user's focus that day,
+     "Really want to focus on getting test and product untangled and editions untangled").
+     - The test planner's effect scan reads the program as its door admitted it, with that query's own spec compiler:
+       `TestExecution.statementEffects(TypedQuery)`.
+     - Each caller already admitted the program once through its door, and the scan moved to that point, so no hook gains
+       a call:
+       - `PureTestRunner` admits a setup in `runSetups` (the call `runSetup` made, moved), reads its effects there once,
+         and remembers an inert setup, as before;
+       - `ServiceTestRunner` admits the service's query before choosing its session;
+       - the corpus's shared fixture (`MinimalCorpus`, test code) is admitted by its door's `admittedBody`.
+     - `SpecCompiler.unchecked` is deleted with its last user. Its rule, `CrossTypeRule.AS_WRITTEN`, had legend-engine's
+       rows as its one user left, so it moved to the edge as `edge.EngineCrossTypes`, beside legend-pure's
+       `edge.PureCrossTypes`.
+     - `CompileLatency` (a core measurement of legend-engine services) types in legend-engine's edition.
 4. **The edition-reads ledgers count what they missed.**
    - `OutsideAStoreQuery` and `OfTheDatabase` are carriers, and `SpecCompiler.equalityFunction` a carrier member. The 7
      calls after the type-checker and the test plan's equality name are COUNTED: 8 sites, nothing newly read.
