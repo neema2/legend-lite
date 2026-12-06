@@ -1404,6 +1404,9 @@ final class Scalars {
         for (com.legend.model.FunctionId f : com.legend.model.FunctionId.all(Pure.AT_STRING_INDEX_OF, Pure.AT_COLLECTION_INDEX_OF)) {
             RULES.put(f, EqMember::indexOf);
         }
+        for (com.legend.model.FunctionId f : Pure.AT_STRING_LAST_INDEX_OF) {
+            RULES.put(f, (n, args) -> lastIndexOfText(args));
+        }
         for (com.legend.model.FunctionId f : Pure.AT_COLLECTION_AT) {
             // at(x, 0) over a TO-ONE value is the IDENTITY — the list encoding
             // would CHAR-INDEX a lone string ('Doe'[1] = 'D' in DuckDB).
@@ -3833,6 +3836,29 @@ final class Scalars {
         // dynaFunctions say by name (sqlPosition, above); the legend-engine door marks or refuses a store-routed
         // call
         return SqlExpr.Call.of(SqlFn.MINUS, new SqlExpr.Call(SqlFn.STRPOS, args), new SqlExpr.IntLit(1));
+    }
+
+    /** PURE's {@code lastIndexOf(s, sub[, from])}: Java's {@code String.lastIndexOf} -- the largest 0-based
+     *  {@code k <= from} (the 2-argument form: {@code from = length(s) - length(sub)}, legend-pure's own body) at which
+     *  {@code sub} starts in {@code s}, -1 on a miss or a {@code from} below 0. Written with the database's own
+     *  functions: the last place {@code sub} can start is {@code m = least(from, length(s) - length(sub))}; the text
+     *  up to {@code m + length(sub)} is reversed and searched for the reversed {@code sub}, and a 1-based hit {@code k}
+     *  there is the place {@code m - k + 1}. */
+    static SqlExpr lastIndexOfText(List<SqlExpr> args) {
+        SqlExpr s = args.get(0);
+        SqlExpr sub = args.get(1);
+        SqlExpr subLength = SqlExpr.Call.of(SqlFn.LENGTH, sub);
+        SqlExpr lastStart = SqlExpr.Call.of(SqlFn.MINUS, SqlExpr.Call.of(SqlFn.LENGTH, s), subLength);
+        SqlExpr m = args.size() == 3 ? SqlExpr.Call.of(SqlFn.LEAST, args.get(2), lastStart) : lastStart;
+        SqlExpr prefix = SqlExpr.Call.of(SqlFn.LEFT, s,
+                SqlExpr.Call.of(SqlFn.GREATEST, SqlExpr.Call.of(SqlFn.PLUS, m, subLength), new SqlExpr.IntLit(0)));
+        SqlExpr k = SqlExpr.Call.of(SqlFn.STRPOS, SqlExpr.Call.of(SqlFn.REVERSE_STRING, prefix),
+                SqlExpr.Call.of(SqlFn.REVERSE_STRING, sub));
+        return new SqlExpr.Case(List.of(
+                new SqlExpr.Case.When(SqlExpr.Call.of(SqlFn.LESS, m, new SqlExpr.IntLit(0)), new SqlExpr.IntLit(-1)),
+                new SqlExpr.Case.When(SqlExpr.Call.of(SqlFn.GREATER, k, new SqlExpr.IntLit(0)),
+                        SqlExpr.Call.of(SqlFn.PLUS, SqlExpr.Call.of(SqlFn.MINUS, m, k), new SqlExpr.IntLit(1)))),
+                new SqlExpr.IntLit(-1), SqlExpr.Reason.OPERATOR);
     }
 
     /** The optional-needle {@code in}: false for the empty needle, else {@code in}'s answer, never NULL. */

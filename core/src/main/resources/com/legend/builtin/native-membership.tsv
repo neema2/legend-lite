@@ -696,6 +696,8 @@ JARO_WINKLER_SIMILARITY__STRING_1__STRING_1	meta::pure::functions::string::jaroW
 JOIN_STRINGS__STRING_MANY	meta::pure::functions::string::joinStrings	meta::pure::functions::string::joinStrings(meta::pure::metamodel::type::String[*])
 JOIN_STRINGS__STRING_MANY__STRING_1	meta::pure::functions::string::joinStrings	meta::pure::functions::string::joinStrings(meta::pure::metamodel::type::String[*],meta::pure::metamodel::type::String[1])
 JOIN_STRINGS__STRING_MANY__STRING_1__STRING_1__STRING_1	meta::pure::functions::string::joinStrings	meta::pure::functions::string::joinStrings(meta::pure::metamodel::type::String[*],meta::pure::metamodel::type::String[1],meta::pure::metamodel::type::String[1],meta::pure::metamodel::type::String[1])
+LAST_INDEX_OF__STRING_1__STRING_1	meta::pure::functions::string::lastIndexOf	meta::pure::functions::string::lastIndexOf(meta::pure::metamodel::type::String[1],meta::pure::metamodel::type::String[1])
+LAST_INDEX_OF__STRING_1__STRING_1__INTEGER_1	meta::pure::functions::string::lastIndexOf	meta::pure::functions::string::lastIndexOf(meta::pure::metamodel::type::String[1],meta::pure::metamodel::type::String[1],meta::pure::metamodel::type::Integer[1])
 LEFT__STRING_1__INTEGER_1	meta::pure::functions::string::left	meta::pure::functions::string::left(meta::pure::metamodel::type::String[1],meta::pure::metamodel::type::Integer[1])
 LENGTH__STRING_1	meta::pure::functions::string::length	meta::pure::functions::string::length(meta::pure::metamodel::type::String[1])
 LEVENSHTEIN_DISTANCE__STRING_1__STRING_1	meta::pure::functions::string::levenshteinDistance	meta::pure::functions::string::levenshteinDistance(meta::pure::metamodel::type::String[1],meta::pure::metamodel::type::String[1])
