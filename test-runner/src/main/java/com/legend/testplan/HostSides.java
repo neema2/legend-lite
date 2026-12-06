@@ -201,7 +201,10 @@ public final class HostSides {
         boolean instances = type instanceof com.legend.compiler.element.type.Type.ClassType
                 || com.legend.compiler.element.type.PlatformTypes.isAny(type)
                 || com.legend.compiler.element.type.PlatformTypes.isListCarrier(type)
-                || com.legend.compiler.element.type.PlatformTypes.isPairCarrier(type);
+                || com.legend.compiler.element.type.PlatformTypes.isPairCarrier(type)
+                // a map's values too (the equality matrix's grid, 2026-12-06: a keyed object in a map's value, read back
+                // through the product, compared by every field and not by its keys)
+                || com.legend.compiler.element.type.PlatformTypes.isMapCarrier(type);
         String why = instances ? (a.identity() ? "identity (instances)" : "instances")
                 // an effect the product answers no value for (the test-data generator's texts, which the judge's road
                 // answers: the design's "what the product does not have" stays the test plan's)
