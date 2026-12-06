@@ -168,7 +168,7 @@ final class IsolatedRun {
             return "the judges' failures differ: host " + quote(host.ending()) + "; database "
                     + quote(database.ending());
         }
-        if (!withoutStatementOffset(host.ending()).equals(withoutStatementOffset(database.ending()))) {
+        if (!Objects.equals(withoutStatementOffset(host.ending()), withoutStatementOffset(database.ending()))) {
             return "the judges' runs ended differently: host " + quote(host.ending()) + "; database "
                     + quote(database.ending());
         }
