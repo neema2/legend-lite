@@ -304,7 +304,7 @@ The confirming audit of bc6de52f (`audit-FIXES.md` on `claude/c07-wip-z7trsb`): 
 - **AssertConditions** wraps normally: with the `ExprType` and `Multiplicity` the file already imports, each cast is three
   lines of normal width, main's count. OneEquality's ceiling holds without a joined line.
 
-**The round:** @FIX2ROUND@
+**The round:** the code of c3050b88 (later commits are docs), 96 of 96 green: //gates:pct_duckdb and //gates:pct_h2 (the engine lane's diff tests, duckdb 0-6 and h2 0-4, and the batteries), //pct:pct_duckdb_lite, pct_sqlite, pct_channel_b, pct_channel_b_h2, pct_channel_b_sqlite, pct_channel_b_ledger_test, pct_discipline; //core:core_tests, :edge_tests, :guardrails; //test-runner:guardrails; //compatibility/test-runner:guardrails, :tests, :tests_as_legend_engine; //spec:spec_tests, corpus_duckdb, corpus_h2; //parser-equivalence:update_ratchets_test. Against bc6de52f: 0 moves (corpus DuckDB pass 2207 / unwitnessed 75 / fail 276 / accepted 50, H2 2078 / 75 / 411 / 44). Every guard at its pin, none moved: CoreContract 1368, JavaEval (SqlTextAtTheDoor) 864, OneEquality 13857, OneSeam unchanged, EditionReads main's (CastChecker reads castIsItsOwnFunction once), the harness discipline's sort sites as pinned, NOT_UPSTREAM_MAX 182, the parser floor 3426, NotPinnedYet its 9 names.
 
 ## Follow-ups (after step 1)
 
