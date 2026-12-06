@@ -41,6 +41,60 @@ The re-audit asked for one form (below): they now take `falseWhereEmpty` too, an
 **Pins after the audit's fixes:** no lean-SQL row moves, up or down (`//core:lean_sql_baseline_test`,
 `//spec:lean_sql_corpus_duckdb`, `_h2` pass on 5abadf1d).
 
+## Round 4b: the round's findings fixed, the check made lean, the translators' reads (2026-12-05)
+
+The orchestrator chose (i) for the row lane's check: keep it, because "a NULL where Pure raises" is never accepted
+for cost. Then, in order:
+
+1. **A list parameter on the right of `&&` raised on DuckDB (b8181538).** `$r.ID->in([1, 2]) &&
+   $ss->contains($r.NAME->toOne())`, planned with `ss` a parameter, raised for a row with ID 3 and no name, where Pure
+   answers false (PlanMakerTest's list case).
+   - DuckDB plans `x = ANY(?)` apart from the CASE it stands in. Measured: `CASE WHEN i = 1 THEN <raise on row 3> =
+     ANY(?) ELSE FALSE END` raised, while `list_contains(?, ...)` did not.
+   - Where the needle may raise, DuckDB writes `list_contains` (`DuckDb.boundListMembership`), which answers the same
+     for a list parameter.
+   - `ShortCircuitTest` has the case on H2 and DuckDB. SQLite binds no array and is refused by name.
+2. **The check is one COALESCE a value (5f975fea).** `COALESCE(x, <raise>)` replaces `CASE WHEN x IS NULL THEN <raise>
+   ELSE x END`, which wrote the value twice (a LAG twice, say).
+   - Probed lazy, with no early fold of the constant raise, on H2, DuckDB, SQLite, Postgres, MariaDB and MySQL: every
+     case of `ShortCircuitTest` and `ToOneOverAPathTest` on each, plus a filled row read alone.
+   - Postgres and MariaDB type the raise as the COALESCE's slot, as their CASE branches already did.
+   - ClickHouse's `coalesce` evaluates every argument for every row (measured: it raised over two filled rows), so
+     ClickHouse writes the CASE. So do the databases no probe ran on here: BigQuery, Databricks, Snowflake, Trino and
+     MongoDB (`AnsiSqlRenderer.checkAsCase`).
+   - ClickHouse types a raise in a Map slot as a map (`mapFromArrays` over an empty key list resized by the raise). An
+     Int64 casts to no Map, and that failed two tests of PCT's relation suite on ClickHouse under commit 2.
+3. **CoreContractLedgerTest: count 5's doors 253 -> 252 (33101fdf), a shrink pinned down.** `SqlExpr#raisesItself`
+   was test-only (called by `testplan.VerdictBatch`) until M1's `raisesWithin` reached it from the product.
+4. **The answers that moved, pinned (5f975fea).** A `toOne()` of a partition's first lag
+   (`ExtendWindowCheckerTest`), and of a person's missing firm (`AssociationIntegrationTest`), now raise Pure's error.
+   Each test keeps its old answer behind an `isNotEmpty()` guard.
+5. **The translators' own reads (finding B).** The SQL (`SqlToPure`), Postgres (`Postgres*`), IQ (`Iq*`) and Cypher
+   (`CypherToPure`) translators wrote `toOne` for their own reads of a value SQL's or Cypher's NULL flows through. The
+   row lane let those flow until commit 2.
+   - They now write the platform's `trustOne`: 31 sites through one helper, `SqlToPure.trustOne`, and Cypher's 105
+     through its `TRUST_ONE`.
+   - Every site was reviewed. None relied on its `toOne` to raise. The raises near them (`raisingWhere`, IQ's raise
+     helpers) are separate calls.
+   - `IslandNullFlowTest` pins it: each island's `qty + qty` over a NULL quantity is NULL on H2, DuckDB and SQLite.
+     The translators' golden Pure texts read `trustOne` (`PostgresToPureTest`, `IqToPureTest`, `CypherToPureTest`).
+   - **Kept as `toOne`, 12 sites, each with its reason:**
+     - a written empty's `toOne`, the raise the database makes: `SqlToPure.java:543` (a grouped duplicate),
+       `SqlToPure.java:599` (a string past its VARCHAR length), `PostgresCasts.java:407` (a NUMERIC out of range),
+       `PostgresCasts.java:416` (an integer out of its type's range), `PostgresFunctions.java:1109`,
+       `IqDialect.java:5859` (a NUMERIC past 38 digits), `IqDialect.java:6056` (`raiseDecimal`),
+       `IqDialect.java:6357` (`floatRaise`), `IqDialect.java:6712` (`raise`), `IqFunctions.java:4781` (IQ's -157),
+       `IqFunctions.java:5231` (`raise(type)`);
+     - a scalar subquery's rows, to-many, their size checked (SQL raises for more than one row):
+       `SqlToPure.java:5506`.
+   - The line numbers are as of the commit before the switch.
+
+**Finding A, a known gap (S482, reserved by the orchestrator).** At legend-engine's door, the check is written for a
+`toOne()` in model code: qualifier bodies, constraints, a milestoning filter, `tdsContains`. That code is typed
+outside the door's edition, so its `toOne()` never becomes `toOneAsTheDatabase`. On the corpus (DuckDB) this is 11
+statements of 10 tests. No corpus verdict moved, but a row with no value there would raise where legend-engine answers
+NULL. It is a follow-up (below), for the user with the pins.
+
 ## Round 4: M1 built, the moved answer, DuckDB's swallowed raise (2026-12-05)
 
 The orchestrator chose to build M1 (option (a)), and sent two findings from the measurement of lite against
@@ -82,6 +136,10 @@ legend-engine's own runner (`lite-vs-engine-toOne.md` on `claude/c07-wip-z7trsb`
   - The CASE work does not touch it: a CASE takes its other branch's type. The fix types the statically empty
     `toOne()`'s raise as its slot (`Coercions`, as `fail()` already is, `Cast(raise, type, RAISE)`).
     `ToOneOverAPathTest.aToOneOfAWrittenEmptyListRaisesInAComputation` pins it on H2, DuckDB and SQLite.
+
+**Follow-up from round 4b: S482.** At legend-engine's door, a `toOne()` in model code (a qualified property's body,
+a constraint, a milestoning filter, `tdsContains`) writes Pure's check where legend-engine reads it as a no-op. The
+edition does not reach a model element's body. No corpus verdict moved.
 
 **Follow-ups from the measurement at 3701f617** (`lite-vs-engine-toOne.md`, section "Round 3", on
 `claude/c07-wip-z7trsb`). Each answers as it does on `main`, and none is Pure's answer at lite's own door:
