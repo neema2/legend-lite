@@ -1250,7 +1250,6 @@ public final class SideEqualities {
     public static Compared tablesByForms(SqlQuery left, Type.RelationType l, SqlQuery right, Type.RelationType r,
             boolean multiset) {
         int width = l.columns().size();
-        System.err.println("SPIKE1-TABLES: " + l + " vs " + r + (multiset ? " any order" : " in order"));
         if (left.outputs().size() < width || right.outputs().size() < r.columns().size()) {
             throw new com.legend.error.NotImplementedException("== of two tables: a side's plan does not carry its"
                     + " declared columns");
