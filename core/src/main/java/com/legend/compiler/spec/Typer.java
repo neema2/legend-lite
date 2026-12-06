@@ -1123,9 +1123,12 @@ final class Typer {
             case CAST, TO, TO_MANY -> CastChecker.check(this, af, env);
             // typeAsDeclared: the MAPPING-side type assertion (engine
             // parity — the engine types binding reads by the DECLARED
-            // property and never casts the SQL). Shape (value, @Type);
+            // property and never casts the SQL). Shape (value, @Type):
             // types as the annotation, KEEPS the value's multiplicity,
-            // lowers to the value unchanged (Scalars passthrough).
+            // lowers to the value unchanged (Scalars passthrough). The
+            // one-argument forms, castAsDeclared(value) and
+            // typeAsDeclared(value), are a String target's own overloads,
+            // given their function by the code's edition (below).
             case TYPE_AS_DECLARED, CAST_AS_DECLARED -> {
                 Application ta = checkGeneric(af, env);
                 if (ta.args().size() == 1) {

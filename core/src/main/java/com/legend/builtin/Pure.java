@@ -2044,7 +2044,9 @@ public final class Pure {
     // AssociationMapping bodies. See docs/MAPPING_LEGACY_TO_FUNCTION.md §2.2.
     // typeAsDeclared: the mapping-side TYPE ASSERTION (a binding read
     // types as the DECLARED property; NO SQL is emitted — engine parity
-    // for e.g. an Integer property over a DOUBLE column, calendar family)
+    // for e.g. an Integer property over a DOUBLE column, calendar family).
+    // Two overloads since 2026-12-05 (RULINGS item 17): this generic one,
+    // (value, @Type), and the String target's own, (value), below.
     public static final NativeFunctionDefinition TYPE_AS_DECLARED__ANY_01__T_1 = signature("native function meta::legend::lite::typeAsDeclared<T>(value:meta::pure::metamodel::type::Any[0..1], type:T[1]):T[0..1];");
     // typeAsDeclared's String target (the honest-verdicts build's confirming audit, S4, 2026-12-05; the user's ruling
     // "Yes to both +1s", RULINGS.md item 17): a String property read through a JOIN from a column of another kind. Its
@@ -2072,8 +2074,10 @@ public final class Pure {
      *  one ({@code TypedCast.wire}). */
     public static final com.legend.model.FunctionId CAST_AS_DECLARED_WIRE =
             com.legend.model.FunctionId.of(CAST_AS_DECLARED__ANY_01__T_1);
-    /** The generic typeAsDeclared's identity: the value as its column holds it, typed as declared, no conversion
-     *  (legend-engine's bare read of a join's column; {@code CastChecker.declaredText}). */
+    /** The GENERIC typeAsDeclared's identity, {@code typeAsDeclared<T>(value, @T)} -- never the String target's own
+     *  one-argument overload, {@link #TYPE_AS_DECLARED__ANY_01}: the value as its column holds it, typed as declared, no
+     *  conversion (legend-engine's bare read of a join's column, its edition row's target; {@code
+     *  CastChecker.declaredText}). */
     public static final com.legend.model.FunctionId TYPE_AS_DECLARED_ALONE =
             com.legend.model.FunctionId.of(TYPE_AS_DECLARED__ANY_01__T_1);
     public static final NativeFunctionDefinition ID__ANY_1 = signature("native function meta::pure::functions::meta::id(instance:meta::pure::metamodel::type::Any[1]):meta::pure::metamodel::type::String[1];");

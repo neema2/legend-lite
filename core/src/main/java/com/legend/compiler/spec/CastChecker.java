@@ -95,7 +95,8 @@ final class CastChecker {
      *       succeed ({@code Type.castNeverSucceeds}), a Boolean's text by the product's own spelling of it
      *       ({@code toString}), and any other kind (a binary column) refused by name. (Only legend-engine's edition makes
      *       an impossible cast the database's own, {@code EditionRules.castIsItsOwnFunction}, and that edition never
-     *       reaches here: its row makes this call the wire cast; the confirming audit's S2, 2026-12-05.)</li>
+     *       reaches here: its rows make these calls the wire cast or the type alone; the confirming audit's S2,
+     *       2026-12-05.)</li>
      * </ul>
      */
     static TypedSpec declaredText(Typer t, TypedSpec value, TypedSpec own, AppliedFunction af) {

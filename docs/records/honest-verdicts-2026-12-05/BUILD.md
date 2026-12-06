@@ -299,8 +299,14 @@ The confirming audit of bc6de52f (`audit-FIXES.md` on `claude/c07-wip-z7trsb`): 
   `Pure.TYPE_AS_DECLARED_ALONE`). `NOT_UPSTREAM_MAX` 182 -> 183, dated, citing item 17. Tests: lite's edition answers the
   text (`RelationalMappingIntegrationTest.testStringPropertyThroughAJoinOverIntegerColumn`, `"11"`, and a String
   function over it); the SQL each edition plans (`DeclaredTextEditionsTest`: lite's and legend-pure's cast the column to
-  text, legend-engine's reads it bare). The corpus's one such property (`A.p3`) runs at legend-engine's door: @A_P3@.
-  The register's gap row (S481 while it was open) is deleted with the gap.
+  text, legend-engine's reads it bare). The corpus's one such property (`A.p3`) runs at legend-engine's door: no verdict moved on either lane (the fold's round,
+  728cf44f). The gap's register row, S481, is CLOSED: deleted with the gap.
+  The fold's audit (`audit-FOLD.md`, 1d91e057) added: outside a store query `EditionRules.puresOwn` inverts the new
+  engine row, so a generic typeAsDeclared (a numeric target too) becomes the String overload with its type kept; the
+  answer is the value's because `Scalars` gives both overloads one rule, now commented as load-bearing and pinned
+  (`DeclaredTextEditionsTest.aNumericTypeAsDeclaredOutsideAStoreQueryKeepsItsTypeAndItsSql`); and a join's read over
+  a BIT column answers "true"/"false", over a binary column is refused by name
+  (`RelationalMappingIntegrationTest.testStringPropertyThroughAJoinOver{Bit,Binary}Column...`).
 - **S5.** `pageMembership`'s javadoc says what it spells (ours for our page and population); the guards above are named.
 - **S6.** A whole pin whose test is no longer an expected failure is refused by name when its suite is built, the
   converse channel B already checks.
@@ -318,7 +324,7 @@ The confirming audit of bc6de52f (`audit-FIXES.md` on `claude/c07-wip-z7trsb`): 
 - **The referee data for the unwitnessed tests** (part 4): the private-database seeding spike.
 - **Notes the audits left open:** the transcript replay (1c), the strength label (1f), a tie order Part 5 can refuse
   when the keys cannot be mapped (0 cases measured), and the to-one graph's `arrayWrap` with a `[0..1]` or `[1]` declared
-  type, pinned since by `GraphToOneJsonTest` (main's JSON, unchanged). The channel A whole pins were captured on Linux; the other operating systems' CI lanes will show
+  type, pinned since by `RelationalMappingIntegrationTest.GraphFetchOfOneObject` (main's JSON, measured on 837c14a5, unchanged). The channel A whole pins were captured on Linux; the other operating systems' CI lanes will show
   whether any message differs there.
 
 ## How it was measured

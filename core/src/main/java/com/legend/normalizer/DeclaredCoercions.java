@@ -93,9 +93,11 @@ final class DeclaredCoercions {
         return null;
     }
 
-    /** {@code typeAsDeclared(read, @Declared)} when the terminal column's
-     * physical kind differs from the declared platform kind — the TYPE-ONLY
-     * assertion (no SQL); matching kinds pass through untouched. A String
+    /** A join's terminal column read as its declared property: when the
+     * column's physical kind differs from the declared platform kind,
+     * {@code typeAsDeclared(read, @Declared)}, the TYPE-ONLY assertion (no
+     * SQL), for every declared kind but String; matching kinds pass through
+     * untouched. A String
      * property over a join's column of another kind is typeAsDeclared(read),
      * its String target's own overload: the text by a cast in lite's and
      * legend-pure's editions (ruling 1), the type alone in legend-engine's,

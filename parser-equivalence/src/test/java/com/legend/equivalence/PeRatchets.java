@@ -281,9 +281,9 @@ public final class PeRatchets {
                     + " Person store, the String-over-BIT and String-over-binary tests' models) and"
                     + " upstream-api/s472-datetime-inclusive-range.pure, legend-engine's answer for register S472; a"
                     + " floor rising, the user's standing word of 2026-11-24 (\"parser bumps are always okay\"); UP)",
-            "own_corpus.matched 3426 -> 3439 (2026-12-06, the honest-verdicts build's fold, measured by"
-                    + " //parser-equivalence:update_ratchets): the new tests' models (DeclaredTextEditionsTest's join"
-                    + " store, RelationalMappingIntegrationTest's join-path model, GraphToOneJsonTest's Firm store);"
+            "own_corpus.matched 3426 -> 3435 (2026-12-06, the honest-verdicts build's fold and its audit's follow-ups,"
+                    + " measured by //parser-equivalence:update_ratchets): the new tests' models (DeclaredTextEditionsTest's"
+                    + " join store and its typeAsDeclared queries, RelationalMappingIntegrationTest's join-path model);"
                     + " a floor rising, the user's standing word of 2026-11-24 (\"parser bumps are always okay\"); UP)");
 
     public static void main(String[] args) throws Exception {

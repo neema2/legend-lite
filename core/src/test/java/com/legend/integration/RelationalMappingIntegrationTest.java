@@ -217,6 +217,39 @@ class RelationalMappingIntegrationTest {
             assertEquals(List.of("12"), f.rows().stream().map(row -> row.get(0)).toList());
         }
 
+        /** A model of P whose String property {@code code} reads FIRM's {@code columnType} column through a join. */
+        private String joinModel(String columnType) {
+            return withRuntime("""
+                    ###Pure
+                    Class model::P { code: String[1]; }
+                    ###Relational
+                    Database store::DB ( Table PERSON ( ID INTEGER, FID INTEGER ) Table FIRM ( ID INTEGER, V %s )
+                        Join PF(PERSON.FID = FIRM.ID) )
+                    ###Mapping
+                    Mapping model::M ( model::P: Relational { ~mainTable [store::DB] PERSON
+                        code: [store::DB]@PF | FIRM.V } )
+                    """.formatted(columnType), "store::DB", "model::M");
+        }
+
+        @Test
+        @DisplayName("A String property read through a join from a BIT column holds the Boolean's text (lite's edition)")
+        void testStringPropertyThroughAJoinOverBitColumn() throws SQLException {
+            // the fold's audit, 2026-12-06: the join's read is the String target's own function too, so a Boolean's text
+            // is the product's spelling of it, as a plain column's (CastChecker.declaredText)
+            sql("CREATE TABLE PERSON (ID INT, FID INT)", "CREATE TABLE FIRM (ID INT, V BOOLEAN)",
+                "INSERT INTO PERSON VALUES (1, 10), (2, 20)", "INSERT INTO FIRM VALUES (10, true), (20, false)");
+            var r = exec(joinModel("BIT"), "model::P.all()->project(~[code:x|$x.code])->sort(~code->ascending())");
+            assertEquals(List.of("false", "true"), r.rows().stream().map(row -> row.get(0)).toList());
+        }
+
+        @Test
+        @DisplayName("A String property read through a join from a binary column is refused by name (lite's edition)")
+        void testStringPropertyThroughAJoinOverBinaryColumnIsRefused() {
+            Exception e = assertThrows(Exception.class,
+                    () -> exec(joinModel("VARBINARY(16)"), "model::P.all()->project(~[code:x|$x.code])"));
+            assertTrue(String.valueOf(e.getMessage()).contains("has no text by a cast"), String.valueOf(e.getMessage()));
+        }
+
         @Test
         @DisplayName("A String property over a BIT column holds the Boolean's text (lite's edition)")
         void testStringPropertyOverBitColumn() throws SQLException {
@@ -5782,6 +5815,52 @@ class RelationalMappingIntegrationTest {
             // groupBy returns Relation (not ClassType) → TabularResult
             assertEquals(com.legend.executionplan.ExecutionPlan.TdsResult.Shape.RELATION, result.shape());
             assertEquals(2, result.rows().size(), "Should have 2 groups (Alice, Bob)");
+        }
+    }
+
+    // ==================== A graph fetch of one object ====================
+
+    /** THE JSON A GRAPH FETCH OF ONE OBJECT WRITES (the honest-verdicts build's audit, note 5, 2026-12-05): since the
+     *  product fix of that day a graph chain ending in {@code first()} declares {@code [0..1]} and one ending in
+     *  {@code toOne()} {@code [1]} (the chain's own type, {@code GraphAnswerTypeTest}), where main declared the extent's
+     *  {@code [*]}. The JSON written -- an array or a single object, and the objects -- is pinned as main writes it
+     *  (measured on main, 837c14a5, 2026-12-06), so the declared multiplicity changes no answer. */
+    @Nested
+    @DisplayName("A graph fetch of one object")
+    class GraphFetchOfOneObject {
+
+        private static final String TREE = "#{ model::Firm { legalName } }#";
+
+        private String json(String chain) throws SQLException {
+            sql("CREATE TABLE T_FIRM (ID INT PRIMARY KEY, LEGAL_NAME VARCHAR(100))",
+                "INSERT INTO T_FIRM VALUES (1, 'Globex'), (2, 'Acme'), (3, 'Initech')");
+            String m = singleTableModel("Firm", "T_FIRM", "store::DB", "model::M",
+                    "Class model::Firm { id: Integer[1]; legalName: String[1]; }",
+                    "ID INTEGER PRIMARY KEY, LEGAL_NAME VARCHAR(100)",
+                    "id: [store::DB] T_FIRM.ID, legalName: [store::DB] T_FIRM.LEGAL_NAME");
+            Lean.Result r = exec(m, chain + "->graphFetch(" + TREE + ")->serialize(" + TREE + ")");
+            assertEquals(com.legend.executionplan.ExecutionPlan.TdsResult.Shape.OBJECTS, r.shape());
+            return r.json();
+        }
+
+        @Test
+        @DisplayName("first() writes main's JSON")
+        void aChainEndingInFirstWritesMainsJson() throws SQLException {
+            assertEquals("[{\"legalName\":\"Acme\"}]", json("model::Firm.all()->sortBy({f|$f.legalName})->first()"));
+        }
+
+        @Test
+        @DisplayName("toOne() writes main's JSON")
+        void aChainEndingInToOneWritesMainsJson() throws SQLException {
+            assertEquals("[{\"legalName\":\"Globex\"}]",
+                    json("model::Firm.all()->filter(f|$f.legalName == 'Globex')->toOne()"));
+        }
+
+        @Test
+        @DisplayName("the extent writes main's JSON")
+        void theExtentWritesMainsJson() throws SQLException {
+            assertEquals("[{\"legalName\":\"Acme\"},{\"legalName\":\"Globex\"},{\"legalName\":\"Initech\"}]",
+                    json("model::Firm.all()->sortBy({f|$f.legalName})"));
         }
     }
 }

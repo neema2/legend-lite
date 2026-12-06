@@ -9,6 +9,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.Locale;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -67,5 +68,38 @@ class DeclaredTextEditionsTest {
         String sql = sql(Edition.ENGINE);
         assertTrue(sql.matches("(?s).*\\bnum\\b.*"), sql);
         assertFalse(sql.contains("cast("), sql);
+    }
+
+    /** The row works backwards too (the fold's audit, 2026-12-06): outside a store query {@code EditionRules.puresOwn}
+     *  inverts legend-engine's row, so a GENERIC typeAsDeclared there -- a numeric target included -- becomes the String
+     *  target's overload with its own type kept ({@code OutsideAStoreQuery.call}). Its answer is the value's: one
+     *  lowering rule serves both overloads ({@code Scalars}, the shared rule, load-bearing). Pinned: the call after the
+     *  inversion keeps its Integer type, and a query over it plans what the bare value plans, in every edition. */
+    @Test
+    void aNumericTypeAsDeclaredOutsideAStoreQueryKeepsItsTypeAndItsSql() {
+        com.legend.compiler.element.ModelContext ctx = Compiler.compileModel(MODEL);
+        com.legend.compiler.element.type.ExprType one = new com.legend.compiler.element.type.ExprType(
+                com.legend.compiler.element.type.Type.Primitive.INTEGER,
+                com.legend.compiler.element.type.Multiplicity.Bounded.ONE);
+        var generic = ctx.findFunctionById(com.legend.model.FunctionId.of(
+                com.legend.builtin.Pure.TYPE_AS_DECLARED__ANY_01__T_1).qualified());
+        var call = new com.legend.compiler.spec.typed.TypedNativeCall(generic.get(0),
+                java.util.List.of(new com.legend.compiler.spec.typed.TypedCInteger(7, one)), one);
+        com.legend.compiler.spec.typed.TypedSpec outside =
+                com.legend.compiler.spec.edition.OutsideAStoreQuery.call(call, ctx);
+        assertEquals(com.legend.model.FunctionId.of(com.legend.builtin.Pure.TYPE_AS_DECLARED__ANY_01),
+                ((com.legend.compiler.spec.typed.TypedNativeCall) outside).callee().id(), outside.toString());
+        assertEquals(one, outside.info());
+        for (Edition edition : Edition.values()) {
+            assertEquals(planned(edition, "|7 + 1"), planned(edition, "|meta::legend::lite::typeAsDeclared(7, @Integer) + 1"),
+                    edition.name());
+        }
+    }
+
+    /** {@code query}'s SQL and answer type planned in {@code edition} at the edge's connection. */
+    private static String planned(Edition edition, String query) {
+        var q = Compiler.query(Compiler.compileModel(MODEL), query).inEdition(edition);
+        var plan = q.plan("t::RT", PureText.EDGE_CONNECTION);
+        return plan.rootType() + " :: " + plan.sql();
     }
 }
