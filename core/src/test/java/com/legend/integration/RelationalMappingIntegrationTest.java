@@ -5822,7 +5822,7 @@ class RelationalMappingIntegrationTest {
 
     /** THE JSON A GRAPH FETCH OF ONE OBJECT WRITES (the honest-verdicts build's audit, note 5, 2026-12-05): since the
      *  product fix of that day a graph chain ending in {@code first()} declares {@code [0..1]} and one ending in
-     *  {@code toOne()} {@code [1]} (the chain's own type, {@code GraphAnswerTypeTest}), where main declared the extent's
+     *  {@code toOne()} {@code [1]} (the chain's own multiplicity, {@code GraphAnswerTypeTest}), where main declared the extent's
      *  {@code [*]}. The JSON written -- an array or a single object, and the objects -- is pinned as main writes it
      *  (measured on main, 837c14a5, 2026-12-06), so the declared multiplicity changes no answer. */
     @Nested

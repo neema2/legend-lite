@@ -48,7 +48,7 @@ checked by value now, and 8 of 8 hold.
 | d1296e89 | 1, rework (T1): a replacement in the referee's own spelling of our cells |
 | fa558586 | 2a: castAsDeclared's String target, its own overload |
 | 725e7a2c | 2b (M1): a String property over a column of another kind, per edition |
-| 9579db6a | a product fix: a graph fetch's plan declares the chain's own class |
+| 9579db6a | a product fix: a graph fetch's plan declares the chain's own class (its class half taken out, 2026-12-06; its multiplicity kept) |
 | 157b07ee | the seven register rows (S471-S477), the accepted rows pointing at them, this record |
 
 ## Part 1: the referee compares types honestly (T1)
@@ -176,9 +176,20 @@ Commit 2ff6fbc3.
   The ord register's tag still counts it.
 - Measured: the fallback is reached 0 times on each lane (8 and 7 chains agree in sequence). No verdict moves.
 
-## A product fix: a graph fetch's plan declares the chain's own class
+## A product fix: a graph fetch's plan declares the chain's own class (TAKEN OUT, 2026-12-06)
 
-Commit 9579db6a, approved by the orchestrator as its own commit.
+Commit 9579db6a, approved by the orchestrator as its own commit. **Its class half was taken out of step 1 on
+2026-12-06** (the orchestrator's option (d), after PR #151's core lane went red): with the chain's own class, a
+metamodel query's side (a `SetImplementation`, a `Table`) reached the database judge as a keyless class with no
+identity and was declined (`AssertBarTest.aMetamodelPairOfSeveralSetsIsOneOutcome`,
+`MetamodelMappingStoreAssertsTest`'s `witnessMainTableForB1` and `instanceFailureMessageRenders`; bisected to this
+commit). On main the side took the extent's class, `Mapping`, a tracked classifier, and the judge compared its
+documents' text as an element's name: the right verdicts by accident. The graph node's class is the extent's again, as on
+main; the wrong class is pre-existing, so leaving it is no regression. KEPT: its multiplicity is the chain's
+(`first()` `[0..1]`, `toOne()` `[1]`; `GraphAnswerTypeTest.aChainThatEndsInOneObjectDeclaresItsMultiplicity`, and the
+JSON pinned as main writes it, `RelationalMappingIntegrationTest.GraphFetchOfOneObject`), which the metamodel sides do
+not depend on. The class half lands with the metamodel documents' identity (the follow-up below). The record of the
+fix as it was:
 - **The defect.** `StoreResolver`'s graph terminal typed the serialized node with the extent's type (`g.info()`, the
   `getAll`'s class). A chain that maps to another class, such as `Firm.all()->map(f | $f.employees->filter(...))`,
   serializes Persons, and its plan said Firm.
@@ -329,7 +340,17 @@ are the lines (a) to (d) below.
 ## Follow-ups (after step 1)
 
 - **The object graph's type check** (measured in Part 1: 0 movers once the core's graph plan fix landed; keeping it
-  costs three pins), kept off. Revisit only if a graph-typed defect appears.
+  costs three pins), kept off. Revisit only if a graph-typed defect appears; with the class fix taken out (above), it
+  would see the three corpus map tests' Firm-typed sides again.
+- **The graph plan's class fix (9579db6a) and the metamodel documents' identity, landed together** (the orchestrator,
+  2026-12-06): `SetImplementation`'s document carries its owner mapping, `Table`'s its schema and database, so both
+  judges compare Pure's identity; then the database judge reads graph sides of keyless metamodel objects by their
+  documents, with a typed marker. Today both judges compare these documents without the owner (a set implementation's
+  document is `{id, root, superSetImplementationId, distinct, userDefinedPrimaryKey}`, a table's `{name}`), so two set
+  implementations with the same id in unrelated mappings, or two tables of one name in two schemas, compare equal where
+  Pure says they differ: a pre-existing difference of the host's, to record as a register row in that follow-up. (A
+  narrower database-judge canon, keyed on the class being the system mapping's, was built and set aside on 2026-12-06:
+  local branch `local/system-documents-81b80ea3`, never pushed.)
 - **(a) The edition rows work backwards outside a store query:** `EditionRules.puresOwn` inverts the new rows, so a
   generic typeAsDeclared becomes the String overload while the node keeps its numeric type; held only by
   `DeclaredTextEditionsTest` and the `Scalars` comment (the spirit of invariant 1).
