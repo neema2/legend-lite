@@ -28,9 +28,11 @@ import org.junit.jupiter.api.Test;
  * ({@link HarnessDoor#ENGINE}, whatever door this run of the edge's tests is) on the platform's database, and holds
  * Pure's answer where the database's would differ:
  * <ul>
- *   <li>{@code toOne()} of an empty frame's values RAISES (Pure's); the database's would answer no value;</li>
+ *   <li>{@code toOne()} of an empty frame's values RAISES (Pure's), read three ways; on the platform's database the
+ *       database's to-one reader raises too, so this case pins Pure's answer without telling the two rules apart;</li>
  *   <li>a comparison across types around a frame's row is Pure's ({@code 1 == 1.0} false); the database's is
- *       true;</li>
+ *       true (checked 2026-12-06: with the frame's mark ignored, so the statement falls to the query rule, these
+ *       cases fail);</li>
  *   <li>the same through a let that reads the frame, and in a statement that reads the frame twice (its chain inlined
  *       a second time, read as its CTE).</li>
  * </ul>
@@ -81,10 +83,13 @@ class FrameBoundaryTest {
             assertTrue(atLegendEnginesDoor(c, "{|" + frame("$p.id == 1")
                     + " assertEquals('a', $r.values->toOne().name);}").passed());
             // no row: Pure's toOne raises -- never an assert that failed on no value
-            RuntimeException raised = assertThrows(RuntimeException.class, () -> atLegendEnginesDoor(c, "{|"
-                    + frame("$p.id == 99") + " assertEquals('a', $r.values->toOne().name);}"));
-            assertFalse(raised instanceof com.legend.error.AssertFailed, "toOne() of no value answered no value, the"
-                    + " database's meaning, where Pure's raises: " + raised);
+            for (String read : java.util.List.of("$r.values->toOne().name", "$r.values->map(p|$p.name)->toOne()",
+                    "$r.values.name->toOne()")) {
+                RuntimeException raised = assertThrows(RuntimeException.class, () -> atLegendEnginesDoor(c, "{|"
+                        + frame("$p.id == 99") + " assertEquals('a', " + read + ");}"), read);
+                assertFalse(raised instanceof com.legend.error.AssertFailed, read + ": toOne() of no value answered no"
+                        + " value, the database's meaning, where Pure's raises: " + raised);
+            }
         }
     }
 
