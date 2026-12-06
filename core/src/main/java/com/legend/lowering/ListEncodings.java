@@ -215,14 +215,15 @@ final class ListEncodings {
         return false;
     }
 
-    /** Whether {@code e} raises ({@link SqlExpr#raisesItself}) anywhere outside its reads of {@code x}: a raise
-     *  inside {@code x} is evaluated by the CASE's own test as much as by the body, so it asks for no CASE. Never into a
-     *  subquery, as {@link SqlExpr#raisesWithin}. */
+    /** Whether {@code e} raises ({@link SqlExpr#raisesItself}, or a cast that can, {@link LetBinding#castCanRaise}: a
+     *  parse written as a cast, {@code parseFloat} of a text; the delta audit's B1, 2026-12-06) anywhere outside its
+     *  reads of {@code x}: a raise inside {@code x} is evaluated by the CASE's own test as much as by the body, so it
+     *  asks for no CASE. Never into a subquery, as {@link SqlExpr#raisesWithin}. */
     private static boolean raisesOutside(SqlExpr e, SqlExpr x) {
         if (e.equals(x)) {
             return false;
         }
-        if (SqlExpr.raisesItself(e)) {
+        if (SqlExpr.raisesItself(e) || e instanceof SqlExpr.Cast c && LetBinding.castCanRaise(c)) {
             return true;
         }
         for (SqlExpr c : e.children()) {

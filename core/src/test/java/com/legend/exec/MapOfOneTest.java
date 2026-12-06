@@ -39,6 +39,10 @@ class MapOfOneTest {
     /** Three rows: a notional and a rate, each empty once. */
     static final String ROWS = "#TDS\n id, notional, rate\n 1, 10.0, 2.0\n 2, , 3.0\n 3, 5.0, \n#";
 
+    /** Three rows: a quantity, empty twice, and a price as text, no number on the row (id 1) whose quantity, and whose
+     *  row before, are empty. */
+    static final String PRICES = "#TDS\n id:Integer, qty:Float, px:String\n 1, , n/a\n 2, 2.0, 1.5\n 3, , 2.0\n#";
+
     private static String q(String column) {
         return "|" + ROWS + "->extend(~a: r|" + column + ")->select(~[id, a])->sort(~id->ascending())";
     }
@@ -49,8 +53,12 @@ class MapOfOneTest {
                 + "->sort(~id->ascending())";
     }
 
-    /** Each case: its answer, and whether its SQL keeps the map's null test (a CASE). */
-    record Case(List<List<Object>> rows, boolean keepsTheTest) {
+    /** Each case: its answer, whether its SQL keeps the map's null test (a CASE), and whether the function the body
+     *  calls is written with a SELECT of its own on some database (SQLite's parseFloat), which is no list. */
+    record Case(List<List<Object>> rows, boolean keepsTheTest, boolean itsFunctionSelects) {
+        Case(List<List<Object>> rows, boolean keepsTheTest) {
+            this(rows, keepsTheTest, false);
+        }
     }
 
     static Map<String, Case> cases() {
@@ -81,6 +89,14 @@ class MapOfOneTest {
                 new Case(List.of(List.of(1L, 20.0), Arrays.asList(2L, null), List.of(3L, 10.0)), true));
         cases.put(w("$p->lag($r).notional->map(n|$n + $p->lag($r).notional->toOne())"),
                 new Case(List.of(Arrays.asList(1L, null), List.of(2L, 20.0), Arrays.asList(3L, null)), true));
+        // a parse written as a cast raises outside the parameter too: on the row whose quantity is empty the text is no
+        // number, and the function is never given that row (the delta audit's B1, 2026-12-06: qty * CAST(px AS DOUBLE))
+        cases.put("|" + PRICES + "->extend(~a: r|$r.qty->map(q|$q * $r.px->parseFloat()))->select(~[id, a])"
+                + "->sort(~id->ascending())",
+                new Case(List.of(Arrays.asList(1L, null), List.of(2L, 3.0), Arrays.asList(3L, null)), true, true));
+        cases.put("|" + PRICES + "->extend(over(~id->ascending()), ~a:{p, w, r|$p->lag($r).qty->map(q|$q * $r.px"
+                + "->parseFloat())})->select(~[id, a])->sort(~id->ascending())",
+                new Case(List.of(Arrays.asList(1L, null), Arrays.asList(2L, null), List.of(3L, 4.0)), true, true));
         return cases;
     }
 
@@ -92,7 +108,7 @@ class MapOfOneTest {
             String sql = Compiler.query(Compiler.compileModel(model), c.getKey()).plan(StorelessRuntime.RUNTIME).sql()
                     .replace('\n', ' ');
             String body = sql.substring(0, sql.indexOf(" FROM ("));
-            if (body.indexOf("SELECT", 1) >= 0 || body.toLowerCase(java.util.Locale.ROOT).contains("list_")
+            if (!c.getValue().itsFunctionSelects() && body.indexOf("SELECT", 1) >= 0 || body.toLowerCase(java.util.Locale.ROOT).contains("list_")
                     || body.contains("ARRAY") || body.contains(" IS NULL THEN NULL") != c.getValue().keepsTheTest()) {
                 wrong.add(backend.type() + ": " + c.getKey() + " wrote " + body);
             }

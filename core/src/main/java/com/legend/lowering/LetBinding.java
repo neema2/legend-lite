@@ -95,7 +95,7 @@ final class LetBinding {
      *  (planning knows it); a text or a JSON value read as any other kind, or an untyped operand, can; a value narrowed
      *  into an integral or a decimal type can (an overflow); any other (a widening, a temporal, anything to text)
      *  cannot. */
-    private static boolean castCanRaise(SqlExpr.Cast cast) {
+    static boolean castCanRaise(SqlExpr.Cast cast) {
         if (cast.value().children().isEmpty() && !(cast.value() instanceof SqlExpr.Call)
                 && !(cast.value() instanceof SqlExpr.Column) && !(cast.value() instanceof SqlExpr.PlanParam)) {
             // a literal's cast: planning knows its value -- but a text read as another kind may not read
