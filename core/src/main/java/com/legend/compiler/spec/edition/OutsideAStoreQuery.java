@@ -84,12 +84,15 @@ public final class OutsideAStoreQuery {
      *  otherwise there (B1b of the one-edition program, 2026-12-06): the type-checker's last pass over what it typed, so
      *  that the planner -- which learns where code runs -- reads the typed tree and never the edition's rows. A node is
      *  rebuilt only where something under it changed. */
-    public static TypedSpec written(TypedSpec n, ModelContext ctx) {
+    public static TypedSpec written(TypedSpec n, ModelContext ctx, java.util.Set<com.legend.platform.Feature> flags) {
+        // the code inside an execute is written under that execute's own flags too
+        java.util.Set<com.legend.platform.Feature> under = n instanceof com.legend.compiler.spec.typed.TypedFrom from
+                ? OfTheDatabase.withFrame(flags, from.context().features()) : flags;
         List<TypedSpec> kids = n.children();
         List<TypedSpec> answered = null;
         for (int i = 0; i < kids.size(); i++) {
             TypedSpec k = kids.get(i);
-            TypedSpec a = written(k, ctx);
+            TypedSpec a = written(k, ctx, under);
             if (a != k) {
                 if (answered == null) {
                     answered = new java.util.ArrayList<>(kids);
@@ -98,9 +101,13 @@ public final class OutsideAStoreQuery {
             }
         }
         TypedSpec self = answered == null ? n : n.withChildren(answered);
-        if (self instanceof TypedNativeCall c && c.outsideAnswer() == null) {
-            TypedNativeCall.Outside outside = answerOf(c, ctx);
-            return outside == null ? c : c.withOutside(outside);
+        if (self instanceof TypedNativeCall c) {
+            // its answer outside a store query, of the call as its edition chose it; then, inside one, as its flags make
+            // it and by database (OfTheDatabase.answered)
+            TypedNativeCall.Outside outside = c.outsideAnswer() == null ? answerOf(c, ctx) : null;
+            TypedNativeCall o = outside == null ? c : c.withOutside(outside);
+            TypedNativeCall d = c.byDatabase() == null ? OfTheDatabase.answered(o, flags, ctx) : o;
+            return d.equals(c) && d.outsideAnswer() == c.outsideAnswer() && d.byDatabase() == c.byDatabase() ? c : d;
         }
         if (self instanceof com.legend.compiler.spec.typed.TypedSlice s && s.outside() == null) {
             FunctionId pures = EditionRules.puresOwn(s.function());

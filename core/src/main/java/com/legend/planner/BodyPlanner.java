@@ -69,11 +69,10 @@ public final class BodyPlanner {
     public static StoreResolver resolver(
             SpecCompiler specs, PlanEnv env, com.legend.resolver.StampedCode outside) {
         return new StoreResolver(env.ctx(), specs, outside)
-                // P2 (2026-12-02): which database, settled for the statement's (OfTheDatabase); and the flags its
-                // execution runs under, settled into the functions they make of its calls (L4, 2026-12-03: the flags
-                // written in the statements are the environment's by here, ProductStatements and EnginePlans)
-                .withDatabaseSettled(n -> com.legend.compiler.spec.edition.OfTheDatabase.settle(n, env::database,
-                        featuresOf(env, List.of()), env.ctx()))
+                // which database, settled for the statement's: the type-checker wrote each call's answers by database,
+                // its flags settled there too (B1b of the one-edition program, 2026-12-06; P2, 2026-12-02, until then:
+                // OfTheDatabase.settle read the rows and the flags here)
+                .withDatabaseSettled(n -> DatabaseSettled.settle(n, env::database))
                 // (a graph fetch's key arguments in the plan's style, D1.2: gone 2026-12-03, census C06 -- a key is the
                 // call as Pure writes it on every door, legend-engine's door re-spells it)
                 .withLetBindings(env.queryLets()).withPlanRows(env.planRows())
