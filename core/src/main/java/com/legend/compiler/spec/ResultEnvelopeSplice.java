@@ -521,6 +521,7 @@ public final class ResultEnvelopeSplice {
     public static final java.util.concurrent.ConcurrentHashMap<String, java.util.concurrent.atomic.LongAdder> SPIKE5 =
             new java.util.concurrent.ConcurrentHashMap<>();
     private static void spike5(String arm) {
+        System.err.println("[spike5-fire] " + arm + " " + SPIKE5_TEST.get());
         SPIKE5.computeIfAbsent(arm + " " + SPIKE5_TEST.get(), k -> new java.util.concurrent.atomic.LongAdder())
                 .increment();
     }

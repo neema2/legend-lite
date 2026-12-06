@@ -698,6 +698,7 @@ public final class MinimalCorpus {
         // kind of verdict judged it too -- a weak witness, never counted apart in the strength ladder yet
         long refereed = r.verdicts().stream().filter(v -> v.refereeOutcome() != null).count();
         long empty = com.legend.harness.ReplayReferee.EMPTY_MATCHES.sum() - emptyBefore;
+        spike3(t.fqn(), r, refereed, empty);
         if (refereed > 0 && empty == refereed) {
             boolean other = r.verdicts().stream().anyMatch(v -> v.refereeOutcome() == null);
             System.out.println("[corpus2] empty-match-only " + t.fqn() + " " + r.status() + " refereed=" + refereed
@@ -708,7 +709,6 @@ public final class MinimalCorpus {
                         "every rows leg matched empty against empty (" + refereed + ")");
             }
         }
-        spike3(t.fqn(), r, refereed, empty);
         return switch (r.status()) {
             case FAIL -> new Result(t.fqn(), Status.FAIL, r.verdictCount(), r.reason());
             case SKIPPED -> new Result(t.fqn(), Status.SKIPPED, 0, r.reason());
