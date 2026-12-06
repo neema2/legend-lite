@@ -138,13 +138,8 @@ final class ListEncodings {
         // value (one object, an array in SQL) does not have
         List<com.legend.compiler.spec.typed.TypedSpec> body = m.mapper().body();
         boolean manyValued = body.get(body.size() - 1).info().multiplicity().requireBounded("lowering").isMany();
-        boolean resultOne = m.info().multiplicity() instanceof com.legend.compiler.element.type.Multiplicity.Bounded rb1
-                && rb1.upper() != null && rb1.upper() == 1;
-        if (mToOne && resultOne && !manyValued && !(mSrc instanceof SqlExpr.TaggedList)
-                && m.source().info().type() instanceof com.legend.compiler.element.type.Type.Primitive
-                && m.mapper() instanceof com.legend.compiler.spec.typed.TypedLambda one && one.parameters().size() == 1
-                && !ValueCollections.isCollectionMapper(m.mapper())) {
-            return mapOfOne(lw, one, mSrc, mult.requireBounded("lowering").lower() == 0, columns);
+        if (ofOne(m) && !(mSrc instanceof SqlExpr.TaggedList)) {
+            return mapOfOne(lw, m.mapper(), mSrc, mult.requireBounded("lowering").lower() == 0, columns);
         }
         return map(mSrc,
                 LambdaBinding.mapMapper(lw, m, mSrc, mToOne, columns),
@@ -171,6 +166,28 @@ final class ListEncodings {
         com.legend.lowering.Resolvers.ColumnResolver outer = LambdaBinding.lambdaResolver(lambda.parameters(), columns);
         SqlExpr body = lw.scalar(LambdaBinding.last(lambda),
                 (var, prop) -> param.equals(var) && prop == null ? x : outer.resolve(var, prop));
+        return ofOne(x, mayBeEmpty, body);
+    }
+
+    /** Whether {@code m} is a map over ONE value of a primitive type, by one function of one parameter answering one
+     *  value at most: the shape {@link #ofOne(SqlExpr, boolean, SqlExpr)} writes with no list. Read from the types,
+     *  so the scalar channel and the window channel ({@code Lowerer.windowScalar}) take the same maps. */
+    static boolean ofOne(com.legend.compiler.spec.typed.TypedMap m) {
+        List<com.legend.compiler.spec.typed.TypedSpec> body = m.mapper().body();
+        return m.source().info().multiplicity() instanceof com.legend.compiler.element.type.Multiplicity.Bounded s
+                && s.upper() != null && s.upper() == 1
+                && m.info().multiplicity() instanceof com.legend.compiler.element.type.Multiplicity.Bounded r
+                && r.upper() != null && r.upper() == 1
+                && !body.get(body.size() - 1).info().multiplicity().requireBounded("lowering").isMany()
+                && m.source().info().type() instanceof com.legend.compiler.element.type.Type.Primitive
+                && m.mapper().parameters().size() == 1
+                && !ValueCollections.isCollectionMapper(m.mapper());
+    }
+
+    /** A map over one value {@code x}, its function's body {@code body} lowered with the parameter read as {@code x}:
+     *  the body, under {@code CASE WHEN x IS NULL THEN NULL ELSE body END} where {@code x} may be empty and the body
+     *  is not NULL wherever {@code x} is already. */
+    static SqlExpr ofOne(SqlExpr x, boolean mayBeEmpty, SqlExpr body) {
         if (!mayBeEmpty || strictIn(body, x)) {
             return body;
         }

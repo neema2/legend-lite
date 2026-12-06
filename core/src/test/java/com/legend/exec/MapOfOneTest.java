@@ -27,6 +27,9 @@ import org.junit.jupiter.api.Test;
  * alone where it reaches {@code x} only through functions NULL-strict on every dialect (the comparisons and the
  * arithmetic of numbers: {@code SqlFn.NULL_STRICT}); string concatenation keeps its CASE.
  *
+ * <p>On the window channel too ({@code Lowerer.windowScalar}): {@code $p->lag($r).notional->map(n | $n * 2.0)}, its
+ * source lowered on that channel and its parameter bound to what it lowered to.
+ *
  * <p>Measured before (2026-12-06, {@code $r.NOTIONAL->map(n|$n * 1.1)} over a table): DuckDB 149 characters, a CASE
  * around a one-element list transformed and read back; Postgres 868, an array unnested by six SELECTs (3,127 and 24
  * nested); H2 refused it ("LIST_GET reached a dialect without a list encoding").
@@ -38,6 +41,12 @@ class MapOfOneTest {
 
     private static String q(String column) {
         return "|" + ROWS + "->extend(~a: r|" + column + ")->select(~[id, a])->sort(~id->ascending())";
+    }
+
+    /** {@code column} as a window column over the rows in id order: {@code $p->lag($r)} is the row before. */
+    private static String w(String column) {
+        return "|" + ROWS + "->extend(over(~id->ascending()), ~a:{p, w, r|" + column + "})->select(~[id, a])"
+                + "->sort(~id->ascending())";
     }
 
     /** Each case: its answer, and whether its SQL keeps the map's null test (a CASE). */
@@ -59,6 +68,13 @@ class MapOfOneTest {
                 new Case(List.of(List.of(1L, "v10.0"), Arrays.asList(2L, null), List.of(3L, "v5.0")), true));
         cases.put(q("$r.notional->map(n|$n->round())"),
                 new Case(List.of(List.of(1L, 10L), Arrays.asList(2L, null), List.of(3L, 5L)), true));
+        // on the window channel (the lag arm): the row before's value, which the first row has none of
+        cases.put(w("$p->lag($r).notional->map(n|$n * 2.0)"),
+                new Case(List.of(Arrays.asList(1L, null), List.of(2L, 20.0), Arrays.asList(3L, null)), false));
+        cases.put(w("$r.notional->map(n|$p->lag($r).rate->map(x|$n * $x))"),
+                new Case(List.of(Arrays.asList(1L, null), Arrays.asList(2L, null), List.of(3L, 15.0)), false));
+        cases.put(w("$p->lag($r).notional->map(n|'v' + $n->toString())"),
+                new Case(List.of(Arrays.asList(1L, null), List.of(2L, "v10.0"), Arrays.asList(3L, null)), true));
         return cases;
     }
 

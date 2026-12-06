@@ -3714,6 +3714,12 @@ public final class Lowerer {
      * whose window-native subterms recurse through this method.
      */
     private SqlExpr windowScalar(TypedSpec body, SqlSelect base, Over over) {
+        return windowScalar(body, base, over, Map.of());
+    }
+
+    /** {@link #windowScalar(TypedSpec, SqlSelect, Over)} with {@code bound}: each parameter of a map the body stands in,
+     *  read as its source's lowered value (the map arm below). */
+    private SqlExpr windowScalar(TypedSpec body, SqlSelect base, Over over, Map<String, SqlExpr> bound) {
         switch (body) {
             case TypedPropertyAccess p when p.source() instanceof TypedNativeCall call
                     && Windows.lookup(call.callee()) != null -> {
@@ -3795,7 +3801,7 @@ public final class Lowerer {
             }
             case TypedNativeCall call -> {
                 List<SqlExpr> args = call.args().stream()
-                        .map(a -> windowScalar(a, base, over)).toList();
+                        .map(a -> windowScalar(a, base, over, bound)).toList();
                 return written(call, args);
             }
             // The EMPTY collection is no run: none, the scalar rule's NULL (2026-10-26: an if's |[] arm in a window
@@ -3808,30 +3814,43 @@ public final class Lowerer {
             // its elements stay on the WINDOW channel; the arithmetic rule
             // folds the literal run to the operator chain.
             case TypedCollection c -> {
-                return listLiteral(c, e -> windowScalar(e, base, over));
+                return listLiteral(c, e -> windowScalar(e, base, over, bound));
             }
             // Thunk lambdas (if branches) stay on the WINDOW channel — their
             // bodies may hold lag/lead property accesses that plain scalar
             // lowering cannot place.
             case TypedLambda l when l.parameters().isEmpty() -> {
-                return new SqlExpr.Lambda(l.parameters(), windowScalar(LambdaBinding.last(l), base, over));
+                return new SqlExpr.Lambda(l.parameters(), windowScalar(LambdaBinding.last(l), base, over, bound));
             }
             // Casts keep the channel too (window bodies end in ->cast(@Date)).
             case TypedCast c -> {
-                return cast(c, windowScalar(c.source(), base, over));
+                return cast(c, windowScalar(c.source(), base, over, bound));
             }
             // if(cond, |then, |else) in a window body: CASE WHEN whose arms
             // stay on the window channel (lead/lag accesses inside branches).
             case TypedIf i -> {
                 return new SqlExpr.Case(
                         List.of(new SqlExpr.Case.When(
-                                asCondition(i.condition(), () -> windowScalar(i.condition(), base, over)),
-                                windowScalar(PureSql.thunkBody(i.thenBranch()), base, over))),
-                        i.elseBranch().map(e -> windowScalar(PureSql.thunkBody(e), base, over))
+                                asCondition(i.condition(), () -> windowScalar(i.condition(), base, over, bound)),
+                                windowScalar(PureSql.thunkBody(i.thenBranch()), base, over, bound))),
+                        i.elseBranch().map(e -> windowScalar(PureSql.thunkBody(e), base, over, bound))
                                 .orElse(new SqlExpr.NullLit()), SqlExpr.Reason.USER);
             }
+            // x->map(v | body) over one value, on the WINDOW channel ($p->lag($r).NOTIONAL->map(n | $n * 1.1), the
+            // DataCube library's blank cell; 2026-12-06): x is lowered here first, v is bound to what it lowered to,
+            // and the body is lowered here with that binding -- as the scalar channel writes it
+            // (ListEncodings.ofOne), a lag inside x or the body placed by the arms above. Until then the scalar
+            // channel took the whole map and refused the lag in it.
+            case TypedMap m when ListEncodings.ofOne(m) -> {
+                SqlExpr x = windowScalar(m.source(), base, over, bound);
+                Map<String, SqlExpr> inner = new HashMap<>(bound);
+                inner.put(m.mapper().parameters().get(0), x);
+                return ListEncodings.ofOne(x, m.source().info().multiplicity().requireBounded("lowering").lower() == 0,
+                        windowScalar(LambdaBinding.last(m.mapper()), base, over, inner));
+            }
             default -> {
-                return scalar(body, (v, name) -> resolveOrThrow(base, name));
+                return scalar(body, (v, name) -> name == null && v != null && bound.containsKey(v) ? bound.get(v)
+                        : resolveOrThrow(base, name));
             }
         }
     }
