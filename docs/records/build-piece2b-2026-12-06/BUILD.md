@@ -252,7 +252,7 @@ fail.
 
 ## 5. The suites
 
-- **Decisions 2 and 4** (`0fea636c`, `98d8c8b4` and the fixes after it; 167 targets, then the ones that failed re-run):
+- **Decisions 2 and 4** (`0fea636c`, `fb6b0cc3` and the fixes in `9160575a`; 167 targets, then the ones that failed re-run):
   - green: `//core:core_tests`, `//core:edge_tests`, `//test-runner/...`, `//compatibility/test-runner/...` (tests,
     tests_as_legend_engine, stress, parity), the three guardrails targets, `//:generated`, `//pct:pct_duckdb`,
     `//pct:pct_channel_b`;
