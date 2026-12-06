@@ -15,7 +15,6 @@ import com.legend.compiler.spec.typed.FreeVars;
 import com.legend.compiler.spec.typed.TypedCBoolean;
 import com.legend.compiler.spec.typed.TypedCString;
 import com.legend.compiler.spec.typed.TypedNativeCall;
-import com.legend.compiler.spec.typed.TypedResultValue;
 import com.legend.compiler.spec.typed.TypedSpec;
 import com.legend.error.NotImplementedException;
 import com.legend.executionplan.ExecutionPlan;
@@ -239,7 +238,7 @@ public final class ProductStatements {
      * {@code body} with its last statement, a bare {@code execute(...)}, read as PURE'S WHOLE RESULT (piece 2(b), the
      * user's decision 2, 2026-12-06: "Yes whole result"; until then a test program's answered its frame's rows, a
      * question of the program, and the product's lowering failed on it): its query's rows and its one activity, the SQL
-     * lite runs for the query and the answering statement's trace stamp ({@link TypedResultValue}). One rule on every
+     * lite runs for the query and the answering statement's trace stamp ({@code TypedResultValue}). One rule on every
      * road: a query's, a program's, a written assert side's, an output's copy, the test-data route's. A Result whose
      * values are a class's instances (a query rooted at a class) is refused by name: its values have no rows to write
      * without a graph fetch. Anything else as it is.
@@ -263,7 +262,7 @@ public final class ProductStatements {
         String stamp = java.util.Objects.requireNonNull(recorder.reads().ownStamp(),
                 "the statement running an inline execute(...) binds its own stamp");
         List<TypedSpec> out = new ArrayList<>(body);
-        out.set(out.size() - 1, new TypedResultValue(view.chain(), sql, stamp, ec.info()));
+        out.set(out.size() - 1, ResultEnvelopeSplice.wholeResult(view, ec, sql, stamp));
         return out;
     }
 

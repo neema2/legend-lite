@@ -18,6 +18,8 @@ scratch only and never landed.
 | members named as the deleted question (`answersAsATest`, `asATestAnswers`, `ofTestBody`, `ofATestBody`, `testBody`, `stampedTestCode`, `unplannedOnTheTestDoor`, `frameAnswered`) | 10 | **0** |
 | **The one-seam ledger, the old measure** (`OneSeamLedgerTest`) | hooks 22 -> target 4; call sites 93 -> target 4 | unchanged: hooks 22, call sites 93 (no hook, flag or call site added or removed) |
 | **`CoreContractLedgerTest`** count 9 / count 5's doors | 1,400 / 255 | **1,399** / 255 (a shrink: `asATestAnswers` is no longer called) |
+| `SystemArchitectureTest`'s protocol nodes built by hand in `PureTestRunner` | 2 | **1** (the fixture written through the parser, decision 4) |
+| parser equivalence, own_corpus.matched | 3,445 | 3,450 (the new tests' models; a floor rising, the user's standing word) |
 | **EFFECTIVE meaning changes against the old test rule** (the spike's ABSTRACT/EFFECTIVE probe, re-built for this rule) | -- | see below |
 | the test runner's 48 test targets + PCT channel B (examined 349,887 placements) | -- | **0** |
 | corpus DuckDB (examined: not totalled, the pass's log ends before the shutdown line) | spike: 68 statements in 35 tests | **66 statements in 34 tests, every one INSIDE a query handed over (section 2); around a boundary: 0** |
@@ -82,20 +84,31 @@ left the list of meaning changes (the spike's 68 included it; this build's 66 do
 value has no row. That is one place, and every road goes through it: the query road, a product program, a written
 assert side and a test body all answer `|print('x')` with no row (Pure's `[]`).
 
-**Decisions 2 and 4 are OPEN, so `main`'s answers are kept, each as one local arm.**
-- **The planner** has one rule for a last statement (`PlanMaker.answerOf`):
-  - a last `execute(...)` is lowered as on `main` (the product's internal error, unchanged);
-  - a last handle is refused.
-- **A test's last statement** of either kind is a kind the test library plans (`TestKinds.openAnswer`). It goes through
-  the extension point `plan`, which already existed:
-  - a handle answers no value. This covers the corpus's fixtures; `PureTestRunner` is unchanged;
-  - a last `execute(...)` of a relation-rooted query answers its frame's rows. It goes through the planner's one
-    read-answer entry, `PlanMaker.answer`, which is still called from one place (`TestKinds.answerRead`).
-- **When the user rules,** each decision is one local change:
-  - decision 2: `answerOf` answers a last `execute(...)` by the ruled rule, and the arm is deleted;
-  - decision 4: the same, with the handle refusal (`ProductStatements.handleRefused`), and the arm is deleted.
-- **Neither arm is a flag.** Nothing in the core reads who wrote the program. The test library plans its own kinds
-  through the existing extension point, and the guard counts the planner's reads of it (9).
+**Decision 2 (RULED 2026-12-06 ~15:05Z, "Yes whole result"): a last bare `execute(...)` answers Pure's whole Result,
+on every road.** One rule, in one place, `ProductStatements.wholeResult`, applied after inlining on every road (the
+product's query road, a program's last statement, a written assert side, an output's copy, the test-data route, and so
+pure/v1's execute):
+- the execute's frame (`ProgramFrames.Recorder.inlineExecute`) is read as a `TypedResultValue`: its values (the
+  frame's rows), and its one activity -- the SQL lite runs for the query (`relationalActivitySql`, S310) and its comment,
+  the answering statement's trace stamp (a plan parameter, bound when the plan runs; the statement is stamped by it);
+- the database builds one JSON object, `{"values": [{"col": value, ...}], "activities": [{"sql": ..., "comment": ...}]}`
+  (`lowering.JsonEmission.resultValue`, the product's toJSON key-value vocabulary for the rows); the plan answers one
+  object (`TdsResult` OBJECTS, its column the Result's type);
+- no timing fields: an answer is repeatable (register row S-NEW, drafted);
+- the JSON writer writes its structure; CSV (lite's) and pure/v1's ARROW_IPC refuse it by name, "an execute(...)'s
+  whole Result (an object holding a table) has no CSV form: answer its .values or its .activities instead"
+  (`result.WholeResults`); pure/v1's JSON answer is legend-engine's json envelope around the object (its internal error
+  there is gone);
+- a Result whose values are a class's instances is refused by name (no rows to write without a graph fetch).
+`frameAnswered`, the boolean that differed by road, is gone (section 1 above), and `TestKinds.openAnswer` with it.
+
+**Decision 4 (RULED the same message, "refuse wherever answer read as long as doesn't change corpus results").** A
+connection or runtime is refused by name, one wording (`ProductStatements.handleRefused`), wherever its answer is read:
+the product's query, a program's last statement, a written assert side. An unread answer plans none: a handle before the
+last statement plans no step (unchanged), and the test runner's fixture program is written THROUGH THE PARSER as
+`{|<setup>(); true;}` (`PureTestRunner.deriveSetup`: no protocol node built by hand; the guard's count of them went
+2 -> 1, a shrink). The user's condition held: both corpora's rosters byte-identical (measured on the decision-4 commit
+`0fea636c`, and again with decision 2, section 5).
 
 **One wording for the handle refusal.** `ProductStatements.handleRefused` is used both by `planned()` (the query road and
 a program's last statement) and by `PlanMaker.answer` (a written assert side). The wording is "a <type> (an
@@ -218,6 +231,10 @@ This matches 1b (iii), and it is lite's existing query rule for a query's own st
 | the product's query road (every door), a product program, a written assert side | `\|print('x')`, `println` | one row holding a null cell (`[{"value":null}]`; CSV `value\n\n`) | no row (`[]`; CSV `value\n`), Pure's `Nil[0]`; the test body's answer, unchanged | `TestDoorTest.printAnswersNoRowOnEveryRoad` (both roads, equal constants); register S128 amended (draft wording), R21's note marked superseded |
 | a product query at legend-engine's door that reads an inline `execute(...)`'s rows | `\|execute(\|m::P.all()->filter(p\|$p.id == 1), m::M, m::RT.runtimeValue, []).values->toOne().id == 1.0` | `true` (the database's `==`: on `main` a product statement holding a frame was placed whole by the query rule) | `false` (Pure's, around the frame: one rule for every program) | `FrameBoundaryTest.aProductQueryReadingAnInlineExecuteIsPuresAroundIt` (checked: with the frame's mark ignored it answers `true`) |
 | a written assert side ending on a handle | `assert(... $c ...)` | refused, "... is an orchestration handle (T): it has no value to read" | refused, the one wording | `TestDoorTest` (both doors) |
+| a program ending on a bare `execute(...)` of a relation query: the product's query road (every door) | `\|execute(\|m::P.all()->filter(...)->project([p\|$p.name], ['name']), m::M, s::RT.runtimeValue, [])` | an internal error, "no scalar lowering registered for resolved overload 'meta::pure::router::execute'" | one object, Pure's Result: `[{"values":[{"name":"Acme"}],"activities":[{"sql":"SELECT t0.NAME AS name\nFROM T AS t0\nWHERE t0.NAME = 'Acme'","comment":"<the run's stamp>"}]}]`; CSV refused by name | `planner.WholeResultTest` (S-NEW) |
+| the same at pure/v1's execute | `\|execute(\|x::Firm.all()->project(...), x::M, x::RT.runtimeValue, [])` | 500, an internal error | 200, `{"builder":{"_type":"json"},"values":{"values":[{"name":"Acme"}],"activities":[{"sql":...,"comment":...}]}}`; ARROW_IPC 500, refused by name | `edge.PureMeaningEngineTest.aLastExecuteAnswersItsWholeResultAtPureV1` |
+| the same as a test body's last statement (the test door) | `{\| execute(\|m::Person.all()->project(...), ...);}` | the frame's 3 rows | one object, the Result: its 3 values and its one activity | `exec.ExecuteFrameTest.executeInResultPosition` (re-pinned) |
+| a test body (or a setup's fixture) ending on a handle | `{\| let c = ^TestDatabaseConnection(...); $c;}` | no value, no row (the test door alone) | refused by name, the product's one wording, on both doors; a setup's answer is unread (`{\|setup(); true;}`) and plans none | `TestDoorTest.aProgramEndingOnAHandleIsRefusedOnEveryDoorWhereItsAnswerIsRead`, `aHandleBeforeTheLastStatementPlansNoStep` |
 | a test body's statement that is an effect no kind planned | -- | refused in the test door's words | refused in the product road's words | (no test pinned either wording) |
 
 Nothing else moved in `//core:edge_tests`, compatibility's test runner (`:tests`, `:tests_as_legend_engine`, the stress
@@ -235,38 +252,34 @@ fail.
 
 ## 5. The suites
 
-All on this build's code (the core's code has not changed since `3c16c259`). The later commits changed only tests,
-guards and records.
-
-- **Round 1** (on `81487fe5`): `//core:core_tests` and `//core:edge_tests` (24 targets), and `//compatibility/test-runner/...`
-  (107 targets, including the stress and parity suites). All green but one:
-  - `data_delivery_matrix_postgres_test`: `initdb refuses root`, the container runs as root. Re-run under
-    `tools/postgres/as_unprivileged.sh ubuntu`, it passed.
-  - The compatibility guardrails did not build in this round (the planted class was package-private); they are in
-    round 2.
-- **Round 2** (on the final code, 136 targets, all green):
-  - `//core:guardrails`, `//test-runner:guardrails`, `//compatibility/test-runner:guardrails`;
-  - `//:generated`;
-  - `//test-runner/...` (48 targets);
-  - `//compatibility/test-runner:tests` and `:tests_as_legend_engine`;
-  - `//pct:pct_duckdb` (5) and `//pct:pct_channel_b` (15);
-  - `//spec:corpus_duckdb` and `//spec:corpus_h2`. Every roster is byte-identical to the committed ones: DuckDB 277
-    lines in its fail roster, H2 410; the skipped, unordered and unwitnessed rosters are the same too.
-- **With the probe** (scratch, the same rule): both corpora's rosters were identical as well, and the test runner's 48
-  targets and PCT channel B saw 0 EFFECTIVE. The only failure in that run was the old `TestDoorTest` print pin, which
-  this build re-pins.
-- **Not run:** SQLite (parked by the user); the server and cloud database lanes. The one Postgres-backed target that
-  failed on root was re-run unprivileged and passed.
+- **Decisions 2 and 4** (`0fea636c`, `98d8c8b4` and the fixes after it; 167 targets, then the ones that failed re-run):
+  - green: `//core:core_tests`, `//core:edge_tests`, `//test-runner/...`, `//compatibility/test-runner/...` (tests,
+    tests_as_legend_engine, stress, parity), the three guardrails targets, `//:generated`, `//pct:pct_duckdb`,
+    `//pct:pct_channel_b`;
+  - both corpora: every roster byte-identical to the committed ones (DuckDB and H2; measured on the decision-4 commit
+    alone too, the user's condition for decision 4);
+  - red, then fixed: `BodyRouterParityTest.theConnectionLastAnswersNoValue` (decision 4 moved its answer; re-pinned as
+    refused at planning); `CodeShapeGuardrailTest` (`StoreResolver.anchoredNode` at 254 lines, trimmed to 250);
+    `ArchitectureTest.typedNodesAreMintedOnlyByCompilerLayers` (the node is minted in `ResultEnvelopeSplice`, the
+    compiler's, not the planner); `EdgeOnlyMembersTest` (two members the product reads again, unpinned);
+    `//parser-equivalence:update_ratchets_test` (own_corpus.matched 3445 -> 3450, the new tests' models: the user's
+    standing word, "parser bumps are always okay"; regenerated with its dated line);
+  - `data_delivery_matrix_postgres_test`: red only for the root container; passes under
+    `tools/postgres/as_unprivileged.sh ubuntu`.
+- **Decision 1A, 1b and 3A** (before 2 and 4): round 1 on `81487fe5` (core, edge, compatibility: green but the Postgres
+  root case) and round 2 on `6d6d2ca1`'s parent (136 targets, all green, both corpora's rosters identical).
+- **With the probe** (scratch, the same rule): both corpora's rosters identical; the test runner's 48 targets and PCT
+  channel B saw 0 EFFECTIVE.
+- **Not run:** SQLite (parked by the user); the server and cloud database lanes.
 
 ## 6. For the orchestrator
 
 - **No pin moved up.** Two guard tables were nearly raised by the first cut of `FrameBoundaryTest`, because it named a
   harness door (`SystemOneEditionFinishLineTest.DOOR_NAMINGS`) and wrote its row by JDBC (`SystemFixtureWriteCensusTest`).
   The test was rewritten to do neither: it uses `UpstreamTestBodies.admitted` and the model's `testDataSetupSqls`.
-- **The test runner calls one new set of existing core members** (`BodyPlanner.handleType`, `NativeFn.Handle.of`,
-  `FramePlanner.chain`, `PlanMaker.answer` through one wrapper). Count 9 still went down by one.
+- **The test runner's reach into the core shrank** (`asATestAnswers` no longer called; `TestKinds.openAnswer` deleted):
+  CoreContractLedger count 9, see the numbers.
 - **Open for the user:**
-  - decisions 2 and 4 (section 1);
-  - the S128 and R21 wording (drafts);
+  - the wording of S128, R21's note and S-NEW (drafts; S-NEW's number is the orchestrator's to assign);
   - the known limit in section 2.
 - **Out of scope, untouched:** `ownsItsTarget`. SQLite: nothing was run or changed.
