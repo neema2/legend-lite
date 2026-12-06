@@ -241,6 +241,9 @@ public final class RefereeVerify {
     /** ROUND 2: the golden column's kind against OUR DECLARED type: L4a (number family, concrete numeric declared),
      *  L4n (non-numeric dropping: text Boolean, String against a number, number against text). path = tab|graph|gpop */
     static String declaredCheck(String path, @com.legend.base.Nullable String declared, int jdbc, String cell) {
+        if (declared == null && !cell.equals("<null>")) {
+            spike("L4-undeclared-" + path + " golden-" + delivered(jdbc) + "/text=" + jdbcText(jdbc));
+        }
         if (declared == null || cell.equals("<null>")) {
             return cell;
         }
