@@ -330,8 +330,17 @@ public final class UserCallInliner {
             long newOnly = newSet.stream().filter(x -> !oldSet.contains(x)).count();
             boolean effective = !old.equals(out);
             if (oldOnly + newOnly > 0 || effective) {
+                String why = "";
+                if (!newStamped) {
+                    boolean writtenReaches = StatementEffects.reaches(written, UserCallInliner::isAStoreRead, in.specs,
+                            in.storeReach);
+                    boolean reducedFrom = holds(reduced, n -> n instanceof com.legend.compiler.spec.typed.TypedFrom);
+                    boolean reducedItself = in.readsAStoreItself(reduced);
+                    why = " why=[writtenReachesStore=" + writtenReaches + " reducedHoldsTypedFrom=" + reducedFrom
+                            + " readsAStoreItself=" + reducedItself + "]";
+                }
                 System.err.println("[placement-probe] D " + (effective ? "EFF" : "ABS") + " " + TEST_NAME.get() + " "
-                        + WHERE.get() + " newInside=" + !newStamped + " calls=" + names(oldSet, newSet)
+                        + WHERE.get() + why + " newInside=" + !newStamped + " calls=" + names(oldSet, newSet)
                         + (effective ? " first=" + firstDiff(old, out) : ""));
             }
             if (oldOnly + newOnly > 0) {
