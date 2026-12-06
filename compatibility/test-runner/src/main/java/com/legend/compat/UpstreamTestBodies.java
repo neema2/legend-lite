@@ -94,6 +94,15 @@ public final class UpstreamTestBodies {
      * skeleton ({@code assert($s->filter(r | $p)->size() >= 1)}) whose source and condition are the body's own typed nodes.
      */
     static List<TypedSpec> positionsOrderFree(com.legend.TypedQuery typed, List<TypedSpec> body) {
+        // a let whose value is a read by place, read by the asserts after it: those asserts read it in place, so its
+        // exact form is the asserts' (the audit's fixes, 2026-12-06: lite's refusal follows such a let)
+        List<TypedSpec> inPlace = letReadsInPlace(body);
+        if (inPlace != body) {
+            List<TypedSpec> rewritten = positionsOrderFree(typed, inPlace);
+            if (rewritten != inPlace) {
+                return rewritten;
+            }
+        }
         List<TypedSpec> unfolded = helpersUnfolded(typed, body);
         if (unfolded != body) {
             // a helper's own asserts read by position: unfolded only where that makes them order-free
@@ -101,6 +110,42 @@ public final class UpstreamTestBodies {
             return rewritten == unfolded ? positionsOrderFreeIn(typed, body) : rewritten;
         }
         return positionsOrderFreeIn(typed, body);
+    }
+
+    /** {@code body} with each {@code $x} a later statement reads, where {@code let x = S->at(i)} (its value one read by
+     *  place) binds it, read in place: the let's value where the variable stood (a value let's meaning, the product's
+     *  own: a let is spliced where it is read). A lambda that binds the name again keeps its own; a later let of the
+     *  name ends the substitution. The body itself where no such let is read. */
+    private static List<TypedSpec> letReadsInPlace(List<TypedSpec> body) {
+        List<TypedSpec> out = new java.util.ArrayList<>(body);
+        List<TypedSpec> lets = new java.util.ArrayList<>();
+        boolean changed = false;
+        for (int i = 0; i < out.size(); i++) {
+            if (out.get(i) instanceof com.legend.compiler.spec.typed.TypedLet let
+                    && com.legend.compiler.spec.OrderedAsserts.positionRead(let.value(), lets) == let.value()) {
+                for (int j = i + 1; j < out.size(); j++) {
+                    if (out.get(j) instanceof com.legend.compiler.spec.typed.TypedLet again
+                            && again.name().equals(let.name())) {
+                        break;
+                    }
+                    TypedSpec in = inPlace(out.get(j), let.name(), let.value());
+                    changed |= in != out.get(j);
+                    out.set(j, in);
+                }
+            }
+            lets.add(out.get(i));
+        }
+        return changed ? out : body;
+    }
+
+    private static TypedSpec inPlace(TypedSpec n, String name, TypedSpec value) {
+        if (n instanceof com.legend.compiler.spec.typed.TypedVariable v && v.name().equals(name)) {
+            return value;
+        }
+        if (n instanceof com.legend.compiler.spec.typed.TypedLambda lambda && lambda.parameters().contains(name)) {
+            return n;
+        }
+        return n.mapChildren(k -> inPlace(k, name, value));
     }
 
     /**
@@ -466,6 +511,16 @@ public final class UpstreamTestBodies {
             TypedSpec statement, TypedSpec read, com.legend.compiler.spec.typed.TypedVariable row) {
         String callee = Calls.calleeOf(statement);
         List<TypedSpec> args = Calls.argsOf(statement);
+        if (callee != null && args.size() == 1
+                && (callee.equals(com.legend.compiler.element.type.PlatformTypes.ASSERTS_PACKAGE + "assertEmpty")
+                        || callee.equals(com.legend.compiler.element.type.PlatformTypes.ASSERTS_PACKAGE + "assertNotEmpty"))) {
+            // assertEmpty(v) as isEmpty(v), assertNotEmpty(v) as isNotEmpty(v)
+            java.util.Map<String, com.legend.compiler.element.type.ExprType> bindings = new java.util.LinkedHashMap<>();
+            bindings.put("lite__a", args.get(0).info());
+            TypedSpec typedCondition = typedTemplate(specs, (callee.endsWith("assertEmpty") ? "isEmpty" : "isNotEmpty")
+                    + "($lite__a)", bindings, java.util.Map.of("lite__a", args.get(0)));
+            return oneRow(replace(typedCondition, read, row), row);
+        }
         if (callee == null || args.size() != 2) {
             return null;
         }

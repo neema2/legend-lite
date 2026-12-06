@@ -16,7 +16,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  * is the text the property reads, {@code '1'}: compared as written with the Integer {@code 1} it is not equal -- the
  * database's coercion does not make {@code '1'} equal {@code 1}.
  */
-class AnyCastAtPuresDoorTest {
+class AnyCastAtPuresDoorH2Test {
 
     static final String MODEL = String.join("\n",
             "###Relational\nDatabase t::DB ( Table T ( ID INTEGER PRIMARY KEY, NUM INTEGER ) )",

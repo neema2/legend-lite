@@ -119,3 +119,29 @@ whose make the guard counts as a copy. Shrinks pinned: OneSeam `Edge` 9 -> 8 and
 `testDataGeneration::tests` refused 5 -> 4; the ScanOrder rows of four guards.
 
 Net main lines against `main`: +1,456 -250, net +1,206.
+
+## The audit's fixes (2026-12-06; the audit: `audit-BUILD.md` on `claude/c07-wip-z7trsb`)
+
+Fixed before landing (the rule of the night: fix what makes an answer wrong or turns CI red; the rest below):
+- The H2 corpus lane: `testGenerateNecessaryTableColumnsForSingleTable` out of `h2-fail-roster.txt`, its two lines
+  re-recorded in `corpus_h2_host_judge-host.tsv`.
+- `OrderView`: a user call is as ordered as the rows it is handed (`helper(X.all())` INCIDENTAL, as on main); a lambda
+  it is handed is a function value, not rows (`graphFetch::testGraphFetch`'s list of plans).
+- `OrderedAsserts.positionRead` follows a let (`|let r = X.all()->at(0); assertEquals(1, $r.n)` refused); the door
+  leaves such a read as written.
+- The door's exact forms require the rows' reach (`size() >= furthest place + 1`) and group written values by value
+  (a native call's place and a `^TDSNull()`'s construction set aside).
+- `EdgeOnlyDataTest` counts a pattern switch's match (a `typeSwitch` case or the binding's checkcast) as reading an
+  instance (the planted `Switched`).
+- `AnyCastAtPuresDoorH2Test`: at legend-pure's door a String property over an INT column is its text, `'1'`, and is not
+  equal to the Integer `1` compared as written.
+
+Follow-ups (not fixed; one line each):
+1. Dead code: `HostSides.planChecked`'s 5-argument overload; `HostAsserts.written`'s `TypedPrinted` arm (unreachable since prints stay on the judge's road); `writable`'s unused `name` and discarded `why`; `TestKinds`' `read == null` branch; `OrderedAsserts.refusePositionReads` public with no outside caller.
+2. Stale text: BUILD.md's "no text parsed" (the templates are parsed by the product's parse door); `TaggedListProgramTest`'s comment that a raw grid's position read is refused (raw grids are exempt).
+3. Coverage: `TaggedListProgramTest` and `PlanHandleAtACompatibilityDoorTest` x2 read by `toOne()` now; no test of `readsARawGrid`, `aPlansEnvelope`, `readsActivities` or `positionsOrderFree` itself.
+4. `OrderedAsserts.readsActivities` matches the property by name, not by the envelope's type.
+5. `TestDoor` writes the body where the asserts are `HostAsserts` (`instanceof` on a judge chosen per door), uncounted by `OneSeamLedgerTest`.
+6. The lean-SQL `query::qualifier` 11 -> 10 statements is explained against an intermediate head only (the frame-run side back on the judge's road), not measured against main's own.
+7. Order-dependent reads other than by position or list comparison (`joinStrings`, `makeString` of unsorted rows), stabilised by `ScanOrder` until its deletion, are neither refused nor made order-free (no test moved).
+8. The door's rewrite and lite's refusal share a predicate (`positionRead`), not one walk: the refusal walks nested asserts, lambdas and a helper's other statements; the door rewrites statement-root asserts.

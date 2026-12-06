@@ -235,10 +235,41 @@ public final class OrderedAsserts {
         if (com.legend.compiler.element.type.Type.isRelation(t)
                 || t instanceof com.legend.compiler.element.type.Type.ClassType ct
                         && com.legend.compiler.element.type.PlatformTypes.TABULAR_DATA_SET.equals(ct.fqn())
-                || readsActivities(source) || readsARawGrid(source, lets, 0) || aPlansEnvelope(source, lets)) {
+                || readsActivities(source) || readsARawGrid(source, lets, 0) || aPlansEnvelope(source, lets)
+                || assertedOne(source, lets)) {
             return false;
         }
         return !atMostOne(source) && unorderedRows(source, lets);
+    }
+
+    /** Whether a statement-root assert of {@code lets} holds {@code source} to exactly one row ({@code assertSize(S, 1)},
+     *  {@code assertEquals(1, S->size())}): past it the body runs only where there is one, so its place is no choice
+     *  (the audit's fixes, 2026-12-06: the corpus's getter::testGetterTwice and isempty::testIsolationOfInputToIsEmpty
+     *  read their one row by at(0) through a let). */
+    private static boolean assertedOne(TypedSpec source, List<TypedSpec> lets) {
+        for (TypedSpec st : lets) {
+            if (!(st instanceof TypedNativeCall c) || c.args().size() < 2) {
+                continue;
+            }
+            NativeFn.Verdict fn = NativeFn.Verdict.of(Calls.calleeIdOf(st)).orElse(null);
+            List<TypedSpec> a = c.args();
+            if (fn == NativeFn.Verdict.ASSERT_SIZE && one(a.get(1)) && java.util.Objects.equals(a.get(0), source)
+                    || fn == NativeFn.Verdict.ASSERT_EQUALS && (one(a.get(0)) && sizeOf(a.get(1), source)
+                            || one(a.get(1)) && sizeOf(a.get(0), source))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean one(TypedSpec n) {
+        return n instanceof com.legend.compiler.spec.typed.TypedCInteger i && i.value().longValue() == 1L;
+    }
+
+    private static boolean sizeOf(TypedSpec n, TypedSpec source) {
+        return n instanceof TypedNativeCall c
+                && c.callee().qualifiedName().equals(com.legend.builtin.Pure.SIZE__ANY_MANY.qualifiedName())
+                && c.args().size() == 1 && java.util.Objects.equals(c.args().get(0), source);
     }
 
     /** Whether {@code s} reads the rows of a raw SQL text run on a connection ({@code executeInDb},
@@ -250,8 +281,11 @@ public final class OrderedAsserts {
         if (depth > 32) {
             return false;
         }
-        if (s instanceof com.legend.compiler.spec.typed.TypedRawSqlRelation) {
-            // executeInDb(sql, ...) as the type-checker types it: the rows of one raw statement
+        if (s instanceof com.legend.compiler.spec.typed.TypedRawSqlRelation
+                || s instanceof com.legend.compiler.spec.typed.TypedCatalogGrid) {
+            // executeInDb(sql, ...) as the type-checker types it: the rows of one raw statement; a catalog's grid
+            // (fetchDbPrimaryKeysMetaData and its kin) is the database's own metadata rows read so (the audit's fixes,
+            // 2026-12-06)
             return true;
         }
         if (s instanceof TypedNativeCall c) {
