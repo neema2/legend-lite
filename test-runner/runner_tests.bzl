@@ -52,6 +52,7 @@ TEST_RUNNER_TEST_SRCS = [
     "src/test/java/com/legend/testexec/TestRunTest.java",
     "src/test/java/com/legend/testexec/V7DualChannelCensusTest.java",
     "src/test/java/com/legend/testplan/AssertBarTest.java",
+    "src/test/java/com/legend/testplan/SpikeRound2AssertProbeTest.java",
     "src/test/java/com/legend/testplan/BodyClassTest.java",
     "src/test/java/com/legend/testplan/ConstantPlanParityTest.java",
     "src/test/java/com/legend/testplan/ConstantSideTest.java",

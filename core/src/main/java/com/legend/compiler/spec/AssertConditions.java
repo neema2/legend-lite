@@ -665,10 +665,31 @@ public final class AssertConditions {
         return built(function, args, out);
     }
 
-    /** A NEW call of a declared function over typed arguments (new calls only: a rebuilt call passes its stamp). */
+    /** A NEW call of a declared function over typed arguments (new calls only: a rebuilt call passes its stamp).
+     *  SPIKE 6 (2026-12-06, scratch; K1): placed where the first call its arguments hold is written, so the lowering
+     *  reads the condition as a comparison the author wrote ({@code Equalities.kindsApart} reads only those), as it
+     *  reads the same comparison written in a query; unplaced where its arguments hold no placed call. */
     private static TypedNativeCall built(com.legend.compiler.element.TypedFunction function, List<TypedSpec> args,
             Type out) {
-        return new TypedNativeCall(function, args, scalar(out));
+        com.legend.protocol.SourceInfo pos = null;
+        for (TypedSpec a : args) {
+            pos = pos != null ? pos : placed(a);
+        }
+        return new TypedNativeCall(function, args, scalar(out), pos);
+    }
+
+    /** SPIKE 6: the position of the first placed call in {@code s}, or null. */
+    private static com.legend.protocol.@com.legend.base.Nullable SourceInfo placed(TypedSpec s) {
+        if (s instanceof TypedNativeCall c && c.pos() != null) {
+            return c.pos();
+        }
+        for (TypedSpec k : s.children()) {
+            com.legend.protocol.SourceInfo p = placed(k);
+            if (p != null) {
+                return p;
+            }
+        }
+        return null;
     }
 
     private static @com.legend.base.Nullable TypedSpec minus(com.legend.compiler.element.ModelContext ctx,
