@@ -55,7 +55,9 @@ and after:
     `milestoning::businessdate`, `advanced::forced::milestoning`, `platform::operations`,
     `mapping::modelJoin::milestoning`. The H2 lane, where the text is sent as written, does not move.
 - `CatalogUpstreamDiffTest` (184 against 181) and `CoreContractLedgerTest` (1,398 / 254), as above.
-- The Postgres-backed targets fail as root (initdb refuses it): rerun as an unprivileged user, below.
+- The Postgres-backed targets fail as root (initdb refuses it): all 14 pass rerun as an unprivileged user
+  (`tools/postgres/as_unprivileged.sh`), and `//fixtures/saved-queries`' four pass once the deploy jar the full disk
+  had corrupted is rebuilt. Every other target fixed above passes rerun (`logs/gate/`).
 
 **The MUST-FIXes.**
 
