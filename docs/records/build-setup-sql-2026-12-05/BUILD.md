@@ -22,6 +22,41 @@ makes them. Measured on the final tree (`logs/confirm/`):
 
 So no corpus or core test moves for the refusal of a value lite cannot see, nor for the `RowLoad` refusal.
 
+**The full local gate (`//gates:local`, on `dc485aaa`).** Its first run filled the disk (every error "No space left
+on device"); the second, with 24 GB freed, found what the targets measured before do not cover. Fixed in part 10g
+and after:
+
+- `ExecuteInDbDuckDbTest` (`//test-runner:runner_tests_exec`, three variants): its text writes `values (41 + 1)`. The
+  reader now reads H2's `+`, `-` and `*` between numbers, the database's to compute; `/` (H2 divides two whole numbers
+  whole, DuckDB does not) and arithmetic on what is no number are refused by name.
+- `EditionRowsTest.everyAsTheDatabaseFunctionHasPuresOwn`: ruling 7's function stands for itself outside a store
+  query; the test names that one exception.
+- The fold's goldens (ruling 3, deliberate): `PreQuotedNamesTest`'s 22 Snowflake lines, and the Cypher and IQ showcases'
+  `snowflake.sql` (identifier case only, checked), with `docs/CYPHER_SHOWCASE.md` and `docs/IQ_SQL_SHOWCASE.md`.
+  The golden's hostile names declared bare (`a"b`, `first name`, `Äb`) are upper-cased too, which no Snowflake bare
+  identifier could be: for the orchestrator.
+- Two pins that only shrank: `OneEditionFinishLineTest`'s rows still to leave, 2 -> 1 (C04, deleted in part 6, its count
+  left unlowered), and `JavaEvalLedgerTest`'s `BodyPlanner`, 290 -> 289 (part 8's effect by id).
+
+**Not fixed: for the orchestrator and the user.**
+
+- **SQLite's ISO check (part 4) breaks `//core:ts_island_test`** (41 tests). The test seeds its tables through the
+  JDBC driver, binding a `LocalDateTime`, which sqlite-jdbc 3.53.1 stores as `2024-01-02T10:00`: a `T`, and no seconds
+  at a whole minute (probed). The check refuses it. The product's exec binds a date-time the same way on SQLite
+  (`JdbcStatements.bindable`, the connector binds java.time), so a bound date-time written into a SQLite TIMESTAMP
+  column is refused now, and before it was stored in a form that compares wrongly with the product's own literals.
+  The choice: keep the check (the seed writes ISO text, and exec's binding on SQLite is a follow-up) or drop it.
+- **Lean SQL grows** (G3, shrink-only; the pins are not moved):
+  - `//core:lean_sql_baseline_test`: SQLite's `TypedSelect` plan JSON 42,679 -> 43,081, the ISO check's `CHECK`
+    clauses in the DDL. Also one shrink, Snowflake's `TypedPivot` subselects 16 -> 15.
+  - `//spec:lean_sql_corpus_duckdb`: an `executeInDb`'s text is now written by DuckDB's dialect, where main's regex
+    rewrote it. The corpus's SQL grows 3,805 chars net (6 families grow, 9 shrink past the 1% line), while its plan
+    JSON shrinks 189,774 and its repeated text 31,446. Grown: `fetchDbMetaData`, `testDataGeneration::tests`,
+    `milestoning::businessdate`, `advanced::forced::milestoning`, `platform::operations`,
+    `mapping::modelJoin::milestoning`. The H2 lane, where the text is sent as written, does not move.
+- `CatalogUpstreamDiffTest` (184 against 181) and `CoreContractLedgerTest` (1,398 / 254), as above.
+- The Postgres-backed targets fail as root (initdb refuses it): rerun as an unprivileged user, below.
+
 **The MUST-FIXes.**
 
 - **The catalog is regenerated** (`bazel run //:update_generated`): `native-claims.tsv` gains the three lite rows
