@@ -27,7 +27,6 @@ import com.legend.model.FunctionId;
 import com.legend.plan.PlanColumns;
 import com.legend.plan.PureSpelling;
 import com.legend.plan.ResultShape;
-import com.legend.platform.Feature;
 import com.legend.resolver.StagedRows;
 import com.legend.setup.CsvSeed;
 import com.legend.sql.EnumValueTables;
@@ -81,14 +80,14 @@ public final class PlanMaker {
     private PlanMaker() {
     }
 
-    /** {@code query}'s TYPED plan on {@code runtime}, lowered under the feature flags {@code features}, each declared
+    /** {@code query}'s TYPED plan on {@code runtime}, each declared
      *  parameter a value the statement binds where it is used. No server version: a database's statements are spelled
      *  alike for every version lite runs (2026-11-05, one H2; until then H2's plans were written per version, read off
      *  the caller's session). {@code projectDatabase}: whether its target names the project's own database -- the
      *  server's run of it ({@code Execution.runOnProjectDatabases}), its Data rows the database's making -- or the
      *  database itself (every other run; the full audit, 2026-11-09: every product plan carried the project's whole
      *  Data fill, and a model whose fill could not be written was refused on every road). */
-    public static ExecutionPlan plan(TypedQuery query, @Nullable String given, Set<Feature> features,
+    public static ExecutionPlan plan(TypedQuery query, @Nullable String given,
             boolean projectDatabase, com.legend.database.PlanStyle style) {
         // a comparison across types in the query (B3 step 5, the one equality): a compile error, refused by name before
         // anything else is read -- a compatibility door rewrote upstream's before this (edge.EngineComparisons,
@@ -109,12 +108,12 @@ public final class PlanMaker {
             // program reading the system metamodel store runs on the process's CATALOG, as such a query does (A5,
             // 2026-11-10), planned whole there in the catalog's dialect on every database; beside another source it is
             // refused by name
-            Programmed probe = programmed(query, runtime, slots, features, NO_TEST_KINDS,
+            Programmed probe = programmed(query, runtime, slots, NO_TEST_KINDS,
                     false, projectDatabase, true, style);
             if (probe.readsSystem() && probe.readsOther()) {
                 throw ProgramState.besideAnotherSource(query, Objects.requireNonNull(runtime));
             }
-            Programmed p = programmed(query, runtime, slots, features, NO_TEST_KINDS,
+            Programmed p = programmed(query, runtime, slots, NO_TEST_KINDS,
                     probe.readsSystem(), projectDatabase, false, style);
             return ExecutionPlan.writing(declarations(declared, query.context()),
                     new ExecutionPlan.Sequence(products(p.steps())));
@@ -122,7 +121,7 @@ public final class PlanMaker {
         // the product's statement road (M2, B11); a value the program wrote is answered as a constant, nothing sent
         // a query's inline execute(...) reads are frames too (D15, M3f): their activities' stamps the statement's own
         ProgramFrames frames = new ProgramFrames();
-        ProductStatements.Statement st = ProductStatements.prepare(query, query.body(), runtime, null, features, frames, style);
+        ProductStatements.Statement st = ProductStatements.prepare(query, query.body(), runtime, null, frames, style);
         ExecutionPlan.Constant constant = ProductStatements.constant(st);
         if (constant != null) {
             return ExecutionPlan.reading(declarations(declared, query.context()), constant);
@@ -198,7 +197,7 @@ public final class PlanMaker {
             ExecutionPlan.Target target, @Nullable String schema, String table) {
         try (var planning = com.legend.base.RunScope.plans("a snapshot's copy")) {
             ProgramFrames frames = new ProgramFrames();
-            ProductStatements.Statement st = ProductStatements.prepare(query, query.body(), runtime, null, Set.of(),
+            ProductStatements.Statement st = ProductStatements.prepare(query, query.body(), runtime, null,
                     frames, com.legend.database.PlanStyle.PRODUCT);
             if (ProductStatements.constant(st) != null) {
                 throw new NotImplementedException("the pull copied into " + table + " is not one statement: a value"
@@ -374,10 +373,10 @@ public final class PlanMaker {
      * {@code systemRouted}: the body's statements read the graph's system metamodel store and no user store, so the
      * program's target is the SYSTEM database on the runtime's engine (the test-is-the-product plan's M10a).
      */
-    public static Program program(TypedQuery query, String runtime, Set<Feature> features,
+    public static Program program(TypedQuery query, String runtime,
             ProgramKinds kinds, boolean systemRouted, com.legend.database.PlanStyle style) {
         List<QueryParameters.Declared> declared = query.parameters();
-        Programmed programmed = programmed(query, runtime, slots(declared), features, kinds,
+        Programmed programmed = programmed(query, runtime, slots(declared), kinds,
                 systemRouted, false, false, style);
         return new Program(declarations(declared, query.context()), programmed.steps(), programmed.target());
     }
@@ -420,7 +419,7 @@ public final class PlanMaker {
      * value bound in a query of its own.
      */
     private static Programmed programmed(TypedQuery query, @Nullable String runtime,
-            List<SqlExpr.PlanParam> slots, Set<Feature> features,
+            List<SqlExpr.PlanParam> slots,
             ProgramKinds kinds, boolean systemRouted, boolean projectDatabase,
             boolean probe, com.legend.database.PlanStyle style) {
         Decided decided = decide(query.context(), runtime, style);
@@ -447,7 +446,7 @@ public final class PlanMaker {
         // construction read by two statements is one object in both, and every statement names its sites by the one
         // counter
         ProgramState state = new ProgramState(query, Objects.requireNonNull(runtime), dialect, style, target,
-                slots, features, kinds.ownsItsTarget() ? ProgramState.CatalogReads.ANY
+                slots, kinds.ownsItsTarget() ? ProgramState.CatalogReads.ANY
                         : probe ? ProgramState.CatalogReads.PROBE
                         : systemRouted ? ProgramState.CatalogReads.CATALOG : ProgramState.CatalogReads.RUNTIME,
                 // a test body's code around its frames is placed outside any store query; a product program's
@@ -592,7 +591,7 @@ public final class PlanMaker {
         // the one seam that carries authored text), its columns the database's own
         TypedQuery query = state.query();
         ProductStatements.Statement st = ProductStatements.prepare(query, with(state.lets(), raw), state.runtime(), i,
-                state.features(), state.frames(), state.style());
+                state.frames(), state.style());
         state.prepared(st);
         // a raw read acts on the connection's own database
         state.readsAnotherSource();
@@ -628,7 +627,7 @@ public final class PlanMaker {
         String table = StagedRows.table(let.name());
         // the product's statement road (M2, B11): the test road's front half, the product's lowering
         ProductStatements.Statement st = ProductStatements.prepare(query, with(state.lets(), rows), state.runtime(), i,
-                state.features(), state.frames(), state.style());
+                state.frames(), state.style());
         state.prepared(st);
         Prepared.Planned sp = ProductStatements.planned(st);
         if (state.probing()) {
@@ -671,7 +670,7 @@ public final class PlanMaker {
         // (B4, 2026-11-11: DuckDB's for a program on a server); every other in the program's
         SqlDialect dialect = dialectOn(state, routed);
         ProductStatements.Statement st = ProductStatements.prepare(query, with(state.lets(), stmt), state.runtime(), i,
-                state.features(), state.frames(), Map.of(), last && kinds.answersAsATest(),
+                state.frames(), Map.of(), last && kinds.answersAsATest(),
                 state.style());
         state.prepared(st);
         if (state.probing()) {
@@ -738,7 +737,7 @@ public final class PlanMaker {
         ExecutionPlan.Target target = routed != null ? routed : state.target();
         SqlDialect dialect = dialectOn(state, routed);
         ProductStatements.Statement st = ProductStatements.prepare(state.query(), with(state.lets(), stmt),
-                state.runtime(), i, state.features(), state.frames(), Map.of(), false, state.style());
+                state.runtime(), i, state.frames(), Map.of(), false, state.style());
         if (state.probing()) {
             state.prepared(st);
             return null;

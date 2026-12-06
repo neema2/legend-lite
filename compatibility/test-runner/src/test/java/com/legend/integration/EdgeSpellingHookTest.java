@@ -63,7 +63,7 @@ class EdgeSpellingHookTest {
     void aPlanMadeThroughOneDoorIsNeverServedToTheOther() {
         var typed = Compiler.query(Compiler.compileModel(MODEL.replace("type: DuckDB;", "type: H2;")), QUERY);
         String product = PlanJson.write(typed.executionPlan("s::RT"));
-        String edge = PlanJson.write(typed.executionPlan("s::RT", Set.of(), EDGE));
+        String edge = PlanJson.write(typed.executionPlan("s::RT", EDGE));
         String productAgain = PlanJson.write(typed.executionPlan("s::RT"));
         assertNotEquals(product, edge, "the other door's plan is its own");
         assertEquals(product, productAgain, "the product door's plan, after the other door planned the same query");

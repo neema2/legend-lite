@@ -63,7 +63,7 @@ class EdgeLiveSourceTest {
             Collector collector = new Collector();
             TestExecution.runProgram(Compiler.queryResolved(ctx, resolved), "x::RT",
                     SessionSource.given(TestSessions.over(c)), (name, pass, detail) -> { }, com.legend.testexec.NoEdgeRun.NONE,
-                    new ExecuteOptions(com.legend.testexecutionplan.NoEdge.NONE, DataStores.none(), java.util.Set.of()), new Output.Rows(collector));
+                    new ExecuteOptions(com.legend.testexecutionplan.NoEdge.NONE, DataStores.none()), new Output.Rows(collector));
             assertEquals(DeliveryFixtures.ROWS, DeliveryFixtures.strings(collector));
         }
     }

@@ -7,7 +7,6 @@ import com.legend.TypedQuery;
 import com.legend.compiler.spec.typed.TypedSpec;
 import com.legend.executionplan.ExecutionPlan;
 import com.legend.lowering.ObjectSites;
-import com.legend.platform.Feature;
 import com.legend.sql.EnumValueTables;
 import com.legend.sql.FrameCtes;
 import com.legend.sql.SqlExpr;
@@ -16,7 +15,6 @@ import com.legend.sql.dialect.SqlDialect;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Set;
 
 /**
  * ONE PROGRAM'S PLANNING STATE (the test-is-the-product plan's M3, brief B12 item 2): what {@code PlanMaker.program}
@@ -38,7 +36,6 @@ public final class ProgramState {
     private final com.legend.database.PlanStyle style;
     private final ExecutionPlan.Target target;
     private final List<SqlExpr.PlanParam> slots;
-    private final Set<Feature> features;
     /** One minter for the program's objects (B9): a let's construction read by two statements is one object. The
      *  lowering calls it deep inside (an object's site named at its first sight), so it is a minter with one owner,
      *  this program, never a value threaded through. */
@@ -71,7 +68,7 @@ public final class ProgramState {
 
     ProgramState(TypedQuery query, String runtime, SqlDialect dialect, com.legend.database.PlanStyle style,
             ExecutionPlan.Target target,
-            List<SqlExpr.PlanParam> slots, Set<Feature> features, CatalogReads catalogReads, boolean testBody) {
+            List<SqlExpr.PlanParam> slots, CatalogReads catalogReads, boolean testBody) {
         this.catalogReads = catalogReads;
         this.frames = new ProgramFrames(testBody);
         this.query = query;
@@ -80,7 +77,6 @@ public final class ProgramState {
         this.style = style;
         this.target = target;
         this.slots = slots;
-        this.features = features;
     }
 
     /** The program's query: its body, its model, its compiler. */
@@ -114,10 +110,8 @@ public final class ProgramState {
         return List.copyOf(lets);
     }
 
-    /** The program's feature flags. */
-    public Set<Feature> features() {
-        return features;
-    }
+    // (features(), the program's feature flags: deleted 2026-12-06, B1b of the one-edition program -- the flags a
+    // program's code writes are settled by the type-checker, and no door carries any)
 
     /** The program's frames. */
     public ProgramFrames frames() {

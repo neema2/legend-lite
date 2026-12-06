@@ -19,7 +19,6 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 
 /**
  * THE PRODUCT'S SQL, DUMPED (tooling for the equality program; tools/equality-measure/README.md): every query of the
@@ -73,7 +72,7 @@ public final class SqlDump {
                 if (ctx instanceof RuntimeException e) {
                     outcome = refused(e);
                 } else {
-                    outcome = plan((ModelContext) ctx, expression, StorelessRuntime.RUNTIME, true);
+                    outcome = plan((ModelContext) ctx, expression, StorelessRuntime.RUNTIME);
                 }
                 w.println(String.join("\t", "channel_a", String.valueOf(index++), type.name(), esc(expression),
                         outcome[0], esc(outcome[1])));
@@ -105,7 +104,7 @@ public final class SqlDump {
                 }
             });
             String[] outcome = ctx instanceof RuntimeException e ? refused(e)
-                    : plan((ModelContext) ctx, query, runtime.isEmpty() ? null : runtime, false);
+                    : plan((ModelContext) ctx, query, runtime.isEmpty() ? null : runtime);
             w.println(String.join("\t", "core", String.valueOf(index++), outcome.length > 2 ? outcome[2] : "-",
                     esc(query), outcome[0], esc(outcome[1])));
         }
@@ -113,13 +112,12 @@ public final class SqlDump {
 
     /** {outcome, text, database}: "SQL" and the plan's statements joined by a line of {@code ;;}, or "REFUSED" /
      *  "ERROR" and the throwable's class and first line. */
-    private static String[] plan(ModelContext ctx, String query, @com.legend.base.Nullable String runtime,
-            boolean substring) {
+    private static String[] plan(ModelContext ctx, String query, @com.legend.base.Nullable String runtime) {
         try {
             TypedQuery q = Compiler.query(ctx, query);
-            ExecutionPlan plan = substring
-                    ? q.executionPlan(runtime, Set.of(com.legend.platform.Feature.CORRECT_SQL_SUBSTRING_INDEXING))
-                    : q.executionPlan(runtime);
+            // (the corpus's lines planned under the door's CORRECT_SQL_SUBSTRING_INDEXING until 2026-12-06: B1b of the
+            // one-edition program deleted the door's flags -- a flag is the program's own, and lite's code holds none)
+            ExecutionPlan plan = q.executionPlan(runtime);
             List<String> statements = new ArrayList<>();
             com.legend.leansql.LeanSqlBaseline.statements(plan.root(), statements);
             String database = plan.answers() && plan.sendsTheAnswer()

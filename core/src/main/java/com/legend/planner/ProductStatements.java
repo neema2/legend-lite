@@ -22,7 +22,6 @@ import com.legend.lowering.Lowerer;
 import com.legend.lowering.ObjectSites;
 import com.legend.lowering.SeedableLets;
 import com.legend.lowering.SqlPostProcessors;
-import com.legend.platform.Feature;
 import com.legend.sql.SqlDml;
 import com.legend.sql.SqlExpr;
 import com.legend.sql.SqlQuery;
@@ -44,12 +43,12 @@ import java.util.Set;
  *   <li>resolved with the lets' bindings and the plan's handle rows ({@link BodyPlanner#resolver}), then the
  *       runtime decided and the cross-store guard;</li>
  *   <li>prepared ({@link BodyPlanner#prepare}): the OUTERMOST {@code from()}'s context is the frame -- its
- *       connection's time zone, its features and post-processors -- and its driver-key and import-data-flow appends
+ *       connection's time zone and post-processors -- and its driver-key and import-data-flow appends
  *       made;</li>
  * </ol>
  * and lowered with the PRODUCT's configuration ({@link #configured}: the object layout, the program's
  * minter, the streaming root where asked, the slots) plus the
- * frame's time zone and features and the seedable let prefix, then post-processed by the frame's CTE extraction and
+ * frame's time zone and the seedable let prefix, then post-processed by the frame's CTE extraction and
  * nonExecutable pass. A statement that reads an {@code execute(...)}'s result splices its chain (the program's
  * {@link ProgramFrames}, M3f) and runs under that frame's table renames ({@link FramePlanner#renames}); a
  * {@code from()} frame's own renames are M3h's; a {@code toSQLString} call applies its own runtime's
@@ -79,8 +78,8 @@ public final class ProductStatements {
      *  {@code mark} the statement's position in a program planned statement by statement, null for a whole query. */
     public static Statement prepare(TypedQuery query, List<TypedSpec> statements,
             @Nullable String runtime, @Nullable Integer mark,
-            Set<Feature> features, com.legend.database.PlanStyle style) {
-        return prepare(query, statements, runtime, mark, features, new ProgramFrames(false), style);
+            com.legend.database.PlanStyle style) {
+        return prepare(query, statements, runtime, mark, new ProgramFrames(false), style);
     }
 
     /** {@link #prepare} for a statement of a program whose frames are {@code frames} (the test-is-the-product plan's
@@ -89,8 +88,8 @@ public final class ProductStatements {
      *  frames it reads ({@link FramePlanner#renames}, after the resolver, as the walk widens it). */
     public static Statement prepare(TypedQuery query, List<TypedSpec> statements,
             @Nullable String runtime, @Nullable Integer mark,
-            Set<Feature> features, ProgramFrames frames, com.legend.database.PlanStyle style) {
-        return prepare(query, statements, runtime, mark, features, frames, Map.of(), false, style);
+            ProgramFrames frames, com.legend.database.PlanStyle style) {
+        return prepare(query, statements, runtime, mark, frames, Map.of(), false, style);
     }
 
     /** {@link #prepare} for a frame's own query, run under {@code runtimeRenames}: the table renames of the runtime
@@ -99,9 +98,9 @@ public final class ProductStatements {
      *  worked out from the program's shape, {@link Placement}). */
     public static Statement prepare(TypedQuery query, List<TypedSpec> statements,
             @Nullable String runtime, @Nullable Integer mark,
-            Set<Feature> features, ProgramFrames frames, Map<String, String> runtimeRenames,
+            ProgramFrames frames, Map<String, String> runtimeRenames,
             com.legend.database.PlanStyle style) {
-        return prepared(query, statements, runtime, mark, features, frames, runtimeRenames, false, true, style);
+        return prepared(query, statements, runtime, mark, frames, runtimeRenames, false, true, style);
     }
 
     /** {@link #prepare}; {@code frameAnswered}: the statement is a TEST program's answer, and its root, an
@@ -110,9 +109,9 @@ public final class ProductStatements {
      *  program). The product's query door plans no Result envelope as an answer, and keeps refusing it. */
     public static Statement prepare(TypedQuery query, List<TypedSpec> statements,
             @Nullable String runtime, @Nullable Integer mark,
-            Set<Feature> features, ProgramFrames frames, Map<String, String> runtimeRenames, boolean frameAnswered,
+            ProgramFrames frames, Map<String, String> runtimeRenames, boolean frameAnswered,
             com.legend.database.PlanStyle style) {
-        return prepared(query, statements, runtime, mark, features, frames, runtimeRenames, frameAnswered, false,
+        return prepared(query, statements, runtime, mark, frames, runtimeRenames, frameAnswered, false,
                 style);
     }
 
@@ -120,7 +119,7 @@ public final class ProductStatements {
      *  test body the door received. */
     private static Statement prepared(TypedQuery query, List<TypedSpec> statements,
             @Nullable String runtime, @Nullable Integer mark,
-            Set<Feature> features, ProgramFrames frames, Map<String, String> runtimeRenames, boolean frameAnswered,
+            ProgramFrames frames, Map<String, String> runtimeRenames, boolean frameAnswered,
             boolean frame, com.legend.database.PlanStyle style) {
         ModelContext ctx = query.context();
         SpecCompiler specs = query.specs();
@@ -128,15 +127,12 @@ public final class ProductStatements {
         // runtime is decided after the resolver, as the product always decided it, and every refusal keeps its order
         ProgramFrames.StatementRows rows = frames.statementRows();
         // the query's own planning options (TypedQuery.withOptions), its lowering's
-        PlanEnv made = (runtimeRenames.isEmpty() ? env(ctx, runtime, features, rows, style)
-                : env(ctx, runtime, features, rows, style).withTableReplace(runtimeRenames))
+        PlanEnv env = (runtimeRenames.isEmpty() ? env(ctx, runtime, rows, style)
+                : env(ctx, runtime, rows, style).withTableReplace(runtimeRenames))
                 .withOptions(query.options());
-        // the flags the statements themselves carry (withFeatureFlags, legend-engine's second carrier), read here as
-        // written, because the resolver reads through the call: the resolver settles them into the functions they
-        // make of legend-engine's calls (OfTheDatabase), and lite's and legend-pure's code holds none of those, so
-        // they are the identity there, as in Pure (L4 of the one-edition program, 2026-12-03: until then the door's
-        // edition named the flags it read, census C16c)
-        PlanEnv env = made.withFeatures(BodyPlanner.featuresOf(made, statements));
+        // (the flags the statements themselves carry, withFeatureFlags, read here and merged with the door's until
+        // 2026-12-06: B1b of the one-edition program deleted the carriers -- the type-checker settles them into the
+        // functions they make of legend-engine's calls, OfTheDatabase, and nothing past it reads them)
         List<TypedSpec> lets = statements.subList(0, statements.size() - 1);
         // P10 (2026-12-02): where code runs, for every program (Placement); a test body's statement is its own code
         // around its frames, a product program's and a query's are placed by the query rule (the program's kind,
@@ -213,11 +209,11 @@ public final class ProductStatements {
         return false;
     }
 
-    /** The planning environment of a statement on this road over {@code planRows}: the model, the runtime, the
-     *  features, no dialect (its caller renders) and the door's dialects. */
-    public static PlanEnv env(ModelContext ctx, @Nullable String runtime, Set<Feature> features,
+    /** The planning environment of a statement on this road over {@code planRows}: the model, the runtime, no dialect
+     *  (its caller renders) and the door's dialects. */
+    public static PlanEnv env(ModelContext ctx, @Nullable String runtime,
             Map<String, Map<String, List<List<String>>>> planRows, com.legend.database.PlanStyle style) {
-        return PlanEnv.of(ctx, runtime, null, style, features).withPlanRows(planRows);
+        return PlanEnv.of(ctx, runtime, null, style).withPlanRows(planRows);
     }
 
     /** A statement inlined (Phase G½): its body, the lets the inliner consumed (in the order it met them), and what
@@ -403,8 +399,8 @@ public final class ProductStatements {
         return lets.isEmpty() ? body : SeedableLets.withSeedableLetPrefix(body, lets, ctx);
     }
 
-    /** The Lowerer {@code p} lowers with on the product's road: the product's configuration, the frame's time zone,
-     *  the features of the frame, the statement's tree and the caller. */
+    /** The Lowerer {@code p} lowers with on the product's road: the product's configuration and the frame's time
+     *  zone. */
     static Lowerer lowerer(TypedQuery query, Prepared.Planned p,
             boolean streaming, List<SqlExpr.PlanParam> slots, ObjectSites sites) {
         return lowerer(query, p.body(), p.env(), streaming, slots, sites);
@@ -475,7 +471,7 @@ public final class ProductStatements {
         // the one equality: a comparison across types refused by name, as the planner's door refuses it (B3 step 5a's
         // review, M2, 2026-11-25)
         com.legend.compiler.spec.CrossTypeComparisons.refuse(query.body());
-        Statement s = prepare(query, query.body(), runtime, null, Set.of(), style);
+        Statement s = prepare(query, query.body(), runtime, null, style);
         Prepared.Planned p = planned(s);
         return lower(query, p, false, List.of(), new ObjectSites());
     }

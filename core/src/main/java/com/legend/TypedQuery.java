@@ -220,7 +220,7 @@ public final class TypedQuery {
      *  pure/v1's generatePlan, at the edge). */
     public com.legend.plan.QueryPlan plan(@com.legend.base.Nullable String runtime,
             com.legend.database.PlanStyle style) {
-        com.legend.executionplan.ExecutionPlan plan = executionPlan(runtime, java.util.Set.of(), style);
+        com.legend.executionplan.ExecutionPlan plan = executionPlan(runtime, style);
         if (!plan.answers() || !plan.sendsTheAnswer() || plan.root() instanceof com.legend.executionplan.ExecutionPlan.Sequence) {
             throw new com.legend.error.NotImplementedException("a text plan is the statement that answers, and this"
                     + " query's execution plan " + (!plan.answers() ? "answers nothing"
@@ -243,29 +243,24 @@ public final class TypedQuery {
 
     /** The query's TYPED execution plan for {@code runtime} (docs/RESULT_BOUNDARY_PROGRAM_2026_10_26.md §5, step 1):
      *  every statement final for its target, its answer typed rows read by the plan's column facts (a relation's rows,
-     *  a value's elements, a graph fetch's objects), no output format in it -- a writer at the edge spells them. */
+     *  a value's elements, a graph fetch's objects), no output format in it -- a writer at the edge spells them. The
+     *  one planning entry of a product query (slice 5, 2026-11-09: the door's and pure/v1's own copies of these lines
+     *  are gone): planned under the wall's planning scope (THE WALL's rule 2: no session opens and no run starts while
+     *  it is planned), and, where the test lanes ask ({@code -Dlegend.plan.roundtrip=true}, every junit lane:
+     *  tools/junit/defs.bzl), refused if it does not survive its JSON (G11) -- a product query pays nothing for the
+     *  check. (Its overloads under legend-engine's execution feature flags, {@code executionPlan(String, Set<Feature>)}
+     *  and {@code executionPlan(String, Set<Feature>, PlanStyle)}: deleted 2026-12-06, B1b of the one-edition program
+     *  -- the flags a program's code writes are settled by the type-checker, OfTheDatabase, and no door carries any.) */
     public com.legend.executionplan.ExecutionPlan executionPlan(@com.legend.base.Nullable String runtime) {
-        return executionPlan(runtime, java.util.Set.of());
+        return planned(runtime, false, com.legend.database.PlanStyle.PRODUCT);
     }
 
-    /** {@link #executionPlan(String)} under the engine's execution feature flags ({@code features}: facts of the
-     *  program the planner settles into the functions they make of legend-engine's calls, OfTheDatabase; a flag nothing
-     *  consumes is refused by name, Feature.answered). The one planning entry of a
-     *  product query (slice 5, 2026-11-09: the door's and pure/v1's own copies of these lines are gone): planned under
-     *  the wall's planning scope (THE WALL's rule 2: no session opens and no run starts while it is planned), and, where
-     *  the test lanes ask ({@code -Dlegend.plan.roundtrip=true}, every junit lane: tools/junit/defs.bzl), refused if
-     *  it does not survive its JSON (G11) -- a product query pays nothing for the check. */
-    public com.legend.executionplan.ExecutionPlan executionPlan(@com.legend.base.Nullable String runtime,
-            java.util.Set<com.legend.platform.Feature> features) {
-        return planned(runtime, features, false, com.legend.database.PlanStyle.PRODUCT);
-    }
-
-    /** {@link #executionPlan(String, Set)} with its statements written in {@code dialects}' dialects: THE SPELLING
+    /** {@link #executionPlan(String)} with its statements written in {@code dialects}' dialects: THE SPELLING
      *  HOOK (phase D's D1.0) -- the compatibility edge's ({@code com.legend.edge.PureText}), for the harnesses and
      *  routes that answer upstream's texts. The product's own doors plan with the product's dialects, above. */
     public com.legend.executionplan.ExecutionPlan executionPlan(@com.legend.base.Nullable String runtime,
-            java.util.Set<com.legend.platform.Feature> features, com.legend.database.PlanStyle style) {
-        return planned(runtime, features, false, style);
+            com.legend.database.PlanStyle style) {
+        return planned(runtime, false, style);
     }
 
     /** The query planned as the server runs it (legend-engine's {@code pure/v1/execution/execute}): its target names
@@ -273,21 +268,20 @@ public final class TypedQuery {
      *  ({@code ExecutionPlan.Project}). Every other road plans {@link #executionPlan}: the database itself (the full
      *  audit, 2026-11-09). */
     public com.legend.executionplan.ExecutionPlan projectPlan(@com.legend.base.Nullable String runtime) {
-        return planned(runtime, java.util.Set.of(), true, com.legend.database.PlanStyle.PRODUCT);
+        return planned(runtime, true, com.legend.database.PlanStyle.PRODUCT);
     }
 
     /** {@link #projectPlan(String)} with its statements written in {@code dialects}' dialects (the spelling hook,
      *  D1.0: pure/v1's upstream routes, the edge's). */
     public com.legend.executionplan.ExecutionPlan projectPlan(@com.legend.base.Nullable String runtime,
             com.legend.database.PlanStyle style) {
-        return planned(runtime, java.util.Set.of(), true, style);
+        return planned(runtime, true, style);
     }
 
     private com.legend.executionplan.ExecutionPlan planned(@com.legend.base.Nullable String runtime,
-            java.util.Set<com.legend.platform.Feature> features, boolean projectDatabase,
-            com.legend.database.PlanStyle style) {
+            boolean projectDatabase, com.legend.database.PlanStyle style) {
         try (var planning = com.legend.base.RunScope.plans("a query")) {
-            com.legend.executionplan.ExecutionPlan plan = PlanMaker.plan(this, runtime, features, projectDatabase,
+            com.legend.executionplan.ExecutionPlan plan = PlanMaker.plan(this, runtime, projectDatabase,
                     style);
             com.legend.planner.PlanningObserver seen = com.legend.planner.PlanningObserver.installed();
             if (seen != null) {

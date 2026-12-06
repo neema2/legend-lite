@@ -6,11 +6,9 @@ package com.legend.planner;
 import com.legend.Compiler;
 import com.legend.TypedQuery;
 import com.legend.lowering.ObjectSites;
-import com.legend.platform.Feature;
 import com.legend.sql.SqlExpr;
 
 import java.util.List;
-import java.util.Set;
 
 /**
  * A QUERY LOWERED FOR A TEST TO READ ITS TREE (the user's ruling of 2026-11-13, option (b)): what TypedQuery.lower and
@@ -31,7 +29,7 @@ public final class Lowered {
      *  checked against its connections, lowered (I) -- every planning step, no database. {@code streaming}: the
      *  streaming graph root (one json_object per row). */
     public static Compiler.LoweredQuery lower(TypedQuery query, String runtime, boolean streaming) {
-        return lower(query, runtime, streaming, List.of(), Set.of());
+        return lower(query, runtime, streaming, List.of());
     }
 
     /** {@link #lower(TypedQuery, String, boolean)} planned under {@code style} (the audit's J3, 2026-11-17: a root's
@@ -39,7 +37,7 @@ public final class Lowered {
     public static Compiler.LoweredQuery lower(TypedQuery query, String runtime, boolean streaming,
             com.legend.database.PlanStyle style) {
         QueryDoor.refuseRawSql(query);
-        ProductStatements.Statement s = ProductStatements.prepare(query, query.body(), runtime, null, Set.of(), style);
+        ProductStatements.Statement s = ProductStatements.prepare(query, query.body(), runtime, null, style);
         Prepared.Planned p = ProductStatements.planned(s);
         return new Compiler.LoweredQuery(ProductStatements.lower(query, p, streaming, List.of(),
                 new ObjectSites()), p.body().get(p.body().size() - 1), query.context());
@@ -47,10 +45,10 @@ public final class Lowered {
 
     /** {@link #lower(TypedQuery, String, boolean)} with the query's declared parameters as {@code slots}. */
     public static Compiler.LoweredQuery lower(TypedQuery query, String runtime, boolean streaming,
-            List<SqlExpr.PlanParam> slots, Set<Feature> features) {
+            List<SqlExpr.PlanParam> slots) {
         // the product's raw-SQL refusal first, as its doors and the seed's entry refuse (the C4 audit's M5, 2026-11-13)
         QueryDoor.refuseRawSql(query);
-        ProductStatements.Statement s = ProductStatements.prepare(query, query.body(), runtime, null, features,
+        ProductStatements.Statement s = ProductStatements.prepare(query, query.body(), runtime, null,
                 com.legend.database.PlanStyle.PRODUCT);
         Prepared.Planned p = ProductStatements.planned(s);
         return new Compiler.LoweredQuery(ProductStatements.lower(query, p, streaming, slots,

@@ -143,8 +143,7 @@ class LeanSqlCorpusTest {
         // audit of L8, finding 5: whatever door a lane names)
         return com.legend.compat.Harness.CORPUS.byDefault().dressed(
                 new com.legend.testdoor.ExecuteOptions(com.legend.testexecutionplan.NoEdge.NONE,
-                com.legend.executionplan.DataStores.resources(Corpus.RELATIONAL.getParent().getParent()),
-                java.util.Set.of()).withJudgeMode(mode), com.legend.compat.Harness.CORPUS);
+                com.legend.executionplan.DataStores.resources(Corpus.RELATIONAL.getParent().getParent())).withJudgeMode(mode), com.legend.compat.Harness.CORPUS);
     }
 
     @Test

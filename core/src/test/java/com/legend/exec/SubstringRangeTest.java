@@ -6,13 +6,11 @@ package com.legend.exec;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-import com.legend.platform.Feature;
 import com.legend.testbackend.TestBackends;
 import com.legend.testing.Lean;
 
 import java.sql.Connection;
 import java.util.List;
-import java.util.Set;
 
 import org.junit.jupiter.api.Test;
 
@@ -70,7 +68,10 @@ class SubstringRangeTest {
         }
     }
 
-    private static final Set<Feature> FLAGGED = Set.of(Feature.CORRECT_SQL_SUBSTRING_INDEXING);
+    /** The query's own flag (withFeatureFlags, which the type-checker settles; the door's flags went with B1b of the
+     *  one-edition program, 2026-12-06). */
+    private static final String FLAGGED = "->meta::pure::executionPlan::featureFlag::withFeatureFlags("
+            + "meta::pure::executionPlan::features::Feature.CORRECT_SQL_SUBSTRING_INDEXING)";
 
     /** The four out-of-range calls: a start below 0; an end past the length (8); an end before the start; the
      *  1-argument form past the end. */
@@ -91,14 +92,14 @@ class SubstringRangeTest {
                 // substring under CORRECT_SQL_SUBSTRING_INDEXING: the flag selects the same rule
                 try (Connection c = backend.open()) {
                     var e = assertThrows(com.legend.error.DataError.class, () -> Lean.run(model,
-                            "|'Meridian'->substring" + range, "p::RT", c, FLAGGED),
+                            "|'Meridian'->substring" + range + FLAGGED, "p::RT", c),
                             backend.type() + ": flagged substring" + range);
                     assertEquals(com.legend.error.ErrorKind.SUBSTRING_OUT_OF_RANGE, e.kind(),
                             backend.type() + ": flagged substring" + range);
                 }
             }
             try (Connection c = backend.open()) {
-                assertEquals("eri", Lean.run(model, "|'Meridian'->substring(1, 4)", "p::RT", c, FLAGGED).one(),
+                assertEquals("eri", Lean.run(model, "|'Meridian'->substring(1, 4)" + FLAGGED, "p::RT", c).one(),
                         String.valueOf(backend.type()));
             }
         }

@@ -78,8 +78,7 @@ public final class CastCaseCensus {
                             m -> Compiler.compileModel(LeanSqlBaseline.withRuntime(m, type))), expression);
                     // TypedQuery.lower left the root (main's 795a7b8af5, the user's ruling of 2026-11-13, option (b)):
                     // the test-side Lowered lowers it step by step as it did
-                    SqlQuery lowered = com.legend.planner.Lowered.lower(q, StorelessRuntime.RUNTIME, false, List.of(),
-                            java.util.Set.of(com.legend.platform.Feature.CORRECT_SQL_SUBSTRING_INDEXING)).plan();
+                    SqlQuery lowered = com.legend.planner.Lowered.lower(q, StorelessRuntime.RUNTIME, false, List.of()).plan();
                     passed = com.legend.sql.dialect.PassedTrees.passed(dialect, lowered);
                 } catch (RuntimeException | StackOverflowError e) {
                     continue;   // a case refused at planning (the size baseline counts those)
@@ -175,7 +174,7 @@ public final class CastCaseCensus {
                     TypedQuery q = Compiler.query(Compiler.compileModel(LeanSqlBaseline.withRuntime(
                             ((Json.Str) c.get("model")).value(), type)), ((Json.Str) c.get("expression")).value());
                     passed = com.legend.sql.dialect.PassedTrees.passed(dialect, com.legend.planner.Lowered.lower(q,
-                            StorelessRuntime.RUNTIME, false, List.of(), java.util.Set.of(com.legend.platform.Feature.CORRECT_SQL_SUBSTRING_INDEXING))
+                            StorelessRuntime.RUNTIME, false, List.of())
                             .plan());
                 } catch (RuntimeException | StackOverflowError e) {
                     continue;

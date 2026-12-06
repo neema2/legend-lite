@@ -6,12 +6,10 @@ package com.legend;
 
 import com.legend.testing.Lean;
 import com.legend.testbackend.TestBackends;
-import com.legend.platform.Feature;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import java.sql.Connection;
-import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -55,7 +53,10 @@ class SubstrIndexingTest {
             }
             """;
 
-    private static final Set<Feature> CORRECTED = Set.of(Feature.CORRECT_SQL_SUBSTRING_INDEXING);
+    /** The query's own flag (withFeatureFlags, which the type-checker settles; the door's flags went with B1b of the
+     *  one-edition program, 2026-12-06). */
+    private static final String CORRECTED = "->meta::pure::executionPlan::featureFlag::withFeatureFlags("
+            + "meta::pure::executionPlan::features::Feature.CORRECT_SQL_SUBSTRING_INDEXING)";
 
     @Test
     @DisplayName("substr and substring are Pure's, corrected with or without the flag")
@@ -72,10 +73,10 @@ class SubstrIndexingTest {
                     "|'the quick brown fox'->substring(4, 9)", "t::RT", c)));
             // … and the same under the flag
             assertEquals("quick", scalar(Lean.run(MODEL,
-                    "|'the quick brown fox'->substring(4, 9)", "t::RT", c, CORRECTED)));
+                    "|'the quick brown fox'->substring(4, 9)" + CORRECTED, "t::RT", c)));
             // the flag never changes substr
             assertEquals("quick", scalar(Lean.run(MODEL,
-                    "|'the quick brown fox'->substr(4, 9)", "t::RT", c, CORRECTED)));
+                    "|'the quick brown fox'->substr(4, 9)" + CORRECTED, "t::RT", c)));
         }
     }
 

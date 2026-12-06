@@ -165,7 +165,7 @@ class PureRelationTextParityTest {
         com.legend.Execution.run(lifted.relation().withOptions(Lean.TEST_OPTIONS), StorelessRuntime.RUNTIME,
                 com.legend.exec.SessionSource.given(com.legend.testbackend.TestSessions.over(c)),
                 com.legend.exec.PlanSessions.of(com.legend.testbackend.TestSessions.over(c)),
-                com.legend.exec.ProductRun.Establish.DECLARED_SETUP, java.util.Set.of(), PureText.EDGE_CONNECTION,
+                com.legend.exec.ProductRun.Establish.DECLARED_SETUP, PureText.EDGE_CONNECTION,
                 new com.legend.result.Output.Rows(lifted.writer(text::add)), com.legend.result.Batcher.DEFAULT_CAPACITY);
         if (text.size() != 1) {
             throw new IllegalStateException("the printer answered " + text.size() + " texts");
@@ -187,7 +187,7 @@ class PureRelationTextParityTest {
                 StorelessRuntime.RUNTIME,
                 com.legend.exec.SessionSource.given(com.legend.testbackend.TestSessions.over(c)),
                 com.legend.exec.PlanSessions.of(com.legend.testbackend.TestSessions.over(c)),
-                com.legend.exec.ProductRun.Establish.DECLARED_SETUP, java.util.Set.of(), PureText.EDGE_CONNECTION,
+                com.legend.exec.ProductRun.Establish.DECLARED_SETUP, PureText.EDGE_CONNECTION,
                 new com.legend.result.Output.Rows(new PureRelationTextWriter(form, text::add)),
                 com.legend.result.Batcher.DEFAULT_CAPACITY);
         if (text.size() != 1) {

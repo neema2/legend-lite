@@ -18,7 +18,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.sql.Connection;
 import java.util.List;
-import java.util.Set;
 
 /**
  * THE PRODUCT'S ANSWERS, SNAPPED (a measurement, never a gate; O2's step 3, the orchestrator's condition (b),
@@ -48,8 +47,7 @@ class AnswerSnapshotTest {
                     TypedQuery q = Compiler.query(Compiler.compileModel(
                             LeanSqlBaseline.withRuntime(model, backend.type())), expression);
                     family = LeanSqlBaseline.family(q);
-                    ExecutionPlan plan = q.executionPlan(StorelessRuntime.RUNTIME,
-                            Set.of(com.legend.platform.Feature.CORRECT_SQL_SUBSTRING_INDEXING));
+                    ExecutionPlan plan = q.executionPlan(StorelessRuntime.RUNTIME);
                     StringWriter w = new StringWriter();
                     try (Connection conn = backend.open()) {
                         java.util.UUID run = java.util.UUID.randomUUID();

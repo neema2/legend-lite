@@ -77,8 +77,7 @@ class DoorParityCorpusTest {
      *  proof compares (its appeal legs are the plan's extensions, uncompared: {@code DoorParity.UNCOMPARED}). */
     private static com.legend.testdoor.ExecuteOptions options() {
         return new com.legend.testdoor.ExecuteOptions(com.legend.testexecutionplan.NoEdge.NONE,
-                com.legend.executionplan.DataStores.resources(Corpus.RELATIONAL.getParent().getParent()),
-                java.util.Set.of()).withJudgeMode(com.legend.testplan.PlanningOptions.JudgeMode.HOST);
+                com.legend.executionplan.DataStores.resources(Corpus.RELATIONAL.getParent().getParent())).withJudgeMode(com.legend.testplan.PlanningOptions.JudgeMode.HOST);
     }
 
     @Test

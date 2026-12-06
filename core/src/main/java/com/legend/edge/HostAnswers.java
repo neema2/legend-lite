@@ -319,8 +319,7 @@ public final class HostAnswers {
                 throw new com.legend.error.NotImplementedException("a host runs one statement, and this query ends in"
                         + " a print, which the door prints from the relation's rows; legend-lite's server runs it");
             }
-            com.legend.executionplan.ExecutionPlan plan = hosted.query().executionPlan(hosted.runtime(),
-                    java.util.Set.of(), style);
+            com.legend.executionplan.ExecutionPlan plan = hosted.query().executionPlan(hosted.runtime(), style);
             if (!(plan.root() instanceof com.legend.executionplan.ExecutionPlan.TdsResult result)) {
                 throw new com.legend.error.NotImplementedException("a host runs one statement, and this query's plan "
                         + "is not one (" + plan.root().getClass().getSimpleName() + ": a pivot whose columns the data "

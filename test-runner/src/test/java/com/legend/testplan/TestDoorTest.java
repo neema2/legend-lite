@@ -55,7 +55,7 @@ class TestDoorTest {
     void aBodyIsOneProgramWhoseTargetCarriesNoSetup() {
         TypedQuery body = Compiler.query(Compiler.compileModel(SEEDED),
                 "|x::Firm.all()->project([f|$f.name], ['name'])");
-        ExecutionPlan test = productPlan(body, "x::RT", Set.of());
+        ExecutionPlan test = productPlan(body, "x::RT");
         PlanRoundTrip.assertRoundTrips(test, "a body through the test door");
         ExecutionPlan.Sequence seq = assertInstanceOf(ExecutionPlan.Sequence.class, test.root());
         assertEquals(2, seq.steps().size(), seq.steps().toString());
@@ -82,7 +82,7 @@ class TestDoorTest {
                 + " ^meta::external::store::relational::runtime::TestDatabaseConnection("
                 + "type=meta::relational::runtime::DatabaseType.DuckDB), 0, 1000);\n"
                 + read + ";}");
-        ExecutionPlan plan = productPlan(body, "x::RT", Set.of());
+        ExecutionPlan plan = productPlan(body, "x::RT");
         PlanRoundTrip.assertRoundTrips(plan, "seeds, an effect, seeds again");
         List<ExecutionPlan.Node> steps = assertInstanceOf(ExecutionPlan.Sequence.class, plan.root()).steps();
         assertEquals(List.of("Load", "Effect", "Load", "TdsResult"),
@@ -135,7 +135,7 @@ class TestDoorTest {
                 "{|let x = 1; assertEquals(1, $x);}");
         assertEquals("an assert on the test door's program road: not planned yet (the test-is-the-product plan's"
                 + " M6-M8: an assert its judge planned no verdict step for)", assertThrows(NotImplementedException.class,
-                        () -> productPlan(body, StorelessRuntime.RUNTIME, Set.of())).getMessage());
+                        () -> productPlan(body, StorelessRuntime.RUNTIME)).getMessage());
     }
 
     private static final String CONN = "{| let c = ^meta::external::store::relational::runtime::TestDatabaseConnection("
@@ -144,7 +144,7 @@ class TestDoorTest {
 
     private static ExecutionPlan storeless(String body) {
         ExecutionPlan plan = productPlan(Compiler.query(Compiler.compileModel(StorelessRuntime.with("",
-                Databases.PLATFORM)), body), StorelessRuntime.RUNTIME, Set.of());
+                Databases.PLATFORM)), body), StorelessRuntime.RUNTIME);
         PlanRoundTrip.assertRoundTrips(plan, body);
         return plan;
     }
@@ -152,8 +152,8 @@ class TestDoorTest {
     /** {@code body}'s test plan as the product's plan of its steps (these bodies hold no verdict step: a test plan's
      *  product steps and frame runs alone, the plan-as-data design's step 3, 2026-11-08), the test plan read back from
      *  its JSON as written. */
-    private static ExecutionPlan productPlan(TypedQuery body, String runtime, Set<com.legend.platform.Feature> features) {
-        com.legend.testexecutionplan.TestPlan test = TestDoor.plan(body, runtime, features);
+    private static ExecutionPlan productPlan(TypedQuery body, String runtime) {
+        com.legend.testexecutionplan.TestPlan test = TestDoor.plan(body, runtime);
         assertEquals(test, com.legend.testexecutionplan.TestPlanJson.read(
                 com.legend.testexecutionplan.TestPlanJson.write(test)), "the test plan reads back as written");
         List<ExecutionPlan.Node> nodes = new java.util.ArrayList<>();
@@ -319,7 +319,7 @@ class TestDoorTest {
     void aFrameLetIsRunAtTheLetAndReadAfter() throws Exception {
         TypedQuery body = Compiler.query(Compiler.compileModel(DUCK), "{| let r = " + RUN + ";\n"
                 + "$r.values->filter(x|$x.name == 'Acme');}");
-        ExecutionPlan plan = productPlan(body, "x::RT", Set.of());
+        ExecutionPlan plan = productPlan(body, "x::RT");
         PlanRoundTrip.assertRoundTrips(plan, "a frame let");
         List<ExecutionPlan.Node> steps = assertInstanceOf(ExecutionPlan.Sequence.class, plan.root()).steps();
         assertEquals(List.of("Load", "Check", "TdsResult"),
@@ -337,7 +337,7 @@ class TestDoorTest {
     void anActivitysCommentIsTheStampOfTheRunBoundWhenThePlanRuns() throws Exception {
         TypedQuery body = Compiler.query(Compiler.compileModel(DUCK), "{| let r = " + RUN + ";\n"
                 + "$r.activities->at(0)->cast(@meta::relational::mapping::RelationalActivity).comment;}");
-        ExecutionPlan plan = productPlan(body, "x::RT", Set.of());
+        ExecutionPlan plan = productPlan(body, "x::RT");
         PlanRoundTrip.assertRoundTrips(plan, "an activity's comment");
         ExecutionPlan.TdsResult answer = assertInstanceOf(ExecutionPlan.TdsResult.class,
                 assertInstanceOf(ExecutionPlan.Sequence.class, plan.root()).steps().get(2));
@@ -360,7 +360,7 @@ class TestDoorTest {
     void aFrameReadTwiceInAStatementIsItsCteAndReadOncePasted() throws Exception {
         TypedQuery twice = Compiler.query(Compiler.compileModel(DUCK), "{| let r = " + RUN + ";\n"
                 + "$r.values->filter(x|$x.name == 'Acme')->concatenate($r.values);}");
-        ExecutionPlan plan = productPlan(twice, "x::RT", Set.of());
+        ExecutionPlan plan = productPlan(twice, "x::RT");
         PlanRoundTrip.assertRoundTrips(plan, "a frame read twice");
         String sql = plan.answerSql().statement();
         assertTrue(sql.startsWith("WITH frame_r AS"), sql);
@@ -372,7 +372,7 @@ class TestDoorTest {
         }
         TypedQuery once = Compiler.query(Compiler.compileModel(DUCK), "{| let r = " + RUN + ";\n"
                 + "$r.values->filter(x|$x.name == 'Acme');}");
-        String pasted = productPlan(once, "x::RT", Set.of()).answerSql().statement();
+        String pasted = productPlan(once, "x::RT").answerSql().statement();
         assertFalse(pasted.contains("frame_r"), pasted);
     }
 
@@ -380,7 +380,7 @@ class TestDoorTest {
      *  nothing still seeds (the walk establishes a statement's contexts before any statement). */
     @Test
     void aConstantOnASeededRuntimeSeedsAndAnswers() throws Exception {
-        ExecutionPlan plan = productPlan(Compiler.query(Compiler.compileModel(DUCK), "|'x'"), "x::RT", Set.of());
+        ExecutionPlan plan = productPlan(Compiler.query(Compiler.compileModel(DUCK), "|'x'"), "x::RT");
         List<ExecutionPlan.Node> steps = assertInstanceOf(ExecutionPlan.Sequence.class, plan.root()).steps();
         assertEquals(List.of("Load", "Constant"), steps.stream().map(n -> n.getClass().getSimpleName()).toList());
         try (Connection c = TestBackends.platform().open()) {
@@ -395,7 +395,7 @@ class TestDoorTest {
         TypedQuery body = Compiler.query(Compiler.compileModel(DUCK), "{| let r = " + RUN + ";\n"
                 + "$r.values->filter(x|$x.name == $r.activities->at(0)"
                 + "->cast(@meta::relational::mapping::RelationalActivity).sql);}");
-        String sql = productPlan(body, "x::RT", Set.of()).answerSql().statement();
+        String sql = productPlan(body, "x::RT").answerSql().statement();
         assertFalse(sql.contains("frame_r"), sql);
     }
 
@@ -405,7 +405,7 @@ class TestDoorTest {
         TypedQuery body = Compiler.query(Compiler.compileModel(DUCK), "{| let r = " + RUN + ";\n"
                 + "$r.activities->at(0)->cast(@meta::relational::mapping::RelationalActivity).comment;}");
         List<ExecutionPlan.Node> steps = assertInstanceOf(ExecutionPlan.Sequence.class,
-                productPlan(body, "x::RT", Set.of()).root()).steps();
+                productPlan(body, "x::RT").root()).steps();
         assertEquals("#stamp0", ((ExecutionPlan.Check) steps.get(1)).sql().stamp(), "the comment's reader reads it");
     }
 
@@ -423,7 +423,7 @@ class TestDoorTest {
                 }
                 """;
         ExecutionPlan plan = productPlan(Compiler.query(Compiler.compileModel(model),
-                "{| x::comment();\nx::comment();}"), "x::RT", Set.of());
+                "{| x::comment();\nx::comment();}"), "x::RT");
         PlanRoundTrip.assertRoundTrips(plan, "a helper's inline run, twice");
         List<ExecutionPlan.Node> steps = assertInstanceOf(ExecutionPlan.Sequence.class, plan.root()).steps();
         ExecutionPlan.Sql first = assertInstanceOf(ExecutionPlan.Check.class, steps.get(1)).sql();
@@ -457,7 +457,7 @@ class TestDoorTest {
         TypedQuery body = Compiler.query(Compiler.compileModel(model), "{| let r = meta::pure::router::execute("
                 + "|x::Firm.all()->project([f|$f.name], ['name']), x::M, " + runtime + ", []);\n$r.values;}");
         List<ExecutionPlan.Node> steps = assertInstanceOf(ExecutionPlan.Sequence.class,
-                productPlan(body, "x::RT", Set.of()).root()).steps();
+                productPlan(body, "x::RT").root()).steps();
         String run = steps.stream().filter(ExecutionPlan.Check.class::isInstance)
                 .map(n -> ((ExecutionPlan.Check) n).sql().statement()).findFirst().orElseThrow();
         assertTrue(run.contains("FIRM_R"), run);
@@ -485,7 +485,7 @@ class TestDoorTest {
                 + "|x::Firm.all()->project([f|$f.name], ['name'])->from(x::M, x::RT), x::M, " + runtime + ", []);\n"
                 + "$r.values;}");
         List<ExecutionPlan.Node> steps = assertInstanceOf(ExecutionPlan.Sequence.class,
-                productPlan(body, "x::RT", Set.of()).root()).steps();
+                productPlan(body, "x::RT").root()).steps();
         String run = steps.stream().filter(ExecutionPlan.Check.class::isInstance)
                 .map(n -> ((ExecutionPlan.Check) n).sql().statement()).findFirst().orElseThrow();
         assertTrue(run.contains("FIRM_R"), run);
@@ -509,7 +509,7 @@ class TestDoorTest {
                 + " [^meta::pure::alloy::connections::TableNameMapper(from = 'FIRM', to = 'FIRM_R', schema ="
                 + " ^meta::pure::alloy::connections::SchemaNameMapper(from = 'default', to = 'default'))])]))))";
         TypedQuery query = Compiler.query(Compiler.compileModel(model), renamed);
-        String test = productPlan(query, "x::RT", Set.of()).answerSql().statement();
+        String test = productPlan(query, "x::RT").answerSql().statement();
         assertTrue(test.contains("FIRM_R"), test);
         assertEquals(test, query.executionPlan("x::RT").answerSql().statement(), "one road: the query door's own");
     }

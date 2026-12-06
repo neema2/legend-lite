@@ -969,8 +969,10 @@ final class ArchitectureTest {
             // SYSTEM_PLANNER_ENTRIES since step 9's S6, count 8, 2026-11-30: a path move; this list is the core's
             // callers' and the hosts' doors', which the core's run reads)
             // the query door, from the root's TypedQuery: a query's plan (QueryDoor first), its runtime, its parameters
-            // its plan style the fifth parameter (phase D's D1.0: the product's or the edge's; merged 2026-11-15)
-            "planner.PlanMaker#plan(com.legend.TypedQuery, java.lang.String, java.util.Set, boolean, "
+            // its plan style the fifth parameter (phase D's D1.0: the product's or the edge's; merged 2026-11-15), the
+            // fourth since 2026-12-06 (its java.util.Set of legend-engine's flags deleted by B1b of the one-edition
+            // program -- the carriers of the flags deleted, the flags settled by the type-checker; a re-key)
+            "planner.PlanMaker#plan(com.legend.TypedQuery, java.lang.String, boolean, "
                     + "com.legend.database.PlanStyle)", "com.legend.TypedQuery",
             "planner.PlanMaker#runtimeOf(com.legend.TypedQuery, java.lang.String)", "com.legend.TypedQuery",
             "planner.QueryParameters$Declared#<init>(java.lang.String, com.legend.compiler.element.type.Type, "

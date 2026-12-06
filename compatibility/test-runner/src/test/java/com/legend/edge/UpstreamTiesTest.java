@@ -118,7 +118,7 @@ class UpstreamTiesTest {
     private static final List<Door> UPSTREAMS = List.of(Door.LEGEND_PURE, Door.LEGEND_ENGINE, Door.LEGEND_ENGINE_PCT);
 
     private static ExecutionPlan plan(Door door, String query) {
-        return door.admitted(Compiler.query(CONTEXT, query)).executionPlan("s::RT", java.util.Set.of(), door.style);
+        return door.admitted(Compiler.query(CONTEXT, query)).executionPlan("s::RT", door.style);
     }
 
     /** {@code query}'s answer at {@code door}, each value with its type. */
@@ -417,12 +417,12 @@ class UpstreamTiesTest {
                 "[1.5, 2.5]->contains($x.n)", "$x.n < $x.m", "$x.n <= $x.m", "$x.n > $x.m", "$x.n >= $x.m")) {
             String query = "|u::Loose.all()->filter(x|" + compared + ")->project(~[n: x|$x.n])";
             RuntimeException refused = assertThrows(RuntimeException.class, () -> Door.LITE.admitted(
-                    Compiler.query(LOOSE, query)).executionPlan("s::RT", java.util.Set.of(), Door.LITE.style), query);
+                    Compiler.query(LOOSE, query)).executionPlan("s::RT", Door.LITE.style), query);
             assertTrue(String.valueOf(refused.getMessage()).contains("the types of the columns its two sides read"),
                     query + ": " + refused.getMessage());
             for (Door door : UPSTREAMS) {
                 org.junit.jupiter.api.Assertions.assertNotNull(door.admitted(Compiler.query(LOOSE, query))
-                        .executionPlan("s::RT", java.util.Set.of(), door.style), door + ": " + query);
+                        .executionPlan("s::RT", door.style), door + ": " + query);
             }
         }
     }
