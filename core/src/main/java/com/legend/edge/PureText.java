@@ -162,7 +162,7 @@ public final class PureText {
         // (an arm of its own for H2, given legend-engine's settings, until build 4, 2026-12-04: the settings are
         // connection data the product's owner hands its H2 dialect, Databases.dialect(type, settings))
         return com.legend.database.Databases.dialect(type,
-                com.legend.database.Databases.settings(ENGINE_CONNECTION_DATA));
+                com.legend.database.Databases.settings(ENGINE_CONNECTION_DATA.sessionSettings()));
     }
 
     // (H2, the edge's subclass that read legend-engine's settings from the style: gone with P8, 2026-12-02 -- the door's

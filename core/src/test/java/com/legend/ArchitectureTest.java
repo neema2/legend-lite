@@ -1876,7 +1876,7 @@ final class ArchitectureTest {
             // (LiteV1Api's exemption, 2026-11-15's M2, went 2026-11-16 with the P2 checkpoint audit's S3: its host plan
             // halves moved to the edge's HostAnswers, so it calls no door taking a style)
             .should().callMethodWhere(new com.tngtech.archunit.base.DescribedPredicate<
-                    com.tngtech.archunit.core.domain.JavaMethodCall>("a door taking a PlanStyle") {
+                    com.tngtech.archunit.core.domain.JavaMethodCall>("a door taking a connection data") {
                 @Override
                 public boolean test(com.tngtech.archunit.core.domain.JavaMethodCall call) {
                     return owners.contains(call.getTargetOwner().getFullName())
@@ -1884,7 +1884,7 @@ final class ArchitectureTest {
                                     t -> t.isEquivalentTo(com.legend.model.ConnectionData.class));
                 }
             })
-            .as("only the edge spells a plan upstream's way: the doors taking a PlanStyle are the edge's to call");
+            .as("only the edge spells a plan upstream's way: the doors taking connection data are the edge's to call");
     }
 
     /** The spelling-door rule fails on a product class calling such a door ({@code planner.PlantedDialect.Spells}, a
@@ -2538,7 +2538,7 @@ final class ArchitectureTest {
             for (com.tngtech.archunit.core.domain.JavaFieldAccess a : c.getFieldAccessesFromSelf()) {
                 // (compatibility's classes, which the system's run of this rule imports too, plan with the same data at
                 // the harness's and the project's doors: outside the core and the hosts' doors this rule holds)
-                if (a.getTargetOwner().getName().equals("com.legend.edge.PureText") && a.getName().equals("EDGE_CONNECTION")
+                if (a.getTargetOwner().getName().equals("com.legend.edge.PureText") && a.getName().equals("ENGINE_CONNECTION_DATA")
                         && !a.getOriginOwner().getName().startsWith("com.legend.edge.PureText")
                         && !a.getOriginOwner().getPackageName().equals("com.legend.compat")) {
                     callers.add(a.getOriginOwner().getName().replaceAll("\\$.*$", ""));

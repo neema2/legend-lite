@@ -62,14 +62,16 @@ public record ConnectionDefinition(
      *  people use - why dont we have a cheap version of that in the product too"): an element's path, or, for a
      *  connection written inside a runtime (no element of its own, hoisted under the reserved {@code runtime$store$id}
      *  name), where the runtime writes it -- {@code runtime[store: id]}, as its grammar does
-     *  ({@code connections: [ store: [ id: ... ] ]}). Never its details: no host, port, database, user or credential. */
-    public static String modelName(String qualifiedName) {
+     *  ({@code connections: [ store: [ id: ... ] ]}). Never its details: no host, port, database, user or credential.
+     *  Null for a connection a harness or a door made under a reserved name of its own (no project resolves it): an
+     *  object reference over it is refused by name ({@code Target.objectReferenceName}), never named some other way. */
+    public static @com.legend.base.Nullable String modelName(String qualifiedName) {
         String[] parts = qualifiedName.split("\\$", -1);
         if (parts.length == 1) {
             return qualifiedName;
         }
         if (parts.length != 3 || parts[0].isEmpty() || parts[1].isEmpty() || parts[2].isEmpty()) {
-            throw new IllegalStateException("a connection's reserved name is runtime$store$id: " + qualifiedName);
+            return null;
         }
         return parts[0] + "[" + parts[1] + ": " + parts[2] + "]";
     }

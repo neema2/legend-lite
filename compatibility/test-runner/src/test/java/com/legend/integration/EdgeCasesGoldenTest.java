@@ -162,7 +162,7 @@ class EdgeCasesGoldenTest {
             }
             if (lifted != null) {
                 List<String> text = new java.util.ArrayList<>();
-                try (java.sql.Connection c = backend.open(door.data())) {
+                try (java.sql.Connection c = backend.open(door.opens())) {
                     com.legend.Execution.run(lifted.relation().withConnectionData(door.data()), StorelessRuntime.RUNTIME,
                             com.legend.exec.SessionSource.given(com.legend.testbackend.TestSessions.over(c)),
                             com.legend.exec.PlanSessions.of(com.legend.testbackend.TestSessions.over(c)),

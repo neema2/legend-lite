@@ -103,7 +103,7 @@ class GeneratedTestDataPrintingTest {
             com.legend.testing.Lean.Door door)
             throws Exception {
         List<String> verdicts = new ArrayList<>();
-        try (Connection c = backend.open(door.data())) {   // the door's connection data's database (the audit's J22)
+        try (Connection c = backend.open(door.opens())) {   // the door's connection data's database (the audit's J22)
             try (Statement s = c.createStatement()) {
                 for (String sql : CsvSeed.sqls(CSV, "t::DB", ctx, backend.dialect())) {
                     s.execute(sql);

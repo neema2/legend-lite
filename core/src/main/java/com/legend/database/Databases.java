@@ -94,9 +94,10 @@ public final class Databases {
                 .map(s -> new SqlDialect.Setting(s.name(), s.value())).toList();
     }
 
-    /** {@link #settings(java.util.List)} of {@code data}'s. */
-    public static java.util.List<SqlDialect.Setting> settings(com.legend.model.ConnectionData data) {
-        return settings(data.sessionSettings());
+    /** The dialect a statement on {@code type} is written in beside a query on {@code on}: that database's own, on the
+     *  session settings of {@code on}'s connection (a statement routed to a catalog beside the body's database). */
+    public static SqlDialect dialect(DatabaseType type, Target on) {
+        return dialect(type, settings(on.sessionSettings()));
     }
 
     /** The dialect a query on {@code type} is planned and executed with, on a connection whose session settings are

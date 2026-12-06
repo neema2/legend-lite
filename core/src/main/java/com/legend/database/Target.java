@@ -52,7 +52,15 @@ public sealed interface Target {
         @Override
         public String objectReferenceName() {
             java.util.Set<String> names = new java.util.TreeSet<>();
-            connections.forEach(c -> names.add(c.data().objectReferenceName()));
+            for (ConnectionDefinition c : connections) {
+                String name = c.data().objectReferenceName();
+                if (name == null) {
+                    throw new com.legend.error.NotImplementedException("an object reference names the connection it was"
+                            + " read from by its model name, and the connection " + c.qualifiedName() + " has none a"
+                            + " project resolves");
+                }
+                names.add(name);
+            }
             if (names.size() != 1) {
                 throw new com.legend.error.NotImplementedException("an object reference names the connection it was read"
                         + " from, and this query's runtime binds connections of " + names.size() + " names " + names

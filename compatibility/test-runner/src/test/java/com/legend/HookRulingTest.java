@@ -204,11 +204,10 @@ class HookRulingTest {
      *  hook type -- a PlanStyle or a facet -- and runs the product's own pipeline with it is the designed hook entry, not
      *  edge work in the product (EdgeOnlyMembersTest reads this list; its members are not counted). Each checked to hold
      *  no legend-engine logic in its body, and pinned with its reason. */
-    static final Map<String, String> HOOK_ENTRIES = Map.ofEntries(
-            Map.entry("com.legend.Execution#runOnProjectDatabases(com.legend.TypedQuery, java.lang.String, java.lang.String, com.legend.model.ConnectionData, com.legend.result.Output)",
-                    "2026-11-18: a hook entry -- the product's own pipeline handed a PlanStyle, no legend-engine logic in its body (the orchestrator's ruling (6))"),
-            Map.entry("com.legend.TypedQuery#projectPlan(java.lang.String, com.legend.model.ConnectionData)",
-                    "2026-11-18: a hook entry -- the product's own pipeline handed a PlanStyle, no legend-engine logic in its body (the orchestrator's ruling (6))"));
+    static final Map<String, String> HOOK_ENTRIES = Map.ofEntries();
+            // (Execution#runOnProjectDatabases and TypedQuery#projectPlan handed a PlanStyle, the two hook entries of the
+            // orchestrator's ruling (6), 2026-11-18: deleted 2026-12-06 with PlanStyle -- a door hands its connection data
+            // with its query, TypedQuery.withConnectionData; a down move)
             // (PlanStyle#withWriters(PlanStyle$Writers), the style's hook entry, grown with build 4 of the one-edition
             // program, 2026-12-04, pending the user's word: gone with the setup-SQL build, 2026-12-05, the writers deleted; a down move)
             // (PlanStyle$TraceCell's constructor, a hook's own result type: gone 2026-12-03 with the trace cell, C05 of
@@ -299,7 +298,7 @@ class HookRulingTest {
                     found = java.util.Arrays.asList(m.getParameterTypes()).contains(com.legend.model.ConnectionData.class);
                 }
             }
-            org.junit.jupiter.api.Assertions.assertTrue(found, entry + " is a public method taking a PlanStyle");
+            org.junit.jupiter.api.Assertions.assertTrue(found, entry + " is a public method taking a door.s connection data");
         }
     }
 
@@ -487,8 +486,9 @@ class HookRulingTest {
         // (a database's settings: the connection's data since P8 of the one-edition proof, 2026-12-02, no two-form kind;
         // the lowering's forms, LoweringForms, gone 2026-12-03 with the kind, census C12d -- an object reference's
         // connection is the door's connection data, the product's none and legend-engine's door its tests' declared one)
-        assertTrue(ConnectionData.DECLARED.objectReferenceName().isEmpty(),
-                "the product's object reference names no connection (register S362)");
+        // the product's object reference names its connection by its model name (2026-12-06, the user's ruling on S362)
+        assertEquals("store::Conn", com.legend.model.ConnectionDefinition.modelName("store::Conn"));
+        assertEquals("app::RT[store::DB: c1]", com.legend.model.ConnectionDefinition.modelName("app::RT$store::DB$c1"));
         assertTrue(com.legend.edge.PureText.ENGINE_CONNECTION_DATA.objectReferenceName()
                         .startsWith("{\"_type\":\"RelationalDatabaseConnection\""),
                 "legend-engine's door names its tests' declared connection: "

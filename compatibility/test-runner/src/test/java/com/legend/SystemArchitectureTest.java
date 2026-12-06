@@ -334,10 +334,10 @@ class SystemArchitectureTest {
             // the GUARD stream's C.13-CI, which found the row changed with no note)
             "testplan.PlanningOptions#<init>(com.legend.testexecutionplan.Edge, com.legend.executionplan.DataStores, "
                     + "java.util.Set, com.legend.testplan.PlanningOptions$JudgeMode, "
-                    + "java.util.Set, com.legend.model.ConnectionData)",
+                    + "java.util.Set)",
             "com.legend.testdoor.ExecuteOptions",
-            // phase D's D1.0 (merged 2026-11-15): the test door's plan style, the product's or the edge's
-            "testplan.PlanningOptions#withStyle(com.legend.model.ConnectionData)", "com.legend.testdoor.ExecuteOptions",
+            // (phase D's D1.0 (merged 2026-11-15), the test door's plan style, PlanningOptions#withStyle and the
+            // constructor's style: deleted 2026-12-06 with PlanStyle, the user's "delete the code"; a down move)
             "testplan.PlanningOptions#edge()", "com.legend.testdoor.ExecuteOptions",
             "testplan.PlanningOptions#judgeMode()", "com.legend.testdoor.ExecuteOptions",
             // (testplan.PlanningOptions#judgingRules() gone 2026-11-18, train 17: the judging rules deleted)

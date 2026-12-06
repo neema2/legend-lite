@@ -1093,6 +1093,9 @@ class PlannerSurfaceTest {
             // 2026-12-02 (the one-edition proof's P4; landed with L3 under item 22 (3) of the plan of record): the editions its code is typed in, the query's
             // and each package's -- an option, as inEdition
             Map.entry("TypedQuery#inEditions(Editions)", List.of(OPTION)),
+            // 2026-12-06 (PlanStyle deleted, the user's "yes put settings on the connection"): a door's connection data
+            // overlaid on the query's connections -- data, as the style it replaces (an option)
+            Map.entry("TypedQuery#withConnectionData(ConnectionData)", List.of(OPTION)),
             // (TypedQuery#unchecked(): deleted 2026-12-06, B1a of the one-edition program -- an edition of no one's)
             Map.entry("TypedQuery#options()", List.of()),
             Map.entry("TypedQuery#context()", List.of()),
@@ -1239,6 +1242,7 @@ class PlannerSurfaceTest {
             Map.entry("TypedQuery#withOptions(Set<PlanOption>)", QueryRoad.PLANS_NOTHING),
             Map.entry("TypedQuery#inEdition(Edition)", QueryRoad.PLANS_NOTHING),
             Map.entry("TypedQuery#inEditions(Editions)", QueryRoad.PLANS_NOTHING),
+            Map.entry("TypedQuery#withConnectionData(ConnectionData)", QueryRoad.PLANS_NOTHING),
             // (TypedQuery#unchecked(): deleted 2026-12-06, B1a of the one-edition program -- an edition of no one's)
             Map.entry("TypedQuery#options()", QueryRoad.PLANS_NOTHING),
             Map.entry("TypedQuery#context()", QueryRoad.PLANS_NOTHING),

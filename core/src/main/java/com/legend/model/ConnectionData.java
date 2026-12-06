@@ -18,9 +18,10 @@ import java.util.Objects;
  * through the planner.
  *
  * @param sessionSettings      the session settings, in order; empty: the database's own as lite opens it
- * @param objectReferenceName  the connection's name in an object reference; empty: none
+ * @param objectReferenceName  the connection's name in an object reference; null where it has none a project resolves
+ *                             (a reference over it is refused by name)
  */
-public record ConnectionData(List<SessionSetting> sessionSettings, String objectReferenceName) {
+public record ConnectionData(List<SessionSetting> sessionSettings, @com.legend.base.Nullable String objectReferenceName) {
 
     /** One session setting of a connection's database, by name. */
     public record SessionSetting(String name, String value) {
@@ -32,10 +33,9 @@ public record ConnectionData(List<SessionSetting> sessionSettings, String object
 
     public ConnectionData {
         sessionSettings = List.copyOf(sessionSettings);
-        Objects.requireNonNull(objectReferenceName, "objectReferenceName");
     }
 
     /** No session settings of its own and no name: the product's session as lite opens one (a test's backend opens
      *  its sessions on it); never a declared connection's, which is named by its model name. */
-    public static final ConnectionData DECLARED = new ConnectionData(List.of(), "");
+    public static final ConnectionData DECLARED = new ConnectionData(List.of(), null);
 }

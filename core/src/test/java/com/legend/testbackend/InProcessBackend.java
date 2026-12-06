@@ -33,7 +33,7 @@ abstract class InProcessBackend implements TestBackend {
     public final Connection open(com.legend.model.ConnectionData style) throws SQLException {
         com.legend.executionplan.DatabaseType t = com.legend.planner.ConnectionPlans.type(type());
         com.legend.executionplan.ExecutionPlan.Target target = com.legend.planner.Targets.of(
-                new com.legend.executionplan.ExecutionPlan.Database.Platform(t, null), com.legend.database.Databases.dialect(type(), com.legend.database.Databases.settings(style)));
+                new com.legend.executionplan.ExecutionPlan.Database.Platform(t, null), com.legend.database.Databases.dialect(type(), com.legend.database.Databases.settings(style.sessionSettings())));
         Connection c = Connectors.of(t).openPrivate(target.settings());
         try (java.sql.Statement st = c.createStatement()) {
             for (String statement : target.session()) {

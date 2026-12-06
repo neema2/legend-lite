@@ -440,10 +440,18 @@ class EdgeOnlyMembersTest {
             Map.entry("com.legend.compiler.spec.NativeDispatch$RoutineCall#<init>(java.lang.String, java.util.List,"
                     + " com.legend.compiler.element.type.ExprType)",
                     "2026-12-03: lite's native dispatch's routine call (a JAVA_ROUTINE's fqn and args)"),
-            Map.entry("com.legend.testdoor.ExecuteOptions#withStyle(com.legend.model.ConnectionData)",
-                    "2026-11-30: the test door's options in a plan style, the test runner's API an audience reads"),
-            Map.entry("com.legend.testplan.PlanningOptions#withStyle(com.legend.model.ConnectionData)",
-                    "2026-11-30: the test planner's options in a plan style, ExecuteOptions#withStyle's one step"));
+            // (ExecuteOptions#withStyle and PlanningOptions#withStyle, the test door's options in a plan style, 2026-11-30:
+            // deleted 2026-12-06 with PlanStyle; a down move)
+            // a door's connection data, handed with its query (2026-12-06, the user's "yes put settings on the connection",
+            // replacing PlanStyle and its two hook entries): only a door overlays its connections, so only the edge and
+            // the harness's doors call it; the product's queries keep their connections as declared
+            Map.entry("com.legend.TypedQuery#withConnectionData(com.legend.model.ConnectionData)",
+                    "2026-12-06: the door's connection data handed with its query (PlanStyle's two hook entries deleted)"),
+            Map.entry("com.legend.compiler.element.ModelContext#withConnectionData(com.legend.model.ConnectionData)",
+                    "2026-12-06: the model's view a door's connection data makes, TypedQuery#withConnectionData's one step"),
+            Map.entry("com.legend.model.ConnectionData$SessionSetting#<init>(java.lang.String, java.lang.String)",
+                    "2026-12-06: a session setting of a door's connection data (legend-engine's H2's MODE and"
+                            + " DEFAULT_NULL_ORDERING): no connection the product declares has one"));
             // (testplan.JudgePlans$PlannedSide#root(): the product reads it too since 2026-11-28, the edition program's
             // step 8 -- JudgePlans carries a side's root where it plans a side a door took a print off, "the print
             // rule" -- no longer the edge's alone, so its pin is deleted: a shrink)

@@ -35,7 +35,7 @@ public final class TestBackends {
      *  connection's data: the audit's J22; a list since the one-edition program's L6, 2026-12-03). */
     public static String h2UrlSettings(com.legend.model.ConnectionData style) {
         StringBuilder url = new StringBuilder(";NON_KEYWORDS=" + com.legend.sql.dialect.H2.NON_KEYWORDS);
-        for (com.legend.sql.dialect.SqlDialect.Setting s : com.legend.database.Databases.dialect(DatabaseType.H2, com.legend.database.Databases.settings(style)).databaseSettings()
+        for (com.legend.sql.dialect.SqlDialect.Setting s : com.legend.database.Databases.dialect(DatabaseType.H2, com.legend.database.Databases.settings(style.sessionSettings())).databaseSettings()
                 .required()) {
             url.append(';').append(s.name()).append('=').append(s.value());
         }

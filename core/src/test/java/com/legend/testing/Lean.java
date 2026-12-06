@@ -64,6 +64,12 @@ public final class Lean {
         public com.legend.TypedQuery typed(com.legend.TypedQuery typed) {
             return data == null ? admit.apply(typed) : admit.apply(typed).withConnectionData(data);
         }
+
+        /** The connection data a session for this door's plans is opened with: the door's, or the product's when it
+         *  overlays none (lite's door). */
+        public com.legend.model.ConnectionData opens() {
+            return data == null ? com.legend.model.ConnectionData.DECLARED : data;
+        }
     }
 
     /** {@link #runAt(String, String, String, Connection, Door)} on a session of {@code backend}'s database as
@@ -71,7 +77,7 @@ public final class Lean {
      *  for this run and closed after it. */
     public static Result runAt(String model, String query, @com.legend.base.Nullable String runtime,
             com.legend.testbackend.TestBackend backend, Door door) {
-        try (Connection c = backend.open(door.data() == null ? com.legend.model.ConnectionData.DECLARED : door.data())) {
+        try (Connection c = backend.open(door.opens())) {
             return runAt(model, query, runtime, c, door);
         } catch (java.sql.SQLException e) {
             throw new IllegalStateException(e);

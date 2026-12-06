@@ -211,24 +211,12 @@ class EditionReadsLedgerTest {
             // never who is asking; it replaces the reads above and below, FeatureRules' four, the Lowerer's and the
             // door's writtenFlagsRead -- a net shrink)
             Map.entry("planner.BodyPlanner -> platform.Feature.answered", 1),
-            // PlanStyle, COUNTED UNTIL DELETED (2026-12-06, B1a of the one-edition program): the relabel of these rows as
-            // connection data dropped by the user's ruling, "agree on b - lets delete the code and remove that  from going
-            // through all the pipleine at all!" -- PlanStyle is deleted by its own build; until then its reads count here
-            Map.entry("Compiler -> database.PlanStyle.PRODUCT", 2),   // 1 -> 2 (2026-12-03, the one-edition program's L7, census C12d, the user's "Connection - okay": the two-form kind lowering.LoweringForms deleted with its last form; an object reference's connection is the door's connection data, PlanStyle#objectReferenceConnection, L6's kind)
-            Map.entry("Compiler -> database.PlanStyle.objectReferenceConnection", 1),   // + (2026-12-03, the one-edition program's L7, census C12d, the user's "Connection - okay": the two-form kind lowering.LoweringForms deleted with its last form; an object reference's connection is the door's connection data, PlanStyle#objectReferenceConnection, L6's kind)
-            Map.entry("Compiler -> database.PlanStyle.dialect", 1),
-            Map.entry("TypedQuery -> database.PlanStyle.PRODUCT", 3),
-            Map.entry("edge.PureText -> database.PlanStyle.dialect", 1),   // 2 -> 1 (build 4 of the one-edition program, 2026-12-04: planner.Edition, LiteEdition, edge.PureEdition and EngineEdition deleted with PlanStyle.twoForm and PlanEnv's edition check -- the edition the type-checker's alone, the style a record of connection data; a down move)
-            Map.entry("edge.PureText -> database.PlanStyle.<init>", 1),
-            Map.entry("planner.OutputPlan -> database.PlanStyle.PRODUCT", 1),
-            Map.entry("planner.PlanAllocations -> database.PlanStyle.dialect", 1),
-            Map.entry("planner.PlanEnv -> database.PlanStyle.dialect", 1),
-            Map.entry("planner.PlanEnv -> database.PlanStyle.objectReferenceConnection", 1),   // + (2026-12-03, the one-edition program's L7, census C12d, the user's "Connection - okay": the two-form kind lowering.LoweringForms deleted with its last form; an object reference's connection is the door's connection data, PlanStyle#objectReferenceConnection, L6's kind)
-            Map.entry("planner.PlanMaker -> database.PlanStyle.PRODUCT", 3),
-            Map.entry("planner.PlanMaker -> database.PlanStyle.dialect", 1),
-            Map.entry("planner.ProductStatements -> database.PlanStyle.PRODUCT", 1),
-            Map.entry("planner.SystemCatalog -> database.PlanStyle.dialect", 1),
-            Map.entry("planner.SystemRoutes -> database.PlanStyle.dialect", 1),
+            // (PlanStyle's 20 reads in 15 rows -- Compiler 4, TypedQuery 3, edge.PureText 2, planner.OutputPlan 1,
+            // PlanAllocations 1, PlanEnv 2, PlanMaker 4, ProductStatements 1, SystemCatalog 1, SystemRoutes 1 -- counted
+            // until deleted by B1a, 2026-12-06: DELETED 2026-12-06 with PlanStyle, the user's "agree on b - lets delete
+            // the code and remove that  from going through all the pipleine at all!" and "yes put settings on the
+            // connection": a connection's session settings and the name its object references carry are the
+            // connection's own data, model.ConnectionData, read by the dialect from the query's Target; a down move)
             // COUNTED, not grown (B1a of the one-edition program, 2026-12-06, the orchestrator's brief of that day): the
             // edition package's calls from after the type-checker, uncounted until OutsideAStoreQuery and OfTheDatabase
             // were carriers -- the theme-E spike's 7 (docs/records/spike-theme-e-2026-12-06/SPIKE.md). B1b moves them

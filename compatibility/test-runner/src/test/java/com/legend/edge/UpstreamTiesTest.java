@@ -75,7 +75,7 @@ class UpstreamTiesTest {
     /** A door: the style its plans are made in, and how it admits a typed query (each compatibility door answers a
      *  comparison across types its own way before anything is planned). */
     private enum Door {
-        LITE(ConnectionData.DECLARED) {
+        LITE(null) {
             @Override
             TypedQuery admitted(TypedQuery typed) {
                 return typed;
@@ -106,10 +106,19 @@ class UpstreamTiesTest {
             }
         };
 
-        final com.legend.model.ConnectionData style;
+        /** The connection data the door overlays on the query's connections: none at lite's own door. */
+        final com.legend.model.@com.legend.base.Nullable ConnectionData style;
 
-        Door(com.legend.model.ConnectionData style) {
+        Door(com.legend.model.@com.legend.base.Nullable ConnectionData style) {
             this.style = style;
+        }
+
+        TypedQuery onItsConnections(TypedQuery typed) {
+            return style == null ? typed : typed.withConnectionData(style);
+        }
+
+        com.legend.model.ConnectionData opens() {
+            return style == null ? ConnectionData.DECLARED : style;
         }
 
         abstract TypedQuery admitted(TypedQuery typed);
@@ -118,13 +127,13 @@ class UpstreamTiesTest {
     private static final List<Door> UPSTREAMS = List.of(Door.LEGEND_PURE, Door.LEGEND_ENGINE, Door.LEGEND_ENGINE_PCT);
 
     private static ExecutionPlan plan(Door door, String query) {
-        return door.admitted(Compiler.query(CONTEXT, query)).withConnectionData(door.style).executionPlan("s::RT", java.util.Set.of());
+        return door.onItsConnections(door.admitted(Compiler.query(CONTEXT, query))).executionPlan("s::RT", java.util.Set.of());
     }
 
     /** {@code query}'s answer at {@code door}, each value with its type. */
     private static List<String> answer(Door door, String query) throws Exception {
         ExecutionPlan plan = plan(door, query);
-        try (Connection c = TestBackends.platform().open(door.style)) {
+        try (Connection c = TestBackends.platform().open(door.opens())) {
             List<String> out = new ArrayList<>();
             for (List<Object> row : com.legend.testexec.Rows.of(plan, Map.of(), plan.sendsTheAnswer()
                     ? PlanSessions.acquired(TestSessions.over(c), plan.answerSql().target())
@@ -416,13 +425,13 @@ class UpstreamTiesTest {
         for (String compared : List.of("$x.n == $x.m", "eq($x.n, $x.m)", "$x.n->in([1.5, 2.5])",
                 "[1.5, 2.5]->contains($x.n)", "$x.n < $x.m", "$x.n <= $x.m", "$x.n > $x.m", "$x.n >= $x.m")) {
             String query = "|u::Loose.all()->filter(x|" + compared + ")->project(~[n: x|$x.n])";
-            RuntimeException refused = assertThrows(RuntimeException.class, () -> Door.LITE.admitted(
-                    Compiler.query(LOOSE, query)).withConnectionData(Door.LITE.style).executionPlan("s::RT", java.util.Set.of()), query);
+            RuntimeException refused = assertThrows(RuntimeException.class, () -> Door.LITE.onItsConnections(Door.LITE.admitted(
+                    Compiler.query(LOOSE, query))).executionPlan("s::RT", java.util.Set.of()), query);
             assertTrue(String.valueOf(refused.getMessage()).contains("the types of the columns its two sides read"),
                     query + ": " + refused.getMessage());
             for (Door door : UPSTREAMS) {
-                org.junit.jupiter.api.Assertions.assertNotNull(door.admitted(Compiler.query(LOOSE, query))
-                        .withConnectionData(door.style).executionPlan("s::RT", java.util.Set.of()), door + ": " + query);
+                org.junit.jupiter.api.Assertions.assertNotNull(door.onItsConnections(door.admitted(Compiler.query(LOOSE, query)))
+                        .executionPlan("s::RT", java.util.Set.of()), door + ": " + query);
             }
         }
     }
@@ -473,13 +482,13 @@ class UpstreamTiesTest {
         String full = "|date(2015, 4, 16, 14) == %2015-04-16T14:00:00";
         String sameHour = "|date(2015, 4, 16, 14) == %2015-04-16T14";
         java.util.function.BiFunction<Door, String, Boolean> never = (door, query) -> {
-            String text = sql(door, door.style, query).toLowerCase(java.util.Locale.ROOT);
+            String text = sql(door, query).toLowerCase(java.util.Locale.ROOT);
             return text.contains("concat('l'") && text.contains("concat('r'");
         };
         for (Door door : List.of(Door.LEGEND_PURE, Door.LEGEND_ENGINE)) {
             assertTrue(never.apply(door, full), door + ": never equal, both sides read");
-            assertTrue(sql(door, door.style, sameHour).contains("= '2015-04-16T14'"),
-                    door + ": the same where the two are written alike: " + sql(door, door.style, sameHour));
+            assertTrue(sql(door, sameHour).contains("= '2015-04-16T14'"),
+                    door + ": the same where the two are written alike: " + sql(door, sameHour));
             // a date built to the hour against one written to the MINUTE: two written precisions, never equal
             assertTrue(never.apply(door, "|date(2015, 4, 16, 14) == %2015-04-16T14:00"), door + ": two precisions");
             // a date built with a fraction of a second is a FULL date-time, carried as text only for its digits: by
@@ -542,7 +551,7 @@ class UpstreamTiesTest {
         String query = "|m::Person.all()->filter(p | $p.events.at->contains(date(2015, 4, 16, 14)))"
                 + "->project([p | $p.name], ['name'])";
         java.util.function.Function<Door, String> sql = door ->
-                door.admitted(Compiler.query(MAPPED, query)).withConnectionData(door.style).plan("m::RT").sql();
+                door.onItsConnections(door.admitted(Compiler.query(MAPPED, query))).plan("m::RT").sql();
         for (Door door : List.of(Door.LEGEND_PURE, Door.LEGEND_ENGINE)) {
             String text = sql.apply(door).toLowerCase(java.util.Locale.ROOT);
             assertTrue(text.contains("concat('l'") && text.contains("concat('r'"),
@@ -562,7 +571,7 @@ class UpstreamTiesTest {
         String query = "|m::Event.all()->filter(e | $e->tdsContains([e | date(2015, 4, 16, 14)],"
                 + " m::Event.all()->project([y | $y.at], ['at'])))->project([e | $e.at], ['at'])";
         java.util.function.Function<Door, String> sql = door ->
-                door.admitted(Compiler.query(MAPPED, query)).withConnectionData(door.style).plan("m::RT").sql();
+                door.onItsConnections(door.admitted(Compiler.query(MAPPED, query))).plan("m::RT").sql();
         for (Door door : List.of(Door.LEGEND_PURE, Door.LEGEND_ENGINE)) {
             String text = sql.apply(door).toLowerCase(java.util.Locale.ROOT);
             assertTrue(text.contains("concat('l'") && text.contains("concat('r'"),
@@ -574,7 +583,7 @@ class UpstreamTiesTest {
 
     /** {@code query} over {@link #MAPPED}, planned at {@code door}: its statement in lower case. */
     private static String mapped(Door door, String query) {
-        return door.admitted(Compiler.query(MAPPED, query)).withConnectionData(door.style).plan("m::RT").sql()
+        return door.onItsConnections(door.admitted(Compiler.query(MAPPED, query))).plan("m::RT").sql()
                 .toLowerCase(java.util.Locale.ROOT);
     }
 
@@ -666,12 +675,12 @@ class UpstreamTiesTest {
      *  TypedQuery.unchecked, an edition of no one's, deleted; build 4, 2026-12-04: until then a style with the product's
      *  edition in the door's place, withNoRow). */
     private static String sqlWithNoRow(Door door, String query) {
-        return Compiler.query(CONTEXT, query).withConnectionData(door.style).plan("s::RT").sql();
+        return door.onItsConnections(Compiler.query(CONTEXT, query)).plan("s::RT").sql();
     }
 
-    /** {@code query}'s SQL at {@code door}: admitted by the door, planned with {@code style}'s connection data. */
-    private static String sql(Door door, com.legend.model.ConnectionData style, String query) {
-        return door.admitted(Compiler.query(CONTEXT, query)).withConnectionData(style).plan("s::RT").sql();
+    /** {@code query}'s SQL at {@code door}: admitted by the door, planned on its connection data. */
+    private static String sql(Door door, String query) {
+        return door.onItsConnections(door.admitted(Compiler.query(CONTEXT, query))).plan("s::RT").sql();
     }
 
     /** Calls of the rows' functions where no two number types meet: a list of one number type, a sort of texts, a
@@ -697,7 +706,7 @@ class UpstreamTiesTest {
     void theRowsAddNothingWhereNoTwoNumberTypesMeet() {
         for (Door door : UPSTREAMS) {
             for (String query : ONE_TYPE) {
-                assertEquals(sqlWithNoRow(door, query), sql(door, door.style, query),
+                assertEquals(sqlWithNoRow(door, query), sql(door, query),
                         door + " " + query);
             }
         }
@@ -709,7 +718,7 @@ class UpstreamTiesTest {
         for (String query : ONE_TYPE) {
             String lites = sql(Door.LITE, ConnectionData.DECLARED, query);
             for (Door door : UPSTREAMS) {
-                assertEquals(lites, sql(door, door.style, query), door + " " + query);
+                assertEquals(lites, sql(door, query), door + " " + query);
             }
         }
     }
@@ -735,7 +744,7 @@ class UpstreamTiesTest {
         assertEquals(sql(Door.LEGEND_PURE, PureText.ENGINE_CONNECTION_DATA, IN_A_STORE),
                 sql(Door.LEGEND_ENGINE, PureText.ENGINE_CONNECTION_DATA, IN_A_STORE));
         assertEquals(sql(Door.LEGEND_PURE, PureText.ENGINE_CONNECTION_DATA, IN_A_STORE),
-                sql(Door.LEGEND_ENGINE_PCT, Door.LEGEND_ENGINE_PCT.style, IN_A_STORE));
+                sql(Door.LEGEND_ENGINE_PCT, IN_A_STORE));
     }
 
     /** {@code max} and {@code min} of an Integer column and a Float column inside a store query (the user,
@@ -761,12 +770,12 @@ class UpstreamTiesTest {
         // too and writes legend-engine's CASE (the one-edition program's L4, 2026-12-03: legend-engine's rows are
         // placed by the program's shape, and the PCT door's programs are all inside one; until then that door told no
         // inside from outside and the winner kept its type, a move toward legend-engine's own PCT answer)
-        String pcts = sql(Door.LEGEND_ENGINE_PCT, Door.LEGEND_ENGINE_PCT.style, max);
+        String pcts = sql(Door.LEGEND_ENGINE_PCT, max);
         assertTrue(pcts.contains("CASE WHEN CAST(t0.I AS DOUBLE) < t0.F THEN t0.F ELSE CAST(t0.I AS DOUBLE) END"), pcts);
         // legend-pure's has no such rule: the winner keeps its type there, as before, and a column of such a value is
         // the product's limit it was (measured 2026-11-27)
         RuntimeException limit = assertThrows(RuntimeException.class,
-                () -> sql(Door.LEGEND_PURE, Door.LEGEND_PURE.style, max));
+                () -> sql(Door.LEGEND_PURE, max));
         assertTrue(String.valueOf(limit.getMessage()).contains("a tagged value reached the renderer"),
                 Door.LEGEND_PURE + ": " + limit.getMessage());
         // two written values keep the winner's type, outside any store query (ARGUMENTS holds the answer) and inside
@@ -791,7 +800,7 @@ class UpstreamTiesTest {
         // empty), and outside any store query its own Java answers false, as Pure does
         // (the guard is one COALESCE, spelled in the database's case)
         java.util.function.BiFunction<Door, String, Boolean> guarded =
-                (door, query) -> sql(door, door.style, query).toUpperCase(java.util.Locale.ROOT).contains("COALESCE(");
+                (door, query) -> sql(door, query).toUpperCase(java.util.Locale.ROOT).contains("COALESCE(");
         String inside = "|#>{s::DB.T}#->extend(~e: r | $r.I == 1)->select(~[e])->from(s::RT)";
         String outside = "|[1, 2]->filter(x | $x > 5)->first() == 1";
         assertTrue(guarded.apply(Door.LITE, inside), "lite, a column's value");
