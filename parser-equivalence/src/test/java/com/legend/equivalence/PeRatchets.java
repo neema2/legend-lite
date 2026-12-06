@@ -284,7 +284,11 @@ public final class PeRatchets {
             "own_corpus.matched 3426 -> 3435 (2026-12-06, the honest-verdicts build's fold and its audit's follow-ups,"
                     + " measured by //parser-equivalence:update_ratchets): the new tests' models (DeclaredTextEditionsTest's"
                     + " join store and its typeAsDeclared queries, RelationalMappingIntegrationTest's join-path model);"
-                    + " a floor rising, the user's standing word of 2026-11-24 (\"parser bumps are always okay\"); UP)");
+                    + " a floor rising, the user's standing word of 2026-11-24 (\"parser bumps are always okay\"); UP)",
+            "own_corpus.matched 3435 -> 3443 (2026-12-06, piece 2A stacked on the honest-verdicts build, measured by"
+                    + " //parser-equivalence:update_ratchets): piece 2A's new tests' models (AnyCastAtPuresDoorH2Test's,"
+                    + " PlanEnvelopeOrderH2Test's plan store, OrderedAssertsTest's navigation and its function taking a"
+                    + " lambda); a floor rising, the user's standing word of 2026-11-24 (\"parser bumps are always okay\"); UP)");
 
     public static void main(String[] args) throws Exception {
         if (args.length != 1) {

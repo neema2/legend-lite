@@ -22958,5 +22958,5 @@ Branch `claude/build-piece2a-f4703r`; the record `docs/records/build-piece2a-202
   equality matrix's baseline (`tools/equality-measure/positions-baseline.tsv`) regenerated: DuckDB's "a table's Decimal
   column, the same value" wrong -> right in 6 host places (BURN_DOWN {1,228, 43, 20} -> {1,228, 41, 18}); H2 refused ->
   right in 46 host places and refused -> DataError in 6 (the product's own places there fail so already; BUILD.md's
-  follow-up 15), H2's numbers unchanged. The parser-equivalence floor `own_corpus.matched` 3435 -> 3438. The native
+  follow-up 15), H2's numbers unchanged. The parser-equivalence floor `own_corpus.matched` 3435 -> 3443. The native
   consumer catalog (`builtin/native-claims.tsv`) lists `OrderedAsserts`.
