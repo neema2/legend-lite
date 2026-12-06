@@ -82,6 +82,7 @@ B1b's one new chain end, ruled ~22:20Z: "yes okay to pin moving to type checker"
 PR #157 (A2, piece 2(b)) merged as bd53fe44 at ~22:18Z on the user's word, with 56 of 56 checks green.
 - Main's CI at 0d595e79 had one red: on Windows, `//projects:timeseries_adversarial_fixture_test` timed out at 60 s with no output. #156 touched nothing under `projects/`, so this is read as a slow-runner flake.
 - If it recurs on bd53fe44, it gets root-caused.
+- Main's CI at bd53fe44 (checked 23:34Z): 54 green, 2 skipped, no red. The Windows timeout did not recur: a flake.
 
 ### Stage A: building now
 
