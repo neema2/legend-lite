@@ -8,21 +8,25 @@ that priced it: `docs/records/spike-theme-e-2026-12-06/SPIKE.md` on `claude/spik
 
 Measured on the head against `main` (`0d595e79`).
 
-**The edition-reads ledgers** (the core's `EditionReadsLedgerTest`; the system's rows, `SystemEditionReadsLedgerTest`):
+**The edition-reads ledgers** (the core's `EditionReadsLedgerTest`; the system's rows, `SystemEditionReadsLedgerTest`).
+PlanStyle is counted, not relabelled (the audit's N7, the user's ruling, quoted beside its rows: "agree on b - lets
+delete the code and remove that  from going through all the pipleine at all!"):
 
-| Ledger | Before | Deleted | Moved | Relabelled | Newly counted | After |
-|---|---|---|---|---|---|---|
-| Core, all sites | 64 | -1 (`SpecCompiler -> CrossTypeRule.AS_WRITTEN`) | 0 | -20 (`PlanStyle`) | +7 (`OutsideAStoreQuery` 6, `OfTheDatabase` 1) | 50 |
-| of which: outside the compiler package (row 1.1's "37", 35 today) | 35 | 0 | 0 | -20 | +4 (`ClassSources` 2, `StoreResolver` 1, `BodyPlanner` 1) | 19 |
-| of which: the compiler package's own | 29 | -1 | 0 | 0 | +3 (`UserCallInliner`) | 31 |
-| System rows (the test runner's, compatibility's) | 52 | 0 | 0 | -5 (`PlanStyle`) | +1 (`TestPlanner -> SpecCompiler.equalityFunction`) | 48 |
+| Ledger | Before | Deleted | Newly counted | PlanStyle, counted until deleted | After |
+|---|---|---|---|---|---|
+| Core, all sites | 64 | -1 (`SpecCompiler -> CrossTypeRule.AS_WRITTEN`) | +7 (`OutsideAStoreQuery` 6, `OfTheDatabase` 1) | 20 of the 64 and of the 70 | 70 |
+| of which: outside the compiler package (row 1.1's "37", 35 today) | 35 | 0 | +4 (`ClassSources` 2, `StoreResolver` 1, `BodyPlanner` 1) | 20 of the 35 and of the 39 | 39 |
+| of which: the compiler package's own | 29 | -1 | +3 (`UserCallInliner`) | 0 | 31 |
+| System rows (the test runner's, compatibility's) | 52 | 0 | +1 (`TestPlanner -> SpecCompiler.equalityFunction`) | 5 of the 52 and of the 53 | 53 |
 
 - **Deleted, one read:** `SpecCompiler.unchecked`'s rule. legend-engine's rows' read of the same rule is renamed, not
   counted twice: it moved to the edge as `edge.EngineCrossTypes`.
 - **Moved:** nothing, in B1a. B1b moves the 8 newly counted.
-- **Relabelled:** 25 rows of connection data.
-- **The 19 sites outside the compiler package:**
+- **PlanStyle:** its 25 rows are main's, unchanged, read the same; a pin above B1a's first head (50 and 48), at main's
+  own rows, on the user's word quoted beside them. PlanStyle is deleted by its own build, based on this head.
+- **The 39 sites outside the compiler package:**
   - the 14 door and rows-provider sites, which stay;
+  - PlanStyle's 20;
   - `BodyPlanner -> Feature.answered`;
   - the 4 newly counted calls.
 
@@ -35,7 +39,7 @@ types 22 -- unchanged.
   (`OneEditionFinishLineTest`).
 
 **The core's contract with the test runner** (`CoreContractLedgerTest`):
-- count 9: 1,400 -> 1,399 (`SpecCompiler#unchecked` out);
+- count 9: 1,400 -> 1,398 (`SpecCompiler#unchecked` out; then `SpecCompiler#typeQueryBody`, with the audit's N5);
 - count 5's doors: 255, unchanged. The orchestrator's call 1, route (c), took this in place of a raise to 256.
 
 **Main code:** +118 -100 lines. Tests, tools and build: +330 -99.
@@ -106,11 +110,8 @@ types 22 -- unchanged.
 4. **The edition-reads ledgers count what they missed.**
    - `OutsideAStoreQuery` and `OfTheDatabase` are carriers, and `SpecCompiler.equalityFunction` a carrier member. The 7
      calls after the type-checker and the test plan's equality name are COUNTED: 8 sites, nothing newly read.
-5. **`database.PlanStyle` RELABELLED as connection data.** Its 25 rows (core 20, system 5) left the ledgers; nothing was
-   deleted.
-   - It is a record of two fields since the setup-SQL build. It varies by DOOR (`PRODUCT` and `EDGE_CONNECTION`, the
-     pure and engine doors sharing the second), never by edition.
-   - AGENTS.md's one-seam table names connection data as data the dialect reads, not a hook.
+5. **`database.PlanStyle`: the relabel is dropped** (the audit's N7). Its 25 rows (core 20, system 5) are counted
+   until PlanStyle is deleted by its own build.
 
 ## The moved tests
 
@@ -179,8 +180,9 @@ Person `b` has none of the three, so each reads nothing for it.
   > always empty is its SQL null (`processValue`, `:714`). Outside a store query it is Pure's own `toOne`, which raises,
   > as legend-engine's own Java does. Still lite's raise at that door: a literal list of two or more (legend-engine
   > refuses it at planning with legend-pure's sentence, the oracle's `raise.toOneOverMany`). The message form,
-  > `toOne(values, message)`, has no SQL translation in legend-engine (`:2892`). Inside a store query lite raises Pure's
-  > error for a `[*]` or `[1]` operand and answers `null` for a `[0..1]` one: the second is a follow-up for the user's word.
+  > `toOne(values, message)`, has no SQL translation in legend-engine (`:2892`). Inside a store query lite types it as
+  > Pure's `toOne` for a `[*]` or `[1]` operand, and as `toOneAsTheDatabase` for a `[0..1]` one, which answers `null`
+  > where legend-engine refuses: a follow-up for the user's word.
 
 **N2: tests that compare legend-pure's door's ANSWERS with legend-engine's for the same queries.** None is added; these
 exist:
@@ -214,8 +216,12 @@ and killed every test.
 door's rewrite included. The build's claim before this fix was not true of the code: it typed the resolved statements
 again in the door's edition, so a door's rewrite never reached the scan.
 
-**N6: `ServiceTestRunner` keeps the old failure's words.** A service query that fails to type in legend-engine's edition
-where the scan reads it fails with "execute: " and the compile message, as running it did. A `Skip` passes through.
+**N6: `ServiceTestRunner` keeps the old failure's words.** The admission, the effect scan, the session's choice and the
+run are one block under the run's one catch, as the admission and the run were on `main`. A service query that fails to
+type in legend-engine's edition fails with "execute: " and the compile message, as running it did; a `Skip` passes
+through. No broad catch is added (`SystemErrorShapeGuardrailTest` pins `ServiceTestRunner` at 4). One wording moves: a
+private session that fails to OPEN is now "execute: <message>", where `main` threw it to the suite's loop, "harness:
+<class>: <message>".
 
 **N7: the PlanStyle relabel is dropped** (the user's ruling, quoted by the orchestrator: "agree on b - lets delete the code
 and remove that  from going through all the pipleine at all!"). `database.PlanStyle` is a carrier again, and its rows
