@@ -110,20 +110,9 @@ public final class VariantEquality {
             case TypedSlice l -> java.util.List.of(l.source());
             case TypedCast c -> java.util.List.of(c.source());
             case TypedConcatenate c -> java.util.List.of(c.left(), c.right());
-            // SPIKE 5 (2026-12-06, scratch; K1, register S399): an element picked by its place in a list (at, first,
-            // last) is one of the list's values, of one of the list's kinds: the list is read, so a day picked from
-            // a list of days and date-times is refused with the list, never compared as midnight
-            case TypedNativeCall n when picksAnElement(n) -> java.util.List.of(n.args().get(0));
             case TypedNativeCall n -> calls ? carried(n) : java.util.List.of();
             default -> calls ? s.children() : java.util.List.of();
         };
-    }
-
-    /** SPIKE 5: whether {@code n} picks one element of its first argument by its place. */
-    private static boolean picksAnElement(TypedNativeCall n) {
-        return !n.args().isEmpty() && (com.legend.builtin.Pure.AT_COLLECTION_AT.contains(n.callee().id())
-                || com.legend.builtin.Pure.AT_COLLECTION_FIRST.contains(n.callee().id())
-                || com.legend.builtin.Pure.AT_COLLECTION_LAST.contains(n.callee().id()));
     }
 
     /** A native call's arguments whose declared parameter carries the call's own type variable (a value of it, a

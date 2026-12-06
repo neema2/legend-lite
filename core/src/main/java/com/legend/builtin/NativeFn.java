@@ -994,7 +994,12 @@ public final class NativeFn {
         // (build rebuild Phase 3: no name is owned, so the corpus's own adapter needs this row)
         EXECUTE_IN_DB("meta::relational::metamodel::execute::executeInDb",
                 Pure.EXECUTE_IN_DB__STRING_1__CONN_1__INTEGER_1__INTEGER_1, Pure.EXECUTE_IN_DB__STRING_1__CONN_1,
-                Pure.EXECUTE_IN_DB__STRING_1__CONNECTION_STORE_1),
+                Pure.EXECUTE_IN_DB__STRING_1__CONNECTION_STORE_1,
+                // ruling 7 (2026-12-05): legend-engine's executeInDb, the same effect, its text read as the database
+                // holds each value (the type-checker writes it in legend-engine's edition, EditionRows.calledFunctions)
+                Pure.EXECUTE_IN_DB_AS_THE_DATABASE_HOLDS__STRING_1__CONN_1__INTEGER_1__INTEGER_1,
+                Pure.EXECUTE_IN_DB_AS_THE_DATABASE_HOLDS__STRING_1__CONN_1,
+                Pure.EXECUTE_IN_DB_AS_THE_DATABASE_HOLDS__STRING_1__CONNECTION_STORE_1),
         DROP_AND_CREATE_TABLE_IN_DB("meta::relational::functions::toDDL::dropAndCreateTableInDb",
                 Pure.DROP_AND_CREATE_TABLE_IN_DB__ANY_1__STRING_1__CONN_1, Pure.DROP_AND_CREATE_TABLE_IN_DB__ANY_1__STRING_1__STRING_1__CONN_1),
         DROP_AND_CREATE_SCHEMA_IN_DB("meta::relational::functions::toDDL::dropAndCreateSchemaInDb",

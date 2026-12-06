@@ -43,7 +43,7 @@ public enum HarnessDoor {
     // 2026-12-04; until then spelled here a second way, the same expression)
     LITE(typed -> typed, typed -> typed, e -> com.legend.testexec.LiteWords.caught(e), query -> null,
             (query, runtime) -> query,
-            PlanStyle.PRODUCT, null, Edge.NONE, EnumSet.allOf(JudgeMode.class), JudgeMode.BOTH),
+            PlanStyle.PRODUCT, Edge.NONE, EnumSet.allOf(JudgeMode.class), JudgeMode.BOTH),
     // legend-pure's door: a body read as legend-pure's tests read it (the edge's test-body door, B3 step 2, 2026-11-24),
     // a query's comparisons across types answered Pure's way, legend-pure's words, a final print lifted (a value's too),
     // legend-pure's style (UPSTREAM, in the harness's dialects where its setup SQL is H2's), the compatibility edge, the
@@ -51,7 +51,7 @@ public enum HarnessDoor {
     // its PCT with no store)
     PURE(UpstreamTestBodies::admittedForPure, com.legend.edge.PureComparisons::asPures,
             com.legend.edge.PureMessages::compile, query -> com.legend.edge.PrintedRelations.lift(query, true),
-            (query, runtime) -> query, com.legend.edge.PureText.EDGE_CONNECTION, HarnessText.HARNESS_CONNECTION, Edge.COMPATIBILITY,
+            (query, runtime) -> query, com.legend.edge.PureText.EDGE_CONNECTION, Edge.COMPATIBILITY,
             EnumSet.of(JudgeMode.HOST), JudgeMode.HOST),
     // legend-engine's door: a body read and planned as the product's legend-engine door for a body reads and plans it
     // (EngineProjectAudience, a project's own tests: the door defined once there, this one built on it -- L8, C30, the
@@ -60,7 +60,7 @@ public enum HarnessDoor {
     // whole as its own PCT adapter sends it (see the class's note), the compatibility edge, the host judge alone
     ENGINE(EngineProjectAudience::read, com.legend.edge.EngineComparisons::asTheDatabases,
             com.legend.edge.PureMessages::compile, query -> com.legend.edge.PrintedRelations.lift(query, false),
-            HarnessDoor::underTheRuntime, com.legend.edge.PureText.EDGE_CONNECTION, HarnessText.HARNESS_CONNECTION,
+            HarnessDoor::underTheRuntime, com.legend.edge.PureText.EDGE_CONNECTION,
             Edge.COMPATIBILITY, EnumSet.of(JudgeMode.HOST), JudgeMode.HOST);
 
     /** The property, read here alone. */
@@ -87,21 +87,19 @@ public enum HarnessDoor {
     private final Lift lifts;
     private final Send sends;
     private final PlanStyle bodyStyle;
-    private final @Nullable PlanStyle harnessStyle;
     private final Edge edge;
     private final Set<JudgeMode> judges;
     private final JudgeMode judge;
 
     HarnessDoor(UnaryOperator<TypedQuery> admitsBody, UnaryOperator<TypedQuery> admitsQuery,
             Function<Throwable, String> words, Lift lifts, Send sends, PlanStyle bodyStyle,
-            @Nullable PlanStyle harnessStyle, Edge edge, Set<JudgeMode> judges, JudgeMode judge) {
+            Edge edge, Set<JudgeMode> judges, JudgeMode judge) {
         this.admitsBody = admitsBody;
         this.admitsQuery = admitsQuery;
         this.words = words;
         this.lifts = lifts;
         this.sends = sends;
         this.bodyStyle = bodyStyle;
-        this.harnessStyle = harnessStyle;
         this.edge = edge;
         this.judges = judges;
         this.judge = judge;
@@ -173,13 +171,11 @@ public enum HarnessDoor {
         return lifts.of(query);
     }
 
-    /** The plan style of this door for {@code harness}: its one style, in the harness's dialects where the harness's
-     *  setup SQL is H2's. */
-    public PlanStyle style(Harness harness) {
-        return harness.style(this);
-    }
+    // (style(harness), this door's style for a harness, in the harness's dialects where the harness's setup SQL was H2's:
+    // gone with the setup-SQL build, 2026-12-05 -- the test planner reads text written for H2 into the tree where a lane runs elsewhere (testplan.ForeignSql), so every harness plans
+    // with the door's one style, bodyStyle)
 
-    /** This door's own style for a test body (its harness's when its setup SQL is not H2's). */
+    /** This door's connection data, for every harness's programs. */
     public PlanStyle bodyStyle() {
         return bodyStyle;
     }
@@ -239,14 +235,8 @@ public enum HarnessDoor {
         return edge;
     }
 
-    /** This door's style in the harness's dialects ({@code compat.HarnessText}: a test that sends legend-engine's H2
-     *  text to another database plans in it); refused by name at a door that has none. */
-    public PlanStyle harnessStyle() {
-        if (harnessStyle == null) {
-            throw new IllegalArgumentException(value() + "'s door has no style in the harness's dialects");
-        }
-        return harnessStyle;
-    }
+    // (harnessStyle(), this door's style in the harness's dialects, compat.HarnessText: gone with the setup-SQL build, 2026-12-05 -- the test
+    // planner reads text written for H2 into the tree, testplan.ForeignSql)
 
     /** The options a run of {@code harness} at this door starts from: the compatibility edge recording into
      *  {@code recorder} with {@code stores} at a compatibility door, the product's otherwise, with this door's planning
@@ -256,7 +246,7 @@ public enum HarnessDoor {
         return dressed(edge.base().apply(recorder, stores), harness);
     }
 
-    /** {@code options} with this door's planning parts for {@code harness}: its style ({@link #style}); (the arm that
+    /** {@code options} with this door's planning parts for {@code harness}: its style ({@link #bodyStyle}); (the arm that
      *  judged an assert on legend-engine's SQL text, the harness's own at a compatibility door: deleted with the arm,
      *  the one-seam program's build 1, 2026-12-04 -- the corpus's door recognises such an assert in its marks); the
      *  plan text its edge names ({@link Edge#plans}: legend-engine's, {@link EnginePlanTexts}, the step after inlining
@@ -268,7 +258,7 @@ public enum HarnessDoor {
      *  product's). Refused by name here where {@code options}' judge is not one of them. A measure that plans a harness's bodies with
      *  options of its own takes the door's parts here. */
     public com.legend.testdoor.ExecuteOptions dressed(com.legend.testdoor.ExecuteOptions options, Harness harness) {
-        return options.withStyle(style(harness))
+        return options.withStyle(bodyStyle())
                 .withUpstreamPlans(edge.plans())
                 .withJudges(judges);
     }

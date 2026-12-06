@@ -1,0 +1,85 @@
+database ClickHouse, the build's test planner (ForeignSql)
+tests 60: setup ran clean 12, and every touched table stored as H2 stores it 10
+raw sends 12537: refused by name 0, failed 2643 (H2 failed 0)
+distinct raw statements 965 (worst outcome over every send): {OK=859, FAILED=106}
+the product's own statements refused or failed: 9
+tables compared (per test): {differs=308, equal=1245, missing here=324}
+elapsed 404772 ms
+
+refusals and failures by kind (count of sends):
+   610  failed: Code: N. DB::Exception: Database productSchema does not exist. (UNKNOWN_DATABASE) (version N.N.N.N (official build))  
+        e.g. Create Table productSchema.ProductTable(id INT, name VARCHAR(200))
+            written: Create Table "productSchema"."ProductTable"("id" INTEGER NULL, "name" VARCHAR(200) NULL) ENGINE = MergeTree ORDER BY tuple();
+   550  failed: Code: N. DB::Exception: No such column id in table default.addressTable (UUID). (NO_SUCH_COLUMN_IN_TABLE) (version N.N.N.N (official build))  
+        e.g. insert into addressTable (id, type, name, street, comments) values (1,1,'Hoboken', null, 'A comment with a % in the middle')
+            written: INSERT INTO "addressTable" ("id", "type", "name", "street", "comments") VALUES (toInt64(1), toInt64(1), 'Hoboken', NULL, 'A comment with a % in the middle');
+   400  failed: Code: N. DB::Exception: Database simple does not exist. (UNKNOWN_DATABASE) (version N.N.N.N (official build))  
+        e.g. Create Table simple.personTable(ID INT,FIRSTNAME VARCHAR(200),LASTNAME VARCHAR(200),FIRMID INT,TITLE VARCHAR(200))
+            written: Create Table "simple"."personTable"("ID" INTEGER NULL, "FIRSTNAME" VARCHAR(200) NULL, "LASTNAME" VARCHAR(200) NULL, "FIRMID" INTEGER NULL, "TITLE" VARCHAR(200) NULL) ENGINE = MergeTree ORDER BY tuple();
+   250  failed: Code: N. DB::Exception: Database schemaA does not exist. (UNKNOWN_DATABASE) (version N.N.N.N (official build))  
+        e.g. Create Table schemaA.firmSet(id INT, name VARCHAR(200))
+            written: Create Table "schemaA"."firmSet"("id" INTEGER NULL, "name" VARCHAR(200) NULL) ENGINE = MergeTree ORDER BY tuple();
+   201  failed: Code: N. DB::Exception: Syntax error: failed at position N (Schema): Schema "…";. Expected one of: OR REPLACE, TEMPORARY, TABLE, DATABASE, sql security, DEFINER
+        e.g. Create schema productSchema
+            written: Create Schema "productSchema";
+   201  failed: Code: N. DB::Exception: Syntax error: failed at position N (schema): schema if exists "…" cascade;. Expected one of: ALL, DATABASE, TABLES, TEMPORARY, VIEW, DIC
+        e.g. Drop schema if exists productSchema cascade
+            written: Drop schema if exists "productSchema" cascade;
+   200  failed: Code: N. DB::Exception: Database schemaB does not exist. (UNKNOWN_DATABASE) (version N.N.N.N (official build))  
+        e.g. Create Table schemaB.PERSONSET (ID INT,  age INT)
+            written: Create Table "schemaB"."PERSONSET"("ID" INTEGER NULL, "age" INTEGER NULL) ENGINE = MergeTree ORDER BY tuple();
+   100  failed: Code: N. DB::Exception: No such column person_id in table default.salesPersonTable (UUID). (NO_SUCH_COLUMN_IN_TABLE) (version N.N.N.N (official build))  
+        e.g. insert into salesPersonTable (person_id, account_id, name) values (1, 1, 'Peter Smith')
+            written: INSERT INTO "salesPersonTable" ("person_id", "account_id", "name") VALUES (toInt64(1), toInt64(1), 'Peter Smith');
+    30  failed: Code: N. DB::Exception: Database Entity does not exist. (UNKNOWN_DATABASE) (version N.N.N.N (official build))  
+        e.g. Create Table Entity.Entity(entityId INTEGER, country VARCHAR(50), in_z TIMESTAMP, out_z TIMESTAMP, from_z TIMESTAMP, thru_z TIMESTAMP)
+            written: Create Table "Entity"."Entity"("entityId" INTEGER NULL, "country" VARCHAR(50) NULL, "in_z" TIMESTAMP NULL, "out_z" TIMESTAMP NULL, "from_z" TIMESTAMP NULL, "thru_z" TIMESTAMP NULL) ENGINE = MergeTree ORDER BY tuple();
+    20  failed: Code: N. DB::Exception: No such column traderkerb in table default.tradeTable (UUID). (NO_SUCH_COLUMN_IN_TABLE) (version N.N.N.N (official build))  
+        e.g. insert into tradeTable (tradeId_source, quantity, productId, traderkerb) values (1, 100, 30, 'abc')
+            written: INSERT INTO "tradeTable" ("tradeId_source", "quantity", "productId", "traderkerb") VALUES (toInt64(1), toInt64(100), toInt64(30), 'abc');
+    12  failed: Code: N. DB::Exception: No such column productname in table default.productTable (UUID). (NO_SUCH_COLUMN_IN_TABLE) (version N.N.N.N (official build))  
+        e.g. insert into productTable (productId, productname, description) values (30, 'Prod_1', 'Product 1 description')
+            written: INSERT INTO "productTable" ("productId", "productname", "description") VALUES (toInt64(30), 'Prod_1', 'Product 1 description');
+    10  failed: Code: N. DB::Exception: Syntax error: failed at position N (Schema): Schema if not exists "…";. Expected one of: OR REPLACE, TEMPORARY, TABLE, DATABASE, sql sec
+        e.g. Create Schema if not exists Entity
+            written: Create Schema if not exists "Entity";
+     8  failed: Code: N. DB::Exception: Database Trade does not exist. (UNKNOWN_DATABASE) (version N.N.N.N (official build))  
+        e.g. Create Table Trade.Trade(tradeID VARCHAR(50), customerEntityId INTEGER)
+            written: Create Table "Trade"."Trade"("tradeID" VARCHAR(50) NULL, "customerEntityId" INTEGER NULL) ENGINE = MergeTree ORDER BY tuple();
+     8  failed: Code: N. DB::Exception: No such column traderkerb in table default.tradeTableN (UUID). (NO_SUCH_COLUMN_IN_TABLE) (version N.N.N.N (official build))  
+        e.g. insert into tradeTable2 (tradeId, quantity, productId, traderkerb) values (3, 300, 30, 'xyz')
+            written: INSERT INTO "tradeTable2" ("tradeId", "quantity", "productId", "traderkerb") VALUES (toInt64(3), toInt64(300), toInt64(30), 'xyz');
+     6  [product] Code: N. DB::Exception: Database TEST_SCHEMA does not exist. (UNKNOWN_DATABASE) (version N.N.N.N (official build))  
+        e.g. Create Table TEST_SCHEMA.PEOPLE(ID INTEGER NOT NULL, NAME VARCHAR(200) NULL, AGE INTEGER NULL, FIRM_ID INTEGER NULL, PRIMARY KEY(ID));
+     6  failed: Code: N. DB::Exception: Cannot parse string '…' as DateTime: syntax error at position N (parsed just '…'): while executing '…'DateTime'…'DateTime'…'DateTime'…'D
+        e.g. insert into DATA_WITH_TIMESTAMPS_KEYS (ID1, ID2, ID3, PROP_STRING, PROP_INT) values (1, '2016-01-25 10:00:00.000000000', 11,	'foo', 1)
+            written: INSERT INTO "DATA_WITH_TIMESTAMPS_KEYS" ("ID1", "ID2", "ID3", "PROP_STRING", "PROP_INT") VALUES (toInt64(1), '2016-01-25 10:00:00.000000000', toInt64(11), 'foo', toInt64(1));
+     6  failed: Code: N. DB::Exception: No such column account_id in table default.salesPersonTable (UUID). (NO_SUCH_COLUMN_IN_TABLE) (version N.N.N.N (official build))  
+        e.g. insert into salesPersonTable (account_id, name, from_z, thru_z) values (1, 'Joe Martinez','2013-1-1 00:00:00','9999-12-31 00:00:00')
+            written: INSERT INTO "salesPersonTable" ("account_id", "name", "from_z", "thru_z") VALUES (toInt64(1), 'Joe Martinez', '2013-1-1 00:00:00', '9999-12-31 00:00:00');
+     6  failed: Code: N. DB::Exception: Table default.PARTY does not exist. Maybe you meant default.Party?. (UNKNOWN_TABLE) (version N.N.N.N (official build))  
+        e.g. insert into PARTY (ID, NAME ) values (3, 'Party 1')
+            written: INSERT INTO "PARTY" ("ID", "NAME") VALUES (toInt64(3), 'Party 1');
+     6  failed: Code: N. DB::Exception: Type mismatch in IN or VALUES section. Expected: DateTime. Got: DecimalN: While executing WaitForAsyncInsert. (TYPE_MISMATCH) (version N
+        e.g. insert into DATA_WITH_TIMESTAMPS_KEYS (ID1, ID2, ID3, PROP_STRING, PROP_INT) values (2, CURRENT_TIMESTAMP(), 21,  'bar', 2)
+            written: INSERT INTO "DATA_WITH_TIMESTAMPS_KEYS" ("ID1", "ID2", "ID3", "PROP_STRING", "PROP_INT") VALUES (toInt64(2), now64(6, 'UTC'), toInt64(21), 'bar', toInt64(2));
+     4  failed: Code: N. DB::Exception: No such column productname in table default.productTableN (UUID). (NO_SUCH_COLUMN_IN_TABLE) (version N.N.N.N (official build))  
+        e.g. insert into productTable2 (productId, productname, description) values (40, 'Prod_3', 'Product 3 description')
+            written: INSERT INTO "productTable2" ("productId", "productname", "description") VALUES (toInt64(40), 'Prod_3', 'Product 3 description');
+     4  failed: Code: N. DB::Exception: No such column productname in table default.productTable_XStore (UUID). (NO_SUCH_COLUMN_IN_TABLE) (version N.N.N.N (official build))  
+        e.g. insert into productTable_XStore (productId, productname, description) values (30, 'Prod_5', 'Product 5 description XStore')
+            written: INSERT INTO "productTable_XStore" ("productId", "productname", "description") VALUES (toInt64(30), 'Prod_5', 'Product 5 description XStore');
+     4  failed: Code: N. DB::Exception: No such column traderkerb in table default.tradeTable_XStore (UUID). (NO_SUCH_COLUMN_IN_TABLE) (version N.N.N.N (official build))  
+        e.g. insert into tradeTable_XStore (tradeId, quantity, productId, traderkerb) values (9, 100, 30, 'abc_XStore')
+            written: INSERT INTO "tradeTable_XStore" ("tradeId", "quantity", "productId", "traderkerb") VALUES (toInt64(9), toInt64(100), toInt64(30), 'abc_XStore');
+     3  [product] Code: N. DB::Exception: Syntax error: failed at position N (Schema): Schema if not exists "…";. Expected one of: OR REPLACE, TEMPORARY, TABLE, DATABASE, sql sec
+        e.g. Create Schema if not exists TEST_SCHEMA;
+     3  failed: Code: N. DB::Exception: No such column ID in table default.streetTable (UUID). (NO_SUCH_COLUMN_IN_TABLE) (version N.N.N.N (official build))  
+        e.g. insert into streetTable(ID, street) values(1, 'str1')
+            written: INSERT INTO "streetTable" ("ID", "street") VALUES (toInt64(1), 'str1');
+     2  failed: Code: N. DB::Exception: No such column TYPE in table default.BondClassificationTable (UUID). (NO_SUCH_COLUMN_IN_TABLE) (version N.N.N.N (official build))  
+        e.g. insert into BondClassificationTable(PRODUCT_ID, TYPE) values (1, 'Corporate')
+            written: INSERT INTO "BondClassificationTable" ("PRODUCT_ID", "TYPE") VALUES (toInt64(1), 'Corporate');
+     2  failed: Code: N. DB::Exception: No such column productnameN in table default.productTableN (UUID). (NO_SUCH_COLUMN_IN_TABLE) (version N.N.N.N (official build))  
+        e.g. insert into productTable2 (productId2, productname2, description2) values (30, 'Prod_1_2', 'Product2 1 description')
+            written: INSERT INTO "productTable2" ("productId2", "productname2", "description2") VALUES (toInt64(30), 'Prod_1_2', 'Product2 1 description');

@@ -109,9 +109,8 @@ def choose_model(body, models):
 
 def from_java(root):
     bodies = []
-    walked = [(d, fs) for b in ("core/src/test/java", "test-runner/src/test/java")
-              for d, _, fs in os.walk(os.path.join(root, b))]
-    for d, fs in walked:
+    base = os.path.join(root, "core/src/test/java")
+    for d, _, fs in os.walk(base):
         for f in sorted(fs):
             if not f.endswith(".java"):
                 continue
@@ -130,7 +129,7 @@ def from_java(root):
                     continue
                 seen.add(b)
                 line = src.count("\n", 0, s) + 1
-                rel = os.path.relpath(p, root)
+                rel = os.path.relpath(p, base)
                 bodies.append((f"{f[:-5]}:{line}", rel, choose_model(b, models), b, []))
     return bodies
 

@@ -359,12 +359,11 @@ final class RootComparison {
         }
         // each column by the kind its plan's output decides where its declaration leaves it open (a String, a Number,
         // an Any: the reading an assert's judge gives a table's cells); hasSameElements: the rows as a multiset
-        // SPIKE 1 (2026-12-06, scratch branch): the two tables as lists of rows of forms, by the lowering's one
-        // instruction (SideEqualities.tablesByForms); SideEqualities.tables and its grids are no longer called
-        SideEqualities.Compared compared = SideEqualities.tablesByForms(leftPlan,
+        SideEqualities.Compared compared = SideEqualities.tables(leftPlan,
                 com.legend.compiler.spec.AssertConditions.wireDecidedKinds(l, leftPlan.outputs()), rightPlan,
                 com.legend.compiler.spec.AssertConditions.wireDecidedKinds(r, rightPlan.outputs()), anyOrder);
-        return answer(compared, negated);
+        return compared == null ? unplanned(anyOrder, "a column of its tables has no typed comparison")
+                : answer(compared, negated);
     }
 
     /**

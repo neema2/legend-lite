@@ -58,6 +58,13 @@ public interface SqlDialect {
      *  states its own, measured. */
     int timestampColumnDigits();
 
+    /** The digits of a second the database's finest date-time keeps ({@code SqlDdl.ColumnType.Kind.TIMESTAMP_FINEST}):
+     *  nine where the database has a nanosecond type; a database whose finest keeps fewer states its own (ruling 7, the
+     *  setup-SQL build, 2026-12-05: a value finer than this is refused in lite's and legend-pure's code, and held as the
+     *  database holds it in legend-engine's). Abstract, as {@link #timestampColumnDigits} is (invariant 4: no default;
+     *  the confirming audit of the setup-SQL build). */
+    int finestTimestampDigits();
+
     /**
      * How a raise this dialect keeps in the SESSION is read back after a statement fails (C2, 2026-11-12, D4: the charter's
      * A3(c), "declared error read-back"): where this database's errors cannot carry a raise's text (MariaDB's and MySQL's:
@@ -358,17 +365,11 @@ public interface SqlDialect {
         return false;
     }
 
-    /**
-     * A raw statement as this session runs it: AS WRITTEN, on every database (Phase 6's B4 (ii), 2026-11-17, ruled by the
-     * orchestrator under the user's "match engine": legend-engine sends executeInDb's text untranslated -- legend-pure
-     * 5.99.0's interpreted ExecuteInDb.java:127 takes the text and :191 runs statement.execute(sql); legend-engine
-     * 4.145.0's relationalExtension.pure:31-33 hands it there). {@code writtenFor} is the database its connection
-     * declares; the tests' harness's dialects translate legend-engine's H2 text for DuckDB and Postgres
-     * (the harness's own subclasses of the product's two, {@code compat.HarnessText}), the product and the edge never.
-     */
-    default String raw(String statement, @com.legend.base.Nullable String writtenFor) {
-        return statement;
-    }
+    // (raw(statement, writtenFor), a raw statement as this session runs it -- as written on every database, Phase 6's B4
+    // (ii), 2026-11-17, a spelling arm the tests' harness's DuckDB and Postgres overrode to translate legend-engine's H2
+    // text: deleted by the setup-SQL build, 2026-12-05. A raw statement is sent as written where it stands: a raw read
+    // (SqlSource.RawSql) and a connection's setup SQL by the product, a test's setup text by the test planner, which
+    // reads text written for H2 into the tree where the plan runs elsewhere, testplan.ForeignSql)
 
     /** The path a written model's specification names for this database's in-memory session, where legend-engine must
      *  be given one (it opens the path a specification names, and refuses one that names none); null when this
@@ -391,7 +392,7 @@ public interface SqlDialect {
      *  the segment so a failure applies nothing (transactional DDL); H2 cannot roll
      *  DDL back and sends the statements bare. */
     default String script(java.util.List<String> statements) {
-        return String.join(";\n", statements) + ";";
+        return AnsiSqlRenderer.terminatedEach(statements);
     }
 
     /** The statement that ABORTS a failed script's bracket, or null when the dialect

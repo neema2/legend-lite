@@ -72,7 +72,8 @@ class EditionReadsLedgerTest {
             // (C27, C28)
             // (com.legend.sql.dialect.SQLite.refusesDecimalArithmetic, C02: deleted 2026-12-02, L4 -- SQLite refuses a
             // Decimal's arithmetic at every door)
-            "com.legend.sql.dialect.SqlDialect.raw",
+            // (com.legend.sql.dialect.SqlDialect.raw, C04: deleted 2026-12-05, the setup-SQL build -- a test's text written
+            // for H2 is read into the product's tree by the test planner, testplan.ForeignSql)
             // (TypedNativeCall.outsideStore and stampedOutsideStore, C19: deleted 2026-12-02, L4)
             // (com.legend.result.ResultSink.execution and .planned, C35: deleted 2026-12-03, L7, the user's "Yes on run
             // id" -- the run's id a fact of every answer, result.Answer, and no writer handed the plan)
@@ -167,9 +168,9 @@ class EditionReadsLedgerTest {
             // (edge.PureText -> database.PlanStyle.answers, 1: deleted 2026-12-02, the one-edition program's L8, census C09 --
             // the SQL-text arm installed in a run's options by the door definition, never asked of a style)
             Map.entry("edge.PureText -> database.PlanStyle.dialect", 1),   // 2 -> 1 (build 4 of the one-edition program, 2026-12-04: planner.Edition, LiteEdition, edge.PureEdition and EngineEdition deleted with PlanStyle.twoForm and PlanEnv's edition check -- the edition the type-checker's alone, the style a record of connection data; a down move)
-            // + (build 4 of the one-edition program, 2026-12-04: legend-engine's connection data names its writers, the product's (no constructor supplies them by default); GROWN, RULED by the user 2026-12-04, "Okay" (piece 1's batch 2, B3), AS TEMPORARY: build 8 deletes PlanStyle.Writers by the user's ruling of the same day, "Only makes sense to do both I think")
-            Map.entry("edge.PureText -> database.PlanStyle.PRODUCTS", 1),
-            // + (build 4 of the one-edition program, 2026-12-04: legend-engine's connection data made as a value, PureText.EDGE_CONNECTION = new PlanStyle(...) -- until then three anonymous styles PureText implemented, whose own answers this ledger did not count; GROWN, the orchestrator's reading, 2026-12-04, of the user's "Okay" to batch 2 as it was put to them (FOR-THE-USER.md, "Batch 2 AS IT WAS PUT", row 6: "PlanStyle's writer hook and its 12 guard rows", accepted as temporary, "deleted in piece 3"); this row was not named to the user by itself)
+            // (edge.PureText -> database.PlanStyle.PRODUCTS, 1: grown with build 4 of the one-edition program, 2026-12-04,
+            // pending the user's word, and gone with the setup-SQL build, 2026-12-05, the writers deleted; a down move)
+            // + (build 4 of the one-edition program, 2026-12-04: legend-engine's connection data made as a value, PureText.EDGE_CONNECTION = new PlanStyle(...) -- until then three anonymous styles PureText implemented, whose own answers this ledger did not count; GROWN, pending the user's word)
             Map.entry("edge.PureText -> database.PlanStyle.<init>", 1),
             // (edge.PureText -> database.PlanStyle.facet, 2: the style's facet deleted (2026-12-03, the one-edition program's L7, census C07a and C07b, the user's "Yes to the first two": the plan texts are
             // answered after inlining by the step the harness's door installs, planner.AfterInlining); a down move)
@@ -261,7 +262,8 @@ class EditionReadsLedgerTest {
             // result.ResultSink.execution and .planned, 10 call sites: the two hooks deleted 2026-12-03, L7, census C35,
             // the user's "Yes on run id" -- the run's id a fact of every answer, told once where its writer is made; a
             // down move)
-            Map.entry("setup.CsvSeed -> sql.dialect.SqlDialect.raw", 1),
+            // (setup.CsvSeed -> sql.dialect.SqlDialect.raw, 1: gone 2026-12-05, the setup-SQL build, the raw arm deleted; a
+            // down move)
             // the compiler's classes outside the edition's package (L1's review, M2, 2026-12-02): the typer's own reads
             // (SpecCompiler, Typer and the checkers: the design moves them into compiler.spec.edition) and the inliner's
             // (UserCallInliner, step G-half, after the type-checker: to leave); 23 kinds, 34 call sites (25 and 36 since L7's

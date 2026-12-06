@@ -147,6 +147,7 @@ meta::relational::tests::advanced::forced::structure::testTwoQualifiersWithOpera
 meta::relational::tests::advanced::resultSourcing::relationalResultSourcingOfListExecutionPlan
 meta::relational::tests::ddl::createCreateTableStatement
 meta::relational::tests::ddl::createCreateTableStatementWithReservedWorks
+meta::relational::tests::ddl::dropAndCreateTable
 meta::relational::tests::ddl::testCreateTempTableStatement
 meta::relational::tests::ddl::testSetupDataSqlGeneration
 meta::relational::tests::ddl::testSetupDataSqlGenerationWithColumnValueHasDelimiterAndQuotes

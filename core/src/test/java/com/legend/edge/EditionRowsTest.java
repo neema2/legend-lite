@@ -43,6 +43,29 @@ class EditionRowsTest {
     }
 
     @Test
+    @DisplayName("a raw grid's rows read by place are no position read in any edition: the behaviour pinned (the final"
+            + " audit of the setup-SQL build, 2026-12-06)")
+    void aRawGridReadByPlaceIsNoPositionReadInEveryEdition() {
+        // a PIN of the behaviour, not a bite: OrderedAsserts.readsARawGrid keys executeInDb by its effect now, as
+        // BodyDriver, Overloads and BodyPlanner.isLiteralSelect do, but the change reaches nothing -- a literal
+        // single-SELECT executeInDb is a TypedRawSqlRelation before the type-checker swaps legend-engine's function in
+        // (Overloads.rawGridOrSelf, ahead of Typer.doorsOwn), and a non-literal one is DEFINED in OrderView, never refused
+        // or rewritten; so this passes on the code before the change too (the second audit of the fix batch, 2026-12-06)
+        var ctx = Compiler.compileModel(MODEL);
+        String q = "|let c = ^meta::external::store::relational::runtime::TestDatabaseConnection("
+                + "type=meta::relational::runtime::DatabaseType.H2); "
+                + "let rs = meta::relational::metamodel::execute::executeInDb('select 1 as N', $c, 0, 1000); "
+                + "assertEquals(1, $rs.rows->at(0).getInteger('N'));";
+        for (Edition e : List.of(Edition.LITE, Edition.PURE, Edition.ENGINE)) {
+            List<com.legend.compiler.spec.typed.TypedSpec> body = Compiler.query(ctx, q).inEdition(e).body();
+            com.legend.compiler.spec.typed.TypedSpec last = body.get(body.size() - 1);
+            com.legend.compiler.spec.typed.TypedNativeCall assertion = (com.legend.compiler.spec.typed.TypedNativeCall) last;
+            assertEquals(null, com.legend.compiler.spec.OrderedAsserts.positionRead(assertion.args().get(1),
+                    body.subList(0, body.size() - 1)), e.name());
+        }
+    }
+
+    @Test
     @DisplayName("with the edge on the class path, the core finds legend-pure's and legend-engine's rows, one each")
     void theEdgeInstallsTwoEditions() {
         Map<Edition, String> found = EditionRules.installedRows().stream()
@@ -64,7 +87,12 @@ class EditionRowsTest {
             + " outside a store query")
     void everyAsTheDatabaseFunctionHasPuresOwn() {
         for (var e : new EngineEditionRows().calledFunctions().entrySet()) {
-            assertEquals(e.getKey(), EditionRules.puresOwn(e.getValue()), e.getValue().qualified());
+            // one exception, named: ruling 7's executeInDb (the user, 2026-12-05) is never in a store query and means
+            // legend-engine's own wherever it is called, so outside one it stands for itself (the setup-SQL build's
+            // part 8; the gate of the confirming audit's fixes, 2026-12-06)
+            FunctionId outside = Pure.AT_LEGEND_LITE_EXECUTE_IN_DB_AS_THE_DATABASE_HOLDS.contains(e.getValue())
+                    ? e.getValue() : e.getKey();
+            assertEquals(outside, EditionRules.puresOwn(e.getValue()), e.getValue().qualified());
         }
         assertEquals(EditionRules.CAST, EditionRules.puresOwn(Pure.AT_LEGEND_LITE_CAST_AS_THE_DATABASE.get(0)));
         assertEquals(null, EditionRules.puresOwn(FunctionId.of(Pure.TRIM__STRING_1)));

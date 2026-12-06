@@ -1,0 +1,21 @@
+database Postgres, the build's test planner (ForeignSql)
+tests 428: setup ran clean 85, and every touched table stored as H2 stores it 85
+raw sends 119847: refused by name 974, failed 9792 (H2 failed 0)
+distinct raw statements 2057 (worst outcome over every send): {OK=1991, REFUSED=3, FAILED=63}
+the product's own statements refused or failed: 0
+tables compared (per test): {differs=351, equal=13629, gone on both=37, missing here=653}
+elapsed 33310 ms
+
+refusals and failures by kind (count of sends):
+  9758  failed: ERROR: relation "…" does not exist
+        e.g. insert into tradeTable (id, prodid, accountId, quantity, tradeDate, settlementDateTime) values (1, 1, 1, 25, '2014-12-01', '2014-12-02 21:00:00')
+            written: INSERT INTO tradetable (id, prodid, accountid, quantity, tradedate, settlementdatetime) VALUES (1, 1, 1, 25, '2014-12-01', '2014-12-02 21:00:00');
+   974  refused: a TIMESTAMP_NS column: Postgres keeps microseconds
+        e.g. Create Table tradeTable(id INT, prodid INT, accountId INT, quantity FLOAT, tradeDate DATE, settlementDateTime TIMESTAMP(9))
+            written: (nothing sent)
+    24  failed: ERROR: column "…" of relation "…" does not exist
+        e.g. insert into Currency (contractId,  Value) values (1, 'EUR')
+            written: INSERT INTO currency (contractid, value) VALUES (1, 'EUR');
+    10  failed: ERROR: column "…" is of type boolean but expression is of type integer
+        e.g. insert into personTable (id, firstName, lastName, active) values (1, 'F1', 'L1', 0)
+            written: INSERT INTO persontable (id, firstname, lastname, active) VALUES (1, 'F1', 'L1', 0);

@@ -81,8 +81,9 @@ class EdgeOnlyDataTest {
             // RULED_IN_MEANING; the measure now sees EnumValueTables' read of it, a rewriter's decision; L-B.PlanParam
             // closes)
             // facts of lite's own (the orchestrator's rulings at J40 and 06:40)
-            Map.entry("variant com.legend.sql.SqlDdl$DropSchema: by the edge",
-                    "READ_API (2026-11-18): generic SQL DDL in lite's sealed MIR vocabulary (ruled READ_API at J40)"),
+            // (variant SqlDdl$DropSchema, by the edge, READ_API since 2026-11-18: a product use since the setup-SQL build,
+            // 2026-12-05 -- the test planner reads a test's DROP SCHEMA written for H2 into it, testplan.ForeignSql; the
+            // pin deleted, a shrink)
             // (component ExecutionContext#connectionInstance, #quoteIdentifiers and #storeFqn, by the edge, READ_API since
             // 2026-11-18: read for legend-engine's plan text alone and deleted with it, 2026-12-04, build 3 of the one-edition program (item 6 of the orchestrator's answer to its interim: a member that became test-only, deleted where it costs nothing); a shrink)
             // (ExecutionContext$PlanConnection#className and #type, by the edge, READ_API since 2026-11-18: deleted

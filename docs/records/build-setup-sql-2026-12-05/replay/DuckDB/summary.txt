@@ -1,0 +1,9 @@
+database DuckDB, the build's test planner (ForeignSql)
+tests 428: setup ran clean 428, and every touched table stored as H2 stores it 89
+raw sends 119847: refused by name 0, failed 0 (H2 failed 0)
+distinct raw statements 2057 (worst outcome over every send): {OK=2057}
+the product's own statements refused or failed: 0
+tables compared (per test): {differs=339, equal=14294, gone on both=37}
+elapsed 73679 ms
+
+refusals and failures by kind (count of sends):

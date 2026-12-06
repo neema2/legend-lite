@@ -55,11 +55,9 @@ class SystemEditionReadsLedgerTest extends EditionReadsLedgerTest {
             // a two-form kind's form until then, read through twoForm, lowering.LoweringForms)
             // (compat.HarnessText -> database.PlanStyle.objectReferenceConnection, 1: build 4 of the one-edition program, 2026-12-04: the harness's style, HarnessText.Style, deleted -- the harness hands the edge's connection data its writers; a down move)
             // (compat.HarnessText -> database.PlanStyle.twoForm, 1: build 4 of the one-edition program, 2026-12-04: the harness's style, HarnessText.Style, deleted -- the harness hands the edge's connection data its writers; a down move)
-            // + (build 4 of the one-edition program, 2026-12-04: the harness hands the edge's connection data its own writers, its
-            // DuckDB and Postgres, PlanStyle.withWriters, once per constant; GROWN, RULED by the user 2026-12-04, "Okay" (piece 1's batch 2, B3), AS TEMPORARY: build 8 deletes PlanStyle.Writers by the user's ruling of the same day, "Only makes sense to do both I think" -- the
-            // style's one hook, PlanStyle.Writers, is that ruling's)
-            Map.entry("compat.HarnessText -> database.PlanStyle.withWriters", 1),   // 2 -> 1 (the audit of build 4, fix 2,
-            // a down move: the harness's two constants, equal by value, one constant, HARNESS_CONNECTION)
+            // (compat.HarnessText -> database.PlanStyle.withWriters, 1: grown with build 4 of the one-edition program,
+            // 2026-12-04, pending the user's word, 2 -> 1 with its audit's fix 2, and gone with the setup-SQL build, 2026-12-05, HarnessText deleted;
+            // a down move)
             // L1 (2026-12-02, the one-edition finish line): the test runner's and compatibility's reads of the census's
             // harness mechanisms -- the test audience (C30), the run hook and its hearing (C28), the ledger recorder
             // (C27), the engine-text arm and its collector (C09), the host judge's forms (C29), the corpus's catalog
@@ -120,7 +118,8 @@ class SystemEditionReadsLedgerTest extends EditionReadsLedgerTest {
             Map.entry("testexec.TestRunner -> testexecutionplan.Edge.records", 3),
             Map.entry("testexec.TestRunner -> testexecutionplan.Edge.seeded", 1),
             Map.entry("testplan.BodyDriver -> testplan.PlanningOptions.catalogPreloaded", 2),
-            Map.entry("testplan.EffectPlanner -> sql.dialect.SqlDialect.raw", 1),
+            // (testplan.EffectPlanner -> sql.dialect.SqlDialect.raw, 1: gone 2026-12-05, the setup-SQL build, the raw arm
+            // deleted -- the effect's statements routed by testplan.ForeignSql; a down move)
             Map.entry("testplan.TestDoor -> testexecutionplan.Edge.effect", 1),
             Map.entry("testplan.TestDoor -> testexecutionplan.Edge.records", 1),
             Map.entry("testplan.TestDoor -> testexecutionplan.Edge.seed", 1),

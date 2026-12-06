@@ -105,14 +105,7 @@ public final class VerdictSql {
      *  ({@link SideEqualities#tables}, the one entry both take), each table's rows riding the failure. */
     public static @com.legend.base.Nullable TypedRow typedTables(SqlQuery e, Type.RelationType eRows, SqlQuery a,
             Type.RelationType aRows, boolean multiset, boolean wantEqual) {
-        // SPIKE 1 (2026-12-06, scratch branch): the product's tables-as-rows-of-forms; a table pair it refuses by name
-        // is left unjudged here, as a pair grids had no typed form for was
-        try {
-            return typed(SideEqualities.tablesByForms(e, eRows, a, aRows, multiset), wantEqual);
-        } catch (com.legend.error.NotImplementedException refused) {
-            System.err.println("SPIKE1-UNJUDGED: " + refused.getMessage());
-            return null;
-        }
+        return typed(SideEqualities.tables(e, eRows, a, aRows, multiset), wantEqual);
     }
 
     private static final String K = SideEqualities.K;

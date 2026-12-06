@@ -330,8 +330,8 @@ class EdgeOnlyMembersTest {
             // (ModelInput$Data#model, ModelInput$Text#code: gone 2026-11-18 with the type to the edge, J40.ModelInput)
             // (DateFmt#TIME_ONLY: gone 2026-11-25, a shrink -- its one reader, edge.RelationTextLowering, went with stage B's
             // B2b S5c, and the format with it)
-            Map.entry("com.legend.sql.SqlDdl$DropSchema#<init>(java.lang.String, boolean)",
-                    "2026-11-18: MIR DDL, lite's own vocabulary (the edge cannot add one: MIR is sealed)"),
+            // (SqlDdl$DropSchema#<init>(String, boolean), edge-only since 2026-11-18: a product use since the setup-SQL
+            // build, 2026-12-05, the test planner's reading of a test's DROP SCHEMA written for H2; the pin deleted, a shrink)
             // (TestDataPlanner#lines: gone 2026-12-03, a shrink, the user's "the product is single statement": legend-engine's
             // routes re-lay out the product's one text, edge.TestDataRoutes.routesText, where they ran a statement a table)
             Map.entry("com.legend.testdatagen.TestDataPlanner#seedFacts(com.legend.compiler.element.ModelContext, com.legend.testdatagen.TestDataPlanner$Seed)",

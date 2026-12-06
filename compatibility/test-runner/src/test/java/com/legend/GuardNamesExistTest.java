@@ -145,6 +145,9 @@ class GuardNamesExistTest {
             Map.entry("OneEditionFinishLineTest.java | com.legend.planner.AfterInlining",
                     "held deleted (C07, build 3's commit Z: the toDDL text answered at the compatibility door's input,"
                             + " compat.UpstreamDdlTexts; the plan-text functions refused by name on every door), 2026-12-04"),
+            Map.entry("OneEditionFinishLineTest.java | com.legend.sql.dialect.SqlDialect#raw",
+                    "held deleted (C04, the setup-SQL build: the raw arm and the harness's dialects that overrode it deleted; a"
+                            + " test's text written for H2 read into the product's tree, testplan.ForeignSql), 2026-12-05"),
             Map.entry("OneEditionFinishLineTest.java | com.legend.database.PlanStyle#traceCell",
                     "held deleted (C05, L7: an activity's comment in legend-engine's words is its edition's), 2026-12-03"),
             Map.entry("OneEditionFinishLineTest.java | com.legend.result.ResultSink#execution",

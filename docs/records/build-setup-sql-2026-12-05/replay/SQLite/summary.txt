@@ -1,0 +1,63 @@
+database SQLite, the build's test planner (ForeignSql)
+tests 428: setup ran clean 78, and every touched table stored as H2 stores it 78
+raw sends 119847: refused by name 1940, failed 2941 (H2 failed 0)
+distinct raw statements 2057 (worst outcome over every send): {OK=1815, REFUSED=8, FAILED=234}
+the product's own statements refused or failed: 0
+tables compared (per test): {differs=1738, equal=12895, gone on H2, still here=36, gone on both=1}
+elapsed 13813 ms
+
+refusals and failures by kind (count of sends):
+  1578  failed: [SQLITE_CONSTRAINT_CHECK] A CHECK constraint failed (CHECK constraint failed: from_z IS NULL OR from_z GLOB '…')
+        e.g. insert into ProductTable values(1,'ProductName','STOCK','ISE', 'SYS1','SYS1', 1, '2015-8-15 00:00:00', '2015-8-26 00:00:00')
+            written: INSERT INTO ProductTable VALUES (1, 'ProductName', 'STOCK', 'ISE', 'SYS1', 'SYS1', 1, '2015-8-15 00:00:00', '2015-8-26 00:00:00');
+   606  failed: [SQLITE_CONSTRAINT_CHECK] A CHECK constraint failed (CHECK constraint failed: in_z IS NULL OR in_z GLOB '…')
+        e.g. insert into BiTemporalProductTable values(1, 'STOCK', '2017-6-9 00:00:00', '9999-12-31 00:00:00', '2017-6-9 00:00:00', '2017-6-26 00:00:00')
+            written: INSERT INTO BiTemporalProductTable VALUES (1, 'STOCK', '2017-6-9 00:00:00', '9999-12-31 00:00:00', '2017-6-9 00:00:00', '2017-6-26 00:00:00');
+   565  failed: [SQLITE_CONSTRAINT_CHECK] A CHECK constraint failed (CHECK constraint failed: snapshotDate IS NULL OR snapshotDate GLOB '…')
+        e.g. insert into ProductTableWithBusinessSnapshotMilestoning values(1, 'ProductName', 'STOCK', '2015-8-15')
+            written: INSERT INTO ProductTableWithBusinessSnapshotMilestoning VALUES (1, 'ProductName', 'STOCK', '2015-8-15');
+   484  refused: DROP SCHEMA productSchema ... CASCADE reached SQLite, whose schema is a prefix of its tables'…'s, and none is left behind silently
+        e.g. Drop schema if exists productSchema cascade
+            written: (nothing sent)
+   483  refused: DROP SCHEMA schemaB ... CASCADE reached SQLite, whose schema is a prefix of its tables'…'s, and none is left behind silently
+        e.g. Drop schema if exists schemaB cascade
+            written: (nothing sent)
+   482  refused: DROP SCHEMA schemaA ... CASCADE reached SQLite, whose schema is a prefix of its tables'…'s, and none is left behind silently
+        e.g. Drop schema if exists schemaA cascade
+            written: (nothing sent)
+   482  refused: DROP SCHEMA simple ... CASCADE reached SQLite, whose schema is a prefix of its tables'…'s, and none is left behind silently
+        e.g. Drop schema if exists simple cascade
+            written: (nothing sent)
+    64  failed: [SQLITE_CONSTRAINT_CHECK] A CHECK constraint failed (CHECK constraint failed: orderDate IS NULL OR orderDate GLOB '…')
+        e.g. insert into OrderTable values('2015-8-26 00:00:00', 1,1)
+            written: INSERT INTO OrderTable VALUES ('2015-8-26 00:00:00', 1, 1);
+    62  failed: [SQLITE_CONSTRAINT_CHECK] A CHECK constraint failed (CHECK constraint failed: settlementDate IS NULL OR settlementDate GLOB '…')
+        e.g. insert into OrderDetailsTable values(1,'2015-8-26 00:00:00')
+            written: INSERT INTO OrderDetailsTable VALUES (1, '2015-8-26 00:00:00');
+    26  failed: [SQLITE_CONSTRAINT_CHECK] A CHECK constraint failed (CHECK constraint failed: time IS NULL OR time GLOB '…')
+        e.g. INSERT INTO CarDetails (id, time) VALUES
+        (1, '2025-01-01'),
+        (2, '2030-01-01'),
+        (3, '2035-01-01'),
+        (4, '2040-01-01'),
+        (5, '2045-01-01'),
+        (6, '2150-01-01')
+            written: INSERT INTO CarDetails (id, time) VALUES (1, '2025-01-01'), (2, '2030-01-01'), (3, '2035-01-01'), (4, '2040-01-01'), (5, '2045-01-01'), (6, '2150-01-01');
+    26  failed: [SQLITE_ERROR] SQL error or missing database (table "…" already exists)
+        e.g. Create Table base_view.SalesTable(id INTEGER NOT NULL, sales_date DATE NOT NULL, is_cancelled_flag VARCHAR(1) NOT NULL, product_id BIGINT NOT NULL, revenue BIGINT NOT NULL, discount BIGINT NULL, emp_id BIGINT NOT NULL, PRIMARY KEY(id,sales_date,is_cancelled_flag,product_id,revenue,emp_id))
+            written: Create Table "base_view.SalesTable"(id INTEGER NOT NULL, sales_date TEXT NOT NULL CHECK (sales_date IS NULL OR sales_date GLOB '[0-9][0-9][0-9][0-9]-[0-1][0-9]-[0-3][0-9]'), is_cancelled_flag TEXT NOT NULL, product_id INTEGER NOT NULL, revenue INTEGER NOT NULL, discount INTEGER NULL, emp_id INTEGER NOT NULL, PRIMARY KEY(id,sales_date,is_cancelled_flag,product_id,revenue,emp_id));
+    12  failed: [SQLITE_CONSTRAINT_CHECK] A CHECK constraint failed (CHECK constraint failed: settlementDateTime IS NULL OR settlementDateTime GLOB '…')
+        e.g. insert into tradeTable (id, prodid, accountId, quantity, tradeDate, settlementDateTime) values (12, 3, 2, 45, '2016-02-04', '2016-02-05T21:00:00.123456789')
+            written: INSERT INTO tradeTable (id, prodid, accountId, quantity, tradeDate, settlementDateTime) VALUES (12, 3, 2, 45, '2016-02-04', '2016-02-05T21:00:00.123456789');
+     3  refused: DROP SCHEMA base_view ... CASCADE reached SQLite, whose schema is a prefix of its tables'…'s, and none is left behind silently
+        e.g. Drop schema if exists base_view cascade
+            written: (nothing sent)
+     3  refused: DROP SCHEMA user_view_agg ... CASCADE reached SQLite, whose schema is a prefix of its tables'…'s, and none is left behind silently
+        e.g. Drop schema if exists user_view_agg cascade
+            written: (nothing sent)
+     3  refused: DROP SCHEMA user_view_multi_agg ... CASCADE reached SQLite, whose schema is a prefix of its tables'…'s, and none is left behind silently
+        e.g. Drop schema if exists user_view_multi_agg cascade
+            written: (nothing sent)
+     2  failed: [SQLITE_CONSTRAINT_PRIMARYKEY] A PRIMARY KEY constraint failed (UNIQUE constraint failed: base_view.Calendar.oid)
+        e.g. insert into base_view.Calendar ( oid, dt_date, fiscal_year, fiscal_month, fiscal_qtr ) values (52456699, '2014-01-10', 2014, 10 , 1)
+            written: INSERT INTO "base_view.Calendar" (oid, dt_date, fiscal_year, fiscal_month, fiscal_qtr) VALUES (52456699, '2014-01-10', 2014, 10, 1);

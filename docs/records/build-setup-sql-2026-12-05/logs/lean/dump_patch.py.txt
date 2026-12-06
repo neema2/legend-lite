@@ -1,0 +1,20 @@
+# A temporary dump (never committed): the product statements of the families named by LEAN_DUMP, to LEAN_DUMP_OUT.
+p='spec/src/test/java/com/legend/rcorpus/LeanSqlCorpusTest.java'
+s=open(p).read()
+old='''            long planChars = 0;
+            for (ExecutionPlan.Node n : productNodes) {'''
+new='''            if (System.getenv("LEAN_DUMP") != null && family.endsWith(System.getenv("LEAN_DUMP"))) {
+                StringBuilder sbd = new StringBuilder();
+                for (String st : productSql) {
+                    sbd.append(t.fqn()).append('\\t').append(st.length()).append('\\t').append(st.replace('\\n', ' ')).append('\\n');
+                }
+                try {
+                    java.nio.file.Files.writeString(Path.of(System.getenv("LEAN_DUMP_OUT")), sbd.toString(),
+                            java.nio.file.StandardOpenOption.CREATE, java.nio.file.StandardOpenOption.APPEND);
+                } catch (IOException ex) {
+                    throw new java.io.UncheckedIOException(ex);
+                }
+            }
+            long planChars = 0;
+            for (ExecutionPlan.Node n : productNodes) {'''
+assert s.count(old)==1; open(p,'w').write(s.replace(old,new))

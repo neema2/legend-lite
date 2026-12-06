@@ -18,15 +18,15 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * ExecuteInDbDuckDbTest's cases on the compatibility edge's road (F's census line A5, 2026-11-17: split out so the
  * product's test names no edge class; Phase 6's B4 (ii)): the engine's H2 text translated for the DuckDB session
- * ({@code HarnessText.Hooks.raw}: keyword column quoting, H2's FLOAT as DOUBLE), DuckDB's own text as written. The
- * translation is the tests' harness's since 2026-11-26 (the edition program's step 9, slice 2), so the road is the
- * edge's style in the harness's dialects ({@code HarnessText.HARNESS_CONNECTION}).
+ * ({@code testplan.ForeignSql}: read into the tree, keyword columns quoted, H2's FLOAT a double), DuckDB's own text as written. The
+ * translation was the tests' harness's from 2026-11-26 (the edition program's step 9, slice 2) until the setup-SQL build, 2026-12-05, when the
+ * test planner's reading into the tree took its place: the edge's road plans with the edge's connection data.
  */
 class ExecuteInDbDuckDbEdgeTest {
 
-    /** The compatibility edge's road, in the tests' harness's dialects. */
+    /** The compatibility edge's road. */
     private static final com.legend.testdoor.ExecuteOptions EDGE =
-            com.legend.testdoor.ExecuteOptions.NONE.withStyle(com.legend.testing.EdgeProgram.harnessStyle());
+            com.legend.testdoor.ExecuteOptions.NONE.withStyle(com.legend.testing.EdgeProgram.style());
 
     private Connection conn;
 

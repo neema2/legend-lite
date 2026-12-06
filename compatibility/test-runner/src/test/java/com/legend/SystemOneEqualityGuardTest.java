@@ -24,7 +24,9 @@ class SystemOneEqualityGuardTest extends OneEqualityGuardTest {
             // (2026-11-30, step 9's S10, a path move from lowering/CanonicalRenderSql's 3: the canon wrap's tagged root,
             // its tag compared to a slot's index -- the plan's own)
             Map.entry("testplan/CanonWrapSql.java", 1),
-            Map.entry("testplan/VerdictSql.java", 14));   // the lowering's until step 9's S10, 2026-11-30: a path move
+            // 14 -> 9 (2026-12-06, pinned at the setup-SQL build's gate, the orchestrator's word: a shrink already on main
+            // 837c14a5, the file untouched by the build, the guard's "tighten the pin")
+            Map.entry("testplan/VerdictSql.java", 9));   // the lowering's until step 9's S10, 2026-11-30: a path move
 
     /** The test checker's file of the core's {@code CHECKER}, its named methods ({@value #MOVED}). */
     private static final java.util.Map<String, java.util.Map<String, String>> CHECKER = java.util.Map.of(

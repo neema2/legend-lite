@@ -663,6 +663,11 @@ class CarrierDifferentialTest {
         }
 
         @Override
+        public int finestTimestampDigits() {
+            return duck.finestTimestampDigits();
+        }
+
+        @Override
         public int timestampColumnDigits() {
             return duck.timestampColumnDigits();
         }
