@@ -244,3 +244,14 @@ Landing still waits on the independent audit of the round-3 code (started the sa
       this shape appears. If building it needs more than that (a new MIR variant, a per-dialect tree, or SQL beyond the
       shape), the worker stops and the orchestrator brings it back to the user with the cost, and A stands meanwhile.
     - The register row S480 records it.
+
+## Rulings of 2026-12-06, PR #151's last fixes
+
+19. **Step 1: `JavaEvalLedgerTest`'s `ValueBridge.java` pin, 417 -> 425 (+8).** The user's words: "Raise value bridge
+    yes". The PCT adapter records each instance of a class-typed answer, by value, for the identity tests' pins
+    (`IdentityPins`, `ReturnedInstances`). It is test observation and evaluates nothing. The step 1 worker's own
+    safety check refused the edit, so the orchestrator made it on the user's word: commit 5b10bdf9 on
+    `claude/honest-verdicts-build-f4703r`.
+20. **Step 1: a String property mapped to a binary column is refused by name in lite's and legend-pure's editions.**
+    The user's words: "Refuse binary okay". legend-engine's edition reads the value bare. Nothing in the corpus, PCT
+    or the edge goldens reaches it; only the test that pins it does. It is part of register row S484.
