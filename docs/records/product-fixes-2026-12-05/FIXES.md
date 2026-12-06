@@ -316,7 +316,8 @@ it stands. The test is PCT's `testExtendLeadAdjustDerivedOffset` on MariaDB.
 
 **Follow-up from round 4b: S482.** At legend-engine's door, a `toOne()` in model code (a qualified property's body,
 a constraint, a milestoning filter, `tdsContains`) writes Pure's check where legend-engine reads it as a no-op. The
-edition does not reach a model element's body. No corpus verdict moved.
+edition does not reach a model element's body. No corpus verdict moved. **KNOWN, to be fixed in the next build** (the user, 2026-12-06: "Okay but we do have
+to actually fix it later or backwards compatible projects will break"; `RULINGS-PR.md`, row 2): not accepted.
 
 **Follow-ups from the measurement at 3701f617** (`lite-vs-engine-toOne.md`, section "Round 3", on
 `claude/c07-wip-z7trsb`). Each answers as it does on `main`, and none is Pure's answer at lite's own door:
