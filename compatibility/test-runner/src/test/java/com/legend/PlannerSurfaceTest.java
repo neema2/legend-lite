@@ -1074,8 +1074,7 @@ class PlannerSurfaceTest {
             // caller was left once the PCT runner read a body's facts off its test plan (TestExecution#facts)
             // 2026-11-19, A2 of the compatibility program (stage A ratified by the user 2026-11-19): the dead
             // relationalRootForm flag (every caller passed false) left both signatures with legend-engine's SQL text, CP-4
-            Map.entry("Compiler#lowerResolved(ValueSpecification, ModelContext, String)",
-                    List.of(LAMBDA, MODEL, NAME)),
+            // (Compiler#lowerResolved(ValueSpecification, ModelContext, String): deleted 2026-12-06, B1a)
             // 2026-12-06 (B1a of the one-edition program): the four-argument form takes the enclosing code's spec compiler (its
             // edition), where it took the model and typed with SpecCompiler.unchecked, no edition's
             Map.entry("Compiler#lowerResolved(ValueSpecification, SpecCompiler, String, String)",
@@ -1238,8 +1237,7 @@ class PlannerSurfaceTest {
             // it types, resolves and lowers on its own: it refuses inside itself (G1)
             // 2026-11-19, A2 of the compatibility program (stage A ratified by the user 2026-11-19): the dead
             // relationalRootForm flag (every caller passed false) left both signatures with legend-engine's SQL text, CP-4
-            Map.entry("Compiler#lowerResolved(ValueSpecification, ModelContext, String)",
-                    QueryRoad.REFUSES_RAW_SQL),
+            // (Compiler#lowerResolved(ValueSpecification, ModelContext, String): deleted 2026-12-06, B1a)
             // 2026-12-06 (B1a of the one-edition program): the four-argument form takes the enclosing code's spec compiler (its
             // edition), where it took the model and typed with SpecCompiler.unchecked, no edition's
             Map.entry("Compiler#lowerResolved(ValueSpecification, SpecCompiler, String, String)",
@@ -2426,11 +2424,8 @@ class PlannerSurfaceTest {
                 com.legend.model.ImportScope.empty(), ctx);
         com.legend.exec.ProductRun.Establish declared = com.legend.exec.ProductRun.Establish.DECLARED_SETUP;
         Map<String, org.junit.jupiter.api.function.Executable> drivers = new TreeMap<>(Map.ofEntries(
-                Map.entry("Compiler#lowerResolved(ValueSpecification, ModelContext, String)",
-                        () -> Compiler.lowerResolved(resolved.get(), ctx, runtime)),
                 Map.entry("Compiler#lowerResolved(ValueSpecification, SpecCompiler, String, String)",
-                        () -> Compiler.lowerResolved(resolved.get(), new com.legend.compiler.spec.SpecCompiler(ctx),
-                                runtime, null)),
+                        () -> Compiler.lowerResolved(resolved.get(), typed.get().specs(), runtime, null)),
                 Map.entry("TypedQuery#plan(String)", () -> typed.get().plan(runtime)),
                 Map.entry("TypedQuery#executionPlan(String)", () -> typed.get().executionPlan(runtime)),
                 Map.entry("TypedQuery#executionPlan(String, Set<Feature>)",

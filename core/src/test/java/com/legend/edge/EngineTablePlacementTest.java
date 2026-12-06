@@ -96,9 +96,10 @@ class EngineTablePlacementTest {
      *  (the second audit of slice 7, M-D). UpstreamTiesTest's until it left the core's tests for compatibility/test-runner
      *  (step 9, 2026-11-30); the core's edge tests read it here. */
     static TypedQuery asWrittenWithNoRow(TypedQuery typed) {
-        // lite's own edition (B1a, 2026-12-06: until then TypedQuery.unchecked, lite's functions with no cross-type
-        // check, deleted)
-        return typed.inEdition(com.legend.compiler.spec.edition.Edition.LITE);
+        // legend-pure's edition (B1a, 2026-12-06: until then TypedQuery.unchecked, lite's functions with no cross-type
+        // check, an edition of no one's, deleted): Pure's meaning, every call by its own rule, and a comparison across
+        // types answered as Pure answers it rather than refused
+        return typed.inEdition(com.legend.compiler.spec.edition.Edition.PURE);
     }
 
     /** legend-engine's connection data, which the side read against plans with: its code typed as written, in lite's

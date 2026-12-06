@@ -82,7 +82,7 @@ public final class RenderCensus {
                                 ? lf.body() : List.of(parsed);
                 var resolved = Compiler.resolveQuery(statements,
                         new com.legend.model.ImportScope(List.of()), ctx);
-                q = Compiler.lowerResolved(resolved, ctx, StorelessRuntime.RUNTIME);
+                q = Compiler.lowerResolved(resolved, new com.legend.compiler.spec.SpecCompiler(ctx), StorelessRuntime.RUNTIME, null);
             } catch (RuntimeException | StackOverflowError e) {
                 out.append(id).append("\tLOWER\t").append(failure(e)).append('\n');
                 continue;

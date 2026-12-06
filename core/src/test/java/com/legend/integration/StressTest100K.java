@@ -268,7 +268,7 @@ class StressTest100K {
                         com.legend.testing.Own.spec(query));
                 parseNs += System.nanoTime() - t;
                 t = System.nanoTime();
-                var sqlq = com.legend.Compiler.lowerResolved(vs, ctx, "test::RT");
+                var sqlq = com.legend.Compiler.lowerResolved(vs, new com.legend.compiler.spec.SpecCompiler(ctx), "test::RT", null);
                 typeNs += System.nanoTime() - t;
                 t = System.nanoTime();
                 // resolve is folded into the lowering above

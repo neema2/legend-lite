@@ -922,26 +922,16 @@ public final class Compiler {
      * Phases G&frac12;&rarr;I for an already NAME-RESOLVED query AST — the
      * SQL PLAN without execution (the {@code toSQLString} surface: the
      * caller renders with a dialect of its choosing and compares text).
+     * {@code specs}: the spec compiler of the code the query belongs to -- a nested query's, its enclosing query's -- so
+     * it is typed in that code's edition (B1a of the one-edition program, 2026-12-06: until then the model, typed with
+     * {@code SpecCompiler.unchecked}, lite's functions with no cross-type check whatever the code's edition; the
+     * three-argument form, lite's code in lite's edition, deleted with it: the product called it nowhere, and typing in
+     * an edition here reached the edition rows from outside the type-checker). {@code explicitMappingFqn}: class
+     * fetches resolve against THIS mapping — the caller's API surface named one (scanColumns(tree, m): lineage lowering
+     * must dispatch under the call's own mapping, never the ambient runtime candidates). (Its
+     * {@code relationalRootForm} flag, legend-engine's flat relational SELECT of a bare class root, which every caller
+     * passed false, went with legend-engine's SQL text: A2 of the compatibility program, 2026-11-19, CP-4.)
      */
-    /**
-     * (Its {@code relationalRootForm} flag, legend-engine's flat relational SELECT of a bare class root, which every
-     * caller passed false, went with legend-engine's SQL text: A2 of the compatibility program, 2026-11-19, CP-4.)
-     */
-    public static com.legend.sql.SqlQuery lowerResolved(
-            com.legend.protocol.spec.ValueSpecification resolved, ModelContext ctx,
-            String runtimeFqn) {
-        // lite's own code: typed in lite's edition, as Compiler.query types a query (B1a of the one-edition program,
-        // 2026-12-06: until then SpecCompiler.unchecked, lite's functions with no cross-type check, no edition's)
-        return lowerResolved(resolved, new SpecCompiler(ctx), runtimeFqn, null);
-    }
-
-    /** {@code explicitMappingFqn}: class fetches resolve against THIS
-     * mapping — the caller's API surface named one (scanColumns(tree, m):
-     * lineage lowering must dispatch under the call's own mapping, never
-     * the ambient runtime candidates). {@code specs}: the spec compiler of the code the query belongs to -- a nested
-     * query's, its enclosing query's, so it is typed in that code's edition (B1a of the one-edition program,
-     * 2026-12-06: until then {@code SpecCompiler.unchecked}, lite's functions with no cross-type check, whatever the
-     * code's edition). */
     public static com.legend.sql.SqlQuery lowerResolved(
             com.legend.protocol.spec.ValueSpecification resolved, SpecCompiler specs,
             String runtimeFqn,
