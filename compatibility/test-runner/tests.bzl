@@ -202,6 +202,9 @@ GENERIC_ARCHITECTURE_RULES = [
     "lexerIsPrivateToTheParser",
     # what an edition swapped, read by no main class of any module (2026-12-03)
     "nothingDecidesByWhatAnEditionSwapped",
+    # the edition the type-checker's and its seams' alone, in no main class of any module after it (B1b of the
+    # one-edition program, 2026-12-06)
+    "theEditionIsTheTypeCheckersAndItsSeamsAlone",
     "noJdbcTypeInAPublicSignatureOutsideTheSeam",
     # no main class of any module extends or implements a dialect outside its package (the one-edition program's raw-SQL
     # build, 2026-12-04)
