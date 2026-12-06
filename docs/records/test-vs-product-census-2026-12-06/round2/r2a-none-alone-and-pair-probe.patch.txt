@@ -1,0 +1,38 @@
+diff --git a/test-runner/src/main/java/com/legend/testdoor/ExecuteOptions.java b/test-runner/src/main/java/com/legend/testdoor/ExecuteOptions.java
+index 4e9912b160..25967d3bef 100644
+--- a/test-runner/src/main/java/com/legend/testdoor/ExecuteOptions.java
++++ b/test-runner/src/main/java/com/legend/testdoor/ExecuteOptions.java
+@@ -36,7 +36,7 @@ public record ExecuteOptions(PlanningOptions planning, com.legend.executionplan.
+ 
+     public static final ExecuteOptions NONE = new ExecuteOptions(com.legend.testexecutionplan.NoEdge.NONE,
+             com.legend.executionplan.DataStores.none(),
+-            java.util.Set.of());
++            java.util.Set.of()).withJudgeMode(PlanningOptions.JudgeMode.BOTH);
+ 
+     /** The compatibility edge the run is handed, or the product's {@code NoEdge.NONE} (lite's own rules). */
+     public com.legend.testexecutionplan.Edge edge() {
+diff --git a/test-runner/src/main/java/com/legend/testexec/IsolatedRun.java b/test-runner/src/main/java/com/legend/testexec/IsolatedRun.java
+index 53c9d311b9..8e3d71a686 100644
+--- a/test-runner/src/main/java/com/legend/testexec/IsolatedRun.java
++++ b/test-runner/src/main/java/com/legend/testexec/IsolatedRun.java
+@@ -104,7 +104,19 @@ final class IsolatedRun {
+         Recording host = runAlone(pair.host(), sessions, runner, answer);
+         // the database judge's run answers nobody: the host's answer is the body's
+         Recording database = runAlone(pair.database(), sessions, runner, null);
+-        conclude(host, database, callers);
++        String spikeDb = switch (pair.host().session().database()) {
++            case com.legend.executionplan.ExecutionPlan.Database.Platform p -> String.valueOf(p.type());
++            case com.legend.executionplan.ExecutionPlan.Database.Declared d -> String.valueOf(d.connection().databaseType());
++            case com.legend.executionplan.ExecutionPlan.Database.System s -> "System/" + s.type();
++        };
++        String spikeTest = System.getProperty("legend.test.current", "?");
++        System.err.println("[spike-pair] " + spikeDb + "\t" + spikeTest);
++        try {
++            conclude(host, database, callers);
++        } catch (JudgesDisagree e) {
++            System.err.println("[spike-disagree] " + spikeDb + "\t" + spikeTest + "\t" + String.valueOf(e.getMessage()).replace('\n', ' ').replace('\t', ' '));
++            throw e;
++        }
+     }
+ 
+     /** The two recorded runs concluded, their verdicts and messages compared: the caller hears the host's reports; then

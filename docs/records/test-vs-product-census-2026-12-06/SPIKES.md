@@ -209,3 +209,135 @@ It ran over `//pct:pct_channel_b //spec:corpus_duckdb //spec:corpus_h2 //test-ru
 - `//core:core_tests` in the refusal run: the log-only run found no hit there.
 - `//pct:pct_duckdb` in the refusal run: no hit in the log-only run.
 - The test runner's database-judge lanes; the database lanes other than DuckDB and H2.
+
+## Round 2 (2026-12-06), after the independent audit (`AUDIT-A1-A2.md` on `claude/c07-wip-z7trsb`)
+
+**Measure only, on `88ad08d1`.** Everything is in `round2/`:
+- the logs: `r2a-logs.tar.gz`, `r2b-logs.tar.gz`, and round 1's A1 logs in `a1-round1-logs.tar.gz`;
+- the patches;
+- the counting script `count_spikes.py` and round 1's `classify.py`;
+- the derived tables (`r2a-pairs.tsv`, `r2a-disagreements.tsv`, `r2a-failures.tsv`, `r2b-hits.tsv`).
+
+Each number below can be recomputed from the logs with `count_spikes.py <logs> pairs|disagree|failures|hits|f1all|f1b|se`.
+
+### The numbers first
+
+| | Measure |
+|---|---|
+| Isolated pairs that actually ran both judges (r2a) | **3,765 plans: DuckDB 2,568, SQLite 622, H2 575.** By lane: `testplan` 740 / 740 / 751 (host / database / both lanes); PCT B lite edition 1,232; `root` 61 / 61 / 75; `testexec` 3 / 3 / 22; `exec` 7 / 7 / 12; `catalogpreload` 7; `test` 2; `integration` 2 / 2 / 6; `runner_tests_integration_h2` under BOTH 4, `_sqlite` 6; compatibility `tests_as_legend_engine` 22 (refused, below). The corpus ran 0 pairs (its door judges with the host alone). `ladder` and `executionplan`: 0 |
+| Disagreements on lite's door | **7 distinct, every one pinned in `AssertBarTest`**, each seen on all three lanes: SQLite 3 (date-times, `:665-669`), SQLite 1 and H2 1 (`pair(1, 1.50D)`, `:1028-1029`), **H2 2 more** (`list([1, 2])` bodies, `:1249`, `:1251`) |
+| Lite's tests that fail under the flip of `NONE` alone | `runner_tests_testplan` and its two twins: 2 each (`AssertBarTest#aComparedJoin…`, `HostOnlyCompatibilityTest#…`); `runner_tests_integration_h2` under BOTH: 2 (`RelationCellsSortTest`, H2's `LIST_FILTER`) |
+| F1's bypassing entries (r2b) | Pre-planned: **1,582 corpus bodies on DuckDB (1,578 on H2)**, 5 compatibility, 1 runner. Not written: corpus 2, PCT B 22 in each edition, compatibility 13, runner 4 |
+| The four `StatementEffects` sites (r2b) | Corpus: SE60 39 tests, SE177 37, SE220 34, SE289 35 (each lane). Core's own tests: 6 (3 in `compiler`, 3 in `integration`), every one reaching all four sites |
+| F2 on the database lane | **11 tests:** `ExecuteFrameTest` ×8, `TaggedListProgramTest` ×1 (`runner_tests_exec_judge_database`), `ResolveDeepEmptinessProbeProgramTest#classRootedFrameRead` (`resolver_judge_database`), and `BodyRouterParityTest` ×1 (compatibility) |
+| F14, restricted to "is not judged by this runner" | **0** |
+
+### a. A1 again: the flip on `ExecuteOptions.NONE` alone
+
+**The change** (`r2a-none-alone-and-pair-probe.patch.txt`):
+- `NONE` is `new ExecuteOptions(...).withJudgeMode(BOTH)`; `recording()` is untouched.
+- A probe in `IsolatedRun.run` logs every pair that ran both judges (`[spike-pair]`, with the database), and every
+  `JudgesDisagree` (`[spike-disagree]`).
+
+**Run 1:** every `runner_tests_*` lane with its `_judge_database` and `_judge_both` twins;
+`//compatibility/test-runner:tests_as_legend_engine`, `:tests_integration_h2`, `:tests_integration_sqlite`;
+`//spec:corpus_duckdb`, `:corpus_h2`; `//pct:pct_channel_b`. **52 targets: 46 pass, 6 fail.**
+
+**Run 2:** `runner_tests_integration_{h2,sqlite}` with `-Dlegend.test.judge=BOTH` (`JAVA_TOOL_OPTIONS`): h2 fails,
+sqlite passes.
+
+- **The corpus and PCT channel B, legend-pure's edition, pass unchanged.** Corpus: DuckDB `pass=2207 fail=276`, H2 `pass=2079 fail=410`. PCT B pure: every suite passes. Their doors build from `recording()`, which is untouched.
+- **The compatibility lanes fail where their tests use `NONE`:**
+  - `tests_as_legend_engine`: 27 compatibility-door refusals of BOTH, 1 print side;
+  - legend-engine projects' own tests through `EngineProjectAudience` (which starts from `NONE`): `ServiceTestProvisionKeyTest` ×2 and the matrix's SERVICE cells;
+  - `BodyRouterParityTest` ×2 (the plan read).
+- **Every disagreement, by body and database** (`r2a-disagreements.tsv`):
+
+| Database | Test | Body (pin) | Class |
+|---|---|---|---|
+| SQLite | `AssertBarTest#eachBodyIsOneOutcomeUnderEveryJudgeOnEachDatabase` | three date-time bodies, minute / second / subsecond (`:665`, `:667`, `:669`) | **A product bug: the database judge is wrong.** SQLite's date-time comparison; the test calls them "WRONG VERDICTS". SQLite is out of the equality work by the user's word |
+| SQLite | `AssertBarTest#instancesAreComparedByTheirKeysOrTheirIdentity` | `assertEquals(pair(1, 1.50D), pair(1, 1.5D))` (`:1028-1029`) | A product bug (the database judge), as H2's |
+| H2 | the same | the same (`:1028-1029`) | **A product bug:** "the PRODUCT's pair(1, 1.50D) == pair(1, 1.5D) answers false there" (a named gap, burndown A5) |
+| H2 | `AssertBarTest#theLastFamiliesAreTypedOrRefusedByName` | `{|assertEquals(list([1, 2]), list([1, 2]))}` and its `[2, 1]` twin (`:1249`, `:1251`) | **A product bug in lite's H2 dialect, on the HOST's side.** The host side's statement writes `CAST(NULL AS BIGINT[*][])`, which H2 refuses ("Syntax error"). The database judge answers. Not in the audit's list: the 6th and 7th disagreements |
+
+- **Not one disagreement is unpinned or unclassed.** The audit's point holds, though: the pins match `JudgesDisagree` by
+  class name, so a change in WHICH assert disagrees would still pass.
+- **Under BOTH on H2, `runner_tests_integration_h2` fails 2:** `RelationCellsSortTest` (`LIST_FILTER reached a dialect
+  without a list encoding`). This is **a database lite cannot judge on yet: H2's lists** (AGENTS mistake 12: lite's H2
+  dialect does not write it yet). The host passes it, the database judge cannot plan it. It is not a disagreement:
+  the run fails before the pair compares.
+- **Pairs that ran: 3,765** (the table above). `ladder` and `executionplan` ran none, so their "passes under BOTH" in
+  round 1 compared nothing (the audit's A1.4: holds).
+
+### b. The A2 probes on the judge lanes (F2)
+
+**Run** (`r2b-fallback-probes.patch.txt`, log only): `//core:core_tests //test-runner:runner_tests`, the 7
+`_judge_database` and 7 `_judge_both` lanes, `//compatibility/test-runner:tests //pct:pct_duckdb //pct:pct_channel_b //spec:corpus_duckdb //spec:corpus_h2`. **79 of 79 pass.**
+
+**F2's reach is 11 tests, not 1.** On `runner_tests_exec_judge_database`:
+- `ExecuteFrameTest`: `envelopeAliasSize`, `executeInResultPosition`, `letBoundQueryLambda`, `relationRootAtOneIsLoud`,
+  `relationRootAtZeroCollapses`, `relationRootComposes`, `relationRootOpsOverAtZero`, `relationRootValues`;
+- `TaggedListProgramTest#aTypedRelationsCellsKeepTheRelationsOrder`.
+
+On `resolver_judge_database`: `ResolveDeepEmptinessProbeProgramTest#classRootedFrameRead`. Plus the compatibility test
+already known. None on the BOTH lanes (`planIsolated` returns the host plan for an assert-less body first).
+
+**What they need:** a product meaning. The database judge's planner should plan a frame program's answer as the host's
+does, since the program judges nothing. Otherwise, a ruled refusal on the DATABASE lane. Refusing F2 today would turn
+these 10 lite tests red on CI's Linux lane.
+
+### c. The new probes
+
+- **F1's bypassing entries.**
+  - **Pre-planned: 1,582 corpus bodies (DuckDB), 1,578 (H2).** These are `EdgeJudgedPlans`' carried reads of an
+    SQL-text assert (`EdgeJudgedPlans.java:50-57`): the side is planned on the judge's road
+    (`JudgePlans.plannedSide`) before `HostSides` sees it. It is the referee's rows, the door's assert recognised at
+    the door (the user's C1 and C4, 2026-12-04). They are ruled, but each is a side the product does not plan, as F1's
+    causes are. Belongs to piece 3 (the referee).
+  - **Not written: PCT B 22 in each edition, corpus 2, compatibility 13, runner 4.** These are branch sides and an
+    `assertError`'s inner assert (`HostAsserts.java:255-265, 410, 462`).
+- **F1's causes counted in full, not first-match** (`[spike-F1all]`). Of the bodies with a kept side, those with more
+  than one cause:
+  - corpus 175 (H2 174): every one is print + graph;
+  - runner 3 (frame run + message join);
+  - compatibility 3.
+  - PCT: 0.
+  - So the first-match floors were exact except print over graph (counted as print) and those 3. Instances: corpus
+    447 (H2 446); PCT B 172 in each edition.
+- **The four `StatementEffects` sites,** each "an un-typeable callee ... does not decide on it":
+  - **Callers, by hits:** `planner.QueryDoor$Scan#kinds` (SE60 300, SE177 300, SE220 167: THE PRODUCT'S QUERY DOOR);
+    `resolver.StagedRows#refuseLetsTheWritesChange` (SE289 54, product); `TypedQuery#writes` (SE289 6, product).
+  - Test-runner callers: `ProgramFacts#of` (SE60 254, SE177 44), `BodyClass#assertProgram`/`#writesAStore`/`#frameProgram`,
+    `TestKinds#eagerReads`, `BodyKinds#of`, `BodyDriver#helperAssertRoot`, `HostSides#readsAnEffect`.
+  - **Tests reached:**
+    - corpus 39 / 37 / 34 / 35 tests a lane (SE60 / 177 / 220 / 289);
+    - **the core's OWN product tests: 6**, every one at all four sites:
+      `MultiplicityStrictnessTest#declaredReturnCountMismatchRejects`, `#declaredReturnStricterThanBodyRejects`,
+      `VarianceD4Test#unsoundDirectionRejected`, `UserFunctionIntegrationTest$ErrorCases#testReturnTypeMismatchThrows`,
+      `$QueryReturning#testClassReturnWrongClassRejected`, `#testReturnTypeMismatchRejected`. Each of these expects the
+      query to be REJECTED (a callee whose declared type its body breaks). The product's door scans past the callee
+      it cannot type, and the rejection comes later, at the type-check.
+  - **What it needs:** in the product, a refusal by name where the scan meets an un-typeable callee (the six core
+    tests already expect a refusal, so it moves no answer there: S). On the corpus, lazy typing, as F9a/F9b.
+- **F14 restricted to "is not judged by this runner": 0 hits.** No suite run reaches it.
+
+### d. F1's print and graph split
+
+Recounted with every cause (`F1all`). Per lane:
+- **graph only: corpus 9 (each lane), PCT 0, compatibility 2;**
+- **print over graph: corpus 175 (H2 174);**
+- print only: corpus 605, PCT B pure 423, compatibility 15.
+
+These are the same numbers as the split above (`0e4b098c`).
+
+### The audit's points
+
+| # | Point | Now |
+|---|---|---|
+| 1 | A1's flip changed the constructor `recording()` uses | **Fixed:** round 2 flips `NONE` alone. The corpus and PCT B pure pass. Compatibility tests that start from `NONE` (and `EngineProjectAudience`) are still refused: they must name HOST, MAIN code included (`EngineProjectAudience.java:49-54`) |
+| 2 | "The judges never disagree" holds on DuckDB only | **Holds (the audit is right).** 7 pinned disagreements: SQLite 4, H2 3 (2 of them new to the audit's list, `:1249`, `:1251`). `runner_tests_integration_h2` under BOTH meets H2's missing list encoding, a database lite cannot judge on yet. The pins match the class name only: **still open** |
+| 3 | BOTH plans the host only for an assert-less body; pairs not counted; `InstanceIdentityTest:164` | **Fixed for the count:** 3,765 pairs, by lane and database. `ladder`/`executionplan` ran 0 pairs. **Still open:** `InstanceIdentityTest:164`'s `assertThrows(Exception.class)` would swallow a disagreement (not changed: measure only) |
+| 4 | F2 not measured on the database lanes | **Fixed:** 11 tests (10 lite, 1 compatibility) |
+| 5 | F1 undercounts | **Fixed:** the bypass entries (pre-planned 1,582 corpus bodies, the referee's carried reads; not written: 22 PCT B, 2 corpus) and the causes in full |
+| 6 | F9 misses `StatementEffects`' four sites in product code | **Fixed:** measured. Product callers are `QueryDoor$Scan#kinds`, `StagedRows`, `TypedQuery#writes`. 6 core product tests and about 37 corpus tests a lane |
+| 7 | F14's probe catches every `Skip` | **Fixed:** restricted, 0 hits |

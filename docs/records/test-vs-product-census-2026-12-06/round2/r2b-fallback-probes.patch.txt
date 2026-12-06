@@ -1,0 +1,188 @@
+diff --git a/compatibility/test-runner/src/main/java/com/legend/compat/ServiceTestRunner.java b/compatibility/test-runner/src/main/java/com/legend/compat/ServiceTestRunner.java
+index 8557580fb1..0a68e42eb7 100644
+--- a/compatibility/test-runner/src/main/java/com/legend/compat/ServiceTestRunner.java
++++ b/compatibility/test-runner/src/main/java/com/legend/compat/ServiceTestRunner.java
+@@ -208,7 +208,8 @@ public final class ServiceTestRunner implements AutoCloseable {
+                 try {
+                     r = runOne(svc, suite, test);
+                 } catch (Skip s) {
+-                    r = new Result(svc.qualifiedName(), suite.id(), test.id(), Status.SKIPPED,
++                    if (String.valueOf(s.getMessage()).contains("is not judged by this runner")) System.err.println("[spike-F14] " + s.getMessage() + "\t" + svc.qualifiedName() + "/" + test.id());
++                    r = new Result(svc.qualifiedName(), suite.id(), test.id(), com.legend.error.NotImplementedException.SPIKE_REFUSE && String.valueOf(s.getMessage()).contains("is not judged by this runner") ? Status.FAIL : Status.SKIPPED,
+                             String.valueOf(s.getMessage()), 0);
+                 } catch (RuntimeException e) {
+                     r = new Result(svc.qualifiedName(), suite.id(), test.id(), Status.FAIL,
+diff --git a/compatibility/test-runner/src/main/java/com/legend/compat/UpstreamPrints.java b/compatibility/test-runner/src/main/java/com/legend/compat/UpstreamPrints.java
+index 853e891525..b2f8dba0f1 100644
+--- a/compatibility/test-runner/src/main/java/com/legend/compat/UpstreamPrints.java
++++ b/compatibility/test-runner/src/main/java/com/legend/compat/UpstreamPrints.java
+@@ -188,6 +188,7 @@ public final class UpstreamPrints {
+                     inlined = new com.legend.compiler.spec.UserCallInliner(typed.specs())
+                             .inlineBody(List.of(value), i).get(0);
+                 } catch (com.legend.error.LegendCompileException | com.legend.error.NotImplementedException refused) {
++                    System.err.println("[spike-F11a] " + String.valueOf(refused.getMessage()).lines().findFirst().orElse("") + "\t" + System.getProperty("legend.test.current", "?")); if (com.legend.error.NotImplementedException.SPIKE_REFUSE) throw new com.legend.error.NotImplementedException("[spike-F11a] refused by name: " + String.valueOf(refused.getMessage()).lines().findFirst().orElse(""));
+                     out.add(statement);
+                     continue;
+                 }
+@@ -226,6 +227,7 @@ public final class UpstreamPrints {
+         try {
+             inlined = new com.legend.compiler.spec.UserCallInliner(typed.specs()).inlineBody(program, at).get(0);
+         } catch (com.legend.error.LegendCompileException | com.legend.error.NotImplementedException refused) {
++            System.err.println("[spike-F11b] " + String.valueOf(refused.getMessage()).lines().findFirst().orElse("") + "\t" + System.getProperty("legend.test.current", "?")); if (com.legend.error.NotImplementedException.SPIKE_REFUSE) throw new com.legend.error.NotImplementedException("[spike-F11b] refused by name: " + String.valueOf(refused.getMessage()).lines().findFirst().orElse(""));
+             return false;
+         }
+         return marksAPrint(statement instanceof TypedLet let ? new TypedLet(let.name(), inlined, let.info()) : inlined,
+diff --git a/core/src/main/java/com/legend/compiler/spec/StatementEffects.java b/core/src/main/java/com/legend/compiler/spec/StatementEffects.java
+index 2f06594a2f..e3ecdb4a31 100644
+--- a/core/src/main/java/com/legend/compiler/spec/StatementEffects.java
++++ b/core/src/main/java/com/legend/compiler/spec/StatementEffects.java
+@@ -58,6 +58,7 @@ public final class StatementEffects {
+                 try {
+                     calleeBody = specs.compile(uc.callee()).body();
+                 } catch (TypeInferenceException e) {
++                { StackTraceElement[] st = Thread.currentThread().getStackTrace(); String caller = "?"; for (StackTraceElement f : st) { if (!f.getClassName().endsWith("StatementEffects") && !f.getClassName().startsWith("java.")) { caller = f.getClassName() + "#" + f.getMethodName(); break; } } System.err.println("[spike-SE60] " + uc.callee().id() + "\t" + caller + "\t" + System.getProperty("legend.test.current", "?")); }
+                     // an UN-TYPEABLE callee (a dead match arm's library
+                     // closure — toPostgresModel's SemiStructuredObjectNavigation
+                     // arm reaching sqlQueryToString's string recursion) cannot
+@@ -175,6 +176,7 @@ public final class StatementEffects {
+                         }
+                     }
+                 } catch (TypeInferenceException e) {
++                { StackTraceElement[] st = Thread.currentThread().getStackTrace(); String caller = "?"; for (StackTraceElement f : st) { if (!f.getClassName().endsWith("StatementEffects") && !f.getClassName().startsWith("java.")) { caller = f.getClassName() + "#" + f.getMethodName(); break; } } System.err.println("[spike-SE177] " + uc.callee().id() + "\t" + caller + "\t" + System.getProperty("legend.test.current", "?")); }
+                     // an un-typeable callee cannot execute in either
+                     // channel; this reachability scan does not decide on it
+                 }
+@@ -218,6 +220,7 @@ public final class StatementEffects {
+                         }
+                     }
+                 } catch (TypeInferenceException e) {
++                { StackTraceElement[] st = Thread.currentThread().getStackTrace(); String caller = "?"; for (StackTraceElement f : st) { if (!f.getClassName().endsWith("StatementEffects") && !f.getClassName().startsWith("java.")) { caller = f.getClassName() + "#" + f.getMethodName(); break; } } System.err.println("[spike-SE220] " + uc.callee().id() + "\t" + caller + "\t" + System.getProperty("legend.test.current", "?")); }
+                     // an un-typeable callee cannot execute in either channel; this scan does not decide on it
+                 }
+                 memo.put(key, reaches);
+@@ -287,6 +290,7 @@ public final class StatementEffects {
+                         }
+                     }
+                 } catch (TypeInferenceException e) {
++                { StackTraceElement[] st = Thread.currentThread().getStackTrace(); String caller = "?"; for (StackTraceElement f : st) { if (!f.getClassName().endsWith("StatementEffects") && !f.getClassName().startsWith("java.")) { caller = f.getClassName() + "#" + f.getMethodName(); break; } } System.err.println("[spike-SE289] " + uc.callee().id() + "\t" + caller + "\t" + System.getProperty("legend.test.current", "?")); }
+                     // an un-typeable callee cannot execute; this reachability scan does not decide on it
+                 }
+                 memo.put(key, writes);
+diff --git a/core/src/main/java/com/legend/error/NotImplementedException.java b/core/src/main/java/com/legend/error/NotImplementedException.java
+index 3f60d62343..8c98818b4e 100644
+--- a/core/src/main/java/com/legend/error/NotImplementedException.java
++++ b/core/src/main/java/com/legend/error/NotImplementedException.java
+@@ -6,6 +6,8 @@ package com.legend.error;
+  * IllegalStateException "not yet implemented" — AUDIT_2026_07 §11).
+  */
+ public class NotImplementedException extends RuntimeException {
++    /** SPIKE (never committed): the seven defaulting fallbacks refused by name when true. */
++    public static final boolean SPIKE_REFUSE = false;
+ 
+     public NotImplementedException(String message) {
+         super(message);
+diff --git a/core/src/main/java/com/legend/planner/OpSeeds.java b/core/src/main/java/com/legend/planner/OpSeeds.java
+index 8fb48f1903..ff332124bc 100644
+--- a/core/src/main/java/com/legend/planner/OpSeeds.java
++++ b/core/src/main/java/com/legend/planner/OpSeeds.java
+@@ -243,6 +243,7 @@ final class OpSeeds {
+         try {
+             return ctx.findClass(fqn).orElse(null);
+         } catch (com.legend.error.LegendCompileException e) {
++            System.err.println("[spike-F10a] " + fqn + "\t" + System.getProperty("legend.test.current", "?")); if (com.legend.error.NotImplementedException.SPIKE_REFUSE) throw new com.legend.error.NotImplementedException("[spike-F10a] refused by name: " + fqn);
+             return null;
+         }
+     }
+diff --git a/test-runner/src/main/java/com/legend/testplan/BodyClass.java b/test-runner/src/main/java/com/legend/testplan/BodyClass.java
+index 2feec3134f..8fc900dc72 100644
+--- a/test-runner/src/main/java/com/legend/testplan/BodyClass.java
++++ b/test-runner/src/main/java/com/legend/testplan/BodyClass.java
+@@ -374,6 +374,7 @@ public enum BodyClass {
+                         }
+                     }
+                 } catch (com.legend.error.TypeInferenceException e) {
++                    System.err.println("[spike-F9a] " + String.valueOf(e.getMessage()).lines().findFirst().orElse("") + "\t" + System.getProperty("legend.test.current", "?")); if (com.legend.error.NotImplementedException.SPIKE_REFUSE) throw new com.legend.error.NotImplementedException("[spike-F9a] refused by name: " + String.valueOf(e.getMessage()).lines().findFirst().orElse(""));
+                     // an un-typeable callee executes in no channel; the scan does not decide on it (StatementEffects')
+                 }
+                 memo.put(key, reaches);
+diff --git a/test-runner/src/main/java/com/legend/testplan/ElementConsumption.java b/test-runner/src/main/java/com/legend/testplan/ElementConsumption.java
+index 6b29ef642a..e05656723b 100644
+--- a/test-runner/src/main/java/com/legend/testplan/ElementConsumption.java
++++ b/test-runner/src/main/java/com/legend/testplan/ElementConsumption.java
+@@ -249,6 +249,7 @@ final class ElementConsumption {
+                     known[p] = inner.consumedName(pname);
+                 }
+             } catch (com.legend.error.TypeInferenceException e) {
++                System.err.println("[spike-F9c] " + String.valueOf(e.getMessage()).lines().findFirst().orElse("") + "\t" + System.getProperty("legend.test.current", "?")); if (com.legend.error.NotImplementedException.SPIKE_REFUSE) throw new com.legend.error.NotImplementedException("[spike-F9c] refused by name: " + String.valueOf(e.getMessage()).lines().findFirst().orElse(""));
+                 // an un-typeable callee: not consumed (the scan does not decide on it)
+             }
+         }
+diff --git a/test-runner/src/main/java/com/legend/testplan/HostAsserts.java b/test-runner/src/main/java/com/legend/testplan/HostAsserts.java
+index a9a11e215d..0f592f62ec 100644
+--- a/test-runner/src/main/java/com/legend/testplan/HostAsserts.java
++++ b/test-runner/src/main/java/com/legend/testplan/HostAsserts.java
+@@ -333,6 +333,7 @@ final class HostAsserts implements TestDoor.Asserts {
+                 HostSides.plan(AssertVerdicts.listenerName(bare), List.of(HostJudge.statementAsk(bare, hook)), before,
+                         specs, at);
+             } catch (IllegalStateException | com.legend.error.NotImplementedException e) {
++                if (e.getMessage() == null || !e.getMessage().startsWith("[spike-")) { System.err.println("[spike-F7] " + String.valueOf(declined) + "\t" + System.getProperty("legend.test.current", "?")); if (com.legend.error.NotImplementedException.SPIKE_REFUSE) throw new com.legend.error.NotImplementedException("[spike-F7] refused by name: " + String.valueOf(declined)); } else throw e;
+                 // the lowering's refusal of an assert native as a scalar (NoRule: "not as a scalar")
+                 return planned(AssertVerdicts.HostAssert.raising(AssertVerdicts.listenerName(bare), null,
+                         com.legend.testexecutionplan.Failures.planned(e, "HostAsserts.planAssert: an assert native lowered as a scalar")),
+diff --git a/test-runner/src/main/java/com/legend/testplan/HostSides.java b/test-runner/src/main/java/com/legend/testplan/HostSides.java
+index 6a43909e01..f3108b62d1 100644
+--- a/test-runner/src/main/java/com/legend/testplan/HostSides.java
++++ b/test-runner/src/main/java/com/legend/testplan/HostSides.java
+@@ -220,6 +220,19 @@ public final class HostSides {
+                 // printers; the graph's array), the product answers a graph one object a row (cause G, not grown)
+                 : a.arg() instanceof com.legend.compiler.spec.typed.TypedPrinted || readsAGraph(a.arg(), lets, a.hook()) ? "a print or a graph"
+                 : a.at() != null ? "at" : !a.lets().isEmpty() ? "lets" : null;
++        {
++            java.util.List<String> all = new java.util.ArrayList<>();
++            if (instances) all.add(a.identity() ? "identity(instances)" : "instances");
++            if (readsAnEffect(a.arg(), lets, specs)) all.add("effect");
++            if (runsAFrame(a.arg())) all.add("frame-run");
++            if (a.fold().joins()) all.add("message-join");
++            if (a.arg() instanceof com.legend.compiler.spec.typed.TypedPrinted) all.add("print");
++            if (readsAGraph(a.arg(), lets, a.hook())) all.add("graph");
++            if (a.at() != null) all.add("at");
++            if (!a.lets().isEmpty()) all.add("lets");
++            System.err.println("[spike-F1all] " + (all.isEmpty() ? "written" : String.join(",", all)) + "\t" + System.getProperty("legend.test.current", "?"));
++        }
++        if (why != null) { System.err.println("[spike-F1] " + why + "\t" + System.getProperty("legend.test.current", "?")); if (com.legend.error.NotImplementedException.SPIKE_REFUSE) throw new com.legend.error.NotImplementedException("[spike-F1] refused by name: " + why); }
+         return why == null;
+     }
+ 
+@@ -338,6 +351,8 @@ public final class HostSides {
+                 lets = new ArrayList<>(letPrefix);
+                 lets.addAll(a.lets());
+             }
++            if (a.planned() != null) System.err.println("[spike-F1b] pre-planned\t" + System.getProperty("legend.test.current", "?"));
++            else if (!written) System.err.println("[spike-F1b] not-written\t" + System.getProperty("legend.test.current", "?"));
+             JudgePlans.PlannedSide p = a.planned() != null ? a.planned()
+                     : written && writable(name, a, specs, lets) ? JudgePlans.written(a.arg())
+                     : JudgePlans.plannedSide(a.arg(), lets, specs, a.at() != null ? a.at() : env, a.identity(),
+diff --git a/test-runner/src/main/java/com/legend/testplan/SeededStores.java b/test-runner/src/main/java/com/legend/testplan/SeededStores.java
+index 36ef2e9d1b..b7941b4127 100644
+--- a/test-runner/src/main/java/com/legend/testplan/SeededStores.java
++++ b/test-runner/src/main/java/com/legend/testplan/SeededStores.java
+@@ -90,6 +90,7 @@ public final class SeededStores {
+                         collect(stmt, specs, memo, seeded, bodyLets);
+                     }
+                 } catch (TypeInferenceException e) {
++                    System.err.println("[spike-F9b] " + String.valueOf(e.getMessage()).lines().findFirst().orElse("") + "\t" + System.getProperty("legend.test.current", "?")); if (com.legend.error.NotImplementedException.SPIKE_REFUSE) throw new com.legend.error.NotImplementedException("[spike-F9b] refused by name: " + String.valueOf(e.getMessage()).lines().findFirst().orElse(""));
+                     // an un-typeable callee cannot execute: no fact
+                     seeded = Set.of();
+                 }
+diff --git a/test-runner/src/main/java/com/legend/testplan/TestPlanner.java b/test-runner/src/main/java/com/legend/testplan/TestPlanner.java
+index 7d83da650a..71162759a2 100644
+--- a/test-runner/src/main/java/com/legend/testplan/TestPlanner.java
++++ b/test-runner/src/main/java/com/legend/testplan/TestPlanner.java
+@@ -174,6 +174,7 @@ public final class TestPlanner {
+                 // planner composes frames into verdict statements and splices none into an answer (ExecuteFrameTest
+                 // under the database judge alone)
+                 boolean judgesNothing = bodyClass == BodyClass.FRAME_PROGRAM && !BodyClass.anAssert(typed, runtime);
++                if (judgesNothing && mode != PlanningOptions.JudgeMode.HOST) { System.err.println("[spike-F2] " + String.valueOf(mode) + "\t" + System.getProperty("legend.test.current", "?")); if (com.legend.error.NotImplementedException.SPIKE_REFUSE) throw new com.legend.error.NotImplementedException("[spike-F2] refused by name: " + String.valueOf(mode)); }
+                 switch (judgesNothing ? PlanningOptions.JudgeMode.HOST : mode) {
+                     case HOST -> host = HostAsserts.plan(typed, runtime, on, systemRouted);
+                     case DATABASE -> database = DatabaseAsserts.plan(typed, runtime, on, systemRouted);
