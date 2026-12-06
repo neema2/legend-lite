@@ -90,6 +90,24 @@ The first version of this page was built only from the three per-PR follow-up fi
   - Not measured: which product queries plan as a `Sequence`, and how large their answers get.
   - The question: stream inside the transaction and commit after, or hold only when the plan writes durably. NO plan yet.
 
+### D4. The test-vs-product census (added 2026-12-06; `docs/records/test-vs-product-census-2026-12-06/CENSUS.md` on `claude/census-test-product-f4703r`)
+
+- The user asked for it on 2026-12-06: "all the test stuff that still doesn't match between test and product".
+- It counts every place a test's answer is computed, compared or decided apart from the product's: 7 categories, about 450 sites, each with file:line.
+- It proposes 8 steps in order:
+  1. register rows and stale pins;
+  2. both judges by default for lite's own tests (`ExecuteOptions.NONE` defaults to the host judge alone);
+  3. refusals in place of the defaulting fallbacks;
+  4. piece 2(b);
+  5. the judge's road onto the product's;
+  6. the referee;
+  7. PCT channel A's route;
+  8. one equality.
+- New findings: `assertError`'s fall back to the host inside a database-judged plan (`DatabaseAsserts:350`); the host judge's `zip` in Java (`HostJudgments.pairedOf`); the referee's 2-ULP float tolerance with no register row.
+- From its check of PR #153: on no product path does a connection's setup SQL reach a database other than the one the connection declares, so 2B's split is one of mechanism, not of answers. Two follow-ups:
+  - `Execution.run` with a given session does not check that the session's database matches the target's. Refuse by name, as `plan-runner.ts:994` does. Size S.
+  - A connection declared as one database with H2-written setup text is sent as written. This is consistent with D2; its reach in models is not measured.
+
 ### E. Older lists still open
 
 - **Lean SQL on every database:** `docs/records/database-recheck-2026-11-26/START_HERE.md`, fourteen fixes ranked, including H2's lists (D7).
