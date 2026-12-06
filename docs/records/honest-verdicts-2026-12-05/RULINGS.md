@@ -217,3 +217,17 @@ same night with a recommendation each; the user took every recommendation.
     - Coming back down would undo the Decimal fix.
 
 Landing still waits on the independent audit of the round-3 code (started the same night) and the user's word to land.
+
+## Rulings of 2026-12-06, just after midnight (the user's words: "Yes to both +1s")
+
+16. **Piece 2A: the core's contract, count 5's doors 253 -> 254 (+1).** Asked with the worker's reason: the written
+    road's one entry into the product planner (`PlanMaker.answer`), and the door's rewrite sharing the product's walk
+    (`OrderedAsserts.positionRead`, as ruling 5(b) asked), are two new doors; `OrderedAsserts.refused` left the doors.
+    Net +1. Branch `claude/build-piece2a-f4703r`, head `cccc8b5d`. The pin moves with a dated line citing this item.
+17. **Step 1: one more lite function for ruling 1 on join paths, `NOT_UPSTREAM_MAX` +1 (182 -> 183 on the step-1
+    branch).** A one-argument String overload, `typeAsDeclared(value):String[0..1]`, written by the normalizer for a
+    String property read through a join. Lite's and legend-pure's editions take it as the real cast (as
+    `castAsDeclared(value)` is for a plain column). legend-engine's row maps it to the generic `typeAsDeclared`, the bare
+    read legend-engine does. This is the confirming audit's S4 (`audit-FIXES.md`), option (a). Branch
+    `claude/honest-verdicts-build-f4703r`. The catalog's pin moves with a dated line citing this item. Each branch moves
+    its own delta; when the branches are merged, the deltas add.
