@@ -84,15 +84,71 @@ public final class OutsideAStoreQuery {
      *  otherwise there (B1b of the one-edition program, 2026-12-06): the type-checker's last pass over what it typed, so
      *  that the planner -- which learns where code runs -- reads the typed tree and never the edition's rows. A node is
      *  rebuilt only where something under it changed. */
-    public static TypedSpec written(TypedSpec n, ModelContext ctx, java.util.Set<com.legend.platform.Feature> flags) {
-        // the code inside an execute is written under that execute's own flags too
+    /** {@code statements}, one body's typed statements, each {@link #written} under {@code flags}: the code an execute
+     *  runs under that execute's own flags too, read off its context argument where the type-checker types it (bound
+     *  through the body's lets), the query a let binds included where an execute runs it (B1b's audit, MUST-FIX 1,
+     *  2026-12-06: until then the flags of an execute's context were read by the planner off the frame it built, which
+     *  no route reached for these shapes). A flag nothing consumes is refused by name there. */
+    public static List<TypedSpec> written(List<TypedSpec> statements, ModelContext ctx,
+            java.util.Set<com.legend.platform.Feature> flags) {
+        java.util.function.UnaryOperator<TypedSpec> bind =
+                v -> com.legend.compiler.spec.typed.Lets.bound(v, statements);
+        java.util.Map<String, java.util.Set<com.legend.platform.Feature>> executedLets = new java.util.HashMap<>();
+        for (TypedSpec s : statements) {
+            executedLets(s, bind, executedLets);
+        }
+        List<TypedSpec> out = new java.util.ArrayList<>(statements.size());
+        for (TypedSpec s : statements) {
+            java.util.Set<com.legend.platform.Feature> its = s instanceof com.legend.compiler.spec.typed.TypedLet let
+                    && executedLets.containsKey(let.name()) ? OfTheDatabase.withFrame(flags, executedLets.get(let.name()))
+                    : flags;
+            out.add(written(s, ctx, its, bind));
+        }
+        return out;
+    }
+
+    /** Each let whose query an execute in {@code n} runs under flags its context writes, with those flags. */
+    private static void executedLets(TypedSpec n, java.util.function.UnaryOperator<TypedSpec> bind,
+            java.util.Map<String, java.util.Set<com.legend.platform.Feature>> out) {
+        if (n instanceof TypedNativeCall c && !c.args().isEmpty()
+                && c.args().get(0) instanceof com.legend.compiler.spec.typed.TypedVariable v) {
+            java.util.Set<com.legend.platform.Feature> own = contextFlags(c, bind);
+            if (!own.isEmpty()) {
+                out.merge(v.name(), own, (a, b) -> {
+                    java.util.Set<com.legend.platform.Feature> both =
+                            java.util.EnumSet.noneOf(com.legend.platform.Feature.class);
+                    both.addAll(a);
+                    both.addAll(b);
+                    return java.util.Collections.unmodifiableSet(both);
+                });
+            }
+        }
+        for (TypedSpec k : n.children()) {
+            executedLets(k, bind, out);
+        }
+    }
+
+    /** The flags {@code c}'s context argument writes, where {@code c} is an execute on legend-engine's overload that
+     *  takes one; none for any other call. */
+    private static java.util.Set<com.legend.platform.Feature> contextFlags(TypedNativeCall c,
+            java.util.function.UnaryOperator<TypedSpec> bind) {
+        TypedSpec context = com.legend.compiler.spec.ExecuteChainAssembly.executionContextArg(c);
+        return context == null ? java.util.Set.of()
+                : com.legend.compiler.spec.typed.ExecutionContext.contextFeatures(context, bind);
+    }
+
+    private static TypedSpec written(TypedSpec n, ModelContext ctx, java.util.Set<com.legend.platform.Feature> flags,
+            java.util.function.UnaryOperator<TypedSpec> bind) {
+        // the code inside an execute is written under that execute's own flags too: its context's, where the
+        // type-checker types it, and a frame's where one is typed
         java.util.Set<com.legend.platform.Feature> under = n instanceof com.legend.compiler.spec.typed.TypedFrom from
-                ? OfTheDatabase.withFrame(flags, from.context().features()) : flags;
+                ? OfTheDatabase.withFrame(flags, from.context().features())
+                : n instanceof TypedNativeCall c ? OfTheDatabase.withFrame(flags, contextFlags(c, bind)) : flags;
         List<TypedSpec> kids = n.children();
         List<TypedSpec> answered = null;
         for (int i = 0; i < kids.size(); i++) {
             TypedSpec k = kids.get(i);
-            TypedSpec a = written(k, ctx, under);
+            TypedSpec a = written(k, ctx, under, bind);
             if (a != k) {
                 if (answered == null) {
                     answered = new java.util.ArrayList<>(kids);
@@ -105,7 +161,7 @@ public final class OutsideAStoreQuery {
             // its answer outside a store query, of the call as its edition chose it; then, inside one, as its flags make
             // it and by database (OfTheDatabase.answered)
             TypedNativeCall.Outside outside = c.outsideAnswer() == null ? answerOf(c, ctx) : null;
-            TypedNativeCall o = outside == null ? c : c.withOutside(outside);
+            TypedNativeCall o = outside == null ? c.answeredAlikeOutside() : c.withOutside(outside);
             TypedNativeCall d = c.byDatabase() == null ? OfTheDatabase.answered(o, flags, ctx) : o;
             return d.equals(c) && d.outsideAnswer() == c.outsideAnswer() && d.byDatabase() == c.byDatabase() ? c : d;
         }
@@ -116,6 +172,35 @@ public final class OutsideAStoreQuery {
                             s.function(), pures);
         }
         return self;
+    }
+
+    /** For {@code asPures}, legend-pure's comparison as written whose two sides' types do not cross where the code is
+     *  typed: legend-pure's answer where they cross at the call (false, or -1), which the types alone give
+     *  (legend-pure's cross-type rule, {@link #acrossTypesAsPure}), written on the call so that the place where the code
+     *  is placed outside a store query finishes it by the call's types, never asking the edition (B1b's audit,
+     *  MUST-FIX 2, 2026-12-06: a body typed against {@code Any} sees no crossing, which its call can make). Null for any
+     *  other call, and for a comparison legend-pure answers by the database there (an ordering). */
+    private static TypedNativeCall.Outside.@com.legend.base.Nullable AcrossTypes acrossTypes(TypedNativeCall asPures) {
+        FunctionId id = asPures.callee().id();
+        if (com.legend.builtin.Comparisons.lites(id).equals(id)) {
+            return null;
+        }
+        return com.legend.compiler.spec.EqualityClasses.comparisonOf(asPures.callee(), asPures.args())
+                .map(c -> EditionRules.crossTypes(Edition.PURE).inBody(
+                        new com.legend.compiler.spec.typed.TypedCrossTypeComparison(asPures, c.kind(), c.operator(),
+                                c.left(), c.right(), asPures.pos())))
+                .map(OutsideAStoreQuery::acrossTypesOf)
+                .orElse(null);
+    }
+
+    private static TypedNativeCall.Outside.@com.legend.base.Nullable AcrossTypes acrossTypesOf(TypedSpec answer) {
+        if (answer instanceof com.legend.compiler.spec.typed.TypedCBoolean b && !b.value()) {
+            return TypedNativeCall.Outside.AcrossTypes.FALSE;
+        }
+        if (answer instanceof com.legend.compiler.spec.typed.TypedCInteger i && i.value().longValue() == -1L) {
+            return TypedNativeCall.Outside.AcrossTypes.MINUS_ONE;
+        }
+        return null;
     }
 
     /** {@code swapped}, a call of the edition's function the type-checker has just chosen, as it is outside any store
@@ -129,7 +214,8 @@ public final class OutsideAStoreQuery {
         }
         if (r instanceof TypedNativeCall rc && rc.args().equals(swapped.args())) {
             return rc.callee().equals(swapped.callee()) ? null
-                    : new TypedNativeCall.Outside(TypedNativeCall.Outside.Kind.FUNCTION, rc.callee());
+                    : new TypedNativeCall.Outside(TypedNativeCall.Outside.Kind.FUNCTION, rc.callee(),
+                            acrossTypes(rc));
         }
         if (r instanceof TypedCast) {
             return new TypedNativeCall.Outside(TypedNativeCall.Outside.Kind.CAST, null);

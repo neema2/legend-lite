@@ -3109,7 +3109,7 @@ public final class StoreResolver {
      *  are found; the mapping's transforms it brought in are placed alike already. */
     private TypedLambda placedFilter(ClassSource cs, TypedLambda predicate) {
         return outside.filters() && sources.madeByModelToModel(cs.classFqn())
-                ? (TypedLambda) com.legend.compiler.spec.typed.OutsideForms.all(predicate)
+                ? (TypedLambda) com.legend.compiler.spec.OutsideForms.all(predicate, ctx)
                 : predicate;
     }
 

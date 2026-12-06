@@ -242,7 +242,7 @@ class EditionReadsLedgerTest {
             Map.entry("compiler.spec.SpecCompiler -> compiler.spec.edition.OfTheDatabase.flagsOf", 1),
             // MOVED into the type-checker (B1b of the one-edition program, 2026-12-06): the inliner's and the store
             // resolver's 6 calls of OutsideAStoreQuery (node, all, placedAlike) are gone -- they read each call's answer
-            // outside a store query off the typed tree (compiler.spec.typed.OutsideForms) -- and the type-checker writes
+            // outside a store query off the typed tree (compiler.spec.OutsideForms) -- and the type-checker writes
             // those answers at its exits, one read
             Map.entry("compiler.spec.SpecCompiler -> compiler.spec.edition.OutsideAStoreQuery.written", 1),
             // (planner.FramePlanner -> lowering.ProductLoweringForms.envelopeRefused, 2: the refusal is the frame

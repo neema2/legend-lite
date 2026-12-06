@@ -242,9 +242,9 @@ public final class ClassSources {
         if (n instanceof TypedUserCall uc && uc.callee().body().isPresent()) {
             TypedSpec expanded = new com.legend.compiler.spec.UserCallInliner(specs)
                     .inlineBody(new ArrayList<>(List.of(n))).get(0);
-            return com.legend.compiler.spec.typed.OutsideForms.all(expanded);
+            return com.legend.compiler.spec.OutsideForms.all(expanded, specs.ctx());
         }
-        return com.legend.compiler.spec.typed.OutsideForms.node(n.mapChildren(this::outsideStore));
+        return com.legend.compiler.spec.OutsideForms.node(n.mapChildren(this::outsideStore), specs.ctx());
     }
 
 

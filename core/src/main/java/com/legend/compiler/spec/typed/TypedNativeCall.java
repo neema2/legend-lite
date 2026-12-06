@@ -115,24 +115,55 @@ public record TypedNativeCall(TypedFunction callee, List<TypedSpec> args, ExprTy
      * then the planner asked the rows itself, after the type-checker ({@code compiler.spec.edition.OutsideAStoreQuery},
      * called from the inliner and the store resolver).
      *
-     * @param kind     Pure's own function in the call's place; a cast; or an answer the types alone give (legend-pure's
-     *                 answer to a comparison across types in a body: false, or an index of -1)
-     * @param function Pure's own function, for {@link Kind#FUNCTION}
+     * @param kind        Pure's own function in the call's place; a cast; an answer the types alone give (legend-pure's
+     *                    answer to a comparison across types in a body: false, or an index of -1); or the call itself,
+     *                    written so ({@link Kind#SAME}: an edition chose the call and it means the same outside)
+     * @param function    Pure's own function, for {@link Kind#FUNCTION}
+     * @param acrossTypes for {@link Kind#FUNCTION} alone, a comparison whose arguments' types the body cannot see (typed
+     *                    against {@code Any} or a type variable): legend-pure's answer where they cross at the call,
+     *                    finished where the code is placed outside a store query and the types are the call's (B1b's
+     *                    audit, MUST-FIX 2, 2026-12-06); null where the types decide nothing more
      */
-    public record Outside(Kind kind, @com.legend.base.Nullable TypedFunction function) {
-        public enum Kind { FUNCTION, CAST, FALSE, MINUS_ONE }
+    public record Outside(Kind kind, @com.legend.base.Nullable TypedFunction function,
+            @com.legend.base.Nullable AcrossTypes acrossTypes) {
+        public enum Kind { FUNCTION, CAST, FALSE, MINUS_ONE, SAME }
+
+        /** legend-pure's answer to a comparison whose arguments' types cross: false (an equality never empty, a
+         *  membership), or -1 (an index). */
+        public enum AcrossTypes { FALSE, MINUS_ONE }
 
         public Outside {
             java.util.Objects.requireNonNull(kind, "kind");
             if ((kind == Kind.FUNCTION) != (function != null)) {
                 throw new IllegalArgumentException("an outside answer names a function exactly when it is one: " + kind);
             }
+            if (acrossTypes != null && kind != Kind.FUNCTION) {
+                throw new IllegalArgumentException("an answer across types is a comparison's, as Pure's own function: "
+                        + kind);
+            }
         }
+
+        /** An answer with no comparison left to finish. */
+        public Outside(Kind kind, @com.legend.base.Nullable TypedFunction function) {
+            this(kind, function, null);
+        }
+
+        /** The call itself: an edition chose it, and it means the same outside a store query. */
+        public static final Outside SAME_OUTSIDE = new Outside(Kind.SAME, null);
     }
 
     /** The answer the type-checker wrote for this call outside any store query, or null where it is the call itself. */
     public @com.legend.base.Nullable Outside outsideAnswer() {
         return written == null ? null : written.outside();
+    }
+
+    /** This call, where an edition chose it and no answer outside a store query is written on it yet, with the call
+     *  itself written as that answer ({@link Outside#SAME_OUTSIDE}): the type-checker's, where it finds the call means
+     *  the same there, so that a call reaching the place where code runs with no answer is one built after it wrote
+     *  them, refused by name ({@link #outsideAStoreQuery}; B1b's audit, S4, 2026-12-06). Itself for any other call. */
+    public TypedNativeCall answeredAlikeOutside() {
+        return written == null || written.outside() != null ? this
+                : new TypedNativeCall(callee, args, info, pos, written.outsideAs(Outside.SAME_OUTSIDE));
     }
 
     /** This call with {@code outside} as its answer outside any store query, what its code wrote kept (the call's own
@@ -145,15 +176,38 @@ public record TypedNativeCall(TypedFunction callee, List<TypedSpec> args, ExprTy
     /** This call as it is outside any store query: the answer its edition's type-checker wrote for it, over the call's
      *  arguments as they are now; itself where it wrote none. The planner's one way to read it. */
     public TypedSpec outsideAStoreQuery() {
-        if (written == null || written.outside() == null) {
+        if (written == null) {
+            // no edition chose this call (the type-checker writes the code's record on every call it swaps)
             return this;
         }
         Outside o = written.outside();
+        if (o == null) {
+            // a call an edition chose that reached the place where code runs with no answer written for it: built after
+            // the type-checker's last pass (B1b's audit, S4, 2026-12-06: until then it read as "the same")
+            throw new IllegalStateException("a call of " + callee.qualifiedName() + ", which an edition chose for the"
+                    + " code's " + written.callee().qualifiedName() + ", holds no answer outside a store query: it was"
+                    + " built after the type-checker wrote them (rebuild it with TypedNativeCall.with or calling)");
+        }
         return switch (o.kind()) {
+            case SAME -> this;
             // Pure's own function: no answer by database is left to settle (it is no "as the database" call there)
             case FUNCTION -> new TypedNativeCall(java.util.Objects.requireNonNull(o.function()), args, info, pos,
-                    written.byDatabaseAs(null));
+                    written.byDatabaseAs(null).outsideAs(o.acrossTypes() == null ? Outside.SAME_OUTSIDE
+                            : new Outside(Outside.Kind.FUNCTION, o.function(), o.acrossTypes())));
             case CAST -> new TypedCast(args.get(0), info.type(), info, TypedCast.PURE_CAST);
+            case FALSE -> new TypedCBoolean(false, info);
+            case MINUS_ONE -> new TypedCInteger(-1L, info);
+        };
+    }
+
+    /** The literal legend-pure answers for this call where its arguments' types cross ({@link Outside#acrossTypes}),
+     *  over the call's arguments as they are now; null where no such answer is written. */
+    public @com.legend.base.Nullable TypedSpec acrossTypesAnswer() {
+        Outside o = written == null ? null : written.outside();
+        if (o == null || o.acrossTypes() == null) {
+            return null;
+        }
+        return switch (o.acrossTypes()) {
             case FALSE -> new TypedCBoolean(false, info);
             case MINUS_ONE -> new TypedCInteger(-1L, info);
         };

@@ -592,4 +592,31 @@ class PureMeaningEngineTest {
                     !e.getValue())), lambda + ": " + a.json());
         }
     }
+
+    /** A COMPARISON IN A GENERIC BODY, OUTSIDE ANY STORE QUERY (B1b's audit, MUST-FIX 2, 2026-12-06): legend-engine's
+     *  own Java runs it, which means legend-pure's answer -- two values of different types are never equal, a membership
+     *  across types finds nothing, an index -1 -- decided by the types the arguments have at the call, which the body
+     *  typed against {@code Any} cannot see. */
+    @Test
+    void aComparisonInAGenericBodyOutsideAStore_legendPuresAnswerByTheCallsTypes() {
+        String model = MODEL + "###Pure\n"
+                + "function t::same(a: Any[1], b: Any[1]): Boolean[1] { $a == $b }\n"
+                + "function t::has(a: Any[*], b: Any[1]): Boolean[1] { $a->contains($b) }\n"
+                + "function t::at(a: Any[*], b: Any[1]): Integer[1] { $a->indexOf($b) }\n";
+        java.util.Map<String, String> lambdas = new java.util.LinkedHashMap<>();
+        lambdas.put("|t::same(1, 1.0)", "false");
+        lambdas.put("|t::same(1, 'a')", "false");
+        lambdas.put("|t::same(2, 2)", "true");
+        lambdas.put("|t::has([1, 2], 2.0)", "false");
+        lambdas.put("|t::at([1, 2], 2.0)", "-1");
+        for (var e : lambdas.entrySet()) {
+            String request = body(model, e.getKey()).replace(",\"context\":", ",\"runtime\":{\"_type\":"
+                    + "\"runtimePointer\",\"runtime\":\"t::RT\"},\"context\":");
+            LiteV1Api.Answer a = PureV1Routes.route("/api/pure/v1/execution/execute", null, request, EDGE,
+                    LiteV1Api.Models.COMPILED);
+            assertEquals(200, a.status(), e.getKey() + ": " + a.json());
+            assertTrue(a.json().replaceAll("\\s", "").contains("\"values\":[" + e.getValue() + "]"),
+                    e.getKey() + ": " + a.json());
+        }
+    }
 }

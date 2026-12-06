@@ -76,7 +76,17 @@ public final class SpecCompiler {
     private SpecCompiler(ModelContext ctx, com.legend.compiler.spec.edition.Editions editions, CrossTypeRule crossTypes) {
         this.ctx = ctx;
         this.typer = new Typer(ctx, new InferenceKernel(ctx), editions, java.util.Objects.requireNonNull(crossTypes));
+        // the equality function this code compares by, the type-checker's choice in the admitted edition, fixed where the
+        // compiler is made (B1b's audit, N5, 2026-12-06: until then read off the edition when asked, after typing)
+        com.legend.model.FunctionId lites =
+                com.legend.model.FunctionId.of(com.legend.builtin.Pure.EQUAL__ANY_MANY__ANY_MANY);
+        com.legend.model.FunctionId editions2 =
+                com.legend.compiler.spec.edition.EditionRules.comparisonFunction(editions.admitted(), lites);
+        this.equalityFunction = editions2 == null ? lites : editions2;
     }
+
+    /** The equality function this code compares by ({@link #equalityFunction()}). */
+    private final com.legend.model.FunctionId equalityFunction;
 
     // (unchecked(ModelContext), a compiler for a reading that is no compile check -- lite's functions with
     // CrossTypeRule.AS_WRITTEN, an edition of no one's: deleted by B1a of the one-edition program, 2026-12-06; its last
@@ -372,10 +382,7 @@ public final class SpecCompiler {
      *  the function the type-checker chooses for an {@code ==} written in it -- lite's {@code equal}, or the one its
      *  edition compares by. A test body's plan names it, and the host judge implements it; never an audience. */
     public com.legend.model.FunctionId equalityFunction() {
-        com.legend.model.FunctionId lites = com.legend.model.FunctionId.of(com.legend.builtin.Pure.EQUAL__ANY_MANY__ANY_MANY);
-        com.legend.model.FunctionId editions =
-                com.legend.compiler.spec.edition.EditionRules.comparisonFunction(typer.edition(), lites);
-        return editions == null ? lites : editions;
+        return equalityFunction;
     }
 
     /** The edition of the code this compiler types. */
@@ -406,10 +413,16 @@ public final class SpecCompiler {
      *  lite's the marker its planner refuses. */
     public List<TypedSpec> typeQueryBodyMarked(ValueSpecification query) {
         List<TypedSpec> body = typer.comparing(Typer.Compared.QUERY, () -> typeQueryBody(query));
-        // the program's flags, for every body it reaches: a body compiled before they were known is compiled again
-        java.util.Set<com.legend.platform.Feature> flags = flagsWith(body);
-        if (!flags.equals(programFlags)) {
-            programFlags.clear();
+        // the program's flags (the withFeatureFlags its own statements write, refused by name where nothing consumes
+        // one), for every body it reaches: a body compiled before they were known is compiled again. Set once: a spec
+        // compiler is one program's (TypedQuery makes one per query; B1b's audit, N4, 2026-12-06)
+        java.util.Set<com.legend.platform.Feature> flags =
+                com.legend.compiler.spec.edition.OfTheDatabase.flagsOf(body);
+        if (!flags.isEmpty() && !flags.equals(programFlags)) {
+            if (!programFlags.isEmpty()) {
+                throw new IllegalStateException("a spec compiler types one program: its flags " + programFlags
+                        + " were set, and another body writes " + flags);
+            }
             programFlags.addAll(flags);
             memo.clear();
         }
@@ -495,31 +508,42 @@ public final class SpecCompiler {
             if (body.isEmpty()) {
                 throw new TypeInferenceException("empty query lambda");
             }
-            return answered(body);
+            return answered(body, withOwnFlags(body));
         }
-        return answered(List.of(typer.typeBody(query, Env.empty(), Expected.infer())));
+        List<TypedSpec> one = List.of(typer.typeBody(query, Env.empty(), Expected.infer()));
+        return answered(one, withOwnFlags(one));
     }
 
-    /** {@code typed}, each statement with the answers outside any store query written on its calls: the type-checker's
-     *  last pass over what it typed, at each of its exits (B1b of the one-edition program, 2026-12-06), so that the
-     *  planner reads where code means otherwise off the typed tree, never the edition's rows. */
+    /** {@code typed}, each statement with the answers outside any store query written on its calls, under the
+     *  program's flags: the type-checker's last pass over what it typed, at each of its exits (B1b of the one-edition
+     *  program, 2026-12-06), so that the planner reads where code means otherwise off the typed tree, never the
+     *  edition's rows. A function's body, an expression and a call built after the typer are under the program's
+     *  flags alone: a body's own withFeatureFlags is not read (B1b's audit, S1, 2026-12-06: as before B1b, when only a
+     *  program's statements were read for them). */
     private List<TypedSpec> answered(List<TypedSpec> typed) {
-        java.util.Set<com.legend.platform.Feature> flags = flagsWith(typed);
-        List<TypedSpec> out = new ArrayList<>(typed.size());
-        for (TypedSpec t : typed) {
-            out.add(com.legend.compiler.spec.edition.OutsideAStoreQuery.written(t, ctx, flags));
-        }
-        return out;
+        return answered(typed, programFlagsNow());
     }
 
-    /** The flags the program's code wrote (legend-engine's execution flags, {@code withFeatureFlags}), known once the
-     *  program's body is typed ({@link #typeQueryBodyMarked}): settled by the type-checker into the calls they change
-     *  (B1b of the one-edition program, 2026-12-06; until then carried to the planner, which read them there). */
+    private List<TypedSpec> answered(List<TypedSpec> typed, java.util.Set<com.legend.platform.Feature> flags) {
+        return com.legend.compiler.spec.edition.OutsideAStoreQuery.written(typed, ctx, flags);
+    }
+
+    /** The flags the program's code wrote (legend-engine's execution flags, {@code withFeatureFlags} in its own
+     *  statements), known once the program's body is typed ({@link #typeQueryBodyMarked}) and set once: settled by the
+     *  type-checker into the calls they change (B1b of the one-edition program, 2026-12-06; until then carried to the
+     *  planner, which read them there). One program's: a spec compiler is made per query ({@code TypedQuery}), shared
+     *  only by that query's own rewrites ({@code withBody}, {@code withOptions}). */
     private final java.util.EnumSet<com.legend.platform.Feature> programFlags =
             java.util.EnumSet.noneOf(com.legend.platform.Feature.class);
 
-    /** The program's flags and those {@code typed} itself writes, a snapshot. */
-    private java.util.Set<com.legend.platform.Feature> flagsWith(List<TypedSpec> typed) {
+    /** The program's flags now, a snapshot. */
+    private java.util.Set<com.legend.platform.Feature> programFlagsNow() {
+        return java.util.Collections.unmodifiableSet(java.util.EnumSet.copyOf(programFlags));
+    }
+
+    /** The program's flags and those a program's own statements write ({@code typed}), each refused by name where
+     *  nothing consumes it. */
+    private java.util.Set<com.legend.platform.Feature> withOwnFlags(List<TypedSpec> typed) {
         java.util.EnumSet<com.legend.platform.Feature> all = java.util.EnumSet.copyOf(programFlags);
         all.addAll(com.legend.compiler.spec.edition.OfTheDatabase.flagsOf(typed));
         return java.util.Collections.unmodifiableSet(all);

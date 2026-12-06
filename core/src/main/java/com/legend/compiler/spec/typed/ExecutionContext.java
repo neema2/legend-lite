@@ -167,6 +167,14 @@ public record ExecutionContext(Optional<TypedPackageableRef> mapping,
 
     /** The execute-call context argument's feature flags folded in (an
      *  {@code ExecutionOptionContext}'s {@code FeatureFlagOption.flags}). */
+    /** The flags an execute call's context argument carries (an {@code ExecutionOptionContext}'s
+     *  {@code FeatureFlagOption.flags}, bound through {@code bind}), legend-engine's first carrier: read by the
+     *  type-checker where it types the execute (B1b's audit, MUST-FIX 1, 2026-12-06). */
+    public static java.util.Set<Feature> contextFeatures(@com.legend.base.Nullable TypedSpec contextArg,
+            java.util.function.UnaryOperator<TypedSpec> bind) {
+        return ContextReading.contextFeatures(contextArg, bind);
+    }
+
     /** The flags {@code withFeatureFlags} calls inside a query body carry
      *  (the engine's second carrier; ContextReading.treeFeatures). */
     public static java.util.Set<Feature> treeFeatures(java.util.List<TypedSpec> body) {

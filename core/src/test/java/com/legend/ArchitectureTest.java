@@ -2971,6 +2971,34 @@ final class ArchitectureTest {
         bites(NOTHING_READS_WHAT_AN_EDITION_SWAPPED, PlantedEditionSwapReader.class);
     }
 
+    /**
+     * <strong>THE CALL'S ANSWERS ARE READ BY THEIR READERS ALONE (B1b's audit, N1, 2026-12-06).</strong> Beside what
+     * the code wrote, the call's record holds the type-checker's answers: outside any store query
+     * ({@code TypedNativeCall.outsideAnswer}, {@code acrossTypesAnswer}) and inside one by database
+     * ({@code byDatabase}). They are read where code is placed outside a store query ({@code compiler.spec.OutsideForms},
+     * through the call's {@code outsideAStoreQuery}), where a statement's database settles a call
+     * ({@code planner.DatabaseSettled}) and by the type-checker's last pass that writes them
+     * ({@code compiler.spec.edition.OutsideAStoreQuery}); no other main class reads them, so none can tell from them
+     * that an edition chose a call. Run again over the system's jars (GENERIC_ARCHITECTURE_RULES).
+     */
+    @Test
+    void theCallsAnswersAreReadByTheirReadersAlone() {
+        THE_CALLS_ANSWERS_HAVE_THEIR_READERS.check(CORE_AND_EDGE_CLASSES);
+    }
+
+    static final com.tngtech.archunit.lang.ArchRule THE_CALLS_ANSWERS_HAVE_THEIR_READERS = noClasses()
+            .that().resideInAPackage("com.legend..")
+            .and().doNotHaveFullyQualifiedName("com.legend.compiler.spec.typed.TypedNativeCall")
+            .and().doNotHaveFullyQualifiedName("com.legend.compiler.spec.OutsideForms")
+            .and().doNotHaveFullyQualifiedName("com.legend.compiler.spec.edition.OutsideAStoreQuery")
+            .and().doNotHaveFullyQualifiedName("com.legend.planner.DatabaseSettled")
+            .should().accessTargetWhere(reachesCodeUnitWhere("the call's answers (TypedNativeCall.outsideAnswer,"
+                    + " acrossTypesAnswer, byDatabase)",
+                    a -> a.getTargetOwner().getFullName().equals("com.legend.compiler.spec.typed.TypedNativeCall")
+                            && (a.getName().equals("outsideAnswer") || a.getName().equals("acrossTypesAnswer")
+                                    || a.getName().equals("byDatabase"))))
+            .as("The call's answers outside a store query and by database are read by their readers alone");
+
     /** The rule of {@link #nothingDecidesByWhatAnEditionSwapped}: {@code TypedNativeCall.written()} or an accessor of
      *  its {@code Written}, by a call or a reference ({@link #reachesCodeUnitWhere}), from any class but the call
      *  itself. */
@@ -2989,8 +3017,10 @@ final class ArchitectureTest {
 
     /**
      * <strong>THE ZERO RULE: the edition is the type-checker's alone (B1b of the one-edition program, 2026-12-06; the
-     * orchestrator's brief of that day, item 3).</strong> No main class outside the compiler package depends on the
-     * edition package ({@code compiler.spec.edition}) but the seams that set or provide it: the doors that admit code
+     * orchestrator's brief of that day, item 3).</strong> No main class depends on the edition package
+     * ({@code compiler.spec.edition}) but the type-checker's readers ({@link #THE_TYPE_CHECKERS_READERS}: the spec
+     * compiler, the typer and two checkers; tightened by B1b's audit, S3, from the whole compiler package) and the seams
+     * that set or provide it: the doors that admit code
      * in an edition ({@code Compiler}, {@code TypedQuery}, {@code server.LiteV1Planning}, {@code edge.EngineComparisons},
      * {@code edge.PureComparisons}, {@code edge.ModelInput}) and the edition rows' providers ({@code edge.EngineEditionRows},
      * {@code edge.PureEditionRows} and the two rows they share, {@code edge.UpstreamTies} and {@code edge.EmptyCellTexts}).
@@ -3012,6 +3042,14 @@ final class ArchitectureTest {
         bites(THE_EDITION_IS_THE_TYPE_CHECKERS, com.legend.planner.PlantedEditionReader.class);
     }
 
+    /** The type-checker's classes that read the edition (B1b's audit, S3, 2026-12-06: until then the rule exempted the
+     *  whole compiler package, the inliner, the chain assembly and the typed tree among it, where the inliner's reads
+     *  sat): the spec compiler, the typer and the two checkers that ask the edition a question where they type a call
+     *  (a cast's own function, a generated timestamp's text). Beside them, the edition package itself. */
+    static final java.util.Set<String> THE_TYPE_CHECKERS_READERS = java.util.Set.of(
+            "com.legend.compiler.spec.SpecCompiler", "com.legend.compiler.spec.Typer",
+            "com.legend.compiler.spec.CastChecker", "com.legend.compiler.spec.GenerateTestDataChecker");
+
     /** The seams of {@link #theEditionIsTheTypeCheckersAndItsSeamsAlone}, by top-level class: the doors and the rows'
      *  providers. The list grows only on the user's word. */
     static final java.util.Set<String> THE_EDITIONS_SEAMS = java.util.Set.of(
@@ -3023,19 +3061,20 @@ final class ArchitectureTest {
     /** The rule of {@link #theEditionIsTheTypeCheckersAndItsSeamsAlone}. */
     static final com.tngtech.archunit.lang.ArchRule THE_EDITION_IS_THE_TYPE_CHECKERS = noClasses()
             .that().resideInAPackage("com.legend..")
-            .and().resideOutsideOfPackage("com.legend.compiler..")
+            .and().resideOutsideOfPackage("com.legend.compiler.spec.edition..")
             .and(new com.tngtech.archunit.base.DescribedPredicate<com.tngtech.archunit.core.domain.JavaClass>(
-                    "not one of the edition's seams") {
+                    "neither the type-checker's reader nor one of the edition's seams") {
                 @Override
                 public boolean test(com.tngtech.archunit.core.domain.JavaClass c) {
                     String name = c.getName();
                     int nested = name.indexOf('$');
-                    return !THE_EDITIONS_SEAMS.contains(nested < 0 ? name : name.substring(0, nested));
+                    String top = nested < 0 ? name : name.substring(0, nested);
+                    return !THE_EDITIONS_SEAMS.contains(top) && !THE_TYPE_CHECKERS_READERS.contains(top);
                 }
             })
             .should().dependOnClassesThat().resideInAPackage("com.legend.compiler.spec.edition..")
-            .as("The edition is the type-checker's alone: nothing after it but the doors and the rows' providers"
-                    + " depends on compiler.spec.edition");
+            .as("The edition is the type-checker's alone: nothing but its readers, the doors and the rows'"
+                    + " providers depends on compiler.spec.edition");
 
     /**
      * <strong>P2, one constructor (docs/DATA_IN_THE_PLAN_2026_11_09.md 6; turned on 2026-11-09 after the M1 tenets

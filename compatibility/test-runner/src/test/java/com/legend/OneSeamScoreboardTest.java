@@ -1594,7 +1594,7 @@ class OneSeamScoreboardTest {
             "com.legend.compiler.spec.edition.EditionRules#traceWords",
             "com.legend.compiler.spec.edition.EditionRules#typedFunction",
             // (compiler.spec.edition.OutsideAStoreQuery#all and #node: gone 2026-12-06, B1b -- the planner reads the typed
-            // call, compiler.spec.typed.OutsideForms)
+            // call, compiler.spec.OutsideForms)
             "com.legend.error.ErrorRecord#sentence",
             "com.legend.exec.ProductRun#onProjectDatabases",
             "com.legend.exec.ProductRun#run",

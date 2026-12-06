@@ -85,7 +85,7 @@ class DeclaredTextEditionsTest {
         // the planner reads it there
         com.legend.compiler.spec.typed.TypedSpec typed = Compiler.query(ctx,
                 "|meta::legend::lite::typeAsDeclared(7, @Integer)").body().get(0);
-        com.legend.compiler.spec.typed.TypedSpec outside = com.legend.compiler.spec.typed.OutsideForms.all(typed);
+        com.legend.compiler.spec.typed.TypedSpec outside = com.legend.compiler.spec.OutsideForms.all(typed, ctx);
         assertEquals(com.legend.model.FunctionId.of(com.legend.builtin.Pure.TYPE_AS_DECLARED__ANY_01),
                 ((com.legend.compiler.spec.typed.TypedNativeCall) outside).callee().id(), outside.toString());
         assertEquals(one, outside.info());

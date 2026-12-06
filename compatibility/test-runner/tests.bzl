@@ -205,6 +205,8 @@ GENERIC_ARCHITECTURE_RULES = [
     # the edition the type-checker's and its seams' alone, in no main class of any module after it (B1b of the
     # one-edition program, 2026-12-06)
     "theEditionIsTheTypeCheckersAndItsSeamsAlone",
+    # the call's answers outside a store query and by database, read by their readers alone (B1b's audit, N1, 2026-12-06)
+    "theCallsAnswersAreReadByTheirReadersAlone",
     "noJdbcTypeInAPublicSignatureOutsideTheSeam",
     # no main class of any module extends or implements a dialect outside its package (the one-edition program's raw-SQL
     # build, 2026-12-04)
