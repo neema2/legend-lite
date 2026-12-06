@@ -177,6 +177,32 @@ final class ArchitectureTest {
     }
 
     /**
+     * NO DIALECT IS EXTENDED OUTSIDE ITS PACKAGE (build 8 of the one-edition program, carried by the setup-SQL build,
+     * 2026-12-05): a statement on a database is written by that database's own dialect, in {@code com.legend.sql.dialect},
+     * and no main class of any module subclasses or implements one -- the way a door once handed the planner a dialect of
+     * its own (the edge's subclasses of every product dialect, until the one-edition program's L2 to L4, 2026-12-02 and
+     * 12-03; the tests' harness's DuckDB and Postgres, which translated legend-engine's H2 text, until the setup-SQL
+     * build, 2026-12-05, when the test planner's reading into the product's tree took its place, {@code testplan.ForeignSql}). Run over the core's jars here and over every module's in compatibility's guard target
+     * ({@code GENERIC_ARCHITECTURE_RULES}); a test may still plant a dialect of its own, as this rule's bite does.
+     */
+    static final com.tngtech.archunit.lang.ArchRule NO_DIALECT_OUTSIDE_ITS_PACKAGE = noClasses()
+            .that().resideOutsideOfPackage("com.legend.sql.dialect")
+            .should().beAssignableTo(com.legend.sql.dialect.SqlDialect.class)
+            .as("no class outside com.legend.sql.dialect extends or implements a dialect");
+
+    @org.junit.jupiter.api.Test
+    void noDialectIsExtendedOutsideItsPackage() {
+        NO_DIALECT_OUTSIDE_ITS_PACKAGE.check(CORE_AND_EDGE_CLASSES);
+    }
+
+    /** The rule bites a class of the planner's package that is a dialect by type
+     *  ({@code planner.PlantedRendererHide.R}, the planted renderer EdgeSeparationTest's bite uses too). */
+    @org.junit.jupiter.api.Test
+    void theDialectRuleBitesAPlantedSubclass() {
+        bites(NO_DIALECT_OUTSIDE_ITS_PACKAGE, com.legend.planner.PlantedRendererHide.R.class);
+    }
+
+    /**
      * <strong>Invariant 3 — Caches must be content-addressed.</strong> The only
      * sanctioned cache is {@code com.legend.cache.ContentStore}, keyed by a
      * {@link com.legend.cache.Hash} of content, which cannot desync. To keep a

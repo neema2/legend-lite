@@ -118,6 +118,12 @@ public class BigQuery extends AnsiSqlRenderer {
         return 6;
     }
 
+    /** {@inheritDoc} 6: its DATETIME keeps microseconds (ruling 7, 2026-12-05). */
+    @Override
+    public int finestTimestampDigits() {
+        return 6;
+    }
+
     /** {@inheritDoc} 6: its date-time column is a {@code DATETIME}, of microseconds (S181, A7, 2026-11-10). */
     @Override
     public int timestampColumnDigits() {
@@ -3174,8 +3180,8 @@ public class BigQuery extends AnsiSqlRenderer {
             }
             case com.legend.sql.SqlDdl.DropTable dt -> "DROP TABLE IF EXISTS " + qualified(dt.schema(), dt.table(), dt.quoting())
                     + ";";
-            case com.legend.sql.SqlDdl.CreateSchema cs -> "CREATE SCHEMA IF NOT EXISTS " + storedName(cs.schema(), cs.quoted())
-                    + ";";
+            case com.legend.sql.SqlDdl.CreateSchema cs -> "CREATE SCHEMA " + (cs.ifNotExists() ? "IF NOT EXISTS " : "")
+                    + storedName(cs.schema(), cs.quoted()) + ";";
             case com.legend.sql.SqlDdl.DropSchema ds -> "DROP SCHEMA IF EXISTS " + storedName(ds.schema(), ds.quoted())
                     + " CASCADE;";
         };
@@ -3204,7 +3210,8 @@ public class BigQuery extends AnsiSqlRenderer {
                 case BIGINT, SMALLINT, TINYINT, INTEGER -> "INT64";
                 case FLOAT, DOUBLE, REAL -> "FLOAT64";
                 case BIT -> "BOOL";
-                case TIMESTAMP -> "DATETIME";
+                // the finest (ruling 7): its date-time, microseconds
+                case TIMESTAMP, TIMESTAMP_FINEST -> "DATETIME";
                 case DATE -> "DATE";
                 case TIME -> "TIME";
                 case JSON -> "JSON";

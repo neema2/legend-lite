@@ -121,7 +121,7 @@ final class PctPlanRoute {
                     com.legend.compat.Harness.PCT_CASES, com.legend.testbackend.StorelessRuntime.RUNTIME),
                     com.legend.testbackend.StorelessRuntime.RUNTIME, PctBackend.executionSource(),
                     PctBackend.planSessions(), com.legend.exec.ProductRun.Establish.DECLARED_SETUP, features,
-                    door.style(com.legend.compat.Harness.PCT_CASES), new com.legend.result.Output.Rows(sink),
+                    door.bodyStyle(), new com.legend.result.Output.Rows(sink),
                     com.legend.result.Batcher.DEFAULT_CAPACITY)).value();
             // the plans compared are the relation's (the review of 54d922e92: the print's own query, which the product
             // refuses at lowering, reported every lifted case as PRODUCT_REFUSES): the ones the case ran, or for a
@@ -153,7 +153,7 @@ final class PctPlanRoute {
                 PctBackend.executionSource(),
                 PctBackend.planSessions(), com.legend.exec.ProductRun.Establish.DECLARED_SETUP, features,
                 // the PCT compares against legend-pure's texts: the plan is spelled by the edge (phase D's D1.0)
-                door.style(com.legend.compat.Harness.PCT_CASES),
+                door.bodyStyle(),
                 new com.legend.result.Output.Rows(collector), com.legend.result.Batcher.DEFAULT_CAPACITY);
         com.legend.testexec.Collector.Collected c = collector.collected();
         boolean relation = plan.answerShape() == ExecutionPlan.TdsResult.Shape.RELATION;

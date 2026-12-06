@@ -40,6 +40,17 @@ import java.util.stream.Collectors;
  */
 public abstract class AnsiSqlRenderer implements SqlDialect {
 
+    /** A script's statements, one a line, each ended by one {@code ;}: a statement the dialect wrote ends in its own
+     *  (render of a DDL or DML statement), a statement split from an author's text in none -- never two (the
+     *  setup-SQL build, 2026-12-06: a test's setup text written by the dialect was joined as {@code ;;}). */
+    static String terminatedEach(java.util.List<String> statements) {
+        StringBuilder sb = new StringBuilder();
+        for (String s : statements) {
+            sb.append(sb.length() > 0 ? "\n" : "").append(s).append(s.endsWith(";") ? "" : ";");
+        }
+        return sb.toString();
+    }
+
     /** The database's name, as an error names it ("DuckDB", "Postgres"): a fact of a raise, never a dialect's Java class
      *  (the BE audit 5's L5, 2026-11-21: PARAMETER_FRACTION_NOT_KEPT named "DuckDb", the class). */
     protected abstract String product();
@@ -285,13 +296,8 @@ public abstract class AnsiSqlRenderer implements SqlDialect {
         return v.toPlainString();
     }
 
-    /** {@inheritDoc} A raw statement AS WRITTEN (Phase 6's B4 (ii), 2026-11-17): a SPELLING arm -- the statement's
-     *  text, no decision -- so the tests' harness's DuckDB and Postgres translate legend-engine's H2 text here. */
-    @SpellingArm
-    @Override
-    public String raw(String statement, @com.legend.base.Nullable String writtenFor) {
-        return statement;
-    }
+    // (raw, a raw statement as written, the spelling arm the tests' harness's dialects overrode: deleted by the setup-SQL
+    // build, 2026-12-05, with SqlDialect.raw)
 
     /** Whether this dialect reads a column STORED as {@code t} other than as the database holds
      *  it ({@link SqlExpr.StoredRead}). Base: a type Pure cannot name ({@code OTHER},
@@ -345,7 +351,7 @@ public abstract class AnsiSqlRenderer implements SqlDialect {
             case com.legend.sql.SqlDdl.ColumnType.Plain p -> switch (p.kind()) {
                 case OTHER, DISTINCT -> true;
                 case BIGINT, SMALLINT, TINYINT, INTEGER, FLOAT, DOUBLE, REAL, BIT, TIMESTAMP, DATE, TIME,
-                        TIMESTAMP_NS, JSON, VARCHAR, ARRAY, OBJECT -> false;
+                        TIMESTAMP_NS, TIMESTAMP_FINEST, JSON, VARCHAR, ARRAY, OBJECT -> false;
             };
             case com.legend.sql.SqlDdl.ColumnType.Sized ignored -> false;
             case com.legend.sql.SqlDdl.ColumnType.Scaled ignored -> false;
@@ -679,7 +685,8 @@ public abstract class AnsiSqlRenderer implements SqlDialect {
             case SqlSource.Values v -> valuesSource(writer, v);
             // authored raw SQL as a relation source (the typed executeInDb grid) — carried text, parenthesized, in
             // this session's language (raw: the engine's H2 text translated, any other as written)
-            case SqlSource.RawSql r -> writer.append("(").append(raw(r.sql(), r.writtenFor()))
+            // a raw read as written, on every database (Phase 6's B4 (ii); its column labels each database's own, S447)
+            case SqlSource.RawSql r -> writer.append("(").append(r.sql())
                     .append(") AS ").append(aliasIdent(r.alias()));
             // a catalog grid of the session's database: where it keeps its catalog is the dialect's
             case SqlSource.GridReport g -> gridReport(writer.append("("), g).append(") AS ").append(aliasIdent(g.alias()));
@@ -2620,11 +2627,21 @@ public abstract class AnsiSqlRenderer implements SqlDialect {
             }
             case com.legend.sql.SqlDdl.DropTable dt -> (dt.temporary() ? dropTemporaryTable() : "Drop table if exists ")
                     + ddlQualified(dt.schema(), dt.table(), dt.quoting()) + ";";
-            case com.legend.sql.SqlDdl.CreateSchema cs ->
-                    "Create Schema if not exists " + storedName(cs.schema(), cs.quoted()) + ";";
-            case com.legend.sql.SqlDdl.DropSchema ds ->
-                    "Drop schema if exists " + storedName(ds.schema(), ds.quoted()) + " cascade;";
+            case com.legend.sql.SqlDdl.CreateSchema cs -> createSchema(cs);
+            case com.legend.sql.SqlDdl.DropSchema ds -> dropSchema(ds);
         };
+    }
+
+    /** A schema's drop with what it holds ({@link com.legend.sql.SqlDdl.DropSchema}): the ANSI statement here; a
+     *  database whose schema is dropped whole without the word writes its own (MariaDB's, a schema being a database). */
+    protected String dropSchema(com.legend.sql.SqlDdl.DropSchema ds) {
+        return "Drop schema if exists " + storedName(ds.schema(), ds.quoted()) + " cascade;";
+    }
+
+    /** A schema's creation ({@link com.legend.sql.SqlDdl.CreateSchema}): the ANSI statement here; a database whose
+     *  creation does more than create writes its own (Snowflake's moves the session into the new schema). */
+    protected String createSchema(com.legend.sql.SqlDdl.CreateSchema cs) {
+        return "Create Schema " + (cs.ifNotExists() ? "if not exists " : "") + storedName(cs.schema(), cs.quoted()) + ";";
     }
 
     /** What a CREATE TABLE writes after its columns, before its ';': nothing here (a dialect whose database needs a

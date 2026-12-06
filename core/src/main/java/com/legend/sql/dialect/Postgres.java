@@ -88,6 +88,12 @@ public class Postgres extends AnsiSqlRenderer {
         return 6;
     }
 
+    /** {@inheritDoc} 6: its TIMESTAMP keeps microseconds (ruling 7, 2026-12-05). */
+    @Override
+    public int finestTimestampDigits() {
+        return 6;
+    }
+
     /** {@inheritDoc} 6: its {@code TIMESTAMP} keeps microseconds and rounds a finer digit (S181, A7, 2026-11-10). */
     @Override
     public int timestampColumnDigits() {
@@ -222,7 +228,7 @@ public class Postgres extends AnsiSqlRenderer {
      * failing statement applies nothing (DuckDB's form). */
     @Override
     public String script(List<String> statements) {
-        return "BEGIN TRANSACTION;\n" + String.join(";\n", statements) + ";\nCOMMIT;";
+        return "BEGIN TRANSACTION;\n" + terminatedEach(statements) + "\nCOMMIT;";
     }
 
     @Override
@@ -1350,7 +1356,7 @@ public class Postgres extends AnsiSqlRenderer {
                 case JSON -> JsonbRead.CAST;
                 case ARRAY, OBJECT -> JsonbRead.CONVERT;
                 case BIGINT, SMALLINT, TINYINT, INTEGER, FLOAT, DOUBLE, REAL, BIT, TIMESTAMP, DATE, TIME,
-                        TIMESTAMP_NS, VARCHAR, OTHER, DISTINCT -> JsonbRead.NONE;
+                        TIMESTAMP_NS, TIMESTAMP_FINEST, VARCHAR, OTHER, DISTINCT -> JsonbRead.NONE;
             };
             case com.legend.sql.SqlDdl.ColumnType.Sized ignored -> JsonbRead.NONE;
             case com.legend.sql.SqlDdl.ColumnType.Scaled ignored -> JsonbRead.NONE;
@@ -2648,7 +2654,8 @@ public class Postgres extends AnsiSqlRenderer {
                 case FLOAT, DOUBLE -> "DOUBLE PRECISION";
                 case REAL -> "REAL";
                 case BIT -> "BOOLEAN";
-                case TIMESTAMP -> "TIMESTAMP";
+                // the finest (ruling 7): its timestamp, microseconds; a finer value is rounded by the database
+                case TIMESTAMP, TIMESTAMP_FINEST -> "TIMESTAMP";
                 case DATE -> "DATE";
                 case TIME -> "TIME";
                 // a nanosecond timestamp column: Postgres's timestamps keep microseconds (the nanosecond leg's wall)

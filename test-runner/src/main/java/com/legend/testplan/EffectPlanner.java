@@ -89,23 +89,19 @@ public final class EffectPlanner {
 
     /** {@code call}'s statements, its String arguments' {@code values} in {@link #stringArgs}' order, over the
      *  statements before it ({@code body}: a raw statement's connection argument, bound by a let, names the language
-     *  it is written in). */
+     *  it is written in); {@code target}: the database the body's plan runs on, its target's (plan data). */
     public static List<Statement> statements(TypedNativeCall call, List<String> values,
-            List<TypedSpec> body, PlanEnv env) {
+            List<TypedSpec> body, PlanEnv env, ForeignSql.Body foreign) {
         return switch (effectOf(call)) {
             case EXECUTE_IN_DB -> {
                 // the database its connection declares (decision D2, lets bound): every corpus call's reads, measured
                 // 2026-10-13 (122,823 of 122,823, as H2); one that cannot be read is refused
                 String writtenFor = ExecutionContext.rawLanguage(
                         Lets.bound(call.args().get(1), body));
-                // split FIRST: translation is per-statement (its recognizers anchor at statement start). The engine's H2
-                // text crosses THE boundary translator through the session's dialect, any other runs as written
-                // (decision D2); the ledger records each as authored
-                List<Statement> out = new ArrayList<>();
-                for (String stmt : RawSql.splitStatements(values.get(0))) {
-                    out.add(new Statement(env.writtenIn().raw(stmt, writtenFor), stmt, false));
-                }
-                yield out;
+                // each statement by where it stands (ForeignSql): written for the target's database, as written (B4
+                // (ii)); written for H2 on another, read into the tree and written by the target's dialect; else refused.
+                // The ledger records each as authored, the text the referee's H2 runs
+                yield foreign.statements(values.get(0), writtenFor, call.callee().id());
             }
             case DROP_AND_CREATE_SCHEMA_IN_DB -> {
                 // create-if-missing: the DDL seeds already own tables in the schema, and the setup's own

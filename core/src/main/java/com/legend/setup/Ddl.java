@@ -16,8 +16,8 @@ import com.legend.model.RelationalDataType;
  * ({@code com.legend.sql}) stays standalone and never sees the store model.
  * Model-derived DDL is spelled correctly for its
  * TARGET the first time (F7.4, audit S4): the type switch carries both
- * flavors, and the tests' harness's {@code compat.RawSqlBoundary} translator serves
- * HAND-WRITTEN corpus text only — text whose origin really is another
+ * flavors, and the test planner's reading of text written for H2 ({@code testplan.ForeignSql}; the tests' harness's
+ * {@code compat.RawSqlBoundary} until the setup-SQL build, 2026-12-05) serves HAND-WRITTEN corpus text only — text whose origin really is another
  * dialect.
  *
  * <p>Constraints: the {@code dropAndCreateTableInDb} native emits the

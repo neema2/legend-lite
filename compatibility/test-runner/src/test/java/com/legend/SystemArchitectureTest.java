@@ -828,9 +828,8 @@ class SystemArchitectureTest {
             // it"): a list's text is Pure's [a, b] in every edition, the lowering's own, and a written DateTime's
             // legend-pure's text a function its edition and legend-engine's write, dateTimeTextAsPure; a down move)
             java.util.Map.entry("com.legend.edge.PureText", "DIALECT"),
-            // the tests' render target, the edge's dialects with the corpus's two hooks (the edition program's step 9,
-            // slice 2, 2026-11-26; named here when slice 2 was re-based onto this rule, step 9 of 2026-11-30)
-            java.util.Map.entry("com.legend.compat.HarnessText", "DIALECT"),
+            // (com.legend.compat.HarnessText, DIALECT, the tests' render target, the edge's dialects with the corpus's
+            // two hooks: deleted with the setup-SQL build, 2026-12-05, the product's DuckDB and Postgres adapting text written for H2; a down move)
             // (com.legend.edge.PlanStyleFacets, the closed list of what a style answers: it named a dialect's settings
             // form among the kinds; it names none since the one-edition proof's P8, 2026-12-02 -- the settings are the
             // door's connection data -- and no longer reaches the SQL layer; a shrink)
@@ -926,18 +925,17 @@ class SystemArchitectureTest {
      *  overriding a render arm -- a Float's text, a cast -- would write presentation SQL with nothing red). Each of
      *  PureText's dialects subclasses the product's dialect for its database (none is left since the one-edition
      *  program's L4, 2026-12-02: SQLite's, which declared its Decimal arithmetic as REAL, the last); what one declares
-     *  is the tests' harness's (HarnessText's: the edition program's step 9, slice 2, 2026-11-26,
+     *  was the tests' harness's until the setup-SQL build, 2026-12-05 (HarnessText's: the edition program's step 9, slice 2, 2026-11-26,
      *  moved them from PureText's; re-pointed here when slice 2 was re-based onto this rule, 2026-11-30) the raw
      *  statement's spelling (DuckDB, Postgres), and nothing else (DuckDB's {@code scanOrderPasses}, legend-engine's
      *  H2 scan order on the corpus lanes: 2026-11-30, part B's B9 (the user: "okay lets fail that test - seems like a
      *  bad test to depend on without ordering"): the scan-order imitation deleted). A new override is named here with
      *  its reason, or it is the product's. */
-    static final java.util.Map<String, java.util.Set<String>> EDGE_DIALECT_OVERRIDES = java.util.Map.of(
-            // the tests' harness's own subclasses of the product's DuckDB and Postgres, in compatibility's package since
-            // step 9's S11, 2026-11-30 (the edge's package until then; a rename of the two rows)
-            // (scanOrderPasses: 2026-11-30, step 8's part B's B9, carried by step 9, the scan-order imitation deleted, the hook with it)
-            "com.legend.compat.HarnessText$DuckDb", java.util.Set.of("raw"),
-            "com.legend.compat.HarnessText$Postgres", java.util.Set.of("raw"));
+    static final java.util.Map<String, java.util.Set<String>> EDGE_DIALECT_OVERRIDES = java.util.Map.of();
+            // (com.legend.compat.HarnessText$DuckDb and $Postgres, raw -- the tests' harness's own subclasses of the
+            // product's DuckDB and Postgres, translating legend-engine's H2 text: deleted with the setup-SQL build, 2026-12-05, the product's own
+            // raw adapting it, testplan.ForeignSql; no edge or compatibility class is a dialect since, which
+            // ArchitectureTest.noDialectIsExtendedOutsideItsPackage holds over every module; a down move)
     // (com.legend.edge.PureText$SQLite's refusesDecimalArithmetic, the edge's Decimal arithmetic as REAL on SQLite:
     // deleted 2026-12-02, the one-edition program's L4, census C02, defect F05; a shrink)
 
@@ -2559,13 +2557,13 @@ class SystemArchitectureTest {
             // (its EngineTextDialect clause went 2026-11-19 with the interface: A2 of the compatibility program, stage
             // A ratified by the user 2026-11-19, CP-4) (a guard moving down only: approved by the user 2026-11-19
             // ~20:45 ("Approved to move guards down"))
-            // the style's one hook, its writers (build 4 of the one-edition program, 2026-12-04: until then the style
-            // itself, an interface each door implemented; a record since, which no class implements)
-            if (c.isInterface() || !(c.isAssignableTo(com.legend.database.PlanStyle.Writers.class) || facet)) {
+            // (the style's one hook, its writers, from build 4 of the one-edition program, 2026-12-04, and the style itself,
+            // an interface each door implemented, before it: gone with the setup-SQL build, 2026-12-05 -- the style is a record of data, with no
+            // part a class implements; the facets are what is left)
+            if (c.isInterface() || !facet) {
                 continue;
             }
-            // (the product's own style, exactly its class, PlanStyle.PRODUCT's: gone with build 4 -- the product's
-            // writers are a method reference, PlanStyle.PRODUCTS, which no class file implements)
+            // (the product's own style, exactly its class, PlanStyle.PRODUCT's: gone with build 4)
             boolean product = false
                     // the product's own facet objects, each refusing or claiming nothing by name (the one-seam audit, 2026-12-03, the user's "we can do A": the product's own object where an absent hook was checked at each reader -- INTERIM under the one-seam goal (AGENTS.md): still a hook, its call sites counted by OneSeamLedgerTest and to collapse to one)
                     || PRODUCT_FACET_OBJECTS.contains(c.getName());
@@ -2734,10 +2732,9 @@ class SystemArchitectureTest {
                 planner.PlantedHostDoors.Spells.class));
         out.add(new HostDoorRule("reflectionIsBannedInProduction", REFLECTION_BANNED::check,
                 planner.PlantedHostDoors.Reflects.class));
-        out.add(new HostDoorRule("onlyTheEdgeImplementsTheHooksUpstreamSide", classes -> org.junit.jupiter.api.Assertions
-                .assertEquals(java.util.List.of(), upstreamSidesOutsideTheEdge(classes), "a plan style or an engine-text"
-                        + " printer outside com.legend.edge: upstream's forms are the edge's"),
-                planner.PlantedHostDoors.Writers.class));
+        // (onlyTheEdgeImplementsTheHooksUpstreamSide, the style's upstream side -- a plan style, then from build 4 its
+        // writers -- implemented outside the edge: gone with the setup-SQL build, 2026-12-05, the style a record of data with nothing to implement;
+        // its facets are each row's above, onlyTheEdgeImplementsAStylesFacet; a down move)
         return out;
     }
 
@@ -2784,26 +2781,21 @@ class SystemArchitectureTest {
                 // program's commit Z, 2026-12-04; a shrink)
                 // (onlyTheEdgeImplementsAStylesFacet EngineTestText: gone with the arm, the one-seam program's build 1,
                 // 2026-12-04; a shrink)
-                "onlyTheEdgeCallsTheSpellingDoors", "reflectionIsBannedInProduction",
-                "onlyTheEdgeImplementsTheHooksUpstreamSide")), names, "the rules over the hosts' doors");
+                "onlyTheEdgeCallsTheSpellingDoors", "reflectionIsBannedInProduction")), names,
+                "the rules over the hosts' doors");
     }
 
-    /** The rule bites the style's writers implemented outside the edge and compatibility ({@link PlantedUpstreamWriters};
-     *  build 4 of the one-edition program, 2026-12-04: a planted plan style until then, {@code PlantedUpstreamStyle}). */
-    @Test
-    void theHookRuleBitesAPlantedStyle() {
-        org.junit.jupiter.api.Assertions.assertEquals(java.util.List.of(PlantedUpstreamWriters.class.getName()),
-                upstreamSidesOutsideTheEdge(new ClassFileImporter().importClasses(PlantedUpstreamWriters.class)));
-    }
+    // (theHookRuleBitesAPlantedStyle, its planted writers, PlantedUpstreamWriters -- a planted plan style,
+    // PlantedUpstreamStyle, until build 4: gone with the setup-SQL build, 2026-12-05, the style's writers deleted; the rule's facet bite,
+    // theHookRuleBitesAPlantedFacet, stands)
 
     /**
      * WHO MAKES CONNECTION DATA (build 4 of the one-edition program, 2026-12-04, condition 1a of spike A2's audit): the
      * plan style is a record anyone can construct, so the rule that held a style to the edge by its implementers
      * (above) holds it by its makers. Its constructors are called by the record itself and by the edge alone
      * ({@code com.legend.edge}: legend-engine's connection data, {@code PureText}), so no product class can build
-     * legend-engine's values; its writers are replaced ({@code withWriters}) by compatibility alone
-     * ({@code com.legend.compat}: the tests' harness's DuckDB and Postgres, {@code HarnessText}). Read from the compiled
-     * classes, a constructor reference and a method reference counted as calls.
+     * legend-engine's values. (Its writers, replaced by compatibility alone, until the setup-SQL build, 2026-12-05 deleted them.) Read from the
+     * compiled classes, a constructor reference counted as a call.
      */
     static java.util.List<String> connectionDataMadeOutsideItsMakers(JavaClasses classes) {
         java.util.List<String> out = new java.util.ArrayList<>();
@@ -2818,8 +2810,6 @@ class SystemArchitectureTest {
                 String name = a.getTarget().getName();
                 if (name.equals("<init>") && !pkg.equals("com.legend.edge")) {
                     out.add(top + " makes connection data");
-                } else if (name.equals("withWriters") && !pkg.equals("com.legend.compat")) {
-                    out.add(top + " hands connection data writers");
                 }
             }
         }
@@ -2828,8 +2818,8 @@ class SystemArchitectureTest {
 
     /** THE EDGE'S CONNECTION DATA, derived from the classes (the audit of build 4, fix 4: a list kept by hand would miss
      *  a new constant): every static field typed {@code PlanStyle} that a class of the edge ({@code com.legend.edge}) or
-     *  of compatibility ({@code com.legend.compat}) declares -- since build 4 {@code PureText.EDGE_CONNECTION} and the
-     *  harness's {@code HarnessText.HARNESS_CONNECTION} -- as "owner.field"; and {@link #CONNECTION_DATA_METHODS}, the
+     *  of compatibility ({@code com.legend.compat}) declares -- since the setup-SQL build, 2026-12-05 {@code PureText.EDGE_CONNECTION} alone (the
+     *  harness's {@code HarnessText.HARNESS_CONNECTION} until then) -- as "owner.field"; and {@link #CONNECTION_DATA_METHODS}, the
      *  edge's methods that hand a door a writer of that data. */
     static java.util.Set<String> connectionData(JavaClasses classes) {
         java.util.Set<String> out = new java.util.TreeSet<>();
@@ -2863,7 +2853,6 @@ class SystemArchitectureTest {
      *  door that runs only what another admitted. */
     static final java.util.Map<String, String> READS_WITHOUT_ADMITTING = java.util.Map.of(
             "com.legend.edge.PureText", "declares legend-engine's connection data",
-            "com.legend.compat.HarnessText", "derives the harness's copies, the same data with its writers",
             "com.legend.edge.EdgeServer", "its runner runs the pure/v1 routes' queries, each admitted by those routes"
                     + " (PureV1Routes, EngineComparisons.query) before it is handed over; the runner is its only reader",
             // found when the list was derived from the classes and PureText.dialect counted as a read (the audit of
@@ -2920,7 +2909,7 @@ class SystemArchitectureTest {
         java.util.Set<String> data = connectionData(CORE_AND_EDGE_CLASSES);
         // the derived list holds the edge's and the harness's constants, so the derivation read the right packages
         org.junit.jupiter.api.Assertions.assertTrue(data.containsAll(java.util.Set.of(
-                "com.legend.edge.PureText.EDGE_CONNECTION", "com.legend.compat.HarnessText.HARNESS_CONNECTION")), data
+                "com.legend.edge.PureText.EDGE_CONNECTION")), data
                 .toString());
         for (String member : java.util.stream.Stream.concat(data.stream(), ADMITS.stream()).toList()) {
             int dot = member.lastIndexOf('.');
@@ -2932,8 +2921,7 @@ class SystemArchitectureTest {
         READS_WITHOUT_ADMITTING.keySet().forEach(n -> org.junit.jupiter.api.Assertions.assertTrue(
                 CORE_AND_EDGE_CLASSES.contain(n), "no class " + n));
         org.junit.jupiter.api.Assertions.assertEquals(java.util.List.of(),
-                connectionDataMadeOutsideItsMakers(CORE_AND_EDGE_CLASSES), "connection data made outside the edge, or"
-                        + " writers handed it outside compatibility");
+                connectionDataMadeOutsideItsMakers(CORE_AND_EDGE_CLASSES), "connection data made outside the edge");
         org.junit.jupiter.api.Assertions.assertEquals(java.util.List.of(),
                 doorsThatReadConnectionDataAndAdmitNothing(CORE_AND_EDGE_CLASSES, data), "a door plans with legend-engine's"
                         + " connection data and never admits the code: admit it first (EngineComparisons.query,"
@@ -2947,7 +2935,6 @@ class SystemArchitectureTest {
                 com.legend.testexec.PlantedUnadmittedDoor.Writer.class);
         java.util.Set<String> data = connectionData(CORE_AND_EDGE_CLASSES);
         org.junit.jupiter.api.Assertions.assertEquals(java.util.List.of(
-                "com.legend.testexec.PlantedConnectionDataMaker hands connection data writers",
                 "com.legend.testexec.PlantedConnectionDataMaker makes connection data"),
                 connectionDataMadeOutsideItsMakers(planted));
         // a field read, and a call of the edge's dialect (its nested Writer, counted against the top class)

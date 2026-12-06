@@ -1,0 +1,23 @@
+database MySQL, the build's test planner (ForeignSql)
+tests 428: setup ran clean 77, and every touched table stored as H2 stores it 77
+raw sends 119847: refused by name 974, failed 10088 (H2 failed 0)
+distinct raw statements 2057 (worst outcome over every send): {OK=1976, REFUSED=3, FAILED=78}
+the product's own statements refused or failed: 2
+tables compared (per test): {differs=351, equal=13570, gone on both=37, missing here=712}
+elapsed 225500 ms
+
+refusals and failures by kind (count of sends):
+  9801  failed: (conn=N) Table '…' doesn't exist
+        e.g. insert into tradeTable (id, prodid, accountId, quantity, tradeDate, settlementDateTime) values (1, 1, 1, 25, '2014-12-01', '2014-12-02 21:00:00')
+            written: INSERT INTO "tradeTable" ("id", "prodid", "accountId", "quantity", "tradeDate", "settlementDateTime") VALUES (1, 1, 1, 25, '2014-12-01', '2014-12-02 21:00:00');
+   974  refused: a TIMESTAMP_NS column: MariaDB keeps microseconds
+        e.g. Create Table tradeTable(id INT, prodid INT, accountId INT, quantity FLOAT, tradeDate DATE, settlementDateTime TIMESTAMP(9))
+            written: (nothing sent)
+   285  failed: (conn=N) Identifier name '…' is too long
+        e.g. drop table if exists BiTemporalProductClassificationTableWithBusinessSnapshotMilestoning
+            written: Drop table if exists "BiTemporalProductClassificationTableWithBusinessSnapshotMilestoning";
+     2  [product] (conn=N) Specified key was too long; max key length is N bytes
+        e.g. Create Table bridgeTable(productId INTEGER NOT NULL, tradeId VARCHAR(1000) NOT NULL, PRIMARY KEY(productId,tradeId));
+     2  failed: (conn=N) Table '…' already exists
+        e.g. Create Table PersonSet (ID INT, lastName VARCHAR(200), FirmID INT,orgName VARCHAR(200))
+            written: Create Table "PersonSet"("ID" INT NULL, "lastName" VARCHAR(200) NULL, "FirmID" INT NULL, "orgName" VARCHAR(200) NULL);

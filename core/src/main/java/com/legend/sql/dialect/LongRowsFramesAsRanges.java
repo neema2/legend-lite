@@ -121,16 +121,17 @@ final class LongRowsFramesAsRanges extends SqlRewriter {
                 }
                 continue;
             }
-            SqlExpr x = substitute(p.expr(), replaced);
+            SqlExpr x = above(substitute(p.expr(), replaced), alias);
             ps.add(x == p.expr() ? p : new SqlSelect.Projection(x, p.alias(), p.out()));
         }
         List<SqlSelect.SortKey> order = new ArrayList<>();
         for (SqlSelect.SortKey k : s.orderBy()) {
-            SqlExpr e = substitute(k.expr(), replaced);
+            SqlExpr e = above(substitute(k.expr(), replaced), alias);
             order.add(e == k.expr() ? k : new SqlSelect.SortKey(e, k.ascending(), k.nullOrder(), k.outputName()));
         }
         return new SqlSelect(ps, false, new SqlSource.Subselect(rows, alias, null), null, List.of(), null,
-                s.qualify() == null ? null : substitute(s.qualify(), replaced), order, s.limit(), s.offset(),
+                s.qualify() == null ? null : above(substitute(s.qualify(), replaced), alias), order, s.limit(),
+                s.offset(),
                 s.outputs());
     }
 
@@ -188,6 +189,17 @@ final class LongRowsFramesAsRanges extends SqlRewriter {
             case SqlAgg.RankingFn r -> r.fn().toString();
             case SqlAgg.ValueFn v -> v.fn().toString();
         };
+    }
+
+    /** {@code e} read above the rows' subselect: a stored column of the FROM ({@code alias}) is there the subselect's
+     *  own label, so it is DERIVED -- spelled as the label is, not as the store's name is (a dialect that folds a
+     *  store's bare names, Snowflake's, spells the two apart: the setup-SQL build's fold, 2026-12-05). */
+    private static SqlExpr above(SqlExpr e, String alias) {
+        if (e instanceof SqlExpr.Column c && alias.equals(c.table())
+                && c.origin() == OutputCol.Origin.PHYSICAL) {
+            return new SqlExpr.Column(c.table(), c.name(), c.type(), OutputCol.Origin.DERIVED);
+        }
+        return e.children().isEmpty() ? e : e.mapChildren(x -> above(x, alias));
     }
 
     private static SqlExpr substitute(SqlExpr e, Map<SqlExpr, SqlExpr> replaced) {

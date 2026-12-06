@@ -44,15 +44,13 @@ public final class CsvSeed {
     /** One step of a seed, in order: a statement its author wrote ({@link Sql}), a statement the platform writes
      *  ({@link Schema}: a table's or schema's DDL; {@link Clear}: an undeclared table emptied), or a table's rows
      *  ({@link Rows}: inserts of the dialect's typed literals, a content blob in a plan). */
-    public sealed interface Step permits Step.Sql, Step.Schema, Step.Clear, Step.Rows {
+    public sealed interface Step permits Step.Sql, Step.Schema, Step.Clear, Step.Rows, Step.Values {
         /** A statement: written for the database {@code writtenFor} (its connection's declared type, by name;
-         *  decision D2), or by the session's own dialect ({@code writtenFor} null). */
+         *  decision D2), or by the session's own dialect ({@code writtenFor} null). Sent as written (Phase 6's B4 (ii));
+         *  a test's setup text written for another database than its plan runs on is read into the tree by the test
+         *  planner before it is planned ({@link Schema}, {@link Clear}, {@link Values}; the setup-SQL build,
+         *  2026-12-05). */
         record Sql(String text, @com.legend.base.Nullable String writtenFor) implements Step {
-
-            /** The statement as the session runs it: the engine's H2 text translated, any other as written. */
-            public String runOn(com.legend.sql.dialect.SqlDialect dialect) {
-                return dialect.raw(text, writtenFor);
-            }
         }
 
         /** DDL the platform writes from the store's declaration: spelled by each database's own dialect. */
@@ -66,12 +64,18 @@ public final class CsvSeed {
         record Rows(RowLoad load) implements Step {
         }
 
+        /** An INSERT of literal rows an author wrote for another database, read into the tree by the test planner
+         *  (the setup-SQL build, 2026-12-05): spelled by each database's own dialect. */
+        record Values(com.legend.sql.SqlDml.InsertValues insert) implements Step {
+        }
+
         /** The step as SQL statements, written by {@code dialect}: an author's statement as written. */
         default List<String> texts(com.legend.sql.dialect.SqlDialect dialect) {
             return switch (this) {
                 case Sql q -> List.of(q.text());
                 case Schema d -> List.of(dialect.render(d.ddl()));
                 case Clear c -> List.of(dialect.render(c.clear()));
+                case Values v -> List.of(dialect.render(v.insert()));
                 case Rows r -> r.load().statements(dialect);
             };
         }
@@ -92,12 +96,14 @@ public final class CsvSeed {
         for (Step step : steps) {
             switch (step) {
                 case Step.Sql blob -> {
+                    // as written (Phase 6's B4 (ii)): the test planner reads a foreign text into the tree first
                     for (String statement : com.legend.sql.RawSql.splitStatements(blob.text())) {
-                        out.statement(new Step.Sql(statement, blob.writtenFor()).runOn(dialect));
+                        out.statement(statement);
                     }
                 }
                 case Step.Schema d -> out.statement(dialect.render(d.ddl()));
                 case Step.Clear c -> out.statement(dialect.render(c.clear()));
+                case Step.Values v -> out.statement(dialect.render(v.insert()));
                 case Step.Rows rows -> out.add(LoadSteps.rows(rows.load(), dialect));
             }
         }

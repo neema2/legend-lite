@@ -18,7 +18,7 @@ import java.util.List;
 /**
  * The ADVISORY SECOND TARGET (#67), the replay referee's verification: golden engine SQL executes on the referee's
  * database ({@code testbackend.com.legend.testbackend.RefereeBackend.instance()}, the engine's own) over the SAME raw seed statements the test ran
- * (recorded verbatim at the RawSqlBoundary, in the referee's spelling BY DEFINITION), and its rows verify against the
+ * (recorded verbatim at the raw-SQL ledger, in the referee's spelling BY DEFINITION), and its rows verify against the
  * rows our pipeline produced on the corpus lane's database. Row-set equality is the contract; a divergence is an honest
  * FAIL naming both sides. The referee's driver is a TEST-SCOPED dependency of the corpus harness only: without it
  * {@link #ready()} is false, leaving golden-SQL asserts advisory exactly as before. (Named H2Verify until 2026-10-17, the

@@ -63,6 +63,14 @@ public final class EngineEditionRows implements EditionRows {
         pairs(m, Pure.AT_LEGEND_LITE_IS_NUMERIC, Pure.AT_LEGEND_LITE_IS_NUMERIC_AS_THE_DATABASE);
         pairs(m, Pure.AT_STRING_SPLIT_PART, Pure.AT_LEGEND_LITE_SPLIT_PART_AS_THE_DATABASE);
         pairs(m, Pure.AT_MATH_TO_DECIMAL, Pure.AT_LEGEND_LITE_TO_DECIMAL_AS_THE_DATABASE);
+        // ruling 7 (the user, 2026-12-05): legend-engine sends executeInDb's text whole and the database holds each value
+        // as it does (S181's row: Postgres rounds, MariaDB cuts); lite's and legend-pure's refuse what it cannot hold
+        m.put(FunctionId.of(Pure.EXECUTE_IN_DB__STRING_1__CONN_1__INTEGER_1__INTEGER_1),
+                FunctionId.of(Pure.EXECUTE_IN_DB_AS_THE_DATABASE_HOLDS__STRING_1__CONN_1__INTEGER_1__INTEGER_1));
+        m.put(FunctionId.of(Pure.EXECUTE_IN_DB__STRING_1__CONN_1),
+                FunctionId.of(Pure.EXECUTE_IN_DB_AS_THE_DATABASE_HOLDS__STRING_1__CONN_1));
+        m.put(FunctionId.of(Pure.EXECUTE_IN_DB__STRING_1__CONNECTION_STORE_1),
+                FunctionId.of(Pure.EXECUTE_IN_DB_AS_THE_DATABASE_HOLDS__STRING_1__CONNECTION_STORE_1));
         pairs(m, Pure.AT_STRING_PARSE_INTEGER, Pure.AT_LEGEND_LITE_PARSE_INTEGER_AS_THE_DATABASE);
         pairs(m, Pure.AT_STRING_PARSE_FLOAT, Pure.AT_LEGEND_LITE_PARSE_FLOAT_AS_THE_DATABASE);
         // the functions legend-engine's SQL writes no check for inside a store query (its census class A,
@@ -279,10 +287,15 @@ public final class EngineEditionRows implements EditionRows {
             Pure.AT_LEGEND_LITE_TO_ONE_AS_THE_DATABASE.get(1), FunctionId.of(Pure.TO_ONE__T_MANY__STRING_1),
             // outside a store query legend-engine's own Java keeps the winner's own element, as legend-pure does
             Pure.AT_LEGEND_LITE_MAX_OF_TWO_AS_THE_DATABASE.get(0), FunctionId.of(Pure.MAX_KEEPING_TIES__T_1__T_1),
-            Pure.AT_LEGEND_LITE_MIN_OF_TWO_AS_THE_DATABASE.get(0), FunctionId.of(Pure.MIN_AS_A_FOLD__T_1__T_1));
+            Pure.AT_LEGEND_LITE_MIN_OF_TWO_AS_THE_DATABASE.get(0), FunctionId.of(Pure.MIN_AS_A_FOLD__T_1__T_1),
+            // ruling 7 (2026-12-05): legend-engine's executeInDb means the same wherever it is called -- it is never in a
+            // store query, and outside one it is still the database's to hold each value
+            Pure.AT_LEGEND_LITE_EXECUTE_IN_DB_AS_THE_DATABASE_HOLDS.get(0), Pure.AT_LEGEND_LITE_EXECUTE_IN_DB_AS_THE_DATABASE_HOLDS.get(0),
+            Pure.AT_LEGEND_LITE_EXECUTE_IN_DB_AS_THE_DATABASE_HOLDS.get(1), Pure.AT_LEGEND_LITE_EXECUTE_IN_DB_AS_THE_DATABASE_HOLDS.get(1),
+            Pure.AT_LEGEND_LITE_EXECUTE_IN_DB_AS_THE_DATABASE_HOLDS.get(2), Pure.AT_LEGEND_LITE_EXECUTE_IN_DB_AS_THE_DATABASE_HOLDS.get(2));
 
     /** Outside a store query: Pure's own text and {@code toOne}, and {@code max} and {@code min} of two keeping a tie's
-     *  own element (legend-pure's answer, {@link UpstreamTies}). */
+     *  own element (legend-pure's answer, {@link UpstreamTies}); legend-engine's {@code executeInDb} itself. */
     @Override
     public Map<FunctionId, FunctionId> outsideFunctions() {
         return OUTSIDE;

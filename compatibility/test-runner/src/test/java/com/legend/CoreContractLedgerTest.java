@@ -189,7 +189,11 @@ class CoreContractLedgerTest {
     // 1,382 (build 1 at 36f7cde, the working branch 4412a9e9) and 1,367 (build 3 with Z) -> 1,368 (2026-12-04, the
     // working branch merged into build 3: the measured number on the merged tree; build 1's last growth, Census#incKeyed,
     // over build 3's count, RULED by the user 2026-12-04, "Okay" (piece 1's batch 2, B2))
-    static final int CONTRACT_MEMBERS = 1368;
+    // 1,368 -> 1,400 (2026-12-06, the setup-SQL build (2B) merged onto piece 2A (6a2f5b4c): the merged tree's measure,
+    // 2B's +32 -- the test runner's reader of a test's H2 text building the core's DDL/DML tree (SqlDdl, SqlDml, SqlExpr,
+    // SqlFn, NameQuoting, a dialect's finest digits), RULED by the user 2026-12-06, "1 accept 2 accept 3 accept 4
+    // accept", item 24 of RULINGS.md (docs/records/honest-verdicts-2026-12-05/, on claude/c07-wip-z7trsb at 6179dcb7))
+    static final int CONTRACT_MEMBERS = 1400;
 
     /** Count 5's public face: the core's test-only units the test runner and compatibility call directly. Measured
      *  2026-11-30, as above: 240 (of 442 test-only units in all: the count 5 research's 769, less the collector's and
@@ -256,7 +260,11 @@ class CoreContractLedgerTest {
     // claude/c07-wip-z7trsb): the written road's one entry into the product planner (planner.PlanMaker#answer) and the
     // compatibility door's rewrite sharing the order rule's walk (compiler.spec.OrderedAsserts#positionRead, ruling 5(b))
     // in; OrderedAsserts#refused out (BodyDriver refuses a helper's root by OrderedAsserts#refuse)
-    static final int TEST_ONLY_DOORS = 254;
+    // 254 -> 255 (2026-12-06, the setup-SQL build (2B) on piece 2A, RULED by the user, "Okay", RULINGS item 27 on
+    // claude/c07-wip-z7trsb, which replaces item 24's "net doors unchanged"): the test planner's reading of a seed's raw
+    // text into the tree -- setup.CsvSeed$Step$Sql#writtenFor and CsvSeed$Step$Values#<init> in; PlanStyle#withWriters
+    // out, the plan style's writers deleted
+    static final int TEST_ONLY_DOORS = 255;
 
     static final Set<String> MACHINERY_PACKAGES = Set.of("com.legend.testplan", "com.legend.testexec",
             "com.legend.testexecutionplan", "com.legend.test", "com.legend.testdoor", "com.legend.probe");

@@ -218,6 +218,12 @@ public class MariaDb extends AnsiSqlRenderer {
                 + " legend_element JSON PATH '$')) AS legend_payload");
     }
 
+    /** {@inheritDoc} 6: its DATETIME(6) keeps microseconds (ruling 7, 2026-12-05). */
+    @Override
+    public int finestTimestampDigits() {
+        return 6;
+    }
+
     /** {@inheritDoc} 6: its date-time column is a {@code DATETIME(6)} (S181, A7, 2026-11-10). */
     @Override
     public int timestampColumnDigits() {
@@ -3564,6 +3570,14 @@ public class MariaDb extends AnsiSqlRenderer {
     // DDL (test fixtures)
     // ==================================================================
 
+    /** A schema is a database here, and its drop takes every table it holds: CASCADE's meaning, without the word, which
+     *  MariaDB's and MySQL's grammars refuse (the setup-SQL build, 2026-12-05: every such drop failed as a syntax error
+     *  and the schema's tables outlived it). */
+    @Override
+    protected String dropSchema(com.legend.sql.SqlDdl.DropSchema ds) {
+        return "Drop schema if exists " + storedName(ds.schema(), ds.quoted()) + ";";
+    }
+
     @Override
     protected String ddlType(com.legend.sql.SqlDdl.ColumnType t) {
         return switch (t) {
@@ -3574,7 +3588,8 @@ public class MariaDb extends AnsiSqlRenderer {
                 case INTEGER -> "INT";
                 case BIT -> "BOOLEAN";
                 case FLOAT, DOUBLE, REAL -> "DOUBLE";
-                case TIMESTAMP -> "DATETIME(6)";
+                // the finest (ruling 7): its date-time, microseconds; a finer value is cut by the database
+                case TIMESTAMP, TIMESTAMP_FINEST -> "DATETIME(6)";
                 case DATE -> "DATE";
                 case TIME -> "TIME(6)";
                 // a nanosecond timestamp column: MariaDB's DATETIME keeps microseconds

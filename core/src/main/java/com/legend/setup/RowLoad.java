@@ -193,7 +193,9 @@ public record RowLoad(@Nullable String schema, String table, com.legend.sql.Name
                 // and a text the database rejects fails under the load's name
                 case DATE -> DATE.matcher(t).matches() ? new SqlExpr.DateLit(t)
                         : new SqlExpr.Cast(new SqlExpr.StringLit(text), com.legend.sql.SqlType.Scalar.DATE, SqlExpr.Reason.DECLARED);
-                case TIMESTAMP, TIMESTAMP_NS -> DATE_TIME.matcher(t).matches() ? new SqlExpr.TimestampLit(t)
+                // the finest (ruling 7; no store declares it): a cell as a TIMESTAMP's, refused past the database's
+                // finest digits (refuseFinerThanKept)
+                case TIMESTAMP, TIMESTAMP_NS, TIMESTAMP_FINEST -> DATE_TIME.matcher(t).matches() ? new SqlExpr.TimestampLit(t)
                         : new SqlExpr.Cast(new SqlExpr.StringLit(text), com.legend.sql.SqlType.Scalar.TIMESTAMP, SqlExpr.Reason.DECLARED);
                 case TIME -> TIME.matcher(t).matches() ? new SqlExpr.TimeLit(t)
                         : new SqlExpr.Cast(new SqlExpr.StringLit(text), com.legend.sql.SqlType.Scalar.TIME, SqlExpr.Reason.DECLARED);
@@ -215,10 +217,15 @@ public record RowLoad(@Nullable String schema, String table, com.legend.sql.Name
     private void refuseFinerThanKept(com.legend.sql.dialect.SqlDialect dialect) {
         for (int c = 0; c < types.size(); c++) {
             if (!(types.get(c) instanceof SqlDdl.ColumnType.Plain p) || (p.kind() != SqlDdl.ColumnType.Kind.TIMESTAMP
-                    && p.kind() != SqlDdl.ColumnType.Kind.TIMESTAMP_NS)) {
+                    && p.kind() != SqlDdl.ColumnType.Kind.TIMESTAMP_NS
+                    && p.kind() != SqlDdl.ColumnType.Kind.TIMESTAMP_FINEST)) {
                 continue;
             }
-            int kept = p.kind() == SqlDdl.ColumnType.Kind.TIMESTAMP_NS ? 9 : dialect.timestampColumnDigits();
+            // the finest kind keeps the database's finest digits (the confirming audit of the setup-SQL build: no
+            // cell of it skips the refusal)
+            int kept = p.kind() == SqlDdl.ColumnType.Kind.TIMESTAMP_NS ? 9
+                    : p.kind() == SqlDdl.ColumnType.Kind.TIMESTAMP_FINEST ? dialect.finestTimestampDigits()
+                    : dialect.timestampColumnDigits();
             for (List<String> row : rows) {
                 String text = row.get(c);
                 if (text == null || !DATE_TIME.matcher(text.strip()).matches()) {

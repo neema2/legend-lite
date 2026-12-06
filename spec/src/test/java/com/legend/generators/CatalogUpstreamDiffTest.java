@@ -331,7 +331,11 @@ class CatalogUpstreamDiffTest {
     // normalizer's), so an edition's row can name it -- a String property read through a JOIN from a column of another
     // kind: the cast to the text in lite's and legend-pure's editions, the bare read in legend-engine's; upstream
     // declares no such function
-    private static final int NOT_UPSTREAM_MAX = 183;
+    // 183 -> 186 (2026-12-06, the setup-SQL build (2B), the user's ruling "1 accept 2 accept 3 accept 4 accept", item 25
+    // of RULINGS.md (docs/records/honest-verdicts-2026-12-05/, on claude/c07-wip-z7trsb at 6179dcb7)): the three
+    // overloads of meta::legend::lite::executeInDbAsTheDatabaseHolds, legend-engine's executeInDb as its edition rows
+    // name it (ruling 7, 2026-12-05) -- compiler-own, upstream declares no such function
+    private static final int NOT_UPSTREAM_MAX = 186;
     private static final int MISSING_MAX = 191;
     private static final int UNREADABLE_MAX = 16;
 

@@ -164,22 +164,21 @@ class TsIslandTest {
             }
             ps.executeBatch();
         }
-        // AAA's ticks: two moments each day, 10:00 and 15:00, at its close less 1 and its close
-        String ticks = backend.dialect().storedName(tables.get(2).name(), tables.get(2).quoted());
-        try (java.sql.PreparedStatement ps = c.prepareStatement("INSERT INTO " + ticks + " VALUES (?, ?, ?)")) {
-            for (int i = 0; i < AAA.length; i++) {
-                for (int hour : new int[] {10, 15}) {
-                    ps.setString(1, "AAA");
-                    if (!javaTime) {
-                        ps.setTimestamp(2, java.sql.Timestamp.valueOf(FIRST.plusDays(i).atTime(hour, 0)));
-                    } else {
-                        ps.setObject(2, FIRST.plusDays(i).atTime(hour, 0));
-                    }
-                    ps.setDouble(3, hour == 10 ? AAA[i] - 1 : AAA[i]);
-                    ps.addBatch();
-                }
+        // AAA's ticks: two moments each day, 10:00 and 15:00, at its close less 1 and its close. Written as the
+        // dialect writes a date-time literal, never bound: a driver's own text for a bound date-time is not every
+        // database's (one stores '2024-01-02T10:00', which its column's ISO check refuses -- the setup-SQL build's
+        // part 4, kept by the orchestrator's ruling of 2026-12-06)
+        List<List<com.legend.sql.SqlExpr>> ticks = new java.util.ArrayList<>();
+        for (int i = 0; i < AAA.length; i++) {
+            for (int hour : new int[] {10, 15}) {
+                ticks.add(List.of(new com.legend.sql.SqlExpr.StringLit("AAA"), new com.legend.sql.SqlExpr.TimestampLit(
+                        FIRST.plusDays(i).atTime(hour, 0).format(java.time.format.DateTimeFormatter.ISO_LOCAL_DATE_TIME)),
+                        new com.legend.sql.SqlExpr.FloatLit(hour == 10 ? AAA[i] - 1 : AAA[i])));
             }
-            ps.executeBatch();
+        }
+        try (java.sql.Statement s = c.createStatement()) {
+            s.execute(backend.dialect().render(new com.legend.sql.SqlDml.InsertValues(null, tables.get(2).name(),
+                    new com.legend.sql.NameQuoting(false, tables.get(2).quoted()), List.of(), java.util.Set.of(), ticks)));
         }
         // a cross-section (SECTION_ROWS): four instruments, a date of one, a close missing
         String section = backend.dialect().storedName(tables.get(3).name(), tables.get(3).quoted());

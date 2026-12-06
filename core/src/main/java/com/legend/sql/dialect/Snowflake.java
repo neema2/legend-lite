@@ -78,6 +78,12 @@ public class Snowflake extends AnsiSqlRenderer {
         return 9;
     }
 
+    /** {@inheritDoc} 9: its TIMESTAMP_NTZ(9) keeps nanoseconds (ruling 7, 2026-12-05). */
+    @Override
+    public int finestTimestampDigits() {
+        return 9;
+    }
+
     /** {@inheritDoc} 9: its date-time column is a {@code TIMESTAMP_NTZ}, of nine digits (S181, A7, 2026-11-10). */
     @Override
     public int timestampColumnDigits() {
@@ -226,11 +232,17 @@ public class Snowflake extends AnsiSqlRenderer {
      */
     @Override
     protected List<com.legend.sql.SqlRewriter> passes() {
-        return List.of(new CarrierStrategies(CAPS), new PivotAsGroupBy(), new CheckedDefectsToLists(),
+        // the fold (D8's shape, 2026-12-05): a star's exclusion expanded into its columns, each spelled as the store
+        // declared it (as Postgres's, whose fold it mirrors), and a table read that names a CTE of its own statement read
+        // as that CTE, whose name keeps its case
+        return List.of(new CteReadsAsCtes(), new CarrierStrategies(CAPS), new StarExceptToColumns(), new PivotAsGroupBy(),
+                new CheckedDefectsToLists(),
                 new SubstringClamp(), new ExplosionMarkers.LateralUnnestAsMarker(),
                 new ExplosionMarkers.SelectListUnnestAsLateral(), new ExplosionMarkers.StarOverExplosionUnwrapped(),
-                new SelectMerge(java.util.function.UnaryOperator.identity(), SelectMerge.IN_PLACE),   // every name quoted: labelled as written
-                new SelectLayers(java.util.function.UnaryOperator.identity()), new LongRowsFramesAsRanges("Snowflake", 1000, OVER_NUMBERS),
+                // a bare name labelled in upper case, as the fold spells a store's bare name (H2's, which folds the same way)
+                new SelectMerge(n -> n.toUpperCase(java.util.Locale.ROOT), SelectMerge.IN_PLACE),
+                new SelectLayers(n -> n.toUpperCase(java.util.Locale.ROOT)),
+                new LongRowsFramesAsRanges("Snowflake", 1000, OVER_NUMBERS),
                 new ConstantKeysAsExpressions(), new RootNumericTypes());
     }
 
@@ -276,6 +288,27 @@ public class Snowflake extends AnsiSqlRenderer {
     // Lexical: identifiers, literals, types
     // ==================================================================
 
+    /**
+     * {@inheritDoc} Snowflake's CREATE SCHEMA also makes the new schema the session's current one, so a later
+     * unqualified table would land in it, which no plan means (probed 2026-12-05, docs/records/spike-setup-sql-2026-12-05:
+     * a schema qualified by its database and one made inside an anonymous block move the session too; IF NOT EXISTS of
+     * a schema already there does not; no session parameter turns it off). Written as one block that puts the session
+     * back in the schema it began in, the name doubled where it holds a quote; a name holding {@code $$} cannot stand in
+     * the block and is refused by name. NEEDS THE SNOWFLAKE LANES (//pct:pct_snowflake, //pct:pct_channel_b_snowflake)
+     * before it lands: the setup-SQL build, 2026-12-05, ran nothing against Snowflake.
+     */
+    @Override
+    protected String createSchema(com.legend.sql.SqlDdl.CreateSchema cs) {
+        String name = storedName(cs.schema(), cs.quoted());
+        if (name.contains("$$")) {
+            throw new DialectCapability("a schema named " + cs.schema() + " reached Snowflake: its creation is written"
+                    + " inside a $$ block, which such a name would end");
+        }
+        return "EXECUTE IMMEDIATE $$ DECLARE s VARCHAR DEFAULT CURRENT_SCHEMA(); BEGIN CREATE SCHEMA "
+                + (cs.ifNotExists() ? "IF NOT EXISTS " : "") + name + "; IF (s IS NOT NULL) THEN EXECUTE IMMEDIATE"
+                + " 'USE SCHEMA \"' || REPLACE(:s, '\"', '\"\"') || '\"'; END IF; END; $$";
+    }
+
     /** Every identifier quoted (an unquoted one folds to upper case); a quote-bearing declaration ({@code "date"}) is
      *  already its own spelling. */
     @Override
@@ -286,11 +319,58 @@ public class Snowflake extends AnsiSqlRenderer {
         return delimited(name);
     }
 
+    /**
+     * A STORE's name as Snowflake folds it (the user, 2026-12-05: "Yes on fold"; decision D8's exact shape, ruled
+     * for Postgres 2026-10-13, here in upper case; the setup-SQL build. NEEDS THE SNOWFLAKE LANES, //pct:pct_snowflake
+     * and //pct:pct_channel_b_snowflake, before it lands: nothing was run against Snowflake). A name a store declares bare is case-insensitive -- the engine's convention, H2's --
+     * and Snowflake folds a bare name to upper case, so it is spelled in upper case, delimited as every name here is.
+     * It then names the table this dialect's own DDL made, a table a bare {@code CREATE TABLE} made (a test's setup
+     * text), and a catalog's upper-case name. A name the store declared quoted keeps its case; a name the query writes
+     * (an alias, a CTE's name, a derived label) stays quoted as written: {@link #ident} is not changed.
+     */
+    @Override
+    public String physicalName(String name) {
+        if (quotedIdentifier(name, '"')) {
+            return name;
+        }
+        return delimited(name.toUpperCase(java.util.Locale.ROOT));
+    }
+
+    /** A catalog name a bare declaration reaches: one that is its own fold. */
+    @Override
+    public boolean bareNameReaches(String catalogName) {
+        return catalogName.equals(catalogName.toUpperCase(java.util.Locale.ROOT));
+    }
+
+    /** A DDL column the store declared bare is a {@link #physicalName} (the queries' spelling of it). */
+    @Override
+    protected String ddlIdentifier(String name, boolean declaredQuoted) {
+        return declaredQuoted ? super.ddlIdentifier(name, true) : physicalName(name);
+    }
+
+    /** A stored table, each part a {@link #storedName}: folded where the store declared it bare. */
+    @Override
+    protected String tableName(String name, com.legend.sql.NameQuoting quoting) {
+        int dot = name.indexOf('.');
+        return dot <= 0 ? storedName(name, quoting.table())
+                : storedName(name.substring(0, dot), quoting.schema()) + "."
+                        + storedName(name.substring(dot + 1), quoting.table());
+    }
+
+    /** A stored column the store declared bare is a {@link #physicalName}; a derived one and one declared quoted keep
+     *  their spelling. */
+    @Override
+    protected String columnName(SqlExpr.Column c) {
+        return c.origin() == com.legend.sql.OutputCol.Origin.PHYSICAL ? physicalName(c.name()) : super.columnName(c);
+    }
+
     /** A CTE's name quoted as every identifier is: written bare it folds to upper case, and a reference written as a
      *  table is quoted -- the database judge's verdict read its CTEs so and was refused "Object '"__se"' does not
      *  exist" on every channel B test (measured on the lane, 2026-10-21). */
     @Override
     protected String cteName(String name) {
+        // a CTE's name keeps the case it is written in (the user's ruling 3, D8's exact shape): a table read that names
+        // a CTE of its own statement is read as that CTE (CteReadsAsCtes), never folded as a store's name
         return ident(name);
     }
 
@@ -406,7 +486,7 @@ public class Snowflake extends AnsiSqlRenderer {
                 case TIMESTAMP -> "TIMESTAMP_NTZ";
                 case DATE -> "DATE";
                 case TIME -> "TIME";
-                case TIMESTAMP_NS -> "TIMESTAMP_NTZ(9)";
+                case TIMESTAMP_NS, TIMESTAMP_FINEST -> "TIMESTAMP_NTZ(9)";
                 case JSON -> "VARIANT";
                 case VARCHAR -> "VARCHAR";
                 case OTHER, DISTINCT -> throw DdlSpelling.unspelled(p.kind());
