@@ -1257,7 +1257,10 @@ public final class SideEqualities {
         }
         List<Type> lk = l.columns().stream().map(Type.Column::type).toList();
         List<Type> rk = r.columns().stream().map(Type.Column::type).toList();
-        for (int i = 0; i < width; i++) {
+        // two tables whose columns differ in name, number or order: never equal, a fact of their types (no kind of a
+        // column is read against the other side's)
+        boolean differ = columnsDiffer(l, r);
+        for (int i = 0; i < width && !differ; i++) {
             Type a = typedClass(lk.get(i));
             Type b = typedClass(rk.get(i));
             if (a == null || b == null) {
@@ -1272,24 +1275,31 @@ public final class SideEqualities {
             }
         }
         GridSide e = tableSide(left, width);
-        GridSide a = tableSide(right, width);
+        GridSide a = tableSide(right, r.columns().size());
         if (!carriesCells(e) || !carriesCells(a)) {
             throw new com.legend.error.NotImplementedException("== of two tables: a side's plan names no typed cells");
         }
         // a date column where either side carries its dates as their written text: both sides by their date form
-        List<Boolean> dated = new ArrayList<>();
+        List<Boolean> eDated = new ArrayList<>();
+        List<Boolean> aDated = new ArrayList<>();
         for (int i = 0; i < width; i++) {
-            dated.add(cellType(e, i) == SqlType.Scalar.TEMPORAL_TEXT || cellType(a, i) == SqlType.Scalar.TEMPORAL_TEXT);
+            boolean both = !differ && (cellType(e, i) == SqlType.Scalar.TEMPORAL_TEXT
+                    || cellType(a, i) == SqlType.Scalar.TEMPORAL_TEXT);
+            eDated.add(both || differ && cellType(e, i) == SqlType.Scalar.TEMPORAL_TEXT);
         }
-        SqlQuery ce = formCells(e, GRID_E, dated);
-        SqlQuery ca = formCells(a, GRID_A, dated);
+        for (int i = 0; i < r.columns().size(); i++) {
+            aDated.add(differ ? cellType(a, i) == SqlType.Scalar.TEMPORAL_TEXT : eDated.get(i));
+        }
+        SqlQuery ce = formCells(e, GRID_E, eDated);
+        SqlQuery ca = formCells(a, GRID_A, aDated);
         List<SqlWith.Cte> ctes = new ArrayList<>(List.of(new SqlWith.Cte(GRID_E, e.wrapped()),
                 new SqlWith.Cte(GRID_A, a.wrapped()), new SqlWith.Cte("__ce", ce), new SqlWith.Cte("__ca", ca),
                 new SqlWith.Cte("__ke", structRows(cteRows("__ce", ce))),
                 new SqlWith.Cte("__ka", structRows(cteRows("__ca", ca)))));
         SqlQuery eCmp = listed("__ke", structRows(cteRows("__ce", ce)));
         SqlQuery aCmp = listed("__ka", structRows(cteRows("__ca", ca)));
-        SqlExpr same = SqlExpr.Call.of(multiset ? SqlFn.SAME_IN_ANY_ORDER : SqlFn.SAME_IN_ORDER,
+        SqlExpr same = differ ? new SqlExpr.BoolLit(false) : SqlExpr.Call.of(multiset ? SqlFn.SAME_IN_ANY_ORDER
+                : SqlFn.SAME_IN_ORDER,
                 SqlExpr.Column.of("ke", eCmp.outputs(), LISTED), SqlExpr.Column.of("ka", aCmp.outputs(), LISTED),
                 new SqlExpr.ScalarSubquery(cteRows("__ce", ce)), new SqlExpr.ScalarSubquery(cteRows("__ca", ca)));
         SqlSource from = cross(new SqlSource.Subselect(eCmp, "ke", null), new SqlSource.Subselect(aCmp, "ka", null));
