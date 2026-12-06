@@ -161,3 +161,23 @@ run above), CI.
 1. F9a and F9b: take the 30 corpus moves, or keep the default until lazy typing decides on what runs?
 2. F10a: what the catalog answers for a class that does not compile in a tolerant model.
 3. The allowlist row (`JudgeMode#BOTH` read by `ExecuteOptions`): the flip's own read.
+
+## Since the audit (2026-12-06, evening)
+
+- **The audit's notes** (ca9e1a79): N1 measured (above: no test goes from pass to "a session per judge"); N5 the sort
+  test's refusal tied to the h2 lane; N8 `ServiceTestUnjudgedAssertionTest` pins F14; N12 this record's labels; N13
+  `docs/GATES.md`'s corpus and channel B rows, and `tools/step9/s5_core_build.py`'s dead judge-matrix block; N6
+  `postgres-lite` pinned whole (`NotPinnedYet.PINNED_WHOLE`).
+- **Main merged** (0d595e79: the one-seam guard pinned on main, PR #156; the referee build, PR #155), no conflict.
+- **No new flag door** (3d62f39f; the user, 2026-12-06 ~20:45Z: "Really want to focus on getting test and product
+  untangled and editions untangled"): the engine project audience named HOST with `withJudgeMode`, a new flag-door row
+  (FLAG 8 to 9). Dropped. Instead `PlanningOptions.withJudges` takes a door's one allowed judge as the options' mode: a
+  door that allows only the host judge has chosen it. A door that allows several keeps the options' judge (refused by name
+  where not allowed), and a judge asked for after the door is refused as before. `EdgeProgram.upstream` is back to main's
+  line. The full fold (one value for the allowed judges and the mode) was not built: it would change how a door refuses a
+  judge asked for afterwards, more than S.
+- **The guard on the final tree:** calls from outside a hook's place (the ruled seams) 166, flags 4, hook types 22,
+  flag doors 47 rows, 8 of kind FLAG: main's pins, unchanged.
+- **Checks on 3d62f39f** (52 of 52 green): the three guardrails targets, `//test-runner:all`, compatibility's tests (its
+  H2, SQLite and legend-engine-door lanes), both corpora with every roster diff test (rosters unchanged), channel B,
+  lite's channel B on H2, the stress suites.
