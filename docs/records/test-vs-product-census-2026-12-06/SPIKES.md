@@ -66,3 +66,80 @@ Everything else falls in three classes:
 PCT channel B in lite's edition already plans every body under BOTH (census M2) and passes on DuckDB.
 
 The classification script is `classify.py`, run over each target's `test.log`. It keys on the refusal's own words.
+
+## A2. The seven defaulting fallbacks as refusals by name
+
+**The change** (`spike-a2-fallback-probes.patch.txt`):
+- Each fallback prints its tag, its cause and the test (`legend.test.current`).
+- Under `NotImplementedException.SPIKE_REFUSE` each throws `NotImplementedException("[spike-F#] refused by name: ...")`;
+  F14 instead turns its SKIPPED into FAILED.
+- The sites, on `88ad08d1`:
+
+| Tag | Site |
+|---|---|
+| F1 | `HostSides.writable`'s default: every cause that keeps a written side on the judge's road |
+| F2 | `TestPlanner.java:177`: a frame program judged by nothing, planned by the host under another judge |
+| F7 | `HostAsserts.java:327-340`: an `assertIs`/`assertInstanceOf` whose arm declines |
+| F9a | `BodyClass.java:376` (a callee that cannot be typed reads no store) |
+| F9b | `SeededStores.java:92` (... seeds nothing) |
+| F9c | `ElementConsumption.java:251` (... consumes nothing) |
+| F10a | `OpSeeds.java:241-248`: a class that does not compile is left out of the seed |
+| F11a | `UpstreamPrints.java:188-192`: the inliner refuses, so the print is not stripped |
+| F11b | `UpstreamPrints.java:226-230`: the same, in `holdsAPrintAsPlanned` |
+| F14 | `ServiceTestRunner.java:210-212`: an assertion kind not judged is SKIPPED |
+
+**Two runs, on `88ad08d1`:**
+1. **Log only (the reach).** `//core:core_tests //test-runner:runner_tests //compatibility/test-runner:tests //pct:pct_duckdb //pct:pct_channel_b //spec:corpus_duckdb //spec:corpus_h2`: **65 of 65 targets pass**, with every hit logged.
+2. **Refused** (every fallback but F10a, which is refused in no run: below). `//test-runner:runner_tests //compatibility/test-runner:tests //pct:pct_channel_b //spec:corpus_duckdb //spec:corpus_h2`.
+   - The corpus moves from 2,207 passes to **995 on DuckDB** (fail 276 to 1,525) and **913 on H2** (fail to 1,609).
+   - PCT channel B: every suite red.
+   - The test runner: 5 of 11 targets red; the compatibility tests red.
+
+A refusal stops a body at its first refused fallback, so the refused counts mask one fallback behind another. The
+log-only reach is the measure of each fallback; the refused counts say which tests a refusal FAILS.
+
+The lists are beside this file:
+- `spike-a2-reach-log-only.tsv`: lane, fallback, cause, test, every hit;
+- `spike-a2-refused-by-fallback.json`: each refused test, by fallback, lane, and whether it was failing before.
+
+### The reach, fallback by fallback
+
+| Fallback | Reach, log only (tests) | Refused, the tests it newly FAILS | What each needs instead |
+|---|---|---|---|
+| **F1 `writable`, all causes** | Corpus 1,305 bodies on each lane; PCT B legend-pure's edition 595, lite's 172; the test runner's own 37 methods; compatibility tests 42 | Corpus DuckDB 1,219 (H2 1,190); PCT B pure 595, lite 172 | By cause, below |
+| — a print or a graph | Corpus 788; PCT B pure 423; compat 17 | Corpus 747; PCT B pure 423; compat 18 | **The print half: a ruled refusal is wrong**, because the print rule RULES the host's road for a print (keep it, named as the print rule's seam). **The graph half (cause G): a product meaning** (a graph answered as one value). The two are not split in the probe; a follow-up split is S |
+| — instances, and identity (instances) | Corpus 447; PCT B 172 in each edition; runner tests 38; compat 19 | Corpus 416; PCT B 172 each; runner 37; compat 27 | **A product meaning:** instance identity and keys as a product answer (H6). The largest cause the rules do not cover, on every door, lite's own included |
+| — a message's literals joined | Corpus 78; runner 5; compat 7 | Corpus 53; runner 4; compat 17 | **A ruled refusal is wrong here too:** Q-D (2026-11-21) rules the join. Keep it, as a named seam, or give the product the join (the fold rule allows a String's) |
+| — at, effect, a frame run | Corpus 3, 3 and 1; runner 1 frame; compat 4 frames and 1 effect | Corpus `at` 3 (newly), effect 3 (already failing); compat frames 5, effect 3; runner frame 1 | **A product meaning:** `at` (an environment of its own) and an `execute(...)` where the side stands (cause B); an effect the product answers no value for (the test-data generator's texts): **a register row** |
+| **F2** a frame program judged by nothing, under DATABASE | 1 test: `BodyRouterParityTest#aRunsExecutesShareItsId_aSecondRunHasAnotherAndTheSamePlan` (12 hits) | 0: F1's "a frame run" refuses the same test first | **A product meaning:** the database judge's planner splicing a frame into an answer; or a ruled refusal for the DATABASE lane alone |
+| **F7** `assertIs`/`assertInstanceOf` arm declines | 1 test: `BodyRouterParityTest#theAssertShapesTheHostChecksLeaveOnTheWalk` (ASSERT_INSTANCE_OF) | compat 2 | **A ruled refusal** by name. It raises either way: the test pins the shape |
+| **F9a** a callee that cannot be typed reads no store | Corpus 58 tests on each lane | DuckDB 10 newly (`objectReferenceIn::*` ×7, `enumPushDown::testPushDownProject*` ×2, `graphFetch::union::testSpecialUnion_m2m2r`); 13 already failing | The callees are legend-engine's planner internals lite does not have: `relationalExtensions` 685 hits, `sqlQueryToString::extractSemiStructuredBracketPath` 328, `toPostgresModel::convertSemiStructuredArrayFlatten` 164, `useDbNativeImplicitNullOrdering` 80, ... **A product meaning:** the scan decides on what can run, and a callee of an arm never run needs no type. Lazy typing of an unreached arm (the north-star tenet), not a default. Otherwise a register row per callee |
+| **F9b** ... seeds nothing | Corpus 37 tests on each lane | **DuckDB 20 newly: all `toPostgresModel::tests::testConvert*`** (20); 11 already failing | As F9a: `convertSemiStructuredArrayFlatten` and `extractSemiStructuredBracketPath` are the callees. These 20 tests pass today BECAUSE the default says "seeds nothing" |
+| **F9c** ... consumes nothing | **0 hits** | — | Reached by no test in these suites: refuse by name, no answer moves |
+| **F10a** a class that does not compile is left out of the seed | **The corpus's own catalog seed: 374 classes a lane** (`meta::protocols::pure::v*::...`, 28 versions of each protocol class: `RelationalClassMapping`, `RelationalPropertyMapping`, ...), attributed to the whole corpus run | Not run: refusing it fails the corpus's preload, so every corpus test, and it would mask the others | **A register row, or the harness's own exclusion:** the corpus loads legend-engine's protocol packages it never queries. Refuse by name in the product, and have the corpus exclude `meta::protocols::pure::v*` from its model or its seed (a harness rule, S) |
+| **F11a** the inliner refuses, the print is not stripped | **0 hits** | — | No reach in these suites: refuse by name, no answer moves |
+| **F11b** the same, in `holdsAPrintAsPlanned` | Corpus 9 tests on each lane (`toRelation::testJoinFunc`, `testJoinUsing`, `toPostgresModel::tests::testConvertJoinTreeNode`, `testConvertSelectSQLQuery`, `simpleFunctionExpressionTranslationAdjust`, `...Now`, `filterPushDown::testPushFiltersDownToJoinsPostProcessorToSQL`, `testDb2ColumnRename`, `testPostProcessTransformJoinOp`) | 0 newly: all 9 already fail or are accepted | **A ruled refusal** by name. No answer moves |
+| **F14** an assertion kind not judged is SKIPPED | **0 hits** (`//compatibility/test-runner:tests`' service tests never take the `Skip`) | — | No reach in these suites: report as refused, no answer moves |
+
+**Pass:** every fallback's reach is measured. Three have no reach in these suites (F9c, F11a, F14).
+
+### What it says
+
+- **F1 is not one fallback but six roads.** Two of them are RULED: the print half of "a print or a graph" (the print
+  rule), and the message join (Q-D). Making those refusals would break ruled behaviour. They belong on the seam list,
+  named, not refused.
+  - The rest need product meanings: instances (447 corpus bodies, 172 PCT B bodies in each edition), the graph half,
+    `at`, `execute(...)` where a side stands. That is H6 of the census, and the build that piece 2 parked.
+- **F9a/F9b hold 30 passing corpus tests (DuckDB)** on a default: 20 `toPostgresModel` conversions and 10 others.
+  - Each reaches a legend-engine planner function lite does not have, in an arm the test never runs.
+  - The honest form is lazy typing (decide on what runs), not "an untyped callee reads nothing".
+- **F10a is the corpus seeding 374 protocol classes it cannot compile.** That is a harness question (what the corpus
+  loads), not a product one.
+- **F2, F7, F11b, and the zero-reach F9c, F11a, F14 can become refusals by name with no answer moving**, except F7's
+  one pinned test shape. That is S work.
+
+### What was not run
+
+- `//core:core_tests` in the refusal run: the log-only run found no hit there.
+- `//pct:pct_duckdb` in the refusal run: no hit in the log-only run.
+- The test runner's database-judge lanes; the database lanes other than DuckDB and H2.
