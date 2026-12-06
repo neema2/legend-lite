@@ -110,15 +110,11 @@ final class Coercions {
                 // bless flowing NULLs). Same lane discriminator as the
                 // many-arm above (audit §1a; scalar-carried ifs keep
                 // their adjudicated flow).
-                // The ROW lane's [0..1] too (2026-12-05, the product fixes' moved answer: $o.qty->toOne() over a
-                // NULL cell flowed NULL, so !($o.qty->toOne() > 0) dropped the row where Pure raises): a NULL cell IS
-                // empty, so Pure's raise is written there as well. legend-engine's edition calls
-                // toOneAsTheDatabase, whose check is the database's inside a store query (Scalars.checked): its
-                // processNoOp flow is kept by the function, never by the lane.
                 // The check is one COALESCE a value (2026-12-05): the value where it holds one, else Pure's raise,
                 // which the database reaches only for an empty value (each dialect's COALESCE probed lazy,
                 // ShortCircuitTest's and ToOneOverAPathTest's cases; a dialect whose COALESCE is not writes its own).
                 if (!m.isMany() && m.lower() == 0
+                        && CollectionLanes.valueLane(n.args().get(0))
                         && !CollectionLanes.scalarCarriedIf(
                                 n.args().get(0))) {
                     return Scalars.checked(n)
@@ -126,12 +122,19 @@ final class Coercions {
                                     SqlExpr.RaiseText.placed(com.legend.sql.RaiseKind.SIZE_NOT_MULTIPLICITY, "[1]")))
                             : args.get(0);
                 }
-                // Everything else — many-stamped ROW-LANE collections
-                // (correlated navigations, window reads) — flows (the
-                // engine's processNoOp, ADJUDICATED vs audit §3; the
-                // ROW-LANE [0..1] reads left this arm on 2026-12-05, above).
-                // A size above one there is not checked: a follow-up
-                // (docs/records/product-fixes-2026-12-05/FIXES.md).
+                // Everything else — ROW-LANE [0..1] scalar reads AND
+                // many-stamped ROW-LANE collections (correlated
+                // navigations, window reads) — is the engine's
+                // relational lane: its own compilation of toOne is
+                // processNoOp, and SQL cannot tell a NULL cell from an
+                // empty. Flow (ADJUDICATED vs audit §3, with the engine
+                // as the reference; the milestoned-qualifier corpus row
+                // is the witness). The ROW-LANE [0..1] check of
+                // 2026-12-05 (4efa1a94) was reverted 2026-12-06: it reached
+                // legend-engine's door through model code its edition does not
+                // type (S482), and moved five corpus tests from main's answer;
+                // it returns with S482's fix. A size above one here is not
+                // checked: a follow-up (docs/records/product-fixes-2026-12-05/FIXES.md).
                 return args.get(0);
             });
         }
