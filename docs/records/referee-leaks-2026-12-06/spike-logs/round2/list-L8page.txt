@@ -1,0 +1,8 @@
+meta::relational::tests::query::drop::testSimpleDrop
+meta::relational::tests::query::limit::testSimpleLimit
+meta::relational::tests::query::paginate::testPaginatedByVendor
+meta::relational::tests::query::slice::testSlice
+meta::relational::tests::query::take::testLimitByVendor
+meta::relational::tests::query::take::testSimpleTake
+meta::relational::tests::query::take::testSliceByVendor
+meta::relational::tests::query::take::testTakeByVendor

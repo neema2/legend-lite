@@ -1,0 +1,74 @@
+## duckdb: 36 tests; strict L9 x5 moved 0 each run
+  postProcessor::cteExtraction::testDeepSubQueries :: unsorted-chain(tab,page 5/pop 10)x1
+  postProcessor::cteExtraction::testSingleSubQueryFromOperations :: unsorted-chain(tab,page 0/pop 0)x1
+  projection::drop::testSimpleDrop :: unsorted-chain(tab,page 6/pop 7)x1 ; unsorted-chain(tab,page 7/pop 7)x1
+  projection::drop::testSimpleNestedDrop :: sorted-ties-inside(tab,page 2/pop 7)x1
+  projection::drop::testSimpleNestedDropAfterConcatenate :: sorted-tie-at-boundary(tab,page 9/pop 14)x1
+  projection::drop::testSimpleNestedSlice :: sorted-ties-inside(tab,page 4/pop 7)x1
+  projection::drop::testSimpleNestedSliceAfterConcatenate :: sorted-tie-at-boundary(tab,page 4/pop 14)x1
+  projection::drop::testSimpleNestedTake :: sorted-ties-inside(tab,page 5/pop 7)x1
+  projection::drop::testSimpleNestedTakeAfterConcatenate :: sorted-tie-at-boundary(tab,page 5/pop 14)x1
+  projection::limit::testSimpleLimit :: unsorted-chain(tab,page 0/pop 7)x1 ; unsorted-chain(tab,page 1/pop 7)x1
+  projection::take::testSimpleTake :: unsorted-chain(tab,page 0/pop 7)x1 ; unsorted-chain(tab,page 1/pop 7)x1
+  query::drop::testSimpleDrop :: unsorted-chain(graph,page 11/pop 12)x1 ; unsorted-chain(graph,page 12/pop 12)x1
+  query::limit::testSimpleLimit :: unsorted-chain(graph,page 1/pop 12)x1
+  query::paginate::testPaginatedByVendor :: sorted-keys-unmappable(graph,page 4/pop 12)x1
+  query::slice::testSlice :: unsorted-chain(graph,page 1/pop 12)x1 ; unsorted-chain(graph,page 2/pop 12)x1 ; unsorted-chain(graph,page 3/pop 12)x1 ; unsorted-chain(graph,page 4/pop 12)x1
+  query::take::testFilterLimitInSequence :: unsorted-chain(tab,page 2/pop 8)x1
+  query::take::testLimitByVendor :: unsorted-chain(graph,page 1/pop 12)x1
+  query::take::testLimitFilterInSequence :: unsorted-chain(tab,page 0/pop 8)x1
+  query::take::testSimpleTake :: unsorted-chain(graph,page 1/pop 12)x1
+  query::take::testSliceByVendor :: unsorted-chain(graph,page 2/pop 12)x1
+  query::take::testTakeByVendor :: unsorted-chain(graph,page 10/pop 12)x1
+  tds::groupBy::simpleGroupByAggFuncAsLambdaWithTake :: sorted-no-ties(tab,page 4/pop 4)x1
+  tds::slice::testSimpleSlice :: unsorted-chain(tab,page 0/pop 7)x1 ; unsorted-chain(tab,page 2/pop 7)x1 ; unsorted-chain(tab,page 3/pop 7)x1
+  tds::tdsProject::testDropAfterLimit :: sorted-ties-inside(tab,page 3/pop 5)x1
+  tds::tdsProject::testFilterAfterLimit :: sorted-empty-page(tab,page 0/pop 3)x1
+  tds::tdsProject::testFilterAfterLimit2 :: sorted-empty-page(tab,page 0/pop 3)x1
+  tds::tdsProject::testLimitAfterDrop :: sorted-no-ties(tab,page 5/pop 5)x1
+  tds::tdsProject::testLimitAfterLimit :: unsorted-chain(tab,page 2/pop 2)x1
+  tds::tdsProject::testLimitAfterSlice :: sorted-ties-inside(tab,page 2/pop 2)x1
+  tds::tdsProject::testLimitAfterTake :: sorted-no-ties(tab,page 2/pop 2)x1
+  tds::tdsProject::testOptionalLimit_WithValue :: sorted-ties-inside(tab,page 1/pop 7)x1
+  tds::tdsProject::testSliceAfterLimit :: sorted-empty-page(tab,page 0/pop 2)x1
+  tds::tdsProject::testSortAfterLimit :: sorted-ties-inside(tab,page 3/pop 3)x1
+  tds::tdsProject::testTakeAfterLimit :: sorted-no-ties(tab,page 2/pop 2)x1
+  tds::tdsRename::testChainedRenameColumns :: unsorted-chain(tab,page 7/pop 7)x1
+  tds::tdsRestrictDistinct::testRestrictDistinct_NoOptimization_NotAfterProject :: unsorted-chain(tab,page 6/pop 6)x1
+## h2: 36 tests; strict L9 x5 moved 0 each run
+  postProcessor::cteExtraction::testDeepSubQueries :: unsorted-chain(tab,page 5/pop 10)x1
+  postProcessor::cteExtraction::testSingleSubQueryFromOperations :: unsorted-chain(tab,page 0/pop 0)x1
+  projection::drop::testSimpleDrop :: unsorted-chain(tab,page 6/pop 7)x1 ; unsorted-chain(tab,page 7/pop 7)x1
+  projection::drop::testSimpleNestedDrop :: sorted-ties-inside(tab,page 2/pop 7)x1
+  projection::drop::testSimpleNestedDropAfterConcatenate :: sorted-tie-at-boundary(tab,page 9/pop 14)x1
+  projection::drop::testSimpleNestedSlice :: sorted-ties-inside(tab,page 4/pop 7)x1
+  projection::drop::testSimpleNestedSliceAfterConcatenate :: sorted-tie-at-boundary(tab,page 4/pop 14)x1
+  projection::drop::testSimpleNestedTake :: sorted-ties-inside(tab,page 5/pop 7)x1
+  projection::drop::testSimpleNestedTakeAfterConcatenate :: sorted-tie-at-boundary(tab,page 5/pop 14)x1
+  projection::limit::testSimpleLimit :: unsorted-chain(tab,page 0/pop 7)x1 ; unsorted-chain(tab,page 1/pop 7)x1
+  projection::take::testSimpleTake :: unsorted-chain(tab,page 0/pop 7)x1 ; unsorted-chain(tab,page 1/pop 7)x1
+  query::drop::testSimpleDrop :: unsorted-chain(graph,page 11/pop 12)x1 ; unsorted-chain(graph,page 12/pop 12)x1
+  query::limit::testSimpleLimit :: unsorted-chain(graph,page 1/pop 12)x1
+  query::paginate::testPaginatedByVendor :: sorted-keys-unmappable(graph,page 4/pop 12)x1
+  query::slice::testSlice :: unsorted-chain(graph,page 1/pop 12)x1 ; unsorted-chain(graph,page 2/pop 12)x1 ; unsorted-chain(graph,page 3/pop 12)x1 ; unsorted-chain(graph,page 4/pop 12)x1
+  query::take::testFilterLimitInSequence :: unsorted-chain(tab,page 2/pop 8)x1
+  query::take::testLimitByVendor :: unsorted-chain(graph,page 1/pop 12)x1
+  query::take::testLimitFilterInSequence :: unsorted-chain(tab,page 0/pop 8)x1
+  query::take::testSimpleTake :: unsorted-chain(graph,page 1/pop 12)x1
+  query::take::testSliceByVendor :: unsorted-chain(graph,page 2/pop 12)x1
+  query::take::testTakeByVendor :: unsorted-chain(graph,page 10/pop 12)x1
+  tds::groupBy::simpleGroupByAggFuncAsLambdaWithTake :: sorted-no-ties(tab,page 4/pop 4)x1
+  tds::slice::testSimpleSlice :: unsorted-chain(tab,page 0/pop 7)x1 ; unsorted-chain(tab,page 2/pop 7)x1 ; unsorted-chain(tab,page 3/pop 7)x1
+  tds::tdsProject::testDropAfterLimit :: sorted-ties-inside(tab,page 3/pop 5)x1
+  tds::tdsProject::testFilterAfterLimit :: sorted-empty-page(tab,page 0/pop 3)x1
+  tds::tdsProject::testFilterAfterLimit2 :: sorted-empty-page(tab,page 0/pop 3)x1
+  tds::tdsProject::testLimitAfterDrop :: sorted-no-ties(tab,page 5/pop 5)x1
+  tds::tdsProject::testLimitAfterLimit :: unsorted-chain(tab,page 2/pop 2)x1
+  tds::tdsProject::testLimitAfterSlice :: sorted-ties-inside(tab,page 2/pop 2)x1
+  tds::tdsProject::testLimitAfterTake :: sorted-no-ties(tab,page 2/pop 2)x1
+  tds::tdsProject::testOptionalLimit_WithValue :: sorted-ties-inside(tab,page 1/pop 7)x1
+  tds::tdsProject::testSliceAfterLimit :: sorted-empty-page(tab,page 0/pop 2)x1
+  tds::tdsProject::testSortAfterLimit :: sorted-ties-inside(tab,page 3/pop 3)x1
+  tds::tdsProject::testTakeAfterLimit :: sorted-no-ties(tab,page 2/pop 2)x1
+  tds::tdsRename::testChainedRenameColumns :: unsorted-chain(tab,page 7/pop 7)x1
+  tds::tdsRestrictDistinct::testRestrictDistinct_NoOptimization_NotAfterProject :: unsorted-chain(tab,page 6/pop 6)x1

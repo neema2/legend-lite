@@ -1,0 +1,126 @@
+===== meta::relational::tests::mapping::embedded::advanced::inline::targetid::testGroupByComplexAgg core_relational/relational/tests/mapping/embedded/testInlineEmbeddedTargetIds.pure
+    println($result->sql());
+    assertEquals('c1,sum\n' + 'holder1,2.0\n' + 'holder3,5.0\n', $result.values->toOne()->toCSV());
+    assertEqualsH2Compatible(
+    $result->sqlRemoveFormatting()
+===== meta::relational::tests::mapping::union::biTemporal::testBiTemporalUnionAsJoinTarget_correlatedSubqueryQuoting core_relational/relational/tests/mapping/union/testUnionBiTemporalSelfJoinDuplicateColumn.pure
+    let sql = $result->sqlRemoveFormatting();
+    assert($sql->contains('as "unionalias_1"'), 'Must have inner union alias (unionalias_1)');
+    assert($sql->contains('as "unionalias_0"'), 'Must have outer wrapper alias (unionalias_0)');
+    assert($sql->contains('"unionalias_1"."lake_thru_0" as "lake_thru_0"'), 'Wrapper SELECT must quote milestoning column reference from inner union');
+    assert($sql->contains('"unionalias_0"."lake_thru_0"') || $sql->contains('"unionalias_0"."lake_thru_1"'), 'ON clause must quote milestoning column reference on wrapper');
+    assert(!$sql->contains('.lake_thru_0 '), 'Must not have unquoted lake_thru_0 reference');
+===== meta::relational::tests::mapping::union::biTemporal::testBiTemporalUnionJoin_milestoningColumnInOnClause core_relational/relational/tests/mapping/union/testUnionBiTemporalSelfJoinDuplicateColumn.pure
+    let sql = $result->sqlRemoveFormatting();
+    assert($sql->contains('"lake_thru_0"'), 'Milestoning column reference in ON clause must be quoted to avoid H2 case-sensitivity mismatch');
+===== meta::relational::tests::mapping::union::testChainedUnions core_relational/relational/tests/mapping/union/testUnion.pure
+    assertEquals(8, $result1.rows->size());
+    assertSameElements(['New York', 'New York', 'New York', 'New York', 'New York', 'New York', 'Hoboken', 'Hoboken'], $result1.rows->map(r|$r.getString('address_name')));
+    assert($result2->meta::relational::mapping::sql()->contains('union_gen_source_pk_0'));
+    assertSameElements(['New York', 'New York', 'New York', 'New York', 'New York', 'New York', 'Hoboken', 'Hoboken'], $result2.values.rows->map(r|$r.getString('address_name')));
+===== meta::relational::tests::mapping::union::testProjectAndFilterSamePropertySameJoinInUnion core_relational/relational/tests/mapping/union/testUnion.pure
+    println($result->sqlRemoveFormatting());
+    assertEquals(['Scott, GDPR Redacted, Firm X, Not Available', 'Wright, GDPR Redacted, Firm A, Not Available'], $result.values->at(0).rows->map(r|$r.values->makeString(', ')));
+    assertSameSQL('select "unionBase"."PersonMasterlastName_PersonMasterlastName" as "lastName", "unionBase"."PersonMasterPersonAdditionalPersonAdditionalotherName_PersonMasterPersonAdditionalPersonAdditionalotherName" as "otherNames", "unionalias_1"."FirmSet1name
+===== meta::relational::tests::mapping::union::testProjectThroughAsso core_relational/relational/tests/mapping/union/testUnion.pure
+    assertEquals(5, $result1.rows->size());
+    assertSameElements(['Anand Firm X', 'Scott Firm X', 'Taylor Firm X', 'Wright Firm X', 'Roberts Firm A'], $result1.rows->map(r|$r.getString('name')+' '+$r.getString('legalName')));
+    assert($result2->meta::relational::mapping::sql()->contains('union_gen_source_pk_0'));
+    assertEquals($result1->meta::relational::tests::csv::toCSV(), $result2.values->meta::relational::tests::csv::toCSV());
+===== meta::relational::tests::mapping::union::testProjectThroughAssoWithJoinInMapping core_relational/relational/tests/mapping/union/testUnion.pure
+    assertEquals(5, $result1.rows->size());
+    assertSameElements(['Anand Firm X', 'Scott Firm X', 'Taylor Firm X', 'Wright Firm X', 'Roberts Firm A'], $result1.rows->map(r|$r.getString('name')+' '+$r.getString('legalName')));
+    assert($result2->meta::relational::mapping::sql()->contains('union_gen_source_pk_0'));
+    assertEquals($result1->meta::relational::tests::csv::toCSV(), $result2.values->meta::relational::tests::csv::toCSV());
+===== meta::relational::tests::mapping::union::testUnionWithSinglePropertyMapping core_relational/relational/tests/mapping/union/testUnion.pure
+    assertSameSQL('select "unionBase"."PersonSet1lastName_s1_PersonSet1lastName_s1" as "name", "firm_0".name as "firmName" from (select "root".ID as "pk_0_0", null as "pk_0_1", "root".lastName_s1 as "PersonSet1lastName_s1_PersonSet1lastName_s1", "root".FirmID as F
+    assert($result2->meta::relational::mapping::sql()->contains('union_gen_source_pk_0'));
+    assertEquals($result.values->meta::relational::tests::csv::toCSV(), $result2.values->meta::relational::tests::csv::toCSV());
+===== meta::relational::tests::milestoning::contextpropagation::testMilestoneDatePropogationThruExistsIsIndenpendentOfDateManipulationWithinTheFilter core_relational/relational/milestoning/tests/testMilestoningContextPropagation.pure
+    assertEquals(['2,STOCK'],$tds.rows->map(r|$r.values->makeString(',')));
+    assertEqualsH2Compatible(
+    $resultWithDatePropogated->sqlRemoveFormatting()
+    assertEquals($resultWithDatePropogated->sqlRemoveFormatting(),$resultWithDateSpecified->sqlRemoveFormatting());
+===== meta::relational::tests::milestoning::contextpropagation::testMilestoneDatePropogationThruFilterIsIndenpendentOfDateManipulationWithinTheFilter core_relational/relational/milestoning/tests/testMilestoningContextPropagation.pure
+    assertEquals(['2,STOCK'],$tds.rows->map(r|$r.values->makeString(',')));
+    assertEqualsH2Compatible(
+    $resultWithDatePropogated->sqlRemoveFormatting()
+    assertEquals($resultWithDatePropogated->sqlRemoveFormatting(),$resultWithDateSpecified->sqlRemoveFormatting());
+===== meta::relational::tests::projection::filter::in::testInWithDynaFunction core_relational/relational/functions/tests/projection/testIn.pure
+    println($result->sqlRemoveFormatting());
+    assertSize($result.values.rows, 1);
+    assertSameElements([false, '4'], $result.values.rows.values);
+    assertEquals(
+    $result->sqlRemoveFormatting()
+===== meta::relational::tests::projection::qualifier::testQualifierFunctionConsistencyWithComplexTypeProperty core_relational/relational/functions/tests/projection/testQualifier.pure
+    assertEquals(['Peter', ^TDSNull(), ^TDSNull(), ^TDSNull(), ^TDSNull(), 'Anthony', ^TDSNull(), ^TDSNull(), ^TDSNull(), ^TDSNull(), ^TDSNull()], $result.values.rows.values);
+    assertEquals('select "persontable_0".FIRSTNAME as "initiator_firstname" from tradeTable as "root" left outer join tradeEventTable as "tradeeventtable_0" on ("root".ID = "tradeeventtable_0".trade_id and "tradeeventtable_0".eventDate = "root".tradeDate) left out
+    assertEquals(['Peter', ^TDSNull(), ^TDSNull(), ^TDSNull(), ^TDSNull(), 'Anthony', ^TDSNull(), ^TDSNull(), ^TDSNull(), ^TDSNull(), ^TDSNull()], $result.values.rows.values);
+    assertEquals('select "persontable_0".FIRSTNAME as "initiator_firstname" from tradeTable as "root" left outer join tradeEventTable as "tradeeventtable_0" on ("root".ID = "tradeeventtable_0".trade_id and "tradeeventtable_0".eventDate = "root".tradeDate) left out
+    assertEquals($result.values.rows.values, $result2.values.rows.values);
+    assertEquals($result->sqlRemoveFormatting()->replace('d#10', 'd#9'), $result2->sqlRemoveFormatting());
+===== meta::relational::tests::projection::qualifier::testQualifierFunctionConsistencyWithDataTypeProperty core_relational/relational/functions/tests/projection/testQualifier.pure
+    assertEquals(['New', ^TDSNull(), ^TDSNull(), ^TDSNull(), ^TDSNull(), 'New', ^TDSNull(), ^TDSNull(), ^TDSNull(), ^TDSNull(), ^TDSNull()], $result.values.rows.values);
+    assertEquals('select "tradeeventtable_0".eventType as "tradeDateEventType" from tradeTable as "root" left outer join tradeEventTable as "tradeeventtable_0" on ("root".ID = "tradeeventtable_0".trade_id and "tradeeventtable_0".eventDate = "root".tradeDate)', $re
+    assertEquals($result.values.rows.values, $result2.values->at(0).rows.values);
+    assertEquals($result->sqlRemoveFormatting()->replace('d#8', 'd#7')->replace('"tradeDateEventType"','"tradeDateEventTypeInlined"'), $result2->sqlRemoveFormatting());
+    assertEquals('select "tradeeventtable_0".eventType as "tradeDateEventTypeInlined" from tradeTable as "root" left outer join tradeEventTable as "tradeeventtable_0" on ("root".ID = "tradeeventtable_0".trade_id and "tradeeventtable_0".eventDate = "root".tradeDate
+===== meta::relational::tests::projection::view::testUnionOnViewsMapping core_relational/relational/functions/tests/projection/testView.pure
+    assertSameElements(['1,100.0, 2,200.0, 4,150.0, 3,0.0'], $result.values.rows->map(r|$r.values->makeString(','))->makeString(', '));
+    assertEquals('select "ordertable_1".ID as "orderId", "unionBase"."orderPnlViewpnl_orderNegativePnlViewpnl" as "pnl" from (select "root".ORDER_ID as "pk_0_0", null as "pk_0_1", "root".ORDER_ID as ORDER_ID_0, null as ORDER_ID_1, "root".pnl as "orderPnlViewpnl_or
+    assert($result2->meta::relational::mapping::sql()->contains('union_gen_source_pk_0'));
+    assertEquals($result.values->meta::relational::tests::csv::toCSV(), $result2.values->meta::relational::tests::csv::toCSV());
+===== meta::relational::tests::tds::slice::testSimpleSliceZeroSameAsTake core_relational/relational/tds/tests/testSliceTakeLimitDrop.pure
+    assertEquals($resultA->sqlRemoveFormatting(), $resultB->sqlRemoveFormatting());
+===== meta::relational::tests::tds::tdsProject::testProjectWithColumnSubSetSQLTest core_relational/relational/tds/tests/testTDSProject.pure
+    assertEquals ( 'select "root".FIRSTNAME as "first_name", "root".AGE as "age" from personTable as "root" where "root".FIRSTNAME = \'David\'' , $result1->sqlRemoveFormatting());
+    assertEquals( 'first_name,age' ,  $result1.values.columns->map(r|$r.name->makeString('|'))->makeString(',') );
+    assertEquals ( 'select "root".FIRSTNAME as "first_name", "root".AGE as "age", "firmtable_0".LEGALNAME as "Firm Legal Name" from personTable as "root" left outer join firmTable as "firmtable_0" on ("firmtable_0".ID = "root".FIRMID) where "root".FIRSTNAME = \'Da
+    , $result2->sqlRemoveFormatting());
+    assertEquals ( 'select "root".FIRSTNAME as "first_name", "root".AGE as "age", "firmtable_0".LEGALNAME as "Firm Legal Name", "locationtable_0".PLACE as "Location Place" from personTable as "root" left outer join firmTable as "firmtable_0" on ("firmtable_0".ID =
+    assertEquals ('select "root".FIRSTNAME as "first_name", "root".LASTNAME as "last_name", "root".AGE as "age", "addresstable_0".NAME as "Employee Address.Name", "addresstable_0".STREET as "Employee Address.Street", "addresstable_0".TYPE as "Employee Address.type
+    assertFalse ( $result3->sqlRemoveFormatting() == $result4->sqlRemoveFormatting() ) ;
+===== meta::relational::tests::tds::tdsRestrict::testLowerProjectColsEliminated core_relational/relational/tds/tests/testTDSRestrict.pure
+    assertSize($result.values.columns, 1);
+    assertEquals('Peter,John,John,Anthony,Fabrice,Oliver,David',
+    //Expect that the const column has been dropped from the sql
+    assertFalse($result->sqlRemoveFormatting()->toLower()->contains('hello'));
+    assertEquals('select "root".FIRSTNAME as "firstName" from personTable as "root"',
+    $result->sqlRemoveFormatting());
+===== meta::relational::tests::tds::tdsRestrict::testLowerProjectColsNotEliminatedWithDistinct core_relational/relational/tds/tests/testTDSRestrict.pure
+    assertSize($result.values.columns, 1);
+    assertEquals('Anthony,David,Fabrice,John,Oliver,Peter',
+    //Expect that the const column has been dropped from the sql
+    assert($result->sqlRemoveFormatting()->toLower()->contains('hello'));
+    assertEquals('select "persontable_0"."firstName" as "firstName" from (select distinct "root".FIRSTNAME as "firstName", \'Hello\' as "Hello" from personTable as "root" order by "firstName" asc) as "persontable_0"',
+    $result->sqlRemoveFormatting());
+===== meta::relational::tests::tds::tdsRestrict::testLowerProjectColsNotEliminatedWithSort core_relational/relational/tds/tests/testTDSRestrict.pure
+    assertSize($result.values.columns, 1);
+    assertEquals('Anthony,David,Fabrice,John,John,Oliver,Peter',
+    //Expect that the const column has been dropped from the sql
+    assert($result->sqlRemoveFormatting()->toLower()->contains('hello'));
+    assertEquals('select "persontable_0"."firstName" as "firstName" from (select "root".FIRSTNAME as "firstName", \'Hello\' as "Hello" from personTable as "root" order by "Hello" asc, "firstName" asc) as "persontable_0"',
+    $result->sqlRemoveFormatting());
+===== meta::relational::tests::tds::tdsRestrict::testRestrictOnGroupByColumn_DropAllAggColumns core_relational/relational/tds/tests/testTDSRestrict.pure
+    assertSize($result.values.columns, 1);
+    assertEquals('Firm A,Firm A,Firm B,Firm B,Firm C,Firm X,Firm X,Firm X,Firm X',
+    assertFalse($result->sqlRemoveFormatting()->toLower()->contains('max'));
+    assertFalse($result->sqlRemoveFormatting()->toLower()->contains('count'));
+    assert($result->sqlRemoveFormatting()->toLower()->contains('place'));
+    assertEquals('select "persontable_0"."Firm" as "Firm" from (select "firmtable_0".LEGALNAME as "Firm", "locationtable_0".PLACE as "Place" from personTable as "root" left outer join firmTable as "firmtable_0" on ("firmtable_0".ID = "root".FIRMID) left outer join
+    $result->sqlRemoveFormatting());
+===== meta::relational::tests::tds::tdsRestrict::testRestrictOnGroupByColumn_SubSetOfGroupByColumns core_relational/relational/tds/tests/testTDSRestrict.pure
+    assertEquals([String, Integer], $result.values.columns.type);
+    assertSize($result.values.columns, 2);
+    assertEquals('Firm A|1,Firm A|1,Firm B|1,Firm B|1,Firm C|1,Firm X|1,Firm X|1,Firm X|2,Firm X|4',
+    assertFalse($result->sqlRemoveFormatting()->toLower()->contains('max'));
+    assert($result->sqlRemoveFormatting()->toLower()->contains('place'));
+    assertEquals('select "persontable_0"."Firm" as "Firm", "persontable_0"."People count" as "People count" from (select "firmtable_0".LEGALNAME as "Firm", "locationtable_0".PLACE as "Place", count("root".FIRSTNAME) as "People count" from personTable as "root" lef
+    $result->sqlRemoveFormatting());
+===== meta::relational::tests::tds::tdsRestrict::testRestrictOnGroupByEleminatesUnnecessaryAggsWithDistinct core_relational/relational/tds/tests/testTDSRestrict.pure
+    assertSize($result.values.columns, 2);
+    assertEquals('Firm A|1,Firm B|1,Firm C|1,Firm X|4',
+    assert($result->sqlRemoveFormatting()->toLower()->contains('count'));
+    assertFalse($result->sqlRemoveFormatting()->toLower()->contains('max'));
+    assertEquals('select "persontable_0"."Firm" as "Firm", "persontable_0"."People count" as "People count" from (select distinct "firmtable_0".LEGALNAME as "Firm", count("root".FIRSTNAME) as "People count" from personTable as "root" left outer join firmTable as "
+    $result->sqlRemoveFormatting());
