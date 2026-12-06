@@ -81,7 +81,11 @@ and after:
     JSON shrinks 189,774 and its repeated text 31,446. Grown: `fetchDbMetaData`, `testDataGeneration::tests`,
     `milestoning::businessdate`, `advanced::forced::milestoning`, `platform::operations`,
     `mapping::modelJoin::milestoning`. The H2 lane, where the text is sent as written, does not move.
-- `CatalogUpstreamDiffTest` (184 against 181) and `CoreContractLedgerTest` (1,398 / 254), as above.
+- `CatalogUpstreamDiffTest` (184 against 181) and `CoreContractLedgerTest`: **1,400 / 254** on the final head, against
+  the pins 1,368 / 253. The last +2 are `SqlFn#PLUS` and `SqlFn#TIMES`, which the reader's arithmetic of part 10g
+  reaches (`MINUS` it reached already).
+- The one-equality guard notes two shrinks to tighten, not failing: `lowering/TaggedLists.java` 32 -> 29 and
+  `testplan/VerdictSql.java` 14 -> 9. Left for the guard's owner.
 - The Postgres-backed targets fail as root (initdb refuses it): all 14 pass rerun as an unprivileged user
   (`tools/postgres/as_unprivileged.sh`), and `//fixtures/saved-queries`' four pass once the deploy jar the full disk
   had corrupted is rebuilt. Every other target fixed above passes rerun (`logs/gate/`).
