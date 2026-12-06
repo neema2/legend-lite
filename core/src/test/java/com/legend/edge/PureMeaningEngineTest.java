@@ -592,4 +592,51 @@ class PureMeaningEngineTest {
                     !e.getValue())), lambda + ": " + a.json());
         }
     }
+
+    /** The model a last execute(...) runs over at pure/v1 (piece 2(b), decision 2): one firm. */
+    private static final String FIRMS = """
+            Class x::Firm { name: String[1]; }
+            ###Relational
+            Database x::DB ( Table FIRM (ID INTEGER PRIMARY KEY, NAME VARCHAR(32)) )
+            ###Mapping
+            Mapping x::M ( *x::Firm: Relational { ~mainTable [x::DB] FIRM name: [x::DB] FIRM.NAME } )
+            ###Connection
+            RelationalDatabaseConnection x::Conn
+            {
+                store: x::DB;
+                type: H2;
+                specification: LocalH2 { testDataSetupCSV: 'default\\nFIRM\\nID,NAME\\n1,Acme\\n'; };
+                auth: DefaultH2;
+            }
+            ###Runtime
+            Runtime x::RT { mappings: [x::M]; connections: [ x::DB: [ env: x::Conn ] ]; }
+            """;
+
+    /** pure/v1's execute of a lambda whose last statement is a bare execute(...) (piece 2(b), the user's decision 2 of
+     *  2026-12-06, "Yes whole result"): Pure's whole Result -- its values and its activity, the SQL lite ran and its
+     *  comment -- in the JSON answer; ARROW_IPC and CSV cannot hold an object holding a table and refuse it by name.
+     *  Until then pure/v1 answered an internal error here ("no scalar lowering registered for resolved overload
+     *  'meta::pure::router::execute'"). */
+    @Test
+    void aLastExecuteAnswersItsWholeResultAtPureV1() {
+        String q = "|meta::pure::router::execute(|x::Firm.all()->project([f|$f.name], ['name']), x::M,"
+                + " x::RT.runtimeValue, [])";
+        String request = body(FIRMS, q).replace(",\"context\":", ",\"runtime\":{\"_type\":\"runtimePointer\","
+                + "\"runtime\":\"x::RT\"},\"context\":");
+        // JSON: legend-engine's json envelope around the Result's structure, the database's object
+        LiteV1Api.Answer json = PureV1Routes.route("/api/pure/v1/execution/execute", null, request, EDGE,
+                LiteV1Api.Models.COMPILED);
+        assertEquals(200, json.status(), json.json());
+        Json.Obj result = Json.parseObject(json.json()).getObj("values");
+        assertEquals("[{\"name\":\"Acme\"}]", Json.toCompact(result.getArr("values")), json.json());
+        Json.Obj activity = (Json.Obj) result.getArr("activities").items().get(0);
+        assertEquals("SELECT \"t0\".NAME AS \"name\"\nFROM FIRM AS \"t0\"", activity.getString("sql"), json.json());
+        assertFalse(activity.getString("comment").isEmpty(), json.json());
+        // ARROW_IPC cannot hold an object holding a table: refused by name
+        LiteV1Api.Answer arrow = PureV1Routes.route("/api/pure/v1/execution/execute", "serializationFormat=ARROW_IPC",
+                request, EDGE, LiteV1Api.Models.COMPILED);
+        assertEquals(500, arrow.status(), arrow.json());
+        assertTrue(arrow.json().contains("an execute(...)'s whole Result (an object holding a table) has no ARROW_IPC"
+                + " form: answer its .values or its .activities instead"), arrow.json());
+    }
 }

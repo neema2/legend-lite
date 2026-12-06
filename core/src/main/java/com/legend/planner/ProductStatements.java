@@ -80,7 +80,7 @@ public final class ProductStatements {
     public static Statement prepare(TypedQuery query, List<TypedSpec> statements,
             @Nullable String runtime, @Nullable Integer mark,
             Set<Feature> features, com.legend.database.PlanStyle style) {
-        return prepare(query, statements, runtime, mark, features, new ProgramFrames(false), style);
+        return prepare(query, statements, runtime, mark, features, new ProgramFrames(), style);
     }
 
     /** {@link #prepare} for a statement of a program whose frames are {@code frames} (the test-is-the-product plan's
@@ -90,7 +90,7 @@ public final class ProductStatements {
     public static Statement prepare(TypedQuery query, List<TypedSpec> statements,
             @Nullable String runtime, @Nullable Integer mark,
             Set<Feature> features, ProgramFrames frames, com.legend.database.PlanStyle style) {
-        return prepare(query, statements, runtime, mark, features, frames, Map.of(), false, style);
+        return prepared(query, statements, runtime, mark, features, frames, Map.of(), false, style);
     }
 
     /** {@link #prepare} for a frame's own query, run under {@code runtimeRenames}: the table renames of the runtime
@@ -101,26 +101,18 @@ public final class ProductStatements {
             @Nullable String runtime, @Nullable Integer mark,
             Set<Feature> features, ProgramFrames frames, Map<String, String> runtimeRenames,
             com.legend.database.PlanStyle style) {
-        return prepared(query, statements, runtime, mark, features, frames, runtimeRenames, false, true, style);
+        return prepared(query, statements, runtime, mark, features, frames, runtimeRenames, true, style);
     }
 
-    /** {@link #prepare}; {@code frameAnswered}: the statement is a TEST program's answer, and its root, an
-     *  {@code execute(...)} of a relation-rooted query, answers its frame's rows (its chain) -- the walk's forced frame
-     *  at a value position, whose run is the value (ExecuteFrameTest's executeInResultPosition, 2026-11-04, the core
-     *  program). The product's query door plans no Result envelope as an answer, and keeps refusing it. */
-    public static Statement prepare(TypedQuery query, List<TypedSpec> statements,
-            @Nullable String runtime, @Nullable Integer mark,
-            Set<Feature> features, ProgramFrames frames, Map<String, String> runtimeRenames, boolean frameAnswered,
-            com.legend.database.PlanStyle style) {
-        return prepared(query, statements, runtime, mark, features, frames, runtimeRenames, frameAnswered, false,
-                style);
-    }
+    // (prepare with frameAnswered, a TEST program's last execute(...) answered as its frame's rows, asked by the
+    // program's kind: deleted by piece 2(b), 2026-12-06 -- a last execute(...) answers Pure's whole Result on every road,
+    // the user's decision 2 of that day, wholeResult)
 
     /** {@link #prepare}; {@code frame}: the statement is a frame's own query (above), not a statement of the query or
      *  test body the door received. */
     private static Statement prepared(TypedQuery query, List<TypedSpec> statements,
             @Nullable String runtime, @Nullable Integer mark,
-            Set<Feature> features, ProgramFrames frames, Map<String, String> runtimeRenames, boolean frameAnswered,
+            Set<Feature> features, ProgramFrames frames, Map<String, String> runtimeRenames,
             boolean frame, com.legend.database.PlanStyle style) {
         ModelContext ctx = query.context();
         SpecCompiler specs = query.specs();
@@ -138,11 +130,11 @@ public final class ProductStatements {
         // edition named the flags it read, census C16c)
         PlanEnv env = made.withFeatures(BodyPlanner.featuresOf(made, statements));
         List<TypedSpec> lets = statements.subList(0, statements.size() - 1);
-        // P10 (2026-12-02): where code runs, for every program (Placement); a test body's statement is its own code
-        // around its frames, a product program's and a query's are placed by the query rule (the program's kind,
-        // ProgramFrames.ofATestBody: the L3 audit's SF1, 2026-12-03 -- until then any statement with a mark)
-        Inlined inlined = inline(specs, statements, mark, frames.recorder(lets, specs, env, rows), frameAnswered,
-                true, !frame && frames.ofATestBody());
+        // P10 (2026-12-02): where code runs, for every program (Placement), by one rule read from the statement's
+        // shape: around a frame or a query handed over, the code is outside any store query (piece 2(b), 2026-12-06,
+        // the user's rulings 1A and 1b (iii); until then a test body's statements were placed so by the program's
+        // kind, ProgramFrames.ofATestBody, and a product's by the query rule alone)
+        Inlined inlined = inline(specs, statements, mark, frames.recorder(lets, specs, env, rows), true);
         // the consumed lets the body still READS free (a graph-tree qualifier's argument keeps its source spelling):
         // the resolver's bindings and the lowering's seeds. A let dissolved everywhere is neither -- bound in the
         // resolver it would rename a lambda parameter of its name, seeded it would spend alias numbers
@@ -228,37 +220,49 @@ public final class ProductStatements {
     /** {@code statements} inlined with the splice hook {@code first} records into; inlined again, its frames read as
      *  their CTE, where it pastes one more than once (M3g, B10). */
     private static Inlined inline(SpecCompiler specs, List<TypedSpec> statements, @Nullable Integer mark,
-            ProgramFrames.Recorder first, boolean frameAnswered, boolean stamp, boolean testBody) {
+            ProgramFrames.Recorder first, boolean stamp) {
         ProgramFrames.Recorder recorder = first;
-        UserCallInliner inliner = UserCallInliner.ofTestBody(specs, ResultEnvelopeSplice.hook(recorder), testBody);
-        List<TypedSpec> body = frameAnswered(inliner.inlineBody(new ArrayList<>(statements), mark, stamp), recorder,
-                frameAnswered);
+        UserCallInliner inliner = new UserCallInliner(specs, ResultEnvelopeSplice.hook(recorder));
+        List<TypedSpec> body = wholeResult(inliner.inlineBody(new ArrayList<>(statements), mark, stamp), recorder);
         ProgramFrames.Recorder again = recorder.again(body);
         if (again != null) {
             recorder = again;
-            inliner = UserCallInliner.ofTestBody(specs, ResultEnvelopeSplice.hook(recorder), testBody);
-            body = frameAnswered(inliner.inlineBody(new ArrayList<>(statements), mark, stamp), recorder,
-                    frameAnswered);
+            inliner = new UserCallInliner(specs, ResultEnvelopeSplice.hook(recorder));
+            body = wholeResult(inliner.inlineBody(new ArrayList<>(statements), mark, stamp), recorder);
         }
         return new Inlined(body, Collections.unmodifiableMap(new LinkedHashMap<>(inliner.queryLets())),
                 recorder.reads());
     }
 
-    /** {@code body} with its last statement, an {@code execute(...)} of a relation-rooted query at its root, read as
-     *  its frame's chain where {@code frameAnswered} (a test program's answer: {@link #prepare}); as it is otherwise. */
-    private static List<TypedSpec> frameAnswered(List<TypedSpec> body, ProgramFrames.Recorder recorder,
-            boolean frameAnswered) {
-        if (!frameAnswered || body.isEmpty()
-                || !(body.get(body.size() - 1) instanceof TypedNativeCall ec)
+    /**
+     * {@code body} with its last statement, a bare {@code execute(...)}, read as PURE'S WHOLE RESULT (piece 2(b), the
+     * user's decision 2, 2026-12-06: "Yes whole result"; until then a test program's answered its frame's rows, a
+     * question of the program, and the product's lowering failed on it): its query's rows and its one activity, the SQL
+     * lite runs for the query and the answering statement's trace stamp ({@code TypedResultValue}). One rule on every
+     * road: a query's, a program's, a written assert side's, an output's copy, the test-data route's. A Result whose
+     * values are a class's instances (a query rooted at a class) is refused by name: its values have no rows to write
+     * without a graph fetch. Anything else as it is.
+     */
+    private static List<TypedSpec> wholeResult(List<TypedSpec> body, ProgramFrames.Recorder recorder) {
+        if (body.isEmpty() || !(body.get(body.size() - 1) instanceof TypedNativeCall ec)
                 || NativeFn.Handle.of(ec.callee().id()).orElse(null) != NativeFn.Handle.EXECUTE) {
             return body;
         }
         ResultEnvelopeSplice.View view = recorder.inlineExecute(ec, false);
         if (!view.relationRooted()) {
-            return body;
+            throw new NotImplementedException("a program answering the whole Result of an execute(...) whose query is"
+                    + " rooted at a class: its values are instances, which have no rows to write -- read its .values"
+                    + " through a graph fetch, or its .activities");
         }
+        String sql = recorder.relationalActivitySql(ec);
+        if (sql == null) {
+            throw new NotImplementedException("a program answering the whole Result of an execute(...) whose query's"
+                    + " SQL is not written: its activity has no SQL to answer -- read its .values");
+        }
+        String stamp = java.util.Objects.requireNonNull(recorder.reads().ownStamp(),
+                "the statement running an inline execute(...) binds its own stamp");
         List<TypedSpec> out = new ArrayList<>(body);
-        out.set(out.size() - 1, view.chain());
+        out.set(out.size() - 1, ResultEnvelopeSplice.wholeResult(view, ec, sql, stamp));
         return out;
     }
 
@@ -274,8 +278,9 @@ public final class ProductStatements {
                         constant("Boolean", Collections.singletonList(String.valueOf(b.value())), true);
                 default -> null;
             };
-            // print and println: no statement, the argument never evaluated; their value, as the test road's
-            // (R18, the test-is-the-product plan's B12 item 4: both doors)
+            // print and println: no statement, the argument never evaluated; their value is Pure's, no value (Nil[0]):
+            // no row, on every road (the user's decision 3A, 2026-12-06: register S128 amended; one row holding a null
+            // cell on the product's roads until then, R18 kept by R21)
             case Prepared.Effect e when NativeFn.Effect.isInertDiagnostic(e.call().callee().id()) ->
                     constant("String", Collections.singletonList(null), true);
             case Prepared.Effect e -> null;
@@ -292,19 +297,9 @@ public final class ProductStatements {
         return constant(type, Collections.singletonList(text), true);
     }
 
-    /** A test program's answer of NO VALUE: no row (Pure's {@code []}, as the walk answers a no-value side), where the
-     *  product's constant writes a one-valued column a null cell (its answer for a query ending on {@code print},
-     *  R18, kept: legend-engine has no {@code print} to match, upstream-api/m5-answers.json; the user, 2026-11-01). A
-     *  constant holding a value is answered as it is: one value, Pure's multiplicity (the test-is-the-product plan's
-     *  §9 item 2). */
-    public static ExecutionPlan.Constant asATestAnswers(ExecutionPlan.Constant constant) {
-        if (constant.columns().size() != 1 || constant.cells().size() != 1 || constant.cells().get(0).get(0) != null) {
-            return constant;
-        }
-        ExecutionPlan.Column c = constant.columns().get(0);
-        return new ExecutionPlan.Constant(List.of(new ExecutionPlan.Column(c.name(), c.type(),
-                new ExecutionPlan.Multiplicity(0, 1), c.slot(), c.store(), c.precision(), c.decimal())), List.of());
-    }
+    // (asATestAnswers, a TEST program's answer of no value as no row where the product wrote one row holding a null
+    // cell: deleted by piece 2(b), 2026-12-06 -- no value is no row on every road, constant() below, the user's
+    // decision 3A)
 
     /** Whether {@code root} is a TO-ONE READER: {@code toOne()} over a relation, its exactly-one contract checked by
      *  the database at the statement's root ({@code lowering.ToOneGuard}, decision D2, 2026-11-07). One rule for the
@@ -338,6 +333,10 @@ public final class ProductStatements {
         };
     }
 
+    /** A constant of {@code type}: one value ({@code scalar}), or a list. A one-valued constant with NO VALUE (its text
+     *  null) has no row: Pure's {@code []} (the user's decision 3A, 2026-12-06, "agree to match pure": register S128
+     *  amended; until then the product wrote one row holding a null cell and a test's program no row, the program's
+     *  kind asked, ProgramKinds.answersAsATest). */
     private static ExecutionPlan.Constant constant(String type, List<String> texts,
             boolean scalar) {
         ExecutionPlan.Multiplicity m = scalar
@@ -345,22 +344,22 @@ public final class ProductStatements {
                 : new ExecutionPlan.Multiplicity(0, null);
         List<List<String>> cells = new ArrayList<>(texts.size());
         for (String t : texts) {
+            if (scalar && t == null) {
+                continue;
+            }
             cells.add(Collections.singletonList(t));
         }
         return new ExecutionPlan.Constant(List.of(
                 new ExecutionPlan.Column("value", type, m, null, null, null)), cells);
     }
 
-    /** {@code s}'s body to lower: a planned statement's, or a refusal by name of a kind the product's query door does
-     *  not plan as a query. A handle (a connection, a runtime) is refused as an answer: it has no value to write (the
-     *  test road's driver answers it as a null its judges never compare); before a program's last statement it plans
-     *  no step ({@code PlanMaker.program}). */
+    /** {@code s}'s body to lower: a planned statement's, or a refusal by name of a kind the product does not plan as a
+     *  query. A handle (a connection, a runtime) is refused as an answer ({@link #handleRefused}): it has no value to
+     *  write; before a program's last statement it plans no step ({@code PlanMaker.program}). */
     static Prepared.Planned planned(Statement s) {
         return switch (s.prepared()) {
             case Prepared.Planned p -> p;
-            case Prepared.Effect e when handle(s) -> throw new NotImplementedException("a "
-                    + e.call().info().type().typeName() + " (an orchestration handle) answered by a query: it has no"
-                    + " value a plan can answer");
+            case Prepared.Effect e when handle(s) -> throw handleRefused(handleType(s));
             case Prepared.Effect e -> throw new NotImplementedException("an effect ("
                     + e.call().callee().qualifiedName() + ") in a query: effects run in a test's program, and the"
                     + " product's query door plans no effect");
@@ -368,9 +367,17 @@ public final class ProductStatements {
                     + " in a query: effects run in a test's program, and the product's query door plans no effect");
             case Prepared.StoreWrite w -> throw new IllegalStateException("a store write planned as a query: a"
                     + " program that writes is planned as a sequence (PlanMaker.program)");
-            case Prepared.Handle h -> throw new NotImplementedException("a " + h.type().typeName()
-                    + " (an orchestration handle) answered by a query: it has no value a plan can answer");
+            case Prepared.Handle h -> throw handleRefused(handleType(s));
         };
+    }
+
+    /** THE ONE REFUSAL of an orchestration handle (a connection, a runtime) whose answer is read -- a query's, a
+     *  program's last statement's, a written assert side's, a judge's side (piece 2(b), 2026-12-06: the user's decision
+     *  4, "refuse wherever answer read as long as doesn't change corpus results"; two wordings, and a test's answer of no
+     *  value, until then). A handle whose answer nobody reads plans no step. */
+    public static NotImplementedException handleRefused(String type) {
+        return new NotImplementedException("a " + type + " (an orchestration handle) answered by a query: it has no"
+                + " value a plan can answer");
     }
 
     /** {@code p} lowered on the product's road: {@code streaming} the streaming graph root, {@code slots} the query's

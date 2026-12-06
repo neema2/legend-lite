@@ -124,11 +124,17 @@ class BodyRouterParityTest {
                 "select count(*) from p3");
     }
 
+    /** The user's decision 4 of 2026-12-06 ("refuse wherever answer read as long as doesn't change corpus results"): a
+     *  body ending on its connection is refused by name at planning, the product's one wording; it ran, answering no
+     *  value, until then (both corpora's rosters unchanged by the move: piece 2(b)'s build). */
     @ParameterizedTest
     @MethodSource("backends")
-    void theConnectionLastAnswersNoValue(TestBackend backend) throws Exception {
-        assertParity(backend, connection(backend) + effect("create table p4(i int)") + "$c;}",
-                "select count(*) from p4");
+    void theConnectionLastIsRefusedWhereItsAnswerIsRead(TestBackend backend) throws Exception {
+        ModelContext ctx = Compiler.compileModel(model(backend, false));
+        assertRefusedAtPlanning(run(backend, ctx, RT, connection(backend) + effect("create table p4(i int)") + "$c;}",
+                "select 1", List.of()), "NotImplementedException: a "
+                + "meta::external::store::relational::runtime::TestDatabaseConnection (an orchestration handle) answered"
+                + " by a query: it has no value a plan can answer", backend.toString());
     }
 
     @ParameterizedTest

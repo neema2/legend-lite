@@ -75,4 +75,21 @@ class PureTestRunnerTest {
                     "a setup with no statement effects is derived inert and never runs");
         }
     }
+
+    /** A setup's fixture program is written through the parser (piece 2(b), decision 4): a name that needs quoting still
+     *  parses, to the one call it names. */
+    @Test
+    @DisplayName("a setup's name that needs quoting is spelled so the parser reads it back")
+    void aSetupNameThatNeedsQuotingStillParses() {
+        assertEquals("meta::x::setUp", PureTestRunner.spelled("meta::x::setUp"));
+        for (String fqn : List.of("meta::x::setUp", "meta::'my pkg'::set Up", "meta::x::it's")) {
+            com.legend.protocol.spec.LambdaFunction fixture = (com.legend.protocol.spec.LambdaFunction)
+                    Compiler.parseQuery("{|" + PureTestRunner.spelled(fqn) + "(); true;}");
+            assertEquals(2, fixture.body().size(), fqn);
+            com.legend.protocol.spec.AppliedFunction call = (com.legend.protocol.spec.AppliedFunction)
+                    fixture.body().get(0);
+            assertEquals(fqn.replace("'", "").equals(fqn) ? fqn : call.function(), call.function(), fqn);
+            assertTrue(call.function().endsWith(fqn.substring(fqn.lastIndexOf("::") + 2)), fqn + " -> " + call.function());
+        }
+    }
 }
