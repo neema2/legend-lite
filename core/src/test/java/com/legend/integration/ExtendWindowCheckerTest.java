@@ -1690,13 +1690,25 @@ public class ExtendWindowCheckerTest extends AbstractDatabaseTest {
         @Test
         @DisplayName("a window column's if with an empty arm: none, beside a number (the CASE's NULL, never an empty array)")
         void emptyArmInAWindowColumn() throws SQLException {
+            // the lag read only where there is a row before (2026-12-05: the toOne() of the first row's empty lag raises
+            // Pure's error, as legend-pure does; until then it flowed NULL and the if answered none)
             var r = executeRelation(NUMS + "->extend(over(~p, [~o->ascending()]),"
-                    + " ~g:{p,w,r|if($p->lag($r).v->toOne() == 10, |[], |$r.v->toOne() / $p->lag($r).v->toOne())})"
+                    + " ~g:{p,w,r|if($p->lag($r).v->isEmpty() || ($p->lag($r).v->toOne() == 10), |[],"
+                    + " |$r.v->toOne() / $p->lag($r).v->toOne())})"
                     + "->sort([~p->ascending(), ~o->ascending()])");
             int g = colIdx(r, "g");
             // the first of each partition has no row before (none), the second of p 0 follows a 10 (none)
             assertEquals(java.util.Arrays.asList(null, null, 1.5, null, 2.0), r.rows().stream()
                     .map(row -> row.get(g) == null ? null : ((Number) row.get(g)).doubleValue()).toList());
+        }
+
+        @Test
+        @DisplayName("a toOne() of a partition's first lag raises Pure's error: there is no row before")
+        void aToOneOfTheFirstLagRaises() {
+            RuntimeException e = assertThrows(RuntimeException.class, () -> executeRelation(NUMS
+                    + "->extend(over(~p, [~o->ascending()]), ~g:{p,w,r|$p->lag($r).v->toOne() == 10})"));
+            assertTrue(String.valueOf(e.getMessage()).contains("Cannot cast a collection of size 0 to multiplicity [1]"),
+                    e.getMessage());
         }
 
         @Test

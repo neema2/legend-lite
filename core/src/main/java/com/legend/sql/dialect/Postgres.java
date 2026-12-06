@@ -1038,6 +1038,12 @@ public class Postgres extends AnsiSqlRenderer {
      *  is no SQL type alone here, json[] and jsonb[] both a list of JSON (an equality canon's key texts are json, a list
      *  of JSON values jsonb: 2026-10-20, testEqualNonPrimitive). Out of {@link #call} since 2026-10-22, its length. */
     private SqlWriter coalesceArm(SqlWriter writer, SqlExpr.Call c) {
+        if (c.args().stream().anyMatch(x -> x instanceof SqlExpr.Call e && e.fn() == SqlFn.ERROR)) {
+            // a toOne()'s check, COALESCE(value, raise): the raise in the COALESCE's own type, as a CASE's raising
+            // branch (caseExpr), the raise being text here
+            SqlType slot = c.type() instanceof com.legend.sql.TypeFact.Typed t ? t.type() : null;
+            return writer.append("coalesce(").join(c.args(), ", ", (w, x) -> w.piece(branch(x, slot))).append(")");
+        }
         if (c.args().stream().noneMatch(x -> !emptyListLiteral(x))) {
             return writer.function("coalesce", c.args());
         }

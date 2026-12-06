@@ -1968,7 +1968,12 @@ public class MariaDb extends AnsiSqlRenderer {
             // within the domain by the statement's own guard: the function alone
             case ACOS_IN_DOMAIN -> writer.function("ACOS", a);
             case ASIN_IN_DOMAIN -> writer.function("ASIN", a);
-            case COALESCE -> a.size() == 1 ? writer.expr(a.get(0), parentPrec) : writer.function("coalesce", a);
+            case COALESCE -> a.size() == 1 ? writer.expr(a.get(0), parentPrec)
+                    // a toOne()'s check, COALESCE(value, raise): the raise in the COALESCE's own type, as a CASE's
+                    // raising branch (caseExpr), the raise being an integer here
+                    : a.stream().anyMatch(x -> x instanceof SqlExpr.Call e && e.fn() == SqlFn.ERROR)
+                    ? writer.append("coalesce(").join(a, ", ", (w, x) -> w.piece(branch(x, typeOf(c)))).append(")")
+                    : writer.function("coalesce", a);
             // never "--x": that is a comment
             case NEGATE -> writer.append("-(").expr(a.get(0), 0).append(")");
             case ERROR -> writer.piece(raise(a, typeOf(c)));

@@ -35,7 +35,7 @@ import org.junit.jupiter.api.Test;
  */
 class ToOneOverAPathTest {
 
-    private static final String MODEL = """
+    static final String MODEL = """
             ###Pure
             Class p::O { id: Integer[1]; qty: Integer[0..1]; product: p::P[0..1]; }
             Class p::P { id: Integer[1]; }
