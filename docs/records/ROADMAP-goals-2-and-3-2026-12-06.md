@@ -161,6 +161,12 @@ What the spikes found in the product (to `FOLLOW-UPS-ALL.md`; each posted to the
 - **B1:** the spike's answer to the held-model, two-doors question, before the build.
 - **B3:** the open model question.
 - **C2:** each theme's order, and the library design.
+- **Theme L, the library design.** The spike is done (2026-12-06 ~22:45Z). Its record is `claude/spike-library-edition-f4703r` 14db6a1f, `docs/records/spike-library-edition-2026-12-06/DESIGN.md`. The user had said keeping one library is acceptable ("i also dont think it is crazy if turns out to be too expensive to too complex to leave single library").
+  - The spike recommends (c): one library, frozen and guarded so its upstream-only set can only shrink, plus a register row.
+  - Two cheap additions: a guard that the generator never reads the edge's Java (the leak is 0 today, measured: the generated library is byte-identical), and D3, the seven plan tables nothing writes, deleted.
+  - (b), tagging the library for functions, is a later option, after the 36 unsure types are ruled.
+  - (a), the split, is not recommended: L, 15-25 days, and a mixed-edition graph needs the union library anyway.
+  - The four questions are in its section 1.
 - **Every step:** each leniency it touches that is not deleted, as a row.
 - **Every step:** every pin that would move up.
 
