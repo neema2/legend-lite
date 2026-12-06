@@ -231,3 +231,16 @@ Landing still waits on the independent audit of the round-3 code (started the sa
     read legend-engine does. This is the confirming audit's S4 (`audit-FIXES.md`), option (a). Branch
     `claude/honest-verdicts-build-f4703r`. The catalog's pin moves with a dated line citing this item. Each branch moves
     its own delta; when the branches are merged, the deltas add.
+
+## Ruling of 2026-12-06 (the user's words: "Do B for adjust if not too expensive")
+
+18. **`adjust` by a smaller unit with an amount known only at run time, in legend-pure's edition: option B.** Where the
+    date's digits are stated and the unit is finer than they hold, but the amount is not a written literal
+    (`adjust($n, MILLISECONDS)`, `adjust(1 + 1, ...)`), legend-pure's edition raises at run time unless the amount is 0,
+    as legend-pure does (its interpreted runtime returns the date for 0, `AdjustDate.java:68`). It is written as one
+    check in that shape's SQL only, in legend-pure's edition only; lite's and legend-engine's editions compute it as
+    before (item 13). Option A, a recorded difference with no SQL, was the alternative.
+    - **"If not too expensive":** the check is one CASE (or the dialect's one-function raise) on the amount, only where
+      this shape appears. If building it needs more than that (a new MIR variant, a per-dialect tree, or SQL beyond the
+      shape), the worker stops and the orchestrator brings it back to the user with the cost, and A stands meanwhile.
+    - The register row S480 records it.
