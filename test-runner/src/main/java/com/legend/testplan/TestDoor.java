@@ -190,7 +190,7 @@ public final class TestDoor {
     }
 
     /** {@link #planned(TypedQuery, String, Set, Asserts, boolean, com.legend.executionplan.DataStores,
-     *  com.legend.testexecutionplan.Edge, com.legend.database.PlanStyle, com.legend.testexecutionplan.BodyFacts)};
+     *  com.legend.testexecutionplan.Edge, com.legend.testexecutionplan.BodyFacts)};
      *  {@code catalogPreloaded}: CONNECTION DATA -- the session's database already holds the system catalog with the
      *  body's model's rows, committed by its runner's preload (2026-12-01, the corpus's), so the program names that
      *  catalog and places no registration of the model's rows ({@code ProgramKinds.catalogPreloaded}). */

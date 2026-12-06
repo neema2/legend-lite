@@ -46,7 +46,9 @@ class PctPlanRouteAudienceTest {
         // own
         assertEquals(com.legend.edge.PureText.ENGINE_CONNECTION_DATA, HarnessDoor.PURE.connectionData());
         assertEquals(com.legend.edge.PureText.ENGINE_CONNECTION_DATA, HarnessDoor.ENGINE.connectionData());
-        assertEquals(com.legend.model.ConnectionData.DECLARED, HarnessDoor.LITE.connectionData());
+        // lite's door overlays no connection data: the case runs on its connections as declared (2026-12-06, PlanStyle
+        // deleted: the product's style until then)
+        org.junit.jupiter.api.Assertions.assertNull(HarnessDoor.LITE.connectionData());
     }
 
     @Test
