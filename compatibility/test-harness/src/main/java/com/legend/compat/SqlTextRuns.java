@@ -48,6 +48,7 @@ final class SqlTextRuns {
                         r.classFqn(), facts, r.enums(),
                         temps.isEmpty() ? (seed == null ? List.of() : inListTemps(seed, golden))
                                 : temps);
+        SpikeLog.report("R\u0001" + name + "\u0001" + rv.outcome().name() + (listener == null ? "\u0001nolistener" : ""));
         if (listener != null) {
             // (an empty-against-empty match is the harness referee's own count, where it compares the rows: the
             // listener hears the referee's outcome, as on the base -- the build's audit, 2026-12-04)
@@ -67,6 +68,7 @@ final class SqlTextRuns {
     /** A decline reported to the run's listener. */
     static void declinedTo(com.legend.testexecutionplan.@com.legend.base.Nullable AssertListener listener, String name,
             String reason) {
+        SpikeLog.report("D\u0001" + name + "\u0001" + reason + (listener == null ? "\u0001nolistener" : ""));
         if (listener != null) {
             listener.declined(name, reason);
         }

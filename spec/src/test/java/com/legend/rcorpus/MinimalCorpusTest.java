@@ -427,6 +427,27 @@ public class MinimalCorpusTest {
                 .forEach(e -> System.out.println("[corpus2] slow " + e.getValue() + "ms " + e.getKey()));
         // (no per-test wall-clock ceiling, Bazel workplan P3-15: elapsed time is a machine's, not the code's; each
         // test's time stays in corpus2-elapsed.txt for reading, and a runaway is the lane's Bazel timeout)
+        // ---- SPIKE dumps (temporary) ----
+        new java.util.TreeMap<>(com.legend.harness.RefereeVerify.SPIKE).forEach((k, v) ->
+                System.out.println("[spike4] " + k + " x" + v.sum()));
+        new java.util.TreeMap<>(com.legend.harness.RefereeVerify.VERDICT_ROSTER).forEach((k, v) ->
+                System.out.println("[spike4-roster] " + k + " x" + v.sum()));
+        new java.util.TreeMap<>(com.legend.harness.RefereeVerify.LENIENCY_CENSUS).forEach((k, v) ->
+                System.out.println("[spike4-leniency] " + k + " x" + v.sum()));
+        System.out.println("[spike4] strict=" + com.legend.harness.RefereeVerify.STRICT);
+        new java.util.TreeMap<>(com.legend.compiler.spec.ResultEnvelopeSplice.SPIKE5).forEach((k, v) ->
+                System.out.println("[spike5] " + k + " x" + v.sum()));
+        System.out.println("[spike5] firings=" + com.legend.compiler.spec.ResultEnvelopeSplice.SPIKE5.values().stream()
+                .mapToLong(java.util.concurrent.atomic.LongAdder::sum).sum());
+        java.util.Map<String, Long> s2 = new java.util.TreeMap<>();
+        com.legend.compat.SpikeLog.EVENTS.forEach((k, v) -> {
+            String kind = k.startsWith("spike2-DISAGREE") || k.startsWith("spike2-partial") ? k
+                    : k.substring(0, k.indexOf(' '));
+            s2.merge(kind, v.sum(), Long::sum);
+        });
+        s2.forEach((k, v) -> System.out.println("[spike2] " + k + " x" + v));
+        new java.util.TreeMap<>(MinimalCorpus.SPIKE3).forEach((k, v) ->
+                System.out.println("[spike3] " + k + " x" + v.sum()));
         if (!LaneHolder.LANE.reference() || listed != null) {
             // a lane on another database, or a listed subset: measured, and held to its own roster when it has one;
             // the reference lanes' censuses below are DuckDB's and H2's, and a whole corpus's

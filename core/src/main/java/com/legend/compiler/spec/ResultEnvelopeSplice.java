@@ -359,6 +359,7 @@ public final class ResultEnvelopeSplice {
         // rendered SQL, same derived-read doctrine as rewrittenQuery
         TypedSpec sqlRead = relationalSqlRead(n, frames);
         if (sqlRead != null) {
+            spike5("activities-sql-read");
             return sqlRead;
         }
         // The SAME functions matched AT THE CALL, by exact FQN, before
@@ -371,6 +372,7 @@ public final class ResultEnvelopeSplice {
         // helperFunctions.pure:58).
         TypedSpec sqlCall = sqlProducerCall(n, frames);
         if (sqlCall != null) {
+            spike5("sql-producer-call");
             return sqlCall;
         }
         // $r.activities — the execution-activity trail as ROWS under the
@@ -514,6 +516,15 @@ public final class ResultEnvelopeSplice {
     /** The sql-producer FUNCTIONS of the corpus (helperFunctions.pure:
      * 38-60), by exact FQN — the classification register the sql-text
      * partition reads (never a name suffix). */
+    // SPIKE 5 (temporary, scratch branch): firings of the two sql arms, by test
+    public static volatile java.util.function.Supplier<String> SPIKE5_TEST = () -> "<unattributed>";
+    public static final java.util.concurrent.ConcurrentHashMap<String, java.util.concurrent.atomic.LongAdder> SPIKE5 =
+            new java.util.concurrent.ConcurrentHashMap<>();
+    private static void spike5(String arm) {
+        SPIKE5.computeIfAbsent(arm + " " + SPIKE5_TEST.get(), k -> new java.util.concurrent.atomic.LongAdder())
+                .increment();
+    }
+
     public static final String SQL_FQN = "meta::relational::mapping::sql";
     public static final String SQL_REMOVE_FORMATTING_FQN =
             "meta::relational::mapping::sqlRemoveFormatting";

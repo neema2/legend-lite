@@ -196,6 +196,28 @@ public final class RefereeVerify {
             java.util.concurrent.atomic.LongAdder> LENIENCY_CENSUS =
             new java.util.concurrent.ConcurrentHashMap<>();
 
+    // ---- SPIKE 4 (temporary, scratch branch): per-test firings and a strict switch per leniency ----
+    public static final java.util.concurrent.ConcurrentHashMap<String,
+            java.util.concurrent.atomic.LongAdder> SPIKE = new java.util.concurrent.ConcurrentHashMap<>();
+    public static final java.util.Set<String> STRICT = java.util.Set.of(
+            (System.getenv().getOrDefault("LEGEND_REFEREE_STRICT", "") + ","
+                    + System.getProperty("legend.referee.strict", "")).split("[, ]+"));
+    public static void spike(String key) {
+        SPIKE.computeIfAbsent(key + " " + CURRENT_TEST.get(),
+                k -> new java.util.concurrent.atomic.LongAdder()).increment();
+    }
+    /** fires leniency {@code code}; answers whether to apply it (false when strict) */
+    public static boolean lenient(String code) {
+        spike("fire " + code);
+        return !STRICT.contains(code);
+    }
+    public static boolean strict(String code) {
+        return STRICT.contains(code);
+    }
+    private static String numFamily(@com.legend.base.Nullable String kind) {
+        return kind == null ? null : kind.equals("Float") ? "approx" : "exact";
+    }
+
     private static void leniency(String tag) {
         LENIENCY_CENSUS.computeIfAbsent(tag + " " + CURRENT_TEST.get(),
                 k -> new java.util.concurrent.atomic.LongAdder()).increment();
@@ -454,6 +476,14 @@ public final class RefereeVerify {
                 kind = null;
             }
         }
+        if (kind != null && number != null && delivered(goldenJdbc) != null
+                && !number.equals(delivered(goldenJdbc))) {
+            boolean family = !numFamily(number).equals(numFamily(delivered(goldenJdbc)));
+            spike("L4-tab-kind " + number + "/golden-" + delivered(goldenJdbc) + "/declared-" + declared);
+            if (family && !lenient("L4")) {
+                return "<strict L4: ours " + number + " vs golden " + delivered(goldenJdbc) + " " + v + ">";
+            }
+        }
         return kind != null ? norm(v)
                 : "<ours: " + v.getClass().getSimpleName() + " '" + v + "' is not the " + declared + " our plan declares"
                         + (held[column] == null ? "" : ", its column holding " + held[column]) + ">";
@@ -563,6 +593,7 @@ public final class RefereeVerify {
         boolean hasPk = false;
         List<String> dataLabels = new ArrayList<>();
         java.util.Set<String> temporal = new java.util.HashSet<>();
+        java.util.Map<String, Integer> jdbcByLabel = new java.util.HashMap<>();
         com.legend.exec.StatementOrigin.count(REFEREE_GOLDEN);
         try (ResultSet rs = st.executeQuery(goldenSql)) {
             var md = rs.getMetaData();
@@ -572,9 +603,13 @@ public final class RefereeVerify {
             for (int i = 1; i <= n; i++) {
                 String label = md.getColumnLabel(i);
                 if (bookkeepingAlias(label)) {
+                    if (!lenient("L5")) {
+                        throw new Unverifiable("spike strict L5: golden bookkeeping column " + label, null);
+                    }
                     hasPk |= label.matches("pk_\\d+(_\\d+)*");
                     continue;
                 }
+                jdbcByLabel.put(label, md.getColumnType(i));
                 dataLabels.add(label);
                 dataIdx[dc++] = i;
                 int jt = md.getColumnType(i);
@@ -621,7 +656,9 @@ public final class RefereeVerify {
             for (String ctx : new String[]{"businessDate",
                     "processingDate"}) {
                 if (keys.contains(ctx) && !labelSet.contains(ctx)) {
-                    keys.remove(ctx);
+                    if (lenient("L6")) {
+                        keys.remove(ctx);
+                    }
                 }
             }
             // ONE-DIRECTIONAL key rule (sql-exec burn 2026-08-30): every
@@ -639,6 +676,10 @@ public final class RefereeVerify {
             }
             if (!keys.containsAll(labelSet)) {
                 verdict("golden-stitch-keys-dropped");
+                if (!lenient("L7")) {
+                    throw new Unverifiable("spike strict L7: golden-only aliases " + labelSet + " vs frame " + keys,
+                            null);
+                }
             }
             // both sides tuple over the SAME sorted key order
             List<String> sorted = new ArrayList<>(keys);
@@ -674,6 +715,20 @@ public final class RefereeVerify {
             List<Cells> mine = new ArrayList<>();
             for (java.util.Map<String, Object> obj : objs) {
                 String[] cells = graphCells(obj, sorted, temporal);
+                for (int ki = 0; ki < sorted.size(); ki++) {
+                    Object ov = obj.get(sorted.get(ki));
+                    Integer gj = jdbcByLabel.get(sorted.get(ki));
+                    String gk = gj == null ? null : delivered(gj);
+                    String ok = ov instanceof Long || ov instanceof Integer || ov instanceof java.math.BigInteger
+                            ? "Integer" : ov instanceof Double || ov instanceof Float ? "Float"
+                            : ov instanceof BigDecimal ? "Decimal" : null;
+                    if (gk != null && ok != null && !gk.equals(ok)) {
+                        spike("L4-graph-kind " + ok + "/golden-" + gk);
+                        if (!numFamily(gk).equals(numFamily(ok)) && !lenient("L4")) {
+                            cells[ki] = "<strict L4 graph: ours " + ok + " vs golden " + gk + ">";
+                        }
+                    }
+                }
                 mine.add(new Cells(cells));
                 if (keyIdx != null) {
                     mineKeys.add(keyTuple(cells, keyIdx));
@@ -708,7 +763,13 @@ public final class RefereeVerify {
                     }
                 }
             }
-            if (populationObjs != null) {
+            if (collapsed != null && !theirs.equals(collapsed)) {
+                spike("L8-collapse-available");
+            }
+            if (strict("L8")) {
+                collapsed = null;
+            }
+            if (populationObjs != null && lenient("L9")) {
                 // the PAGE-MEMBERSHIP verdict on an instance frame: the
                 // golden page (fan-out collapsed when the extent-subset fact
                 // allows) vs our page's size, every golden row a member of
@@ -732,7 +793,7 @@ public final class RefereeVerify {
                 }
                 if (collapsed != null && orderedVerdict(collapsed, mine,
                         collapsedKeys, mineKeys) == null) {
-                    verdict("golden-fanout-collapsed");
+                    verdict("golden-fanout-collapsed"); spike("fire L8");
                     return null;
                 }
                 return divergence(theirs, mine);
@@ -747,7 +808,7 @@ public final class RefereeVerify {
                 if (theirs.equals(mine) || collapsedInSequence) {
                     ord(ORDERED_IN_SEQUENCE);
                     if (!theirs.equals(mine)) {
-                        verdict("golden-fanout-collapsed");
+                        verdict("golden-fanout-collapsed"); spike("fire L8");
                     }
                     return null;
                 }
@@ -765,7 +826,7 @@ public final class RefereeVerify {
             if (collapsed != null) {
                 Collections.sort(collapsed);
                 if (collapsed.equals(mine)) {
-                    verdict("golden-fanout-collapsed");
+                    verdict("golden-fanout-collapsed"); spike("fire L8");
                     return null;
                 }
             }
@@ -886,7 +947,7 @@ public final class RefereeVerify {
                 // (keyIdx null, counted residue) — keep the multiset
                 // compare (the 103 measured unordered leniency passes
                 // are incidental backend order, legitimate forever).
-                if (facts.population() != null) {
+                if (facts.population() != null && lenient("L9")) {
                     // the population our page is drawn from, spelled as our page is: each cell in OUR declared kind
                     // (ours, one kind a column across the page and its population; the audit's S2, 2026-12-05)
                     TypedSide pop = facts.population();
@@ -999,6 +1060,7 @@ public final class RefereeVerify {
         }
         List<Cells> missing = new ArrayList<>();
         boolean paired = false;
+        List<Cells> leftGoldenAll = new ArrayList<>(leftGolden);
         for (Cells g : leftGolden) {
             int hit = -1;
             for (int i = 0; i < leftOurs.size() && hit < 0; i++) {
@@ -1015,6 +1077,9 @@ public final class RefereeVerify {
         }
         if (paired && missing.isEmpty()) {
             leniency("float-2ulp");
+            if (!lenient("L2")) {
+                return leftGoldenAll;
+            }
         }
         return missing;
     }
@@ -1226,7 +1291,7 @@ public final class RefereeVerify {
                     + " unpaged population (" + population.size() + " rows): "
                     + head(missing);
         }
-        verdict("page-membership");
+        verdict("page-membership"); spike("decided L9");
         return null;
     }
 
@@ -1514,6 +1579,14 @@ public final class RefereeVerify {
             int nano = ldt.getNano() / 1000 * 1000;
             if (nano != ldt.getNano()) {
                 leniency("micro-floor");
+                String side = StackWalker.getInstance().walk(fr -> fr.map(StackWalker.StackFrame::getMethodName)
+                        .filter(m -> m.equals("ours") || m.equals("graphCells") || m.equals("goldenRowsCompare")
+                                || m.equals("goldenGraphCompare") || m.equals("verifyNorm"))
+                        .findFirst().orElse("other"));
+                spike("L3-side " + side + " " + ldt);
+                if (!lenient("L3")) {
+                    nano = ldt.getNano();
+                }
             }
             if (nano != 0) {
                 s += ("." + String.valueOf(1_000_000_000L + nano)

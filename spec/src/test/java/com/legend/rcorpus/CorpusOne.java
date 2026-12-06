@@ -33,6 +33,9 @@ public final class CorpusOne {
         if (args.length == 2) {
             System.setProperty("rcorpus.test", args[1]);
         }
+        if (System.getenv("SPIKE_TESTS") != null) {
+            System.setProperty("rcorpus.tests", System.getenv("SPIKE_TESTS"));
+        }
         Path dir = Files.createTempDirectory("corpus-one");
         Path verdict = dir.resolve("verdict.txt");
         Path log = dir.resolve("pass.log");

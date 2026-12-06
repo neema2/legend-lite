@@ -25,6 +25,8 @@ public final class CompatEdge implements Edge {
 
     private final RawLedger.Recorder recorder;
     private final DataStores stores;
+    /** SPIKE 2: partial seeds this edge's ledger holds */
+    public int partialSeedsRecorded;
 
     /** {@code stores}: the run's own, which resolve a file the plan's loads read by its reference (the referee reads
      *  the same verified bytes, B2b). */
@@ -64,9 +66,22 @@ public final class CompatEdge implements Edge {
         }
         // the referee's copy of each step that ran, in order: a statement as it answered, the rows' blob each insert, a
         // file the referee's own statements over the bytes the plan's load read
+        SpikeLog.event("spike2-seed");
+        if (answeredRows.size() < copy.steps().size()) {
+            SpikeLog.event("spike2-partial-seed ran=" + answeredRows.size() + "/" + copy.steps().size());
+            partialSeedsRecorded++;
+        }
         for (int i = 0; i < answeredRows.size(); i++) {
             switch (copy.steps().get(i)) {
-                case ExecutionPlan.LoadStep.Statement s -> recorder.recordExecuted(s.sql(), answeredRows.get(i));
+                case ExecutionPlan.LoadStep.Statement s -> {
+                    boolean byText = com.legend.sql.RawSql.isSingleQuery(s.sql());
+                    SpikeLog.event("spike2-statement");
+                    if (byText != answeredRows.get(i)) {
+                        SpikeLog.event("spike2-DISAGREE answered=" + answeredRows.get(i) + " text=" + byText + " :: "
+                                + s.sql().replaceAll("\\s+", " ").substring(0, Math.min(160, s.sql().length())));
+                    }
+                    recorder.recordExecuted(s.sql(), answeredRows.get(i));
+                }
                 case ExecutionPlan.LoadStep.Statements s -> {
                     for (String insert : DataRef.Statements.decode(java.util.Objects.requireNonNull(
                             copy.content().get(s.ref().digest()), "the referee's copy holds every blob it reads"))) {

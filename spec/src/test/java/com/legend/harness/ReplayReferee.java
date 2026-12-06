@@ -473,7 +473,7 @@ public final class ReplayReferee implements com.legend.compat.SqlReplayReferee {
             com.legend.compat.SqlReplayReferee.ReplayFacts facts,
             com.legend.compat.Appeal.Enums enums) {
         com.legend.compat.SqlReplayReferee.RowVerdict v = verify0(on, goldenSql, ours, mappingFqn, rootClassFqn, facts, enums);
-        OUTCOMES.computeIfAbsent("verify " + v.outcome(), k -> new java.util.concurrent.atomic.LongAdder()).increment();
+        OUTCOMES.computeIfAbsent("verify " + v.outcome(), k -> new java.util.concurrent.atomic.LongAdder()).increment(); RefereeVerify.spike("outcome-"+"verify ".trim()+"-" + v.outcome());
         return v;
     }
 
@@ -506,7 +506,7 @@ public final class ReplayReferee implements com.legend.compat.SqlReplayReferee {
             com.legend.compat.Appeal.Enums enums,
             List<com.legend.compat.SqlReplayReferee.TempTable> temps) {
         com.legend.compat.SqlReplayReferee.RowVerdict v = verify1(on, goldenSql, ours, mappingFqn, rootClassFqn, facts, enums, temps);
-        OUTCOMES.computeIfAbsent("verify8 " + v.outcome(), k -> new java.util.concurrent.atomic.LongAdder()).increment();
+        OUTCOMES.computeIfAbsent("verify8 " + v.outcome(), k -> new java.util.concurrent.atomic.LongAdder()).increment(); RefereeVerify.spike("outcome-"+"verify8 ".trim()+"-" + v.outcome());
         countEmptyMatch(v, ours);
         return v;
     }
@@ -595,7 +595,7 @@ public final class ReplayReferee implements com.legend.compat.SqlReplayReferee {
             com.legend.compat.SqlReplayReferee.ReplayFacts facts,
             com.legend.compat.Appeal.Enums enums) {
         com.legend.compat.SqlReplayReferee.RowVerdict v = verifyPlan0(on, goldenPlan, bindings, ours, mappingFqn, rootClassFqn, facts, enums);
-        OUTCOMES.computeIfAbsent("verifyPlan " + v.outcome(), k -> new java.util.concurrent.atomic.LongAdder()).increment();
+        OUTCOMES.computeIfAbsent("verifyPlan " + v.outcome(), k -> new java.util.concurrent.atomic.LongAdder()).increment(); RefereeVerify.spike("outcome-"+"verifyPlan ".trim()+"-" + v.outcome());
         countEmptyMatch(v, ours);
         return v;
     }
@@ -682,6 +682,9 @@ public final class ReplayReferee implements com.legend.compat.SqlReplayReferee {
                 String zone = t.zone();
                 String v = "datetime".equals(t.kind()) && zone != null && ISO_TIMESTAMP.matcher(written).matches()
                         ? inZone(written, zone) : written;
+                if (!v.equals(written) && !RefereeVerify.lenient("L12")) {
+                    v = written;
+                }
                 String lit = switch (t.kind()) {
                     case "date" -> "DATE '" + v + "'";
                     // pure date literals are UTC; H2's TIMESTAMP parser

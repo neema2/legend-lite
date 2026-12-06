@@ -556,6 +556,8 @@ public final class MinimalCorpus {
             // belong to (display attribution only, no verdict flows through it)
             currentTest = t.fqn();
             com.legend.harness.RefereeVerify.CURRENT_TEST.set(t.fqn());
+            com.legend.compat.SpikeLog.TEST = () -> com.legend.harness.RefereeVerify.CURRENT_TEST.get();
+            com.legend.compiler.spec.ResultEnvelopeSplice.SPIKE5_TEST = () -> com.legend.harness.RefereeVerify.CURRENT_TEST.get();
             // the measurement's one attribution label: the censuses' samples name the running test (leg 3.0: database
             // mode's bug list); 2026-11-09, one label where each census held a hook of its own
             com.legend.base.Attribution.to(t.fqn());
@@ -706,6 +708,7 @@ public final class MinimalCorpus {
                         "every rows leg matched empty against empty (" + refereed + ")");
             }
         }
+        spike3(t.fqn(), r, refereed, empty);
         return switch (r.status()) {
             case FAIL -> new Result(t.fqn(), Status.FAIL, r.verdictCount(), r.reason());
             case SKIPPED -> new Result(t.fqn(), Status.SKIPPED, 0, r.reason());
@@ -737,6 +740,85 @@ public final class MinimalCorpus {
                         literal > 0 || cardinality > 0);
             }
         };
+    }
+
+    // ---- SPIKE 3 (temporary): the ladder and UNWITNESSED from the referee's per-test reports alone ----
+    public static final java.util.concurrent.ConcurrentHashMap<String, java.util.concurrent.atomic.LongAdder> SPIKE3 =
+            new java.util.concurrent.ConcurrentHashMap<>();
+
+    private static void s3(String k) {
+        SPIKE3.computeIfAbsent(k, x -> new java.util.concurrent.atomic.LongAdder()).increment();
+    }
+
+    private void spike3(String fqn, PureTestRunner.Result r, long refereedNow, long emptyNow) {
+        java.util.List<String> reports = com.legend.compat.SpikeLog.REPORTS.getOrDefault(fqn, java.util.List.of());
+        java.util.List<String> names = r.verdicts().stream().map(PureTestRunner.Verdict::assertName).toList();
+        // per-test map: the referee's own reports, keyed by the test only
+        boolean matchedMap = reports.stream().anyMatch(x -> x.startsWith("R\u0001") && x.split("\u0001")[2].equals("MATCH"));
+        long refereedMap = reports.stream().filter(x -> x.startsWith("R\u0001")).count();
+        long declinedMap = reports.stream().filter(x -> x.startsWith("D\u0001")).count();
+        // UNWITNESSED from the map: every refereed leg empty, no other verdict
+        boolean otherMap = names.size() > refereedMap;
+        boolean unwMap = refereedMap > 0 && emptyNow == refereedMap && !otherMap
+                && r.status() == PureTestRunner.Status.PASS;
+        boolean other = r.verdicts().stream().anyMatch(v -> v.refereeOutcome() == null);
+        boolean unw = refereedNow > 0 && emptyNow == refereedNow && !other && r.status() == PureTestRunner.Status.PASS;
+        if (unw != unwMap) {
+            s3("UNW-DIFF " + fqn + " base=" + unw + " map=" + unwMap + " refereed=" + refereedNow + "/" + refereedMap
+                    + " verdicts=" + names.size());
+        }
+        if (unw) {
+            s3("unwitnessed-base");
+        }
+        if (unwMap) {
+            s3("unwitnessed-map");
+        }
+        if (r.status() != PureTestRunner.Status.PASS || unw) {
+            return;
+        }
+        // base strength
+        int textDecided = 0, card = 0, lit = 0;
+        for (PureTestRunner.Verdict v : r.verdicts()) {
+            if (v.declinedReason() != null) {
+                textDecided++;
+            } else if (v.refereeOutcome() != null) {
+                continue;
+            } else if (CARDINALITY_ASSERTS.contains(v.assertName())) {
+                card++;
+            } else {
+                lit++;
+            }
+        }
+        Strength base = r.refereeMatched() ? Strength.DIFFERENTIAL : lit > 0 ? Strength.LITERAL
+                : card > 0 ? Strength.CARDINALITY : Strength.SPELLING;
+        // map strength: the verdict names minus the reported names (a multiset), per test
+        java.util.List<String> left = new java.util.ArrayList<>(names);
+        for (String x : reports) {
+            String nm = x.split("\u0001")[1];
+            left.remove(nm);
+        }
+        int card2 = 0, lit2 = 0;
+        for (String nm : left) {
+            if (CARDINALITY_ASSERTS.contains(nm)) {
+                card2++;
+            } else {
+                lit2++;
+            }
+        }
+        Strength map = matchedMap ? Strength.DIFFERENTIAL : lit2 > 0 ? Strength.LITERAL
+                : card2 > 0 ? Strength.CARDINALITY : Strength.SPELLING;
+        s3("base " + base);
+        s3("map " + map);
+        if (base != map) {
+            s3("STRENGTH-DIFF " + fqn + " base=" + base + " map=" + map + " reports=" + reports.toString().replace('\u0001', '|') + " verdicts=" + names);
+        }
+        // the per-verdict alignment the base reads, for the record: events ahead of no verdict, or overwritten
+        long baseRef = r.verdicts().stream().filter(v -> v.refereeOutcome() != null).count();
+        long baseDec = r.verdicts().stream().filter(v -> v.declinedReason() != null).count();
+        if (baseRef != refereedMap || baseDec != declinedMap) {
+            s3("ALIGN-DIFF " + fqn + " refereed " + baseRef + "/" + refereedMap + " declined " + baseDec + "/"
+                    + declinedMap);
+        }
     }
 
     // ---- small structural helpers ------------------------------------------
