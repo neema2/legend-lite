@@ -52,3 +52,18 @@ that can see these questions comes with it; the one-seam guard does not count th
 piece, which target a test runs on (`ownsItsTarget`), needs a spike of its own.
 
 "Yes to all" is enough.
+
+## The user's rulings (2026-12-06, about 14:50Z), verbatim
+
+- **Decision 1 (A, the frame boundary):** "Decision 1 agree, in engine mode things outside database are pure meaning even
+  though WE do everything in database".
+- **Sub-decision 1b (iii, a query handed over as code is a boundary):** "1a yes also agree, should double check with
+  upstream to confirm but I think (III) is the [intent]". The build first reads the pinned legend-engine sources (or asks
+  the engine runner) for lineage, plan generation and test-data generation, to confirm none runs the handed-over query
+  in Pure.
+- **Decision 3 (A, `print` answers no row, Pure's answer, on every road; S128 amended):** "3 - agree to match pure if not
+  too hard/expensive - that also is consistent with decision 1 I think?"
+- **Decision 2 (a last `execute(...)`): OPEN.** The user asked whether to answer Pure's whole Result (lite's own SQL and
+  activities in Pure's Result structure), and whether `execute` should always return it.
+- **Decision 4 (a connection or runtime as the answer): OPEN.** The user asked what Pure does, and whether it should be a
+  system metamodel query.
