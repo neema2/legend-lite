@@ -102,6 +102,8 @@ for cost. Then, in order:
   - The same happens with the check written as a CASE, so it is not the COALESCE.
   - MySQL, on the same dialect with its own raise, passes, as do the other five databases.
   - Not fixed. MariaDB's raise is an uncorrelated subquery, which this window query evaluates outside its branch.
+    Recorded as register row S483 and as MariaDB's expected failure, pinned by its whole message (the orchestrator,
+    under the landing freeze).
 - **Channel B's relation judge-size ratchet** grew, 1,162,880 -> 1,163,400 (it was 1,164,865 under the CASE form). A
   pin, not moved.
 
@@ -152,6 +154,10 @@ legend-engine's own runner (`lite-vs-engine-toOne.md` on `claude/c07-wip-z7trsb`
   - The CASE work does not touch it: a CASE takes its other branch's type. The fix types the statically empty
     `toOne()`'s raise as its slot (`Coercions`, as `fail()` already is, `Cast(raise, type, RAISE)`).
     `ToOneOverAPathTest.aToOneOfAWrittenEmptyListRaisesInAComputation` pins it on H2, DuckDB and SQLite.
+
+**Follow-up from round 4b: S483, a spike.** Make MariaDB's raise correlated with the row, so that MariaDB reaches it
+only in the branch that holds it. A window function cannot be read inside the subquery, so this may not be possible as
+it stands. The test is PCT's `testExtendLeadAdjustDerivedOffset` on MariaDB.
 
 **Follow-up from round 4b: S482.** At legend-engine's door, a `toOne()` in model code (a qualified property's body,
 a constraint, a milestoning filter, `tdsContains`) writes Pure's check where legend-engine reads it as a no-op. The
