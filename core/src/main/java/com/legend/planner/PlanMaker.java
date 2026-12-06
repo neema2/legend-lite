@@ -127,6 +127,11 @@ public final class PlanMaker {
         if (constant != null) {
             return ExecutionPlan.reading(declarations(declared, query.context()), constant);
         }
+        if (ProductStatements.handle(st)) {
+            // candidate (b) of piece 2(b)'s spike: a handle answers no value on every road (refused here until then)
+            return ExecutionPlan.reading(declarations(declared, query.context()),
+                    ProductStatements.scalar(ProductStatements.handleType(st), null));
+        }
         // a typed plan answers a graph fetch's objects one per row: the streaming graph root
         Prepared.Planned planned = ProductStatements.planned(st);
         Compiler.LoweredQuery l = new Compiler.LoweredQuery(ProductStatements.lower(query, planned, true,
@@ -768,6 +773,12 @@ public final class PlanMaker {
         if (constant != null) {
             // a value the program wrote
             return constant;
+        }
+        if (ProductStatements.handle(st)) {
+            // CANDIDATE (b) of piece 2(b)'s spike, 2026-12-06: a program ending on an orchestration handle answers no
+            // value on every road (refused on every road, candidate (a), failed the corpus: a setup() returning its
+            // Runtime is refused)
+            return ProductStatements.scalar(ProductStatements.handleType(st), null);
         }
         Prepared.Planned p = ProductStatements.planned(st);
         SqlQuery q = staged(state, st, true, dialect, target).statement();

@@ -303,13 +303,12 @@ class TestDoorTest {
     /** M3d: a test's program ending on a handle (a setup that returns its runtime) answers no value, as the walk
      *  does; the query door refuses a handle as an answer. */
     @Test
-    void aProgramEndingOnAHandleIsRefusedOnEveryDoor() {
-        // ONE RULE (piece 2(b)'s spike, 2026-12-06): a handle has no value a plan can answer, on every door (the test
-        // door answered it as no value until then)
+    void aProgramEndingOnAHandleAnswersNoValueOnEveryDoor() {
+        // ONE RULE, candidate (b) (piece 2(b)'s spike, 2026-12-06): a handle answers no value on every door (the
+        // query door refused it until then)
         String handle = CONN + "$c;}";
-        assertThrows(NotImplementedException.class, () -> storeless(handle));
-        assertThrows(NotImplementedException.class, () -> Compiler.query(Compiler.compileModel(
-                StorelessRuntime.with("", Databases.PLATFORM)), handle).executionPlan(StorelessRuntime.RUNTIME));
+        ExecutionPlan.Sequence seq = assertInstanceOf(ExecutionPlan.Sequence.class, storeless(handle).root());
+        assertEquals(List.of(), assertInstanceOf(ExecutionPlan.Constant.class, seq.steps().get(0)).cells());
     }
 
     private static final String DUCK = SEEDED.replace("type: H2;", "type: DuckDB;");
