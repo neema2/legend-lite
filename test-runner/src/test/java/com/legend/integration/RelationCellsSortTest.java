@@ -3,7 +3,6 @@
 
 package com.legend.integration;
 
-import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.legend.error.AssertFailed;
@@ -64,44 +63,44 @@ class RelationCellsSortTest {
 
     @Test
     @DisplayName("a relation's Integer and StrictDate cells sort as one list: the numbers, then the dates")
-    void cellsSortNumbersThenDates() throws Exception {
+    void cellsSortNumbersThenDates() throws Throwable {
         try (Connection c = seeded()) {
-            if (refusedHere()) {
-                assertRefused(() -> Program.run(MODEL, body("[1, 2, 3, %2014-12-01, %2014-12-02, %2016-02-04]"),
-                        "m::RT", c));
-                return;
-            }
-            assertTrue(Program.run(MODEL, body("[1, 2, 3, %2014-12-01, %2014-12-02, %2016-02-04]"), "m::RT", c)
-                    .passed());
+            answeredOrRefusedByName(() -> assertTrue(Program.run(MODEL,
+                    body("[1, 2, 3, %2014-12-01, %2014-12-02, %2016-02-04]"), "m::RT", c).passed()));
         }
     }
 
     @Test
     @DisplayName("the sorted cells are in order: the same values in another order fail")
-    void cellsOutOfOrderFail() throws Exception {
+    void cellsOutOfOrderFail() throws Throwable {
         try (Connection c = seeded()) {
-            if (refusedHere()) {
-                assertRefused(() -> Program.run(MODEL, body("[1, 2, 3, %2016-02-04, %2014-12-01, %2014-12-02]"),
-                        "m::RT", c));
-                return;
-            }
-            assertThrows(AssertFailed.class, () -> Program.run(MODEL,
-                    body("[1, 2, 3, %2016-02-04, %2014-12-01, %2014-12-02]"), "m::RT", c));
+            answeredOrRefusedByName(() -> {
+                try {
+                    Program.run(MODEL, body("[1, 2, 3, %2016-02-04, %2014-12-01, %2014-12-02]"), "m::RT", c);
+                } catch (AssertFailed expected) {
+                    return;
+                }
+                throw new AssertionError("the same values in another order passed");
+            });
         }
     }
 
-    /** On H2 under the database judge (both judges, the default since 2026-12-06) the body is REFUSED BY NAME: lite's H2
-     *  dialect writes no list filter yet (follow-up of docs/records/build-both-judges-2026-12-06/BUILD.md; H2 2.5 has
-     *  arrays, AGENTS.md mistake 12), so the database judge cannot plan it -- never answered by the host judge alone in
-     *  its place (invariant 4). Until then, under the host judge alone, both cases passed there. */
-    private static boolean refusedHere() {
-        return LaneFloor.backend().type() == com.legend.model.ConnectionDefinition.DatabaseType.H2
-                && Program.laneJudge() != com.legend.testplan.PlanningOptions.JudgeMode.HOST;
-    }
-
-    private static void assertRefused(org.junit.jupiter.api.function.Executable run) {
-        com.legend.sql.DialectCapability refused = assertThrows(com.legend.sql.DialectCapability.class, run);
-        assertTrue(refused.getMessage().startsWith("LIST_FILTER reached a dialect without a list encoding"),
-                refused.getMessage());
+    /** Off the platform's own lane, under the database judge (both judges, the default since 2026-12-06), a dialect
+     *  that writes no list filter REFUSES the body by name -- lite's H2 dialect today (follow-up of
+     *  docs/records/build-both-judges-2026-12-06/BUILD.md; H2 2.5 has arrays, AGENTS.md mistake 12) -- never answered by
+     *  the host judge alone in its place (invariant 4); until then, under the host alone, both cases passed there. The
+     *  platform's lane must answer: a refusal there fails. The floor (lanes/*.txt) names the core's tests alone, so the
+     *  test runner's test holds its refusal itself. */
+    private static void answeredOrRefusedByName(org.junit.jupiter.api.function.Executable run) throws Throwable {
+        try {
+            run.execute();
+        } catch (com.legend.sql.DialectCapability refused) {
+            if (LaneFloor.lane() == null
+                    || Program.laneJudge() == com.legend.testplan.PlanningOptions.JudgeMode.HOST
+                    || !String.valueOf(refused.getMessage()).startsWith(
+                            "LIST_FILTER reached a dialect without a list encoding")) {
+                throw refused;
+            }
+        }
     }
 }
