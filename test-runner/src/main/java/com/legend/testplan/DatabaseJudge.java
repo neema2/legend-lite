@@ -45,6 +45,7 @@ public final class DatabaseJudge {
             SpecCompiler specs, BodyDriver.ExecEnv env,
             @com.legend.base.Nullable AssertVerdicts.SpliceHook hook, boolean canonicalOrder,
             boolean cellPool, boolean gridPairArm) {
+        SPIKE2.set(new Object[] {letPrefix, hook});
         KindClass ke = AssertVerdicts.kindKey(eSpec, letPrefix, env);
         KindClass ka = AssertVerdicts.kindKey(aSpec, letPrefix, env);
         boolean anyNil = com.legend.compiler.element.type.PlatformTypes.isNil(eSpec.info().type())
@@ -302,10 +303,17 @@ public final class DatabaseJudge {
                 specs) : canonicalOrder
                 ? com.legend.compiler.spec.AssertConditions.sameElements(expected, actual, specs)
                 : com.legend.compiler.spec.AssertConditions.sameSides(expected, actual, specs);
-        com.legend.lowering.SideEqualities.Compared compared = com.legend.lowering.SideEqualities.boundOnce(
+        // SPIKE 2 (2026-12-06, scratch): the condition planned WHOLE as the product plans a query's, each side an
+        // ordinary typed value of that statement; its one Boolean the verdict. Nothing is bound to it: the bound
+        // sides below are the failure's record alone
+        com.legend.sql.SqlQuery condRows = conditionRows(same, specs, env);
+        if (condRows == null) {
+            return null;
+        }
+        com.legend.lowering.SideEqualities.Compared compared = withCondition(com.legend.lowering.SideEqualities.boundOnce(
                 ePlan, eKind, atMostOne(expected), aPlan, aKind, atMostOne(actual),
-                (e, a) -> overBound(same, expected, e, actual, a, env), keysOfObjects(eSpec, env),
-                keysOfObjects(aSpec, env));
+                (e, a) -> conditionValue(condRows), keysOfObjects(eSpec, env),
+                keysOfObjects(aSpec, env)), condRows);
         VerdictSql.TypedRow typed = VerdictSql.typed(compared, wantEqual,
                 true);
         // (a container holding an object: its record lists each keyed instance by its class and keys, as the host
@@ -315,6 +323,56 @@ public final class DatabaseJudge {
                 com.legend.lowering.EqForm.eitherHoldsAnObject(eSpec, aSpec)
                         || com.legend.lowering.EqForm.anObject(eSpec) && com.legend.lowering.EqForm.anObject(aSpec)
                         ? JudgmentFacts.keys(eSpec, aSpec, env.ctx()) : null), runOn);
+    }
+
+    /** SPIKE 2: the letPrefix and splice hook of the assert being planned (set at the two entries). */
+    private static final ThreadLocal<Object[]> SPIKE2 = new ThreadLocal<>();
+
+    /** SPIKE 2: {@code condition} planned whole as a side whose one Boolean the product computes; its typed rows
+     *  ({@code __o}, {@code __rn}), or null (refused, counted on stderr). */
+    @SuppressWarnings("unchecked")
+    private static com.legend.sql.@com.legend.base.Nullable SqlQuery conditionRows(TypedSpec condition,
+            SpecCompiler specs, BodyDriver.ExecEnv env) {
+        Object[] ctx = java.util.Objects.requireNonNull(SPIKE2.get(), "spike 2: no assert context");
+        SideRows side;
+        try {
+            side = planSide(condition, false, (List<TypedSpec>) ctx[0], specs, env,
+                    (AssertVerdicts.SpliceHook) ctx[1]);
+        } catch (RuntimeException refused) {
+            System.err.println("SPIKE2-NOPLAN: " + refused.getClass().getSimpleName() + ": " + refused.getMessage());
+            throw refused;
+        }
+        if (side.side() == null || side.why() != null) {
+            System.err.println("SPIKE2-NOPLAN: " + side.why());
+            return null;
+        }
+        com.legend.sql.SqlQuery rows = com.legend.lowering.SideEqualities.valueRows(side.side().plan());
+        if (rows == null) {
+            System.err.println("SPIKE2-NOROWS: " + side.side().plan().getClass().getSimpleName());
+        }
+        return rows;
+    }
+
+    private static final String SPIKE2_CTE = "__cond";
+
+    /** SPIKE 2: the condition's one Boolean, read from its CTE. */
+    private static com.legend.sql.SqlExpr conditionValue(com.legend.sql.SqlQuery condRows) {
+        return new com.legend.sql.SqlExpr.ScalarSubquery(com.legend.lowering.SideEqualities.single(SPIKE2_CTE, condRows));
+    }
+
+    /** SPIKE 2: {@code compared} with the condition's rows as one more CTE. */
+    private static com.legend.lowering.SideEqualities.@com.legend.base.Nullable Compared withCondition(
+            com.legend.lowering.SideEqualities.@com.legend.base.Nullable Compared compared,
+            com.legend.sql.SqlQuery condRows) {
+        if (compared == null) {
+            return null;
+        }
+        List<com.legend.sql.SqlWith.Cte> ctes = new java.util.ArrayList<>(compared.ctes());
+        ctes.add(new com.legend.sql.SqlWith.Cte(SPIKE2_CTE, condRows));
+        com.legend.lowering.SideEqualities.Compared alone = compared.alone() == null ? null
+                : withCondition(compared.alone(), condRows);
+        return new com.legend.lowering.SideEqualities.Compared(ctes, compared.from(), compared.same(), compared.held(),
+                alone);
     }
 
     /** {@code same}, the product's comparison of {@code expected} and {@code actual}, lowered by the product over the
@@ -628,6 +686,7 @@ public final class DatabaseJudge {
     static TypedSide databaseContains(String name, TypedSpec coll, TypedSpec val,
             List<TypedSpec> letPrefix, SpecCompiler specs, BodyDriver.ExecEnv env,
             @com.legend.base.Nullable AssertVerdicts.SpliceHook hook, boolean negated) {
+        SPIKE2.set(new Object[] {letPrefix, hook});
         // among Variants (a mixed collection's member too), register S401's refusal, as the host judge's
         if (JudgmentFacts.variantMembership(coll, val)) {
             // a Variant's membership among values of other types: no typed form, refused by name (the audit of
@@ -690,19 +749,16 @@ public final class DatabaseJudge {
         // both sides)
         TypedSpec among = twoTypes ? com.legend.compiler.spec.AssertConditions.sameOnlyWhereBothEmpty(coll, val, specs)
                 : com.legend.compiler.spec.AssertConditions.containsOf(coll, val, specs);
-        com.legend.lowering.SideEqualities.Compared compared = com.legend.lowering.SideEqualities.boundOnce(
+        // SPIKE 2: the membership planned whole, as the comparison above
+        com.legend.sql.SqlQuery condRows = conditionRows(among, specs, env);
+        if (condRows == null) {
+            return null;
+        }
+        com.legend.lowering.SideEqualities.Compared compared = withCondition(
+                com.legend.lowering.SideEqualities.boundOnce(
                 java.util.Objects.requireNonNull(c.side()).plan(), cKind, atMostOne(coll),
-                java.util.Objects.requireNonNull(v.side()).plan(), vKind, atMostOne(val), (list, one) -> {
-                    java.util.IdentityHashMap<TypedSpec, com.legend.sql.SqlExpr> values =
-                            new java.util.IdentityHashMap<>();
-                    values.put(coll, list.value());
-                    values.put(val, one.value());
-                    java.util.IdentityHashMap<TypedSpec, com.legend.sql.SqlQuery> rows =
-                            new java.util.IdentityHashMap<>();
-                    rows.put(coll, list.rows());
-                    rows.put(val, one.rows());
-                    return com.legend.planner.SidePlanner.overSides(among, values, rows, env.plan());
-                });
+                java.util.Objects.requireNonNull(v.side()).plan(), vKind, atMostOne(val),
+                (list, one) -> conditionValue(condRows)), condRows);
         VerdictSql.TypedRow bound = VerdictSql.typed(compared, !negated, true);
         // (a membership's record lists each object whole, as the host judge's does)
         return bound == null ? null : runTyped(name, bound, new com.legend.testexecutionplan.RootLoop.Report(
