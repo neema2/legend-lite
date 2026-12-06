@@ -2810,14 +2810,14 @@ channel_a	Snowflake	TypedIf	7	567	13521	0	0	5
 channel_a	Snowflake	TypedJoin	4	1600	25374	0	0	0
 channel_a	Snowflake	TypedLimit	12	3296	36352	2	199	0
 channel_a	Snowflake	TypedMatch	17	1984	34819	0	216	0
-channel_a	Snowflake	TypedPivot	15	11943	181180	16	653	0
+channel_a	Snowflake	TypedPivot	15	11913	181151	15	653	0
 channel_a	Snowflake	TypedProject	16	10986	149875	9	2521	1
 channel_a	Snowflake	TypedRename	1	151	3489	0	0	0
 channel_a	Snowflake	TypedSelect	8	2787	50200	1	399	0
 channel_a	Snowflake	TypedSlice	7	1914	19164	0	368	0
 channel_a	Snowflake	TypedSort	17	10453	121135	8	1116	0
 channel_a	Snowflake	TypedWrite	1	274	5634	2	0	0
-channel_a	Snowflake	let	240	167071	2153282	140	26462	4
+channel_a	Snowflake	let	240	166995	2153195	139	26462	4
 channel_a	Snowflake	meta::pure::functions::boolean::and_Boolean_1__Boolean_1__Boolean_1_	0	0	5375	0	0	0
 channel_a	Snowflake	meta::pure::functions::boolean::between_Date_$0_1$__Date_$0_1$__Date_$0_1$__Boolean_1_	21	3369	51539	0	0	0
 channel_a	Snowflake	meta::pure::functions::boolean::between_Number_$0_1$__Number_$0_1$__Number_$0_1$__Boolean_1_	26	1702	59671	0	0	0

@@ -38,6 +38,33 @@ and after:
 - Two pins that only shrank: `OneEditionFinishLineTest`'s rows still to leave, 2 -> 1 (C04, deleted in part 6, its count
   left unlowered), and `JavaEvalLedgerTest`'s `BodyPlanner`, 290 -> 289 (part 8's effect by id).
 
+**The orchestrator's rulings of 2026-12-06, built (part 10j, 10k):**
+
+- **SQLite's ISO check is kept** (item 3): it turns a value stored in a form that compares wrongly into a refusal where
+  it is stored (invariant 4). `TsIslandTest` seeds SQLite's date-times as the ISO text the product writes (a space, its
+  seconds); `SqliteIsoCheckTest` holds that a `LocalDateTime` bound as exec binds one on SQLite is refused by the
+  check, loudly, and the product's own text is kept.
+- **Lean SQL** (items 4 and 5): every shrink is re-pinned down (39 metrics over 15 corpus rows and 6 over the core's,
+  Snowflake's `TypedPivot` subselects 16 -> 15 among them); no growth is pinned, the user's word. The 13 grown metrics
+  stay at their pins, so both lean targets fail on growth alone. Against the corpus's DuckDB baseline (the
+  orchestrator's figures, checked): SQL chars 2,273,950, the net growth +3,805 (+0.17%, over the families past the 1%
+  line); plan JSON -189,774 of 24,157,355 (-0.79%); repeated text -31,446 of 347,927 (-9.0%). The biggest growth,
+  `advanced::forced::milestoning`, +5,040 (+3.7%).
+- **What makes `forced::milestoning` grow, measured** (its statements printed on main and on this build, a temporary
+  dump never committed): exactly +1,260 chars in each of its four tests, all in the one statement that carries the
+  test's setup text, 317 statements of H2 written by DuckDB's dialect where main's regex rewrote them. Each column is
+  written `NULL` (264 columns, +1,320); each statement is followed by `;;`, the dialect's own `;` and the joiner's
+  `; ` (+317); main's 708 identifier quotes are gone, the names H2 folds written bare in upper case (-708); and the
+  values are written with `, ` between them (about +330). Its queries do not move. The `;;` is a defect of this build,
+  a statement's terminator written twice: a named follow-up, not fixed (measure only, as ruled).
+
+**Follow-ups named by the rulings:**
+
+- **Exec's binding of a date-time on SQLite** (`JdbcStatements.bindable`): its connector binds `java.time`, so a
+  `LocalDateTime` reaches sqlite-jdbc, which stores `2024-01-02T10:00`; the ISO check refuses it. The binding should
+  write the product's text.
+- **The setup text's `;;`**: one statement terminator, not two.
+
 **Not fixed: for the orchestrator and the user.**
 
 - **SQLite's ISO check (part 4) breaks `//core:ts_island_test`** (41 tests). The test seeds its tables through the
