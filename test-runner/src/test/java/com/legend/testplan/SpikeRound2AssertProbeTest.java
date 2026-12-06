@@ -63,6 +63,47 @@ class SpikeRound2AssertProbeTest {
         {"store string vs written integer", STORE_S, ext("s", "1")},
     };
 
+    /** K1 and K2 (spike 5, 2026-12-06): the AssertBarTest bodies spike 2 moved, as asserts. */
+    static final String[] K_BODIES = {
+        "{|assertEquals(%2020-01-01T10:00:00.000+0000, %2020-01-01T10:00:00+0000)}",
+        "{|assertEquals(%2020-01-01T10:00:00.5, %2020-01-01T10:00:00.500)}",
+        "{|assertEquals(%2020-01-01T10:00:00, [%2020-01-01T10:00:00.000, %2020-01-01T11:00:00]->at(0))}",
+        "{|assertNotEquals(%2020-01-01T10:00:00.000, %2020-01-01T10:00:00)}",
+        "{|assertEquals(%2020-01-01T10:00:00.5, [%2019-01, %2020-01-01T10:00:00.500]->at(1))}",
+        "{|assertEquals(%2407-05-19T19:15:12, %2407-05-19T19:15:12.000)}",
+        "{|assertEquals(%25489-01-01T10:00:00, %25489-01-01T10:00:00.000)}",
+        "{|assertEquals(%2020-01-01T10:00:00.123456789, [%2019-01-01, %2020-01-01T10:00:00.123456789]->max())}",
+        "{|assertEquals(%2020-01-01T10:00, [%2019-01-01, %2020-01-01T10:00:00]->max())}",
+        "{|assertEquals(%2020-01-02T00:00, [%2020-01-02, %2020-01-01T00:00]->at(0))}",
+    };
+
+    @Test
+    void kBodies() {
+        StringBuilder out = new StringBuilder("\n==== ROUND2 KA ====\n");
+        for (var backend : TestBackends.inProcess()) {
+            for (String body : K_BODIES) {
+                for (PlanningOptions.JudgeMode mode : new PlanningOptions.JudgeMode[] {
+                        PlanningOptions.JudgeMode.HOST, PlanningOptions.JudgeMode.DATABASE}) {
+                    String got;
+                    try {
+                        Program.runFresh(MODEL.formatted(backend.type()), body, "p::RT", backend.type(),
+                                ExecuteOptions.NONE.withJudgeMode(mode), com.legend.testexec.NoEdgeRun.NONE);
+                        got = "pass";
+                    } catch (AssertFailed f) {
+                        got = "AssertFailed: " + f.getMessage();
+                    } catch (Throwable t) {
+                        got = t.getClass().getSimpleName() + ": " + t.getMessage();
+                    }
+                    got = got.replace('\n', ' ');
+                    out.append("R2KA\t").append(backend.type()).append('\t').append(body).append('\t')
+                            .append(mode).append('\t').append(got.length() > 220 ? got.substring(0, 220) : got)
+                            .append('\n');
+                }
+            }
+        }
+        System.out.println(out.append("==== END ROUND2 KA ====\n"));
+    }
+
     @Test
     void probe() {
         StringBuilder out = new StringBuilder("\n==== ROUND2 ASSERT ====\n");

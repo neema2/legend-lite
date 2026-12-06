@@ -62,6 +62,35 @@ class SpikeRound2QueryProbeTest {
         {"store string vs written integer", STORE_S, ext("s", "1")},
     };
 
+    /** K1 and K2 (spike 5, 2026-12-06): the product's own == of the two, as queries. */
+    static final String[] K_QUERIES = {
+        "|%2020-01-01T10:00 == %2020-01-01T10:00:00.000",
+        "|%2020-01-01T10:00:00.5 == %2020-01-01T10:00:00.500",
+        "|%2020-01-01T10:00:00.000 != %2020-01-01T10:00:00",
+        "|%2020-01-01T10:00 == %2020-01-01T11:00",
+        "|%2020-01-02T00:00 == [%2020-01-02, %2020-01-01T00:00]->at(0)",
+        "|%2020-01-02T00:00 == [%2020-01-02T00:00, %2020-01-01T00:00]->at(0)",
+    };
+
+    @Test
+    void kBodies() {
+        StringBuilder out = new StringBuilder("\n==== ROUND2 K ====\n");
+        for (var backend : TestBackends.inProcess()) {
+            for (String q : K_QUERIES) {
+                String got;
+                try (Connection c = backend.open()) {
+                    got = "ANSWER " + Lean.established(MODEL.formatted(backend.type()), q, "p::RT", c).rows();
+                } catch (Throwable t) {
+                    got = "REFUSED " + t.getClass().getSimpleName() + ": " + String.valueOf(t.getMessage())
+                            .replace('\n', ' ');
+                }
+                out.append("R2K\t").append(backend.type()).append('\t').append(q).append("\t==\t")
+                        .append(got.length() > 220 ? got.substring(0, 220) : got).append('\n');
+            }
+        }
+        System.out.println(out.append("==== END ROUND2 K ====\n"));
+    }
+
     @Test
     void probe() {
         StringBuilder out = new StringBuilder("\n==== ROUND2 QUERY ====\n");
