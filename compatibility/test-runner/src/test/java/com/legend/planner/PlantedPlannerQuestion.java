@@ -9,7 +9,7 @@ package com.legend.planner;
  * one read of {@code ProgramKinds}, one call of each of the test door's entries into the planner and of the inliner's
  * test-verdict mode, and one member named as the deleted test-body question.
  */
-final class PlantedPlannerQuestion {
+public final class PlantedPlannerQuestion {
 
     private PlantedPlannerQuestion() {
     }

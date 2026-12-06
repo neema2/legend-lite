@@ -7,12 +7,9 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.legend.compat.Harness;
-import com.legend.compat.HarnessDoor;
 import com.legend.testbackend.TestBackends;
 import com.legend.testing.Program;
 import java.sql.Connection;
-import java.sql.Statement;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -24,8 +21,8 @@ import org.junit.jupiter.api.Test;
  * execute's chain is assembled), and every statement of every program is placed around it by one rule
  * ({@code UserCallInliner}): until then a test body's code was placed so by a question the planner asked of the
  * program ({@code ProgramKinds.answersAsATest}), and a spike that placed it by the query rule instead moved this
- * meaning silently in 166 corpus tests. Each case runs a legend-engine test body at legend-engine's own tests' door
- * ({@link HarnessDoor#ENGINE}, whatever door this run of the edge's tests is) on the platform's database, and holds
+ * meaning silently in 166 corpus tests. Each case runs a legend-engine test body as legend-engine's runners read it
+ * ({@code compat.UpstreamTestBodies.admitted}, whatever door this run of the edge's tests is) on the platform's database, and holds
  * Pure's answer where the database's would differ:
  * <ul>
  *   <li>{@code toOne()} of an empty frame's values RAISES (Pure's), read three ways; on the platform's database the
@@ -47,27 +44,26 @@ class FrameBoundaryTest {
             ###Mapping
             Mapping m::M ( m::P: Relational { ~mainTable [s::DB] T id: T.ID, name: T.NAME } )
             ###Connection
-            RelationalDatabaseConnection s::C { store: s::DB; type: %s; specification: LocalH2 { }; auth: DefaultH2; }
+            RelationalDatabaseConnection s::C { store: s::DB; type: %s; specification: LocalH2 {
+                testDataSetupSqls: ['CREATE TABLE T (ID INTEGER PRIMARY KEY, NAME VARCHAR(32))',
+                    'INSERT INTO T VALUES (1, \\'a\\')']; }; auth: DefaultH2; }
             ###Runtime
             Runtime m::RT { mappings: [m::M]; connections: [ s::DB: [ c0: s::C ] ]; }
             """.formatted(com.legend.database.Databases.PLATFORM.name());
 
-    /** One row: (1, 'a'). */
+    /** A session on the platform's database; the model's connection loads its one row, (1, 'a'). */
     private static Connection seeded() throws Exception {
-        Connection c = TestBackends.platform().open();
-        try (Statement st = c.createStatement()) {
-            st.execute("CREATE TABLE T (ID INTEGER PRIMARY KEY, NAME VARCHAR(32))");
-            st.execute("INSERT INTO T VALUES (1, 'a')");
-        }
-        return c;
+        return TestBackends.platform().open();
     }
 
-    /** {@code body} run as legend-engine's own tests' door runs it: admitted, planned and judged there. */
+    /** {@code body} as legend-engine's runners read it ({@code UpstreamTestBodies.admitted}: its code typed in
+     *  legend-engine's edition), planned with legend-engine's connection data and judged by the host judge, whatever door
+     *  this run of the edge's tests is (no door named: the harness's doors are pinned, SystemOneEditionFinishLineTest). */
     private static Program.Report atLegendEnginesDoor(Connection c, String body) {
-        return Program.run(MODEL, body, "m::RT", c,
-                HarnessDoor.ENGINE.dressed(Program.defaults(), Harness.EDGE_TESTS),
-                com.legend.compat.AppealRun.with(null),
-                typed -> HarnessDoor.ENGINE.admittedBody(typed, Harness.EDGE_TESTS));
+        return Program.run(MODEL, body, "m::RT", c, com.legend.testdoor.ExecuteOptions.NONE
+                        .withStyle(PureText.EDGE_CONNECTION)
+                        .withJudgeMode(com.legend.testplan.PlanningOptions.JudgeMode.HOST),
+                com.legend.compat.AppealRun.with(null), com.legend.compat.UpstreamTestBodies::admitted);
     }
 
     private static String frame(String filter) {
@@ -110,6 +106,29 @@ class FrameBoundaryTest {
                     + " let one = $r.values->toOne(); assertFalse($one.id == 1.0);}").passed());
             assertTrue(atLegendEnginesDoor(c, "{|" + frame("$p.id == 1")
                     + " assertFalse($r.values->toOne().id == 1.0 || $r.values->at(0).id == 1.0);}").passed());
+        }
+    }
+
+    /** A PRODUCT query at legend-engine's door that reads an inline {@code execute(...)}'s rows (pure/v1's execute, its
+     *  comparisons admitted as legend-engine's, {@code EngineComparisons.asTheDatabases}): the code around the frame is
+     *  Pure's, as in a test body -- one rule for every program (piece 2(b): on {@code main} a product statement holding a
+     *  frame was placed whole by the query rule, the database's meaning, so this answered true). */
+    @Test
+    @DisplayName("a product query at legend-engine's door reads an inline execute's rows with Pure's meaning around it")
+    void aProductQueryReadingAnInlineExecuteIsPuresAroundIt() throws Exception {
+        String query = "|meta::pure::router::execute(|m::P.all()->filter(p|$p.id == 1), m::M, m::RT.runtimeValue,"
+                + " []).values->toOne().id == 1.0";
+        com.legend.executionplan.ExecutionPlan plan = EngineComparisons.asTheDatabases(com.legend.Compiler.query(
+                com.legend.Compiler.compileModel(MODEL), query)).executionPlan("m::RT", java.util.Set.of(),
+                PureText.EDGE_CONNECTION);
+        try (Connection c = seeded()) {
+            java.util.List<java.util.List<Object>> rows = com.legend.testexec.Rows.of(plan, java.util.Map.of(),
+                    plan.sendsTheAnswer()
+                            ? com.legend.exec.PlanSessions.acquired(com.legend.testbackend.TestSessions.over(c),
+                                    plan.answerSql().target())
+                            : com.legend.exec.PlanSessions.of(com.legend.testbackend.TestSessions.over(c)),
+                    java.util.UUID.randomUUID()).rows();
+            org.junit.jupiter.api.Assertions.assertEquals(java.util.List.of(java.util.List.of(false)), rows, query);
         }
     }
 }

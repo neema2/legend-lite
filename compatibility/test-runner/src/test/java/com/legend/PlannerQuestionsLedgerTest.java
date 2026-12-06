@@ -50,15 +50,16 @@ class PlannerQuestionsLedgerTest {
     static final Set<String> DELETED = Set.of("answersAsATest", "asATestAnswers", "ofTestBody", "ofATestBody",
             "testBody", "stampedTestCode", "unplannedOnTheTestDoor", "frameAnswered");
 
-    /** The pins (piece 2(b)'s build, 2026-12-06). Main's, before it (e515db55): ProgramKinds methods 6, its "what am I"
-     *  methods 3 (answersAsATest, ownsItsTarget, catalogPreloaded); the planner's call sites of them 15; the deleted
-     *  names in members 8. */
+    /** The pins, measured on piece 2(b)'s build (2026-12-06). Main's before it (e515db55), read from its sources: ProgramKinds
+     *  methods 6, its "what am I" methods 3 (answersAsATest, ownsItsTarget, catalogPreloaded); the planner's call sites of
+     *  them 13 (PlanMaker's {@code kinds.} calls); PlanMaker.program 1, PlanMaker.answer 1, forVerdictSource 1; members
+     *  named as the deleted question 10. */
     static final Map<String, Integer> PINS = Map.of(
             "ProgramKinds methods", 5,
             "ProgramKinds what-am-I methods", 2,
-            "the planner's call sites of ProgramKinds", 10,
+            "the planner's call sites of ProgramKinds", 9,
             "call sites of PlanMaker.program", 1,
-            "call sites of PlanMaker.answer", 2,
+            "call sites of PlanMaker.answer", 1,
             "call sites of UserCallInliner.forVerdictSource", 1,
             "members named as the deleted test-body question", 0);
 
