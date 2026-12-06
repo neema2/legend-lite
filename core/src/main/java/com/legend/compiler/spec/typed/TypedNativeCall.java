@@ -91,7 +91,7 @@ public record TypedNativeCall(TypedFunction callee, List<TypedSpec> args, ExprTy
         /** The database's own function on {@code on}. */
         public record On(java.util.Set<com.legend.model.ConnectionDefinition.DatabaseType> on, TypedFunction function) {
             public On {
-                on = java.util.Set.copyOf(on);
+                on = java.util.Collections.unmodifiableSet(new java.util.LinkedHashSet<>(on));
             }
         }
     }

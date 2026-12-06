@@ -409,7 +409,8 @@ public final class SpecCompiler {
         // the program's flags, for every body it reaches: a body compiled before they were known is compiled again
         java.util.Set<com.legend.platform.Feature> flags = flagsWith(body);
         if (!flags.equals(programFlags)) {
-            programFlags = flags;
+            programFlags.clear();
+            programFlags.addAll(flags);
             memo.clear();
         }
         return body;
@@ -514,18 +515,13 @@ public final class SpecCompiler {
     /** The flags the program's code wrote (legend-engine's execution flags, {@code withFeatureFlags}), known once the
      *  program's body is typed ({@link #typeQueryBodyMarked}): settled by the type-checker into the calls they change
      *  (B1b of the one-edition program, 2026-12-06; until then carried to the planner, which read them there). */
-    private java.util.Set<com.legend.platform.Feature> programFlags = java.util.Set.of();
+    private final java.util.EnumSet<com.legend.platform.Feature> programFlags =
+            java.util.EnumSet.noneOf(com.legend.platform.Feature.class);
 
-    /** The program's flags and those {@code typed} itself writes. */
+    /** The program's flags and those {@code typed} itself writes, a snapshot. */
     private java.util.Set<com.legend.platform.Feature> flagsWith(List<TypedSpec> typed) {
-        java.util.Set<com.legend.platform.Feature> own =
-                com.legend.compiler.spec.edition.OfTheDatabase.flagsOf(typed);
-        if (own.isEmpty() || programFlags.containsAll(own)) {
-            return programFlags;
-        }
-        java.util.Set<com.legend.platform.Feature> all = java.util.EnumSet.noneOf(com.legend.platform.Feature.class);
-        all.addAll(programFlags);
-        all.addAll(own);
+        java.util.EnumSet<com.legend.platform.Feature> all = java.util.EnumSet.copyOf(programFlags);
+        all.addAll(com.legend.compiler.spec.edition.OfTheDatabase.flagsOf(typed));
         return java.util.Collections.unmodifiableSet(all);
     }
 
