@@ -317,10 +317,26 @@ The confirming audit of bc6de52f (`audit-FIXES.md` on `claude/c07-wip-z7trsb`): 
 
 **The round:** the code of c3050b88 (later commits are docs), 96 of 96 green: //gates:pct_duckdb and //gates:pct_h2 (the engine lane's diff tests, duckdb 0-6 and h2 0-4, and the batteries), //pct:pct_duckdb_lite, pct_sqlite, pct_channel_b, pct_channel_b_h2, pct_channel_b_sqlite, pct_channel_b_ledger_test, pct_discipline; //core:core_tests, :edge_tests, :guardrails; //test-runner:guardrails; //compatibility/test-runner:guardrails, :tests, :tests_as_legend_engine; //spec:spec_tests, corpus_duckdb, corpus_h2; //parser-equivalence:update_ratchets_test. Against bc6de52f: 0 moves (corpus DuckDB pass 2207 / unwitnessed 75 / fail 276 / accepted 50, H2 2078 / 75 / 411 / 44). Every guard at its pin, none moved: CoreContract 1368, JavaEval (SqlTextAtTheDoor) 864, OneEquality 13857, OneSeam unchanged, EditionReads main's (CastChecker reads castIsItsOwnFunction once), the harness discipline's sort sites as pinned, NOT_UPSTREAM_MAX 182, the parser floor 3426, NotPinnedYet its 9 names.
 
+## PR #151's pre-landing audit (2026-12-06)
+
+The independent xhigh audit of 837c14a5...71331562 (`audit-PR151.md`, beside this record): land after fixes. Its one
+blocking item, B1 (the edge golden net's corpus ledgers held main's messages for the tests whose differing rows the
+referee now digests whole), is fixed by the regeneration (af9ce638: `bazel run //spec:update_edge_corpus`, message text
+only, every verdict column as before; `//gates:corpus_duckdb` and `//gates:corpus_h2` green). Its CI-platform risk,
+`//gates:edge_net` never run, is run before the push. Its follow-up 1 is register row S484; follow-ups 2 to 4 and 7
+are the lines (a) to (d) below.
+
 ## Follow-ups (after step 1)
 
 - **The object graph's type check** (measured in Part 1: 0 movers once the core's graph plan fix landed; keeping it
   costs three pins), kept off. Revisit only if a graph-typed defect appears.
+- **(a) The edition rows work backwards outside a store query:** `EditionRules.puresOwn` inverts the new rows, so a
+  generic typeAsDeclared becomes the String overload while the node keeps its numeric type; held only by
+  `DeclaredTextEditionsTest` and the `Scalars` comment (the spirit of invariant 1).
+- **(b) `TypedCast`'s record equality now includes `function`:** a structural merge of a `cast` with a `to` may stop
+  merging (no test moved).
+- **(c) `WholeFailures`' stale-pin check is per suite:** it misses a pin naming a test that moved to another suite.
+- **(d) The heavy session's results** go in the PR body (the orchestrator adds them).
 - **The whole pins of the lanes on `NotPinnedYet`** (9 lanes): each lane's session captures its channel A pins and its
   channel B rows when all databases run, and the lane leaves the list.
 - **The referee data for the unwitnessed tests** (part 4): the private-database seeding spike.

@@ -657,6 +657,17 @@ legend-engine writes no check for these, so the database answers. Lite raises Pu
   defect or a test client's reading of the answer. Where a client of yours reads an empty text as null, it reads lite's
   answer the same way.
 
+### 40. A String property mapped to a number column holds the text on lite's own route (the honest-verdicts build, 2026-12-05 and 2026-12-06; register S484, provisional; ruled by the user: RULINGS items 1, 8 and 17)
+- **You write** a class with a `String` property and map it to a column of another kind, directly
+  (`number: [DB] ACCOUNT.ID` over an `INT` column) or through a join (`code: [DB]@J | FIRM.NUM`).
+- **legend-engine** reads the value bare: the cell is the integer, the column typed String. At legend-engine's door lite
+  answers the same (its edition's rows; read, and measured by the relational corpus).
+- **lite's own route and legend-pure's door** read the text, as Pure means a String property: `'11'`, not `11`, by a cast
+  in the SQL. A `BIT` column reads `'true'` or `'false'`. A binary column is refused by name when the code is compiled
+  (pending the user's word).
+- **What to do:** where a client of yours reads the number, declare the property as the column's type (`Integer`), or
+  read the text it now holds.
+
 ## Gaps lite has today (not differences by design)
 
 - **H2 functions lite does not write yet** are refused by name, never answered wrongly: `greatest`, `least`, `mode`,
