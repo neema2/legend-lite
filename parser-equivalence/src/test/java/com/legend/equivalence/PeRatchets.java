@@ -280,7 +280,11 @@ public final class PeRatchets {
                     + " //parser-equivalence:update_ratchets): the new tests' models (GraphAnswerTypeTest's Firm and"
                     + " Person store, the String-over-BIT and String-over-binary tests' models) and"
                     + " upstream-api/s472-datetime-inclusive-range.pure, legend-engine's answer for register S472; a"
-                    + " floor rising, the user's standing word of 2026-11-24 (\"parser bumps are always okay\"); UP)");
+                    + " floor rising, the user's standing word of 2026-11-24 (\"parser bumps are always okay\"); UP)",
+            "own_corpus.matched 3426 -> 3439 (2026-12-06, the honest-verdicts build's fold, measured by"
+                    + " //parser-equivalence:update_ratchets): the new tests' models (DeclaredTextEditionsTest's join"
+                    + " store, RelationalMappingIntegrationTest's join-path model, GraphToOneJsonTest's Firm store);"
+                    + " a floor rising, the user's standing word of 2026-11-24 (\"parser bumps are always okay\"); UP)");
 
     public static void main(String[] args) throws Exception {
         if (args.length != 1) {
