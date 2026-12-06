@@ -48,30 +48,43 @@ The 4 flags:
 
 ### The steps, in order
 
-1. **B1a: building, nearly done** (`claude/build-theme-e-a-f4703r`).
+1. **B1a: building; its audit is in and its fixes are underway** (`claude/build-theme-e-a-f4703r`).
    - Fixes S482 for real: model code (qualified properties, constraints, milestoning filters) is now typed in the door's
      edition, so legend-engine's `toOne` answers as legend-engine does.
    - Deletes the reading of a query that belongs to no edition (`TypedQuery.unchecked`, then `SpecCompiler.unchecked`).
      To do so, the test runner's scan of a test's setup moves to after the door admits the code.
    - Widens the ledger so it counts the reads it missed.
-   - The guard does not move (166 / 4 / 22). The core's ledger went from 64 to 51 by relabelling 20 `PlanStyle` reads,
-     not by deleting any, and the step says so.
+   - The guard does not move (166 / 4 / 22).
+   - No relabel (the user, ~22:00Z: "agree on b - lets delete the code and remove that  from going through all the
+     pipleine at all!"). The 20 `PlanStyle` reads stay counted, and the ledger's pin moves to the honest count with that
+     quote, until step 3 deletes the code.
 2. **B1b: the edition's last reads move into the type-checker.** The questions still asked after it are answered inside
    it: "is this outside a store query?", "the database's own function", and `Feature`. Then a guard: nothing after the
    type-checker imports the edition package (the zero rule). After it, the parked product fixes (PR #154) are picked
    up again.
-3. **The comparison rule becomes edition rows** (proposed). `CrossTypeRule`'s per-edition implementations become rows
+   - Its first step is built (`claude/build-theme-e-b-f4703r`): calls from outside a hook's place go from 166 to 141.
+   - Its one new chain end, `OutsideAStoreQuery#written`, was ruled by the user at ~22:20Z: "yes okay to pin moving
+     to type checker".
+3. **`PlanStyle` deleted: building now, beside B1, serving both goals** (`claude/build-planstyle-delete-f4703r`).
+   - Today the style object rides through the planner, the lowering, exec and the tests (28 main files).
+   - The user ruled at ~22:00Z: "agree on b - lets delete the code and remove that  from going through all the pipleine
+     at all!"
+   - The settings move onto the connection: "yes put settings on the connection".
+   - An object reference names its connection by the connection's model name, as a cheap product feature. legend-engine's
+     door adds its own test connection's details.
+   - Register row S362 gets new wording, which goes to the user.
+4. **The comparison rule becomes edition rows** (proposed). `CrossTypeRule`'s per-edition implementations become rows
    the type-checker reads, and the hook is deleted. That removes 40 calls and 2 flags. A spike first. The alternative,
    ruling it part of the edition's seam, only relabels (166 to 139); the guard reports that figure beside the count.
-4. **B5 (shared with the other goal): compatibility out of the test runner.**
+5. **B5 (shared with the other goal): compatibility out of the test runner.**
    - The referee's "do you record?" branches go (8 sites and a flag).
    - The test runner's calls into compatibility shrink to one call at the harness's entry.
-   - `PlanStyle` is deleted whole.
-5. **A library per edition (theme L).** Today legend-engine's vocabulary sits in the core's one library. That is about 41
+   - (`PlanStyle` left B5 as step 3, building now.)
+6. **A library per edition (theme L).** Today legend-engine's vocabulary sits in the core's one library. That is about 41
    function names, its plan, SQL and DDL text functions, and about 240 declarations. It moves into legend-engine's
    edition, and lite's edition no longer has those names. One mechanism refuses an unknown name. The design goes to the
    user first, as a spike's result.
-6. **Flags and side channels (theme F).** Each is deleted, moved into the type-checker, or ruled:
+7. **Flags and side channels (theme F).** Each is deleted, moved into the type-checker, or ruled:
    - the grammar level;
    - the composer's layout;
    - the session policy;
@@ -79,11 +92,11 @@ The 4 flags:
    - `nonExecutable` and `catalogPreloaded`;
    - the remaining "what am I" methods;
    - the debug switches that turn the product tolerant.
-7. **What is left needs rulings, not code.** Every door implements the result writer (44) and error wording (15): they
+8. **What is left needs rulings, not code.** Every door implements the result writer (44) and error wording (15): they
    are the product's own layers, and the call sites do not ask who is asking. Counting them as layers is a relabel, not
    a deletion, and the user rules it. The server's door mechanics (16, and the `rawPath` flag) are consolidated into
    "which doors a server serves".
-8. **The WebAssembly edge (C1, parked):** finished by deleting its hook, not moving it.
+9. **The WebAssembly edge (C1, parked):** finished by deleting its hook, not moving it.
 
 **Done:**
 - the guard reads 0 calls from outside a place and 0 flags;
@@ -123,14 +136,18 @@ The 4 flags:
 - lean SQL on DuckDB (#150);
 - a connection's H2 setup text written by the product's own SQL (#153);
 - the referee's first leniencies (#155);
-- the guard (#156).
+- the guard (#156);
+- the planner's "is this a test?" questions deleted (#157, merged as bd53fe44 at ~22:18Z).
 
 ### The steps, in order
 
-1. **A2, PR #157: landing as soon as CI is green (the user's word given).**
+1. **A2, PR #157: ON MAIN** (bd53fe44, the user's word, 56 of 56 checks green).
    - The planner's "is this a test?" questions are deleted. Each is replaced by one rule for every program.
    - `execute()` returns Pure's whole Result: values and activities.
-2. **A1, PR #158: CI running; merging needs the user's word.**
+2. **A1, PR #158: fixing its CI; merging needs the user's word.**
+   - One exact count moved: lite's own corpus matches upstream on 3,451 snippets, not 3,445, because A1's new test
+     files added six. The pin is regenerated with that reason.
+   - A Windows Arrow test's helper program crashed. A1 touches no Arrow code, so this is read as a flake.
    - Lite's own tests run under both judges by default, and the judge-matrix lane is deleted.
    - Four fallbacks now refuse by name.
    - Three others stay for a ruling: F9a and F9b would fail 30 passing corpus tests; F10a would fail the whole corpus.
@@ -141,7 +158,7 @@ The 4 flags:
    - Every DDL rendered a second time for a reference H2 on every session is deleted.
    - The "do you record?" branches go.
    - The referee's fields leave the product's result types.
-   - `PlanStyle` is deleted.
+   - (`PlanStyle`'s deletion left B5 and is building now: the editions' step 3.)
    - The referee stays, as compatibility's QA machinery. The user's rule: "what i dont want though is a bunch of hacks
      bleeding into the product bc of it".
 5. **B3: the last test-only features become product features.**
@@ -173,8 +190,13 @@ The 4 flags:
 
 - **At most three builds at once.** Each goes: a brief with its scope and time-box, the build, one audit, a PR, CI, then
   a merge on the user's word.
-- **In flight:** B1a (the editions); #157 landing; #158 in CI.
-- **Next as slots free:** B1b, then B5.
+- **Both goals run in parallel**, three builds at a time, each in its own worker session.
+- **In flight (~22:30Z):**
+  - B1a, then B1b, one worker in order (the editions);
+  - `PlanStyle`'s deletion (both goals);
+  - #158's CI fix (test and product).
+- **Next as slots free:** B5 (both goals), then the comparison rule as edition rows (the editions) and B3 (test and
+  product).
 - **No step adds a mechanism by who is asking to get its work done; each deletes one.** Today's example: B1a moves the
   scan instead of raising a pin, and A1 takes the judge from the door's allowed judges instead of adding a flag.
 - **Parked:**
