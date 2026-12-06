@@ -41,6 +41,11 @@ class SpikeTableKindsProbeTest {
                 "|hasSameElements(#TDS\n v\n 1\n#, #TDS\n v\n 1.0\n#)",
                 "|#TDS\n id, v\n 1, 1\n# == #TDS\n id, v\n 1, 1.0\n#",
                 "|#TDS\n id\n 1\n#->extend(~v: x|2) == #TDS\n id\n 1\n#->extend(~v: x|2.0)",
+                "|#TDS\n id\n 1\n#->extend(~v: x|2) == #TDS\n id\n 1\n#->extend(~v: x|2D)",
+                "|#TDS\n id\n 1\n#->extend(~v: x|2) == #TDS\n id\n 1\n#->extend(~v: x|2.50D)",
+                "|#TDS\n id\n 1\n#->extend(~v: x|2.5D) == #TDS\n id\n 1\n#->extend(~v: x|2.50D)",
+                "|#TDS\n id\n 1\n#->extend(~v: x|%2020-01-01T10:00) == #TDS\n id\n 1\n#->extend(~v: x|%2020-01-01T10:00:00.000)",
+                "|#TDS\n id\n 1\n#->extend(~v: x|%2020-01-01) == #TDS\n id\n 1\n#->extend(~v: x|%2020-01-01)",
                 "|1 == 1.0",
                 "|1 == 2.5",
                 "|[1, 2]->filter(x | $x > 0) == [1.0, 2.0]");
