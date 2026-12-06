@@ -50,10 +50,13 @@ corpus	DuckDB	meta::relational::tests::advanced::forced::injection	0	0	0	0	0	0
 corpus	DuckDB	meta::relational::tests::advanced::forced::milestoning	8	140886	471818	2	18464	0
 corpus	DuckDB	meta::relational::tests::advanced::forced::qualifier	2	708	16832	4	0	0
 corpus	DuckDB	meta::relational::tests::advanced::forced::structure	4	3380	92471	6	0	0
-corpus	DuckDB	meta::relational::tests::advanced::forcedselfjoin	1	1058	23137	4	0	0
-corpus	DuckDB	meta::relational::tests::advanced::resultSourcing	23	70036	241839	5	15735	0
+# UP 2026-12-06, the user's ruling "3 yes accept" and "Yes to all" (docs/records/product-fixes-2026-12-05/RULINGS-PR.md on claude/c07-wip-z7trsb): a toOne()'s check written where Pure raises (chars 1058 -> 1108, plan 23137 -> 23762)
+corpus	DuckDB	meta::relational::tests::advanced::forcedselfjoin	1	1108	23762	4	0	0
+# UP 2026-12-06, the user's ruling "3 yes accept" and "Yes to all" (docs/records/product-fixes-2026-12-05/RULINGS-PR.md on claude/c07-wip-z7trsb): a toOne()'s check written where Pure raises (chars 70036 -> 70057, plan 241839 -> 241870)
+corpus	DuckDB	meta::relational::tests::advanced::resultSourcing	23	70057	241870	5	15735	0
 corpus	DuckDB	meta::relational::tests::advanced::structure	20	13151	364269	42	0	0
-corpus	DuckDB	meta::relational::tests::aggregationAware::testRewrite::objectGroupBy	13	7242	133317	11	237	0
+# UP 2026-12-06, the user's ruling "3 yes accept" and "Yes to all" (docs/records/product-fixes-2026-12-05/RULINGS-PR.md on claude/c07-wip-z7trsb): a toOne()'s check written where Pure raises (chars 7242 -> 7311, plan 133317 -> 134309)
+corpus	DuckDB	meta::relational::tests::aggregationAware::testRewrite::objectGroupBy	13	7311	134309	11	237	0
 corpus	DuckDB	meta::relational::tests::aggregationAware::testRewriteAsNOP::nonAggregationAware	8	2091	45794	0	78	0
 corpus	DuckDB	meta::relational::tests::aggregationAware::testRewriteAsNOP::nonGroupBy	7	1603	36599	0	0	0
 corpus	DuckDB	meta::relational::tests::database	0	0	0	0	0	0
@@ -178,18 +181,21 @@ corpus	DuckDB	meta::relational::tests::mergerules	3	584	16685	1	0	0
 corpus	DuckDB	meta::relational::tests::milestoning::applyMilestoningFilters	0	0	0	0	0	1
 corpus	DuckDB	meta::relational::tests::milestoning::bitemporal	19	9073	193251	12	0	0
 corpus	DuckDB	meta::relational::tests::milestoning::bitemporal::propagation	7	2797	64502	1	0	0
-corpus	DuckDB	meta::relational::tests::milestoning::businessdate	88	90174	1359923	87	5293	5
+# UP 2026-12-06, the user's ruling "3 yes accept" and "Yes to all" (docs/records/product-fixes-2026-12-05/RULINGS-PR.md on claude/c07-wip-z7trsb): a toOne()'s check written where Pure raises (chars 90174 -> 90790)
+corpus	DuckDB	meta::relational::tests::milestoning::businessdate	88	90790	1359923	87	5293	5
 corpus	DuckDB	meta::relational::tests::milestoning::contextpropagation	42	19458	480692	21	60	0
 corpus	DuckDB	meta::relational::tests::milestoning::distinct	2	241	6026	1	0	0
 corpus	DuckDB	meta::relational::tests::milestoning::inclusive	12	6005	97433	4	0	0
 corpus	DuckDB	meta::relational::tests::milestoning::latestDate	11	4031	95212	1	0	0
 corpus	DuckDB	meta::relational::tests::milestoning::otherwise	2	782	19960	1	0	0
 corpus	DuckDB	meta::relational::tests::milestoning::processingDate	3	1137	17823	2	0	0
-corpus	DuckDB	meta::relational::tests::milestoning::processingSnapshot	16	8338	128748	15	376	0
+# UP 2026-12-06, the user's ruling "3 yes accept" and "Yes to all" (docs/records/product-fixes-2026-12-05/RULINGS-PR.md on claude/c07-wip-z7trsb): a toOne()'s check written where Pure raises (chars 8338 -> 8364, plan 128748 -> 128941)
+corpus	DuckDB	meta::relational::tests::milestoning::processingSnapshot	16	8364	128941	15	376	0
 corpus	DuckDB	meta::relational::tests::milestoning::projection	4	381	12828	0	19	0
 corpus	DuckDB	meta::relational::tests::milestoning::qualifier	2	1174	31302	0	0	0
 corpus	DuckDB	meta::relational::tests::milestoning::rangeQuery	12	4053	92447	4	0	0
-corpus	DuckDB	meta::relational::tests::milestoning::snapshot	16	8264	128596	15	376	0
+# UP 2026-12-06, the user's ruling "3 yes accept" and "Yes to all" (docs/records/product-fixes-2026-12-05/RULINGS-PR.md on claude/c07-wip-z7trsb): a toOne()'s check written where Pure raises (chars 8264 -> 8290, plan 128596 -> 128789)
+corpus	DuckDB	meta::relational::tests::milestoning::snapshot	16	8290	128789	15	376	0
 corpus	DuckDB	meta::relational::tests::milestoning::temporalDate	9	2319	35276	0	0	0
 corpus	DuckDB	meta::relational::tests::milestoning::union	5	13501	190317	12	1914	0
 corpus	DuckDB	meta::relational::tests::platform::operations	8	2524	20526	4	400	0
@@ -208,7 +214,8 @@ corpus	DuckDB	meta::relational::tests::projection::enumeration	18	4191	96740	3	0
 corpus	DuckDB	meta::relational::tests::projection::exists	6	4955	73236	13	163	0
 corpus	DuckDB	meta::relational::tests::projection::filter	9	2560	64748	9	0	0
 corpus	DuckDB	meta::relational::tests::projection::filter::dates	1	120	2583	0	0	0
-corpus	DuckDB	meta::relational::tests::projection::filter::dates::adjust	2	365	6982	0	0	0
+# UP 2026-12-06, the user's ruling "3 yes accept" and "Yes to all" (docs/records/product-fixes-2026-12-05/RULINGS-PR.md on claude/c07-wip-z7trsb): a toOne()'s check written where Pure raises (chars 365 -> 391, plan 6982 -> 7177)
+corpus	DuckDB	meta::relational::tests::projection::filter::dates::adjust	2	391	7177	0	0	0
 corpus	DuckDB	meta::relational::tests::projection::filter::dates::firstDay	7	847	19047	0	0	0
 corpus	DuckDB	meta::relational::tests::projection::filter::dates::now	0	0	0	0	0	0
 corpus	DuckDB	meta::relational::tests::projection::filter::dates::recent	3	768	15730	0	164	0
@@ -227,7 +234,8 @@ corpus	DuckDB	meta::relational::tests::projection::function::date	6	819	19407	0	
 # UP 2026-12-05, the user's ruling "Yes on Sql pins" (docs/records/honest-verdicts-2026-12-05/RULINGS.md, ruling 4, on claude/c07-wip-z7trsb at 792e84a9): two navigated [0..1] sides of == are now null-safe, two empty sides equal, the ruled rule (A2, FIXES.md)
 corpus	DuckDB	meta::relational::tests::projection::functionvariables	10	6086	178420	15	0	0
 corpus	DuckDB	meta::relational::tests::projection::limit	2	116	4424	0	0	0
-corpus	DuckDB	meta::relational::tests::projection::qualifier	25	7825	201898	25	0	0
+# UP 2026-12-06, the user's ruling "3 yes accept" and "Yes to all" (docs/records/product-fixes-2026-12-05/RULINGS-PR.md on claude/c07-wip-z7trsb): a toOne()'s check written where Pure raises (chars 7825 -> 8025, plan 201898 -> 204407)
+corpus	DuckDB	meta::relational::tests::projection::qualifier	25	8025	204407	25	0	0
 corpus	DuckDB	meta::relational::tests::projection::simple	7	957	24268	1	0	0
 corpus	DuckDB	meta::relational::tests::projection::take	2	116	4424	0	0	0
 corpus	DuckDB	meta::relational::tests::projection::union	0	0	0	0	0	0
@@ -299,7 +307,8 @@ corpus	DuckDB	meta::relational::tests::tds::sort	20	3667	93004	5	0	1
 corpus	DuckDB	meta::relational::tests::tds::tabletds	8	818	24717	2	0	0
 corpus	DuckDB	meta::relational::tests::tds::tdsConcatenate	9	1820	48969	4	0	0
 # UP 2026-12-05, the user's ruling "Yes on Sql pins" (docs/records/honest-verdicts-2026-12-05/RULINGS.md, ruling 4, on claude/c07-wip-z7trsb at 792e84a9): the test's own toOne() over a navigated [0..1] read is now checked (A2, FIXES.md)
-corpus	DuckDB	meta::relational::tests::tds::tdsContains	7	3195	70293	14	66	0
+# UP 2026-12-06, the user's ruling "3 yes accept" and "Yes to all" (docs/records/product-fixes-2026-12-05/RULINGS-PR.md on claude/c07-wip-z7trsb): a toOne()'s check written where Pure raises (repeated 66 -> 108)
+corpus	DuckDB	meta::relational::tests::tds::tdsContains	7	3195	70293	14	108	0
 corpus	DuckDB	meta::relational::tests::tds::tdsExtend	16	2646	58986	0	51	2
 corpus	DuckDB	meta::relational::tests::tds::tdsFilter	23	3456	87670	0	75	0
 corpus	DuckDB	meta::relational::tests::tds::tdsJoin	54	19858	417424	126	60	0
@@ -366,10 +375,13 @@ corpus	H2	meta::relational::tests::advanced::forced::injection	0	0	0	0	0	0
 corpus	H2	meta::relational::tests::advanced::forced::milestoning	8	134342	455002	2	16380	0
 corpus	H2	meta::relational::tests::advanced::forced::qualifier	2	752	17942	4	0	0
 corpus	H2	meta::relational::tests::advanced::forced::structure	4	3762	95269	6	0	0
-corpus	H2	meta::relational::tests::advanced::forcedselfjoin	1	1194	23920	4	0	0
-corpus	H2	meta::relational::tests::advanced::resultSourcing	23	66173	240361	5	15375	0
+# UP 2026-12-06, the user's ruling "3 yes accept" and "Yes to all" (docs/records/product-fixes-2026-12-05/RULINGS-PR.md on claude/c07-wip-z7trsb): a toOne()'s check written where Pure raises (chars 1194 -> 1256, plan 23920 -> 24557)
+corpus	H2	meta::relational::tests::advanced::forcedselfjoin	1	1256	24557	4	0	0
+# UP 2026-12-06, the user's ruling "3 yes accept" and "Yes to all" (docs/records/product-fixes-2026-12-05/RULINGS-PR.md on claude/c07-wip-z7trsb): a toOne()'s check written where Pure raises (chars 66173 -> 66194, plan 240361 -> 240392)
+corpus	H2	meta::relational::tests::advanced::resultSourcing	23	66194	240392	5	15375	0
 corpus	H2	meta::relational::tests::advanced::structure	20	14705	377537	42	0	0
-corpus	H2	meta::relational::tests::aggregationAware::testRewrite::objectGroupBy	13	7790	140928	11	255	0
+# UP 2026-12-06, the user's ruling "3 yes accept" and "Yes to all" (docs/records/product-fixes-2026-12-05/RULINGS-PR.md on claude/c07-wip-z7trsb): a toOne()'s check written where Pure raises (chars 7790 -> 7863, plan 140928 -> 141928)
+corpus	H2	meta::relational::tests::aggregationAware::testRewrite::objectGroupBy	13	7863	141928	11	255	0
 corpus	H2	meta::relational::tests::aggregationAware::testRewriteAsNOP::nonAggregationAware	8	2154	49993	0	80	0
 corpus	H2	meta::relational::tests::aggregationAware::testRewriteAsNOP::nonGroupBy	7	1656	40267	0	0	0
 corpus	H2	meta::relational::tests::database	0	0	0	0	0	0
@@ -494,18 +506,21 @@ corpus	H2	meta::relational::tests::mergerules	3	636	18322	1	0	0
 corpus	H2	meta::relational::tests::milestoning::applyMilestoningFilters	0	0	0	0	0	1
 corpus	H2	meta::relational::tests::milestoning::bitemporal	19	10002	204813	12	0	0
 corpus	H2	meta::relational::tests::milestoning::bitemporal::propagation	7	3029	68543	1	0	0
-corpus	H2	meta::relational::tests::milestoning::businessdate	87	93159	1383627	87	4844	6
+# UP 2026-12-06, the user's ruling "3 yes accept" and "Yes to all" (docs/records/product-fixes-2026-12-05/RULINGS-PR.md on claude/c07-wip-z7trsb): a toOne()'s check written where Pure raises (chars 93159 -> 93943, plan 1383627 -> 1391410)
+corpus	H2	meta::relational::tests::milestoning::businessdate	87	93943	1391410	87	4844	6
 corpus	H2	meta::relational::tests::milestoning::contextpropagation	42	21012	505308	21	0	0
 corpus	H2	meta::relational::tests::milestoning::distinct	2	303	7150	1	0	0
 corpus	H2	meta::relational::tests::milestoning::inclusive	12	6481	104457	4	0	0
 corpus	H2	meta::relational::tests::milestoning::latestDate	10	3653	84941	1	0	1
 corpus	H2	meta::relational::tests::milestoning::otherwise	2	856	21130	1	0	0
 corpus	H2	meta::relational::tests::milestoning::processingDate	3	1212	19491	2	0	0
-corpus	H2	meta::relational::tests::milestoning::processingSnapshot	16	9016	138280	15	376	0
+# UP 2026-12-06, the user's ruling "3 yes accept" and "Yes to all" (docs/records/product-fixes-2026-12-05/RULINGS-PR.md on claude/c07-wip-z7trsb): a toOne()'s check written where Pure raises (chars 9016 -> 9042, plan 138280 -> 138473)
+corpus	H2	meta::relational::tests::milestoning::processingSnapshot	16	9042	138473	15	376	0
 corpus	H2	meta::relational::tests::milestoning::projection	1	131	3267	0	19	3
 corpus	H2	meta::relational::tests::milestoning::qualifier	2	1259	32489	0	0	0
 corpus	H2	meta::relational::tests::milestoning::rangeQuery	4	1403	28721	1	0	8
-corpus	H2	meta::relational::tests::milestoning::snapshot	16	8942	138128	15	376	0
+# UP 2026-12-06, the user's ruling "3 yes accept" and "Yes to all" (docs/records/product-fixes-2026-12-05/RULINGS-PR.md on claude/c07-wip-z7trsb): a toOne()'s check written where Pure raises (chars 8942 -> 8968, plan 138128 -> 138321)
+corpus	H2	meta::relational::tests::milestoning::snapshot	16	8968	138321	15	376	0
 corpus	H2	meta::relational::tests::milestoning::temporalDate	1	241	3804	0	0	8
 corpus	H2	meta::relational::tests::milestoning::union	5	14652	195159	12	1914	0
 corpus	H2	meta::relational::tests::platform::operations	8	2336	23858	4	384	0
@@ -524,7 +539,8 @@ corpus	H2	meta::relational::tests::projection::enumeration	18	4493	106542	3	0	0
 corpus	H2	meta::relational::tests::projection::exists	6	5263	76918	13	163	0
 corpus	H2	meta::relational::tests::projection::filter	8	2404	59853	8	0	1
 corpus	H2	meta::relational::tests::projection::filter::dates	0	0	0	0	0	1
-corpus	H2	meta::relational::tests::projection::filter::dates::adjust	2	391	8048	0	0	0
+# UP 2026-12-06, the user's ruling "3 yes accept" and "Yes to all" (docs/records/product-fixes-2026-12-05/RULINGS-PR.md on claude/c07-wip-z7trsb): a toOne()'s check written where Pure raises (chars 391 -> 417, plan 8048 -> 8243)
+corpus	H2	meta::relational::tests::projection::filter::dates::adjust	2	417	8243	0	0	0
 corpus	H2	meta::relational::tests::projection::filter::dates::firstDay	7	907	22740	0	0	0
 corpus	H2	meta::relational::tests::projection::filter::dates::now	0	0	0	0	0	0
 corpus	H2	meta::relational::tests::projection::filter::dates::recent	3	798	17317	0	176	0
@@ -543,7 +559,8 @@ corpus	H2	meta::relational::tests::projection::function::date	6	867	22575	0	0	0
 # UP 2026-12-05, the user's ruling "Yes on Sql pins" (docs/records/honest-verdicts-2026-12-05/RULINGS.md, ruling 4, on claude/c07-wip-z7trsb at 792e84a9): two navigated [0..1] sides of == are now null-safe, two empty sides equal, the ruled rule (A2, FIXES.md)
 corpus	H2	meta::relational::tests::projection::functionvariables	10	6862	185064	15	0	0
 corpus	H2	meta::relational::tests::projection::limit	2	128	5470	0	0	0
-corpus	H2	meta::relational::tests::projection::qualifier	25	8561	216139	25	0	0
+# UP 2026-12-06, the user's ruling "3 yes accept" and "Yes to all" (docs/records/product-fixes-2026-12-05/RULINGS-PR.md on claude/c07-wip-z7trsb): a toOne()'s check written where Pure raises (chars 8561 -> 8809, plan 216139 -> 218696)
+corpus	H2	meta::relational::tests::projection::qualifier	25	8809	218696	25	0	0
 corpus	H2	meta::relational::tests::projection::simple	7	1039	28009	1	0	0
 corpus	H2	meta::relational::tests::projection::take	2	128	5470	0	0	0
 corpus	H2	meta::relational::tests::projection::union	0	0	0	0	0	0
@@ -615,7 +632,8 @@ corpus	H2	meta::relational::tests::tds::sort	20	4075	104040	5	0	1
 corpus	H2	meta::relational::tests::tds::tabletds	8	926	29021	2	0	0
 corpus	H2	meta::relational::tests::tds::tdsConcatenate	9	2006	53940	4	0	0
 # UP 2026-12-05, the user's ruling "Yes on Sql pins" (docs/records/honest-verdicts-2026-12-05/RULINGS.md, ruling 4, on claude/c07-wip-z7trsb at 792e84a9): the test's own toOne() over a navigated [0..1] read is now checked (A2, FIXES.md)
-corpus	H2	meta::relational::tests::tds::tdsContains	7	3422	74341	14	88	0
+# UP 2026-12-06, the user's ruling "3 yes accept" and "Yes to all" (docs/records/product-fixes-2026-12-05/RULINGS-PR.md on claude/c07-wip-z7trsb): a toOne()'s check written where Pure raises (repeated 88 -> 136)
+corpus	H2	meta::relational::tests::tds::tdsContains	7	3422	74341	14	136	0
 corpus	H2	meta::relational::tests::tds::tdsExtend	16	2745	67479	0	38	2
 corpus	H2	meta::relational::tests::tds::tdsFilter	23	4233	100520	0	124	0
 corpus	H2	meta::relational::tests::tds::tdsJoin	54	23569	452023	131	244	0
