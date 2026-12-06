@@ -683,7 +683,7 @@ public final class ResultEnvelopeSplice {
             if (f.planned()) {
                 TypedSpec root = plainExtentRoot(fr.source());
                 if (root != null) {
-                    return new TypedFrom(root, fr.context(), true, f.cteName(), fr.info());
+                    return fr.withSource(root, fr.info()).withExtentFrame(java.util.Objects.requireNonNull(f.cteName()));
                 }
             }
             return fr.withExecutedExtent();

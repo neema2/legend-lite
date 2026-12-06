@@ -147,12 +147,8 @@ final class TestKinds implements ProgramKinds {
         return true;
     }
 
-    /** A test body's last statement answers as the walk answered it (M5): no value as no row, a handle as no value, an
-     *  {@code execute(...)}'s frame as its rows; an effect no kind planned refused in the test door's words. */
-    @Override
-    public boolean answersAsATest() {
-        return true;
-    }
+    // (answersAsATest, the planner's question whether this program's last statement answered as a test body's:
+    // deleted by piece 2(b), 2026-12-06 -- what is left of a test's own answer is the two kinds below, openAnswer)
 
     /** A statement reading the system metamodel store alone, in a program whose target is the user's: the graph's
      *  system database beside it (per-statement routing, the walker-deletion program, 2026-11-03). */
@@ -306,7 +302,7 @@ final class TestKinds implements ProgramKinds {
             if (statement instanceof TypedLet let && !last) {
                 lineageRows(program, let);
             }
-            return false;
+            return last && openAnswer(program, index, statement);
         }
         if (statement instanceof TypedLet && kinds.equals(EnumSet.of(QueryDoor.TestOnly.ASSERT))) {
             // a value let whose asserts are a helper's own guards below its root (BodyClass.assertProgram): planned as
@@ -361,6 +357,47 @@ final class TestKinds implements ProgramKinds {
         };
         throw new NotImplementedException(kind.what() + " on the test door's program road: not"
                 + " planned yet (the test-is-the-product plan's " + step + ")");
+    }
+
+    /**
+     * A TEST'S LAST STATEMENT WHOSE ANSWER THE USER HAS NOT RULED (piece 2(b), 2026-12-06: the user's decisions 2 and 4
+     * of that day, OPEN), answered as on main until ruled -- a kind this library plans, so the planner asks no question
+     * of the program; the product answers each as on main (refused). Each is one arm here, deleted when its decision
+     * lands as the planner's one rule:
+     * <ul>
+     *   <li>decision 4: an orchestration handle (a connection, a runtime: a setup returning its runtime, the corpus's
+     *       fixtures) answers no value, no row ({@code BodyPlanner.handleType}, the type's rule);</li>
+     *   <li>decision 2: an {@code execute(...)} of a relation-rooted query answers its frame's rows (the walk's forced
+     *       frame at a value position, ExecuteFrameTest's executeInResultPosition, 2026-11-04), planned as any read
+     *       answer ({@code PlanMaker.answer}).</li>
+     * </ul>
+     * False: the planner plans the statement by its one rule.
+     */
+    private boolean openAnswer(ProgramState program, int index, TypedSpec statement) {
+        TypedQuery query = program.query();
+        com.legend.compiler.element.type.Type handle = com.legend.planner.BodyPlanner.handleType(statement,
+                query.context());
+        if (handle != null) {
+            // decision 4 (OPEN): no value
+            program.add(ProductStatements.scalar(handle.typeName(), null));
+            return true;
+        }
+        if (statement instanceof TypedNativeCall ec
+                && NativeFn.Handle.of(ec.callee().id()).orElse(null) == NativeFn.Handle.EXECUTE) {
+            PlanEnv env = ProductStatements.env(query.context(), program.runtime(), program.features(),
+                    program.frames().planRows(), program.style());
+            FramePlanner.FrameChain fc = FramePlanner.chain(ec, program.lets(), query.specs(), env);
+            if (fc.relationRooted()) {
+                // decision 2 (OPEN): the frame's rows
+                ExecutionPlan.Node read = com.legend.planner.PlanMaker.answer(program, index, fc.chain(),
+                        targetOf(program, index, statement));
+                if (read != null) {
+                    program.add(read);
+                }
+                return true;
+            }
+        }
+        return false;
     }
 
     /**
@@ -647,8 +684,8 @@ final class TestKinds implements ProgramKinds {
             boolean dropsAndCreates = effect == NativeFn.Effect.DROP_AND_CREATE_TABLE_IN_DB
                     || effect == NativeFn.Effect.DROP_AND_CREATE_SCHEMA_IN_DB;
             TypedSpec value = statement instanceof TypedLet l ? l.value() : statement;
-            program.add(ProductStatements.asATestAnswers(dropsAndCreates ? ProductStatements.scalar("Boolean", "true")
-                    : ProductStatements.scalar(value.info().type().typeName(), null)));
+            program.add(dropsAndCreates ? ProductStatements.scalar("Boolean", "true")
+                    : ProductStatements.scalar(value.info().type().typeName(), null));
         }
     }
 

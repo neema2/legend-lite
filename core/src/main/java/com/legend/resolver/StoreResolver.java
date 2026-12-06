@@ -416,8 +416,7 @@ public final class StoreResolver {
             // (SubQueryLift) under THIS from()'s context
             TypedSpec liftedSrc = SubQueryLift.lift(from.source(),
                     inner, ctx, specs, letBindings, this::storeRooted, outside);
-            return new TypedFrom(resolveNode(liftedSrc, inner),
-                    from.context(), from.executedExtent(), from.extentFrame(), from.info());
+            return from.withSource(resolveNode(liftedSrc, inner), from.info());
         }
         // zip over two projections of ONE source -> two-column project
         if (n instanceof TypedMap zm
