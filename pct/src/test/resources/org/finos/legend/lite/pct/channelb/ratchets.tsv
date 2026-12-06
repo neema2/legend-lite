@@ -9,7 +9,8 @@ channel_b.grammar.judge.chars	364142
 channel_b.grammar.judge.plan	7413842
 channel_b.relation.discovered	469
 channel_b.relation.judge.statements	469
-channel_b.relation.judge.chars	1162880
+# channel_b.relation.judge.chars 1162880 -> 1163400 (2026-12-06, the product fixes: a toOne()'s check written where Pure raises; the user, "5 yes" and "Yes to all", docs/records/product-fixes-2026-12-05/RULINGS-PR.md on claude/c07-wip-z7trsb; UP)
+channel_b.relation.judge.chars	1163400
 channel_b.relation.judge.plan	21320443
 channel_b.standard.discovered	205
 channel_b.standard.judge.statements	218
