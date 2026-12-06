@@ -186,13 +186,34 @@ final class ListEncodings {
 
     /** A map over one value {@code x}, its function's body {@code body} lowered with the parameter read as {@code x}:
      *  the body, under {@code CASE WHEN x IS NULL THEN NULL ELSE body END} where {@code x} may be empty and the body
-     *  is not NULL wherever {@code x} is already. */
+     *  is not NULL wherever {@code x} is already. The CASE stays wherever the body raises outside {@code x} (a
+     *  {@code toOne()} check, a parse): {@code NULL + COALESCE(b, ERROR)} still evaluates the ERROR, where Pure never
+     *  applies the function to an empty value (the final audit's F1, 2026-12-06: {@code $p.a->map(a | $a +
+     *  $p.b->toOne())} over a row with neither raised). */
     static SqlExpr ofOne(SqlExpr x, boolean mayBeEmpty, SqlExpr body) {
-        if (!mayBeEmpty || strictIn(body, x)) {
+        if (!mayBeEmpty || strictIn(body, x) && !raisesOutside(body, x)) {
             return body;
         }
         return new SqlExpr.Case(List.of(new SqlExpr.Case.When(SqlExpr.Call.of(SqlFn.IS_NULL, x),
                 new SqlExpr.NullLit())), body, SqlExpr.Reason.OPERATOR);
+    }
+
+    /** Whether {@code e} raises ({@link SqlExpr#raisesItself}) anywhere outside its reads of {@code x}: a raise
+     *  inside {@code x} is evaluated by the CASE's own test as much as by the body, so it asks for no CASE. Never into a
+     *  subquery, as {@link SqlExpr#raisesWithin}. */
+    private static boolean raisesOutside(SqlExpr e, SqlExpr x) {
+        if (e.equals(x)) {
+            return false;
+        }
+        if (SqlExpr.raisesItself(e)) {
+            return true;
+        }
+        for (SqlExpr c : e.children()) {
+            if (raisesOutside(c, x)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** Whether {@code e} is NULL wherever {@code x} is: {@code x} itself, or a NULL-strict function, a cast or a group

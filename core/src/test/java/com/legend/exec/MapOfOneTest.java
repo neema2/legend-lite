@@ -75,6 +75,12 @@ class MapOfOneTest {
                 new Case(List.of(Arrays.asList(1L, null), Arrays.asList(2L, null), List.of(3L, 15.0)), false));
         cases.put(w("$p->lag($r).notional->map(n|'v' + $n->toString())"),
                 new Case(List.of(Arrays.asList(1L, null), List.of(2L, "v10.0"), Arrays.asList(3L, null)), true));
+        // a body that raises outside the parameter keeps the test: an empty value is never given to the function, so
+        // its toOne() is never reached (the final audit's F1, 2026-12-06: NULL + COALESCE(x, ERROR) raised)
+        cases.put(q("$r.notional->map(n|$n + $r.notional->toOne())"),
+                new Case(List.of(List.of(1L, 20.0), Arrays.asList(2L, null), List.of(3L, 10.0)), true));
+        cases.put(w("$p->lag($r).notional->map(n|$n + $p->lag($r).notional->toOne())"),
+                new Case(List.of(Arrays.asList(1L, null), List.of(2L, 20.0), Arrays.asList(3L, null)), true));
         return cases;
     }
 
