@@ -77,16 +77,21 @@ the commit named is main's merge of that PR (first parent).
 | New flag door `record TypedCBoolean.<init>(boolean, ExprType) <- compat.UpstreamTestBodies`, kind DATA (a reviewer's: the literal `true` the door writes as `assertSize(S->at(i), 1)`'s condition, a value of the program it rewrites) | piece 2A: a test's asserts answered by the product | 88ad08d1 (PR #152) |
 | New function doors `TypedSpec.mapChildren(UnaryOperator)` from `compat.UpstreamTestBodies` and from `compat.UpstreamDdlTexts` (and 8 of `EnginePlans`, `EngineParams` and `TestDataFetches` gone) | the door's rewrites of a test body (piece 2A) and of a test's DDL text (build 3); the edge's plan-text code deleted (build 3) | 88ad08d1 (PR #152); 987bd963 (PR #148) |
 | New edge-only checks `TypedPrinted <- testplan.HostAsserts (instanceof)` and `<- testplan.HostSides (instanceof)` | piece 2A | 88ad08d1 (PR #152) |
-| Flag doors 64 -> 47 rows (19 gone: the SQL writer's and `TestDataFetches`', `PlanEnumForm`'s, `PlanText`'s, `EngineParams`' and `InProtocol`'s record builds); chain ends 165 -> 60; named objects 9 -> 7; edge-only checks 27 -> 22 (`DropSchema`'s four switch labels left M7 when the type stopped being edge-only) | the deletions above | 987bd963 (PR #148), e515db55 (PR #153) |
+| Flag doors 64 -> 47 rows (19 gone: `compat.HarnessText`'s `Databases.dialect`; `TestDataFetches`' eight (`SqlExpr$Call.of`, `SqlExpr$Column.physical`, `TestDataGenerator.onDate`, `RelationalOperation$BooleanOp` and `$Comparison`, `SqlExpr$BoolLit`, `SqlSelect`, `SqlSource$Join`); `PlanEnumForm`'s four (`SqlExpr$Call`, `$Case`, `$Cast`, `SqlSelect`); `PlanText`'s two (`SqlSelect`, `SqlSource$Join`); `EngineAllocations`' `SqlSelect`; `EngineParams`' `SqlExpr$PlanParam`; `InProtocol`'s `SqlExpr$Call`; and `SqlTextAtTheDoor`'s `ExecutionContext.<init>` under its old signature, the same call now pinned under the new one); chain ends 165 -> 60 (the SQL writer's and the deleted plan texts' wrappers, and `OrderedAsserts#rewrite`, gone with piece 2A's order rule in one entry, 0c44fc57); named objects 9 -> 7; edge-only checks 27 -> 22 (`DropSchema`'s four switch labels left M7 when the type stopped being edge-only) | the deletions above | 987bd963 (PR #148), 88ad08d1 (PR #152), e515db55 (PR #153) |
 | `FLAG_DOORS_OF_KIND_FLAG` stays 8 (the same eight rows) | — | — |
 
 The place AFTER_INLINING stays in the guard's vocabulary (`Place`), with no hook of the product placed there: the bite
 tests plant their point in it, and its ways in read 0. Whether to rename the bites' place and drop it is a tidy-up, not a
 measure.
 
-**For the orchestrator:** the two kind changes above (DropSchema EDGE_ALONE -> DATA, forced by the code; the new
-`TypedCBoolean` row's DATA) are labels. They change no number the guard counts (FLAG stays 8), but the guard's rule
-says a label is the user's to rule. They are listed here so they can be put to the user.
+**For the orchestrator:** what enters the first pin that the guard's branch did not hold, to put to the user:
+- two kinds, which are labels: `DropSchema` EDGE_ALONE -> DATA (forced by the code), and the new `TypedCBoolean` row
+  kinded DATA. They change no number the guard counts (FLAG stays 8), but the guard's rule says a label is the user's
+  to rule;
+- new rows, pinned at first pin as measured: M5 +2 function doors (`TypedSpec.mapChildren` from
+  `compat.UpstreamDdlTexts` and from `compat.UpstreamTestBodies`); M7 +2 edge-only checks (`TypedPrinted` in
+  `testplan.HostAsserts` and `testplan.HostSides`); M6 +1 flag-door row (the `TypedCBoolean` row above; the
+  `ExecutionContext` row is the branch's own call under a new signature).
 
 ## How to run the guard
 
@@ -100,14 +105,14 @@ It runs inside `//compatibility/test-runner:guardrails` (a gate lane holds it; n
 test's undeclared output `one-seam-scoreboard.txt` (`bazel-testlogs/compatibility/test-runner/guardrails/test.outputs/`).
 Its last section, "THE MEASURE, AS PINNED", prints every pin as Java. A failure prints the headline, what moved, and
 the measure as pinned. A number above its pin is refused (the user's word). A number below its pin fails too, until it
-is pinned down in that change with a dated note. A label that moves is refused (the user's word). Its 11 bite tests
+is pinned down in that change with a dated note. A label that moves is refused (the user's word). Its 9 bite tests
 (planted classes: `testplan.PlantedScoreboardSeam`, `testplan.PlantedScoreboardGate`, `compat.PlantedScoreboardEdge`,
 `testexec.PlantedScoreboardOutsider`) prove that each measure bites: a planted extra call site, a second way into a point,
 a planted "what am I" method, a function the edge fills, a flag the edge hands over, and an edge-only type checked
 outside the edge.
 
 Measured on e515db55: `//compatibility/test-runner:guardrails`, `//core:guardrails`, `//test-runner:guardrails` all
-pass, and the guard's 21 tests pass (10 pins, 11 bites).
+pass, and the guard's 21 tests pass (10 pins, 2 report tests, 9 bites).
 
 ## The three builds in flight, measured against the pin (measure only)
 
@@ -121,8 +126,8 @@ Each build's head was merged with this branch on a throwaway local branch (not p
 | A3, the referee (`claude/build-referee-f4703r`) | efca720e | 166 (=) | 4 (=) | 22 (=) | none moved | green, 21 of 21 |
 
 **The finding, A1:** `com.legend.testdoor.ExecuteOptions.withJudgeMode(com.legend.testplan.PlanningOptions$JudgeMode)
-<- com.legend.compat.EngineProjectAudience`, added by f951eb12 ("Fix-ups after the first round: ... the entry list
-gains ExecuteOptions as a caller of BOTH"). legend-engine's project audience (`EngineProjectAudience.options`, an
+<- com.legend.compat.EngineProjectAudience`, added by 1a6d46e5 ("Both judges by default for lite's tests; five
+fallbacks refused by name; ..."). legend-engine's project audience (`EngineProjectAudience.options`, an
 implementation of the harness's door table `test.Audience`) names `JudgeMode.HOST` because the product's default
 becomes both judges. The test planner branches on that value (`TestPlanner`: HOST, DATABASE or BOTH). By the plan's
 test this is a flag riding in as data: the harness sets a value that test-runner code branches on. Tenet 5 says

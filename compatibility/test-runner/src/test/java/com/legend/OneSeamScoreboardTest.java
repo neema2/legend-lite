@@ -101,7 +101,7 @@ import java.util.function.Predicate;
  *       at the raw and at the method level. The edition rows' own two are the ruled exception (AGENTS.md: "Flags are
  *       allowed nowhere but inside the edition rows' one reader"): pinned, beside the count, never in it.</li>
  *   <li><b>THE NAMED OBJECTS</b> (the audit's F11): a static final field of the core or the test runner whose type is
- *       a hook type, implements one or holds one ({@code PlanStyle.PRODUCT}, {@code NoEdgeRun.NONE}), and each read of
+ *       a hook type, implements one or holds one ({@code NoEdgeRun.NONE}, {@code NoEdge.NONE}), and each read of
  *       it from another class: the product choosing its own hook implementation BY NAME, the door's other side of the
  *       same switch.</li>
  *   <li><b>M5, the function doors</b> (blind spot 1 of the build plan's section 1a): every method, constructor (a record's
@@ -165,8 +165,8 @@ import java.util.function.Predicate;
  * held in a local variable, and a class compared through a helper, are not seen. M7 does not see (the guard's second
  * audit, 2026-12-04): an {@code instanceof} or a cast of a PRODUCT implementation of a hook ({@code instanceof NoEdgeRun}:
  * only a class test is read on such a type); an identity written as {@code NONE.equals(x)} or
- * {@code Objects.equals(x, NONE)}; an identity with a named object whose type only HOLDS a hook
- * ({@code PlanStyle.PRODUCT}). A PLACE is one class per hook type, but a place of the goal's spans several classes
+ * {@code Objects.equals(x, NONE)}; an identity with a named object whose type only HOLDS a hook (the guard's
+ * branch's example, {@code PlanStyle.PRODUCT}, is gone from main with the setup-SQL build, PR #153). A PLACE is one class per hook type, but a place of the goal's spans several classes
  * across its hook types (under the proposal today the door's input two, the harness four), and a call moved into a
  * NESTED class of a place counts as at the place. THE METHOD LEVEL counts a class's call of its OWN method where the
  * edge overrides it (a template method: the product's renderer calling {@code raw}, the harness's override running
@@ -566,7 +566,7 @@ class OneSeamScoreboardTest {
 
     /** The hook types the first guard finds, and the CONCRETE types outside the edge that an edge class extends (the
      *  first guard counts an abstract superclass alone: {@code compat.HarnessText}'s subclasses of the product's DuckDB
-     *  and Postgres writers were unseen). Each with how it was found. */
+     *  and Postgres writers were unseen, until the setup-SQL build deleted them, PR #153; none is left on main). Each with how it was found. */
     static Map<String, String> hookTypes(JavaClasses classes, Map<String, ConstantPools.Pool> pools) {
         Map<String, String> out = new TreeMap<>();
         for (String h : OneSeamLedgerTest.hooks(classes, pools)) {
@@ -1800,13 +1800,13 @@ class OneSeamScoreboardTest {
             Map.entry("record com.legend.protocol.spec.KeyExpression.<init>(com.legend.protocol.spec.ValueSpecification, boolean, boolean) <- com.legend.compat.UpstreamPrints",
                     new Kinded(DoorKind.DATA, "how a key of the program the door's rewrite writes is spelled (isAdd, isLocal): plainly")),
             Map.entry("record com.legend.sql.SqlDdl$CreateSchema.<init>(java.lang.String, boolean) <- com.legend.edge.EnginePlans",
-                    new Kinded(DoorKind.DATA, "the statement's own IF NOT EXISTS")),
+                    new Kinded(DoorKind.DATA, "whether the schema's name is written quoted (the record's one boolean, quoted), a piece of the DDL statement the edge composes (reason corrected 2026-12-06: it is no IF NOT EXISTS)")),
             Map.entry("record com.legend.sql.SqlDdl$CreateSchema.<init>(java.lang.String, boolean) <- com.legend.edge.EngineSeedText",
-                    new Kinded(DoorKind.DATA, "the statement's own IF NOT EXISTS")),
+                    new Kinded(DoorKind.DATA, "whether the schema's name is written quoted (the record's one boolean, quoted), a piece of the DDL statement the edge composes (reason corrected 2026-12-06: it is no IF NOT EXISTS)")),
             Map.entry("record com.legend.sql.SqlDdl$DropSchema.<init>(java.lang.String, boolean) <- com.legend.edge.EnginePlans",
-                    new Kinded(DoorKind.DATA, "whether a schema\'s name is written quoted (or a drop\'s own setting), a piece of the DDL statement the edge composes; EDGE_ALONE on the guard\'s branch, DATA since the test planner makes the record too (testplan.SetupTextReader, the setup-SQL build\'s part 6, 85546560, PR #153; re-kinded when first pinned on main, 2026-12-06: the kind\'s own check refuses EDGE_ALONE once a class outside the edge calls it)")),
+                    new Kinded(DoorKind.DATA, "whether the schema's name is written quoted (the record's one boolean, quoted), a piece of the DDL statement the edge composes; EDGE_ALONE on the guard\'s branch, DATA since the test planner makes the record too (testplan.SetupTextReader, the setup-SQL build\'s part 6, 85546560, PR #153; re-kinded when first pinned on main, 2026-12-06: the kind's own check refuses EDGE_ALONE once a class outside the edge calls it)")),
             Map.entry("record com.legend.sql.SqlDdl$DropSchema.<init>(java.lang.String, boolean) <- com.legend.edge.EngineSeedText",
-                    new Kinded(DoorKind.DATA, "whether a schema\'s name is written quoted (or a drop\'s own setting), a piece of the DDL statement the edge composes; EDGE_ALONE on the guard\'s branch, DATA since the test planner makes the record too (testplan.SetupTextReader, the setup-SQL build\'s part 6, 85546560, PR #153; re-kinded when first pinned on main, 2026-12-06: the kind\'s own check refuses EDGE_ALONE once a class outside the edge calls it)")),
+                    new Kinded(DoorKind.DATA, "whether the schema's name is written quoted (the record's one boolean, quoted), a piece of the DDL statement the edge composes; EDGE_ALONE on the guard\'s branch, DATA since the test planner makes the record too (testplan.SetupTextReader, the setup-SQL build\'s part 6, 85546560, PR #153; re-kinded when first pinned on main, 2026-12-06: the kind's own check refuses EDGE_ALONE once a class outside the edge calls it)")),
             Map.entry("record com.legend.sql.SqlExpr$BoolLit.<init>(boolean) <- com.legend.edge.EngineSeedText",
                     new Kinded(DoorKind.DATA, "a Boolean literal of the statement the edge writes")),
             Map.entry("record com.legend.sql.SqlExpr$Case.<init>(java.util.List, com.legend.sql.SqlExpr, com.legend.sql.SqlExpr$Reason) <- com.legend.edge.TestDataRoutes",
