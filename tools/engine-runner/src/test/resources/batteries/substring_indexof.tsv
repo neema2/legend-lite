@@ -65,3 +65,11 @@ col.c01	|#>{trades::h2::DB.TRADES_SCHEMA.TRADES}#->select(~[desk])->distinct()->
 lit.c01	|#>{trades::h2::DB.TRADES_SCHEMA.TRADES}#->select(~[desk])->distinct()->sort(~desk->ascending())->extend(~x: r|'FX'->substring(1, 3))->from(trades::h2::RT)->meta::pure::executionPlan::featureFlag::withFeatureFlags(meta::pure::executionPlan::features::Feature.CORRECT_SQL_SUBSTRING_INDEXING)
 col.c02	|#>{trades::h2::DB.TRADES_SCHEMA.TRADES}#->select(~[desk])->distinct()->sort(~desk->ascending())->extend(~x: r|$r.desk->toOne()->substring(0, 3))->from(trades::h2::RT)->meta::pure::executionPlan::featureFlag::withFeatureFlags(meta::pure::executionPlan::features::Feature.CORRECT_SQL_SUBSTRING_INDEXING)
 lit.c02	|#>{trades::h2::DB.TRADES_SCHEMA.TRADES}#->select(~[desk])->distinct()->sort(~desk->ascending())->extend(~x: r|'FX'->substring(0, 3))->from(trades::h2::RT)->meta::pure::executionPlan::featureFlag::withFeatureFlags(meta::pure::executionPlan::features::Feature.CORRECT_SQL_SUBSTRING_INDEXING)
+# a newcomer's compatibility case (2026-12-06, the newcomer spike): mod and rem with a negative operand, over the qty
+# column shifted below zero (qty is 1..7, so qty - 5 is -4..2) and over literals; Pure's mod takes the divisor's sign,
+# SQL's MOD the dividend's
+col.m01	|#>{trades::h2::DB.TRADES_SCHEMA.TRADES}#->select(~[qty])->distinct()->sort(~qty->ascending())->extend(~x: r|($r.qty->toOne() - 5)->mod(3))->from(trades::h2::RT)
+col.m02	|#>{trades::h2::DB.TRADES_SCHEMA.TRADES}#->select(~[qty])->distinct()->sort(~qty->ascending())->extend(~x: r|($r.qty->toOne() - 5)->rem(3))->from(trades::h2::RT)
+col.m03	|#>{trades::h2::DB.TRADES_SCHEMA.TRADES}#->select(~[qty])->distinct()->sort(~qty->ascending())->extend(~x: r|($r.qty->toOne() + 1)->mod(-3))->from(trades::h2::RT)
+lit.m01	|#>{trades::h2::DB.TRADES_SCHEMA.TRADES}#->select(~[qty])->distinct()->sort(~qty->ascending())->extend(~x: r|mod(-7, 3))->from(trades::h2::RT)
+lit.m02	|#>{trades::h2::DB.TRADES_SCHEMA.TRADES}#->select(~[qty])->distinct()->sort(~qty->ascending())->extend(~x: r|rem(-7, 3))->from(trades::h2::RT)
