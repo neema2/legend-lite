@@ -167,6 +167,9 @@ What the spikes found in the product (to `FOLLOW-UPS-ALL.md`; each posted to the
   - (b), tagging the library for functions, is a later option, after the 36 unsure types are ruled.
   - (a), the split, is not recommended: L, 15-25 days, and a mixed-edition graph needs the union library anyway.
   - The four questions are in its section 1.
+  - **PARKED by the user, all of it, D3 included** (~22:55Z): "i think maybe we do nothing with the library until we go back and revisit holstically about how we can do automated upgrades of upstream dependencies - unless you think that the system metamodel stuff is orthogonal to that - last time we looked at removing that it broke a bunch of tests that somehow depended on them i think".
+  - The orchestrator's answer: D3 is not orthogonal. The seven plan tables map legend-engine's plan node classes, which the library generates from the pinned checkout. Deleting them also removes those declarations, and nine failing tests change from a refusal by name to "unknown function" (D3 of 2026-12-04, the earlier attempt the user remembers).
+  - A freeze guard (option c) would also trip on every upstream bump that adds a declaration. So the library waits for the upgrade revisit.
 - **Every step:** each leniency it touches that is not deleted, as a row.
 - **Every step:** every pin that would move up.
 

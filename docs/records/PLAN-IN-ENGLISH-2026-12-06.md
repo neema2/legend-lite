@@ -80,7 +80,7 @@ The 4 flags:
    - The referee's "do you record?" branches go (8 sites and a flag).
    - The test runner's calls into compatibility shrink to one call at the harness's entry.
    - (`PlanStyle` left B5 as step 3, building now.)
-6. **A library per edition (theme L).** Today legend-engine's vocabulary sits in the core's one library. That is about 41
+6. **A library per edition (theme L): PARKED by the user (~22:55Z) until upstream upgrades are revisited as a whole.** The spike (2026-12-06) recommended keeping one library. The user: "i think maybe we do nothing with the library until we go back and revisit holstically about how we can do automated upgrades of upstream dependencies". What was planned: Today legend-engine's vocabulary sits in the core's one library. That is about 41
    function names, its plan, SQL and DDL text functions, and about 240 declarations. It moves into legend-engine's
    edition, and lite's edition no longer has those names. One mechanism refuses an unknown name. The design goes to the
    user first, as a spike's result.
