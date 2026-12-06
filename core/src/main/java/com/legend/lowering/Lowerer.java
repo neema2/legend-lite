@@ -2551,10 +2551,8 @@ public final class Lowerer {
                 // keys is written nowhere, L2)
                 yield src.withWhere(mergeWhere(src.where(), predicate));
             }
-            case HAVING -> src.withHaving(src.having() == null ? predicate
-                    : Fold.mergeAnd(src.having(), predicate));
-            case QUALIFY -> src.withQualify(src.qualify() == null ? predicate
-                    : Fold.mergeAnd(src.qualify(), predicate));
+            case HAVING -> src.withHaving(mergeWhere(src.having(), predicate));
+            case QUALIFY -> src.withQualify(mergeWhere(src.qualify(), predicate));
             case ISOLATE -> throw new IllegalStateException("unreachable: isolated above");
         };
     }
@@ -2628,11 +2626,16 @@ public final class Lowerer {
         return new SqlExpr.ArrayLit(c.elements().stream().map(element).toList());
     }
 
-    /** A statement's WHERE with {@code predicate} appended: conjunct order is no answer's. (The style's merge until
-     *  2026-12-02, L10's zones: legend-engine's form ordered the conjuncts by zone to write legend-engine's SQL shape --
-     *  deleted, the one-edition program's L2, census C12f.) */
+    /** A statement's WHERE (or HAVING, or QUALIFY) with {@code predicate} appended: conjunct order is no answer's,
+     *  but for a predicate that may raise. {@code filter(a)->filter(b)} is Pure's {@code a && b}: {@code b} reads only
+     *  the rows {@code a} kept, so a {@code b} that may raise is reached only there ({@code Scalars.andAsPure}; the
+     *  round-4 audit's B1, 2026-12-05: {@code filter(o|$o.product->isNotEmpty())->filter(o|$o.qty->toOne() > 0)}
+     *  raised for an order with no product). (The style's merge until 2026-12-02, L10's zones: legend-engine's form
+     *  ordered the conjuncts by zone to write legend-engine's SQL shape -- deleted, the one-edition program's L2,
+     *  census C12f.) */
     private static SqlExpr mergeWhere(@com.legend.base.Nullable SqlExpr existing, SqlExpr predicate) {
-        return existing == null ? predicate : Fold.mergeAnd(existing, predicate);
+        return existing == null ? predicate : SqlExpr.raisesWithin(predicate)
+                ? Scalars.andAsPure(List.of(existing, predicate)) : Fold.mergeAnd(existing, predicate);
     }
 
     /** The isolate-terminal boundary: the select was JUST isolated, so an

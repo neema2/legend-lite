@@ -33,22 +33,22 @@ class ShortCircuitTest {
 
     static final String MODEL = """
             ###Pure
-            Class p::O { id: Integer[1]; product: p::P[0..1]; }
+            Class p::O { id: Integer[1]; qty: Integer[0..1]; product: p::P[0..1]; }
             Class p::P { id: Integer[1]; }
             ###Relational
             Database p::DB (
-              Table OT (ID INTEGER PRIMARY KEY, PID INTEGER)
+              Table OT (ID INTEGER PRIMARY KEY, QTY INTEGER, PID INTEGER)
               Table PT (ID INTEGER PRIMARY KEY)
               Join OP (OT.PID = PT.ID)
             )
             ###Mapping
             Mapping p::M (
-              p::O: Relational { ~mainTable [p::DB] OT id: OT.ID, product: [p::DB]@OP }
+              p::O: Relational { ~mainTable [p::DB] OT id: OT.ID, qty: OT.QTY, product: [p::DB]@OP }
               p::P: Relational { ~mainTable [p::DB] PT id: PT.ID }
             )
             ###Connection
             RelationalDatabaseConnection p::C { store: p::DB; type: %s;
-                specification: LocalH2 { testDataSetupCSV: 'default\\nOT\\nID,PID\\n1,3\\n2,\\n---\\ndefault\\nPT\\nID\\n3\\n'; };
+                specification: LocalH2 { testDataSetupCSV: 'default\\nOT\\nID,QTY,PID\\n1,5,3\\n2,,\\n---\\ndefault\\nPT\\nID\\n3\\n'; };
                 auth: DefaultH2; }
             ###Runtime
             Runtime p::RT { mappings: [p::M]; connections: [ p::DB: [ c0: p::C ] ]; }
@@ -83,6 +83,12 @@ class ShortCircuitTest {
                 List.of(List.of(1L), List.of(2L)));
         cases.put("|p::O.all()->filter(o|($o.id < 0) && fail('boom'))->project(~[id: o|$o.id])", List.of());
         cases.put("|p::O.all()->filter(o|($o.id == 1) || fail('boom'))->project(~[id: o|$o.id])", "boom");
+        // two filters are Pure's && (the round-4 audit, B1): the second reads only the rows the first kept, merged into
+        // one WHERE as they are
+        cases.put("|p::O.all()->filter(o|$o.product->isNotEmpty())->filter(o|" + ID + ")->project(~[id: o|$o.id])",
+                List.of(List.of(1L)));
+        cases.put("|p::O.all()->filter(o|$o.product->isNotEmpty())->filter(o|$o.qty->toOne() > 0)"
+                + "->project(~[id: o|$o.id])", List.of(List.of(1L)));
         // the left does not decide: the right's raise is Pure's
         cases.put("|p::O.all()->filter(o|($o.id > 0) && " + ID + ")->project(~[id: o|$o.id])",
                 "Cannot cast a collection of size 0 to multiplicity [1]");
