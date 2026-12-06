@@ -80,7 +80,7 @@ public final class ProductStatements {
     public static Statement prepare(TypedQuery query, List<TypedSpec> statements,
             @Nullable String runtime, @Nullable Integer mark,
             Set<Feature> features, com.legend.database.PlanStyle style) {
-        return prepare(query, statements, runtime, mark, features, new ProgramFrames(false), style);
+        return prepare(query, statements, runtime, mark, features, new ProgramFrames(), style);
     }
 
     /** {@link #prepare} for a statement of a program whose frames are {@code frames} (the test-is-the-product plan's
@@ -90,7 +90,9 @@ public final class ProductStatements {
     public static Statement prepare(TypedQuery query, List<TypedSpec> statements,
             @Nullable String runtime, @Nullable Integer mark,
             Set<Feature> features, ProgramFrames frames, com.legend.database.PlanStyle style) {
-        return prepare(query, statements, runtime, mark, features, frames, Map.of(), false, style);
+        // the query's answer: a last execute(...) of a relation-rooted query answers its frame's rows, the ONE rule of a
+        // program's answer (piece 2(b)'s spike, 2026-12-06: the test door's alone until then, the product refused it)
+        return prepare(query, statements, runtime, mark, features, frames, Map.of(), true, style);
     }
 
     /** {@link #prepare} for a frame's own query, run under {@code runtimeRenames}: the table renames of the runtime
@@ -142,7 +144,7 @@ public final class ProductStatements {
         // around its frames, a product program's and a query's are placed by the query rule (the program's kind,
         // ProgramFrames.ofATestBody: the L3 audit's SF1, 2026-12-03 -- until then any statement with a mark)
         Inlined inlined = inline(specs, statements, mark, frames.recorder(lets, specs, env, rows), frameAnswered,
-                true, !frame && frames.ofATestBody());
+                true);
         // the consumed lets the body still READS free (a graph-tree qualifier's argument keeps its source spelling):
         // the resolver's bindings and the lowering's seeds. A let dissolved everywhere is neither -- bound in the
         // resolver it would rename a lambda parameter of its name, seeded it would spend alias numbers
@@ -228,15 +230,15 @@ public final class ProductStatements {
     /** {@code statements} inlined with the splice hook {@code first} records into; inlined again, its frames read as
      *  their CTE, where it pastes one more than once (M3g, B10). */
     private static Inlined inline(SpecCompiler specs, List<TypedSpec> statements, @Nullable Integer mark,
-            ProgramFrames.Recorder first, boolean frameAnswered, boolean stamp, boolean testBody) {
+            ProgramFrames.Recorder first, boolean frameAnswered, boolean stamp) {
         ProgramFrames.Recorder recorder = first;
-        UserCallInliner inliner = UserCallInliner.ofTestBody(specs, ResultEnvelopeSplice.hook(recorder), testBody);
+        UserCallInliner inliner = new UserCallInliner(specs, ResultEnvelopeSplice.hook(recorder));
         List<TypedSpec> body = frameAnswered(inliner.inlineBody(new ArrayList<>(statements), mark, stamp), recorder,
                 frameAnswered);
         ProgramFrames.Recorder again = recorder.again(body);
         if (again != null) {
             recorder = again;
-            inliner = UserCallInliner.ofTestBody(specs, ResultEnvelopeSplice.hook(recorder), testBody);
+            inliner = new UserCallInliner(specs, ResultEnvelopeSplice.hook(recorder));
             body = frameAnswered(inliner.inlineBody(new ArrayList<>(statements), mark, stamp), recorder,
                     frameAnswered);
         }
@@ -292,20 +294,6 @@ public final class ProductStatements {
         return constant(type, Collections.singletonList(text), true);
     }
 
-    /** A test program's answer of NO VALUE: no row (Pure's {@code []}, as the walk answers a no-value side), where the
-     *  product's constant writes a one-valued column a null cell (its answer for a query ending on {@code print},
-     *  R18, kept: legend-engine has no {@code print} to match, upstream-api/m5-answers.json; the user, 2026-11-01). A
-     *  constant holding a value is answered as it is: one value, Pure's multiplicity (the test-is-the-product plan's
-     *  §9 item 2). */
-    public static ExecutionPlan.Constant asATestAnswers(ExecutionPlan.Constant constant) {
-        if (constant.columns().size() != 1 || constant.cells().size() != 1 || constant.cells().get(0).get(0) != null) {
-            return constant;
-        }
-        ExecutionPlan.Column c = constant.columns().get(0);
-        return new ExecutionPlan.Constant(List.of(new ExecutionPlan.Column(c.name(), c.type(),
-                new ExecutionPlan.Multiplicity(0, 1), c.slot(), c.store(), c.precision(), c.decimal())), List.of());
-    }
-
     /** Whether {@code root} is a TO-ONE READER: {@code toOne()} over a relation, its exactly-one contract checked by
      *  the database at the statement's root ({@code lowering.ToOneGuard}, decision D2, 2026-11-07). One rule for the
      *  test door's body classes and its router. */
@@ -344,8 +332,12 @@ public final class ProductStatements {
                 ? new ExecutionPlan.Multiplicity(texts.get(0) == null ? 0 : 1, 1)
                 : new ExecutionPlan.Multiplicity(0, null);
         List<List<String>> cells = new ArrayList<>(texts.size());
-        for (String t : texts) {
-            cells.add(Collections.singletonList(t));
+        // ONE RULE for a value with no value (piece 2(b)'s spike, 2026-12-06): no row, Pure's [] -- on every road (a
+        // test body's answer was this, ProgramKinds.answersAsATest; the product's query wrote one null cell, R18)
+        if (!(scalar && texts.get(0) == null)) {
+            for (String t : texts) {
+                cells.add(Collections.singletonList(t));
+            }
         }
         return new ExecutionPlan.Constant(List.of(
                 new ExecutionPlan.Column("value", type, m, null, null, null)), cells);

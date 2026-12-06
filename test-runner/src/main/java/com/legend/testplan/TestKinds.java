@@ -144,13 +144,6 @@ final class TestKinds implements ProgramKinds {
         return true;
     }
 
-    /** A test body's last statement answers as the walk answered it (M5): no value as no row, a handle as no value, an
-     *  {@code execute(...)}'s frame as its rows; an effect no kind planned refused in the test door's words. */
-    @Override
-    public boolean answersAsATest() {
-        return true;
-    }
-
     /** A statement reading the system metamodel store alone, in a program whose target is the user's: the graph's
      *  system database beside it (per-statement routing, the walker-deletion program, 2026-11-03). */
     @Override
@@ -629,8 +622,8 @@ final class TestKinds implements ProgramKinds {
             boolean dropsAndCreates = effect == NativeFn.Effect.DROP_AND_CREATE_TABLE_IN_DB
                     || effect == NativeFn.Effect.DROP_AND_CREATE_SCHEMA_IN_DB;
             TypedSpec value = statement instanceof TypedLet l ? l.value() : statement;
-            program.add(ProductStatements.asATestAnswers(dropsAndCreates ? ProductStatements.scalar("Boolean", "true")
-                    : ProductStatements.scalar(value.info().type().typeName(), null)));
+            program.add(dropsAndCreates ? ProductStatements.scalar("Boolean", "true")
+                    : ProductStatements.scalar(value.info().type().typeName(), null));
         }
     }
 

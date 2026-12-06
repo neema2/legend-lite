@@ -159,67 +159,20 @@ public final class UserCallInliner {
      */
     public UserCallInliner(SpecCompiler specs,
             java.util.function.@com.legend.base.Nullable BiFunction<TypedSpec, java.util.Set<String>, TypedSpec> hook) {
-        this(specs, hook, false, false);
+        this(specs, hook, false);
     }
 
     private UserCallInliner(SpecCompiler specs,
             java.util.function.@com.legend.base.Nullable BiFunction<TypedSpec, java.util.Set<String>, TypedSpec> hook,
-            boolean verdictSource, boolean testBody) {
+            boolean verdictSource) {
         this.specs = Objects.requireNonNull(specs, "specs");
         this.hook = hook;
         this.verdictSource = verdictSource;
-        this.testBody = testBody;
     }
 
-    /** An inliner for a TEST BODY's own code (the edition program's step 3, 2026-11-26): where any of the door's
-     *  code runs outside a store query ({@code stamped}; {@code planner.Placement}, P10), every statement it reduces
-     *  is placed outside any store query (its edition's functions mapped to Pure's own,
-     *  {@code compiler.spec.edition.OutsideAStoreQuery}), all but the queries the test hands legend-engine
-     *  ({@link #stampAroundFrames}). With {@code stamped} false, an ordinary inliner with {@code hook}. */
-    public static UserCallInliner ofTestBody(SpecCompiler specs,
-            java.util.function.@com.legend.base.Nullable BiFunction<TypedSpec, java.util.Set<String>, TypedSpec> hook,
-            boolean stamped) {
-        return new UserCallInliner(specs, hook, false, stamped);
-    }
-
-    /** Whether every statement this inliner reduces is a test body's own code, stamped ({@link #ofTestBody}). */
-    private final boolean testBody;
-
-    /** {@code n}, a test body's reduced statement, with every call of the test's own code stamped as outside any
-     *  store query. Left alone, by shape (never by a node's identity: an untouched subtree and a compiled function's
-     *  body are shared between a query and the test's own code -- the independent audit of 2026-11-26, finding 2):
-     *  <ul>
-     *    <li>a query under its execution context (a {@code from}: a frame's query is wrapped in one, and a test's own
-     *        {@code ->from(...)} is one), and a reference to a frame's CTE;</li>
-     *    <li>a call that hands legend-engine a query and still stands (one that runs a frame, or asks for the query's
-     *        SQL text or its plan), with its arguments;</li>
-     *    <li>a value an earlier {@code let} bound, which was stamped where it was bound. A function value an earlier
-     *        {@code let} holds was NOT ({@link #stampedTestCode}); standing in the test's own code it is stamped
-     *        here, a copy of its own, because its code runs where it is applied.</li>
-     *  </ul>
-     *  A node the walk leaves alone keeps its identity, so a frame's query pasted twice is still one query. */
-    private TypedSpec stampAroundFrames(TypedSpec n) {
-        if (n instanceof com.legend.compiler.spec.typed.TypedFrom
-                || n instanceof com.legend.compiler.spec.typed.TypedFrameRef
-                || n instanceof TypedNativeCall ec
-                        && com.legend.builtin.NativeFn.Handle.handsEngineAQuery(ec.callee().id())) {
-            return n;
-        }
-        if (reducedTerms.containsKey(n) && !holdsCode(n.info().type())) {
-            return n;
-        }
-        return com.legend.compiler.spec.edition.OutsideAStoreQuery.node(n.mapChildren(this::stampAroundFrames),
-                specs.ctx());
-    }
-
-    /** {@code reduced}, the inlined form of a test body's statement {@code written}, stamped as the test's own code
-     *  ({@link #stampAroundFrames}) -- but a FUNCTION VALUE a {@code let} binds is left as it is: its code runs where
-     *  it is applied, and a test writes the query it hands legend-engine this way more often than not
-     *  ({@code let q = {|...}; execute($q, ...)}; the independent audit of 2026-11-26, finding 1). Handed to
-     *  legend-engine it stays the query's; applied by the test's own code it is stamped there. */
-    private TypedSpec stampedTestCode(TypedSpec written, TypedSpec reduced) {
-        return written instanceof TypedLet && holdsCode(reduced.info().type()) ? reduced : stampAroundFrames(reduced);
-    }
+    // (ofTestBody, an inliner placing a test body's own code around its frames outside any store query, and its
+    // stampAroundFrames and stampedTestCode: deleted by piece 2(b)'s spike, 2026-12-06 -- every statement is placed by
+    // the query rule, stampedIfStoreFree, whoever wrote it)
 
     /** Inline every user call in a query body (statements = lets + result). */
     /** The quantified verdict's SOURCE collection reduced with the literal
@@ -234,7 +187,7 @@ public final class UserCallInliner {
     public static UserCallInliner forVerdictSource(SpecCompiler specs,
             java.util.function.@com.legend.base.Nullable BiFunction<TypedSpec,
                     java.util.Set<String>, TypedSpec> hook) {
-        return new UserCallInliner(specs, hook, true, false);
+        return new UserCallInliner(specs, hook, true);
     }
 
     public TypedSpec reduceVerdictSource(TypedSpec source, List<TypedSpec> letPrefix) {
@@ -273,10 +226,6 @@ public final class UserCallInliner {
      *  the value run here, the code it holds runs where it is applied, and the two cannot be told apart in one term. */
     private TypedSpec stampedIfStoreFree(boolean stamp, TypedSpec written, TypedSpec reduced,
             java.util.Set<String> fragments) {
-        if (testBody) {
-            // a test body's statement: stamped around its frames, whatever the query rule would say of it
-            return stampedTestCode(written, reduced);
-        }
         if (!stamp) {
             return reduced;
         }
@@ -385,11 +334,11 @@ public final class UserCallInliner {
      *  ({@code planner.Placement}, P10); in the product it changes nothing (lite's functions mean the same in both
      *  places). A QUERY's statements only: a test
      *  body's statements read frames, whose spliced chains are store queries inside a statement that itself reads no
-     *  store; an inliner made for a test body ({@link #ofTestBody}) stamps every statement around its frames
-     *  instead ({@link #stampAroundFrames}), whatever this flag says. */
+     *  store; an inliner made for a test body (ofTestBody, until piece 2(b)'s spike) stamps every statement around its frames
+     *  instead (its stampAroundFrames until piece 2(b)'s spike), whatever this flag says. */
     public List<TypedSpec> inlineBody(List<TypedSpec> body, @com.legend.base.Nullable Integer statement,
             boolean stampStoreFree) {
-        return inlined(body, statement, stampStoreFree, 0);
+        return inlined(body, statement, stampStoreFree);
     }
 
     /** {@link #inlineBody(List)} for the query a test's {@code execute()} runs, after the test body's own lets before
@@ -400,12 +349,12 @@ public final class UserCallInliner {
      *  {@code asAQuery} ({@link #stampedIfStoreFree}: a {@code let} of the query's own that reads no store is
      *  legend-engine's own Java's). Asked for wherever a door's code can run outside a store query
      *  ({@code planner.Placement}, P10); zero lets and no query rule is {@link #inlineBody(List)}. */
-    public List<TypedSpec> inlineFrameQuery(List<TypedSpec> body, int testLets, boolean asAQuery) {
-        return inlined(body, null, asAQuery, testLets);
+    public List<TypedSpec> inlineFrameQuery(List<TypedSpec> body, boolean asAQuery) {
+        return inlined(body, null, asAQuery);
     }
 
     private List<TypedSpec> inlined(List<TypedSpec> body, @com.legend.base.Nullable Integer statement,
-            boolean stampStoreFree, int testLets) {
+            boolean stampStoreFree) {
         com.legend.base.RunScope.planning("inline a body");
         // QUERY-level lets β-reduce exactly like callee lets — binders die
         // in the one substitution pass. A relation-typed let ($t = #TDS…#)
@@ -427,8 +376,7 @@ public final class UserCallInliner {
                             "only let statements may precede the query expression");
                 }
                 TypedSpec reduced = reduce(let.value(), scope);
-                scope.put(let.name(), i < testLets ? stampedTestCode(let, reduced)
-                        : stampedIfStoreFree(stampStoreFree, let, reduced, fragments));
+                scope.put(let.name(), stampedIfStoreFree(stampStoreFree, let, reduced, fragments));
             }
             // graph-tree args are NOT β-reduced (source spelling is the
             // serialize key) — the resolver reads consumed lets through this

@@ -207,9 +207,11 @@ public final class BodyPlanner {
                     Set<String>, TypedSpec> hook) {
         List<TypedSpec> single = new ArrayList<>(letPrefix);
         single.add(value);
-        var inliner = UserCallInliner.ofTestBody(specs, hook, true);
+        // placed by the query rule, as every statement is (piece 2(b)'s spike, 2026-12-06: a test body's own code
+        // around its frames until then, UserCallInliner.ofTestBody)
+        var inliner = new UserCallInliner(specs, hook);
         List<TypedSpec> body = new ArrayList<>(
-                inliner.inlineBody(single));
+                inliner.inlineBody(single, null, true));
         env.queryLets().putAll(inliner.queryLets());
         return body;
     }
