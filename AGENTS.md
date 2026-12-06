@@ -564,9 +564,10 @@ more (step 9's audit, 2026-11-30):
 - **No package is in two modules** (step 9's S11, 2026-11-30): no package the main code of the core, the test runner or
   compatibility declares is declared by another of the three (`SystemArchitectureTest.noPackageIsInBothTheCoreAndAnotherModule`,
   bitten by `theLockBites`), so no outer module reads the core's package-private members. Main code alone: a test of
-  another module may stand in a core package (a planted class must stand in the package of the rule it bites). The
-  tests' harness subclasses the product's own DuckDB and Postgres dialects for legend-engine's H2 text
-  (`compat.HarnessText`), and the core opens nothing for it. And no TEST of those two modules reaches a part of the
+  another module may stand in a core package (a planted class must stand in the package of the rule it bites). A
+  test's setup text written for H2 is read by the test planner into the product's tree and written by each database's
+  own dialect (`testplan.ForeignSql`; the harness's subclassed dialects, `compat.HarnessText`, deleted by the setup-SQL
+  build, 2026-12-05), and the core opens nothing for it. And no TEST of those two modules reaches a part of the
   core's main code that is not public (`SystemArchitectureTest.noOuterTestReachesTheCoresPackagePrivateCode`, bitten by
   `theOuterTestsLockBites`; reflection and inlined constants are not seen). Their tests' sharing of the core's own test
   helpers (the guards' twins, shared fixtures) is test code sharing test code, outside the rule.
