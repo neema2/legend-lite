@@ -74,6 +74,8 @@ test_suite(
         "//core:data_loads_postgres_test",
         # a toOne()'s check never raised by Postgres's planner (the product fixes' round-4 audit, B2, 2026-12-05)
         "//core:check_planning_postgres_test",
+        # a map over one value, its function over that value, on Postgres (the DataCube direction, 2026-12-06)
+        "//core:map_of_one_postgres_test",
         # the data delivery matrix on the embedded Postgres 16, unprivileged: every door's data kinds and failure cells
         # (A1, 2026-11-10; in no gate suite until the A checkpoint's tenets audit, 12)
         "//compatibility/test-runner:data_delivery_matrix_postgres_test",

@@ -262,6 +262,14 @@ public enum SqlFn {
             PARSE_INT, CAST_INT, CAST_FLOAT, DECIMAL_RAW, PARSE_DATE, ACOS, ASIN, ACOS_IN_DOMAIN, ASIN_IN_DOMAIN,
             ADD_INTERVAL, ADD_INTERVAL_TEMPORAL, STRPTIME, GUID, TIMEZONE, MAKE_DATE, MAKE_TIMESTAMP));
 
+    /** The functions NULL-strict on every dialect by the SQL standard: a NULL operand makes the value NULL. The
+     *  comparisons and the arithmetic of numbers, and no other (string concatenation is not one: Postgres's and
+     *  DuckDB's concat() skip a NULL). A {@code map} over a value that may be empty is written without its null test
+     *  where its function reaches the value through these alone ({@code ListEncodings.lowerMap}, 2026-12-06); when in
+     *  doubt a function is left out, and the test is written. */
+    public static final java.util.Set<SqlFn> NULL_STRICT = java.util.Collections.unmodifiableSet(java.util.EnumSet.of(
+            EQUAL, NOT_EQUAL, LESS, LESS_EQUAL, GREATER, GREATER_EQUAL, PLUS, MINUS, TIMES, NEGATE));
+
     /** The functions that may leave an argument unevaluated on SOME dialect: AND, OR and COALESCE (SQL promises no
      *  order of evaluation), and every function a dialect renders with a branch -- a CASE, ClickHouse's
      *  {@code if}/{@code multiIf} (its short_circuit_function_evaluation), an IIF, an IF or a DECODE -- read from each

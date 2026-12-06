@@ -1,0 +1,98 @@
+// Copyright 2026 Legend Contributors
+// SPDX-License-Identifier: Apache-2.0
+
+package com.legend.exec;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import com.legend.Compiler;
+import com.legend.testbackend.StorelessRuntime;
+import com.legend.testbackend.TestBackend;
+import com.legend.testbackend.TestBackends;
+import com.legend.testing.Lean;
+
+import java.sql.Connection;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+import org.junit.jupiter.api.Test;
+
+/**
+ * PURE'S {@code map} OVER A VALUE THAT MAY BE EMPTY, IN LEAN SQL (2026-12-06; the user's "Pure's map, with lean SQL
+ * from the compiler", the DataCube direction: a blank cell's arithmetic is {@code $x.notional->map(n | $n * 1.1)}).
+ * {@code x->map(v | body)} over one value is {@code CASE WHEN x IS NULL THEN NULL ELSE body[v := x] END}, and the body
+ * alone where it reaches {@code x} only through functions NULL-strict on every dialect (the comparisons and the
+ * arithmetic of numbers: {@code SqlFn.NULL_STRICT}); string concatenation keeps its CASE.
+ *
+ * <p>Measured before (2026-12-06, {@code $r.NOTIONAL->map(n|$n * 1.1)} over a table): DuckDB 149 characters, a CASE
+ * around a one-element list transformed and read back; Postgres 868, an array unnested by six SELECTs (3,127 and 24
+ * nested); H2 refused it ("LIST_GET reached a dialect without a list encoding").
+ */
+class MapOfOneTest {
+
+    /** Three rows: a notional and a rate, each empty once. */
+    static final String ROWS = "#TDS\n id, notional, rate\n 1, 10.0, 2.0\n 2, , 3.0\n 3, 5.0, \n#";
+
+    private static String q(String column) {
+        return "|" + ROWS + "->extend(~a: r|" + column + ")->select(~[id, a])->sort(~id->ascending())";
+    }
+
+    /** Each case: its answer, and whether its SQL keeps the map's null test (a CASE). */
+    record Case(List<List<Object>> rows, boolean keepsTheTest) {
+    }
+
+    static Map<String, Case> cases() {
+        Map<String, Case> cases = new LinkedHashMap<>();
+        cases.put(q("$r.notional->map(n|$n * 1.1)"),
+                new Case(List.of(List.of(1L, 11.0), Arrays.asList(2L, null), List.of(3L, 5.5)), false));
+        cases.put(q("$r.notional->map(n|$r.rate->map(x|$n * $x))"),
+                new Case(List.of(List.of(1L, 20.0), Arrays.asList(2L, null), Arrays.asList(3L, null)), false));
+        cases.put(q("$r.notional->map(n|$n > 6.0)"),
+                new Case(List.of(List.of(1L, true), Arrays.asList(2L, null), List.of(3L, false)), false));
+        cases.put(q("$r.notional->map(n|-$n)"),
+                new Case(List.of(List.of(1L, -10.0), Arrays.asList(2L, null), List.of(3L, -5.0)), false));
+        // a body outside the strict set keeps the test: concatenation skips a NULL on some databases
+        cases.put(q("$r.notional->map(n|'v' + $n->toString())"),
+                new Case(List.of(List.of(1L, "v10.0"), Arrays.asList(2L, null), List.of(3L, "v5.0")), true));
+        cases.put(q("$r.notional->map(n|$n->round())"),
+                new Case(List.of(List.of(1L, 10L), Arrays.asList(2L, null), List.of(3L, 5L)), true));
+        return cases;
+    }
+
+    /** The cases {@code backend} answers otherwise, or writes otherwise: no list, no subquery, the test where due. */
+    static List<String> wrong(TestBackend backend) throws Exception {
+        List<String> wrong = new ArrayList<>();
+        String model = backend.withStorelessRuntime("");
+        for (Map.Entry<String, Case> c : cases().entrySet()) {
+            String sql = Compiler.query(Compiler.compileModel(model), c.getKey()).plan(StorelessRuntime.RUNTIME).sql()
+                    .replace('\n', ' ');
+            String body = sql.substring(0, sql.indexOf(" FROM ("));
+            if (body.indexOf("SELECT", 1) >= 0 || body.toLowerCase(java.util.Locale.ROOT).contains("list_")
+                    || body.contains("ARRAY") || body.contains(" IS NULL THEN NULL") != c.getValue().keepsTheTest()) {
+                wrong.add(backend.type() + ": " + c.getKey() + " wrote " + body);
+            }
+            try (Connection connection = backend.open()) {
+                List<List<Object>> rows = Lean.run(model, c.getKey(), StorelessRuntime.RUNTIME, connection).rows();
+                if (!c.getValue().rows().equals(rows)) {
+                    wrong.add(backend.type() + ": " + c.getKey() + " -> " + rows);
+                }
+            } catch (RuntimeException e) {
+                wrong.add(backend.type() + ": " + c.getKey() + " -> " + e.getClass().getSimpleName() + ": "
+                        + String.valueOf(e.getMessage()).lines().findFirst().orElse(""));
+            }
+        }
+        return wrong;
+    }
+
+    @Test
+    void aMapOverOneValueIsItsFunctionOverThatValue() throws Exception {
+        List<String> wrong = new ArrayList<>();
+        for (TestBackend backend : TestBackends.inProcess()) {
+            wrong.addAll(wrong(backend));
+        }
+        assertEquals(List.of(), wrong, "every case on every database");
+    }
+}
