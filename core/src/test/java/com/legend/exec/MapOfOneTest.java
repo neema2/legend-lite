@@ -109,6 +109,44 @@ class MapOfOneTest {
         return wrong;
     }
 
+    /** Maps over a value drawn afresh, each reading its parameter twice: Pure binds the element once, so the two
+     *  reads are one value (the final audit's F2, 2026-12-06: the lean form wrote the draw at each read). */
+    static final Map<String, java.util.function.Predicate<Object>> DRAWN_ONCE = Map.of(
+            "|random()->map(v|$v - $v)", v -> Double.valueOf(0.0).equals(v),
+            "|generateGuid()->map(g|$g + '|' + $g)", v -> v instanceof String t
+                    && t.substring(0, t.indexOf('|')).equals(t.substring(t.indexOf('|') + 1)));
+
+    /** The maps of {@link #DRAWN_ONCE} {@code backend} answers otherwise. Where lite's dialect does not write the list
+     *  form yet (H2: "reached a dialect without a list encoding", as on main) it refuses by name, never answers two
+     *  draws. */
+    static List<String> drawnTwice(TestBackend backend) throws Exception {
+        List<String> wrong = new ArrayList<>();
+        String model = backend.withStorelessRuntime("");
+        for (Map.Entry<String, java.util.function.Predicate<Object>> c : DRAWN_ONCE.entrySet()) {
+            try (Connection connection = backend.open()) {
+                List<List<Object>> rows = Lean.run(model, c.getKey(), StorelessRuntime.RUNTIME, connection).rows();
+                if (rows.size() != 1 || !c.getValue().test(rows.get(0).get(0))) {
+                    wrong.add(backend.type() + ": " + c.getKey() + " -> " + rows);
+                }
+            } catch (RuntimeException e) {
+                if (!String.valueOf(e.getMessage()).contains("without a list encoding")) {
+                    wrong.add(backend.type() + ": " + c.getKey() + " -> " + e.getClass().getSimpleName() + ": "
+                            + String.valueOf(e.getMessage()).lines().findFirst().orElse(""));
+                }
+            }
+        }
+        return wrong;
+    }
+
+    @Test
+    void aMapOverAValueDrawnAfreshBindsItOnce() throws Exception {
+        List<String> wrong = new ArrayList<>();
+        for (TestBackend backend : TestBackends.inProcess()) {
+            wrong.addAll(drawnTwice(backend));
+        }
+        assertEquals(List.of(), wrong, "every case on every database");
+    }
+
     @Test
     void aMapOverOneValueIsItsFunctionOverThatValue() throws Exception {
         List<String> wrong = new ArrayList<>();

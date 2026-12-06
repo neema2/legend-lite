@@ -22,4 +22,9 @@ class MapOfOnePostgresTest {
     void aMapOverOneValueIsItsFunctionOverThatValue() throws Exception {
         assertEquals(List.of(), MapOfOneTest.wrong(TestBackends.of(DatabaseType.Postgres)), "every case");
     }
+
+    @Test
+    void aMapOverAValueDrawnAfreshBindsItOnce() throws Exception {
+        assertEquals(List.of(), MapOfOneTest.drawnTwice(TestBackends.of(DatabaseType.Postgres)), "every case");
+    }
 }

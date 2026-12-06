@@ -3843,16 +3843,26 @@ public final class Lowerer {
             // channel took the whole map and refused the lag in it.
             case TypedMap m when ListEncodings.ofOne(m) -> {
                 SqlExpr x = windowScalar(m.source(), base, over, bound);
+                if (ListEncodings.drawsWithin(x)) {
+                    // a source drawn afresh is bound once by the list form alone (ListEncodings.drawsWithin)
+                    return outsideTheWindowArms(body, base, bound);
+                }
                 Map<String, SqlExpr> inner = new HashMap<>(bound);
                 inner.put(m.mapper().parameters().get(0), x);
                 return ListEncodings.ofOne(x, m.source().info().multiplicity().requireBounded("lowering").lower() == 0,
                         windowScalar(LambdaBinding.last(m.mapper()), base, over, inner));
             }
             default -> {
-                return scalar(body, (v, name) -> name == null && v != null && bound.containsKey(v) ? bound.get(v)
-                        : resolveOrThrow(base, name));
+                return outsideTheWindowArms(body, base, bound);
             }
         }
+    }
+
+    /** {@code body} on the scalar channel, each name {@code bound} holds read as what it is bound to: what
+     *  {@code windowScalar} writes for a body none of its arms takes. */
+    private SqlExpr outsideTheWindowArms(TypedSpec body, SqlSelect base, Map<String, SqlExpr> bound) {
+        return scalar(body, (v, name) -> name == null && v != null && bound.containsKey(v) ? bound.get(v)
+                : resolveOrThrow(base, name));
     }
 
     /** A CASE whose ELSE is a CASE, as one CASE of both's WHENs: {@code CASE WHEN a THEN x ELSE CASE WHEN b THEN y

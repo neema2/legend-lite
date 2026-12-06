@@ -138,7 +138,7 @@ final class ListEncodings {
         // value (one object, an array in SQL) does not have
         List<com.legend.compiler.spec.typed.TypedSpec> body = m.mapper().body();
         boolean manyValued = body.get(body.size() - 1).info().multiplicity().requireBounded("lowering").isMany();
-        if (ofOne(m) && !(mSrc instanceof SqlExpr.TaggedList)) {
+        if (ofOne(m) && !(mSrc instanceof SqlExpr.TaggedList) && !drawsWithin(mSrc)) {
             return mapOfOne(lw, m.mapper(), mSrc, mult.requireBounded("lowering").lower() == 0, columns);
         }
         return map(mSrc,
@@ -196,6 +196,23 @@ final class ListEncodings {
         }
         return new SqlExpr.Case(List.of(new SqlExpr.Case.When(SqlExpr.Call.of(SqlFn.IS_NULL, x),
                 new SqlExpr.NullLit())), body, SqlExpr.Reason.OPERATOR);
+    }
+
+    /** Whether {@code x} draws afresh where it is written ({@link SqlFn#drawsAfresh}: {@code random()},
+     *  {@code generateGuid()}) anywhere under it: a map over such a value is NOT the lean form, which writes {@code x} at
+     *  each read of the parameter and so would draw again at each ({@code random()->map(v | $v - $v)} not 0), where
+     *  Pure's map binds the element once -- the rule {@code UserCallInliner.readOnce} holds for a let. Such a map keeps
+     *  the list form, which binds it once (the final audit's F2, 2026-12-06; main's answer). */
+    static boolean drawsWithin(SqlExpr x) {
+        if (Fold.nondeterministic(x)) {
+            return true;
+        }
+        for (SqlExpr c : x.children()) {
+            if (drawsWithin(c)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** Whether {@code e} raises ({@link SqlExpr#raisesItself}) anywhere outside its reads of {@code x}: a raise
