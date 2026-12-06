@@ -6,6 +6,7 @@
 
 import { fn, lambda, lit, property, variable, type Lambda, type ValueSpecification } from '../../pure-protocol/src/index.ts';
 import { inPlaceCommand } from './box-columns.ts';
+import { mapEmptyReads } from './empty-reads.ts';
 import type { GridCommand } from './grid-commands.ts';
 import { CubeRefusal, type DerivedColumn } from './snapshot.ts';
 import { CLEAN_SUFFIX, PUNCTUATION, SPACES, type Cleansing, type RegexMode, type TextTool } from './text-tools.ts';
@@ -13,7 +14,9 @@ import { CLEAN_SUFFIX, PUNCTUATION, SPACES, type Cleansing, type RegexMode, type
 const x = (): ValueSpecification => variable('x');
 const col = (name: string): ValueSpecification => property(x(), name);
 const one = (name: string): ValueSpecification => fn('toOne', col(name));
-const row = (body: ValueSpecification): Lambda => lambda(['x'], body);
+/** A row's column: each value it reads with toOne read with Pure's map, so an empty one is an empty result
+ *  (empty-reads.ts; toOne raises on it, 2026-12-06). */
+const row = (body: ValueSpecification): Lambda => mapEmptyReads(lambda(['x'], body));
 
 /** What is wrong with a tool's settings, in words, if anything. */
 export function textToolProblem(t: TextTool): string | undefined {

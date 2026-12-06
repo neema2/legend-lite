@@ -62,7 +62,7 @@ function spike::zscores<T,L,A,V,O>(t: Relation<T>[1], line: ColSpec<L⊆T>[1], d
 {
   $t->rename($line, ~ts_l)->rename($date, ~ts_d)->rename($value, ~ts_v)
     ->extend(over(~ts_l, [~ts_d->ascending()], rows(1 - $w, 0)), ~[ts_m:{p,f,r|$r.ts_v}:y|$y->average(), ts_s:{p,f,r|$r.ts_v}:y|$y->stdDevSample(), ts_n:{p,f,r|$r.ts_v}:y|$y->count()])
-    ->extend(~ts_o:x|if(($x.ts_n->toOne() < $w) || ($x.ts_s->toOne() == 0), |[], |($x.ts_v->toOne() - $x.ts_m->toOne()) / $x.ts_s->toOne()))
+    ->extend(~ts_o:x|if(($x.ts_n < $w) || ($x.ts_s == 0), |[], |$x.ts_v->map(ts_v|$x.ts_m->map(ts_m|$x.ts_s->map(ts_s|($ts_v - $ts_m) / $ts_s)))))
     ->without(~[ts_m, ts_s, ts_n])
     ->rename(~ts_l, $line)->rename(~ts_d, $date)->rename(~ts_v, $value)->rename(~ts_o, $out)
 }
@@ -72,8 +72,8 @@ function spike::bollinger<T,L,A,V,O1,O2,O3>(t: Relation<T>[1], line: ColSpec<L�
 {
   $t->rename($line, ~ts_l)->rename($date, ~ts_d)->rename($value, ~ts_v)
     ->extend(over(~ts_l, [~ts_d->ascending()], rows(1 - $w, 0)), ~[ts_m:{p,f,r|$r.ts_v}:y|if($y->count() < $w, |[], |$y->average()), ts_s:{p,f,r|$r.ts_v}:y|if(($y->count() < $w) || ($y->count() < 2), |[], |$y->stdDevSample())])
-    ->extend(~[ts_lo:x|$x.ts_m->toOne() - $k * $x.ts_s->toOne(), ts_hi:x|$x.ts_m->toOne() + $k * $x.ts_s->toOne()])
-    ->extend(~ts_wd:x|$x.ts_hi->toOne() - $x.ts_lo->toOne())
+    ->extend(~[ts_lo:x|$x.ts_m->map(ts_m|$x.ts_s->map(ts_s|$ts_m - $k * $ts_s)), ts_hi:x|$x.ts_m->map(ts_m|$x.ts_s->map(ts_s|$ts_m + $k * $ts_s))])
+    ->extend(~ts_wd:x|$x.ts_hi->map(ts_hi|$x.ts_lo->map(ts_lo|$ts_hi - $ts_lo)))
     ->rename(~ts_l, $line)->rename(~ts_d, $date)->rename(~ts_v, $value)->rename(~ts_lo, $lower)->rename(~ts_hi, $upper)->rename(~ts_wd, $width)
 }
 
@@ -83,7 +83,7 @@ function spike::index<T,L,A,V,O>(t: Relation<T>[1], line: ColSpec<L⊆T>[1], dat
   $t->rename($line, ~ts_l)->rename($date, ~ts_d)->rename($value, ~ts_v)
     ->extend(over(~ts_l, [~ts_d->ascending()], rows(unbounded(), unbounded())), ~ts_f:{p,f,r|if($r.ts_v->isNotEmpty(), |$r.ts_d, |[])}:y|$y->min())
     ->extend(over(~ts_l, [~ts_d->ascending()], rows(unbounded(), unbounded())), ~ts_b:{p,f,r|if($r.ts_d == $r.ts_f, |$r.ts_v, |[])}:y|$y->max())
-    ->extend(~ts_o:x|if($x.ts_b->toOne() == 0, |[], |$x.ts_v->toOne() / $x.ts_b->toOne() * $initial))
+    ->extend(~ts_o:x|if($x.ts_b == 0, |[], |$x.ts_v->map(ts_v|$x.ts_b->map(ts_b|$ts_v / $ts_b * $initial))))
     ->rename(~ts_l, $line)->rename(~ts_d, $date)->rename(~ts_v, $value)->rename(~ts_o, $out)
 }
 
@@ -94,7 +94,7 @@ function spike::correlation<T,L,A,X,Y,O>(t: Relation<T>[1], line: ColSpec<L⊆T>
   $t->rename($line, ~ts_l)->rename($date, ~ts_d)->rename($x, ~ts_x)->rename($y, ~ts_y)
     ->extend(~[ts_px:r|if($r.ts_y->isEmpty(), |[], |$r.ts_x), ts_py:r|if($r.ts_x->isEmpty(), |[], |$r.ts_y)])
     ->extend(over(~ts_l, [~ts_d->ascending()], rows(1 - $w, 0)), ~[ts_c:{p,f,r|rowMapper($r.ts_px, $r.ts_py)}:c|$c->corr(), ts_n:{p,f,r|$r.ts_px}:y|$y->count()])
-    ->extend(~ts_o:x|if(($x.ts_n->toOne() < $w) || ($x.ts_n->toOne() < 2), |[], |$x.ts_c))
+    ->extend(~ts_o:x|if(($x.ts_n < $w) || ($x.ts_n < 2), |[], |$x.ts_c))
     ->rename(~ts_l, $line)->rename(~ts_d, $date)->rename(~ts_x, $x)->rename(~ts_y, $y)->rename(~ts_o, $out)
 }
 
@@ -115,10 +115,10 @@ function spike::percentiles<T,L,A,V,O>(t: Relation<T>[1], line: ColSpec<L⊆T>[1
     ->extend(over(~ts_l, [~ts_d->ascending()], rows(1 - $w, 0)), ~ts_n:{p,f,r|$r.ts_v}:y|$y->count());
   let pairs = $base->select(~[ts_l, ts_rn, ts_v])
     ->join($base->select(~[ts_l, ts_rn, ts_v])->rename(~ts_l, ~ts_ol)->rename(~ts_rn, ~ts_orn)->rename(~ts_v, ~ts_ov), meta::pure::functions::relation::JoinKind.INNER, {a,b|($a.ts_l == $b.ts_ol) && ($b.ts_orn > ($a.ts_rn - $w)) && ($b.ts_orn <= $a.ts_rn)})
-    ->groupBy(~[ts_l, ts_rn], ~[ts_lt:x|if($x.ts_ov->toOne() < $x.ts_v->toOne(), |1, |[]):y|$y->count(), ts_le:x|if($x.ts_ov->toOne() <= $x.ts_v->toOne(), |1, |[]):y|$y->count(), ts_c:x|$x.ts_ov:y|$y->count()])
+    ->groupBy(~[ts_l, ts_rn], ~[ts_lt:x|if($x.ts_ov < $x.ts_v, |1, |[]):y|$y->count(), ts_le:x|if($x.ts_ov <= $x.ts_v, |1, |[]):y|$y->count(), ts_c:x|$x.ts_ov:y|$y->count()])
     ->rename(~ts_l, ~ts_gl)->rename(~ts_rn, ~ts_grn);
   $base->join($pairs, meta::pure::functions::relation::JoinKind.LEFT, {a,b|($a.ts_l == $b.ts_gl) && ($a.ts_rn == $b.ts_grn)})
-    ->extend(~ts_o:x|if($x.ts_v->isEmpty() || ($x.ts_c->toOne() == 0) || ($x.ts_n->toOne() < $w), |[], |($x.ts_lt->toOne() + $x.ts_le->toOne()) / (2 * $x.ts_c->toOne()) * 100))
+    ->extend(~ts_o:x|if($x.ts_v->isEmpty() || ($x.ts_c == 0) || ($x.ts_n < $w), |[], |($x.ts_lt->toOne() + $x.ts_le->toOne()) / (2 * $x.ts_c->toOne()) * 100))
     ->rename(~ts_l, $line)->rename(~ts_d, $date)->rename(~ts_v, $value)->rename(~ts_o, $out);
 }
 
@@ -126,13 +126,13 @@ function spike::percentiles<T,L,A,V,O>(t: Relation<T>[1], line: ColSpec<L⊆T>[1
 function spike::meanOver<T,L,A,V,O>(t: Relation<T>[1], line: ColSpec<L⊆T>[1], date: ColSpec<A⊆T>[1], value: ColSpec<V⊆T>[1], n: Integer[1], unit: meta::pure::functions::date::DurationUnit[1], out: ColSpec<O>[1]): Relation<Any>[1]
 {
   let base = $t->rename($line, ~ts_l)->rename($date, ~ts_d)->rename($value, ~ts_v);
-  let windows = $base->select(~[ts_l, ts_d])->extend(~ts_from:x|$x.ts_d->toOne()->adjust(0 - $n, $unit))
+  let windows = $base->select(~[ts_l, ts_d])->extend(~ts_from:x|$x.ts_d->map(ts_d|$ts_d->adjust(0 - $n, $unit)))
     ->join($base->select(~[ts_l, ts_d, ts_v])->rename(~ts_l, ~ts_ol)->rename(~ts_d, ~ts_od), meta::pure::functions::relation::JoinKind.INNER, {a,b|($a.ts_l == $b.ts_ol) && ($b.ts_od > $a.ts_from) && ($b.ts_od <= $a.ts_d)})
     ->groupBy(~[ts_l, ts_d], ~ts_m:x|$x.ts_v:y|$y->average())
     ->rename(~ts_l, ~ts_gl)->rename(~ts_d, ~ts_gd);
   $base->join($windows, meta::pure::functions::relation::JoinKind.LEFT, {a,b|($a.ts_l == $b.ts_gl) && ($a.ts_d == $b.ts_gd)})
     ->extend(over(~ts_l, [~ts_d->ascending()], rows(unbounded(), unbounded())), ~ts_first:{p,f,r|if($r.ts_v->isNotEmpty(), |$r.ts_d, |[])}:y|$y->min())
-    ->extend(~ts_o:x|if($x.ts_d->toOne() < $x.ts_first->toOne()->adjust($n, $unit), |[], |$x.ts_m))
+    ->extend(~ts_o:x|$x.ts_first->map(ts_first|if($x.ts_d < $ts_first->adjust($n, $unit), |[], |$x.ts_m)))
     ->rename(~ts_l, $line)->rename(~ts_d, $date)->rename(~ts_v, $value)->rename(~ts_o, $out);
 }
 
@@ -140,7 +140,7 @@ function spike::meanOver<T,L,A,V,O>(t: Relation<T>[1], line: ColSpec<L⊆T>[1], 
 function spike::lagBack<T,L,A,V,O>(t: Relation<T>[1], line: ColSpec<L⊆T>[1], date: ColSpec<A⊆T>[1], value: ColSpec<V⊆T>[1], n: Integer[1], unit: meta::pure::functions::date::DurationUnit[1], out: ColSpec<O>[1]): Relation<Any>[1]
 {
   let base = $t->rename($line, ~ts_l)->rename($date, ~ts_d)->rename($value, ~ts_v);
-  $base->extend(~ts_at:x|$x.ts_d->toOne()->adjust(0 - $n, $unit))
+  $base->extend(~ts_at:x|$x.ts_d->map(ts_d|$ts_d->adjust(0 - $n, $unit)))
     ->asOfJoin($base->filter(x|$x.ts_v->isNotEmpty())->select(~[ts_l, ts_d, ts_v])->rename(~ts_l, ~ts_bl)->rename(~ts_d, ~ts_bd)->rename(~ts_v, ~ts_o), {a,b|$a.ts_at >= $b.ts_bd}, {a,b|$a.ts_l == $b.ts_bl})
     ->rename(~ts_l, $line)->rename(~ts_d, $date)->rename(~ts_v, $value)->rename(~ts_o, $out);
 }
@@ -150,7 +150,7 @@ function spike::maxDrawdownOf<T,L,A,V,O>(t: Relation<T>[1], line: ColSpec<L⊆T>
 {
   $t->rename($line, ~ts_l)->rename($date, ~ts_d)->rename($value, ~ts_v)
     ->extend(over(~ts_l, [~ts_d->ascending()], rows(unbounded(), 0)), ~ts_pk:{p,f,r|$r.ts_v}:y|$y->max())
-    ->extend(~ts_dd:x|if($x.ts_pk->toOne() == 0, |[], |$x.ts_v->toOne() / $x.ts_pk->toOne() - 1))
+    ->extend(~ts_dd:x|if($x.ts_pk == 0, |[], |$x.ts_v->map(ts_v|$x.ts_pk->map(ts_pk|$ts_v / $ts_pk - 1))))
     ->groupBy(~[ts_l], ~ts_o:x|$x.ts_dd:y|$y->min())
     ->rename(~ts_l, $line)->rename(~ts_o, $out)
 }
@@ -159,8 +159,8 @@ function spike::maxDrawdownOf<T,L,A,V,O>(t: Relation<T>[1], line: ColSpec<L⊆T>
 function spike::consecutive<T,L,A,V,O>(t: Relation<T>[1], line: ColSpec<L⊆T>[1], date: ColSpec<A⊆T>[1], value: ColSpec<V⊆T>[1], out: ColSpec<O>[1]): Relation<Any>[1]
 {
   $t->rename($line, ~ts_l)->rename($date, ~ts_d)->rename($value, ~ts_v)
-    ->extend(~ts_yes:x|if($x.ts_v->isNotEmpty() && ($x.ts_v->toOne() > 0), |1, |0))
-    ->extend(~ts_no:x|1 - $x.ts_yes->toOne())
+    ->extend(~ts_yes:x|if($x.ts_v->isNotEmpty() && ($x.ts_v > 0), |1, |0))
+    ->extend(~ts_no:x|$x.ts_yes->map(ts_yes|1 - $ts_yes))
     ->extend(over(~ts_l, [~ts_d->ascending()], rows(unbounded(), 0)), ~ts_grp:{p,f,r|$r.ts_no}:y|$y->plus())
     ->extend(over(~[ts_l, ts_grp], [~ts_d->ascending()], rows(unbounded(), 0)), ~ts_o:{p,f,r|$r.ts_yes}:y|$y->plus())
     ->rename(~ts_l, $line)->rename(~ts_d, $date)->rename(~ts_v, $value)->rename(~ts_o, $out)
@@ -173,18 +173,18 @@ function spike::ema<T,L,A,V,O>(t: Relation<T>[1], line: ColSpec<L⊆T>[1], date:
     ->extend(over(~ts_l, [~ts_d->ascending()], rows(unbounded(), 0)), ~ts_cnt:{p,f,r|$r.ts_v}:y|$y->count())
     ->extend(~ts_k:x|if($x.ts_v->isEmpty() || (($x.ts_cnt->toOne() - 1) < 0), |[], |$x.ts_cnt->toOne() - 1))
     ->extend(~ts_w:x|ceiling((-60.0 * log(2.0)) / log($decay)))
-    ->extend(~ts_blk:x|floor($x.ts_k->toOne() / $x.ts_w->toOne()))
-    ->extend(~ts_pos:x|$x.ts_k->toOne() - ($x.ts_blk->toOne() * $x.ts_w->toOne()))
-    ->extend(~ts_x:x|if($x.ts_k->toOne() == 0, |$x.ts_v->toOne() / (1.0 - $decay), |$x.ts_v))
-    ->extend(~ts_u:x|$x.ts_x->toOne() * pow($decay, 0 - $x.ts_pos->toOne()))
+    ->extend(~ts_blk:x|$x.ts_k->map(ts_k|$x.ts_w->map(ts_w|floor($ts_k / $ts_w))))
+    ->extend(~ts_pos:x|$x.ts_k->map(ts_k|$x.ts_blk->map(ts_blk|$x.ts_w->map(ts_w|$ts_k - ($ts_blk * $ts_w)))))
+    ->extend(~ts_x:x|if($x.ts_k == 0, |$x.ts_v->map(ts_v|$ts_v / (1.0 - $decay)), |$x.ts_v))
+    ->extend(~ts_u:x|$x.ts_x->map(ts_x|$x.ts_pos->map(ts_pos|$ts_x * pow($decay, 0 - $ts_pos))))
     ->extend(over(~[ts_l, ts_blk], [~ts_d->ascending()], rows(unbounded(), 0)), ~ts_s:{p,f,r|$r.ts_u}:y|$y->plus())
-    ->extend(~ts_in:x|((1.0 - $decay) * pow($decay, $x.ts_pos->toOne())) * $x.ts_s->toOne())
+    ->extend(~ts_in:x|$x.ts_pos->map(ts_pos|$x.ts_s->map(ts_s|((1.0 - $decay) * pow($decay, $ts_pos)) * $ts_s)))
     ->extend(over(~[ts_l, ts_blk], [~ts_d->ascending()], rows(unbounded(), unbounded())), ~ts_t:{p,f,r|$r.ts_u}:y|$y->plus())
     ->extend(~ts_has:x|if($x.ts_k->isEmpty(), |0, |1))
     ->extend(over(~[ts_l, ts_has], [~ts_d->ascending()]), ~ts_before:{p,f,r|$p->lag($r).ts_t})
-    ->extend(~ts_c0:x|if($x.ts_pos->toOne() == 0, |$x.ts_before, |[]))
+    ->extend(~ts_c0:x|if($x.ts_pos == 0, |$x.ts_before, |[]))
     ->extend(over(~[ts_l, ts_blk], [~ts_d->ascending()], rows(unbounded(), unbounded())), ~ts_car:{p,f,r|$r.ts_c0}:y|$y->max())
-    ->extend(~ts_o:x|if($x.ts_k->isEmpty(), |[], |if($x.ts_car->isEmpty(), |$x.ts_in, |$x.ts_in->toOne() + (pow($decay, $x.ts_pos->toOne() + 1) * (((1.0 - $decay) * pow($decay, $x.ts_w->toOne() - 1)) * $x.ts_car->toOne())))))
+    ->extend(~ts_o:x|if($x.ts_k->isEmpty(), |[], |if($x.ts_car->isEmpty(), |$x.ts_in, |$x.ts_in->map(ts_in|$x.ts_pos->map(ts_pos|$x.ts_w->map(ts_w|$ts_in + (pow($decay, $ts_pos + 1) * (((1.0 - $decay) * pow($decay, $ts_w - 1)) * $x.ts_car->toOne()))))))))
     ->rename(~ts_l, $line)->rename(~ts_d, $date)->rename(~ts_v, $value)->rename(~ts_o, $out)
 }
 
@@ -192,7 +192,7 @@ function spike::ema<T,L,A,V,O>(t: Relation<T>[1], line: ColSpec<L⊆T>[1], date:
 function spike::returnsOf<T,L,A,V,O>(t: Relation<T>[1], line: ColSpec<L⊆T>[1], date: ColSpec<A⊆T>[1], value: ColSpec<V⊆T>[1], type: String[1], out: ColSpec<O>[1]): Relation<Any>[1]
 {
   $t->rename($line, ~ts_l)->rename($date, ~ts_d)->rename($value, ~ts_v)
-    ->extend(over(~ts_l, [~ts_d->ascending()]), ~ts_o:{p,f,r|if($type == 'log', |log($r.ts_v->toOne()) - log($p->lag($r).ts_v->toOne()), |$r.ts_v->toOne() / $p->lag($r).ts_v->toOne() - 1)})
+    ->extend(over(~ts_l, [~ts_d->ascending()]), ~ts_o:{p,f,r|$r.ts_v->map(ts_v|$p->lag($r).ts_v->map(prev_ts_v|if($type == 'log', |log($ts_v) - log($prev_ts_v), |$ts_v / $prev_ts_v - 1)))})
     ->rename(~ts_l, $line)->rename(~ts_d, $date)->rename(~ts_v, $value)->rename(~ts_o, $out)
 }
 

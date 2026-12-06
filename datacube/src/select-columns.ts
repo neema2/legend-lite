@@ -1,7 +1,7 @@
 // SELECT (docs/DATACUBE_FLOW_MODE_2026_10_24.md M1, Alteryx's Select): the columns a box hands on, the names it hands
 // them on by, and the types -- said as the grid's own settings and columns: a column left out is hidden; a column
 // renamed has a display name of its own, which a flow's box hands on as the relation's `rename` (box-columns.ts,
-// join-open.ts inputRows); a column retyped is a calculated column of its conversion (`$x.price->toOne()->parseInteger()`,
+// join-open.ts inputRows); a column retyped is a calculated column of its conversion (`$x.price->map(price | $price->parseInteger())`,
 // named `price__Integer`), its column hidden and it given the column's name to be handed on by -- so the box after it
 // reads `price`, a whole number; the order it hands them on in is its column order (box-columns.ts boxOrder), a retyped
 // column's conversion in the column's place. One step of commands; what a box says is read back off them (`retypesOf`,
@@ -14,6 +14,7 @@
 import { fn, lambda, property, variable, type ValueSpecification } from '../../pure-protocol/src/index.ts';
 import { familyOf, plainType, type TypeFamily } from '../../engine-client/src/types.ts';
 import { handedOn } from './box-columns.ts';
+import { mapEmptyReads, toOneReads } from './empty-reads.ts';
 import type { GridCommand } from './grid-commands.ts';
 import { CubeRefusal, rowColumns, type CubeShape, type CubeSnapshot, type DerivedColumn } from './snapshot.ts';
 
@@ -48,8 +49,10 @@ const retypeName = (column: string, to: Retype): string => `${column}__${to}`;
 /** The columns a grid's Select has retyped, read off its calculated columns: a conversion of one column, named for it. */
 export function retypesOf(derived: readonly DerivedColumn[]): { readonly name: string; readonly column: string; readonly to: Retype }[] {
   return derived.flatMap((d) => {
-    const param = d.lambda?.parameters[0]?.name;
-    const body = d.lambda?.body;
+    // its conversion read as `$x.c->toOne()->parseInteger()`, written as Pure's map (empty-reads.ts)
+    const l = d.lambda === undefined ? undefined : toOneReads(d.lambda);
+    const param = l?.parameters[0]?.name;
+    const body = l?.body;
     if (param === undefined || body?.length !== 1 || d.window !== undefined || d.unnest === true) return [];
     const call = body[0]!;
     const to = call._type === 'func' && call.parameters.length === 1 ? MADE.get(call.function) : undefined;
@@ -145,7 +148,8 @@ export function selectCommands(s: CubeSnapshot, t: Selection): GridCommand[] {
     const fnName = CONVERSIONS[familyOf(typeOf.get(c)) ?? 'any']![to]!;
     const body: ValueSpecification = fn(fnName, fn('toOne', property(variable('x'), c)));
     commands.push({ kind: 'calculate', level: 'row', column: {
-      name, lambda: lambda(['x'], body), kind: NUMBERS.has(to) ? 'measure' : 'dimension',
+      // the value read with Pure's map: an empty one stays empty (empty-reads.ts; toOne raises on it, 2026-12-06)
+      name, lambda: mapEmptyReads(lambda(['x'], body)), kind: NUMBERS.has(to) ? 'measure' : 'dimension',
     } });
   }
   if (t.order !== undefined) {

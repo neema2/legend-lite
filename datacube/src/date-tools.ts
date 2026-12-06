@@ -14,6 +14,7 @@
 import { collection, fn, lambda, lit, property, variable, type ValueSpecification } from '../../pure-protocol/src/index.ts';
 import type { GridCommand } from './grid-commands.ts';
 import { CubeRefusal, type DerivedColumn } from './snapshot.ts';
+import { mapEmptyReads, toOneReads } from './empty-reads.ts';
 
 /** A date's part, as the tool offers it. */
 export type DatePart = 'year' | 'month' | 'day' | 'week' | 'hour';
@@ -71,13 +72,16 @@ export function dateToolCommands(t: DateTool): GridCommand[] {
     ? fn(PART_FUNCTION[t.part], TAKES_EMPTY.has(t.part) ? value : fn('toOne', value))
     : t.kind === 'dateParse' ? fn(READERS[`${t.time}`], value, lit.string(t.format))
       : fn('format', lit.string(`%t{${t.format}}`), collection([value]));
-  return [{ kind: 'calculate', level: 'row', column: { name: t.name.trim(), lambda: lambda(['x'], body), kind: 'dimension' } }];
+  // a value it reads with toOne read with Pure's map: an empty date's part is empty (empty-reads.ts, 2026-12-06)
+  return [{ kind: 'calculate', level: 'row', column: { name: t.name.trim(), lambda: mapEmptyReads(lambda(['x'], body)), kind: 'dimension' } }];
 }
 
 /** What a column made by a date tool does, read off its expression: a part of a column, or a column read by a format. */
 export function dateToolOf(d: DerivedColumn): { readonly says: string } | undefined {
-  const param = d.lambda?.parameters[0]?.name;
-  const body = d.lambda?.body;
+  // read as `$x.c->toOne()`, written as Pure's map (empty-reads.ts)
+  const l = d.lambda === undefined ? undefined : toOneReads(d.lambda);
+  const param = l?.parameters[0]?.name;
+  const body = l?.body;
   if (param === undefined || body?.length !== 1) return undefined;
   const call = body[0]!;
   if (call._type !== 'func') return undefined;

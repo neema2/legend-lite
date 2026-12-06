@@ -722,14 +722,17 @@ describe('the full filter vocabulary', () => {
     // ("Can't find a match for function 'toLower(Varchar(32)[0..1])'")
     // and nine of these operators were unusable there until this
     // call went in -- which is exactly where upstream puts it
-    // (DataCubeQueryFilterOperation__EqualCaseInsensitive).
+    // (DataCubeQueryFilterOperation__EqualCaseInsensitive). Guarded by
+    // `isNotEmpty()` first (2026-12-06): `toOne` of an empty value
+    // raises Pure's error, and an empty value matches nothing, as the
+    // case-sensitive operators' column does.
     //
     // And `toLower('EMEA')` rather than `'emea'` for EQUAL: the
     // lowering rule is then the engine's, not JavaScript's, and they
     // are not the same rule.
     assert.equal(
       (await cond('equalCaseInsensitive', { value: 'EMEA' })),
-      "x|$x.region->toOne()->toLower() == toLower('EMEA')",
+      "x|$x.region->isNotEmpty() && ($x.region->toOne()->toLower() == toLower('EMEA'))",
     );
     // BUT NOT for contains/startsWith/endsWith, which pre-lower.
     // Measured against a running legend-engine 4.138.5: with
@@ -741,15 +744,15 @@ describe('the full filter vocabulary', () => {
     // and the differential (verify:engine:diff) is what found it.
     assert.equal(
       (await cond('containsCaseInsensitive', { value: 'Em' })),
-      "x|$x.region->toOne()->toLower()->meta::pure::functions::string::contains('em')",
+      "x|$x.region->isNotEmpty() && $x.region->toOne()->toLower()->meta::pure::functions::string::contains('em')",
     );
     assert.equal(
       (await cond('startsWithCaseInsensitive', { value: 'LAT' })),
-      "x|$x.region->toOne()->toLower()->startsWith('lat')",
+      "x|$x.region->isNotEmpty() && $x.region->toOne()->toLower()->startsWith('lat')",
     );
     assert.equal(
       (await cond('endsWithCaseInsensitive', { value: 'MEA' })),
-      "x|$x.region->toOne()->toLower()->endsWith('mea')",
+      "x|$x.region->isNotEmpty() && $x.region->toOne()->toLower()->endsWith('mea')",
     );
     // EXCEPT IN AN `in` LIST, which takes literals and nothing else:
     // the engine asserts "IN is supported only for literal values or
@@ -757,11 +760,11 @@ describe('the full filter vocabulary', () => {
     // also why upstream ships no builder for them at all.
     assert.equal(
       (await cond('inCaseInsensitive', { value: ['EMEA', 'Amer'] })),
-      "x|$x.region->toOne()->toLower()->in(['emea', 'amer'])",
+      "x|$x.region->isNotEmpty() && $x.region->toOne()->toLower()->in(['emea', 'amer'])",
     );
     assert.equal(
       (await cond('notInCaseInsensitive', { value: ['EMEA'] })),
-      "x|!$x.region->toOne()->toLower()->in(['emea'])",
+      "x|$x.region->isNotEmpty() && !$x.region->toOne()->toLower()->in(['emea'])",
     );
   });
 
@@ -782,11 +785,11 @@ describe('the full filter vocabulary', () => {
     // neither.
     assert.equal(
       (await cond('equalCaseInsensitiveColumn', { rightColumn: 'country' })),
-      'x|$x.region->toOne()->toLower() == $x.country->toOne()->toLower()',
+      'x|($x.region->isNotEmpty() && $x.country->isNotEmpty()) && ($x.region->toOne()->toLower() == $x.country->toOne()->toLower())',
     );
     assert.equal(
       (await cond('notEqualCaseInsensitiveColumn', { rightColumn: 'country' })),
-      'x|$x.region->toOne()->toLower() != $x.country->toOne()->toLower()',
+      'x|($x.region->isNotEmpty() && $x.country->isNotEmpty()) && ($x.region->toOne()->toLower() != $x.country->toOne()->toLower())',
     );
   });
 

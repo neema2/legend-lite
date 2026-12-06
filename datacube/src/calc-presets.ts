@@ -28,13 +28,15 @@ import {
 } from '../../pure-protocol/src/index.ts';
 import type { Bins, LayerStat, ShowAs, ShowAsKind, TimeGrain } from './chart-spec.ts';
 import { isNumeric } from '../../engine-client/src/types.ts';
+import { mapEmptyReads, toOneReads } from './empty-reads.ts';
 import type { DerivedColumn, FilterNode, SortSpec, WindowSpec } from './snapshot.ts';
 
 const x = (): ValueSpecification => variable('x');
 const col = (name: string): ValueSpecification => property(x(), name);
-/** A column's value, `$x.<name>->toOne()`: a column read from a frame may be empty, and arithmetic takes one value. */
+/** A column's value, `$x.<name>->toOne()` as the body is built: a column read from a frame may be empty, and arithmetic
+ *  takes one value -- `row` reads each such value with Pure's map (empty-reads.ts), so an empty one is an empty result. */
 const one = (name: string): ValueSpecification => fn('toOne', col(name));
-const row = (body: ValueSpecification): Lambda => lambda(['x'], body);
+const row = (body: ValueSpecification): Lambda => mapEmptyReads(lambda(['x'], body));
 const number = (n: number): ValueSpecification => (Number.isInteger(n) ? lit.integer(n) : lit.float(n));
 
 // ---------------------------------------------------------------- grain
@@ -59,7 +61,7 @@ export function grainName(column: string, grain: TimeGrain): string {
 }
 
 /**
- * A date column taken to its period, a row-stage dimension: `$x.d->toOne()->firstDayOfMonth()`; by day, its date part
+ * A date column taken to its period, a row-stage dimension: `$x.d->map(d | $d->firstDayOfMonth())`; by day, its date part
  * (a DateTime's day; a StrictDate's itself).
  */
 export function grainColumn(column: string, grain: TimeGrain, name = grainName(column, grain)): DerivedColumn {
@@ -72,8 +74,10 @@ export function grainColumn(column: string, grain: TimeGrain, name = grainName(c
  * A flow's DateTime box is drawn by it (flow-boxes.ts).
  */
 export function grainOf(d: DerivedColumn): { readonly column: string; readonly grain: TimeGrain } | undefined {
-  const param = d.lambda?.parameters[0]?.name;
-  const body = d.lambda?.body;
+  // read as `$x.d->toOne()->firstDayOfMonth()`, written as Pure's map (empty-reads.ts)
+  const l = d.lambda === undefined ? undefined : toOneReads(d.lambda);
+  const param = l?.parameters[0]?.name;
+  const body = l?.body;
   if (param === undefined || body?.length !== 1) return undefined;
   const call = body[0]!;
   if (call._type !== 'func' || call.parameters.length !== 1) return undefined;
