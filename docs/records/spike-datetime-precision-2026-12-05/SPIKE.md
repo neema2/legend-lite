@@ -41,7 +41,7 @@ What changed, by the audit's finding:
   second: nothing cut, nothing refused, on any database. In S479.
 - **S6.** In S118. **S7.** The stale comments fixed.
 - **Items 13 and 18.** `compiler.spec.edition.AdjustUnits` (S480): legend-pure's edition refuses a written amount in
-  legend-pure's words and checks an unwritten one when it runs (`if($n == 0, adjust(...), fail('...'))`, one CASE, the
+  legend-pure's words and checks an unwritten one when it runs (`if($n == 0, adjust($date, 0, unit), fail('...'))`, one CASE, the
   product's raise typed as the slot). Its sentence drops legend-pure's `+0000`: the core writes no compatibility
   spelling (`CompatSpellingGuardTest`).
 
@@ -63,12 +63,12 @@ Follow-ups, not done:
 - **F8.** A StrictDate input with `adjust($n, HOURS)`: the raise is cast to TIMESTAMP (the abstract Date) beside a
   DATE-typed arm. Unrun.
 - **F9.** `DatePrecisionStoredTest`'s `now()` check (`contains("T")`) is weak.
-- **F11 (found in this round, 2026-12-06).** At legend-pure's door a last-step `toString()` of `adjust($n, finer)` is
-  not lifted: option B's check puts an `if` before it, and the door's `PrintedRelations.mayBeASpelledDate` takes any
-  `if` to be a possibly spelled date, so the run prints lite's text (`...:11.200000000Z` for
-  `%...:11.20->adjust(1 - 1, MILLISECONDS)->cast(@DateTime)->toString()`, where legend-pure prints `...:11.20+0000`).
-  A fix would read an `if` by its branches and a raise as no date. F2 itself is tested on the plan's stated digits
-  (`DatePrecisionDoorTest.theCheckOfAZeroAmountKeepsTheDatesDigits`).
+- **F11 (found and FIXED in this round, 2026-12-06, the orchestrator's word).** At legend-pure's door a last-step
+  `toString()` of `adjust($n, finer)` was not lifted: option B's check put an `if` before it, which
+  `PrintedRelations.mayBeASpelledDate` took to be a possibly spelled date, so the run printed lite's text
+  (`...:11.200000000Z`). The door now reads an `if` by its branches and a raise as no date, and the check's zero branch
+  is `adjust($date, 0, unit)` (the same value, its digits stated): `PctPlanRoutePrintTest` prints legend-pure's
+  `...:11.20+0000`.
 - **F10.** A Float second below 0.001 gives 5 digits in lite and in compiled legend-pure, 4 in interpreted legend-pure
   (negligible).
 

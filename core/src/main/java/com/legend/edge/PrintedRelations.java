@@ -331,9 +331,10 @@ public final class PrintedRelations {
      *  {@code e}'s place only through nodes that hand a value on. It errs to yes: a node is taken to hand a date on
      *  unless it cannot -- its own value is of a type that is no date; it is {@code adjust}, which computes a new
      *  instant; it is a relation's column or a lambda's own parameter, whose values are data or are read at their
-     *  source. A date-typed node this door does not know (a user function's call, a class's property, an
-     *  {@code if}) is taken to be one, and so is a user function's call or a class's property of any type that is no
-     *  primitive ({@code Any}, a class): the print is then the run's. */
+     *  source. An {@code if} is read by its branches, and a raise holds no date (the round-4 audit's F11). A date-typed
+     *  node this door does not know (a user function's call, a class's property) is taken to be one, and so is a user
+     *  function's call or a class's property of any type that is no primitive ({@code Any}, a class): the print is then
+     *  the run's. */
     private static boolean mayBeASpelledDate(TypedSpec e, List<TypedSpec> lets, java.util.Set<TypedSpec> seen) {
         TypedSpec n = com.legend.compiler.spec.typed.Lets.bound(e, lets);
         if (!seen.add(n)) {
@@ -365,6 +366,19 @@ public final class PrintedRelations {
         if (!(type instanceof com.legend.compiler.element.type.Type.Primitive)
                 && (n instanceof com.legend.compiler.spec.typed.TypedUserCall || n instanceof TypedPropertyAccess)) {
             return true;
+        }
+        // a raise answers no value, so no spelled date; an if hands on one of its branches, never its condition: read
+        // by its branches (the date-precision spike's round-4 audit, F11, 2026-12-06: legend-pure's edition's check of
+        // an adjust by an unwritten amount, if($n == 0, adjust($date, 0, unit), fail('...')), was taken to be a spelled date and
+        // its last toString left to the run, lite's text)
+        if (n instanceof TypedNativeCall raise && (com.legend.builtin.Pure.AT_ASSERTS_FAIL.contains(raise.callee().id())
+                || com.legend.builtin.Pure.AT_LEGEND_LITE_TYPE_RAISE.contains(raise.callee().id())
+                || com.legend.builtin.Pure.AT_LEGEND_LITE_ASSERT_RAISE.contains(raise.callee().id()))) {
+            return false;
+        }
+        if (n instanceof com.legend.compiler.spec.typed.TypedIf branches) {
+            return mayBeASpelledDate(branches.thenBranch(), lets, seen) || branches.elseBranch().isPresent()
+                    && mayBeASpelledDate(branches.elseBranch().get(), lets, seen);
         }
         boolean handsOn = !date || n instanceof TypedNativeCall || n instanceof com.legend.compiler.spec.typed.TypedCast
                 || n instanceof com.legend.compiler.spec.typed.TypedCollection;

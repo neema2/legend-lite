@@ -48,7 +48,7 @@ public final class AdjustUnits {
     /** {@code call} as {@code edition} admits it: legend-pure's refuses a unit finer than its date's stated digits hold
      *  where the amount is written, and checks the amount where it is not -- the call where it is 0, legend-pure's
      *  raise otherwise (the user's ruling of 2026-12-06, "Do B for adjust if not too expensive", RULINGS.md item 18):
-     *  {@code if($n == 0, adjust(...), fail('...'))}, ordinary typed calls the product lowers to one CASE on the
+     *  {@code if($n == 0, adjust($date, 0, unit), fail('...'))}, ordinary typed calls the product lowers to one CASE on the
      *  amount, the raise typed as the call's own slot, as {@code fail}'s is. {@code call} itself everywhere else. */
     public static TypedSpec checked(Edition edition, TypedNativeCall call, ModelContext model) {
         return switch (edition) {
@@ -92,7 +92,12 @@ public final class AdjustUnits {
                 new TypedCInteger(0L, ExprType.one(Type.Primitive.INTEGER))), bool);
         TypedSpec raise = new TypedNativeCall(one(model, Pure.AT_ASSERTS_FAIL.get(1)),
                 List.of(new TypedCString(sentence, ExprType.one(Type.Primitive.STRING))), call.info());
-        return new TypedIf(zero, call, java.util.Optional.of(raise), call.info());
+        // where the amount is 0 the call is adjust by a written 0, the same value -- the date itself, as legend-pure's
+        // interpreted runtime answers it (AdjustDate.java:68) -- whose digits the type-checker states (the input's) and
+        // which legend-pure's door lifts as a computation (the round-4 audit's F11: by the amount not written, neither)
+        TypedNativeCall byZero = new TypedNativeCall(call.callee(), List.of(call.args().get(0),
+                new TypedCInteger(0L, ExprType.one(Type.Primitive.INTEGER)), call.args().get(2)), call.info(), call.pos());
+        return new TypedIf(zero, byZero, java.util.Optional.of(raise), call.info());
     }
 
     private static com.legend.compiler.element.TypedFunction one(ModelContext model, FunctionId id) {
