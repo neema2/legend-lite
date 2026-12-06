@@ -180,10 +180,12 @@ public final class HostSides {
      *       spike's scope). Not written.</li>
      *   <li>(not an input) a side holding an effect -- the test-data generator's texts -- which the product answers no
      *       value for (its query door refuses one; the judge's road answers it). Not written.</li>
-     *   <li>(not an input, the side's TYPE) a side of instances -- a class's, a list carrier's ({@code List},
-     *       {@code Pair}), {@code Any} -- on any lane: the product answers an instance's values as rows, not the
-     *       instance (its keys, its identity, a carrier's order: the audit's causes D and E, a product build or a
-     *       ruling this spike does not make). Not written.</li>
+     *   <li>(not an input, the side's TYPE) a side of any type but a primitive, a Decimal of a precision, an
+     *       enumeration's value or a relation -- a class's, {@code Any}, a carrier's ({@code List}, {@code Pair},
+     *       {@code Map}), a parameterised class, a plan's {@code Result}, a type variable -- on any lane: it may hold
+     *       instances, and the product answers an instance's values as rows, not the instance (its keys, its identity, a
+     *       carrier's order: the audit's causes D and E, a product build or a ruling this spike does not make). An
+     *       allowlist (the second audit's fix 2, 2026-12-06). Not written.</li>
      *   <li>{@code at} (a side's own environment) and {@code lets} (lets of its own): a written statement has the
      *       program's environment and lets alone. Not written.</li>
      *   <li>(not an input) a side that runs an {@code execute(...)} where it stands: the product refuses one there
@@ -194,17 +196,18 @@ public final class HostSides {
      *       does not grow). Not written.</li>
      * </ul>
      */
-    private static boolean writable(String name, Ask a, SpecCompiler specs, List<TypedSpec> lets) {
+    static boolean writable(String name, Ask a, SpecCompiler specs, List<TypedSpec> lets) {
         com.legend.compiler.element.type.Type type = a.arg().info().type();
-        // the identity lane changes a lowering only where the side's values are instances (an instance's identity
-        // carried with it, BodyPlanner.lowerAndPrepare); a side of any other type is the same statement either way
-        boolean instances = type instanceof com.legend.compiler.element.type.Type.ClassType
-                || com.legend.compiler.element.type.PlatformTypes.isAny(type)
-                || com.legend.compiler.element.type.PlatformTypes.isListCarrier(type)
-                || com.legend.compiler.element.type.PlatformTypes.isPairCarrier(type)
-                // a map's values too (the equality matrix's grid, 2026-12-06: a keyed object in a map's value, read back
-                // through the product, compared by every field and not by its keys)
-                || com.legend.compiler.element.type.PlatformTypes.isMapCarrier(type);
+        // WRITTEN ONLY FOR A TYPE WHOSE VALUES ARE ROWS' CELLS (the second audit's fix 2, 2026-12-06: an allowlist, as
+        // on main every side stayed on the judge's road): a primitive, a Decimal of a precision, an enumeration's value, a
+        // relation. Any other type -- a class's, Any, a carrier's (List, Pair, Map), a parameterised class, a plan's
+        // Result, a type variable left after typing -- may hold instances, which the product answers as rows, not as the
+        // instance (its keys, its identity, a carrier's order: e4d20fde's bug, a keyed object in a map's value compared by
+        // every field), so it stays on the judge's road
+        boolean instances = !(type instanceof com.legend.compiler.element.type.Type.Primitive
+                || type instanceof com.legend.compiler.element.type.Type.PrecisionDecimal
+                || type instanceof com.legend.compiler.element.type.Type.EnumType
+                || type instanceof com.legend.compiler.element.type.Type.RelationType);
         String why = instances ? (a.identity() ? "identity (instances)" : "instances")
                 // an effect the product answers no value for (the test-data generator's texts, which the judge's road
                 // answers: the design's "what the product does not have" stays the test plan's)

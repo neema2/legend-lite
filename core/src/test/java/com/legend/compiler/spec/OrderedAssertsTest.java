@@ -88,4 +88,51 @@ class OrderedAssertsTest {
         org.junit.jupiter.api.Assertions.assertEquals(OrderView.INCIDENTAL,
                 OrderView.of(body.get(body.size() - 1), List.of()));
     }
+
+    private static final String PLAN_MODEL = """
+            ###Pure
+            Class model::Employee { name: String[1]; }
+            ###Relational
+            Database store::EmployeeDb ( Table T_EMPLOYEE (ID INTEGER PRIMARY KEY, NAME VARCHAR(100)) )
+            ###Mapping
+            Mapping model::EmployeeMapping
+            ( model::Employee: Relational { ~mainTable [store::EmployeeDb] T_EMPLOYEE name: T_EMPLOYEE.NAME } )
+            ###Connection
+            RelationalDatabaseConnection store::C { store: store::EmployeeDb; type: H2;
+                specification: LocalH2 { testDataSetupCSV: 'default\\nT_EMPLOYEE\\nID,NAME\\n1,Ann\\n'; };
+                auth: DefaultH2; }
+            ###Runtime
+            Runtime test::TestRuntime { mappings: [model::EmployeeMapping]; connections: [ store::EmployeeDb: [ c0: store::C ] ]; }
+            """;
+
+    private static String executed(String query, String read) {
+        return "|let p = meta::pure::executionPlan::executionPlan(" + query
+                + ", model::EmployeeMapping, test::TestRuntime.runtimeValue, []);"
+                + " let r = $p->meta::pure::executionPlan::execute([], []); " + read + ";";
+    }
+
+    @Test
+    @DisplayName("a plan's envelope: one TDS for a TDS query, admitted; a class query's objects by place, refused")
+    void aPlansEnvelopeIsExemptOnlyForARelationOrATds() {
+        ModelContext ctx = Compiler.compileModel(PLAN_MODEL);
+        String tds = executed("|model::Employee.all()->project([e|$e.name], ['col'])",
+                "assertSize($r.values->at(0)->cast(@meta::pure::tds::TabularDataSet).rows, 1)");
+        assertDoesNotThrow(() -> OrderedAsserts.refuse(Compiler.query(ctx, tds).body()), tds);
+        // the second audit's MUST-FIX 1, 2026-12-06
+        String objects = executed("|model::Employee.all()",
+                "assertEquals('Ann', $r.values->at(0)->cast(@model::Employee).name)");
+        ModelException e = assertThrows(ModelException.class,
+                () -> OrderedAsserts.refuse(Compiler.query(ctx, objects).body()), objects);
+        assertTrue(e.getMessage().contains("reads one value by its place"), e.getMessage());
+    }
+
+    @Test
+    @DisplayName("a pick of rows a root assert holds to one, then a navigation from it read by place: admitted")
+    void aPickHeldToOneRowIsNoChoice() {
+        // (the rows bound once, as the corpus's getter::testGetterTwice binds $result.values: two written x::A.all()
+        // are two calls, at two places, which assertedOne does not take for one -- follow-up 10)
+        String q = "|let rows = x::A.all(); assertSize($rows, 1); let f = $rows->at(0); let e = $f.items->at(0);"
+                + " assertEquals('a', $e.name);";
+        assertDoesNotThrow(() -> refuse(q), q);
+    }
 }

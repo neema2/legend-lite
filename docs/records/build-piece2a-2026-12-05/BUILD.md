@@ -138,7 +138,7 @@ Fixed before landing (the rule of the night: fix what makes an answer wrong or t
 
 Follow-ups (not fixed; one line each):
 1. Dead code: `HostSides.planChecked`'s 5-argument overload; `HostAsserts.written`'s `TypedPrinted` arm (unreachable since prints stay on the judge's road); `writable`'s unused `name` and discarded `why`; `TestKinds`' `read == null` branch; `OrderedAsserts.refusePositionReads` public with no outside caller.
-2. Stale text: BUILD.md's "no text parsed" (the templates are parsed by the product's parse door); `TaggedListProgramTest`'s comment that a raw grid's position read is refused (raw grids are exempt).
+2. Stale text: BUILD.md's "no text parsed" (the templates are parsed by the product's parse door). (`TaggedListProgramTest`'s comment that a raw grid's position read is refused went with main's input, bc3a44d0.)
 3. Coverage: (`TaggedListProgramTest` and `PlanHandleAtACompatibilityDoorTest` x2 read by `at(0)` again, main's inputs, since the confirming audit's fixes, 2026-12-06); no test of `readsARawGrid`, `aPlansEnvelope`, `readsActivities` or `positionsOrderFree` itself.
 4. `OrderedAsserts.readsActivities` matches the property by name, not by the envelope's type.
 5. `TestDoor` writes the body where the asserts are `HostAsserts` (`instanceof` on a judge chosen per door), uncounted by `OneSeamLedgerTest`.
@@ -149,3 +149,5 @@ Follow-ups (not fixed; one line each):
 10. From the confirming audit (2026-12-06): `OrderedAsserts.assertedOne` does not see a source re-bound between the size assert and the read, nor an effect between them that changes the rows; it has no unit test of its own.
 11. From the confirming audit: the door's exact forms group written values by value (`valueKey`); a value that key does not read whole is a case to measure.
 12. From the confirming audit: a position read bound by a let inside a lambda (a let in a lambda's body, the read in an assert there) is not followed.
+13. A record correction (the second audit, 2026-12-06): the merge of step 1, 18b5d69e, says the edge goldens are "regenerated in the next commit"; none was. They were regenerated on the merged tree and came out byte-equal to the textual merge, so nothing was committed; the confirming round's edge golden net is the proof.
+14. From the second audit: `OrderedAsserts.aPlansEnvelope` reads the plan's query lambda written in place or bound by a let; a lambda reached another way (a function's answer) is not an envelope, so its position read is refused.

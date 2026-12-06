@@ -273,7 +273,7 @@ public final class OrderedAsserts {
     }
 
     /** Whether {@code s} reads the rows of a raw SQL text run on a connection ({@code executeInDb},
-     *  {@code executeInDbToTDS}) or the texts the test-data generator writes ({@code generateTestData}), followed down through the property reads, the calls (their first argument) and the
+     *  {@code executeInDbToTDS}) or the texts the test-data generator writes ({@code generateTestData}), followed down through the property reads, the calls that keep their first argument's order and the
      *  lets that carry them: not read as rows whose order the program leaves free (the orchestrator's ruling 5
      *  follow-up, 2026-12-05: a raw grid's rows are the text's, as its database returns them, and its cells are not the
      *  product's typed rows to compare one by one). */
@@ -298,7 +298,11 @@ public final class OrderedAsserts {
                             .qualifiedName())) {
                 return true;
             }
-            return !c.args().isEmpty() && readsARawGrid(c.args().get(0), lets, depth + 1);
+            // a call that keeps its first argument's order (OrderView's exact identities); a call that mixes rows of
+            // another source in (concatenate($rs.rows, X.all())) is not a raw grid's (the second audit's fix 3,
+            // 2026-12-06)
+            return OrderView.ORDER_PRESERVING.contains(fqn) && !c.args().isEmpty()
+                    && readsARawGrid(c.args().get(0), lets, depth + 1);
         }
         if (s instanceof com.legend.compiler.spec.typed.TypedVariable v) {
             for (int i = lets.size() - 1; i >= 0; i--) {
@@ -308,15 +312,21 @@ public final class OrderedAsserts {
             }
             return false;
         }
-        // a property read, a filter, a cast, a map of a property: what it reads is its first child
-        return !(s instanceof com.legend.compiler.spec.typed.TypedLambda) && !s.children().isEmpty()
-                && readsARawGrid(s.children().get(0), lets, depth + 1);
+        // a property read, a filter, a cast, a map, a limit, a slice: what it reads is its source
+        TypedSpec source = s instanceof com.legend.compiler.spec.typed.TypedPropertyAccess pa ? pa.source()
+                : s instanceof com.legend.compiler.spec.typed.TypedFilter f ? f.source()
+                : s instanceof com.legend.compiler.spec.typed.TypedCast cast ? cast.source()
+                : s instanceof com.legend.compiler.spec.typed.TypedMap m ? m.source()
+                : s instanceof com.legend.compiler.spec.typed.TypedLimit lim ? lim.source()
+                : s instanceof com.legend.compiler.spec.typed.TypedSlice sl ? sl.source() : null;
+        return source != null && readsARawGrid(source, lets, depth + 1);
     }
 
     /** Whether {@code s} is the {@code values} of a plan's execute ({@code $plan->execute(...)}, directly or through
-     *  the let that binds it): an envelope that holds the one result of its plan's query, as a TDS envelope's
-     *  {@code values} does (ruling 5's follow-up, 2026-12-05: upstream's {@code loadAndTestExecution} reads it by
-     *  {@code at(0)}). */
+     *  the let that binds it) whose plan was built from a query of a relation or a TDS: an envelope that holds the one
+     *  result of its plan's query, as a TDS envelope's {@code values} does (ruling 5's follow-up, 2026-12-05: upstream's
+     *  {@code loadAndTestExecution} reads it by {@code at(0)}). A plan of a class query holds its objects, in the order
+     *  the rows arrive, and is no such envelope (the second audit's MUST-FIX 1, 2026-12-06). */
     private static boolean aPlansEnvelope(TypedSpec s, List<TypedSpec> lets) {
         if (!(s instanceof com.legend.compiler.spec.typed.TypedPropertyAccess pa) || !pa.property().equals("values")) {
             return false;
@@ -330,8 +340,33 @@ public final class OrderedAsserts {
                 }
             }
         }
-        return envelope instanceof TypedNativeCall c && com.legend.compiler.element.type.PlatformTypes
-                .EXECUTION_PLAN_EXECUTE.equals(c.callee().qualifiedName());
+        if (!(envelope instanceof TypedNativeCall c) || !com.legend.compiler.element.type.PlatformTypes
+                .EXECUTION_PLAN_EXECUTE.equals(c.callee().qualifiedName()) || c.args().isEmpty()) {
+            return false;
+        }
+        // the plan the execute runs, and the query lambda it was built from (FramePlanner.executedBuild's and
+        // relationRooted's shape, read here without the planner)
+        TypedSpec build = bound(c.args().get(0), lets);
+        if (!(build instanceof TypedNativeCall b) || !com.legend.compiler.element.type.PlatformTypes.EXECUTION_PLAN
+                .equals(b.callee().qualifiedName()) || b.args().isEmpty()
+                || !(bound(b.args().get(0), lets) instanceof TypedLambda query) || query.body().isEmpty()) {
+            return false;
+        }
+        com.legend.compiler.element.type.Type root = query.body().get(query.body().size() - 1).info().type();
+        return com.legend.compiler.element.type.Type.isRelation(root)
+                || com.legend.compiler.element.type.PlatformTypes.isTdsType(root);
+    }
+
+    /** {@code s}, or the value of the let of {@code lets} that binds it where it is a variable. */
+    private static TypedSpec bound(TypedSpec s, List<TypedSpec> lets) {
+        if (s instanceof com.legend.compiler.spec.typed.TypedVariable v) {
+            for (int i = lets.size() - 1; i >= 0; i--) {
+                if (lets.get(i) instanceof TypedLet l && l.name().equals(v.name())) {
+                    return l.value();
+                }
+            }
+        }
+        return s;
     }
 
     /** Whether {@code s} is an execution's {@code activities}, read directly or through the calls that keep their
