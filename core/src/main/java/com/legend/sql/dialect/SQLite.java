@@ -1921,14 +1921,6 @@ public class SQLite extends AnsiSqlRenderer {
             return writer.append("(json(").expr(a.get(0), 0).append(c.fn() == SqlFn.EQUAL ? ") = json(" : ") <> json(")
                     .expr(a.get(1), 0).append("))");
         }
-        if (a.size() == 2 && typeOf(a.get(0)) == SqlType.Scalar.TIMESTAMP && typeOf(a.get(1)) == SqlType.Scalar.TIMESTAMP) {
-            // SPIKE 5 (2026-12-06, scratch; K2, register S399): two date-times, each held here as its text
-            // 'YYYY-MM-DD HH:MM:SS[.f...]', compared by the instant: the text with its fraction's trailing zeros, and a
-            // point left alone, dropped -- one text for every writing of one instant, another for another instant (a
-            // ':' stops the trim, and the seconds always have two digits). One native function a value
-            return writer.append("(rtrim(").expr(a.get(0), 0).append(", '0.')").append(c.fn() == SqlFn.EQUAL ? " = "
-                    : " <> ").append("rtrim(").expr(a.get(1), 0).append(", '0.'))");
-        }
         return infix(writer, c, parentPrec);
     }
 
