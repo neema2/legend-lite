@@ -996,9 +996,10 @@ class JavaEvalLedgerTest {
                     "Output.java",
                     // whether an answer is an execute(...)'s whole Result, and the one refusal of a format that cannot
                     // hold it (2026-12-06, piece 2(b), the user's decision 2 of that day, "Yes whole result"; register
-                    // S-NEW): CSV and Arrow, which cannot hold an object holding a table, refuse it by name. A test of
+                    // S486): CSV and Arrow, which cannot hold an object holding a table, refuse it by name. A test of
                     // the column's spelled type and a sentence; it decides nothing about a value and changes none
-                    // (tenet 2 of the six)
+                    // (tenet 2 of the six). RULED: the user 2026-12-06 ~19:50Z, "I guess land the PRs" (to the
+                    // orchestrator's decision 4: the S128 wording, the S486 wording, and this register entry)
                     "WholeResults.java");
 
     /** The other funnel packages (documented-debts 2026-08-18,

@@ -706,6 +706,21 @@ public class MinimalCorpusTest {
         org.junit.jupiter.api.Assertions.assertTrue(overLen.isEmpty(),
                 "referee leniencies grew past their ceilings: " + overLen
                 + " — explain, then re-pin");
+        java.util.Map<String, Long> pages = new java.util.TreeMap<>();
+        com.legend.harness.RefereeVerify.VERDICT_ROSTER.forEach((k, v) -> {
+            String kind = k.substring(0, k.indexOf(' '));
+            if (kind.startsWith("page-")) {
+                pages.merge(kind, v.sum(), Long::sum);
+            }
+        });
+        List<String> overPages = new ArrayList<>();
+        pages.forEach((kind, n) -> {
+            if (n > PAGE_VERDICTS.getOrDefault(kind, 0)) {
+                overPages.add(kind + "=" + n + " > " + PAGE_VERDICTS.getOrDefault(kind, 0));
+            }
+        });
+        org.junit.jupiter.api.Assertions.assertTrue(overPages.isEmpty(),
+                "the referee's page verdicts grew past their ceilings (L9): " + overPages + " — explain, then re-pin");
     }
 
     /** Ceilings on TESTS with a text-decided verdict, per reason (Phase 0.6;
@@ -812,11 +827,34 @@ public class MinimalCorpusTest {
     private static final java.util.Map<String, Integer> REFEREE_TEXT_DECIDED = java.util.Map.of(
             "rows-underivable", 27, "plan-params-unbindable", 6, "oracle-declined", 48,
             "foreign-dialect:DB2", 31, "foreign-dialect:Composite", 9);
-    /** Ceilings on TESTS with a referee leniency, per tag (Phase 0.6). */
+    /** Ceilings on TESTS with a referee leniency, per tag (Phase 0.6). micro-floor (L3), 7 a lane: deleted 2026-12-06
+     *  with the leniency, on the user's ruling (it decided no verdict: both sides carry nine sub-second digits). */
+    // golden-number-in-our-type (L4, NEW 2026-12-06, the user's ruling on the referee's question 1: the golden's number
+    // read in our declared type, RefereeVerify.golden): the tests whose golden column delivers another kind of number
+    // than our plan declares, measured on the build's first full run of each lane. golden-boolean-text (L4n's Boolean
+    // half, NEW 2026-12-06, register S485): the tabular two of the three tests legend-engine's SQL writes a Boolean as
+    // text in (testMultiLevelIsolatedToSubSelectHasCorrectExtraColumns, testInWithDynaFunction; the graph one,
+    // testAllWithJoinToView, compares by value, the graph frame carrying no declared type)
+    private static final int GOLDEN_NUMBER_PLATFORM = 97;
+    private static final int GOLDEN_NUMBER_REFEREE = 95;
+    // float-2ulp 23 -> 14 (DuckDB) and 5 -> 1 (H2), 2026-12-06 (the referee build's audit, N6): tightened to the measured
+    // values once L4 reads the golden's number as our Float before the pairing.
+    // golden-boolean-under-string, golden-text-under-number, golden-boolean-text-graph (NEW 2026-12-06, the audit's N8):
+    // the cells compared by value with no declared type to read them in, each counted, pinned at the measured value,
+    // the same on both lanes
+    private static final int N8_BOOLEAN_UNDER_STRING = 0;
+    private static final int N8_TEXT_UNDER_NUMBER = 0;
+    private static final int N8_BOOLEAN_TEXT_GRAPH = 1;
+    /** Ceilings on the referee's PAGE verdicts by kind (L9, the user's ruling of 2026-12-06; the referee build's audit,
+     *  N2): the verdicts each rule judged, measured on the build's run, the same on both lanes. */
+    private static final java.util.Map<String, Integer> PAGE_VERDICTS = java.util.Map.of(
+            "page-whole", 12, "page-sorted", 4, "page-membership", 28, "page-keys-unmappable", 1);
     // float-10-digits 48 -> 49 (DuckDB) / 32 -> 33 (H2), 2026-09-12 (fixture on
     // demand): one of the newly row-judged tests compares a float column
     private static final java.util.Map<String, Integer> PLATFORM_LENIENCY = java.util.Map.of(
-            "float-2ulp", 23, "micro-floor", 7,
+            "float-2ulp", 14, "golden-number-in-our-type", GOLDEN_NUMBER_PLATFORM, "golden-boolean-text", 2,
+            "golden-boolean-under-string", N8_BOOLEAN_UNDER_STRING, "golden-text-under-number", N8_TEXT_UNDER_NUMBER,
+            "golden-boolean-text-graph", N8_BOOLEAN_TEXT_GRAPH,
             "golden-fanout-collapsed", 1, "golden-stitch-keys-dropped", 8);
     private static final java.util.Map<String, Integer> REFEREE_LENIENCY = java.util.Map.of(
     // float-10-digits 33 -> 34 (2026-09-17): one of the twelve group-by/average
@@ -826,7 +864,9 @@ public class MinimalCorpusTest {
             // rows execute now that the float canon's exponent cast no longer folds
             // to CAST('' AS INTEGER) over a constant golden cell; two of them pass
             // through the referee's bounded float tolerance (H2's DOUBLE print)
-            "float-2ulp", 5, "micro-floor", 7,
+            "float-2ulp", 1, "golden-number-in-our-type", GOLDEN_NUMBER_REFEREE, "golden-boolean-text", 2,
+            "golden-boolean-under-string", N8_BOOLEAN_UNDER_STRING, "golden-text-under-number", N8_TEXT_UNDER_NUMBER,
+            "golden-boolean-text-graph", N8_BOOLEAN_TEXT_GRAPH,
             "golden-fanout-collapsed", 1, "golden-stitch-keys-dropped", 8);
 
     private static final String ORD_UNMAPPABLE = "ordered-keys-unmappable";

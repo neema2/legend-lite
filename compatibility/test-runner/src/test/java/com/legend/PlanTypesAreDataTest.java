@@ -297,6 +297,9 @@ class PlanTypesAreDataTest {
                     // build 1 and its audit: carried for the harness's referee to apply), a zone id -- a new field of
                     // plan data, RULED by the user 2026-12-04, "Hmm okay" (piece 1's batch 2, B1, B6, B7, said after "Sounds like we didn't build the referee correctly?"; the referee is one item of the list of record)
                     "Appeal$InListSeed.zone", "SqlTextAtTheDoor$Judged.planBindings",
+                    // the keys of the sort a tail page reads (2026-12-06, the referee build, piece 3(b): the page verdict
+                    // the user ruled, "yes should be same rule as sort/order by"), column names as sortKeys are
+                    "SqlTextAtTheDoor$Judged.pageKeys",
                     "SqlTextAtTheDoor$Judged.sortKeys", "SqlTextAtTheDoor$Judged.contract", "Appeal$TempTable.kind",
                     "Assertion.family", "BodyFacts.shape",
                     "ExecutionPlan$Binding$Array.elementSqlType", "ExecutionPlan$Binding$One.nullType",

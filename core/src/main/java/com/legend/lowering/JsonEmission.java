@@ -114,7 +114,7 @@ final class JsonEmission {
      * values are the rows as key-value objects (the product's toJSON vocabulary, {@link #columns}: numbers and booleans
      * bare, strings and dates quoted, a NULL cell null; {@code []} when the query answers none); the one activity the SQL
      * lite runs for the query and its comment, the answering statement's trace stamp (a plan parameter, bound when the
-     * plan runs). No timing (register row S-NEW).
+     * plan runs). No timing (register row S486).
      */
     static SqlQuery resultValue(Lowerer lw, com.legend.compiler.spec.typed.TypedResultValue rv) {
         String alias = "_lq";   // the wrapper select's own scope — no collision possible

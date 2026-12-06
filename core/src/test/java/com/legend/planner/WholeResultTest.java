@@ -24,7 +24,7 @@ import org.junit.jupiter.api.Test;
  * A PROGRAM ENDING ON A BARE {@code execute(...)} ANSWERS PURE'S WHOLE RESULT (piece 2(b), the user's decision 2 of
  * 2026-12-06, "Yes whole result"), the same on every road: the query's rows ({@code values}) and its one activity, the
  * SQL lite runs for the query and its comment, the answering statement's trace stamp -- no timing (register row
- * S-NEW). On the product's query road the plan's answer is one object, built by the database
+ * S486). On the product's query road the plan's answer is one object, built by the database
  * ({@code ProductStatements.wholeResult}, {@code lowering.JsonEmission.resultValue}); the JSON writer writes its
  * structure, and CSV, which cannot hold an object holding a table, refuses it by name. Until this ruling the product's
  * lowering failed on it ("no scalar lowering registered for resolved overload 'meta::pure::router::execute'") and a test

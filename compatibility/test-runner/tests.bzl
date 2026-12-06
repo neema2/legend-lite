@@ -183,6 +183,16 @@ COMPAT_GUARD_SRCS = [
     # program, 2026-12-04, conditions 1a and 1b of spike A2's audit): the two rules' planted violators
     "src/test/java/com/legend/testexec/PlantedConnectionDataMaker.java",
     "src/test/java/com/legend/testexec/PlantedUnadmittedDoor.java",
+    # the one-seam scoreboard, the guard (the one-edition program's build 5, 2026-12-04; brought onto main and pinned at
+    # what it measures there, 2026-12-06, docs/records/build-guard-pin-2026-12-06/BUILD.md): the calls into a hook from
+    # outside its place, the ways into each point place, the flags, the function doors, the flag doors and the edge-only
+    # types checked outside the edge, from the compiled classes, pinned exactly; its bytecode reader, and its bites' plants
+    "src/test/java/com/legend/OneSeamScoreboardTest.java",
+    "src/test/java/com/legend/TypeCheckSites.java",
+    "src/test/java/com/legend/testplan/PlantedScoreboardSeam.java",
+    "src/test/java/com/legend/testplan/PlantedScoreboardGate.java",
+    "src/test/java/com/legend/compat/PlantedScoreboardEdge.java",
+    "src/test/java/com/legend/testexec/PlantedScoreboardOutsider.java",
 ]
 
 # The core's ArchitectureTest rules that hold of every class whatever its module: run again here, over every module's

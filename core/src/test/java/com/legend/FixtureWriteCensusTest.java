@@ -224,7 +224,9 @@ class FixtureWriteCensusTest {
             // 2026-11-12, the B checkpoint's G4: the reload keeps a keyless table's ('', 1) and (NULL, 1) as two rows;
             // its empty text, which no CSV can seed, written as it is (the table and its NULL row are its CSV)
             Map.entry("core/src/test/java/com/legend/testdatagen/TestDataPlannerTest.java", 1),
-            Map.entry("spec/src/test/java/com/legend/harness/ReplayReferee.java", 7),
+            // (spec/src/test/java/com/legend/harness/ReplayReferee.java, 7: 0 since 2026-12-06, the referee build of the
+            // one-edition program's piece 3(b) -- the test-data generator's chained replay, goldenWithTemps, deleted on
+            // the user's ruling: no caller)
             Map.entry("testing/src/main/java/com/legend/testing/EmbeddedPostgres.java", 1),
             Map.entry("warehouse/src/test/java/com/legend/warehouse/WarehouseJdbcTest.java", 12),
             // 2026-11-13, main's #95 merged into the timeseries branch: the branch's own fixtures (the ceiling's note)

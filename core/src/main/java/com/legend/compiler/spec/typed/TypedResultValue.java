@@ -15,7 +15,7 @@ import java.util.Objects;
  * rows are {@code values}, a relation (the execute's frame, its chain); its one activity is the SQL lite runs for that
  * query ({@code activitySql}, lite's own text, as the system metamodel's activity rows record it: S310, never a
  * promise of upstream's text) and its comment, the execution-trace stamp the statement that answers binds
- * ({@code stamp}, a plan parameter). No timing: an answer is repeatable (register row S-NEW). Made by the planner after
+ * ({@code stamp}, a plan parameter). No timing: an answer is repeatable (register row S486). Made by the planner after
  * inlining, where the program's last statement is such an execute; lowered by the database into one JSON object, the
  * answer's one cell ({@code lowering.JsonEmission}); a writer that cannot hold an object holding a table refuses it by
  * name ({@code result.WholeResults}).

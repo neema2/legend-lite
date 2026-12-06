@@ -94,7 +94,7 @@ pure/v1's execute):
 - the database builds one JSON object, `{"values": [{"col": value, ...}], "activities": [{"sql": ..., "comment": ...}]}`
   (`lowering.JsonEmission.resultValue`, the product's toJSON key-value vocabulary for the rows); the plan answers one
   object (`TdsResult` OBJECTS, its column the Result's type);
-- no timing fields: an answer is repeatable (register row S-NEW, drafted);
+- no timing fields: an answer is repeatable (register row S486);
 - the JSON writer writes its structure; CSV (lite's) and pure/v1's ARROW_IPC refuse it by name, "an execute(...)'s
   whole Result (an object holding a table) has no CSV form: answer its .values or its .activities instead"
   (`result.WholeResults`); pure/v1's JSON answer is legend-engine's json envelope around the object (its internal error
@@ -231,7 +231,7 @@ This matches 1b (iii), and it is lite's existing query rule for a query's own st
 | the product's query road (every door), a product program, a written assert side | `\|print('x')`, `println` | one row holding a null cell (`[{"value":null}]`; CSV `value\n\n`) | no row (`[]`; CSV `value\n`), Pure's `Nil[0]`; the test body's answer, unchanged | `TestDoorTest.printAnswersNoRowOnEveryRoad` (both roads, equal constants); register S128 amended (draft wording), R21's note marked superseded |
 | a product query at legend-engine's door that reads an inline `execute(...)`'s rows | `\|execute(\|m::P.all()->filter(p\|$p.id == 1), m::M, m::RT.runtimeValue, []).values->toOne().id == 1.0` | `true` (the database's `==`: on `main` a product statement holding a frame was placed whole by the query rule) | `false` (Pure's, around the frame: one rule for every program; RULED: register S462, the user 2026-12-03, "Okay agree with all": Pure's `false` outside a store query at legend-engine's door) | `FrameBoundaryTest.aProductQueryReadingAnInlineExecuteIsPuresAroundIt` (checked: with the frame's mark ignored it answers `true`) |
 | a written assert side ending on a handle | `assert(... $c ...)` | refused, "... is an orchestration handle (T): it has no value to read" | refused, the one wording | `TestDoorTest` (both doors) |
-| a program ending on a bare `execute(...)` of a relation query: the product's query road (every door) | `\|execute(\|m::P.all()->filter(...)->project([p\|$p.name], ['name']), m::M, s::RT.runtimeValue, [])` | an internal error, "no scalar lowering registered for resolved overload 'meta::pure::router::execute'" | one object, Pure's Result: `[{"values":[{"name":"Acme"}],"activities":[{"sql":"SELECT t0.NAME AS name\nFROM T AS t0\nWHERE t0.NAME = 'Acme'","comment":"<the run's stamp>"}]}]`; CSV refused by name | `planner.WholeResultTest` (S-NEW) |
+| a program ending on a bare `execute(...)` of a relation query: the product's query road (every door) | `\|execute(\|m::P.all()->filter(...)->project([p\|$p.name], ['name']), m::M, s::RT.runtimeValue, [])` | an internal error, "no scalar lowering registered for resolved overload 'meta::pure::router::execute'" | one object, Pure's Result: `[{"values":[{"name":"Acme"}],"activities":[{"sql":"SELECT t0.NAME AS name\nFROM T AS t0\nWHERE t0.NAME = 'Acme'","comment":"<the run's stamp>"}]}]`; CSV refused by name | `planner.WholeResultTest` (S486) |
 | the same at pure/v1's execute | `\|execute(\|x::Firm.all()->project(...), x::M, x::RT.runtimeValue, [])` | 500, an internal error | 200, `{"builder":{"_type":"json"},"values":{"values":[{"name":"Acme"}],"activities":[{"sql":...,"comment":...}]}}`; ARROW_IPC 500, refused by name | `edge.PureMeaningEngineTest.aLastExecuteAnswersItsWholeResultAtPureV1` |
 | the same as a test body's last statement (the test door) | `{\| execute(\|m::Person.all()->project(...), ...);}` | the frame's 3 rows | one object, the Result: its 3 values and its one activity | `exec.ExecuteFrameTest.executeInResultPosition` (re-pinned) |
 | a test body (or a setup's fixture) ending on a handle | `{\| let c = ^TestDatabaseConnection(...); $c;}` | no value, no row (the test door alone) | refused by name, the product's one wording, on both doors; a setup's answer is unread (`{\|setup(); true;}`) and plans none | `TestDoorTest.aProgramEndingOnAHandleIsRefusedOnEveryDoorWhereItsAnswerIsRead`, `aHandleBeforeTheLastStatementPlansNoStep` |
@@ -295,12 +295,12 @@ fail.
   placed it as Pure's (`false`); the product query's answer is `main`'s. Pinned by `FrameBoundaryTest`'s twins.
 - **The audit's items (2026-12-06), done:** S462 cited (the inline execute's move); B2 (reverted, above); item 3 (the
   activity's SQL through the runner's steps and render, `PlanAllocations.sent`; where the reported text can still
-  differ from what runs is written in S-NEW's row, read in the code and not run: the query runs inside the statement
+  differ from what runs is written in S486's row, read in the code and not run: the query runs inside the statement
   that reads it, never alone; the report's lowerer is the body planner's, the run's the product statement's or the
   identity lane's, which differ on every database in aliases' numbers, an instance's layout and ids, a mixed root's
   declared type, and a declared parameter read inside the query (a failure of the report, by reading); ClickHouse's
   staging of a shared relation, never on DuckDB or H2 -- a follow-up row); item 4 (pure/v1: read in the pinned sources --
-  legend-engine REFUSES such a lambda at compilation, no JSON form exists; S-NEW records lite's form as a departure);
+  legend-engine REFUSES such a lambda at compilation, no JSON form exists; S486 records lite's form as a departure);
   item 5 (the judges' side road refuses a handle; nothing moved on the roster suites); item 6 (the two refusals pinned;
   `toSQLString` pinned; the rest listed); item 7 (stale comments; `TestKinds.answerRead` deleted; a setup's name quoted
   where it needs it, `PureTestRunner.spelled`, tested; `WholeResults.isOne` keeps the spelled type: a plan's column
@@ -313,8 +313,9 @@ fail.
   The test was rewritten to do neither: it uses `UpstreamTestBodies.admitted` and the model's `testDataSetupSqls`.
 - **The test runner's reach into the core shrank** (`asATestAnswers` no longer called; `TestKinds.openAnswer` deleted):
   CoreContractLedger count 9, see the numbers.
-- **Open for the user:**
-  - the wording of S128, R21's note and S-NEW (drafts; S-NEW's number is the orchestrator's to assign);
+- **For the user (ruled):**
+  - RULED, the user 2026-12-06 ~19:50Z, "I guess land the PRs" (to the orchestrator's decision 4: the S128 wording, the S486 wording, and the WholeResults register entry): the wording of S128, R21's note and S486 (its number the orchestrator's), and the
+    WholeResults register entry;
   - the known limit in section 2.
 - **Out of scope, untouched (the orchestrator's scope cut, 2026-12-06):** `ownsItsTarget` (`PlanMaker` at its three
   reads) and `catalogPreloaded` (its two) stay as they are; they move to roadmap step B3 with the preload's product
