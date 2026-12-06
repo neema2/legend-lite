@@ -154,9 +154,10 @@ public final class StagedRows {
      *   <li>a let whose value reads a table a later write changes, read after that write, is refused: it would read
      *       the rows as the write left them, not as they were at the let; staged rows are those;</li>
      *   <li>a let whose value reads the database, read after a later database effect (an {@code executeInDb}, a
-     *       temporary table, a load: the test road's), is refused unless it is held at its turn -- one value a cell
-     *       holds ({@code LetPlanner.Kind.STAGED_VALUE}, computed into a temporary table at the let), a frame or a
-     *       lambda ({@link #heldAtItsTurn}). Pure
+     *       temporary table, a load: the test road's), is refused unless it is exempt ({@link #heldAtItsTurn}): one
+     *       value a cell holds ({@code LetPlanner.Kind.STAGED_VALUE}, computed into a temporary table at the let), a
+     *       lambda (as Pure), or a frame -- which is NOT held: its readers splice its chain again, so it is still read
+     *       after the effect, as before this fix (refusing it waits on a corpus measurement, a follow-up). Pure
      *       binds it at the let; spliced past the effect, it read the rows the effect left (the let-order fix,
      *       2026-12-06: {@code let before = count(); executeInDb(insert); assertEquals(1, $before)} answered 2).</li>
      * </ul>
@@ -249,9 +250,13 @@ public final class StagedRows {
         }
     }
 
-    /** Whether a read of {@code let} after a database effect reads what its turn held: one value a cell holds
-     *  (computed at its turn), an execute call's frame (the test road's eager run), or a lambda (a function, whose
-     *  body reads the database where it is applied, in Pure too: {@code let q = {|T.all()}; ...; execute($q, ...)}). */
+    /** Whether a read of {@code let} after a database effect is exempt from the refusal: one value a cell holds
+     *  (computed at its turn, so the read reads what its turn held); a lambda (a function, whose body reads the
+     *  database where it is applied, in Pure too: {@code let q = {|T.all()}; ...; execute($q, ...)}); or an execute
+     *  call's frame. A frame is NOT held at its turn (its readers splice its chain again: LetPlanner's FRAME, the test
+     *  kinds' frame splice), so {@code let r = execute(...); executeInDb(insert); assert($r...)} still reads after the
+     *  insert, as before the let-order fix -- a difference from Pure, exempted here only until a corpus measurement
+     *  lets frames be refused (a follow-up of docs/records/let-order-2026-12-06). */
     private static boolean heldAtItsTurn(TypedLet let) {
         com.legend.compiler.spec.typed.TypedSpec value = let.value();
         while (value instanceof com.legend.compiler.spec.typed.TypedFrom rf) {

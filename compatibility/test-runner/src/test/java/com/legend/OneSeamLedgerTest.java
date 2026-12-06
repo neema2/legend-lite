@@ -208,9 +208,11 @@ class OneSeamLedgerTest {
             // classes that implemented it, legend-engine's in-list protocol and plan variables, deleted; the product's
             // rewriters keep it; a shrink)
             Map.entry("com.legend.sql.dialect.AnsiSqlRenderer", 10),
-            // 110 -> 107 (2026-12-06, the let-order fix, a shrink): the asserts' planners' three calls of the staged grid's
-            // read (PlanMaker.gridRead, a wrapper) are one, PlanMaker.heldLet, which the program's planner binds its held
-            // lets through too
+            // 107 MEASURED (2026-12-06, the let-order fix; NOT a shrink). THE HONEST NUMBER IS 110, unchanged (the audit
+            // of the let-order fix, B1): the asserts' three calls of SqlDialect.render (DatabaseAsserts:146 and :479,
+            // HostAsserts:158, a staged grid's read) moved behind a second wrapper -- PlanMaker.heldLet -> gridRead ->
+            // dialect.render -- which this measure does not follow (it follows one). By the goal's definition ("directly
+            // or through a wrapper") the count is 110 as before; every report says "107 measured, honest 110"
             Map.entry("com.legend.sql.dialect.SqlDialect", 107),
             Map.entry("com.legend.test.Audience", 4),
             Map.entry("com.legend.testdatagen.TestDataPlanner$Queries", 2),
