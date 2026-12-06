@@ -392,7 +392,7 @@ public interface SqlDialect {
      *  the segment so a failure applies nothing (transactional DDL); H2 cannot roll
      *  DDL back and sends the statements bare. */
     default String script(java.util.List<String> statements) {
-        return String.join(";\n", statements) + ";";
+        return AnsiSqlRenderer.terminatedEach(statements);
     }
 
     /** The statement that ABORTS a failed script's bracket, or null when the dialect

@@ -155,7 +155,9 @@ class OneEqualityGuardTest {
             // (the census: the plan's own 1)
             Map.entry("lowering/SqlPostProcessors.java", 1),
             // (the census: the user's values 11, the plan's own 21)
-            Map.entry("lowering/TaggedLists.java", 32),
+            // 32 -> 29 (2026-12-06, pinned at the setup-SQL build's gate, the orchestrator's word: a shrink already on main
+            // 837c14a5, the file untouched by the build, the guard's "tighten the pin")
+            Map.entry("lowering/TaggedLists.java", 29),
             // (the census: the plan's own 1)
             Map.entry("lowering/ToOneGuard.java", 1),
             // (the census: the plan's own 1)

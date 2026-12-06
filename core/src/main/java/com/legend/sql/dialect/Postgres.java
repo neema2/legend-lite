@@ -228,7 +228,7 @@ public class Postgres extends AnsiSqlRenderer {
      * failing statement applies nothing (DuckDB's form). */
     @Override
     public String script(List<String> statements) {
-        return "BEGIN TRANSACTION;\n" + String.join(";\n", statements) + ";\nCOMMIT;";
+        return "BEGIN TRANSACTION;\n" + terminatedEach(statements) + "\nCOMMIT;";
     }
 
     @Override

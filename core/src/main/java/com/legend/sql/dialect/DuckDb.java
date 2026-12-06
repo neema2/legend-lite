@@ -255,7 +255,7 @@ public class DuckDb extends AnsiSqlRenderer {
      *  (homework §19). */
     @Override
     public String script(java.util.List<String> statements) {
-        return "BEGIN TRANSACTION;\n" + String.join(";\n", statements) + ";\nCOMMIT;";
+        return "BEGIN TRANSACTION;\n" + terminatedEach(statements) + "\nCOMMIT;";
     }
 
     @Override

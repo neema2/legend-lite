@@ -40,6 +40,17 @@ import java.util.stream.Collectors;
  */
 public abstract class AnsiSqlRenderer implements SqlDialect {
 
+    /** A script's statements, one a line, each ended by one {@code ;}: a statement the dialect wrote ends in its own
+     *  (render of a DDL or DML statement), a statement split from an author's text in none -- never two (the
+     *  setup-SQL build, 2026-12-06: a test's setup text written by the dialect was joined as {@code ;;}). */
+    static String terminatedEach(java.util.List<String> statements) {
+        StringBuilder sb = new StringBuilder();
+        for (String s : statements) {
+            sb.append(sb.length() > 0 ? "\n" : "").append(s).append(s.endsWith(";") ? "" : ";");
+        }
+        return sb.toString();
+    }
+
     /** The database's name, as an error names it ("DuckDB", "Postgres"): a fact of a raise, never a dialect's Java class
      *  (the BE audit 5's L5, 2026-11-21: PARAMETER_FRACTION_NOT_KEPT named "DuckDb", the class). */
     protected abstract String product();

@@ -588,8 +588,11 @@ final class TestKinds implements ProgramKinds {
         }
         SqlDialect dialect = program.dialect();
         List<String> executed = script.stream().map(EffectPlanner.Statement::executed).toList();
-        ExecutionPlan.Effect effect = new ExecutionPlan.Effect(new ExecutionPlan.Sql(String.join(";\n", executed)
-                + ";", List.of(), program.target(), null, List.of()), new ExecutionPlan.Effect.Script(executed,
+        // each statement ended by one ';': the dialect's own where it wrote one (a test's setup text read and written by
+        // the dialect, the setup-SQL build), never a second (2026-12-06: it was ';;')
+        ExecutionPlan.Effect effect = new ExecutionPlan.Effect(new ExecutionPlan.Sql(executed.stream()
+                .map(s -> s.endsWith(";") ? s : s + ";").collect(java.util.stream.Collectors.joining("\n")),
+                List.of(), program.target(), null, List.of()), new ExecutionPlan.Effect.Script(executed,
                 dialect.script(executed), dialect.scriptAbort()));
         program.add(effect);
         effects.put(effect, new TestDoor.Effect(script.stream()
