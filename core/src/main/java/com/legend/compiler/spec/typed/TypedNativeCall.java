@@ -50,13 +50,72 @@ public record TypedNativeCall(TypedFunction callee, List<TypedSpec> args, ExprTy
      * @param callee the overload the written call resolved to
      * @param args   how many of the call's arguments the code wrote
      */
-    public record Written(TypedFunction callee, int args) {
+    public record Written(TypedFunction callee, int args, @com.legend.base.Nullable Outside outside) {
         public Written {
             java.util.Objects.requireNonNull(callee, "callee");
             if (args < 0) {
                 throw new IllegalArgumentException("a call's written arguments: " + args);
             }
         }
+
+        /** What the code wrote, with no answer outside a store query that differs from the call. */
+        public Written(TypedFunction callee, int args) {
+            this(callee, args, null);
+        }
+
+        /** This record with {@code outside} as the call's answer outside any store query. */
+        public Written outsideAs(@com.legend.base.Nullable Outside outside) {
+            return new Written(callee, args, outside);
+        }
+    }
+
+    /**
+     * HOW A CALL AN EDITION CHOSE IS ANSWERED OUTSIDE ANY STORE QUERY, written by the type-checker where it chooses the
+     * edition's function (B1b of the one-edition program, 2026-12-06): data, so that the planner -- which learns where
+     * code runs, inside a store query or in the code's own Java -- reads the call and never the edition's rows. Until
+     * then the planner asked the rows itself, after the type-checker ({@code compiler.spec.edition.OutsideAStoreQuery},
+     * called from the inliner and the store resolver).
+     *
+     * @param kind     Pure's own function in the call's place; a cast; or an answer the types alone give (legend-pure's
+     *                 answer to a comparison across types in a body: false, or an index of -1)
+     * @param function Pure's own function, for {@link Kind#FUNCTION}
+     */
+    public record Outside(Kind kind, @com.legend.base.Nullable TypedFunction function) {
+        public enum Kind { FUNCTION, CAST, FALSE, MINUS_ONE }
+
+        public Outside {
+            java.util.Objects.requireNonNull(kind, "kind");
+            if ((kind == Kind.FUNCTION) != (function != null)) {
+                throw new IllegalArgumentException("an outside answer names a function exactly when it is one: " + kind);
+            }
+        }
+    }
+
+    /** The answer the type-checker wrote for this call outside any store query, or null where it is the call itself. */
+    public @com.legend.base.Nullable Outside outsideAnswer() {
+        return written == null ? null : written.outside();
+    }
+
+    /** This call with {@code outside} as its answer outside any store query, what its code wrote kept (the call's own
+     *  function where no edition swapped it). The type-checker's, where it writes the answers. */
+    public TypedNativeCall withOutside(Outside outside) {
+        Written w = written != null ? written : new Written(callee, args.size());
+        return new TypedNativeCall(callee, args, info, pos, w.outsideAs(outside));
+    }
+
+    /** This call as it is outside any store query: the answer its edition's type-checker wrote for it, over the call's
+     *  arguments as they are now; itself where it wrote none. The planner's one way to read it. */
+    public TypedSpec outsideAStoreQuery() {
+        if (written == null || written.outside() == null) {
+            return this;
+        }
+        Outside o = written.outside();
+        return switch (o.kind()) {
+            case FUNCTION -> new TypedNativeCall(java.util.Objects.requireNonNull(o.function()), args, info, pos, written);
+            case CAST -> new TypedCast(args.get(0), info.type(), info, TypedCast.PURE_CAST);
+            case FALSE -> new TypedCBoolean(false, info);
+            case MINUS_ONE -> new TypedCInteger(-1L, info);
+        };
     }
 
     // the stamp (outsideStore, the edition program's step 2, 2026-11-25) went with L4 of the one-edition program,

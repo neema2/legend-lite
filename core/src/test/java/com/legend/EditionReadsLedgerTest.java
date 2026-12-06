@@ -233,12 +233,12 @@ class EditionReadsLedgerTest {
             // edition package's calls from after the type-checker, uncounted until OutsideAStoreQuery and OfTheDatabase
             // were carriers -- the theme-E spike's 7 (docs/records/spike-theme-e-2026-12-06/SPIKE.md). B1b moves them
             // into the type-checker and takes these rows to zero
-            Map.entry("compiler.spec.UserCallInliner -> compiler.spec.edition.OutsideAStoreQuery.node", 2),
-            Map.entry("compiler.spec.UserCallInliner -> compiler.spec.edition.OutsideAStoreQuery.placedAlike", 1),
             Map.entry("planner.BodyPlanner -> compiler.spec.edition.OfTheDatabase.settle", 1),
-            Map.entry("resolver.ClassSources -> compiler.spec.edition.OutsideAStoreQuery.all", 1),
-            Map.entry("resolver.ClassSources -> compiler.spec.edition.OutsideAStoreQuery.node", 1),
-            Map.entry("resolver.StoreResolver -> compiler.spec.edition.OutsideAStoreQuery.all", 1),
+            // MOVED into the type-checker (B1b of the one-edition program, 2026-12-06): the inliner's and the store
+            // resolver's 6 calls of OutsideAStoreQuery (node, all, placedAlike) are gone -- they read each call's answer
+            // outside a store query off the typed tree (compiler.spec.typed.OutsideForms) -- and the type-checker writes
+            // those answers at its exits, one read
+            Map.entry("compiler.spec.SpecCompiler -> compiler.spec.edition.OutsideAStoreQuery.written", 1),
             // (planner.FramePlanner -> lowering.ProductLoweringForms.envelopeRefused, 2: the refusal is the frame
             // planner's own, FramePlanner.envelopeRefused (2026-12-03, the one-edition program's L7, census C12d, the user's "Connection - okay": the two-form kind lowering.LoweringForms deleted with its last form; an object reference's connection is the door's connection data, PlanStyle#objectReferenceConnection, L6's kind); a down move)
             // (planner.Placement -> planner.Edition.programsRunInTheStore, 1: gone 2026-12-03, L5, census C16b -- every

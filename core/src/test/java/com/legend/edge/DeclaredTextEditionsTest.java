@@ -81,12 +81,11 @@ class DeclaredTextEditionsTest {
         com.legend.compiler.element.type.ExprType one = new com.legend.compiler.element.type.ExprType(
                 com.legend.compiler.element.type.Type.Primitive.INTEGER,
                 com.legend.compiler.element.type.Multiplicity.Bounded.ONE);
-        var generic = ctx.findFunctionById(com.legend.model.FunctionId.of(
-                com.legend.builtin.Pure.TYPE_AS_DECLARED__ANY_01__T_1).qualified());
-        var call = new com.legend.compiler.spec.typed.TypedNativeCall(generic.get(0),
-                java.util.List.of(new com.legend.compiler.spec.typed.TypedCInteger(7, one)), one);
-        com.legend.compiler.spec.typed.TypedSpec outside =
-                com.legend.compiler.spec.edition.OutsideAStoreQuery.call(call, ctx);
+        // the call the code writes, typed (its answer outside a store query the type-checker's: B1b, 2026-12-06), as
+        // the planner reads it there
+        com.legend.compiler.spec.typed.TypedSpec typed = Compiler.query(ctx,
+                "|meta::legend::lite::typeAsDeclared(7, @Integer)").body().get(0);
+        com.legend.compiler.spec.typed.TypedSpec outside = com.legend.compiler.spec.typed.OutsideForms.all(typed);
         assertEquals(com.legend.model.FunctionId.of(com.legend.builtin.Pure.TYPE_AS_DECLARED__ANY_01),
                 ((com.legend.compiler.spec.typed.TypedNativeCall) outside).callee().id(), outside.toString());
         assertEquals(one, outside.info());

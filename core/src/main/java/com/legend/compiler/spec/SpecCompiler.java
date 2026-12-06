@@ -124,6 +124,8 @@ public final class SpecCompiler {
         CompiledFunction cf;
         try {
             cf = check(fn);   // flat: check() never re-enters compile()
+            // the answers outside any store query written on its calls (B1b, 2026-12-06)
+            cf = new CompiledFunction(cf.signature(), answered(cf.body()));
         } catch (TypeInferenceException e) {
             // Positions stopgap: name the ENCLOSING FUNCTION (synth FQNs
             // encode owner+property, e.g. test::Person$prop$age) — the
@@ -342,7 +344,7 @@ public final class SpecCompiler {
         for (var e : bindings.entrySet()) {
             env = env.with(e.getKey(), e.getValue());
         }
-        return typer.typeBody(expr, env, Expected.infer());
+        return answered(List.of(typer.typeBody(expr, env, Expected.infer()))).get(0);
     }
 
     /** {@code call}, a call a planner builds for this query after it was typed (an assert's condition written as the
@@ -352,7 +354,7 @@ public final class SpecCompiler {
      *  it, and for no call at all. (Named {@code asThisQueryCompares} until census C11 of the one-edition program,
      *  2026-12-03, when the assert's message became its second use.) */
     public @com.legend.base.Nullable TypedSpec asTheEditionMeans(@com.legend.base.Nullable TypedSpec call) {
-        return call == null ? null : typer.doorsOwn(call);
+        return call == null ? null : answered(List.of(typer.doorsOwn(call))).get(0);
     }
 
     /** {@code call}, a comparison a planner built over typed sides (an assert as the condition it means, over its
@@ -362,7 +364,8 @@ public final class SpecCompiler {
      *  the typer meets the setting; {@link #typeQueryBodyMarked} is the body's. */
     public TypedSpec comparedAsInAQuery(com.legend.compiler.spec.typed.TypedNativeCall call) {
         com.legend.base.RunScope.planning("type a spec");
-        return typer.comparing(Typer.Compared.QUERY, () -> typer.compared(call, call.callee(), call.args(), call.pos()));
+        return answered(List.of(typer.comparing(Typer.Compared.QUERY,
+                () -> typer.compared(call, call.callee(), call.args(), call.pos())))).get(0);
     }
 
     /** The equality function this code compares by (P7 of the one-edition program, reworked in its L3, 2026-12-02):
@@ -484,9 +487,20 @@ public final class SpecCompiler {
             if (body.isEmpty()) {
                 throw new TypeInferenceException("empty query lambda");
             }
-            return body;
+            return answered(body);
         }
-        return List.of(typer.typeBody(query, Env.empty(), Expected.infer()));
+        return answered(List.of(typer.typeBody(query, Env.empty(), Expected.infer())));
+    }
+
+    /** {@code typed}, each statement with the answers outside any store query written on its calls: the type-checker's
+     *  last pass over what it typed, at each of its exits (B1b of the one-edition program, 2026-12-06), so that the
+     *  planner reads where code means otherwise off the typed tree, never the edition's rows. */
+    private List<TypedSpec> answered(List<TypedSpec> typed) {
+        List<TypedSpec> out = new ArrayList<>(typed.size());
+        for (TypedSpec t : typed) {
+            out.add(com.legend.compiler.spec.edition.OutsideAStoreQuery.written(t, ctx));
+        }
+        return out;
     }
 
     /** {@code query} with each of its statements that is a Cypher statement updating the graph replaced by that

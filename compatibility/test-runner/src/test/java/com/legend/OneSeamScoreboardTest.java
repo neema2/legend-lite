@@ -1518,9 +1518,12 @@ class OneSeamScoreboardTest {
             // 2026-12-06: first pinned on main (e515db55), at what the guard measures there, as its report prints it;
             // the rows' history before it is the guard's branch's (claude/build-guard-f4703r, build-5.md), the
             // changes on main in docs/records/build-guard-pin-2026-12-06/BUILD.md
-            Map.entry("com.legend.compiler.spec.CrossTypeRule", c(43, 40, 40, 0, 43, 0, 0)),
+            // DOWN (2026-12-06, B1b of the one-edition program, a shrink): the type-checker writes each call's answer
+            // outside a store query on the typed call, so the inliner and the store resolver read the typed tree, not the
+            // edition's rows (compiler.spec.edition.OutsideAStoreQuery#node and #all gone from the chain ends)
+            Map.entry("com.legend.compiler.spec.CrossTypeRule", c(38, 15, 15, 0, 38, 0, 0)),
             Map.entry("com.legend.compiler.spec.OrderedAsserts$AtAssert", c(4, 4, 4, 0, 4, 0, 0)),
-            Map.entry("com.legend.compiler.spec.edition.EditionRows", c(147, 147, 0, 0, 147, 0, 0)),
+            Map.entry("com.legend.compiler.spec.edition.EditionRows", c(142, 142, 0, 0, 142, 0, 0)),
             Map.entry("com.legend.compiler.spec.typed.TypedJudgedAtEdge$Judgment", c(0, 0, 0, 0, 0, 0, 0)),
             Map.entry("com.legend.compiler.spec.typed.TypedPrinted$Print", c(0, 0, 0, 0, 0, 0, 0)),
             Map.entry("com.legend.error.ErrorRecord$Words", c(15, 15, 15, 0, 15, 0, 0)),
@@ -1548,11 +1551,13 @@ class OneSeamScoreboardTest {
     // 2026-12-06, first pinned on main (e515db55), at what the guard measures there (BUILD.md of
     // docs/records/build-guard-pin-2026-12-06): ruled 166, raw 320, method level 317, counted 23, layer 257. A first pin
     // at the measured value is no raise; from here each pin moves up only on the user's word
-    static final int RULED_TOTAL = 166;
-    static final int RAW_TOTAL = 320;
-    static final int METHOD_TOTAL = 317;
+    // 166 -> 141, 320 -> 310, 317 -> 287, 257 -> 247 (2026-12-06, B1b of the one-edition program: the answers outside a
+    // store query written on the typed call by the type-checker; a shrink)
+    static final int RULED_TOTAL = 141;
+    static final int RAW_TOTAL = 310;
+    static final int METHOD_TOTAL = 287;
     static final int COUNTED_TOTAL = 23;
-    static final int LAYER_TOTAL = 257;
+    static final int LAYER_TOTAL = 247;
 
     /** M2's chain ends: every method where a wrapper's chain ends (the raw view), a label in effect. */
     static final Set<String> CHAIN_ENDS = Set.of(
@@ -1579,8 +1584,8 @@ class OneSeamScoreboardTest {
             "com.legend.compiler.spec.edition.EditionRules#puresOwn",
             "com.legend.compiler.spec.edition.EditionRules#traceWords",
             "com.legend.compiler.spec.edition.EditionRules#typedFunction",
-            "com.legend.compiler.spec.edition.OutsideAStoreQuery#all",
-            "com.legend.compiler.spec.edition.OutsideAStoreQuery#node",
+            // (compiler.spec.edition.OutsideAStoreQuery#all and #node: gone 2026-12-06, B1b -- the planner reads the typed
+            // call, compiler.spec.typed.OutsideForms)
             "com.legend.error.ErrorRecord#sentence",
             "com.legend.exec.ProductRun#onProjectDatabases",
             "com.legend.exec.ProductRun#run",
