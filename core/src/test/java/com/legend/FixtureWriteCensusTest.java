@@ -232,11 +232,16 @@ class FixtureWriteCensusTest {
             Map.entry("core/src/test/java/com/legend/integration/TsAdversarialTest.java", 1),
             Map.entry("core/src/test/java/com/legend/integration/TsDocumentsTest.java", 1),
             Map.entry("core/src/test/java/com/legend/integration/TsGsquantParityTest.java", 1),
-            Map.entry("core/src/test/java/com/legend/integration/TsIslandTest.java", 4),
+            // 4 -> 3 (2026-12-06, the setup-SQL build's part 10, the orchestrator's ruling on SQLite's ISO check): the
+            // ticks are written as the dialect writes a date-time literal, no literal INSERT of the test's own
+            Map.entry("core/src/test/java/com/legend/integration/TsIslandTest.java", 3),
             Map.entry("core/src/test/java/com/legend/integration/TsLineSpikeTest.java", 1),
             Map.entry("core/src/test/java/com/legend/integration/TsReplayTest.java", 1),
             Map.entry("core/src/test/java/com/legend/integration/TsScaleMeasureTest.java", 5),
             Map.entry("core/src/test/java/com/legend/sql/dialect/SelectLayersTest.java", 2),
+            // + 2026-12-06, the setup-SQL build's part 10 (the orchestrator's ruling on SQLite's ISO check): one row
+            // bound as exec binds a date-time on SQLite, the refusal it holds; the total unchanged (TsIslandTest 4 -> 3)
+            Map.entry("core/src/test/java/com/legend/sql/dialect/SqliteIsoCheckTest.java", 1),
             Map.entry("core/src/test/java/com/legend/sql/dialect/SharedRelationsInPlaceTest.java", 2),
             Map.entry("core/src/test/java/com/legend/testbackend/ClickHouseBackend.java", 2),
             Map.entry("core/src/test/java/com/legend/testbackend/SnowflakeBackend.java", 3));
