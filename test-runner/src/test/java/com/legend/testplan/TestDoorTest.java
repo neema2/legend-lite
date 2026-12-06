@@ -286,28 +286,40 @@ class TestDoorTest {
     }
 
     /** M3d, R18 (both doors): print plans no step, its argument never evaluated; as the last statement it answers no
-     *  value. */
+     *  value: NO ROW, Pure's {@code []} (print returns {@code Nil[0]}), on every road -- the test door's program and the
+     *  product's query alike (the user's decision 3A, 2026-12-06: register S128 amended; the product's query wrote one
+     *  row holding a null cell until then, R18 kept by R21). */
     @Test
-    void printPlansNoStepOnEitherDoor() {
+    void printAnswersNoRowOnEveryRoad() {
         ExecutionPlan.Sequence seq = assertInstanceOf(ExecutionPlan.Sequence.class,
                 storeless("{|print('x'); 'y';}").root());
         assertEquals(1, seq.steps().size(), seq.steps().toString());
+        ExecutionPlan.Sequence last = assertInstanceOf(ExecutionPlan.Sequence.class, storeless("{|print('x');}").root());
+        ExecutionPlan.Constant program = assertInstanceOf(ExecutionPlan.Constant.class, last.steps().get(0));
+        assertEquals(List.of(), program.cells());
         ExecutionPlan query = Compiler.query(Compiler.compileModel(StorelessRuntime.with("", Databases.PLATFORM)),
                 "|print('x')").executionPlan(StorelessRuntime.RUNTIME);
         ExecutionPlan.Constant none = assertInstanceOf(ExecutionPlan.Constant.class, query.root());
-        assertNull(none.cells().get(0).get(0));
+        assertEquals(List.of(), none.cells(), "the product's query answers no row (S128, amended 2026-12-06)");
+        assertEquals(new ExecutionPlan.Multiplicity(0, 1), none.columns().get(0).multiplicity());
+        assertEquals(program, none, "one answer on both roads");
     }
 
     /** M3d: a test's program ending on a handle (a setup that returns its runtime) answers no value, as the walk
-     *  does; the query door refuses a handle as an answer. */
+     *  does; the product's query refuses a handle as an answer. The user's decision 4 of 2026-12-06 is OPEN: until it
+     *  is ruled each road keeps main's answer, the test's planned by the test library's kinds
+     *  ({@code TestKinds.openAnswer}), the planner asking no question of the program. */
     @Test
     void aProgramEndingOnAHandleAnswersNoValueOnTheTestDoorAlone() {
         String handle = CONN + "$c;}";
         ExecutionPlan.Sequence seq = assertInstanceOf(ExecutionPlan.Sequence.class, storeless(handle).root());
         ExecutionPlan.Constant none = assertInstanceOf(ExecutionPlan.Constant.class, seq.steps().get(0));
         assertEquals(List.of(), none.cells());
-        assertThrows(NotImplementedException.class, () -> Compiler.query(Compiler.compileModel(
-                StorelessRuntime.with("", Databases.PLATFORM)), handle).executionPlan(StorelessRuntime.RUNTIME));
+        NotImplementedException refused = assertThrows(NotImplementedException.class, () -> Compiler.query(
+                Compiler.compileModel(StorelessRuntime.with("", Databases.PLATFORM)), handle)
+                .executionPlan(StorelessRuntime.RUNTIME));
+        assertEquals("a meta::external::store::relational::runtime::TestDatabaseConnection (an orchestration handle)"
+                + " answered by a query: it has no value a plan can answer", refused.getMessage());
     }
 
     private static final String DUCK = SEEDED.replace("type: H2;", "type: DuckDB;");

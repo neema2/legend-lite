@@ -631,8 +631,9 @@ public enum BodyClass {
             // $r.values`): its last statement is its answer, by the query program's answer rule -- the guard below (a
             // query planned after the asserts could fail before they ran) has no assert to guard.
             // A bare execute(...) of a relation-rooted query as the answer answers its frame's rows, the walk's forced
-            // frame (2026-11-04, the core program: ExecuteFrameTest's executeInResultPosition; the test door's
-            // ProductStatements.prepare, frameAnswered); any other execute(...) answered whole stays the walk's
+            // frame (2026-11-04, the core program: ExecuteFrameTest's executeInResultPosition; planned by this library's
+            // TestKinds.openAnswer since piece 2(b), 2026-12-06, the user's decision 2 open); any other execute(...)
+            // answered whole stays the walk's
             if (bareExecute(last)) {
                 return !statementFrame && relationFrameAnswer(query, last, lets);
             }

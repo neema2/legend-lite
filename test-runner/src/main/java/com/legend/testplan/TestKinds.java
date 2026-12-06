@@ -250,8 +250,7 @@ final class TestKinds implements ProgramKinds {
             }
             ExecutionPlan.Node read;
             try {
-                read = com.legend.planner.PlanMaker.answer(program, index, statement,
-                        targetOf(program, index, statement));
+                read = answerRead(program, index, statement, targetOf(program, index, statement));
             } catch (com.legend.error.AssertFailed | com.legend.error.DataError
                     | com.legend.error.LegendCompileException e) {
                 // F2 (piece 2A's spike): a side that fails to plan with an error upstream raises when it runs is its
@@ -359,6 +358,14 @@ final class TestKinds implements ProgramKinds {
                 + " planned yet (the test-is-the-product plan's " + step + ")");
     }
 
+    /** What {@code statement} answers, read (the planner's one entry for a statement whose answer is read,
+     *  {@code PlanMaker.answer}, called here alone): a written assert side's, or a test's last statement's
+     *  ({@link #openAnswer}). */
+    private static ExecutionPlan.@com.legend.base.Nullable Node answerRead(ProgramState program, int index,
+            TypedSpec statement, ExecutionPlan.@com.legend.base.Nullable Target routed) {
+        return com.legend.planner.PlanMaker.answer(program, index, statement, routed);
+    }
+
     /**
      * A TEST'S LAST STATEMENT WHOSE ANSWER THE USER HAS NOT RULED (piece 2(b), 2026-12-06: the user's decisions 2 and 4
      * of that day, OPEN), answered as on main until ruled -- a kind this library plans, so the planner asks no question
@@ -388,9 +395,8 @@ final class TestKinds implements ProgramKinds {
                     program.frames().planRows(), program.style());
             FramePlanner.FrameChain fc = FramePlanner.chain(ec, program.lets(), query.specs(), env);
             if (fc.relationRooted()) {
-                // decision 2 (OPEN): the frame's rows
-                ExecutionPlan.Node read = com.legend.planner.PlanMaker.answer(program, index, fc.chain(),
-                        targetOf(program, index, statement));
+                // decision 2 (OPEN): the frame's rows, planned as any statement whose answer is read
+                ExecutionPlan.Node read = answerRead(program, index, fc.chain(), targetOf(program, index, statement));
                 if (read != null) {
                     program.add(read);
                 }
