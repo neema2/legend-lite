@@ -68,7 +68,7 @@ final class Scalars {
      *  substring(s, 0) carries no guard. legend-engine's processSubstring keeps the flag ("correcting substring
      *  unconditionally would change the results of existing queries") and its processSubstr "is always corrected and
      *  needs no flag" (PR #5045); neither raises -- inside a store query legend-engine's substring is a function of
-     *  its edition the planner settles (compiler.spec.edition.OfTheDatabase). */
+     *  its edition the planner settles from the call's answers by database (planner.DatabaseSettled; B1b). */
     private static final Rule PURE_SUBSTRING = Scalars::pureSubstring;
 
     private static final com.legend.base.Sealed.SealedMap<com.legend.model.FunctionId, Rule> RULES =
@@ -1344,7 +1344,8 @@ final class Scalars {
             RULES.put(f, (n, args) -> new SqlExpr.Call(SqlFn.SUBSTRING_AS_GIVEN, args));
         }
         // L4 (2026-12-02): THE DATABASE'S OWN FUNCTIONS the planner settles legend-engine's "as the database" functions
-        // into on the databases its rows name (compiler.spec.edition.OfTheDatabase; edge.EngineTable's rows, by the
+        // into on the databases its rows name (planner.DatabaseSettled since B1b, 2026-12-06, from what the type-checker
+        // wrote on the call; until then compiler.spec.edition.OfTheDatabase; edge.EngineTable's rows, by the
         // rule each named, until then). Each is named by what it writes, never by who wants it
         // the database's SUBSTRING over start + 1 and end - start: substr as legend-engine's processSubstr writes it
         for (com.legend.model.FunctionId f : Pure.AT_LEGEND_LITE_SUBSTR_OF_THE_DATABASE) {
@@ -2126,7 +2127,7 @@ final class Scalars {
             });
         }
         // legend-engine's "as the database" functions whose answer depends on the statement's database: the planner
-        // settles each into a plain function before the lowering (compiler.spec.edition.OfTheDatabase), so one that
+        // settles each into a plain function before the lowering (planner.DatabaseSettled), so one that
         // reaches here unsettled is a planner bug, refused by name (no fallback: AGENTS.md invariant 4)
         for (com.legend.model.FunctionId f : com.legend.model.FunctionId.all(Pure.AT_LEGEND_LITE_SUBSTRING_AS_THE_DATABASE,
                 Pure.AT_LEGEND_LITE_TRIM_AS_THE_DATABASE, Pure.AT_LEGEND_LITE_SUBSTR_AS_THE_DATABASE,
@@ -2138,7 +2139,7 @@ final class Scalars {
                 Pure.AT_LEGEND_LITE_TO_ONE_OF_EMPTY_AS_THE_DATABASE)) {
             RULES.put(f, (n, args) -> {
                 throw new IllegalStateException(n.callee().qualifiedName() + " reached the lowering unsettled: the"
-                        + " planner settles it for the statement's database (compiler.spec.edition.OfTheDatabase)");
+                        + " planner settles it for the statement's database (planner.DatabaseSettled)");
             });
         }
         castFamily(Type.Primitive.BOOLEAN, Pure.AT_STRING_PARSE_BOOLEAN);
@@ -2437,7 +2438,7 @@ final class Scalars {
 
     /** The lowering for {@code call}'s resolved overload; loud error when unregistered. (A query's feature flags
      *  selected a rule here until L4 of the one-edition program, 2026-12-03: the planner settles each flag into the
-     *  functions it makes, compiler.spec.edition.OfTheDatabase.) */
+     *  functions it makes: planner.DatabaseSettled, from the type-checker's answers on the call since B1b.) */
     static SqlExpr lower(TypedNativeCall call, List<SqlExpr> loweredArgs,
             com.legend.platform.ImplementationTable implementations) {
         com.legend.model.FunctionId key = call.callee().id();

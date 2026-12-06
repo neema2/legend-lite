@@ -2988,6 +2988,56 @@ final class ArchitectureTest {
                     + " TypedNativeCall.written");
 
     /**
+     * <strong>THE ZERO RULE: the edition is the type-checker's alone (B1b of the one-edition program, 2026-12-06; the
+     * orchestrator's brief of that day, item 3).</strong> No main class outside the compiler package depends on the
+     * edition package ({@code compiler.spec.edition}) but the seams that set or provide it: the doors that admit code
+     * in an edition ({@code Compiler}, {@code TypedQuery}, {@code server.LiteV1Planning}, {@code edge.EngineComparisons},
+     * {@code edge.PureComparisons}, {@code edge.ModelInput}) and the edition rows' providers ({@code edge.EngineEditionRows},
+     * {@code edge.PureEditionRows} and the two rows they share, {@code edge.UpstreamTies} and {@code edge.EmptyCellTexts}).
+     * The planner, the resolver, the inliner and the lowering read what the type-checker wrote on the typed call
+     * ({@code TypedNativeCall}'s answers outside a store query and by database), never the edition or its rows; until
+     * B1b {@code OutsideAStoreQuery} and {@code OfTheDatabase} were called from the resolver, the inliner and the
+     * planner (EditionReadsLedgerTest's rows, the theme-E spike's 7). Run again over the system's jars
+     * (GENERIC_ARCHITECTURE_RULES).
+     */
+    @Test
+    void theEditionIsTheTypeCheckersAndItsSeamsAlone() {
+        THE_EDITION_IS_THE_TYPE_CHECKERS.check(CORE_AND_EDGE_CLASSES);
+    }
+
+    /** {@link #theEditionIsTheTypeCheckersAndItsSeamsAlone} fails on a planning class that asks the code's edition a
+     *  question ({@code PlantedEditionReader}, the ledger's plant). */
+    @Test
+    void theZeroRuleBitesAPlantedReader() {
+        bites(THE_EDITION_IS_THE_TYPE_CHECKERS, com.legend.planner.PlantedEditionReader.class);
+    }
+
+    /** The seams of {@link #theEditionIsTheTypeCheckersAndItsSeamsAlone}, by top-level class: the doors and the rows'
+     *  providers. The list grows only on the user's word. */
+    static final java.util.Set<String> THE_EDITIONS_SEAMS = java.util.Set.of(
+            "com.legend.Compiler", "com.legend.TypedQuery", "com.legend.server.LiteV1Planning",
+            "com.legend.edge.EngineComparisons", "com.legend.edge.PureComparisons", "com.legend.edge.ModelInput",
+            "com.legend.edge.EngineEditionRows", "com.legend.edge.PureEditionRows", "com.legend.edge.UpstreamTies",
+            "com.legend.edge.EmptyCellTexts");
+
+    /** The rule of {@link #theEditionIsTheTypeCheckersAndItsSeamsAlone}. */
+    static final com.tngtech.archunit.lang.ArchRule THE_EDITION_IS_THE_TYPE_CHECKERS = noClasses()
+            .that().resideInAPackage("com.legend..")
+            .and().resideOutsideOfPackage("com.legend.compiler..")
+            .and(new com.tngtech.archunit.base.DescribedPredicate<com.tngtech.archunit.core.domain.JavaClass>(
+                    "not one of the edition's seams") {
+                @Override
+                public boolean test(com.tngtech.archunit.core.domain.JavaClass c) {
+                    String name = c.getName();
+                    int nested = name.indexOf('$');
+                    return !THE_EDITIONS_SEAMS.contains(nested < 0 ? name : name.substring(0, nested));
+                }
+            })
+            .should().dependOnClassesThat().resideInAPackage("com.legend.compiler.spec.edition..")
+            .as("The edition is the type-checker's alone: nothing after it but the doors and the rows' providers"
+                    + " depends on compiler.spec.edition");
+
+    /**
      * <strong>P2, one constructor (docs/DATA_IN_THE_PLAN_2026_11_09.md 6; turned on 2026-11-09 after the M1 tenets
      * audit's finding 3).</strong> A plan's {@code ExecutionPlan.Load} is made by {@code planner.LoadPlanner} alone, with
      * its one identity scheme; the plan's JSON reader rebuilds what a writer wrote. (Until L4a, 2026-11-09,
