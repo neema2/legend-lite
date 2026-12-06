@@ -189,11 +189,11 @@ class PostgresDialectTest {
         // times a one-unit interval; date_diff counts boundaries, never age()
         // (each toOne() of a nullable column its check, COALESCE(value, raise): 2026-12-05, the product fixes' round 4)
         assertEquals("""
-                SELECT CAST(date_trunc('month', CAST(coalesce("t0".d, CAST(CAST(CAST(chr(31) || ('\034LG#1') || chr(31) AS TIMESTAMPTZ) AS VARCHAR) AS DATE)) AS TIMESTAMP)) AS DATE) AS "fm", \
-                coalesce("t0".ts, CAST(CAST(CAST(chr(31) || ('\034LG#1') || chr(31) AS TIMESTAMPTZ) AS VARCHAR) AS TIMESTAMP)) + -90 * INTERVAL '1 minute' AS "plus", \
-                CAST((extract(year FROM DATE '2026-03-01') - extract(year FROM coalesce("t0".d, CAST(CAST(CAST(chr(31) || ('\034LG#1') || chr(31) AS TIMESTAMPTZ) AS VARCHAR) AS DATE)))) * 12 \
-                + (extract(month FROM DATE '2026-03-01') - extract(month FROM coalesce("t0".d, CAST(CAST(CAST(chr(31) || ('\034LG#1') || chr(31) AS TIMESTAMPTZ) AS VARCHAR) AS DATE)))) AS BIGINT) AS "mm", \
-                to_char(CAST(coalesce("t0".d, CAST(CAST(CAST(chr(31) || ('\034LG#1') || chr(31) AS TIMESTAMPTZ) AS VARCHAR) AS DATE)) AS TIMESTAMP), 'FMDay') AS "wd"
+                SELECT CAST(date_trunc('month', CAST(coalesce("t0".d, CAST(CAST(CAST(chr(31) || ('\034LG#1') || chr(31) || left(CAST(coalesce(CAST("t0".d AS VARCHAR), '') AS VARCHAR), 0) AS TIMESTAMPTZ) AS VARCHAR) AS DATE)) AS TIMESTAMP)) AS DATE) AS "fm", \
+                coalesce("t0".ts, CAST(CAST(CAST(chr(31) || ('\034LG#1') || chr(31) || left(CAST(coalesce(CAST("t0".ts AS VARCHAR), '') AS VARCHAR), 0) AS TIMESTAMPTZ) AS VARCHAR) AS TIMESTAMP)) + -90 * INTERVAL '1 minute' AS "plus", \
+                CAST((extract(year FROM DATE '2026-03-01') - extract(year FROM coalesce("t0".d, CAST(CAST(CAST(chr(31) || ('\034LG#1') || chr(31) || left(CAST(coalesce(CAST("t0".d AS VARCHAR), '') AS VARCHAR), 0) AS TIMESTAMPTZ) AS VARCHAR) AS DATE)))) * 12 \
+                + (extract(month FROM DATE '2026-03-01') - extract(month FROM coalesce("t0".d, CAST(CAST(CAST(chr(31) || ('\034LG#1') || chr(31) || left(CAST(coalesce(CAST("t0".d AS VARCHAR), '') AS VARCHAR), 0) AS TIMESTAMPTZ) AS VARCHAR) AS DATE)))) AS BIGINT) AS "mm", \
+                to_char(CAST(coalesce("t0".d, CAST(CAST(CAST(chr(31) || ('\034LG#1') || chr(31) || left(CAST(coalesce(CAST("t0".d AS VARCHAR), '') AS VARCHAR), 0) AS TIMESTAMPTZ) AS VARCHAR) AS DATE)) AS TIMESTAMP), 'FMDay') AS "wd"
                 FROM trades AS "t0"\
                 """, plan("->extend(~[fm: r|$r.d->toOne()->firstDayOfMonth(),"
                 + " plus: r|$r.ts->toOne()->adjust(-90, DurationUnit.MINUTES),"
@@ -210,13 +210,13 @@ class PostgresDialectTest {
         // year 10000; until A7 the dialect cut it to .999999)
         // (each toOne() of a nullable column its check, COALESCE(value, raise): 2026-12-05, the product fixes' round 4)
         assertEquals("""
-                SELECT (coalesce("t0".sym, CAST(CAST(CAST(chr(31) || ('\034LG#1') || chr(31) AS TIMESTAMPTZ) AS VARCHAR) AS VARCHAR)) ~ '(?p)^(?:S1.*)$') AS "m", \
-                (right(coalesce("t0".sym, CAST(CAST(CAST(chr(31) || ('\034LG#1') || chr(31) AS TIMESTAMPTZ) AS VARCHAR) AS VARCHAR)), length('1')) = '1') AS "ew", \
-                CASE WHEN coalesce("t0".qty, CAST(CAST(CAST(chr(31) || ('\034LG#1') || chr(31) AS TIMESTAMPTZ) AS VARCHAR) AS BIGINT)) - 1 = 0 THEN CAST(CAST(CAST(chr(31) || ('\034LG#2') || chr(31) AS TIMESTAMPTZ) AS VARCHAR) AS DOUBLE PRECISION) \
-                ELSE (CAST(coalesce("t0".qty, CAST(CAST(CAST(chr(31) || ('\034LG#1') || chr(31) AS TIMESTAMPTZ) AS VARCHAR) AS BIGINT)) AS DOUBLE PRECISION) / CAST(coalesce("t0".qty, CAST(CAST(CAST(chr(31) || ('\034LG#1') || chr(31) AS TIMESTAMPTZ) AS VARCHAR) AS BIGINT)) - 1 AS DOUBLE PRECISION)) \
+                SELECT (coalesce("t0".sym, CAST(CAST(CAST(chr(31) || ('\034LG#1') || chr(31) || left(CAST(coalesce(CAST("t0".sym AS VARCHAR), '') AS VARCHAR), 0) AS TIMESTAMPTZ) AS VARCHAR) AS VARCHAR)) ~ '(?p)^(?:S1.*)$') AS "m", \
+                (right(coalesce("t0".sym, CAST(CAST(CAST(chr(31) || ('\034LG#1') || chr(31) || left(CAST(coalesce(CAST("t0".sym AS VARCHAR), '') AS VARCHAR), 0) AS TIMESTAMPTZ) AS VARCHAR) AS VARCHAR)), length('1')) = '1') AS "ew", \
+                CASE WHEN coalesce("t0".qty, CAST(CAST(CAST(chr(31) || ('\034LG#1') || chr(31) || left(CAST(coalesce(CAST("t0".qty AS VARCHAR), '') AS VARCHAR), 0) AS TIMESTAMPTZ) AS VARCHAR) AS BIGINT)) - 1 = 0 THEN CAST(CAST(CAST(chr(31) || ('\034LG#2') || chr(31) AS TIMESTAMPTZ) AS VARCHAR) AS DOUBLE PRECISION) \
+                ELSE (CAST(coalesce("t0".qty, CAST(CAST(CAST(chr(31) || ('\034LG#1') || chr(31) || left(CAST(coalesce(CAST("t0".qty AS VARCHAR), '') AS VARCHAR), 0) AS TIMESTAMPTZ) AS VARCHAR) AS BIGINT)) AS DOUBLE PRECISION) / CAST(coalesce("t0".qty, CAST(CAST(CAST(chr(31) || ('\034LG#1') || chr(31) || left(CAST(coalesce(CAST("t0".qty AS VARCHAR), '') AS VARCHAR), 0) AS TIMESTAMPTZ) AS VARCHAR) AS BIGINT)) - 1 AS DOUBLE PRECISION)) \
                 END AS "dv", (CAST(CAST("t0".id AS BIGINT) AS BIGINT) << CAST(40 AS INTEGER)) AS "sh"
                 FROM trades AS "t0"
-                WHERE coalesce("t0".ts, CAST(CAST(CAST(chr(31) || ('\034LG#1') || chr(31) AS TIMESTAMPTZ) AS VARCHAR) AS TIMESTAMP)) < TIMESTAMP '9999-12-31T23:59:59.999999'""",
+                WHERE coalesce("t0".ts, CAST(CAST(CAST(chr(31) || ('\034LG#1') || chr(31) || left(CAST(coalesce(CAST("t0".ts AS VARCHAR), '') AS VARCHAR), 0) AS TIMESTAMPTZ) AS VARCHAR) AS TIMESTAMP)) < TIMESTAMP '9999-12-31T23:59:59.999999'""",
                 plan("->filter(r|$r.ts->toOne() < %9999-12-31T23:59:59.999999000)"
                         + "->extend(~[m: r|$r.sym->toOne()->matches('S1.*'), ew: r|$r.sym->toOne()->endsWith('1'),"
                         + " dv: r|$r.qty->toOne() / ($r.qty->toOne() - 1),"
@@ -254,7 +254,7 @@ class PostgresDialectTest {
         // round(double precision, int) does not exist: a Float to a scale is scaled, rounded half-even
         // (round(double precision) is rint) and scaled back, as DuckDB's ROUND_EVEN(x, s)
         assertTrue(plan("->extend(~[r: r|$r.f8->toOne()->round(2)])->select(~[id, r])").contains(
-                "(round(CAST(coalesce(\"t0\".f8, CAST(CAST(CAST(chr(31) || ('\034LG#1') || chr(31) AS TIMESTAMPTZ) AS VARCHAR) AS DOUBLE PRECISION)) AS DOUBLE PRECISION) * power(CAST(10 AS DOUBLE PRECISION), CAST(2 AS INTEGER)))"
+                "(round(CAST(coalesce(\"t0\".f8, CAST(CAST(CAST(chr(31) || ('\034LG#1') || chr(31) || left(CAST(coalesce(CAST(\"t0\".f8 AS VARCHAR), '') AS VARCHAR), 0) AS TIMESTAMPTZ) AS VARCHAR) AS DOUBLE PRECISION)) AS DOUBLE PRECISION) * power(CAST(10 AS DOUBLE PRECISION), CAST(2 AS INTEGER)))"
                         + " / power(CAST(10 AS DOUBLE PRECISION), CAST(2 AS INTEGER)))"));
         // a dynamic pivot's key-discovery round trip is its plan's keys statement, read before its body (B3,
         // 2026-11-11: the text plan is the execution plan's keyed result; until then the one-statement text refused it
@@ -267,7 +267,7 @@ class PostgresDialectTest {
         // digits and Z, one call (legend-pure's trimmed form, to_char's US and three written zeros, is the edge's and
         // the judges')
         String toString = plan("->extend(~[s: r|$r.ts->toOne()->toString()])->select(~[id, s])");
-        assertTrue(toString.contains("to_char(coalesce(\"t0\".ts, CAST(CAST(CAST(chr(31) || ('\034LG#1') || chr(31) AS TIMESTAMPTZ) AS VARCHAR) AS TIMESTAMP)), 'YYYY\"-\"MM\"-\"DD\"T\"HH24\":\"MI\":\"SS\".\"US\"000\"\"Z\"')"),
+        assertTrue(toString.contains("to_char(coalesce(\"t0\".ts, CAST(CAST(CAST(chr(31) || ('\034LG#1') || chr(31) || left(CAST(coalesce(CAST(\"t0\".ts AS VARCHAR), '') AS VARCHAR), 0) AS TIMESTAMPTZ) AS VARCHAR) AS TIMESTAMP)), 'YYYY\"-\"MM\"-\"DD\"T\"HH24\":\"MI\":\"SS\".\"US\"000\"\"Z\"')"),
                 toString);
     }
 
@@ -280,7 +280,7 @@ class PostgresDialectTest {
                 SELECT t0.id AS id, CAST(ROUND_EVEN(coalesce(t0.f8, error(chr(31) || ('\034LG#1') || chr(31))), 0) AS BIGINT) AS r
                 FROM trades AS t0""", duck);
         assertEquals("""
-                SELECT "t0".id AS "id", CAST(round(CAST(coalesce("t0".f8, CAST(CAST(CAST(chr(31) || ('\034LG#1') || chr(31) AS TIMESTAMPTZ) AS VARCHAR) AS DOUBLE PRECISION)) AS DOUBLE PRECISION)) AS BIGINT) AS "r"
+                SELECT "t0".id AS "id", CAST(round(CAST(coalesce("t0".f8, CAST(CAST(CAST(chr(31) || ('\034LG#1') || chr(31) || left(CAST(coalesce(CAST("t0".f8 AS VARCHAR), '') AS VARCHAR), 0) AS TIMESTAMPTZ) AS VARCHAR) AS DOUBLE PRECISION)) AS DOUBLE PRECISION)) AS BIGINT) AS "r"
                 FROM trades AS "t0"\
                 """, plan("->extend(~[r: r|$r.f8->toOne()->round()])->select(~[id, r])"));
     }

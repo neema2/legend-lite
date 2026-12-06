@@ -1038,20 +1038,33 @@ public class Postgres extends AnsiSqlRenderer {
      *  is no SQL type alone here, json[] and jsonb[] both a list of JSON (an equality canon's key texts are json, a list
      *  of JSON values jsonb: 2026-10-20, testEqualNonPrimitive). Out of {@link #call} since 2026-10-22, its length. */
     private SqlWriter coalesceArm(SqlWriter writer, SqlExpr.Call c) {
-        if (c.args().stream().anyMatch(x -> x instanceof SqlExpr.Call e && e.fn() == SqlFn.ERROR)) {
-            // a toOne()'s check, COALESCE(value, raise): the raise in the COALESCE's own type, as a CASE's raising
-            // branch (caseExpr), the raise being text here
+        if (isCheck(c)) {
+            // a toOne()'s check, COALESCE(value, raise). The raise depends on the row: its text joins the value's
+            // own, never NULL (coalesce(CAST(value AS VARCHAR), '')), cut to nothing -- a constant STABLE raise is
+            // evaluated by the planner wherever the value is a pseudoconstant (an outer column in a correlated
+            // subquery, a join clause), and raised with no NULL in the data (the round-4 audit's B2, measured
+            // 2026-12-05 on Postgres 16: a correlated count, a join, EXISTS and IN each raised; with the row term each
+            // answered). The raise in the COALESCE's own type, as a CASE's raising branch (caseExpr), the raise being
+            // text here.
+            SqlExpr value = c.args().get(0);
+            List<SqlExpr> raised = raised((SqlExpr.Call) c.args().get(1)).args();
+            SqlExpr row = SqlExpr.Call.of(SqlFn.COALESCE, new SqlExpr.Cast(value, SqlType.Scalar.VARCHAR,
+                    SqlExpr.Reason.DATABASE_TEXT), new SqlExpr.StringLit(""));
             SqlType slot = c.type() instanceof com.legend.sql.TypeFact.Typed t ? t.type() : null;
-            if ((slot == null || slot instanceof SqlType.Map) && isCheck(c)) {
+            if (slot == null || slot instanceof SqlType.Map) {
                 // a value whose type the raise is not cast to (a Map, held as jsonb[]; or none the plan knows): the
                 // raise as a boolean CASE's condition, the CASE of the value's own type (PCT's
                 // testVariantMapColumn_keys_LateralFlatten, 2026-12-05: "COALESCE types jsonb[] and character varying
                 // cannot be matched")
-                SqlExpr.Call raise = (SqlExpr.Call) c.args().get(1);
-                return writer.append("coalesce(").expr(c.args().get(0), 0).append(", CASE WHEN ")
-                        .piece(raise(raised(raise).args(), SqlType.Scalar.BOOLEAN)).append(" THEN ")
-                        .expr(c.args().get(0), 0).append(" END)");
+                return writer.append("coalesce(").expr(value, 0).append(", CASE WHEN ")
+                        .piece(raise(raised, SqlType.Scalar.BOOLEAN, false, row)).append(" THEN ")
+                        .expr(value, 0).append(" END)");
             }
+            return writer.append("coalesce(").expr(value, 0).append(", ")
+                    .piece(raise(raised, slot, slot instanceof SqlType.Array, row)).append(")");
+        }
+        if (c.args().stream().anyMatch(x -> x instanceof SqlExpr.Call e && e.fn() == SqlFn.ERROR)) {
+            SqlType slot = c.type() instanceof com.legend.sql.TypeFact.Typed t ? t.type() : null;
             return writer.append("coalesce(").join(c.args(), ", ", (w, x) -> w.piece(branch(x, slot))).append(")");
         }
         if (c.args().stream().noneMatch(x -> !emptyListLiteral(x))) {
