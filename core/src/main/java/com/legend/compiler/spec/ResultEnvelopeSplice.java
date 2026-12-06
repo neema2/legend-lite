@@ -357,10 +357,7 @@ public final class ResultEnvelopeSplice {
         // sql(result[, n]) family (helperFunctions.pure:38-60, INLINED):
         // the activity log's RelationalActivity .sql — the frame's own
         // rendered SQL, same derived-read doctrine as rewrittenQuery
-        TypedSpec sqlRead = relationalSqlRead(n, frames);
-        if (sqlRead != null) {
-            return sqlRead;
-        }
+        // SPIKE (question 5, never lands): the constant branch deleted
         // The SAME functions matched AT THE CALL, by exact FQN, before
         // inlining: the hook rewrites a bare frame-variable ARGUMENT into
         // its query chain during inlining (the bare-frame arm below), so
@@ -457,6 +454,7 @@ public final class ResultEnvelopeSplice {
      * rendered SQL (a compile-time fact: the SQL is the compiler's
      * output, retained, not re-derived). Null when not this shape or the
      * frame cannot answer. */
+    @SuppressWarnings("unused")
     private static @com.legend.base.Nullable TypedSpec relationalSqlRead(
             TypedSpec n, Frames frames) {
         if (!(n instanceof TypedPropertyAccess pa)

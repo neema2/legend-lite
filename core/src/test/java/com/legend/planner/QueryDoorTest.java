@@ -167,6 +167,28 @@ class QueryDoorTest {
         assertEquals("#stamp0", comment.answerSql().stamp(), "the reader runs the frame: its own stamp");
     }
 
+    /** SPIKE question 5 (scratch, never lands): the instanceOf-filtered activities shape with the constant branch gone. */
+    @Test
+    void spikeQ5ActivitySqlShapes() {
+        String model = SEEDED.replace("type: H2;", "type: DuckDB;");
+        String run = "meta::pure::router::execute(|x::Firm.all()->project([f|$f.name], ['name']), x::M,"
+                + " x::Seeded.runtimeValue, [])";
+        java.util.List<String> shapes = java.util.List.of(
+                run + ".activities->filter(a|$a->instanceOf(meta::relational::mapping::RelationalActivity))->at(0)"
+                        + "->cast(@meta::relational::mapping::RelationalActivity).sql",
+                run + ".activities->at(0)->cast(@meta::relational::mapping::RelationalActivity).sql");
+        for (String q : shapes) {
+            String out;
+            try {
+                ExecutionPlan p = Compiler.query(Compiler.compileModel(model), "|" + q).executionPlan("x::Seeded");
+                out = "root=" + p.root().getClass().getSimpleName() + " :: " + p.root();
+            } catch (RuntimeException e) {
+                out = "REFUSED " + e.getClass().getSimpleName() + ": " + e.getMessage();
+            }
+            System.out.println("[spikeQ5] " + q.substring(run.length()) + " :: " + out);
+        }
+    }
+
     /** The M3 audit's gap: an assert reached through a user function's body is refused at the query door too. */
     @Test
     void anAssertInsideAUserFunctionIsRefused() {
