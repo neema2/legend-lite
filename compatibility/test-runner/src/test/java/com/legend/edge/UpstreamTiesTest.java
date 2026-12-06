@@ -716,7 +716,7 @@ class UpstreamTiesTest {
     @DisplayName("the same calls are one SQL text at lite's door, legend-pure's and legend-engine's")
     void oneTextAtTheThreeDoors() {
         for (String query : ONE_TYPE) {
-            String lites = sql(Door.LITE, ConnectionData.DECLARED, query);
+            String lites = sql(Door.LITE, query);
             for (Door door : UPSTREAMS) {
                 assertEquals(lites, sql(door, query), door + " " + query);
             }
@@ -741,9 +741,9 @@ class UpstreamTiesTest {
                     door + ": the row applies to a store query's call");
         }
         assertEquals(List.of(), tiesCalledIn(Compiler.query(CONTEXT, IN_A_STORE)), "lite's code");
-        assertEquals(sql(Door.LEGEND_PURE, PureText.ENGINE_CONNECTION_DATA, IN_A_STORE),
-                sql(Door.LEGEND_ENGINE, PureText.ENGINE_CONNECTION_DATA, IN_A_STORE));
-        assertEquals(sql(Door.LEGEND_PURE, PureText.ENGINE_CONNECTION_DATA, IN_A_STORE),
+        assertEquals(sql(Door.LEGEND_PURE, IN_A_STORE),
+                sql(Door.LEGEND_ENGINE, IN_A_STORE));
+        assertEquals(sql(Door.LEGEND_PURE, IN_A_STORE),
                 sql(Door.LEGEND_ENGINE_PCT, IN_A_STORE));
     }
 
@@ -760,10 +760,10 @@ class UpstreamTiesTest {
         String max = "|#>{s::DB.T}#->extend(~m: r | max($r.I->toOne(), $r.F->toOne()))->select(~[m])->from(s::RT)";
         String min = "|#>{s::DB.T}#->extend(~m: r | min($r.F->toOne(), $r.I->toOne()))->select(~[m])->from(s::RT)";
         // legend-engine's own CASE (max: when l < r then r else l; min: when r < l then r else l), the Integer converted
-        String engines = sql(Door.LEGEND_ENGINE, PureText.ENGINE_CONNECTION_DATA, max);
+        String engines = sql(Door.LEGEND_ENGINE, max);
         assertTrue(engines.contains("CASE WHEN CAST(t0.I AS DOUBLE) < t0.F THEN t0.F ELSE CAST(t0.I AS DOUBLE) END"),
                 engines);
-        String least = sql(Door.LEGEND_ENGINE, PureText.ENGINE_CONNECTION_DATA, min);
+        String least = sql(Door.LEGEND_ENGINE, min);
         assertTrue(least.contains("CASE WHEN CAST(t0.I AS DOUBLE) < t0.F THEN CAST(t0.I AS DOUBLE) ELSE t0.F END"),
                 least);
         // legend-engine's PCT door sends a case to the database whole, so the extreme is inside a store query there
@@ -782,12 +782,11 @@ class UpstreamTiesTest {
         // one (run on legend-engine's H2 2026-11-27: max(3, 3.0) there is 3): never this rule's statement
         for (String written : List.of("|max(3, 3.0)",
                 "|#>{s::DB.T}#->extend(~m: r | max(3, 3.0)->toString())->select(~[m])->from(s::RT)")) {
-            assertFalse(sql(Door.LEGEND_ENGINE, PureText.ENGINE_CONNECTION_DATA, written).contains("CASE WHEN CAST(3 AS DOUBLE) < 3.0"),
+            assertFalse(sql(Door.LEGEND_ENGINE, written).contains("CASE WHEN CAST(3 AS DOUBLE) < 3.0"),
                     written);
         }
         // two columns of one type: the call's own rule, no conversion
-        assertFalse(sql(Door.LEGEND_ENGINE, PureText.ENGINE_CONNECTION_DATA,
-                "|#>{s::DB.T}#->extend(~m: r | max($r.I->toOne(), $r.ID->toOne()))->select(~[m])->from(s::RT)")
+        assertFalse(sql(Door.LEGEND_ENGINE, "|#>{s::DB.T}#->extend(~m: r | max($r.I->toOne(), $r.ID->toOne()))->select(~[m])->from(s::RT)")
                 .contains("AS DOUBLE)"));
     }
 

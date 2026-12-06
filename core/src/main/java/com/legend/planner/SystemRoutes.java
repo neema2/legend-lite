@@ -50,9 +50,8 @@ public final class SystemRoutes {
         var store = ctx.findDatabase(com.legend.builtin.SystemMetamodel.STORE_FQN).orElseThrow(() ->
                 new IllegalStateException("the system metamodel store is not in the model — injection regressed"));
         var target = com.legend.Compiler.executesOn(ctx, runtimeFqn);
-        var runtime = ConnectionPlans.type(target.type());
-        var engine = SystemCatalog.engine(runtime);
-        return new Route(engine, store, engine == runtime, target);
+        var engine = SystemCatalog.engine(ConnectionPlans.type(target.type()));
+        return new Route(engine, store, engine == ConnectionPlans.type(target.type()), target);
     }
 
     /** The stores {@code body}, resolved, reads, in name order. */
