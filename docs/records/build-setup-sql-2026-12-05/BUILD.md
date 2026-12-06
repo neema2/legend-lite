@@ -58,12 +58,22 @@ and after:
   values are written with `, ` between them (about +330). Its queries do not move. The `;;` is a defect of this build,
   a statement's terminator written twice: a named follow-up, not fixed (measure only, as ruled).
 
+**The `;;` fixed and the shrinks pinned (part 10n, the orchestrator's word of 2026-12-06).** A script's statement is
+ended by one `;` (`AnsiSqlRenderer.terminatedEach`, the effect's text in `TestKinds`), and the shrinks it makes are
+re-pinned. The one-equality guard's two shrinks, already on main, are pinned with it (TaggedLists 32 -> 29, VerdictSql
+14 -> 9), and the value-text census's TestKinds 1 -> 0. Measured against main's corpus baseline, every family: SQL
+chars 2,273,950 -> 2,264,926 (-9,024, -0.40%), plan JSON -212,636 (-0.88%), repeated text -31,446 (-9.0%). What
+still grows, the user's word (the growth re-pin ready, not applied): `advanced::forced::milestoning` chars +3,772
+(+2.75%; the +5,040 less the 4 x 317 `;`), plan +3,812, repeated +408; `milestoning::businessdate` chars +943, plan
++953, repeated +102; `mapping::modelJoin::milestoning` chars +98, repeated 0 -> 722; `platform::operations` chars
++20; and the core's SQLite `TypedSelect` plan JSON +402 (the ISO check). The contract holds at 1,400 / 254.
+
 **Follow-ups named by the rulings:**
 
 - **Exec's binding of a date-time on SQLite** (`JdbcStatements.bindable`): its connector binds `java.time`, so a
   `LocalDateTime` reaches sqlite-jdbc, which stores `2024-01-02T10:00`; the ISO check refuses it. The binding should
   write the product's text.
-- **The setup text's `;;`**: one statement terminator, not two.
+- ~~The setup text's `;;`~~: fixed in part 10n.
 
 **Not fixed: for the orchestrator and the user.**
 
