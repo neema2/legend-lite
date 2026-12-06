@@ -47,6 +47,18 @@ class LetSharingTest extends AbstractDatabaseTest {
             }
             """;
 
+    /** A let read twice whose rows carry a DateTime (the date-precision spike's round-3 audit, M1, 2026-12-05): the
+     *  type-checker's precision fact, written on every Date and DateTime node, must not cost the let its sharing. */
+    private static final String DATED = """
+            ###Pure
+            function test::datedJoined(t: Relation<(ID:Integer, AGE_VAL:Integer)>[1]): Relation<(ID:Integer, AGE_VAL:Integer)>[1]
+            {
+              let base = $t->filter(r|$r.AGE_VAL > 0)->extend(~D: r|%2015-04-15T13:11:11.338->adjust(1, DurationUnit.DAYS));
+              $base->join($base->rename(~ID, ~ID2)->rename(~AGE_VAL, ~AGE2)->rename(~D, ~D2),
+                          meta::pure::functions::relation::JoinKind.INNER, {a, b|$a.ID == $b.ID2})->select(~[ID, AGE_VAL]);
+            }
+            """;
+
     private static final String PEOPLE =
             "#>{store::PersonDatabase.T_PERSON}#->select(~[ID, AGE_VAL])";
 
@@ -65,7 +77,7 @@ class LetSharingTest extends AbstractDatabaseTest {
 
     @Override
     protected String getCompletePureModelWithRuntime() {
-        return super.getCompletePureModelWithRuntime() + "\n" + FUNCTIONS + "\n" + UNIONED;
+        return super.getCompletePureModelWithRuntime() + "\n" + FUNCTIONS + "\n" + UNIONED + "\n" + DATED;
     }
 
     private static int count(String sql, String pattern) {
@@ -85,6 +97,19 @@ class LetSharingTest extends AbstractDatabaseTest {
     @DisplayName("a let read twice is one common table expression: the table read once, the rows the same")
     void aLetReadTwiceIsWrittenOnce() throws SQLException {
         String q = "test::selfJoined(" + PEOPLE + ")->sort(ascending(~ID))->from(test::TestRuntime)";
+        String sql = generateSql(q);
+        assertEquals(1, tableReads(sql), sql);
+        assertTrue(sql.contains("__let0"), sql);
+        var result = executeRelation(q);
+        assertEquals(List.of(List.of(1, 30), List.of(2, 28), List.of(3, 45)),
+                result.rows().stream().map(r -> List.of(((Number) r.get(0)).intValue(),
+                        ((Number) r.get(1)).intValue())).toList());
+    }
+
+    @Test
+    @DisplayName("a let read twice whose rows carry a DateTime is still one common table expression")
+    void aLetWithADateTimeReadTwiceIsWrittenOnce() throws SQLException {
+        String q = "test::datedJoined(" + PEOPLE + ")->sort(ascending(~ID))->from(test::TestRuntime)";
         String sql = generateSql(q);
         assertEquals(1, tableReads(sql), sql);
         assertTrue(sql.contains("__let0"), sql);

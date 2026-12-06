@@ -108,7 +108,7 @@ public final class ImportDataFlowAppend {
             Type.Column src = srcRow.columns().stream()
                     .filter(c -> c.name().equals(t.name())).findFirst().orElseThrow();
             TypedSpec read = new TypedPropertyAccess(new TypedVariable(rowVar, rowInfo),
-                    src.name(), new ExprType(src.type(), src.multiplicity()));
+                    src.name(), ExprType.stored(src.type(), src.multiplicity()));
             ExprType one = new ExprType(t.type(), Multiplicity.Bounded.ONE);
             TypedSpec value = new TypedNativeCall(coalesce,
                     List.of(read, defaultLiteral(t.type(), one)), one);

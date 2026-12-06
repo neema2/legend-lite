@@ -138,7 +138,7 @@ public final class DriverPkAppend {
                                     + " projection source row"));
             TypedSpec read = new TypedPropertyAccess(
                     new TypedVariable(rowVar, rowInfo), src.name(),
-                    new ExprType(src.type(), src.multiplicity()));
+                    ExprType.stored(src.type(), src.multiplicity()));
             // the lambda's info is its CLASSIFIER over a real {row->col}
             // signature — never the bare column type (audit R1: this was
             // the one body-typed mint the tolerant readers existed for)

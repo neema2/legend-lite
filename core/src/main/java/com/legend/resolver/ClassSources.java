@@ -650,7 +650,7 @@ public final class ClassSources {
         for (Type.Column c : row.columns()) {
             if (c.name().equals(JsonSourceFrame.FRAME_ORDINAL)) {
                 return new TypedPropertyAccess(new TypedVariable(var, new ExprType(row, one)),
-                        c.name(), new ExprType(c.type(), c.multiplicity()));
+                        c.name(), ExprType.stored(c.type(), c.multiplicity()));
             }
         }
         throw new NotImplementedException("a whole-source child route needs the frame"
@@ -702,7 +702,7 @@ public final class ClassSources {
             if (com.legend.model.ClassMapping.isSubTypeColumn(c.name())) {
                 bindings.put(c.name(), new TypedPropertyAccess(
                         new TypedVariable(rowVar, ExprType.one(rowType)),
-                        c.name(), new ExprType(c.type(), c.multiplicity())));
+                        c.name(), ExprType.stored(c.type(), c.multiplicity())));
             }
         }
         for (String pkCol : primaryKeyColumns) {
@@ -712,7 +712,7 @@ public final class ClassSources {
                             com.legend.model.ClassMapping.primaryKeyBinding(pkCol),
                             new TypedPropertyAccess(
                                     new TypedVariable(rowVar, ExprType.one(rowType)),
-                                    c.name(), new ExprType(c.type(), c.multiplicity())));
+                                    c.name(), ExprType.stored(c.type(), c.multiplicity())));
                 }
             }
         }

@@ -1014,7 +1014,7 @@ final class SyntheticHeads {
                 f.predicate().parameters().get(0), iv);
         return new com.legend.compiler.spec.typed.TypedIf(cond, chain,
                 java.util.Optional.empty(),
-                new ExprType(n.info().type(), Multiplicity.Bounded.ZERO_ONE));
+                new ExprType(n.info().type(), Multiplicity.Bounded.ZERO_ONE, n.info().statedDigits()));
     }
 
     /** The two spellings of a leaf read over a class-collection map —
@@ -1041,7 +1041,7 @@ final class SyntheticHeads {
                 && pa.source() instanceof TypedMap im2) {
             inner = im2;
             leaf = pa.property();
-            leafInfo = new ExprType(pa.info().type(), Multiplicity.Bounded.ZERO_ONE);
+            leafInfo = new ExprType(pa.info().type(), Multiplicity.Bounded.ZERO_ONE, pa.info().statedDigits());
             outInfo = pa.info();
         } else {
             return null;

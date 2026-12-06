@@ -339,8 +339,10 @@ public final class RowDecode {
      *  failed "expected '-' after year": 2026-10-27, the result boundary program's phase 5, the Cypher TCK's ordered
      *  local times, which the old executor handed over as text unread). */
     public static Object temporalText(String text, ExecutionPlan.Column c) {
+        // a column whose digits the type-checker states presents its text at them too, as a timestamp's
+        // ({@link #stated}): a Decimal second's carrier writes 59.990D as 59.99 (the round-3 audit's S4)
         return c.type().equals("StrictTime") ? PureTimeLiteral.parse(text.trim())
-                : PureDateLiteral.parse(text.trim().replace(' ', 'T'));
+                : java.util.Objects.requireNonNull(stated(PureDateLiteral.parse(text.trim().replace(' ', 'T')), c));
     }
 
     /** The slot's leading word: {@code DECIMAL} of {@code DECIMAL(10,2)}, {@code ARRAY} of {@code ARRAY<...>}. */

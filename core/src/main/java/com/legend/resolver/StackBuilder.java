@@ -317,7 +317,7 @@ final class StackBuilder {
                 if (mine && ac != null) {
                     c.perArm().put(i, new TypedPropertyAccess(
                             new TypedVariable(srcs.get(i).rowVar(), new ExprType(armRows.get(i), one)),
-                            ac.name(), new ExprType(ac.type(), ac.multiplicity())));
+                            ac.name(), ExprType.stored(ac.type(), ac.multiplicity())));
                 }
             }
         }
@@ -775,7 +775,7 @@ final class StackBuilder {
             Type.Column c = columnOf(rowType, sub);
             if (c != null) {
                 fields.put(sub, new TypedPropertyAccess(row, c.name(),
-                        new ExprType(c.type(), c.multiplicity())));
+                        ExprType.stored(c.type(), c.multiplicity())));
             }
         }
         for (String k : emb.inner().keySet()) {
@@ -1609,7 +1609,7 @@ final class StackBuilder {
             }
             Type.Column c = java.util.Objects.requireNonNull(columnOf(row, col),
                     "resolver bug: lift column '" + col + "' missing from its row");
-            return new TypedPropertyAccess(to, c.name(), new ExprType(c.type(), c.multiplicity()));
+            return new TypedPropertyAccess(to, c.name(), ExprType.stored(c.type(), c.multiplicity()));
         }
         if (n instanceof TypedVariable v && v.name().equals(var)) {
             return to;
@@ -1769,7 +1769,7 @@ final class StackBuilder {
             return new TypedPropertyAccess(m, path, leafInfo);
         }
         Type.Column slot = java.util.Objects.requireNonNull(columnOf(row, parts[0]));
-        TypedSpec sub = new TypedPropertyAccess(m, parts[0], new ExprType(slot.type(), slot.multiplicity()));
+        TypedSpec sub = new TypedPropertyAccess(m, parts[0], ExprType.stored(slot.type(), slot.multiplicity()));
         return new TypedPropertyAccess(sub, parts[1], leafInfo);
     }
 
@@ -2049,6 +2049,6 @@ final class StackBuilder {
 
     private static TypedSpec read(TypedVariable row, Type.Column src) {
         return new TypedPropertyAccess(row, src.name(),
-                new ExprType(src.type(), src.multiplicity()));
+                ExprType.stored(src.type(), src.multiplicity()));
     }
 }

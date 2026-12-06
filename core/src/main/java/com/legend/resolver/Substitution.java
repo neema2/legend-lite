@@ -719,7 +719,7 @@ final class Substitution {
                 return new TypedPropertyAccess(
                         new TypedVariable(tv, new ExprType(tRow,
                                 Multiplicity.Bounded.ONE)),
-                        c.name(), new ExprType(c.type(), c.multiplicity()));
+                        c.name(), ExprType.stored(c.type(), c.multiplicity()));
             }
         }
         if (e instanceof TypedNativeCall c2) {
@@ -1883,7 +1883,7 @@ final class Substitution {
         return new TypedPropertyAccess(
                 new TypedVariable(target.freshRowVar(),
                         new ExprType(row, Multiplicity.Bounded.ONE)),
-                col.name(), new ExprType(col.type(), col.multiplicity()));
+                col.name(), ExprType.stored(col.type(), col.multiplicity()));
     }
 
     /** Inner scopes inherit the PARENT'S boolean-machinery callees when
@@ -2724,7 +2724,7 @@ final class Substitution {
                 return new TypedPropertyAccess(
                         new TypedVariable(rowVar,
                                 new ExprType(row, Multiplicity.Bounded.ONE)),
-                        c.name(), new ExprType(c.type(), c.multiplicity()));
+                        c.name(), ExprType.stored(c.type(), c.multiplicity()));
             }
             if (c.name().equalsIgnoreCase(name)) {
                 ciAmbiguous = ci != null;
@@ -2735,7 +2735,7 @@ final class Substitution {
             return new TypedPropertyAccess(
                     new TypedVariable(rowVar,
                             new ExprType(row, Multiplicity.Bounded.ONE)),
-                    ci.name(), new ExprType(ci.type(), ci.multiplicity()));
+                    ci.name(), ExprType.stored(ci.type(), ci.multiplicity()));
         }
         if (ciAmbiguous) {
             throw new NotImplementedException("milestone column '" + name

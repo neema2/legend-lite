@@ -390,7 +390,9 @@ public class TypeInferenceIntegrationTest extends AbstractDatabaseTest {
                 // PCT: date(1973, 11, 13, 23, 9, 11.0) → %1973-11-13T23:09:11.0 (subsecond
                 // precision)
                 var result = Lean.run(getCompletePureModelWithRuntime(), "|1973->date(11, 13, 23, 9, 11.0)", "test::TestRuntime", connection);
-                assertEquals("1973-11-13T23:09:11.000000000", result.rows().get(0).get(0).toString());
+                // the decoded value at its written digits, legend-pure's (the date-precision spike's round-3 audit, S4,
+                // 2026-12-05); the product's writers still write nine (S312)
+                assertEquals("1973-11-13T23:09:11.0", result.rows().get(0).get(0).toString());
         }
 
         @Test

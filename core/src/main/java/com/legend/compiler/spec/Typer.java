@@ -403,6 +403,13 @@ final class Typer {
         // legend-engine's plan handle: refused by name in lite's edition, admitted in the others, where the planner plans
         // the plan an execute runs (build 3 of the one-edition program, 2026-12-04, commit Y, RULED by the user 2026-12-04, "F fine" (piece 1's batch 1, A6: commit Y stays))
         com.legend.compiler.spec.edition.PlanHandles.admit(in, c);
+        // adjust by a unit finer than its date's stated digits hold: in legend-pure's edition refused where the amount is
+        // written and raised at run time unless the amount is 0 where it is not, as legend-pure refuses it; computed in
+        // the others (the user's rulings of 2026-12-05 and 2026-12-06, RULINGS.md items 13 and 18)
+        TypedSpec checked = com.legend.compiler.spec.edition.AdjustUnits.checked(in, c, ctx);
+        if (checked != c) {
+            return checked;
+        }
         // a function whose meaning differs by edition is its edition's own function, chosen here as a comparison is
         // (P3 of the one-edition program's proof, 2026-12-01)
         com.legend.model.FunctionId door = com.legend.builtin.Comparisons.readByADoor(c.callee().id())

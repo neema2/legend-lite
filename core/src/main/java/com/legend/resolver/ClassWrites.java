@@ -217,9 +217,9 @@ final class ClassWrites {
         TypedSpec eq = new TypedNativeCall(java.util.Objects.requireNonNull(callees.equal(),
                 "resolver bug: no equal registration"), List.of(
                 new TypedPropertyAccess(new TypedVariable("_r", ExprType.one(rowType)), key,
-                        new ExprType(keyCol.type(), keyCol.multiplicity())),
+                        ExprType.stored(keyCol.type(), keyCol.multiplicity())),
                 new TypedPropertyAccess(new TypedVariable("_t", ExprType.one(tableRow)), pk,
-                        new ExprType(pkCol.type(), pkCol.multiplicity()))), one);
+                        ExprType.stored(pkCol.type(), pkCol.multiplicity()))), one);
         TypedLambda match = lambda("_r", rowType, eq, one);
         // (a filter correlated with the table's row: the delete's own predicate reads it)
         TypedSpec found = new com.legend.compiler.spec.typed.TypedFilter(rows, match, rows.info(),
@@ -236,7 +236,7 @@ final class ClassWrites {
     /** The column {@code name} of the projection: the row's column {@code from} read as it is. */
     private static TypedFuncCol read(String name, Type.RelationType row, Type.Column from) {
         TypedSpec value = new TypedPropertyAccess(new TypedVariable("_w", ExprType.one(row)), from.name(),
-                new ExprType(from.type(), from.multiplicity()));
+                ExprType.stored(from.type(), from.multiplicity()));
         return new TypedFuncCol(name, new TypedLambda(List.of("_w"), List.of(value), ExprType.one(
                 new Type.FunctionType(List.of(new Type.Param(row, Multiplicity.Bounded.ONE)),
                         new Type.Param(from.type(), from.multiplicity())))));

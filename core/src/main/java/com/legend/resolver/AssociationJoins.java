@@ -2058,7 +2058,7 @@ final class AssociationJoins {
                             new ExprType(row,
                                     com.legend.compiler.element.type
                                             .Multiplicity.Bounded.ONE)),
-                    col, new ExprType(c.type(), c.multiplicity()));
+                    col, ExprType.stored(c.type(), c.multiplicity()));
         }
         if (n instanceof TypedNativeCall c2) {
             java.util.List<TypedSpec> args =
@@ -2119,13 +2119,13 @@ final class AssociationJoins {
                                     new ExprType(srcRow,
                                             com.legend.compiler.element.type
                                                     .Multiplicity.Bounded.ONE)),
-                            k, new ExprType(sCol.type(), sCol.multiplicity())),
+                            k, ExprType.stored(sCol.type(), sCol.multiplicity())),
                     new com.legend.compiler.spec.typed.TypedPropertyAccess(
                             new com.legend.compiler.spec.typed.TypedVariable("t",
                                     new ExprType(subRow,
                                             com.legend.compiler.element.type
                                                     .Multiplicity.Bounded.ONE)),
-                            sk, new ExprType(sCol.type(), sCol.multiplicity()))),
+                            sk, ExprType.stored(sCol.type(), sCol.multiplicity()))),
                     boolOne);
             acc = acc == null ? eq
                     : new TypedNativeCall(andFns.get(0), List.of(acc, eq), boolOne);

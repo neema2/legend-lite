@@ -210,7 +210,9 @@ class AuditRound3Test {
     @Test
     @DisplayName("audit: date() float-seconds carrier keeps MICROsecond precision")
     void dateCarrierMicros() throws Exception {
-        assertEquals("2015-04-16T14:51:59.999999000",
+        // its written digits, as legend-pure's newDate reads them (the date-precision spike's round-3 audit, S4,
+        // 2026-12-05: the decoded value carries the stated digits; lite's writers still write nine, S312)
+        assertEquals("2015-04-16T14:51:59.999999",
                 scalar("|date(2015,4,16,14,51,59.999999)").toString());
     }
 

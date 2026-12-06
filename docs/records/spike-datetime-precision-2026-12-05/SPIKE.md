@@ -47,6 +47,10 @@ Per test, `pct_channel_b_lite_essential` with a print-only line in `ChannelB` (n
 Back to 667,997 only by reverting 4a, which would put a Decimal second's written digits through a TIMESTAMP again
 (cut past the database's width, the case the carrier exists for). The pin is not moved.
 
+### Follow-up: `adjust` of a LatestDate (the orchestrator, 2026-12-05)
+legend-pure refuses every time unit on `%latest` ("Invalid operation for LatestDate", m4 `LatestDate.java:129-161`);
+`compiler.spec.edition.AdjustUnits` (register S480) leaves it out. To decide with the rest of S480's open case.
+
 ### Follow-up, not this round: S-b (the orchestrator, 2026-12-05)
 A value root stating more digits than its database keeps for a COMPUTED timestamp (`parseDate` of nine digits on a
 microsecond database, `adjust` by NANOSECONDS there) is padded over the database's cut and labelled WRITTEN. The fix is

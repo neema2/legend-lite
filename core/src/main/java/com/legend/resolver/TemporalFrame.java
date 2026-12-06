@@ -1134,7 +1134,7 @@ final class TemporalFrame {
                 return new TypedPropertyAccess(new com.legend.compiler.spec
                         .typed.TypedVariable(rv, new ExprType(row,
                                 Multiplicity.Bounded.ONE)),
-                        c.name(), new ExprType(c.type(), c.multiplicity()));
+                        c.name(), ExprType.stored(c.type(), c.multiplicity()));
             };
             TypedSpec dateRead = read.apply(navPfx + odn.leafColumn());
             ExprType boolT = new ExprType(Type.Primitive.BOOLEAN,
@@ -1250,7 +1250,7 @@ final class TemporalFrame {
                             + " the join target row", navClass));
             return new TypedPropertyAccess(new TypedVariable(tv,
                     new ExprType(rRow, Multiplicity.Bounded.ONE)),
-                    c.name(), new ExprType(c.type(), c.multiplicity()));
+                    c.name(), ExprType.stored(c.type(), c.multiplicity()));
         };
         Type.Column lc = lRow.columns().stream()
                 .filter(x -> x.name().equalsIgnoreCase(outerCol)).findFirst()
@@ -1259,7 +1259,7 @@ final class TemporalFrame {
                         + "' is not on the join source row", navClass));
         TypedSpec dExpr = new TypedPropertyAccess(new TypedVariable(sv,
                 new ExprType(lRow, Multiplicity.Bounded.ONE)),
-                lc.name(), new ExprType(lc.type(), lc.multiplicity()));
+                lc.name(), ExprType.stored(lc.type(), lc.multiplicity()));
         if (specDate != null) {
             TypedSpec wrapped = wrapOuterDate(specDate, dExpr);
             if (wrapped != null) {

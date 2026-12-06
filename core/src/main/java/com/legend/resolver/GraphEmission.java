@@ -473,7 +473,7 @@ final class GraphEmission {
                     continue;
                 }
                 TypedSpec wread = new TypedPropertyAccess(toRow.apply(null),
-                        c.name(), new ExprType(c.type(), c.multiplicity()));
+                        c.name(), ExprType.stored(c.type(), c.multiplicity()));
                 var wFn = new Type.FunctionType(
                         List.of(new Type.Param(rowType,
                                 com.legend.compiler.element.type
@@ -534,7 +534,7 @@ final class GraphEmission {
                 continue;
             }
             TypedSpec pkRead = new TypedPropertyAccess(toRow.apply(null),
-                    col.name(), new ExprType(col.type(), col.multiplicity()));
+                    col.name(), ExprType.stored(col.type(), col.multiplicity()));
             var pkFn = new Type.FunctionType(
                     List.of(new Type.Param(rowType,
                             com.legend.compiler.element.type
@@ -3007,7 +3007,7 @@ final class GraphEmission {
             }
             TypedSpec read = new TypedPropertyAccess(
                     toRow.apply(null), col,
-                    new ExprType(rc.type(), rc.multiplicity()));
+                    ExprType.stored(rc.type(), rc.multiplicity()));
             var pFn = new Type.FunctionType(
                     List.of(new Type.Param(rowType,
                             com.legend.compiler.element.type
@@ -3032,7 +3032,7 @@ final class GraphEmission {
                                 + "' is not on the row"));
         TypedSpec mread = new TypedPropertyAccess(
                 toRow.apply(null), mcol,
-                new ExprType(mrc.type(), mrc.multiplicity()));
+                ExprType.stored(mrc.type(), mrc.multiplicity()));
         var mFn = new Type.FunctionType(
                 List.of(new Type.Param(rowType,
                         com.legend.compiler.element.type

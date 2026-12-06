@@ -103,7 +103,7 @@ final class GenericTypeReflection {
                         pfx.length() - "___".length()).replace("__", "::");
             }
             TypedSpec read = new TypedPropertyAccess(rowVar, c.name(),
-                    new ExprType(c.type(), c.multiplicity()));
+                    ExprType.stored(c.type(), c.multiplicity()));
             TypedSpec name = new TypedCString(PlatformTypes.typeValuePath(fqn), str1);
             body = body == null
                     ? new TypedIf(read, name, Optional.empty(), str1)

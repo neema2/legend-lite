@@ -1,4 +1,4 @@
-From f34d84128d43a9ad658d4d2bdc1bd0eaff5b1c59 Mon Sep 17 00:00:00 2001
+From 252f24b6bf9c53f877fe668e920784221d7a07a6 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 5 Dec 2026 21:47:19 +0000
 Subject: [PATCH] A computed date-time in a mixed selection never loses its
@@ -9,9 +9,9 @@ Subject: [PATCH] A computed date-time in a mixed selection never loses its
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_0195rQEmoXoF9zo7toZBs7Xa
 ---
- .../java/com/legend/result/RowDecode.java     |  8 ++++
- .../MixedSelectionDateTimeTest.java           | 47 +++++++++++++++++++
- 2 files changed, 55 insertions(+)
+ .../java/com/legend/result/RowDecode.java     |  8 +++
+ .../MixedSelectionDateTimeTest.java           | 52 +++++++++++++++++++
+ 2 files changed, 60 insertions(+)
  create mode 100644 core/src/test/java/com/legend/integration/MixedSelectionDateTimeTest.java
 
 diff --git a/core/src/main/java/com/legend/result/RowDecode.java b/core/src/main/java/com/legend/result/RowDecode.java
@@ -35,10 +35,10 @@ index 7968dfb9..53442300 100644
  
 diff --git a/core/src/test/java/com/legend/integration/MixedSelectionDateTimeTest.java b/core/src/test/java/com/legend/integration/MixedSelectionDateTimeTest.java
 new file mode 100644
-index 00000000..75368567
+index 00000000..ac2c65f0
 --- /dev/null
 +++ b/core/src/test/java/com/legend/integration/MixedSelectionDateTimeTest.java
-@@ -0,0 +1,47 @@
+@@ -0,0 +1,52 @@
 +// Copyright 2026 Legend Contributors
 +// SPDX-License-Identifier: Apache-2.0
 +
@@ -76,9 +76,14 @@ index 00000000..75368567
 +            String answer;
 +            try (Connection c = backend.open()) {
 +                answer = Lean.run(model, q, StorelessRuntime.RUNTIME, c).text();
-+            } catch (RuntimeException refused) {
-+                // a refusal answers nothing, so it cuts nothing: the cut's own refusal, or a database whose dialect
-+                // does not write the selection (lite's H2: no list encoding for it)
++            } catch (com.legend.error.DataError cut) {
++                // the cut's own refusal: it answers nothing, so it cuts nothing
++                continue;
++            } catch (com.legend.sql.DialectCapability unwritten) {
++                // a database whose dialect does not write the selection yet (lite's H2: no list encoding for it), by
++                // name; any other refusal fails the test (the round-3 audit's S2)
++                assertTrue(String.valueOf(unwritten.getMessage()).contains("without a list encoding"),
++                        backend.name() + " " + q + " => " + unwritten.getMessage());
 +                continue;
 +            }
 +            assertTrue(answer.contains("2015-04-15T13:11:11.338"), backend.name() + " " + q + " => " + answer);

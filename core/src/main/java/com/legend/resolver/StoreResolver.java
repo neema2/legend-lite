@@ -280,6 +280,12 @@ public final class StoreResolver {
             assertNoStoreOnlyEscapees(stmt);
         }
         out.replaceAll(settled);
+        // the date-time precision fact on every node the resolver built (a mapping's property expression spliced in, a
+        // read it wrote), by the type-checker's own rule, once, at the resolver's exit beside invariant 7's wall
+        // (DatePrecisions; the round-3 audit's S1, 2026-12-05): a node already stated is itself, so sharing by
+        // identity holds, and a node built after this is refused by name where it is read (WrittenDigits)
+        java.util.Map<TypedSpec, TypedSpec> stated = new java.util.IdentityHashMap<>();
+        out.replaceAll(stmt -> com.legend.compiler.spec.DatePrecisions.stated(stmt, stated));
         return out;
     }
 
@@ -881,7 +887,7 @@ public final class StoreResolver {
         if (toOnePath && pa.info().multiplicity().isMany()
                 && Type.asClassType(read.info().type()) instanceof Type.ClassType lc) {
             leafInfo = ctx.findProperty(lc.fqn(), pa.property())
-                    .map(pr -> new ExprType(pa.info().type(), pr.multiplicity()))
+                    .map(pr -> new ExprType(pa.info().type(), pr.multiplicity(), pa.info().statedDigits()))
                     .orElse(pa.info());
         }
         read = new TypedPropertyAccess(read, pa.property(), leafInfo);
@@ -1506,7 +1512,7 @@ public final class StoreResolver {
         TypedSpec rowRead = new TypedPropertyAccess(
                 new com.legend.compiler.spec.typed.TypedVariable(
                         "r", ExprType.one(rt)),
-                col.name(), new ExprType(col.type(), col.multiplicity()));
+                col.name(), ExprType.stored(col.type(), col.multiplicity()));
         TypedSpec pred = Pipelines.substituteParam(specs, f.predicate(), rowRead);
         TypedLambda fn = new TypedLambda(List.of("r"), List.of(pred),
                 f.predicate().info());

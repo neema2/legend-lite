@@ -110,10 +110,10 @@ final class CastReRoot {
                     callees.equal(), "resolver bug: no equal registration"),
                     List.of(new TypedPropertyAccess(
                                     new TypedVariable(lv, ExprType.one(leftRow)),
-                                    lc.name(), new ExprType(lc.type(), lc.multiplicity())),
+                                    lc.name(), ExprType.stored(lc.type(), lc.multiplicity())),
                             new TypedPropertyAccess(
                                     new TypedVariable(rv, ExprType.one(rightRow)),
-                                    rc.name(), new ExprType(rc.type(), rc.multiplicity()))),
+                                    rc.name(), ExprType.stored(rc.type(), rc.multiplicity()))),
                     boolOne);
             cond = cond == null ? eq
                     : new TypedNativeCall(callees.bool("and"), List.of(cond, eq), boolOne);

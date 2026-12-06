@@ -35,9 +35,14 @@ class MixedSelectionDateTimeTest {
             String answer;
             try (Connection c = backend.open()) {
                 answer = Lean.run(model, q, StorelessRuntime.RUNTIME, c).text();
-            } catch (RuntimeException refused) {
-                // a refusal answers nothing, so it cuts nothing: the cut's own refusal, or a database whose dialect
-                // does not write the selection (lite's H2: no list encoding for it)
+            } catch (com.legend.error.DataError cut) {
+                // the cut's own refusal (register S479): it answers nothing, so it cuts nothing
+                continue;
+            } catch (com.legend.sql.DialectCapability unwritten) {
+                // a database whose dialect does not write the selection yet (lite's H2: no list encoding for it), by
+                // name; any other refusal fails the test (the round-3 audit's S2)
+                assertTrue(String.valueOf(unwritten.getMessage()).contains("without a list encoding"),
+                        backend.name() + " " + q + " => " + unwritten.getMessage());
                 continue;
             }
             assertTrue(answer.contains("2015-04-15T13:11:11.338"), backend.name() + " " + q + " => " + answer);

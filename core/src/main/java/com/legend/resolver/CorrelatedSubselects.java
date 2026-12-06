@@ -415,14 +415,14 @@ final class CorrelatedSubselects {
             }
             subKeys.add(pk);
             pCols.add(projectedCol(pk, cjVar, cjInfo, k,
-                    new ExprType(col.type(), col.multiplicity())));
+                    ExprType.stored(col.type(), col.multiplicity())));
             subColsX.add(new Type.Column(pk, col.type(),
                     col.multiplicity()));
         }
         for (Type.Column c : aj.targetRow().columns()) {
             pCols.add(projectedCol(c.name(), cjVar, cjInfo,
                     corrTp + c.name(),
-                    new ExprType(c.type(), c.multiplicity())));
+                    ExprType.stored(c.type(), c.multiplicity())));
             subColsX.add(c);
         }
         Type.RelationType subRowX = new Type.RelationType(subColsX);
@@ -1104,7 +1104,7 @@ private static boolean referencesVar(TypedSpec n, String var) {
                                 java.util.Objects.requireNonNull(corrRowVar, "corrRowVar"),
                                 new ExprType(java.util.Objects.requireNonNull(corrJoinedRow, "corrJoinedRow"),
                                         com.legend.compiler.element.type.Multiplicity.Bounded.ONE)),
-                        corrTp + tc.name(), new ExprType(tc.type(), tc.multiplicity()));
+                        corrTp + tc.name(), ExprType.stored(tc.type(), tc.multiplicity()));
             }
             leafType = mapBody.info().type();
             leafMult = mapBody.info().multiplicity();
@@ -1988,7 +1988,7 @@ static void scanLambda(TypedLambda lambda, Set<List<String>> out) {
                             new TypedVariable(cs.rowVar(),
                                     ExprType.one(cs.rowType())),
                             c.name(),
-                            new ExprType(c.type(), c.multiplicity())));
+                            ExprType.stored(c.type(), c.multiplicity())));
             if (prior != null) {
                 if (!strict) {
                     return Map.of();

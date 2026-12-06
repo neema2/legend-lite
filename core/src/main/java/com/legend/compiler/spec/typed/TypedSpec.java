@@ -105,10 +105,12 @@ public sealed interface TypedSpec permits
     /**
      * Rebuild this node with {@code info} replacing {@link #info()}, every
      * other field kept — the type-stamp inverse of {@code info()}. Mandatory
-     * like {@link #withChildren}. Its one consumer is GENERIC INSTANTIATION
-     * at the inlining seam ({@code UserCallInliner.instantiate}): a callee
+     * like {@link #withChildren}. Its consumers, both at the inlining seam:
+     * GENERIC INSTANTIATION ({@code UserCallInliner.instantiate}), where a callee
      * typed over its own type parameters leaves its body stamped with them,
-     * and the application resolves every such stamp under its bindings.
+     * and the application resolves every such stamp under its bindings; and the
+     * date-time precision fact ({@code DatePrecisions.stated}), written on a
+     * node whose fact changed.
      */
     TypedSpec withInfo(ExprType info);
 

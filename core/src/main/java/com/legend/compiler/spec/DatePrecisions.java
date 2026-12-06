@@ -57,15 +57,30 @@ public final class DatePrecisions {
 
     /** {@code root} with every node's stated digits written on its {@code info()}, bottom up: each node's from its
      *  children's facts and its own rule; a {@code DateTime} or {@code Date} node whose digits nothing fixes is written
-     *  {@link ExprType#UNKNOWN_DIGITS}, so a null there later is a lost fact, refused where it is read. A node whose fact
-     *  and children are unchanged is itself. */
+     *  {@link ExprType#UNKNOWN_DIGITS}, so a null there later is a lost fact, refused where it is read. */
     public static TypedSpec stated(TypedSpec root) {
-        TypedSpec n = root.mapChildren(DatePrecisions::stated);
+        return stated(root, new java.util.IdentityHashMap<>());
+    }
+
+    /** {@link #stated(TypedSpec)} under {@code memo}, by identity: a node standing at several places (a let's value
+     *  read twice, a frame's chain pasted) becomes ONE node, so the planner's sharing by identity
+     *  ({@code lowering.SharedRelations}, {@code planner.ProgramFrames.pastes}) holds; and a node whose fact and
+     *  children are unchanged is itself, so stating a stated tree again is the identity (the round-3 audit's M1,
+     *  2026-12-05). */
+    public static TypedSpec stated(TypedSpec root, java.util.Map<TypedSpec, TypedSpec> memo) {
+        TypedSpec done = memo.get(root);
+        if (done != null) {
+            return done;
+        }
+        TypedSpec n = root.mapChildren(c -> stated(c, memo));
         OptionalInt d = of(n);
         Type t = n.info().type();
-        return d.isPresent() ? n.withInfo(n.info().withStatedDigits(d.getAsInt()))
+        ExprType to = d.isPresent() ? n.info().withStatedDigits(d.getAsInt())
                 : t == Type.Primitive.DATE_TIME || t == Type.Primitive.DATE
-                ? n.withInfo(n.info().withStatedDigits(ExprType.UNKNOWN_DIGITS)) : n;
+                ? n.info().withStatedDigits(ExprType.UNKNOWN_DIGITS) : n.info();
+        TypedSpec out = to == n.info() ? n : n.withInfo(to);
+        memo.put(root, out);
+        return out;
     }
 
     /** The digits a node's values are written at, from its children's stated facts and its own rule. */
@@ -161,7 +176,9 @@ public final class DatePrecisions {
             return OptionalInt.of(0);
         }
         String text = switch (s) {
-            case TypedCFloat f -> f.exact() != null ? f.exact().toPlainString() : Double.toString(f.value());
+            // a Float second as legend-pure reads it, the double's own digits (CoreHelper.newDate:395, 59.990 is .99); a
+            // Decimal its written digits (:402, 59.990D is .990)
+            case TypedCFloat f -> java.math.BigDecimal.valueOf(f.value()).toPlainString();
             case TypedCDecimal d -> d.value().toPlainString();
             case TypedCInteger i -> null;
             default -> null;

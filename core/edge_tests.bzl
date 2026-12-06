@@ -37,6 +37,8 @@ EDGE_TEST_SRCS = [
     # admitted by the code's edition -- refused in lite's, admitted in legend-pure's and legend-engine's, whose rows
     # come with the edge
     "src/test/java/com/legend/edge/PlanHandleEditionTest.java",
+    # adjust by a unit finer than the date holds, each edition as its own engine (RULINGS.md item 13, 2026-12-05)
+    "src/test/java/com/legend/edge/AdjustUnitsEditionTest.java",
     # P4 (the one-edition program's proof, 2026-12-02): code of two editions typed together
     "src/test/java/com/legend/edge/EditionMixingTest.java",
     # the proof's open checks (2026-12-02)

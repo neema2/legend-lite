@@ -1232,10 +1232,10 @@ final class MixedEncoding {
         }
     }
 
-    /** A date-time candidate's slot kind, carrying for the reader the precision no TIMESTAMP keeps: the digits the
-     *  type-checker states, else the second -- where the value holds more, the reader refuses the cut (4c). */
+    /** A date-time candidate's slot kind, the precision no TIMESTAMP keeps: the digits the program fixes, else nine,
+     *  the widest any database holds, so an unknown one is never cut (the round-3 audit's S5; S479 refuses no guess). */
     private static String dateTimeKind(TypedSpec e) {
-        int d = e.info().writtenDigits().orElse(0);
-        return d > 0 ? "DateTime(" + d + ")" : "DateTime";
+        java.util.OptionalInt d = com.legend.compiler.spec.typed.WrittenDigits.of(e);
+        return d.isEmpty() ? "DateTime(9)" : d.getAsInt() > 0 ? "DateTime(" + d.getAsInt() + ")" : "DateTime";
     }
 }

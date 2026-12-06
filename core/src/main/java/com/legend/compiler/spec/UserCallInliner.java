@@ -443,7 +443,11 @@ public final class UserCallInliner {
             finishedOnce.clear();
             // each node's stated date-time digits written by the type-checker's rule, now that every call stands in place
             // with its arguments (DatePrecisions: the datetime-precision spike's round 3)
-            return List.of(DatePrecisions.stated(atTheCall(finish(result, List.of(), List.of(), false))));
+            // (one memo for the statement and its query lets, which the resolver substitutes: the audit's M1 and S1)
+            Map<TypedSpec, TypedSpec> stated = new java.util.IdentityHashMap<>();
+            TypedSpec out = DatePrecisions.stated(atTheCall(finish(result, List.of(), List.of(), false)), stated);
+            scope.terms.forEach((name, value) -> queryLets.put(name, DatePrecisions.stated(value, stated)));
+            return List.of(out);
         }
     }
 

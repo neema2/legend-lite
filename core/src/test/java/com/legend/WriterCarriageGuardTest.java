@@ -140,8 +140,8 @@ class WriterCarriageGuardTest {
                     Map.entry("Double.isFinite", 2),
                     // 4 -> 5 (2026-11-16, W8: legend-engine's JSON of a date, PureDateLiteral.toEngineJson until then)
                     Map.entry("atLeast", 5),
-                    // (trimmed, 2: GONE 2026-12-05, the datetime-precision spike's round 2, a shrink -- legend-pure's door
-                    // refuses an unstated date-time instead of trimming it, S118)
+                    // (trimmed, 2: GONE 2026-12-05, the datetime-precision spike, a shrink -- legend-pure's door presents a
+                    // nested date-time as the reader decoded it, its stated digits where the type-checker states them, S118)
                     Map.entry("contains(\"\")", 1),
                     Map.entry("endsWith(\"\")", 1),
                     Map.entry("startsWith(\"\")", 1),
