@@ -2795,7 +2795,11 @@ class SystemArchitectureTest {
                     continue;
                 }
                 String name = a.getTarget().getName();
-                if (name.equals("<init>") && !pkg.equals("com.legend.edge")) {
+                // a declared connection makes its own data, its model name for its object references (2026-12-06,
+                // PlanStyle deleted: the user's "yes put settings on the connection" and the ruling on S362); every
+                // other maker is the edge's, a door's overlay
+                if (name.equals("<init>") && !pkg.equals("com.legend.edge")
+                        && !top.equals(com.legend.model.ConnectionDefinition.class.getName())) {
                     out.add(top + " makes connection data");
                 }
             }
@@ -2804,7 +2808,7 @@ class SystemArchitectureTest {
     }
 
     /** THE EDGE'S CONNECTION DATA, derived from the classes (the audit of build 4, fix 4: a list kept by hand would miss
-     *  a new constant): every static field typed {@code PlanStyle} that a class of the edge ({@code com.legend.edge}) or
+     *  a new constant): every static field typed {@code ConnectionData} that a class of the edge ({@code com.legend.edge}) or
      *  of compatibility ({@code com.legend.compat}) declares -- since the setup-SQL build, 2026-12-05 {@code PureText.ENGINE_CONNECTION_DATA} alone (the
      *  harness's {@code HarnessText.HARNESS_CONNECTION} until then) -- as "owner.field"; and {@link #CONNECTION_DATA_METHODS}, the
      *  edge's methods that hand a door a writer of that data. */

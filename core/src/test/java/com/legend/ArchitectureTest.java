@@ -969,9 +969,10 @@ final class ArchitectureTest {
             // SYSTEM_PLANNER_ENTRIES since step 9's S6, count 8, 2026-11-30: a path move; this list is the core's
             // callers' and the hosts' doors', which the core's run reads)
             // the query door, from the root's TypedQuery: a query's plan (QueryDoor first), its runtime, its parameters
-            // its plan style the fifth parameter (phase D's D1.0: the product's or the edge's; merged 2026-11-15)
-            "planner.PlanMaker#plan(com.legend.TypedQuery, java.lang.String, java.util.Set, boolean, "
-                    + "com.legend.model.ConnectionData)", "com.legend.TypedQuery",
+            // (its plan style the fifth parameter, phase D's D1.0, merged 2026-11-15: deleted 2026-12-06 with PlanStyle,
+            // the user's "yes put settings on the connection" -- the query's connections carry their data)
+            "planner.PlanMaker#plan(com.legend.TypedQuery, java.lang.String, java.util.Set, boolean)",
+            "com.legend.TypedQuery",
             "planner.PlanMaker#runtimeOf(com.legend.TypedQuery, java.lang.String)", "com.legend.TypedQuery",
             "planner.QueryParameters$Declared#<init>(java.lang.String, com.legend.compiler.element.type.Type, "
                     + "com.legend.compiler.element.type.Multiplicity)", "com.legend.TypedQuery",
@@ -1010,8 +1011,9 @@ final class ArchitectureTest {
             // planned as the door plans every query, its edition's table included, where until then the door rewrote
             // the typed seed and lowered it in the product's style. One entry and one caller before and after: the
             // two-parameter overload is reached from inside the planners alone now, the test planner's generator)
-            "planner.ProductStatements#lowerTestDataSeed(com.legend.TypedQuery, java.lang.String, "
-                    + "com.legend.model.ConnectionData)",
+            // (2026-12-06, PlanStyle deleted: the door's connection data rides on the seed's TypedQuery,
+            // withConnectionData, where it was the third parameter)
+            "planner.ProductStatements#lowerTestDataSeed(com.legend.TypedQuery, java.lang.String)",
             "com.legend.edge.PureV1Routes",
             "planner.QueryDoor#refuseRawSql(com.legend.TypedQuery)", "com.legend.edge.TestDataRoutes",
             // the planning observer (E-1's capture hook), from the root's Compiler and TypedQuery: told, never asked
@@ -1080,7 +1082,9 @@ final class ArchitectureTest {
             // "Connection - okay"): an object reference's connection is connection data the Lowerer is given, chosen as
             // its style is -- the product's lowerResolved the product's (none), the edge's engine SQL its plan
             // environment's (a lowering form of the style's two-form kind until then, LoweringForms)
-            "lowering.Lowerer#withObjectReferenceConnection(java.lang.String)", "com.legend.Compiler",
+            // 2026-12-06 (PlanStyle deleted; the user's ruling on S362): the connection's model name, read lazily from
+            // the query's Target where an object reference is lowered (a Supplier where it was the style's text)
+            "lowering.Lowerer#withObjectReferenceConnection(java.util.function.Supplier)", "com.legend.Compiler",
             "lowering.Lowerer#withInstanceKeys(java.util.function.Function)", "com.legend.Compiler",
             "lowering.Lowerer#withObjectIdentity(java.util.function.Function)", "com.legend.Compiler",
             "lowering.ObjectSites#<init>()", "com.legend.Compiler",

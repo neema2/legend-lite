@@ -198,7 +198,11 @@ class CoreContractLedgerTest {
     // 1,399 -> 1,398 (2026-12-06, B1a's audit fixes, N5, a shrink): SpecCompiler#typeQueryBody(ValueSpecification) out --
     // the test planner's effect scan reads the body its door admitted (TypedQuery#body, already in the contract), not
     // its resolved statements typed again
-    static final int CONTRACT_MEMBERS = 1398;
+    // 1,398 -> 1,397 (2026-12-06, PlanStyle deleted, the user's "agree on b - lets delete the code" and "yes put
+    // settings on the connection"; a shrink): PlanStyle's members the test runner and compatibility called (its
+    // PRODUCT, its dialect, its constructor) out; in, the connection's data in their place --
+    // TypedQuery#withConnectionData, Databases#dialect(Target) and (DatabaseType, Target), Target#type
+    static final int CONTRACT_MEMBERS = 1397;
 
     /** Count 5's public face: the core's test-only units the test runner and compatibility call directly. Measured
      *  2026-11-30, as above: 240 (of 442 test-only units in all: the count 5 research's 769, less the collector's and

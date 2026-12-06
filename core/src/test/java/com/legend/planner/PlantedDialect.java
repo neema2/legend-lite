@@ -22,7 +22,9 @@ public final class PlantedDialect extends com.legend.sql.dialect.DuckDb {
         }
 
         public static com.legend.executionplan.ExecutionPlan plan(com.legend.TypedQuery typed) {
-            return typed.executionPlan(null, java.util.Set.of());
+            // a door's connection data handed outside the edge (2026-12-06: a plan style until PlanStyle was deleted)
+            return typed.withConnectionData(new com.legend.model.ConnectionData(java.util.List.of(), "planted"))
+                    .executionPlan(null, java.util.Set.of());
         }
     }
 }

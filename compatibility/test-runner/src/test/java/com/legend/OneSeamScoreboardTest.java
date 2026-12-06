@@ -1524,7 +1524,9 @@ class OneSeamScoreboardTest {
             Map.entry("com.legend.compiler.spec.typed.TypedJudgedAtEdge$Judgment", c(0, 0, 0, 0, 0, 0, 0)),
             Map.entry("com.legend.compiler.spec.typed.TypedPrinted$Print", c(0, 0, 0, 0, 0, 0, 0)),
             Map.entry("com.legend.error.ErrorRecord$Words", c(15, 15, 15, 0, 15, 0, 0)),
-            Map.entry("com.legend.result.ResultSink", c(44, 44, 44, 0, 44, 0, 0)),
+            // 44 -> 42 (2026-12-06, PlanStyle deleted, the user's "agree on b - lets delete the code"; a shrink): the
+            // styled overloads of Execution#run and #runOnProjectDatabases, each a caller of the writer, deleted
+            Map.entry("com.legend.result.ResultSink", c(42, 42, 42, 0, 42, 0, 0)),
             Map.entry("com.legend.server.LegendHttpServer$Mount", c(1, 1, 1, 0, 0, 1, 2)),
             Map.entry("com.legend.server.LegendHttpServer$Routes", c(3, 3, 3, 0, 0, 3, 2)),
             Map.entry("com.legend.server.LiteV1Api$Models", c(7, 7, 7, 1, 0, 3, 3)),
@@ -1548,11 +1550,13 @@ class OneSeamScoreboardTest {
     // 2026-12-06, first pinned on main (e515db55), at what the guard measures there (BUILD.md of
     // docs/records/build-guard-pin-2026-12-06): ruled 166, raw 320, method level 317, counted 23, layer 257. A first pin
     // at the measured value is no raise; from here each pin moves up only on the user's word
-    static final int RULED_TOTAL = 166;
-    static final int RAW_TOTAL = 320;
-    static final int METHOD_TOTAL = 317;
+    // 2026-12-06, PlanStyle deleted (the user's "agree on b - lets delete the code"; a shrink): ruled 166 -> 164, raw
+    // 320 -> 318, method level 317 -> 315, layer 257 -> 255 -- ResultSink's two callers, the styled Execution overloads
+    static final int RULED_TOTAL = 164;
+    static final int RAW_TOTAL = 318;
+    static final int METHOD_TOTAL = 315;
     static final int COUNTED_TOTAL = 23;
-    static final int LAYER_TOTAL = 257;
+    static final int LAYER_TOTAL = 255;
 
     /** M2's chain ends: every method where a wrapper's chain ends (the raw view), a label in effect. */
     static final Set<String> CHAIN_ENDS = Set.of(
@@ -1736,8 +1740,11 @@ class OneSeamScoreboardTest {
                     new Kinded(DoorKind.EDITION, "the door's admit setting its code's edition, read by the type-checker's one reader (called by the edge alone)")),
             Map.entry("com.legend.TypedQuery.inEdition(com.legend.compiler.spec.edition.Edition) <- com.legend.edge.PureComparisons",
                     new Kinded(DoorKind.EDITION, "the door's admit setting its code's edition, read by the type-checker's one reader (called by the edge alone)")),
-            Map.entry("com.legend.model.ConnectionData.dialect(com.legend.model.ConnectionDefinition$DatabaseType) <- com.legend.edge.PureText",
-                    new Kinded(DoorKind.DATA, "the connection's database type: connection data, which the goal's table rules data, not a hook")),
+            // RENAMED, not added (2026-12-06, PlanStyle deleted, the user's "yes put settings on the connection"): the same
+            // door, ConnectionData.dialect(DatabaseType) until then -- the connection data's dialect is the product's
+            // Databases given the data's session settings; the rows 47 and the FLAG kind 8 unchanged
+            Map.entry("com.legend.database.Databases.dialect(com.legend.model.ConnectionDefinition$DatabaseType, java.util.List) <- com.legend.edge.PureText",
+                    new Kinded(DoorKind.DATA, "the connection's database type and its session settings: connection data, which the goal's table rules data, not a hook")),
             Map.entry("com.legend.error.ModelException.<init>(com.legend.error.LegendCompileException$Phase, java.lang.String) <- com.legend.compat.UpstreamTestBodies",
                     new Kinded(DoorKind.DATA, "the phase of an error the door raises: the record's own value, which the product spells; it branches on one phase in one place, never on the one the door passes (server.LiteV1Api#refusal reads PARSE; the door passes TYPE; the guard's second audit, 2026-12-04)")),
             Map.entry("com.legend.executionplan.DataStores.read(com.legend.executionplan.DataRef$Namespace, java.lang.String) <- com.legend.compat.CompatEdge",
