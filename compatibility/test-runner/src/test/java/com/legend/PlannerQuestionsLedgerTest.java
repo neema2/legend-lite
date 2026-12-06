@@ -72,7 +72,7 @@ class PlannerQuestionsLedgerTest {
                 count(inliner, "\\bverdictSource\\b") - count(inliner, "\\bboolean verdictSource\\b")
                         - count(inliner, "this\\.verdictSource\\s*=") - count(inliner, "=\\s*verdictSource;"));
         measured.put("callers of UserCallInliner.forVerdictSource",
-                countAll(all, "\\bUserCallInliner\\.forVerdictSource\\("));
+                countAll(all, "\\.\\s*forVerdictSource\\("));
         measured.put("the deleted test-body question's names in code",
                 countAll(all, "\\b(answersAsATest|asATestAnswers|ofATestBody|ofTestBody|testBody)\\b"));
         Map<String, Integer> pinned = new LinkedHashMap<>();
