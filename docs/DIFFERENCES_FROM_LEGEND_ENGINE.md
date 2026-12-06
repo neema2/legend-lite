@@ -664,7 +664,7 @@ legend-engine writes no check for these, so the database answers. Lite raises Pu
   answers the same (its edition's rows; read, and measured by the relational corpus).
 - **lite's own route and legend-pure's door** read the text, as Pure means a String property: `'11'`, not `11`, by a cast
   in the SQL. A `BIT` column reads `'true'` or `'false'`. A binary column is refused by name when the code is compiled
-  (pending the user's word).
+  (the user's ruling, 2026-12-06: "Refuse binary okay").
 - **What to do:** where a client of yours reads the number, declare the property as the column's type (`Integer`), or
   read the text it now holds.
 
