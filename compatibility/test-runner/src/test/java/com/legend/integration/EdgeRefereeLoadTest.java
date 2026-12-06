@@ -92,6 +92,31 @@ class EdgeRefereeLoadTest {
         assertEquals(load, read);
     }
 
+    /**
+     * A SEED THAT IS A QUERY (the user's ruling on the referee's question 6, 2026-12-06: "okay"; planted before any slice
+     * classifies a seed statement by its text, spike 2 having found no query among the corpus's 148 seed statements).
+     * Each statement is recorded as the run says it answered: a query, whatever its first word (a WITH, a comment
+     * before it), stays out of the referee's seeds; a statement that answered no rows is a seed. And the text's own
+     * classification agrees on each, so a slice that reads the text in place of the run's flag changes nothing here.
+     */
+    @Test
+    void aSeedThatIsAQueryIsClassifiedAsTheRunAnswered() {
+        RawLedger.Recorder recorder = new RawLedger.Recorder();
+        CompatEdge edge = new CompatEdge(recorder, DataStores.resources(Path.of(".")));
+        List<String> texts = List.of("SELECT 1", "WITH C AS (SELECT 1 AS X) SELECT X FROM C",
+                "-- the seed's note\nSELECT 2", "/* a block */ SELECT 3", "CREATE TABLE Q (ID INTEGER)");
+        List<Boolean> answered = List.of(true, true, true, true, false);
+        List<ExecutionPlan.LoadStep> steps = new ArrayList<>();
+        texts.forEach(t -> steps.add(new ExecutionPlan.LoadStep.Statement(t)));
+        edge.seeded(edge.seed(steps, Map.of()), answered);
+        assertEquals(answered, recorder.entries().stream().map(RawLedger.Raw::query).toList(),
+                "each statement recorded as the run answered it");
+        assertEquals(List.of("CREATE TABLE Q (ID INTEGER)"), recorder.seeds().stream().map(RawLedger.Raw::sql)
+                .toList(), "a query never seeds the referee");
+        assertEquals(answered, texts.stream().map(com.legend.sql.RawSql::isSingleQuery).toList(),
+                "the text's classification agrees with the run's on every planted statement");
+    }
+
     /** A seed's copy: a statement, a blob of two inserts, a file by its reference read by its own statements. */
     private static LoadSteps copy(String digest) {
         LoadSteps rows = LoadSteps.blob(List.of("INSERT INTO T VALUES (1)", "INSERT INTO T VALUES (2)"),

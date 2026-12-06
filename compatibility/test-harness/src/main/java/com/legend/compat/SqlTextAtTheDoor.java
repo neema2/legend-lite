@@ -113,7 +113,7 @@ public final class SqlTextAtTheDoor {
      */
     public record Judged(String name, @Nullable String golden, boolean strip, boolean population,
             @Nullable String mappingFqn, @Nullable String classFqn, boolean extentSubset, boolean ordered,
-            @Nullable List<String> sortKeys, Appeal.@Nullable InListSeed seed, Appeal.Enums enums,
+            @Nullable List<String> sortKeys, @Nullable List<String> pageKeys, Appeal.@Nullable InListSeed seed, Appeal.Enums enums,
             @Nullable Map<String, String> spellings, @Nullable Map<String, List<String>> planBindings,
             @Nullable String contract, List<Appeal.TempTable> temps)
             implements TypedJudgedAtEdge.Judgment, Extension {
@@ -988,7 +988,7 @@ public final class SqlTextAtTheDoor {
         SqlTextVerdicts.InListSeed seed = fm.query() == null ? null
                 : SqlTextVerdicts.inListSeed(fm.query(), seedLets, fm.context().timeZone());
         Judged judged = new Judged(name, g, strip, population, fm.mapping(), fm.cls(),
-                fm.gates().extentSubset(), fm.gates().ordered(), fm.gates().sortKeys(),
+                fm.gates().extentSubset(), fm.gates().ordered(), fm.gates().sortKeys(), fm.gates().pageKeys(),
                 seed == null ? null : new Appeal.InListSeed(seed.kind(), seed.values(), seed.zone()),
                 Appeal.Enums.of(enumsOf(typed.context(), fm.mapping(), fm.cls(), fm.query())),
                 plan == null ? null : plan.spellings(), plan == null ? null : plan.lists(), contract, temps);
