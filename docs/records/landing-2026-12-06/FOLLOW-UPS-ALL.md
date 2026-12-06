@@ -2,6 +2,20 @@
 
 **S482 MUST be fixed: the next build after the product fixes PR (the user, 2026-12-06: "Okay but we do have to actually fix it later or backwards compatible projects will break").** Model code (qualified properties, constraints, milestoning filters, `tdsContains`) is typed when the resolver fetches it (`ClassSources.compiled`), after the type-checker, so it never gets the door's edition: at legend-engine's door its `toOne()` raises where legend-engine answers NULL. The fix, option 1: the model carries the edition it was admitted in, and its bodies are typed in it wherever they are fetched (the edition design's "a property of the code"). Done means: a test at legend-engine's door pins legend-engine's answer for a `toOne()` of nothing in a qualified property and in a constraint, S482 is deleted from the register, and no corpus verdict moves.
 
+**The product fixes PR #154 is PARKED (the user, 2026-12-06: "should we park the whole thing? And focus on our 2 big structural goals?"; parked by the time-box the orchestrator set that hour: one last round, parked if anything else moved).** The branch `claude/product-fixes-f4703r` (head 09d5ae1c, a draft PR) is kept as it is, and so are its scratch branches: `claude/product-fixes-revert-c-f4703r` (4efa1a94's row-lane arm reverted, WIP) and `claude/product-fixes-delta-scratch-f4703r`. Why it was parked:
+- 4efa1a94 (a user's `toOne()` over a `[0..1]` column raises) moved five corpus tests on DuckDB and H2 at legend-engine's door: `isolationTest`, the two `testConstraintUsageOfThisMilestoningContext2`, `testQualifierWithFilterWithDataTypeResult` and `testQualifierFunctionConsistencyWithDataTypeProperty`. Four of them hold their `toOne()` in model code, which is S482. The rounds ran the `_verdict` targets, never the roster suites, so the record's "no corpus verdict moved" was wrong.
+- Reverting that arm brought out a difference from `main` that A2's one-form work (5abadf1d, 28563c2e) made: `filter(o|!($o.qty->toOne() > 0))` answers `[]`, where `main` answers `[[2]]` and Pure raises.
+
+What it holds, for whoever picks it up after S482:
+- A1, the dated embedded property: 6 wrong answers on `main`.
+- A2, an ordering on an empty side under a NOT.
+- The Postgres narrowed star.
+- `toOne()`'s checks: path, written list, `[0..1]` column.
+- The lean map, with F1 and F2 fixed and B1 in 4cc89e07.
+- The timeseries library and DataCube reading an empty value with Pure's `map`.
+
+Its records are in `docs/records/product-fixes-2026-12-05/`: `audit-FINAL.md`, `audit-DELTA.md` and `RULINGS-PR.md`.
+
 **SQLite parked (the user, 2026-12-06: "Ignore SQLite completely in this work don't do any more work on SQLite for now at all").** No work on any SQLite row (5e's SQLite half, 5c3, the SQLite channel B lane, spike 7's SQLite part, the ISO CHECK follow-ups) until the user lifts it. Also the user, the same message: "a lot less audits please and a lot less checking in"; the focus is the macro themes' structure and mechanisms.
 
 The user asked for this list on 2026-12-06: "Do we have a full consolidated list of all follow-ups from 1,2a,2b across everything ranked? Do we have a plan for every important follow up". The orchestrator keeps it. It gathers:
