@@ -297,6 +297,7 @@ public final class UserCallInliner {
         static final java.util.concurrent.atomic.AtomicInteger SAMPLES = new java.util.concurrent.atomic.AtomicInteger();
         static final java.util.concurrent.atomic.AtomicInteger EFF_SAMPLES = new java.util.concurrent.atomic.AtomicInteger();
         public static final ThreadLocal<String> WHERE = ThreadLocal.withInitial(() -> "?");
+        public static final ThreadLocal<String> TEST_NAME = ThreadLocal.withInitial(() -> "?");
 
         static {
             Runtime.getRuntime().addShutdownHook(new Thread(() -> System.err.println("[placement-probe] TOTAL examined="
@@ -328,6 +329,11 @@ public final class UserCallInliner {
             long oldOnly = oldSet.stream().filter(x -> !newSet.contains(x)).count();
             long newOnly = newSet.stream().filter(x -> !oldSet.contains(x)).count();
             boolean effective = !old.equals(out);
+            if (oldOnly + newOnly > 0 || effective) {
+                System.err.println("[placement-probe] D " + (effective ? "EFF" : "ABS") + " " + TEST_NAME.get() + " "
+                        + WHERE.get() + " newInside=" + !newStamped + " calls=" + names(oldSet, newSet)
+                        + (effective ? " first=" + firstDiff(old, out) : ""));
+            }
             if (oldOnly + newOnly > 0) {
                 ABSTRACT.incrementAndGet();
                 OLD_ONLY.addAndGet(oldOnly);
@@ -345,6 +351,33 @@ public final class UserCallInliner {
                             + " ||OLD " + text(old) + " ||NEW " + text(out));
                 }
             }
+        }
+
+        /** The first place the old and new trees differ: the node kinds or callees there. */
+        private static String firstDiff(TypedSpec a, TypedSpec b) {
+            if (a.getClass() != b.getClass()) {
+                return label(a) + " -> " + label(b);
+            }
+            if (a instanceof TypedNativeCall x && b instanceof TypedNativeCall y
+                    && !x.callee().qualifiedName().equals(y.callee().qualifiedName())) {
+                return label(a) + " -> " + label(b);
+            }
+            java.util.List<TypedSpec> ca = a.children();
+            java.util.List<TypedSpec> cb = b.children();
+            if (ca.size() == cb.size()) {
+                for (int i = 0; i < ca.size(); i++) {
+                    if (!ca.get(i).equals(cb.get(i))) {
+                        return label(a) + "/" + firstDiff(ca.get(i), cb.get(i));
+                    }
+                }
+            }
+            return label(a) + "(differs in itself) -> " + label(b);
+        }
+
+        private static String label(TypedSpec x) {
+            return x instanceof TypedNativeCall c ? c.callee().qualifiedName().replaceAll(".*::", "")
+                    : x.getClass().getSimpleName()
+                           ;
         }
 
         private static String names(java.util.Set<TypedSpec> a, java.util.Set<TypedSpec> b) {
