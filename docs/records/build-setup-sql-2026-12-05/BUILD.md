@@ -25,7 +25,11 @@ and nothing falls back to the text as written.
   says a non-ISO shape is the database's to parse). The shapes are as at `4c5226ff`.
 - **The reader's architecture rule** covers ForeignSql's nested classes in its second half too.
 - **The Postgres corpus:** no roster or golden carries it (the lane is measured by its log alone); S478's move is in
-  the DuckDB fail roster and the DuckDB host-judge golden.
+  the DuckDB fail roster and the DuckDB host-judge golden (`bazel run //spec:update_edge_corpus`, citing item 23):
+  `dropAndCreateTable`'s first `assertEquals` PASS -> FAIL, its second no longer reached. The same re-recording carries
+  one message that moved with no verdict: `sqlstring::testToSQLStringWithPosition` fails as before, its DuckDB error
+  naming the candidate column `LASTNAME` where it named `lastName` -- the test's H2 setup text written by DuckDB's
+  dialect, a bare name as H2 folds it.
 
 **Follow-ups, the orchestrator's list:** ForeignSql's drop of T forgets T2 (an over-refusal); `dateTimeAhead` refuses
 `TIMESTAMP(09)`; SQLite's ISO CHECK refuses date-only and no-seconds cells (the orchestrator's ruling, not the user's);
