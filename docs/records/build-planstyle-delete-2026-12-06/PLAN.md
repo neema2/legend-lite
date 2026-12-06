@@ -2,8 +2,7 @@
 
 The build: delete `database.PlanStyle` (the user, 2026-12-06 ~22:00Z: "agree on b - lets delete the code and remove that
 from going through all the pipleine at all!"). Branch `claude/build-planstyle-delete-f4703r`, from
-`claude/build-theme-e-a-f4703r` at dd6255a4. **Status: the map is done, and the build is stopped for two decisions and
-its size** (the orchestrator's rule: a genuine design choice, or bigger than M, is sent before building).
+`claude/build-theme-e-a-f4703r` at dd6255a4. **Status: both decisions RULED (below), the build under way.**
 
 ## The map
 
@@ -90,3 +89,57 @@ name for itself); 2a if the user would rather it be meaning.
 3. The test runner's `PlanningOptions.style`, `ExecuteOptions.withStyle`, `HarnessDoor.bodyStyle` deleted; PCT opens a
    session with its connection's settings.
 4. `PlanStyle` and `EDGE_CONNECTION` deleted; the tests moved; the guards and ledgers re-measured (shrinks pinned down).
+
+## The rulings (2026-12-06)
+
+- **Decision 1: 1a.** The user, ~22:10Z: "yes put settings on the connection".
+- **Decision 2: a product feature, not 2a-2d.** The user, ~22:20Z: "no we should not delete it, im not saying lite
+  should match engine but if there is a feature in engine that people use - why dont we have a cheap version of that in
+  the product too - unless you think the feature itself is not useful feature". The orchestrator's brief: an object
+  reference names the connection it was read from by the connection's MODEL NAME (never its details); the connection
+  carries how its references name it (1a's home); legend-engine's door overlays its test connection's JSON; no default
+  and no fallback.
+
+## What was built
+
+- `model.ConnectionData(sessionSettings, objectReferenceName)`: a component of `model.ConnectionDefinition`. A
+  connection the model declares carries no session settings and its MODEL NAME (`ConnectionDefinition.modelName`).
+- A door's connection data is a view of its model, `PureModelContext.withConnectionData`, handed with its query:
+  `TypedQuery.withConnectionData` (legend-engine's and legend-pure's doors, the pure/v1 routes, the hosts' plan
+  routes, the edge server's runner, legend-engine's project audience, the tests' harness doors). Lite's own door
+  overlays nothing.
+- The planner reads the query's connection: `Compiler.executesOn(ctx, runtime)` gives a `Target` with its
+  `sessionSettings()` and its `objectReferenceName()`; `Databases.dialect(target)`. No method of the planner, the
+  lowering, exec or the test runner takes a style; `PlanStyle`, `EDGE_CONNECTION` (now
+  `PureText.ENGINE_CONNECTION_DATA`, connection data), `ExecuteOptions.withStyle`, `PlanningOptions.style`,
+  `HarnessDoor.bodyStyle` and the styled overloads of `TypedQuery` and `Execution` are deleted.
+
+## The connection's model name (decision 2's map)
+
+- A connection ELEMENT: its path, e.g. `store::Conn`.
+- A connection WRITTEN INSIDE A RUNTIME (`connections: [ store::DB: [ c1: #{ ... }# ] ]`): it has no element path;
+  `FromProtocol.toRuntimeElement` hoists it under the reserved name `runtime$store$id`. Its model name is
+  `runtime::RT[store::DB: c1]` -- the runtime's path, the store's path and the binding id, as the runtime's grammar
+  writes them. Unique in a model (one id per store per runtime), resolvable by a project, and no detail of the
+  connection. **Proposed; the orchestrator's brief suggested (runtime path, store path), the id is what makes it
+  unique where a runtime binds two inline connections to one store.**
+- No default and no fallback: a query on model data alone (no connection) refuses an object reference by name; a
+  runtime binding connections of two different names refuses it by name ("which one a reference names is not decided
+  yet").
+
+## Register row S362, proposed new wording (not edited; for the orchestrator)
+
+> | S362 | representation (an object reference's bytes) (RULED by the user, 2026-11-17 ~23:05: "Yes to the rule";
+> AMENDED by the user, 2026-12-06 ~22:20Z: "no we should not delete it, im not saying lite should match engine but if
+> there is a feature in engine that people use - why dont we have a cheap version of that in the product too") |
+> legend-engine's ASOR object reference carries, as its fifth segment, the protocol JSON of its H2 test connection
+> (`RelationalDatabaseConnection`, `h2Default`, `h2Local`, timeZone GMT, type H2), whatever database the query ran on
+> | the product's reference keeps the layout (`001:010:`, len10 segments) and names, in that segment, the connection the
+> object was read from by its MODEL NAME (an element's path; a connection written inside a runtime as
+> `runtime[store: id]`), never its details (no host, port, database, user or credential); a query with no one connection
+> to name refuses a reference by name | the user's rule: a cheap version of a feature people use, the product's own
+> definition, the same on every database; legend-engine's bytes stay at its door, byte-exact, as that door's connection
+> data | lite: `model.ConnectionData#objectReferenceName` (on the connection since 2026-12-06: until then
+> `database.PlanStyle#objectReferenceConnection`, empty for the product), `model.ConnectionDefinition#modelName`,
+> `database.Target#objectReferenceName`; legend-engine's door: `edge/PureText.ENGINE_CONNECTION_DATA`;
+> `model/AsorRef.head`, `lowering/SnapshotEnvelope.asorWrap`; `lowering/AsorRefRoundTripTest` | E-SQL (J12) |
