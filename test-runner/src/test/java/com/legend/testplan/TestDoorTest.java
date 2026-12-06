@@ -305,21 +305,30 @@ class TestDoorTest {
         assertEquals(program, none, "one answer on both roads");
     }
 
-    /** M3d: a test's program ending on a handle (a setup that returns its runtime) answers no value, as the walk
-     *  does; the product's query refuses a handle as an answer. The user's decision 4 of 2026-12-06 is OPEN: until it
-     *  is ruled each road keeps main's answer, the test's planned by the test library's kinds
-     *  ({@code TestKinds.openAnswer}), the planner asking no question of the program. */
+    /** M3d; the user's decision 4 of 2026-12-06 ("refuse wherever answer read as long as doesn't change corpus
+     *  results"): a program ending on a handle -- its answer read -- is refused by name, one wording, on every door
+     *  (the test door answered it as no value until then, the walk's M5 answer). */
     @Test
-    void aProgramEndingOnAHandleAnswersNoValueOnTheTestDoorAlone() {
+    void aProgramEndingOnAHandleIsRefusedOnEveryDoorWhereItsAnswerIsRead() {
         String handle = CONN + "$c;}";
-        ExecutionPlan.Sequence seq = assertInstanceOf(ExecutionPlan.Sequence.class, storeless(handle).root());
-        ExecutionPlan.Constant none = assertInstanceOf(ExecutionPlan.Constant.class, seq.steps().get(0));
-        assertEquals(List.of(), none.cells());
-        NotImplementedException refused = assertThrows(NotImplementedException.class, () -> Compiler.query(
+        NotImplementedException test = assertThrows(NotImplementedException.class, () -> storeless(handle));
+        NotImplementedException product = assertThrows(NotImplementedException.class, () -> Compiler.query(
                 Compiler.compileModel(StorelessRuntime.with("", Databases.PLATFORM)), handle)
                 .executionPlan(StorelessRuntime.RUNTIME));
         assertEquals("a meta::external::store::relational::runtime::TestDatabaseConnection (an orchestration handle)"
-                + " answered by a query: it has no value a plan can answer", refused.getMessage());
+                + " answered by a query: it has no value a plan can answer", product.getMessage());
+        assertEquals(product.getMessage(), test.getMessage(), "one refusal, in one wording, on both doors");
+    }
+
+    /** Decision 4: a handle whose answer nobody reads -- a statement before the program's last, as the test runner's
+     *  fixture calls its setup ({@code PureTestRunner.deriveSetup}: {@code {|setup(); true;}}) -- plans no step. */
+    @Test
+    void aHandleBeforeTheLastStatementPlansNoStep() {
+        ExecutionPlan.Sequence seq = assertInstanceOf(ExecutionPlan.Sequence.class,
+                storeless(CONN + "$c; true;}").root());
+        assertEquals(1, seq.steps().size(), seq.steps().toString());
+        assertEquals(List.of(List.of("true")),
+                assertInstanceOf(ExecutionPlan.Constant.class, seq.steps().get(0)).cells());
     }
 
     private static final String DUCK = SEEDED.replace("type: H2;", "type: DuckDB;");

@@ -372,8 +372,9 @@ final class TestKinds implements ProgramKinds {
      * of the program; the product answers each as on main (refused). Each is one arm here, deleted when its decision
      * lands as the planner's one rule:
      * <ul>
-     *   <li>decision 4: an orchestration handle (a connection, a runtime: a setup returning its runtime, the corpus's
-     *       fixtures) answers no value, no row ({@code BodyPlanner.handleType}, the type's rule);</li>
+     *   <li>(decision 4, a last orchestration handle: RULED 2026-12-06, refused by name wherever its answer is read --
+     *       the planner's one rule; a setup's unread answer plans none, its fixture program written so by the runner,
+     *       {@code PureTestRunner.deriveSetup})</li>
      *   <li>decision 2: an {@code execute(...)} of a relation-rooted query answers its frame's rows (the walk's forced
      *       frame at a value position, ExecuteFrameTest's executeInResultPosition, 2026-11-04), planned as any read
      *       answer ({@code PlanMaker.answer}).</li>
@@ -382,13 +383,6 @@ final class TestKinds implements ProgramKinds {
      */
     private boolean openAnswer(ProgramState program, int index, TypedSpec statement) {
         TypedQuery query = program.query();
-        com.legend.compiler.element.type.Type handle = com.legend.planner.BodyPlanner.handleType(statement,
-                query.context());
-        if (handle != null) {
-            // decision 4 (OPEN): no value
-            program.add(ProductStatements.scalar(handle.typeName(), null));
-            return true;
-        }
         if (statement instanceof TypedNativeCall ec
                 && NativeFn.Handle.of(ec.callee().id()).orElse(null) == NativeFn.Handle.EXECUTE) {
             PlanEnv env = ProductStatements.env(query.context(), program.runtime(), program.features(),
