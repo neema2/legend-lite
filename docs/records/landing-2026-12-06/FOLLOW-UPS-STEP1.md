@@ -30,3 +30,17 @@ Kept by the orchestrator, 2026-12-06. Step 1's own record (`docs/records/honest-
 11. **MariaDB, PCT channel B:** the row order on that path is unstable. Which tests fail changes from run to run, and all 50 distinct failures are the same elements in another order.
 12. **`//spec:update_reference_lane_test`:** the committed reference-lane golden (`core_relational.txt`) is stale against the generated file.
 13. **`//spec:corpus_warehouse_verdict`:** the warehouse roster has 41 LOST rows (graphFetch XStore, aggregationAware testRewrite, resultSourcing, four others).
+
+## From the audit of the CI fix batch (71331562..bf5ef0d5, 2026-12-06; verdict LAND, no MUST-FIX)
+
+14. **S484 and DIFFERENCES entry 40's wording.** `CastChecker.declaredText` refuses any column kind that has no cast to
+    text, not only a binary one; binary is the only such kind today. Say "a kind with no cast to text, such as binary".
+    Entry 40's title says "number column" while its body also covers BIT and binary.
+15. **The register row for the metamodel documents' missing owner** (BUILD.md's note): to be written with item 3's PR,
+    when the class fix lands.
+
+The audit (an independent subagent, read-only, given the diff and the rulings): the edge goldens are message-only (5
+rows, every one FAIL before and after); the pin moved is ValueBridge's alone, 417 -> 425, dated, quoting the user;
+db60bb8d restores main's answer class and keeps the multiplicity half; the deleted test asserted only the class half;
+what it reopens (a `map` to another class declares the extent's class) is main's, recorded as item 3; no hook, flag,
+call site or fallback added.
