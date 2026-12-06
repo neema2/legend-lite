@@ -291,11 +291,16 @@ The confirming audit of bc6de52f (`audit-FIXES.md` on `claude/c07-wip-z7trsb`): 
   `CastChecker.check` is main's form again (it carries its function's id). The edition reads are main's: CastChecker
   reads `castIsItsOwnFunction` once.
 - **S3.** `NotPinnedYet` is pinned by its lanes' names, not only their number.
-- **S4, join paths: recorded, built right after step 1.** The user ruled the join-path function (RULINGS item 17,
-  "Yes to both +1s": a one-argument `typeAsDeclared(value):String[0..1]`, lite's and legend-pure's editions the text,
-  legend-engine's the bare read, `NOT_UPSTREAM_MAX` 182 -> 183). The orchestrator took it out of this round so step 1
-  lands; it follows as its own small change on top. Until then the gap is register row S481: a String property read
-  through a join from an INT column answers the integer in lite's and legend-pure's editions.
+- **S4, join paths, built as (a)** (the user's ruling "Yes to both +1s", RULINGS item 17; folded into step 1 on the
+  orchestrator's recommendation). A String property read through a JOIN from a column of another kind is
+  `typeAsDeclared(value)`, typeAsDeclared's String target, its own overload (`Pure.TYPE_AS_DECLARED__ANY_01`): lite's and
+  legend-pure's editions take it as the cast to the text (`CastChecker.declaredText`, as `castAsDeclared(value)`);
+  legend-engine's row maps it to the generic typeAsDeclared, the value as its own SQL reads it, bare (the node main typed,
+  `Pure.TYPE_AS_DECLARED_ALONE`). `NOT_UPSTREAM_MAX` 182 -> 183, dated, citing item 17. Tests: lite's edition answers the
+  text (`RelationalMappingIntegrationTest.testStringPropertyThroughAJoinOverIntegerColumn`, `"11"`, and a String
+  function over it); the SQL each edition plans (`DeclaredTextEditionsTest`: lite's and legend-pure's cast the column to
+  text, legend-engine's reads it bare). The corpus's one such property (`A.p3`) runs at legend-engine's door: @A_P3@.
+  The register's gap row (S481 while it was open) is deleted with the gap.
 - **S5.** `pageMembership`'s javadoc says what it spells (ours for our page and population); the guards above are named.
 - **S6.** A whole pin whose test is no longer an expected failure is refused by name when its suite is built, the
   converse channel B already checks.
@@ -308,15 +313,12 @@ The confirming audit of bc6de52f (`audit-FIXES.md` on `claude/c07-wip-z7trsb`): 
 
 ## Follow-ups (after step 1)
 
-- **The join-path function** (S481; RULINGS item 17): `typeAsDeclared(value):String[0..1]`, its edition rows, the
-  normalizer's join read, `NOT_UPSTREAM_MAX` 182 -> 183, and the tests per edition (lite's answer the text; legend-pure's
-  and legend-engine's plans). Built and kept beside this build, not landed.
 - **The whole pins of the lanes on `NotPinnedYet`** (9 lanes): each lane's session captures its channel A pins and its
   channel B rows when all databases run, and the lane leaves the list.
 - **The referee data for the unwitnessed tests** (part 4): the private-database seeding spike.
 - **Notes the audits left open:** the transcript replay (1c), the strength label (1f), a tie order Part 5 can refuse
   when the keys cannot be mapped (0 cases measured), and the to-one graph's `arrayWrap` with a `[0..1]` or `[1]` declared
-  type, untested. The channel A whole pins were captured on Linux; the other operating systems' CI lanes will show
+  type, pinned since by `GraphToOneJsonTest` (main's JSON, unchanged). The channel A whole pins were captured on Linux; the other operating systems' CI lanes will show
   whether any message differs there.
 
 ## How it was measured

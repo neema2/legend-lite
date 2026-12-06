@@ -96,11 +96,12 @@ final class DeclaredCoercions {
     /** {@code typeAsDeclared(read, @Declared)} when the terminal column's
      * physical kind differs from the declared platform kind — the TYPE-ONLY
      * assertion (no SQL); matching kinds pass through untouched. A String
-     * property over a join's column of another kind stays the type alone in
-     * every edition: legend-engine's own SQL reads the column bare there
-     * (testUnionForSQLQueryMerging's golden), and the normalizer reads no
-     * edition (the honest-verdicts build's audit, 7f, 2026-12-05; lite's
-     * text for it is BUILD.md's follow-up). */
+     * property over a join's column of another kind is typeAsDeclared(read),
+     * its String target's own overload: the text by a cast in lite's and
+     * legend-pure's editions (ruling 1), the type alone in legend-engine's,
+     * whose own SQL reads the column bare there (testUnionForSQLQueryMerging's
+     * golden; the confirming audit's S4, RULINGS item 17). The normalizer
+     * reads no edition. */
     static ValueSpecification declaredAssertion(ValueSpecification read,
             PropertyMapping.JoinTerminalColumn jtc, String ownerClassFqn,
             ModelBuilder model, MappingLedger ledger) {
@@ -120,6 +121,11 @@ final class DeclaredCoercions {
         String colKind = cd == null ? null : RelationalKinds.pureKindOf(cd.dataType());
         if (colKind == null || colKind.equals(declared)) {
             return read;
+        }
+        if ("String".equals(declared)) {
+            // a String property over a join's column of another kind: typeAsDeclared(read), its String target, which
+            // the code's edition gives its function (the confirming audit's S4; RULINGS item 17)
+            return Calls.exact(Pure.Lite.TYPE_AS_DECLARED, List.of(read));
         }
         return Calls.exact(Pure.Lite.TYPE_AS_DECLARED, List.of(read,
                 new TypeAnnotation.Named(

@@ -1128,11 +1128,11 @@ final class Typer {
             // lowers to the value unchanged (Scalars passthrough).
             case TYPE_AS_DECLARED, CAST_AS_DECLARED -> {
                 Application ta = checkGeneric(af, env);
-                if (ta.args().size() == 1
-                        && com.legend.builtin.Pure.Lite.CAST_AS_DECLARED.equals(af.function())) {
-                    // the String target, castAsDeclared(value) (the honest-verdicts build's part 2, 2026-12-05): a
-                    // call of its own overload, which the code's edition gives its function (doorsOwn); the cast is
-                    // the function chosen (CastChecker.declaredText)
+                if (ta.args().size() == 1) {
+                    // the String target, castAsDeclared(value) or typeAsDeclared(value) (the honest-verdicts build's
+                    // part 2 and its confirming audit's S4, 2026-12-05): a call of its own overload, which the code's
+                    // edition gives its function (doorsOwn); the node is the function chosen
+                    // (CastChecker.declaredText)
                     ExprType text = new ExprType(com.legend.compiler.element.type.Type.Primitive.STRING,
                             ta.args().get(0).info().multiplicity());
                     yield CastChecker.declaredText(this, ta.args().get(0), doorsOwn(
@@ -1152,10 +1152,8 @@ final class Typer {
                     yield new com.legend.compiler.spec.typed.TypedCast(
                             ta.args().get(0), tr.target(), out, ta.chosen().id());
                 }
-                var callees = model().findFunction(
-                        "meta::legend::lite::typeAsDeclared");
                 yield new com.legend.compiler.spec.typed.TypedNativeCall(
-                        callees.get(0),
+                        ta.chosen(),
                         List.of(ta.args().get(0)), out);
             }
             case MATCH -> MatchChecker.check(this, af, env);

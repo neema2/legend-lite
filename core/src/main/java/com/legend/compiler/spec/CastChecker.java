@@ -81,10 +81,13 @@ final class CastChecker {
     }
 
     /**
-     * A String property read from a column of another kind, {@code castAsDeclared(value)}, as the function the code's
-     * edition chose for it ({@code own}, {@code Typer.doorsOwn}; the honest-verdicts build's part 2 and its audit,
-     * 2026-12-05). The user's ruling 1: "declared String, so it holds the text, by a cast in the SQL".
+     * A String property read from a column of another kind, {@code castAsDeclared(value)} (a column of the class's own)
+     * or {@code typeAsDeclared(value)} (a join's), as the function the code's edition chose for it ({@code own},
+     * {@code Typer.doorsOwn}; the honest-verdicts build's part 2, its audit and its confirming audit's S4, 2026-12-05).
+     * The user's ruling 1: "declared String, so it holds the text, by a cast in the SQL".
      * <ul>
+     *   <li>The generic typeAsDeclared (legend-engine's row for a join's read) is the value alone, typed String: the
+     *       call itself, as main typed it, no conversion (legend-engine's own SQL reads the column bare there).</li>
      *   <li>The generic castAsDeclared (legend-engine's row) is the WIRE cast: the database's own conversion where the
      *       value is consumed, the raw cell at a projection's root, exempt from the cross-kind rule.</li>
      *   <li>The String target's own function (lite's and legend-pure's) is a cast to the text: where the column's kind
@@ -97,7 +100,10 @@ final class CastChecker {
      */
     static TypedSpec declaredText(Typer t, TypedSpec value, TypedSpec own, AppliedFunction af) {
         if (!(own instanceof com.legend.compiler.spec.typed.TypedNativeCall call)) {
-            throw new IllegalStateException("type-checker bug: castAsDeclared's own function is no call: " + own);
+            throw new IllegalStateException("type-checker bug: a declared String's own function is no call: " + own);
+        }
+        if (com.legend.builtin.Pure.TYPE_AS_DECLARED_ALONE.equals(call.callee().id())) {
+            return call;
         }
         com.legend.compiler.element.type.Type text = com.legend.compiler.element.type.Type.Primitive.STRING;
         TypedCast cast = new TypedCast(value, text, call.info(), call.callee().id());

@@ -85,6 +85,11 @@ public final class EngineEditionRows implements EditionRows {
         // column: tree.pure's [11, ...], testUnionForSQLQueryMerging.pure's 2222) -- the WIRE cast, the generic
         // castAsDeclared; lite's and legend-pure's keep castAsDeclared(value), a real cast to the text the property holds
         m.put(FunctionId.of(Pure.CAST_AS_DECLARED__ANY_01), FunctionId.of(Pure.CAST_AS_DECLARED__ANY_01__T_1));
+        // a String property read through a JOIN from a column of another kind (the confirming audit's S4, 2026-12-05;
+        // RULINGS item 17): legend-engine's own SQL reads the column bare there (testUnionForSQLQueryMerging.pure's
+        // golden) -- the generic typeAsDeclared, the type alone; lite's and legend-pure's keep typeAsDeclared(value), a
+        // real cast to the text the property holds
+        m.put(FunctionId.of(Pure.TYPE_AS_DECLARED__ANY_01), FunctionId.of(Pure.TYPE_AS_DECLARED__ANY_01__T_1));
         return java.util.Collections.unmodifiableMap(m);
     }
 

@@ -194,6 +194,30 @@ class RelationalMappingIntegrationTest {
         }
 
         @Test
+        @DisplayName("A String property read through a join from an INT column holds the text (lite's edition)")
+        void testStringPropertyThroughAJoinOverIntegerColumn() throws SQLException {
+            // the honest-verdicts build's confirming audit, S4 (2026-12-05; RULINGS item 17): a join's read is
+            // typeAsDeclared(read), its String target, which lite's edition takes as the cast to the text
+            sql("CREATE TABLE PERSON (ID INT, FID INT)", "CREATE TABLE FIRM (ID INT, NUM INT)",
+                "INSERT INTO PERSON VALUES (1, 10), (2, 20)", "INSERT INTO FIRM VALUES (10, 11), (20, 12)");
+            String m = withRuntime("""
+                    ###Pure
+                    Class model::P { code: String[1]; }
+                    ###Relational
+                    Database store::DB ( Table PERSON ( ID INTEGER, FID INTEGER ) Table FIRM ( ID INTEGER, NUM INTEGER )
+                        Join PF(PERSON.FID = FIRM.ID) )
+                    ###Mapping
+                    Mapping model::M ( model::P: Relational { ~mainTable [store::DB] PERSON
+                        code: [store::DB]@PF | FIRM.NUM } )
+                    """, "store::DB", "model::M");
+            var r = exec(m, "model::P.all()->project(~[code:x|$x.code])->sort(~code->ascending())");
+            assertEquals(List.of("11", "12"), r.rows().stream().map(row -> row.get(0)).toList());
+            assertTrue(r.text().contains("\"11\""), "lite's JSON prints the text: " + r.text());
+            var f = exec(m, "model::P.all()->filter(x|$x.code->startsWith('12'))->project(~[code:x|$x.code])");
+            assertEquals(List.of("12"), f.rows().stream().map(row -> row.get(0)).toList());
+        }
+
+        @Test
         @DisplayName("A String property over a BIT column holds the Boolean's text (lite's edition)")
         void testStringPropertyOverBitColumn() throws SQLException {
             // the honest-verdicts build's audit, S1 (2026-12-05; the user's ruling 1: "declared String, so it holds the

@@ -2046,6 +2046,12 @@ public final class Pure {
     // types as the DECLARED property; NO SQL is emitted — engine parity
     // for e.g. an Integer property over a DOUBLE column, calendar family)
     public static final NativeFunctionDefinition TYPE_AS_DECLARED__ANY_01__T_1 = signature("native function meta::legend::lite::typeAsDeclared<T>(value:meta::pure::metamodel::type::Any[0..1], type:T[1]):T[0..1];");
+    // typeAsDeclared's String target (the honest-verdicts build's confirming audit, S4, 2026-12-05; the user's ruling
+    // "Yes to both +1s", RULINGS.md item 17): a String property read through a JOIN from a column of another kind. Its
+    // own overload, so an edition's row can name it: lite's and legend-pure's take it as the cast to the text the
+    // property holds (ruling 1, CastChecker.declaredText), legend-engine's maps it to the generic typeAsDeclared, the
+    // value as its own SQL reads it (bare: testUnionForSQLQueryMerging.pure's golden; EngineEditionRows).
+    public static final NativeFunctionDefinition TYPE_AS_DECLARED__ANY_01 = signature("native function meta::legend::lite::typeAsDeclared(value:meta::pure::metamodel::type::Any[0..1]):meta::pure::metamodel::type::String[0..1];");
     // castAsDeclared: the mapping-side WIRE coercion (a String-declared
     // property over a numeric column) — execution lowers to the SQL
     // cast (DuckDB does not wire-convert; audit 19 F7), while the
@@ -2066,6 +2072,10 @@ public final class Pure {
      *  one ({@code TypedCast.wire}). */
     public static final com.legend.model.FunctionId CAST_AS_DECLARED_WIRE =
             com.legend.model.FunctionId.of(CAST_AS_DECLARED__ANY_01__T_1);
+    /** The generic typeAsDeclared's identity: the value as its column holds it, typed as declared, no conversion
+     *  (legend-engine's bare read of a join's column; {@code CastChecker.declaredText}). */
+    public static final com.legend.model.FunctionId TYPE_AS_DECLARED_ALONE =
+            com.legend.model.FunctionId.of(TYPE_AS_DECLARED__ANY_01__T_1);
     public static final NativeFunctionDefinition ID__ANY_1 = signature("native function meta::pure::functions::meta::id(instance:meta::pure::metamodel::type::Any[1]):meta::pure::metamodel::type::String[1];");
     // Real platform_store_relational/functions.pure:227/:249 — metamodel
     // navigation (ordinary pure over the store metamodel there; typed
@@ -3267,7 +3277,7 @@ public final class Pure {
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_TRIM_OF_THE_DATABASE = com.legend.model.FunctionId.ofAll(TRIM_OF_THE_DATABASE__STRING_1);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_TRUST_ONE = com.legend.model.FunctionId.ofAll(TRUST_ONE__T_MANY);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_TUPLE = com.legend.model.FunctionId.ofAll(TUPLE__ANY_1__ANY_1, TUPLE__ANY_1__ANY_1__ANY_1, TUPLE__ANY_1__ANY_1__ANY_1__ANY_1, TUPLE__ANY_1__ANY_1__ANY_1__ANY_1__ANY_1, TUPLE__ANY_1__ANY_1__ANY_1__ANY_1__ANY_1__ANY_1);
-    public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_TYPE_AS_DECLARED = com.legend.model.FunctionId.ofAll(TYPE_AS_DECLARED__ANY_01__T_1);
+    public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_TYPE_AS_DECLARED = com.legend.model.FunctionId.ofAll(TYPE_AS_DECLARED__ANY_01__T_1, TYPE_AS_DECLARED__ANY_01);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_TYPE_RAISE = com.legend.model.FunctionId.ofAll(TYPE_RAISE__STRING_1__STRING_1__STRING_1);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_UNLINK = com.legend.model.FunctionId.ofAll(UNLINK__RELATION_1__CLASS_1__COL_SPEC_1__COL_SPEC_1);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_UPDATE = com.legend.model.FunctionId.ofAll(UPDATE__ACCESSOR_1__FUNCTION_1__FUNC_COL_SPEC_ARRAY_1);
