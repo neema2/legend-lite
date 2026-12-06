@@ -271,3 +271,23 @@ Landing still waits on the independent audit of the round-3 code (started the sa
       - the corpus's `testFetchDbPrimaryKeysMetaData`, refused on both lanes;
       - `testExecuteInDbToTDS`, which fails on H2 because the door's rewrite writes the mixed-case column unquoted.
     - **The follow-up, in the user's direction.** Lite's edition refuses such a read at the type-checker, as it refuses `executionPlan`, and `TaggedListProgramTest` reads its one row with `toOne()`. legend-engine's and legend-pure's editions run it as written, in the database's order, as upstream does, so no corpus test moves. S131's part (ii) is reworded with it. PR #152 lands with S131 saying "pending the user's word" for (ii); the follow-up's PR replaces that with this ruling.
+
+## Rulings of 2026-12-06 on step 2B (the user's words: "1 accept 2 accept 3 accept 4 accept")
+
+Step 2B is branch `claude/build-setup-sql-f4703r`, stacked on 2A. Each pin moves with a dated line citing its item. The values are measured on the merged tree; a value beyond what was put to the user goes back to the user.
+
+23. **S478: a raw `executeInDb` read's column labels are the database's own.**
+    - Lite sends the text as written on every database (B4 (ii)) and reads the label that database gives.
+    - `ddl::dropAndCreateTable` reads H2's `COUNT(*)`, and goes from pass to fail on DuckDB, and on the Postgres corpus measure.
+    - legend-engine sends the text unchanged too. The text is never patched by a rewrite.
+24. **The core's contract pin.** Count 9 rises by about +32: the setup SQL reader's reach into the core, including `SqlFn#PLUS` and `#TIMES`. The net door count is unchanged by 2B: one door fewer (`finestTimestampDigits` is the product's) and one more.
+25. **`NOT_UPSTREAM_MAX` +3:** the three overloads of ruling 7's lite function, `meta::legend::lite::executeInDbAsTheDatabaseHolds`.
+26. **Lean SQL's growth is re-pinned.**
+    - The corpus's SQL shrinks overall: -0.40% in characters, -0.88% in plan JSON and -9.0% in repeated text.
+    - The growth that is re-pinned:
+      - `advanced::forced::milestoning` +3,772 characters (+2.75%);
+      - `milestoning::businessdate` +943;
+      - `mapping::modelJoin::milestoning` +98;
+      - `platform::operations` +20;
+      - the core's SQLite `TypedSelect` plan JSON +402, from the ISO check's CHECK clauses.
+    - A follow-up trims the setup text's explicit `NULL` column writes (`FOLLOW-UPS-2B.md`).

@@ -62,3 +62,7 @@ it. That is a new product feature, a ruling of its own (it reverses part of S307
 - **The fraction digits are counted in three places** (`ForeignSql`, `SetupTextReader`, `RowLoad`).
 - **The product's own temporary table is written `Create Temporary Table` on H2**, which H2 makes GLOBAL (predates 2B).
 - **The pre-existing Postgres overflow** of two `debugPrint` tests (on main too).
+
+## 4. From the user's rulings of 2026-12-06 (RULINGS items 23-26)
+
+- **Trim the setup text's growth.** H2's setup text written by DuckDB's dialect names every column with an explicit `NULL`: 264 columns and +1,320 characters in `forced::milestoning` alone. Values are joined with `, `. The growth was re-pinned on the user's word (item 26). The trim brings it back under main.
