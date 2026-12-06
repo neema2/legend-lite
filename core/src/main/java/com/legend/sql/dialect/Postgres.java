@@ -1042,6 +1042,16 @@ public class Postgres extends AnsiSqlRenderer {
             // a toOne()'s check, COALESCE(value, raise): the raise in the COALESCE's own type, as a CASE's raising
             // branch (caseExpr), the raise being text here
             SqlType slot = c.type() instanceof com.legend.sql.TypeFact.Typed t ? t.type() : null;
+            if ((slot == null || slot instanceof SqlType.Map) && isCheck(c)) {
+                // a value whose type the raise is not cast to (a Map, held as jsonb[]; or none the plan knows): the
+                // raise as a boolean CASE's condition, the CASE of the value's own type (PCT's
+                // testVariantMapColumn_keys_LateralFlatten, 2026-12-05: "COALESCE types jsonb[] and character varying
+                // cannot be matched")
+                SqlExpr.Call raise = (SqlExpr.Call) c.args().get(1);
+                return writer.append("coalesce(").expr(c.args().get(0), 0).append(", CASE WHEN ")
+                        .piece(raise(raised(raise).args(), SqlType.Scalar.BOOLEAN)).append(" THEN ")
+                        .expr(c.args().get(0), 0).append(" END)");
+            }
             return writer.append("coalesce(").join(c.args(), ", ", (w, x) -> w.piece(branch(x, slot))).append(")");
         }
         if (c.args().stream().noneMatch(x -> !emptyListLiteral(x))) {
