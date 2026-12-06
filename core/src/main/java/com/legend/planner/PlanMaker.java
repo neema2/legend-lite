@@ -608,8 +608,7 @@ public final class PlanMaker {
         state.readsAnotherSource();
         if (state.probing()) {
             // the probe: the let bound as the plan binds it, nothing written
-            state.let(StagedRows.gridBoundTo(let.name(), gridRead(StagedRows.gridTable(let.name(), i), state.dialect()),
-                    raw, let.info()));
+            state.let(Objects.requireNonNull(heldLet(LetPlanner.Kind.STAGED_GRID, let, i, state.dialect())));
             return;
         }
         Prepared.Planned sp = ProductStatements.planned(st);
@@ -620,7 +619,7 @@ public final class PlanMaker {
                 List.of(), true)), state.target(), null);
         state.add(new ExecutionPlan.Update(stagedSql, null));
         state.stage(table);
-        state.let(StagedRows.gridBoundTo(let.name(), gridRead(table, state.dialect()), raw, let.info()));
+        state.let(Objects.requireNonNull(heldLet(LetPlanner.Kind.STAGED_GRID, let, i, state.dialect())));
     }
 
     /** The let the asserts' planners read for a let of {@code kind} at {@code place} that the test door computes at
@@ -660,7 +659,8 @@ public final class PlanMaker {
         Prepared.Planned sp = ProductStatements.planned(st);
         if (state.probing()) {
             // the probe: the let bound as the plan binds it, nothing lowered or written
-            state.let(staged == null ? StagedRows.valueBoundTo(let.name(), table, let.info())
+            state.let(staged == null
+                    ? Objects.requireNonNull(heldLet(LetPlanner.Kind.STAGED_VALUE, let, i, state.dialect()))
                     : StagedRows.boundTo(let.name(), table, rows.info(),
                             StagedRows.storeOf(sp.body(), ctx, state.runtime()), let.info()));
             return;
@@ -686,7 +686,8 @@ public final class PlanMaker {
         }
         state.add(new ExecutionPlan.Update(stagedSql, null));
         state.stage(table);
-        state.let(staged == null ? StagedRows.valueBoundTo(let.name(), table, let.info())
+        state.let(staged == null
+                ? Objects.requireNonNull(heldLet(LetPlanner.Kind.STAGED_VALUE, let, i, state.dialect()))
                 : StagedRows.boundTo(let.name(), table, rows.info(),
                         StagedRows.storeOf(sp.body(), ctx, state.runtime()), let.info()));
     }

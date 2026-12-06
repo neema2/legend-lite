@@ -208,7 +208,10 @@ class OneSeamLedgerTest {
             // classes that implemented it, legend-engine's in-list protocol and plan variables, deleted; the product's
             // rewriters keep it; a shrink)
             Map.entry("com.legend.sql.dialect.AnsiSqlRenderer", 10),
-            Map.entry("com.legend.sql.dialect.SqlDialect", 110),
+            // 110 -> 107 (2026-12-06, the let-order fix, a shrink): the asserts' planners' three calls of the staged grid's
+            // read (PlanMaker.gridRead, a wrapper) are one, PlanMaker.heldLet, which the program's planner binds its held
+            // lets through too
+            Map.entry("com.legend.sql.dialect.SqlDialect", 107),
             Map.entry("com.legend.test.Audience", 4),
             Map.entry("com.legend.testdatagen.TestDataPlanner$Queries", 2),
             Map.entry("com.legend.testdatagen.TestDataPlanner$Views", 1),
