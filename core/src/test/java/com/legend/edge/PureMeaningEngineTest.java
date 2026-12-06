@@ -592,4 +592,49 @@ class PureMeaningEngineTest {
                     !e.getValue())), lambda + ": " + a.json());
         }
     }
+
+    /** SCRATCH ONLY: piece 2(b)'s probe of pure/v1's answers (measure only, asserting nothing). */
+    @org.junit.jupiter.api.Nested
+    class Piece2bProbe {
+        private static final String SEEDED = """
+                Class x::Firm { name: String[1]; }
+                ###Relational
+                Database x::DB ( Table FIRM (ID INTEGER PRIMARY KEY, NAME VARCHAR(32)) )
+                ###Mapping
+                Mapping x::M ( *x::Firm: Relational { ~mainTable [x::DB] FIRM name: [x::DB] FIRM.NAME } )
+                ###Connection
+                RelationalDatabaseConnection x::Conn
+                {
+                    store: x::DB;
+                    type: H2;
+                    specification: LocalH2 { testDataSetupCSV: 'default\\nFIRM\\nID,NAME\\n1,Acme\\n'; };
+                    auth: DefaultH2;
+                }
+                ###Runtime
+                Runtime x::RT { mappings: [x::M]; connections: [ x::DB: [ env: x::Conn ] ]; }
+                """;
+
+        @org.junit.jupiter.api.Test
+        void pureV1() {
+            String[] queries = {"|print('x')",
+                    "{| let c = ^meta::external::store::relational::runtime::TestDatabaseConnection("
+                            + "type=meta::relational::runtime::DatabaseType.H2); $c;}",
+                    "|meta::pure::router::execute(|x::Firm.all()->project([f|$f.name], ['name']), x::M, x::RT.runtimeValue, [])"};
+            for (String q : queries) {
+                for (String format : new String[] {null, "serializationFormat=CSV", "serializationFormat=ARROW_IPC"}) {
+                    try {
+                        LiteV1Api.Answer a = PureV1Routes.route("/api/pure/v1/execution/execute", format,
+                                body(SEEDED, q).replace(",\"context\":", ",\"runtime\":{\"_type\":\"runtimePointer\","
+                                        + "\"runtime\":\"x::RT\"},\"context\":"), EDGE, LiteV1Api.Models.COMPILED);
+                        String json = a.json() == null ? "" : a.json();
+                        System.out.println("[probe2b] pure/v1 " + q + " " + format + " => " + a.status() + " "
+                                + (json.length() > 600 ? json.substring(0, 600) + "..." : json));
+                    } catch (RuntimeException e) {
+                        System.out.println("[probe2b] pure/v1 " + q + " " + format + " => THROWN "
+                                + e.getClass().getSimpleName() + ": " + e.getMessage());
+                    }
+                }
+            }
+        }
+    }
 }
