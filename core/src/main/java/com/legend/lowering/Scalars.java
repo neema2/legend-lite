@@ -657,6 +657,11 @@ final class Scalars {
         // property/column kind mismatch, so this rule IS the mapping
         // seam's tag door — reconciliation tolerates the label/wire
         // disagreement for tagged reads only.
+        // ONE rule for BOTH overloads, load-bearing (the fold's audit, 2026-12-06): outside a store query
+        // EditionRules.puresOwn inverts legend-engine's row (TYPE_AS_DECLARED__ANY_01 -> the generic), so a generic
+        // typeAsDeclared there -- a numeric target included -- reaches here as the String target's overload with its
+        // own type kept (OutsideAStoreQuery.call); it lowers to the value unchanged only because both ids share this
+        // rule (DeclaredTextEditionsTest.aNumericTypeAsDeclaredOutsideAStoreQueryKeepsItsTypeAndItsSql)
         for (com.legend.model.FunctionId f : Pure.AT_LEGEND_LITE_TYPE_AS_DECLARED) {
             RULES.put(f, (n, args) -> args.get(0));
         }

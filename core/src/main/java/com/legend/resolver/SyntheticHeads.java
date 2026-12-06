@@ -871,7 +871,7 @@ final class SyntheticHeads {
             case TypedCast c ->
                     new TypedCast(
                             liftFilteredHeads(c.source(), enabled, fc),
-                            c.target(), c.info(), c.wire());
+                            c.target(), c.info(), c.function());
             // A constructed instance is a VALUE node like a collection: the
             // lift reaches into every field (the map-over-row form's
             // ^Inst(... $r.columns->at(0).name ...) body).
@@ -1855,7 +1855,7 @@ final class SyntheticHeads {
             case TypedCast c ->
                     new TypedCast(
                             f.apply(c.source()), c.target(), c.info(),
-                            c.wire());
+                            c.function());
             // (a comparison kept for its call, answered there: its sides are read as its call's are -- the
             // substitution carries the record since step 6B's slice 3, so this walk must see inside it too)
             case com.legend.compiler.spec.typed.TypedRunTimeComparison kept -> kept.mapChildren(f::apply);

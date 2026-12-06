@@ -11,7 +11,6 @@ import org.finos.legend.pure.m3.pct.reports.config.PCTReportConfiguration;
 import org.finos.legend.pure.m3.pct.reports.config.exclusion.ExclusionSpecification;
 import org.finos.legend.pure.m3.pct.reports.model.Adapter;
 import org.finos.legend.pure.m3.pct.shared.model.ReportScope;
-import org.finos.legend.pure.runtime.java.interpreted.testHelper.PureTestBuilderInterpreted;
 
 import static org.finos.legend.engine.test.shared.framework.PureTestHelperFramework.wrapSuite;
 
@@ -67,12 +66,24 @@ public class Test_LegendLite_GrammarFunctions_PCT extends PCTReportConfiguration
             // whatever its namesakes; a printer takes the name.
     );
 
+    /** The identity tests' pins checked by value (the honest-verdicts build's part 3, 2026-12-05): the instances lite
+     *  returns, by class and properties, as each test's own source writes the instance it expects
+     *  ({@link IdentityPins}). */
+    static final java.util.Map<String, java.util.List<String>> BY_VALUE = java.util.Map.of(
+            "testFilterInstance", java.util.List.of("CO_Person(lastName='Smith', firstName='Fabrice')", "CO_Person(lastName='Doe', firstName='Pierre')"),
+            "testFirstComplex", java.util.List.of("CO_Firm(legalName='Firm1', employees=[CO_Person(lastName='Smith', firstName='Fabrice')])",
+                    "CO_Person(lastName='Doe', firstName='Pierre')"),
+            "testMapRelationshipFromOneToOne", java.util.List.of("M_Address(name='Paris, FR', type='CITY')"),
+            "testMapRelationshipFromManyToOne", java.util.List.of("M_Address(name='Paris, FR', type='CITY')", "M_Address(name='Hoboken, NJ, US', type='CITY')"),
+            "testMapRelationshipFromManyToMany", java.util.List.of("M_Location(place='Paris', type='CITY')", "M_Location(place='San Franciso', type='CITY')", "M_Location(place='Hoboken', type='CITY')"));
+
     public static Test suite() {
         // M4 §3.4: the census gate (its SqlTypeCensus pins deleted 2026-11-09: the census had no feeder)
         // invariants at suite teardown (PctCensusGate)
         return PctCensusGate.wrap("Grammar", wrapSuite(
                 () -> true,
-                () -> PureTestBuilderInterpreted.buildPCTTestSuite(reportScope, expectedFailures, adapter),
+                () -> IdentityPins.byValue(WholeFailures.buildPCTTestSuite(reportScope, expectedFailures,
+                        adapter), BY_VALUE),
                 () -> false,
                 Lists.mutable.empty()));
     }

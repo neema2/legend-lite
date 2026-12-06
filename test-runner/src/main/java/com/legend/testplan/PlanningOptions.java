@@ -76,7 +76,8 @@ public record PlanningOptions(
      *  options kept a copy of it, mapped by a switch). */
     public enum JudgeMode { HOST, DATABASE, BOTH }
 
-    /** These options over the corpus's PRELOADED catalog (2026-12-01; docs/records/corpus-catalog-preload-2026-12-01.md):
+    /** CONNECTION DATA (piece 2A, 2026-12-05, form (ii)): the session's database already holds the system catalog.
+     *  These options over the corpus's PRELOADED catalog (2026-12-01; docs/records/corpus-catalog-preload-2026-12-01.md):
      *  the body names the catalog named for its model ({@code SystemCatalog.preloaded}) and places no registration of
      *  the model's rows. Nothing is trusted: where no preload made that catalog in the process, or the process's catalog
      *  is another, exec refuses the run by the catalog's name. */

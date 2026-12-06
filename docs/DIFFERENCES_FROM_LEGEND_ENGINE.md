@@ -634,6 +634,40 @@ legend-engine writes no check for these, so the database answers. Lite raises Pu
   the cells in lite's column order); each line's cells in the route's column order.
 - **What to do:** read a table's lines as a set, or sort them, where a client depends on their order.
 
+### 39. Seven of legend-engine's own test answers lite does not give, each Pure's way (the honest-verdicts build, 2026-12-05; register S471 to S477, provisional, ruled by the user: "Yes on the 7")
+- **What these are.** Seven tests of legend-engine's relational suite whose expected answers are not Pure's meaning of
+  the query: two come from SQL legend-engine generates wrongly, one from another test's data (legend-engine itself
+  answers as lite does there), three from legend-engine's Pure test client reading the server's answer back, one from a
+  limitation legend-engine marks to fix. Lite answers each as Pure does and imitates none. Read from the pinned sources; lite's answers measured by the relational corpus
+  (`docs/records/honest-verdicts-2026-12-05/round3/m4-casesheet.md`).
+- **A filtered instance projected in a column** (S471, read): legend-engine's SQL projects the row's id whatever the
+  filter keeps; lite's cell is empty where the filter keeps nothing (`[null, 2]`, where legend-engine gives `[1, 2]`).
+- **A test whose rows come from another test's data** (S472, asked of legend-engine itself): `testDateTimeInclusiveRangeQuery`
+  expects a row its own data does not hold. legend-engine, lite and Pure all answer its data's one row: not a difference
+  of meaning, listed because lite's corpus accepts the test's failure.
+- **A filter's parameter inside a projected column** (S473, inferred from legend-engine's rows): legend-engine reads
+  `$e.age` on the outer row; lite reads it on each employee.
+- **An empty text read back as null** (S474, S475, read): legend-engine's Pure test client rebuilds a relation through
+  CSV, where an empty text becomes null; lite's answer is the empty text, which is not null.
+- **`adjust` over a day** (S476, read): legend-engine's test client parses the `Date`-typed column as a date-time and
+  prints midnight; lite keeps the day, as `adjust` keeps its input's granularity.
+- **`isDistinct` in a checked graph fetch's constraint** (S477, read): legend-engine reports the constraint as "data
+  not available", a limitation its own test marks to fix; lite evaluates it and reports no defect.
+- **If you need legend-engine's answer:** none of these is a meaning a query of yours should depend on: each is a
+  defect or a test client's reading of the answer. Where a client of yours reads an empty text as null, it reads lite's
+  answer the same way.
+
+### 40. A String property mapped to a number column holds the text on lite's own route (the honest-verdicts build, 2026-12-05 and 2026-12-06; register S484, provisional; ruled by the user: RULINGS items 1, 8 and 17)
+- **You write** a class with a `String` property and map it to a column of another kind, directly
+  (`number: [DB] ACCOUNT.ID` over an `INT` column) or through a join (`code: [DB]@J | FIRM.NUM`).
+- **legend-engine** reads the value bare: the cell is the integer, the column typed String. At legend-engine's door lite
+  answers the same (its edition's rows; read, and measured by the relational corpus).
+- **lite's own route and legend-pure's door** read the text, as Pure means a String property: `'11'`, not `11`, by a cast
+  in the SQL. A `BIT` column reads `'true'` or `'false'`. A binary column is refused by name when the code is compiled
+  (the user's ruling, 2026-12-06: "Refuse binary okay").
+- **What to do:** where a client of yours reads the number, declare the property as the column's type (`Integer`), or
+  read the text it now holds.
+
 ## Gaps lite has today (not differences by design)
 
 - **H2 functions lite does not write yet** are refused by name, never answered wrongly: `greatest`, `least`, `mode`,

@@ -271,7 +271,24 @@ public final class PeRatchets {
                     + " a type parameter on their function (x::one<T> to x::one of a String), so legend-engine's grammar"
                     + " reads them: their five elements (two functions and a class; a function and a class) join the"
                     + " models the two parsers read alike; a floor rising, the user's standing word of 2026-11-24"
-                    + " (\"parser bumps are always okay\"); UP)");
+                    + " (\"parser bumps are always okay\"); UP)",
+            "own_corpus.matched 3416 -> 3417 (2026-12-05, the honest-verdicts build's part 2b, 725e7a2c, measured by"
+                    + " //parser-equivalence:update_ratchets): RelationalMappingIntegrationTest"
+                    + ".testStringPropertyOverIntegerColumn's model, one more model the two parsers read alike; a floor"
+                    + " rising, the user's standing word of 2026-11-24 (\"parser bumps are always okay\"); UP)",
+            "own_corpus.matched 3417 -> 3426 (2026-12-05, the honest-verdicts build's audit fixes, measured by"
+                    + " //parser-equivalence:update_ratchets): the new tests' models (GraphAnswerTypeTest's Firm and"
+                    + " Person store, the String-over-BIT and String-over-binary tests' models) and"
+                    + " upstream-api/s472-datetime-inclusive-range.pure, legend-engine's answer for register S472; a"
+                    + " floor rising, the user's standing word of 2026-11-24 (\"parser bumps are always okay\"); UP)",
+            "own_corpus.matched 3426 -> 3435 (2026-12-06, the honest-verdicts build's fold and its audit's follow-ups,"
+                    + " measured by //parser-equivalence:update_ratchets): the new tests' models (DeclaredTextEditionsTest's"
+                    + " join store and its typeAsDeclared queries, RelationalMappingIntegrationTest's join-path model);"
+                    + " a floor rising, the user's standing word of 2026-11-24 (\"parser bumps are always okay\"); UP)",
+            "own_corpus.matched 3435 -> 3445 (2026-12-06, piece 2A stacked on the honest-verdicts build, measured by"
+                    + " //parser-equivalence:update_ratchets): piece 2A's new tests' models (AnyCastAtPuresDoorH2Test's,"
+                    + " PlanEnvelopeOrderH2Test's plan store, OrderedAssertsTest's classes with their navigation; its helper"
+                    + " taking a lambda is a resource, legend-pure's grammar); a floor rising, the user's standing word of 2026-11-24 (\"parser bumps are always okay\"); UP)");
 
     public static void main(String[] args) throws Exception {
         if (args.length != 1) {

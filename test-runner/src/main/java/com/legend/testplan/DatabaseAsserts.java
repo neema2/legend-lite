@@ -351,7 +351,7 @@ final class DatabaseAsserts implements TestDoor.Asserts {
                 || !(HostJudgment.core(a.check().judgment()) instanceof HostJudgment.AssertError ae)) {
             return null;
         }
-        TestPlan.Verdicts host = step.step();
+        TestPlan.Verdicts host = java.util.Objects.requireNonNull(step.step(), "an assertError planned on its own road");
         VerdictSql.Raised raised;
         List<TestPlan.Side> base;
         boolean raises;

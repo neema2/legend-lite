@@ -16,7 +16,7 @@ _SELECT = ["--select-class=com.legend.rcorpus.MinimalCorpusTest"]
 
 # what each pass MEASURES (MinimalCorpusTest.MEASURED): generated into its outputs, held to the committed
 # spec/src/test/resources/rcorpus/ copies by the lane's diff tests; never edited by hand
-_HOST_MEASURED = ["fail-roster", "skipped-roster", "unordered-register"]
+_HOST_MEASURED = ["fail-roster", "skipped-roster", "unordered-register", "unwitnessed-roster"]
 
 # THE CORPUS's PLATFORM OVERLAYS (2026-11-26; the user approved an overlay for the macOS corpus lanes that day, "yes
 # Macos"): the goldens are Linux's; on macOS DuckDB's acos, asin, atan2 and tan differ from Linux in the last place, so
