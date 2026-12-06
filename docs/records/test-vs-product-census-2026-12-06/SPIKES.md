@@ -67,6 +67,34 @@ PCT channel B in lite's edition already plans every body under BOTH (census M2) 
 
 The classification script is `classify.py`, run over each target's `test.log`. It keys on the refusal's own words.
 
+### A1, revised (the orchestrator, 2026-12-06): the judge matrix's lanes, the default unchanged
+
+**(a) The matrix's lanes, run locally as CI runs them on Linux,** on `88ad08d1` with no code change:
+- the 7 `//test-runner:runner_tests_*_judge_database` lanes: **7 of 7 pass** (the census's M2 run);
+- their 7 `_judge_both` twins: **7 of 7 pass** (`exec` 8.5 s, `integration` 8.0 s, `planner` 8.2 s, `resolver` 3.6 s,
+  `root` 23.4 s, `testexec` 5.7 s, `testplan` 74.8 s).
+
+Under BOTH, `IsolatedRun` raises `JudgesDisagree` on any difference in verdict, message or ending
+(`testexec/IsolatedRun.java:111-130`). So **no test of these lanes has two judges that disagree**:
+- 0 product bugs, 0 host bugs, 0 unruled differences;
+- 0 databases lite cannot judge on (these lanes run DuckDB only).
+
+**(b) The 6 host-alone methods and the 4 packages with no judge lane.** These ran under BOTH in the first A1 run (the
+default flipped; see above):
+- **`catalogpreload`, `test`, `ladder`, `executionplan` pass whole under BOTH.**
+- **5 of the 6 methods pass:** both `CatalogOnEveryDatabaseProgramTest` methods, the `CatalogPreloadTest` one,
+  `PureTestRunnerTest#discoversAndRunsAUsersTests` and `WeekStartTest#firstDayOfWeekIsTheMondayOnEveryDatabase`.
+- **`TestDoorTest#aTestPlanCarriesTheBodysFactsAsTheDoorStatesThem` passes too:** `runner_tests_testplan`'s only
+  failures were `AssertBarTest` and `HostOnlyCompatibilityTest`, above.
+- No disagreement.
+
+**What a lane would cost them.** Their BOTH run times on this 4-core container:
+- `catalogpreload` 5.1 s, `test` 3.7 s, `ladder` 4.6 s, `executionplan` 1.9 s: about 15 s of test time;
+- 4 more Bazel test targets: `runner_tests_<pkg>_judge_{database,both}` from the same `judged_packages()` list, so 8
+  targets with the DATABASE twins;
+- no new test code. The 6 methods sit in packages that already have lanes (`root`, `testplan`) or in these four.
+  Those that pass `ExecuteOptions.NONE` directly, not `Program.laneJudge()`, need one line each to read the lane's judge.
+
 ## A2. The seven defaulting fallbacks as refusals by name
 
 **The change** (`spike-a2-fallback-probes.patch.txt`):
