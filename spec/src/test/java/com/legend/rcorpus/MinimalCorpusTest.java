@@ -442,6 +442,7 @@ public class MinimalCorpusTest {
         java.util.Map<String, Long> s2 = new java.util.TreeMap<>();
         com.legend.compat.SpikeLog.EVENTS.forEach((k, v) -> {
             String kind = k.startsWith("spike2-DISAGREE") || k.startsWith("spike2-partial") ? k
+                    : k.startsWith("spike2w-") ? k.substring(0, k.lastIndexOf(' '))
                     : k.substring(0, k.indexOf(' '));
             s2.merge(kind, v.sum(), Long::sum);
         });

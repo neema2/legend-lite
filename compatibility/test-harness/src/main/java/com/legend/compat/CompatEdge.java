@@ -54,6 +54,16 @@ public final class CompatEdge implements Edge {
 
     @Override
     public List<Extension> seed(List<ExecutionPlan.LoadStep> steps, Map<String, String> content) {
+        SpikeLog.event("spike2w-planned-seed");
+        for (ExecutionPlan.LoadStep st : steps) {
+            if (st instanceof ExecutionPlan.LoadStep.Statement s) {
+                String t = s.sql().strip();
+                String head = t.split("\\s+", 2)[0].toUpperCase(java.util.Locale.ROOT);
+                SpikeLog.event("spike2w-planned-statement " + head + " query=" + com.legend.sql.RawSql.isSingleQuery(s.sql()));
+            } else {
+                SpikeLog.event("spike2w-planned-step " + st.getClass().getSimpleName());
+            }
+        }
         return List.of(new RefereeLoad(steps, content));
     }
 
@@ -76,6 +86,8 @@ public final class CompatEdge implements Edge {
                 case ExecutionPlan.LoadStep.Statement s -> {
                     boolean byText = com.legend.sql.RawSql.isSingleQuery(s.sql());
                     SpikeLog.event("spike2-statement");
+                    SpikeLog.event("spike2w-ran-statement " + s.sql().strip().split("\\s+", 2)[0].toUpperCase(java.util.Locale.ROOT)
+                            + " answered=" + answeredRows.get(i) + " query=" + byText);
                     if (byText != answeredRows.get(i)) {
                         SpikeLog.event("spike2-DISAGREE answered=" + answeredRows.get(i) + " text=" + byText + " :: "
                                 + s.sql().replaceAll("\\s+", " ").substring(0, Math.min(160, s.sql().length())));

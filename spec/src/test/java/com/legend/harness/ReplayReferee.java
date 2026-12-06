@@ -725,6 +725,7 @@ public final class ReplayReferee implements com.legend.compat.SqlReplayReferee {
             com.legend.compat.Appeal.Enums enums,
             @com.legend.base.Nullable List<String> extraSeeds,
             com.legend.compat.SqlReplayReferee.ReplayFacts facts) {
+        RefereeVerify.CURRENT_ROOT.set(rootClassFqn);
         java.util.Map<Integer, java.util.Map<String, String>> enumDecode =
                 new java.util.LinkedHashMap<>();
         // a column is an enumeration's where its type -- the plan's spelling, an FQN -- names one in the model (the

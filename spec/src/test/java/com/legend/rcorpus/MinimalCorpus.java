@@ -348,6 +348,8 @@ public final class MinimalCorpus {
         // docs/records/corpus-catalog-preload-2026-12-01.md; until then each body that read the catalog inserted the
         // model's 8 MB of rows and rolled them back)
         com.legend.testdoor.TestExecution.preloadCatalog(ctx, RUNTIME);
+        com.legend.harness.RefereeVerify.PROP_TYPE = (cls, prop) -> cls == null || cls.equals("null") ? null
+                : ctx.findProperty(cls, prop).map(pp -> pp.type().typeName()).orElse(null);
         runner = new PureTestRunner(ctx, RUNTIME, MinimalCorpus::openWorkspace, sharedSetups,
                 discovery.setupsByPackage(), new CorpusObserver(),
                 // the judge mode alone: the style is the audience's (B3 step 2b, 2026-11-24 -- a style set here was

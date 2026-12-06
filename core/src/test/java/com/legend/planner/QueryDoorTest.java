@@ -167,6 +167,31 @@ class QueryDoorTest {
         assertEquals("#stamp0", comment.answerSql().stamp(), "the reader runs the frame: its own stamp");
     }
 
+    /** SPIKE 5 round 2 (scratch, never lands): the instanceOf-filtered activities shape through the product door. */
+    @Test
+    void spike5ProductActivitySqlShapes() {
+        String model = SEEDED.replace("type: H2;", "type: DuckDB;");
+        String run = "meta::pure::router::execute(|x::Firm.all()->project([f|$f.name], ['name']), x::M,"
+                + " x::Seeded.runtimeValue, [])";
+        java.util.List<String> shapes = java.util.List.of(
+                run + ".activities->filter(a|$a->instanceOf(meta::relational::mapping::RelationalActivity))->at(0)"
+                        + "->cast(@meta::relational::mapping::RelationalActivity).sql",
+                run + ".activities->at(0)->cast(@meta::relational::mapping::RelationalActivity).sql");
+        for (String q : shapes) {
+            com.legend.compiler.spec.ResultEnvelopeSplice.SPIKE5.clear();
+            String out;
+            try {
+                ExecutionPlan p = Compiler.query(Compiler.compileModel(model), "|" + q).executionPlan("x::Seeded");
+                String r = String.valueOf(p.root());
+                out = "root=" + p.root().getClass().getSimpleName() + " :: " + r.substring(0, Math.min(600, r.length()));
+            } catch (RuntimeException e) {
+                out = "REFUSED " + e.getClass().getSimpleName() + ": " + e.getMessage();
+            }
+            System.out.println("[spike5-product] " + q.substring(run.length()) + " :: arms="
+                    + com.legend.compiler.spec.ResultEnvelopeSplice.SPIKE5.keySet() + " :: " + out);
+        }
+    }
+
     /** The M3 audit's gap: an assert reached through a user function's body is refused at the query door too. */
     @Test
     void anAssertInsideAUserFunctionIsRefused() {

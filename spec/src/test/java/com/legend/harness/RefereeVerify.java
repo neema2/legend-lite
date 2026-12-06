@@ -214,6 +214,63 @@ public final class RefereeVerify {
     public static boolean strict(String code) {
         return STRICT.contains(code);
     }
+    /** ROUND 2: the declared type of a root class's property (set by the corpus harness) and the root of the compare */
+    public static volatile java.util.function.BiFunction<String, String, String> PROP_TYPE = (c, k) -> null;
+    public static final ThreadLocal<String> CURRENT_ROOT = new ThreadLocal<>();
+
+    private static @com.legend.base.Nullable String declaredFamily(@com.legend.base.Nullable String declared) {
+        if (declared == null) {
+            return null;
+        }
+        return switch (declared) {
+            case "Integer", "Decimal" -> "exact";
+            case "Float" -> "approx";
+            default -> declared.startsWith("Decimal(") ? "exact" : null;
+        };
+    }
+
+    private static boolean jdbcText(int j) {
+        return j == java.sql.Types.VARCHAR || j == java.sql.Types.CHAR || j == java.sql.Types.LONGVARCHAR
+                || j == java.sql.Types.NVARCHAR || j == java.sql.Types.NCHAR || j == java.sql.Types.CLOB;
+    }
+
+    private static boolean jdbcBool(int j) {
+        return j == java.sql.Types.BOOLEAN || j == java.sql.Types.BIT;
+    }
+
+    /** ROUND 2: the golden column's kind against OUR DECLARED type: L4a (number family, concrete numeric declared),
+     *  L4n (non-numeric dropping: text Boolean, String against a number, number against text). path = tab|graph|gpop */
+    static String declaredCheck(String path, @com.legend.base.Nullable String declared, int jdbc, String cell) {
+        if (declared == null || cell.equals("<null>")) {
+            return cell;
+        }
+        String df = declaredFamily(declared);
+        String gk = delivered(jdbc);
+        if (df != null && gk != null && !df.equals(numFamily(gk))) {
+            spike("L4a-" + path + " declared-" + declared + "/golden-" + gk);
+            if (!lenient("L4a")) {
+                return "<strict L4a: declared " + declared + " vs golden " + gk + ">";
+            }
+        }
+        String nonNum = null;
+        if (declared.equals("Boolean") && jdbcText(jdbc)) {
+            nonNum = "Boolean/golden-text";
+        } else if (declared.equals("String") && gk != null) {
+            nonNum = "String/golden-" + gk;
+        } else if (df != null && jdbcText(jdbc)) {
+            nonNum = declared + "/golden-text";
+        } else if (declared.equals("String") && jdbcBool(jdbc)) {
+            nonNum = "String/golden-boolean";
+        }
+        if (nonNum != null) {
+            spike("L4n-" + path + " " + nonNum);
+            if (!lenient("L4n")) {
+                return "<strict L4n: " + nonNum + ">";
+            }
+        }
+        return cell;
+    }
+
     private static String numFamily(@com.legend.base.Nullable String kind) {
         return kind == null ? null : kind.equals("Float") ? "approx" : "exact";
     }
@@ -484,6 +541,9 @@ public final class RefereeVerify {
                 return "<strict L4: ours " + number + " vs golden " + delivered(goldenJdbc) + " " + v + ">";
             }
         }
+        if (kind != null) {
+            return declaredCheck("tab", declared, goldenJdbc, norm(v));
+        }
         return kind != null ? norm(v)
                 : "<ours: " + v.getClass().getSimpleName() + " '" + v + "' is not the " + declared + " our plan declares"
                         + (held[column] == null ? "" : ", its column holding " + held[column]) + ">";
@@ -728,6 +788,10 @@ public final class RefereeVerify {
                             cells[ki] = "<strict L4 graph: ours " + ok + " vs golden " + gk + ">";
                         }
                     }
+                    if (gj != null) {
+                        cells[ki] = declaredCheck("graph", PROP_TYPE.apply(String.valueOf(CURRENT_ROOT.get()),
+                                sorted.get(ki)), gj, cells[ki]);
+                    }
                 }
                 mine.add(new Cells(cells));
                 if (keyIdx != null) {
@@ -776,7 +840,19 @@ public final class RefereeVerify {
                 // our unpaged population
                 List<Cells> population = new ArrayList<>();
                 for (java.util.Map<String, Object> obj : populationObjs) {
-                    population.add(new Cells(graphCells(obj, sorted, temporal)));
+                    String[] pc = graphCells(obj, sorted, temporal);
+                    for (int ki = 0; ki < sorted.size(); ki++) {
+                        Integer gj = jdbcByLabel.get(sorted.get(ki));
+                        if (gj != null) {
+                            pc[ki] = declaredCheck("gpop", PROP_TYPE.apply(String.valueOf(CURRENT_ROOT.get()),
+                                    sorted.get(ki)), gj, pc[ki]);
+                        }
+                    }
+                    population.add(new Cells(pc));
+                }
+                l9Shape("graph", facts.ordered(), keyIdx, mine, population);
+                if (collapsed != null) {
+                    spike("fire L8-page");
                 }
                 return pageMembership(collapsed != null ? collapsed : theirs, mine,
                         population);
@@ -963,6 +1039,7 @@ public final class RefereeVerify {
                         }
                         population.add(new Cells(cells));
                     }
+                    l9Shape("tab", facts.ordered(), keyIdx, mine, population);
                     return pageMembership(theirs, mine, population);
                 }
                 if (facts.ordered() && keyIdx != null) {
@@ -1276,6 +1353,31 @@ public final class RefereeVerify {
      * declares for its column (one kind a column across both; the
      * confirming audit's S5, 2026-12-05). Counted on the verdict roster as
      * its own kind. */
+    /** ROUND 2: a page's shape: over an unsorted chain, over unmappable keys, or sorted with/without a tie at its
+     *  boundary (the page's last key shared by a population row the page leaves out) */
+    private static void l9Shape(String path, boolean ordered, int @com.legend.base.Nullable [] keyIdx, List<Cells> page,
+            List<Cells> population) {
+        String shape;
+        if (!ordered) {
+            shape = "unsorted-chain";
+        } else if (keyIdx == null) {
+            shape = "sorted-keys-unmappable";
+        } else if (page.isEmpty()) {
+            shape = "sorted-empty-page";
+        } else {
+            Cells last = keyTuple(page.get(page.size() - 1).cells().toArray(new String[0]), keyIdx);
+            long inPage = page.stream().filter(r -> keyTuple(r.cells().toArray(new String[0]), keyIdx).equals(last))
+                    .count();
+            long inPop = population.stream()
+                    .filter(r -> keyTuple(r.cells().toArray(new String[0]), keyIdx).equals(last)).count();
+            java.util.Set<Cells> seen = new java.util.HashSet<>();
+            boolean anyTie = population.stream().anyMatch(r -> !seen.add(keyTuple(r.cells().toArray(new String[0]),
+                    keyIdx)));
+            shape = inPop > inPage ? "sorted-tie-at-boundary" : anyTie ? "sorted-ties-inside" : "sorted-no-ties";
+        }
+        spike("L9-shape " + shape + " " + path + " page=" + page.size() + " pop=" + population.size());
+    }
+
     private static @com.legend.base.Nullable String pageMembership(List<Cells> theirs,
             List<Cells> mine, List<Cells> population) {
         if (theirs.size() != mine.size()) {
