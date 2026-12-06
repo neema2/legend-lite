@@ -105,6 +105,10 @@ class OrderedAssertsTest {
             Runtime test::TestRuntime { mappings: [model::EmployeeMapping]; connections: [ store::EmployeeDb: [ c0: store::C ] ]; }
             """;
 
+    private static java.util.List<com.legend.compiler.spec.typed.TypedSpec> inEngine(ModelContext ctx, String query) {
+        return Compiler.query(ctx, query).inEdition(com.legend.compiler.spec.edition.Edition.ENGINE).body();
+    }
+
     private static String executed(String query, String read) {
         return "|let p = meta::pure::executionPlan::executionPlan(" + query
                 + ", model::EmployeeMapping, test::TestRuntime.runtimeValue, []);"
@@ -117,12 +121,13 @@ class OrderedAssertsTest {
         ModelContext ctx = Compiler.compileModel(PLAN_MODEL);
         String tds = executed("|model::Employee.all()->project([e|$e.name], ['col'])",
                 "assertSize($r.values->at(0)->cast(@meta::pure::tds::TabularDataSet).rows, 1)");
-        assertDoesNotThrow(() -> OrderedAsserts.refuse(Compiler.query(ctx, tds).body()), tds);
+        // (typed in legend-engine's edition: lite's refuses executionPlan, a plan-text function, at the type-checker)
+        assertDoesNotThrow(() -> OrderedAsserts.refuse(inEngine(ctx, tds)), tds);
         // the second audit's MUST-FIX 1, 2026-12-06
         String objects = executed("|model::Employee.all()",
                 "assertEquals('Ann', $r.values->at(0)->cast(@model::Employee).name)");
         ModelException e = assertThrows(ModelException.class,
-                () -> OrderedAsserts.refuse(Compiler.query(ctx, objects).body()), objects);
+                () -> OrderedAsserts.refuse(inEngine(ctx, objects)), objects);
         assertTrue(e.getMessage().contains("reads one value by its place"), e.getMessage());
     }
 
