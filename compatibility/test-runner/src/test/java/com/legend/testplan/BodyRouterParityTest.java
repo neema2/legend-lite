@@ -627,6 +627,16 @@ class BodyRouterParityTest {
             // the ids themselves: the run's one, in each execute's comment; another in a second run of the same plan
             String answer = "{| let a = " + EXECUTE + "; let b = " + EXECUTE + "; $a.activities->at(0)" + COMMENT
                     + " + '|' + $b.activities->at(0)" + COMMENT + ";}";
+            if (mode == PlanningOptions.JudgeMode.DATABASE) {
+                // a frame program with no assert, under the database judge ALONE: refused by name (census F2,
+                // 2026-12-06; until then the host's planner planned it in the database judge's place)
+                com.legend.error.NotImplementedException refused = org.junit.jupiter.api.Assertions.assertThrows(
+                        com.legend.error.NotImplementedException.class, () -> TestExecution.planBody(typed(ctx, answer),
+                                "x::RT", ExecuteOptions.NONE.withJudgeMode(mode)));
+                assertTrue(refused.getMessage().startsWith("a frame program with no assert under the database judge"
+                        + " alone"), refused.getMessage());
+                continue;
+            }
             List<String> first = traceIds(run(backend, ctx, "x::RT", answer, "select count(*) from FIRM", FIRM_ROWS,
                     mode).answer());
             List<String> second = traceIds(run(backend, ctx, "x::RT", answer, "select count(*) from FIRM", FIRM_ROWS,
@@ -1312,8 +1322,10 @@ class BodyRouterParityTest {
     /** {@code body}'s seed form ({@code 'Cyl'}'s row) planned into an effect's script and into no load: neither a step's
      *  load nor the session's (B1, census M7-seed STAYING: the form's texts are the author's folded effect). */
     private static void assertSeedFormInTheScriptAlone(ModelContext ctx, String body) {
+        // the host judge's plan, named (2026-12-06, when the default became both): this reads the shape of one judge's
+        // plan, its steps and loads
         com.legend.testexecutionplan.TestPlan plan = com.legend.testdoor.TestExecution.planBody(typed(ctx, body), "x::RT",
-                com.legend.testdoor.ExecuteOptions.NONE);
+                com.legend.testdoor.ExecuteOptions.NONE.withJudgeMode(PlanningOptions.JudgeMode.HOST));
         List<String> scripts = new ArrayList<>();
         List<com.legend.executionplan.ExecutionPlan.Load> loads = new ArrayList<>(plan.session().loads());
         for (com.legend.testexecutionplan.TestPlan.TestStep step : plan.steps()) {
@@ -2335,8 +2347,11 @@ class BodyRouterParityTest {
             // (DB2's missing dialect: no longer refused at planning since the one-seam program's build 1, 2026-12-04 --
             // the corpus's door reads an SQL-text assert's rows and writes no text in the assert's dialect, so the one
             // body that met this row, engineTextPrograms's, fails in the harness's words instead)
-            new Refused(null, "{| assertInstanceOf(1, type(2));}", "IllegalStateException: no scalar lowering registered"
-                    + " for resolved overload 'meta::pure::functions::asserts::assertInstanceOf'"));
+            // (until 2026-12-06 the lowering's own words, "IllegalStateException: no scalar lowering registered for
+            // resolved overload 'meta::pure::functions::asserts::assertInstanceOf'": the host's planner lowered the assert
+            // as a statement expected to raise; census F7 refuses it by name, before any lowering)
+            new Refused(null, "{| assertInstanceOf(1, type(2));}",
+                    "NotImplementedException: the host judge plans no ASSERT_INSTANCE_OF whose arm declines"));
 
     /** The rows of {@link #REFUSED_AT_PLANNING} a body met in this run. */
     private static final java.util.Set<Refused> USED = java.util.concurrent.ConcurrentHashMap.newKeySet();

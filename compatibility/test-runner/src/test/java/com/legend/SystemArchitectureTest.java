@@ -372,7 +372,9 @@ class SystemArchitectureTest {
             // + a legend-engine project's own tests' door, which allows the host's judge alone (L8, the audit's finding 1)
             "testplan.PlanningOptions$JudgeMode#HOST",
             "com.legend.testdoor.ExecuteOptions com.legend.compat.HarnessDoor com.legend.compat.EngineProjectAudience",
-            "testplan.PlanningOptions$JudgeMode#BOTH", "com.legend.compat.HarnessDoor",
+            // + the test door's options (2026-12-06, the user's "Flip / CI - okay": the product's default judge is BOTH,
+            // read where the options are made; docs/records/build-both-judges-2026-12-06/BUILD.md)
+            "testplan.PlanningOptions$JudgeMode#BOTH", "com.legend.compat.HarnessDoor com.legend.testdoor.ExecuteOptions",
             "testplan.PlanningOptions$JudgeMode#valueOf(java.lang.String)", "com.legend.compat.HarnessDoor",
             // the core's caller (com.legend.Compiler) is the core's row
             "lowering.PlatformRegistrations#current()", "com.legend.probe.Shadow");

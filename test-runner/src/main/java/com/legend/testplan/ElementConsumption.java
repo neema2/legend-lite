@@ -254,7 +254,7 @@ final class ElementConsumption {
                 parameters.remove(id);
                 throw new com.legend.error.NotImplementedException("the test planner's scan (whether a callee consumes its parameters) reached "
                         + "the callee " + callee.qualifiedName() + ", which does not type: refused by name, never scored as if it "
-                        + "ran nothing (AGENTS.md invariant 4; census F9, 2026-12-06): " + e.getMessage());
+                        + "ran nothing (AGENTS.md invariant 4; census F9, 2026-12-06): " + e);
             }
         }
         return k < known.length && known[k];
