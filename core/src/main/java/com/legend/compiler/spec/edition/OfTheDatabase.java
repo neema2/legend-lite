@@ -38,26 +38,54 @@ public final class OfTheDatabase {
         return java.util.Collections.unmodifiableMap(m);
     }
 
-    /** {@code n} with each function whose answer depends on the database settled for {@code database} (null: no single
-     *  database), asked only where such a function stands -- lite's code has none, and is never asked (the audit of the
-     *  proof, B7: a runtime the planner cannot place on one database must not fail lite's planning here).
-     *  {@code written}: the execution flags the statement's code wrote (L4's flags, 2026-12-03, census C16c and C25:
-     *  a fact of the program, read by the planner; until then the lowering selected a rule by the flag). */
-    public static TypedSpec settle(TypedSpec n, java.util.function.Supplier<@Nullable DatabaseType> database,
-            java.util.Set<com.legend.platform.Feature> written, ModelContext ctx) {
+    /** The flags a program's code wrote ({@code withFeatureFlags}, legend-engine's second carrier), each refused by
+     *  name where nothing consumes it ({@link com.legend.platform.Feature#answered}): read by the type-checker where it
+     *  finishes typing the program (B1b of the one-edition program, 2026-12-06; until then the planner read them, the
+     *  frame's, the door's and the program's merged in {@code BodyPlanner.featuresOf}). */
+    public static java.util.Set<com.legend.platform.Feature> flagsOf(java.util.List<TypedSpec> body) {
+        return com.legend.platform.Feature.answered(com.legend.compiler.spec.typed.ExecutionContext.treeFeatures(body));
+    }
+
+    /** {@code flags} and the flags an execute's context wrote ({@code frame}), each refused by name where nothing
+     *  consumes it: the flags of the code inside that execute. */
+    static java.util.Set<com.legend.platform.Feature> withFrame(java.util.Set<com.legend.platform.Feature> flags,
+            java.util.Set<com.legend.platform.Feature> frame) {
+        if (frame.isEmpty() || flags.containsAll(frame)) {
+            return flags;
+        }
+        java.util.Set<com.legend.platform.Feature> all = java.util.EnumSet.noneOf(com.legend.platform.Feature.class);
+        all.addAll(flags);
+        all.addAll(frame);
+        return com.legend.platform.Feature.answered(java.util.Collections.unmodifiableSet(all));
+    }
+
+    /** {@code c} as its code's flags make it inside a store query, with its answers there by database written on it
+     *  (B1b of the one-edition program, 2026-12-06): the type-checker's, so that the planner, which knows the
+     *  statement's database, picks one and reads no row. Any other call as it is. */
+    static TypedNativeCall answered(TypedNativeCall c, java.util.Set<com.legend.platform.Feature> flags,
+            ModelContext ctx) {
         if (WHERE.isEmpty()) {
-            return n;
+            return c;
         }
-        TypedSpec kids = n.mapChildren(k -> settle(k, database, written, ctx));
-        if (!(kids instanceof TypedNativeCall c)) {
-            return kids;
-        }
-        TypedNativeCall flagged = flagged(c, written, ctx);
-        EditionRows.DatabaseRow w = WHERE.get(flagged.callee().id());
+        TypedNativeCall f = flagged(c, flags, ctx);
+        EditionRows.DatabaseRow w = WHERE.get(f.callee().id());
         if (w == null) {
-            return flagged;
+            return f;
         }
-        return settled(flagged, w, database.get(), ctx);
+        java.util.List<TypedNativeCall.ByDatabase.On> ons = new java.util.ArrayList<>();
+        for (EditionRows.Of of : w.ofs()) {
+            ons.add(new TypedNativeCall.ByDatabase.On(of.on(), function(of.databases(), ctx)));
+        }
+        return f.withByDatabase(new TypedNativeCall.ByDatabase(ons,
+                w.pures() == null ? null : function(w.pures(), ctx), w.named()));
+    }
+
+    private static com.legend.compiler.element.TypedFunction function(FunctionId f, ModelContext ctx) {
+        var fn = ctx.findFunctionById(f.qualified());
+        if (fn.size() != 1) {
+            throw new IllegalStateException(f + " is declared " + fn.size() + " times");
+        }
+        return fn.get(0);
     }
 
     /** {@code c} as the flags its statement's code wrote make it, inside a store query (where an "as the database"
@@ -76,24 +104,6 @@ public final class OfTheDatabase {
             return as(c, com.legend.builtin.Pure.AT_LEGEND_LITE_EQUAL_OF_THE_DATABASE.get(0), ctx);
         }
         return c;
-    }
-
-    private static TypedSpec settled(TypedNativeCall c, EditionRows.DatabaseRow w, @Nullable DatabaseType database,
-            ModelContext ctx) {
-        // the first of the row's databases that names the statement's (L4: legend-engine writes isNumeric one way on
-        // some databases and another way on others)
-        for (EditionRows.Of of : w.ofs()) {
-            if (database != null && of.on().contains(database)) {
-                return as(c, of.databases(), ctx);
-            }
-        }
-        if (w.pures() != null) {
-            return as(c, w.pures(), ctx);
-        }
-        throw new NotImplementedException("legend-engine's answer for " + w.named()
-                + (c.pos() == null ? "" : " at " + c.pos().startLine() + ":" + c.pos().startColumn())
-                + " is not yet checked on " + (database == null ? "a runtime with no single database"
-                        : database.name()) + ", so this query is refused");
     }
 
     private static TypedNativeCall as(TypedNativeCall c, FunctionId f, ModelContext ctx) {

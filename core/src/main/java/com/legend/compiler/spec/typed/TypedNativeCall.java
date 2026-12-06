@@ -50,7 +50,8 @@ public record TypedNativeCall(TypedFunction callee, List<TypedSpec> args, ExprTy
      * @param callee the overload the written call resolved to
      * @param args   how many of the call's arguments the code wrote
      */
-    public record Written(TypedFunction callee, int args, @com.legend.base.Nullable Outside outside) {
+    public record Written(TypedFunction callee, int args, @com.legend.base.Nullable Outside outside,
+            @com.legend.base.Nullable ByDatabase byDatabase) {
         public Written {
             java.util.Objects.requireNonNull(callee, "callee");
             if (args < 0) {
@@ -60,13 +61,51 @@ public record TypedNativeCall(TypedFunction callee, List<TypedSpec> args, ExprTy
 
         /** What the code wrote, with no answer outside a store query that differs from the call. */
         public Written(TypedFunction callee, int args) {
-            this(callee, args, null);
+            this(callee, args, null, null);
         }
 
         /** This record with {@code outside} as the call's answer outside any store query. */
         public Written outsideAs(@com.legend.base.Nullable Outside outside) {
-            return new Written(callee, args, outside);
+            return new Written(callee, args, outside, byDatabase);
         }
+
+        /** This record with {@code byDatabase} as the call's answers inside a store query, by database. */
+        public Written byDatabaseAs(@com.legend.base.Nullable ByDatabase byDatabase) {
+            return new Written(callee, args, outside, byDatabase);
+        }
+    }
+
+    /**
+     * HOW A CALL WHOSE ANSWER DEPENDS ON THE DATABASE IS ANSWERED INSIDE A STORE QUERY, by the statement's database,
+     * written by the type-checker (B1b of the one-edition program, 2026-12-06): the database's own function on the
+     * databases each row names, the first that names it winning; Pure's own elsewhere; or, where neither, a refusal by
+     * {@code named}. The planner, which knows the statement's database, picks; until B1b it asked the edition's rows
+     * itself ({@code compiler.spec.edition.OfTheDatabase.settle}).
+     */
+    public record ByDatabase(List<On> ons, @com.legend.base.Nullable TypedFunction pures, String named) {
+        public ByDatabase {
+            ons = List.copyOf(ons);
+            java.util.Objects.requireNonNull(named, "named");
+        }
+
+        /** The database's own function on {@code on}. */
+        public record On(java.util.Set<com.legend.model.ConnectionDefinition.DatabaseType> on, TypedFunction function) {
+            public On {
+                on = java.util.Set.copyOf(on);
+            }
+        }
+    }
+
+    /** The type-checker's answers inside a store query by database, or null where the call's answer is the same on
+     *  every database. */
+    public @com.legend.base.Nullable ByDatabase byDatabase() {
+        return written == null ? null : written.byDatabase();
+    }
+
+    /** This call with {@code byDatabase} as its answers inside a store query (the type-checker's). */
+    public TypedNativeCall withByDatabase(ByDatabase byDatabase) {
+        Written w = written != null ? written : new Written(callee, args.size());
+        return new TypedNativeCall(callee, args, info, pos, w.byDatabaseAs(byDatabase));
     }
 
     /**
@@ -111,7 +150,9 @@ public record TypedNativeCall(TypedFunction callee, List<TypedSpec> args, ExprTy
         }
         Outside o = written.outside();
         return switch (o.kind()) {
-            case FUNCTION -> new TypedNativeCall(java.util.Objects.requireNonNull(o.function()), args, info, pos, written);
+            // Pure's own function: no answer by database is left to settle (it is no "as the database" call there)
+            case FUNCTION -> new TypedNativeCall(java.util.Objects.requireNonNull(o.function()), args, info, pos,
+                    written.byDatabaseAs(null));
             case CAST -> new TypedCast(args.get(0), info.type(), info, TypedCast.PURE_CAST);
             case FALSE -> new TypedCBoolean(false, info);
             case MINUS_ONE -> new TypedCInteger(-1L, info);

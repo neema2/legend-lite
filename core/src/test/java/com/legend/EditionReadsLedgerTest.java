@@ -233,7 +233,10 @@ class EditionReadsLedgerTest {
             // edition package's calls from after the type-checker, uncounted until OutsideAStoreQuery and OfTheDatabase
             // were carriers -- the theme-E spike's 7 (docs/records/spike-theme-e-2026-12-06/SPIKE.md). B1b moves them
             // into the type-checker and takes these rows to zero
-            Map.entry("planner.BodyPlanner -> compiler.spec.edition.OfTheDatabase.settle", 1),
+            // (planner.BodyPlanner -> compiler.spec.edition.OfTheDatabase.settle, 1: MOVED into the type-checker 2026-12-06,
+            // B1b of the one-edition program -- each call's answers by database written on the typed call, the planner's
+            // DatabaseSettled picks by the statement's database; the flags read where the program is typed, below)
+            Map.entry("compiler.spec.SpecCompiler -> compiler.spec.edition.OfTheDatabase.flagsOf", 1),
             // MOVED into the type-checker (B1b of the one-edition program, 2026-12-06): the inliner's and the store
             // resolver's 6 calls of OutsideAStoreQuery (node, all, placedAlike) are gone -- they read each call's answer
             // outside a store query off the typed tree (compiler.spec.typed.OutsideForms) -- and the type-checker writes
