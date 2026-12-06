@@ -252,7 +252,7 @@ class CoreContractLedgerTest {
     // +1 (241); the merged tree's measure, 249, both growths RULED by the user 2026-12-04, "Okay" (piece 1's batch 2, B2)
     // 248 (build 1 at 36f7cde) and 253 (build 3) -> 253 (2026-12-04, the working branch merged into build 3, measured on
     // the merged tree; the growth of each RULED by the user 2026-12-04, "Okay" (piece 1's batch 2, B2))
-    // 253 -> 254 (2026-12-05, piece 2A's build, RULED by the user, "Yes to both +1s", the orchestrator's RULINGS item 16 on
+    // 253 -> 254 (2026-12-06, piece 2A's build, RULED by the user, "Yes to both +1s", the orchestrator's RULINGS item 16 on
     // claude/c07-wip-z7trsb): the written road's one entry into the product planner (planner.PlanMaker#answer) and the
     // compatibility door's rewrite sharing the order rule's walk (compiler.spec.OrderedAsserts#positionRead, ruling 5(b))
     // in; OrderedAsserts#refused out (BodyDriver refuses a helper's root by OrderedAsserts#refuse)

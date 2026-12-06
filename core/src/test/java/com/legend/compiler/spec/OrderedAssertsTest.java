@@ -22,7 +22,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class OrderedAssertsTest {
 
-    private static final String MODEL = "Class x::A { n: Integer[1]; }\n";
+    private static final String MODEL = "Class x::A { n: Integer[1]; items: x::B[*]; }\nClass x::B { name: String[1]; }\n"
+            + "function x::helper(f: Function<{->x::A[*]}>[1]): x::A[*] { $f->eval() }\n";
 
     private static void refuse(String query) {
         ModelContext ctx = Compiler.compileModel(MODEL);
@@ -57,7 +58,9 @@ class OrderedAssertsTest {
                 "|assert(x::A.all()->at(1).n == 2)", "|let r = x::A.all(); assertEquals(1, $r->at(0).n);",
                 "|assertEquals(1, x::A.all().n->head())", "|assertEquals(1, x::A.all().n->last())",
                 // a read a let binds (the audit's MUST-FIX 4, 2026-12-06)
-                "|let r = x::A.all()->at(0); assertEquals(1, $r.n);")) {
+                "|let r = x::A.all()->at(0); assertEquals(1, $r.n);",
+                // the pick a navigation starts from, a let deeper (the confirming audit's fix 2, 2026-12-06)
+                "|let f = x::A.all()->at(0); let e = $f.items->at(0); assertEquals('a', $e.name);")) {
             ModelException e = assertThrows(ModelException.class, () -> refuse(q), q);
             assertTrue(e.getMessage().contains("reads one value by its place")
                     && e.getMessage().contains("sort the rows, or ask whether some row holds the condition"),
@@ -75,5 +78,14 @@ class OrderedAssertsTest {
                 "|assertEquals(1, x::A.all().n->filter(v | $v == 1)->size())")) {
             assertDoesNotThrow(() -> refuse(q), q);
         }
+    }
+
+    @Test
+    @DisplayName("a function handed a lambda that reads the store: as ordered as the lambda's answer, INCIDENTAL, as on main")
+    void aUserCallHandedAThunkReadsAsItsAnswer() {
+        ModelContext ctx = Compiler.compileModel(MODEL);
+        List<com.legend.compiler.spec.typed.TypedSpec> body = Compiler.query(ctx, "|x::helper(|x::A.all())").body();
+        org.junit.jupiter.api.Assertions.assertEquals(OrderView.INCIDENTAL,
+                OrderView.of(body.get(body.size() - 1), List.of()));
     }
 }

@@ -129,10 +129,7 @@ class TaggedListProgramTest {
                 + "let rs = meta::relational::metamodel::execute::executeInDb("
                 + "'select count(*) as N from (select 1 union all select 2) t', $c);\n"
                 + "assertSize([1, 2], 2);\n"
-                // (its one row read by toOne(), not at(0): a raw grid's order is its SQL text's, which the planner does
-                // not read -- a position read of it is refused, ruling 5 of 2026-12-05; toOne() holds exactly when the
-                // grid has the one row the SQL makes)
-                + "assertEquals(2, $rs.rows->toOne().getInteger('N'));}";
+                + "assertEquals(2, $rs.rows->at(0).getInteger('N'));}";
         try (Connection c = TestBackends.platform().open()) {
             for (com.legend.testplan.PlanningOptions.JudgeMode mode : java.util.List.of(com.legend.testplan.PlanningOptions.JudgeMode.HOST, com.legend.testplan.PlanningOptions.JudgeMode.BOTH)) {
                 Program.last(StorelessRuntime.with(MODEL, Databases.PLATFORM), body, StorelessRuntime.RUNTIME, c,

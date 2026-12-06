@@ -367,8 +367,10 @@ public final class OrderedAsserts {
                     TypedNativeCall read = positionRead(l.value(), lets.subList(0, i));
                     // (a read of a to-many navigation from an object already picked -- $firm.employees, firm one row --
                     // is left to the judge's road, as on main: its exact form waits on TypedFrom being substitutable;
-                    // the orchestrator's option (c), 2026-12-06)
-                    return read != null && fromAPick(read.args().get(0), lets.subList(0, i), 0) ? null : read;
+                    // the orchestrator's option (c), 2026-12-06; the pick it starts from is still read, the confirming
+                    // audit's fix 2, the same day: let f = X.all()->at(0); let e = $f.items->at(0) is X.all()->at(0))
+                    return read != null && fromAPick(read.args().get(0), lets.subList(0, i), 0)
+                            ? positionRead(read.args().get(0), lets.subList(0, i)) : read;
                 }
             }
             return null;

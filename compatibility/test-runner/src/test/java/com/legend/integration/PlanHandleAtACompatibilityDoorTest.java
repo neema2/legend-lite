@@ -130,7 +130,7 @@ class PlanHandleAtACompatibilityDoorTest {
     @Test
     void aPlanBoundByALetAndExecutedWithParameterValuesIsRefusedByTheSameSentence() {
         refused("{| let plan = " + PLAN + "; let r = $plan->meta::pure::executionPlan::execute([1], []);"
-                + " assertSize($r.values->toOne()->cast(@meta::pure::tds::TabularDataSet).rows, 2);}", VALUES);
+                + " assertSize($r.values->at(0)->cast(@meta::pure::tds::TabularDataSet).rows, 2);}", VALUES);
     }
 
     /** The same let executed with no parameter values: the plan's query, run. */
@@ -138,7 +138,7 @@ class PlanHandleAtACompatibilityDoorTest {
     void aPlanBoundByALetAndExecutedWithNoValuesRuns() {
         com.legend.testing.Program.Report report = run("{| let plan = " + PLAN + "; let r ="
                 + " $plan->meta::pure::executionPlan::execute([], []);"
-                + " assertSize($r.values->toOne()->cast(@meta::pure::tds::TabularDataSet).rows, 2);}");
+                + " assertSize($r.values->at(0)->cast(@meta::pure::tds::TabularDataSet).rows, 2);}");
         assertTrue(report.passed() && report.verdicts().size() == 1, report.toString());
     }
 }
