@@ -372,9 +372,10 @@ public final class ProductStatements {
     }
 
     /** THE ONE REFUSAL of an orchestration handle (a connection, a runtime) whose answer is read -- a query's, a
-     *  program's last statement's, a written assert side's (piece 2(b), 2026-12-06: two wordings until then). What a
-     *  handle answers is the user's open decision 4 of that day. */
-    static NotImplementedException handleRefused(String type) {
+     *  program's last statement's, a written assert side's, a judge's side (piece 2(b), 2026-12-06: the user's decision
+     *  4, "refuse wherever answer read as long as doesn't change corpus results"; two wordings, and a test's answer of no
+     *  value, until then). A handle whose answer nobody reads plans no step. */
+    public static NotImplementedException handleRefused(String type) {
         return new NotImplementedException("a " + type + " (an orchestration handle) answered by a query: it has no"
                 + " value a plan can answer");
     }

@@ -221,7 +221,8 @@ public final class PureTestRunner implements AutoCloseable {
             // last, a literal, so a setup returning its Runtime plans no answer. Written through the parser, as any
             // program is (no protocol node built by hand)
             ValueSpecification resolved = Compiler.resolveQuery(
-                    ((com.legend.protocol.spec.LambdaFunction) Compiler.parseQuery("{|" + f + "(); true;}")).body(),
+                    ((com.legend.protocol.spec.LambdaFunction) Compiler.parseQuery("{|" + spelled(f) + "(); true;}"))
+                            .body(),
                     new ImportScope(List.of()), ctx);
             if (com.legend.testdoor.TestExecution.statementEffects(resolved, ctx)) {
                 return resolved;
@@ -229,6 +230,20 @@ public final class PureTestRunner implements AutoCloseable {
             inertSetups.add(f);
             return INERT_SETUP;
         });
+    }
+
+    /** {@code fqn} as Pure's grammar spells it: each element of its path that is no plain identifier quoted
+     *  ({@code 'a name'}, its quotes and backslashes escaped), so a setup whose name needs quoting still parses. */
+    static String spelled(String fqn) {
+        StringBuilder out = new StringBuilder();
+        for (String element : fqn.split("::", -1)) {
+            if (out.length() > 0) {
+                out.append("::");
+            }
+            out.append(element.matches("[A-Za-z_][A-Za-z0-9_$]*") ? element
+                    : "'" + element.replace("\\", "\\\\").replace("'", "\\'") + "'");
+        }
+        return out.toString();
     }
 
     /** The setup {@code call} run on {@code target} as a fixture (track C, 2026-10-29: the setup's body typed once):

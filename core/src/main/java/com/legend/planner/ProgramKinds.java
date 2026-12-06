@@ -61,8 +61,8 @@ public interface ProgramKinds {
     // (answersAsATest, whether the program's last statement answered as a test body's -- no value as no row, a handle
     // as no value, a last execute(...) as its frame's rows, its code around its frames outside any store query, an
     // unplanned effect in the test door's words: deleted by piece 2(b), 2026-12-06. One rule plans every program,
-    // whoever wrote it; a test's last execute(...) and its last handle, the user's open decisions 2 and 4 of that day,
-    // are kinds the test library plans (plan) until ruled)
+    // whoever wrote it: a last execute(...) answers Pure's whole Result and a handle whose answer is read is refused,
+    // the user's decisions 2 and 4 of that day)
 
     /** The statements of the steps planned before the program, which the library places among its statements (a
      *  test's asserts, each planned by its judge first): the planner reads them ahead of the loop for what the program

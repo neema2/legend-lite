@@ -85,7 +85,7 @@ public final class ProgramFrames {
     private final Map<String, TypedSpec> consumed = new LinkedHashMap<>();
     // (testBody, whether the program was a test body, its code around its frames placed outside any store query:
     // deleted by piece 2(b), 2026-12-06 -- every program's statements are placed by one rule read from their shape,
-    // the frames' boundary marked in the typed tree, TypedFrom.executeRows)
+    // a frame's boundary its from in the typed tree)
 
     ProgramFrames() {
     }

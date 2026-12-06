@@ -268,9 +268,12 @@ public final class UserCallInliner {
     /** Whether {@code n} is a BOUNDARY, marked in the typed tree: a query the statement hands to be run, printed or
      *  analysed, which is the store's while the code around it is outside any store query.
      *  <ul>
-     *    <li>a FRAME: an {@code execute(...)}'s query, its rows a value ({@link
-     *        com.legend.compiler.spec.typed.TypedFrom#executeRows}: marked where its chain is assembled, kept by every
-     *        rebuild), a reference to a planned frame's CTE ({@link com.legend.compiler.spec.typed.TypedFrameRef}), or
+     *    <li>a STORE QUERY UNDER ITS EXECUTION CONTEXT, a {@code from} ({@link com.legend.compiler.spec.typed.TypedFrom}):
+     *        an {@code execute(...)}'s query, its rows a value (its chain stands under the from it is assembled in), and a
+     *        query's own {@code ->from(...)} alike, in any program (the orchestrator's audit of piece 2(b), B2: register
+     *        S462, the user, 2026-12-03 -- Pure's meaning outside a store query at legend-engine's door); a node of the
+     *        typed tree, never tracked by identity, so no rewrite drops it; a reference to a planned frame's CTE
+     *        ({@link com.legend.compiler.spec.typed.TypedFrameRef}), or
      *        a query the test-data generator runs again over its slice
      *        ({@link com.legend.compiler.spec.typed.TypedTableSwap}). The reader's own calls over a frame ({@code
      *        toOne}, {@code at}, {@code size}, a filter) are not the frame: they are the code around it;</li>
@@ -282,7 +285,7 @@ public final class UserCallInliner {
      *  construction holds, never code the statement runs: {@link StatementEffects#reachesRunning}), found by the
      *  instance that holds it ({@link #handedAsCode}). */
     private boolean isABoundary(TypedSpec n) {
-        return n instanceof com.legend.compiler.spec.typed.TypedFrom f && f.executeRows()
+        return n instanceof com.legend.compiler.spec.typed.TypedFrom
                 || n instanceof com.legend.compiler.spec.typed.TypedFrameRef
                 || n instanceof com.legend.compiler.spec.typed.TypedTableSwap
                 || n instanceof TypedNativeCall ec && com.legend.builtin.NativeFn.Handle.handsAQuery(ec.callee().id());

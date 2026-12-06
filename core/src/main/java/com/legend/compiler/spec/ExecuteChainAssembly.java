@@ -523,10 +523,9 @@ public final class ExecuteChainAssembly {
      * reads — engine inScopeVars). The lets before the query and the query's
      * own statements are placed by one rule, read from their shape, whoever
      * wrote the program ({@code UserCallInliner.inlineFrameQuery}). The chain
-     * is marked as an execute's ({@link TypedFrom#executeRows}): the FRAME
-     * BOUNDARY the code that reads its rows is placed around (piece 2(b),
-     * 2026-12-06; until then a test body's lets were placed by a question of
-     * the program, {@code testBody}).
+     * stands under its {@code from}: the FRAME BOUNDARY the code that reads its
+     * rows is placed around (piece 2(b), 2026-12-06; until then a test body's
+     * lets were placed by a question of the program, {@code testBody}).
      */
     public static Chain chain(Prepared p, TypedNativeCall ec,
             List<TypedSpec> letPrefix, SpecCompiler specs,
@@ -574,10 +573,7 @@ public final class ExecuteChainAssembly {
                 bound = bound.withImportDataFlowColumns(ImportDataFlow.columns(
                         p.mref().fullPath(), chain, specs.ctx()));
             }
-            chain = new TypedFrom(chain, bound, chain.info()).asExecuteRows();
-        } else {
-            // the query's own ->from() envelopes on its pipeline: the execute's query (the frame boundary)
-            chain = executeRows(chain);
+            chain = new TypedFrom(chain, bound, chain.info());
         }
         // a TDS-typed root (tableToTDS, a TabularDataSet-declared value)
         // is ONE relation like a schema-typed one: its values envelope
@@ -586,18 +582,6 @@ public final class ExecuteChainAssembly {
                 Type.isRelation(chain.info().type())
                         || com.legend.compiler.element.type.PlatformTypes
                                 .isTdsType(chain.info().type()));
-    }
-
-    /** {@code n}, an execute's query that carries its own {@code ->from()}, with each envelope on its pipeline (never
-     *  inside a lambda: {@link #containsTypedFrom}) marked as the execute's ({@link TypedFrom#executeRows}). */
-    private static TypedSpec executeRows(TypedSpec n) {
-        if (n instanceof TypedFrom f) {
-            return f.asExecuteRows();
-        }
-        if (n instanceof TypedLambda) {
-            return n;
-        }
-        return n.mapChildren(ExecuteChainAssembly::executeRows);
     }
 
     /** Whether the chain (transitively) carries a {@code ->from()}. */

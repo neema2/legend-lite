@@ -17,8 +17,8 @@ import org.junit.jupiter.api.Test;
  * THE FRAME BOUNDARY, IN LEGEND-ENGINE'S EDITION (piece 2(b), 2026-12-06; the user's ruling 1A of that day: "in engine
  * mode things outside database are pure meaning even though WE do everything in database"). An {@code execute(...)}'s
  * result is a boundary read from the program's shape: the query inside means the database, the code that reads its
- * rows means Pure. Since this build the boundary is marked IN THE TYPED TREE ({@code TypedFrom.executeRows}, where the
- * execute's chain is assembled), and every statement of every program is placed around it by one rule
+ * rows means Pure. Since this build the boundary is a node IN THE TYPED TREE -- the {@code from} the execute's query
+ * stands under, as a query's own {@code ->from(...)} is (the audit's B2) -- and every statement of every program is placed around it by one rule
  * ({@code UserCallInliner}): until then a test body's code was placed so by a question the planner asked of the
  * program ({@code ProgramKinds.answersAsATest}), and a spike that placed it by the query rule instead moved this
  * meaning silently in 166 corpus tests. Each case runs a legend-engine test body as legend-engine's runners read it
@@ -118,17 +118,50 @@ class FrameBoundaryTest {
     void aProductQueryReadingAnInlineExecuteIsPuresAroundIt() throws Exception {
         String query = "|meta::pure::router::execute(|m::P.all()->filter(p|$p.id == 1), m::M, m::RT.runtimeValue,"
                 + " []).values->toOne().id == 1.0";
+        org.junit.jupiter.api.Assertions.assertEquals(java.util.List.of(java.util.List.of(false)), productAnswer(query),
+                query);
+    }
+
+    /** {@code query}'s rows as legend-engine's door plans a product query (its comparisons admitted as
+     *  legend-engine's), on the platform's database. */
+    private static java.util.List<java.util.List<Object>> productAnswer(String query) throws Exception {
         com.legend.executionplan.ExecutionPlan plan = EngineComparisons.asTheDatabases(com.legend.Compiler.query(
                 com.legend.Compiler.compileModel(MODEL), query)).executionPlan("m::RT", java.util.Set.of(),
                 PureText.EDGE_CONNECTION);
         try (Connection c = seeded()) {
-            java.util.List<java.util.List<Object>> rows = com.legend.testexec.Rows.of(plan, java.util.Map.of(),
+            return com.legend.testexec.Rows.of(plan, java.util.Map.of(),
                     plan.sendsTheAnswer()
                             ? com.legend.exec.PlanSessions.acquired(com.legend.testbackend.TestSessions.over(c),
                                     plan.answerSql().target())
                             : com.legend.exec.PlanSessions.of(com.legend.testbackend.TestSessions.over(c)),
                     java.util.UUID.randomUUID()).rows();
-            org.junit.jupiter.api.Assertions.assertEquals(java.util.List.of(java.util.List.of(false)), rows, query);
+        }
+    }
+
+    /** A query's OWN {@code ->from(...)} is a boundary as an execute's is (the orchestrator's audit of piece 2(b), B2;
+     *  decision 1 and register S462): the code around it -- {@code toOne}, a comparison across types -- is outside any
+     *  store query, Pure's, in a test body and in a product query alike. */
+    @Test
+    @DisplayName("a query's own ->from(...) is a boundary too: Pure's meaning around it, in a test body and a product query")
+    void aQuerysOwnFromIsABoundary() throws Exception {
+        String own = "m::P.all()->filter(p|$p.id == 1)->from(m::M, m::RT.runtimeValue)->toOne().id == 1.0";
+        try (Connection c = seeded()) {
+            assertTrue(atLegendEnginesDoor(c, "{| assertFalse(" + own + ");}").passed());
+        }
+        org.junit.jupiter.api.Assertions.assertEquals(java.util.List.of(java.util.List.of(false)),
+                productAnswer("|" + own), own);
+    }
+
+    /** A query handed to {@code toSQLString} is a boundary (ruling 1b (iii)): the code around the call is Pure's -- one
+     *  representative of the queries handed over (the others, executionPlan, the lineage scans and a store lambda an
+     *  instance holds, are listed in the build's record). */
+    @Test
+    @DisplayName("the code around a toSQLString call is Pure's")
+    void theCodeAroundToSqlStringIsPures() throws Exception {
+        try (Connection c = seeded()) {
+            assertTrue(atLegendEnginesDoor(c, "{| assertFalse(meta::relational::functions::sqlstring::toSQLString("
+                    + "|m::P.all()->project([p|$p.name], ['n']), m::M, meta::relational::runtime::DatabaseType.H2,"
+                    + " [])->size() == 1.0);}").passed());
         }
     }
 }

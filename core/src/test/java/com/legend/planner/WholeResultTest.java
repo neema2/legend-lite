@@ -105,4 +105,15 @@ class WholeResultTest {
                     + " .values or its .activities instead", refused.getMessage());
         }
     }
+
+    @Test
+    @DisplayName("a whole Result whose values are a class's instances is refused by name")
+    void aClassRootedResultIsRefused() {
+        com.legend.error.NotImplementedException refused = assertThrows(com.legend.error.NotImplementedException.class,
+                () -> Compiler.query(Compiler.compileModel(MODEL), "|meta::pure::router::execute(|m::P.all(), m::M,"
+                        + " s::RT.runtimeValue, [])").executionPlan("s::RT"));
+        assertEquals("a program answering the whole Result of an execute(...) whose query is rooted at a class: its"
+                + " values are instances, which have no rows to write -- read its .values through a graph fetch, or its"
+                + " .activities", refused.getMessage());
+    }
 }

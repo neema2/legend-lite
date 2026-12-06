@@ -250,7 +250,8 @@ final class TestKinds implements ProgramKinds {
             }
             ExecutionPlan.Node read;
             try {
-                read = answerRead(program, index, statement, targetOf(program, index, statement));
+                read = com.legend.planner.PlanMaker.answer(program, index, statement,
+                        targetOf(program, index, statement));
             } catch (com.legend.error.AssertFailed | com.legend.error.DataError
                     | com.legend.error.LegendCompileException e) {
                 // F2 (piece 2A's spike): a side that fails to plan with an error upstream raises when it runs is its
@@ -356,13 +357,6 @@ final class TestKinds implements ProgramKinds {
         };
         throw new NotImplementedException(kind.what() + " on the test door's program road: not"
                 + " planned yet (the test-is-the-product plan's " + step + ")");
-    }
-
-    /** What {@code statement} answers, read (the planner's one entry for a statement whose answer is read,
-     *  {@code PlanMaker.answer}, called here alone): a written assert side's. */
-    private static ExecutionPlan.@com.legend.base.Nullable Node answerRead(ProgramState program, int index,
-            TypedSpec statement, ExecutionPlan.@com.legend.base.Nullable Target routed) {
-        return com.legend.planner.PlanMaker.answer(program, index, statement, routed);
     }
 
     // (openAnswer, a test's last handle and last execute(...) answered as on main while the user's decisions 4 and 2
