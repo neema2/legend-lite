@@ -108,3 +108,25 @@ outside the edge.
 
 Measured on e515db55: `//compatibility/test-runner:guardrails`, `//core:guardrails`, `//test-runner:guardrails` all
 pass, and the guard's 21 tests pass (10 pins, 11 bites).
+
+## The three builds in flight, measured against the pin (measure only)
+
+Each build's head was merged with this branch on a throwaway local branch (not pushed), and the guard was run there
+(`--test_filter=OneSeamScoreboardTest`).
+
+| Build | Head | Calls from outside a hook's place | Flags | Hook types | Other pins | The guard |
+|---|---|---|---|---|---|---|
+| A2, piece 2(b) (`claude/build-piece2b-f4703r`) | 392ff224 | 166 (=) | 4 (=) | 22 (=) | none moved (the literal fixed point, reported and not pinned: 4,231 -> 4,242) | green, 21 of 21 |
+| A1, both judges (`claude/build-both-judges-f4703r`) | 18ea9022 | 166 (=) | 4 (=) | 22 (=) | **flag doors 47 -> 48 rows: one NEW row** (the literal fixed point 4,231 -> 4,228) | **red**, `m6_theFlagDoorsAreThePinnedOnes` |
+| A3, the referee (`claude/build-referee-f4703r`) | efca720e | 166 (=) | 4 (=) | 22 (=) | none moved | green, 21 of 21 |
+
+**The finding, A1:** `com.legend.testdoor.ExecuteOptions.withJudgeMode(com.legend.testplan.PlanningOptions$JudgeMode)
+<- com.legend.compat.EngineProjectAudience`, added by f951eb12 ("Fix-ups after the first round: ... the entry list
+gains ExecuteOptions as a caller of BOTH"). legend-engine's project audience (`EngineProjectAudience.options`, an
+implementation of the harness's door table `test.Audience`) names `JudgeMode.HOST` because the product's default
+becomes both judges. The test planner branches on that value (`TestPlanner`: HOST, DATABASE or BOTH). By the plan's
+test this is a flag riding in as data: the harness sets a value that test-runner code branches on. Tenet 5 says
+compatibility uses the host judge alone, so the choice itself is ruled, but the guard refuses a new row until its kind
+is given on the user's word. If it is kinded FLAG, the FLAG count goes 8 -> 9. A1 cannot land against this pin as it
+stands. It needs either the user's word on the row (its kind) or a way of choosing the judge that is not a new flag
+door.
