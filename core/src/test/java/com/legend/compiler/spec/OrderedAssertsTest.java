@@ -89,48 +89,6 @@ class OrderedAssertsTest {
                 OrderView.of(body.get(body.size() - 1), List.of()));
     }
 
-    private static final String PLAN_MODEL = """
-            ###Pure
-            Class model::Employee { name: String[1]; }
-            ###Relational
-            Database store::EmployeeDb ( Table T_EMPLOYEE (ID INTEGER PRIMARY KEY, NAME VARCHAR(100)) )
-            ###Mapping
-            Mapping model::EmployeeMapping
-            ( model::Employee: Relational { ~mainTable [store::EmployeeDb] T_EMPLOYEE name: T_EMPLOYEE.NAME } )
-            ###Connection
-            RelationalDatabaseConnection store::C { store: store::EmployeeDb; type: H2;
-                specification: LocalH2 { testDataSetupCSV: 'default\\nT_EMPLOYEE\\nID,NAME\\n1,Ann\\n'; };
-                auth: DefaultH2; }
-            ###Runtime
-            Runtime test::TestRuntime { mappings: [model::EmployeeMapping]; connections: [ store::EmployeeDb: [ c0: store::C ] ]; }
-            """;
-
-    private static java.util.List<com.legend.compiler.spec.typed.TypedSpec> inEngine(ModelContext ctx, String query) {
-        return Compiler.query(ctx, query).inEdition(com.legend.compiler.spec.edition.Edition.ENGINE).body();
-    }
-
-    private static String executed(String query, String read) {
-        return "|let p = meta::pure::executionPlan::executionPlan(" + query
-                + ", model::EmployeeMapping, test::TestRuntime.runtimeValue, []);"
-                + " let r = $p->meta::pure::executionPlan::execute([], []); " + read + ";";
-    }
-
-    @Test
-    @DisplayName("a plan's envelope: one TDS for a TDS query, admitted; a class query's objects by place, refused")
-    void aPlansEnvelopeIsExemptOnlyForARelationOrATds() {
-        ModelContext ctx = Compiler.compileModel(PLAN_MODEL);
-        String tds = executed("|model::Employee.all()->project([e|$e.name], ['col'])",
-                "assertSize($r.values->at(0)->cast(@meta::pure::tds::TabularDataSet).rows, 1)");
-        // (typed in legend-engine's edition: lite's refuses executionPlan, a plan-text function, at the type-checker)
-        assertDoesNotThrow(() -> OrderedAsserts.refuse(inEngine(ctx, tds)), tds);
-        // the second audit's MUST-FIX 1, 2026-12-06
-        String objects = executed("|model::Employee.all()",
-                "assertEquals('Ann', $r.values->at(0)->cast(@model::Employee).name)");
-        ModelException e = assertThrows(ModelException.class,
-                () -> OrderedAsserts.refuse(inEngine(ctx, objects)), objects);
-        assertTrue(e.getMessage().contains("reads one value by its place"), e.getMessage());
-    }
-
     @Test
     @DisplayName("a pick of rows a root assert holds to one, then a navigation from it read by place: admitted")
     void aPickHeldToOneRowIsNoChoice() {

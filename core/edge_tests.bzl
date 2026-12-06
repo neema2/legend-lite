@@ -100,6 +100,8 @@ EDGE_TEST_SRCS = [
     "src/test/java/com/legend/edge/EdgeH2SessionTest.java",
     # a value as written at legend-pure's door (piece 2A's audit, the orchestrator, 2026-12-06)
     "src/test/java/com/legend/edge/AnyCastAtPuresDoorH2Test.java",
+    # a plan's envelope read by place: exempt only for a relation or TDS query (piece 2A's second audit, 2026-12-06)
+    "src/test/java/com/legend/edge/PlanEnvelopeOrderH2Test.java",
     # a dynamic pivot's text refused where the edge would compose it (J40, 2026-11-18)
     "src/test/java/com/legend/edge/DynamicPivotTextRefusalTest.java",
     "src/test/java/com/legend/edge/PresenterTest.java",
