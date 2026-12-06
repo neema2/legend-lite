@@ -154,7 +154,7 @@ class FrameBoundaryTest {
     void aQuerysOwnFromIsTheStoresAsLegendEnginesRouterPlacesIt() throws Exception {
         String own = "m::P.all()->filter(p|$p.id == 1)->from(m::M, m::RT.runtimeValue)->toOne().id == 1.0";
         try (Connection c = seeded()) {
-            assertTrue(atLegendEnginesDoor(c, "{| assertTrue(" + own + ");}").passed());
+            assertTrue(atLegendEnginesDoor(c, "{| assert(" + own + ");}").passed());
         }
         org.junit.jupiter.api.Assertions.assertEquals(java.util.List.of(java.util.List.of(true)),
                 productAnswer("|" + own), own);
