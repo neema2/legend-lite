@@ -120,10 +120,10 @@ public record PlanningOptions(
     }
 
     /** These options with the judges their door allows ({@code allowed}). A door that allows ONE judge has chosen it: the
-     *  options take it (2026-12-06, the user's "get test and product untangled": the host judge alone at a compatibility
-     *  door follows from the door's allowed set, no door names a mode besides it). A door that allows several keeps the
-     *  options' own judge, refused by name where it is not among them; a judge asked for afterwards is refused the same
-     *  way. */
+     *  options take it (the user, 2026-12-06: "Really want to focus on getting test and product untangled and editions
+     *  untangled"; so the host judge alone at a compatibility door follows from the door's allowed set, and no door
+     *  names a mode besides it). A door that allows several keeps the options' own judge, refused by name where it is
+     *  not among them; a judge asked for afterwards is refused the same way. */
     public PlanningOptions withJudges(java.util.Set<JudgeMode> allowed) {
         return new PlanningOptions(edge, stores, features, allowed.size() == 1 ? allowed.iterator().next() : judgeMode,
                 options, style, catalogPreloaded, allowed, upstreamPlans);
