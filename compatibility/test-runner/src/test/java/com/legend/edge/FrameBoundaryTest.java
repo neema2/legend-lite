@@ -17,8 +17,8 @@ import org.junit.jupiter.api.Test;
  * THE FRAME BOUNDARY, IN LEGEND-ENGINE'S EDITION (piece 2(b), 2026-12-06; the user's ruling 1A of that day: "in engine
  * mode things outside database are pure meaning even though WE do everything in database"). An {@code execute(...)}'s
  * result is a boundary read from the program's shape: the query inside means the database, the code that reads its
- * rows means Pure. Since this build the boundary is a node IN THE TYPED TREE -- the {@code from} the execute's query
- * stands under, as a query's own {@code ->from(...)} is (the audit's B2) -- and every statement of every program is placed around it by one rule
+ * rows means Pure. Since this build the boundary is marked IN THE TYPED TREE ({@code TypedFrom.executeRows}, where the
+ * execute's chain is assembled), and every statement of every program is placed around it by one rule
  * ({@code UserCallInliner}): until then a test body's code was placed so by a question the planner asked of the
  * program ({@code ProgramKinds.answersAsATest}), and a spike that placed it by the query rule instead moved this
  * meaning silently in 166 corpus tests. Each case runs a legend-engine test body as legend-engine's runners read it
@@ -138,17 +138,25 @@ class FrameBoundaryTest {
         }
     }
 
-    /** A query's OWN {@code ->from(...)} is a boundary as an execute's is (the orchestrator's audit of piece 2(b), B2;
-     *  decision 1 and register S462): the code around it -- {@code toOne}, a comparison across types -- is outside any
-     *  store query, Pure's, in a test body and in a product query alike. */
+    /** A query's OWN {@code ->from(...)} is NOT a boundary (the orchestrator's correction of piece 2(b), 2026-12-06,
+     *  reverting the audit's B2): legend-engine's router routes the code after a {@code from} with the query, in the
+     *  store's cluster, so the database answers it -- {@code from} routes its argument under a store strategy
+     *  ({@code core/pure/router/store/routing.pure:688-735}), and a function after it joins the store's cluster when the
+     *  store supports it ({@code core/pure/router/store/cluster.pure:318}; relational's {@code supports},
+     *  {@code core_relational/relational/contract/storeContract.pure:62,215-222}, reads {@code supportedFunctions},
+     *  {@code pureToSQLQuery/pureToSQLQuery.pure:9947-9976}, which hold {@code equal} at :10791, {@code toOne} at :10793
+     *  and {@code substring} at :10642). Only a handed-over query (an {@code execute(...)}'s, ruling 1b (iii)) is a
+     *  boundary. So {@code 1 == 1.0} after a query's own {@code from} is the database's comparison, true, in a test body
+     *  (a moved answer: Pure's false on main, where a test body's code around its frames was placed outside any store
+     *  query) and in a product query (main's answer, unchanged). */
     @Test
-    @DisplayName("a query's own ->from(...) is a boundary too: Pure's meaning around it, in a test body and a product query")
-    void aQuerysOwnFromIsABoundary() throws Exception {
+    @DisplayName("a query's own ->from(...) is not a boundary: the database's meaning after it, as legend-engine's router")
+    void aQuerysOwnFromIsTheStoresAsLegendEnginesRouterPlacesIt() throws Exception {
         String own = "m::P.all()->filter(p|$p.id == 1)->from(m::M, m::RT.runtimeValue)->toOne().id == 1.0";
         try (Connection c = seeded()) {
-            assertTrue(atLegendEnginesDoor(c, "{| assertFalse(" + own + ");}").passed());
+            assertTrue(atLegendEnginesDoor(c, "{| assertTrue(" + own + ");}").passed());
         }
-        org.junit.jupiter.api.Assertions.assertEquals(java.util.List.of(java.util.List.of(false)),
+        org.junit.jupiter.api.Assertions.assertEquals(java.util.List.of(java.util.List.of(true)),
                 productAnswer("|" + own), own);
     }
 

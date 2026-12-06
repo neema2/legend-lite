@@ -166,9 +166,9 @@ class EngineTablePlacementTest {
                 + TABLE + "->extend(~i: r|$f->eval($r.NAME->toOne()))->from(t::RT);}");
         STORE_BOUND.put("a let that reads a store", "{|let t = " + TABLE
                 + "->extend(~a: r|$r.NAME->toOne()->substring(1, 3)); $t->select(~[a])->from(t::RT);}");
-        // ("a value let that reads a store, read by a statement of its own" -- {|let d = Person.all()->filter(...)
-        // ->from(M, RT)->toOne().name->substring(1, 3); $d->toUpper();} -- moved to AS_PURE by piece 2(b)'s audit fix B2,
-        // 2026-12-06: every ->from(...) is a boundary, the code after it Pure's, register S462)
+        STORE_BOUND.put("a value let that reads a store, read by a statement of its own",
+                "{|let d = t::Person.all()->filter(p|$p.name == 'abcdef')->from(t::M, t::RT)"
+                        + "->toOne().name->substring(1, 3); $d->toUpper();}");
         // answered since the table: the rewrite refused these three by name
         STORE_BOUND.put("a graph fetch's qualified property",
                 "|t::Person.all()->graphFetch(#{t::Person{name,initials,firstC}}#)"
@@ -225,12 +225,6 @@ class EngineTablePlacementTest {
 
     static {
         AS_PURE.put("a clean query", "|" + TABLE + "->select(~[NAME])->from(t::RT)");
-        // MOVED by piece 2(b)'s audit fix B2 (2026-12-06; decision 1 and register S462): the code after a query's own
-        // ->from(...) is outside any store query, Pure's -- where legend-engine's router sends it on to the database (a
-        // DEPARTURE from legend-engine, toward Pure, for the user's word; it was STORE_BOUND until then)
-        AS_PURE.put("a value let that reads a store, read by a statement of its own",
-                "{|let d = t::Person.all()->filter(p|$p.name == 'abcdef')->from(t::M, t::RT)"
-                        + "->toOne().name->substring(1, 3); $d->toUpper();}");
         AS_PURE.put("a host-side let's substring",
                 "{|let x = 'abcdef'->substring(1, 3); " + TABLE + "->filter(r|$r.NAME == $x)->from(t::RT);}");
         AS_PURE.put("a host-side let's substr",
