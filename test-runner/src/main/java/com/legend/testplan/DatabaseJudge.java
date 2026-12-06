@@ -1204,7 +1204,12 @@ public final class DatabaseJudge {
                 : com.legend.compiler.spec.AssertConditions.sameSides(eNode, aNode, specs);
         VerdictSql.TypedRow typed = VerdictSql.typedJson(e.plan(), a.plan(),
                 w.plan(), goldenText, r == null ? null : r.plan(),
-                (es, as) -> overBound(same, eNode, es, aNode, as, env));
+                // SPIKE 7 (2026-12-06, scratch): the product's == (hasSameElements) over the two canonical texts as
+                // NAMED bound values (SidePlanner.over, as size and isEmpty are judged), never through the bound-sides
+                // lowering (Lowerer.overSides)
+                (es, as) -> com.legend.planner.SidePlanner.over(same, java.util.Map.of(
+                        com.legend.compiler.spec.AssertConditions.EXPECTED, es.value(),
+                        com.legend.compiler.spec.AssertConditions.ACTUAL, as.value()), env.plan()));
         // (a dialect that cannot place the root's element rows refuses the body by name where it renders the row: no
         // whole-document comparison stands in for the multiset, the audit of 946d16f2)
         if (typed == null) {

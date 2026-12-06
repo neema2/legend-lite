@@ -38,7 +38,8 @@ import java.util.List;
  *               from equality, as {@code pos} is.
  */
 public record TypedNativeCall(TypedFunction callee, List<TypedSpec> args, ExprType info,
-        @com.legend.base.Nullable com.legend.protocol.SourceInfo pos, @com.legend.base.Nullable Written written)
+        @com.legend.base.Nullable com.legend.protocol.SourceInfo pos, @com.legend.base.Nullable Written written,
+        boolean asserted)
         implements TypedSpec {
 
     /**
@@ -75,6 +76,12 @@ public record TypedNativeCall(TypedFunction callee, List<TypedSpec> args, ExprTy
         }
     }
 
+    /** SPIKE 7 (2026-12-06, scratch): a call that is no assert's own condition. */
+    public TypedNativeCall(TypedFunction callee, List<TypedSpec> args, ExprType info,
+            @com.legend.base.Nullable com.legend.protocol.SourceInfo pos, @com.legend.base.Nullable Written written) {
+        this(callee, args, info, pos, written, false);
+    }
+
     /** A call no edition swapped. */
     public TypedNativeCall(TypedFunction callee, List<TypedSpec> args, ExprType info,
             @com.legend.base.Nullable com.legend.protocol.SourceInfo pos) {
@@ -84,6 +91,19 @@ public record TypedNativeCall(TypedFunction callee, List<TypedSpec> args, ExprTy
     /** Position-free form — synthesis, rewrites, tests. */
     public TypedNativeCall(TypedFunction callee, List<TypedSpec> args, ExprType info) {
         this(callee, args, info, null, null);
+    }
+
+    /** SPIKE 7 (2026-12-06, scratch): THE COMPARISON AN ASSERT MEANS, as a typed fact of the call ({@code asserted}):
+     *  the condition a test's assert is judged by ({@code AssertConditions}), its author's as much as a comparison
+     *  written in the query is -- never read off a source position. */
+    public TypedNativeCall asAssertCondition() {
+        return new TypedNativeCall(callee, args, info, pos, written, true);
+    }
+
+    /** Whether the query's or the test's author wrote this comparison: it stands at a place in the code, or it is the
+     *  comparison an assert means ({@link #asAssertCondition}). */
+    public boolean authored() {
+        return pos != null || asserted;
     }
 
     @Override
@@ -118,21 +138,21 @@ public record TypedNativeCall(TypedFunction callee, List<TypedSpec> args, ExprTy
 
     @Override
     public TypedSpec withChildren(java.util.List<TypedSpec> kids) {
-        return new TypedNativeCall(callee, kids, info, pos, written);
+        return new TypedNativeCall(callee, kids, info, pos, written, asserted);
     }
     /** This call rebuilt over {@code args}, typed {@code info}, at {@code pos}: the same function, and what its code
      *  wrote kept (a rewrite that keeps the call keeps it; one that changes how many arguments a call an edition swapped
      *  holds is refused, above). */
     public TypedNativeCall with(List<TypedSpec> args, ExprType info,
             @com.legend.base.Nullable com.legend.protocol.SourceInfo pos) {
-        return new TypedNativeCall(callee, args, info, pos, written);
+        return new TypedNativeCall(callee, args, info, pos, written, asserted);
     }
 
     /** This call with {@code other} in its callee's place: its arguments, type and position, and what its code wrote,
      *  kept (an edition's function that answers by another, a database's or Pure's own: census C11, 2026-12-03). What
      *  the code wrote is carried here, never read out of the call (ArchitectureTest.nothingDecidesByWhatAnEditionSwapped). */
     public TypedNativeCall calling(TypedFunction other) {
-        return new TypedNativeCall(other, args, info, pos, written);
+        return new TypedNativeCall(other, args, info, pos, written, asserted);
     }
 
     /** The id of the function this call's code wrote: the overload the written call resolved to, where its edition
@@ -153,6 +173,6 @@ public record TypedNativeCall(TypedFunction callee, List<TypedSpec> args, ExprTy
 
     @Override
     public TypedSpec withInfo(ExprType info) {
-        return new TypedNativeCall(callee, args, info, pos, written);
+        return new TypedNativeCall(callee, args, info, pos, written, asserted);
     }
 }

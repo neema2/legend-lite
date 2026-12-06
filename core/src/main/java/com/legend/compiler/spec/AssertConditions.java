@@ -578,10 +578,10 @@ public final class AssertConditions {
      *  the door's comparison setting as one written in a query is ({@link SpecCompiler#comparedAsInAQuery}): two
      *  sides of different types are lite's comparison across types, which its planner refuses by name. */
     public static TypedSpec sameValue(ExprType expected, ExprType actual, boolean want, SpecCompiler specs) {
-        TypedSpec same = specs.comparedAsInAQuery(declared(specs, com.legend.builtin.Pure.EQUAL__ANY_MANY__ANY_MANY,
+        TypedSpec same = assertsOwn(specs.comparedAsInAQuery(declared(specs, com.legend.builtin.Pure.EQUAL__ANY_MANY__ANY_MANY,
                 List.of(new com.legend.compiler.spec.typed.TypedVariable(ACTUAL, actual),
                         new com.legend.compiler.spec.typed.TypedVariable(EXPECTED, expected)),
-                Type.Primitive.BOOLEAN));
+                Type.Primitive.BOOLEAN)));
         return want ? same : declared(specs, com.legend.builtin.Pure.NOT__BOOLEAN_1, List.of(same),
                 Type.Primitive.BOOLEAN);
     }
@@ -592,8 +592,8 @@ public final class AssertConditions {
      *  in a query -- answered by the door's comparison setting as such a one is
      *  ({@link SpecCompiler#comparedAsInAQuery}). */
     public static TypedSpec sameSides(TypedSpec expected, TypedSpec actual, SpecCompiler specs) {
-        return specs.comparedAsInAQuery(declared(specs, com.legend.builtin.Pure.EQUAL__ANY_MANY__ANY_MANY,
-                List.of(actual, expected), Type.Primitive.BOOLEAN));
+        return assertsOwn(specs.comparedAsInAQuery(declared(specs, com.legend.builtin.Pure.EQUAL__ANY_MANY__ANY_MANY,
+                List.of(actual, expected), Type.Primitive.BOOLEAN)));
     }
 
     /** The comparison of two sides of two types (two values, two lists), as an assert means it: the same only where
@@ -615,8 +615,8 @@ public final class AssertConditions {
     /** {@code hasSameElements(actual, expected)} over the two sides as they are typed: the comparison an
      *  {@code assertSameElements} means ({@link #sameSides}'s, in any order). */
     public static TypedSpec sameElements(TypedSpec expected, TypedSpec actual, SpecCompiler specs) {
-        return specs.comparedAsInAQuery(declared(specs, com.legend.builtin.Pure.HAS_SAME_ELEMENTS__ANY_MANY__ANY_MANY,
-                List.of(actual, expected), Type.Primitive.BOOLEAN));
+        return assertsOwn(specs.comparedAsInAQuery(declared(specs, com.legend.builtin.Pure.HAS_SAME_ELEMENTS__ANY_MANY__ANY_MANY,
+                List.of(actual, expected), Type.Primitive.BOOLEAN)));
     }
 
     /** A side an assert binds once, as a named value of {@code type} (one at most, or {@code many}): it stands for
@@ -650,8 +650,8 @@ public final class AssertConditions {
     /** {@code collection->contains(value)} over the two sides as they are typed: the membership an
      *  {@code assertContains} means, answered by the door's comparison setting as one written in a query is. */
     public static TypedSpec containsOf(TypedSpec collection, TypedSpec value, SpecCompiler specs) {
-        return specs.comparedAsInAQuery(declared(specs, com.legend.builtin.Pure.CONTAINS__ANY_MANY__ANY_1,
-                List.of(collection, value), Type.Primitive.BOOLEAN));
+        return assertsOwn(specs.comparedAsInAQuery(declared(specs, com.legend.builtin.Pure.CONTAINS__ANY_MANY__ANY_1,
+                List.of(collection, value), Type.Primitive.BOOLEAN)));
     }
 
     /** A call of exactly {@code declaration}, a function the platform declares, by its identity: never absent, never
@@ -663,6 +663,13 @@ public final class AssertConditions {
                 .filter(f -> f.id().equals(id)).findFirst().orElseThrow(() -> new IllegalStateException(
                         "the platform declares no " + id + ": an assert's condition needs it"));
         return built(function, args, out);
+    }
+
+    /** SPIKE 7 (2026-12-06, scratch): {@code condition}, the comparison an assert means, marked as the assert's own
+     *  (a typed fact of the call, {@code TypedNativeCall.asAssertCondition}): its author's, as a comparison written in
+     *  the query is, wherever its arguments came from. Any other answer of the type-checker's rule as it is. */
+    private static TypedSpec assertsOwn(TypedSpec condition) {
+        return condition instanceof TypedNativeCall c ? c.asAssertCondition() : condition;
     }
 
     /** A NEW call of a declared function over typed arguments (new calls only: a rebuilt call passes its stamp). */

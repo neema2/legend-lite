@@ -1696,13 +1696,15 @@ public class SQLite extends AnsiSqlRenderer {
             // ---- each function as this dialect spells it, by name (the dialect program's Phase 1, D1, 2026-10-13:
             // an exhaustive switch; a spelling several databases share is a named helper of the base)
             // the ANSI operators
-            case AND, OR, LESS, LESS_EQUAL, GREATER, GREATER_EQUAL, PLUS, MINUS, TIMES -> infix(writer, c, parentPrec);
+            case AND, OR, PLUS, MINUS, TIMES -> infix(writer, c, parentPrec);
+            case LESS, LESS_EQUAL, GREATER, GREATER_EQUAL -> infix(writer, byTheirInstants(c), parentPrec);
             case EQUAL, NOT_EQUAL -> equalArm(writer, c, parentPrec);
             // the shared spellings (the base's named helpers)
             case NOT -> notPrefix(writer, c.args(), parentPrec);
             case IS_NULL -> isNullTest(writer, c.args());
             case IS_NOT_NULL -> isNotNullTest(writer, c.args());
-            case IS_DISTINCT_FROM, NULL_SAFE_NOT_EQUAL, NULL_SAFE_EQUAL, SAME_IN_ORDER, SAME_IN_ANY_ORDER -> nullSafe(writer, c);
+            case IS_DISTINCT_FROM, NULL_SAFE_NOT_EQUAL, NULL_SAFE_EQUAL -> nullSafe(writer, byTheirInstants(c));
+            case SAME_IN_ORDER, SAME_IN_ANY_ORDER -> nullSafe(writer, rowsByTheirInstants(c));
             case XOR -> xorAsAndOr(writer, c.args(), parentPrec);
             case UC_FIRST -> firstCharCased(writer, "upper", c.args(), parentPrec);
             case LC_FIRST -> firstCharCased(writer, "lower", c.args(), parentPrec);
@@ -1921,7 +1923,55 @@ public class SQLite extends AnsiSqlRenderer {
             return writer.append("(json(").expr(a.get(0), 0).append(c.fn() == SqlFn.EQUAL ? ") = json(" : ") <> json(")
                     .expr(a.get(1), 0).append("))");
         }
-        return infix(writer, c, parentPrec);
+        return infix(writer, byTheirInstants(c), parentPrec);
+    }
+
+    // SPIKE 7 (2026-12-06, scratch; K2, register S399): EVERY COMPARISON OF TWO DATE-TIMES HERE, BY ONE NORMAL FORM.
+    // A date-time is held here as its text, written at the precision it was written; two writings of one instant are
+    // compared by S399's one normal form, the judge's ('YYYY-MM-DD HH:MM:SS.fffffffff', variantAwareCast's judged
+    // TIMESTAMP arm): =, <>, the null-safe pair, the orderings, IN, and the rows of two lists or tables.
+
+    /** S399's normal form of {@code e}, a date-time held here as its text. */
+    private static SqlExpr instant(SqlExpr e) {
+        return e instanceof SqlExpr.Cast c && c.target() == SqlType.Scalar.TIMESTAMP && judged(c) ? e
+                : new SqlExpr.Cast(e, SqlType.Scalar.TIMESTAMP, SqlExpr.Reason.JUDGE);
+    }
+
+    private static boolean dateTime(SqlExpr e) {
+        return typeOf(e) == SqlType.Scalar.TIMESTAMP;
+    }
+
+    /** {@code c}, a comparison of two values, with two date-times read by their normal form; {@code c} itself for
+     *  any other two. */
+    private static SqlExpr.Call byTheirInstants(SqlExpr.Call c) {
+        List<SqlExpr> a = c.args();
+        return a.size() == 2 && dateTime(a.get(0)) && dateTime(a.get(1))
+                ? new SqlExpr.Call(c.fn(), List.of(instant(a.get(0)), instant(a.get(1)))) : c;
+    }
+
+    /** {@code c}, two lists' or tables' values the same (their rows riding as its third and fourth arguments), with
+     *  each row's date-time column read by its normal form before the rows are compared or grouped. */
+    private static SqlExpr.Call rowsByTheirInstants(SqlExpr.Call c) {
+        if (c.args().size() != 4 || !(c.args().get(2) instanceof SqlExpr.ScalarSubquery e)
+                || !(c.args().get(3) instanceof SqlExpr.ScalarSubquery a)) {
+            return c;
+        }
+        return new SqlExpr.Call(c.fn(), List.of(c.args().get(0), c.args().get(1),
+                new SqlExpr.ScalarSubquery(instantRows(e.subquery())), new SqlExpr.ScalarSubquery(instantRows(a.subquery()))));
+    }
+
+    private static com.legend.sql.SqlQuery instantRows(com.legend.sql.SqlQuery rows) {
+        if (rows.outputs().stream().noneMatch(o -> o.type() == SqlType.Scalar.TIMESTAMP)) {
+            return rows;
+        }
+        List<com.legend.sql.SqlSelect.Projection> ps = new java.util.ArrayList<>();
+        for (com.legend.sql.OutputCol o : rows.outputs()) {
+            SqlExpr col = SqlExpr.Column.of("__ni", rows.outputs(), o.name());
+            ps.add(new com.legend.sql.SqlSelect.Projection(o.type() == SqlType.Scalar.TIMESTAMP ? instant(col) : col,
+                    o.name(), o));
+        }
+        return new com.legend.sql.SqlSelect(ps, false, new com.legend.sql.SqlSource.Subselect(rows, "__ni", null), null,
+                List.of(), null, null, List.of(), null, null, rows.outputs());
     }
 
     /** The {@code IN} arm of {@link #calls}. */
@@ -1929,6 +1979,10 @@ public class SQLite extends AnsiSqlRenderer {
         List<SqlExpr> a = c.args();
         if (a.size() == 2 && a.get(1) instanceof SqlExpr.PlanParam p) {
             throw listParameter(p);
+        }
+        if (dateTime(a.get(0)) && a.subList(1, a.size()).stream().allMatch(SQLite::dateTime)) {
+            // SPIKE 7: a date-time sought among date-times, each by its normal form (S399)
+            return inList(writer, a.stream().map(SQLite::instant).toList(), parentPrec);
         }
         return inList(writer, a, parentPrec);
     }

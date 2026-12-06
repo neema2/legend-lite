@@ -86,7 +86,7 @@ final class HeldKinds {
     /** Refuses {@code call} where it compares, through a side typed only when the query runs, values of two kinds
      *  never equal that the SQL its sides lowered to ({@code args}) names; any other call passes. */
     static void refuseAcrossKinds(TypedNativeCall call, List<SqlExpr> args) {
-        Read read = call.callee().definition() == null || call.pos() == null || call.args().size() != 2
+        Read read = call.callee().definition() == null || !call.authored() || call.args().size() != 2
                 || args.size() != 2 ? null : READ.get(call.callee().id());
         if (read == null) {
             return;

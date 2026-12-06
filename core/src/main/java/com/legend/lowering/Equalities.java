@@ -423,7 +423,7 @@ final class Equalities {
     private static boolean kindsApart(TypedNativeCall n, TypedSpec l, @com.legend.base.Nullable String lk, TypedSpec r,
             @com.legend.base.Nullable String rk) {
         boolean bothWritten = literal(l) && literal(r);
-        if (n.pos() == null || lk == null || rk == null || KindFamilies.EXACT_TOGETHER.canEqual(lk, rk) || !bothWritten
+        if (!n.authored() || lk == null || rk == null || KindFamilies.EXACT_TOGETHER.canEqual(lk, rk) || !bothWritten
                 && !EqualityFacts.declaredOpen(l.info().type()) && !EqualityFacts.declaredOpen(r.info().type())) {
             return false;
         }
