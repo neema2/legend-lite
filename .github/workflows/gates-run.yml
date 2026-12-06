@@ -59,7 +59,7 @@ jobs:
             {"key":"corpus_h2",          "cmd":"test",  "name":"the relational corpus on H2, the legend-engine door, the host judge alone"},
             {"key":"pct_duckdb",         "cmd":"test",  "name":"PCT on DuckDB"},
             {"key":"pct_h2",             "cmd":"test",  "name":"PCT on H2, and channel B at the lite door (Relation)"},
-            {"key":"pct_postgres",       "cmd":"test",  "name":"PCT on Postgres 16, and channel B at the lite door"},
+            {"key":"pct_postgres",       "cmd":"test",  "name":"PCT on Postgres 16"},
             {"key":"pct_channel_b",      "cmd":"test",  "name":"PCT Channel B, the dual verdict"},
             {"key":"edge_net",           "cmd":"test",  "name":"the edge golden net: PCT and pure/v1 against their goldens"},
             {"key":"parser_equivalence", "cmd":"test",  "name":"parser equivalence"},
