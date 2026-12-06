@@ -132,6 +132,7 @@ The first version of this page was built only from the three per-PR follow-up fi
 | 5 | **The product's temporary table on H2** is written `Create Temporary Table`, which H2 makes GLOBAL, so it is visible to other sessions. That can be a wrong answer under concurrency. Predates 2B. | 2B §3 | NO |
 
 | 5b | **SQLite: a cast of a non-ISO text to a date is silently NULL.** `DATE '2015-8-15'` or `CAST('2015-8-15' AS DATE)` in raw setup text is read into a cast to DATE. SQLite's cast arm writes it `date('2015-8-15')`, which is NULL, and the GLOB CHECK admits NULL. The same holds for any product cast of a non-ISO text to DATE on SQLite. A bare string cell is refused loudly by the CHECK. Found by 2B's worker, 2026-12-06. No SQLite corpus lane. | 2B fix-batch audit | NO |
+| 5c | **The database judge (the product's own answer) is wrong on 5 pinned bodies, and lite's H2 dialect writes invalid SQL on 2.** Found by both judges running in isolation (3,765 pairs on DuckDB, H2 and SQLite; the test-vs-product spike's round 2, commit f2508902 on `claude/spike-test-product-f4703r`). All pinned in `AssertBarTest`, by the class name only: SQLite, three date-time bodies (:665, :667, :669; a date-time against `[day, date-time]->max()` and `->at(1)`); SQLite and H2, `pair(1, 1.50D)` against `pair(1, 1.5D)` (:1028); H2, `list([1,2])` and its `[2,1]` twin (:1249, :1251), where the host side's statement writes `CAST(NULL AS BIGINT[*][])`, which H2 refuses. | test-vs-product round 2 | NO |
 
 ## Tier 2: loud but real (15)
 
