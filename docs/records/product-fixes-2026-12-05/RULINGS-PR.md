@@ -5,7 +5,7 @@ Asked in plain English (the orchestrator's page of seven decisions, after the fi
 | # | Decision | The user's words | Ruled |
 |---|---|---|---|
 | 1 | S483: MariaDB's `testExtendLeadAdjustDerivedOffset` passes on main, fails on the branch (the raise reached in an untaken branch) | "1 accept" | Accepted as MariaDB's expected failure; the fix attempt is a follow-up |
-| 2 | S482: at legend-engine's door a `toOne()` in model code (qualifiers, constraints, milestoning filters, `tdsContains`) raises where legend-engine answers NULL | "2 wait why? Don't we create typed functions for mappings? ...", then "How complex/expensive is it to fix the model with the door in this PR?" | OPEN: the cost was put to the user |
+| 2 | S482: at legend-engine's door a `toOne()` in model code (qualifiers, constraints, milestoning filters, `tdsContains`) raises where legend-engine answers NULL | "2 wait why? Don't we create typed functions for mappings? ...", then "How complex/expensive is it to fix the model with the door in this PR?" | Not in this PR; MUST be fixed as the next build ("Okay but we do have to actually fix it later or backwards compatible projects will break"); the row says "KNOWN, to be fixed", never accepted |
 | 3 | Lean SQL grows: core 132 values, corpus 16 DuckDB + 17 H2 | "3 yes accept" | Raised |
 | 4 | `OneEqualityLedgerTest` 13,857 -> 13,862 | "4 - yes, but why is sharing not deleting something else somewhere else then?", then "Party on sharing pin" | Raised, after the worker checks whether the old guard (`NullSemantics.optionalOperandGuards`) can now be deleted; the pin is the final count, at most 13,862 |
 | 5 | Channel B relation judge chars 1,162,880 -> 1,163,400 | "5 yes" | Raised |
