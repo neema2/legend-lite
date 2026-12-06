@@ -38,6 +38,7 @@ The orchestrator keeps it. A step's state changes here in the commit that change
 3. At most three builds are in flight, each in code the others do not touch. One audit per build (high effort), its fixes, then the PR and CI. A PR merges on the user's word, one at a time.
    - With CI, on the PR's final commit: the database lanes and the heavy round (AGENTS.md, "every database lane, every major change"). Their result is read before the merge is asked for.
    - The lapse that made this rule explicit: #155, #156 and #157 landed with their audits but no lane or heavy round (the last was #153's). A round on main bd53fe44 and on #158 started 2026-12-06 ~22:35Z.
+   - Main bd53fe44, finished ~23:00Z: every lane is clean against #153's round (beb80345), with no test's verdict or message moved. The lanes: MongoDB; MariaDB, MySQL and ClickHouse; Postgres and Trino (PCT's 20 targets and the 2,611-test Postgres corpus); Databricks, Snowflake and BigQuery (30 suites, BigQuery's 3 known channel-B failures unchanged); the heavy round's 10 targets. SQLite was skipped, as ruled.
 4. A design question goes to the user as a spike's result, before the build: never discovered halfway.
 5. The user hears from the orchestrator when a step changes state or a decision is theirs, and every message names the steps it moves.
 6. Every step deletes the leniencies it touches, or writes each one's register row for the user to rule (the user, 2026-12-06, "Great do it": no separate "write down every leniency" step).
