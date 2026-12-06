@@ -374,7 +374,13 @@ public enum BodyClass {
                         }
                     }
                 } catch (com.legend.error.TypeInferenceException e) {
-                    // an un-typeable callee executes in no channel; the scan does not decide on it (StatementEffects')
+                    // an un-typeable callee: refused by name (census F9a, 2026-12-06: until then it scored "reads no
+                    // store", a default the body's class was then chosen on). Its in-progress row is dropped, so no
+                    // later read of the memo takes the default either
+                    memo.remove(key);
+                    throw new com.legend.error.NotImplementedException("the test planner's scan (whether a body reads a store) reached "
+                            + "the callee " + uc.callee().qualifiedName() + ", which does not type: refused by name, never scored as if it "
+                            + "ran nothing (AGENTS.md invariant 4; census F9, 2026-12-06): " + e.getMessage());
                 }
                 memo.put(key, reaches);
                 known = reaches;

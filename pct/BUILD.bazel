@@ -683,6 +683,40 @@ _LANE_LEDGER = "src/test/java/org/finos/legend/lite/pct/Test_LegendLite_%s_%sFun
     runtime_deps = [":pct_tests_lib"] + deps,
 ) for lane, (cls, suites, db, data, flags, deps, tags, inherit, compat) in _CHANNEL_B_LANES.items() for s in suites]
 
+# LITE'S OWN CHANNEL B ON H2 AND POSTGRES (2026-12-06, the user's "Channel B okay but we have to be careful not to
+# overload CI in general"; docs/records/build-both-judges-2026-12-06/BUILD.md): the LITE-PCT lane's rules
+# (-Dlegend.harness.door=lite: the product's options and settings, both judges isolated) on H2's Relation suite and
+# Postgres's five, each judged by its own rows of channelb/ledger.tsv (lanes h2-lite and postgres-lite). Per push inside
+# the existing PCT jobs (//gates:pct_h2, //gates:pct_postgres), never a job of their own; Linux only in CI for cost.
+_LITE_CHANNEL_B_LANES = {
+    "h2": ["Relation"],
+    "postgres": _SUITES,
+}
+
+[junit_test(
+    name = "pct_channel_b_lite_%s_%s" % (lane, s.lower()),
+    memory_mb = 2048,
+    data = [_LANE_LEDGER % (cls, s)] + [_LANE_MANIFEST % (d, d, d, s) for d in ([] if db == None else [db])] + data,
+    env = {"LEGENDLITE_PCT_BACKEND": lane},
+    env_inherit = inherit,
+    jvm_flags = [
+        "-Dpct.suite.%s=$(rlocationpath %s)" % (s, _LANE_LEDGER % (cls, s)),
+    ] + ["-Dpct.oracle.%s=$(rlocationpath %s)" % (s, _LANE_MANIFEST % (d, d, d, s)) for d in ([] if db == None else [db])] + flags + [
+        "-Dlegend.harness.door=lite",
+    ],
+    select = ["--select-class=org.finos.legend.lite.pct.channelb.ChannelB%sTest" % s],
+    tags = ["ci-linux-only"],
+    target_compatible_with = compat,
+    upstream = True,
+    runtime_deps = [":pct_tests_lib"] + deps,
+) for lane, (cls, _, db, data, flags, deps, _, inherit, compat) in _CHANNEL_B_LANES.items()
+    if lane in _LITE_CHANNEL_B_LANES for s in _LITE_CHANNEL_B_LANES[lane]]
+
+[test_suite(
+    name = "pct_channel_b_lite_" + lane,
+    tests = [":pct_channel_b_lite_%s_%s" % (lane, s.lower()) for s in suites],
+) for lane, suites in _LITE_CHANNEL_B_LANES.items()]
+
 [test_suite(
     name = "pct_channel_b_" + lane,
     tags = ["manual"],

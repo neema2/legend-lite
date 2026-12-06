@@ -1676,7 +1676,7 @@ class BodyRouterParityTest {
                 work.addAll(n.children());
             }
         }
-        ExecuteOptions options = UPSTREAMS.dressed(ExecuteOptions.NONE, com.legend.compat.Harness.CORPUS)
+        ExecuteOptions options = UPSTREAMS.dressed(ExecuteOptions.NONE.withJudgeMode(UPSTREAMS.judge(null)), com.legend.compat.Harness.CORPUS)
                 .withJudgeMode(com.legend.testplan.PlanningOptions.JudgeMode.HOST);
         BodyDriver.ExecEnv env = BodyDriver.bodyEnv(q, "x::RT", options.planning().style().dialect(
                 Compiler.executesOn(q.context(), "x::RT").type()), options.planning());
@@ -2475,7 +2475,7 @@ class BodyRouterParityTest {
                     // style: the product refuses it at LOWER (Phase 6's B5, 2026-11-17, ResultEnvelopeRefusalTest); so
                     // did one binding a plan handle until build 3 of the one-edition program, 2026-12-04
                     : body.contains("meta::legend::executeLegendQuery(")
-                            ? UPSTREAMS.dressed(ExecuteOptions.NONE, com.legend.compat.Harness.CORPUS)
+                            ? UPSTREAMS.dressed(ExecuteOptions.NONE.withJudgeMode(UPSTREAMS.judge(null)), com.legend.compat.Harness.CORPUS)
                             : ExecuteOptions.NONE).withJudgeMode(judgeFor(body, mode));
             // (typed in the edition of the door whose connection data the options plan with: legend-pure's, UPSTREAMS,
             // for the edge's; lite's for the product's -- build 4, 2026-12-04: until then read off the style)

@@ -234,16 +234,18 @@ final class OpSeeds {
     // ------------------------------------------------------------------
     // the tree
 
-    /** A class's typed declaration, or null when it does not compile — a
-     * corpus class whose property types the model does not carry (engine
-     * source referencing protocol classes) has no rows; its own reads stay
-     * loud where they happen, the seed never fails on its account. */
+    /** A class's typed declaration, or null where the model has no class of that name. A class that does not compile is
+     * REFUSED BY NAME (census F10a, 2026-12-06; AGENTS.md invariant 4): its rows are the catalog's, and a catalog
+     * missing them answers a metamodel query wrongly. Until then it was left out of the seed, silently (a corpus class
+     * whose property types the model does not carry: legend-engine's protocol classes). */
     static com.legend.compiler.element.@com.legend.base.Nullable TypedClass classOrNull(
             ModelContext ctx, String fqn) {
         try {
             return ctx.findClass(fqn).orElse(null);
         } catch (com.legend.error.LegendCompileException e) {
-            return null;
+            throw new com.legend.error.NotImplementedException("the system catalog's rows of the class " + fqn
+                    + ", which does not compile: refused by name, never left out of the catalog (" + e.getMessage()
+                    + ")");
         }
     }
 

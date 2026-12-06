@@ -325,20 +325,16 @@ final class HostAsserts implements TestDoor.Asserts {
                 .of(com.legend.compiler.spec.typed.Calls.calleeIdOf(bare)).orElse(null);
         if (assertion == null && (declined == com.legend.builtin.NativeFn.Verdict.ASSERT_IS
                 || declined == com.legend.builtin.NativeFn.Verdict.ASSERT_INSTANCE_OF)) {
-            // assertIs / assertInstanceOf whose arm declines (no element identity, a computed type): the walk's generic
-            // path lowers the assert as a statement, which raises (an assert native is no scalar: NoRule) -- the same
-            // lowering here, its raise the assert's at its turn (2026-11-04, the core program). Any other assert no arm
-            // plans (an engine text the walk's own arms read) stays the walk's
-            try {
-                HostSides.plan(AssertVerdicts.listenerName(bare), List.of(HostJudge.statementAsk(bare, hook)), before,
-                        specs, at);
-            } catch (IllegalStateException | com.legend.error.NotImplementedException e) {
-                // the lowering's refusal of an assert native as a scalar (NoRule: "not as a scalar")
-                return planned(AssertVerdicts.HostAssert.raising(AssertVerdicts.listenerName(bare), null,
-                        com.legend.testexecutionplan.Failures.planned(e, "HostAsserts.planAssert: an assert native lowered as a scalar")),
-                        HostSides.Planned.NONE, env);
-            }
-            return null;
+            // assertIs / assertInstanceOf whose arm declines (no element identity, a computed type): refused by name
+            // (census F7, 2026-12-06; AGENTS.md invariant 4). Until then the generic path lowered the assert as a
+            // statement expected to raise (2026-11-04, the core program), and a lowering that did not raise left the
+            // body to whatever came next
+            return planned(AssertVerdicts.HostAssert.raising(AssertVerdicts.listenerName(bare), null,
+                    com.legend.testexecutionplan.Failures.planned(new com.legend.error.NotImplementedException(
+                            "the host judge plans no " + declined + " whose arm declines (no element identity, or a"
+                                    + " type the body computes): refused by name"),
+                            "HostAsserts.planAssert: an assert no arm plans")),
+                    HostSides.Planned.NONE, env);
         }
         if (assertion == null) {
             return null;

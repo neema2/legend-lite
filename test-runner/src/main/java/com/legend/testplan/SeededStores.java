@@ -90,8 +90,12 @@ public final class SeededStores {
                         collect(stmt, specs, memo, seeded, bodyLets);
                     }
                 } catch (TypeInferenceException e) {
-                    // an un-typeable callee cannot execute: no fact
-                    seeded = Set.of();
+                    // an un-typeable callee: refused by name (census F9b, 2026-12-06: until then it scored "seeds
+                    // nothing"). Its in-progress row is dropped, so no later read of the memo takes the default either
+                    memo.remove(key);
+                    throw new com.legend.error.NotImplementedException("the test planner's scan (which stores a body seeds) reached "
+                            + "the callee " + uc.callee().qualifiedName() + ", which does not type: refused by name, never scored as if it "
+                            + "ran nothing (AGENTS.md invariant 4; census F9, 2026-12-06): " + e.getMessage());
                 }
                 memo.put(key, seeded);
                 known = seeded;
