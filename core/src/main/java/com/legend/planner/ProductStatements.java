@@ -15,6 +15,7 @@ import com.legend.compiler.spec.typed.FreeVars;
 import com.legend.compiler.spec.typed.TypedCBoolean;
 import com.legend.compiler.spec.typed.TypedCString;
 import com.legend.compiler.spec.typed.TypedNativeCall;
+import com.legend.compiler.spec.typed.TypedResultValue;
 import com.legend.compiler.spec.typed.TypedSpec;
 import com.legend.error.NotImplementedException;
 import com.legend.executionplan.ExecutionPlan;
@@ -105,9 +106,8 @@ public final class ProductStatements {
     }
 
     // (prepare with frameAnswered, a TEST program's last execute(...) answered as its frame's rows, asked by the
-    // program's kind: deleted by piece 2(b), 2026-12-06. A last execute(...) is the user's open decision 2 of that day;
-    // until it is ruled the test library answers a test's (testplan.TestKinds, a kind it plans), and the product
-    // answers as on main)
+    // program's kind: deleted by piece 2(b), 2026-12-06 -- a last execute(...) answers Pure's whole Result on every road,
+    // the user's decision 2 of that day, wholeResult)
 
     /** {@link #prepare}; {@code frame}: the statement is a frame's own query (above), not a statement of the query or
      *  test body the door received. */
@@ -224,15 +224,47 @@ public final class ProductStatements {
             ProgramFrames.Recorder first, boolean stamp) {
         ProgramFrames.Recorder recorder = first;
         UserCallInliner inliner = new UserCallInliner(specs, ResultEnvelopeSplice.hook(recorder));
-        List<TypedSpec> body = inliner.inlineBody(new ArrayList<>(statements), mark, stamp);
+        List<TypedSpec> body = wholeResult(inliner.inlineBody(new ArrayList<>(statements), mark, stamp), recorder);
         ProgramFrames.Recorder again = recorder.again(body);
         if (again != null) {
             recorder = again;
             inliner = new UserCallInliner(specs, ResultEnvelopeSplice.hook(recorder));
-            body = inliner.inlineBody(new ArrayList<>(statements), mark, stamp);
+            body = wholeResult(inliner.inlineBody(new ArrayList<>(statements), mark, stamp), recorder);
         }
         return new Inlined(body, Collections.unmodifiableMap(new LinkedHashMap<>(inliner.queryLets())),
                 recorder.reads());
+    }
+
+    /**
+     * {@code body} with its last statement, a bare {@code execute(...)}, read as PURE'S WHOLE RESULT (piece 2(b), the
+     * user's decision 2, 2026-12-06: "Yes whole result"; until then a test program's answered its frame's rows, a
+     * question of the program, and the product's lowering failed on it): its query's rows and its one activity, the SQL
+     * lite runs for the query and the answering statement's trace stamp ({@link TypedResultValue}). One rule on every
+     * road: a query's, a program's, a written assert side's, an output's copy, the test-data route's. A Result whose
+     * values are a class's instances (a query rooted at a class) is refused by name: its values have no rows to write
+     * without a graph fetch. Anything else as it is.
+     */
+    private static List<TypedSpec> wholeResult(List<TypedSpec> body, ProgramFrames.Recorder recorder) {
+        if (body.isEmpty() || !(body.get(body.size() - 1) instanceof TypedNativeCall ec)
+                || NativeFn.Handle.of(ec.callee().id()).orElse(null) != NativeFn.Handle.EXECUTE) {
+            return body;
+        }
+        ResultEnvelopeSplice.View view = recorder.inlineExecute(ec, false);
+        if (!view.relationRooted()) {
+            throw new NotImplementedException("a program answering the whole Result of an execute(...) whose query is"
+                    + " rooted at a class: its values are instances, which have no rows to write -- read its .values"
+                    + " through a graph fetch, or its .activities");
+        }
+        String sql = recorder.relationalActivitySql(ec);
+        if (sql == null) {
+            throw new NotImplementedException("a program answering the whole Result of an execute(...) whose query's"
+                    + " SQL is not written: its activity has no SQL to answer -- read its .values");
+        }
+        String stamp = java.util.Objects.requireNonNull(recorder.reads().ownStamp(),
+                "the statement running an inline execute(...) binds its own stamp");
+        List<TypedSpec> out = new ArrayList<>(body);
+        out.set(out.size() - 1, new TypedResultValue(view.chain(), sql, stamp, ec.info()));
+        return out;
     }
 
     /** {@code s}'s answer as a value the program wrote, answered with nothing sent (MV12), or null: a DDL text the

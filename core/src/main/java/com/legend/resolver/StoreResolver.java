@@ -727,6 +727,10 @@ public final class StoreResolver {
             // a relation read over a reloaded slice's rows (B2d.2): its source resolved, the swap kept for the lowering
             case com.legend.compiler.spec.typed.TypedTableSwap ts ->
                     ts.withChildren(List.of(resolveNode(ts.source(), context)));
+            // Pure's whole Result of an execute(...) (piece 2(b), decision 2): its values resolved, the envelope kept for
+            // the lowering
+            case com.legend.compiler.spec.typed.TypedResultValue rv ->
+                    rv.withChildren(List.of(resolveNode(rv.values(), context)));
             // The NAMED wall: an ANCHORED variant with no arm — loud, never
             // a silent pass-through; a USER CALL wrapper names its CALLEE
             // (§8 leg 4: the census buckets by function).

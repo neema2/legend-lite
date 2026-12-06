@@ -148,7 +148,7 @@ final class TestKinds implements ProgramKinds {
     }
 
     // (answersAsATest, the planner's question whether this program's last statement answered as a test body's:
-    // deleted by piece 2(b), 2026-12-06 -- what is left of a test's own answer is the two kinds below, openAnswer)
+    // deleted by piece 2(b), 2026-12-06 -- one rule answers every program's last statement)
 
     /** A statement reading the system metamodel store alone, in a program whose target is the user's: the graph's
      *  system database beside it (per-statement routing, the walker-deletion program, 2026-11-03). */
@@ -301,7 +301,7 @@ final class TestKinds implements ProgramKinds {
             if (statement instanceof TypedLet let && !last) {
                 lineageRows(program, let);
             }
-            return last && openAnswer(program, index, statement);
+            return false;
         }
         if (statement instanceof TypedLet && kinds.equals(EnumSet.of(QueryDoor.TestOnly.ASSERT))) {
             // a value let whose asserts are a helper's own guards below its root (BodyClass.assertProgram): planned as
@@ -359,46 +359,15 @@ final class TestKinds implements ProgramKinds {
     }
 
     /** What {@code statement} answers, read (the planner's one entry for a statement whose answer is read,
-     *  {@code PlanMaker.answer}, called here alone): a written assert side's, or a test's last statement's
-     *  ({@link #openAnswer}). */
+     *  {@code PlanMaker.answer}, called here alone): a written assert side's. */
     private static ExecutionPlan.@com.legend.base.Nullable Node answerRead(ProgramState program, int index,
             TypedSpec statement, ExecutionPlan.@com.legend.base.Nullable Target routed) {
         return com.legend.planner.PlanMaker.answer(program, index, statement, routed);
     }
 
-    /**
-     * A TEST'S LAST STATEMENT WHOSE ANSWER THE USER HAS NOT RULED (piece 2(b), 2026-12-06: the user's decisions 2 and 4
-     * of that day, OPEN), answered as on main until ruled -- a kind this library plans, so the planner asks no question
-     * of the program; the product answers each as on main (refused). Each is one arm here, deleted when its decision
-     * lands as the planner's one rule:
-     * <ul>
-     *   <li>(decision 4, a last orchestration handle: RULED 2026-12-06, refused by name wherever its answer is read --
-     *       the planner's one rule; a setup's unread answer plans none, its fixture program written so by the runner,
-     *       {@code PureTestRunner.deriveSetup})</li>
-     *   <li>decision 2: an {@code execute(...)} of a relation-rooted query answers its frame's rows (the walk's forced
-     *       frame at a value position, ExecuteFrameTest's executeInResultPosition, 2026-11-04), planned as any read
-     *       answer ({@code PlanMaker.answer}).</li>
-     * </ul>
-     * False: the planner plans the statement by its one rule.
-     */
-    private boolean openAnswer(ProgramState program, int index, TypedSpec statement) {
-        TypedQuery query = program.query();
-        if (statement instanceof TypedNativeCall ec
-                && NativeFn.Handle.of(ec.callee().id()).orElse(null) == NativeFn.Handle.EXECUTE) {
-            PlanEnv env = ProductStatements.env(query.context(), program.runtime(), program.features(),
-                    program.frames().planRows(), program.style());
-            FramePlanner.FrameChain fc = FramePlanner.chain(ec, program.lets(), query.specs(), env);
-            if (fc.relationRooted()) {
-                // decision 2 (OPEN): the frame's rows, planned as any statement whose answer is read
-                ExecutionPlan.Node read = answerRead(program, index, fc.chain(), targetOf(program, index, statement));
-                if (read != null) {
-                    program.add(read);
-                }
-                return true;
-            }
-        }
-        return false;
-    }
+    // (openAnswer, a test's last handle and last execute(...) answered as on main while the user's decisions 4 and 2
+    // were open: deleted when they were ruled, 2026-12-06 -- a handle is refused wherever its answer is read, and a last
+    // execute(...) answers Pure's whole Result, each the planner's one rule on every road)
 
     /**
      * A FRAME bound by a let (D15, B10, decision 1; the test-is-the-product plan's M3f): {@code let r =

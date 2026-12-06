@@ -79,8 +79,14 @@ public final class EngineAnswers {
      *  legend-pure's text ({@link Presenter#legendPureCells}); a graph fetch and a value refused. */
     public static ResultSink arrow(java.io.OutputStream out, PureV1Writer.Facts facts) {
         return new Planned((answer, states) -> switch (answer.shape()) {
-            case OBJECTS -> throw new IllegalArgumentException("ARROW_IPC answers a relation query; a graph fetch "
-                    + "under it is refused (upstream's answer unprobed)");
+            case OBJECTS -> {
+                // Pure's whole Result of an execute(...) (piece 2(b), decision 2): no Arrow form, refused by name
+                if (states.columns() != null && com.legend.result.WholeResults.isOne(states.columns())) {
+                    throw com.legend.result.WholeResults.refused("ARROW_IPC");
+                }
+                throw new IllegalArgumentException("ARROW_IPC answers a relation query; a graph fetch "
+                        + "under it is refused (upstream's answer unprobed)");
+            }
             case RELATION -> {
                 String sql = statement(states);
                 List<ExecutionPlan.Column> stated = states.columns();
