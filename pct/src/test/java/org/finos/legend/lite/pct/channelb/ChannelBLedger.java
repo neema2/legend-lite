@@ -21,7 +21,9 @@ import java.util.Map;
  */
 final class ChannelBLedger {
 
-    /** One expected failure: the test's full name and a text its failure's detail contains. */
+    /** One expected failure: the test's full name and the text its failure's detail is: its WHOLE detail, normalized
+     *  ({@link org.finos.legend.lite.pct.WholeFailures#pinned}), or, on a lane not pinned whole yet
+     *  ({@link org.finos.legend.lite.pct.NotPinnedYet}), a text it contains. */
     record Expected(String testFqn, String contains) {
     }
 
@@ -62,9 +64,15 @@ final class ChannelBLedger {
      *  ({@code testexec.IsolatedRun.JudgesDisagree}, package-private there) before its words. */
     static final String DISAGREEMENT = "JudgesDisagree: ";
 
-    /** {@code out} judged against {@code ledger}: throws naming every difference -- a judge disagreement first, which
-     *  no row may ledger. */
-    static void judge(String suite, List<ChannelB.Outcome> out, List<Expected> ledger) {
+    /** {@code out} judged against {@code ledger} on {@code lane}: throws naming every difference -- a judge
+     *  disagreement first, which no row may ledger. Each row is the failure's whole detail unless the lane is not pinned
+     *  whole yet ({@link org.finos.legend.lite.pct.NotPinnedYet}, the one named residue; the honest-verdicts build's
+     *  audit, 1g, 2026-12-05); every caller names its lane, the reference lane's suites included. */
+    static void judge(String suite, List<ChannelB.Outcome> out, List<Expected> ledger, String lane) {
+        judge(suite, out, ledger, !org.finos.legend.lite.pct.NotPinnedYet.has(lane));
+    }
+
+    private static void judge(String suite, List<ChannelB.Outcome> out, List<Expected> ledger, boolean whole) {
         Map<String, Expected> byTest = new LinkedHashMap<>();
         for (Expected e : ledger) {
             if (byTest.put(e.testFqn(), e) != null) {
@@ -89,10 +97,12 @@ final class ChannelBLedger {
                 }
             } else if (e == null) {
                 wrong.add("FAILS, not ledgered: " + o.testFqn() + " :: " + o.status() + " " + o.detail());
-            } else if (!o.full().contains(e.contains())) {
+            } else if (whole ? !org.finos.legend.lite.pct.WholeFailures.pinned(o.full()).equals(e.contains())
+                    : !o.full().contains(e.contains())) {
                 // matched in the FULL text: the display's clipped middle never decides a match (2026-11-15)
                 wrong.add("FAILS DIFFERENTLY: " + o.testFqn() + " :: " + o.detail() + " -- the ledger expects it to"
-                        + " contain: " + e.contains());
+                        + (whole ? " be: " : " contain: ") + e.contains() + " -- its whole detail, pinned, is: "
+                        + org.finos.legend.lite.pct.WholeFailures.pinned(o.full()));
             }
         }
         for (Expected e : ledger) {

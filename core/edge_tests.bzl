@@ -85,6 +85,9 @@ EDGE_TEST_SRCS = [
     "src/test/java/com/legend/edge/JsonWalkTest.java",
     # the tail of a lifted print, its closed set pinned (the edition program's step 8, 2026-11-26)
     "src/test/java/com/legend/edge/PrintTailTest.java",
+    # a String property read through a join from an INT column, planned in each edition at the edge's connection (the
+    # honest-verdicts build's confirming audit, S4, 2026-12-05; RULINGS item 17)
+    "src/test/java/com/legend/edge/DeclaredTextEditionsTest.java",
     # a DateTime's text inside a store query at legend-engine's door, a literal's too (step 8, 2026-11-26)
     "src/test/java/com/legend/edge/EngineDateTimeTextRowTest.java",
     # a Float's text inside a store query at legend-engine's door, a row of its table (step 8, 2026-11-26)
@@ -95,6 +98,10 @@ EDGE_TEST_SRCS = [
     "src/test/java/com/legend/integration/EngineDateTimeTextTest.java",
     # the net under the harness's H2 sessions (the audit's J22, 2026-11-17)
     "src/test/java/com/legend/edge/EdgeH2SessionTest.java",
+    # a value as written at legend-pure's door (piece 2A's audit, the orchestrator, 2026-12-06)
+    "src/test/java/com/legend/edge/AnyCastAtPuresDoorH2Test.java",
+    # a plan's envelope read by place: exempt only for a relation or TDS query (piece 2A's second audit, 2026-12-06)
+    "src/test/java/com/legend/edge/PlanEnvelopeOrderH2Test.java",
     # a dynamic pivot's text refused where the edge would compose it (J40, 2026-11-18)
     "src/test/java/com/legend/edge/DynamicPivotTextRefusalTest.java",
     "src/test/java/com/legend/edge/PresenterTest.java",

@@ -47,6 +47,10 @@ final class HostSideBatching {
      *  read alone; a planned raise reads no side). */
     private static boolean plain(HostAsserts.Planned p) {
         TestPlan.Verdicts step = p.step();
+        if (step == null) {
+            // a verdict whose sides are statements of the body's program (piece 2's spike): read where it stands
+            return false;
+        }
         TestPlan.@Nullable Host host = p.verdict().host();
         return step.verdicts().size() == 1 && step.savepoint() == null && step.fused() == null
                 && !p.verdict().raises() && host != null && p.verdict().wrapper() == null

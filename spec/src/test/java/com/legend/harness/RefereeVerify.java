@@ -404,6 +404,77 @@ public final class RefereeVerify {
                 : goldenRowsCompare(st, goldenSql, ours, enumDecode, facts);
     }
 
+    /**
+     * OUR CELL AS THE COMPARE SPELLS IT, HOLDING OUR DECLARED KIND (the honest-verdicts build's part 1, T1, 2026-12-05).
+     * {@link #norm} spells a cell by its value alone -- {@code 1}, {@code 1.0D} and a Float {@code 1.0} are one spelling
+     * -- because the golden's cells are H2's JDBC classes, not Pure's types (H2 2.1's DECFLOAT arithmetic, legend-engine's
+     * text Booleans). Our cell is spelled so only where it holds the kind its column's declared type (the plan's, {@code
+     * declared}) names; else it is spelled as the mismatch it is, which no golden cell spells, so the compare itself
+     * diverges -- no second comparison. An Integer is told from a Decimal and a Float; an open type (Number, the
+     * abstract Date, Any) takes the kind its column holds ({@code held}, one kind a column: the equality rule's "a type
+     * only a column gives"). One case is legend-engine's own meaning, the SQL-text door being legend-engine's alone: a
+     * String column's cell is what the database delivers (an integer where a String property is mapped to an INT
+     * column: {@code Account.number}), so a String column takes the kind the golden's own column delivers
+     * ({@code goldenJdbc}). A type this spelling does not know fails by name (invariant 4).
+     */
+    static String ours(@com.legend.base.Nullable Object v, String declared, int goldenJdbc, String[] held, int column) {
+        if (v == null) {
+            return norm(null);
+        }
+        String integral = v instanceof Long || v instanceof Integer || v instanceof Short || v instanceof Byte
+                || v instanceof java.math.BigInteger ? "Integer" : null;
+        String number = integral != null ? integral : v instanceof Double || v instanceof Float ? "Float"
+                : v instanceof BigDecimal ? "Decimal" : null;
+        String date = v instanceof com.legend.values.PureDateLiteral d
+                ? d instanceof com.legend.values.PureDateLiteral.StrictDate ? "StrictDate"
+                        : d.precision().atLeast(com.legend.values.PureDateLiteral.Precision.HOUR) ? "DateTime"
+                                : d.getClass().getSimpleName()
+                : null;
+        String kind = switch (declared) {
+            case "Integer" -> integral;
+            case "Float", "Decimal" -> declared.equals(number) ? number : null;
+            case "Number" -> number;
+            case "String" -> v instanceof String ? "String" : number != null && number.equals(delivered(goldenJdbc))
+                    ? number : null;
+            case "Boolean" -> v instanceof Boolean ? "Boolean" : null;
+            case "StrictDate", "DateTime" -> declared.equals(date) ? date : null;
+            case "Date" -> date;
+            case "StrictTime" -> v instanceof com.legend.values.PureTimeLiteral ? "StrictTime" : null;
+            case "Any" -> number != null ? number : date != null ? date : v.getClass().getSimpleName();
+            default -> declared.startsWith("Decimal(") ? "Decimal".equals(number) ? number : null
+                    // an enumeration's value: the name the referee decodes to (a column typed by a qualified name the
+                    // door's enumerations do not hold is refused by name at the door, enumsHeld)
+                    : declared.contains("::") ? v instanceof String ? declared : null
+                    : unknownType(declared);
+        };
+        if (kind != null && List.of("Number", "Date", "Any").contains(declared)) {
+            if (held[column] == null) {
+                held[column] = kind;
+            } else if (!held[column].equals(kind)) {
+                kind = null;
+            }
+        }
+        return kind != null ? norm(v)
+                : "<ours: " + v.getClass().getSimpleName() + " '" + v + "' is not the " + declared + " our plan declares"
+                        + (held[column] == null ? "" : ", its column holding " + held[column]) + ">";
+    }
+
+    /** The kind of number the golden's column delivers, by its JDBC type, or none. */
+    private static @com.legend.base.Nullable String delivered(int jdbc) {
+        return switch (jdbc) {
+            case java.sql.Types.INTEGER, java.sql.Types.BIGINT, java.sql.Types.SMALLINT, java.sql.Types.TINYINT ->
+                    "Integer";
+            case java.sql.Types.DOUBLE, java.sql.Types.FLOAT, java.sql.Types.REAL -> "Float";
+            case java.sql.Types.DECIMAL, java.sql.Types.NUMERIC -> "Decimal";
+            default -> null;
+        };
+    }
+
+    private static String unknownType(String declared) {
+        throw new IllegalStateException("the referee's spelling of our cell: our column is declared '" + declared
+                + "', a type it does not know (a new type of the plan's: add its arm)");
+    }
+
     /** offset/fetch/limit spellings in a golden. */
     private static final java.util.regex.Pattern PAGINATED =
             java.util.regex.Pattern.compile(
@@ -668,8 +739,10 @@ public final class RefereeVerify {
             }
             if (facts.ordered()) {
                 // the keys unmappable: the two sides IN SEQUENCE (the user, 2026-11-20 ~13:10, "Yes need to do result
-                // order next") -- equal rows in equal order prove the orders agree, a tie's included; a difference may
-                // be a tie's, which no key here tells from a wrong order, so it keeps the multiset compare, counted
+                // order next") -- equal rows in equal order prove the orders agree, a tie's included; a difference
+                // FAILS BY NAME (the honest-verdicts build's part 5, 2026-12-05): no key here tells a tie's order from a
+                // wrong one, and a sorted chain is never compared as a multiset (S131 leaves a sort's ties free, not its
+                // order) -- until then it rode the multiset compare, counted (used 0 times, the spike's measure)
                 boolean collapsedInSequence = collapsed != null && collapsed.equals(mine);
                 if (theirs.equals(mine) || collapsedInSequence) {
                     ord(ORDERED_IN_SEQUENCE);
@@ -679,6 +752,7 @@ public final class RefereeVerify {
                     return null;
                 }
                 ordFallback();
+                return unmappableOrder(theirs, mine);
             } else {
                 ord("unordered-chain");
             }
@@ -736,9 +810,14 @@ public final class RefereeVerify {
                         : null;
                 List<Cells> theirKeys = new ArrayList<>();
                 com.legend.exec.StatementOrigin.count(REFEREE_GOLDEN);
+                int[] goldenJdbc;
                 try (ResultSet rs = st.executeQuery(goldenSql)) {
                     int n = rs.getMetaData().getColumnCount();
                     theirsCols[0] = n;
+                    goldenJdbc = new int[n];
+                    for (int i = 1; i <= n; i++) {
+                        goldenJdbc[i - 1] = rs.getMetaData().getColumnType(i);
+                    }
                     while (rs.next()) {
                         boolean allNull = true;
                         String[] cells = new String[n];
@@ -785,10 +864,12 @@ public final class RefereeVerify {
                 }
                 List<Cells> mine = new ArrayList<>();
                 List<Cells> mineKeys = new ArrayList<>();
+                // our cells hold OUR declared kinds (ours, part 1 of the honest-verdicts build)
+                String[] held = new String[tab.columns().size()];
                 for (Row r : tab.rows()) {
                     String[] cells = new String[r.values().size()];
                     for (int i = 0; i < r.values().size(); i++) {
-                        cells[i] = norm(r.values().get(i));
+                        cells[i] = ours(r.values().get(i), tab.columns().get(i).pureType(), goldenJdbc[i], held, i);
                     }
                     mine.add(new Cells(cells));
                     if (keyIdx != null) {
@@ -806,11 +887,18 @@ public final class RefereeVerify {
                 // compare (the 103 measured unordered leniency passes
                 // are incidental backend order, legitimate forever).
                 if (facts.population() != null) {
+                    // the population our page is drawn from, spelled as our page is: each cell in OUR declared kind
+                    // (ours, one kind a column across the page and its population; the audit's S2, 2026-12-05)
+                    TypedSide pop = facts.population();
+                    if (pop.columns().size() != tab.columns().size()) {
+                        throw new Unverifiable("population arity differs: page " + tab.columns().size()
+                                + " vs population " + pop.columns().size(), null);
+                    }
                     List<Cells> population = new ArrayList<>();
-                    for (Row r : facts.population().rows()) {
+                    for (Row r : pop.rows()) {
                         String[] cells = new String[r.values().size()];
                         for (int i = 0; i < r.values().size(); i++) {
-                            cells[i] = norm(r.values().get(i));
+                            cells[i] = ours(r.values().get(i), pop.columns().get(i).pureType(), goldenJdbc[i], held, i);
                         }
                         population.add(new Cells(cells));
                     }
@@ -822,13 +910,13 @@ public final class RefereeVerify {
                 }
                 if (facts.ordered()) {
                     // the keys unmappable: the two sides IN SEQUENCE (the user, 2026-11-20 ~13:10) -- equal rows in
-                    // equal order prove the orders agree, a tie's included; a difference may be a tie's, which no key
-                    // here tells from a wrong order, so it keeps the multiset compare, counted
+                    // equal order prove the orders agree, a tie's included; a difference FAILS BY NAME (part 5, above)
                     if (theirs.equals(mine)) {
                         ord(ORDERED_IN_SEQUENCE);
                         return null;
                     }
                     ordFallback();
+                    return unmappableOrder(theirs, mine);
                 } else {
                     // F2.4 / §7: an UNORDERED query's rows compare as a
                     // multiset — tagged by the CHAIN, pinned as an exact
@@ -973,10 +1061,9 @@ public final class RefereeVerify {
      * §7 strict path has no tie boundaries here — underivable keys
      * (computed sort expressions) or keys the compared output does not
      * carry (sort-then-rename, non-projected keys). The compare then
-     * KEEPS the multiset verdict for this row set — verification is
-     * preserved, the residual order-leniency stays COUNTED under
-     * LL_ORD_COUNT with its own tag (a named burn candidate), never a
-     * decline that loses a working row verdict. */
+     * holds the two sides IN SEQUENCE, a difference failing by name
+     * (part 5 of the honest-verdicts build, 2026-12-05: until then the
+     * multiset verdict, counted under LL_ORD_COUNT). */
     private static int @com.legend.base.Nullable [] sortKeyIndexes(
             List<String> columnNames, @com.legend.base.Nullable List<String> keys) {
         if (keys == null) {
@@ -1010,9 +1097,18 @@ public final class RefereeVerify {
     /** The counted §7 residue: an ORDERED query whose strict compare
      * had no usable tie boundaries, and whose two sides differ in
      * sequence (a tie's order or a wrong one, which no key here tells
-     * apart), rode the multiset verdict. */
+     * apart): it fails by name since part 5 of the honest-verdicts build
+     * ({@link #unmappableOrder}), counted still. */
     private static void ordFallback() {
         ord("ordered-keys-unmappable");
+    }
+
+    /** An ORDERED chain whose sort keys the compared output does not carry, the two sides different in sequence: a
+     *  divergence by name (the honest-verdicts build's part 5, 2026-12-05), never the multiset compare it rode until
+     *  then -- no key here tells a tie's order from a wrong one, and the referee does not guess which. */
+    private static String unmappableOrder(List<Cells> theirs, List<Cells> mine) {
+        return "ordered chain whose sort keys our rows do not carry, and the two sides differ in sequence (no key tells"
+                + " a tie's order from a wrong one): " + divergence(theirs, mine);
     }
 
     private static Cells keyTuple(String[] cells, int[] keyIdx) {
@@ -1110,8 +1206,11 @@ public final class RefereeVerify {
     /** The PAGE-MEMBERSHIP verdict (batch 0.5b): the golden page and our
      * page have the same size, and every golden row is a member of OUR
      * unpaged population (as a multiset — a duplicated row needs a
-     * duplicate). All three sides render through the same {@link #norm}
-     * spelling. Counted on the verdict roster as its own kind. */
+     * duplicate). The golden page is spelled by {@link #norm}; our page and
+     * our population by {@link #ours}, each cell in the kind our plan
+     * declares for its column (one kind a column across both; the
+     * confirming audit's S5, 2026-12-05). Counted on the verdict roster as
+     * its own kind. */
     private static @com.legend.base.Nullable String pageMembership(List<Cells> theirs,
             List<Cells> mine, List<Cells> population) {
         if (theirs.size() != mine.size()) {
@@ -1149,8 +1248,28 @@ public final class RefereeVerify {
                 + mine.size() + " row(s); " + diffRows(theirs, mine);
     }
 
-    private static String head(List<Cells> rows) {
-        return rows.subList(0, Math.min(rows.size(), 5)).toString();
+    /** The first 5 rows, readable; where there are more, their count and a digest of EVERY row beside them, so a pin
+     *  of the message holds the whole list, in any order (the audit's S4, 2026-12-05: a pin of the head alone held 5 of
+     *  7 rows). The digest is the sum of the rows' own SHA-256s, modulo 2^256: the same rows in any order give the same
+     *  sum, a row twice is counted twice, and nothing is reordered. */
+    static String head(List<Cells> rows) {
+        String shown = rows.subList(0, Math.min(rows.size(), 5)).toString();
+        if (rows.size() <= 5) {
+            return shown;
+        }
+        java.math.BigInteger sum = java.math.BigInteger.ZERO;
+        try {
+            for (Cells r : rows) {
+                byte[] d = java.security.MessageDigest.getInstance("SHA-256")
+                        .digest(r.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                sum = sum.add(new java.math.BigInteger(1, d));
+            }
+        } catch (java.security.NoSuchAlgorithmException e) {
+            throw new IllegalStateException("SHA-256 is a JDK algorithm", e);
+        }
+        String hex = sum.mod(java.math.BigInteger.ONE.shiftLeft(256)).toString(16);
+        return shown + " (and " + (rows.size() - 5) + " more; all " + rows.size() + " rows' sha256 sum "
+                + hex.substring(0, Math.min(16, hex.length())) + ")";
     }
 
     /** The DIFFERING rows (multiset difference, both directions, 5 max

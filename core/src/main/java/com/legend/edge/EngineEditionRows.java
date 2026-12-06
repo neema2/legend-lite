@@ -86,6 +86,18 @@ public final class EngineEditionRows implements EditionRows {
         pairs(m, Pure.AT_MATH_BIT_SHIFT_RIGHT, Pure.AT_LEGEND_LITE_BIT_SHIFT_RIGHT_AS_THE_DATABASE);
         m.put(FunctionId.of(Pure.RANGE__INTEGER_1__INTEGER_1__INTEGER_1), Pure.AT_LEGEND_LITE_RANGE_AS_THE_DATABASE.get(0));
         m.put(FunctionId.of(Pure.SLICE__T_MANY__INTEGER_1__INTEGER_1), Pure.AT_LEGEND_LITE_SLICE_AS_THE_DATABASE.get(0));
+        // a String property mapped to a column of another kind (the honest-verdicts build's part 2, M1, 2026-12-05; the
+        // user's ruling of that day, each edition answers as its upstream does; the orchestrator's option A):
+        // legend-engine types the value String, casts it where the value is consumed (inside an expression, on a
+        // database that does not coerce) and leaves the raw cell at a projection's root (an integer over an INT
+        // column: tree.pure's [11, ...], testUnionForSQLQueryMerging.pure's 2222) -- the WIRE cast, the generic
+        // castAsDeclared; lite's and legend-pure's keep castAsDeclared(value), a real cast to the text the property holds
+        m.put(FunctionId.of(Pure.CAST_AS_DECLARED__ANY_01), FunctionId.of(Pure.CAST_AS_DECLARED__ANY_01__T_1));
+        // a String property read through a JOIN from a column of another kind (the confirming audit's S4, 2026-12-05;
+        // RULINGS item 17): legend-engine's own SQL reads the column bare there (testUnionForSQLQueryMerging.pure's
+        // golden) -- the generic typeAsDeclared, the type alone; lite's and legend-pure's keep typeAsDeclared(value), a
+        // real cast to the text the property holds
+        m.put(FunctionId.of(Pure.TYPE_AS_DECLARED__ANY_01), FunctionId.of(Pure.TYPE_AS_DECLARED__ANY_01__T_1));
         return java.util.Collections.unmodifiableMap(m);
     }
 

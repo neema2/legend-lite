@@ -1123,11 +1123,24 @@ final class Typer {
             case CAST, TO, TO_MANY -> CastChecker.check(this, af, env);
             // typeAsDeclared: the MAPPING-side type assertion (engine
             // parity — the engine types binding reads by the DECLARED
-            // property and never casts the SQL). Shape (value, @Type);
+            // property and never casts the SQL). Shape (value, @Type):
             // types as the annotation, KEEPS the value's multiplicity,
-            // lowers to the value unchanged (Scalars passthrough).
+            // lowers to the value unchanged (Scalars passthrough). The
+            // one-argument forms, castAsDeclared(value) and
+            // typeAsDeclared(value), are a String target's own overloads,
+            // given their function by the code's edition (below).
             case TYPE_AS_DECLARED, CAST_AS_DECLARED -> {
                 Application ta = checkGeneric(af, env);
+                if (ta.args().size() == 1) {
+                    // the String target, castAsDeclared(value) or typeAsDeclared(value) (the honest-verdicts build's
+                    // part 2 and its confirming audit's S4, 2026-12-05): a call of its own overload, which the code's
+                    // edition gives its function (doorsOwn); the node is the function chosen
+                    // (CastChecker.declaredText)
+                    ExprType text = new ExprType(com.legend.compiler.element.type.Type.Primitive.STRING,
+                            ta.args().get(0).info().multiplicity());
+                    yield CastChecker.declaredText(this, ta.args().get(0), doorsOwn(
+                            new com.legend.compiler.spec.typed.TypedNativeCall(ta.chosen(), ta.args(), text)), af);
+                }
                 if (ta.args().size() != 2
                         || !(ta.args().get(1) instanceof
                                 com.legend.compiler.spec.typed.TypedTypeRef tr)) {
@@ -1140,12 +1153,10 @@ final class Typer {
                     // a WIRE-flagged cast: every TypedCast consumer rides
                     // it unchanged; only the lowering treats it specially
                     yield new com.legend.compiler.spec.typed.TypedCast(
-                            ta.args().get(0), tr.target(), out, true);
+                            ta.args().get(0), tr.target(), out, ta.chosen().id());
                 }
-                var callees = model().findFunction(
-                        "meta::legend::lite::typeAsDeclared");
                 yield new com.legend.compiler.spec.typed.TypedNativeCall(
-                        callees.get(0),
+                        ta.chosen(),
                         List.of(ta.args().get(0)), out);
             }
             case MATCH -> MatchChecker.check(this, af, env);

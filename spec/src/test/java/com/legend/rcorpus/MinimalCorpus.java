@@ -85,7 +85,11 @@ public final class MinimalCorpus {
     /** ACCEPTED = a DECIDED divergence (USER, 2026-09-08): the test fails,
      * the failure carries the register's witness, and the trace bucket says
      * why the engine's golden is not the spec; never a pass, never hidden. */
-    public enum Status { PASS, FAIL, SKIPPED, ACCEPTED }
+    /** UNWITNESSED (the honest-verdicts build's part 4, T3, 2026-12-05; the user's ruling of that day, "reported as
+     * unwitnessed, apart from passes, in the harness's own score"): the body passed, and every assert that judged it
+     * was a rows leg the referee matched EMPTY AGAINST EMPTY -- true, but it witnesses only that our SQL ran. The
+     * harness's own score, never the test runner's status. */
+    public enum Status { PASS, FAIL, SKIPPED, ACCEPTED, UNWITNESSED }
 
     /** What a PASS proves (Phase 0.7, audit §3's ladder), derived from the
      * verdict log the runner reports for the test — never from reading its
@@ -696,6 +700,11 @@ public final class MinimalCorpus {
             boolean other = r.verdicts().stream().anyMatch(v -> v.refereeOutcome() == null);
             System.out.println("[corpus2] empty-match-only " + t.fqn() + " " + r.status() + " refereed=" + refereed
                     + (other ? " +other-verdicts" : ""));
+            if (!other && r.status() == PureTestRunner.Status.PASS) {
+                // no verdict but empty rows matched empty: a pass that witnesses nothing, its own count (T3)
+                return new Result(t.fqn(), Status.UNWITNESSED, r.verdictCount(),
+                        "every rows leg matched empty against empty (" + refereed + ")");
+            }
         }
         return switch (r.status()) {
             case FAIL -> new Result(t.fqn(), Status.FAIL, r.verdictCount(), r.reason());

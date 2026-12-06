@@ -54,7 +54,7 @@ public class MinimalCorpusTest {
      * an action never reads what it writes: these files are no classpath resources. The other rcorpus files are
      * POLICY (allowances, reasons, ceilings, shrink-only work lists) and stay hand-owned with dated rows. */
     private static final Set<String> MEASURED = Stream.of(TestBackends.platform(), RefereeBackend.instance())
-            .flatMap(lane -> Stream.of("fail-roster", "skipped-roster", "unordered-register")
+            .flatMap(lane -> Stream.of("fail-roster", "skipped-roster", "unordered-register", "unwitnessed-roster")
                     .map(kind -> "/rcorpus/" + lane.name() + "-" + kind + ".txt"))
             .collect(java.util.stream.Collectors.toUnmodifiableSet());
 
@@ -108,9 +108,13 @@ public class MinimalCorpusTest {
     /** The SKIPPED rosters (Phase 0.3): tests whose program reaches no
      * verdict function and that adjudicated none — never a pass. */
     /** ACCEPTED DIVERGENCES (batch 144, USER-decided 2026-09-08): one row per
-     * lane and test — {@code fqn ||| bucket ||| witness}; the failure must
-     * carry the witness or the row is an ordinary FAIL (the divergence
-     * changed: re-decide); a row that stops failing is GAINED (trim it).
+     * lane and test — {@code fqn ||| bucket ||| witness}; the failure's whole
+     * message, normalized ({@link #pinnedMessage}), must BE the witness, or the
+     * row is an ordinary FAIL (the divergence changed: re-decide); a row that
+     * stops failing is GAINED (trim it). (Until the honest-verdicts build's
+     * part 3, 2026-12-05, the witness was a fragment the message had to
+     * contain: 36 of DuckDB's 50 fragments were the golden's half alone, so any
+     * other wrong answer of ours would have been accepted.)
      * Six sqlstring rows restored/added by the user's ruling of 2026-11-19 ~20:35, under batch 144 of 2026-09-08 (the
      * stage-A batch, A2 + A5 + A4): rung 2a's (7dfbdf601) four removed rows back verbatim -- DuckDB's testHashFunctions,
      * testToSQLStringForTDSStringJoin and testToSqlGenerationFirstDayOfWeek, H2's testToSQLStringForTDSStringJoin --
@@ -182,6 +186,8 @@ public class MinimalCorpusTest {
         List<String> fail = new ArrayList<>();
         List<String> skipped = new ArrayList<>();
         List<String> accepted = new ArrayList<>();
+        // the passes that witness nothing (the honest-verdicts build's part 4, T3): every rows leg empty on both sides
+        List<String> unwitnessed = new ArrayList<>();
         // a lane on another database (not a reference lane) accepts nothing the reference lanes accept: its
         // failures are its own, held to its own roster below
         java.util.Map<String, String[]> acceptedRegister = !LaneHolder.LANE.reference() ? new java.util.HashMap<>()
@@ -244,13 +250,15 @@ public class MinimalCorpusTest {
                 }
                 String[] acc = acceptedRegister.get(r.fqn());
                 if (acc != null && r.status() == MinimalCorpus.Status.FAIL) {
-                    r = r.reason().contains(acc[1])
+                    // the failure's WHOLE message, OUR side included, is the witness (the honest-verdicts build's part 3,
+                    // T4, 2026-12-05): a fragment of the golden's half accepted any other wrong answer of ours
+                    r = witnessed(pinnedMessage(r.reason()), acc[1])
                             ? new MinimalCorpus.Result(r.fqn(), MinimalCorpus.Status.ACCEPTED,
                                     r.verdicts(), acc[0] + " :: " + r.reason())
                             : new MinimalCorpus.Result(r.fqn(), MinimalCorpus.Status.FAIL,
-                                    r.verdicts(), "accepted-divergence WITNESS MISSING ('"
-                                    + acc[1] + "') — the divergence changed, re-decide :: "
-                                    + r.reason());
+                                    r.verdicts(), "accepted-divergence WITNESS MISSING (the pinned message, '"
+                                    + acc[1] + "', is not the failure's: '" + pinnedMessage(r.reason())
+                                    + "') — the divergence changed, re-decide");
                 }
                 if (r.status() == MinimalCorpus.Status.PASS) {
                     strength.merge(r.strength().name()
@@ -262,6 +270,7 @@ public class MinimalCorpusTest {
                     case FAIL -> fail.add(r.fqn() + " :: " + r.reason());
                     case SKIPPED -> skipped.add(r.fqn() + " :: " + r.reason());
                     case ACCEPTED -> accepted.add(r.fqn() + " :: " + r.reason());
+                    case UNWITNESSED -> unwitnessed.add(r.fqn() + " :: " + r.reason());
                 }
                 elapsed.put(r.fqn(), (System.nanoTime() - tStart) / 1_000_000L);
                 java.util.Map<String, Long> originDelta = new java.util.TreeMap<>();
@@ -383,14 +392,17 @@ public class MinimalCorpusTest {
             System.out.println("[corpus2] statement-origin " + o.toLowerCase(java.util.Locale.ROOT)
                     + " tests=" + per.size() + " statements=" + sum + " top: " + top);
         }
-        System.out.println("[corpus2] pass=" + pass.size() + " fail=" + fail.size()
-                + " skipped=" + skipped.size() + " of " + ran.size() + " in "
+        System.out.println("[corpus2] pass=" + pass.size() + " unwitnessed=" + unwitnessed.size() + " fail="
+                + fail.size() + " skipped=" + skipped.size() + " of " + ran.size() + " in "
                 + (System.nanoTime() - t0) / 1_000_000_000L + "s");
         for (String f : fail) {
             System.out.println("[corpus2] FAIL " + f);
         }
         for (String k : skipped) {
             System.out.println("[corpus2] SKIP " + k);
+        }
+        for (String u : unwitnessed) {
+            System.out.println("[corpus2] UNWITNESSED " + u);
         }
         // the referee's own roster: row verdicts by kind and the decline
         // buckets — DISPLAYED, no verdict flows through it
@@ -428,7 +440,7 @@ public class MinimalCorpusTest {
         }
         System.out.println("[corpus2] inert-setups=" + corpus.inertSetups().size());
         // every measured roster written before the first assertion below, so a failing check never leaves one unwritten
-        writeMeasured(only, fail, skipped);
+        writeMeasured(only, fail, skipped, unwitnessed);
         if (only.isEmpty()) {
             org.junit.jupiter.api.Assertions.assertEquals(INERT_SETUPS, corpus.inertSetups().size(),
                     "inert setups (the platform says the body has no effects) moved:"
@@ -437,6 +449,7 @@ public class MinimalCorpusTest {
         }
         pinRoster(only, ran, fail, "fail", laneFile("fail-roster"), true);
         pinRoster(only, ran, skipped, "skipped", laneFile("skipped-roster"), false);
+        pinRoster(only, ran, unwitnessed, "unwitnessed", laneFile("unwitnessed-roster"), false);
         pinRoster(only, ran, accepted, "accepted", laneFile(ACCEPTED), false);
         java.util.Map<String, Integer> acceptedByBucket = new java.util.TreeMap<>();
         for (String a : accepted) {
@@ -928,6 +941,38 @@ public class MinimalCorpusTest {
                 + " oracle=h2-mirror");
     }
 
+    /** An accepted failure's message as its roster row pins it (the honest-verdicts build's part 3, T4, 2026-12-05): the
+     *  failure's whole message, both its sides, with what changes from run to run normalized away -- an interpreter's
+     *  per-run object ids ({@code @_0030heh}) and an execution's id -- and its line breaks, each with the frame's
+     *  indentation around it, written {@code <NL>} so the row is one line. White space inside a line is kept, so two
+     *  answers that differ only there (a {@code | |} cell) still differ (the audit's 1e, 2026-12-05: until then every
+     *  run of white space collapsed to one space). */
+    static String pinnedMessage(String reason) {
+        return reason.strip().replaceAll("@_[0-9a-z]+", "@_")
+                .replaceAll("[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", "<id>")
+                .replaceAll("[ \\t]*(\\r\\n|\\r|\\n)[ \\t]*", "<NL>");
+    }
+
+    /** A witness whose actual is lite's own generated SQL text: the pinned message ends {@code actual: <lite's SQL
+     *  text>}, so the row pins upstream's side and the kind of the difference, never our SQL's spelling, which is no
+     *  promise (the audit's S5, 2026-12-05; AGENTS.md: SQL text staying the same is not a goal; register S193). */
+    static final String OUR_SQL_TEXT = "actual: <lite's SQL text>";
+
+    /** Whether the failure's pinned message is the row's witness: equal, or, for a witness ending in
+     *  {@link #OUR_SQL_TEXT}, equal up to its actual, which is lite's own SQL (a query: {@code WITH} or
+     *  {@code SELECT}). */
+    static boolean witnessed(String pinned, String witness) {
+        if (!witness.endsWith(OUR_SQL_TEXT)) {
+            return pinned.equals(witness);
+        }
+        String upstream = witness.substring(0, witness.length() - OUR_SQL_TEXT.length());
+        if (!pinned.startsWith(upstream + "actual: \"") || !pinned.endsWith("\"")) {
+            return false;
+        }
+        String ours = pinned.substring(upstream.length() + "actual: \"".length());
+        return ours.regionMatches(true, 0, "WITH ", 0, 5) || ours.regionMatches(true, 0, "SELECT ", 0, 7);
+    }
+
     /** The accepted-divergence register: {@code fqn -> {bucket, witness}}. */
 
     private static java.util.Map<String, String[]> readAccepted(String resource) throws IOException {
@@ -1001,7 +1046,7 @@ public class MinimalCorpusTest {
      *  skipped rosters and its unordered-chain register (the engine-order register went with the scan-order
      *  imitation, 2026-11-30, part B's B9). Sorted names, LF line ends on every platform (the committed copies are LF;
      *  the diff test compares bytes). */
-    private static void writeMeasured(String only, List<String> fail, List<String> skipped)
+    private static void writeMeasured(String only, List<String> fail, List<String> skipped, List<String> unwitnessed)
             throws IOException {
         String out = System.getProperty("rcorpus.measured.out", "").trim();
         if (out.isEmpty() || !only.isEmpty()) {
@@ -1016,6 +1061,7 @@ public class MinimalCorpusTest {
         }
         writeRoster(out, lane + "-fail-roster.txt", fail);
         writeRoster(out, lane + "-skipped-roster.txt", skipped);
+        writeRoster(out, lane + "-unwitnessed-roster.txt", unwitnessed);
         writeRoster(out, lane + "-unordered-register.txt", unordered);
     }
 

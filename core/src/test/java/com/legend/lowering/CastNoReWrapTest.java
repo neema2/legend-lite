@@ -29,7 +29,7 @@ class CastNoReWrapTest {
         Type any = new Type.ClassType(PlatformTypes.ANY);
         return new TypedCast(
                 new TypedVariable("v", new ExprType(variant, m)),
-                any, new ExprType(any, m), false);
+                any, new ExprType(any, m), TypedCast.PURE_CAST);
     }
 
     @Test
@@ -39,7 +39,7 @@ class CastNoReWrapTest {
         Type variant = new Type.ClassType(PlatformTypes.VARIANT);
         Type nil = new Type.ClassType(PlatformTypes.NIL);
         TypedCast c = new TypedCast(new TypedVariable("v", new ExprType(nil, new Multiplicity.Bounded(0, 0))),
-                variant, new ExprType(variant, new Multiplicity.Bounded(0, 0)), false);
+                variant, new ExprType(variant, new Multiplicity.Bounded(0, 0)), TypedCast.PURE_CAST);
         SqlExpr.Cast cast = assertInstanceOf(SqlExpr.Cast.class,
                 CastPolicy.lower(c, new SqlExpr.NullLit(), false));
         assertSame(SqlType.Scalar.JSON, cast.target());

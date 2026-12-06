@@ -17,6 +17,7 @@ load("//tools/postgres:defs.bzl", "EMBEDDED_POSTGRES_COMPATIBLE")
 _MEASURED_ROSTERS = ["src/test/resources/rcorpus/%s-%s.txt" % (lane, m) for lane in ("duckdb", "h2") for m in (
     "fail-roster",
     "skipped-roster",
+    "unwitnessed-roster",
     "unordered-register",
 )]
 

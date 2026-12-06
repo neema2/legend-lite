@@ -1204,7 +1204,7 @@ public final class Pipelines {
             case TypedCast c ->
                     new TypedCast(
                             rewriteRowReads(c.source(), rowVar, prefixes, stripped, varRewrite),
-                            c.target(), c.info(), c.wire());
+                            c.target(), c.info(), c.function());
             case TypedTypeRef ignored -> n;
             // CORRELATED SCALAR SUBQUERY in condition position (the
             // parentNavCondReads emission: LIMIT-1 over project over
@@ -1314,7 +1314,7 @@ public final class Pipelines {
             case TypedCast c ->
                     new TypedCast(
                             prefixColumns(c.source(), rowVar, colPrefix, varRewrite),
-                            c.target(), c.info(), c.wire());
+                            c.target(), c.info(), c.function());
             case TypedCString ignored -> n;
             case TypedCInteger ignored -> n;
             case TypedCFloat ignored -> n;

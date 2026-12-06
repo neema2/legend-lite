@@ -146,8 +146,11 @@ class JavaEvalLedgerTest {
             // it, json-simple's typing of each value, beside the TDS text crossing it is measured against; one of the
             // two is deleted with the switch); 428 -> 418 (2026-10-28, the switch: the TDS text's wrapper,
             // createTDSResult, deleted; the engine's crossing is the one that stays); 418 -> 417 (2026-10-29, S1.4's
-            // correction: the written-precision fact read off the plan column in place of two slot-spelling matches)
-            Map.entry("pct/src/test/java/org/finos/legend/lite/pct/extension/ValueBridge.java", 417),
+            // correction: the written-precision fact read off the plan column in place of two slot-spelling matches);
+            // 417 -> 425 (2026-12-06, step 1, honest verdicts, PR #151: each instance of a class-typed answer recorded by
+            // value for the identity tests' pins, IdentityPins/ReturnedInstances; test observation, nothing evaluated;
+            // the user's word, 2026-12-06: "Raise value bridge yes")
+            Map.entry("pct/src/test/java/org/finos/legend/lite/pct/extension/ValueBridge.java", 425),
             // (core/src/main/java/com/legend/edge/ -- the legacy plan printer, 748 -- left 2026-12-04 with legend-engine's
             // plan text for tests, build 3 of the one-edition program, the user's ruling "Okay we can delete the second
             // PlanGen"; a guard moving down only, its file deleted)

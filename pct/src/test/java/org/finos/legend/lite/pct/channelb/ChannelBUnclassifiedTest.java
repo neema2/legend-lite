@@ -151,7 +151,8 @@ class ChannelBUnclassifiedTest {
 
         // the EXACT gate (2026-11-03): no failure on the reference lane -- every test passes; a failure joins a
         // ledger only with a dated reason (ChannelBLedger)
-        ChannelBLedger.judge("Unclassified", out, ChannelBLedger.of(
-                org.finos.legend.lite.pct.extension.PctBackend.name(), "Unclassified"));
+        // the reference lane's rows, judged as its lane is (whole unless it is on NotPinnedYet)
+        String lane = org.finos.legend.lite.pct.extension.PctBackend.name();
+        ChannelBLedger.judge("Unclassified", out, ChannelBLedger.of(lane, "Unclassified"), lane);
     }
 }
