@@ -96,7 +96,7 @@ Of the 11 named methods, 9 compare bookkeeping (sizes, dashes, tags, the one Boo
 | ID | file:line | What | Rule | Fix |
 |---|---|---|---|---|
 | H1 | `compat/HarnessDoor.java:55, 64` (`JudgeMode.HOST`); `compat/HostJudgeAlone.java:24` | Every compatibility verdict is the host's | Tenet 5: "Compatibility uses the host judge alone" | none |
-| H2 | `testdoor/ExecuteOptions.java:32` (`PlanningOptions.JudgeMode.HOST` in `NONE`) | **Lite's own tests built on `ExecuteOptions.NONE` are host-judged alone.** 23 files in `core` and `test-runner` name `ExecuteOptions.NONE` (grep, measured). Lite's harness door defaults to BOTH (`HarnessDoor.java:46`) | **none.** Tenet 5 says "Two judges in the product" | S: default to BOTH. May expose disagreements between the judges |
+| H2 | `testdoor/ExecuteOptions.java:32` (`PlanningOptions.JudgeMode.HOST` in `NONE`) | *Corrected by M2: the judge matrix runs the judged packages under DATABASE and BOTH; 6 test methods stay host-alone.* **Lite's own tests built on `ExecuteOptions.NONE` are host-judged alone.** 23 files in `core` and `test-runner` name `ExecuteOptions.NONE` (grep, measured). Lite's harness door defaults to BOTH (`HarnessDoor.java:46`) | **none.** Tenet 5 says "Two judges in the product" | S: default to BOTH. May expose disagreements between the judges |
 | H3 | `testplan/DatabaseAsserts.java:350-352` (null when `beforeTheArm() != null`), then `:266-269` "host-step", run at `testexec/TestRun.java:163` | Inside a database-judged plan, such an `assertError` is judged by the host alone. This contradicts burndown §6 ("assertError ... the product's `==`") and its own strict line (`:263-264`) | S135 / N3, ambiguous | S: refuse by name, or plan `raisedAs`. Could move verdicts |
 | H5 | `testplan/HostJudge.java:97-127` (`readerGap`, `sameElementsGap`, `containsGap`) | The inverse: on these shapes the host reads the PRODUCT's comparison, so no independent host judge | F3, the user: "okay" | M: grow the host's readers |
 | H6 | `testplan/HostSides.java:199` (`writable`) | Non-cell sides (instances, `Any`, List/Pair/Map, `Result`, type variables), effects, frames, prints and graphs stay on the judge's road | Piece 2A's second audit's fix 2 (2026-12-06); **no user ruling** | L: see F1 |
@@ -417,6 +417,98 @@ target's database. Read at beb80345:
 2. **A connection declared as one database with H2-written setup text is sent as written.** An example is
    `LocalH2 { testDataSetupSqls }` under `type: DuckDB`. `writtenFor` is the DECLARED type, so this is consistent
    with D2 ("written in the database the connection declares"). How many models do this is NOT measured.
+
+## The three items measured (2026-12-06, the same day)
+
+**How.** Print-only probes (never committed) were added in three places:
+- `HostSides.writable`: the cause, or "written";
+- `HostSides`' planning loop: a side never asked, where `written` is false;
+- `TestPlanner.plan`: the judge mode.
+
+Each line was keyed by `legend.test.current`. The probe printed each key of `RefereeVerify.LENIENCY_CENSUS` too.
+
+**Run on `88ad08d1`:** `bazel test //test-runner:runner_tests`, the seven `runner_tests_*_judge_database` lanes,
+`//pct:pct_channel_b` (legend-pure's edition and lite's) and `//spec:corpus_duckdb`. **37 of 37 targets pass.** The
+corpus summary line reads `pass=2207 unwitnessed=75 fail=276 skipped=5 of 2613 in 160s`.
+
+The lists are beside this file:
+- `writable-causes-by-body.tsv`;
+- `runner-judge-modes-by-test.tsv`;
+- `corpus-duckdb-leniency-by-test.txt`;
+- `corpus-duckdb-empty-match-only.txt`;
+- `corpus-duckdb-unwitnessed.txt`.
+
+### M1. `HostSides.writable`: bodies by cause
+
+A body counts once under each cause any of its sides takes. "Not asked" is a side planned with `written` false (a
+branch's side, the assert inside an `assertError`).
+
+| Lane | Bodies with a side | Written (some side) | Kept on the judge's road (any side) | Instances | Identity (instances) | A print or a graph | Message's literals joined | Not asked | `at` | Effect | A frame run |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Corpus, DuckDB | 2,540 | 2,416 | **1,305** | 259 | 188 | **788** | 78 | 2 | 3 | 3 | 1 |
+| PCT channel B, legend-pure's edition | 1,244 | 1,171 | **617** | 108 | 64 | **423** | 0 | 22 | 0 | 0 | 0 |
+| PCT channel B, lite's edition | 1,227 | 1,154 | **194** | 108 | 64 | 0 | 0 | 22 | 0 | 0 | 0 |
+| Test runner's own tests, host lanes (test METHODS, not bodies) | 72 | 54 | 39 | 12 | 26 | 0 | 5 | 4 | 0 | 0 | 1 |
+
+**What it says:**
+- **The print or graph cause dominates at the compatibility doors.**
+  - In the corpus, 788 bodies, about 31% of those with a side.
+  - In PCT B, 423 bodies in legend-pure's edition, and none in lite's.
+  - The print rule rules the print half. The graph half (cause G) is not split out here.
+- **Instances, with or without identity, are the cause on every door, lite's own included.** 172 bodies in PCT B
+  (both editions alike), 447 in the corpus.
+  - They have no product meaning yet (H6/F1).
+  - They are the largest cause where the print rule does not apply.
+- **The message join (Q-D, ruled) reaches 78 corpus bodies.**
+- **`at`, the effect cause and the frame run are rare:** 3, 3 and 1 corpus bodies.
+
+### M2. Lite's tests judged by the host alone (`ExecuteOptions.NONE`)
+
+**Correction to H2.** `ExecuteOptions.NONE` does default to HOST (`ExecuteOptions.java:32`). But the test door's
+helper reads `-Dlegend.test.judge` (`test-runner/src/test/java/com/legend/testing/Program.java:56, 63, 70-71`). The
+JUDGE MATRIX (`test-runner/BUILD.bazel`, `runner_tests_<pkg>_judge_{database,both}`: the asserts-as-plan-nodes
+program, step 7, 2026-11-04) runs the judged packages again under DATABASE and under BOTH.
+
+- **Measured.** Of the 114 test methods of the test runner's tests that planned a body (the host lanes and the
+  database lanes together), **108 are planned under another judge on some lane, and 6 under the host alone everywhere:**
+  - `CatalogOnEveryDatabaseProgramTest#aStatementReadingTheStoreAloneIsRoutedToTheCatalogBesideItsBody`
+  - `CatalogOnEveryDatabaseProgramTest#aUsersTableNamedAsAnyMetamodelTableIsTheUsers`
+  - `CatalogPreloadTest#theOneModelsCatalogIsMadeOnce_itsBodiesReadIt_andEveryMistakeIsRefusedByTheCatalogsName`
+  - `PureTestRunnerTest#discoversAndRunsAUsersTests`
+  - `TestDoorTest#aTestPlanCarriesTheBodysFactsAsTheDoorStatesThem`
+  - `WeekStartTest#firstDayOfWeekIsTheMondayOnEveryDatabase`
+- The packages `catalogpreload`, `test`, `ladder` and `executionplan` have no judge lane.
+- PCT channel B in lite's edition plans every body under HOST, DATABASE and BOTH: 1,249, 1,232 and 1,249 plans by
+  suite totals.
+- **Two caveats.**
+  - The matrix's lanes are tagged `ci-linux-only`, so a local run of `runner_tests` judges by the host alone.
+  - The BOTH lanes were not run here, so whether every BOTH run agrees was not measured.
+  - `compatibility/test-runner`'s 19 files on `NONE` are compatibility's, host-alone by tenet 5. Not counted.
+- **H2 is reduced:** from "lite's own tests are host-judged alone" to "6 test methods, and the default where the
+  matrix does not run". Fix: S, as before.
+
+### M3. The corpus's 2-ULP, micro-floor and empty-match paths, by name (DuckDB)
+
+- **2-ULP (`float-2ulp`): 17 tests.**
+  - 14 are `calendarAggregations::test*Value`. **All 14 are on the fail roster anyway** (theme J, a Float's last digits
+    in a printed assert), so the leniency decides none of their verdicts.
+  - **3 pass with it:** `groupBy::testGroupByWithWavgAggregation`, `tds::groupBy::testGroupByWithWavgAggregation`,
+    `tds::groupBy::testGroupByWithMultipleWavgAggregation`.
+- **Micro-floor: 7 tests, all passing.**
+  - `dates::adjust::testAdjustWithMicroseconds`, `filter::lessThan::testLessThan`,
+    `filter::lessThanEqual::testLessThanEqual`, `function::atan2::testFilterUsingArcTan2Function`,
+    `function::sign::testFilterUsingSignFunction`, `function::sqrt::testFilterUsingSqrtFunction`,
+    `function::testFilterUsingQuarterNumberFunction`.
+  - So **10 passing tests rest on a leniency with no register row** (section 2.3). These 10 are the answers that
+    deleting them, or ruling them, would move.
+- **Empty against empty: 114 tests, every one PASS.** 39 of them have other verdicts too.
+  - **75 have nothing else. Since T3 they are no longer counted as passes: the corpus reports them as `UNWITNESSED`**
+    (`MinimalCorpus.java:698-704`; the run's line `unwitnessed=75`).
+  - The census's earlier "75 pass on empty against empty alone" is therefore already out of the pass count. What
+    remains is that they witness nothing.
+  - By package, the largest groups: `relational::validation::tests::milestoning` 12;
+    `aggregationAware::testRewrite::objectGroupBy` 9; `executionPlan::tests` 9; `dates::firstDay` 7;
+    `milestoning::businessdate` 7; `postProcessor::filterPushDown` 6.
 
 ## A proposed order of work
 
