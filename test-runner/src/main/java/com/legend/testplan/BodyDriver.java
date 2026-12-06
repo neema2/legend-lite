@@ -73,7 +73,7 @@ public final class BodyDriver {
          *  options' features), a fresh trace, no batch. */
         static ExecEnv of(ModelContext ctx, @com.legend.base.Nullable String runtimeFqn,
                 com.legend.sql.dialect.SqlDialect dialect, PlanningOptions options) {
-            return new ExecEnv(com.legend.planner.PlanEnv.of(ctx, runtimeFqn, dialect, options.style(),
+            return new ExecEnv(com.legend.planner.PlanEnv.of(ctx, runtimeFqn, dialect,
                     options.features())
                             .withOptions(options.options()),
                     JudgePlans.target(com.legend.Compiler.executesOn(ctx, runtimeFqn), dialect),
@@ -157,9 +157,12 @@ public final class BodyDriver {
             }
             com.legend.executionplan.@com.legend.base.Nullable DatabaseType from = besideCatalog(target);
             com.legend.executionplan.@com.legend.base.Nullable DatabaseType to = besideCatalog(other);
-            com.legend.planner.PlanEnv p = from == to ? plan : plan.withDialect(options.style().dialect(
-                    to != null ? com.legend.planner.ConnectionPlans.model(to)
-                            : com.legend.Compiler.executesOn(ctx(), runtimeFqn()).type()));
+            // the database beside, on the session settings of the body's connection (2026-12-06: a planning option's
+            // style until then)
+            com.legend.database.Target bodys = com.legend.Compiler.executesOn(ctx(), runtimeFqn());
+            com.legend.planner.PlanEnv p = from == to ? plan : plan.withDialect(com.legend.database.Databases.dialect(
+                    to != null ? com.legend.planner.ConnectionPlans.model(to) : bodys.type(),
+                    com.legend.database.Databases.settings(bodys.data())));
             return new ExecEnv(p, other, options, verdictBatch, failureMessage, verdictIds);
         }
 

@@ -175,7 +175,7 @@ class CoreContractLedgerTest {
     // interface's were, twoForm and objectReferenceConnection among them, planner.Edition's typedIn gone); the harness's
     // writers call the product's owner, Databases.dialect, not the style's PRODUCTS
     // 1,364 -> 1,363 (the audit of build 4 (one-edition program), 2026-12-04, a shrink: HarnessText's two constants one, HARNESS_CONNECTION, and EngineProjectAudience's
-    // BODY_STYLE gone -- one edge constant, PureText.EDGE_CONNECTION, read in their place)
+    // BODY_STYLE gone -- one edge constant, PureText.ENGINE_CONNECTION_DATA, read in their place)
     // 1,381 (build 1 at 71908c3), 1,363 (build 4) and 1,368 (build 3) -> 1,369 (2026-12-04, build 4 and build 1 merged
     // into build 3 of the one-edition program: the measured number on the merged tree, the three builds' moves
     // together; build 1's growth RULED by the user 2026-12-04, "Okay" (piece 1's batch 2, B2))

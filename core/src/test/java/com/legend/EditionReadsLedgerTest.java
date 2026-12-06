@@ -49,9 +49,9 @@ class EditionReadsLedgerTest {
             // (planner.Edition and planner.LiteEdition: deleted build 4 of the one-edition program, 2026-12-04 -- the edition the type-checker's alone, set by
             // the door, TypedQuery.inEdition; the style is connection data)
             // (lowering.EditionTable and LiteEditionTable: deleted 2026-12-02, the one-edition program's L4, census C17)
-            // PlanStyle counted until it is deleted (2026-12-06: its relabel as connection data dropped, the user's ruling
-            // "agree on b - lets delete the code and remove that  from going through all the pipleine at all!")
-            "com.legend.database.PlanStyle",
+            // (com.legend.database.PlanStyle: counted until it was deleted, 2026-12-06 -- the user's ruling "agree on b - lets
+            // delete the code and remove that  from going through all the pipleine at all!"; its connection data is the
+            // connection's own since, model.ConnectionData, read by the dialect: deleted, not relabelled)
             "com.legend.compiler.spec.CrossTypeRule",
             // the edition package's two classes the planner, the resolver and the inliner call after the type-checker
             // (B1a, 2026-12-06: uncounted until then, row 1.1 of the one-edition list of record; the theme-E spike's
@@ -177,7 +177,7 @@ class EditionReadsLedgerTest {
             // the SQL-text arm installed in a run's options by the door definition, never asked of a style)
             // (edge.PureText -> database.PlanStyle.PRODUCTS, 1: grown with build 4 of the one-edition program, 2026-12-04,
             // pending the user's word, and gone with the setup-SQL build, 2026-12-05, the writers deleted; a down move)
-            // + (build 4 of the one-edition program, 2026-12-04: legend-engine's connection data made as a value, PureText.EDGE_CONNECTION = new PlanStyle(...) -- until then three anonymous styles PureText implemented, whose own answers this ledger did not count; GROWN, pending the user's word)
+            // + (build 4 of the one-edition program, 2026-12-04: legend-engine's connection data made as a value, PureText.ENGINE_CONNECTION_DATA = new PlanStyle(...) -- until then three anonymous styles PureText implemented, whose own answers this ledger did not count; GROWN, pending the user's word)
             // (edge.PureText -> database.PlanStyle.facet, 2: the style's facet deleted (2026-12-03, the one-edition program's L7, census C07a and C07b, the user's "Yes to the first two": the plan texts are
             // answered after inlining by the step the harness's door installs, planner.AfterInlining); a down move)
             // (edge.PureText -> database.PlanStyle.graphKeyDate and graphKeyString, 2 each: the style's graph keys deleted 2026-12-03, the one-edition program's L7, census C06, the user's rulings of that day: a key with arguments is the property call as Pure writes it on every door, and legend-engine's presenter re-spells it, edge.Presenter#engineKeys; a down move)

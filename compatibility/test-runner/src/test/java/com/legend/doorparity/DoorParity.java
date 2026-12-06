@@ -7,7 +7,7 @@ import com.legend.testdoor.ExecuteOptions;
 import com.legend.testdoor.TestExecution;
 import com.legend.TypedQuery;
 import com.legend.base.Nullable;
-import com.legend.database.PlanStyle;
+import com.legend.model.ConnectionData;
 import com.legend.testexecutionplan.TestPlan;
 
 import java.util.ArrayList;
@@ -195,7 +195,9 @@ public final class DoorParity {
         } catch (RuntimeException e) {
             return new Result(test, Verdict.DOOR_REFUSES, List.of(), List.of(), List.of(), refusal(e));
         }
-        PlanStyle style = doorOptions.planning().style();
+        // the door's connection data, which its admitted body carries (2026-12-06: its options' style until then)
+        ConnectionData style = runtime == null ? ConnectionData.DECLARED
+                : com.legend.Compiler.executesOn(door.context(), runtime).data();
         Planned productPlan;
         String against = "";
         try {
@@ -203,7 +205,7 @@ public final class DoorParity {
         } catch (RuntimeException e) {
             // the product's planner refuses the door's body: the door's own query in the product's style
             try {
-                productPlan = planned(door, runtime, observedIn(doorOptions, style, ALL));
+                productPlan = planned(observedIn(door, style, ALL), runtime, doorOptions);
                 against = "against the door's query in the product's style (the product refuses: " + refusal(e) + ")";
             } catch (RuntimeException again) {
                 return new Result(test, Verdict.PRODUCT_REFUSES, List.of(), List.of(), List.of(), refusal(e));
@@ -215,7 +217,7 @@ public final class DoorParity {
         // the door's plan observed: its style rebuilt part by part, each its own
         Planned observedPlan;
         try {
-            observedPlan = planned(door, runtime, doorOptions.withStyle(observed(style, Set.of())));
+            observedPlan = planned(observedIn(door, style, Set.of()), runtime, doorOptions);
         } catch (RuntimeException e) {
             return new Result(test, Verdict.OBSERVER_MOVED, List.of(), doorPlan.texts(), List.of(), refusal(e));
         }
@@ -265,18 +267,18 @@ public final class DoorParity {
      *  {@code ENGINE_TEXT}, the SQL-text arm: gone with the arm, the one-seam program's build 1, 2026-12-04.) */
     static final Set<String> ALL = Set.of(DIALECT, CONNECTION);
 
-    /** {@code options} with the door's style observed, each part in {@code product} given the product's answer by the
+    /** {@code door} with the door's connection data observed, each part in {@code product} given the product's answer by the
      *  observer (the SQL-text arm left out of the options for its part until the one-seam program's build 1,
      *  2026-12-04). */
-    private static ExecuteOptions observedIn(ExecuteOptions options, PlanStyle style, Set<String> product) {
-        return options.withStyle(observed(style, product));
+    private static TypedQuery observedIn(TypedQuery door, ConnectionData style, Set<String> product) {
+        return door.withConnectionData(observed(style, product));
     }
 
     /** The door's plan with each part in {@code product} given the product's answer; a refusal as its own text. */
     private static Planned plannedOrRefused(TypedQuery door, @Nullable String runtime, ExecuteOptions options,
-            PlanStyle style, Set<String> product) {
+            ConnectionData style, Set<String> product) {
         try {
-            return planned(door, runtime, observedIn(options, style, product));
+            return planned(observedIn(door, style, product), runtime, options);
         } catch (RuntimeException e) {
             String r = "<refused: " + refusal(e) + ">";
             return new Planned(r, List.of(r));
@@ -338,10 +340,10 @@ public final class DoorParity {
     /** A door's style, observed: everything its own but each part named in {@code product}, which takes the product's
      *  datum. Build 4, 2026-12-04: until then a style of its own that answered each question asked of it and recorded
      *  the two-forms asked; the style is data since, rebuilt here part by part. */
-    private static PlanStyle observed(PlanStyle base, Set<String> product) {
-        return new PlanStyle(product.contains(DIALECT) ? PlanStyle.PRODUCT.settings() : base.settings(),
-                product.contains(CONNECTION) ? PlanStyle.PRODUCT.objectReferenceConnection()
-                        : base.objectReferenceConnection());
+    private static ConnectionData observed(ConnectionData base, Set<String> product) {
+        return new ConnectionData(product.contains(DIALECT) ? ConnectionData.DECLARED.sessionSettings()
+                : base.sessionSettings(), product.contains(CONNECTION) ? ConnectionData.DECLARED.objectReferenceName()
+                        : base.objectReferenceName());
     }
 
     // (Watched, the door's edition or the product's in its place where the part EDITION was asked for: deleted

@@ -166,7 +166,7 @@ import java.util.function.Predicate;
  * audit, 2026-12-04): an {@code instanceof} or a cast of a PRODUCT implementation of a hook ({@code instanceof NoEdgeRun}:
  * only a class test is read on such a type); an identity written as {@code NONE.equals(x)} or
  * {@code Objects.equals(x, NONE)}; an identity with a named object whose type only HOLDS a hook (the guard's
- * branch's example, {@code PlanStyle.PRODUCT}, is gone from main with the setup-SQL build, PR #153). A PLACE is one class per hook type, but a place of the goal's spans several classes
+ * branch's example, {@code ConnectionData.DECLARED}, is gone from main with the setup-SQL build, PR #153). A PLACE is one class per hook type, but a place of the goal's spans several classes
  * across its hook types (under the proposal today the door's input two, the harness four), and a call moved into a
  * NESTED class of a place counts as at the place. THE METHOD LEVEL counts a class's call of its OWN method where the
  * edge overrides it (a template method: the product's renderer calling {@code raw}, the harness's override running
@@ -1736,7 +1736,7 @@ class OneSeamScoreboardTest {
                     new Kinded(DoorKind.EDITION, "the door's admit setting its code's edition, read by the type-checker's one reader (called by the edge alone)")),
             Map.entry("com.legend.TypedQuery.inEdition(com.legend.compiler.spec.edition.Edition) <- com.legend.edge.PureComparisons",
                     new Kinded(DoorKind.EDITION, "the door's admit setting its code's edition, read by the type-checker's one reader (called by the edge alone)")),
-            Map.entry("com.legend.database.PlanStyle.dialect(com.legend.model.ConnectionDefinition$DatabaseType) <- com.legend.edge.PureText",
+            Map.entry("com.legend.model.ConnectionData.dialect(com.legend.model.ConnectionDefinition$DatabaseType) <- com.legend.edge.PureText",
                     new Kinded(DoorKind.DATA, "the connection's database type: connection data, which the goal's table rules data, not a hook")),
             Map.entry("com.legend.error.ModelException.<init>(com.legend.error.LegendCompileException$Phase, java.lang.String) <- com.legend.compat.UpstreamTestBodies",
                     new Kinded(DoorKind.DATA, "the phase of an error the door raises: the record's own value, which the product spells; it branches on one phase in one place, never on the one the door passes (server.LiteV1Api#refusal reads PARSE; the door passes TYPE; the guard's second audit, 2026-12-04)")),

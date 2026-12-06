@@ -3,7 +3,7 @@
 
 package com.legend;
 
-import com.legend.database.PlanStyle;
+import com.legend.model.ConnectionData;
 import com.legend.error.NotImplementedException;
 import com.tngtech.archunit.core.domain.JavaClass;
 import com.tngtech.archunit.core.domain.JavaClasses;
@@ -205,9 +205,9 @@ class HookRulingTest {
      *  edge work in the product (EdgeOnlyMembersTest reads this list; its members are not counted). Each checked to hold
      *  no legend-engine logic in its body, and pinned with its reason. */
     static final Map<String, String> HOOK_ENTRIES = Map.ofEntries(
-            Map.entry("com.legend.Execution#runOnProjectDatabases(com.legend.TypedQuery, java.lang.String, java.lang.String, com.legend.database.PlanStyle, com.legend.result.Output)",
+            Map.entry("com.legend.Execution#runOnProjectDatabases(com.legend.TypedQuery, java.lang.String, java.lang.String, com.legend.model.ConnectionData, com.legend.result.Output)",
                     "2026-11-18: a hook entry -- the product's own pipeline handed a PlanStyle, no legend-engine logic in its body (the orchestrator's ruling (6))"),
-            Map.entry("com.legend.TypedQuery#projectPlan(java.lang.String, com.legend.database.PlanStyle)",
+            Map.entry("com.legend.TypedQuery#projectPlan(java.lang.String, com.legend.model.ConnectionData)",
                     "2026-11-18: a hook entry -- the product's own pipeline handed a PlanStyle, no legend-engine logic in its body (the orchestrator's ruling (6))"));
             // (PlanStyle#withWriters(PlanStyle$Writers), the style's hook entry, grown with build 4 of the one-edition
             // program, 2026-12-04, pending the user's word: gone with the setup-SQL build, 2026-12-05, the writers deleted; a down move)
@@ -296,7 +296,7 @@ class HookRulingTest {
                         .collect(java.util.stream.Collectors.joining(", "));
                 if (m.getName().equals(name) && sig.equals(params)) {
                     // a door's connection data (its writers too, from build 4 until the setup-SQL build, 2026-12-05 deleted them)
-                    found = java.util.Arrays.asList(m.getParameterTypes()).contains(com.legend.database.PlanStyle.class);
+                    found = java.util.Arrays.asList(m.getParameterTypes()).contains(com.legend.model.ConnectionData.class);
                 }
             }
             org.junit.jupiter.api.Assertions.assertTrue(found, entry + " is a public method taking a PlanStyle");
@@ -487,12 +487,12 @@ class HookRulingTest {
         // (a database's settings: the connection's data since P8 of the one-edition proof, 2026-12-02, no two-form kind;
         // the lowering's forms, LoweringForms, gone 2026-12-03 with the kind, census C12d -- an object reference's
         // connection is the door's connection data, the product's none and legend-engine's door its tests' declared one)
-        assertTrue(PlanStyle.PRODUCT.objectReferenceConnection().isEmpty(),
+        assertTrue(ConnectionData.DECLARED.objectReferenceName().isEmpty(),
                 "the product's object reference names no connection (register S362)");
-        assertTrue(com.legend.edge.PureText.EDGE_CONNECTION.objectReferenceConnection()
+        assertTrue(com.legend.edge.PureText.ENGINE_CONNECTION_DATA.objectReferenceName()
                         .startsWith("{\"_type\":\"RelationalDatabaseConnection\""),
                 "legend-engine's door names its tests' declared connection: "
-                        + com.legend.edge.PureText.EDGE_CONNECTION.objectReferenceConnection());
+                        + com.legend.edge.PureText.ENGINE_CONNECTION_DATA.objectReferenceName());
         // (VerdictWords' two forms -- lite's for the product, legend-pure's for the edge, one name in the plan -- went
         // 2026-11-21, item 3's S3: one catalog words every assert failure, so the style answers no words)
         // census J29's reads() went with A4 of the compatibility program (stage A ratified by the user 2026-11-19;
@@ -523,43 +523,9 @@ class HookRulingTest {
                 "the product's options carry the product's edge hook, never a null");
     }
 
-    /**
-     * NO PRODUCT DOOR IS PLANNED IN THE EDGE'S STYLE (census C1's 2c handover, the orchestrator's ruling of 2026-11-17).
-     * Where each door's style is chosen:
-     * <ul>
-     * <li>{@code Execution.run}/{@code runOnProjectDatabases} and {@code TypedQuery.executionPlan}/{@code projectPlan}:
-     * the overloads without a style plan with {@code PlanStyle.PRODUCT}; those taking one are called from the edge alone
-     * ({@code ArchitectureTest.onlyTheEdgeCallsTheSpellingDoors}, bitten by a planted caller);</li>
-     * <li>{@code TestExecution}'s doors: the style the caller's {@code ExecuteOptions} carry -- {@code NONE}'s is the
-     * product's, every derivation but {@code withStyle} keeps it (pinned here), and {@code withStyle} is a spelling door
-     * the edge alone calls (the same rule);</li>
-     * <li>the hosts (the server's runner, {@code ConnectionResolver}; the test runner {@code PureTestRunner}, whose
-     * options the caller hands it): no product class can name an edge style at all
-     * ({@code ArchitectureTest.noProductClassReachesTheEdge}, G5, and {@code theHostsDoorsReachNoEdge...}); the
-     * product's one style is {@code PlanStyle.PRODUCT}, every other implementer the edge's (pinned here).</li>
-     * </ul>
-     */
-    @Test
-    void noProductDoorIsPlannedInTheEdgesStyle() {
-        JavaClasses all = classes("legend.product.jars", "legend.edge.jars");
-        TreeSet<String> outsideTheEdge = new TreeSet<>();
-        for (JavaClass c : all) {
-            if (!c.isInterface() && c.isAssignableTo(PlanStyle.class.getName())
-                    && !inEdge(c.getPackageName())) {
-                outsideTheEdge.add(c.getName());
-            }
-        }
-        // the product's one style, PlanStyle.PRODUCT (an anonymous class of the interface)
-        assertEquals(new TreeSet<>(List.of(PlanStyle.PRODUCT.getClass().getName())), outsideTheEdge,
-                "a style outside the edge other than the product's own");
-        com.legend.testdoor.ExecuteOptions none = com.legend.testdoor.ExecuteOptions.NONE;
-        for (com.legend.testdoor.ExecuteOptions derived : List.of(none,
-                none.withJudgeMode(com.legend.testplan.PlanningOptions.JudgeMode.DATABASE),
-                none.withFeatures(java.util.Set.of()), none.withOptions(java.util.Set.of()),
-                none.judgedAs(none))) {
-            assertTrue(derived.planning().style() == PlanStyle.PRODUCT, "a derivation left the product's style");
-        }
-    }
+    // (noProductDoorIsPlannedInTheEdgesStyle, the product's one style and the derivations that kept it: deleted
+    // 2026-12-06 with PlanStyle -- a door's connection data rides with its body's connections, TypedQuery.withConnectionData,
+    // and the options carry none)
 
     /** (b): the product's style refuses each way of reaching the hook, by name, pointing to the edge. For a facet hook,
      *  one ask per hook stands for every way (J16 of the edge audit, 2026-11-18): each product way to one is a pinned

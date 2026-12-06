@@ -37,9 +37,10 @@ public final class Lowered {
     /** {@link #lower(TypedQuery, String, boolean)} planned under {@code style} (the audit's J3, 2026-11-17: a root's
      *  form is the style's, {@code LoweringForms#executeValues}). */
     public static Compiler.LoweredQuery lower(TypedQuery query, String runtime, boolean streaming,
-            com.legend.database.PlanStyle style) {
-        QueryDoor.refuseRawSql(query);
-        ProductStatements.Statement s = ProductStatements.prepare(query, query.body(), runtime, null, Set.of(), style);
+            com.legend.model.ConnectionData data) {
+        QueryDoor.refuseRawSql(query.withConnectionData(data));
+        ProductStatements.Statement s = ProductStatements.prepare(query.withConnectionData(data), query.body(), runtime,
+                null, Set.of());
         Prepared.Planned p = ProductStatements.planned(s);
         return new Compiler.LoweredQuery(ProductStatements.lower(query, p, streaming, List.of(),
                 new ObjectSites()), p.body().get(p.body().size() - 1), query.context());
@@ -50,8 +51,7 @@ public final class Lowered {
             List<SqlExpr.PlanParam> slots, Set<Feature> features) {
         // the product's raw-SQL refusal first, as its doors and the seed's entry refuse (the C4 audit's M5, 2026-11-13)
         QueryDoor.refuseRawSql(query);
-        ProductStatements.Statement s = ProductStatements.prepare(query, query.body(), runtime, null, features,
-                com.legend.database.PlanStyle.PRODUCT);
+        ProductStatements.Statement s = ProductStatements.prepare(query, query.body(), runtime, null, features);
         Prepared.Planned p = ProductStatements.planned(s);
         return new Compiler.LoweredQuery(ProductStatements.lower(query, p, streaming, slots,
                 new ObjectSites()), p.body().get(p.body().size() - 1), query.context());

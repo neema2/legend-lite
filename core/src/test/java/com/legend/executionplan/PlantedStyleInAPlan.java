@@ -14,7 +14,7 @@ public final class PlantedStyleInAPlan {
     }
 
     /** The defect the rule refuses: a plan holding the door's style. */
-    public static String carried(com.legend.database.PlanStyle style) {
+    public static String carried(com.legend.model.ConnectionData style) {
         return String.valueOf(style);
     }
 }

@@ -38,7 +38,7 @@ class SystemEditionReadsLedgerTest extends EditionReadsLedgerTest {
             Map.entry("testplan.SeedSqlForms -> testplan.UpstreamPlans.engineSeedSqlFromRecords", 1),
             // (testplan.TestPlanner -> testplan.UpstreamPlans.afterInlining, 1, the step after inlining the test planner
             // installed: gone 2026-12-04 with the step, build 3 of the one-edition program's commit Z; a down move)
-            // (testplan.TestPlanner -> database.PlanStyle.PRODUCT, 1: the judge's link to the audience, census C26,
+            // (testplan.TestPlanner -> database.ConnectionData.DECLARED, 1: the judge's link to the audience, census C26,
             // deleted 2026-12-02 by L8 -- rule 4 held where the judge is chosen, the doors' one definition)
             // (testplan.TestPlanner -> database.PlanStyle.twoForm and -> testdatagen.LitePrinting.INSTANCE, 1 each: the
             // generator's printing asked of the style, deleted 2026-12-03 by C13 of the one-edition program -- a fact of
@@ -160,7 +160,7 @@ class SystemEditionReadsLedgerTest extends EditionReadsLedgerTest {
             // legend-engine's door for a test body built on the product's (L8, 2026-12-02, C30 option A, the user's word):
             // its body style and its body reader, defined once in compat.EngineProjectAudience
             // (compat.HarnessDoor -> compat.EngineProjectAudience.BODY_STYLE, 1: gone, the audit of build 4 (one-edition
-            // program), 2026-12-04, fix 2 -- one value with the edge's connection data, PureText.EDGE_CONNECTION, which
+            // program), 2026-12-04, fix 2 -- one value with the edge's connection data, PureText.ENGINE_CONNECTION_DATA, which
             // HarnessDoor reads in its place; a down move)
             Map.entry("compat.HarnessDoor -> compat.EngineProjectAudience.read", 1),
             // the judges a door allows, set by the doors (L8, 2026-12-02, the independent audit's finding 1)

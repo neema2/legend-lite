@@ -134,7 +134,7 @@ class GuardNamesExistTest {
             Map.entry("OneEditionFinishLineTest.java | com.legend.planner.RoutedQueries",
                     "held deleted (C15, L7: the set a query was routed to a product fact; legend-engine's door prints"
                             + " the routed query), 2026-12-03"),
-            Map.entry("OneEditionFinishLineTest.java | com.legend.database.PlanStyle#graphKeyDate",
+            Map.entry("OneEditionFinishLineTest.java | com.legend.model.ConnectionData#graphKeyDate",
                     "held deleted (C06, L7: a graph key the call as Pure writes it; legend-engine's presenter re-spells"
                             + " it, edge.Presenter#engineKeys), 2026-12-03"),
             Map.entry("OneEditionFinishLineTest.java | com.legend.planner.UpstreamPlans",
@@ -148,7 +148,7 @@ class GuardNamesExistTest {
             Map.entry("OneEditionFinishLineTest.java | com.legend.sql.dialect.SqlDialect#raw",
                     "held deleted (C04, the setup-SQL build: the raw arm and the harness's dialects that overrode it deleted; a"
                             + " test's text written for H2 read into the product's tree, testplan.ForeignSql), 2026-12-05"),
-            Map.entry("OneEditionFinishLineTest.java | com.legend.database.PlanStyle#traceCell",
+            Map.entry("OneEditionFinishLineTest.java | com.legend.model.ConnectionData#traceCell",
                     "held deleted (C05, L7: an activity's comment in legend-engine's words is its edition's), 2026-12-03"),
             Map.entry("OneEditionFinishLineTest.java | com.legend.result.ResultSink#execution",
                     "held deleted (C35, L7: the run's id a fact of every answer, result.Answer), 2026-12-03"),

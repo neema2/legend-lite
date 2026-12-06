@@ -100,7 +100,7 @@ public final class OutputPlan {
             }
             steps.add(new ExecutionPlan.Effect(PlanMaker.copyInto(query, runtime, dialect, target, null, table)));
             // the product's plan (executionPlan(runtime) above, and the copy's own: PlanMaker.copyInto)
-            steps.add(PlanMaker.countOf(table, dialect, target, com.legend.database.PlanStyle.PRODUCT));
+            steps.add(PlanMaker.countOf(table, dialect, target));
             return ExecutionPlan.writing(read.parameters(), new ExecutionPlan.Sequence(steps));
         }
     }

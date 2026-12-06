@@ -43,7 +43,7 @@ class DeclaredTextEditionsTest {
     /** The SQL {@code edition} plans for the query, at the edge's connection (the compatibility doors' style). */
     private static String sql(Edition edition) {
         return Compiler.query(Compiler.compileModel(MODEL), QUERY).inEdition(edition)
-                .plan("t::RT", PureText.EDGE_CONNECTION).sql().toLowerCase(Locale.ROOT);
+                .withConnectionData(PureText.ENGINE_CONNECTION_DATA).plan("t::RT").sql().toLowerCase(Locale.ROOT);
     }
 
     /** Whether {@code sql} casts the join's column to text. */
@@ -99,7 +99,7 @@ class DeclaredTextEditionsTest {
     /** {@code query}'s SQL and answer type planned in {@code edition} at the edge's connection. */
     private static String planned(Edition edition, String query) {
         var q = Compiler.query(Compiler.compileModel(MODEL), query).inEdition(edition);
-        var plan = q.plan("t::RT", PureText.EDGE_CONNECTION);
+        var plan = q.withConnectionData(PureText.ENGINE_CONNECTION_DATA).plan("t::RT");
         return plan.rootType() + " :: " + plan.sql();
     }
 }

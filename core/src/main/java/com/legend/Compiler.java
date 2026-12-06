@@ -952,11 +952,13 @@ public final class Compiler {
                 f -> ctx.findClass(f).isPresent(), ctx.implementations())
                 .withInstanceKeys(t -> com.legend.compiler.element.EqualityKeys.resolve(ctx, t))
                 .withObjectIdentity(new com.legend.lowering.ObjectSites()::idOf)
-                // the product's connection data: its object references name none (register S362; census C12d)
-                .withObjectReferenceConnection(com.legend.database.PlanStyle.PRODUCT.objectReferenceConnection())
-                // a Float literal as the runtime's database computes it in the product (register S20, Phase 5b)
-                .withFloatLiteralKind(() -> runtimeFqn == null ? null : com.legend.database.PlanStyle.PRODUCT
-                        .dialect(executesOn(ctx, runtimeFqn).type()).floatLiteralKind());
+                // the query's connection's data: the name its object references give it (register S362; census C12d;
+                // the connection's own since 2026-12-06)
+                .withObjectReferenceConnection(() -> runtimeFqn == null ? ""
+                        : executesOn(ctx, runtimeFqn).data().objectReferenceName())
+                // a Float literal as the runtime's database computes it (register S20, Phase 5b)
+                .withFloatLiteralKind(() -> runtimeFqn == null ? null
+                        : com.legend.database.Databases.dialect(executesOn(ctx, runtimeFqn)).floatLiteralKind());
         return lw.lower(body);
     }
 

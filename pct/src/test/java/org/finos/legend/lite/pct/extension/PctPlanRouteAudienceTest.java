@@ -44,9 +44,9 @@ class PctPlanRouteAudienceTest {
         // one style for each door (the one-edition program's L5, 2026-12-03): a PCT case legend-engine's adapter sends
         // to the database whole is written so by legend-engine's door (HarnessDoor.sent), not planned in a style of its
         // own
-        assertEquals(com.legend.edge.PureText.EDGE_CONNECTION, HarnessDoor.PURE.bodyStyle());
-        assertEquals(com.legend.edge.PureText.EDGE_CONNECTION, HarnessDoor.ENGINE.bodyStyle());
-        assertEquals(com.legend.database.PlanStyle.PRODUCT, HarnessDoor.LITE.bodyStyle());
+        assertEquals(com.legend.edge.PureText.ENGINE_CONNECTION_DATA, HarnessDoor.PURE.connectionData());
+        assertEquals(com.legend.edge.PureText.ENGINE_CONNECTION_DATA, HarnessDoor.ENGINE.connectionData());
+        assertEquals(com.legend.model.ConnectionData.DECLARED, HarnessDoor.LITE.connectionData());
     }
 
     @Test

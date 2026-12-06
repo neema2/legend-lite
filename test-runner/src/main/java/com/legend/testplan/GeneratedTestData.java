@@ -40,8 +40,7 @@ final class GeneratedTestData {
      *  it is where it holds neither;
      *  statements written in {@code dialect}, the body's, whose runtime is {@code runtimeFqn}; a timestamp printed as
      *  each generator's code means it (C13, 2026-12-03: its node's fact; the door's printing until then, L9). */
-    static TypedQuery planned(TypedQuery given, SqlDialect dialect, @com.legend.base.Nullable String runtimeFqn,
-            com.legend.database.PlanStyle style) {
+    static TypedQuery planned(TypedQuery given, SqlDialect dialect, @com.legend.base.Nullable String runtimeFqn) {
         TypedQuery typed = withSeedStrings(withCensus(given), runtimeFqn);
         if (!GeneratorSplice.holdsAGenerator(typed.body())) {
             return typed;
@@ -51,7 +50,7 @@ final class GeneratedTestData {
         return typed.withBody(GeneratorSplice.spliced(body, ctx, typed.specs(), new GeneratorSplice.Generator() {
             @Override
             public GeneratorSplice.Generated plan(TypedTestDataGen g) {
-                return generated(g, typed, dialect, body, runtimeFqn, style);
+                return generated(g, typed, dialect, body, runtimeFqn);
             }
 
             @Override
@@ -196,7 +195,7 @@ final class GeneratedTestData {
      *  arguments after the query, the mapping and the runtime classified (the row identifiers, the milestoning dates,
      *  the hash flag; each a literal, a non-literal refused by name), its fetches' texts written in {@code dialect}. */
     private static Generated generated(TypedTestDataGen g, TypedQuery typed, SqlDialect dialect, List<TypedSpec> body,
-            @com.legend.base.Nullable String runtimeFqn, com.legend.database.PlanStyle style) {
+            @com.legend.base.Nullable String runtimeFqn) {
         ModelContext ctx = typed.context();
         List<ValueSpecification> ps = g.params();
         theBodysRuntime(ps.get(2), body, runtimeFqn);
@@ -209,7 +208,7 @@ final class GeneratedTestData {
             TestDataGenerationNatives.classifyArg(ps.get(i), rowIds, dates, hash);
         }
         TestDataPlanner.Planned p = TestDataPlanner.plan(ctx, query, mapping, rowIds, dates[0], hash[0],
-                views(typed, runtimeFqn, dialect, style),
+                views(typed, runtimeFqn, dialect),
                 // its timestamps in the format the generator's code means (C13, the one-edition program's L7,
                 // 2026-12-03: data the type-checker wrote from the code's edition; the door's printing until then)
                 com.legend.testdatagen.LitePrinting.of(g.timestampText()));
@@ -224,8 +223,8 @@ final class GeneratedTestData {
      *  ({@link com.legend.planner.BodyPlanner#viewFetch}): the body's model and compiler, its runtime, written in the
      *  body's dialect, no session. */
     static TestDataPlanner.Views views(TypedQuery typed, @com.legend.base.Nullable String runtimeFqn,
-            SqlDialect dialect, com.legend.database.PlanStyle style) {
-        com.legend.planner.PlanEnv env = com.legend.planner.PlanEnv.of(typed.context(), runtimeFqn, dialect, style,
+            SqlDialect dialect) {
+        com.legend.planner.PlanEnv env = com.legend.planner.PlanEnv.of(typed.context(), runtimeFqn, dialect,
                 java.util.Set.of());
         return (db, view, reads, tables) -> com.legend.planner.BodyPlanner.viewFetch(db, view, reads, tables,
                 typed.specs(), env);

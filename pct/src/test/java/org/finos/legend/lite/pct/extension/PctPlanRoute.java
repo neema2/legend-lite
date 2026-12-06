@@ -118,10 +118,11 @@ final class PctPlanRoute {
             // the relation sent as the door sends a case (legend-engine's: under ->from(runtime), as its own PCT adapter
             // sends one; the one-edition program's L5, 2026-12-03)
             Object answered = lifted.printed(sink -> com.legend.Execution.run(door.sent(lifted.relation(),
-                    com.legend.compat.Harness.PCT_CASES, com.legend.testbackend.StorelessRuntime.RUNTIME),
+                    com.legend.compat.Harness.PCT_CASES, com.legend.testbackend.StorelessRuntime.RUNTIME)
+                    .withConnectionData(door.connectionData()),
                     com.legend.testbackend.StorelessRuntime.RUNTIME, PctBackend.executionSource(),
                     PctBackend.planSessions(), com.legend.exec.ProductRun.Establish.DECLARED_SETUP, features,
-                    door.bodyStyle(), new com.legend.result.Output.Rows(sink),
+                    new com.legend.result.Output.Rows(sink),
                     com.legend.result.Batcher.DEFAULT_CAPACITY)).value();
             // the plans compared are the relation's (the review of 54d922e92: the print's own query, which the product
             // refuses at lowering, reported every lifted case as PRODUCT_REFUSES): the ones the case ran, or for a
@@ -147,13 +148,12 @@ final class PctPlanRoute {
         // its code is a store query's by its shape; the one-edition program's L5, 2026-12-03: until then a style of its
         // own whose edition said so). The measurement below plans the case as the door admitted it
         ExecutionPlan plan = com.legend.Execution.run(door.sent(query, com.legend.compat.Harness.PCT_CASES,
-                com.legend.testbackend.StorelessRuntime.RUNTIME), com.legend.testbackend.StorelessRuntime.RUNTIME,
+                com.legend.testbackend.StorelessRuntime.RUNTIME).withConnectionData(door.connectionData()),
+                com.legend.testbackend.StorelessRuntime.RUNTIME,
                 // the session for the target the plan answers on, handed to the source by the run (2026-11-09, the full
                 // audit's must-fix: a supplier here planned the query again inside the run)
                 PctBackend.executionSource(),
                 PctBackend.planSessions(), com.legend.exec.ProductRun.Establish.DECLARED_SETUP, features,
-                // the PCT compares against legend-pure's texts: the plan is spelled by the edge (phase D's D1.0)
-                door.bodyStyle(),
                 new com.legend.result.Output.Rows(collector), com.legend.result.Batcher.DEFAULT_CAPACITY);
         com.legend.testexec.Collector.Collected c = collector.collected();
         boolean relation = plan.answerShape() == ExecutionPlan.TdsResult.Shape.RELATION;
@@ -186,8 +186,7 @@ final class PctPlanRoute {
     static String onePlan(TypedQuery query, java.util.Set<com.legend.platform.Feature> features) {
         java.util.List<String> edge;
         try {
-            edge = statements(query.executionPlan(com.legend.testbackend.StorelessRuntime.RUNTIME, features,
-                    com.legend.edge.PureText.EDGE_CONNECTION));
+            edge = statements(query.withConnectionData(com.legend.edge.PureText.ENGINE_CONNECTION_DATA).executionPlan(com.legend.testbackend.StorelessRuntime.RUNTIME, features));
         } catch (RuntimeException e) {
             // the measurement never fails the case it measures: a plan it cannot remake is reported by its class
             return "EDGE_REPLAN_REFUSES\t" + e.getClass().getSimpleName();
@@ -199,8 +198,7 @@ final class PctPlanRoute {
             // functions with no cross-type check, for a refusal, planner.PlanEnv.refuseAnothersEdition, that build 4
             // deleted)
             product = statements(query
-                    .executionPlan(com.legend.testbackend.StorelessRuntime.RUNTIME, features,
-                            com.legend.database.PlanStyle.PRODUCT));
+                    .executionPlan(com.legend.testbackend.StorelessRuntime.RUNTIME, features));
         } catch (RuntimeException e) {
             return "PRODUCT_REFUSES\t" + e.getClass().getSimpleName();
         }

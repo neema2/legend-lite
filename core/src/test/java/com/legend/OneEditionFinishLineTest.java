@@ -93,7 +93,7 @@ class OneEditionFinishLineTest {
     /** The core's and its edge's rows, measured 2026-12-02 on claude/jolly-dirac-z7trsb ({@code main} at f9d7c7c53 with
      *  the one-edition program's E-1 and E-2): every anchor present. */
     private static final List<Row> CORE_ROWS = List.of(
-            live("C01 the door's plan style", "com.legend.database.PlanStyle", Fate.DELETED),
+            live("C01 the door's plan style", "com.legend.model.ConnectionData", Fate.DELETED),
             // gone 2026-12-02, L4 (defect F05, the user's ruling "for sqlite try to be consistent with other dbs"): a
             // Decimal's arithmetic on SQLite is refused by name at every door and in every edition, the product's
             // dialect's own refusal; the edge's subclass that wrote it as REAL arithmetic is deleted
@@ -111,11 +111,11 @@ class OneEditionFinishLineTest {
                     Fate.DELETED, false),
             // gone 2026-12-03, L7 (the user: "7 okay", an edition row): an activity's comment in legend-engine's words is
             // its edition's, written by the type-checker around the read (compiler.spec.edition.TraceComments)
-            new Row("C05 the trace cell's text", "com.legend.database.PlanStyle#traceCell", Fate.DELETED, false),
+            new Row("C05 the trace cell's text", "com.legend.model.ConnectionData#traceCell", Fate.DELETED, false),
             // gone 2026-12-03, L7 (the user's rulings of that day, "For graph I'm fine with presentation rewrite", then
             // "Okay let's do it"): a key with arguments is the property call as Pure writes it on every door
             // (resolver.GraphEmission#callKey), and legend-engine's presenter re-spells it (edge.Presenter#engineKeys)
-            new Row("C06 a graph fetch's key text", "com.legend.database.PlanStyle#graphKeyDate", Fate.PRESENTER, false),
+            new Row("C06 a graph fetch's key text", "com.legend.model.ConnectionData#graphKeyDate", Fate.PRESENTER, false),
             // C07 in its census's two halves (the review of L1): the admission is the query doors' input, the values the
             // test door's presenter; one anchor, the facet kind both go through
             // gone 2026-12-03, L7 (the user's ruling that day, plan of record item 35, "Yes to the first two"): the
@@ -290,7 +290,7 @@ class OneEditionFinishLineTest {
                 "com.legend.compiler.spec.CrossTypeRule",
                 // (planner.Edition and planner.LiteEdition: deleted build 4 of the one-edition program, 2026-12-04 -- the edition the type-checker's alone)
                 // (lowering.EditionTable, LiteEditionTable and NamedRule: deleted 2026-12-02, L4)
-                "com.legend.database.PlanStyle", "com.legend.platform.Feature", "com.legend.parser.GrammarLevel"));
+                "com.legend.model.ConnectionData", "com.legend.platform.Feature", "com.legend.parser.GrammarLevel"));
                 // (result.CellText$Forms: deleted 2026-12-03, L7, census C34)
         // (edge.PlanStyleFacets.KINDS: deleted 2026-12-03, L7, census C07a and C07b: the step after inlining in its
         // place, a hook of its own; planner.AfterInlining deleted 2026-12-04, build 3's commit Z)
@@ -308,9 +308,9 @@ class OneEditionFinishLineTest {
             // rows, once SpecCompiler.unchecked went; a swap, three implementations as before)
             Map.entry("com.legend.compiler.spec.CrossTypeRule", Set.of("com.legend.edge.EngineCrossTypes", "com.legend.compiler.spec.LiteCrossTypeRule", "com.legend.edge.PureCrossTypes")),
             // (PureCrossTypes moved to the edge 2026-12-02, L3: legend-pure's rule is the edition rows' provider's)
-            // (com.legend.database.PlanStyle -> PlanStyle (anonymous, 1), PureText (anonymous, 3): gone build 4 of the one-edition program, 2026-12-04 -- the style
+            // (com.legend.model.ConnectionData -> PlanStyle (anonymous, 1), PureText (anonymous, 3): gone build 4 of the one-edition program, 2026-12-04 -- the style
             // a record no door implements; a down move)
-            // (com.legend.database.PlanStyle$Writers -> PlanStyle (lambda, 1), grown with build 4 of the one-edition
+            // (com.legend.model.ConnectionData$Writers -> PlanStyle (lambda, 1), grown with build 4 of the one-edition
             // program, 2026-12-04, pending the user's word: gone with the setup-SQL build, 2026-12-05; a down move)
             Map.entry("com.legend.exec.ProgramRunner$ProgramSink", Set.of("com.legend.exec.ProgramRunner$Through")),
             // (com.legend.lowering.DateTimeTexts: deleted 2026-12-03, L7, census C11)
@@ -539,7 +539,7 @@ class OneEditionFinishLineTest {
     void thePlanRuleSeesAPlantedPlanClass() {
         JavaClasses planted = new ClassFileImporter().importClasses(
                 com.legend.executionplan.PlantedStyleInAPlan.class);
-        assertEquals(Map.of("com.legend.executionplan.PlantedStyleInAPlan", Set.of("com.legend.database.PlanStyle")),
+        assertEquals(Map.of("com.legend.executionplan.PlantedStyleInAPlan", Set.of("com.legend.model.ConnectionData")),
                 planNames(planted, List.of("com.legend.executionplan."), notInAPlan()));
     }
 

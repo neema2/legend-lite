@@ -334,10 +334,10 @@ class SystemArchitectureTest {
             // the GUARD stream's C.13-CI, which found the row changed with no note)
             "testplan.PlanningOptions#<init>(com.legend.testexecutionplan.Edge, com.legend.executionplan.DataStores, "
                     + "java.util.Set, com.legend.testplan.PlanningOptions$JudgeMode, "
-                    + "java.util.Set, com.legend.database.PlanStyle)",
+                    + "java.util.Set, com.legend.model.ConnectionData)",
             "com.legend.testdoor.ExecuteOptions",
             // phase D's D1.0 (merged 2026-11-15): the test door's plan style, the product's or the edge's
-            "testplan.PlanningOptions#withStyle(com.legend.database.PlanStyle)", "com.legend.testdoor.ExecuteOptions",
+            "testplan.PlanningOptions#withStyle(com.legend.model.ConnectionData)", "com.legend.testdoor.ExecuteOptions",
             "testplan.PlanningOptions#edge()", "com.legend.testdoor.ExecuteOptions",
             "testplan.PlanningOptions#judgeMode()", "com.legend.testdoor.ExecuteOptions",
             // (testplan.PlanningOptions#judgingRules() gone 2026-11-18, train 17: the judging rules deleted)
@@ -2544,9 +2544,9 @@ class SystemArchitectureTest {
 
     /**
      * ONE HOOK, ITS UPSTREAM SIDE THE EDGE'S (D's hook fold, 2026-11-16, agreed by D and E-Java: CompatForms, a second
-     * road with a default, deleted; {@link com.legend.database.PlanStyle} the one hook): a class that implements the
+     * road with a default, deleted; {@link com.legend.model.ConnectionData} the one hook): a class that implements the
      * plan style (or, until A2 of 2026-11-19 deleted it, printed legend-engine's text, EngineTextDialect), is the
-     * compatibility edge's ({@code com.legend.edge}) -- the product's own style, {@code PlanStyle.PRODUCT}, is the one
+     * compatibility edge's ({@code com.legend.edge}) -- the product's own style, {@code ConnectionData.DECLARED}, is the one
      * other, and it refuses every upstream form by name. A product class that spelled upstream's forms would be a mode.
      */
     static java.util.List<String> upstreamSidesOutsideTheEdge(JavaClasses classes) {
@@ -2563,7 +2563,7 @@ class SystemArchitectureTest {
             if (c.isInterface() || !facet) {
                 continue;
             }
-            // (the product's own style, exactly its class, PlanStyle.PRODUCT's: gone with build 4)
+            // (the product's own style, exactly its class, ConnectionData.DECLARED's: gone with build 4)
             boolean product = false
                     // the product's own facet objects, each refusing or claiming nothing by name (the one-seam audit, 2026-12-03, the user's "we can do A": the product's own object where an absent hook was checked at each reader -- INTERIM under the one-seam goal (AGENTS.md): still a hook, its call sites counted by OneSeamLedgerTest and to collapse to one)
                     || PRODUCT_FACET_OBJECTS.contains(c.getName());
@@ -2576,22 +2576,9 @@ class SystemArchitectureTest {
         return out;
     }
 
-    /** THE STYLES THE FACET TESTS HOLD ARE EVERY STYLE (the P2 checkpoint audit's S2, 2026-11-16):
-     *  {@code PlanStyleFacetsTest.STYLES} names a class for each concrete {@link com.legend.database.PlanStyle}
-     *  implementer in the product's and the edge's jars, so a new style is held to the closed facet list. */
-    @Test
-    void theFacetTestsHoldEveryStyle() {
-        java.util.Set<String> implementers = new java.util.TreeSet<>();
-        for (com.tngtech.archunit.core.domain.JavaClass c : CORE_AND_EDGE_CLASSES) {
-            if (!c.isInterface() && c.isAssignableTo(com.legend.database.PlanStyle.class)) {
-                implementers.add(c.getName());
-            }
-        }
-        java.util.Set<String> held = new java.util.TreeSet<>();
-        PlanStyleFacetsTest.STYLES.forEach(s -> held.add(s.getClass().getName()));
-        org.junit.jupiter.api.Assertions.assertEquals(implementers, held,
-                "a plan style the facet tests do not hold: add it to PlanStyleFacetsTest.STYLES");
-    }
+    // (THE STYLES THE FACET TESTS HOLD ARE EVERY STYLE, theFacetTestsHoldEveryStyle (the P2 checkpoint audit's S2,
+    // 2026-11-16): deleted 2026-12-06 with PlanStyle -- connection data is a record on the connection, no style to
+    // implement)
 
     /** A DOOR'S JUDGED ASSERT IS A PLAN EXTENSION (the one-seam program's build 1, 2026-12-04): every record a
      *  compatibility door hands its edge in a {@code TypedJudgedAtEdge} node ({@code TypedJudgedAtEdge.Judgment}) is
@@ -2799,7 +2786,7 @@ class SystemArchitectureTest {
      */
     static java.util.List<String> connectionDataMadeOutsideItsMakers(JavaClasses classes) {
         java.util.List<String> out = new java.util.ArrayList<>();
-        String style = com.legend.database.PlanStyle.class.getName();
+        String style = com.legend.model.ConnectionData.class.getName();
         for (com.tngtech.archunit.core.domain.JavaClass c : classes) {
             String top = c.getName().split("\\$")[0];
             String pkg = c.getPackageName();
@@ -2818,7 +2805,7 @@ class SystemArchitectureTest {
 
     /** THE EDGE'S CONNECTION DATA, derived from the classes (the audit of build 4, fix 4: a list kept by hand would miss
      *  a new constant): every static field typed {@code PlanStyle} that a class of the edge ({@code com.legend.edge}) or
-     *  of compatibility ({@code com.legend.compat}) declares -- since the setup-SQL build, 2026-12-05 {@code PureText.EDGE_CONNECTION} alone (the
+     *  of compatibility ({@code com.legend.compat}) declares -- since the setup-SQL build, 2026-12-05 {@code PureText.ENGINE_CONNECTION_DATA} alone (the
      *  harness's {@code HarnessText.HARNESS_CONNECTION} until then) -- as "owner.field"; and {@link #CONNECTION_DATA_METHODS}, the
      *  edge's methods that hand a door a writer of that data. */
     static java.util.Set<String> connectionData(JavaClasses classes) {
@@ -2830,7 +2817,7 @@ class SystemArchitectureTest {
             }
             for (com.tngtech.archunit.core.domain.JavaField f : c.getFields()) {
                 if (f.getModifiers().contains(com.tngtech.archunit.core.domain.JavaModifier.STATIC)
-                        && f.getRawType().isEquivalentTo(com.legend.database.PlanStyle.class)) {
+                        && f.getRawType().isEquivalentTo(com.legend.model.ConnectionData.class)) {
                     out.add(c.getName() + "." + f.getName());
                 }
             }
@@ -2876,7 +2863,7 @@ class SystemArchitectureTest {
      *
      * <p>What it measures, and no more: that the class calls an admit, not that every path through it does, nor that
      * the admit comes before the plan. And what it does not see: connection data reached through an accessor or a
-     * parameter rather than read from its field -- {@code HarnessDoor.bodyStyle()}, {@code HarnessDoor.style(harness)},
+     * parameter rather than read from its field -- {@code HarnessDoor.connectionData()}, {@code HarnessDoor.style(harness)},
      * {@code Harness.style}, a style handed in through {@code ExecuteOptions.withStyle} -- whose holder is the class that
      * read the field (HarnessDoor's constants, which call their admits), not the class that plans with it.
      */
@@ -2909,7 +2896,7 @@ class SystemArchitectureTest {
         java.util.Set<String> data = connectionData(CORE_AND_EDGE_CLASSES);
         // the derived list holds the edge's and the harness's constants, so the derivation read the right packages
         org.junit.jupiter.api.Assertions.assertTrue(data.containsAll(java.util.Set.of(
-                "com.legend.edge.PureText.EDGE_CONNECTION")), data
+                "com.legend.edge.PureText.ENGINE_CONNECTION_DATA")), data
                 .toString());
         for (String member : java.util.stream.Stream.concat(data.stream(), ADMITS.stream()).toList()) {
             int dot = member.lastIndexOf('.');
@@ -2991,7 +2978,7 @@ class SystemArchitectureTest {
      *  program, 2026-12-04: until then the style's two-form table, edge.PlanStyleFacets, deleted with the kinds). */
     static final class PlantedStyleReach {
         static Object styles() {
-            return com.legend.edge.PureText.EDGE_CONNECTION;
+            return com.legend.edge.PureText.ENGINE_CONNECTION_DATA;
         }
     }
 }

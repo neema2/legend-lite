@@ -29,9 +29,9 @@ public final class EdgeProgram {
     private static final com.legend.compat.HarnessDoor DOOR = com.legend.compat.HarnessDoor.current(
             com.legend.compat.Harness.EDGE_TESTS);
 
-    /** The plan style of the door this run is. */
-    public static com.legend.database.PlanStyle style() {
-        return DOOR.bodyStyle();
+    /** The connection data of the door this run is (its connections' session settings: a session is opened on them). */
+    public static com.legend.model.ConnectionData connectionData() {
+        return DOOR.connectionData();
     }
 
     // (harnessStyle(), the style of the door this run is in the tests' harness's dialects: gone with the setup-SQL build, 2026-12-05 -- the product's
@@ -71,22 +71,17 @@ public final class EdgeProgram {
 
     /** {@code body} run on the edge's door: typed, then admitted by the edge's test-body door (upstream's reading of a
      *  body, {@code compat.UpstreamTestBodies}: B3 step 2, 2026-11-24), planned under the compatibility rules'
-     *  {@code options} and heard by the edge's run: admitted and planned as the door this run is ({@link #style}). */
+     *  {@code options} and heard by the edge's run: admitted and planned as the door this run is ({@link #connectionData}). */
     public static Program.Report run(String model, String body, @com.legend.base.Nullable String runtime,
             java.sql.Connection c, ExecuteOptions options) {
         return Program.run(model, body, runtime, c, upstream(options), com.legend.compat.AppealRun.with(null),
                 EdgeProgram::admitted);
     }
 
-    /** {@code options} if they plan in upstream's style, else refused by name: a body the edge's door admitted is
-     *  upstream's reading, never planned by the product's rules (the review of B3 step 2's M1, 2026-11-24). (Upstream's
-     *  style in the tests' harness's dialects, compat.HarnessText's, was upstream's style too from 2026-11-26 until the setup-SQL build, 2026-12-05.) */
+    /** {@code options} as given: the door's connection data rides with the body it admits ({@link #admitted}), so the
+     *  options carry none to check (2026-12-06; until then they were refused by name unless they planned in upstream's
+     *  style, the review of B3 step 2's M1, 2026-11-24). */
     private static ExecuteOptions upstream(ExecuteOptions options) {
-        if (options.planning().style() != style()) {
-            throw new IllegalArgumentException("the edge's door admits a body for upstream's reading; its options plan"
-                    + " in " + options.planning().style() + ", not the style of the door this run is (EdgeProgram.compat,"
-                    + " upstream or style)");
-        }
         return options;
     }
 

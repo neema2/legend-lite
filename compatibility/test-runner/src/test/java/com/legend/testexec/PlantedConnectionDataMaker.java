@@ -3,7 +3,7 @@
 
 package com.legend.testexec;
 
-import com.legend.database.PlanStyle;
+import com.legend.model.ConnectionData;
 
 /**
  * A PLANTED VIOLATOR for {@code SystemArchitectureTest.theConnectionDataRulesBiteAPlantedMakerAndDoor} (build 4 of the
@@ -16,7 +16,7 @@ public final class PlantedConnectionDataMaker {
     private PlantedConnectionDataMaker() {
     }
 
-    static PlanStyle make() {
-        return new PlanStyle(PlanStyle.PRODUCT.settings(), "planted");
+    static ConnectionData make() {
+        return new ConnectionData(ConnectionData.DECLARED.sessionSettings(), "planted");
     }
 }

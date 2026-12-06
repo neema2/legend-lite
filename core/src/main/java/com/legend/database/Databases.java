@@ -79,6 +79,20 @@ public final class Databases {
         return dialect(type, PRODUCT_SETTINGS);
     }
 
+    /** The dialect a query on {@code target} is planned and executed with: its database's own, on the session settings
+     *  its connection declares ({@link com.legend.model.ConnectionData}; the product's where it declares none). New
+     *  for each use (a dialect holds state while it writes). The planner's one read of a connection's settings
+     *  (2026-12-06: until then a PlanStyle the planner was handed). */
+    public static SqlDialect dialect(Target target) {
+        return dialect(target.type(), settings(target.data()));
+    }
+
+    /** A connection's session settings as its dialect reads them: the product's where it declares none. */
+    public static java.util.List<SqlDialect.Setting> settings(com.legend.model.ConnectionData data) {
+        return data.sessionSettings().isEmpty() ? PRODUCT_SETTINGS : data.sessionSettings().stream()
+                .map(s -> new SqlDialect.Setting(s.name(), s.value())).toList();
+    }
+
     /** The dialect a query on {@code type} is planned and executed with, on a connection whose session settings are
      *  {@code settings} (connection data, P8 of the one-edition proof: legend-engine's H2 declares MODE=LEGACY and
      *  DEFAULT_NULL_ORDERING=HIGH). H2's dialect reads them; every other database's has none to read. Build 4,

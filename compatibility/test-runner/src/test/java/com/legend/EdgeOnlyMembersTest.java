@@ -440,9 +440,9 @@ class EdgeOnlyMembersTest {
             Map.entry("com.legend.compiler.spec.NativeDispatch$RoutineCall#<init>(java.lang.String, java.util.List,"
                     + " com.legend.compiler.element.type.ExprType)",
                     "2026-12-03: lite's native dispatch's routine call (a JAVA_ROUTINE's fqn and args)"),
-            Map.entry("com.legend.testdoor.ExecuteOptions#withStyle(com.legend.database.PlanStyle)",
+            Map.entry("com.legend.testdoor.ExecuteOptions#withStyle(com.legend.model.ConnectionData)",
                     "2026-11-30: the test door's options in a plan style, the test runner's API an audience reads"),
-            Map.entry("com.legend.testplan.PlanningOptions#withStyle(com.legend.database.PlanStyle)",
+            Map.entry("com.legend.testplan.PlanningOptions#withStyle(com.legend.model.ConnectionData)",
                     "2026-11-30: the test planner's options in a plan style, ExecuteOptions#withStyle's one step"));
             // (testplan.JudgePlans$PlannedSide#root(): the product reads it too since 2026-11-28, the edition program's
             // step 8 -- JudgePlans carries a side's root where it plans a side a door took a print off, "the print

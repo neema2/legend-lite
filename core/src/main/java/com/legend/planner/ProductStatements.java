@@ -79,8 +79,8 @@ public final class ProductStatements {
      *  {@code mark} the statement's position in a program planned statement by statement, null for a whole query. */
     public static Statement prepare(TypedQuery query, List<TypedSpec> statements,
             @Nullable String runtime, @Nullable Integer mark,
-            Set<Feature> features, com.legend.database.PlanStyle style) {
-        return prepare(query, statements, runtime, mark, features, new ProgramFrames(false), style);
+            Set<Feature> features) {
+        return prepare(query, statements, runtime, mark, features, new ProgramFrames(false));
     }
 
     /** {@link #prepare} for a statement of a program whose frames are {@code frames} (the test-is-the-product plan's
@@ -89,8 +89,8 @@ public final class ProductStatements {
      *  frames it reads ({@link FramePlanner#renames}, after the resolver, as the walk widens it). */
     public static Statement prepare(TypedQuery query, List<TypedSpec> statements,
             @Nullable String runtime, @Nullable Integer mark,
-            Set<Feature> features, ProgramFrames frames, com.legend.database.PlanStyle style) {
-        return prepare(query, statements, runtime, mark, features, frames, Map.of(), false, style);
+            Set<Feature> features, ProgramFrames frames) {
+        return prepare(query, statements, runtime, mark, features, frames, Map.of(), false);
     }
 
     /** {@link #prepare} for a frame's own query, run under {@code runtimeRenames}: the table renames of the runtime
@@ -99,9 +99,8 @@ public final class ProductStatements {
      *  worked out from the program's shape, {@link Placement}). */
     public static Statement prepare(TypedQuery query, List<TypedSpec> statements,
             @Nullable String runtime, @Nullable Integer mark,
-            Set<Feature> features, ProgramFrames frames, Map<String, String> runtimeRenames,
-            com.legend.database.PlanStyle style) {
-        return prepared(query, statements, runtime, mark, features, frames, runtimeRenames, false, true, style);
+            Set<Feature> features, ProgramFrames frames, Map<String, String> runtimeRenames) {
+        return prepared(query, statements, runtime, mark, features, frames, runtimeRenames, false, true);
     }
 
     /** {@link #prepare}; {@code frameAnswered}: the statement is a TEST program's answer, and its root, an
@@ -110,10 +109,8 @@ public final class ProductStatements {
      *  program). The product's query door plans no Result envelope as an answer, and keeps refusing it. */
     public static Statement prepare(TypedQuery query, List<TypedSpec> statements,
             @Nullable String runtime, @Nullable Integer mark,
-            Set<Feature> features, ProgramFrames frames, Map<String, String> runtimeRenames, boolean frameAnswered,
-            com.legend.database.PlanStyle style) {
-        return prepared(query, statements, runtime, mark, features, frames, runtimeRenames, frameAnswered, false,
-                style);
+            Set<Feature> features, ProgramFrames frames, Map<String, String> runtimeRenames, boolean frameAnswered) {
+        return prepared(query, statements, runtime, mark, features, frames, runtimeRenames, frameAnswered, false);
     }
 
     /** {@link #prepare}; {@code frame}: the statement is a frame's own query (above), not a statement of the query or
@@ -121,15 +118,15 @@ public final class ProductStatements {
     private static Statement prepared(TypedQuery query, List<TypedSpec> statements,
             @Nullable String runtime, @Nullable Integer mark,
             Set<Feature> features, ProgramFrames frames, Map<String, String> runtimeRenames, boolean frameAnswered,
-            boolean frame, com.legend.database.PlanStyle style) {
+            boolean frame) {
         ModelContext ctx = query.context();
         SpecCompiler specs = query.specs();
         // no dialect: nothing on this road writes a statement (its caller renders in the runtime's dialect), so the
         // runtime is decided after the resolver, as the product always decided it, and every refusal keeps its order
         ProgramFrames.StatementRows rows = frames.statementRows();
         // the query's own planning options (TypedQuery.withOptions), its lowering's
-        PlanEnv made = (runtimeRenames.isEmpty() ? env(ctx, runtime, features, rows, style)
-                : env(ctx, runtime, features, rows, style).withTableReplace(runtimeRenames))
+        PlanEnv made = (runtimeRenames.isEmpty() ? env(ctx, runtime, features, rows)
+                : env(ctx, runtime, features, rows).withTableReplace(runtimeRenames))
                 .withOptions(query.options());
         // the flags the statements themselves carry (withFeatureFlags, legend-engine's second carrier), read here as
         // written, because the resolver reads through the call: the resolver settles them into the functions they
@@ -216,8 +213,8 @@ public final class ProductStatements {
     /** The planning environment of a statement on this road over {@code planRows}: the model, the runtime, the
      *  features, no dialect (its caller renders) and the door's dialects. */
     public static PlanEnv env(ModelContext ctx, @Nullable String runtime, Set<Feature> features,
-            Map<String, Map<String, List<List<String>>>> planRows, com.legend.database.PlanStyle style) {
-        return PlanEnv.of(ctx, runtime, null, style, features).withPlanRows(planRows);
+            Map<String, Map<String, List<List<String>>>> planRows) {
+        return PlanEnv.of(ctx, runtime, null, features).withPlanRows(planRows);
     }
 
     /** A statement inlined (Phase G½): its body, the lets the inliner consumed (in the order it met them), and what
@@ -464,18 +461,11 @@ public final class ProductStatements {
      * of either corpus reads raw SQL, so one entry always refuses, and no test road needs another).
      */
     public static SqlQuery lowerTestDataSeed(TypedQuery query, String runtime) {
-        return lowerTestDataSeed(query, runtime, com.legend.database.PlanStyle.PRODUCT);
-    }
-
-    /** {@link #lowerTestDataSeed(TypedQuery, String)} in {@code style}: a compatibility door's seed is planned in the
-     *  door's style, as its queries are (the seed's query is the one whose meaning chooses the keys; the edition
-     *  program's step 2, 2026-11-25). */
-    public static SqlQuery lowerTestDataSeed(TypedQuery query, String runtime, com.legend.database.PlanStyle style) {
         QueryDoor.refuseRawSql(query);
         // the one equality: a comparison across types refused by name, as the planner's door refuses it (B3 step 5a's
         // review, M2, 2026-11-25)
         com.legend.compiler.spec.CrossTypeComparisons.refuse(query.body());
-        Statement s = prepare(query, query.body(), runtime, null, Set.of(), style);
+        Statement s = prepare(query, query.body(), runtime, null, Set.of());
         Prepared.Planned p = planned(s);
         return lower(query, p, false, List.of(), new ObjectSites());
     }

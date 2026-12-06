@@ -75,7 +75,7 @@ class SystemOneEditionFinishLineTest extends OneEditionFinishLineTest {
                     false),
             // C42 and C43 gone 2026-12-02, L2: a two-form kind of one form, and a parameter never read
             new Row("C43 the style a side's shape is asked with",
-                    "com.legend.testplan.JudgePlans#shapeOf(com.legend.database.PlanStyle)", Fate.DELETED, false));
+                    "com.legend.testplan.JudgePlans#shapeOf(com.legend.model.ConnectionData)", Fate.DELETED, false));
 
     /** The harness's switches the census found in code no jar holds (PCT's and the corpus's tests, the edge's test
      *  helper), each anchored on its text in the harness's sources (the review of L1: until then the count could reach
@@ -201,9 +201,9 @@ class SystemOneEditionFinishLineTest extends OneEditionFinishLineTest {
             // beyond the core's: the harness's style, the test runner's sink of a moved run, the run hook and its
             // hearing, the host judge's forms, the ledger recorder, the plan's compatibility records, the engine-text arm
             // and its collectors, the audience, the one-form JSON grammar
-            // (com.legend.database.PlanStyle -> compat.HarnessText$Style: gone build 4 of the one-edition program, 2026-12-04 -- the style a record no door
+            // (com.legend.model.ConnectionData -> compat.HarnessText$Style: gone build 4 of the one-edition program, 2026-12-04 -- the style a record no door
             // implements; a down move)
-            // (com.legend.database.PlanStyle$Writers -> compat.HarnessText (lambda, 1), the harness's writers, grown with build 4
+            // (com.legend.model.ConnectionData$Writers -> compat.HarnessText (lambda, 1), the harness's writers, grown with build 4
             // of the one-edition program, 2026-12-04, pending the user's word: gone with the setup-SQL build, 2026-12-05; a down move)
             Map.entry("com.legend.exec.ProgramRunner$ProgramSink", Set.of("com.legend.testexec.TestRunner$Moved")),
             // + the doors' one definition's, 2026-12-02 (L8, C30 option A, the user's word): the corpus's audience, written

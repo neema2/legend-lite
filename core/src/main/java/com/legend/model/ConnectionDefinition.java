@@ -29,6 +29,8 @@ import java.util.Objects;
  * @param databaseType   one of the supported relational dialects
  * @param specification  how to reach the database instance
  * @param authentication how to authenticate
+ * @param data           the connection's data beyond its address ({@link ConnectionData}): {@link ConnectionData#DECLARED}
+ *                       as the model declares it, a door's where the door overlays its model's connections (2026-12-06)
  */
 public record ConnectionDefinition(
         String qualifiedName,
@@ -36,7 +38,8 @@ public record ConnectionDefinition(
         DatabaseType databaseType,
         ConnectionSpecification specification,
         AuthenticationSpec authentication,
-        List<String> rowMappers) implements PackageableElement {
+        List<String> rowMappers,
+        ConnectionData data) implements PackageableElement {
 
     public ConnectionDefinition {
         Objects.requireNonNull(qualifiedName, "Qualified name cannot be null");
@@ -44,6 +47,21 @@ public record ConnectionDefinition(
         Objects.requireNonNull(specification, "Specification cannot be null");
         Objects.requireNonNull(authentication, "Authentication cannot be null");
         rowMappers = List.copyOf(rowMappers);
+        Objects.requireNonNull(data, "data");
+    }
+
+    /** A connection as the model declares it, with the post-processors that map its tables. */
+    public ConnectionDefinition(String qualifiedName, @com.legend.base.Nullable String storeName,
+            DatabaseType databaseType, ConnectionSpecification specification, AuthenticationSpec authentication,
+            List<String> rowMappers) {
+        this(qualifiedName, storeName, databaseType, specification, authentication, rowMappers,
+                ConnectionData.DECLARED);
+    }
+
+    /** This connection with a door's {@code data} (an overlay of the door's model, never the model's text). */
+    public ConnectionDefinition withData(ConnectionData data) {
+        return new ConnectionDefinition(qualifiedName, storeName, databaseType, specification, authentication,
+                rowMappers, data);
     }
 
     /** A connection that declares no post-processor that maps its tables (the common form). */
