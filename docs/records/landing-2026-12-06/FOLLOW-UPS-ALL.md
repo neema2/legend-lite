@@ -18,6 +18,70 @@ An item leaves only by being done or by the user's word. Nothing here starts bef
 - **YES:** a written plan exists (where it is named).
 - **NO:** named only, not yet planned. The orchestrator is drafting plans for every tier 1 and tier 2 item marked NO; they are written into this page as they come in.
 
+## Part 1: the big themes, and where each stands (added 2026-12-06)
+
+The user, the same day: "These are all weirdly micro follow ups, what happened to the larger thematic follow ups especially from step 1?"
+
+The first version of this page was built only from the three per-PR follow-up files, which hold each PR's leftovers. The themes were not lost. Each lives in its own record, listed below. They were never gathered into one list, and some are in no queue.
+
+### A. Step 1's themes (`SPIKE.md` "What it would take", rounds 2 and 3, `RULINGS.md` 1-18)
+
+| Theme | State |
+|---|---|
+| T1: the referee compares types honestly (123 movers, all harness artifacts) | ON MAIN (step 1, part 1). Left: the metamodel identity (#1 below) and the graph type check (#35). |
+| T2: order where the query defines one | ON MAIN: part 5 (the sorted chain is strict) and 2A (ruling 5, the order rule). Left: the spike's own ask, counting the door's `assertSameElements` rewrites on channel B. It was in no list until now. |
+| T3: the 75 unwitnessed tests | Counted apart: ON MAIN (part 4). Witnessing them: rule 3 (ruling 9, "a test that writes before it reads gets a database of its own"), built, IN THE LANDING QUEUE. |
+| T4: accepted failures pinned whole (50 corpus, 21 channel A, 4 channel B drifted) | ON MAIN on the lanes run. Left: 9 lanes on `NotPinnedYet` (#12). |
+| T5: the answer bridge loses nothing | The trim (23, S118) is the date-precision branch (rulings 12-14, 18), IN THE LANDING QUEUE. The nulls (28, harness artifacts) and a PCT case with a Decimal column were in no list until now. |
+| M1: a String property over a column of another kind | ON MAIN (part 2; S484; the join path closed by the fold). |
+| M4: legend-engine's 7 departures | ON MAIN as register rows (ruling 2). |
+| Ruling 6: a runtime error raised in its turn | The let-order branch, IN THE LANDING QUEUE (last). |
+| Corpus theme N: 6 different answers | The product-fixes branch: all 6 found to be legend-engine's departures, plus 4 wrong answers of the same family fixed (already wrong on main). IN THE LANDING QUEUE, waiting on the user's decisions. |
+
+### B. PCT on DuckDB, the user's finish line (`docs/records/pct-duckdb-2026-12-05/GOAL.md`, `BASELINE.md`)
+
+- **Measured:** timings, every non-pass classified, the harness deviations, lean SQL. Lean SQL on DuckDB is ON MAIN (PR #150).
+- **NOT STARTED and in no queue:** the goal's step 2, "fix OTHER and remove the deviations".
+  - Channel A has 17 OTHER, all made by channel A's own route. 8 are instance identity; channel B passes all 17.
+  - There are 49 harness deviation sites (45 active) against 9 seam sites.
+  - The goal's step 3, every database by the same finish line, is not started either.
+
+### C. The relational corpus on DuckDB (`docs/records/corpus-2026-12-05/` on `claude/corpus-duckdb-f4703r`)
+
+- **THEMES.md:** 277 non-passes in 14 themes.
+  - The product's own are 63 tests: H, functions lite lacks (15); I, mapping and store gaps (14); K, bodies the test runner does not plan (11); L, the type-checker refuses legend-engine's code (10); M, `match()` over extension arms (7); N, a different answer (6, in the queue as above).
+  - **H, I, K, L and M (57 tests) are in no queue.**
+  - The harness's themes B (37) and D (24) belong with piece 3 (b), the referee.
+- **DEVIATIONS.md:** "the five most likely to hide a product defect". In no queue.
+- **SEEDS.md:** seeding once would save about 22-27 seconds a run. In no queue.
+
+### D. The one-edition program (`one-edition-CLOSE-OUT-PLAN-2026-12-04.md` section 6, `one-edition-COMPREHENSIVE-LIST-2026-12-04.md`)
+
+- **Piece 2, a test body planned as a product program.** 2A is ON MAIN. Left:
+  - the planner's "is this a test?" questions (items 3.1, 3.2);
+  - the preload as a product feature;
+  - branches, `assertError`, the database judge, `execute` and refereed rows as product features.
+- **Piece 3.**
+  - (a) H2 text through the product's dialects is 2B, landing now.
+  - `PlanStyle` deleted whole is #21.
+  - (b) the referee's leaks out of the product and the test runner (items 4.1-4.3) is not started.
+- **Piece 4, the WebAssembly edge,** and **piece 5, the guard:** parked.
+- **Piece 6, the list of record:** about sixty items in seven themes, to be walked with the user theme by theme.
+  - E, the edition confined to the type-checker (37 core sites);
+  - L, the library per edition;
+  - F, flags and side channels;
+  - Q, one equality;
+  - X, the edge's own debt;
+  - T, tests and documents;
+  - D, database-specific.
+
+### E. Older lists still open
+
+- **Lean SQL on every database:** `docs/records/database-recheck-2026-11-26/START_HERE.md`, fourteen fixes ranked, including H2's lists (D7).
+- **Step 8's burndown:** `docs/records/edition-homework/step8/BURNDOWN.md`.
+
+## Part 2: the smaller follow-ups of step 1, 2A and 2B
+
 ## Tier 1: can give a wrong answer or verdict silently (5)
 
 | # | What | Source | Plan |
