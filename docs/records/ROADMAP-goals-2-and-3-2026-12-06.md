@@ -38,10 +38,20 @@ The orchestrator keeps it. A step's state changes here in the commit that change
 3. At most three builds are in flight, each in code the others do not touch. One audit per build (high effort), its fixes, then the PR and CI. A PR merges on the user's word, one at a time.
 4. A design question goes to the user as a spike's result, before the build: never discovered halfway.
 5. The user hears from the orchestrator when a step changes state or a decision is theirs, and every message names the steps it moves.
+6. Every step deletes the leniencies it touches, or writes each one's register row for the user to rule (the user, 2026-12-06, "Great do it": no separate "write down every leniency" step).
+7. Every report on goal 2 leads with the guard's numbers, from step 0 on.
 
 ## The order
 
 Sizes are the census's: S is a day or less, M a few days, L a week or more. Every step is one PR with one audit (the final one at high effort), CI, and lands on the user's word.
+
+Reordered 2026-12-06 (the user, "Great do it, keep going don't stop"): the guard is pinned first (step 0, was C3); theme E, the edition confined to the type-checker, comes forward with S482 inside it (B1, was part of C2); the separate leniency step (was B2) is folded into every step (rule 6 above).
+
+### Step 0: the guard, pinned now
+
+| # | Step | Goal | Done means | Size |
+|---|---|---|---|---|
+| 0 | **Piece 5's guard brought onto `main` and pinned at what it measures today**, shrink-only | 2 | The guard reads the compiled classes and pins three numbers: calls from outside a hook's place, flags, and hook types (each listed). A new call or flag fails the build; a pin moves up only on the user's word. A first pin at the measured value is not a raise. Every later step reports "N -> M" from it | S |
 
 ### Stage A: building now
 
@@ -55,8 +65,8 @@ Sizes are the census's: S is a day or less, M a few days, L a week or more. Ever
 
 | # | Step | Goal | Done means | Size |
 |---|---|---|---|---|
-| B1 | **S482: model code typed in the door's edition.** Qualified properties, constraints, milestoning filters and `tdsContains` are typed after the type-checker today, so they miss the door's edition | 2 | A test at legend-engine's door pins legend-engine's answer, and S482 is deleted from the register ("we do have to actually fix it later or backwards compatible projects will break") | M |
-| B2 | **Every unruled leniency written down** (census step 1). The candidates: <br>• the referee's 2-ULP floor, micro-floor, fan-out and stitch keys; <br>• `inZone`; <br>• `norm`'s graph path; <br>• `ValueBridge`'s NULL drop and its json-simple Float; <br>• `EqualToJson`. <br>Also: S132 and S118 re-pointed; the 42 lines folded into the equality pin settled | 3 | Each is a register row the user ruled, or deleted. Without this, nobody can tell a fix from a regression in the steps after it | S |
+| B1 | **Theme E: the edition confined to the type-checker (37 core sites), with S482 inside it.** Model code (qualified properties, constraints, milestoning filters, `tdsContains`) is typed after the type-checker today, so it misses the door's edition (S482). The design is the ruled one: the edition is the code's, set by the door until projects declare one. A spike first (measure only) answers the one open question, a model held once and queried through two doors, and counts what moves | 2 | Every one of the 37 sites is gone or inside the type-checker's one reader; model code is typed in its code's edition; a test at legend-engine's door pins legend-engine's answer; S482 is deleted from the register ("we do have to actually fix it later or backwards compatible projects will break"); the guard's numbers go down. Then PR #154 is picked up again | M-L |
+| B2 | (folded into every step by rule 6, 2026-12-06. Its candidates stay listed so no step loses them: the referee's 2-ULP floor, micro-floor, fan-out and stitch keys; `inZone`; `norm`'s graph path; `ValueBridge`'s NULL drop and its json-simple Float; `EqualToJson`; S132 and S118 re-pointed; the 42 lines folded into the equality pin) | | | |
 | B3 | **Piece 2's remaining product features** | 2 and 3 | Three parts: <br>• **The corpus's preload gets a product caller:** a long-running holder of a model loads its catalog once at start. It is the same mechanism, and the corpus's own preload stays as it is (the user, 2026-12-04). <br>• **Branches, `assertError` and the database judge** are planned as product statements, so no test-only road remains for them. <br>• **The user's open question is answered:** a second model set later, or a changed one | M-L |
 | B4 | **The judge's road moved onto the product's** (census step 5): `HostSides.writable`'s causes, the `zip` in Java, the literal folds | 3 | Each cause gets a product meaning or a ruled refusal; the host judge then compares only what the product computed | L |
 | B5 | **Piece 3(b), the rest: the referee's leaks out of the product and the test runner** (list of record 4.1-4.3), and `PlanStyle` deleted whole | 2 and 3 | Gone: <br>• the compatibility classes inside the test runner; <br>• every DDL rendered a second time for the reference H2; <br>• the "do you record?" branches; <br>• the referee's fields in the run's result types; <br>• `PlanStyle`. <br>The referee stays QA machinery (the user: "what i dont want though is a bunch of hacks bleeding into the product bc of it") | M-L |
@@ -68,8 +78,8 @@ Sizes are the census's: S is a day or less, M a few days, L a week or more. Ever
 | # | Step | Goal | Done means | Size |
 |---|---|---|---|---|
 | C1 | **Piece 4: the WebAssembly edge** (build 7 (a), parked) | 2 | A finish that deletes the hook, not one that moves it. Any moved route answer goes to the user | M |
-| C2 | **Piece 6: the list of record**, about 60 items in seven themes, walked with the user one theme at a time | 2 | Each theme ordered with the user, then each item takes its turn. The seven themes: <br>• E: the edition confined to the type-checker (37 core sites); <br>• L: a library per edition (its design ruled first); <br>• F: flags and side channels; <br>• Q: one equality (B7); <br>• X: the edge's own debt; <br>• T: tests and documents; <br>• D: database-specific | L |
-| C3 | **Piece 5: the guard, pinned once** (built, parked) | 2 | It is pinned after pieces 1 to 4 are on `main`, and the user rules which number is the headline. From then on the finish line is a number the build holds | S |
+| C2 | **Piece 6: the list of record**, about 60 items in seven themes, walked with the user one theme at a time | 2 | Each theme ordered with the user, then each item takes its turn. The seven themes: <br>• E: the edition confined to the type-checker (moved to B1, 2026-12-06); <br>• L: a library per edition (its design ruled first); <br>• F: flags and side channels; <br>• Q: one equality (B7); <br>• X: the edge's own debt; <br>• T: tests and documents; <br>• D: database-specific | L |
+| C3 | (moved to step 0, 2026-12-06) | | | |
 
 ## Done so far (on `main`)
 
@@ -81,7 +91,7 @@ Sizes are the census's: S is a day or less, M a few days, L a week or more. Ever
 
 ## Not in these goals, and parked
 
-- **PARKED, the product fixes (PR #154, a draft):** picked up after B1 (S482); the record is `landing-2026-12-06/FOLLOW-UPS-ALL.md`.
+- **PARKED, the product fixes (PR #154, a draft):** picked up after B1 (theme E and S482); the record is `landing-2026-12-06/FOLLOW-UPS-ALL.md`.
 - **Off the plan unless the user brings them back:** rule 3 (the 75 unwitnessed tests), the let-order fix, date precision.
 - **Parked by the user:** SQLite, all of it (2026-12-06).
 - **In no queue yet:** the corpus's product themes H, I, K, L and M (57 tests, `FOLLOW-UPS-ALL.md` part 1 C); the corpus's seed-once saving; every database to PCT-on-DuckDB's finish line.
@@ -90,12 +100,13 @@ Sizes are the census's: S is a day or less, M a few days, L a week or more. Ever
 
 - **A2:** the moved answers, with item 28: an Integer and a Float of one value at legend-engine's door.
 - **A3:** legend-engine's answer for the three text Booleans, asked of the engine runner before L4n is final.
-- **B2:** each leniency's row.
+- **Step 0:** nothing; a first pin at the measured value is not a raise. The headline number is "calls from outside a hook's place", as ruled 2026-12-03.
+- **B1:** the spike's answer to the held-model, two-doors question, before the build.
 - **B3:** the open model question.
 - **C2:** each theme's order, and the library design.
-- **C3:** the headline number.
+- **Every step:** each leniency it touches that is not deleted, as a row.
 - **Every step:** every pin that would move up.
 
 ## The numbers
 
-The one-seam guard is built (piece 5) but not pinned. Until it is, no current total of calls from outside a hook's place, or of flags, is printed on `main`; the last measured totals are in the build records of 2026-12-04. When C3 lands, every report on goal 2 leads with them. Until then, a report says it has no current number.
+The one-seam guard is built (piece 5) but not pinned. Step 0 pins it; until it lands, a report on goal 2 says it has no current number (the last measured totals are in the build records of 2026-12-04).
