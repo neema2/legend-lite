@@ -132,9 +132,9 @@ class MapOfOneTest {
             "|generateGuid()->map(g|$g + '|' + $g)", v -> v instanceof String t
                     && t.substring(0, t.indexOf('|')).equals(t.substring(t.indexOf('|') + 1)));
 
-    /** The maps of {@link #DRAWN_ONCE} {@code backend} answers otherwise. Where lite's dialect does not write the list
-     *  form yet (H2: "reached a dialect without a list encoding", as on main) it refuses by name, never answers two
-     *  draws. */
+    /** The maps of {@link #DRAWN_ONCE} {@code backend} answers otherwise. On H2, where lite's dialect does not write the
+     *  list form yet, a refusal by name ("reached a dialect without a list encoding", as on main) is its answer, never
+     *  two draws; on any other database a refusal is wrong (the delta audit's N5). */
     static List<String> drawnTwice(TestBackend backend) throws Exception {
         List<String> wrong = new ArrayList<>();
         String model = backend.withStorelessRuntime("");
@@ -145,7 +145,8 @@ class MapOfOneTest {
                     wrong.add(backend.type() + ": " + c.getKey() + " -> " + rows);
                 }
             } catch (RuntimeException e) {
-                if (!String.valueOf(e.getMessage()).contains("without a list encoding")) {
+                if (backend.type() != com.legend.model.ConnectionDefinition.DatabaseType.H2
+                        || !String.valueOf(e.getMessage()).contains("without a list encoding")) {
                     wrong.add(backend.type() + ": " + c.getKey() + " -> " + e.getClass().getSimpleName() + ": "
                             + String.valueOf(e.getMessage()).lines().findFirst().orElse(""));
                 }
