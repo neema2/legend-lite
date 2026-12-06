@@ -217,6 +217,22 @@ class EdgeOnlyDataTest {
                 .anyMatch(c -> c.getTargetOwner().getName().equals(owner.getName()));
     }
 
+    /** Whether {@code use} constructs {@code owner} (a call or a reference to one of its constructors). */
+    static boolean makes(JavaAccess<?> use, JavaClass owner) {
+        return (use instanceof com.tngtech.archunit.core.domain.JavaConstructorCall
+                || use instanceof com.tngtech.archunit.core.domain.JavaConstructorReference)
+                && use.getTargetOwner().getName().equals(owner.getName());
+    }
+
+    /** Whether {@code unit} reads an instance of {@code owner}: calls one of its methods, reads one of its fields, or
+     *  tests a value for it ({@code instanceof}). */
+    static boolean readsAnInstance(JavaCodeUnit unit, JavaClass owner) {
+        String name = owner.getName();
+        return unit.getMethodCallsFromSelf().stream().anyMatch(c -> c.getTargetOwner().getName().equals(name))
+                || unit.getFieldAccesses().stream().anyMatch(f -> f.getTargetOwner().getName().equals(name))
+                || unit.getInstanceofChecks().stream().anyMatch(i -> i.getRawType().getName().equals(name));
+    }
+
     static Who who(JavaAccess<?> use, JavaClass owner) {
         JavaClass origin = use.getOriginOwner();
         String name = origin.getName();
@@ -231,6 +247,14 @@ class EdgeOnlyDataTest {
         // parameter's kind -- is a product use (the hole the orchestrator's question found, 2026-11-18, train 18: every
         // rewriter read had counted as a copy, so PlanParam#kind read "by the edge")
         if (origin.isAssignableTo(REWRITER)) {
+            // a rewriter's MAKE of a variant copies only where the same method reads an instance of it to rebuild it; a
+            // construction with no such read makes the node from nothing -- a product make (the orchestrator, 2026-12-05,
+            // piece 2A's build: LateralExplodeToUnion makes SqlExpr.RowOrder for a decorrelated explode's row id, which
+            // the rule counted as a copy once ScanOrder, its other maker, was deleted -- sharpened as the read rule
+            // above was, and bitten by theGuardBites' Fresh and Rebuilt)
+            if (makes(use, owner)) {
+                return readsAnInstance(use.getOrigin(), owner) ? Who.COPY : Who.PRODUCT;
+            }
             return rebuilds(use.getOrigin(), owner) ? Who.COPY : Who.PRODUCT;
         }
         if (name.equals(owner.getName()) || name.startsWith(owner.getName() + "$")) {
@@ -432,7 +456,8 @@ class EdgeOnlyDataTest {
         JavaClasses planted = new ClassFileImporter().importClasses(com.legend.sql.PlantedEdgeOnlyMir.class,
                 com.legend.sql.PlantedEdgeOnlyMir.Node.class, com.legend.sql.PlantedEdgeOnlyMir.Made.class,
                 com.legend.sql.PlantedEdgeOnlyMir.Shared.class, com.legend.sql.PlantedEdgeOnlyMir.Kind.class,
-                com.legend.sql.PlantedEdgeOnlyMir.Ruled.class, com.legend.sql.PlantedDecidingRewriter.class,
+                com.legend.sql.PlantedEdgeOnlyMir.Ruled.class, com.legend.sql.PlantedEdgeOnlyMir.Fresh.class,
+                com.legend.sql.PlantedEdgeOnlyMir.Rebuilt.class, com.legend.sql.PlantedDecidingRewriter.class,
                 com.legend.edge.PlantedEdgeOnlyMirMaker.class);
         String p = "com.legend.sql.PlantedEdgeOnlyMir$";
         assertEquals(new TreeSet<>(Set.of(
@@ -440,8 +465,10 @@ class EdgeOnlyDataTest {
                 "component " + p + "Made#text: by the edge",
                 "component " + p + "Shared#template: by the edge",
                 "constant " + p + "Kind.RAW: by the edge",
-                "component " + p + "Ruled#copied: by none")), found(planted, Set.of("com.legend.sql")),
+                "component " + p + "Ruled#copied: by none",
+                "variant " + p + "Rebuilt: by none")), found(planted, Set.of("com.legend.sql")),
                 "J28's shape (a variant the edge alone makes) and J31's (a field and a constant the edge alone reads);"
-                        + " a rewriter's read to decide a use (Ruled#flag), its read only to rebuild a copy (Ruled#copied)");
+                        + " a rewriter's read to decide a use (Ruled#flag), its read only to rebuild a copy (Ruled#copied);"
+                        + " a rewriter's make from nothing a make (Fresh), its make of what it read a copy (Rebuilt)");
     }
 }

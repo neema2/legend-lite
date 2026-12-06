@@ -14,7 +14,15 @@ public final class PlantedEdgeOnlyMir {
     }
 
     /** The planted sealed root. */
-    public sealed interface Node permits Made, Shared {
+    public sealed interface Node permits Made, Shared, Fresh, Rebuilt {
+    }
+
+    /** A variant a rewriter makes from nothing (a product make: the orchestrator, 2026-12-05, piece 2A's build). */
+    public record Fresh() implements Node {
+    }
+
+    /** A variant a rewriter makes only from an instance of it it read (a copy, so no use: "by none"). */
+    public record Rebuilt() implements Node {
     }
 
     /** J28's shape: a variant the edge alone constructs. */
