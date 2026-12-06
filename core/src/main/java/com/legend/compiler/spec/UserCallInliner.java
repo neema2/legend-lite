@@ -226,6 +226,114 @@ public final class UserCallInliner {
      *  the value run here, the code it holds runs where it is applied, and the two cannot be told apart in one term. */
     private TypedSpec stampedIfStoreFree(boolean stamp, TypedSpec written, TypedSpec reduced,
             java.util.Set<String> fragments) {
+        TypedSpec out = stampedIfStoreFree0(stamp, written, reduced, fragments);
+        if (PlacementProbe.TEST.get()) {
+            PlacementProbe.compare(this, written, reduced, out);
+        }
+        return out;
+    }
+
+    // ===== PLACEMENT PROBE (piece 2(b)'s build, SCRATCH ONLY, measure only, never landed) =====
+    TypedSpec probeOldStampAroundFrames(TypedSpec n) {
+        if (n instanceof com.legend.compiler.spec.typed.TypedFrom
+                || n instanceof com.legend.compiler.spec.typed.TypedFrameRef
+                || n instanceof TypedNativeCall ec
+                        && com.legend.builtin.NativeFn.Handle.runsAFrameOrPrints(ec.callee().id())) {
+            return n;
+        }
+        if (reducedTerms.containsKey(n) && !holdsCode(n.info().type())) {
+            return n;
+        }
+        return com.legend.compiler.spec.edition.OutsideAStoreQuery.node(n.mapChildren(this::probeOldStampAroundFrames),
+                specs.ctx());
+    }
+
+    TypedSpec probeOldStampedTestCode(TypedSpec written, TypedSpec reduced) {
+        return written instanceof TypedLet && holdsCode(reduced.info().type()) ? reduced
+                : probeOldStampAroundFrames(reduced);
+    }
+
+    /** Whether {@code n} lies in a boundary of the new rule (for classifying a difference). */
+    boolean probeIsBoundary(TypedSpec n, java.util.Set<TypedSpec> handed) {
+        return isABoundary(n) || handed.contains(n);
+    }
+
+    public static final class PlacementProbe {
+        public static final ThreadLocal<Boolean> TEST = ThreadLocal.withInitial(() -> false);
+        public static final ThreadLocal<Integer> TEST_LETS = ThreadLocal.withInitial(() -> 0);
+        public static final ThreadLocal<Boolean> PROGRAM = ThreadLocal.withInitial(() -> false);
+        public static final ThreadLocal<String> WHERE = ThreadLocal.withInitial(() -> "?");
+        public static final ThreadLocal<String> TEST_NAME = ThreadLocal.withInitial(() -> "?");
+        static final java.util.concurrent.atomic.AtomicLong EXAMINED = new java.util.concurrent.atomic.AtomicLong();
+        static final java.util.concurrent.atomic.AtomicLong EFFECTIVE = new java.util.concurrent.atomic.AtomicLong();
+        static final java.util.concurrent.atomic.AtomicLong EFF_INSIDE = new java.util.concurrent.atomic.AtomicLong();
+        public static final java.util.concurrent.atomic.AtomicLong ROOT_NOT_FROM = new java.util.concurrent.atomic.AtomicLong();
+
+        static {
+            Runtime.getRuntime().addShutdownHook(new Thread(() -> System.err.println("[placement-probe] TOTAL examined="
+                    + EXAMINED.get() + " effectiveDiff=" + EFFECTIVE.get() + " insideBoundary=" + EFF_INSIDE.get()
+                    + " frameRootNotFrom=" + ROOT_NOT_FROM.get())));
+        }
+
+        private PlacementProbe() {
+        }
+
+        static void compare(UserCallInliner in, TypedSpec written, TypedSpec reduced, TypedSpec out) {
+            EXAMINED.incrementAndGet();
+            TypedSpec old;
+            try {
+                old = in.probeOldStampedTestCode(written, reduced);
+            } catch (RuntimeException e) {
+                System.err.println("[placement-probe] OLD-RAISES " + WHERE.get() + " :: " + e.getMessage());
+                return;
+            }
+            if (!old.equals(out)) {
+                java.util.Set<TypedSpec> handed = in.handedAsCode(reduced);
+                StringBuilder where = new StringBuilder();
+                boolean[] inside = {false};
+                diffs(in, handed, old, out, false, inside, where);
+                EFFECTIVE.incrementAndGet();
+                if (inside[0]) {
+                    EFF_INSIDE.incrementAndGet();
+                }
+                System.err.println("[placement-probe] D EFF " + TEST_NAME.get() + " " + WHERE.get()
+                        + " inside=" + inside[0] + " diffs=" + where);
+            }
+        }
+
+        /** Every differing call, each marked inside or around a boundary of the new tree's. */
+        private static void diffs(UserCallInliner in, java.util.Set<TypedSpec> handed, TypedSpec a, TypedSpec b,
+                boolean within, boolean[] inside, StringBuilder out) {
+            boolean w = within || in.probeIsBoundary(b, handed);
+            if (a.getClass() != b.getClass() || a instanceof TypedNativeCall x && b instanceof TypedNativeCall y
+                    && !x.callee().qualifiedName().equals(y.callee().qualifiedName())) {
+                inside[0] |= w;
+                out.append(w ? "[in]" : "[around]").append(label(a)).append("->").append(label(b)).append(' ');
+                return;
+            }
+            List<TypedSpec> ca = a.children();
+            List<TypedSpec> cb = b.children();
+            if (ca.size() != cb.size()) {
+                inside[0] |= w;
+                out.append(w ? "[in]" : "[around]").append(label(a)).append("(arity) ");
+                return;
+            }
+            for (int i = 0; i < ca.size(); i++) {
+                if (!ca.get(i).equals(cb.get(i))) {
+                    diffs(in, handed, ca.get(i), cb.get(i), w, inside, out);
+                }
+            }
+        }
+
+        private static String label(TypedSpec x) {
+            return x instanceof TypedNativeCall c ? c.callee().qualifiedName().replaceAll(".*::", "")
+                    : x.getClass().getSimpleName();
+        }
+    }
+    // ===== END PROBE =====
+
+    private TypedSpec stampedIfStoreFree0(boolean stamp, TypedSpec written, TypedSpec reduced,
+            java.util.Set<String> fragments) {
         if (!stamp) {
             return reduced;
         }
@@ -482,7 +590,15 @@ public final class UserCallInliner {
                             "only let statements may precede the query expression");
                 }
                 TypedSpec reduced = reduce(let.value(), scope);
-                scope.put(let.name(), stampedIfStoreFree(stampStoreFree, let, reduced, fragments));
+                boolean was = PlacementProbe.TEST.get();
+                if (i < PlacementProbe.TEST_LETS.get()) {
+                    PlacementProbe.TEST.set(true);
+                }
+                try {
+                    scope.put(let.name(), stampedIfStoreFree(stampStoreFree, let, reduced, fragments));
+                } finally {
+                    PlacementProbe.TEST.set(was);
+                }
             }
             // graph-tree args are NOT β-reduced (source spelling is the
             // serialize key) — the resolver reads consumed lets through this

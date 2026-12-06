@@ -535,7 +535,19 @@ public final class ExecuteChainAssembly {
         List<TypedSpec> qb = new ArrayList<>(letPrefix);
         qb.addAll(p.lam().body());
         var inliner = new UserCallInliner(specs, null);
-        TypedSpec chain = inliner.inlineFrameQuery(qb, true).get(0);
+        boolean probeWas = UserCallInliner.PlacementProbe.TEST.get();
+        String whereWas = UserCallInliner.PlacementProbe.WHERE.get();
+        UserCallInliner.PlacementProbe.TEST.set(false);
+        UserCallInliner.PlacementProbe.WHERE.set("frame-let-prefix");
+        UserCallInliner.PlacementProbe.TEST_LETS.set(UserCallInliner.PlacementProbe.PROGRAM.get() ? letPrefix.size() : 0);
+        TypedSpec chain;
+        try {
+            chain = inliner.inlineFrameQuery(qb, true).get(0);
+        } finally {
+            UserCallInliner.PlacementProbe.TEST.set(probeWas);
+            UserCallInliner.PlacementProbe.WHERE.set(whereWas);
+            UserCallInliner.PlacementProbe.TEST_LETS.set(0);
+        }
         queryLetsSink.putAll(inliner.queryLets());
         if (!containsTypedFrom(chain)) {
             if (p.mref() == null) {
@@ -577,6 +589,10 @@ public final class ExecuteChainAssembly {
             chain = new TypedFrom(chain, bound, chain.info()).asExecuteRows();
         } else {
             // the query's own ->from() envelopes on its pipeline: the execute's query (the frame boundary)
+            if (!(chain instanceof TypedFrom)) {
+                UserCallInliner.PlacementProbe.ROOT_NOT_FROM.incrementAndGet();
+                System.err.println("[placement-probe] ROOT-NOT-FROM " + UserCallInliner.PlacementProbe.TEST_NAME.get());
+            }
             chain = executeRows(chain);
         }
         // a TDS-typed root (tableToTDS, a TabularDataSet-declared value)

@@ -277,6 +277,7 @@ public final class PureTestRunner implements AutoCloseable {
     /** Run one test: its package session (opened on demand), its setups once,
      *  its body through the platform, one result. */
     public Result run(PureTests.TestCase t) {
+        com.legend.compiler.spec.UserCallInliner.PlacementProbe.TEST_NAME.set(t.fqn());   // PROBE, scratch only
         observer.testStarted(t);
         // the test's audience: its options, its run hook and its door together (B3 step 2b, 2026-11-24)
         Audience audience = observer.audience(t);

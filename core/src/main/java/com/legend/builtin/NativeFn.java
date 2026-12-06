@@ -964,6 +964,20 @@ public final class NativeFn {
          *  around the call is outside any store query: a BOUNDARY of the inliner's placement, for every program (the
          *  edition program's step 3, 2026-11-26, for a test body's code; piece 2(b), 2026-12-06, the user's ruling
          *  1b (iii), for every program and the lineage scans). */
+        /** PROBE ONLY: the old handsEngineAQuery. */
+        public static boolean runsAFrameOrPrints(@com.legend.base.Nullable com.legend.model.FunctionId id) {
+            if (runsAFrame(id)) {
+                return true;
+            }
+            Handle h = id == null ? null : BY_ID.get(id);
+            if (h == TO_SQL || h == EXECUTION_PLAN) {
+                return true;
+            }
+            JavaRoutine r = JavaRoutine.of(id).orElse(null);
+            return r == JavaRoutine.TO_SQL_STRING || r == JavaRoutine.TO_SQL_STRING_PRETTY
+                    || r == JavaRoutine.TO_NON_EXECUTABLE_SQL_STRING;
+        }
+
         public static boolean handsAQuery(@com.legend.base.Nullable com.legend.model.FunctionId id) {
             if (runsAFrame(id)) {
                 return true;

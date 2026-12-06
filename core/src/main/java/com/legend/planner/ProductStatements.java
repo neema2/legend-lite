@@ -135,7 +135,17 @@ public final class ProductStatements {
         // shape: around a frame or a query handed over, the code is outside any store query (piece 2(b), 2026-12-06,
         // the user's rulings 1A and 1b (iii); until then a test body's statements were placed so by the program's
         // kind, ProgramFrames.ofATestBody, and a product's by the query rule alone)
-        Inlined inlined = inline(specs, statements, mark, frames.recorder(lets, specs, env, rows), true);
+        boolean probeWas = com.legend.compiler.spec.UserCallInliner.PlacementProbe.TEST.get();
+        String whereWas = com.legend.compiler.spec.UserCallInliner.PlacementProbe.WHERE.get();
+        com.legend.compiler.spec.UserCallInliner.PlacementProbe.TEST.set(com.legend.compiler.spec.UserCallInliner.PlacementProbe.PROGRAM.get() && !frame);
+        com.legend.compiler.spec.UserCallInliner.PlacementProbe.WHERE.set("statement");
+        Inlined inlined;
+        try {
+            inlined = inline(specs, statements, mark, frames.recorder(lets, specs, env, rows), true);
+        } finally {
+            com.legend.compiler.spec.UserCallInliner.PlacementProbe.TEST.set(probeWas);
+            com.legend.compiler.spec.UserCallInliner.PlacementProbe.WHERE.set(whereWas);
+        }
         // the consumed lets the body still READS free (a graph-tree qualifier's argument keeps its source spelling):
         // the resolver's bindings and the lowering's seeds. A let dissolved everywhere is neither -- bound in the
         // resolver it would rename a lambda parameter of its name, seeded it would spend alias numbers
