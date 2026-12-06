@@ -8,6 +8,7 @@ import com.legend.compiler.spec.typed.TypedCast;
 import com.legend.compiler.spec.typed.TypedNativeCall;
 import com.legend.compiler.spec.typed.TypedSpec;
 import com.legend.model.FunctionId;
+import java.util.List;
 
 /**
  * P1 (the one-edition program's proof, 2026-12-02; docs/records/edition-homework/one-edition-holistic-design-2026-12-02.md,
@@ -23,7 +24,7 @@ public final class OutsideAStoreQuery {
     }
 
     /** {@code call} as it is outside any store query. */
-    public static TypedSpec call(TypedNativeCall call, ModelContext ctx) {
+    static TypedSpec call(TypedNativeCall call, ModelContext ctx) {
         // P6 (2026-12-02): legend-engine's in-place comparison, outside a store query, is legend-pure's as written
         FunctionId comparison = inPlaceAsWritten(call.callee().id());
         FunctionId pures = comparison != null ? comparison : EditionRules.puresOwn(call.callee().id());
@@ -79,28 +80,60 @@ public final class OutsideAStoreQuery {
                 : null;
     }
 
-    /** {@code n}, whose children are already as they are outside any store query, as it is there itself: a call
-     *  ({@link #call}), and a list's slice as Pure's (legend-engine's {@code sliceAsTheDatabase} is a slice node's
-     *  function, not a call; L4, 2026-12-02); any other node as it is. */
-    public static TypedSpec node(TypedSpec n, ModelContext ctx) {
-        if (n instanceof TypedNativeCall c) {
-            return call(c, ctx);
+    /** {@code n}, typed, with the answer outside any store query written on each call and slice in it that means
+     *  otherwise there (B1b of the one-edition program, 2026-12-06): the type-checker's last pass over what it typed, so
+     *  that the planner -- which learns where code runs -- reads the typed tree and never the edition's rows. A node is
+     *  rebuilt only where something under it changed. */
+    public static TypedSpec written(TypedSpec n, ModelContext ctx) {
+        List<TypedSpec> kids = n.children();
+        List<TypedSpec> answered = null;
+        for (int i = 0; i < kids.size(); i++) {
+            TypedSpec k = kids.get(i);
+            TypedSpec a = written(k, ctx);
+            if (a != k) {
+                if (answered == null) {
+                    answered = new java.util.ArrayList<>(kids);
+                }
+                answered.set(i, a);
+            }
         }
-        if (n instanceof com.legend.compiler.spec.typed.TypedSlice s) {
+        TypedSpec self = answered == null ? n : n.withChildren(answered);
+        if (self instanceof TypedNativeCall c && c.outsideAnswer() == null) {
+            TypedNativeCall.Outside outside = answerOf(c, ctx);
+            return outside == null ? c : c.withOutside(outside);
+        }
+        if (self instanceof com.legend.compiler.spec.typed.TypedSlice s && s.outside() == null) {
             FunctionId pures = EditionRules.puresOwn(s.function());
-            return pures == null ? s : s.meaning(pures);
+            return pures == null || pures.equals(s.function()) ? s
+                    : new com.legend.compiler.spec.typed.TypedSlice(s.source(), s.start(), s.stop(), s.info(),
+                            s.function(), pures);
         }
-        return n;
+        return self;
     }
 
-    /** {@code n} with every call in it as it is outside any store query. */
-    public static TypedSpec all(TypedSpec n, ModelContext ctx) {
-        return node(n.mapChildren(k -> all(k, ctx)), ctx);
-    }
-
-    /** Whether {@code n} means the same inside a store query and outside one: no call in it is a function whose
-     *  meaning depends on where it runs (a fact of the program's typed code, never of who is asking). */
-    public static boolean placedAlike(TypedSpec n, ModelContext ctx) {
-        return all(n, ctx).equals(n);
+    /** {@code swapped}, a call of the edition's function the type-checker has just chosen, as it is outside any store
+     *  query, written as data on the call ({@code TypedNativeCall.Outside}; B1b of the one-edition program, 2026-12-06):
+     *  read here once, where the code is typed, so that the planner, which learns where the code runs, reads the call
+     *  and never the rows. Null where the call is the same outside. */
+    static TypedNativeCall.@com.legend.base.Nullable Outside answerOf(TypedNativeCall swapped, ModelContext ctx) {
+        TypedSpec r = call(swapped, ctx);
+        if (r == swapped) {
+            return null;
+        }
+        if (r instanceof TypedNativeCall rc && rc.args().equals(swapped.args())) {
+            return rc.callee().equals(swapped.callee()) ? null
+                    : new TypedNativeCall.Outside(TypedNativeCall.Outside.Kind.FUNCTION, rc.callee());
+        }
+        if (r instanceof TypedCast) {
+            return new TypedNativeCall.Outside(TypedNativeCall.Outside.Kind.CAST, null);
+        }
+        if (r instanceof com.legend.compiler.spec.typed.TypedCBoolean b && !b.value()) {
+            return new TypedNativeCall.Outside(TypedNativeCall.Outside.Kind.FALSE, null);
+        }
+        if (r instanceof com.legend.compiler.spec.typed.TypedCInteger i && i.value().longValue() == -1L) {
+            return new TypedNativeCall.Outside(TypedNativeCall.Outside.Kind.MINUS_ONE, null);
+        }
+        throw new IllegalStateException("an outside answer of a kind the typed call cannot carry: "
+                + r.getClass().getSimpleName() + " for " + swapped.callee().qualifiedName());
     }
 }

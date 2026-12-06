@@ -208,8 +208,7 @@ public final class UserCallInliner {
         if (reducedTerms.containsKey(n) && !holdsCode(n.info().type())) {
             return n;
         }
-        return com.legend.compiler.spec.edition.OutsideAStoreQuery.node(n.mapChildren(this::stampAroundFrames),
-                specs.ctx());
+        return com.legend.compiler.spec.typed.OutsideForms.node(n.mapChildren(this::stampAroundFrames));
     }
 
     /** {@code reduced}, the inlined form of a test body's statement {@code written}, stamped as the test's own code
@@ -292,7 +291,7 @@ public final class UserCallInliner {
         }
         if (holdsCode(reduced.info().type())) {
             if (isCodeAlone(reduced)
-                    || com.legend.compiler.spec.edition.OutsideAStoreQuery.placedAlike(reduced, specs.ctx())) {
+                    || com.legend.compiler.spec.typed.OutsideForms.placedAlike(reduced)) {
                 // code that means the same wherever it runs is placed where it is applied (P10; L4, 2026-12-02: until
                 // then a door whose table read the mark refused every such value, whatever its code)
                 return reduced;
@@ -358,7 +357,7 @@ public final class UserCallInliner {
         if (reducedTerms.containsKey(n) && !holdsCode(n.info().type())) {
             return n;
         }
-        return com.legend.compiler.spec.edition.OutsideAStoreQuery.node(n.mapChildren(this::stampOutside), specs.ctx());
+        return com.legend.compiler.spec.typed.OutsideForms.node(n.mapChildren(this::stampOutside));
     }
 
     public List<TypedSpec> inlineBody(List<TypedSpec> body) {
