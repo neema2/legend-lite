@@ -1,0 +1,26 @@
+diff --git a/test-runner/src/main/java/com/legend/testdoor/ExecuteOptions.java b/test-runner/src/main/java/com/legend/testdoor/ExecuteOptions.java
+index 4e9912b1..3c257c74 100644
+--- a/test-runner/src/main/java/com/legend/testdoor/ExecuteOptions.java
++++ b/test-runner/src/main/java/com/legend/testdoor/ExecuteOptions.java
+@@ -29,7 +29,7 @@ public record ExecuteOptions(PlanningOptions planning, com.legend.executionplan.
+             com.legend.testexecutionplan.Edge edge,
+             com.legend.executionplan.DataStores stores,
+             java.util.Set<com.legend.platform.Feature> features) {
+-        this(new PlanningOptions(edge, stores, features, PlanningOptions.JudgeMode.HOST,
++        this(new PlanningOptions(edge, stores, features, PlanningOptions.JudgeMode.BOTH,
+                 java.util.Set.of(), com.legend.database.PlanStyle.PRODUCT),
+                 stores);
+     }
+diff --git a/test-runner/src/test/java/com/legend/testing/Program.java b/test-runner/src/test/java/com/legend/testing/Program.java
+index e8f9970e..ca233470 100644
+--- a/test-runner/src/test/java/com/legend/testing/Program.java
++++ b/test-runner/src/test/java/com/legend/testing/Program.java
+@@ -68,7 +68,7 @@ public final class Program {
+      *  do (the core parity program, 2026-11-03: the user's "100% parity on host+database on our core tests"). A test
+      *  that passes its own options keeps its own judge. */
+     public static com.legend.testplan.PlanningOptions.JudgeMode laneJudge() {
+-        return com.legend.testplan.PlanningOptions.JudgeMode.valueOf(System.getProperty("legend.test.judge", "HOST"));
++        return com.legend.testplan.PlanningOptions.JudgeMode.valueOf(System.getProperty("legend.test.judge", "BOTH"));
+     }
+ 
+     /** The last statement's side of {@code body} run through the program entry, read through the twin's reader: for
