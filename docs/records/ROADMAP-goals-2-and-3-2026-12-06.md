@@ -31,6 +31,14 @@ The orchestrator keeps it. A step's state changes here in the commit that change
 
   Each section of the census then reads zero or ruled.
 
+## How we work it (the user, 2026-12-06: "go at maximum dev loop speed safely"; the lessons of PR #154)
+
+1. Every build starts with its scope, its "done means" and a time-box, written in its brief. When it grows past them, it is cut at once, never after the fact.
+2. "Nothing moved" is claimed only from the corpus roster suites (`//spec:corpus_duckdb`, `//spec:corpus_h2`, with their `update_rcorpus_*` diff tests), and the orchestrator reads the roster diff itself. A `_verdict` target alone proves nothing (PR #154 was lost to this).
+3. At most three builds are in flight, each in code the others do not touch. One audit per build (high effort), its fixes, then the PR and CI. A PR merges on the user's word, one at a time.
+4. A design question goes to the user as a spike's result, before the build: never discovered halfway.
+5. The user hears from the orchestrator when a step changes state or a decision is theirs, and every message names the steps it moves.
+
 ## The order
 
 Sizes are the census's: S is a day or less, M a few days, L a week or more. Every step is one PR with one audit (the final one at high effort), CI, and lands on the user's word.
@@ -41,7 +49,7 @@ Sizes are the census's: S is a day or less, M a few days, L a week or more. Ever
 |---|---|---|---|---|---|
 | A1 | **Two judges for lite's own tests, fallbacks into refusals** (census steps 2 and 3) | 3 | All five of: <br>(1) lite's own tests run under BOTH judges by default; <br>(2) `//core:core_tests_judges` deleted; <br>(3) the fallbacks F9, F10a, F7, F14, F2 each refuse by name; <br>(4) channel B on H2 and Postgres held inside existing CI jobs (no new job); <br>(5) every moved answer brought to the user | S-M | `claude/build-both-judges-f4703r` |
 | A2 | **Piece 2(b): the planner stops asking "is this a test?"** (census step 4) | 2 and 3 | The planner's test questions (`answersAsATest` and the target reads) are deleted, each replaced by one rule for every program (the user's decisions 1, 1b, 3). `execute()` returns Pure's whole Result: values and activities (decision 2). A print's answer is refused where it is read, with the corpus unchanged (decision 4). The moved answers go to the user; one of them meets the unruled item 28 | L | `claude/build-piece2b-f4703r` |
-| A3 | **The referee's first leniencies** (census step 6, first part; piece 3(b) begins) | 3 | L4 is compared by type inside the referee. L4n is final: S484, with legend-engine asked about the three text Booleans. L9 follows the sort rule. L3 and the dead code are deleted. Nothing changes in the product for the referee | M | `claude/build-referee-f4703r` |
+| A3 | **The referee's first leniencies** (PR #155, CI running) (census step 6, first part; piece 3(b) begins) | 3 | L4 is compared by type inside the referee. L4n is final: S484, with legend-engine asked about the three text Booleans. L9 follows the sort rule. L3 and the dead code are deleted. Nothing changes in the product for the referee | M | `claude/build-referee-f4703r` |
 
 ### Stage B: next, in this order
 
@@ -73,7 +81,8 @@ Sizes are the census's: S is a day or less, M a few days, L a week or more. Ever
 
 ## Not in these goals, and parked
 
-- **Goal 1's landing queue:** the product fixes (PR #154; a corpus regression being fixed), then rule 3, the let-order fix and date precision. Date precision has a channel B pin waiting on the user's word.
+- **PARKED, the product fixes (PR #154, a draft):** picked up after B1 (S482); the record is `landing-2026-12-06/FOLLOW-UPS-ALL.md`.
+- **Off the plan unless the user brings them back:** rule 3 (the 75 unwitnessed tests), the let-order fix, date precision.
 - **Parked by the user:** SQLite, all of it (2026-12-06).
 - **In no queue yet:** the corpus's product themes H, I, K, L and M (57 tests, `FOLLOW-UPS-ALL.md` part 1 C); the corpus's seed-once saving; every database to PCT-on-DuckDB's finish line.
 
