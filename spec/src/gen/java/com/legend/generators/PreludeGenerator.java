@@ -364,7 +364,8 @@ public final class PreludeGenerator {
         // receipt is a grep. (A curated "constructed" list lived one batch, 154.)
         {
             for (String f : core.files().stream().filter(p -> p.endsWith(".java")
-                    && !p.endsWith("/Prelude.java") && !p.equals("Prelude.java")).toList()) {
+                    && !p.endsWith("/Prelude.java") && !p.equals("Prelude.java")
+                    /* SPIKE P1 off */).toList()) {
                 for (String line : core.read(f).split("\n")) {
                     String code = line.strip();
                     if (code.startsWith("//") || code.startsWith("*") || code.startsWith("/*")) {
@@ -670,6 +671,20 @@ public final class PreludeGenerator {
             System.out.println("[prelude-census] " + (rows.size() - 1) + " rows -> " + census);
         }
 
+        { // SPIKE (library-edition spike, 2026-12-06; never landed): the demand of every wanted declaration
+            Map<String, Integer> tally = new TreeMap<>();
+            for (String fqn : new TreeSet<>(want)) {
+                String file = relative(fileOf.get(fqn), engine, pure);
+                String source = file.startsWith("legend-pure/") ? "legend-pure"
+                        : file.startsWith("legend-engine/") ? "legend-engine" : "?";
+                String dem = javaDemand.contains(fqn) ? (systemDemand.contains(fqn) ? "system" : "java")
+                        : todaySeed.contains(fqn) ? (engineProfiles.contains(fqn) ? "engineProfile" : "platform")
+                        : "closure";
+                tally.merge(source + "/" + dem, 1, Integer::sum);
+                System.err.println("[spike-demand] " + source + "\t" + dem + "\t" + fqn);
+            }
+            System.err.println("[spike-tally] " + tally);
+        }
         // 4. EMIT: one ###Pure section per (spec file, import scope), the
         // scope's imports, then each declaration VERBATIM in source order
         StringBuilder sb = new StringBuilder();
