@@ -62,29 +62,40 @@ three ways, each Pure's own reading:
 | The max or min of a written list of values (one value) | 8 |
 | Unexplained | 0 |
 
-**The 12 join keys written without `toOne`** (`$a->read($key) == $b->read($lineKey)`). Lite writes an equality of
-two sides that may be empty, in a join's condition, as `IS NOT DISTINCT FROM` (probed 2026-12-06 on H2, DuckDB and
-SQLite, an INNER and a LEFT join): two empty sides are equal, as Pure's equality says (AGENTS.md, "An empty side").
+**The 12 join keys: each line's key and period taken as one value before the meeting (89514fd4).** Written as Pure
+reads them (`$a->read($key) == $b->read($lineKey)` on two sides that may be empty), lite writes the equality in a
+join's condition as `IS NOT DISTINCT FROM` (probed 2026-12-06 on H2, DuckDB, SQLite and Postgres, an INNER and a LEFT
+join): two empty sides are equal, as Pure's equality says (AGENTS.md, "An empty side"). Postgres can neither hash nor
+merge on it, so the library's meetings became nested loops there (the cost table below). The orchestrator's ruling,
+2026-12-06: option (c). Each meeting's line side keeps the rows whose key and period are present
+(`filter(... isNotEmpty())`) and takes them as one value (`extend(~[jk: ... toOne(), jp: ... toOne()])`), so the
+condition is an equality of two `[1]` columns, plain `=`, and the extra columns are dropped after the join
+(`without`). The 9 meetings (`lines::meet`, `onto`, `within`; 12 keys) are written this way.
 
-| Function (line of `projects/timeseries/model.pure`) | Keys | One key empty | Both keys empty |
-|---|---|---|---|
-| `lines::meet` (2046) | period, key | no match: main the same; this branch before the rewrite raised | **match now** (Pure); main dropped the row; before the rewrite raised |
-| `lines::meet` (2046) | (the key of the two) | the same | the same |
-| `lines::meet` (2115) | period | the same | the same |
-| `lines::onto` (2236) | period, key | the same | the same |
-| `lines::onto` (2236) | (the key of the two) | the same | the same |
-| `lines::within` (2248) | period, key | the same | the same |
-| `lines::within` (2248) | (the key of the two) | the same | the same |
-| `lines::onto` (2258) | period | the same | the same |
-| `lines::onto` (2266) | key | the same | the same |
-| `lines::onto` (2274) | key | the same | the same |
-| `lines::within` (2298) | key | the same | the same |
-| `lines::within` (2307) | key | the same | the same |
+**The answer for an empty key:** a line with no key or no period meets nothing, **as main answered** (main wrote
+`toOne() == toOne()`, transparent there, plain `=`, which drops the row) and as Pure's program as written says once the
+line side keeps only the rows with a key. No answer moves against main. Pinned by
+`TimeseriesLibraryTest.aLineWithNoKeyMeetsNothingByAPlainEquality` (3 lines a side, one with no key: one row meets;
+the SQL has no `DISTINCT FROM`).
 
-Main wrote `$a->read($k)->toOne() == $b->read($k2)->toOne()`: `toOne` was transparent there, so plain `=`, and a row
-with both keys empty was dropped. Now the row joins: Pure's answer, and **a moved answer against main for the user**
-(a register row to rule: both keys empty, a line with no key or no period meets another such line). Cost: Postgres
-does not hash-join on `IS NOT DISTINCT FROM`. No test I found feeds these joins an empty key or period.
+**The cost, measured** (2026-12-06; the library's shape: a spine joined to lines on a key and a period, 1,000 keys ×
+1,000 days a side, a key empty on 1% of rows; `EXPLAIN ANALYZE`, two rounds each; a scratch program, not committed):
+
+| Database | Rows a side | `IS NOT DISTINCT FROM` (Pure as written) | Plain `=` (main) | (c): filter, take as one, `=` (this branch) |
+|---|---|---|---|---|
+| DuckDB 1.5.6 (lite's driver) | 1M | `HASH_JOIN`, 67-68 ms | `HASH_JOIN`, 57-64 ms | `HASH_JOIN`, 57-137 ms |
+| Postgres (embedded) | 100k | `Nested Loop`; did not finish in 600 s | `Merge Join`, 165-167 ms | -- |
+| Postgres (embedded) | 1M | `Nested Loop`, estimated cost 2.1e10; did not finish in 300 s | `Merge Join`, 1,479-1,515 ms | `Merge Join`, 1,570-1,630 ms |
+
+**A Postgres defect (c) exposed, fixed in 9067be89.** A star a subselect passes through (`t0.*`), narrowed by the
+pruner into its own projection, labels its columns as derived (`Projection` normalizes an attached output's origin),
+while the outer query's references stamped before the narrowing still read them as physical columns. Postgres's
+dialect spells a physical column by its folded name and an alias quoted, so a mixed-case column read through the
+narrowed star failed: `column t1.v does not exist`. The pruner now relabels those outer references
+(`SubselectPrune.asRelabelled`). **Main has it too** (probed on main, 3f6e6ed7, the same query: the same error); H2
+and DuckDB answered it. Pinned by `NarrowedStarReferenceTest` (H2) and
+`NarrowedStarReferencePostgresTest` (`//core:narrowed_star_reference_postgres_test`): an upper-case and a lower-case
+table, keyed join, and the unfiltered `toOne`'s raise.
 
 ### DataCube
 
