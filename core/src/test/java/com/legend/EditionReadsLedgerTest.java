@@ -210,7 +210,10 @@ class EditionReadsLedgerTest {
             // program's L4, census C16c and C25, under item 22 (3) of the plan of record: a flag is a fact of the program,
             // never who is asking; it replaces the reads above and below, FeatureRules' four, the Lowerer's and the
             // door's writtenFlagsRead -- a net shrink)
-            Map.entry("planner.BodyPlanner -> platform.Feature.answered", 1),
+            // (planner.BodyPlanner -> platform.Feature.answered, 1: DELETED 2026-12-06, B1b of the one-edition program --
+            // the carriers of legend-engine's flags deleted (BodyPlanner.featuresOf, the door's and the frame's flags
+            // merged); the flags settled by the type-checker, which refuses an unconsumed one by name,
+            // compiler.spec.edition.OfTheDatabase.flagsOf; a down move)
             // PlanStyle, COUNTED UNTIL DELETED (2026-12-06, B1a of the one-edition program): the relabel of these rows as
             // connection data dropped by the user's ruling, "agree on b - lets delete the code and remove that  from going
             // through all the pipleine at all!" -- PlanStyle is deleted by its own build; until then its reads count here

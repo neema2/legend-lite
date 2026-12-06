@@ -49,7 +49,7 @@ class PureMeaningEngineTest {
     /** A runner that plans as the edge's does ({@link EdgeServer#runner}: planned in the door's style, then run) and
      *  must never get as far as running: a refusal is raised while the request is planned, before anything is sent. */
     private static final LiteV1Api.Runner PLANS_AND_NEVER_RUNS = (query, runtime, output) -> {
-        query.executionPlan(runtime, java.util.Set.of(), PureText.EDGE_CONNECTION);
+        query.executionPlan(runtime, PureText.EDGE_CONNECTION);
         throw new AssertionError("a refused request is never run");
     };
 
@@ -281,7 +281,7 @@ class PureMeaningEngineTest {
         routes.put("/api/pure/v1/execution/generatePlan", body(loose, query + "->from(t::M, t::RT)"));
         routes.put("/api/pure/v1/execution/testDataGeneration/generateSeedData", testDataBody(loose, query, false));
         routes.put("/api/pure/v1/testData/generation/DONOTUSE_generateTestData", census);
-        LiteV1Api.Runner plansOnly = (q, runtime, output) -> q.executionPlan(runtime, java.util.Set.of(),
+        LiteV1Api.Runner plansOnly = (q, runtime, output) -> q.executionPlan(runtime,
                 PureText.EDGE_CONNECTION);
         routes.forEach((path, request) -> {
             LiteV1Api.Answer a = PureV1Routes.route(path, null, request, plansOnly, LiteV1Api.Models.COMPILED);
@@ -513,7 +513,7 @@ class PureMeaningEngineTest {
     void aRefusedRequestRunsNoStatement_onEveryRouteWhoseAnswerTheCallChooses() {
         java.util.concurrent.atomic.AtomicInteger runs = new java.util.concurrent.atomic.AtomicInteger();
         LiteV1Api.Runner counting = (query, runtime, output) -> {
-            query.executionPlan(runtime, java.util.Set.of(), PureText.EDGE_CONNECTION);
+            query.executionPlan(runtime, PureText.EDGE_CONNECTION);
             runs.incrementAndGet();
         };
         String testData = testDataBody(EngineTablePlacementTest.UNCHECKED,

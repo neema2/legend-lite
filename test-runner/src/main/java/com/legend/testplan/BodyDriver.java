@@ -69,12 +69,11 @@ public final class BodyDriver {
         // system-routed body's engine-text appeal read the user's tables on: deleted with the build's audit, the same
         // day -- such a body is refused by name, TestPlanner)
 
-        /** A body's environment at its start: its planning half fresh ({@link com.legend.planner.PlanEnv#of}, the
-         *  options' features), a fresh trace, no batch. */
+        /** A body's environment at its start: its planning half fresh ({@link com.legend.planner.PlanEnv#of}), a fresh
+         *  trace, no batch. */
         static ExecEnv of(ModelContext ctx, @com.legend.base.Nullable String runtimeFqn,
                 com.legend.sql.dialect.SqlDialect dialect, PlanningOptions options) {
-            return new ExecEnv(com.legend.planner.PlanEnv.of(ctx, runtimeFqn, dialect, options.style(),
-                    options.features())
+            return new ExecEnv(com.legend.planner.PlanEnv.of(ctx, runtimeFqn, dialect, options.style())
                             .withOptions(options.options()),
                     JudgePlans.target(com.legend.Compiler.executesOn(ctx, runtimeFqn), dialect),
                     options, null, null,
@@ -127,9 +126,9 @@ public final class BodyDriver {
         ExecEnv withVerdictBatch(com.legend.testplan.VerdictBatch b) {
             return new ExecEnv(plan, target, options, b, failureMessage, verdictIds);
         }
-        /** The caller's execute options (the PCT wire render); their features are the planning half's. */
+        /** The caller's execute options (the PCT wire render); their planning options are the planning half's. */
         ExecEnv withOptions(PlanningOptions o) {
-            return new ExecEnv(plan.withFeatures(o.features()).withOptions(o.options()), target, o,
+            return new ExecEnv(plan.withOptions(o.options()), target, o,
                     verdictBatch, failureMessage, verdictIds);
         }
         /** The executing frame's bound context (post-processors, time zone,

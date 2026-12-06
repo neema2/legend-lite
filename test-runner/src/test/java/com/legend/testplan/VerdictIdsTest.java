@@ -55,7 +55,7 @@ class VerdictIdsTest {
                 case BOTH -> throw new IllegalStateException("BOTH is planned isolated");
             };
             assertNotNull(asserts, mode + ": the body's asserts planned");
-            TestPlan plan = TestDoor.planned(typed, rt, options.planning().features(), asserts);
+            TestPlan plan = TestDoor.planned(typed, rt, asserts);
             List<TestPlan.Verdict> verdicts = new ArrayList<>();
             plan.steps().forEach(step -> collect(step, verdicts));
             assertFalse(verdicts.isEmpty(), mode + ": the plan holds verdicts");

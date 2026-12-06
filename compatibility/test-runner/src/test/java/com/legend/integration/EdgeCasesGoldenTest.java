@@ -166,7 +166,7 @@ class EdgeCasesGoldenTest {
                     com.legend.Execution.run(lifted.relation(), StorelessRuntime.RUNTIME,
                             com.legend.exec.SessionSource.given(com.legend.testbackend.TestSessions.over(c)),
                             com.legend.exec.PlanSessions.of(com.legend.testbackend.TestSessions.over(c)),
-                            com.legend.exec.ProductRun.Establish.DECLARED_SETUP, java.util.Set.of(), door.style(),
+                            com.legend.exec.ProductRun.Establish.DECLARED_SETUP, door.style(),
                             new com.legend.result.Output.Rows(lifted.writer(text::add)),
                             com.legend.result.Batcher.DEFAULT_CAPACITY);
                 } catch (java.sql.SQLException | IOException e) {

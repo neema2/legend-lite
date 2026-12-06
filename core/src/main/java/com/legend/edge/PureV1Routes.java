@@ -282,7 +282,7 @@ public final class PureV1Routes {
                 // a value the program wrote and folds (a String or Boolean literal, a model's DDL text): upstream's own
                 // constant node (M5, the user's ruling); a diagnostic's (print) stays refused below, as upstream refuses
                 // it (S128); a value the database computes (|1+1) is a statement, below
-                if (query.executionPlan(runtime, java.util.Set.of(), PureText.EDGE_CONNECTION).root() instanceof com.legend.executionplan.ExecutionPlan.Constant constant
+                if (query.executionPlan(runtime, PureText.EDGE_CONNECTION).root() instanceof com.legend.executionplan.ExecutionPlan.Constant constant
                         && !answersADiagnostic(query)) {
                     return Json.toCompact(constantPlan(constant));
                 }

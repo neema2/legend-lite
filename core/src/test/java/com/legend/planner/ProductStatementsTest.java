@@ -244,7 +244,7 @@ class ProductStatementsTest {
                 com.legend.testing.EdgeDoors.PURE)) {
             com.legend.error.NotImplementedException refused = assertThrows(
                     com.legend.error.NotImplementedException.class,
-                    () -> door.typed(typed).executionPlan(StorelessRuntime.RUNTIME, java.util.Set.of(), door.style()));
+                    () -> door.typed(typed).executionPlan(StorelessRuntime.RUNTIME, door.style()));
             assertTrue(refused.getMessage().contains("are not a user's to call"), refused.getMessage());
         }
         // the product's lowering refuses it too, by the same name (S309; before 2026-11-13: "DDL text")

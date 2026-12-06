@@ -82,11 +82,11 @@ class ExecEnvCatalogTest {
             routed++;
             DatabaseType engine = ConnectionPlans.model(route.engine());
             var edge = com.legend.planner.PlanEnv.of(ctx, "s::RT", com.legend.edge.PureText.EDGE_CONNECTION.dialect(type),
-                    com.legend.edge.PureText.EDGE_CONNECTION, java.util.Set.of());
+                    com.legend.edge.PureText.EDGE_CONNECTION);
             assertEquals(com.legend.edge.PureText.dialect(engine).getClass(),
                     SystemRoutes.onCatalog(edge, route).dialect().getClass(), type + ": the edge's catalog dialect");
             var product = com.legend.planner.PlanEnv.of(ctx, "s::RT", Databases.dialect(type),
-                    com.legend.database.PlanStyle.PRODUCT, java.util.Set.of());
+                    com.legend.database.PlanStyle.PRODUCT);
             assertEquals(Databases.dialect(engine).getClass(),
                     SystemRoutes.onCatalog(product, route).dialect().getClass(), type + ": the product's");
         }

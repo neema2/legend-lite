@@ -10,14 +10,12 @@ import com.legend.base.Nullable;
 import com.legend.executionplan.ExecutionPlan;
 import com.legend.planner.PlanMaker;
 import com.legend.planner.PlannedStep;
-import com.legend.platform.Feature;
 import com.legend.testexecutionplan.TestPlan;
 
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 
 /**
  * THE TEST DOOR (the test-is-the-product plan's M3, brief B12 items 1 and 3; B4 brought forward by R17 C7): a test
@@ -34,9 +32,11 @@ public final class TestDoor {
     private TestDoor() {
     }
 
-    /** {@code body}'s plan on {@code runtime}, under {@code features}. */
-    public static TestPlan plan(TypedQuery body, String runtime, Set<Feature> features) {
-        return planned(body, runtime, features);
+    /** {@code body}'s plan on {@code runtime}. (Its {@code features} parameter, legend-engine's feature flags: deleted
+     *  2026-12-06, B1b of the one-edition program -- the flags a program's code writes are settled by the
+     *  type-checker.) */
+    public static TestPlan plan(TypedQuery body, String runtime) {
+        return planned(body, runtime);
     }
 
     /** A statement the raw-SQL ledger records once it ran: the text the walk records (the referee's spelling) and
@@ -159,44 +159,44 @@ public final class TestDoor {
     }
 
     /** {@link #plan}, no assert planned and nothing for the edge. */
-    public static TestPlan planned(TypedQuery body, String runtime, Set<Feature> features) {
-        return planned(body, runtime, features, Asserts.NONE);
+    public static TestPlan planned(TypedQuery body, String runtime) {
+        return planned(body, runtime, Asserts.NONE);
     }
 
-    /** {@link #planned(TypedQuery, String, Set)} with the body's asserts placed as {@code asserts} planned them. */
-    public static TestPlan planned(TypedQuery body, String runtime, Set<Feature> features, Asserts asserts) {
-        return planned(body, runtime, features, asserts, false);
+    /** {@link #planned(TypedQuery, String)} with the body's asserts placed as {@code asserts} planned them. */
+    public static TestPlan planned(TypedQuery body, String runtime, Asserts asserts) {
+        return planned(body, runtime, asserts, false);
     }
 
-    /** {@link #planned(TypedQuery, String, Set, Asserts)}; {@code systemRouted}: the body reads the system
+    /** {@link #planned(TypedQuery, String, Asserts)}; {@code systemRouted}: the body reads the system
      *  metamodel store and nothing else ({@code BodyClass.systemRouted}), so its program's target is the graph's
      *  SYSTEM database on the runtime's engine ({@link ExecutionPlan.Database.System}; the test-is-the-product plan's
      *  M10a), which the caller's sessions source opens. */
-    public static TestPlan planned(TypedQuery body, String runtime, Set<Feature> features, Asserts asserts,
+    public static TestPlan planned(TypedQuery body, String runtime, Asserts asserts,
             boolean systemRouted) {
-        return planned(body, runtime, features, asserts, systemRouted, com.legend.executionplan.DataStores.none(),
+        return planned(body, runtime, asserts, systemRouted, com.legend.executionplan.DataStores.none(),
                 com.legend.testexecutionplan.NoEdge.NONE,
                 com.legend.database.PlanStyle.PRODUCT, TestPlanner.facts(body));
     }
 
-    /** {@link #planned(TypedQuery, String, Set, Asserts, boolean)} with the stores a CSV load's file is read from at
+    /** {@link #planned(TypedQuery, String, Asserts, boolean)} with the stores a CSV load's file is read from at
      *  planning, for its reference's digest (docs/DATA_IN_THE_PLAN_2026_11_09.md L1, 2026-11-09), the program's
      *  statements written in {@code dialects}' dialects (the run's options': the product's own, or the edge's, D1.0). */
-    public static TestPlan planned(TypedQuery body, String runtime, Set<Feature> features, Asserts asserts,
+    public static TestPlan planned(TypedQuery body, String runtime, Asserts asserts,
             boolean systemRouted,
             com.legend.executionplan.DataStores stores,
             com.legend.testexecutionplan.Edge edge,
             com.legend.database.PlanStyle style,
             com.legend.testexecutionplan.BodyFacts facts) {
-        return planned(body, runtime, features, asserts, systemRouted, stores, edge, style, facts, false);
+        return planned(body, runtime, asserts, systemRouted, stores, edge, style, facts, false);
     }
 
-    /** {@link #planned(TypedQuery, String, Set, Asserts, boolean, com.legend.executionplan.DataStores,
+    /** {@link #planned(TypedQuery, String, Asserts, boolean, com.legend.executionplan.DataStores,
      *  com.legend.testexecutionplan.Edge, com.legend.database.PlanStyle, com.legend.testexecutionplan.BodyFacts)};
      *  {@code catalogPreloaded}: CONNECTION DATA -- the session's database already holds the system catalog with the
      *  body's model's rows, committed by its runner's preload (2026-12-01, the corpus's), so the program names that
      *  catalog and places no registration of the model's rows ({@code ProgramKinds.catalogPreloaded}). */
-    public static TestPlan planned(TypedQuery body, String runtime, Set<Feature> features, Asserts asserts,
+    public static TestPlan planned(TypedQuery body, String runtime, Asserts asserts,
             boolean systemRouted,
             com.legend.executionplan.DataStores stores,
             com.legend.testexecutionplan.Edge edge,
@@ -206,11 +206,11 @@ public final class TestDoor {
         // the body as the test planner WRITES it: a host judge's asserts as statements whose answers their verdicts
         // read (piece 2A's spike); any other judge's as given
         Written written = asserts instanceof HostAsserts host ? host.write(body) : Written.asGiven(body, asserts);
-        return planned(written, runtime, features, asserts, systemRouted, stores, edge, style, facts, catalogPreloaded);
+        return planned(written, runtime, asserts, systemRouted, stores, edge, style, facts, catalogPreloaded);
     }
 
     /** {@link #planned}, over the body as the test planner wrote it ({@link Written}). */
-    static TestPlan planned(Written written, String runtime, Set<Feature> features, Asserts given,
+    static TestPlan planned(Written written, String runtime, Asserts given,
             boolean systemRouted,
             com.legend.executionplan.DataStores stores,
             com.legend.testexecutionplan.Edge edge,
@@ -220,7 +220,7 @@ public final class TestDoor {
         TypedQuery body = written.body();
         Asserts asserts = written.asWritten(given);
         TestKinds kinds = new TestKinds(body, runtime, asserts, stores, catalogPreloaded, written);
-        PlanMaker.Program program = PlanMaker.program(body, runtime, features, kinds, systemRouted, style);
+        PlanMaker.Program program = PlanMaker.program(body, runtime, kinds, systemRouted, style);
         // EVERY WRITTEN ASSERT JUDGED (piece 2A's spike, P1, the audit's 1a): an assert whose sides were written as
         // statements gets its verdict step once all of them are read; one that did not is refused by name, never left
         // unjudged

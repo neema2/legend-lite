@@ -19,7 +19,6 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 
 /**
  * PRODUCT SQL, MEASURED (E3 of the total-wall program, 2026-11-12, docs/LEAN_PRODUCT_SQL_DESIGN_2026_11_12.md): a
@@ -78,8 +77,7 @@ public final class ProductSqlMeasure {
                     List<String[]> statements = new ArrayList<>();
                     try {
                         ExecutionPlan plan = Compiler.query(Compiler.compileModel(withRuntime(model, type)),
-                                expression).executionPlan(StorelessRuntime.RUNTIME,
-                                Set.of(com.legend.platform.Feature.CORRECT_SQL_SUBSTRING_INDEXING));
+                                expression).executionPlan(StorelessRuntime.RUNTIME);
                         collect(plan.root(), statements);
                         planned++;
                     } catch (RuntimeException | StackOverflowError e) {
@@ -186,8 +184,7 @@ public final class ProductSqlMeasure {
             for (com.legend.compiler.spec.typed.TypedSpec s : q.body()) {
                 kind = worse(kind, mixedKind(s));
             }
-            ExecutionPlan plan = q.executionPlan(runtime,
-                    Set.of(com.legend.platform.Feature.CORRECT_SQL_SUBSTRING_INDEXING));
+            ExecutionPlan plan = q.executionPlan(runtime);
             List<String[]> statements = new ArrayList<>();
             collect(plan.root(), statements);
             long chars = statements.stream().mapToLong(x -> x[1].length()).sum();

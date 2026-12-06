@@ -1111,12 +1111,14 @@ class PlannerSurfaceTest {
             // theRootDoorsRefuseAPlantedDoor plants a lower(String, boolean) and sees it named
             Map.entry("TypedQuery#plan(String)", List.of(NAME)),
             Map.entry("TypedQuery#executionPlan(String)", List.of(NAME)),
-            Map.entry("TypedQuery#executionPlan(String, Set<Feature>)", List.of(NAME, OPTION)),
+            // (TypedQuery#executionPlan(String, Set<Feature>): deleted 2026-12-06, B1b of the one-edition program -- the carriers of legend-engine's flags deleted, the flags settled by the type-checker)
             Map.entry("TypedQuery#projectPlan(String)", List.of(NAME)),
             // phase D (D1.0, 2026-11-12; merged 2026-11-15): the same doors in a plan style, the edge's supplier of
             // upstream's spellings (PureText.EDGE_CONNECTION) or the product's own
             Map.entry("TypedQuery#plan(String, PlanStyle)", List.of(NAME, OPTION)),
-            Map.entry("TypedQuery#executionPlan(String, Set<Feature>, PlanStyle)", List.of(NAME, OPTION, OPTION)),
+            // (TypedQuery#executionPlan(String, Set<Feature>, PlanStyle) is executionPlan(String, PlanStyle) since
+            // 2026-12-06, its flags deleted by B1b of the one-edition program)
+            Map.entry("TypedQuery#executionPlan(String, PlanStyle)", List.of(NAME, OPTION)),
             Map.entry("TypedQuery#projectPlan(String, PlanStyle)", List.of(NAME, OPTION)),
             // HeldModels: a model's text held by its handle, its compiled model handed to the caller's function
             // a host's own holder, empty (its constructor read since the follow-up audit's G1, 2026-11-14)
@@ -1133,18 +1135,18 @@ class PlannerSurfaceTest {
                     + " Output)", List.of(LAMBDA, NAME, SESSION, SESSION, SESSION, OUTPUT)),
             Map.entry("Execution#run(TypedQuery, String, SessionSource, PlanSessions.Source, ProductRun.Establish,"
                     + " Output, int)", List.of(LAMBDA, NAME, SESSION, SESSION, SESSION, OUTPUT, OPTION)),
-            Map.entry("Execution#run(TypedQuery, String, SessionSource, PlanSessions.Source, ProductRun.Establish,"
-                    + " Set<Feature>, Output, int)", List.of(LAMBDA, NAME, SESSION, SESSION, SESSION, OPTION, OUTPUT,
-                    OPTION)),
+            // (Execution#run(TypedQuery, String, SessionSource, PlanSessions.Source, ProductRun.Establish,
+            // Set<Feature>, Output, int): deleted 2026-12-06, B1b of the one-edition program -- the carriers of legend-engine's flags deleted, the flags settled by the type-checker)
             Map.entry("Execution#run(String, String, String, SessionSource, PlanSessions.Source, Output)",
                     List.of(MODEL_TEXT, LAMBDA, NAME, SESSION, SESSION, OUTPUT)),
             Map.entry("Execution#run(String, String, String, SessionSource, PlanSessions.Source, Output, int)",
                     List.of(MODEL_TEXT, LAMBDA, NAME, SESSION, SESSION, OUTPUT, OPTION)),
             Map.entry("Execution#runOnProjectDatabases(TypedQuery, String, Output)", List.of(LAMBDA, NAME, OUTPUT)),
             // phase D (D1.0; merged 2026-11-15): the same doors in a plan style (the edge's mount runs upstream's)
+            // (its Set<Feature> parameter: deleted 2026-12-06, B1b of the one-edition program -- the carriers of legend-engine's flags deleted, the flags settled by the type-checker)
             Map.entry("Execution#run(TypedQuery, String, SessionSource, PlanSessions.Source, ProductRun.Establish,"
-                    + " Set<Feature>, PlanStyle, Output, int)", List.of(LAMBDA, NAME, SESSION, SESSION, SESSION, OPTION,
-                    OPTION, OUTPUT, OPTION)),
+                    + " PlanStyle, Output, int)", List.of(LAMBDA, NAME, SESSION, SESSION, SESSION, OPTION,
+                    OUTPUT, OPTION)),
             Map.entry("Execution#runOnProjectDatabases(TypedQuery, String, String, PlanStyle, Output)",
                     List.of(LAMBDA, NAME, OPTION, OPTION, OUTPUT)),
             // the sources a server admits: its configuration's text
@@ -1177,14 +1179,15 @@ class PlannerSurfaceTest {
             // doors that no row read): its constructors, accessors and withers, each a closed word, a data store or the
             // compatibility edge's callback -- no field a statement's text
             Map.entry("ExecuteOptions#new(PlanningOptions, DataStores)", List.of(OPTION, DATA_REFERENCE)),
-            Map.entry("ExecuteOptions#new(Edge, DataStores, Set<Feature>)", List.of(CALLBACK, DATA_REFERENCE, OPTION)),
+            // (its Set<Feature> parameter: deleted 2026-12-06, B1b of the one-edition program -- the carriers of legend-engine's flags deleted, the flags settled by the type-checker)
+            Map.entry("ExecuteOptions#new(Edge, DataStores)", List.of(CALLBACK, DATA_REFERENCE)),
             Map.entry("ExecuteOptions#planning()", List.of()),
             Map.entry("ExecuteOptions#stores()", List.of()),
             Map.entry("ExecuteOptions#edge()", List.of()),
             Map.entry("ExecuteOptions#judgeMode()", List.of()),
             Map.entry("ExecuteOptions#judgedAs(ExecuteOptions)", List.of(OPTION)),
             Map.entry("ExecuteOptions#withJudgeMode(PlanningOptions.JudgeMode)", List.of(OPTION)),
-            Map.entry("ExecuteOptions#withFeatures(Set<Feature>)", List.of(OPTION)),
+            // (ExecuteOptions#withFeatures(Set<Feature>): deleted 2026-12-06, B1b of the one-edition program -- the carriers of legend-engine's flags deleted, the flags settled by the type-checker)
             Map.entry("ExecuteOptions#withStyle(PlanStyle)", List.of(OPTION)),
             Map.entry("ExecuteOptions#withOptions(Set<PlanOption>)", List.of(OPTION)),
             // the options over the preloaded catalog (2026-12-01, the corpus's preload): the switch, and its reader
@@ -1262,21 +1265,23 @@ class PlannerSurfaceTest {
             Map.entry("TypedQuery#runtime(String)", QueryRoad.PLANS_NOTHING),
             Map.entry("TypedQuery#plan(String)", QueryRoad.REFUSES_RAW_SQL),
             Map.entry("TypedQuery#executionPlan(String)", QueryRoad.REFUSES_RAW_SQL),
-            Map.entry("TypedQuery#executionPlan(String, Set<Feature>)", QueryRoad.REFUSES_RAW_SQL),
+            // (TypedQuery#executionPlan(String, Set<Feature>): deleted 2026-12-06, B1b of the one-edition program -- the carriers of legend-engine's flags deleted, the flags settled by the type-checker)
             Map.entry("TypedQuery#projectPlan(String)", QueryRoad.REFUSES_RAW_SQL),
             Map.entry("TypedQuery#plan(String, PlanStyle)", QueryRoad.REFUSES_RAW_SQL),
-            Map.entry("TypedQuery#executionPlan(String, Set<Feature>, PlanStyle)", QueryRoad.REFUSES_RAW_SQL),
+            // (its Set<Feature> parameter: deleted 2026-12-06, B1b of the one-edition program -- the carriers of legend-engine's flags deleted, the flags settled by the type-checker)
+            Map.entry("TypedQuery#executionPlan(String, PlanStyle)", QueryRoad.REFUSES_RAW_SQL),
             Map.entry("TypedQuery#projectPlan(String, PlanStyle)", QueryRoad.REFUSES_RAW_SQL),
+            // (its Set<Feature> parameter: deleted 2026-12-06, B1b of the one-edition program -- the carriers of legend-engine's flags deleted, the flags settled by the type-checker)
             Map.entry("Execution#run(TypedQuery, String, SessionSource, PlanSessions.Source, ProductRun.Establish,"
-                    + " Set<Feature>, PlanStyle, Output, int)", QueryRoad.REFUSES_RAW_SQL),
+                    + " PlanStyle, Output, int)", QueryRoad.REFUSES_RAW_SQL),
             Map.entry("Execution#runOnProjectDatabases(TypedQuery, String, String, PlanStyle, Output)",
                     QueryRoad.REFUSES_RAW_SQL),
             Map.entry("Execution#run(TypedQuery, String, SessionSource, PlanSessions.Source, ProductRun.Establish,"
                     + " Output)", QueryRoad.REFUSES_RAW_SQL),
             Map.entry("Execution#run(TypedQuery, String, SessionSource, PlanSessions.Source, ProductRun.Establish,"
                     + " Output, int)", QueryRoad.REFUSES_RAW_SQL),
-            Map.entry("Execution#run(TypedQuery, String, SessionSource, PlanSessions.Source, ProductRun.Establish,"
-                    + " Set<Feature>, Output, int)", QueryRoad.REFUSES_RAW_SQL),
+            // (Execution#run(TypedQuery, String, SessionSource, PlanSessions.Source, ProductRun.Establish,
+            // Set<Feature>, Output, int): deleted 2026-12-06, B1b of the one-edition program -- the carriers of legend-engine's flags deleted, the flags settled by the type-checker)
             Map.entry("Execution#run(String, String, String, SessionSource, PlanSessions.Source, Output)",
                     QueryRoad.REFUSES_RAW_SQL),
             Map.entry("Execution#run(String, String, String, SessionSource, PlanSessions.Source, Output, int)",
@@ -2429,18 +2434,17 @@ class PlannerSurfaceTest {
                         () -> Compiler.lowerResolved(resolved.get(), typed.get().specs(), runtime, null)),
                 Map.entry("TypedQuery#plan(String)", () -> typed.get().plan(runtime)),
                 Map.entry("TypedQuery#executionPlan(String)", () -> typed.get().executionPlan(runtime)),
-                Map.entry("TypedQuery#executionPlan(String, Set<Feature>)",
-                        () -> typed.get().executionPlan(runtime, Set.of())),
+                // (TypedQuery#executionPlan(String, Set<Feature>): deleted 2026-12-06, B1b of the one-edition program -- the carriers of legend-engine's flags deleted, the flags settled by the type-checker)
                 Map.entry("TypedQuery#projectPlan(String)", () -> typed.get().projectPlan(runtime)),
                 Map.entry("TypedQuery#plan(String, PlanStyle)",
                         () -> typed.get().plan(runtime, com.legend.edge.PureText.EDGE_CONNECTION)),
-                Map.entry("TypedQuery#executionPlan(String, Set<Feature>, PlanStyle)",
-                        () -> typed.get().executionPlan(runtime, Set.of(), com.legend.edge.PureText.EDGE_CONNECTION)),
+                Map.entry("TypedQuery#executionPlan(String, PlanStyle)",
+                        () -> typed.get().executionPlan(runtime, com.legend.edge.PureText.EDGE_CONNECTION)),
                 Map.entry("TypedQuery#projectPlan(String, PlanStyle)",
                         () -> typed.get().projectPlan(runtime, com.legend.edge.PureText.EDGE_CONNECTION)),
                 Map.entry("Execution#run(TypedQuery, String, SessionSource, PlanSessions.Source, ProductRun.Establish,"
-                        + " Set<Feature>, PlanStyle, Output, int)", () -> Execution.run(typed.get(), runtime, null, null,
-                        declared, Set.of(), com.legend.edge.PureText.EDGE_CONNECTION, null, 1)),
+                        + " PlanStyle, Output, int)", () -> Execution.run(typed.get(), runtime, null, null,
+                        declared, com.legend.edge.PureText.EDGE_CONNECTION, null, 1)),
                 Map.entry("Execution#runOnProjectDatabases(TypedQuery, String, String, PlanStyle, Output)",
                         () -> Execution.runOnProjectDatabases(typed.get(), runtime, null,
                                 com.legend.edge.PureText.EDGE_CONNECTION, null)),
@@ -2448,9 +2452,8 @@ class PlannerSurfaceTest {
                         + " Output)", () -> Execution.run(typed.get(), runtime, null, null, declared, null)),
                 Map.entry("Execution#run(TypedQuery, String, SessionSource, PlanSessions.Source, ProductRun.Establish,"
                         + " Output, int)", () -> Execution.run(typed.get(), runtime, null, null, declared, null, 1)),
-                Map.entry("Execution#run(TypedQuery, String, SessionSource, PlanSessions.Source, ProductRun.Establish,"
-                        + " Set<Feature>, Output, int)",
-                        () -> Execution.run(typed.get(), runtime, null, null, declared, Set.of(), null, 1)),
+                // (Execution#run(TypedQuery, String, SessionSource, PlanSessions.Source, ProductRun.Establish,
+                // Set<Feature>, Output, int): deleted 2026-12-06, B1b of the one-edition program -- the carriers of legend-engine's flags deleted, the flags settled by the type-checker)
                 Map.entry("Execution#run(String, String, String, SessionSource, PlanSessions.Source, Output)",
                         () -> Execution.run(model, query, runtime, null, null, null)),
                 Map.entry("Execution#run(String, String, String, SessionSource, PlanSessions.Source, Output, int)",

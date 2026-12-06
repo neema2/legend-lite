@@ -555,7 +555,8 @@ class HookRulingTest {
         com.legend.testdoor.ExecuteOptions none = com.legend.testdoor.ExecuteOptions.NONE;
         for (com.legend.testdoor.ExecuteOptions derived : List.of(none,
                 none.withJudgeMode(com.legend.testplan.PlanningOptions.JudgeMode.DATABASE),
-                none.withFeatures(java.util.Set.of()), none.withOptions(java.util.Set.of()),
+                // (none.withFeatures(...): deleted 2026-12-06, B1b of the one-edition program)
+                none.withOptions(java.util.Set.of()),
                 none.judgedAs(none))) {
             assertTrue(derived.planning().style() == PlanStyle.PRODUCT, "a derivation left the product's style");
         }

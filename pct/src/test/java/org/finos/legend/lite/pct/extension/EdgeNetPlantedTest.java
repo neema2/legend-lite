@@ -94,7 +94,7 @@ class EdgeNetPlantedTest {
         // 2026-12-04: until then typed in the edition its style handed the planner)
         return com.legend.edge.PureComparisons.asPures(com.legend.Compiler.query(
                         com.legend.Compiler.compileModel(PctBackend.withStorelessRuntime("")), query))
-                .executionPlan(com.legend.testbackend.StorelessRuntime.RUNTIME, java.util.Set.of(),
+                .executionPlan(com.legend.testbackend.StorelessRuntime.RUNTIME,
                         com.legend.edge.PureText.EDGE_CONNECTION);
     }
 

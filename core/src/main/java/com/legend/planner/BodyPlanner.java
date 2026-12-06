@@ -29,7 +29,6 @@ import com.legend.error.NotImplementedException;
 import com.legend.lowering.Lowerer;
 import com.legend.lowering.SqlPostProcessors;
 import com.legend.plan.PlanRows;
-import com.legend.platform.Feature;
 import com.legend.resolver.DriverPkAppend;
 import com.legend.resolver.ImportDataFlowAppend;
 import com.legend.resolver.StoreResolver;
@@ -37,10 +36,7 @@ import com.legend.sql.SqlQuery;
 import com.legend.sql.dialect.SqlDialect;
 
 import java.util.ArrayList;
-import java.util.Collections;
-import java.util.EnumSet;
 import java.util.LinkedHashMap;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -51,7 +47,7 @@ import java.util.Set;
  * kind by kind as a strangler: what the body driver asks to have a statement planned, over the body's planning half
  * ({@link PlanEnv}) and never a session. S2g's first move (2026-10-31): the statement resolver every site constructs
  * ({@link #resolver}: the query's lets and the handles' rows ride every resolution), the Lowerer a statement lowers
- * with and the plan-preparation ladder ({@link #lowererFor}, {@link #lowerAndPrepare}), the run's feature flags, an
+ * with and the plan-preparation ladder ({@link #lowererFor}, {@link #lowerAndPrepare}), an
  * execute call's bound context, and a value's road to its executable body (the lets spliced, the user calls inlined,
  * the natives staged, the stores resolved and checked: {@link #sideBody}). The driver keeps what runs.
  */
@@ -84,23 +80,10 @@ public final class BodyPlanner {
                 });
     }
 
-    /** The feature flags an execution runs under: the executing frame's own
-     *  (its execute call's context argument), the runner's defaults
-     *  (ExecuteOptions.features) and the query's own {@code withFeatureFlags} --
-     *  the sources, merged ONCE here, and a flag nothing consumes refused by name
-     *  here ({@link Feature#answered}; L4 of the one-edition program, 2026-12-03:
-     *  the one place the flags are read). */
-    public static Set<Feature> featuresOf(PlanEnv env,
-            List<TypedSpec> body) {
-        Set<Feature> all =
-                EnumSet.noneOf(Feature.class);
-        if (env.frame() != null) {
-            all.addAll(env.frame().features());
-        }
-        all.addAll(env.features());
-        all.addAll(ExecutionContext.treeFeatures(body));
-        return Feature.answered(all.isEmpty() ? Set.of() : Collections.unmodifiableSet(new LinkedHashSet<>(all)));
-    }
+    // (featuresOf, the feature flags an execution runs under -- the frame's, the runner's defaults and the query's own
+    // withFeatureFlags, merged and refused by name here since L4, 2026-12-03: deleted 2026-12-06, B1b of the
+    // one-edition program -- the flags a program's code writes are read and refused by the type-checker,
+    // compiler.spec.edition.OfTheDatabase.flagsOf, and no door carries any)
 
     public static void collectStores(TypedSpec n, Set<String> out) {
         if (n instanceof TypedTableReference tr) {
@@ -148,7 +131,7 @@ public final class BodyPlanner {
     }
 
     /** The Lowerer a statement's body lowers with (lowerAndPrepare's and the store write's): the model's layouts,
-     *  keys, time zone and the body's features. */
+     *  keys and time zone. */
     static Lowerer lowererFor(List<TypedSpec> body, PlanEnv env,
             ModelContext ctx, boolean identity) {
         // F13: the verdict-side lane's layouts carry the canon rider too;
@@ -169,9 +152,8 @@ public final class BodyPlanner {
         lowerer = lowerer.withInstanceKeys(t2 -> EqualityKeys.resolve(ctx, t2));
         lowerer = identity ? lowerer.withInstanceIds(env.instanceIds()::idOf)
                 : lowerer.withObjectIdentity(env.instanceIds()::idOf).withDeclaredEgress();
-        // the query's feature flags: settled by the resolver into the functions they make (OfTheDatabase); none
-        // reaches the lowering, and a flag with no consumer is refused by name where they are read (L4, 2026-12-03)
-        featuresOf(env, body);
+        // (the query's feature flags: settled by the type-checker into the functions they make, OfTheDatabase; none
+        // reaches the planner since B1b, 2026-12-06)
         lowerer = lowerer.withOptions(env.options());
         // the trace stamps the environment's frames carry as activity cells (M9c): each a String plan parameter the
         // statement binds, as the program road binds every stamp it minted (PlanMaker.withStamps)

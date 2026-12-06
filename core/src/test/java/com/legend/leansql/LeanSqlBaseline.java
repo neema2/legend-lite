@@ -22,7 +22,6 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.TreeMap;
 
 /**
@@ -207,8 +206,7 @@ public final class LeanSqlBaseline {
                         TypedQuery q = Compiler.query(compiled.computeIfAbsent(model,
                                 m -> Compiler.compileModel(withRuntime(m, type))), expression);
                         family = family(q);
-                        ExecutionPlan plan = q.executionPlan(StorelessRuntime.RUNTIME,
-                                Set.of(com.legend.platform.Feature.CORRECT_SQL_SUBSTRING_INDEXING));
+                        ExecutionPlan plan = q.executionPlan(StorelessRuntime.RUNTIME);
                         List<String> statements = new ArrayList<>();
                         collect(plan.root(), statements);
                         s = statements.size();

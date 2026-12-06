@@ -95,10 +95,10 @@ final class PctPlanRoute {
         // no feature flag for any audience (A3 of the compatibility program, piece 2, 2026-11-19: substring is Pure's by
         // default; S130), as upstream's own PCT adapters set none. Until then legend-pure's audience set
         // CORRECT_SQL_SUBSTRING_INDEXING; piece 2's change applied to #124's audience at the stage-A batch's merge,
-        // 2026-11-20
-        java.util.Set<com.legend.platform.Feature> features = java.util.Set.of();
-        // counted as chosen here, the text and the flags the run is handed, for the ENGINE lane's check (RouteAudience)
-        RouteAudience.planned(door, features);
+        // 2026-11-20. (The empty set the route handed the run: deleted 2026-12-06, B1b of the one-edition program --
+        // no door carries legend-engine's flags; a case's own withFeatureFlags is settled by the type-checker)
+        // counted as chosen here, the text the run is handed, for the ENGINE lane's check (RouteAudience)
+        RouteAudience.planned(door);
         // B2b S2 (stage B's B2, 2026-11-24; the plan of record's B2 and E0 = A, "E0 - yes": at legend-pure's and
         // legend-engine's doors the edge removes a final toString()/toCSV() and hands the run a table printer as its
         // receiver): a compatibility audience's case whose last step prints a relation answers legend-pure's text,
@@ -120,13 +120,13 @@ final class PctPlanRoute {
             Object answered = lifted.printed(sink -> com.legend.Execution.run(door.sent(lifted.relation(),
                     com.legend.compat.Harness.PCT_CASES, com.legend.testbackend.StorelessRuntime.RUNTIME),
                     com.legend.testbackend.StorelessRuntime.RUNTIME, PctBackend.executionSource(),
-                    PctBackend.planSessions(), com.legend.exec.ProductRun.Establish.DECLARED_SETUP, features,
+                    PctBackend.planSessions(), com.legend.exec.ProductRun.Establish.DECLARED_SETUP,
                     door.bodyStyle(), new com.legend.result.Output.Rows(sink),
                     com.legend.result.Batcher.DEFAULT_CAPACITY)).value();
             // the plans compared are the relation's (the review of 54d922e92: the print's own query, which the product
             // refuses at lowering, reported every lifted case as PRODUCT_REFUSES): the ones the case ran, or for a
             // literal the door wrote itself, the plan of the literal, which was not run
-            PctCaseRecorder.onePlan(() -> onePlan(lifted.relation(), features));
+            PctCaseRecorder.onePlan(() -> onePlan(lifted.relation()));
             String slot = switch (lifted.answers()) {
                 case "String" -> "VARCHAR";
                 case "Integer" -> "BIGINT";
@@ -151,7 +151,7 @@ final class PctPlanRoute {
                 // the session for the target the plan answers on, handed to the source by the run (2026-11-09, the full
                 // audit's must-fix: a supplier here planned the query again inside the run)
                 PctBackend.executionSource(),
-                PctBackend.planSessions(), com.legend.exec.ProductRun.Establish.DECLARED_SETUP, features,
+                PctBackend.planSessions(), com.legend.exec.ProductRun.Establish.DECLARED_SETUP,
                 // the PCT compares against legend-pure's texts: the plan is spelled by the edge (phase D's D1.0)
                 door.bodyStyle(),
                 new com.legend.result.Output.Rows(collector), com.legend.result.Batcher.DEFAULT_CAPACITY);
@@ -172,7 +172,7 @@ final class PctPlanRoute {
             }
             batcher.end();
         }
-        PctCaseRecorder.onePlan(() -> onePlan(query, features));
+        PctCaseRecorder.onePlan(() -> onePlan(query));
         return new Answer(plan.answerShape(), new com.legend.testexec.Rows(c.columns(), c.rows()), query.resultType(),
                 relation ? json.toString() : null, relation ? rootOrder(plan) : null);
     }
@@ -183,10 +183,10 @@ final class PctPlanRoute {
      *  {@code PRODUCT_REFUSES <its class>}, or {@code EDGE_REPLAN_REFUSES <its class>} (a plan the measurement cannot
      *  remake outside the run, reported, never failing the case). Recorded beside the case when the net asks
      *  ({@code -Dlegend.edge.oneplan}). */
-    static String onePlan(TypedQuery query, java.util.Set<com.legend.platform.Feature> features) {
+    static String onePlan(TypedQuery query) {
         java.util.List<String> edge;
         try {
-            edge = statements(query.executionPlan(com.legend.testbackend.StorelessRuntime.RUNTIME, features,
+            edge = statements(query.executionPlan(com.legend.testbackend.StorelessRuntime.RUNTIME,
                     com.legend.edge.PureText.EDGE_CONNECTION));
         } catch (RuntimeException e) {
             // the measurement never fails the case it measures: a plan it cannot remake is reported by its class
@@ -199,7 +199,7 @@ final class PctPlanRoute {
             // functions with no cross-type check, for a refusal, planner.PlanEnv.refuseAnothersEdition, that build 4
             // deleted)
             product = statements(query
-                    .executionPlan(com.legend.testbackend.StorelessRuntime.RUNTIME, features,
+                    .executionPlan(com.legend.testbackend.StorelessRuntime.RUNTIME,
                             com.legend.database.PlanStyle.PRODUCT));
         } catch (RuntimeException e) {
             return "PRODUCT_REFUSES\t" + e.getClass().getSimpleName();

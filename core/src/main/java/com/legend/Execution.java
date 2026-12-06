@@ -11,7 +11,6 @@ import com.legend.result.Batcher;
 import com.legend.result.Output;
 
 import java.io.IOException;
-import java.util.Set;
 
 /**
  * THE PRODUCT'S DOOR (C2a, docs/PLAN_EXECUTION_SPLIT_AND_DATABASE_OWNER_2026_10_03.md; thin since the plan-as-data
@@ -56,27 +55,19 @@ public final class Execution {
                 java.util.UUID.randomUUID());
     }
 
-    /** {@link #run(TypedQuery, String, SessionSource, PlanSessions.Source, ProductRun.Establish, Output, int)} under
-     *  the query's FEATURE FLAGS: upstream's execution context carries them per query (its
-     *  {@code ExecutionOptionContext}'s {@code FeatureFlagOption}), and the lowering reads them (2026-11-03: the door's
-     *  own parameter, so a caller that sets a flag -- the PCT, the user's ruling of 2026-09-12 -- runs through it). */
-    public static ExecutionPlan run(TypedQuery typed, @com.legend.base.Nullable String runtimeFqn,
-            SessionSource sessions, PlanSessions.Source planSessions, ProductRun.Establish establish,
-            Set<com.legend.platform.Feature> features, Output output, int batchRows)
-            throws IOException {
-        return ProductRun.run(typed.executionPlan(runtimeFqn, features), sessions, planSessions, establish, output,
-                batchRows, java.util.UUID.randomUUID());
-    }
+    // (run(..., Set<Feature> features, Output, int), the run under the query's feature flags as its caller's parameter:
+    // deleted 2026-12-06, B1b of the one-edition program -- the flags a program's code writes are settled by the
+    // type-checker, and no door carries any)
 
-    /** {@link #run(TypedQuery, String, SessionSource, PlanSessions.Source, ProductRun.Establish, Set, Output, int)}
+    /** {@link #run(TypedQuery, String, SessionSource, PlanSessions.Source, ProductRun.Establish, Output, int)}
      *  with its statements written in {@code dialects}' dialects: THE SPELLING HOOK (phase D's D1.0), the compatibility
      *  edge's ({@code com.legend.edge.PureText}) for the harnesses that compare against upstream's texts (PCT's
-     *  channel A). */
+     *  channel A). (Its feature flags parameter: deleted 2026-12-06, B1b of the one-edition program.) */
     public static ExecutionPlan run(TypedQuery typed, @com.legend.base.Nullable String runtimeFqn,
             SessionSource sessions, PlanSessions.Source planSessions, ProductRun.Establish establish,
-            Set<com.legend.platform.Feature> features, com.legend.database.PlanStyle style, Output output,
+            com.legend.database.PlanStyle style, Output output,
             int batchRows) throws IOException {
-        return ProductRun.run(typed.executionPlan(runtimeFqn, features, style), sessions, planSessions, establish,
+        return ProductRun.run(typed.executionPlan(runtimeFqn, style), sessions, planSessions, establish,
                 output, batchRows, java.util.UUID.randomUUID());
     }
 

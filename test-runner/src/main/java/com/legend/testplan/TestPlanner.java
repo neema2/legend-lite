@@ -201,7 +201,7 @@ public final class TestPlanner {
             TestDoor.Asserts placed = asserts == null ? TestDoor.Asserts.NONE : asserts;
             // the body as the test planner writes it for the product planner: the host judge's asserts as statements
             // whose answers their verdicts read (piece 2's spike)
-            plan = TestDoor.planned(typed, runtimeFqn, options.features(), placed, systemRouted, options.stores(),
+            plan = TestDoor.planned(typed, runtimeFqn, placed, systemRouted, options.stores(),
                     options.edge(), options.style(), facts, options.catalogPreloaded());
         }
         // the caller's sink for an answer a statement sends is asked for before anything is sent, as the walk asks

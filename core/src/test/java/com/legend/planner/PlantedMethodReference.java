@@ -6,12 +6,10 @@ package com.legend.planner;
 import com.legend.TypedQuery;
 import com.legend.compiler.spec.typed.TypedCString;
 import com.legend.compiler.element.type.ExprType;
-import com.legend.platform.Feature;
 import com.legend.protocol.spec.AppliedFunction;
 import com.legend.protocol.spec.ValueSpecification;
 
 import java.util.List;
-import java.util.Set;
 import java.util.function.BiFunction;
 import java.util.function.DoubleSupplier;
 import java.util.function.LongSupplier;
@@ -36,9 +34,10 @@ public final class PlantedMethodReference {
         private TestEntry() {
         }
 
-        /** {@code PlanMaker.program}, as a function of its six parameters (its plan style the sixth, phase D). */
+        /** {@code PlanMaker.program}, as a function of its five parameters (its plan style the fifth; its feature flags
+         *  deleted 2026-12-06, B1b of the one-edition program). */
         public interface Entry {
-            PlanMaker.Program plan(TypedQuery query, String runtime, Set<Feature> features, ProgramKinds kinds,
+            PlanMaker.Program plan(TypedQuery query, String runtime, ProgramKinds kinds,
                     boolean systemRouted, com.legend.database.PlanStyle style);
         }
 

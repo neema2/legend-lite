@@ -225,8 +225,7 @@ final class GeneratedTestData {
      *  body's dialect, no session. */
     static TestDataPlanner.Views views(TypedQuery typed, @com.legend.base.Nullable String runtimeFqn,
             SqlDialect dialect, com.legend.database.PlanStyle style) {
-        com.legend.planner.PlanEnv env = com.legend.planner.PlanEnv.of(typed.context(), runtimeFqn, dialect, style,
-                java.util.Set.of());
+        com.legend.planner.PlanEnv env = com.legend.planner.PlanEnv.of(typed.context(), runtimeFqn, dialect, style);
         return (db, view, reads, tables) -> com.legend.planner.BodyPlanner.viewFetch(db, view, reads, tables,
                 typed.specs(), env);
     }

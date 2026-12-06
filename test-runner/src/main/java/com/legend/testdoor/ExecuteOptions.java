@@ -9,7 +9,7 @@ import com.legend.testplan.PlanningOptions;
  * The execute OPTIONS a caller passes with one test body's execution -- they ride the request, never a static slot (the
  * PctRenderOption thread-local died here, batch 122). Two parts, one per half (the full audit, 2026-11-09: the options
  * held both halves' fields and mapped them, a switch and a check inside the test door's library): what planning reads
- * ({@link PlanningOptions}: the edge, the data stores, the feature flags, the judge, the judging rules) and what the run
+ * ({@link PlanningOptions}: the edge, the data stores, the judge, the judging rules) and what the run
  * reads (the data stores its loads resolve through; the host's system connections went with B4, 2026-11-11: every
  * statement reading the system metamodel store runs on the process's in-process catalog). A record of the two and its
  * withers, no logic ({@code JavaEvalLedgerTest.theDoorsHoldNoLogic}). The data stores are each half's own copy of one
@@ -23,20 +23,19 @@ public record ExecuteOptions(PlanningOptions planning, com.legend.executionplan.
 
     /** Options with {@code edge} (the compatibility edge the run is handed, with the referee's raw-SQL ledger;
      *  {@code NoEdge.NONE}: none, lite's own rules -- an edge implies the compatibility rules, the plan-as-data design's step 8),
-     *  {@code stores} (where a load's data reference resolves, for planning and for the run alike) and
-     *  {@code features}, judged on the host. */
+     *  {@code stores} (where a load's data reference resolves, for planning and for the run alike), judged on the host.
+     *  (Its {@code features} parameter, legend-engine's feature flags: deleted 2026-12-06, B1b of the one-edition
+     *  program -- the flags a program's code writes are settled by the type-checker.) */
     public ExecuteOptions(
             com.legend.testexecutionplan.Edge edge,
-            com.legend.executionplan.DataStores stores,
-            java.util.Set<com.legend.platform.Feature> features) {
-        this(new PlanningOptions(edge, stores, features, PlanningOptions.JudgeMode.HOST,
+            com.legend.executionplan.DataStores stores) {
+        this(new PlanningOptions(edge, stores, PlanningOptions.JudgeMode.HOST,
                 java.util.Set.of(), com.legend.database.PlanStyle.PRODUCT),
                 stores);
     }
 
     public static final ExecuteOptions NONE = new ExecuteOptions(com.legend.testexecutionplan.NoEdge.NONE,
-            com.legend.executionplan.DataStores.none(),
-            java.util.Set.of());
+            com.legend.executionplan.DataStores.none());
 
     /** The compatibility edge the run is handed, or the product's {@code NoEdge.NONE} (lite's own rules). */
     public com.legend.testexecutionplan.Edge edge() {
@@ -57,14 +56,12 @@ public record ExecuteOptions(PlanningOptions planning, com.legend.executionplan.
         return new ExecuteOptions(planning.withJudgeMode(mode), stores);
     }
 
-    /** The runner's DEFAULT feature flags -- merged into every execute call's own ({@code ExecutionContext.features});
-     *  the one ambient source (the engine's testable runner has the same knob). */
-    public ExecuteOptions withFeatures(java.util.Set<com.legend.platform.Feature> f) {
-        return new ExecuteOptions(planning.withFeatures(f), stores);
-    }
+    // (withFeatures, the runner's DEFAULT feature flags merged into every execute call's own: deleted 2026-12-06, B1b of
+    // the one-edition program -- the flags a program's code writes are settled by the type-checker, and no door
+    // carries any)
 
     /** Lite's own planning options for every query of the run ({@link com.legend.platform.PlanOption}): the tests turn
-     *  on {@code DETERMINISTIC_AS_OF}. Planning's, as the features are. */
+     *  on {@code DETERMINISTIC_AS_OF}. Planning's. */
     public ExecuteOptions withOptions(java.util.Set<com.legend.platform.PlanOption> o) {
         return new ExecuteOptions(planning.withOptions(o), stores);
     }
@@ -114,6 +111,6 @@ public record ExecuteOptions(PlanningOptions planning, com.legend.executionplan.
      *  spec, never runtime): the caller owns both, the executor keeps neither. */
     public static ExecuteOptions recording(com.legend.testexecutionplan.Edge edge,
             com.legend.executionplan.DataStores stores) {
-        return new ExecuteOptions(edge, stores, java.util.Set.of());
+        return new ExecuteOptions(edge, stores);
     }
 }

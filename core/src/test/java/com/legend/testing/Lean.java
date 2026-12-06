@@ -90,7 +90,7 @@ public final class Lean {
                             LaneFloor.model(model, c)), query)).withOptions(TEST_OPTIONS), runtime,
                     com.legend.exec.SessionSource.given(com.legend.testbackend.TestSessions.over(c)),
                     PlanSessions.of(com.legend.testbackend.TestSessions.over(c)),
-                    com.legend.exec.ProductRun.Establish.DECLARED_SETUP, java.util.Set.of(), door.style(),
+                    com.legend.exec.ProductRun.Establish.DECLARED_SETUP, door.style(),
                     new com.legend.result.Output.Rows(sink), com.legend.result.Batcher.DEFAULT_CAPACITY);
         } catch (IOException e) {
             throw new UncheckedIOException(e);
@@ -116,25 +116,9 @@ public final class Lean {
         return Result.of(plan.answerShape(), sink.columns, out.toString());
     }
 
-    /** {@link #run(String, String, String, Connection)} under the query's FEATURE FLAGS, which the product's door
-     *  takes ({@code Execution.run}'s own parameter): a test of a flag needs no test body for it. */
-    public static Result run(String model, String query, @com.legend.base.Nullable String runtime, Connection c,
-            java.util.Set<com.legend.platform.Feature> features) {
-        StringWriter out = new StringWriter();
-        Capturing sink = new Capturing(out);
-        ExecutionPlan plan;
-        try {
-            plan = Execution.run(com.legend.Compiler.query(com.legend.Compiler.compileModel(LaneFloor.model(model, c)), query)
-                            .withOptions(TEST_OPTIONS), runtime,
-                    com.legend.exec.SessionSource.given(com.legend.testbackend.TestSessions.over(c)),
-                    PlanSessions.of(com.legend.testbackend.TestSessions.over(c)),
-                    com.legend.exec.ProductRun.Establish.DECLARED_SETUP, features,
-                    new com.legend.result.Output.Rows(sink), com.legend.result.Batcher.DEFAULT_CAPACITY);
-        } catch (IOException e) {
-            throw new UncheckedIOException(e);
-        }
-        return Result.of(plan.answerShape(), sink.columns, out.toString());
-    }
+    // (run(String, String, String, Connection, Set<Feature>), a run under the door's feature flags: deleted 2026-12-06,
+    // B1b of the one-edition program -- a test of a flag writes it in its query, withFeatureFlags, which the
+    // type-checker settles)
 
     /** {@link #run(String, String, String, Connection)} whose live sources may read under {@code admitted}'s
      *  directories (a {@code file:} source, L6: the user's ruling of 2026-11-10). */

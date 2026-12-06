@@ -331,9 +331,11 @@ class SystemArchitectureTest {
             // compatibility audience's canons, the host judge being the only judge in compatibility)
             // the test door's options, from the root's ExecuteOptions: planning's half, a record of closed words (its
             // PlanStyle parameter 2026-11-15, phase D's D1.0, merged with main's #101 in ca5c4338f9; dated 2026-11-17 by
-            // the GUARD stream's C.13-CI, which found the row changed with no note)
+            // the GUARD stream's C.13-CI, which found the row changed with no note; its first java.util.Set, legend-engine's
+            // flags, deleted 2026-12-06 by B1b of the one-edition program -- the carriers of the flags deleted, the flags
+            // settled by the type-checker; a re-key)
             "testplan.PlanningOptions#<init>(com.legend.testexecutionplan.Edge, com.legend.executionplan.DataStores, "
-                    + "java.util.Set, com.legend.testplan.PlanningOptions$JudgeMode, "
+                    + "com.legend.testplan.PlanningOptions$JudgeMode, "
                     + "java.util.Set, com.legend.database.PlanStyle)",
             "com.legend.testdoor.ExecuteOptions",
             // phase D's D1.0 (merged 2026-11-15): the test door's plan style, the product's or the edge's
@@ -345,7 +347,9 @@ class SystemArchitectureTest {
             // its run's rules, Edge.rules())
             // (testplan.PlanningOptions#withEngineCompat(boolean) gone 2026-11-17, census C1: the rules are the edge
             // hook's, Edge.rules())
-            "testplan.PlanningOptions#withFeatures(java.util.Set)", "com.legend.testdoor.ExecuteOptions",
+            // (testplan.PlanningOptions#withFeatures(java.util.Set) from ExecuteOptions: deleted 2026-12-06, B1b of the
+            // one-edition program -- the carriers of legend-engine's flags deleted, the flags settled by the type-checker;
+            // a shrink)
             "testplan.PlanningOptions#withJudgeMode(com.legend.testplan.PlanningOptions$JudgeMode)",
             "com.legend.testdoor.ExecuteOptions",
             "testplan.PlanningOptions#withOptions(java.util.Set)", "com.legend.testdoor.ExecuteOptions",

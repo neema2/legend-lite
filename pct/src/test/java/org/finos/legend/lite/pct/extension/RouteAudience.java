@@ -7,7 +7,7 @@ import java.util.concurrent.atomic.AtomicLong;
 
 /**
  * The audience channel A planned each case as, counted in this JVM, as the route itself chose it
- * ({@code PctPlanRoute.execute}: the edge's text and the feature flags it handed the run). The ENGINE lane checks it
+ * ({@code PctPlanRoute.execute}: the edge's text it handed the run). The ENGINE lane checks it
  * after its last case ({@code Test_LegendLite_Engine_PCT.AudienceCheck}; H7's independent review, 2026-11-19): a route
  * that stopped reading the harness's door ({@code compat.HarnessDoor}; until L8, 2026-12-02, {@code -Dpct.audience}) would plan every case as the PCT's own audience, and the lane would still
  * pass every case lite passes there, quietly.
@@ -30,12 +30,12 @@ public final class RouteAudience {
     private RouteAudience() {
     }
 
-    /** One case planned at {@code door}, handed {@code features}. */
-    static void planned(com.legend.compat.HarnessDoor door, java.util.Set<com.legend.platform.Feature> features) {
+    /** One case planned at {@code door}. (Its {@code features} parameter, the flags the route handed the run: deleted
+     *  2026-12-06, B1b of the one-edition program -- no door carries legend-engine's flags, so every case is planned
+     *  with none.) */
+    static void planned(com.legend.compat.HarnessDoor door) {
         ALL.incrementAndGet();
-        if (features.isEmpty()) {
-            PLAIN.get(door).incrementAndGet();
-        }
+        PLAIN.get(door).incrementAndGet();
     }
 
     /** The cases planned at {@code door} with no feature flag, in this JVM. */
