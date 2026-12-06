@@ -4,11 +4,11 @@ corpus.census.discovered	2613
 corpus.census.excluded	148
 dynafn.unsupported	41
 engine.handlers.undeclared	142
-implementation.kinds.Body	2016
+implementation.kinds.Body	2015
 implementation.kinds.Form	230
-implementation.kinds.Intrinsic	846
+implementation.kinds.Intrinsic	848
 implementation.kinds.PlatformPure	35
 implementation.kinds.Refused	133
-implementation.kinds.Unimplemented	69
+implementation.kinds.Unimplemented	68
 implementation.unrowed	109
 upstream.paths	91

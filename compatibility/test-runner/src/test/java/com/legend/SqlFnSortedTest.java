@@ -118,6 +118,9 @@ class SqlFnSortedTest {
             "DECIMAL_RAW", "RPAD", "RTRIM",
             "SAME_IN_ANY_ORDER", "SAME_IN_ORDER", "SHA1",
             "SHA256", "SIGN", "SIN", "SINH", "SPLIT", "SPLIT_PART", "SQRT", "STARTS_WITH", "STRFTIME", "STRPOS",
+            // STRPOS_LAST (2026-12-06, the newcomer spike's lastIndexOf): the last match's place, written by the
+            // lowering's rule for Pure's lastIndexOf (Scalars) -- product code alone writes it: PRODUCT
+            "STRPOS_LAST",
             "STRPTIME", "STRUCT_INSERT", "SUBSTRING", "SUBSTRING_AS_GIVEN", "TAN", "TANH", "TIMES", "TIMEZONE", "TIME_BUCKET", "TODAY",
             "TO_VARIANT", "TRANSLATE", "TRIM", "TYPEOF", "UC_FIRST", "UNNEST", "UPPER", "VARIANT_ELEMENTS",
             "VARIANT_GET", "XOR");
