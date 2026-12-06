@@ -5605,7 +5605,7 @@ public final class IqDialect implements InputDialect {
             return p.nullable() ? SqlToPure.call("coalesce", v, new CString("")) : v;
         }
         return p.nullable() ? ifThen(SqlToPure.call("isEmpty", v), new CString(""),
-                SqlToPure.call("toString", SqlToPure.call("toOne", v))) : SqlToPure.call("toString", v);
+                SqlToPure.call("toString", SqlToPure.trustOne(v))) : SqlToPure.call("toString", v);
     }
 
     /** {@code l op r} for {@code + - * / %} of two numbers: a DOUBLE's ({@link #doubleArithmetic}) when either is

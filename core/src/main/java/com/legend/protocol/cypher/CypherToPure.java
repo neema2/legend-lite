@@ -403,7 +403,7 @@ public final class CypherToPure {
             ValueSpecification key = new CString(",\"" + IDENTITY_KEY + "\":");
             // (read as one inside the gate: an identity types [0..1] wherever it is computed)
             text = plus(text, call("if", call("isEmpty", v), thunk(new CString("")),
-                    thunk(plus(key, jsonText(call("toOne", v), Kind.STRING, IDENTITY_KEY, pos)))));
+                    thunk(plus(key, jsonText(call(TRUST_ONE, v), Kind.STRING, IDENTITY_KEY, pos)))));
         }
         return plus(text, propertyPieces(parts, pos), new CString("}"));
     }
@@ -521,7 +521,7 @@ public final class CypherToPure {
                 // of nanosecond precision (W13 leg 5): the oracle's spelling the database writes of the parts
                 Tx spelled = splitSpelled(t);
                 ValueSpecification sv = SqlToPure.valueOf(spelled);
-                ValueSpecification quoted = plus(key, new CString("\""), spelled.nullable() ? call("toOne", sv) : sv,
+                ValueSpecification quoted = plus(key, new CString("\""), spelled.nullable() ? call(TRUST_ONE, sv) : sv,
                         new CString("\""));
                 ValueSpecification piece = spelled.nullable() ? call("if", call("isEmpty", sv), thunk(new CString("")),
                         thunk(quoted)) : quoted;
@@ -531,7 +531,7 @@ public final class CypherToPure {
             ValueSpecification v = SqlToPure.valueOf(t);
             ValueSpecification piece = t.nullable()
                     ? call("if", call("isEmpty", v), thunk(new CString("")),
-                            thunk(plus(key, jsonText(call("toOne", v), t.kind(), p.getKey(), pos))))
+                            thunk(plus(key, jsonText(call(TRUST_ONE, v), t.kind(), p.getKey(), pos))))
                     : plus(key, jsonText(v, t.kind(), p.getKey(), pos));
             text = text == null ? piece : plus(text, piece);
         }
@@ -2204,8 +2204,8 @@ public final class CypherToPure {
         RowScope ss = new RowScope(start);
         Tx aId = java.util.Objects.requireNonNull(ss.identityOf(aShape));
         List<ColSpec> base = new ArrayList<>();
-        base.add(new ColSpec(WALK_START, lambda("r", call("toOne", aId.vs())), null, null));
-        base.add(new ColSpec(WALK_CUR, lambda("r", call("toOne", aId.vs())), null, null));
+        base.add(new ColSpec(WALK_START, lambda("r", call(TRUST_ONE, aId.vs())), null, null));
+        base.add(new ColSpec(WALK_CUR, lambda("r", call(TRUST_ONE, aId.vs())), null, null));
         base.add(new ColSpec(WALK_DEPTH, lambda("r", new CInteger(0L)), null, null));
         for (String c : List.of(WALK_RELS, WALK_RELS_JSON, WALK_NODES_JSON, WALK_PATH_JSON, WALK_DIRS)) {
             base.add(new ColSpec(c, lambda("r", new CString("")), null, null));
@@ -2345,7 +2345,7 @@ public final class CypherToPure {
             if (differentTypes(f, rel)) {
                 continue;
             }
-            ValueSpecification id = call("toOne", identifiedRel(across, f, pos).vs());
+            ValueSpecification id = call(TRUST_ONE, identifiedRel(across, f, pos).vs());
             ValueSpecification notWalked = call("not", call("contains", read(WALK_RELS), plus(new CString("|"), id,
                     new CString("|"))));
             unique = unique == null ? notWalked : call("and", unique, notWalked);
@@ -2355,8 +2355,8 @@ public final class CypherToPure {
                 if (differentTypes(l, r)) {
                     continue;
                 }
-                ValueSpecification differ = call("not", call("equal", call("toOne", identifiedRel(across, l,
-                        pos).vs()), call("toOne", identifiedRel(across, r, pos).vs())));
+                ValueSpecification differ = call("not", call("equal", call(TRUST_ONE, identifiedRel(across, l,
+                        pos).vs()), call(TRUST_ONE, identifiedRel(across, r, pos).vs())));
                 unique = unique == null ? differ : call("and", unique, differ);
             }
         }
@@ -2522,16 +2522,16 @@ public final class CypherToPure {
                     }
                     yield new CString("true");
                 }
-                yield call("if", call("toOne", read(eShape.forward())), thunk(new CString("true")),
+                yield call("if", call(TRUST_ONE, read(eShape.forward())), thunk(new CString("true")),
                         thunk(new CString("false")));
             }
         };
         List<ColSpec> specs = List.of(
-                new ColSpec(EDGE_SRC, lambda("r", call("toOne", java.util.Objects.requireNonNull(
+                new ColSpec(EDGE_SRC, lambda("r", call(TRUST_ONE, java.util.Objects.requireNonNull(
                         scope.identityOf(sShape)).vs())), null, null),
-                new ColSpec(EDGE_DST, lambda("r", call("toOne", java.util.Objects.requireNonNull(
+                new ColSpec(EDGE_DST, lambda("r", call(TRUST_ONE, java.util.Objects.requireNonNull(
                         scope.identityOf(dShape)).vs())), null, null),
-                new ColSpec(EDGE_REL, lambda("r", call("toOne", relId.vs())), null, null),
+                new ColSpec(EDGE_REL, lambda("r", call(TRUST_ONE, relId.vs())), null, null),
                 new ColSpec(EDGE_REL_JSON, lambda("r", nodeJsonText(scope.relParts(eShape, pos), pos)), null, null),
                 new ColSpec(EDGE_DST_JSON, lambda("r", nodeJsonText(scope.parts(dShape), pos)), null, null),
                 new ColSpec(EDGE_DIR, lambda("r", dir), null, null));
@@ -4596,7 +4596,7 @@ public final class CypherToPure {
                             List.of(java.util.Objects.requireNonNull(cond))));
             ValueSpecification read = new AppliedProperty(new Variable("r"), raw);
             vs = call("extend", vs, new ColSpecArray(List.of(new ColSpec(list, lambda("r", call("fromJson", plus(
-                    new CString("["), call("if", call("isEmpty", read), thunk(new CString("")), thunk(call("toOne",
+                    new CString("["), call("if", call("isEmpty", read), thunk(new CString("")), thunk(call(TRUST_ONE,
                     read))), new CString("]")))), null, null))));
             List<Col> columns = new ArrayList<>(unheld(held.columns()));
             for (Col k : keyColumns) {
@@ -6750,7 +6750,7 @@ public final class CypherToPure {
 
     /** Cypher's sum of no values: 0 where the database's is null. */
     private static final java.util.function.UnaryOperator<ValueSpecification> ZERO_OF_NOTHING = raw -> call("if",
-            call("isEmpty", raw), thunk(new CInteger(0L)), thunk(call("toOne", raw)));
+            call("isEmpty", raw), thunk(new CInteger(0L)), thunk(SqlToPure.trustOne(raw)));
 
     /**
      * A WITH's or RETURN's projection: the items computed over the state in hand (a graph's root instance, or a
@@ -7911,7 +7911,7 @@ public final class CypherToPure {
             Tx spelled = splitSpelled(arg);
             ValueSpecification sv = SqlToPure.valueOf(spelled);
             piece = spelled.nullable() ? Tx.value(call("if", call("isEmpty", sv), thunk(SqlToPure.nullOf(Kind.STRING)
-                    .vs()), thunk(plus(new CString("\""), call("toOne", sv), new CString("\"")))), Kind.STRING, true)
+                    .vs()), thunk(plus(new CString("\""), call(TRUST_ONE, sv), new CString("\"")))), Kind.STRING, true)
                     : Tx.value(plus(new CString("\""), sv, new CString("\"")), Kind.STRING, false);
         } else if (arg.kind() == Kind.BOOLEAN) {
             // (a boolean's condition form: TRUE, FALSE, or neither -- its text where it is known)
@@ -7921,7 +7921,7 @@ public final class CypherToPure {
         } else if (arg.nullable()) {
             ValueSpecification v = SqlToPure.valueOf(arg);
             piece = Tx.value(call("if", call("isEmpty", v), thunk(SqlToPure.nullOf(Kind.STRING).vs()),
-                    thunk(elementText(call("toOne", v), arg, "collect", pos))), Kind.STRING, true);
+                    thunk(elementText(call(TRUST_ONE, v), arg, "collect", pos))), Kind.STRING, true);
         } else {
             piece = Tx.value(elementText(SqlToPure.valueOf(arg), arg, "collect", pos), Kind.STRING, false);
         }
@@ -7931,7 +7931,7 @@ public final class CypherToPure {
         ValueSpecification texts = distinct ? call("distinct", new Variable("y")) : new Variable("y");
         return new Aggregate(freshName(names), piece, lambda("y", call("joinStrings", texts,
                 new CString(","))), Kind.JSON, false, raw -> call("fromJson", plus(new CString("["),
-                call("if", call("isEmpty", raw), thunk(new CString("")), thunk(call("toOne", raw))),
+                call("if", call("isEmpty", raw), thunk(new CString("")), thunk(call(TRUST_ONE, raw))),
                 new CString("]"))), arg.kind() == Kind.JSON
                         // (a list of Variants, each with its mark, or of no known shape: still a list, §12.58)
                         ? new ListOf(Kind.JSON, arg.detail())
@@ -8069,7 +8069,7 @@ public final class CypherToPure {
         // read back as the integer it is)
         return new Aggregate(freshName(names), arg, lambda("y", reduce), continuous ? Kind.FLOAT : arg.kind(), true,
                 !continuous && whole ? raw -> call("if", call("isEmpty", raw),
-                        thunk(SqlToPure.nullOf(Kind.INTEGER).vs()), thunk(integer(call("toOne", raw)))) : null);
+                        thunk(SqlToPure.nullOf(Kind.INTEGER).vs()), thunk(integer(call(TRUST_ONE, raw)))) : null);
     }
 
     private static void requireNumeric(Tx arg, CypherAst.Call c) {
@@ -8902,7 +8902,7 @@ public final class CypherToPure {
                 ValueSpecification offset = new AppliedProperty(navigate(g.row(), path), ZONED_SLOTS.get(1));
                 ValueSpecification region = CypherToPure.this.regionSlot(prop.type())
                         ? new AppliedProperty(navigate(g.row(), path), ZONE_SLOT) : null;
-                zone = Zone.read(nullable ? call("toOne", offset) : offset, region);
+                zone = Zone.read(nullable ? call(TRUST_ONE, offset) : offset, region);
             }
             if (zone != null || marked) {
                 own = new Tx(own.vs(), own.kind(), own.nullable(), own.whenFalse(), new Carried(zone, marked),
@@ -8947,7 +8947,7 @@ public final class CypherToPure {
                 ValueSpecification offset = new AppliedProperty(holder, ZONED_SLOTS.get(1));
                 ValueSpecification region = CypherToPure.this.regionSlot(prop.type())
                         ? new AppliedProperty(holder, ZONE_SLOT) : null;
-                zone = Zone.read(nullable ? call("toOne", offset) : offset, region);
+                zone = Zone.read(nullable ? call(TRUST_ONE, offset) : offset, region);
             }
             Tx own = switch (kind) {
                 case TIME -> splitTime(clock);
@@ -9195,7 +9195,7 @@ public final class CypherToPure {
                         Col type = java.util.Objects.requireNonNull(column(rel.type()));
                         ValueSpecification read = new AppliedProperty(new Variable(row()), rel.type());
                         ValueSpecification json = call("fromJson", plus(new CString("{\"@type\":\""),
-                                call("toOne", read), new CString("\"}")));
+                                call(TRUST_ONE, read), new CString("\"}")));
                         if (type.nullable()) {
                             json = call("if", call("isEmpty", read), thunk(SqlToPure.nullOf(Kind.JSON).vs()),
                                     thunk(json));
@@ -9239,7 +9239,7 @@ public final class CypherToPure {
                         ValueSpecification offset = new AppliedProperty(new Variable(row()), zone.name());
                         Col region = column(REGION_PART + c.name());
                         return scalar(new Tx(read.vs(), read.kind(), read.nullable(), read.whenFalse(),
-                                new Carried(Zone.read(zone.nullable() ? call("toOne", offset) : offset,
+                                new Carried(Zone.read(zone.nullable() ? call(TRUST_ONE, offset) : offset,
                                         region == null ? null : new AppliedProperty(new Variable(row()),
                                                 region.name())), c.detail() instanceof Carried cn && cn.nanos())));
                     }
@@ -9269,7 +9269,7 @@ public final class CypherToPure {
                 ValueSpecification offset = new AppliedProperty(new Variable(row()), zone.name());
                 Col region = column(REGION_PART + np.column());
                 return new Tx(read.vs(), read.kind(), read.nullable(), read.whenFalse(), new Carried(
-                        Zone.read(read.nullable() ? call("toOne", offset) : offset, region == null ? null
+                        Zone.read(read.nullable() ? call(TRUST_ONE, offset) : offset, region == null ? null
                                 : new AppliedProperty(new Variable(row()), region.name())), np.nanos()));
             }
             return read;
@@ -9286,7 +9286,7 @@ public final class CypherToPure {
             if (zone == null && offsetColumn != null) {
                 ValueSpecification offset = new AppliedProperty(new Variable(row()), offsetColumn.name());
                 Col region = column(REGION_PART + name);
-                zone = Zone.read(offsetColumn.nullable() ? call("toOne", offset) : offset, region == null ? null
+                zone = Zone.read(offsetColumn.nullable() ? call(TRUST_ONE, offset) : offset, region == null ? null
                         : new AppliedProperty(new Variable(row()), region.name()));
             }
             if (kind == Kind.TIME) {
@@ -9399,7 +9399,7 @@ public final class CypherToPure {
             ValueSpecification read = new AppliedProperty(new Variable(row()), shape.type());
             // its identity: an edge class's relationship carries its column (the study's §12.46); one over a
             // property or an association the pair of its ends' (S74)
-            return NodeParts.rel(jsonText(call("toOne", read), Kind.STRING, shape.type(), pos), props,
+            return NodeParts.rel(jsonText(call(TRUST_ONE, read), Kind.STRING, shape.type(), pos), props,
                     type.nullable() ? call("isEmpty", read) : null, relIdentity(shape));
         }
 
@@ -9416,7 +9416,7 @@ public final class CypherToPure {
             ValueSpecification typeRead = new AppliedProperty(new Variable(row()), shape.type());
             Tx source = identityColumn(shape.source());
             Tx target = identityColumn(shape.target());
-            return pairIdentity(call("toOne", typeRead), source, target, type.nullable() ? call("isEmpty", typeRead)
+            return pairIdentity(call(TRUST_ONE, typeRead), source, target, type.nullable() ? call("isEmpty", typeRead)
                     : null);
         }
 
@@ -9436,7 +9436,7 @@ public final class CypherToPure {
             Col labels = java.util.Objects.requireNonNull(column(shape.labels()));
             ValueSpecification read = new AppliedProperty(new Variable(row()), shape.labels());
             // (the column is read as one: a projected column types [0..1], the labels' text is there when present)
-            return new NodeParts(call("toOne", read), props, labels.nullable() ? call("isEmpty", read) : null)
+            return new NodeParts(call(TRUST_ONE, read), props, labels.nullable() ? call("isEmpty", read) : null)
                     .withIdentity(identityOf(shape));
         }
 
@@ -10054,7 +10054,7 @@ public final class CypherToPure {
      *  the path is. */
     private static Tx pathIdentities(Tx path) {
         ValueSpecification v = SqlToPure.valueOf(path);
-        ValueSpecification ids = identitiesText(call("get", path.nullable() ? call("toOne", v) : v,
+        ValueSpecification ids = identitiesText(call("get", path.nullable() ? call(TRUST_ONE, v) : v,
                 new CString("@path")));
         return Tx.value(path.nullable() ? call("if", call("isEmpty", v), thunk(SqlToPure.nullOf(Kind.STRING).vs()),
                 thunk(ids)) : ids, Kind.STRING, path.nullable());
@@ -10267,7 +10267,7 @@ public final class CypherToPure {
             present = call("and", present, call("isNotEmpty", x));
         }
         ValueSpecification holds = call("equal", call(IS_KIND, v, new CString(kind)), new CBoolean(true));
-        ValueSpecification one = other.nullable() ? call("toOne", x) : x;
+        ValueSpecification one = other.nullable() ? call(TRUST_ONE, x) : x;
         // (trustOne, never toOne: an arm's typed null column is stamped [0..0], and toOne of it is the raise
         // itself, which Postgres folds at plan time, §12.62)
         ValueSpecification read = call("to", call(TRUST_ONE, v), SqlToPure.typeArg(number ? "Float"
@@ -10452,7 +10452,7 @@ public final class CypherToPure {
             present = call("and", present, call("isNotEmpty", x));
         }
         ValueSpecification holds = call("equal", call(IS_KIND, v, new CString(kind)), new CBoolean(true));
-        ValueSpecification one = other.nullable() ? call("toOne", x) : x;
+        ValueSpecification one = other.nullable() ? call(TRUST_ONE, x) : x;
         Kind as = number ? Kind.FLOAT : other.kind();
         // (a boolean as a condition, never a bare value: a bare false would read as the null constant)
         ValueSpecification typed = call("to", call(TRUST_ONE, v), SqlToPure.typeArg(number ? "Float"
@@ -10620,7 +10620,7 @@ public final class CypherToPure {
                 // a Variant of no known shape (a property read by a key of the row): its string, or a number's or
                 // a boolean's text, the database's; a list or a map held there raises by name
                 Tx text = strict(Kind.STRING, List.of(json), v -> call("if", call("equal", call(IS_KIND,
-                        v.get(0), new CString("string")), new CBoolean(true)), thunk(call("toOne", call("to",
+                        v.get(0), new CString("string")), new CBoolean(true)), thunk(call(TRUST_ONE, call("to",
                         v.get(0), SqlToPure.typeArg("String")))), thunk(call("if", call("or", call("equal", call(
                         IS_KIND, v.get(0), new CString("number")), new CBoolean(true)), call("equal", call(IS_KIND,
                         v.get(0), new CString("boolean")), new CBoolean(true))), thunk(call("toString", v.get(0))),
@@ -11249,7 +11249,7 @@ public final class CypherToPure {
     private static ValueSpecification present(Tx t, String which) {
         ValueSpecification v = SqlToPure.valueOf(t);
         return raisingWhere(call("isEmpty", v), "Invalid input for " + which + " value in function 'range()':"
-                + " Expected a numeric value but got: NO_VALUE", call("toOne", v));
+                + " Expected a numeric value but got: NO_VALUE", call(TRUST_ONE, v));
     }
 
     /** {@code value}, but the database's raise of {@code message} where {@code condition} holds. */
@@ -11305,8 +11305,8 @@ public final class CypherToPure {
                     absent = absent == null ? is : call("or", absent, is);
                 }
             }
-            ValueSpecification parts = call("split", txs.get(0).nullable() ? call("toOne", txs.get(0).vs())
-                    : txs.get(0).vs(), txs.get(1).nullable() ? call("toOne", txs.get(1).vs()) : txs.get(1).vs());
+            ValueSpecification parts = call("split", txs.get(0).nullable() ? call(TRUST_ONE, txs.get(0).vs())
+                    : txs.get(0).vs(), txs.get(1).nullable() ? call(TRUST_ONE, txs.get(1).vs()) : txs.get(1).vs());
             return scalar(Tx.value(call("if", java.util.Objects.requireNonNull(absent), thunk(SqlToPure.nullOf(
                     Kind.JSON).vs()), thunk(call("toVariant", parts))), Kind.JSON, true, new ListOf(Kind.STRING)));
         }
@@ -11382,7 +11382,7 @@ public final class CypherToPure {
             return new CString("null");
         }
         ValueSpecification v = SqlToPure.valueOf(t);
-        return t.nullable() ? call("if", call("isEmpty", v), thunk(new CString("null")), thunk(call("toOne", v)))
+        return t.nullable() ? call("if", call("isEmpty", v), thunk(new CString("null")), thunk(call(TRUST_ONE, v)))
                 : v;
     }
 
@@ -11401,7 +11401,7 @@ public final class CypherToPure {
      *  one known element kind; null where the value is. */
     private Tx graphValueText(Tx t, Pos pos) {
         ValueSpecification v = SqlToPure.valueOf(t);
-        ValueSpecification one = t.nullable() ? call("toOne", v) : v;
+        ValueSpecification one = t.nullable() ? call(TRUST_ONE, v) : v;
         ValueSpecification text;
         if (t.detail() instanceof NodeValue) {
             text = nodeText(one);
@@ -11424,13 +11424,13 @@ public final class CypherToPure {
     private static ValueSpecification nodeText(ValueSpecification node) {
         return plus(new CString("("), call("joinStrings", call("map", call("toMany", call("get", node,
                 new CString("@labels")), SqlToPure.typeArg(VARIANT_TYPE)), lambda("l", plus(new CString(":"),
-                call("toOne", call("to", new Variable("l"), SqlToPure.typeArg("String")))))), new CString("")),
+                call(TRUST_ONE, call("to", new Variable("l"), SqlToPure.typeArg("String")))))), new CString("")),
                 new CString(")"));
     }
 
     /** A relationship's text from its value: {@code [:T]}. */
     private static ValueSpecification relText(ValueSpecification rel) {
-        return plus(new CString("[:"), call("toOne", call("to", call("get", rel, new CString("@type")),
+        return plus(new CString("[:"), call(TRUST_ONE, call("to", call("get", rel, new CString("@type")),
                 SqlToPure.typeArg("String"))), new CString("]"));
     }
 
@@ -11445,7 +11445,7 @@ public final class CypherToPure {
                 AppliedFunction.infixRun("times", List.of(new CInteger(2L), i)), new CInteger(1L)))));
         ValueSpecification next = nodeText(call("get", elements, AppliedFunction.infixRun("plus", List.of(
                 AppliedFunction.infixRun("times", List.of(new CInteger(2L), i)), new CInteger(2L)))));
-        ValueSpecification forward = call("toOne", call("to", call("get", dirs, i), SqlToPure.typeArg("Boolean")));
+        ValueSpecification forward = call(TRUST_ONE, call("to", call("get", dirs, i), SqlToPure.typeArg("Boolean")));
         ValueSpecification hop = plus(call("if", forward, thunk(plus(new CString("-"), rel, new CString("->"))),
                 thunk(plus(new CString("<-"), rel, new CString("-")))), next);
         return plus(nodeText(call("get", elements, new CInteger(0L))), call("joinStrings", call("map", call("range",
@@ -11520,7 +11520,7 @@ public final class CypherToPure {
             case NULL -> scalar(SqlToPure.nullOf(Kind.BOOLEAN));
             case BOOLEAN -> scalar(t);
             case STRING -> {
-                ValueSpecification text = t.nullable() ? call("toOne", t.vs()) : t.vs();
+                ValueSpecification text = t.nullable() ? call(TRUST_ONE, t.vs()) : t.vs();
                 ValueSpecification lower = call("toLower", text);
                 ValueSpecification read = call("if", call("equal", lower, new CString("true")),
                         thunk(new CBoolean(true)), thunk(call("if", call("equal", lower, new CString("false")),
@@ -11533,7 +11533,7 @@ public final class CypherToPure {
             // of an integer: false for 0, true for any other (Neo4j's)
             case INTEGER, WHOLE -> {
                 ValueSpecification number = SqlToPure.valueOf(t);
-                ValueSpecification nonZero = call("not", call("equal", t.nullable() ? call("toOne", number) : number,
+                ValueSpecification nonZero = call("not", call("equal", t.nullable() ? call(TRUST_ONE, number) : number,
                         new CInteger(0L)));
                 yield scalar(SqlToPure.booleanValue(t.nullable() ? call("if", call("isEmpty", number), thunk(call(
                         "cast", SqlToPure.empty(), SqlToPure.typeArg("Boolean"))), thunk(nonZero)) : nonZero,
@@ -11689,7 +11689,7 @@ public final class CypherToPure {
             tail = call("if", call("isEmpty", present), thunk(tail), thunk(SqlToPure.valueOf(part.apply(
                     values.get(i)))));
         }
-        return Tx.value(nullable ? tail : call("toOne", tail), kind, nullable);
+        return Tx.value(nullable ? tail : call(TRUST_ONE, tail), kind, nullable);
     }
 
     private static Tx coalesce(CypherAst.Call c, List<Tx> arguments) {
@@ -11750,7 +11750,7 @@ public final class CypherToPure {
         }
         if (!nullable) {
             // one that is never null is read as one: the typer types the if's branches [0..1]
-            tail = call("toOne", tail);
+            tail = call(TRUST_ONE, tail);
         }
         if (kind == Kind.BOOLEAN) {
             return SqlToPure.booleanValue(tail, nullable);
@@ -12063,7 +12063,7 @@ public final class CypherToPure {
             return Tx.value(call("toVariant", v), Kind.JSON, false);
         }
         return Tx.value(call("if", call("isEmpty", v), thunk(SqlToPure.nullOf(Kind.JSON).vs()),
-                thunk(call("toVariant", call("toOne", v)))), Kind.JSON, true);
+                thunk(call("toVariant", call(TRUST_ONE, v)))), Kind.JSON, true);
     }
 
     /** The shape of a value the database holds as a Variant, where its spelling says it (the study's §12.43): a
@@ -12176,13 +12176,13 @@ public final class CypherToPure {
             // of nanosecond precision (W13): the oracle's spelling the database writes of the parts, as a string
             Tx spelled = splitSpelled(t);
             ValueSpecification sv = SqlToPure.valueOf(spelled);
-            ValueSpecification quoted = plus(new CString("\""), spelled.nullable() ? call("toOne", sv) : sv,
+            ValueSpecification quoted = plus(new CString("\""), spelled.nullable() ? call(TRUST_ONE, sv) : sv,
                     new CString("\""));
             return spelled.nullable() ? call("if", call("isEmpty", sv), thunk(new CString("null")), thunk(quoted))
                     : quoted;
         }
         ValueSpecification value = SqlToPure.valueOf(t);
-        ValueSpecification one = t.nullable() ? call("toOne", value) : value;
+        ValueSpecification one = t.nullable() ? call(TRUST_ONE, value) : value;
         ValueSpecification text = t.kind() == Kind.JSON ? call("toString", one)
                 : elementText(one, t, "the element", pos);
         return t.nullable() ? call("if", call("isEmpty", value), thunk(new CString("null")), thunk(text)) : text;
@@ -12368,7 +12368,7 @@ public final class CypherToPure {
         ValueSpecification listText = call("joinStrings", call("map", elements, lambda("e", call("toString",
                 new Variable("e")))), new CString(","));
         ValueSpecification v = SqlToPure.valueOf(x);
-        ValueSpecification text = call("toString", call("toOne", v));
+        ValueSpecification text = call("toString", call(TRUST_ONE, v));
         ValueSpecification isList = call("equal", call(IS_KIND, v, new CString("list")), new CBoolean(true));
         // (a list's elements: its text within the brackets, the first and the last character dropped)
         ValueSpecification inner = call("left", call("right", text, AppliedFunction.infixRun("minus",
@@ -12401,9 +12401,9 @@ public final class CypherToPure {
      *  {@code x}: the two joined as texts; null where either is null. */
     private Val concatJson(Tx list, Tx x, boolean after) {
         ValueSpecification lv = SqlToPure.valueOf(list);
-        ValueSpecification listText = innerText(call("toString", list.nullable() ? call("toOne", lv) : lv));
+        ValueSpecification listText = innerText(call("toString", list.nullable() ? call(TRUST_ONE, lv) : lv));
         ValueSpecification v = SqlToPure.valueOf(x);
-        ValueSpecification text = call("toString", call("toOne", v));
+        ValueSpecification text = call("toString", call(TRUST_ONE, v));
         ValueSpecification isList = call("equal", call(IS_KIND, v, new CString("list")), new CBoolean(true));
         ValueSpecification piece = call("if", isList, thunk(innerText(text)), thunk(text));
         // (the list has elements: a comma where x adds any)
@@ -12489,8 +12489,8 @@ public final class CypherToPure {
             if (maybeNull != null) {
                 // a value that may be null beside the list: null where it is (Cypher's), else the list, held as a
                 // Variant of the list's shape (what a comprehension or a quantifier reads back)
-                ValueSpecification joined = call("concatenate", a != null ? lv : call("toOne", lv),
-                        b != null ? rv : call("toOne", rv));
+                ValueSpecification joined = call("concatenate", a != null ? lv : call(TRUST_ONE, lv),
+                        b != null ? rv : call(TRUST_ONE, rv));
                 return scalar(Tx.value(call("if", call("isEmpty", maybeNull.vs()), thunk(SqlToPure.nullOf(Kind.JSON)
                         .vs()), thunk(collVariant(new Coll(joined, known.kind(), false, known.elementDetail()), pos))),
                         Kind.JSON, true, new ListOf(known.kind(), known.elementDetail())));
@@ -12780,7 +12780,7 @@ public final class CypherToPure {
             return call("get", source, k);
         }
         return call("if", call("isEmpty", k), thunk(SqlToPure.nullOf(Kind.JSON).vs()),
-                thunk(call("get", source, call("toOne", k))));
+                thunk(call("get", source, call(TRUST_ONE, k))));
     }
 
     /**
@@ -12821,15 +12821,15 @@ public final class CypherToPure {
             // of nanosecond precision (W13): the text read as its parts, none where the entry is the JSON null
             ValueSpecification text = call("to", got, SqlToPure.typeArg("String"));
             ValueSpecification present = e.nullable() ? call("if", call("or", call("isEmpty", got), call("equal",
-                    call("toString", call("toOne", got)), new CString("null"))), thunk(SqlToPure.nullOf(Kind.STRING)
+                    call("toString", call(TRUST_ONE, got)), new CString("null"))), thunk(SqlToPure.nullOf(Kind.STRING)
                     .vs()), thunk(text)) : text;
             return splitOfSpelled(Tx.value(present, Kind.STRING, true), e.kind());
         }
-        ValueSpecification read = spelledTemporal(e.kind()) ? temporalOfText(call("toOne", call("to", got,
+        ValueSpecification read = spelledTemporal(e.kind()) ? temporalOfText(call(TRUST_ONE, call("to", got,
                 SqlToPure.typeArg("String"))), e.kind()) : call("to", got, SqlToPure.typeArg(
                 java.util.Objects.requireNonNull(elementType(e.kind()))));
         if (e.nullable()) {
-            read = call("if", call("or", call("isEmpty", got), call("equal", call("toString", call("toOne", got)),
+            read = call("if", call("or", call("isEmpty", got), call("equal", call("toString", call(TRUST_ONE, got)),
                     new CString("null"))), thunk(SqlToPure.nullOf(e.kind()).vs()), thunk(read));
         }
         return columnLike(read, e.kind(), true);
@@ -13016,7 +13016,7 @@ public final class CypherToPure {
             // label written (a relationship has one type, so two different labels never hold); null where an
             // OPTIONAL MATCH did not find it
             ValueSpecification t = SqlToPure.valueOf(type);
-            ValueSpecification one = type.nullable() ? call("toOne", t) : t;
+            ValueSpecification one = type.nullable() ? call(TRUST_ONE, t) : t;
             ValueSpecification is = null;
             for (String label : lp.labels()) {
                 ValueSpecification eq = call("equal", one, new CString(label));
@@ -14093,8 +14093,8 @@ public final class CypherToPure {
     private static Tx pairIdentity(ValueSpecification type, Tx source, Tx target,
             @com.legend.base.Nullable ValueSpecification absent) {
         // (an identity types [0..1]: read as one inside the gate, which keeps every operand present)
-        ValueSpecification text = plus(type, new CString(":"), call("toOne", source.vs()), new CString(">"),
-                call("toOne", target.vs()));
+        ValueSpecification text = plus(type, new CString(":"), call(TRUST_ONE, source.vs()), new CString(">"),
+                call(TRUST_ONE, target.vs()));
         ValueSpecification none = call("or", call("isEmpty", source.vs()), call("isEmpty", target.vs()));
         if (absent != null) {
             none = call("or", absent, none);
@@ -14371,7 +14371,7 @@ public final class CypherToPure {
         }
         ValueSpecification region = z.region();
         return region == null ? read : call("if", call("isEmpty", region), thunk(read), thunk(call("dateDiff",
-                instant, call(LOCAL_IN, instant, call("toOne", region)), unit("SECONDS"))));
+                instant, call(LOCAL_IN, instant, call(TRUST_ONE, region)), unit("SECONDS"))));
     }
 
     /** A zone's offset in seconds at the wall time {@code wall} (microseconds): a region's the database's instant
@@ -14387,7 +14387,7 @@ public final class CypherToPure {
         }
         ValueSpecification region = z.region();
         return region == null ? read : call("if", call("isEmpty", region), thunk(read), thunk(call("dateDiff",
-                regionInstant(wall, call("toOne", region)), wall, unit("SECONDS"))));
+                regionInstant(wall, call(TRUST_ONE, region)), wall, unit("SECONDS"))));
     }
 
     /** {@code seconds} (an offset's: a day or less) as nanoseconds, the database's float product cast back (exact
@@ -14434,7 +14434,7 @@ public final class CypherToPure {
         }
         ValueSpecification instant = micros(one(datePartOf(utc)), one(ofDay(utc)));
         ValueSpecification offset = call("if", call("isEmpty", region), thunk(java.util.Objects.requireNonNull(
-                z.read())), thunk(call("dateDiff", instant, call(LOCAL_IN, instant, call("toOne", region)),
+                z.read())), thunk(call("dateDiff", instant, call(LOCAL_IN, instant, call(TRUST_ONE, region)),
                 unit("SECONDS"))));
         return Zone.read(offset, region);
     }
@@ -14880,7 +14880,7 @@ public final class CypherToPure {
         ValueSpecification region = z.region();
         if (region != null) {
             return call("if", call("isEmpty", region), thunk(shifted(wall, z, -1)), thunk(inZone(INSTANT_IN,
-                    wall, call("toOne", region))));
+                    wall, call(TRUST_ONE, region))));
         }
         return shifted(wall, z, -1);
     }
@@ -14897,7 +14897,7 @@ public final class CypherToPure {
             return splitAfter(z, moved.kind() == Kind.ZONED ? utcParts(moved) : moved);
         }
         ValueSpecification offset = call("if", call("isEmpty", region), thunk(java.util.Objects.requireNonNull(
-                z.read())), thunk(call("dateDiff", one(moved), inZone(LOCAL_IN, one(moved), call("toOne", region)),
+                z.read())), thunk(call("dateDiff", one(moved), inZone(LOCAL_IN, one(moved), call(TRUST_ONE, region)),
                 unit("SECONDS"))));
         return Zone.read(offset, region);
     }
@@ -14964,7 +14964,7 @@ public final class CypherToPure {
 
     /** {@code x}, a zoned date-time's instant, with {@code toOne} where it may be absent (a strict body's reading). */
     private static ValueSpecification one(Tx x) {
-        return x.nullable() ? call("toOne", SqlToPure.valueOf(x)) : SqlToPure.valueOf(x);
+        return x.nullable() ? call(TRUST_ONE, SqlToPure.valueOf(x)) : SqlToPure.valueOf(x);
     }
 
     /** A named zone's offset at the instant {@code instant}, its seconds: the database's wall time of it in the zone
@@ -15235,7 +15235,7 @@ public final class CypherToPure {
     private ValueSpecification storedDuration(String cls, ValueSpecification holder) {
         ValueSpecification[] slots = new ValueSpecification[DURATION_SLOTS.size()];
         for (int i = 0; i < slots.length; i++) {
-            slots[i] = call("toOne", new AppliedProperty(holder, DURATION_SLOTS.get(i)));
+            slots[i] = call(TRUST_ONE, new AppliedProperty(holder, DURATION_SLOTS.get(i)));
         }
         ValueSpecification instance = duration(cls, slots[0], slots[1], slots[2], slots[3]);
         return call("if", call("isEmpty", new AppliedProperty(holder, DURATION_SLOTS.get(0))),
@@ -17683,7 +17683,7 @@ public final class CypherToPure {
         return switch (field) {
             case TIMEZONE -> strict(Kind.STRING, List.of(t), x -> z.named()
                     ? new CString(java.util.Objects.requireNonNull(z.name())) : z.region() != null
-                    ? call("if", call("isEmpty", z.region()), thunk(z.offsetSpelled()), thunk(call("toOne",
+                    ? call("if", call("isEmpty", z.region()), thunk(z.offsetSpelled()), thunk(call(TRUST_ONE,
                             z.region()))) : z.offsetSpelled());
             // (a named zone's offset at the instant, the database's text: the study's §12.75)
             case OFFSET -> strict(Kind.STRING, List.of(t), x -> z.named()
@@ -17770,7 +17770,7 @@ public final class CypherToPure {
             ValueSpecification offset = zone == null ? new CString("") : named ? plus(offsetTextOf(call("dateDiff",
                     x.get(1), v, unit("SECONDS"))), new CString("[" + zone.name() + "]")) : zone.region() != null
                     ? plus(zone.offsetSpelled(), call("if", call("isEmpty", zone.region()), thunk(new CString("")),
-                            thunk(plus(new CString("["), call("toOne", zone.region()), new CString("]")))))
+                            thunk(plus(new CString("["), call(TRUST_ONE, zone.region()), new CString("]")))))
                     : zone.offsetSpelled();
             // the digits of the fraction: the nanoseconds since the second's start (the microseconds a thousandfold:
             // the value keeps microseconds), behind a leading 1 that keeps the zeros, then cut to the three, six or
@@ -17811,7 +17811,7 @@ public final class CypherToPure {
                     micros(x.get(clockAt + 1), x.get(clockAt + 2)))), new CString("[" + zone.name() + "]"))
                     : zone.region() != null
                     ? plus(zone.offsetSpelled(), call("if", call("isEmpty", zone.region()), thunk(new CString("")),
-                            thunk(plus(new CString("["), call("toOne", zone.region()), new CString("]")))))
+                            thunk(plus(new CString("["), call(TRUST_ONE, zone.region()), new CString("]")))))
                     : zone.offsetSpelled();
             ValueSpecification ns = past(n, NANOS);
             ValueSpecification digits = call("regexpReplace", call(SqlToPure.SQL_SUBSTRING, call("toString", plus(ns,
@@ -18922,7 +18922,7 @@ public final class CypherToPure {
                     identity = freshName(names);
                     ValueSpecification v = read(c.name());
                     heldSpecs.add(new ColSpec(identity, lambda("r", call("if", call("isEmpty", v), thunk(
-                            SqlToPure.nullOf(Kind.STRING).vs()), thunk(call("to", call("get", call("toOne", v),
+                            SqlToPure.nullOf(Kind.STRING).vs()), thunk(call("to", call("get", call(TRUST_ONE, v),
                             new CString(IDENTITY_KEY)), SqlToPure.typeArg("String"))))), null, null));
                     columns.add(new Col(identity, Kind.STRING, true));
                     held.put(c.name(), identity);
@@ -18933,7 +18933,7 @@ public final class CypherToPure {
                 String key = freshName(names);
                 ValueSpecification t = read(identity);
                 specs.add(new ColSpec(key, lambda("r", call("if", call("isEmpty", t), thunk(SqlToPure.nullOf(
-                        Kind.INTEGER).vs()), thunk(storeId(call("toOne", t))))), null, null));
+                        Kind.INTEGER).vs()), thunk(storeId(call(TRUST_ONE, t))))), null, null));
                 columns.add(new Col(key, Kind.INTEGER, true));
                 keyed.put(c.name(), key);
             }
@@ -18996,7 +18996,7 @@ public final class CypherToPure {
                 case "nodes" -> {
                     for (String c : nodeClasses()) {
                         arms.add(call("project", call("getAll", new PackageableElementPtr(c)), new ColSpecArray(List.of(
-                                new ColSpec("id", lambda("x", storeId(call("toOne", call(ELEMENT_ID, x)))), null, null),
+                                new ColSpec("id", lambda("x", storeId(call(TRUST_ONE, call(ELEMENT_ID, x)))), null, null),
                                 new ColSpec("labels", lambda("x", new CString(labelText(model.labels(c)))), null,
                                         null)))));
                     }
@@ -19010,11 +19010,11 @@ public final class CypherToPure {
                     for (Edge e : edges()) {
                         arms.add(call("project", call("getAll", new PackageableElementPtr(e.classPath())),
                                 new ColSpecArray(List.of(
-                                new ColSpec("id", lambda("x", storeId(call("toOne", call(ELEMENT_ID, x)))), null, null),
+                                new ColSpec("id", lambda("x", storeId(call(TRUST_ONE, call(ELEMENT_ID, x)))), null, null),
                                 new ColSpec("type", lambda("x", new CString(e.type())), null, null),
-                                new ColSpec("src_id", lambda("x", storeId(call("toOne", call(ELEMENT_ID, new AppliedProperty(x,
+                                new ColSpec("src_id", lambda("x", storeId(call(TRUST_ONE, call(ELEMENT_ID, new AppliedProperty(x,
                                         e.from().property()))))), null, null),
-                                new ColSpec("dst_id", lambda("x", storeId(call("toOne", call(ELEMENT_ID, new AppliedProperty(x,
+                                new ColSpec("dst_id", lambda("x", storeId(call(TRUST_ONE, call(ELEMENT_ID, new AppliedProperty(x,
                                         e.to().property()))))), null, null)))));
                     }
                     if (arms.isEmpty()) {
@@ -19063,8 +19063,8 @@ public final class CypherToPure {
                 }
                 arms.add(call("project", call("filter", call("getAll", new PackageableElementPtr(c)), lambda("x",
                         call("isNotEmpty", read))), new ColSpecArray(List.of(
-                        new ColSpec(owner, lambda("x", storeId(call("toOne", call(ELEMENT_ID, x)))), null, null),
-                        new ColSpec(value, lambda("x", call("toOne", read)), null, null)))));
+                        new ColSpec(owner, lambda("x", storeId(call(TRUST_ONE, call(ELEMENT_ID, x)))), null, null),
+                        new ColSpec(value, lambda("x", call(TRUST_ONE, read)), null, null)))));
             }
             if (arms.isEmpty()) {
                 // (no class holds the key: no rows, the value of the kind)
@@ -19181,9 +19181,9 @@ public final class CypherToPure {
                     continue;
                 }
                 ValueSpecification is = end.identity() != null
-                        ? call("startsWith", call("toOne", read(end.identity())), new CString(c + ":"))
+                        ? call("startsWith", call(TRUST_ONE, read(end.identity())), new CString(c + ":"))
                         : call("isNotEmpty", call("filter", call("project", call("getAll", new PackageableElementPtr(
-                                c)), new ColSpecArray(List.of(new ColSpec("id", lambda("x", storeId(call("toOne", call(
+                                c)), new ColSpecArray(List.of(new ColSpec("id", lambda("x", storeId(call(TRUST_ONE, call(
                                 ELEMENT_ID, x)))), null, null)))), lambda("x", call("equal", new AppliedProperty(x,
                                 "id"), id))));
                 any = any == null ? is : call("or", any, is);
@@ -19263,7 +19263,7 @@ public final class CypherToPure {
                 Property p = java.util.Objects.requireNonNull(property(c, key));
                 ValueSpecification value = domainValue(c, p, v, kind);
                 ValueSpecification arm = stillHeld(el.classPath() != null ? rows : call("filter", rows, lambda("r", call(
-                        "startsWith", call("toOne", read(identityText(el))), new CString(c + ":")))), el, c);
+                        "startsWith", call(TRUST_ONE, read(identityText(el))), new CString(c + ":")))), el, c);
                 classWrite(MERGE_INSTANCES, call("distinct", call("project", arm, new ColSpecArray(List.of(
                         new ColSpec(DOMAIN_KEY, lambda("r", key(el)), null, null),
                         new ColSpec(key, lambda("r", value), null, null))))), c, null, DOMAIN_KEY);
@@ -19295,7 +19295,7 @@ public final class CypherToPure {
                 java.util.function.UnaryOperator<ValueSpecification> names, @com.legend.base.Nullable List<String> keys) {
             List<String> classes = node ? nodeClasses() : edges().stream().map(Edge::classPath).toList();
             ValueSpecification x = new Variable("x");
-            ValueSpecification id = storeId(call("toOne", call(ELEMENT_ID, x)));
+            ValueSpecification id = storeId(call(TRUST_ONE, call(ELEMENT_ID, x)));
             for (String c : classes) {
                 List<ColSpec> cols = new ArrayList<>();
                 cols.add(new ColSpec(DOMAIN_KEY, lambda("x", id), null, null));
@@ -19650,7 +19650,7 @@ public final class CypherToPure {
                         new Variable("l"), new Variable("r")), List.of(new CBoolean(true))));
                 columns.add(new Col(greatest, Kind.INTEGER, true));
                 ValueSpecification base = call("if", call("isEmpty", read(greatest)), thunk(new CInteger(0L)),
-                        thunk(call("toOne", read(greatest))));
+                        thunk(call(TRUST_ONE, read(greatest))));
                 for (int j = 0; j < group.size(); j++) {
                     Element el = group.get(j);
                     ValueSpecification id = plus(base, AppliedFunction.infixRun("times", List.of(
@@ -19685,7 +19685,7 @@ public final class CypherToPure {
                                 thunk(prefix));
                     }
                 }
-                texts.add(new ColSpec(identityText(el), lambda("r", plus(prefix, call("toString", call("toOne",
+                texts.add(new ColSpec(identityText(el), lambda("r", plus(prefix, call("toString", call(TRUST_ONE,
                         mintedId(java.util.Objects.requireNonNull(el.minted())))))), null, null));
                 columns.add(new Col(identityText(el), Kind.STRING, false));
             }
@@ -19925,14 +19925,14 @@ public final class CypherToPure {
             row.add(new ColSpec(el.owner(), lambda("r", key(el)), null, null));
             row.add(new ColSpec("key", lambda("r", new CString(key)), null, null));
             row.add(new ColSpec("slot", lambda("r", new CString(slot)), null, null));
-            row.add(new ColSpec(column, lambda("r", nullable ? call("toOne", v) : v), null, null));
+            row.add(new ColSpec(column, lambda("r", nullable ? call(TRUST_ONE, v) : v), null, null));
             if (slot.isEmpty() && !column.equals("v_json")) {
-                row.add(new ColSpec("v_json", lambda("r", call("toVariant", nullable ? call("toOne", v) : v)), null,
+                row.add(new ColSpec("v_json", lambda("r", call("toVariant", nullable ? call(TRUST_ONE, v) : v)), null,
                         null));
             }
             ValueSpecification rows = writtenRows(staged, el, whole, nullable);
             if (domain) {
-                domainProperty(rows, el, key, nullable ? call("toOne", v) : v, kind);
+                domainProperty(rows, el, key, nullable ? call(TRUST_ONE, v) : v, kind);
                 return;
             }
             statements.add(call("write", call("distinct", call("project", rows, new ColSpecArray(row))),
@@ -19980,7 +19980,7 @@ public final class CypherToPure {
             }
             String held = SYNTHETIC + "held";
             ValueSpecification ids = call("project", call("getAll", new PackageableElementPtr(classPath)),
-                    new ColSpecArray(List.of(new ColSpec(held, lambda("x", storeId(call("toOne", call(ELEMENT_ID,
+                    new ColSpecArray(List.of(new ColSpec(held, lambda("x", storeId(call(TRUST_ONE, call(ELEMENT_ID,
                     new Variable("x"))))), null, null))));
             ValueSpecification rowKey = key(el);
             return call("join", arm, ids, new EnumValue(JOIN_KIND, "INNER"), new LambdaFunction(List.of(new Variable(
@@ -20008,11 +20008,11 @@ public final class CypherToPure {
                             + " of " + c + ", a " + p.type() + ", is not supported (the domain model types it)", at);
                 }
                 ValueSpecification arm = stillHeld(el.classPath() != null ? rows : call("filter", rows, lambda("r", call(
-                        "startsWith", call("toOne", read(identityText(el))), new CString(c + ":")))), el, c);
+                        "startsWith", call(TRUST_ONE, read(identityText(el))), new CString(c + ":")))), el, c);
                 List<ColSpec> cols = new ArrayList<>();
                 cols.add(new ColSpec(DOMAIN_KEY, lambda("r", key(el)), null, null));
                 for (Map.Entry<String, ValueSpecification> slot : slots.entrySet()) {
-                    cols.add(new ColSpec(key + "." + slot.getKey(), lambda("r", t.nullable() ? call("toOne",
+                    cols.add(new ColSpec(key + "." + slot.getKey(), lambda("r", t.nullable() ? call(TRUST_ONE,
                             slot.getValue()) : slot.getValue()), null, null));
                 }
                 if (regionSlot(p.type())) {
@@ -20302,7 +20302,7 @@ public final class CypherToPure {
                         + " is not supported (a node's labels are its class, and an instance keeps its class: the"
                         + " writes design's §3 A)", at);
             }
-            ValueSpecification text = call("toOne", new AppliedProperty(new Variable("n"), "labels"));
+            ValueSpecification text = call(TRUST_ONE, new AppliedProperty(new Variable("n"), "labels"));
             for (String l : new java.util.LinkedHashSet<>(labels)) {
                 String token = ":" + l + ":";
                 text = add ? call("if", call("contains", text, new CString(token)), thunk(text),
@@ -20658,7 +20658,7 @@ public final class CypherToPure {
                 Tx v = scalarOf(val(new CypherAst.Var(java.util.Objects.requireNonNull(names.get(i)), p.pos()), over),
                         p.pos());
                 text = plus(text, new CString(i == 0 ? "" : ","), call("toString", v.nullable()
-                        ? call("toOne", SqlToPure.valueOf(v)) : SqlToPure.valueOf(v)));
+                        ? call(TRUST_ONE, SqlToPure.valueOf(v)) : SqlToPure.valueOf(v)));
                 if (e instanceof RelPattern r) {
                     dirs.add(String.valueOf(r.direction() == CypherAst.Direction.OUT));
                 }
@@ -20717,7 +20717,7 @@ public final class CypherToPure {
                         ValueSpecification nodes = table("nodes");
                         ValueSpecification labelled = null;
                         for (String l : new java.util.LinkedHashSet<>(n.labels())) {
-                            ValueSpecification has = call("contains", call("toOne", new AppliedProperty(
+                            ValueSpecification has = call("contains", call(TRUST_ONE, new AppliedProperty(
                                     new Variable("x"), "labels")), new CString(":" + l + ":"));
                             labelled = labelled == null ? has : call("and", labelled, has);
                         }
@@ -21222,7 +21222,7 @@ public final class CypherToPure {
             if (table.equals("nodes")) {
                 for (String c : nodeClasses()) {
                     classWrite(DELETE_INSTANCES, call("filter", call("project", call("getAll", new PackageableElementPtr(
-                            c)), new ColSpecArray(List.of(new ColSpec("id", lambda("x", storeId(call("toOne", call(ELEMENT_ID, x)))),
+                            c)), new ColSpecArray(List.of(new ColSpec("id", lambda("x", storeId(call(TRUST_ONE, call(ELEMENT_ID, x)))),
                             null, null)))), where), c, null, "id");
                 }
                 return;
@@ -21230,10 +21230,10 @@ public final class CypherToPure {
             for (Edge e : edges()) {
                 classWrite(DELETE_INSTANCES, call("filter", call("project", call("getAll", new PackageableElementPtr(
                         e.classPath())), new ColSpecArray(List.of(
-                        new ColSpec("id", lambda("x", storeId(call("toOne", call(ELEMENT_ID, x)))), null, null),
-                        new ColSpec("src_id", lambda("x", storeId(call("toOne", call(ELEMENT_ID, new AppliedProperty(x,
+                        new ColSpec("id", lambda("x", storeId(call(TRUST_ONE, call(ELEMENT_ID, x)))), null, null),
+                        new ColSpec("src_id", lambda("x", storeId(call(TRUST_ONE, call(ELEMENT_ID, new AppliedProperty(x,
                                 e.from().property()))))), null, null),
-                        new ColSpec("dst_id", lambda("x", storeId(call("toOne", call(ELEMENT_ID, new AppliedProperty(x,
+                        new ColSpec("dst_id", lambda("x", storeId(call(TRUST_ONE, call(ELEMENT_ID, new AppliedProperty(x,
                                 e.to().property()))))), null, null)))), where), e.classPath(), null, "id");
             }
         }
@@ -21298,7 +21298,7 @@ public final class CypherToPure {
          *  staged row {@code s}'s text names the store's id {@code id}, the identity it holds ending {@code :id}. */
         private static java.util.function.UnaryOperator<ValueSpecification> among(String column) {
             return id -> call("contains", new AppliedProperty(new Variable("s"), column), plus(new CString(":"),
-                    call("toString", call("toOne", id)), new CString("|")));
+                    call("toString", call(TRUST_ONE, id)), new CString("|")));
         }
 
         /** The identities of the nodes ({@code nodes}) or the relationships a value names, each closed by a bar
@@ -21307,12 +21307,12 @@ public final class CypherToPure {
          *  database from the value's JSON. */
         private static ValueSpecification identitiesHeld(Tx value, boolean nodes) {
             ValueSpecification v = SqlToPure.valueOf(value);
-            ValueSpecification one = value.nullable() ? call("toOne", v) : v;
+            ValueSpecification one = value.nullable() ? call(TRUST_ONE, v) : v;
             java.util.function.UnaryOperator<ValueSpecification> named = e -> call("and", call("equal", call(IS_KIND,
                     call("get", e, new CString(nodes ? "@labels" : "@type")), new CString(nodes ? "list" : "string")),
                     new CBoolean(true)), call("equal", call(IS_KIND, call("get", e, new CString(IDENTITY_KEY)),
                     new CString("string")), new CBoolean(true)));
-            java.util.function.UnaryOperator<ValueSpecification> identity = e -> call("toOne", call("to", call("get",
+            java.util.function.UnaryOperator<ValueSpecification> identity = e -> call(TRUST_ONE, call("to", call("get",
                     e, new CString(IDENTITY_KEY)), SqlToPure.typeArg("String")));
             ValueSpecification path = call("get", one, new CString("@path"));
             ValueSpecification ofPath = call("joinStrings", call("map", call("filter", call("toMany", path,
@@ -21384,13 +21384,13 @@ public final class CypherToPure {
                     ValueSpecification t = new AppliedProperty(new Variable("r"), text);
                     vs = call("extend", vs, new ColSpecArray(List.of(new ColSpec(typeOrLabels, lambda("r", call("if",
                             call("isEmpty", t), thunk(SqlToPure.nullOf(Kind.STRING).vs()), thunk(labelsJson(call(
-                            "toOne", t))))), null, null))));
+                            TRUST_ONE, t))))), null, null))));
                     columns.add(new Col(typeOrLabels, Kind.STRING, true));
                     // (its identity as the store's views spell it: its label set's class's path and its id)
                     identity = freshName(names);
                     vs = call("extend", vs, new ColSpecArray(List.of(new ColSpec(identity, lambda("r", call("if",
                             call("isEmpty", t), thunk(SqlToPure.nullOf(Kind.STRING).vs()), thunk(plus(classPathOf(
-                            call("toOne", t)), new CString(":"), call("toString", call("toOne", read(rr.key()))))))),
+                            call(TRUST_ONE, t)), new CString(":"), call("toString", call(TRUST_ONE, read(rr.key()))))))),
                             null, null))));
                     columns.add(new Col(identity, Kind.STRING, true));
                     dropped.add(id);
@@ -21416,20 +21416,20 @@ public final class CypherToPure {
                             String c = ofType.get(k).classPath();
                             ValueSpecification held = call("isNotEmpty", call("filter", call("project", call("getAll",
                                     new PackageableElementPtr(c)), new ColSpecArray(List.of(new ColSpec("id", lambda(
-                                    "x", storeId(call("toOne", call(ELEMENT_ID, x)))), null, null)))), lambda("x",
-                                    call("equal", new AppliedProperty(x, "id"), call("toOne", read(rr.key()))))));
+                                    "x", storeId(call(TRUST_ONE, call(ELEMENT_ID, x)))), null, null)))), lambda("x",
+                                    call("equal", new AppliedProperty(x, "id"), call(TRUST_ONE, read(rr.key()))))));
                             prefix = call("if", held, thunk(new CString(c + ":")), thunk(prefix));
                         }
                         ValueSpecification text = prefix;
                         vs = call("extend", vs, new ColSpecArray(List.of(new ColSpec(identity, lambda("r", call("if",
                                 call("isEmpty", read(rr.key())), thunk(SqlToPure.nullOf(Kind.STRING).vs()), thunk(plus(
-                                text, call("toString", call("toOne", read(rr.key()))))))), null, null))));
+                                text, call("toString", call(TRUST_ONE, read(rr.key()))))))), null, null))));
                         columns.add(new Col(identity, Kind.STRING, true));
                     } else {
                         identity = freshName(names);
                         vs = call("extend", vs, new ColSpecArray(List.of(new ColSpec(identity, lambda("r", call("if",
                                 call("isEmpty", read(rr.key())), thunk(SqlToPure.nullOf(Kind.STRING).vs()), thunk(plus(
-                                new CString((path == null ? "" : path) + ":"), call("toString", call("toOne",
+                                new CString((path == null ? "" : path) + ":"), call("toString", call(TRUST_ONE,
                                 read(rr.key()))))))), null,
                                 null))));
                         columns.add(new Col(identity, Kind.STRING, true));
@@ -21470,7 +21470,7 @@ public final class CypherToPure {
                             new EnumValue(JOIN_KIND, "LEFT"), joinedOn(rr.key(), relId));
                     ValueSpecification src = read(source);
                     vs = call("extend", vs, new ColSpecArray(List.of(new ColSpec(firstStarts, lambda("r", call("if",
-                            call("isEmpty", src), thunk(new CBoolean(false)), thunk(call("equal", call("toOne", src),
+                            call("isEmpty", src), thunk(new CBoolean(false)), thunk(call("equal", call(TRUST_ONE, src),
                             read(java.util.Objects.requireNonNull(written.firstKey())))))), null, null))));
                     columns.add(new Col(firstStarts, Kind.BOOLEAN, false));
                 }

@@ -1434,7 +1434,7 @@ final class IqFunctions {
         }
         Tx s = text(args.get(0), f.args().get(0), "ISNUMERIC");
         ValueSpecification v = SqlToPure.valueOf(s);
-        ValueSpecification matched = SqlToPure.call("matches", s.nullable() ? SqlToPure.call("toOne", v) : v,
+        ValueSpecification matched = SqlToPure.call("matches", s.nullable() ? SqlToPure.trustOne(v) : v,
                 new CString("^ *[+-]?([0-9]+[.]?[0-9]*|[.][0-9]+)([eE][+-]?[0-9]+)? *$"));
         ValueSpecification one = ifThen(matched, integer(1), integer(0));
         ValueSpecification value = s.nullable() ? ifThen(SqlToPure.call("isEmpty", v), integer(0), one) : one;
@@ -1961,7 +1961,7 @@ final class IqFunctions {
         Tx text = text(s, se, name);
         Tx times = count(n, ne, name);
         // repeatString is of a String[0..1]: here of a value, so one
-        return strict(Kind.STRING, varchar(), List.of(text, times), v -> SqlToPure.call("toOne",
+        return strict(Kind.STRING, varchar(), List.of(text, times), v -> SqlToPure.trustOne(
                 SqlToPure.call("repeatString", v.get(0), v.get(1))));
     }
 
@@ -2042,7 +2042,7 @@ final class IqFunctions {
             return Tx.value(integer(0), Kind.INTEGER, false, type);
         }
         ValueSpecification value = SqlToPure.valueOf(str);
-        ValueSpecification x = str.nullable() ? SqlToPure.call("toOne", value) : value;
+        ValueSpecification x = str.nullable() ? SqlToPure.trustOne(value) : value;
         ValueSpecification found;
         if (!parts.get(0).isEmpty() || !parts.get(1).equals("%")) {
             found = ifThen(IqDialect.likeTest(x, parts, caseless), integer(1), integer(0));
@@ -2138,7 +2138,7 @@ final class IqFunctions {
             return Tx.value(integer(0), Kind.INTEGER, false, type);
         }
         ValueSpecification value = SqlToPure.valueOf(str);
-        ValueSpecification x = str.nullable() ? SqlToPure.call("toOne", value) : value;
+        ValueSpecification x = str.nullable() ? SqlToPure.trustOne(value) : value;
         ValueSpecification literal = new CString(run);
         if (!settings.caseSensitive()) {
             // IQ island, 2026-10-14 (natives): without regard to the ASCII letters' case in a sqla17 profile's
