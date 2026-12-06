@@ -71,6 +71,14 @@ class LetOrderTest {
                   assertEquals(1, $n);
                   assertEquals(2, x::count());
                 }
+                function <<test.BeforePackage>> d::setUp(): Boolean[1] { x::fresh() }
+                function <<test.Test>> d::aLetReadThroughAnotherLet(): Boolean[1]
+                {
+                  let a = x::count();
+                  let b = $a + 1;
+                  meta::relational::metamodel::execute::executeInDb('insert into FIRM (ID, NAME) values (902, \\'D\\');', CONN, 0, 1000);
+                  assertEquals(2, $b);
+                }
                 function <<test.BeforePackage>> c::setUp(): Boolean[1] { x::fresh() }
                 function <<test.Test>> c::letWithNoEffectAfter(): Boolean[1]
                 {
@@ -78,6 +86,39 @@ class LetOrderTest {
                   assertEquals(1, $n);
                 }
                 """.replace("DBTYPE", db).replace("CONN", conn);
+    }
+
+    private static final String CONN = "^meta::external::store::relational::runtime::TestDatabaseConnection("
+            + "type=meta::relational::runtime::DatabaseType.DuckDB)";
+
+    /** The plan of {@code body} (a lambda over {@link #model}'s DuckDB), written as the test plan's JSON. */
+    private static String planned(String body) {
+        ModelContext ctx = Compiler.compileModel(model("DuckDB"));
+        return com.legend.testexecutionplan.TestPlanJson.write(com.legend.testdoor.TestExecution.planBody(
+                Compiler.query(ctx, body), "x::RT", com.legend.testdoor.ExecuteOptions.NONE));
+    }
+
+    @org.junit.jupiter.api.Test
+    void aLetWithNoEffectAfterItStaysASplice_itsValueHeldOnlyAcrossAnEffect() {
+        String insert = "meta::relational::metamodel::execute::executeInDb('insert into FIRM (ID, NAME) values (9,"
+                + " \\'E\\');', " + CONN + ", 0, 1000);";
+        String splice = planned("{|let n = x::count(); assertEquals(1, $n); " + insert + "}");
+        assertEquals(false, splice.contains("legend_stage_n_value"),
+                "read before the effect: spliced into its reader, no table made -- the SQL as before the fix");
+        String held = planned("{|let n = x::count(); " + insert + " assertEquals(1, $n);}");
+        assertEquals(true, held.contains("legend_stage_n_value0"),
+                "read after the effect: computed into a temporary table at its turn, its reader reading that cell");
+    }
+
+    @org.junit.jupiter.api.Test
+    void aLetOfRowsReadAfterAnEffectIsRefusedByName() {
+        String body = "{|let r = x::Firm.all()->project([f|$f.name], ['name']);"
+                + " meta::relational::metamodel::execute::executeInDb('insert into FIRM (ID, NAME) values (9,"
+                + " \\'E\\');', " + CONN + ", 0, 1000);"
+                + " assertEquals(1, $r->size());}";
+        RuntimeException e = org.junit.jupiter.api.Assertions.assertThrows(RuntimeException.class, () -> planned(body));
+        org.junit.jupiter.api.Assertions.assertTrue(e.getMessage().contains("the let 'r' reads the database, and"
+                + " statement 3 reads it after the database effect at statement 2"), e.getMessage());
     }
 
     @ParameterizedTest(name = "{0}")

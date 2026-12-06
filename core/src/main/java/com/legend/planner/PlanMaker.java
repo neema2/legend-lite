@@ -561,6 +561,16 @@ public final class PlanMaker {
             case FRAME -> throw new IllegalStateException("a let-bound execute(...) reached the planner: the"
                     + " query door refuses it, the test door's library plans it");
             case STAGED_GRID -> stagedGridLet(state, i, let);
+            case STAGED_VALUE -> {
+                if (state.target().database() instanceof ExecutionPlan.Database.System
+                        || kinds.targetOf(state, i, let) != null) {
+                    // a value of the process's CATALOG: no effect changes it (a write on it is refused), so the value
+                    // its turn would hold is the value every reader reads -- spliced, as STAGED's catalog rows are
+                    state.let(let);
+                } else {
+                    stagedValueLet(state, i, let);
+                }
+            }
             case VALUE -> state.let(let);
             case STAGED -> {
                 if (state.target().database() instanceof ExecutionPlan.Database.System
@@ -617,6 +627,44 @@ public final class PlanMaker {
     public static String gridRead(String table, SqlDialect dialect) {
         return dialect.render(com.legend.sql.SqlSelect.starOf(new com.legend.sql.SqlSource.Table(table, table,
                 List.of(), false, Map.of(), com.legend.sql.NameQuoting.BARE)));
+    }
+
+    /** A HELD VALUE (the let-order fix, 2026-12-06): a let binding one value that reads the database, read after a
+     *  later effect -- Pure binds it at the let, so it is computed at the let's turn, {@code CREATE TEMPORARY TABLE ...
+     *  AS} its statement on the product's statement road (as staged rows are), and the let bound to that table's one
+     *  cell ({@link StagedRows#valueBoundTo}), which the statements after (and the asserts' planners, by the same name:
+     *  {@link StagedRows#valueTable}) read. */
+    private static void stagedValueLet(ProgramState state, int i, TypedLet let) {
+        TypedQuery query = state.query();
+        ModelContext ctx = query.context();
+        TypedSpec value = let.value();
+        String table = StagedRows.valueTable(let.name(), i);
+        ProductStatements.Statement st = ProductStatements.prepare(query, with(state.lets(), value), state.runtime(), i,
+                state.features(), state.frames(), state.style());
+        state.prepared(st);
+        if (state.probing()) {
+            // the probe: the let bound as the plan binds it, nothing lowered or written
+            state.let(StagedRows.valueBoundTo(let.name(), table, let.info()));
+            return;
+        }
+        Prepared.Planned sp = ProductStatements.planned(st);
+        Lowerer lowerer = ProductStatements.lowerer(query, sp, false,
+                withStamps(state.slots(), state.frames()), state.sites())
+                .sharingRelations(!sp.env().postProcessors().extractCtes());
+        SqlQuery q = state.read(FrameCtes.attach(EnumValueTables.apply(lowerer.namedColumns(
+                ProductStatements.postProcessed(lowerer.lower(ProductStatements.seeded(sp.body(), sp.env(), ctx)),
+                        sp.env()))), st.reads().definitions()));
+        ExecutionPlan.Sql stagedSql = sql(state.dialect().renderStatement(new SqlDml.CreateTempTableAs(table, q,
+                List.of(), true)), state.target(), null);
+        String own = st.reads().ownStamp();
+        if (own != null && reads(stagedSql, own)) {
+            // a write is sent with no trace comment (the M3 audit's B7c), as staged rows
+            throw new NotImplementedException("a held let's value reads an inline execute(...)'s activity comment: a"
+                    + " write is sent with no trace comment to record");
+        }
+        state.add(new ExecutionPlan.Update(stagedSql, null));
+        state.stage(table);
+        state.let(StagedRows.valueBoundTo(let.name(), table, let.info()));
     }
 
     /** STAGED ROWS: a let's rows computed at its statement's turn into a temporary table of the session, which the

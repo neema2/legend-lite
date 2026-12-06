@@ -143,6 +143,11 @@ final class DatabaseAsserts implements TestDoor.Asserts {
                     } else if (kind == LetPlanner.Kind.ALIAS) {
                         frames.put(let.name(), java.util.Objects.requireNonNull(frames.get(
                                 java.util.Objects.requireNonNull(LetPlanner.aliasOf(let.value(), relationFrame)))));
+                    } else if (kind == LetPlanner.Kind.STAGED_VALUE) {
+                        // a held value: read from the one cell of the table the test door computes it into at its
+                        // turn (PlanMaker.stagedValueLet; the let-order fix, 2026-12-06)
+                        letPrefix.add(com.legend.resolver.StagedRows.valueBoundTo(let.name(),
+                                com.legend.resolver.StagedRows.valueTable(let.name(), i), let.info()));
                     } else if (kind == LetPlanner.Kind.STAGED_GRID) {
                         // a raw grid staged across a later effect: read from the table the test door stages it
                         // into at its turn (PlanMaker.stagedGridLet; the walk deletion, 2026-11-06)
@@ -479,6 +484,11 @@ final class DatabaseAsserts implements TestDoor.Asserts {
                     } else if (kind == LetPlanner.Kind.ALIAS) {
                         String of = java.util.Objects.requireNonNull(LetPlanner.aliasOf(let.value(), relationFrame));
                         frames.put(let.name(), java.util.Objects.requireNonNull(frames.get(of)));
+                    } else if (kind == LetPlanner.Kind.STAGED_VALUE) {
+                        // a held value: read from the one cell of the table the test door computes it into at its
+                        // turn (PlanMaker.stagedValueLet; the let-order fix, 2026-12-06)
+                        letPrefix.add(com.legend.resolver.StagedRows.valueBoundTo(let.name(),
+                                com.legend.resolver.StagedRows.valueTable(let.name(), i), let.info()));
                     } else if (kind == LetPlanner.Kind.STAGED_GRID) {
                         // a raw grid staged across a later effect: read from the table the test door stages it
                         // into at its turn (PlanMaker.stagedGridLet; the walk deletion, 2026-11-06)

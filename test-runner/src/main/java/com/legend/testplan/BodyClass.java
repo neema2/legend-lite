@@ -735,10 +735,12 @@ public enum BodyClass {
     }
 
     /** Whether an assert program holds a let of {@code kind} before its last statement: a VALUE let (spliced into its
-     *  readers), or a raw grid STAGED across a later effect (the test door stages it at its turn: PlanMaker's
-     *  stagedGridLet, the walk deletion, 2026-11-06). */
+     *  readers), a raw grid STAGED across a later effect (the test door stages it at its turn: PlanMaker's
+     *  stagedGridLet, the walk deletion, 2026-11-06), or a value HELD across a later effect (PlanMaker's
+     *  stagedValueLet, the let-order fix, 2026-12-06). */
     private static boolean admittedLet(LetPlanner.Kind kind) {
-        return kind == LetPlanner.Kind.VALUE || kind == LetPlanner.Kind.STAGED_GRID;
+        return kind == LetPlanner.Kind.VALUE || kind == LetPlanner.Kind.STAGED_GRID
+                || kind == LetPlanner.Kind.STAGED_VALUE;
     }
 
     /** {@code -Dlegend.diagnostics=body-class}: the assert program's rule that refused a body, by statement (the walk

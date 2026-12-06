@@ -42,6 +42,36 @@ public final class StagedRows {
                 grid.info()), letInfo);
     }
 
+    /** A HELD VALUE's let (the let-order fix, 2026-12-06): bound to the one cell of {@code table}, the temporary table
+     *  its value was computed into at its turn -- a planned statement's value ({@link
+     *  com.legend.compiler.spec.typed.TypedPlannedValue}), read where the let is read as a scalar subquery of the
+     *  table. */
+    public static TypedLet valueBoundTo(String name, String table, ExprType letInfo) {
+        return new TypedLet(name, new com.legend.compiler.spec.typed.TypedPlannedValue(
+                com.legend.sql.SqlSelect.starOf(new com.legend.sql.SqlSource.Table(table, table, java.util.List.of(),
+                        false, Map.of(), com.legend.sql.NameQuoting.BARE)), letInfo), letInfo);
+    }
+
+    /** The temporary table a HELD VALUE's let is computed into at its turn: the let's name and its place in the body,
+     *  so the program's planner that makes it and the asserts' planners that read it name one table, planned apart. */
+    public static String valueTable(String let, int place) {
+        return table(let) + "_value" + place;
+    }
+
+    /** Whether {@code let}'s value is ONE value a cell holds: a primitive, to one or zero-or-one (a held value's
+     *  kind; a list, an object or rows are not). */
+    public static boolean oneCell(TypedLet let) {
+        return let.info().type() instanceof Type.Primitive && !let.info().multiplicity().isMany();
+    }
+
+    /** Whether {@code value} reads a table of the database: a store's table, or a class's rows (its tables the
+     *  mapping's), through the user functions it calls. */
+    public static boolean readsTheDatabase(com.legend.compiler.spec.typed.TypedSpec value,
+            com.legend.compiler.spec.SpecCompiler specs) {
+        Touched t = touched(value, specs, new java.util.HashMap<>(), false);
+        return t.any() || !t.tables().isEmpty();
+    }
+
     /** The temporary table a RAW GRID let read after a later effect is staged into on the program road (the walk
      *  deletion, 2026-11-06): the let's name and its place in the body, so the test door that stages it and the
      *  asserts' planners that read it name one table, planned apart. */
@@ -122,7 +152,12 @@ public final class StagedRows {
      *   <li>a let whose value writes a store table is refused: its write would run where the let is read, or never
      *       ({@code let k = rows->write(t); ...} had written nothing);</li>
      *   <li>a let whose value reads a table a later write changes, read after that write, is refused: it would read
-     *       the rows as the write left them, not as they were at the let; staged rows are those.</li>
+     *       the rows as the write left them, not as they were at the let; staged rows are those;</li>
+     *   <li>a let whose value reads the database, read after a later database effect (an {@code executeInDb}, a
+     *       temporary table, a load: the test road's), is refused unless it is held at its turn -- one value a cell
+     *       holds ({@code LetPlanner.Kind.STAGED_VALUE}, computed into a temporary table at the let) or a frame. Pure
+     *       binds it at the let; spliced past the effect, it read the rows the effect left (the let-order fix,
+     *       2026-12-06: {@code let before = count(); executeInDb(insert); assertEquals(1, $before)} answered 2).</li>
      * </ul>
      * A read of a class, a class write and a user function's write are taken to touch every table (their tables are
      * the mapping's, known after the store resolver).
@@ -135,7 +170,10 @@ public final class StagedRows {
         // 2026-11-29 every read of a let asked every statement between the let and the read, written or not)
         java.util.List<Write> writes = new java.util.ArrayList<>();
         java.util.Map<com.legend.model.FunctionId, Boolean> memo = new java.util.HashMap<>();
-        java.util.List<Integer> fx = new java.util.ArrayList<>();
+        // the place of the last statement with a database effect so far (an executeInDb, a temporary table's make or
+        // drop, a load), or -1 (the let-order fix, 2026-12-06)
+        int lastEffect = -1;
+        java.util.Map<com.legend.model.FunctionId, Boolean> effectMemo = new java.util.HashMap<>();
         for (int j = 0; j < body.size(); j++) {
             com.legend.compiler.spec.typed.TypedSpec stmt = body.get(j);
             boolean plainLet = stmt instanceof TypedLet && rowsOf(stmt) == null && j < body.size() - 1;
@@ -147,17 +185,12 @@ public final class StagedRows {
                 }
                 // (the writes before the let are none of its concern: held against them from the start)
                 lets.put(let.name(), new PlainLet(touched(let.value(), specs, new java.util.HashMap<>(), false),
-                        com.legend.compiler.spec.typed.FreeVars.of(let.value()), writes.size(), j));
-                continue;
-            }
-            if (PROBE && !fx.isEmpty()) {
-                for (String name : com.legend.compiler.spec.typed.FreeVars.of(stmt)) {
-                    PlainLet pl = lets.get(name);
-                    if (pl != null && (pl.reads().any() || !pl.reads().tables().isEmpty()) && pl.at() < fx.get(fx.size() - 1)) {
-                        System.out.println("[probe] letfx let=" + name + " at=" + (pl.at() + 1) + " effect="
-                                + (fx.get(fx.size() - 1) + 1) + " read=" + (j + 1) + " reads=" + pl.reads());
-                    }
+                        com.legend.compiler.spec.typed.FreeVars.of(let.value()), writes.size(), j,
+                        oneCell(let) || runsAFrame(let.value())));
+                if (com.legend.compiler.spec.StatementEffects.containsEffect(let.value(), specs, effectMemo)) {
+                    lastEffect = j;
                 }
+                continue;
             }
             // a read site: each let it reads, and the lets their values read, computed here
             java.util.ArrayDeque<String> work = new java.util.ArrayDeque<>(
@@ -168,6 +201,15 @@ public final class StagedRows {
                 PlainLet read = lets.get(name);
                 if (read == null || !seen.add(name)) {
                     continue;
+                }
+                if (!read.heldAtItsTurn() && read.at() < lastEffect
+                        && (read.reads().any() || !read.reads().tables().isEmpty())) {
+                    throw new com.legend.error.NotImplementedException("the let '" + name + "' reads the database,"
+                            + " and statement " + (j + 1) + " reads it after the database effect at statement "
+                            + (lastEffect + 1) + ": Pure binds a let's value at the let, and lite holds one at its turn"
+                            + " only where it is one value (a primitive, to one); read it before the effect, or stage"
+                            + " rows (let " + name + " = rows->meta::legend::lite::stage()) for the rows as they were"
+                            + " at the let");
                 }
                 for (int w = read.held(); w < writes.size(); w++) {
                     int k = writes.get(w).at();
@@ -186,9 +228,8 @@ public final class StagedRows {
             }
             if (com.legend.compiler.spec.StatementEffects.writesStore(stmt, specs, memo)) {
                 writes.add(new Write(j, touched(stmt, specs, new java.util.HashMap<>(), true)));
-            } else if (PROBE && com.legend.compiler.spec.StatementEffects.containsEffect(stmt, specs,
-                    new java.util.HashMap<>())) {
-                fx.add(j);
+            } else if (com.legend.compiler.spec.StatementEffects.containsEffect(stmt, specs, effectMemo)) {
+                lastEffect = j;
             }
         }
     }
@@ -198,16 +239,24 @@ public final class StagedRows {
     }
 
     /** A let whose value is inlined where it is read: the tables its value reads, the variables its value reads
-     *  (the lets before it), and how many of the program's writes so far it has been held against (those before
-     *  it, at first). */
-    private record PlainLet(Touched reads, Set<String> uses, int held, int at) {
+     *  (the lets before it), how many of the program's writes so far it has been held against (those before it, at
+     *  first), its place, and whether a read after a database effect reads the value of its turn -- one value a cell
+     *  holds (computed at its turn, {@code LetPlanner.Kind.STAGED_VALUE}) or a frame (an execute call, the test
+     *  road's eager run). */
+    private record PlainLet(Touched reads, Set<String> uses, int held, int at, boolean heldAtItsTurn) {
         PlainLet heldAgainst(int writes) {
-            return new PlainLet(reads, uses, writes, at);
+            return new PlainLet(reads, uses, writes, at, heldAtItsTurn);
         }
     }
 
-    /** SCRATCH (the let-order probe, 2026-12-06; never lands). */
-    private static final boolean PROBE = Boolean.getBoolean("probe.letfx");
+    /** Whether {@code value} is an execute call's frame ({@code LetPlanner.Kind.FRAME}). */
+    private static boolean runsAFrame(com.legend.compiler.spec.typed.TypedSpec value) {
+        while (value instanceof com.legend.compiler.spec.typed.TypedFrom rf) {
+            value = rf.source();
+        }
+        return value instanceof com.legend.compiler.spec.typed.TypedNativeCall ec
+                && com.legend.builtin.NativeFn.Handle.runsAFrame(ec.callee().id());
+    }
 
     /** The tables a term reads ({@code writes} false) or writes ({@code writes} true), each {@code store.table};
      *  {@code any} when they are not known before the store resolver (a class, a class write, a user function's). */

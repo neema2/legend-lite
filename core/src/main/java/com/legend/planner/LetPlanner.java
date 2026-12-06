@@ -29,8 +29,8 @@ import java.util.function.Predicate;
  * A LET's kind, planned (the planner-driver seam program's S2b, 2026-10-31; the body driver's loop decided it until
  * then): what a non-last {@code let} of a test body is, read off its right-hand side and the statements after it, with
  * no session. D75: a let is a staged table or a compile-time splice, never a value Java holds -- so every kind but
- * the value let says where its rows live: an ALIAS reads a frame already planned, STAGED rows and a STAGED GRID are a
- * temporary table of the session made at the let's turn, a FRAME is an execute call whose chain its readers splice
+ * the value let says where its rows live: an ALIAS reads a frame already planned, STAGED rows, a STAGED GRID and a
+ * STAGED VALUE (one value, its cell) are a temporary table of the session made at the let's turn, a FRAME is an execute call whose chain its readers splice
  * ({@link FramePlanner}), and a VALUE let (a handle's included) is spliced into its readers at planning, a handle's
  * lineage rows registered ({@link PlanAllocations#registerHandlesIn}). The driver dispatches on the kind and runs
  * what runs.
@@ -52,6 +52,11 @@ public final class LetPlanner {
          *  it AT the let, so its rows are held in a temporary table at the let's turn (D75). Read before any effect,
          *  it stays a splice: the state it read is the state its readers see. */
         STAGED_GRID,
+        /** ONE value a cell holds (a primitive, to one or zero-or-one) that reads the database, read after a later
+         *  effect (the let-order fix, 2026-12-06): Pure binds it at the let, so it is computed at the let's turn into a
+         *  temporary table of the session and its readers read that one cell ({@code StagedRows.valueBoundTo}). Read
+         *  before any effect, or reading no table, it stays a splice, as a raw grid does. */
+        STAGED_VALUE,
         /** Any other binding, a handle's included: spliced into its readers. */
         VALUE
     }
@@ -75,6 +80,11 @@ public final class LetPlanner {
         if (rhs instanceof TypedRawSqlRelation
                 && readAfterEffect(stmts, at, let.name(), specs, effectMemo)) {
             return Kind.STAGED_GRID;
+        }
+        if (com.legend.resolver.StagedRows.oneCell(let)
+                && readAfterEffect(stmts, at, let.name(), specs, effectMemo)
+                && com.legend.resolver.StagedRows.readsTheDatabase(let.value(), specs)) {
+            return Kind.STAGED_VALUE;
         }
         return Kind.VALUE;
     }
