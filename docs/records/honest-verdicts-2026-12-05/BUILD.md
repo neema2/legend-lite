@@ -266,9 +266,9 @@ fixes, by the audit's numbering:
    - `docs/DIFFERENCES_FROM_LEGEND_ENGINE.md` has the seven, entry 39.
 9. **7f, a join path's String read in legend-engine's edition.** legend-engine's own SQL reads the column bare there
    (the corpus's one such property, `sqlQueryMerging`'s `A.p3`, in `testUnionForSQLQueryMerging.pure`'s golden). So
-   main's form is back: a String property over a join's column of another kind is the type-only assertion in every
-   edition (the normalizer reads no edition). **Follow-up:** lite's and legend-pure's editions read the database's
-   value there, not the text (Pure's meaning would be the text); the corpus has one such property.
+   legend-engine's edition keeps main's form, the type-only assertion (the normalizer reads no edition). **Closed by S4
+   below:** lite's and legend-pure's editions cast to the text there (typeAsDeclared's String overload, RULINGS item
+   17); the corpus has one such property, at legend-engine's door, unmoved.
 10. **Small items.** The stale comments (`Pure.java`, `DeclaredCoercions.java`) are corrected. `ReturnedInstances`
     records only while a pinned test runs (`start`/`stop` around it), so it no longer grows with the suite. A graph
     chain ending in `first()` declares `s::Firm[0..1]` and one in `toOne()` `[1]`, and an extent `[*]`
@@ -319,6 +319,8 @@ The confirming audit of bc6de52f (`audit-FIXES.md` on `claude/c07-wip-z7trsb`): 
 
 ## Follow-ups (after step 1)
 
+- **The object graph's type check** (measured in Part 1: 0 movers once the core's graph plan fix landed; keeping it
+  costs three pins), kept off. Revisit only if a graph-typed defect appears.
 - **The whole pins of the lanes on `NotPinnedYet`** (9 lanes): each lane's session captures its channel A pins and its
   channel B rows when all databases run, and the lane leaves the list.
 - **The referee data for the unwitnessed tests** (part 4): the private-database seeding spike.
