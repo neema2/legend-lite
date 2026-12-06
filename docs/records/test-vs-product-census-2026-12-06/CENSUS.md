@@ -376,6 +376,48 @@ product's DDL/DML tree (`testplan.SetupTextReader`, 815 lines), and the target's
 
 ---
 
+### PR #153's setup-SQL split, checked (2026-12-06, the orchestrator's question)
+
+**A difference in mechanism, not a reachable difference in answers.** The test road reads a connection's H2 setup text
+into the tree; the product road sends it as written. On every product path, though, the text's `writtenFor` equals the
+target's database. Read at beb80345:
+
+1. **Where a `Step.Sql` with a `writtenFor` comes from.** It is built in two places in main code. `CsvSeed.java:576`
+   (`new Step.Sql(sql, cd.databaseType().name())`, in `declaredSteps`) is the product's. `LoadPlanner.java:456`
+   (`executeInDb`'s raw language, in `statementSeeds`) is reached only from `TestKinds.java:540`. `CsvSeed.steps`
+   (CSV blocks) makes no `Sql` step.
+2. **One product caller.** `declaredSteps` is called only by `LoadPlanner.declared` (`:430`), and that only at
+   `PlanMaker.java:1368`, inside `target(...)`. `target(...)` is called from `PlanMaker` `:158` (a query), `:442` (a
+   program; only where `ownsItsTarget` is false) and `:528` (`runtimeTarget`, which has no main caller).
+3. **The dialect is the connections' own type.** `decide` (`PlanMaker:547-551`) is
+   `Compiler.executesOn(ctx, runtime)`, then `style.dialect(decided.type())`. `executesOn` (`Compiler.java:809-863`)
+   reads the declared types of the same runtime's connections, refuses a mix (`:852-854`), and returns
+   `Target.Declared` of the one type. `Target.Platform` comes back only where no database connection exists
+   (`:858-860`), and then `declaredSteps` finds none either. `PlanStyle.dialect` and the doors' `PureText.dialect`
+   (`EDGE_CONNECTION.dialect(type)`) change only the settings, never the type. A program routed to the system catalog
+   gets `SystemCatalog.forQuery`, which has no runtime loads.
+4. **Exec opens the target's own type.** The server and `Execution.runOnProjectDatabases` reach
+   `PlanSessions.projectDatabase`, which opens `Connectors.of(d.connection().databaseType())` (`PlanSessions.java:405-406`).
+   A PCT lane's held session takes a target with loads through `openShared(target)` (`:166-168`).
+   - The browser and Python hosts refuse a plan of another type (`engine-client/src/plan-runner.ts:994`).
+   - The WebAssembly module plans through `TypedQuery::executionPlan` (`wasm/.../Boundary.java:79, 109`).
+   - The warehouse server does not use the planner.
+
+**Follow-ups:**
+1. **`Execution.run` with a given session checks no type (S).** `Execution.run(model, query, runtime, sessions, ...)`
+   (`Execution.java:124-140`) is public and uses `DECLARED_SETUP`. With `SessionSource.given(session)`,
+   `ProductRun.java:97-98` establishes the target's loads on the caller's session (`PlanSessions.java:257-292`), and
+   nothing checks that the session's database is the target's.
+   - No main code reaches it. `SessionSource.given` is called only by `testexec/TestRunner.java:89` and
+     `compat/ServiceTestRunner.java:302`; the latter's overlay connection carries CSV only (`carryingTestData`).
+     `Execution.run` has 29 call sites, all in tests.
+   - If a session of another database were handed in, the H2 text would be sent as written. What it would do there
+     is NOT measured.
+   - Fix: refuse by name, as `plan-runner.ts:994` does.
+2. **A connection declared as one database with H2-written setup text is sent as written.** An example is
+   `LocalH2 { testDataSetupSqls }` under `type: DuckDB`. `writtenFor` is the DECLARED type, so this is consistent
+   with D2 ("written in the database the connection declares"). How many models do this is NOT measured.
+
 ## A proposed order of work
 
 1. **Write down what is unruled, and fix what is stale (S, no answer moves).**
