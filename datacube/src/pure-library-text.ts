@@ -2051,18 +2051,29 @@ function timeseries::lines::timed<T,D,OP,OO>(t: Relation<T>[1], date: ColSpec<D�
   $t->extend(~[tp:r|$r->read($date)->map(v_date|timeseries::lines::periodOf($v_date, $sample)), to:r|$r->read($date)->map(v_date|dateDiff(%1970-01-01, $v_date, meta::pure::functions::date::DurationUnit.SECONDS))])->rename(~tp, $period)->rename(~to, $ord)
 }
 
+// A line's rows whose column holds a value, that value beside them as \`out\`, one value (2026-12-06): a meeting joins
+// on it, so its equality is a plain one the database can hash or merge. Two values that may both be empty meet as Pure's
+// equality says, two empties equal (IS NOT DISTINCT FROM in SQL, which Postgres can neither hash nor merge: a nested
+// loop that did not finish in 300 s at a million rows a side, against 1.5 s); a row with no key or no period meets
+// nothing, as before -- its value would be the line's own, never another's.
+function timeseries::lines::helpers::valued<T,C,O>(t: Relation<T>[1], col: ColSpec<C⊆T>[1], out: ColSpec<O>[1]): Relation<T+O>[1]
+{
+  $t->filter(r|$r->read($col)->isNotEmpty())->extend(~o:r|$r->read($col)->toOne())->rename(~o, $out)
+}
+
 // LINES MEETING (R6, without FILL; the tile's intersect): x's rows met by y's on their period and their key, each dated
 // at the later of their dates. Several rows of one line on a period each pair with the other's one (a lookup: each
 // trade at its day's rate); where both have several, no pairing is right, and the meeting is refused while the query
 // runs (the time model's D1, ruled 2026-11-03: a join would multiply them, 3 against 2 giving 6).
-// (A line's keys and periods are never empty, so they meet by a plain equality the database can hash: toOne. B2, F6.)
+// (A line's keys and periods meet by a plain equality the database can hash: each line's read as one value
+// (helpers::valued), a row with none meeting nothing. B2, F6; 2026-12-06.)
 // (compared as dates, cast(@Date): two grains are refused by helpers::grain)
 function timeseries::lines::meet<T,U,K,P,A,L,Q,B,O>(x: Relation<T>[1], key: ColSpec<K⊆T>[1], period: ColSpec<P⊆T>[1], at: ColSpec<A⊆T>[1], y: Relation<U>[1], yKey: ColSpec<L⊆U>[1], yPeriod: ColSpec<Q⊆U>[1], yAt: ColSpec<B⊆U>[1], out: ColSpec<O>[1]): Relation<T+U+O>[1]
 {
   $x->timeseries::lines::perPeriod($key, $period, ~mx)
-    ->join($y->timeseries::lines::perPeriod($yKey, $yPeriod, ~my), meta::pure::functions::relation::JoinKind.INNER, {a,b|($a->read($period) == $b->read($yPeriod)) && ($a->read($key) == $b->read($yKey))})
+    ->join($y->timeseries::lines::perPeriod($yKey, $yPeriod, ~my)->timeseries::lines::helpers::valued($yPeriod, ~jp)->timeseries::lines::helpers::valued($yKey, ~jk), meta::pure::functions::relation::JoinKind.INNER, {a,b|($a->read($period) == $b.jp) && ($a->read($key) == $b.jk)})
     ->filter(r|timeseries::lines::single($r.mx, $r.my))
-    ->without(~[mx, my])
+    ->without(~[mx, my, jp, jk])
     ->extend(~o:r|$r->read($at)->map(v_at|$r->read($yAt)->map(v_yAt|if($v_at->cast(@Date) >= $v_yAt->cast(@Date), |$r->read($at), |$r->read($yAt)))))->rename(~o, $out)
 }
 
@@ -2129,8 +2140,8 @@ function timeseries::lines::single(n: Integer[0..1], m: Integer[0..1]): Boolean[
 function timeseries::lines::meet<T,U,K,P,A,Q,B,O>(x: Relation<T>[1], key: ColSpec<K⊆T>[1], period: ColSpec<P⊆T>[1], at: ColSpec<A⊆T>[1], y: Relation<U>[1], yKey: ColSpec<(?:timeseries::All)⊆U>[1], yPeriod: ColSpec<Q⊆U>[1], yAt: ColSpec<B⊆U>[1], out: ColSpec<O>[1]): Relation<T+U+O>[1]
 {
   $x->timeseries::lines::perPeriod($key, $period, ~mx)
-    ->join($y->timeseries::lines::perPeriod($yKey, $yPeriod, ~my), meta::pure::functions::relation::JoinKind.INNER, {a,b|$a->read($period) == $b->read($yPeriod)})
-    ->filter(r|timeseries::lines::single($r.mx, $r.my))->without(~[mx, my])
+    ->join($y->timeseries::lines::perPeriod($yKey, $yPeriod, ~my)->timeseries::lines::helpers::valued($yPeriod, ~jp), meta::pure::functions::relation::JoinKind.INNER, {a,b|$a->read($period) == $b.jp})
+    ->filter(r|timeseries::lines::single($r.mx, $r.my))->without(~[mx, my, jp])
     ->extend(~o:r|$r->read($at)->map(v_at|$r->read($yAt)->map(v_yAt|if($v_at->cast(@Date) >= $v_yAt->cast(@Date), |$r->read($at), |$r->read($yAt)))))->rename(~o, $out)
 }
 
@@ -2249,9 +2260,9 @@ function timeseries::lines::spine<T,K,P,A,O,OK,OP,OA,OO,OS>(periods: Relation<T>
 // \`next\` the same with this line's.
 function timeseries::lines::onto<T,U,K,P,L,Q,S,N>(spine: Relation<T>[1], key: ColSpec<K⊆T>[1], period: ColSpec<P⊆T>[1], line: Relation<U>[1], lineKey: ColSpec<L⊆U>[1], linePeriod: ColSpec<Q⊆U>[1], seen: ColSpec<S⊆T>[1], next: ColSpec<N>[1]): Relation<T+U+N>[1]
 {
-  $spine->join($line->timeseries::lines::perPeriod($lineKey, $linePeriod, ~ol), meta::pure::functions::relation::JoinKind.LEFT, {a,b|($a->read($period) == $b->read($linePeriod)) && ($a->read($key) == $b->read($lineKey))})
+  $spine->join($line->timeseries::lines::perPeriod($lineKey, $linePeriod, ~ol)->timeseries::lines::helpers::valued($linePeriod, ~jp)->timeseries::lines::helpers::valued($lineKey, ~jk), meta::pure::functions::relation::JoinKind.LEFT, {a,b|($a->read($period) == $b.jp) && ($a->read($key) == $b.jk)})
     ->filter(r|timeseries::lines::single($r->read($seen), $r.ol))
-    ->extend(~on:r|timeseries::lines::most($r->read($seen), $r.ol))->without(~[ol])->rename(~on, $next)
+    ->extend(~on:r|timeseries::lines::most($r->read($seen), $r.ol))->without(~[ol, jp, jk])->rename(~on, $next)
 }
 
 // A LINE'S VALUES ONTO A LINE WHOSE ROWS CONTAIN ITS OWN (R6, 2026-11-06): the answer's periods are every period any
@@ -2261,36 +2272,36 @@ function timeseries::lines::onto<T,U,K,P,L,Q,S,N>(spine: Relation<T>[1], key: Co
 // two lines' (R5: one date for every line), \`outAt\`.
 function timeseries::lines::within<T,U,K,P,A,L,Q,B,S,N,OA>(spine: Relation<T>[1], key: ColSpec<K⊆T>[1], period: ColSpec<P⊆T>[1], at: ColSpec<A⊆T>[1], line: Relation<U>[1], lineKey: ColSpec<L⊆U>[1], linePeriod: ColSpec<Q⊆U>[1], lineAt: ColSpec<B⊆U>[1], seen: ColSpec<S⊆T>[1], next: ColSpec<N>[1], outAt: ColSpec<OA>[1]): Relation<T+U+N+OA>[1]
 {
-  $spine->join($line->timeseries::lines::perPeriod($lineKey, $linePeriod, ~ol), meta::pure::functions::relation::JoinKind.LEFT, {a,b|($a->read($period) == $b->read($linePeriod)) && ($a->read($key) == $b->read($lineKey))})
+  $spine->join($line->timeseries::lines::perPeriod($lineKey, $linePeriod, ~ol)->timeseries::lines::helpers::valued($linePeriod, ~jp)->timeseries::lines::helpers::valued($lineKey, ~jk), meta::pure::functions::relation::JoinKind.LEFT, {a,b|($a->read($period) == $b.jp) && ($a->read($key) == $b.jk)})
     ->filter(r|timeseries::lines::single($r->read($seen), $r.ol))
     ->extend(~[on:r|timeseries::lines::most($r->read($seen), $r.ol), oa:r|$r->read($at)->map(v_at|if($r->read($lineAt)->isEmpty() || ($v_at->cast(@Date) >= $r->read($lineAt)->toOne()->cast(@Date)), |$r->read($at), |$r->read($lineAt)))])
-    ->without(~[ol])->rename(~on, $next)->rename(~oa, $outAt)
+    ->without(~[ol, jp, jk])->rename(~on, $next)->rename(~oa, $outAt)
 }
 
 // ... of a line of no instrument (its key of timeseries::All, 2a): its row of the period whatever the instrument --
 // every instrument's (R2's broadcast).
 function timeseries::lines::onto<T,U,K,P,Q,S,N>(spine: Relation<T>[1], key: ColSpec<K⊆T>[1], period: ColSpec<P⊆T>[1], line: Relation<U>[1], lineKey: ColSpec<(?:timeseries::All)⊆U>[1], linePeriod: ColSpec<Q⊆U>[1], seen: ColSpec<S⊆T>[1], next: ColSpec<N>[1]): Relation<T+U+N>[1]
 {
-  $spine->join($line->timeseries::lines::perPeriod($lineKey, $linePeriod, ~ol), meta::pure::functions::relation::JoinKind.LEFT, {a,b|$a->read($period) == $b->read($linePeriod)})
+  $spine->join($line->timeseries::lines::perPeriod($lineKey, $linePeriod, ~ol)->timeseries::lines::helpers::valued($linePeriod, ~jp), meta::pure::functions::relation::JoinKind.LEFT, {a,b|$a->read($period) == $b.jp})
     ->filter(r|timeseries::lines::single($r->read($seen), $r.ol))
-    ->extend(~on:r|timeseries::lines::most($r->read($seen), $r.ol))->without(~[ol])->rename(~on, $next)
+    ->extend(~on:r|timeseries::lines::most($r->read($seen), $r.ol))->without(~[ol, jp])->rename(~on, $next)
 }
 
 // ... OF THE OTHER GRAIN (D4): refused while the query runs, naming the fix.
 function timeseries::lines::onto<T,U,K,L,S,N>(spine: Relation<T>[1], key: ColSpec<K⊆T>[1], period: ColSpec<(?:StrictDate)⊆T>[1], line: Relation<U>[1], lineKey: ColSpec<L⊆U>[1], linePeriod: ColSpec<(?:DateTime)⊆U>[1], seen: ColSpec<S⊆T>[1], next: ColSpec<N>[1]): Relation<T+U+N>[1]
 {
   $spine->filter(r|timeseries::lines::oneGrain())
-    ->join($line->timeseries::lines::perPeriod($lineKey, $linePeriod, ~ol), meta::pure::functions::relation::JoinKind.LEFT, {a,b|$a->read($key) == $b->read($lineKey)})
+    ->join($line->timeseries::lines::perPeriod($lineKey, $linePeriod, ~ol)->timeseries::lines::helpers::valued($lineKey, ~jk), meta::pure::functions::relation::JoinKind.LEFT, {a,b|$a->read($key) == $b.jk})
     ->filter(r|timeseries::lines::single($r->read($seen), $r.ol))
-    ->extend(~on:r|timeseries::lines::most($r->read($seen), $r.ol))->without(~[ol])->rename(~on, $next)
+    ->extend(~on:r|timeseries::lines::most($r->read($seen), $r.ol))->without(~[ol, jk])->rename(~on, $next)
 }
 
 function timeseries::lines::onto<T,U,K,L,S,N>(spine: Relation<T>[1], key: ColSpec<K⊆T>[1], period: ColSpec<(?:DateTime)⊆T>[1], line: Relation<U>[1], lineKey: ColSpec<L⊆U>[1], linePeriod: ColSpec<(?:StrictDate)⊆U>[1], seen: ColSpec<S⊆T>[1], next: ColSpec<N>[1]): Relation<T+U+N>[1]
 {
   $spine->filter(r|timeseries::lines::oneGrain())
-    ->join($line->timeseries::lines::perPeriod($lineKey, $linePeriod, ~ol), meta::pure::functions::relation::JoinKind.LEFT, {a,b|$a->read($key) == $b->read($lineKey)})
+    ->join($line->timeseries::lines::perPeriod($lineKey, $linePeriod, ~ol)->timeseries::lines::helpers::valued($lineKey, ~jk), meta::pure::functions::relation::JoinKind.LEFT, {a,b|$a->read($key) == $b.jk})
     ->filter(r|timeseries::lines::single($r->read($seen), $r.ol))
-    ->extend(~on:r|timeseries::lines::most($r->read($seen), $r.ol))->without(~[ol])->rename(~on, $next)
+    ->extend(~on:r|timeseries::lines::most($r->read($seen), $r.ol))->without(~[ol, jk])->rename(~on, $next)
 }
 
 function timeseries::lines::onto<T,U,K,S,N>(spine: Relation<T>[1], key: ColSpec<K⊆T>[1], period: ColSpec<(?:StrictDate)⊆T>[1], line: Relation<U>[1], lineKey: ColSpec<(?:timeseries::All)⊆U>[1], linePeriod: ColSpec<(?:DateTime)⊆U>[1], seen: ColSpec<S⊆T>[1], next: ColSpec<N>[1]): Relation<T+U+N>[1]
@@ -2312,19 +2323,19 @@ function timeseries::lines::onto<T,U,K,S,N>(spine: Relation<T>[1], key: ColSpec<
 function timeseries::lines::within<T,U,K,A,L,B,S,N,OA>(spine: Relation<T>[1], key: ColSpec<K⊆T>[1], period: ColSpec<(?:StrictDate)⊆T>[1], at: ColSpec<A⊆T>[1], line: Relation<U>[1], lineKey: ColSpec<L⊆U>[1], linePeriod: ColSpec<(?:DateTime)⊆U>[1], lineAt: ColSpec<B⊆U>[1], seen: ColSpec<S⊆T>[1], next: ColSpec<N>[1], outAt: ColSpec<OA>[1]): Relation<T+U+N+OA>[1]
 {
   $spine->filter(r|timeseries::lines::oneGrain())
-    ->join($line->timeseries::lines::perPeriod($lineKey, $linePeriod, ~ol), meta::pure::functions::relation::JoinKind.LEFT, {a,b|$a->read($key) == $b->read($lineKey)})
+    ->join($line->timeseries::lines::perPeriod($lineKey, $linePeriod, ~ol)->timeseries::lines::helpers::valued($lineKey, ~jk), meta::pure::functions::relation::JoinKind.LEFT, {a,b|$a->read($key) == $b.jk})
     ->filter(r|timeseries::lines::single($r->read($seen), $r.ol))
     ->extend(~[on:r|timeseries::lines::most($r->read($seen), $r.ol), oa:r|$r->read($at)])
-    ->without(~[ol])->rename(~on, $next)->rename(~oa, $outAt)
+    ->without(~[ol, jk])->rename(~on, $next)->rename(~oa, $outAt)
 }
 
 function timeseries::lines::within<T,U,K,A,L,B,S,N,OA>(spine: Relation<T>[1], key: ColSpec<K⊆T>[1], period: ColSpec<(?:DateTime)⊆T>[1], at: ColSpec<A⊆T>[1], line: Relation<U>[1], lineKey: ColSpec<L⊆U>[1], linePeriod: ColSpec<(?:StrictDate)⊆U>[1], lineAt: ColSpec<B⊆U>[1], seen: ColSpec<S⊆T>[1], next: ColSpec<N>[1], outAt: ColSpec<OA>[1]): Relation<T+U+N+OA>[1]
 {
   $spine->filter(r|timeseries::lines::oneGrain())
-    ->join($line->timeseries::lines::perPeriod($lineKey, $linePeriod, ~ol), meta::pure::functions::relation::JoinKind.LEFT, {a,b|$a->read($key) == $b->read($lineKey)})
+    ->join($line->timeseries::lines::perPeriod($lineKey, $linePeriod, ~ol)->timeseries::lines::helpers::valued($lineKey, ~jk), meta::pure::functions::relation::JoinKind.LEFT, {a,b|$a->read($key) == $b.jk})
     ->filter(r|timeseries::lines::single($r->read($seen), $r.ol))
     ->extend(~[on:r|timeseries::lines::most($r->read($seen), $r.ol), oa:r|$r->read($at)])
-    ->without(~[ol])->rename(~on, $next)->rename(~oa, $outAt)
+    ->without(~[ol, jk])->rename(~on, $next)->rename(~oa, $outAt)
 }
 
 // The more rows of two counts on a period (none: a line with no row there, which spreads none).
