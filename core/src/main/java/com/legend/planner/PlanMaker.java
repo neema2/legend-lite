@@ -568,7 +568,7 @@ public final class PlanMaker {
                     // its turn would hold is the value every reader reads -- spliced, as STAGED's catalog rows are
                     state.let(let);
                 } else {
-                    stagedValueLet(state, i, let);
+                    stagedLet(state, i, let);
                 }
             }
             case VALUE -> state.let(let);
@@ -623,48 +623,24 @@ public final class PlanMaker {
         state.let(StagedRows.gridBoundTo(let.name(), gridRead(table, state.dialect()), raw, let.info()));
     }
 
+    /** The let the asserts' planners read for a let of {@code kind} at {@code place} that the test door computes at
+     *  its turn, or null for any other kind: a STAGED GRID bound to the raw read of its table, a HELD VALUE to its
+     *  table's one cell (the let-order fix, 2026-12-06) -- the tables this planner makes ({@link #stagedGridLet},
+     *  {@link #stagedLet}), named alike. */
+    public static @Nullable TypedLet heldLet(LetPlanner.Kind kind, TypedLet let, int place, SqlDialect dialect) {
+        return switch (kind) {
+            case STAGED_GRID -> StagedRows.gridBoundTo(let.name(), gridRead(StagedRows.gridTable(let.name(), place),
+                    dialect), (com.legend.compiler.spec.typed.TypedRawSqlRelation) LetPlanner.rhs(let), let.info());
+            case STAGED_VALUE -> StagedRows.valueBoundTo(let.name(), StagedRows.valueTable(let.name(), place),
+                    let.info());
+            case ALIAS, STAGED, FRAME, VALUE -> null;
+        };
+    }
+
     /** The raw read of a staged raw grid's table in {@code dialect}: a plain {@code SELECT *} of it. */
     public static String gridRead(String table, SqlDialect dialect) {
         return dialect.render(com.legend.sql.SqlSelect.starOf(new com.legend.sql.SqlSource.Table(table, table,
                 List.of(), false, Map.of(), com.legend.sql.NameQuoting.BARE)));
-    }
-
-    /** A HELD VALUE (the let-order fix, 2026-12-06): a let binding one value that reads the database, read after a
-     *  later effect -- Pure binds it at the let, so it is computed at the let's turn, {@code CREATE TEMPORARY TABLE ...
-     *  AS} its statement on the product's statement road (as staged rows are), and the let bound to that table's one
-     *  cell ({@link StagedRows#valueBoundTo}), which the statements after (and the asserts' planners, by the same name:
-     *  {@link StagedRows#valueTable}) read. */
-    private static void stagedValueLet(ProgramState state, int i, TypedLet let) {
-        TypedQuery query = state.query();
-        ModelContext ctx = query.context();
-        TypedSpec value = let.value();
-        String table = StagedRows.valueTable(let.name(), i);
-        ProductStatements.Statement st = ProductStatements.prepare(query, with(state.lets(), value), state.runtime(), i,
-                state.features(), state.frames(), state.style());
-        state.prepared(st);
-        if (state.probing()) {
-            // the probe: the let bound as the plan binds it, nothing lowered or written
-            state.let(StagedRows.valueBoundTo(let.name(), table, let.info()));
-            return;
-        }
-        Prepared.Planned sp = ProductStatements.planned(st);
-        Lowerer lowerer = ProductStatements.lowerer(query, sp, false,
-                withStamps(state.slots(), state.frames()), state.sites())
-                .sharingRelations(!sp.env().postProcessors().extractCtes());
-        SqlQuery q = state.read(FrameCtes.attach(EnumValueTables.apply(lowerer.namedColumns(
-                ProductStatements.postProcessed(lowerer.lower(ProductStatements.seeded(sp.body(), sp.env(), ctx)),
-                        sp.env()))), st.reads().definitions()));
-        ExecutionPlan.Sql stagedSql = sql(state.dialect().renderStatement(new SqlDml.CreateTempTableAs(table, q,
-                List.of(), true)), state.target(), null);
-        String own = st.reads().ownStamp();
-        if (own != null && reads(stagedSql, own)) {
-            // a write is sent with no trace comment (the M3 audit's B7c), as staged rows
-            throw new NotImplementedException("a held let's value reads an inline execute(...)'s activity comment: a"
-                    + " write is sent with no trace comment to record");
-        }
-        state.add(new ExecutionPlan.Update(stagedSql, null));
-        state.stage(table);
-        state.let(StagedRows.valueBoundTo(let.name(), table, let.info()));
     }
 
     /** STAGED ROWS: a let's rows computed at its statement's turn into a temporary table of the session, which the
@@ -672,8 +648,11 @@ public final class PlanMaker {
     private static void stagedLet(ProgramState state, int i, TypedLet let) {
         TypedQuery query = state.query();
         ModelContext ctx = query.context();
-        TypedSpec rows = Objects.requireNonNull(StagedRows.rowsOf(let));
-        String table = StagedRows.table(let.name());
+        // staged rows ({@code rows->stage()}), or else a HELD VALUE (the let-order fix, 2026-12-06): one value that
+        // reads the database, read after a later effect, computed here into a one-cell table its readers read
+        TypedSpec staged = StagedRows.rowsOf(let);
+        TypedSpec rows = staged != null ? staged : let.value();
+        String table = staged != null ? StagedRows.table(let.name()) : StagedRows.valueTable(let.name(), i);
         // the product's statement road (M2, B11): the test road's front half, the product's lowering
         ProductStatements.Statement st = ProductStatements.prepare(query, with(state.lets(), rows), state.runtime(), i,
                 state.features(), state.frames(), state.style());
@@ -681,8 +660,9 @@ public final class PlanMaker {
         Prepared.Planned sp = ProductStatements.planned(st);
         if (state.probing()) {
             // the probe: the let bound as the plan binds it, nothing lowered or written
-            state.let(StagedRows.boundTo(let.name(), table, rows.info(),
-                    StagedRows.storeOf(sp.body(), ctx, state.runtime()), let.info()));
+            state.let(staged == null ? StagedRows.valueBoundTo(let.name(), table, let.info())
+                    : StagedRows.boundTo(let.name(), table, rows.info(),
+                            StagedRows.storeOf(sp.body(), ctx, state.runtime()), let.info()));
             return;
         }
         // a relation read more than once written once, but where the engine's CTE extraction names the statement's
@@ -694,8 +674,10 @@ public final class PlanMaker {
                 ProductStatements.postProcessed(lowerer.lower(ProductStatements.seeded(sp.body(), sp.env(), ctx)),
                         sp.env()))), st.reads().definitions()));
         TypedSpec rowsRoot = sp.body().get(sp.body().size() - 1);
-        ExecutionPlan.Sql stagedSql = sql(state.dialect().renderStatement(SqlDml.CreateTempTableAs
-                .staged(table, q, StagedRows.columns(rowsRoot.info()))), state.target(), null);
+        ExecutionPlan.Sql stagedSql = sql(state.dialect().renderStatement(staged == null
+                ? new SqlDml.CreateTempTableAs(table, q, List.of(), true)
+                : SqlDml.CreateTempTableAs.staged(table, q, StagedRows.columns(rowsRoot.info()))),
+                state.target(), null);
         String own = st.reads().ownStamp();
         if (own != null && reads(stagedSql, own)) {
             // a write is sent with no trace comment (the M3 audit's B7c)
@@ -704,8 +686,9 @@ public final class PlanMaker {
         }
         state.add(new ExecutionPlan.Update(stagedSql, null));
         state.stage(table);
-        state.let(StagedRows.boundTo(let.name(), table, rows.info(),
-                StagedRows.storeOf(sp.body(), ctx, state.runtime()), let.info()));
+        state.let(staged == null ? StagedRows.valueBoundTo(let.name(), table, let.info())
+                : StagedRows.boundTo(let.name(), table, rows.info(),
+                        StagedRows.storeOf(sp.body(), ctx, state.runtime()), let.info()));
     }
 
     /** A statement of the program (any but a let before the last): a value the program wrote (a constant, the answer

@@ -143,19 +143,11 @@ final class DatabaseAsserts implements TestDoor.Asserts {
                     } else if (kind == LetPlanner.Kind.ALIAS) {
                         frames.put(let.name(), java.util.Objects.requireNonNull(frames.get(
                                 java.util.Objects.requireNonNull(LetPlanner.aliasOf(let.value(), relationFrame)))));
-                    } else if (kind == LetPlanner.Kind.STAGED_VALUE) {
-                        // a held value: read from the one cell of the table the test door computes it into at its
-                        // turn (PlanMaker.stagedValueLet; the let-order fix, 2026-12-06)
-                        letPrefix.add(com.legend.resolver.StagedRows.valueBoundTo(let.name(),
-                                com.legend.resolver.StagedRows.valueTable(let.name(), i), let.info()));
-                    } else if (kind == LetPlanner.Kind.STAGED_GRID) {
-                        // a raw grid staged across a later effect: read from the table the test door stages it
-                        // into at its turn (PlanMaker.stagedGridLet; the walk deletion, 2026-11-06)
-                        letPrefix.add(com.legend.resolver.StagedRows.gridBoundTo(let.name(),
-                                com.legend.planner.PlanMaker.gridRead(
-                                        com.legend.resolver.StagedRows.gridTable(let.name(), i), benv.dialect()),
-                                (com.legend.compiler.spec.typed.TypedRawSqlRelation) LetPlanner.rhs(let),
-                                let.info()));
+                    } else if (com.legend.planner.PlanMaker.heldLet(kind, let, i, benv.dialect())
+                            instanceof com.legend.compiler.spec.typed.TypedLet held) {
+                        // a raw grid or a value held at its turn across a later effect: read from the table the
+                        // test door makes (PlanMaker.heldLet; the let-order fix, 2026-12-06)
+                        letPrefix.add(held);
                     } else {
                         PlanAllocations.registerHandlesIn(let.name(), LetPlanner.rhs(let), letPrefix, specs, benv.plan());
                         letPrefix.add(let);
@@ -484,19 +476,11 @@ final class DatabaseAsserts implements TestDoor.Asserts {
                     } else if (kind == LetPlanner.Kind.ALIAS) {
                         String of = java.util.Objects.requireNonNull(LetPlanner.aliasOf(let.value(), relationFrame));
                         frames.put(let.name(), java.util.Objects.requireNonNull(frames.get(of)));
-                    } else if (kind == LetPlanner.Kind.STAGED_VALUE) {
-                        // a held value: read from the one cell of the table the test door computes it into at its
-                        // turn (PlanMaker.stagedValueLet; the let-order fix, 2026-12-06)
-                        letPrefix.add(com.legend.resolver.StagedRows.valueBoundTo(let.name(),
-                                com.legend.resolver.StagedRows.valueTable(let.name(), i), let.info()));
-                    } else if (kind == LetPlanner.Kind.STAGED_GRID) {
-                        // a raw grid staged across a later effect: read from the table the test door stages it
-                        // into at its turn (PlanMaker.stagedGridLet; the walk deletion, 2026-11-06)
-                        letPrefix.add(com.legend.resolver.StagedRows.gridBoundTo(let.name(),
-                                com.legend.planner.PlanMaker.gridRead(
-                                        com.legend.resolver.StagedRows.gridTable(let.name(), i), pre.dialect()),
-                                (com.legend.compiler.spec.typed.TypedRawSqlRelation) LetPlanner.rhs(let),
-                                let.info()));
+                    } else if (com.legend.planner.PlanMaker.heldLet(kind, let, i, pre.dialect())
+                            instanceof com.legend.compiler.spec.typed.TypedLet held) {
+                        // a raw grid or a value held at its turn across a later effect: read from the table the
+                        // test door makes (PlanMaker.heldLet; the let-order fix, 2026-12-06)
+                        letPrefix.add(held);
                     } else {
                         PlanAllocations.registerHandlesIn(let.name(), LetPlanner.rhs(let), letPrefix, specs,
                                 pre.plan());

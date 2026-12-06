@@ -64,27 +64,23 @@ public final class LetPlanner {
     /** The kind of {@code let}, statement {@code at} of {@code stmts}; {@code relationFrame} says whether a name is a
      *  relation-rooted frame planned before it. */
     public static Kind kind(TypedLet let, List<TypedSpec> stmts, int at, SpecCompiler specs,
-            Map<FunctionId, Boolean> effectMemo,
-            Predicate<String> relationFrame) {
+            Map<FunctionId, Boolean> effectMemo, Predicate<String> relationFrame) {
         if (aliasOf(let.value(), relationFrame) != null) {
             return Kind.ALIAS;
         }
         TypedSpec rhs = rhs(let);
-        if (rhs instanceof TypedNativeCall sc
-                && Pure.Lite.STAGE.equals(sc.callee().qualifiedName())) {
+        if (rhs instanceof TypedNativeCall sc && Pure.Lite.STAGE.equals(sc.callee().qualifiedName())) {
             return Kind.STAGED;
         }
         if (rhs instanceof TypedNativeCall ec && NativeFn.Handle.runsAFrame(ec.callee().id())) {
             return Kind.FRAME;
         }
-        if (rhs instanceof TypedRawSqlRelation
+        // read after a later effect: a raw grid's rows, or one value a cell holds that reads the database, are computed
+        // at the let's turn (D75; the let-order fix, 2026-12-06)
+        if ((rhs instanceof TypedRawSqlRelation || com.legend.resolver.StagedRows.oneCell(let))
                 && readAfterEffect(stmts, at, let.name(), specs, effectMemo)) {
-            return Kind.STAGED_GRID;
-        }
-        if (com.legend.resolver.StagedRows.oneCell(let)
-                && readAfterEffect(stmts, at, let.name(), specs, effectMemo)
-                && com.legend.resolver.StagedRows.readsTheDatabase(let.value(), specs)) {
-            return Kind.STAGED_VALUE;
+            return rhs instanceof TypedRawSqlRelation ? Kind.STAGED_GRID : com.legend.resolver.StagedRows
+                    .readsTheDatabase(let.value(), specs) ? Kind.STAGED_VALUE : Kind.VALUE;
         }
         return Kind.VALUE;
     }

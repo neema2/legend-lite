@@ -155,7 +155,8 @@ public final class StagedRows {
      *       the rows as the write left them, not as they were at the let; staged rows are those;</li>
      *   <li>a let whose value reads the database, read after a later database effect (an {@code executeInDb}, a
      *       temporary table, a load: the test road's), is refused unless it is held at its turn -- one value a cell
-     *       holds ({@code LetPlanner.Kind.STAGED_VALUE}, computed into a temporary table at the let) or a frame. Pure
+     *       holds ({@code LetPlanner.Kind.STAGED_VALUE}, computed into a temporary table at the let), a frame or a
+     *       lambda ({@link #heldAtItsTurn}). Pure
      *       binds it at the let; spliced past the effect, it read the rows the effect left (the let-order fix,
      *       2026-12-06: {@code let before = count(); executeInDb(insert); assertEquals(1, $before)} answered 2).</li>
      * </ul>
@@ -186,7 +187,7 @@ public final class StagedRows {
                 // (the writes before the let are none of its concern: held against them from the start)
                 lets.put(let.name(), new PlainLet(touched(let.value(), specs, new java.util.HashMap<>(), false),
                         com.legend.compiler.spec.typed.FreeVars.of(let.value()), writes.size(), j,
-                        oneCell(let) || runsAFrame(let.value())));
+                        heldAtItsTurn(let)));
                 if (com.legend.compiler.spec.StatementEffects.containsEffect(let.value(), specs, effectMemo)) {
                     lastEffect = j;
                 }
@@ -240,21 +241,24 @@ public final class StagedRows {
 
     /** A let whose value is inlined where it is read: the tables its value reads, the variables its value reads
      *  (the lets before it), how many of the program's writes so far it has been held against (those before it, at
-     *  first), its place, and whether a read after a database effect reads the value of its turn -- one value a cell
-     *  holds (computed at its turn, {@code LetPlanner.Kind.STAGED_VALUE}) or a frame (an execute call, the test
-     *  road's eager run). */
+     *  first), its place, and whether a read after a database effect reads the value of its turn ({@link
+     *  #heldAtItsTurn}). */
     private record PlainLet(Touched reads, Set<String> uses, int held, int at, boolean heldAtItsTurn) {
         PlainLet heldAgainst(int writes) {
             return new PlainLet(reads, uses, writes, at, heldAtItsTurn);
         }
     }
 
-    /** Whether {@code value} is an execute call's frame ({@code LetPlanner.Kind.FRAME}). */
-    private static boolean runsAFrame(com.legend.compiler.spec.typed.TypedSpec value) {
+    /** Whether a read of {@code let} after a database effect reads what its turn held: one value a cell holds
+     *  (computed at its turn), an execute call's frame (the test road's eager run), or a lambda (a function, whose
+     *  body reads the database where it is applied, in Pure too: {@code let q = {|T.all()}; ...; execute($q, ...)}). */
+    private static boolean heldAtItsTurn(TypedLet let) {
+        com.legend.compiler.spec.typed.TypedSpec value = let.value();
         while (value instanceof com.legend.compiler.spec.typed.TypedFrom rf) {
             value = rf.source();
         }
-        return value instanceof com.legend.compiler.spec.typed.TypedNativeCall ec
+        return oneCell(let) || value instanceof com.legend.compiler.spec.typed.TypedLambda
+                || value instanceof com.legend.compiler.spec.typed.TypedNativeCall ec
                 && com.legend.builtin.NativeFn.Handle.runsAFrame(ec.callee().id());
     }
 

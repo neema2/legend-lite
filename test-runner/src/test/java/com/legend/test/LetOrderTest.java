@@ -79,6 +79,13 @@ class LetOrderTest {
                   meta::relational::metamodel::execute::executeInDb('insert into FIRM (ID, NAME) values (902, \\'D\\');', CONN, 0, 1000);
                   assertEquals(2, $b);
                 }
+                function <<test.BeforePackage>> e::setUp(): Boolean[1] { x::fresh() }
+                function <<test.Test>> e::aLambdaLetReadsWhereItIsApplied(): Boolean[1]
+                {
+                  let q = {|x::count()};
+                  meta::relational::metamodel::execute::executeInDb('insert into FIRM (ID, NAME) values (903, \\'E\\');', CONN, 0, 1000);
+                  assertEquals(2, $q->eval());
+                }
                 function <<test.BeforePackage>> c::setUp(): Boolean[1] { x::fresh() }
                 function <<test.Test>> c::letWithNoEffectAfter(): Boolean[1]
                 {
@@ -123,13 +130,15 @@ class LetOrderTest {
     }
 
     @ParameterizedTest(name = "{0}")
-    @ValueSource(strings = {"DuckDB", "H2"})
-    void aLetHoldsTheRowsAsTheyWereWhereItIsWritten(String db) throws Exception {
+    @ValueSource(strings = {"duckdb", "h2"})
+    void aLetHoldsTheRowsAsTheyWereWhereItIsWritten(String lane) throws Exception {
+        com.legend.testbackend.TestBackend backend = TestBackends.named(lane);
+        String db = backend.type().name();
         Compiler.ParsedModule parsed = Compiler.parseSources(List.of(new Compiler.ModelSource("t.pure", model(db))));
         ModelContext ctx = Compiler.buildModule(parsed.model()).context();
         PureTests.Discovery found = PureTests.discover(parsed.model(), Set.of());
         try (PureTestRunner runner = new PureTestRunner(ctx, "x::RT",
-                TestBackends.of(com.legend.model.ConnectionDefinition.DatabaseType.valueOf(db))::openSession,
+                backend::openSession,
                 List.of(), found.setupsByPackage(), TestObserver.NONE)) {
             List<String> failed = new java.util.ArrayList<>();
             for (PureTests.TestCase t : found.runnable()) {
