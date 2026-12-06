@@ -1,0 +1,55 @@
+diff --git a/core/src/main/java/com/legend/sql/dialect/Snowflake.java b/core/src/main/java/com/legend/sql/dialect/Snowflake.java
+index d5babc70..67637e3c 100644
+--- a/core/src/main/java/com/legend/sql/dialect/Snowflake.java
++++ b/core/src/main/java/com/legend/sql/dialect/Snowflake.java
+@@ -307,6 +307,50 @@ public class Snowflake extends AnsiSqlRenderer {
+         return delimited(name);
+     }
+ 
++    /**
++     * A STORE's name as Snowflake folds it (PREPARED, NOT RULED: decision D8's exact shape, which ruled Postgres
++     * alone, here in upper case). A name a store declares bare is case-insensitive -- the engine's convention, H2's --
++     * and Snowflake folds a bare name to upper case, so it is spelled in upper case, delimited as every name here is.
++     * It then names the table this dialect's own DDL made, a table a bare {@code CREATE TABLE} made (a test's setup
++     * text), and a catalog's upper-case name. A name the store declared quoted keeps its case; a name the query writes
++     * (an alias, a CTE's name, a derived label) stays quoted as written: {@link #ident} is not changed.
++     */
++    @Override
++    public String physicalName(String name) {
++        if (quotedIdentifier(name, '"')) {
++            return name;
++        }
++        return delimited(name.toUpperCase(java.util.Locale.ROOT));
++    }
++
++    /** A catalog name a bare declaration reaches: one that is its own fold. */
++    @Override
++    public boolean bareNameReaches(String catalogName) {
++        return catalogName.equals(catalogName.toUpperCase(java.util.Locale.ROOT));
++    }
++
++    /** A DDL column the store declared bare is a {@link #physicalName} (the queries' spelling of it). */
++    @Override
++    protected String ddlIdentifier(String name, boolean declaredQuoted) {
++        return declaredQuoted ? super.ddlIdentifier(name, true) : physicalName(name);
++    }
++
++    /** A stored table, each part a {@link #storedName}: folded where the store declared it bare. */
++    @Override
++    protected String tableName(String name, com.legend.sql.NameQuoting quoting) {
++        int dot = name.indexOf('.');
++        return dot <= 0 ? storedName(name, quoting.table())
++                : storedName(name.substring(0, dot), quoting.schema()) + "."
++                        + storedName(name.substring(dot + 1), quoting.table());
++    }
++
++    /** A stored column the store declared bare is a {@link #physicalName}; a derived one and one declared quoted keep
++     *  their spelling. */
++    @Override
++    protected String columnName(SqlExpr.Column c) {
++        return c.origin() == com.legend.sql.OutputCol.Origin.PHYSICAL ? physicalName(c.name()) : super.columnName(c);
++    }
++
+     /** A CTE's name quoted as every identifier is: written bare it folds to upper case, and a reference written as a
+      *  table is quoted -- the database judge's verdict read its CTEs so and was refused "Object '"__se"' does not
+      *  exist" on every channel B test (measured on the lane, 2026-10-21). */

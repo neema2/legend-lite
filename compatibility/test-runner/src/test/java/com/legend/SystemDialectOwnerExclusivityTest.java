@@ -52,14 +52,12 @@ class SystemDialectOwnerExclusivityTest extends DialectOwnerExclusivityTest {
     /** The owners of compatibility's test harness and of the test runner's referee copy ({@value #MOVED}). */
     @org.junit.jupiter.api.Test
     void theSystemsOwnersNameTheirOwnDatabases() {
-        // (the file's path since 2026-11-26, the edition program's step 9, slice 2: the edge's test harness)
-        assertEquals(Set.of("H2"), SystemDatabaseOwners.of("compatibility/test-harness/src/main/java/com/legend/compat/RawSqlBoundary.java", "")
-                .databases());
-        // the harness's two dialects' file owns exactly the two (2026-11-26, the same slice; the outside audit's
-        // finding 3: not every database, as the edge's whole registry does)
-        DatabaseOwners.Owner harness = SystemDatabaseOwners.of("compatibility/test-harness/src/main/java/com/legend/compat/HarnessText.java", "");
-        assertEquals(DatabaseOwners.Kind.DIALECT, harness.kind());
-        assertEquals(Set.of("DuckDB", "Postgres"), harness.databases());
+        // (RawSqlBoundary.java owning H2 and HarnessText.java a DIALECT owning DuckDB and Postgres, the tests' harness's:
+        // gone with the setup-SQL build, 2026-12-05, both files deleted, and no translation took their place -- the test
+        // planner reads text written for H2 into the product's tree, testplan.ForeignSql and testplan.SetupTextReader, which own
+        // the one language they read, H2's)
+        assertEquals(Set.of("H2"), SystemDatabaseOwners.of(SystemDatabaseOwners.FOREIGN_SQL, "").databases());
+        assertEquals(Set.of("H2"), SystemDatabaseOwners.of(SystemDatabaseOwners.SETUP_TEXT_READER, "").databases());
         // the replay referee's copy of a seed, in the test runner, owns the referee's database alone (2026-11-30, step 9's S7)
         DatabaseOwners.Owner referee = SystemDatabaseOwners.of(SystemDatabaseOwners.REFEREE_COPY, "");
         assertEquals(DatabaseOwners.Kind.BACKEND, referee.kind());

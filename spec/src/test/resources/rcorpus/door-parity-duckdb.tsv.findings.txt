@@ -1,41 +1,9 @@
-meta::pure::executionPlan::m2m2r::tests::executeProjectWithNestedDerivedProperty	UNEXPLAINED	dialect
-    statement 0 at 49: E IF EXISTS Person; CREATE TABLE Person("id" INT, "firstName" VARCHAR(200), "lastName" VARCHAR(200)); INSERT INTO Person | E IF EXISTS Person; CREATE TABLE Person(id INT, firstName VARCHAR(200), lastName VARCHAR(200)); INSERT INTO Person(id, f
 meta::pure::executionPlan::tests::testModelConnectionAgg	UNEXPLAINED	
     beyond the style: the door's plan with every part of its style the product's is not the product's: statement 93 at 7: SELECT substr(t0.fullname, 0, strpos(t0.fullname, ' ')) AS FirstName, COUNT(substr(t0.f | SELECT CASE WHEN strpos(t0.fullname, ' ') - 1 > length(CAST(t0.fullname AS VARCHAR)) OR
 meta::pure::executionPlan::tests::testModelConnectionDeepFunction	UNEXPLAINED	
     beyond the style: the door's plan with every part of its style the product's is not the product's: statement 93 at 14: SELECT concat(substr(t0.fullname, 0, strpos(t0.fullname, ' ')), 'XX') AS firstName, concat(sub | SELECT concat(CASE WHEN strpos(t0.fullname, ' ') - 1 > length(CAST(t0.fullname AS VARCHAR)) OR
 meta::pure::executionPlan::tests::testModelConnectionMultipleAgg	UNEXPLAINED	
     beyond the style: the door's plan with every part of its style the product's is not the product's: statement 96 at 7: SELECT substr(t0.fullname, 0, strpos(t0.fullname, ' ')) AS FirstName, COUNT(substr(t0.f | SELECT CASE WHEN strpos(t0.fullname, ' ') - 1 > length(CAST(t0.fullname AS VARCHAR)) OR
-meta::pure::graphFetch::tests::XStore::milestoning::CrossStoreGraphFetchWithRelationalMilestoned	UNEXPLAINED	dialect
-    statement 0 at 5: load:4cba3c87384be8e575b9ac7eea91ee530431242aa909f33c4ac356f95a8d5939 | load:102f8ce307a4e076a62027957d8f06f96a3cd3a25fc8c01ac7304c65b555710c
-meta::pure::graphFetch::tests::XStore::milestoning::CrossStoreGraphFetchWithRelationalMilestonedAllversions	UNEXPLAINED	dialect
-    statement 0 at 5: load:500d5eeeb11d11524f172a3e0dd4872cf6514b05a120bcb74c910f512fdd087b | load:8583c9ed1211f494f4b81f16d736871f79f2519db4b3813ca36279ba8e8c3fce
-meta::pure::graphFetch::tests::XStore::milestoning::CrossStoreGraphFetchWithRelationalMilestonedFlowDown	UNEXPLAINED	dialect
-    statement 0 at 5: load:4cba3c87384be8e575b9ac7eea91ee530431242aa909f33c4ac356f95a8d5939 | load:102f8ce307a4e076a62027957d8f06f96a3cd3a25fc8c01ac7304c65b555710c
-meta::pure::graphFetch::tests::XStore::milestoning::CrossStoreGraphFetchWithRelationalMilestonedFlowDownM2M	UNEXPLAINED	dialect
-    statement 0 at 5: load:500d5eeeb11d11524f172a3e0dd4872cf6514b05a120bcb74c910f512fdd087b | load:8583c9ed1211f494f4b81f16d736871f79f2519db4b3813ca36279ba8e8c3fce
-meta::pure::graphFetch::tests::m2m2r::milestoning::milestonedSourceToMilestonedTargetProperty::testWithHardcodedDate	UNEXPLAINED	dialect
-    statement 0 at 5: load:fabe99c40776355a45f6e9e1efd47d2f78373a6fc2ced5d123a44fb21998c132 | load:8d095c6ed4e9925512be7b2aa18809cbfc70804b379f45da77991f90bd4dd818
-meta::pure::graphFetch::tests::m2m2r::milestoning::milestonedSourceToNonMilestonedTargetProperty::testFlatten_ViaAllVersionsMapping	UNEXPLAINED	dialect
-    statement 0 at 5: load:fabe99c40776355a45f6e9e1efd47d2f78373a6fc2ced5d123a44fb21998c132 | load:8d095c6ed4e9925512be7b2aa18809cbfc70804b379f45da77991f90bd4dd818
-meta::pure::graphFetch::tests::m2m2r::milestoning::milestonedSourceToNonMilestonedTargetProperty::testFlatten_ViaHardcodedDateMapping	UNEXPLAINED	dialect
-    statement 0 at 5: load:fabe99c40776355a45f6e9e1efd47d2f78373a6fc2ced5d123a44fb21998c132 | load:8d095c6ed4e9925512be7b2aa18809cbfc70804b379f45da77991f90bd4dd818
-meta::pure::graphFetch::tests::m2m2r::milestoning::milestonedSourceToNonMilestonedTargetProperty::test_ViaAllVersionsMapping	UNEXPLAINED	dialect
-    statement 0 at 5: load:fabe99c40776355a45f6e9e1efd47d2f78373a6fc2ced5d123a44fb21998c132 | load:8d095c6ed4e9925512be7b2aa18809cbfc70804b379f45da77991f90bd4dd818
-meta::pure::graphFetch::tests::m2m2r::milestoning::nonMilestonedSourceToMilestonedTargetProperty::testWithHardcodedDate	UNEXPLAINED	dialect
-    statement 0 at 5: load:fabe99c40776355a45f6e9e1efd47d2f78373a6fc2ced5d123a44fb21998c132 | load:8d095c6ed4e9925512be7b2aa18809cbfc70804b379f45da77991f90bd4dd818
-meta::relational::graphFetch::tests::isolation::testIsolationOfPropertyTargetFilter	UNEXPLAINED	dialect
-    statement 0 at 123: MID,PERSONID));; insert into firmTable ("id", "name") values (1, 'Firm1'); insert into personTable ("id", "firstName", " | MID,PERSONID));; insert into firmTable (id, name) values (1, 'Firm1'); insert into personTable (id, firstName, lastName,
-meta::relational::graphFetch::tests::resultSourcing::testSourcingJsonResultToQuery	UNEXPLAINED	dialect
-    statement 0 at 59: s PersonTable; Create Table PersonTable("id" INT, "firstName" VARCHAR(200), "lastName" VARCHAR(200), "age" INT, "address | s PersonTable; Create Table PersonTable(id INT, firstName VARCHAR(200), lastName VARCHAR(200), age INT, addressId INT, f
-meta::relational::graphFetch::tests::resultSourcing::testSourcingJsonResultToQueryWithFiltersInMapping	UNEXPLAINED	dialect
-    statement 0 at 59: s PersonTable; Create Table PersonTable("id" INT, "firstName" VARCHAR(200), "lastName" VARCHAR(200), "age" INT, "address | s PersonTable; Create Table PersonTable(id INT, firstName VARCHAR(200), lastName VARCHAR(200), age INT, addressId INT, f
-meta::relational::graphFetch::tests::resultSourcing::testSourcingJsonResultToQueryWithParametersInUrl	UNEXPLAINED	dialect
-    statement 0 at 59: s PersonTable; Create Table PersonTable("id" INT, "firstName" VARCHAR(200), "lastName" VARCHAR(200), "age" INT, "address | s PersonTable; Create Table PersonTable(id INT, firstName VARCHAR(200), lastName VARCHAR(200), age INT, addressId INT, f
-meta::relational::graphFetch::tests::resultSourcing::testSourcingJsonResultToQueryWithPureDateAsParam	UNEXPLAINED	dialect
-    statement 0 at 59: s PersonTable; Create Table PersonTable("id" INT, "firstName" VARCHAR(200), "lastName" VARCHAR(200), "age" INT, "address | s PersonTable; Create Table PersonTable(id INT, firstName VARCHAR(200), lastName VARCHAR(200), age INT, addressId INT, f
-meta::relational::graphFetch::tests::simple::testGraphFetchDataTypes	UNEXPLAINED	dialect
-    statement 0 at 123: IMARY KEY(PK));; insert into dataTable ("pk", "ti", "si", "int", "bi", "vc", "c", "date", "ts", "f", "d", "bit", "dec",  | IMARY KEY(PK));; insert into dataTable (pk, ti, si, int, bi, vc, c, date, ts, f, d, bit, dec, n) values (0, 1, 2, 3, 100
 meta::relational::graphFetch::tests::simple::testObjectReferenceInUsingResultReferences	UNEXPLAINED	connection
     statement 0 at 123: tional_tests_model_simple_Person:0000000227:{"_type":"RelationalDatabaseConnection","authenticationStrategy":{"_type":"h | tional_tests_model_simple_Person:0000000000::', lpad(CAST(length(CAST(concat('{', '"pk$_0":', CAST(t0.ID AS VARCHAR), '}
 meta::relational::graphFetch::tests::simple::testRelationalGraphFetchWithAlloySerializationConfig	UNEXPLAINED	connection
@@ -46,120 +14,6 @@ meta::relational::graphFetch::tests::subType::RootSubTypeWithSubtypeLevelAndRoot
     beyond the style: the door's plan with every part of its style the product's is not the product's: statement 86 at 223: me', t7.lmName) AS result FROM ( SELECT t5.addId AS addId, t5.lmName AS lmName, t5.addId AS addId_0, CAST(NULL AS BIGINT | me', t7.lmName) AS result FROM ( SELECT CAST(t5.addId AS VARCHAR) AS addId, t5.lmName AS lmName, t5.addId AS addId_0, CA
 meta::relational::graphFetch::tests::subType::subTypeWithQualifiedPropertyUnionMapping	UNEXPLAINED	
     beyond the style: the door's plan with every part of its style the product's is not the product's: statement 76 at 215: TINCT t7.lmName AS lmName FROM ( SELECT t5.addId AS addId, t5.lmName AS lmName, t5.addId AS addId_0, CAST(NULL AS BIGINT | TINCT t7.lmName AS lmName FROM ( SELECT CAST(t5.addId AS VARCHAR) AS addId, t5.lmName AS lmName, t5.addId AS addId_0, CA
-meta::relational::testDataGeneration::tests::alloy::testAlloyTestDatGenForNestedViews	UNEXPLAINED	dialect
-    statement 0 at 61: StudentTable; Create Table StudentTable("id" VARCHAR(60), "name" VARCHAR(60), "school_id" VARCHAR(60)); insert into Stud | StudentTable; Create Table StudentTable(id VARCHAR(60), name VARCHAR(60), school_id VARCHAR(60)); insert into StudentTab
-meta::relational::testDataGeneration::tests::alloy::testInheritanceMultipleLevel_Alloy	UNEXPLAINED	dialect
-    statement 0 at 50:  if exists Person; Create Table Person ("id" INT, "name" VARCHAR(200)); insert into Person ("id", "name") values (1, 'Da |  if exists Person; Create Table Person (id INT, name VARCHAR(200)); insert into Person (id, name) values (1, 'David Scot
-meta::relational::testDataGeneration::tests::alloy::testInheritanceMultipleTableJoin_Alloy	UNEXPLAINED	dialect
-    statement 0 at 50:  if exists Person; Create Table Person ("id" INT, "name" VARCHAR(200)); insert into Person ("id", "name") values (1, 'Da |  if exists Person; Create Table Person (id INT, name VARCHAR(200)); insert into Person (id, name) values (1, 'David Scot
-meta::relational::testDataGeneration::tests::alloy::testQualifier_Alloy	UNEXPLAINED	dialect
-    statement 0 at 75: meter; Create Table PersonNameParameter("id" INT, "lastNameFirst" VARCHAR(200), "title" VARCHAR(200)); insert into Perso | meter; Create Table PersonNameParameter(id INT, lastNameFirst VARCHAR(200), title VARCHAR(200)); insert into PersonNameP
-meta::relational::testDataGeneration::tests::alloy::testSelfJoin_Alloy	UNEXPLAINED	dialect
-    statement 0 at 75: meter; Create Table PersonNameParameter("id" INT, "lastNameFirst" VARCHAR(200), "title" VARCHAR(200)); insert into Perso | meter; Create Table PersonNameParameter(id INT, lastNameFirst VARCHAR(200), title VARCHAR(200)); insert into PersonNameP
-meta::relational::testDataGeneration::tests::alloy::testSimpleSingleTableWithNoDataToInsert_Alloy	UNEXPLAINED	dialect
-    statement 0 at 50:  if exists Person; Create Table Person ("id" INT, "name" VARCHAR(200)); insert into Person ("id", "name") values (1, 'Da |  if exists Person; Create Table Person (id INT, name VARCHAR(200)); insert into Person (id, name) values (1, 'David Scot
-meta::relational::testDataGeneration::tests::alloy::testSimpleSingleTable_Alloy	UNEXPLAINED	dialect
-    statement 0 at 50:  if exists Person; Create Table Person ("id" INT, "name" VARCHAR(200)); insert into Person ("id", "name") values (1, 'Da |  if exists Person; Create Table Person (id INT, name VARCHAR(200)); insert into Person (id, name) values (1, 'David Scot
-meta::relational::testDataGeneration::tests::alloy::testSimpleTableToViewJoin_Alloy	UNEXPLAINED	dialect
-    statement 0 at 75: meter; Create Table PersonNameParameter("id" INT, "lastNameFirst" VARCHAR(200), "title" VARCHAR(200)); insert into Perso | meter; Create Table PersonNameParameter(id INT, lastNameFirst VARCHAR(200), title VARCHAR(200)); insert into PersonNameP
-meta::relational::testDataGeneration::tests::alloy::testSimpleTwoTableMultipleStartRows_Alloy	UNEXPLAINED	dialect
-    statement 0 at 50:  if exists Person; Create Table Person ("id" INT, "name" VARCHAR(200)); insert into Person ("id", "name") values (1, 'Da |  if exists Person; Create Table Person (id INT, name VARCHAR(200)); insert into Person (id, name) values (1, 'David Scot
-meta::relational::testDataGeneration::tests::alloy::testSimpleTwoTable_Alloy	UNEXPLAINED	dialect
-    statement 0 at 50:  if exists Person; Create Table Person ("id" INT, "name" VARCHAR(200)); insert into Person ("id", "name") values (1, 'Da |  if exists Person; Create Table Person (id INT, name VARCHAR(200)); insert into Person (id, name) values (1, 'David Scot
-meta::relational::testDataGeneration::tests::alloy::testSimpleViewRootToJoin_Alloy	UNEXPLAINED	dialect
-    statement 0 at 75: meter; Create Table PersonNameParameter("id" INT, "lastNameFirst" VARCHAR(200), "title" VARCHAR(200)); insert into Perso | meter; Create Table PersonNameParameter(id INT, lastNameFirst VARCHAR(200), title VARCHAR(200)); insert into PersonNameP
-meta::relational::testDataGeneration::tests::alloy::testTableToTDSMultipleJoins	UNEXPLAINED	dialect
-    statement 0 at 75: meter; Create Table PersonNameParameter("id" INT, "lastNameFirst" VARCHAR(200), "title" VARCHAR(200)); insert into Perso | meter; Create Table PersonNameParameter(id INT, lastNameFirst VARCHAR(200), title VARCHAR(200)); insert into PersonNameP
-meta::relational::testDataGeneration::tests::alloy::testTableToTdsWithConcatenate	UNEXPLAINED	dialect
-    statement 0 at 75: meter; Create Table PersonNameParameter("id" INT, "lastNameFirst" VARCHAR(200), "title" VARCHAR(200)); insert into Perso | meter; Create Table PersonNameParameter(id INT, lastNameFirst VARCHAR(200), title VARCHAR(200)); insert into PersonNameP
-meta::relational::testDataGeneration::tests::alloy::testTableToTdsWithJoinAndUnion	UNEXPLAINED	dialect
-    statement 0 at 75: meter; Create Table PersonNameParameter("id" INT, "lastNameFirst" VARCHAR(200), "title" VARCHAR(200)); insert into Perso | meter; Create Table PersonNameParameter(id INT, lastNameFirst VARCHAR(200), title VARCHAR(200)); insert into PersonNameP
-meta::relational::testDataGeneration::tests::alloy::testUnionToUnionMultipleLevelsWithStringHashing_Alloy	UNEXPLAINED	dialect
-    statement 0 at 60:  AddressSet1; Create Table AddressSet1 ("name" VARCHAR(200), "street" VARCHAR(200)); insert into AddressSet1 ("name", "s |  AddressSet1; Create Table AddressSet1 (name VARCHAR(200), street VARCHAR(200)); insert into AddressSet1 (name, street) 
-meta::relational::testDataGeneration::tests::alloy::testUnionToUnionMultipleLevels_Alloy	UNEXPLAINED	dialect
-    statement 0 at 60:  AddressSet1; Create Table AddressSet1 ("name" VARCHAR(200), "street" VARCHAR(200)); insert into AddressSet1 ("name", "s |  AddressSet1; Create Table AddressSet1 (name VARCHAR(200), street VARCHAR(200)); insert into AddressSet1 (name, street) 
-meta::relational::testDataGeneration::tests::alloy::testViewChild_Alloy	UNEXPLAINED	dialect
-    statement 0 at 75: meter; Create Table PersonNameParameter("id" INT, "lastNameFirst" VARCHAR(200), "title" VARCHAR(200)); insert into Perso | meter; Create Table PersonNameParameter(id INT, lastNameFirst VARCHAR(200), title VARCHAR(200)); insert into PersonNameP
-meta::relational::testDataGeneration::tests::alloy::testViewEmbeddedInChainedJoin_Alloy	UNEXPLAINED	dialect
-    statement 0 at 75: meter; Create Table PersonNameParameter("id" INT, "lastNameFirst" VARCHAR(200), "title" VARCHAR(200)); insert into Perso | meter; Create Table PersonNameParameter(id INT, lastNameFirst VARCHAR(200), title VARCHAR(200)); insert into PersonNameP
-meta::relational::testDataGeneration::tests::testConstant	UNEXPLAINED	dialect
-    statement 0 at 50:  if exists Person; Create Table Person ("id" INT, "name" VARCHAR(200)); insert into Person ("id", "name") values (1, 'Da |  if exists Person; Create Table Person (id INT, name VARCHAR(200)); insert into Person (id, name) values (1, 'David Scot
-meta::relational::testDataGeneration::tests::testDataGenerationWithBiTemporalMilestoning	UNEXPLAINED	dialect
-    statement 0 at 58: ts OrderTable; create table OrderTable ("orderDate" DATE, "id" Integer, "prodFk" Integer); insert into OrderTable values | ts OrderTable; create table OrderTable (orderDate DATE, id Integer, prodFk Integer); insert into OrderTable values('2015
-meta::relational::testDataGeneration::tests::testDataGenerationWithBiTemporalMilestoning_WithMilestoningDates	UNEXPLAINED	dialect
-    statement 0 at 58: ts OrderTable; create table OrderTable ("orderDate" DATE, "id" Integer, "prodFk" Integer); insert into OrderTable values | ts OrderTable; create table OrderTable (orderDate DATE, id Integer, prodFk Integer); insert into OrderTable values('2015
-meta::relational::testDataGeneration::tests::testDataGenerationWithBusinessDateMilestoning	UNEXPLAINED	dialect
-    statement 0 at 58: ts OrderTable; create table OrderTable ("orderDate" DATE, "id" Integer, "prodFk" Integer); insert into OrderTable values | ts OrderTable; create table OrderTable (orderDate DATE, id Integer, prodFk Integer); insert into OrderTable values('2015
-meta::relational::testDataGeneration::tests::testDataGenerationWithSnapshotMilestoning	UNEXPLAINED	dialect
-    statement 0 at 58: ts OrderTable; create table OrderTable ("orderDate" DATE, "id" Integer, "prodFk" Integer); insert into OrderTable values | ts OrderTable; create table OrderTable (orderDate DATE, id Integer, prodFk Integer); insert into OrderTable values('2015
-meta::relational::testDataGeneration::tests::testDataGenerationWithSnapshotMilestoning_WithMilestoningDates	UNEXPLAINED	dialect
-    statement 0 at 58: ts OrderTable; create table OrderTable ("orderDate" DATE, "id" Integer, "prodFk" Integer); insert into OrderTable values | ts OrderTable; create table OrderTable (orderDate DATE, id Integer, prodFk Integer); insert into OrderTable values('2015
-meta::relational::testDataGeneration::tests::testGenerateSeedDataWithQuotedColumns	UNEXPLAINED	dialect
-    statement 0 at 75: meter; Create Table PersonNameParameter("id" INT, "lastNameFirst" VARCHAR(200), "title" VARCHAR(200)); insert into Perso | meter; Create Table PersonNameParameter(id INT, lastNameFirst VARCHAR(200), title VARCHAR(200)); insert into PersonNameP
-meta::relational::testDataGeneration::tests::testInheritanceMultipleLevel	UNEXPLAINED	dialect
-    statement 0 at 50:  if exists Person; Create Table Person ("id" INT, "name" VARCHAR(200)); insert into Person ("id", "name") values (1, 'Da |  if exists Person; Create Table Person (id INT, name VARCHAR(200)); insert into Person (id, name) values (1, 'David Scot
-meta::relational::testDataGeneration::tests::testInheritanceMultipleTableJoin	UNEXPLAINED	dialect
-    statement 0 at 50:  if exists Person; Create Table Person ("id" INT, "name" VARCHAR(200)); insert into Person ("id", "name") values (1, 'Da |  if exists Person; Create Table Person (id INT, name VARCHAR(200)); insert into Person (id, name) values (1, 'David Scot
-meta::relational::testDataGeneration::tests::testQualifier	UNEXPLAINED	dialect
-    statement 0 at 75: meter; Create Table PersonNameParameter("id" INT, "lastNameFirst" VARCHAR(200), "title" VARCHAR(200)); insert into Perso | meter; Create Table PersonNameParameter(id INT, lastNameFirst VARCHAR(200), title VARCHAR(200)); insert into PersonNameP
-meta::relational::testDataGeneration::tests::testSelfJoin	UNEXPLAINED	dialect
-    statement 0 at 75: meter; Create Table PersonNameParameter("id" INT, "lastNameFirst" VARCHAR(200), "title" VARCHAR(200)); insert into Perso | meter; Create Table PersonNameParameter(id INT, lastNameFirst VARCHAR(200), title VARCHAR(200)); insert into PersonNameP
-meta::relational::testDataGeneration::tests::testSimpleSingleTable	UNEXPLAINED	dialect
-    statement 0 at 50:  if exists Person; Create Table Person ("id" INT, "name" VARCHAR(200)); insert into Person ("id", "name") values (1, 'Da |  if exists Person; Create Table Person (id INT, name VARCHAR(200)); insert into Person (id, name) values (1, 'David Scot
-meta::relational::testDataGeneration::tests::testSimpleSingleTableWithNoDataToInsert	UNEXPLAINED	dialect
-    statement 0 at 50:  if exists Person; Create Table Person ("id" INT, "name" VARCHAR(200)); insert into Person ("id", "name") values (1, 'Da |  if exists Person; Create Table Person (id INT, name VARCHAR(200)); insert into Person (id, name) values (1, 'David Scot
-meta::relational::testDataGeneration::tests::testSimpleTableToViewJoin	UNEXPLAINED	dialect
-    statement 0 at 75: meter; Create Table PersonNameParameter("id" INT, "lastNameFirst" VARCHAR(200), "title" VARCHAR(200)); insert into Perso | meter; Create Table PersonNameParameter(id INT, lastNameFirst VARCHAR(200), title VARCHAR(200)); insert into PersonNameP
-meta::relational::testDataGeneration::tests::testSimpleTwoTable	UNEXPLAINED	dialect
-    statement 0 at 50:  if exists Person; Create Table Person ("id" INT, "name" VARCHAR(200)); insert into Person ("id", "name") values (1, 'Da |  if exists Person; Create Table Person (id INT, name VARCHAR(200)); insert into Person (id, name) values (1, 'David Scot
-meta::relational::testDataGeneration::tests::testSimpleTwoTableMultipleStartRows	UNEXPLAINED	dialect
-    statement 0 at 50:  if exists Person; Create Table Person ("id" INT, "name" VARCHAR(200)); insert into Person ("id", "name") values (1, 'Da |  if exists Person; Create Table Person (id INT, name VARCHAR(200)); insert into Person (id, name) values (1, 'David Scot
-meta::relational::testDataGeneration::tests::testSimpleViewRoot	UNEXPLAINED	dialect
-    statement 0 at 75: meter; Create Table PersonNameParameter("id" INT, "lastNameFirst" VARCHAR(200), "title" VARCHAR(200)); insert into Perso | meter; Create Table PersonNameParameter(id INT, lastNameFirst VARCHAR(200), title VARCHAR(200)); insert into PersonNameP
-meta::relational::testDataGeneration::tests::testSimpleViewRootToJoin	UNEXPLAINED	dialect
-    statement 0 at 75: meter; Create Table PersonNameParameter("id" INT, "lastNameFirst" VARCHAR(200), "title" VARCHAR(200)); insert into Perso | meter; Create Table PersonNameParameter(id INT, lastNameFirst VARCHAR(200), title VARCHAR(200)); insert into PersonNameP
-meta::relational::testDataGeneration::tests::testTableToTDSMultipleJoins	UNEXPLAINED	dialect
-    statement 0 at 75: meter; Create Table PersonNameParameter("id" INT, "lastNameFirst" VARCHAR(200), "title" VARCHAR(200)); insert into Perso | meter; Create Table PersonNameParameter(id INT, lastNameFirst VARCHAR(200), title VARCHAR(200)); insert into PersonNameP
-meta::relational::testDataGeneration::tests::testTableToTDSSimple	UNEXPLAINED	dialect
-    statement 0 at 75: meter; Create Table PersonNameParameter("id" INT, "lastNameFirst" VARCHAR(200), "title" VARCHAR(200)); insert into Perso | meter; Create Table PersonNameParameter(id INT, lastNameFirst VARCHAR(200), title VARCHAR(200)); insert into PersonNameP
-meta::relational::testDataGeneration::tests::testTableToTdsWithAppliedFunctions	UNEXPLAINED	dialect
-    statement 0 at 75: meter; Create Table PersonNameParameter("id" INT, "lastNameFirst" VARCHAR(200), "title" VARCHAR(200)); insert into Perso | meter; Create Table PersonNameParameter(id INT, lastNameFirst VARCHAR(200), title VARCHAR(200)); insert into PersonNameP
-meta::relational::testDataGeneration::tests::testTableToTdsWithConcatenate	UNEXPLAINED	dialect
-    statement 0 at 75: meter; Create Table PersonNameParameter("id" INT, "lastNameFirst" VARCHAR(200), "title" VARCHAR(200)); insert into Perso | meter; Create Table PersonNameParameter(id INT, lastNameFirst VARCHAR(200), title VARCHAR(200)); insert into PersonNameP
-meta::relational::testDataGeneration::tests::testTableToTdsWithGroupBy	UNEXPLAINED	dialect
-    statement 0 at 75: meter; Create Table PersonNameParameter("id" INT, "lastNameFirst" VARCHAR(200), "title" VARCHAR(200)); insert into Perso | meter; Create Table PersonNameParameter(id INT, lastNameFirst VARCHAR(200), title VARCHAR(200)); insert into PersonNameP
-meta::relational::testDataGeneration::tests::testTableToTdsWithJoinAndOLAPGroupBy	UNEXPLAINED	dialect
-    statement 0 at 75: meter; Create Table PersonNameParameter("id" INT, "lastNameFirst" VARCHAR(200), "title" VARCHAR(200)); insert into Perso | meter; Create Table PersonNameParameter(id INT, lastNameFirst VARCHAR(200), title VARCHAR(200)); insert into PersonNameP
-meta::relational::testDataGeneration::tests::testTableToTdsWithJoinAndUnion	UNEXPLAINED	dialect
-    statement 0 at 75: meter; Create Table PersonNameParameter("id" INT, "lastNameFirst" VARCHAR(200), "title" VARCHAR(200)); insert into Perso | meter; Create Table PersonNameParameter(id INT, lastNameFirst VARCHAR(200), title VARCHAR(200)); insert into PersonNameP
-meta::relational::testDataGeneration::tests::testTableToTdsWithJoinToSameTable	UNEXPLAINED	dialect
-    statement 0 at 75: meter; Create Table PersonNameParameter("id" INT, "lastNameFirst" VARCHAR(200), "title" VARCHAR(200)); insert into Perso | meter; Create Table PersonNameParameter(id INT, lastNameFirst VARCHAR(200), title VARCHAR(200)); insert into PersonNameP
-meta::relational::testDataGeneration::tests::testUnion	UNEXPLAINED	dialect
-    statement 0 at 60:  AddressSet1; Create Table AddressSet1 ("name" VARCHAR(200), "street" VARCHAR(200)); insert into AddressSet1 ("name", "s |  AddressSet1; Create Table AddressSet1 (name VARCHAR(200), street VARCHAR(200)); insert into AddressSet1 (name, street) 
-meta::relational::testDataGeneration::tests::testUnionToUnion	UNEXPLAINED	dialect
-    statement 0 at 60:  AddressSet1; Create Table AddressSet1 ("name" VARCHAR(200), "street" VARCHAR(200)); insert into AddressSet1 ("name", "s |  AddressSet1; Create Table AddressSet1 (name VARCHAR(200), street VARCHAR(200)); insert into AddressSet1 (name, street) 
-meta::relational::testDataGeneration::tests::testUnionToUnionMultipleLevels	UNEXPLAINED	dialect
-    statement 0 at 60:  AddressSet1; Create Table AddressSet1 ("name" VARCHAR(200), "street" VARCHAR(200)); insert into AddressSet1 ("name", "s |  AddressSet1; Create Table AddressSet1 (name VARCHAR(200), street VARCHAR(200)); insert into AddressSet1 (name, street) 
-meta::relational::testDataGeneration::tests::testUnionToUnionMultipleLevelsWithStringHashing	UNEXPLAINED	dialect
-    statement 0 at 60:  AddressSet1; Create Table AddressSet1 ("name" VARCHAR(200), "street" VARCHAR(200)); insert into AddressSet1 ("name", "s |  AddressSet1; Create Table AddressSet1 (name VARCHAR(200), street VARCHAR(200)); insert into AddressSet1 (name, street) 
-meta::relational::testDataGeneration::tests::testUnionViewOnView	UNEXPLAINED	dialect
-    statement 0 at 75: meter; Create Table PersonNameParameter("id" INT, "lastNameFirst" VARCHAR(200), "title" VARCHAR(200)); insert into Perso | meter; Create Table PersonNameParameter(id INT, lastNameFirst VARCHAR(200), title VARCHAR(200)); insert into PersonNameP
-meta::relational::testDataGeneration::tests::testViewEmbeddedInChainedJoin	UNEXPLAINED	dialect
-    statement 0 at 75: meter; Create Table PersonNameParameter("id" INT, "lastNameFirst" VARCHAR(200), "title" VARCHAR(200)); insert into Perso | meter; Create Table PersonNameParameter(id INT, lastNameFirst VARCHAR(200), title VARCHAR(200)); insert into PersonNameP
-meta::relational::tests::advanced::forced::milestoning::testMilestoningQueryWithSimpleProjectWithMilestoneFilterForcedCorrelated	UNEXPLAINED	dialect
-    statement 0 at 58: ts OrderTable; create table OrderTable ("orderDate" TIMESTAMP, "id" Integer, "prodFk" Integer); insert into OrderTable v | ts OrderTable; create table OrderTable (orderDate TIMESTAMP, id Integer, prodFk Integer); insert into OrderTable values(
-meta::relational::tests::advanced::forced::milestoning::testMilestoningQueryWithSimpleProjectWithMilestoneFilterForcedOnClause	UNEXPLAINED	dialect
-    statement 0 at 58: ts OrderTable; create table OrderTable ("orderDate" TIMESTAMP, "id" Integer, "prodFk" Integer); insert into OrderTable v | ts OrderTable; create table OrderTable (orderDate TIMESTAMP, id Integer, prodFk Integer); insert into OrderTable values(
-meta::relational::tests::advanced::forced::milestoning::testNonMilestoningQueryWithMilestoneFilterProjectForcedCorrelated	UNEXPLAINED	dialect
-    statement 0 at 58: ts OrderTable; create table OrderTable ("orderDate" TIMESTAMP, "id" Integer, "prodFk" Integer); insert into OrderTable v | ts OrderTable; create table OrderTable (orderDate TIMESTAMP, id Integer, prodFk Integer); insert into OrderTable values(
-meta::relational::tests::advanced::forced::milestoning::testNonMilestoningQueryWithMilestoneFilterProjectForcedOnClause	UNEXPLAINED	dialect
-    statement 0 at 58: ts OrderTable; create table OrderTable ("orderDate" TIMESTAMP, "id" Integer, "prodFk" Integer); insert into OrderTable v | ts OrderTable; create table OrderTable (orderDate TIMESTAMP, id Integer, prodFk Integer); insert into OrderTable values(
-meta::relational::tests::advanced::resultSourcing::relationalResultSourcingOfDateList	UNEXPLAINED	dialect
-    statement 0 at 75: meter; Create Table PersonNameParameter("id" INT, "lastNameFirst" VARCHAR(200), "title" VARCHAR(200)); insert into Perso | meter; Create Table PersonNameParameter(id INT, lastNameFirst VARCHAR(200), title VARCHAR(200)); insert into PersonNameP
-meta::relational::tests::advanced::resultSourcing::relationalResultSourcingOfList	UNEXPLAINED	dialect
-    statement 0 at 75: meter; Create Table PersonNameParameter("id" INT, "lastNameFirst" VARCHAR(200), "title" VARCHAR(200)); insert into Perso | meter; Create Table PersonNameParameter(id INT, lastNameFirst VARCHAR(200), title VARCHAR(200)); insert into PersonNameP
-meta::relational::tests::advanced::resultSourcing::relationalResultSourcingOfListExecutionPlan	UNEXPLAINED	dialect
-    statement 0 at 75: meter; Create Table PersonNameParameter("id" INT, "lastNameFirst" VARCHAR(200), "title" VARCHAR(200)); insert into Perso | meter; Create Table PersonNameParameter(id INT, lastNameFirst VARCHAR(200), title VARCHAR(200)); insert into PersonNameP
 meta::relational::tests::advanced::structure::testQualifierWithForkAndOrWithInline	UNEXPLAINED	
     beyond the style: the door's plan with every part of its style the product's is not the product's: statement 15 at 75: STNAME AS name2, t8.LASTNAME AS name3, t4.LASTNAME AS name4, t12.LASTNAME AS name5 FROM firmTable AS t0 LEFT OUTER JOIN  | STNAME AS name2, t8.LASTNAME AS name3, t12.LASTNAME AS name4, t16.LASTNAME AS name5 FROM firmTable AS t0 LEFT OUTER JOIN
 meta::relational::tests::advanced::structure::testQualifierWithForkAndOrWithInlineWithOffset	UNEXPLAINED	
@@ -168,118 +22,12 @@ meta::relational::tests::advanced::structure::testQualifierWithForkAndOrWithInli
     beyond the style: the door's plan with every part of its style the product's is not the product's: statement 15 at 31: SELECT t0.LASTNAME AS name1, t10.LEGALNAME AS name2, t10.employees_FIRSTNAME AS name3, t10.employees_f1_FIRSTNA | SELECT t0.LASTNAME AS name1, t18.LEGALNAME AS name2, t18.employees_FIRSTNAME AS name3, t18.employees_f1_FIRSTNA
 meta::relational::tests::aggregationAware::testRewrite::objectGroupBy::testRewriteSwitchToSalesTableWithQualifiedProperty	UNEXPLAINED	
     beyond the style: the door's plan with every part of its style the product's is not the product's: statement 15 at 34: SELECT concat(t1.prod_name, ': ', CAST(t0.revenue AS VARCHAR)) AS "Product Description", CAST(SUM(t0.revenue) AS D | SELECT concat(t1.prod_name, ': ', replace(regexp_replace(REPLACE(rtrim(REPLACE(REPLACE(printf('%.6f', CAST(t0.reve
-meta::relational::tests::ddl::dropAndCreateTable	UNEXPLAINED	dialect
-    statement 0 at 123: Y KEY(ID,VERSION));; insert into bar_t ("id", "version", "description") values (1, 1, 'Glorp'); | Y KEY(ID,VERSION));; insert into bar_t (id, version, description) values (1, 1, 'Glorp');
-meta::relational::tests::functions::fetchDbMetaData::testFetchDbColumnsMetaData	UNEXPLAINED	dialect
-    statement 0 at 123:  Create table fetchDbMetaDatatestTable4("ID" INT NOT NULL, "FIRSTNAME" VARCHAR(200), "OTHERSQLTYPE" TEXT); |  Create table fetchDbMetaDatatestTable4(ID INT NOT NULL,FIRSTNAME VARCHAR(200),OTHERSQLTYPE CLOB);
-meta::relational::tests::functions::fetchDbMetaData::testFetchDbPrimaryKeysMetaData	UNEXPLAINED	dialect
-    statement 0 at 123:  Create table fetchDbMetaDatatestTable4("ID" INT NOT NULL, "FIRSTNAME" VARCHAR(200), "OTHERSQLTYPE" TEXT); |  Create table fetchDbMetaDatatestTable4(ID INT NOT NULL,FIRSTNAME VARCHAR(200),OTHERSQLTYPE CLOB);
-meta::relational::tests::functions::fetchDbMetaData::testFetchDbSchemasMetaData	UNEXPLAINED	dialect
-    statement 0 at 123:  Create table fetchDbMetaDatatestTable4("ID" INT NOT NULL, "FIRSTNAME" VARCHAR(200), "OTHERSQLTYPE" TEXT); |  Create table fetchDbMetaDatatestTable4(ID INT NOT NULL,FIRSTNAME VARCHAR(200),OTHERSQLTYPE CLOB);
-meta::relational::tests::functions::fetchDbMetaData::testFetchDbTablesMetaData	UNEXPLAINED	dialect
-    statement 0 at 123:  Create table fetchDbMetaDatatestTable4("ID" INT NOT NULL, "FIRSTNAME" VARCHAR(200), "OTHERSQLTYPE" TEXT); |  Create table fetchDbMetaDatatestTable4(ID INT NOT NULL,FIRSTNAME VARCHAR(200),OTHERSQLTYPE CLOB);
 meta::relational::tests::functions::objectReferenceIn::testObjectReferenceInWithObjReferenceOutput	UNEXPLAINED	connection
     statement 0 at 123: delToModel_test_shared_src__Firm:0000000227:{"_type":"RelationalDatabaseConnection","authenticationStrategy":{"_type":"h | delToModel_test_shared_src__Firm:0000000000::', lpad(CAST(length(CAST(concat('{', '"pk$_0":"', CAST(t0.name AS VARCHAR),
 meta::relational::tests::functions::pureToSqlQuery::tesIsToOneDataTypeFunctionExpressionSequenceWithQualifiers	UNEXPLAINED	
     beyond the style: the door's plan with every part of its style the product's is not the product's: statement 37692 at 5169: all_0 FROM ( SELECT * FROM (VALUES ('fn:e5fd2d02:3600', NULL)) AS _tds0(id, name) WHERE _tds0.id = 'fn:e5fd2d02:3600' )  | all_0 FROM ( SELECT * FROM (VALUES ('fn:d2ee0683:3600', NULL)) AS _tds0(id, name) WHERE _tds0.id = 'fn:d2ee0683:3600' ) 
-meta::relational::tests::map::testSequenceMapWithConfusingSetImplementation	UNEXPLAINED	dialect
-    statement 0 at 53:  exists orgTable; Create Table orgTable("id" INT, "filterVal" INT, "parentId" INT, "name" VARCHAR(200)); insert into org |  exists orgTable; Create Table orgTable(id INT, filterVal INT, parentId INT, name VARCHAR(200)); insert into orgTable (i
 meta::relational::tests::mapping::dynajoin::testSelfJoinWithAggregateFunction	UNEXPLAINED	
-    beyond the style: the door's plan with every part of its style the product's is not the product's: statement 1516 at 0: BIGINT | VARCHAR
-meta::relational::tests::mapping::modelJoin::advanced::testChainedTwoHops	UNEXPLAINED	dialect
-    statement 0 at 55: xists firmTable; Create Table firmTable("ID" INTEGER NOT NULL, "LEGALNAME" VARCHAR(100) NOT NULL, "CITY" VARCHAR(100) NU | xists firmTable; Create Table firmTable(ID INTEGER NOT NULL, LEGALNAME VARCHAR(100) NOT NULL, CITY VARCHAR(100) NULL, CO
-meta::relational::tests::mapping::modelJoin::advanced::testColumnCollisionInSubselect	UNEXPLAINED	dialect
-    statement 0 at 59: s personTable; Create Table personTable("ID" INTEGER NOT NULL, "FIRSTNAME" VARCHAR(100) NOT NULL, "LASTNAME" VARCHAR(100 | s personTable; Create Table personTable(ID INTEGER NOT NULL, FIRSTNAME VARCHAR(100) NOT NULL, LASTNAME VARCHAR(100) NOT 
-meta::relational::tests::mapping::modelJoin::advanced::testComplexRelationFunction	UNEXPLAINED	dialect
-    statement 0 at 55: xists firmTable; Create Table firmTable("ID" INTEGER NOT NULL, "LEGALNAME" VARCHAR(100) NOT NULL, "CITY" VARCHAR(100) NU | xists firmTable; Create Table firmTable(ID INTEGER NOT NULL, LEGALNAME VARCHAR(100) NOT NULL, CITY VARCHAR(100) NULL, CO
-meta::relational::tests::mapping::modelJoin::advanced::testDirectPropertyAccess	UNEXPLAINED	dialect
-    statement 0 at 59: s personTable; Create Table personTable("ID" INTEGER NOT NULL, "FIRSTNAME" VARCHAR(100) NOT NULL, "LASTNAME" VARCHAR(100 | s personTable; Create Table personTable(ID INTEGER NOT NULL, FIRSTNAME VARCHAR(100) NOT NULL, LASTNAME VARCHAR(100) NOT 
-meta::relational::tests::mapping::modelJoin::advanced::testDistinctOnTarget	UNEXPLAINED	dialect
-    statement 0 at 55: xists firmTable; Create Table firmTable("ID" INTEGER NOT NULL, "LEGALNAME" VARCHAR(100) NOT NULL, "CITY" VARCHAR(100) NU | xists firmTable; Create Table firmTable(ID INTEGER NOT NULL, LEGALNAME VARCHAR(100) NOT NULL, CITY VARCHAR(100) NULL, CO
-meta::relational::tests::mapping::modelJoin::advanced::testDoubleNestedBothSides	UNEXPLAINED	dialect
-    statement 0 at 55: xists firmTable; Create Table firmTable("ID" INTEGER NOT NULL, "LEGALNAME" VARCHAR(100) NOT NULL, "CITY" VARCHAR(100) NU | xists firmTable; Create Table firmTable(ID INTEGER NOT NULL, LEGALNAME VARCHAR(100) NOT NULL, CITY VARCHAR(100) NULL, CO
-meta::relational::tests::mapping::modelJoin::advanced::testFilterOnTarget	UNEXPLAINED	dialect
-    statement 0 at 55: xists firmTable; Create Table firmTable("ID" INTEGER NOT NULL, "LEGALNAME" VARCHAR(100) NOT NULL, "CITY" VARCHAR(100) NU | xists firmTable; Create Table firmTable(ID INTEGER NOT NULL, LEGALNAME VARCHAR(100) NOT NULL, CITY VARCHAR(100) NULL, CO
-meta::relational::tests::mapping::modelJoin::advanced::testFilterOnTargetNestedCondition	UNEXPLAINED	dialect
-    statement 0 at 55: xists firmTable; Create Table firmTable("ID" INTEGER NOT NULL, "LEGALNAME" VARCHAR(100) NOT NULL, "CITY" VARCHAR(100) NU | xists firmTable; Create Table firmTable(ID INTEGER NOT NULL, LEGALNAME VARCHAR(100) NOT NULL, CITY VARCHAR(100) NULL, CO
-meta::relational::tests::mapping::modelJoin::advanced::testFilterOnTargetReverse	UNEXPLAINED	dialect
-    statement 0 at 55: xists firmTable; Create Table firmTable("ID" INTEGER NOT NULL, "LEGALNAME" VARCHAR(100) NOT NULL, "CITY" VARCHAR(100) NU | xists firmTable; Create Table firmTable(ID INTEGER NOT NULL, LEGALNAME VARCHAR(100) NOT NULL, CITY VARCHAR(100) NULL, CO
-meta::relational::tests::mapping::modelJoin::advanced::testFilterWithInnerJoinOnTarget	UNEXPLAINED	dialect
-    statement 0 at 55: xists firmTable; Create Table firmTable("ID" INTEGER NOT NULL, "LEGALNAME" VARCHAR(100) NOT NULL, "CITY" VARCHAR(100) NU | xists firmTable; Create Table firmTable(ID INTEGER NOT NULL, LEGALNAME VARCHAR(100) NOT NULL, CITY VARCHAR(100) NULL, CO
-meta::relational::tests::mapping::modelJoin::advanced::testInCondition	UNEXPLAINED	dialect
-    statement 0 at 55: xists firmTable; Create Table firmTable("ID" INTEGER NOT NULL, "LEGALNAME" VARCHAR(100) NOT NULL, "CITY" VARCHAR(100) NU | xists firmTable; Create Table firmTable(ID INTEGER NOT NULL, LEGALNAME VARCHAR(100) NOT NULL, CITY VARCHAR(100) NULL, CO
-meta::relational::tests::mapping::modelJoin::advanced::testMixedMappingEmployeeToFirm	UNEXPLAINED	dialect
-    statement 0 at 55: xists firmTable; Create Table firmTable("ID" INTEGER NOT NULL, "LEGALNAME" VARCHAR(100) NOT NULL, "CITY" VARCHAR(100) NU | xists firmTable; Create Table firmTable(ID INTEGER NOT NULL, LEGALNAME VARCHAR(100) NOT NULL, CITY VARCHAR(100) NULL, CO
-meta::relational::tests::mapping::modelJoin::advanced::testMixedMappingFirmToEmployee	UNEXPLAINED	dialect
-    statement 0 at 55: xists firmTable; Create Table firmTable("ID" INTEGER NOT NULL, "LEGALNAME" VARCHAR(100) NOT NULL, "CITY" VARCHAR(100) NU | xists firmTable; Create Table firmTable(ID INTEGER NOT NULL, LEGALNAME VARCHAR(100) NOT NULL, CITY VARCHAR(100) NULL, CO
-meta::relational::tests::mapping::modelJoin::advanced::testNestedInFilter	UNEXPLAINED	dialect
-    statement 0 at 55: xists firmTable; Create Table firmTable("ID" INTEGER NOT NULL, "LEGALNAME" VARCHAR(100) NOT NULL, "CITY" VARCHAR(100) NU | xists firmTable; Create Table firmTable(ID INTEGER NOT NULL, LEGALNAME VARCHAR(100) NOT NULL, CITY VARCHAR(100) NULL, CO
-meta::relational::tests::mapping::modelJoin::advanced::testNestedPropertyChain	UNEXPLAINED	dialect
-    statement 0 at 55: xists firmTable; Create Table firmTable("ID" INTEGER NOT NULL, "LEGALNAME" VARCHAR(100) NOT NULL, "CITY" VARCHAR(100) NU | xists firmTable; Create Table firmTable(ID INTEGER NOT NULL, LEGALNAME VARCHAR(100) NOT NULL, CITY VARCHAR(100) NULL, CO
-meta::relational::tests::mapping::modelJoin::advanced::testQualifiedPropertyInQuery	UNEXPLAINED	dialect
-    statement 0 at 55: xists firmTable; Create Table firmTable("ID" INTEGER NOT NULL, "LEGALNAME" VARCHAR(100) NOT NULL, "CITY" VARCHAR(100) NU | xists firmTable; Create Table firmTable(ID INTEGER NOT NULL, LEGALNAME VARCHAR(100) NOT NULL, CITY VARCHAR(100) NULL, CO
-meta::relational::tests::mapping::modelJoin::advanced::testRelationalDoubleNestedBothSides	UNEXPLAINED	dialect
-    statement 0 at 55: xists firmTable; Create Table firmTable("ID" INTEGER NOT NULL, "LEGALNAME" VARCHAR(100) NOT NULL, "CITY" VARCHAR(100) NU | xists firmTable; Create Table firmTable(ID INTEGER NOT NULL, LEGALNAME VARCHAR(100) NOT NULL, CITY VARCHAR(100) NULL, CO
-meta::relational::tests::mapping::modelJoin::advanced::testRelationalNestedInFilter	UNEXPLAINED	dialect
-    statement 0 at 55: xists firmTable; Create Table firmTable("ID" INTEGER NOT NULL, "LEGALNAME" VARCHAR(100) NOT NULL, "CITY" VARCHAR(100) NU | xists firmTable; Create Table firmTable(ID INTEGER NOT NULL, LEGALNAME VARCHAR(100) NOT NULL, CITY VARCHAR(100) NULL, CO
-meta::relational::tests::mapping::modelJoin::advanced::testRelationalNestedPropertyChain	UNEXPLAINED	dialect
-    statement 0 at 55: xists firmTable; Create Table firmTable("ID" INTEGER NOT NULL, "LEGALNAME" VARCHAR(100) NOT NULL, "CITY" VARCHAR(100) NU | xists firmTable; Create Table firmTable(ID INTEGER NOT NULL, LEGALNAME VARCHAR(100) NOT NULL, CITY VARCHAR(100) NULL, CO
-meta::relational::tests::mapping::modelJoin::advanced::testSubAggregation	UNEXPLAINED	dialect
-    statement 0 at 55: xists firmTable; Create Table firmTable("ID" INTEGER NOT NULL, "LEGALNAME" VARCHAR(100) NOT NULL, "CITY" VARCHAR(100) NU | xists firmTable; Create Table firmTable(ID INTEGER NOT NULL, LEGALNAME VARCHAR(100) NOT NULL, CITY VARCHAR(100) NULL, CO
-meta::relational::tests::mapping::modelJoin::advanced::testSubAggregationRelational	UNEXPLAINED	dialect
-    statement 0 at 55: xists firmTable; Create Table firmTable("ID" INTEGER NOT NULL, "LEGALNAME" VARCHAR(100) NOT NULL, "CITY" VARCHAR(100) NU | xists firmTable; Create Table firmTable(ID INTEGER NOT NULL, LEGALNAME VARCHAR(100) NOT NULL, CITY VARCHAR(100) NULL, CO
-meta::relational::tests::mapping::modelJoin::advanced::testSubFilter	UNEXPLAINED	dialect
-    statement 0 at 55: xists firmTable; Create Table firmTable("ID" INTEGER NOT NULL, "LEGALNAME" VARCHAR(100) NOT NULL, "CITY" VARCHAR(100) NU | xists firmTable; Create Table firmTable(ID INTEGER NOT NULL, LEGALNAME VARCHAR(100) NOT NULL, CITY VARCHAR(100) NULL, CO
-meta::relational::tests::mapping::modelJoin::advanced::testUnionWithExistsFilter	UNEXPLAINED	dialect
-    statement 0 at 63: llTimeTable; Create Table fullTimeTable("ID" INTEGER NOT NULL, "FIRSTNAME" VARCHAR(100) NOT NULL, "LASTNAME" VARCHAR(100 | llTimeTable; Create Table fullTimeTable(ID INTEGER NOT NULL, FIRSTNAME VARCHAR(100) NOT NULL, LASTNAME VARCHAR(100) NOT 
-meta::relational::tests::mapping::modelJoin::advanced::testUnionWithSubtypeQuery	UNEXPLAINED	dialect
-    statement 0 at 63: llTimeTable; Create Table fullTimeTable("ID" INTEGER NOT NULL, "FIRSTNAME" VARCHAR(100) NOT NULL, "LASTNAME" VARCHAR(100 | llTimeTable; Create Table fullTimeTable(ID INTEGER NOT NULL, FIRSTNAME VARCHAR(100) NOT NULL, LASTNAME VARCHAR(100) NOT 
-meta::relational::tests::mapping::modelJoin::milestoning::testMilestonedContract	UNEXPLAINED	dialect
-    statement 0 at 59: s personTable; Create Table personTable("ID" INTEGER NOT NULL, "FIRSTNAME" VARCHAR(100) NOT NULL, "LASTNAME" VARCHAR(100 | s personTable; Create Table personTable(ID INTEGER NOT NULL, FIRSTNAME VARCHAR(100) NOT NULL, LASTNAME VARCHAR(100) NOT 
-meta::relational::tests::mapping::modelJoin::milestoning::testMilestoningDiffScheme	UNEXPLAINED	dialect
-    statement 0 at 57: sts orderTable; Create Table orderTable("ID" INTEGER NOT NULL, "PRODUCTID" INTEGER NOT NULL, "DESCRIPTION" VARCHAR(200)  | sts orderTable; Create Table orderTable(ID INTEGER NOT NULL, PRODUCTID INTEGER NOT NULL, DESCRIPTION VARCHAR(200) NOT NU
-meta::relational::tests::mapping::modelJoin::milestoning::testMilestoningSameScheme	UNEXPLAINED	dialect
-    statement 0 at 57: sts orderTable; Create Table orderTable("ID" INTEGER NOT NULL, "PRODUCTID" INTEGER NOT NULL, "DESCRIPTION" VARCHAR(200)  | sts orderTable; Create Table orderTable(ID INTEGER NOT NULL, PRODUCTID INTEGER NOT NULL, DESCRIPTION VARCHAR(200) NOT NU
-meta::relational::tests::mapping::modelJoin::milestoning::testMilestoningSourceOnly	UNEXPLAINED	dialect
-    statement 0 at 57: sts orderTable; Create Table orderTable("ID" INTEGER NOT NULL, "PRODUCTID" INTEGER NOT NULL, "DESCRIPTION" VARCHAR(200)  | sts orderTable; Create Table orderTable(ID INTEGER NOT NULL, PRODUCTID INTEGER NOT NULL, DESCRIPTION VARCHAR(200) NOT NU
-meta::relational::tests::mapping::modelJoin::milestoning::testMilestoningTargetOnly	UNEXPLAINED	dialect
-    statement 0 at 57: sts orderTable; Create Table orderTable("ID" INTEGER NOT NULL, "PRODUCTID" INTEGER NOT NULL, "DESCRIPTION" VARCHAR(200)  | sts orderTable; Create Table orderTable(ID INTEGER NOT NULL, PRODUCTID INTEGER NOT NULL, DESCRIPTION VARCHAR(200) NOT NU
-meta::relational::tests::mapping::modelJoin::milestoning::testRelationalMilestoningDiffScheme	UNEXPLAINED	dialect
-    statement 0 at 57: sts orderTable; Create Table orderTable("ID" INTEGER NOT NULL, "PRODUCTID" INTEGER NOT NULL, "DESCRIPTION" VARCHAR(200)  | sts orderTable; Create Table orderTable(ID INTEGER NOT NULL, PRODUCTID INTEGER NOT NULL, DESCRIPTION VARCHAR(200) NOT NU
-meta::relational::tests::mapping::modelJoin::milestoning::testRelationalMilestoningSameScheme	UNEXPLAINED	dialect
-    statement 0 at 57: sts orderTable; Create Table orderTable("ID" INTEGER NOT NULL, "PRODUCTID" INTEGER NOT NULL, "DESCRIPTION" VARCHAR(200)  | sts orderTable; Create Table orderTable(ID INTEGER NOT NULL, PRODUCTID INTEGER NOT NULL, DESCRIPTION VARCHAR(200) NOT NU
-meta::relational::tests::mapping::modelJoin::milestoning::testRelationalMilestoningSourceOnly	UNEXPLAINED	dialect
-    statement 0 at 57: sts orderTable; Create Table orderTable("ID" INTEGER NOT NULL, "PRODUCTID" INTEGER NOT NULL, "DESCRIPTION" VARCHAR(200)  | sts orderTable; Create Table orderTable(ID INTEGER NOT NULL, PRODUCTID INTEGER NOT NULL, DESCRIPTION VARCHAR(200) NOT NU
-meta::relational::tests::mapping::modelJoin::milestoning::testRelationalMilestoningTargetOnly	UNEXPLAINED	dialect
-    statement 0 at 57: sts orderTable; Create Table orderTable("ID" INTEGER NOT NULL, "PRODUCTID" INTEGER NOT NULL, "DESCRIPTION" VARCHAR(200)  | sts orderTable; Create Table orderTable(ID INTEGER NOT NULL, PRODUCTID INTEGER NOT NULL, DESCRIPTION VARCHAR(200) NOT NU
-meta::relational::tests::mapping::modelJoin::simple::testArithmeticCondition	UNEXPLAINED	dialect
-    statement 0 at 55: xists firmTable; Create Table firmTable("ID" INTEGER NOT NULL, "LEGALNAME" VARCHAR(100) NOT NULL, "CITY" VARCHAR(100) NU | xists firmTable; Create Table firmTable(ID INTEGER NOT NULL, LEGALNAME VARCHAR(100) NOT NULL, CITY VARCHAR(100) NULL, CO
-meta::relational::tests::mapping::modelJoin::simple::testConcatCondition	UNEXPLAINED	dialect
-    statement 0 at 55: xists firmTable; Create Table firmTable("ID" INTEGER NOT NULL, "LEGALNAME" VARCHAR(100) NOT NULL, "CITY" VARCHAR(100) NU | xists firmTable; Create Table firmTable(ID INTEGER NOT NULL, LEGALNAME VARCHAR(100) NOT NULL, CITY VARCHAR(100) NULL, CO
-meta::relational::tests::mapping::modelJoin::simple::testDerivedPropertyInCondition	UNEXPLAINED	dialect
-    statement 0 at 55: xists firmTable; Create Table firmTable("ID" INTEGER NOT NULL, "LEGALNAME" VARCHAR(100) NOT NULL, "CITY" VARCHAR(100) NU | xists firmTable; Create Table firmTable(ID INTEGER NOT NULL, LEGALNAME VARCHAR(100) NOT NULL, CITY VARCHAR(100) NULL, CO
-meta::relational::tests::mapping::modelJoin::simple::testFunctionInCondition	UNEXPLAINED	dialect
-    statement 0 at 55: xists firmTable; Create Table firmTable("ID" INTEGER NOT NULL, "LEGALNAME" VARCHAR(100) NOT NULL, "CITY" VARCHAR(100) NU | xists firmTable; Create Table firmTable(ID INTEGER NOT NULL, LEGALNAME VARCHAR(100) NOT NULL, CITY VARCHAR(100) NULL, CO
-meta::relational::tests::mapping::modelJoin::simple::testInCondition	UNEXPLAINED	dialect
-    statement 0 at 55: xists firmTable; Create Table firmTable("ID" INTEGER NOT NULL, "LEGALNAME" VARCHAR(100) NOT NULL, "CITY" VARCHAR(100) NU | xists firmTable; Create Table firmTable(ID INTEGER NOT NULL, LEGALNAME VARCHAR(100) NOT NULL, CITY VARCHAR(100) NULL, CO
-meta::relational::tests::mapping::modelJoin::simple::testMultipleAndConditions	UNEXPLAINED	dialect
-    statement 0 at 55: xists firmTable; Create Table firmTable("ID" INTEGER NOT NULL, "LEGALNAME" VARCHAR(100) NOT NULL, "CITY" VARCHAR(100) NU | xists firmTable; Create Table firmTable(ID INTEGER NOT NULL, LEGALNAME VARCHAR(100) NOT NULL, CITY VARCHAR(100) NULL, CO
-meta::relational::tests::mapping::modelJoin::simple::testNullableSalaryMapping	UNEXPLAINED	dialect
-    statement 0 at 59: s personTable; Create Table personTable("ID" INTEGER NOT NULL, "FIRSTNAME" VARCHAR(100) NOT NULL, "LASTNAME" VARCHAR(100 | s personTable; Create Table personTable(ID INTEGER NOT NULL, FIRSTNAME VARCHAR(100) NOT NULL, LASTNAME VARCHAR(100) NOT 
-meta::relational::tests::mapping::modelJoin::simple::testOrConditions	UNEXPLAINED	dialect
-    statement 0 at 55: xists firmTable; Create Table firmTable("ID" INTEGER NOT NULL, "LEGALNAME" VARCHAR(100) NOT NULL, "CITY" VARCHAR(100) NU | xists firmTable; Create Table firmTable(ID INTEGER NOT NULL, LEGALNAME VARCHAR(100) NOT NULL, CITY VARCHAR(100) NULL, CO
-meta::relational::tests::mapping::modelJoin::simple::testRelationalSimpleEquality	UNEXPLAINED	dialect
-    statement 0 at 55: xists firmTable; Create Table firmTable("ID" INTEGER NOT NULL, "LEGALNAME" VARCHAR(100) NOT NULL, "CITY" VARCHAR(100) NU | xists firmTable; Create Table firmTable(ID INTEGER NOT NULL, LEGALNAME VARCHAR(100) NOT NULL, CITY VARCHAR(100) NULL, CO
-meta::relational::tests::mapping::modelJoin::simple::testSimpleEquality	UNEXPLAINED	dialect
-    statement 0 at 55: xists firmTable; Create Table firmTable("ID" INTEGER NOT NULL, "LEGALNAME" VARCHAR(100) NOT NULL, "CITY" VARCHAR(100) NU | xists firmTable; Create Table firmTable(ID INTEGER NOT NULL, LEGALNAME VARCHAR(100) NOT NULL, CITY VARCHAR(100) NULL, CO
-meta::relational::tests::mapping::modelJoin::union::testRelationalUnionBothSides	UNEXPLAINED	dialect
-    statement 0 at 63: llTimeTable; Create Table fullTimeTable("ID" INTEGER NOT NULL, "FIRSTNAME" VARCHAR(100) NOT NULL, "LASTNAME" VARCHAR(100 | llTimeTable; Create Table fullTimeTable(ID INTEGER NOT NULL, FIRSTNAME VARCHAR(100) NOT NULL, LASTNAME VARCHAR(100) NOT 
-meta::relational::tests::mapping::modelJoin::union::testRelationalUnionSource	UNEXPLAINED	dialect
-    statement 0 at 63: llTimeTable; Create Table fullTimeTable("ID" INTEGER NOT NULL, "FIRSTNAME" VARCHAR(100) NOT NULL, "LASTNAME" VARCHAR(100 | llTimeTable; Create Table fullTimeTable(ID INTEGER NOT NULL, FIRSTNAME VARCHAR(100) NOT NULL, LASTNAME VARCHAR(100) NOT 
-meta::relational::tests::mapping::modelJoin::union::testRelationalUnionSubAggregation	UNEXPLAINED	dialect
-    statement 0 at 63: llTimeTable; Create Table fullTimeTable("ID" INTEGER NOT NULL, "FIRSTNAME" VARCHAR(100) NOT NULL, "LASTNAME" VARCHAR(100 | llTimeTable; Create Table fullTimeTable(ID INTEGER NOT NULL, FIRSTNAME VARCHAR(100) NOT NULL, LASTNAME VARCHAR(100) NOT 
-meta::relational::tests::mapping::modelJoin::union::testUnionWithExistsFilter	UNEXPLAINED	dialect
-    statement 0 at 63: llTimeTable; Create Table fullTimeTable("ID" INTEGER NOT NULL, "FIRSTNAME" VARCHAR(100) NOT NULL, "LASTNAME" VARCHAR(100 | llTimeTable; Create Table fullTimeTable(ID INTEGER NOT NULL, FIRSTNAME VARCHAR(100) NOT NULL, LASTNAME VARCHAR(100) NOT 
+    beyond the style: the door's plan with every part of its style the product's is not the product's: statement 1544 at 0: BIGINT | VARCHAR
 meta::relational::tests::mapping::relation::testAutoInferPKEmptyForNonAccessorLeaf	UNEXPLAINED	
     beyond the style: the door's plan with every part of its style the product's is not the product's: statement 188 at 220:        SELECT *       FROM (VALUES ('fn:41a97e2c:5881', NULL)) AS _tds0(id, name)       WHERE _tds0.id = 'fn:41a97e2c:58 |        SELECT *       FROM (VALUES ('fn:12cc71b9:5730', NULL)) AS _tds0(id, name)       WHERE _tds0.id = 'fn:12cc71b9:57
 meta::relational::tests::mapping::relation::testAutoInferPKFromInnerJoinWithExtend	UNEXPLAINED	
@@ -378,22 +126,10 @@ meta::relational::tests::mapping::union::testChainedUnionsWithMultipleAggregatio
     beyond the style: the door's plan with every part of its style the product's is not the product's: statement 15 at 1958:  t14.__route_all_0   WHERE trim(t14.name) = 'New York'   GROUP BY t11.__route_all_0 ) AS t15 ON t15.__route_all_0 = t2._ |  t14.__route_all_0   WHERE trim(t14.name, '	  ') = 'New York'   GROUP BY t11.__route_all_0 ) AS t15 ON t15.__route_al
 meta::relational::tests::mapping::union::testChainedUnionsWithMultipleAggregationWithAdditionalColumn	UNEXPLAINED	
     beyond the style: the door's plan with every part of its style the product's is not the product's: statement 15 at 2032:  t14.__route_all_0   WHERE trim(t14.name) = 'New York'   GROUP BY t11.__route_all_0 ) AS t15 ON t15.__route_all_0 = t2._ |  t14.__route_all_0   WHERE trim(t14.name, '	  ') = 'New York'   GROUP BY t11.__route_all_0 ) AS t15 ON t15.__route_al
-meta::relational::tests::milestoning::businessdate::testMilestoningFiltersPreservedInTdsJoinWithConcatenate	UNEXPLAINED	dialect
-    statement 0 at 58: ts OrderTable; create table OrderTable ("orderDate" TIMESTAMP, "id" Integer, "prodFk" Integer); insert into OrderTable v | ts OrderTable; create table OrderTable (orderDate TIMESTAMP, id Integer, prodFk Integer); insert into OrderTable values(
-meta::relational::tests::platform::operations::testIsEmptyForRelational_returnsFalse	UNEXPLAINED	dialect
-    statement 0 at 49: e if exists Person; Create Table Person("PKEY"  INT PRIMARY KEY, "FIRST_NAME" VARCHAR(200), "LAST_NAME" VARCHAR(200), "I | e if exists Person; Create Table Person(PKEY  INT PRIMARY KEY,FIRST_NAME VARCHAR(200),LAST_NAME VARCHAR(200),IS_FULLTIME
-meta::relational::tests::platform::operations::testIsEmptyForRelational_returnsTrue	UNEXPLAINED	dialect
-    statement 0 at 49: e if exists Person; Create Table Person("PKEY"  INT PRIMARY KEY, "FIRST_NAME" VARCHAR(200), "LAST_NAME" VARCHAR(200), "I | e if exists Person; Create Table Person(PKEY  INT PRIMARY KEY,FIRST_NAME VARCHAR(200),LAST_NAME VARCHAR(200),IS_FULLTIME
-meta::relational::tests::platform::operations::testIsNotEmptyForRelational_returnsFalse	UNEXPLAINED	dialect
-    statement 0 at 49: e if exists Person; Create Table Person("PKEY"  INT PRIMARY KEY, "FIRST_NAME" VARCHAR(200), "LAST_NAME" VARCHAR(200), "I | e if exists Person; Create Table Person(PKEY  INT PRIMARY KEY,FIRST_NAME VARCHAR(200),LAST_NAME VARCHAR(200),IS_FULLTIME
-meta::relational::tests::platform::operations::testIsNotEmptyForRelational_returnsTrue	UNEXPLAINED	dialect
-    statement 0 at 49: e if exists Person; Create Table Person("PKEY"  INT PRIMARY KEY, "FIRST_NAME" VARCHAR(200), "LAST_NAME" VARCHAR(200), "I | e if exists Person; Create Table Person(PKEY  INT PRIMARY KEY,FIRST_NAME VARCHAR(200),LAST_NAME VARCHAR(200),IS_FULLTIME
 meta::relational::tests::projection::filter::in::testInWithDynaFunction	UNEXPLAINED	
     beyond the style: the door's plan with every part of its style the product's is not the product's: statement 15 at 7: SELECT t0.ID AS id, CAST(CASE WHEN t0.active = 'Y' THEN 'true' ELSE 'false' END AS BOOL | SELECT CAST(t0.ID AS VARCHAR) AS id, CAST(CASE WHEN t0.active = 'Y' THEN 'true' ELSE 'f
 meta::relational::tests::projection::view::testProjectionOfPropertyJoinedToViewWithGroupByAndFilter	UNEXPLAINED	
     beyond the style: the door's plan with every part of its style the product's is not the product's: statement 15 at 7: SELECT t0.ID AS id, t2.maxTime AS longestInteractionBetweenSourceAndTarget FROM interac | SELECT CAST(t0.ID AS VARCHAR) AS id, t2.maxTime AS longestInteractionBetweenSourceAndTa
-meta::relational::tests::projection::testGroupByWithWindowSubset	UNEXPLAINED	dialect
-    statement 0 at 123: EY(CONTRACTID));; insert into Contract ("id", "Price", "Currency") values (1, 5, 'EUR'); insert into Contract ("id", "Pr | EY(CONTRACTID));; insert into Contract (id, Price, Currency) values (1, 5, 'EUR'); insert into Contract (id, Price, Curr
 meta::relational::tests::tds::distinct::testSimpleDistinct	UNEXPLAINED	
     beyond the style: the door's plan with every part of its style the product's is not the product's: statement 15 at 70: TNAME, ' ', t1.LASTNAME) AS sourceName, t0.ID AS id FROM interactionTable AS t0 LEFT OUTER JOIN personTable AS t1 ON t0. | TNAME, ' ', t1.LASTNAME) AS sourceName, CAST(t0.ID AS VARCHAR) AS id FROM interactionTable AS t0 LEFT OUTER JOIN personT
 meta::relational::tests::tds::distinct::testSimpleDistinctGroupBy	UNEXPLAINED	
@@ -409,7 +145,7 @@ meta::relational::tests::tds::groupBy::simpleGroupDistinctCountWithExtendedPrimi
 meta::relational::validation::complex::validateComplexValidation3	UNEXPLAINED	
     beyond the style: the door's plan with every part of its style the product's is not the product's: statement 15 at 84: r' AS ENFORCEMENT_LEVEL, '' AS MESSAGE, t5.ID AS addressId, t8.FIRSTNAME AS personId FROM (   SELECT t0.ID AS ID, t0.ADD | r' AS ENFORCEMENT_LEVEL, '' AS MESSAGE, CAST(t5.ID AS VARCHAR) AS addressId, t8.FIRSTNAME AS personId FROM (   SELECT t0
 === the refusals, by their first line (count, then the tests)
-53	DOOR_REFUSES	NotImplementedException: legend-engine's plan-text functions (toSQLString, toSQLStringPretty, toNonExecutableSQLString, planToString, planToStringWithoutFormatting, executionPlan and the DDL text gene
+54	DOOR_REFUSES	NotImplementedException: legend-engine's plan-text functions (toSQLString, toSQLStringPretty, toNonExecutableSQLString, planToString, planToStringWithoutFormatting, executionPlan and the DDL text gene
     meta::pure::executionPlan::tests::testClassPropertyOpenVariable
     meta::pure::executionPlan::tests::testExecutionPlanGenerationForLambdaFromWithEnumMapping
     meta::pure::executionPlan::tests::testFilterEqualAndInWithEnumParameter
@@ -438,6 +174,7 @@ meta::relational::validation::complex::validateComplexValidation3	UNEXPLAINED
     meta::relational::tests::functions::sqlstring::testDayOfYear
     meta::relational::tests::functions::sqlstring::testLeftRight
     meta::relational::tests::functions::sqlstring::testPad
+    meta::relational::tests::functions::sqlstring::testToSQLStringWithAggregation
     meta::relational::tests::functions::sqlstring::testToSqlGenerationFirstDayOfMonth
     meta::relational::tests::functions::sqlstring::testToSqlGenerationFirstDayOfQuarter_DB2
     meta::relational::tests::functions::sqlstring::testToSqlGenerationFirstDayOfQuarter_H2
@@ -618,8 +355,6 @@ meta::relational::validation::complex::validateComplexValidation3	UNEXPLAINED
     meta::pure::graphFetch::tests::XStore::inMemoryAndRelational::testCrossMappingJsonToDBWithExplosion
 1	DOOR_REFUSES	NotImplementedException: class query under TypedMap is not resolvable yet (H2 vocabulary)
     meta::pure::lineage::scanColumns::test::testNonDataTypeProperty
-1	DOOR_REFUSES	NotImplementedException: class query under TypedNewInstance is not resolvable yet (H2 vocabulary)
-    meta::relational::tests::functions::sqlstring::testToSQLStringWithAggregation
 1	DOOR_REFUSES	NotImplementedException: store resolution left user call 'meta::relational::functions::pureToSqlQuery::buildAndTransformJoinMetaData' uninlined — the call shape is not supported by the resolver yet [a
     meta::relational::tests::functions::pureToSqlQuery::testReAliasMergedJoinOperations
 1	DOOR_REFUSES	NotImplementedException: the program road does not plan this body: host judge's planner refused an assert [assert]

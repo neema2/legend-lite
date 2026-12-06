@@ -70,6 +70,12 @@ public class Databricks extends AnsiSqlRenderer {
         return 6;
     }
 
+    /** {@inheritDoc} 6: its TIMESTAMP keeps microseconds (ruling 7, 2026-12-05). */
+    @Override
+    public int finestTimestampDigits() {
+        return 6;
+    }
+
     /** {@inheritDoc} 6: its {@code TIMESTAMP} keeps microseconds (S181, A7, 2026-11-10). */
     @Override
     public int timestampColumnDigits() {
@@ -888,7 +894,8 @@ public class Databricks extends AnsiSqlRenderer {
                 case DOUBLE -> "DOUBLE";
                 case REAL -> "REAL";
                 case BIT -> "BOOLEAN";
-                case TIMESTAMP -> "TIMESTAMP";
+                // the finest (ruling 7): its timestamp, microseconds
+                case TIMESTAMP, TIMESTAMP_FINEST -> "TIMESTAMP";
                 case DATE -> "DATE";
                 case JSON -> "JSON";
                 case VARCHAR -> "STRING";

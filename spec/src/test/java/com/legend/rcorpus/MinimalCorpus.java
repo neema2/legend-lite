@@ -50,8 +50,8 @@ import java.util.stream.Stream;
  * <li><b>seed + session</b> — one database workspace per test PACKAGE
  *     (the engine's grouping), the package's setups run THROUGH THE
  *     PLATFORM once per session, every raw SQL a body executes recorded
- *     for the referee (the platform's {@link
- *     com.legend.compat.RawSqlBoundary} ledger); a test that carries
+ *     for the referee (the platform's raw-SQL
+ *     ledger, {@code com.legend.compat.RawLedger}); a test that carries
  *     its own inline data runs on a private workspace;</li>
  * <li><b>run + judge</b> — the PRODUCT's test runner ({@link PureTestRunner},
  *     upstream boundary batch 7a): sessions, setups, the body through the ONE

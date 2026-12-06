@@ -33,13 +33,15 @@ class SystemSqlTextRatchetTest extends SqlTextRatchetTest {
             // test plan's Verdicts -- the planner and the run's text arm read it alike)
             // (moved 2026-11-18, J33: the recognizer is the edge's, SqlTextReferee -- only the SQL-text arm and its run call it)
             all.put("compat/SqlTextReferee.java", 1);
+            // 2026-12-05, the setup-SQL build: the test planner's reader of a test's text written for H2 -- its three sites are
+            // its refusals' words, naming the statement it does not read (a CREATE TABLE IF NOT EXISTS, a DROP without IF
+            // EXISTS, an INSERT ... SELECT); it emits no SQL, it reads text into the product's tree, which the dialect writes;
+            // accepted by the user 2026-12-06, RULINGS item 27 (on claude/c07-wip-z7trsb), "Okay"
+            all.put("testplan/SetupTextReader.java", 3);
         return all;
     }
 
-    /** ({@value #MOVED}) the tests' harness's raw-statement translation, legend-engine's H2 text: a dialect's hook,
-     *  read where it stands since step 9's S3 (2026-11-30). */
-    @Override
-    boolean exempt(String rel) {
-        return super.exempt(rel) || rel.equals("compat/RawSqlBoundary.java");
-    }
+    // (exempt(rel): compat/RawSqlBoundary.java, the tests' harness's raw-statement translation, legend-engine's H2 text,
+    // a dialect's hook read where it stood since step 9's S3, 2026-11-30: deleted with the setup-SQL build, 2026-12-05 -- and no
+    // translation took its place: the test planner reads such a text into the product's tree, testplan.ForeignSql; a shrink)
 }

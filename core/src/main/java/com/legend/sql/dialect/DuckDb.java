@@ -82,6 +82,12 @@ public class DuckDb extends AnsiSqlRenderer {
         return 9;
     }
 
+    /** {@inheritDoc} 9: its TIMESTAMP_NS keeps nanoseconds (ruling 7, 2026-12-05). */
+    @Override
+    public int finestTimestampDigits() {
+        return 9;
+    }
+
     /** {@inheritDoc} 6: its {@code TIMESTAMP} keeps microseconds (measured: a finer digit is cut) (S181, A7, 2026-11-10). */
     @Override
     public int timestampColumnDigits() {
@@ -249,7 +255,7 @@ public class DuckDb extends AnsiSqlRenderer {
      *  (homework §19). */
     @Override
     public String script(java.util.List<String> statements) {
-        return "BEGIN TRANSACTION;\n" + String.join(";\n", statements) + ";\nCOMMIT;";
+        return "BEGIN TRANSACTION;\n" + terminatedEach(statements) + "\nCOMMIT;";
     }
 
     @Override
@@ -493,7 +499,7 @@ public class DuckDb extends AnsiSqlRenderer {
                 case TIMESTAMP -> "TIMESTAMP";
                 case DATE -> "DATE";
                 case TIME -> "TIME";
-                case TIMESTAMP_NS -> "TIMESTAMP_NS";
+                case TIMESTAMP_NS, TIMESTAMP_FINEST -> "TIMESTAMP_NS";
                 case JSON -> "JSON";
                 case VARCHAR -> "VARCHAR";
                 case OTHER, DISTINCT, ARRAY, OBJECT -> throw DdlSpelling.unspelled(p.kind());

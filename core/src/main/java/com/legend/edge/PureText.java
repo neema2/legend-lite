@@ -130,13 +130,12 @@ public final class PureText {
     private static final String ENGINES_TEST_CONNECTION = engineTestConnection("GMT");
 
     /** THE EDGE'S CONNECTION DATA, legend-engine's: its database's session settings, the test connection its object
-     *  references name, and the product's writers. Every compatibility door plans with it -- legend-pure's (PCT's
+     *  references name. Every compatibility door plans with it -- legend-pure's (PCT's
      *  legend-pure run, legend-pure's own tests), the pure/v1 routes, legend-engine's tests (the corpus, PCT's
      *  legend-engine run, a project's service tests) -- and what tells the doors apart is the edition each admits code
      *  in, the type-checker's ({@code TypedQuery.inEdition}, set by the door's admit). Build 4, 2026-12-04: until then
      *  three styles each door implemented (UPSTREAM, PURE_V1, ENGINE_TESTS), which also handed the planner its edition. */
-    public static final PlanStyle EDGE_CONNECTION = new PlanStyle(ENGINES_H2_SETTINGS, ENGINES_TEST_CONNECTION,
-            PlanStyle.PRODUCTS);
+    public static final PlanStyle EDGE_CONNECTION = new PlanStyle(ENGINES_H2_SETTINGS, ENGINES_TEST_CONNECTION);
 
     /** legend-engine's connection JSON of its test connection in {@code timeZone}: H2's, the one database legend-engine's
      *  tests declare (whatever database a lane runs on, the connection the tests declare is the one a reference names). */

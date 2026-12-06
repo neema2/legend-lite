@@ -219,7 +219,9 @@ final class Overloads {
         }
         String fqn = nc.callee().qualifiedName();
         String sql = null;
-        if ((com.legend.compiler.element.type.PlatformTypes.EXECUTE_IN_DB.equals(fqn)
+        // executeInDb or legend-engine's own (ruling 7): one effect, by its overloads' ids
+        if ((com.legend.builtin.NativeFn.Effect.of(nc.callee().id()).orElse(null)
+                        == com.legend.builtin.NativeFn.Effect.EXECUTE_IN_DB
                     || com.legend.compiler.element.type.PlatformTypes.EXECUTE_IN_DB_TO_TDS.equals(fqn))
                 && !nc.args().isEmpty()
                 && nc.args().get(0) instanceof

@@ -1,0 +1,21 @@
+database MariaDB, the build's test planner (ForeignSql)
+tests 428: setup ran clean 387, and every touched table stored as H2 stores it 77
+raw sends 119847: refused by name 0, failed 330 (H2 failed 0)
+distinct raw statements 2057 (worst outcome over every send): {OK=2018, FAILED=39}
+the product's own statements refused or failed: 2
+tables compared (per test): {differs=1004, equal=13570, gone on both=37, missing here=59}
+elapsed 81121 ms
+blind spots: a table a now() call filled (DATA_WITH_TIMESTAMPS_KEYS) is compared by its row count alone; a REAL is compared as a Java float (its floatValue), so two databases' REALs that differ past a float's digits read as equal
+
+refusals and failures by kind (count of sends):
+   285  failed: (conn=N) Incorrect table name '…'
+        e.g. drop table if exists BiTemporalProductClassificationTableWithBusinessSnapshotMilestoning
+            written: Drop table if exists "BiTemporalProductClassificationTableWithBusinessSnapshotMilestoning";
+    43  failed: (conn=N) Table '…' doesn't exist
+        e.g. insert into bridgeTable (tradeId, productId) values ('1', 30)
+            written: INSERT INTO "bridgeTable" ("tradeId", "productId") VALUES ('1', 30);
+     2  [product] (conn=N) Specified key was too long; max key length is N bytes
+        e.g. Create Table bridgeTable(productId INTEGER NOT NULL, tradeId VARCHAR(1000) NOT NULL, PRIMARY KEY(productId,tradeId));
+     2  failed: (conn=N) Table '…' already exists
+        e.g. Create Table PersonSet (ID INT, lastName VARCHAR(200), FirmID INT,orgName VARCHAR(200))
+            written: Create Table "PersonSet"("ID" INT NULL, "lastName" VARCHAR(200) NULL, "FirmID" INT NULL, "orgName" VARCHAR(200) NULL);

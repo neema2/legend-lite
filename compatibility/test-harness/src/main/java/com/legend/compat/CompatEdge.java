@@ -6,7 +6,6 @@ package com.legend.compat;
 import com.legend.executionplan.DataRef;
 import com.legend.executionplan.DataStores;
 import com.legend.executionplan.ExecutionPlan;
-import com.legend.compat.RawSqlBoundary;
 import com.legend.testexecutionplan.Edge;
 import com.legend.testexecutionplan.Extension;
 

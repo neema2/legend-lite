@@ -1,0 +1,332 @@
+diff --git a/core/src/main/java/com/legend/setup/RowLoad.java b/core/src/main/java/com/legend/setup/RowLoad.java
+index 45af6955..84aa21e7 100644
+--- a/core/src/main/java/com/legend/setup/RowLoad.java
++++ b/core/src/main/java/com/legend/setup/RowLoad.java
+@@ -218,7 +218,8 @@ public record RowLoad(@Nullable String schema, String table, com.legend.sql.Name
+                     && p.kind() != SqlDdl.ColumnType.Kind.TIMESTAMP_NS)) {
+                 continue;
+             }
+-            int kept = p.kind() == SqlDdl.ColumnType.Kind.TIMESTAMP_NS ? 9 : dialect.timestampColumnDigits();
++            int kept = p.kind() == SqlDdl.ColumnType.Kind.TIMESTAMP_NS ? dialect.nanosecondColumnDigits()
++                    : dialect.timestampColumnDigits();
+             for (List<String> row : rows) {
+                 String text = row.get(c);
+                 if (text == null || !DATE_TIME.matcher(text.strip()).matches()) {
+diff --git a/core/src/main/java/com/legend/sql/dialect/MariaDb.java b/core/src/main/java/com/legend/sql/dialect/MariaDb.java
+index 8ba2ac93..19e44703 100644
+--- a/core/src/main/java/com/legend/sql/dialect/MariaDb.java
++++ b/core/src/main/java/com/legend/sql/dialect/MariaDb.java
+@@ -218,6 +218,12 @@ public class MariaDb extends AnsiSqlRenderer {
+                 + " legend_element JSON PATH '$')) AS legend_payload");
+     }
+ 
++    /** {@inheritDoc} 6: a nanosecond column is its finest date-time, microseconds (the value-level form, 2026-12-05). */
++    @Override
++    public int nanosecondColumnDigits() {
++        return 6;
++    }
++
+     /** {@inheritDoc} 6: its date-time column is a {@code DATETIME(6)} (S181, A7, 2026-11-10). */
+     @Override
+     public int timestampColumnDigits() {
+@@ -3586,7 +3592,8 @@ public class MariaDb extends AnsiSqlRenderer {
+                 case DATE -> "DATE";
+                 case TIME -> "TIME(6)";
+                 // a nanosecond timestamp column: MariaDB's DATETIME keeps microseconds
+-                case TIMESTAMP_NS -> throw new DialectCapability("a TIMESTAMP_NS column: MariaDB keeps microseconds");
++                // its finest date-time, microseconds: a value of more digits is refused, never cut (nanosecondColumnDigits)
++                case TIMESTAMP_NS -> "DATETIME(6)";
+                 case JSON, VARCHAR, OTHER, DISTINCT, ARRAY, OBJECT -> "LONGTEXT";
+             };
+             case com.legend.sql.SqlDdl.ColumnType.Sized z -> z.kind().toUpperCase(Locale.ROOT).contains("BINARY")
+diff --git a/core/src/main/java/com/legend/sql/dialect/Postgres.java b/core/src/main/java/com/legend/sql/dialect/Postgres.java
+index 45b05fdb..1b21b799 100644
+--- a/core/src/main/java/com/legend/sql/dialect/Postgres.java
++++ b/core/src/main/java/com/legend/sql/dialect/Postgres.java
+@@ -88,6 +88,12 @@ public class Postgres extends AnsiSqlRenderer {
+         return 6;
+     }
+ 
++    /** {@inheritDoc} 6: a nanosecond column is its finest date-time, microseconds (the value-level form, 2026-12-05). */
++    @Override
++    public int nanosecondColumnDigits() {
++        return 6;
++    }
++
+     /** {@inheritDoc} 6: its {@code TIMESTAMP} keeps microseconds and rounds a finer digit (S181, A7, 2026-11-10). */
+     @Override
+     public int timestampColumnDigits() {
+@@ -2652,7 +2658,8 @@ public class Postgres extends AnsiSqlRenderer {
+                 case DATE -> "DATE";
+                 case TIME -> "TIME";
+                 // a nanosecond timestamp column: Postgres's timestamps keep microseconds (the nanosecond leg's wall)
+-                case TIMESTAMP_NS -> throw new DialectCapability("a TIMESTAMP_NS column: Postgres keeps microseconds");
++                // its finest date-time, microseconds: a value of more digits is refused, never cut (nanosecondColumnDigits)
++                case TIMESTAMP_NS -> "TIMESTAMP";
+                 case JSON -> "JSONB";
+                 case VARCHAR -> "VARCHAR";
+                 case OTHER, DISTINCT, ARRAY, OBJECT -> throw DdlSpelling.unspelled(p.kind());
+diff --git a/core/src/main/java/com/legend/sql/dialect/SqlDialect.java b/core/src/main/java/com/legend/sql/dialect/SqlDialect.java
+index bf8220ee..2cf0f8aa 100644
+--- a/core/src/main/java/com/legend/sql/dialect/SqlDialect.java
++++ b/core/src/main/java/com/legend/sql/dialect/SqlDialect.java
+@@ -58,6 +58,14 @@ public interface SqlDialect {
+      *  states its own, measured. */
+     int timestampColumnDigits();
+ 
++    /** The digits of a second a {@code TIMESTAMP_NS} column keeps, as this dialect's DDL declares one: nine where the
++     *  database has a nanosecond type; a database whose finest date-time keeps microseconds declares the column as that
++     *  type and keeps six, and a known value of more is refused at planning, never cut (S181 applied to VALUES: the
++     *  setup-SQL build's value-level form, 2026-12-05, MEASURED, NOT LANDED). */
++    default int nanosecondColumnDigits() {
++        return 9;
++    }
++
+     /**
+      * How a raise this dialect keeps in the SESSION is read back after a statement fails (C2, 2026-11-12, D4: the charter's
+      * A3(c), "declared error read-back"): where this database's errors cannot carry a raise's text (MariaDB's and MySQL's:
+diff --git a/pct/setup_replay/SetupReplay.java b/pct/setup_replay/SetupReplay.java
+index f0ed41a2..ae6817d2 100644
+--- a/pct/setup_replay/SetupReplay.java
++++ b/pct/setup_replay/SetupReplay.java
+@@ -102,6 +102,7 @@ public final class SetupReplay {
+             tests++;
+             String firstFailure = null;
+             Set<String> touched = new LinkedHashSet<>();
++            ForeignSql.Created created = new ForeignSql.Created();
+             for (Line l : e.getValue()) {
+                 boolean product = l.site().startsWith("product");
+                 boolean refOk = execute(ref, l.sql());
+@@ -125,7 +126,7 @@ public final class SetupReplay {
+                         }
+                         text = tree instanceof SqlDdl d ? dialect.render(d) : dialect.render((SqlDml) tree);
+                     } else {
+-                        text = ForeignSql.sent(l.sql(), l.writtenFor(), planType, dialect);
++                        text = ForeignSql.sent(l.sql(), l.writtenFor(), planType, dialect, created);
+                     }
+                 } catch (RuntimeException r) {
+                     text = null;
+diff --git a/test-runner/src/main/java/com/legend/testplan/EffectPlanner.java b/test-runner/src/main/java/com/legend/testplan/EffectPlanner.java
+index 80e1a411..2504d273 100644
+--- a/test-runner/src/main/java/com/legend/testplan/EffectPlanner.java
++++ b/test-runner/src/main/java/com/legend/testplan/EffectPlanner.java
+@@ -91,7 +91,8 @@ public final class EffectPlanner {
+      *  statements before it ({@code body}: a raw statement's connection argument, bound by a let, names the language
+      *  it is written in); {@code target}: the database the body's plan runs on, its target's (plan data). */
+     public static List<Statement> statements(TypedNativeCall call, List<String> values,
+-            List<TypedSpec> body, PlanEnv env, com.legend.executionplan.DatabaseType target) {
++            List<TypedSpec> body, PlanEnv env, com.legend.executionplan.DatabaseType target,
++            ForeignSql.Created created) {
+         return switch (effectOf(call)) {
+             case EXECUTE_IN_DB -> {
+                 // the database its connection declares (decision D2, lets bound): every corpus call's reads, measured
+@@ -103,7 +104,7 @@ public final class EffectPlanner {
+                 // The ledger records each as authored, the text the referee's H2 runs
+                 List<Statement> out = new ArrayList<>();
+                 for (String stmt : RawSql.splitStatements(values.get(0))) {
+-                    out.add(new Statement(ForeignSql.sent(stmt, writtenFor, target, env.writtenIn()), stmt, false));
++                    out.add(new Statement(ForeignSql.sent(stmt, writtenFor, target, env.writtenIn(), created), stmt, false));
+                 }
+                 yield out;
+             }
+diff --git a/test-runner/src/main/java/com/legend/testplan/ForeignSql.java b/test-runner/src/main/java/com/legend/testplan/ForeignSql.java
+index 93498151..3af299cc 100644
+--- a/test-runner/src/main/java/com/legend/testplan/ForeignSql.java
++++ b/test-runner/src/main/java/com/legend/testplan/ForeignSql.java
+@@ -61,13 +61,150 @@ final class ForeignSql {
+     /** {@code statement} as the plan on {@code target} sends it, written by {@code dialect} where it is read. */
+     static String sent(String statement, String writtenFor, com.legend.executionplan.DatabaseType target,
+             SqlDialect dialect) {
++        return sent(statement, writtenFor, target, dialect, new Created());
++    }
++
++    /** As {@link #sent(String, String, com.legend.executionplan.DatabaseType, SqlDialect)}, the script's earlier tables
++     *  in {@code created}: a value finer than its nanosecond column keeps on {@code dialect} is refused (S181 on
++     *  VALUES: the value-level form, MEASURED, NOT LANDED, 2026-12-05). */
++    static String sent(String statement, String writtenFor, com.legend.executionplan.DatabaseType target,
++            SqlDialect dialect, Created created) {
+         Object tree = tree(statement, writtenFor, target);
+-        return tree == null ? statement : written(tree, dialect);
++        if (tree == null) {
++            return statement;
++        }
++        if (ENGINE) {
++            // THE ENGINE FORM (the user's ruling of 2026-12-05, item 7: legend-engine's edition sends the value whole,
++            // and the database holds it as it does; MEASURED, NOT LANDED -- in the build, the type-checker would make
++            // the call legend-engine's own executeInDb, and this proxy stands for that function's meaning)
++            return written(tree, dialect);
++        }
++        if (!MARKS) {
++            created.see(tree, dialect);
++            return written(tree, dialect);
++        }
++        // THE MARKED-TABLES FORM (MEASURED, NOT LANDED, 2026-12-05): a statement S181 refuses marks the table it
++        // writes and the rest of the setup runs; a later write to a marked table is not sent; a re-creation clears the
++        // mark. The proxy for "a test that reads a marked table is refused by name": the marked table is DROPPED, so a
++        // reading test fails ("does not exist") and a test that reads none runs as usual.
++        switch (tree) {
++            case SqlDdl.CreateTable ct -> MARKED.remove(Created.key(ct.schema(), ct.table()));
++            case SqlDml.InsertValues iv when MARKED.contains(Created.key(iv.schema(), iv.table())) -> {
++                System.err.println("[value-form] not sent, marked " + Created.key(iv.schema(), iv.table()));
++                return "SELECT 1";
++            }
++            case SqlDml.DeleteAll d when MARKED.contains(Created.key(d.schema(), d.table())) -> {
++                return "SELECT 1";
++            }
++            default -> {
++            }
++        }
++        try {
++            created.see(tree, dialect);
++        } catch (com.legend.error.DataError refused) {
++            SqlDml.InsertValues iv = (SqlDml.InsertValues) tree;
++            String k = Created.key(iv.schema(), iv.table());
++            MARKED.add(k);
++            System.err.println("[value-form] marked " + k + ": " + refused.getMessage());
++            return dialect.render(new SqlDdl.DropTable(iv.schema(), iv.table(), iv.quoting()));
++        }
++        return written(tree, dialect);
++    }
++
++    /** The marked-tables form's switch and marks (an experiment: -Dlegend.valueform=marks). */
++    private static final boolean MARKS = "marks".equals(System.getProperty("legend.valueform"));
++    private static final boolean ENGINE = "engine".equals(System.getProperty("legend.valueform"));
++    private static final java.util.Set<String> MARKED = java.util.Collections.synchronizedSet(new java.util.HashSet<>());
++
++    /** The columns the script's statements so far created, by table (H2's names: case-insensitive): the nanosecond
++     *  columns a later INSERT's value is checked against (the value-level form, MEASURED, NOT LANDED). */
++    static final class Created {
++        // the experiment's registry spans programs, as the session's tables do: a table one setup creates and another
++        // fills (retrieveDateWithTimeZone fills createTablesAndFillDb's tradeTable) is checked all the same
++        private static final java.util.Map<String, List<String>> columns =
++                java.util.Collections.synchronizedMap(new java.util.HashMap<>());
++        private static final java.util.Map<String, java.util.Set<String>> nanos =
++                java.util.Collections.synchronizedMap(new java.util.HashMap<>());
++
++        static String key(@com.legend.base.Nullable String schema, String table) {
++            return ((schema == null ? "" : schema + ".") + table).toUpperCase(java.util.Locale.ROOT);
++        }
++
++        void see(Object tree, SqlDialect dialect) {
++            switch (tree) {
++                case SqlDdl.CreateTable ct -> {
++                    String k = key(ct.schema(), ct.table());
++                    List<String> names = new ArrayList<>();
++                    java.util.Set<String> ns = new java.util.HashSet<>();
++                    for (SqlDdl.Column c : ct.columns()) {
++                        String n = c.name().toUpperCase(java.util.Locale.ROOT);
++                        names.add(n);
++                        if (c.type() instanceof SqlDdl.ColumnType.Plain p
++                                && p.kind() == SqlDdl.ColumnType.Kind.TIMESTAMP_NS) {
++                            ns.add(n);
++                        }
++                    }
++                    columns.put(k, names);
++                    nanos.put(k, ns);
++                }
++                case SqlDdl.DropTable dt -> {
++                    columns.remove(key(dt.schema(), dt.table()));
++                    nanos.remove(key(dt.schema(), dt.table()));
++                }
++                case SqlDml.InsertValues iv -> check(iv, dialect);
++                default -> {
++                }
++            }
++        }
++
++        private void check(SqlDml.InsertValues iv, SqlDialect dialect) {
++            String k = key(iv.schema(), iv.table());
++            List<String> names = iv.columns().isEmpty() ? columns.get(k)
++                    : iv.columns().stream().map(c -> c.toUpperCase(java.util.Locale.ROOT)).toList();
++            java.util.Set<String> ns = nanos.get(k);
++            int kept = dialect.nanosecondColumnDigits();
++            for (List<com.legend.sql.SqlExpr> row : iv.rows()) {
++                for (int i = 0; i < row.size(); i++) {
++                    if (!(row.get(i) instanceof com.legend.sql.SqlExpr.StringLit s) || !ISO.matcher(s.value()).matches()) {
++                        continue;
++                    }
++                    int digits = fractionDigits(s.value());
++                    if (digits <= 6) {
++                        continue;
++                    }
++                    if (ns == null || names == null || i >= names.size()) {
++                        // a table no statement of this script created: its column's kind is unknown here
++                        System.err.println("[value-form] unchecked " + k + " '" + s.value() + "'");
++                        continue;
++                    }
++                    if (ns.contains(names.get(i)) && digits > kept) {
++                        throw new com.legend.error.DataError("the table " + k + "'s column " + names.get(i)
++                                + " is TIMESTAMP_NS, which keeps " + kept + " fraction digits on "
++                                + dialect.getClass().getSimpleName() + ", and its data holds '" + s.value() + "', of "
++                                + digits + ": refused, never cut (S181)");
++                    }
++                }
++            }
++        }
++
++        private static final java.util.regex.Pattern ISO = java.util.regex.Pattern.compile(
++                "\\d{4}-\\d{2}-\\d{2}[ T]\\d{2}:\\d{2}:\\d{2}\\.\\d{1,9}");
++
++        private static int fractionDigits(String iso) {
++            int dot = iso.lastIndexOf('.');
++            int end = iso.length();
++            while (end > dot + 1 && iso.charAt(end - 1) == '0') {
++                end--;
++            }
++            return end - dot - 1;
++        }
+     }
+ 
+     /** A setup's steps as the plan on {@code target} carries them: each statement of a foreign author's text read into
+      *  its tree step ({@link CsvSeed.Step.Schema}, {@link CsvSeed.Step.Clear}, {@link CsvSeed.Step.Values}). */
+-    static List<CsvSeed.Step> steps(List<CsvSeed.Step> steps, com.legend.executionplan.DatabaseType target) {
++    static List<CsvSeed.Step> steps(List<CsvSeed.Step> steps, com.legend.executionplan.DatabaseType target,
++            SqlDialect dialect) {
++        Created created = new Created();
+         List<CsvSeed.Step> out = new ArrayList<>(steps.size());
+         for (CsvSeed.Step step : steps) {
+             if (!(step instanceof CsvSeed.Step.Sql sql) || sql.writtenFor() == null
+@@ -77,6 +214,9 @@ final class ForeignSql {
+             }
+             for (String statement : com.legend.sql.RawSql.splitStatements(sql.text())) {
+                 Object tree = tree(statement, sql.writtenFor(), target);
++                if (tree != null && !ENGINE) {
++                    created.see(tree, dialect);
++                }
+                 out.add(switch (tree) {
+                     case SqlDdl d -> new CsvSeed.Step.Schema(d);
+                     case SqlDml.DeleteAll d -> new CsvSeed.Step.Clear(d);
+diff --git a/test-runner/src/main/java/com/legend/testplan/TestKinds.java b/test-runner/src/main/java/com/legend/testplan/TestKinds.java
+index 1880c71a..8d49be1f 100644
+--- a/test-runner/src/main/java/com/legend/testplan/TestKinds.java
++++ b/test-runner/src/main/java/com/legend/testplan/TestKinds.java
+@@ -427,7 +427,7 @@ final class TestKinds implements ProgramKinds {
+         Seeded planned = generated.computeIfAbsent(sources, s -> {
+             // a connection's setup SQL written for another database than the plan's: read into the tree (ForeignSql)
+             List<CsvSeed.Step> steps = ForeignSql.steps(com.legend.planner.LoadPlanner.statementSeeds(statement,
+-                    program.runtime(), ctx, program.dialect()), program.target().database().type());
++                    program.runtime(), ctx, program.dialect()), program.target().database().type(), program.dialect());
+             com.legend.setup.LoadSteps load = CsvSeed.planned(steps, program.dialect());
+             // the referee's copy, made from the same steps when an edge asks for it (step 9's S7, 2026-11-30)
+             return new Seeded(load, RefereeCopy.of(steps, load));
+@@ -453,6 +453,10 @@ final class TestKinds implements ProgramKinds {
+ 
+     /** The effect {@code statement}'s statements added to the open script; the script closed and the effect's answer
+      *  placed where it is the program's last statement. */
++    /** The value-level form's experiment (MEASURED, NOT LANDED, 2026-12-05): each program's created columns. */
++    private static final java.util.Map<ProgramState, ForeignSql.Created> CREATED =
++            java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
++
+     private void effect(ProgramState program, int index, TypedSpec statement, boolean last) {
+         List<TypedSpec> body = program.query().body();
+         if (statement instanceof TypedLet let && !last
+@@ -526,7 +530,8 @@ final class TestKinds implements ProgramKinds {
+             // load (B1, 2026-11-11, census M7-seed STAYING: as a load they lost the script's transaction bracket and
+             // abort, its ledger on failure and the B8 refusal -- the M1 correctness audit's C3, 2026-11-09)
+             script.addAll(EffectPlanner.statements(e.call(), values, e.body(),
+-                    e.env().withDialect(program.dialect()), program.target().database().type()));
++                    e.env().withDialect(program.dialect()), program.target().database().type(),
++                    CREATED.computeIfAbsent(program, p -> new ForeignSql.Created())));
+         }
+         if (last) {
+             close(program);

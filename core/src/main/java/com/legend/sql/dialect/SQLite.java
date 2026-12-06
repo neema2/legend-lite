@@ -174,6 +174,12 @@ public class SQLite extends AnsiSqlRenderer {
         return 9;
     }
 
+    /** {@inheritDoc} 9: its date-time is ISO text, nine digits checked (ruling 7, 2026-12-05). */
+    @Override
+    public int finestTimestampDigits() {
+        return 9;
+    }
+
     /** {@inheritDoc} 9: a date-time column is TEXT, every digit kept (S181, A7, 2026-11-10). */
     @Override
     public int timestampColumnDigits() {
@@ -3365,22 +3371,27 @@ public class SQLite extends AnsiSqlRenderer {
                 : delimited(schema + "." + table);
     }
 
-    /** A schema names no object of its own ({@link #tableName}): its creation and its drop are no statement. */
+    /** A schema names no object of its own ({@link #tableName}): its creation is no statement, and its drop is refused
+     *  by name -- a dropped schema's tables are every table whose name it prefixes, which no one statement of SQLite's
+     *  drops (the setup-SQL build, 2026-12-05: until then no statement either, and the tables outlived the drop). */
     @Override
     public String render(com.legend.sql.SqlDdl ddl) {
         com.legend.base.RunScope.planning("render a statement");
         return switch (ddl) {
             case com.legend.sql.SqlDdl.CreateSchema cs -> "SELECT 1;";
-            case com.legend.sql.SqlDdl.DropSchema ds -> "SELECT 1;";
+            case com.legend.sql.SqlDdl.DropSchema ds -> throw new DialectCapability("DROP SCHEMA " + ds.schema()
+                    + " ... CASCADE reached SQLite, whose schema is a prefix of its tables' names: the tables it would"
+                    + " drop are no one statement's, and none is left behind silently");
             case com.legend.sql.SqlDdl.CreateTable ct -> {
                 StringBuilder sb = new StringBuilder(ct.temporary() ? "Create Temporary Table " : "Create Table ")
                         .append(qualified(ct.schema(), ct.table(), ct.quoting())).append("(");
                 List<String> keys = new ArrayList<>();
                 for (int i = 0; i < ct.columns().size(); i++) {
                     com.legend.sql.SqlDdl.Column col = ct.columns().get(i);
-                    sb.append(i > 0 ? ", " : "").append(ddlIdentifier(col.name(), col.declaredQuoted())).append(' ')
-                            .append(ddlType(col.type()))
-                            .append(col.primaryKey() || col.notNull() ? " NOT NULL" : " NULL");
+                    String name = ddlIdentifier(col.name(), col.declaredQuoted());
+                    sb.append(i > 0 ? ", " : "").append(name).append(' ').append(ddlType(col.type()))
+                            .append(col.primaryKey() || col.notNull() ? " NOT NULL" : " NULL")
+                            .append(isoCheck(name, col.type()));
                     if (col.primaryKey()) {
                         keys.add(ddlKeyIdentifier(col.name(), col.declaredQuoted()));
                     }
@@ -3392,6 +3403,24 @@ public class SQLite extends AnsiSqlRenderer {
             }
             case com.legend.sql.SqlDdl.DropTable dt ->
                     "Drop table if exists " + qualified(dt.schema(), dt.table(), dt.quoting()) + ";";
+        };
+    }
+
+    /** A date's or a date-time's column holds its ISO text (dateLit, timestampLit), the form whose texts compare as
+     *  the values compare: any other text is refused where it is stored, by a check the database names, never kept to
+     *  be compared wrongly later (the setup-SQL build, 2026-12-05: legend-engine's setup text writes '2015-8-15' where
+     *  H2 reads a date; SQLite kept the text). Empty for every other column. */
+    private static String isoCheck(String name, com.legend.sql.SqlDdl.ColumnType type) {
+        if (!(type instanceof com.legend.sql.SqlDdl.ColumnType.Plain p)) {
+            return "";
+        }
+        String day = "[0-9][0-9][0-9][0-9]-[0-1][0-9]-[0-3][0-9]";
+        return switch (p.kind()) {
+            case DATE -> " CHECK (" + name + " IS NULL OR " + name + " GLOB '" + day + "')";
+            case TIMESTAMP, TIMESTAMP_NS, TIMESTAMP_FINEST -> " CHECK (" + name + " IS NULL OR " + name + " GLOB '" + day
+                    + " [0-2][0-9]:[0-5][0-9]:[0-5][0-9]*')";
+            case BIGINT, SMALLINT, TINYINT, INTEGER, FLOAT, DOUBLE, REAL, BIT, TIME, JSON, VARCHAR, OTHER, DISTINCT,
+                 ARRAY, OBJECT -> "";
         };
     }
 
@@ -3454,7 +3483,7 @@ public class SQLite extends AnsiSqlRenderer {
             case com.legend.sql.SqlDdl.ColumnType.Plain p -> switch (p.kind()) {
                 case BIGINT, SMALLINT, TINYINT, INTEGER, BIT -> "INTEGER";
                 case FLOAT, DOUBLE, REAL -> "REAL";
-                case TIMESTAMP, DATE, TIME, TIMESTAMP_NS, JSON, VARCHAR, OTHER, DISTINCT, ARRAY, OBJECT -> "TEXT";
+                case TIMESTAMP, DATE, TIME, TIMESTAMP_NS, TIMESTAMP_FINEST, JSON, VARCHAR, OTHER, DISTINCT, ARRAY, OBJECT -> "TEXT";
             };
             case com.legend.sql.SqlDdl.ColumnType.Sized z -> z.kind().toUpperCase(Locale.ROOT).contains("BINARY")
                     ? "BLOB" : "TEXT";

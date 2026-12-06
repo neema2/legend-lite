@@ -542,8 +542,7 @@ public final class BodyDriver {
         m.put(com.legend.builtin.NativeFn.Effect.LOAD_CSV_TO_DB_TABLE.fqn(), BodyDriver::effectIsAPlanStep);
         m.put(com.legend.builtin.NativeFn.Effect.SET_UP_DATA_SQLS.fqn(), SeedSqlForms::assertForm);
         m.put(com.legend.compiler.element.type.PlatformTypes.SET_UP_DATA_SQLS_V2, SeedSqlForms::assertForm);
-        m.put(com.legend.builtin.NativeFn.Effect.PRINT.fqn(),
-                (body, nc, env) -> new TypedSide.Scalar(null, "String"));
+        m.put(com.legend.builtin.NativeFn.Effect.PRINT.fqn(), (body, nc, env) -> new TypedSide.Scalar(null, "String"));
         // debug output: a NO-OP — the argument is NEVER evaluated (it may be an
         // unlowerable diagnostic); engine parity is the statement's inertness
         m.put(com.legend.builtin.NativeFn.Effect.PRINTLN.fqn(),
@@ -636,7 +635,10 @@ public final class BodyDriver {
             case com.legend.planner.Prepared.Planned p ->
                     throw new IllegalStateException("a planned body is run through its plan, never answered");
             case com.legend.planner.Prepared.Effect e -> {
-                EffectRoutine arm = EFFECT_ARMS.get(e.call().callee().qualifiedName());
+                // by the effect the call is (legend-engine's executeInDb is executeInDb's effect: ruling 7; the
+                // confirming audit, keyed by NativeFn.Effect.of, never by a name)
+                EffectRoutine arm = EFFECT_ARMS.get(com.legend.builtin.NativeFn.Effect.of(e.call().callee().id())
+                        .map(com.legend.builtin.NativeFn.Effect::fqn).orElse(""));
                 if (arm == null) {
                     throw new com.legend.error.NotImplementedException(
                             "catalog says '" + e.call().callee().qualifiedName()

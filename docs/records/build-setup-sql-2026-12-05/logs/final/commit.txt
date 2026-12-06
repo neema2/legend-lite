@@ -1,0 +1,1 @@
+b68fc3490 Setup-SQL build, part 9c: the reader reads a column's date-time kind by looking ahead, no mutable field (SystemCodeShapeGuardrailTest)

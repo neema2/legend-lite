@@ -19,7 +19,13 @@ package(default_visibility = ["//visibility:private"])
 
 # the packages that build on the test runner's libraries: the core's guards and edge tests (which judge and run them
 # until step 9's S6 splits the guards) and compatibility's two (legend-engine projects' own tests, the tests' harness)
-_USERS = ["//compatibility/test-harness:__pkg__", "//compatibility/test-runner:__pkg__", "//core:__pkg__"]
+_USERS = [
+    "//compatibility/test-harness:__pkg__",
+    "//compatibility/test-runner:__pkg__",
+    "//core:__pkg__",
+    # the setup-SQL build's replay measurement (//pct:setup_replay, 2026-12-05) reaches the test planner's ForeignSql
+    "//pct:__pkg__",
+]
 
 # the test runner's sources, as the source guards read them (SourceFiles): its own guard target's, with the core's
 # (:runner_sources), and compatibility's, with the core's and its own (//compatibility/test-runner:system_sources);

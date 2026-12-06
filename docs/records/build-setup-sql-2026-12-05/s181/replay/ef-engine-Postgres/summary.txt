@@ -1,0 +1,15 @@
+database Postgres, the build's test planner (ForeignSql)
+tests 428: setup ran clean 418, and every touched table stored as H2 stores it 85
+raw sends 119847: refused by name 0, failed 34 (H2 failed 0)
+distinct raw statements 2057 (worst outcome over every send): {OK=2033, FAILED=24}
+the product's own statements refused or failed: 0
+tables compared (per test): {differs=1004, equal=13629, gone on both=37}
+elapsed 37030 ms
+
+refusals and failures by kind (count of sends):
+    24  failed: ERROR: column "…" of relation "…" does not exist
+        e.g. insert into Currency (contractId,  Value) values (1, 'EUR')
+            written: INSERT INTO currency (contractid, value) VALUES (1, 'EUR');
+    10  failed: ERROR: column "…" is of type boolean but expression is of type integer
+        e.g. insert into personTable (id, firstName, lastName, active) values (1, 'F1', 'L1', 0)
+            written: INSERT INTO persontable (id, firstname, lastname, active) VALUES (1, 'F1', 'L1', 0);

@@ -6,8 +6,10 @@
 # AppealRun, the hearing it opens, the referee's SPI and its raw-SQL ledger), the recorder
 # a harness hands the test planner (CompatEdge) and its records, the plan's codec for all of them (registered through
 # META-INF/services), the SQL-text assert recognised at the door (SqlTextAtTheDoor, SqlTextVerdicts, SqlTextReferee;
-# the one-seam program's build 1, 2026-12-04: until then the old arm, EdgeEngineTestText) and the tests'
-# render target (HarnessText: the edge's styles with the corpus's DuckDB and Postgres hooks). Only the harnesses that run
+# the one-seam program's build 1, 2026-12-04: until then the old arm, EdgeEngineTestText). (The tests' render target,
+# HarnessText -- the edge's styles with the corpus's DuckDB and Postgres hooks -- and its translator, RawSqlBoundary: gone
+# with the setup-SQL build, 2026-12-05: a test's text written for H2 is read into the product's tree by the test planner,
+# testplan.ForeignSql, where its lane runs elsewhere.) Only the harnesses that run
 # under the compatibility rules take it (core's edge tests, the corpus, the PCT lanes), and no shipped artifact can. A
 # lane that decodes a plan holding the edge's records needs this jar on its classpath.
 
@@ -16,8 +18,7 @@ load("//tools/guards:defs.bzl", "guards_package")
 
 package(default_visibility = ["//visibility:private"])
 
-# the sources the core's source guards read (SourceFiles; //core:guardrails_sources holds them with the core's), and
-# the one file two guards read by path (the scan-order pass's installer, HarnessText.DuckDb)
+# the sources the core's source guards read (SourceFiles; //core:guardrails_sources holds them with the core's)
 filegroup(
     name = "srcs",
     testonly = True,

@@ -290,7 +290,8 @@ public final class OrderedAsserts {
         }
         if (s instanceof TypedNativeCall c) {
             String fqn = c.callee().qualifiedName();
-            if (fqn.equals(com.legend.builtin.Pure.EXECUTE_IN_DB__STRING_1__CONN_1.qualifiedName())
+            // executeInDb by its effect, so legend-engine's own (ruling 7) is one too (the final audit, 2026-12-06)
+            if (NativeFn.Effect.of(c.callee().id()).orElse(null) == NativeFn.Effect.EXECUTE_IN_DB
                     || fqn.equals(com.legend.builtin.Pure.EXECUTE_IN_DB_TO_TDS__STRING_1__FN_1.qualifiedName())
                     // the test-data generator's texts, in the order it writes them (its tables', then its rows')
                     || fqn.equals(com.legend.builtin.Pure

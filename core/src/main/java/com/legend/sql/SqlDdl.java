@@ -27,9 +27,12 @@ public sealed interface SqlDdl
          *  declares it (the grammar sizes VARCHAR); a bulk load's staging
          *  columns hold each cell as text before the database casts it. */
         /** {@code TIMESTAMP_NS}: a date-time of nanosecond precision, lite's column type (2026-10-17); a dialect
-         *  whose timestamps keep microseconds refuses it by name. */
+         *  whose timestamps keep microseconds refuses it by name. {@code TIMESTAMP_FINEST}: the database's finest
+         *  date-time, whatever it keeps, a value of more digits held as the database holds it (rounded or cut): the
+         *  column legend-engine's {@code executeInDb} declares where its text declares one finer than a microsecond
+         *  (ruling 7, the user, 2026-12-05; no store and no project declares it). */
         enum Kind { BIGINT, SMALLINT, TINYINT, INTEGER, FLOAT, DOUBLE, REAL, BIT, TIMESTAMP, DATE, TIME,
-            TIMESTAMP_NS, JSON, VARCHAR, OTHER, DISTINCT, ARRAY, OBJECT }
+            TIMESTAMP_NS, TIMESTAMP_FINEST, JSON, VARCHAR, OTHER, DISTINCT, ARRAY, OBJECT }
         record Plain(Kind kind) implements ColumnType {
         }
         /** {@code VARCHAR(n)}, {@code CHAR(n)}, {@code BINARY(n)}, {@code VARBINARY(n)}. */
@@ -72,8 +75,14 @@ public sealed interface SqlDdl
         }
     }
 
-    /** {@code CREATE SCHEMA IF NOT EXISTS schema}; {@code quoted}: the store declared the name quoted. */
-    record CreateSchema(String schema, boolean quoted) implements SqlDdl {
+    /** {@code CREATE SCHEMA [IF NOT EXISTS] schema}; {@code quoted}: the store declared the name quoted;
+     *  {@code ifNotExists}: a schema already there is no error (the platform's own creation always; a statement read
+     *  from a test's setup text as it was written, the setup-SQL build, 2026-12-05). */
+    record CreateSchema(String schema, boolean quoted, boolean ifNotExists) implements SqlDdl {
+        /** The platform's own creation: {@code IF NOT EXISTS}. */
+        public CreateSchema(String schema, boolean quoted) {
+            this(schema, quoted, true);
+        }
     }
 
     /** {@code DROP SCHEMA IF EXISTS schema CASCADE}; {@code quoted} as {@link CreateSchema}'s. */

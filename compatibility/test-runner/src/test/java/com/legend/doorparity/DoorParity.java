@@ -341,8 +341,7 @@ public final class DoorParity {
     private static PlanStyle observed(PlanStyle base, Set<String> product) {
         return new PlanStyle(product.contains(DIALECT) ? PlanStyle.PRODUCT.settings() : base.settings(),
                 product.contains(CONNECTION) ? PlanStyle.PRODUCT.objectReferenceConnection()
-                        : base.objectReferenceConnection(),
-                product.contains(DIALECT) ? PlanStyle.PRODUCT.writers() : base.writers());
+                        : base.objectReferenceConnection());
     }
 
     // (Watched, the door's edition or the product's in its place where the part EDITION was asked for: deleted

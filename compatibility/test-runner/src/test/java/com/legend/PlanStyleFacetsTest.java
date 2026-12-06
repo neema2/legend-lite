@@ -30,8 +30,9 @@ class PlanStyleFacetsTest {
             // the edge's style in the tests' harness's dialects (2026-11-26, the edition program's step 9, slice 2, the
             // orchestrator's ruling): the class PureText.withDialects made (the harness's own, HarnessText.Style, since step 9's S11), which the harness hands the planner where
             // the corpus's two dialect hooks moved from the edge's DuckDB and Postgres to the harness's subclasses of
-            // them. Test tooling (core/src/edge_harness): no style of the product's or the edge's own was added
-            com.legend.compat.HarnessText.HARNESS_CONNECTION);
+            // them. Test tooling (core/src/edge_harness): no style of the product's or the edge's own was added.
+            // (HarnessText.HARNESS_CONNECTION: gone with the setup-SQL build, 2026-12-05, the harness's dialects deleted)
+            com.legend.edge.PureText.EDGE_CONNECTION);
             // (the edge's recorder of one planning call's raise sites' words, K10b of 2026-11-17: deleted 2026-11-20
             // with stage B's B1)
 

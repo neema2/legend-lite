@@ -70,6 +70,9 @@ final class TestKinds implements ProgramKinds {
     private final QueryDoor.Scan scan;
     /** The open script: the effect statements since the last statement of another kind. */
     private final List<EffectPlanner.Statement> script = new ArrayList<>();
+    /** This body's raw setup as its plan carries it, by program (its target and dialect, and the date-time columns its
+     *  read statements declared: ruling 7, ForeignSql.Body). */
+    private final Map<ProgramState, ForeignSql.Body> foreign = new IdentityHashMap<>();
     /** Each effect step this program planned, its segment and ledger texts beside it (M5): beside the plan, never in
      *  it. */
     private final Map<ExecutionPlan.Node, TestDoor.Effect> effects = new IdentityHashMap<>();
@@ -212,8 +215,21 @@ final class TestKinds implements ProgramKinds {
         return extensions.get(handle);
     }
 
+    /** {@code program}'s raw setup, as its plan carries it (ForeignSql.Body), one per program. */
+    private ForeignSql.Body foreign(ProgramState program) {
+        return foreign.computeIfAbsent(program, p -> new ForeignSql.Body(p.target().database().type(), p.dialect()));
+    }
+
     @Override
     public boolean plan(ProgramState program, int index, TypedSpec statement, boolean last) {
+        // a raw read written for neither the plan's database nor H2 is refused by name (invariant 4; the audit of the
+        // setup-SQL build: RawSql.writtenFor read by nobody until then)
+        com.legend.compiler.spec.StatementEffects.reaches(statement, n -> {
+            if (n instanceof com.legend.compiler.spec.typed.TypedRawSqlRelation raw) {
+                ForeignSql.admitRead(raw.writtenFor(), program.target().database().type());
+            }
+            return false;
+        }, program.query().specs(), new java.util.HashMap<>());
         EnumSet<QueryDoor.TestOnly> kinds = scan.kinds(statement);
         kinds.remove(QueryDoor.TestOnly.INLINE_SEEDS);
         kinds.remove(QueryDoor.TestOnly.RUNTIME_SEEDS);
@@ -520,11 +536,13 @@ final class TestKinds implements ProgramKinds {
             return;
         }
         Seeded planned = generated.computeIfAbsent(sources, s -> {
-            List<CsvSeed.Step> steps = com.legend.planner.LoadPlanner.statementSeeds(statement, program.runtime(), ctx,
+            // a connection's setup SQL written for another database than the plan's: read into the tree (ForeignSql)
+            List<CsvSeed.Step> authored = com.legend.planner.LoadPlanner.statementSeeds(statement, program.runtime(), ctx,
                     program.dialect());
-            com.legend.setup.LoadSteps load = CsvSeed.planned(steps, program.dialect());
-            // the referee's copy, made from the same steps when an edge asks for it (step 9's S7, 2026-11-30)
-            return new Seeded(load, RefereeCopy.of(steps, load));
+            com.legend.setup.LoadSteps load = CsvSeed.planned(foreign(program).steps(authored), program.dialect());
+            // the referee's copy, made from the author's steps when an edge asks for it (step 9's S7, 2026-11-30; the
+            // audit of the setup-SQL build, S2: the referee runs the author's H2 text, never lite's reading of it)
+            return new Seeded(load, RefereeCopy.of(authored, load));
         });
         if (planned.steps().isEmpty()) {
             return;
@@ -620,7 +638,7 @@ final class TestKinds implements ProgramKinds {
             // load (B1, 2026-11-11, census M7-seed STAYING: as a load they lost the script's transaction bracket and
             // abort, its ledger on failure and the B8 refusal -- the M1 correctness audit's C3, 2026-11-09)
             script.addAll(EffectPlanner.statements(e.call(), values, e.body(),
-                    e.env().withDialect(program.dialect())));
+                    e.env().withDialect(program.dialect()), foreign(program)));
         }
         if (last) {
             close(program);
@@ -665,8 +683,11 @@ final class TestKinds implements ProgramKinds {
         }
         SqlDialect dialect = program.dialect();
         List<String> executed = script.stream().map(EffectPlanner.Statement::executed).toList();
-        ExecutionPlan.Effect effect = new ExecutionPlan.Effect(new ExecutionPlan.Sql(String.join(";\n", executed)
-                + ";", List.of(), program.target(), null, List.of()), new ExecutionPlan.Effect.Script(executed,
+        // each statement ended by one ';': the dialect's own where it wrote one (a test's setup text read and written by
+        // the dialect, the setup-SQL build), never a second (2026-12-06: it was ';;')
+        ExecutionPlan.Effect effect = new ExecutionPlan.Effect(new ExecutionPlan.Sql(executed.stream()
+                .map(s -> s.endsWith(";") ? s : s + ";").collect(java.util.stream.Collectors.joining("\n")),
+                List.of(), program.target(), null, List.of()), new ExecutionPlan.Effect.Script(executed,
                 dialect.script(executed), dialect.scriptAbort()));
         program.add(effect);
         effects.put(effect, new TestDoor.Effect(script.stream()
