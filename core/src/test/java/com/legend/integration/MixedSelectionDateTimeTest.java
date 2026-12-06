@@ -35,12 +35,10 @@ class MixedSelectionDateTimeTest {
             String answer;
             try (Connection c = backend.open()) {
                 answer = Lean.run(model, q, StorelessRuntime.RUNTIME, c).text();
-            } catch (com.legend.error.DataError cut) {
-                // the cut's own refusal (register S479): it answers nothing, so it cuts nothing
-                continue;
             } catch (com.legend.sql.DialectCapability unwritten) {
                 // a database whose dialect does not write the selection yet (lite's H2: no list encoding for it), by
-                // name; any other refusal fails the test (the round-3 audit's S2)
+                // name; any other refusal fails the test (the round-3 audit's S2), the cut's own refusal (register S479)
+                // too: these values' digits are stated, so a cut refused here would be a defect (the round-4 audit's F4)
                 assertTrue(String.valueOf(unwritten.getMessage()).contains("without a list encoding"),
                         backend.name() + " " + q + " => " + unwritten.getMessage());
                 continue;

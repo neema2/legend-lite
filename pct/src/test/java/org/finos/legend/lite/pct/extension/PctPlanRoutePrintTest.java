@@ -121,6 +121,10 @@ class PctPlanRoutePrintTest {
         // written digits, a Float the double's own (the date-precision spike's round-3 audit, S4, 2026-12-05)
         answers.put("|date(2015, 4, 16, 14, 51, 59.990D)->toString()", "2015-04-16T14:51:59.990+0000");
         answers.put("|date(2015, 4, 16, 14, 51, 59.990)->toString()", "2015-04-16T14:51:59.99+0000");
+        // adjust by a zero amount not written, legend-pure's edition's run-time check (RULINGS.md item 18): the date
+        // itself, at its own digits -- the check's raise states none (the round-4 audit's F2; trimmed, .2, before)
+        answers.put("|%2015-04-15T13:11:11.20+0000->adjust(1 - 1, meta::pure::functions::date::DurationUnit.MILLISECONDS)"
+                + "->cast(@DateTime)->toString()", "2015-04-15T13:11:11.20+0000");
         // a literal under a call or a cast that hands it on: the lowering reads the literal and writes its written
         // text, legend-pure's own; the door does not lift it (it lifted these until the outside audit of slices 3
         // and 4, 2026-11-26, and printed the instant, its written zeros trimmed)

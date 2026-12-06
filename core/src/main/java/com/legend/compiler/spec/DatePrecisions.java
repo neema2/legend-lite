@@ -133,7 +133,10 @@ public final class DatePrecisions {
         return source != null ? fact(source) : OptionalInt.empty();
     }
 
-    private static OptionalInt common(List<TypedSpec> candidates) {
+    private static OptionalInt common(List<TypedSpec> all) {
+        // a branch that only raises answers no value, so it states no digits of the answer (the round-4 audit's F2: the
+        // fail AdjustUnits writes beside adjust, or a match's raise)
+        List<TypedSpec> candidates = all.stream().filter(c -> !raisesOnly(c)).toList();
         if (candidates.isEmpty()) {
             return OptionalInt.empty();
         }
@@ -144,6 +147,12 @@ public final class DatePrecisions {
             }
         }
         return first;
+    }
+
+    private static boolean raisesOnly(TypedSpec c) {
+        return c instanceof TypedNativeCall n && (Pure.AT_ASSERTS_FAIL.contains(n.callee().id())
+                || Pure.AT_LEGEND_LITE_TYPE_RAISE.contains(n.callee().id())
+                || Pure.AT_LEGEND_LITE_ASSERT_RAISE.contains(n.callee().id()));
     }
 
     /** adjust keeps its input's precision; a written unit finer than the input holds, by a non-zero amount, is

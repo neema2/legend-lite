@@ -45,6 +45,26 @@ What changed, by the audit's finding:
   product's raise typed as the slot). Its sentence drops legend-pure's `+0000`: the core writes no compatibility
   spelling (`CompatSpellingGuardTest`).
 
+### Round 4's confirming audit: fixed, and the follow-ups (2026-12-06)
+`audit-ROUND4.md` (branch `claude/c07-wip-z7trsb`, 14af2526): land after fixes. Fixed in the landing freeze, as the
+orchestrator asked: F1 (S480 says a date through a parameter, a let or a StrictDate-typed value is computed in
+legend-pure's edition), F2 (a branch that only raises -- `fail`, `typeRaise`, `assertRaise` -- states no digits in a
+selection, so `adjust(1 - 1, ...)` keeps its date's digits: `PctPlanRoutePrintTest`), F4 (`MixedSelectionDateTimeTest`
+catches no `DataError`). B1: the plan JSON pin behind the characters pin, measured with the ratchet generator
+(`//pct:ratchets`, its output only; no pin edited), numbers in the report.
+Follow-ups, not done (the audit has no F10):
+- **F3.** `WrittenDigits`' message says "after inlining"; facts are also written at the resolver's exit. It labels an
+  internal error as phase TYPE.
+- **F5.** `TypedFrom` and other pass-through wrappers are not in `HeldValues.valuesOf`, so a stated root under `from()`
+  is unknown (from round 3).
+- **F6.** The inserted `fail` counts as a reached verdict (`StatementEffects.callsVerdict`) in a legend-pure-edition
+  test body; no PCT test has the shape (the audit's inference).
+- **F7.** Type `stated`'s memo as `IdentityHashMap`.
+- **F8.** A StrictDate input with `adjust($n, HOURS)`: the raise is cast to TIMESTAMP (the abstract Date) beside a
+  DATE-typed arm. Unrun.
+- **F9.** `DatePrecisionStoredTest`'s `now()` check (`contains("T")`) is weak; a Float second below 0.001 gives 5 digits
+  in lite and compiled legend-pure, 4 interpreted.
+
 ## Round 3 (2026-12-05, after the audit of round 2): the fact on the node
 
 The audit of round 2 (`audit-ROUND2.md`, branch `claude/c07-wip-z7trsb` b468b76e): the separate fact is sound and beats
