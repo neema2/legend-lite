@@ -1527,7 +1527,9 @@ class OneSeamScoreboardTest {
             Map.entry("com.legend.compiler.spec.typed.TypedJudgedAtEdge$Judgment", c(0, 0, 0, 0, 0, 0, 0)),
             Map.entry("com.legend.compiler.spec.typed.TypedPrinted$Print", c(0, 0, 0, 0, 0, 0, 0)),
             Map.entry("com.legend.error.ErrorRecord$Words", c(15, 15, 15, 0, 15, 0, 0)),
-            Map.entry("com.legend.result.ResultSink", c(44, 44, 44, 0, 44, 0, 0)),
+            // DOWN 44 -> 43 (2026-12-06, B1b of the one-edition program, a shrink): Execution.run's overload that took
+            // legend-engine's flags deleted with the flags' carriers past the type-checker
+            Map.entry("com.legend.result.ResultSink", c(43, 43, 43, 0, 43, 0, 0)),
             Map.entry("com.legend.server.LegendHttpServer$Mount", c(1, 1, 1, 0, 0, 1, 2)),
             Map.entry("com.legend.server.LegendHttpServer$Routes", c(3, 3, 3, 0, 0, 3, 2)),
             Map.entry("com.legend.server.LiteV1Api$Models", c(7, 7, 7, 1, 0, 3, 3)),
@@ -1553,11 +1555,13 @@ class OneSeamScoreboardTest {
     // at the measured value is no raise; from here each pin moves up only on the user's word
     // 166 -> 141, 320 -> 310, 317 -> 287, 257 -> 247 (2026-12-06, B1b of the one-edition program: the answers outside a
     // store query written on the typed call by the type-checker; a shrink)
-    static final int RULED_TOTAL = 141;
-    static final int RAW_TOTAL = 310;
-    static final int METHOD_TOTAL = 287;
+    // 141 -> 140, 310 -> 309, 287 -> 286, 247 -> 246 (2026-12-06, B1b: the flags' carriers deleted, one call into
+    // ResultSink with Execution.run's flagged overload; a shrink)
+    static final int RULED_TOTAL = 140;
+    static final int RAW_TOTAL = 309;
+    static final int METHOD_TOTAL = 286;
     static final int COUNTED_TOTAL = 23;
-    static final int LAYER_TOTAL = 247;
+    static final int LAYER_TOTAL = 246;
 
     /** M2's chain ends: every method where a wrapper's chain ends (the raw view), a label in effect. */
     static final Set<String> CHAIN_ENDS = Set.of(

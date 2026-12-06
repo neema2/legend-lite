@@ -105,9 +105,6 @@ public final class BodyDriver {
         java.util.List<com.legend.protocol.spec.ValueSpecification> protocolBody() {
             return plan.protocolBody();
         }
-        com.legend.compiler.spec.typed.@com.legend.base.Nullable ExecutionContext frame() {
-            return plan.frame();
-        }
         com.legend.compiler.spec.typed.ExecutionContext.PostProcessors postProcessors() {
             return plan.postProcessors();
         }

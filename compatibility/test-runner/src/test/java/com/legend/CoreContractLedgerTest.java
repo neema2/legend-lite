@@ -198,7 +198,11 @@ class CoreContractLedgerTest {
     // 1,399 -> 1,398 (2026-12-06, B1a's audit fixes, N5, a shrink): SpecCompiler#typeQueryBody(ValueSpecification) out --
     // the test planner's effect scan reads the body its door admitted (TypedQuery#body, already in the contract), not
     // its resolved statements typed again
-    static final int CONTRACT_MEMBERS = 1398;
+    // 1,398 -> 1,395 (2026-12-06, B1b of the one-edition program, a shrink): the members that carried legend-engine's
+    // flags past the type-checker, deleted with their last callers in the test runner (PlanEnv#withFeatures,
+    // PlanEnv#features, PlanMaker$Program#features; their unflagged forms already in the contract), and PlanEnv#frame,
+    // whose reader in the test runner (BodyDriver's frame accessor, read by nothing) went with them
+    static final int CONTRACT_MEMBERS = 1395;
 
     /** Count 5's public face: the core's test-only units the test runner and compatibility call directly. Measured
      *  2026-11-30, as above: 240 (of 442 test-only units in all: the count 5 research's 769, less the collector's and
