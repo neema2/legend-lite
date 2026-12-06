@@ -26,9 +26,20 @@ record ReplayGates(boolean extentSubset, boolean ordered, @com.legend.base.Nulla
         TypedSpec pageInput = pageInput(chain);
         return new ReplayGates(extentSubset(chain), ordered,
                 ordered ? sortKeys(chain, letPrefix, new java.util.HashSet<>(), false) : null,
-                pageInput != null && com.legend.compiler.spec.OrderView.of(pageInput, letPrefix)
-                        == com.legend.compiler.spec.OrderView.SORTED
-                        ? sortKeys(pageInput, letPrefix, new java.util.HashSet<>(), false) : null);
+                pageKeys(pageInput, letPrefix));
+    }
+
+    /** The keys of the sort {@code pageInput} reads; an EMPTY list where it is sorted on keys that cannot be derived
+     *  (a computed key, a native sort: the referee refuses that page by name, the audit's N1, 2026-12-06); null where it
+     *  is not sorted, or there is no page. */
+    private static @com.legend.base.Nullable List<String> pageKeys(@com.legend.base.Nullable TypedSpec pageInput,
+            List<TypedSpec> lets) {
+        if (pageInput == null
+                || com.legend.compiler.spec.OrderView.of(pageInput, lets) != com.legend.compiler.spec.OrderView.SORTED) {
+            return null;
+        }
+        List<String> keys = sortKeys(pageInput, lets, new java.util.HashSet<>(), false);
+        return keys == null ? List.of() : keys;
     }
 
     /** What the chain's tail page reads: the source of the first {@code limit}, {@code take}, {@code drop} or

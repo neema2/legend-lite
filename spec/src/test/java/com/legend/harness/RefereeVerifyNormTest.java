@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * The referee's cell normalizer on timestamp SPELLINGS (Phase 0.5; audit
@@ -102,8 +103,22 @@ class RefereeVerifyNormTest {
         assertNotEquals(RefereeVerify.norm(ours), RefereeVerify.norm(new java.math.BigDecimal("2.3333333333333333333")),
                 "without L4 the two spellings differ");
         assertEquals("3", RefereeVerify.golden(3.0d, "Integer", null, java.sql.Types.DOUBLE));
-        assertNotEquals("3.5", RefereeVerify.golden(new java.math.BigDecimal("3.5"), "Integer", null,
-                java.sql.Types.DECIMAL), "a fraction where our plan declares an Integer");
+        String fraction = RefereeVerify.golden(new java.math.BigDecimal("3.5"), "Integer", null, java.sql.Types.DECIMAL);
+        assertTrue(fraction.startsWith("<golden: '3.5' is no whole number"), fraction);
+        assertNotEquals(RefereeVerify.ours(3L, "Integer", java.sql.Types.DECIMAL, new String[1], 0), fraction,
+                "a fraction where our plan declares an Integer never meets our Integer");
+        assertNotEquals(RefereeVerify.ours(4L, "Integer", java.sql.Types.DECIMAL, new String[1], 0), fraction);
+        // the audit's N4: a whole number a double cannot hold keeps its exact text, so two different ones never meet
+        java.math.BigDecimal big = new java.math.BigDecimal("9007199254740993");   // 2^53 + 1
+        assertEquals("9007199254740993", RefereeVerify.golden(big, "Float", null, java.sql.Types.DECIMAL));
+        assertNotEquals(RefereeVerify.ours(9007199254740992.0d, "Float", java.sql.Types.DECIMAL, new String[1], 0),
+                RefereeVerify.golden(big, "Float", null, java.sql.Types.DECIMAL));
+        assertEquals(RefereeVerify.ours(9007199254740992.0d, "Float", java.sql.Types.DECIMAL, new String[1], 0),
+                RefereeVerify.golden(new java.math.BigDecimal("9007199254740992"), "Float", null,
+                        java.sql.Types.DECIMAL));
+        // a golden text the Boolean column reads, and none other
+        assertEquals("false", RefereeVerify.golden("false", "Boolean", null, java.sql.Types.VARCHAR));
+        assertNotEquals("true", RefereeVerify.golden("Y", "Boolean", null, java.sql.Types.VARCHAR));
         assertEquals(RefereeVerify.norm(ours),
                 RefereeVerify.golden(new java.math.BigDecimal("2.3333333333333333333"), "Number", "Float",
                         java.sql.Types.DECIMAL));
@@ -129,12 +144,26 @@ class RefereeVerifyNormTest {
         int[] key = {0};
         org.junit.jupiter.api.Assertions.assertNull(RefereeVerify.pageVerdict(rows("b|2", "b|3"), rows("b|1", "b|2"),
                 population, key, true, null), "which of a cut tie's rows the page keeps is the database's");
-        org.junit.jupiter.api.Assertions.assertNotNull(RefereeVerify.pageVerdict(rows("a|1", "b|3"),
-                rows("b|1", "b|2"), population, key, true, null), "the page's keys are defined");
-        org.junit.jupiter.api.Assertions.assertNotNull(RefereeVerify.pageVerdict(rows("a|1", "b|1"), rows("a|1", "c|1"),
-                population, key, true, null), "a wrong page of the right size");
-        org.junit.jupiter.api.Assertions.assertNotNull(RefereeVerify.pageVerdict(rows("a|1", "b|1"), rows("a|1", "b|9"),
-                population, key, true, null), "our page holds a row that is not ours");
+        assertFails("of the sort key [a]", RefereeVerify.pageVerdict(rows("a|1", "b|3"), rows("b|1", "b|2"),
+                population, key, true, null));
+        assertFails("of the sort key [b]", RefereeVerify.pageVerdict(rows("a|1", "b|1"), rows("a|1", "c|1"),
+                population, key, true, null));
+        assertFails("not in our unpaged population", RefereeVerify.pageVerdict(rows("a|1", "b|1"),
+                rows("a|1", "b|9"), population, key, true, null));
+        // a tie the page holds whole, then a cut one: the golden keeps other rows of the cut tie only
+        var three = rows("a|1", "a|2", "b|1", "b|2", "c|1");
+        org.junit.jupiter.api.Assertions.assertNull(RefereeVerify.pageVerdict(rows("a|2", "a|1", "b|2"),
+                rows("a|1", "a|2", "b|1"), three, key, true, null));
+        assertFails("of the sort key [b]", RefereeVerify.pageVerdict(rows("a|1", "a|2", "c|1"),
+                rows("a|1", "a|2", "b|1"), three, key, true, null));
+        // where the page's output is sorted too, the keys are in one sequence
+        assertFails("one sequence", RefereeVerify.pageVerdict(rows("b|1", "a|1"), rows("a|1", "b|1"), population,
+                key, true, key));
+    }
+
+    private static void assertFails(String reason, String verdict) {
+        org.junit.jupiter.api.Assertions.assertNotNull(verdict, "expected a divergence: " + reason);
+        assertTrue(verdict.contains(reason), verdict);
     }
 
     /** A page of an unsorted input keeps membership, and our page must be rows of our own; a page that holds the whole
@@ -144,9 +173,9 @@ class RefereeVerifyNormTest {
         var population = rows("a|1", "b|1", "c|1");
         org.junit.jupiter.api.Assertions.assertNull(RefereeVerify.pageVerdict(rows("c|1"), rows("a|1"), population,
                 null, false, null));
-        org.junit.jupiter.api.Assertions.assertNotNull(RefereeVerify.pageVerdict(rows("c|1"), rows("z|1"), population,
+        assertFails("not in our unpaged population", RefereeVerify.pageVerdict(rows("c|1"), rows("z|1"), population,
                 null, false, null));
-        org.junit.jupiter.api.Assertions.assertNotNull(RefereeVerify.pageVerdict(rows("c|1"), rows("a|1", "b|1"),
+        assertFails("golden page has 1 row(s), ours 2", RefereeVerify.pageVerdict(rows("c|1"), rows("a|1", "b|1"),
                 population, null, false, null));
         org.junit.jupiter.api.Assertions.assertNotNull(RefereeVerify.pageVerdict(rows("a|1", "b|1", "b|1"),
                 rows("a|1", "b|1", "c|1"), population, null, false, null), "the whole population, golden not it");

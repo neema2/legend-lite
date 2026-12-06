@@ -211,9 +211,10 @@ public final class RefereeVerify {
     }
 
     /** Per-test LENIENCY census (Phase 0.6, audit §10 item 6): every
-     * comparison that held only through a declared relaxation — the float
-     * 10-significant-digit rounding, the microsecond floor — keyed
-     * {@code tag + ' ' + test}; the harness prints it and pins ceilings.
+     * comparison that held only through a declared relaxation -- the 2-ULP
+     * pairing (L2), the golden's number read in our declared type (L4) and
+     * L4n's counted spellings -- keyed {@code tag + ' ' + test}; the harness
+     * prints it and pins ceilings.
      * (The graph compare's fan-out collapse and stitch-key drop already
      * count on {@link #VERDICT_ROSTER}.) */
     public static final java.util.concurrent.ConcurrentHashMap<String,
@@ -524,8 +525,16 @@ public final class RefereeVerify {
             leniency("golden-boolean-text");
             return norm(Boolean.valueOf((String) v));
         }
+        if ("String".equals(declared) && v instanceof Boolean) {
+            // a golden Boolean under our String column: by value, counted (the audit's N8)
+            leniency("golden-boolean-under-string");
+        }
         if (!(v instanceof Number) || v instanceof Double x && !Double.isFinite(x)
                 || v instanceof Float f && !Float.isFinite(f)) {
+            if (v instanceof String && List.of("Integer", "Float", "Decimal", "Number").contains(declared)) {
+                // a golden text under our number column: by value, counted (the audit's N8)
+                leniency("golden-text-under-number");
+            }
             return norm(v);
         }
         String kind = switch (declared) {
@@ -542,7 +551,10 @@ public final class RefereeVerify {
         }
         BigDecimal d = new BigDecimal(v.toString());
         return switch (kind) {
-            case "Float" -> norm(d.doubleValue());
+            // a whole number a double cannot hold exactly (above 2^53) keeps its exact text, as on main: the Float
+            // rounding would make two different whole numbers one (the audit's N4)
+            case "Float" -> d.stripTrailingZeros().scale() <= 0
+                    && new BigDecimal(d.doubleValue()).compareTo(d) != 0 ? norm(d) : norm(d.doubleValue());
             case "Integer" -> d.stripTrailingZeros().scale() <= 0 ? norm(d)
                     : "<golden: '" + v + "' is no whole number, where our plan declares Integer>";
             default -> norm(d);
@@ -653,6 +665,7 @@ public final class RefereeVerify {
         boolean hasPk = false;
         List<String> dataLabels = new ArrayList<>();
         java.util.Set<String> temporal = new java.util.HashSet<>();
+        java.util.Set<String> textual = new java.util.HashSet<>();
         com.legend.exec.StatementOrigin.count(REFEREE_GOLDEN);
         try (ResultSet rs = st.executeQuery(goldenSql)) {
             var md = rs.getMetaData();
@@ -672,6 +685,9 @@ public final class RefereeVerify {
                         || jt == java.sql.Types.TIMESTAMP
                         || jt == java.sql.Types.TIMESTAMP_WITH_TIMEZONE) {
                     temporal.add(label);
+                }
+                if (jt == java.sql.Types.VARCHAR || jt == java.sql.Types.CHAR) {
+                    textual.add(label);
                 }
             }
             java.util.TreeSet<String> labelSet = new java.util.TreeSet<>(dataLabels);
@@ -761,6 +777,13 @@ public final class RefereeVerify {
                 }
                 fullRows.add(new Cells(full));
             }
+            for (String k : sorted) {
+                // S485's graph case: a golden text column our instances hold as Booleans, compared by value, counted
+                // (the audit's N8)
+                if (textual.contains(k) && objs.stream().anyMatch(o -> o.get(k) instanceof Boolean)) {
+                    leniency("golden-boolean-text-graph");
+                }
+            }
             List<Cells> mine = new ArrayList<>();
             for (java.util.Map<String, Object> obj : objs) {
                 String[] cells = graphCells(obj, sorted, temporal);
@@ -807,7 +830,7 @@ public final class RefereeVerify {
                     population.add(new Cells(graphCells(obj, sorted, temporal)));
                 }
                 return pageVerdict(collapsed != null ? collapsed : theirs, mine, population,
-                        sortKeyIndexes(sorted, facts.pageKeys()), facts.pageKeys() != null, keyIdx);
+                        pageKeyIndexes(sorted, facts.pageKeys()), facts.pageKeys() != null, keyIdx);
             }
             // §7 RATIFIED (flip landed 2026-09-01): ordered instance
             // queries compare IN ORDER, ties grouped (orderedVerdict).
@@ -982,7 +1005,7 @@ public final class RefereeVerify {
                     }
                     List<String> names = tab.columns().stream().map(c -> c.name()).toList();
                     return pageVerdict(goldenCells(goldenRows, tab, goldenJdbc, held, enumDecode), mine, population,
-                            sortKeyIndexes(names, facts.pageKeys()), facts.pageKeys() != null, keyIdx);
+                            pageKeyIndexes(names, facts.pageKeys()), facts.pageKeys() != null, keyIdx);
                 }
                 // the golden's cells, each number in the type our plan declares for its column (golden, L4)
                 List<Cells> theirs = goldenCells(goldenRows, tab, goldenJdbc, held, enumDecode);
@@ -1370,6 +1393,18 @@ public final class RefereeVerify {
         }
         verdict("page-sorted");
         return null;
+    }
+
+    /** The page's sort keys as indexes into {@code columnNames} ({@link #sortKeyIndexes}); a page of a sorted input
+     *  whose keys cannot be derived (an empty {@code pageKeys}, a computed key or a native sort) is refused by name --
+     *  never judged by membership as if its input were unsorted (the audit's N1, 2026-12-06). */
+    private static int @com.legend.base.Nullable [] pageKeyIndexes(List<String> columnNames,
+            @com.legend.base.Nullable List<String> pageKeys) {
+        if (pageKeys != null && pageKeys.isEmpty()) {
+            throw new Unverifiable("a page of a sorted input whose sort keys cannot be derived: which rows the page"
+                    + " holds is defined, and the referee cannot tell which", null);
+        }
+        return sortKeyIndexes(columnNames, pageKeys);
     }
 
     /** Each row's key tuple, in order. */

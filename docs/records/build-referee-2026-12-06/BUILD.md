@@ -150,6 +150,60 @@ The full `//core:core_tests` was not run on the spike. The branch is ready for t
 `SQL_FQN`/`SQL_REMOVE_FORMATTING_FQN` names in core are untouched: they are `sqlProducerCall`'s, which still decides
 11 | 12 corpus passes, and they are core work.
 
+## The audit's fixes (2026-12-06)
+
+The independent audit of 1204c52b found 0 blockers and 13 notes. Its report is `audit-BUILD.md`, on
+`claude/c07-wip-z7trsb`. Six notes are fixed here, in one commit. Each fix makes the referee stricter or more
+honest. None makes it looser.
+
+- **N1: a page of a sorted input whose sort keys cannot be derived is now refused by name.**
+  - Such a key is a computed one or a native sort.
+  - `ReplayGates.pageKeys` hands an empty list for it, and `RefereeVerify.pageKeyIndexes` refuses it as unverifiable.
+  - Until now it was judged by membership, as if the input were unsorted.
+  - It is reached 0 times today, so nothing moves.
+- **N2: each page verdict kind has a ceiling at its measured value** (`MinimalCorpusTest.PAGE_VERDICTS`):
+  - whole 12;
+  - sorted 4;
+  - membership 28;
+  - keys-unmappable 1.
+- **N4: L4 no longer rounds a whole number a double cannot hold.**
+  - A whole golden number above 2^53 keeps its exact text under a Float column, as on main.
+  - With the rounding, two different whole numbers could have compared equal.
+- **N6: the float-2ulp ceilings are tightened** to the measured values, and the census javadoc is corrected.
+  - DuckDB: 23 → 14.
+  - H2: 5 → 1.
+- **N8: three silent by-value comparisons are now counted**, each with a ceiling at its measured value (the same on
+  both lanes):
+
+  | Count | What it is | Measured |
+  |---|---|---|
+  | `golden-text-under-number` | a golden text under our number column | 0 |
+  | `golden-boolean-under-string` | a golden Boolean under our String column | 0 |
+  | `golden-boolean-text-graph` | S485's graph case (`testAllWithJoinToView`) | 1 |
+- **N13: the unit tests are stronger.**
+  - Each failing case now checks its failure's reason.
+  - The fraction-under-Integer case now checks its exact spelling.
+  - New cases cover:
+    - N4, either side of 2^53;
+    - the Boolean text;
+    - a tie the page holds whole beside a cut one;
+    - a sorted page's sequence.
+
+**The run after the fixes.** The numbers are as above on both lanes, the fail rosters are identical to main's, and no
+verdict moved. These are green (87 targets):
+- `//spec:corpus_duckdb` and `//spec:corpus_h2`, with their `update_rcorpus` diff tests;
+- both guard targets;
+- `//:generated`;
+- the spec tests and the compat tests.
+
+**Pins added by the fixes:**
+- New: the 4 page-verdict ceilings and the 3 N8 ceilings.
+- Down: float-2ulp, 23 → 14 and 5 → 1.
+
+## Follow-ups (the audit's notes left open, by the orchestrator's word)
+
+N3, N5, N7, N9, N10, N11 and N12 of `audit-BUILD.md`. Each is open as the audit words it.
+
 ## Left for others (core, or not this build's)
 
 - Landing the question 5 deletion, and C9's names: these are core work, for the user's word.
