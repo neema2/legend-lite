@@ -162,9 +162,7 @@ final class IsolatedRun {
                         + (d == null ? " (database's run " + quote(database.ending()) + ")" : "");
             }
         }
-        if (!Objects.equals(record(host.failure), record(database.failure))
-                && !Objects.equals(withoutPosition(String.valueOf(record(host.failure))),
-                        withoutPosition(String.valueOf(record(database.failure))))) {
+        if (!sameRecord(record(host.failure), record(database.failure))) {
             // the failure each run ended on, as a record: the two judges build one record (item 3's S4), compared as
             // data before its text -- a run stops at its first failure, so its ending's record is its failing verdict's
             return "the judges' failures differ: host " + quote(host.ending()) + "; database "
@@ -182,6 +180,24 @@ final class IsolatedRun {
      *  itself is compared (the both-judges default, 2026-12-06: testAdjustBy*BigNumber on Postgres, round 4's audit). */
     static @Nullable String withoutPosition(@Nullable String text) {
         return text == null ? null : text.replaceAll("\\s*Position: \\d+", "");
+    }
+
+    /** Two failures' records alike: the same code, position and frames, and the same values but for a driver's offset
+     *  in a value's text ({@link #withoutPosition}). */
+    private static boolean sameRecord(com.legend.error.@Nullable ErrorRecord h, com.legend.error.@Nullable ErrorRecord d) {
+        if (h == null || d == null) {
+            return h == d;
+        }
+        if (!h.code().equals(d.code()) || !Objects.equals(h.position(), d.position()) || !h.frames().equals(d.frames())
+                || h.values().size() != d.values().size()) {
+            return false;
+        }
+        for (int i = 0; i < h.values().size(); i++) {
+            if (!Objects.equals(withoutPosition(h.values().get(i)), withoutPosition(d.values().get(i)))) {
+                return false;
+            }
+        }
+        return true;
     }
 
     private static com.legend.error.@Nullable ErrorRecord record(@Nullable RuntimeException failure) {

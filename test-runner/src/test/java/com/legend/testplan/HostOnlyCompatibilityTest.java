@@ -82,7 +82,8 @@ class HostOnlyCompatibilityTest {
      *  audit of L8, finding 1). */
     @Test
     void theOptionsHoldTheJudgesTheirDoorAllows() {
-        ExecuteOptions hostOnly = ExecuteOptions.NONE.withJudges(java.util.EnumSet.of(PlanningOptions.JudgeMode.HOST));
+        // a compatibility door's options name the host judge (the product's default is both judges since 2026-12-06)
+        ExecuteOptions hostOnly = ExecuteOptions.NONE.withJudgeMode(PlanningOptions.JudgeMode.HOST).withJudges(java.util.EnumSet.of(PlanningOptions.JudgeMode.HOST));
         for (PlanningOptions.JudgeMode judge : new PlanningOptions.JudgeMode[] {PlanningOptions.JudgeMode.DATABASE,
                 PlanningOptions.JudgeMode.BOTH}) {
             for (org.junit.jupiter.api.function.Executable asked : java.util.List.<org.junit.jupiter.api.function.Executable>of(

@@ -140,7 +140,7 @@ class HookRulingTest {
                 com.legend.testdoor.ExecuteOptions.NONE.planning().upstreamPlans());
         for (com.legend.compat.Harness harness : com.legend.compat.Harness.values()) {
             for (com.legend.compat.HarnessDoor door : harness.doors()) {
-                com.legend.testplan.UpstreamPlans plans = door.dressed(com.legend.testdoor.ExecuteOptions.NONE, harness)
+                com.legend.testplan.UpstreamPlans plans = door.dressed(com.legend.testdoor.ExecuteOptions.NONE.withJudgeMode(com.legend.testplan.PlanningOptions.JudgeMode.HOST), harness)
                         .planning().upstreamPlans();
                 assertSame(door.edge().plans(), plans, harness + " at " + door.value() + "'s door");
                 assertTrue(plans == com.legend.testplan.NoUpstreamPlans.NONE
@@ -184,7 +184,7 @@ class HookRulingTest {
                 // and the options the door makes refuse any other, however the judge is asked for afterwards -- a test
                 // runner's own judge included (judgedAs; the independent audit of L8, finding 1)
                 for (com.legend.compat.Harness harness : com.legend.compat.Harness.values()) {
-                    com.legend.testdoor.ExecuteOptions options = door.dressed(com.legend.testdoor.ExecuteOptions.NONE,
+                    com.legend.testdoor.ExecuteOptions options = door.dressed(com.legend.testdoor.ExecuteOptions.NONE.withJudgeMode(com.legend.testplan.PlanningOptions.JudgeMode.HOST),
                             harness);
                     for (com.legend.testplan.PlanningOptions.JudgeMode judge : java.util.List.of(
                             com.legend.testplan.PlanningOptions.JudgeMode.DATABASE,

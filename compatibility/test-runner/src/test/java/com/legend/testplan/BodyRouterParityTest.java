@@ -1312,8 +1312,9 @@ class BodyRouterParityTest {
     /** {@code body}'s seed form ({@code 'Cyl'}'s row) planned into an effect's script and into no load: neither a step's
      *  load nor the session's (B1, census M7-seed STAYING: the form's texts are the author's folded effect). */
     private static void assertSeedFormInTheScriptAlone(ModelContext ctx, String body) {
+        // the host plan's script steps are read: the host judge named (the product's default is both judges, 2026-12-06)
         com.legend.testexecutionplan.TestPlan plan = com.legend.testdoor.TestExecution.planBody(typed(ctx, body), "x::RT",
-                com.legend.testdoor.ExecuteOptions.NONE);
+                com.legend.testdoor.ExecuteOptions.NONE.withJudgeMode(com.legend.testplan.PlanningOptions.JudgeMode.HOST));
         List<String> scripts = new ArrayList<>();
         List<com.legend.executionplan.ExecutionPlan.Load> loads = new ArrayList<>(plan.session().loads());
         for (com.legend.testexecutionplan.TestPlan.TestStep step : plan.steps()) {
@@ -1676,7 +1677,7 @@ class BodyRouterParityTest {
                 work.addAll(n.children());
             }
         }
-        ExecuteOptions options = UPSTREAMS.dressed(ExecuteOptions.NONE, com.legend.compat.Harness.CORPUS)
+        ExecuteOptions options = UPSTREAMS.dressed(com.legend.testdoor.ExecuteOptions.NONE.withJudgeMode(com.legend.testplan.PlanningOptions.JudgeMode.HOST), com.legend.compat.Harness.CORPUS)
                 .withJudgeMode(com.legend.testplan.PlanningOptions.JudgeMode.HOST);
         BodyDriver.ExecEnv env = BodyDriver.bodyEnv(q, "x::RT", options.planning().style().dialect(
                 Compiler.executesOn(q.context(), "x::RT").type()), options.planning());
@@ -2475,7 +2476,7 @@ class BodyRouterParityTest {
                     // style: the product refuses it at LOWER (Phase 6's B5, 2026-11-17, ResultEnvelopeRefusalTest); so
                     // did one binding a plan handle until build 3 of the one-edition program, 2026-12-04
                     : body.contains("meta::legend::executeLegendQuery(")
-                            ? UPSTREAMS.dressed(ExecuteOptions.NONE, com.legend.compat.Harness.CORPUS)
+                            ? UPSTREAMS.dressed(com.legend.testdoor.ExecuteOptions.NONE.withJudgeMode(com.legend.testplan.PlanningOptions.JudgeMode.HOST), com.legend.compat.Harness.CORPUS)
                             : ExecuteOptions.NONE).withJudgeMode(judgeFor(body, mode));
             // (typed in the edition of the door whose connection data the options plan with: legend-pure's, UPSTREAMS,
             // for the edge's; lite's for the product's -- build 4, 2026-12-04: until then read off the style)

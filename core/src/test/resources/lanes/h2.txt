@@ -224,3 +224,5 @@ VariantIntegrationTest#testMapOnJsonArray	measured 2026-10-29: LIST_TRANSFORM re
 VariantIntegrationTest#testPivotOnJsonArrayValues	measured 2026-11-05 (H2 2.5.252): UNNEST reached a dialect without an unnest placement
 VariantIntegrationTest#testToStringOnArrayElements	measured 2026-10-29: collection reduction 'STRING_AGG' reached a dialect without a list encoding
 WritePlansTest#aProgramThatWritesIsPlannedAsItsSteps	measured 2026-10-29: [Update[sql=Sql[statement=CREATE LOCAL TEMPORARY TABLE legend_stage_s ON COMMIT DROP TRANSACTIONAL AS SELECT "t0".ID AS 
+RelationCellsSortTest#cellsSortNumbersThenDates	measured 2026-12-06: LIST_FILTER reached a dialect without a list encoding
+RelationCellsSortTest#cellsOutOfOrderFail	measured 2026-12-06: Unexpected exception type thrown, expected: <com.legend.error.AssertFailed> but was: <com.legend.sql.DialectCapability>

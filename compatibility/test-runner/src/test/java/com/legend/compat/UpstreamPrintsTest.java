@@ -582,10 +582,12 @@ class UpstreamPrintsTest {
         com.legend.TypedQuery marked = UpstreamPrints.marked(com.legend.Compiler.query(ctx,
                 "|let r = " + REL + "; assertEquals('x', $r->toString());"));
         try (java.sql.Connection c = com.legend.testbackend.TestBackends.platform().open()) {
+            // the host judge's refusal is the one pinned: under both judges the database judge's planner refuses first,
+            // in its own sentence (the product's default is both judges since 2026-12-06)
             RuntimeException e = assertThrows(RuntimeException.class, () -> com.legend.testdoor.TestExecution.runProgram(marked,
                     com.legend.testbackend.StorelessRuntime.RUNTIME,
                     com.legend.exec.SessionSource.given(com.legend.testbackend.TestSessions.over(c)), null,
-                    com.legend.testexec.NoEdgeRun.NONE, com.legend.testdoor.ExecuteOptions.NONE));
+                    com.legend.testexec.NoEdgeRun.NONE, com.legend.testdoor.ExecuteOptions.NONE.withJudgeMode(com.legend.testplan.PlanningOptions.JudgeMode.HOST)));
             assertTrue(String.valueOf(e.getMessage()).contains("printed at the compatibility edge"), e.toString());
             // and a printed node that stands where no judge's side stands (here a body's answer) is refused by name
             // where it would be lowered
