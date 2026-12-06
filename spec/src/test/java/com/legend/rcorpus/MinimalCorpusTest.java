@@ -821,7 +821,7 @@ public class MinimalCorpusTest {
     // text in (testMultiLevelIsolatedToSubSelectHasCorrectExtraColumns, testInWithDynaFunction; the graph one,
     // testAllWithJoinToView, compares by value, the graph frame carrying no declared type)
     private static final int GOLDEN_NUMBER_DUCKDB = 97;
-    private static final int GOLDEN_NUMBER_H2 = 0;
+    private static final int GOLDEN_NUMBER_H2 = 95;
     // float-10-digits 48 -> 49 (DuckDB) / 32 -> 33 (H2), 2026-09-12 (fixture on
     // demand): one of the newly row-judged tests compares a float column
     private static final java.util.Map<String, Integer> PLATFORM_LENIENCY = java.util.Map.of(
