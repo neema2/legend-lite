@@ -79,7 +79,7 @@ public final class SpecCompiler {
     }
 
     // (unchecked(ModelContext), a compiler for a reading that is no compile check -- lite's functions with
-    // CrossTypeRule.AS_WRITTEN, an edition of no one's: deleted by B1b of the one-edition program, 2026-12-06; its last
+    // CrossTypeRule.AS_WRITTEN, an edition of no one's: deleted by B1a of the one-edition program, 2026-12-06; its last
     // users, a nested query's lineage and the test planner's effect scan, read the code in its own edition)
 
     private TypedSpec viewBody(TypedFunction fn) {

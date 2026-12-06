@@ -98,7 +98,7 @@ public record ProgramFacts(boolean effects, boolean seedsInlineCsv, boolean verd
     /** Whether {@code admitted}'s statements carry effects -- store writes, executions, test-data generation: the
      *  compiler's effect scan, statement by statement ({@code Compiler.hasStatementEffects} until step 9's S9,
      *  2026-11-30; its callers were the test runner's). A reading of the program in its code's edition, by the spec
-     *  compiler its door admitted it with (B1b of the one-edition program, 2026-12-06: until then
+     *  compiler its door admitted it with (B1a of the one-edition program, 2026-12-06: until then
      *  {@code SpecCompiler.unchecked}, lite's functions with no cross-type check, an edition of no one's, deleted). */
     public static boolean statementEffects(com.legend.TypedQuery admitted) {
         com.legend.compiler.spec.SpecCompiler specs = admitted.specs();

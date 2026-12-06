@@ -337,7 +337,7 @@ public final class MinimalCorpus {
                 ValueSpecification resolved = Compiler.resolveQuery(
                         List.of(new AppliedFunction(f.qualifiedName(), List.of())),
                         new ImportScope(List.of()), ctx);
-                // read in the corpus's door's edition, as the door admits a body (B1b, 2026-12-06: until then with no
+                // read in the corpus's door's edition, as the door admits a body (B1a, 2026-12-06: until then with no
                 // edition's reading)
                 if (com.legend.testdoor.TestExecution.statementEffects(
                         DOOR.admittedBody(Compiler.queryResolved(ctx, resolved), com.legend.compat.Harness.CORPUS))) {

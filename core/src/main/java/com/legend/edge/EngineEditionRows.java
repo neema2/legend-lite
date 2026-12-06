@@ -32,7 +32,7 @@ public final class EngineEditionRows implements EditionRows {
     /** A comparison sent to the database as written: {@code 1 == 1.0} is the database's {@code 1 = 1.0}. */
     @Override
     public CrossTypeRule crossTypes() {
-        return CrossTypeRule.AS_WRITTEN;
+        return EngineCrossTypes.RULE;
     }
 
     /** As written, and an equality's empty side the database's inside a store query (step 6B's slice 7). */

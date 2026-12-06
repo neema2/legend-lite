@@ -165,7 +165,8 @@ class EditionReadsLedgerTest {
             Map.entry("edge.EngineComparisons -> compiler.spec.edition.Edition.ENGINE", 3),
             // (edge.EngineEdition -> compiler.spec.edition.Edition.ENGINE, 1: build 4 of the one-edition program, 2026-12-04: planner.Edition, LiteEdition, edge.PureEdition and EngineEdition deleted with PlanStyle.twoForm and PlanEnv's edition check -- the edition the type-checker's alone, the style a record of connection data; a down move)
             // (edge.EngineEdition -> platform.Feature.CORRECT_SQL_SUBSTRING_INDEXING, 1: deleted with writtenFlagsRead (2026-12-03, the one-edition program's L4, census C16c and C25: the flags settled by the planner, OfTheDatabase; a down move))
-            Map.entry("edge.EngineEditionRows -> compiler.spec.CrossTypeRule.AS_WRITTEN", 1),
+            // (2026-12-06, B1a: legend-engine's rule moved to the edge, edge.EngineCrossTypes, from CrossTypeRule.AS_WRITTEN)
+            Map.entry("edge.EngineEditionRows -> edge.EngineCrossTypes.RULE", 1),
             Map.entry("edge.EngineEditionRows -> compiler.spec.edition.Edition.ENGINE", 1),
             // (edge.EnginePlans -> platform.Feature.PUSH_DOWN_ENUM_TRANSFORM, 3: deleted 2026-12-04 with legend-engine's
             // plan text for tests, build 3 of the one-edition program, the user's ruling "Okay we can delete the second
@@ -282,7 +283,8 @@ class EditionReadsLedgerTest {
             // reads): the test-data generator's timestamp cut (C13 (i)) and an activity's comment words (C05)
             // (generatedTimestampsToTheSecond, a boolean: its format since the one-edition program's audit, 2026-12-03)
             Map.entry("compiler.spec.GenerateTestDataChecker -> compiler.spec.edition.EditionRules.generatedTimestampText", 1),
-            Map.entry("compiler.spec.SpecCompiler -> compiler.spec.CrossTypeRule.AS_WRITTEN", 1),
+            // (compiler.spec.SpecCompiler -> compiler.spec.CrossTypeRule.AS_WRITTEN, 1: DELETED 2026-12-06, B1a of the
+            // one-edition program -- SpecCompiler.unchecked, a reading with no edition's rule, deleted)
             Map.entry("compiler.spec.SpecCompiler -> compiler.spec.edition.Edition.LITE", 2),
             Map.entry("compiler.spec.SpecCompiler -> compiler.spec.edition.EditionRules.comparisonFunction", 1),
             Map.entry("compiler.spec.SpecCompiler -> compiler.spec.edition.EditionRules.crossTypes", 1),

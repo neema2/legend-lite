@@ -1160,7 +1160,7 @@ class PlannerSurfaceTest {
             Map.entry("TestExecution#facts(TypedQuery)", List.of(LAMBDA)),
             // whether a body's statements carry effects (2026-11-30, step 9's S9: Compiler#hasStatementEffects moved to
             // the test door, the test planner's ProgramFacts.statementEffects): its kinds as the Compiler row's were
-            // (B1b, 2026-12-06: the program as its door admitted it, read in its code's edition)
+            // (B1a, 2026-12-06: the program as its door admitted it, read in its code's edition)
             Map.entry("TestExecution#statementEffects(TypedQuery)", List.of(LAMBDA)),
             // the corpus's catalog preload (2026-12-01, docs/records/corpus-catalog-preload-2026-12-01.md): the catalog
             // named for a compiled model, made once with its rows for the runtime's engine; takes no query

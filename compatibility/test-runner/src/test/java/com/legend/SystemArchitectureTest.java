@@ -287,7 +287,7 @@ class SystemArchitectureTest {
             "com.legend.testdoor.TestExecution",
             // the effect scan (2026-11-30, step 9's S9: Compiler#hasStatementEffects moved to the test door, the scan the
             // test planner's ProgramFacts) -- the test door's one planning call, as the Compiler's row was
-            // (B1b, 2026-12-06: the scan reads the admitted query, in its code's edition)
+            // (B1a, 2026-12-06: the scan reads the admitted query, in its code's edition)
             "testplan.ProgramFacts#statementEffects(com.legend.TypedQuery)",
             "com.legend.testdoor.TestExecution",
             // (testplan.ScanOrder#stabilize(SqlQuery, Set), the harness's stable scan order's: the row and the caller gone,

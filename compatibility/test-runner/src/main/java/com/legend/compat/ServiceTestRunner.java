@@ -287,7 +287,7 @@ public final class ServiceTestRunner implements AutoCloseable {
         // typed in legend-engine's edition and run at legend-engine's door for a project's tests, its options and its
         // hook one choice ({@link EngineProjectAudience}; census C1, 2026-11-17: one choice per run). Until then the
         // product's style and lite's edition. Admitted before its session is chosen, so its effects are read in its
-        // code's edition (B1b of the one-edition program, 2026-12-06: until then with no edition's reading)
+        // code's edition (B1a of the one-edition program, 2026-12-06: until then with no edition's reading)
         com.legend.test.Audience door = EngineProjectAudience.INSTANCE;
         com.legend.TypedQuery admitted = door.admitted(Compiler.queryResolved(rt.ctx(), resolved));
         boolean privateSession = policy == Sessions.FRESH_PER_TEST

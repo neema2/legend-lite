@@ -217,7 +217,7 @@ public final class PureTestRunner implements AutoCloseable {
 
     private ValueSpecification deriveSetup(String fqn) {
         // the resolved program alone: whether it is inert is read where its door admits it, in its code's edition
-        // (runSetups; B1b of the one-edition program, 2026-12-06: until then here, typed with no edition's reading,
+        // (runSetups; B1a of the one-edition program, 2026-12-06: until then here, typed with no edition's reading,
         // SpecCompiler.unchecked, deleted)
         return setupPrograms.computeIfAbsent(fqn, f -> Compiler.resolveQuery(
                 List.of(new AppliedFunction(f, List.of())), new ImportScope(List.of()), ctx));
@@ -247,7 +247,7 @@ public final class PureTestRunner implements AutoCloseable {
             }
             try {
                 // admitted by the test's door, in its code's edition; a setup with no statement effects is INERT and
-                // never runs, read once on the admitted program (B1b, 2026-12-06: until then at session start, with no
+                // never runs, read once on the admitted program (B1a, 2026-12-06: until then at session start, with no
                 // edition's reading)
                 com.legend.TypedQuery admitted = audience.admitted(Compiler.queryResolved(ctx, call));
                 if (!com.legend.testdoor.TestExecution.statementEffects(admitted)) {
