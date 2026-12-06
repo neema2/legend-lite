@@ -282,8 +282,16 @@ public final class ServiceTestRunner implements AutoCloseable {
         } catch (RuntimeException e) {
             return fail(svc, suite, test, "resolve: " + PureTestRunner.whole(PureMessages.compile(e)));
         }
+        // a legend-engine project's code means what legend-engine says (defect F09 of the one-edition program's census,
+        // fixed in its L4, 2026-12-03; meaning follows the code, the plan of record's item 22 (5)): the service's query
+        // typed in legend-engine's edition and run at legend-engine's door for a project's tests, its options and its
+        // hook one choice ({@link EngineProjectAudience}; census C1, 2026-11-17: one choice per run). Until then the
+        // product's style and lite's edition. Admitted before its session is chosen, so its effects are read in its
+        // code's edition (B1b of the one-edition program, 2026-12-06: until then with no edition's reading)
+        com.legend.test.Audience door = EngineProjectAudience.INSTANCE;
+        com.legend.TypedQuery admitted = door.admitted(Compiler.queryResolved(rt.ctx(), resolved));
         boolean privateSession = policy == Sessions.FRESH_PER_TEST
-                || com.legend.testdoor.TestExecution.statementEffects(resolved, rt.ctx());
+                || com.legend.testdoor.TestExecution.statementEffects(admitted);
         com.legend.exec.Sessions.Session conn = privateSession ? opener.open() : shared(rt.data());
         try {
             java.io.StringWriter out = new java.io.StringWriter();
@@ -292,13 +300,8 @@ public final class ServiceTestRunner implements AutoCloseable {
                 // session; its last statement's answer streams through the boundary's writer for the test's format
                 // (the doors, 2026-10-29) -- what the service would serve, read back below as the tree the
                 // assertions compare
-                // a legend-engine project's code means what legend-engine says (defect F09 of the one-edition
-                // program's census, fixed in its L4, 2026-12-03; meaning follows the code, the plan of record's item 22
-                // (5)): the service's query typed in legend-engine's edition and run at legend-engine's door for a
-                // project's tests, its options and its hook one choice ({@link EngineProjectAudience}; census C1,
-                // 2026-11-17: one choice per run). Until then the product's style and lite's edition
-                com.legend.test.Audience door = EngineProjectAudience.INSTANCE;
-                TestExecution.runProgram(door.admitted(Compiler.queryResolved(rt.ctx(), resolved)), rt.runtimeFqn(),
+                // the query as its door admitted it, above
+                TestExecution.runProgram(admitted, rt.runtimeFqn(),
                         com.legend.exec.SessionSource.given(conn), null, door.edgeRun(), door.options(!privateSession),
                         new com.legend.result.Output.Rows(new ServiceAnswer(out, test.serializationFormat())));
             } catch (Skip s) {

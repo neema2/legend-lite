@@ -216,26 +216,21 @@ public final class PureTestRunner implements AutoCloseable {
     }
 
     private ValueSpecification deriveSetup(String fqn) {
-        return setupPrograms.computeIfAbsent(fqn, f -> {
-            ValueSpecification resolved = Compiler.resolveQuery(
-                    List.of(new AppliedFunction(f, List.of())), new ImportScope(List.of()), ctx);
-            if (com.legend.testdoor.TestExecution.statementEffects(resolved, ctx)) {
-                return resolved;
-            }
-            inertSetups.add(f);
-            return INERT_SETUP;
-        });
+        // the resolved program alone: whether it is inert is read where its door admits it, in its code's edition
+        // (runSetups; B1b of the one-edition program, 2026-12-06: until then here, typed with no edition's reading,
+        // SpecCompiler.unchecked, deleted)
+        return setupPrograms.computeIfAbsent(fqn, f -> Compiler.resolveQuery(
+                List.of(new AppliedFunction(f, List.of())), new ImportScope(List.of()), ctx));
     }
 
     /** The setup {@code call} run on {@code target} as a fixture (track C, 2026-10-29: the setup's body typed once):
      *  planned whole, then run with its statements counted as seeding (slice 5, 2026-11-09: the run's origin is passed,
      *  where a thread-scoped SEED mark around the program counted them until then). */
-    private void runSetup(ValueSpecification call, com.legend.exec.Sessions.Session target, ExecuteOptions options,
-            com.legend.testexec.EdgeRun edgeRun, Audience audience) {
+    private void runSetup(com.legend.TypedQuery admitted, com.legend.exec.Sessions.Session target,
+            ExecuteOptions options, com.legend.testexec.EdgeRun edgeRun) {
         // a setup asserts nothing, so it hears no appeal; it is heard by the body's own hook, which goes with the run's
         // style (census C1, the orchestrator's ruling of 2026-11-17: one choice per run)
-        TestExecution.runFixture(TestExecution.planBody(audience.admitted(Compiler.queryResolved(ctx, call)), runtimeFqn,
-                options), target, edgeRun, options);
+        TestExecution.runFixture(TestExecution.planBody(admitted, runtimeFqn, options), target, edgeRun, options);
     }
 
     private List<String> runSetups(PureTests.TestCase t, com.legend.exec.Sessions.Session conn, boolean shared,
@@ -251,9 +246,18 @@ public final class PureTestRunner implements AutoCloseable {
                 continue;
             }
             try {
+                // admitted by the test's door, in its code's edition; a setup with no statement effects is INERT and
+                // never runs, read once on the admitted program (B1b, 2026-12-06: until then at session start, with no
+                // edition's reading)
+                com.legend.TypedQuery admitted = audience.admitted(Compiler.queryResolved(ctx, call));
+                if (!com.legend.testdoor.TestExecution.statementEffects(admitted)) {
+                    setupPrograms.put(fqn, INERT_SETUP);
+                    inertSetups.add(fqn);
+                    continue;
+                }
                 // the fixture's statements counted under SEED: the program's own mark (TestExecution.runFixture's
                 // origin); a package-start fixture keeps the engine's own rule -- the later one wins the name
-                runSetup(call, conn, options, edgeRun, audience);
+                runSetup(admitted, conn, options, edgeRun);
                 if (shared) {
                     setupsDone.add(fqn);
                 }
