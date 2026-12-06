@@ -39,18 +39,19 @@ postgres	Essential	meta::pure::functions::date::tests::testAdjustByWeeksBigNumbe
 postgres	Essential	meta::pure::functions::date::tests::testAdjustByDaysBigNumber	DataError: ERROR: date out of range: "33803336-12-17"
 postgres	Essential	meta::pure::functions::date::tests::testAdjustByHoursBigNumber	DataError: ERROR: timestamp out of range: "1410404-07-12T00:00:00"
 postgres	Essential	meta::pure::functions::date::tests::testAdjustByMinutesBigNumber	DataError: ERROR: time zone displacement out of range: "-21457-01-08T20:48:00"
-# a variable-identity or non-primitive eq or equal: a list transform of no result type on Postgres -- channel A passes, the engine's Postgres manifest fails it too (a WIRE-BUG pinned since 2026-10-20)
-postgres	Grammar	meta::pure::functions::boolean::tests::equality::eq::testEqVarIdentity	DialectCapability: a list transform of unknown result type reached Postgres
-postgres	Grammar	meta::pure::functions::boolean::tests::equality::eq::testEqNonPrimitive	DialectCapability: a list transform of unknown result type reached Postgres
-postgres	Grammar	meta::pure::functions::boolean::tests::equality::equal::testEqualVarIdentity	DialectCapability: a list transform of unknown result type reached Postgres
-postgres	Grammar	meta::pure::functions::boolean::tests::equality::equal::testEqualNonPrimitive	DialectCapability: a list transform of unknown result type reached Postgres
+# (2026-12-06, piece 2A, measured by the Postgres lane on 457bec22: the four variable-identity and non-primitive eq and
+# equal tests that stood here -- "a list transform of unknown result type reached Postgres" -- pass
+# under 2A (the lane measured the pass; its cause is not probed). Their rows left; a shrink)
 # a fold whose accumulator is a struct list: Postgres's list accumulator is the jsonb carrier of scalars -- channel A passes, the engine's Postgres manifest fails it too
 postgres	Grammar	meta::pure::functions::string::tests::plus::testPlusInIterate	DialectCapability: a fold into a Typed[type=Struct[fields=[Field[name=firstName, type=VARCHAR], Field[name=lastName, type=VARCHAR], Field[name=__id, type=VARCHA
 # Postgres's jsonb rewrites a variant's key order (channel A fails it too)
 postgres	Relation	meta::pure::functions::relation::tests::filter::testVariantColumn_filterOnKeyExtractionValue	AssertFailed: expected: "#TDS\n   id,payload\n   1,'{\"boolean\":true,\"integer\":1,\"string\":\"hello\"}'\n#", actual: "#TDS\n   id,payload\n   1,'{\"string\":\"h
 postgres	Relation	meta::pure::functions::relation::tests::extend::testVariantColumn_keyExtraction	AssertFailed: expected: "#TDS\n   id,payload,booleanKey,integerKey,stringKey\n   1,'{\"boolean\":true,\"integer\":1,\"string\":\"hello\"}','true','1','\"hello\"'
-# a string holding NUL: Postgres's text cannot hold it
-postgres	Unclassified	meta::pure::functions::string::tests::char::testEmptyChar	DialectCapability: a string holding NUL reached Postgres, whose text type cannot hold it
+# a string holding NUL: Postgres's text cannot hold it. Re-pinned 2026-12-06 (piece 2A, measured by the Postgres lane on 457bec22):
+# the '\0' side is answered as the product answers a written value, a constant with nothing sent, and the other side,
+# SELECT chr(CAST(0 AS INTEGER)), is sent and Postgres raises -- the DataError channel A has pinned for this test since
+# c022f534 (Test_LegendLite_Postgres_UnclassifiedFunctions_PCT); the old road's refusal at planning hid it
+postgres	Unclassified	meta::pure::functions::string::tests::char::testEmptyChar	DataError: ERROR: null character not permitted
 
 # sqlite: measured by its lane session at fb8ee3da (2026-11-03, round 14)
 # a date past the database's range: the expected literal itself (the engine fails the actual side's cast)
@@ -119,7 +120,9 @@ h2	Relation	meta::pure::functions::relation::tests::composition::testVariantColu
 h2	Relation	meta::pure::functions::relation::tests::composition::testVariantColumn_slice	DialectCapability: LIST_SLICE reached a dialect without a list encoding
 h2	Relation	meta::pure::functions::relation::tests::composition::testVariantColumn_contains	DialectCapability: collection membership reached a dialect without a list encoding [collection: Cast]
 h2	Relation	meta::pure::functions::relation::tests::composition::testVariantColumn_distinct_removeDuplicates	DialectCapability: LIST_SORT reached a dialect without a list encoding
-h2	Relation	meta::pure::functions::relation::tests::composition::testCoalesceInPreFilter	DialectCapability: LIST_GET reached a dialect without a list encoding
+# (2026-12-06, piece 2A, measured by the heavy session on 457bec22: composition::testCoalesceInPreFilter, "LIST_GET
+# reached a dialect without a list encoding" until then, passes -- its side is planned whole on the written road, which
+# H2's dialect writes; the edge contract's golden moved with it. Its row left; a shrink)
 h2	Relation	meta::pure::functions::relation::tests::composition::testVariantArrayColumn_joinStrings	DialectCapability: collection reduction 'STRING_AGG' reached a dialect without a list encoding
 h2	Relation	meta::pure::functions::relation::tests::composition::testVariantMapColumn_keys_LateralFlatten	DialectCapability: UNNEST reached a dialect without an unnest placement
 h2	Relation	meta::pure::functions::relation::tests::composition::testVariantMapColumn_values_LateralFlatten	DialectCapability: UNNEST reached a dialect without an unnest placement
