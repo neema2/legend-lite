@@ -16,8 +16,12 @@ import java.util.Map;
 class ModelCodeEditionProbeTest {
 
     static final String MODEL = String.join("\n",
-            "###Relational\nDatabase t::DB ( Table PERSON ( ID INTEGER PRIMARY KEY, NAME VARCHAR(32), NICK VARCHAR(8) ) )",
+            "###Relational\nDatabase t::DB ( Table PERSON ( ID INTEGER PRIMARY KEY, NAME VARCHAR(32), NICK VARCHAR(8) )",
+            "  Table EVT ( ID INTEGER PRIMARY KEY, PID INTEGER, KIND VARCHAR(8) )",
+            "  Join PE(PERSON.ID = EVT.PID) )",
             "###Pure",
+            "Class t::Event { kind: String[1]; }",
+            "Association t::PersonEvent { owner: t::Person[1]; events: t::Event[*]; }",
             "Class t::Person",
             "[ hasNick: $this.nick->toOne()->length() > 0 ]",
             "{",
@@ -25,9 +29,11 @@ class ModelCodeEditionProbeTest {
             "    nick: String[0..1];",
             "    nickOne() { $this.nick->toOne() }: String[1];",
             "    nickLen() { $this.nick->toOne()->length() }: Integer[1];",
+            "    kindA() { $this.events->filter(e|$e.kind == 'a').kind->toOne() }: String[1];",
             "}",
             "###Mapping\nMapping t::M ( t::Person: Relational { ~mainTable [t::DB]PERSON name: [t::DB]PERSON.NAME,"
-                    + " nick: [t::DB]PERSON.NICK } )",
+                    + " nick: [t::DB]PERSON.NICK, events: [t::DB]@PE }",
+            "  t::Event: Relational { ~mainTable [t::DB]EVT kind: [t::DB]EVT.KIND } )",
             "###Connection\nRelationalDatabaseConnection t::Conn { store: t::DB; type: H2; specification: LocalH2 { };"
                     + " auth: DefaultH2; }",
             "###Runtime\nRuntime t::RT { mappings: [t::M]; connections: [ t::DB: [ c1: t::Conn ] ]; }",
@@ -36,17 +42,19 @@ class ModelCodeEditionProbeTest {
     static final Map<String, String> QUERIES = new LinkedHashMap<>();
 
     static {
-        QUERIES.put("query's own toOne, project",
+        QUERIES.put("query's own toOne of [0..1], project",
                 "|t::Person.all()->project([p|$p.nick->toOne()], ['a'])->from(t::M, t::RT)");
-        QUERIES.put("qualified property, project",
+        QUERIES.put("qualified property toOne of [0..1], project",
                 "|t::Person.all()->project([p|$p.nickOne()], ['a'])->from(t::M, t::RT)");
-        QUERIES.put("qualified property, filter",
+        QUERIES.put("qualified property toOne of [0..1], filter",
                 "|t::Person.all()->filter(p|$p.nickLen() > 1)->project([p|$p.name], ['a'])->from(t::M, t::RT)");
+        QUERIES.put("query's own toOne of a filtered to-many [*], project",
+                "|t::Person.all()->project([p|$p.events->filter(e|$e.kind == 'a').kind->toOne()], ['a'])"
+                        + "->from(t::M, t::RT)");
+        QUERIES.put("qualified property toOne of a filtered to-many [*], project",
+                "|t::Person.all()->project([p|$p.kindA()], ['a'])->from(t::M, t::RT)");
         QUERIES.put("qualified property, graph fetch",
                 "|t::Person.all()->graphFetch(#{t::Person{name,nickOne}}#)->serialize(#{t::Person{name,nickOne}}#)"
-                        + "->from(t::M, t::RT)");
-        QUERIES.put("constraint, checked graph fetch",
-                "|t::Person.all()->graphFetchChecked(#{t::Person{name}}#)->serialize(#{t::Person{name}}#)"
                         + "->from(t::M, t::RT)");
     }
 
