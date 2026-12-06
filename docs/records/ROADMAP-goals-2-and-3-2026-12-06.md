@@ -71,6 +71,15 @@ Reordered 2026-12-06 (the user, "Great do it, keep going don't stop"): the guard
     - Legend-engine's door overlays its test connection's JSON as that connection's data.
     - S362 is amended to match, its wording proposed by the build for the user.
 
+B1b's one new chain end, ruled ~22:20Z: "yes okay to pin moving to type checker".
+- `OutsideAStoreQuery#written` is pinned as a chain end. The B1b commit 03ca23dc marked it PENDING.
+- With it, the count of calls from outside a hook's place falls from 166 to 141 at B1b's step 1, through code moved into the type-checker.
+- It covers that one chain end alone.
+
+PR #157 (A2, piece 2(b)) merged as bd53fe44 at ~22:18Z on the user's word, with 56 of 56 checks green.
+- Main's CI at 0d595e79 had one red: on Windows, `//projects:timeseries_adversarial_fixture_test` timed out at 60 s with no output. #156 touched nothing under `projects/`, so this is read as a slow-runner flake.
+- If it recurs on bd53fe44, it gets root-caused.
+
 ### Stage A: building now
 
 | # | Step | Goal | Done means | Size | Where |
