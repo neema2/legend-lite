@@ -195,7 +195,10 @@ class CoreContractLedgerTest {
     // accept", item 24 of RULINGS.md (docs/records/honest-verdicts-2026-12-05/, on claude/c07-wip-z7trsb at 6179dcb7))
     // 1,400 -> 1,399 (2026-12-06, piece 2(b)'s build, a shrink: the test runner no longer calls
     // ProductStatements.asATestAnswers, deleted with the planner's test-body question)
-    static final int CONTRACT_MEMBERS = 1399;
+    // 1,399 -> 1,400 (2026-12-06, piece 2(b)'s audit fixes, item 5: a judge's side refuses a handle in the product's one
+    // wording, ProductStatements.handleRefused, which the test runner now calls -- back to main's 1,400, net zero against
+    // main for the piece)
+    static final int CONTRACT_MEMBERS = 1400;
 
     /** Count 5's public face: the core's test-only units the test runner and compatibility call directly. Measured
      *  2026-11-30, as above: 240 (of 442 test-only units in all: the count 5 research's 769, less the collector's and

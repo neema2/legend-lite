@@ -229,12 +229,20 @@ This matches 1b (iii), and it is lite's existing query rule for a query's own st
 | Where | Expression | `main` | this build | Pinned by |
 |---|---|---|---|---|
 | the product's query road (every door), a product program, a written assert side | `\|print('x')`, `println` | one row holding a null cell (`[{"value":null}]`; CSV `value\n\n`) | no row (`[]`; CSV `value\n`), Pure's `Nil[0]`; the test body's answer, unchanged | `TestDoorTest.printAnswersNoRowOnEveryRoad` (both roads, equal constants); register S128 amended (draft wording), R21's note marked superseded |
-| a product query at legend-engine's door that reads an inline `execute(...)`'s rows | `\|execute(\|m::P.all()->filter(p\|$p.id == 1), m::M, m::RT.runtimeValue, []).values->toOne().id == 1.0` | `true` (the database's `==`: on `main` a product statement holding a frame was placed whole by the query rule) | `false` (Pure's, around the frame: one rule for every program) | `FrameBoundaryTest.aProductQueryReadingAnInlineExecuteIsPuresAroundIt` (checked: with the frame's mark ignored it answers `true`) |
+| a product query at legend-engine's door that reads an inline `execute(...)`'s rows | `\|execute(\|m::P.all()->filter(p\|$p.id == 1), m::M, m::RT.runtimeValue, []).values->toOne().id == 1.0` | `true` (the database's `==`: on `main` a product statement holding a frame was placed whole by the query rule) | `false` (Pure's, around the frame: one rule for every program; RULED: register S462, the user 2026-12-03, "Okay agree with all": Pure's `false` outside a store query at legend-engine's door) | `FrameBoundaryTest.aProductQueryReadingAnInlineExecuteIsPuresAroundIt` (checked: with the frame's mark ignored it answers `true`) |
 | a written assert side ending on a handle | `assert(... $c ...)` | refused, "... is an orchestration handle (T): it has no value to read" | refused, the one wording | `TestDoorTest` (both doors) |
 | a program ending on a bare `execute(...)` of a relation query: the product's query road (every door) | `\|execute(\|m::P.all()->filter(...)->project([p\|$p.name], ['name']), m::M, s::RT.runtimeValue, [])` | an internal error, "no scalar lowering registered for resolved overload 'meta::pure::router::execute'" | one object, Pure's Result: `[{"values":[{"name":"Acme"}],"activities":[{"sql":"SELECT t0.NAME AS name\nFROM T AS t0\nWHERE t0.NAME = 'Acme'","comment":"<the run's stamp>"}]}]`; CSV refused by name | `planner.WholeResultTest` (S-NEW) |
 | the same at pure/v1's execute | `\|execute(\|x::Firm.all()->project(...), x::M, x::RT.runtimeValue, [])` | 500, an internal error | 200, `{"builder":{"_type":"json"},"values":{"values":[{"name":"Acme"}],"activities":[{"sql":...,"comment":...}]}}`; ARROW_IPC 500, refused by name | `edge.PureMeaningEngineTest.aLastExecuteAnswersItsWholeResultAtPureV1` |
 | the same as a test body's last statement (the test door) | `{\| execute(\|m::Person.all()->project(...), ...);}` | the frame's 3 rows | one object, the Result: its 3 values and its one activity | `exec.ExecuteFrameTest.executeInResultPosition` (re-pinned) |
 | a test body (or a setup's fixture) ending on a handle | `{\| let c = ^TestDatabaseConnection(...); $c;}` | no value, no row (the test door alone) | refused by name, the product's one wording, on both doors; a setup's answer is unread (`{\|setup(); true;}`) and plans none | `TestDoorTest.aProgramEndingOnAHandleIsRefusedOnEveryDoorWhereItsAnswerIsRead`, `aHandleBeforeTheLastStatementPlansNoStep` |
+| a query's OWN `->from(...)` in a test body at legend-engine's door (the audit's B2) | `{\| assertFalse(m::P.all()->filter(p\|$p.id == 1)->from(m::M, m::RT.runtimeValue)->toOne().id == 1.0);}` | on `main`: Pure's (the old test rule left every from alone); on `392ff224`: the database's (only an execute's from was a boundary: B2's defect) | Pure's: `false` (every `->from(...)` a boundary; S462) | `FrameBoundaryTest.aQuerysOwnFromIsABoundary` (the test body half failed on `392ff224`) |
+| the same as a product query at legend-engine's door | `\|m::P.all()->filter(...)->from(m::M, m::RT.runtimeValue)->toOne().id == 1.0` | `true` (the query rule: the database's `==`) | `false` (Pure's, S462) | `FrameBoundaryTest.aQuerysOwnFromIsABoundary` |
+| a product query's value let after its own `->from(...)` at legend-engine's door | `{\|let d = t::Person.all()->filter(...)->from(t::M, t::RT)->toOne().name->substring(1, 3); $d->toUpper();}` | `substring` the database's (legend-engine's router sends the code after a from on to the database: `EngineTablePlacementTest`'s STORE_BOUND) | `substring` Pure's (outside the store query) -- a DEPARTURE FROM LEGEND-ENGINE toward Pure, for the user's word with S462 | `EngineTablePlacementTest`, moved from STORE_BOUND to AS_PURE with its note |
+| code around a query handed to `toSQLString` (legend-engine's door) | `{\| assertFalse(toSQLString(\|m::P.all()->project(...), m::M, DatabaseType.H2, [])->size() == 1.0);}` | Pure's (the old test rule); the database's under the query rule | Pure's (a boundary, 1b (iii)) | `FrameBoundaryTest.theCodeAroundToSqlStringIsPures` |
+| code INSIDE a query handed over: `executionPlan`, `scanRelations`/`scanProperties`/`scanColumns`, a store-reading lambda an instance holds, the test-data generator's re-run query | the corpus's 66 statements (section 2) | Pure's (the old test rule stamped inside them) | the store's (1b (iii): "its body is the store's meaning"); the code around them Pure's | the corpus (rosters unchanged); `toSQLString` pinned above as the representative |
+| an activity's SQL (`$r.activities...sql`, and a whole Result's) | -- | a second render of the query (`render`), without the statement's steps | the text the runner sends for it: its enum values' tables, its `data:` sources, `renderStatement` (a bound parameter its `?`; S461) | `PureMeaningEngineTest.aLastExecuteAnswersItsWholeResultAtPureV1` (its exact SQL); rosters unchanged |
+| a judge's side that is a handle (`BodyDriver`'s side road) | -- | answered as a null | refused by name, the one wording (decision 4) | rosters unchanged (nothing in the roster suites reaches it) |
+| a whole Result whose query is rooted at a class; one whose activity has no SQL (a relation query bound by its own `->from(runtime)`, no mapping) | -- | an internal error | refused by name | `WholeResultTest.aClassRootedResultIsRefused`, `aResultWithNoActivitySqlIsRefused` |
 | a test body's statement that is an effect no kind planned | -- | refused in the test door's words | refused in the product road's words | (no test pinned either wording) |
 
 Nothing else moved in `//core:edge_tests`, compatibility's test runner (`:tests`, `:tests_as_legend_engine`, the stress
@@ -274,7 +282,20 @@ fail.
 
 ## 6. For the orchestrator
 
-- **No pin moved up.** Two guard tables were nearly raised by the first cut of `FrameBoundaryTest`, because it named a
+- **The audit's items (2026-12-06), done:** S462 cited (the inline execute's move); B2 (every `->from(...)` a boundary;
+  the `executeRows` mark dropped as redundant: the boundary is the from node itself, in the typed tree); item 3 (the
+  activity's SQL through the runner's steps and render; residual: ClickHouse's staging of a shared relation, and the
+  lowerer's configuration is the body planner's, `lowerAndPrepare`, where a frame's own run lowers through the product
+  statement's -- the same lowering in every test the suites hold); item 4 (pure/v1: read in the pinned sources --
+  legend-engine REFUSES such a lambda at compilation, no JSON form exists; S-NEW records lite's form as a departure);
+  item 5 (the judges' side road refuses a handle; nothing moved on the roster suites); item 6 (the two refusals pinned;
+  `toSQLString` pinned; the rest listed); item 7 (stale comments; `TestKinds.answerRead` deleted; a setup's name quoted
+  where it needs it, `PureTestRunner.spelled`, tested; `WholeResults.isOne` keeps the spelled type: a plan's column
+  carries its type's spelling alone, and a structured type fact would change the plan's format -- not cheap); item 8
+  (the scope cut, below).
+- **CoreContractLedger count 9 back to 1,400** (= main's): `ProductStatements.handleRefused` is public for the judges'
+  side road (item 5). Net zero against `main` for the piece; pinned with its note.
+- **No pin moved up against `main`.** Two guard tables were nearly raised by the first cut of `FrameBoundaryTest`, because it named a
   harness door (`SystemOneEditionFinishLineTest.DOOR_NAMINGS`) and wrote its row by JDBC (`SystemFixtureWriteCensusTest`).
   The test was rewritten to do neither: it uses `UpstreamTestBodies.admitted` and the model's `testDataSetupSqls`.
 - **The test runner's reach into the core shrank** (`asATestAnswers` no longer called; `TestKinds.openAnswer` deleted):
@@ -282,4 +303,6 @@ fail.
 - **Open for the user:**
   - the wording of S128, R21's note and S-NEW (drafts; S-NEW's number is the orchestrator's to assign);
   - the known limit in section 2.
-- **Out of scope, untouched:** `ownsItsTarget`. SQLite: nothing was run or changed.
+- **Out of scope, untouched (the orchestrator's scope cut, 2026-12-06):** `ownsItsTarget` (`PlanMaker` at its three
+  reads) and `catalogPreloaded` (its two) stay as they are; they move to roadmap step B3 with the preload's product
+  caller. SQLite: nothing was run or changed.

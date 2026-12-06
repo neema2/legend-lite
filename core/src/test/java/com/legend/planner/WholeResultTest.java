@@ -116,4 +116,15 @@ class WholeResultTest {
                 + " values are instances, which have no rows to write -- read its .values through a graph fetch, or its"
                 + " .activities", refused.getMessage());
     }
+
+    @Test
+    @DisplayName("a whole Result whose query's activity has no SQL is refused by name")
+    void aResultWithNoActivitySqlIsRefused() {
+        RuntimeException refused = assertThrows(RuntimeException.class, () -> Compiler.query(
+                Compiler.compileModel(MODEL), "|meta::pure::router::execute(|#>{s::DB.T}#->select(~[NAME])"
+                        + "->from(s::RT), ^meta::pure::mapping::Mapping(name=''), ^meta::core::runtime::Runtime(), [])")
+                .executionPlan("s::RT"));
+        assertEquals("a program answering the whole Result of an execute(...) whose query's SQL is not written: its"
+                + " activity has no SQL to answer -- read its .values", refused.getMessage());
+    }
 }
