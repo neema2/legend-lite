@@ -13,6 +13,99 @@ Branch `claude/product-fixes-f4703r`, from `main` at 837c14a5. One commit per de
 | Lean-SQL pins moved UP | **10 corpus rows**: 5 families on DuckDB and the same 5 on H2 (listed below). Held at first, then raised on the user's ruling of 2026-12-05, "Yes on Sql pins" (`docs/records/honest-verdicts-2026-12-05/RULINGS.md`, ruling 4, on `claude/c07-wip-z7trsb` at 792e84a9) |
 | New core tests | `exec/EmptySideOrderingTest`, `exec/DatedEmbeddedPropertyTest` (H2, DuckDB, SQLite; each fails on `main`) |
 
+## Round 5: the lean map's lag arm, and Pure's map for a blank (2026-12-06)
+
+The user's direction of 2026-12-06: a blank is Pure's `map`, "Pure's map, with lean SQL from the compiler";
+`trustOne` stays internal; DataCube's "zero" keeps `coalesce`.
+
+### The lean map on the window channel, and `PLUS`
+
+- `x->map(v | body)` over one value lowers to the body with `v` read as `x`, and `CASE WHEN x IS NULL THEN NULL ELSE
+  body END` only where the body is not NULL-strict in `x` (ef281d5a; `ListEncodings.ofOne`). On the window channel
+  (96e971d6), `Lowerer.windowScalar` lowers `x` first, binds `v` to what it lowered to (a binding the channel carries,
+  read by its default arm), and lowers the body there: no typed rewrite. `MapOfOneTest` has three window cases (a lag
+  source, a lag inside the body, a concatenation that keeps its test), on DuckDB, H2, SQLite and Postgres (its own
+  target). With the arm off, each lag case is refused: "lag in relation position".
+- `PLUS` in `SqlFn.NULL_STRICT` is numeric addition only: a String's `+` lowers to `CONCAT`
+  (`Scalars`, `STRING_PLUS__STRING_MANY`), and every SQL dialect writes `PLUS` as the infix `+`, MongoDB as `$add`
+  (null on a null operand). No answer moved.
+
+### The timeseries library (1857f1f1)
+
+Before: `timeseries_library_test` 5 of 11 failing, `ts_island_test` 27 of 67, `ts_adversarial_test` 1 of 2, each on
+`Cannot cast a collection of size 0 to multiplicity [1]`; DataCube's timeseries targets the same. After: 11/11, 67/67,
+2/2, and DataCube's timeseries queries, parity, view, stress and chart targets pass.
+
+**The scope rule.** A row lambda's `$x.c->toOne()` (a column, `$x->read($p)`, a lag or lead read) is rewritten in
+three ways, each Pure's own reading:
+
+1. A comparison's side in an `if`'s condition or a filter's predicate (`<`, `>`, `<=`, `>=`, `==`, no `!` in the
+   condition) is read as it is: Pure's comparisons take a value that may be empty and answer false for it. 226 sides.
+   (`compare(x, y)` beside none is 0, as gs-quant's `(x > y) - (x < y)`; its test moved back to green.)
+2. Any other read is Pure's map, at the innermost scope that holds every read of it, a scope being the column's body
+   or a branch of an `if` that is itself a scope (a map's empty never lands where a function takes one value), nested
+   in the order first read. 214 lambdas. A column so made, read bare in arithmetic further on, is read with map there
+   too (`calendarReturns`' month index and its joins' `+ 1`, `histogramOfLine`'s edges).
+3. A filter whose read is in arithmetic keeps the library's guard (`$x.ly->isNotEmpty() && (...)`); the join keys
+   below are written without `toOne`.
+
+**The reads left as `toOne`: 199 sites (378 lines with `toOne` -> 124)**, by reason:
+
+| Reason | Sites |
+|---|---|
+| A read a guard proves (an `if`'s then-branch under `isNotEmpty`, its else-branch under `isEmpty`, after `isNotEmpty() &&` or `isEmpty() \|\|`) | 84 |
+| A count, a size, a row number or a rank (never empty) | 26 |
+| A function's parameter, the caller's value (most behind its default: `if($limit->isEmpty(), \|2.5, \|$limit->toOne())`; `$fill`, `$sample` read where the function needs one) | 53 |
+| A filter's read of a count aggregated over a non-empty group (`gt`, `dup`, `line_lo`) or behind the filter's own guard | 10 |
+| A cast's value | 10 |
+| A line's date, `$r.date->cast(@Date)->toOne()` (the key of the island's line tables) | 8 |
+| The max or min of a written list of values (one value) | 8 |
+| Unexplained | 0 |
+
+**The 12 join keys written without `toOne`** (`$a->read($key) == $b->read($lineKey)`). Lite writes an equality of
+two sides that may be empty, in a join's condition, as `IS NOT DISTINCT FROM` (probed 2026-12-06 on H2, DuckDB and
+SQLite, an INNER and a LEFT join): two empty sides are equal, as Pure's equality says (AGENTS.md, "An empty side").
+
+| Function (line of `projects/timeseries/model.pure`) | Keys | One key empty | Both keys empty |
+|---|---|---|---|
+| `lines::meet` (2046) | period, key | no match: main the same; this branch before the rewrite raised | **match now** (Pure); main dropped the row; before the rewrite raised |
+| `lines::meet` (2046) | (the key of the two) | the same | the same |
+| `lines::meet` (2115) | period | the same | the same |
+| `lines::onto` (2236) | period, key | the same | the same |
+| `lines::onto` (2236) | (the key of the two) | the same | the same |
+| `lines::within` (2248) | period, key | the same | the same |
+| `lines::within` (2248) | (the key of the two) | the same | the same |
+| `lines::onto` (2258) | period | the same | the same |
+| `lines::onto` (2266) | key | the same | the same |
+| `lines::onto` (2274) | key | the same | the same |
+| `lines::within` (2298) | key | the same | the same |
+| `lines::within` (2307) | key | the same | the same |
+
+Main wrote `$a->read($k)->toOne() == $b->read($k2)->toOne()`: `toOne` was transparent there, so plain `=`, and a row
+with both keys empty was dropped. Now the row joins: Pure's answer, and **a moved answer against main for the user**
+(a register row to rule: both keys empty, a line with no key or no period meets another such line). Cost: Postgres
+does not hash-join on `IS NOT DISTINCT FROM`. No test I found feeds these joins an empty key or period.
+
+### DataCube
+
+- The "Empty" quick fix writes `$x.notional->map(notional|$notional * 1.1)` (2f6078a4).
+- One rule for its writers, `datacube/src/empty-reads.ts` (the library's rule 2, on the tree), used by the calculated
+  presets, the text tools, Select's retype, the date tools, a similar join's score, a model measure's figure and the
+  two example pages' margins; `toOneReads`, its inverse, for the readers of those shapes (e5d856bf, 87d2aac7).
+- A case-insensitive filter keeps upstream DataCube's shape, `$x.c->toOne()->toLower()` (legend-engine refuses
+  `toLower` of a `[0..1]`), guarded: `$x.c->isNotEmpty() && (...)`, outside a negation. The leaner `map` form was not
+  taken: legend-engine's answer to it is not checked here.
+- The calculated column's function examples and the multi-field form's examples write `map`.
+- Not changed: the timeseries tile's own writer (`timeseries-query.ts`, its `one()` reads: its targets pass) and
+  `generate-rows.ts` (its reads are behind its `isEmpty` guard).
+
+**Bundle budgets, over (the user's ceilings, not moved):** the grid's script 442,583 over 440,700; the engine page's
+428,054 over 426,250; a notebook cube's module 456,422 over 454,600 (`empty-reads.ts` is 1,344 bytes gzipped); a first
+timeseries tile 149,722 over 148,500 (the library's text: a map is longer to write than `toOne`).
+
+**Follow-up 20b** (recorded by the orchestrator): lite takes `filter(x | <Boolean[0..1]>)`; Pure's filter takes
+`{T[1]->Boolean[1]}`. Not relied on, not fixed here.
+
 ## The independent audit (2026-12-05) and what was done
 
 The audit (`docs/records/product-fixes-2026-12-05/audit-FIXES.md` on `claude/c07-wip-z7trsb` at 5d22e72d) found no
