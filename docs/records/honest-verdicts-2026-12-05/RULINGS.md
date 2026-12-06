@@ -291,3 +291,23 @@ Step 2B is branch `claude/build-setup-sql-f4703r`, stacked on 2A. Each pin moves
       - `platform::operations` +20;
       - the core's SQLite `TypedSelect` plan JSON +402, from the ISO check's CHECK clauses.
     - A follow-up trims the setup text's explicit `NULL` column writes (`FOLLOW-UPS-2B.md`).
+
+## Ruling of 2026-12-06 on step 2B, later (the user's word: "Okay")
+
+Put to the user after 2B's final audit (`docs/records/build-setup-sql-2026-12-05/audit-FINAL.md` on this branch), with
+the recommendation to accept both and the reasons in plain English. Item 24's "the net door count is unchanged" was
+wrong by one; this item replaces that sentence.
+
+27. **Two growths on 2B, both accepted.**
+    - **Count 5's doors, 254 -> 255.** 2A took the pin 253 -> 254 (item 16). 2B's own net is +1:
+      - `PlanStyle#withWriters` goes, with the harness's text rewriters;
+      - `CsvSeed$Step$Sql#writtenFor` comes in: the label that says which database a setup statement was written for,
+        read by the test planner alone (`testplan.ForeignSql`) to send it as written, read it into the tree, or refuse it;
+      - `CsvSeed$Step$Values#<init>` comes in: the typed insert the test planner builds from H2 text it read. The core's
+        setup steps are a sealed type the core runs, so the test runner builds the step with the core's constructor.
+      - The alternative was the test runner writing the insert's SQL text itself, which 2B exists to remove.
+    - **`SystemSqlTextRatchetTest`, a new row `testplan/SetupTextReader.java = 3`.**
+      - The three sites are the reader's refusal messages, naming the statement it does not read: a `DROP TABLE` without
+        `IF EXISTS`, a `CREATE TABLE IF NOT EXISTS`, an `INSERT ... SELECT`. It writes no SQL.
+      - The deleted rewriter (`compat/RawSqlBoundary.java`) was exempt from the scan, so its deletion lowered nothing.
+      - The alternative, rewording the messages to dodge the scan, was declined: the messages would read worse.
