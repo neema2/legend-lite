@@ -55,6 +55,15 @@ Reordered 2026-12-06 (the user, "Great do it, keep going don't stop"): the guard
 |---|---|---|---|---|
 | 0 | **(ON MAIN: PR #156 merged as 0d595e79 at the user's word, 2026-12-06 ~19:50Z, "I guess land the PRs"; on main's e515db55: calls from outside a hook's place 166, flags 4, hook types 22)** **Piece 5's guard brought onto `main` and pinned at what it measures today**, shrink-only | 2 | The guard reads the compiled classes and pins three numbers: calls from outside a hook's place, flags, and hook types (each listed). A new call or flag fails the build; a pin moves up only on the user's word. A first pin at the measured value is not a raise. Every later step reports "N -> M" from it | S |
 
+### The user's ruling of 2026-12-06 ~22:00Z: PlanStyle deleted now
+
+"agree on b - lets delete the code and remove that  from going through all the pipleine at all!" (to the orchestrator's (b), B1a's audit N7: no relabel of the 20 `PlanStyle` reads, the edition-reads ledger counting them, about 70, until the code is deleted). So:
+- B1a drops the relabel. Its pin moves to the honest count, on these words, in a dated note.
+- `PlanStyle`'s deletion is pulled out of B5 as its own build, starting now: `claude/build-planstyle-delete-f4703r`, on B1a's head, A1's worker. Done means:
+  - `PlanStyle` gone, and no planner, lowering, exec or test signature takes a style;
+  - connection data (the dialect's settings, the object reference's connection) enters with the connection alone;
+  - the ledgers fall by deletion.
+
 ### Stage A: building now
 
 | # | Step | Goal | Done means | Size | Where |
