@@ -2337,7 +2337,7 @@ class SystemArchitectureTest {
                     java.util.Map.entry("com.legend.compiler.spec.TsIslands", 2),
                     java.util.Map.entry("com.legend.lineage.ScanRelations", 2),
                     java.util.Map.entry("com.legend.model.MappingFromProtocol", 4),
-                    java.util.Map.entry("com.legend.test.PureTestRunner", 2),
+                    java.util.Map.entry("com.legend.test.PureTestRunner", 1),   // 2 -> 1 (2026-12-06, piece 2(b), decision 4: the fixture program written through the parser, no AppliedFunction built by hand; a shrink)
                     // com.legend.compat.ServiceTestRunner (2): gone from the scan 2026-11-16 (W1's merge of D1.4): the
                     // runner is //core:edge_service_tests, the compatibility edge's own library, outside core's classes
                     java.util.Map.entry("com.legend.validation.ValidateDesugar", 22)

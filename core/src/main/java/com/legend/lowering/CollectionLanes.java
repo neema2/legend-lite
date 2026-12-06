@@ -149,6 +149,8 @@ final class CollectionLanes {
             // one scalar string value
             case com.legend.compiler.spec.typed.TypedJsonAccess ja -> valueLane(ja.source());
             case com.legend.compiler.spec.typed.TypedJsonResult ignored -> true;
+            // Pure's whole Result of an execute(...): one object, a value (piece 2(b), decision 2)
+            case com.legend.compiler.spec.typed.TypedResultValue ignored -> true;
             case TypedSlice s -> valueLane(s.source());
             case TypedSort s -> valueLane(s.source());
             case TypedSortBy s -> valueLane(s.source());

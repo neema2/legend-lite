@@ -24,7 +24,9 @@ public enum ResultShape {
         if (root instanceof com.legend.compiler.spec.typed.TypedFrom f) {
             return of(f.source());
         }
-        if (root instanceof com.legend.compiler.spec.typed.TypedSerializeGraph) {
+        if (root instanceof com.legend.compiler.spec.typed.TypedSerializeGraph
+                || root instanceof com.legend.compiler.spec.typed.TypedResultValue) {
+            // a graph fetch's objects; Pure's whole Result of an execute(...) (piece 2(b), decision 2): one object
             return GRAPH;
         }
         if (root.info().type() instanceof Type.ClassType ct

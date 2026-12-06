@@ -45,6 +45,9 @@ public sealed interface Output
         Answer answer = Answer.of(plan, execution);
         return switch (this) {
             case JsonRows j -> new JsonRowsWriter(j.out(), answer.shape());
+            // Pure's whole Result has no CSV form (piece 2(b), decision 2): refused by name before anything runs
+            case Csv c when answer.stated() != null && answer.stated().columns() != null
+                    && WholeResults.isOne(answer.stated().columns()) -> throw WholeResults.refused("CSV");
             case Csv c -> new CsvWriter(c.out(), answer.shape());
             case Rows r -> told(r.sink(), answer);
         };

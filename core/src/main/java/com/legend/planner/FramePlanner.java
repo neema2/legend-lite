@@ -119,18 +119,10 @@ public final class FramePlanner {
         return Type.isRelation(root) || PlatformTypes.isTdsType(root);
     }
 
-    /** {@code ec}'s chain over {@code env}, the statement's preceding lets {@code letPrefix}, a test body's (the test
-     *  runner's frames: its lets are the test's own code, placed outside any store query where the door places any). */
+    /** {@code ec}'s chain over {@code env}, the statement's preceding lets {@code letPrefix}: each placed by the one rule
+     *  (a let reading no store, or reading another frame's rows, outside any store query), whoever wrote the program. */
     public static FrameChain chain(TypedNativeCall ec,
             List<TypedSpec> letPrefix, SpecCompiler specs, PlanEnv env) {
-        return chain(ec, letPrefix, specs, env, true);
-    }
-
-    /** {@link #chain(TypedNativeCall, List, SpecCompiler, PlanEnv)}; {@code testBody}: the lets are a test body's own
-     *  code (above), or, false, a product query's or program's, the query's own statements placed by the query rule
-     *  ({@code UserCallInliner.inlineFrameQuery}; the L3 audit's SF1, 2026-12-03). */
-    static FrameChain chain(TypedNativeCall ec,
-            List<TypedSpec> letPrefix, SpecCompiler specs, PlanEnv env, boolean testBody) {
         // PLAN-EXECUTE normalization: executionPlan::execute(plan, values, ext) is its plan's BUILD executed, the same
         // positional shape (query, mapping, runtime, extensions), so the ordinary frame machinery serves it whole. The
         // plan an execute runs is decided by one predicate (executedPlan), which the refusal after inlining reads too; a
@@ -166,7 +158,7 @@ public final class FramePlanner {
             }
             var lqChain = ExecuteChainAssembly
                     .chain(lq, ec, letPrefix, specs, env.runtimeFqn(),
-                            env.queryLets(), testBody);
+                            env.queryLets());
             TypedSpec c = lqChain.chain();
             if (ExecuteChainAssembly.serializedRoot(c) || Type.isRelation(c.info().type())
                     || ExecuteChainAssembly.classesRoot(c)) {
@@ -203,7 +195,7 @@ public final class FramePlanner {
         }
         var assembled = ExecuteChainAssembly
                 .chain(prepared, ec, letPrefix, specs, env.runtimeFqn(),
-                        env.queryLets(), testBody);
+                        env.queryLets());
         return new FrameChain(ec, assembled.chain(), assembled.chain(), assembled.relationRooted(), false, env);
     }
 

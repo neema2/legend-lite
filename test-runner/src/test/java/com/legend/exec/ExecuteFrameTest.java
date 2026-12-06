@@ -142,13 +142,19 @@ class ExecuteFrameTest {
                         + "true;}"));
     }
 
+    /** The user's decision 2 of 2026-12-06 ("Yes whole result"): Pure's whole Result, one object -- its values, the
+     *  frame's three rows, and its one activity, the SQL lite ran and its comment (no timing); the same answer as the
+     *  product's query road gives (WholeResultTest). Until then the test door answered the frame's rows alone (3). */
     @Test
-    @DisplayName("execute() in result position: the frame's run is the value")
+    @DisplayName("execute() in result position: the program answers its whole Result")
     void executeInResultPosition() throws Exception {
         Lean.Result r = run("{| meta::pure::router::execute("
                 + "|m::Person.all()->project([p|$p.name], ['name']),"
                 + " m::M, m::RT.runtimeValue, []);}");
-        assertEquals(3, r.rows().size());
+        assertEquals(1, r.rows().size());
+        com.legend.json.Json.Obj result = com.legend.json.Json.parseObject(String.valueOf(r.rows().get(0).get(0)));
+        assertEquals(3, result.getArr("values").items().size(), result.toString());
+        assertEquals(1, result.getArr("activities").items().size(), result.toString());
     }
 
     @Test

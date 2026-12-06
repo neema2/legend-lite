@@ -277,8 +277,8 @@ class EdgeOnlyMembersTest {
             // C35, the user's "Yes on run id"): the product's own record of its plan -- the statement whose rows are the
             // answer, its columns, whether the run writes -- told to every writer with the answer in place of the whole
             // plan (ResultSink.planned, deleted); legend-engine's writers read it (edge.EngineAnswers, PrintedRelations)
-            Map.entry("com.legend.result.Answer#stated()", "2026-12-03: what a plan states of its answer before it runs, the product's own record (census C35)"),
-            Map.entry("com.legend.result.Answer$Stated#columns()", "2026-12-03: what a plan states of its answer before it runs, the product's own record (census C35)"),
+            // (Answer#stated() and Answer$Stated#columns(): the product reads them again since piece 2(b), 2026-12-06 --
+            // lite's CSV writer refuses Pure's whole Result by its column, result.Output; unpinned)
             Map.entry("com.legend.result.Answer$Stated#sendsTheAnswer()", "2026-12-03: what a plan states of its answer before it runs, the product's own record (census C35)"),
             Map.entry("com.legend.result.Answer$Stated#statement()", "2026-12-03: what a plan states of its answer before it runs, the product's own record (census C35)"),
             Map.entry("com.legend.result.Answer$Stated#writes()", "2026-12-03: what a plan states of its answer before it runs, the product's own record (census C35)"),

@@ -956,17 +956,21 @@ public final class NativeFn {
             return h == EXECUTE || h == EXECUTION_PLAN_EXECUTE || h == EXECUTE_LEGEND_QUERY;
         }
 
-        /** A call that hands legend-engine a QUERY, written as its first argument: to run ({@link #runsAFrame}), or
-         *  to give its SQL text or its plan ({@code toSQL}, {@code executionPlan}, and {@code toSQLString} with its
-         *  forms, {@link JavaRoutine}). In a test of legend-engine's the query is legend-engine's code and everything
-         *  around the call is the test's own (the edition program's step 3, 2026-11-26: the test body's stamp leaves
-         *  such a call alone, {@code UserCallInliner}'s stampAroundFrames). */
-        public static boolean handsEngineAQuery(@com.legend.base.Nullable com.legend.model.FunctionId id) {
+        /** A call that HANDS A QUERY over, written as its first argument: to run ({@link #runsAFrame}), to give its
+         *  SQL text or its plan ({@code toSQL}, {@code executionPlan}, and {@code toSQLString} with its forms,
+         *  {@link JavaRoutine}), or to scan its lineage ({@code scanRelations}, {@code scanProperties},
+         *  {@code scanColumns}). None runs the query in Pure: legend-engine routes it and writes its SQL (read in its
+         *  pinned sources, docs/records/build-piece2b-2026-12-06/BUILD.md). So the query is the store's, and the code
+         *  around the call is outside any store query: a BOUNDARY of the inliner's placement, for every program (the
+         *  edition program's step 3, 2026-11-26, for a test body's code; piece 2(b), 2026-12-06, the user's ruling
+         *  1b (iii), for every program and the lineage scans). */
+        public static boolean handsAQuery(@com.legend.base.Nullable com.legend.model.FunctionId id) {
             if (runsAFrame(id)) {
                 return true;
             }
             Handle h = id == null ? null : BY_ID.get(id);
-            if (h == TO_SQL || h == EXECUTION_PLAN) {
+            if (h == TO_SQL || h == EXECUTION_PLAN || h == SCAN_RELATIONS || h == SCAN_PROPERTIES
+                    || h == SCAN_COLUMNS) {
                 return true;
             }
             JavaRoutine r = JavaRoutine.of(id).orElse(null);
