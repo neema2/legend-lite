@@ -75,6 +75,12 @@ The first version of this page was built only from the three per-PR follow-up fi
   - T, tests and documents;
   - D, database-specific.
 
+### D2. Lets (added 2026-12-06, the user asked about "the let stuff")
+
+- **The let-order fix:** `claude/fix-let-order-f4703r`, IN THE LANDING QUEUE (last). A let that reads the database, read after a database effect, answered with the effect in it (`let before = count(); insert; assertEquals(1, $before)` answered 2; Pure answers 1). Built and audited, the audit's text fixes done. It brings S129's amendment to the user with its PR, and carries 7 follow-ups of its own (`docs/records/let-order-2026-12-06/audit.md`).
+- **A `${name}` in a JSON connection's URL** (FOR-THE-USER.md A5, 2026-12-04). Lite sent it as written, a silent wrong answer (`${who} Smith`). The fix was part of build 2, which was parked, so it is not built. Not re-measured on today's main.
+- **A frame read more than once** (piece 2A's fourth audit). Counting pastes per side computes a frame two or three times inside the database judge's one statement. The right unit, the statement the database runs, was not measured.
+
 ### E. Older lists still open
 
 - **Lean SQL on every database:** `docs/records/database-recheck-2026-11-26/START_HERE.md`, fourteen fixes ranked, including H2's lists (D7).
