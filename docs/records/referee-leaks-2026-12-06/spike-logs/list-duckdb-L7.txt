@@ -1,0 +1,8 @@
+meta::relational::tests::mapping::groupBy::testGroupByMappingWithFilterOnAggregate
+meta::relational::tests::mapping::groupBy::testGroupByMappingWithFilterOnAggregateWithJoin
+meta::relational::tests::mapping::union::optimized::testSimpleQueryFromAssociationMappingOptimized
+meta::relational::tests::mapping::union::optimized::testSimpleQueryFromAssociationMappingOptimizedHalf
+meta::relational::tests::mapping::union::optimized::testSimpleQueryUnionToUnionOptimized
+meta::relational::tests::milestoning::union::testPlanHybridMilestoningUnionOperationWithTemporalRootWithPropagation
+meta::relational::tests::query::paginate::testPaginatedByVendor
+meta::relational::tests::query::sort::testSortSimple

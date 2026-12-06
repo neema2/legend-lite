@@ -370,7 +370,7 @@ public final class ResultEnvelopeSplice {
         // stay the SPEC; this fold mirrors them exactly (sql = render;
         // sqlRemoveFormatting = render with \n and \t stripped —
         // helperFunctions.pure:58).
-        TypedSpec sqlCall = sqlProducerCall(n, frames);
+        TypedSpec sqlCall = System.getenv("SPIKE5_OFF") != null ? null : sqlProducerCall(n, frames);
         if (sqlCall != null) {
             spike5("sql-producer-call");
             return sqlCall;

@@ -1,0 +1,7 @@
+meta::relational::tests::projection::filter::dates::adjust::testAdjustWithMicroseconds
+meta::relational::tests::query::filter::lessThan::testLessThan
+meta::relational::tests::query::filter::lessThanEqual::testLessThanEqual
+meta::relational::tests::query::function::atan2::testFilterUsingArcTan2Function
+meta::relational::tests::query::function::sign::testFilterUsingSignFunction
+meta::relational::tests::query::function::sqrt::testFilterUsingSqrtFunction
+meta::relational::tests::query::function::testFilterUsingQuarterNumberFunction

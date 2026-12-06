@@ -1,0 +1,5 @@
+meta::relational::tests::functions::pureToSqlQuery::calendarAggregations::testAnnualizedValue
+meta::relational::tests::functions::pureToSqlQuery::calendarAggregations::testCmeValue
+meta::relational::tests::groupBy::testGroupByWithWavgAggregation
+meta::relational::tests::tds::groupBy::testGroupByWithMultipleWavgAggregation
+meta::relational::tests::tds::groupBy::testGroupByWithWavgAggregation
