@@ -79,5 +79,14 @@ ruling. Reach of the relation case today: 0 everywhere (the probe counted every 
 
 ## The round
 
-(filled in when it is in: core, the test runner, the guards, PCT A and B on DuckDB, both corpora against the probe
-run on main)
+On b1b425e2 (the final commit): `//core:core_tests`, `//test-runner/...`, `//pct:pct_duckdb`, `//pct:pct_channel_b`
+-- 72 of 72 pass; the guards (`//core:guardrails`, `//core:census`, `//compatibility/test-runner:guardrails`,
+`//test-runner:guardrails`) pass; both corpora against the probe run on main (main plus a print-only probe, a102575a):
+DuckDB 5618 rows, 0 moves; H2 5337 rows, 0 moves.
+
+Pins: two SHRINKS pinned down in the change, none up -- the core's contract with the test runner (count 9) 1,368 ->
+1,367 (`CoreContractLedgerTest`), count 5's doors unchanged at 253; `SqlDialect` call sites 110 -> 107
+(`OneSeamLedgerTest`); `LetPlanner` at its `JavaEvalLedgerTest` pin, 191.
+
+The first round (d7f55fc6) moved five corpus tests a lane -- the lambda let refused, above -- and tripped four guards
+(the ledger, the contract, a database named in a test, a new render call site); each was fixed in the code, no pin up.
