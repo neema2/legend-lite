@@ -15,4 +15,7 @@ A number is taken here before a branch writes it.
 | S484 | `claude/honest-verdicts-build-f4703r` (step 1) | ruling 1's split (RULINGS items 8 and 17): a String property mapped to a column of another kind, plain or through a join, reads the text in lite's and legend-pure's editions (a cast; a BIT as `true`/`false`; a binary column refused by name) where legend-engine reads the value bare; found missing by PR #151's final audit |
 | S129 (amended, no new row) | `claude/fix-let-order-f4703r` | a read let around a database effect: one value at the let's turn, the rest refused by name |
 
-Next free: S485.
+| S485 | `claude/build-referee-f4703r` (A3, ON MAIN as 99f02ac7) | the referee's text Booleans in each edition's own compatibility mode (the user: "B - that's in each one's own compatibility mode right? Then it's good") |
+| S486 | `claude/build-piece2b-f4703r` (A2, PR #157) | a last bare `execute(...)` answers Pure's whole Result (decision 2), its activity's SQL and where it can differ from what runs |
+
+Next free: S487.
