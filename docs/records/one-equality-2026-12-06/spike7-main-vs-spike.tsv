@@ -1,0 +1,283 @@
+tag	key	main	spike	moved
+R7Q	H2 | dt ==	ANSWER [[true]]	ANSWER [[true]]	
+R7Q	H2 | dt !=	ANSWER [[false]]	ANSWER [[false]]	
+R7Q	H2 | dt <	ANSWER [[false]]	ANSWER [[false]]	
+R7Q	H2 | dt <=	ANSWER [[true]]	ANSWER [[true]]	
+R7Q	H2 | dt optional null-safe	ANSWER [[true]]	ANSWER [[true]]	
+R7Q	H2 | dt list ==	REFUSED DialectCapability: UNNEST reached a dialect without an unnest placement	REFUSED DialectCapability: UNNEST reached a dialect without an unnest placement	
+R7Q	H2 | dt list hasSameElements	REFUSED DialectCapability: UNNEST reached a dialect without an unnest placement	REFUSED DialectCapability: UNNEST reached a dialect without an unnest placement	
+R7Q	H2 | dt in	ANSWER [[true]]	ANSWER [[true]]	
+R7Q	H2 | dt contains	ANSWER [[true]]	ANSWER [[true]]	
+R7Q	H2 | dt table ==	ANSWER [[true]]	ANSWER [[true]]	
+R7Q	H2 | dt sort	REFUSED DialectCapability: UNNEST reached a dialect without an unnest placement	REFUSED DialectCapability: UNNEST reached a dialect without an unnest placement	
+R7Q	H2 | dt max	REFUSED DialectCapability: LIST_MAX reached a dialect without a list encoding	REFUSED DialectCapability: LIST_MAX reached a dialect without a list encoding	
+R7Q	H2 | store dt filter	ANSWER [[2]]	ANSWER [[2]]	
+R7Q	H2 | store dt < 	ANSWER []	ANSWER []	
+R7Q	H2 | store opt null-safe	ANSWER [[2]]	ANSWER [[2]]	
+R7Q	H2 | held kinds query	ANSWER [[false]]	ANSWER [[false]]	
+R7Q	DuckDB | dt ==	ANSWER [[true]]	ANSWER [[true]]	
+R7Q	DuckDB | dt !=	ANSWER [[false]]	ANSWER [[false]]	
+R7Q	DuckDB | dt <	ANSWER [[false]]	ANSWER [[false]]	
+R7Q	DuckDB | dt <=	ANSWER [[true]]	ANSWER [[true]]	
+R7Q	DuckDB | dt optional null-safe	ANSWER [[true]]	ANSWER [[true]]	
+R7Q	DuckDB | dt list ==	ANSWER [[true]]	ANSWER [[true]]	
+R7Q	DuckDB | dt list hasSameElements	ANSWER [[true]]	ANSWER [[true]]	
+R7Q	DuckDB | dt in	ANSWER [[true]]	ANSWER [[true]]	
+R7Q	DuckDB | dt contains	ANSWER [[true]]	ANSWER [[true]]	
+R7Q	DuckDB | dt table ==	ANSWER [[true]]	ANSWER [[true]]	
+R7Q	DuckDB | dt sort	ANSWER [[2020-01-01T09:00:00.000000000], [2020-01-01T10:00:00.000000000], [2020-01-01T10:00:00.000000000]]	ANSWER [[2020-01-01T09:00:00.000000000], [2020-01-01T10:00:00.000000000], [2020-01-01T10:00:00.000000000]]	
+R7Q	DuckDB | dt max	ANSWER [[2020-01-01T10:00:00.000000000]]	ANSWER [[2020-01-01T10:00:00.000000000]]	
+R7Q	DuckDB | store dt filter	ANSWER [[2]]	ANSWER [[2]]	
+R7Q	DuckDB | store dt < 	ANSWER []	ANSWER []	
+R7Q	DuckDB | store opt null-safe	ANSWER [[2]]	ANSWER [[2]]	
+R7Q	DuckDB | held kinds query	ANSWER [[false]]	ANSWER [[false]]	
+R7Q	SQLite | dt ==	ANSWER [[false]]	ANSWER [[true]]	MOVED
+R7Q	SQLite | dt !=	ANSWER [[true]]	ANSWER [[false]]	MOVED
+R7Q	SQLite | dt <	ANSWER [[true]]	ANSWER [[false]]	MOVED
+R7Q	SQLite | dt <=	ANSWER [[false]]	ANSWER [[true]]	MOVED
+R7Q	SQLite | dt optional null-safe	ANSWER [[false]]	ANSWER [[true]]	MOVED
+R7Q	SQLite | dt list ==	REFUSED DialectCapability: an unnest in a select list reached SQLite, which has no set-returning projection (an explode is placed in FROM as a json_each)	REFUSED DialectCapability: an unnest in a select list reached SQLite, which has no set-returning projection (an explode is placed in FROM as a json_each)	
+R7Q	SQLite | dt list hasSameElements	REFUSED DialectCapability: an unnest in a select list reached SQLite, which has no set-returning projection (an explode is placed in FROM as a json_each)	REFUSED DialectCapability: an unnest in a select list reached SQLite, which has no set-returning projection (an explode is placed in FROM as a json_each)	
+R7Q	SQLite | dt in	ANSWER [[false]]	ANSWER [[true]]	MOVED
+R7Q	SQLite | dt contains	ANSWER [[false]]	ANSWER [[true]]	MOVED
+R7Q	SQLite | dt table ==	ANSWER [[false]]	ANSWER [[true]]	MOVED
+R7Q	SQLite | dt sort	ANSWER [[2020-01-01T09:00:00.000000000], [2020-01-01T10:00:00.000000000], [2020-01-01T10:00:00.000000000]]	ANSWER [[2020-01-01T09:00:00.000000000], [2020-01-01T10:00:00.000000000], [2020-01-01T10:00:00.000000000]]	
+R7Q	SQLite | dt max	ANSWER [[2020-01-01T10:00:00.000000000]]	ANSWER [[2020-01-01T10:00:00.000000000]]	
+R7Q	SQLite | store dt filter	ANSWER []	ANSWER [[2]]	MOVED
+R7Q	SQLite | store dt < 	ANSWER [[1]]	ANSWER []	MOVED
+R7Q	SQLite | store opt null-safe	ANSWER [[2]]	ANSWER [[2]]	
+R7Q	SQLite | held kinds query	ANSWER [[false]]	ANSWER [[false]]	
+R7A	H2 | table in order same | HOST	pass	pass	
+R7A	H2 | table in order same | DATABASE	pass	pass	
+R7A	H2 | table in order other order | HOST	AssertFailed: expected: [], actual: []	AssertFailed: expected: [], actual: []	
+R7A	H2 | table in order other order | DATABASE	AssertFailed: expected: [], actual: []	AssertFailed: expected: [], actual: []	
+R7A	H2 | table any order | HOST	AssertFailed: expected: [], actual: []	AssertFailed: expected: [], actual: []	
+R7A	H2 | table any order | DATABASE	AssertFailed: expected: [], actual: []	AssertFailed: expected: [], actual: []	
+R7A	H2 | table any order duplicate | HOST	AssertFailed: expected: [], actual: []	AssertFailed: expected: [], actual: []	
+R7A	H2 | table any order duplicate | DATABASE	AssertFailed: expected: [], actual: []	AssertFailed: expected: [], actual: []	
+R7A	H2 | table store dates | HOST	AssertFailed: expected: [[1, "2020-01-01T10:00:00"], [2, "2020-01-02T11:00:00.5"]], actual: [[1, 2020-01-01T10:00:00.000000000Z], [2, 2020-01-02T11:00:00.500000000Z]]	AssertFailed: expected: [[1, "2020-01-01T10:00:00"], [2, "2020-01-02T11:00:00.5"]], actual: [[1, 2020-01-01T10:00:00.000000000Z], [2, 2020-01-02T11:00:00.500000000Z]]	
+R7A	H2 | table store dates | DATABASE	AssertFailed: assertEquals: UNJUDGED in database mode — two grids with no typed form (columns with no typed kind)	AssertFailed: assertEquals: UNJUDGED in database mode — two grids with no typed form (columns with no typed kind)	
+R7A	H2 | contains | HOST	pass	pass	
+R7A	H2 | contains | DATABASE	pass	pass	
+R7A	H2 | not contains | HOST	pass	pass	
+R7A	H2 | not contains | DATABASE	pass	pass	
+R7A	H2 | contains date-time precision | HOST	DialectCapability: UNNEST reached a dialect without an unnest placement	DialectCapability: UNNEST reached a dialect without an unnest placement	
+R7A	H2 | contains date-time precision | DATABASE	DialectCapability: UNNEST reached a dialect without an unnest placement	DialectCapability: UNNEST reached a dialect without an unnest placement	
+R7A	H2 | contains store date-time | HOST	pass	pass	
+R7A	H2 | contains store date-time | DATABASE	pass	pass	
+R7A	H2 | json same | HOST	pass	pass	
+R7A	H2 | json same | DATABASE	pass	pass	
+R7A	H2 | json other | HOST	AssertFailed: JSON strings don't represent semantically same object, expected: {"a":1}, actual: {"a":2}	AssertFailed: JSON strings don't represent semantically same object, expected: {"a":1}, actual: {"a":2}	
+R7A	H2 | json other | DATABASE	AssertFailed: JSON strings don't represent semantically same object, expected: {"a":1}, actual: {"a":2}	AssertFailed: JSON strings don't represent semantically same object, expected: {"a":1}, actual: {"a":2}	
+R7A	H2 | json store document | HOST	TypeInferenceException: unknown function 'toJSONString' — no function of this name in the native or user catalog (unported platform function, or a misspelling)	TypeInferenceException: unknown function 'toJSONString' — no function of this name in the native or user catalog (unported platform function, or a misspelling)	
+R7A	H2 | json store document | DATABASE	TypeInferenceException: unknown function 'toJSONString' — no function of this name in the native or user catalog (unported platform function, or a misspelling)	TypeInferenceException: unknown function 'toJSONString' — no function of this name in the native or user catalog (unported platform function, or a misspelling)	
+R7A	H2 | object keyless | HOST	DialectCapability: LIST_GET reached a dialect without a list encoding	DialectCapability: LIST_GET reached a dialect without a list encoding	
+R7A	H2 | object keyless | DATABASE	DialectCapability: LIST_GET reached a dialect without a list encoding	DialectCapability: LIST_GET reached a dialect without a list encoding	
+R7A	H2 | pair | HOST	pass	pass	
+R7A	H2 | pair | DATABASE	pass	pass	
+R7A	H2 | list | HOST	DataError: Syntax error in SQL statement "WITH __bs0 AS (SELECT 0 AS ""__ix"", 1 AS ""__rn"", JSON_ARRAY(1, 2 NULL ON NULL) AS ""__h0_0"", CAST(NULL AS BIGINT[*][]) AS ""	DataError: Syntax error in SQL statement "WITH __bs0 AS (SELECT 0 AS ""__ix"", 1 AS ""__rn"", JSON_ARRAY(1, 2 NULL ON NULL) AS ""__h0_0"", CAST(NULL AS BIGINT[*][]) AS ""	
+R7A	H2 | list | DATABASE	pass	pass	
+R7A	H2 | map | HOST	DataError: Function "MAP_FROM_ENTRIES" not found; SQL statement: WITH __bs0 AS (SELECT 0 AS "__ix", 1 AS "__rn", map_from_entries(JSON_ARRAY(JSON_OBJECT('first': 'a', 'se	DataError: Function "MAP_FROM_ENTRIES" not found; SQL statement: WITH __bs0 AS (SELECT 0 AS "__ix", 1 AS "__rn", map_from_entries(JSON_ARRAY(JSON_OBJECT('first': 'a', 'se	
+R7A	H2 | map | DATABASE	DialectCapability: LIST_SORT reached a dialect without a list encoding	DialectCapability: LIST_SORT reached a dialect without a list encoding	
+R7A	H2 | mixed list | HOST	pass	pass	
+R7A	H2 | mixed list | DATABASE	DialectCapability: LIST_FILTER reached a dialect without a list encoding	DialectCapability: LIST_FILTER reached a dialect without a list encoding	
+R7A	H2 | nil | HOST	pass	pass	
+R7A	H2 | nil | DATABASE	pass	pass	
+R7A	H2 | strict time | HOST	Unjudged: unjudged in host mode: TimeWithSecond vs TimeWithSecond	Unjudged: unjudged in host mode: TimeWithSecond vs TimeWithSecond	
+R7A	H2 | strict time | DATABASE	AssertFailed: assertEquals: UNJUDGED in database mode — side-e: unclaimed kind: STRICT_TIME	AssertFailed: assertEquals: UNJUDGED in database mode — side-e: unclaimed kind: STRICT_TIME	
+R7A	H2 | variant | HOST	NotImplementedException: an equality between two whole Variants is not computed: legend-pure compares Variants by identity, which a database cannot compute (register S401	NotImplementedException: an equality between two whole Variants is not computed: legend-pure compares Variants by identity, which a database cannot compute (register S401	
+R7A	H2 | variant | DATABASE	NotImplementedException: an equality between two whole Variants is not computed: legend-pure compares Variants by identity, which a database cannot compute (register S401	NotImplementedException: an equality between two whole Variants is not computed: legend-pure compares Variants by identity, which a database cannot compute (register S401	
+R7A	H2 | any | HOST	pass	pass	
+R7A	H2 | any | DATABASE	pass	pass	
+R7A	H2 | number int vs float | HOST	AssertFailed: expected: 1, actual: 1.0	AssertFailed: expected: 1, actual: 1.0	
+R7A	H2 | number int vs float | DATABASE	AssertFailed: expected: 1, actual: 1.0	AssertFailed: expected: 1, actual: 1.0	
+R7A	H2 | store decimal | HOST	DialectCapability: LIST_GET reached a dialect without a list encoding	DialectCapability: LIST_GET reached a dialect without a list encoding	
+R7A	H2 | store decimal | DATABASE	DialectCapability: LIST_GET reached a dialect without a list encoding	DialectCapability: LIST_GET reached a dialect without a list encoding	
+R7A	H2 | store decimal other scale | HOST	DialectCapability: LIST_GET reached a dialect without a list encoding	DialectCapability: LIST_GET reached a dialect without a list encoding	
+R7A	H2 | store decimal other scale | DATABASE	DialectCapability: LIST_GET reached a dialect without a list encoding	DialectCapability: LIST_GET reached a dialect without a list encoding	
+R7A	H2 | store date-time | HOST	DialectCapability: LIST_GET reached a dialect without a list encoding	DialectCapability: LIST_GET reached a dialect without a list encoding	
+R7A	H2 | store date-time | DATABASE	DialectCapability: LIST_GET reached a dialect without a list encoding	DialectCapability: LIST_GET reached a dialect without a list encoding	
+R7A	H2 | store date-time subsecond | HOST	DialectCapability: LIST_GET reached a dialect without a list encoding	DialectCapability: LIST_GET reached a dialect without a list encoding	
+R7A	H2 | store date-time subsecond | DATABASE	DialectCapability: LIST_GET reached a dialect without a list encoding	DialectCapability: LIST_GET reached a dialect without a list encoding	
+R7A	H2 | store day | HOST	DialectCapability: LIST_GET reached a dialect without a list encoding	DialectCapability: LIST_GET reached a dialect without a list encoding	
+R7A	H2 | store day | DATABASE	DialectCapability: LIST_GET reached a dialect without a list encoding	DialectCapability: LIST_GET reached a dialect without a list encoding	
+R7A	H2 | store optional empty | HOST	pass	pass	
+R7A	H2 | store optional empty | DATABASE	DialectCapability: LIST_FILTER reached a dialect without a list encoding	DialectCapability: LIST_FILTER reached a dialect without a list encoding	
+R7A	H2 | store optional | HOST	ModelException: assertEquals reads one value by its place (first) of rows whose order is not defined (a store or frame read with no sort, or past a grouping, a join or a 	ModelException: assertEquals reads one value by its place (first) of rows whose order is not defined (a store or frame read with no sort, or past a grouping, a join or a 	
+R7A	H2 | store optional | DATABASE	ModelException: assertEquals reads one value by its place (first) of rows whose order is not defined (a store or frame read with no sort, or past a grouping, a join or a 	ModelException: assertEquals reads one value by its place (first) of rows whose order is not defined (a store or frame read with no sort, or past a grouping, a join or a 	
+R7A	H2 | optional date-time | HOST	pass	pass	
+R7A	H2 | optional date-time | DATABASE	pass	pass	
+R7A	H2 | let sides | HOST	DialectCapability: LIST_FILTER reached a dialect without a list encoding	DialectCapability: LIST_FILTER reached a dialect without a list encoding	
+R7A	H2 | let sides | DATABASE	DialectCapability: LIST_FILTER reached a dialect without a list encoding	DialectCapability: LIST_FILTER reached a dialect without a list encoding	
+R7A	H2 | eq | HOST	pass	pass	
+R7A	H2 | eq | DATABASE	pass	pass	
+R7A	H2 | eq two exact types | HOST	AssertFailed: expected: 1 (Integer), actual: 1 (Decimal)	AssertFailed: expected: 1 (Integer), actual: 1 (Decimal)	
+R7A	H2 | eq two exact types | DATABASE	AssertFailed: expected: 1 (Integer), actual: 1 (Decimal)	AssertFailed: expected: 1 (Integer), actual: 1 (Decimal)	
+R7A	H2 | is | HOST	pass	pass	
+R7A	H2 | is | DATABASE	pass	pass	
+R7A	H2 | k1 | HOST	AssertFailed: expected: 2020-01-02T00:00:00.000000000Z, actual: 2020-01-02	AssertFailed: expected: 2020-01-02T00:00:00.000000000Z, actual: 2020-01-02	
+R7A	H2 | k1 | DATABASE	AssertFailed: expected: 2020-01-02T00:00:00.000000000Z, actual: 2020-01-02	AssertFailed: expected: 2020-01-02T00:00:00.000000000Z, actual: 2020-01-02	
+R7A	H2 | k2 | HOST	pass	pass	
+R7A	H2 | k2 | DATABASE	pass	pass	
+R7A	H2 | k2 not equals | HOST	AssertFailed: 2020-01-01T10:00:00.000000000Z should not equal 2020-01-01T10:00:00.000000000Z	AssertFailed: 2020-01-01T10:00:00.000000000Z should not equal 2020-01-01T10:00:00.000000000Z	
+R7A	H2 | k2 not equals | DATABASE	AssertFailed: 2020-01-01T10:00:00.000000000Z should not equal 2020-01-01T10:00:00.000000000Z	AssertFailed: 2020-01-01T10:00:00.000000000Z should not equal 2020-01-01T10:00:00.000000000Z	
+R7A	H2 | k2 max | HOST	DialectCapability: LIST_POSITION reached a dialect without a list encoding	DialectCapability: LIST_POSITION reached a dialect without a list encoding	
+R7A	H2 | k2 max | DATABASE	DialectCapability: LIST_POSITION reached a dialect without a list encoding	DialectCapability: LIST_POSITION reached a dialect without a list encoding	
+R7A	H2 | held kinds number columns | HOST	DialectCapability: LIST_GET reached a dialect without a list encoding	DialectCapability: LIST_GET reached a dialect without a list encoding	
+R7A	H2 | held kinds number columns | DATABASE	DialectCapability: LIST_GET reached a dialect without a list encoding	DialectCapability: LIST_GET reached a dialect without a list encoding	
+R7A	DuckDB | table in order same | HOST	pass	pass	
+R7A	DuckDB | table in order same | DATABASE	pass	pass	
+R7A	DuckDB | table in order other order | HOST	AssertFailed: expected: [], actual: []	AssertFailed: expected: [], actual: []	
+R7A	DuckDB | table in order other order | DATABASE	AssertFailed: expected: [], actual: []	AssertFailed: expected: [], actual: []	
+R7A	DuckDB | table any order | HOST	AssertFailed: expected: [], actual: []	AssertFailed: expected: [], actual: []	
+R7A	DuckDB | table any order | DATABASE	AssertFailed: expected: [], actual: []	AssertFailed: expected: [], actual: []	
+R7A	DuckDB | table any order duplicate | HOST	AssertFailed: expected: [], actual: []	AssertFailed: expected: [], actual: []	
+R7A	DuckDB | table any order duplicate | DATABASE	AssertFailed: expected: [], actual: []	AssertFailed: expected: [], actual: []	
+R7A	DuckDB | table store dates | HOST	AssertFailed: expected: [[1, "2020-01-01T10:00:00"], [2, "2020-01-02T11:00:00.5"]], actual: [[1, 2020-01-01T10:00:00.000000000Z], [2, 2020-01-02T11:00:00.500000000Z]]	AssertFailed: expected: [[1, "2020-01-01T10:00:00"], [2, "2020-01-02T11:00:00.5"]], actual: [[1, 2020-01-01T10:00:00.000000000Z], [2, 2020-01-02T11:00:00.500000000Z]]	
+R7A	DuckDB | table store dates | DATABASE	AssertFailed: assertEquals: UNJUDGED in database mode — two grids with no typed form (columns with no typed kind)	AssertFailed: assertEquals: UNJUDGED in database mode — two grids with no typed form (columns with no typed kind)	
+R7A	DuckDB | contains | HOST	pass	pass	
+R7A	DuckDB | contains | DATABASE	pass	pass	
+R7A	DuckDB | not contains | HOST	pass	pass	
+R7A	DuckDB | not contains | DATABASE	pass	pass	
+R7A	DuckDB | contains date-time precision | HOST	pass	pass	
+R7A	DuckDB | contains date-time precision | DATABASE	pass	pass	
+R7A	DuckDB | contains store date-time | HOST	pass	pass	
+R7A	DuckDB | contains store date-time | DATABASE	pass	pass	
+R7A	DuckDB | json same | HOST	pass	pass	
+R7A	DuckDB | json same | DATABASE	pass	pass	
+R7A	DuckDB | json other | HOST	AssertFailed: JSON strings don't represent semantically same object, expected: {"a":1}, actual: {"a":2}	AssertFailed: JSON strings don't represent semantically same object, expected: {"a":1}, actual: {"a":2}	
+R7A	DuckDB | json other | DATABASE	AssertFailed: JSON strings don't represent semantically same object, expected: {"a":1}, actual: {"a":2}	AssertFailed: JSON strings don't represent semantically same object, expected: {"a":1}, actual: {"a":2}	
+R7A	DuckDB | json store document | HOST	TypeInferenceException: unknown function 'toJSONString' — no function of this name in the native or user catalog (unported platform function, or a misspelling)	TypeInferenceException: unknown function 'toJSONString' — no function of this name in the native or user catalog (unported platform function, or a misspelling)	
+R7A	DuckDB | json store document | DATABASE	TypeInferenceException: unknown function 'toJSONString' — no function of this name in the native or user catalog (unported platform function, or a misspelling)	TypeInferenceException: unknown function 'toJSONString' — no function of this name in the native or user catalog (unported platform function, or a misspelling)	
+R7A	DuckDB | object keyless | HOST	AssertFailed: expected: p::K {"name":"a"} (p::K), actual: p::K {"name":"a"} (p::K)	AssertFailed: expected: p::K {"name":"a"} (p::K), actual: p::K {"name":"a"} (p::K)	
+R7A	DuckDB | object keyless | DATABASE	AssertFailed: expected: p::K {"name":"a"} (p::K), actual: p::K {"name":"a"} (p::K)	AssertFailed: expected: p::K {"name":"a"} (p::K), actual: p::K {"name":"a"} (p::K)	
+R7A	DuckDB | pair | HOST	pass	pass	
+R7A	DuckDB | pair | DATABASE	pass	pass	
+R7A	DuckDB | list | HOST	pass	pass	
+R7A	DuckDB | list | DATABASE	pass	pass	
+R7A	DuckDB | map | HOST	pass	pass	
+R7A	DuckDB | map | DATABASE	pass	pass	
+R7A	DuckDB | mixed list | HOST	pass	pass	
+R7A	DuckDB | mixed list | DATABASE	pass	pass	
+R7A	DuckDB | nil | HOST	pass	pass	
+R7A	DuckDB | nil | DATABASE	pass	pass	
+R7A	DuckDB | strict time | HOST	Unjudged: unjudged in host mode: TimeWithSecond vs TimeWithSecond	Unjudged: unjudged in host mode: TimeWithSecond vs TimeWithSecond	
+R7A	DuckDB | strict time | DATABASE	AssertFailed: assertEquals: UNJUDGED in database mode — side-e: unclaimed kind: STRICT_TIME	AssertFailed: assertEquals: UNJUDGED in database mode — side-e: unclaimed kind: STRICT_TIME	
+R7A	DuckDB | variant | HOST	NotImplementedException: an equality between two whole Variants is not computed: legend-pure compares Variants by identity, which a database cannot compute (register S401	NotImplementedException: an equality between two whole Variants is not computed: legend-pure compares Variants by identity, which a database cannot compute (register S401	
+R7A	DuckDB | variant | DATABASE	NotImplementedException: an equality between two whole Variants is not computed: legend-pure compares Variants by identity, which a database cannot compute (register S401	NotImplementedException: an equality between two whole Variants is not computed: legend-pure compares Variants by identity, which a database cannot compute (register S401	
+R7A	DuckDB | any | HOST	pass	pass	
+R7A	DuckDB | any | DATABASE	pass	pass	
+R7A	DuckDB | number int vs float | HOST	AssertFailed: expected: 1, actual: 1.0	AssertFailed: expected: 1, actual: 1.0	
+R7A	DuckDB | number int vs float | DATABASE	AssertFailed: expected: 1, actual: 1.0	AssertFailed: expected: 1, actual: 1.0	
+R7A	DuckDB | store decimal | HOST	pass	pass	
+R7A	DuckDB | store decimal | DATABASE	pass	pass	
+R7A	DuckDB | store decimal other scale | HOST	pass	pass	
+R7A	DuckDB | store decimal other scale | DATABASE	pass	pass	
+R7A	DuckDB | store date-time | HOST	pass	pass	
+R7A	DuckDB | store date-time | DATABASE	pass	pass	
+R7A	DuckDB | store date-time subsecond | HOST	pass	pass	
+R7A	DuckDB | store date-time subsecond | DATABASE	pass	pass	
+R7A	DuckDB | store day | HOST	pass	pass	
+R7A	DuckDB | store day | DATABASE	pass	pass	
+R7A	DuckDB | store optional empty | HOST	pass	pass	
+R7A	DuckDB | store optional empty | DATABASE	pass	pass	
+R7A	DuckDB | store optional | HOST	ModelException: assertEquals reads one value by its place (first) of rows whose order is not defined (a store or frame read with no sort, or past a grouping, a join or a 	ModelException: assertEquals reads one value by its place (first) of rows whose order is not defined (a store or frame read with no sort, or past a grouping, a join or a 	
+R7A	DuckDB | store optional | DATABASE	ModelException: assertEquals reads one value by its place (first) of rows whose order is not defined (a store or frame read with no sort, or past a grouping, a join or a 	ModelException: assertEquals reads one value by its place (first) of rows whose order is not defined (a store or frame read with no sort, or past a grouping, a join or a 	
+R7A	DuckDB | optional date-time | HOST	pass	pass	
+R7A	DuckDB | optional date-time | DATABASE	pass	pass	
+R7A	DuckDB | let sides | HOST	pass	pass	
+R7A	DuckDB | let sides | DATABASE	pass	pass	
+R7A	DuckDB | eq | HOST	pass	pass	
+R7A	DuckDB | eq | DATABASE	pass	pass	
+R7A	DuckDB | eq two exact types | HOST	AssertFailed: expected: 1 (Integer), actual: 1 (Decimal)	AssertFailed: expected: 1 (Integer), actual: 1 (Decimal)	
+R7A	DuckDB | eq two exact types | DATABASE	AssertFailed: expected: 1 (Integer), actual: 1 (Decimal)	AssertFailed: expected: 1 (Integer), actual: 1 (Decimal)	
+R7A	DuckDB | is | HOST	pass	pass	
+R7A	DuckDB | is | DATABASE	pass	pass	
+R7A	DuckDB | k1 | HOST	AssertFailed: expected: 2020-01-02T00:00:00.000000000Z, actual: 2020-01-02	AssertFailed: expected: 2020-01-02T00:00:00.000000000Z, actual: 2020-01-02	
+R7A	DuckDB | k1 | DATABASE	AssertFailed: expected: 2020-01-02T00:00:00.000000000Z, actual: 2020-01-02	AssertFailed: expected: 2020-01-02T00:00:00.000000000Z, actual: 2020-01-02	
+R7A	DuckDB | k2 | HOST	pass	pass	
+R7A	DuckDB | k2 | DATABASE	pass	pass	
+R7A	DuckDB | k2 not equals | HOST	AssertFailed: 2020-01-01T10:00:00.000000000Z should not equal 2020-01-01T10:00:00.000000000Z	AssertFailed: 2020-01-01T10:00:00.000000000Z should not equal 2020-01-01T10:00:00.000000000Z	
+R7A	DuckDB | k2 not equals | DATABASE	AssertFailed: 2020-01-01T10:00:00.000000000Z should not equal 2020-01-01T10:00:00.000000000Z	AssertFailed: 2020-01-01T10:00:00.000000000Z should not equal 2020-01-01T10:00:00.000000000Z	
+R7A	DuckDB | k2 max | HOST	pass	pass	
+R7A	DuckDB | k2 max | DATABASE	pass	pass	
+R7A	DuckDB | held kinds number columns | HOST	AssertFailed: expected: 2.00, actual: 1	AssertFailed: expected: 2.00, actual: 1	
+R7A	DuckDB | held kinds number columns | DATABASE	AssertFailed: expected: 2.00, actual: 1	AssertFailed: expected: 2.00, actual: 1	
+R7A	SQLite | table in order same | HOST	pass	pass	
+R7A	SQLite | table in order same | DATABASE	pass	pass	
+R7A	SQLite | table in order other order | HOST	AssertFailed: expected: [], actual: []	AssertFailed: expected: [], actual: []	
+R7A	SQLite | table in order other order | DATABASE	AssertFailed: expected: [], actual: []	AssertFailed: expected: [], actual: []	
+R7A	SQLite | table any order | HOST	AssertFailed: expected: [], actual: []	AssertFailed: expected: [], actual: []	
+R7A	SQLite | table any order | DATABASE	AssertFailed: expected: [], actual: []	AssertFailed: expected: [], actual: []	
+R7A	SQLite | table any order duplicate | HOST	AssertFailed: expected: [], actual: []	AssertFailed: expected: [], actual: []	
+R7A	SQLite | table any order duplicate | DATABASE	AssertFailed: expected: [], actual: []	AssertFailed: expected: [], actual: []	
+R7A	SQLite | table store dates | HOST	AssertFailed: expected: [[1, "2020-01-01T10:00:00"], [2, "2020-01-02T11:00:00.5"]], actual: [[1, 2020-01-01T10:00:00.000000000Z], [2, 2020-01-02T11:00:00.500000000Z]]	AssertFailed: expected: [[1, "2020-01-01T10:00:00"], [2, "2020-01-02T11:00:00.5"]], actual: [[1, 2020-01-01T10:00:00.000000000Z], [2, 2020-01-02T11:00:00.500000000Z]]	
+R7A	SQLite | table store dates | DATABASE	AssertFailed: assertEquals: UNJUDGED in database mode — two grids with no typed form (columns with no typed kind)	AssertFailed: assertEquals: UNJUDGED in database mode — two grids with no typed form (columns with no typed kind)	
+R7A	SQLite | contains | HOST	pass	pass	
+R7A	SQLite | contains | DATABASE	pass	pass	
+R7A	SQLite | not contains | HOST	pass	pass	
+R7A	SQLite | not contains | DATABASE	pass	pass	
+R7A	SQLite | contains date-time precision | HOST	DialectCapability: an unnest in a select list reached SQLite, which has no set-returning projection (an explode is placed in FROM as a json_each)	DialectCapability: an unnest in a select list reached SQLite, which has no set-returning projection (an explode is placed in FROM as a json_each)	
+R7A	SQLite | contains date-time precision | DATABASE	DialectCapability: an unnest in a select list reached SQLite, which has no set-returning projection (an explode is placed in FROM as a json_each)	DialectCapability: an unnest in a select list reached SQLite, which has no set-returning projection (an explode is placed in FROM as a json_each)	
+R7A	SQLite | contains store date-time | HOST	pass	pass	
+R7A	SQLite | contains store date-time | DATABASE	AssertFailed: [2020-01-02T11:00:00.500000000Z] does not contain 2020-01-02T11:00:00.500000000Z	AssertFailed: [2020-01-02T11:00:00.500000000Z] does not contain 2020-01-02T11:00:00.500000000Z	
+R7A	SQLite | json same | HOST	pass	pass	
+R7A	SQLite | json same | DATABASE	pass	pass	
+R7A	SQLite | json other | HOST	AssertFailed: JSON strings don't represent semantically same object, expected: {"a":1}, actual: {"a":2}	AssertFailed: JSON strings don't represent semantically same object, expected: {"a":1}, actual: {"a":2}	
+R7A	SQLite | json other | DATABASE	AssertFailed: JSON strings don't represent semantically same object, expected: {"a":1}, actual: {"a":2}	AssertFailed: JSON strings don't represent semantically same object, expected: {"a":1}, actual: {"a":2}	
+R7A	SQLite | json store document | HOST	TypeInferenceException: unknown function 'toJSONString' — no function of this name in the native or user catalog (unported platform function, or a misspelling)	TypeInferenceException: unknown function 'toJSONString' — no function of this name in the native or user catalog (unported platform function, or a misspelling)	
+R7A	SQLite | json store document | DATABASE	TypeInferenceException: unknown function 'toJSONString' — no function of this name in the native or user catalog (unported platform function, or a misspelling)	TypeInferenceException: unknown function 'toJSONString' — no function of this name in the native or user catalog (unported platform function, or a misspelling)	
+R7A	SQLite | object keyless | HOST	AssertFailed: expected: p::K {"name":"a"} (p::K), actual: p::K {"name":"a"} (p::K)	AssertFailed: expected: p::K {"name":"a"} (p::K), actual: p::K {"name":"a"} (p::K)	
+R7A	SQLite | object keyless | DATABASE	AssertFailed: expected: p::K {"name":"a"} (p::K), actual: p::K {"name":"a"} (p::K)	AssertFailed: expected: p::K {"name":"a"} (p::K), actual: p::K {"name":"a"} (p::K)	
+R7A	SQLite | pair | HOST	pass	pass	
+R7A	SQLite | pair | DATABASE	pass	pass	
+R7A	SQLite | list | HOST	pass	pass	
+R7A	SQLite | list | DATABASE	pass	pass	
+R7A	SQLite | map | HOST	pass	pass	
+R7A	SQLite | map | DATABASE	pass	pass	
+R7A	SQLite | mixed list | HOST	pass	pass	
+R7A	SQLite | mixed list | DATABASE	pass	pass	
+R7A	SQLite | nil | HOST	pass	pass	
+R7A	SQLite | nil | DATABASE	pass	pass	
+R7A	SQLite | strict time | HOST	Unjudged: unjudged in host mode: TimeWithSecond vs TimeWithSecond	Unjudged: unjudged in host mode: TimeWithSecond vs TimeWithSecond	
+R7A	SQLite | strict time | DATABASE	AssertFailed: assertEquals: UNJUDGED in database mode — side-e: unclaimed kind: STRICT_TIME	AssertFailed: assertEquals: UNJUDGED in database mode — side-e: unclaimed kind: STRICT_TIME	
+R7A	SQLite | variant | HOST	NotImplementedException: an equality between two whole Variants is not computed: legend-pure compares Variants by identity, which a database cannot compute (register S401	NotImplementedException: an equality between two whole Variants is not computed: legend-pure compares Variants by identity, which a database cannot compute (register S401	
+R7A	SQLite | variant | DATABASE	NotImplementedException: an equality between two whole Variants is not computed: legend-pure compares Variants by identity, which a database cannot compute (register S401	NotImplementedException: an equality between two whole Variants is not computed: legend-pure compares Variants by identity, which a database cannot compute (register S401	
+R7A	SQLite | any | HOST	pass	pass	
+R7A	SQLite | any | DATABASE	pass	pass	
+R7A	SQLite | number int vs float | HOST	AssertFailed: expected: 1, actual: 1.0	AssertFailed: expected: 1, actual: 1.0	
+R7A	SQLite | number int vs float | DATABASE	AssertFailed: expected: 1, actual: 1.0	AssertFailed: expected: 1, actual: 1.0	
+R7A	SQLite | store decimal | HOST	pass	pass	
+R7A	SQLite | store decimal | DATABASE	pass	pass	
+R7A	SQLite | store decimal other scale | HOST	pass	pass	
+R7A	SQLite | store decimal other scale | DATABASE	pass	pass	
+R7A	SQLite | store date-time | HOST	pass	pass	
+R7A	SQLite | store date-time | DATABASE	pass	pass	
+R7A	SQLite | store date-time subsecond | HOST	pass	pass	
+R7A	SQLite | store date-time subsecond | DATABASE	pass	pass	
+R7A	SQLite | store day | HOST	pass	pass	
+R7A	SQLite | store day | DATABASE	pass	pass	
+R7A	SQLite | store optional empty | HOST	pass	pass	
+R7A	SQLite | store optional empty | DATABASE	pass	pass	
+R7A	SQLite | store optional | HOST	ModelException: assertEquals reads one value by its place (first) of rows whose order is not defined (a store or frame read with no sort, or past a grouping, a join or a 	ModelException: assertEquals reads one value by its place (first) of rows whose order is not defined (a store or frame read with no sort, or past a grouping, a join or a 	
+R7A	SQLite | store optional | DATABASE	ModelException: assertEquals reads one value by its place (first) of rows whose order is not defined (a store or frame read with no sort, or past a grouping, a join or a 	ModelException: assertEquals reads one value by its place (first) of rows whose order is not defined (a store or frame read with no sort, or past a grouping, a join or a 	
+R7A	SQLite | optional date-time | HOST	pass	pass	
+R7A	SQLite | optional date-time | DATABASE	pass	pass	
+R7A	SQLite | let sides | HOST	pass	pass	
+R7A	SQLite | let sides | DATABASE	pass	pass	
+R7A	SQLite | eq | HOST	pass	pass	
+R7A	SQLite | eq | DATABASE	pass	pass	
+R7A	SQLite | eq two exact types | HOST	AssertFailed: expected: 1 (Integer), actual: 1 (Decimal)	AssertFailed: expected: 1 (Integer), actual: 1 (Decimal)	
+R7A	SQLite | eq two exact types | DATABASE	AssertFailed: expected: 1 (Integer), actual: 1 (Decimal)	AssertFailed: expected: 1 (Integer), actual: 1 (Decimal)	
+R7A	SQLite | is | HOST	pass	pass	
+R7A	SQLite | is | DATABASE	pass	pass	
+R7A	SQLite | k1 | HOST	AssertFailed: expected: 2020-01-02T00:00:00.000000000Z, actual: 2020-01-02	AssertFailed: expected: 2020-01-02T00:00:00.000000000Z, actual: 2020-01-02	
+R7A	SQLite | k1 | DATABASE	AssertFailed: expected: 2020-01-02T00:00:00.000000000Z, actual: 2020-01-02	AssertFailed: expected: 2020-01-02T00:00:00.000000000Z, actual: 2020-01-02	
+R7A	SQLite | k2 | HOST	pass	pass	
+R7A	SQLite | k2 | DATABASE	pass	pass	
+R7A	SQLite | k2 not equals | HOST	AssertFailed: 2020-01-01T10:00:00.000000000Z should not equal 2020-01-01T10:00:00.000000000Z	AssertFailed: 2020-01-01T10:00:00.000000000Z should not equal 2020-01-01T10:00:00.000000000Z	
+R7A	SQLite | k2 not equals | DATABASE	AssertFailed: 2020-01-01T10:00:00.000000000Z should not equal 2020-01-01T10:00:00.000000000Z	AssertFailed: 2020-01-01T10:00:00.000000000Z should not equal 2020-01-01T10:00:00.000000000Z	
+R7A	SQLite | k2 max | HOST	pass	pass	
+R7A	SQLite | k2 max | DATABASE	AssertFailed: expected: 2020-01-01T10:00:00.000000000Z (DateTime, minute), actual: 2020-01-01T10:00:00.000000000Z (DateTime, second)	AssertFailed: expected: 2020-01-01T10:00:00.000000000Z (DateTime, minute), actual: 2020-01-01T10:00:00.000000000Z (DateTime, second)	
+R7A	SQLite | held kinds number columns | HOST	AssertFailed: expected: 2.00, actual: 1	AssertFailed: expected: 2.00, actual: 1	
+R7A	SQLite | held kinds number columns | DATABASE	AssertFailed: expected: 2.00, actual: 1	AssertFailed: expected: 2.00, actual: 1	
