@@ -205,7 +205,7 @@ class TestPlanJsonRoundTripTest {
      *  arm's appeal records until then), every field set. */
     private static com.legend.compat.SqlTextAtTheDoor.Judged doorRecord() {
         return new com.legend.compat.SqlTextAtTheDoor.Judged("assertEquals", "select 1", true, true,
-                "my::Mapping", "my::C", true, false, List.of("k"), new Appeal.InListSeed("datetime", List.of("2014-12-01T00:00:00"), "EST"),
+                "my::Mapping", "my::C", true, false, List.of("k"), List.of("p"), new Appeal.InListSeed("datetime", List.of("2014-12-01T00:00:00"), "EST"),
                 new Appeal.Enums(List.of("my::E"), Map.of("my::E", Map.of("1", "A")), Map.of("kind", "my::E")),
                 Map.of("p", "1"), Map.of("p", List.of("1")), "DB2",
                 List.of(new Appeal.TempTable("temp", "Integer", List.of("1", "2"))));

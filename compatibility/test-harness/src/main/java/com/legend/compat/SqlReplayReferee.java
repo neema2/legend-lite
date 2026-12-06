@@ -78,23 +78,25 @@ public interface SqlReplayReferee {
      * ordered chain without keys keeps the multiset compare, COUNTED. */
     record ReplayFacts(boolean extentSubset, boolean ordered,
             java.util.@com.legend.base.Nullable List<String> sortKeys,
+            java.util.@com.legend.base.Nullable List<String> pageKeys,
             @com.legend.base.Nullable TypedSide population) {
-        public static final ReplayFacts NONE = new ReplayFacts(false, false, null, null);
+        public static final ReplayFacts NONE = new ReplayFacts(false, false, null, null, null);
 
-        /** The compile-time facts alone (no page). */
+        /** The compile-time facts alone (no page): {@code pageKeys} the keys of the sort a tail page reads, none where
+         *  its input is not sorted. */
         public ReplayFacts(boolean extentSubset, boolean ordered,
-                java.util.@com.legend.base.Nullable List<String> sortKeys) {
-            this(extentSubset, ordered, sortKeys, null);
+                java.util.@com.legend.base.Nullable List<String> sortKeys,
+                java.util.@com.legend.base.Nullable List<String> pageKeys) {
+            this(extentSubset, ordered, sortKeys, pageKeys, null);
         }
 
-        /** A PAGED chain (batch 0.5b): {@code population} = OUR rows for the
-         * same chain WITHOUT its tail page (limit / drop / slice / take). A
-         * page's contents over ties or over an unsorted chain are the
-         * database's arrival order, not a contract; what IS defined is that
-         * every golden page row is a member of the population and that the
-         * page sizes agree — the PAGE-MEMBERSHIP verdict. */
+        /** A PAGED chain (batch 0.5b): {@code population} = OUR rows for the same chain WITHOUT its tail page (limit /
+         * drop / slice / take). The page verdict is print rule 3's (S131; the user's ruling on L9, 2026-12-06): strict
+         * where Pure defines the page's rows (a page of a sorted input, or a page that holds the whole population),
+         * free among a tie the page cuts; a page of an unsorted input holds golden rows of our population and rows of
+         * our own, of the page's size. */
         public ReplayFacts withPopulation(TypedSide rows) {
-            return new ReplayFacts(extentSubset, ordered, sortKeys, rows);
+            return new ReplayFacts(extentSubset, ordered, sortKeys, pageKeys, rows);
         }
     }
 

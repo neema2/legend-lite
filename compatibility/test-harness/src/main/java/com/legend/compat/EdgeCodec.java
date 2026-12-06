@@ -68,6 +68,7 @@ public final class EdgeCodec implements ExtensionCodec {
                 o.put("extentSubset", d.extentSubset());
                 o.put("ordered", d.ordered());
                 o.put("sortKeys", d.sortKeys() == null ? null : new ArrayList<Object>(d.sortKeys()));
+                o.put("pageKeys", d.pageKeys() == null ? null : new ArrayList<Object>(d.pageKeys()));
                 o.put("seed", d.seed() == null ? null : AppealJson.wAppealSeed(d.seed()));
                 o.put("enums", AppealJson.wAppealEnums(d.enums()));
                 o.put("spellings", d.spellings() == null ? null : new java.util.TreeMap<String, Object>(d.spellings()));
@@ -302,14 +303,6 @@ public final class EdgeCodec implements ExtensionCodec {
             }
             case print -> readPrint(o);
             case doorSqlText -> {
-                List<String> sortKeys = null;
-                Json.Arr ka = optional(o, "sortKeys", Json.Arr.class);
-                if (ka != null) {
-                    sortKeys = new ArrayList<>();
-                    for (Json.Node k : ka.items()) {
-                        sortKeys.add(element(k, "sortKeys", Json.Str.class).value());
-                    }
-                }
                 List<Appeal.TempTable> temps = new ArrayList<>();
                 for (Json.Node n : o.getArr("temps").items()) {
                     temps.add(AppealJson.rAppealTemp(element(n, "temps", Json.Obj.class)));
@@ -317,7 +310,7 @@ public final class EdgeCodec implements ExtensionCodec {
                 yield new SqlTextAtTheDoor.Judged(o.getString("name"), o.getStringOr("golden", null),
                         o.getBool("strip"), o.getBool("population"),
                         o.getStringOr("mappingFqn", null), o.getStringOr("classFqn", null), o.getBool("extentSubset"),
-                        o.getBool("ordered"), sortKeys,
+                        o.getBool("ordered"), keys(o, "sortKeys"), keys(o, "pageKeys"),
                         optional(o, "seed", Json.Obj.class) instanceof Json.Obj so ? AppealJson.rAppealSeed(so) : null,
                         AppealJson.rAppealEnums(o.getObj("enums")),
                         optional(o, "spellings", Json.Obj.class) instanceof Json.Obj sp ? strings(sp) : null,
@@ -325,6 +318,19 @@ public final class EdgeCodec implements ExtensionCodec {
                         o.getStringOr("contract", null), temps);
             }
         };
+    }
+
+    /** {@code o}'s field {@code key}, a list of key names, or none where it is null. */
+    private static @com.legend.base.Nullable List<String> keys(Json.Obj o, String key) {
+        Json.Arr ka = optional(o, key, Json.Arr.class);
+        if (ka == null) {
+            return null;
+        }
+        List<String> keys = new ArrayList<>();
+        for (Json.Node k : ka.items()) {
+            keys.add(element(k, key, Json.Str.class).value());
+        }
+        return keys;
     }
 
     /** {@code o}'s field {@code key} as a {@code kind}: none where it is null; a missing field, or a value of another
