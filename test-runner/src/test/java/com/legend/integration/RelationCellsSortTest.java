@@ -66,6 +66,11 @@ class RelationCellsSortTest {
     @DisplayName("a relation's Integer and StrictDate cells sort as one list: the numbers, then the dates")
     void cellsSortNumbersThenDates() throws Exception {
         try (Connection c = seeded()) {
+            if (refusedHere()) {
+                assertRefused(() -> Program.run(MODEL, body("[1, 2, 3, %2014-12-01, %2014-12-02, %2016-02-04]"),
+                        "m::RT", c));
+                return;
+            }
             assertTrue(Program.run(MODEL, body("[1, 2, 3, %2014-12-01, %2014-12-02, %2016-02-04]"), "m::RT", c)
                     .passed());
         }
@@ -75,8 +80,28 @@ class RelationCellsSortTest {
     @DisplayName("the sorted cells are in order: the same values in another order fail")
     void cellsOutOfOrderFail() throws Exception {
         try (Connection c = seeded()) {
+            if (refusedHere()) {
+                assertRefused(() -> Program.run(MODEL, body("[1, 2, 3, %2016-02-04, %2014-12-01, %2014-12-02]"),
+                        "m::RT", c));
+                return;
+            }
             assertThrows(AssertFailed.class, () -> Program.run(MODEL,
                     body("[1, 2, 3, %2016-02-04, %2014-12-01, %2014-12-02]"), "m::RT", c));
         }
+    }
+
+    /** On H2 under the database judge (both judges, the default since 2026-12-06) the body is REFUSED BY NAME: lite's H2
+     *  dialect writes no list filter yet (follow-up of docs/records/build-both-judges-2026-12-06/BUILD.md; H2 2.5 has
+     *  arrays, AGENTS.md mistake 12), so the database judge cannot plan it -- never answered by the host judge alone in
+     *  its place (invariant 4). Until then, under the host judge alone, both cases passed there. */
+    private static boolean refusedHere() {
+        return LaneFloor.backend().type() == com.legend.model.ConnectionDefinition.DatabaseType.H2
+                && Program.laneJudge() != com.legend.testplan.PlanningOptions.JudgeMode.HOST;
+    }
+
+    private static void assertRefused(org.junit.jupiter.api.function.Executable run) {
+        com.legend.sql.DialectCapability refused = assertThrows(com.legend.sql.DialectCapability.class, run);
+        assertTrue(refused.getMessage().startsWith("LIST_FILTER reached a dialect without a list encoding"),
+                refused.getMessage());
     }
 }
