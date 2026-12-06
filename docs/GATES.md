@@ -22952,3 +22952,11 @@ Branch `claude/build-piece2a-f4703r`; the record `docs/records/build-piece2a-202
   (`corpus_*_host_outcomes.tsv`) are unmoved on both lanes.
 - **The corpus's lean SQL (`rcorpus/lean-sql-baseline.tsv`):** `query::qualifier` 11 -> 10 statements on both lanes;
   H2 `testDataGeneration::tests` refused 5 -> 4 (the test above).
+- **Stacked on step 1 (2026-12-06, each on the orchestrator's go):** PCT channel B H2's edge golden
+  (`edge/channel_b_h2_relation_outcomes.tsv`), `composition::testCoalesceInPreFilter` ERROR (`LIST_GET reached a dialect
+  without a list encoding`) -> PASS: its side is planned whole on the written road, which H2's dialect writes. The
+  equality matrix's baseline (`tools/equality-measure/positions-baseline.tsv`) regenerated: DuckDB's "a table's Decimal
+  column, the same value" wrong -> right in 6 host places (BURN_DOWN {1,228, 43, 20} -> {1,228, 41, 18}); H2 refused ->
+  right in 46 host places and refused -> DataError in 6 (the product's own places there fail so already; BUILD.md's
+  follow-up 15), H2's numbers unchanged. The parser-equivalence floor `own_corpus.matched` 3435 -> 3438. The native
+  consumer catalog (`builtin/native-claims.tsv`) lists `OrderedAsserts`.
