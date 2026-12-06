@@ -102,7 +102,8 @@ class LetOrderTest {
     void aLetWithNoEffectAfterItStaysASplice_itsValueHeldOnlyAcrossAnEffect() {
         String insert = "meta::relational::metamodel::execute::executeInDb('insert into FIRM (ID, NAME) values (9,"
                 + " \\'E\\');', " + CONN + ", 0, 1000);";
-        String splice = planned("{|let n = x::count(); assertEquals(1, $n); " + insert + "}");
+        String splice = planned("{|let n = x::count(); assertEquals(1, $n); " + insert
+                + " assertEquals(2, x::count());}");
         assertEquals(false, splice.contains("legend_stage_n_value"),
                 "read before the effect: spliced into its reader, no table made -- the SQL as before the fix");
         String held = planned("{|let n = x::count(); " + insert + " assertEquals(1, $n);}");
