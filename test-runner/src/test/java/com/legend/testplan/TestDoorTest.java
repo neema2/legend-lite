@@ -295,20 +295,34 @@ class TestDoorTest {
         ExecutionPlan query = Compiler.query(Compiler.compileModel(StorelessRuntime.with("", Databases.PLATFORM)),
                 "|print('x')").executionPlan(StorelessRuntime.RUNTIME);
         ExecutionPlan.Constant none = assertInstanceOf(ExecutionPlan.Constant.class, query.root());
-        // ONE RULE (piece 2(b)'s spike, 2026-12-06): no value answers no row on every door, Pure's [] (S128's null cell
-        // until then)
-        assertEquals(List.of(), none.cells());
+        // main's answer on the product's query road, kept until the user rules Q3 of piece 2(b): one null cell
+        assertNull(none.cells().get(0).get(0));
     }
 
-    /** M3d: a test's program ending on a handle (a setup that returns its runtime) answers no value, as the walk
-     *  does; the query door refuses a handle as an answer. */
+    /** M3d, Q4 (c): a program ending on a handle -- its answer read -- is refused on every door. */
     @Test
-    void aProgramEndingOnAHandleAnswersNoValueOnEveryDoor() {
-        // ONE RULE, candidate (b) (piece 2(b)'s spike, 2026-12-06): a handle answers no value on every door (the
-        // query door refused it until then)
+    void aProgramEndingOnAHandleIsRefusedOnEveryDoorWhereItsAnswerIsRead() {
+        // Q4 (c) of piece 2(b)'s second spike, 2026-12-06: a handle has no value a plan can answer -- refused by name
+        // wherever the program's answer is read, the test door's program and the product's query alike
         String handle = CONN + "$c;}";
-        ExecutionPlan.Sequence seq = assertInstanceOf(ExecutionPlan.Sequence.class, storeless(handle).root());
-        assertEquals(List.of(), assertInstanceOf(ExecutionPlan.Constant.class, seq.steps().get(0)).cells());
+        NotImplementedException test = assertThrows(NotImplementedException.class, () -> storeless(handle));
+        assertTrue(test.getMessage().contains("TestDatabaseConnection (an orchestration handle)")
+                && test.getMessage().contains("has no value a plan can answer"), test.getMessage());
+        NotImplementedException product = assertThrows(NotImplementedException.class, () -> Compiler.query(
+                Compiler.compileModel(StorelessRuntime.with("", Databases.PLATFORM)), handle)
+                .executionPlan(StorelessRuntime.RUNTIME));
+        assertEquals(test.getMessage(), product.getMessage(), "one refusal, in one wording, on both doors");
+    }
+
+    /** Q4 (c): a handle whose answer nobody reads -- a statement before the program's last, as a fixture calls its
+     *  setup -- plans no step and no answer. */
+    @Test
+    void aHandleBeforeTheLastStatementPlansNoAnswer() {
+        ExecutionPlan.Sequence seq = assertInstanceOf(ExecutionPlan.Sequence.class,
+                storeless(CONN + "$c; true;}").root());
+        assertEquals(1, seq.steps().size(), seq.steps().toString());
+        assertEquals(List.of(List.of("true")),
+                assertInstanceOf(ExecutionPlan.Constant.class, seq.steps().get(0)).cells());
     }
 
     private static final String DUCK = SEEDED.replace("type: H2;", "type: DuckDB;");

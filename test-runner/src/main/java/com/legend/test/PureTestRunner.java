@@ -217,8 +217,13 @@ public final class PureTestRunner implements AutoCloseable {
 
     private ValueSpecification deriveSetup(String fqn) {
         return setupPrograms.computeIfAbsent(fqn, f -> {
+            // A SETUP'S ANSWER IS READ BY NOBODY (Q4 (c) of piece 2(b)'s second spike, 2026-12-06): the fixture's
+            // program calls the setup as a statement before its last, which answers no value -- so a setup returning
+            // its Runtime (a handle) is planned as no answer, where a program whose answer IS read refuses a handle
             ValueSpecification resolved = Compiler.resolveQuery(
-                    List.of(new AppliedFunction(f, List.of())), new ImportScope(List.of()), ctx);
+                    List.of(new AppliedFunction(f, List.of()),
+                            new com.legend.protocol.spec.PureCollection(List.of())),
+                    new ImportScope(List.of()), ctx);
             if (com.legend.testdoor.TestExecution.statementEffects(resolved, ctx)) {
                 return resolved;
             }

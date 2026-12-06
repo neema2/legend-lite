@@ -92,10 +92,11 @@ class ProductStatementsTest {
 
     @Test
     void aHandleIsRefusedAsAnAnswerAndPlansNoStepBeforeTheLast() {
-        // candidate (b) of piece 2(b)'s spike, 2026-12-06: a connection answered by a query answers no value on every
-        // road (refused by name until then)
-        ExecutionPlan none = plan("{|" + CONN + "$c;}");
-        assertEquals(List.of(), assertInstanceOf(ExecutionPlan.Constant.class, none.root()).cells());
+        // a connection answered by a query: it has no value a plan can answer, refused by name
+        com.legend.error.NotImplementedException refused = assertThrows(
+                com.legend.error.NotImplementedException.class, () -> plan("{|" + CONN + "$c;}"));
+        assertTrue(refused.getMessage().contains("orchestration handle")
+                && refused.getMessage().contains("has no value a plan can answer"), refused.getMessage());
         // before a program's last statement: nothing to run, no step
         ExecutionPlan plan = Compiler.query(Compiler.compileModel(WRITES), "{|" + CONN
                 + "$c; #>{s::DB.T}#->delete(r|$r.ID == 9);}").executionPlan("s::RT");

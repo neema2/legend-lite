@@ -90,9 +90,9 @@ public final class ProductStatements {
     public static Statement prepare(TypedQuery query, List<TypedSpec> statements,
             @Nullable String runtime, @Nullable Integer mark,
             Set<Feature> features, ProgramFrames frames, com.legend.database.PlanStyle style) {
-        // the query's answer: a last execute(...) of a relation-rooted query answers its frame's rows, the ONE rule of a
-        // program's answer (piece 2(b)'s spike, 2026-12-06: the test door's alone until then, the product refused it)
-        return prepare(query, statements, runtime, mark, features, frames, Map.of(), true, style);
+        // (piece 2(b)'s second spike: main's answer kept on the product's query road, a last execute(...) refused, until
+        // the user rules Q2)
+        return prepare(query, statements, runtime, mark, features, frames, Map.of(), false, style);
     }
 
     /** {@link #prepare} for a frame's own query, run under {@code runtimeRenames}: the table renames of the runtime
@@ -304,6 +304,20 @@ public final class ProductStatements {
         return constant(type, Collections.singletonList(text), true);
     }
 
+    /** A PROGRAM's answer of NO VALUE: no row (Pure's {@code []}), where the product's query road writes a one-valued
+     *  column a null cell (its answer for a query ending on {@code print}, S128/R18, kept until the user rules Q3 of
+     *  piece 2(b)). The program road's rule, by road, never by who is asking (piece 2(b)'s second spike, 2026-12-06:
+     *  {@code asATestAnswers}, read where the program was a test body's, until the first spike). A constant holding a
+     *  value is answered as it is. */
+    public static ExecutionPlan.Constant noValueAsNoRow(ExecutionPlan.Constant constant) {
+        if (constant.columns().size() != 1 || constant.cells().size() != 1 || constant.cells().get(0).get(0) != null) {
+            return constant;
+        }
+        ExecutionPlan.Column c = constant.columns().get(0);
+        return new ExecutionPlan.Constant(List.of(new ExecutionPlan.Column(c.name(), c.type(),
+                new ExecutionPlan.Multiplicity(0, 1), c.slot(), c.store(), c.precision(), c.decimal())), List.of());
+    }
+
     /** Whether {@code root} is a TO-ONE READER: {@code toOne()} over a relation, its exactly-one contract checked by
      *  the database at the statement's root ({@code lowering.ToOneGuard}, decision D2, 2026-11-07). One rule for the
      *  test door's body classes and its router. */
@@ -342,12 +356,8 @@ public final class ProductStatements {
                 ? new ExecutionPlan.Multiplicity(texts.get(0) == null ? 0 : 1, 1)
                 : new ExecutionPlan.Multiplicity(0, null);
         List<List<String>> cells = new ArrayList<>(texts.size());
-        // ONE RULE for a value with no value (piece 2(b)'s spike, 2026-12-06): no row, Pure's [] -- on every road (a
-        // test body's answer was this, ProgramKinds.answersAsATest; the product's query wrote one null cell, R18)
-        if (!(scalar && texts.get(0) == null)) {
-            for (String t : texts) {
-                cells.add(Collections.singletonList(t));
-            }
+        for (String t : texts) {
+            cells.add(Collections.singletonList(t));
         }
         return new ExecutionPlan.Constant(List.of(
                 new ExecutionPlan.Column("value", type, m, null, null, null)), cells);

@@ -227,6 +227,7 @@ public final class UserCallInliner {
     private TypedSpec stampedIfStoreFree(boolean stamp, TypedSpec written, TypedSpec reduced,
             java.util.Set<String> fragments) {
         PlacementProbe.OUTSIDE.set(false);
+        PlacementProbe.FRAMED.set(false);
         TypedSpec out = stampedIfStoreFree0(stamp, written, reduced, fragments);
         if (PlacementProbe.TEST.get()) {
             PlacementProbe.compare(this, written, reduced, out, PlacementProbe.OUTSIDE.get());
@@ -274,7 +275,8 @@ public final class UserCallInliner {
 
     /** The calls the query rule places outside where it stamps: stampOutside's visits. */
     void probeNewVisits(TypedSpec n, java.util.Set<TypedSpec> out) {
-        if (reducedTerms.containsKey(n) && !holdsCode(n.info().type())) {
+        if (reducedTerms.containsKey(n) && !holdsCode(n.info().type())
+                || PlacementProbe.FRAMED.get() && isFrame(n)) {
             return;
         }
         if (n instanceof TypedNativeCall || n instanceof com.legend.compiler.spec.typed.TypedSlice) {
@@ -289,6 +291,7 @@ public final class UserCallInliner {
         public static final ThreadLocal<Integer> TEST_LETS = ThreadLocal.withInitial(() -> 0);
         public static final ThreadLocal<Boolean> PROGRAM = ThreadLocal.withInitial(() -> false);
         static final ThreadLocal<Boolean> OUTSIDE = ThreadLocal.withInitial(() -> false);
+        static final ThreadLocal<Boolean> FRAMED = ThreadLocal.withInitial(() -> false);
         static final java.util.concurrent.atomic.AtomicLong EXAMINED = new java.util.concurrent.atomic.AtomicLong();
         static final java.util.concurrent.atomic.AtomicLong ABSTRACT = new java.util.concurrent.atomic.AtomicLong();
         static final java.util.concurrent.atomic.AtomicLong EFFECTIVE = new java.util.concurrent.atomic.AtomicLong();
@@ -340,7 +343,7 @@ public final class UserCallInliner {
                             + " readsAStoreItself=" + reducedItself + "]";
                 }
                 System.err.println("[placement-probe] D " + (effective ? "EFF" : "ABS") + " " + TEST_NAME.get() + " "
-                        + WHERE.get() + why + " newInside=" + !newStamped + " calls=" + names(oldSet, newSet)
+                        + WHERE.get() + why + " framed=" + FRAMED.get() + " newInside=" + !newStamped + " calls=" + names(oldSet, newSet)
                         + (effective ? " first=" + firstDiff(old, out) : ""));
             }
             if (oldOnly + newOnly > 0) {
@@ -423,8 +426,18 @@ public final class UserCallInliner {
         }
         TypedLet let = written instanceof TypedLet l ? l : null;
         TypedSpec value = let != null ? let.value() : written;
-        if (StatementEffects.reaches(written, UserCallInliner::isAStoreRead, specs, storeReach)
-                || !java.util.Collections.disjoint(FreeVars.of(value), fragments) || readsAStoreItself(reduced)) {
+        // THE FRAME BOUNDARY (piece 2(b)'s second spike, 2026-12-06): an execute(...)'s rows are a VALUE its query
+        // computed -- the query is the store's, the code that reads the rows is outside any store query (Pure's
+        // meaning). So a statement holding a frame is part of a store query only where it reads a store OUTSIDE its
+        // frames; read from the program's shape, for every program (until then a test body's own code was placed so by
+        // a question of the program, ofTestBody, and a product program's by the query rule alone)
+        boolean framed = holdsAFrame(reduced);
+        PlacementProbe.FRAMED.set(framed);
+        boolean inside = framed
+                ? !java.util.Collections.disjoint(FreeVars.of(value), fragments) || readsAStoreOutsideFrames(reduced)
+                : StatementEffects.reaches(written, UserCallInliner::isAStoreRead, specs, storeReach)
+                        || !java.util.Collections.disjoint(FreeVars.of(value), fragments) || readsAStoreItself(reduced);
+        if (inside) {
             if (let != null && com.legend.compiler.element.type.Type.isRelation(value.info().type())
                     && !holds(value, n -> n instanceof com.legend.compiler.spec.typed.TypedFrom)) {
                 fragments.add(let.name());
@@ -444,7 +457,60 @@ public final class UserCallInliner {
                     + " apart; write the lambda itself as the let's value");
         }
         PlacementProbe.OUTSIDE.set(true);
-        return stampOutside(reduced);
+        return framed ? stampAroundFrames(reduced) : stampOutside(reduced);
+    }
+
+    /** The frames spliced into the statements this inliner reduced, by identity (the hook's replacements). */
+    private final Map<TypedSpec, Boolean> splicedFrames = new java.util.IdentityHashMap<>();
+
+    /** Whether {@code n} is a FRAME: an execute(...)'s rows spliced in, a reference to a frame's CTE, or a call that
+     *  hands legend-engine a query and still stands (its query is the store's). */
+    private boolean isFrame(TypedSpec n) {
+        return splicedFrames.containsKey(n) || n instanceof com.legend.compiler.spec.typed.TypedFrameRef
+                || n instanceof TypedNativeCall ec && com.legend.builtin.NativeFn.Handle.handsEngineAQuery(ec.callee().id());
+    }
+
+    /** Whether {@code n}, a reduced statement, holds a frame in code of its own (a value an earlier let bound stands
+     *  by reference and was placed where it was bound). */
+    private boolean holdsAFrame(TypedSpec n) {
+        if (reducedTerms.containsKey(n) && !holdsCode(n.info().type())) {
+            return false;
+        }
+        if (isFrame(n)) {
+            return true;
+        }
+        for (TypedSpec c : n.children()) {
+            if (holdsAFrame(c)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** {@link #readsAStoreItself}, a frame not read into: what a frame's query reads is the frame's. */
+    private boolean readsAStoreOutsideFrames(TypedSpec n) {
+        if (reducedTerms.containsKey(n) && !holdsCode(n.info().type()) || isFrame(n)) {
+            return false;
+        }
+        if (isAStoreRead(n) || n instanceof com.legend.compiler.spec.typed.TypedUserCall
+                && StatementEffects.reaches(n, UserCallInliner::isAStoreRead, specs, storeReach)) {
+            return true;
+        }
+        for (TypedSpec c : n.children()) {
+            if (readsAStoreOutsideFrames(c)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** {@link #stampOutside}, every frame left as it is: its query is the store's. */
+    private TypedSpec stampAroundFrames(TypedSpec n) {
+        if (isFrame(n) || reducedTerms.containsKey(n) && !holdsCode(n.info().type())) {
+            return n;
+        }
+        return com.legend.compiler.spec.edition.OutsideAStoreQuery.node(n.mapChildren(this::stampAroundFrames),
+                specs.ctx());
     }
 
     /** Whether {@code t} is a function's type, or holds one (a collection or a pair of functions). */
@@ -1809,7 +1875,10 @@ public final class UserCallInliner {
         if (hook != null) {
             TypedSpec h = hook.apply(n, bound.keySet());
             if (h != n) {
-                return rewrite(h, keptForItsCall);
+                // a FRAME spliced in: an execute(...)'s rows, a value the code around it reads (the frame boundary)
+                TypedSpec spliced = rewrite(h, keptForItsCall);
+                splicedFrames.put(spliced, Boolean.TRUE);
+                return spliced;
             }
         }
         // literal-structure folds (tier 1): exact, or the node itself —
@@ -2017,7 +2086,9 @@ public final class UserCallInliner {
                         && (com.legend.builtin.NativeFn.Handle.of(c.callee().id()).orElse(null) == com.legend.builtin.NativeFn.Handle.EXECUTE_LEGEND_QUERY)) {
                     TypedSpec h = hook.apply(rebuilt, bound.keySet());
                     if (h != rebuilt) {
-                        yield rewrite(h);
+                        TypedSpec spliced = rewrite(h);
+                        splicedFrames.put(spliced, Boolean.TRUE);
+                        yield spliced;
                     }
                 }
                 yield rebuilt;

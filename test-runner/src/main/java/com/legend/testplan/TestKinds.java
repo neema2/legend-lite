@@ -622,8 +622,8 @@ final class TestKinds implements ProgramKinds {
             boolean dropsAndCreates = effect == NativeFn.Effect.DROP_AND_CREATE_TABLE_IN_DB
                     || effect == NativeFn.Effect.DROP_AND_CREATE_SCHEMA_IN_DB;
             TypedSpec value = statement instanceof TypedLet l ? l.value() : statement;
-            program.add(dropsAndCreates ? ProductStatements.scalar("Boolean", "true")
-                    : ProductStatements.scalar(value.info().type().typeName(), null));
+            program.add(ProductStatements.noValueAsNoRow(dropsAndCreates ? ProductStatements.scalar("Boolean", "true")
+                    : ProductStatements.scalar(value.info().type().typeName(), null)));
         }
     }
 
