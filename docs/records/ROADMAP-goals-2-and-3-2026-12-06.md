@@ -43,6 +43,8 @@ The orchestrator keeps it. A step's state changes here in the commit that change
 
 ## The order
 
+**The user's focus (2026-12-06 ~20:45Z): "Really want to focus on getting test and product untangled and editions untangled".** So: no step adds a mechanism by who is asking to get its work done (B1a deletes `SpecCompiler.unchecked` by moving the test runner's effect scan after the door admits the code, rather than raising the contract's pin; A1 derives the judge from the door's allowed judges, rather than adding a flag-door row); the contribution builds N and C are parked; when a slot frees, B5 (the referee out of the product and the test runner, `PlanStyle` deleted) goes ahead of B3 and B4, which wait on a model question and on B5's deletions.
+
 Sizes are the census's: S is a day or less, M a few days, L a week or more. Every step is one PR with one audit (the final one at high effort), CI, and lands on the user's word.
 
 Reordered 2026-12-06 (the user, "Great do it, keep going don't stop"): the guard is pinned first (step 0, was C3); theme E, the edition confined to the type-checker, comes forward with S482 inside it (B1, was part of C2); the separate leniency step (was B2) is folded into every step (rule 6 above).
@@ -105,7 +107,7 @@ What the spikes found in the product (to `FOLLOW-UPS-ALL.md`; each posted to the
 - `lastIndexOf` in a store query at legend-engine's door: legend-engine has no SQL for it; lite answers Pure's.
 - The native spike's `lastIndexOf` is not landed as built: it added a `SqlFn` only to route around lite's H2 dialect writing `reverse()`, which H2 lacks (PCT already pins it). Its first proper landing is the core page's own test, after that dialect gap is fixed.
 
-**NOT YET RULED:** builds N and C, and one rule the compatibility page needs: when legend-engine departs from Pure inside a store query, does lite's legend-engine door answer legend-engine's answer (the user, 2026-12-05, of another case: "In compatibility modes should do what each engine does, in lite can be pure") or Pure's (AGENTS.md's upstream-fidelity tenet: "lite answers Pure's way", the departure posted and a register row)? The written rules disagree.
+**PARKED (the user, 2026-12-06 ~20:45Z: "Really want to focus on getting test and product untangled and editions untangled"):** builds N and C, and one rule the compatibility page needs: when legend-engine departs from Pure inside a store query, does lite's legend-engine door answer legend-engine's answer (the user, 2026-12-05, of another case: "In compatibility modes should do what each engine does, in lite can be pure") or Pure's (AGENTS.md's upstream-fidelity tenet: "lite answers Pure's way", the departure posted and a register row)? The written rules disagree.
 
 ## Done so far (on `main`)
 
