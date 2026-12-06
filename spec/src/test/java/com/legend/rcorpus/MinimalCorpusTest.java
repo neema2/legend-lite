@@ -820,7 +820,7 @@ public class MinimalCorpusTest {
     // half, NEW 2026-12-06, register S485): the tabular two of the three tests legend-engine's SQL writes a Boolean as
     // text in (testMultiLevelIsolatedToSubSelectHasCorrectExtraColumns, testInWithDynaFunction; the graph one,
     // testAllWithJoinToView, compares by value, the graph frame carrying no declared type)
-    private static final int GOLDEN_NUMBER_DUCKDB = 0;
+    private static final int GOLDEN_NUMBER_DUCKDB = 97;
     private static final int GOLDEN_NUMBER_H2 = 0;
     // float-10-digits 48 -> 49 (DuckDB) / 32 -> 33 (H2), 2026-09-12 (fixture on
     // demand): one of the newly row-judged tests compares a float column
