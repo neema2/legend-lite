@@ -3724,7 +3724,7 @@ core	SQLite	TypedLimit	2	1757	11068	4	346	0
 core	SQLite	TypedPivot	6	1891	27333	11	68	0
 core	SQLite	TypedProject	48	4454	854267	5	216	0
 core	SQLite	TypedPropertyAccess	1	720	5511	3	0	0
-core	SQLite	TypedSelect	10	903	42679	0	0	0
+core	SQLite	TypedSelect	10	903	43081	0	0	0
 core	SQLite	TypedSerialize	2	281	7864	0	0	0
 core	SQLite	TypedSort	38	7514	179257	17	134	0
 core	SQLite	TypedVariable	2	62	4750	0	0	0

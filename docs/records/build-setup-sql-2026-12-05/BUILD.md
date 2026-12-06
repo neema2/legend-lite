@@ -6,6 +6,26 @@ Branch `claude/build-setup-sql-f4703r`, from main `837c14a5`, one commit per par
 product's DDL/DML tree in the test planner, and each database's own dialect writes it. Nothing is translated by regex,
 and nothing falls back to the text as written.
 
+## Stacked on piece 2A, and the user's rulings applied (2026-12-06)
+
+Merged `claude/build-piece2a-f4703r` at `6a2f5b4c` (step 1 within it) as `c40e5302`. Two conflicts, both generated
+(`native-claims.tsv`, `ratchets.tsv`), regenerated on the merged tree (`bazel run //:update_generated`; Intrinsic 843 ->
+846, 2B's three overloads). The user ruled 2B's four open items on 2026-12-06, "1 accept 2 accept 3 accept 4 accept"
+(items 23-26 of RULINGS.md, `docs/records/honest-verdicts-2026-12-05/` on `claude/c07-wip-z7trsb`, `6179dcb7`).
+Measured on the merged tree and applied, each within what was put to the user:
+
+| Item | Measured on the merged tree | Applied |
+|---|---|---|
+| 23, S478 | `ddl::dropAndCreateTable` pass -> fail on DuckDB, nothing else moved on either lane | the register row S478; the DuckDB fail roster's line (`bazel run //spec:update_rcorpus_duckdb`) |
+| 24, the contract's count 9 | 1,400 against 2A's 1,368: 2B's +32 | `CONTRACT_MEMBERS` 1,368 -> 1,400, dated |
+| 25, `NOT_UPSTREAM_MAX` | 186 against the merged pin 183: +3 | 183 -> 186, dated; the generated claims with it |
+| 26, the lean SQL | the corpus's DuckDB growth exactly as ruled (forced::milestoning, businessdate, modelJoin::milestoning, platform::operations), the core's SQLite TypedSelect +402; 18 metrics shrink | both baselines re-pinned to the measure (`bazel run //spec:update_lean_sql_corpus_{duckdb,h2}`, `//core:update_lean_sql_baseline`) |
+
+**Not applied, put back to the orchestrator: count 5's doors.** Measured 255 against the pin 253 and 2A's head 254.
+2B's own net door is +1, as reported before the ruling: `PlanStyle#withWriters` gone, `CsvSeed$Step$Sql#writtenFor` and
+`CsvSeed$Step$Values#<init>` in (the test planner's reading of a seed's raw text into the tree). Item 24 was put as
+2B's doors unchanged, so the pin stays.
+
 ## After the confirming audit (part 10, 2026-12-05)
 
 The confirming audit of `b68fc349` (`audit-FIXES.md` on `claude/c07-wip-z7trsb`, `5f62be81`): land after fixes. Part 10
