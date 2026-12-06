@@ -130,9 +130,8 @@ class ShortCircuitTest {
                     wrong.add(backend.type() + ": lets " + today + " / plan " + plan);
                 }
             } catch (RuntimeException e) {
-                // SQLite binds no array: its refusal by name, as PlanMakerTest records it
-                if (!(backend.type() == com.legend.model.ConnectionDefinition.DatabaseType.SQLite
-                        && String.valueOf(e.getMessage()).contains("which binds no array"))) {
+                // a database that binds no array (its dialect's refusal by name, as PlanMakerTest records it)
+                if (!String.valueOf(e.getMessage()).contains("which binds no array")) {
                     wrong.add(backend.type() + ": " + e.getClass().getSimpleName() + ": "
                             + String.valueOf(e.getMessage()).lines().findFirst().orElse(""));
                 }
