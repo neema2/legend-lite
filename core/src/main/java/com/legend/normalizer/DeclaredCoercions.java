@@ -93,9 +93,17 @@ final class DeclaredCoercions {
         return null;
     }
 
-    /** {@code typeAsDeclared(read, @Declared)} when the terminal column's
-     * physical kind differs from the declared platform kind — the TYPE-ONLY
-     * assertion (no SQL); matching kinds pass through untouched. */
+    /** A join's terminal column read as its declared property: when the
+     * column's physical kind differs from the declared platform kind,
+     * {@code typeAsDeclared(read, @Declared)}, the TYPE-ONLY assertion (no
+     * SQL), for every declared kind but String; matching kinds pass through
+     * untouched. A String
+     * property over a join's column of another kind is typeAsDeclared(read),
+     * its String target's own overload: the text by a cast in lite's and
+     * legend-pure's editions (ruling 1), the type alone in legend-engine's,
+     * whose own SQL reads the column bare there (testUnionForSQLQueryMerging's
+     * golden; the confirming audit's S4, RULINGS item 17). The normalizer
+     * reads no edition. */
     static ValueSpecification declaredAssertion(ValueSpecification read,
             PropertyMapping.JoinTerminalColumn jtc, String ownerClassFqn,
             ModelBuilder model, MappingLedger ledger) {
@@ -116,9 +124,26 @@ final class DeclaredCoercions {
         if (colKind == null || colKind.equals(declared)) {
             return read;
         }
+        if ("String".equals(declared)) {
+            // a String property over a join's column of another kind: typeAsDeclared(read), its String target, which
+            // the code's edition gives its function (the confirming audit's S4; RULINGS item 17)
+            return Calls.exact(Pure.Lite.TYPE_AS_DECLARED, List.of(read));
+        }
         return Calls.exact(Pure.Lite.TYPE_AS_DECLARED, List.of(read,
                 new TypeAnnotation.Named(
                         new TypeExpression.NameRef(declared))));
+    }
+
+    /**
+     * A String property's read of a column of another kind: {@code castAsDeclared(read)}, castAsDeclared's String
+     * target (the honest-verdicts build's part 2, M1, 2026-12-05; the user's ruling of that day: each edition answers as
+     * its upstream does). The normalizer reads no edition: the type-checker gives the call its edition's function --
+     * the cast to the declared String in lite's and legend-pure's (Pure's meaning, the property holds the text), the
+     * value as the database delivers it in legend-engine's (its TDS column is the declared String, its cell whatever
+     * the database holds).
+     */
+    private static ValueSpecification asDeclaredText(ValueSpecification read) {
+        return Calls.exact(Pure.Lite.CAST_AS_DECLARED, List.of(read));
     }
 
     /**
@@ -156,11 +181,17 @@ final class DeclaredCoercions {
         // assertion (typeAsDeclared, no SQL cast): the declared kind drives
         // result typing, the database delivers the raw value. Anything else
         // falls through uncast and the type checker stays the loud arbiter.
-        // String/Boolean-declared over a mismatched column is a WIRE
-        // coercion — castAsDeclared casts at execution but the
-        // engine-text funnel reads the expression bare (engine goldens
-        // never spell wire coercions; the runtime converts on the wire)
-        if ("String".equals(declared) || "Boolean".equals(declared)) {
+        // String-declared over a mismatched column is castAsDeclared(value),
+        // the String target's own function, which the code's edition gives
+        // its cast (CastChecker.declaredText: the text by a cast in lite's
+        // and legend-pure's, the WIRE coercion in legend-engine's; the
+        // honest-verdicts build, 2026-12-05). Boolean-declared over a
+        // mismatched column is the generic castAsDeclared, the WIRE
+        // coercion in every edition (the runtime converts on the wire)
+        if ("String".equals(declared)) {
+            return asDeclaredText(read);
+        }
+        if ("Boolean".equals(declared)) {
             return Calls.exact(Pure.Lite.CAST_AS_DECLARED, List.of(read,
                     new TypeAnnotation.Named(
                             new TypeExpression.NameRef(declared))));

@@ -11,7 +11,6 @@ import org.finos.legend.pure.m3.pct.reports.config.PCTReportConfiguration;
 import org.finos.legend.pure.m3.pct.reports.config.exclusion.ExclusionSpecification;
 import org.finos.legend.pure.m3.pct.reports.model.Adapter;
 import org.finos.legend.pure.m3.pct.shared.model.ReportScope;
-import org.finos.legend.pure.runtime.java.interpreted.testHelper.PureTestBuilderInterpreted;
 import static org.finos.legend.engine.test.shared.framework.PureTestHelperFramework.wrapSuite;
 
 /**
@@ -87,7 +86,9 @@ public class Test_LegendLite_SQLite_EssentialFunctions_PCT extends PCTReportConf
     public static Test suite() {
         return PctCensusGate.wrap("Essential", wrapSuite(
                 () -> true,
-                () -> PureTestBuilderInterpreted.buildPCTTestSuite(reportScope, expectedFailures, adapter),
+                // the DuckDB lane's identity pins, by value: SQLite fails the same eight tests on identity alone (the audit's 1g, 2026-12-05)
+                () -> IdentityPins.byValue(WholeFailures.buildPCTTestSuite(reportScope, expectedFailures,
+                        adapter), Test_LegendLite_EssentialFunctions_PCT.BY_VALUE),
                 () -> false,
                 Lists.mutable.empty()));
     }

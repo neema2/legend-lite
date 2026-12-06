@@ -40,6 +40,12 @@ meta::relational::graphFetch::tests::simple::testObjectReferenceInUsingResultRef
     statement 0 at 123: tional_tests_model_simple_Person:0000000227:{"_type":"RelationalDatabaseConnection","authenticationStrategy":{"_type":"h | tional_tests_model_simple_Person:0000000000::', lpad(CAST(length(CAST(concat('{', '"pk$_0":', CAST(t0.ID AS VARCHAR), '}
 meta::relational::graphFetch::tests::simple::testRelationalGraphFetchWithAlloySerializationConfig	UNEXPLAINED	connection
     statement 0 at 123: tional_tests_model_simple_Person:0000000227:{"_type":"RelationalDatabaseConnection","authenticationStrategy":{"_type":"h | tional_tests_model_simple_Person:0000000000::', lpad(CAST(length(CAST(concat('{', '"pk$_0":', CAST(t0.ID AS VARCHAR), '}
+meta::relational::graphFetch::tests::subType::RootSubTypeWithRootPropertyUnion	UNEXPLAINED	
+    beyond the style: the door's plan with every part of its style the product's is not the product's: statement 86 at 223: me', t7.lmName) AS result FROM ( SELECT t5.addId AS addId, t5.lmName AS lmName, t5.addId AS addId_0, CAST(NULL AS BIGINT | me', t7.lmName) AS result FROM ( SELECT CAST(t5.addId AS VARCHAR) AS addId, t5.lmName AS lmName, t5.addId AS addId_0, CA
+meta::relational::graphFetch::tests::subType::RootSubTypeWithSubtypeLevelAndRootLevelPropertyUnionMapping	UNEXPLAINED	
+    beyond the style: the door's plan with every part of its style the product's is not the product's: statement 86 at 223: me', t7.lmName) AS result FROM ( SELECT t5.addId AS addId, t5.lmName AS lmName, t5.addId AS addId_0, CAST(NULL AS BIGINT | me', t7.lmName) AS result FROM ( SELECT CAST(t5.addId AS VARCHAR) AS addId, t5.lmName AS lmName, t5.addId AS addId_0, CA
+meta::relational::graphFetch::tests::subType::subTypeWithQualifiedPropertyUnionMapping	UNEXPLAINED	
+    beyond the style: the door's plan with every part of its style the product's is not the product's: statement 76 at 215: TINCT t7.lmName AS lmName FROM ( SELECT t5.addId AS addId, t5.lmName AS lmName, t5.addId AS addId_0, CAST(NULL AS BIGINT | TINCT t7.lmName AS lmName FROM ( SELECT CAST(t5.addId AS VARCHAR) AS addId, t5.lmName AS lmName, t5.addId AS addId_0, CA
 meta::relational::testDataGeneration::tests::alloy::testAlloyTestDatGenForNestedViews	UNEXPLAINED	dialect
     statement 0 at 61: StudentTable; Create Table StudentTable("id" VARCHAR(60), "name" VARCHAR(60), "school_id" VARCHAR(60)); insert into Stud | StudentTable; Create Table StudentTable(id VARCHAR(60), name VARCHAR(60), school_id VARCHAR(60)); insert into StudentTab
 meta::relational::testDataGeneration::tests::alloy::testInheritanceMultipleLevel_Alloy	UNEXPLAINED	dialect
@@ -178,6 +184,8 @@ meta::relational::tests::functions::pureToSqlQuery::tesIsToOneDataTypeFunctionEx
     beyond the style: the door's plan with every part of its style the product's is not the product's: statement 37692 at 5169: all_0 FROM ( SELECT * FROM (VALUES ('fn:e5fd2d02:3600', NULL)) AS _tds0(id, name) WHERE _tds0.id = 'fn:e5fd2d02:3600' )  | all_0 FROM ( SELECT * FROM (VALUES ('fn:d2ee0683:3600', NULL)) AS _tds0(id, name) WHERE _tds0.id = 'fn:d2ee0683:3600' ) 
 meta::relational::tests::map::testSequenceMapWithConfusingSetImplementation	UNEXPLAINED	dialect
     statement 0 at 53:  exists orgTable; Create Table orgTable("id" INT, "filterVal" INT, "parentId" INT, "name" VARCHAR(200)); insert into org |  exists orgTable; Create Table orgTable(id INT, filterVal INT, parentId INT, name VARCHAR(200)); insert into orgTable (i
+meta::relational::tests::mapping::dynajoin::testSelfJoinWithAggregateFunction	UNEXPLAINED	
+    beyond the style: the door's plan with every part of its style the product's is not the product's: statement 1516 at 0: BIGINT | VARCHAR
 meta::relational::tests::mapping::modelJoin::advanced::testChainedTwoHops	UNEXPLAINED	dialect
     statement 0 at 55: xists firmTable; Create Table firmTable("ID" INTEGER NOT NULL, "LEGALNAME" VARCHAR(100) NOT NULL, "CITY" VARCHAR(100) NU | xists firmTable; Create Table firmTable(ID INTEGER NOT NULL, LEGALNAME VARCHAR(100) NOT NULL, CITY VARCHAR(100) NULL, CO
 meta::relational::tests::mapping::modelJoin::advanced::testColumnCollisionInSubselect	UNEXPLAINED	dialect
@@ -344,6 +352,10 @@ meta::relational::tests::mapping::sqlFunction::stringToFloat::testProject	UNEXPL
     beyond the style: the door's plan with every part of its style the product's is not the product's: statement 15 at 7: SELECT CAST(t0.string2float AS DOUBLE) AS string2Float FROM dataTable AS t0 | SELECT (CASE WHEN t0.string2float IS NULL THEN NULL WHEN regexp_full_match(t0.string2fl
 meta::relational::tests::mapping::sqlFunction::trim::testTriminNotSybaseASE	UNEXPLAINED	
     beyond the style: the door's plan with every part of its style the product's is not the product's: statement 26 at 22: SELECT trim(t0.string2) AS trim FROM dataTable AS t0 | SELECT trim(t0.string2, '	  ') AS trim FROM dataTable AS t0
+meta::relational::tests::mapping::tree::testJoinIsolationDeeperTwoIsolations_LeftOuterLeftOuterThenInner	UNEXPLAINED	
+    beyond the style: the door's plan with every part of its style the product's is not the product's: statement 15 at 7: SELECT t0.id AS number, t12.trader_firstName AS firstName, t12.trader_orgs_name AS team | SELECT CAST(t0.id AS VARCHAR) AS number, t12.trader_firstName AS firstName, t12.trader_
+meta::relational::tests::mapping::tree::testJoinIsolationDeeper_LeftOuterLeftOuterThenInner	UNEXPLAINED	
+    beyond the style: the door's plan with every part of its style the product's is not the product's: statement 15 at 7: SELECT t0.id AS number, t8.trader_orgs_name AS team FROM accountTable AS t0 LEFT OUTER  | SELECT CAST(t0.id AS VARCHAR) AS number, t8.trader_orgs_name AS team FROM accountTable 
 meta::relational::tests::mapping::union::extend::testChainedUnionsWithAggregation	UNEXPLAINED	
     beyond the style: the door's plan with every part of its style the product's is not the product's: statement 15 at 805:  = t8.__route_all_0   WHERE trim(t8.name) = 'New York'   GROUP BY t5.__route_all_0 ) AS t9 ON t9.__route_all_0 = t2.__s_ |  = t8.__route_all_0   WHERE trim(t8.name, '	  ') = 'New York'   GROUP BY t5.__route_all_0 ) AS t9 ON t9.__route_all_0
 meta::relational::tests::mapping::union::extend::testChainedUnionsWithAggregationWithAdditionalColumn	UNEXPLAINED	
@@ -354,6 +366,8 @@ meta::relational::tests::mapping::union::extend::testChainedUnionsWithMultipleAg
     beyond the style: the door's plan with every part of its style the product's is not the product's: statement 15 at 1958:  t14.__route_all_0   WHERE trim(t14.name) = 'New York'   GROUP BY t11.__route_all_0 ) AS t15 ON t15.__route_all_0 = t2._ |  t14.__route_all_0   WHERE trim(t14.name, '	  ') = 'New York'   GROUP BY t11.__route_all_0 ) AS t15 ON t15.__route_al
 meta::relational::tests::mapping::union::extend::testChainedUnionsWithMultipleAggregationWithAdditionalColumn	UNEXPLAINED	
     beyond the style: the door's plan with every part of its style the product's is not the product's: statement 15 at 2032:  t14.__route_all_0   WHERE trim(t14.name) = 'New York'   GROUP BY t11.__route_all_0 ) AS t15 ON t15.__route_all_0 = t2._ |  t14.__route_all_0   WHERE trim(t14.name, '	  ') = 'New York'   GROUP BY t11.__route_all_0 ) AS t15 ON t15.__route_al
+meta::relational::tests::mapping::union::sqlQueryMerging::testSQLQueryMergingForInnerJoins2	UNEXPLAINED	
+    beyond the style: the door's plan with every part of its style the product's is not the product's: statement 15 at 96: OM (   SELECT t0.pk AS pk, t2.c1 AS p1, t4.pk AS p3   FROM aTable1 AS t0   LEFT OUTER JOIN bTable1 AS t1 ON t0.fk = t1.f | OM (   SELECT t0.pk AS pk, t2.c1 AS p1, CAST(t4.pk AS VARCHAR) AS p3   FROM aTable1 AS t0   LEFT OUTER JOIN bTable1 AS t
 meta::relational::tests::mapping::union::testChainedUnionsWithAggregation	UNEXPLAINED	
     beyond the style: the door's plan with every part of its style the product's is not the product's: statement 15 at 805:  = t8.__route_all_0   WHERE trim(t8.name) = 'New York'   GROUP BY t5.__route_all_0 ) AS t9 ON t9.__route_all_0 = t2.__s_ |  = t8.__route_all_0   WHERE trim(t8.name, '	  ') = 'New York'   GROUP BY t5.__route_all_0 ) AS t9 ON t9.__route_all_0
 meta::relational::tests::mapping::union::testChainedUnionsWithAggregationWithAdditionalColumn	UNEXPLAINED	
@@ -374,8 +388,26 @@ meta::relational::tests::platform::operations::testIsNotEmptyForRelational_retur
     statement 0 at 49: e if exists Person; Create Table Person("PKEY"  INT PRIMARY KEY, "FIRST_NAME" VARCHAR(200), "LAST_NAME" VARCHAR(200), "I | e if exists Person; Create Table Person(PKEY  INT PRIMARY KEY,FIRST_NAME VARCHAR(200),LAST_NAME VARCHAR(200),IS_FULLTIME
 meta::relational::tests::platform::operations::testIsNotEmptyForRelational_returnsTrue	UNEXPLAINED	dialect
     statement 0 at 49: e if exists Person; Create Table Person("PKEY"  INT PRIMARY KEY, "FIRST_NAME" VARCHAR(200), "LAST_NAME" VARCHAR(200), "I | e if exists Person; Create Table Person(PKEY  INT PRIMARY KEY,FIRST_NAME VARCHAR(200),LAST_NAME VARCHAR(200),IS_FULLTIME
+meta::relational::tests::projection::filter::in::testInWithDynaFunction	UNEXPLAINED	
+    beyond the style: the door's plan with every part of its style the product's is not the product's: statement 15 at 7: SELECT t0.ID AS id, CAST(CASE WHEN t0.active = 'Y' THEN 'true' ELSE 'false' END AS BOOL | SELECT CAST(t0.ID AS VARCHAR) AS id, CAST(CASE WHEN t0.active = 'Y' THEN 'true' ELSE 'f
+meta::relational::tests::projection::view::testProjectionOfPropertyJoinedToViewWithGroupByAndFilter	UNEXPLAINED	
+    beyond the style: the door's plan with every part of its style the product's is not the product's: statement 15 at 7: SELECT t0.ID AS id, t2.maxTime AS longestInteractionBetweenSourceAndTarget FROM interac | SELECT CAST(t0.ID AS VARCHAR) AS id, t2.maxTime AS longestInteractionBetweenSourceAndTa
 meta::relational::tests::projection::testGroupByWithWindowSubset	UNEXPLAINED	dialect
     statement 0 at 123: EY(CONTRACTID));; insert into Contract ("id", "Price", "Currency") values (1, 5, 'EUR'); insert into Contract ("id", "Pr | EY(CONTRACTID));; insert into Contract (id, Price, Currency) values (1, 5, 'EUR'); insert into Contract (id, Price, Curr
+meta::relational::tests::tds::distinct::testSimpleDistinct	UNEXPLAINED	
+    beyond the style: the door's plan with every part of its style the product's is not the product's: statement 15 at 70: TNAME, ' ', t1.LASTNAME) AS sourceName, t0.ID AS id FROM interactionTable AS t0 LEFT OUTER JOIN personTable AS t1 ON t0. | TNAME, ' ', t1.LASTNAME) AS sourceName, CAST(t0.ID AS VARCHAR) AS id FROM interactionTable AS t0 LEFT OUTER JOIN personT
+meta::relational::tests::tds::distinct::testSimpleDistinctGroupBy	UNEXPLAINED	
+    beyond the style: the door's plan with every part of its style the product's is not the product's: statement 15 at 186: TNAME, ' ', t1.LASTNAME) AS sourceName, t0.ID AS id     FROM interactionTable AS t0     LEFT OUTER JOIN personTable AS t | TNAME, ' ', t1.LASTNAME) AS sourceName, CAST(t0.ID AS VARCHAR) AS id     FROM interactionTable AS t0     LEFT OUTER JOIN
+meta::relational::tests::tds::distinct::testSimpleDistinctWithFilter	UNEXPLAINED	
+    beyond the style: the door's plan with every part of its style the product's is not the product's: statement 15 at 70: TNAME, ' ', t1.LASTNAME) AS sourceName, t0.ID AS id FROM interactionTable AS t0 LEFT OUTER JOIN personTable AS t1 ON t0. | TNAME, ' ', t1.LASTNAME) AS sourceName, CAST(t0.ID AS VARCHAR) AS id FROM interactionTable AS t0 LEFT OUTER JOIN personT
+meta::relational::tests::tds::distinct::testSimpleDistinctWithTake	UNEXPLAINED	
+    beyond the style: the door's plan with every part of its style the product's is not the product's: statement 15 at 70: TNAME, ' ', t1.LASTNAME) AS sourceName, t0.ID AS id FROM interactionTable AS t0 LEFT OUTER JOIN personTable AS t1 ON t0. | TNAME, ' ', t1.LASTNAME) AS sourceName, CAST(t0.ID AS VARCHAR) AS id FROM interactionTable AS t0 LEFT OUTER JOIN personT
+meta::relational::tests::tds::groupBy::simpleGroupDistinctCount	UNEXPLAINED	
+    beyond the style: the door's plan with every part of its style the product's is not the product's: statement 15 at 139: LASTNAME) AS sourceName, COUNT(DISTINCT t0.ID) AS count   FROM interactionTable AS t0   LEFT OUTER JOIN personTable AS t | LASTNAME) AS sourceName, COUNT(DISTINCT CAST(t0.ID AS VARCHAR)) AS count   FROM interactionTable AS t0   LEFT OUTER JOIN
+meta::relational::tests::tds::groupBy::simpleGroupDistinctCountWithExtendedPrimitives	UNEXPLAINED	
+    beyond the style: the door's plan with every part of its style the product's is not the product's: statement 15 at 139: LASTNAME) AS sourceName, COUNT(DISTINCT t0.ID) AS count   FROM interactionTable AS t0   LEFT OUTER JOIN personTable AS t | LASTNAME) AS sourceName, COUNT(DISTINCT CAST(t0.ID AS VARCHAR)) AS count   FROM interactionTable AS t0   LEFT OUTER JOIN
+meta::relational::validation::complex::validateComplexValidation3	UNEXPLAINED	
+    beyond the style: the door's plan with every part of its style the product's is not the product's: statement 15 at 84: r' AS ENFORCEMENT_LEVEL, '' AS MESSAGE, t5.ID AS addressId, t8.FIRSTNAME AS personId FROM (   SELECT t0.ID AS ID, t0.ADD | r' AS ENFORCEMENT_LEVEL, '' AS MESSAGE, CAST(t5.ID AS VARCHAR) AS addressId, t8.FIRSTNAME AS personId FROM (   SELECT t0
 === the refusals, by their first line (count, then the tests)
 53	DOOR_REFUSES	NotImplementedException: legend-engine's plan-text functions (toSQLString, toSQLStringPretty, toNonExecutableSQLString, planToString, planToStringWithoutFormatting, executionPlan and the DDL text gene
     meta::pure::executionPlan::tests::testClassPropertyOpenVariable

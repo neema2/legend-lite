@@ -3149,6 +3149,20 @@ public final class StoreResolver {
         }
     }
 
+    /** The chain a graph terminal serializes, as the type-checker typed it: an explicit serialize's source under its
+     *  graph fetch (the serialize itself is typed String), else the root itself (the implicit serialize). Its
+     *  MULTIPLICITY is the graph node's: a chain ending in {@code first()} declares {@code [0..1]}, one ending in
+     *  {@code toOne()} {@code [1]} ({@code GraphAnswerTypeTest}; the honest-verdicts build, 2026-12-05). The node's
+     *  CLASS stays the extent's ({@code g.info()}), as on main: the chain's own class (a map to another class answers
+     *  that class's objects) was taken out of step 1 on 2026-12-06 -- it turned the metamodel sides' database judge
+     *  into a decline -- and lands with the metamodel documents' identity (BUILD.md's follow-up). */
+    private static TypedSpec serializedChain(TypedSpec top) {
+        if (top instanceof TypedSerialize sz) {
+            return sz.source() instanceof TypedGraphFetch gf ? gf.source() : sz.source();
+        }
+        return top;
+    }
+
     private TypedSpec resolveObject(TypedSpec top, Context context) {
         OpChain phase1 = collectOpChain(top, context);
         List<TypedSpec> ops = phase1.ops();
@@ -3352,8 +3366,10 @@ public final class StoreResolver {
         }
 
         if (tree != null) {   // 4a. GRAPH terminal (H4a snapshot envelope)
+            // the node's class is the extent's, its multiplicity the serialized chain's own (serializedChain)
             TypedSerializeGraph env = new GraphEmission(ctx, sources, assocMaterial, temporal, this::dispatch, () -> freshVarCounter++)
-                    .buildGraphNode(cs, pipeline, m.slotPrefixes(), m.stripped(), fresh, tree, context, /*arrayWrap*/ true, g.info(), checkedEnvelope);
+                    .buildGraphNode(cs, pipeline, m.slotPrefixes(), m.stripped(), fresh, tree, context, /*arrayWrap*/ true,
+                            new ExprType(g.info().type(), serializedChain(top).info().multiplicity()), checkedEnvelope);
             return serializeTypeCfg == null ? env : GraphEmission.withTypeKey(
                     env, serializeTypeCfg, GraphEmission.stringPlusCallee(ctx),
                     serializeTypeCfg.includeObjectReference() ? GraphEmission.asorPrefix(ctx, cs) : null);

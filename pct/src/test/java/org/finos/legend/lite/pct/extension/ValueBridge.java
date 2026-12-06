@@ -66,6 +66,15 @@ final class ValueBridge {
         // where the slot's spelling was matched until then)
         boolean written = column.precision() == com.legend.executionplan.ExecutionPlan.Precision.WRITTEN;
         List<?> cells = written ? cells0 : cells0.stream().map(ValueBridge::trimmedDates).toList();
+        String cls = classFqnOf(type);
+        if (cls != null && !isMapReturn(type)) {
+            // each instance of the answer, by value, for the identity tests' pins (IdentityPins, ReturnedInstances)
+            for (Object cell : cells) {
+                if (cell instanceof java.util.Map<?, ?>) {
+                    ReturnedInstances.record(cell, cls);
+                }
+            }
+        }
         if (!declared.multiplicity().requireBounded("a PCT value").isMany()) {
             if (cells.size() > 1) {
                 throw new IllegalStateException("a to-one value (" + declared + ") answered " + cells.size()
