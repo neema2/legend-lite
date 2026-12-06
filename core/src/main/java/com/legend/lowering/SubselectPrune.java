@@ -48,9 +48,10 @@ public final class SubselectPrune {
     /** Per-alias column reads + star'd aliases + unqualified name reads. */
     private record Refs(Map<String, Set<String>> cols, Set<String> starred,
                         Set<String> unqualified, boolean computed,
-                        @com.legend.base.Nullable String keptUnionFrame) {
-        Refs(boolean computed, @com.legend.base.Nullable String keptUnionFrame) {
-            this(new HashMap<>(), new HashSet<>(), new HashSet<>(), computed, keptUnionFrame);
+                        @com.legend.base.Nullable String keptUnionFrame,
+                        Map<String, Set<String>> relabelled) {
+        Refs(boolean computed, @com.legend.base.Nullable String keptUnionFrame, Map<String, Set<String>> relabelled) {
+            this(new HashMap<>(), new HashSet<>(), new HashSet<>(), computed, keptUnionFrame, relabelled);
         }
 
         void col(@com.legend.base.Nullable String table, String name) {
@@ -85,16 +86,36 @@ public final class SubselectPrune {
         // reader of a union output — ledger cluster 57), and the
         // reference census is taken once per pass. Terminates: each
         // round strictly removes projections or changes nothing.
+        Map<String, Set<String>> relabelled = new HashMap<>();
         for (int round = 0; round < 16; round++) {
-            Refs refs = new Refs(computed, keptUnionFrame);
+            Refs refs = new Refs(computed, keptUnionFrame, relabelled);
             collectQuery(q, refs);
             SqlQuery next = rewriteQuery(q, refs);
             if (next.equals(q)) {
-                return q;
+                break;
             }
             q = next;
         }
-        return q;
+        return relabelled.isEmpty() ? q : asRelabelled(q, relabelled);
+    }
+
+    /** {@code q} with each reference to a column a star narrowing relabelled ({@code relabelled}: a subselect's alias,
+     *  its columns) read as the subselect now labels it: the query's own label (DERIVED). The star passed the source's
+     *  column through under its stored spelling (PHYSICAL), and the references above were stamped so; its expansion is
+     *  explicit projections, which label as the query's own ({@link SqlSelect.Projection}), so a reference left PHYSICAL
+     *  named another spelling than the label on a database that folds a bare name (2026-12-06: Postgres,
+     *  {@code SELECT "t0".v AS "V" ...) AS "t1"} read as {@code "t1".v}, "column t1.v does not exist"). */
+    private static SqlQuery asRelabelled(SqlQuery q, Map<String, Set<String>> relabelled) {
+        return new com.legend.sql.SqlRewriter() {
+            @Override
+            protected SqlExpr expr(SqlExpr e) {
+                if (e instanceof SqlExpr.Column c && c.table() != null && c.origin() != OutputCol.Origin.DERIVED
+                        && relabelled.getOrDefault(c.table(), Set.of()).contains(c.name())) {
+                    return c.asLabel();
+                }
+                return e;
+            }
+        }.rewrite(q);
     }
 
     // ===== reference collection (exhaustive — a new variant must be
@@ -519,6 +540,11 @@ public final class SubselectPrune {
                                 || r.unqualified().contains(oc.name())) {
                             kept.add(new SqlSelect.Projection(
                                     SqlExpr.Column.of(tbl, oc), oc.name(), oc));
+                            // an explicit projection labels as the query's own: references to it under this
+                            // subselect's alias read it so (asRelabelled)
+                            if (oc.origin() != OutputCol.Origin.DERIVED && oc.origin() != OutputCol.Origin.PER_KEY) {
+                                r.relabelled().computeIfAbsent(alias, k -> new HashSet<>()).add(oc.name());
+                            }
                         }
                     }
                     narrowed = true;

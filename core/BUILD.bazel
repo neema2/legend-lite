@@ -630,6 +630,8 @@ legend_java_library(
             "src/test/java/com/legend/exec/CheckPlanningPostgresTest.java",
             # a map over one value on Postgres is :map_of_one_postgres_test's alone (the embedded Postgres)
             "src/test/java/com/legend/exec/MapOfOnePostgresTest.java",
+            # a narrowed star's reference on Postgres is :narrowed_star_reference_postgres_test's alone
+            "src/test/java/com/legend/exec/NarrowedStarReferencePostgresTest.java",
             # the legend-engine door's test-data route on Postgres is :pure_meaning_postgres_test's alone (A3, 2026-11-20)
             "src/test/java/com/legend/edge/PureMeaningPostgresTest.java",
             "src/test/java/com/legend/integration/SqlParityTest.java",
@@ -1500,6 +1502,30 @@ junit_test(
         ":core",
         ":core_tests_lib",
         ":test_cases",
+        ":test_backends",
+        "@maven_test//:org_junit_jupiter_junit_jupiter_api",
+    ],
+    visibility = ["//gates:__pkg__"],
+)
+
+# a column a star passed through, pruned into its own projection, read as its subselect labels it, on Postgres (the
+# timeseries library's meetings, 2026-12-06)
+junit_test(
+    name = "narrowed_star_reference_postgres_test",
+    memory_mb = 768,
+    size = "medium",
+    srcs = ["src/test/java/com/legend/exec/NarrowedStarReferencePostgresTest.java"],
+    data = [
+        "@embedded_postgres//:pg/PG_ROOT",
+        "@embedded_postgres//:postgres",
+    ],
+    jvm_flags = ["-Dembedded.postgres.root=$(rlocationpath @embedded_postgres//:pg/PG_ROOT)"],
+    select = ["--select-class=com.legend.exec.NarrowedStarReferencePostgresTest"],
+    runtime_deps = [":drivers"],
+    target_compatible_with = EMBEDDED_POSTGRES_COMPATIBLE,
+    deps = [
+        ":core",
+        ":core_tests_lib",
         ":test_backends",
         "@maven_test//:org_junit_jupiter_junit_jupiter_api",
     ],

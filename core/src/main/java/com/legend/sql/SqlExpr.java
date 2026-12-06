@@ -631,6 +631,16 @@ public sealed interface SqlExpr
             return this;
         }
 
+        /** This reference read as a label the query wrote itself
+         * ({@link OutputCol.Origin#DERIVED}), its fact kept: a column a
+         * star passed through, once the star is narrowed into
+         * projections that label it (SubselectPrune, 2026-12-06).
+         * Identity when it already is one. */
+        public Column asLabel() {
+            return origin == OutputCol.Origin.DERIVED ? this
+                    : new Column(table, name, type, OutputCol.Origin.DERIVED);
+        }
+
         /** A LAMBDA-PARAMETER reference, stamped MECHANICALLY as the
          * element of the collection the lambda ranges over (M3 slice 0
          * — the LIST_TRANSFORM/FILTER param-binding knowledge, supplied
