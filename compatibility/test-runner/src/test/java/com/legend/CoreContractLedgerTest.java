@@ -256,7 +256,7 @@ class CoreContractLedgerTest {
     // claude/c07-wip-z7trsb): the written road's one entry into the product planner (planner.PlanMaker#answer) and the
     // compatibility door's rewrite sharing the order rule's walk (compiler.spec.OrderedAsserts#positionRead, ruling 5(b))
     // in; OrderedAsserts#refused out (BodyDriver refuses a helper's root by OrderedAsserts#refuse)
-    static final int TEST_ONLY_DOORS = 254;
+    static final int TEST_ONLY_DOORS = 253;   // 254 -> 253 (2026-12-06, SCRATCH ONLY: piece 2(b)'s spike, a shrink)
 
     static final Set<String> MACHINERY_PACKAGES = Set.of("com.legend.testplan", "com.legend.testexec",
             "com.legend.testexecutionplan", "com.legend.test", "com.legend.testdoor", "com.legend.probe");
