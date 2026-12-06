@@ -5,6 +5,46 @@ Brief: the orchestrator's message of 2026-12-05; evidence it builds on:
 `docs/records/honest-verdicts-2026-12-05/research-datetime-precision.md` (branch `claude/c07-wip-z7trsb`, af5455bf).
 "Run" = measured with Bazel in this session; "read" = quoted from code with file:line.
 
+## Round 4 (2026-12-06): the round-3 audit's fixes and the user's rulings (items 12-15, 18)
+
+Code head `32031b07` (and this record's commit). Run, against `main` 837c14a5 and round 3's head.
+
+| | |
+|---|---|
+| verdicts moved | **0** across 7,614 cases common with `main`'s baseline and 7,619 with round 3's (`core_tests`, both guard targets, `guardrails_edge`, `edge_tests`, compatibility's tests both ways, PCT A on DuckDB, channel B, the print route), but the pin below |
+| `OneSeamLedgerTest` | **unchanged** (one move during the round, `AdjustUnits` asking `EditionRules.comparisonFunction`, removed: the check compares two Integers, as every edition does) |
+| `OneEqualityLedgerTest`, `CoreContractLedgerTest`, the census, `ObservabilityGuardrailTest` | unchanged, green |
+| channel B essential judge chars | **668,174** with everything in (unchanged by this round; S5's nine-digit slot moved no judge text). The pin stays 667,997: its raise was blocked in this session by its permission check, and is the user's (item 15) |
+| timeseries SQL (`ts_documents`, `timeseries_library`, `ts_island`, `ts_adversarial`; a print-only probe, never committed) | **identical to `main`**: 366,880 / 384,633 / 3,834,185 / 33,072 characters over 29 / 187 / 734 / 20 plans, plan by plan (two of `ts_island`'s swap places in the run order) |
+
+What changed, by the audit's finding:
+- **M1.** `DatePrecisions.stated` is memoised by identity and leaves a node whose fact is unchanged as itself; a
+  statement and its query lets share one memo. `LetSharingTest`: a let whose rows carry a DateTime, read twice, is one
+  CTE. The timeseries SQL above is `main`'s.
+- **S1.** The pass runs again at the resolver's exit (`StoreResolver`, beside invariant 7's wall): a mapping's property
+  expression the resolver splices in (the normalizer's `trustOne`, which the probe hit) carries its fact; a store's read
+  is `ExprType.stored` (UNKNOWN). The read that refuses a lost fact is `compiler.spec.typed.WrittenDigits`, a
+  `TypeInferenceException` (phase TYPE), not on `ExprType`, whose build target may not reach `error`
+  (`tools/deps/core-layers.txt`). `DatePrecisionStoredTest` (a mapped DateTime in a mixed selection; `now()`). The
+  audit's exact shape, a mixed `greatest` inside a project's column, is refused on `main` too ("a tagged value reached
+  the renderer"), so the probe is a value root.
+- **S2.** `MixedSelectionDateTimeTest` accepts `DataError` and H2's named `DialectCapability` only; the standalone patch
+  too (regenerated, `252f24b6` on the local branch).
+- **S3.** `%2015-01-01T00:00:00->adjust(1, DAYS) == %2015-01-02`: lite a compile error naming the fix; legend-pure's and
+  legend-engine's doors `false` (run, DuckDB). In S118.
+- **S4.** A stated column's text-carried temporal is presented at its digits (`RowDecode.temporalText`), and a Float
+  second is read as legend-pure's `newDate` reads it (`BigDecimal.valueOf(double)`, CoreHelper.newDate:395): `59.990D` is
+  `.990`, `59.990` is `.99` (`PctPlanRoutePrintTest`). Three typed-row pins move to the written digits
+  (`AuditRound3Test.dateCarrierMicros`, `AuditRound5Test.fractionalSecondsStayLegal`,
+  `TypeInferenceIntegrationTest.testDateFromSubSecondPrecision`): the same instants; the writers keep S312.
+- **S5.** A mixed selection's candidate whose digits nothing fixes takes a nine-digit slot (`DateTime(9)`), not the
+  second: nothing cut, nothing refused, on any database. In S479.
+- **S6.** In S118. **S7.** The stale comments fixed.
+- **Items 13 and 18.** `compiler.spec.edition.AdjustUnits` (S480): legend-pure's edition refuses a written amount in
+  legend-pure's words and checks an unwritten one when it runs (`if($n == 0, adjust(...), fail('...'))`, one CASE, the
+  product's raise typed as the slot). Its sentence drops legend-pure's `+0000`: the core writes no compatibility
+  spelling (`CompatSpellingGuardTest`).
+
 ## Round 3 (2026-12-05, after the audit of round 2): the fact on the node
 
 The audit of round 2 (`audit-ROUND2.md`, branch `claude/c07-wip-z7trsb` b468b76e): the separate fact is sound and beats
