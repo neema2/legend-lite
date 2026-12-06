@@ -59,10 +59,24 @@ since). The spike it started from: `claude/spike-test-product-f4703r` at 2aeac19
   reached a dialect without a list encoding`. The test holds that refusal itself, off the platform's lane only (the
   lane floors `lanes/*.txt` name the core's tests alone, and naming a database in a test trips
   `DialectLeakRatchetTest`). On DuckDB and SQLite both pass.
-- The spike's "one DuckDB test that already fails changes its kind" was not reproduced in any lane run here (every
-  target green); it was in a measure, not a gate.
+- The spike's "one DuckDB test that already fails changes its kind of failure" was not identified in this build's runs:
+  every target here is green, and no test was found that fails both before and after.
 - Nothing else moved: core, the test runner's targets, the compatibility tests, the edge tests, PCT DuckDB, channel B,
   both corpora, the stress suites, core's SQLite and H2 lanes, `//gates:checks`.
+
+**N1 of the audit, measured: the test runner's own default under BOTH.** `PureTestRunner` hands every body a given
+session, and both judges isolated refuse a body whose plan writes on a given session ("isolated BOTH needs a session per
+judge"). A temporary probe printed the calling test wherever that refusal was thrown, over every target that plans a
+body under a default: `//test-runner:all`, `//compatibility/test-runner:all`, `//pct:pct_duckdb`, `//pct:pct_h2`,
+`//pct:pct_channel_b` (lite's DuckDB lane included), `//pct:pct_channel_b_lite_h2`, `//pct:pct_duckdb_lite`,
+`//core:core_tests_lanes` (58 targets green; the probe itself tripped one guard, and the Postgres matrix needs a non-root
+user). **Zero hits: no test goes from pass to that refusal.** The only bodies ever refused that way were the data
+delivery matrix's, measured in this build's first round before HOST was named there: `DataDeliveryMatrixTest#theMatrix`
+(TEST_BODY/CSV_FILE on DuckDB and H2), `#theFailureCases` (MALFORMED_RECORD and CHANGED_FILE on DuckDB and H2), and
+`CatalogTurnFailureTest#aFailedGuardedCatalogReadBesideTheBodysOwnLeavesTheNextOneAnswered` on the three in-process
+databases, all through `testBodyOn`/`runBody` on one session, none through `PureTestRunner`. The corpus, the one heavy
+`PureTestRunner` user, stays on the host judge (its door). The smallest fix if a user's test meets it: `PureTestRunner`
+hands a session per judge (`SessionSource.Fresh`) where the body writes and the judge is BOTH.
 
 **Allowlist row grown (for the user; no numeric pin moved):** `SystemArchitectureTest`'s planner entries:
 `testplan.PlanningOptions$JudgeMode#BOTH` gains the caller `com.legend.testdoor.ExecuteOptions` (it was HarnessDoor's
@@ -108,11 +122,13 @@ judges, tagged `ci-linux-only`. Each judged by its own rows of `channelb/ledger.
 | Lane | Pass | Ledgered failures | Judges disagree | Where | Time added |
 |---|---|---|---|---|---|
 | H2, Relation | 406 | 63, whole text | 0 | `//gates:pct_h2`, per push | about 17 s (one target, 12.8-17.2 s locally) |
-| Postgres 16, five suites | 1,155 | 88, text contained (`NotPinnedYet`) | **6** | `//gates:heavy`, manual | about 50 s of tests (5.4-15.8 s a suite) when it joins `//gates:pct_postgres` |
+| Postgres 16, five suites | 1,155 | 88, whole text (`NotPinnedYet.PINNED_WHOLE`) | **6** | `//gates:heavy`, manual | about 50 s of tests (5.4-15.8 s a suite) when it joins `//gates:pct_postgres` |
 
-No new CI job: H2's target is in the `pct_h2` job. H2's 63: 26 window-frame texts in `#TDS` (lite's `AssertFailed`
-over date-time windows), 12 `STRING_AGG`, 5 `LIST_GET`, 4 `UNNEST`, 4 `LIST_FILTER`, 4 as-of join texts and 8 other
-list operations.
+No new CI job: H2's target is in the `pct_h2` job. H2's 63:
+- 30 `AssertFailed` whose `#TDS` texts differ only in a date-time's spelling (H2's `2000-10-25 06:30:00` where the
+  expected text is `2000-10-25T06:30:00.000+0000`): 26 `over::testRangeInterval_*` and 4 `asOfJoin` tests;
+- 33 refusals by name of lite's H2 dialect: 12 `STRING_AGG`, 5 `LIST_GET`, 4 `UNNEST`, 4 `LIST_FILTER`, 2 `LIST_SORT`,
+  and one each of a fold, a membership, `LIST_TRANSFORM`, `LIST_SLICE`, `LIST_REVERSE`, `LIST_POSITION`.
 
 **Why Postgres is not per push yet:** six bodies the two judges disagree on, which a ledger may never hold. They are
 the two product defects of the round-4 audit, follow-ups 5c3 and 5c4, in lite's Postgres SQL:

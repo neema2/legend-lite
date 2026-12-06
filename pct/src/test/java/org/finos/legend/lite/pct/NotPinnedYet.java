@@ -23,10 +23,15 @@ public final class NotPinnedYet {
     public static final List<String> LANES = List.of("postgres", "mariadb", "mysql", "clickhouse", "trino", "mongodb",
             "databricks", "snowflake", "bigquery");
 
-    /** Whether {@code lane} (a lane name, its door's suffix included) is on the list: its database's name is. */
+    /** The lanes of a listed database that ARE pinned whole: lite's own channel B on Postgres (2026-12-06, captured at
+     *  its first run; docs/records/build-both-judges-2026-12-06/BUILD.md). Only grows as a lane captures its pins. */
+    public static final List<String> PINNED_WHOLE = List.of("postgres-lite");
+
+    /** Whether {@code lane} (a lane name, its door's suffix included) is on the list: its database's name is, and the
+     *  lane is not one of {@link #PINNED_WHOLE}. */
     public static boolean has(String lane) {
         String database = lane.contains("-") ? lane.substring(0, lane.indexOf('-')) : lane;
-        boolean listed = LANES.contains(database);
+        boolean listed = LANES.contains(database) && !PINNED_WHOLE.contains(lane);
         if (listed) {
             System.out.println("[pct] " + lane + ": expected failures match by containing their text, NOT PINNED WHOLE"
                     + " YET (NotPinnedYet)");

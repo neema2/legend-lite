@@ -85,22 +85,21 @@ class RelationCellsSortTest {
         }
     }
 
-    /** Off the platform's own lane, under the database judge (both judges, the default since 2026-12-06), a dialect
-     *  that writes no list filter REFUSES the body by name -- lite's H2 dialect today (follow-up of
-     *  docs/records/build-both-judges-2026-12-06/BUILD.md; H2 2.5 has arrays, AGENTS.md mistake 12) -- never answered by
-     *  the host judge alone in its place (invariant 4); until then, under the host alone, both cases passed there. The
-     *  platform's lane must answer: a refusal there fails. The floor (lanes/*.txt) names the core's tests alone, so the
-     *  test runner's test holds its refusal itself. */
+    /** On the h2 lane, under the database judge (both judges, the default since 2026-12-06), the body is REFUSED BY
+     *  NAME: lite's H2 dialect writes no list filter yet (follow-up of docs/records/build-both-judges-2026-12-06/BUILD.md;
+     *  H2 2.5 has arrays, AGENTS.md mistake 12), so the database judge cannot plan it -- never answered by the host judge
+     *  alone in its place (invariant 4); until then, under the host alone, both cases passed there. On the h2 lane the
+     *  refusal is REQUIRED (an answer fails, asking for this to go); on every other lane an answer is (a refusal fails).
+     *  The lane is named by its name, as its floor file is (lanes/h2.txt names the core's tests alone, so the test
+     *  runner's test holds its refusal itself). */
     private static void answeredOrRefusedByName(org.junit.jupiter.api.function.Executable run) throws Throwable {
-        try {
+        if (!"h2".equals(LaneFloor.lane()) || Program.laneJudge() == com.legend.testplan.PlanningOptions.JudgeMode.HOST) {
             run.execute();
-        } catch (com.legend.sql.DialectCapability refused) {
-            if (LaneFloor.lane() == null
-                    || Program.laneJudge() == com.legend.testplan.PlanningOptions.JudgeMode.HOST
-                    || !String.valueOf(refused.getMessage()).startsWith(
-                            "LIST_FILTER reached a dialect without a list encoding")) {
-                throw refused;
-            }
+            return;
         }
+        com.legend.sql.DialectCapability refused = org.junit.jupiter.api.Assertions.assertThrows(
+                com.legend.sql.DialectCapability.class, run, "the h2 lane answers it now: remove this refusal");
+        assertTrue(String.valueOf(refused.getMessage()).startsWith(
+                "LIST_FILTER reached a dialect without a list encoding"), refused.getMessage());
     }
 }

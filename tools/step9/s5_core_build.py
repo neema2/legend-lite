@@ -108,18 +108,8 @@ cut('[junit_test(\n    name = "core_runner_tests_integration_" + lane,\n',
 rep('            [":core_runner_tests_integration_" + lane for lane in ["sqlite", "h2"]] +\n',
     '            ["//test-runner:runner_tests_integration_" + lane for lane in ["sqlite", "h2"]] +\n')
 
-# --- the judge matrix: the runner's classes run in //test-runner's targets
-cut("_JUDGED_PACKAGES = [p for p in [",
-    ') for judge in ["DATABASE", "BOTH"]]\n',
-    "# (the judged targets: //test-runner:runner_tests_<package>_judge_<judge> since step 9's S5, 2026-11-30, its\n"
-    "# _JUDGED_PACKAGES with them)\n")
-rep('''    tests = [":core_tests_" + p + "_judge_" + judge.lower() for p in _JUDGED_PACKAGES + ["root"]
-             for judge in ["DATABASE", "BOTH"]],''',
-    '''    tests = ["//test-runner:runner_tests_" + p + "_judge_" + judge.lower() for p in judged_packages() + ["root"]
-             for judge in ["DATABASE", "BOTH"]],''')
-rep('load(":edge_tests.bzl", "EDGE_TEST_SRCS", "edge_test_classes", "product_tests_closure")\n',
-    'load(":edge_tests.bzl", "EDGE_TEST_SRCS", "edge_test_classes", "product_tests_closure")\n'
-    'load("//test-runner:runner_tests.bzl", "judged_packages")\n')
+# (--- the judge matrix: its targets and core's suite of them, //core:core_tests_judges, deleted 2026-12-06 --
+# lite's own tests take both judges by default; docs/records/build-both-judges-2026-12-06/BUILD.md)
 
 # --- the helper's library
 cut("# THE TEST DOOR'S HELPER (step 9's S4, 2026-11-30): testing/Program, which runs a Pure test body through the test door,\n",
