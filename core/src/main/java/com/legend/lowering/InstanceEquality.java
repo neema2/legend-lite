@@ -125,15 +125,6 @@ final class InstanceEquality {
                     EqForm.identity(scalar.apply(l)),
                     EqForm.identity(scalar.apply(r)));
         }
-        // SPIKE 5 (2026-12-06, scratch): two objects under equal are the same where their comparable forms are
-        // (EqForm.form: a keyed class its run-time class and keys, a keyless one its identity); this class's own
-        // readings below (the different-class fold, the typed leaves, the canon) are not consulted
-        SqlExpr byForms = SqlExpr.Call.of(SqlFn.EQUAL, EqForm.form(scalar.apply(l), l.info().type(), keysOf,
-                sqlTypeOf), EqForm.form(scalar.apply(r), r.info().type(), keysOf, sqlTypeOf));
-        System.err.println("SPIKE5-FORMS: " + lf + " vs " + rf);
-        if (byForms != null) {
-            return byForms;
-        }
         if (!lf.equals(rf)) {
             // the engine's exact-classifier FALSE fold — witnessed
             // static-exact on the identity lane only; on the value
