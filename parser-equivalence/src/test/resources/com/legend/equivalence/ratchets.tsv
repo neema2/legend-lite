@@ -72,4 +72,4 @@
 # own_corpus.matched 3426 -> 3435 (2026-12-06, the honest-verdicts build's fold and its audit's follow-ups, measured by //parser-equivalence:update_ratchets): the new tests' models (DeclaredTextEditionsTest's join store and its typeAsDeclared queries, RelationalMappingIntegrationTest's join-path model); a floor rising, the user's standing word of 2026-11-24 ("parser bumps are always okay"); UP)
 # own_corpus.matched 3435 -> 3445 (2026-12-06, piece 2A stacked on the honest-verdicts build, measured by //parser-equivalence:update_ratchets): piece 2A's new tests' models (AnyCastAtPuresDoorH2Test's, PlanEnvelopeOrderH2Test's plan store, OrderedAssertsTest's classes with their navigation; its helper taking a lambda is a resource, legend-pure's grammar); a floor rising, the user's standing word of 2026-11-24 ("parser bumps are always okay"); UP)
 mutation.deck	950
-own_corpus.matched	3445
+own_corpus.matched	3451
