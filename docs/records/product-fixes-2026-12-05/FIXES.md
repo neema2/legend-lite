@@ -66,9 +66,14 @@ for cost. Then, in order:
      Int64 casts to no Map, and that failed two tests of PCT's relation suite on ClickHouse under commit 2.
 3. **CoreContractLedgerTest: count 5's doors 253 -> 252 (33101fdf), a shrink pinned down.** `SqlExpr#raisesItself`
    was test-only (called by `testplan.VerdictBatch`) until M1's `raisesWithin` reached it from the product.
-4. **The answers that moved, pinned (5f975fea).** A `toOne()` of a partition's first lag
-   (`ExtendWindowCheckerTest`), and of a person's missing firm (`AssociationIntegrationTest`), now raise Pure's error.
-   Each test keeps its old answer behind an `isNotEmpty()` guard.
+4. **The answers that moved, pinned (5f975fea, 162cbe4f).** These now raise Pure's error:
+   - a `toOne()` of a partition's first lag (`ExtendWindowCheckerTest`);
+   - a `toOne()` of a person's missing firm (`AssociationIntegrationTest`);
+   - in `LowerRelationDuckDbTest`, Dan's `$r.FIRM->toOne() + '!'`, whose FIRM is NULL, and Ann's
+     `$p->lag($r).AGE->toOne()`, whose lag is empty.
+
+   The first two tests keep their old answers behind an `isNotEmpty()` guard. The last two pin the raise's token,
+   tightened from any exception by the round-4 audit's item 7.
 5. **The translators' own reads (finding B).** The SQL (`SqlToPure`), Postgres (`Postgres*`), IQ (`Iq*`) and Cypher
    (`CypherToPure`) translators wrote `toOne` for their own reads of a value SQL's or Cypher's NULL flows through. The
    row lane let those flow until commit 2.
@@ -155,6 +160,24 @@ legend-engine's own runner (`lite-vs-engine-toOne.md` on `claude/c07-wip-z7trsb`
     `toOne()`'s raise as its slot (`Coercions`, as `fail()` already is, `Cast(raise, type, RAISE)`).
     `ToOneOverAPathTest.aToOneOfAWrittenEmptyListRaisesInAComputation` pins it on H2, DuckDB and SQLite.
 
+**Follow-ups from the round-4 audit (9584be78..454e7c7e), one line each:**
+1. `andAsPure` checks only the operands after the first: a raising left beside a non-raising right stays a plain AND,
+   a value where Pure raises (not a regression).
+2. `raisesWithin` does not enter subqueries; DuckDB plans IN, EXISTS and scalar subqueries outside the CASE (inferred).
+3. Decorrelation and filter pushdown evaluate checks on rows Pure never reads; the division and parse guards share
+   this, and the check makes it more common.
+4. A window aggregate's argument is evaluated for rows outside every frame (`rows(1,1)`) (inferred).
+5. `toOne(v, 'msg')` raises the size error, not the user's message, now on the row lane too.
+6. `[]->cast(@Byte)->toOne()` throws IllegalStateException from `PureSql.type(BYTE)` (3701f617's typed raise).
+7. FIXES.md and S384 said a relation column's `toOne()` is unchecked, and two moved answers were unlisted: DONE (this
+   commit; the pins tightened to the raise's token).
+8. `DuckDb.java`'s `holdsACheck` javadoc dangled above `boundListMembership`: DONE (this commit).
+9. MariaDB leaves a Map or Array slot's raise untyped (`castTarget` null), so a COALESCE may turn the value into text
+   (inferred).
+10. `list_contains` against `= ANY` for a NULL needle whose raise is elsewhere in it (narrow).
+11. TemporalFrame (99413755): a re-entry through a helper no longer sees `spared`; not traced.
+12. A scalar-carried if's `toOne()` and many-stamped row-lane reads still flow; already recorded.
+
 **Follow-up from round 4b: S483, a spike.** Make MariaDB's raise correlated with the row, so that MariaDB reaches it
 only in the branch that holds it. A window function cannot be read inside the subquery, so this may not be possible as
 it stands. The test is PCT's `testExtendLeadAdjustDerivedOffset` on MariaDB.
@@ -206,8 +229,9 @@ per chain, and the second date is dropped without a word.
 
 **Follow-up: where a user's `toOne()` may still be read through, unchecked (round 3's S3, added to the list below).**
 - `RelationReads.java:115-119`, `CollectionLanes.java:184`, `Coercions.java:117-125`: a path to a `[0..1]` leaf, a
-  `[0..1]` property off the instance, a relation column. (Round 4: the `[0..1]` property off the instance is checked
-  now, through `Coercions`' row-lane arm. The other two are not re-measured.)
+  `[0..1]` property off the instance, a relation column. (Round 4: the `[0..1]` property off the instance and a
+  relation column are checked now, through `Coercions`' row-lane arm; `LowerRelationDuckDbTest` shows a relation
+  column's check, and the round-4 audit's item 7 corrected this line. A path to a `[0..1]` leaf is not re-measured.)
 - The lowering's own look-throughs: `Lowerer.java:1107`, `Lowerer.java:1382-1385`, `Coercions`' `aggStrip`.
 
 ## The re-audit, round 2 (2026-12-05)

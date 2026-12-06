@@ -527,7 +527,8 @@ class LowerRelationDuckDbTest {
                 SELECT t0.NAME AS NAME, t0.AGE AS AGE, t0.FIRM AS FIRM, concat(coalesce(t0.FIRM, \
                 error(chr(31) || ('\034LG#1') || chr(31))), '!') AS tag
                 FROM T_PERSON AS t0""", sql);
-        assertThrows(Exception.class, () -> exec(sql));
+        Exception dan = assertThrows(Exception.class, () -> exec(sql));
+        assertTrue(String.valueOf(dan.getMessage()).contains("\034LG#1"), "Dan's toOne() check raised: " + dan.getMessage());
     }
 
     @Test
@@ -564,7 +565,8 @@ class LowerRelationDuckDbTest {
         assertTrue(sql.contains("t0.AGE - coalesce(LAG(t0.AGE) OVER (ORDER BY t0.AGE NULLS LAST), error("),
                 "lag column from the property access, its toOne() checked: " + sql);
         // Ann, the first, has no row before: her lag's toOne() raises Pure's error (until 2026-12-05 it flowed NULL)
-        assertThrows(Exception.class, () -> exec(sql + "\nORDER BY t0.AGE"), "the first row's lag is empty");
+        Exception ann = assertThrows(Exception.class, () -> exec(sql + "\nORDER BY t0.AGE"), "the first row's lag is empty");
+        assertTrue(String.valueOf(ann.getMessage()).contains("\034LG#1"), "Ann's lag's toOne() check raised: " + ann.getMessage());
     }
 
     @Test
