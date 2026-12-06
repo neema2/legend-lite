@@ -1,5 +1,7 @@
 # Every follow-up from step 1, 2A and 2B, in one ranked list (2026-12-06)
 
+**SQLite parked (the user, 2026-12-06: "Ignore SQLite completely in this work don't do any more work on SQLite for now at all").** No work on any SQLite row (5e's SQLite half, 5c3, the SQLite channel B lane, spike 7's SQLite part, the ISO CHECK follow-ups) until the user lifts it. Also the user, the same message: "a lot less audits please and a lot less checking in"; the focus is the macro themes' structure and mechanisms.
+
 The user asked for this list on 2026-12-06: "Do we have a full consolidated list of all follow-ups from 1,2a,2b across everything ranked? Do we have a plan for every important follow up". The orchestrator keeps it. It gathers:
 - `FOLLOW-UPS-STEP1.md`, `FOLLOW-UPS-2A.md` and `FOLLOW-UPS-2B.md` in this folder;
 - 2A's BUILD.md follow-ups 1-19 (`docs/records/build-piece2a-2026-12-05/BUILD.md` on main);
