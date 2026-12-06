@@ -16,6 +16,7 @@ import {
   isEveryPair, onceRefusal, pickNamesProblem, scoredRow, scoreRefusal, SIMILAR_WITHIN, type JoinCondition, type JoinHow, type JoinKindWord, type JoinRow,
   type JoinSide,
 } from './join-how.ts';
+import { mapEmptyReads } from './empty-reads.ts';
 
 export * from './join-how.ts';
 export { joinWords, rowWords } from './join-words.ts';
@@ -109,7 +110,8 @@ function likeness(row: JoinRow, right: string): Lambda {
   const a = fn('toOne', property(variable('x'), row.left));
   const b = fn('toOne', property(variable('x'), right));
   const longer = fn('max', fn('max', fn('length', a), fn('length', b)), lit.integer(1));
-  return lambda(['x'], fn('round', times(lit.integer(100), minus(lit.integer(1), divide(fn('levenshteinDistance', a, b), longer)))));
+  // read with Pure's map: an unmatched row's score is empty (empty-reads.ts; toOne raises on an empty value)
+  return mapEmptyReads(lambda(['x'], fn('round', times(lit.integer(100), minus(lit.integer(1), divide(fn('levenshteinDistance', a, b), longer))))));
 }
 
 /** An as-of join's condition, or none when it has no rows (the match alone pairs). */

@@ -13,6 +13,7 @@ import type { GridCommand } from './grid-commands.ts';
 import { readFormatCode } from './format-code.ts';
 import type { ModelMeasure } from './model-measures.ts';
 import { CubeRefusal, rowColumns, type AggregateFn, type CubeSnapshot, type RelatedPath } from './snapshot.ts';
+import { mapEmptyReads } from './empty-reads.ts';
 
 /** The aggregates a measure's body takes over its instances, as DataCube aggregates a column. */
 const AGGREGATES: Readonly<Record<string, AggregateFn>> = { sum: 'sum', count: 'count', average: 'average', min: 'min', max: 'max' };
@@ -175,7 +176,8 @@ export function modelMeasureCommands(s: CubeSnapshot, tree: ClassTree, cls: stri
       if (node._type === 'term') return fn('toOne', property(variable('x'), termName(node.index!)));
       return node.parameters === undefined ? n : { ...n, parameters: node.parameters.map(read) } as ValueSpecification;
     };
-    commands.push({ kind: 'calculate', level: 'group', column: { name: measure.name, lambda: lambda(['x'], read(group)) as Lambda } });
+    // read with Pure's map: a group whose term is empty has an empty figure (empty-reads.ts)
+    commands.push({ kind: 'calculate', level: 'group', column: { name: measure.name, lambda: mapEmptyReads(lambda(['x'], read(group)) as Lambda) } });
   }
   const format = measure.format === undefined ? undefined : formatOfCode(measure.format);
   const settings: Record<string, unknown> = { ...hidden, ...(format !== undefined ? { [measure.name]: { format } } : {}) };

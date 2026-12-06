@@ -24,10 +24,10 @@ const KINDS: readonly (readonly [MultiFieldColumnChoice['family'] | 'all', strin
 ];
 
 /** Examples of an expression over each kind, the first offered when the kind is chosen (a value that can be empty,
- *  as a file's can, `toOne` first for what takes one value). */
+ *  as a file's can, read with Pure's map where a function takes one value: empty where it is). */
 const EXAMPLES: Readonly<Record<MultiFieldColumnChoice['family'] | 'all', string>> = {
-  text: `$${VALUE}->toOne()->trim()->toUpper()`,
-  numeric: `$${VALUE}->toOne() * 1.1`,
+  text: `$${VALUE}->map(s | $s->trim()->toUpper())`,
+  numeric: `$${VALUE}->map(n | $n * 1.1)`,
   temporal: `$${VALUE}->monthNumber()`,
   other: `$${VALUE}`,
   all: `$${VALUE}->isEmpty()`,

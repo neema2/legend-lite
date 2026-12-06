@@ -524,7 +524,8 @@ describe('arithmetic over a possibly-empty column (src/calc-fix.ts)', () => {
     refuse = null;
     $<HTMLButtonElement>('.dc-calc-fix-button[data-as="blank"]').click();
     await settle();
-    assert.match(formula(), /\$x\.notional->toOne\(\) \* 1\.1/);
+    // Pure's map over the column: an empty value's result is empty
+    assert.match(formula(), /\$x\.notional->map\(notional\s*\|\s*\$notional \* 1\.1\)/);
     assert.equal(root.querySelector('.dc-calc-fix'), null, 'compiled again, and taken');
     assert.equal($<HTMLButtonElement>('.dc-calc-ok').disabled, false);
   });

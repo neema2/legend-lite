@@ -78,25 +78,25 @@ export interface CalcFunction {
  */
 export const CALC_FUNCTIONS: readonly CalcFunction[] = [
   // -- strings -------------------------------------------------------
-  { name: 'toUpper', example: '$x.region->toOne()->toUpper()' },
-  { name: 'toLower', example: '$x.region->toOne()->toLower()' },
-  { name: 'length', example: '$x.region->toOne()->length()' },
-  { name: 'trim', example: '$x.region->toOne()->trim()' },
-  { name: 'startsWith', example: "$x.region->toOne()->startsWith('E')" },
-  { name: 'endsWith', example: "$x.region->toOne()->endsWith('A')" },
-  { name: 'contains', example: "$x.region->toOne()->contains('ME')" },
-  { name: 'substring', example: '$x.region->toOne()->substring(0, 2)' },
-  { name: 'replace', example: "$x.region->toOne()->replace('E', 'e')" },
+  { name: 'toUpper', example: '$x.region->map(r | $r->toUpper())' },
+  { name: 'toLower', example: '$x.region->map(r | $r->toLower())' },
+  { name: 'length', example: '$x.region->map(r | $r->length())' },
+  { name: 'trim', example: '$x.region->map(r | $r->trim())' },
+  { name: 'startsWith', example: "$x.region->map(r | $r->startsWith('E'))" },
+  { name: 'endsWith', example: "$x.region->map(r | $r->endsWith('A'))" },
+  { name: 'contains', example: "$x.region->map(r | $r->contains('ME'))" },
+  { name: 'substring', example: '$x.region->map(r | $r->substring(0, 2))' },
+  { name: 'replace', example: "$x.region->map(r | $r->replace('E', 'e'))" },
 
   // -- numbers -------------------------------------------------------
-  { name: 'abs', example: '$x.pnl->toOne()->abs()' },
-  { name: 'round', example: '$x.notional->toOne()->round()' },
-  { name: 'floor', example: '$x.notional->toOne()->floor()' },
-  { name: 'ceiling', example: '$x.notional->toOne()->ceiling()' },
-  { name: 'sqrt', example: '$x.notional->toOne()->sqrt()' },
-  { name: 'exp', example: '$x.qty->toOne()->exp()' },
-  { name: 'log', example: '$x.qty->toOne()->log()' },
-  { name: 'mod', example: '$x.qty->toOne()->mod(2)' },
+  { name: 'abs', example: '$x.pnl->map(p | $p->abs())' },
+  { name: 'round', example: '$x.notional->map(n | $n->round())' },
+  { name: 'floor', example: '$x.notional->map(n | $n->floor())' },
+  { name: 'ceiling', example: '$x.notional->map(n | $n->ceiling())' },
+  { name: 'sqrt', example: '$x.notional->map(n | $n->sqrt())' },
+  { name: 'exp', example: '$x.qty->map(q | $q->exp())' },
+  { name: 'log', example: '$x.qty->map(q | $q->log())' },
+  { name: 'mod', example: '$x.qty->map(q | $q->mod(2))' },
 
   // -- dates: a period's first day, and a date's parts (over a day: the demo's TRADES has no date column)
   { name: 'firstDayOfWeek', example: '%2024-03-15->firstDayOfWeek()' },
@@ -110,7 +110,7 @@ export const CALC_FUNCTIONS: readonly CalcFunction[] = [
   { name: 'dayOfWeekNumber', example: '%2024-03-15->dayOfWeekNumber()' },
 
   // -- logic ---------------------------------------------------------
-  { name: 'if', example: "if($x.pnl->toOne() > 0, |'up', |'down')" },
+  { name: 'if', example: "if($x.pnl > 0, |'up', |'down')" },
   { name: 'isEmpty', example: '$x.desk->isEmpty()' },
   { name: 'isNotEmpty', example: '$x.desk->isNotEmpty()' },
   { name: 'toOne', example: '$x.notional->toOne()' },
