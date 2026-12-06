@@ -166,6 +166,44 @@ The lists are beside this file:
 - **F2, F7, F11b, and the zero-reach F9c, F11a, F14 can become refusals by name with no answer moving**, except F7's
   one pinned test shape. That is S work.
 
+### F1's "a print or a graph", split (2026-12-06, the orchestrator's ask)
+
+**Method.** A print-only probe in `HostSides.writable` classed each such side, then was reverted:
+- **print**: the side is a `TypedPrinted`, a print a compatibility door took off;
+- **print+graph**: a `TypedPrinted` whose operand also reads a graph fetch or a serialize;
+- **graph**: no print; the side reads a graph.
+
+It ran over `//pct:pct_channel_b //spec:corpus_duckdb //spec:corpus_h2 //test-runner:runner_tests //compatibility/test-runner:tests` on `88ad08d1`: 36 of 36 pass. Bodies by road are listed in `spike-a2-f1-print-graph-split.tsv`.
+
+| Lane | Bodies on the road | Print only | Print over a graph | Graph only |
+|---|---|---|---|---|
+| Corpus, DuckDB | 788 | 605 | 175 | **9** |
+| Corpus, H2 | 788 | 605 | 174 | **9** (the same 9) |
+| PCT channel B, legend-pure's edition | 423 | 423 | 0 | **0** |
+| PCT channel B, lite's edition | 0 | 0 | 0 | **0** |
+| Compatibility tests | 17 | 15 | 1 | 2 |
+| The test runner's own tests | 0 | 0 | 0 | 0 |
+
+- **The graph-only half is small: 9 corpus bodies per lane, the same on DuckDB and H2, and none in PCT.**
+  - The 9: `executionPlan::tests::testSupportStreamFlagGraphFetchSimple`,
+    `graphFetch::tests::XStore::inMemoryAndRelational::testCrossStoreWithCSVDataSource`,
+    `lineage::scanRelations::test::testFunctionWithGraphFetch`, `...NoDefaults`,
+    `...testMultipleTablesInQualifiedPropertiesInGraphFetchTree`, `...testTableInQualifiedPropertiesInGraphFetchTree`,
+    `relational::graphFetch::tests::simple::testObjectReferenceInUsingResultReferences`,
+    `graphFetch::tests::subType::testInheritanceMappingWithoutSubType`,
+    `...testSubTypeAtRootLevelWithInheritanceMapping`.
+  - 2 of the 9 are on DuckDB's fail or accepted roster.
+  - In the compatibility tests the 2 are `AssertVerdictSpliceTest#resultMultiplicityRefinesForJsonAssert` and
+    `BodyRouterParityTest#graphFramePrograms`.
+- **A print over a graph: 175 corpus bodies (174 on H2).** These are legend-engine's graph tests: `graphFetch::tests::simple` 28, `milestoning` 17,
+  `qualifier` 16, `embedded::otherwise` 14, `subType` 13, `XStore::inMemoryAndRelational` 11, ...
+  - The print rule covers their print at the door: the JSON text is printed in Java from the typed rows.
+  - But the graph under it is still answered on the judge's road, not by the product.
+  - So the graph's product meaning (cause G) reaches **184 corpus bodies a lane** (9 + 175). Everything in PCT is
+    print only.
+- **The print half is ruled** (the print rule): 605 corpus bodies a lane plus the 175 above, and all 423 in PCT
+  channel B's legend-pure edition.
+
 ### What was not run
 
 - `//core:core_tests` in the refusal run: the log-only run found no hit there.
