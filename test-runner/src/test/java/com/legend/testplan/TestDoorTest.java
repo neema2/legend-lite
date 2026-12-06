@@ -295,17 +295,19 @@ class TestDoorTest {
         ExecutionPlan query = Compiler.query(Compiler.compileModel(StorelessRuntime.with("", Databases.PLATFORM)),
                 "|print('x')").executionPlan(StorelessRuntime.RUNTIME);
         ExecutionPlan.Constant none = assertInstanceOf(ExecutionPlan.Constant.class, query.root());
-        assertNull(none.cells().get(0).get(0));
+        // ONE RULE (piece 2(b)'s spike, 2026-12-06): no value answers no row on every door, Pure's [] (S128's null cell
+        // until then)
+        assertEquals(List.of(), none.cells());
     }
 
     /** M3d: a test's program ending on a handle (a setup that returns its runtime) answers no value, as the walk
      *  does; the query door refuses a handle as an answer. */
     @Test
-    void aProgramEndingOnAHandleAnswersNoValueOnTheTestDoorAlone() {
+    void aProgramEndingOnAHandleIsRefusedOnEveryDoor() {
+        // ONE RULE (piece 2(b)'s spike, 2026-12-06): a handle has no value a plan can answer, on every door (the test
+        // door answered it as no value until then)
         String handle = CONN + "$c;}";
-        ExecutionPlan.Sequence seq = assertInstanceOf(ExecutionPlan.Sequence.class, storeless(handle).root());
-        ExecutionPlan.Constant none = assertInstanceOf(ExecutionPlan.Constant.class, seq.steps().get(0));
-        assertEquals(List.of(), none.cells());
+        assertThrows(NotImplementedException.class, () -> storeless(handle));
         assertThrows(NotImplementedException.class, () -> Compiler.query(Compiler.compileModel(
                 StorelessRuntime.with("", Databases.PLATFORM)), handle).executionPlan(StorelessRuntime.RUNTIME));
     }
