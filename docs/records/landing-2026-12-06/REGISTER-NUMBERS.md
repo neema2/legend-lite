@@ -10,6 +10,7 @@ A number is taken here before a branch writes it.
 | S479 | `claude/spike-datetime-precision-f4703r` | R-a: a read never cuts a date-time's digits (RULINGS item 12) |
 | S480 | `claude/spike-datetime-precision-f4703r` | adjust by a unit smaller than the date holds (RULINGS items 13, 18) |
 | S481 | `claude/honest-verdicts-build-f4703r` (step 1) | a String property read through a JOIN from a column of another kind (the join-path gap, RULINGS item 17); was written as S478 on 0a98e994, renumbered 2026-12-06 |
+| S482 | `claude/product-fixes-f4703r` | KNOWN gap: a toOne in model code (qualifier bodies, constraints, a milestoning filter, tdsContains) raises at legend-engine's door, where legend-engine would read it as a no-op; no corpus verdict moved |
 | S129 (amended, no new row) | `claude/fix-let-order-f4703r` | a read let around a database effect: one value at the let's turn, the rest refused by name |
 
-Next free: S482.
+Next free: S483.
