@@ -1137,6 +1137,7 @@ public class MongoDb extends AnsiSqlRenderer {
             case SUBSTRING_AS_GIVEN -> throw new DialectCapability("the database's own SUBSTRING over the arguments as"
                     + " given reached MongoDb, which has no SUBSTRING of its own: its $substrCP form is lite's"
                     + " translation, its start clamped");
+            case STRPOS_LAST -> lastStrposByReverse(writer, c, parentPrec);
             case STRPOS -> MongoJson.guarded(writer, a, MongoJson.text("{\"$add\": [{\"$indexOfCP\": [" + G0 + ", "
                     + G1 + "]}, 1]}"));
             case STARTS_WITH -> MongoJson.guarded(writer, a, MongoJson.text("{\"$eq\": [{\"$indexOfCP\": [" + G0

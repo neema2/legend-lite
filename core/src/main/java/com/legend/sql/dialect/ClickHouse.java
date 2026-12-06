@@ -2069,6 +2069,7 @@ public class ClickHouse extends AnsiSqlRenderer {
             case SUBSTRING, SUBSTRING_AS_GIVEN -> writer.append("substringUTF8(").list(a).append(")");
             case LEFT -> writer.append("leftUTF8(").list(a).append(")");
             case RIGHT -> writer.append("rightUTF8(").list(a).append(")");
+            case STRPOS_LAST -> lastStrposByReverse(writer, c, parentPrec);
             case STRPOS -> writer.append("toInt64(positionUTF8(").list(a).append("))");
             case REVERSE_STRING -> writer.append("reverseUTF8(").expr(a.get(0), 0).append(")");
             case REPLACE -> writer.append("replaceAll(").list(a).append(")");

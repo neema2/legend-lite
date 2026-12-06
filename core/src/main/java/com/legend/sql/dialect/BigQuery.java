@@ -1627,6 +1627,7 @@ public class BigQuery extends AnsiSqlRenderer {
             case TRANSLATE -> writer.function("TRANSLATE", c.args());
             case STARTS_WITH -> writer.function("STARTS_WITH", c.args());
             case ENDS_WITH -> writer.function("ENDS_WITH", c.args());
+            case STRPOS_LAST -> lastStrposByReverse(writer, c, parentPrec);
             case STRPOS -> writer.function("STRPOS", c.args());
             case SPLIT -> writer.function("SPLIT", c.args());
             case ASCII_CODE -> writer.function("ASCII", c.args());

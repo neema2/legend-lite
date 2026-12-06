@@ -1183,6 +1183,7 @@ public class Databricks extends AnsiSqlRenderer {
             case UPPER -> writer.function("upper", c.args());
             case STARTS_WITH -> writer.function("startswith", c.args());
             case ENDS_WITH -> writer.function("endswith", c.args());
+            case STRPOS_LAST -> lastStrposByReverse(writer, c, parentPrec);
             case STRPOS -> writer.function("instr", c.args());
             case MAP_FROM_LISTS -> writer.function("map_from_arrays", c.args());
             case MAP_FROM_ENTRIES -> writer.function("map_from_entries", c.args());

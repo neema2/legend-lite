@@ -1619,6 +1619,7 @@ public class Snowflake extends AnsiSqlRenderer {
             case REGEXP_EXTRACT_ALL -> regexpExtractAll(writer, a);
             case REGEXP_REPLACE -> regexpReplace(writer, a);
             case SPLIT -> writer.piece(split(a.get(0), a.get(1)));
+            case STRPOS_LAST -> lastStrposByReverse(writer, c, parentPrec);
             case STRPOS -> writer.append("CHARINDEX(").expr(a.get(1), 0).append(", ").expr(a.get(0), 0).append(")");
             case SHA256 -> writer.append("SHA2(").expr(a.get(0), 0).append(", 256)");
             case GUID -> writer.append("UUID_STRING()");

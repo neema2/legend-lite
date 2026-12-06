@@ -1031,6 +1031,7 @@ public class Trino extends AnsiSqlRenderer {
             case TANH -> writer.function("tanh", c.args());
             case UPPER -> writer.function("upper", c.args());
             case STARTS_WITH -> writer.function("starts_with", c.args());
+            case STRPOS_LAST -> lastStrposByReverse(writer, c, parentPrec);
             case STRPOS -> writer.function("strpos", c.args());
             case MAP_FROM_ENTRIES -> writer.function("map_from_entries", c.args());
 

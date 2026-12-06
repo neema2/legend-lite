@@ -874,6 +874,7 @@ public class Postgres extends AnsiSqlRenderer {
             case SINH -> writer.function("sinh", c.args());
             case SPLIT_PART -> writer.function("split_part", c.args());
             case STARTS_WITH -> writer.function("starts_with", c.args());
+            case STRPOS_LAST -> lastStrposByReverse(writer, c, parentPrec);
             case STRPOS -> writer.function("strpos", c.args());
             case SUBSTRING, SUBSTRING_AS_GIVEN -> writer.function("substr", c.args());
             case TAN -> writer.function("tan", c.args());

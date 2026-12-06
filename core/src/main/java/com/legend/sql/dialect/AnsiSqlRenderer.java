@@ -1171,6 +1171,21 @@ public abstract class AnsiSqlRenderer implements SqlDialect {
      */
     protected abstract SqlWriter call(SqlWriter writer, SqlExpr.Call c, int parentPrec);
 
+    /** {@link SqlFn#STRPOS_LAST} written with the dialect's own {@link SqlFn#REVERSE_STRING}, {@link SqlFn#STRPOS} and
+     *  {@link SqlFn#LENGTH}: the reversed search found at {@code k} in the reversed text starts, read forwards, at
+     *  {@code length(text) - length(search) + 2 - k}; not found, 0. */
+    protected final SqlWriter lastStrposByReverse(SqlWriter writer, SqlExpr.Call c, int parentPrec) {
+        SqlExpr text = c.args().get(0);
+        SqlExpr search = c.args().get(1);
+        SqlExpr k = SqlExpr.Call.of(SqlFn.STRPOS, SqlExpr.Call.of(SqlFn.REVERSE_STRING, text),
+                SqlExpr.Call.of(SqlFn.REVERSE_STRING, search));
+        SqlExpr start = SqlExpr.Call.of(SqlFn.MINUS, SqlExpr.Call.of(SqlFn.PLUS, SqlExpr.Call.of(SqlFn.MINUS,
+                SqlExpr.Call.of(SqlFn.LENGTH, text), SqlExpr.Call.of(SqlFn.LENGTH, search)), new SqlExpr.IntLit(2)), k);
+        return writer.expr(new SqlExpr.Case(List.of(new SqlExpr.Case.When(
+                SqlExpr.Call.of(SqlFn.GREATER, k, new SqlExpr.IntLit(0)), start)), new SqlExpr.IntLit(0),
+                SqlExpr.Reason.OPERATOR), parentPrec);
+    }
+
     /** {@link SqlFn#IS_NUMERIC}: the dialect's own full match of {@link SqlFn#NUMERIC_TEXT} (census J20, 2026-11-18), the
      *  same rule on every database; a dialect whose full match cannot say it overrides this. */
     protected SqlWriter isNumeric(SqlWriter writer, SqlExpr s, int parentPrec) {

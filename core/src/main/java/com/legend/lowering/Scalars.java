@@ -3840,10 +3840,10 @@ final class Scalars {
 
     /** PURE's {@code lastIndexOf(s, sub[, from])}: Java's {@code String.lastIndexOf} -- the largest 0-based
      *  {@code k <= from} (the 2-argument form: {@code from = length(s) - length(sub)}, legend-pure's own body) at which
-     *  {@code sub} starts in {@code s}, -1 on a miss or a {@code from} below 0. Written with the database's own
-     *  functions: the last place {@code sub} can start is {@code m = least(from, length(s) - length(sub))}; the text
-     *  up to {@code m + length(sub)} is reversed and searched for the reversed {@code sub}, and a 1-based hit {@code k}
-     *  there is the place {@code m - k + 1}. */
+     *  {@code sub} starts in {@code s}, -1 on a miss or a {@code from} below 0. The last place {@code sub} can start is
+     *  {@code m = least(from, length(s) - length(sub))}; the last match in the text's first {@code m + length(sub)}
+     *  characters is the answer ({@link SqlFn#STRPOS_LAST} is 1-based with 0 on a miss, so minus one is exact for
+     *  both, and an empty {@code sub} is found at {@code m}). */
     static SqlExpr lastIndexOfText(List<SqlExpr> args) {
         SqlExpr s = args.get(0);
         SqlExpr sub = args.get(1);
@@ -3852,13 +3852,10 @@ final class Scalars {
         SqlExpr m = args.size() == 3 ? SqlExpr.Call.of(SqlFn.LEAST, args.get(2), lastStart) : lastStart;
         SqlExpr prefix = SqlExpr.Call.of(SqlFn.LEFT, s,
                 SqlExpr.Call.of(SqlFn.GREATEST, SqlExpr.Call.of(SqlFn.PLUS, m, subLength), new SqlExpr.IntLit(0)));
-        SqlExpr k = SqlExpr.Call.of(SqlFn.STRPOS, SqlExpr.Call.of(SqlFn.REVERSE_STRING, prefix),
-                SqlExpr.Call.of(SqlFn.REVERSE_STRING, sub));
         return new SqlExpr.Case(List.of(
-                new SqlExpr.Case.When(SqlExpr.Call.of(SqlFn.LESS, m, new SqlExpr.IntLit(0)), new SqlExpr.IntLit(-1)),
-                new SqlExpr.Case.When(SqlExpr.Call.of(SqlFn.GREATER, k, new SqlExpr.IntLit(0)),
-                        SqlExpr.Call.of(SqlFn.PLUS, SqlExpr.Call.of(SqlFn.MINUS, m, k), new SqlExpr.IntLit(1)))),
-                new SqlExpr.IntLit(-1), SqlExpr.Reason.OPERATOR);
+                new SqlExpr.Case.When(SqlExpr.Call.of(SqlFn.LESS, m, new SqlExpr.IntLit(0)), new SqlExpr.IntLit(-1))),
+                SqlExpr.Call.of(SqlFn.MINUS, SqlExpr.Call.of(SqlFn.STRPOS_LAST, prefix, sub), new SqlExpr.IntLit(1)),
+                SqlExpr.Reason.OPERATOR);
     }
 
     /** The optional-needle {@code in}: false for the empty needle, else {@code in}'s answer, never NULL. */

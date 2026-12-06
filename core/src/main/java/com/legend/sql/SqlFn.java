@@ -89,7 +89,13 @@ public enum SqlFn {
      *  ({@code substringOfTheDatabase}, and {@code substrOfTheDatabase} over {@code start + 1} and
      *  {@code end - start}, 2026-11-20; named rules until L4), which legend-engine's edition alone writes. */
     SUBSTRING_AS_GIVEN,
-    STRPOS, STARTS_WITH, ENDS_WITH, MATCHES, LEFT, RIGHT,
+    STRPOS,
+    /** {@code (text, search)}: the 1-based place where the LAST occurrence of {@code search} in {@code text} starts, 0
+     *  when there is none; an empty search is found at {@code length(text) + 1}. {@link #STRPOS} from the end: what
+     *  Pure's {@code lastIndexOf} lowers to. H2 writes {@code LOCATE(search, text, -1)}; a dialect with a text reverse
+     *  writes {@code AnsiSqlRenderer}'s reverse form ({@code lastStrposByReverse}). */
+    STRPOS_LAST,
+    STARTS_WITH, ENDS_WITH, MATCHES, LEFT, RIGHT,
     LPAD, RPAD, TRIM, LTRIM, RTRIM, REPLACE, SPLIT, SPLIT_PART,
     /** translate(str, from, to): each character of {@code from} in {@code str} becomes the character at its
      *  position in {@code to}, or is removed past {@code to}'s end. One pass, so a mapping never chains. The SQL
@@ -295,7 +301,9 @@ public enum SqlFn {
                     FLOAT_FULL_TEXT,
                     // the product's join of a row's cells skips a NULL part by design (Phase 3, 2026-11-17; found by
                     // MaySkipCensusTest: MariaDB, MySQL, SQLite, BigQuery and MongoDB branch or skip)
-                    CONCAT_WS));
+                    CONCAT_WS,
+                    // the last match's place: the reverse form is a CASE on whether the reversed search is found
+                    STRPOS_LAST));
 
     /** Whether this function draws afresh at every place it is written -- the database's random float ({@link #RANDOM})
      *  or uuid ({@link #GUID}) -- so two places of it are two values: a value holding one is computed once, in its own
