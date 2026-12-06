@@ -820,12 +820,12 @@ public class MinimalCorpusTest {
     // half, NEW 2026-12-06, register S485): the tabular two of the three tests legend-engine's SQL writes a Boolean as
     // text in (testMultiLevelIsolatedToSubSelectHasCorrectExtraColumns, testInWithDynaFunction; the graph one,
     // testAllWithJoinToView, compares by value, the graph frame carrying no declared type)
-    private static final int GOLDEN_NUMBER_DUCKDB = 97;
-    private static final int GOLDEN_NUMBER_H2 = 95;
+    private static final int GOLDEN_NUMBER_PLATFORM = 97;
+    private static final int GOLDEN_NUMBER_REFEREE = 95;
     // float-10-digits 48 -> 49 (DuckDB) / 32 -> 33 (H2), 2026-09-12 (fixture on
     // demand): one of the newly row-judged tests compares a float column
     private static final java.util.Map<String, Integer> PLATFORM_LENIENCY = java.util.Map.of(
-            "float-2ulp", 23, "golden-number-in-our-type", GOLDEN_NUMBER_DUCKDB, "golden-boolean-text", 2,
+            "float-2ulp", 23, "golden-number-in-our-type", GOLDEN_NUMBER_PLATFORM, "golden-boolean-text", 2,
             "golden-fanout-collapsed", 1, "golden-stitch-keys-dropped", 8);
     private static final java.util.Map<String, Integer> REFEREE_LENIENCY = java.util.Map.of(
     // float-10-digits 33 -> 34 (2026-09-17): one of the twelve group-by/average
@@ -835,7 +835,7 @@ public class MinimalCorpusTest {
             // rows execute now that the float canon's exponent cast no longer folds
             // to CAST('' AS INTEGER) over a constant golden cell; two of them pass
             // through the referee's bounded float tolerance (H2's DOUBLE print)
-            "float-2ulp", 5, "golden-number-in-our-type", GOLDEN_NUMBER_H2, "golden-boolean-text", 2,
+            "float-2ulp", 5, "golden-number-in-our-type", GOLDEN_NUMBER_REFEREE, "golden-boolean-text", 2,
             "golden-fanout-collapsed", 1, "golden-stitch-keys-dropped", 8);
 
     private static final String ORD_UNMAPPABLE = "ordered-keys-unmappable";
