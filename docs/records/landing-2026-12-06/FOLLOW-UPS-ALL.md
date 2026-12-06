@@ -152,6 +152,7 @@ The first version of this page was built only from the three per-PR follow-up fi
 | 18 | **Referee data for the 75 unwitnessed tests a lane.** | step 1 #2 | YES: rule 3, built, **in the queue** |
 | 19 | **Outside a store query, `EditionRules.puresOwn` turns a generic `typeAsDeclared` into the String overload** while the node keeps its numeric type. Only a test and a comment hold it. | step 1 #7a | NO |
 | 20 | **`WholeFailures`' stale-pin check works per suite,** so it misses a pin whose test moved to another suite. | step 1 #7c | NO |
+| 20b | **The typer accepts a `filter` whose predicate is `Boolean[0..1]`** (a `map` in the predicate, say). Pure's `filter` takes `{T[1]->Boolean[1]}`; whether legend-pure's compiler refuses such a body is to be READ in the pinned sources, not assumed. In SQL an empty predicate drops the row. Found by the product-fixes worker, 2026-12-06, which does not rely on it. | product fixes | NO |
 
 ## Tier 3: over-refusals no test hits, size, tidying, records (15)
 
