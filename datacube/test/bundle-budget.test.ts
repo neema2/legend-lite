@@ -569,8 +569,11 @@ function startup(bundle = join(DEMO, 'bundle.js'), outputs: ReadonlyMap<string, 
  *  raised.ts's strict forms and whole-number spelling, which the grid's plan runner carries). Measured 440,373 on Linux.
  *  440,400 -> 440,700 (2026-11-23, item 3 of the compatibility program, the user's word that day: "Raise budget"; PR #132's
  *  CI at 581a93cb red on all three OSes: the generated raise table's three in-body assert kinds, ASSERT_TRUE, ASSERT_FALSE
- *  and ASSERT_NOT_EMPTY, worded by the one catalog, S6). Measured 440,594 on Linux; the same Windows headroom as before. */
-const BUDGET = 440_700;
+ *  and ASSERT_NOT_EMPTY, worded by the one catalog, S6). Measured 440,594 on Linux; the same Windows headroom as before.
+ *  440,700 -> 442,700 (2026-12-06, the product fixes; the user: "Datacube okay" and "Yes to all", docs/records/product-fixes-2026-12-05/RULINGS-PR.md on claude/c07-wip-z7trsb):
+ *  DataCube's one rule for reading a value that may be empty (src/empty-reads.ts, Pure's map) and the timeseries
+ *  library's text written with map where it read toOne(). Measured 442,582 on Linux (the grid's script); Windows ran 18 bytes over. */
+const BUDGET = 442_700;
 
 /** The engine page's (demo/engine.html: DataCube on Python's engine, which runs its queries) startup download,
  *  gzipped: no DuckDB-WASM and no compiler. Set 2026-10-08 at its first measure (288,876 bytes) and the app's headroom
@@ -812,8 +815,11 @@ const BUDGET = 440_700;
  *  wording, as the grid's note). Measured 425,638 over main's 425,473.
  *  425,650 -> 425,800 (2026-11-17, the user's word typed in D's session, 2026-11-17: "raise the three datacube bundle budgets to 438,250 / 425,800 / 454,150"; re-measured on d-stage b27bfa1a7, as the grid's note).
  *  Measured 425,750 on Linux.
- *  425,800 -> 426,250 (2026-11-17 ~22:58, the user's word relayed by the orchestrator: "Datacube is also okay to raise"; the host train -- lite API v1's protocol, error shape and routes client, the plain-type plan v57 and its run-time parameters). Measured 426,192 on Linux. */
-const ENGINE_BUDGET = 426_250;
+ *  425,800 -> 426,250 (2026-11-17 ~22:58, the user's word relayed by the orchestrator: "Datacube is also okay to raise"; the host train -- lite API v1's protocol, error shape and routes client, the plain-type plan v57 and its run-time parameters). Measured 426,192 on Linux.
+ *  426,250 -> 428,100 (2026-12-06, the product fixes; the user: "Datacube okay" and "Yes to all", docs/records/product-fixes-2026-12-05/RULINGS-PR.md on claude/c07-wip-z7trsb):
+ *  DataCube's one rule for reading a value that may be empty (src/empty-reads.ts, Pure's map) and the timeseries
+ *  library's text written with map where it read toOne(). Measured 428,049 on Linux (the engine page); Windows ran 18 bytes over. */
+const ENGINE_BUDGET = 428_100;
 
 /** What a page's first chart fetches beyond its startup, gzipped: ECharts (its chunk) and the drawing (chart-option.ts).
  *  Set 2026-10-14 at its first measure (DataCube charts batch 2, docs/DATACUBE_CHARTS_DESIGN_2026_10_09.md §5: "the
@@ -1056,8 +1062,11 @@ const CHART_BUDGET = 303_500;
  *  day and a date-time are two types that never compare), and four overloads of lines::onto that refuse a line of
  *  the other grain while the query runs, naming the fix, where the comparison of the two had been the database's.
  *  Measured 148,502 (the heavy run of 83cb22ae2, 148,728 before the library's comments were shortened); two more
- *  comments shortened in the closing batch to fit the figure ruled, never a higher one. */
-const TIMESERIES_BUDGET = 148_500;
+ *  comments shortened in the closing batch to fit the figure ruled, never a higher one.
+ *  148,500 -> 150,200 (2026-12-06, the product fixes; the user: "Datacube okay" and "Yes to all", docs/records/product-fixes-2026-12-05/RULINGS-PR.md on claude/c07-wip-z7trsb):
+ *  DataCube's one rule for reading a value that may be empty (src/empty-reads.ts, Pure's map) and the timeseries
+ *  library's text written with map where it read toOne(). Measured 150,080 on Linux (a first timeseries tile); Windows ran 18 bytes over. */
+const TIMESERIES_BUDGET = 150_200;
 
 /** Batch 3's kinds (docs/DATACUBE_CHARTS_DESIGN_2026_10_09.md §3): their drawing (chart-kinds.ts) and the rarer ECharts
  *  charts they draw with (chart-render-kinds.ts), fetched with the first chart of one of them, beyond the first chart's
@@ -1341,8 +1350,11 @@ const EXAMPLE_BUDGET = 4_000;
  *  Measured 453,807.
  *  454,100 -> 454,150 (2026-11-17, the user's word typed in D's session, 2026-11-17: "raise the three datacube bundle budgets to 438,250 / 425,800 / 454,150"; re-measured on d-stage b27bfa1a7, as the grid's note).
  *  Measured 454,117 on Linux.
- *  454,150 -> 454,600 (2026-11-17 ~22:58, the user's word relayed by the orchestrator: "Datacube is also okay to raise"; the host train -- lite API v1's protocol, error shape and routes client, the plain-type plan v57 and its run-time parameters). Measured 454,563 on Linux. */
-const WIDGET_BUDGET = 454_600;
+ *  454,150 -> 454,600 (2026-11-17 ~22:58, the user's word relayed by the orchestrator: "Datacube is also okay to raise"; the host train -- lite API v1's protocol, error shape and routes client, the plain-type plan v57 and its run-time parameters). Measured 454,563 on Linux.
+ *  454,600 -> 456,500 (2026-12-06, the product fixes; the user: "Datacube okay" and "Yes to all", docs/records/product-fixes-2026-12-05/RULINGS-PR.md on claude/c07-wip-z7trsb):
+ *  DataCube's one rule for reading a value that may be empty (src/empty-reads.ts, Pure's map) and the timeseries
+ *  library's text written with map where it read toOne(). Measured 456,421 on Linux (a notebook cube's module); Windows ran 18 bytes over. */
+const WIDGET_BUDGET = 456_500;
 const LOADER_BUDGET = 10_000;
 
 describe('the page loads ECharts only when a chart draws', () => {

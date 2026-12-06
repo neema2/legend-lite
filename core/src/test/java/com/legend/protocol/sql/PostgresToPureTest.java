@@ -106,7 +106,7 @@ class PostgresToPureTest {
         // both sides have every name: the right side's become b_<name>, and an output named like a taken column is
         // computed under a fresh name and renamed last
         assertEquals("#>{s::DB.T}#->join(#>{s::DB.T}#->rename(~ID, ~b_ID)->rename(~firstName, ~b_firstName)->rename(~age, ~b_age)->rename(~dept, ~b_dept), meta::pure::functions::relation::JoinKind.INNER,"
-                        + " {a, b|$b.b_age->isNotEmpty() && ($a.ID == $b.b_age->toOne())})"
+                        + " {a, b|$b.b_age->isNotEmpty() && ($a.ID == $b.b_age->meta::legend::lite::trustOne())})"
                         + "->extend(~[_sql_1:r|$r.b_dept])->select(~[ID, _sql_1])->rename(~_sql_1, ~dept)",
                 pure("select a.ID, b.dept from tb('s::DB.T') a join tb('s::DB.T') b on a.ID = b.age"));
     }
@@ -162,7 +162,7 @@ class PostgresToPureTest {
     @Test
     void existsIsARowOrNoneAndReadsTheEnclosingRow() {
         // the subquery is one level down: its own row is r1, the enclosing query's r
-        assertEquals("#>{s::DB.T}#->filter(r|#>{s::DB.T}#->filter(r1|$r1.age->isNotEmpty() && ($r1.age->toOne() =="
+        assertEquals("#>{s::DB.T}#->filter(r|#>{s::DB.T}#->filter(r1|$r1.age->isNotEmpty() && ($r1.age->meta::legend::lite::trustOne() =="
                         + " $r.ID))->extend(~['?column?':r1|1])->select(~['?column?'])->exists(s|true))->select(~[ID])",
                 pure("select ID from tb('s::DB.T') t where exists (select 1 from tb('s::DB.T') u where u.age = t.ID)"));
     }
@@ -171,19 +171,19 @@ class PostgresToPureTest {
     void inIsAnyAndKeepsPostgresNullsInBothCases() {
         // TRUE when some row equals; FALSE when every row is known and unequal; else NULL
         assertEquals("#>{s::DB.T}#->extend(~[v:r|if(#>{s::DB.T}#->select(~[age])->exists(s|$s.age->isNotEmpty()"
-                        + " && ($r.ID == $s.age->toOne())), |true, |if(!#>{s::DB.T}#->select(~[age])->exists("
-                        + "s|!($s.age->isNotEmpty() && ($r.ID != $s.age->toOne()))), |false, |[]))])->select(~[v])",
+                        + " && ($r.ID == $s.age->meta::legend::lite::trustOne())), |true, |if(!#>{s::DB.T}#->select(~[age])->exists("
+                        + "s|!($s.age->isNotEmpty() && ($r.ID != $s.age->meta::legend::lite::trustOne()))), |false, |[]))])->select(~[v])",
                 pure("select ID in (select age from tb('s::DB.T')) as v from tb('s::DB.T')"));
         // NOT IN holds only when every row is known and unequal: one NULL row makes it NULL, never TRUE
         assertEquals("#>{s::DB.T}#->filter(r|!#>{s::DB.T}#->select(~[age])->exists(s|!($s.age->isNotEmpty()"
-                        + " && ($r.ID != $s.age->toOne()))))->select(~[ID])",
+                        + " && ($r.ID != $s.age->meta::legend::lite::trustOne()))))->select(~[ID])",
                 pure("select ID from tb('s::DB.T') where ID not in (select age from tb('s::DB.T'))"));
     }
 
     @Test
     void allIsTrueOverNoRowsAndFalseWhenSomeRowIsFalse() {
         assertEquals("#>{s::DB.T}#->filter(r|!#>{s::DB.T}#->select(~[age])->exists(s|!($s.age->isNotEmpty()"
-                        + " && ($r.ID > $s.age->toOne()))))->select(~[ID])",
+                        + " && ($r.ID > $s.age->meta::legend::lite::trustOne()))))->select(~[ID])",
                 pure("select ID from tb('s::DB.T') where ID > all (select age from tb('s::DB.T'))"));
     }
 
@@ -231,7 +231,7 @@ class PostgresToPureTest {
 
     @Test
     void lagReadsTheOtherRowsColumnAndAnExpressionIsComputedFirst() {
-        assertEquals("#>{s::DB.T}#->extend(~[_sql_1:r|if($r.age->isEmpty(), |[], |$r.age->toOne() * 2)])"
+        assertEquals("#>{s::DB.T}#->extend(~[_sql_1:r|if($r.age->isEmpty(), |[], |$r.age->meta::legend::lite::trustOne() * 2)])"
                         + "->extend(over([~ID->ascending(meta::pure::functions::relation::NullOrder.LAST)]),"
                         + " ~prev:{p, w, r|$p->lag($r, 2)._sql_1})->select(~[prev])",
                 pure("select lag(age * 2, 2) over (order by ID) as prev from tb('s::DB.T')"));
@@ -261,8 +261,8 @@ class PostgresToPureTest {
                 pure("select round(ID * 1.5) as r from tb('s::DB.T')"));
         // to n places, exactly: scaled, rounded half away from zero, scaled back by a decimal constant
         // a strict operand's guard is merged, not re-tested: age is tested once and age * 1.5 written once per use
-        assertEquals("#>{s::DB.T}#->extend(~[r:r|if($r.age->isEmpty(), |[], |if(($r.age->toOne() * 1.5D) * 10 >= 0,"
-                + " |floor((($r.age->toOne() * 1.5D) * 10) + 0.5D), |((($r.age->toOne() * 1.5D) * 10) - 0.5D)->ceiling())"
+        assertEquals("#>{s::DB.T}#->extend(~[r:r|if($r.age->isEmpty(), |[], |if(($r.age->meta::legend::lite::trustOne() * 1.5D) * 10 >= 0,"
+                + " |floor((($r.age->meta::legend::lite::trustOne() * 1.5D) * 10) + 0.5D), |((($r.age->meta::legend::lite::trustOne() * 1.5D) * 10) - 0.5D)->ceiling())"
                 + " * 0.1D)])->select(~[r])",
                 pure("select round(age * 1.5, 1) as r from tb('s::DB.T')"));
         assertEquals(SqlTranslationException.Kind.UNSUPPORTED,
@@ -296,7 +296,7 @@ class PostgresToPureTest {
     void aChainOfStrictOperationsTestsItsOperandOnce() {
         // the stress corpus's + chains: each level re-tested and re-read the whole level below it, doubling the
         // expression; the guard of a strict operand is merged instead, so the chain is as long as it is written
-        assertEquals("#>{s::DB.T}#->extend(~[v:r|if($r.age->isEmpty(), |[], |(($r.age->toOne() + 1) + 2) + 3)])"
+        assertEquals("#>{s::DB.T}#->extend(~[v:r|if($r.age->isEmpty(), |[], |(($r.age->meta::legend::lite::trustOne() + 1) + 2) + 3)])"
                 + "->select(~[v])", pure("select age + 1 + 2 + 3 as v from tb('s::DB.T')"));
     }
 
@@ -305,13 +305,13 @@ class PostgresToPureTest {
         // nested casts to integer tested the range at every level, writing the value three times a level (the stress
         // corpus's ten casts were 9 MB of SQL): the innermost cast's test holds for the casts around it, through a
         // bigint, and a smallint is within an integer; an integer cast to smallint is tested again
-        String once = "#>{s::DB.T}#->extend(~[_sql_1:r|if($r.age->isEmpty(), |[], |if(($r.age->toOne() < -2147483648)"
-                + " || ($r.age->toOne() > 2147483647), |[]->cast(@Integer)->toOne(), |$r.age->toOne()))])"
+        String once = "#>{s::DB.T}#->extend(~[_sql_1:r|if($r.age->isEmpty(), |[], |if(($r.age->meta::legend::lite::trustOne() < -2147483648)"
+                + " || ($r.age->meta::legend::lite::trustOne() > 2147483647), |[]->cast(@Integer)->toOne(), |$r.age->meta::legend::lite::trustOne()))])"
                 + "->select(~[_sql_1])->rename(~_sql_1, ~age)";
         assertEquals(once, pure("select cast(cast(cast(age as integer) as integer) as integer) from tb('s::DB.T')"));
         assertEquals(once, pure("select cast(cast(cast(age as integer) as bigint) as int4) from tb('s::DB.T')"));
-        assertEquals("#>{s::DB.T}#->extend(~[_sql_1:r|if($r.age->isEmpty(), |[], |if(($r.age->toOne() < -32768)"
-                        + " || ($r.age->toOne() > 32767), |[]->cast(@Integer)->toOne(), |$r.age->toOne()))])"
+        assertEquals("#>{s::DB.T}#->extend(~[_sql_1:r|if($r.age->isEmpty(), |[], |if(($r.age->meta::legend::lite::trustOne() < -32768)"
+                        + " || ($r.age->meta::legend::lite::trustOne() > 32767), |[]->cast(@Integer)->toOne(), |$r.age->meta::legend::lite::trustOne()))])"
                         + "->select(~[_sql_1])->rename(~_sql_1, ~age)",
                 pure("select cast(cast(age as smallint) as integer) from tb('s::DB.T')"));
         assertTrue(pure("select cast(cast(age as integer) as smallint) from tb('s::DB.T')").contains("< -32768"));
@@ -492,14 +492,14 @@ class PostgresToPureTest {
     void nullifAndGreatestSpellPostgresNullsOut() {
         // greatest ignores a NULL: age's NULL gives ID
         assertEquals("#>{s::DB.T}#->extend(~[d:r|if($r.dept == 'eng', |[], |$r.dept), g:r|if($r.age->isEmpty(), |$r.ID,"
-                        + " |if($r.ID >= $r.age->toOne(), |$r.ID, |$r.age->toOne()))])->select(~[d, g])",
+                        + " |if($r.ID >= $r.age->meta::legend::lite::trustOne(), |$r.ID, |$r.age->meta::legend::lite::trustOne()))])->select(~[d, g])",
                 pure("select nullif(dept, 'eng') as d, greatest(ID, age) as g from tb('s::DB.T')"));
     }
 
     @Test
     void castsConvertWhereOnePureFunctionGivesPostgresAnswer() {
         assertEquals("#>{s::DB.T}#->extend(~[d:r|%2024-02-29, t:r|$r.ID->toString(), f:r|if($r.age->isEmpty(), |[],"
-                        + " |$r.age->toOne()->toFloat())])->select(~[d, t, f])",
+                        + " |$r.age->meta::legend::lite::trustOne()->toFloat())])->select(~[d, t, f])",
                 pure("select '2024-02-29'::date as d, ID::text as t, age::double precision as f from tb('s::DB.T')"));
         assertEquals("casts from string to integer are not supported yet",
                 refusal("select dept::integer from tb('s::DB.T')").getMessage());
@@ -507,7 +507,7 @@ class PostgresToPureTest {
                 refusal("select '3000000000'::int from tb('s::DB.T')").getMessage());
         // a smallint holds what is in its range, else Postgres's error: an empty value read as one raises
         assertEquals("#>{s::DB.T}#->extend(~[s:r|if(($r.ID < -32768) || ($r.ID > 32767), |[]->cast(@Integer)"
-                        + "->toOne(), |$r.ID), v:r|if($r.firstName->isEmpty(), |[], |$r.firstName->toOne()->left(2))])"
+                        + "->toOne(), |$r.ID), v:r|if($r.firstName->isEmpty(), |[], |$r.firstName->meta::legend::lite::trustOne()->left(2))])"
                         + "->select(~[s, v])",
                 pure("select ID::smallint as s, firstName::varchar(2) as v from tb('s::DB.T')"));
         assertEquals("integer out of range", refusal("select 3000000000::int4 from tb('s::DB.T')").getMessage());
@@ -515,15 +515,15 @@ class PostgresToPureTest {
 
     @Test
     void booleanPercentileAndPairAggregatesAreAGroupsReduce() {
-        assertEquals("#>{s::DB.T}#->groupBy(~[dept], ~[a:r|if($r.age->isNotEmpty() && ($r.age->toOne() > 30), |true,"
-                        + " |if($r.age->isNotEmpty() && !($r.age->toOne() > 30), |false, |[])):y|$y->and(),"
+        assertEquals("#>{s::DB.T}#->groupBy(~[dept], ~[a:r|if($r.age->isNotEmpty() && ($r.age->meta::legend::lite::trustOne() > 30), |true,"
+                        + " |if($r.age->isNotEmpty() && !($r.age->meta::legend::lite::trustOne() > 30), |false, |[])):y|$y->and(),"
                         + " m:r|$r.age:y|$y->percentile(0.5, false, false)->cast(@Integer),"
                         // corr: NULL where a value's variance over the pairs is 0 (DuckDB's quotient is NaN there)
                         + " _sql_1:r|$r.age->rowMapper($r.ID):y|$y->corr(),"
                         + " _sql_2:r|$r.age->rowMapper(if($r.ID->isEmpty(), |[], |$r.age)):y|$y->covarPopulation(),"
                         + " _sql_3:r|$r.ID->rowMapper(if($r.age->isEmpty(), |[], |$r.ID)):y|$y->covarPopulation()])"
-                        + "->extend(~[c:r|if(($r._sql_2->isNotEmpty() && ($r._sql_2->toOne() == 0))"
-                        + " || ($r._sql_3->isNotEmpty() && ($r._sql_3->toOne() == 0)), |[], |$r._sql_1)])"
+                        + "->extend(~[c:r|if(($r._sql_2->isNotEmpty() && ($r._sql_2->meta::legend::lite::trustOne() == 0))"
+                        + " || ($r._sql_3->isNotEmpty() && ($r._sql_3->meta::legend::lite::trustOne() == 0)), |[], |$r._sql_1)])"
                         + "->select(~[dept, a, m, c])",
                 pure("select dept, bool_and(age > 30) as a, percentile_disc(0.5) within group (order by age desc) as m,"
                         + " corr(age, ID) as c from tb('s::DB.T') group by dept"));
@@ -554,7 +554,7 @@ class PostgresToPureTest {
                 refusal("select translate(dept, 'ab', 'ba') as t from tb('s::DB.T')").getMessage());
         // concat_ws: each value present after a separator, the first separator taken off
         assertEquals("#>{s::DB.T}#->extend(~[c:r|meta::legend::lite::sqlSubstring(if($r.firstName->isEmpty(), |'', |', ' + $r.firstName"
-                + "->toOne()) + (', ' + $r.dept), length(', ') + 1)])->select(~[c])",
+                + "->meta::legend::lite::trustOne()) + (', ' + $r.dept), length(', ') + 1)])->select(~[c])",
                 pure("select concat_ws(', ', firstName, dept) as c from tb('s::DB.T')"));
         // overlay: substring(s, 1, n - 1) || r || substring(s, n + m)
         assertEquals("#>{s::DB.T}#->extend(~[o:r|$r.dept->meta::legend::lite::sqlSubstring(1, 1) + 'XX' + $r.dept->meta::legend::lite::sqlSubstring(5)])"
@@ -586,11 +586,11 @@ class PostgresToPureTest {
         assertEquals("in an aggregate with DISTINCT, ORDER BY expressions must appear in argument list",
                 refusal("select count(distinct age order by ID) as c from tb('s::DB.T')").getMessage());
         // a regression's count: the pairs holding both values, each read as a double
-        assertEquals("#>{s::DB.T}#->aggregate(~[n:r|if(if($r.age->isEmpty(), |[], |$r.age->toOne()->toFloat())"
+        assertEquals("#>{s::DB.T}#->aggregate(~[n:r|if(if($r.age->isEmpty(), |[], |$r.age->meta::legend::lite::trustOne()->toFloat())"
                 + "->isEmpty(), |[], |$r.ID->toFloat()):y|$y->count()])->select(~[n])",
                 pure("select regr_count(age, ID) as n from tb('s::DB.T')"));
         // FILTER on a window aggregate: the aggregate of CASE WHEN c THEN x END
-        assertEquals("#>{s::DB.T}#->extend(~[_sql_1:r|if($r.age->isNotEmpty() && ($r.age->toOne() > 3), |1, |[])])"
+        assertEquals("#>{s::DB.T}#->extend(~[_sql_1:r|if($r.age->isNotEmpty() && ($r.age->meta::legend::lite::trustOne() > 3), |1, |[])])"
                 + "->extend(over([]), ~c:{p, w, r|$r._sql_1}:y|$y->count())->select(~[ID, c])",
                 pure("select ID, count(*) filter (where age > 3) over () as c from tb('s::DB.T')"));
         assertEquals(SqlTranslationException.Kind.INVALID, refusal("select ID, row_number() filter (where age > 3)"
@@ -600,7 +600,7 @@ class PostgresToPureTest {
                 + " -1->rows(1)), ~_sql_1:{p, w, r|$r.age}:y|$y->count())->extend(over([], [~ID->ascending("
                 + "meta::pure::functions::relation::NullOrder.LAST)], -1->rows(1)), ~_sql_2:{p, w, r|$r.age}:y|$y"
                 + "->sum())->extend(~s:r|if($r._sql_1 - if($r.age->isEmpty(), |0, |1) == 0, |[], |if($r._sql_2"
-                + "->isEmpty(), |0, |$r._sql_2->toOne()) - if($r.age->isEmpty(), |0, |$r.age->toOne())))"
+                + "->isEmpty(), |0, |$r._sql_2->meta::legend::lite::trustOne()) - if($r.age->isEmpty(), |0, |$r.age->meta::legend::lite::trustOne())))"
                 + "->select(~[ID, s])", pure("select ID, sum(age) over (order by ID rows between 1 preceding and 1"
                 + " following exclude current row) as s from tb('s::DB.T')"));
         // EXCLUDE TIES of a whole partition: the partition's count less the peers', the row's own back
@@ -689,7 +689,7 @@ class PostgresToPureTest {
 
     @Test
     void arithmeticOnANullableColumnIsNullWhenTheColumnIs() {
-        assertEquals("#>{s::DB.T}#->extend(~[next:r|if($r.age->isEmpty(), |[], |$r.age->toOne() + 1)])"
+        assertEquals("#>{s::DB.T}#->extend(~[next:r|if($r.age->isEmpty(), |[], |$r.age->meta::legend::lite::trustOne() + 1)])"
                 + "->select(~[next])", pure("select age + 1 as next from tb('s::DB.T')"));
         assertEquals("#>{s::DB.T}#->extend(~[next:r|$r.ID + 1])->select(~[next])",
                 pure("select ID + 1 as next from tb('s::DB.T')"));
@@ -698,7 +698,7 @@ class PostgresToPureTest {
     @Test
     void notOfANullComparisonIsNotTrue() {
         // NOT (age > 1) holds only where age is known and not greater than 1 (Postgres: NOT NULL is NULL)
-        assertEquals("#>{s::DB.T}#->filter(r|$r.age->isNotEmpty() && !($r.age->toOne() > 1))->select(~[ID])",
+        assertEquals("#>{s::DB.T}#->filter(r|$r.age->isNotEmpty() && !($r.age->meta::legend::lite::trustOne() > 1))->select(~[ID])",
                 pure("select ID from tb('s::DB.T') where not (age > 1)"));
         assertEquals("#>{s::DB.T}#->filter(r|!($r.ID > 1))->select(~[ID])",
                 pure("select ID from tb('s::DB.T') where not (ID > 1)"));
@@ -706,8 +706,8 @@ class PostgresToPureTest {
 
     @Test
     void aNullableConditionAsAValueIsTrueFalseOrNull() {
-        assertEquals("#>{s::DB.T}#->extend(~[old:r|if($r.age->isNotEmpty() && ($r.age->toOne() > 30), |true,"
-                        + " |if($r.age->isNotEmpty() && !($r.age->toOne() > 30), |false, |[]))])->select(~[old])",
+        assertEquals("#>{s::DB.T}#->extend(~[old:r|if($r.age->isNotEmpty() && ($r.age->meta::legend::lite::trustOne() > 30), |true,"
+                        + " |if($r.age->isNotEmpty() && !($r.age->meta::legend::lite::trustOne() > 30), |false, |[]))])->select(~[old])",
                 pure("select age > 30 as old from tb('s::DB.T')"));
     }
 
@@ -715,7 +715,7 @@ class PostgresToPureTest {
     void powerIsPowOverIntegersAndFloats() {
         assertEquals("#>{s::DB.T}#->extend(~[p:r|$r.ID->pow(2)])->select(~[p])",
                 pure("select ID ^ 2 as p from tb('s::DB.T')"));
-        assertEquals("#>{s::DB.T}#->extend(~[p:r|if($r.age->isEmpty(), |[], |$r.age->toOne()->pow(2))])"
+        assertEquals("#>{s::DB.T}#->extend(~[p:r|if($r.age->isEmpty(), |[], |$r.age->meta::legend::lite::trustOne()->pow(2))])"
                 + "->select(~[p])", pure("select age ^ 2 as p from tb('s::DB.T')"));
         // Postgres computes numeric ^ exactly (rounded to about 16 digits); pow is a Float. An integer base to a
         // whole constant is exact: a product
@@ -826,7 +826,7 @@ class PostgresToPureTest {
                 JSON_COLUMNS));
         assertEquals("#>{s::DB.T}#->lateral(r|if($r.j->isEmpty(), |[], |if($r.j->isNotEmpty() && $r.j->to(@String)"
                 + "->isEmpty(), |fromJson('0'), |$r.j)->to(@meta::pure::functions::collection::Map<String,"
-                + " meta::pure::metamodel::variant::Variant>)->toOne()->keys())->flatten(~_sql_set)->rename(~_sql_set,"
+                + " meta::pure::metamodel::variant::Variant>)->meta::legend::lite::trustOne()->keys())->flatten(~_sql_set)->rename(~_sql_set,"
                 + " ~_sql_value))->extend(~[k:r|$r._sql_value])->select(~[ID, k])",
                 pure("select ID, jsonb_object_keys(j) as k from tb('s::DB.T')", JSON_COLUMNS));
         assertEquals("a set-returning function inside an expression is not supported yet",
@@ -903,15 +903,15 @@ class PostgresToPureTest {
 
     @Test
     void aggregateFilterDistinctAndIntegerDivision() {
-        assertEquals("#>{s::DB.T}#->groupBy(~[dept], ~[n:r|if($r.age->isNotEmpty() && ($r.age->toOne() > 30), |1, |[])"
+        assertEquals("#>{s::DB.T}#->groupBy(~[dept], ~[n:r|if($r.age->isNotEmpty() && ($r.age->meta::legend::lite::trustOne() > 30), |1, |[])"
                 + ":y|$y->count(), s:r|$r.age:y|$y->distinct()->sum()])->select(~[dept, n, s])", pure("select dept, count(*) filter (where age > 30) as n, sum(distinct age) as s"
                 + " from tb('s::DB.T') group by dept"));
-        assertEquals("#>{s::DB.T}#->extend(~[q:r|if($r.age->isEmpty(), |[], |if((($r.age->toOne() - $r.age->toOne()->rem(7"
-                + ")) / 7) * 0.9999999999999991 >= 0, |floor((($r.age->toOne() - $r.age->toOne()->rem(7)) / 7) * 0.9999"
-                + "999999999991), |ceiling((($r.age->toOne() - $r.age->toOne()->rem(7)) / 7) * 0.9999999999999991)) + r"
-                + "ound((($r.age->toOne() - $r.age->toOne()->rem(7)) - (if((($r.age->toOne() - $r.age->toOne()->rem(7))"
-                + " / 7) * 0.9999999999999991 >= 0, |floor((($r.age->toOne() - $r.age->toOne()->rem(7)) / 7) * 0.999999"
-                + "9999999991), |ceiling((($r.age->toOne() - $r.age->toOne()->rem(7)) / 7) * 0.9999999999999991)) * 7))"
+        assertEquals("#>{s::DB.T}#->extend(~[q:r|if($r.age->isEmpty(), |[], |if((($r.age->meta::legend::lite::trustOne() - $r.age->meta::legend::lite::trustOne()->rem(7"
+                + ")) / 7) * 0.9999999999999991 >= 0, |floor((($r.age->meta::legend::lite::trustOne() - $r.age->meta::legend::lite::trustOne()->rem(7)) / 7) * 0.9999"
+                + "999999999991), |ceiling((($r.age->meta::legend::lite::trustOne() - $r.age->meta::legend::lite::trustOne()->rem(7)) / 7) * 0.9999999999999991)) + r"
+                + "ound((($r.age->meta::legend::lite::trustOne() - $r.age->meta::legend::lite::trustOne()->rem(7)) - (if((($r.age->meta::legend::lite::trustOne() - $r.age->meta::legend::lite::trustOne()->rem(7))"
+                + " / 7) * 0.9999999999999991 >= 0, |floor((($r.age->meta::legend::lite::trustOne() - $r.age->meta::legend::lite::trustOne()->rem(7)) / 7) * 0.999999"
+                + "9999999991), |ceiling((($r.age->meta::legend::lite::trustOne() - $r.age->meta::legend::lite::trustOne()->rem(7)) / 7) * 0.9999999999999991)) * 7))"
                 + " / 7))])->select(~[q])",
                 pure("select age / 7 as q from tb('s::DB.T')"));
         assertEquals("FILTER specified, but upper is not an aggregate function",

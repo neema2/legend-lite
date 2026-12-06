@@ -239,7 +239,10 @@ class OneEqualityLedgerTest {
     // 13,831 put to the user counted SqlTextReads twice, -144; the door at 982 lines, which it was before build 1's
     // second and third audits and the ruling on its nonExecutable post-processor grew it to 1,154, +172; and
     // SqlTextVerdicts at 430, which build 1's audits brought to 428, -2: 13,831 - 144 + 172 - 2 = 13,857.)
-    private static final int LINES = 13_857;
+    // 13,857 -> 13,862 (2026-12-06, the product fixes, the user's "Party on sharing pin" and "Yes to all", docs/records/product-fixes-2026-12-05/RULINGS-PR.md on claude/c07-wip-z7trsb):
+    // an empty side's "false" made one rule, Equalities.falseWhereEmpty (+5), which membership reads too (EqMember
+    // 370 -> 369); its old copy, NullSemantics.optionalOperandGuards, went from an uncounted file (63 -> 38 lines).
+    private static final int LINES = 13_862;
 
     /** The ceiling of the CLEAN equality's own classes ({@link #CLEAN_EQUALITY}), counted apart from the
      *  old code (the user, 2026-11-28: "Yes own pin for new classes"; the ceiling ruled the same day with the design,
@@ -303,8 +306,10 @@ class OneEqualityLedgerTest {
      *  lines it arrived with, so the move is seen and what arrived only shrinks; it is no growth of the comparison
      *  code, which left the file it came from by as much. A number moves up on the user's own word alone. */
     private static final java.util.Map<String, Integer> MOVED_IN = java.util.Map.of(
-            // contains, in and indexOf, from lowering/Scalars.java (2026-11-29)
-            "lowering/EqMember.java", 370,
+            // contains, in and indexOf, from lowering/Scalars.java (2026-11-29); 369 since 2026-12-05 (the product
+            // fixes' audit, S4: a String's contains answers its empty source by Equalities.falseWhereEmpty, the guard
+            // it wrote here went)
+            "lowering/EqMember.java", 369,
             // != and not(==), from lowering/NullSemantics.java (2026-11-29)
             "lowering/EqNot.java", 145,
             // mode, removeDuplicatesBy, isDistinct (lowering/Scalars.java), uniqueValueOnly (DateShifts), the dedup

@@ -1029,7 +1029,8 @@ describe("Select (select-columns.ts): the columns a box keeps and the names it h
     const commands = selectCommands(coded, { keep: ['region', 'code'], rename: {}, retype: { code: 'Integer' } });
     const [calc, conf] = commands as unknown as [{ kind: string; column: DerivedColumn }, { patch: { columns: Record<string, unknown> } }];
     assert.equal(calc.column.name, 'code__Integer');
-    assert.equal(JSON.stringify(calc.column.lambda?.body[0]), JSON.stringify(fn('parseInteger', fn('toOne', property(variable('x'), 'code')))));
+    // Pure's map over the column: an empty value stays empty (toOne raises on it)
+    assert.equal(JSON.stringify(calc.column.lambda?.body[0]), JSON.stringify(fn('map', property(variable('x'), 'code'), lambda(['code'], fn('parseInteger', variable('code'))))));
     assert.equal(calc.column.kind, 'measure');
     assert.deepEqual(conf.patch.columns['code'], { hidden: true, displayName: null });
     assert.deepEqual(conf.patch.columns['code__Integer'], { hidden: null, displayName: 'code' });
@@ -1463,7 +1464,7 @@ describe("the DateTime's part and text read (date-tools.ts): a column each, read
     const year = col({ kind: 'datePart', column: 'trade_date', part: 'year', name: 'y' });
     assert.equal(JSON.stringify(year.lambda?.body[0]), JSON.stringify(fn('year', property(variable('x'), 'trade_date'))));
     const day = col({ kind: 'datePart', column: 'trade_date', part: 'day', name: 'd' });
-    assert.match(JSON.stringify(day.lambda?.body[0]), /"function":"dayOfMonth".*"function":"toOne"/);
+    assert.match(JSON.stringify(day.lambda?.body[0]), /"function":"map".*"function":"dayOfMonth"/);
     const read = col({ kind: 'dateParse', column: 'booked', format: 'dd/MM/yyyy', time: false, name: 'b' });
     assert.match(JSON.stringify(read.lambda?.body[0]), /meta::legend::lite::convertDateFormat/);
     assert.deepEqual(said([year, read]), { tool: 'datetime', also: [], says: 'year of trade_date, booked read as dd/MM/yyyy' });

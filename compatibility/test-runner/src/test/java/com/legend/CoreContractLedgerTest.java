@@ -264,7 +264,10 @@ class CoreContractLedgerTest {
     // claude/c07-wip-z7trsb, which replaces item 24's "net doors unchanged"): the test planner's reading of a seed's raw
     // text into the tree -- setup.CsvSeed$Step$Sql#writtenFor and CsvSeed$Step$Values#<init> in; PlanStyle#withWriters
     // out, the plan style's writers deleted
-    static final int TEST_ONLY_DOORS = 255;
+    // 255 -> 254 (2026-12-05, merged over 2B's 255 on 2026-12-06, after over piece 2A's 254; first measured as 253 -> 252, the product fixes' M1, 7f68d6b5; a SHRINK): SqlExpr#raisesItself, until then called by
+    // testplan.VerdictBatch alone, is reached by the product now (SqlExpr.raisesWithin, which Scalars.andAsPure and
+    // orAsPure read), so it is no longer test-only
+    static final int TEST_ONLY_DOORS = 254;
 
     static final Set<String> MACHINERY_PACKAGES = Set.of("com.legend.testplan", "com.legend.testexec",
             "com.legend.testexecutionplan", "com.legend.test", "com.legend.testdoor", "com.legend.probe");

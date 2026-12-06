@@ -634,10 +634,19 @@ class AssociationIntegrationTest {
         @Test
         @DisplayName("Extend with computed from association")
         void testExtendFromAssociation() throws SQLException {
-            var r = exec(fullModel(), "test::Person.all()->project(~[name:x|$x.name, firm:x|$x.firm.legalName])->extend(~upper:x|$x.firm->toOne()->toUpper())->sort(~name->ascending())->limit(2)");
+            // the persons with a firm (Diana has none: her toOne() raises Pure's error, below)
+            var r = exec(fullModel(), "test::Person.all()->project(~[name:x|$x.name, firm:x|$x.firm.legalName])->filter(x|$x.firm->isNotEmpty())->extend(~upper:x|$x.firm->toOne()->toUpper())->sort(~name->ascending())->limit(2)");
             assertEquals(2, r.rowCount());
             assertEquals("ACME", colStr(r, 2).get(0));
             assertEquals("ACME", colStr(r, 2).get(1));
+        }
+
+        @Test
+        @DisplayName("Extend: a toOne() of a person's missing firm raises Pure's error (2026-12-05: until then it flowed NULL)")
+        void testExtendFromAssociationOverAMissingFirmRaises() {
+            RuntimeException e = assertThrows(RuntimeException.class, () -> exec(fullModel(), "test::Person.all()->project(~[name:x|$x.name, firm:x|$x.firm.legalName])->extend(~upper:x|$x.firm->toOne()->toUpper())->sort(~name->ascending())"));
+            assertTrue(String.valueOf(e.getMessage()).contains("Cannot cast a collection of size 0 to multiplicity [1]"),
+                    e.getMessage());
         }
 
         @Test

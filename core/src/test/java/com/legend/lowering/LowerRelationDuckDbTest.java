@@ -17,6 +17,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -520,11 +521,14 @@ class LowerRelationDuckDbTest {
         // (docs/MULTIPLICITY_AUDIT_2026_08_20.md §4)
         String sql = sqlOf("#>{test::DB.T_PERSON}#->extend(~tag : r|$r.FIRM->toOne() + '!')");
         // 2026-11-12 (the total wall's B): the root's columns labeled (AnsiSqlRenderer#labeled)
+        // (the toOne() its check, COALESCE(value, raise): Dan has no firm, so Pure's error is raised for his row --
+        // 2026-12-05, the product fixes' round 4; until then the NULL flowed and concat answered '!')
         assertEquals("""
-                SELECT t0.NAME AS NAME, t0.AGE AS AGE, t0.FIRM AS FIRM, concat(t0.FIRM, '!') AS tag
+                SELECT t0.NAME AS NAME, t0.AGE AS AGE, t0.FIRM AS FIRM, concat(coalesce(t0.FIRM, \
+                error(chr(31) || ('\034LG#1') || chr(31))), '!') AS tag
                 FROM T_PERSON AS t0""", sql);
-        assertEquals(List.of("Ann|25|ACME|ACME!", "Bob|35|ACME|ACME!", "Cat|45|Widget|Widget!", "Dan|55|null|!"),
-                exec(sql));
+        Exception dan = assertThrows(Exception.class, () -> exec(sql));
+        assertTrue(String.valueOf(dan.getMessage()).contains("\034LG#1"), "Dan's toOne() check raised: " + dan.getMessage());
     }
 
     @Test
@@ -557,10 +561,12 @@ class LowerRelationDuckDbTest {
                 + "->extend(over([ascending(~AGE)]),"
                 + " ~delta : {p, w, r | $r.AGE - $p->lag($r).AGE->toOne()})");
         assertEquals(1, count(sql, "SELECT"));
-        assertTrue(sql.contains("t0.AGE - LAG(t0.AGE) OVER (ORDER BY t0.AGE NULLS LAST)"),
-                "lag column from the property access; toOne erased: " + sql);
-        assertEquals(List.of("Ann|25|ACME|null", "Bob|35|ACME|10", "Cat|45|Widget|10", "Dan|55|null|10"),
-                exec(sql + "\nORDER BY t0.AGE"), "consecutive age deltas");
+        // (the toOne() its check, COALESCE(value, raise), the LAG read once: 2026-12-05, the product fixes' round 4)
+        assertTrue(sql.contains("t0.AGE - coalesce(LAG(t0.AGE) OVER (ORDER BY t0.AGE NULLS LAST), error("),
+                "lag column from the property access, its toOne() checked: " + sql);
+        // Ann, the first, has no row before: her lag's toOne() raises Pure's error (until 2026-12-05 it flowed NULL)
+        Exception ann = assertThrows(Exception.class, () -> exec(sql + "\nORDER BY t0.AGE"), "the first row's lag is empty");
+        assertTrue(String.valueOf(ann.getMessage()).contains("\034LG#1"), "Ann's lag's toOne() check raised: " + ann.getMessage());
     }
 
     @Test
@@ -968,7 +974,8 @@ class LowerRelationDuckDbTest {
         assertEquals(1, count(sql, "SELECT"), sql);
         // the NULL-list guard (fold over empty = init) wraps the source
         assertTrue(sql.contains("list_reduce(coalesce(list_transform("
-                        + ELEMENTS.apply("NUMS") + ", i -> CAST(i AS BIGINT)), []), "),
+                        + ELEMENTS.apply("NUMS") + ", i -> coalesce(CAST(i AS BIGINT), error(chr(31) || ('\034LG#1')"
+                        + " || chr(31)))), []), "),
                 "composition shape: " + sql);
         assertEquals(List.of("1|6", "2|10"),
                 exec("SELECT ID, total FROM (" + sql + ")\nORDER BY ID"),

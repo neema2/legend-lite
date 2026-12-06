@@ -293,7 +293,11 @@ final class NavMaterializer {
                 putUnderEmbedded(subTree, t.bindings(), t.rowVar(), embPath, prop, sn);
             }
         }
-        TypedSpec pipe = stampSlotTargets(temporal, t, matM, slotCtx,
+        // a dated embedded head's join slot takes its OWN date, whatever the hop's context; the hop's context stamps
+        // every other slot (2026-12-05: with no context nothing was stamped, and with one the head's own date was
+        // never read)
+        TypedSpec pipe = temporal.stampDatedEmbeddedHeads(stampSlotTargets(temporal, t, matM, slotCtx, chainPrefix,
+                temporal.datedEmbeddedSlotPrefixes(t, matM.slotPrefixes(), chainPrefix)), t, matM.slotPrefixes(),
                 chainPrefix);
         pipe = foldAssocSubs(temporal, t, pipe, subTree, assocSubLeaves,
                 assocSubTails, chainPrefix);
@@ -490,8 +494,7 @@ final class NavMaterializer {
             NavMat mat = navTargetMaterialized(temporal, target, mappingFqn, targetCls,
                     t.scope(), tails, subChain, hopCtx);
             TypedSpec tPipe = temporal.temporalTargetPipe(t, target, subChain,
-                    temporal.applyJoinTemporalFilters(mat.pipeline(), target,
-                            Map.of()));
+                    temporal.rootJoinTemporalFilters(mat.pipeline(), target, mat.slotPrefixes(), subChain));
             tPipe = synthetics.applyToPipe(head, tPipe, (p, pred) ->
                     CorrelatedSubselects.predFilteredPipe(p, target,
                             mat.slotPrefixes(), mat.subNavs(), pred, mappingFqn));
@@ -555,11 +558,11 @@ final class NavMaterializer {
      * stamp in-pipe (W40). */
     private static TypedSpec stampSlotTargets(TemporalFrame temporal,
             ClassSource t, Pipelines.Materialized matM,
-            TemporalContext slotCtx, @com.legend.base.Nullable String chainPrefix) {
+            TemporalContext slotCtx, @com.legend.base.Nullable String chainPrefix, Set<String> ownDated) {
         return !slotCtx.isEmpty()
                 && temporal.hasMilestonedSlotTarget(t.pipeline())
                 ? temporal.filterMilestonedJoinTargets(matM.pipeline(),
-                        slotCtx, chainPrefix)
+                        slotCtx, chainPrefix, ownDated)
                 : matM.pipeline();
     }
 

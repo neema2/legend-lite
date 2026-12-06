@@ -886,7 +886,7 @@ export class ColumnEditor {
             b.dataset['as'] = as;
             b.addEventListener('click', () => void this.#sayEmpty(lambda, as));
           };
-          offer('Empty', 'An empty row\'s result is empty (each such column read with toOne)', 'blank');
+          offer('Empty', 'An empty row\'s result is empty (Pure\'s map over each such column)', 'blank');
           offer('As if zero', 'An empty value counts as zero (each such column read with coalesce)', 'zero');
         }
         break;

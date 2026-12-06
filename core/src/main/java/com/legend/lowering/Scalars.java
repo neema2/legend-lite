@@ -134,9 +134,9 @@ final class Scalars {
                     for (int i = 0; i < args.size(); i++) {
                         padded.add(dateArg(n.args().get(i), args.get(i)));
                     }
-                    // pure [0..1] overload bodies inline HERE (audit 20a H2)
-                    return NullSemantics.optionalOperandGuards(n, padded,
-                            new SqlExpr.Call(cmp.getValue(), padded));
+                    // pure's [0..1] overload bodies ($left->isNotEmpty() && ...): an empty side is answered where the
+                    // comparison is written (Lowerer.written, Equalities.falseWhereEmpty), the dynaFunction shims' too
+                    return new SqlExpr.Call(cmp.getValue(), padded);
                 });
             }
         }
@@ -163,7 +163,7 @@ final class Scalars {
                             : SqlExpr.Call.of(SqlFn.COALESCE,
                                     new SqlExpr.Call(SqlFn.LIST_BOOL_AND, args),
                                     new SqlExpr.BoolLit(true)))
-                    : Fold.mergeAnd(args.toArray(new SqlExpr[0])));
+                    : andAsPure(args));
         }
         for (com.legend.model.FunctionId f : com.legend.model.FunctionId.all(Pure.AT_BOOLEAN_OR, Pure.AT_COLLECTION_OR)) {
             RULES.put(f, (n, args) -> args.size() == 1
@@ -175,7 +175,7 @@ final class Scalars {
                             : SqlExpr.Call.of(SqlFn.COALESCE,
                                     new SqlExpr.Call(SqlFn.LIST_BOOL_OR, args),
                                     new SqlExpr.BoolLit(false)))
-                    : new SqlExpr.Call(SqlFn.OR, args));
+                    : orAsPure(args));
         }
         // elementToPath: a REFERENCE is its path literal (rows: resolver)
         for (com.legend.model.FunctionId f : Pure.AT_META_ELEMENT_TO_PATH) {
@@ -215,9 +215,10 @@ final class Scalars {
                     return negated;
                 }
                 // everything else is BARE not (engine processNot default):
-                // null tolerance for optional operands lives at the
-                // COMPARISON SITE (NullSemantics.optionalOperandGuards —
-                // audit 20a H2 removed the wrong-layer COALESCE wrap here)
+                // an empty side is answered at the COMPARISON SITE, where it
+                // is written (Lowerer.written: Equalities.emptySidesAsPure,
+                // falseWhereEmpty — audit 20a H2 removed the wrong-layer
+                // COALESCE wrap here)
                 return new SqlExpr.Call(SqlFn.NOT, args);
             });
         }
@@ -519,8 +520,8 @@ final class Scalars {
                 Map.entry(Pure.AT_MATH_BIT_XOR, SqlFn.BIT_XOR),
 
                 // Strings — plain families first; index-shifted below.
-                // (startsWith/endsWith re-register with [0..1]-operand
-                // guards right after this table — audit 20a H2)
+                // (startsWith/endsWith re-register below, their empty
+                // source answered in Lowerer.written — falseWhereEmpty)
                 Map.entry(Pure.AT_STRING_STARTS_WITH, SqlFn.STARTS_WITH),
                 Map.entry(Pure.AT_STRING_ENDS_WITH, SqlFn.ENDS_WITH),
                 Map.entry(Pure.AT_STRING_MATCHES, SqlFn.REGEXP_FULL_MATCH),
@@ -591,15 +592,13 @@ final class Scalars {
                     new SqlExpr.Call(SqlFn.TO_VARIANT, List.of(MixedEncoding.declaredOnly(args.get(0)))),
                     new SqlExpr.Cast(new SqlExpr.StringLit("null"), SqlType.Scalar.JSON, SqlExpr.Reason.CARRIER))));
         }
-        // startsWith/endsWith carry the pure [0..1]-overload guards
-        // (stringExtension.pure: $source->isNotEmpty() && ...) — the
-        // COMPARISON-SITE null tolerance (audit 20a H2), overriding the
-        // plain-family registration above.
+        // startsWith/endsWith: their pure [0..1] overloads (stringExtension.pure: $source->isNotEmpty() && ...) answer
+        // for an empty source where they are written, as the orderings do (Lowerer.written,
+        // Equalities.falseWhereEmpty; until 2026-12-05 the guards were written here, in every position)
         for (var e : Map.of(Pure.AT_STRING_STARTS_WITH, SqlFn.STARTS_WITH,
                 Pure.AT_STRING_ENDS_WITH, SqlFn.ENDS_WITH).entrySet()) {
             for (com.legend.model.FunctionId f : e.getKey()) {
-                RULES.put(f, (n, args) -> NullSemantics.optionalOperandGuards(
-                        n, args, new SqlExpr.Call(e.getValue(), args)));
+                RULES.put(f, (n, args) -> new SqlExpr.Call(e.getValue(), args));
             }
         }
         // ---- Date family (H-audit registrations bucket) ----
@@ -822,22 +821,22 @@ final class Scalars {
         }
         // ---- Misc (registrations bucket) ----
         for (com.legend.model.FunctionId f : Pure.AT_BOOLEAN_BETWEEN) {
-            // between IS the two guarded comparisons composed — every
-            // operand is [0..1] and an EMPTY operand yields false, never
-            // SQL NULL (C1.5a; same optionalOperandGuards the standalone
-            // >=/<= rules apply). Partial-date literals pad like the
-            // comparison family (dateArg).
+            // between IS the two comparisons composed (between.pure:
+            // ($value >= $lower) && ($value <= $upper)) — every operand is
+            // [0..1] and an EMPTY operand yields false, never SQL NULL,
+            // answered where it is written (Lowerer.written,
+            // Equalities.falseWhereEmpty; C1.5a's guards until 2026-12-05).
+            // Partial-date literals pad like the comparison family (dateArg).
             RULES.put(f, (n, args) -> {
                 List<SqlExpr> padded = new ArrayList<>(args.size());
                 for (int i = 0; i < args.size(); i++) {
                     padded.add(dateArg(n.args().get(i), args.get(i)));
                 }
-                return NullSemantics.optionalOperandGuards(n, padded,
-                        new SqlExpr.Group(SqlExpr.Call.of(SqlFn.AND,
+                return new SqlExpr.Group(SqlExpr.Call.of(SqlFn.AND,
                                 SqlExpr.Call.of(SqlFn.GREATER_EQUAL,
                                         padded.get(0), padded.get(1)),
                                 SqlExpr.Call.of(SqlFn.LESS_EQUAL,
-                                        padded.get(0), padded.get(2)))));
+                                        padded.get(0), padded.get(2))));
             });
         }
         for (com.legend.model.FunctionId f : Pure.AT_LANG_COMPARE) {
@@ -2798,6 +2797,39 @@ final class Scalars {
      *  operation alone, the database's own error passing through. {@code n}: the call the check belongs to. */
     static SqlExpr guarded(TypedNativeCall n, SqlExpr cond, SqlExpr.RaiseText msg, SqlExpr value) {
         return checked(n) ? guarded(cond, msg, value) : value;
+    }
+
+    /** {@code a && b && ...}: SQL's AND, or, where a side after the first may raise ({@link SqlExpr#raisesWithin}),
+     *  {@code CASE WHEN a THEN b ELSE FALSE END}. Pure reads the right side only where the left is true (legend-pure's
+     *  {@code And.java}, returning at the first false), and SQL's AND promises no order: a raise Pure never reaches
+     *  must not be reached (the round-3 audit's M1, 2026-12-05). Where nothing may raise, the plain AND. */
+    static SqlExpr andAsPure(List<SqlExpr> args) {
+        SqlExpr out = args.get(0);
+        for (int i = 1; i < args.size(); i++) {
+            SqlExpr right = args.get(i);
+            out = SqlExpr.raisesWithin(right)
+                    ? new SqlExpr.Case(List.of(new SqlExpr.Case.When(out, right)), new SqlExpr.BoolLit(false),
+                            SqlExpr.Reason.OPERATOR)
+                    : Fold.mergeAnd(out, right);
+        }
+        return out;
+    }
+
+    /** {@code a || b || ...}: SQL's OR, or, where a side after the first may raise, {@code CASE WHEN a THEN TRUE ELSE b
+     *  END}: Pure reads the right side only where the left is false (legend-pure's {@code Or.java}). */
+    static SqlExpr orAsPure(List<SqlExpr> args) {
+        if (args.stream().skip(1).noneMatch(SqlExpr::raisesWithin)) {
+            return new SqlExpr.Call(SqlFn.OR, args);
+        }
+        SqlExpr out = args.get(0);
+        for (int i = 1; i < args.size(); i++) {
+            SqlExpr right = args.get(i);
+            out = SqlExpr.raisesWithin(right)
+                    ? new SqlExpr.Case(List.of(new SqlExpr.Case.When(out, new SqlExpr.BoolLit(true))), right,
+                            SqlExpr.Reason.OPERATOR)
+                    : SqlExpr.Call.of(SqlFn.OR, out, right);
+        }
+        return out;
     }
 
     /** Whether {@code n} writes Pure's check: every function's call but one of legend-engine's own that write none,

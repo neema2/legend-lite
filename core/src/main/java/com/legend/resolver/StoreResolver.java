@@ -2525,8 +2525,7 @@ public final class StoreResolver {
         // the slot route's root stamp comes from the outer join-walk;
         // an extra join never passes it — stamp here (assoc emission)
         TypedSpec tPipe = temporal.temporalTargetPipe(cs, target, headKey,
-                temporal.applyJoinTemporalFilters(mat.pipeline(), target,
-                        Map.of()));
+                temporal.rootJoinTemporalFilters(mat.pipeline(), target, mat.slotPrefixes(), headKey));
         String exPredKey = headKey.substring(headKey.lastIndexOf('.') + 1);
         requireNoCorrelatedPred(exPredKey, "navigate-step chain");
         tPipe = synthetics.applyToPipe(exPredKey, tPipe, (p, pred) ->
@@ -2775,8 +2774,7 @@ public final class StoreResolver {
                     navTailsByAlias.getOrDefault(alias, List.of()),
                     headKey, TemporalContext.NONE);
             TypedSpec tPipe = temporal.temporalTargetPipe(cs, target, headKey,
-                    temporal.applyJoinTemporalFilters(mat.pipeline(), target,
-                            Map.of()));
+                    temporal.rootJoinTemporalFilters(mat.pipeline(), target, mat.slotPrefixes(), headKey));
             tPipe = synthetics.applyToPipe(headKey, tPipe, (p, pred) ->
                     CorrelatedSubselects.predFilteredPipe(p, target, mat.slotPrefixes(),
                             mat.subNavs(), pred, cs.mappingFqn()));

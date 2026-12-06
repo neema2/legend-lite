@@ -41,11 +41,18 @@ describe('arithmetic over a possibly-empty column: the quick fix', () => {
     assert.deepEqual(emptyOperands(await liteParse('x|$x.notional->toOne() * 2')), []);
   });
 
-  it('"Empty": ->toOne() on each, and the compiler takes it', async () => {
+  it('"Empty": Pure\'s map over each, nested, and the compiler takes it', async () => {
     const text = await litePrint(sayEmpty(await liteParse('x|$x.notional * 1.1 + $x.qty'), 'blank', (c) => TYPES[c]));
-    assert.match(text, /\$x\.notional->toOne\(\) \* 1\.1/);
-    assert.match(text, /\$x\.qty->toOne\(\)/);
+    assert.match(text, /\$x\.notional->map\(notional\s*\|\s*\$x\.qty->map\(qty\s*\|\s*\(?\$notional \* 1\.1\)? \+ \$qty\)\)/, text);
+    assert.ok(!text.includes('toOne'), text);
     assert.equal(await typeOf(text), 'Float');
+    // a column read twice is one map; a name taken already is not reused
+    const twice = await litePrint(sayEmpty(await liteParse('x|$x.notional * $x.notional'), 'blank', (c) => TYPES[c]));
+    assert.equal((twice.match(/->map\(/g) ?? []).length, 1, twice);
+    assert.ok(await typeOf(twice), `${twice} compiles`);
+    const clash = await litePrint(sayEmpty(await liteParse('qty|$qty.qty * 2'), 'blank', (c) => TYPES[c]));
+    assert.match(clash, /\$qty\.qty->map\(qty2\s*\|\s*\$qty2 \* 2\)/, clash);
+    assert.ok(await typeOf(clash), `${clash} compiles`);
   });
 
   it('"As if zero": coalesce with a zero of the column\'s own type, and the compiler takes it', async () => {

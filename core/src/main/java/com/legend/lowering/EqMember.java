@@ -121,14 +121,13 @@ final class EqMember {
         }
         if (!collCallee) {
             // string::contains, [1] or engine's [0..1] overload
-            // (stringExtension.pure:21: isNotEmpty && contains) —
-            // same guard as startsWith/endsWith; STRPOS' accidental
-            // NULL>0 was filter-equivalent but NULL != false in value
-            // position
-            return new Sides(NullSemantics.optionalOperandGuards(n, args,
-                    new SqlExpr.Call(SqlFn.GREATER, List.of(
+            // (stringExtension.pure:21: isNotEmpty && contains): its empty
+            // source answered where it is written, as startsWith's
+            // (Lowerer.written, Equalities.falseWhereEmpty; STRPOS' NULL>0
+            // is no value, which only a positive condition reads as false)
+            return new Sides(new SqlExpr.Call(SqlFn.GREATER, List.of(
                             new SqlExpr.Call(SqlFn.STRPOS, args),
-                            new SqlExpr.IntLit(0)))), args);
+                            new SqlExpr.IntLit(0))), args);
         }
         // a MIXED list (track L, 2026-10-29; an Any-LUB literal, or a Number-LUB literal mix read as one):
         // membership by the needle's kind's channel, a tagged needle by element; a kind the list has no

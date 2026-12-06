@@ -12,6 +12,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Map;
 import java.util.LinkedHashMap;
+import java.util.List;
 
 /**
  * PCT'S MEASURED RATCHET VALUES (Bazel workplan P2-16, decision D9 (b)): each Channel B suite's discovery count, which
@@ -71,8 +72,40 @@ public final class PctRatchets {
         judge(out, "unclassified");
         StringBuilder text = new StringBuilder("# pct's measured ratchet values (PctRatchets) -- regenerate: bazel run"
                 + " //pct:update_ratchets\n");
-        out.forEach((k, v) -> text.append(k).append('\t').append(v).append('\n'));
+        Map<String, List<String>> notes = notes();
+        out.forEach((k, v) -> {
+            notes.getOrDefault(k, List.of()).forEach(n -> text.append(n).append('\n'));
+            text.append(k).append('\t').append(v).append('\n');
+        });
         Files.writeString(Path.of(args[0]), text.toString(), StandardCharsets.UTF_8);
+    }
+
+    /** The committed file's notes -- each {@code #} line after its header, kept before the key it stood before: a pin
+     *  raised on the user's word carries its dated note there (2026-12-06), and a regeneration keeps it. Read leniently,
+     *  the notes alone (no file, no notes), so a damaged copy still cannot block its own regeneration. */
+    private static Map<String, List<String>> notes() {
+        Map<String, List<String>> notes = new LinkedHashMap<>();
+        try (InputStream in = PctRatchets.class.getResourceAsStream("ratchets.tsv")) {
+            if (in == null) {
+                return notes;
+            }
+            List<String> pending = new ArrayList<>();
+            boolean header = true;
+            for (String line : new String(in.readAllBytes(), StandardCharsets.UTF_8).split("\n")) {
+                if (line.startsWith("#")) {
+                    if (!header) {
+                        pending.add(line);
+                    }
+                } else if (!line.isBlank()) {
+                    notes.put(line.split("\t", -1)[0], List.copyOf(pending));
+                    pending.clear();
+                }
+                header = false;
+            }
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+        return notes;
     }
 
     /** The judge SQL the suite just run summed (E-5d), as its two pins. */

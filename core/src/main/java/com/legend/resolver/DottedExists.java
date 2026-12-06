@@ -178,7 +178,7 @@ final class DottedExists {
                     p0 = StackBuilder.demandForKeys(p0, tgtReads);
                 }
                 tPipe = temporal.temporalTargetPipe(parent, t, dotted,
-                        temporal.applyJoinTemporalFilters(p0, t, Map.of()));
+                        temporal.targetJoinTemporalFilters(p0, t, tm.slotPrefixes(), dotted));
                 tPrefixes = tm.slotPrefixes();
                 final TypedSpec tp = tPipe;
                 final var tpx = tPrefixes;

@@ -1099,6 +1099,14 @@ public class ClickHouse extends AnsiSqlRenderer {
             String type = castTypeName(slot);
             return w -> w.append("arrayResize(CAST([] AS " + type + "), ").expr(e, 0).append(")");
         }
+        if (isRaise(e) && slot instanceof SqlType.Map m) {
+            // a map-typed raise (an Int64 casts to no Map: "Unsupported types to CAST AS Map", PCT's relation suite on
+            // a toOne() of a variant read as a map, 2026-12-05): the map of an empty key list resized by the raise
+            String keys = arrayTypeName(castTypeName(m.key()));
+            String values = arrayTypeName(castTypeName(m.value()));
+            return w -> w.append("mapFromArrays(arrayResize(CAST([] AS " + keys + "), ").expr(e, 0)
+                    .append("), CAST([] AS " + values + "))");
+        }
         if (isRaise(e) && slot != null) {
             String type = castTypeName(slot);
             return w -> w.append("CAST(").expr(e, 0).append(" AS " + type + ")");
@@ -1979,7 +1987,9 @@ public class ClickHouse extends AnsiSqlRenderer {
             case ATAN -> writer.function("atan", c.args());
             case ATAN2 -> writer.function("atan2", c.args());
             case CBRT -> writer.function("cbrt", c.args());
-            case COALESCE -> writer.function("coalesce", c.args());
+            // a toOne()'s check, COALESCE(value, raise): ClickHouse's coalesce evaluates every argument for every row,
+            // so the raise is written as a CASE's branch, which it reaches only where the value is NULL (caseExpr)
+            case COALESCE -> isCheck(c) ? checkAsCase(writer, c, parentPrec) : writer.function("coalesce", c.args());
             case COS -> writer.function("cos", c.args());
             case COSH -> writer.function("cosh", c.args());
             case DEGREES -> writer.function("degrees", c.args());

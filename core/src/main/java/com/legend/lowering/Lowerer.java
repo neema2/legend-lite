@@ -217,7 +217,7 @@ public final class Lowerer {
     /** Pre-bind a free variable to an execution-plan TEMPLATE parameter
      * ({@code ${name}} — the plan printer's vocabulary): the variable
      * resolves through the ordinary let-binding channel. */
-    /** VERBATIM equality under the mapping's own definition (NullSemantics.verbatim). */
+    /** VERBATIM equality under the mapping's own definition (EqNot.verbatim): the plain {@code =} kept. */
     private boolean verbatimEquality;
     // (existsJoinable, whether a filter's correlated EXISTS over a to-many join could be written as a join to the
     // distinct keys where the plan style's forms chose -- legend-engine's shape, the edge audit's J19: deleted 2026-12-02,
@@ -297,17 +297,21 @@ public final class Lowerer {
         return SqlSelect.starOf(new SqlSource.Cte(cte.name(), nextAlias(), cte.outputs()));
     }
 
-    /** The equalities standing as POSITIVE CONDITIONS ({@link #asCondition}), by node, while their condition is
-     *  lowered. */
+    /** The comparisons standing as POSITIVE CONDITIONS ({@link #asCondition}), by node, while their condition is
+     *  lowered: the equalities, and the two-sided functions Pure answers false for where a side is empty
+     *  ({@code NullSemantics.FALSE_WHERE_EMPTY}: the orderings, startsWith, endsWith, a String's contains; 2026-12-05).
+     *  {@code between}, of three sides, is never marked: it is written false where a side is empty in every position,
+     *  a filter's too, which is the same answer there. */
     private final java.util.Set<TypedSpec> positiveConditions =
             java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
 
     /**
      * {@code condition} is lowered as a POSITIVE CONDITION -- a filter's, a join's, an {@code exists}'s, an
      * {@code if}'s: there the database's "no value" for a comparison one side of which is empty and Pure's false are
-     * one answer (the row is not taken, the branch is not chosen), so the equalities it is made of are left as they
-     * are written. Those are the equalities reached from {@code condition} through {@code &&} and {@code ||} alone.
-     * Every other equality is answered for its empty side where it is written ({@link #written}): a kept value (a
+     * one answer (the row is not taken, the branch is not chosen), so the comparisons it is made of are left as they
+     * are written. Those are the equalities (and, since 2026-12-05, the comparisons of
+     * {@code NullSemantics.FALSE_WHERE_EMPTY}) reached from {@code condition} through {@code &&} and {@code ||} alone.
+     * Every other one is answered for its empty side where it is written ({@link #written}): a kept value (a
      * column, a query's answer, an aggregate's or a window's input, an operand, a list lambda's result), and
      * anything under a {@code !} or a {@code forAll}, where "no value" is no longer false --
      * {@code filter(r | !($r.nick == 'a' || $r.id == 7))} dropped the row whose nick is empty, where Pure keeps it
@@ -353,11 +357,12 @@ public final class Lowerer {
         }
     }
 
-    /** The equalities reached from {@code condition} through {@code &&} and {@code ||} alone, each with how many
-     *  times it is so reached. */
+    /** The comparisons ({@link #positiveConditions}) reached from {@code condition} through {@code &&} and {@code ||}
+     *  alone, each with how many times it is so reached. */
     private void countPositive(TypedSpec condition, java.util.IdentityHashMap<TypedSpec, int[]> out) {
         if (condition instanceof TypedNativeCall n) {
-            if (isFamily(n, com.legend.builtin.Comparisons.EQUAL) && n.args().size() == 2) {
+            if ((isFamily(n, com.legend.builtin.Comparisons.EQUAL) || NullSemantics.FALSE_WHERE_EMPTY.contains(n.callee().id()))
+                    && n.args().size() == 2) {
                 out.computeIfAbsent(n, k -> new int[1])[0]++;
             } else if (isFamily(n, Pure.AT_BOOLEAN_AND) || isFamily(n, Pure.AT_BOOLEAN_OR)) {
                 n.args().forEach(a -> countPositive(a, out));
@@ -384,7 +389,7 @@ public final class Lowerer {
     /**
      * {@code call} WRITTEN by its rule over its lowered arguments: the one place the lowering picks a scalar native's
      * rule ({@link Scalars#lower}). Then, for an equality: the mapping's own definition and legend-engine's
-     * null-unsafe mode keep the plain {@code =} ({@link NullSemantics#verbatim}); any other is answered for its empty
+     * null-unsafe mode keep the plain {@code =} ({@code EqNot.verbatim}); any other is answered for its empty
      * sides as Pure answers ({@link Equalities#emptySidesAsPure}), but legend-engine's own equality
      * ({@code Pure.Lite.EQUAL_AS_WRITTEN_IN_PLACE}) where its call runs inside a store query. That one is by where it
      * runs (run 2026-11-27 on legend-engine 4.145.0,
@@ -396,6 +401,12 @@ public final class Lowerer {
      */
     private SqlExpr written(TypedNativeCall call, List<SqlExpr> args) {
         SqlExpr e = Scalars.lower(call, args, implementations);
+        if (NullSemantics.FALSE_WHERE_EMPTY.contains(call.callee().id())) {
+            // false where a side is empty, as Pure answers, where it is written (as the equality below); a mapping's own
+            // conditions (verbatim) too: a join's and a filter's are positive conditions here (sideCondition,
+            // tryPredicate), so they are written as they are, and one under a ! answers false for its empty side
+            return Equalities.falseWhereEmpty(call, args, e, positiveConditions.contains(call));
+        }
         if (verbatimEquality) {
             return EqNot.verbatim(true, e);
         }
@@ -2540,10 +2551,8 @@ public final class Lowerer {
                 // keys is written nowhere, L2)
                 yield src.withWhere(mergeWhere(src.where(), predicate));
             }
-            case HAVING -> src.withHaving(src.having() == null ? predicate
-                    : Fold.mergeAnd(src.having(), predicate));
-            case QUALIFY -> src.withQualify(src.qualify() == null ? predicate
-                    : Fold.mergeAnd(src.qualify(), predicate));
+            case HAVING -> src.withHaving(mergeWhere(src.having(), predicate));
+            case QUALIFY -> src.withQualify(mergeWhere(src.qualify(), predicate));
             case ISOLATE -> throw new IllegalStateException("unreachable: isolated above");
         };
     }
@@ -2617,11 +2626,16 @@ public final class Lowerer {
         return new SqlExpr.ArrayLit(c.elements().stream().map(element).toList());
     }
 
-    /** A statement's WHERE with {@code predicate} appended: conjunct order is no answer's. (The style's merge until
-     *  2026-12-02, L10's zones: legend-engine's form ordered the conjuncts by zone to write legend-engine's SQL shape --
-     *  deleted, the one-edition program's L2, census C12f.) */
+    /** A statement's WHERE (or HAVING, or QUALIFY) with {@code predicate} appended: conjunct order is no answer's,
+     *  but for a predicate that may raise. {@code filter(a)->filter(b)} is Pure's {@code a && b}: {@code b} reads only
+     *  the rows {@code a} kept, so a {@code b} that may raise is reached only there ({@code Scalars.andAsPure}; the
+     *  round-4 audit's B1, 2026-12-05: {@code filter(o|$o.product->isNotEmpty())->filter(o|$o.qty->toOne() > 0)}
+     *  raised for an order with no product). (The style's merge until 2026-12-02, L10's zones: legend-engine's form
+     *  ordered the conjuncts by zone to write legend-engine's SQL shape -- deleted, the one-edition program's L2,
+     *  census C12f.) */
     private static SqlExpr mergeWhere(@com.legend.base.Nullable SqlExpr existing, SqlExpr predicate) {
-        return existing == null ? predicate : Fold.mergeAnd(existing, predicate);
+        return existing == null ? predicate : SqlExpr.raisesWithin(predicate)
+                ? Scalars.andAsPure(List.of(existing, predicate)) : Fold.mergeAnd(existing, predicate);
     }
 
     /** The isolate-terminal boundary: the select was JUST isolated, so an
@@ -3700,6 +3714,12 @@ public final class Lowerer {
      * whose window-native subterms recurse through this method.
      */
     private SqlExpr windowScalar(TypedSpec body, SqlSelect base, Over over) {
+        return windowScalar(body, base, over, Map.of());
+    }
+
+    /** {@link #windowScalar(TypedSpec, SqlSelect, Over)} with {@code bound}: each parameter of a map the body stands in,
+     *  read as its source's lowered value (the map arm below). */
+    private SqlExpr windowScalar(TypedSpec body, SqlSelect base, Over over, Map<String, SqlExpr> bound) {
         switch (body) {
             case TypedPropertyAccess p when p.source() instanceof TypedNativeCall call
                     && Windows.lookup(call.callee()) != null -> {
@@ -3781,7 +3801,7 @@ public final class Lowerer {
             }
             case TypedNativeCall call -> {
                 List<SqlExpr> args = call.args().stream()
-                        .map(a -> windowScalar(a, base, over)).toList();
+                        .map(a -> windowScalar(a, base, over, bound)).toList();
                 return written(call, args);
             }
             // The EMPTY collection is no run: none, the scalar rule's NULL (2026-10-26: an if's |[] arm in a window
@@ -3794,32 +3814,55 @@ public final class Lowerer {
             // its elements stay on the WINDOW channel; the arithmetic rule
             // folds the literal run to the operator chain.
             case TypedCollection c -> {
-                return listLiteral(c, e -> windowScalar(e, base, over));
+                return listLiteral(c, e -> windowScalar(e, base, over, bound));
             }
             // Thunk lambdas (if branches) stay on the WINDOW channel — their
             // bodies may hold lag/lead property accesses that plain scalar
             // lowering cannot place.
             case TypedLambda l when l.parameters().isEmpty() -> {
-                return new SqlExpr.Lambda(l.parameters(), windowScalar(LambdaBinding.last(l), base, over));
+                return new SqlExpr.Lambda(l.parameters(), windowScalar(LambdaBinding.last(l), base, over, bound));
             }
             // Casts keep the channel too (window bodies end in ->cast(@Date)).
             case TypedCast c -> {
-                return cast(c, windowScalar(c.source(), base, over));
+                return cast(c, windowScalar(c.source(), base, over, bound));
             }
             // if(cond, |then, |else) in a window body: CASE WHEN whose arms
             // stay on the window channel (lead/lag accesses inside branches).
             case TypedIf i -> {
                 return new SqlExpr.Case(
                         List.of(new SqlExpr.Case.When(
-                                asCondition(i.condition(), () -> windowScalar(i.condition(), base, over)),
-                                windowScalar(PureSql.thunkBody(i.thenBranch()), base, over))),
-                        i.elseBranch().map(e -> windowScalar(PureSql.thunkBody(e), base, over))
+                                asCondition(i.condition(), () -> windowScalar(i.condition(), base, over, bound)),
+                                windowScalar(PureSql.thunkBody(i.thenBranch()), base, over, bound))),
+                        i.elseBranch().map(e -> windowScalar(PureSql.thunkBody(e), base, over, bound))
                                 .orElse(new SqlExpr.NullLit()), SqlExpr.Reason.USER);
             }
+            // x->map(v | body) over one value, on the WINDOW channel ($p->lag($r).NOTIONAL->map(n | $n * 1.1), the
+            // DataCube library's blank cell; 2026-12-06): x is lowered here first, v is bound to what it lowered to,
+            // and the body is lowered here with that binding -- as the scalar channel writes it
+            // (ListEncodings.ofOne), a lag inside x or the body placed by the arms above. Until then the scalar
+            // channel took the whole map and refused the lag in it.
+            case TypedMap m when ListEncodings.ofOne(m) -> {
+                SqlExpr x = windowScalar(m.source(), base, over, bound);
+                if (ListEncodings.drawsWithin(x)) {
+                    // a source drawn afresh is bound once by the list form alone (ListEncodings.drawsWithin)
+                    return outsideTheWindowArms(body, base, bound);
+                }
+                Map<String, SqlExpr> inner = new HashMap<>(bound);
+                inner.put(m.mapper().parameters().get(0), x);
+                return ListEncodings.ofOne(x, m.source().info().multiplicity().requireBounded("lowering").lower() == 0,
+                        windowScalar(LambdaBinding.last(m.mapper()), base, over, inner));
+            }
             default -> {
-                return scalar(body, (v, name) -> resolveOrThrow(base, name));
+                return outsideTheWindowArms(body, base, bound);
             }
         }
+    }
+
+    /** {@code body} on the scalar channel, each name {@code bound} holds read as what it is bound to: what
+     *  {@code windowScalar} writes for a body none of its arms takes. */
+    private SqlExpr outsideTheWindowArms(TypedSpec body, SqlSelect base, Map<String, SqlExpr> bound) {
+        return scalar(body, (v, name) -> name == null && v != null && bound.containsKey(v) ? bound.get(v)
+                : resolveOrThrow(base, name));
     }
 
     /** A CASE whose ELSE is a CASE, as one CASE of both's WHENs: {@code CASE WHEN a THEN x ELSE CASE WHEN b THEN y

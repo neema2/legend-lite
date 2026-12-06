@@ -2059,8 +2059,8 @@ final class IqAggregates {
                         new ColSpec(key, null, null, null)))), null, null);
         Tx lead = Tx.value(at.column(order.descending() ? rest : first), Kind.STRING, true);
         Tx trail = Tx.value(at.column(order.descending() ? first : rest), Kind.STRING, true);
-        ValueSpecification both = AppliedFunction.infixRun("plus", List.of(SqlToPure.call("toOne", lead.vs()),
-                new CString(delimiter), SqlToPure.call("toOne", trail.vs())));
+        ValueSpecification both = AppliedFunction.infixRun("plus", List.of(SqlToPure.trustOne(lead.vs()),
+                new CString(delimiter), SqlToPure.trustOne(trail.vs())));
         ValueSpecification listed = IqDialect.ifThen(SqlToPure.call("isEmpty", lead.vs()), trail.vs(), IqDialect.ifThen(
                 SqlToPure.call("isEmpty", trail.vs()), lead.vs(), both));
         return new SqlToPure.Aggregation(List.of(byNull, byKey), new ColSpec(at.name(), at.overRow(listed), null, null),
@@ -2173,7 +2173,7 @@ final class IqAggregates {
             ValueSpecification kept = at.column(raw);
             ValueSpecification text = IqDialect.ifThen(SqlToPure.call("isEmpty", kept), iqEngine
                     ? SqlToPure.nullOf(Kind.STRING).vs() : new CString(""), SqlToPure.call("toString",
-                    SqlToPure.call("toOne", kept)));
+                    SqlToPure.trustOne(kept)));
             return new SqlToPure.Aggregation(List.of(one), new ColSpec(at.name(), at.overRow(text), null, null),
                     Kind.STRING, iqEngine, new IqType("LONG VARCHAR"));
         }
@@ -2189,7 +2189,7 @@ final class IqAggregates {
                     Kind.STRING, true, new IqType("LONG VARCHAR"));
         }
         ValueSpecification finish = IqDialect.ifThen(SqlToPure.call("isEmpty", listed), new CString(""),
-                SqlToPure.call("toOne", listed));
+                SqlToPure.trustOne(listed));
         return new SqlToPure.Aggregation(List.of(spec), new ColSpec(at.name(), at.overRow(finish), null, null),
                 Kind.STRING, false, new IqType("LONG VARCHAR"));
     }

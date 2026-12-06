@@ -14,6 +14,7 @@ import { writePageOf, type ChartView, type PageDocument, type PageSheet, type Pa
 import { sampleById, sampleFileName } from '../samples.ts';
 import type { ColumnSpec, CubeSnapshot } from '../snapshot.ts';
 import { TreeState } from '../tree.ts';
+import { mapEmptyReads } from '../empty-reads.ts';
 
 /** The sample the page is drawn from, and how many of its rows. */
 export const EXAMPLE_SAMPLE = 'sales';
@@ -42,7 +43,7 @@ export const SALES_SPECS: readonly ColumnSpec[] = [
 
 const x = variable('x');
 /** The grid's margin: its profit over its revenue, after grouping (a group-level column). */
-const MARGIN = lambda(['x'], fn('divide', fn('toOne', property(x, 'profit')), fn('toOne', property(x, 'revenue'))));
+const MARGIN = mapEmptyReads(lambda(['x'], fn('divide', fn('toOne', property(x, 'profit')), fn('toOne', property(x, 'revenue')))));
 
 /** The cube every chart of the page is a view of: the sales, by region then country, its margin beside its sums. */
 export const EXAMPLE_CUBE: CubeSnapshot = {

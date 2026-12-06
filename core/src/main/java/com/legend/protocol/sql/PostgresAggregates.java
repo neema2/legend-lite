@@ -342,7 +342,7 @@ final class PostgresAggregates {
             ValueSpecification v = valueOf(t);
             // Postgres reads each value as a double precision
             pair.add(t.kind() == Kind.FLOAT || t.kind() == Kind.INEXACT ? v : t.nullable() ? call("if",
-                    call("isEmpty", v), thunk(empty()), thunk(call("toFloat", call("toOne", v)))) : call("toFloat", v));
+                    call("isEmpty", v), thunk(empty()), thunk(call("toFloat", trustOne(v)))) : call("toFloat", v));
             nullable.add(t.nullable());
         }
         ValueSpecification y = pair.get(0);
@@ -423,13 +423,13 @@ final class PostgresAggregates {
 
     /** A grouped column's one value (where it holds one). */
     private static ValueSpecification one(SqlToPure translator, String column) {
-        return call("toOne", property(translator.row, column));
+        return trustOne(property(translator.row, column));
     }
 
     /** Whether a grouped column holds 0: known and equal to 0. */
     private static ValueSpecification knownZero(SqlToPure translator, String column) {
         ValueSpecification v = property(translator.row, column);
-        return call("and", call("isNotEmpty", v), call("equal", call("toOne", v), new CInteger(0L)));
+        return call("and", call("isNotEmpty", v), call("equal", trustOne(v), new CInteger(0L)));
     }
 
     /** {@code string_agg(text, 'sep' [ORDER BY col [DESC], ...]) [FILTER (WHERE ...)]}: Pure's joinStrings over the

@@ -1957,7 +1957,14 @@ final class Substitution {
         return n.mapChildren(this::withAggReads);
     }
 
+    /** {@code n} substituted over the target's bindings ({@link #substituted}), never narrower than the typer said
+     *  ({@link #mayHoldNoValueAsTyped}): on every route a read takes (a path, a head property, a qualified or
+     *  milestoned property, an embedded block, a hoisted arm), the audit of 2026-12-05, S1. */
     private TypedSpec rewrite(TypedSpec n) {
+        return mayHoldNoValueAsTyped(substituted(n), n);
+    }
+
+    private TypedSpec substituted(TypedSpec n) {
         // AGGREGATE over a to-many navigation (identity-registered by the
         // demand scan): the whole call reads its grouped-subselect column —
         // same ExprType as the node it replaces (discipline, plan risk #1).
@@ -1987,6 +1994,15 @@ final class Substitution {
                 return rewriteInstanceProject(tp,
                         target.existsSubs().get(pp.get(0)));
             }
+        }
+        // a USER toOne() over a path keeps its check, the path rewritten under it (2026-12-05: pathOf reads through a
+        // toOne(), so the path's read replaced the whole call and an empty to-one answered NULL where Pure raises --
+        // AGENTS.md's "never accepted for cost: a NULL where Pure raises"; register row S384). The conformance
+        // trustOne and first() are no checks and stay transparent
+        if (n instanceof TypedNativeCall one && one.args().size() == 1
+                && com.legend.builtin.Pure.AT_MULTIPLICITY_TO_ONE.contains(one.callee().id())
+                && pathOf(one.args().get(0), target.userVar()) != null) {
+            return one.mapChildren(this::rewrite);
         }
         List<String> path = pathOf(n, target.userVar());
         if (path != null && path.size() == 2) {
@@ -2464,6 +2480,30 @@ final class Substitution {
                     ni.properties().get(rp.property())));
         }
         return rebuilt;
+    }
+
+    /**
+     * A NAVIGATED READ MAY HOLD NO VALUE WHERE ITS TYPE SAYS SO (2026-12-05, the honest-verdicts spike's seeded
+     * milestoning test). {@code read} is what {@code original}, a path from the instance ({@code $o.product.id}),
+     * resolved to: the mapped read of the last hop's class, typed by that class's own mapping -- {@code id} is
+     * {@code Integer[1]} there, its read a {@code trustOne} of the joined column. But the hop is a LEFT OUTER JOIN:
+     * where {@code $o} has no product the column holds nothing, and the typer said so, {@code [0..1]}. The read keeps
+     * the typer's multiplicity (invariant 1: the typer is the one source of types), so what is lowered over it answers
+     * for the empty side as Pure does: {@code !($o.product.id > 0)} is true where the product is absent (Pure's
+     * {@code greaterThan(Number[0..1], Number[1])} is {@code $left->isNotEmpty() && ...}, legend-pure
+     * {@code inequality/greaterThan.pure}), and {@code $o.product.id == 3} kept as a value is false there. It was
+     * {@code NOT (col > 0)}, no value, and the row was dropped; and the equality answered no value. Only the bound
+     * moves, from one to zero; a read whose type says it always holds one, or that is a list, is as it was.
+     */
+    private static TypedSpec mayHoldNoValueAsTyped(TypedSpec read, TypedSpec original) {
+        if (read == original
+                || !(original.info().multiplicity() instanceof Multiplicity.Bounded typed)
+                || typed.lower() != 0 || !Integer.valueOf(1).equals(typed.upper())
+                || !(read.info().multiplicity() instanceof Multiplicity.Bounded held)
+                || held.lower() != 1 || !Integer.valueOf(1).equals(held.upper())) {
+            return read;
+        }
+        return read.withInfo(new com.legend.compiler.element.type.ExprType(read.info().type(), typed));
     }
 
     /** {@code $p.head.leaf}: embedded ctor look-through, or association leaf. */

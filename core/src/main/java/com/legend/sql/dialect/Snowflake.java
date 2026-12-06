@@ -1524,7 +1524,7 @@ public class Snowflake extends AnsiSqlRenderer {
             // the first operand's type ("Can not convert parameter ''[]'' of type [VARCHAR(2)] into expected type
             // [OBJECT]": an instance canon's empty key '[]' beside a nested instance's canon object, the zips of Pairs
             // of Pairs, measured on the lane 2026-10-21; Trino's json_parse and BigQuery's PARSE_JSON likewise)
-            case COALESCE -> a.stream().anyMatch(Snowflake::isJson) && a.stream().anyMatch(Snowflake::isText)
+            case COALESCE -> isCheck(c) ? checkAsCase(writer, c, parentPrec) : a.stream().anyMatch(Snowflake::isJson) && a.stream().anyMatch(Snowflake::isText)
                     ? writer.append("coalesce(").join(a, ", ", (w, e) -> {
                         if (isText(e)) {
                             w.append("PARSE_JSON(").expr(e, 0).append(")");

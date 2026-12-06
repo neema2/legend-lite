@@ -397,7 +397,8 @@ class SystemOneEditionFinishLineTest extends OneEditionFinishLineTest {
             Map.entry("stress.pg.url", 1),
             Map.entry("stress.timeout", 1),
             Map.entry("ts.adversarial.update", 1),
-            Map.entry("ts.backend", 7),
+            // 7 -> 6 (2026-12-06): TsIslandTest reads it once, its in-process lane split by memory (RULINGS-PR.md, row 7)
+            Map.entry("ts.backend", 6),
             Map.entry("ts.documents.session", 1),
             Map.entry("ts.gsquant.only", 1),
             Map.entry("ts.gsquant.update", 1),

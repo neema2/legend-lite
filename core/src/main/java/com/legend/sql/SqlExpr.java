@@ -102,6 +102,22 @@ public sealed interface SqlExpr
         };
     }
 
+    /** Whether {@code e} or any expression under it raises itself ({@link #raisesItself}): a structural walk of the
+     *  typed records, never into a subquery ({@link #children}). Pure's {@code &&} and {@code ||} read their right side
+     *  only where the left does not decide (legend-pure's {@code And.java}): an operand that may raise is written so it
+     *  is reached only there (the round-3 audit's M1, 2026-12-05). */
+    static boolean raisesWithin(SqlExpr e) {
+        if (raisesItself(e)) {
+            return true;
+        }
+        for (SqlExpr c : e.children()) {
+            if (raisesWithin(c)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /** Whether {@code c} reads text as a value that text may not spell -- a number, a decimal, a Boolean, a date, a
      *  time -- and so raises on a text that does not ({@code parseFloat('x')}): its value is text, or of a type not
      *  known (#81's final review, item 14k (5), 2026-11-10: such a cast was counted as raising nothing, so a merge or
@@ -613,6 +629,16 @@ public sealed interface SqlExpr
                         t.type(), true), origin);
             }
             return this;
+        }
+
+        /** This reference read as a label the query wrote itself
+         * ({@link OutputCol.Origin#DERIVED}), its fact kept: a column a
+         * star passed through, once the star is narrowed into
+         * projections that label it (SubselectPrune, 2026-12-06).
+         * Identity when it already is one. */
+        public Column asLabel() {
+            return origin == OutputCol.Origin.DERIVED ? this
+                    : new Column(table, name, type, OutputCol.Origin.DERIVED);
         }
 
         /** A LAMBDA-PARAMETER reference, stamped MECHANICALLY as the

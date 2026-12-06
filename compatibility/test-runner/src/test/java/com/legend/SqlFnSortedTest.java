@@ -275,6 +275,8 @@ class SqlFnSortedTest {
             // is no list is the other side's null check, moved with the == rule from Scalars as it stood
             // IS_NULL: + lowering.AsWritten (2026-11-28, step 6B's slice 7, as EQUAL above): a door's equality against
             // the written [] is the other side's absence, a line that stood in the shared equality rule
+            // IS_NULL: - lowering.Coercions (2026-12-05, the product fixes' round 4, 5f975fea; a shrink): a toOne()'s
+            // check is COALESCE(value, raise) now, no null test of its own
             Map.entry("IS_NULL", Set.of(
                     "com.legend.testplan.CanonWrapSql",   // 2026-11-30, step 9's S10: the canon wrap (wrapWithCanon and its kin) moved from lowering.CanonicalRenderSql to the test planner, a path move
                     "com.legend.lowering.EqNot",   // 2026-11-29, phase 3: != and not(==) moved whole from NullSemantics to the equality classes
@@ -284,7 +286,7 @@ class SqlFnSortedTest {
                     "com.legend.lowering.SideEqualities",   // 2026-11-27, the edition program's step 6: the judge's comparison of two sides is the product's equality, moved from VerdictSql as it stood
                     "com.legend.lowering.ProductRelationText",   // 2026-11-25, B2b S5a: lite's relation toString
                     "com.legend.lowering.CanonicalRenderSql", "com.legend.lowering.CheckedEnvelope",
-                    "com.legend.lowering.Coercions", "com.legend.lowering.CollectionLanes",
+                    "com.legend.lowering.CollectionLanes",
                     "com.legend.sql.ExistsJoins", "com.legend.lowering.Fold",
                     "com.legend.lowering.ListEncodings", "com.legend.lowering.LiteralSpelling",
                     "com.legend.lowering.MixedEncoding",

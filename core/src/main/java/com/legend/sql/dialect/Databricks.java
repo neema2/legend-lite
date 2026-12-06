@@ -1146,7 +1146,7 @@ public class Databricks extends AnsiSqlRenderer {
             case ATAN2 -> writer.function("atan2", c.args());
             case CBRT -> writer.function("cbrt", c.args());
             case CHR -> writer.function("chr", c.args());
-            case COALESCE -> writer.function("coalesce", c.args());
+            case COALESCE -> isCheck(c) ? checkAsCase(writer, c, parentPrec) : writer.function("coalesce", c.args());
             case COS -> writer.function("cos", c.args());
             case COSH -> writer.function("cosh", c.args());
             case COT -> writer.function("cot", c.args());

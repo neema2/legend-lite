@@ -63,10 +63,16 @@ final class Coercions {
                 }
                 Multiplicity.Bounded m = n.args().get(0).info()
                         .multiplicity().requireBounded("toOne operand");
-                // STATICALLY empty ([] literal): pure raises — size 0
+                // STATICALLY empty ([] literal): pure raises — size 0. Typed as its slot, as fail()'s raise is
+                // (2026-12-05): DuckDB types an untyped error() as its NULL, binds error(...) + 1 to a constant NULL
+                // and never raises
                 if (m.upper() != null && m.upper() == 0) {
-                    return SqlExpr.Call.of(SqlFn.ERROR, SqlExpr.RaiseText.placed(
+                    SqlExpr raised = SqlExpr.Call.of(SqlFn.ERROR, SqlExpr.RaiseText.placed(
                             com.legend.sql.RaiseKind.SIZE_NOT_MULTIPLICITY, "[1]"));
+                    return n.info().type() instanceof com.legend.compiler.element.type.Type.Primitive p
+                            && p != com.legend.compiler.element.type.Type.Primitive.BOOLEAN
+                            ? new SqlExpr.Cast(raised, PureSql.type(p), SqlExpr.Reason.RAISE)
+                            : raised;
                 }
                 if (args.get(0) instanceof SqlExpr.TaggedList mixed) {
                     // the one element of a list whose elements carry their kinds: the element at its one position,
@@ -104,24 +110,28 @@ final class Coercions {
                 // bless flowing NULLs). Same lane discriminator as the
                 // many-arm above (audit §1a; scalar-carried ifs keep
                 // their adjudicated flow).
+                // The ROW lane's [0..1] too (2026-12-05, the product fixes' moved answer: $o.qty->toOne() over a
+                // NULL cell flowed NULL, so !($o.qty->toOne() > 0) dropped the row where Pure raises): a NULL cell IS
+                // empty, so Pure's raise is written there as well. legend-engine's edition calls
+                // toOneAsTheDatabase, whose check is the database's inside a store query (Scalars.checked): its
+                // processNoOp flow is kept by the function, never by the lane.
+                // The check is one COALESCE a value (2026-12-05): the value where it holds one, else Pure's raise,
+                // which the database reaches only for an empty value (each dialect's COALESCE probed lazy,
+                // ShortCircuitTest's and ToOneOverAPathTest's cases; a dialect whose COALESCE is not writes its own).
                 if (!m.isMany() && m.lower() == 0
-                        && CollectionLanes.valueLane(n.args().get(0))
                         && !CollectionLanes.scalarCarriedIf(
                                 n.args().get(0))) {
-                    return Scalars.guarded(n,
-                            new SqlExpr.Call(SqlFn.IS_NULL,
-                                    List.of(args.get(0))),
-                            SqlExpr.RaiseText.placed(com.legend.sql.RaiseKind.SIZE_NOT_MULTIPLICITY, "[1]"),
-                            args.get(0));
+                    return Scalars.checked(n)
+                            ? SqlExpr.Call.of(SqlFn.COALESCE, args.get(0), SqlExpr.Call.of(SqlFn.ERROR,
+                                    SqlExpr.RaiseText.placed(com.legend.sql.RaiseKind.SIZE_NOT_MULTIPLICITY, "[1]")))
+                            : args.get(0);
                 }
-                // Everything else — ROW-LANE [0..1] scalar reads AND
-                // many-stamped ROW-LANE collections (correlated
-                // navigations, window reads) — is the engine's
-                // relational lane: its own compilation of toOne is
-                // processNoOp, and SQL cannot tell a NULL cell from an
-                // empty. Flow (ADJUDICATED vs audit §3, with the engine
-                // as the reference; the milestoned-qualifier corpus row
-                // is the witness).
+                // Everything else — many-stamped ROW-LANE collections
+                // (correlated navigations, window reads) — flows (the
+                // engine's processNoOp, ADJUDICATED vs audit §3; the
+                // ROW-LANE [0..1] reads left this arm on 2026-12-05, above).
+                // A size above one there is not checked: a follow-up
+                // (docs/records/product-fixes-2026-12-05/FIXES.md).
                 return args.get(0);
             });
         }

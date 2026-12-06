@@ -181,15 +181,15 @@ class IqToPureTest {
 
     @Test
     void stringsAreEqualIgnoringTrailingBlanks() {
-        assertEquals("#>{s::DB.T}#->filter(r|$r.vc->isNotEmpty() && (($r.vc->toOne()->startsWith('x') ||"
-                        + " 'x'->startsWith($r.vc->toOne())) && ($r.vc->toOne()->replace(' ', '') =="
+        assertEquals("#>{s::DB.T}#->filter(r|$r.vc->isNotEmpty() && (($r.vc->meta::legend::lite::trustOne()->startsWith('x') ||"
+                        + " 'x'->startsWith($r.vc->meta::legend::lite::trustOne())) && ($r.vc->meta::legend::lite::trustOne()->replace(' ', '') =="
                         + " 'x'->replace(' ', ''))))->select(~[id])",
                 pure("SELECT id FROM " + T + " WHERE vc = 'x'"));
     }
 
     @Test
     void aCharColumnIsPaddedToItsLengthUnderTheIqEngine() {
-        assertEquals("#>{s::DB.T}#->extend(~[_sql_1:r|if($r.ch->isEmpty(), |[], |$r.ch->toOne()->rpad(5, ' '))])"
+        assertEquals("#>{s::DB.T}#->extend(~[_sql_1:r|if($r.ch->isEmpty(), |[], |$r.ch->meta::legend::lite::trustOne()->rpad(5, ' '))])"
                         + "->select(~[id, _sql_1, vc])->rename(~_sql_1, ~ch)->select(~[ch])",
                 pure("SELECT ch FROM " + T, IqProfile.IQ16_DEFAULT.settings(), WITH_CHAR));
     }
@@ -244,8 +244,8 @@ class IqToPureTest {
     @Test
     void aBitIsReadAsTheInteger0Or1_andComparesWithIntegers() {
         String p = numbers("SELECT i FROM " + T + " WHERE bt = 1");
-        assertTrue(p.contains("if($r.bt->isNotEmpty() && $r.bt->toOne(), |1, |if($r.bt->isNotEmpty() &&"
-                + " !$r.bt->toOne(), |0, |[]))"), p);
+        assertTrue(p.contains("if($r.bt->isNotEmpty() && $r.bt->meta::legend::lite::trustOne(), |1, |if($r.bt->isNotEmpty() &&"
+                + " !$r.bt->meta::legend::lite::trustOne(), |0, |[]))"), p);
     }
 
     @Test
@@ -253,7 +253,7 @@ class IqToPureTest {
         // SQL Anywhere's front end (a sqla17 profile): smallint + smallint constant is a SMALLINT, checked against its
         // range, the column widened to 64 bits first
         String plus = saNumbers("SELECT sm + 1 AS n FROM " + T);
-        assertTrue(plus.contains("$r.sm->toOne()->floor() + 1"), plus);
+        assertTrue(plus.contains("$r.sm->meta::legend::lite::trustOne()->floor() + 1"), plus);
         assertTrue(plus.contains("< -32768") && plus.contains("> 32767"), plus);
         // two constants that cannot leave their type: no check, no widening
         assertTrue(saNumbers("SELECT 2 + 3 * 4 AS n FROM " + T).contains("n:r|2 + (3 * 4)"));
@@ -275,7 +275,7 @@ class IqToPureTest {
         // IQ island, 2026-10-15 (D-N3, measured on IQ 17.1): IQ's engine widens -- no check, the result of the
         // narrowest type that holds it (sm + 1 an INTEGER, 32767 + 1 the INTEGER 32768), the guards of a chain merged
         String iq = numbers("SELECT sm + 1 AS n FROM " + T);
-        assertTrue(iq.contains("$r.sm->toOne()->floor() + 1") && !iq.contains("32767"), iq);
+        assertTrue(iq.contains("$r.sm->meta::legend::lite::trustOne()->floor() + 1") && !iq.contains("32767"), iq);
         assertTrue(numbers("SELECT 32767 + 1 AS n FROM " + T).contains("32767 + 1"));
         assertFalse(numbers("SELECT -sm AS n FROM " + T).contains("32767"));
         String chain = numbers("SELECT sm + sm + sm + sm AS n FROM " + T);
@@ -663,7 +663,7 @@ class IqToPureTest {
     @Test
     void betweenAndInAreIqsComparisons_threeValued() {
         String between = pure("SELECT id FROM " + T + " WHERE sm BETWEEN 1 AND 5");
-        assertTrue(between.contains("$r.sm->toOne() >= 1") && between.contains("$r.sm->toOne() <= 5"), between);
+        assertTrue(between.contains("$r.sm->meta::legend::lite::trustOne() >= 1") && between.contains("$r.sm->meta::legend::lite::trustOne() <= 5"), between);
         // a NULL bound is UNKNOWN, never FALSE, whatever ansinull says
         assertTrue(pure("SELECT id FROM " + T + " WHERE sm NOT BETWEEN NULL AND 5", IqProfile.IQ16_TDS.settings())
                 .contains("false"));
@@ -764,7 +764,7 @@ class IqToPureTest {
     void numericArithmeticInSqlAnywheresFrontEndIsExact() {
         // an integer is a 38-digit decimal of scale 0 first; a NUMERIC is itself
         String p = pure("SELECT row_num * 1.5 AS a FROM sa_rowgenerator(1, 3)");
-        assertTrue(p.contains("$r.row_num->toOne()->toDecimal() * 1.5D"), p);
+        assertTrue(p.contains("$r.row_num->meta::legend::lite::trustOne()->toDecimal() * 1.5D"), p);
         assertTrue(pure("SELECT 1.5 + 2.25 AS a").contains("1.5D + 2.25D"));
         // a product of more than 18 digits widens an operand, so that DuckDB does not compute it in 64 bits
         String nm = numbersSa("SELECT nm * nm AS a FROM " + T);

@@ -626,6 +626,12 @@ legend_java_library(
             # a product raise's envelope fixture is :raise_envelope_conformance_test's alone (#104's M2(b), 2026-11-15)
             "src/test/java/com/legend/exec/RaiseEnvelopeConformanceTest.java",
             "src/test/java/com/legend/exec/DataLoadsPostgresTest.java",
+            # a toOne()'s check on Postgres's planner is :check_planning_postgres_test's alone (the embedded Postgres)
+            "src/test/java/com/legend/exec/CheckPlanningPostgresTest.java",
+            # a map over one value on Postgres is :map_of_one_postgres_test's alone (the embedded Postgres)
+            "src/test/java/com/legend/exec/MapOfOnePostgresTest.java",
+            # a narrowed star's reference on Postgres is :narrowed_star_reference_postgres_test's alone
+            "src/test/java/com/legend/exec/NarrowedStarReferencePostgresTest.java",
             # the legend-engine door's test-data route on Postgres is :pure_meaning_postgres_test's alone (A3, 2026-11-20)
             "src/test/java/com/legend/edge/PureMeaningPostgresTest.java",
             "src/test/java/com/legend/integration/SqlParityTest.java",
@@ -1477,6 +1483,78 @@ junit_test(
     visibility = ["//gates:__pkg__"],
 )
 
+# a toOne()'s check never raised by Postgres's planner where its value is a pseudoconstant (a correlated subquery's
+# outer column): the round-4 audit of the product fixes, B2, 2026-12-05
+junit_test(
+    name = "check_planning_postgres_test",
+    memory_mb = 768,
+    size = "medium",
+    srcs = ["src/test/java/com/legend/exec/CheckPlanningPostgresTest.java"],
+    data = [
+        "@embedded_postgres//:pg/PG_ROOT",
+        "@embedded_postgres//:postgres",
+    ],
+    jvm_flags = ["-Dembedded.postgres.root=$(rlocationpath @embedded_postgres//:pg/PG_ROOT)"],
+    select = ["--select-class=com.legend.exec.CheckPlanningPostgresTest"],
+    runtime_deps = [":drivers"],
+    target_compatible_with = EMBEDDED_POSTGRES_COMPATIBLE,
+    deps = [
+        ":core",
+        ":core_tests_lib",
+        ":test_cases",
+        ":test_backends",
+        "@maven_test//:org_junit_jupiter_junit_jupiter_api",
+    ],
+    visibility = ["//gates:__pkg__"],
+)
+
+# a column a star passed through, pruned into its own projection, read as its subselect labels it, on Postgres (the
+# timeseries library's meetings, 2026-12-06)
+junit_test(
+    name = "narrowed_star_reference_postgres_test",
+    memory_mb = 768,
+    size = "medium",
+    srcs = ["src/test/java/com/legend/exec/NarrowedStarReferencePostgresTest.java"],
+    data = [
+        "@embedded_postgres//:pg/PG_ROOT",
+        "@embedded_postgres//:postgres",
+    ],
+    jvm_flags = ["-Dembedded.postgres.root=$(rlocationpath @embedded_postgres//:pg/PG_ROOT)"],
+    select = ["--select-class=com.legend.exec.NarrowedStarReferencePostgresTest"],
+    runtime_deps = [":drivers"],
+    target_compatible_with = EMBEDDED_POSTGRES_COMPATIBLE,
+    deps = [
+        ":core",
+        ":core_tests_lib",
+        ":test_backends",
+        "@maven_test//:org_junit_jupiter_junit_jupiter_api",
+    ],
+    visibility = ["//gates:__pkg__"],
+)
+
+# a map over one value that may be empty, as its function over that value, on Postgres (the DataCube direction, 2026-12-06)
+junit_test(
+    name = "map_of_one_postgres_test",
+    memory_mb = 768,
+    size = "medium",
+    srcs = ["src/test/java/com/legend/exec/MapOfOnePostgresTest.java"],
+    data = [
+        "@embedded_postgres//:pg/PG_ROOT",
+        "@embedded_postgres//:postgres",
+    ],
+    jvm_flags = ["-Dembedded.postgres.root=$(rlocationpath @embedded_postgres//:pg/PG_ROOT)"],
+    select = ["--select-class=com.legend.exec.MapOfOnePostgresTest"],
+    runtime_deps = [":drivers"],
+    target_compatible_with = EMBEDDED_POSTGRES_COMPATIBLE,
+    deps = [
+        ":core",
+        ":core_tests_lib",
+        ":test_backends",
+        "@maven_test//:org_junit_jupiter_junit_jupiter_api",
+    ],
+    visibility = ["//gates:__pkg__"],
+)
+
 # (THE DATA DELIVERY MATRIX ON POSTGRES, :data_delivery_matrix_postgres_test (A1, 2026-11-10): the matrix runs every door,
 # the test door among them, so it is compatibility/test-runner's since step 9, 2026-11-30, with this leg)
 
@@ -1610,7 +1688,41 @@ junit_test(
     size = "large",
     srcs = ["src/test/java/com/legend/integration/TsIslandTest.java"],
     data = ["//projects:timeseries/model.pure"],
-    jvm_flags = ["-Dtimeseries.library=$(rlocationpath //projects:timeseries/model.pure)"],
+    # its in-process databases but H2, whose run is :ts_island_h2_test's (split by memory: the user's ruling of
+    # 2026-12-06, docs/records/product-fixes-2026-12-05/RULINGS-PR.md, row 7); a case of one database on the platform's
+    jvm_flags = [
+        "-Dtimeseries.library=$(rlocationpath //projects:timeseries/model.pure)",
+        "-Dts.backend=duckdb,sqlite",
+    ],
+    select = ["--select-class=com.legend.integration.TsIslandTest"],
+    runtime_deps = [":drivers"],
+    deps = [
+        ":core",
+        ":test_backends",
+        ":test_cases",
+        "//testing",
+        "@maven_test//:org_junit_jupiter_junit_jupiter_api",
+    ],
+    visibility = ["//gates:__pkg__"],
+)
+
+# THE TIMESERIES LANGUAGE ON H2: :ts_island_test's cases of every in-process database, on H2, in a JVM of its own
+junit_test(
+    name = "ts_island_h2_test",
+    # 1024 (2026-12-06, the user's ruling, RULINGS-PR.md row 7, "H2 okay"): H2's planner holds the parse of each
+    # nested derived table (org.h2.command.Token, ~330 MB at the peak), and the library's meetings (89514fd4) wrote
+    # one level more each; live peak 521 MB with every in-process database in one JVM. The other databases stay at 512
+    # (:ts_island_test). The real fix, SQL H2's parser holds less of, is a follow-up
+    memory_mb = 1024,
+    # large (900 s), as :ts_island_test: 79 s here, past medium's 300 s on CI's Windows (run 42574044591, 2026-11-09)
+    size = "large",
+    srcs = ["src/test/java/com/legend/integration/TsIslandTest.java"],
+    data = ["//projects:timeseries/model.pure"],
+    # the cases of every in-process database, on H2 alone; a case of one database on the platform's
+    jvm_flags = [
+        "-Dtimeseries.library=$(rlocationpath //projects:timeseries/model.pure)",
+        "-Dts.backend=h2",
+    ],
     select = ["--select-class=com.legend.integration.TsIslandTest"],
     runtime_deps = [":drivers"],
     deps = [

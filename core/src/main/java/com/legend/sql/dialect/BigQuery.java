@@ -1610,7 +1610,7 @@ public class BigQuery extends AnsiSqlRenderer {
             case ATAN2 -> writer.function("ATAN2", c.args());
             case CBRT -> writer.function("CBRT", c.args());
             case CHR -> writer.function("CHR", c.args());
-            case COALESCE -> coalesceArm(writer, c);
+            case COALESCE -> isCheck(c) ? checkAsCase(writer, c, parentPrec) : coalesceArm(writer, c);
             case COS -> writer.function("COS", c.args());
             case COSH -> writer.function("COSH", c.args());
             case COT -> writer.function("COT", c.args());

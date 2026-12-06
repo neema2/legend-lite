@@ -288,8 +288,7 @@ final class UnionHeads {
                 temporal, target, cs.mappingFqn(), tg.classFqn(), cs.scope(),
                 new ArrayList<>(navTails), h0, TemporalContext.NONE);
         TypedSpec tPipe = temporal.temporalTargetPipe(cs, target, h0,
-                temporal.applyJoinTemporalFilters(mat.pipeline(), target,
-                        Map.of()));
+                temporal.rootJoinTemporalFilters(mat.pipeline(), target, mat.slotPrefixes(), h0));
         return new Hop(target, tPipe,
                 Type.requireRelationSchema(tPipe.info().type()), nav.predicate(),
                 mat.slotPrefixes(), mat.subNavs());

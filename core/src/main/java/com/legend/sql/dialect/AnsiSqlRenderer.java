@@ -2456,10 +2456,32 @@ public abstract class AnsiSqlRenderer implements SqlDialect {
             Integer kept = type == null || type.asText() == null ? null : type.asText().fraction();
             fraction = kept == null || kept >= 9 ? null : kept;
         }
-        writer.expr(needle, 5).append(" = ANY(").bind(new RenderedStatement.Bind(list.name(),
-                        new RenderedStatement.Binding.Array(element.name(), fraction)))
-                .append(")");
+        RenderedStatement.Bind bound = new RenderedStatement.Bind(list.name(),
+                new RenderedStatement.Binding.Array(element.name(), fraction));
+        boundListMembership(writer, needle, w -> w.bind(bound));
         return wrap ? writer.append(")") : writer;
+    }
+
+    /** Whether {@code c} is a {@code toOne()}'s check, {@code COALESCE(value, raise)} ({@code Coercions}): the value
+     *  where it holds one, else Pure's raise, which a database whose COALESCE is lazy reaches only for a NULL. */
+    protected static boolean isCheck(SqlExpr.Call c) {
+        return c.fn() == com.legend.sql.SqlFn.COALESCE && c.args().size() == 2
+                && c.args().get(1) instanceof SqlExpr.Call r && r.fn() == com.legend.sql.SqlFn.ERROR;
+    }
+
+    /** A {@code toOne()}'s check written as {@code CASE WHEN value IS NULL THEN raise ELSE value END}: on a database
+     *  whose COALESCE evaluates every argument (ClickHouse), or that no probe has shown lazy (2026-12-05: BigQuery,
+     *  Databricks, Snowflake, Trino, MongoDB, the clouds' lanes not run). */
+    protected SqlWriter checkAsCase(SqlWriter writer, SqlExpr.Call check, int parentPrec) {
+        return writer.expr(new SqlExpr.Case(java.util.List.of(new SqlExpr.Case.When(
+                SqlExpr.Call.of(com.legend.sql.SqlFn.IS_NULL, check.args().get(0)), check.args().get(1))),
+                check.args().get(0), SqlExpr.Reason.RAISE), parentPrec);
+    }
+
+    /** {@code needle} a member of the list {@code bound} writes: {@code needle = ANY(?)}. A database that reads
+     *  {@code = ANY} outside a CASE's untaken branch writes its own form where the needle may raise (DuckDB). */
+    protected SqlWriter boundListMembership(SqlWriter writer, SqlExpr needle, SqlWriter.Piece bound) {
+        return writer.expr(needle, 5).append(" = ANY(").piece(bound).append(")");
     }
 
     /** A parameter written where ONE value goes: a list parameter is bound only as a whole list ({@code in},

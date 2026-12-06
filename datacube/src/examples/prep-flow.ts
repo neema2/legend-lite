@@ -34,6 +34,7 @@ import { findReplaceCommands } from '../find-replace.ts';
 import { checkCommands } from '../checks.ts';
 import { EXAMPLE_ROWS, EXAMPLE_SAMPLE, SALES_SPECS } from './charts-dashboard.ts';
 import { COUNTRY_SPECS, sampleSource } from './prep-joins.ts';
+import { mapEmptyReads } from '../empty-reads.ts';
 
 /** A box's rows as they come: no grouping, the columns given, its query's own steps over it. */
 const flat = (name: string, columns: readonly ColumnSpec[], over: Partial<CubeSnapshot> = {}): CubeSnapshot => ({
@@ -61,7 +62,7 @@ const rowsOf = (grid: string, name: string, columns: readonly ColumnSpec[]): Row
 const x = variable('x');
 /** Each order's margin: its profit over its revenue, row by row (a Formula box). */
 const MARGIN: DerivedColumn = {
-  name: 'margin', lambda: lambda(['x'], fn('divide', fn('toOne', property(x, 'profit')), fn('toOne', property(x, 'revenue')))),
+  name: 'margin', lambda: mapEmptyReads(lambda(['x'], fn('divide', fn('toOne', property(x, 'profit')), fn('toOne', property(x, 'revenue'))))),
   type: 'Float', kind: 'dimension',
 };
 /** Each order joined to its country by its ISO code, every order kept (a Join box, read live). */

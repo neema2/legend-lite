@@ -1080,7 +1080,7 @@ public class MongoDb extends AnsiSqlRenderer {
             case IS_NULL -> nullTest(writer, a, true);
             case IS_NOT_NULL -> nullTest(writer, a, false);
             case IN -> inList(writer, a);
-            case COALESCE -> coalesce(writer, a);
+            case COALESCE -> isCheck(c) ? checkAsCase(writer, c, parentPrec) : coalesce(writer, a);
             // ---- numbers
             case PARSE_INT -> guardedParse(writer, a.get(0), "^[+-]?[0-9]+$", "{\"$toLong\": " + G0 + "}",
                     com.legend.sql.RaiseKind.TEXT_NOT_INTEGER);

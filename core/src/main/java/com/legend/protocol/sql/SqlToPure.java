@@ -2706,7 +2706,7 @@ public final class SqlToPure {
                 Tx x = jsonOperand(tx(argExprs.get(0), scope, row), fn, f.pos());
                 // none for SQL's NULL; a value that is not an object is Postgres's error, and the Map read's
                 // (to reads a Variant[0..1]: the value itself is never toOne'd, whose Postgres guard is text's)
-                ValueSpecification keys = call("keys", call("toOne", call("to", scalarNull(x), new TypeAnnotation.Named(
+                ValueSpecification keys = call("keys", trustOne(call("to", scalarNull(x), new TypeAnnotation.Named(
                         new TypeExpression.Generic(MAP, List.of(new TypeExpression.NameRef("String"),
                                 new TypeExpression.NameRef(VARIANT)))))));
                 if (x.nullable()) {
@@ -3943,8 +3943,8 @@ public final class SqlToPure {
             String best = fresh(present);
             windows.add(new ValueSpecification[] {whole0, new ColSpec(best, windowLambda(x), lambda(group,
                     call(fn, new Variable(group))), null)});
-            ValueSpecification b = call("toOne", property(row, best));
-            ValueSpecification one = xNullable ? call("toOne", x) : x;
+            ValueSpecification b = trustOne(property(row, best));
+            ValueSpecification one = xNullable ? trustOne(x) : x;
             // the current row's value where it is the partition's best, and the rest's best beyond it
             String ties = fresh(present);
             ValueSpecification tie = call("if", call("equal", one, b), thunk(new CInteger(1L)), thunk(empty()));
@@ -3978,12 +3978,12 @@ public final class SqlToPure {
         }
         // the current row's own value, and its count (1 where it holds one)
         ValueSpecification zero = zero(arg == null ? Kind.INTEGER : arg.kind());
-        ValueSpecification own = xNullable ? call("if", call("isEmpty", x), thunk(zero), thunk(call("toOne", x))) : x;
+        ValueSpecification own = xNullable ? call("if", call("isEmpty", x), thunk(zero), thunk(trustOne(x))) : x;
         ValueSpecification ownCount = xNullable ? call("if", call("isEmpty", x), thunk(new CInteger(0L)),
                 thunk(new CInteger(1L))) : new CInteger(1L);
         ValueSpecification remaining;
         ValueSpecification total = sum == null ? null : call("if", call("isEmpty", property(row, sum)),
-                thunk(zero), thunk(call("toOne", property(row, sum))));
+                thunk(zero), thunk(trustOne(property(row, sum))));
         if (currentRow) {
             remaining = AppliedFunction.infixRun("minus", List.of(property(row, count), ownCount));
             if (total != null) {
@@ -4006,7 +4006,7 @@ public final class SqlToPure {
                 windows.add(new ValueSpecification[] {groupOver, new ColSpec(groupSum, windowLambda(x), lambda(group,
                         call("sum", new Variable(group))), null)});
                 ValueSpecification peersSum = call("if", call("isEmpty", property(row, groupSum)), thunk(zero),
-                        thunk(call("toOne", property(row, groupSum))));
+                        thunk(trustOne(property(row, groupSum))));
                 total = AppliedFunction.infixRun("minus", List.of(total, peersSum));
                 if (ties) {
                     total = AppliedFunction.infixRun("plus", List.of(total, own));
@@ -4174,7 +4174,7 @@ public final class SqlToPure {
         }
         ValueSpecification value = other;
         if (kind == Kind.FLOAT && arg.kind() != Kind.FLOAT) {
-            value = call("if", call("isEmpty", other), thunk(empty()), thunk(call("toFloat", call("toOne", other))));
+            value = call("if", call("isEmpty", other), thunk(empty()), thunk(call("toFloat", trustOne(other))));
         }
         String name = fresh(present);
         computed.add(new ColSpec(name, lambda(row, valueOf(dflt)), null, null));
@@ -5152,7 +5152,7 @@ public final class SqlToPure {
             return Tx.condition(v, call("not", v), false);
         }
         ValueSpecification known = call("isNotEmpty", v);
-        return Tx.condition(call("and", known, call("toOne", v)), call("and", known, call("not", call("toOne", v))),
+        return Tx.condition(call("and", known, trustOne(v)), call("and", known, call("not", trustOne(v))),
                 true);
     }
 
@@ -5197,7 +5197,7 @@ public final class SqlToPure {
             ValueSpecification v = valueOf(a);
             if (a.nullable()) {
                 anyNull = anyNull == null ? call("isEmpty", v) : call("or", anyNull, call("isEmpty", v));
-                values.add(call("toOne", v));
+                values.add(trustOne(v));
             } else {
                 values.add(v);
             }
@@ -5238,7 +5238,7 @@ public final class SqlToPure {
             ValueSpecification v = valueOf(a);
             if (a.nullable()) {
                 known = known == null ? call("isNotEmpty", v) : call("and", known, call("isNotEmpty", v));
-                values.add(call("toOne", v));
+                values.add(trustOne(v));
             } else {
                 values.add(v);
             }
@@ -5952,6 +5952,14 @@ public final class SqlToPure {
      *  {@code meta::legend::lite::sqlTrim}, the spaces at either end; Pure's {@code trim} strips every white-space
      *  character up to a space, a tab and a line break too. */
     public static final String SQL_TRIM = "meta::legend::lite::sqlTrim";
+
+    /** {@code v}'s one value, unchecked: the platform's {@code trustOne}, a translator's own read of a value it has
+     *  already proven holds one, or that SQL's NULL flows through (2026-12-05: a user's toOne() of an empty value
+     *  raises Pure's error, which a translator's synthesized one never meant). A written empty's toOne (the raise a
+     *  database makes) and a scalar subquery's rows (their size checked) keep toOne. */
+    public static AppliedFunction trustOne(ValueSpecification v) {
+        return call("meta::legend::lite::trustOne", v);
+    }
 
     public static AppliedFunction call(String fn, ValueSpecification... args) {
         return call(fn, List.of(args));

@@ -462,6 +462,27 @@ class TimeseriesLibraryTest {
         }
     }
 
+    /**
+     * A LINE WITH NO KEY MEETS NOTHING, BY A PLAIN EQUALITY (2026-12-06, option (c) of the join keys): each meeting reads
+     * the other line's period and key as one value (lines::helpers::valued), so its join is a plain equality the database
+     * can hash or merge, and a row with no key meets nothing -- as Pure's program says and as main answered. An equality
+     * of two values that may both be empty is Pure's, two empties equal: IS NOT DISTINCT FROM, which Postgres can neither
+     * hash nor merge (a nested loop that did not finish in 300 s at a million rows a side, against 1.5 s).
+     */
+    @Test
+    void aLineWithNoKeyMeetsNothingByAPlainEquality() throws Exception {
+        String x = "#TDS\n k, d, v\n A, 2020-01-01, 1\n , 2020-01-01, 2\n B, 2020-01-01, 3\n#";
+        String y = "#TDS\n yk, yd, w\n A, 2020-01-01, 10\n , 2020-01-01, 20\n C, 2020-01-01, 40\n#";
+        String query = "|" + x + "->timeseries::lines::meet(~k, ~d, ~d, " + y + ", ~yk, ~yd, ~yd, ~at)"
+                + "->select(~[v, w])->sort(~v->ascending())";
+        for (TestBackend backend : TestBackends.inProcess()) {
+            com.legend.compiler.element.ModelContext model = Compiler.compileModel(model(backend));
+            assertEquals(List.of(Map.of("v", "1", "w", "10")), rows(backend, model, query), backend + ": A meets A alone");
+            String sql = Compiler.query(model, query).plan("ts::RT").sql();
+            assertTrue(!sql.contains("DISTINCT FROM"), backend + ": a plain equality, " + sql);
+        }
+    }
+
     @Test
     void aRowsSeveralColumnsAreOneListThatIsEmptyWhereNoneHasAValue() throws Exception {
         // read(row, ~[a, b]) (2026-11-02): a row's columns as one list, empty where no column has a value -- the

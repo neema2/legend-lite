@@ -104,11 +104,14 @@ class TsIslandTest {
         return Files.readString(Runfile.property("timeseries.library"), StandardCharsets.UTF_8);
     }
 
-    /** The databases each test runs on: every in-process one, or the one the lane names ({@code -Dts.backend}: the
-     *  Postgres lane, docs/TS_V1_PROGRAM_2026_11_01.md B1, its embedded server). */
+    /** The databases each test runs on: every in-process one, or those the lane names ({@code -Dts.backend}, one name
+     *  or several by commas: the Postgres lane, docs/TS_V1_PROGRAM_2026_11_01.md B1, its embedded server; and the
+     *  in-process databases split by their memory, H2's run its own target, the user's ruling of 2026-12-06,
+     *  docs/records/product-fixes-2026-12-05/RULINGS-PR.md, row 7). */
     private static List<TestBackend> backends() {
         String named = System.getProperty("ts.backend");
-        return named == null ? TestBackends.inProcess() : List.of(TestBackends.named(named));
+        return named == null ? TestBackends.inProcess()
+                : java.util.Arrays.stream(named.split(",")).map(TestBackends::named).toList();
     }
 
     /** The store, the classes, a runtime on {@code backend}'s session, and (with {@code library}) the library. */
@@ -299,12 +302,13 @@ class TsIslandTest {
         return List.of(one());
     }
 
-    /** The one database a case of one database runs on: the lane's (-Dts.backend, the Postgres lane), else the
+    /** The one database a case of one database runs on: a server lane's (-Dts.backend, the Postgres lane), else the
      *  platform's (the third review, 2026-11-07: the Postgres lane ran these on DuckDB). A case that pins the
-     *  platform's SQL text keeps the platform's dialect. */
+     *  platform's SQL text keeps the platform's dialect. A lane of in-process databases (the split by memory, row 7 of
+     *  RULINGS-PR.md) keeps the platform's: these cases are held to it ({@link #deep}). */
     private static TestBackend one() {
-        String named = System.getProperty("ts.backend");
-        return named == null ? TestBackends.platform() : TestBackends.named(named);
+        List<TestBackend> lane = backends();
+        return lane.size() == 1 && !lane.get(0).inProcess() ? lane.get(0) : TestBackends.platform();
     }
 
     /** The mean of three observations as gs-quant's mean(x, 3): its first three points dropped (helper.apply_ramp,

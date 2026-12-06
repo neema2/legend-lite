@@ -621,7 +621,7 @@ final class PostgresFunctions {
                 continue;
             }
             ValueSpecification v = asText(a, f.args().get(i).pos(), "concat(...)");
-            parts.add(a.nullable() ? call("if", call("isEmpty", v), thunk(new CString("")), thunk(call("toOne", v)))
+            parts.add(a.nullable() ? call("if", call("isEmpty", v), thunk(new CString("")), thunk(trustOne(v)))
                     : v);
         }
         ValueSpecification all = parts.isEmpty() ? new CString("") : parts.size() == 1 ? parts.get(0)
@@ -638,14 +638,14 @@ final class PostgresFunctions {
             // concat writes a boolean with its output function, t or f (|| casts it: true, false)
             case BOOLEAN -> {
                 ValueSpecification v = valueOf(a);
-                ValueSpecification tf = call("if", a.nullable() ? call("toOne", v) : v, thunk(new CString("t")),
+                ValueSpecification tf = call("if", a.nullable() ? trustOne(v) : v, thunk(new CString("t")),
                         thunk(new CString("f")));
                 yield a.nullable() ? call("if", call("isEmpty", v), thunk(empty()), thunk(tf)) : tf;
             }
             case INTEGER, WHOLE, DATE, DECIMAL -> {
                 ValueSpecification v = valueOf(a);
                 yield a.nullable() ? call("if", call("isEmpty", v), thunk(empty()), thunk(call("toString",
-                        call("toOne", v)))) : call("toString", v);
+                        trustOne(v)))) : call("toString", v);
             }
             case INEXACT -> throw inexactRefused(where, pos);
             default -> throw SqlTranslationException.unsupported(where + " of " + postgresName(a.kind())
@@ -684,7 +684,7 @@ final class PostgresFunctions {
                     parts.add(text);
                 } else if (nullable.get(i)) {
                     parts.add(call("if", call("isEmpty", text), thunk(new CString("")), thunk(
-                            AppliedFunction.infixRun("plus", List.of(sep, call("toOne", text))))));
+                            AppliedFunction.infixRun("plus", List.of(sep, trustOne(text))))));
                 } else {
                     parts.add(AppliedFunction.infixRun("plus", List.of(sep, text)));
                 }
@@ -752,7 +752,7 @@ final class PostgresFunctions {
                 continue;
             }
             ValueSpecification v = asText(a, pos, "format(...)");
-            parts.add(a.nullable() ? call("if", call("isEmpty", v), thunk(new CString("")), thunk(call("toOne", v)))
+            parts.add(a.nullable() ? call("if", call("isEmpty", v), thunk(new CString("")), thunk(trustOne(v)))
                     : v);
         }
         if (literal.length() > 0 || parts.isEmpty()) {
@@ -819,7 +819,7 @@ final class PostgresFunctions {
         if (!orNull || !quoted.nullable()) {
             return quoted;
         }
-        return Tx.value(call("if", call("isEmpty", quoted.vs()), thunk(new CString("NULL")), thunk(call("toOne",
+        return Tx.value(call("if", call("isEmpty", quoted.vs()), thunk(new CString("NULL")), thunk(trustOne(
                 quoted.vs()))), Kind.STRING, false);
     }
 
@@ -1152,8 +1152,8 @@ final class PostgresFunctions {
         ValueSpecification lv = valueOf(l);
         ValueSpecification rv = valueOf(r);
         // where both hold a value, each is one value: the pick is never empty (its type says so)
-        ValueSpecification lOne = l.nullable() ? call("toOne", lv) : lv;
-        ValueSpecification rOne = r.nullable() ? call("toOne", rv) : rv;
+        ValueSpecification lOne = l.nullable() ? trustOne(lv) : lv;
+        ValueSpecification rOne = r.nullable() ? trustOne(rv) : rv;
         ValueSpecification v = call("if", call(greatest ? "greaterThanEqual" : "lessThanEqual", lOne, rOne),
                 thunk(lOne), thunk(rOne));
         if (r.nullable()) {

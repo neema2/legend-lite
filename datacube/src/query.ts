@@ -96,9 +96,17 @@ function ref(param: string, column: string): ValueSpecification {
   return property(variable(param), column);
 }
 
-/** A nullable column as `toLower` takes it: `$x.c->toOne()->toLower()`. */
+/** A nullable column as `toLower` takes it: `$x.c->toOne()->toLower()` -- upstream DataCube's own shape, which
+ *  legend-engine takes (it refuses `toLower` of a `[0..1]`); `whenPresent` guards it. */
 function lowered(r: ValueSpecification): AppliedFunction {
   return fn('toLower', fn('toOne', r));
+}
+
+/** A case-insensitive condition over `reads`, guarded: each read not empty first, then the condition (negated or not)
+ *  -- an empty value matches nothing, as the case-sensitive operators' does, and the `toOne` in `lowered` is reached
+ *  only for a value (it raises on an empty one, 2026-12-06). */
+function whenPresent(reads: readonly ValueSpecification[], condition: ValueSpecification): ValueSpecification {
+  return and(...reads.map((r) => fn('isNotEmpty', r)), condition);
 }
 
 /**
@@ -160,7 +168,7 @@ export function filterNode(node: FilterNode, param = 'x', typeOf: TypeOf = () =>
         const insensitive = node.operator.includes('CaseInsensitive');
         const negate = node.operator.startsWith('notEqual');
         return insensitive
-          ? compare(colCmp, negate, lowered(r), lowered(right))
+          ? whenPresent([r, right], compare(colCmp, negate, lowered(r), lowered(right)))
           : compare(colCmp, negate, r, right);
       }
 
@@ -178,13 +186,13 @@ export function filterNode(node: FilterNode, param = 'x', typeOf: TypeOf = () =>
         case 'equalCaseInsensitive':
         case 'notEqualCaseInsensitive': {
           const value = fn('toLower', lit.string(String(node.value as FilterValue)));
-          return compare('equal', node.operator === 'notEqualCaseInsensitive', lowered(r), value);
+          return whenPresent([r], compare('equal', node.operator === 'notEqualCaseInsensitive', lowered(r), value));
         }
-        case 'containsCaseInsensitive': return fn(TEXT_CONTAINS, lowered(r), preLowered(node.value as FilterValue));
-        case 'startsWithCaseInsensitive': return fn('startsWith', lowered(r), preLowered(node.value as FilterValue));
-        case 'endsWithCaseInsensitive': return fn('endsWith', lowered(r), preLowered(node.value as FilterValue));
-        case 'inCaseInsensitive': return fn('in', lowered(r), collection(many().map(preLowered)));
-        case 'notInCaseInsensitive': return not(fn('in', lowered(r), collection(many().map(preLowered))));
+        case 'containsCaseInsensitive': return whenPresent([r], fn(TEXT_CONTAINS, lowered(r), preLowered(node.value as FilterValue)));
+        case 'startsWithCaseInsensitive': return whenPresent([r], fn('startsWith', lowered(r), preLowered(node.value as FilterValue)));
+        case 'endsWithCaseInsensitive': return whenPresent([r], fn('endsWith', lowered(r), preLowered(node.value as FilterValue)));
+        case 'inCaseInsensitive': return whenPresent([r], fn('in', lowered(r), collection(many().map(preLowered))));
+        case 'notInCaseInsensitive': return whenPresent([r], not(fn('in', lowered(r), collection(many().map(preLowered)))));
         default: {
           const never: never = node.operator as never;
           throw new Error(`unhandled filter operator: ${String(never)}`);

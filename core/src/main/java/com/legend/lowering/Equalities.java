@@ -62,10 +62,15 @@ final class Equalities {
             // equality inside a store query never reaches here, Lowerer.written -- one the store builds itself does)
             return new SqlExpr.Call(SqlFn.NULL_SAFE_EQUAL, c.args());
         }
-        if (first == second || positiveCondition) {
-            return compared;
-        }
-        return SqlExpr.Call.of(SqlFn.COALESCE, compared, new SqlExpr.BoolLit(false));
+        return falseWhereEmpty(n, c.args(), compared, positiveCondition);
+    }
+
+    /** {@code compared}, {@code n} over its lowered {@code sides}, where Pure says false for an empty side: as written
+     *  in a positive condition, else false where a side may be empty (the one form, 2026-12-05). */
+    static SqlExpr falseWhereEmpty(TypedNativeCall n, List<SqlExpr> sides, SqlExpr compared, boolean positiveCondition) {
+        return positiveCondition || java.util.stream.IntStream.range(0, sides.size())
+                .noneMatch(i -> mayHoldNoValue(n.args().get(i), sides.get(i))) ? compared
+                : SqlExpr.Call.of(SqlFn.COALESCE, compared, new SqlExpr.BoolLit(false));
     }
 
     /** Whether {@code side}, written as {@code lowered}, is ONE SQL value that may be no value: declared to hold at
@@ -73,7 +78,7 @@ final class Equalities {
      *  column read under a {@code forAll} over the rows is typed many, measured 2026-11-27: read by its declaration
      *  alone it was never guarded, and the {@code forAll} answered true over a row whose comparison had no value).
      *  A list value is no such side: it is empty as a list, which its own comparison answers. */
-    private static boolean mayHoldNoValue(TypedSpec side, SqlExpr lowered) {
+    static boolean mayHoldNoValue(TypedSpec side, SqlExpr lowered) {
         if (!(side.info().multiplicity() instanceof com.legend.compiler.element.type.Multiplicity.Bounded b)
                 || b.lower() != 0) {
             return false;
@@ -943,7 +948,7 @@ final class Equalities {
         // testProjectEqualityOnNullableColumns, where the equality sits
         // in a PROJECT column); the operands' own multiplicities decide.
         // A verbatim context (the mapping's own definition) rewrites the
-        // result to plain '=' at the Lowerer ({@link NullSemantics#verbatim}).
+        // result to plain '=' at the Lowerer (EqNot.verbatim).
         // A NULL-literal operand (an empty value, as a NULL constant's
         // column reads once inlined): pure x == [] IS the absence test, and
         // [] == [] is TRUE -- a bare '=' with a NULL is never TRUE (#SQL's

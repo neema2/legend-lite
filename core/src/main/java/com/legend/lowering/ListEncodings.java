@@ -138,6 +138,9 @@ final class ListEncodings {
         // value (one object, an array in SQL) does not have
         List<com.legend.compiler.spec.typed.TypedSpec> body = m.mapper().body();
         boolean manyValued = body.get(body.size() - 1).info().multiplicity().requireBounded("lowering").isMany();
+        if (ofOne(m) && !(mSrc instanceof SqlExpr.TaggedList) && !drawsWithin(mSrc)) {
+            return mapOfOne(lw, m.mapper(), mSrc, mult.requireBounded("lowering").lower() == 0, columns);
+        }
         return map(mSrc,
                 LambdaBinding.mapMapper(lw, m, mSrc, mToOne, columns),
                 mToOne,
@@ -147,6 +150,102 @@ final class ListEncodings {
                         .element.type.Multiplicity.Bounded rb
                         && rb.upper() != null && rb.upper() == 1,
                 ValueCollections.isCollectionMapper(m.mapper()) || manyValued);
+    }
+
+    /** {@code x->map(v | body)} over ONE value of a primitive type, answering one value at most: the body with {@code v}
+     *  read as {@code x} itself, no list (2026-12-06, the user's "Pure's map, with lean SQL from the compiler"). Where
+     *  {@code x} may be empty, {@code CASE WHEN x IS NULL THEN NULL ELSE body END}: Pure's map of an empty value is
+     *  empty, whatever the body. The test is left out where the body reaches {@code x} only through functions NULL-strict
+     *  on every dialect ({@link SqlFn#NULL_STRICT}), so that {@code x} empty is the body empty already. {@code x} is
+     *  written once for each read of {@code v} (a navigation's subquery among them: the same value, read again). Until
+     *  then: a one-element list transformed and read back, a CASE around it on DuckDB (149 characters for
+     *  {@code $r.NOTIONAL->map(n|$n * 1.1)}), an array unnested by six SELECTs on Postgres (868), refused on H2. */
+    private static SqlExpr mapOfOne(Lowerer lw, com.legend.compiler.spec.typed.TypedLambda lambda, SqlExpr x,
+            boolean mayBeEmpty, com.legend.lowering.Resolvers.ColumnResolver columns) {
+        String param = lambda.parameters().get(0);
+        com.legend.lowering.Resolvers.ColumnResolver outer = LambdaBinding.lambdaResolver(lambda.parameters(), columns);
+        SqlExpr body = lw.scalar(LambdaBinding.last(lambda),
+                (var, prop) -> param.equals(var) && prop == null ? x : outer.resolve(var, prop));
+        return ofOne(x, mayBeEmpty, body);
+    }
+
+    /** Whether {@code m} is a map over ONE value of a primitive type, by one function of one parameter answering one
+     *  value at most: the shape {@link #ofOne(SqlExpr, boolean, SqlExpr)} writes with no list. Read from the types,
+     *  so the scalar channel and the window channel ({@code Lowerer.windowScalar}) take the same maps. */
+    static boolean ofOne(com.legend.compiler.spec.typed.TypedMap m) {
+        List<com.legend.compiler.spec.typed.TypedSpec> body = m.mapper().body();
+        return m.source().info().multiplicity() instanceof com.legend.compiler.element.type.Multiplicity.Bounded s
+                && s.upper() != null && s.upper() == 1
+                && m.info().multiplicity() instanceof com.legend.compiler.element.type.Multiplicity.Bounded r
+                && r.upper() != null && r.upper() == 1
+                && !body.get(body.size() - 1).info().multiplicity().requireBounded("lowering").isMany()
+                && m.source().info().type() instanceof com.legend.compiler.element.type.Type.Primitive
+                && m.mapper().parameters().size() == 1
+                && !ValueCollections.isCollectionMapper(m.mapper());
+    }
+
+    /** A map over one value {@code x}, its function's body {@code body} lowered with the parameter read as {@code x}:
+     *  the body, under {@code CASE WHEN x IS NULL THEN NULL ELSE body END} where {@code x} may be empty and the body
+     *  is not NULL wherever {@code x} is already. The CASE stays wherever the body raises outside {@code x} (a
+     *  {@code toOne()} check, a parse): {@code NULL + COALESCE(b, ERROR)} still evaluates the ERROR, where Pure never
+     *  applies the function to an empty value (the final audit's F1, 2026-12-06: {@code $p.a->map(a | $a +
+     *  $p.b->toOne())} over a row with neither raised). */
+    static SqlExpr ofOne(SqlExpr x, boolean mayBeEmpty, SqlExpr body) {
+        if (!mayBeEmpty || strictIn(body, x) && !raisesOutside(body, x)) {
+            return body;
+        }
+        return new SqlExpr.Case(List.of(new SqlExpr.Case.When(SqlExpr.Call.of(SqlFn.IS_NULL, x),
+                new SqlExpr.NullLit())), body, SqlExpr.Reason.OPERATOR);
+    }
+
+    /** Whether {@code x} draws afresh where it is written ({@link SqlFn#drawsAfresh}: {@code random()},
+     *  {@code generateGuid()}) anywhere under it: a map over such a value is NOT the lean form, which writes {@code x} at
+     *  each read of the parameter and so would draw again at each ({@code random()->map(v | $v - $v)} not 0), where
+     *  Pure's map binds the element once -- the rule {@code UserCallInliner.readOnce} holds for a let. Such a map keeps
+     *  the list form, which binds it once (the final audit's F2, 2026-12-06; main's answer). */
+    static boolean drawsWithin(SqlExpr x) {
+        if (Fold.nondeterministic(x)) {
+            return true;
+        }
+        for (SqlExpr c : x.children()) {
+            if (drawsWithin(c)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Whether {@code e} raises ({@link SqlExpr#raisesItself}, or a cast that can, {@link LetBinding#castCanRaise}: a
+     *  parse written as a cast, {@code parseFloat} of a text; the delta audit's B1, 2026-12-06) anywhere outside its
+     *  reads of {@code x}: a raise inside {@code x} is evaluated by the CASE's own test as much as by the body, so it
+     *  asks for no CASE. Never into a subquery, as {@link SqlExpr#raisesWithin}. */
+    private static boolean raisesOutside(SqlExpr e, SqlExpr x) {
+        if (e.equals(x)) {
+            return false;
+        }
+        if (SqlExpr.raisesItself(e) || e instanceof SqlExpr.Cast c && LetBinding.castCanRaise(c)) {
+            return true;
+        }
+        for (SqlExpr c : e.children()) {
+            if (raisesOutside(c, x)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Whether {@code e} is NULL wherever {@code x} is: {@code x} itself, or a NULL-strict function, a cast or a group
+     *  with an operand that is. Structural, over the typed records. */
+    private static boolean strictIn(SqlExpr e, SqlExpr x) {
+        if (e.equals(x)) {
+            return true;
+        }
+        return switch (e) {
+            case SqlExpr.Call c when SqlFn.NULL_STRICT.contains(c.fn()) -> c.args().stream().anyMatch(a -> strictIn(a, x));
+            case SqlExpr.Cast c -> strictIn(c.value(), x);
+            case SqlExpr.Group g -> strictIn(g.inner(), x);
+            default -> false;
+        };
     }
 
     static SqlExpr map(SqlExpr src, SqlExpr lam, boolean srcOne,

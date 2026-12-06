@@ -72,6 +72,11 @@ test_suite(
         "//core:sql_island_postgres_test",
         # a CSV file's load on the embedded Postgres 16, its own reader or a refusal by name (A3, 2026-11-10)
         "//core:data_loads_postgres_test",
+        # a toOne()'s check never raised by Postgres's planner (the product fixes' round-4 audit, B2, 2026-12-05)
+        "//core:check_planning_postgres_test",
+        # a map over one value, its function over that value, on Postgres (the DataCube direction, 2026-12-06)
+        "//core:map_of_one_postgres_test",
+        "//core:narrowed_star_reference_postgres_test",
         # the data delivery matrix on the embedded Postgres 16, unprivileged: every door's data kinds and failure cells
         # (A1, 2026-11-10; in no gate suite until the A checkpoint's tenets audit, 12)
         "//compatibility/test-runner:data_delivery_matrix_postgres_test",
@@ -89,6 +94,7 @@ test_suite(
         "//test-runner:equality_positions_pin_test",
         # the #TS{...}# island (docs/TS_LANGUAGE_BUILD_2026_10_30.md P2): its queries answer as the library's calls
         "//core:ts_island_test",
+        "//core:ts_island_h2_test",
         # the adversarial markets fixture's traps on DuckDB, each case's status held by ts-adversarial/ledger.tsv; the
         # fixture's naive SQL must bite (2026-11-07)
         "//core:ts_adversarial_test",

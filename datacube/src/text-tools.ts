@@ -19,6 +19,7 @@
 
 import type { ValueSpecification } from '../../pure-protocol/src/index.ts';
 import type { DerivedColumn } from './snapshot.ts';
+import { toOneReads } from './empty-reads.ts';
 
 /** How a RegEx tool reads its pattern: a true/false column, the text with its matches replaced, its first match, or
  *  each match its own row (a value with no match, no row). */
@@ -68,8 +69,10 @@ export interface TextToolSaid {
  * functions over it). Anything else, none.
  */
 export function textToolOf(d: DerivedColumn): TextToolSaid | undefined {
-  const param = d.lambda?.parameters[0]?.name;
-  const body = d.lambda?.body;
+  // its tool's shape read with `$x.c->toOne()`, written as Pure's map (empty-reads.ts)
+  const l = d.lambda === undefined ? undefined : toOneReads(d.lambda);
+  const param = l?.parameters[0]?.name;
+  const body = l?.body;
   if (param === undefined || body?.length !== 1) return undefined;
   const top = body[0]!;
   if (top._type !== 'func') return undefined;
