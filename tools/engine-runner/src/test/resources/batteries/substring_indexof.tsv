@@ -66,8 +66,9 @@ lit.c01	|#>{trades::h2::DB.TRADES_SCHEMA.TRADES}#->select(~[desk])->distinct()->
 col.c02	|#>{trades::h2::DB.TRADES_SCHEMA.TRADES}#->select(~[desk])->distinct()->sort(~desk->ascending())->extend(~x: r|$r.desk->toOne()->substring(0, 3))->from(trades::h2::RT)->meta::pure::executionPlan::featureFlag::withFeatureFlags(meta::pure::executionPlan::features::Feature.CORRECT_SQL_SUBSTRING_INDEXING)
 lit.c02	|#>{trades::h2::DB.TRADES_SCHEMA.TRADES}#->select(~[desk])->distinct()->sort(~desk->ascending())->extend(~x: r|'FX'->substring(0, 3))->from(trades::h2::RT)->meta::pure::executionPlan::featureFlag::withFeatureFlags(meta::pure::executionPlan::features::Feature.CORRECT_SQL_SUBSTRING_INDEXING)
 # a newcomer's compatibility case (2026-12-06, the newcomer spike): mod and rem with a negative operand, over the qty
-# column shifted below zero (qty is 1..7, so qty - 5 is -4..2) and over literals; Pure's mod takes the divisor's sign,
-# SQL's MOD the dividend's
+# column shifted below zero (qty is 1..7, so qty - 5 is -4..2), a negative divisor, and over literals. legend-pure's mod
+# is "never negative" (its doc; PCT pins mod(-12, 5) = 3); legend-engine 4.145.0 writes H2's plain mod(x, y) and
+# DuckDB's cast(fmod(x, y) as integer), so its answer follows each database's sign rule
 col.m01	|#>{trades::h2::DB.TRADES_SCHEMA.TRADES}#->select(~[qty])->distinct()->sort(~qty->ascending())->extend(~x: r|($r.qty->toOne() - 5)->mod(3))->from(trades::h2::RT)
 col.m02	|#>{trades::h2::DB.TRADES_SCHEMA.TRADES}#->select(~[qty])->distinct()->sort(~qty->ascending())->extend(~x: r|($r.qty->toOne() - 5)->rem(3))->from(trades::h2::RT)
 col.m03	|#>{trades::h2::DB.TRADES_SCHEMA.TRADES}#->select(~[qty])->distinct()->sort(~qty->ascending())->extend(~x: r|($r.qty->toOne() + 1)->mod(-3))->from(trades::h2::RT)
