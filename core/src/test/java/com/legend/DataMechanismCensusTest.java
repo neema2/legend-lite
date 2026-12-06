@@ -435,8 +435,10 @@ class DataMechanismCensusTest {
         // M15 likewise since B2c, 2026-11-11 (the fixtures' own writes bounded, the referee's replay B2b's)
         // and M14 since 2026-11-12, in three: the two hosts' ways found after it closed, M14-snap (a snapshot's rows from a
         // remote plane) and M14-frames (a Python frame's), each its own row (the user's ruling of 2026-11-11)
+        // M7-harness-seeds (2026-12-05, the private-seeds build's audit, S3; RULED by the user, RULINGS item 9, "Rule3
+        // yes"): a harness's seed rows entering as the body's first executeInDb, a third half of M7's authored statements
         Set<String> want = new TreeSet<>(Arrays.asList("M1", "M2", "M3", "M4", "M5", "M6", "M7-seed", "M7-authored",
-                "M8", "M9", "M10", "M11", "M12", "M13-output", "M14", "M14-snap", "M14-frames", "M15-fixtures",
+                "M7-harness-seeds", "M8", "M9", "M10", "M11", "M12", "M13-output", "M14", "M14-snap", "M14-frames", "M15-fixtures",
                 "M15-referee", "M16", "M17", "M18"));
         assertEquals(want, ids, "the census's rows are the inventory's mechanisms");
     }
