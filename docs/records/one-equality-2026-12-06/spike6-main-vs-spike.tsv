@@ -1,0 +1,493 @@
+tag	key	main	spike	moved
+R2K	H2 | |%2020-01-01T10:00 == %2020-01-01T10:00:00.000 | ==	ANSWER [[true]]	ANSWER [[true]]	
+R2K	H2 | |%2020-01-01T10:00:00.5 == %2020-01-01T10:00:00.500 | ==	ANSWER [[true]]	ANSWER [[true]]	
+R2K	H2 | |%2020-01-01T10:00:00.000 != %2020-01-01T10:00:00 | ==	ANSWER [[false]]	ANSWER [[false]]	
+R2K	H2 | |%2020-01-01T10:00 == %2020-01-01T11:00 | ==	ANSWER [[false]]	ANSWER [[false]]	
+R2K	H2 | |%2020-01-02T00:00 == [%2020-01-02, %2020-01-01T00:00]->at(0) | ==	ANSWER [[false]]	ANSWER [[false]]	
+R2K	H2 | |%2020-01-02T00:00 == [%2020-01-02T00:00, %2020-01-01T00:00]->at(0) | ==	ANSWER [[true]]	ANSWER [[true]]	
+R2K	DuckDB | |%2020-01-01T10:00 == %2020-01-01T10:00:00.000 | ==	ANSWER [[true]]	ANSWER [[true]]	
+R2K	DuckDB | |%2020-01-01T10:00:00.5 == %2020-01-01T10:00:00.500 | ==	ANSWER [[true]]	ANSWER [[true]]	
+R2K	DuckDB | |%2020-01-01T10:00:00.000 != %2020-01-01T10:00:00 | ==	ANSWER [[false]]	ANSWER [[false]]	
+R2K	DuckDB | |%2020-01-01T10:00 == %2020-01-01T11:00 | ==	ANSWER [[false]]	ANSWER [[false]]	
+R2K	DuckDB | |%2020-01-02T00:00 == [%2020-01-02, %2020-01-01T00:00]->at(0) | ==	ANSWER [[false]]	ANSWER [[false]]	
+R2K	DuckDB | |%2020-01-02T00:00 == [%2020-01-02T00:00, %2020-01-01T00:00]->at(0) | ==	ANSWER [[true]]	ANSWER [[true]]	
+R2K	SQLite | |%2020-01-01T10:00 == %2020-01-01T10:00:00.000 | ==	ANSWER [[false]]	ANSWER [[true]]	MOVED
+R2K	SQLite | |%2020-01-01T10:00:00.5 == %2020-01-01T10:00:00.500 | ==	ANSWER [[false]]	ANSWER [[true]]	MOVED
+R2K	SQLite | |%2020-01-01T10:00:00.000 != %2020-01-01T10:00:00 | ==	ANSWER [[true]]	ANSWER [[false]]	MOVED
+R2K	SQLite | |%2020-01-01T10:00 == %2020-01-01T11:00 | ==	ANSWER [[false]]	ANSWER [[false]]	
+R2K	SQLite | |%2020-01-02T00:00 == [%2020-01-02, %2020-01-01T00:00]->at(0) | ==	ANSWER [[false]]	ANSWER [[false]]	
+R2K	SQLite | |%2020-01-02T00:00 == [%2020-01-02T00:00, %2020-01-01T00:00]->at(0) | ==	ANSWER [[true]]	ANSWER [[true]]	
+R2Q	H2 | int-vs-decimal same | ==	ANSWER [[true]]	ANSWER [[true]]	
+R2Q	H2 | int-vs-decimal same | hasSameElements	ANSWER [[true]]	ANSWER [[true]]	
+R2Q	H2 | int-vs-decimal other | ==	ANSWER [[false]]	ANSWER [[false]]	
+R2Q	H2 | int-vs-decimal other | hasSameElements	ANSWER [[false]]	ANSWER [[false]]	
+R2Q	H2 | decimal two scales | ==	ANSWER [[true]]	ANSWER [[true]]	
+R2Q	H2 | decimal two scales | hasSameElements	ANSWER [[true]]	ANSWER [[true]]	
+R2Q	H2 | store decimal vs written decimal same | ==	ANSWER [[true]]	ANSWER [[true]]	
+R2Q	H2 | store decimal vs written decimal same | hasSameElements	ANSWER [[true]]	ANSWER [[true]]	
+R2Q	H2 | store decimal vs written decimal other scale | ==	ANSWER [[true]]	ANSWER [[true]]	
+R2Q	H2 | store decimal vs written decimal other scale | hasSameElements	ANSWER [[true]]	ANSWER [[true]]	
+R2Q	H2 | store decimal vs written decimal other | ==	ANSWER [[false]]	ANSWER [[false]]	
+R2Q	H2 | store decimal vs written decimal other | hasSameElements	ANSWER [[false]]	ANSWER [[false]]	
+R2Q	H2 | store decimal vs written integer | ==	ANSWER [[true]]	ANSWER [[true]]	
+R2Q	H2 | store decimal vs written integer | hasSameElements	ANSWER [[true]]	ANSWER [[true]]	
+R2Q	H2 | int-vs-float | ==	ANSWER [[false]]	ANSWER [[false]]	
+R2Q	H2 | int-vs-float | hasSameElements	ANSWER [[false]]	ANSWER [[false]]	
+R2Q	H2 | strict time same | ==	REFUSED DataError: Function "FLATTEN" not found; SQL statement: SELECT (SELECT flatten(JSON_ARRAYAGG(JSON_ARRAY(CAST("t0"."id" AS JSON), CAST("t0"."t"	REFUSED DataError: Function "FLATTEN" not found; SQL statement: SELECT (SELECT flatten(JSON_ARRAYAGG(JSON_ARRAY(CAST("t0"."id" AS JSON), CAST("t0"."t"	
+R2Q	H2 | strict time same | hasSameElements	REFUSED NotImplementedException: hasSameElements: a column of its tables has no typed comparison	REFUSED NotImplementedException: hasSameElements: a column of its tables has no typed comparison	
+R2Q	H2 | strict time other | ==	REFUSED DataError: Function "FLATTEN" not found; SQL statement: SELECT (SELECT flatten(JSON_ARRAYAGG(JSON_ARRAY(CAST("t0"."id" AS JSON), CAST("t0"."t"	REFUSED DataError: Function "FLATTEN" not found; SQL statement: SELECT (SELECT flatten(JSON_ARRAYAGG(JSON_ARRAY(CAST("t0"."id" AS JSON), CAST("t0"."t"	
+R2Q	H2 | strict time other | hasSameElements	REFUSED NotImplementedException: hasSameElements: a column of its tables has no typed comparison	REFUSED NotImplementedException: hasSameElements: a column of its tables has no typed comparison	
+R2Q	H2 | variant same | ==	REFUSED DataError: Function "FLATTEN" not found; SQL statement: SELECT (SELECT flatten(JSON_ARRAYAGG(JSON_ARRAY(CAST("t0"."id" AS JSON), CAST("t0"."v"	REFUSED DataError: Function "FLATTEN" not found; SQL statement: SELECT (SELECT flatten(JSON_ARRAYAGG(JSON_ARRAY(CAST("t0"."id" AS JSON), CAST("t0"."v"	
+R2Q	H2 | variant same | hasSameElements	REFUSED NotImplementedException: hasSameElements: a column of its tables has no typed comparison	REFUSED NotImplementedException: hasSameElements: a column of its tables has no typed comparison	
+R2Q	H2 | number same | ==	ANSWER [[true]]	ANSWER [[true]]	
+R2Q	H2 | number same | hasSameElements	ANSWER [[true]]	ANSWER [[true]]	
+R2Q	H2 | number int vs float | ==	ANSWER [[false]]	ANSWER [[false]]	
+R2Q	H2 | number int vs float | hasSameElements	ANSWER [[false]]	ANSWER [[false]]	
+R2Q	H2 | any same | ==	ANSWER [[true]]	ANSWER [[true]]	
+R2Q	H2 | any same | hasSameElements	ANSWER [[true]]	ANSWER [[true]]	
+R2Q	H2 | abstract date same | ==	REFUSED DataError: Function "FLATTEN" not found; SQL statement: SELECT (SELECT flatten(JSON_ARRAYAGG(JSON_ARRAY(CAST("t3"."id" AS JSON), CAST("t3"."d"	REFUSED DataError: Function "FLATTEN" not found; SQL statement: SELECT (SELECT flatten(JSON_ARRAYAGG(JSON_ARRAY(CAST("t3"."id" AS JSON), CAST("t3"."d"	
+R2Q	H2 | abstract date same | hasSameElements	REFUSED NotImplementedException: hasSameElements: a column of its tables has no typed comparison	REFUSED NotImplementedException: hasSameElements: a column of its tables has no typed comparison	
+R2Q	H2 | hour date-time same | ==	ANSWER [[true]]	ANSWER [[true]]	
+R2Q	H2 | hour date-time same | hasSameElements	ANSWER [[true]]	ANSWER [[true]]	
+R2Q	H2 | date-time two precisions | ==	ANSWER [[true]]	ANSWER [[true]]	
+R2Q	H2 | date-time two precisions | hasSameElements	ANSWER [[true]]	ANSWER [[true]]	
+R2Q	H2 | date-time other | ==	ANSWER [[false]]	ANSWER [[false]]	
+R2Q	H2 | date-time other | hasSameElements	ANSWER [[false]]	ANSWER [[false]]	
+R2Q	H2 | day same | ==	ANSWER [[true]]	ANSWER [[true]]	
+R2Q	H2 | day same | hasSameElements	ANSWER [[true]]	ANSWER [[true]]	
+R2Q	H2 | nil vs nil | ==	ANSWER [[true]]	ANSWER [[true]]	
+R2Q	H2 | nil vs nil | hasSameElements	ANSWER [[true]]	ANSWER [[true]]	
+R2Q	H2 | nil vs integer | ==	ANSWER [[false]]	ANSWER [[false]]	
+R2Q	H2 | nil vs integer | hasSameElements	ANSWER [[false]]	ANSWER [[false]]	
+R2Q	H2 | store string vs written string | ==	ANSWER [[true]]	ANSWER [[true]]	
+R2Q	H2 | store string vs written string | hasSameElements	ANSWER [[true]]	ANSWER [[true]]	
+R2Q	H2 | store string vs written integer | ==	ANSWER [[false]]	ANSWER [[false]]	
+R2Q	H2 | store string vs written integer | hasSameElements	ANSWER [[false]]	ANSWER [[false]]	
+R2Q	DuckDB | int-vs-decimal same | ==	ANSWER [[true]]	ANSWER [[true]]	
+R2Q	DuckDB | int-vs-decimal same | hasSameElements	ANSWER [[true]]	ANSWER [[true]]	
+R2Q	DuckDB | int-vs-decimal other | ==	ANSWER [[false]]	ANSWER [[false]]	
+R2Q	DuckDB | int-vs-decimal other | hasSameElements	ANSWER [[false]]	ANSWER [[false]]	
+R2Q	DuckDB | decimal two scales | ==	ANSWER [[true]]	ANSWER [[true]]	
+R2Q	DuckDB | decimal two scales | hasSameElements	ANSWER [[true]]	ANSWER [[true]]	
+R2Q	DuckDB | store decimal vs written decimal same | ==	ANSWER [[true]]	ANSWER [[true]]	
+R2Q	DuckDB | store decimal vs written decimal same | hasSameElements	ANSWER [[true]]	ANSWER [[true]]	
+R2Q	DuckDB | store decimal vs written decimal other scale | ==	ANSWER [[true]]	ANSWER [[true]]	
+R2Q	DuckDB | store decimal vs written decimal other scale | hasSameElements	ANSWER [[true]]	ANSWER [[true]]	
+R2Q	DuckDB | store decimal vs written decimal other | ==	ANSWER [[false]]	ANSWER [[false]]	
+R2Q	DuckDB | store decimal vs written decimal other | hasSameElements	ANSWER [[false]]	ANSWER [[false]]	
+R2Q	DuckDB | store decimal vs written integer | ==	ANSWER [[true]]	ANSWER [[true]]	
+R2Q	DuckDB | store decimal vs written integer | hasSameElements	ANSWER [[true]]	ANSWER [[true]]	
+R2Q	DuckDB | int-vs-float | ==	ANSWER [[false]]	ANSWER [[false]]	
+R2Q	DuckDB | int-vs-float | hasSameElements	ANSWER [[false]]	ANSWER [[false]]	
+R2Q	DuckDB | strict time same | ==	ANSWER [[true]]	ANSWER [[true]]	
+R2Q	DuckDB | strict time same | hasSameElements	REFUSED NotImplementedException: hasSameElements: a column of its tables has no typed comparison	REFUSED NotImplementedException: hasSameElements: a column of its tables has no typed comparison	
+R2Q	DuckDB | strict time other | ==	ANSWER [[false]]	ANSWER [[false]]	
+R2Q	DuckDB | strict time other | hasSameElements	REFUSED NotImplementedException: hasSameElements: a column of its tables has no typed comparison	REFUSED NotImplementedException: hasSameElements: a column of its tables has no typed comparison	
+R2Q	DuckDB | variant same | ==	ANSWER [[true]]	ANSWER [[true]]	
+R2Q	DuckDB | variant same | hasSameElements	REFUSED NotImplementedException: hasSameElements: a column of its tables has no typed comparison	REFUSED NotImplementedException: hasSameElements: a column of its tables has no typed comparison	
+R2Q	DuckDB | number same | ==	ANSWER [[true]]	ANSWER [[true]]	
+R2Q	DuckDB | number same | hasSameElements	ANSWER [[true]]	ANSWER [[true]]	
+R2Q	DuckDB | number int vs float | ==	ANSWER [[false]]	ANSWER [[false]]	
+R2Q	DuckDB | number int vs float | hasSameElements	ANSWER [[false]]	ANSWER [[false]]	
+R2Q	DuckDB | any same | ==	ANSWER [[true]]	ANSWER [[true]]	
+R2Q	DuckDB | any same | hasSameElements	ANSWER [[true]]	ANSWER [[true]]	
+R2Q	DuckDB | abstract date same | ==	ANSWER [[true]]	ANSWER [[true]]	
+R2Q	DuckDB | abstract date same | hasSameElements	REFUSED NotImplementedException: hasSameElements: a column of its tables has no typed comparison	REFUSED NotImplementedException: hasSameElements: a column of its tables has no typed comparison	
+R2Q	DuckDB | hour date-time same | ==	ANSWER [[true]]	ANSWER [[true]]	
+R2Q	DuckDB | hour date-time same | hasSameElements	ANSWER [[true]]	ANSWER [[true]]	
+R2Q	DuckDB | date-time two precisions | ==	ANSWER [[true]]	ANSWER [[true]]	
+R2Q	DuckDB | date-time two precisions | hasSameElements	ANSWER [[true]]	ANSWER [[true]]	
+R2Q	DuckDB | date-time other | ==	ANSWER [[false]]	ANSWER [[false]]	
+R2Q	DuckDB | date-time other | hasSameElements	ANSWER [[false]]	ANSWER [[false]]	
+R2Q	DuckDB | day same | ==	ANSWER [[true]]	ANSWER [[true]]	
+R2Q	DuckDB | day same | hasSameElements	ANSWER [[true]]	ANSWER [[true]]	
+R2Q	DuckDB | nil vs nil | ==	ANSWER [[true]]	ANSWER [[true]]	
+R2Q	DuckDB | nil vs nil | hasSameElements	ANSWER [[true]]	ANSWER [[true]]	
+R2Q	DuckDB | nil vs integer | ==	ANSWER [[false]]	ANSWER [[false]]	
+R2Q	DuckDB | nil vs integer | hasSameElements	ANSWER [[false]]	ANSWER [[false]]	
+R2Q	DuckDB | store string vs written string | ==	ANSWER [[true]]	ANSWER [[true]]	
+R2Q	DuckDB | store string vs written string | hasSameElements	ANSWER [[true]]	ANSWER [[true]]	
+R2Q	DuckDB | store string vs written integer | ==	ANSWER [[false]]	ANSWER [[false]]	
+R2Q	DuckDB | store string vs written integer | hasSameElements	ANSWER [[false]]	ANSWER [[false]]	
+R2Q	SQLite | int-vs-decimal same | ==	ANSWER [[true]]	ANSWER [[true]]	
+R2Q	SQLite | int-vs-decimal same | hasSameElements	ANSWER [[true]]	ANSWER [[true]]	
+R2Q	SQLite | int-vs-decimal other | ==	ANSWER [[false]]	ANSWER [[false]]	
+R2Q	SQLite | int-vs-decimal other | hasSameElements	ANSWER [[false]]	ANSWER [[false]]	
+R2Q	SQLite | decimal two scales | ==	ANSWER [[true]]	ANSWER [[true]]	
+R2Q	SQLite | decimal two scales | hasSameElements	ANSWER [[true]]	ANSWER [[true]]	
+R2Q	SQLite | store decimal vs written decimal same | ==	ANSWER [[true]]	ANSWER [[true]]	
+R2Q	SQLite | store decimal vs written decimal same | hasSameElements	ANSWER [[true]]	ANSWER [[true]]	
+R2Q	SQLite | store decimal vs written decimal other scale | ==	ANSWER [[true]]	ANSWER [[true]]	
+R2Q	SQLite | store decimal vs written decimal other scale | hasSameElements	ANSWER [[true]]	ANSWER [[true]]	
+R2Q	SQLite | store decimal vs written decimal other | ==	ANSWER [[false]]	ANSWER [[false]]	
+R2Q	SQLite | store decimal vs written decimal other | hasSameElements	ANSWER [[false]]	ANSWER [[false]]	
+R2Q	SQLite | store decimal vs written integer | ==	ANSWER [[true]]	ANSWER [[true]]	
+R2Q	SQLite | store decimal vs written integer | hasSameElements	ANSWER [[true]]	ANSWER [[true]]	
+R2Q	SQLite | int-vs-float | ==	ANSWER [[false]]	ANSWER [[false]]	
+R2Q	SQLite | int-vs-float | hasSameElements	ANSWER [[false]]	ANSWER [[false]]	
+R2Q	SQLite | strict time same | ==	ANSWER [[true]]	ANSWER [[true]]	
+R2Q	SQLite | strict time same | hasSameElements	REFUSED NotImplementedException: hasSameElements: a column of its tables has no typed comparison	REFUSED NotImplementedException: hasSameElements: a column of its tables has no typed comparison	
+R2Q	SQLite | strict time other | ==	ANSWER [[false]]	ANSWER [[false]]	
+R2Q	SQLite | strict time other | hasSameElements	REFUSED NotImplementedException: hasSameElements: a column of its tables has no typed comparison	REFUSED NotImplementedException: hasSameElements: a column of its tables has no typed comparison	
+R2Q	SQLite | variant same | ==	ANSWER [[true]]	ANSWER [[true]]	
+R2Q	SQLite | variant same | hasSameElements	REFUSED NotImplementedException: hasSameElements: a column of its tables has no typed comparison	REFUSED NotImplementedException: hasSameElements: a column of its tables has no typed comparison	
+R2Q	SQLite | number same | ==	ANSWER [[true]]	ANSWER [[true]]	
+R2Q	SQLite | number same | hasSameElements	ANSWER [[true]]	ANSWER [[true]]	
+R2Q	SQLite | number int vs float | ==	ANSWER [[false]]	ANSWER [[false]]	
+R2Q	SQLite | number int vs float | hasSameElements	ANSWER [[false]]	ANSWER [[false]]	
+R2Q	SQLite | any same | ==	ANSWER [[true]]	ANSWER [[true]]	
+R2Q	SQLite | any same | hasSameElements	ANSWER [[true]]	ANSWER [[true]]	
+R2Q	SQLite | abstract date same | ==	ANSWER [[true]]	ANSWER [[true]]	
+R2Q	SQLite | abstract date same | hasSameElements	REFUSED NotImplementedException: hasSameElements: a column of its tables has no typed comparison	REFUSED NotImplementedException: hasSameElements: a column of its tables has no typed comparison	
+R2Q	SQLite | hour date-time same | ==	ANSWER [[true]]	ANSWER [[true]]	
+R2Q	SQLite | hour date-time same | hasSameElements	ANSWER [[true]]	ANSWER [[true]]	
+R2Q	SQLite | date-time two precisions | ==	ANSWER [[false]]	ANSWER [[false]]	
+R2Q	SQLite | date-time two precisions | hasSameElements	ANSWER [[false]]	ANSWER [[false]]	
+R2Q	SQLite | date-time other | ==	ANSWER [[false]]	ANSWER [[false]]	
+R2Q	SQLite | date-time other | hasSameElements	ANSWER [[false]]	ANSWER [[false]]	
+R2Q	SQLite | day same | ==	ANSWER [[true]]	ANSWER [[true]]	
+R2Q	SQLite | day same | hasSameElements	ANSWER [[true]]	ANSWER [[true]]	
+R2Q	SQLite | nil vs nil | ==	ANSWER [[true]]	ANSWER [[true]]	
+R2Q	SQLite | nil vs nil | hasSameElements	ANSWER [[true]]	ANSWER [[true]]	
+R2Q	SQLite | nil vs integer | ==	ANSWER [[false]]	ANSWER [[false]]	
+R2Q	SQLite | nil vs integer | hasSameElements	ANSWER [[false]]	ANSWER [[false]]	
+R2Q	SQLite | store string vs written string | ==	ANSWER [[true]]	ANSWER [[true]]	
+R2Q	SQLite | store string vs written string | hasSameElements	ANSWER [[true]]	ANSWER [[true]]	
+R2Q	SQLite | store string vs written integer | ==	ANSWER [[false]]	ANSWER [[false]]	
+R2Q	SQLite | store string vs written integer | hasSameElements	ANSWER [[false]]	ANSWER [[false]]	
+R2KA	H2 | {|assertEquals(%2020-01-01T10:00:00.000+0000, %2020-01-01T10:00:00+0000)} | HOST	pass	pass	
+R2KA	H2 | {|assertEquals(%2020-01-01T10:00:00.000+0000, %2020-01-01T10:00:00+0000)} | DATABASE	pass	pass	
+R2KA	H2 | {|assertEquals(%2020-01-01T10:00:00.5, %2020-01-01T10:00:00.500)} | HOST	pass	pass	
+R2KA	H2 | {|assertEquals(%2020-01-01T10:00:00.5, %2020-01-01T10:00:00.500)} | DATABASE	pass	pass	
+R2KA	H2 | {|assertEquals(%2020-01-01T10:00:00, [%2020-01-01T10:00:00.000, %2020-01-01T11:00:00]->at(0))} | HOST	pass	pass	
+R2KA	H2 | {|assertEquals(%2020-01-01T10:00:00, [%2020-01-01T10:00:00.000, %2020-01-01T11:00:00]->at(0))} | DATABASE	pass	pass	
+R2KA	H2 | {|assertNotEquals(%2020-01-01T10:00:00.000, %2020-01-01T10:00:00)} | HOST	AssertFailed: 2020-01-01T10:00:00.000000000Z should not equal 2020-01-01T10:00:00.000000000Z	AssertFailed: 2020-01-01T10:00:00.000000000Z should not equal 2020-01-01T10:00:00.000000000Z	
+R2KA	H2 | {|assertNotEquals(%2020-01-01T10:00:00.000, %2020-01-01T10:00:00)} | DATABASE	AssertFailed: 2020-01-01T10:00:00.000000000Z should not equal 2020-01-01T10:00:00.000000000Z	AssertFailed: 2020-01-01T10:00:00.000000000Z should not equal 2020-01-01T10:00:00.000000000Z	
+R2KA	H2 | {|assertEquals(%2020-01-01T10:00:00.5, [%2019-01, %2020-01-01T10:00:00.500]->at(1))} | HOST	pass	pass	
+R2KA	H2 | {|assertEquals(%2020-01-01T10:00:00.5, [%2019-01, %2020-01-01T10:00:00.500]->at(1))} | DATABASE	pass	pass	
+R2KA	H2 | {|assertEquals(%2407-05-19T19:15:12, %2407-05-19T19:15:12.000)} | HOST	pass	pass	
+R2KA	H2 | {|assertEquals(%2407-05-19T19:15:12, %2407-05-19T19:15:12.000)} | DATABASE	pass	pass	
+R2KA	H2 | {|assertEquals(%25489-01-01T10:00:00, %25489-01-01T10:00:00.000)} | HOST	pass	pass	
+R2KA	H2 | {|assertEquals(%25489-01-01T10:00:00, %25489-01-01T10:00:00.000)} | DATABASE	pass	pass	
+R2KA	H2 | {|assertEquals(%2020-01-01T10:00:00.123456789, [%2019-01-01, %2020-01-01T10:00:00.123456789]->max())} | HOST	DialectCapability: LIST_POSITION reached a dialect without a list encoding	DialectCapability: LIST_POSITION reached a dialect without a list encoding	
+R2KA	H2 | {|assertEquals(%2020-01-01T10:00:00.123456789, [%2019-01-01, %2020-01-01T10:00:00.123456789]->max())} | DATABASE	DialectCapability: LIST_POSITION reached a dialect without a list encoding	DialectCapability: LIST_POSITION reached a dialect without a list encoding	
+R2KA	H2 | {|assertEquals(%2020-01-01T10:00, [%2019-01-01, %2020-01-01T10:00:00]->max())} | HOST	DialectCapability: LIST_POSITION reached a dialect without a list encoding	DialectCapability: LIST_POSITION reached a dialect without a list encoding	
+R2KA	H2 | {|assertEquals(%2020-01-01T10:00, [%2019-01-01, %2020-01-01T10:00:00]->max())} | DATABASE	DialectCapability: LIST_POSITION reached a dialect without a list encoding	DialectCapability: LIST_POSITION reached a dialect without a list encoding	
+R2KA	H2 | {|assertEquals(%2020-01-02T00:00, [%2020-01-02, %2020-01-01T00:00]->at(0))} | HOST	AssertFailed: expected: 2020-01-02T00:00:00.000000000Z, actual: 2020-01-02	AssertFailed: expected: 2020-01-02T00:00:00.000000000Z, actual: 2020-01-02	
+R2KA	H2 | {|assertEquals(%2020-01-02T00:00, [%2020-01-02, %2020-01-01T00:00]->at(0))} | DATABASE	AssertFailed: expected: 2020-01-02T00:00:00.000000000Z, actual: 2020-01-02	AssertFailed: expected: 2020-01-02T00:00:00.000000000Z, actual: 2020-01-02	
+R2KA	DuckDB | {|assertEquals(%2020-01-01T10:00:00.000+0000, %2020-01-01T10:00:00+0000)} | HOST	pass	pass	
+R2KA	DuckDB | {|assertEquals(%2020-01-01T10:00:00.000+0000, %2020-01-01T10:00:00+0000)} | DATABASE	pass	pass	
+R2KA	DuckDB | {|assertEquals(%2020-01-01T10:00:00.5, %2020-01-01T10:00:00.500)} | HOST	pass	pass	
+R2KA	DuckDB | {|assertEquals(%2020-01-01T10:00:00.5, %2020-01-01T10:00:00.500)} | DATABASE	pass	pass	
+R2KA	DuckDB | {|assertEquals(%2020-01-01T10:00:00, [%2020-01-01T10:00:00.000, %2020-01-01T11:00:00]->at(0))} | HOST	pass	pass	
+R2KA	DuckDB | {|assertEquals(%2020-01-01T10:00:00, [%2020-01-01T10:00:00.000, %2020-01-01T11:00:00]->at(0))} | DATABASE	pass	pass	
+R2KA	DuckDB | {|assertNotEquals(%2020-01-01T10:00:00.000, %2020-01-01T10:00:00)} | HOST	AssertFailed: 2020-01-01T10:00:00.000000000Z should not equal 2020-01-01T10:00:00.000000000Z	AssertFailed: 2020-01-01T10:00:00.000000000Z should not equal 2020-01-01T10:00:00.000000000Z	
+R2KA	DuckDB | {|assertNotEquals(%2020-01-01T10:00:00.000, %2020-01-01T10:00:00)} | DATABASE	AssertFailed: 2020-01-01T10:00:00.000000000Z should not equal 2020-01-01T10:00:00.000000000Z	AssertFailed: 2020-01-01T10:00:00.000000000Z should not equal 2020-01-01T10:00:00.000000000Z	
+R2KA	DuckDB | {|assertEquals(%2020-01-01T10:00:00.5, [%2019-01, %2020-01-01T10:00:00.500]->at(1))} | HOST	pass	pass	
+R2KA	DuckDB | {|assertEquals(%2020-01-01T10:00:00.5, [%2019-01, %2020-01-01T10:00:00.500]->at(1))} | DATABASE	pass	pass	
+R2KA	DuckDB | {|assertEquals(%2407-05-19T19:15:12, %2407-05-19T19:15:12.000)} | HOST	pass	pass	
+R2KA	DuckDB | {|assertEquals(%2407-05-19T19:15:12, %2407-05-19T19:15:12.000)} | DATABASE	pass	pass	
+R2KA	DuckDB | {|assertEquals(%25489-01-01T10:00:00, %25489-01-01T10:00:00.000)} | HOST	pass	pass	
+R2KA	DuckDB | {|assertEquals(%25489-01-01T10:00:00, %25489-01-01T10:00:00.000)} | DATABASE	pass	pass	
+R2KA	DuckDB | {|assertEquals(%2020-01-01T10:00:00.123456789, [%2019-01-01, %2020-01-01T10:00:00.123456789]->max())} | HOST	pass	pass	
+R2KA	DuckDB | {|assertEquals(%2020-01-01T10:00:00.123456789, [%2019-01-01, %2020-01-01T10:00:00.123456789]->max())} | DATABASE	pass	pass	
+R2KA	DuckDB | {|assertEquals(%2020-01-01T10:00, [%2019-01-01, %2020-01-01T10:00:00]->max())} | HOST	pass	pass	
+R2KA	DuckDB | {|assertEquals(%2020-01-01T10:00, [%2019-01-01, %2020-01-01T10:00:00]->max())} | DATABASE	pass	pass	
+R2KA	DuckDB | {|assertEquals(%2020-01-02T00:00, [%2020-01-02, %2020-01-01T00:00]->at(0))} | HOST	AssertFailed: expected: 2020-01-02T00:00:00.000000000Z, actual: 2020-01-02	AssertFailed: expected: 2020-01-02T00:00:00.000000000Z, actual: 2020-01-02	
+R2KA	DuckDB | {|assertEquals(%2020-01-02T00:00, [%2020-01-02, %2020-01-01T00:00]->at(0))} | DATABASE	AssertFailed: expected: 2020-01-02T00:00:00.000000000Z, actual: 2020-01-02	AssertFailed: expected: 2020-01-02T00:00:00.000000000Z, actual: 2020-01-02	
+R2KA	SQLite | {|assertEquals(%2020-01-01T10:00:00.000+0000, %2020-01-01T10:00:00+0000)} | HOST	pass	pass	
+R2KA	SQLite | {|assertEquals(%2020-01-01T10:00:00.000+0000, %2020-01-01T10:00:00+0000)} | DATABASE	pass	pass	
+R2KA	SQLite | {|assertEquals(%2020-01-01T10:00:00.5, %2020-01-01T10:00:00.500)} | HOST	pass	pass	
+R2KA	SQLite | {|assertEquals(%2020-01-01T10:00:00.5, %2020-01-01T10:00:00.500)} | DATABASE	pass	pass	
+R2KA	SQLite | {|assertEquals(%2020-01-01T10:00:00, [%2020-01-01T10:00:00.000, %2020-01-01T11:00:00]->at(0))} | HOST	pass	pass	
+R2KA	SQLite | {|assertEquals(%2020-01-01T10:00:00, [%2020-01-01T10:00:00.000, %2020-01-01T11:00:00]->at(0))} | DATABASE	pass	pass	
+R2KA	SQLite | {|assertNotEquals(%2020-01-01T10:00:00.000, %2020-01-01T10:00:00)} | HOST	AssertFailed: 2020-01-01T10:00:00.000000000Z should not equal 2020-01-01T10:00:00.000000000Z	AssertFailed: 2020-01-01T10:00:00.000000000Z should not equal 2020-01-01T10:00:00.000000000Z	
+R2KA	SQLite | {|assertNotEquals(%2020-01-01T10:00:00.000, %2020-01-01T10:00:00)} | DATABASE	AssertFailed: 2020-01-01T10:00:00.000000000Z should not equal 2020-01-01T10:00:00.000000000Z	AssertFailed: 2020-01-01T10:00:00.000000000Z should not equal 2020-01-01T10:00:00.000000000Z	
+R2KA	SQLite | {|assertEquals(%2020-01-01T10:00:00.5, [%2019-01, %2020-01-01T10:00:00.500]->at(1))} | HOST	pass	pass	
+R2KA	SQLite | {|assertEquals(%2020-01-01T10:00:00.5, [%2019-01, %2020-01-01T10:00:00.500]->at(1))} | DATABASE	pass	pass	
+R2KA	SQLite | {|assertEquals(%2407-05-19T19:15:12, %2407-05-19T19:15:12.000)} | HOST	pass	pass	
+R2KA	SQLite | {|assertEquals(%2407-05-19T19:15:12, %2407-05-19T19:15:12.000)} | DATABASE	pass	pass	
+R2KA	SQLite | {|assertEquals(%25489-01-01T10:00:00, %25489-01-01T10:00:00.000)} | HOST	pass	pass	
+R2KA	SQLite | {|assertEquals(%25489-01-01T10:00:00, %25489-01-01T10:00:00.000)} | DATABASE	pass	pass	
+R2KA	SQLite | {|assertEquals(%2020-01-01T10:00:00.123456789, [%2019-01-01, %2020-01-01T10:00:00.123456789]->max())} | HOST	pass	pass	
+R2KA	SQLite | {|assertEquals(%2020-01-01T10:00:00.123456789, [%2019-01-01, %2020-01-01T10:00:00.123456789]->max())} | DATABASE	AssertFailed: expected: 2020-01-01T10:00:00.123456789Z (DateTime, subsecond), actual: 2020-01-01T10:00:00.123456789Z (DateTime, subsecond)	pass	MOVED
+R2KA	SQLite | {|assertEquals(%2020-01-01T10:00, [%2019-01-01, %2020-01-01T10:00:00]->max())} | HOST	pass	pass	
+R2KA	SQLite | {|assertEquals(%2020-01-01T10:00, [%2019-01-01, %2020-01-01T10:00:00]->max())} | DATABASE	AssertFailed: expected: 2020-01-01T10:00:00.000000000Z (DateTime, minute), actual: 2020-01-01T10:00:00.000000000Z (DateTime, second)	pass	MOVED
+R2KA	SQLite | {|assertEquals(%2020-01-02T00:00, [%2020-01-02, %2020-01-01T00:00]->at(0))} | HOST	AssertFailed: expected: 2020-01-02T00:00:00.000000000Z, actual: 2020-01-02	AssertFailed: expected: 2020-01-02T00:00:00.000000000Z, actual: 2020-01-02	
+R2KA	SQLite | {|assertEquals(%2020-01-02T00:00, [%2020-01-02, %2020-01-01T00:00]->at(0))} | DATABASE	AssertFailed: expected: 2020-01-02T00:00:00.000000000Z, actual: 2020-01-02	AssertFailed: expected: 2020-01-02T00:00:00.000000000Z, actual: 2020-01-02	
+R2A	H2 | int-vs-decimal same | assertEquals | HOST	pass	pass	
+R2A	H2 | int-vs-decimal same | assertEquals | DATABASE	pass	pass	
+R2A	H2 | int-vs-decimal same | assertSameElements | HOST	pass	pass	
+R2A	H2 | int-vs-decimal same | assertSameElements | DATABASE	pass	pass	
+R2A	H2 | int-vs-decimal other | assertEquals | HOST	AssertFailed: expected: [[1, 2]], actual: [[1, 2.50]]	AssertFailed: expected: [[1, 2]], actual: [[1, 2.50]]	
+R2A	H2 | int-vs-decimal other | assertEquals | DATABASE	AssertFailed: expected: [[1, 2]], actual: [[1, 2.50]]	AssertFailed: expected: [[1, 2]], actual: [[1, 2.50]]	
+R2A	H2 | int-vs-decimal other | assertSameElements | HOST	AssertFailed: expected: [[1, 2]], actual: [[1, 2.50]]	AssertFailed: expected: [[1, 2]], actual: [[1, 2.50]]	
+R2A	H2 | int-vs-decimal other | assertSameElements | DATABASE	AssertFailed: expected: [[1, 2]], actual: [[1, 2.50]]	AssertFailed: expected: [[1, 2]], actual: [[1, 2.50]]	
+R2A	H2 | decimal two scales | assertEquals | HOST	pass	pass	
+R2A	H2 | decimal two scales | assertEquals | DATABASE	pass	pass	
+R2A	H2 | decimal two scales | assertSameElements | HOST	pass	pass	
+R2A	H2 | decimal two scales | assertSameElements | DATABASE	pass	pass	
+R2A	H2 | store decimal vs written decimal same | assertEquals | HOST	pass	pass	
+R2A	H2 | store decimal vs written decimal same | assertEquals | DATABASE	pass	pass	
+R2A	H2 | store decimal vs written decimal same | assertSameElements | HOST	pass	pass	
+R2A	H2 | store decimal vs written decimal same | assertSameElements | DATABASE	pass	pass	
+R2A	H2 | store decimal vs written decimal other scale | assertEquals | HOST	pass	pass	
+R2A	H2 | store decimal vs written decimal other scale | assertEquals | DATABASE	pass	pass	
+R2A	H2 | store decimal vs written decimal other scale | assertSameElements | HOST	pass	pass	
+R2A	H2 | store decimal vs written decimal other scale | assertSameElements | DATABASE	pass	pass	
+R2A	H2 | store decimal vs written decimal other | assertEquals | HOST	AssertFailed: expected: [[1, 2.00]], actual: [[1, 2.5]]	AssertFailed: expected: [[1, 2.00]], actual: [[1, 2.5]]	
+R2A	H2 | store decimal vs written decimal other | assertEquals | DATABASE	AssertFailed: expected: [[1, 2]], actual: [[1, 2.5]]	AssertFailed: expected: [[1, 2]], actual: [[1, 2.5]]	
+R2A	H2 | store decimal vs written decimal other | assertSameElements | HOST	AssertFailed: expected: [[1, 2.00]], actual: [[1, 2.5]]	AssertFailed: expected: [[1, 2.00]], actual: [[1, 2.5]]	
+R2A	H2 | store decimal vs written decimal other | assertSameElements | DATABASE	AssertFailed: expected: [[1, 2]], actual: [[1, 2.5]]	AssertFailed: expected: [[1, 2]], actual: [[1, 2.5]]	
+R2A	H2 | store decimal vs written integer | assertEquals | HOST	pass	pass	
+R2A	H2 | store decimal vs written integer | assertEquals | DATABASE	pass	pass	
+R2A	H2 | store decimal vs written integer | assertSameElements | HOST	pass	pass	
+R2A	H2 | store decimal vs written integer | assertSameElements | DATABASE	pass	pass	
+R2A	H2 | int-vs-float | assertEquals | HOST	AssertFailed: expected: [[1, 2]], actual: [[1, 2.0]]	AssertFailed: expected: [[1, 2]], actual: [[1, 2.0]]	
+R2A	H2 | int-vs-float | assertEquals | DATABASE	AssertFailed: expected: [[1, 2]], actual: [[1, 2.0]]	AssertFailed: expected: [[1, 2]], actual: [[1, 2.0]]	
+R2A	H2 | int-vs-float | assertSameElements | HOST	AssertFailed: expected: [[1, 2]], actual: [[1, 2.0]]	AssertFailed: expected: [[1, 2]], actual: [[1, 2.0]]	
+R2A	H2 | int-vs-float | assertSameElements | DATABASE	AssertFailed: expected: [[1, 2]], actual: [[1, 2.0]]	AssertFailed: expected: [[1, 2]], actual: [[1, 2.0]]	
+R2A	H2 | strict time same | assertEquals | HOST	Unjudged: unjudged in host mode: TimeWithSecond vs TimeWithSecond	Unjudged: unjudged in host mode: TimeWithSecond vs TimeWithSecond	
+R2A	H2 | strict time same | assertEquals | DATABASE	AssertFailed: assertEquals: UNJUDGED in database mode — side-e: tds-canon: unclaimed cell kind StrictTime	AssertFailed: assertEquals: UNJUDGED in database mode — side-e: tds-canon: unclaimed cell kind StrictTime	
+R2A	H2 | strict time same | assertSameElements | HOST	Unjudged: unjudged in host mode: TimeWithSecond vs TimeWithSecond	Unjudged: unjudged in host mode: TimeWithSecond vs TimeWithSecond	
+R2A	H2 | strict time same | assertSameElements | DATABASE	AssertFailed: assertSameElements: UNJUDGED in database mode — side-e: tds-canon: unclaimed cell kind StrictTime	AssertFailed: assertSameElements: UNJUDGED in database mode — side-e: tds-canon: unclaimed cell kind StrictTime	
+R2A	H2 | strict time other | assertEquals | HOST	Unjudged: unjudged in host mode: TimeWithSecond vs TimeWithSecond	Unjudged: unjudged in host mode: TimeWithSecond vs TimeWithSecond	
+R2A	H2 | strict time other | assertEquals | DATABASE	AssertFailed: assertEquals: UNJUDGED in database mode — side-e: tds-canon: unclaimed cell kind StrictTime	AssertFailed: assertEquals: UNJUDGED in database mode — side-e: tds-canon: unclaimed cell kind StrictTime	
+R2A	H2 | strict time other | assertSameElements | HOST	Unjudged: unjudged in host mode: TimeWithSecond vs TimeWithSecond	Unjudged: unjudged in host mode: TimeWithSecond vs TimeWithSecond	
+R2A	H2 | strict time other | assertSameElements | DATABASE	AssertFailed: assertSameElements: UNJUDGED in database mode — side-e: tds-canon: unclaimed cell kind StrictTime	AssertFailed: assertSameElements: UNJUDGED in database mode — side-e: tds-canon: unclaimed cell kind StrictTime	
+R2A	H2 | variant same | assertEquals | HOST	pass	pass	
+R2A	H2 | variant same | assertEquals | DATABASE	AssertFailed: assertEquals: UNJUDGED in database mode — two grids with no typed form (columns with no typed kind)	AssertFailed: assertEquals: UNJUDGED in database mode — two grids with no typed form (columns with no typed kind)	
+R2A	H2 | variant same | assertSameElements | HOST	pass	pass	
+R2A	H2 | variant same | assertSameElements | DATABASE	AssertFailed: assertSameElements: UNJUDGED in database mode — two grids with no typed form (columns with no typed kind)	AssertFailed: assertSameElements: UNJUDGED in database mode — two grids with no typed form (columns with no typed kind)	
+R2A	H2 | number same | assertEquals | HOST	pass	pass	
+R2A	H2 | number same | assertEquals | DATABASE	pass	pass	
+R2A	H2 | number same | assertSameElements | HOST	pass	pass	
+R2A	H2 | number same | assertSameElements | DATABASE	pass	pass	
+R2A	H2 | number int vs float | assertEquals | HOST	AssertFailed: expected: [[1, 1]], actual: [[1, 1.0]]	AssertFailed: expected: [[1, 1]], actual: [[1, 1.0]]	
+R2A	H2 | number int vs float | assertEquals | DATABASE	AssertFailed: expected: [[1, 1]], actual: [[1, 1.0]]	AssertFailed: expected: [[1, 1]], actual: [[1, 1.0]]	
+R2A	H2 | number int vs float | assertSameElements | HOST	AssertFailed: expected: [[1, 1]], actual: [[1, 1.0]]	AssertFailed: expected: [[1, 1]], actual: [[1, 1.0]]	
+R2A	H2 | number int vs float | assertSameElements | DATABASE	AssertFailed: expected: [[1, 1]], actual: [[1, 1.0]]	AssertFailed: expected: [[1, 1]], actual: [[1, 1.0]]	
+R2A	H2 | any same | assertEquals | HOST	pass	pass	
+R2A	H2 | any same | assertEquals | DATABASE	AssertFailed: assertEquals: UNJUDGED in database mode — side-e: tds-canon: unclaimed cell kind meta::pure::metamodel::type::Any	AssertFailed: assertEquals: UNJUDGED in database mode — side-e: tds-canon: unclaimed cell kind meta::pure::metamodel::type::Any	
+R2A	H2 | any same | assertSameElements | HOST	pass	pass	
+R2A	H2 | any same | assertSameElements | DATABASE	AssertFailed: assertSameElements: UNJUDGED in database mode — side-e: tds-canon: unclaimed cell kind meta::pure::metamodel::type::Any	AssertFailed: assertSameElements: UNJUDGED in database mode — side-e: tds-canon: unclaimed cell kind meta::pure::metamodel::type::Any	
+R2A	H2 | abstract date same | assertEquals | HOST	pass	pass	
+R2A	H2 | abstract date same | assertEquals | DATABASE	AssertFailed: assertEquals: UNJUDGED in database mode — two grids with no typed form (columns with no typed kind)	AssertFailed: assertEquals: UNJUDGED in database mode — two grids with no typed form (columns with no typed kind)	
+R2A	H2 | abstract date same | assertSameElements | HOST	pass	pass	
+R2A	H2 | abstract date same | assertSameElements | DATABASE	AssertFailed: assertSameElements: UNJUDGED in database mode — two grids with no typed form (columns with no typed kind)	AssertFailed: assertSameElements: UNJUDGED in database mode — two grids with no typed form (columns with no typed kind)	
+R2A	H2 | hour date-time same | assertEquals | HOST	pass	pass	
+R2A	H2 | hour date-time same | assertEquals | DATABASE	AssertFailed: assertEquals: UNJUDGED in database mode — two grids with no typed form (columns with no typed kind)	AssertFailed: assertEquals: UNJUDGED in database mode — two grids with no typed form (columns with no typed kind)	
+R2A	H2 | hour date-time same | assertSameElements | HOST	pass	pass	
+R2A	H2 | hour date-time same | assertSameElements | DATABASE	AssertFailed: assertSameElements: UNJUDGED in database mode — two grids with no typed form (columns with no typed kind)	AssertFailed: assertSameElements: UNJUDGED in database mode — two grids with no typed form (columns with no typed kind)	
+R2A	H2 | date-time two precisions | assertEquals | HOST	pass	pass	
+R2A	H2 | date-time two precisions | assertEquals | DATABASE	AssertFailed: assertEquals: UNJUDGED in database mode — two grids with no typed form (columns with no typed kind)	AssertFailed: assertEquals: UNJUDGED in database mode — two grids with no typed form (columns with no typed kind)	
+R2A	H2 | date-time two precisions | assertSameElements | HOST	pass	pass	
+R2A	H2 | date-time two precisions | assertSameElements | DATABASE	AssertFailed: assertSameElements: UNJUDGED in database mode — two grids with no typed form (columns with no typed kind)	AssertFailed: assertSameElements: UNJUDGED in database mode — two grids with no typed form (columns with no typed kind)	
+R2A	H2 | date-time other | assertEquals | HOST	AssertFailed: expected: [[1, 2020-01-01T10:00:00.000000000Z]], actual: [[1, 2020-01-01T11:00:00.000000000Z]]	AssertFailed: expected: [[1, 2020-01-01T10:00:00.000000000Z]], actual: [[1, 2020-01-01T11:00:00.000000000Z]]	
+R2A	H2 | date-time other | assertEquals | DATABASE	AssertFailed: assertEquals: UNJUDGED in database mode — two grids with no typed form (columns with no typed kind)	AssertFailed: assertEquals: UNJUDGED in database mode — two grids with no typed form (columns with no typed kind)	
+R2A	H2 | date-time other | assertSameElements | HOST	AssertFailed: expected: [[1, 2020-01-01T10:00:00.000000000Z]], actual: [[1, 2020-01-01T11:00:00.000000000Z]]	AssertFailed: expected: [[1, 2020-01-01T10:00:00.000000000Z]], actual: [[1, 2020-01-01T11:00:00.000000000Z]]	
+R2A	H2 | date-time other | assertSameElements | DATABASE	AssertFailed: assertSameElements: UNJUDGED in database mode — two grids with no typed form (columns with no typed kind)	AssertFailed: assertSameElements: UNJUDGED in database mode — two grids with no typed form (columns with no typed kind)	
+R2A	H2 | day same | assertEquals | HOST	pass	pass	
+R2A	H2 | day same | assertEquals | DATABASE	pass	pass	
+R2A	H2 | day same | assertSameElements | HOST	pass	pass	
+R2A	H2 | day same | assertSameElements | DATABASE	pass	pass	
+R2A	H2 | nil vs nil | assertEquals | HOST	pass	pass	
+R2A	H2 | nil vs nil | assertEquals | DATABASE	AssertFailed: assertEquals: UNJUDGED in database mode — side-e: tds-canon: unclaimed cell kind meta::pure::metamodel::type::Nil	AssertFailed: assertEquals: UNJUDGED in database mode — side-e: tds-canon: unclaimed cell kind meta::pure::metamodel::type::Nil	
+R2A	H2 | nil vs nil | assertSameElements | HOST	pass	pass	
+R2A	H2 | nil vs nil | assertSameElements | DATABASE	AssertFailed: assertSameElements: UNJUDGED in database mode — side-e: tds-canon: unclaimed cell kind meta::pure::metamodel::type::Nil	AssertFailed: assertSameElements: UNJUDGED in database mode — side-e: tds-canon: unclaimed cell kind meta::pure::metamodel::type::Nil	
+R2A	H2 | nil vs integer | assertEquals | HOST	AssertFailed: expected: [[1, []]], actual: [[1, 1]]	AssertFailed: expected: [[1, []]], actual: [[1, 1]]	
+R2A	H2 | nil vs integer | assertEquals | DATABASE	AssertFailed: assertEquals: UNJUDGED in database mode — side-e: tds-canon: unclaimed cell kind meta::pure::metamodel::type::Nil	AssertFailed: assertEquals: UNJUDGED in database mode — side-e: tds-canon: unclaimed cell kind meta::pure::metamodel::type::Nil	
+R2A	H2 | nil vs integer | assertSameElements | HOST	AssertFailed: expected: [[1, []]], actual: [[1, 1]]	AssertFailed: expected: [[1, []]], actual: [[1, 1]]	
+R2A	H2 | nil vs integer | assertSameElements | DATABASE	AssertFailed: assertSameElements: UNJUDGED in database mode — side-e: tds-canon: unclaimed cell kind meta::pure::metamodel::type::Nil	AssertFailed: assertSameElements: UNJUDGED in database mode — side-e: tds-canon: unclaimed cell kind meta::pure::metamodel::type::Nil	
+R2A	H2 | store string vs written string | assertEquals | HOST	pass	pass	
+R2A	H2 | store string vs written string | assertEquals | DATABASE	pass	pass	
+R2A	H2 | store string vs written string | assertSameElements | HOST	pass	pass	
+R2A	H2 | store string vs written string | assertSameElements | DATABASE	pass	pass	
+R2A	H2 | store string vs written integer | assertEquals | HOST	AssertFailed: expected: [[1, "a"]], actual: [[1, 1]]	AssertFailed: expected: [[1, "a"]], actual: [[1, 1]]	
+R2A	H2 | store string vs written integer | assertEquals | DATABASE	AssertFailed: expected: [[1, "a"]], actual: [[1, 1]]	AssertFailed: expected: [[1, "a"]], actual: [[1, 1]]	
+R2A	H2 | store string vs written integer | assertSameElements | HOST	AssertFailed: expected: [[1, "a"]], actual: [[1, 1]]	AssertFailed: expected: [[1, "a"]], actual: [[1, 1]]	
+R2A	H2 | store string vs written integer | assertSameElements | DATABASE	AssertFailed: expected: [[1, "a"]], actual: [[1, 1]]	AssertFailed: expected: [[1, "a"]], actual: [[1, 1]]	
+R2A	DuckDB | int-vs-decimal same | assertEquals | HOST	pass	pass	
+R2A	DuckDB | int-vs-decimal same | assertEquals | DATABASE	pass	pass	
+R2A	DuckDB | int-vs-decimal same | assertSameElements | HOST	pass	pass	
+R2A	DuckDB | int-vs-decimal same | assertSameElements | DATABASE	pass	pass	
+R2A	DuckDB | int-vs-decimal other | assertEquals | HOST	AssertFailed: expected: [[1, 2]], actual: [[1, 2.50]]	AssertFailed: expected: [[1, 2]], actual: [[1, 2.50]]	
+R2A	DuckDB | int-vs-decimal other | assertEquals | DATABASE	AssertFailed: expected: [[1, 2]], actual: [[1, 2.50]]	AssertFailed: expected: [[1, 2]], actual: [[1, 2.50]]	
+R2A	DuckDB | int-vs-decimal other | assertSameElements | HOST	AssertFailed: expected: [[1, 2]], actual: [[1, 2.50]]	AssertFailed: expected: [[1, 2]], actual: [[1, 2.50]]	
+R2A	DuckDB | int-vs-decimal other | assertSameElements | DATABASE	AssertFailed: expected: [[1, 2]], actual: [[1, 2.50]]	AssertFailed: expected: [[1, 2]], actual: [[1, 2.50]]	
+R2A	DuckDB | decimal two scales | assertEquals | HOST	pass	pass	
+R2A	DuckDB | decimal two scales | assertEquals | DATABASE	pass	pass	
+R2A	DuckDB | decimal two scales | assertSameElements | HOST	pass	pass	
+R2A	DuckDB | decimal two scales | assertSameElements | DATABASE	pass	pass	
+R2A	DuckDB | store decimal vs written decimal same | assertEquals | HOST	pass	pass	
+R2A	DuckDB | store decimal vs written decimal same | assertEquals | DATABASE	pass	pass	
+R2A	DuckDB | store decimal vs written decimal same | assertSameElements | HOST	pass	pass	
+R2A	DuckDB | store decimal vs written decimal same | assertSameElements | DATABASE	pass	pass	
+R2A	DuckDB | store decimal vs written decimal other scale | assertEquals | HOST	pass	pass	
+R2A	DuckDB | store decimal vs written decimal other scale | assertEquals | DATABASE	pass	pass	
+R2A	DuckDB | store decimal vs written decimal other scale | assertSameElements | HOST	pass	pass	
+R2A	DuckDB | store decimal vs written decimal other scale | assertSameElements | DATABASE	pass	pass	
+R2A	DuckDB | store decimal vs written decimal other | assertEquals | HOST	AssertFailed: expected: [[1, 2.00]], actual: [[1, 2.5]]	AssertFailed: expected: [[1, 2.00]], actual: [[1, 2.5]]	
+R2A	DuckDB | store decimal vs written decimal other | assertEquals | DATABASE	AssertFailed: expected: [[1, 2]], actual: [[1, 2.5]]	AssertFailed: expected: [[1, 2]], actual: [[1, 2.5]]	
+R2A	DuckDB | store decimal vs written decimal other | assertSameElements | HOST	AssertFailed: expected: [[1, 2.00]], actual: [[1, 2.5]]	AssertFailed: expected: [[1, 2.00]], actual: [[1, 2.5]]	
+R2A	DuckDB | store decimal vs written decimal other | assertSameElements | DATABASE	AssertFailed: expected: [[1, 2]], actual: [[1, 2.5]]	AssertFailed: expected: [[1, 2]], actual: [[1, 2.5]]	
+R2A	DuckDB | store decimal vs written integer | assertEquals | HOST	pass	pass	
+R2A	DuckDB | store decimal vs written integer | assertEquals | DATABASE	pass	pass	
+R2A	DuckDB | store decimal vs written integer | assertSameElements | HOST	pass	pass	
+R2A	DuckDB | store decimal vs written integer | assertSameElements | DATABASE	pass	pass	
+R2A	DuckDB | int-vs-float | assertEquals | HOST	AssertFailed: expected: [[1, 2]], actual: [[1, 2.0]]	AssertFailed: expected: [[1, 2]], actual: [[1, 2.0]]	
+R2A	DuckDB | int-vs-float | assertEquals | DATABASE	AssertFailed: expected: [[1, 2]], actual: [[1, 2.0]]	AssertFailed: expected: [[1, 2]], actual: [[1, 2.0]]	
+R2A	DuckDB | int-vs-float | assertSameElements | HOST	AssertFailed: expected: [[1, 2]], actual: [[1, 2.0]]	AssertFailed: expected: [[1, 2]], actual: [[1, 2.0]]	
+R2A	DuckDB | int-vs-float | assertSameElements | DATABASE	AssertFailed: expected: [[1, 2]], actual: [[1, 2.0]]	AssertFailed: expected: [[1, 2]], actual: [[1, 2.0]]	
+R2A	DuckDB | strict time same | assertEquals | HOST	Unjudged: unjudged in host mode: TimeWithSecond vs TimeWithSecond	Unjudged: unjudged in host mode: TimeWithSecond vs TimeWithSecond	
+R2A	DuckDB | strict time same | assertEquals | DATABASE	AssertFailed: assertEquals: UNJUDGED in database mode — side-e: tds-canon: unclaimed cell kind StrictTime	AssertFailed: assertEquals: UNJUDGED in database mode — side-e: tds-canon: unclaimed cell kind StrictTime	
+R2A	DuckDB | strict time same | assertSameElements | HOST	Unjudged: unjudged in host mode: TimeWithSecond vs TimeWithSecond	Unjudged: unjudged in host mode: TimeWithSecond vs TimeWithSecond	
+R2A	DuckDB | strict time same | assertSameElements | DATABASE	AssertFailed: assertSameElements: UNJUDGED in database mode — side-e: tds-canon: unclaimed cell kind StrictTime	AssertFailed: assertSameElements: UNJUDGED in database mode — side-e: tds-canon: unclaimed cell kind StrictTime	
+R2A	DuckDB | strict time other | assertEquals | HOST	Unjudged: unjudged in host mode: TimeWithSecond vs TimeWithSecond	Unjudged: unjudged in host mode: TimeWithSecond vs TimeWithSecond	
+R2A	DuckDB | strict time other | assertEquals | DATABASE	AssertFailed: assertEquals: UNJUDGED in database mode — side-e: tds-canon: unclaimed cell kind StrictTime	AssertFailed: assertEquals: UNJUDGED in database mode — side-e: tds-canon: unclaimed cell kind StrictTime	
+R2A	DuckDB | strict time other | assertSameElements | HOST	Unjudged: unjudged in host mode: TimeWithSecond vs TimeWithSecond	Unjudged: unjudged in host mode: TimeWithSecond vs TimeWithSecond	
+R2A	DuckDB | strict time other | assertSameElements | DATABASE	AssertFailed: assertSameElements: UNJUDGED in database mode — side-e: tds-canon: unclaimed cell kind StrictTime	AssertFailed: assertSameElements: UNJUDGED in database mode — side-e: tds-canon: unclaimed cell kind StrictTime	
+R2A	DuckDB | variant same | assertEquals | HOST	pass	pass	
+R2A	DuckDB | variant same | assertEquals | DATABASE	AssertFailed: assertEquals: UNJUDGED in database mode — two grids with no typed form (columns with no typed kind)	AssertFailed: assertEquals: UNJUDGED in database mode — two grids with no typed form (columns with no typed kind)	
+R2A	DuckDB | variant same | assertSameElements | HOST	pass	pass	
+R2A	DuckDB | variant same | assertSameElements | DATABASE	AssertFailed: assertSameElements: UNJUDGED in database mode — two grids with no typed form (columns with no typed kind)	AssertFailed: assertSameElements: UNJUDGED in database mode — two grids with no typed form (columns with no typed kind)	
+R2A	DuckDB | number same | assertEquals | HOST	pass	pass	
+R2A	DuckDB | number same | assertEquals | DATABASE	pass	pass	
+R2A	DuckDB | number same | assertSameElements | HOST	pass	pass	
+R2A	DuckDB | number same | assertSameElements | DATABASE	pass	pass	
+R2A	DuckDB | number int vs float | assertEquals | HOST	AssertFailed: expected: [[1, 1]], actual: [[1, 1.0]]	AssertFailed: expected: [[1, 1]], actual: [[1, 1.0]]	
+R2A	DuckDB | number int vs float | assertEquals | DATABASE	AssertFailed: expected: [[1, 1]], actual: [[1, 1.0]]	AssertFailed: expected: [[1, 1]], actual: [[1, 1.0]]	
+R2A	DuckDB | number int vs float | assertSameElements | HOST	AssertFailed: expected: [[1, 1]], actual: [[1, 1.0]]	AssertFailed: expected: [[1, 1]], actual: [[1, 1.0]]	
+R2A	DuckDB | number int vs float | assertSameElements | DATABASE	AssertFailed: expected: [[1, 1]], actual: [[1, 1.0]]	AssertFailed: expected: [[1, 1]], actual: [[1, 1.0]]	
+R2A	DuckDB | any same | assertEquals | HOST	pass	pass	
+R2A	DuckDB | any same | assertEquals | DATABASE	AssertFailed: assertEquals: UNJUDGED in database mode — side-e: tds-canon: unclaimed cell kind meta::pure::metamodel::type::Any	AssertFailed: assertEquals: UNJUDGED in database mode — side-e: tds-canon: unclaimed cell kind meta::pure::metamodel::type::Any	
+R2A	DuckDB | any same | assertSameElements | HOST	pass	pass	
+R2A	DuckDB | any same | assertSameElements | DATABASE	AssertFailed: assertSameElements: UNJUDGED in database mode — side-e: tds-canon: unclaimed cell kind meta::pure::metamodel::type::Any	AssertFailed: assertSameElements: UNJUDGED in database mode — side-e: tds-canon: unclaimed cell kind meta::pure::metamodel::type::Any	
+R2A	DuckDB | abstract date same | assertEquals | HOST	pass	pass	
+R2A	DuckDB | abstract date same | assertEquals | DATABASE	AssertFailed: assertEquals: UNJUDGED in database mode — two grids with no typed form (columns with no typed kind)	AssertFailed: assertEquals: UNJUDGED in database mode — two grids with no typed form (columns with no typed kind)	
+R2A	DuckDB | abstract date same | assertSameElements | HOST	pass	pass	
+R2A	DuckDB | abstract date same | assertSameElements | DATABASE	AssertFailed: assertSameElements: UNJUDGED in database mode — two grids with no typed form (columns with no typed kind)	AssertFailed: assertSameElements: UNJUDGED in database mode — two grids with no typed form (columns with no typed kind)	
+R2A	DuckDB | hour date-time same | assertEquals | HOST	pass	pass	
+R2A	DuckDB | hour date-time same | assertEquals | DATABASE	AssertFailed: assertEquals: UNJUDGED in database mode — two grids with no typed form (columns with no typed kind)	AssertFailed: assertEquals: UNJUDGED in database mode — two grids with no typed form (columns with no typed kind)	
+R2A	DuckDB | hour date-time same | assertSameElements | HOST	pass	pass	
+R2A	DuckDB | hour date-time same | assertSameElements | DATABASE	AssertFailed: assertSameElements: UNJUDGED in database mode — two grids with no typed form (columns with no typed kind)	AssertFailed: assertSameElements: UNJUDGED in database mode — two grids with no typed form (columns with no typed kind)	
+R2A	DuckDB | date-time two precisions | assertEquals | HOST	pass	pass	
+R2A	DuckDB | date-time two precisions | assertEquals | DATABASE	AssertFailed: assertEquals: UNJUDGED in database mode — two grids with no typed form (columns with no typed kind)	AssertFailed: assertEquals: UNJUDGED in database mode — two grids with no typed form (columns with no typed kind)	
+R2A	DuckDB | date-time two precisions | assertSameElements | HOST	pass	pass	
+R2A	DuckDB | date-time two precisions | assertSameElements | DATABASE	AssertFailed: assertSameElements: UNJUDGED in database mode — two grids with no typed form (columns with no typed kind)	AssertFailed: assertSameElements: UNJUDGED in database mode — two grids with no typed form (columns with no typed kind)	
+R2A	DuckDB | date-time other | assertEquals | HOST	AssertFailed: expected: [[1, 2020-01-01T10:00:00.000000000Z]], actual: [[1, 2020-01-01T11:00:00.000000000Z]]	AssertFailed: expected: [[1, 2020-01-01T10:00:00.000000000Z]], actual: [[1, 2020-01-01T11:00:00.000000000Z]]	
+R2A	DuckDB | date-time other | assertEquals | DATABASE	AssertFailed: assertEquals: UNJUDGED in database mode — two grids with no typed form (columns with no typed kind)	AssertFailed: assertEquals: UNJUDGED in database mode — two grids with no typed form (columns with no typed kind)	
+R2A	DuckDB | date-time other | assertSameElements | HOST	AssertFailed: expected: [[1, 2020-01-01T10:00:00.000000000Z]], actual: [[1, 2020-01-01T11:00:00.000000000Z]]	AssertFailed: expected: [[1, 2020-01-01T10:00:00.000000000Z]], actual: [[1, 2020-01-01T11:00:00.000000000Z]]	
+R2A	DuckDB | date-time other | assertSameElements | DATABASE	AssertFailed: assertSameElements: UNJUDGED in database mode — two grids with no typed form (columns with no typed kind)	AssertFailed: assertSameElements: UNJUDGED in database mode — two grids with no typed form (columns with no typed kind)	
+R2A	DuckDB | day same | assertEquals | HOST	pass	pass	
+R2A	DuckDB | day same | assertEquals | DATABASE	pass	pass	
+R2A	DuckDB | day same | assertSameElements | HOST	pass	pass	
+R2A	DuckDB | day same | assertSameElements | DATABASE	pass	pass	
+R2A	DuckDB | nil vs nil | assertEquals | HOST	pass	pass	
+R2A	DuckDB | nil vs nil | assertEquals | DATABASE	AssertFailed: assertEquals: UNJUDGED in database mode — side-e: tds-canon: unclaimed cell kind meta::pure::metamodel::type::Nil	AssertFailed: assertEquals: UNJUDGED in database mode — side-e: tds-canon: unclaimed cell kind meta::pure::metamodel::type::Nil	
+R2A	DuckDB | nil vs nil | assertSameElements | HOST	pass	pass	
+R2A	DuckDB | nil vs nil | assertSameElements | DATABASE	AssertFailed: assertSameElements: UNJUDGED in database mode — side-e: tds-canon: unclaimed cell kind meta::pure::metamodel::type::Nil	AssertFailed: assertSameElements: UNJUDGED in database mode — side-e: tds-canon: unclaimed cell kind meta::pure::metamodel::type::Nil	
+R2A	DuckDB | nil vs integer | assertEquals | HOST	AssertFailed: expected: [[1, []]], actual: [[1, 1]]	AssertFailed: expected: [[1, []]], actual: [[1, 1]]	
+R2A	DuckDB | nil vs integer | assertEquals | DATABASE	AssertFailed: assertEquals: UNJUDGED in database mode — side-e: tds-canon: unclaimed cell kind meta::pure::metamodel::type::Nil	AssertFailed: assertEquals: UNJUDGED in database mode — side-e: tds-canon: unclaimed cell kind meta::pure::metamodel::type::Nil	
+R2A	DuckDB | nil vs integer | assertSameElements | HOST	AssertFailed: expected: [[1, []]], actual: [[1, 1]]	AssertFailed: expected: [[1, []]], actual: [[1, 1]]	
+R2A	DuckDB | nil vs integer | assertSameElements | DATABASE	AssertFailed: assertSameElements: UNJUDGED in database mode — side-e: tds-canon: unclaimed cell kind meta::pure::metamodel::type::Nil	AssertFailed: assertSameElements: UNJUDGED in database mode — side-e: tds-canon: unclaimed cell kind meta::pure::metamodel::type::Nil	
+R2A	DuckDB | store string vs written string | assertEquals | HOST	pass	pass	
+R2A	DuckDB | store string vs written string | assertEquals | DATABASE	pass	pass	
+R2A	DuckDB | store string vs written string | assertSameElements | HOST	pass	pass	
+R2A	DuckDB | store string vs written string | assertSameElements | DATABASE	pass	pass	
+R2A	DuckDB | store string vs written integer | assertEquals | HOST	AssertFailed: expected: [[1, "a"]], actual: [[1, 1]]	AssertFailed: expected: [[1, "a"]], actual: [[1, 1]]	
+R2A	DuckDB | store string vs written integer | assertEquals | DATABASE	AssertFailed: expected: [[1, "a"]], actual: [[1, 1]]	AssertFailed: expected: [[1, "a"]], actual: [[1, 1]]	
+R2A	DuckDB | store string vs written integer | assertSameElements | HOST	AssertFailed: expected: [[1, "a"]], actual: [[1, 1]]	AssertFailed: expected: [[1, "a"]], actual: [[1, 1]]	
+R2A	DuckDB | store string vs written integer | assertSameElements | DATABASE	AssertFailed: expected: [[1, "a"]], actual: [[1, 1]]	AssertFailed: expected: [[1, "a"]], actual: [[1, 1]]	
+R2A	SQLite | int-vs-decimal same | assertEquals | HOST	pass	pass	
+R2A	SQLite | int-vs-decimal same | assertEquals | DATABASE	pass	pass	
+R2A	SQLite | int-vs-decimal same | assertSameElements | HOST	pass	pass	
+R2A	SQLite | int-vs-decimal same | assertSameElements | DATABASE	pass	pass	
+R2A	SQLite | int-vs-decimal other | assertEquals | HOST	AssertFailed: expected: [[1, 2]], actual: [[1, 2.50]]	AssertFailed: expected: [[1, 2]], actual: [[1, 2.50]]	
+R2A	SQLite | int-vs-decimal other | assertEquals | DATABASE	AssertFailed: expected: [[1, 2]], actual: [[1, 2.50]]	AssertFailed: expected: [[1, 2]], actual: [[1, 2.50]]	
+R2A	SQLite | int-vs-decimal other | assertSameElements | HOST	AssertFailed: expected: [[1, 2]], actual: [[1, 2.50]]	AssertFailed: expected: [[1, 2]], actual: [[1, 2.50]]	
+R2A	SQLite | int-vs-decimal other | assertSameElements | DATABASE	AssertFailed: expected: [[1, 2]], actual: [[1, 2.50]]	AssertFailed: expected: [[1, 2]], actual: [[1, 2.50]]	
+R2A	SQLite | decimal two scales | assertEquals | HOST	pass	pass	
+R2A	SQLite | decimal two scales | assertEquals | DATABASE	pass	pass	
+R2A	SQLite | decimal two scales | assertSameElements | HOST	pass	pass	
+R2A	SQLite | decimal two scales | assertSameElements | DATABASE	pass	pass	
+R2A	SQLite | store decimal vs written decimal same | assertEquals | HOST	pass	pass	
+R2A	SQLite | store decimal vs written decimal same | assertEquals | DATABASE	pass	pass	
+R2A	SQLite | store decimal vs written decimal same | assertSameElements | HOST	pass	pass	
+R2A	SQLite | store decimal vs written decimal same | assertSameElements | DATABASE	pass	pass	
+R2A	SQLite | store decimal vs written decimal other scale | assertEquals | HOST	pass	pass	
+R2A	SQLite | store decimal vs written decimal other scale | assertEquals | DATABASE	pass	pass	
+R2A	SQLite | store decimal vs written decimal other scale | assertSameElements | HOST	pass	pass	
+R2A	SQLite | store decimal vs written decimal other scale | assertSameElements | DATABASE	pass	pass	
+R2A	SQLite | store decimal vs written decimal other | assertEquals | HOST	AssertFailed: expected: [[1, 2.00]], actual: [[1, 2.5]]	AssertFailed: expected: [[1, 2.00]], actual: [[1, 2.5]]	
+R2A	SQLite | store decimal vs written decimal other | assertEquals | DATABASE	AssertFailed: expected: [[1, 2]], actual: [[1, 2.5]]	AssertFailed: expected: [[1, 2]], actual: [[1, 2.5]]	
+R2A	SQLite | store decimal vs written decimal other | assertSameElements | HOST	AssertFailed: expected: [[1, 2.00]], actual: [[1, 2.5]]	AssertFailed: expected: [[1, 2.00]], actual: [[1, 2.5]]	
+R2A	SQLite | store decimal vs written decimal other | assertSameElements | DATABASE	AssertFailed: expected: [[1, 2]], actual: [[1, 2.5]]	AssertFailed: expected: [[1, 2]], actual: [[1, 2.5]]	
+R2A	SQLite | store decimal vs written integer | assertEquals | HOST	pass	pass	
+R2A	SQLite | store decimal vs written integer | assertEquals | DATABASE	pass	pass	
+R2A	SQLite | store decimal vs written integer | assertSameElements | HOST	pass	pass	
+R2A	SQLite | store decimal vs written integer | assertSameElements | DATABASE	pass	pass	
+R2A	SQLite | int-vs-float | assertEquals | HOST	AssertFailed: expected: [[1, 2]], actual: [[1, 2.0]]	AssertFailed: expected: [[1, 2]], actual: [[1, 2.0]]	
+R2A	SQLite | int-vs-float | assertEquals | DATABASE	AssertFailed: expected: [[1, 2]], actual: [[1, 2.0]]	AssertFailed: expected: [[1, 2]], actual: [[1, 2.0]]	
+R2A	SQLite | int-vs-float | assertSameElements | HOST	AssertFailed: expected: [[1, 2]], actual: [[1, 2.0]]	AssertFailed: expected: [[1, 2]], actual: [[1, 2.0]]	
+R2A	SQLite | int-vs-float | assertSameElements | DATABASE	AssertFailed: expected: [[1, 2]], actual: [[1, 2.0]]	AssertFailed: expected: [[1, 2]], actual: [[1, 2.0]]	
+R2A	SQLite | strict time same | assertEquals | HOST	Unjudged: unjudged in host mode: TimeWithSecond vs TimeWithSecond	Unjudged: unjudged in host mode: TimeWithSecond vs TimeWithSecond	
+R2A	SQLite | strict time same | assertEquals | DATABASE	AssertFailed: assertEquals: UNJUDGED in database mode — side-e: tds-canon: unclaimed cell kind StrictTime	AssertFailed: assertEquals: UNJUDGED in database mode — side-e: tds-canon: unclaimed cell kind StrictTime	
+R2A	SQLite | strict time same | assertSameElements | HOST	Unjudged: unjudged in host mode: TimeWithSecond vs TimeWithSecond	Unjudged: unjudged in host mode: TimeWithSecond vs TimeWithSecond	
+R2A	SQLite | strict time same | assertSameElements | DATABASE	AssertFailed: assertSameElements: UNJUDGED in database mode — side-e: tds-canon: unclaimed cell kind StrictTime	AssertFailed: assertSameElements: UNJUDGED in database mode — side-e: tds-canon: unclaimed cell kind StrictTime	
+R2A	SQLite | strict time other | assertEquals | HOST	Unjudged: unjudged in host mode: TimeWithSecond vs TimeWithSecond	Unjudged: unjudged in host mode: TimeWithSecond vs TimeWithSecond	
+R2A	SQLite | strict time other | assertEquals | DATABASE	AssertFailed: assertEquals: UNJUDGED in database mode — side-e: tds-canon: unclaimed cell kind StrictTime	AssertFailed: assertEquals: UNJUDGED in database mode — side-e: tds-canon: unclaimed cell kind StrictTime	
+R2A	SQLite | strict time other | assertSameElements | HOST	Unjudged: unjudged in host mode: TimeWithSecond vs TimeWithSecond	Unjudged: unjudged in host mode: TimeWithSecond vs TimeWithSecond	
+R2A	SQLite | strict time other | assertSameElements | DATABASE	AssertFailed: assertSameElements: UNJUDGED in database mode — side-e: tds-canon: unclaimed cell kind StrictTime	AssertFailed: assertSameElements: UNJUDGED in database mode — side-e: tds-canon: unclaimed cell kind StrictTime	
+R2A	SQLite | variant same | assertEquals | HOST	pass	pass	
+R2A	SQLite | variant same | assertEquals | DATABASE	AssertFailed: assertEquals: UNJUDGED in database mode — two grids with no typed form (columns with no typed kind)	AssertFailed: assertEquals: UNJUDGED in database mode — two grids with no typed form (columns with no typed kind)	
+R2A	SQLite | variant same | assertSameElements | HOST	pass	pass	
+R2A	SQLite | variant same | assertSameElements | DATABASE	AssertFailed: assertSameElements: UNJUDGED in database mode — two grids with no typed form (columns with no typed kind)	AssertFailed: assertSameElements: UNJUDGED in database mode — two grids with no typed form (columns with no typed kind)	
+R2A	SQLite | number same | assertEquals | HOST	pass	pass	
+R2A	SQLite | number same | assertEquals | DATABASE	pass	pass	
+R2A	SQLite | number same | assertSameElements | HOST	pass	pass	
+R2A	SQLite | number same | assertSameElements | DATABASE	pass	pass	
+R2A	SQLite | number int vs float | assertEquals | HOST	AssertFailed: expected: [[1, 1]], actual: [[1, 1.0]]	AssertFailed: expected: [[1, 1]], actual: [[1, 1.0]]	
+R2A	SQLite | number int vs float | assertEquals | DATABASE	AssertFailed: expected: [[1, 1]], actual: [[1, 1.0]]	AssertFailed: expected: [[1, 1]], actual: [[1, 1.0]]	
+R2A	SQLite | number int vs float | assertSameElements | HOST	AssertFailed: expected: [[1, 1]], actual: [[1, 1.0]]	AssertFailed: expected: [[1, 1]], actual: [[1, 1.0]]	
+R2A	SQLite | number int vs float | assertSameElements | DATABASE	AssertFailed: expected: [[1, 1]], actual: [[1, 1.0]]	AssertFailed: expected: [[1, 1]], actual: [[1, 1.0]]	
+R2A	SQLite | any same | assertEquals | HOST	pass	pass	
+R2A	SQLite | any same | assertEquals | DATABASE	AssertFailed: assertEquals: UNJUDGED in database mode — side-e: tds-canon: unclaimed cell kind meta::pure::metamodel::type::Any	AssertFailed: assertEquals: UNJUDGED in database mode — side-e: tds-canon: unclaimed cell kind meta::pure::metamodel::type::Any	
+R2A	SQLite | any same | assertSameElements | HOST	pass	pass	
+R2A	SQLite | any same | assertSameElements | DATABASE	AssertFailed: assertSameElements: UNJUDGED in database mode — side-e: tds-canon: unclaimed cell kind meta::pure::metamodel::type::Any	AssertFailed: assertSameElements: UNJUDGED in database mode — side-e: tds-canon: unclaimed cell kind meta::pure::metamodel::type::Any	
+R2A	SQLite | abstract date same | assertEquals | HOST	pass	pass	
+R2A	SQLite | abstract date same | assertEquals | DATABASE	AssertFailed: assertEquals: UNJUDGED in database mode — two grids with no typed form (columns with no typed kind)	AssertFailed: assertEquals: UNJUDGED in database mode — two grids with no typed form (columns with no typed kind)	
+R2A	SQLite | abstract date same | assertSameElements | HOST	pass	pass	
+R2A	SQLite | abstract date same | assertSameElements | DATABASE	AssertFailed: assertSameElements: UNJUDGED in database mode — two grids with no typed form (columns with no typed kind)	AssertFailed: assertSameElements: UNJUDGED in database mode — two grids with no typed form (columns with no typed kind)	
+R2A	SQLite | hour date-time same | assertEquals | HOST	pass	pass	
+R2A	SQLite | hour date-time same | assertEquals | DATABASE	AssertFailed: assertEquals: UNJUDGED in database mode — two grids with no typed form (columns with no typed kind)	AssertFailed: assertEquals: UNJUDGED in database mode — two grids with no typed form (columns with no typed kind)	
+R2A	SQLite | hour date-time same | assertSameElements | HOST	pass	pass	
+R2A	SQLite | hour date-time same | assertSameElements | DATABASE	AssertFailed: assertSameElements: UNJUDGED in database mode — two grids with no typed form (columns with no typed kind)	AssertFailed: assertSameElements: UNJUDGED in database mode — two grids with no typed form (columns with no typed kind)	
+R2A	SQLite | date-time two precisions | assertEquals | HOST	pass	pass	
+R2A	SQLite | date-time two precisions | assertEquals | DATABASE	AssertFailed: assertEquals: UNJUDGED in database mode — two grids with no typed form (columns with no typed kind)	AssertFailed: assertEquals: UNJUDGED in database mode — two grids with no typed form (columns with no typed kind)	
+R2A	SQLite | date-time two precisions | assertSameElements | HOST	pass	pass	
+R2A	SQLite | date-time two precisions | assertSameElements | DATABASE	AssertFailed: assertSameElements: UNJUDGED in database mode — two grids with no typed form (columns with no typed kind)	AssertFailed: assertSameElements: UNJUDGED in database mode — two grids with no typed form (columns with no typed kind)	
+R2A	SQLite | date-time other | assertEquals | HOST	AssertFailed: expected: [[1, 2020-01-01T10:00:00.000000000Z]], actual: [[1, 2020-01-01T11:00:00.000000000Z]]	AssertFailed: expected: [[1, 2020-01-01T10:00:00.000000000Z]], actual: [[1, 2020-01-01T11:00:00.000000000Z]]	
+R2A	SQLite | date-time other | assertEquals | DATABASE	AssertFailed: assertEquals: UNJUDGED in database mode — two grids with no typed form (columns with no typed kind)	AssertFailed: assertEquals: UNJUDGED in database mode — two grids with no typed form (columns with no typed kind)	
+R2A	SQLite | date-time other | assertSameElements | HOST	AssertFailed: expected: [[1, 2020-01-01T10:00:00.000000000Z]], actual: [[1, 2020-01-01T11:00:00.000000000Z]]	AssertFailed: expected: [[1, 2020-01-01T10:00:00.000000000Z]], actual: [[1, 2020-01-01T11:00:00.000000000Z]]	
+R2A	SQLite | date-time other | assertSameElements | DATABASE	AssertFailed: assertSameElements: UNJUDGED in database mode — two grids with no typed form (columns with no typed kind)	AssertFailed: assertSameElements: UNJUDGED in database mode — two grids with no typed form (columns with no typed kind)	
+R2A	SQLite | day same | assertEquals | HOST	pass	pass	
+R2A	SQLite | day same | assertEquals | DATABASE	pass	pass	
+R2A	SQLite | day same | assertSameElements | HOST	pass	pass	
+R2A	SQLite | day same | assertSameElements | DATABASE	pass	pass	
+R2A	SQLite | nil vs nil | assertEquals | HOST	pass	pass	
+R2A	SQLite | nil vs nil | assertEquals | DATABASE	AssertFailed: assertEquals: UNJUDGED in database mode — side-e: tds-canon: unclaimed cell kind meta::pure::metamodel::type::Nil	AssertFailed: assertEquals: UNJUDGED in database mode — side-e: tds-canon: unclaimed cell kind meta::pure::metamodel::type::Nil	
+R2A	SQLite | nil vs nil | assertSameElements | HOST	pass	pass	
+R2A	SQLite | nil vs nil | assertSameElements | DATABASE	AssertFailed: assertSameElements: UNJUDGED in database mode — side-e: tds-canon: unclaimed cell kind meta::pure::metamodel::type::Nil	AssertFailed: assertSameElements: UNJUDGED in database mode — side-e: tds-canon: unclaimed cell kind meta::pure::metamodel::type::Nil	
+R2A	SQLite | nil vs integer | assertEquals | HOST	AssertFailed: expected: [[1, []]], actual: [[1, 1]]	AssertFailed: expected: [[1, []]], actual: [[1, 1]]	
+R2A	SQLite | nil vs integer | assertEquals | DATABASE	AssertFailed: assertEquals: UNJUDGED in database mode — side-e: tds-canon: unclaimed cell kind meta::pure::metamodel::type::Nil	AssertFailed: assertEquals: UNJUDGED in database mode — side-e: tds-canon: unclaimed cell kind meta::pure::metamodel::type::Nil	
+R2A	SQLite | nil vs integer | assertSameElements | HOST	AssertFailed: expected: [[1, []]], actual: [[1, 1]]	AssertFailed: expected: [[1, []]], actual: [[1, 1]]	
+R2A	SQLite | nil vs integer | assertSameElements | DATABASE	AssertFailed: assertSameElements: UNJUDGED in database mode — side-e: tds-canon: unclaimed cell kind meta::pure::metamodel::type::Nil	AssertFailed: assertSameElements: UNJUDGED in database mode — side-e: tds-canon: unclaimed cell kind meta::pure::metamodel::type::Nil	
+R2A	SQLite | store string vs written string | assertEquals | HOST	pass	pass	
+R2A	SQLite | store string vs written string | assertEquals | DATABASE	pass	pass	
+R2A	SQLite | store string vs written string | assertSameElements | HOST	pass	pass	
+R2A	SQLite | store string vs written string | assertSameElements | DATABASE	pass	pass	
+R2A	SQLite | store string vs written integer | assertEquals | HOST	AssertFailed: expected: [[1, "a"]], actual: [[1, 1]]	AssertFailed: expected: [[1, "a"]], actual: [[1, 1]]	
+R2A	SQLite | store string vs written integer | assertEquals | DATABASE	AssertFailed: expected: [[1, "a"]], actual: [[1, 1]]	AssertFailed: expected: [[1, "a"]], actual: [[1, 1]]	
+R2A	SQLite | store string vs written integer | assertSameElements | HOST	AssertFailed: expected: [[1, "a"]], actual: [[1, 1]]	AssertFailed: expected: [[1, "a"]], actual: [[1, 1]]	
+R2A	SQLite | store string vs written integer | assertSameElements | DATABASE	AssertFailed: expected: [[1, "a"]], actual: [[1, 1]]	AssertFailed: expected: [[1, "a"]], actual: [[1, 1]]	
