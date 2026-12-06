@@ -83,7 +83,29 @@ Reordered 2026-12-06 (the user, "Great do it, keep going don't stop"): the guard
 
 ## The contribution question (the user, 2026-12-06 ~19:40Z: "What do you think we should focus on if I really want people to be able to contribute to the core product and separately others contribute scaling more tests especially for backwards compatibility")
 
-The orchestrator's proposal: two tracks, one per kind of contributor, each with a boundary, a one-page guide and guards that point to it. Track 1, the core: nothing after the type-checker knows legend-engine or legend-pure (B1 theme E, then theme L's library per edition, then B7 one equality). Track 2, tests and backwards compatibility: a suite or a compatibility case is data, never core or test-runner code (B5, every failing test with a recorded reason, B6, the engine runner as a one-command tool). Paused until ruled: B3, B4, C1. NOT YET RULED: first two newcomer spikes (measure only, started 2026-12-06 ~19:54Z: `claude/newcomer-native-f4703r`, `claude/newcomer-compat-f4703r`) find what a new contributor actually hits, then the roadmap is rewritten into the two tracks.
+The orchestrator's proposal: two tracks, one per kind of contributor, each with a boundary, a one-page guide and guards that point to it. Track 1, the core: nothing after the type-checker knows legend-engine or legend-pure (B1 theme E, then theme L's library per edition, then B7 one equality). Track 2, tests and backwards compatibility: a suite or a compatibility case is data, never core or test-runner code (B5, every failing test with a recorded reason, B6, the engine runner as a one-command tool). Paused until ruled: B3, B4, C1.
+
+**The two newcomer spikes (measure only, 2026-12-06, done).** Each played an engineer new to the repository and did one task end to end from the repository's own documents. Reports: `docs/records/newcomer-spike-2026-12-06/NATIVE.md` on `claude/newcomer-native-f4703r`, `COMPAT.md` on `claude/newcomer-compat-f4703r` (scratch branches, nothing to land).
+
+| | Add a platform function (`lastIndexOf`) | Add a compatibility case (`mod`/`rem` with a negative operand) |
+|---|---|---|
+| Finished | yes: 20 hand-edited files, +200/-20 | yes: 9 hand-written data lines, the rest generated |
+| Agent's time / a person's estimate | 35 minutes / 1.5 to 3 days | 10 minutes / 2 to 3 hours |
+| Where the time goes | finding things: no "how to add a function" page; the generator needs two passes (written nowhere); stale pointers (Maven, a file that does not exist, the deleted engine's docs); no list of the functions lite lacks; two guards only found by the 6.5-minute system target, one whose message does not say how to move it | finding things: the right tool (the engine runner's batteries: one data line, two commands, about 2 minutes) is named nowhere a newcomer reads; AGENTS.md points to a retired hand-written probe; "the corpus" names two things; nothing says what to do about a DIFFER |
+| Process gaps | whether a contributor may move the spec ratchets, grow `SqlFn`, leave nine dialects unrun | a DIFFER is pinned silently with no register row; a newcomer cannot get a register id |
+| Noise | about 90% of AGENTS.md (the maintainers' programs in their history's vocabulary) | the same, plus a 562 KB register and 464 files in `docs/` |
+
+What it says: both tasks are small once found. The structural tracks above are what keeps a contribution small as it grows, but the first cost is the front door. So each track gets one small build first, beside B1:
+- **N, the core's front door:** a page on adding a platform function (the recipe, what is generated, the guards to expect and how each moves); the generator in one pass; a generated list of the upstream functions lite lacks; guard messages that name the file and the command; the stale pointers fixed; a first screen in AGENTS.md saying which parts bind a small change.
+- **C, compatibility's front door:** a page on adding a compatibility case (the batteries, the map of the test homes, what to do about a DIFFER); AGENTS.md's "asked of the engine runner" pointed at the engine runner, "read for Pure's meaning, ask for legend-engine's answer"; any `batteries/*.tsv` read; a guard that every DIFFER pin names a register row or an open ruling, and one place that hands out the next register id.
+
+What the spikes found in the product (to `FOLLOW-UPS-ALL.md`; each posted to the user before anything lands):
+- `mod` with a divisor of zero or less: Pure raises (`BigInteger.mod`), lite answers a number. A defect: a value where Pure raises.
+- `mod` with a negative dividend on H2: legend-engine answers the database's truncated `MOD` (`mod(-7, 3)` is -1); Pure and lite answer 2. Which one lite's legend-engine door answers is the rule the compatibility page must state (below).
+- `lastIndexOf` in a store query at legend-engine's door: legend-engine has no SQL for it; lite answers Pure's.
+- The native spike's `lastIndexOf` is not landed as built: it added a `SqlFn` only to route around lite's H2 dialect writing `reverse()`, which H2 lacks (PCT already pins it). Its first proper landing is the core page's own test, after that dialect gap is fixed.
+
+**NOT YET RULED:** builds N and C, and one rule the compatibility page needs: when legend-engine departs from Pure inside a store query, does lite's legend-engine door answer legend-engine's answer (the user, 2026-12-05, of another case: "In compatibility modes should do what each engine does, in lite can be pure") or Pure's (AGENTS.md's upstream-fidelity tenet: "lite answers Pure's way", the departure posted and a register row)? The written rules disagree.
 
 ## Done so far (on `main`)
 
