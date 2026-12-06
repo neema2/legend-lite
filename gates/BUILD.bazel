@@ -94,6 +94,7 @@ test_suite(
         "//test-runner:equality_positions_pin_test",
         # the #TS{...}# island (docs/TS_LANGUAGE_BUILD_2026_10_30.md P2): its queries answer as the library's calls
         "//core:ts_island_test",
+        "//core:ts_island_h2_test",
         # the adversarial markets fixture's traps on DuckDB, each case's status held by ts-adversarial/ledger.tsv; the
         # fixture's naive SQL must bite (2026-11-07)
         "//core:ts_adversarial_test",
