@@ -268,7 +268,7 @@ public final class OrderedAsserts {
 
     private static boolean sizeOf(TypedSpec n, TypedSpec source) {
         return n instanceof TypedNativeCall c
-                && c.callee().qualifiedName().equals(com.legend.builtin.Pure.SIZE__ANY_MANY.qualifiedName())
+                && com.legend.builtin.Pure.AT_COLLECTION_SIZE.contains(c.callee().id())
                 && c.args().size() == 1 && java.util.Objects.equals(c.args().get(0), source);
     }
 
