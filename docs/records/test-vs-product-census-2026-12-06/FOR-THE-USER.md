@@ -55,3 +55,13 @@ writes a list filter?**
 - The harness reads its door through `HarnessDoor` alone (the spike read it a second time, breaking the one-seam rule).
 
 "Yes to both" is enough.
+
+## The user's rulings (2026-12-06, about 15:45Z), verbatim
+
+- **1 (flip lite's own tests to both judges):** "Flip / CI - okay", after "Flip lite to both judges for corpus test? I
+  thought we already do a host judge and database judge in the BOTH lane that's not the case?" (answered: lite's own
+  183 bodies, not the corpus; the judge matrix lane `//core:core_tests_judges` already covers 142 and is deleted once
+  the default is both judges).
+- **2 (channel B in CI):** "Channel B okay but we have to be careful not to overload CI in general - GitHub only allows
+  50 tests at a time and we already over": H2 and Postgres only (SQLite parked), each with its ledger of known
+  failures, as targets inside existing CI jobs, never a new job.

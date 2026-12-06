@@ -72,3 +72,23 @@ comparing our page. 36 tests.**
 - **Recommend:** plant one query seed in a unit test before the slice lands.
 
 A "yes to all" is enough. Any number you name differently, we do your way.
+
+## The user's rulings (2026-12-06, about 15:45Z), verbatim
+
+- **1 (L4):** "For float/decimal - I wonder if our referee should fix up raw sql things in java before compare like this
+  decimal thing and the count(*) names - keep it contained to the referee instead of messing with product - is that a
+  bad/expensive idea ?" Answered: the recommendation IS a fix-up contained in the referee (the golden's value compared in
+  our declared type, in Java, one named leniency); `count(*)`'s label (S478) is read by the test's own program, not by
+  the referee, so it is not the referee's to fix (S478 stands as ruled).
+- **2 (L4n):** "A - that's in engine compatibility mode right? If so then I'm good with that" (the 5 under S484,
+  legend-engine's edition: S484 final). "B - that's in each one's own compatibility mode right? Then it's good" (the 3
+  text Booleans: a row at legend-engine's door, after legend-engine's own answer for the 3 tests is asked of the engine
+  runner; if legend-engine answers text, its door follows legend-engine, by the user's rule "In compatibility modes
+  should do what each engine does").
+- **3 (L9):** "yes should be same rule as sort/order by": a page is strict where Pure defines its rows and free among
+  ties (print rule 3, S131): an ordered page equals the golden on its ordered rows, rows cut from a tie come from the
+  tie; an unordered page keeps membership and is checked to be our own rows, of the page's size.
+- **4 (lite's SQL against lite's SQL):** "okay": they stand, recorded as such.
+- **5 (one road for an activity's SQL):** "check first": a spike first; the constant branch is deleted only if the
+  filtered shape plans as a read, not a refusal.
+- **6 (a query seed in a unit test before slice D):** "okay".
