@@ -591,6 +591,15 @@ public class H2 extends AnsiSqlRenderer {
         return true;
     }
 
+    /** {@link SqlFn#STRPOS_LAST}: H2 has no reverse(); LOCATE with a negative start searches backwards from the end.
+     *  Its empty search is found at the text's length (0 in an empty text), so the empty search is answered here
+     *  (measured on 2.5.252, 2026-12-06). */
+    private static SqlWriter lastStrpos(SqlWriter writer, List<SqlExpr> a) {
+        return writer.append("(CASE WHEN CHAR_LENGTH(").expr(a.get(1), 0).append(") = 0 THEN CHAR_LENGTH(")
+                .expr(a.get(0), 0).append(") + 1 ELSE LOCATE(").expr(a.get(1), 0).append(", ").expr(a.get(0), 0)
+                .append(", -1) END)");
+    }
+
     @Override
     protected SqlWriter call(SqlWriter writer, SqlExpr.Call c, int parentPrec) {
         List<SqlExpr> a = c.args();
@@ -629,12 +638,7 @@ public class H2 extends AnsiSqlRenderer {
             // strpos (P3): H2 spells LOCATE with SWAPPED args — probed
             // 2.1.214 parity on all edges (1-based, miss 0, empty needle 1).
             case STRPOS -> writer.append("LOCATE(").expr(a.get(1), 0).append(", ").expr(a.get(0), 0).append(")");
-            // the last match: H2 has no reverse(); LOCATE with a negative start searches backwards from the end.
-            // Its empty search is found at the text's length (0 in an empty text), so the empty search is answered
-            // here (measured on 2.5.252, 2026-12-06)
-            case STRPOS_LAST -> writer.append("(CASE WHEN CHAR_LENGTH(").expr(a.get(1), 0).append(") = 0 THEN CHAR_LENGTH(")
-                    .expr(a.get(0), 0).append(") + 1 ELSE LOCATE(").expr(a.get(1), 0).append(", ").expr(a.get(0), 0)
-                    .append(", -1) END)");
+            case STRPOS_LAST -> lastStrpos(writer, a);
             // ends_with (P3): the RIGHT/CHAR_LENGTH twin of STARTS_WITH
             // (probed incl. '%' suffix and needle-longer-than-string).
             case ENDS_WITH -> writer.append("(RIGHT(").expr(a.get(0), 0).append(", CHAR_LENGTH(").expr(a.get(1), 0)

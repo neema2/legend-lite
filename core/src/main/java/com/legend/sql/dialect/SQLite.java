@@ -254,7 +254,7 @@ public class SQLite extends AnsiSqlRenderer {
      *  {@code SelectMergeQueriedOperandsTest}, which fails when one writes a query and is not here, or is here and
      *  writes none (the lambdas' and a map of entries' operations, which it cannot build, named in its list). */
     static final java.util.Set<SqlFn> OPERANDS_IN_A_QUERY = java.util.Collections.unmodifiableSet(java.util.EnumSet.of(
-            SqlFn.CONCAT, SqlFn.LENGTH, SqlFn.CONCAT_JOIN, SqlFn.LIST_CONCAT, SqlFn.LIST_POSITION, SqlFn.UNNEST,
+            SqlFn.CONCAT, SqlFn.LENGTH, SqlFn.STRPOS_LAST, SqlFn.CONCAT_JOIN, SqlFn.LIST_CONCAT, SqlFn.LIST_POSITION, SqlFn.UNNEST,
             SqlFn.LIST_FLATTEN, SqlFn.REGEXP_EXTRACT, SqlFn.REGEXP_EXTRACT_ALL, SqlFn.REGEXP_REPLACE,
             SqlFn.REGEXP_FULL_MATCH, SqlFn.IS_NUMERIC, SqlFn.MAP_FROM_LISTS, SqlFn.MAP_EXTRACT, SqlFn.MAP_KEYS,
             SqlFn.MAP_VALUES, SqlFn.MAP_CONCAT, SqlFn.MATCHES, SqlFn.SPLIT, SqlFn.SPLIT_PART, SqlFn.PURE_SPLIT_PART,
