@@ -89,6 +89,22 @@ for cost. Then, in order:
        `SqlToPure.java:5506`.
    - The line numbers are as of the commit before the switch.
 
+**The final lanes at a80e74c2, and what they found:**
+- **Green:** core, both corpora, PCT A on DuckDB, H2, SQLite, MySQL and ClickHouse, the MongoDB plan, and the
+  in-process lanes. ClickHouse's two relation failures under commit 2 are gone (its Map-typed raise).
+- **Postgres:** `testVariantMapColumn_keys_LateralFlatten` and `_values_` failed with "COALESCE types jsonb[] and
+  character varying cannot be matched": the raise was cast to no Map. Fixed in 2f63dc0e, where a Map's or an unknown
+  slot's check is `coalesce(x, CASE WHEN <raise> THEN x END)`. `pct_postgres_relation` passes.
+- **MariaDB, the database named by condition 3:** `testExtendLeadAdjustDerivedOffset` (PCT relation) raises Pure's size
+  error. Its `if($r.fromDate == $r.toDate, |$p->lead($r).fromDate->toOne()..., |$r.toDate)` reads the lead only on
+  rows that have one, and Pure answers. But MariaDB reaches the check of the untaken branch on the last row, whose
+  lead is empty ("Subquery returns more than 1 row", the raise's own mechanism).
+  - The same happens with the check written as a CASE, so it is not the COALESCE.
+  - MySQL, on the same dialect with its own raise, passes, as do the other five databases.
+  - Not fixed. MariaDB's raise is an uncorrelated subquery, which this window query evaluates outside its branch.
+- **Channel B's relation judge-size ratchet** grew, 1,162,880 -> 1,163,400 (it was 1,164,865 under the CASE form). A
+  pin, not moved.
+
 **Finding A, a known gap (S482, reserved by the orchestrator).** At legend-engine's door, the check is written for a
 `toOne()` in model code: qualifier bodies, constraints, a milestoning filter, `tdsContains`. That code is typed
 outside the door's edition, so its `toOne()` never becomes `toOneAsTheDatabase`. On the corpus (DuckDB) this is 11
