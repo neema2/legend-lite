@@ -13,19 +13,26 @@ and nothing falls back to the text as written.
   does. No answer on the rostered lanes moved by the amendment; the setup replay's clean segments did (part 3).
   `docs/DIFFERENCES_FROM_LEGEND_ENGINE.md` says the same for a test's own setup text.
 - **The order rule's raw grid by effect:** `OrderedAsserts.readsARawGrid` keys an `executeInDb` by
-  `NativeFn.Effect.of(...) == EXECUTE_IN_DB`, as `BodyDriver`, `Overloads` and `BodyPlanner.isLiteralSelect` do, so
-  legend-engine's own is exempt too. `EditionRowsTest.aRawGridReadByPlaceIsNoPositionReadInEveryEdition` holds it in
-  each edition.
-- **A cell not in the ISO shape is refused** under lite's and legend-pure's meaning: a DATE column's cell must be
-  `YYYY-MM-DD`, a date-time column's `YYYY-MM-DD HH:MM:SS` with at most nine digits of a second (the reader marks a DATE
-  column now, as it marks a TIMESTAMP one). A month or day of one digit, no seconds, a zone suffix, ten digits:
-  refused by name, never sent for a database to NULL or read otherwise. legend-engine's meaning sends it whole, as ruled.
+  `NativeFn.Effect.of(...) == EXECUTE_IN_DB`, as `BodyDriver`, `Overloads` and `BodyPlanner.isLiteralSelect` do. The
+  change reaches nothing: a literal single-SELECT `executeInDb` is a `TypedRawSqlRelation` before the type-checker
+  swaps legend-engine's function in (`Overloads.rawGridOrSelf`, ahead of `Typer.doorsOwn`), and a non-literal one is
+  DEFINED in `OrderView`, never refused or rewritten. `EditionRowsTest.aRawGridReadByPlaceIsNoPositionReadInEveryEdition`
+  pins that behaviour in each edition; it passes on the code before the change too (the fix batch's audit).
+- **The strict ISO shape refusal: built, then reverted** (the fix batch's audit, M1 and M2). It refused, under lite's
+  meaning, a connection's setup SQL cell `'2015-8-15 00:00:00'` and so turned five passing DuckDB corpus tests
+  (`m2m2r::milestoning`'s `testWithHardcodedDate` x2, `testFlatten_ViaAllVersionsMapping`,
+  `testFlatten_ViaHardcodedDateMapping`, `test_ViaAllVersionsMapping`) into refusals, and it had no register row (S181
+  says a non-ISO shape is the database's to parse). The shapes are as at `4c5226ff`.
 - **The reader's architecture rule** covers ForeignSql's nested classes in its second half too.
 - **The Postgres corpus:** no roster or golden carries it (the lane is measured by its log alone); S478's move is in
   the DuckDB fail roster and the DuckDB host-judge golden.
 
 **Follow-ups, the orchestrator's list:** ForeignSql's drop of T forgets T2 (an over-refusal); `dateTimeAhead` refuses
-`TIMESTAMP(09)`; SQLite's ISO CHECK refuses date-only and no-seconds cells (the orchestrator's ruling, not the user's).
+`TIMESTAMP(09)`; SQLite's ISO CHECK refuses date-only and no-seconds cells (the orchestrator's ruling, not the user's);
+and **SQLite's silent NULL** (reported, not built): a bare string cell `'2015-8-15'` in a DATE column is written as
+text and refused loudly by the column's GLOB CHECK; a typed literal or CAST (`DATE '2015-8-15'`,
+`CAST('2015-8-15' AS DATE)`) is read into a cast to DATE, which SQLite's dialect writes `date('2015-8-15')`
+(`SQLite.java`'s DATE arm of a cast), NULL, which the CHECK admits: stored silently.
 
 ## Stacked on piece 2A, and the user's rulings applied (2026-12-06)
 

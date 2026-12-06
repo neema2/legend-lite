@@ -43,12 +43,14 @@ class EditionRowsTest {
     }
 
     @Test
-    @DisplayName("a raw grid's rows read by place are not the order rule's in any edition: legend-engine's executeInDb"
-            + " is executeInDb's effect (the final audit of the setup-SQL build, 2026-12-06)")
+    @DisplayName("a raw grid's rows read by place are no position read in any edition: the behaviour pinned (the final"
+            + " audit of the setup-SQL build, 2026-12-06)")
     void aRawGridReadByPlaceIsNoPositionReadInEveryEdition() {
-        // ruling 7 makes legend-engine's executeInDb its own function, executeInDbAsTheDatabaseHolds: the order rule's
-        // raw-grid exemption read the written name, so in that edition the grid's rows read as unordered and the door's
-        // order-free rewrite reached them; it reads the call's effect now (OrderedAsserts.readsARawGrid)
+        // a PIN of the behaviour, not a bite: OrderedAsserts.readsARawGrid keys executeInDb by its effect now, as
+        // BodyDriver, Overloads and BodyPlanner.isLiteralSelect do, but the change reaches nothing -- a literal
+        // single-SELECT executeInDb is a TypedRawSqlRelation before the type-checker swaps legend-engine's function in
+        // (Overloads.rawGridOrSelf, ahead of Typer.doorsOwn), and a non-literal one is DEFINED in OrderView, never refused
+        // or rewritten; so this passes on the code before the change too (the second audit of the fix batch, 2026-12-06)
         var ctx = Compiler.compileModel(MODEL);
         String q = "|let c = ^meta::external::store::relational::runtime::TestDatabaseConnection("
                 + "type=meta::relational::runtime::DatabaseType.H2); "

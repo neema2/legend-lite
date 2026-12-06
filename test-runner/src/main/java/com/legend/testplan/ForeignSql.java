@@ -142,8 +142,9 @@ final class ForeignSql {
 
         /** A setup's steps as the plan carries them: each statement of a foreign author's text read into its tree step
          *  ({@link CsvSeed.Step.Schema}, {@link CsvSeed.Step.Clear}, {@link CsvSeed.Step.Values}). A connection's setup
-         *  SQL is the connection's data, no call: lite's meaning, every digit the value's (no statement of the corpus's
-         *  138 declares a column finer than a microsecond or holds such a value; BUILD.md's follow-up). */
+         *  SQL is the connection's data, no call: lite's meaning, every digit the value's (the corpus's 138 sends, 27
+         *  distinct texts, declare no TIMESTAMP(n) and hold no value past six digits of a second, measured on the
+         *  capture of 2026-12-06; BUILD.md's follow-up). */
         List<CsvSeed.Step> steps(List<CsvSeed.Step> steps) {
             List<CsvSeed.Step> out = new ArrayList<>(steps.size());
             for (CsvSeed.Step step : steps) {
@@ -220,19 +221,7 @@ final class ForeignSql {
                 for (int i = 0; i < row.size() && i < names.size(); i++) {
                     SqlDdl.ColumnType.@com.legend.base.Nullable Kind kind = kindOf(declared, names.get(i));
                     String text = row.get(i);
-                    if (kind == null || text == null) {
-                        continue;
-                    }
-                    if (!(kind == SqlDdl.ColumnType.Kind.DATE ? DAY : ISO).matcher(text).matches()) {
-                        // not the ISO shape: a database may read it otherwise, NULL it or cut it (SQLite's
-                        // date('2015-8-15') is NULL), so lite never sends it (the final audit, 2026-12-06)
-                        throw new com.legend.error.DataError("the table " + insert.table() + "'s column " + names.get(i)
-                                + " is " + kind + ", and its data holds '" + text + "', which is not the ISO "
-                                + (kind == SqlDdl.ColumnType.Kind.DATE ? "day (YYYY-MM-DD)"
-                                        : "date-time (YYYY-MM-DD HH:MM:SS[.fraction of up to 9 digits])")
-                                + ": refused, never sent for " + target.name() + " to read otherwise (S181)");
-                    }
-                    if (kind == SqlDdl.ColumnType.Kind.DATE) {
+                    if (kind == null || text == null || !ISO.matcher(text).matches()) {
                         continue;
                     }
                     int kept = kind == SqlDdl.ColumnType.Kind.TIMESTAMP_FINEST ? dialect.finestTimestampDigits()
@@ -272,9 +261,6 @@ final class ForeignSql {
             }
             return null;
         }
-
-        /** An ISO day: four digits of a year, two of a month, two of a day. */
-        private static final java.util.regex.Pattern DAY = java.util.regex.Pattern.compile("\\d{4}-\\d{2}-\\d{2}");
 
         private static final java.util.regex.Pattern ISO = java.util.regex.Pattern.compile(
                 "\\d{4}-\\d{2}-\\d{2}[ T]\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,9})?");

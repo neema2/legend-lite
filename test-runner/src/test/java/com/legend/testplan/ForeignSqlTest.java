@@ -180,26 +180,6 @@ class ForeignSqlTest {
         assertTrue(body.sent(insert, "H2", HELD).contains("123456789"));
     }
 
-    /** The final audit (2026-12-06): under lite's and legend-pure's meaning a string cell of a DATE or date-time column
-     *  that is not the strict ISO shape is refused by name -- a database may NULL it (SQLite's date('2015-8-15')) or
-     *  read it otherwise; legend-engine's meaning sends it whole, the database's to hold. */
-    @Test
-    void underEveryDigitACellNotInTheIsoShapeIsRefusedByName() {
-        ForeignSql.Body body = new ForeignSql.Body(DatabaseType.DuckDB, new com.legend.sql.dialect.DuckDb());
-        body.sent("Create Table T(id INT, d DATE, ts TIMESTAMP)", "H2", EVERY);
-        for (String cell : new String[] {"(1, '2015-8-15', NULL)", "(1, NULL, '2015-08-15 10:00')",
-                "(1, NULL, '2015-08-15')", "(1, NULL, '2015-08-15 10:00:00.1234567891')",
-                "(1, NULL, '2015-08-15 10:00:00+01:00')"}) {
-            com.legend.error.DataError e = assertThrows(com.legend.error.DataError.class,
-                    () -> body.sent("insert into T values " + cell, "H2", EVERY), cell);
-            assertTrue(e.getMessage().contains("not the ISO") && e.getMessage().contains("S181"), e.getMessage());
-            // legend-engine's meaning: the cell whole, the database's to read
-            assertTrue(body.sent("insert into T values " + cell, "H2", HELD).contains(cell.substring(4, 14)), cell);
-        }
-        assertTrue(body.sent("insert into T values (1, '2015-08-15', '2015-08-15T10:00:00')", "H2", EVERY)
-                .contains("2015-08-15T10:00:00"));
-    }
-
     /** Part 4: a schema's drop takes what it holds on every database that reads it; MariaDB's and MySQL's schema is a
      *  database, dropped whole without the word CASCADE their grammars refuse. */
     @Test

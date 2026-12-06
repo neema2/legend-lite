@@ -490,15 +490,10 @@ final class SetupTextReader {
             }
         }
 
-        /** H2's column types as the store's declared vocabulary means them. */
         /** The date-time kind of the type the next tokens spell, as {@link #type} reads it, or null: a TIMESTAMP (or
          *  DATETIME) of six digits or none is the tree's TIMESTAMP, of nine the database's finest. */
         SqlDdl.ColumnType.@com.legend.base.Nullable Kind dateTimeAhead() {
             String w = peek().text().toUpperCase(Locale.ROOT);
-            if (peek().kind() == Kind.WORD && w.equals("DATE")) {
-                // a day's column: its cells checked for the ISO day's shape (the final audit, 2026-12-06)
-                return SqlDdl.ColumnType.Kind.DATE;
-            }
             if (peek().kind() != Kind.WORD || !(w.equals("TIMESTAMP") || w.equals("DATETIME"))) {
                 return null;
             }
@@ -506,6 +501,7 @@ final class SetupTextReader {
             return nine ? SqlDdl.ColumnType.Kind.TIMESTAMP_FINEST : SqlDdl.ColumnType.Kind.TIMESTAMP;
         }
 
+        /** H2's column types as the store's declared vocabulary means them. */
         SqlDdl.ColumnType type() {
             Tok t = next();
             if (t.kind() != Kind.WORD) {
