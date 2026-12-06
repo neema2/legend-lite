@@ -24,11 +24,11 @@ class SystemEditionReadsLedgerTest extends EditionReadsLedgerTest {
      *  is the function the body's plan names (testexec.HostEquality), so Equality's two reads of the forms' number
      *  rule (HostForms.exactNumbersByValue) went, and the run's forms are read once where the run builds its rules
      *  (BodyRun, 1 -> 2), not where the host judge judges (HostJudgments, 1 -> 0). L4 (2026-12-03), 1 call site fewer:
-     *  the harness's text no longer delegates the style's facet(kind, refusal), deleted with census C08. */
+     *  the harness's text no longer delegates the style's facet(kind, refusal), deleted with census C08. B1a (2026-12-06):
+     *  database.PlanStyle's 5 rows here RELABELLED as connection data, with the core's 20 (EditionReadsLedgerTest's carriers,
+     *  the dated note there), nothing deleted. */
     private static final Map<String, Integer> SYSTEM_READS = Map.ofEntries(
             // the test door and the test planner (the test runner's)
-            Map.entry("testdoor.ExecuteOptions -> database.PlanStyle.PRODUCT", 1),
-            Map.entry("testplan.BodyDriver -> database.PlanStyle.dialect", 1),
             // (testplan.BodyDriver -> database.PlanStyle.facet, 2, and -> planner.UpstreamPlans.generatedTestDataPlan, 1;
             // testplan.SeedSqlForms -> database.PlanStyle.facet, 2; testplan.Seeds -> database.PlanStyle.facet and
             // -> planner.UpstreamPlans.ddlText, 1 each: gone 2026-12-03, the one-edition program's L7, census C07a and C07b, the user's "Yes to the first two" -- the harness's plan
@@ -39,10 +39,8 @@ class SystemEditionReadsLedgerTest extends EditionReadsLedgerTest {
             Map.entry("testplan.SeedSqlForms -> testplan.UpstreamPlans.engineSeedSqlFromRecords", 1),
             // (testplan.TestPlanner -> testplan.UpstreamPlans.afterInlining, 1, the step after inlining the test planner
             // installed: gone 2026-12-04 with the step, build 3 of the one-edition program's commit Z; a down move)
-            Map.entry("testplan.TestDoor -> database.PlanStyle.PRODUCT", 1),
             // (testplan.TestPlanner -> database.PlanStyle.PRODUCT, 1: the judge's link to the audience, census C26,
             // deleted 2026-12-02 by L8 -- rule 4 held where the judge is chosen, the doors' one definition)
-            Map.entry("testplan.TestPlanner -> database.PlanStyle.dialect", 1),
             // (testplan.TestPlanner -> database.PlanStyle.twoForm and -> testdatagen.LitePrinting.INSTANCE, 1 each: the
             // generator's printing asked of the style, deleted 2026-12-03 by C13 of the one-edition program -- a fact of
             // the generator's code's edition, its node's)
@@ -125,6 +123,10 @@ class SystemEditionReadsLedgerTest extends EditionReadsLedgerTest {
             Map.entry("testplan.TestDoor -> testexecutionplan.Edge.seed", 1),
             Map.entry("testplan.TestDoor -> testexecutionplan.NoEdge.NONE", 1),
             Map.entry("testplan.TestPlanner -> testplan.PlanningOptions.catalogPreloaded", 1),
+            // COUNTED, not grown (B1a of the one-edition program, 2026-12-06): the equality function a body's plan names,
+            // read off the spec compiler after typing (SpecCompiler.equalityFunction, a carrier member since B1a; the
+            // theme-E spike's measure). B1b chooses it in the type-checker
+            Map.entry("testplan.TestPlanner -> compiler.spec.SpecCompiler.equalityFunction", 1),
             // the doors defined once (the one-edition program's L8, 2026-12-02): the door definition's own reads of the
             // carriers -- a compatibility door's appeals and edge, lite's own door's product style and no appeal --
             // which PCT's and the corpus's tests made before, outside these jars: 4 kinds, 5 call sites, seen now
@@ -160,7 +162,6 @@ class SystemEditionReadsLedgerTest extends EditionReadsLedgerTest {
             Map.entry("testdoor.ExecuteOptions -> testplan.PlanningOptions.withJudges", 1),
             // 2 -> 1 (2026-12-03, the one-edition program's L5, census C16b; a shrink): lite's door names the product's
             // style once, its harness style no longer a second case style beside it
-            Map.entry("compat.HarnessDoor -> database.PlanStyle.PRODUCT", 1),
             Map.entry("compat.HarnessDoor -> testexec.NoEdgeRun.NONE", 1));
 
     /** The test runner's carriers of a door's choice (the one-edition program's L1, 2026-12-02, the code census's rows

@@ -1076,7 +1076,9 @@ class PlannerSurfaceTest {
             // relationalRootForm flag (every caller passed false) left both signatures with legend-engine's SQL text, CP-4
             Map.entry("Compiler#lowerResolved(ValueSpecification, ModelContext, String)",
                     List.of(LAMBDA, MODEL, NAME)),
-            Map.entry("Compiler#lowerResolved(ValueSpecification, ModelContext, String, String)",
+            // 2026-12-06 (B1a of the one-edition program): the four-argument form takes the enclosing code's spec compiler (its
+            // edition), where it took the model and typed with SpecCompiler.unchecked, no edition's
+            Map.entry("Compiler#lowerResolved(ValueSpecification, SpecCompiler, String, String)",
                     List.of(LAMBDA, MODEL, NAME, NAME)),
             // TypedQuery: a query typed once; its plans by a runtime's name and options
             Map.entry("TypedQuery#withBody(List<TypedSpec>)", List.of(LAMBDA)),
@@ -1087,13 +1089,12 @@ class PlannerSurfaceTest {
             // in, typed code out: no text, no name, never a statement). A callback, not an option: the interface is
             // open (the independent audit of that day, finding 3)
             // 2026-12-01 (the one-edition program's E-2): the door hands the edition its code is typed in, the one value
-            // for meaning -- an option, no longer the door's own callback (TypedQuery#comparing(CrossTypeRule), deleted);
-            // and the reading that is no compile check, typed with lite's functions and nothing checked
+            // for meaning -- an option, no longer the door's own callback (TypedQuery#comparing(CrossTypeRule), deleted)
             Map.entry("TypedQuery#inEdition(Edition)", List.of(OPTION)),
             // 2026-12-02 (the one-edition proof's P4; landed with L3 under item 22 (3) of the plan of record): the editions its code is typed in, the query's
             // and each package's -- an option, as inEdition
             Map.entry("TypedQuery#inEditions(Editions)", List.of(OPTION)),
-            Map.entry("TypedQuery#unchecked()", List.of()),
+            // (TypedQuery#unchecked(): deleted 2026-12-06, B1a of the one-edition program -- an edition of no one's)
             Map.entry("TypedQuery#options()", List.of()),
             Map.entry("TypedQuery#context()", List.of()),
             Map.entry("TypedQuery#specs()", List.of()),
@@ -1239,14 +1240,16 @@ class PlannerSurfaceTest {
             // relationalRootForm flag (every caller passed false) left both signatures with legend-engine's SQL text, CP-4
             Map.entry("Compiler#lowerResolved(ValueSpecification, ModelContext, String)",
                     QueryRoad.REFUSES_RAW_SQL),
-            Map.entry("Compiler#lowerResolved(ValueSpecification, ModelContext, String, String)",
+            // 2026-12-06 (B1a of the one-edition program): the four-argument form takes the enclosing code's spec compiler (its
+            // edition), where it took the model and typed with SpecCompiler.unchecked, no edition's
+            Map.entry("Compiler#lowerResolved(ValueSpecification, SpecCompiler, String, String)",
                     QueryRoad.REFUSES_RAW_SQL),
             // TypedQuery: its receiver is the query; its rewrites keep it a TypedQuery, whose plans scan its body
             Map.entry("TypedQuery#withBody(List<TypedSpec>)", QueryRoad.PLANS_NOTHING),
             Map.entry("TypedQuery#withOptions(Set<PlanOption>)", QueryRoad.PLANS_NOTHING),
             Map.entry("TypedQuery#inEdition(Edition)", QueryRoad.PLANS_NOTHING),
             Map.entry("TypedQuery#inEditions(Editions)", QueryRoad.PLANS_NOTHING),
-            Map.entry("TypedQuery#unchecked()", QueryRoad.PLANS_NOTHING),
+            // (TypedQuery#unchecked(): deleted 2026-12-06, B1a of the one-edition program -- an edition of no one's)
             Map.entry("TypedQuery#options()", QueryRoad.PLANS_NOTHING),
             Map.entry("TypedQuery#context()", QueryRoad.PLANS_NOTHING),
             Map.entry("TypedQuery#specs()", QueryRoad.PLANS_NOTHING),
@@ -2425,8 +2428,9 @@ class PlannerSurfaceTest {
         Map<String, org.junit.jupiter.api.function.Executable> drivers = new TreeMap<>(Map.ofEntries(
                 Map.entry("Compiler#lowerResolved(ValueSpecification, ModelContext, String)",
                         () -> Compiler.lowerResolved(resolved.get(), ctx, runtime)),
-                Map.entry("Compiler#lowerResolved(ValueSpecification, ModelContext, String, String)",
-                        () -> Compiler.lowerResolved(resolved.get(), ctx, runtime, null)),
+                Map.entry("Compiler#lowerResolved(ValueSpecification, SpecCompiler, String, String)",
+                        () -> Compiler.lowerResolved(resolved.get(), new com.legend.compiler.spec.SpecCompiler(ctx),
+                                runtime, null)),
                 Map.entry("TypedQuery#plan(String)", () -> typed.get().plan(runtime)),
                 Map.entry("TypedQuery#executionPlan(String)", () -> typed.get().executionPlan(runtime)),
                 Map.entry("TypedQuery#executionPlan(String, Set<Feature>)",

@@ -930,20 +930,23 @@ public final class Compiler {
     public static com.legend.sql.SqlQuery lowerResolved(
             com.legend.protocol.spec.ValueSpecification resolved, ModelContext ctx,
             String runtimeFqn) {
-        return lowerResolved(resolved, ctx, runtimeFqn, null);
+        // lite's own code: typed in lite's edition, as Compiler.query types a query (B1a of the one-edition program,
+        // 2026-12-06: until then SpecCompiler.unchecked, lite's functions with no cross-type check, no edition's)
+        return lowerResolved(resolved, new SpecCompiler(ctx), runtimeFqn, null);
     }
 
     /** {@code explicitMappingFqn}: class fetches resolve against THIS
      * mapping — the caller's API surface named one (scanColumns(tree, m):
      * lineage lowering must dispatch under the call's own mapping, never
-     * the ambient runtime candidates). */
+     * the ambient runtime candidates). {@code specs}: the spec compiler of the code the query belongs to -- a nested
+     * query's, its enclosing query's, so it is typed in that code's edition (B1a of the one-edition program,
+     * 2026-12-06: until then {@code SpecCompiler.unchecked}, lite's functions with no cross-type check, whatever the
+     * code's edition). */
     public static com.legend.sql.SqlQuery lowerResolved(
-            com.legend.protocol.spec.ValueSpecification resolved, ModelContext ctx,
+            com.legend.protocol.spec.ValueSpecification resolved, SpecCompiler specs,
             String runtimeFqn,
             @com.legend.base.Nullable String explicitMappingFqn) {
-        // the SQL of an already resolved query, for a caller that reads it (a nested query's lineage inside a plan,
-        // a test's SQL text): no compile check, so no comparison setting of its own
-        SpecCompiler specs = SpecCompiler.unchecked(ctx);
+        ModelContext ctx = specs.ctx();
         java.util.List<TypedSpec> body = specs.typeQueryBody(resolved);
         // a statement's own SQL text (an executeInDb's read) refused by name first, as every product door and the
         // seed's one entry refuse it: this lowers on its own (the follow-up audit's G1, 2026-11-14)
