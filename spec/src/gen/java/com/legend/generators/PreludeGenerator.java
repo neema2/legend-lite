@@ -365,7 +365,7 @@ public final class PreludeGenerator {
         {
             for (String f : core.files().stream().filter(p -> p.endsWith(".java")
                     && !p.endsWith("/Prelude.java") && !p.equals("Prelude.java")
-                    /* SPIKE P1 off */).toList()) {
+                    && !p.contains("com/legend/edge/") /* SPIKE P1 */).toList()) {
                 for (String line : core.read(f).split("\n")) {
                     String code = line.strip();
                     if (code.startsWith("//") || code.startsWith("*") || code.startsWith("/*")) {
