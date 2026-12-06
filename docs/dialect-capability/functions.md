@@ -452,7 +452,7 @@ Database types planned with it: Snowflake.
 | `IS_NULL` | spelled | `an operator (isNullTest)` |  | 519 |
 | `IS_NOT_NULL` | spelled | `an operator (isNotNullTest)` |  | 89 |
 | `IN` | emulated | `inArm` |  | 6 |
-| `COALESCE` | emulated | `by its operands: coalesce(, PARSE_JSON(…)TO_VARIANT(…)…) / …coalesce` |  | 552 |
+| `COALESCE` | emulated | `by its operands: composed / coalesce(, PARSE_JSON(…)TO_VARIANT(…)…) / …coalesce` |  | 552 |
 | `PARSE_INT` | emulated | `guardedParseInt: REGEXP_LIKE(, , , ^[+-]?[0-9]+$, ), CAST(,  AS BIGINT)` |  | 11 |
 | `CAST_INT` | emulated | `rawCast` |  | 0 |
 | `CAST_FLOAT` | emulated | `rawCast` |  | 0 |
@@ -656,7 +656,7 @@ Database types planned with it: Trino.
 | `IS_NULL` | spelled | `an operator (isNullTest)` |  | 519 |
 | `IS_NOT_NULL` | spelled | `an operator (isNotNullTest)` |  | 89 |
 | `IN` | emulated | `inList` |  | 6 |
-| `COALESCE` | emulated | `by its operands: coalesce(, json_parse(…)…) / …coalesce` |  | 552 |
+| `COALESCE` | emulated | `by its operands: composed / coalesce(, json_parse(…)…) / …coalesce` |  | 552 |
 | `PARSE_INT` | emulated | `guardedParseInt: regexp_like(, , '^[+-]?[0-9]+$'), BIGINT` |  | 11 |
 | `CAST_INT` | emulated | `rawCast` |  | 0 |
 | `CAST_FLOAT` | emulated | `rawCast` |  | 0 |
@@ -860,7 +860,7 @@ Database types planned with it: BigQuery.
 | `IS_NULL` | spelled | `an operator (isNullTest)` |  | 522 |
 | `IS_NOT_NULL` | spelled | `an operator (isNotNullTest)` |  | 89 |
 | `IN` | emulated | `in` |  | 6 |
-| `COALESCE` | emulated | `coalesceArm` |  | 552 |
+| `COALESCE` | emulated | `by its operands: composed / composed` |  | 552 |
 | `PARSE_INT` | emulated | `parses` |  | 11 |
 | `CAST_INT` | emulated | `parses` |  | 0 |
 | `CAST_FLOAT` | emulated | `parses` |  | 0 |
@@ -1064,7 +1064,7 @@ Database types planned with it: Databricks.
 | `IS_NULL` | spelled | `an operator (isNullTest)` |  | 519 |
 | `IS_NOT_NULL` | spelled | `an operator (isNotNullTest)` |  | 89 |
 | `IN` | emulated | `inList` |  | 6 |
-| `COALESCE` | spelled | `coalesce` |  | 552 |
+| `COALESCE` | emulated | `by its operands: composed / …coalesce` |  | 552 |
 | `PARSE_INT` | emulated | `guardedParseInt:  RLIKE '^[+-]?[0-9]+$', BIGINT` |  | 11 |
 | `CAST_INT` | emulated | `rawCast` |  | 0 |
 | `CAST_FLOAT` | emulated | `rawCast` |  | 0 |
@@ -1472,7 +1472,7 @@ Database types planned with it: ClickHouse.
 | `IS_NULL` | spelled | `an operator (isNullTest)` |  | 519 |
 | `IS_NOT_NULL` | spelled | `an operator (isNotNullTest)` |  | 89 |
 | `IN` | emulated | `inList` |  | 6 |
-| `COALESCE` | spelled | `coalesce` |  | 552 |
+| `COALESCE` | emulated | `by its operands: composed / …coalesce` |  | 552 |
 | `PARSE_INT` | emulated | `parseInteger` |  | 11 |
 | `CAST_INT` | emulated | `rawCast` |  | 0 |
 | `CAST_FLOAT` | emulated | `rawCast` |  | 0 |
@@ -1880,7 +1880,7 @@ Database types planned with it: MariaDB.
 | `IS_NULL` | spelled | `an operator (isNullTest)` |  | 522 |
 | `IS_NOT_NULL` | spelled | `an operator (isNotNullTest)` |  | 89 |
 | `IN` | emulated | `in` |  | 6 |
-| `COALESCE` | emulated | `by its operands: composed / …coalesce` |  | 552 |
+| `COALESCE` | emulated | `by its operands: composed / coalesce(, …) / …coalesce` |  | 552 |
 | `PARSE_INT` | emulated | `parseInt` |  | 11 |
 | `CAST_INT` | emulated | `rawCast` |  | 0 |
 | `CAST_FLOAT` | emulated | `rawCast` |  | 0 |
@@ -2084,7 +2084,7 @@ Database types planned with it: MySQL.
 | `IS_NULL` | spelled | `an operator (isNullTest)` | `as MariaDb` | 522 |
 | `IS_NOT_NULL` | spelled | `an operator (isNotNullTest)` | `as MariaDb` | 89 |
 | `IN` | emulated | `in` | `as MariaDb` | 6 |
-| `COALESCE` | emulated | `by its operands: composed / …coalesce` | `as MariaDb` | 552 |
+| `COALESCE` | emulated | `by its operands: composed / coalesce(, …) / …coalesce` | `as MariaDb` | 552 |
 | `PARSE_INT` | emulated | `parseInt` | `as MariaDb` | 11 |
 | `CAST_INT` | emulated | `rawCast` | `as MariaDb` | 0 |
 | `CAST_FLOAT` | emulated | `rawCast` | `as MariaDb` | 0 |
@@ -2288,7 +2288,7 @@ Database types planned with it: MongoDB.
 | `IS_NULL` | emulated | `nullTest` |  | 0 |
 | `IS_NOT_NULL` | emulated | `nullTest` |  | 0 |
 | `IN` | emulated | `inList` |  | 0 |
-| `COALESCE` | emulated | `coalesce` |  | 0 |
+| `COALESCE` | emulated | `by its operands: composed / composed` |  | 0 |
 | `PARSE_INT` | emulated | `guardedParse: ^[+-]?[0-9]+$, {"$toLong": , }` |  | 0 |
 | `CAST_INT` | emulated | `rawCast` |  | 0 |
 | `CAST_FLOAT` | emulated | `rawCast` |  | 0 |
