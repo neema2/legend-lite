@@ -6,7 +6,7 @@ meta::pure::functions::relation::tests::asOfJoin::testAsOfJoinWithKeyMatch_Multi
 meta::pure::functions::relation::tests::asOfJoin::testSimpleAsOfJoin	PASS	
 meta::pure::functions::relation::tests::asOfJoin::testSimpleAsOfJoin_MultipleExpressions	PASS	
 meta::pure::functions::relation::tests::composition::TestJoin_CurrentUserId	PASS	
-meta::pure::functions::relation::tests::composition::testCoalesceInPreFilter	ERROR	DialectCapability: LIST_GET reached a dialect without a list encoding
+meta::pure::functions::relation::tests::composition::testCoalesceInPreFilter	PASS	
 meta::pure::functions::relation::tests::composition::testConcatenateFilterInSubQuery	PASS	
 meta::pure::functions::relation::tests::composition::testConcatenateWithJoinOnOneSide	PASS	
 meta::pure::functions::relation::tests::composition::testExtendAddOnNull	PASS	
