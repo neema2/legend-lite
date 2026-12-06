@@ -64,6 +64,13 @@ Reordered 2026-12-06 (the user, "Great do it, keep going don't stop"): the guard
   - connection data (the dialect's settings, the object reference's connection) enters with the connection alone;
   - the ledgers fall by deletion.
 
+  The build's two design decisions, ruled the same evening:
+  - **The settings live on the connection** (the user, ~22:10Z: "yes put settings on the connection"). A door's connection data is an overlay made where the door makes its model.
+  - **An object reference names its connection: a product feature, cheap and safe.** The user, ~22:20Z: "no we should not delete it, im not saying lite should match engine but if there is a feature in engine that people use - why dont we have a cheap version of that in the product too - unless you think the feature itself is not useful feature".
+    - The product's reference names its connection by the connection's model name, never its details.
+    - Legend-engine's door overlays its test connection's JSON as that connection's data.
+    - S362 is amended to match, its wording proposed by the build for the user.
+
 ### Stage A: building now
 
 | # | Step | Goal | Done means | Size | Where |
