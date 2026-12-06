@@ -36,6 +36,8 @@ The orchestrator keeps it. A step's state changes here in the commit that change
 1. Every build starts with its scope, its "done means" and a time-box, written in its brief. When it grows past them, it is cut at once, never after the fact.
 2. "Nothing moved" is claimed only from the corpus roster suites (`//spec:corpus_duckdb`, `//spec:corpus_h2`, with their `update_rcorpus_*` diff tests), and the orchestrator reads the roster diff itself. A `_verdict` target alone proves nothing (PR #154 was lost to this).
 3. At most three builds are in flight, each in code the others do not touch. One audit per build (high effort), its fixes, then the PR and CI. A PR merges on the user's word, one at a time.
+   - With CI, on the PR's final commit: the database lanes and the heavy round (AGENTS.md, "every database lane, every major change"). Their result is read before the merge is asked for.
+   - The lapse that made this rule explicit: #155, #156 and #157 landed with their audits but no lane or heavy round (the last was #153's). A round on main bd53fe44 and on #158 started 2026-12-06 ~22:35Z.
 4. A design question goes to the user as a spike's result, before the build: never discovered halfway.
 5. The user hears from the orchestrator when a step changes state or a decision is theirs, and every message names the steps it moves.
 6. Every step deletes the leniencies it touches, or writes each one's register row for the user to rule (the user, 2026-12-06, "Great do it": no separate "write down every leniency" step).
