@@ -91,7 +91,7 @@ only with a dated justification" was relevant and I followed it.
 - **One edit → one test result:** about **1 minute** (`bazel test //core:core_tests_exec --test_filter=...`, warm).
 - **A generator run:** about 1 minute, but needed **twice** per change that adds a rule (obstacle 2).
 - **"Nothing else broke":** core (`//core:core_tests`, guards, census, generated diffs) **4 minutes**; the system and
-  spec guards plus the edge tests **9 minutes**; PCT on DuckDB and H2: see the last log line. The full corpus and the
+  spec guards plus the edge tests **9 minutes**; PCT channel A on DuckDB and H2 **8 minutes** (all 11 targets green, nothing moved): about **21 minutes** of runs in all, after about 7 minutes of one-time setup. The full corpus and the
   other databases' lanes were not run (no credentials or embedded servers set up for this spike).
 - **First Bazel setup:** 5 minutes, plus about a minute per new target set.
 
