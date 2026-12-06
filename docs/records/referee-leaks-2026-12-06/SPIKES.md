@@ -1,7 +1,9 @@
 # The referee's leaks: the spikes' results (2026-12-06)
 
-> **Round 2 (after the independent audit, `AUDIT-SPIKES.md` on `claude/c07-wip-z7trsb`) is the last section; where it
-> and round 1 differ, round 2 stands.** Round 2's logs are `spike-logs/round2/` (instrumentation 96908f2b, 4b704c57).
+> **Round 2 (after the independent audit, `AUDIT-SPIKES.md` on `claude/c07-wip-z7trsb`) and the corrections after its
+> own audit (`AUDIT-ROUND2.md`, 553a834c) are the last two sections; where they and round 1 differ, they stand.** Every
+> count here now separates the corpus's fourth outcome, ACCEPTED (an accepted divergence: 50 tests on DuckDB, 44 on
+> H2); until then the scripts counted those as passes (`spike-logs/round2/recount.py` is the corrected count). Round 2's logs are `spike-logs/round2/` (instrumentation 96908f2b, 4b704c57).
 >
 > Measured by a spike worker for piece 3(b), on main 88ad08d1. The instrumentation is temporary and is on this scratch
 > branch only (`claude/spike-referee-leaks-f4703r`, commits 5a0b1c5d and 14dab239). Nothing here lands.
@@ -53,8 +55,8 @@ The full plain runs:
 - H2: pass 2079, unwitnessed 75, fail 410, skipped 5 of 2613.
 
 With all nine off:
-- DuckDB: 425 tests move (410 PASS->FAIL, 15 UNWITNESSED->FAIL).
-- H2: 423 tests move (408 and 15).
+- DuckDB: 425 tests move (404 PASS->FAIL, 15 UNWITNESSED->FAIL, 6 ACCEPTED->FAIL).
+- H2: 423 tests move (403, 15 and 5).
 
 ## Spike 4: which leniencies decide a verdict
 
@@ -64,7 +66,7 @@ Each cell is "tests firing (firings) -> verdicts moved".
 |---|---|---|---|
 | L2: 2-ULP pairing (RV:968-1056) | 17 (17) -> **3** | 5 (5) -> **4** | Decides passes |
 | L3: micro-floor (RV:1503-1517) | 7 (20) -> **0** | 7 (20) -> **0** | **Deletable** |
-| L4: the type dropped (`norm`, `ours`, graph cells) | 131 -> **117** | 131 -> **130** | An upper bound: the narrow form (round 2) moves 54 a lane, the non-numeric half 8 |
+| L4: the type dropped (`norm`, `ours`, graph cells) | 131 -> **117** (111 PASS, 6 ACCEPTED) | 131 -> **130** (125 PASS, 5 ACCEPTED) | An upper bound: the narrow form (round 2) moves 54 a lane (52/53 passes, 2/1 accepted), the non-numeric half 8 |
 | L5: golden bookkeeping columns (RV:497) | 342 -> **342** | 327 -> **327** | A refusal when strict: the count is how far it reaches, not verdicts it decides |
 | L6: milestoning coordinates out of the frame (RV:621) | 40 (52) -> **40** | 31 (39) -> **31** | A refusal when strict: how far it reaches |
 | L7: stitch keys dropped (RV:641) | 8 (11) -> **8** | 8 (11) -> **8** | A refusal when strict: how far it reaches |
@@ -72,7 +74,8 @@ Each cell is "tests firing (firings) -> verdicts moved".
 | L9: page membership (RV:1214-1229) | 36 tests, 45 verdicts -> **0** | 36, 45 -> **0** | 0 moves in 6 strict runs a lane, but **not deletable on this evidence**: see round 2 |
 | L12: `inZone` (RR:709) | 1 (52) -> **1** | 1 (52) -> **1** | Decides 1 pass |
 
-For L5, the moves include 15 UNWITNESSED->FAIL on each lane. Every other move in the table is PASS->FAIL.
+For L5, the moves include 15 UNWITNESSED->FAIL on each lane; for L4, 6 (DuckDB) and 5 (H2) ACCEPTED->FAIL. Every
+other move in the table is PASS->FAIL.
 
 ### The tests each leniency decides
 
@@ -162,7 +165,8 @@ With the producer arm turned off (`SPIKE5_OFF`, over those 22 tests):
   - `tds::tdsRestrict::testRestrictOnGroupByEleminatesUnnecessaryAggsWithDistinct`
 - H2 also moves `projection::qualifier::testQualifierFunctionConsistencyWithDataTypeProperty`, which fails on
   DuckDB's base.
-- Of the other 10 (DuckDB) or 9 (H2) firing tests, 7 fail on the base either way, and 3 pass with or without the arm:
+- Of the other 11 (DuckDB) or 10 (H2) firing tests, 8 (DuckDB) or 7 (H2) fail on the base either way, and 3 pass
+  with or without the arm:
   `testGroupByComplexAgg`, `testProjectAndFilterSamePropertySameJoinInUnion`, `testInWithDynaFunction` (round 1
   said they all failed; wrong, corrected by the audit).
 
@@ -212,7 +216,7 @@ per-verdict alignment of the listener events also matched the per-test report co
    literal as `TIMESTAMP_NS` since S181, `DuckDb.java:79`). The open question is answered: both sides carry
    nanoseconds on both lanes. (Round 1 also said "3 not 10" of the census's passes resting on an unregistered
    leniency: WRONG, withdrawn. L4, L5, L6, L7, L8 and L12 also decide passes, or reach them, with no register row; all
-   nine off move 425 on DuckDB and 423 on H2.)
+   nine off move 425 on DuckDB and 423 on H2, of them 404 and 403 passes.)
 2. **L2, H2.** The split was "not checked": it is 4 passes (the 3 WAVG tests and `testAnnualizedValue`), out of 5
    tests firing it.
 3. **L4, L5, L6 and L12.** These were "not measured": 117/130, 342/327, 40/31 and 1/1 decided passes (DuckDB/H2).
@@ -234,7 +238,7 @@ All on main 88ad08d1, with the instrumentation at 96908f2b and 4b704c57. The pla
 
 | Measure | DuckDB | H2 |
 |---|---|---|
-| L4a: the golden's number family against our DECLARED concrete type. Number and Any are skipped; the graph path uses the property's declared type | 54 fire, **54 move** | 54 fire, **54 move** |
+| L4a: the golden's number family against our DECLARED concrete type. Number and Any are skipped; the graph path uses the property's declared type | 54 fire, **54 move**: 52 PASS->FAIL, 2 ACCEPTED->FAIL | 54 fire, **54 move**: 53 PASS->FAIL, 1 ACCEPTED->FAIL |
 | of which tabular, declared Float against a golden DECIMAL | 53 | 53 |
 | of which graph, declared Float against a golden DECIMAL (`postProcessor::testSqlRealiasViews`) | 1 | 1 |
 | L4n: non-numeric type dropping | 8 fire, **8 move** | 8 fire, **8 move** |
@@ -242,26 +246,32 @@ All on main 88ad08d1, with the instrumentation at 96908f2b and 4b704c57. The pla
 | of which our Boolean against a golden text column (2 tabular, 1 graph) | 3 | 3 |
 | Graph cells with no declared type, which L4a and L4n do not check | 2 tests | 2 tests |
 | L9 strict, 5 more full runs a lane | 0 moves each | 0 moves each |
-| L8 strict over the 8 tests whose collapse feeds a page | 0 moves | 0 moves |
+| L8 strict over the 8 tests whose collapse feeds a page | 0 moves, which proves nothing (see 5) | 0 moves, the same |
 | Seeds planned / seeded; statements planned / ran | 12 / 10; 148 / 116 | 12 / 10; 148 / 116 |
 
 ### 1. L4, narrowed: 54 a lane, not 117/130
 
-- **Round 1's 36 graph moves are gone.** They were our JSON BigDecimal against a golden DOUBLE. Under the declared
-  type, the property is declared Float and the golden is DOUBLE: one family. So the JSON carrier caused them.
-- **The declared-Number moves are gone too** (27 on DuckDB, 40 on H2), because Number is skipped.
-- **What remains is 54 tests a lane, the same 54 on both lanes.** Every one passes today and fails strict. The full
-  list is in `round2/l4-l9-moves.txt`.
+- **Round 1's 36 graph moves are gone.** They were our JSON BigDecimal (`Json.parse` reads every decimal token so)
+  against a golden DOUBLE. Under the declared type, the property is declared Float and the golden is DOUBLE: one family.
+  So the JSON carrier caused them. One of the 36, `query::view::testAllWithJoinToView`, still moves, under L4n.
+- **The declared-Number moves are left out by definition, not on evidence** (27 on DuckDB, 40 on H2, and the "mixed"
+  `testPercentileWindowFunction`). They are tabular typed values, the same H2 2.1 DECFLOAT typing as the 53 below, not
+  the carrier. Under lite's equality rule a Number column takes the type it holds, so whether they belong in is the
+  user's ruling. Reconciliation: 117 - 36 - 27 - 1 + 1 (new) = 54 on DuckDB.
+- **What remains is 54 tests a lane, the same 54 on both lanes,** and every one fails strict. 52 (DuckDB) and 53 (H2)
+  pass today; 2 and 1 are ACCEPTED as `engine-store-arithmetic:h2-decfloat-avg` (`groupBy::testAggToManyWithAverage`,
+  DuckDB only, and `map::testSubAggregationMultiLevel`). The full list is in `round2/l4-l9-moves.txt`.
   - 53 are tabular. We declare the column Float, and H2 2.1 types legend-engine's golden as DECIMAL (aggregates and
     arithmetic over legend-engine's SQL). They are in:
     - `groupBy`
     - `map::testSubAggregation*`
-    - `projection::aggregation`
+    - `projection::aggregation`, `projection::testGroupByWithWindowSubset`, and the two `projection::view::*GroupBy`
     - `tds::groupBy`
     - the embedded `testGroupBy*` tests
     - `divide::testDivideFunctionPrecision`
     - `round::testFilterUsingRoundFunctionWithScale`
-  - 1 is a graph test: `postProcessor::testSqlRealiasViews`.
+  - 1 is a graph test: `postProcessor::testSqlRealiasViews`. It is NEW, not among round 1's 117: there the JSON carrier
+    hid it (our BigDecimal against the golden's DECIMAL looked like one family).
 - **The graph page path's population is now covered** (spike RV, path `gpop`). It fired for no test.
 - **The value-only form (b) was not measured.** Under it the type half is empty by construction.
 
@@ -276,39 +286,54 @@ All on main 88ad08d1, with the instrumentation at 96908f2b and 4b704c57. The pla
   - `milestoning::businessdate::testMultiLevelIsolatedToSubSelectHasCorrectExtraColumns` (tabular)
   - `projection::filter::in::testInWithDynaFunction` (tabular)
   - `query::view::testAllWithJoinToView` (graph)
+- The 5 String-against-INTEGER cells are the meaning register row S484 (provisional) gives legend-engine's edition: a
+  String property mapped to an INT column is read bare, as the `ours` javadoc says. So strict L4n fails a ruled
+  meaning there, not a leak. L4n checks four pairs only (Boolean against text, String against a number, a number
+  against text, String against a Boolean); a Boolean against an integer column or a date against text is unchecked.
+- All 8 were passes; none is accepted.
 
 ### 2. L9: what each of the 36 pages is over, and its runs
 
-Each page compare was logged at the page path (`l9Shape`). The results are the same on both lanes
-(`round2/l9-table.txt`). Each test is counted under its worst page shape:
+**Classification, corrected after the audit.** The first count took "sorted" from `facts.ordered()`, which says the
+chain ENDS in a sort, not that the page's INPUT is sorted, and called "ties inside" what was any tie in the population.
+Read against legend-engine's sources, 7 tests were in the wrong row. The pages by whether Pure defines their contents,
+the same on both lanes (the raw per-page shapes: `round2/l9-table.txt`):
 
-| Shape | Tests | Pure defines the page's contents? |
+| Contents defined? | Tests | Notes |
 |---|---|---|
-| Over an unsorted chain | 18 | No |
-| Sorted, with a tie at the page's boundary: a row left out shares the last row's keys | 3: `projection::drop::testSimpleNested{Drop,Slice,Take}AfterConcatenate` | No |
-| Sorted, with keys that can't be mapped | 1: `query::paginate::testPaginatedByVendor` | Unknown |
-| Sorted, ties only inside the page | 7 | Yes (the ties' order is free) |
-| Sorted, no ties | 4 | Yes |
-| Sorted, an empty page | 3 | Yes |
+| **No: 22** | 15 real pages over an unsorted input (the 18 first counted, less the 3 that are the whole population), plus 7: the 4 moved in and the 3 `AfterConcatenate` pages | including `projection::drop::testSimpleNested{Drop,Slice,Take}` (a page of an UNSORTED projection, the sort after), `tds::tdsProject::testFilterAfterLimit2` (`limit(3)` with no sort before it; its own comment says "undefined"), and the three `testSimpleNested*AfterConcatenate` (a page of an unsorted `concatenate`; round 1 had them "No" for the wrong reason, a tie) |
+| **Yes: 13** | 10 pages of a sorted input (the 14 first counted, less the 4 moved out), and 3 pages that are the whole population | `tds::tdsRename::testChainedRenameColumns` (`limit(10)` over 7 rows), `tds::tdsRestrictDistinct::testRestrictDistinct_NoOptimization_NotAfterProject` (`take(1000)` over 7 rows), `postProcessor::cteExtraction::testSingleSubQueryFromOperations` (an empty population) |
+| **Unknown: 1** | `query::paginate::testPaginatedByVendor` | sorted, its keys unmappable |
 
-Strict L9 ran 6 times a lane: round 1's all-strict run, its subset run, and 5 full runs here. It moved 0 tests every
-time on both lanes.
+**The runs.** Strict L9 alone ran 6 times a lane: round 1's subset run and the 5 full runs here. It moved 0 tests every
+time on both lanes. Round 1's all-strict run is no L9 witness: it moved 9 of the 36 through other leniencies. The 5
+repeats used the same settings over tables of 7 to 12 rows; the thread variation the first audit asked for was not
+tried.
 
-So for 21 of the 36 tests, the verdict without L9 holds only because today's arrival order happens to match the
-golden's, on rows Pure leaves undefined. What batch 131's "fix" should be is the user's ruling.
+**What membership checks.** `pageMembership` never compares our page's rows. It checks only that the two pages have the
+same size and that every golden row is in our unpaged population (RV:1384-1400 at 45c699c2). So on the 13 pages whose
+contents are defined, a wrong page of the right size would pass.
+
+So for about 22 of the 36 tests, today's verdict without L9 holds only because today's arrival order happens to match
+the golden's, on rows Pure leaves undefined. What batch 131's "fix" should be is the user's ruling.
 
 ### 3. Spike 5: the product's door, and the 22 assert shapes
 
-**A product query DOES reach `relationalSqlRead`'s inline branch (RES:494-509).** The probe sits beside
+**A product query DOES reach `relationalSqlRead`'s inline branch (RES:494-509).** The probe
+(`QueryDoorTest.spike5ProductActivitySqlShapes` on this branch) sits beside
 `QueryDoorTest.anInlineLazyExecuteReadIsPlanned` and plans through the product's query door,
-`Compiler.query(...).executionPlan`. (`round2/purev1` holds the round-1 run of spike 5, not this probe.)
+`Compiler.query(...).executionPlan`. Its output, both plans in full: `round2/spike5-product-probe.log.gz`. The path:
+`PlanMaker.java:125-129` -> `ProductStatements.inline` (:233) runs the splice -> RES:490-511 -> `ProgramFrames.java:384-388`
+-> `ProductStatements.constant`.
 - With the filter, `execute(...).activities->filter(a|$a->instanceOf(RelationalActivity))->at(0)->cast(@RelationalActivity).sql`:
   - it fires `activities-sql-read`;
   - it plans a **Constant**: lite's SQL text is written into the plan (`SELECT t0.NAME AS name ...`).
 - Without the filter, `->at(0)->cast(...).sql`:
   - it fires no arm;
   - it plans the activity ROWS: a `TdsResult` that reads `activities_..._sql` from the frame's rows.
-- So the product answers one question in two ways, depending on the shape: a constant planned in, or a database read.
+- So the product answers one question in two plan shapes: a constant planned in, or a database read. The ANSWERS agree
+  by construction: both texts come from the same `PlanAllocations.activity(...).sql()` (`PlanAllocations.java:74-81`,
+  and :215-230 for the rows). The two answers were not compared by running them.
 - Deleting the branch would turn the filtered shape into either a refusal or a read of the rows. That choice is the
   user's or the slice's.
 
@@ -336,18 +361,23 @@ sources into `round2/spike5-shapes.txt`.
    DuckDB's `...WithDataTypeProperty`.
 
 So the arm decides 11 passes on DuckDB and 12 on H2, every one a verdict on lite's own SQL **text**: 5 or 6 compare two
-texts, and 6 read one. Whether they stand under CP-4 is the user's ruling.
+texts, and 6 read one. "Decides" here means the body cannot be planned without the arm (it then fails with `class query
+under TypedMap is not resolvable yet`); the arm itself changes no verdict. Whether they stand under CP-4 is the user's
+ruling. The other firing tests: 11 (DuckDB) or 10 (H2), of which 8 or 7 fail on the base either way and 3 pass either
+way.
 
 ### 4. Spike 2, widened
 
 Every planned seed statement's shape was logged at planning (`CompatEdge.seed`), and every one that ran was logged at
 `seeded`.
-- **Planned, per lane:** 12 seeds, of which 10 were seeded and 2 memoized. There were 148 statement steps (CREATE 36,
+- **Planned, per lane:** 12 seeds, of which 10 were seeded (that the other 2 were memoized is inferred from 12 against 10,
+  not logged). There were 148 statement steps (CREATE 36,
   DROP 23, INSERT 88, DELETE 1), plus 4 `Statements` (row blob) steps and 1 `File` step.
 - **Ran, per lane:** 116 statements (CREATE 32, DROP 19, INSERT 64, DELETE 1). Each one answered no rows, and
   `isSingleQuery` read each as not a query. 0 disagreements.
 - **No seed statement in the corpus is a query.** So `isSingleQuery` agrees with the run everywhere it is used today,
-  but it has never had to classify a query seed. Slice D can rest on it only with that limit named, or with a planted
+  but it has never had to classify a query seed: a function that always answered "no query" would pass the same
+  measure. Slice D can rest on it only with that limit named, or with a planted
   query seed in a test.
 - **0 partial seeds again,** so the "read later" half is still never exercised.
 
@@ -357,11 +387,12 @@ Every planned seed statement's shape was logged at planning (`CompatEdge.seed`),
   not verdicts they decide (see the table above).
 - **L8:**
   - A collapse was available in 16 tests on DuckDB and 15 on H2, not 18.
-  - On the page path, a collapse fed `pageMembership` in 8 tests (`query::{drop,limit,paginate,slice,take}::*`). L8
-    strict over those 8 moves 0 on both lanes.
-- **Dead code:** four methods have no caller at 88ad08d1:
-  - `multisetCompare` and `transcriptRows` (RV:1343-1367);
-  - `tdgChainedReplay` and `goldenWithTemps` (RR:382-401).
+  - On the page path, a collapse was handed to `pageMembership` in 8 tests (`query::{drop,limit,paginate,slice,take}::*`).
+    L8 strict over those 8 moves 0 on both lanes, but **that proves nothing**: in none of the 8 did the collapse remove
+    a row (none logs `L8-collapse-available`), so L8 was never exercised there.
+- **Dead code:** four methods are dead at 88ad08d1, two with no caller at all and two called only from a dead method:
+  - no caller: `tdgChainedReplay` (RR:382-401) and `transcriptRows` (RV:1343-1367);
+  - called only from the dead `tdgChainedReplay` (RR:391-392): `multisetCompare` (RV) and `goldenWithTemps` (RR).
 
   `multisetCompare` is one of L2's four 2-ULP sites (RV:1357). They are for slice A to delete; nothing was measured on
   them.

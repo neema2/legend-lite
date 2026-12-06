@@ -1,0 +1,40 @@
+##### duckdb
+round1 all-strict: {'PASS->FAIL': 404, 'UNWITNESSED->FAIL': 15, 'ACCEPTED->FAIL': 6}
+round1 L2: {'PASS->FAIL': 3}
+round1 L3: {}
+round1 L4: {'PASS->FAIL': 111, 'ACCEPTED->FAIL': 6}
+round1 L5: {'UNWITNESSED->FAIL': 15, 'PASS->FAIL': 327}
+round1 L6: {'PASS->FAIL': 40}
+round1 L7: {'PASS->FAIL': 8}
+round1 L8: {'PASS->FAIL': 1}
+round1 L9: {}
+round1 L12: {'PASS->FAIL': 1}
+round2 L4a: {'PASS->FAIL': 52, 'ACCEPTED->FAIL': 2} accepted: ['meta::relational::tests::groupBy::testAggToManyWithAverage', 'meta::relational::tests::map::testSubAggregationMultiLevel']
+round2 L4n: {'PASS->FAIL': 8} accepted: []
+round2 L9 run1: {}
+round2 L9 run2: {}
+round2 L9 run3: {}
+round2 L9 run4: {}
+round2 L9 run5: {}
+spike5 off: {'PASS->FAIL': 11} others: 11 {'PASS': 3, 'FAIL': 8}
+L9 tests moved by all-strict: 9
+##### h2
+round1 all-strict: {'PASS->FAIL': 403, 'UNWITNESSED->FAIL': 15, 'ACCEPTED->FAIL': 5}
+round1 L2: {'PASS->FAIL': 4}
+round1 L3: {}
+round1 L4: {'PASS->FAIL': 125, 'ACCEPTED->FAIL': 5}
+round1 L5: {'UNWITNESSED->FAIL': 15, 'PASS->FAIL': 312}
+round1 L6: {'PASS->FAIL': 31}
+round1 L7: {'PASS->FAIL': 8}
+round1 L8: {'PASS->FAIL': 1}
+round1 L9: {}
+round1 L12: {'PASS->FAIL': 1}
+round2 L4a: {'PASS->FAIL': 53, 'ACCEPTED->FAIL': 1} accepted: ['meta::relational::tests::map::testSubAggregationMultiLevel']
+round2 L4n: {'PASS->FAIL': 8} accepted: []
+round2 L9 run1: {}
+round2 L9 run2: {}
+round2 L9 run3: {}
+round2 L9 run4: {}
+round2 L9 run5: {}
+spike5 off: {'PASS->FAIL': 12} others: 10 {'PASS': 3, 'FAIL': 7}
+L9 tests moved by all-strict: 9

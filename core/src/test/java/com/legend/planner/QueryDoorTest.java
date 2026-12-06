@@ -183,7 +183,7 @@ class QueryDoorTest {
             try {
                 ExecutionPlan p = Compiler.query(Compiler.compileModel(model), "|" + q).executionPlan("x::Seeded");
                 String r = String.valueOf(p.root());
-                out = "root=" + p.root().getClass().getSimpleName() + " :: " + r.substring(0, Math.min(600, r.length()));
+                out = "root=" + p.root().getClass().getSimpleName() + " :: " + r;
             } catch (RuntimeException e) {
                 out = "REFUSED " + e.getClass().getSimpleName() + ": " + e.getMessage();
             }
