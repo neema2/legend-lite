@@ -81,6 +81,15 @@ The first version of this page was built only from the three per-PR follow-up fi
 - **A `${name}` in a JSON connection's URL** (FOR-THE-USER.md A5, 2026-12-04). Lite sent it as written, a silent wrong answer (`${who} Smith`). The fix was part of build 2, which was parked, so it is not built. Not re-measured on today's main.
 - **A frame read more than once** (piece 2A's fourth audit). Counting pastes per side computes a frame two or three times inside the database judge's one statement. The right unit, the statement the database runs, was not measured.
 
+### D3. Exec holding a whole answer in Java memory (added 2026-12-06, the user: "I hope that does not mean holding results in memory?")
+
+- **The let-order fix does not hold anything in Java.** A held let's value is computed by the database into a temporary table at the let's turn (`CREATE TEMPORARY TABLE legend_stage_<let>_value<i> AS ...`) and read back as a scalar subquery.
+- **But main does hold rows in Java in one place.** A plan of several steps holds its answer's rows in a list (`PlanRunner.Held`) until every step has run and committed, then streams them (`ProgramRunner.sequence` and `run`, the `streamHeld` calls; also `OpenProgram.read`).
+  - A one-statement product query streams directly (`PlanRunner.stream`'s `TdsResult` arm).
+  - A product plan with setup steps or writes before its answer (a `Sequence`) holds its whole answer first.
+  - Not measured: which product queries plan as a `Sequence`, and how large their answers get.
+  - The question: stream inside the transaction and commit after, or hold only when the plan writes durably. NO plan yet.
+
 ### E. Older lists still open
 
 - **Lean SQL on every database:** `docs/records/database-recheck-2026-11-26/START_HERE.md`, fourteen fixes ranked, including H2's lists (D7).
