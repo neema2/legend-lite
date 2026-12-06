@@ -1,0 +1,1 @@
+//compatibility/test-runner:tests_as_legend_engine //compatibility/test-runner:tests_integration_h2 //compatibility/test-runner:tests_integration_sqlite

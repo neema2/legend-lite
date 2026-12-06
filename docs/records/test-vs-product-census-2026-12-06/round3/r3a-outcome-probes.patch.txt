@@ -1,0 +1,93 @@
+diff --git a/compatibility/test-runner/src/main/java/com/legend/compat/ServiceTestRunner.java b/compatibility/test-runner/src/main/java/com/legend/compat/ServiceTestRunner.java
+index 8557580fb1..4c22f8068e 100644
+--- a/compatibility/test-runner/src/main/java/com/legend/compat/ServiceTestRunner.java
++++ b/compatibility/test-runner/src/main/java/com/legend/compat/ServiceTestRunner.java
+@@ -208,6 +208,8 @@ public final class ServiceTestRunner implements AutoCloseable {
+                 try {
+                     r = runOne(svc, suite, test);
+                 } catch (Skip s) {
++                    if (String.valueOf(s.getMessage()).contains("is not judged by this runner")) System.err.println("[spike-F14] " + s.getMessage() + "\t" + svc.qualifiedName() + "/" + test.id());
++                    System.err.println("[r3-skip] " + s.getMessage() + "\t" + svc.qualifiedName() + "/" + test.id());
+                     r = new Result(svc.qualifiedName(), suite.id(), test.id(), Status.SKIPPED,
+                             String.valueOf(s.getMessage()), 0);
+                 } catch (RuntimeException e) {
+diff --git a/test-runner/src/main/java/com/legend/testexec/IsolatedRun.java b/test-runner/src/main/java/com/legend/testexec/IsolatedRun.java
+index 53c9d311b9..8e3d71a686 100644
+--- a/test-runner/src/main/java/com/legend/testexec/IsolatedRun.java
++++ b/test-runner/src/main/java/com/legend/testexec/IsolatedRun.java
+@@ -104,7 +104,19 @@ final class IsolatedRun {
+         Recording host = runAlone(pair.host(), sessions, runner, answer);
+         // the database judge's run answers nobody: the host's answer is the body's
+         Recording database = runAlone(pair.database(), sessions, runner, null);
+-        conclude(host, database, callers);
++        String spikeDb = switch (pair.host().session().database()) {
++            case com.legend.executionplan.ExecutionPlan.Database.Platform p -> String.valueOf(p.type());
++            case com.legend.executionplan.ExecutionPlan.Database.Declared d -> String.valueOf(d.connection().databaseType());
++            case com.legend.executionplan.ExecutionPlan.Database.System s -> "System/" + s.type();
++        };
++        String spikeTest = System.getProperty("legend.test.current", "?");
++        System.err.println("[spike-pair] " + spikeDb + "\t" + spikeTest);
++        try {
++            conclude(host, database, callers);
++        } catch (JudgesDisagree e) {
++            System.err.println("[spike-disagree] " + spikeDb + "\t" + spikeTest + "\t" + String.valueOf(e.getMessage()).replace('\n', ' ').replace('\t', ' '));
++            throw e;
++        }
+     }
+ 
+     /** The two recorded runs concluded, their verdicts and messages compared: the caller hears the host's reports; then
+diff --git a/test-runner/src/main/java/com/legend/testplan/TestPlanner.java b/test-runner/src/main/java/com/legend/testplan/TestPlanner.java
+index 7d83da650a..2d78199ac3 100644
+--- a/test-runner/src/main/java/com/legend/testplan/TestPlanner.java
++++ b/test-runner/src/main/java/com/legend/testplan/TestPlanner.java
+@@ -91,10 +91,18 @@ public final class TestPlanner {
+         TestPlan host = plan(typed, given, options.withJudgeMode(PlanningOptions.JudgeMode.HOST));
+         if (host.judge() != TestPlan.Judge.HOST || !host.facts().verdicts()) {
+             // a body with no assert has nothing two judges could disagree on: planned once
++            System.err.println("[r3-hostalone] " + (host.judge() != TestPlan.Judge.HOST ? "host-plan-not-HOST" : "no-verdicts") + "\t" + System.getProperty("legend.test.current", "?"));
+             return host;
+         }
+-        TestPlan database = plan(typed, given, options.withJudgeMode(PlanningOptions.JudgeMode.DATABASE));
++        TestPlan database;
++        try {
++            database = plan(typed, given, options.withJudgeMode(PlanningOptions.JudgeMode.DATABASE));
++        } catch (RuntimeException r3) {
++            System.err.println("[r3-dbrefused] " + r3.getClass().getSimpleName() + ": " + String.valueOf(r3.getMessage()).replace('\n', ' ').replace('\t', ' ') + "\t" + System.getProperty("legend.test.current", "?"));
++            throw r3;
++        }
+         if (database.judge() != TestPlan.Judge.DATABASE) {
++            System.err.println("[r3-hostalone] db-plan-not-DATABASE\t" + System.getProperty("legend.test.current", "?"));
+             // a body whose only asserts raise in the product's own statements (an in-body guard, a fail): the database
+             // judge plans what the host plans, so there is one plan (the audit of e13a9c6d, 2026-11-23: such a body
+             // was refused, an agreement of two host plans)
+diff --git a/test-runner/src/test/java/com/legend/testing/Program.java b/test-runner/src/test/java/com/legend/testing/Program.java
+index e8f9970e97..085da39e6b 100644
+--- a/test-runner/src/test/java/com/legend/testing/Program.java
++++ b/test-runner/src/test/java/com/legend/testing/Program.java
+@@ -183,8 +183,24 @@ public final class Program {
+         // reader a query's answer is read by (the doors, 2026-10-29; until then the collected side re-read here)
+         java.io.StringWriter out = new java.io.StringWriter();
+         Lean.Capturing sink = new Lean.Capturing(out);
+-        TestExecution.runProgram(door.apply(Compiler.queryResolved(ctx, resolved)), runtime, sessions, listener, edgeRun,
+-                options, new com.legend.result.Output.Rows(sink));
++        String r3db;
++        try {
++            r3db = String.valueOf(Compiler.executesOn(ctx, runtime != null ? runtime
++                    : com.legend.planner.PlanMaker.runtimeOf(Compiler.queryResolved(ctx, resolved), null)).type());
++        } catch (RuntimeException e) {
++            r3db = "?";
++        }
++        String r3body = body.replace('\n', ' ').replace('\t', ' ');
++        try {
++            TestExecution.runProgram(door.apply(Compiler.queryResolved(ctx, resolved)), runtime, sessions, listener, edgeRun,
++                    options, new com.legend.result.Output.Rows(sink));
++        } catch (Throwable t) {
++            System.err.println("[r3-body] " + options.planning().judgeMode() + "\t" + r3db + "\t" + System.getProperty("legend.test.current", "?") + "\t" + r3body
++                    + "\t" + t.getClass().getSimpleName() + ": " + String.valueOf(t.getMessage()).replace('\n', ' ').replace('\t', ' '));
++            throw t;
++        }
++        System.err.println("[r3-body] " + options.planning().judgeMode() + "\t" + r3db + "\t" + System.getProperty("legend.test.current", "?") + "\t" + r3body
++                + "\tpass" + verdicts.stream().map(v -> v.pass() ? "" : " FAILED-VERDICT").reduce("", String::concat));
+         return new Report(List.copyOf(verdicts), sink.answered());
+     }
+ }

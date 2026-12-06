@@ -1,0 +1,4 @@
+INFO: Build completed, 1 test FAILED, 3 total actions
+//test-runner:runner_tests_integration_sqlite                            PASSED in 6.6s
+//test-runner:runner_tests_integration_h2                                FAILED in 8.1s
+Executed 2 out of 2 tests: 1 test passes and 1 fails locally.

@@ -1,0 +1,6 @@
+//pct:pct_channel_b_lite_essential                                       PASSED in 15.1s
+//pct:pct_channel_b_lite_grammar                                         PASSED in 9.5s
+//pct:pct_channel_b_lite_relation                                        PASSED in 21.3s
+//pct:pct_channel_b_lite_standard                                        PASSED in 12.8s
+//pct:pct_channel_b_lite_unclassified                                    PASSED in 5.9s
+Executed 5 out of 5 tests: 5 tests pass.

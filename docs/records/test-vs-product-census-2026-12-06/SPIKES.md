@@ -341,3 +341,125 @@ These are the same numbers as the split above (`0e4b098c`).
 | 5 | F1 undercounts | **Fixed:** the bypass entries (pre-planned 1,582 corpus bodies, the referee's carried reads; not written: 22 PCT B, 2 corpus) and the causes in full |
 | 6 | F9 misses `StatementEffects`' four sites in product code | **Fixed:** measured. Product callers are `QueryDoor$Scan#kinds`, `StagedRows`, `TypedQuery#writes`. 6 core product tests and about 37 corpus tests a lane |
 | 7 | F14's probe catches every `Skip` | **Fixed:** restricted, 0 hits |
+
+## Round 3 (2026-12-06), after the audit of round 2 (`AUDIT-ROUND2.md` on `claude/c07-wip-z7trsb`)
+
+**Measure only, on `88ad08d1`.** Everything is in `round3/`:
+- **every target's log**, not only the probed ones: `logs-R1-R6.tar.gz` (one `test.log` per target, plus each run's Bazel output);
+- each run's target list and summary (`R*.targets.txt`, `R*.summary.txt`, `run-status.txt`);
+- the two patches;
+- `item1_outcomes.py`, which recomputes item 1's table from the logs.
+
+**Runs:**
+
+| Run | What | Result |
+|---|---|---|
+| R1 | `//test-runner:runner_tests`, `runner_tests_integration_{h2,sqlite}`, the 7 `_judge_both` lanes, PCT B lite on DuckDB (BOTH, its default), `//compatibility/test-runner:{stress_suites,stress_suites_h2,tests_integration_h2,tests_integration_sqlite,tests}` | 30 of 30 pass |
+| R2 | `runner_tests_integration_{h2,sqlite}` under `-Dlegend.test.judge=BOTH` | h2 fails 2 |
+| R3 | PCT B lite on DuckDB under `-Dpct.channelb.judge=HOST` | 5 of 5 pass |
+| R4 | `//pct:pct_channel_b_h2_relation` at lite's door (`-Dlegend.harness.door=lite`), BOTH | fails |
+| R5 | the same, HOST | fails |
+| R6 | item 2's patch: `tests_as_legend_engine`, `tests_integration_{h2,sqlite}` | 2 of 3 pass |
+
+### The numbers first
+
+| Item | Measure |
+|---|---|
+| 1. Lite-door bodies whose outcome under BOTH differs from HOST's | **55 of 1,171** (test, body, database) triples run under both judges: **DuckDB 6, H2 36, SQLite 13**. By class: the database judge refuses at planning because lite's dialect has no list encoding, H2 27 and SQLite 3; a tagged list reached the renderer, 3 on each database (9); UNJUDGED in database mode, 2 on each (6); **JudgesDisagree 7** (H2 3, SQLite 4: round 2's seven); the database planner refuses an assert, 2 (DuckDB 1, H2 1); SQLite's exact decimal, 1 |
+| 1. `planIsolated`'s host-alone returns | **no-verdicts: 72 plannings; host-plan-not-HOST: 0; db-plan-not-DATABASE: 0** |
+| 1. PCT B lite, DuckDB | **BOTH and HOST identical** on every suite: the same ERROR rows (13 / 7 / 30 / 9 / 0) |
+| 2. NONE flipped, `EngineProjectAudience` naming HOST without `NONE`, 13 test sites naming HOST | `tests_integration_h2` and `_sqlite` **pass**; `tests_as_legend_engine` fails **2**, `BodyRouterParityTest#graphFramePrograms` ×2, from **one more test site, `BodyRouterParityTest.java:2479`** |
+| 3. `BIGINT[*][]` | Lite writes **`CAST(NULL AS BIGINT[])`**; `[*]` is H2's error-position marker in its message |
+| 4. PCT B lite on H2 | **Blocked by the harness:** 431 of 469 (BOTH) and 436 (HOST) are refused, "the session's database does not have the settings the plan's target declares" |
+| 5. F14 on the service-test lanes | **36 service tests on each stress lane** (`stress_suites`, `stress_suites_h2`): every one an `EqualTo` (a spec value) assertion SKIPPED |
+
+### 1. Every body whose outcome under BOTH differs from HOST's
+
+**Method.** A print-only probe in the test door's helper (`testing.Program.run`, the road `AssertBarTest` and every
+`Program` test take) logged each body's judge, database, test, body text and outcome: pass, or the exception's class
+and message. Two more probes went in `TestPlanner.planIsolated`: its host-alone returns, and the database judge's
+refusal at planning. Run under HOST and under BOTH (R1 and R2), as a test loops the judges itself or its lane sets them.
+`item1-differing-bodies.tsv` lists all 55 with both outcomes.
+
+**The 55, by class** (each row: database, count):
+
+| Class | DuckDB | H2 | SQLite | What BOTH answers instead of the host's verdict |
+|---|---|---|---|---|
+| **The two judges disagree** (round 2's seven, all pinned) | 0 | 3 | 4 | `JudgesDisagree`. The database judge is wrong on SQLite's date-times and on both databases' Pairs. The host is wrong on H2's `list([1, 2])` ×2 (item 3) |
+| The database judge refuses at planning: **lite's dialect has no list encoding** (`LIST_FILTER`, `LIST_GET`, `LIST_TRANSFORM`, `LIST_SORT`, `hasSameElements` over a row's values) | 0 | 27 | 3 | A `DialectCapability` refusal. **A database lite cannot judge on yet** (AGENTS mistake 12: lite's H2 dialect does not write it yet). On SQLite, `hasSameElements` ×3 |
+| A tagged (mixed) list reached the renderer: `assertSize`/`assertNotSize` over a mixed project | 3 | 3 | 3 | `DialectCapability`. **The 3 on DuckDB are the audit's 4 DuckDB bodies, less one** |
+| UNJUDGED in database mode: `assertEquals(execute(...)->...)` (kind gate: non-primitive), and `assertNotContains(..., fromJson()->cast(@Any))` (a Variant membership) | 2 | 2 | 2 | `AssertFailed: ... UNJUDGED` raised at planning (`DatabaseJudge.java:528-531`) |
+| The database planner refuses an assert | 1 | 1 | 0 | DuckDB: `assertError` over an assert whose message raises. H2: `assertEq` over two maps (eq is identity) |
+| SQLite holds no exact decimal | 0 | 0 | 1 | `assertEqWithinTolerance(1.0D, 1.05D, 0.1D)` refused |
+| **Total** | **6** | **36** | **13** | |
+
+What it says:
+- **Under a BOTH default, 48 of the 55 move from the host's verdict (pass or AssertFailed) to a refusal by name,** and 7 to `JudgesDisagree`.
+- **On DuckDB, 6 bodies move:** 3 tagged lists, 2 UNJUDGED, 1 `assertError`.
+- The rest are H2 and SQLite: lite's list encoding on H2 (27) is most of it.
+- In 5 of H2's rows the HOST itself fails too: `MAP_FROM_ENTRIES` ×3, and the list syntax error ×2 of item 3.
+
+**The host-alone returns.**
+- All 72 are bodies without verdicts: `TaggedListProgramTest` 22, `BodyRouterParityTest` 12, `ExecuteInDbDuckDbTest`
+  10, `ExecuteFrameTest` 7, `InstanceIdentityTest` 5, `ExecuteInDbProbeCountTest` 5, ...
+- Neither other return (host plan not HOST, database plan not DATABASE) fired.
+- These bodies run one plan under BOTH, so their outcome cannot differ, and nothing compares them.
+
+**PCT channel B, lite's edition, DuckDB:** HOST (R3) and BOTH (R1) give the same census and the same ERROR rows on all
+five suites, so no PCT body moves.
+
+### 2. HOST named for compatibility's own uses
+
+**The patch** (`r3b-host-named.patch.txt`):
+- `NONE` is flipped to BOTH.
+- `EngineProjectAudience.options` builds its options with the three-argument constructor and names HOST, so it
+  never starts from `NONE` (main code).
+- 13 test-code sites name HOST: `ExecuteInDbDuckDbEdgeTest:29`, `AssertErrorNativeTest:51`, `UpstreamTiesTest:346`,
+  `DatabaseHalfDe5Test:58`, `BodyRouterParityTest:1317, 1680`, `UpstreamDdlTextsTest:135`,
+  `UpstreamPrintsTest:588, 597, 683`, `HookRulingTest:143, 187`, `MixedRunRefusalTest:46`.
+
+**R6:** `tests_integration_h2` PASSED, `tests_integration_sqlite` PASSED. `tests_as_legend_engine` fails only
+`BodyRouterParityTest#graphFramePrograms` ×2 (h2, duckdb), from `BodyRouterParityTest.java:2479`
+(`UPSTREAMS.dressed(ExecuteOptions.NONE, Harness.CORPUS)`, which `dressed` then limits to HOST).
+
+**What is left:** that one site (a 14th test site). With it, nothing else in these lanes depends on `NONE` being HOST.
+
+### 3. Where `BIGINT[*][]` comes from
+
+- The side's padding is `new SqlExpr.Cast(new SqlExpr.NullLit(), o.type(), SqlExpr.Reason.SLOT)`
+  (`test-runner/.../testplan/HostSideBatch.java:217-218`). `o.type()` is the list side's `SqlType.Array(BIGINT)`.
+- H2's cast arm spells the type through `AnsiSqlRenderer.castTypeName` (`core/.../sql/dialect/AnsiSqlRenderer.java:2164-2170`). Its
+  `Array` arm calls `arrayTypeName(castTypeName(element))`, the ANSI `element + "[]"` (`:2180-2182`).
+- `H2.java` does not override `arrayTypeName`; BigQuery, ClickHouse and Databricks do (grep). So lite writes
+  `CAST(NULL AS BIGINT[])`.
+- H2 2.x spells an array type `BIGINT ARRAY`, so it rejects the text. Its message marks the parse position with `[*]`:
+  `BIGINT[*][]`. The `[*]` is H2's marker, which is why no `[*` exists in lite's source (the audit's grep).
+- **A product bug in lite's H2 dialect:** the missing `arrayTypeName` override. It is reached here by the host judge's
+  batched statement.
+- Whether a product query reaches a cast to an array type on H2 is NOT measured.
+
+### 4. PCT channel B, lite's edition, on H2
+
+- **Not measurable on the existing lane.**
+  - `//pct:pct_channel_b_h2_relation` opens H2 with legend-engine's session settings
+    (`DEFAULT_NULL_ORDERING=HIGH, MODE=LEGACY`).
+  - Lite's door plans its target with the product's settings, so exec refuses by name: 431 of 469 under BOTH, 436
+    under HOST, "the session's database does not have the settings the plan's target declares".
+  - The 5 `JudgesDisagree` under BOTH (`over::testRows_InvalidWindowFrameBoundary`, its `testRange_` twin, `reduce`'s
+    two, `composition::testVariantColumn_modelOutputNotSupported`) are the same refusal in the database half, not
+    verdicts.
+- **What a real lane needs:** a lite H2 lane whose session opens the product's settings (S, a harness change).
+- **Postgres: not attempted.** It needs the embedded server run unprivileged (`tools/postgres/as_unprivileged.sh`), and a
+  lite lane of its own for the same reason.
+
+### 5. F14 on the service-test lanes
+
+- **The stress suites run legend-engine projects' service tests** (`StressSuites`, through `ServiceTestRunner`), unlike
+  `tests_integration_*`.
+- Restricted to "is not judged by this runner", **F14 fires on 36 service tests on each lane**, every one
+  an `EqualTo` (a spec value) assertion: `stress::VGN_CountName`, `stress::TXI_All`, `TXE_All`, `TXB_All`,
+  `TM_TradeEmpty`, ... (one assertion each). Both lanes PASSED, with these SKIPPED.
+- The runner's other skips are design limits, not unjudged kinds: provisioning that spans several stores 20,
+  a multi-execution service 4.
+- **What they need:** a product meaning (an `EqualTo` judged by the product's comparison), or each reported as
+  refused, not skipped. Refusing them turns 36 SKIPPED into FAIL on both stress lanes.

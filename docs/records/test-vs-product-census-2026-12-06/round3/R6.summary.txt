@@ -1,0 +1,5 @@
+INFO: Build completed, 1 test FAILED, 20 total actions
+//compatibility/test-runner:tests_integration_h2                         PASSED in 24.5s
+//compatibility/test-runner:tests_integration_sqlite                     PASSED in 23.7s
+//compatibility/test-runner:tests_as_legend_engine                       FAILED in 52.4s
+Executed 3 out of 3 tests: 2 tests pass and 1 fails locally.
