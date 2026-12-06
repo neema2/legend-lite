@@ -115,4 +115,25 @@ class DatePrecisionDoorTest {
             assertTrue(pure.contains("2015-04-15T13:11:11"), backend.name() + " legend-pure's door, " + zero + ": " + pure);
         }
     }
+
+    /** A zero amount through legend-pure's edition's run-time check keeps the date's own digits: the check's raise
+     *  states none, so the selection's digits are its answer's (the round-4 audit's F2): x::adj(0)'s plan states the
+     *  literal's two digits. */
+    @Test
+    void theCheckOfAZeroAmountKeepsTheDatesDigits() throws Exception {
+        TestBackend backend = LaneFloor.backend();
+        String model = backend.withStorelessRuntime("""
+                ###Pure
+                function x::adj(n: Integer[1]): DateTime[1]
+                {
+                  %2015-04-15T13:11:11.20->adjust($n, meta::pure::functions::date::DurationUnit.MILLISECONDS)
+                }
+                """);
+        try (Connection c = backend.open()) {
+            String plan = com.legend.executionplan.PlanJson.write(com.legend.testing.EdgeDoors.PURE.typed(
+                    com.legend.Compiler.query(com.legend.Compiler.compileModel(LaneFloor.model(model, c)), "|x::adj(0)"))
+                    .executionPlan(StorelessRuntime.RUNTIME));
+            assertTrue(plan.replace(" ", "").contains("\"subsecond\":2"), plan);
+        }
+    }
 }

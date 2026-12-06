@@ -63,6 +63,12 @@ Follow-ups, not done:
 - **F8.** A StrictDate input with `adjust($n, HOURS)`: the raise is cast to TIMESTAMP (the abstract Date) beside a
   DATE-typed arm. Unrun.
 - **F9.** `DatePrecisionStoredTest`'s `now()` check (`contains("T")`) is weak.
+- **F11 (found in this round, 2026-12-06).** At legend-pure's door a last-step `toString()` of `adjust($n, finer)` is
+  not lifted: option B's check puts an `if` before it, and the door's `PrintedRelations.mayBeASpelledDate` takes any
+  `if` to be a possibly spelled date, so the run prints lite's text (`...:11.200000000Z` for
+  `%...:11.20->adjust(1 - 1, MILLISECONDS)->cast(@DateTime)->toString()`, where legend-pure prints `...:11.20+0000`).
+  A fix would read an `if` by its branches and a raise as no date. F2 itself is tested on the plan's stated digits
+  (`DatePrecisionDoorTest.theCheckOfAZeroAmountKeepsTheDatesDigits`).
 - **F10.** A Float second below 0.001 gives 5 digits in lite and in compiled legend-pure, 4 in interpreted legend-pure
   (negligible).
 
