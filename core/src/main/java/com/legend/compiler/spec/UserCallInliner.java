@@ -298,6 +298,12 @@ public final class UserCallInliner {
                 }
                 System.err.println("[placement-probe] D EFF " + TEST_NAME.get() + " " + WHERE.get()
                         + " inside=" + inside[0] + " diffs=" + where);
+                if (System.getProperty("probe.verbose") != null || System.getenv("PROBE_VERBOSE") != null) {
+                    System.err.println("[placement-probe] WRITTEN " + written);
+                    System.err.println("[placement-probe] REDUCED " + reduced);
+                    System.err.println("[placement-probe] bounded=" + in.holdsABoundary(reduced, handed) + " outside="
+                            + in.readsAStoreOutsideBoundaries(reduced, handed) + " itself=" + in.readsAStoreItself(reduced));
+                }
             }
         }
 
