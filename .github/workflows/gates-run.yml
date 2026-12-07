@@ -287,6 +287,8 @@ jobs:
             [ -z "$unlaned" ] || { echo "::error ::tests in no lane of gates/BUILD.bazel:"; echo "$unlaned"; exit 1; }
           else
             bazel test "${tflags[@]}" "//gates:${{ matrix.lane.key }}"
+            # TRIAL ONLY (claude/ci-step0-trial): the MariaDB tarball through the remote downloader
+            if [ "${{ matrix.lane.key }}" = checks ]; then time bazel fetch "${flags[@]}" @embedded_mariadb//... 2>&1 | tail -20; fi
             if [ "${{ matrix.lane.key }}" = warehouse ]; then
               # L1c (2026-10-07): the native server started by `bazel run` itself, with no script between, keeps an
               # argument holding '&' and a space intact, on every platform (PHASE_8.md U-6; what the launcher test
