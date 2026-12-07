@@ -394,9 +394,9 @@ public enum OrderView {
             com.legend.builtin.Pure.INIT__T_MANY.qualifiedName());
 
     /** A relation's joinStrings with no order of its own: its text joins the rows in the order they arrive. */
-    private static final java.util.Set<String> JOINING_ROWS = java.util.Set.of(
-            com.legend.builtin.Pure.JOIN_STRINGS__RELATION_1__FUNCTION_1__STRING_1.qualifiedName(),
-            com.legend.builtin.Pure.JOIN_STRINGS__RELATION_1__COL_SPEC_1__STRING_1.qualifiedName());
+    private static final java.util.Set<com.legend.model.FunctionId> JOINING_ROWS = java.util.Set.of(
+            com.legend.model.FunctionId.of(com.legend.builtin.Pure.JOIN_STRINGS__RELATION_1__FUNCTION_1__STRING_1),
+            com.legend.model.FunctionId.of(com.legend.builtin.Pure.JOIN_STRINGS__RELATION_1__COL_SPEC_1__STRING_1));
 
     private static boolean chosen(TypedSpec s, List<TypedSpec> lets, java.util.Set<String> seen, int depth) {
         if (depth > 64 || s instanceof com.legend.compiler.spec.typed.TypedLambda
@@ -411,7 +411,7 @@ public enum OrderView {
         if (picked != null && of(picked, lets) == INCIDENTAL) {
             return true;
         }
-        if (s instanceof TypedNativeCall c && JOINING_ROWS.contains(c.callee().qualifiedName()) && !c.args().isEmpty()
+        if (s instanceof TypedNativeCall c && JOINING_ROWS.contains(c.callee().id()) && !c.args().isEmpty()
                 && of(c.args().get(0), lets) == INCIDENTAL) {
             return true;
         }
