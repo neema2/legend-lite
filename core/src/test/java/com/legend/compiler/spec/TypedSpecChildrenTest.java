@@ -445,6 +445,14 @@ class TypedSpecChildrenTest {
                     (com.legend.compiler.element.TypedFunction) dummy(com.legend.compiler.element.TypedFunction.class,
                             null), 1);
         }
+        if (type == com.legend.compiler.spec.typed.TypedNativeCall.Across.class) {
+            // TypedNativeCall.across (the venue spike, 2026-12-07): a comparison's two types where it was placed -- a
+            // value, not a typed child
+            return new com.legend.compiler.spec.typed.TypedNativeCall.Across(
+                    com.legend.compiler.spec.typed.TypedCrossTypeComparison.Kind.EQUALITY, "==",
+                    com.legend.compiler.element.type.Type.Primitive.INTEGER,
+                    com.legend.compiler.element.type.Type.Primitive.FLOAT);
+        }
         throw new IllegalStateException("TypedSpecChildrenTest needs a dummy rule for "
                 + type.getName() + " — add one when introducing new node component types");
     }
