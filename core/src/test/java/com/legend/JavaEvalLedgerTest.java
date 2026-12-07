@@ -118,7 +118,9 @@ class JavaEvalLedgerTest {
             // crossing measured both ways, Pure's TDS text and the engine's JSON read by its own adapter's steps; the
             // loser's lines leave with the switch); 99 -> 94 (2026-10-28, the switch: every lane measured the
             // engine's crossing exact, and the TDS text crossing is deleted with PureTdsText)
-            Map.entry("pct/src/test/java/org/finos/legend/lite/pct/extension/PctExecuteNative.java", 94),   // 106 -> 105 (2026-10-04, C3b: PctBackend.withStorelessRuntime declares the lane's real session)
+            // 94 -> 90 (2026-12-07, goal 1's spike on PCT channel A's route: a relation's answer crosses as the typed
+            // rows, the engine JSON's print and requireNonNull leave; measured by this ledger's own run)
+            Map.entry("pct/src/test/java/org/finos/legend/lite/pct/extension/PctExecuteNative.java", 90),   // 106 -> 105 (2026-10-04, C3b: PctBackend.withStorelessRuntime declares the lane's real session)
             // 250 -> 259 (B4): the no-shadowing WALL — a fixture function
             // colliding with a lite-native name refuses injection loudly;
             // guard growth, anti-compensation
