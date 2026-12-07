@@ -243,13 +243,15 @@ public final class SideOrdinal {
 
     /**
      * A WRITTEN list's elements as rows ({@code SELECT UNNEST([e1, ..., en]) AS c}, no FROM, no other clause): the list's
-     * rows with their positions, {@code SELECT w.c, w.__ord FROM (VALUES (e1, 1), ..., (en, n)) w} -- the order Pure
+     * rows with their positions, {@code SELECT e1 AS c, 1 AS __ord UNION ALL ... SELECT en, n} -- the order Pure
      * defines, written where the plan states it (G10, invariant 1.6 of goal 1, 2026-12-07). Numbered by arrival
      * ({@code ROW_NUMBER() OVER ()}) the list's order was the database's: the explode of a written list is a UNION ALL
      * of one-row selects on H2, MariaDB and MySQL (CarrierStrategies), which MariaDB returned permuted -- channel B's
-     * zip tests failed there on 3 runs of 4, both sides of the assert out of order. Null for any other select, for an
-     * empty list (no rows to number), and for elements a VALUES column could not hold as the list does (differing types;
-     * an element that may be NULL under a compaction, which drops it; an element that raises).
+     * zip tests failed there on 2 runs of 4, both sides of the assert out of order. One select per element, as those
+     * three already write the explode, rather than a VALUES: ClickHouse's VALUES declares its columns' types and refused
+     * a nested instance's tuple (measured, the zips of Pairs of Pairs). Null for any other select, for an empty list
+     * (no rows to number), and for elements one column could not hold as the list does (differing types; an element
+     * that may be NULL under a compaction, which drops it; an element that raises).
      */
     private static @com.legend.base.Nullable SqlQuery writtenRows(SqlSelect s) {
         if (!(s.from() instanceof SqlSource.Dual) || s.where() != null || s.qualify() != null
@@ -270,27 +272,22 @@ public final class SideOrdinal {
             return null;
         }
         SqlType type = null;
-        List<List<SqlExpr>> rows = new ArrayList<>(list.elements().size());
+        String name = s.projections().get(0).alias();
+        OutputCol out = s.outputs().get(0);
+        List<OutputCol> outs = List.of(out, ORD_OUT);
+        List<SqlQuery> rows = new ArrayList<>(list.elements().size());
         for (SqlExpr e : list.elements()) {
             if (!(e.type() instanceof com.legend.sql.TypeFact.Typed t) || compacted && t.nullable()
                     || type != null && !type.equals(t.type()) || !SqlExpr.raisesNothing(e)) {
                 return null;
             }
             type = t.type();
-            rows.add(List.of(e, new SqlExpr.IntLit(rows.size() + 1)));
+            rows.add(new SqlSelect(List.of(new SqlSelect.Projection(e, name, out),
+                    new SqlSelect.Projection(new SqlExpr.IntLit(rows.size() + 1), ORD, ORD_OUT)), false,
+                    new SqlSource.Dual(), null, List.of(), null, null, List.of(), null, null, outs));
         }
-        String name = s.projections().get(0).alias();
-        OutputCol out = s.outputs().get(0);
-        List<OutputCol> outs = List.of(out, ORD_OUT);
-        String alias = WRITTEN;
-        SqlSource.Values values = new SqlSource.Values(rows, List.of(out.name(), ORD), alias, outs);
-        return new SqlSelect(List.of(new SqlSelect.Projection(SqlExpr.Column.of(alias, outs, out.name()), name, out),
-                new SqlSelect.Projection(SqlExpr.Column.of(alias, ORD_OUT), ORD, ORD_OUT)), false, values, null,
-                List.of(), null, null, List.of(), null, null, outs);
+        return rows.size() == 1 ? rows.get(0) : new com.legend.sql.SqlUnion(rows, true, outs);
     }
-
-    /** The alias of a written list's rows ({@link #writtenRows}). */
-    private static final String WRITTEN = "__w";
 
     /** A literal's rows, each with its index. */
     private static SqlSource.Values indexed(SqlSource.Values v) {
