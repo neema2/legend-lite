@@ -535,3 +535,100 @@ rename personal?"). Read from docs.github.com (username reference; converting a 
 - The PR set of heavy targets (13.3), and the nine retire candidates.
 - The two Snowflake TS tests: nightly or weekly (cost).
 - The organization, and Team or Free (13.6); or Pro on the personal account.
+
+---
+
+## 14. Round 3: the user's rulings of 2026-12-07 (evening) and the build plan of record
+
+The user, 2026-12-07: "Heavy tests nightly to start"; "Mac and Windows FAILS and blocks"; "Let's try regular CI WITH
+test caching and see if it actually helps"; "Nightly run should do cloud dbs I think the repo already has the secrets
+set up for that in git hub"; "Write out all the phases/steps". This section supersedes earlier sections where they
+differ.
+
+### 14.1 Ruled
+
+- **Heavy tests: nightly only, to start.** A heavy target joins the PR path one at a time once it is green and the
+  user says so (13.3's 24 candidates are the list).
+- **macOS and Windows: a red nightly BLOCKS.** How (no merge is blocked that could fix it): while the latest nightly
+  on main is red on macOS or Windows, every PR also runs that platform's lanes and `gates green` needs them; the PR
+  that fixes the platform therefore proves its own fix, and once a nightly is green again PRs go back to Linux only.
+  The label `run-platforms` adds them to any PR by hand.
+- **Test-result caching ON for PRs and main pushes, as a measured experiment.** `--nocache_test_results` leaves CI's
+  rc on the PR path; the nightly stays uncached and without retries. Judged by numbers: PR wall clock and runner
+  minutes with and without, over the same kinds of change; kept if it helps, reverted (one line) if not.
+- **The nightly runs the cloud databases** (Databricks, Snowflake, BigQuery) from GitHub's secrets. The repository's
+  secret names are not readable from a session; the nightly's first run prints whether each expected secret is set
+  (`DB_AWS_ACCESS_KEY_ID`, `DB_AWS_SECRET_ACCESS_KEY`, the names the cloud lanes read: tools/cloud-lane-credentials.sh),
+  never a value. OIDC (13.4) stays the later hardening.
+
+### 14.2 Measured so far (round 3)
+
+| What | Number |
+|---|---|
+| Concurrency, the neems2 organization (80-job probe) | 5, 6, 9, 14 across four runs on 2026-12-07 (Enterprise lists 500; a support ticket is open) |
+| Cold analysis of //pct:pct_duckdb (desk) | 217 s -> 13 s with --config=no-c |
+| pct_duckdb / pct_h2 job on CI, Linux | 7m03 -> 4m05 / 8m24 -> 4m14 |
+| core job on CI, Linux | 30m26 -> 31m57 (test-bound: 5,343 s of tests; needs shards) |
+| The fail-closed check on CI | red, naming the skipped macos, windows, linux-arm |
+| MariaDB through BuildBuddy, archive.mariadb.org blocked, empty caches | fetched, exit 0, 22 s |
+| Modelled PR wall clock (evidence/parallelism_model.py) | 8-14 slots: ~12 shards, 12-18 min; ~30 slots: 24 shards, ~7 min; 60-500: ~6.5 min floor |
+
+### 14.3 The phases, in order
+
+Each phase is its own commit(s) on `claude/sleepy-gates-8ksrso`, tried on a scratch branch with a push trigger, and
+reported with numbers (PR wall clock p50/p90, the longest job, per-job overhead, peak concurrency, BuildBuddy bytes per
+job). Nothing lands on main without the user's word; a PR is opened when the user asks.
+
+**Phase 0 — safety (DONE, proven on CI).** Fail-closed `gates green` + `//tools/guards:ci_policy_test`; nightly 06:41
+with a 09:47 backup; the downloads-cache key over every pin; the Bazel binary cached; BuildBuddy's remote downloader
+as every download's second source.
+
+**Phase 1 — the fast Linux PR workflow.**
+1. `plan` job (no Bazel): reads the committed shard map and the shard count (one setting), and whether the latest
+   nightly is red on a platform; emits the job matrix.
+2. Linux x86 test shards packed by measured time (a generator writes the map from a run's test.xml; the nightly
+   proposes a repack when times drift). Start at 12 shards (14 slots today); raise to 24 when concurrency allows.
+3. `--config=no-c` on every shard whose targets build no C; the targets that reach a native image grouped so only their
+   shards pay the C toolchain.
+4. The product build, without the `--config=bazel10` analysis of `//...` (moved nightly).
+5. arm64 shards for corpus_duckdb, pct_duckdb, pct_h2.
+6. Test-result caching ON (14.1), measured.
+7. shrink-only, and the one fail-closed `gates green` (needs everything the plan emitted).
+8. The macOS/Windows block of 14.1.
+9. Guard: every test of the PR lanes is in exactly one shard (a committed list held equal to the suite's tests by the
+   repository's diff-test idiom), and every shard is in the matrix.
+10. Delete `.github/CODEOWNERS`; AGENTS.md's CI and push-to-main sections rewritten to match.
+
+**Phase 1b — the nightly workflow.** 06:41 + backup, on main, uncached, no retries: every lane on Linux x86, arm64,
+macOS and Windows; `//gates:heavy` split into suites by where they run (`heavy_nightly`, `heavy_cloud`,
+`heavy_reports`, `dispatch`), with an explicit shrink-only list of known-red targets that report without turning red;
+the cloud lanes (Databricks, Snowflake, BigQuery: channels A and B) from the repository's secrets; `diagnostics.yml`'s
+battery folded in and that file deleted; the `--config=bazel10` analysis; the repack proposal; a red nightly opens or
+updates one issue.
+
+**Phase 2 — never re-run by hand.** A bazel wrapper retrying once on exit 36/37/38/39 or a download error;
+`--flaky_test_attempts=2` on PRs and main, a second-try pass reported FLAKY in the summary and a ledger artifact; an
+auto-rerun workflow that re-runs failed jobs once when every failure matches an infrastructure signature (section 1.3's
+list); the Bazel step's timeout well under the job's.
+
+**Phase 3 — the cold start.** Part 1 DONE (`//tools/platforms:hermetic_c`, `--config=no-c`, eleven lanes). Left: the
+four lanes that reach a native image (checks, warehouse, datacube, ui) analyse its rule and so resolve the C
+toolchain -- consume the image as a prebuilt artifact or move the C requirement behind a transition; find what makes
+pct_h2 configure 23k targets with no C; measure BuildBuddy's transfer per job.
+
+**Phase 4 — the long poles.** `shard_count` on the targets over ~3 minutes (stress_suites_h2 516 s,
+cypher_parity_postgres 434, verify_flow 418, cypher_parity_native 401, equality_positions_pin 375, cypher_parity 368,
+iq_parity 344, the system guardrails 337, parser_parity 311, stress_suites 310); JUnitMain speaks Bazel's sharding.
+Then raise the shard count to the concurrency the organization has.
+
+**Phase 5 — heavy tests onto the PR path,** one by one, as each is green and the user rules (13.3's list; the nine
+retire candidates by the user's word).
+
+**Phase 6 — hardening.** The cloud credentials through OIDC (13.4) in place of stored keys; the licensed corpora
+fetched from private storage; the result-caching experiment's verdict written here.
+
+### 14.4 Open for the user
+
+- Concurrency: the support ticket (re-measured with the probe branch on request).
+- The nine retire candidates (13.3).
+- Snowflake's two long replays: nightly or weekly (13.4).
