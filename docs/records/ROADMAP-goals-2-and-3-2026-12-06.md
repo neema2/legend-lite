@@ -158,6 +158,10 @@ The orchestrator keeps it. A step's state changes here in the commit that change
   - #155: the referee passes a sorted, limited page on membership alone when its keys do not map to output columns.
     Refuse it as N1 does.
   - NITs: false comments, a dead constructor and a tautological assertion.
+- **The user, ~04:30Z: "Yes to all three".**
+  - #162's narrow audit of 9469f085 is restarted.
+  - #160's fixes (25bc7d96 and merge a44c86b6) get a narrow audit.
+  - The fix-forward build runs on `claude/build-audit-backfill-f4703r`, worker session_0195rQEk2YLGAqgt29pEKtF3. It gets its own audit before a PR. Its moved answers go to the user: F (the whole Result with an empty mapping), G (toOne raises) and H (the `from()` body, reading only).
 
 ## What "done" means for each goal
 
