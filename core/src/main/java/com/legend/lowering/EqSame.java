@@ -338,7 +338,7 @@ public final class EqSame {
      *  under both; two Pairs or Lists built apart are compared by their values (lite holds no identity for a
      *  written value: the register's row). */
     static SqlExpr eq(com.legend.compiler.spec.typed.TypedNativeCall n, List<SqlExpr> args) {
-        return com.legend.compiler.spec.ExactTypes.ofTwoExactTypes(n.args().get(0), n.args().get(1))
+        return com.legend.compiler.spec.typed.ExactTypes.ofTwoExactTypes(n.args().get(0), n.args().get(1))
                 ? Equalities.neverEqualButEvaluated(args.get(0), args.get(1))
                 : Equalities.equal(n, args, SAME_TYPE);
     }

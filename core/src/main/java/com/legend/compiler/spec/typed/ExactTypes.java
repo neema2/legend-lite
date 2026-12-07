@@ -1,11 +1,10 @@
 // Copyright 2026 Legend Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-package com.legend.compiler.spec;
+package com.legend.compiler.spec.typed;
 
 import com.legend.compiler.element.type.EqualityFacts;
 import com.legend.compiler.element.type.Type;
-import com.legend.compiler.spec.typed.TypedSpec;
 
 /**
  * TWO EXACT NUMBERS AS {@code eq} READS THEM, stated once for the type-checker's side and the lowering (the

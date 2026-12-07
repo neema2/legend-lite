@@ -87,7 +87,7 @@ public final class OutsideAStoreQuery {
                 && (across.kind() == TypedCrossTypeComparison.Kind.MEMBERSHIP
                 || across.kind() == TypedCrossTypeComparison.Kind.INDEX);
         boolean eqOfTwoExactTypes = byType && call.args().size() == 2
-                && com.legend.compiler.spec.ExactTypes.ofTwoExactTypes(call.args().get(0), call.args().get(1));
+                && com.legend.compiler.spec.typed.ExactTypes.ofTwoExactTypes(call.args().get(0), call.args().get(1));
         if (!eqOfTwoExactTypes && (across == null || across.kind() == TypedCrossTypeComparison.Kind.ORDERING
                 || across.kind() == TypedCrossTypeComparison.Kind.ASSERT
                 || com.legend.compiler.spec.EqualityClasses.neverEqual(across.left(), across.right(), ctx).isEmpty())) {

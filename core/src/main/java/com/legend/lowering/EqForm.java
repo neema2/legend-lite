@@ -27,7 +27,7 @@ public final class EqForm {
     /** What a side IS under an upcast its author wrote over it ({@code %2020->cast(@Date)} is the year,
      *  {@code 1->cast(@Any)} the Integer): the value compared, whatever type it was declared. */
     public static TypedSpec held(TypedSpec side) {
-        return com.legend.compiler.spec.ExactTypes.upcastHeld(side);
+        return com.legend.compiler.spec.typed.ExactTypes.upcastHeld(side);
     }
 
     /** {@code sides}, each what it IS under an upcast its author wrote ({@link #held}): what a test's assert

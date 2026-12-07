@@ -466,7 +466,7 @@ For a door's comparison placed outside any store query, `OutsideAStoreQuery.asLi
 - **Never equal:** where lite's rule says the two types can never be equal, the comparison answers "never equal",
   both sides still evaluated (`TypedRunTimeComparison.answeredNeverEqual`). That is the case when
   `EqualityClasses.neverEqual` holds; and for `eq`, `in`, `contains` and `indexOf`, also when the two sides are an
-  Integer and a Decimal (`compiler.spec.ExactTypes.ofTwoExactTypes`).
+  Integer and a Decimal (`compiler.spec.typed.ExactTypes.ofTwoExactTypes`).
 - **Otherwise:** an in-place function becomes its `...AsWritten` twin (P6), and every other function keeps its callee.
 
 No edition is read, and no hook is called.
