@@ -659,3 +659,31 @@ Added to the phases:
 
 - Concurrency: the support ticket (re-measured with the probe branch on request).
 - (Ruled in 14.3a: the nine deleted; Snowflake nightly.)
+
+---
+
+## 15. Further ideas, with every resource the organization has (2026-12-07, late)
+
+The user: "think of other possible ideas/tweaks/optimizations we can try/test - really interesting with enterprise we
+have more resources like larger file storage - let's think about all available resources". Ranked by expected value
+for the effort; each is a spike with a pass/fail before it is built. Facts marked (check) are to be confirmed against
+the organization's settings or the vendor's current docs before relying on them.
+
+| # | Idea | Resource | Expected gain | Cost / risk |
+|---|---|---|---|---|
+| 1 | **Merge queue** on main: a PR is tested once more on top of main just before it merges, in a batch; main is never red from two green PRs that conflict, and [skip ci] merges and revert-on-red go away | organization repositories have merge queues (check: a ruleset setting) | safety; fewer red mains; batches cut runs | the queue's run is one more run per batch |
+| 2 | **A bigger Actions cache** for the downloads and the Bazel binary (and possibly the unpacked repositories, ~1.4 GB, and a disk cache of test outputs) | paid accounts can raise the cache's size above 10 GB (check: the organization's cache storage limit and its price) | 30-60 s per job; nothing evicts main's entry | storage cost |
+| 3 | **Larger runners for the jobs that are throughput-bound** (the nightly first, as ruled; then the PR's C shards and the warehouse): 8-16 cores run more tests at once in one job | the credit; larger runners (check: labels the organization creates) | the nightly from hours to tens of minutes; fewer, wider PR jobs | per-minute price; measured in phase 7 |
+| 4 | **A custom runner image** with the JDK, the jar pools, the slim LLVM and Bazel's install base already on disk: a job starts warm | custom images for GitHub-hosted larger runners (check: availability) | most of the remaining per-job start (checkout aside) | the image must be rebuilt on a pin change |
+| 5 | **BuildBuddy remote execution**: tests run on BuildBuddy's workers; one GitHub job fans out to as many as the plan allows, and analysis happens once | BuildBuddy plan (check: remote execution in the plan, its price) | the biggest leap: no per-job start for each shard, no GitHub job limit | embedded servers (Postgres, MariaDB...) must run in the remote sandbox; a design change |
+| 6 | **Remote repository contents** (Bazel 9's remote repo contents cache): unpacked external repositories served by BuildBuddy | BuildBuddy cache | the remaining ~1.4 GB unpack per job | experimental flag |
+| 7 | **Per-job transfer cut**: `--remote_download_minimal` where a job keeps nothing; trim the downloads cache now LLVM is 50 MB | BuildBuddy | measured first (each job now reports its MB) | a test needing an output locally must still get it |
+| 8 | **Lane-shaped shards** (phase 4b, ruled for later) | slots above ~30 | names developers read | about a minute, 3-5 more jobs |
+| 9 | **Second-database twins to the nightly** (stress on H2, cypher/iq/ts on Postgres and native) | — | about 1,600 s of test time a PR; the uncached floor from ~12-13 to ~8-9 min | a database-only regression is seen the next morning (the user's ruling) |
+| 10 | **Fix the hotspots the profiles find** (sessions A, B, C) | — | at the source, for desks too | per finding |
+| 11 | **Required-workflow and ruleset at the organization**: `gates green` required on main by an organization ruleset, the bypass list explicit | Enterprise rulesets | safety (no direct push that skips CI) | the user's word on who may bypass |
+| 12 | **Static IPs / private networking** for the cloud lanes, so Databricks, Snowflake and BigQuery can allow-list CI | larger runners with static IPs (check) | the cloud lanes on a locked-down network | price |
+| 13 | **A self-hosted fallback** (one beefy machine, or the cloud's spot instances) as a second runner pool when GitHub queues | Enterprise runner groups | resilience against GitHub's capacity | upkeep |
+
+Order proposed: 9 and 10 (cheap, large), 7 and 2 (measure, then cut), 1 and 11 (safety for the landing), 3 (phase 7),
+then 4, 5 and 6 as spikes.
