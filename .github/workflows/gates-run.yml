@@ -364,13 +364,15 @@ jobs:
             unlaned=$(bazel query "${qflags[@]}" 'tests(//...) except tests(//gates:lanes) except tests(//gates:heavy)')
             [ -z "$unlaned" ] || { echo "::error ::tests in no lane of gates/BUILD.bazel:"; echo "$unlaned"; exit 1; }
           else
-            # a lane's suite, or a shard's targets (word-split on purpose: Bazel labels hold no spaces)
+            # a lane's suite, or a shard's targets (word-split on purpose: Bazel labels hold no spaces). A suite skips a
+            # member incompatible with the platform; named one by one, Bazel refuses it unless told to skip it as the suite
+            # would (the first phase-1 trial, 2026-12-07: //tools/guards:classpath_test, shard-04)
             if [ "$NIGHTLY" != true ]; then
               # once more only on an infrastructure failure (tools/ci/bazel-retry.sh); a flaky test's second try is
               # Bazel's own (--flaky_test_attempts=2), named in the summary and the ledger (tools/ci/flaky-report.sh)
               set +e
               # shellcheck disable=SC2086
-              tools/ci/bazel-retry.sh test "${tflags[@]}" ${{ matrix.lane.targets }}
+              tools/ci/bazel-retry.sh test "${tflags[@]}" --skip_incompatible_explicit_targets ${{ matrix.lane.targets }}
               code=$?
               set -e
               tools/ci/flaky-report.sh "$RUNNER_TEMP/bazel.out" "${{ inputs.platform }}/${{ matrix.lane.key }}"
@@ -381,7 +383,7 @@ jobs:
               # so the list only shrinks (an entry moves only with a dated note, as every guard file's)
               set +e
               # shellcheck disable=SC2086
-              tools/ci/bazel-retry.sh test "${tflags[@]}" --keep_going ${{ matrix.lane.targets }}
+              tools/ci/bazel-retry.sh test "${tflags[@]}" --skip_incompatible_explicit_targets --keep_going ${{ matrix.lane.targets }}
               code=$?
               set -e
               python3 -I tools/ci/nightly_verdict.py "$code" "$RUNNER_TEMP/bazel.out" tools/ci/nightly_known_red.txt
