@@ -274,7 +274,7 @@ public final class TestDataRoutes {
             Request r = Request.of(LiteV1Api.request(body));
             // doored first, before the seed scans the query's relations (the final audit of 9af16fbe58's J8)
             return ModelInput.of(r.json().getObj("model")).with(models, ctx -> run(doored(ctx, r),
-                    seedJson(TestDataPlanner.seedFacts(ctx, seed(ctx, r)), TestDataRoutes::upstreamKeyText), r.runtime(), runner));
+                    seedJson(TestDataPlanner.seedFacts(ctx, seed(ctx, r, true)), TestDataRoutes::upstreamKeyText), r.runtime(), runner));
         });
     }
 
@@ -337,7 +337,7 @@ public final class TestDataRoutes {
                 doored(ctx, r);
                 List<TestDataGenerator.TableRowIds> ids = defaultSeed ? List.of() : identifiers(r.json());
                 // a view root's main table admitted, so a view is refused by the route's own input check (refuseViews)
-                TestDataPlanner.Seed seed = defaultSeed ? seed(ctx, r) : null;
+                TestDataPlanner.Seed seed = defaultSeed ? seed(ctx, r, true) : null;
                 // a view is refused before it is fetched, so its own fetch is never planned here
                 refuseViews(ctx, com.legend.lineage.ScanRelations.relTree(ctx, r.query(), r.mapping()));
                 TestDataPlanner.Planned planned;
@@ -471,17 +471,12 @@ public final class TestDataRoutes {
      *  door is, with legend-engine's meaning, or refused by name ({@link PureV1Routes#loweredSeed}; the user's ruling of
      *  2026-11-20 ~07:55). The routes' other queries choose no row by a call's value:
      *  generateTestData_WithSeed's rows are the identifiers'. */
-    private static TestDataPlanner.Seed seed(ModelContext ctx, Request r) {
-        try {
-            com.legend.lineage.ScanRelations.Rel root = TestDataPlanner.seedRoot(ctx, r.query(), r.mapping());
-            com.legend.TypedQuery typed = EngineComparisons.query(ctx, TestDataPlanner.underMapping(r.query(),
-                    r.mapping(), r.runtime(), com.legend.Compiler::parseQuery));
-            // a view root's main table admitted (a view is refused by the route's own input check, refuseViews)
-            return TestDataPlanner.seed(ctx, root, PureV1Routes.loweredSeed(typed, r.runtime()));
-        } catch (TestDataPlanner.SeedRoots roots) {
-            // the seed route's words, upstream's (TDG:805)
-            throw new com.legend.error.AssertFailed(com.legend.error.AssertKind.SEED_SINGLE_ROOT_VIEW.record());
-        }
+    private static TestDataPlanner.Seed seed(ModelContext ctx, Request r, boolean viewRoot) {
+        return TestDataPlanner.seed(ctx, r.query(), r.mapping(), viewRoot, q -> {
+            com.legend.TypedQuery typed = EngineComparisons.query(ctx,
+                    TestDataPlanner.underMapping(q, r.mapping(), r.runtime(), com.legend.Compiler::parseQuery));
+            return PureV1Routes.loweredSeed(typed, r.runtime());
+        });
     }
 
     /** The request's {@code tableRowIdentifiers}: each table's identifiers, each a row's column-value pairs. */

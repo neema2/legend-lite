@@ -673,22 +673,11 @@ public final class TestDataPlanner {
 
     // ===== the seed: the starting rows a query reaches (B2d.3; the user's ruling R2, 2026-11-11) =====
 
-    /** The fact that a seed's query has other than one root -- {@code count} roots in the relation tree, or a set
-     *  operation's branches at the lowered query's root -- which each caller words as its function's own refusal
-     *  (the seed string's {@code SEED_SINGLE_ROOT}, the seed route's {@code SEED_SINGLE_ROOT_VIEW}). Until 2026-12-07 a
-     *  {@code viewRoot} flag chose the words here; deleted by the one-seam goal's deletes build. */
-    public static final class SeedRoots extends RuntimeException {
-        private static final long serialVersionUID = 1L;
-        private final int count;
-
-        public SeedRoots(int count) {
-            super("a seed's query with " + count + " roots");
-            this.count = count;
-        }
-
-        public int count() {
-            return count;
-        }
+    /** The user's query lowered by the planner as a product query over the generator's mapping and runtime: the
+     *  statement the seed carries its keys through. The planner's, not the generator's. */
+    @FunctionalInterface
+    public interface Queries {
+        SqlQuery lowered(LambdaFunction query);
     }
 
     /** The seed of a query: its starting table (the one root, or a view root's main table: {@code db} names the
@@ -703,51 +692,41 @@ public final class TestDataPlanner {
     /** The most keys a seed takes: upstream's {@code top 10}. */
     static final int SEED_LIMIT = 10;
 
-    /** The one root of {@code query} over {@code mappingFqn} a seed starts from (upstream's relation tree's single
-     *  root, TDG:256), else the fact {@link SeedRoots}. The caller lowers the query after it (the statement the seed
-     *  carries its keys through: the planner's, not the generator's) and hands both to {@link #seed}. */
-    public static ScanRelations.Rel seedRoot(ModelContext ctx, LambdaFunction query, String mappingFqn) {
+    /**
+     * The seed of {@code query} over {@code mappingFqn}: upstream's rule ({@code generateSeedDataGenerationFunction},
+     * TDG:256-290; {@code columnProjectionsFromRoot}, pureToSQLQuery.pure:7328) -- the query's one root table (a view
+     * root's main table, where {@code viewRoot} admits one: the server's route; the seed string refuses it, TDG:222),
+     * its primary key (else its non-null columns but a text or binary one over 1000, else refused with upstream's
+     * words), carried to the query's root select ({@link #carried}), DISTINCT -- and of those distinct keys, by the
+     * user's ruling R2 ("Order by but pick some row numbers from beginning middle end"; register S198) rather than any
+     * 10 the database picks: sorted by key, all of them where there are 10 or fewer, else the 10 at rows
+     * {@code 1 + floor(i * (n - 1) / 9)}, {@code i = 0..9} -- the first, the last and 8 evenly between. Deterministic
+     * on every database; the database does it.
+     */
+    public static Seed seed(ModelContext ctx, LambdaFunction query, String mappingFqn, boolean viewRoot,
+            Queries queries) {
         List<ScanRelations.Rel> roots = ScanRelations.relTree(ctx, query, mappingFqn);
         if (roots.size() != 1) {
-            throw new SeedRoots(roots.size());
+            throw new AssertFailed(viewRoot ? AssertKind.SEED_SINGLE_ROOT_VIEW.record()
+                    : AssertKind.SEED_SINGLE_ROOT.record(java.util.Map.of("count", Integer.toString(roots.size()))));
         }
-        return roots.get(0);
-    }
-
-    /** {@code lowered}, the seed's query, checked to be one branch: a set operation at the query's root is two roots
-     *  for upstream's relation tree (one per branch), whose lineage lite's relation tree does not split -- the fact
-     *  {@link SeedRoots}, its count the branches' (the B2d.3 audit's L6, 2026-11-12 -- until then refused as keys that
-     *  cannot be carried). */
-    public static void oneBranch(SqlQuery lowered) {
+        // a set operation at the query's root is two roots for upstream's relation tree (one per branch), whose
+        // lineage lite's relation tree does not split: refused with upstream's words, its count the branches' (the
+        // B2d.3 audit's L6, 2026-11-12 -- until then refused as keys that cannot be carried)
+        SqlQuery lowered = queries.lowered(query);
         if (lowered instanceof com.legend.sql.SqlUnion u) {
-            throw new SeedRoots(branches(u));
+            throw new AssertFailed(viewRoot ? AssertKind.SEED_SINGLE_ROOT_VIEW.record()
+                    : AssertKind.SEED_SINGLE_ROOT.record(java.util.Map.of("count", Integer.toString(branches(u)))));
         }
-    }
-
-    /** Whether {@code root} is a view (upstream's relation tree node of a view, which the seed string refuses,
-     *  TDG:222, and the seed route starts from the view's main table). */
-    public static boolean viewRoot(ModelContext ctx, ScanRelations.Rel root) {
-        return ScanRelations.isView(ctx, root.db(), java.util.Objects.requireNonNull(root.table(),
-                "a root with no relation"));
-    }
-
-    /**
-     * The seed of a query from its {@code root} ({@link #seedRoot}) and the query {@code lowered} by the planner as a
-     * product query over the generator's mapping and runtime: upstream's rule ({@code generateSeedDataGenerationFunction},
-     * TDG:256-290; {@code columnProjectionsFromRoot}, pureToSQLQuery.pure:7328) -- the query's one root table (a view
-     * root's main table), its primary key (else its non-null columns but a text or binary one over 1000, else refused
-     * with upstream's words), carried to the query's root select ({@link #carried}), DISTINCT -- and of those distinct
-     * keys, by the user's ruling R2 ("Order by but pick some row numbers from beginning middle end"; register S198)
-     * rather than any 10 the database picks: sorted by key, all of them where there are 10 or fewer, else the 10 at rows
-     * {@code 1 + floor(i * (n - 1) / 9)}, {@code i = 0..9} -- the first, the last and 8 evenly between. Deterministic
-     * on every database; the database does it. A set operation at the root is the fact {@link SeedRoots}
-     * ({@link #oneBranch}). (A view root is refused by the seed string's caller, which words it, before it asks.)
-     */
-    public static Seed seed(ModelContext ctx, ScanRelations.Rel root, SqlQuery lowered) {
-        oneBranch(lowered);
+        ScanRelations.Rel root = roots.get(0);
         String db = root.db();
         String table = java.util.Objects.requireNonNull(root.table(), "a root with no relation");
         if (ScanRelations.isView(ctx, db, table)) {
+            if (!viewRoot) {
+                // upstream's words (the B2d.3 audit's L9): the root node's type()->makeString(), the relation tree
+                // node's class, whose name Pure's toString answers (TDG:222)
+                throw new AssertFailed(AssertKind.SEED_ROOT_TABLE.record());
+            }
             ScanRelations.Rel base = ScanRelations.viewExpansion(ctx, db, table).tree();
             db = base.db();
             table = java.util.Objects.requireNonNull(base.table(), "a view with no main table");

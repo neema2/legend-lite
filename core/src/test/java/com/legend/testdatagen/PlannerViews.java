@@ -12,18 +12,11 @@ final class PlannerViews {
     private PlannerViews() {
     }
 
-    /** The user's query lowered as the test planner lowers it for a seed ({@code GeneratedTestData.seed}): planned as a
+    /** The user's query lowered as the test planner lowers it for a seed ({@code GeneratedTestData.queries}): planned as a
      *  product query on {@code runtime}, read through {@code mapping} ({@link TestDataPlanner#underMapping}). */
-    static com.legend.sql.SqlQuery lowered(ModelContext ctx, com.legend.protocol.spec.LambdaFunction q, String mapping,
-            String runtime) {
-        return com.legend.planner.ProductStatements.lowerTestDataSeed(com.legend.Compiler.query(ctx,
+    static TestDataPlanner.Queries queries(ModelContext ctx, String mapping, String runtime) {
+        return q -> com.legend.planner.ProductStatements.lowerTestDataSeed(com.legend.Compiler.query(ctx,
                 TestDataPlanner.underMapping(q, mapping, runtime, com.legend.Compiler::parseQuery)), runtime);
-    }
-
-    /** The seed of {@code q} as its callers take it: its one root, the query lowered, the seed. */
-    static TestDataPlanner.Seed seed(ModelContext ctx, com.legend.protocol.spec.LambdaFunction q, String mapping,
-            String runtime) {
-        return TestDataPlanner.seed(ctx, TestDataPlanner.seedRoot(ctx, q, mapping), lowered(ctx, q, mapping, runtime));
     }
 
     /** No view to fetch: a model whose queries read none. */

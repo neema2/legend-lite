@@ -44,11 +44,11 @@ public final class Boundary {
     /** This host's held models: the module's (one per module instance, a worker's own) or Python's library's. */
     private static final com.legend.HeldModels MODELS = new com.legend.HeldModels();
 
-    /** This host's models as the one road reads a request's model text ({@link #HELD}): how the edge's routes
-     *  (EdgeBoundary) share this host's models. (Until 2026-12-07 {@code withModelText}, which the edge wrapped in a
-     *  second implementation of the same Models; that copy is deleted by the one-seam goal's deletes build, item 2.) */
-    public static com.legend.server.LiteV1Api.Models heldModels() {
-        return HELD;
+    /** A request's model given as text, the one this host holds for that text, compiled no more, else compiled for the
+     *  request ({@link com.legend.HeldModels#withText}): how the edge's routes (EdgeBoundary) share this host's models. */
+    public static <T> T withModelText(String text,
+            java.util.function.Function<com.legend.compiler.element.ModelContext, T> use) {
+        return MODELS.withText(text, use);
     }
 
     /** {@link com.legend.HeldModels#hold}: the handle that names {@code model}, compiled the first time it is held. */
