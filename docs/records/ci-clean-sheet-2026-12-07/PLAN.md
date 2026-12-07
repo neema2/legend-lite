@@ -509,6 +509,25 @@ once, the merge queue is the real prize: each PR is tested against main plus the
 without the "merge up to date with [skip ci]" ritual. Recommendation: move to an organization on Team before step 1
 (the workflows, the OIDC role and the Pages URL all name the owner, so moving first avoids doing them twice).
 
+**Keeping the name `neema2` for the organization** (the user, 2026-12-07: "Can I reuse neema2 for org instead and
+rename personal?"). Read from docs.github.com (username reference; converting a user into an organization):
+
+- **Rename the personal account, then a new organization called `neema2`, then transfer: risky, probably blocked.**
+  "GitHub permanently retires the old owner name and repository name combination (OLD-OWNER/REPOSITORY-NAME) when you
+  rename your account", for public repositories "that had more than 100 clones or more than 100 uses of GitHub Actions
+  in the week prior". CI alone checks this repository out thousands of times a week, so `neema2/legend-lite` would be
+  retired ("has been retired and cannot be reused"). The docs do not say whether the same person, through a new
+  organization, may transfer into a retired name, nor when a renamed username becomes free for anyone to take.
+- **Convert the account `neema2` itself into an organization: works, in place, irreversibly.** Nothing moves (the
+  repository, its URL and the Pages address keep the owner `neema2`). Before: a new personal account to sign in with;
+  `neema2` must leave every organization. Lost: signing in as `neema2`, its SSH keys and OAuth tokens (the claude.ai and
+  BuildBuddy logins are redone with the new account), its stars; installed GitHub Apps are uninstalled (the Claude App
+  is installed again on the organization); commits stop being linked to the account (adding the commit email to the
+  new account should link them again: to check); Actions must be re-enabled. "An organization cannot be converted back
+  to a user."
+- **A new organization with a new name, then transfer: the safest.** The personal account keeps its name, so
+  `neema2/legend-lite` redirects to the new home; only the Pages address changes.
+
 ### 13.7 Still for the user
 
 - D1 platform red: block merges (recommended) or an issue only.
