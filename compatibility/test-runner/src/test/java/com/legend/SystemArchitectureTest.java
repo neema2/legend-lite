@@ -332,6 +332,8 @@ class SystemArchitectureTest {
             // the test door's options, from the root's ExecuteOptions: planning's half, a record of closed words (its
             // PlanStyle parameter 2026-11-15, phase D's D1.0, merged with main's #101 in ca5c4338f9; dated 2026-11-17 by
             // the GUARD stream's C.13-CI, which found the row changed with no note)
+            // (its PlanStyle parameter deleted 2026-12-06 with PlanStyle, the user's "agree on b - lets delete the code";
+            // a down move: the same constructor, one parameter fewer)
             "testplan.PlanningOptions#<init>(com.legend.testexecutionplan.Edge, com.legend.executionplan.DataStores, "
                     + "java.util.Set, com.legend.testplan.PlanningOptions$JudgeMode, "
                     + "java.util.Set)",
