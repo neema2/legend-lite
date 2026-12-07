@@ -555,6 +555,9 @@ difference to record. Interpreted legend-pure's false (`EqualityUtilities.eq`, l
 **legend-pure's door:** nothing moves (corrected by landing train 1's audit, B2, 2026-12-07: it was not so as built --
 two pairs or lists whose types differ only inside them, `pair(1, 'a') == pair(1.0, 'a')`, were answered false at
 legend-pure's door and legend-engine's, where main left them to the database's `=`, true on DuckDB; the pass leaves
-them to the database again, so nothing moves. Two sides of two types that may both be empty,
-`[1]->first() == [1.0]->first()`, the audit's second case, measured unmoved on main and the train: false at
-legend-engine's door, refused by name at legend-pure's).
+them to the database again. And an equality of two types neither of whose sides always holds a value, computed
+(`[1, 2]->filter(x|$x * 2 > 3)->first() == [2.0]->filter(x|$x * 2.0 > 3.0)->first()`, a String against a number
+likewise), was answered "never equal", false, at legend-engine's door and in a body at legend-pure's door, where main
+left it to the database's null-safe `=`, true; it is the database's again (the audit of 33d72e4f: the first test of it
+compared `[1]->first() == [1.0]->first()`, which the inliner's unroll makes `1 == 1.0` before the pass, so it tested
+nothing). So nothing moves, measured on main first (`UpstreamTiesTest.containersAndSidesThatMayBeEmptyOutsideAStore_areTheDatabases`).
