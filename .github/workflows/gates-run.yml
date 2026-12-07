@@ -214,6 +214,8 @@ jobs:
           key: bazelisk-${{ inputs.platform }}=${{ hashFiles('.bazelversion') }}
       - name: Bazel downloads, keyed by the pins
         id: repo
+        # TRIAL ONLY (2026-12-07): test jobs restore no Actions cache; BuildBuddy serves what each needs
+        if: matrix.lane.key == 'product'
         uses: actions/cache/restore@v4
         with:
           path: ~/.cache/bazel-repo/content_addressable
