@@ -76,6 +76,14 @@ public final class PureV1Routes {
      *  run a query answer legend-engine's meaning ({@link #asLegendEngine}). */
     public static Answer route(String path, @com.legend.base.Nullable String rawQuery, String body, Runner runner,
             Models models) {
+        LiteV1Api.Buffered whole = new LiteV1Api.Buffered();
+        return whole.answer(route(path, rawQuery, body, runner, models, whole));
+    }
+
+    /** {@link #route(String, String, String, Runner, Models)}, a streamed answer's body (execute in Arrow) written to
+     *  {@code response} as the run makes it (the server's: the Arrow data path's P0, 2026-12-07). */
+    public static Answer route(String path, @com.legend.base.Nullable String rawQuery, String body, Runner runner,
+            Models models, LiteV1Api.Response response) {
         boolean sourceInformation = rawQuery == null || !rawQuery.contains("returnSourceInformation=false");
         return switch (path) {
             case "/api/pure/v1/grammar/grammarToJson/lambda" -> grammarToJsonLambda(body, sourceInformation);
@@ -90,7 +98,7 @@ public final class PureV1Routes {
             case "/api/pure/v1/compilation/lambdaReturnType" -> lambdaReturnType(body, models);
             case "/api/pure/v1/execution/generatePlan" -> generatePlan(body, models);
             case "/api/pure/v1/execution/execute" -> "ARROW_IPC".equals(queryParam(rawQuery, "serializationFormat"))
-                    ? executeArrow(body, runner, models) : execute(body, runner, models);
+                    ? executeArrow(body, runner, models, response) : execute(body, runner, models);
             case "/api/pure/v1/execution/testDataGeneration/generateSeedData" ->
                     TestDataRoutes.seedData(body, runner, models);
             case "/api/pure/v1/execution/testDataGeneration/generateTestData_WithSeed" ->
@@ -399,10 +407,11 @@ public final class PureV1Routes {
      * (raw blocks, our own: {@code arrowipc/ZstdFrame}) under upstream's headers (Content-Type application/json,
      * x-legend-response-format FormatNotSet; measured 2026-10-08). A graph fetch under it is refused by name (upstream's
      * answer unprobed; D57 (7)); a value's answer is unprobed. The columns' Arrow types are the plan's slots', not
-     * upstream's JDBC-driven ones (register S125, pending the user's ruling).
+     * upstream's JDBC-driven ones (register S125, pending the user's ruling). The frame is written to {@code response} as
+     * the run makes it, its header stating no size, as upstream's states none (the Arrow data path's P0 and the user's
+     * ruling of 2026-12-07, the plan's decision 7; until then held whole and framed once).
      */
-    public static Answer executeArrow(String body, Runner runner, Models models) {
-        java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+    public static Answer executeArrow(String body, Runner runner, Models models, LiteV1Api.Response response) {
         Answer run = answer(500, "COMPILATION", () -> {
             Json.Obj request = request(body);
             LambdaFunction lambda = ProtocolReader.lambda(
@@ -411,18 +420,18 @@ public final class PureV1Routes {
                 com.legend.TypedQuery query = EngineComparisons.query(model, lambda);
                 String runtime = runtimeOf(request, query);
                 try {
-                    runner.run(query, runtime, new com.legend.result.Output.Rows(EngineAnswers.arrow(out, facts(query))));
+                    com.legend.arrowipc.ZstdFrame.Writer frame = com.legend.arrowipc.ZstdFrame.writer(response.open(
+                            "application/json", Map.of("x-legend-response-format", "FormatNotSet")));
+                    runner.run(query, runtime, new com.legend.result.Output.Rows(EngineAnswers.arrow(frame,
+                            facts(query))));
+                    frame.finish();
                 } catch (java.io.IOException e) {
                     throw new java.io.UncheckedIOException(e);
                 }
                 return "";
             });
         });
-        if (run.status() != 200) {
-            return run;
-        }
-        return Answer.bytes(200, com.legend.arrowipc.ZstdFrame.of(out.toByteArray()), "application/json",
-                Map.of("x-legend-response-format", "FormatNotSet"));
+        return run.status() != 200 ? run : Answer.written();
     }
 
     /**

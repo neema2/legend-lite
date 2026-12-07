@@ -45,10 +45,11 @@ class PureV1ApiTest {
 
     /** Lite's own route, run nothing: {@code /api/lite/v1/<operation>} (lite's API v1 spec §2). */
     private static LiteV1Api.Answer lite(String operation, String body) {
-        return LiteV1Api.route(operation.startsWith("/") ? operation : LiteV1Planning.API + operation, body,
+        LiteV1Api.Buffered whole = new LiteV1Api.Buffered();
+        return whole.answer(LiteV1Api.route(operation.startsWith("/") ? operation : LiteV1Planning.API + operation, body,
                 (query, runtime, values, output) -> {
                     throw new AssertionError("nothing is run here");
-                }, LiteV1Api.Models.COMPILED);
+                }, LiteV1Api.Models.COMPILED, whole));
     }
 
     /** E8 through the server's driver, as {@code LegendHttpServer} runs it. */
@@ -636,15 +637,19 @@ class PureV1ApiTest {
                 + "->serialize(#{demo::trading::Trade{tradeId}}#)->from(demo::trading::TradingMapping, demo::trading::H2Runtime)", false).json();
         LiteV1Api.Answer graph = com.legend.edge.PureV1Routes.executeArrow("{\"function\":" + fetch + ",\"model\":"
                 + Json.toCompact(Map.of("_type", "text", "code", trading)) + "}", SHIPPED,
-                LiteV1Api.Models.COMPILED);
+                LiteV1Api.Models.COMPILED, new LiteV1Api.Buffered());
         assertEquals(500, graph.status(), graph.json());
         assertTrue(Json.parseObject(graph.json()).getString("message").contains("graph fetch"), graph.json());
     }
 
-    /** The content of a zstd frame of raw blocks (RFC 8878: the magic, the frame header with an 8-byte content size
-     *  and a window descriptor, then blocks of a 3-byte header each), as the writer lays it out. */
+    /** The content of a zstd frame of raw blocks (RFC 8878 §3.1.1: the magic, the frame header -- its descriptor, a
+     *  window descriptor unless single-segment, a content size of the length the descriptor states (none since the
+     *  streamed frame, the Arrow data path's decision 7, 2026-12-07) -- then blocks of a 3-byte header each). */
     private static byte[] rawBlocks(byte[] frame) {
-        int at = 4 + 1 + 1 + 8;
+        int descriptor = frame[4] & 0xFF;
+        boolean single = (descriptor >>> 5 & 1) == 1;
+        int at = 4 + 1 + (single ? 0 : 1) + new int[] {0, 1, 2, 4}[descriptor & 3]
+                + new int[] {single ? 1 : 0, 2, 4, 8}[descriptor >>> 6];
         java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
         while (true) {
             int header = (frame[at] & 0xFF) | ((frame[at + 1] & 0xFF) << 8) | ((frame[at + 2] & 0xFF) << 16);

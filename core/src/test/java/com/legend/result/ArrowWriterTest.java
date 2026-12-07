@@ -8,6 +8,7 @@ import com.legend.executionplan.ExecutionPlan;
 import com.legend.testing.Runfile;
 import com.legend.values.PureDateLiteral;
 import com.legend.values.PureTimeLiteral;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
@@ -25,6 +26,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -239,9 +241,53 @@ class ArrowWriterTest {
         byte[] frame = ZstdFrame.of(content);
         assertEquals(0x28, frame[0] & 0xFF);
         assertEquals(0xB5, frame[1] & 0xFF);
-        // the header: magic (4), descriptor (1), window (1), content size (8); then three blocks of 3-byte headers
-        assertEquals(4 + 1 + 1 + 8 + 3 * 3 + content.length, frame.length);
-        assertEquals(1, frame[frame.length - (content.length - 2 * 131072) - 3] & 1, "the last block is flagged");
+        // the header states no content size, as legend-engine's frame states none (the plan's decision 7, 2026-12-07)
+        assertEquals(0x00, frame[4] & 0xFF, "the frame header descriptor: no content size, no checksum");
+        // the header: magic (4), descriptor (1), window (1); three blocks of 3-byte headers; an empty last block
+        assertEquals(4 + 1 + 1 + 3 * 3 + content.length + 3, frame.length);
+        assertEquals(1, frame[frame.length - 3] & 1, "the last block is flagged");
+        assertEquals(0, (frame[frame.length - 3] & 0xFF) >>> 3, "the last block is empty");
+        assertArrayEquals(content, rawBlocks(frame));
+    }
+
+    @Test
+    @DisplayName("a frame written as its content is (the streamed answer) holds the same content as one written whole")
+    void aStreamedZstdFrameHoldsTheSameContent() throws java.io.IOException {
+        byte[] content = new byte[300_000];
+        for (int i = 0; i < content.length; i++) {
+            content[i] = (byte) (i * 17);
+        }
+        java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+        ZstdFrame.Writer frame = ZstdFrame.writer(out);
+        for (int at = 0; at < content.length; at += 70_000) {
+            frame.write(content, at, Math.min(70_000, content.length - at));
+        }
+        frame.finish();
+        assertArrayEquals(content, rawBlocks(out.toByteArray()));
+        assertArrayEquals(content, rawBlocks(ZstdFrame.of(content)));
+    }
+
+    /** The content of a zstd frame of raw blocks (RFC 8878 §3.1.1: the magic, the frame header -- its descriptor, a
+     *  window descriptor unless single-segment, a content size of the length the descriptor states -- then blocks of a
+     *  3-byte header each, the last flagged). */
+    private static byte[] rawBlocks(byte[] frame) {
+        int descriptor = frame[4] & 0xFF;
+        boolean single = (descriptor >>> 5 & 1) == 1;
+        int sizeField = new int[] {single ? 1 : 0, 2, 4, 8}[descriptor >>> 6];
+        int at = 4 + 1 + (single ? 0 : 1) + new int[] {0, 1, 2, 4}[descriptor & 3] + sizeField;
+        java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+        while (true) {
+            int header = (frame[at] & 0xFF) | ((frame[at + 1] & 0xFF) << 8) | ((frame[at + 2] & 0xFF) << 16);
+            assertEquals(0, (header >>> 1) & 3, "a raw block");
+            int size = header >>> 3;
+            out.write(frame, at + 3, size);
+            at += 3 + size;
+            if ((header & 1) == 1) {
+                break;
+            }
+        }
+        assertEquals(frame.length, at, "nothing after the last block");
+        return out.toByteArray();
     }
 
     private static Map<String, Object> structOf(Object x, Object y) {

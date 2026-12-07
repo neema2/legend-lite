@@ -34,12 +34,14 @@ public final class EdgeBoundary {
         };
         // legend-engine's routes are the edge's, lite's own the product's (phase D's D1.0b, 2026-11-12): routed by the
         // path's prefix, as the server mounts them
+        // (an answer held whole: this host has no stream of its own)
+        com.legend.server.LiteV1Api.Buffered whole = new com.legend.server.LiteV1Api.Buffered();
         return path.startsWith(com.legend.edge.PureV1Routes.PREFIX)
                 ? com.legend.edge.PureV1Routes.route(path, rawQuery.isEmpty() ? null : rawQuery, body, noRun, HELD)
-                : com.legend.server.LiteV1Api.route(path, body, (query, runtime, values, output) -> {
+                : whole.answer(com.legend.server.LiteV1Api.route(path, body, (query, runtime, values, output) -> {
                     throw new IllegalArgumentException("this engine runs no query itself: the host runs the plan"
                             + " (query/plan) with its own runner");
-                }, HELD);
+                }, HELD, whole));
     }
 
     /** A request's model given as text: the one this host holds for that text, compiled no more, else compiled for the

@@ -53,6 +53,18 @@ public class LegendHttpServer {
      *  settings name, none when they name none ({@link #sources}; the user's ruling of 2026-11-10): {@code query/run}'s
      *  ({@link LiteV1Planning#queryRun}; the edge program's H7 and lite's API v1, 2026-11-17). */
     private final LiteV1Planning.Runner liteRunner;
+    /**
+     * THE HANDLERS' THREADS (the Arrow data path's P0, docs/ARROW_DATA_PATH_PLAN_2026_12_06.md section 4, 2026-12-07):
+     * a bounded pool of platform threads, each request's whole run on one of them (one thread of control a request,
+     * PLAN_AND_RESULT Q4; RunScope is the thread's). Until then {@code setExecutor(null)}: every request on the JDK
+     * server's one dispatcher thread, one at a time. Platform threads, never virtual: a native driver's blocking call
+     * would pin a virtual thread's carrier (the plan's section 2, row 2). Each request on a kept database still holds its
+     * session's lock ({@code exec.Sessions#locked}); an audit of the server's shared state on that day found one race,
+     * the LSP server's documents, serialized below.
+     */
+    private final java.util.concurrent.ExecutorService handlers = java.util.concurrent.Executors.newFixedThreadPool(
+            Math.max(8, 2 * Runtime.getRuntime().availableProcessors()),
+            Thread.ofPlatform().name("legend-http-", 0).daemon(true).factory());
 
     /**
      * A module of routes the server mounts beside lite's own (phase D's D1.0b, 2026-11-12): everything under its
@@ -70,9 +82,10 @@ public class LegendHttpServer {
             return false;
         }
 
-        /** The answer of one request: its method, path, raw query string (or null) and body. */
-        LiteV1Api.Answer answer(String method, String path, @com.legend.base.Nullable String rawQuery, String body)
-                throws IOException;
+        /** The answer of one request: its method, path, raw query string (or null) and body; a streamed answer's body
+         *  written to {@code response} ({@link LiteV1Api.Response}: the Arrow data path's P0, 2026-12-07). */
+        LiteV1Api.Answer answer(String method, String path, @com.legend.base.Nullable String rawQuery, String body,
+                LiteV1Api.Response response) throws IOException;
     }
 
     /** What the server hands a module it mounts: its file fence and its stores. */
@@ -228,7 +241,13 @@ public class LegendHttpServer {
             }
             try {
                 String body = readBody(exchange);
-                List<String> responses = lspServer.handleMessage(body);
+                // one message at a time: the LSP server's documents are one map, its handling not made for two threads
+                // (the handlers' pool, the Arrow data path's P0, 2026-12-07: an audit of the server's shared state
+                // found this map the one race)
+                List<String> responses;
+                synchronized (lspServer) {
+                    responses = lspServer.handleMessage(body);
+                }
                 if (responses.isEmpty()) {
                     sendResponse(exchange, 204, "");
                 } else if (responses.size() == 1) {
@@ -286,7 +305,7 @@ public class LegendHttpServer {
 
             @Override
             public LiteV1Api.Answer answer(String method, String path, @com.legend.base.Nullable String rawQuery,
-                    String body) throws IOException {
+                    String body, LiteV1Api.Response response) throws IOException {
                 SavedQueries.Answer a = storeAnswer(prefix, queryStore, cubeStore, method, path, rawQuery, body);
                 SavedQueries.Refusal refusal = a.refusal();
                 if (refusal == null) {
@@ -352,16 +371,149 @@ public class LegendHttpServer {
             // decodes its own segments (SavedQueries' and SavedCubes' ids), so an encoded "../" stays one segment, a
             // refused id (#81's saved-pages test); the DECODED path for every other module, as pure/v1's handler read it
             // (the D part 1 audit's nit, 2026-11-15: a percent-encoded pure/v1 path 404ed)
+            Streamed response = new Streamed(exchange);
             LiteV1Api.Answer answer = module.answer(exchange.getRequestMethod(), module.rawPath()
                     ? exchange.getRequestURI().getRawPath() : exchange.getRequestURI().getPath(),
-                    exchange.getRequestURI().getRawQuery(), body);
-            answer.headers().forEach((k, v) -> exchange.getResponseHeaders().add(k, v));
-            if (answer.status() == 204) {
+                    exchange.getRequestURI().getRawQuery(), body, response);
+            if (answer.status() == 204 && !response.opened()) {
+                answer.headers().forEach((k, v) -> exchange.getResponseHeaders().add(k, v));
                 exchange.sendResponseHeaders(204, -1);
                 exchange.close();
                 return;
             }
+            respond(exchange, answer, response);
+        }
+    }
+
+    /**
+     * An answer sent: a streamed one's body finished ({@link Streamed}), any other in one piece. A streamed answer that
+     * failed is answered as its refusal while none of its body has gone, and cut short once some has: the handler
+     * throws with its write unfinished, which the JDK's server answers by closing the connection with no terminal chunk
+     * (sun.net.httpserver.ServerImpl.Exchange#run), so no client takes the part for the whole (the user's ruling of
+     * 2026-12-07, the plan's decision 4).
+     */
+    static void respond(HttpExchange exchange, LiteV1Api.Answer answer, Streamed response) throws IOException {
+        if (!response.opened()) {
+            answer.headers().forEach((k, v) -> exchange.getResponseHeaders().add(k, v));
             sendResponse(exchange, answer.status(), answer.body(), answer.contentType());
+        } else if (answer.status() == 200) {
+            response.finish();
+        } else if (!response.committed()) {
+            answer.headers().forEach((k, v) -> exchange.getResponseHeaders().add(k, v));
+            sendResponse(exchange, answer.status(), answer.body(), answer.contentType());
+        } else {
+            throw new IOException("the answer failed after its first bytes were sent, cut short (" + answer.status()
+                    + "): " + answer.json());
+        }
+    }
+
+    /**
+     * THE SERVER'S STREAMED RESPONSE (the Arrow data path's P0, docs/ARROW_DATA_PATH_PLAN_2026_12_06.md section 4,
+     * 2026-12-07): the body held until {@link #HELD} bytes are written, then sent as the route writes it, chunked. A body
+     * that ends held is sent whole, its length stated, as any answer is; one whose route fails while it is held is
+     * dropped for the refusal ({@link #respond}). The route never closes it: {@link #finish} ends it.
+     */
+    static final class Streamed extends LiteV1Api.Response {
+        /** The bytes held before the answer goes: a failure before them is still answered as a refusal. */
+        static final int HELD = 64 * 1024;
+
+        private final HttpExchange exchange;
+        private @com.legend.base.Nullable Body body;
+
+        Streamed(HttpExchange exchange) {
+            this.exchange = exchange;
+        }
+
+        @Override
+        public OutputStream open(String contentType, java.util.Map<String, String> headers) {
+            if (body != null) {
+                throw new IllegalStateException("an answer's body is opened once");
+            }
+            body = new Body(exchange, contentType, headers);
+            return body;
+        }
+
+        boolean opened() {
+            return body != null;
+        }
+
+        boolean committed() {
+            return body != null && body.raw != null;
+        }
+
+        /** The body ended: what is held sent with its length, or the chunked body's last chunk. */
+        void finish() throws IOException {
+            java.util.Objects.requireNonNull(body, "no body was opened").finish();
+        }
+    }
+
+    /** {@link Streamed}'s body: held, then sent. */
+    private static final class Body extends OutputStream {
+        private final HttpExchange exchange;
+        private final String contentType;
+        private final java.util.Map<String, String> headers;
+        private final byte[] held = new byte[Streamed.HELD];
+        private int count;
+        /** The exchange's body, once the answer has gone. */
+        private @com.legend.base.Nullable OutputStream raw;
+
+        Body(HttpExchange exchange, String contentType, java.util.Map<String, String> headers) {
+            this.exchange = exchange;
+            this.contentType = contentType;
+            this.headers = headers;
+        }
+
+        @Override
+        public void write(int b) throws IOException {
+            write(new byte[] {(byte) b}, 0, 1);
+        }
+
+        @Override
+        public void write(byte[] b, int off, int len) throws IOException {
+            OutputStream out = raw;
+            if (out == null) {
+                if (count + len <= held.length) {
+                    System.arraycopy(b, off, held, count, len);
+                    count += len;
+                    return;
+                }
+                // the answer goes: its headers, chunked, then what was held
+                out = send(0);
+                out.write(held, 0, count);
+                count = 0;
+            }
+            out.write(b, off, len);
+        }
+
+        @Override
+        public void flush() throws IOException {
+            OutputStream out = raw;
+            if (out != null) {
+                out.flush();
+            }
+        }
+
+        @Override
+        public void close() {
+            // the route never closes the body: the server ends it (finish)
+        }
+
+        void finish() throws IOException {
+            OutputStream out = raw;
+            if (out == null) {
+                out = send(count == 0 ? -1 : count);
+                out.write(held, 0, count);
+            }
+            out.close();
+        }
+
+        /** The answer's status and headers sent, {@code length} its body's ({@code 0} chunked, {@code -1} none). */
+        private OutputStream send(long length) throws IOException {
+            exchange.getResponseHeaders().add("Content-Type", contentType);
+            headers.forEach((k, v) -> exchange.getResponseHeaders().add(k, v));
+            exchange.sendResponseHeaders(200, length);
+            raw = exchange.getResponseBody();
+            return raw;
         }
     }
 
@@ -390,13 +542,13 @@ public class LegendHttpServer {
                 body = new String(in.readAllBytes(), StandardCharsets.UTF_8);
             }
             String path = exchange.getRequestURI().getPath();
+            // a streamed answer (query/run's Arrow) written to the response as the run makes it
+            Streamed response = new Streamed(exchange);
             LiteV1Api.Answer answer = "POST".equals(exchange.getRequestMethod())
-                    ? LiteV1Api.route(path, body, runner, LiteV1Api.Models.COMPILED)
+                    ? LiteV1Api.route(path, body, runner, LiteV1Api.Models.COMPILED, response)
                     : LiteV1Api.refuse(LiteV1Api.Kind.REQUEST, "lite's operations take POST, not "
                             + exchange.getRequestMethod() + ": " + path);
-            // a binary answer (query/run's Arrow): its bytes under its media type
-            answer.headers().forEach((k, v) -> exchange.getResponseHeaders().add(k, v));
-            sendResponse(exchange, answer.status(), answer.body(), answer.contentType());
+            respond(exchange, answer, response);
         }
     }
 
@@ -411,7 +563,7 @@ public class LegendHttpServer {
 
         @Override
         public LiteV1Api.Answer answer(String method, String path, @com.legend.base.Nullable String rawQuery,
-                String body) {
+                String body, LiteV1Api.Response response) {
             if (!"POST".equals(method) || !path.equals(prefix())) {
                 return LiteV1Api.refuse(LiteV1Api.Kind.REQUEST, "lite's user operation is POST " + prefix() + ", not "
                         + method + " " + path);
@@ -568,13 +720,14 @@ public class LegendHttpServer {
     }
 
     public void start() {
-        server.setExecutor(null);
+        server.setExecutor(handlers);
         server.start();
         System.out.println("Legend HTTP server started on port " + server.getAddress().getPort());
     }
 
     public void stop() {
         server.stop(0);
+        handlers.shutdownNow();
     }
 
     public int getPort() {

@@ -107,7 +107,7 @@ class ModelChangesRequestsAreClosedTest {
     }
 
     private static LiteV1Api.Answer route(String route, Object request) {
-        return LiteV1Api.route(LiteV1Planning.API + "model/" + route, Json.toCompact(request), (q, r, v, o) -> {
+        return Held.route(LiteV1Planning.API + "model/" + route, Json.toCompact(request), (q, r, v, o) -> {
             throw new AssertionError("a model change runs nothing");
         }, LiteV1Api.Models.COMPILED);
     }

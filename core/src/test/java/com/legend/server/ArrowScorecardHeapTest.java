@@ -13,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
  * THE ARROW SCORECARD'S CAPPED HEAP (docs/ARROW_DATA_PATH_PLAN_2026_12_06.md section 3, the row "memory bounded by a
- * batch"): {@code query/run}'s Arrow answer of {@code scorecard.heap.rows} rows (4,000,000: about 206 MB of answer)
+ * batch"): {@code query/run}'s Arrow answer of {@link #ROWS} rows (4,000,000: about 221 MB of answer)
  * written through the route the server runs, on this thread, in a JVM whose heap is 256 MB ({@code
  * //core:arrow_scorecard_heap_test}). While the route holds the answer whole it runs out of memory; once the answer
  * streams it is bounded by a batch and passes.
@@ -24,11 +24,13 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 @Tag("perf")
 final class ArrowScorecardHeapTest {
 
-    /** Whether the capped heap holds the answer. False while the server holds each answer whole (main's e515db55f5,
-     *  2026-12-07): the baseline the plan's P0 moves. */
-    static final boolean PASSES = false;
+    /** Whether the capped heap holds the answer. False while the server held each answer whole (main's e515db55f5,
+     *  2026-12-07: out of memory before the answer's first byte); true since P0's streamed answer (2026-12-07: the
+     *  answer of 4,000,000 rows, 220,796,888 bytes, written in a 256 MB heap). */
+    static final boolean PASSES = true;
 
-    private static final int ROWS = Integer.getInteger("scorecard.heap.rows", 4_000_000);
+    /** The answer's rows: a constant, not a switch (as {@link ArrowScorecardTest#ROWS}). */
+    private static final int ROWS = 4_000_000;
 
     @Test
     void theAnswerFitsTheCappedHeap() throws Exception {

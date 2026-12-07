@@ -428,6 +428,13 @@ class CodeShapeGuardrailTest {
             // receivers' run, told with the answer before any column and read once the run is over, to answer it as
             // the route's header (LiteV1Planning.EXECUTION_HEADER); one answer each, as the columns are
             "LiteV1Planning.execution",
+            // 2026-12-07 (the Arrow data path's P0, docs/ARROW_DATA_PATH_PLAN_2026_12_06.md section 4): the streamed
+            // answer's state, one answer each -- query/run's Arrow receiver's writer, made when the run tells the answer
+            // and the response is opened (LiteV1Planning.ShapedArrow); the server's response's body once opened, and its
+            // body's held bytes' count and the exchange's stream once the answer has gone (LegendHttpServer.Streamed and
+            // Body); a held whole answer's media type and headers once opened (LiteV1Api.Buffered)
+            "LiteV1Planning.writer", "LegendHttpServer.body", "LegendHttpServer.count", "LegendHttpServer.raw",
+            "LiteV1Api.contentType", "LiteV1Api.headers",
             // 2026-10-17 (docs/MONGODB_PLAN_2026_10_16.md §5.1): the MongoDb pipeline writer's stage counter -- Stages
             // IS the frame object, one per pipeline level, scoped to one render() as the renderer's cursor is: it
             // puts the comma before every stage but the first

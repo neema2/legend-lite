@@ -46,15 +46,62 @@ public final class LiteV1Api {
             this(status, json, contentType, null, Map.of());
         }
 
-        /** A BINARY answer (the ARROW_IPC execute, track A, 2026-10-29): its bytes, and the headers upstream sends
-         *  beside the media type; its {@code json} is empty. */
-        public static Answer bytes(int status, byte[] bytes, String contentType, Map<String, String> headers) {
-            return new Answer(status, "", contentType, bytes, headers);
+        // (bytes(status, bytes, contentType, headers), a binary answer's factory: deleted 2026-12-07 with the held
+        // Arrow answers it made, the Arrow data path's P0 -- a binary answer is the canonical constructor's, its json
+        // empty)
+
+        /** The answer of a route that wrote its body to its {@link Response}: a 200 with no body of its own (the Arrow
+         *  data path's P0, 2026-12-07). */
+        public static Answer written() {
+            return new Answer(200, "", "", null, Map.of());
         }
 
         /** The body as bytes: the binary body, else the text as UTF-8. */
         public byte[] body() {
             return bytes != null ? bytes : json.getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        }
+    }
+
+    /**
+     * WHERE A STREAMED ANSWER IS WRITTEN (the Arrow data path's P0, docs/ARROW_DATA_PATH_PLAN_2026_12_06.md section 4,
+     * 2026-12-07): a route whose answer is a stream ({@code query/run} and legend-engine's execute in Arrow) opens its
+     * response once -- a 200, its media type and headers -- writes its body as the run makes it, and answers
+     * {@link Answer#written}. What the client sees is the host's: the server holds the body's first bytes, so a failure
+     * before they go is answered as any refusal and a small body keeps its length; a failure after they go cuts the
+     * answer short, with no terminal chunk (the user's ruling of 2026-12-07, the plan's decision 4). A host that holds
+     * whole answers ({@link Buffered}) hands the body back as bytes. The stream is the host's: a route never closes it.
+     * A host's response is a class of the product's (the server's, {@link Buffered}): one the compatibility edge made
+     * would be a hook (AGENTS.md, the one-seam goal).
+     */
+    public abstract static class Response {
+
+        /** The body, opened once, under a 200, {@code contentType} and {@code headers}. */
+        public abstract java.io.OutputStream open(String contentType, Map<String, String> headers)
+                throws java.io.IOException;
+    }
+
+    /** A response held whole in memory: the answer of a host with no stream of its own (the browser's edge and the
+     *  tests), its body handed back as the answer's bytes. */
+    public static final class Buffered extends Response {
+        private final java.io.ByteArrayOutputStream body = new java.io.ByteArrayOutputStream();
+        private @com.legend.base.Nullable String contentType;
+        private Map<String, String> headers = Map.of();
+
+        @Override
+        public java.io.OutputStream open(String contentType, Map<String, String> headers) {
+            if (this.contentType != null) {
+                throw new IllegalStateException("an answer's body is opened once");
+            }
+            this.contentType = contentType;
+            this.headers = headers;
+            return body;
+        }
+
+        /** {@code routed}, the route's answer, with the body written to this response where the route wrote one. */
+        public Answer answer(Answer routed) {
+            String type = contentType;
+            return type == null || routed.status() != 200 ? routed
+                    : new Answer(200, "", type, body.toByteArray(), headers);
         }
     }
 
@@ -116,11 +163,14 @@ public final class LiteV1Api {
      * ONE OPERATION OF LITE'S API BY ITS PATH ({@code /api/lite/v1/<operation>}, lite's API v1 spec §2; the user's go of
      * 2026-11-17), as the server routes it: {@code query/run} through {@code runner} ({@link LiteV1Planning#queryRun}),
      * every other operation through {@link #operate}, its failure answered as lite's refusal ({@link #answer}). The
-     * server compiles a model by {@code models} and plans on its project databases ({@code TypedQuery::projectPlan}).
+     * server compiles a model by {@code models} and plans on its project databases ({@code TypedQuery::projectPlan}). A
+     * streamed answer's body is written to {@code response} as the run makes it (the Arrow data path's P0, 2026-12-07:
+     * the server's {@code LegendHttpServer.Streamed}; a host that holds whole answers passes a {@link Buffered}).
      */
-    public static Answer route(String path, String body, LiteV1Planning.Runner runner, Models models) {
+    public static Answer route(String path, String body, LiteV1Planning.Runner runner, Models models,
+            Response response) {
         return switch (path) {
-            case "/api/lite/v1/query/run" -> LiteV1Planning.queryRun(body, runner, models);
+            case "/api/lite/v1/query/run" -> LiteV1Planning.queryRun(body, runner, models, response);
             default -> answer(() -> operate(path, body, models, com.legend.TypedQuery::projectPlan));
         };
     }

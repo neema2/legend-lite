@@ -61,7 +61,7 @@ class LiteV1PlanningTest {
 
     /** The operation's answer, run nothing. */
     private static LiteV1Api.Answer call(String operation, Map<String, Object> request) {
-        return LiteV1Api.route(LiteV1Planning.API + operation, Json.toCompact(request), (q, r, values, output) -> {
+        return Held.route(LiteV1Planning.API + operation, Json.toCompact(request), (q, r, values, output) -> {
             throw new AssertionError("nothing is run here");
         }, LiteV1Api.Models.COMPILED);
     }
@@ -181,7 +181,7 @@ class LiteV1PlanningTest {
                 "a query/type request names no query (it holds model, query)");
         refused(call("model/elements", request("model", request("_type", "text", "code", MODEL))), "request", 400,
                 "the request's model is not a string");
-        refused(LiteV1Api.route(LiteV1Planning.API + "query/parse", "[1]", (q, r, v, o) -> {
+        refused(Held.route(LiteV1Planning.API + "query/parse", "[1]", (q, r, v, o) -> {
             throw new AssertionError();
         }, LiteV1Api.Models.COMPILED), "request", 400, "a query/parse request is not a JSON object");
         // a model action's request lacking a key it needs (until 2026-11-17 the JSON reader's "Missing required field",
@@ -248,7 +248,7 @@ class LiteV1PlanningTest {
 
     /** The operation's answer, its run the server's product door over its project databases. */
     private static LiteV1Api.Answer run(String operation, Map<String, Object> request) {
-        return LiteV1Api.route(LiteV1Planning.API + operation, Json.toCompact(request),
+        return Held.route(LiteV1Planning.API + operation, Json.toCompact(request),
                 ConnectionResolver.liteRunner(null), LiteV1Api.Models.COMPILED);
     }
 

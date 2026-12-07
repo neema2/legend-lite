@@ -14,7 +14,6 @@ import java.io.OutputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.sql.Connection;
-import java.sql.DriverManager;
 import java.sql.ResultSet;
 import java.sql.Statement;
 import java.util.ArrayList;
@@ -57,8 +56,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  *
  * <p>A row worse than its pin by more than its tolerance fails the card and names the outcome. A row better than its
  * pin by more than 15% prints the pin to move; it moves in a commit with a dated line, as every pin of the guard files
- * (tools/guards/shrink_only.py watches {@link #PINS}). Switches: {@code -Dscorecard.rows=N} (1,000,000), the plain
- * card with no gate {@code -Dscorecard.gate=false}.
+ * (tools/guards/shrink_only.py watches {@link #PINS}). The card is printed before it is held to its pins, so a failing
+ * run's numbers are in its log.
  */
 @Tag("perf")
 final class ArrowScorecardTest {
@@ -70,12 +69,16 @@ final class ArrowScorecardTest {
      */
     static final Map<String, Integer> PINS = Map.of(
             // the baseline, measured 2026-12-07 on main's e515db55f5 (the JDK server holding each answer whole), at
-            // 1,000,000 rows on macOS arm64 (allocation counts and the in-request ratio hold across machines; the
-            // timed rows wait for the CI runner's)
-            "arrow.alloc_bytes_per_row", 1564,
-            "arrow.alloc_x100_per_answer_byte", 2877,
-            "arrow.first_byte_x100", 98,
-            "arrow.run_ahead_x100", 100);
+            // 1,000,000 rows on macOS arm64: 1564, 2877, 98 and 100 (allocation counts and the in-request ratios hold
+            // across machines; the timed rows wait for the CI runner's).
+            // Moved 2026-12-07 by P0's streamed answer (the server's Streamed response: query/run and legend-engine's
+            // execute in Arrow written as the run makes them), five runs each: 1398, 2572-2573, 2 and 4. The two
+            // ratios pinned at 5 and 10, not 2 and 4: a socket's buffers differ by platform, and the plan's targets
+            // are 10 and 25.
+            "arrow.alloc_bytes_per_row", 1398,
+            "arrow.alloc_x100_per_answer_byte", 2573,
+            "arrow.first_byte_x100", 5,
+            "arrow.run_ahead_x100", 10);
 
     /** The plan's targets, printed beside each row (not gated: a target becomes the pin once a phase meets it). */
     static final Map<String, String> TARGETS = Map.of(
@@ -87,7 +90,8 @@ final class ArrowScorecardTest {
             "arrow.concurrent_x100", "P0: 60 or less (requests overlap)",
             "arrow.same_answer", "always yes");
 
-    /** How much worse than its pin a row may be: 10% for an allocation count, 15% for a timed ratio. */
+    /** How much worse than its pin a row may be: 10% for an allocation count, 15% for a timed ratio; and never less
+     *  than {@link #SLACK} (a small ratio's 15% is no room at all). */
     private static final Map<String, Integer> TOLERANCE_PERCENT = Map.of(
             "arrow.alloc_bytes_per_row", 10,
             "arrow.alloc_x100_per_answer_byte", 10,
@@ -96,11 +100,14 @@ final class ArrowScorecardTest {
             "arrow.speed_x100", 15,
             "arrow.concurrent_x100", 15);
 
+    private static final int SLACK = 2;
+
     /** The rows a shared runner's clock decides: gated only where the pins were taken, Linux on x86_64. */
     private static final List<String> TIMED = List.of("arrow.speed_x100", "arrow.concurrent_x100");
 
-    static final int ROWS = Integer.getInteger("scorecard.rows", 1_000_000);
-    private static final boolean GATE = Boolean.parseBoolean(System.getProperty("scorecard.gate", "true"));
+    /** The relation's rows. A constant, not a switch: a harness property is a switch by another road (the one-edition
+     *  finish line's L1, SystemOneEditionFinishLineTest); a measurement at another size edits this line. */
+    static final int ROWS = 1_000_000;
 
     private static Path dir;
     private static Path database;
@@ -220,11 +227,16 @@ final class ArrowScorecardTest {
         Integer pin = PINS.get(row);
         long[] planted = allocation(Bench.request(model), () -> new Copying(5));
         long measured = planted[0] * 100 / planted[1];
-        long limit = pin + (long) pin * TOLERANCE_PERCENT.get(row) / 100;
+        long limit = limit(row, pin);
         System.out.println("[scorecard] planted: five more copies of the answer -> " + row + " = " + measured
                 + " (pin " + pin + ", limit " + limit + ")");
         assertTrue(measured > limit, "a planted five copies of the answer stay inside the card's limit (" + measured
                 + " <= " + limit + "): the allocation row does not see copies");
+    }
+
+    /** The most a row may measure before it fails: its pin, and its tolerance or {@link #SLACK}, the larger. */
+    private static long limit(String row, int pin) {
+        return pin + Math.max((long) pin * TOLERANCE_PERCENT.get(row) / 100, SLACK);
     }
 
     /** The heap the route allocates on this thread for one answer, the median of three after two warm-up calls, and
@@ -286,7 +298,7 @@ final class ArrowScorecardTest {
             } else if (TIMED.contains(row) && !timedGated) {
                 gate = "reported (timed: gated on Linux x86_64)";
             } else {
-                long limit = pin + (long) pin * TOLERANCE_PERCENT.get(row) / 100;
+                long limit = limit(row, pin);
                 gate = "<= " + limit;
                 if (measured > limit) {
                     failures.add(row + ": " + measured + " is worse than its pin " + pin + " (limit " + limit
@@ -312,15 +324,13 @@ final class ArrowScorecardTest {
             Files.writeString(Path.of(out, "arrow-scorecard.json"), Json.toCompact(json));
             Files.writeString(Path.of(out, "arrow-scorecard.md"), table.toString());
         }
-        if (GATE) {
-            assertTrue(failures.isEmpty(), "the Arrow scorecard diverges from its pins:\n" + String.join("\n", failures)
-                    + "\n" + table);
-        }
+        assertTrue(failures.isEmpty(), "the Arrow scorecard diverges from its pins:\n" + String.join("\n", failures)
+                + "\n" + table);
     }
 
     /** The bench relation of {@code rows} rows, in a DuckDB file (the seam benchmark's shape, GATES 2026-11-01). */
     static void generate(Path database, long rows) throws Exception {
-        try (Connection c = DriverManager.getConnection("jdbc:duckdb:" + database);
+        try (Connection c = com.legend.testbackend.TestBackends.platformFile(database);
                 Statement s = c.createStatement()) {
             s.execute("CREATE TABLE BENCH AS SELECT CAST(i AS BIGINT) AS ID, 'name' || CAST(i AS VARCHAR) AS NAME,"
                     + " CAST(CAST(i AS DECIMAL(18,2)) / 7 AS DECIMAL(18,2)) AS AMOUNT,"
@@ -334,7 +344,7 @@ final class ArrowScorecardTest {
     private static long rawRead(Path database) throws Exception {
         long t0 = System.nanoTime();
         long n = 0;
-        try (Connection c = DriverManager.getConnection("jdbc:duckdb:" + database);
+        try (Connection c = com.legend.testbackend.TestBackends.platformFile(database);
                 Statement s = c.createStatement();
                 ResultSet r = s.executeQuery("SELECT ID, NAME, AMOUNT, TS, BUCKET FROM BENCH ORDER BY ID")) {
             while (r.next()) {
@@ -421,14 +431,20 @@ final class ArrowScorecardTest {
             return Json.toCompact(request);
         }
 
-        /** The route the server runs, called on this thread, its answer written to {@code sink}. */
+        /** The route the server runs, called on this thread, its streamed answer written to {@code sink} as the run
+         *  makes it (the server's own response holds the first 64 KiB, then passes each write on). */
         static void inProcess(String body, Path sources, OutputStream sink) throws IOException {
+            LiteV1Api.Response response = new LiteV1Api.Response() {
+                @Override
+                public OutputStream open(String contentType, Map<String, String> headers) {
+                    return sink;
+                }
+            };
             LiteV1Api.Answer a = LiteV1Api.route(LiteV1Planning.API + "query/run", body,
-                    ConnectionResolver.liteRunner(sources.toString()), LiteV1Api.Models.COMPILED);
+                    ConnectionResolver.liteRunner(sources.toString()), LiteV1Api.Models.COMPILED, response);
             if (a.status() != 200) {
                 throw new IllegalStateException("query/run answered " + a.status() + ": " + a.json());
             }
-            sink.write(a.body());
         }
 
         /** The heap this thread has allocated so far, in bytes. */

@@ -262,7 +262,7 @@ class ModelChangesTest {
     }
 
     private static void refusedBy(String route, String body, String expected) {
-        LiteV1Api.Answer a = LiteV1Api.route(LiteV1Planning.API + "model/" + route, body, (q, r, values, output) -> {
+        LiteV1Api.Answer a = Held.route(LiteV1Planning.API + "model/" + route, body, (q, r, values, output) -> {
             throw new AssertionError("nothing is run here");
         }, LiteV1Api.Models.COMPILED);
         assertEquals(400, a.status(), a.json());
