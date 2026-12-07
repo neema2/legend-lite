@@ -292,7 +292,11 @@ public final class PeRatchets {
             "own_corpus.matched 3445 -> 3450 (2026-12-06, piece 2(b)'s build, measured by"
                     + " //parser-equivalence:update_ratchets): its new tests' models (FrameBoundaryTest's, WholeResultTest's,"
                     + " PureMeaningEngineTest's firm for a last execute); a floor rising, the user's standing word of"
-                    + " 2026-11-24 (\"parser bumps are always okay\"); UP)");
+                    + " 2026-11-24 (\"parser bumps are always okay\"); UP)",
+            "own_corpus.matched 3450 -> 3456 (2026-12-06, A1's both-judges build, measured by"
+                    + " //parser-equivalence:update_ratchets): ServiceTestUnjudgedAssertionTest's model (local::P, DB, M,"
+                    + " Conn, RT, S); a floor rising, the user's standing word of 2026-11-24 (\"parser bumps are always"
+                    + " okay\"); UP)");
 
     public static void main(String[] args) throws Exception {
         if (args.length != 1) {

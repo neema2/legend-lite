@@ -64,7 +64,14 @@ public final class PctBackend {
     /** A session on this lane's database. */
     public static Connection connect() throws SQLException {
         // PCT runs on the edge's database (the audit's J22, 2026-11-17: H2's settings are the plan style's)
-        return backend().open(com.legend.edge.PureText.EDGE_CONNECTION);
+        return connect(com.legend.edge.PureText.EDGE_CONNECTION);
+    }
+
+    /** A session on this lane's database in {@code style}'s settings: channel B's, its door's body style
+     *  ({@code compat.HarnessDoor.bodyStyle}), so lite's own lane on H2 opens the product's settings its plans declare
+     *  (2026-12-06: until then every channel B session opened the edge's, and exec refused lite's plans on H2 by name). */
+    public static Connection connect(com.legend.database.PlanStyle style) throws SQLException {
+        return backend().open(style);
     }
 
     /** Whether the lane's database's sessions are its connector's own, not JDBC's (MongoDB's,

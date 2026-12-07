@@ -268,7 +268,7 @@ public final class ChannelB {
             visitor.visit(fqn, ctx, resolved);
             return new Outcome(fqn, Status.PASS, "");
         }
-        try (Connection conn = org.finos.legend.lite.pct.extension.PctBackend.connect()) {
+        try (Connection conn = org.finos.legend.lite.pct.extension.PctBackend.connect(DOOR.bodyStyle())) {
             ValueSpecification resolved = resolved(fd, body, module, ctx);
             // ONE universe with channel A (PctExecuteNative): the PCT runs
             // with no feature flag (A3, 2026-11-19; S130) — the flag is the lowering's, so channel
@@ -519,7 +519,7 @@ public final class ChannelB {
      *  (H2: four Relation tests, found by the heavy gate on the edition program's branch; the read is B3 step 2b's,
      *  2026-11-24). */
     private static String plannedAsRun(ModelContext ctx, ValueSpecification resolved) {
-        try (Connection conn = org.finos.legend.lite.pct.extension.PctBackend.connect()) {
+        try (Connection conn = org.finos.legend.lite.pct.extension.PctBackend.connect(DOOR.bodyStyle())) {
             return com.legend.testexecutionplan.TestPlanJson.write(TestExecution.planBody(typed(ctx, resolved),
                     com.legend.testbackend.StorelessRuntime.RUNTIME, OPTIONS));
         } catch (java.sql.SQLException e) {
@@ -553,7 +553,7 @@ public final class ChannelB {
         List<String> told = new java.util.ArrayList<>();
         com.legend.testexecutionplan.AssertListener listener = (name, pass, detail) ->
                 told.add(name + (pass ? " pass" : " FAIL " + detail));
-        try (Connection conn = org.finos.legend.lite.pct.extension.PctBackend.connect()) {
+        try (Connection conn = org.finos.legend.lite.pct.extension.PctBackend.connect(DOOR.bodyStyle())) {
             TestExecution.runProgram(typed(ctx, resolved),
                     com.legend.testbackend.StorelessRuntime.RUNTIME,
                     com.legend.exec.SessionSource.given(com.legend.testbackend.TestSessions.over(conn)), listener, referee(),
