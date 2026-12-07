@@ -20,12 +20,6 @@ package com.legend.testplan;
  *                     made -- the host's alone at a compatibility door (rule 4 of the compatibility program's rules of
  *                     record: the host judge is compatibility's only judge), every judge at lite's own. Until L8 the test
  *                     planner held rule 4 by asking the run's style whether it was the product's.
- * @param judge        the door's OWN judge, the one its asserts are planned for where none is asked: data the door states
- *                     beside the judges it allows ({@link #withJudges}), never derived from them -- the product's, both
- *                     judges (tenet 5 of the six); a compatibility door's, the host's (the backfill fixes, 2026-12-07,
- *                     the build audit's SHOULD-FIX 3: until then {@link #judgeMode} worked it out from the allowed set,
- *                     a second definition beside {@code compat.HarnessDoor}'s, and the BOTH it fell back to was never
- *                     checked against that set)
  * (sqlTextArm, the arm that judged an assert on legend-engine's SQL text where the tests' harness installed it: deleted
  * with the arm, the one-seam program's build 1, 2026-12-04 -- the corpus's door recognises such an assert itself,
  * {@code compat.SqlTextAtTheDoor})
@@ -45,7 +39,6 @@ public record PlanningOptions(
         com.legend.database.PlanStyle style,
         boolean catalogPreloaded,
         java.util.Set<JudgeMode> judges,
-        JudgeMode judge,
         UpstreamPlans upstreamPlans) {
 
     public PlanningOptions {
@@ -61,32 +54,28 @@ public record PlanningOptions(
             throw new IllegalArgumentException("a run whose door allows no judge");
         }
         judges = java.util.Collections.unmodifiableSet(java.util.EnumSet.copyOf(judges));
-        java.util.Objects.requireNonNull(judge, "judge");
-        // every judge, the door's own and the one asked for alike, is one the door allows, refused by name otherwise
-        for (JudgeMode mode : judgeMode == null ? java.util.List.of(judge) : java.util.List.of(judge, judgeMode)) {
-            if (!judges.contains(mode)) {
-                throw new IllegalArgumentException("the " + mode + " judge: this run's door allows " + judges + " (the"
-                        + " host judge is compatibility's only judge, rule 4 of the compatibility program's rules of"
-                        + " record)");
-            }
+        // every judge these options plan is one the door allows, the door's own as well as one asked for: refused by
+        // name otherwise (the build audit's SHOULD-FIX 3, 2026-12-07: the BOTH a door allowing several judges takes for
+        // none asked was never checked, so NONE.withJudges({HOST, DATABASE}) planned BOTH, which it does not allow)
+        JudgeMode planned = judgeMode != null ? judgeMode : judges.size() == 1 ? judges.iterator().next() : JudgeMode.BOTH;
+        if (!judges.contains(planned)) {
+            throw new IllegalArgumentException("the " + planned + " judge: this run's door allows " + judges + " (the"
+                    + " host judge is compatibility's only judge, rule 4 of the compatibility program's rules of record)");
         }
     }
 
-    /** The judge the body's asserts are planned for: the one asked for ({@link #withJudgeMode}), else the door's own
-     *  ({@link #judge}). A judge asked for is never replaced (the backfill audit of 2026-12-07: from 2026-12-06 a door
-     *  allowing one judge replaced it silently, by call order). */
+    /** The judge the body's asserts are planned for: the one asked for ({@link #withJudgeMode}), else the door's own --
+     *  the one judge a door that allows one allows, both judges (the product's default, tenet 5 of the six) where the
+     *  door allows several. A judge asked for is never replaced (the backfill audit of 2026-12-07: from 2026-12-06 a
+     *  door allowing one judge replaced it silently, by call order). */
     @Override
     public JudgeMode judgeMode() {
-        return judgeMode != null ? judgeMode : judge;
-    }
-
-    /** These options judged as {@code run}'s are: the judge {@code run} asks for, none where it asks for none -- these
-     *  options' door's own then, never {@code run}'s door's default made explicit (the backfill fixes, 2026-12-07: a
-     *  runner judging as {@code ExecuteOptions.NONE} at a compatibility door had every test refused as "the BOTH
-     *  judge"). */
-    public PlanningOptions judgedAs(PlanningOptions run) {
-        return new PlanningOptions(edge, stores, features, run.judgeMode, options, style, catalogPreloaded, judges,
-                judge, upstreamPlans);
+        // (the build audit of 2026-12-07, SHOULD-FIX 3, asks that the door state its own judge as data beside its
+        // allowed set, so that this derivation and compat.HarnessDoor's judge are one definition. Built and measured the
+        // same day: withJudges(allowed, own) makes the two doors' calls flag doors, the one-seam scoreboard's M6 47 -> 49,
+        // a row added only on the user's word, so it waits for that word. Until then the two are held equal by a test,
+        // HookRulingTest, and the derived judge is checked against the allowed set, above)
+        return judgeMode != null ? judgeMode : judges.size() == 1 ? judges.iterator().next() : JudgeMode.BOTH;
     }
 
     /** Options whose catalog holds no preloaded model: the body's model is registered in its run's turn. */
@@ -94,7 +83,7 @@ public record PlanningOptions(
             java.util.Set<com.legend.platform.Feature> features, @com.legend.base.Nullable JudgeMode judgeMode,
             java.util.Set<com.legend.platform.PlanOption> options, com.legend.database.PlanStyle style) {
         this(edge, stores, features, judgeMode, options, style, false,
-                java.util.EnumSet.allOf(JudgeMode.class), JudgeMode.BOTH, NoUpstreamPlans.NONE);
+                java.util.EnumSet.allOf(JudgeMode.class), NoUpstreamPlans.NONE);
     }
 
     /** The assert judge of a RUN (docs/JUDGING_TWO_MODES): HOST -- the verdict of record, judged in Java over each
@@ -111,30 +100,30 @@ public record PlanningOptions(
      *  the model's rows. Nothing is trusted: where no preload made that catalog in the process, or the process's catalog
      *  is another, exec refuses the run by the catalog's name. */
     public PlanningOptions withCatalogPreloaded() {
-        return new PlanningOptions(edge, stores, features, judgeMode, options, style, true, judges, judge,
+        return new PlanningOptions(edge, stores, features, judgeMode, options, style, true, judges,
                 upstreamPlans);
     }
 
     public PlanningOptions withJudgeMode(JudgeMode mode) {
-        return new PlanningOptions(edge, stores, features, mode, options, style, catalogPreloaded, judges, judge,
+        return new PlanningOptions(edge, stores, features, mode, options, style, catalogPreloaded, judges,
                 upstreamPlans);
     }
 
     public PlanningOptions withFeatures(java.util.Set<com.legend.platform.Feature> f) {
-        return new PlanningOptions(edge, stores, f, judgeMode, options, style, catalogPreloaded, judges, judge,
+        return new PlanningOptions(edge, stores, f, judgeMode, options, style, catalogPreloaded, judges,
                 upstreamPlans);
     }
 
     /** Lite's own planning options for every query of the body ({@link com.legend.platform.PlanOption}). */
     public PlanningOptions withOptions(java.util.Set<com.legend.platform.PlanOption> o) {
-        return new PlanningOptions(edge, stores, features, judgeMode, o, style, catalogPreloaded, judges, judge,
+        return new PlanningOptions(edge, stores, features, judgeMode, o, style, catalogPreloaded, judges,
                 upstreamPlans);
     }
 
     /** These options with the program's statements written in {@code d}'s dialects (the spelling hook, D1.0: the
      *  compatibility edge's, {@code com.legend.edge.PureText}, for PCT and the corpus). */
     public PlanningOptions withStyle(com.legend.database.PlanStyle d) {
-        return new PlanningOptions(edge, stores, features, judgeMode, options, d, catalogPreloaded, judges, judge,
+        return new PlanningOptions(edge, stores, features, judgeMode, options, d, catalogPreloaded, judges,
                 upstreamPlans);
     }
 
@@ -143,14 +132,14 @@ public record PlanningOptions(
      *  product's, {@link NoUpstreamPlans#NONE}, which refuses each such call by name (census C07b, 2026-12-03). */
     public PlanningOptions withUpstreamPlans(UpstreamPlans plans) {
         return new PlanningOptions(edge, stores, features, judgeMode, options, style, catalogPreloaded,
-                judges, judge, plans);
+                judges, plans);
     }
 
-    /** These options with the judges their door allows ({@code allowed}) and its own judge ({@code own}, one of them);
-     *  refused by name where a judge asked for, or the door's own, is not among them, in either order (the
-     *  constructor). Options that asked for none take the door's own ({@link #judgeMode}). */
-    public PlanningOptions withJudges(java.util.Set<JudgeMode> allowed, JudgeMode own) {
+    /** These options with the judges their door allows ({@code allowed}); refused by name where a judge asked for is not
+     *  among them, in either order (the constructor). Options that asked for none take the door's own ({@link
+     *  #judgeMode}). */
+    public PlanningOptions withJudges(java.util.Set<JudgeMode> allowed) {
         return new PlanningOptions(edge, stores, features, judgeMode, options, style, catalogPreloaded,
-                allowed, own, upstreamPlans);
+                allowed, upstreamPlans);
     }
 }

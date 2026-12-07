@@ -26,8 +26,8 @@ public record ExecuteOptions(PlanningOptions planning, com.legend.executionplan.
      *  {@code stores} (where a load's data reference resolves, for planning and for the run alike) and
      *  {@code features}, with no judge asked for: the door's own, BOTH judges where the door allows every judge -- the
      *  product's default (tenet 5 of the six, "two judges in the product"; the user, 2026-12-06, "Flip / CI - okay": until
-     *  then the host's alone) -- and a door that dresses them states its own ({@link PlanningOptions#withJudges}; the
-     *  backfill fixes of 2026-12-07). */
+     *  then the host's alone) -- and the one judge of a door that allows one ({@link PlanningOptions#judgeMode}; the
+     *  backfill audit of 2026-12-07). */
     public ExecuteOptions(
             com.legend.testexecutionplan.Edge edge,
             com.legend.executionplan.DataStores stores,
@@ -51,12 +51,9 @@ public record ExecuteOptions(PlanningOptions planning, com.legend.executionplan.
         return planning.judgeMode();
     }
 
-    /** These options judged as {@code run}'s are: the judge {@code run} asks for, or none where it asks for none, so that
-     *  these options' door's own judges it (a caller above the door names no planning type; {@link
-     *  PlanningOptions#judgedAs}: until the backfill fixes of 2026-12-07 {@code run}'s door's default was made an
-     *  explicit judge here, and a compatibility door refused it). */
+    /** These options judged as {@code run}'s are: its judge mode (a caller above the door names no planning type). */
     public ExecuteOptions judgedAs(ExecuteOptions run) {
-        return new ExecuteOptions(planning.judgedAs(run.planning), stores);
+        return withJudgeMode(run.judgeMode());
     }
 
     public ExecuteOptions withJudgeMode(PlanningOptions.JudgeMode mode) {
@@ -82,12 +79,11 @@ public record ExecuteOptions(PlanningOptions planning, com.legend.executionplan.
         return new ExecuteOptions(planning.withStyle(style), stores);
     }
 
-    /** These options with the judges their door allows and the door's own judge, data the door states (the backfill
-     *  fixes, 2026-12-07): options asking another judge are refused by name, wherever they are made ({@link
-     *  PlanningOptions#judges}; the one-edition program's L8, 2026-12-02, census C26). Set by the door that makes the
-     *  run's options (compat.HarnessDoor, compat.EngineProjectAudience). */
-    public ExecuteOptions withJudges(java.util.Set<PlanningOptions.JudgeMode> allowed, PlanningOptions.JudgeMode own) {
-        return new ExecuteOptions(planning.withJudges(allowed, own), stores);
+    /** These options with the judges their door allows: options asking another judge are refused by name, wherever they
+     *  are made ({@link PlanningOptions#judges}; the one-edition program's L8, 2026-12-02, census C26). Set by the door
+     *  that makes the run's options (compat.HarnessDoor, compat.EngineProjectAudience). */
+    public ExecuteOptions withJudges(java.util.Set<PlanningOptions.JudgeMode> allowed) {
+        return new ExecuteOptions(planning.withJudges(allowed), stores);
     }
 
     // (withSqlTextArm, these options with the arm for an assert on legend-engine's SQL text installed: deleted with the

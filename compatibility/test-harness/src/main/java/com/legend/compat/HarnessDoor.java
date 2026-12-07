@@ -255,14 +255,12 @@ public enum HarnessDoor {
      *  judges this door allows, so options asking any other are refused by name wherever they are made, a test runner's
      *  own judge included (rule 4 of the compatibility program's rules of record at a compatibility door: census C26's
      *  link "onto the setting's judges", L8; until then the test planner asked the run's style whether it was the
-     *  product's), with this door's own judge beside them, the one {@link #judge} answers for none asked (the backfill
-     *  fixes, 2026-12-07: the one definition of it). Refused by name here where {@code options}' judge is not one of
-     *  them. A measure that plans a harness's bodies with
+     *  product's). Refused by name here where {@code options}' judge is not one of them. A measure that plans a harness's bodies with
      *  options of its own takes the door's parts here. */
     public com.legend.testdoor.ExecuteOptions dressed(com.legend.testdoor.ExecuteOptions options, Harness harness) {
         return options.withStyle(bodyStyle())
                 .withUpstreamPlans(edge.plans())
-                .withJudges(judges, judge);
+                .withJudges(judges);
     }
 
     /** The audience of one test of {@code harness} at this door, for the Pure test runner, which asks for one per test

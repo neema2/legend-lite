@@ -32,8 +32,9 @@ result depended on call order:
 - A judge asked for is never replaced. It is refused by name where the door does not allow it, in either order: by the
   constructor, as before #158.
 - Options that asked for none take the door's own (`PlanningOptions.judgeMode()`). As first built: the one judge of a
-  door that allows one, BOTH where the door allows several -- worked out from the allowed set. **Superseded the same
-  day** by the build audit's SHOULD-FIX 3 (section 6): the door states its own judge as data.
+  door that allows one, BOTH where the door allows several -- worked out from the allowed set. The build audit's
+  SHOULD-FIX 3 asks that the door state it as data instead; that waits on the user's word, its cost measured (section
+  6). Since then the derived judge is checked against the allowed set.
 - `ExecuteOptions`' base constructor asks for none. `NONE` still judges BOTH where nothing narrows the door.
 - `EngineProjectAudience.options` asks for no judge and gets HOST from its one allowed judge. So no door names a mode
   besides its allowed set.
@@ -43,9 +44,10 @@ result depended on call order:
   the lane's judge, which was replaced silently.
 - The javadocs the audit named are true again: `HarnessDoor.dressed` ("Refused by name here"), `PlanningOptions`'
   `@param judges`, and `ExecuteOptions.withJudges`.
-- (A choice first kept here, `judgeMode()` reading the door's allowed set, `judges.size() == 1`: the audit's Q3. The
-  build audit found it a second definition of the door's judge and its BOTH unchecked; replaced by the alternative named
-  here, `withJudges(allowed, own)`, in section 6.)
+- A choice kept here, `judgeMode()` reading the door's allowed set, `judges.size() == 1`: the audit's Q3. The build
+  audit found it a second definition of the door's judge, with its BOTH unchecked. The check is added; the alternative,
+  `withJudges(allowed, own)`, was built and refused by the one-seam scoreboard (M6 47 -> 49), so it waits on the
+  user's word (section 6).
 
 **Tests.**
 - `HostOnlyCompatibilityTest.theOptionsHoldTheJudgesTheirDoorAllows`: the other order is refused too.
@@ -237,7 +239,9 @@ is the one the earlier audit's scenario described (said here by the build audit'
 | Pin | Before | After |
 |---|---|---|
 | `CoreContractLedgerTest.CONTRACT_MEMBERS` | 1,398 | 1,396 (D, dated) |
-| `MinimalCorpusTest.PAGE_VERDICTS` page-keys-unmappable | 1 | 0 (C, dated) |
+| `MinimalCorpusTest.PAGE_VERDICTS` page-keys-unmappable | 1 | 0 (C, dated); the entry deleted (section 6) |
+| `CoreContractLedgerTest.CONTRACT_MEMBERS` (section 6) | 1,396 | 1,395 (dated) |
+| `SystemJavaEvalLedgerTest` `BodyDriver.java` (section 6) | 489 | 487 (dated) |
 
 No pin moved up.
 
@@ -318,26 +322,22 @@ Results:
 The build audit (`docs/records/audits/BACKFILL-FIXES-build-audit-bce3e2c2.md` on `claude/c07-wip-z7trsb`) found no
 blocker, three SHOULD-FIXes and a list of NITs. Each is fixed below, or recorded.
 
-**SHOULD-FIX 3 (A): one definition of a door's own judge.**
-- `PlanningOptions` carries the door's own judge, `judge`, as data beside its allowed set, `judges`. A door states both:
-  `withJudges(allowed, own)`. `HarnessDoor.dressed` passes `judges, judge` (its one definition, which `judge(null)`
-  answers too), and `EngineProjectAudience` passes `{HOST}, HOST`. The product's default, both judges, is the default
-  constructor's.
-- The derivation in `PlanningOptions.judgeMode()` (`judges.size() == 1 ? the one : BOTH`) is deleted: `judgeMode()` is
-  the judge asked for, else the door's own.
-- The constructor checks every judge, the door's own as well as one asked for, against the allowed set, refused by
-  name otherwise. `NONE.withJudges({HOST, DATABASE}, BOTH)` is refused ("the BOTH judge: this run's door allows [HOST,
-  DATABASE]").
-- `ExecuteOptions.judgedAs(run)` takes the judge `run` ASKS for, or none (`PlanningOptions.judgedAs`), never `run`'s
-  door's default made explicit. A `PureTestRunner` judging as `ExecuteOptions.NONE` at a compatibility door now plans
-  the host's judge, where every test was refused as "the BOTH judge".
-- Tests: `HostOnlyCompatibilityTest` (the audit's example, a door's own judge outside its set, `judgedAs(NONE)`);
-  `HookRulingTest` (for every door and harness, the options the door dresses plan the judge `door.judge(null)` names).
-- Hooks, flags, call sites: none new. Guard rows: the `withJudges` rows renamed by their new signature
-  (`EdgeOnlyMembersTest` two, `PlannerSurfaceTest` one, `SystemArchitectureTest` one, each dated). **One row added**:
-  `SystemArchitectureTest`'s reach `PlanningOptions#judgedAs` from `ExecuteOptions`, dated. It replaces `judgedAs`'
-  reach of `withJudgeMode`; that member stays reached by `ExecuteOptions.withJudgeMode`, so the allowlist is one row
-  longer. Reported to the orchestrator.
+**SHOULD-FIX 3 (A): partly fixed; the rest waits on the user's word, its cost measured.**
+- Fixed: every judge the options plan, the door's own as well as one asked for, is checked against the door's allowed
+  set in `PlanningOptions`' constructor and refused by name otherwise. `NONE.withJudges({HOST, DATABASE})` is refused
+  ("the BOTH judge: this run's door allows [HOST, DATABASE]"), where it answered BOTH silently
+  (`HostOnlyCompatibilityTest`).
+- Held by a test: `HookRulingTest` asserts, for every door and harness, that the options the door dresses asking for no
+  judge plan the judge `HarnessDoor.judge(null)` names. The two definitions cannot drift apart unnoticed.
+- NOT done, its cost measured: the door stating its own judge as data, `withJudges(allowed, own)`, with the derivation
+  in `judgeMode()` deleted. Built and run 2026-12-07 (commit 4fa6d159, reverted in the next): the one-seam scoreboard's
+  M6 refused it, two new flag doors, `ExecuteOptions.withJudges(Set, JudgeMode) <- compat.HarnessDoor` and
+  `<- compat.EngineProjectAudience`, rows 47 -> 49, up only on the user's word. Its other guard moves were renames.
+- `ExecuteOptions.judgedAs` (the NIT): NOT done, its cost measured. Reading the judge a runner ASKS for (none, where it
+  asks none) needs a new `PlanningOptions` member reached from `ExecuteOptions` (`judgedAs` or a raw accessor): one row
+  more in `SystemArchitectureTest`'s planner entries; and with `judgedAs` in `PlanningOptions`,
+  `ExecuteOptions#withJudgeMode` becomes an edge-only member (`EdgeOnlyMembersTest`). Measured in the same build. No
+  caller hits it today (the audit).
 
 **SHOULD-FIX 1 (G).** The test is named for what it asserts, Pure's size text, and names the dropped message as a known
 gap; `EngineEditionRows`' comment and section G's "For the user" say the same. The message itself is a follow-up
@@ -354,10 +354,11 @@ a cut tie (S131). "Project the tie keys into our population" is a follow-up (sec
   mappings, as the run does, and is refused by name only where none or several bind it.
 - `WholeResultTest.aRelationQuerysResultNeedsNoMapping` compares the activity with the statement lite sends for the
   query (recorded on the connection): equal.
-- E's refusal: **no embedded database reaches it**, measured. DuckDB writes PIVOT natively (no region); on H2 the
-  activity's render refuses the pivot first (`DialectCapability`, "pivot reached a dialect without a PIVOT
-  strategy"), so the whole Result is refused as unwritten. `WholeResultTest.aDynamicPivotsWholeResultIsRefusedOnH2`
-  pins H2's refusal. The probe on DuckDB found a wrong answer that predates the build (section 5).
+- E's refusal: **no embedded database reaches it**, measured with a probe test (not kept). DuckDB writes PIVOT natively
+  (no region); on H2 the activity's render refuses the pivot first (`DialectCapability`, "pivot reached a dialect
+  without a PIVOT strategy"), so the whole Result is refused as "SQL is not written". The probe test was not kept: a
+  core test naming H2 is refused by `SystemDialectLeakRatchetTest`. The DuckDB probe found a wrong answer that predates
+  the build (section 5).
 - B's shared path: `ServiceTestUnjudgedAssertionTest` runs the session failure under both policies.
 - The record: answers 3 and 4 (sections G and B), B's "shared seed" wording, the `opening` boolean as a second catch
   region (section B), piece 2b's "by one" now "by two", the `-Dlegend.test.judge` note (section 1).
@@ -365,5 +366,7 @@ a cut tie (S131). "Project the tie keys into our population" is a follow-up (sec
 - `PAGE_VERDICTS["page-keys-unmappable"]` deleted (a kind with no entry is held at 0).
 - D's `connectionByElement`: refused by name (`ProductStatements.notAHandle` asks `handle()`), its `BodyDriver` arm
   deleted (two lines). `TestDoorTest.aJudgesSideThatIsAHandleIsRefusedByName`, both judges, both kinds of handle.
+  Pins down: `CoreContractLedgerTest.CONTRACT_MEMBERS` 1,396 -> 1,395 (`NativeFn$Effect#CONNECTION_BY_ELEMENT`),
+  `SystemJavaEvalLedgerTest` `BodyDriver.java` 489 -> 487.
   The answer that moves: a judge's side over `connectionByElement`, a null (`assertEquals($c, $c)` passed) -> refused,
   "a meta::core::runtime::Connection (an orchestration handle) answered by a query: it has no value a plan can answer".
