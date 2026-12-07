@@ -75,6 +75,16 @@ The orchestrator keeps it. A step's state changes here in the commit that change
   Guard proposed: count `ROW_NUMBER() OVER ()` in channel B DuckDB's planned statements, shrink-only, 8 -> 0. To the
   user as decisions 18-22.
 
+- **The one-road spike reported** (`claude/spike-g1-one-road-f4703r` ee0a75e9, from main 3b336f7c; record
+  `docs/records/spike-g1-one-road-2026-12-07/REPORT.md`). One statement an assert under both judges, the fused
+  verdict road deleted: main code +206/-1,157 (18 files; HostSideBatching and HostSideBatch deleted). The one-seam
+  guard unchanged (166 / 4 / 22); the core's contract 1,400/255 -> 1,371/252; the equality ledger 13,857 -> 13,691. No
+  corpus verdict or message moved (both per-assert ledgers byte-identical); PCT channel B lite: no verdict moved; one
+  runner test FIXED on H2 (a list compare the host's batched statement broke). Cost: PCT B's judge statements 1,427 ->
+  2,636 (+85%; wall time flat), a ratchet up. Not run: PCT B in legend-pure's edition. To the user as decisions 23-27:
+  un-fuse (a pin up); an assert answers Boolean true as a planned constant; H3 recorded as a raise; a branch side's
+  lets as program lets; the per-assert verdict road the next spike.
+
 ## What "done" means for each goal
 
 - **Goal 2 is done** when behaviour differs by who is asking (lite, legend-pure, legend-engine, a door, a harness) only at the allowed places, ruled once by the user, and nowhere else. The allowed places are the close-out plan's section 3:
