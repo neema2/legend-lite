@@ -47,4 +47,22 @@ statement's UNION ALL, which the spike deletes: AGREE-PASS 88 -> 91, WIRE-BUG 3 
 
 ## Postgres, Trino, the corpus on Postgres (embedded; session_0195rQEmuduDF1tnwdrmGeEW)
 
-Pending.
+Base, spike, base, spike, unprivileged, 10 channel B targets then the corpus each run, all green. Mean of the spike
+runs minus mean of the base runs (test.log time):
+
+| Target | Base | Spike | Change |
+|---|---|---|---|
+| channel B, Postgres (5 suites) | 56.2 | 54.7 | -1.5 (-2.6%) |
+| channel B, Trino (5 suites) | 453.6 | 430.7 | -22.9 (-5.0%) |
+| corpus on Postgres | 186.0 | 179.5 | -6.5 (-3.5%) |
+| All | 695.8 | 664.9 | -30.9 (-4.4%) |
+
+Inside the run-to-run spread (base against base up to 23% on Trino relation); the container warmed over the runs,
+which favours the spike by about that margin. Embedded on loopback: no network hop priced here. Verdicts: no
+difference, test by test, in either pair.
+
+## Snowflake, a second look (the user, ~10:20Z: "Can you figure out if the snowflake thing is a real problem before we
+delete?")
+
+Requested of the cloud lane: four more interleaved pairs on Snowflake alone, suites one at a time, with Snowflake's own
+query history per run (statements, elapsed, compilation, execution, queued). Pending.
