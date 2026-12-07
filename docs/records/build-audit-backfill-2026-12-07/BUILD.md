@@ -561,3 +561,17 @@ The narrow audit of db52f073..5109ebda (`docs/records/audits/BACKFILL-FIXES-narr
 - A static pivot over two or more pivot columns carries templates too (the audit's VERIFIED FINE, question 2), so its
   whole Result and JSON documents are refused as well; they answered its group keys alone.
 
+
+**The round (36ed8b2e, every code change of section 8).**
+- PASS:
+  - `//core:core_tests_planner`, `//core:core_edge_tests`;
+  - `//core:guardrails`, `//core:guardrails_edge`;
+  - `//test-runner:runner_tests_testplan`, `//test-runner:runner_tests_root`, `//test-runner:guardrails`;
+  - `//compatibility/test-runner:tests`, `//compatibility/test-runner:guardrails`;
+  - `//spec:corpus_duckdb`, `//spec:corpus_h2` (the verdicts and the 8 roster diffs: no corpus answer moved);
+  - `//pct:pct_duckdb_relation`;
+  - and `//pct:pct_tests_lib` built (PCT's `ChannelB` moved to `judge()`).
+- One red on the way, 212862ce: `WholeResultTest.aJoinWithAPivotOnItsRightIsRefused`, "Expected
+  com.legend.error.NotImplementedException to be thrown, but nothing was thrown". The refusal sat in the schema union,
+  which a join does not reach, and the test typed the query without planning it. Both fixed in 36ed8b2e.
+- `FLAG_DOOR_ROWS` stays 47, and no pin moved: the guardrails pass with their pins unchanged.
