@@ -27,7 +27,10 @@ startup:windows --output_user_root=C:/bzl
 # Linux's C toolchain is the hermetic LLVM (MODULE.bazel, Bazel workplan P1-09), registered here because
 # the repository exists with these targets only on a Linux or macOS host. A platform it does not match
 # fails, never falling back to the host's gcc. `common`, so query and build see one configuration.
-common:linux --extra_toolchains=@llvm_toolchain//:cc-toolchain-x86_64-linux,@llvm_toolchain//:cc-toolchain-aarch64-linux
+common:linux --extra_toolchains=//tools/cc:all
+# A lane that builds no C (the CI clean sheet, 2026-12-07, step 3; tools/cc/BUILD.bazel): the hermetic C toolchain is
+# switched off, so nothing fetches or unpacks LLVM and its sysroot; a target that needs C fails analysis there.
+common:no-c --//tools/platforms:hermetic_c=false
 common:linux --repo_env=BAZEL_DO_NOT_DETECT_CPP_TOOLCHAIN=1
 startup --windows_enable_symlinks
 build:windows --enable_runfiles
