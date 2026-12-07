@@ -648,9 +648,10 @@ public final class BodyDriver {
             }
             case com.legend.planner.Prepared.StoreWrite w -> throw new IllegalStateException("a write into a store"
                     + " table is a step of the body's plan, never a side answered while the body is planned");
-            // a handle whose answer is read (the user's decision 4, 2026-12-06): refused by name, the product's one wording
-            // (the judges' side answered it as a null until then)
-            case com.legend.planner.Prepared.Handle h -> throw com.legend.planner.ProductStatements.handleRefused(h.type().typeName());
+            // a handle whose answer is read (the user's decision 4, 2026-12-06): refused by name by the side's planner,
+            // SidePlanner.staged, the product's one wording (the judges' side answered it as a null until then)
+            case com.legend.planner.Prepared.Handle h -> throw new IllegalStateException("a handle's side is refused by"
+                    + " its planner, never answered");
             case com.legend.planner.Prepared.EffectfulMap m -> throw new IllegalStateException("a map over an"
                     + " effectful lambda is a step of the body's plan, never a side answered while the body is planned");
         };

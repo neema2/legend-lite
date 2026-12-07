@@ -87,7 +87,11 @@ class HostOnlyCompatibilityTest {
                 PlanningOptions.JudgeMode.BOTH}) {
             for (org.junit.jupiter.api.function.Executable asked : java.util.List.<org.junit.jupiter.api.function.Executable>of(
                     () -> hostOnly.withJudgeMode(judge),
-                    () -> hostOnly.judgedAs(ExecuteOptions.NONE.withJudgeMode(judge)))) {
+                    () -> hostOnly.judgedAs(ExecuteOptions.NONE.withJudgeMode(judge)),
+                    // the other order: a judge asked for first is refused by the door's judges, never replaced by the
+                    // door's one judge (the backfill audit of 2026-12-07)
+                    () -> ExecuteOptions.NONE.withJudgeMode(judge).withJudges(
+                            java.util.EnumSet.of(PlanningOptions.JudgeMode.HOST)))) {
                 IllegalArgumentException refused = org.junit.jupiter.api.Assertions.assertThrows(
                         IllegalArgumentException.class, asked, "a host-only run took the " + judge + " judge");
                 org.junit.jupiter.api.Assertions.assertTrue(refused.getMessage().startsWith("the " + judge

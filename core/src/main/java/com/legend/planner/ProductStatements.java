@@ -375,7 +375,7 @@ public final class ProductStatements {
      *  program's last statement's, a written assert side's, a judge's side (piece 2(b), 2026-12-06: the user's decision
      *  4, "refuse wherever answer read as long as doesn't change corpus results"; two wordings, and a test's answer of no
      *  value, until then). A handle whose answer nobody reads plans no step. */
-    public static NotImplementedException handleRefused(String type) {
+    static NotImplementedException handleRefused(String type) {
         return new NotImplementedException("a " + type + " (an orchestration handle) answered by a query: it has no"
                 + " value a plan can answer");
     }

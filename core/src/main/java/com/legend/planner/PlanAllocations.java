@@ -69,8 +69,7 @@ public final class PlanAllocations {
      * engine-style render of the frame's OWN assembled chain (the caller's
      * lets already folded, the mapping attached — the same chain the frame
      * runs; the same pipeline as toSQLString(query, mapping, H2, ext)).
-     * Null when the call's mapping is not a literal reference or the chain
-     * does not render (the frame's own walls stand). */
+     * Null when the chain does not render (the frame's own walls stand). */
     public static @Nullable String activitySql(
             TypedNativeCall ec,
             TypedSpec chain,
@@ -94,11 +93,12 @@ public final class PlanAllocations {
             return null;
         }
         TypedSpec m = Lets.bound(ec.args().get(1), letPrefix);
+        // no mapping named (a placeholder ^Mapping() and none in the chain): the query is written all the same -- a
+        // relation query needs none, as legend-engine's router runs a store cluster with no mapping under a dummy one
+        // (router_execution.pure:78-82); a class fetch with no mapping is refused by the resolver, by name, when the
+        // activity is read (the backfill audit of 2026-12-07: no activity at all until then)
         String mappingFqn = m instanceof TypedPackageableRef pr
                 ? pr.fullPath() : chainMapping(chain);
-        if (mappingFqn == null) {
-            return null;
-        }
         // S310 (RULED by the user 2026-11-14, DE2 (a)): the activity reports the SQL that runs, at every door (C14 of the
         // one-edition program, 2026-12-03, the user: "yes the sql lite ran!"; until then legend-engine's doors reported
         // legend-engine's H2 text, the edge's form of a two-form hook); the one rule for an activity's SQL or none (C5-J
@@ -162,9 +162,18 @@ public final class PlanAllocations {
      *  ({@link DataSources#read}) -- and the statement's own render ({@code renderStatement}), a bound parameter as the
      *  {@code ?} the runner sends. Until then a second render ({@code render}) without those steps. Not applied: a shared
      *  relation staged into a temporary table first ({@code PlanMaker.stagedShared}, ClickHouse alone), whose table's
-     *  name is the program's to number. */
+     *  name is the program's to number. A statement holding a per-key region (a dynamic pivot's columns) is refused by
+     *  name: the runner writes the region once per key its probe reads, so no one text is what runs (the backfill
+     *  audit of 2026-12-07; the old render's {@code SqlWriter.text} refused it so, and S486's {@code ?} covers a bound
+     *  parameter alone). */
     static String sent(SqlQuery q, com.legend.sql.dialect.SqlDialect dialect) {
-        return dialect.renderStatement(DataSources.read(com.legend.sql.EnumValueTables.apply(q), dialect)).sql();
+        com.legend.sql.dialect.RenderedStatement written =
+                dialect.renderStatement(DataSources.read(com.legend.sql.EnumValueTables.apply(q), dialect));
+        if (!written.regions().isEmpty()) {
+            throw new NotImplementedException("an activity's SQL of a statement written once per key (a dynamic"
+                    + " pivot's columns): the text that runs is the runner's, one copy of the region per key");
+        }
+        return written.sql();
     }
 
     /** The mapping the chain itself carries (an in-query {@code from(m, r)}

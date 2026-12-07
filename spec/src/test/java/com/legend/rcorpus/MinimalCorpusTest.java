@@ -408,7 +408,7 @@ public class MinimalCorpusTest {
         // buckets — DISPLAYED, no verdict flows through it
         java.util.Map<String, Long> kinds = new java.util.TreeMap<>();
         com.legend.harness.RefereeVerify.VERDICT_ROSTER.forEach((k, v) ->
-                kinds.merge(k.substring(0, k.indexOf(' ')), v.sum(), Long::sum));
+                kinds.merge(kindOf(k), v.sum(), Long::sum));
         kinds.forEach((k, v) -> System.out.println("[corpus2] referee " + k + "=" + v));
         new java.util.TreeMap<>(com.legend.harness.ReplayReferee.OUTCOMES).forEach((k, v) ->
                 System.out.println("[corpus2] referee-outcome " + k + "=" + v.sum()));
@@ -635,10 +635,20 @@ public class MinimalCorpusTest {
      * never stands in for a verdict and never hides in a decline count),
      * and the referee's leniencies (ceilings). Counts are TESTS, not
      * firings, where a test may fire several times. */
+    /** A roster key's kind, the words before its test's name ({@code kind + " " + test}); a key with no test is
+     *  refused by name (the backfill audit of 2026-12-07: a bare index out of bounds until then). */
+    private static String kindOf(String key) {
+        int space = key.indexOf(' ');
+        if (space < 0) {
+            throw new IllegalStateException("a roster key with no test named: '" + key + "'");
+        }
+        return key.substring(0, space);
+    }
+
     private static void pinChannels(String only, MinimalCorpus corpus) {
         java.util.Map<String, Integer> byReason = new java.util.LinkedHashMap<>();
         for (String k : corpus.textDecided().keySet()) {
-            String reason = k.substring(0, k.indexOf(' '));
+            String reason = kindOf(k);
             byReason.merge(reason, 1, Integer::sum);
             System.out.println("[corpus2] text-decided " + k);
         }
@@ -652,7 +662,7 @@ public class MinimalCorpusTest {
         System.out.println("[corpus2] referee-faults=" + faults);
         java.util.Map<String, Integer> lenTests = new java.util.LinkedHashMap<>();
         for (String k : com.legend.harness.RefereeVerify.LENIENCY_CENSUS.keySet()) {
-            lenTests.merge(k.substring(0, k.indexOf(' ')), 1, Integer::sum);
+            lenTests.merge(kindOf(k), 1, Integer::sum);
         }
         for (var kind : List.of("golden-fanout-collapsed", "golden-stitch-keys-dropped")) {
             int n = (int) com.legend.harness.RefereeVerify.VERDICT_ROSTER.keySet().stream()
@@ -708,7 +718,7 @@ public class MinimalCorpusTest {
                 + " — explain, then re-pin");
         java.util.Map<String, Long> pages = new java.util.TreeMap<>();
         com.legend.harness.RefereeVerify.VERDICT_ROSTER.forEach((k, v) -> {
-            String kind = k.substring(0, k.indexOf(' '));
+            String kind = kindOf(k);
             if (kind.startsWith("page-")) {
                 pages.merge(kind, v.sum(), Long::sum);
             }
@@ -848,7 +858,9 @@ public class MinimalCorpusTest {
     /** Ceilings on the referee's PAGE verdicts by kind (L9, the user's ruling of 2026-12-06; the referee build's audit,
      *  N2): the verdicts each rule judged, measured on the build's run, the same on both lanes. */
     private static final java.util.Map<String, Integer> PAGE_VERDICTS = java.util.Map.of(
-            "page-whole", 12, "page-sorted", 4, "page-membership", 28, "page-keys-unmappable", 1);
+            // page-keys-unmappable 1 -> 0 (2026-12-07, the backfill audit of #155: a sorted page whose keys are not
+            // columns of its output is refused by name, RefereeVerify.pageVerdict, never judged by membership)
+            "page-whole", 12, "page-sorted", 4, "page-membership", 28, "page-keys-unmappable", 0);
     // float-10-digits 48 -> 49 (DuckDB) / 32 -> 33 (H2), 2026-09-12 (fixture on
     // demand): one of the newly row-judged tests compares a float column
     private static final java.util.Map<String, Integer> PLATFORM_LENIENCY = java.util.Map.of(

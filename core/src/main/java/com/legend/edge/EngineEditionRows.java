@@ -268,12 +268,11 @@ public final class EngineEditionRows implements EditionRows {
         m.put(FunctionId.of(Pure.TO_ONE__T_MANY), java.util.List.of(
                 new WhenTyped(Fact.FIRST_OPERAND_ALWAYS_EMPTY, Pure.AT_LEGEND_LITE_TO_ONE_OF_EMPTY_AS_THE_DATABASE.get(0)),
                 new WhenTyped(Fact.ALWAYS, Pure.AT_LEGEND_LITE_TO_ONE_AS_THE_DATABASE.get(0))));
-        // the message form keeps main's row (B1a's audit, B1, 2026-12-06): legend-engine maps only toOne_T_MANY__T_1_ to
-        // processNoOp; toOne(values, message) has no SQL translation there ("No SQL translation exists",
-        // pureToSQLQuery.pure:2892), so it is not the database's for a [*] or [1] operand. A [0..1] operand keeps main's
-        // answer, a recorded follow-up (docs/records/build-theme-e-a-2026-12-06/BUILD.md)
-        m.put(FunctionId.of(Pure.TO_ONE__T_MANY__STRING_1), java.util.List.of(
-                new WhenTyped(Fact.FIRST_OPERAND_ZERO_OR_ONE, Pure.AT_LEGEND_LITE_TO_ONE_AS_THE_DATABASE.get(1))));
+        // (the message form, toOne(values, message), has no row: it is Pure's toOne for every operand, an empty one
+        // raising the message. legend-engine maps only toOne_T_MANY__T_1_ to processNoOp and has no SQL translation for
+        // the message form, "No SQL translation exists" (pureToSQLQuery.pure:2892); legend-pure raises the message
+        // (CompiledSupport.toOneWithMessage). Its [0..1] operand answered the database's NULL until the backfill audit
+        // of 2026-12-07, a NULL where Pure raises)
         // max and min of two numbers: the database's CASE, never the tie's row of the same overload
         m.put(FunctionId.of(Pure.MAX__NUMBER_1__NUMBER_1), java.util.List.of(
                 new WhenTyped(Fact.ALWAYS, Pure.AT_LEGEND_LITE_MAX_OF_TWO_AS_THE_DATABASE.get(0))));
@@ -293,7 +292,6 @@ public final class EngineEditionRows implements EditionRows {
             Pure.AT_LEGEND_LITE_DATE_TIME_TEXT_AS_THE_DATABASE.get(0), Pure.AT_LEGEND_LITE_DATE_TIME_TEXT_AS_PURE.get(0),
             Pure.AT_LEGEND_LITE_TO_ONE_OF_EMPTY_AS_THE_DATABASE.get(0), FunctionId.of(Pure.TO_ONE__T_MANY),
             Pure.AT_LEGEND_LITE_TO_ONE_AS_THE_DATABASE.get(0), FunctionId.of(Pure.TO_ONE__T_MANY),
-            Pure.AT_LEGEND_LITE_TO_ONE_AS_THE_DATABASE.get(1), FunctionId.of(Pure.TO_ONE__T_MANY__STRING_1),
             // outside a store query legend-engine's own Java keeps the winner's own element, as legend-pure does
             Pure.AT_LEGEND_LITE_MAX_OF_TWO_AS_THE_DATABASE.get(0), FunctionId.of(Pure.MAX_KEEPING_TIES__T_1__T_1),
             Pure.AT_LEGEND_LITE_MIN_OF_TWO_AS_THE_DATABASE.get(0), FunctionId.of(Pure.MIN_AS_A_FOLD__T_1__T_1),

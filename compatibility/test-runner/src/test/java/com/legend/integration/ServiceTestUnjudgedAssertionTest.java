@@ -102,6 +102,27 @@ class ServiceTestUnjudgedAssertionTest {
         }
     }
 
+    /** A session that does not open is the run's failure, outside the test's catch: it reaches the runner's harness
+     *  wording, never the test's "execute:" (the backfill audit of 2026-12-07: B1a's N6 had put the session inside the
+     *  test's catch, worded through legend-pure's compile message). */
+    @Test
+    void aSessionThatDoesNotOpenIsTheHarnessesFailure_neverTheTestsExecute() {
+        String model = model("application/json");
+        var ctx = Compiler.compileModel(model);
+        ServiceDefinition svc = Own.model(model).elements().stream()
+                .filter(e -> e instanceof ServiceDefinition)
+                .map(e -> (ServiceDefinition) e).findFirst().orElseThrow();
+        try (ServiceTestRunner runner = new ServiceTestRunner(ctx, () -> {
+                    throw new IllegalStateException("no session for this test");
+                }, ServiceTestRunner.Sessions.FRESH_PER_TEST, LaneFloor.backend().type())) {
+            List<ServiceTestRunner.Result> results = runner.run(svc);
+            assertEquals(1, results.size(), results.toString());
+            ServiceTestRunner.Result r = results.get(0);
+            assertEquals(ServiceTestRunner.Status.FAIL, r.status(), r.reason());
+            assertTrue(r.reason().startsWith("harness: IllegalStateException"), r.reason());
+        }
+    }
+
     @Test
     void anAssertionItJudgesPasses() {
         ServiceTestRunner.Result r = run("application/json");

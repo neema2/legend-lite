@@ -24,7 +24,7 @@ scratch only and never landed.
 | the test runner's 48 test targets + PCT channel B (examined 349,887 placements) | -- | **0** |
 | corpus DuckDB (examined: not totalled, the pass's log ends before the shutdown line) | spike: 68 statements in 35 tests | **66 statements in 34 tests, every one INSIDE a query handed over (section 2); around a boundary: 0** |
 | corpus H2 (examined 361,200) | spike: 68 in 35 | **66 in 34**, the same list line for line |
-| pins moved up | -- | **none** |
+| pins moved up | -- | **none** (CORRECTED 2026-12-07, the backfill audit of #157: one moved up -- `CoreContractLedgerTest` count 9, 1,399 -> 1,400 in 760f9513, without the user's word, paying for the new reach `ProductStatements.handleRefused` from `BodyDriver`; the reach was removed and the pin taken down by one in `docs/records/build-audit-backfill-2026-12-07/BUILD.md`, item D) |
 
 ## 1. What was built
 
@@ -313,6 +313,9 @@ fail.
   The test was rewritten to do neither: it uses `UpstreamTestBodies.admitted` and the model's `testDataSetupSqls`.
 - **The test runner's reach into the core shrank** (`asATestAnswers` no longer called; `TestKinds.openAnswer` deleted):
   CoreContractLedger count 9, see the numbers.
+  (CORRECTED 2026-12-07, the backfill audit of #157: it did not shrink on net -- `asATestAnswers` went out and
+  `ProductStatements.handleRefused` came in, a count that cannot show a member swapped for another; the new reach was
+  removed in `docs/records/build-audit-backfill-2026-12-07/BUILD.md`, item D.)
 - **For the user (ruled):**
   - RULED, the user 2026-12-06 ~19:50Z, "I guess land the PRs" (to the orchestrator's decision 4: the S128 wording, the S486 wording, and the WholeResults register entry): the wording of S128, R21's note and S486 (its number the orchestrator's), and the
     WholeResults register entry;

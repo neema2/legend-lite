@@ -194,6 +194,13 @@ class HookRulingTest {
                                         + " judge for " + harness);
                         assertTrue(refused.getMessage().contains("the host judge is compatibility's only judge"),
                                 refused.getMessage());
+                        // and in the other order: options asking another judge, dressed by the door, are refused by
+                        // name, never replaced by the door's one judge (the backfill audit of 2026-12-07)
+                        IllegalArgumentException dressed = assertThrows(IllegalArgumentException.class,
+                                () -> door.dressed(com.legend.testdoor.ExecuteOptions.NONE.withJudgeMode(judge), harness),
+                                door.value() + "'s door dressed the " + judge + " judge for " + harness);
+                        assertTrue(dressed.getMessage().contains("the host judge is compatibility's only judge"),
+                                dressed.getMessage());
                     }
                 }
             }

@@ -600,7 +600,9 @@ public abstract class AnsiSqlRenderer implements SqlDialect {
     }
 
     /** What every per-key name starts with ({@link #perKeyName}); a dialect that asks whether a label could be one
-     *  reads it here (DuckDB's ORDER BY by name, the re-audit of lean SQL on DuckDB, 2026-12-05). */
+     *  reads it here (DuckDB's ORDER BY by name, the re-audit of lean SQL on DuckDB, 2026-12-05). Not the one spelling of
+     *  the prefix (the backfill audit of 2026-12-07): exec's reader ({@code PlanRunner}, which reaches no dialect),
+     *  MongoDB's pipeline and the resolver's correlated subselects spell {@code "_pk"} too. */
     static final String PER_KEY_PREFIX = "_pk";
 
     /** A per-key name ({@link com.legend.sql.OutputCol.Origin#PER_KEY}): delimited, the key's position written into it by

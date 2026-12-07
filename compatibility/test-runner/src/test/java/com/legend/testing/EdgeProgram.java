@@ -48,8 +48,9 @@ public final class EdgeProgram {
      *  (phase D's O3, 2026-11-13: legend-engine's text is the edge's). */
     public static ExecuteOptions upstream() {
         // the door's planning parts (L8, 2026-12-02): its style and the judges it allows
-        // compatibility's judge, the host's alone (tenet 5 of the six), the one judge the door allows (2026-12-06)
-        return DOOR.dressed(Program.defaults(), com.legend.compat.Harness.EDGE_TESTS);
+        // compatibility's judge, the host's alone (tenet 5 of the six): the door's own judge, named (a lane's judge is
+        // never taken here; the backfill audit of 2026-12-07)
+        return DOOR.dressed(ExecuteOptions.NONE.withJudgeMode(DOOR.judge(null)), com.legend.compat.Harness.EDGE_TESTS);
     }
 
     /** The compatibility rules' options under {@code mode} (census C1's K14, the orchestrator's ruling of 2026-11-17: a

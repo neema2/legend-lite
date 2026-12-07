@@ -82,14 +82,16 @@ class PureTestRunnerTest {
     @DisplayName("a setup's name that needs quoting is spelled so the parser reads it back")
     void aSetupNameThatNeedsQuotingStillParses() {
         assertEquals("meta::x::setUp", PureTestRunner.spelled("meta::x::setUp"));
-        for (String fqn : List.of("meta::x::setUp", "meta::'my pkg'::set Up", "meta::x::it's")) {
+        // each name as the model holds it, unquoted: the middle element needs quoting too (the backfill audit of
+        // 2026-12-07: it was written already quoted, and the assertion below compared the call with itself)
+        for (String fqn : List.of("meta::x::setUp", "meta::my pkg::set Up", "meta::x::it's")) {
             com.legend.protocol.spec.LambdaFunction fixture = (com.legend.protocol.spec.LambdaFunction)
                     Compiler.parseQuery("{|" + PureTestRunner.spelled(fqn) + "(); true;}");
             assertEquals(2, fixture.body().size(), fqn);
             com.legend.protocol.spec.AppliedFunction call = (com.legend.protocol.spec.AppliedFunction)
                     fixture.body().get(0);
-            assertEquals(fqn.replace("'", "").equals(fqn) ? fqn : call.function(), call.function(), fqn);
-            assertTrue(call.function().endsWith(fqn.substring(fqn.lastIndexOf("::") + 2)), fqn + " -> " + call.function());
+            // the round trip: the call the parser reads back names the setup, every element of it
+            assertEquals(fqn, call.function(), fqn);
         }
     }
 }

@@ -1,0 +1,210 @@
+# The audit backfill build (2026-12-07)
+
+Branch `claude/build-audit-backfill-f4703r`, made from `origin/main` at `836bd31e`. It fixes forward what two
+independent audits found in code that reached `main` without one:
+
+- `docs/records/audits/BACKFILL-150-155-158-159-on-main-836bd31e.md`
+- `docs/records/audits/BACKFILL-157-late-commits.md`
+
+Both are on `claude/c07-wip-z7trsb`.
+
+**Numbers.**
+- Pins moved up: **none**.
+- Pins moved down, each dated in the code:
+  - `CoreContractLedgerTest.CONTRACT_MEMBERS` 1,398 -> 1,397 (item D).
+  - `MinimalCorpusTest.PAGE_VERDICTS["page-keys-unmappable"]` 1 -> 0 (item C).
+- New hooks, flags, call sites, "what am I" methods: **none**.
+- New `default ->` arms: **none**.
+- New broad catches: **none**. Item B splits one existing catch into two, so that the session is outside both.
+
+## 1. The items
+
+### A. A judge override that went silent (#158; `PlanningOptions.withJudges`)
+
+**What was wrong.** From 2026-12-06, a door that allows one judge replaced the options' judge silently, and the
+result depended on call order:
+- `withJudgeMode(DATABASE).withJudges({HOST})` became HOST;
+- `withJudges({HOST}).withJudgeMode(DATABASE)` was refused.
+
+**What was done.**
+- `withJudges` no longer touches the options' judge. The constructor refuses a judge outside the door's set by name,
+  in either order, as it did before #158.
+- A door names its judge where it makes its options:
+  - `EngineProjectAudience.options` names HOST, as before #158.
+  - `EdgeProgram.upstream` (test code) takes its door's own judge, `DOOR.judge(null)`. Before #158 it named HOST; in
+    #158 it took the lane's judge, replaced silently.
+- The stale "no door names a mode besides it" text is gone with the override. The javadocs the audit named are true
+  again: `HarnessDoor.dressed` ("Refused by name here"), `PlanningOptions`' `@param judges`, and
+  `ExecuteOptions.withJudges`.
+
+**Tests.**
+- `HostOnlyCompatibilityTest.theOptionsHoldTheJudgesTheirDoorAllows`: the other order is refused too.
+- `HookRulingTest`: each compatibility door's `dressed` refuses options asking DATABASE or BOTH, for every harness.
+- The default case: `EngineProjectAudienceTest` (HOST by default) and `HookRulingTest` (`door.judge(null)` is HOST).
+
+**Answers moved:** none.
+
+### B. A catch that covered too much (#159; `ServiceTestRunner.runOne`)
+
+**What was done.**
+- `opener.open()` and `shared(rt.data())` are back outside the test's catch. A session that does not open, or a shared
+  seed that fails, propagates to the runner's harness wording (`harness: <exception>`), as before B1a.
+- The admission and the effect scan stay worded as the test's `execute:` failure (B1a's N6). They have a catch of
+  their own, and both catches call one helper, `executeFailed`.
+
+**Test.** `ServiceTestUnjudgedAssertionTest.aSessionThatDoesNotOpenIsTheHarnessesFailure_neverTheTestsExecute`.
+
+**Answers moved:** none.
+
+**Code growth:** +10 lines of main code for the helper and the second catch.
+
+### C. A referee page that passed on membership alone (#155; `RefereeVerify.pageVerdict`)
+
+**What was done.**
+- A page of a sorted input whose sort keys are not columns of its output (`overSort`, no `pageKeyIdx`) is now refused
+  by name (`Unverifiable`), as N1 refuses a page whose keys cannot be derived. Until now it was judged by membership
+  (`page-keys-unmappable`).
+- A page that holds the whole population is still judged as the population.
+- The ceiling `PAGE_VERDICTS["page-keys-unmappable"]` goes 1 -> 0, dated.
+
+**Test.** `RefereeVerifyNormTest.aSortedPageWhoseKeysAreNotItsColumnsIsRefusedByName`.
+
+**The verdict that moves:** RESULT-C.
+
+### D. A new reach paid for by a pin that went up (#157; `ProductStatements.handleRefused`)
+
+**What was done.**
+- The side's planner, `SidePlanner.staged`, now refuses a handle itself, with the same product wording.
+  `SidePlanner.staged` is already in the contract, and the test runner is its one caller.
+- `ProductStatements.handleRefused` is package-private again.
+- `BodyDriver.answer`'s handle arm cannot be reached now. It throws an `IllegalStateException` that says so.
+- `CoreContractLedgerTest` count 9: 1,398 -> 1,397, dated.
+- #157's record lines are corrected with dated notes in `docs/records/build-piece2b-2026-12-06/BUILD.md`:
+  "pins moved up: none" and "the reach shrank".
+
+**Answers moved:** none (the same message). The refusal now comes before the side's route is opened, not after.
+
+### E. The activity text hid keyed regions (#157; `PlanAllocations.sent`)
+
+**What was done.** `sent` refuses by name a statement that holds a per-key region (a dynamic pivot's columns), as the
+old `SqlWriter.text()` did. The runner writes such a region once per key, so no one text is what runs.
+
+An activity is computed only when it is read (`LazyRows`), so the refusal fires only where a program reads the
+activity of a pivot's query.
+
+**Measured:** RESULT-E.
+
+### F. A wrong refusal pinned as intended (#157; `PlanAllocations.activity`, `WholeResultTest`)
+
+**What was done.**
+- An execute's activity is written when the call names no mapping (a placeholder `^Mapping()`, and none in the chain):
+  the chain is resolved with no explicit mapping.
+- A relation query needs none. A class fetch with no mapping is refused by the resolver, by name, when the activity is
+  read. Until now there was no activity, and a read of it was a loud missing member.
+- `WholeResultTest.aResultWithNoActivitySqlIsRefused` is replaced by `aRelationQuerysResultNeedsNoMapping`.
+
+**The moved answer.**
+- Expression: `execute(|#>{s::DB.T}#->select(~[NAME])->from(s::RT), ^Mapping(name=''), ^Runtime(), [])`, its whole
+  Result.
+- Before: refused, "a program answering the whole Result of an execute(...) whose query's SQL is not written: its
+  activity has no SQL to answer -- read its .values".
+- After: the Result, its values and one activity holding the SQL lite runs.
+- Pure's answer: `meta::pure::router::execute` is defined in legend-engine's Pure (`router_entry.pure:20-48`,
+  `router_execution.pure:29-62`), not in legend-pure.
+  - A store cluster that is not a mapping cluster runs under a dummy mapping, `^Mapping(package=meta::pure::executionPlan,
+    name='dummy')` (`router_execution.pure:78-82`), and its activities are the store query's.
+  - So the Result is answered with an activity. The mapping argument is not read for a relation query.
+
+### G. A NULL where Pure raises (#159; `EngineEditionRows`, `toOne(values, message)`)
+
+**Upstream, read from the pinned sources** (legend-pure 5.99.0, legend-engine 4.145.0):
+- **legend-pure raises the message.**
+  - The declaration is in `platform/pure/grammar/functions/lang/cast/toOne.pure:64`; its test, `:81-87`, is
+    `assertError(|[]->toOne('Something wrong'), 'Something wrong')`.
+  - The native is `ToOneWithMessage.java:26`, which calls `CompiledSupport.toOneWithMessage`
+    (`CompiledSupport.java:340` and `:354`). It throws `PureExecutionException` with the caller's message.
+- **legend-engine refuses the call inside a store query, when the plan is made.**
+  - `pureToSQLQuery.pure:10793` maps only `toOne_T_MANY__T_1_` to `processNoOp`.
+  - No main source names `toOne_T_MANY__String_1__T_1_`, so the message form reaches the `fail` at
+    `pureToSQLQuery.pure:2892`: "No SQL translation exists for the PURE function 'toOne'...".
+
+**What was done.**
+- The message form's row is deleted, with its outside-a-store mapping.
+- In legend-engine's edition, `toOne(values, message)` is Pure's `toOne` for every operand. An empty `[0..1]` raises its
+  message, as `[*]` and `[1]` operands already did (B1a's audit, B1).
+
+**Test.** `EngineToOneOfNothingTest.theMessageFormOfAZeroOrOneOperandThatIsEmpty_raisesItsMessage`.
+
+**For the user.** Lite now answers Pure's way (it raises the message). legend-engine refuses when the plan is made.
+This is the same departure the `[*]`/`[1]` operands have had since B1a. It is posted here and has no register row
+until the user rules it.
+
+**Answers moved:** RESULT-G.
+
+### H. Reading only (#157; `FrameBoundaryTest`)
+
+The body: `{| assert(m::P.all()->filter(p|$p.id == 1)->from(m::M, m::RT.runtimeValue)->toOne().id == 1.0);}`.
+
+- **Lite today:** passes (`true`). `FrameBoundaryTest.java:140-163` credits that to legend-engine.
+- **legend-engine:**
+  - The three-argument `from` is `<<functionType.NotImplementedFunction>> ... { $t }`
+    (`core/pure/mapping/mappingExtension.pure:404-407`).
+  - Only the router (`router/store/routing.pure:688-692`), plan generation (`executionPlan_generation.pure:135`) and
+    the protocol (`protocol/vX_X_X/invocations/execution.pure:120`) handle it. None of them sees a test body's top
+    level.
+  - So `P.all()` is the native `GetAll` over in-memory instances (legend-pure `GetAll.java:54,66`), which finds none.
+    `toOne()` then raises "Cannot cast a collection of size 0 to multiplicity [1]" (`CompiledSupport.java:354`).
+  - Not read: legend-engine's PCT and test-body runners themselves. The conclusion that nothing intercepts the call is
+    inferred from where `from` is handled.
+- **legend-pure (Pure):** the same raise. Had an instance been found, `1 == 1.0` is false in legend-pure:
+  `CompiledSupport.eq(Number, Number)`, `:994-1011`, compares `equals`, then the two numbers' texts, "1" against "1.0".
+- **So:** Pure and legend-engine raise, and lite passes. The user rules on it.
+
+### NITs fixed
+
+- `AnsiSqlRenderer.PER_KEY_PREFIX`: the comment now says it is not the one spelling. `PlanRunner`, `MongoDb` and
+  `CorrelatedSubselects` spell `"_pk"` too.
+- `FunctionBodyRows.scopeId`: the comment no longer claims the rows are the same in every edition. They walk the
+  edition's tree.
+- `TypedFrom`:
+  - Its javadoc no longer contradicts `ExecuteChainAssembly`: the from()s an execute's query carries itself are marked.
+  - The 5-argument constructor that defaulted `executeRows` is deleted. Its one caller, the Optional constructor, now
+    calls the canonical one.
+- `PureTestRunnerTest.aSetupNameThatNeedsQuotingStillParses`: the middle input is the model's unquoted name, and every
+  input's round trip is asserted equal. The assertion could never fail before.
+- `MinimalCorpusTest`: a roster key's kind is read by `kindOf`, which refuses a key with no test by name. Before, a
+  bare index-out-of-bounds was thrown from four places.
+
+## 2. Pins
+
+| Pin | Before | After |
+|---|---|---|
+| `CoreContractLedgerTest.CONTRACT_MEMBERS` | 1,398 | 1,397 (D, dated) |
+| `MinimalCorpusTest.PAGE_VERDICTS` page-keys-unmappable | 1 | 0 (C, dated) |
+
+No pin moved up.
+
+## 3. The round
+
+ROUND
+
+## 4. Not run
+
+NOTRUN
+
+## 5. Follow-ups (named, not fixed)
+
+- `DuckDb.holdsACheck` does not descend into `ScalarSubquery` or `Exists`. A check nested in a subquery gets the
+  five-fold CASE text again. This is size only.
+- DuckDB's CASE form evaluates a non-column value up to five times. A volatile value (random, guid) could read
+  inconsistently.
+- `MinimalCorpus.java:347`: `catch (RuntimeException) -> effects = true` also hides a bug in the effect scan itself.
+- `PureTestRunner.java:275` caches the effect verdict by setup name, not by setup and audience.
+- `FunctionBodyRows.asWritten` recurses through `mapChildren`. A typed node holding a lambda outside its `children()`
+  is left typed.
+- `ReplayGates.java:35-43` uses an empty list as an in-band marker for "sorted, keys not derivable".
+- `Pure.TO_ONE_AS_THE_DATABASE__T_MANY__STRING_1` (`toOneAsTheDatabase(values, message)`) has no edition row since G.
+  Deleting the native, its lowering arm (`Coercions`) and its registration is its own small step.
+- H: the user's ruling on `FrameBoundaryTest`'s body.
+- G: the departure from legend-engine (lite raises where legend-engine refuses at plan time) waits for the user's
+  ruling and a register row. It is shared with the `[*]`/`[1]` operands.

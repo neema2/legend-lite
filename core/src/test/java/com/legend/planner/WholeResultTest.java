@@ -117,14 +117,29 @@ class WholeResultTest {
                 + " .activities", refused.getMessage());
     }
 
+    /** A relation query needs no mapping: its whole Result is answered with its activity, the SQL lite runs, where the
+     *  execute's mapping is a placeholder (legend-engine's router runs a store cluster with no mapping under a dummy one,
+     *  router_execution.pure:78-82). Refused by name until the backfill audit of 2026-12-07 ("whose query's SQL is not
+     *  written", though it was written and ran). */
     @Test
-    @DisplayName("a whole Result whose query's activity has no SQL is refused by name")
-    void aResultWithNoActivitySqlIsRefused() {
-        RuntimeException refused = assertThrows(RuntimeException.class, () -> Compiler.query(
-                Compiler.compileModel(MODEL), "|meta::pure::router::execute(|#>{s::DB.T}#->select(~[NAME])"
-                        + "->from(s::RT), ^meta::pure::mapping::Mapping(name=''), ^meta::core::runtime::Runtime(), [])")
-                .executionPlan("s::RT"));
-        assertEquals("a program answering the whole Result of an execute(...) whose query's SQL is not written: its"
-                + " activity has no SQL to answer -- read its .values", refused.getMessage());
+    @DisplayName("a relation query's whole Result under a placeholder mapping answers its activity")
+    void aRelationQuerysResultNeedsNoMapping() throws Exception {
+        String query = "|meta::pure::router::execute(|#>{s::DB.T}#->select(~[NAME])->from(s::RT),"
+                + " ^meta::pure::mapping::Mapping(name=''), ^meta::core::runtime::Runtime(), [])";
+        ExecutionPlan plan = Compiler.query(Compiler.compileModel(MODEL), query).executionPlan("s::RT");
+        assertTrue(com.legend.result.WholeResults.isOne(
+                assertInstanceOf(ExecutionPlan.TdsResult.class, plan.root()).columns()), plan.root().toString());
+        StringWriter w = new StringWriter();
+        try (Connection c = TestBackends.platform().open()) {
+            com.legend.Execution.run(MODEL, query, "s::RT",
+                    com.legend.exec.SessionSource.given(TestSessions.over(c)),
+                    com.legend.exec.PlanSessions.of(TestSessions.over(c)), new com.legend.result.Output.JsonRows(w));
+        }
+        String json = w.toString();
+        Json.Obj result = assertInstanceOf(Json.Obj.class,
+                assertInstanceOf(Json.Arr.class, Json.parse(json)).items().get(0));
+        assertEquals("[{\"NAME\":\"Acme\"},{\"NAME\":\"Beta\"}]", Json.toCompact(result.getArr("values")), json);
+        Json.Obj activity = assertInstanceOf(Json.Obj.class, result.getArr("activities").items().get(0));
+        assertTrue(activity.getString("sql").toLowerCase(java.util.Locale.ROOT).contains("select"), json);
     }
 }

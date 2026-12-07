@@ -40,8 +40,8 @@ public final class SidePlanner {
     }
 
     /** A side planned before the canon wrap: a body the database queries ({@link Bare}), or a prepared kind given
-     *  its answer with no plan ({@link Unplanned}: an effect, a store write, a DDL text, a handle, an effectful map),
-     *  which the driver answers. */
+     *  its answer with no plan ({@link Unplanned}: an effect, a store write, a DDL text, an effectful map), which the
+     *  driver answers; a handle is refused by name ({@link ProductStatements#handleRefused}). */
     public sealed interface Staged {
         SystemRoutes.@Nullable Route route();
     }
@@ -66,6 +66,11 @@ public final class SidePlanner {
             BodyPlanner.collectStores(n, stores);
         }
         Routed r = prepare(body, env);
+        if (r.prepared() instanceof Prepared.Handle h) {
+            // a handle whose answer is read: refused by name here, the product's one wording (the user's decision 4,
+            // 2026-12-06; the test runner refused it with the planner's wording until the backfill audit of 2026-12-07)
+            throw ProductStatements.handleRefused(h.type().typeName());
+        }
         if (!(r.prepared() instanceof Prepared.Planned p)) {
             return new Unplanned(r.prepared(), r.route());
         }
