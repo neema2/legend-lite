@@ -13,6 +13,13 @@ This page is the order of work for goals 2 and 3. They share most of their road:
 
 The orchestrator keeps it. A step's state changes here in the commit that changes it.
 
+## The user's restatement of the goals (2026-12-07 ~01:40-02:05Z)
+
+- **Goal 1, tests that test the product** (the user: "I want the tests to actually test the product, that means comparisons, that means no fallbacks, no duplication of logic etc"; then "100% agree with everything you said on Goal 1 - including the rules and the work"): a verdict is the product's own answer; the host judge is the one named independent Java check; no fallbacks (refused by name); the referee is outside QA machinery that shapes neither the product nor the test runner.
+- **Goal 2, editions as wrappers around a lean core** (the user: "I would like editions to be mostly wrappers around the core product, so the product is mostly lean, returns lean and fast sql quickly and typed results fast and optimized"): the core never branches on who is asking. Context-free differences and refusals are the type-checker's; decisions that need facts known only after inlining and store resolution are made in ONE place after both (the user: "I would be fine with adding another place after inline and resolution that does the right thing if we need it and it helps - but it should be one place not 20 different ifs and checks - I'm also okay to reverse the code to do it that one place instead of pretending we can do it in compiler"). Speed budgets (SQL size, typing time, run time) to be added.
+- **Order:** structure, layers and invariants first; then hill-climb on wrong answers, features and tests (the user: "once the right structure and design and architecture is in place, we can hill climb ... So I would love to spend time fixing structure and architecture and layers and invariants now first"). Nothing is moved for the sake of moving it ("I don't want to move things for the sake of moving them"); the one-seam count is a proxy, not the goal.
+- **B1b HELD; the spike runs** (the user, ~02:05Z: "yes hold B1b and run the spike"): a marked call for each placement-dependent construct, one pass after inlining and store resolution, an escape check, measured against B1b; on `claude/spike-venue-pass-f4703r`, one day.
+
 ## What "done" means for each goal
 
 - **Goal 2 is done** when behaviour differs by who is asking (lite, legend-pure, legend-engine, a door, a harness) only at the allowed places, ruled once by the user, and nowhere else. The allowed places are the close-out plan's section 3:
