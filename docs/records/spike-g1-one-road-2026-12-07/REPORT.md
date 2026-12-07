@@ -11,7 +11,8 @@ Branch `claude/spike-g1-one-road-f4703r`, from `main` at `3b336f7c`.
 | `c36fb31c` | Part 2 (H3): no host step in a database-judged plan; the raise is the database judge's own wall |
 | `4febe888` | Part 3 (7.8): one statement an assert under both judges (a switch) |
 | `e41e8e7a` | Two defects the first round found in the spike, fixed |
-| `1fe26ac0`, `9f038e53` | Part 3: the fused road deleted (main code compiles; 5 test files that pin fusion do not) |
+| `1fe26ac0`, `9f038e53` | Part 3: the fused road deleted (main code) |
+| `3ab04874`, `f548b7ba` | The tests that pinned the fused road, adapted or deleted, so the guards and the runner's tests build |
 
 ## 1. What moved, by lane
 
@@ -44,6 +45,10 @@ same uncommitted probes: a count of the statements JDBC sent, and a print of the
   `AssertBarTest#sidesTheDatabaseCannotHoldAreOneOutcomeUnderEveryJudge`. The rejection is now its own verdict's
   failure, as a fused statement's was its group's first.
 
+**The deletion (`9f038e53`)** on the corpus (both databases) and PCT B lite: the same as the flip. The corpus ledgers
+are byte-identical to `main`'s, every PCT ledger matches, and the statement counts are equal to the flip's to the
+statement. The deletion moves nothing beyond what un-fusing moved.
+
 **Not run:** PCT channel B in legend-pure's edition (`//pct:pct_channel_b_<suite>`). Part 1 reaches the host judge
 there too: the census's M1 counts 22 "not asked" bodies.
 
@@ -69,7 +74,7 @@ statement an assert is still not the product's statement. Deleting that road mea
 (`AssertConditions`) as a product statement (`PlanMaker.answer`, one Boolean and the failure's values read back). That
 is a further build, not measured here.
 
-**Tests that pin the fused road** (not rewritten):
+**Tests that pin the fused road** (`3ab04874`, `f548b7ba`: `VerdictBatchSplitRungTest` and 4 of `TestRunTest`'s tests deleted, the rest adapted to compile; `AssertBarTest`'s two pins and the guard ledgers' rows left as they are, for the user's word):
 - `VerdictBatchSplitRungTest` (136 lines, whole);
 - `TestRunTest`: 8 of its 13 tests build a fused group or a host batch, and a ninth, `noFusedStatementRunsEachWrapper`,
   pins the host step in a database-judged plan, which part 2 deletes;
@@ -107,11 +112,17 @@ measured: un-fusing will cost more there, about one round trip per assert.
 
 | | main | spike (`e41e8e7a`) | deletion (`9f038e53`) |
 |---|---|---|---|
-| Calls from outside a hook's place (iv, the ruled seams, method level) | 166 | 166 | DELETION_SCOREBOARD |
-| Raw / method level / counted under the proposal | 320 / 317 / 23 | 320 / 317 / 23 | |
-| Flags | 4 | 4 | |
-| Hook types | 22 | 22 | |
-| Core contract: members (count 9) / test-only doors (count 5) | 1,400 / 255 | 1,400 / 255 | |
+| Calls from outside a hook's place (iv, the ruled seams, method level) | 166 | 166 | 166 |
+| Raw / method level / counted under the proposal | 320 / 317 / 23 | 320 / 317 / 23 | 320 / 317 / 23 |
+| The literal fixed point (reported, not pinned) | 4,239 | 4,244 | 4,236 |
+| Flags | 4 | 4 | 4 |
+| Hook types | 22 | 22 | 22 |
+| Core contract: members (count 9) / test-only doors (count 5) | 1,400 / 255 | 1,400 / 255 | **1,371 / 252** (a shrink) |
+| `OneEqualityLedgerTest`, the code that compares | 13,857 | 13,857 | **13,691** (a shrink: `VerdictSql`'s batch) |
+| `SystemJavaEvalLedgerTest`, `VerdictSql`'s stripped lines | 858 | 858 | **734** (a shrink), and `HostSideBatching`'s register row names a file that is gone |
+
+On the deletion the guard target fails ONLY on these shrinks: each ledger asks to be pinned down in the change. The
+spike pins nothing.
 
 No hook, flag or call site was added. `TestRun.Judges.fused` is replaced by `rejected`: a test runner's own interface
 with one implementation, the same count.
