@@ -56,12 +56,11 @@ public final class EdgeServer {
             }
 
             @Override
-            public LiteV1Api.Answer answer(String method, String path, @com.legend.base.Nullable String rawQuery,
-                    String body) {
+            public LiteV1Api.Answer answer(String method, java.net.URI uri, String body) {
                 if (!"POST".equals(method)) {
                     return new LiteV1Api.Answer(405, "{\"error\":\"Method not allowed\"}");
                 }
-                return PureV1Routes.route(path, rawQuery, body, runner, LiteV1Api.Models.COMPILED);
+                return PureV1Routes.route(uri.getPath(), uri.getRawQuery(), body, runner, LiteV1Api.Models.COMPILED);
             }
         };
     }
@@ -75,8 +74,7 @@ public final class EdgeServer {
             }
 
             @Override
-            public LiteV1Api.Answer answer(String method, String path, @com.legend.base.Nullable String rawQuery,
-                    String body) {
+            public LiteV1Api.Answer answer(String method, java.net.URI uri, String body) {
                 return new LiteV1Api.Answer(200, "\"" + SavedQueries.ANONYMOUS + "\"");
             }
         };
@@ -105,15 +103,10 @@ public final class EdgeServer {
             }
 
             @Override
-            public boolean rawPath() {
-                return true;
-            }
-
-            @Override
-            public com.legend.server.LiteV1Api.Answer answer(String method, String path,
-                    @com.legend.base.Nullable String rawQuery, String body) {
-                com.legend.queries.SavedQueries.Answer a =
-                        LegendHttpServer.storeAnswer(QUERY_STORE, queryStore, cubeStore, method, path, rawQuery, body);
+            public com.legend.server.LiteV1Api.Answer answer(String method, java.net.URI uri, String body) {
+                // the RAW path: the store decodes its own segments
+                com.legend.queries.SavedQueries.Answer a = LegendHttpServer.storeAnswer(QUERY_STORE, queryStore,
+                        cubeStore, method, uri.getRawPath(), uri.getRawQuery(), body);
                 return new com.legend.server.LiteV1Api.Answer(a.status(), StoreWords.engineAnswer(a));
             }
         };

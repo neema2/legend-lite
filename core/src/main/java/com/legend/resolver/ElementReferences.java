@@ -109,7 +109,7 @@ final class ElementReferences {
                 new TypedVariable(v, new ExprType(ct, one)),
                 com.legend.model.ClassMapping.primaryKeyBinding(pk.get(0)),
                 new ExprType(Type.Primitive.STRING, one));
-        TypedSpec pred = new TypedNativeCall(java.util.Objects.requireNonNull(
+        TypedSpec pred = TypedNativeCall.mintedInside(java.util.Objects.requireNonNull(
                 equalCallee.get(), "resolver bug: no equal registration"),
                 List.of(keyRead, new TypedCString(key,
                         new ExprType(Type.Primitive.STRING, one))),

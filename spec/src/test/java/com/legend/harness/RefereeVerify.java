@@ -1324,9 +1324,11 @@ public final class RefereeVerify {
      *   <li>a page of a SORTED input whose keys our rows carry ({@code pageKeyIdx}): both pages hold the same keys; a
      *       tie the page holds whole is the same rows on both sides; a tie the page cuts gives golden rows of that tie
      *       in our population (which of a tie's rows a page keeps is the database's);</li>
-     *   <li>a page of an unsorted input, or of a sort whose keys our rows do not carry ({@code overSort}, counted as
-     *       {@code page-keys-unmappable}): every golden row is a row of our population, which rows the page keeps
-     *       being the database's arrival order.</li>
+     *   <li>a page of an unsorted input: every golden row is a row of our population, which rows the page keeps
+     *       being the database's arrival order;</li>
+     *   <li>a page of a sort whose keys our rows do not carry ({@code overSort}): refused by name, as a page whose keys
+     *       cannot be derived is ({@link #pageKeyIndexes}; the backfill audit of 2026-12-07: judged by membership and
+     *       counted as {@code page-keys-unmappable} until then).</li>
      * </ul>
      * Where the chain's output is sorted and its keys map ({@code keyIdx}), the two pages' keys are in one sequence too.
      * The golden page is spelled by {@link #golden} or {@link #norm}, our page and population by {@link #ours}. Counted
@@ -1371,7 +1373,14 @@ public final class RefereeVerify {
             return null;
         }
         if (pageKeyIdx == null) {
-            verdict(overSort ? "page-keys-unmappable" : "page-membership");
+            if (overSort) {
+                // a page of a sorted input whose sort keys our output does not carry: which rows the page holds is
+                // defined, and the referee cannot tell which -- refused by name, as a page whose keys cannot be derived
+                // is (N1); never judged by membership (the backfill audit of 2026-12-07: "page-keys-unmappable" until then)
+                throw new Unverifiable("a page of a sorted input whose sort keys are not columns of its output: which"
+                        + " rows the page holds is defined, and the referee cannot tell which", null);
+            }
+            verdict("page-membership");
             return null;
         }
         java.util.Map<Cells, List<Cells>> g = byKey(theirs, pageKeyIdx);

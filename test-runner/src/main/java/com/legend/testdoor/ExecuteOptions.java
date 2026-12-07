@@ -24,14 +24,15 @@ public record ExecuteOptions(PlanningOptions planning, com.legend.executionplan.
     /** Options with {@code edge} (the compatibility edge the run is handed, with the referee's raw-SQL ledger;
      *  {@code NoEdge.NONE}: none, lite's own rules -- an edge implies the compatibility rules, the plan-as-data design's step 8),
      *  {@code stores} (where a load's data reference resolves, for planning and for the run alike) and
-     *  {@code features}, judged by BOTH judges: the product's default (tenet 5 of the six, "two judges in the product";
-     *  the user, 2026-12-06, "Flip / CI - okay": until then the host's alone). Compatibility names the host judge where
-     *  its options are made ({@link #recording}). */
+     *  {@code features}, with no judge asked for: the door's own ({@link PlanningOptions#judge}) -- the one judge of a
+     *  door that allows one; else BOTH judges where the door allows them, the product's default (tenet 5 of the six,
+     *  "two judges in the product"; the user, 2026-12-06, "Flip / CI - okay": until then the host's alone); a door that
+     *  allows several judges but not BOTH is refused by name where the judge is read (the narrow audits of 2026-12-07). */
     public ExecuteOptions(
             com.legend.testexecutionplan.Edge edge,
             com.legend.executionplan.DataStores stores,
             java.util.Set<com.legend.platform.Feature> features) {
-        this(new PlanningOptions(edge, stores, features, PlanningOptions.JudgeMode.BOTH,
+        this(new PlanningOptions(edge, stores, features, null,
                 java.util.Set.of()),
                 stores);
     }
@@ -47,7 +48,7 @@ public record ExecuteOptions(PlanningOptions planning, com.legend.executionplan.
 
     /** The judge the body's asserts are planned for. */
     public PlanningOptions.JudgeMode judgeMode() {
-        return planning.judgeMode();
+        return planning.judge();
     }
 
     /** These options judged as {@code run}'s are: its judge mode (a caller above the door names no planning type). */
@@ -110,7 +111,12 @@ public record ExecuteOptions(PlanningOptions planning, com.legend.executionplan.
     public static ExecuteOptions recording(com.legend.testexecutionplan.Edge edge,
             com.legend.executionplan.DataStores stores) {
         // compatibility's: the host judge alone (tenet 5 of the six; rule 4 of the compatibility program's rules of
-        // record), named here since the product's default is both judges (2026-12-06)
+        // record), named here since the product's default is both judges (2026-12-06). Kept: these options are made
+        // below the door, by the test runner, and compatibility's own tests take them undressed, so a door's definition
+        // cannot reach here (the narrow audit of 5109ebda, N1, 2026-12-07). Compatibility's doors state their allowed
+        // judges as data, {HOST}: compat.HarnessDoor's legend-pure and legend-engine doors and
+        // compat.EngineProjectAudience; this is the one judge stated beside them, held equal to HarnessDoor's by
+        // HookRulingTest
         return new ExecuteOptions(edge, stores, java.util.Set.of()).withJudgeMode(PlanningOptions.JudgeMode.HOST);
     }
 }

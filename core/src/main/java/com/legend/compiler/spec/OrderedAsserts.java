@@ -22,8 +22,11 @@ import java.util.List;
  * or past a grouping, a join, a union) arrives in whatever order the database chose, so the verdict would be the
  * database's luck. Lite's planner refuses it, naming the two fixes: a sort, or {@code assertSameElements} when the order
  * does not matter. Upstream's such asserts (its judge compared them as multisets) are rewritten to the explicit
- * order-free assert by the compatibility edge's test-body door before planning ({@code compat.UpstreamTestBodies}), by the
- * same walk ({@link #rewrite}), so the door rewrites exactly what the planner would refuse.
+ * order-free assert by the compatibility edge's test-body door before planning ({@code compat.UpstreamTestBodies}), from
+ * the same walk's answer ({@link #found}: the order-dependent asserts, as data), so the door rewrites exactly what the
+ * planner would refuse. (Until 2026-12-07 the walk took a callback, {@code AtAssert}, the product's refusal or the
+ * door's rewrite; deleted by the one-seam goal's deletes build: the walk answers data, the product refuses, the door
+ * rewrites.)
  *
  * <p>The walk's scope (step 4's review, M3, 2026-11-24): inside a lambda its parameters are values the walk cannot see
  * (never a frame read) and its own lets are read in order; an {@code assertError}'s lambda is not walked (its asserts are
@@ -42,10 +45,12 @@ public final class OrderedAsserts {
     private OrderedAsserts() {
     }
 
-    /** What the walk does at an order-dependent assert: the product refuses it, a door rewrites it. */
-    @FunctionalInterface
-    public interface AtAssert {
-        TypedSpec apply(TypedNativeCall call, NativeFn.Verdict fn, int unorderedSide, List<TypedSpec> lets);
+    /** An order-dependent assert the walk found: the call, its verdict, its side (0 expected, 1 actual) whose rows have
+     *  no defined order, and the statements before it it is read with. */
+    public record Found(TypedNativeCall call, NativeFn.Verdict fn, int side, List<TypedSpec> lets) {
+        public Found {
+            lets = List.copyOf(lets);
+        }
     }
 
     /** Refuses an order-dependent {@code assertEquals} or {@code assertNotEquals} anywhere in {@code body}'s statements,
@@ -53,7 +58,9 @@ public final class OrderedAsserts {
     public static void refuse(List<? extends TypedSpec> body) {
         List<TypedSpec> lets = new ArrayList<>();
         for (TypedSpec statement : body) {
-            rewrite(statement, lets, OrderedAsserts::refused);
+            for (Found f : found(statement, lets)) {
+                refused(f);
+            }
             refusePositionReads(statement, lets);
             lets.add(statement);
         }
@@ -101,19 +108,27 @@ public final class OrderedAsserts {
         }
     }
 
-    /** {@code n} with {@code at} applied to each order-dependent {@code assertEquals} or {@code assertNotEquals} in it,
-     *  {@code lets} the statements before it: the one walk the planner's refusal and the door's rewrite share. */
-    public static TypedSpec rewrite(TypedSpec n, List<TypedSpec> lets, AtAssert at) {
+    /** Each order-dependent {@code assertEquals}, {@code assertNotEquals} or {@code assert($a == $b)} in {@code n}, in
+     *  the walk's order, {@code lets} the statements before it: the one walk the planner's refusal and the door's
+     *  rewrite share. An assert found is not walked into; an {@code assertError}'s lambda is not walked. */
+    public static List<Found> found(TypedSpec n, List<TypedSpec> lets) {
+        List<Found> out = new ArrayList<>();
+        walk(n, lets, out);
+        return out;
+    }
+
+    private static void walk(TypedSpec n, List<TypedSpec> lets, List<Found> out) {
         if (n instanceof TypedNativeCall call) {
             if (NativeFn.ContextOwner.of(Calls.calleeIdOf(n)).orElse(null) == NativeFn.ContextOwner.ASSERT_ERROR) {
-                return n;
+                return;
             }
             NativeFn.Verdict fn = NativeFn.Verdict.of(Calls.calleeIdOf(n)).orElse(null);
             if ((fn == NativeFn.Verdict.ASSERT_EQUALS || fn == NativeFn.Verdict.ASSERT_NOT_EQUALS)
                     && call.args().size() >= 2) {
                 int side = unorderedSide(call.args().get(0), call.args().get(1), lets);
                 if (side >= 0) {
-                    return at.apply(call, fn, side, lets);
+                    out.add(new Found(call, fn, side, lets));
+                    return;
                 }
             }
             // assert($a == $b): the comparison assertEquals makes, written with the operator (the user, 2026-11-27:
@@ -128,7 +143,8 @@ public final class OrderedAsserts {
                     && !com.legend.compiler.element.type.Type.isRelation(equal.args().get(1).info().type())) {
                 int side = unorderedSide(equal.args().get(0), equal.args().get(1), lets);
                 if (side >= 0) {
-                    return at.apply(call, fn, side, lets);
+                    out.add(new Found(call, fn, side, lets));
+                    return;
                 }
             }
         }
@@ -138,25 +154,15 @@ public final class OrderedAsserts {
                 // a parameter is a value the walk cannot see: read as a literal (DEFINED), never as a frame
                 scope.add(new TypedLet(p, new TypedCollection(List.of(), lambda.info(), false, false), lambda.info()));
             }
-            List<TypedSpec> body = new ArrayList<>(lambda.body().size());
-            boolean changed = false;
             for (TypedSpec statement : lambda.body()) {
-                TypedSpec r = rewrite(statement, scope, at);
-                changed |= r != statement;
-                body.add(r);
-                scope.add(r);
+                walk(statement, scope, out);
+                scope.add(statement);
             }
-            return changed ? lambda.withChildren(body) : n;
+            return;
         }
-        List<TypedSpec> kids = n.children();
-        List<TypedSpec> rebuilt = new ArrayList<>(kids.size());
-        boolean changed = false;
-        for (TypedSpec k : kids) {
-            TypedSpec r = rewrite(k, lets, at);
-            changed |= r != k;
-            rebuilt.add(r);
+        for (TypedSpec k : n.children()) {
+            walk(k, lets, out);
         }
-        return changed ? n.withChildren(rebuilt) : n;
     }
 
     /** The side (0 expected, 1 actual) whose rows have no defined order while the other side holds more than one value,
@@ -441,11 +447,13 @@ public final class OrderedAsserts {
     }
 
     /** The planner's answer at an order-dependent assert: a TYPE-phase refusal naming the two fixes. */
-    public static TypedSpec refused(TypedNativeCall call, NativeFn.Verdict fn, int side, List<TypedSpec> lets) {
+    private static void refused(Found f) {
+        NativeFn.Verdict fn = f.fn();
+        int side = f.side();
         if (fn == NativeFn.Verdict.ASSERT) {
             // assert($a == $b): the product's == refuses an unordered side itself, by its own words, where the
             // comparison is planned (planner.RootComparison)
-            return call;
+            return;
         }
         throw new com.legend.error.ModelException(com.legend.error.LegendCompileException.Phase.TYPE,
                 fn.bareName() + " compares in order, and its " + (side == 0 ? "expected" : "actual")

@@ -56,6 +56,12 @@ class UpstreamTiesTest {
             function u::less(a: Number[1], b: Number[1]): Boolean[1] { $a < $b }
             function u::amongWholes(a: Number[1]): Boolean[1] { $a->in([0, 1]) }
             function u::amongFloats(a: Number[1]): Boolean[1] { $a->in([0.0, 1.0]) }
+            function u::alike(a: Any[1], b: Any[1]): Boolean[1] { $a == $b }
+            function u::holds(a: Any[*], b: Any[1]): Boolean[1] { $a->contains($b) }
+            function u::firstsMeet(a: Integer[*], b: Float[*]): Boolean[1] { $a->first() == $b->first() }
+            function u::textMeetsNumber(a: String[*], b: Integer[*]): Boolean[1] { $a->first() == $b->first() }
+            function u::computedMeet(): Boolean[1] { [1, 2]->filter(x|$x * 2 > 3)->first() == [2.0]->filter(x|$x * 2.0 > 3.0)->first() }
+            function u::computedEmpty(): Boolean[1] { [1]->filter(x|$x > 5)->first() == [1.0]->filter(x|$x > 5.0)->first() }
             ###Relational
             Database s::DB ( Table T ( ID INTEGER PRIMARY KEY, I INTEGER, F FLOAT ) )
             ###Connection
@@ -278,6 +284,111 @@ class UpstreamTiesTest {
         // lite's own door: by the types too, but a literal the function's author wrote reads as the argument's type
         assertEquals(List.of("Boolean false"), answer(Door.LITE, "|u::same(1, 1.0)"));
         assertEquals(List.of("Boolean true"), answer(Door.LITE, "|u::amongWholes(1.0)"));
+    }
+
+    @Test
+    @DisplayName("a function written for Any: legend-pure's door and legend-engine's answer by the types its arguments have at the"
+            + " call, as legend-pure does")
+    void aFunctionWrittenForAnyAnswersByTheCallsTypesAtEachCompatibilityDoor() throws Exception {
+        // the placement-pass build's option 2, 2026-12-07: a body typed against Any sees no type, so the call's own types
+        // decide it -- at legend-pure's door by legend-pure's rule where the body is typed into the call, and at
+        // legend-engine's by lite's own rule, where its own Java runs the body outside any store query (EqualityClasses
+        // .neverEqual: two types that can never be equal, a membership across them finds nothing). The two agree here
+        // (answers.md, group D, run 2026-11-26). Not legend-engine's PCT door: it writes the program into a store query
+        // (->from(runtime)), where the comparison is the database's, legend-engine's meaning there
+        Map<String, String> cases = new java.util.LinkedHashMap<>();
+        cases.put("|u::alike(1, 1.0)", "Boolean false");
+        cases.put("|u::alike(1, 'a')", "Boolean false");
+        cases.put("|u::alike(2, 2)", "Boolean true");
+        cases.put("|u::holds([1, 2], 2.0)", "Boolean false");
+        cases.put("|u::holds([1, 2], 2)", "Boolean true");
+        for (Door door : List.of(Door.LEGEND_PURE, Door.LEGEND_ENGINE)) {
+            for (Map.Entry<String, String> e : cases.entrySet()) {
+                assertEquals(List.of(e.getValue()), answer(door, e.getKey()), door + " " + e.getKey());
+            }
+        }
+    }
+
+    /** {@code query}'s answer at {@code door}, or the refusal or error it raised, by its class's simple name. */
+    private static String answerOrRaised(Door door, String query) {
+        try {
+            return String.join("; ", answer(door, query));
+        } catch (Exception | AssertionError e) {
+            return "raised " + e.getClass().getSimpleName();
+        }
+    }
+
+    @Test
+    @DisplayName("outside any store query, an Integer against a computed Decimal answers as it does against a written"
+            + " one, by type: in, contains and indexOf find nothing, eq is false, at legend-pure's door and"
+            + " legend-engine's")
+    void anIntegerAgainstAComputedDecimalOutsideAStore_byTypeAsAgainstAWrittenOne() throws Exception {
+        // landing train 1's audit, B1 (2026-12-07): the placement pass's eq question carried lite's literal rule (a
+        // whole-number literal written against a Decimal VALUE reads as a Decimal: eq($x.salary, 50000)), so against a
+        // COMPUTED Decimal the literal 1 matched by value, true, 0, where a written Decimal list answered by type. Main
+        // (2a35b99442) answered all four by type, as legend-pure and legend-engine's own Java do (answers.md, group D;
+        // S460); the written list's answers are the control
+        String decimals = "[1D, 2D]->filter(x|$x > 0D)";
+        Map<String, String> cases = new LinkedHashMap<>();
+        cases.put("|" + decimals + "->contains(1)", "Boolean false");
+        cases.put("|1->in(" + decimals + ")", "Boolean false");
+        cases.put("|" + decimals + "->indexOf(1)", "Integer -1");
+        cases.put("|eq(1, " + decimals + "->at(0))", "Boolean false");
+        cases.put("|eq(1, 2D - 1D)", "Boolean false");
+        cases.put("|1->in([1D, 2D])", "Boolean false");
+        cases.put("|[1D, 2D]->indexOf(1)", "Integer -1");
+        Map<String, String> expected = new LinkedHashMap<>();
+        Map<String, String> answered = new LinkedHashMap<>();
+        for (Door door : List.of(Door.LEGEND_PURE, Door.LEGEND_ENGINE)) {
+            for (Map.Entry<String, String> e : cases.entrySet()) {
+                expected.put(door + " " + e.getKey(), e.getValue());
+                answered.put(door + " " + e.getKey(), answerOrRaised(door, e.getKey()));
+            }
+        }
+        assertEquals(expected, answered);
+    }
+
+    @Test
+    @DisplayName("outside any store query, two containers whose types differ inside them, and an equality neither of"
+            + " whose sides always holds a value, are left to the database's comparison, as before the placement pass")
+    void containersAndSidesThatMayBeEmptyOutsideAStore_areTheDatabases() throws Exception {
+        // landing train 1's audit, B2 (2026-12-07): the placement pass's option 2 answered these by lite's never-equal
+        // rule (false, or true only where both sides are empty); main (2a35b99442) left them to the database's =,
+        // legend-pure's rule reading neither inside a container nor an equality whose sides may both be empty
+        // (PureCrossTypes.answer: insideAContainer, neverEmpty). Each answer below was measured on main first. The sides
+        // are computed: a literal list's first() is its element by the time the comparison is placed (the inliner's
+        // unroll), so [1]->first() == [1.0]->first() is 1 == 1.0 and tests nothing here (the audit of 33d72e4f).
+        // legend-pure's door refuses such an equality written in the query itself (PureComparisons.asPures), so its
+        // cases are written in a function's body
+        Map<String, String> pure = new LinkedHashMap<>();
+        Map<String, String> engine = new LinkedHashMap<>();
+        // (a) a pair and a list whose types differ only inside them
+        for (String q : List.of("|pair(1, 'a') == pair(1.0, 'a')", "|list([1, 2]) == list([1.0, 2.0])")) {
+            pure.put(q, "Boolean true");
+            engine.put(q, "Boolean true");
+        }
+        // (b) two types, each side computed and possibly empty: the database's null-safe =
+        engine.put("|[1, 2]->filter(x|$x * 2 > 3)->first() == [2.0]->filter(x|$x * 2.0 > 3.0)->first()", "Boolean true");
+        engine.put("|['2', 'a']->filter(x|$x->startsWith('2'))->first() == [1, 2]->filter(x|$x > 1)->first()",
+                "Boolean true");
+        engine.put("|[1]->filter(x|$x > 5)->first() == [1.0]->filter(x|$x > 5.0)->first()", "Boolean true");
+        engine.put("|u::computedMeet()", "Boolean true");
+        pure.put("|u::computedMeet()", "Boolean true");
+        pure.put("|u::computedEmpty()", "Boolean true");
+        pure.put("|u::firstsMeet([1, 2]->filter(x|$x > 1), [2.0]->filter(x|$x > 1.0))", "Boolean true");
+        pure.put("|u::textMeetsNumber(['2']->filter(x|$x->length() > 0), [2]->filter(x|$x > 1))", "Boolean true");
+        // and a side that always holds a value: answered by the types
+        pure.put("|1 == [1.0]->first()", "Boolean false");
+        engine.put("|1 == [1.0]->first()", "Boolean false");
+        Map<String, String> expected = new LinkedHashMap<>();
+        Map<String, String> answered = new LinkedHashMap<>();
+        for (Door door : List.of(Door.LEGEND_PURE, Door.LEGEND_ENGINE)) {
+            for (Map.Entry<String, String> e : (door == Door.LEGEND_PURE ? pure : engine).entrySet()) {
+                expected.put(door + " " + e.getKey(), e.getValue());
+                answered.put(door + " " + e.getKey(), answerOrRaised(door, e.getKey()));
+            }
+        }
+        assertEquals(expected, answered);
     }
 
     @Test

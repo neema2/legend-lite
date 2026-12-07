@@ -47,7 +47,8 @@ public enum EngineProjectAudience implements com.legend.test.Audience {
      *  cannot replace it (the one-edition program's L8, 2026-12-02, census C26: the independent audit's finding 1). */
     @Override
     public com.legend.testdoor.ExecuteOptions options(boolean shared) {
-        // the host judge alone follows from the one judge this door allows (withJudges, below; 2026-12-06)
+        // the host judge: no judge asked for, so the one judge this door allows (withJudges, below; a judge asked for is
+        // never replaced there, refused by name where it is another: the backfill audit of 2026-12-07)
         return com.legend.testdoor.ExecuteOptions.NONE
                 // legend-engine's plan text for the plan-text functions its tests call (census C07b, 2026-12-03: until
                 // then a facet of the body style)

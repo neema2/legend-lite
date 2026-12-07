@@ -108,13 +108,18 @@ public final class StoreResolver {
     // the one-edition program -- a key with arguments is the property call as Pure writes it on every door,
     // GraphEmission#callKey, and legend-engine's door re-spells it, edge.Presenter#engineKeys)
 
-    /** P2 (2026-12-02): the planner's settling of each function whose answer depends on the statement's database
-     *  ({@code compiler.spec.edition.OfTheDatabase}), applied to each statement once it is resolved. */
-    private java.util.function.UnaryOperator<TypedSpec> settled = java.util.function.UnaryOperator.identity();
+    /** THE PLACEMENT PASS's facts (the venue spike, 2026-12-07; one record since the placement-pass build, that day):
+     *  the statement's database and the execution flags its code wrote, the planner's; none on a road the planner does
+     *  not configure (the pass then decides what was placed outside a store query, and leaves a call inside one as the
+     *  type-checker wrote it). Set once by the planner that builds the resolver, as {@code settled} was. */
+    private com.legend.compiler.spec.edition.EditionPass.Facts placementFacts =
+            com.legend.compiler.spec.edition.EditionPass.Facts.NONE;
 
-    /** {@link #settled}: the planner's, which knows the statement's database. */
-    public StoreResolver withDatabaseSettled(java.util.function.UnaryOperator<TypedSpec> settle) {
-        this.settled = settle;
+    /** The placement pass's facts: the planner's, which knows the statement's database and its flags. */
+    public StoreResolver withVenueFacts(java.util.function.Supplier<
+            com.legend.model.ConnectionDefinition.@com.legend.base.Nullable DatabaseType> database,
+            java.util.Set<com.legend.platform.Feature> flags, Map<String, TypedSpec> keptLets) {
+        this.placementFacts = new com.legend.compiler.spec.edition.EditionPass.Facts(database, flags, keptLets);
         return this;
     }
 
@@ -213,8 +218,48 @@ public final class StoreResolver {
     }
 
     /** {@code chainMappings}: ModelChainConnection mapping FQNs from the
-     * DRIVER runtime (execute threads via TypedFrom; plan-text here). */
+     * DRIVER runtime (execute threads via TypedFrom; plan-text here). Then THE PLACEMENT PASS, once per statement,
+     * between store resolution and lowering, on every road (the venue spike, 2026-12-07), and THE ONE REFUSAL of a call
+     * whose value the core does not compute, which resolution passed through as it is (NoValueOfTheCores; the audit of
+     * the placement-pass build, 2026-12-07, SHOULD-FIX 4: here, so no road that resolves skips it). The pass decides
+     * each mark and keeps it; its escape check runs once, at lowering's entry (Lowerer.lower), where a road that skipped
+     * it is refused. */
     public List<TypedSpec> resolve(List<TypedSpec> body,
+            @com.legend.base.Nullable String driverRuntimeFqn,
+            @com.legend.base.Nullable String explicitMappingFqn,
+            List<String> chainMappings) {
+        List<TypedSpec> statements = resolved(body, driverRuntimeFqn, explicitMappingFqn, chainMappings);
+        // the kept lets first, as the lets they are, so the pass decides them with the statements that read them
+        Map<String, TypedSpec> keptLets = placementFacts.keptLets();
+        int kept = keptLets.size();
+        List<TypedSpec> all = statements;
+        if (kept > 0) {
+            all = new ArrayList<>(kept + statements.size());
+            for (Map.Entry<String, TypedSpec> e : keptLets.entrySet()) {
+                all.add(new com.legend.compiler.spec.typed.TypedLet(e.getKey(), e.getValue(), e.getValue().info()));
+            }
+            all.addAll(statements);
+        }
+        List<TypedSpec> settled = com.legend.compiler.spec.edition.EditionPass.settle(all, placementFacts, ctx);
+        for (int i = 0; i < kept; i++) {
+            com.legend.compiler.spec.typed.TypedLet let = (com.legend.compiler.spec.typed.TypedLet) settled.get(i);
+            if (let != all.get(i)) {
+                keptLets.put(let.name(), let.value());
+            }
+        }
+        return com.legend.compiler.spec.NoValueOfTheCores.refused(kept == 0 ? settled
+                : settled.subList(kept, settled.size()));
+    }
+
+    /** A sub-body resolved inside a resolution ({@code ClassSources}' {@code ~func} pipeline, {@code SubQueryLift}'s
+     *  subqueries), against {@code explicitMappingFqn}: spliced into the statement the outer resolution resolves, which
+     *  the placement pass and the refusal then walk whole, once (the audit of the placement-pass build, 2026-12-07: the
+     *  pass ran on every nested resolution too, a second walk of the same code). */
+    List<TypedSpec> resolveNested(List<TypedSpec> body, @com.legend.base.Nullable String explicitMappingFqn) {
+        return resolved(body, null, explicitMappingFqn, List.of());
+    }
+
+    private List<TypedSpec> resolved(List<TypedSpec> body,
             @com.legend.base.Nullable String driverRuntimeFqn,
             @com.legend.base.Nullable String explicitMappingFqn,
             List<String> chainMappings) {
@@ -279,7 +324,6 @@ public final class StoreResolver {
             }
             assertNoStoreOnlyEscapees(stmt);
         }
-        out.replaceAll(settled);
         return out;
     }
 
@@ -399,6 +443,11 @@ public final class StoreResolver {
      * structure: an arm's precedence is the space level it lives in.
      */
     private TypedSpec resolveNode(TypedSpec n, Context context) {
+        // a call of a function whose value the core does not compute passes through as it is: the one refusal after
+        // the placement pass refuses it by name (the placement-pass build, 2026-12-07; NoValueOfTheCores)
+        if (com.legend.compiler.spec.NoValueOfTheCores.of(n)) {
+            return n;
+        }
         // ---- space-independent normalizations (fire in ANY space) ----
         // withFeatureFlags = IDENTITY (executionPlanFeature.pure:27);
         // evaluateAndDeactivate over a metamodel ROW is the row (a tree-as-
@@ -649,15 +698,9 @@ public final class StoreResolver {
                     when anchored(m.source())
                     && Type.relationValued(m.source().info()) ->
                     structural(m, context);
-            // executionPlan(): the plan an execute runs is planned from its build before the resolver meets it (the
-            // planner's plan-execute normalization, FramePlanner.chain); a plan it did not consume -- an executed plan's
-            // whole result, say -- has no value of the core's and is refused by name, by the plan's own sentence
-            // (NativeFn.PLAN_NOT_A_VALUE, the audit of build 3's follow-ups, F-3; register S427's until then, from build
-            // 3 of the one-edition program's commit X, 2026-12-04; an opaque handle before it)
-            case TypedNativeCall pn
-                    when com.legend.compiler.element.type.PlatformTypes
-                            .EXECUTION_PLAN.equals(pn.callee().qualifiedName()) ->
-                    throw new com.legend.error.NotImplementedException(com.legend.builtin.NativeFn.PLAN_NOT_A_VALUE);
+            // (executionPlan(): a plan the planner's plan-execute normalization did not consume was refused here by the
+            // plan's sentence until the placement-pass build, 2026-12-07: it passes through, resolveNode above, and the
+            // one refusal after the placement pass refuses it by that sentence, StepAfterInlining)
             // preval() is OPAQUE: a plan-time identity whose lambda is the query
             case TypedNativeCall pn
                     when com.legend.compiler.element.type.PlatformTypes
@@ -1420,7 +1463,7 @@ public final class StoreResolver {
             com.legend.compiler.element.type.Multiplicity mult) {
         TypedSpec binding = java.util.Objects.requireNonNull(cs.bindings().get(key));
         TypedSpec read = new TypedPropertyAccess(instance, key, new ExprType(binding.info().type(), mult));
-        TypedSpec text = new TypedNativeCall(callees.toStringFn(), List.of(read),
+        TypedSpec text = TypedNativeCall.mintedInside(callees.toStringFn(), List.of(read),
                 new ExprType(Type.Primitive.STRING, mult));
         // the identity is unique across the model: the class's FQN, a colon, the key's text (Neo4j's elementId
         // carries its type and database the same way) -- the run ['<fqn>:', text] of string::plus(String[*])
@@ -1429,7 +1472,7 @@ public final class StoreResolver {
                 ? new com.legend.compiler.element.type.Multiplicity.Bounded(1 + b.lower(),
                         b.upper() == null ? null : 1 + b.upper())
                 : com.legend.compiler.element.type.Multiplicity.Bounded.ONE_MANY;
-        TypedSpec prefixed = new TypedNativeCall(GraphEmission.stringPlusCallee(ctx), List.of(
+        TypedSpec prefixed = TypedNativeCall.mintedInside(GraphEmission.stringPlusCallee(ctx), List.of(
                 new com.legend.compiler.spec.typed.TypedCollection(List.of(
                         new TypedCString(classFqn + ":", new ExprType(Type.Primitive.STRING, one)), text),
                         new ExprType(Type.Primitive.STRING, bound), false)),
@@ -1443,7 +1486,7 @@ public final class StoreResolver {
         var gated = mult instanceof com.legend.compiler.element.type.Multiplicity.Bounded b
                 && b.upper() != null && b.upper() == 1
                 ? com.legend.compiler.element.type.Multiplicity.Bounded.ZERO_ONE : mult;
-        return new TypedIf(new TypedNativeCall(callees.isNotEmpty(), List.of(read),
+        return new TypedIf(TypedNativeCall.mintedInside(callees.isNotEmpty(), List.of(read),
                 new ExprType(Type.Primitive.BOOLEAN, one)),
                 prefixed,
                 Optional.of(new com.legend.compiler.spec.typed.TypedCollection(List.of(),
@@ -1486,8 +1529,8 @@ public final class StoreResolver {
                 var relSize = ctx.findFunction("meta::pure::functions::relation::size")
                         .stream().findFirst().orElseThrow(() -> new IllegalStateException(
                                 "relation size overload missing from the catalog"));
-                return new TypedNativeCall(relSize,
-                        List.of(rel), nc.info());
+                return TypedNativeCall.mintedInside(relSize,
+                        List.of(rel), nc.info()).placedAs(nc);
                 }
 
     /** Scalar-space filter over an exploded hop column: the folded source
@@ -2927,7 +2970,7 @@ public final class StoreResolver {
                 // at(k) over instances = the k-th row: slice(k, k+1)
                 long k = ((TypedCInteger)
                         nc.args().get(1)).value().longValue();
-                cur = new TypedSlice(nc.args().get(0),
+                cur = TypedSlice.mintedInside(nc.args().get(0),
                         new TypedCInteger(k, com.legend.compiler.element.type
                                 .ExprType.one(com.legend.compiler.element.type
                                         .Type.Primitive.INTEGER)),
@@ -3108,7 +3151,7 @@ public final class StoreResolver {
      *  are found; the mapping's transforms it brought in are placed alike already. */
     private TypedLambda placedFilter(ClassSource cs, TypedLambda predicate) {
         return outside.filters() && sources.madeByModelToModel(cs.classFqn())
-                ? (TypedLambda) com.legend.compiler.spec.edition.OutsideAStoreQuery.all(predicate, ctx)
+                ? (TypedLambda) com.legend.compiler.spec.Placing.allOutside(predicate, ctx)
                 : predicate;
     }
 
@@ -3354,7 +3397,7 @@ public final class StoreResolver {
                 // ->first() is Foo by declaration, Active by key)
                 case TypedLimit l -> new TypedLimit(FlattenOps.byDeclarationOrder(pipeline), l.count(), pipeline.info());
                 case TypedDrop d -> new TypedDrop(FlattenOps.byDeclarationOrder(pipeline), d.count(), pipeline.info());
-                case TypedSlice sl -> new TypedSlice(FlattenOps.byDeclarationOrder(pipeline), sl.start(), sl.stop(),
+                case TypedSlice sl -> sl.rebuilt(FlattenOps.byDeclarationOrder(pipeline), sl.start(), sl.stop(),
                         pipeline.info(), sl.function());
                 case TypedSortBy sb -> new TypedSortBy(pipeline,
                         substitution(cs, m, assocs, assocEnds, existsSubs, aggReads, inQueryReads, false, fresh, sb.key(), context).rewriteLambda(sb.key()),

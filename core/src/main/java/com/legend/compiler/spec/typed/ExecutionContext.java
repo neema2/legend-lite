@@ -165,8 +165,6 @@ public record ExecutionContext(Optional<TypedPackageableRef> mapping,
         return out.withFeatures(ContextReading.contextFeatures(contextArg, bind));
     }
 
-    /** The execute-call context argument's feature flags folded in (an
-     *  {@code ExecutionOptionContext}'s {@code FeatureFlagOption.flags}). */
     /** The flags {@code withFeatureFlags} calls inside a query body carry
      *  (the engine's second carrier; ContextReading.treeFeatures). */
     public static java.util.Set<Feature> treeFeatures(java.util.List<TypedSpec> body) {

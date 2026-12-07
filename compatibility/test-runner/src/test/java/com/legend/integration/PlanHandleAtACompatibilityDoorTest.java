@@ -28,14 +28,15 @@ import org.junit.jupiter.api.Test;
  *       legend-engine -- register S427's sentence, which says legend-engine refuses the call when it compiles it, was
  *       untrue here, where legend-engine's own tests build and run plans (F-3);</li>
  *   <li>a plan executed WITH parameter values, written in place or bound by a let: lite's gap, refused by a sentence of
- *       its own that says so ({@code StepAfterInlining.planValuesNotBound}; F-2 for the let);</li>
+ *       its own that says so ({@code NoValueOfTheCores.planValuesNotBound}; F-2 for the let);</li>
  *   <li>a plan bound by a let and executed with none: run, as the plan's query.</li>
  * </ul>
- * WHO REFUSES: each refusal is the PLANNER's -- its exception made in {@code planner.StepAfterInlining} (the refusal
- * after inlining, or the frame chain and the statement's preparation through it), where the resolver makes its own
- * ({@code resolver.StoreResolver}, the executionPlan case, the same sentence): the test reads the class that made the
- * exception, the first frame of its stack, and so tells the two apart (the audit's item 4, "partly fixed"). It does not
- * tell which of the planner's places threw.
+ * WHO REFUSES: each refusal is the ONE refusal's -- its exception made in {@code compiler.spec.NoValueOfTheCores}
+ * (at the end of store resolution, after the placement pass, or in the frame chain through it), never a resolving
+ * class's own (the resolver's executionPlan case, the same sentence, is deleted): the test reads the class that made
+ * the exception, the first frame of its stack (the audit's item 4, "partly fixed"). It does not tell which caller of
+ * the one refusal threw. (The refusal was {@code planner.StepAfterInlining}'s until the audit of the placement-pass
+ * build, 2026-12-07, which moved it to the end of every store resolution; the sentences are unchanged.)
  */
 @org.junit.jupiter.api.extension.ExtendWith(LaneFloor.class)
 class PlanHandleAtACompatibilityDoorTest {
@@ -69,12 +70,12 @@ class PlanHandleAtACompatibilityDoorTest {
             + " meta::pure::executionPlan::execute of a plan meta::pure::executionPlan::executionPlan builds, with no"
             + " parameter values, as that plan's query";
 
-    /** The sentence of a plan executed with parameter values (planner.StepAfterInlining.PLAN_VALUES_NOT_BOUND). */
+    /** The sentence of a plan executed with parameter values (compiler.spec.NoValueOfTheCores.PLAN_VALUES_NOT_BOUND). */
     private static final String VALUES = "meta::pure::executionPlan::execute with parameter values is not run yet: lite"
             + " plans the plan an execute runs as its query, and binds no parameter values into it";
 
-    /** The class whose code makes the planner's refusals. */
-    private static final String PLANNER = "com.legend.planner.StepAfterInlining";
+    /** The class whose code makes the one refusal. */
+    private static final String PLANNER = "com.legend.compiler.spec.NoValueOfTheCores";
 
     private Connection connection;
 

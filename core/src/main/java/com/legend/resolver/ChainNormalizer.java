@@ -51,14 +51,18 @@ public final class ChainNormalizer {
 
     static TypedSpec normalize(TypedSpec n, ModelContext ctx,
             Function<TypedPackageableRef, java.util.Optional<String>> trackedElementClass) {
+        if (com.legend.compiler.spec.NoValueOfTheCores.of(n)) {
+            // passed through as it is: the one refusal after the placement pass refuses it by name
+            return n;
+        }
         TypedSpec r = n.mapChildren(c -> normalize(c, ctx, trackedElementClass));
         if (r instanceof TypedNativeCall c && c.args().size() == 1
                 && LAST_FQN.equals(c.callee().qualifiedName())) {
             TypedSpec flipped = flipNearestSort(c.args().get(0));
             if (flipped != null) {
-                return new TypedNativeCall(oneArgCallee(ctx,
+                return TypedNativeCall.mintedInside(oneArgCallee(ctx,
                         "meta::pure::functions::collection::first"),
-                        List.of(flipped), c.info());
+                        List.of(flipped), c.info()).placedAs(c);
             }
         }
         if (r instanceof TypedNativeCall c && c.args().size() == 2
@@ -142,8 +146,8 @@ public final class ChainNormalizer {
         ExprType str = new ExprType(Type.Primitive.STRING, Multiplicity.Bounded.ONE);
         TypedSpec keyRead = new TypedPropertyAccess(pa.source(),
                 com.legend.model.ClassMapping.foreignKeyBinding(pa.property()), str);
-        return new TypedNativeCall(eq.callee(),
-                List.of(keyRead, new TypedCString(pr.fullPath(), str)), eq.info(), null);
+        return TypedNativeCall.mintedInside(eq.callee(),
+                List.of(keyRead, new TypedCString(pr.fullPath(), str)), eq.info(), null).placedAs(eq);
     }
 
     /** {@code equal(<element-typed class query>, <tracked element reference>)}
@@ -182,10 +186,10 @@ public final class ChainNormalizer {
                         new ExprType(new Type.FunctionType(List.of(new Type.Param(elem, one)),
                                 new Type.Param(Type.Primitive.STRING, one)), one)),
                 new ExprType(Type.Primitive.STRING, Multiplicity.Bounded.ZERO_MANY));
-        TypedSpec key = new TypedNativeCall(oneArgCallee(ctx,
+        TypedSpec key = TypedNativeCall.mintedInside(oneArgCallee(ctx,
                 "meta::pure::functions::multiplicity::toOne"), List.of(keys), str);
-        return new TypedNativeCall(eq.callee(),
-                List.of(key, new TypedCString(pr.fullPath(), str)), eq.info(), null);
+        return TypedNativeCall.mintedInside(eq.callee(),
+                List.of(key, new TypedCString(pr.fullPath(), str)), eq.info(), null).placedAs(eq);
     }
 
     /** {@code equal(a, b)} as the identity condition of two element-typed
@@ -198,7 +202,7 @@ public final class ChainNormalizer {
         if (eqFns.size() != 1) {
             throw new IllegalStateException("resolver bug: expected one 2-arg boolean::equal");
         }
-        return new TypedNativeCall(eqFns.get(0), List.of(a, b),
+        return TypedNativeCall.mintedInside(eqFns.get(0), List.of(a, b),
                 new ExprType(Type.Primitive.BOOLEAN, Multiplicity.Bounded.ONE));
     }
 

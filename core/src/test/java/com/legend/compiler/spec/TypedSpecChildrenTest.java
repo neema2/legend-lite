@@ -445,6 +445,17 @@ class TypedSpecChildrenTest {
                     (com.legend.compiler.element.TypedFunction) dummy(com.legend.compiler.element.TypedFunction.class,
                             null), 1);
         }
+        if (type == com.legend.compiler.spec.typed.TypedNativeCall.Notes.class) {
+            // TypedNativeCall.notes (the placement-pass build, 2026-12-07): what its code wrote and, placed outside a store
+            // query, that placement with a comparison's two types -- values, not typed children
+            return new com.legend.compiler.spec.typed.TypedNativeCall.Placed(
+                    (com.legend.compiler.spec.typed.TypedNativeCall.Written) dummy(
+                            com.legend.compiler.spec.typed.TypedNativeCall.Written.class, null),
+                    new com.legend.compiler.spec.typed.TypedNativeCall.Across(
+                            com.legend.compiler.spec.typed.TypedCrossTypeComparison.Kind.EQUALITY, "==",
+                            com.legend.compiler.element.type.Type.Primitive.INTEGER,
+                            com.legend.compiler.element.type.Type.Primitive.FLOAT), false);
+        }
         throw new IllegalStateException("TypedSpecChildrenTest needs a dummy rule for "
                 + type.getName() + " — add one when introducing new node component types");
     }

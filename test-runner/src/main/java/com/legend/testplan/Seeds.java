@@ -151,7 +151,7 @@ public final class Seeds {
         List<String> texts = new ArrayList<>(elements.size());
         for (TypedSpec e : elements) {
             if (e instanceof TypedNativeCall call && NativeFn.DdlStatement.of(call.callee().id()).isPresent()) {
-                throw com.legend.planner.StepAfterInlining.refusal();
+                throw com.legend.compiler.spec.NoValueOfTheCores.refusal();
             } else {
                 texts.add((String) java.util.Objects.requireNonNull(Literals.joined(e, lets)));
             }

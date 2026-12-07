@@ -106,7 +106,7 @@ final class CastReRoot {
                     .filter(x -> x.name().equals(c)).findFirst()
                     .orElseThrow(() -> new IllegalStateException(
                             "resolver bug: subtype row lacks its own key column " + c));
-            TypedSpec eq = new TypedNativeCall(java.util.Objects.requireNonNull(
+            TypedSpec eq = TypedNativeCall.mintedInside(java.util.Objects.requireNonNull(
                     callees.equal(), "resolver bug: no equal registration"),
                     List.of(new TypedPropertyAccess(
                                     new TypedVariable(lv, ExprType.one(leftRow)),
@@ -116,7 +116,7 @@ final class CastReRoot {
                                     rc.name(), new ExprType(rc.type(), rc.multiplicity()))),
                     boolOne);
             cond = cond == null ? eq
-                    : new TypedNativeCall(callees.bool("and"), List.of(cond, eq), boolOne);
+                    : TypedNativeCall.mintedInside(callees.bool("and"), List.of(cond, eq), boolOne);
         }
         TypedLambda condLam = new TypedLambda(List.of(lv, rv),
                 List.of(java.util.Objects.requireNonNull(cond)),

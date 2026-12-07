@@ -108,7 +108,9 @@ public final class PlantedLowering {
         }
     }
 
-    /** A statement checked by the planner's refusal (StepAfterInlining.checked, the test planner's; StepAfterInlining.handed
+    /** A planner static no core class reaches (FramePlanner.relationRooted, the test planner's; StepAfterInlining.checked,
+     *  the planner's refusal, until the audit of the placement-pass build, 2026-12-07, when the refusal moved to
+     *  compiler.spec.NoValueOfTheCores and the class was deleted; StepAfterInlining.handed
      *  until build 3 of the one-edition program's commit Z, 2026-12-04, the step deleted; the executor's routine table, PlanTextRoutines.of,
      *  until 2026-12-03, census C07b of the one-edition program). */
     public static final class Routines {
@@ -116,7 +118,7 @@ public final class PlantedLowering {
         }
 
         public static Object routines() {
-            return com.legend.planner.StepAfterInlining.checked(null);
+            return com.legend.planner.FramePlanner.relationRooted(null, java.util.List.of(), null);
         }
     }
 

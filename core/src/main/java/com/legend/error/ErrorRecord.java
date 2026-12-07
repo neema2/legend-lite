@@ -12,8 +12,9 @@ import java.util.List;
  * its {@link ErrorCode}, the values it is about (each as Pure spells it: a name, a type, a count), the driver's
  * {@code [line:col]} where it has one (placed before the whole sentence, frames included, as the driver places it), and
  * the frames it passed through, innermost first. No field holds prose: lite's
- * sentence is {@link #sentence}, from the codes' templates; another audience words the same record its way
- * ({@link #sentence(Words)}).
+ * sentence is {@link #sentence}, from the codes' templates; another audience words the record's own code its way, from
+ * the record's data ({@link #code}, {@link #values}), and places that sentence inside the frames and after the position
+ * with {@link #wrapped} (the presenter at legend-engine's and legend-pure's doors, {@code edge.PureMessages}).
  */
 public record ErrorRecord(ErrorCode code, List<String> values, @Nullable String position, List<Frame> frames) {
 
@@ -23,12 +24,6 @@ public record ErrorRecord(ErrorCode code, List<String> values, @Nullable String 
             java.util.Objects.requireNonNull(kind, "kind");
             values = List.copyOf(values);
         }
-    }
-
-    /** An audience's words of an error's own code, inside its frames: the code and its values. */
-    @FunctionalInterface
-    public interface Words {
-        String of(ErrorCode code, List<String> values);
     }
 
     public ErrorRecord {
@@ -54,13 +49,14 @@ public record ErrorRecord(ErrorCode code, List<String> values, @Nullable String 
 
     /** Lite's sentence: the code's over its values, inside its frames, after its position. */
     public String sentence() {
-        return sentence(ErrorCode::sentence);
+        return wrapped(code.sentence(values));
     }
 
-    /** The sentence {@code words} gives the error's own code, inside its frames as lite words them (the frames are
-     *  lite's context: no upstream has them), after its position. */
-    public String sentence(Words words) {
-        String out = words.of(code, values);
+    /** {@code codeSentence}, a sentence of the error's own code, inside its frames as lite words them (the frames are
+     *  lite's context: no upstream has them), after its position. (Until 2026-12-07 a {@code Words} callback the record
+     *  called; deleted by the one-seam goal's deletes build: the sentence is data.) */
+    public String wrapped(String codeSentence) {
+        String out = codeSentence;
         for (Frame f : frames) {
             out = f.kind().wrap(f.values(), out);
         }

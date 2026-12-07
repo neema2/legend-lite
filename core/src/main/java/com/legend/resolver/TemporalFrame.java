@@ -856,7 +856,7 @@ final class TemporalFrame {
             var fns = ctx.findFunction(
                     com.legend.builtin.Pure.Lite.ADJUST_TEMPORAL);
             if (fns.size() == 1) {
-                return new TypedNativeCall(fns.get(0), c.args(), c.info());
+                return TypedNativeCall.mintedInside(fns.get(0), c.args(), c.info()).placedAs(c);
             }
         }
         return r;
@@ -1296,7 +1296,7 @@ final class TemporalFrame {
                     .filter(f -> f.parameters().size() == 1)
                     .findFirst().orElseThrow(() -> new IllegalStateException(
                             "resolver bug: no 1-arg isEmpty"));
-            TypedSpec absent = new TypedNativeCall(isEmptyFn,
+            TypedSpec absent = TypedNativeCall.mintedInside(isEmptyFn,
                     List.of(rcol.apply(java.util.Objects.requireNonNull(fromCol))), boolT);
             win = cmpCall("meta::pure::functions::boolean::or", win, absent,
                     boolT);
@@ -1315,7 +1315,7 @@ final class TemporalFrame {
                     .filter(f -> f.parameters().size() == 1)
                     .findFirst().orElseThrow(() -> new IllegalStateException(
                             "resolver bug: no 1-arg isEmpty"));
-            TypedSpec absent = new TypedNativeCall(isEmptyFn,
+            TypedSpec absent = TypedNativeCall.mintedInside(isEmptyFn,
                     List.of(rcol.apply(java.util.Objects.requireNonNull(fromCol))), boolT);
             win = cmpCall("meta::pure::functions::boolean::or", win, absent,
                     boolT);
@@ -1523,7 +1523,7 @@ final class TemporalFrame {
                             + " match nothing");
                 }
                 {
-                    snapDate = new TypedNativeCall(dpFns.get(0),
+                    snapDate = TypedNativeCall.mintedInside(dpFns.get(0),
                             List.of(date),
                             new ExprType(
                                     Type
@@ -2686,8 +2686,8 @@ final class TemporalFrame {
                 na.add(r);
             }
             if (changed) {
-                return new com.legend.compiler.spec.typed.TypedNativeCall(
-                        call.callee(), na, call.info(), null);
+                return com.legend.compiler.spec.typed.TypedNativeCall.mintedInside(
+                        call.callee(), na, call.info(), null).placedAs(call);
             }
         }
         return d;
@@ -2805,7 +2805,7 @@ final class TemporalFrame {
             throw new IllegalStateException("resolver bug: expected exactly"
                     + " one 2-arg overload of " + fqn + ", found " + fns.size());
         }
-        return new TypedNativeCall(fns.get(0),
+        return TypedNativeCall.mintedInside(fns.get(0),
                 List.of(a, b), out);
     }
 
@@ -2826,7 +2826,7 @@ final class TemporalFrame {
                                         .equals(p.type())))
                 .findFirst().orElseThrow(() -> new IllegalStateException(
                         "resolver bug: no Date,Date overload of " + fqn));
-        return new TypedNativeCall(fn,
+        return TypedNativeCall.mintedInside(fn,
                 List.of(a, b), out);
     }
 }
