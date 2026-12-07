@@ -169,6 +169,14 @@ The orchestrator keeps it. A step's state changes here in the commit that change
   does. From now on, a build's final round runs every target of CI's core lane (`gates/BUILD.bazel`), not a chosen
   list. #161's fix goes back to its builder; if main code changes, it gets a narrow audit.
 
+- **The placement pass's build audit (2026-12-07 ~05:25Z):** "land after fixes", with one blocker
+  (`docs/records/audits/PLACEMENT-PASS-build-audit-d00e9322.md`).
+  - The blocker: two membership rewrites drop the outside mark, so a model-to-model membership across types gets the
+    database's answer, true, at legend-engine's door, where main answered false.
+  - It also found that the two red pin rises are mostly duplicated code. **Decision 28 is withdrawn**: the fixes delete
+    the duplication instead of asking the user to raise pins.
+  - The fixes are on a fresh session, session_0195rQEoPFMXDhMizsRMzgyW; the builder was at 541K context.
+
 ## What "done" means for each goal
 
 - **Goal 2 is done** when behaviour differs by who is asking (lite, legend-pure, legend-engine, a door, a harness) only at the allowed places, ruled once by the user, and nowhere else. The allowed places are the close-out plan's section 3:
