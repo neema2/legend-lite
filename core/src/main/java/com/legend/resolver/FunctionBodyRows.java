@@ -39,8 +39,18 @@ final class FunctionBodyRows {
      * typed tree's producers), no {@code Map.of}/{@code Set.of} of several
      * entries printed, no hash map keyed by identity (W1.5). */
     static String scopeId(TypedLambda lam) {
-        String text = lam.toString();
+        // the lambda as its code wrote it: a call its edition chose printed as the call the code wrote, so the scope's
+        // name is the same in every edition the code is typed in, as its rows are (they record no function's name).
+        // Until 2026-12-07 the raw typed text: legend-engine's toOneAsTheDatabase (B1a's row) named the same lambda
+        // apart from lite's toOne (the door-parity lanes' move on #159, testAutoInferPKThroughExtend and its twin)
+        String text = asWritten(lam).toString();
         return "fn:" + Integer.toHexString(text.hashCode()) + ":" + text.length();
+    }
+
+    /** {@code n} with every call in it as its code wrote it ({@code TypedNativeCall#asWritten}). */
+    private static TypedSpec asWritten(TypedSpec n) {
+        TypedSpec kids = n.mapChildren(FunctionBodyRows::asWritten);
+        return kids instanceof com.legend.compiler.spec.typed.TypedNativeCall c ? c.asWritten() : kids;
     }
 
     static Map<String, List<List<String>>> rows(String scope, TypedLambda lam,
