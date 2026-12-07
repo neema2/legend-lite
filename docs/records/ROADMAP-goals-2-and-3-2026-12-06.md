@@ -202,6 +202,31 @@ The orchestrator keeps it. A step's state changes here in the commit that change
 
 ## What "done" means for each goal
 
+
+- **The user's rulings of 2026-12-07 ~09:20Z, on decisions 18-27** (the user's words in quotes):
+  - 18: "18 okay". The three ladder pins of the database judge's DuckDB SQL (r06, r11, r12) rise +89 each.
+  - 19a: "I thought in lite we refuse with no order". Answered: lite refuses a `limit` with no sort only for a shared
+    relation re-read (S360), and refuses `==` of tables whose order the query does not define. The orchestrator offered
+    one rule for lite mode (a result whose order the query never defined is refused when cut by `limit` or gathered into
+    a group's list), to be measured before it is built. Open.
+  - 19b: "yes in lite mode". A join's row order is not promised, in lite's edition. legend-pure's and legend-engine's
+    editions are read before anything is built for them.
+  - 19c: "not plain English". Re-explained (S446, a group's list or joined text in the database's order); folded into
+    19a's one rule. Open.
+  - 20: asked "in our own tests? Or something else". Answered: product queries (F1, F2, F4). Open.
+  - 21: asked where `ROW_NUMBER() OVER ()` still is. Answered: 8 in the database judge's combined statement (deleted
+    by 23), plus product sites F5-F7 the order census counts. Open.
+  - 22 and 25: "why asking if no downside". Done in the builds, no ruling needed.
+  - 23: asked "why delete? Teach why". Explained. Open.
+  - 24 and 26: explained in plain English; they go into the builds (Pure's meaning, and invariant 1.4).
+  - 27: "yes why didn't you do this already". Started: session_0195rQEnj9QA3DV45fXWDW1n, scratch branch
+    `claude/spike-g1-assert-as-product-f4703r`, from the one-road spike merged with main 808d54e6.
+  - G (`toOne(values, message)`): the user asked why legend-engine's NULL changed. Answered: the 12-05 probe (asked of
+    legend-engine 4.145.0) was `toOne()` WITHOUT a message, a no-op inside a store query, NULL; unchanged, and its row
+    is untouched by the backfill. G is the message form, which legend-engine refuses at plan time (read from its
+    source, not run); lite answered NULL there. The orchestrator's summary had dropped "the message form".
+  - H (`from()` in a test body): the user asked "only in lite or all modes". Answered: the test runs at legend-engine's
+    door; lite's own mode has no question; the question is legend-engine's and legend-pure's modes. Open.
 - **Goal 2 is done** when behaviour differs by who is asking (lite, legend-pure, legend-engine, a door, a harness) only at the allowed places, ruled once by the user, and nowhere else. The allowed places are the close-out plan's section 3:
   1. the type-checker reading the code's edition;
   2. a door rewriting or refusing a program before planning;
