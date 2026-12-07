@@ -61,8 +61,8 @@ public final class OutsideAStoreQuery {
      *  written or computed alike, {@code ExactTypes.ofTwoExactTypesHeld}) answer
      *  "never equal", both sides still evaluated ({@code TypedRunTimeComparison.answeredNeverEqual}); that answer comes
      *  first, so {@code 1 == 1.0} never reaches the database's own {@code =}. Two pairs, lists or maps whose types differ only
-     *  inside them are the database's own comparison, as legend-pure's rule left them before this build (landing train
-     *  1's audit, B2, 2026-12-07). Any other: an in-place function is its
+     *  inside them, and an equality neither of whose sides always holds a value, are the database's own comparison, as
+     *  legend-pure's rule left them before this build (landing train 1's audit, B2, 2026-12-07). Any other: an in-place function is its
      *  {@code ...AsWritten} twin, what it means outside a store query (P6, {@link #inPlaceAsWritten}); every other keeps
      *  its function. So an Integer and a Decimal of one value compare by value under {@code ==} alone, equal, as
      *  legend-engine's own Java answers it (where legend-pure answers not equal: the register row this build
@@ -98,8 +98,9 @@ public final class OutsideAStoreQuery {
         }
         TypedCrossTypeComparison.Kind kind = across == null ? TypedCrossTypeComparison.Kind.EQUALITY : across.kind();
         // what this place answered before the placement pass, kept (landing train 1's audit, B2, 2026-12-07): two
-        // pairs, lists or maps whose types differ inside them are the database's comparison
-        if (insideAContainer(call)) {
+        // pairs, lists or maps whose types differ inside them, and an equality neither of whose sides always holds a
+        // value, are the database's comparison
+        if (insideAContainer(call) || kind == TypedCrossTypeComparison.Kind.EQUALITY && !aSideAlwaysHoldsAValue(call)) {
             return asWritten;
         }
         return new com.legend.compiler.spec.typed.TypedRunTimeComparison(asWritten, kind,
@@ -112,6 +113,12 @@ public final class OutsideAStoreQuery {
                 com.legend.compiler.element.type.PlatformTypes.isPairCarrier(t)
                 || com.legend.compiler.element.type.PlatformTypes.isListCarrier(t)
                 || com.legend.compiler.element.type.PlatformTypes.isMapCarrier(t));
+    }
+
+    /** Whether a side of {@code call} always holds a value. */
+    private static boolean aSideAlwaysHoldsAValue(TypedNativeCall call) {
+        return call.args().stream().limit(2).anyMatch(a -> a.info().multiplicity()
+                instanceof com.legend.compiler.element.type.Multiplicity.Bounded b && b.lower() >= 1);
     }
 
     /** P6: legend-pure's {@code ...AsWritten} function for one of legend-engine's in-place comparisons -- what the
