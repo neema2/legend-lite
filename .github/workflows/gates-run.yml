@@ -379,8 +379,11 @@ jobs:
               # once more only on an infrastructure failure (tools/ci/bazel-retry.sh); a flaky test's second try is
               # Bazel's own (--flaky_test_attempts=2), named in the summary and the ledger (tools/ci/flaky-report.sh)
               set +e
+              # --remote_download_minimal (the CI clean sheet, 2026-12-07): a PR's test job keeps no output, so it
+              # downloads only what an action it runs needs -- with the default (top-level outputs) a DataCube shard
+              # whose every test was answered from the cache still pulled 4-8 GB of test binaries and runfiles
               # shellcheck disable=SC2086
-              tools/ci/bazel-retry.sh test "${tflags[@]}" --skip_incompatible_explicit_targets ${{ matrix.lane.targets }}
+              tools/ci/bazel-retry.sh test "${tflags[@]}" --remote_download_minimal --skip_incompatible_explicit_targets ${{ matrix.lane.targets }}
               code=$?
               set -e
               tools/ci/flaky-report.sh "$RUNNER_TEMP/bazel.out" "${{ inputs.platform }}/${{ matrix.lane.key }}"
