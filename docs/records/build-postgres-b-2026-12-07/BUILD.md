@@ -1,0 +1,109 @@
+# Channel B at the lite door on Postgres 16, per push: the two Postgres defects fixed (2026-12-07)
+
+The build of follow-ups 5c3 and 5c4 of `docs/records/build-both-judges-2026-12-06/BUILD.md` (section 3): six PCT
+bodies on which lite's two judges disagreed on Postgres, which kept `//pct:pct_channel_b_lite_postgres` out of per-push
+CI. Branch `claude/build-postgres-b-f4703r`, on `main` at 3b336f7c. The spike it came from:
+`claude/spike-postgres-b-f4703r` at 5fde6d92 (the same two arms, measured first).
+
+## The numbers first
+
+- The fix: one file of product code, `core/src/main/java/com/legend/sql/dialect/Postgres.java`, +9/-3 lines; two
+  tests in `PostgresDialectTest`, one per arm, each red without its arm.
+- The six bodies: all PASS at the lite door, both judges agreeing on the answer the host judge already gave.
+- `//pct:pct_channel_b_lite_postgres`: 3 of 5 suites red before, 5 of 5 green after; its census rises by exactly the
+  six (Essential 315 -> 319, Grammar 124 -> 125, Standard 187 -> 188; Relation 437, Unclassified 92 unchanged). Its
+  ledger (`channelb/ledger.tsv`, lane `postgres-lite`, 88 rows) is unchanged: no row added, none stale.
+- The lane moves from `//gates:heavy` into `//gates:pct_postgres` (no new CI job).
+- No register row: both arms make Postgres answer what every other database already answers.
+- No numeric pin moved (the round below).
+
+## 1. The two causes
+
+**5c3, `ERROR: function min(jsonb) does not exist`** (`first::testFirstComplex`, `find::testFindInstance`,
+`find::testFindUsingVarForFunction`, `head::testHeadComplex`). The judges' comparison of two sides that each hold at
+most one value reads each side as its least value: `lowering/SideEqualities.single` (`SideEqualities.java:95`) is
+`MIN` over the side's rows, which for an instance sent `SELECT MIN("__a"."__o") AS "__v" FROM __a_0`. Postgres holds an
+instance (a `SqlType.Struct`) as jsonb (`Postgres.heldAsItself`, `carrier`), and jsonb has an order but no `MIN`.
+`Postgres.extreme` already had the arm for that, an ordered `array_agg(...)[1]` (written for a Variant column,
+`aJsonColumnGroupsOneValueInJsonbsOwnOrder`), but it fired on `isJson(arg)` alone, which reads `SqlType.Scalar.JSON`:
+a struct fell through to plain `MIN`. The defect is the dialect's (Postgres writes the least of a value it holds as
+jsonb), not the shared lowering's: `MIN` is the right reading of a side of at most one value, and DuckDB and the others
+compare structs natively. Switching `single` to `ANY_VALUE` was the alternative and was not taken: it would change the
+SQL of every database.
+
+**5c4, `ERROR: UNION types text and character varying[] cannot be matched`** (`hashCode::testHashCode`,
+`parseDate::testParseDateTypes`). Not the mixed-list jsonb carrier. A body's typed verdicts run as one batch, a
+`UNION ALL` of its members (test-runner `testplan/VerdictSql.java`, the batch at about :875-906). An
+`assertInstanceOf` the planner decided true (`VerdictSql.typedInstanceOf`) writes its value slot, a list, through
+`typedRow`'s failure CASE as `CASE WHEN TRUE THEN NULL ELSE NULL END`: `SideEqualities.nullOf` is a bare NULL for a
+list, and a CASE of NULLs has no type of its own, which Postgres types as text. Another member's branch writes the same
+slot `CAST(NULL AS VARCHAR[])`, and the UNION cannot match the two. `Postgres.projection` already typed a value with no
+type of its own by its slot for a scalar, a Decimal and a struct slot (2026-10-19); a list slot was missing.
+
+## 2. The fixes (`Postgres.java`)
+
+- `extreme`: the jsonb arm also takes an argument typed as a struct (+4 lines, with its comment).
+- `projection`: a value with no type of its own in a list slot is cast to the slot's type, its elements' carrier
+  followed by `[]` (`VARCHAR[]` here; `JSONB[]` for a list of instances), as the scalar, Decimal and struct slots
+  already were (+5/-3 lines).
+
+Tests (`core/src/test/java/com/legend/sql/dialect/PostgresDialectTest.java`):
+- `aOneValuedSideOfInstancesIsReadInJsonbsOwnOrder`: `SideEqualities.single` over rows of a struct, rendered by
+  `Postgres`. Red without the struct arm of `extreme` (measured: `SELECT MIN("__a"."__o") AS "__v"`), the other test
+  green.
+- `aListSlotWithNoTypeOfItsOwnIsTheSlotsType`: a projection of `CASE WHEN TRUE THEN NULL ELSE NULL END` into a
+  `VARCHAR[]` slot. Red without the list arm of `projection` (measured: `SELECT CASE WHEN TRUE THEN NULL ELSE NULL END
+  AS "__s1"`), the other test green.
+
+## 3. The reach question: can a product query reach a MIN or MAX of instances on Postgres?
+
+**The type-checker does not refuse it**: `meta::pure::functions::collection::min<X>(values:X[*])` and `max` admit a
+class. But **no product query found reaches the changed arm**, and the plans of every probe are byte-identical with and
+without the fix (measured with a probe test, never committed, on this branch and with `Postgres.java` at 3b336f7c):
+
+| Query (a class `pg::P` mapped to a Postgres table) | Plan |
+|---|---|
+| `[^pg::P(...), ^pg::P(...)]->min()` and `->max()` | the list's own minimum, `LIST_MIN`/`LIST_MAX`: `SELECT (SELECT min("__x") FROM unnest(CAST(ARRAY[jsonb_build_object(...), ...] AS JSONB[])) ...)`, not `extreme` |
+| `[^pg::P(...)]->min()` | the one value itself, no aggregate |
+| `pg::P.all()->min()`, `->max()` | refused by name: `DialectCapability: LIST_MIN over Typed[type=VARCHAR, nullable=false] reached Postgres: a list of unknown element type` (and `LIST_MAX`) |
+| `pg::P.all()->groupBy([p|$p.name], [agg(p|$p, y|$y->min())], ['n', 'm'])` | `MIN(*)`, not `extreme` |
+| `[^pg::P(...)]->first() == [^pg::P(...)]->first()`, `[^pg::P(...)]->head() == ^pg::P(...)` | the product's own `==`, comparing the two instances in place: no `MIN` |
+| `pg::P.all()->first() == pg::P.all()->last()` | refused by name: `DialectCapability: LIST_GET over Typed[type=VARCHAR, nullable=false] reached Postgres: a list of unknown element type` |
+
+`SideEqualities.single` is called by the test runner alone (`testplan/VerdictSql`, `testplan/DatabaseJudge`); the
+product planner's uses of `SideEqualities` read a `MIN` over a text mark (`everyValueRead`), never over an instance. So
+the arm changes no product answer found, and no register row is written.
+
+**Two pre-existing product defects the probe found, not fixed here (follow-ups for the user):**
+- a list of instances' `min()`/`max()` on Postgres plans `min("__x")` over jsonb (the first row above): Postgres has no
+  `min(jsonb)`, so it fails at run as 5c3 did. Fixing it is the same choice of order, the user's: what is the least of
+  two instances (Pure has no order on a class; jsonb's own order is an artifact of Postgres).
+- `groupBy` with `agg(p|$p, y|$y->min())` over a class plans `MIN(*)` on Postgres (the fifth row): a lowering defect on
+  every database, refused nowhere.
+
+## 4. The gate
+
+- `gates/BUILD.bazel`: `//pct:pct_channel_b_lite_postgres` is in `//gates:pct_postgres` beside `//pct:pct_postgres`,
+  and out of `//gates:heavy`.
+- `pct/BUILD.bazel`: the lane's five tests and its suite lose the `manual` tag (`ci-linux-only` kept, as H2's lite
+  lane); the comment says why.
+- `.github/workflows/gates-run.yml`: the pct_postgres job's title is "PCT on Postgres 16, and channel B at the lite
+  door" (no apostrophes: a single-quoted shell string).
+- `docs/GATES.md`: the `pct_postgres` row names the lane; the `heavy` row no longer does.
+- `bazel query 'tests(//...) except tests(//gates:lanes) except tests(//gates:heavy)'` is empty: every test is still
+  in some lane or in `heavy`.
+
+## 5. The round
+
+Run on the branch's head in this container (root, Postgres through `tools/postgres/as_unprivileged.sh`): filled in by
+the commit that records it.
+
+## Follow-ups closed
+
+- **5c3** (`min(jsonb)` in comparing two instances): fixed, section 1.
+- **5c4** (`UNION types text and character varying[]` in `instanceOf`): fixed, section 1.
+
+## Follow-ups opened
+
+- A list of instances' `min()`/`max()` on Postgres (`min(jsonb)` at run): the user's choice of an order on a class.
+- `agg(p|$p, y|$y->min())` over a class plans `MIN(*)`: a lowering defect.
