@@ -497,13 +497,13 @@ final class HostJudgments {
     /** A default-message assert: its positive judgment over the same sides, negated, worded by the rules (#28). */
     /**
      * THE DATABASE JUDGE'S VERDICT (the assert-as-product spike, 2026-12-07): the product's own answer to the condition
-     * the assert means, {@code sides}' first -- one Boolean the database computed -- read and decided as the report
+     * the assert means, {@code sides}' last -- one Boolean the database computed -- read and decided as the report
      * wants it; where it does not hold, the failure is the record {@link AssertRecords#ofTypedRow} chooses from the
-     * values the product answered for the other sides, in order. No value is compared here: the Boolean decides, and
+     * values the product answered for the sides before it, in order. No value is compared here: the Boolean decides, and
      * the values are only written.
      */
     private static TypedSide answeredOf(HostJudgment.Answered j, List<TypedSide> sides) {
-        List<Object> answered = values(sides.get(0));
+        List<Object> answered = values(sides.get(sides.size() - 1));
         if (answered.size() > 1) {
             throw new IllegalStateException("an assert's condition answered " + answered.size()
                     + " values: the product's answer to it is one Boolean");
@@ -518,7 +518,7 @@ final class HostJudgments {
         List<Object> row = new ArrayList<>(sides.size());
         row.add(held);
         boolean grids = j.report().family() == com.legend.testexecutionplan.RootLoop.Family.GRIDS;
-        for (TypedSide side : sides.subList(1, sides.size())) {
+        for (TypedSide side : sides.subList(0, sides.size() - 1)) {
             row.add(answeredValue(side, grids));
         }
         return DatabaseVerdicts.typedVerdictOf(j.report().family().name(), row, j.report());

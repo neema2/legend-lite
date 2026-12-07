@@ -18,9 +18,9 @@ import java.util.Map;
  * THE DATABASE JUDGE: AN ASSERT AS THE PRODUCT'S OWN STATEMENT (the assert-as-product spike, 2026-12-07; AGENTS.md,
  * "Asserts are a product feature, run by the test runner"). The database judge plans a body as the host judge does
  * ({@link HostAsserts}: the same lets, frames, branches and sides, written into the body's program), with each assert's
- * judgment turned into the condition the assert means ({@link AssertConditions}) -- the first side, a statement of the
+ * judgment turned into the condition the assert means ({@link AssertConditions}) -- the last side, a statement of the
  * body's program the product plans ({@code PlanMaker.answer}) and the database computes, one Boolean -- and the values
- * its failure's record names, the sides after it ({@link HostJudgment.Answered}). The runner reads the Boolean and
+ * its failure's record names, the sides before it ({@link HostJudgment.Answered}). The runner reads the Boolean and
  * decides; no value is compared in Java, and no statement is composed by the test planner (the verdict row this
  * replaces, {@code VerdictSql} under {@code DatabaseAsserts}, is deleted).
  *
@@ -192,13 +192,14 @@ final class ProductAnswers {
                 keys != null && keys.e() == null && keys.a() == null ? null : keys));
     }
 
-    /** {@code condition} as the check's first side, then {@code values}: the product's answer and what its failure
-     *  names. */
+    /** {@code values}, then {@code condition} as the check's last side: what the failure names, and the product's
+     *  answer. */
     private static HostSides.Check withCondition(List<HostSides.Ask> asks, TypedSpec condition,
             HostJudgment.Answered judgment, List<HostSides.Ask> values) {
-        List<HostSides.Ask> all = new ArrayList<>(values.size() + 1);
+        // the values first, the condition last: a side the database cannot compute raises its own error before the
+        // condition over it is read, as the host's read of the same side raises it
+        List<HostSides.Ask> all = new ArrayList<>(values);
         all.add(new HostSides.Ask(condition, true, HostSides.Fold.TOKENS, asks.get(0).hook()));
-        all.addAll(values);
         return new HostSides.Check(all, judgment);
     }
 

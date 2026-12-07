@@ -468,7 +468,7 @@ final class HostAsserts implements TestDoor.Asserts {
             sides = pc.planned();
             if (judge == TestPlan.Judge.DATABASE
                     && HostJudgment.core(pc.check().judgment()) instanceof HostJudgment.Answered
-                    && (sides.sides().isEmpty() || sides.sides().get(0).kind() != JudgePlans.Kind.WRITTEN)) {
+                    && !conditionWritten(pc.check(), sides)) {
                 // the condition is no statement of the body's program: it would be a side the judge's own road plans
                 throw ProductAnswers.refused("condition the product does not answer as a statement of the body",
                         assertion.listenerName());
@@ -610,6 +610,13 @@ final class HostAsserts implements TestDoor.Asserts {
                 new HostSides.Check(caught == null ? asks : List.of(),
                         new HostJudgment.AssertError(args.expected(), args.line(), args.column(), caught)));
         return planned(assertion, sides, savepoint, env);
+    }
+
+    /** Whether the database judge's condition -- its check's last side before a caller's message -- is a WRITTEN
+     *  statement of the body's program (the assert-as-product spike, 2026-12-07). */
+    private static boolean conditionWritten(HostSides.Check check, HostSides.Planned sides) {
+        int at = (check.judgment() instanceof HostJudgment.Messaged m ? m.innerSides() : check.asks().size()) - 1;
+        return at >= 0 && at < sides.sides().size() && sides.sides().get(at).kind() == JudgePlans.Kind.WRITTEN;
     }
 
     /** The dialect's savepoint texts for a statement whose failure the program survives, or null where it has none. */

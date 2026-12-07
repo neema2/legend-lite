@@ -669,8 +669,7 @@ public class MinimalCorpusTest {
                 (k, v) -> System.out.println("[corpus2] sql-census " + k + "=" + v));
         System.out.println("[corpus2] sql-census policy"
                 + " batch-statements=" + com.legend.testexecutionplan.TestCensus.count(com.legend.testexecutionplan.TestCensus.Key.VERDICT_FUSED)
-                + " batch-fallbacks=" + com.legend.testexecutionplan.TestCensus.count(com.legend.testexecutionplan.TestCensus.Key.VERDICT_FALLBACKS)
-                + " frames[" + com.legend.testplan.VerdictBatch.frameCensus() + "]");
+                + " batch-fallbacks=" + com.legend.testexecutionplan.TestCensus.count(com.legend.testexecutionplan.TestCensus.Key.VERDICT_FALLBACKS));
         System.out.println("[corpus2] sql-census round-trips="
                 + com.legend.diagnostics.Census.count(com.legend.diagnostics.Census.Key.SQL_ROUND_TRIPS) + " (every statement the executor"
                 + " sent this JVM: setups, sides, frames, referee replays)"

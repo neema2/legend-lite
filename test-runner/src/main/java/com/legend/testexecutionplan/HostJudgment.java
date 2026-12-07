@@ -255,10 +255,10 @@ public sealed interface HostJudgment permits HostJudgment.AllRows, HostJudgment.
     }
 
     /** AN ASSERT AS THE PRODUCT'S OWN STATEMENT (the assert-as-product spike, 2026-12-07; AGENTS.md, "Asserts are a
-     *  product feature, run by the test runner"): the database judge's verdict. Its first side is the condition the
+     *  product feature, run by the test runner"): the database judge's verdict. Its last side is the condition the
      *  assert means ({@code compiler.spec.AssertConditions}), a statement of the body's program the product planned
      *  ({@code PlanMaker.answer}) and the database computed: one Boolean. The assert holds where that Boolean is
-     *  {@code report.want()}; the runner reads it and decides, and compares no value. The sides after it are the values
+     *  {@code report.want()}; the runner reads it and decides, and compares no value. The sides before it are the values
      *  the failure's record names, read back as the product answers them, worded by the report's family
      *  ({@code AssertRecords.ofTypedRow}: the one choice of the words, the host's builders). */
     record Answered(RootLoop.Report report) implements HostJudgment {
