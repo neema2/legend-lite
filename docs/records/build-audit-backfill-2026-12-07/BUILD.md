@@ -476,3 +476,24 @@ The cause is one element, `TestDoorTest`'s `###Pure function x::rt()`.
      - `//compatibility/test-runner:guardrails`, `//test-runner:guardrails`.
    - The 21 Postgres-backed targets above, run through `tools/postgres/as_unprivileged.sh ubuntu` (copied outside the
      workspace, `--strategy=TestRunner=standalone`): 21 of 21 PASS.
+3. **10e4aeab, the final round of section 7.** A container restart stopped the first attempt; it was rerun whole.
+   - Command: `bazel test --jobs=3 --local_test_jobs=2 --keep_going --test_timeout=3600 //gates:lanes`.
+   - Result: 685 tests, 663 pass, 1 skipped, 21 fail.
+   - The 21 failures are the same Postgres-backed targets as in round 1, and fail only because the container runs as
+     root. No other target was red.
+   - The 21, rerun through `tools/postgres/as_unprivileged.sh ubuntu`: 21 of 21 PASS. Two of them,
+     `//warehouse:postgres_live` and `//warehouse:postgres_live_native`, were cached from round 2's unprivileged run
+     with the same inputs.
+4. **The records after it.** 8b4aff1d and 9cf6a669 add register rows S487 and S488 and point `FrameBoundaryTest`'s
+   javadoc at S488. No main code changes.
+   - `//compatibility/test-runner:tests`, rerun with the javadoc: PASS. The result was cached, since the test's inputs
+     were unchanged.
+
+**The numbers at the end.**
+- Main code against bce3e2c2: +92 / -43 in 9 files. Of that, +55 / -30 since db52f073 (`HarnessDoor`,
+  `PlanningOptions`, `JsonEmission`, `ServiceTestRunner`).
+- Pins: none moved up. One floor rose (`own_corpus.matched` 3,457 -> 3,458, dated).
+- One sanity floor was lowered on the orchestrator's word (`OpenClassMembersTest` reads > 10 -> > 8).
+- One planner-entry row was deleted (`JudgeMode#BOTH <- compat.HarnessDoor`).
+- The one-seam scoreboard equals main: `FLAG_DOOR_ROWS` 47, flags 4, hook types 22; ruled 166, raw 320, method 317,
+  counted 23. Its pins hold unchanged in `//compatibility/test-runner:guardrails`.
