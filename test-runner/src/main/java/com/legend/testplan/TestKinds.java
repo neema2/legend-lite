@@ -271,7 +271,7 @@ final class TestKinds implements ProgramKinds {
             List<ExecutionPlan.Node> reads = sideReads.computeIfAbsent(sideOf, k -> new ArrayList<>());
             reads.add(read);
             if (reads.size() == written.sidesOf(sideOf)) {
-                TestPlan.Verdicts step = java.util.Objects.requireNonNull(written.host(), "a written assert's judge")
+                TestPlan.TestStep step = java.util.Objects.requireNonNull(written.host(), "a written assert's judge")
                         .completed(sideOf, reads);
                 extensions.add(step);
                 // every statement the step sends, its sides kept on the judge's road included (round 2, the audit's

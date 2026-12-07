@@ -355,7 +355,7 @@ final class HostAsserts implements TestDoor.Asserts {
             }
             Planned p = byStatement.get(i);
             if (p != null && p.written()) {
-                TestPlan.Verdicts step;
+                TestPlan.TestStep step;
                 try {
                     List<ExecutionPlan.Node> reads = new ArrayList<>();
                     boolean probe = false;
@@ -695,7 +695,7 @@ final class HostAsserts implements TestDoor.Asserts {
 
     /** The verdict step of the assert at {@code statement}, its written sides read from {@code reads} (the program's
      *  typed reads of them, in order). */
-    TestPlan.Verdicts completed(int statement, List<ExecutionPlan.Node> reads) {
+    TestPlan.TestStep completed(int statement, List<ExecutionPlan.Node> reads) {
         Planned p = java.util.Objects.requireNonNull(byStatement.get(statement), "an assert written at " + statement);
         List<TestPlan.Side> base = new ArrayList<>();
         List<com.legend.testexecutionplan.SideShape> shapes = new ArrayList<>();
@@ -713,7 +713,33 @@ final class HostAsserts implements TestDoor.Asserts {
         if (r != reads.size()) {
             throw new IllegalStateException("an assert written as " + r + " statements read " + reads.size());
         }
-        return verdicts(p.assertion(), base, shapes, p.savepoint(), p.id());
+        TestPlan.Verdicts step = verdicts(p.assertion(), base, shapes, p.savepoint(), p.id());
+        return judge == TestPlan.Judge.DATABASE ? conditionFirst(step) : step;
+    }
+
+    /**
+     * THE DATABASE JUDGE'S CONDITION READ FIRST (the split design, the assert-as-product spike, 2026-12-07): an assert
+     * the product answers ({@link HostJudgment.Answered}) as a planned branch -- exec's exception (b) -- on its condition
+     * statement: the side the condition takes where the assert holds judges it held at planning's word, reading nothing
+     * more; the other side is the verdict over its values and its condition, so the values are read only where the
+     * assert fails. A condition the program wrote as a constant, or a step of any other judgment, as it is.
+     */
+    private static TestPlan.TestStep conditionFirst(TestPlan.Verdicts step) {
+        TestPlan.Verdict v = step.verdicts().get(0);
+        if (v.host() == null || !(HostJudgment.core(v.host().judgment()) instanceof HostJudgment.Answered a)) {
+            return step;
+        }
+        int at = (v.host().judgment() instanceof HostJudgment.Messaged m ? m.innerSides() : v.base().size()) - 1;
+        TestPlan.Side condition = v.base().get(at);
+        if (condition instanceof TestPlan.Side.Constant) {
+            return step;
+        }
+        TestPlan.Verdict held = new TestPlan.Verdict(v.id(), v.name(), v.arm(), List.of(), null).withHost(
+                new TestPlan.Host(v.host().assertion(), new HostJudgment.Decided(true, null), List.of()));
+        TestPlan.Verdicts heldStep = new TestPlan.Verdicts(List.of(held), step.savepoint());
+        boolean want = a.report().want();
+        return new TestPlan.Branch(condition, want ? List.of(heldStep) : List.of(step),
+                want ? List.of(step) : List.of(heldStep));
     }
 
     /** The verdict step of the WRITTEN assert at {@code statement} whose side's planning raised {@code e}, an error
