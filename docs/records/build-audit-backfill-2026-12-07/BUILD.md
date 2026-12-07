@@ -112,7 +112,8 @@ old `SqlWriter.text()` did. The runner writes such a region once per key, so no 
 An activity is computed only when it is read (`LazyRows`), so the refusal fires only where a program reads the
 activity of a pivot's query.
 
-**Measured:** RESULT-E.
+**Measured:** no test reaches it. No verdict or message moved in the round, which covers core, the edge, the test
+runner, compatibility, both corpora and PCT's channels A and B on DuckDB.
 
 ### F. A wrong refusal pinned as intended (#157; `PlanAllocations.activity`, `WholeResultTest`)
 
@@ -162,7 +163,8 @@ activity of a pivot's query.
 This is the same departure the `[*]`/`[1]` operands have had since B1a. It is posted here and has no register row
 until the user rules it.
 
-**Answers moved:** RESULT-G.
+**Answers moved:** none in the round, beyond the new test. No corpus, PCT or core test holds the message form over a
+`[0..1]` operand.
 
 ### H. Reading only (#157; `FrameBoundaryTest`)
 
@@ -209,11 +211,46 @@ No pin moved up.
 
 ## 3. The round
 
-ROUND
+Round 2 was one invocation on `d226076b` with `--jobs=3 --local_test_jobs=2`. The commits after it change tests and
+records alone:
+- `98512333`, the record;
+- `74b3a5dd`, one guard row taken down.
+
+Results:
+- **110 test targets, 109 passed.** They were:
+  - `//core:core_tests`, `//core:edge_tests`, the three guardrails;
+  - `//test-runner:all`, and `//compatibility/...` less its Postgres target;
+  - `//spec:corpus_duckdb` and `//spec:corpus_h2`;
+  - `//pct:pct_duckdb` (channel A) and `//pct:pct_channel_b`;
+  - `//tools/guards:shrink_only_check`;
+  - and the 30 non-Postgres targets of CI's core lane (`tests(//gates:core)`) that the first round did not cover, among
+    them `//core:core_edge_tests_integration_h2` and `_sqlite`, `//core:core_tests_integration_h2` and `_sqlite`, and
+    `//spec:spec_tests`.
+- **The one failure:** `//compatibility/test-runner:guardrails`, `SystemArchitectureTest.thePlannerEntriesAreTheMeasuredOnesExactly`.
+  `ExecuteOptions` no longer names `JudgeMode.BOTH`, because of A. The row was taken down, a shrink, in `74b3a5dd`, and
+  the guardrails target then passed on that commit.
+- **The Postgres-backed targets,** through `tools/postgres/as_unprivileged.sh` on `74b3a5dd`: the 13 of CI's core lane
+  and `//compatibility/test-runner:data_delivery_matrix_postgres_test`. 14 of 14 passed.
+- **The corpus rosters against main:** one line moved on each lane, `testPaginatedByVendor` IN (item C). Nothing else
+  moved.
+- **PCT on DuckDB:** channels A (the five suites of `//pct:pct_duckdb`) and B (`//pct:pct_channel_b`'s ten suites and
+  its ledger and twice guards) all passed. They pass only when their verdicts equal the committed ones that `main`
+  passes with, so no PCT verdict moved.
+- **Round 1, on `23294c55`,** found what round 2 fixed. Five guards in `//compatibility/test-runner:guardrails` failed:
+  - the contract count (1,396, not 1,397);
+  - `ServiceTestRunner`'s broad catches (5 > 4);
+  - `BodyDriver`'s Java-eval lines (490 > 489);
+  - the one-equality ledger (`SidePlanner` +5 lines);
+  - the one-seam scoreboard's M6 (a new flag door, `withJudgeMode <- EngineProjectAudience`).
+
+  It also found the two corpus roster diffs.
 
 ## 4. Not run
 
-NOTRUN
+- The local gate (`//gates:local`): its datacube, ui, warehouse and sdlc lanes. This change touches none of them.
+- PCT on any database but DuckDB, and the database lanes.
+- A separate PCT run of `main`. The PCT targets judge against their committed verdicts, which `main` passes with.
+- The stress corpus, the parser-equivalence lane and the heavy lanes.
 
 ## 5. Follow-ups (named, not fixed)
 
