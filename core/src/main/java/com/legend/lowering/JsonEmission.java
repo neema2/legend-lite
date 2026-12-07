@@ -117,6 +117,15 @@ final class JsonEmission {
      * plan runs). No timing (register row S486).
      */
     static SqlQuery resultValue(Lowerer lw, com.legend.compiler.spec.typed.TypedResultValue rv) {
+        // a relation whose columns are known only once the database is asked (a dynamic pivot): each value's keys are
+        // the plan's, so it is refused by name -- never answered with values of no key (the narrow audit of db52f073,
+        // 2026-12-07: a DuckDB pivot's whole Result answered "values":[{}])
+        if (Type.relationSchema(rv.values().info().type()) instanceof Type.RelationType rt
+                && !rt.dynamicColumns().isEmpty()) {
+            throw new com.legend.error.NotImplementedException("the whole Result of a relation whose columns are not"
+                    + " known when the query is planned (a pivot whose columns nothing names): its values' keys exist"
+                    + " only once the database is asked");
+        }
         String alias = "_lq";   // the wrapper select's own scope — no collision possible
         SqlSelect rel = lw.relation(rv.values());
         Columns c = columns(rel, rv.values(), alias, false);

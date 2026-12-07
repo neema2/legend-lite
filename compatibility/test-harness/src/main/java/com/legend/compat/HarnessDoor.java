@@ -43,7 +43,7 @@ public enum HarnessDoor {
     // 2026-12-04; until then spelled here a second way, the same expression)
     LITE(typed -> typed, typed -> typed, e -> com.legend.testexec.LiteWords.caught(e), query -> null,
             (query, runtime) -> query,
-            PlanStyle.PRODUCT, Edge.NONE, EnumSet.allOf(JudgeMode.class), JudgeMode.BOTH),
+            PlanStyle.PRODUCT, Edge.NONE, EnumSet.allOf(JudgeMode.class)),
     // legend-pure's door: a body read as legend-pure's tests read it (the edge's test-body door, B3 step 2, 2026-11-24),
     // a query's comparisons across types answered Pure's way, legend-pure's words, a final print lifted (a value's too),
     // legend-pure's style (UPSTREAM, in the harness's dialects where its setup SQL is H2's), the compatibility edge, the
@@ -52,7 +52,7 @@ public enum HarnessDoor {
     PURE(UpstreamTestBodies::admittedForPure, com.legend.edge.PureComparisons::asPures,
             com.legend.edge.PureMessages::compile, query -> com.legend.edge.PrintedRelations.lift(query, true),
             (query, runtime) -> query, com.legend.edge.PureText.EDGE_CONNECTION, Edge.COMPATIBILITY,
-            EnumSet.of(JudgeMode.HOST), JudgeMode.HOST),
+            EnumSet.of(JudgeMode.HOST)),
     // legend-engine's door: a body read and planned as the product's legend-engine door for a body reads and plans it
     // (EngineProjectAudience, a project's own tests: the door defined once there, this one built on it -- L8, C30, the
     // user's word of 2026-12-02 to option A), a query's comparisons the database's, legend-pure's words, a relation's
@@ -61,7 +61,7 @@ public enum HarnessDoor {
     ENGINE(EngineProjectAudience::read, com.legend.edge.EngineComparisons::asTheDatabases,
             com.legend.edge.PureMessages::compile, query -> com.legend.edge.PrintedRelations.lift(query, false),
             HarnessDoor::underTheRuntime, com.legend.edge.PureText.EDGE_CONNECTION,
-            Edge.COMPATIBILITY, EnumSet.of(JudgeMode.HOST), JudgeMode.HOST);
+            Edge.COMPATIBILITY, EnumSet.of(JudgeMode.HOST));
 
     /** The property, read here alone. */
     public static final String PROPERTY = "legend.harness.door";
@@ -89,11 +89,10 @@ public enum HarnessDoor {
     private final PlanStyle bodyStyle;
     private final Edge edge;
     private final Set<JudgeMode> judges;
-    private final JudgeMode judge;
 
     HarnessDoor(UnaryOperator<TypedQuery> admitsBody, UnaryOperator<TypedQuery> admitsQuery,
             Function<Throwable, String> words, Lift lifts, Send sends, PlanStyle bodyStyle,
-            Edge edge, Set<JudgeMode> judges, JudgeMode judge) {
+            Edge edge, Set<JudgeMode> judges) {
         this.admitsBody = admitsBody;
         this.admitsQuery = admitsQuery;
         this.words = words;
@@ -102,7 +101,6 @@ public enum HarnessDoor {
         this.bodyStyle = bodyStyle;
         this.edge = edge;
         this.judges = judges;
-        this.judge = judge;
     }
 
     /** The door {@code harness} runs at: the property's, its default when the property names none; a door the harness
@@ -258,9 +256,15 @@ public enum HarnessDoor {
      *  product's). Refused by name here where {@code options}' judge is not one of them. A measure that plans a harness's bodies with
      *  options of its own takes the door's parts here. */
     public com.legend.testdoor.ExecuteOptions dressed(com.legend.testdoor.ExecuteOptions options, Harness harness) {
-        return options.withStyle(bodyStyle())
-                .withUpstreamPlans(edge.plans())
-                .withJudges(judges);
+        return allowing(options.withStyle(bodyStyle())
+                .withUpstreamPlans(edge.plans()));
+    }
+
+    /** {@code options} with the judges this door allows: the one place a door states them, and so the one place its own
+     *  judge is read from ({@link #judge}: no judge of the door's own beside it, the narrow audit of db52f073,
+     *  2026-12-07). */
+    private com.legend.testdoor.ExecuteOptions allowing(com.legend.testdoor.ExecuteOptions options) {
+        return options.withJudges(judges);
     }
 
     /** The audience of one test of {@code harness} at this door, for the Pure test runner, which asks for one per test
@@ -306,10 +310,12 @@ public enum HarnessDoor {
         return edge.run().with(referee);
     }
 
-    /** The judge {@code asked} names ({@code null}: this door's own), refused by name where this door does not allow it
-     *  (the host judge is compatibility's only judge, rule 4). */
+    /** The judge {@code asked} names ({@code null}: this door's own, the judge options allowing this door's judges plan
+     *  where none is asked, {@code PlanningOptions#judgeMode}: one definition), refused by name where this door does not
+     *  allow it (the host judge is compatibility's only judge, rule 4). */
     public JudgeMode judge(@Nullable String asked) {
-        JudgeMode mode = asked == null ? judge : JudgeMode.valueOf(asked);
+        JudgeMode mode = asked == null ? allowing(com.legend.testdoor.ExecuteOptions.NONE).judgeMode()
+                : JudgeMode.valueOf(asked);
         if (!judges.contains(mode)) {
             throw new IllegalArgumentException("the judge " + mode + " at " + value() + "'s door: it allows " + judges
                     + " (the host judge is compatibility's only judge, rule 4 of the compatibility program's rules of"

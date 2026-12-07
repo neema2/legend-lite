@@ -54,28 +54,38 @@ public record PlanningOptions(
             throw new IllegalArgumentException("a run whose door allows no judge");
         }
         judges = java.util.Collections.unmodifiableSet(java.util.EnumSet.copyOf(judges));
-        // every judge these options plan is one the door allows, the door's own as well as one asked for: refused by
-        // name otherwise (the build audit's SHOULD-FIX 3, 2026-12-07: the BOTH a door allowing several judges takes for
-        // none asked was never checked, so NONE.withJudges({HOST, DATABASE}) planned BOTH, which it does not allow)
-        JudgeMode planned = judgeMode != null ? judgeMode : judges.size() == 1 ? judges.iterator().next() : JudgeMode.BOTH;
-        if (!judges.contains(planned)) {
-            throw new IllegalArgumentException("the " + planned + " judge: this run's door allows " + judges + " (the"
-                    + " host judge is compatibility's only judge, rule 4 of the compatibility program's rules of record)");
+        // a judge asked for is one the door allows, refused by name otherwise; the door's own is worked out where it is
+        // read ({@link #planned}), so the order the two are set in decides nothing (the build audit's SHOULD-FIX 3 and
+        // the narrow audit of db52f073, 2026-12-07)
+        if (judgeMode != null && !judges.contains(judgeMode)) {
+            throw new IllegalArgumentException("the " + judgeMode + " judge: this run's door allows " + judges);
         }
     }
 
-    /** The judge the body's asserts are planned for: the one asked for ({@link #withJudgeMode}), else the door's own --
-     *  the one judge a door that allows one allows, both judges (the product's default, tenet 5 of the six) where the
-     *  door allows several. A judge asked for is never replaced (the backfill audit of 2026-12-07: from 2026-12-06 a
-     *  door allowing one judge replaced it silently, by call order). */
+    /** The judge the body's asserts are planned for: the one asked for ({@link #withJudgeMode}), else the door's own
+     *  ({@link #planned}). A judge asked for is never replaced (the backfill audit of 2026-12-07: from 2026-12-06 a door
+     *  allowing one judge replaced it silently, by call order). */
     @Override
     public JudgeMode judgeMode() {
-        // (the build audit of 2026-12-07, SHOULD-FIX 3, asks that the door state its own judge as data beside its
-        // allowed set, so that this derivation and compat.HarnessDoor's judge are one definition. Built and measured the
-        // same day: withJudges(allowed, own) makes the two doors' calls flag doors, the one-seam scoreboard's M6 47 -> 49,
-        // a row added only on the user's word, so it waits for that word. Until then the two are held equal by a test,
-        // HookRulingTest, and the derived judge is checked against the allowed set, above)
-        return judgeMode != null ? judgeMode : judges.size() == 1 ? judges.iterator().next() : JudgeMode.BOTH;
+        return planned(judgeMode, judges);
+    }
+
+    /** THE ONE DEFINITION of the judge a door plans (the narrow audit of db52f073, 2026-12-07; compat.HarnessDoor's
+     *  {@code judge(null)} reads it, it holds no judge of its own): {@code asked}, else the one judge a door allowing one
+     *  allows, else both judges (the product's default, tenet 5 of the six) where the door allows them; a door allowing
+     *  several judges but not both, asked none, is refused by name -- which of them it means is not defined. */
+    private static JudgeMode planned(@com.legend.base.Nullable JudgeMode asked, java.util.Set<JudgeMode> judges) {
+        if (asked != null) {
+            return asked;
+        }
+        if (judges.size() == 1) {
+            return judges.iterator().next();
+        }
+        if (!judges.contains(JudgeMode.BOTH)) {
+            throw new IllegalArgumentException("no judge asked of a run whose door allows " + judges + ": which of them"
+                    + " it means is not defined");
+        }
+        return JudgeMode.BOTH;
     }
 
     /** Options whose catalog holds no preloaded model: the body's model is registered in its run's turn. */

@@ -154,4 +154,24 @@ class WholeResultTest {
         }
         assertEquals(alone.get(alone.size() - 1), activity.getString("sql"), "the query's statement, sent: " + alone);
     }
+
+    /** A whole Result over a relation whose columns are not known when the query is planned -- a pivot whose columns
+     *  nothing names -- is refused by name, under a placeholder mapping and a named one alike (the narrow audit of
+     *  db52f073, 2026-12-07: on DuckDB it answered {@code "values":[{}]}, its values' keys the plan's, which has none;
+     *  refused as a placeholder's "SQL is not written" until the backfill build's item F, on main a named mapping's
+     *  answer). */
+    @Test
+    @DisplayName("a pivot whose columns nothing names has no whole Result: refused by name")
+    void aWholeResultOfColumnsNotKnownWhenPlannedIsRefused() {
+        for (String mapping : List.of("^meta::pure::mapping::Mapping(name='')", "m::M")) {
+            String query = "|meta::pure::router::execute(|#>{s::DB.T}#->select(~[ID, NAME])->pivot(~NAME,"
+                    + " ~[n: x | $x.ID : y | $y->plus()])->from(s::RT), " + mapping
+                    + ", ^meta::core::runtime::Runtime(), [])";
+            com.legend.error.NotImplementedException refused = assertThrows(
+                    com.legend.error.NotImplementedException.class,
+                    () -> Compiler.query(Compiler.compileModel(MODEL), query).executionPlan("s::RT"), mapping);
+            assertTrue(refused.getMessage().contains("the whole Result of a relation whose columns are not known when"
+                    + " the query is planned"), refused.getMessage());
+        }
+    }
 }

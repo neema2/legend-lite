@@ -52,7 +52,7 @@ class EngineProjectAudienceTest {
         IllegalArgumentException refused = org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class,
                 () -> audience.options(false).judgedAs(com.legend.testdoor.ExecuteOptions.NONE.withJudgeMode(
                         com.legend.testplan.PlanningOptions.JudgeMode.BOTH)));
-        assertTrue(refused.getMessage().contains("the host judge is compatibility's only judge"), refused.getMessage());
+        assertTrue(refused.getMessage().contains("judge: this run's door allows [HOST]"), refused.getMessage());
         // (the product's SQL-text arm in the options, which claimed no assert: gone with the arm, the one-seam program's
         // build 1, 2026-12-04 -- a legend-engine project's tests judge no engine text: only the corpus's door recognises
         // such an assert, compat.Harness.CORPUS's marks)

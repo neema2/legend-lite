@@ -9,7 +9,8 @@ independent audits found in code that reached `main` without one:
 Both are on `claude/c07-wip-z7trsb`.
 
 **Numbers.**
-- Pins moved up: **none**.
+- Pins moved up: **none**. One floor rose, `own_corpus.matched` 3,457 -> 3,458 (section 6), under the user's standing
+  word of 2026-11-24 on parser bumps ("parser bumps are always okay").
 - Pins moved down, each dated in the code:
   - `CoreContractLedgerTest.CONTRACT_MEMBERS` 1,398 -> 1,396 (item D).
   - `MinimalCorpusTest.PAGE_VERDICTS["page-keys-unmappable"]` 1 -> 0 (item C).
@@ -240,9 +241,10 @@ is the one the earlier audit's scenario described (said here by the build audit'
 |---|---|---|
 | `CoreContractLedgerTest.CONTRACT_MEMBERS` | 1,398 | 1,396 (D, dated) |
 | `MinimalCorpusTest.PAGE_VERDICTS` page-keys-unmappable | 1 | 0 (C, dated); the entry deleted (section 6) |
-| `parser-equivalence` `ratchets.tsv` `own_corpus.matched` (section 6) | 3,457 | 3,458 (a match more; regenerated) |
+| `parser-equivalence` `ratchets.tsv` `own_corpus.matched` (section 6) | 3,457 | 3,458 (a floor rising, dated) |
 
-No pin moved up.
+No pin moved up. One floor rose, `own_corpus.matched`, under the user's standing word of 2026-11-24 ("parser bumps are
+always okay"), its dated note in `ratchets.tsv` and `PeRatchets`.
 
 ## 3. The round
 
@@ -310,9 +312,9 @@ Results:
 - H: the user's ruling on `FrameBoundaryTest`'s body.
 - E: no embedded database reaches `PlanAllocations.sent`'s per-key refusal (measured 2026-12-07, section 6). A dialect
   whose activity render keeps a per-key region would.
-- A dynamic pivot's whole Result on DuckDB answers `"values":[{}]`: one empty object, the pivot's columns lost
-  (measured 2026-12-07 by the probe in section 6; predates this build). The query's own rows are right; the whole
-  Result's JSON object names no generated column. A wrong answer, not fixed here.
+- (A dynamic pivot's whole Result answering `"values":[{}]`: fixed by the narrow audit's SHOULD-FIX 4, refused by name,
+  section 7.) The same defect may stand in `JsonEmission`'s other relation envelopes (a bare `toJSON` of such a
+  relation), which build their keys from the plan's outputs alike: not measured.
 - G: the departure from legend-engine (lite raises where legend-engine refuses at plan time) waits for the user's
   ruling and a register row. It is shared with the `[*]`/`[1]` operands.
 
@@ -322,20 +324,29 @@ The build audit (`docs/records/audits/BACKFILL-FIXES-build-audit-bce3e2c2.md` on
 blocker, three SHOULD-FIXes and a list of NITs. Each is fixed below, or recorded.
 
 **SHOULD-FIX 3 (A): partly fixed; the rest waits on the user's word, its cost measured.**
-- Fixed: every judge the options plan, the door's own as well as one asked for, is checked against the door's allowed
-  set in `PlanningOptions`' constructor and refused by name otherwise. `NONE.withJudges({HOST, DATABASE})` is refused
-  ("the BOTH judge: this run's door allows [HOST, DATABASE]"), where it answered BOTH silently
-  (`HostOnlyCompatibilityTest`).
-- Held by a test: `HookRulingTest` asserts, for every door and harness, that the options the door dresses asking for no
-  judge plan the judge `HarnessDoor.judge(null)` names. The two definitions cannot drift apart unnoticed.
-- NOT done, its cost measured: the door stating its own judge as data, `withJudges(allowed, own)`, with the derivation
-  in `judgeMode()` deleted. Built and run 2026-12-07 (commit 4fa6d159, reverted in the next): the one-seam scoreboard's
-  M6 refused it, two new flag doors, `ExecuteOptions.withJudges(Set, JudgeMode) <- compat.HarnessDoor` and
-  `<- compat.EngineProjectAudience`, rows 47 -> 49, up only on the user's word. Its other guard moves were renames.
-- `ExecuteOptions.judgedAs` (the NIT): NOT done, its cost measured. Reading the judge a runner ASKS for (none, where it
-  asks none) needs a new `PlanningOptions` member reached from `ExecuteOptions` (`judgedAs` or a raw accessor): one row
-  more in `SystemArchitectureTest`'s planner entries; and with `judgedAs` in `PlanningOptions`,
-  `ExecuteOptions#withJudgeMode` becomes an edge-only member (`EdgeOnlyMembersTest`). Measured in the same build. No
+- First round (2d6ce865): every judge the options plan was checked against the door's allowed set in the constructor,
+  the derivation written twice in `PlanningOptions` (the check and the accessor), and `HarnessDoor` kept a judge field of
+  its own, held equal by `HookRulingTest`.
+- The door stating its own judge as data, `withJudges(allowed, own)`, was built and run 2026-12-07 (commit 4fa6d159,
+  reverted in 2d6ce865, with 425900fa between them still holding it): the one-seam scoreboard's M6 refused it, two new
+  flag doors, `ExecuteOptions.withJudges(Set, JudgeMode) <- compat.HarnessDoor` and `<- compat.EngineProjectAudience`,
+  rows 47 -> 49, up only on the user's word.
+- **Now one definition** (the narrow audit of db52f073's design, adding no row):
+  - `PlanningOptions.planned(asked, judges)`, one private static helper, is the judge a door plans: the one asked for,
+    else the one judge a door allowing one allows, else BOTH where the door allows it; a door allowing several judges
+    but not BOTH, asked none, is refused by name where the judge is read ("no judge asked of a run whose door allows
+    [HOST, DATABASE]: which of them it means is not defined"). `judgeMode()` returns it.
+  - `HarnessDoor`'s `judge` field and constructor argument are deleted. `judge(null)` answers
+    `allowing(ExecuteOptions.NONE).judgeMode()`, through the one private helper `dressed` uses, so the door states its
+    allowed judges once and its own judge is read from `PlanningOptions`.
+  - The constructor checks only a judge asked for. So the order of `withJudges` and `withJudgeMode` decides nothing:
+    `withJudges({HOST, DATABASE}).withJudgeMode(HOST)` and `withJudgeMode(HOST).withJudges({HOST, DATABASE})` both plan
+    HOST, and with none asked both are refused when the judge is read (`HostOnlyCompatibilityTest`).
+  - The refusal no longer gives the compatibility reason: `PlanningOptions` knows the allowed set, not whether the door
+    is a compatibility door ("the DATABASE judge: this run's door allows [HOST]"). `HarnessDoor.judge`'s own refusal,
+    at the compatibility doors alone, keeps rule 4's reason.
+- `ExecuteOptions.judgedAs` (the NIT): NOT done. Reading the judge a runner ASKS for needs a new `PlanningOptions` member
+  reached from `ExecuteOptions`: one row more in `SystemArchitectureTest`'s planner entries (4fa6d159's diff). No
   caller hits it today (the audit).
 
 **SHOULD-FIX 1 (G).** The test is named for what it asserts, Pure's size text, and names the dropped message as a known
@@ -356,8 +367,8 @@ a cut tie (S131). "Project the tie keys into our population" is a follow-up (sec
 - E's refusal: **no embedded database reaches it**, measured with a probe test (not kept). DuckDB writes PIVOT natively
   (no region); on H2 the activity's render refuses the pivot first (`DialectCapability`, "pivot reached a dialect
   without a PIVOT strategy"), so the whole Result is refused as "SQL is not written". The probe test was not kept: a
-  core test naming H2 is refused by `SystemDialectLeakRatchetTest`. The DuckDB probe found a wrong answer that predates
-  the build (section 5).
+  core test naming H2 is refused by `SystemDialectLeakRatchetTest`. The DuckDB probe found a wrong answer, its whole
+  Result `"values":[{}]`, fixed in section 7 (SHOULD-FIX 4).
 - B's shared path: `ServiceTestUnjudgedAssertionTest` runs the session failure under both policies.
 - The record: answers 3 and 4 (sections G and B), B's "shared seed" wording, the `opening` boolean as a second catch
   region (section B), piece 2b's "by one" now "by two", the `-Dlegend.test.judge` note (section 1).
@@ -373,10 +384,84 @@ a cut tie (S131). "Project the tie keys into our population" is a follow-up (sec
   The answer that moves: a judge's side over `connectionByElement`, a null (`assertEquals($c, $c)` passed) -> refused,
   "a meta::core::runtime::Connection (an orchestration handle) answered by a query: it has no value a plan can answer".
 - The final round's goldens:
-  - `native-claims.tsv`: `toOne(values, message)`'s claimants no longer list `EngineEditionRows`, whose comment no
-    longer names the form in the scanned words.
+  - `native-claims.tsv`: `toOne(values, message)`'s claimants no longer list `EngineEditionRows`. The claimant went
+    with item G's deleted code `FunctionId.of(Pure.TO_ONE__T_MANY__STRING_1)` (the scan matches `Pure.` and a constant,
+    `ClaimsGenerator`), so the golden was stale at bce3e2c2, as the edge golden was.
   - The edge corpus goldens (both lanes): `testPaginatedByVendor` PASS -> FAIL, "oracle declined: a page of a sorted
     input whose sort keys are not columns of its output". This is item C's own move, already in the rosters.
     The build left the edge golden unregenerated (`//spec:update_edge_corpus_{duckdb,h2}_1_test` red at bce3e2c2).
-  - `own_corpus.matched` 3,457 -> 3,458: the own-corpus parse matched one more file on this head (a floor, rising: one more parse matched; which file was not traced).
+  - `own_corpus.matched` 3,457 -> 3,458: one element more, `TestDoorTest`'s `###Pure function x::rt()` (the handle
+    refusal's test); a floor rising under the user's standing word on parser bumps, its dated note in `ratchets.tsv`
+    and `PeRatchets`.
 
+
+## 7. The narrow audit's fixes, and every round (2026-12-07)
+
+The narrow audit of bce3e2c2..db52f073 (`docs/records/audits/BACKFILL-FIXES-narrow-audit-db52f073.md` on
+`claude/c07-wip-z7trsb`) found no blocker, four SHOULD-FIXes and a list of NITs. Its verdict: land after fixes.
+
+**SHOULD-FIX 3, the door's judge: one definition.** Section 6 says how. `PlanningOptions.planned` is the one
+definition. `HarnessDoor` holds no judge of its own. `FLAG_DOOR_ROWS` stays 47, and no pin moves.
+
+**SHOULD-FIX 4: a refusal that had turned into lost data.**
+- What changed: a whole Result over a relation whose columns are not known at plan time (a pivot whose columns nothing
+  names, its type's `dynamicColumns`) is now refused by name in `JsonEmission.resultValue`.
+  - The refusal: "the whole Result of a relation whose columns are not known when the query is planned (a pivot whose
+    columns nothing names): its values' keys exist only once the database is asked".
+  - `WholeResultTest.aWholeResultOfColumnsNotKnownWhenPlannedIsRefused` covers both a placeholder mapping and a named
+    one, refused when the plan is made.
+- **Moved answers:**
+  - Under a placeholder `^Mapping()`, on DuckDB: refused by name ("SQL is not written") on main, `"values":[{}]` after
+    item F, and refused by name now.
+  - Under a named mapping: main's answer was `"values":[{}]` on DuckDB; it is refused by name now.
+  - No test reaches either answer beyond the new one: no test source pairs `router::execute` with a `pivot`.
+
+**SHOULD-FIX 2: the parser floor.** `own_corpus.matched` 3,457 -> 3,458, dated in `ratchets.tsv` and `PeRatchets`.
+The cause is one element, `TestDoorTest`'s `###Pure function x::rt()`.
+
+**SHOULD-FIX 1: the rounds.** Every round is recorded below.
+
+**NITs.**
+- In section 6:
+  - "Reverted in the next" is corrected.
+  - The `judgedAs` reason is cut to the planner-entry row.
+  - The native-claims reason is corrected: item G's deleted code, not a comment.
+- `docs/GATES.md` now says lite's page is "probably right; not shown wrong".
+- "No pin moved up" now names the parser floor.
+- `ServiceTestRunner`'s comment says "a shared session that fails to open".
+- `FrameBoundaryTest`'s display name and method name no longer credit legend-engine's router.
+- The refusal's message no longer gives the compatibility reason at a door that is not a compatibility door.
+- Call order no longer decides the outcome (section 6).
+
+### The rounds
+
+1. **2d6ce865, the final round of section 6.**
+   - Command: `bazel test --jobs=3 --local_test_jobs=2 --keep_going --test_timeout=3600 //gates:lanes`.
+   - Result: 685 tests, 657 pass, 1 skipped, 27 fail.
+   - The 21 Postgres-backed targets fail as root ("initdb refuses root"):
+     - `//compatibility/test-runner:data_delivery_matrix_postgres_test`;
+     - `//core:{cypher_parity,iq_parity,pure_meaning,relation_to_one,sql_island,sql_parity,store_writes,ts_documents,
+       ts_island,window_read_through_a_list}_postgres_test`;
+     - `//core:is_numeric_probe_test`, `//core:postgres_arm_test`;
+     - `//datacube:verify_app_test`;
+     - `//pct:pct_postgres_{essential,grammar,relation,standard,unclassified}`;
+     - `//warehouse:postgres_live`, `//warehouse:postgres_live_native`.
+   - The other 6:
+     - `//test-runner:runner_tests_root`: `NativeRegistryGovernanceTest`, "EFFECT rows and registered arms drifted",
+       with `meta::core::runtime::connectionByElement` missing from the arms (the arm's deletion).
+     - `//core:update_generated_4_test`: `native-claims.tsv`, the `toOne(values, message)` row's claimants
+       (`EngineEditionRows` out).
+     - `//spec:update_edge_corpus_duckdb_1_test` and `//spec:update_edge_corpus_h2_1_test`: `testPaginatedByVendor`,
+       golden PASS, generated FAIL "oracle declined: a page of a sorted input whose sort keys are not columns of its
+       output".
+     - `//parser-equivalence:update_ratchets_test`: `own_corpus.matched`, golden 3457, generated 3458.
+     - `//parser-equivalence:parser_parity`: red in the same run as the ratchet's drift. Its log showed no failure of
+       its own beyond the parse report, and it passed on the rerun below.
+2. **db52f073, the reruns (the fixes and the regenerated goldens).**
+   - All 9 PASS:
+     - `//core:update_generated_4_test`, `//parser-equivalence:update_ratchets_test`, `//parser-equivalence:parser_parity`;
+     - `//spec:update_edge_corpus_duckdb_1_test`, `//spec:update_edge_corpus_h2_1_test`;
+     - `//test-runner:runner_tests_root`, `//test-runner:runner_tests_testplan`;
+     - `//compatibility/test-runner:guardrails`, `//test-runner:guardrails`.
+   - The 21 Postgres-backed targets above, run through `tools/postgres/as_unprivileged.sh ubuntu` (copied outside the
+     workspace, `--strategy=TestRunner=standalone`): 21 of 21 PASS.

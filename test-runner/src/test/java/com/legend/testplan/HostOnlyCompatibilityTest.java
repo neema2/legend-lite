@@ -95,19 +95,25 @@ class HostOnlyCompatibilityTest {
                 IllegalArgumentException refused = org.junit.jupiter.api.Assertions.assertThrows(
                         IllegalArgumentException.class, asked, "a host-only run took the " + judge + " judge");
                 org.junit.jupiter.api.Assertions.assertTrue(refused.getMessage().startsWith("the " + judge
-                        + " judge: this run's door allows [HOST] (the host judge is compatibility's only judge"),
+                        + " judge: this run's door allows [HOST]"), refused.getMessage());
+                org.junit.jupiter.api.Assertions.assertFalse(refused.getMessage().contains("compatibility"),
                         refused.getMessage());
             }
         }
         assertEquals(PlanningOptions.JudgeMode.HOST, hostOnly.withJudgeMode(PlanningOptions.JudgeMode.HOST).judgeMode());
-        // the door's own judge is checked as one asked for is: NONE.withJudges({HOST, DATABASE}) would plan BOTH, which
-        // that door does not allow -- refused by name, never answered silently (the build audit of 2026-12-07,
-        // SHOULD-FIX 3, its example)
-        IllegalArgumentException both = org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class,
-                () -> ExecuteOptions.NONE.withJudges(java.util.EnumSet.of(PlanningOptions.JudgeMode.HOST,
-                        PlanningOptions.JudgeMode.DATABASE)));
-        org.junit.jupiter.api.Assertions.assertTrue(both.getMessage().startsWith(
-                "the BOTH judge: this run's door allows [HOST, DATABASE]"), both.getMessage());
+        // a door allowing several judges but not both, asked none: which it means is not defined, refused by name where
+        // the judge is read; in either order of the two calls, and a judge asked for is planned in either order (the
+        // build audit of 2026-12-07, SHOULD-FIX 3, its example; the narrow audit of db52f073: call order decided)
+        java.util.Set<PlanningOptions.JudgeMode> two = java.util.EnumSet.of(PlanningOptions.JudgeMode.HOST,
+                PlanningOptions.JudgeMode.DATABASE);
+        IllegalArgumentException none = org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class,
+                () -> ExecuteOptions.NONE.withJudges(two).judgeMode());
+        assertEquals("no judge asked of a run whose door allows [HOST, DATABASE]: which of them it means is not defined",
+                none.getMessage());
+        assertEquals(PlanningOptions.JudgeMode.HOST,
+                ExecuteOptions.NONE.withJudges(two).withJudgeMode(PlanningOptions.JudgeMode.HOST).judgeMode());
+        assertEquals(PlanningOptions.JudgeMode.HOST,
+                ExecuteOptions.NONE.withJudgeMode(PlanningOptions.JudgeMode.HOST).withJudges(two).judgeMode());
     }
 
     @Test

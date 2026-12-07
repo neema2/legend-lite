@@ -300,7 +300,11 @@ public final class PeRatchets {
             "own_corpus.matched 3456 -> 3457 (2026-12-07, B1a of the one-edition program, measured by"
                     + " //parser-equivalence:update_ratchets): EngineToOneOfNothingTest's model (t::DB, its classes,"
                     + " mapping, connection and runtime, one text block); a floor rising, the user's standing word of"
-                    + " 2026-11-24 (\"parser bumps are always okay\"); UP)");
+                    + " 2026-11-24 (\"parser bumps are always okay\"); UP)",
+            "own_corpus.matched 3457 -> 3458 (2026-12-07, the backfill build's audit fixes, measured by"
+                    + " //parser-equivalence:update_ratchets): TestDoorTest's ###Pure function x::rt(), one element (the"
+                    + " handle refusal's test); a floor rising, the user's standing word of 2026-11-24 (\"parser bumps"
+                    + " are always okay\"); UP)");
 
     public static void main(String[] args) throws Exception {
         if (args.length != 1) {
