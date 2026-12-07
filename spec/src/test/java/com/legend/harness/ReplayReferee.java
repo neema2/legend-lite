@@ -53,6 +53,16 @@ public final class ReplayReferee implements com.legend.compat.SqlReplayReferee {
         this.refereed = refereed;
     }
 
+    @Override
+    public void declined(String assertName, String reason) {
+        declined.accept(assertName, reason);
+    }
+
+    @Override
+    public void refereed(String assertName, String outcome) {
+        refereed.accept(assertName, outcome);
+    }
+
 
 
     private static final java.util.concurrent.atomic.AtomicInteger COUNTER =
