@@ -187,6 +187,8 @@ size 0 to multiplicity [1]"), not the caller's message, which legend-pure raises
 and a follow-up (section 5), shared with the `[*]`/`[1]` operands. legend-engine refuses when the plan is made. This is
 the same departure the `[*]`/`[1]` operands have had since B1a. It is posted here and has no register row until the
 user rules it. (Corrected 2026-12-07 by the build audit's SHOULD-FIX 1: this paragraph said lite raises the message.)
+**RULED** by the user 2026-12-07 ~09:30Z, "Okay so throw on message form in engine mode? I'm okay with that": register
+row S487. The dropped message stays a follow-up, not part of the ruling.
 
 **Answers moved:** in the round, none beyond the new test. No corpus, PCT or core test holds the message form over a
 `[0..1]` operand. The answer that moves, at legend-engine's door, inside a store query (the build audit's moved answer
@@ -210,7 +212,8 @@ The body: `{| assert(m::P.all()->filter(p|$p.id == 1)->from(m::M, m::RT.runtimeV
     inferred from where `from` is handled.
 - **legend-pure (Pure):** the same raise. Had an instance been found, `1 == 1.0` is false in legend-pure:
   `CompiledSupport.eq(Number, Number)`, `:994-1011`, compares `equals`, then the two numbers' texts, "1" against "1.0".
-- **So:** Pure and legend-engine raise, and lite passes. The user rules on it.
+- **So:** Pure and legend-engine raise, and lite passes. **RULED** by the user 2026-12-07 ~09:30Z, "From() okay": a
+  ruled departure, register row S488 (upstream's raise comes from its test runner, not from what `from` means).
 
 ### NITs fixed
 
@@ -309,14 +312,14 @@ Results:
   of a sorted page put back into the rows the referee compares, so a page whose sort key is not an output column is
   judged, a tie cut at its edge accepted as Pure leaves it free (S131). It would take `testPaginatedByVendor` off the
   fail rosters if lite's page is right. Not built (the build audit's SHOULD-FIX 2).
-- H: the user's ruling on `FrameBoundaryTest`'s body.
+- (H: ruled 2026-12-07, S488.)
 - E: no embedded database reaches `PlanAllocations.sent`'s per-key refusal (measured 2026-12-07, section 6). A dialect
   whose activity render keeps a per-key region would.
 - (A dynamic pivot's whole Result answering `"values":[{}]`: fixed by the narrow audit's SHOULD-FIX 4, refused by name,
   section 7.) The same defect may stand in `JsonEmission`'s other relation envelopes (a bare `toJSON` of such a
   relation), which build their keys from the plan's outputs alike: not measured.
-- G: the departure from legend-engine (lite raises where legend-engine refuses at plan time) waits for the user's
-  ruling and a register row. It is shared with the `[*]`/`[1]` operands.
+- (G's departure from legend-engine: ruled 2026-12-07, S487. The caller's message, dropped for the `[*]`, `[1]` and
+  `[0..1]` operands alike, stays a follow-up.)
 
 ## 6. The build audit's fixes (2026-12-07)
 
