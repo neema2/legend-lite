@@ -35,5 +35,26 @@ os.environ.setdefault('LEGEND_LITE_HOME', str(Path(os.environ.get('TEST_TMPDIR')
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 suite = unittest.defaultTestLoader.loadTestsFromNames(sys.argv[1:])
+total = suite.countTestCases()
+
+
+def cases(s):
+    for t in s:
+        if isinstance(t, unittest.TestSuite):
+            yield from cases(t)
+        else:
+            yield t
+
+
+# BAZEL'S SHARDING (the CI clean sheet's profile C, 2026-12-07: engine_test's 358 cases ran one after another, 242 s on
+# CI, the warehouse job's critical path): a target with shard_count runs every N-th case, round-robin in the loader's
+# order; the status file tells Bazel the protocol is spoken. A shard that drew no case passes; "no case at all" is judged
+# on the whole suite, as before. A target without shard_count runs everything, unchanged.
+shards = int(os.environ.get('TEST_TOTAL_SHARDS', '1'))
+if shards > 1:
+    index = int(os.environ['TEST_SHARD_INDEX'])
+    if os.environ.get('TEST_SHARD_STATUS_FILE'):
+        Path(os.environ['TEST_SHARD_STATUS_FILE']).touch()
+    suite = unittest.TestSuite(t for i, t in enumerate(cases(suite)) if i % shards == index)
 result = unittest.TextTestRunner(verbosity=2).run(suite)
-sys.exit(0 if result.wasSuccessful() and suite.countTestCases() > 0 else 1)
+sys.exit(0 if result.wasSuccessful() and total > 0 else 1)
