@@ -519,6 +519,15 @@ public final class VerdictBatch {
             // failure (TestRun, RootLoops) -- exact only where no later member of the group may raise. Until then one
             // statement held every member, and Postgres's refusal of testAdjustByMinutesBigNumber's second expected
             // literal was blamed on the first assert, which the host held
+            if (UNFUSED) {
+                // 7.8 (the one-road spike, part 3, 2026-12-07): ONE STATEMENT AN ASSERT, as the product plans one
+                // statement an expression -- each member its own verdict statement, no fused statement
+                Group own = ownStatements(ps, g.getKey(), members, unspelled, false);
+                if (own != null) {
+                    out.add(own);
+                }
+                continue;
+            }
             for (List<Pending> run : raisingRuns(ps)) {
                 Fused fusedPlan;
                 try {
@@ -717,6 +726,9 @@ public final class VerdictBatch {
      *  the members of a fused statement the dialect cannot spell (the split rung at planning, P1, 2026-11-07). A
      *  wrapper the dialect cannot spell leaves its member out, unspelled: the root loop raises its refusal at its place,
      *  nothing sent. Null where no member is spelled. */
+    /** The one-road spike's switch (part 3): every verdict its own statement. */
+    private static final boolean UNFUSED = true;
+
     private @com.legend.base.Nullable Group ownStatements(List<Pending> keyed, ExecutionPlan.Target on,
             Map<Integer, Pending> members, List<Pending> unspelled, boolean isKeyed) {
         List<TestPlan.Verdict> verdicts = new ArrayList<>(keyed.size());

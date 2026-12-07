@@ -26,6 +26,9 @@ import java.util.Map;
  */
 final class HostSideBatching {
 
+    /** The one-road spike's switch (part 3): no side batched. */
+    private static final boolean UNFUSED = true;
+
     private HostSideBatching() {
     }
 
@@ -34,6 +37,11 @@ final class HostSideBatching {
     static Map<Integer, List<TestPlan.TestStep>> steps(Map<Integer, HostAsserts.Planned> byStatement,
             BodyDriver.ExecEnv env) {
         Map<Integer, List<TestPlan.TestStep>> out = new LinkedHashMap<>();
+        if (UNFUSED) {
+            // 7.8 (the one-road spike, part 3, 2026-12-07): each side its own statement, as the product plans one
+            // statement an expression
+            return out;
+        }
         for (Map.Entry<Integer, HostAsserts.Planned> e : byStatement.entrySet()) {
             if (plain(e.getValue())) {
                 close(List.of(e.getKey()), byStatement, env, out);
