@@ -127,7 +127,7 @@ name for itself); 2a if the user would rather it be meaning.
   runtime binding connections of two different names refuses it by name ("which one a reference names is not decided
   yet").
 
-## Register row S362, proposed new wording (not edited; for the orchestrator)
+## Register row S362, new wording (applied to the register 2026-12-07: ruled by the user, ~03:45Z, "I'm good with PlanStyle delete")
 
 > | S362 | representation (an object reference's bytes) (RULED by the user, 2026-11-17 ~23:05: "Yes to the rule";
 > AMENDED by the user, 2026-12-06 ~22:20Z: "no we should not delete it, im not saying lite should match engine but if
@@ -189,12 +189,23 @@ name for itself); 2a if the user would rather it be meaning.
 
 ## For the user (with S362)
 
+RULED by the user, 2026-12-07 ~03:45Z: "I'm good with PlanStyle delete" (all six items, S362's wording and the
+two-connection refusal among them).
+
 1. S362's new wording (above).
 2. The two-connection answer: a refusal by name until the reference names its own store's connection.
 3. The connection-data guard widened: the model makes the product's data where it declares a connection
    (`ConnectionDefinition`, `FromProtocol`), beside the edge.
-4. The one-seam scoreboard's DATA row renamed, not added: `ConnectionData.dialect(DatabaseType)` ->
+4. The one-seam scoreboard's DATA row renamed, not added: `PlanStyle.dialect(DatabaseType)` ->
    `Databases.dialect(DatabaseType, List)` from `edge.PureText`; the rows stay 47.
 5. C01 closed by the orchestrator's ruling (above).
-6. The edge-only rows added: `TypedQuery#withConnectionData`, `ModelContext#withConnectionData`,
-   `ConnectionData$SessionSetting#<init>` (each with its reason in `EdgeOnlyMembersTest`).
+6. The edge-only rows: two, `TypedQuery#withConnectionData` and `ModelContext#withConnectionData`, in place of the two
+   deleted `withStyle` rows (each with its reason in `EdgeOnlyMembersTest`; `ConnectionData$SessionSetting#<init>`'s
+   row, added with the build, went with the audit's fixes).
+
+## Follow-ups (the narrow audit of #161 at 748f63d4, 2026-12-07; not changed here: each would change what the heavy lanes run)
+
+1. `doorparity.DoorParity.dataOf` turns any exception from `objectReferenceName()` into a null name, and a failure to
+   read the product's data then reads as DOOR_REFUSES. It should report the error by name.
+2. `pct.channelb.ChannelB.sessionData` admits a dummy `|1` query to read its door's session settings back. The door's
+   settings should be read without planning a query of its own.

@@ -96,7 +96,7 @@ class OneEditionFinishLineTest {
             // CLOSED 2026-12-06 (the PlanStyle build, the orchestrator's ruling on its independent audit, item 3): AGENTS.md's
             // one-seam goal says "Connection data (which database, its settings) is data the dialect reads, not a hook",
             // and the user ruled "yes put settings on the connection" -- the style is deleted, a connection carries its
-            // data, and a door's overlay is applied inside its admit (compat.HarnessDoor), the door-input seam
+            // data, and a door's overlay is applied inside its admit (edge.EngineComparisons, edge.PureComparisons), the door-input seam
             new Row("C01 the door's plan style", "com.legend.database.PlanStyle", Fate.DELETED, false),
             // gone 2026-12-02, L4 (defect F05, the user's ruling "for sqlite try to be consistent with other dbs"): a
             // Decimal's arithmetic on SQLite is refused by name at every door and in every edition, the product's

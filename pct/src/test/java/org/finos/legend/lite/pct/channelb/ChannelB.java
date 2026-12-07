@@ -458,9 +458,6 @@ public final class ChannelB {
         JUDGE_SQL[1] += statement.length();
     }
 
-    /** This run's door (the one-edition program's L8, 2026-12-02): the harness's one setting, read for channel B's
-     *  harness ({@code compat.Harness.PCT_BODIES}: legend-pure's door by default, lite's own the LITE-PCT lane's, the
-     *  compatibility program's A4 gate). Channel B asks it for its parts and never which door it is. */
     /** The session settings this lane's door plans with, read off a query its admit admits (the admit sets a door's
      *  connection data, 2026-12-06), so a session opens on what the plans declare and nothing asks the door which it is. */
     private static com.legend.model.ConnectionData sessionData(ModelContext ctx) {
@@ -470,6 +467,9 @@ public final class ChannelB {
         return new com.legend.model.ConnectionData(target.sessionSettings(), null);
     }
 
+    /** This run's door (the one-edition program's L8, 2026-12-02): the harness's one setting, read for channel B's
+     *  harness ({@code compat.Harness.PCT_BODIES}: legend-pure's door by default, lite's own the LITE-PCT lane's, the
+     *  compatibility program's A4 gate). Channel B asks it for its parts and never which door it is. */
     static final com.legend.compat.HarnessDoor DOOR = com.legend.compat.HarnessDoor.current(
             com.legend.compat.Harness.PCT_BODIES);
 

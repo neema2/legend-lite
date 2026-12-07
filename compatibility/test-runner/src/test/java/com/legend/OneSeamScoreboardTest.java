@@ -166,7 +166,7 @@ import java.util.function.Predicate;
  * audit, 2026-12-04): an {@code instanceof} or a cast of a PRODUCT implementation of a hook ({@code instanceof NoEdgeRun}:
  * only a class test is read on such a type); an identity written as {@code NONE.equals(x)} or
  * {@code Objects.equals(x, NONE)}; an identity with a named object whose type only HOLDS a hook (the guard's
- * branch's example, {@code ConnectionData.DECLARED}, is gone from main with the setup-SQL build, PR #153). A PLACE is one class per hook type, but a place of the goal's spans several classes
+ * branch's example, {@code PlanStyle.PRODUCT}, is gone from main with the setup-SQL build, PR #153). A PLACE is one class per hook type, but a place of the goal's spans several classes
  * across its hook types (under the proposal today the door's input two, the harness four), and a call moved into a
  * NESTED class of a place counts as at the place. THE METHOD LEVEL counts a class's call of its OWN method where the
  * edge overrides it (a template method: the product's renderer calling {@code raw}, the harness's override running
@@ -1741,7 +1741,7 @@ class OneSeamScoreboardTest {
             Map.entry("com.legend.TypedQuery.inEdition(com.legend.compiler.spec.edition.Edition) <- com.legend.edge.PureComparisons",
                     new Kinded(DoorKind.EDITION, "the door's admit setting its code's edition, read by the type-checker's one reader (called by the edge alone)")),
             // RENAMED, not added (2026-12-06, PlanStyle deleted, the user's "yes put settings on the connection"): the same
-            // door, ConnectionData.dialect(DatabaseType) until then -- the connection data's dialect is the product's
+            // door, PlanStyle.dialect(DatabaseType) until then -- the connection data's dialect is the product's
             // Databases given the data's session settings; the rows 47 and the FLAG kind 8 unchanged
             Map.entry("com.legend.database.Databases.dialect(com.legend.model.ConnectionDefinition$DatabaseType, java.util.List) <- com.legend.edge.PureText",
                     new Kinded(DoorKind.DATA, "the connection's database type and its session settings: connection data, which the goal's table rules data, not a hook")),

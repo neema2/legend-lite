@@ -176,17 +176,17 @@ final class PctPlanRoute {
                 relation ? json.toString() : null, relation ? rootOrder(plan) : null);
     }
 
+    /** The storeless runtime's one connection as the model declares it: the product's session settings, named by its
+     *  model name ({@code storeless::Connection}, {@code StorelessRuntime}). */
+    private static final com.legend.model.ConnectionData PRODUCTS_CONNECTION =
+            com.legend.model.ConnectionData.declared("storeless::Connection");
+
     /** G3 OF THE PRESENTATION PROGRAM, REPORT-ONLY (S0, 2026-11-18, docs/records/presentation-program-design-2026-11-18.md
      *  §6): the case planned under the edge's style and under the product's, after its run (never inside it), and
      *  their statements compared, in order: {@code IDENTICAL}, {@code DIFFERS <n of m>} (the statements that differ),
      *  {@code PRODUCT_REFUSES <its class>}, or {@code EDGE_REPLAN_REFUSES <its class>} (a plan the measurement cannot
      *  remake outside the run, reported, never failing the case). Recorded beside the case when the net asks
      *  ({@code -Dlegend.edge.oneplan}). */
-    /** The storeless runtime's one connection as the model declares it: the product's session settings, named by its
-     *  model name ({@code storeless::Connection}, {@code StorelessRuntime}). */
-    private static final com.legend.model.ConnectionData PRODUCTS_CONNECTION =
-            com.legend.model.ConnectionData.declared("storeless::Connection");
-
     static String onePlan(TypedQuery query, java.util.Set<com.legend.platform.Feature> features) {
         java.util.List<String> edge;
         try {
