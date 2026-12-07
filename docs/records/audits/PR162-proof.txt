@@ -1,0 +1,7 @@
+proof of audit: 2b155a90 against origin/main; audited at e9ab062c, 9469f085ea, 2b155a90
+commit      kind    main files  covered by   subject
+a3db6bd999  commit           4  e9ab062c     G1 fallbacks (work in progress): F10a the catalog lists a class by its declaration; F3 bot
+2248cc434a  commit           2  e9ab062c     G1 fallbacks: F3 reverted to main (measured: 12 lite test methods move, for the user); F11
+9469f085ea  commit           4  9469f085ea   G1 fallbacks: F10b refused by name; the audit of e9ab062c's fixes
+2b155a908e  commit           4  2b155a90     G1 fallbacks: the audit of 9469f085's fixes
+4 commits change main code; 0 not covered
