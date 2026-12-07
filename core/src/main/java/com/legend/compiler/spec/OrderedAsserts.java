@@ -53,10 +53,67 @@ public final class OrderedAsserts {
     public static void refuse(List<? extends TypedSpec> body) {
         List<TypedSpec> lets = new ArrayList<>();
         for (TypedSpec statement : body) {
+            refuseChosen(statement, lets);
             rewrite(statement, lets, OrderedAsserts::refused);
             refusePositionReads(statement, lets);
             lets.add(statement);
         }
+    }
+
+    /** Refuses an {@code assertEquals} or {@code assertNotEquals} anywhere in {@code n} one of whose sides holds more
+     *  than one value and is the database's choice ({@link OrderView#chosenByTheDatabase}: which rows a limit with no
+     *  sort keeps, or a group's values joined or gathered with no order), {@code lets} the statements before it; as
+     *  {@link #rewrite} walks. Its fix is a sort alone: no comparison in any order judges which rows came back. */
+    public static void refuseChosen(TypedSpec n, List<TypedSpec> lets) {
+        if (n instanceof TypedNativeCall call) {
+            if (NativeFn.ContextOwner.of(Calls.calleeIdOf(n)).orElse(null) == NativeFn.ContextOwner.ASSERT_ERROR) {
+                return;
+            }
+            NativeFn.Verdict fn = NativeFn.Verdict.of(Calls.calleeIdOf(n)).orElse(null);
+            if ((fn == NativeFn.Verdict.ASSERT_EQUALS || fn == NativeFn.Verdict.ASSERT_NOT_EQUALS)
+                    && call.args().size() >= 2) {
+                int side = chosenSide(call.args().get(0), call.args().get(1), lets);
+                if (side >= 0) {
+                    throw chosenRefused(fn.bareName(), side == 0 ? "expected" : "actual");
+                }
+            }
+        }
+        if (n instanceof TypedLambda lambda) {
+            List<TypedSpec> scope = new ArrayList<>(lets);
+            for (String p : lambda.parameters()) {
+                scope.add(new TypedLet(p, new TypedCollection(List.of(), lambda.info(), false, false), lambda.info()));
+            }
+            for (TypedSpec statement : lambda.body()) {
+                refuseChosen(statement, scope);
+                scope.add(statement);
+            }
+            return;
+        }
+        for (TypedSpec k : n.children()) {
+            refuseChosen(k, lets);
+        }
+    }
+
+    /** The side (0 the first, 1 the second) that is the database's choice ({@link OrderView#chosenByTheDatabase})
+     *  while the other holds more than one value, or -1. */
+    public static int chosenSide(TypedSpec first, TypedSpec second, List<TypedSpec> lets) {
+        if (atMostOne(first) || atMostOne(second)) {
+            return -1;
+        }
+        if (OrderView.chosenByTheDatabase(first, lets)) {
+            return 0;
+        }
+        return OrderView.chosenByTheDatabase(second, lets) ? 1 : -1;
+    }
+
+    /** The refusal of a comparison whose {@code which} side is the database's choice, by {@code what}. */
+    public static com.legend.error.ModelException chosenRefused(String what, String which) {
+        return new com.legend.error.ModelException(com.legend.error.LegendCompileException.Phase.TYPE,
+                what + " compares its " + which + " side, and what that side holds is the database's choice (a"
+                        + " limit, take, drop or slice with no sort before it over rows whose order is not defined, or"
+                        + " a group's values joined or gathered with no order in the aggregate): no comparison, in"
+                        + " order or in any order, would judge more than the database's luck -- sort the rows before"
+                        + " the limit, or order the group's values in the aggregate (sortBy before joinStrings)");
     }
 
     /** Refuses an assert anywhere in {@code n} one of whose arguments reads one value by position of rows whose order

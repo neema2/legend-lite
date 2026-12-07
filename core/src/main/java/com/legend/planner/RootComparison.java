@@ -103,6 +103,7 @@ final class RootComparison {
             // two values an expression compares exactly on every database: the plain comparison
             return null;
         }
+        refuseChosen(left, right, named, anyOrder);
         if (!anyOrder) {
             refuseUnordered(left, right, named, "lists");
         }
@@ -354,6 +355,7 @@ final class RootComparison {
         if (leftPlan.outputs().size() != l.columns().size() || rightPlan.outputs().size() != r.columns().size()) {
             return unplanned(anyOrder, "a table whose plan's columns are not its declared ones");
         }
+        refuseChosen(left, right, named, anyOrder);
         if (!anyOrder) {
             refuseUnordered(left, right, named, "tables");
         }
@@ -385,6 +387,17 @@ final class RootComparison {
                             + " past a grouping, a join, a union or a function whose order lite does not know): the"
                             + " database's arrival order would decide the answer -- sort both sides, or say"
                             + " hasSameElements when the order does not matter");
+        }
+    }
+
+    /** {@code ==} and {@code hasSameElements} alike refuse a side that is the database's choice (which rows a limit
+     *  with no sort keeps, a group's values joined or gathered with no order: {@code OrderView.chosenByTheDatabase};
+     *  the user, 2026-12-07): no order of comparison judges it, and the fix is a sort. */
+    private static void refuseChosen(TypedSpec left, TypedSpec right, List<TypedSpec> lets, boolean anyOrder) {
+        int side = com.legend.compiler.spec.OrderedAsserts.chosenSide(left, right, lets);
+        if (side >= 0) {
+            throw com.legend.compiler.spec.OrderedAsserts.chosenRefused(anyOrder ? "hasSameElements" : "==",
+                    side == 0 ? "first" : "second");
         }
     }
 

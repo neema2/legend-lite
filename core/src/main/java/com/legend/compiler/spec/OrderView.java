@@ -359,6 +359,120 @@ public enum OrderView {
         return OrderView.DEFINED;
     }
 
+    /**
+     * THE DATABASE'S CHOICE (the order rule's three shapes; the user, 2026-12-07, decisions 19 and 20: "it should let
+     * users write those but assert should not be allowed on those"): whether WHICH values {@code side} holds, or what a
+     * value of it holds, is the database's choice -- so no comparison, in order or in any order, can judge it, and the
+     * only fix is a sort. Two shapes, read by the same walk as {@link #of}:
+     * <ul>
+     *   <li>a limit, take, drop, slice, tail or init with no sort over rows whose order is not defined
+     *       ({@link #INCIDENTAL}): which rows come back is the database's (a table written into the program keeps its
+     *       written order, so a limit of it is no choice);</li>
+     *   <li>a group's values gathered into one value with no order of its own -- {@code joinStrings}, a list, a
+     *       {@code hashCode} or a {@code first} over a group or a relation's rows (register S446) -- unless the
+     *       aggregate orders them ({@code sortBy} before {@code joinStrings}); a sort of the grouped rows does not
+     *       order a group's values.</li>
+     * </ul>
+     * Everything made from such a side is the database's choice too. A product query is never refused for it; an
+     * equality over it is.
+     */
+    public static boolean chosenByTheDatabase(TypedSpec side, List<TypedSpec> lets) {
+        return chosen(side, lets, new java.util.HashSet<>(), 0);
+    }
+
+    /** The calls that pick rows by their place in the input: which ones, where the input's order is not defined. */
+    private static final java.util.Set<String> PICKING = java.util.Set.of(
+            com.legend.builtin.Pure.LIMIT__T_MANY__INTEGER_1.qualifiedName(),
+            com.legend.builtin.Pure.LIMIT__RELATION_1__INTEGER_1.qualifiedName(),
+            com.legend.builtin.Pure.LIMIT__TDS_1__INTEGER_0_1.qualifiedName(),
+            com.legend.builtin.Pure.TAKE__T_MANY__INTEGER_1.qualifiedName(),
+            com.legend.builtin.Pure.DROP__T_MANY__INTEGER_1.qualifiedName(),
+            com.legend.builtin.Pure.DROP__RELATION_1__INTEGER_1.qualifiedName(),
+            com.legend.builtin.Pure.SLICE__T_MANY__INTEGER_1__INTEGER_1.qualifiedName(),
+            com.legend.builtin.Pure.SLICE__RELATION_1__INTEGER_1__INTEGER_1.qualifiedName(),
+            com.legend.builtin.Pure.TAIL__T_MANY.qualifiedName(),
+            com.legend.builtin.Pure.INIT__T_MANY.qualifiedName());
+
+    /** A relation's joinStrings with no order of its own: its text joins the rows in the order they arrive. */
+    private static final java.util.Set<String> JOINING_ROWS = java.util.Set.of(
+            com.legend.builtin.Pure.JOIN_STRINGS__RELATION_1__FUNCTION_1__STRING_1.qualifiedName(),
+            com.legend.builtin.Pure.JOIN_STRINGS__RELATION_1__COL_SPEC_1__STRING_1.qualifiedName());
+
+    private static boolean chosen(TypedSpec s, List<TypedSpec> lets, java.util.Set<String> seen, int depth) {
+        if (depth > 64 || s instanceof com.legend.compiler.spec.typed.TypedLambda
+                || s instanceof com.legend.compiler.spec.typed.TypedPrinted) {
+            return false;
+        }
+        TypedSpec picked = s instanceof com.legend.compiler.spec.typed.TypedLimit l ? l.source()
+                : s instanceof com.legend.compiler.spec.typed.TypedDrop d ? d.source()
+                : s instanceof com.legend.compiler.spec.typed.TypedSlice sl ? sl.source()
+                : s instanceof TypedNativeCall c && PICKING.contains(c.callee().qualifiedName()) && !c.args().isEmpty()
+                        ? c.args().get(0) : null;
+        if (picked != null && of(picked, lets) == INCIDENTAL) {
+            return true;
+        }
+        if (s instanceof TypedNativeCall c && JOINING_ROWS.contains(c.callee().qualifiedName()) && !c.args().isEmpty()
+                && of(c.args().get(0), lets) == INCIDENTAL) {
+            return true;
+        }
+        List<com.legend.compiler.spec.typed.TypedAggCol> aggs =
+                s instanceof com.legend.compiler.spec.typed.TypedGroupBy g ? g.aggs()
+                : s instanceof com.legend.compiler.spec.typed.TypedAggregate a ? a.aggs()
+                : s instanceof com.legend.compiler.spec.typed.TypedExtendAgg e ? e.aggs() : List.of();
+        for (com.legend.compiler.spec.typed.TypedAggCol agg : aggs) {
+            if (agg.order().isEmpty() && gathersInOrder(agg.reduce())) {
+                return true;
+            }
+        }
+        if (s instanceof com.legend.compiler.spec.typed.TypedVariable v) {
+            if (!seen.add(v.name())) {
+                return false;
+            }
+            for (int i = lets.size() - 1; i >= 0; i--) {
+                if (lets.get(i) instanceof com.legend.compiler.spec.typed.TypedLet let && let.name().equals(v.name())) {
+                    return chosen(let.value(), lets.subList(0, i), seen, depth + 1);
+                }
+            }
+            return false;
+        }
+        if (s instanceof TypedNativeCall c && EXECUTE_FRAMES.contains(c.callee().qualifiedName())
+                && !c.args().isEmpty()) {
+            TypedSpec query = c.args().get(0);
+            if (query instanceof com.legend.compiler.spec.typed.TypedVariable qv) {
+                return chosen(qv, lets, seen, depth + 1);
+            }
+            return query instanceof com.legend.compiler.spec.typed.TypedLambda lam && !lam.body().isEmpty()
+                    && chosen(lam.body().get(lam.body().size() - 1), lets, seen, depth + 1);
+        }
+        for (TypedSpec k : s.children()) {
+            if (chosen(k, lets, seen, depth + 1)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Whether a group's reduction {@code reduce} answers from the order its values arrive in: it joins them as text,
+     *  hashes them, picks the first, or gathers them into a list. */
+    private static boolean gathersInOrder(com.legend.compiler.spec.typed.TypedLambda reduce) {
+        if (reduce.body().isEmpty()) {
+            return false;
+        }
+        TypedSpec last = reduce.body().get(reduce.body().size() - 1);
+        if (last instanceof TypedNativeCall c) {
+            com.legend.model.FunctionId id = c.callee().id();
+            if (com.legend.builtin.Pure.AT_STRING_JOIN_STRINGS.contains(id)
+                    || com.legend.builtin.Pure.AT_HASH_HASH_CODE.contains(id)
+                    || com.legend.builtin.Pure.AT_COLLECTION_FIRST.contains(id)) {
+                return true;
+            }
+        }
+        // the group's values themselves, or a list made from them
+        com.legend.compiler.element.type.ExprType info = last.info();
+        return !(info.multiplicity() instanceof com.legend.compiler.element.type.Multiplicity.Bounded b
+                && b.upper() != null && b.upper() <= 1);
+    }
+
     /** {@code name} bound to a value the walk cannot see (a lambda's or a match's parameter, a query's): read as a
      *  written value, whose order is the language's. */
     static TypedSpec unseen(String name, TypedSpec at) {
