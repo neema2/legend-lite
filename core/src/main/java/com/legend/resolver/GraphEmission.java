@@ -2774,7 +2774,7 @@ final class GraphEmission {
             HeadRel hr = navHeadRelation(env, ec.args().get(0), thisVar);
             if (hr != null) {
                 return new TypedNativeCall(ec.callee(),
-                        List.of(hr.rel()), n.info(), null);
+                        List.of(hr.rel()), n.info(), null).placedAs(ec);
             }
         }
         // a REDUCER over a to-many navigation ($this.employees.name

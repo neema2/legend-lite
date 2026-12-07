@@ -42,6 +42,15 @@ public record TypedSlice(TypedSpec source, TypedSpec start, TypedSpec stop, Expr
         return java.util.Objects.hash(source, start, stop, info, function);
     }
 
+    /** The record's text without its placement, as a call's is ({@code TypedNativeCall#toString}): a function body's
+     *  scope id is its printed tree ({@code resolver.FunctionBodyRows.scopeId}), which where it runs must not move (the
+     *  placement-pass build, 2026-12-07). */
+    @Override
+    public String toString() {
+        return "TypedSlice[source=" + source + ", start=" + start + ", stop=" + stop + ", info=" + info + ", function="
+                + function + "]";
+    }
+
     /** This slice placed outside any store query. */
     public TypedSlice placedOutside() {
         return outside ? this : new TypedSlice(source, start, stop, info, function, true);

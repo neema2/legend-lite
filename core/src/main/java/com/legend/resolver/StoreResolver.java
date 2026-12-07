@@ -108,19 +108,18 @@ public final class StoreResolver {
     // the one-edition program -- a key with arguments is the property call as Pure writes it on every door,
     // GraphEmission#callKey, and legend-engine's door re-spells it, edge.Presenter#engineKeys)
 
-    /** THE EDITION PASS's facts (the venue spike, 2026-12-07): the statement's database and the execution flags its
-     *  code wrote, the planner's; none on a road the planner does not configure (the pass then decides what was placed
-     *  outside a store query, and leaves a call inside one as the type-checker wrote it). */
-    private java.util.function.@com.legend.base.Nullable Supplier<
-            com.legend.model.ConnectionDefinition.@com.legend.base.Nullable DatabaseType> database;
-    private java.util.Set<com.legend.platform.Feature> flags = java.util.Set.of();
+    /** THE PLACEMENT PASS's facts (the venue spike, 2026-12-07; one record since the placement-pass build, that day):
+     *  the statement's database and the execution flags its code wrote, the planner's; none on a road the planner does
+     *  not configure (the pass then decides what was placed outside a store query, and leaves a call inside one as the
+     *  type-checker wrote it). Set once by the planner that builds the resolver, as {@code settled} was. */
+    private com.legend.compiler.spec.edition.EditionPass.Facts placementFacts =
+            com.legend.compiler.spec.edition.EditionPass.Facts.NONE;
 
-    /** The edition pass's facts: the planner's, which knows the statement's database and its flags. */
+    /** The placement pass's facts: the planner's, which knows the statement's database and its flags. */
     public StoreResolver withVenueFacts(java.util.function.Supplier<
             com.legend.model.ConnectionDefinition.@com.legend.base.Nullable DatabaseType> database,
             java.util.Set<com.legend.platform.Feature> flags) {
-        this.database = database;
-        this.flags = flags;
+        this.placementFacts = new com.legend.compiler.spec.edition.EditionPass.Facts(database, flags);
         return this;
     }
 
@@ -287,7 +286,7 @@ public final class StoreResolver {
         }
         // THE EDITION PASS, once per statement, between store resolution and lowering, on every road; then its escape
         // check (the venue spike, 2026-12-07)
-        List<TypedSpec> decided = com.legend.compiler.spec.edition.EditionPass.settle(out, database, flags, ctx);
+        List<TypedSpec> decided = com.legend.compiler.spec.edition.EditionPass.settle(out, placementFacts, ctx);
         decided.forEach(com.legend.compiler.spec.typed.Venue::assertPlaced);
         return decided;
     }
@@ -408,6 +407,11 @@ public final class StoreResolver {
      * structure: an arm's precedence is the space level it lives in.
      */
     private TypedSpec resolveNode(TypedSpec n, Context context) {
+        // a call of a function whose value the core does not compute passes through as it is: the one refusal after
+        // the placement pass refuses it by name (the placement-pass build, 2026-12-07; NoValueOfTheCores)
+        if (com.legend.compiler.spec.NoValueOfTheCores.of(n)) {
+            return n;
+        }
         // ---- space-independent normalizations (fire in ANY space) ----
         // withFeatureFlags = IDENTITY (executionPlanFeature.pure:27);
         // evaluateAndDeactivate over a metamodel ROW is the row (a tree-as-
@@ -658,15 +662,9 @@ public final class StoreResolver {
                     when anchored(m.source())
                     && Type.relationValued(m.source().info()) ->
                     structural(m, context);
-            // executionPlan(): the plan an execute runs is planned from its build before the resolver meets it (the
-            // planner's plan-execute normalization, FramePlanner.chain); a plan it did not consume -- an executed plan's
-            // whole result, say -- has no value of the core's and is refused by name, by the plan's own sentence
-            // (NativeFn.PLAN_NOT_A_VALUE, the audit of build 3's follow-ups, F-3; register S427's until then, from build
-            // 3 of the one-edition program's commit X, 2026-12-04; an opaque handle before it)
-            case TypedNativeCall pn
-                    when com.legend.compiler.element.type.PlatformTypes
-                            .EXECUTION_PLAN.equals(pn.callee().qualifiedName()) ->
-                    throw new com.legend.error.NotImplementedException(com.legend.builtin.NativeFn.PLAN_NOT_A_VALUE);
+            // (executionPlan(): a plan the planner's plan-execute normalization did not consume was refused here by the
+            // plan's sentence until the placement-pass build, 2026-12-07: it passes through, resolveNode above, and the
+            // one refusal after the placement pass refuses it by that sentence, StepAfterInlining)
             // preval() is OPAQUE: a plan-time identity whose lambda is the query
             case TypedNativeCall pn
                     when com.legend.compiler.element.type.PlatformTypes

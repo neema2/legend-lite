@@ -143,7 +143,7 @@ public final class ChainNormalizer {
         TypedSpec keyRead = new TypedPropertyAccess(pa.source(),
                 com.legend.model.ClassMapping.foreignKeyBinding(pa.property()), str);
         return new TypedNativeCall(eq.callee(),
-                List.of(keyRead, new TypedCString(pr.fullPath(), str)), eq.info(), null);
+                List.of(keyRead, new TypedCString(pr.fullPath(), str)), eq.info(), null).placedAs(eq);
     }
 
     /** {@code equal(<element-typed class query>, <tracked element reference>)}
@@ -185,7 +185,7 @@ public final class ChainNormalizer {
         TypedSpec key = new TypedNativeCall(oneArgCallee(ctx,
                 "meta::pure::functions::multiplicity::toOne"), List.of(keys), str);
         return new TypedNativeCall(eq.callee(),
-                List.of(key, new TypedCString(pr.fullPath(), str)), eq.info(), null);
+                List.of(key, new TypedCString(pr.fullPath(), str)), eq.info(), null).placedAs(eq);
     }
 
     /** {@code equal(a, b)} as the identity condition of two element-typed

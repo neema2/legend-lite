@@ -379,8 +379,9 @@ class CodeShapeGuardrailTest {
             // it, spelled where it is built)
             // 2026-12-02 (P2 of the one-edition proof): the planner's settling of a function whose answer depends on the
             // statement's database, set once by the planner that builds the resolver (BodyPlanner.resolver), as
-            // graphKeyText was until C06
-            "StoreResolver.settled",
+            // graphKeyText was until C06. Renamed 2026-12-07 (the placement-pass build, the orchestrator's ruling): the
+            // placement pass's facts, one record (its database and its flags), in place of the settling step
+            "StoreResolver.placementFacts",
             "SyntheticHeads.count", "Lowerer.tdsCounter", "Lowerer.aliasCounter",
             "UserCallInliner.fresh", "Bindings.contravariantDepth",
             // walk-scoped mode flag: inside a postprocessor-CONFIG

@@ -317,7 +317,7 @@ public final class BodyPlanner {
         // 2026-12-03, census C07b -- a DDL text is a function whose value the core does not compute, written at a
         // compatibility door's input since build 3 of the one-edition program's commit Z, 2026-12-04, compat.UpstreamDdlTexts; one left is
         // refused here by name)
-        if (root instanceof TypedNativeCall ds && StepAfterInlining.noValueOfTheCores(ds)) {
+        if (root instanceof TypedNativeCall ds && com.legend.compiler.spec.NoValueOfTheCores.of(ds)) {
             throw StepAfterInlining.refusalOf(ds);
         }
         com.legend.compiler.element.type.@Nullable Type handle = handleType(root, env.ctx());

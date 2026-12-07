@@ -604,7 +604,7 @@ final class Substitution {
                                     new ExprType(tc0.type(),
                                             tc0.multiplicity()))),
                     new ExprType(Type.Primitive.BOOLEAN,
-                            Multiplicity.Bounded.ONE));
+                            Multiplicity.Bounded.ONE)).placedAs(call);
             TypedLambda tPred = new TypedLambda(List.of(tv),
                     List.of(eqT),
                     new ExprType(new Type.FunctionType(
@@ -802,7 +802,7 @@ final class Substitution {
         TypedNativeCall present = new TypedNativeCall(
                 target.regs().isNotEmptyCallee(), List.of(headRead), boolOne);
         TypedNativeCall leafEmpty = new TypedNativeCall(
-                call.callee(), List.of(stripped), call.info(), null);
+                call.callee(), List.of(stripped), call.info(), null).placedAs(call);
         return new TypedNativeCall(target.regs().andCallee(),
                 List.of(present, leafEmpty), boolOne);
     }
@@ -1958,6 +1958,10 @@ final class Substitution {
     }
 
     private TypedSpec rewrite(TypedSpec n) {
+        // a call whose value the core does not compute passes through, as StoreResolver.resolveNode passes it
+        if (com.legend.compiler.spec.NoValueOfTheCores.of(n)) {
+            return n;
+        }
         // AGGREGATE over a to-many navigation (identity-registered by the
         // demand scan): the whole call reads its grouped-subselect column —
         // same ExprType as the node it replaces (discipline, plan risk #1).

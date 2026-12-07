@@ -32,6 +32,14 @@ public final class EditionPass {
     private EditionPass() {
     }
 
+    /** The pass's facts about a statement: its database (null on a road that names none) and the execution flags its
+     *  code wrote. Facts of the program and its connection, never who is asking. */
+    public record Facts(java.util.function.@Nullable Supplier<@Nullable DatabaseType> database,
+            java.util.Set<com.legend.platform.Feature> flags) {
+        /** No database and no flags: a road the planner does not configure. */
+        public static final Facts NONE = new Facts(null, java.util.Set.of());
+    }
+
     /** {@code statements}, one resolved body (its lets and the statement), each with every placement-dependent call
      *  written as it is where it runs. {@code database}: the statement's database, or null on a road that names none (a
      *  call inside a store query is then left as the type-checker wrote it, as that road lowered it before).
@@ -39,9 +47,10 @@ public final class EditionPass {
      *  flags too, read off its context argument (bound through the body's lets) and off a frame's context, the query a
      *  let binds included where an execute runs it (B1b's audit, MUST-FIX 1, 2026-12-06). A flag nothing consumes is
      *  refused by name. */
-    public static java.util.List<TypedSpec> settle(java.util.List<TypedSpec> statements,
-            java.util.function.@Nullable Supplier<@Nullable DatabaseType> database,
-            java.util.Set<com.legend.platform.Feature> flags, ModelContext ctx) {
+    public static java.util.List<TypedSpec> settle(java.util.List<TypedSpec> statements, Facts facts,
+            ModelContext ctx) {
+        java.util.function.@Nullable Supplier<@Nullable DatabaseType> database = facts.database();
+        java.util.Set<com.legend.platform.Feature> flags = facts.flags();
         java.util.function.UnaryOperator<TypedSpec> bind =
                 v -> com.legend.compiler.spec.typed.Lets.bound(v, statements);
         java.util.Map<String, java.util.Set<com.legend.platform.Feature>> executedLets = new java.util.HashMap<>();

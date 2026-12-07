@@ -5,7 +5,6 @@ package com.legend.planner;
 
 import com.legend.builtin.NativeFn;
 import com.legend.compiler.element.type.PlatformTypes;
-import com.legend.compiler.spec.NativeDispatch;
 import com.legend.compiler.spec.typed.TypedNativeCall;
 import com.legend.compiler.spec.typed.TypedSpec;
 import java.util.List;
@@ -55,7 +54,7 @@ public final class StepAfterInlining {
      *  ({@link NativeFn#PLAN_NOT_A_VALUE}: what lite does not do, the audit of build 3's follow-ups, its F-3,
      *  2026-12-04); any other function whose value the core does not compute by S427's ({@link #refusal}). */
     static com.legend.error.NotImplementedException refusalOf(TypedSpec call) {
-        return planHandle(call) || call instanceof TypedNativeCall ex
+        return com.legend.compiler.spec.NoValueOfTheCores.planHandle(call) || call instanceof TypedNativeCall ex
                 && PlatformTypes.EXECUTION_PLAN_EXECUTE.equals(ex.callee().qualifiedName())
                 ? new com.legend.error.NotImplementedException(NativeFn.PLAN_NOT_A_VALUE) : refusal();
     }
@@ -72,25 +71,11 @@ public final class StepAfterInlining {
         return new com.legend.error.NotImplementedException(PLAN_VALUES_NOT_BOUND);
     }
 
-    /** Whether {@code call} is one of the functions whose value the core does not compute: a plan text, a DDL text, a
-     *  plan handle, or the plan of a test-data generation ({@code planTestDataGeneration}, typed as the generator's node
-     *  of the "plan" kind: its plan's text and fetches went with legend-engine's plan text for tests). (A {@code handles}
-     *  flag said, until build 3 of the one-edition program, 2026-12-04, whether a handle was refused: the harness's
-     *  doors let one through for its rows, which went with the deletion.) */
-    public static boolean noValueOfTheCores(TypedSpec call) {
-        return NativeDispatch.RoutineCall.routineOf(call).isPresent()
-                || call instanceof TypedNativeCall nc && NativeFn.DdlStatement.of(nc.callee().id()).isPresent()
-                || planHandle(call);
-    }
-
-    /** Whether {@code call} builds a plan: {@code executionPlan}, or the generator's plan. */
-    private static boolean planHandle(TypedSpec call) {
-        return call instanceof TypedNativeCall nc && PlatformTypes.EXECUTION_PLAN.equals(nc.callee().qualifiedName())
-                || call instanceof com.legend.compiler.spec.typed.TypedTestDataGen g && "plan".equals(g.flavor());
-    }
+    // (noValueOfTheCores and planHandle, the predicate: moved to compiler.spec.NoValueOfTheCores, 2026-12-07, the
+    // placement-pass build -- the one predicate the store resolver's pass-through and this refusal both read)
 
     private static void refuseAny(TypedSpec n, List<TypedSpec> letPrefix) {
-        if (noValueOfTheCores(n)) {
+        if (com.legend.compiler.spec.NoValueOfTheCores.of(n)) {
             throw refusalOf(n);
         }
         if (n instanceof TypedNativeCall co && NativeFn.ContextOwner.of(co.callee().id()).isPresent()) {

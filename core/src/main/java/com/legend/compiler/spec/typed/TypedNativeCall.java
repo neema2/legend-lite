@@ -102,6 +102,17 @@ public record TypedNativeCall(TypedFunction callee, List<TypedSpec> args, ExprTy
         return outside ? this : new TypedNativeCall(callee, args, info, pos, written, true, across);
     }
 
+    /** This call, rebuilt from {@code from}, placed where {@code from} was (the placement-pass build, 2026-12-07): the
+     *  mark alone is carried, never what the code wrote, so a rebuild moves no scope id. The comparison's recorded
+     *  types are carried only where the rebuild is the same function over as many operands; otherwise the pass reads
+     *  them off the operands. Every rebuild of an existing call after the planner's placing places goes through here,
+     *  so no placement is dropped and none is a default. */
+    public TypedNativeCall placedAs(TypedNativeCall from) {
+        Across kept = from.callee.equals(callee) && from.args.size() == args.size() ? from.across : null;
+        return from.outside == outside && kept == across ? this
+                : new TypedNativeCall(callee, args, info, pos, written, from.outside, kept);
+    }
+
     /** This call with its placement consumed: the pass after store resolution has written it as it is there. */
     public TypedNativeCall placed() {
         return outside ? new TypedNativeCall(callee, args, info, pos, written, false, null) : this;

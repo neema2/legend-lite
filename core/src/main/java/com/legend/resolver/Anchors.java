@@ -211,6 +211,9 @@ final class Anchors {
             // a CONSTRUCTED metamodel instance the store carries as rows
             case com.legend.compiler.spec.typed.TypedNewInstance ni
                     when constructedRow.test(ni) -> true;
+            // a call whose value the core does not compute is no chain: it passes through (the placement-pass build,
+            // 2026-12-07; NoValueOfTheCores)
+            case TypedNativeCall pn when com.legend.compiler.spec.NoValueOfTheCores.of(pn) -> false;
             // a PLAN HANDLE whose nodes the store carries as rows (PlanRows)
             case TypedNativeCall pn when planHandle.test(pn) -> true;
             // a FUNCTION VALUE's body read ($f.expressionSequence over a
